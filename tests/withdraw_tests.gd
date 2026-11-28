@@ -456,9 +456,6 @@ func _t140_lunge(errs: Array[String]) -> void:
 		errs.append("[파] 첫 빠진 빈틈(%.2f초)에 방심이 차지 않았다" % t1)
 		return
 	core.set_aim(DT.Direction.CENTER, DT.Height.MID)
-	var forecast := core.attack_forecast()
-	if int(forecast["verdict"]) != DT.Forecast.REACH:
-		errs.append("[파] 미리보기 %d (기대 닿는다 %d)" % [int(forecast["verdict"]), DT.Forecast.REACH])
 	core.press_attack()
 	var starts := core.record.of_type(DuelRecord.ATTACK_START)
 	if starts.size() != 1 or not bool(starts[0]["lunge"]) or bool(starts[0]["rash"]):

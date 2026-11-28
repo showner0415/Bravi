@@ -1,13 +1,12 @@
 extends RefCounted
-## T104~T109: 부위별 반격의 손맛(계획 R02) — 데이터와 판정 한 곳.
+## T104~T111: 부위별 반격의 손맛(계획 R02) — 데이터와 판정 한 곳. T200: 조준 미리보기를 걷은 뒤(계획 R02b D1).
 ## T104: part_effects가 빈(또는 모든 값이 꺼진) 상대는 옛 규칙과 이벤트 줄이 한 치도 다르지 않다.
-## T105: 조준 미리보기(attack_forecast)는 판정과 같은 함수다. 누르는 시각을 1/60초씩 훑어 미리보기와 실제 판정을 견준다.
-## 훑기는 판마다 새 코어를 만들어 같은 입력을 되풀이하고 누르는 순간만 바꾼다(코어는 복제할 수 없다).
-## 결투는 core_tests.gd의 도우미로 돌린다. 뒤 작업(T106~T111)이 이 파일에 테스트를 더한다.
+## 결투는 core_tests.gd의 도우미로 돌린다.
 
 const Core := preload("res://tests/core_tests.gd")
 const Bot := preload("res://tests/duel_bots.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
+const Title := preload("res://scripts/title.gd")
 
 const EFFECTS_PATH := "res://data/part_effects.tres"
 const OPPONENT_PATHS: Array[String] = [
@@ -24,29 +23,24 @@ const DELTA := 1.0 / 60.0
 const EPS := 1e-6
 const RUN_SECONDS := 30.0
 const SIM_SEEDS: Array[int] = [1, 2]
-## 훑기의 도움: 한 훑기에서 이 수 이상은 나와야 가짜 통과가 아니다(판정 갈래마다 한 번 이상 보였는가).
-const MIN_SEEN := 3
 
 const AIM_CENTER_MID := [DT.Direction.CENTER, DT.Height.MID]
 
 var _tree: SceneTree
 var _h := Core.new()
-## 훑기 전체에서 갈래마다 몇 번 나왔는지(판정 이름 → 수).
-var _seen: Dictionary = {}
-var _trials := 0
 
 
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T104", "name": "부위별 반격 옛 규칙 불변: 같은 씨앗·입력의 이벤트 줄, 몸통의 예비", "fn": t104_old_rule_unchanged},
-		{"id": "T105", "name": "조준 미리보기 = 판정: 누르는 시각을 훑어 어긋남 0, UNSURE의 까닭", "fn": t105_forecast_matches_verdict},
-		{"id": "T106", "name": "조준 표시: 막은 뒤 몸통 닿는다 -> 팔 늦다, 멀다, 피한다, 옛 규칙은 그대로", "fn": t106_aim_display},
 		{"id": "T107", "name": "팔: 스친 뒤 예비 동작 셋이 길어진다, 고리와 타격의 시각, 다른 부위는 걸지 않음, 난수 차례", "fn": t107_arm_slow},
 		{"id": "T108", "name": "다리: 다음 패리의 덤 세 갈래, 사슬, 글, 날별 표", "fn": t108_legs_bonus},
 		{"id": "T109", "name": "머리: 큰 공격 뒤에만 열림, 무너짐, 모자, 효과 글의 횟수", "fn": t109_head_open},
 		{"id": "T110", "name": "의뢰 채점 불변: 첫 피·깃털·다리만·티 안 나게 지기가 효과 칸에 흔들리지 않는다", "fn": t110_commission_scoring},
 		{"id": "T111", "name": "연습 화면: 반격 실험의 켬·끔이 버튼의 상대에 실리고 남는다, 베기만, 의뢰 카드는 옛 규칙", "fn": t111_practice_screen},
+		{"id": "T200", "name": "조준 미리보기를 걷음: 꼬리표 노드 없음, 효과를 싣든 벗기든 조준 글이 같다(막은 뒤·멀리·런지·밀착 엉킴), 미리 셈하는 함수 없음", "fn": t200_no_forecast},
+		{"id": "T202", "name": "화면의 글: 도움말 한 항목과 머리 글이 효과 유무로 갈린다, 효과 글의 글꼴이 글자를 갖는다(없으면 숫자 꼴), 처음 화면 도움말이 패널에 든다", "fn": t202_screen_text},
 	]
 
 
@@ -54,7 +48,6 @@ func cleanup() -> void:
 	_h.cleanup()
 	_h = null
 	_tree = null
-	_seen.clear()
 
 
 # ================================================================ 도우미
@@ -69,7 +62,6 @@ func _rules() -> DuelRules:
 
 func _zero_effects() -> PartEffectData:
 	var fx := PartEffectData.new()
-	fx.show_forecast = false
 	fx.arm_slow_tells = 0
 	fx.arm_tell_multiplier = 0.0
 	fx.legs_parry_charges = 0
@@ -193,21 +185,6 @@ func t104_old_rule_unchanged() -> String:
 	return _result(errs)
 
 
-# ================================================================ T105
-
-## 훑기의 한 갈래. opp는 사본, mode는 누르기 전까지의 내 입력이다.
-##   none: 아무것도 안 함 / block: 예비 동작이 시작되면 막고 타격 직후 뗌 / parry: 타격 0.08초 전에 새로 누르고 타격 직후 뗌
-##   whiff: 예비 동작이 시작되면 한 걸음 물러남
-## opener는 타격 0.05초 뒤 중단 찌르기로 스쳐 무너뜨린다(상대 자세 1일 때). poke는 무너짐 시작 직후 엉킴 게이지를 0.99로 놓는다.
-## from·to는 앵커(strike면 타격 시각, start면 0)에서 누르는 시각의 범위(초)다.
-func _scene(label: String, opp: OpponentData, weapon: WeaponData, start: int, mode: StringName, anchor: StringName,
-		from: float, to: float, opener := false, poke := false) -> Dictionary:
-	return {
-		"label": label, "opp": opp, "weapon": weapon, "start": start, "mode": mode, "anchor": anchor,
-		"from": from, "to": to, "opener": opener, "poke": poke,
-	}
-
-
 func _cut_opp(guards: bool, big := false, posture := -1) -> OpponentData:
 	var o: OpponentData = _h._make_opp("cut", false, posture)
 	o.guards_head = guards
@@ -221,319 +198,21 @@ func _cut_opp(guards: bool, big := false, posture := -1) -> OpponentData:
 	return o
 
 
-func _idle_opp(complacent: float, approach: float, idle := 1000.0) -> OpponentData:
-	var o: OpponentData = _h._make_opp("thrust")
-	o.guards_head = true
-	o.idle_time_min = idle
-	o.idle_time_max = idle
-	o.approach_delay = approach
-	o.complacent_time = complacent
-	o.complacent_limit = 0
-	return o
-
-
-func _lunge_weapon(bind := 0.0) -> WeaponData:
-	var w: WeaponData = _h._weapon(bind, 3.0, 0.45)
-	w.lunge_windup = 0.5
-	w.lunge_recover = 0.45
-	return w
-
-
-func _dive_opp() -> OpponentData:
-	var base := (load(OPPONENT_PATHS[2]) as OpponentData).flat().with_opening(1.0)
-	for atk in base.attacks:
-		if atk.dive:
-			var o := base.drill(atk)
-			o.idle_time_min = 1.0
-			o.idle_time_max = 1.0
-			return o
-	return null
-
-
-func _scenes() -> Array[Dictionary]:
-	var plain: WeaponData = _h._weapon()
-	var bind: WeaponData = _h._weapon(2.5, 3.0, 0.45)
-	var bind_slow: WeaponData = _h._weapon(4.0, 3.0, 0.45)
-	var far := DT.Distance.FAR
-	var engage := DT.Distance.ENGAGE
-	var close := DT.Distance.CLOSE
-	var lunge_idle := _idle_opp(0.3, 1000.0)
-	var lunge_far := _idle_opp(0.3, 1.5, 1.0)
-	var lunge_whiff := _cut_opp(true, true)
-	lunge_whiff.complacent_time = 0.2
-	lunge_whiff.complacent_limit = 0
-	var scenes: Array[Dictionary] = [
-		_scene("막은 뒤(교전)", _cut_opp(true), plain, engage, &"block", &"strike", -0.45, 0.95),
-		_scene("패리 뒤(교전)", _cut_opp(true), plain, engage, &"parry", &"strike", -0.45, 1.75),
-		_scene("큰 공격 막은 뒤(교전)", _cut_opp(true, true), plain, engage, &"block", &"strike", -0.30, 1.95),
-		_scene("헛침 뒤(교전)", _cut_opp(true), plain, engage, &"whiff", &"strike", -0.50, 0.85),
-		_scene("무너짐 앞뒤(교전)", _cut_opp(true, false, 1), plain, engage, &"block", &"strike", 0.0, 2.2, true),
-		_scene("막은 뒤(밀착, 엉킴)", _cut_opp(true), bind, close, &"block", &"strike", -0.45, 1.0),
-		_scene("패리 뒤(밀착)", _cut_opp(true), plain, close, &"parry", &"strike", -0.45, 1.75),
-		_scene("무너짐이 예비 안에서 끝남(밀착, 게이지 0.99)", _cut_opp(true, false, 1), bind_slow, close, &"block", &"strike", 0.20, 2.35, true, true),
-		_scene("대기(교전)", _cut_opp(true), plain, engage, &"none", &"start", 0.0, 1.35),
-		_scene("멀리 대기와 접근", _cut_opp(true), plain, far, &"none", &"start", 0.55, 1.95),
-		_scene("뛰어드는 찌르기 물러섬", _dive_opp(), plain, engage, &"whiff", &"strike", -0.60, 1.30),
-		_scene("뛰어드는 찌르기 막음", _dive_opp(), plain, engage, &"block", &"strike", -0.30, 1.85),
-		_scene("런지 대기", lunge_idle, _lunge_weapon(), far, &"none", &"start", 0.0, 1.0),
-		_scene("런지와 접근", lunge_far, _lunge_weapon(), far, &"none", &"start", 0.55, 2.05),
-		_scene("런지와 헛침의 회수", lunge_whiff, _lunge_weapon(), engage, &"whiff", &"strike", -0.45, 0.85),
-	]
-	return scenes
-
-
-func _new_core(scene: Dictionary) -> DuelCore:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1
-	var core := DuelCore.new()
-	core.setup(_rules(), scene["weapon"], scene["opp"], rng, [], false)
-	var start: int = scene["start"]
-	if start != DT.Distance.FAR:
-		core.distance = start
-		core._refresh_approach(0.0)
-		core._refresh_bind()
-	return core
-
-
-func _advance(core: DuelCore, to_time: float) -> void:
-	if not core.ended and to_time > core.time:
-		core.tick(to_time - core.time)
-
-
-## 누르기 전까지의 입력(시각순). 타격 시각 S와 예비 동작 시작 Ts는 한 번 돌려 읽는다.
-func _script(scene: Dictionary, tell_start: float, strike: float) -> Array[Dictionary]:
-	var steps: Array[Dictionary] = []
-	var opp: OpponentData = scene["opp"]
-	var direction: int = opp.attacks[0].direction
-	var mode: StringName = scene["mode"]
-	match mode:
-		&"block":
-			steps.append({"t": tell_start + EPS, "fn": _do_guard_on.bind(direction)})
-			steps.append({"t": strike + EPS, "fn": _do_guard_off})
-		&"parry":
-			steps.append({"t": strike - 0.08, "fn": _do_guard_on.bind(direction)})
-			steps.append({"t": strike + EPS, "fn": _do_guard_off})
-		&"whiff":
-			steps.append({"t": tell_start + EPS, "fn": _do_step_back})
-	if scene["opener"]:
-		steps.append({"t": strike + 0.05, "fn": _do_opener})
-	if scene["poke"]:
-		# 스친 공격이 판정되는 시각(+0.25) 직후, 무너짐이 시작되고 게이지가 멈춘 때다.
-		steps.append({"t": strike + 0.25 + EPS, "fn": _do_poke_gauge})
-	steps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["t"]) < float(b["t"]))
-	return steps
-
-
-func _do_guard_on(core: DuelCore, direction: int) -> void:
-	core.set_aim(direction, DT.Height.MID)
-	core.set_guard(true)
-
-
-func _do_guard_off(core: DuelCore) -> void:
-	core.set_guard(false)
-
-
-func _do_step_back(core: DuelCore) -> void:
-	core.step(-1)
-
-
-func _do_opener(core: DuelCore) -> void:
-	core.set_aim(DT.Direction.CENTER, DT.Height.MID)
-	core.press_attack()
-
-
-func _do_poke_gauge(core: DuelCore) -> void:
-	core._bind_value = 0.99
-	core._bind_since = core.time
-
-
-func _probe(scene: Dictionary) -> Dictionary:
-	var out := {"tell_start": 0.0, "strike": 0.0}
-	if scene["mode"] == &"none":
-		return out
-	var core := _new_core(scene)
-	var guard := 0
-	while core.brain.state != DT.OpponentState.TELL and guard < 20:
-		_advance(core, core.brain.state_end + EPS)
-		guard += 1
-	out["tell_start"] = core.brain.state_start
-	out["strike"] = core.brain.state_end
-	return out
-
-
-func _count(key: String) -> void:
-	_seen[key] = int(_seen.get(key, 0)) + 1
-
-
-## 한 갈래를 훑는다. 어긋남의 글을 errs에 더한다.
-func _sweep(scene: Dictionary, rule: String, errs: Array[String], stride := 1) -> void:
-	var probe := _probe(scene)
-	var tell_start: float = probe["tell_start"]
-	var strike: float = probe["strike"]
-	var steps := _script(scene, tell_start, strike)
-	var anchor_time := strike if scene["anchor"] == &"strike" else 0.0
-	var count := int(round((float(scene["to"]) - float(scene["from"])) / DELTA))
-	var mismatches := 0
-	for k in range(0, count + 1, stride):
-		var press_at := anchor_time + float(scene["from"]) + k * DELTA
-		for direction in [DT.Direction.LEFT, DT.Direction.CENTER, DT.Direction.RIGHT]:
-			for height in [DT.Height.HIGH, DT.Height.MID, DT.Height.LOW]:
-				var msg := _trial(scene, steps, press_at, direction, height)
-				_trials += 1
-				if msg != "" and mismatches < 3:
-					errs.append("[%s/%s] %s" % [rule, scene["label"], msg])
-					mismatches += 1
-				elif msg != "":
-					mismatches += 1
-
-
-## 같은 입력으로 새 코어를 press_at까지 돌려 누르고, 미리보기와 실제 판정을 견준다. 어긋나면 글을, 맞으면 ""를 돌려준다.
-func _trial(scene: Dictionary, steps: Array[Dictionary], press_at: float, direction: int, height: int) -> String:
-	var core := _new_core(scene)
-	for step in steps:
-		if float(step["t"]) >= press_at:
-			break
-		_advance(core, step["t"])
-		var fn: Callable = step["fn"]
-		fn.call(core)
-	_advance(core, press_at)
-	if core.ended:
-		return ""
-	core.set_aim(direction, height)
-	var forecast := core.attack_forecast()
-	var verdict: int = forecast["verdict"]
-	var margin: float = forecast["margin"]
-	var where := "누름 %.4f 방향%d 높이%d 판정 %s" % [press_at, direction, height, DT.FORECAST_NAMES[verdict]]
-	var pre_state := core.brain.state
-	var pre_end := core.brain.state_end
-	var pre_distance := core.distance
-	var pre_approach := core._approach_at
-	var before := core.record.events.size()
-	var started_before := core.record.of_type(DuelRecord.ATTACK_START).size()
-	core.press_attack()
-	var started := core.record.of_type(DuelRecord.ATTACK_START).size() > started_before
-	if not started:
-		if verdict != DT.Forecast.UNSURE:
-			return "%s: 누를 수 없는데 UNSURE가 아니다" % where
-		_count("UNSURE(누를 수 없음)")
-		return ""
-	var judge_at: float = core.player_state_end
-	var idle_min := core.opponent_data.idle_time_min
-	# 빈틈(회수·무너짐)에서 누를 수 있으면 UNSURE는 없다.
-	if verdict == DT.Forecast.UNSURE:
-		var tell_first := pre_state == DT.OpponentState.TELL and pre_end <= judge_at
-		var after_open := (pre_state == DT.OpponentState.RECOVERY or pre_state == DT.OpponentState.STAGGER) and pre_end <= judge_at
-		var approach_at := pre_approach
-		if after_open:
-			approach_at = pre_end + core.opponent_data.approach_delay
-		var approach_idle := pre_distance == DT.Distance.FAR and (pre_state == DT.OpponentState.IDLE or after_open) \
-				and approach_at <= judge_at and approach_at + idle_min <= judge_at
-		if pre_state == DT.OpponentState.RECOVERY or pre_state == DT.OpponentState.STAGGER:
-			if not approach_idle:
-				return "%s: 빈틈에서 누를 수 있는데 UNSURE" % where
-		if not (tell_first or approach_idle):
-			return "%s: UNSURE의 세 경우에 들지 않는다 (상대 %d, 끝 %.4f, 판정 %.4f)" % [where, pre_state, pre_end, judge_at]
-		_count("UNSURE(타격이 먼저 또는 접근 뒤 대기)")
-		return ""
-	_advance(core, judge_at + 0.03)
-	if core.ended and verdict != DT.Forecast.BIND_CUT:
-		# 판이 먼저 끝났다(조건 밖의 유효타 등). 견줄 판정이 없다.
-		var attack_events: Array[Dictionary] = []
-		for i in range(before, core.record.events.size()):
-			if core.record.events[i]["type"] == DuelRecord.ATTACK:
-				attack_events.append(core.record.events[i])
-		if attack_events.is_empty():
-			return ""
-	var attack_event: Dictionary = {}
-	var shove_cancelled := false
-	for i in range(before, core.record.events.size()):
-		var ev: Dictionary = core.record.events[i]
-		if ev["type"] == DuelRecord.ATTACK and attack_event.is_empty():
-			attack_event = ev
-		elif ev["type"] == DuelRecord.SHOVE and bool(ev.get("cancelled_attack", false)):
-			shove_cancelled = true
-	_count(DT.FORECAST_NAMES[verdict])
-	if verdict == DT.Forecast.BIND_CUT:
-		if not attack_event.is_empty() or not shove_cancelled:
-			return "%s: 엉킴으로 끊긴다고 했는데 판정이 났다 (공격 %s, 끊김 %s)" % [where, str(not attack_event.is_empty()), str(shove_cancelled)]
-		return ""
-	if attack_event.is_empty():
-		return "%s: 공격의 판정 이벤트가 없다" % where
-	if shove_cancelled:
-		return "%s: 끊긴다고 하지 않았는데 끊겼다" % where
-	var result: int = attack_event["result"]
-	var dodged: bool = attack_event["dodged"]
-	var got := "결과 %d dodged %s" % [result, str(dodged)]
-	match verdict:
-		DT.Forecast.REACH:
-			if result != DT.AttackResult.GRAZE and result != DT.AttackResult.HIT:
-				return "%s: 닿는다고 했는데 %s" % [where, got]
-			if margin <= 0.0:
-				return "%s: 닿는다고 했는데 여유가 %f" % [where, margin]
-		DT.Forecast.LATE, DT.Forecast.NO_OPENING:
-			if result != DT.AttackResult.BLOCKED or dodged:
-				return "%s: 막힌다고 했는데 %s" % [where, got]
-		DT.Forecast.HEAD_GUARDED:
-			if result != DT.AttackResult.BLOCKED or not dodged:
-				return "%s: 피한다고 했는데 %s" % [where, got]
-		DT.Forecast.OUT_OF_RANGE:
-			if result != DT.AttackResult.WHIFF:
-				return "%s: 멀다고 했는데 %s" % [where, got]
-	return ""
-
-
-func t105_forecast_matches_verdict() -> String:
-	var errs: Array[String] = []
-	var fx := load(EFFECTS_PATH) as PartEffectData
-	if fx == null:
-		return "data/part_effects.tres를 읽지 못했다"
-	var odd := fx.duplicate() as PartEffectData
-	odd.arm_windup_extra = -0.15
-	odd.head_windup_extra = 0.2
-	odd.hand_windup_extra = 0.05
-	odd.head_big_only = false
-	# 다른 값의 사본은 머리·팔을 보는 앞의 다섯 갈래만, 1/30초 간격으로 훑는다(시간).
-	var rules: Array = [["옛", null, 1, 99], ["새", fx, 1, 99], ["새(머리·팔 다른 값)", odd, 2, 5]]
-	_seen.clear()
-	_trials = 0
-	var started := Time.get_ticks_msec()
-	for rule in rules:
-		var scenes := _scenes()
-		for i in mini(scenes.size(), int(rule[3])):
-			var scene := scenes[i]
-			var opp: OpponentData = scene["opp"]
-			_sweep(dict_with_effects(scene, opp, rule[1]), rule[0], errs, int(rule[2]))
-	for key in ["닿는다", "늦다", "빈틈 아님", "멀다", "피한다", "엉킴", "UNSURE(누를 수 없음)", "UNSURE(타격이 먼저 또는 접근 뒤 대기)"]:
-		if int(_seen.get(key, 0)) < MIN_SEEN:
-			errs.append("훑기에서 '%s'가 %d번만 나왔다(가짜 통과 방지: %d번 이상)" % [key, int(_seen.get(key, 0)), MIN_SEEN])
-	print("INFO T105 누름 %d번 %d ms, 갈래 %s" % [_trials, Time.get_ticks_msec() - started, str(_seen)])
-	return _result(errs)
-
-
-## 갈래의 상대에 부위별 반격의 값을 실은 복사본.
-func dict_with_effects(scene: Dictionary, opp: OpponentData, fx: Variant) -> Dictionary:
-	var copy := scene.duplicate()
-	copy["opp"] = opp if fx == null else opp.with_part_effects(fx as PartEffectData)
-	return copy
-
-
-# ================================================================ T106
-
-func _spawn_duel(opp: OpponentData) -> Node:
+func _spawn_duel(opp: OpponentData, weapon: WeaponData = null) -> Node:
 	var commission := Commission.new()
 	commission.client_name = "테스트"
 	commission.dialogue = "테스트용 사연"
 	commission.opponent = opp
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
 	duel.set("commission", commission)
-	duel.set("test_weapon", _h._weapon())
+	duel.set("test_weapon", weapon if weapon != null else _h._weapon())
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
 	_tree.root.add_child(duel)
 	return duel
 
 
-## 막은 뒤 +0.25초에 멈춘 장면. 상대의 첫 타격을 막고 막기를 뗀 채 시계를 세운다.
+## 막은 뒤 after초에 멈춘 장면. 상대의 첫 타격을 막고 막기를 뗀 채 시계를 세운다.
 func _blocked_duel(opp: OpponentData, after := 0.25) -> Node:
 	var duel := _spawn_duel(opp)
 	var core: DuelCore = duel.get("core")
@@ -551,75 +230,168 @@ func _blocked_duel(opp: OpponentData, after := 0.25) -> Node:
 	return duel
 
 
-## 시계를 세운 채 조준만 옮기고 그린다. 조준 글과 꼬리표를 돌려준다.
-func _show_aim(duel: Node, direction: int, height: int) -> Dictionary:
-	(duel.get("core") as DuelCore).set_aim(direction, height)
-	duel.call("advance", 0.0)
-	var tag := duel.get_node("OpponentView/ForecastTag") as Label
-	return {"note": (duel.get_node("HUD").get("_aim_label") as Label).text, "tag": tag.text, "shown": tag.visible}
+func _idle_opp(complacent: float, approach: float) -> OpponentData:
+	var o: OpponentData = _h._make_opp("thrust")
+	o.guards_head = true
+	o.idle_time_min = 1000.0
+	o.idle_time_max = 1000.0
+	o.approach_delay = approach
+	o.complacent_time = complacent
+	o.complacent_limit = 0
+	return o
 
 
-func t106_aim_display() -> String:
-	var errs: Array[String] = []
+func _lunge_weapon(bind := 0.0) -> WeaponData:
+	var w: WeaponData = _h._weapon(bind, 3.0, 0.45)
+	w.lunge_windup = 0.5
+	w.lunge_recover = 0.45
+	return w
+
+
+## 시계를 세운 채 조준 셋(몸통·칼 든 팔·머리)을 차례로 옮기며 조준 글을 모은다.
+func _aim_texts(duel: Node) -> Array[String]:
+	var core: DuelCore = duel.get("core")
+	var texts: Array[String] = []
+	for aim in [[DT.Direction.CENTER, DT.Height.MID], [core.opponent_data.sword_side, DT.Height.MID], [DT.Direction.CENTER, DT.Height.HIGH]]:
+		core.set_aim(aim[0], aim[1])
+		duel.call("advance", 0.0)
+		texts.append((duel.get_node("HUD").get("_aim_label") as Label).text)
+	return texts
+
+
+## 효과를 실은 판과 벗긴 판을 만들고 (가) 꼬리표 노드가 없고 (나) 조준 글이 글자까지 같음을 본다.
+func _compare_aim(errs: Array[String], label: String, build: Callable) -> void:
 	var fx := load(EFFECTS_PATH) as PartEffectData
-	if fx == null:
-		return "data/part_effects.tres를 읽지 못했다"
-	var sword_side: int = _cut_opp(true).sword_side
-	var torso := [DT.Direction.CENTER, DT.Height.MID]
-	var arm := [sword_side, DT.Height.MID]
-	var head := [DT.Direction.CENTER, DT.Height.HIGH]
+	var with_fx: Node = build.call(fx)
+	var without: Node = build.call(null)
+	if with_fx.get_node_or_null("OpponentView/" + "Forecast" + "Tag") != null:
+		errs.append("[%s] 꼬리표 노드가 남았다" % label)
+	var a := _aim_texts(with_fx)
+	var b := _aim_texts(without)
+	if a != b:
+		errs.append("[%s] 조준 글이 다르다: %s / %s" % [label, str(a), str(b)])
+	with_fx.free()
+	without.free()
 
-	# 새 규칙: 막은 뒤 +0.25초
-	var duel := _blocked_duel(_cut_opp(true).with_part_effects(fx))
-	if (duel.get("core") as DuelCore).distance != DT.Distance.ENGAGE:
-		errs.append("교전이 아님")
-	var reach := _show_aim(duel, torso[0], torso[1])
-	if not (reach["shown"] and reach["tag"] == "닿는다" and str(reach["note"]).contains("(닿는다)")):
-		errs.append("[새·몸통] 닿는다가 아님: %s" % str(reach))
-	var late := _show_aim(duel, arm[0], arm[1])
-	if not (late["shown"] and late["tag"] == "늦다" and str(late["note"]).contains("늦다")):
-		errs.append("[새·팔] 늦다가 아님: %s" % str(late))
+
+func t200_no_forecast() -> String:
+	var errs: Array[String] = []
+	_compare_aim(errs, "막은 뒤 +0.15초", func(fx: Variant) -> Node:
+		return _blocked_duel(_cut_opp(true).with_part_effects(fx), 0.15))
+	_compare_aim(errs, "멀리", func(fx: Variant) -> Node:
+		var opp := _cut_opp(true).with_part_effects(fx)
+		opp.approach_delay = 1000.0
+		opp.idle_time_min = 1000.0
+		opp.idle_time_max = 1000.0
+		var duel := _spawn_duel(opp)
+		(duel.get("core") as DuelCore).step(-1)
+		duel.call("advance", 0.6)
+		return duel)
+	_compare_aim(errs, "런지(방심)", func(fx: Variant) -> Node:
+		var duel := _spawn_duel(_idle_opp(0.3, 1000.0).with_part_effects(fx), _lunge_weapon())
+		var core: DuelCore = duel.get("core")
+		core.step(-1)
+		var guard := 0
+		while not core.is_lunge_now() and guard < 300:
+			duel.call("advance", DELTA)
+			guard += 1
+		return duel)
+	_compare_aim(errs, "밀착 엉킴 0.9", func(fx: Variant) -> Node:
+		var duel := _spawn_duel(_idle_opp(1000.0, 1000.0).with_part_effects(fx), _h._weapon(2.5, 3.0, 0.45))
+		var core: DuelCore = duel.get("core")
+		core.distance = DT.Distance.CLOSE
+		core._refresh_approach(0.0)
+		core._refresh_bind()
+		var guard := 0
+		while core.bind_gauge() < 0.9 and not core.ended and guard < 600:
+			duel.call("advance", DELTA)
+			guard += 1
+		return duel)
+	if DuelCore.new().has_method("attack_" + "forecast"):
+		errs.append("DuelCore에 미리 셈하는 함수가 남았다")
+	return _result(errs)
+
+
+# ================================================================ T202 화면의 글(결정 906)
+
+const HELP_ARM := " · 팔을 스치면 다음 공격이 느려지고, 다리를 스치면 다음 패리 뒤 빈틈이 더 열린다"
+const HEAD_NEW := "머리는 큰 공격 뒤 잠깐만 닿는다"
+const HEAD_OLD := "머리는 패리했거나 큰 공격 뒤에만 닿는다"
+const DODGE_NEW := "머리를 피했다 — 큰 공격 뒤 잠깐만 닿는다"
+const DODGE_OLD := "머리를 피했다 — 패리했거나 큰 공격 뒤에만 닿는다"
+
+
+func _dodge_line(opp: OpponentData) -> String:
+	var duel := _spawn_duel(opp)
+	duel.call("advance", 0.0)
+	var ev := {"type": DuelRecord.ATTACK, "part": DT.Part.HEAD, "result": DT.AttackResult.BLOCKED, "dodged": true}
+	var text := str(duel.get_node("HUD").call("_describe", ev))
 	duel.free()
-	# 머리는 예비가 길어 +0.25초에는 늦다. 막은 직후(+0.05초)에 노리면 피한다.
-	duel = _blocked_duel(_cut_opp(true).with_part_effects(fx), 0.05)
-	var dodge := _show_aim(duel, head[0], head[1])
-	if not (dodge["shown"] and dodge["tag"] == "피한다" and str(dodge["note"]).contains("피한다")):
-		errs.append("[새·머리] 피한다가 아님: %s" % str(dodge))
+	return text
+
+
+func t202_screen_text() -> String:
+	var errs: Array[String] = []
+	var fx := _fx()
+	var weapon := load(WEAPON_PATH) as WeaponData
+	var plain := load(OPPONENT_PATHS[0]) as OpponentData
+	var carried := plain.with_part_effects(fx)
+
+	# (가) 도움말: 새 한 항목과 새 머리 글, 옛 글은 없다. 벗긴 사본은 지금 글 그대로다.
+	var with_text := DuelHud.help_text(carried, false, false, weapon)
+	for need in [HELP_ARM, HEAD_NEW]:
+		if not with_text.contains(need):
+			errs.append("[가] 효과를 실은 도움말에 '%s'가 없다" % need.strip_edges())
+	for ban in ["반격 실험", "패리했거나"]:
+		if with_text.contains(ban):
+			errs.append("[가] 효과를 실은 도움말에 '%s'가 남았다" % ban)
+	var plain_text := DuelHud.help_text(plain, false, false, weapon)
+	if plain_text.contains(HELP_ARM) or plain_text.contains("반격 실험") or not plain_text.contains(HEAD_OLD) or plain_text.contains(HEAD_NEW):
+		errs.append("[가] 벗긴 사본의 도움말이 지금 글과 다르다")
+	var off_text := DuelHud.help_text(plain.with_part_effects(_zero_effects()), false, false, weapon)
+	if not off_text.contains(HEAD_OLD) or off_text.contains(HEAD_NEW):
+		errs.append("[가] head_big_only가 꺼진 사본의 머리 글이 옛 글이 아니다")
+
+	# (나) 머리를 피한 ATTACK의 글이 같은 갈래를 따른다.
+	var cut := _cut_opp(true)
+	if _dodge_line(cut.with_part_effects(fx)) != DODGE_NEW:
+		errs.append("[나] 효과를 실은 판의 피함 글이 새 글이 아니다")
+	if _dodge_line(cut) != DODGE_OLD:
+		errs.append("[나] 벗긴 판의 피함 글이 옛 글이 아니다")
+	if _dodge_line(cut.with_part_effects(_zero_effects())) != DODGE_OLD:
+		errs.append("[나] head_big_only가 꺼진 판의 피함 글이 옛 글이 아니다")
+
+	# (다) 효과 글의 글꼴이 글자를 다 갖는다. 갖지 않는 글꼴이면 숫자 꼴이다.
+	var duel := _spawn_duel(cut.with_part_effects(fx))
+	var core: DuelCore = duel.get("core")
+	core.brain.slow_tells_left = fx.arm_slow_tells
+	core.brain.parry_charges = 1
+	var label := duel.get_node("HUD").find_child("EffectLabel", true, false) as Label
+	var font := label.get_theme_font(&"font") if label != null else null
+	if font == null:
+		errs.append("[다] 효과 글의 글꼴을 읽지 못했다")
+	else:
+		var shown := DuelHud.effect_text(core, font)
+		for i in shown.length():
+			if shown[i] != "\n" and not font.has_char(shown.unicode_at(i)):
+				errs.append("[다] 효과 글의 글꼴에 '%s'가 없다" % shown[i])
+		var bare := DuelHud.effect_text(core, FontFile.new())
+		if bare.contains("●") or bare.contains("◆") or not bare.contains("팔 둔함 ×%d" % fx.arm_slow_tells):
+			errs.append("[다] 글꼴에 점이 없을 때 숫자 꼴이 아니다: %s" % bare.replace("\n", "\n"))
 	duel.free()
 
-	# 새 규칙: 멀리
-	var far_opp := _cut_opp(true).with_part_effects(fx)
-	far_opp.approach_delay = 1000.0
-	far_opp.idle_time_min = 1000.0
-	far_opp.idle_time_max = 1000.0
-	duel = _spawn_duel(far_opp)
-	(duel.get("core") as DuelCore).step(-1)
-	duel.call("advance", 0.6)
-	var far := _show_aim(duel, torso[0], torso[1])
-	if (duel.get("core") as DuelCore).distance != DT.Distance.FAR:
-		errs.append("멀리에 닿지 못했다")
-	if not (far["shown"] and far["tag"] == "멀다" and str(far["note"]).contains("닿지 않음")):
-		errs.append("[새·멀리] 멀다가 아님: %s" % str(far))
-	duel.free()
-
-	# 옛 규칙: 꼬리표가 없고 덧말이 지금과 같다
-	duel = _blocked_duel(_cut_opp(true))
-	for aim in [torso, arm, head]:
-		var old := _show_aim(duel, aim[0], aim[1])
-		if old["shown"] or str(old["note"]).contains("(닿는다)") or str(old["note"]).contains("늦다") or str(old["note"]).contains("피한다"):
-			errs.append("[옛] 표시가 보임: %s" % str(old))
-	duel.free()
-	var old_far_opp := _cut_opp(true)
-	old_far_opp.approach_delay = 1000.0
-	old_far_opp.idle_time_min = 1000.0
-	old_far_opp.idle_time_max = 1000.0
-	duel = _spawn_duel(old_far_opp)
-	(duel.get("core") as DuelCore).step(-1)
-	duel.call("advance", 0.6)
-	var old_far := _show_aim(duel, torso[0], torso[1])
-	if old_far["shown"] or not str(old_far["note"]).contains("(멀리: 닿지 않음)"):
-		errs.append("[옛·멀리] 지금 화면과 다름: %s" % str(old_far))
-	duel.free()
+	# (라) 처음 화면 도움말의 높이: 효과를 실은 바르톨로 사본이 패널 안쪽에 든다(manuscript_tests의 셈).
+	var theme := ThemeDB.get_project_theme()
+	var body: Font = theme.default_font if theme != null and theme.default_font != null else ThemeDB.fallback_font
+	var groups := Title.help_groups_for(carried, weapon)
+	for group in groups:
+		if group.contains("F1"):
+			errs.append("[라] 처음 화면 도움말에 F1 디버그 줄이 남았다: %s" % group)
+	var used := body.get_height(28) + 1.0 + 10.0 * (groups.size() + 1)
+	for group in groups:
+		used += body.get_multiline_string_size(group, HORIZONTAL_ALIGNMENT_LEFT, Title.HELP_RECT.size.x - 44.0, 18).y
+	if used > Title.HELP_RECT.size.y - 32.0:
+		errs.append("[라] 효과를 실은 도움말의 높이 %.0f가 패널 안쪽 %.0f를 넘는다" % [used, Title.HELP_RECT.size.y - 32.0])
 	return _result(errs)
 
 

@@ -76,16 +76,6 @@ const STATE_LABEL_Y := 62.0
 ## 귀띔(StateHint)과 첫 줄의 글 끝 사이의 틈. 임시(계획 041b 결정 625).
 const STATE_HINT_GAP := 24.0
 
-## 부위 곁의 미리보기 꼬리표(계획 R02 D3): 여유 막대가 가득 차는 여유(초), 막대의 크기, 꼬리표를 놓을 화면 세로 범위.
-const FORECAST_FULL_MARGIN := 0.5
-const FORECAST_BAR_SIZE := Vector2(80.0, 8.0)
-const FORECAST_TAG_Y_RANGE := Vector2(80.0, 520.0)
-const FORECAST_COLORS := {
-	DT.Forecast.REACH: Color(0.45, 1.0, 0.6), DT.Forecast.LATE: Color(1.0, 0.75, 0.2),
-	DT.Forecast.OUT_OF_RANGE: Color(0.8, 0.8, 0.8), DT.Forecast.HEAD_GUARDED: Color(1.0, 0.45, 0.45),
-	DT.Forecast.BIND_CUT: Color(0.9, 0.45, 1.0),
-}
-
 ## 교전 거리 기준 위치. 결투 씬이 화면 크기에 맞춰 정한다.
 var anchor := Vector2.ZERO
 
@@ -123,6 +113,7 @@ var _dodge_head_deg := -20.1
 ## 번쩍임용 시계(실제 시간). 결투가 끝나 코어 시계가 멈춰도 번쩍임은 사라진다.
 var _clock := 0.0
 var _flash_until := -INF
+var _strike_outline := false
 var _touched_part := -1
 ## 칼 든 팔이 둔해진 동안(팔 파츠에 잿빛 물이 든다).
 var _arm_slowed := false
@@ -160,9 +151,6 @@ var _snap := true
 @onready var _state_label: Label = $StateLabel
 var _ring: Node2D
 var _state_hint: Label
-var _forecast_tag: Label
-var _forecast_bar: ColorRect
-var _forecast_fill: ColorRect
 
 
 func _ready() -> void:
@@ -181,7 +169,6 @@ func _ready() -> void:
 	_ring.draw.connect(_draw_ring)
 	_state_label.z_index = 9
 	_build_state_hint()
-	_build_forecast_tag()
 
 
 ## has_hat: 이 판의 상대가 모자를 쓰는가. 모자는 고정 부위가 아니라 의뢰가 씌운다.
@@ -192,6 +179,7 @@ func setup(opponent: OpponentData, weapon: WeaponData, has_hat := false) -> void
 	_dodge_time = opponent.dodge_time
 	_dodge_head_deg = opponent.dodge_head_deg
 	_flash_until = -INF
+	_set_strike_outline(false)
 	_touched_until = -INF
 	_deflect_until = -INF
 	_dodge_until = -INF
@@ -231,6 +219,8 @@ func set_target(part: int) -> void:
 
 # setup이 묶음을 새로 만든 뒤에도 부른다(새 윤곽선이 지금의 조준을 따르게).
 func _refresh_target() -> void:
+	if _strike_outline:
+		return # 번쩍임 중에는 빨강을 덮지 않는다. 끝날 때 _set_strike_outline이 다시 부른다.
 	var part := _target_part
 	for p in _materials:
 		# 손은 칼 위의 바깥 윤곽선으로만 보인다(결정 269): 손 몫 재질의 안쪽 테두리는 늘 끈다.
@@ -241,6 +231,29 @@ func _refresh_target() -> void:
 	_feather_material.set_shader_parameter(&"outline_on", part == DT.Part.HAT)
 	for line in _outlines:
 		line.visible = part == DT.Part.SWORD_HAND
+
+
+## 타격 순간의 빨간 테두리(결정 901). 재질이 노랑을 한 번만 넣어 끝날 때 직접 되돌리고, 손은 Line2D만 쓴다(결정 269).
+func _set_strike_outline(on: bool) -> void:
+	if on == _strike_outline:
+		return
+	_strike_outline = on
+	var color := COLOR_STRIKE if on else OUTLINE_COLOR
+	for p in TINTED:
+		if not _materials.has(p):
+			continue
+		var mats: Array = [_materials[p]]
+		mats.append_array(_part_extra.get(p, []))
+		for mat in mats:
+			(mat as ShaderMaterial).set_shader_parameter(&"outline_color", color)
+			if on:
+				(mat as ShaderMaterial).set_shader_parameter(&"outline_on", p != DT.Part.SWORD_HAND)
+	for line in _outlines:
+		line.default_color = color
+		if on:
+			line.visible = true
+	if not on:
+		_refresh_target()
 
 
 func on_event(ev: Dictionary) -> void:
@@ -366,12 +379,10 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	if _art != null:
 		_set_head(head_art)
 
-	# --- 색: 상태 색, 타격 순간의 빨강 번쩍임, 닿은 부위의 흰 번쩍임
-	if _clock < _flash_until:
-		tint = COLOR_STRIKE
-		head_closed = false
+	# --- 색: 상태 색, 닿은 부위의 흰 번쩍임. 타격 순간은 칠을 덮지 않고 테두리만 빨갛다(결정 901).
 	_arm_slowed = brain.slow_tells_left > 0 or brain.pattern_slowed
 	_apply_colors(tint, head_closed)
+	_set_strike_outline(_clock < _flash_until)
 
 	# 받아넘김 글자는 상태 글자가 비어 있을 때만 보인다(예비 동작에 들어가면 공격 이름이 우선).
 	if text == "" and _clock < _deflect_until:
@@ -381,7 +392,6 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 		text = COMPLACENT_TEXT
 
 	_place_labels(text, hint, inverse)
-	_update_forecast_tag(core, inverse)
 
 
 ## 조건이 무너짐 동안 띄우길 원하는 귀띔(비어 있지 않은 첫 것). 의뢰·조건이 없는 판은 빈 글이다(계획 043 결정 660).
@@ -461,60 +471,6 @@ func _build_state_hint() -> void:
 	_state_hint.add_theme_color_override(&"font_outline_color", _state_label.get_theme_color(&"font_outline_color"))
 	_state_hint.add_theme_constant_override(&"outline_size", _state_label.get_theme_constant(&"outline_size"))
 	add_child(_state_hint)
-
-
-func _build_forecast_tag() -> void:
-	_forecast_tag = Label.new()
-	_forecast_tag.name = "ForecastTag"
-	_forecast_tag.visible = false
-	_forecast_tag.z_index = 9
-	_forecast_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_forecast_tag.add_theme_font_override(&"font", _state_label.get_theme_font(&"font"))
-	_forecast_tag.add_theme_font_size_override(&"font_size", 22)
-	_forecast_tag.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 1))
-	_forecast_tag.add_theme_constant_override(&"outline_size", 8)
-	add_child(_forecast_tag)
-	_forecast_bar = ColorRect.new()
-	_forecast_bar.color = Color(0.12, 0.1, 0.08, 0.8)
-	_forecast_bar.size = FORECAST_BAR_SIZE
-	_forecast_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_forecast_tag.add_child(_forecast_bar)
-	_forecast_fill = ColorRect.new()
-	_forecast_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_forecast_bar.add_child(_forecast_fill)
-
-
-## 조준한 부위 곁의 "닿는다/늦다/멀다/피한다/엉킴" 꼬리표. 코어의 미리보기 답만 읽는다(따로 셈하지 않는다).
-func _update_forecast_tag(core: DuelCore, inverse: float) -> void:
-	var verdict := -1
-	var margin := 0.0
-	if DuelHud.forecast_on(core):
-		var forecast := core.attack_forecast()
-		verdict = forecast["verdict"]
-		margin = forecast["margin"]
-	if not DuelHud.FORECAST_WORD.has(verdict):
-		_forecast_tag.visible = false
-		return
-	var word: String = DuelHud.FORECAST_WORD[verdict]
-	var color: Color = FORECAST_COLORS[verdict]
-	if _forecast_tag.text != word:
-		_forecast_tag.text = word
-		_forecast_tag.reset_size()
-	_forecast_tag.add_theme_color_override(&"font_color", color)
-	var has_bar := verdict == DT.Forecast.REACH or verdict == DT.Forecast.LATE
-	_forecast_bar.visible = has_bar
-	_forecast_bar.position = Vector2(0.0, _forecast_tag.size.y)
-	_forecast_fill.color = color
-	_forecast_fill.size = Vector2(FORECAST_BAR_SIZE.x * clampf(margin / FORECAST_FULL_MARGIN, 0.0, 1.0) if verdict == DT.Forecast.REACH else 0.0, FORECAST_BAR_SIZE.y)
-	# 윤곽선 옆(오른쪽)에 둔다. 화면 밖으로 나가면 왼쪽으로 넘긴다. 상태 글자·내 칼·판과 겹치지 않게 세로를 가둔다.
-	var rect := _part_screen_rect(core.current_aim_part())
-	var width := _forecast_tag.size.x * scale.x
-	var at := Vector2(rect.end.x + 10.0, clampf(rect.get_center().y - _forecast_tag.size.y * scale.y * 0.5, FORECAST_TAG_Y_RANGE.x, FORECAST_TAG_Y_RANGE.y))
-	if at.x + maxf(width, FORECAST_BAR_SIZE.x * scale.x) > get_viewport_rect().size.x - 8.0:
-		at.x = rect.position.x - 10.0 - maxf(width, FORECAST_BAR_SIZE.x * scale.x)
-	_forecast_tag.scale = Vector2.ONE * inverse
-	_forecast_tag.position = (at - position) * inverse
-	_forecast_tag.visible = true
 
 
 ## 부위의 화면 상자. 그림이 있으면 그 그림의 상자, 팔·손(따로 그린 그림으로 바뀐다)과 그림 없는 부위는 관절 둘레의 작은 상자다.

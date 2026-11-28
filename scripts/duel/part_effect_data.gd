@@ -6,9 +6,6 @@ extends Resource
 ## 더한 뒤의 내 예비 시간이 내려가지 않는 바닥(초).
 const MIN_WINDUP := 0.05
 
-## 조준 미리보기를 보인다.
-@export var show_forecast := true
-
 @export_group("팔")
 ## 칼 든 팔을 스치면 다음 몇 번의 예비 동작이 길어지는가. 0이면 꺼짐.
 @export var arm_slow_tells := 3

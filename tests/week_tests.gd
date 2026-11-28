@@ -534,7 +534,8 @@ func t160_help_guide() -> String:
 	for i in lines.size():
 		var items := PackedStringArray()
 		for item in lines[i].split(" · "):
-			items.append("· " + item)
+			if item != DuelHud.HELP_DEBUG.trim_prefix(" · "):  # 처음 화면 도움말은 F1 디버그를 뺀다(결정 906).
+				items.append("· " + item)
 		_expect(errs, groups[i] == "\n".join(items), "[①] %d번째 묶음이 바르톨로의 줄과 다르다" % (i + 1))
 	var last := groups[groups.size() - 1]
 	var guide := PackedStringArray()
