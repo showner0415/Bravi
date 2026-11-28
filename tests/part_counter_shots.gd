@@ -1,5 +1,5 @@
 extends Node
-## 부위별 반격 재현 찍기(계획 R02 작업 7): 바르톨로의 왼쪽 베기 한 번을 막은 뒤 다섯 장면을 실제 코어로 놓는다.
+## 부위별 반격 재현 찍기(계획 R02 작업 7, R02b 작업 6): 바르톨로의 왼쪽 베기 한 번을 막은 뒤 다섯 장면과, 판 P2의 장(타격 순간 · 하루 화면)을 실제 코어로 놓는다.
 ## 실행: tests/run_part_counter_shots.ps1 (-Shots <폴더>면 창을 열어 PNG도 남긴다). 장면마다 "누르기 직전"과 "판정 직후" 두 장.
 ## 줄: "counter,<장면>,<누른 때>,<판정>[,FAIL]"(판정이 기대와 다르면 FAIL), "overlap,<장>,<효과 글>,<노드>,<넓이>".
 
@@ -25,6 +25,32 @@ const SCENES := [
 	{"name": "late-arm", "d": 0.25, "part": DT.Part.SWORD_ARM, "outcome": "닿지 않음"},
 	{"name": "late-body", "d": 0.25, "part": DT.Part.TORSO, "outcome": "스침 — 몸통"},
 	{"name": "too-late", "d": 0.40, "part": DT.Part.TORSO, "outcome": "닿지 않음"},
+]
+
+const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
+const SPAR_PATH := "res://data/commissions/spar.tres"
+const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
+const LORENZO_PATH := "res://data/opponents/opponent_03.tres"
+const AGOSTINO_PATH := "res://data/opponents/opponent_05.tres"
+const TELL_PROGRESS := 0.5
+
+## 판 P2의 장(계획 R02b 작업 6). 판의 상대는 데이터 그대로이고 화면의 시계를 코어와 함께 흘려 번쩍임이 실제의 때에 선다.
+## kind: strike(막은 타격 뒤 d초) · graze_tell(스친 뒤 다음 예비 동작) · graze_now(스친 직후) · tell(예비 동작 한가운데).
+## roll: 그 패턴의 빈틈 굴림을 이 값으로 고정(0이면 열리고 0.99면 안 열린다). 기본 장 다섯의 body-before · arm-before가 P2-2의 장이다.
+const EXTRA := [
+	{"name": "flash-open-02", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.02, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
+	{"name": "flash-open-06", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.06, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
+	{"name": "flash-open-12", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.12, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
+	{"name": "flash-closed-06", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "opening": 0.4, "roll": 0.99, "d": 0.06, "result": DT.StrikeResult.BLOCKED, "expect": "closed"},
+	{"name": "flash-chain-06", "kind": "strike", "attack": "이어 베기", "stop": "first", "guard": &"hold", "roll": 0.0, "d": 0.06, "result": DT.StrikeResult.BLOCKED, "expect": "next"},
+	{"name": "day-firstblood-arm", "kind": "graze_tell", "commission": FIRST_BLOOD_PATH, "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.15, "part": DT.Part.SWORD_ARM, "result": DT.StrikeResult.BLOCKED},
+	{"name": "day-spar-legs", "kind": "graze_now", "commission": SPAR_PATH, "opponent": AGOSTINO_PATH, "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.15, "part": DT.Part.LEGS, "result": DT.StrikeResult.BLOCKED},
+	{"name": "day-dive-both", "kind": "tell", "commission": USURER_PATH, "opponent": LORENZO_PATH, "attack": "뛰어드는 찌르기", "guard": &"hold"},
+	{"name": "day-head-open", "kind": "strike", "commission": FIRST_BLOOD_PATH, "attack": "큰 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.3, "result": DT.StrikeResult.BLOCKED, "expect": "head_open"},
+	{"name": "day-head-closed", "kind": "strike", "commission": FIRST_BLOOD_PATH, "attack": "큰 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 1.0, "result": DT.StrikeResult.BLOCKED, "expect": "head_shut"},
+	{"name": "day-agostino-parry", "kind": "strike", "commission": SPAR_PATH, "opponent": AGOSTINO_PATH, "attack": "엇박 찌르기", "stop": "last", "guard": &"parry", "roll": 0.0, "d": 0.3, "result": DT.StrikeResult.PARRIED, "expect": "head_open"},
+	{"name": "day-agostino-held", "kind": "strike", "commission": SPAR_PATH, "opponent": AGOSTINO_PATH, "attack": "엇박 찌르기", "stop": "last", "guard": &"keep", "roll": 0.0, "d": 0.2, "result": DT.StrikeResult.BLOCKED, "expect": "head_shut"},
+	{"name": "day-bartolo-parry", "kind": "strike", "commission": FIRST_BLOOD_PATH, "attack": "이어 베기", "stop": "last", "guard": &"parry", "roll": 0.0, "d": 0.3, "result": DT.StrikeResult.PARRIED, "expect": "head_shut"},
 ]
 
 var _shots_dir := ""
@@ -54,6 +80,8 @@ func _ready() -> void:
 			_plan.append({"name": "%s-%s" % [SCENES[s]["name"], phase], "scene": s, "phase": phase})
 	# 효과 글의 가장 긴 꼴(팔 둔함과 다리 흔들림 두 줄)을 재는 덤 장. 열 장의 수에는 넣지 않는다.
 	_plan.append({"name": "effects-both", "scene": 1, "phase": "both"})
+	for e in EXTRA.size():
+		_plan.append({"name": EXTRA[e]["name"], "extra": e, "phase": "extra"})
 	_next()
 
 
@@ -93,6 +121,9 @@ func _process(_delta: float) -> void:
 
 ## 바르톨로의 왼쪽 베기만 내는 새 규칙의 판을 열고 막은 타격 뒤 d초까지 코어를 돌린다. "after"는 눌러서 판정까지 간다.
 func _pose(item: Dictionary) -> void:
+	if item.has("extra"):
+		_pose_extra(EXTRA[int(item["extra"])])
+		return
 	var scene: Dictionary = SCENES[item["scene"]]
 	var opponent := load(OPPONENT_PATH) as OpponentData
 	var atk: AttackData
@@ -191,7 +222,179 @@ func _aim_for(core: DuelCore, part: int) -> Array:
 	for direction in [DT.Direction.CENTER, DT.Direction.LEFT, DT.Direction.RIGHT]:
 		if DuelCore.aim_part(direction, DT.Height.MID, core.opponent_data.sword_side, core.opponent_has_hat) == part:
 			return [direction, DT.Height.MID]
+	# 다리처럼 중단에 없는 부위는 다른 높이에서 찾는다.
+	for height in [DT.Height.LOW, DT.Height.HIGH]:
+		for direction in [DT.Direction.CENTER, DT.Direction.LEFT, DT.Direction.RIGHT]:
+			if DuelCore.aim_part(direction, height, core.opponent_data.sword_side, core.opponent_has_hat) == part:
+				return [direction, height]
 	return [DT.Direction.CENTER, DT.Height.MID]
+
+
+## 판 P2의 장 하나: 데이터 그대로의 상대가 그 공격만 내는 판을 열고 kind대로 놓는다. 어긋나면 counter 줄에 FAIL을 낸다.
+func _pose_extra(item: Dictionary) -> void:
+	var opponent := load(String(item.get("opponent", OPPONENT_PATH))) as OpponentData
+	var atk: AttackData = opponent.attacks[0]
+	for candidate in opponent.attacks:
+		if candidate.attack_name == String(item["attack"]):
+			atk = candidate
+			break
+	# 큰 베기는 attacks에 없고 버릇의 response다. 못 찾으면 attacks[0]으로 조용히 바뀌므로 거기서도 찾는다.
+	for habit in opponent.habits:
+		if habit.response != null and habit.response.attack_name == String(item["attack"]):
+			atk = habit.response
+	var solo := atk.duplicate() as AttackData
+	var no_variants: Array[Resource] = []
+	solo.variants = no_variants
+	var drilled := opponent.drill(solo)
+	if item.has("opening"):
+		drilled = drilled.with_opening(float(item["opening"]))
+	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
+	weapon.close_bind_time = 0.0
+	_node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	if item.has("commission"):
+		var copy := (load(String(item["commission"])) as Commission).duplicate() as Commission
+		copy.opponent = drilled
+		_node.set("commission", copy)
+	else:
+		_node.set("practice_opponent", drilled)
+	_node.set("test_weapon", weapon)
+	_node.set("mouse_aim_enabled", false)
+	_node.set("rng_seed", 1)
+	add_child(_node)
+	_node.set_process(false)
+	_node.set_physics_process(false)
+	var core: DuelCore = _node.get("core")
+	var seen := {"tell_end": -1.0, "struck": false, "strike_t": 0.0, "result": -1, "attack": null, "stop": String(item.get("stop", "last"))}
+	core.event.connect(func(ev: Dictionary) -> void: _note_extra(ev, seen))
+	var mode: StringName = item["guard"]
+	var guard := func(_atk: AttackData, _index: int) -> StringName:
+		return mode
+	var bot := Bot.new(core, {"guard_fn": guard, "want_distance": DT.Distance.ENGAGE})
+	var kind := String(item["kind"])
+	if kind == "tell":
+		# 효과 글 두 줄(팔 둔함 + 다리 흔들림)이 함께 서게 값을 미리 걸고 첫 예비 동작을 바로 시작시킨다.
+		core.brain.slow_tells_left = 3
+		core.brain.parry_charges = 1
+		core.distance = DT.Distance.ENGAGE
+		core.brain.state_end = core.time
+		_run_until_tell(core, bot)
+		if core.brain.state != DT.OpponentState.TELL:
+			_fail_extra(item, "예비 동작이 오지 않음")
+			return
+		_run_to(core, bot, core.brain.state_start + TELL_PROGRESS * (core.brain.state_end - core.brain.state_start), DT.OpponentState.TELL)
+		return
+	_run_until_struck(core, bot, seen, item)
+	if not bool(seen["struck"]) or int(seen["result"]) != int(item["result"]):
+		_fail_extra(item, "타격이 기대한 결과가 아님(결과 %d)" % int(seen["result"]))
+		return
+	_run_to(core, bot, float(seen["strike_t"]) + float(item["d"]) + PRESS_EPS, -1)
+	if kind == "strike":
+		var why := _expect_extra(core, String(item["expect"]))
+		if why != "":
+			_fail_extra(item, why)
+		return
+	var press_why := _press_part(core, bot, seen, int(item["part"]))
+	if press_why != "":
+		_fail_extra(item, press_why)
+		return
+	if kind == "graze_tell":
+		_run_until_tell(core, bot)
+		if core.brain.state != DT.OpponentState.TELL or not core.brain.pattern_slowed:
+			_fail_extra(item, "팔 둔함의 예비 동작이 오지 않음")
+			return
+		_run_to(core, bot, core.brain.state_start + TELL_PROGRESS * (core.brain.state_end - core.brain.state_start), DT.OpponentState.TELL)
+
+
+## 코어와 화면의 시계를 함께 한 걸음 흘린다(번쩍임·덮는 글이 실제의 때에 서게).
+func _step(core: DuelCore, bot: Bot, dt: float) -> void:
+	var before := core.time
+	core.tick(dt)
+	bot.update()
+	_node.set("_display_time", core.time)
+	_node.call("_update_views", core.time - before)
+
+
+## 그 시각까지 흘린다. stay_in이 0 이상이면 브레인이 그 상태에 있는 동안만 흘린다.
+func _run_to(core: DuelCore, bot: Bot, until: float, stay_in: int) -> void:
+	while core.time < until and not core.ended and (stay_in < 0 or core.brain.state == stay_in):
+		_step(core, bot, minf(DELTA, until - core.time))
+
+
+func _run_until_tell(core: DuelCore, bot: Bot) -> void:
+	var limit := core.time + GIVE_UP
+	while core.brain.state != DT.OpponentState.TELL and not core.ended and core.time < limit:
+		_step(core, bot, DELTA)
+
+
+func _run_until_struck(core: DuelCore, bot: Bot, seen: Dictionary, item: Dictionary) -> void:
+	while not bool(seen["struck"]) and not core.ended and core.time < GIVE_UP:
+		var step := DELTA
+		var tell_end := float(seen["tell_end"])
+		if tell_end > core.time and tell_end - core.time < DELTA:
+			step = tell_end - core.time + SETTLE
+		_step(core, bot, step)
+		# 굴림은 예비 동작이 시작될 때 한 번 뽑힌다. 그 뒤 타격 전에 값을 고정한다.
+		if item.has("roll") and core.brain.state == DT.OpponentState.TELL:
+			core.brain.opening_roll = float(item["roll"])
+
+
+## 조준 부위를 눌러 판정까지 흘리고 스침이었는지 본다. 어긋나면 까닭을, 맞으면 빈 글을 돌려준다.
+func _press_part(core: DuelCore, bot: Bot, seen: Dictionary, part: int) -> String:
+	var aim := _aim_for(core, part)
+	core.set_aim(aim[0], aim[1])
+	core.press_attack()
+	if core.player_state != DT.PlayerState.WINDUP:
+		return "공격이 나가지 않음"
+	seen["attack"] = null
+	var until := core.time + GIVE_UP
+	while seen["attack"] == null and not core.ended and core.time < until:
+		_step(core, bot, DELTA)
+	if seen["attack"] == null:
+		return "판정이 나오지 않음"
+	var ev: Dictionary = seen["attack"]
+	if int(ev["result"]) != DT.AttackResult.GRAZE or int(ev["part"]) != part:
+		return "스침이 아님 — %s" % _outcome(ev)
+	return ""
+
+
+func _expect_extra(core: DuelCore, expect: String) -> String:
+	var brain := core.brain
+	match expect:
+		"open":
+			if brain.state != DT.OpponentState.RECOVERY:
+				return "빈틈이 열리지 않음"
+		"closed":
+			if brain.state == DT.OpponentState.RECOVERY or not brain.last_closed:
+				return "빈틈이 닫히지 않음"
+		"next":
+			if brain.state != DT.OpponentState.TELL:
+				return "다음 걸음의 예비 동작이 아님"
+		"head_open":
+			if brain.state != DT.OpponentState.RECOVERY or not core.head_open_at(core.time):
+				return "머리가 열려 있지 않음"
+		"head_shut":
+			if brain.state != DT.OpponentState.RECOVERY or core.head_open_at(core.time):
+				return "머리가 닫혀 있지 않음"
+	return ""
+
+
+func _fail_extra(item: Dictionary, why: String) -> void:
+	print("counter,%s,+%.2f,%s,FAIL,%s" % [item["name"], float(item.get("d", 0.0)), item["kind"], why])
+	_failures += 1
+
+
+func _note_extra(ev: Dictionary, seen: Dictionary) -> void:
+	match ev["type"]:
+		DuelRecord.TELL_START, DuelRecord.PATTERN_STEP:
+			seen["tell_end"] = float(ev["strike_time"])
+		DuelRecord.STRIKE:
+			if seen["stop"] == "first" or float(ev["next_strike"]) < 0.0:
+				if not bool(seen["struck"]):
+					seen["struck"] = true
+					seen["strike_t"] = float(ev["t"])
+					seen["result"] = int(ev["result"])
+		DuelRecord.ATTACK:
+			seen["attack"] = ev
 
 
 func _note(ev: Dictionary, seen: Dictionary) -> void:
@@ -220,6 +423,10 @@ func _report_overlaps(shot: String) -> void:
 	var state_hint := _node.get_node("OpponentView/StateHint") as Label
 	if state_hint.visible and state_hint.text != "":
 		texts.append(["StateHint", _text_rect(state_hint)])
+	# 의뢰의 게이지는 판도 글도 아니라 따로 더한다(의뢰가 없는 장에서는 숨어 있다).
+	var meter: Variant = _node.get_node("HUD").get("_meter")
+	if meter is Control and (meter as Control).is_visible_in_tree():
+		panels.append(["의뢰 게이지", (meter as Control).get_global_rect()])
 	var effect := _node.get_node("HUD").find_child("EffectLabel", true, false) as Label
 	var effect_boxes: Array = []
 	if effect != null and effect.is_visible_in_tree() and effect.text != "":

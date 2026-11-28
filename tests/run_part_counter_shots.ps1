@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_part_counter_shots.ps1                     (headless: counter and overlap lines only)
 #   powershell -ExecutionPolicy Bypass -File tests/run_part_counter_shots.ps1 -Shots "$env:TEMP\bravi-counter"
 #
-# Runs tests/part_counter_shots.tscn: five scenes (body, arm, late-arm, late-body, too-late) x two shots (before the press, after the verdict).
+# Runs tests/part_counter_shots.tscn: five scenes (body, arm, late-arm, late-body, too-late) x two shots (before the press, after the verdict), then 13 plan P2 shots (flash-*, day-*; plan R02b task 6). Total 23 shots.
 # Prints "counter," lines (outcome per scene; a FAIL tail when it differs from the plan's table)
 # and "overlap," lines (the effect text over a HUD panel, label or the screen edge).
 # Judges the run: exit code 0, one "PART COUNTER SHOTS OK <n>" line, no ERROR lines, no counter line ending in FAIL. Overlaps are reported, not judged.
