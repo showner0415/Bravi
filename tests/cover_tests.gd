@@ -445,14 +445,14 @@ func _t162_marks(errs: Array[String]) -> void:
 	_check_marks(errs, "Ⓐ", _route_a(), [R], "송곳 — 빈 줄: 왼쪽 · 가운데")
 	_check_marks(errs, "Ⓓ", _route_d(), [R], "송곳 — 빈 줄: 왼쪽 · 가운데")
 	_check_marks(errs, "Ⓑ", _route_b(), [R, C], "송곳 — 빈 줄: 왼쪽")
-	# 가운데만 빈 길: 막으면 (머리 말고), 패리하면 머리가 열려 덧말이 없다.
+	# 가운데만 빈 길: 머리는 큰 공격 뒤에만 열리므로(결정 903) 막든 패리하든 (머리 말고)가 붙는다.
 	var shut := _to_end(_route_e(), &"hold")
 	var shut_hint := OpponentView.recovery_hint_of(shut["core"])
 	if shut_hint != "송곳 — 빈 줄: 가운데(머리 말고)":
 		errs.append("[타] 가운데만 빈 길의 막힘 귀띔 '%s'" % shut_hint)
 	var parried := _to_end(_route_e(), &"parry")
 	var parried_hint := OpponentView.recovery_hint_of(parried["core"])
-	if parried_hint != "송곳 — 빈 줄: 가운데":
+	if parried_hint != "송곳 — 빈 줄: 가운데(머리 말고)":
 		errs.append("[타] 가운데만 빈 길의 패리 귀띔 '%s'" % parried_hint)
 	var none := _to_end(_route(L, HI, [[R, MID, 0.65]], []), &"hold")
 	if OpponentView.recovery_hint_of(none["core"]) != "":
