@@ -26,7 +26,7 @@ const Fc := DuelTypes.Forecast
 ## 조준 → 부위 표. 행은 높이(상/중/하), 열은 [찌르기, 상대 칼 든 쪽 베기, 반대쪽 베기].
 ## 모자 없는 상대의 표다. 칼 든 쪽 세로줄의 상단이 칼 든 손, 중단이 칼 든 팔이다.
 ## 모자를 쓴 판에서는 상단의 베기 두 칸이 모자다(aim_part가 바꾼다).
-## 부위 구성이 다른 상대가 필요해지면 OpponentData로 옮긴다.
+## 상대의 aim_table이 비면 이 표다(계획 058).
 const AIM_TABLE := [
 	[Part.HEAD, Part.SWORD_HAND, Part.HEAD],
 	[Part.TORSO, Part.SWORD_ARM, Part.TORSO],
@@ -128,19 +128,21 @@ func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 
 ## 조준(방향, 높이)과 상대의 칼 든 쪽으로 노리는 부위를 정한다.
 ## has_hat이 참이면 상단의 베기 두 칸이 모자에 걸린다(그 판에서는 칼 든 손을 노릴 수 없다).
-static func aim_part(direction: int, height: int, sword_side: int, has_hat := false) -> int:
+static func aim_part(direction: int, height: int, sword_side: int, has_hat := false, table := PackedInt32Array()) -> int:
 	var column := 0
 	if direction != Dir.CENTER:
 		column = 1 if direction == sword_side else 2
 	if has_hat and height == Hgt.HIGH and column != 0:
 		return Part.HAT
+	if table.size() == 9:
+		return table[height * 3 + column]
 	return AIM_TABLE[height][column]
 
 
 ## 지금 좌클릭이 노리는 부위. 런지가 나가는 때에는 가운데 세로줄이다(방향은 쓰지 않고 높이만 쓴다).
 func current_aim_part() -> int:
 	var direction: int = Dir.CENTER if is_lunge_now() else aim_direction
-	return aim_part(direction, aim_height, opponent_data.sword_side, opponent_has_hat)
+	return aim_part(direction, aim_height, opponent_data.sword_side, opponent_has_hat, opponent_data.aim_table)
 
 
 ## 이 무기에 엉킴이 있는가.
@@ -227,7 +229,7 @@ func attack_windup(direction: int, height: int) -> float:
 	var fx := opponent_data.part_effects
 	if fx == null:
 		return windup
-	var extra := fx.windup_extra(aim_part(direction, height, opponent_data.sword_side, opponent_has_hat))
+	var extra := fx.windup_extra(aim_part(direction, height, opponent_data.sword_side, opponent_has_hat, opponent_data.aim_table))
 	return windup if extra == 0.0 else maxf(windup + extra, PartEffectData.MIN_WINDUP)
 
 

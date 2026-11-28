@@ -29,6 +29,8 @@ extends Resource
 ## 머리를 지킨다: 머리는 크게 열렸을 때(패리당했거나 큰 공격을 쓴 뒤의 회수)와 무너졌을 때만 닿는다.
 ## 그 밖의 빈틈에서 머리를 노린 공격은 피한다. 거짓이면 어느 빈틈에서나 머리에 닿는다.
 @export var guards_head := false
+## 9칸 [높이*3 + 열]의 부위. 비면 사람의 표(DuelCore.AIM_TABLE) — 계획 058. 사본에는 새 배열을 대입만 한다.
+@export var aim_table := PackedInt32Array()
 
 @export_group("리듬")
 ## 공격 사이 대기 시간 범위(초).
