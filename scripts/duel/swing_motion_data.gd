@@ -1,6 +1,6 @@
 class_name SwingMotionData
 extends Resource
-## 휘두름의 값(계획 R02c 결정 951). 상대 데이터에 칸을 더하지 않으려고 따로 둔다: 골든의 data_sha 밖이다.
+## 휘두름의 값(계획 R02c 결정 992). 상대 데이터에 칸을 더하지 않으려고 따로 둔다: 골든의 data_sha 밖이다.
 
 @export var thrust: SwingStyle
 @export var cut: SwingStyle

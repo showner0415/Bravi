@@ -14,6 +14,8 @@
 - 6단계의 나눔과 차례는 `docs/plans/039-stage6-roadmap.md`(v2.1)에 있다: 040 → 040b → 041 세라피나 → 042 아고스티노 → 043 대련 → 044 베아트리체 → 045 굴리엘모 → 046 법정과 궂은일 → 047 둘이 함께 → 048 버티기와 속편 → 049 1주차 일정 → 050 멧돼지(조건부) → 051 점검.
 
 ## 1. 바로 다음에 할 일
+**R02c(상대의 휘두름과 칼끝이 지나간 길) 1부를 끝냈다(2026-11-29. 가지 `r02c-motion`, worktree `C:\godot\bravi-r02b`. 계획 `docs/plans/R02c-strike-motion.md` v3.1, 결정 991~1000 · 1006 · 1007(057과 겹쳐 950~966에서 옮김), 보고서 `docs/reports/R02c-strike-motion.md`). 휘두름은 `data/swing_motion.tres`의 값(`SwingStyle`)이 정하고, 궤적은 칼끝(`PartArt.tip`)이 지나간 길 · 찌르기는 겨눈 칼날을 따라 꽂히는 줄 · 헛손질은 흰 점선이다. 테스트 188/188, 골든 OK 32 skipped 0, feel 182장. 판 A 답함(칼끝 그대로 · 이대로 · 좋다). **다음**: 1부 커밋(작업 8) 뒤 2부(작업 9~14, 바르톨로의 당긴 찌르기 팔 · 내려치는 큰 베기 팔 그림 2장, Codex 최대 4장 — 다시 그리기 2장은 첫 호출 전에 사용자에게 알린다). 값만으로 못 넘은 것: 찌르기 · 큰 베기의 팔 그림 전환 튐(찌르기 약 252px, 큰 베기 약 78px)은 2부의 그림이 해법이다. 합치기: 057이 950~972를 써서 결정 번호만 옮겼고, 문서 다섯(DECISIONS 끝 · CLAUDE.md 3 · 8 · 9장 · BACKLOG 끝 · HANDOFF 1번)과 MANIFEST의 칼 줄 넷이 057과 부딪힌다 — 양쪽을 남긴다.**
+
 **R02b(부위별 반격을 하루에)는 최신 stage6-content(7bb7a18) 위로 다시 얹었다(2026-11-28. 가지 `r02b-v2`, worktree `C:godotbravi-r02b`. 계획 `docs/plans/R02b-part-counter-day.md` v3.2, 결정 900~908, 보고서 `docs/reports/R02b-part-counter-day.md`의 "다시 얹음" 절). H01은 없다 — 내 칼의 반동·떨림은 H03의 것이고 막기 3px · 패리 4px 손떨림만 더했다(사용자 판정 필요). 골든(`tests/golden/event_digest.txt`)은 쓰지 않았다: 메인이 차례표로 `--strip-effects`(STRIPPED OK 32) → `-Write` → 다시 견줌을 돌려야 하고, 테스트 묶음 · smoke · ui · counter 찍기도 이 가지에서 아직 안 돌았다. 그 뒤 `stage6-content`에 합친다. 옛 가지 `r02b-part-counter`는 H01을 합친 채 남아 있다.**
 
 

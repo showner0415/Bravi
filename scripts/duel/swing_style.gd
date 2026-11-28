@@ -1,6 +1,6 @@
 class_name SwingStyle
 extends Resource
-## 갈래 하나의 휘두름(계획 R02c 결정 953). 값은 전부 임시다.
+## 갈래 하나의 휘두름(계획 R02c 결정 994). 값은 전부 임시다.
 
 ## (u', 팔의 진행, 손목의 진행). u'는 ease_power를 건 시간이다. 처음 (0,0,0)과 끝 (1,1,1)은 적지 않아도 선다. 음수 진행 = 당김.
 @export var keys := PackedVector3Array()

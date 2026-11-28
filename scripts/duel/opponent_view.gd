@@ -691,7 +691,7 @@ func _pose_for(core: DuelCore, display_time: float, complacent: bool) -> PoseDat
 		_phase_start = start
 		_blend_from = _pose
 		_from_unwrap = was_swung
-		# 새 휘두름이 끝까지 간 공격 뒤의 출발은 타격 포즈다(결정 953b). 그렇지 않은 잡힌 포즈는 목표 쪽으로 편다.
+		# 새 휘두름이 끝까지 간 공격 뒤의 출발은 타격 포즈다(결정 994b). 그렇지 않은 잡힌 포즈는 목표 쪽으로 편다.
 		if was_swung and _last_state == DT.OpponentState.TELL and _last_attack != null and start >= _last_state_end - 0.0001:
 			_blend_from = _hold_pose(_last_attack)
 			_from_unwrap = false
@@ -969,7 +969,7 @@ func _now_mark_position(atk: AttackData, brain: OpponentBrain) -> Vector2:
 	return ring_position(atk.direction, brain.current_height())
 
 
-## 칼이 지나간 자리(계획 R02c 결정 956·957). 칼끝이 실제로 지나간 길을 휘두름과 함께 긋는다.
+## 칼이 지나간 자리(계획 R02c 결정 997·998). 칼끝이 실제로 지나간 길을 휘두름과 함께 긋는다.
 ## 길은 (공격, 진행)의 순수 함수로 다시 셈한다. 수명은 이벤트가 아니라 상태에서 읽는다. 그리는 좌표는 뿌리 지역 좌표다.
 const TRAIL_EPS := 0.0001
 const TRAIL_DASH_FILL := 0.55
@@ -1010,7 +1010,7 @@ func _trail_values() -> SwingMotionData:
 	return _tr_defaults
 
 
-## 지금 장의 칼끝(화면 좌표). 따로 그린 팔이 보이면 그 날 층, 아니면 칼 그림이다(결정 955).
+## 지금 장의 칼끝(화면 좌표). 따로 그린 팔이 보이면 그 날 층, 아니면 칼 그림이다(결정 996).
 func sword_tip_global() -> Vector2:
 	var group := SwingMotion.arm_art_of(_art, _art_key)
 	if group != null and _arm_groups.has(_art_key):

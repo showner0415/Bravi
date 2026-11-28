@@ -1,6 +1,6 @@
 class_name SwingMotion
 extends RefCounted
-## 휘두름의 순수 함수(계획 R02c 결정 951~955): 값(SwingStyle)과 (공격, 진행)만으로 포즈·팔 그림·칼끝을 셈한다.
+## 휘두름의 순수 함수(계획 R02c 결정 992~996): 값(SwingStyle)과 (공격, 진행)만으로 포즈·팔 그림·칼끝을 셈한다.
 ## 받은 자원을 고치지 않는다. 판정에 쓰지 않는다.
 
 const THRUST := &"thrust"
@@ -41,7 +41,7 @@ static func _segment(a: Vector3, b: Vector3, x: float) -> Vector2:
 	return Vector2(lerpf(a.y, b.y, e), lerpf(a.z, b.z, e))
 
 
-## 휘두름의 진행 u(0~1)에서의 포즈. u 0은 멈칫의 끝(hold), u 1은 strike_pose다(칼 각은 360° 법으로 hold와 같다, 결정 953b).
+## 휘두름의 진행 u(0~1)에서의 포즈. u 0은 멈칫의 끝(hold), u 1은 strike_pose다(칼 각은 360° 법으로 hold와 같다, 결정 994b).
 static func swing_pose(atk: AttackData, style: SwingStyle, u: float, sign: float) -> PoseData:
 	var uu := clampf(u, 0.0, 1.0)
 	var hold := OpponentMotion.hold_of(atk)
@@ -125,7 +125,7 @@ static func tip_local(art: OpponentArt, pose: PoseData, art_key: StringName, sho
 	return torso_pos + at.rotated(deg_to_rad(pose.lean_deg)) + extra
 
 
-## [t0, t1]를 steps 토막으로 나눠 sample(t) -> Vector2로 칼끝을 셈한다. 프레임 표본이 아니라 다시 셈한다(결정 956).
+## [t0, t1]를 steps 토막으로 나눠 sample(t) -> Vector2로 칼끝을 셈한다. 프레임 표본이 아니라 다시 셈한다(결정 997).
 static func tip_path(t0: float, t1: float, steps: int, sample: Callable) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	var n := maxi(steps, 1)

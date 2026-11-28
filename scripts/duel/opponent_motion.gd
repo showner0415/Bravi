@@ -67,7 +67,7 @@ static func blend(a: PoseData, b: PoseData, k: float) -> PoseData:
 	return r
 
 
-## 각을 목표 쪽 같은 각(±180° 안)으로 편다: 새 휘두름이 남긴 360°의 어긋남이 먼 길 돌기가 되지 않게(결정 953b).
+## 각을 목표 쪽 같은 각(±180° 안)으로 편다: 새 휘두름이 남긴 360°의 어긋남이 먼 길 돌기가 되지 않게(결정 994b).
 static func unwrap_toward(pose: PoseData, target: PoseData) -> PoseData:
 	var r := blend(pose, pose, 0.0)
 	r.arm_deg = target.arm_deg + wrapf(pose.arm_deg - target.arm_deg, -180.0, 180.0)
