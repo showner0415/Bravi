@@ -80,8 +80,10 @@
   | 실눈 | 평평한 짧은 막대 둘 | 짧은 곧은 가로선 둘(햇빛을 보는 실눈, 두 눈 다) | 굳게 다문 작은 곧은 선, 양 끝이 아주 조금 눌려 내려감 |
   | 질색 | 둘 다 높이 든 곧은 막대 | 위 절반을 곧은 눈꺼풀 선이 덮은 점 | 아래로 굽은 작게 오므린 호 |
   | 억울함 | 안쪽 끝이 들린 곧은 막대 둘, 한쪽이 조금 더 낮다(비대칭) | 점 | 따지며 말하는 중에 넓게 열린 입, 입꼬리가 내려간 아래가 넓은 둥근 사다리꼴(안은 선 색, 이는 보이지 않는다) |
+  | 하소연 | 높이 든 곧은 막대 둘, 안쪽 끝만 조금 들림 | 점 | 입꼬리가 내려간 작은 둥근 입을 조금 엶(안은 선 색, 이는 보이지 않는다) |
 
 - 실눈 · 질색 · 억울함은 의뢰인 셋(체칠리아 · 레안드로 · 넬라)의 표정이다(계획 054 결정 869). 실눈은 조는 얼굴이 아니라 고집이라 입 끝을 눌러 내리고, 억울함은 따지는 손님이라 이를 보이지 않는다. 화남(이를 드러낸 네모)은 결투 상대의 표정이라 의뢰인에게 쓰지 않는다.
+- 하소연은 의뢰인 실비오(향신료 상인 — 계획 057 결정 971)의 표정이다. 서러운 장사꾼이지 우스개가 아니라 입을 작게 열고 입꼬리를 내린다. 억울함(넬라)과는 눈썹 안쪽 끝의 들림(넬라의 절반 아래)과 입의 폭(넬라의 0.7배 아래)으로 가른다(판 C0).
 - 홍조, 땀방울, 눈물, 눈 하이라이트, 속눈썹, 입술 색, 볼의 빗금은 없다.
 
 ## 무대
@@ -1530,6 +1532,22 @@ Colors: The wall parchment E9D8B4 with a slightly darker parchment D2B98C, the h
 - 다섯째 항목: `- Fills: flat solid colors, muted and faded. The hair, the eyebrows and the cover of the account book are filled with the same very dark brown as the outlines. She wears no hat.`
 - 색 첫째 줄: `- Main fills and their shadow tones: dusty greyish plum 8E6E80 with shadow 765A6A for the gown and the sleeves, parchment E9D8B4 with shadow D2B98C for the standing collar, the cuffs and the page edge of the book, skin EBC49F.` 둘째 줄은 비토리오와 같다.
 - 판정(판 C1 — 053b의 S5 꼴): 034 작업 4의 굳은 확인(H3 · H4 · H5 · K1 · K2′(부드러움) · K3′ · K5 · K6 · G8) + 판 C0의 굳은 확인을 잰 색 · 잰 상자로(얼굴 높이가 클라라 · 비토리오 평균의 ±15%, 틀, 구멍, 얼굴 상자 안의 장부 · 양피지 0과 두 눈이 코안경 안에서 보임, 머리 위 덩이 — 솟음 ≤ 오르솔라의 0.75배 · 꼭대기 폭 비 ≤ 코르넬리아의 0.80배, 소품 덩이 — 짙은 덩이의 채움 ÷ 상자 ≥ 오르솔라 부채의 1.5배 · 긴 축이 세로에서 ≤ 24.9° · 높이 ÷ 폭 ≥ 1.2, 렌즈 바깥 ≤ 코르넬리아 안경의 0.85배), 같은 사람(긴 옷의 잰 색이 올린 전신의 같은 면 `#977582` / `#82616C`와 채널 차 12 안).
+
+# 계획 057의 줄 (의뢰인 향신료 상인 실비오 — 새 사람. 결정 971)
+
+줄은 054의 의뢰인 줄(`prompts/054-C1a-client-cecilia.txt` — 새 사람의 한 장 길)을 그대로 따르고 아래만 바꾼다. 넣는 그림은 그의 허리 위 스케치 하나다(`generated/in/057-in-client.png` — 견본 `samples/057-client-silvio.html`의 `in-client`를 `bake026.ps1`로 구운 것, 1024×1536, 바탕 `#D8D8D8` 한 색 · `borderSpreadR 0`). 지시 블록, `Image:`, 구도의 첫째 항목, 화풍의 머리 줄과 첫째 · 넷째(선) · 여섯째(그림자) 항목, 색 블록의 둘째 줄, `Background:`는 C1a 그대로다. 칼은 들지 않는다.
+
+- `Subject:`에는 직업 · 몸 · 옷 · 소품만 쓰고 사연(세관 · 결투 · 송곳)을 쓰지 않는다(034의 배운 것 — 막힘). 옷은 이 도시(르네상스 이탈리아)의 상인 옷이다: 띠를 맨 긴 겉옷, 가죽 허리띠, 작은 아마 깃, 둘레 띠가 있는 둥근 천 모자(결정 971).
+- Subject: `Subject: Silvio, a spice merchant of a Renaissance-era Italian town, a clean-shaven man of about fifty with a round soft body, round full cheeks and short dark brown hair, seen in a slight three-quarter view. He wears the plain clothes of a merchant of this town and time: a long faded teal coat with long sleeves, closed at the front and belted at the waist with a plain leather belt, a small pale linen collar at the neck, and a soft round cloth cap with a rolled band on his head. With both arms he hugs a fat round sack of coarse burlap against his belly; the sack is gathered and tied at the top with a cord. A single straight row of small round holes runs down the front of the sack, and from the lowest hole a thin trickle of tiny dark peppercorns spills out.`
+- 구도 둘째(자루를 안은 두 팔 — 팔과 몸 사이를 닫지 않게 말한다, 결정 970의 주머니를 덜 만드는 말): `- Front view or a slight three-quarter view, head straight, both hands visible above waist level, both arms wrapped around the sack in front of his belly with one hand on each side of it (he stands behind a shop counter that is not drawn). His arms rest against his coat: there is no gap between the arms and the body.`
+- 구도 셋째: `- Nothing covers the face. The whole figure from the waist up is inside the image with a margin, including the whole cap.`
+- 둘째 항목 끝의 표정 문장(하소연 — 4부 "얼굴과 비례" 표의 새 줄): `His eyebrows are two straight bars raised high, their inner ends lifted only a little. His eyes are two small solid dots. His mouth is small and a little open, rounded, with its corners turned down, filled with the same dark brown as the outlines, with no teeth. His character shows in the expression: sorrowful and pleading, a respectable merchant who has suffered a loss, not comic.`
+- 셋째 항목: `- Keep it nearly as simple as the reference image: the same small number of shapes. Improve the craft: clean construction, good proportions, parts that join properly and hands with fingers that really hold the sack. Add only a little detail inside the shapes: the rolled band of the cap, the cord around the neck of the sack, the single row of small round holes on the sack, the thin trickle of tiny peppercorns from the lowest hole, the buckle of the belt, a few short finger lines on the hands. Nothing else is added. No burlap weave texture, no stitches, no patches, no wrinkles.`
+- 다섯째 항목(d2의 무채색 200~222를 옷 · 소품에 쓰지 않는다 — T176): `- Fills: flat solid colors, muted and faded. The holes and the peppercorns are the same very dark brown as the outlines. The sack is one flat burlap brown. No part of the figure is light grey.`
+- 일곱째 항목(Do not add)의 끝에 이국풍 꾸밈을 막는 말을 더한다(결정 971 — 이 도시의 상인이다): `- Do not add: hatching, cross-hatching, engraving or etching lines, brush or ink texture, paper texture on the figure, gradients, soft or blurred shadow edges, highlights or shine, blush or rosy cheeks, sweat drops, tears, freckles, skin texture, fabric patterns, a turban, an exotic sash, a feather, jewels or any foreign costume.`
+- 색 첫째 줄: `- Main fills and their shadow tones: faded teal 5F8A85 with shadow 4C716D for the coat and the sleeves, faded saffron B89560 with shadow 9A7A4A for the cloth cap, burlap brown B39B74 with shadow 977F5C for the sack, leather brown 6B4A32 for the belt, pale linen E2D3B4 for the collar, dark brown 5A4632 for the hair, skin EBC49F.` 대표 면(겉옷)은 바랜 청록 `#5F8A85`(색조 173° · S 31% · Y 0.50)이다 — 열다섯의 잰 대표 면과 가장 빠듯한 것이 베아트리체 24° · Y 0.03이라 034 결정 348을 넘는다. 바랜 사프란 겉옷 시안은 토마소 · 아고스티노(35~36°)와 색조 5° 안이라 쓰지 않고 모자에만 둔다.
+- **없어야 할 말**(바꾸는 줄에서 — 막는 구절 `No …` · `no …` · Do not add 목록 안의 말은 세지 않는다): `turban` · `sash` · `fez` · `exotic` · `oriental` · `foreign` · `jewel` · `feather` · `customs` · `duel` · `sword` · `awl` · `puffy` · `blush` · `sweat` · `tears`.
+- 판정(판 C1 — 056의 C1 꼴, 재는 자는 저장소의 `tools/clientmeasure.ps1`, 손질은 `tools/cutpocket.ps1`): 034 작업 4의 굳은 확인(H3 · H4 · H5 · K1 · K2′(부드러움) · K3′ · K5 · K6 · G8) + 판 C0의 굳은 확인을 잰 색 · 잰 상자로(얼굴 높이가 클라라 · 비토리오 평균의 ±15%, 틀, 구멍은 결정 970의 규칙, 얼굴 상자 안 자루 0, d2의 20화소 이상 덩이 0, 자루의 돌린 상자 — 긴 쪽 ÷ 짧은 쪽 ≤ 밀대 · 천 한 필 · 모자 상자 가운데 가장 작은 값의 0.7배, 채움 ≤ 모자 상자의 0.9배, 머리 위 덩이의 꼭대기 폭 비 ≤ 굴리엘모의 0.8배, 눈썹 안쪽 끝의 들림 ≤ 넬라의 0.5배 · 입 폭 ≤ 넬라의 0.7배, 대표 면의 색), 눈 확인(열다섯과 섞이지 않는다 · 서러운 장사꾼이지 우스개가 아니다 · 자루에서 새는 것이 읽힌다 · 이국의 꾸밈 · 희화로 읽히지 않는다).
 
 # 계획 033b의 블록 (그린 질감: 종이·테두리·버튼. 결정 488~493)
 

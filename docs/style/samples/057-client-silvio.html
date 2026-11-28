@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실비오 의뢰인 견본</title>
+<style>
+/* 계획 057 결정 971: 054 견본(054-clients.html)의 손 — 220×390 틀, 선 5.2, 층을 뒤에서 앞으로 — 으로 향신료 상인 실비오를 그렸다(새 사람 — 넣는 그림은 이 스케치 하나).
+   이 도시(르네상스 이탈리아)의 상인: 둥글고 부드러운 몸, 바랜 청록 긴 겉옷과 가죽 허리띠, 머리에 얹은 둥근 천 모자(바랜 사프란), 아마 깃.
+   두 팔로 배 앞에 끌어안은 거친 삼베 자루 — 송곳 자국인 작은 구멍이 한 줄, 맨 아래 구멍에서 짙은 후추 알갱이가 가늘게 샌다. 표정은 새 줄 "하소연"(높이 든 곧은 막대 둘, 안쪽 끝이 조금 들림 · 점 · 입꼬리가 내려간 작은 둥근 입을 조금 엶).
+   인자: ?key=1(재기의 부류 확인: 칠마다 한 색, 선은 그대로) */
+:root {
+  --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2;
+  --c-skin: #EBC49F; --c-skin-sh: #C98E66; --c-hair: #5A4632;
+  --sv-coat: #5F8A85; --sv-coat-sh: #4C716D; --sv-cap: #B89560; --sv-cap-sh: #9A7A4A; --sv-shirt: #E2D3B4;
+  --sv-sack: #B39B74; --sv-sack-sh: #977F5C; --sv-belt: #6B4A32;
+  --in-bg: #D8D8D8;
+}
+.key { --c-skin: #FF00FF; --c-skin-sh: #FF00FF; --c-hair: #FF8000; --sv-coat: #FF0000; --sv-coat-sh: #FF0000; --sv-cap: #FFFF00; --sv-cap-sh: #FFFF00; --sv-shirt: #00FFFF;
+  --sv-sack: #0000FF; --sv-sack-sh: #0000FF; --sv-belt: #00FF00; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, base) => `<path d="${d}" style="--base: var(${base})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+
+// ---------------------------------------------------------------- 향신료 상인 실비오(결정 971): 허리 위, 두 팔로 배 앞에 자루를 끌어안는다 — 서러운 장사꾼, 우스개가 아니다.
+// 얼굴은 볼이 넓은 둥근 얼굴(모자 띠가 이마 위를, 아마 깃이 턱 아래를 채운다). 몸은 둥근 통 — 굴리엘모의 달걀 몸과 달리 어깨가 둥글게 내려와 팔이 자루를 감싼다.
+function clientSilvio() {
+  const hairBack = "M62,116 Q58,92 74,86 L146,86 Q162,92 158,116 L158,152 L62,152 Z";
+  const coat = "M56,236 Q36,246 30,278 Q24,328 32,392 L188,392 Q196,328 190,278 Q184,246 164,236 Q140,224 110,224 Q80,224 56,236 Z";
+  const coatSh = "M160,238 Q184,250 190,278 Q196,328 188,392 L166,392 Q174,328 170,282 Q166,254 152,240 Z";
+  const belt = "M32,350 L188,350 L188,364 L32,364 Z";
+  const neck = "M96,200 L124,200 L124,222 L96,222 Z";
+  const shirt = "M90,212 L130,212 L136,230 Q110,240 84,230 Z";
+  const earL = "M68,140 Q56,140 56,152 Q56,164 68,164 Z", earR = "M152,140 Q164,140 164,152 Q164,164 152,164 Z";
+  const face = "M64,130 Q64,88 110,88 Q156,88 156,130 L156,164 Q156,210 110,210 Q64,210 64,164 Z";
+  const faceSh = "M146,100 Q156,112 156,130 L156,164 Q156,206 120,210 Q150,184 146,100 Z";
+  const nose = "M108,150 Q102,166 106,171 Q110,174 116,170";
+  // 둥근 천 모자: 정수리에 얹은 둥근 덩이와 둘레 띠(굴리엘모의 납작한 흰 천 모자와 꼭대기 폭으로 갈린다 — 판 C0)
+  const cap = "M60,84 Q56,40 110,34 Q164,40 160,84 Q136,92 110,92 Q84,92 60,84 Z";
+  const capSh = "M138,40 Q160,50 161,70 Q162,80 160,84 Q150,88 142,90 Q150,62 138,40 Z";
+  const band = "M58,80 Q110,94 162,80 L163,90 Q110,104 57,90 Z";
+  // 하소연: 높이 든 곧은 막대 둘, 안쪽 끝이 조금만 들린다(넬라의 억울함은 크게 들린다 — 판 C0의 눈썹 자), 점, 입꼬리가 내려간 작은 둥근 입을 조금 연다(넬라의 넓은 사다리꼴보다 좁다)
+  const brows = `${l("M78,121 L102,118.5", "thick")}${l("M118,118.5 L142,121", "thick")}`;
+  const mouth = `<path class="ink" d="M103,195 Q103,186 110,186 Q117,186 117,195 Q110,192 103,195 Z"/>`;
+  const faceLines = `${brows}${dot(92, 142, 4.2)}${dot(128, 142, 4.2)}${mouth}`;
+  const sleeveL = "M58,240 Q38,264 36,302 Q36,338 60,352 L84,346 Q66,330 66,302 Q66,270 78,248 Z";
+  const sleeveR = "M162,240 Q182,264 184,302 Q184,338 160,352 L136,346 Q154,330 154,302 Q154,270 142,248 Z";
+  const sleeveRSh = "M170,262 Q182,282 182,304 Q180,334 162,348 L152,342 Q166,326 166,302 Q166,284 160,266 Z";
+  // 삼베 자루: 둥글고 통통한 덩이와 묶은 목, 송곳 자국 다섯이 한 줄 — 맨 아래 구멍에서 후추가 가늘게 샌다
+  const sack = "M84,272 Q58,286 58,322 Q60,362 110,366 Q160,362 162,322 Q162,286 136,272 Q122,266 110,268 Q98,266 84,272 Z";
+  const sackSh = "M144,278 Q162,292 162,322 Q160,360 126,366 Q152,336 144,278 Z";
+  const tuft = "M100,273 Q95,260 103,255 L117,255 Q125,260 120,273 Z";
+  const holes = [286, 300, 314, 328, 342].map(y => dot(110, y, 2.4)).join("");
+  const pepper = dot(110, 348, 1.6) + dot(111, 353, 1.4) + dot(109, 358, 1.5) + dot(110, 363, 1.3) + dot(111, 368, 1.4);
+  const handL = "M60,326 Q54,312 66,306 L80,310 Q86,324 82,340 Q72,346 64,340 Z", handR = "M160,326 Q166,312 154,306 L140,310 Q134,324 138,340 Q148,346 156,340 Z";
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(hairBack, "--c-hair"), l(hairBack))}
+  ${layer(f(coat, "--sv-coat") + f(coatSh, "--sv-coat-sh"), l(coat) + l("M110,236 L110,392", "thin"))}
+  ${layer(f(belt, "--sv-belt"), l(belt))}
+  ${layer(f(neck, "--c-skin"), l(neck))}
+  ${layer(f(shirt, "--sv-shirt"), l(shirt))}
+  ${layer(f(earL, "--c-skin") + f(earR, "--c-skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "--c-skin") + f(faceSh, "--c-skin-sh"), l(face) + l(nose, "thin"))}
+  ${layer(f(cap, "--sv-cap") + f(capSh, "--sv-cap-sh") + f(band, "--sv-cap-sh"), l(cap) + l(band))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(sleeveL, "--sv-coat") + f(sleeveR, "--sv-coat") + f(sleeveRSh, "--sv-coat-sh"), l(sleeveL) + l(sleeveR))}
+  ${layer(f(sack, "--sv-sack") + f(sackSh, "--sv-sack-sh") + f(tuft, "--sv-sack"), l(sack) + l(tuft) + l("M97,272 Q110,279 123,272", "thick") + holes + pepper)}
+  ${layer(f(handL, "--c-skin") + f(handR, "--c-skin"), l(handL) + l(handR) + l("M64,320 L78,321 M64,329 L78,331", "thin") + l("M156,320 L142,321 M156,329 L142,331", "thin"))}
+</g>`;
+}
+
+// 생성에 넣는 그림(034의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4).
+function inClient() {
+  return `<rect width="1024" height="1536" fill="var(--in-bg)"/><g class="${KEY ? "key" : ""}" transform="translate(116,90) scale(3.6) translate(-120,-164)">${clientSilvio()}</g>`;
+}
+document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="in-client"><h2>in-client</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${inClient()}</svg></section>`);
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
