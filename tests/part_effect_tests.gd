@@ -9,6 +9,7 @@ const DT := preload("res://scripts/duel/duel_types.gd")
 const Title := preload("res://scripts/title.gd")
 const Plain := preload("res://tests/plain_opponent.gd")
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
+const States := preload("res://tests/opponent_states.gd")
 
 const EFFECTS_PATH := "res://data/part_effects.tres"
 const OPPONENT_PATHS: Array[String] = [
@@ -48,7 +49,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T204", "name": "다른 규칙과 만날 때: 헛손질·뛰어들기·단·대련·밀착·치고 빠지기(결정 905)", "fn": t204_other_rules},
 		{"id": "T205", "name": "의뢰 채점 불변을 모든 의뢰로: 봇 셋 x 씨앗 둘의 점수·설명 줄이 효과 칸을 지운 기록과 같다", "fn": t205_all_commissions},
 		{"id": "T206", "name": "아고스티노의 예외: 패리한 마지막 박 뒤에 머리가 열린다, 쥐면 닫힌다, 큰 공격은 시간 창이 없다, 바르톨로는 원본 규칙, 팔·다리는 같다, 글", "fn": t206_agostino_exception},
-		{"id": "T207", "name": "칼이 지나간 자리: 타격 뒤 0.12초 보이고 사라진다(베기·찌르기·큰 베기), 헛손질에는 서지 않는다", "fn": t207_trail},
+		{"id": "T207", "name": "칼이 지나간 자리: 칼끝을 따라 자라고 얼고 옅어진다(헛손질은 흰 점선, 끊김은 곧바로 지움, 다시 put·setup·끌어당김)", "fn": t207_trail},
 	]
 
 
@@ -1878,43 +1879,170 @@ func t206_agostino_exception() -> String:
 	return _result(errs)
 
 
-# ================================================================ T207 칼이 지나간 자리(결정 901)
+# ================================================================ T207 칼이 지나간 자리(계획 R02c 결정 956·957 — R02b의 901을 고쳐 씀)
 
-func _trail_visible(duel: Node) -> bool:
-	return (duel.get_node("OpponentView/Trail") as CanvasItem).visible
+const TRAIL_VIEW_PATH := "res://scenes/duel/opponent_view.tscn"
 
 
-func _trail_strike(direction: int, big: bool, feint := false) -> Dictionary:
-	var atk := AttackData.new()
-	atk.direction = direction
-	atk.is_big = big
-	atk.feint = feint
-	return {"type": DuelRecord.STRIKE, "attack": atk, "height": DT.Height.MID, "braced": false}
+func _trail_frame(view: OpponentView, core: DuelCore, atk: AttackData, start: float, dur: float, p: float,
+		delta := 0.0) -> void:
+	var brain := core.brain
+	core.distance = DT.Distance.ENGAGE
+	brain.state = DT.OpponentState.TELL
+	brain.current_attack = atk
+	brain.tell_duration = dur
+	brain.state_start = start
+	brain.state_end = start + dur
+	core.time = start + p * dur
+	view.update_view(core, start + p * dur, delta)
+
+
+func _trail_head_gap(view: OpponentView) -> float:
+	var pts: PackedVector2Array = view.trail_live().get("pts", PackedVector2Array())
+	if pts.is_empty():
+		return INF
+	return view.to_global(pts[pts.size() - 1]).distance_to(view.sword_tip_global())
 
 
 func t207_trail() -> String:
 	var errs: Array[String] = []
-	var duel := _spawn_duel(_cut_opp(true))
-	var view: OpponentView = duel.get_node("OpponentView")
+	var opp: OpponentData = load(OPPONENT_PATHS[0])
+	var weapon := load(WEAPON_PATH) as WeaponData
+	var view := (load(TRAIL_VIEW_PATH) as PackedScene).instantiate() as OpponentView
+	_tree.root.add_child(view)
+	view.anchor = Vector2(640.0, 446.4)
+	view.setup(opp, weapon, false)
 	var trail := view.get_node("Trail") as CanvasItem
+	var core := States.make_core(false)
+	var thrust: AttackData = null
+	for atk in opp.attacks:
+		if atk.direction == DT.Direction.CENTER and not atk.is_big and atk.chain.is_empty() and not atk.dive:
+			thrust = atk
+			break
+	var data := view.swing
+	var dur := thrust.tell_time
+	var he := OpponentMotion.hold_end(dur, weapon.parry_window, opp)
+	var start := States.NOW - dur
+	var mid := he + 0.4 * (1.0 - he)
+	var tick := 1.0 / 60.0
+	# ① 처음에는 숨어 있고 고리보다 아래 층이다. 휘두름이 시작되기 전에도 숨어 있다.
 	if trail.visible or trail.z_index >= (view.get("_ring") as Node2D).z_index:
 		errs.append("궤적 노드가 처음부터 보이거나 고리보다 위 층이다")
-	view.on_event(_trail_strike(DT.Direction.LEFT, false))
-	duel.call("_update_views", 0.05)
-	if not _trail_visible(duel):
-		errs.append("베기 타격 뒤 궤적이 서지 않았다")
-	duel.call("_update_views", 0.1)
-	if _trail_visible(duel):
-		errs.append("0.12초 뒤에도 궤적이 남았다")
-	for case: Array in [[DT.Direction.CENTER, false], [DT.Direction.RIGHT, true]]:
-		view.on_event(_trail_strike(case[0], case[1]))
-		duel.call("_update_views", 0.01)
-		if not _trail_visible(duel):
-			errs.append("방향 %d(큰 베기 %s)의 궤적이 서지 않았다" % [case[0], case[1]])
-		duel.call("_update_views", 0.2)
-	view.on_event(_trail_strike(DT.Direction.LEFT, false, true))
-	duel.call("_update_views", 0.01)
-	if _trail_visible(duel):
-		errs.append("헛손질에 궤적이 섰다")
-	duel.free()
+	_trail_frame(view, core, thrust, start, dur, he - tick / dur)
+	if trail.visible or not view.trail_live().is_empty():
+		errs.append("휘두름이 시작되기 전에 궤적이 서 있다")
+	# ② 휘두름 중에는 보이고 머리가 칼끝에 있다.
+	_trail_frame(view, core, thrust, start, dur, mid)
+	if not trail.visible:
+		errs.append("휘두름 중에 궤적이 보이지 않는다")
+	if _trail_head_gap(view) > 1.0:
+		errs.append("머리가 칼끝에서 %.2fpx" % _trail_head_gap(view))
+	if (view.trail_live().get("pts", PackedVector2Array()) as PackedVector2Array).size() != data.trail_steps + 1:
+		errs.append("살아 있는 궤적의 점 수가 trail_steps + 1이 아니다")
+	# ③ state_end를 넘으면 얼고, tick마다 나아가면 trail_fade 뒤 숨는다. 얼린 점은 움직이지 않는다.
+	_trail_frame(view, core, thrust, start, dur, 1.0)
+	var end := core.brain.state_end
+	view.update_view(core, States.to_idle(core, end, end + tick), tick)
+	var frozen := view.trail_frozen()
+	if frozen.size() != 1 or not trail.visible or not view.trail_live().is_empty():
+		errs.append("state_end 뒤 궤적이 얼지 않았다 (언 것 %d)" % frozen.size())
+	else:
+		var first_pts: PackedVector2Array = frozen[0]["pts"]
+		var ticks := 1
+		while trail.visible and ticks < 20:
+			ticks += 1
+			view.update_view(core, States.to_idle(core, end, end + tick * ticks), tick)
+			if trail.visible and view.trail_frozen().size() == 1 and (view.trail_frozen()[0]["pts"] as PackedVector2Array) != first_pts:
+				errs.append("언 궤적이 움직인다")
+				break
+		if trail.visible or ticks < int(data.trail_fade * 60.0) or ticks > int(data.trail_fade * 60.0) + 2:
+			errs.append("언 궤적이 %d tick 뒤 숨는다(기대 약 %d)" % [ticks, int(data.trail_fade * 60.0)])
+	# 끊김: 새 start가 추적하던 state_end보다 앞이면 얼리지 않고 곧바로 지운다.
+	view.setup(opp, weapon, false)
+	_trail_frame(view, core, thrust, States.NOW - mid * dur, dur, mid)
+	var cut_end := core.brain.state_end
+	view.update_view(core, States.to_idle(core, cut_end - 0.2, cut_end - 0.1), tick)
+	if trail.visible or not view.trail_frozen().is_empty():
+		errs.append("끊긴 예비 동작의 궤적이 남았다")
+	# ④ 헛손질: 같은 때 보이고 흰 점선·엷게, 걸음이 바뀌면 얼고 옅어진다. 빨강이 아니다.
+	var feint := thrust.duplicate() as AttackData
+	feint.feint = true
+	view.setup(opp, weapon, false)
+	_trail_frame(view, core, feint, start, dur, mid)
+	var live := view.trail_live()
+	if not trail.visible or _trail_head_gap(view) > 1.0:
+		errs.append("헛손질의 궤적이 보이지 않거나 머리가 칼끝에 있지 않다")
+	elif (live["color"] as Color) != Color.WHITE or live["color"] == OpponentView.COLOR_STRIKE:
+		errs.append("헛손질의 궤적이 흰색이 아니다")
+	elif absf(float(live["head_alpha"]) - data.trail_feint_alpha) > 0.0001 or int(live["runs"]) != data.trail_dashes:
+		errs.append("헛손질의 궤적: 머리 알파 %.2f, 토막 %d" % [float(live["head_alpha"]), int(live["runs"])])
+	_trail_frame(view, core, feint, start, dur, 1.0)
+	end = core.brain.state_end
+	view.update_view(core, States.to_idle(core, end, end + tick), tick)
+	if view.trail_frozen().size() != 1 or not trail.visible:
+		errs.append("헛손질의 궤적이 걸음이 바뀐 뒤 얼지 않았다")
+	# ⑤ 휩쓸기의 둘째 걸음 가운데서 보인다.
+	var root := AttackData.new()
+	root.sweep = true
+	var second := thrust.duplicate() as AttackData
+	root.chain.append(second)
+	view.setup(opp, weapon, false)
+	core.brain.pattern_root = root
+	core.brain.step_index = 1
+	core.brain.first_strike_time = States.NOW - 1.0
+	_trail_frame(view, core, second, start, dur, 0.5)
+	if not trail.visible or _trail_head_gap(view) > 1.0:
+		errs.append("휩쓸기 둘째 걸음의 가운데에서 궤적이 보이지 않는다")
+	core.brain.pattern_root = null
+	core.brain.step_index = 0
+	# ⑥ 다시 put: 같은 공격을 u 0.33 뒤 u 0.66으로 다시 세우면 언 궤적이 없고 머리가 지금 칼끝이다. setup은 모두 비운다.
+	view.setup(opp, weapon, false)
+	var p1 := he + 0.33 * (1.0 - he)
+	var p2 := he + 0.66 * (1.0 - he)
+	_trail_frame(view, core, thrust, States.NOW - p1 * dur, dur, p1)
+	_trail_frame(view, core, thrust, States.NOW - p2 * dur, dur, p2)
+	var pts: PackedVector2Array = view.trail_live().get("pts", PackedVector2Array())
+	if not view.trail_frozen().is_empty() or pts.size() != data.trail_steps + 1 or _trail_head_gap(view) > 1.0:
+		errs.append("다시 put한 뒤 궤적: 언 것 %d, 점 %d, 머리 %.2fpx" % [view.trail_frozen().size(), pts.size(), _trail_head_gap(view)])
+	var p2_start := States.NOW - p2 * dur
+	var tail_t := maxf(p2_start + he * dur, States.NOW - data.trail_span)
+	var tail_ref := _tail_tip(view, opp, thrust, p2_start, dur, tail_t, weapon)
+	if pts.size() > 0 and view.to_global(pts[0]).distance_to(tail_ref) > 0.5:
+		errs.append("궤적의 꼬리가 지금보다 앞선 길이다 (%.2fpx)" % view.to_global(pts[0]).distance_to(tail_ref))
+	view.setup(opp, weapon, false)
+	if trail.visible or not view.trail_live().is_empty() or not view.trail_frozen().is_empty():
+		errs.append("setup이 궤적을 비우지 않았다")
+	# ⑦ trail_cell_pull 1이면 언 궤적의 머리가 칸에 닿고 꼬리는 그대로다.
+	_trail_frame(view, core, thrust, start, dur, 1.0)
+	end = core.brain.state_end
+	view.update_view(core, States.to_idle(core, end, end + tick), tick)
+	var plain_pts: PackedVector2Array = PackedVector2Array()
+	if not view.trail_frozen().is_empty():
+		plain_pts = view.trail_frozen()[0]["pts"]
+	var pulled := data.duplicate() as SwingMotionData
+	pulled.trail_cell_pull = 1.0
+	view.setup(opp, weapon, false)
+	view.swing = pulled
+	_trail_frame(view, core, thrust, start, dur, 1.0)
+	view.update_view(core, States.to_idle(core, end, end + tick), tick)
+	if view.trail_frozen().is_empty() or plain_pts.is_empty():
+		errs.append("끌어당긴 언 궤적이 없다")
+	else:
+		var cell_pts: PackedVector2Array = view.trail_frozen()[0]["pts"]
+		var cell := OpponentView.ring_position(thrust.direction, -1) / maxf(view.scale.x, 0.01)
+		var head_gap := cell_pts[cell_pts.size() - 1].distance_to(cell)
+		if head_gap > 1.0 or cell_pts[0].distance_to(plain_pts[0]) > 0.01:
+			errs.append("끌어당김: 머리가 칸에서 %.2fpx, 꼬리가 %.2fpx 움직임" % [head_gap, cell_pts[0].distance_to(plain_pts[0])])
+	view.free()
 	return _result(errs)
+
+
+## 휘두름 시각 t에서의 칼끝(화면 좌표). 뷰의 값 그대로 순수 함수로 다시 셈한다.
+func _tail_tip(view: OpponentView, opp: OpponentData, atk: AttackData, start: float, dur: float, t: float,
+		weapon: WeaponData) -> Vector2:
+	var p := (t - start) / dur
+	var style := view.style_of(atk, opp)
+	var pose := OpponentMotion.tell_pose(atk, atk.tell_pose, p, dur, weapon.parry_window, opp, style)
+	var key := SwingMotion.art_at(atk, style, p, OpponentMotion.hold_end(dur, weapon.parry_window, opp))
+	var torso := view.get_node(^"Torso") as Node2D
+	return view.to_global(SwingMotion.tip_local(opp.art, pose, key, view.get("_shoulder_base"), view.get("_height_shift"), torso.position))

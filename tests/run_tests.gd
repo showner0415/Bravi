@@ -63,6 +63,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/hit_feel_tests.gd",
 	"res://tests/contact_tests.gd",
 	"res://tests/sound_tests.gd",
+	"res://tests/swing_motion_tests.gd",
 ]
 
 var _started := false

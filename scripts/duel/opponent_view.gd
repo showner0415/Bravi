@@ -145,6 +145,7 @@ var _flinch_clock_at := 0.0
 var _flinch_now := Vector2.ZERO
 ## 맞은 포즈·쳐내진 포즈(계획 H03 결정 934·936): 더하는 포즈, 걸림의 시작(이벤트 뒤 첫 갱신에서 잡는다 — 결정 928), 거두는 시간, 뿌리 크기.
 const FEEL_PATH := "res://data/hit_feel.tres"
+const SWING_PATH := "res://data/swing_motion.tres"
 const HOLD_TIME := 0.10
 const APPROACH_SCALE := 0.05
 const APPROACH_HOLD := 0.034
@@ -186,9 +187,10 @@ var _snap := true
 var _ring: Node2D
 var _state_hint: Label
 var _trail: Node2D
-var _trail_start := -INF
-var _trail_attack: AttackData
-var _trail_height := -1
+## 휘두름의 값(계획 R02c). null이면 지금의 곡선으로 돈다. 궤적의 값도 여기서 읽는다.
+var swing: SwingMotionData
+var _last_swung := false
+var _from_unwrap := false
 
 
 func _ready() -> void:
@@ -214,6 +216,9 @@ func _ready() -> void:
 	add_child(_trail)
 	_trail.draw.connect(_draw_trail)
 	_build_state_hint()
+	swing = load(SWING_PATH) as SwingMotionData
+	if swing == null:
+		push_warning("OpponentView: data/swing_motion.tres를 읽지 못했다 — 지금의 곡선으로 그린다")
 	_feel = load(FEEL_PATH) as HitFeelData
 	if _feel == null:
 		push_warning("OpponentView: data/hit_feel.tres를 읽지 못했다 — 맞은 포즈 없이 그린다")
@@ -231,7 +236,9 @@ func setup(opponent: OpponentData, weapon: WeaponData, has_hat := false) -> void
 	_dodge_head_deg = opponent.dodge_head_deg
 	_touched_until = -INF
 	_deflect_until = -INF
-	_trail_start = -INF
+	_clear_trails()
+	_last_swung = false
+	_from_unwrap = false
 	_dodge_until = -INF
 	_hop_start = -INF
 	_flinch_vec = Vector2.ZERO
@@ -319,7 +326,6 @@ func on_event(ev: Dictionary) -> void:
 			if ev.get("type", &"") == DuelRecord.TELL_START:
 				_root = ev.get("attack") as AttackData
 		DuelRecord.STRIKE:
-			_start_trail(ev)
 			if ev.get("braced", false):
 				# 들고만 있던 막기로 표시된 공격을 버텼다: 빈틈이 없다는 것을 상태 글자 자리에 잠깐 띄운다.
 				_deflect_text = "밀어붙임"
@@ -541,7 +547,7 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	# --- 색: 상태 색, 닿은 부위의 흰 번쩍임. 타격 순간에도 몸의 칠·테두리는 상태대로다(칼이 지나간 자리가 대신 알린다. 결정 901).
 	_arm_slowed = brain.slow_tells_left > 0 or brain.pattern_slowed
 	_apply_colors(tint, head_closed)
-	_update_trail(inverse)
+	_update_trail(core, display_time)
 
 	# 받아넘김 글자는 상태 글자가 비어 있을 때만 보인다(예비 동작에 들어가면 공격 이름이 우선).
 	if text == "" and _clock < _deflect_until:
@@ -658,6 +664,13 @@ func contact_rect(part: int) -> Rect2:
 	return _part_screen_rect(part)
 
 
+## 이 공격에 걸 휘두름의 값. 고른 곡선(hold_curve 거짓)이나 값 파일이 없으면 null이다(지금의 곡선).
+func style_of(atk: AttackData, opp: OpponentData) -> SwingStyle:
+	if swing == null or not opp.hold_curve:
+		return null
+	return swing.style_for(SwingMotion.kind_of(atk), _art_name)
+
+
 ## 지금 화면에 둘 포즈. 바뀜의 시작 시각은 알아챈 프레임이 아니라 데이터에서 센다(결정 258, 계획 029 T1).
 func _pose_for(core: DuelCore, display_time: float, complacent: bool) -> PoseData:
 	var brain := core.brain
@@ -670,11 +683,18 @@ func _pose_for(core: DuelCore, display_time: float, complacent: bool) -> PoseDat
 		else:
 			start = maxf(brain.state_start, brain.alert_since)
 	var key := Vector3(brain.state, 1.0 if complacent else 0.0, start)
+	var was_swung := _last_swung
+	_last_swung = false
 	if key != _phase_key:
 		_leave_art = OpponentArmArt.leaving(_last_state, _last_attack, _last_state_end, start, _art_key)
 		_phase_key = key
 		_phase_start = start
 		_blend_from = _pose
+		_from_unwrap = was_swung
+		# 새 휘두름이 끝까지 간 공격 뒤의 출발은 타격 포즈다(결정 953b). 그렇지 않은 잡힌 포즈는 목표 쪽으로 편다.
+		if was_swung and _last_state == DT.OpponentState.TELL and _last_attack != null and start >= _last_state_end - 0.0001:
+			_blend_from = _hold_pose(_last_attack)
+			_from_unwrap = false
 		if _last_state != DT.OpponentState.IDLE or brain.state != DT.OpponentState.IDLE:
 			_hold_attack = null
 		# 타격 뒤 곧장 대기로 간 것(막힘·패리·안 열림): 타격 포즈를 0.10초 붙든다(결정 937).
@@ -696,7 +716,14 @@ func _pose_for(core: DuelCore, display_time: float, complacent: bool) -> PoseDat
 			_art_key = OpponentArmArt.art_of(atk.strike_pose)
 			return OpponentMotion.sweep_pose(prev, atk, p)
 		_art_key = OpponentArmArt.art_of(atk.tell_pose)
-		return OpponentMotion.tell_pose(atk, _blend_from, p, brain.tell_duration, _parry_window, opp)
+		var style := style_of(atk, opp)
+		if style != null:
+			_art_key = SwingMotion.art_at(atk, style, p, OpponentMotion.hold_end(brain.tell_duration, _parry_window, opp))
+			_last_swung = true
+		if _from_unwrap:
+			_blend_from = OpponentMotion.unwrap_toward(_blend_from, _rest(atk.tell_pose))
+			_from_unwrap = false
+		return OpponentMotion.tell_pose(atk, _blend_from, p, brain.tell_duration, _parry_window, opp, style)
 	if brain.state == DT.OpponentState.RECOVERY and atk != null:
 		_art_key = OpponentArmArt.art_of(atk.strike_pose)
 		var q := (display_time - start) / maxf(brain.state_end - start, 0.001)
@@ -706,6 +733,9 @@ func _pose_for(core: DuelCore, display_time: float, complacent: bool) -> PoseDat
 		target = _rest(opp.stagger_pose)
 	elif complacent:
 		target = _rest(opp.complacent_pose)
+	if _from_unwrap:
+		_blend_from = OpponentMotion.unwrap_toward(_blend_from, target)
+		_from_unwrap = false
 	var shift := 0.0
 	if _hold_attack != null and brain.state == DT.OpponentState.IDLE:
 		if display_time < _hold_end:
@@ -939,65 +969,228 @@ func _now_mark_position(atk: AttackData, brain: OpponentBrain) -> Vector2:
 	return ring_position(atk.direction, brain.current_height())
 
 
-## 칼이 지나간 자리(타격 순간의 표시, 결정 901). 칸의 좌표는 고리와 같은 ring_position이다.
-const TRAIL_TIME := 0.12
-const TRAIL_WIDTH := 8.0
-const TRAIL_WIDTH_BIG := 16.0
-const TRAIL_HALF := Vector2(90.0, 80.0)
-const TRAIL_BIG_LENGTH := 1.25
-const TRAIL_BULGE := Vector2(25.0, 25.0)
-const TRAIL_STEPS := 12
-const TRAIL_THRUST_FROM := Vector2(110.0, 40.0)
-const TRAIL_THRUST_TO := Vector2(10.0, 4.0)
+## 칼이 지나간 자리(계획 R02c 결정 956·957). 칼끝이 실제로 지나간 길을 휘두름과 함께 긋는다.
+## 길은 (공격, 진행)의 순수 함수로 다시 셈한다. 수명은 이벤트가 아니라 상태에서 읽는다. 그리는 좌표는 뿌리 지역 좌표다.
+const TRAIL_EPS := 0.0001
+const TRAIL_DASH_FILL := 0.55
+const TRAIL_DASH_SUB := 4
+const TRAIL_KEEP := 2
+
+var _tr_on := false
+var _tr_atk: AttackData
+var _tr_prev: AttackData
+var _tr_opp: OpponentData
+var _tr_style: SwingStyle
+var _tr_start := 0.0
+var _tr_end := 0.0
+var _tr_dur := 0.1
+var _tr_swing := 0.0
+var _tr_cell := Vector2.ZERO
+var _tr_done_start := NAN
+var _tr_live := {}
+var _tr_frozen: Array[Dictionary] = []
+var _tr_defaults: SwingMotionData
 
 
-func _start_trail(ev: Dictionary) -> void:
-	var atk := ev.get("attack") as AttackData
-	if atk == null or atk.feint:
+func _clear_trails() -> void:
+	_tr_on = false
+	_tr_done_start = NAN
+	_tr_live = {}
+	_tr_frozen.clear()
+	if _trail != null:
+		_trail.visible = false
+		_trail.queue_redraw()
+
+
+func _trail_values() -> SwingMotionData:
+	if swing != null:
+		return swing
+	if _tr_defaults == null:
+		_tr_defaults = SwingMotionData.new()
+	return _tr_defaults
+
+
+## 지금 장의 칼끝(화면 좌표). 따로 그린 팔이 보이면 그 날 층, 아니면 칼 그림이다(결정 955).
+func sword_tip_global() -> Vector2:
+	var group := SwingMotion.arm_art_of(_art, _art_key)
+	if group != null and _arm_groups.has(_art_key):
+		var node := _arm_groups[_art_key] as Node2D
+		var layer := SwingMotion.tip_layer(group)
+		if layer == null:
+			return node.global_position
+		return node.to_global((layer.tip - layer.joint) * layer.units_per_px)
+	var sword: PartArt = _art.sword if _art != null else null
+	var off := Vector2.ZERO
+	if sword != null and sword.tip.x >= 0.0:
+		off = (sword.tip - sword.joint) * sword.units_per_px
+	return _sword.to_global(off)
+
+
+func trail_live() -> Dictionary:
+	return _tr_live
+
+
+func trail_frozen() -> Array[Dictionary]:
+	return _tr_frozen
+
+
+func _tr_tip_at(t: float) -> Vector2:
+	var p := (t - _tr_start) / maxf(_tr_dur, 0.001)
+	var pose: PoseData
+	var key: StringName
+	if _tr_prev != null:
+		pose = OpponentMotion.sweep_pose(_tr_prev, _tr_atk, p)
+		key = OpponentArmArt.art_of(_tr_atk.strike_pose)
+	else:
+		pose = OpponentMotion.tell_pose(_tr_atk, _rest(_tr_atk.tell_pose), p, _tr_dur, _parry_window, _tr_opp, _tr_style)
+		key = OpponentArmArt.art_of(_tr_atk.tell_pose)
+		if _tr_style != null:
+			key = SwingMotion.art_at(_tr_atk, _tr_style, p, OpponentMotion.hold_end(_tr_dur, _parry_window, _tr_opp))
+	return SwingMotion.tip_local(_art, pose, key, _shoulder_base, _height_shift, _torso.position)
+
+
+func _update_trail(core: DuelCore, display_time: float) -> void:
+	var brain := core.brain
+	if _tr_on:
+		var same := brain.state == DT.OpponentState.TELL and brain.current_attack == _tr_atk and brain.state_start == _tr_start
+		if not same:
+			# 다음 국면이 타격 뒤에 시작했을 때만 얼린다. 그보다 앞의 바뀜(끊김·다시 put)은 곧바로 지운다.
+			if brain.state_start >= _tr_end - TRAIL_EPS:
+				_freeze_trail()
+			_tr_on = false
+			_tr_live = {}
+		elif display_time > _tr_end:
+			_freeze_trail()
+			_tr_on = false
+			_tr_live = {}
+	if not _tr_on and brain.state == DT.OpponentState.TELL and brain.current_attack != null \
+			and brain.state_start != _tr_done_start:
+		_begin_trail(core, display_time)
+	if _tr_on:
+		var d := _trail_values()
+		var head := minf(display_time, _tr_end)
+		if head >= _tr_swing:
+			_tr_live = _make_trail(maxf(_tr_swing, head - d.trail_span), head, d)
+		else:
+			_tr_live = {}
+	var d2 := _trail_values()
+	for i in range(_tr_frozen.size() - 1, -1, -1):
+		if _clock - float(_tr_frozen[i]["born"]) >= d2.trail_fade:
+			_tr_frozen.remove_at(i)
+	var shown := not _tr_live.is_empty() or not _tr_frozen.is_empty()
+	if not shown and not _trail.visible:
 		return
-	_trail_attack = atk
-	_trail_height = int(ev.get("height", -1))
-	_trail_start = _clock
-
-
-func _update_trail(inverse: float) -> void:
-	var live := _trail_attack != null and _clock - _trail_start < TRAIL_TIME
-	if not live and not _trail.visible:
-		return
-	_trail.visible = live
-	_trail.scale = Vector2.ONE * inverse
+	_trail.visible = shown
 	_trail.queue_redraw()
 
 
-## 베기는 칸을 지나는 호, 찌르기는 칸으로 뻗는 짧은 선. 옅어지며 사라진다.
-func _draw_trail() -> void:
-	if _trail_attack == null:
+func _begin_trail(core: DuelCore, display_time: float) -> void:
+	var brain := core.brain
+	var atk := brain.current_attack
+	var opp := core.opponent_data
+	var sweep_step := brain.is_sweep() and brain.step_index > 0
+	_tr_atk = atk
+	_tr_prev = null
+	if sweep_step:
+		var root := brain.pattern_root
+		_tr_prev = root if brain.step_index == 1 else (root.chain[brain.step_index - 2] as AttackData)
+	_tr_opp = opp
+	_tr_style = style_of(atk, opp)
+	_tr_start = brain.state_start
+	_tr_end = brain.state_end
+	_tr_dur = brain.tell_duration
+	_tr_swing = _tr_start if sweep_step else _tr_start + OpponentMotion.hold_end(_tr_dur, _parry_window, opp) * _tr_dur
+	if display_time > _tr_end:
 		return
-	var age := (_clock - _trail_start) / TRAIL_TIME
-	if age < 0.0 or age >= 1.0:
-		return
-	var color := Color(COLOR_STRIKE, 0.9 * (1.0 - age))
-	var at := ring_position(_trail_attack.direction, _trail_height)
-	var big := _trail_attack.is_big
-	var width := TRAIL_WIDTH_BIG if big else TRAIL_WIDTH
-	var line := PackedVector2Array()
-	if _trail_attack.direction == DT.Direction.CENTER:
-		var side := -1.0 if _sword_side == DT.Direction.LEFT else 1.0
-		var from := at + Vector2(TRAIL_THRUST_FROM.x * side, TRAIL_THRUST_FROM.y)
-		var to := at + Vector2(-TRAIL_THRUST_TO.x * side, -TRAIL_THRUST_TO.y)
-		line = PackedVector2Array([from, to])
+	_tr_cell = _now_mark_position(atk, brain)
+	_tr_on = true
+
+
+func _freeze_trail() -> void:
+	var d := _trail_values()
+	var rec := _make_trail(maxf(_tr_swing, _tr_end - d.trail_span), _tr_end, d)
+	rec["born"] = _clock
+	_tr_frozen.append(rec)
+	while _tr_frozen.size() > TRAIL_KEEP:
+		_tr_frozen.remove_at(0)
+	_tr_done_start = _tr_start
+
+
+## [t0, t1]의 칼끝 길을 그릴 토막으로 만든다. 헛손질은 흰 점선·엷게, 진짜는 빨강이다.
+func _make_trail(t0: float, t1: float, d: SwingMotionData) -> Dictionary:
+	var pts := SwingMotion.tip_path(t0, t1, d.trail_steps, _tr_tip_at)
+	var pull := clampf(d.trail_cell_pull, 0.0, 1.0)
+	if pull > 0.0 and pts.size() > 1:
+		var cell := _tr_cell / maxf(scale.x, 0.01)
+		var shift := cell - _tr_tip_at(_tr_end)
+		for i in pts.size():
+			pts[i] += shift * pull * (float(i) / (pts.size() - 1))
+	var feint := _tr_atk.feint
+	var rec := {"pts": pts, "feint": feint, "big": _tr_atk.is_big, "born": _clock,
+			"color": Color.WHITE if feint else COLOR_STRIKE,
+			"head_alpha": d.trail_feint_alpha if feint else d.trail_head_alpha,
+			"head_width": d.trail_width_big if _tr_atk.is_big else d.trail_width}
+	var a := PackedVector2Array()
+	var b := PackedVector2Array()
+	var k := PackedFloat32Array()
+	var runs := 0
+	var n := pts.size() - 1
+	if feint and d.trail_dashes > 0:
+		var cum := PackedFloat32Array([0.0])
+		for i in n:
+			cum.append(cum[i] + pts[i].distance_to(pts[i + 1]))
+		var total := cum[n]
+		if total > 0.0:
+			for j in d.trail_dashes:
+				var l0 := total * j / d.trail_dashes
+				var l1 := l0 + total * TRAIL_DASH_FILL / d.trail_dashes
+				runs += 1
+				for s in TRAIL_DASH_SUB:
+					var la := lerpf(l0, l1, float(s) / TRAIL_DASH_SUB)
+					var lb := lerpf(l0, l1, float(s + 1) / TRAIL_DASH_SUB)
+					a.append(_point_along(pts, cum, la))
+					b.append(_point_along(pts, cum, lb))
+					k.append(lb / total)
 	else:
-		var s := -1.0 if _trail_attack.direction == DT.Direction.LEFT else 1.0
-		var half := TRAIL_HALF * (TRAIL_BIG_LENGTH if big else 1.0)
-		var bulge := Vector2(TRAIL_BULGE.x * s, TRAIL_BULGE.y)
-		# 끝점을 부풀림만큼 비켜 두면 호의 가운데가 칸의 가운데에 온다.
-		var a := at + Vector2(half.x * s, -half.y) - bulge
-		var b := at + Vector2(-half.x * s, half.y) - bulge
-		var c := at + bulge
-		for i in TRAIL_STEPS + 1:
-			var k := float(i) / TRAIL_STEPS
-			line.append(a * (1.0 - k) * (1.0 - k) + c * 2.0 * (1.0 - k) * k + b * k * k)
-	_trail.draw_polyline(line, color, width, true)
+		for i in n:
+			a.append(pts[i])
+			b.append(pts[i + 1])
+			k.append(float(i + 1) / n)
+		runs = 1 if n > 0 else 0
+	rec["a"] = a
+	rec["b"] = b
+	rec["k"] = k
+	rec["runs"] = runs
+	return rec
+
+
+static func _point_along(pts: PackedVector2Array, cum: PackedFloat32Array, l: float) -> Vector2:
+	for i in range(1, pts.size()):
+		if l <= cum[i] or i == pts.size() - 1:
+			var span := maxf(cum[i] - cum[i - 1], 0.000001)
+			return pts[i - 1].lerp(pts[i], clampf((l - cum[i - 1]) / span, 0.0, 1.0))
+	return pts[0]
+
+
+func _draw_trail() -> void:
+	var d := _trail_values()
+	var px := 1.0 / maxf(scale.x, 0.01)
+	for rec in _tr_frozen:
+		_draw_trail_record(rec, 1.0 - (_clock - float(rec["born"])) / maxf(d.trail_fade, 0.001), d, px)
+	if not _tr_live.is_empty():
+		_draw_trail_record(_tr_live, 1.0, d, px)
+
+
+func _draw_trail_record(rec: Dictionary, fade: float, d: SwingMotionData, px: float) -> void:
+	if fade <= 0.0:
+		return
+	var a: PackedVector2Array = rec["a"]
+	var b: PackedVector2Array = rec["b"]
+	var k: PackedFloat32Array = rec["k"]
+	var color: Color = rec["color"]
+	for i in a.size():
+		var c := Color(color, float(rec["head_alpha"]) * k[i] * fade)
+		_trail.draw_line(a[i], b[i], c, lerpf(d.trail_tail_width, float(rec["head_width"]), k[i]) * px, true)
 
 
 ## 고리의 자리(상대 기준). 높이가 없으면(-1) 지금의 세 자리, 있으면 그 줄이다(결정 388).

@@ -17,8 +17,9 @@ static func hold_end(tell_duration: float, parry_window: float, opp: OpponentDat
 
 
 ## 예비 동작의 진행 p에서의 포즈. from은 예비 동작이 시작될 때 화면에 있던 포즈다.
+## style이 있으면 휘두름 구간(hold_end 뒤)만 그 값으로 간다. null이면 지금의 곡선 그대로다(계획 R02c).
 static func tell_pose(atk: AttackData, from: PoseData, p: float, tell_duration: float,
-		parry_window: float, opp: OpponentData) -> PoseData:
+		parry_window: float, opp: OpponentData, style: SwingStyle = null) -> PoseData:
 	var k := clampf(p, 0.0, 1.0)
 	var start := _or_rest(atk.tell_pose)
 	var strike := _or_rest(atk.strike_pose)
@@ -33,6 +34,8 @@ static func tell_pose(atk: AttackData, from: PoseData, p: float, tell_duration: 
 		return blend(start, hold, ease_in_out((k - tin) / (he - tin)))
 	if he >= 1.0:
 		return blend(hold, strike, 1.0)
+	if style != null:
+		return SwingMotion.swing_pose(atk, style, (k - he) / (1.0 - he), SwingMotion.sign_of(atk))
 	return blend(hold, strike, ease_in((k - he) / (1.0 - he)))
 
 
@@ -61,6 +64,17 @@ static func blend(a: PoseData, b: PoseData, k: float) -> PoseData:
 	r.head_deg = lerpf(a.head_deg, b.head_deg, k)
 	r.lean_deg = lerpf(a.lean_deg, b.lean_deg, k)
 	r.shoulder = a.shoulder.lerp(b.shoulder, k)
+	return r
+
+
+## 각을 목표 쪽 같은 각(±180° 안)으로 편다: 새 휘두름이 남긴 360°의 어긋남이 먼 길 돌기가 되지 않게(결정 953b).
+static func unwrap_toward(pose: PoseData, target: PoseData) -> PoseData:
+	var r := blend(pose, pose, 0.0)
+	r.arm_deg = target.arm_deg + wrapf(pose.arm_deg - target.arm_deg, -180.0, 180.0)
+	r.sword_deg = target.sword_deg + wrapf(pose.sword_deg - target.sword_deg, -180.0, 180.0)
+	r.head_deg = target.head_deg + wrapf(pose.head_deg - target.head_deg, -180.0, 180.0)
+	r.lean_deg = target.lean_deg + wrapf(pose.lean_deg - target.lean_deg, -180.0, 180.0)
+	r.arm_art = pose.arm_art
 	return r
 
 

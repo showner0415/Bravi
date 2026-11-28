@@ -86,12 +86,14 @@ script = ExtResource("1_part")
 texture = ExtResource("12_sword")
 joint = Vector2(60, 306)
 units_per_px = Vector2(0.7042, 0.7042)
+tip = Vector2(58.5, 3.5)
 
 [sub_resource type="Resource" id="layer_up_sword"]
 script = ExtResource("13_layer")
 texture = ExtResource("15_up_sword")
 joint = Vector2(75, 907)
 units_per_px = Vector2(0.3937, 0.3937)
+tip = Vector2(72.5, 3.5)
 part = -1
 
 [sub_resource type="Resource" id="layer_up"]
@@ -136,6 +138,7 @@ script = ExtResource("13_layer")
 texture = ExtResource("21_thrust_blade")
 joint = Vector2(-119, -264)
 units_per_px = Vector2(0.3937, 0.3937)
+tip = Vector2(70.5, 26.5)
 part = -1
 
 [sub_resource type="Resource" id="layer_aim"]
@@ -165,6 +168,7 @@ script = ExtResource("13_layer")
 texture = ExtResource("25_aim_blade")
 joint = Vector2(-52.5, -191)
 units_per_px = Vector2(0.3937, 0.3937)
+tip = Vector2(21.5, 112.5)
 part = -1
 
 [sub_resource type="Resource" id="arm_up"]

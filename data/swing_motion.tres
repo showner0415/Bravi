@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SwingMotionData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/duel/swing_motion_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/duel/swing_style.gd" id="2_style"]
+
+[sub_resource type="Resource" id="thrust"]
+script = ExtResource("2_style")
+keys = PackedVector3Array(0.3, -0.12, 0, 0.7, 0.55, 0.6)
+ease_power = 2.0
+wrist_short = true
+art_switch_at = 1.0
+lean_add = -3.0
+shoulder_add = Vector2(0, -8)
+
+[sub_resource type="Resource" id="cut"]
+script = ExtResource("2_style")
+keys = PackedVector3Array(0.25, -0.06, -0.1, 0.6, 0.55, 0.35)
+ease_power = 2.0
+wrist_short = true
+art_switch_at = 1.0
+lean_add = 4.0
+shoulder_add = Vector2(0, 6)
+
+[sub_resource type="Resource" id="big"]
+script = ExtResource("2_style")
+keys = PackedVector3Array(0.2, -0.04, -0.15, 0.55, 0.5, 0.4)
+ease_power = 2.0
+wrist_short = true
+art_switch_at = 1.0
+lean_add = 6.0
+shoulder_add = Vector2(0, 4)
+
+[resource]
+script = ExtResource("1_data")
+thrust = SubResource("thrust")
+cut = SubResource("cut")
+big = SubResource("big")
