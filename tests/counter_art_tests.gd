@@ -13,13 +13,24 @@ const PORTRAITS := {
 	"pair_hatter.tres": "beatrice.png", "after_baker.tres": "beatrice.png", "pair_baker.tres": "guglielmo.png", "after_hatter.tres": "guglielmo.png",
 	"close_baker.tres": "guglielmo.png", "rival_milliner.tres": "clara.png", "dun_master.tres": "vittorio.png",
 	"court_beehive.tres": "cecilia.png", "noble_baker.tres": "leandro.png", "washer_ledger.tres": "nella.png",
+	"return_hatter.tres": "beatrice.png", "return_baker.tres": "guglielmo.png", "washer_hand.tres": "nella.png",
+	"proxy_challenge.tres": "serafina.png",
+	"swarm_customs.tres": "cecilia.png", "customs_boots.tres": "cornelia.png", "dance_beat.tres": "orsola.png", "bet_falls.tres": "gasparo.png", "noble_ledger.tres": "leandro.png", "spice_armband.tres": "silvio.png",
 }
-## 그림이 없는 의뢰. 054가 비웠다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
+## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
 const NO_PORTRAIT: Array[String] = []
-## T167 ③: 계획 054의 새 셋(챙 · 가발 · 방망이가 틀 안 — 결정 872).
-const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png"]
+## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오.
+const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
 const PORTRAIT_SIZE := Vector2i(450, 675)
+## T176: 닫힌 틈의 바탕 회색(결정 970). 손대지 못한 그림은 여기에 — 단정에서 빼고 INFO만(057 2부에서 비었다).
+const POCKET_LEFT: Array[String] = []
+const D2_ALPHA := 128
+const D2_SPREAD := 6
+const D2_LOW := 200
+const D2_HIGH := 222
+const POCKET_MIN := 20
+
 ## 앞 띠 첫 행의 아홉 점이 짙은 선이어야 한다(T2: 의뢰인 위에 벽 줄이 얹히지 않는다).
 const LINE_Y := 0.22
 
@@ -31,6 +42,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T77", "name": "카운터 그림: 의뢰인 그림의 자리·대신 서는 도형·이름 글, 배경 두 장과 층, 정산의 그림 경로", "fn": t77_counter_art},
 		{"id": "T167", "name": "의뢰인과 그림: 이름 하나에 그림 하나, 새 셋의 틀", "fn": t167_client_portraits},
+		{"id": "T176", "name": "의뢰인 그림의 닫힌 틈: 바탕 회색(d2)의 20화소 이상 덩이가 0", "fn": t176_pocket_gray},
 	]
 
 
@@ -230,3 +242,86 @@ func t167_client_portraits() -> String:
 		if top > 0 or sides > 0:
 			errs.append("[③] %s: 위 4줄의 불투명 %d · 위쪽 450행의 좌우 4열의 불투명 %d" % [f, top, sides])
 	return "OK" if errs.is_empty() else ", ".join(errs)
+
+
+## T176: 의뢰인 그림의 d2(닫힌 틈에 남은 바탕 회색) 20화소 이상 덩이가 0이다. 작은 점과 파일마다의 수는 INFO다.
+## 가져온 텍스처가 아니라 원본 PNG를 읽는다(압축 · 경고에 기대지 않는다).
+func t176_pocket_gray() -> String:
+	var errs: Array[String] = []
+	var dir := DirAccess.open(PORTRAIT_DIR)
+	if dir == null:
+		return "%s를 열지 못함" % PORTRAIT_DIR
+	var files: Array[String] = []
+	for f in dir.get_files():
+		if f.get_extension() == "png":
+			files.append(f)
+	files.sort()
+	for f in files:
+		var image := Image.load_from_file(ProjectSettings.globalize_path(PORTRAIT_DIR + f))
+		if image == null:
+			errs.append("%s의 원본을 읽지 못함" % f)
+			continue
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		var count := _d2_blobs(image)
+		print("  INFO T176 %s: d2 화소 %d · 20화소 이상 덩이 %d · 작은 점 %d" % [f, count[0], count[1], count[2]])
+		if int(count[1]) > 0:
+			if POCKET_LEFT.has(f):
+				print("  INFO T176 %s는 POCKET_LEFT라 단정에서 뺀다" % f)
+			else:
+				errs.append("%s: d2의 20화소 이상 덩이 %d개" % [f, count[1]])
+	return "OK" if errs.is_empty() else ", ".join(errs)
+
+
+## [d2 화소 수, 20화소 이상 덩이 수, 작은 점 수]. 4-연결 덩이다.
+func _d2_blobs(image: Image) -> Array:
+	var w := image.get_width()
+	var h := image.get_height()
+	var data := image.get_data()
+	var mask := PackedByteArray()
+	mask.resize(w * h)
+	var total := 0
+	for i in w * h:
+		var r := int(data[i * 4])
+		var g := int(data[i * 4 + 1])
+		var b := int(data[i * 4 + 2])
+		if int(data[i * 4 + 3]) < D2_ALPHA:
+			continue
+		if maxi(r, maxi(g, b)) - mini(r, mini(g, b)) > D2_SPREAD:
+			continue
+		if mini(r, mini(g, b)) < D2_LOW or maxi(r, maxi(g, b)) > D2_HIGH:
+			continue
+		mask[i] = 1
+		total += 1
+	var big := 0
+	var small := 0
+	for start in w * h:
+		if mask[start] != 1:
+			continue
+		var size := 0
+		var stack: Array[int] = [start]
+		mask[start] = 2
+		while not stack.is_empty():
+			var at: int = stack.pop_back()
+			size += 1
+			var x := at % w
+			@warning_ignore("integer_division")
+			var y := at / w
+			if x > 0 and mask[at - 1] == 1:
+				mask[at - 1] = 2
+				stack.append(at - 1)
+			if x < w - 1 and mask[at + 1] == 1:
+				mask[at + 1] = 2
+				stack.append(at + 1)
+			if y > 0 and mask[at - w] == 1:
+				mask[at - w] = 2
+				stack.append(at - w)
+			if y < h - 1 and mask[at + w] == 1:
+				mask[at + w] = 2
+				stack.append(at + w)
+		if size >= POCKET_MIN:
+			big += 1
+		else:
+			small += 1
+	return [total, big, small]

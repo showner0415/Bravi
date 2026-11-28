@@ -4,7 +4,7 @@ extends SceneTree
 ## 빈틈(opening): base 상대 그대로 / off 늘 열린다 / 1·2·3 그 날의 확률(결정 408). bonus는 1·2·3에만 든다(결정 420).
 ## 봇: 고리의 칸을 막고(miss의 확률로 높이를 틀린다), 빈틈이 열리면 delay초 뒤에 받아치고, 무너지면 가운데 중단을 찌른다.
 ## 뛰어들기(dive): block 막는다 / retreat 막기를 떼고 물러선 뒤 헛침의 빈틈에 가운데 중단(결정 456). 뛰어들기에만 다르다.
-## 받아치는 조준(counter): same 막은 칸 그대로 / mid 같은 방향 중단 / thrust 가운데 중단. arm 칼 든 팔 중단(칼 쪽 베기) / low 가운데 하단(찌르기) / head 가운데 상단(머리 찌르기).
+## 받아치는 조준(counter): same 막은 칸 그대로 / mid 같은 방향 중단 / thrust 가운데 중단. arm 칼 든 팔 중단(칼 쪽 베기) / low 가운데 하단(찌르기) / head 가운데 상단(머리 찌르기) / hand 윗줄 칼 쪽 베기(모자 없으면 칼 든 손, 계획 056).
 ## 부위별 반격(effects): off 옛 규칙(효과를 벗긴다) / on 하루의 규칙(상대 데이터 그대로, 비었으면 data/part_effects.tres를 싣는다. 기본). nine이 참이면 가로만 줄을 건너뛴다(계획 R02b).
 ## 단(tier): --tier=1,3,last 화면의 "N단"(1부터, last 그 상대의 마지막 단). 줄의 상대 이름이 "opponent_01-t3"이 된다. 안 주면 줄이 옛 그대로다.
 ## 박자 봇(guard): --guard=hold|parry(안 주면 지금의 봇), parry는 모든 타격을 패리하려 하고 --jitter=<비율>이 누르는 때를 흔든다(어긋남 = 비율 x 기다린 시간 x -1~+1. 계획 042 결정 644). 준 줄에는 ",guard=..,jitter=.."가 붙는다.
@@ -250,6 +250,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 				return [DT.Direction.CENTER, DT.Height.LOW]
 			"head":
 				return [DT.Direction.CENTER, DT.Height.HIGH]
+			"hand":
+				return [opponent.sword_side, DT.Height.HIGH]
 			"thrust":
 				return [DT.Direction.CENTER, DT.Height.MID]
 		return [atk.direction, DT.Height.MID]

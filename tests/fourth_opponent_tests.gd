@@ -283,13 +283,13 @@ func t120_fourth_opponent() -> String:
 	for spare in SelectScript.load_spare_attacks():
 		if spare.attack_name == STYLE_NAME:
 			errs.append("data/attacks/에 '층층 찌르기'가 남아 있다")
-	# ⑦ 세라피나를 거는 의뢰는 법정의 체칠리아뿐이다(하루에는 5일차 한 자리. 결정 623 · 계획 046).
+	# ⑦ 세라피나를 거는 의뢰는 법정의 체칠리아와 세라피나의 도전장이다(하루에는 5일차 한 자리, 도전장은 연습에만. 결정 623 · 계획 046 · 056).
 	var users: Array[String] = []
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == SERAFINA_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["court_beehive.tres"]:
-		errs.append("세라피나를 거는 의뢰 %s (기대 court_beehive.tres 하나)" % str(users))
+	if users != ["court_beehive.tres", "noble_ledger.tres", "proxy_challenge.tres"]:
+		errs.append("세라피나를 거는 의뢰 %s (기대 court_beehive.tres · noble_ledger.tres · proxy_challenge.tres, 계획 057)" % str(users))
 	# ⑧ 옛 규칙 사본은 찌르기 하나이고 그 판정 값이 바르톨로의 사본의 찌르기와 같다.
 	var plain := Plain.of(serafina)
 	var plain_bartolo := Plain.of(bartolo)

@@ -31,6 +31,16 @@ const COMMISSION_PATHS: Array[String] = [
 	"res://data/commissions/variants/rival_milliner.tres",
 	"res://data/commissions/variants/dun_master.tres",
 	"res://data/commissions/variants/washer_ledger.tres",
+	"res://data/commissions/variants/proxy_challenge.tres",
+	"res://data/commissions/variants/return_hatter.tres",
+	"res://data/commissions/variants/return_baker.tres",
+	"res://data/commissions/variants/washer_hand.tres",
+	"res://data/commissions/variants/swarm_customs.tres",
+	"res://data/commissions/variants/spice_armband.tres",
+	"res://data/commissions/variants/customs_boots.tres",
+	"res://data/commissions/variants/dance_beat.tres",
+	"res://data/commissions/variants/bet_falls.tres",
+	"res://data/commissions/variants/noble_ledger.tres",
 ]
 
 ## 테스트가 적는 팁 문턱.

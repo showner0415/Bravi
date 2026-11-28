@@ -65,6 +65,8 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T25", "name": "올려 막기: 표시된 공격은 들고만 있던 막기로는 버티기만", "fn": t25_raised_guard},
 		{"id": "T26", "name": "밀착 피격: 밀착에서 맞으면 자세가 더 깎임", "fn": _group_test.bind("T26")},
 		{"id": "T27", "name": "공격 가방: 묶음마다 같은 구성, 시드로 재현, 데이터는 그대로", "fn": t27_attack_bag},
+		{"id": "T177", "name": "조준 표: 사람 여덟은 상수, 표가 있으면 그 표", "fn": t177_aim_table},
+		{"id": "T178", "name": "멧돼지 표본의 표: 칼 쪽 부위가 없다", "fn": t178_boar_table},
 	]
 
 
@@ -1434,3 +1436,170 @@ func t13_duel_length() -> String:
 		print(_stat_line("(참고) 자세 %d칸 · 패리 봇" % posture, _simulate(alt, _cfg_parry_all)))
 		print(_stat_line("(참고) 자세 %d칸 · 막기 봇" % posture, _simulate(alt, _cfg_guard_only)))
 	return _result(errs, ", ")
+
+
+# ================================================================ 조준 표 (계획 058)
+
+const OPPONENT_DIR := "res://data/opponents/"
+const PART_EFFECTS_PATH := "res://data/part_effects.tres"
+## 멧돼지 표본의 표(계획 058 결정 978): 칼 쪽 두 칸이 손 · 팔이 아니라 머리 · 몸통이다.
+const BOAR_TABLE := [
+	DT.Part.HEAD, DT.Part.HEAD, DT.Part.HEAD,
+	DT.Part.TORSO, DT.Part.TORSO, DT.Part.TORSO,
+	DT.Part.LEGS, DT.Part.LEGS, DT.Part.LEGS,
+]
+
+
+func _load_human(index: int) -> OpponentData:
+	return load("%sopponent_%02d.tres" % [OPPONENT_DIR, index]) as OpponentData
+
+
+## T40(part_tests)의 표를 그대로 옮겼다. [방향, 높이, 모자 없는 판의 부위, 모자를 쓴 판의 부위].
+func _human_rows(sword_side: int) -> Array:
+	var P := DT.Part
+	var D := DT.Direction
+	var H := DT.Height
+	var off_side: int = D.RIGHT if sword_side == D.LEFT else D.LEFT
+	return [
+		[D.CENTER, H.HIGH, P.HEAD, P.HEAD], [sword_side, H.HIGH, P.SWORD_HAND, P.HAT], [off_side, H.HIGH, P.HEAD, P.HAT],
+		[D.CENTER, H.MID, P.TORSO, P.TORSO], [sword_side, H.MID, P.SWORD_ARM, P.SWORD_ARM], [off_side, H.MID, P.TORSO, P.TORSO],
+		[D.CENTER, H.LOW, P.LEGS, P.LEGS], [sword_side, H.LOW, P.LEGS, P.LEGS], [off_side, H.LOW, P.LEGS, P.LEGS],
+	]
+
+
+func _column_of(direction: int, sword_side: int) -> int:
+	if direction == DT.Direction.CENTER:
+		return 0
+	return 1 if direction == sword_side else 2
+
+
+func t177_aim_table() -> String:
+	var errs: Array[String] = []
+	# ① 사람 여덟은 표가 비었다. 폴더의 모든 상대는 표가 비었거나 9칸이고 값이 Part 안이며 모자가 없다.
+	for i in range(1, 9):
+		_expect(errs, _load_human(i).aim_table.is_empty(), "[① 사람] opponent_%02d의 aim_table이 비지 않음" % i)
+	for f in DirAccess.get_files_at(OPPONENT_DIR):
+		if not f.begins_with("opponent_") or not f.ends_with(".tres"):
+			continue
+		var each := load(OPPONENT_DIR + f) as OpponentData
+		var size := each.aim_table.size()
+		_expect(errs, size == 0 or size == 9, "[① 폴더] %s의 표 크기 %d" % [f, size])
+		for v in each.aim_table:
+			_expect(errs, v >= 0 and v <= DT.Part.LEGS and v != DT.Part.HAT, "[① 폴더] %s의 표에 값 %d" % [f, v])
+	# ② 여덟 × 단 {1, 마지막} × 모자 {없음, 씀} × 9칸: 코어의 current_aim_part == 사람의 표 == 정적 aim_part.
+	for i in range(1, 9):
+		var base := _load_human(i)
+		for tier in [0, 99]:
+			var opp := base.at_tier(tier)
+			for hat in [false, true]:
+				for row: Array in _human_rows(opp.sword_side):
+					var want: int = row[3] if hat else row[2]
+					var core := _make_core(opp, 1, [], hat)
+					core.set_aim(row[0], row[1])
+					var got := core.current_aim_part()
+					var stat := DuelCore.aim_part(row[0], row[1], opp.sword_side, hat)
+					_expect(errs, got == want and stat == want,
+						"[② 표] opponent_%02d 단%d 모자 %s 방향 %d 높이 %d → 코어 %d, 정적 %d (기대 %d)" % [i, tier, hat, row[0], row[1], got, stat, want])
+	# ③ 표의 뜻과 attack_windup의 표 전달: 행과 열을 바꿔 읽으면 틀리는 비대칭 표와 부위마다 다른 덤.
+	var P := DT.Part
+	var tbl := PackedInt32Array([P.HEAD, P.SWORD_HAND, P.SWORD_ARM, P.TORSO, P.LEGS, P.HEAD, P.LEGS, P.TORSO, P.SWORD_HAND])
+	var fx := PartEffectData.new()
+	fx.arm_windup_extra = 0.11
+	fx.hand_windup_extra = 0.13
+	fx.head_windup_extra = 0.17
+	fx.legs_windup_extra = 0.05
+	for side in [DT.Direction.LEFT, DT.Direction.RIGHT]:
+		var opp := _base_opponent().with_part_effects(fx)
+		opp.sword_side = side
+		opp.aim_table = tbl
+		for hat in [false, true]:
+			for dist in [DT.Distance.ENGAGE, DT.Distance.CLOSE]:
+				for dir in [DT.Direction.LEFT, DT.Direction.CENTER, DT.Direction.RIGHT]:
+					for height in [DT.Height.HIGH, DT.Height.MID, DT.Height.LOW]:
+						var want: int = tbl[height * 3 + _column_of(dir, side)]
+						if hat and height == DT.Height.HIGH and dir != DT.Direction.CENTER:
+							want = P.HAT
+						var core := _make_core(opp, 1, [], hat)
+						core.distance = dist
+						core.set_aim(dir, height)
+						var tag := "칼 %d 모자 %s 거리 %d 방향 %d 높이 %d" % [side, hat, dist, dir, height]
+						_expect(errs, core.current_aim_part() == want, "[③ 표] %s → %d (기대 %d)" % [tag, core.current_aim_part(), want])
+						var want_windup := core.weapon.windup_for(dir, height, dist) + fx.windup_extra(want)
+						_expect(errs, is_equal_approx(core.attack_windup(dir, height), want_windup),
+							"[③ 예비] %s → %.3f (기대 %.3f)" % [tag, core.attack_windup(dir, height), want_windup])
+	# 크기가 8 · 10이면 상수를 읽는다.
+	for bad_size in [8, 10]:
+		var bad := PackedInt32Array()
+		bad.resize(bad_size)
+		var opp := _base_opponent().duplicate() as OpponentData
+		opp.aim_table = bad
+		var core := _make_core(opp, 1, [], false)
+		core.set_aim(opp.sword_side, DT.Height.MID)
+		_expect(errs, core.current_aim_part() == P.SWORD_ARM, "[③ 크기] 표 크기 %d인데 상수를 읽지 않음" % bad_size)
+	return _result(errs, " / ")
+
+
+func t178_boar_table() -> String:
+	var errs: Array[String] = []
+	var P := DT.Part
+	var table := PackedInt32Array(BOAR_TABLE)
+	var fx := load(PART_EFFECTS_PATH) as PartEffectData
+	var boar := _base_opponent().with_opening(1.0).with_part_effects(fx)
+	boar.aim_table = table
+	var human := _base_opponent().with_opening(1.0).with_part_effects(fx)
+	var side := boar.sword_side
+	# ① 9칸 × 모자: 모자 없음은 {머리, 몸통, 다리}, 모자 씀은 {머리, 모자, 몸통, 다리}. 칼 든 팔 · 손은 없다.
+	for hat in [false, true]:
+		var allowed := [P.HEAD, P.TORSO, P.LEGS] if not hat else [P.HEAD, P.HAT, P.TORSO, P.LEGS]
+		for dir in [DT.Direction.LEFT, DT.Direction.CENTER, DT.Direction.RIGHT]:
+			for height in [DT.Height.HIGH, DT.Height.MID, DT.Height.LOW]:
+				var part := DuelCore.aim_part(dir, height, side, hat, table)
+				_expect(errs, part in allowed, "[① 표본] 모자 %s 방향 %d 높이 %d → %s" % [hat, dir, height, DT.PART_NAMES[part]])
+	# ② 실제 판: 칼 쪽으로 받아치고 칼 쪽 상단으로 끝내는 봇. 표본에서는 팔 · 손이 한 번도 나오지 않고 바르톨로에서는 나온다.
+	var counter := func(ev: Dictionary) -> Variant:
+		return [side, DT.Height.MID] if float(ev["recovery"]) > 0.0 else null
+	var cfg := {"counter_fn": counter, "finisher": [side, DT.Height.HIGH]}
+	var never := func(_record: DuelRecord) -> int: return -1
+	var boar_blade := 0
+	var human_arm := 0
+	var human_hand := 0
+	var slowed := 0
+	for seed_value in [1, 2, 3]:
+		for hat in [false, true]:
+			var r := _run(boar, cfg, never, BASE_DELTA, 60.0, seed_value, [], hat)
+			for type in [DuelRecord.ATTACK_START, DuelRecord.ATTACK]:
+				for ev in r.core.record.of_type(type):
+					if ev["part"] == P.SWORD_ARM or ev["part"] == P.SWORD_HAND:
+						boar_blade += 1
+			for ev in r.core.record.of_type(DuelRecord.ATTACK):
+				if ev.get("effect", &"") == &"arm_slow":
+					slowed += 1
+			var h := _run(human, cfg, never, BASE_DELTA, 60.0, seed_value, [], hat)
+			for ev in h.core.record.of_type(DuelRecord.ATTACK_START):
+				if ev["part"] == P.SWORD_ARM:
+					human_arm += 1
+				elif ev["part"] == P.SWORD_HAND and not hat:
+					human_hand += 1
+	_expect(errs, boar_blade == 0, "[② 판] 표본의 판에 칼 든 팔 · 손이 %d번 나옴" % boar_blade)
+	_expect(errs, human_arm > 0, "[② 판] 같은 봇이 바르톨로에게도 칼 든 팔을 안 냄")
+	_expect(errs, human_hand > 0, "[② 판] 같은 봇이 모자 없는 바르톨로에게 칼 든 손을 안 냄")
+	# ③ arm_slow가 서지 않고, 다리 칸의 덤은 사람과 같다.
+	_expect(errs, slowed == 0, "[③] 표본의 판에 arm_slow가 %d번" % slowed)
+	var boar_core := _make_core(boar, 1, [], false)
+	var human_core := _make_core(human, 1, [], false)
+	for dist in [DT.Distance.ENGAGE, DT.Distance.CLOSE]:
+		boar_core.distance = dist
+		human_core.distance = dist
+		var a := boar_core.attack_windup(DT.Direction.CENTER, DT.Height.LOW)
+		var b := human_core.attack_windup(DT.Direction.CENTER, DT.Height.LOW)
+		_expect(errs, is_equal_approx(a, b), "[③] 거리 %d 다리 칸의 예비 %.3f (사람 %.3f)" % [dist, a, b])
+	# ④ 데이터 파일은 058b가 만든다.
+	_expect(errs, not FileAccess.file_exists(OPPONENT_DIR + "opponent_09.tres"), "[④] opponent_09.tres가 이미 있음")
+	# ⑤ 끝에 — 로드한 자원이 그대로인가.
+	for i in range(1, 9):
+		_expect(errs, _load_human(i).aim_table.is_empty(), "[⑤] opponent_%02d의 aim_table이 바뀜" % i)
+	var file_fx := load(PART_EFFECTS_PATH) as PartEffectData
+	_expect(errs, is_equal_approx(file_fx.arm_windup_extra, 0.0) and is_equal_approx(file_fx.legs_windup_extra, 0.05)
+			and is_equal_approx(file_fx.head_windup_extra, 0.0) and is_equal_approx(file_fx.hand_windup_extra, 0.0),
+		"[⑤] data/part_effects.tres의 예비 덤이 파일 값(팔 0 · 다리 0.05 · 머리 0 · 손 0)이 아님")
+	return _result(errs, " / ")

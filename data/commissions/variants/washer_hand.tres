@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_cond")
+target_part = 4
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세탁부 넬라"
+dialogue = "바르톨로가 석 달 치 빨래 삯을 안 내고는 따지는 제 손등을 칼등으로 쳤다니까요. 원래 남의 값을 안 치르는 사람이래요. 그 손등에 한 줄만 그어 주세요. 대신 옷은 털끝도 베지 마요. 그 셔츠 꿰매는 것도 결국 우리 빨래터 일이거든요.
+그 사람은 여러 번 잇달아 베어 와요. 끝까지 다 막고 나서 칼 쪽 위를 베야 손등에 닿아요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "손등에 줄이 났대요. 석 달 치 삯을 내러 온다니까요. 모은 돈이에요."
+decline_line = "그럼 토마소 아저씨랑 빨래 방망이라도 들고 가 봐야죠."
+fail_line = "그 손등이 멀쩡하대요. 삯은 영영 못 받겠다니까요. 드릴 돈이 없어요."
+partial_line = "손등엔 줄이 났는데 옷까지 베였대요. 꿰매는 건 결국 우리 일이라니까요. 좀 깎을게요."
+haggle_agree_line = "삯을 받으면 거기서 더 드릴게요. 대신 옷은 베지 마요."
+haggle_refuse_line = "삯도 못 받은 빨래터라니까요. 처음 값으로 해요. 덤도 줄일게요."
+requires_flags = PackedStringArray("washer_done")

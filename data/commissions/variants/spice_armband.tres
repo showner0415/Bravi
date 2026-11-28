@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/silvio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_armband"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "향신료 상인 실비오"
+dialogue = "바다 건너온 제 향신료 짐을 세관의 코르넬리아가 송곳으로 쑤셔 보았지 뭡니까. 자루 열두 개가 한 줄로 뚫려 후추가 부두에 쏟아졌습니다. 신고할 게 없다 해도 듣지 않더군요. 물어내라 했더니 항구 법대로 겨루자 합니다. 그 칼 든 팔에 찬 세관 완장만 갈라 주십시오. 관리 몸에 칼끝이 닿으면 제가 잡혀간단 말입니다.
+그 여자는 막히고 나면 송곳으로 막아섭니다. 완장 쪽이 막히면 그 틈은 그냥 보내십시오. 빈 쪽은 그 여자의 몸입니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_armband")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "완장이 갈라진 채로 부두를 걷더랍니다. 쏟아진 후추 값은 세관이 물어 준답니다. 사례입니다."
+decline_line = "아이고, 이 샌 자루들은 누가 물어 준단 말입니까."
+fail_line = "완장이 멀쩡합니다. 부두에 쏟아진 후추는 고스란히 제 손해지 뭡니까. 드릴 게 없습니다."
+partial_line = "완장은 갈랐는데 관리 몸에도 칼이 닿았다지요. 벌금은 제가 물었습니다. 덜겠습니다."
+haggle_agree_line = "좋습니다, 후추 한 자루 값보다는 싸지요. 대신 완장만입니다."
+haggle_refuse_line = "새는 자루로 셈을 치르란 말입니까. 처음 값입니다. 덤도 줄입니다."

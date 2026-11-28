@@ -1,6 +1,6 @@
 # 보고서 R02c: 상대의 휘두름을 다듬고, 칼끝이 지나간 길을 긋는다 (1부)
 
-- 계획: `docs/plans/R02c-strike-motion.md` v3.1(검토 1회 — v3. v3.1은 결정 번호를 057과 겹치지 않게 950~966 → 991~1007로 옮긴 것이라 재검토 없음).
+- 계획: `docs/plans/R02c-strike-motion.md` v3.1(검토 2회 — 1회차 디자인 REVISE(D1) · 기술 REVISE(T1·T2), 2회차 디자인 APPROVE · 기술 APPROVE. v3.1은 결정 번호를 057과 겹치지 않게 950~966 → 991~1007로 옮긴 것이라 재검토 없음).
 - 가지 `r02c-motion`(작업 폴더 `C:\godot\bravi-r02b`). 시작 `2d1fddd`.
 - 상태(2026-11-29): 1부 끝, 판 A에 답했다(아래 4번). 2부(바르톨로 팔 그림 2장, 결정 1001~1005)는 시작하지 않았다.
 - 운영: 테스트는 공용 차례표 `tests/wait_turn.ps1`을 거쳐 돌렸다. 이 보고서를 쓰는 세션은 Godot를 돌리지 않았고 아래 수는 작업 7의 기록이다.
@@ -80,4 +80,4 @@
 
 - 범위: 결정 991~1000 · 1006 · 1007과 994a · 994b, 테스트 T221~T224와 고친 T207. 판정 코드와 판정 데이터 파일은 한 줄도 고치지 않았다.
 - 파일: 새 스크립트 셋 · `data/swing_motion.tres` · `tests/swing_motion_tests.gd`, 고친 `opponent_motion.gd` · `opponent_view.gd` · `part_art.gd` · 여덟 그림 데이터 · `tests/part_effect_tests.gd` · `tests/run_tests.gd` · `tests/feel_shots.gd` · `tests/run_feel_shots.ps1`.
-- 라운드: 검토 1회(v3). 두 판정의 기록은 계획 파일 끝 "검토 대응 기록".
+- 라운드: 검토 2회(v2 → v3). 최종 디자인 APPROVE · 기술 APPROVE. 두 판정의 기록은 계획 파일 끝 "검토 대응 기록".

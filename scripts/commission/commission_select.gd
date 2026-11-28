@@ -627,10 +627,29 @@ func _build_card() -> void:
 		return
 	var commission := _commissions[_picked_commission]
 
+	var head := HBoxContainer.new()
+	head.name = "CommissionCardHead"
+	head.add_theme_constant_override("separation", 12)
+	column.add_child(head)
 	var client := Label.new()
 	client.text = "%s · 상대: %s" % [commission.client_name, commission.opponent.display_name if commission.opponent != null else "?"]
 	client.add_theme_font_size_override("font_size", 20)
-	column.add_child(client)
+	client.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	client.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	head.add_child(client)
+	# 의뢰마다 자세가 다를 수 있다는 것을 카드가 말한다(결정 887 · BACKLOG 043-3).
+	var note := posture_note(commission)
+	if not note.is_empty():
+		var posture := Label.new()
+		posture.name = "CommissionPosture"
+		posture.text = String(note["text"])
+		posture.tooltip_text = String(note["tip"])
+		posture.mouse_filter = Control.MOUSE_FILTER_STOP
+		posture.size_flags_horizontal = Control.SIZE_SHRINK_END
+		posture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		posture.add_theme_font_size_override("font_size", 16)
+		posture.add_theme_color_override("font_color", Ui.ACCENT if bool(note["changed"]) else Ui.DIM)
+		head.add_child(posture)
 
 	var story := RichTextLabel.new()
 	story.name = "CommissionStory"
@@ -672,6 +691,18 @@ func _build_card() -> void:
 	button.add_theme_font_size_override("font_size", 20)
 	button.pressed.connect(_start.bind(commission))
 	row.add_child(button)
+
+
+## 카드의 자세 칸: 그 판에서 실제로 쓰이는 값(fit_opponent — 결투와 같은 함수). 상대가 없으면 빈 사전.
+static func posture_note(commission: Commission) -> Dictionary:
+	if commission == null or commission.opponent == null:
+		return {}
+	var fitted := commission.fit_opponent(commission.opponent)
+	var changed := commission.opponent_posture_max > 0 or commission.opponent_recover_posture > 0
+	var tip := "상대의 자세 그대로"
+	if changed:
+		tip = "이 의뢰가 상대의 자세를 바꾼다 — 상대 그대로면 %d · %d" % [commission.opponent.posture_max, commission.opponent.stagger_recover_posture]
+	return {"text": "자세 %d · 되찾음 %d" % [fitted.posture_max, fitted.stagger_recover_posture], "changed": changed, "tip": tip}
 
 
 # ---- 글을 재는 길(프레임 없이 된다. 결정 603) ----
