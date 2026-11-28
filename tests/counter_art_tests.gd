@@ -13,9 +13,10 @@ const PORTRAITS := {
 	"pair_hatter.tres": "beatrice.png", "after_baker.tres": "beatrice.png", "pair_baker.tres": "guglielmo.png", "after_hatter.tres": "guglielmo.png",
 	"close_baker.tres": "guglielmo.png", "rival_milliner.tres": "clara.png", "dun_master.tres": "vittorio.png",
 	"court_beehive.tres": "cecilia.png", "noble_baker.tres": "leandro.png", "washer_ledger.tres": "nella.png",
+	"return_hatter.tres": "beatrice.png", "return_baker.tres": "guglielmo.png", "washer_hand.tres": "nella.png",
 }
-## 그림이 없는 의뢰. 054가 비웠다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
-const NO_PORTRAIT: Array[String] = []
+## 그림이 없는 의뢰. 054가 비웠고 056 1부가 세라피나의 도전장 하나를 들였다(2부가 그림을 건다) — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
+const NO_PORTRAIT: Array[String] = ["proxy_challenge.tres"]
 ## T167 ③: 계획 054의 새 셋(챙 · 가발 · 방망이가 틀 안 — 결정 872).
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

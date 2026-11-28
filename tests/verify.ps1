@@ -14,6 +14,7 @@
 # -Stats also adds pairhat, pairhatwrong, pairspar, pairsparclean, afterhand (plan 047 decision 760; the bands are in the plan). They print "stat,", "score," and "parts," lines.
 # -Stats also adds hold, holdwrong, holdrash, sleeve, dunhead (plan 048 decision 778; the bands are in the plan). They print "stat,", "score,", "hold," and "parts," lines.
 # -Stats also adds ledger, ledgerwrong, ledgerrash, ledgerdodge (plan 049 decision 792; Nella's washer errand at Lorenzo tier 1; the bands are in the plan, ledgerdodge has none). They print the same lines as hold. The hold steps run Bruno tier 1 since plan 049 (line name opponent_02).
+# -Stats also adds challenge, challengewrong, challengearm, returnhat, returnhatwrong, returnbake, returnbakewrong, washhand, washhandwrong, washhandnaive (plan 056 decision 890; the week-2 sequel commissions in data/commissions/variants, bands in the plan; washhand* use -Counter hand). They print "stat,", "score," and "parts," lines.
 # The counter step (tests/part_counter_shots.gd) prints its "counter," and "overlap," lines; the partstats step (run_duel_stats.ps1 with $extra args) prints its "stat," lines.
 # Also prints the pattern step's "overlap," lines and the stats step's "stat," lines: they are what a reader needs.
 # Sets BRAVI_SAVE_PATH to the playtest save when it is not set, so no run touches the player's save.
@@ -43,7 +44,7 @@ New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 Write-Output "logs: $LogDir"
 
 $steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter')
-if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead') }
+if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive') }
 if ($Only) { $steps = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
@@ -71,6 +72,7 @@ $scripts = @{
 	court = 'run_duel_stats.ps1'; courtwrong = 'run_duel_stats.ps1'; courtnaive = 'run_duel_stats.ps1'; noble = 'run_duel_stats.ps1'; noblewrong = 'run_duel_stats.ps1'
 	pairhat = 'run_duel_stats.ps1'; pairhatwrong = 'run_duel_stats.ps1'; pairspar = 'run_duel_stats.ps1'; pairsparclean = 'run_duel_stats.ps1'; afterhand = 'run_duel_stats.ps1'
 	hold = 'run_duel_stats.ps1'; holdwrong = 'run_duel_stats.ps1'; holdrash = 'run_duel_stats.ps1'; ledger = 'run_duel_stats.ps1'; ledgerwrong = 'run_duel_stats.ps1'; ledgerrash = 'run_duel_stats.ps1'; ledgerdodge = 'run_duel_stats.ps1'; sleeve = 'run_duel_stats.ps1'; dunhead = 'run_duel_stats.ps1'
+	challenge = 'run_duel_stats.ps1'; challengewrong = 'run_duel_stats.ps1'; challengearm = 'run_duel_stats.ps1'; returnhat = 'run_duel_stats.ps1'; returnhatwrong = 'run_duel_stats.ps1'; returnbake = 'run_duel_stats.ps1'; returnbakewrong = 'run_duel_stats.ps1'; washhand = 'run_duel_stats.ps1'; washhandwrong = 'run_duel_stats.ps1'; washhandnaive = 'run_duel_stats.ps1'
 }
 $extra = @{
 	# Small tier set (plan 040 decision 593): every opponent's last tier; a bot that misjudges heights and one that does not.
@@ -104,6 +106,17 @@ $extra = @{
 	ledgerdodge = @('-Commission', 'res://data/commissions/variants/washer_ledger.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Patient', '-Dive', 'retreat')
 	sleeve = @('-Commission', 'res://data/commissions/variants/rival_milliner.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Finisher', 'arm', '-Bite', '0.3')
 	dunhead = @('-Commission', 'res://data/commissions/variants/dun_master.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Finisher', 'head', '-Tier', '2')
+	# Plan 056 decision 890: week-2 sequel commissions at their draft-day tiers (opening 3). challenge = Serafina's challenge (tier 3), challengewrong adds -Miss 0.1, challengearm counters on the sword arm (record only). returnhat = Beatrice's three-topple spar at Bruno tier 5 (never strikes a staggered foe), returnbake = Guglielmo's first blood at Bruno tier 5. washhand = Nella's sword-hand errand at Bartolo tier 6 with a bot that counters and finishes on the sword-side top row, washhandnaive counters on the mid row (cuts the clothes).
+	challenge = @('-Commission', 'res://data/commissions/variants/proxy_challenge.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '3')
+	challengewrong = @('-Commission', 'res://data/commissions/variants/proxy_challenge.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '3', '-Miss', '0.1')
+	challengearm = @('-Commission', 'res://data/commissions/variants/proxy_challenge.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '3', '-Counter', 'arm')
+	returnhat = @('-Commission', 'res://data/commissions/variants/return_hatter.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Finisher', 'off', '-Tier', '5')
+	returnhatwrong = @('-Commission', 'res://data/commissions/variants/return_hatter.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Finisher', 'off', '-Tier', '5', '-Miss', '0.1')
+	returnbake = @('-Commission', 'res://data/commissions/variants/return_baker.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5')
+	returnbakewrong = @('-Commission', 'res://data/commissions/variants/return_baker.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5', '-Miss', '0.1')
+	washhand = @('-Commission', 'res://data/commissions/variants/washer_hand.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Counter', 'hand', '-Finisher', 'top', '-Tier', '6')
+	washhandwrong = @('-Commission', 'res://data/commissions/variants/washer_hand.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Counter', 'hand', '-Finisher', 'top', '-Tier', '6', '-Miss', '0.1')
+	washhandnaive = @('-Commission', 'res://data/commissions/variants/washer_hand.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Finisher', 'top', '-Tier', '6')
 }
 $failed = @()
 foreach ($step in $steps) {
@@ -132,7 +145,7 @@ foreach ($step in $steps) {
 	if ($step -eq 'stats') { $out | Where-Object { $_ -match '^(stat|routes),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('partstats', 'tierwrong', 'tierclean') -contains $step) { $out | Where-Object { $_ -match '^stat,' } | ForEach-Object { Write-Output "  $_" } }
 	# The spar and court/noble steps print the "score," lines too ("parts," only exists for a target-part commission).
-	if (@('spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts|hold),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts|hold),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'reach') { $out | Where-Object { $_ -match '^reach,' } | ForEach-Object { Write-Output "  $_" } }
 }
 

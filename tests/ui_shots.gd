@@ -25,6 +25,10 @@ const CLOSE_BAKER_PATH := "res://data/commissions/variants/close_baker.tres"
 const RIVAL_MILLINER_PATH := "res://data/commissions/variants/rival_milliner.tres"
 const DUN_MASTER_PATH := "res://data/commissions/variants/dun_master.tres"
 const WASHER_LEDGER_PATH := "res://data/commissions/variants/washer_ledger.tres"
+const PROXY_CHALLENGE_PATH := "res://data/commissions/variants/proxy_challenge.tres"
+const RETURN_HATTER_PATH := "res://data/commissions/variants/return_hatter.tres"
+const RETURN_BAKER_PATH := "res://data/commissions/variants/return_baker.tres"
+const WASHER_HAND_PATH := "res://data/commissions/variants/washer_hand.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
@@ -80,6 +84,8 @@ func _ready() -> void:
 		["counter-close-baker", _counter_close_baker], ["counter-rival-milliner", _counter_rival_milliner], ["counter-dun-master", _counter_dun_master],
 		["duel-hold-early", _duel_hold_early], ["duel-hold-full", _duel_hold_full],
 		["counter-washer-ledger", _counter_washer_ledger], ["duel-hold-ledger", _duel_hold_ledger],
+		["counter-proxy-challenge", _counter_proxy_challenge], ["counter-return-hatter", _counter_return_hatter], ["counter-return-baker", _counter_return_baker],
+		["counter-washer-hand", _counter_washer_hand], ["select-posture", _select_posture],
 	]
 	_next()
 
@@ -715,3 +721,41 @@ func _counter_washer_ledger() -> String:
 func _duel_hold_ledger() -> String:
 	_hold_screen(9, WASHER_LEDGER_PATH)
 	return "넬라의 결투 · 받아냄 9/10 · 아직이에요가 막대 곁의 자리에 잘리지 않는다"
+
+
+## 계획 056: 속편과 재대결의 카운터 넷과 연습 카드의 자세 칸. 일정은 쓰지 않는다(날 번호와 플래그를 직접 준다).
+func _counter_sequel(path: String, day_number: int, flags: Array, note: String) -> String:
+	var commissions: Array[Commission] = [load(path), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.day_number = day_number
+	day.flags = PackedStringArray(flags)
+	_screen(Session.COUNTER_PATH, day)
+	return note
+
+
+func _counter_proxy_challenge() -> String:
+	return _counter_sequel(PROXY_CHALLENGE_PATH, 9, [], "카운터: 9일차 — 건너편 의뢰소 세라피나의 도전장(첫 피, 흥정 없음)")
+
+
+func _counter_return_hatter() -> String:
+	return _counter_sequel(RETURN_HATTER_PATH, 8, ["sided_hatter"], "카운터: 8일차 — 그녀 편을 든 뒤 베아트리체가 모자 셋을 부탁한다(대련)")
+
+
+func _counter_return_baker() -> String:
+	return _counter_sequel(RETURN_BAKER_PATH, 8, ["sided_baker"], "카운터: 8일차 — 그의 편을 든 뒤 굴리엘모가 빵 줄의 첫 피를 부탁한다")
+
+
+func _counter_washer_hand() -> String:
+	return _counter_sequel(WASHER_HAND_PATH, 10, ["washer_done"], "카운터: 10일차 — 세탁부 넬라의 손등(칼 든 손, 스침도)")
+
+
+## 연습 카드의 자세 칸: 의뢰가 자세를 바꾼 카드(대련 — 강조색)를 고른다.
+func _select_posture() -> String:
+	var all: Array[Commission] = CommissionLibrary.load_tree(Select.COMMISSION_DIR)
+	var picked := 0
+	for i in all.size():
+		if all[i].resource_path == SPAR_PATH:
+			picked = i
+	_practice_screen(Select.load_trials(), Select.load_spare_attacks(), all)
+	_node.call("pick_commission", picked)
+	return "연습 선택: 자세를 바꾼 의뢰의 카드(의뢰 %d)" % picked

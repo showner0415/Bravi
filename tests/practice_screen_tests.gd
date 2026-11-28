@@ -5,6 +5,7 @@ extends RefCounted
 
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const Session := preload("res://scripts/game_session.gd")
+const Ui := preload("res://scripts/day_ui.gd")
 
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
 const BRUNO_PATH := "res://data/opponents/opponent_02.tres"
@@ -24,6 +25,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T117", "name": "연습 화면: 목록·고르기·쪽·남는 값·사연과 막는 법이 잘리지 않는다", "fn": t117_lists_and_help},
 		{"id": "T118", "name": "연습 화면의 넘침: 상대 12명·의뢰 30개·긴 글에서도 1280x720 안", "fn": t118_overflow},
 		{"id": "T119", "name": "연습 화면의 키보드: 처음 포커스·포커스가 사라지지 않는 길·포커스 테두리·Esc", "fn": t119_keyboard_focus},
+		{"id": "T172", "name": "연습 카드의 자세 칸: posture_note의 글 · 바뀜, 화면의 글 · 색 · 툴팁, 스물둘 의뢰의 머리 줄 폭, 카드 높이", "fn": t172_posture_note},
 	]
 
 
@@ -698,3 +700,102 @@ func _t119(errs: Array[String]) -> void:
 		if not is_instance_valid(pick) or tier_screen.get_viewport().gui_get_focus_owner() != pick or _find(tier_screen, "StyleTierPick") != pick:
 			errs.append("단을 고른 뒤 같은 StyleTierPick 노드가 포커스를 갖고 있지 않다 (%s)" % _owner_name(tier_screen))
 	_close(tier_screen)
+
+
+# ================================================================ T172 연습 카드의 자세 칸(계획 056, 결정 887)
+
+const SPAR_PATH := "res://data/commissions/spar.tres"
+const PAIR_BAKER_PATH := "res://data/commissions/variants/pair_baker.tres"
+
+
+func t172_posture_note() -> String:
+	var errs: Array[String] = []
+	_reset()
+	_t172_note(errs)
+	_t172_screen(errs)
+	_t172_widths(errs)
+	return _finish(errs)
+
+
+## ① 글 · 바뀜 · 툴팁. 값은 결투와 같은 fit_opponent의 것이다(되찾음은 자세로 자른다).
+func _t172_note(errs: Array[String]) -> void:
+	var rows := [
+		[SPAR_PATH, "자세 3 · 되찾음 3", true], [PAIR_BAKER_PATH, "자세 3 · 되찾음 1", true], [FIRST_BLOOD_PATH, "자세 9 · 되찾음 4", false],
+	]
+	for row: Array in rows:
+		var commission := load(String(row[0])) as Commission
+		var note := SelectScript.posture_note(commission)
+		if note.is_empty() or String(note["text"]) != String(row[1]) or bool(note["changed"]) != bool(row[2]):
+			errs.append("[①] %s: %s (기대 '%s' · 바뀜 %s)" % [String(row[0]).get_file(), str(note), row[1], row[2]])
+		elif bool(row[2]) and not String(note["tip"]).contains("%d · %d" % [commission.opponent.posture_max, commission.opponent.stagger_recover_posture]):
+			errs.append("[①] %s: 툴팁 '%s'에 상대의 값이 없다" % [String(row[0]).get_file(), note["tip"]])
+	var trial := Commission.new()
+	trial.opponent = load(BARTOLO_PATH) as OpponentData
+	trial.opponent_posture_max = 2
+	trial.opponent_recover_posture = 5
+	var clamped := SelectScript.posture_note(trial)
+	if String(clamped.get("text", "")) != "자세 2 · 되찾음 2" or not bool(clamped.get("changed", false)):
+		errs.append("[①] 시험 의뢰(2 · 5): %s (기대 '자세 2 · 되찾음 2' · 바뀜)" % str(clamped))
+	if not SelectScript.posture_note(Commission.new()).is_empty():
+		errs.append("[①] 상대 없는 의뢰의 사전이 비지 않았다")
+
+
+## ② 화면: 글 · 색 · 툴팁, 왼쪽 Label의 글은 그대로, 상대가 없으면 Label이 없다.
+func _t172_screen(errs: Array[String]) -> void:
+	var spar := load(SPAR_PATH) as Commission
+	var plain := load(FIRST_BLOOD_PATH) as Commission
+	var nobody := Commission.new()
+	nobody.client_name = "상대 없음"
+	var comms: Array[Commission] = [spar, plain, nobody]
+	var select := _open(_trio(), [] as Array[AttackData], comms)
+	var heights: Array[float] = []
+	for n in 3:
+		select.call("pick_commission", n)
+		var head := _find(select, "CommissionCardHead")
+		var posture := _find(select, "CommissionPosture") as Label
+		if head == null:
+			errs.append("[②] 의뢰 %d: CommissionCardHead가 없다" % n)
+			continue
+		var client_text := ""
+		for child in head.get_children():
+			if child is Label and child.name != "CommissionPosture":
+				client_text = (child as Label).text
+		var want_client := "%s · 상대: %s" % [comms[n].client_name, comms[n].opponent.display_name if comms[n].opponent != null else "?"]
+		if client_text != want_client:
+			errs.append("[②] 의뢰 %d: 왼쪽 글 '%s' (기대 '%s')" % [n, client_text, want_client])
+		if n == 2:
+			if posture != null:
+				errs.append("[②] 상대 없는 의뢰에 자세 Label이 있다")
+			continue
+		var note := SelectScript.posture_note(comms[n])
+		if posture == null:
+			errs.append("[②] 의뢰 %d: CommissionPosture가 없다" % n)
+			continue
+		if posture.text != String(note["text"]) or posture.tooltip_text != String(note["tip"]):
+			errs.append("[②] 의뢰 %d: 글 '%s' · 툴팁 '%s'" % [n, posture.text, posture.tooltip_text])
+		var want_color: Color = Ui.ACCENT if bool(note["changed"]) else Ui.DIM
+		if posture.get_theme_color("font_color") != want_color:
+			errs.append("[②] 의뢰 %d: 글색이 %s (기대 %s)" % [n, posture.get_theme_color("font_color"), want_color])
+		if n == 0 and not posture.tooltip_text.contains("%d · %d" % [spar.opponent.posture_max, spar.opponent.stagger_recover_posture]):
+			errs.append("[②] 바뀐 의뢰의 툴팁에 상대의 값이 없다: '%s'" % posture.tooltip_text)
+		heights.append(head.get_combined_minimum_size().y)
+	if heights.size() == 2 and not is_equal_approx(heights[0], heights[1]):
+		errs.append("[②] 머리 줄의 높이가 바뀐 의뢰 %.1f · 그대로인 의뢰 %.1f로 다르다" % [heights[0], heights[1]])
+	_close(select)
+
+
+## ③ 폭은 글꼴로 잰다(왼쪽 Label은 말줄임이라 최소 폭으로는 잘림을 못 잡는다): 20pt 글 + 12 + 16pt 자세 글 ≤ 800.
+func _t172_widths(errs: Array[String]) -> void:
+	var font := SelectScript._body_font()
+	var widest := 0.0
+	var all: Array[Commission] = CommissionLibrary.load_tree(COMMISSION_DIR)
+	for commission in all:
+		var note := SelectScript.posture_note(commission)
+		if note.is_empty():
+			continue
+		var left := "%s · 상대: %s" % [commission.client_name, commission.opponent.display_name]
+		var width := font.get_string_size(left, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 12.0 + font.get_string_size(String(note["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		widest = maxf(widest, width)
+		if width > 800.0:
+			errs.append("[③] %s의 머리 줄 폭 %.0f (800 이하여야 한다)" % [commission.resource_path.get_file(), width])
+	print("  INFO T172 의뢰 %d개의 가장 넓은 머리 줄 %.0f" % [all.size(), widest])

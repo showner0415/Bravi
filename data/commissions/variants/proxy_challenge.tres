@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "건너편 의뢰소 세라피나"
+dialogue = "건너편 의뢰소의 세라피나입니다. 요즘 이 거리의 대리 결투가 이 가게로 몰립니다. 우리 장부가 맞지 않지요. 그래서 도전장을 가져왔습니다. 대리인끼리 첫 피로 가립시다. 이기시면 이 주머니를 드리고 이 거리에 이 가게가 낫다고 적어 돌리겠습니다. 지시면 반대로 적습니다.
+저는 한 기둥에서 높이만 바꿔 찌릅니다. 숨길 것도 없지요. 얼굴은 서로 두기로 하지요. 기록해 두겠습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 6
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 5, "fail": -2, "win": 2}
+haggle_min_stars = 0
+success_line = "…정정하겠습니다. 이 거리엔 이 가게가 낫다고 적겠습니다. 주머니는 가져가시지요."
+decline_line = "도전을 피하시는군요. 기록해 두지요."
+fail_line = "이상, 틀림없습니다. 우리 의뢰소가 낫다고 온 거리에 적어 돌리겠습니다."
+partial_line = "이기셨습니다. 다만 얼굴에 피를 내셨지요. 그것도 장부에 적힙니다."

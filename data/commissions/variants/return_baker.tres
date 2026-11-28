@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/guglielmo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "제빵사 굴리엘모"
+dialogue = "지난번엔 제 편을 들어 주셨지요. 그래서 또 왔습죠. 광장의 브루노 양반이 이번엔 빵집 뒷골목 나눔 줄에서 아이를 밀치고는, 따지는 제게 칼을 뽑았습죠. 크게 다치게 할 것까진 없고 첫 피 한 번이면 그 양반도 알아들으십죠. 얼굴만은 두시고요.
+그 양반은 칼을 크게 휩쓸어 옵죠. 쥔 칼을 놓지 마십쇼. 식기 전에!"
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 6
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 30
+tip_max = 15
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 1
+success_line = "그 양반이 피 한 방울에 칼을 거두고 아이한테 빵값을 물어 줬답니다. 값입죠."
+decline_line = "허허, 그럼 오늘은 나눔 줄을 제가 지켜야겠습죠."
+fail_line = "그 양반이 오늘도 칼을 찬 채 나눔 줄 앞을 어슬렁댑죠. 값은 못 드립니다."
+partial_line = "첫 피는 냈는데 얼굴이었다지요. 아이들 앞에서 그건 좀 그랬습죠. 반만 드립죠."
+haggle_agree_line = "얼마든 좋습죠. 대신 얼굴은 두시고요."
+haggle_refuse_line = "아이들 빵값을 덜어 내는 거라 어렵습죠. 처음 값으로 합죠. 덤도 줄입죠."
+requires_flags = PackedStringArray("sided_baker")

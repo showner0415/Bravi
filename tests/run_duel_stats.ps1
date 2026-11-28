@@ -12,7 +12,7 @@
 # -Opening: opening chance settings (base = as the data says, off = always opens, 1/2/3 = that day). Default base.
 # -Bonus: adds to the chance of the day settings 1/2/3 only (the upgrade), e.g. -Opening 3 -Bonus 0.15. Default 0.
 # -Dive: block (default) or retreat: how the bot meets a dive attack (retreat = step back, then strike the opening).
-# -Counter: where the counter is aimed (same = the guarded cell, mid = same side mid row, thrust = centre mid, arm = sword-arm mid row, low = centre low row, head = centre high row).
+# -Counter: where the counter is aimed (same = the guarded cell, mid = same side mid row, thrust = centre mid, arm = sword-arm mid row, low = centre low row, head = centre high row, hand = sword-side top row: the hand when no hat, plan 056).
 # -Effects: on (default, the opponent data as it is; data/part_effects.tres is worn if it has none) and/or off (effects stripped, the old rule). The stat line ends with ",<old|new>,effects{...}" (plan R02b).
 # -Nine: only the 9-cell rows (skips the "flat" rows of opponents that have heights).
 # -Tier: sword-style tiers as the screen counts them (1 = first), a list or "last" (each opponent's last tier), e.g. -Tier 1,3,last. The opponent name in the line becomes e.g. opponent_01-t3. Default none (lines as before).

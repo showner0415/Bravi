@@ -134,6 +134,10 @@ func t78_second_opponent() -> String:
 			want = BEATRICE_PATH
 		elif c.resource_path == AFTER_HATTER_PATH or c.resource_path == WASHER_LEDGER_PATH:
 			want = LORENZO_PATH
+		elif c.resource_path.get_file() == "proxy_challenge.tres":
+			want = SERAFINA_PATH
+		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres"]:
+			want = BRUNO_PATH
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:
 			errs.append("%s의 상대 %s (기대 %s)" % [c.resource_path.get_file(), got, want])
