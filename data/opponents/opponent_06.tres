@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=50 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=51 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/duel/pose_data.gd" id="4_pose"]
 [ext_resource type="Resource" path="res://data/opponents/beatrice_art.tres" id="5_art"]
 [ext_resource type="Script" path="res://scripts/ai/style_tier.gd" id="6_tier"]
+[ext_resource type="Resource" path="res://data/part_effects.tres" id="7_fx"]
 
 [sub_resource type="Resource" id="pose_thrust_tell"]
 script = ExtResource("4_pose")
@@ -536,6 +537,7 @@ attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResou
 
 [resource]
 script = ExtResource("3_opponent")
+part_effects = ExtResource("7_fx")
 display_name = "베아트리체"
 style_name = "속임 베기"
 opening_chance = 0.8

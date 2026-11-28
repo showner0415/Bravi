@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=74 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=75 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/duel/pose_data.gd" id="4_pose"]
 [ext_resource type="Resource" path="res://data/opponents/bruno_art.tres" id="5_art"]
 [ext_resource type="Script" path="res://scripts/ai/style_tier.gd" id="6_tier"]
+[ext_resource type="Resource" path="res://data/part_effects.tres" id="7_fx"]
 
 [sub_resource type="Resource" id="pose_thrust_tell"]
 script = ExtResource("4_pose")
@@ -833,6 +834,7 @@ description = "공격이 연속 3회 막히면 성질을 못 이기고 크게 �
 
 [resource]
 script = ExtResource("3_opponent")
+part_effects = ExtResource("7_fx")
 display_name = "브루노"
 style_name = "휩쓸기"
 opening_chance = 0.8

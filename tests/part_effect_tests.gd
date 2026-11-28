@@ -1,5 +1,5 @@
 extends RefCounted
-## T104~T111: 부위별 반격의 손맛(계획 R02) — 데이터와 판정 한 곳. T200: 조준 미리보기를 걷은 뒤(계획 R02b D1).
+## T104~T111: 부위별 반격의 손맛(계획 R02) — 데이터와 판정 한 곳. T200~T206: 미리보기를 걷고 모든 상대에 켠 뒤(계획 R02b).
 ## T104: part_effects가 빈(또는 모든 값이 꺼진) 상대는 옛 규칙과 이벤트 줄이 한 치도 다르지 않다.
 ## 결투는 core_tests.gd의 도우미로 돌린다.
 
@@ -7,6 +7,8 @@ const Core := preload("res://tests/core_tests.gd")
 const Bot := preload("res://tests/duel_bots.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
 const Title := preload("res://scripts/title.gd")
+const Plain := preload("res://tests/plain_opponent.gd")
+const Fourth := preload("res://tests/fourth_opponent_tests.gd")
 
 const EFFECTS_PATH := "res://data/part_effects.tres"
 const OPPONENT_PATHS: Array[String] = [
@@ -28,6 +30,7 @@ const AIM_CENTER_MID := [DT.Direction.CENTER, DT.Height.MID]
 
 var _tree: SceneTree
 var _h := Core.new()
+var _f: Fourth = Fourth.new()
 
 
 func list(tree: SceneTree) -> Array:
@@ -38,15 +41,20 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T108", "name": "다리: 다음 패리의 덤 세 갈래, 사슬, 글, 날별 표", "fn": t108_legs_bonus},
 		{"id": "T109", "name": "머리: 큰 공격 뒤에만 열림, 무너짐, 모자, 효과 글의 횟수", "fn": t109_head_open},
 		{"id": "T110", "name": "의뢰 채점 불변: 첫 피·깃털·다리만·티 안 나게 지기가 효과 칸에 흔들리지 않는다", "fn": t110_commission_scoring},
-		{"id": "T111", "name": "연습 화면: 반격 실험의 켬·끔이 버튼의 상대에 실리고 남는다, 베기만, 의뢰 카드는 옛 규칙", "fn": t111_practice_screen},
+		{"id": "T111", "name": "연습 화면: 반격 실험 토글이 없다, 버튼의 사본이 상대의 부위별 반격을 그대로 싣는다, 베기만, 빈틈의 날과 단이 남는다", "fn": t111_practice_screen},
 		{"id": "T200", "name": "조준 미리보기를 걷음: 꼬리표 노드 없음, 효과를 싣든 벗기든 조준 글이 같다(막은 뒤·멀리·런지·밀착 엉킴), 미리 셈하는 함수 없음", "fn": t200_no_forecast},
 		{"id": "T202", "name": "화면의 글: 도움말 한 항목과 머리 글이 효과 유무로 갈린다, 효과 글의 글꼴이 글자를 갖는다(없으면 숫자 꼴), 처음 화면 도움말이 패널에 든다", "fn": t202_screen_text},
+		{"id": "T203", "name": "모든 상대에 켠다: 상대 파일마다 부위별 반격(아고스티노만 사본), 두 파일은 head_big_only 밖이 같다, 사본이 효과를 잃지 않는다, 옛 규칙 사본은 비운다, 하루·연습 화면의 상대", "fn": t203_every_opponent},
+		{"id": "T204", "name": "다른 규칙과 만날 때: 헛손질·뛰어들기·단·대련·밀착·치고 빠지기(결정 905)", "fn": t204_other_rules},
+		{"id": "T205", "name": "의뢰 채점 불변을 모든 의뢰로: 봇 셋 x 씨앗 둘의 점수·설명 줄이 효과 칸을 지운 기록과 같다", "fn": t205_all_commissions},
+		{"id": "T206", "name": "아고스티노의 예외: 패리한 마지막 박 뒤에 머리가 열린다, 쥐면 닫힌다, 큰 공격은 시간 창이 없다, 바르톨로는 원본 규칙, 팔·다리는 같다, 글", "fn": t206_agostino_exception},
 	]
 
 
 func cleanup() -> void:
 	_h.cleanup()
 	_h = null
+	_f = null
 	_tree = null
 
 
@@ -128,10 +136,8 @@ func t104_old_rule_unchanged() -> String:
 	var configs := _bot_configs()
 	var runs := 0
 	for path in OPPONENT_PATHS:
-		var plain := load(path) as OpponentData
+		var plain := (load(path) as OpponentData).with_part_effects(null)
 		var carried := plain.with_part_effects(zero)
-		if plain.part_effects != null:
-			errs.append("%s: 하루의 상대에 part_effects가 적혀 있다" % path)
 		for ci in configs.size():
 			for seed_value in SIM_SEEDS:
 				var a := _run_lines(plain, configs[ci], seed_value)
@@ -151,7 +157,7 @@ func t104_old_rule_unchanged() -> String:
 	if fx == null:
 		errs.append("data/part_effects.tres를 읽지 못했다")
 		return _result(errs)
-	var base := load(OPPONENT_PATHS[0]) as OpponentData
+	var base := (load(OPPONENT_PATHS[0]) as OpponentData).with_part_effects(null)
 	var old_core := _h._make_core(base, 1, [], false)
 	var new_core := _h._make_core(base.with_part_effects(fx), 1, [], false)
 	var floor_fx := fx.duplicate() as PartEffectData
@@ -334,7 +340,7 @@ func t202_screen_text() -> String:
 	var errs: Array[String] = []
 	var fx := _fx()
 	var weapon := load(WEAPON_PATH) as WeaponData
-	var plain := load(OPPONENT_PATHS[0]) as OpponentData
+	var plain := (load(OPPONENT_PATHS[0]) as OpponentData).with_part_effects(null)
 	var carried := plain.with_part_effects(fx)
 
 	# (가) 도움말: 새 한 항목과 새 머리 글, 옛 글은 없다. 벗긴 사본은 지금 글 그대로다.
@@ -1006,53 +1012,58 @@ func _bound_opponent(button: Button) -> OpponentData:
 
 func t111_practice_screen() -> String:
 	var errs: Array[String] = []
-	SelectScript._part_effects = false
+	SelectScript._opening_day = 1
+	SelectScript._style_tier = 0
 	SelectScript._picked_opponent = 0
 	var select: Node = (load(SELECT_PATH) as PackedScene).instantiate()
 	_tree.root.add_child(select)
-	var toggle := select.find_child("PartCounterToggle", true, false) as Button
+	if select.find_child("PartCounterToggle", true, false) != null:
+		errs.append("반격 실험 토글이 아직 있다(결정 904)")
 	var slash := select.find_child("SlashDrill", true, false) as Button
-	if toggle == null or slash == null:
+	if slash == null:
 		select.free()
-		return "반격 실험 또는 베기만 버튼이 없다"
-	if toggle.button_pressed or toggle.text != "반격 실험":
-		errs.append("처음에는 꺼져 있어야 한다")
+		return "베기만 버튼이 없다"
 	var one := _bound_opponent(slash)
 	var trial_count := SelectScript.load_trials().size()
-	for state in [false, true]:
-		toggle.button_pressed = state
-		# 상대를 하나씩 골라 그 칸의 버튼을 읽는다(계획 040b).
-		for n in trial_count:
-			select.call("pick_opponent", n)
-			var names: Array[String] = ["TrialDuel0", "PatternDrill0"]
-			if n == 0:
-				names.append("SlashDrill")
-			for node_name in names:
-				var button := select.find_child(node_name, true, false) as Button
-				if button == null:
-					errs.append("상대 %d: %s 버튼이 없다" % [n, node_name])
-					continue
-				var bound := _bound_opponent(button)
-				if bound == null:
-					errs.append("상대 %d: %s에 상대가 묶여 있지 않다" % [n, node_name])
-					continue
-				var sent: OpponentData = select.call("_trial_copy", bound)
-				if (sent.part_effects != null) != state:
-					errs.append("상대 %d: %s: 반격 실험 %s인데 part_effects가 %s" % [n, node_name, state, sent.part_effects])
-				if bound.part_effects != null:
-					errs.append("상대 %d: %s: 묶인 원본을 고쳤다" % [n, node_name])
+	# 상대를 하나씩 골라 그 칸의 버튼을 읽는다(계획 040b). 결투로 넘기는 사본은 상대의 부위별 반격을 그대로 싣는다.
+	for n in trial_count:
+		select.call("pick_opponent", n)
+		var names: Array[String] = ["TrialDuel0", "PatternDrill0"]
+		if n == 0:
+			names.append("SlashDrill")
+		elif select.find_child("SlashDrill", true, false) != null:
+			errs.append("상대 %d: 베기만이 바르톨로 밖에도 있다" % n)
+		for node_name in names:
+			var button := select.find_child(node_name, true, false) as Button
+			if button == null:
+				errs.append("상대 %d: %s 버튼이 없다" % [n, node_name])
+				continue
+			var bound := _bound_opponent(button)
+			if bound == null:
+				errs.append("상대 %d: %s에 상대가 묶여 있지 않다" % [n, node_name])
+				continue
+			var sent: OpponentData = select.call("_trial_copy", bound)
+			if sent.part_effects != bound.part_effects:
+				errs.append("상대 %d: %s: 결투로 넘기는 사본의 part_effects가 묶인 상대와 다르다" % [n, node_name])
 	# 베기만: 공격이 단발 베기 하나다.
 	if one == null or one.attacks.size() != 1 or not one.attacks[0].chain.is_empty() or one.attacks[0].direction == DT.Direction.CENTER \
 			or one.attacks[0].dive or one.attacks[0].is_big or not one.habits.is_empty():
 		errs.append("베기만의 상대가 단발 베기 하나가 아니다")
-	# 결투에서 돌아와도 고른 것이 남는다.
-	toggle.button_pressed = true
+	# 결투에서 돌아와도 빈틈의 날과 단이 남는다.
+	(select.find_child("OpeningDay2", true, false) as Button).pressed.emit()
+	select.call("pick_opponent", 0)
+	var tier_pick := select.find_child("StyleTierPick", true, false) as OptionButton
+	if tier_pick != null and tier_pick.item_count > 1:
+		tier_pick.item_selected.emit(1)
 	select.free()
 	select = (load(SELECT_PATH) as PackedScene).instantiate()
 	_tree.root.add_child(select)
-	toggle = select.find_child("PartCounterToggle", true, false) as Button
-	if toggle == null or not toggle.button_pressed:
-		errs.append("다시 열었을 때 켠 것이 남지 않았다")
+	var day_two := select.find_child("OpeningDay2", true, false) as Button
+	if day_two == null or not day_two.button_pressed:
+		errs.append("다시 열었을 때 고른 빈틈의 날이 남지 않았다")
+	var again_tier := select.find_child("StyleTierPick", true, false) as OptionButton
+	if tier_pick != null and tier_pick.item_count > 1 and (again_tier == null or again_tier.selected != 1):
+		errs.append("다시 열었을 때 고른 단이 남지 않았다")
 	select.free()
 	# 주인 없는 검술의 버튼: 폴더가 비어도 돌도록 시험 공격 하나를 넣은 화면에서 본다.
 	var spare := AttackData.new()
@@ -1066,27 +1077,801 @@ func t111_practice_screen() -> String:
 	select.set("use_sources", true)
 	_tree.root.add_child(select)
 	select.call("pick_opponent", trial_list.size())
-	toggle = select.find_child("PartCounterToggle", true, false) as Button
 	var spare_button := select.find_child("SpareDrill0", true, false) as Button
-	if toggle == null or spare_button == null:
-		errs.append("SpareDrill0 또는 반격 실험 버튼이 없다")
+	if spare_button == null:
+		errs.append("SpareDrill0 버튼이 없다")
 	else:
-		for state in [false, true]:
-			toggle.button_pressed = state
-			var bound := _bound_opponent(spare_button)
-			if bound == null:
-				errs.append("SpareDrill0에 상대가 묶여 있지 않다")
-				continue
-			var sent: OpponentData = select.call("_trial_copy", bound)
-			if (sent.part_effects != null) != state:
-				errs.append("SpareDrill0: 반격 실험 %s인데 part_effects가 %s" % [state, sent.part_effects])
-			if bound.part_effects != null:
-				errs.append("SpareDrill0: 묶인 원본을 고쳤다")
-	# 의뢰 카드로 시작하는 판에는 실리지 않는다: 카드의 상대는 하루의 상대 그대로다.
-	for commission in CommissionLibrary.load_all("res://data/commissions"):
-		if commission.opponent != null and commission.opponent.part_effects != null:
-			errs.append("%s의 상대에 part_effects가 있다" % commission.client_name)
+		var bound := _bound_opponent(spare_button)
+		if bound == null:
+			errs.append("SpareDrill0에 상대가 묶여 있지 않다")
+		elif (select.call("_trial_copy", bound) as OpponentData).part_effects != bound.part_effects:
+			errs.append("SpareDrill0: 결투로 넘기는 사본의 part_effects가 묶인 상대와 다르다")
 	select.free()
-	SelectScript._part_effects = false
+	SelectScript._opening_day = 1
+	SelectScript._style_tier = 0
 	SelectScript._picked_opponent = 0
+	return _result(errs)
+
+
+# ================================================================ T203~T206 모든 상대에 켠다(계획 R02b 결정 902·903·905)
+
+const OPPONENT_DIR := "res://data/opponents"
+const AGOSTINO_PATH := "res://data/opponents/opponent_05.tres"
+const AGOSTINO_FX_PATH := "res://data/opponents/agostino_part_effects.tres"
+const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
+const LORENZO_PATH := "res://data/opponents/opponent_03.tres"
+const BEATRICE_PATH := "res://data/opponents/opponent_06.tres"
+const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
+const SPAR_PATH := "res://data/commissions/spar.tres"
+const COMMISSION_DIR := "res://data/commissions"
+const DAY_DIR := "res://data/days"
+const DAY_PATH := "res://data/days/day_01.tres"
+const ECONOMY_PATH := "res://data/economy_rules.tres"
+const VIEW_PATH := "res://scenes/duel/opponent_view.tscn"
+## 타격 시각을 견주는 오차: 코어의 틱(1/60초)의 반.
+const TIME_TOL := 1.0 / 120.0
+const MIN_STEP_GAP := 0.55
+
+
+## data/opponents/의 opponent_*.tres(그림 데이터와 아고스티노의 효과 사본은 이름이 달라 들지 않는다).
+func _opponent_files() -> Array[String]:
+	var out: Array[String] = []
+	var files := Array(DirAccess.get_files_at(OPPONENT_DIR))
+	files.sort()
+	for file: String in files:
+		var fname := file.trim_suffix(".remap")
+		if fname.begins_with("opponent_") and fname.ends_with(".tres"):
+			out.append(OPPONENT_DIR.path_join(fname))
+	return out
+
+
+## 내보낸 칸의 이름과 값(resource_path · 그룹 항목이 섞이지 않게 SCRIPT_VARIABLE만).
+func _exported_fields(fx: PartEffectData) -> Dictionary:
+	var out := {}
+	for prop in fx.get_property_list():
+		if (int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0:
+			var key := str(prop["name"])
+			out[key] = fx.get(key)
+	return out
+
+
+## 한 상대의 모든 길(단마다의 공격과 변주까지).
+func _all_routes(opp: OpponentData) -> Array[AttackData]:
+	var out: Array[AttackData] = []
+	for list_item in _f._tier_lists(opp):
+		for atk: AttackData in list_item:
+			out.append(atk)
+			for v in atk.variants:
+				out.append(v as AttackData)
+	return out
+
+
+## 0초에 한 걸음 들어가 교전에서 시작하는 판(엉킴 끔). setup(core, bot)은 첫 틱 전에, hook(core)은 틱마다 봇 뒤에 부른다.
+func _duel(opp: OpponentData, cfg: Dictionary, stop: Callable, until := 40.0, setup := Callable(), hook := Callable(), step_in := true) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
+	weapon.close_bind_time = 0.0
+	var core := DuelCore.new()
+	var none: Array[CommissionCondition] = []
+	core.setup(_rules(), weapon, opp, rng, none, false)
+	var bot := Bot.new(core, cfg)
+	if step_in:
+		core.step(1)
+	if setup.is_valid():
+		setup.call(core, bot)
+	while not core.ended and core.time < until:
+		core.tick(DELTA)
+		bot.update()
+		if hook.is_valid():
+			hook.call(core)
+		if stop.call(core):
+			break
+	return {"core": core, "bot": bot}
+
+
+## 예비 동작이 시작될 때마다 그 이벤트와 그 순간의 고리 시각을 모은다(약한 참조: 코어 -> 신호 -> 람다 -> 코어 고리가 종료 때 자원을 붙잡는다).
+func _capture_plans(core: DuelCore, plans: Array) -> void:
+	var weak: WeakRef = weakref(core)
+	var on_tell := func(ev: Dictionary) -> void:
+		var c := weak.get_ref() as DuelCore
+		if c != null and ev["type"] == DuelRecord.TELL_START:
+			plans.append({"ev": ev, "times": c.brain.pattern_strike_times()})
+	core.event.connect(on_tell)
+
+
+func _stop_judged(count: int) -> Callable:
+	return func(core: DuelCore) -> bool:
+		return core.record.of_type(DuelRecord.FEINT).size() + core.record.of_type(DuelRecord.STRIKE).size() >= count
+
+
+func _stop_tells(count: int) -> Callable:
+	return func(core: DuelCore) -> bool: return core.record.of_type(DuelRecord.TELL_START).size() >= count
+
+
+func _mode(mode: StringName) -> Callable:
+	return func(_a: AttackData, _i: int) -> StringName: return mode
+
+
+## 회수의 상태 글자. 그림은 코어의 지금 상태를 그대로 읽는다.
+func _status_text(core: DuelCore) -> String:
+	var view: OpponentView = (load(VIEW_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(view)
+	view.anchor = Vector2(640, 446.4)
+	view.setup(core.opponent_data, core.weapon, false)
+	view.update_view(core, core.time, 0.0)
+	var text := (view.get_node("StateLabel") as Label).text
+	view.free()
+	return text
+
+
+# ---------------------------------------------------------------- T203
+
+func t203_every_opponent() -> String:
+	var errs: Array[String] = []
+	var main_fx := load(EFFECTS_PATH) as PartEffectData
+	var copy_fx := load(AGOSTINO_FX_PATH) as PartEffectData
+	if main_fx == null or copy_fx == null:
+		return "부위별 반격 파일을 읽지 못했다"
+	var paths := _opponent_files()
+	var opponents: Array[OpponentData] = []
+	var saw_agostino := false
+	for path in paths:
+		var opp := load(path) as OpponentData
+		if opp == null:
+			errs.append("%s를 읽지 못했다" % path.get_file())
+			continue
+		opponents.append(opp)
+		var is_agostino := path == AGOSTINO_PATH
+		saw_agostino = saw_agostino or is_agostino
+		if opp.part_effects == null:
+			errs.append("%s: part_effects가 비었다" % path.get_file())
+		elif opp.part_effects != (copy_fx if is_agostino else main_fx):
+			errs.append("%s: part_effects가 %s가 아니다" % [path.get_file(), "아고스티노의 사본" if is_agostino else "data/part_effects.tres"])
+	if not saw_agostino:
+		errs.append("opponent_05.tres가 목록에 없다")
+	if opponents.is_empty():
+		return "상대 파일이 하나도 없다"
+
+	# 두 파일은 head_big_only 밖의 모든 칸이 같다(팔·다리의 값을 한쪽만 고치면 여기서 걸린다).
+	var main_fields := _exported_fields(main_fx)
+	var copy_fields := _exported_fields(copy_fx)
+	if main_fields.is_empty() or main_fields.size() != copy_fields.size():
+		errs.append("훑은 칸 수가 0이거나 두 파일이 다르다: %d / %d" % [main_fields.size(), copy_fields.size()])
+	for key: String in main_fields:
+		if key == "head_big_only":
+			if main_fields[key] != true or copy_fields.get(key) != false:
+				errs.append("head_big_only가 원본 참 · 사본 거짓이 아니다")
+		elif not copy_fields.has(key) or main_fields[key] != copy_fields[key]:
+			errs.append("두 파일의 %s가 다르다: %s / %s" % [key, str(main_fields[key]), str(copy_fields.get(key))])
+	if not main_fields.has("head_big_only"):
+		errs.append("훑은 칸에 head_big_only가 없다")
+
+	# 연습 목록에는 상대만 선다(사본 파일은 PartEffectData라 들지 않는다).
+	var trials := SelectScript.load_trials()
+	if trials.size() != paths.size():
+		errs.append("연습 목록 %d명 != 상대 파일 %d개" % [trials.size(), paths.size()])
+
+	# 사본이 효과를 잃지 않는다: 단 · 날 · 빈틈 · 자세 · 연습용 사본.
+	for opp in opponents:
+		var who := opp.display_name
+		var fx := opp.part_effects
+		for tier in opp.tier_count() + 2:
+			if opp.at_tier(tier).part_effects != fx:
+				errs.append("%s: at_tier(%d)가 효과를 잃었다" % [who, tier])
+		for day in range(1, 17):
+			if opp.for_day(day).part_effects != fx:
+				errs.append("%s: for_day(%d)가 효과를 잃었다" % [who, day])
+		var copies := {
+			"with_opening": opp.with_opening(0.5), "with_posture": opp.with_posture(3, 2),
+			"flat": opp.flat(), "drill": opp.drill(opp.attacks[0]),
+		}
+		for label: String in copies:
+			if (copies[label] as OpponentData).part_effects != fx:
+				errs.append("%s: %s가 효과를 잃었다" % [who, label])
+		if Plain.of(opp).part_effects != null:
+			errs.append("%s: plain_opponent.of가 효과를 비우지 않았다" % who)
+
+	# 모든 의뢰(하위 폴더까지)의 fit_opponent도 그렇다.
+	var commissions := CommissionLibrary.load_tree(COMMISSION_DIR)
+	if commissions.is_empty():
+		errs.append("의뢰를 하나도 읽지 못했다")
+	for commission in commissions:
+		var file := commission.resource_path.get_file()
+		if commission.opponent == null or commission.opponent.part_effects == null:
+			errs.append("%s: 상대나 그 part_effects가 비었다" % file)
+			continue
+		if commission.fit_opponent(commission.opponent).part_effects != commission.opponent.part_effects:
+			errs.append("%s: fit_opponent가 효과를 잃었다" % file)
+
+	_t203_day_scene(errs)
+	_t203_practice_buttons(errs, trials)
+	return _result(errs)
+
+
+## 하루의 결투 씬: 일정의 첫 날 첫 손님을 맡은 판, 그리고 모든 일정의 모든 의뢰의 상대.
+func _t203_day_scene(errs: Array[String]) -> void:
+	var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, load(DAY_PATH) as DayData)
+	day.accept()
+	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("day", day)
+	duel.set("mouse_aim_enabled", false)
+	duel.set("rng_seed", 1)
+	_tree.root.add_child(duel)
+	var core: DuelCore = duel.get("core")
+	if core == null or core.opponent_data.part_effects == null:
+		errs.append("하루의 결투 씬의 상대에 part_effects가 실리지 않았다")
+	duel.free()
+	var days := Array(DirAccess.get_files_at(DAY_DIR))
+	days.sort()
+	for file: String in days:
+		var data := load(DAY_DIR.path_join(file.trim_suffix(".remap"))) as DayData
+		if data == null:
+			continue
+		for commission in data.commissions:
+			if commission.opponent == null or commission.opponent.part_effects == null:
+				errs.append("%s: %s의 상대에 part_effects가 없다" % [file, commission.resource_path.get_file()])
+
+
+## 연습 화면의 모든 버튼(자유 결투 · 패턴만 · 베기만)의 상대를 모든 단에서 읽는다.
+func _t203_practice_buttons(errs: Array[String], trials: Array[OpponentData]) -> void:
+	SelectScript._opening_day = 1
+	SelectScript._style_tier = 0
+	SelectScript._picked_opponent = 0
+	var select: Node = (load(SELECT_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(select)
+	for n in trials.size():
+		select.call("pick_opponent", n)
+		for tier in trials[n].tier_count():
+			select.call("_on_tier_picked", tier)
+			var grid := select.get("_trial_grid") as Node
+			var seen := 0
+			for child in grid.get_children():
+				var button := child as Button
+				if button == null:
+					continue
+				var bound := _bound_opponent(button)
+				if bound == null:
+					continue
+				seen += 1
+				var where := "%s %d단 %s" % [trials[n].display_name, tier + 1, button.name]
+				if bound.part_effects == null or bound.part_effects != trials[n].part_effects:
+					errs.append("[연습] %s: 버튼의 상대가 효과를 싣지 않았다" % where)
+				var sent: OpponentData = select.call("_trial_copy", bound)
+				if sent.part_effects == null or sent.part_effects != trials[n].part_effects:
+					errs.append("[연습] %s: 결투로 넘기는 사본이 효과를 잃었다" % where)
+			if seen == 0:
+				errs.append("[연습] %s %d단: 상대가 묶인 버튼이 없다" % [trials[n].display_name, tier + 1])
+	select.free()
+	SelectScript._opening_day = 1
+	SelectScript._style_tier = 0
+	SelectScript._picked_opponent = 0
+
+
+# ---------------------------------------------------------------- T204 다른 규칙과 만날 때
+
+func t204_other_rules() -> String:
+	var errs: Array[String] = []
+	_t204_feint(errs)
+	_t204_dive(errs)
+	_t204_tiers(errs)
+	_t204_spar(errs)
+	_t204_close(errs)
+	_t204_withdraw(errs)
+	return _result(errs)
+
+
+## 1. 헛손질: 걸음 간격 · 고리의 시각이 같은 배율이고, 속은 패턴은 덤을 쓰지 않고 남긴다.
+func _t204_feint(errs: Array[String]) -> void:
+	var opp := load(BEATRICE_PATH) as OpponentData
+	var fx := opp.part_effects
+	var route: AttackData = null
+	var most := 0
+	for atk in _all_routes(opp):
+		if atk.chain.is_empty() or atk.sweep or atk.dive:
+			continue
+		var feints := 0
+		for s in _f._strike_list(atk):
+			if s.feint:
+				feints += 1
+		if feints > most:
+			most = feints
+			route = atk
+	if route == null:
+		errs.append("[헛손질] 베아트리체에 헛손질이 낀 길이 없다")
+		return
+	var solo := _f._solo(route)
+	var strikes: Array[AttackData] = _f._strike_list(solo)
+	var n := strikes.size()
+	var reals := 0
+	for s in strikes:
+		if not s.feint:
+			reals += 1
+	var drill := _f._drill_opp(opp, solo)
+
+	# (가) 팔을 스친 뒤: 둘째 · 셋째 패턴은 길어지고, 고리의 시각 = 실제 헛손질 · 타격의 시각.
+	var arm := [opp.sword_side, DT.Height.MID]
+	var used := [false]
+	var counter := func(ev: Dictionary) -> Variant:
+		if float(ev["recovery"]) > 0.0 and not used[0]:
+			used[0] = true
+			return arm
+		return null
+	var plans: Array = []
+	var capture := func(c: DuelCore, _b: Variant) -> void: _capture_plans(c, plans)
+	var run := _duel(drill, {"counter_fn": counter}, _stop_judged(3 * n), 60.0, capture)
+	var core: DuelCore = run["core"]
+	var judged: Array[Dictionary] = []
+	for ev in core.record.events:
+		if ev["type"] == DuelRecord.FEINT or ev["type"] == DuelRecord.STRIKE:
+			judged.append(ev)
+	var grazes := core.record.of_type(DuelRecord.ATTACK)
+	if judged.size() < 3 * n or plans.size() < 3 or grazes.is_empty() or grazes[0].get("effect", &"") != &"arm_slow":
+		errs.append("[헛손질·팔] 패턴 셋을 못 돌렸거나 팔 스침이 효과를 걸지 않았다 (판정 %d · 예비 %d)" % [judged.size(), plans.size()])
+	else:
+		if float(grazes[0]["t"]) > float((plans[1]["ev"] as Dictionary)["t"]):
+			errs.append("[헛손질·팔] 팔 스침이 둘째 패턴보다 늦다")
+		for k in 3:
+			var factor := fx.arm_tell_multiplier if k > 0 else 1.0
+			var tell: Dictionary = plans[k]["ev"]
+			var times: Array = plans[k]["times"]
+			if absf(float(tell["duration"]) - solo.tell_time * factor) > 1e-9 or bool(tell.get("slowed", false)) != (k > 0):
+				errs.append("[헛손질·팔] 패턴%d 예비 %s (기대 %.4f, slowed %s)" % [k + 1, str(tell["duration"]), solo.tell_time * factor, k > 0])
+			if times.size() != n:
+				errs.append("[헛손질·팔] 패턴%d 고리의 시각이 %d개" % [k + 1, times.size()])
+				continue
+			for i in n:
+				var ev: Dictionary = judged[k * n + i]
+				if (ev["type"] == DuelRecord.FEINT) != strikes[i].feint:
+					errs.append("[헛손질·팔] 패턴%d %d번째의 헛손질 여부가 길과 다르다" % [k + 1, i + 1])
+				if absf(float(ev["t"]) - float(times[i])) > TIME_TOL:
+					errs.append("[헛손질·팔] 패턴%d %d번째 고리의 시각 %.3f != 실제 %.3f" % [k + 1, i + 1, float(times[i]), float(ev["t"])])
+				if i > 0:
+					var gap := float(ev["t"]) - float((judged[k * n + i - 1] as Dictionary)["t"])
+					if absf(gap - strikes[i].tell_time * factor) > TIME_TOL or gap < MIN_STEP_GAP - TIME_TOL:
+						errs.append("[헛손질·팔] 패턴%d %d번째 간격 %.3f (기대 %.3f)" % [k + 1, i + 1, gap, strikes[i].tell_time * factor])
+
+	# (나) 다리를 스친 뒤 속아서 끝난 패턴은 덤을 쓰지 않고 남기고, 그다음 패리로 끝난 패턴에서 쓴다.
+	var low := [DT.Direction.CENTER, DT.Height.LOW]
+	var spent := [false]
+	var holder: Array = []
+	var guard_fn := func(_a: AttackData, index: int) -> StringName: return &"parry" if index == 3 else &"hold"
+	var bite_fn := func(_a: AttackData) -> bool: return not holder.is_empty() and holder[0].tells_seen == 2
+	var leg_counter := func(ev: Dictionary) -> Variant:
+		if float(ev["recovery"]) > 0.0 and not spent[0]:
+			spent[0] = true
+			return low
+		return null
+	var snap := {}
+	var take_bot := func(_c: DuelCore, bot: Variant) -> void: holder.append(bot)
+	var snapshot := func(c: DuelCore) -> void:
+		if not snap.has("p2") and c.record.of_type(DuelRecord.STRIKE).size() >= 2 * reals:
+			snap["p2"] = c.brain.parry_charges
+	var stop_reals := func(c: DuelCore) -> bool: return c.record.of_type(DuelRecord.STRIKE).size() >= 3 * reals
+	var legs := _duel(drill, {"guard_fn": guard_fn, "bite_fn": bite_fn, "counter_fn": leg_counter}, stop_reals, 90.0, take_bot, snapshot)
+	holder.clear()  # 봇 -> 설정 -> bite_fn -> holder -> 봇 고리를 끊는다
+	var lcore: DuelCore = legs["core"]
+	var all := lcore.record.of_type(DuelRecord.STRIKE)
+	var leg_hits := lcore.record.of_type(DuelRecord.ATTACK).filter(func(ev: Dictionary) -> bool: return ev.get("effect", &"") == &"legs_parry")
+	if all.size() < 3 * reals or leg_hits.is_empty() or not snap.has("p2"):
+		errs.append("[헛손질·다리] 패턴 셋을 못 돌렸거나 다리 스침이 덤을 걸지 않았다 (타격 %d)" % all.size())
+		return
+	for i in 2 * reals:
+		if (all[i] as Dictionary).has("leg_bonus"):
+			errs.append("[헛손질·다리] 앞의 두 패턴의 %d번째 타격에 leg_bonus가 있다" % (i + 1))
+	var bitten: Dictionary = all[2 * reals - 1]
+	if not bool(bitten.get("bitten", false)) or float(bitten["recovery"]) != 0.0:
+		errs.append("[헛손질·다리] 둘째 패턴이 속아서 끝나지 않았다: %s" % str({"bitten": bitten.get("bitten"), "recovery": bitten["recovery"]}))
+	if int(snap["p2"]) != fx.legs_parry_charges:
+		errs.append("[헛손질·다리] 속은 패턴 뒤 덤이 %d번 (기대 %d, 남겨야 한다)" % [int(snap["p2"]), fx.legs_parry_charges])
+	var last: Dictionary = all[3 * reals - 1]
+	var want_recovery := solo.recovery_time + opp.parried_recovery_bonus + fx.legs_open_time_bonus
+	if int(last["result"]) != DT.StrikeResult.PARRIED or last.get("leg_bonus", &"") != &"time" or absf(float(last["recovery"]) - want_recovery) > 1e-6:
+		errs.append("[헛손질·다리] 셋째 패턴의 마지막 %s (기대 패리 · time · 빈틈 %.2f)" % [str({"r": last["result"], "b": last.get("leg_bonus"), "rec": last["recovery"]}), want_recovery])
+	if lcore.brain.parry_charges != 0:
+		errs.append("[헛손질·다리] 패리한 뒤에도 덤이 남았다")
+
+
+## 2. 뛰어들기: 예비 동작이 같은 배율이고, 헛친 뛰어들기는 덤을 쓰지 않는다. 막거나 패리하면 보통 공격과 같다.
+func _t204_dive(errs: Array[String]) -> void:
+	var opp := load(LORENZO_PATH) as OpponentData
+	var fx := opp.part_effects
+	var route: AttackData = null
+	for atk in _all_routes(opp):
+		if atk.dive and atk.chain.is_empty():
+			route = atk
+			break
+	if route == null:
+		errs.append("[뛰어들기] 로렌초에 뛰어드는 찌르기가 없다")
+		return
+	var drill := _f._drill_opp(opp, _f._solo(route))
+	var plans: Array = []
+	var slow := func(c: DuelCore, _b: Variant) -> void:
+		c.brain.slow_tells_left = fx.arm_slow_tells
+		_capture_plans(c, plans)
+	var slowed := _duel(drill, {}, _f._stop_strikes(1), 20.0, slow)
+	var strikes_a := (slowed["core"] as DuelCore).record.of_type(DuelRecord.STRIKE)
+	if plans.is_empty() or strikes_a.is_empty():
+		errs.append("[뛰어들기·팔] 예비 동작이나 타격이 없다")
+	else:
+		var tell: Dictionary = plans[0]["ev"]
+		if absf(float(tell["duration"]) - route.tell_time * fx.arm_tell_multiplier) > 1e-9 or not bool(tell.get("slowed", false)):
+			errs.append("[뛰어들기·팔] 예비 %s (기대 %.4f, slowed)" % [str(tell["duration"]), route.tell_time * fx.arm_tell_multiplier])
+		if absf(float((strikes_a[0] as Dictionary)["t"]) - (float(tell["t"]) + float(tell["duration"]))) > 1e-6:
+			errs.append("[뛰어들기·팔] 타격 시각이 예비 동작이 끝나는 때가 아니다")
+
+	var charge := func(c: DuelCore, _b: Variant) -> void: c.brain.parry_charges = fx.legs_parry_charges
+	var whiff := _duel(drill, {"guard_fn": _mode(&"retreat")}, _f._stop_strikes(1), 20.0, charge)
+	var wcore: DuelCore = whiff["core"]
+	var wstrikes := wcore.record.of_type(DuelRecord.STRIKE)
+	if wstrikes.is_empty() or int((wstrikes[0] as Dictionary)["result"]) != DT.StrikeResult.WHIFF:
+		errs.append("[뛰어들기·헛침] 헛친 판이 아니다")
+	elif (wstrikes[0] as Dictionary).has("leg_bonus") or wcore.brain.parry_charges != fx.legs_parry_charges:
+		errs.append("[뛰어들기·헛침] 헛친 뛰어들기가 덤을 썼다 (남은 %d)" % wcore.brain.parry_charges)
+
+	var parried := _duel(drill, {"guard_fn": _mode(&"parry")}, _f._stop_strikes(1), 20.0, charge)
+	var pstrikes := (parried["core"] as DuelCore).record.of_type(DuelRecord.STRIKE)
+	if pstrikes.is_empty() or int((pstrikes[0] as Dictionary)["result"]) != DT.StrikeResult.PARRIED or (pstrikes[0] as Dictionary).get("leg_bonus", &"") != &"time":
+		errs.append("[뛰어들기·패리] 패리한 뛰어들기가 보통 공격처럼 덤을 쓰지 않았다")
+
+
+## 3. 단: 하루의 상대마다 마지막 단에서 팔 둔함이 걸려도 예비 동작이 원래 값 이상이고 타격 사이가 0.55초 이상이다.
+func _t204_tiers(errs: Array[String]) -> void:
+	for path in _opponent_files():
+		var base := load(path) as OpponentData
+		var last := base.at_tier(base.tier_count())
+		var who := "%s %d단" % [base.display_name, base.tier_count()]
+		if last.part_effects == null or last.part_effects != base.part_effects:
+			errs.append("[단] %s: 마지막 단의 사본이 효과를 잃었다" % who)
+			continue
+		var plans: Array = []
+		var slow := func(c: DuelCore, _b: Variant) -> void:
+			c.brain.slow_tells_left = base.part_effects.arm_slow_tells
+			_capture_plans(c, plans)
+		_duel(last.with_opening(1.0), {}, _stop_tells(3), 80.0, slow)
+		if plans.size() < 3:
+			errs.append("[단] %s: 예비 동작을 %d번만 봤다" % [who, plans.size()])
+			continue
+		for k in 3:
+			var tell: Dictionary = plans[k]["ev"]
+			var atk := tell["attack"] as AttackData
+			var times: Array = plans[k]["times"]
+			if not bool(tell.get("slowed", false)) or float(tell["duration"]) < atk.tell_time - 1e-9:
+				errs.append("[단] %s 예비%d: %s의 예비 %.3f가 원래 %.3f보다 짧거나 느려지지 않았다" % [who, k + 1, atk.attack_name, float(tell["duration"]), atk.tell_time])
+			for i in range(1, times.size()):
+				if float(times[i]) - float(times[i - 1]) < MIN_STEP_GAP - 1e-9:
+					errs.append("[단] %s 예비%d: %d번째 타격 사이가 %.3f초" % [who, k + 1, i + 1, float(times[i]) - float(times[i - 1])])
+
+
+## 4. 대련: 효과가 걸려도 점수 · 설명 줄이 같고, 무너진 상대를 치면 0점이다.
+func _t204_spar(errs: Array[String]) -> void:
+	var commission := load(SPAR_PATH) as Commission
+	var opp := commission.fit_opponent(commission.opponent)
+	if opp.part_effects == null:
+		errs.append("[대련] 상대에 part_effects가 없다")
+		return
+	var arm := [opp.sword_side, DT.Height.MID]
+	var low := [DT.Direction.CENTER, DT.Height.LOW]
+	var torso := [DT.Direction.CENTER, DT.Height.MID]
+	for wound in [false, true]:
+		var extra := {"guard_fn": _mode(&"parry")}
+		if wound:
+			extra["finisher"] = torso
+		var core: DuelCore = _h._make_core(opp, 1, commission.conditions, false)
+		var bot := Bot.new(core, _sequence_cfg([arm, low, low], extra))
+		while not core.ended and core.time < 120.0:
+			core.tick(DELTA)
+			bot.update()
+		var label := "대련·상처" if wound else "대련"
+		var plain := _stripped(core.record)
+		if _effect_count(core.record) == 0:
+			errs.append("[%s] 효과가 걸린 판이 아니다" % label)
+		if commission.evaluate(core.record) != commission.evaluate(plain) or commission.explain(core.record) != commission.explain(plain):
+			errs.append("[%s] 점수나 설명 줄이 효과 칸에 흔들린다 (%d / %d)" % [label, commission.evaluate(core.record), commission.evaluate(plain)])
+		if wound:
+			var hit := core.record.of_type(DuelRecord.ATTACK).filter(func(ev: Dictionary) -> bool: return ev["result"] == DT.AttackResult.HIT)
+			if hit.is_empty():
+				errs.append("[대련·상처] 무너진 상대를 치지 못한 판이다")
+			elif commission.evaluate(core.record) != 0:
+				errs.append("[대련·상처] 무너진 상대를 쳤는데 %d점이다 (기대 0)" % commission.evaluate(core.record))
+
+
+## 5. 밀착: 팔 둔함 x1.25와 밀착 x0.8이 곱해진다.
+func _t204_close(errs: Array[String]) -> void:
+	var opp := load(BARTOLO_PATH) as OpponentData
+	var fx := opp.part_effects
+	var route: AttackData = null
+	for atk in opp.attacks:
+		if atk.chain.is_empty() and not atk.dive and not atk.feint and not atk.withdraw:
+			route = atk
+			break
+	if route == null:
+		errs.append("[밀착] 바르톨로의 단발 공격이 없다")
+		return
+	var drill := _f._drill_opp(opp, _f._solo(route))
+	for slowed in [true, false]:
+		var plans: Array = []
+		var setup := func(c: DuelCore, _b: Variant) -> void:
+			c.distance = DT.Distance.CLOSE
+			c._refresh_approach(0.0)
+			c.brain.slow_tells_left = fx.arm_slow_tells if slowed else 0
+			_capture_plans(c, plans)
+		_duel(drill, {}, _stop_tells(1), 20.0, setup, Callable(), false)
+		if plans.is_empty():
+			errs.append("[밀착] 예비 동작이 없다")
+			continue
+		var want := route.tell_time * drill.close_tell_multiplier * (fx.arm_tell_multiplier if slowed else 1.0)
+		var got := float((plans[0]["ev"] as Dictionary)["duration"])
+		if absf(got - want) > 1e-9:
+			errs.append("[밀착·%s] 예비 %.4f (기대 %.4f)" % ["팔 둔함" if slowed else "보통", got, want])
+
+
+## 6. 치고 빠지기(굴리엘모): 시각은 같은 배율, 빠지는 때는 그대로, 덤은 빈틈을 늘리고, 패리한 빈틈의 머리는 닫혀 있다.
+func _t204_withdraw(errs: Array[String]) -> void:
+	var opp := load(GUGLIELMO_PATH) as OpponentData
+	var fx := opp.part_effects
+	var route: AttackData = null
+	for atk in _all_routes(opp):
+		if atk.withdraw and not atk.chain.is_empty():
+			route = atk
+			break
+	if route == null:
+		errs.append("[치고 빠지기] 굴리엘모에 빠지는 길이 없다")
+		return
+	var solo := _f._solo(route)
+	var strikes: Array[AttackData] = _f._strike_list(solo)
+	var n := strikes.size()
+	var drill := _f._drill_opp(opp, solo)
+
+	# (ㄱ) 팔 둔함: 예비 · 걸음 간격 · 고리의 시각이 x1.25, 물러남은 마지막 타격과 같은 시각의 한 칸이다.
+	var plans: Array = []
+	var slow := func(c: DuelCore, _b: Variant) -> void:
+		c.brain.slow_tells_left = fx.arm_slow_tells
+		_capture_plans(c, plans)
+	var run := _duel(drill, {}, _f._stop_strikes(n), 40.0, slow)
+	var core: DuelCore = run["core"]
+	var got := core.record.of_type(DuelRecord.STRIKE)
+	if got.size() < n or plans.is_empty():
+		errs.append("[치고 빠지기·팔] 타격 %d개뿐이다" % got.size())
+	else:
+		var tell: Dictionary = plans[0]["ev"]
+		var times: Array = plans[0]["times"]
+		if absf(float(tell["duration"]) - solo.tell_time * fx.arm_tell_multiplier) > 1e-9:
+			errs.append("[치고 빠지기·팔] 예비 %s (기대 %.4f)" % [str(tell["duration"]), solo.tell_time * fx.arm_tell_multiplier])
+		for i in n:
+			if absf(float((got[i] as Dictionary)["t"]) - float(times[i])) > TIME_TOL:
+				errs.append("[치고 빠지기·팔] %d번째 고리의 시각 %.3f != 실제 %.3f" % [i + 1, float(times[i]), float((got[i] as Dictionary)["t"])])
+			if i > 0:
+				var gap := float((got[i] as Dictionary)["t"]) - float((got[i - 1] as Dictionary)["t"])
+				if absf(gap - strikes[i].tell_time * fx.arm_tell_multiplier) > TIME_TOL:
+					errs.append("[치고 빠지기·팔] %d번째 간격 %.3f (기대 %.3f)" % [i + 1, gap, strikes[i].tell_time * fx.arm_tell_multiplier])
+		var hops: Array[Dictionary] = []
+		for ev in core.record.of_type(DuelRecord.DISTANCE):
+			if ev.get("by", "") == "withdraw":
+				hops.append(ev)
+		if hops.size() != 1 or absf(float(hops[0]["t"]) - float((got[n - 1] as Dictionary)["t"])) > 1e-6 or int(hops[0]["distance"]) != DT.Distance.FAR:
+			errs.append("[치고 빠지기·팔] 물러남 %d번 (기대 마지막 타격과 같은 시각의 한 칸)" % hops.size())
+
+	# (ㄴ) 다리 덤: 마지막을 패리하면 빈틈이 legs_open_time_bonus만큼 길고 물러남은 그대로 한 칸이다.
+	var parry_cfg := {"guard_fn": _mode(&"parry")}
+	var charge := func(c: DuelCore, _b: Variant) -> void: c.brain.parry_charges = fx.legs_parry_charges
+	var with_run := _duel(drill, parry_cfg, _f._stop_strikes(n), 40.0, charge)
+	var base_run := _duel(drill, parry_cfg, _f._stop_strikes(n), 40.0)
+	var wcore: DuelCore = with_run["core"]
+	var bcore: DuelCore = base_run["core"]
+	var with_strikes := wcore.record.of_type(DuelRecord.STRIKE)
+	var base_strikes := bcore.record.of_type(DuelRecord.STRIKE)
+	if with_strikes.size() < n or base_strikes.size() < n:
+		errs.append("[치고 빠지기·다리] 타격이 모자란다 (%d / %d)" % [with_strikes.size(), base_strikes.size()])
+		return
+	var wl: Dictionary = with_strikes[n - 1]
+	var bl: Dictionary = base_strikes[n - 1]
+	if int(wl["result"]) != DT.StrikeResult.PARRIED or int(bl["result"]) != DT.StrikeResult.PARRIED:
+		errs.append("[치고 빠지기·다리] 마지막이 패리가 아니다")
+	if wl.get("leg_bonus", &"") != &"time" or absf(float(wl.get("leg_time", 0.0)) - fx.legs_open_time_bonus) > 1e-9 \
+			or absf(float(wl["recovery"]) - float(bl["recovery"]) - fx.legs_open_time_bonus) > 1e-6:
+		errs.append("[치고 빠지기·다리] 덤 %s · 빈틈 %.2f / 덤 없는 %.2f (기대 +%.2f)" % [str(wl.get("leg_bonus")), float(wl["recovery"]), float(bl["recovery"]), fx.legs_open_time_bonus])
+	var whops := wcore.record.of_type(DuelRecord.DISTANCE).filter(func(ev: Dictionary) -> bool: return ev.get("by", "") == "withdraw")
+	if whops.size() != 1 or absf(float((whops[0] as Dictionary)["t"]) - float(wl["t"])) > 1e-6:
+		errs.append("[치고 빠지기·다리] 덤이 붙어도 물러남이 한 칸 · 같은 시각이 아니다 (%d번)" % whops.size())
+
+	# (ㄷ) 머리: 치고 빠지기는 큰 공격이 아니라 패리한 빈틈에서도 머리가 닫혀 있고, 벗긴 사본에서는 열린다.
+	# 머리 찌르기의 예비가 0.4초라 "회수 시작 +0.2초"에 닿게 누를 수 없어, 판정 시각을 넣은 판정 함수(_verdict)로 본다.
+	var plain_run := _duel(drill.with_part_effects(null), parry_cfg, _f._stop_strikes(n), 40.0)
+	var pcore: DuelCore = plain_run["core"]
+	var probe_time := float(wl["t"]) + 0.2
+	var guarded: int = wcore._verdict(DT.Part.HEAD, false, DT.Distance.ENGAGE, DT.OpponentState.RECOVERY, wcore.brain.state_end, probe_time)
+	var reached: int = pcore._verdict(DT.Part.HEAD, false, DT.Distance.ENGAGE, DT.OpponentState.RECOVERY, pcore.brain.state_end, probe_time)
+	if wcore.brain.state != DT.OpponentState.RECOVERY or guarded != DT.Forecast.HEAD_GUARDED:
+		errs.append("[치고 빠지기·머리] 패리한 빈틈의 머리가 닫혀 있지 않다 (판정 %d)" % guarded)
+	if reached != DT.Forecast.REACH:
+		errs.append("[치고 빠지기·머리] 효과를 벗긴 사본의 패리한 빈틈에서 머리가 닿지 않는다 (판정 %d)" % reached)
+
+
+# ---------------------------------------------------------------- T205 모든 의뢰의 채점 불변
+
+func t205_all_commissions() -> String:
+	var errs: Array[String] = []
+	var commissions := CommissionLibrary.load_tree(COMMISSION_DIR)
+	if commissions.is_empty():
+		return "의뢰를 하나도 읽지 못했다"
+	var torso := [DT.Direction.CENTER, DT.Height.MID]
+	var low := [DT.Direction.CENTER, DT.Height.LOW]
+	var parry := _mode(&"parry")
+	for commission in commissions:
+		var file := commission.resource_path.get_file()
+		if commission.opponent == null:
+			errs.append("%s: 상대가 없다" % file)
+			continue
+		var opp := commission.fit_opponent(commission.opponent)
+		if opp.part_effects == null:
+			errs.append("%s: 상대에 part_effects가 없다" % file)
+			continue
+		var arm := [opp.sword_side, DT.Height.MID]
+		var effect_runs := 0
+		for bot_kind in 3:
+			for seed_value in SIM_SEEDS:
+				var cfg: Dictionary
+				match bot_kind:
+					0:
+						cfg = Bot.first_blood_cfg()
+					1:
+						cfg = _sequence_cfg([arm], {"guard_fn": parry, "finisher": torso})
+					_:
+						cfg = _sequence_cfg([low], {"guard_fn": parry, "finisher": torso})
+				var core: DuelCore = _h._make_core(opp, seed_value, commission.conditions, commission.opponent_wears_hat)
+				var bot := Bot.new(core, cfg)
+				while not core.ended and core.time < _rules().time_limit + 5.0:
+					core.tick(DELTA)
+					bot.update()
+				var label := "%s 봇%d 씨앗%d" % [file, bot_kind, seed_value]
+				if not core.ended:
+					errs.append("[%s] 판이 끝나지 않았다" % label)
+					continue
+				var plain := _stripped(core.record)
+				if commission.evaluate(core.record) != commission.evaluate(plain):
+					errs.append("[%s] 점수가 효과 칸에 흔들린다 %d != %d" % [label, commission.evaluate(core.record), commission.evaluate(plain)])
+				if commission.explain(core.record) != commission.explain(plain):
+					errs.append("[%s] 설명 줄이 효과 칸에 흔들린다" % label)
+				if bot_kind > 0 and _effect_count(core.record) > 0:
+					effect_runs += 1
+		if effect_runs == 0:
+			errs.append("[%s] 팔·다리 봇의 어느 판에도 효과가 걸리지 않았다" % file)
+	return _result(errs)
+
+
+# ---------------------------------------------------------------- T206 아고스티노의 예외(결정 903)
+
+## 마지막 타격 뒤의 머리 찌르기(위 가운데) 한 번. 누른 때는 타격 d초 뒤이고 판정은 거기에 예비 0.4초를 더한 때다.
+func _head_shot(core: DuelCore, strike: Dictionary, d: float) -> Dictionary:
+	return _press_after({"core": core, "strike": strike}, DT.Direction.CENTER, DT.Height.HIGH, d)
+
+
+## 한 길의 마지막 걸음만 패리한(또는 쥐고만 막은) 판의 코어와 마지막 타격.
+func _last_beat(opp: OpponentData, solo: AttackData, parry_last: bool) -> Dictionary:
+	var n := 1 + solo.chain.size()
+	var cfg := {"step_fn": _f._step_only(n - 1, &"parry")} if parry_last else {}
+	var core: DuelCore = _f._play(_f._drill_opp(opp, solo), cfg, _f._stop_strikes(n), 30.0)
+	var strikes := core.record.of_type(DuelRecord.STRIKE)
+	return {"core": core, "strike": strikes[n - 1] if strikes.size() >= n else {}}
+
+
+func _chain_root(opp: OpponentData) -> AttackData:
+	for atk in _f._signature_roots(opp.attacks):
+		if not atk.chain.is_empty():
+			return atk
+	return null
+
+
+func _big_attack(opp: OpponentData) -> AttackData:
+	for habit in opp.habits:
+		if habit.response != null and habit.response.is_big:
+			return habit.response
+	return null
+
+
+func t206_agostino_exception() -> String:
+	var errs: Array[String] = []
+	var ago := load(AGOSTINO_PATH) as OpponentData
+	var bartolo := load(BARTOLO_PATH) as OpponentData
+	var root := _chain_root(ago)
+	var bart_root := _chain_root(bartolo)
+	var big := _big_attack(ago)
+	var bart_big := _big_attack(bartolo)
+	if root == null or bart_root == null or big == null or bart_big == null:
+		return "엇박 찌르기 · 이어 베기 · 큰 베기를 찾지 못했다"
+	var solo := _f._solo(root)
+	var orig_fx := load(EFFECTS_PATH) as PartEffectData
+
+	# 1. 마지막 박을 패리한 회수: 길이 = 길의 끝 빈틈 + 패리 덤(1.40초), 머리가 열려 있고 이르게도 늦게도 스침(2칸)이다.
+	var parried := _last_beat(ago, solo, true)
+	var pstrike: Dictionary = parried["strike"]
+	var pcore: DuelCore = parried["core"]
+	if pstrike.is_empty() or int(pstrike["result"]) != DT.StrikeResult.PARRIED:
+		errs.append("[1] 마지막 박을 패리하지 못했다")
+	else:
+		var want := solo.recovery_time + ago.parried_recovery_bonus
+		if absf(float(pstrike["recovery"]) - want) > 0.01 or not pcore.brain.wide_open:
+			errs.append("[1] 빈틈 %.2f (기대 %.2f) · 크게 열림 %s" % [float(pstrike["recovery"]), want, pcore.brain.wide_open])
+		var status := _status_text(pcore)
+		if status != "머리가 열렸다!":
+			errs.append("[1] 회수의 상태 글자가 '%s'다 (기대 머리가 열렸다!)" % status)
+		# 판정 시각은 회수 시작 +0.4초(바로 누름)와 +1.0초(원본의 0.9초 창 밖, 회수 1.40초 안).
+		for d in [0.0, 0.6]:
+			var again := _last_beat(ago, solo, true)
+			var shot := _head_shot(again["core"], again["strike"], d)
+			if shot.is_empty() or int(shot["result"]) != DT.AttackResult.GRAZE or int(shot["part"]) != DT.Part.HEAD or int(shot["cells"]) != 2 or bool(shot["dodged"]):
+				errs.append("[1] 판정 +%.1f초의 머리 찌르기가 스침(2칸)이 아니다: %s" % [0.4 + d, str(shot)])
+
+	# 2. 같은 패턴을 쥐고만 막은 회수(길의 끝 빈틈 그대로): 머리는 피하고 몸통은 닿는다.
+	var held := _last_beat(ago, solo, false)
+	var hstrike: Dictionary = held["strike"]
+	if hstrike.is_empty() or int(hstrike["result"]) != DT.StrikeResult.BLOCKED or absf(float(hstrike["recovery"]) - solo.recovery_time) > 0.01:
+		errs.append("[2] 쥐고만 막은 마지막 타격이 막힘 · %.2f초가 아니다" % solo.recovery_time)
+	else:
+		var hcore: DuelCore = held["core"]
+		if hcore.head_open_at(hcore.time):
+			errs.append("[2] 쥐고만 막은 회수에 머리가 열려 있다")
+		if _status_text(hcore) != "빈틈":
+			errs.append("[2] 쥐고만 막은 회수의 상태 글자가 '빈틈'이 아니다")
+		var head := _head_shot(hcore, hstrike, 0.05)
+		if head.is_empty() or not bool(head["dodged"]):
+			errs.append("[2] 쥐고만 막은 회수의 머리 찌르기가 피해지지 않았다: %s" % str(head))
+		var again := _last_beat(ago, solo, false)
+		var body := _press_after({"core": again["core"], "strike": again["strike"]}, DT.Direction.CENTER, DT.Height.MID, 0.05)
+		if body.is_empty() or int(body["result"]) != DT.AttackResult.GRAZE or int(body["part"]) != DT.Part.TORSO:
+			errs.append("[2] 쥐고만 막은 회수의 몸통 찌르기가 닿지 않았다: %s" % str(body))
+
+	# 3. 큰 베기를 막은 회수: 그에게는 시간 창이 없어 판정이 회수 시작 +1.0초여도(원본은 0.9초까지) 머리가 닿는다. 바르톨로는 피한다.
+	for who in [[ago, big, true], [bartolo, bart_big, false]]:
+		var opp: OpponentData = who[0]
+		var core: DuelCore = _f._play(_f._drill_opp(opp, _f._solo(who[1])), {}, _f._stop_strikes(1), 30.0)
+		var strikes := core.record.of_type(DuelRecord.STRIKE)
+		if strikes.is_empty() or int((strikes[0] as Dictionary)["result"]) != DT.StrikeResult.BLOCKED or float((strikes[0] as Dictionary)["recovery"]) < 1.2:
+			errs.append("[3] %s의 큰 베기를 막은 회수가 길지 않다" % opp.display_name)
+			continue
+		var late := _head_shot(core, strikes[0], 0.6)
+		var opened := not late.is_empty() and not bool(late["dodged"]) and int(late["result"]) == DT.AttackResult.GRAZE
+		if opened != bool(who[2]):
+			errs.append("[3] %s: 큰 베기 뒤 +1.0초의 머리가 %s (기대 %s)" % [opp.display_name, "닿는다" if opened else "피한다", "닿는다" if who[2] else "피한다"])
+
+	# 4. 대조: 바르톨로(원본 파일)가 마지막을 패리한 이어 베기 회수에서는 머리를 피한다.
+	var bsolo := _f._solo(bart_root)
+	var bp := _last_beat(bartolo, bsolo, true)
+	var bstrike: Dictionary = bp["strike"]
+	if bstrike.is_empty() or int(bstrike["result"]) != DT.StrikeResult.PARRIED:
+		errs.append("[4] 바르톨로의 마지막 타격을 패리하지 못했다")
+	else:
+		var bcore: DuelCore = bp["core"]
+		if bcore.head_open_at(bcore.time):
+			errs.append("[4] 바르톨로의 패리한 회수에 머리가 열려 있다")
+		var bshot := _head_shot(bcore, bstrike, 0.0)
+		if bshot.is_empty() or not bool(bshot["dodged"]):
+			errs.append("[4] 바르톨로의 패리한 회수의 머리 찌르기가 피해지지 않았다: %s" % str(bshot))
+
+	# 5. 팔 · 다리의 효과는 원본과 같게 걸린다: 팔 스침 뒤 예비 x배율, 다리를 노리는 예비 +legs_windup_extra.
+	var ago_fx := ago.part_effects
+	if ago_fx.arm_tell_multiplier != orig_fx.arm_tell_multiplier or ago_fx.legs_windup_extra != orig_fx.legs_windup_extra:
+		errs.append("[5] 아고스티노의 팔 · 다리 값이 원본과 다르다")
+	var plans: Array = []
+	var slow := func(c: DuelCore, _b: Variant) -> void:
+		c.brain.slow_tells_left = orig_fx.arm_slow_tells
+		_capture_plans(c, plans)
+	_duel(_f._drill_opp(ago, solo), {}, _stop_tells(1), 20.0, slow)
+	if plans.is_empty() or absf(float((plans[0]["ev"] as Dictionary)["duration"]) - solo.tell_time * orig_fx.arm_tell_multiplier) > 1e-9:
+		errs.append("[5] 팔 둔함의 예비가 원본의 x%.2f가 아니다" % orig_fx.arm_tell_multiplier)
+	var wcore: DuelCore = _h._make_core(_f._drill_opp(ago, solo), 1, [], false)
+	wcore.distance = DT.Distance.ENGAGE
+	var low_windup := wcore.attack_windup(DT.Direction.CENTER, DT.Height.LOW)
+	var want_low := wcore.weapon.windup_for(DT.Direction.CENTER, DT.Height.LOW, DT.Distance.ENGAGE) + orig_fx.legs_windup_extra
+	if absf(low_windup - want_low) > 1e-9:
+		errs.append("[5] 다리를 노리는 예비 %.3f (기대 %.3f)" % [low_windup, want_low])
+
+	# 6. 글: 도움말 셋째 줄과 피함의 글은 지금 글("패리했거나 큰 공격 뒤에만")이다.
+	var weapon := load(WEAPON_PATH) as WeaponData
+	var help := DuelHud.help_text(ago, false, false, weapon)
+	if not help.contains(HEAD_OLD) or help.contains(HEAD_NEW):
+		errs.append("[6] 아고스티노의 도움말 머리 글이 옛 글이 아니다")
+	if _dodge_line(_f._drill_opp(ago, solo)) != DODGE_OLD:
+		errs.append("[6] 아고스티노의 피함 글이 옛 글이 아니다")
 	return _result(errs)

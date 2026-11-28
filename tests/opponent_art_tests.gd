@@ -269,7 +269,9 @@ func _t67_recover_stagger(errs: Array[String], view: OpponentView, core: DuelCor
 	_near(errs, "그냥 회수 머리 양", _mat(view, ^"Torso/Head/Art").get_shader_parameter(&"tint_amount"), 0.0)
 	_tint_is(errs, "그냥 회수 몸통", _mat(view, ^"Torso/Art"), OpponentView.COLOR_RECOVERY, 0.8)
 	view.setup(opp, weapon, true)
-	t = States.put(core, DT.OpponentState.RECOVERY, atks["big"], 0.5, DT.Distance.ENGAGE)
+	# 머리는 큰 공격 뒤 0.9초 안에만 열린다(결정 902): big_open을 세우고 회수의 초반(0.4초)에 둔다.
+	t = States.put(core, DT.OpponentState.RECOVERY, atks["big"], 0.25, DT.Distance.ENGAGE)
+	core.brain.big_open = true
 	view.update_view(core, t, 0.0)
 	_near(errs, "크게 열림 머리 양", _mat(view, ^"Torso/Head/Art").get_shader_parameter(&"tint_amount"), 0.8)
 
