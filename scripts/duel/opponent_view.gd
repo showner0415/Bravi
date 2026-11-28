@@ -29,7 +29,6 @@ const COLOR_TOUCHED := Color(1.0, 1.0, 1.0)
 ## 팔 둔함이 걸린 동안 칼 든 팔 파츠의 물(계획 R02 D4).
 const COLOR_ARM_SLOW := Color(0.55, 0.55, 0.58)
 const TINT_AMOUNT := 0.8
-const FLASH_TIME := 0.1
 const TOUCH_FLASH_TIME := 0.18
 const DEFLECT_TEXT_TIME := 0.6
 const COMPLACENT_TEXT := "방심"
@@ -112,8 +111,6 @@ var _dodge_time := 0.3
 var _dodge_head_deg := -20.1
 ## 번쩍임용 시계(실제 시간). 결투가 끝나 코어 시계가 멈춰도 번쩍임은 사라진다.
 var _clock := 0.0
-var _flash_until := -INF
-var _strike_outline := false
 var _touched_part := -1
 ## 칼 든 팔이 둔해진 동안(팔 파츠에 잿빛 물이 든다).
 var _arm_slowed := false
@@ -169,6 +166,10 @@ var _spark_radius := 0.0
 @onready var _state_label: Label = $StateLabel
 var _ring: Node2D
 var _state_hint: Label
+var _trail: Node2D
+var _trail_start := -INF
+var _trail_attack: AttackData
+var _trail_height := -1
 
 
 func _ready() -> void:
@@ -186,6 +187,13 @@ func _ready() -> void:
 	add_child(_ring)
 	_ring.draw.connect(_draw_ring)
 	_state_label.z_index = 9
+	# 칼이 지나간 자리: 상대의 몸 위, 고리·글자 아래.
+	_trail = Node2D.new()
+	_trail.name = "Trail"
+	_trail.z_index = 5
+	_trail.visible = false
+	add_child(_trail)
+	_trail.draw.connect(_draw_trail)
 	_build_state_hint()
 	_torso_base = _torso.position
 	_legs_base = ($Legs as Node2D).position
@@ -200,11 +208,10 @@ func setup(opponent: OpponentData, weapon: WeaponData, has_hat := false) -> void
 	_parry_window = weapon.parry_window
 	_dodge_time = opponent.dodge_time
 	_dodge_head_deg = opponent.dodge_head_deg
-	_flash_until = -INF
-	_set_strike_outline(false)
 	_touched_until = -INF
 	_deflect_until = -INF
 	_dodge_until = -INF
+	_trail_start = -INF
 	_hop_start = -INF
 	_ring_active = false
 	_snap = true
@@ -242,8 +249,6 @@ func set_target(part: int) -> void:
 
 # setup이 묶음을 새로 만든 뒤에도 부른다(새 윤곽선이 지금의 조준을 따르게).
 func _refresh_target() -> void:
-	if _strike_outline:
-		return # 번쩍임 중에는 빨강을 덮지 않는다. 끝날 때 _set_strike_outline이 다시 부른다.
 	var part := _target_part
 	for p in _materials:
 		# 손은 칼 위의 바깥 윤곽선으로만 보인다(결정 269): 손 몫 재질의 안쪽 테두리는 늘 끈다.
@@ -256,33 +261,10 @@ func _refresh_target() -> void:
 		line.visible = part == DT.Part.SWORD_HAND
 
 
-## 타격 순간의 빨간 테두리(결정 901). 재질이 노랑을 한 번만 넣어 끝날 때 직접 되돌리고, 손은 Line2D만 쓴다(결정 269).
-func _set_strike_outline(on: bool) -> void:
-	if on == _strike_outline:
-		return
-	_strike_outline = on
-	var color := COLOR_STRIKE if on else OUTLINE_COLOR
-	for p in TINTED:
-		if not _materials.has(p):
-			continue
-		var mats: Array = [_materials[p]]
-		mats.append_array(_part_extra.get(p, []))
-		for mat in mats:
-			(mat as ShaderMaterial).set_shader_parameter(&"outline_color", color)
-			if on:
-				(mat as ShaderMaterial).set_shader_parameter(&"outline_on", p != DT.Part.SWORD_HAND)
-	for line in _outlines:
-		line.default_color = color
-		if on:
-			line.visible = true
-	if not on:
-		_refresh_target()
-
-
 func on_event(ev: Dictionary) -> void:
 	match ev["type"]:
 		DuelRecord.STRIKE:
-			_flash_until = _clock + FLASH_TIME
+			_start_trail(ev)
 			if ev["braced"]:
 				# 들고만 있던 막기로 표시된 공격을 버텼다: 빈틈이 없다는 것을 상태 글자 자리에 잠깐 띄운다.
 				_deflect_text = "밀어붙임"
@@ -404,10 +386,10 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	if _art != null:
 		_set_head(head_art)
 
-	# --- 색: 상태 색, 닿은 부위의 흰 번쩍임. 타격 순간은 칠을 덮지 않고 테두리만 빨갛다(결정 901).
+	# --- 색: 상태 색, 닿은 부위의 흰 번쩍임. 타격 순간에도 몸의 칠·테두리는 상태대로다(칼이 지나간 자리가 대신 알린다).
 	_arm_slowed = brain.slow_tells_left > 0 or brain.pattern_slowed
 	_apply_colors(tint, head_closed)
-	_set_strike_outline(_clock < _flash_until)
+	_update_trail(inverse)
 
 	# 받아넘김 글자는 상태 글자가 비어 있을 때만 보인다(예비 동작에 들어가면 공격 이름이 우선).
 	if text == "" and _clock < _deflect_until:
@@ -852,6 +834,67 @@ func _draw_ring() -> void:
 		else:
 			_ring.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 64, Color(1.0, 1.0, 1.0, 0.95), 5.0)
 	_ring.draw_circle(Vector2.ZERO, 4.0, Color(1.0, 1.0, 1.0, 0.9))
+
+
+## 칼이 지나간 자리(타격 순간의 표시). 칸의 좌표는 고리와 같은 ring_position이다.
+const TRAIL_TIME := 0.12
+const TRAIL_WIDTH := 8.0
+const TRAIL_WIDTH_BIG := 16.0
+const TRAIL_HALF := Vector2(90.0, 80.0)
+const TRAIL_BIG_LENGTH := 1.25
+const TRAIL_BULGE := Vector2(25.0, 25.0)
+const TRAIL_STEPS := 12
+const TRAIL_THRUST_FROM := Vector2(110.0, 40.0)
+const TRAIL_THRUST_TO := Vector2(10.0, 4.0)
+
+
+func _start_trail(ev: Dictionary) -> void:
+	var atk := ev.get("attack") as AttackData
+	if not feel_enabled or atk == null or atk.feint:
+		return
+	_trail_attack = atk
+	_trail_height = int(ev.get("height", -1))
+	_trail_start = _clock
+
+
+func _update_trail(inverse: float) -> void:
+	var live := feel_enabled and _trail_attack != null and _clock - _trail_start < TRAIL_TIME
+	if not live and not _trail.visible:
+		return
+	_trail.visible = live
+	_trail.scale = Vector2.ONE * inverse
+	_trail.queue_redraw()
+
+
+## 베기는 칸을 지나는 호, 찌르기는 가운데 칸의 짧은 선. 옅어지며 사라진다.
+func _draw_trail() -> void:
+	if _trail_attack == null:
+		return
+	var age := (_clock - _trail_start) / TRAIL_TIME
+	if age < 0.0 or age >= 1.0:
+		return
+	var color := Color(COLOR_STRIKE, 0.9 * (1.0 - age))
+	var at := ring_position(_trail_attack.direction, _trail_height)
+	var big := _trail_attack.is_big
+	var width := TRAIL_WIDTH_BIG if big else TRAIL_WIDTH
+	var line := PackedVector2Array()
+	if _trail_attack.direction == DT.Direction.CENTER:
+		var side := -1.0 if _sword_side == DT.Direction.LEFT else 1.0
+		var from := at + Vector2(TRAIL_THRUST_FROM.x * side, TRAIL_THRUST_FROM.y)
+		var to := at + Vector2(-TRAIL_THRUST_TO.x * side, -TRAIL_THRUST_TO.y)
+		line = PackedVector2Array([from, to])
+	else:
+		var s := -1.0 if _trail_attack.direction == DT.Direction.LEFT else 1.0
+		var half := TRAIL_HALF * (TRAIL_BIG_LENGTH if big else 1.0)
+		var bulge := Vector2(TRAIL_BULGE.x * s, TRAIL_BULGE.y)
+		# 끝점을 부풀림만큼 비켜 두면 호의 가운데가 칸의 가운데에 온다.
+		var a := at + Vector2(half.x * s, -half.y) - bulge
+		var b := at + Vector2(-half.x * s, half.y) - bulge
+		var c := at + bulge
+		for i in TRAIL_STEPS + 1:
+			var k := float(i) / TRAIL_STEPS
+			line.append(a * (1.0 - k) * (1.0 - k) + c * 2.0 * (1.0 - k) * k + b * k * k)
+	_trail.draw_polyline(line, color, width, true)
 
 
 ## 안 열린 타격으로 연속 상한에 닿았는가(다음 막기는 반드시 열린다. 결정 401).

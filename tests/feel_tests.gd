@@ -4,9 +4,9 @@ extends RefCounted
 const FEEL_PATH := "res://data/feel.tres"
 const SR := DuelTypes.StrikeResult
 const AR := DuelTypes.AttackResult
-## 상대 밀림이 있어야 하는 순간(열렸거나 내가 닿은 것)과 흔들림이 있어야 하는 순간(내가 맞거나 밀린 것).
+## 상대 밀림이 있어야 하는 순간(열렸거나 내가 닿은 것)과 흔들림이 있어야 하는 순간(내가 맞거나 밀린 것, 막거나 패리한 것).
 const SHOVE_MOMENTS: Array[StringName] = [&"hit_dealt", &"stagger", &"parry", &"lunge_hit", &"graze_dealt"]
-const SHAKE_MOMENTS: Array[StringName] = [&"hit_taken", &"graze_taken", &"braced", &"shove"]
+const SHAKE_MOMENTS: Array[StringName] = [&"hit_taken", &"graze_taken", &"braced", &"shove", &"parry", &"block"]
 const ZERO_STOP: Array[StringName] = [&"sweep_guard", &"shove", &"bitten", &"whiff", &"whiff_by", &"lunge_start"]
 const Plain := preload("res://tests/plain_opponent.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -22,6 +22,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T162", "name": "타격감: 열아홉 순간 고르기와 차례, 위계, 멈칫·흔들림·밀림의 자리, 소리 조리법(최댓값·가해/피해의 높이·기존 키)", "fn": t162_feel},
 		{"id": "T163", "name": "타격감: 결투 씬의 멈칫(코어도 멈춘다·누르면 끝난다)·흔들림(읽기 층은 그대로)·상대의 밀림·내 칼의 곡선과 반동, 끄면 예전 자리", "fn": t163_feel_scene},
 		{"id": "T164", "name": "타격감: 지킴의 골든과 같은 판들의 멈칫 합 6% 이하, 한 번 150ms 이하", "fn": t164_stop_budget},
+		{"id": "T207", "name": "칼이 지나간 자리: 타격 뒤 0.12초 보이고 사라진다, 헛손질·타격감 끔에는 서지 않는다", "fn": t207_trail},
 	]
 
 
@@ -106,7 +107,7 @@ func _check_values(feel: FeelData, errs: Array[String]) -> void:
 		if (m in SHOVE_MOMENTS) != (float(v["shove_px"]) != 0.0):
 			errs.append("%s의 상대 밀림은 1·3·4·5·7에만 있어야 한다" % m)
 		if (m in SHAKE_MOMENTS) != (float(v["shake_px"]) > 0.0):
-			errs.append("%s의 흔들림은 2·6·9·15에만 있어야 한다" % m)
+			errs.append("%s의 흔들림은 2·4·6·8·9·15에만 있어야 한다" % m)
 		if float(v["shake_px"]) > feel.shake_max_px:
 			errs.append("%s의 흔들림이 shake_max_px를 넘음" % m)
 		if String(v["sound"]).is_empty():
@@ -441,3 +442,48 @@ func t164_stop_budget() -> String:
 	if plays == 0:
 		errs.append("돌린 판이 없다")
 	return "OK" if errs.is_empty() else "; ".join(errs.slice(0, 8))
+
+
+func _trail_visible(duel: Node) -> bool:
+	return (duel.get_node("OpponentView/Trail") as CanvasItem).visible
+
+
+func _trail_strike(direction: int, big: bool, feint := false) -> Dictionary:
+	var atk := AttackData.new()
+	atk.direction = direction
+	atk.is_big = big
+	atk.feint = feint
+	return {"type": DuelRecord.STRIKE, "attack": atk, "height": DT.Height.MID, "braced": false}
+
+
+func t207_trail() -> String:
+	var errs: Array[String] = []
+	var duel := _spawn()
+	var view: OpponentView = duel.get_node("OpponentView")
+	var trail := view.get_node("Trail") as CanvasItem
+	if trail.visible or trail.z_index >= (view.get("_ring") as Node2D).z_index:
+		errs.append("궤적 노드가 처음부터 보이거나 고리보다 위 층이다")
+	view.on_event(_trail_strike(DT.Direction.LEFT, false))
+	duel.call("_update_views", 0.05)
+	if not _trail_visible(duel):
+		errs.append("베기 타격 뒤 궤적이 서지 않았다")
+	duel.call("_update_views", 0.1)
+	if _trail_visible(duel):
+		errs.append("0.12초 뒤에도 궤적이 남았다")
+	for case: Array in [[DT.Direction.CENTER, false], [DT.Direction.RIGHT, true]]:
+		view.on_event(_trail_strike(case[0], case[1]))
+		duel.call("_update_views", 0.01)
+		if not _trail_visible(duel):
+			errs.append("방향 %d(큰 베기 %s)의 궤적이 서지 않았다" % [case[0], case[1]])
+		duel.call("_update_views", 0.2)
+	view.on_event(_trail_strike(DT.Direction.LEFT, false, true))
+	duel.call("_update_views", 0.01)
+	if _trail_visible(duel):
+		errs.append("헛손질에 궤적이 섰다")
+	duel.set("feel_enabled", false)
+	view.on_event(_trail_strike(DT.Direction.LEFT, false))
+	duel.call("_update_views", 0.01)
+	if _trail_visible(duel):
+		errs.append("타격감을 껐는데 궤적이 섰다")
+	duel.free()
+	return "OK" if errs.is_empty() else "; ".join(errs)

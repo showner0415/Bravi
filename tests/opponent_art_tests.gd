@@ -36,7 +36,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T68", "name": "따로 그린 팔의 데이터: 묶음 둘, 층의 차례·부위, 크기·관절, 포즈의 팔 그림", "fn": t68_arm_data},
 		{"id": "T69", "name": "상대 뷰: 팔 그림을 국면의 경계에서 바꿔 끼운다", "fn": t69_arm_swap},
 		{"id": "T70", "name": "손의 조준은 칼 위의 바깥 윤곽선", "fn": t70_hand_outline},
-		{"id": "T201", "name": "타격 순간: 칠은 다음 상태의 색, 0.1초 동안 테두리만 빨갛다", "fn": t201_strike_outline},
+		{"id": "T201", "name": "타격 순간: 상대 재질의 outline_color가 빨강이 되지 않고 칠은 상태 색이다", "fn": t201_strike_outline},
 	]
 
 
@@ -332,7 +332,7 @@ func _t67_target_flash(errs: Array[String], view: OpponentView, core: DuelCore, 
 	_tint_is(errs, "닿은 다리", _mat(view, ^"Legs/Art"), OpponentView.COLOR_TOUCHED, 1.0)
 	view.on_event({"type": DuelRecord.STRIKE, "braced": false})
 	view.update_view(core, t, 0.01)
-	# 타격 순간은 칠을 덮지 않는다: 대기의 칠(없음) 그대로고 테두리만 빨갛다(결정 901. 테두리는 T201).
+	# 타격 순간에도 칠은 상태대로다: 대기의 칠(없음) 그대로(테두리는 T201).
 	_near(errs, "타격의 몸통 양", _mat(view, ^"Torso/Art").get_shader_parameter(&"tint_amount"), 0.0)
 
 
@@ -630,45 +630,31 @@ func t201_strike_outline() -> String:
 	view.anchor = Vector2(640, 446.4)
 	var core := States.make_core(true)
 	view.setup(opp, weapon, true)
-	var hand_mat := _mat(view, ^"Torso/Arm/Hand/Art")
 	var hand_line := view.get_node(^"Torso/Arm/Hand/Outline") as Line2D
 	var t := States.put(core, DT.OpponentState.RECOVERY, atks["cutl"], 0.5, DT.Distance.ENGAGE)
 	view.set_target(DT.Part.LEGS)
 	view.update_view(core, t, 0.0)
 	view.on_event({"type": DuelRecord.STRIKE, "braced": false})
 
-	# 1: +0.01초
-	view.update_view(core, t, 0.01)
-	_tint_is(errs, "+0.01 몸통", _mat(view, ^"Torso/Art"), OpponentView.COLOR_RECOVERY, 0.8)
-	_t201_parts(errs, "+0.01", view, opp, true, OpponentView.COLOR_STRIKE)
-	if not hand_line.visible or not hand_line.default_color.is_equal_approx(OpponentView.COLOR_STRIKE):
-		errs.append("+0.01 손 윤곽선: 보임 %s 색 %s" % [hand_line.visible, hand_line.default_color])
-	if hand_mat.get_shader_parameter(&"outline_on"):
-		errs.append("+0.01 손 재질의 outline_on이 참(결정 269)")
-
-	# 2: 번쩍임 중에 조준이 바뀌어도 빨강이 끊기지 않는다.
-	view.update_view(core, t, 0.02)
+	# 타격 순간(+0.01, +0.05)과 그 뒤: 상대 재질의 테두리 색은 늘 노랑이고 칠은 상태 색(빈틈 파랑)이다.
+	for dt: float in [0.01, 0.04, 0.1]:
+		view.update_view(core, t, dt)
+		_tint_is(errs, "+%.2f 몸통" % dt, _mat(view, ^"Torso/Art"), OpponentView.COLOR_RECOVERY, 0.8)
+		_t201_parts(errs, "+%.2f" % dt, view, opp, true, OpponentView.OUTLINE_COLOR, false)
+		if hand_line.visible or not hand_line.default_color.is_equal_approx(OpponentView.OUTLINE_COLOR):
+			errs.append("+%.2f 손 윤곽선: 보임 %s 색 %s" % [dt, hand_line.visible, hand_line.default_color])
+	# 조준 테두리(노랑)는 그대로: 몸통 조준이면 몸통만 켜진다.
 	view.set_target(DT.Part.TORSO)
-	view.update_view(core, t, 0.02)
-	_t201_parts(errs, "+0.05", view, opp, true, OpponentView.COLOR_STRIKE)
-	if not hand_line.visible or not hand_line.default_color.is_equal_approx(OpponentView.COLOR_STRIKE):
-		errs.append("+0.05 손 윤곽선이 빨갛지 않음")
-
-	# 3: +0.11초, 노랑과 조준 하나(몸통)로 돌아온다.
-	view.update_view(core, t, 0.06)
-	_t201_parts(errs, "+0.11", view, opp, true, OpponentView.OUTLINE_COLOR, false)
 	for path: NodePath in ART_NODES:
 		var mat := _mat(view, path)
 		if mat != null and mat.get_shader_parameter(&"outline_on") != (path == ^"Torso/Art"):
-			errs.append("+0.11 %s의 outline_on %s" % [path, mat.get_shader_parameter(&"outline_on")])
-	if hand_line.visible or not hand_line.default_color.is_equal_approx(OpponentView.OUTLINE_COLOR):
-		errs.append("+0.11 손 윤곽선: 보임 %s 색 %s" % [hand_line.visible, hand_line.default_color])
+			errs.append("조준 %s의 outline_on %s" % [path, mat.get_shader_parameter(&"outline_on")])
 	view.set_target(DT.Part.SWORD_HAND)
 	if not hand_line.visible or not hand_line.default_color.is_equal_approx(OpponentView.OUTLINE_COLOR):
-		errs.append("+0.11 손 조준의 윤곽선이 노랗게 보이지 않음")
+		errs.append("손 조준의 윤곽선이 노랗게 보이지 않음")
 	view.set_target(-1)
 
-	# 4: 사슬의 예비 동작 중 타격 뒤 칠은 다음 걸음의 색이다.
+	# 사슬의 예비 동작 중 타격 뒤 칠은 다음 걸음의 색이다.
 	var thrust: AttackData = atks["thrust"]
 	t = States.put(core, DT.OpponentState.TELL, thrust, 0.5, DT.Distance.ENGAGE)
 	view.update_view(core, t, 0.0)
