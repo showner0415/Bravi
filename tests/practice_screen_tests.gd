@@ -1,7 +1,7 @@
 extends RefCounted
 ## T117~T119: 연습 화면(계획 040b). 목록·고르기·사연·막는 법, 12명·30개의 넘침, 키보드와 포커스.
 ## 시험 데이터는 메모리에서 만든다(결정 602·606). 수는 load_trials()·load_tree()에서 얻고 적지 않는다.
-## 끝과 이른 return 길에서 static 다섯(_opening_day 1, _part_effects 거짓, _style_tier 0, _picked_* 0)을 되돌린다(_finish).
+## 끝과 이른 return 길에서 static 넷(_opening_day 1, _style_tier 0, _picked_* 0)을 되돌린다(_finish).
 
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -142,7 +142,6 @@ func _seven_commissions() -> Array[Commission]:
 
 func _reset() -> void:
 	SelectScript._opening_day = 1
-	SelectScript._part_effects = false
 	SelectScript._style_tier = 0
 	SelectScript._picked_opponent = 0
 	SelectScript._picked_commission = 0
@@ -403,15 +402,14 @@ func _t117(errs: Array[String]) -> void:
 	first.call("pick_opponent", 1)
 	(_find(first, "StyleTierPick") as OptionButton).item_selected.emit(1)
 	(_find(first, "OpeningDay2") as Button).pressed.emit()
-	(_find(first, "PartCounterToggle") as Button).button_pressed = true
 	first.call("pick_commission", 2)
 	_close(first)
 	var second := _open(trios, spare_test, comms)
 	var again_pick := _find(second, "StyleTierPick") as OptionButton
 	if not (_find(second, "OpponentPick1") as Button).button_pressed or not (_find(second, "CommissionPick2") as Button).button_pressed \
 			or again_pick == null or again_pick.selected != 1 or not (_find(second, "OpeningDay2") as Button).button_pressed \
-			or not (_find(second, "PartCounterToggle") as Button).button_pressed:
-		errs.append("[마] 새로 띄운 화면이 고른 상대·의뢰·단·빈틈의 날·반격 실험을 잃었다")
+			or _find(second, "PartCounterToggle") != null:
+		errs.append("[마] 새로 띄운 화면이 고른 상대·의뢰·단·빈틈의 날을 잃었거나 없어진 반격 실험 토글이 다시 섰다")
 	_close(second)
 	SelectScript._picked_opponent = 99
 	SelectScript._picked_commission = 99

@@ -12,8 +12,8 @@
 # -Opening: opening chance settings (base = as the data says, off = always opens, 1/2/3 = that day). Default base.
 # -Bonus: adds to the chance of the day settings 1/2/3 only (the upgrade), e.g. -Opening 3 -Bonus 0.15. Default 0.
 # -Dive: block (default) or retreat: how the bot meets a dive attack (retreat = step back, then strike the opening).
-# -Counter: where the counter is aimed (same = the guarded cell, mid = same side mid row, thrust = centre mid, arm = sword-arm mid row, low = centre low row).
-# -Effects: off (default, the old rule) and/or on (data/part_effects.tres worn by the opponent copy). The stat line ends with ",<old|new>,effects{...}" (plan R02).
+# -Counter: where the counter is aimed (same = the guarded cell, mid = same side mid row, thrust = centre mid, arm = sword-arm mid row, low = centre low row, head = centre high row).
+# -Effects: on (default, the opponent data as it is; data/part_effects.tres is worn if it has none) and/or off (effects stripped, the old rule). The stat line ends with ",<old|new>,effects{...}" (plan R02b).
 # -Nine: only the 9-cell rows (skips the "flat" rows of opponents that have heights).
 # -Tier: sword-style tiers as the screen counts them (1 = first), a list or "last" (each opponent's last tier), e.g. -Tier 1,3,last. The opponent name in the line becomes e.g. opponent_01-t3. Default none (lines as before).
 # -Guard: hold (default, the bot holds the guard) or parry (the beat bot: tries to parry every strike). -Jitter: the beat bot press error as a share of the wait, e.g. -Guard parry -Jitter 0.15 (error = jitter * wait * random -1..1 seconds). Given, the stat line gets ",guard=..,jitter=.." after miss; not given, lines are as before.
@@ -36,7 +36,7 @@ param(
 	[string]$Opening = 'base',
 	[double]$Bonus = 0.0,
 	[string]$Dive = 'block',
-	[string]$Effects = 'off',
+	[string]$Effects = 'on',
 	[switch]$Nine,
 	[string]$Tier = '',
 	[string]$Guard = '',

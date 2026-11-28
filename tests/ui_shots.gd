@@ -134,7 +134,7 @@ func _process(_delta: float) -> void:
 		var help := _node.find_child("PatternHelp", true, false) as Control
 		if grid != null and help != null:
 			print("fit,%s,%d,%d" % [_plan[_i][0], int(grid.get_global_rect().end.x), int(help.get_global_rect().end.y)])
-			print("practice,%s,%d,%d,%d,%d" % [_plan[_i][0], 1 if _node.find_child("PartCounterToggle", true, false) != null else 0,
+			print("practice,%s,%d,%d,%d" % [_plan[_i][0],
 					1 if _node.find_child("SlashDrill", true, false) != null else 0, int(_far_edge(_node).x), int(_far_edge(_node).y)])
 		_practice_lines(String(_plan[_i][0]))
 		_wearhit = 0
@@ -311,7 +311,6 @@ func _select() -> String:
 ## 연습 화면이 남기는 static 다섯을 처음 값으로(앞의 장 `select`가 영향받지 않게 새 장은 뒤에 둔다).
 func _reset_select() -> void:
 	Select._opening_day = 1
-	Select._part_effects = false
 	Select._style_tier = 0
 	Select._picked_opponent = 0
 	Select._picked_commission = 0

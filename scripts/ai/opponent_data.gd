@@ -75,7 +75,7 @@ extends Resource
 @export var opening_miss_limit := 0
 
 @export_group("부위별 반격 (계획 R02)")
-## 비어 있으면 옛 규칙이다. 하루의 상대에는 적지 않는다(연습의 실험이 사본에 실어 준다).
+## 비어 있으면 옛 규칙이다. 모든 상대 파일이 싣는다(결정 902). 옛 규칙의 사본은 비운다(결정 907).
 @export var part_effects: PartEffectData
 
 @export_group("그림과 포즈")
@@ -201,7 +201,7 @@ func with_posture(max_cells: int, recover_cells: int) -> OpponentData:
 	return copy
 
 
-## 부위별 반격의 값만 실은 사본(연습의 반격 실험. 계획 R02). 이 자원은 고치지 않는다.
+## 부위별 반격의 값만 실은 사본(테스트·통계 도구가 쓴다. 결정 907). 이 자원은 고치지 않는다.
 func with_part_effects(fx: PartEffectData) -> OpponentData:
 	var copy := duplicate() as OpponentData
 	copy.part_effects = fx

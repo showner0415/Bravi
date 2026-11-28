@@ -748,7 +748,6 @@ func _ring_stair_shape(errs: Array[String]) -> void:
 ## ③ 연습 화면: 세라피나의 칸과 주인 없는 검술의 칸.
 func _reset_statics() -> void:
 	SelectScript._opening_day = 1
-	SelectScript._part_effects = false
 	SelectScript._style_tier = 0
 	SelectScript._picked_opponent = 0
 	SelectScript._picked_commission = 0

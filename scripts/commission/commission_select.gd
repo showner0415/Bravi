@@ -12,7 +12,6 @@ const TITLE_PATH := "res://scenes/ui/title.tscn"
 const PRACTICE_DIR := "res://data/opponents"
 const SPARE_DIR := "res://data/attacks"
 const RULES_PATH := "res://data/duel_rules.tres"
-const EFFECTS_PATH := "res://data/part_effects.tres"
 const THEME_PATH := "res://assets/ui/manuscript_theme.tres"
 ## 빈틈 줄의 버튼(결정 407). 0은 늘 열린다, 1~3은 그 날의 확률.
 const OPENING_DAYS := [[0, "늘 열린다"], [1, "1일차"], [2, "2일차"], [3, "3일차부터"]]
@@ -53,8 +52,6 @@ const ROW_COLOR_KEYS := ["font_color", "font_hover_color", "font_pressed_color",
 ## 시험 줄의 버튼이 탈 날. 버튼이 묶어 둔 상대는 그대로 두고 넘기기 직전에 사본을 만든다.
 ## static: 결투에서 돌아와도 고른 날이 남는다(2026-11-25 playtester).
 static var _opening_day := 1
-## "반격 실험"이 켜져 있는가(계획 R02). 결투에서 돌아와도 남는다. 의뢰 카드의 판에는 타지 않는다.
-static var _part_effects := false
 ## 연습의 검술 단(0부터, 결정 589). 결투에서 돌아와도 남는다. 상대의 단 수를 넘으면 그 상대에게는 마지막 단으로 보인다(값은 그대로).
 static var _style_tier := 0
 ## 고른 줄의 번호. 상대는 "주인 없는 검술"이 마지막 번호다(결정 597).
@@ -110,7 +107,6 @@ func _ready() -> void:
 	_head.add_child(title)
 	if not _trials.is_empty():
 		_add_opening_row(_head)
-		_add_part_toggle(_head)
 
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", BODY_GAP)
@@ -535,7 +531,7 @@ func _build_trial_grid() -> void:
 	else:
 		var opponent := _picked_tiered()
 		_add_trial_button(grid, "자유 결투", "TrialDuel0", opponent)
-		# "베기만"은 첫 상대에만 있다(R02의 판 P 전에는 넓히지 않는다).
+		# "베기만"은 바르톨로에만 있다: 막은 뒤의 반격을 익히는 칸이다(결정 904).
 		var slash := _plain_slash(opponent) if _picked_opponent == 0 else null
 		if slash != null:
 			_add_trial_button(grid, "베기만", "SlashDrill", opponent.drill(slash))
@@ -798,14 +794,12 @@ func _add_trial_button(row: Container, text: String, node_name: String, opponent
 	return button
 
 
-## 결투로 넘길 사본: 고른 날의 빈틈 확률(결정 407)과 켜져 있으면 부위별 반격의 값(계획 R02)을 싣는다.
+## 결투로 넘길 사본: 고른 날의 빈틈 확률(결정 407)을 싣는다. 부위별 반격은 상대 데이터가 싣고 있다(결정 904).
 func _trial_copy(opponent: OpponentData) -> OpponentData:
 	var chance := 1.0
 	if _opening_day > 0:
 		chance = (load(RULES_PATH) as DuelRules).opening_chance_for(opponent.opening_chance, _opening_day)
 	var tried := opponent.with_opening(chance)
-	if _part_effects:
-		tried = tried.with_part_effects(load(EFFECTS_PATH) as PartEffectData)
 	return tried
 
 
@@ -817,18 +811,6 @@ func _start_opponent(opponent: OpponentData) -> void:
 		session.set("practice_opponent", _trial_copy(opponent))
 	get_tree().change_scene_to_file(DUEL_PATH)
 
-
-## 반격 실험: 켜면 시험 줄의 버튼이 부위별 반격의 새 규칙을 싣고 간다.
-func _add_part_toggle(row: HBoxContainer) -> void:
-	var button := Button.new()
-	button.name = "PartCounterToggle"
-	button.text = "반격 실험"
-	button.toggle_mode = true
-	button.button_pressed = _part_effects
-	button.tooltip_text = DuelHud.HELP_PART.trim_prefix(" · ")
-	button.add_theme_font_size_override("font_size", 18)
-	button.toggled.connect(func(on: bool) -> void: _part_effects = on)
-	row.add_child(button)
 
 
 ## 빈틈 줄: 버튼 넷 가운데 하나만 눌린다(결정 407).

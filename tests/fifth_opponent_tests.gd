@@ -183,7 +183,7 @@ func t126_fifth_opponent() -> String:
 	if ago.art == null:
 		errs.append("그림 데이터(art)가 비었다")
 	# ② 바르톨로와 견준다: 이름·그림·포즈 아홉과 공격 목록·갈래 이름·단만 다르다. 버릇은 견준다(결정 638).
-	_f._compare(bartolo, ago, "opponent", errs, Fourth.FREE_FIELDS + ["attacks"] + Fourth.SWORD_FIELDS)
+	_f._compare(bartolo, ago, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "head_big_only"] + Fourth.SWORD_FIELDS)  # 아고스티노만 패리 뒤 머리가 열린다(결정 903).
 	# ③ 1단의 공격 넷과 모든 단의 높이.
 	_check_first_tier(errs, ago, bartolo)
 	_check_heights(errs, ago)

@@ -79,14 +79,14 @@ if ($fit.Count -eq 1) {
 	$reasons += "fit,select lines $($fit.Count), not 1"
 }
 
-# Plan R02 task 6: the practice shot has the "PartCounterToggle" and "SlashDrill" buttons and every button and label ends inside 1280x720 ("practice,select,<toggle>,<slash>,<x>,<y>").
+# Plan R02b: the practice shot has the "SlashDrill" button and every button and label ends inside 1280x720 ("practice,select,<slash>,<x>,<y>").
 $practice = @($out | Where-Object { $_ -match "^practice,select," })
 if (-not $Resolution) {
 	if ($practice.Count -ne 1) { $reasons += "practice,select lines $($practice.Count), not 1" }
 	else {
 		$pp = $practice[0] -split ","
-		if ($pp[2] -ne "1" -or $pp[3] -ne "1") { $reasons += "practice,select lacks the toggle or slash button ($($practice[0]))" }
-		if ([int]$pp[4] -gt 1280 -or [int]$pp[5] -gt 720) { $reasons += "practice,select edge $($pp[4])x$($pp[5]) (limit 1280x720)" }
+		if ($pp[2] -ne "1") { $reasons += "practice,select lacks the slash button ($($practice[0]))" }
+		if ([int]$pp[3] -gt 1280 -or [int]$pp[4] -gt 720) { $reasons += "practice,select edge $($pp[3])x$($pp[4]) (limit 1280x720)" }
 	}
 }
 

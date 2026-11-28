@@ -1,6 +1,6 @@
 extends SceneTree
 ## 지킴의 골든(계획 044 결정 679): 여덟 상대 x 단 {1, 마지막} x 봇 둘 = 32판의 이벤트 줄을 SHA-256으로 줄여 골든 파일과 견준다.
-## 실행: tests/run_event_digest.ps1 [-Write]. -Write면 골든을 쓰고(코드를 고치기 전 커밋에서만), 아니면 견줘서 줄을 낸다.
+## 실행: tests/run_event_digest.ps1 [-Write] [-StripEffects]. -Write면 골든을 쓰고(코드를 고치기 전 커밋에서만), 아니면 견줘서 줄을 낸다. -StripEffects는 부위별 반격을 벗긴 셈이 골든과 해시·이벤트 수가 같은지만 본다(결정 908).
 ## 셈은 정적 함수 digest_row 하나다. T134(feint_tests.gd)가 같은 함수를 부른다.
 
 const Bot := preload("res://tests/duel_bots.gd")
@@ -30,6 +30,17 @@ const JITTER := 0.15
 
 func _initialize() -> void:
 	var write := "--write" in OS.get_cmdline_user_args()
+	if "--strip-effects" in OS.get_cmdline_user_args():
+		var stripped := check_stripped(read_golden())
+		for message: String in stripped["messages"]:
+			print(message)
+		if bool(stripped["ok"]):
+			print("EVENT DIGEST STRIPPED OK %d" % int(stripped["rows"]))
+			quit(0)
+		else:
+			print("EVENT DIGEST STRIPPED FAIL")
+			quit(1)
+		return
 	var lines: PackedStringArray = []
 	for path in OPPONENT_PATHS:
 		for tier in TIERS:
@@ -102,20 +113,44 @@ static func check(golden: PackedStringArray) -> Dictionary:
 	return {"ok": diffs.is_empty(), "rows": golden.size(), "skipped": skipped, "diffs": diffs, "messages": messages}
 
 
-## 한 줄: tier는 "1" 또는 "last", bot은 "first_blood" 또는 "parry".
+## 효과를 벗긴 셈을 골든과 해시 · 이벤트 수 두 칸만 견준다(data_sha는 보지 않는다. 결정 908 — 데이터를 바꾸기 전의 골든과 같아야 한다).
+static func check_stripped(golden: PackedStringArray) -> Dictionary:
+	var diffs: Array[String] = []
+	if golden.is_empty():
+		diffs.append("골든 파일 %s가 없거나 비었다" % GOLDEN_PATH)
+	for line in golden:
+		var fields := line.split(",")
+		if fields.size() != 6:
+			diffs.append("줄의 꼴이 다르다: %s" % line)
+			continue
+		var row := digest_row(fields[0], fields[1], fields[2], true)
+		if str(row["digest"]) != fields[4] or int(row["events"]) != int(fields[5]):
+			diffs.append("%s 단 %s 봇 %s: 벗긴 셈이 골든과 다르다 (골든 %s %s개 · 지금 %s %d개)" % [
+				fields[0], fields[1], fields[2], fields[4].left(12), fields[5], str(row["digest"]).left(12), int(row["events"])])
+	var messages: Array[String] = []
+	for diff in diffs:
+		messages.append("  DIFF %s" % diff)
+	return {"ok": diffs.is_empty(), "rows": golden.size(), "diffs": diffs, "messages": messages}
+
+
+## 한 줄: tier는 "1" 또는 "last", bot은 "first_blood" 또는 "parry". strip이면 부위별 반격을 벗겨 셈한다(결정 907).
 ## 돌려줌: line(골든의 한 줄), data_sha, digest, events. 상대 · 규칙 · 칼은 캐시를 쓰지 않고 읽는다(T134가 한 프로세스에서 메모리를 고친 자원을 보지 않게).
-static func digest_row(path: String, tier: String, bot: String) -> Dictionary:
+static func digest_row(path: String, tier: String, bot: String, strip := false) -> Dictionary:
 	var rules: DuelRules = ResourceLoader.load(RULES_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as DuelRules
 	var weapon: WeaponData = ResourceLoader.load(WEAPON_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as WeaponData
 	var base: OpponentData = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as OpponentData
 	var data_ctx := HashingContext.new()
 	data_ctx.start(HashingContext.HASH_SHA256)
-	for data_path in [path, RULES_PATH, WEAPON_PATH]:
+	var data_paths: Array[String] = [path, RULES_PATH, WEAPON_PATH]
+	# 부위별 반격의 값도 줄의 데이터다(결정 908): 고치면 줄이 "바뀐 데이터"로 읽힌다.
+	if base.part_effects != null and base.part_effects.resource_path != "":
+		data_paths.append(base.part_effects.resource_path)
+	for data_path in data_paths:
 		data_ctx.update(FileAccess.get_sha256(data_path).to_utf8_buffer())
 	var data_sha := data_ctx.finish().hex_encode()
-	var opponent: OpponentData = base
+	var opponent: OpponentData = base.with_part_effects(null) if strip else base
 	if tier == "last":
-		opponent = base.at_tier(base.tier_count() - 1)
+		opponent = opponent.at_tier(opponent.tier_count() - 1)
 	opponent = opponent.with_opening(rules.opening_chance_for(opponent.opening_chance, OPENING_DAY))
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)

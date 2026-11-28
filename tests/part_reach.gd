@@ -77,7 +77,7 @@ func _initialize() -> void:
 					for height in 3:
 						for direction in 3:
 							for effect in effects_arg:
-								var row := _measure(opponent if effect != "on" else opponent.with_part_effects(fx), atk, parry, int(DISTANCE_KEYS[distance_key]), direction, height, effect == "on")
+								var row := _measure(opponent.with_part_effects(null) if effect != "on" else (opponent if opponent.part_effects != null else opponent.with_part_effects(fx)), atk, parry, int(DISTANCE_KEYS[distance_key]), direction, height, effect == "on")
 								if row.is_empty():
 									continue
 								by_effect[effect] = by_effect.get(effect, PackedStringArray()) + PackedStringArray(["reach,%s,%s,%s,%s,%s,%s,%s,%.2f,%.2f,%s,%s%s" % [

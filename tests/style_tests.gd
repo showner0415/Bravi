@@ -869,9 +869,9 @@ func _practice_checks(bartolo: OpponentData, bruno: OpponentData, lorenzo: Oppon
 			if drills != want_drills:
 				errs.append("상대 %d 단 %d: 패턴만 버튼 %d개 (기대 %d)" % [n, index + 1, drills, want_drills])
 			var slashes := _count(select, "SlashDrill")
-			if _count(select, "TrialDuel*") != 1 or _count(select, "OpeningDay*") != 4 or _count(select, "PartCounterToggle") != 1 \
+			if _count(select, "TrialDuel*") != 1 or _count(select, "OpeningDay*") != 4 or _count(select, "PartCounterToggle") != 0 \
 					or slashes != (1 if n == 0 else 0):
-				errs.append("상대 %d 단 %d: 자유 결투 %d · 빈틈 날 %d · 반격 실험 %d · 베기만 %d (기대 1 · 4 · 1 · %d)" % [n, index + 1,
+				errs.append("상대 %d 단 %d: 자유 결투 %d · 빈틈 날 %d · 반격 실험 %d · 베기만 %d (기대 1 · 4 · 0 · %d)" % [n, index + 1,
 					_count(select, "TrialDuel*"), _count(select, "OpeningDay*"), _count(select, "PartCounterToggle"), slashes,
 					1 if n == 0 else 0])
 			var grid: Control = null

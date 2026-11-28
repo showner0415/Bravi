@@ -4,8 +4,8 @@ extends SceneTree
 ## 빈틈(opening): base 상대 그대로 / off 늘 열린다 / 1·2·3 그 날의 확률(결정 408). bonus는 1·2·3에만 든다(결정 420).
 ## 봇: 고리의 칸을 막고(miss의 확률로 높이를 틀린다), 빈틈이 열리면 delay초 뒤에 받아치고, 무너지면 가운데 중단을 찌른다.
 ## 뛰어들기(dive): block 막는다 / retreat 막기를 떼고 물러선 뒤 헛침의 빈틈에 가운데 중단(결정 456). 뛰어들기에만 다르다.
-## 받아치는 조준(counter): same 막은 칸 그대로 / mid 같은 방향 중단 / thrust 가운데 중단. arm 칼 든 팔 중단(칼 쪽 베기) / low 가운데 하단(찌르기).
-## 부위별 반격(effects): off 옛 규칙 / on 새 규칙(data/part_effects.tres를 실은 사본). nine이 참이면 가로만 줄을 건너뛴다(계획 R02).
+## 받아치는 조준(counter): same 막은 칸 그대로 / mid 같은 방향 중단 / thrust 가운데 중단. arm 칼 든 팔 중단(칼 쪽 베기) / low 가운데 하단(찌르기) / head 가운데 상단(머리 찌르기).
+## 부위별 반격(effects): off 옛 규칙(효과를 벗긴다) / on 하루의 규칙(상대 데이터 그대로, 비었으면 data/part_effects.tres를 싣는다. 기본). nine이 참이면 가로만 줄을 건너뛴다(계획 R02b).
 ## 단(tier): --tier=1,3,last 화면의 "N단"(1부터, last 그 상대의 마지막 단). 줄의 상대 이름이 "opponent_01-t3"이 된다. 안 주면 줄이 옛 그대로다.
 ## 박자 봇(guard): --guard=hold|parry(안 주면 지금의 봇), parry는 모든 타격을 패리하려 하고 --jitter=<비율>이 누르는 때를 흔든다(어긋남 = 비율 x 기다린 시간 x -1~+1. 계획 042 결정 644). 준 줄에는 ",guard=..,jitter=.."가 붙는다.
 ## 의뢰(commission): --commission=<res 경로> 그 의뢰의 조건·모자·fit_opponent로 돈다(상대를 안 주면 의뢰의 상대 하나). --finisher=off 무너진 상대를 치지 않는 봇(계획 043 결정 662), --finisher=low 무너진 상대의 다리를 끝내는 봇(계획 046 결정 741), --finisher=top 윗줄 칼 쪽 베기로 끝내는 봇(모자 또는 칼 든 손, 계획 047 결정 760). 준 줄에는 ",commission=..,finisher=.."가 붙고, --commission이면 설정마다 "score," 줄이 하나 더 나오고, 조건에 지정 부위(TargetPartCondition)가 있으면 "parts," 줄도 하나 더 나온다(내 스침·유효타를 부위별로, 계획 046).
@@ -63,7 +63,7 @@ func _initialize() -> void:
 	var openings: PackedStringArray = ["base"]
 	var bonus := 0.0
 	var dive := "block"
-	var effects_list: PackedStringArray = ["off"]
+	var effects_list: PackedStringArray = ["on"]
 	var nine_only := false
 	# 빈 칸 하나는 "단을 안 낀다"(옛 줄 그대로).
 	var tiers: PackedStringArray = [""]
@@ -189,7 +189,7 @@ func _initialize() -> void:
 						played = commission.fit_opponent(played)
 					var label := "%s(%.3f)" % [opening, _chance(played)]
 					for effect in effects_list:
-						var with_effects := played.with_part_effects(effects_data) if effect == "on" else played
+						var with_effects := played.with_part_effects(null) if effect != "on" else (played if played.part_effects != null else played.with_part_effects(effects_data))
 						for counter in counters:
 							var summaries: Array = []
 							_scores.clear()
@@ -248,6 +248,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 				return [_direction_of(opponent, DT.Part.SWORD_ARM), DT.Height.MID]
 			"low":
 				return [DT.Direction.CENTER, DT.Height.LOW]
+			"head":
+				return [DT.Direction.CENTER, DT.Height.HIGH]
 			"thrust":
 				return [DT.Direction.CENTER, DT.Height.MID]
 		return [atk.direction, DT.Height.MID]
