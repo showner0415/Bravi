@@ -3,6 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_boar_rig_shots.ps1 -Measure bartolo          (headless: bar, lines, task A6/A7)
 #   powershell -ExecutionPolicy Bypass -File tests/run_boar_rig_shots.ps1                           (headless: rig check R-1 R-2 R-3 R-3p, task A8)
 #   powershell -ExecutionPolicy Bypass -File tests/run_boar_rig_shots.ps1 -Shots "$env:TEMP\bravi-rig"   (window: check, then frames for R-7)
+#   powershell -ExecutionPolicy Bypass -File tests/run_boar_rig_shots.ps1 -WriteArt                       (headless: writes the 7 placeholder PNGs to assets/art/opponents/boar/, skips import, plan 058b task 7)
+#   powershell -ExecutionPolicy Bypass -File tests/run_boar_rig_shots.ps1 -Opponent res://data/opponents/opponent_09.tres   (measures that opponent data instead of the builder; adds R-8)
 #
 # Runs tests/boar_rig_shots.tscn. -Measure bartolo prints "bar," lines (state, distance, hat, part, center x/y, screen row, margin to the nearest
 # row border, box w/h) and ends with "BAR MEASURE OK <n>". Without -Measure it builds the color-shape boar (tests/boar_rig.gd), prints "rig," and
@@ -12,7 +14,9 @@ param(
 	[switch]$SkipImport,
 	[string]$Godot,
 	[string]$Shots,
-	[string]$Measure = ''
+	[string]$Measure = '',
+	[switch]$WriteArt,
+	[string]$Opponent = ''
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -26,7 +30,8 @@ $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
 
-if (-not $SkipImport) {
+# -WriteArt runs before the PNGs exist, so an import would see boar_art.tres with missing textures: it never imports.
+if (-not $SkipImport -and -not $WriteArt) {
 	cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null
 	$import = cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1"
 	$importExit = $LASTEXITCODE
@@ -40,7 +45,9 @@ if (-not $SkipImport) {
 
 $measureArg = ''
 if ($Measure) { $measureArg = "--measure=$Measure" }
-if ($Shots) {
+if ($WriteArt) { $measureArg = "$measureArg --write-art" }
+if ($Opponent) { $measureArg = "$measureArg `"--opponent=$Opponent`"" }
+if ($Shots -and -not $WriteArt) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
 	$out = cmd /c "`"$Godot`" --path `"$project`" res://tests/boar_rig_shots.tscn --quit-after 20000 -- $measureArg `"--shots=$Shots`" 2>&1"
 } else {
@@ -54,7 +61,11 @@ $reasons = @()
 if ($runExit -ne 0) { $reasons += "exit code $runExit" }
 if ($errors.Count -gt 0) { $reasons += "error lines $($errors.Count)" }
 
-if ($Measure -eq 'bartolo') {
+if ($WriteArt) {
+	$ok = @($out | Where-Object { $_ -match '^ART WRITTEN 7 ' })
+	if ($ok.Count -ne 1) { $reasons += 'no "ART WRITTEN 7" line' }
+	$summary = "ART WRITTEN 7 (import them next: run with --import)"
+} elseif ($Measure -eq 'bartolo') {
 	$ok = @($out | Where-Object { $_ -match '^BAR MEASURE OK \d+$' })
 	$bars = @($out | Where-Object { $_ -match '^bar,' })
 	# bar,<state>,<dist>,<hat>,<part>,<cx>,<cy>,<row>,<margin>,<w>,<h>

@@ -15,13 +15,14 @@ const AGOSTINO_PATH := "res://data/opponents/opponent_05.tres"
 const BEATRICE_PATH := "res://data/opponents/opponent_06.tres"
 const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
 const CORNELIA_PATH := "res://data/opponents/opponent_08.tres"
+const BOAR_PATH := "res://data/opponents/opponent_09.tres"
 const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
 const LEGS_ONLY_PATH := "res://data/commissions/variants/legs_only.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const RULES_PATH := "res://data/duel_rules.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
-const OPPONENT_PATHS: Array[String] = [BARTOLO_PATH, BRUNO_PATH, LORENZO_PATH, SERAFINA_PATH, AGOSTINO_PATH, BEATRICE_PATH, GUGLIELMO_PATH, CORNELIA_PATH]
+const OPPONENT_PATHS: Array[String] = [BARTOLO_PATH, BRUNO_PATH, LORENZO_PATH, SERAFINA_PATH, AGOSTINO_PATH, BEATRICE_PATH, GUGLIELMO_PATH, CORNELIA_PATH, BOAR_PATH]
 const DELTA := 1.0 / 60.0
 const EPS := 1e-6
 ## 결정 375의 하한과 계획 040의 한 패턴 길이 상한.
@@ -38,9 +39,10 @@ const FROM_DAYS := {
 	BEATRICE_PATH: [7, 9, 11, 13, 15],
 	GUGLIELMO_PATH: [8, 10, 12, 14, 16],
 	CORNELIA_PATH: [10, 11, 12, 13, 14],
+	BOAR_PATH: [14, 15, 16],
 }
 ## 1단의 공격 수(하루의 상대의 목록은 그대로다).
-const FIRST_TIER_SIZES := {BARTOLO_PATH: 5, BRUNO_PATH: 5, LORENZO_PATH: 4, SERAFINA_PATH: 2, AGOSTINO_PATH: 4, BEATRICE_PATH: 4, GUGLIELMO_PATH: 4, CORNELIA_PATH: 4}
+const FIRST_TIER_SIZES := {BARTOLO_PATH: 5, BRUNO_PATH: 5, LORENZO_PATH: 4, SERAFINA_PATH: 2, AGOSTINO_PATH: 4, BEATRICE_PATH: 4, GUGLIELMO_PATH: 4, CORNELIA_PATH: 4, BOAR_PATH: 3}
 
 var _tree: SceneTree
 
@@ -659,6 +661,8 @@ func _expected_rows(path: String) -> Array[String]:
 				"송곳 가림 d2 t0.90 r1.00 b0 h[0] > d0 t0.65 h[1] c[0]",
 				"송곳 가림 d1 t0.90 r1.00 b0 h[0] > d2 t0.65 h[1] c[1]",
 			]
+		BOAR_PATH:
+			return ["돌진 d1 t1.10 r0.00 b0 h[1] m0.20"]
 	return []
 
 

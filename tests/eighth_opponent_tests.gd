@@ -712,6 +712,9 @@ func _cor_check_height(errs: Array[String], art: OpponentArt) -> void:
 		var opp := load("res://data/opponents/" + file) as OpponentData
 		if opp == null or opp.art == null or opp.art == art or opp.art.head == null or opp.art.legs == null or opp.art.torso == null:
 			continue
+		# 실루엣의 규칙은 사람의 것이다: 조준 표가 있는 상대(멧돼지)는 견주지 않는다.
+		if not opp.aim_table.is_empty():
+			continue
 		var height: float = _f._bare_top(opp.art, opp.art.head) + _f._foot_tip(opp.art)
 		if height < mine:
 			lower += 1

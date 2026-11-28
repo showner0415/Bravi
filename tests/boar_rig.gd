@@ -20,7 +20,9 @@ const TUSK_RIGHT := 2
 ## 엄니 끝 점: 머리 노드의 지역 좌표(머리 아래 가운데). R-2 · R-3 · R-3'가 화면 좌표로 옮겨 잰다.
 const TUSK_TIP := Vector2(0, 112)
 
-const EDGE := Color(0.14, 0.10, 0.07)
+## --write-art가 PNG를 쓰는 폴더(boar_art.tres의 경로와 같다).
+const ART_DIR := "res://assets/art/opponents/boar/"
+const EDGE :=Color(0.14, 0.10, 0.07)
 const FUR := Color(0.45, 0.33, 0.23)
 const FUR_DARK := Color(0.36, 0.27, 0.19)
 const FUR_LIGHT := Color(0.52, 0.40, 0.29)
@@ -91,22 +93,36 @@ static func _pose(arm: float, head: float, lean: float) -> PoseData:
 	return pose
 
 
+## 부위마다의 그림(파일 이름 = 열쇠 + ".png"). 빌더와 --write-art가 같은 그림을 쓴다(결정 1022).
+static func images() -> Dictionary:
+	return {
+		"torso": _torso_image(),
+		"legs": _legs_image(),
+		"head": _head_image(FUR_LIGHT, SNOUT),
+		"head_oops": _head_image(FUR, SNOUT.darkened(0.12)),
+		"head_dizzy": _head_image(Color(0.5, 0.46, 0.42), Color(0.6, 0.58, 0.54)),
+		"hat": _ribbon_image(),
+		"arm": _arm_image(),
+	}
+
+
 static func _build_art() -> OpponentArt:
+	var imgs := images()
 	var art := OpponentArt.new()
 	# 몸통: 뿌리 y -260 ~ +48(중심 -106). 다리: +45 ~ +125(중심 +85).
-	art.torso = _part(_torso_image(), Vector2(75, 260))
-	art.legs = _part(_legs_image(), Vector2(65, -45))
+	art.torso = _part(imgs["torso"], Vector2(75, 260))
+	art.legs = _part(imgs["legs"], Vector2(65, -45))
 	# 머리: 목(-330)에서 아래로 매달린다. 머리 이미지의 가운데가 목 아래 59(뿌리 -271).
 	art.neck = Vector2(0, -330)
-	art.head = _part(_head_image(FUR_LIGHT, SNOUT), Vector2(60, -4))
-	art.head_oops = _part(_head_image(FUR, SNOUT.darkened(0.12)), Vector2(60, -4))
-	art.head_dizzy = _part(_head_image(Color(0.5, 0.46, 0.42), Color(0.6, 0.58, 0.54)), Vector2(60, -4))
+	art.head = _part(imgs["head"], Vector2(60, -4))
+	art.head_oops = _part(imgs["head_oops"], Vector2(60, -4))
+	art.head_dizzy = _part(imgs["head_dizzy"], Vector2(60, -4))
 	# 리본: 머리 위 40(뿌리 -370).
 	art.hat_at = Vector2(0, -40)
-	art.hat = _part(_ribbon_image(), Vector2(45, 17))
+	art.hat = _part(imgs["hat"], Vector2(45, 17))
 	# 드는 앞다리: 가슴의 어깨에서 아래로 늘어진다. 손 · 칼 그림은 비운다(칼 없는 상대).
 	art.shoulder = Vector2(-50, -110)
-	art.arm = _part(_arm_image(), Vector2(17, 0))
+	art.arm = _part(imgs["arm"], Vector2(17, 0))
 	return art
 
 

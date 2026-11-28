@@ -28,6 +28,9 @@ const CHARGE_TIP_PX := 20.0
 const SIDE_TIP_PX := 40.0
 const SPLIT_ARM_DEG := 20.0
 const SPLIT_TIP_PX := 20.0
+## R-8(크게 치받기 대 대기 · 돌진)의 문턱(결정 1022, 값은 임시).
+const BIG_ARM_DEG := 20.0
+const BIG_LEAN_DEG := 6.0
 const ATTACK_KEYS: Array[String] = ["thrust", "cutl", "cutr", "big"]
 const DIST_NAMES := {D.FAR: "far", D.ENGAGE: "engage", D.CLOSE: "close"}
 const PART_KEYS := {
@@ -45,6 +48,8 @@ var _checked := false
 var _boar: OpponentData
 var _boar_core: DuelCore
 var _shots_dir := ""
+var _write_art := false
+var _opponent_path := ""
 var _shots: Array[Dictionary] = []
 var _shot_index := -1
 var _shot_wait := 0
@@ -58,6 +63,10 @@ func _ready() -> void:
 			_mode = arg.trim_prefix("--measure=")
 		elif arg.begins_with("--shots="):
 			_shots_dir = arg.trim_prefix("--shots=")
+		elif arg == "--write-art":
+			_write_art = true
+		elif arg.begins_with("--opponent="):
+			_opponent_path = arg.trim_prefix("--opponent=")
 	if _shots_dir != "" and DisplayServer.get_name() != "headless":
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
 	else:
@@ -91,6 +100,10 @@ func _process(_delta: float) -> void:
 	if _wait > 0:
 		_wait -= 1
 		return
+	if _write_art:
+		set_process(false)
+		get_tree().quit(_write_art_files())
+		return
 	for key in ATTACK_KEYS:
 		if not _atks.has(key):
 			set_process(false)
@@ -105,7 +118,12 @@ func _process(_delta: float) -> void:
 		return
 	if not _checked:
 		_checked = true
-		_boar = BoarRig.build()
+		_boar = BoarRig.build() if _opponent_path == "" else (load(_opponent_path) as OpponentData)
+		if _boar == null:
+			set_process(false)
+			print("RIG CHECK FAIL: cannot load opponent %s" % _opponent_path)
+			get_tree().quit(1)
+			return
 		_boar_core = _make_boar_core()
 		var problems := _check_boar()
 		if not problems.is_empty():
@@ -179,7 +197,26 @@ func _boar_attack(key: String) -> AttackData:
 			return _boar.attacks[BoarRig.TUSK_LEFT]
 		"tuskr":
 			return _boar.attacks[BoarRig.TUSK_RIGHT]
+		"big":
+			for habit in _boar.habits:
+				if habit.response != null:
+					return habit.response
 	return null
+
+
+## --write-art: 빌더의 그림 일곱을 ART_DIR에 PNG로 쓴다(결정 1022). 가져오기는 다음 단계가 한다.
+func _write_art_files() -> int:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BoarRig.ART_DIR))
+	var imgs := BoarRig.images()
+	var count := 0
+	for key: String in imgs:
+		var err := (imgs[key] as Image).save_png(ProjectSettings.globalize_path(BoarRig.ART_DIR + key + ".png"))
+		if err != OK:
+			print("ART WRITE FAIL: %s (error %d)" % [key, err])
+			return 1
+		count += 1
+	print("ART WRITTEN %d %s" % [count, BoarRig.ART_DIR])
+	return 0
 
 
 func _hold_p(key: String) -> float:
@@ -296,6 +333,22 @@ func _check_boar() -> Array[String]:
 	print("R,R-3p,%s,bad=%d" % ["PASS" if r3p_bad == 0 else "FAIL", r3p_bad])
 	if r3p_bad > 0:
 		fails.append("R-3p")
+	# R-8(--opponent일 때만): 크게 치받기(버릇의 응답)가 대기 · 돌진과 갈린다. 진행 0.25와 멈칫 모두에서 앞다리 각 차 또는 몸 기울기 차가 문턱 이상.
+	if _opponent_path != "" and _boar_attack("big") != null:
+		var r8_bad := 0
+		for dist: int in [D.ENGAGE, D.CLOSE]:
+			for mode in ["p25", "hold"]:
+				var big := _probe("big", 0.25 if mode == "p25" else _hold_p("big"), dist)
+				for other_key in ["", "charge"]:
+					var other := _probe(other_key, 0.25 if mode == "p25" else (0.0 if other_key == "" else _hold_p(other_key)), dist)
+					var da := absf(float(big["arm"]) - float(other["arm"]))
+					var dl := absf(float(big["lean"]) - float(other["lean"]))
+					var ok := da >= BIG_ARM_DEG or dl >= BIG_LEAN_DEG
+					r8_bad += 0 if ok else 1
+					print("rig,r8,%s,%s,%s,arm=%.1f,lean=%.1f,%s" % [DIST_NAMES[dist], mode, "idle" if other_key == "" else other_key, da, dl, "ok" if ok else "FAIL"])
+		print("R,R-8,%s,bad=%d" % ["PASS" if r8_bad == 0 else "FAIL", r8_bad])
+		if r8_bad > 0:
+			fails.append("R-8")
 	print("R,R-5,RUNNER,git status --porcelain scripts is judged by run_boar_rig_shots.ps1")
 	print("R,R-6,RUNNER,OpponentView warnings and SCRIPT ERROR lines are judged by run_boar_rig_shots.ps1")
 	print("R,R-7,MANUAL,main reads the -Shots frames")
