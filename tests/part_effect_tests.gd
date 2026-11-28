@@ -1,5 +1,5 @@
 extends RefCounted
-## T104~T111: 부위별 반격의 손맛(계획 R02) — 데이터와 판정 한 곳. T200~T206: 미리보기를 걷고 모든 상대에 켠 뒤(계획 R02b).
+## T104~T111: 부위별 반격의 손맛(계획 R02) — 데이터와 판정 한 곳. T200~T207: 미리보기를 걷고 모든 상대에 켠 뒤·타격 순간의 궤적(계획 R02b).
 ## T104: part_effects가 빈(또는 모든 값이 꺼진) 상대는 옛 규칙과 이벤트 줄이 한 치도 다르지 않다.
 ## 결투는 core_tests.gd의 도우미로 돌린다.
 
@@ -48,6 +48,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T204", "name": "다른 규칙과 만날 때: 헛손질·뛰어들기·단·대련·밀착·치고 빠지기(결정 905)", "fn": t204_other_rules},
 		{"id": "T205", "name": "의뢰 채점 불변을 모든 의뢰로: 봇 셋 x 씨앗 둘의 점수·설명 줄이 효과 칸을 지운 기록과 같다", "fn": t205_all_commissions},
 		{"id": "T206", "name": "아고스티노의 예외: 패리한 마지막 박 뒤에 머리가 열린다, 쥐면 닫힌다, 큰 공격은 시간 창이 없다, 바르톨로는 원본 규칙, 팔·다리는 같다, 글", "fn": t206_agostino_exception},
+		{"id": "T207", "name": "칼이 지나간 자리: 타격 뒤 0.12초 보이고 사라진다(베기·찌르기·큰 베기), 헛손질에는 서지 않는다", "fn": t207_trail},
 	]
 
 
@@ -1874,4 +1875,46 @@ func t206_agostino_exception() -> String:
 		errs.append("[6] 아고스티노의 도움말 머리 글이 옛 글이 아니다")
 	if _dodge_line(_f._drill_opp(ago, solo)) != DODGE_OLD:
 		errs.append("[6] 아고스티노의 피함 글이 옛 글이 아니다")
+	return _result(errs)
+
+
+# ================================================================ T207 칼이 지나간 자리(결정 901)
+
+func _trail_visible(duel: Node) -> bool:
+	return (duel.get_node("OpponentView/Trail") as CanvasItem).visible
+
+
+func _trail_strike(direction: int, big: bool, feint := false) -> Dictionary:
+	var atk := AttackData.new()
+	atk.direction = direction
+	atk.is_big = big
+	atk.feint = feint
+	return {"type": DuelRecord.STRIKE, "attack": atk, "height": DT.Height.MID, "braced": false}
+
+
+func t207_trail() -> String:
+	var errs: Array[String] = []
+	var duel := _spawn_duel(_cut_opp(true))
+	var view: OpponentView = duel.get_node("OpponentView")
+	var trail := view.get_node("Trail") as CanvasItem
+	if trail.visible or trail.z_index >= (view.get("_ring") as Node2D).z_index:
+		errs.append("궤적 노드가 처음부터 보이거나 고리보다 위 층이다")
+	view.on_event(_trail_strike(DT.Direction.LEFT, false))
+	duel.call("_update_views", 0.05)
+	if not _trail_visible(duel):
+		errs.append("베기 타격 뒤 궤적이 서지 않았다")
+	duel.call("_update_views", 0.1)
+	if _trail_visible(duel):
+		errs.append("0.12초 뒤에도 궤적이 남았다")
+	for case: Array in [[DT.Direction.CENTER, false], [DT.Direction.RIGHT, true]]:
+		view.on_event(_trail_strike(case[0], case[1]))
+		duel.call("_update_views", 0.01)
+		if not _trail_visible(duel):
+			errs.append("방향 %d(큰 베기 %s)의 궤적이 서지 않았다" % [case[0], case[1]])
+		duel.call("_update_views", 0.2)
+	view.on_event(_trail_strike(DT.Direction.LEFT, false, true))
+	duel.call("_update_views", 0.01)
+	if _trail_visible(duel):
+		errs.append("헛손질에 궤적이 섰다")
+	duel.free()
 	return _result(errs)

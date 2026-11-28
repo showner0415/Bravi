@@ -63,6 +63,9 @@ const SCREEN_PAD := 20.0
 ## 회수의 처음에 예비의 노랑을 지키는 시간(코어 시각).
 const YELLOW_HOLD := 0.05
 const CUE_TIME: Array[float] = [0.0, 0.16, 0.12, 0.30]
+const JITTER_TIME := 0.08
+const JITTER_BLOCK_PX := 3.0
+const JITTER_PARRY_PX := 4.0
 
 var _flash_color := Color.WHITE
 var _flash_until := -INF
@@ -120,6 +123,9 @@ var _cue_core0 := 0.0
 var _cue_clock0 := 0.0
 ## 멈칫 동안 내가 맞았을 때의 떨림(계획 H03 결정 935): 화면 x(px). update_view가 멈춘 동안에도 자리에 곧바로 놓는다.
 var _shake_x := 0.0
+## 막거나 패리한 순간의 작은 손떨림(계획 R02b 결정 901): 폭(px)과 시작 시각. 멈칫이 없는 순간이라 _clock으로 센다.
+var _jitter_px := 0.0
+var _jitter_start := -INF
 
 
 func _ready() -> void:
@@ -195,6 +201,7 @@ func _apply_hand_art() -> void:
 
 func setup() -> void:
 	_flash_until = -INF
+	_jitter_start = -INF
 	_snap = true
 	_has_contact = false
 	_last_plan = {}
@@ -286,6 +293,16 @@ func _on_strike(ev: Dictionary) -> void:
 	_cue_sx = (attack as AttackData).direction - 1 if attack is AttackData else 0
 	_cue_kind = kind
 	_cue_armed = true
+	_jitter_px = JITTER_PARRY_PX if kind == Cue.PARRY else (JITTER_BLOCK_PX if kind == Cue.BLOCK else 0.0)
+	_jitter_start = _clock
+
+
+## 막거나 패리한 순간의 손떨림: 두 번 흔들리며 0으로 잦아든다.
+func _jitter_now() -> float:
+	var age := (_clock - _jitter_start) / JITTER_TIME
+	if _jitter_px == 0.0 or age < 0.0 or age >= 1.0:
+		return 0.0
+	return _jitter_px * (1.0 - age) * sin(age * TAU * 2.0)
 
 
 func update_view(core: DuelCore, display_time: float, viewport_size: Vector2, delta: float) -> void:
@@ -342,7 +359,7 @@ func update_view(core: DuelCore, display_time: float, viewport_size: Vector2, de
 		_blade_rot = pose["blade_rot"]
 		_blade_scale = pose["blade_scale"]
 	var cue := _cue_now(core, display_time)
-	position = _pos + (cue["vec"] as Vector2) + Vector2(_shake_x, 0.0)
+	position = _pos + (cue["vec"] as Vector2) + Vector2(_shake_x + _jitter_now(), 0.0)
 	rotation = _rot
 	_sword.rotation = _blade_rot + float(cue["snap"])
 	_sword.color = color

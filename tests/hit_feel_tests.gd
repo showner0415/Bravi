@@ -308,11 +308,6 @@ func t211_stop_and_flinch() -> String:
 	view.update_view(live_core, live_core.time, 0.0)
 	_expect(errs, view.position.is_equal_approx(base + vec), "(5) 스친 직후 뿌리 = 기준 + 벡터")
 	_expect(errs, (view.get_node("StateLabel") as Control).global_position.is_equal_approx(label_before), "(6) 움찔이 상태 글자를 움직였다")
-	var tag := view.get("_forecast_tag") as Control
-	var tag_before := tag.global_position
-	var tag_was_on := tag.visible
-	view.update_view(live_core, live_core.time, 0.0)
-	_expect(errs, not (tag_was_on and tag.visible) or tag.global_position.is_equal_approx(tag_before), "(6) 움찔이 꼬리표를 움직였다")
 	view.update_view(live_core, live_core.time + 0.19, 0.0)
 	_expect(errs, view.position == view.get("_base_position"), "(5) 코어 0.18초 뒤에 기준으로 돌아오지 않았다")
 	view.start_flinch(vec, live_core.time)
@@ -446,10 +441,10 @@ func _opponent_shake(view: OpponentView, path: NodePath, home: String) -> float:
 	return ((view.get_node(path) as Node2D).position.x - float(view.get(home))) * view.scale.x
 
 
-## 읽기 층(뿌리의 자리, 상태 글자, 귀띔, 고리, 꼬리표)의 전역 자리.
+## 읽기 층(뿌리의 자리, 상태 글자, 귀띔, 고리)의 전역 자리.
 func _layer_points(view: OpponentView) -> Array[Vector2]:
 	var points: Array[Vector2] = [view.position]
-	for node_name in ["StateLabel", "StateHint", "Ring", "ForecastTag"]:
+	for node_name in ["StateLabel", "StateHint", "Ring"]:
 		points.append((view.get_node(node_name) as Node2D).global_position if view.get_node(node_name) is Node2D else (view.get_node(node_name) as Control).global_position)
 	return points
 

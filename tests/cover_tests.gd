@@ -325,29 +325,29 @@ func _t162_lunge(errs: Array[String]) -> void:
 		errs.append("[사] 가운데가 안 가려진 회수의 런지가 닿지 않는다")
 
 
-## (아) 미리보기: 같은 함수라 판정과 같다. 방향 인자가 없으면 가린 빈틈에서도 닿는다.
+## (아) 판정 함수 _verdict의 방향 인자: 가린 줄은 송곳, 열린 줄은 닿는다. 방향 인자가 없으면 가린 빈틈에서도 닿는다. 조준 미리보기는 R02b가 걷었다(결정 900).
 func _t162_forecast(errs: Array[String]) -> void:
 	var fx := load(EFFECTS_PATH) as PartEffectData
 	var mark_fx := func(o: OpponentData) -> void: o.part_effects = fx
 	var run := _to_end(_route_a(), &"hold", mark_fx)
 	var core: DuelCore = run["core"]
 	core.set_aim(R, MID)
-	if int(core.attack_forecast()["verdict"]) != DT.Forecast.SPIKE_COVERED:
-		errs.append("[아] 가린 줄 미리보기 %d (기대 송곳)" % int(core.attack_forecast()["verdict"]))
+	if _aim_verdict(core) != DT.Forecast.SPIKE_COVERED:
+		errs.append("[아] 가린 줄 판정 %d (기대 송곳)" % _aim_verdict(core))
 	core.set_aim(C, MID)
-	if int(core.attack_forecast()["verdict"]) != DT.Forecast.REACH:
-		errs.append("[아] 열린 줄 미리보기 %d (기대 닿는다)" % int(core.attack_forecast()["verdict"]))
+	if _aim_verdict(core) != DT.Forecast.REACH:
+		errs.append("[아] 열린 줄 판정 %d (기대 닿는다)" % _aim_verdict(core))
 	var plain := core._verdict(DT.Part.TORSO, false, DT.Distance.ENGAGE, DT.OpponentState.RECOVERY, core.brain.state_end, core.time + 0.1)
 	if plain != DT.Forecast.REACH:
 		errs.append("[아] 방향 인자 없는 판정 %d (기대 닿는다)" % plain)
-	# 아홉 칸 모두: 미리보기의 답과 실제 판정이 같다.
+	# 아홉 칸 모두: 판정 함수의 답과 실제 판정이 같다.
 	for direction in 3:
 		for height in 3:
 			var fresh := _new(_opp(_route_a(), mark_fx), _cfg(&"hold"))
 			_drive(fresh, _pattern_over(), LIMIT)
 			var fc: DuelCore = fresh["core"]
 			fc.set_aim(direction, height)
-			var verdict := int(fc.attack_forecast()["verdict"])
+			var verdict := _aim_verdict(fc)
 			var ev := _hit(fresh, direction, height)
 			if ev.is_empty():
 				errs.append("[아] %d·%d 판정이 나지 않았다" % [direction, height])
@@ -360,7 +360,7 @@ func _t162_forecast(errs: Array[String]) -> void:
 			elif int(ev["result"]) != DT.AttackResult.GRAZE and int(ev["result"]) != DT.AttackResult.HIT:
 				got = DT.Forecast.NO_OPENING
 			if verdict != got:
-				errs.append("[아] (%d, %d) 미리보기 %d · 실제 %d" % [direction, height, verdict, got])
+				errs.append("[아] (%d, %d) 판정 %d · 실제 %d" % [direction, height, verdict, got])
 
 
 ## (자) 칸이 빈 같은 길: 열쇠 둘이 한 번도 없고 covered_at이 -INF다.
@@ -497,3 +497,9 @@ func _check_marks(errs: Array[String], label: String, route: AttackData, want: A
 		errs.append("[타 %s] 표지가 끊기거나 어긋난 틱 %d개" % [label, gaps])
 	if hint_seen != hint:
 		errs.append("[타 %s] 빈틈의 귀띔 '%s' (기대 '%s')" % [label, hint_seen, hint])
+
+
+## 지금 조준으로 누르면(런지 아님) 판정 시각에 _verdict가 내는 답.
+func _aim_verdict(core: DuelCore) -> int:
+	return core._verdict(core.current_aim_part(), false, core.distance, core.brain.state, core.brain.state_end,
+			core.time + core.attack_windup(core.aim_direction, core.aim_height), core.aim_direction)
