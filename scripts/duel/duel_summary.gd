@@ -32,6 +32,9 @@ static func summarize(record: DuelRecord) -> Dictionary:
 	var chasing := false
 	# 송곳 가림(결정 837): 가림이 선 뒤 아직 내 공격을 만나지 않았는가.
 	var covered := false
+	# 맞받음(결정 1024): 이른 찌름 뒤 아직 그 돌진의 타격을 만나지 않았는가, 맞받은 뒤 아직 다음 예비 동작 전인가.
+	var early_open := false
+	var after_meet := false
 	for ev in record.events:
 		match ev["type"]:
 			DuelRecord.TELL_START:
@@ -40,8 +43,12 @@ static func summarize(record: DuelRecord) -> Dictionary:
 					opening = false
 				chasing = false
 				covered = false
+				early_open = false
+				after_meet = false
 				out["tells"] += 1
 				var atk := ev["attack"] as AttackData
+				if atk.meet_after > 0.0:
+					_bump(_meets_of(out), "돌진")
 				if not atk.chain.is_empty():
 					_bump(out["patterns"], atk.attack_name)
 					_bump(out["routes"], "%s %s" % [atk.attack_name, _route(atk, ev.get("heights", []))])
@@ -63,6 +70,10 @@ static func summarize(record: DuelRecord) -> Dictionary:
 					out["feints"]["속음"] += 1
 			DuelRecord.STRIKE:
 				out["strikes"][strike_keys[ev["result"]]] += 1
+				if early_open:
+					early_open = false
+					if ev["result"] == DT.StrikeResult.GRAZE or ev["result"] == DT.StrikeResult.HIT:
+						_bump(_meets_of(out), "이른 찌름 뒤 맞음")
 				last_recovery = float(ev.get("recovery", 0.0))
 				if ev.has("cover"):
 					if not out.has("covers"):
@@ -91,6 +102,15 @@ static func summarize(record: DuelRecord) -> Dictionary:
 			DuelRecord.ATTACK:
 				if ev.get("rash", false):
 					out["rash"] += 1
+					if after_meet:
+						_bump(_meets_of(out), "맞받은 뒤 섣부른 공격")
+				match ev.get("meet", &""):
+					&"hit":
+						_bump(_meets_of(out), "맞받음")
+						after_meet = true
+					&"early":
+						_bump(_meets_of(out), "이른 찌름")
+						early_open = true
 				var reached: bool = ev["result"] == DT.AttackResult.GRAZE or ev["result"] == DT.AttackResult.HIT
 				if covered:
 					if ev.get("spiked", false):
@@ -137,6 +157,13 @@ static func merge(summaries: Array) -> Dictionary:
 				out[key] = int(out.get(key, 0)) + int(s[key])
 	out["length"] = snappedf(out["length"], 0.1)
 	return out
+
+
+## 맞받음의 수를 담는 사전. 맞받을 수 있는 예비 동작이나 맞받음의 이벤트가 있는 판에서만 만든다(결정 1024).
+static func _meets_of(out: Dictionary) -> Dictionary:
+	if not out.has("meets"):
+		out["meets"] = {"돌진": 0, "맞받음": 0, "이른 찌름": 0, "이른 찌름 뒤 맞음": 0, "맞받은 뒤 섣부른 공격": 0}
+	return out["meets"]
 
 
 static func _bump(counts: Dictionary, key: String) -> void:

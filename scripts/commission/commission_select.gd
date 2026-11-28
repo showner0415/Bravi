@@ -580,10 +580,17 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 	lines.append(DuelHud.HELP_HEIGHT.trim_prefix(" · ") + DuelHud.opening_help(opponent))
 	if DuelHud.has_cover(attacks):
 		lines.append(DuelHud.HELP_COVER.trim_prefix(" · "))
+	var meet_at := -1
+	if DuelHud.has_meet(attacks):
+		meet_at = lines.size()
+		lines.append(DuelHud.HELP_MEET.trim_prefix(" · "))
 	if has_withdraw:
 		lines.append(DuelHud.HELP_WITHDRAW.trim_prefix(" · ") % Controls.help_name(&"step_forward"))
 	if has_dive:
 		lines.append(DuelHud.HELP_DIVE.trim_prefix(" · "))
+	# 막는 법은 4줄 한도다. 긴 맞받음 줄이 넘치게 하면 짧은 꼴을 쓴다(결정 1016).
+	if meet_at >= 0 and help_lines("\n".join(lines)) > HELP_LINES:
+		lines[meet_at] = DuelHud.HELP_MEET_SHORT
 	return "\n".join(lines)
 
 

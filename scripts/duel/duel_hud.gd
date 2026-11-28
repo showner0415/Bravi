@@ -22,7 +22,10 @@ const LUNGE_AIM_DODGE := "(런지: 머리는 피한다)"
 const LUNGE_AIM_SPIKE := "(런지: 송곳이 가린 줄 — 걸린다)"
 ## 송곳 가림이 있는 상대에만 붙는다(계획 053 결정 831). 연습 화면도 같은 글을 쓴다.
 const HELP_COVER := " · 쇠빛 줄과 송곳 꼭지가 선 세로줄은 빈틈에도 닿지 않는다 — 막은 뒤 다른 줄로 옮겨 쳐라(걸리면 빈틈이 닫힌다. 무너지면 풀린다)"
-const HELP_BIND := " · 밀착은 엉킴이 차면 밀려난다 — 차기 전에 먼저 물러난다(%s)"
+## 맞받음이 있는 상대에만 붙는다(계획 058b 결정 1016). 막는 법이 4줄을 넘으면 연습 화면은 짧은 꼴을 쓴다.
+const HELP_MEET := " · 과녁 틀이 선 돌진은 치기 전에 그 칸을 찌르면 맞받는다 — 틀이 점선이면 이르고(막힐 뿐이다) 틀이 사라지면 늦었다. 쥐고 막으면 틈이 없다. 다른 공격은 예비 동작 중에 치지 마라"
+const HELP_MEET_SHORT := "과녁 틀이 선 돌진은 치기 전에 그 칸을 찔러 맞받는다(점선이면 이르다)"
+const HELP_BIND := " ·밀착은 엉킴이 차면 밀려난다 — 차기 전에 먼저 물러난다(%s)"
 ## 패턴의 막는 법(결정 377). 연습 화면도 같은 글을 쓴다.
 const HELP_CHAIN := " · 이어 치기는 번호 차례대로 막기를 옮긴다(누른 채 옮기면 막고, 박자마다 새로 누르면 패리)"
 const HELP_SWEEP := " · 휩쓸기는 막기를 쥔 채 점을 따라 끈다(떼면 뚫리고 패리는 없다)"
@@ -160,6 +163,8 @@ static func help_text(opponent: OpponentData, p_day_mode := false, has_hat := fa
 		text += HELP_WITHDRAW % Controls.help_name(&"step_forward")
 	if has_cover(opponent.attacks):
 		text += HELP_COVER
+	if has_meet(opponent.attacks):
+		text += HELP_MEET
 	if opponent.part_effects != null:
 		text += HELP_PART
 	if opponent.close_hit_posture_loss > 1:
@@ -210,14 +215,38 @@ static func has_cover(attacks: Array) -> bool:
 	return false
 
 
+## 공격 목록의 뿌리나 변주에 맞받음의 길이 있는가(결정 1016). has_cover의 꼴이다.
+static func has_meet(attacks: Array) -> bool:
+	for atk: AttackData in attacks:
+		if atk.meet_after > 0.0:
+			return true
+		for variant in atk.variants:
+			if variant is AttackData and (variant as AttackData).meet_after > 0.0:
+				return true
+	return false
+
+
 ## 이 판에서 노릴 수 있는 부위 가운데 스치면 2칸 이상 깎이는 것. {칸 수: [부위 이름, …]}
+## 상대의 aim_table이 9칸이면 그 표(와 모자 갈래)가 내는 부위만 본다(결정 1023). 비면 사람의 표다.
 static func heavy_parts(opponent: OpponentData, has_hat := false) -> Dictionary:
 	var out := {}
 	var order := [DuelTypes.Part.HEAD, DuelTypes.Part.HAT, DuelTypes.Part.TORSO,
 		DuelTypes.Part.SWORD_ARM, DuelTypes.Part.SWORD_HAND, DuelTypes.Part.LEGS]
+	var table := opponent.aim_table
+	var reachable: Array[int] = []
+	if table.size() == 9:
+		for cell in 9:
+			var aimed: int = table[cell]
+			if has_hat and floori(cell / 3.0) == DuelTypes.Height.HIGH and cell % 3 != 0:
+				aimed = DuelTypes.Part.HAT
+			if not reachable.has(aimed):
+				reachable.append(aimed)
 	for part: int in order:
+		if table.size() == 9:
+			if not reachable.has(part):
+				continue
 		# 모자를 쓴 판에서는 칼 든 손을, 모자 없는 판에서는 모자를 노릴 수 없다.
-		if part == (DuelTypes.Part.SWORD_HAND if has_hat else DuelTypes.Part.HAT):
+		elif part == (DuelTypes.Part.SWORD_HAND if has_hat else DuelTypes.Part.HAT):
 			continue
 		var cells := opponent.graze_cells(part)
 		if cells >= 2:
@@ -792,6 +821,8 @@ func _describe(ev: Dictionary) -> String:
 				DT.AttackResult.BLOCKED:
 					if ev.get("spiked", false):
 						return "송곳에 걸렸다 — 가린 줄(빈틈이 닫혔다)"
+					if ev.get("meet", &"") == &"early":
+						return "이른 찌름 — 막혔다(대가 없음)"
 					if ev["dodged"]:
 						return HEAD_DODGE_BIG if _head_big_only else HEAD_DODGE_PARRY
 					if ev.get("lunge", false) and ev["rash"]:
@@ -803,6 +834,8 @@ func _describe(ev: Dictionary) -> String:
 						return "섣부른 공격 — 빈틈이 아니다"
 					return "닿지 않음 — %s" % part
 				DT.AttackResult.GRAZE:
+					if ev.get("meet", &"") == &"hit":
+						return "맞받았다 — 돌진이 끊겼다(%s)" % part
 					var after := ""
 					match ev.get("effect", &""):
 						&"arm_slow":

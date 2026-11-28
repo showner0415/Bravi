@@ -23,14 +23,16 @@ const FEINT := &"feint"
 ## 패턴의 다음 타격(걸음)이 시작됨. attack(걸음), root(뿌리), index(1부터), count(패턴의 타격 수), strike_time, duration, height.
 ## TELL_START는 뿌리에만 낸다(가방을 TELL_START로 세는 테스트가 있다. 결정 376).
 const PATTERN_STEP := &"pattern_step"
-## 플레이어 공격 시작. direction, height, part, judge_time, rash(섣부른 공격인가), lunge(런지인가)
+## 플레이어 공격 시작. direction, height, part, judge_time, rash(섣부른 공격인가), lunge(런지인가),
+## meet(맞받음의 창에서 눌렀을 때만: &"early" 이르다 / &"live" 창 안. 결정 1015)
 const ATTACK_START := &"attack_start"
 ## 플레이어 공격 판정. result(AttackResult), direction, height, part, distance(판정 시각의 간격),
 ## pressed_distance(누른 순간의 간격), opponent_posture, opponent_state(판정 직후), rash, posture_gain(섣부른 공격으로 상대가 되찾은 칸 수),
 ## cells(이 공격으로 실제로 깎인 상대 자세 칸 수. 스침이 아니면 0),
 ## dodged(머리를 노렸는데 상대가 피했는가. 피했으면 result는 BLOCKED다),
 ## lunge(런지인가. 런지는 멀리에서 눌러 교전에 닿으며 판정한다: pressed_distance는 멀리, distance는 교전이다),
-## spiked(송곳에 걸렸는가. 걸린 공격에만 붙는다. result는 BLOCKED이고 빈틈이 닫힌다. 결정 828)
+## spiked(송곳에 걸렸는가. 걸린 공격에만 붙는다. result는 BLOCKED이고 빈틈이 닫힌다. 결정 828),
+## meet(맞받음에만 붙는다: &"hit" 맞받았다(스침이고 상대의 예비 동작이 끊긴다) / &"early" 이른 찌름이 막혔다(대가 없음). 결정 1015)
 const ATTACK := &"attack"
 ## 간격 변경. distance, by("player"/"opponent"/"bind" — bind는 엉킴으로 밀려난 것, "withdraw"는 치고 빠지기)
 const DISTANCE := &"distance"

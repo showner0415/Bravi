@@ -12,6 +12,7 @@ extends SceneTree
 ## 헛손질(bite): --bite=<확률> 속는 봇 — 헛손질마다 그 확률로 그 칸을 막는다(안 주면 속지 않는다). 준 줄에는 ",bite=.."가 붙고, 헛손질이 있는 상대는 "feint," 줄이 하나 더 나온다(계획 044 결정 677).
 ## 받아 주기(patient): --patient 조건의 게이지가 100이 될 때까지 받아치지 않는 봇, --finisher=arm 칼 든 팔 중단 / head 가운데 위(계획 048 결정 778). patient를 준 줄에는 ",patient"가 붙고, 받아 주기 의뢰에는 "hold," 줄이 하나 더 선다.
 ## 따라붙기(chase): --chase=<확률> 상대가 치고 빠진 빈틈마다 그 확률로 막기를 떼고 걸어 들어가 친다(안 주면 늘 따라붙는다, 1과 같다). 준 줄에는 ",chase=.."가 붙고, 빠지는 상대는 "withdraw," 줄이 하나 더 나온다(계획 045 결정 708).
+## 맞받음(meet): --meet=off|start|mid 돌진의 창을 맞받는 봇(start 창의 시작, mid 창의 가운데, 안 주면 off — 옛 줄 그대로), --meet-jitter=<초> 그 시각 둘레 ± 고르게, --meet-follow 맞받은 뒤 같은 칸을 한 번 더 누르는 손(계획 058b 결정 1024). 준 줄에는 ",meet=mid,mjit=0.25"(와 ",mfollow")가 붙고, 맞받을 수 있는 상대는 "meet," 줄이 하나 더 나온다.
 ## 줄: "stat,<상대>,<9칸|가로만>,<counter>,..." 하나가 설정 하나. 판정이 아니라 견줄 수다(통과 기준은 줄이 다 나오는 것뿐).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -39,6 +40,12 @@ var _patient := false
 ## 송곳 가림(계획 053 결정 837): last면 받아치는 조준이 막은 타격의 칸 그대로(counter를 덮는다), spike는 가림을 읽지 않을 확률.
 var _aim_last := false
 var _spike := 0.0
+## 맞받음(계획 058b 결정 1024): off가 아니면 봇이 meet_fn을 가진다. 흔들림은 맞받을 수 있는 예비에서만 뽑는다.
+var _meet_mode := "off"
+var _meet_jitter := 0.0
+var _meet_follow := false
+## 사람의 표에 없는 부위를 가운데로 친다는 INFO를 한 번만 낸다(결정 1023).
+var _table_noted := false
 ## 받아 주기 의뢰의 판 합: 받아냄을 채운 판, 채운 시각의 합, 먼저 댄 칼의 합(계획 048). 설정마다 비운다.
 var _hold_reached := 0
 var _hold_time_sum := 0.0
@@ -116,6 +123,12 @@ func _initialize() -> void:
 			_aim_last = arg.trim_prefix("--aim=") == "last"
 		elif arg.begins_with("--spike="):
 			_spike = float(arg.trim_prefix("--spike="))
+		elif arg.begins_with("--meet="):
+			_meet_mode = arg.trim_prefix("--meet=")
+		elif arg.begins_with("--meet-jitter="):
+			_meet_jitter = float(arg.trim_prefix("--meet-jitter="))
+		elif arg == "--meet-follow":
+			_meet_follow = true
 		elif arg == "--nine":
 			nine_only = true
 		elif arg.begins_with("--opponent="):
@@ -179,6 +192,10 @@ func _initialize() -> void:
 				guard_tag += ",aim=last"
 			if _spike > 0.0:
 				guard_tag += ",spike=%.2f" % _spike
+			if _meet_mode != "off":
+				guard_tag += ",meet=%s,mjit=%.2f" % [_meet_mode, _meet_jitter]
+			if _meet_follow:
+				guard_tag += ",mfollow"
 			var variants: Array = [["9칸", opponent]] if DuelHud.uses_heights(opponent) else []
 			if not nine_only or variants.is_empty():
 				variants.append(["가로만", opponent.flat()])
@@ -294,6 +311,21 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		spike_rng.seed = 5000 + seed_value
 		cfg["cover_read_fn"] = func(_ev: Dictionary) -> bool:
 			return spike_rng.randf() >= _spike
+	if _meet_mode == "start" or _meet_mode == "mid":
+		# 흔들림의 난수는 맞받을 수 있는 예비에서만 뽑고 다른 난수와 따로 둔다(결정 1024).
+		var meet_rng := RandomNumberGenerator.new()
+		meet_rng.seed = 6000 + seed_value
+		cfg["meet_fn"] = func(ev: Dictionary) -> Variant:
+			var atk := ev["attack"] as AttackData
+			var height := int(ev.get("height", -1))
+			var opens := float(ev["t"]) + atk.meet_after
+			var closes := float(ev["strike_time"]) - core.attack_windup(atk.direction, height if height >= 0 else DT.Height.MID)
+			var at := opens if _meet_mode == "start" else (opens + closes) * 0.5
+			if _meet_jitter > 0.0:
+				at += _meet_jitter * (meet_rng.randf() * 2.0 - 1.0)
+			return at
+	if _meet_follow:
+		cfg["meet_follow"] = true
 	var bot := Bot.new(core, cfg)
 	while not core.ended and core.time < HARD_STOP:
 		core.tick(DELTA)
@@ -402,6 +434,13 @@ func _print(name: String, kind: String, opening: String, counter: String, delay:
 		print("withdraw,%s,%s,opening=%s%s | 판당 빠짐 %.2f · 열린 빠짐 %.2f · 따라붙어 닿음 %.2f | 닿은 몫 %.2f" % [
 			name, kind, opening, guard_tag, int(wd["빠짐"]) / runs, int(wd["열린 빠짐"]) / runs, int(wd["따라붙어 닿음"]) / runs,
 			float(int(wd["따라붙어 닿음"])) / maxf(1.0, int(wd["열린 빠짐"]))])
+	# 맞받을 수 있는 예비 동작이 있는 판에서만 한 줄 더한다(결정 1024). 맞받은 몫 = 맞받음 ÷ 돌진.
+	if m.has("meets"):
+		var mt: Dictionary = m["meets"]
+		print("meet,%s,%s,opening=%s%s | 판당 돌진 %.2f · 맞받음 %.2f · 이른 찌름 %.2f · 이른 찌름 뒤 맞음 %.2f · 맞받은 뒤 섣부른 공격 %.2f | 맞받은 몫 %.2f" % [
+			name, kind, opening, guard_tag, int(mt["돌진"]) / runs, int(mt["맞받음"]) / runs, int(mt["이른 찌름"]) / runs,
+			int(mt["이른 찌름 뒤 맞음"]) / runs, int(mt["맞받은 뒤 섣부른 공격"]) / runs,
+			float(int(mt["맞받음"])) / maxf(1.0, int(mt["돌진"]))])
 	# 송곳 가림이 선 판이 있을 때만 한 줄 더한다(결정 837). 닿은 몫 = 비껴 닿음 ÷ 가림, 걸린 몫 = 걸림 ÷ 가림.
 	if m.has("covers"):
 		var cv: Dictionary = m["covers"]
@@ -451,8 +490,12 @@ func _print_parts(name: String, kind: String, opening: String, miss: float, tag:
 ## 상대의 칼 든 팔이 있는 쪽(그 방향 중단이 칼 든 팔이다).
 func _direction_of(opponent: OpponentData, part: int) -> int:
 	for direction in 3:
-		if DuelCore.aim_part(direction, DT.Height.MID, opponent.sword_side, false) == part:
+		if DuelCore.aim_part(direction, DT.Height.MID, opponent.sword_side, false, opponent.aim_table) == part:
 			return direction
+	# 표가 있는 상대의 중단 줄에 그 부위가 없으면 가운데로 친다(결정 1023). 사람의 표는 늘 찾는다.
+	if opponent.aim_table.size() == 9 and not _table_noted:
+		_table_noted = true
+		print("INFO,aim_table 중단 줄에 부위 %d가 없어 가운데 중단으로 친다" % part)
 	return DT.Direction.CENTER
 
 

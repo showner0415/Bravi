@@ -56,6 +56,7 @@ var _pause_drift := 0.0
 var _swallowed_attacks := 0
 
 var _cover_marks: CoverMarks
+var _meet_marks: MeetMarks
 var _fx: FeelFx
 ## 결과 패널 늦춤(결정 943): 엔진의 걸음에서 끝난 tick에 멈칫이 서 있으면 멈칫 뒤 이만큼의 tick을 더 기다린다.
 const RESULT_DELAY_TICKS := 21
@@ -105,6 +106,11 @@ func _ready() -> void:
 	_cover_marks.name = "CoverMarks"
 	add_child(_cover_marks)
 	move_child(_cover_marks, _opponent_view.get_index() + 1)
+	# 맞받음의 과녁 틀은 CoverMarks 바로 뒤에 선다. T165 ④가 CoverMarks가 OpponentView 바로 뒤이기를 요구한다(결정 1016).
+	_meet_marks = MeetMarks.new()
+	_meet_marks.name = "MeetMarks"
+	add_child(_meet_marks)
+	move_child(_meet_marks, _cover_marks.get_index() + 1)
 	_fx = FeelFx.new()
 	_fx.name = "FeelFx"
 	add_child(_fx)
@@ -438,6 +444,9 @@ func _update_views(delta: float) -> void:
 	if _cover_marks != null:
 		_cover_marks.core = core
 		_cover_marks.queue_redraw()
+	if _meet_marks != null:
+		_meet_marks.core = core
+		_meet_marks.queue_redraw()
 	queue_redraw()
 
 

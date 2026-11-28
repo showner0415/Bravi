@@ -354,6 +354,9 @@ func on_event(ev: Dictionary) -> void:
 			if ev.get("spiked", false):
 				_deflect_text = "송곳에 걸렸다"
 				_deflect_until = _clock + DEFLECT_TEXT_TIME
+			elif ev.get("meet", &"") == &"hit":
+				_deflect_text = "맞받았다"
+				_deflect_until = _clock + DEFLECT_TEXT_TIME
 			elif result == DT.AttackResult.BLOCKED and ev.get("rash", false):
 				_deflect_text = "받아넘김"
 				if ev.get("posture_gain", 0) > 0:
@@ -589,6 +592,12 @@ static func tell_texts(core: DuelCore, dive_from_close: bool) -> PackedStringArr
 	if brain.pattern_slowed:
 		text += " (둔함)"
 	var hints := PackedStringArray()
+	# 맞받음의 귀띔(결정 1016): 이른 찌름의 예비·회수 동안은 "이르다"가 앞선다. 칸이 없으면 둘 다 서지 않는다.
+	var attack_state := core.player_state
+	if core.attack_meet == DuelCore.MEET_EARLY and (attack_state == DT.PlayerState.WINDUP or attack_state == DT.PlayerState.RECOVER):
+		hints.append("이르다")
+	elif core.meet_window() == DuelCore.MEET_LIVE:
+		hints.append("찔러 맞받아라")
 	# 데이터의 세는 말은 귀띔의 맨 앞이고 패턴 내내 같은 글이다(결정 633).
 	if brain.pattern_root != null and brain.pattern_root.tell_hint != "":
 		hints.append(brain.pattern_root.tell_hint)

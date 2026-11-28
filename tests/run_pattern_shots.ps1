@@ -10,7 +10,8 @@
 # Runs tests/pattern_shots.tscn: every day-opponent pattern, every route (base and variants), three distances.
 # Prints "shot," lines (what was posed) and "overlap," lines (a numbered ring over a HUD panel or label).
 # Also prints "view," (opponent view y and scale per shot) and "label," (ring vs state label overlap) lines: recorded numbers, never judged.
-# Judges the run: exit code 0, one "PATTERN SHOTS OK <n>" line, no ERROR lines. Overlaps are reported, not judged.
+# Routes with a meet window (plan 058b) also get "-early" and "-hit" shots and "meet," lines; the runner judges the state each line reports.
+# Judges the run: exit code 0, one "PATTERN SHOTS OK <n>" line, no ERROR lines, no hint overlaps, no wrong meet states. Overlaps are reported, not judged.
 param(
 	[switch]$SkipImport,
 	[string]$Godot,
@@ -62,12 +63,25 @@ $overlaps = @($out | Where-Object { $_ -match '^overlap,' })
 # hint, lines: StateHint box vs ring boxes; any nonzero area is a FAIL (plan 041b decision 627).
 $hints = @($out | Where-Object { $_ -match '^hint,' })
 $badHints = @($hints | Where-Object { ($_ -split ',')[3] -ne '0' })
+# meet, lines (plan 058b decision 1029): meet,<shot>,<dir>,<height>,<early|live|none>. A -early shot must read early, a -hit shot none,
+# an engage/close shot live. Far shots are not judged (the opponent may approach before its tell).
+$meets = @($out | Where-Object { $_ -match '^meet,' })
+$badMeets = @($meets | Where-Object {
+	$cols = $_ -split ','
+	$shot = $cols[1]
+	$state = $cols[4]
+	if ($shot -match '-early$') { $state -ne 'early' }
+	elseif ($shot -match '-hit$') { $state -ne 'none' }
+	elseif ($shot -match '-far$') { $false }
+	else { $state -ne 'live' }
+})
 
 $reasons = @()
 if ($runExit -ne 0) { $reasons += "exit code $runExit" }
 if ($ok.Count -ne 1) { $reasons += 'no "PATTERN SHOTS OK" line' }
 if ($errors.Count -gt 0) { $reasons += "error lines $($errors.Count)" }
 if ($badHints.Count -gt 0) { $reasons += "hint overlap lines $($badHints.Count)" }
+if ($badMeets.Count -gt 0) { $reasons += "meet state lines $($badMeets.Count)" }
 
 Write-Output ''
 if ($reasons.Count -eq 0) {

@@ -220,12 +220,12 @@ func _outcome(ev: Dictionary) -> String:
 func _aim_for(core: DuelCore, part: int) -> Array:
 	# 몸통은 가운데 찌르기를 먼저 고른다(반대쪽 베기보다 예비가 짧은 쪽).
 	for direction in [DT.Direction.CENTER, DT.Direction.LEFT, DT.Direction.RIGHT]:
-		if DuelCore.aim_part(direction, DT.Height.MID, core.opponent_data.sword_side, core.opponent_has_hat) == part:
+		if DuelCore.aim_part(direction, DT.Height.MID, core.opponent_data.sword_side, core.opponent_has_hat, core.opponent_data.aim_table) == part:
 			return [direction, DT.Height.MID]
 	# 다리처럼 중단에 없는 부위는 다른 높이에서 찾는다.
 	for height in [DT.Height.LOW, DT.Height.HIGH]:
 		for direction in [DT.Direction.CENTER, DT.Direction.LEFT, DT.Direction.RIGHT]:
-			if DuelCore.aim_part(direction, height, core.opponent_data.sword_side, core.opponent_has_hat) == part:
+			if DuelCore.aim_part(direction, height, core.opponent_data.sword_side, core.opponent_has_hat, core.opponent_data.aim_table) == part:
 				return [direction, height]
 	return [DT.Direction.CENTER, DT.Height.MID]
 
