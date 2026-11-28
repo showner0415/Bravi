@@ -94,6 +94,8 @@ func _ready() -> void:
 		["counter-washer-hand", _counter_washer_hand], ["select-posture", _select_posture],
 		["counter-swarm-customs", _counter_swarm_customs], ["counter-spice-armband", _counter_spice_armband], ["counter-customs-boots", _counter_customs_boots],
 		["counter-dance-beat", _counter_dance_beat], ["counter-bet-falls", _counter_bet_falls], ["counter-noble-ledger", _counter_noble_ledger],
+		["counter-injury-risk", _counter_injury_risk], ["counter-injury-spared", _counter_injury_spared], ["settle-injury-cut", _settle_injury_cut],
+		["settle-injury-closed", _settle_injury_closed], ["counter-after-injury", _counter_after_injury], ["closing-injury", _closing_injury],
 	]
 	_next()
 
@@ -792,3 +794,66 @@ func _counter_bet_falls() -> String:
 
 func _counter_noble_ledger() -> String:
 	return _counter_sequel(NOBLE_LEDGER_PATH, 14, [], "카운터: 14일차 — 젊은 백작 레안드로의 앙갚음(칼 든 손, 궂은일, 세라피나 5단)")
+
+
+## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.
+func _real_first_day() -> DayState:
+	return DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH),
+		load(Session.SCHEDULE_PATH), load(Session.REPUTATION_PATH))
+
+
+func _five_for_injury() -> Array[Commission]:
+	var list_of: Array[Commission] = [_scored(FEATHER_PATH, 45, 25, 60), load(USURER_PATH), load(POOR_PATH), load(COURT_PATH), load(NOBLE_PATH)]
+	return list_of
+
+
+func _counter_injury_risk() -> String:
+	_screen(Session.COUNTER_PATH, _real_first_day())
+	return "카운터: 실제 1일차의 첫 카운터(문밖 2 · 남은 결투 3) — 대가의 줄과 돌려보내기의 줄이 함께"
+
+
+func _counter_injury_spared() -> String:
+	var list_of: Array[Commission] = [load("res://data/commissions/throw_match.tres"), load(FEATHER_PATH), load("res://data/commissions/first_blood.tres")]
+	_screen(Session.COUNTER_PATH, _new_day(list_of))
+	return "카운터: 져 달라는 의뢰가 첫 손님인 손님 셋의 날 — 줄지 않는다는 줄"
+
+
+func _settle_injury_cut() -> String:
+	var list_of: Array[Commission] = [_scored(FEATHER_PATH, 45, 25, 60), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(list_of)
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED))
+	_screen(Session.SETTLEMENT_PATH, day)
+	return "정산: 손님 셋의 날 첫 판에서 다침 — 꼬리와 분모 1/2"
+
+
+func _settle_injury_closed() -> String:
+	var day := _real_first_day()
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.CONDITION))
+	day.proceed()
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED))
+	_screen(Session.SETTLEMENT_PATH, day)
+	return "정산: 실제 1일차의 둘째 판(깃털)에서 다침 — 문밖의 손님 1명은 돌아간다"
+
+
+func _counter_after_injury() -> String:
+	var day := _new_day(_five_for_injury())
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED))
+	day.proceed()
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 손님 다섯의 날 첫 판에서 다친 뒤 — InjuryNote와 오늘 남은 결투 1"
+
+
+func _closing_injury() -> String:
+	var day := _new_day(_five_for_injury())
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED))
+	day.proceed()
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.CONDITION))
+	day.proceed()
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점: 다쳐서 결투가 줄어 못 만난 손님 3명"

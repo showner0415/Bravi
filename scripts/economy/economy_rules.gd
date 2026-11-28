@@ -42,3 +42,14 @@ func haggle_chance_for(gap: int) -> int:
 		return 100 if gap >= 0 else 0
 	var slot := gap if gap >= 0 else -gap - 1
 	return clampi(table[mini(slot, table.size() - 1)], 0, 100)
+
+
+## 다친 판이 그날 남은 결투에서 빼는 수, 1일차부터(계획 R03 결정 1206). 표가 끝나면 마지막 값, 비면 0 = 꺼짐.
+@export var injury_duel_cost_by_day := PackedInt32Array()
+
+
+func injury_duel_cost_for(day_number: int) -> int:
+	if injury_duel_cost_by_day.is_empty():
+		return 0
+	var slot := clampi(day_number - 1, 0, injury_duel_cost_by_day.size() - 1)
+	return maxi(injury_duel_cost_by_day[slot], 0)

@@ -10,6 +10,8 @@ const REACTION_PARTIAL := "부탁드린 대로는 아니었지만, 애써 주신
 const REACTION_GOOD := "거의 부탁드린 그대로였어요. 고맙습니다, 조금 더 얹었어요."
 const REACTION_PERFECT := "부탁드린 그대로예요! 더 바랄 게 없네요. 넉넉히 넣었으니 받아 주세요."
 const MISSED_NOTE := "오늘은 더 싸울 수 없다 — 문밖의 손님 %d명은 돌아간다"
+const MISSED_NOTE_INJURED := "다쳐서 오늘은 더 싸울 수 없다 — 문밖의 손님 %d명은 돌아간다"
+const INJURY_TAIL := " · 오늘 결투가 하나 준다"
 # 전액 기준치의 한 줄. 기준치가 100보다 작을 때만 낸다. T33이 이 화면에서 찾는 낱말은 쓰지 않는다.
 const FULL_PAY_MET := "기준치 %d 이상 — 보수를 전부 받는다"
 const FULL_PAY_MET_BASE_ONLY := "기준치 %d 이상 — 기본 보수를 전부 받는다"
@@ -71,7 +73,7 @@ func _build(result: Dictionary) -> void:
 	Ui.add_header_rule(self)
 	var header := Ui.add_title(self, "%d일차 · 오늘의 결투 %d/%d 정산" % [
 		day.day_number, day.results.size(),
-		mini(rules.duels_per_day, day.results.size() + day.waiting_count())], 28)
+		mini(day.duel_limit(), day.results.size() + day.waiting_count())], 28)
 	header.name = "Header"
 	header.position = Vector2(32, 14)
 
@@ -125,7 +127,11 @@ func _build(result: Dictionary) -> void:
 	Ui.add_ledger_row(ledger, "Total", "받은 돈", "%d" % shown_total, 28, true)
 	Ui.add_ledger_row(ledger, "Money", "소지금", "%d" % day.money, 20, false, Ui.DIM)
 	if result["injured"]:
-		Ui.add_wrapped(ledger, "유효타를 맞았다 — 치료비 %d (가게를 닫을 때 낸다)" % result["medical_fee"], 18, Ui.ACCENT)
+		var injury_text: String = "유효타를 맞았다 — 치료비 %d (가게를 닫을 때 낸다)" % result["medical_fee"]
+		# 손님 하나를 실제로 못 만나게 될 때만 잇고 줄은 늘리지 않는다(계획 R03 결정 1208).
+		if int(result.get("duel_cost", 0)) > 0 and day.waiting_count() > day.duels_left():
+			injury_text += INJURY_TAIL
+		Ui.add_wrapped(ledger, injury_text, 18, Ui.ACCENT)
 
 	# 평판 줄: 장부 패널과 버튼 사이. 결과에 평판이 없으면(평판이 없는 하루) 만들지 않는다.
 	if result.has("reputation_before") and day.has_reputation():
@@ -142,7 +148,7 @@ func _build(result: Dictionary) -> void:
 
 	if day.duels_left() <= 0 and day.waiting_count() > 0:
 		# 결투 수가 찼는데 손님이 남았다. 그 손님들은 만나지 못한다.
-		var missed := Ui.add_wrapped(self, MISSED_NOTE % day.waiting_count(), 18, Ui.ON_WOOD)
+		var missed := Ui.add_wrapped(self, (MISSED_NOTE_INJURED if int(result.get("duel_cost", 0)) > 0 else MISSED_NOTE) % day.waiting_count(), 18, Ui.ON_WOOD)
 		missed.name = "MissedNote"
 		missed.position = Vector2(410, 604)
 		missed.size = Vector2(460, 52)

@@ -2,7 +2,7 @@ extends Node
 ## 하루 통째 스모크. 씬으로 실행한다(tests/run_smoke.ps1). 실제 씬 전환과 오토로드 GameSession을 지난다(--script 러너에도 오토로드는 뜬다 — 2026-11-20 playtester 확인).
 ## 실행: powershell -ExecutionPolicy Bypass -File tests/run_smoke.ps1
 ##
-## 처음 화면 → 1일차(오는 손님을 전부 맡는다) → 폐점(업그레이드를 전부 산다)
+## 처음 화면 → 1일차(오는 손님을 맡는다. 다치면 결투가 줄어 일찍 닫힌다 — 계획 R03) → 폐점(업그레이드를 전부 산다)
 ## → 2일차(첫 손님을 돌려보내고, 둘째를 맡고, 나머지를 돌려보낸다) → 폐점 → 3일차 첫 카운터
 ## → 빠져나오는 길과 연습 경로까지 실제 씬 전환을 지난다.
 ## 테스트(T28~T39)는 화면에 day를 직접 넣으므로, GameSession의 하루 시작·씬 이동·목록과 일정의 로드,
@@ -40,6 +40,8 @@ func _start() -> void:
 class Driver extends Node:
 	const Bot := preload("res://tests/duel_bots.gd")
 	const Session := preload("res://scripts/game_session.gd")
+	const Counter := preload("res://scripts/commission/counter.gd")
+	const Settlement := preload("res://scripts/economy/settlement.gd")
 
 	const TITLE := "res://scenes/ui/title.tscn"
 	const COUNTER := "res://scenes/counter/counter.tscn"
@@ -68,8 +70,15 @@ class Driver extends Node:
 	## 2일차의 결투 수(1일차 폐점에서 목록을 전부 산 뒤의 값)와 손님 수(1일차 폐점에서 정해진다).
 	var _duels2 := 0
 	var _guests2 := 0
-	## 1일차에 치르는 결투의 수(손님 수와 결투 수 가운데 작은 쪽).
+	## 1일차에 치른 결투의 수. 정산마다 따로 세어 쌓는다(부상이 결투를 줄이므로 미리 박지 않는다 — 계획 R03).
 	var _day1_duels := 0
+	## 오늘(지금 걷는 하루)을 스모크가 따로 센 값: 규칙의 날, 손님 수, 남은 결투, 가져간 결투, 지나간 손님 수(지금 손님의 순번), 부상 수.
+	var _today_day := 1
+	var _today_guests := 0
+	var _today_left := 0
+	var _today_lost := 0
+	var _today_pos := 0
+	var _today_injuries := 0
 
 	var _frames := 0
 	var _visited := 0
@@ -142,18 +151,18 @@ class Driver extends Node:
 		var guests1 := _guests_on(day1, _reputation.clamp_value(_reputation.start) if _has_reputation() else 0, _rules.duels_per_day)
 		# 2일차의 결투 수는 1일차 폐점에서 목록을 전부 산 뒤의 적용된 규칙에서 읽는다.
 		_duels2 = (UpgradeData.applied(_rules, UpgradeData.Target.ECONOMY, _upgrades) as EconomyRules).duels_per_day
-		_day1_duels = mini(guests1, _rules.duels_per_day)
+		_today_day = 1
+		_today_guests = guests1
+		_today_left = _rules.duels_per_day
 		print("DAY SMOKE 일정 %d일, 1일차 손님 %d, 2일차 목록 %d(기준 %d), 결투 수 %d/%d(2일차), 평판 %s" % [
 			_schedule.days.size() if _schedule != null else 0, guests1, day2.commissions.size(), day2.base_guests,
 			_rules.duels_per_day, _duels2, "켜짐" if _has_reputation() else "꺼짐"])
 
 		_add(TITLE, &"title_open")
-		# 1일차: 오는 손님을 전부 맡는다. 결투 수가 먼저 차면 거기서 폐점이다.
-		for i in _day1_duels:
-			_add(COUNTER, &"counter_accept", {"shot": "counter_day1_first" if i == 0 else "counter"})
-			_add(DUEL, &"duel", {"bot": i == 0})
-			_add(SETTLEMENT, &"settlement")
-		_add(CLOSING, &"closing_buy_all")
+		# 1일차: 오는 손님을 맡는다. 다음 걸음은 정산마다 따로 센 값으로 붙인다(_account_settlement) — 다치면 결투가 줄어 길이가 달라진다.
+		_add(COUNTER, &"counter_accept", {"shot": "counter_day1_first"})
+		_add(DUEL, &"duel", {"bot": true})
+		_add(SETTLEMENT, &"settlement", {"day1": true})
 		# 2일차부터는 1일차 폐점에서 붙인다(_plan_rest).
 		return true
 
@@ -176,6 +185,12 @@ class Driver extends Node:
 			return false
 		_guests2 = guests2
 		var duels2 := _duels2
+		_today_day = 2
+		_today_guests = guests2
+		_today_left = duels2
+		_today_lost = 0
+		_today_pos = 0
+		_today_injuries = 0
 		if _has_reputation():
 			print("DAY SMOKE 1일차 뒤 평판 %d(별 %d), 2일차 손님 %d (기준 %d, 목록 %d)" % [
 				day.reputation, day.reputation_stars(), guests2, day2.base_guests, day2.commissions.size()])
@@ -185,8 +200,8 @@ class Driver extends Node:
 		var reason := ""
 		if guests2 < 3:
 			reason = "2일차 손님 %d명 (셋 이상이어야 한다)" % guests2
-		elif duels2 < 2:
-			reason = "2일차 결투 수 %d (둘 이상이어야 한다)" % duels2
+		elif duels2 < 3:
+			reason = "2일차 결투 수 %d (다친 뒤에도 남으려면 셋 이상이어야 한다)" % duels2
 		if reason == "":
 			# 2일차: 첫 손님을 돌려보내고, 둘째를 맡고, 나머지를 전부 돌려보낸다.
 			_add(COUNTER, &"counter_decline", {"first": true, "shot": "counter_day2_first"})
@@ -202,9 +217,7 @@ class Driver extends Node:
 			print("DAY SMOKE 돌려보내기 구간 건너뜀: %s" % reason)
 			_add(COUNTER, &"counter_accept", {"day2_first": true, "shot": "counter_day2_first"})
 			_add(DUEL, &"duel", {"day2": true})
-			_add(SETTLEMENT, &"settlement", {"day2": true})
-			# DayState.has_next_commission()과 같은 답이다.
-			_add(COUNTER if guests2 >= 2 and duels2 >= 2 else CLOSING, &"quit")
+			_add(SETTLEMENT, &"settlement", {"day2": true, "then_quit": true})
 		# 빠져나오는 길과 연습 경로: 처음 화면 → 연습 → Esc → 처음 화면 → Enter → 새 1일차 카운터
 		_add(TITLE, &"title_practice")
 		_add(SELECT, &"select_esc")
@@ -284,9 +297,9 @@ class Driver extends Node:
 				if _step.get("day2", false):
 					if not _check_day2_settlement(day):
 						return
-					_shot("settlement_day2")
-				else:
-					_shot("settlement")
+				if (_step.get("day1", false) or _step.get("day2", false)) and not _account_settlement(scene, day):
+					return
+				_shot("settlement_day2" if _step.get("day2", false) else "settlement")
 				# 평판 줄은 평판이 있을 때만 있다(끈 상태에서는 없어야 한다).
 				if day != null and (scene.find_child("ReputationLine", true, false) != null) != day.has_reputation():
 					_fail("정산의 ReputationLine 유무가 평판의 유무와 다름")
@@ -343,6 +356,8 @@ class Driver extends Node:
 		if (scene.find_child("DeclineNote", true, false) != null) != wants_note:
 			_fail("카운터의 DeclineNote 유무가 다름 (기다리는 손님 %d, 남은 결투 %d)" % [day.waiting_count(), day.duels_left()])
 			return
+		if not _check_injury_notes(scene, day):
+			return
 		if _step.get("day2_first", false) and not _check_day2_first(day):
 			return
 		if _step.get("declined_line", false):
@@ -366,6 +381,8 @@ class Driver extends Node:
 			return
 		if _step.get("first", false) and not _check_day2_first(day):
 			return
+		if not _check_injury_notes(scene, day):
+			return
 		if _step.has("shot"):
 			_shot(String(_step["shot"]))
 		var index := day.index
@@ -381,11 +398,83 @@ class Driver extends Node:
 		if day.declined.size() != declined + 1 or day.results.size() != results:
 			_fail("돌려보냈는데 돌려보낸 손님 %d명, 결과 %d건" % [day.declined.size(), day.results.size()])
 			return
+		_today_pos += 1
 		if last:
 			if day.phase != DayState.Phase.CLOSING:
 				_fail("마지막 손님을 돌려보냈는데 폐점이 아님")
 		elif day.phase != DayState.Phase.COUNTER or day.index != index + 1 or day.money != money:
 			_fail("돌려보낸 뒤 단계 %d, 순번 %d, 소지금 %d" % [day.phase, day.index, day.money])
+
+	## 그 의뢰에서 진 판이 결투를 줄이지 않는가: 조건의 종류로 따로 센다(commission.spares_injury_duel()을 믿지 않는다).
+	func _spares(commission: Commission) -> bool:
+		for condition in commission.conditions:
+			if condition is ThrowUndetectedCondition or condition is SparCondition:
+				return true
+		return false
+
+	## 카운터의 대가 줄(AcceptNote · InjuryNote)이 스모크가 따로 센 3절의 조건과 같은가. 손님 수가 평판에 달려 유무를 박지 않는다.
+	func _check_injury_notes(scene: Node, day: DayState) -> bool:
+		var commission := day.current_commission()
+		var waiting := _today_guests - _today_pos - 1
+		var accept := scene.find_child("AcceptNote", true, false) as Label
+		var want_text := ""
+		if _rules.injury_duel_cost_for(_today_day) > 0 and _today_left > 1 and waiting >= _today_left - 1:
+			want_text = Counter.INJURY_SPARED_NOTE if _spares(commission) else Counter.INJURY_RISK_NOTE
+		if (accept.text if accept != null else "") != want_text:
+			_fail("카운터의 AcceptNote '%s' (기대 '%s'; 문밖 %d, 남은 결투 %d)" % [accept.text if accept != null else "", want_text, waiting, _today_left])
+			return false
+		# 한마디가 있으면 그 자리는 한마디가 먼저다: DeclinedLine을 만드는 기준(한마디 글이 빈 글인가)을 같이 쓴다.
+		var has_line := String(day.last_declined.get("line", "")) != ""
+		var want_injury := _today_lost > 0 and waiting >= _today_left and not has_line
+		if (scene.find_child("InjuryNote", true, false) != null) != want_injury:
+			_fail("카운터의 InjuryNote 유무가 다름 (기대 %s; 문밖 %d, 남은 결투 %d, 잃은 결투 %d)" % [str(want_injury), waiting, _today_left, _today_lost])
+			return false
+		return true
+
+	## 정산 한 건을 따로 센 값과 견주고 센 값을 쌓는다. 1일차면 다음 걸음(카운터 · 결투 · 정산 또는 폐점)을 붙인다.
+	func _account_settlement(scene: Node, day: DayState) -> bool:
+		var result := day.last_result()
+		var commission := day.current_commission()
+		var injured := bool(result["injured"])
+		var cost := 0
+		if injured and not _spares(commission):
+			cost = mini(_rules.injury_duel_cost_for(_today_day), _today_left - 1)
+		if int(result.get("duel_cost", -1)) != cost:
+			_fail("정산의 duel_cost %s (따로 센 값 %d)" % [str(result.get("duel_cost")), cost])
+			return false
+		_today_left -= 1 + cost
+		_today_lost += cost
+		_today_pos += 1
+		if injured:
+			_today_injuries += 1
+		var waiting := _today_guests - _today_pos
+		var has_next := _today_left > 0 and waiting > 0
+		if has_next != day.has_next_commission() or day.duels_left() != maxi(_today_left, 0):
+			_fail("정산 뒤 다음 손님 %s · 남은 결투 %d (따로 센 값 %s · %d)" % [str(day.has_next_commission()), day.duels_left(), str(has_next), _today_left])
+			return false
+		var missed_note := scene.find_child("MissedNote", true, false) as Label
+		var want_missed := ""
+		if _today_left <= 0 and waiting > 0:
+			want_missed = (Settlement.MISSED_NOTE_INJURED if cost > 0 else Settlement.MISSED_NOTE) % waiting
+		if (missed_note.text if missed_note != null else "") != want_missed:
+			_fail("정산의 MissedNote '%s' (기대 '%s')" % [missed_note.text if missed_note != null else "", want_missed])
+			return false
+		var want_tail := cost > 0 and waiting > _today_left
+		for label in scene.find_children("*", "Label", true, false):
+			if (label as Label).text.begins_with("유효타를 맞았다") and (label as Label).text.ends_with(Settlement.INJURY_TAIL) != want_tail:
+				_fail("정산 부상 줄의 꼬리 유무가 다름 (기대 %s)" % str(want_tail))
+				return false
+		if _step.get("day1", false):
+			_day1_duels += 1
+			if has_next:
+				_add(COUNTER, &"counter_accept", {"shot": "counter"})
+				_add(DUEL, &"duel", {"bot": false})
+				_add(SETTLEMENT, &"settlement", {"day1": true})
+			else:
+				_add(CLOSING, &"closing_buy_all")
+		elif _step.get("then_quit", false):
+			_add(COUNTER if has_next else CLOSING, &"quit")
+		return true
 
 	## 2일차의 첫 카운터: 일정의 둘째 날이고, 1일차에 산 것이 남아 있다.
 	func _check_day2_first(day: DayState) -> bool:
@@ -431,6 +520,9 @@ class Driver extends Node:
 		var medical := 0
 		for result in day.results:
 			medical += int(result["medical_fee"])
+		if int(summary.get("duels_lost", -1)) != _today_lost:
+			_fail("2일차 폐점의 잃은 결투 %s (따로 센 값 %d)" % [str(summary.get("duels_lost")), _today_lost])
+			return
 		var rent := (UpgradeData.applied(day.rules, UpgradeData.Target.ECONOMY, _upgrades) as EconomyRules).rent
 		if summary.get("money_before") != _money_mark or day.money != _money_mark - rent - medical:
 			_fail("2일차 폐점 뒤 소지금 %d (기대 %d)" % [day.money, _money_mark - rent - medical])
@@ -610,6 +702,12 @@ class Driver extends Node:
 		var income := 0
 		var injuries := 0
 		var medical := 0
+		if int(day.closing_summary().get("duels_lost", -1)) != _today_lost or int(day.closing_summary().get("missed", -1)) != _today_guests - _day1_duels:
+			_fail("1일차 폐점의 잃은 결투 %s · 못 만난 손님 %s (따로 센 값 %d · %d)" % [str(day.closing_summary().get("duels_lost")),
+				str(day.closing_summary().get("missed")), _today_lost, _today_guests - _day1_duels])
+			return false
+		print("DAY SMOKE 1일차: 부상 %d회 · 줄어든 결투 %d · 치른 결투 %d/%d · 만나지 못한 손님 %d" % [
+			_today_injuries, _today_lost, _day1_duels, _rules.duels_per_day, _today_guests - _day1_duels])
 		for result in day.results:
 			income += int(result["total"])
 			if result["injured"]:

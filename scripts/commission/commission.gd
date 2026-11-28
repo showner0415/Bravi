@@ -98,3 +98,11 @@ func allowed_by(flags: PackedStringArray) -> bool:
 		if flags.has(flag):
 			return false
 	return true
+
+
+## 조건 하나라도 진 판이 결투를 줄이지 않는다고 답하는가(계획 R03 결정 1204 · 1205).
+func spares_injury_duel() -> bool:
+	for condition in conditions:
+		if condition != null and condition.spares_injury_duel():
+			return true
+	return false

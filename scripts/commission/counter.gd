@@ -7,6 +7,9 @@ const Ui := preload("res://scripts/day_ui.gd")
 
 const SLIDE_TIME := 0.45
 const DECLINE_NOTE := "돌려보내면 오늘 결투가 하나 준다"
+const INJURY_RISK_NOTE := "다치면 오늘 결투가 하나 준다"
+const INJURY_SPARED_NOTE := "이 일은 져도 오늘 결투가 줄지 않는다"
+const INJURY_DONE_NOTE := "다쳤다 — 오늘 결투가 %d 줄었다"
 # 맡는 값의 방향만 알린다(숫자는 정산에서 보여 준다).
 const HINT_BAD := "소문: 맡기만 해도 평판이 깎일 일이다"
 const HINT_GOOD := "소문: 맡기만 해도 평판이 오를 일이다"
@@ -109,7 +112,12 @@ func _build(commission: Commission) -> void:
 	header.name = "Header"
 	header.position = Vector2(32, 16)
 	# 방금 돌려보낸 손님의 한마디. 손님을 맡으면 사라진다.
-	Ui.add_declined_line(self, day.last_declined, Rect2(32, 42, 1216, 20))
+	var declined_line := Ui.add_declined_line(self, day.last_declined, Rect2(32, 42, 1216, 20))
+	# 다친 것이 실제로 손님을 못 만나게 하는 자리에서만 말한다(계획 R03 결정 1208). 한마디가 있으면 그 자리는 한마디가 먼저다.
+	if declined_line == null and day.duels_lost() > 0 and shown_waiting >= shown_duels_left:
+		var injury_done := Ui.add_label(self, INJURY_DONE_NOTE % day.duels_lost(), 16, Ui.DIM)
+		injury_done.name = "InjuryNote"
+		injury_done.position = Vector2(32, 42)
 	if day.has_reputation():
 		shown_reputation = day.reputation
 		var reputation := Ui.add_label(self, Ui.reputation_text(day), 20, Ui.ACCENT)
@@ -212,6 +220,12 @@ func _build(commission: Commission) -> void:
 		var note := Ui.add_label(self, DECLINE_NOTE, 16, Ui.ON_WOOD)
 		note.name = "DeclineNote"
 		note.position = Vector2(640, 662)
+	# 다쳐도 문밖의 손님을 다 만나는 자리에서는 경고가 헛말이라 서지 않는다.
+	if day.effective_rules().injury_duel_cost_for(day.day_number) > 0 \
+			and shown_duels_left > 1 and shown_waiting >= shown_duels_left - 1:
+		var accept_note := Ui.add_label(self, INJURY_SPARED_NOTE if commission.spares_injury_duel() else INJURY_RISK_NOTE, 16, Ui.ON_WOOD)
+		accept_note.name = "AcceptNote"
+		accept_note.position = Vector2(910, 670)
 
 	var quit := Ui.add_button(self, "오늘은 그만", 16, "Quit")
 	quit.position = Vector2(40, 650)

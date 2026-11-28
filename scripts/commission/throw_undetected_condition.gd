@@ -147,3 +147,7 @@ func _tally(record: DuelRecord) -> Dictionary:
 		items.append(["상대에게 닿은 횟수 %d회 (%d회 미만)" % [touches, min_touches], few_touches_suspicion])
 		pending += few_touches_suspicion
 	return {"value": value, "pending": pending, "items": items}
+
+
+func spares_injury_duel() -> bool:
+	return true

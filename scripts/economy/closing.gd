@@ -75,7 +75,11 @@ func _build(summary: Dictionary) -> void:
 		names.name = "DeclinedNames"
 	var missed := int(summary.get("missed", 0))
 	if missed > 0:
-		var missed_line := Ui.add_label(book, "만나지 못한 손님 %d명" % missed, 18, Ui.DIM)
+		var missed_text := "만나지 못한 손님 %d명" % missed
+		var lost := int(summary.get("duels_lost", 0))
+		if lost > 0:
+			missed_text += " — 다쳐서 결투가 %d 줄었다" % lost
+		var missed_line := Ui.add_label(book, missed_text, 18, Ui.DIM)
 		missed_line.name = "MissedLine"
 
 	var gap := Control.new()

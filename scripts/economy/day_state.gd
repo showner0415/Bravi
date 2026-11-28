@@ -6,6 +6,7 @@ extends RefCounted
 ##       → 다음 날이면 COUNTER.
 ##       COUNTER에서 돌려보내면 다음 손님의 COUNTER, 기다리는 손님이 없으면 CLOSING.
 ## 손님은 차례로 한 명씩 온다. 하루에 맡는 결투는 duels_per_day까지이고, 차면 남은 손님은 돌아간다.
+## 부상은 그날 남은 결투를 줄인다(duels_lost, 계획 R03).
 ## 단계에 맞지 않는 요청은 아무것도 바꾸지 않고 false를 돌려준다(오류를 찍지 않는다).
 ## 수입은 정산 때마다 소지금에 더하고, 지출(임대료 + 치료비)은 폐점에 들어설 때 한 번 뺀다.
 ## 업그레이드는 폐점에서 사고, 그 효과는 다음 날부터 난다(사는 때가 그날의 정산과 지출이 끝난 뒤다).
@@ -255,9 +256,22 @@ func switch_side() -> bool:
 	return true
 
 
+## 오늘 다친 판들이 가져간 결투 수(계획 R03 결정 1212).
+func duels_lost() -> int:
+	var lost := 0
+	for result in results:
+		lost += int(result.get("duel_cost", 0))
+	return lost
+
+
+## 부상을 뺀, 오늘 칠 수 있는 결투의 수.
+func duel_limit() -> int:
+	return effective_rules().duels_per_day - duels_lost()
+
+
 ## 오늘 남은 결투 수.
 func duels_left() -> int:
-	return maxi(effective_rules().duels_per_day - results.size(), 0)
+	return maxi(duel_limit() - results.size(), 0)
 
 
 ## 문밖에 기다리는 손님의 수(지금 손님 뒤에 오는 손님).
@@ -277,7 +291,7 @@ func last_result() -> Dictionary:
 
 ## 폐점 요약. 폐점 단계에서만 채워져 있다.
 ## income, rent, injuries, medical, expenses, profit, money_start(그날 아침의 소지금), money_before, money_after,
-## duels(오늘의 결투 수), declined(돌려보낸 손님의 이름들), missed(만나지 못한 손님 수)
+## duels(오늘의 결투 수), duels_lost(부상이 가져간 결투 수), declined(돌려보낸 손님의 이름들), missed(만나지 못한 손님 수)
 func closing_summary() -> Dictionary:
 	return _summary
 
@@ -544,6 +558,11 @@ func finish_duel(record: DuelRecord) -> bool:
 	for flag in commission.sets_flags:
 		if flag != "" and not flags.has(flag):
 			flags.append(flag)
+	# 이 판 뒤에 남는 결투에서만 뺀다(결정 1202). results.append 앞이라 지금의 duels_left()가 이 판을 아직 센다.
+	var injury_cost := 0
+	if result["injured"] and not commission.spares_injury_duel():
+		injury_cost = mini(effective_rules().injury_duel_cost_for(day_number), maxi(duels_left() - 1, 0))
+	result["duel_cost"] = injury_cost
 	results.append(result)
 	money += int(result["total"])
 	phase = Phase.SETTLEMENT
@@ -629,6 +648,7 @@ func _enter_closing() -> void:
 		"money_before": before,
 		"money_after": money,
 		"duels": results.size(),
+		"duels_lost": duels_lost(),
 		"declined": declined.duplicate(),
 		"missed": maxi(commission_count() - results.size() - declined.size(), 0),
 	}

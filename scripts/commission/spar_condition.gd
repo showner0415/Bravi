@@ -73,3 +73,7 @@ func _wounded(record: DuelRecord) -> bool:
 		if ev["result"] == DuelTypes.AttackResult.HIT:
 			return true
 	return false
+
+
+func spares_injury_duel() -> bool:
+	return true

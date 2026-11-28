@@ -34,3 +34,8 @@ func live_meter(_record: DuelRecord) -> Dictionary:
 ## 상대가 무너져 있는 동안 상태 글자 곁에 띄울 귀띔(계획 043 결정 660). 비면 없다.
 func stagger_hint(_record: DuelRecord) -> String:
 	return ""
+
+
+## 진 판이 그날의 결투를 줄이지 않는 조건인가(계획 R03 결정 1204 · 1205). 치료비는 따로다.
+func spares_injury_duel() -> bool:
+	return false

@@ -108,7 +108,7 @@ func _record(end_reason: int, elapsed := 40.0) -> DuelRecord:
 
 ## 실제 규칙·무기·상대로 의뢰의 결투를 끝까지 돌린 코어. cfg가 null이면 입력이 없다.
 ## 모자 없는 판만 만든다(의뢰의 opponent_wears_hat을 넘기지 않는다). 깃털을 봇으로 해내는 검사를
-## 여기에 더하려면 모자 여부를 넘겨야 한다. 지금은 깃털을 입력 없이 지는 데만 쓴다.
+## 여기에 더하려면 모자 여부를 넘겨야 한다. 지금은 깃털을 첫 피 봇으로 끝내거나(T33) 입력 없이 지는 데 쓴다.
 func _play(commission: Commission, cfg: Variant = null, seed_value := 1) -> DuelCore:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -542,10 +542,10 @@ func t33_screens() -> String:
 	_expect(errs, _press_proceed(counter) and day.phase == P.DUEL, "카운터의 Proceed 뒤 단계가 결투가 아님")
 	counter.free()
 
-	# 정산: 첫 피 100(부상 없음) → 깃털(입력 없이 짐) → 지기(입력 없이 짐, 부상)
+	# 정산: 첫 피 100(부상 없음) → 깃털(첫 피 봇, 부상 아님 — 둘째 판의 부상은 결투를 줄여 셋째를 못 만난다. 계획 R03) → 지기(입력 없이 짐, 마지막 판이라 치료비뿐)
 	var records: Array[DuelRecord] = [
 		_play(commissions[0], _cfg_first_blood_bot()).record,
-		_play(commissions[1]).record,
+		_play(commissions[1], _cfg_first_blood_bot()).record,
 		_play(commissions[2]).record,
 	]
 	for i in 3:
@@ -565,6 +565,7 @@ func t33_screens() -> String:
 			_expect(errs, day.phase == P.CLOSING, "[정산 %d] Proceed 뒤 폐점이 아님" % i)
 		settlement.free()
 	_expect(errs, day.results.size() == 3 and day.results[0]["score"] == 100 and not day.results[0]["injured"], "첫 피 결과가 100점·부상 없음이 아님")
+	_expect(errs, day.results.size() == 3 and not day.results[1]["injured"], "깃털 결과가 부상임 — 둘째 판이 지면 셋째 손님을 못 만난다")
 	_expect(errs, day.results.size() == 3 and day.results[2]["injured"], "지기 결과가 부상이 아님")
 
 	# 폐점
