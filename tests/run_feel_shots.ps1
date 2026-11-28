@@ -2,6 +2,9 @@
 #
 #   powershell -ExecutionPolicy Bypass -File tests/run_feel_shots.ps1 -Group A,B,C -Shots "$env:TEMP\bravi-h03-shots"
 #
+#   ... -Group G1 (or G0, G2, G3; G = all four)   -SwingOff: G0-G2 with the old curve, G3 skipped (44 shots)   -TrailPull 0.6: one trail pull for every strip, G3 only 5 shots
+# G = sword tip and swing (plan R02c 7-2, 59): G0 tip marks 8, G1 kind strips 32, G2 step strips 4, G3 height strips 15. No -Group = all (182).
+# With -Shots, the feel lines are also written to <Shots>\lines.txt.
 # Runs tests/feel_shots.tscn (the duel scene, physics off, stepped with advance). Groups: A = my attack step by step (25 shots),
 # B = the contact frame of 9 cells x engage/close + 3 lunges (21), C = results and short whiffs (16). D = hit poses of 8 opponents (35), E = opponent strikes (15), F = vignette, sparks, contact marks, afterimage, posture flash (11). No -Group = all (123).
 # Prints one "feel,<name>,dist=..,move=..,kink=..,scale=..,sleeve=..,PASS|FAIL" line per shot.
@@ -10,7 +13,9 @@ param(
 	[switch]$SkipImport,
 	[string]$Godot,
 	[string]$Shots,
-	[string]$Group = ''
+	[string]$Group = '',
+	[switch]$SwingOff,
+	[string]$TrailPull = ''
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -36,11 +41,16 @@ if (-not $SkipImport) {
 	}
 }
 
-$counts = @{ A = 25; B = 21; C = 16; D = 35; E = 15; F = 11 }
-$groups = if ($Group) { @($Group -split ',' | ForEach-Object { $_.Trim().ToUpper() } | Where-Object { $_ }) } else { @("A", "B", "C", "D", "E", "F") }
+$g3 = 15
+if ($SwingOff) { $g3 = 0 } elseif ($TrailPull) { $g3 = 5 }
+$counts = @{ A = 25; B = 21; C = 16; D = 35; E = 15; F = 11; G0 = 8; G1 = 32; G2 = 4; G3 = $g3 }
+$counts["G"] = $counts["G0"] + $counts["G1"] + $counts["G2"] + $counts["G3"]
+$groups = if ($Group) { @($Group -split ',' | ForEach-Object { $_.Trim().ToUpper() } | Where-Object { $_ }) } else { @("A", "B", "C", "D", "E", "F", "G") }
 $expected = 0
 foreach ($g in $groups) { if ($counts.ContainsKey($g)) { $expected += $counts[$g] } }
 $groupArg = if ($Group) { "`"--group=$Group`"" } else { '' }
+if ($SwingOff) { $groupArg += ' "--swing=off"' }
+if ($TrailPull) { $groupArg += " `"--trail-pull=$TrailPull`"" }
 
 if ($Shots) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
@@ -57,6 +67,7 @@ $warnings = @($out | Where-Object { $_ -match '^\s*WARNING:' })
 $ok = @($out | Where-Object { $_ -match "^FEEL SHOTS OK $expected$" })
 $lines = @($out | Where-Object { $_ -match '^feel,' })
 $bad = @($lines | Where-Object { $_ -notmatch ',PASS$' })
+if ($Shots) { Set-Content -LiteralPath (Join-Path $Shots 'lines.txt') -Value $lines -Encoding UTF8 }
 
 $reasons = @()
 if ($runExit -ne 0) { $reasons += "exit code $runExit" }

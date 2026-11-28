@@ -12,3 +12,7 @@ extends Resource
 ## 휘두름 가운데서 가장 크고 처음·끝에서 0인 몸 기울기와 어깨 옮김(sin(πu) 꼴).
 @export var lean_add := 0.0
 @export var shoulder_add := Vector2.ZERO
+## 이 갈래의 궤적 끌어당김. 음수면 SwingMotionData의 전체 값을 쓴다.
+@export var trail_cell_pull := -1.0
+## 궤적을 칼끝의 길이 아니라 시작 칼끝에서 맞는 칸으로 뻗는 곧은 선으로 그린다. 찌르기는 화면 쪽으로 와서 칼끝의 화면 자리가 길이 아니다.
+@export var trail_line := false

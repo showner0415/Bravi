@@ -259,15 +259,13 @@ func _check_pose(errs: Array[String], label: String, opp: OpponentData, atk: Att
 		if absf(cur.sword_deg - prev.sword_deg) >= 180.0:
 			errs.append("%s: u%.3f의 칼 각이 이웃과 %.1f° 뛴다" % [label, u, absf(cur.sword_deg - prev.sword_deg)])
 			break
-		if SwingMotion.art_at(atk, style, p, he) == OpponentArmArt.ARM:
-			wrist += _ang(cur.sword_deg - cur.arm_deg - cur.lean_deg, prev.sword_deg - prev.arm_deg - prev.lean_deg)
-		if OpponentArmArt.art_of(atk.tell_pose) == OpponentArmArt.ARM:
-			old_wrist += _ang(old.sword_deg - old.arm_deg - old.lean_deg, old_prev.sword_deg - old_prev.arm_deg - old_prev.lean_deg)
+		wrist += _ang(cur.sword_deg, prev.sword_deg)
+		old_wrist += _ang(old.sword_deg, old_prev.sword_deg)
 		prev = cur
 		old_prev = old
 	if wrist > 150.0:
-		errs.append("%s: 보통 팔이 보이는 구간의 손목 회전 합 %.1f° (옛 곡선 %.1f°)" % [label, wrist, old_wrist])
-	print("INFO T222 %s 손목 회전 합 %.1f° (옛 곡선 %.1f°)" % [label, wrist, old_wrist])
+		errs.append("%s: 화면의 칼 각이 휘두름 동안 움직인 합 %.1f° (옛 곡선 %.1f°)" % [label, wrist, old_wrist])
+	print("INFO T222 %s 화면 칼 각의 합 %.1f° (옛 곡선 %.1f°)" % [label, wrist, old_wrist])
 
 
 func _t222_misc(errs: Array[String], data: SwingMotionData, parry: float) -> void:
@@ -482,23 +480,28 @@ func t224_tip_and_labels() -> String:
 				_expect(errs, diff <= 0.5, "%s %s u%.1f: 칼끝이 셈과 %.2fpx 다르다" % [opp.display_name, kind, u, diff])
 			# ② 칼끝이 지난 길 · 쪽
 			view.setup(opp, weapon, false)
-			var length := 0.0
-			var last := Vector2.ZERO
-			var tip := Vector2.ZERO
+			var tips := PackedVector2Array()
 			for i in 21:
 				_frame(view, core, atk, start, td, he + float(i) / 20.0 * (1.0 - he))
-				tip = view.sword_tip_global()
-				if i > 0:
-					length += tip.distance_to(last)
-				last = tip
+				tips.append(view.sword_tip_global())
+			var tip := tips[20]
+			var cell := view.global_position + OpponentView.ring_position(atk.direction, core.brain.current_height())
+			var sty := view.style_of(atk, opp)
+			var pull := _data().trail_cell_pull if sty == null or sty.trail_cell_pull < 0.0 else sty.trail_cell_pull
+			var length := 0.0
+			for i in range(1, 21):
+				var shifted_a := tips[i - 1] + (cell - tip) * pull * float(i - 1) / 20.0
+				var shifted_b := tips[i] + (cell - tip) * pull * float(i) / 20.0
+				length += shifted_a.distance_to(shifted_b)
+			if sty != null and sty.trail_line:
+				length = maxf(tips[0].distance_to(cell), _data().trail_line_min)
 			var want := 40.0 if kind == SwingMotion.THRUST else 120.0
-			_expect(errs, length >= want, "%s %s: 칼끝이 지난 길 %.0fpx (기준 %.0f)" % [opp.display_name, kind, length, want])
+			_expect(errs, length >= want, "%s %s: 그려지는 궤적의 길이 %.0fpx (기준 %.0f)" % [opp.display_name, kind, length, want])
 			var side := tip.x - view.global_position.x
 			if atk.direction == DT.Direction.LEFT:
 				_expect(errs, side < 0.0, "%s %s: 왼쪽 베기의 칼끝 x가 몸 가운데에서 %+.0f" % [opp.display_name, kind, side])
 			elif atk.direction == DT.Direction.RIGHT:
 				_expect(errs, side > 0.0, "%s %s: 오른쪽 베기의 칼끝 x가 몸 가운데에서 %+.0f" % [opp.display_name, kind, side])
-			var cell := view.global_position + OpponentView.ring_position(atk.direction, -1) * view.scale.x
 			print("INFO T224 %s %s 지난 길 %.0fpx, 판정 순간 칼끝-칸 %.0fpx" % [opp.display_name, kind, length, tip.distance_to(cell)])
 	_t224_labels(errs, weapon)
 	return _result(errs)

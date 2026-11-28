@@ -1049,6 +1049,13 @@ func _tr_tip_at(t: float) -> Vector2:
 	return SwingMotion.tip_local(_art, pose, key, _shoulder_base, _height_shift, _torso.position)
 
 
+func _tr_grip_at(t: float) -> Vector2:
+	var p := (t - _tr_start) / maxf(_tr_dur, 0.001)
+	var pose := OpponentMotion.tell_pose(_tr_atk, _rest(_tr_atk.tell_pose), p, _tr_dur, _parry_window, _tr_opp, _tr_style)
+	var key := SwingMotion.art_at(_tr_atk, _tr_style, p, OpponentMotion.hold_end(_tr_dur, _parry_window, _tr_opp))
+	return SwingMotion.grip_local(_art, pose, key, _shoulder_base, _height_shift, _torso.position)
+
+
 func _update_trail(core: DuelCore, display_time: float) -> void:
 	var brain := core.brain
 	if _tr_on:
@@ -1108,7 +1115,10 @@ func _begin_trail(core: DuelCore, display_time: float) -> void:
 
 func _freeze_trail() -> void:
 	var d := _trail_values()
-	var rec := _make_trail(maxf(_tr_swing, _tr_end - d.trail_span), _tr_end, d)
+	var rec := _make_trail(maxf(_tr_swing, _tr_end - d.trail_span), _tr_end, d, true)
+	if rec.is_empty():
+		_tr_done_start = _tr_start
+		return
 	rec["born"] = _clock
 	_tr_frozen.append(rec)
 	while _tr_frozen.size() > TRAIL_KEEP:
@@ -1116,11 +1126,28 @@ func _freeze_trail() -> void:
 	_tr_done_start = _tr_start
 
 
-## [t0, t1]의 칼끝 길을 그릴 토막으로 만든다. 헛손질은 흰 점선·엷게, 진짜는 빨강이다.
-func _make_trail(t0: float, t1: float, d: SwingMotionData) -> Dictionary:
-	var pts := SwingMotion.tip_path(t0, t1, d.trail_steps, _tr_tip_at)
-	var pull := clampf(d.trail_cell_pull, 0.0, 1.0)
-	if pull > 0.0 and pts.size() > 1:
+## [t0, t1]의 칼끝 길을 그릴 토막으로 만든다. 헛손질은 흰 점선·엷게, 진짜는 빨강이다. 끌어당김은 언 궤적에만 건다(도는 머리는 칼끝에 붙는다).
+func _make_trail(t0: float, t1: float, d: SwingMotionData, frozen := false) -> Dictionary:
+	var line := _tr_style != null and _tr_style.trail_line and _tr_prev == null
+	var pts: PackedVector2Array
+	if line:
+		var tip0 := _tr_tip_at(_tr_swing)
+		var to := _tr_cell / maxf(scale.x, 0.01)
+		var axis := tip0 - _tr_grip_at(_tr_swing)
+		if axis.length() < 0.001:
+			axis = to - tip0
+		if axis.length() < 0.001:
+			return {}
+		var sx := maxf(scale.x, 0.01)
+		var from := to - axis.normalized() * maxf(tip0.distance_to(to) * sx, d.trail_line_min) / sx
+		var f := clampf((t1 - _tr_swing) / maxf(_tr_end - _tr_swing, 0.001), 0.0, 1.0)
+		var head := from.lerp(to, f * f)
+		for i in d.trail_steps + 1:
+			pts.append(from.lerp(head, float(i) / d.trail_steps))
+	else:
+		pts = SwingMotion.tip_path(t0, t1, d.trail_steps, _tr_tip_at)
+	var pull := clampf(d.trail_cell_pull if _tr_style == null or _tr_style.trail_cell_pull < 0.0 else _tr_style.trail_cell_pull, 0.0, 1.0)
+	if frozen and not line and pull > 0.0 and pts.size() > 1:
 		var cell := _tr_cell / maxf(scale.x, 0.01)
 		var shift := cell - _tr_tip_at(_tr_end)
 		for i in pts.size():

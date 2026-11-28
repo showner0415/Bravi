@@ -21,6 +21,8 @@ extends Resource
 @export var trail_dashes := 6
 ## 궤적의 머리 쪽을 맞은 칸으로 끌어당기는 정도(0~1, 0 = 끔).
 @export var trail_cell_pull := 0.0
+## trail_line 갈래의 선의 최소 길이(화면 px, 간격과 무관).
+@export var trail_line_min := 60.0
 
 
 ## 갈래(SwingMotion.THRUST 등)의 휘두름. null이면 지금의 곡선이다.

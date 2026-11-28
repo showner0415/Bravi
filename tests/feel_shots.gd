@@ -1,5 +1,7 @@
 extends Node
 ## 타격감 찍기(계획 H03 작업 1-아). 물리를 끄고 advance로 걸으며 내 공격의 순간을 찍는다. 묶음: A 내 공격의 걸음, B 9칸의 접촉, C 결과별·못 미침, D 맞은 포즈(상대 여덟), E 상대의 타격(다가옴·붙들기), F 얹는 것(비네트·불꽃·닿은 표시·잔상·자세 칸).
+## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
+## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
 
@@ -16,6 +18,18 @@ const HEIGHT_NAMES: Array[String] = ["high", "mid", "low"]
 const DIST_NAMES: Array[String] = ["far", "engage", "close"]
 const BODY_PARTS := {"torso": DT.Part.TORSO, "head": DT.Part.HEAD, "arm": DT.Part.SWORD_ARM, "legs": DT.Part.LEGS}
 const STRIKE_TICKS := {"post": 1, "p3": 3, "p7": 7}
+const G_WHICH: Array[String] = ["thrust", "cut-left", "cut-right", "big"]
+const G_PHASES: Array[float] = [0.0, 0.33, 0.66, 1.0]
+const G_POST: Array[int] = [1, 4, 8]
+const G_CROP := 520
+const G_CELL := 260
+const G_PULLS: Array[float] = [0.0, 0.6, 1.0]
+const G_RING := Color(0.1, 0.95, 0.95)
+const G_ENGAGE_SCALE := 0.85
+## (상대, 이름, 높이, 갈래): 세라피나 층층 찌르기 상·중·하(같은 기둥), 브루노의 아래쪽 칸, 바르톨로의 위쪽 칸.
+const G3_SPECS := [["opponent_04", "serafina-high", 0, "stack"], ["opponent_04", "serafina-mid", 1, "stack"], ["opponent_04", "serafina-low", 2, "stack"],
+		["opponent_02", "bruno-low", 2, "cut-left"], ["opponent_01", "bartolo-high", 0, "cut-left"]]
+const G2_SPECS := [["opponent_01", "chain"], ["opponent_02", "sweep"], ["opponent_03", "dive"], ["opponent_06", "feint"]]
 
 var _shots_dir := ""
 var _groups: Array[String] = []
@@ -26,6 +40,8 @@ var _since := 0
 var _frames := 0
 var _shot_count := 0
 var _failed := 0
+var _swing_off := false
+var _pull_override := -1.0
 
 
 func _ready() -> void:
@@ -38,6 +54,10 @@ func _ready() -> void:
 		elif arg.begins_with("--group="):
 			for g in arg.trim_prefix("--group=").split(","):
 				_groups.append(g.strip_edges().to_upper())
+		elif arg == "--swing=off":
+			_swing_off = true
+		elif arg.begins_with("--trail-pull="):
+			_pull_override = clampf(arg.trim_prefix("--trail-pull=").to_float(), 0.0, 1.0)
 	if _shots_dir != "" and DisplayServer.get_name() != "headless":
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
 	else:
@@ -48,6 +68,10 @@ func _ready() -> void:
 
 func _want(group: String) -> bool:
 	return _groups.is_empty() or _groups.has(group)
+
+
+func _want_g(sub: String) -> bool:
+	return _groups.is_empty() or _groups.has("G") or _groups.has(sub)
 
 
 func _item(group: String, shot_name: String, distance: int, direction: int, height: int, at: String, lunge := false, recovery := false) -> Dictionary:
@@ -105,6 +129,21 @@ func _build_plan() -> void:
 		_plan.append({"group": "F", "kind": "fx", "fx": "touch", "name": "F-mark-touch", "dir": 1, "want": {&"fan": 5}})
 		_plan.append({"group": "F", "kind": "fx", "fx": "kink", "name": "F-mark-kink", "dir": 1, "want": {&"kink": 2}})
 		_plan.append({"group": "F", "kind": "fx", "fx": "trail", "name": "F-afterimage", "dir": 0, "want": {}})
+	if _want_g("G0"):
+		for n in range(1, 9):
+			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
+	if _want_g("G1"):
+		for n in range(1, 9):
+			for which in G_WHICH:
+				_plan.append({"group": "G", "kind": "strip", "name": "G1-opponent_%02d-%s" % [n, which], "stem": "opponent_%02d" % n, "which": which, "pull": _pull_override})
+	if _want_g("G2"):
+		for spec: Array in G2_SPECS:
+			_plan.append({"group": "G", "kind": "strip", "name": "G2-%s-%s" % [spec[0], spec[1]], "stem": spec[0], "which": spec[1], "pull": _pull_override})
+	if _want_g("G3") and not _swing_off:
+		for spec: Array in G3_SPECS:
+			for k in ([_pull_override] if _pull_override >= 0.0 else G_PULLS):
+				_plan.append({"group": "G", "kind": "strip", "name": "G3-%s-k%02d" % [spec[1], int(round(k * 10.0))], "stem": spec[0], "which": spec[3],
+						"height": spec[2], "pull": k, "full": true})
 
 
 func _next() -> void:
@@ -128,6 +167,12 @@ func _next() -> void:
 func _pose(item: Dictionary) -> void:
 	if item.get("kind") == "fx":
 		_pose_fx(item)
+		return
+	if item.get("kind") == "g0":
+		_pose_g0(item)
+		return
+	if item.get("kind") == "strip":
+		_run_strip(item)
 		return
 	if item.has("kind"):
 		_pose_body(item)
@@ -240,8 +285,16 @@ func _process(_delta: float) -> void:
 	if _frames < 3 or (_shots_dir != "" and Time.get_ticks_msec() - _since < SETTLE_MSEC):
 		return
 	var item: Dictionary = _plan[_i]
+	var is_g: bool = item.get("kind") == "g0" or item.get("kind") == "strip"
+	if is_g and not item.get("done", false):
+		# 띠는 여러 프레임에 걸쳐 찍으니 끝날 때까지 기다린다. 스크립트 오류로 멈춘 장은 시한에서 실패로 센다.
+		if Time.get_ticks_msec() - _since > 30000:
+			item["done"] = true
+			item["ok"] = false
+			item["line"] = "TIMEOUT (script error in the strip)"
+		return
 	if _shots_dir != "":
-		var image := get_viewport().get_texture().get_image()
+		var image: Image = item.get("image") if is_g else get_viewport().get_texture().get_image()
 		if image != null and not image.is_empty():
 			image.save_png(_shots_dir.path_join(String(item["name"]) + ".png"))
 	if item.has("kind"):
@@ -593,3 +646,387 @@ func _pose_fx_attack(item: Dictionary) -> void:
 	var ok := half_ok and (fx.live_trails() >= 1 if item["fx"] == "trail" else counts == want)
 	item["ok"] = ok
 	item["line"] = "lines=%s,trails=%d,half_planes=%s" % [str(counts), fx.live_trails(), half_ok]
+
+
+# ================================================================ G: 칼끝과 휘두름(계획 R02c 7-2)
+
+func _g_all(opp: OpponentData) -> Array[AttackData]:
+	var out: Array[AttackData] = []
+	out.append_array(opp.attacks)
+	for habit in opp.habits:
+		if habit.response != null:
+			out.append(habit.response)
+	for tier in opp.tiers:
+		out.append_array(tier.attacks)
+	return out
+
+
+## 뿌리 공격 가운데 갈래로 처음 만나는 단발 하나.
+func _g_find(opp: OpponentData, which: String) -> AttackData:
+	for a in _g_all(opp):
+		if a.feint or a.dive or a.sweep or not a.chain.is_empty() or a.tell_pose == null or a.strike_pose == null:
+			continue
+		var kind := SwingMotion.kind_of(a)
+		match which:
+			"thrust":
+				if kind == SwingMotion.THRUST:
+					return a
+			"cut-left":
+				if kind == SwingMotion.CUT and a.direction == DT.Direction.LEFT:
+					return a
+			"cut-right":
+				if kind == SwingMotion.CUT and a.direction == DT.Direction.RIGHT:
+					return a
+			"big":
+				if kind == SwingMotion.BIG:
+					return a
+	return null
+
+
+func _g_heights(root: AttackData, first_height: int) -> Array[int]:
+	var out: Array[int] = []
+	for i in 1 + root.chain.size():
+		var a: AttackData = root if i == 0 else (root.chain[i - 1] as AttackData)
+		out.append(a.heights[0] if not a.heights.is_empty() else -1)
+	if first_height >= 0:
+		out[0] = first_height
+	return out
+
+
+## 찍을 걸음 하나: {atk, root, step, heights, lead, sweep_step, next}. 못 찾으면 atk가 null이다.
+func _g_setup(item: Dictionary, opp: OpponentData) -> Dictionary:
+	var s := {"atk": null, "root": null, "step": 0, "heights": [] as Array[int], "lead": 0.0, "sweep_step": false, "next": null, "borrowed": false}
+	var which: String = item["which"]
+	var first_height: int = item.get("height", -1)
+	match which:
+		"thrust", "cut-left", "cut-right", "big":
+			var atk := _g_find(opp, which)
+			if atk == null:
+				# 기본 검술에 그 갈래가 없는 상대(세라피나의 베기)는 바르톨로의 공격을 빌려 그 상대의 팔 그림으로 휘두른다.
+				atk = _g_find(load(OPPONENT_PATH) as OpponentData, which)
+				s["borrowed"] = atk != null
+			s["atk"] = atk
+			if atk != null and first_height >= 0:
+				s["root"] = atk
+				s["heights"] = [first_height] as Array[int]
+		"stack":
+			for a in _g_all(opp):
+				if a.signature and not a.chain.is_empty():
+					# 고리와 칸 테두리가 한 타격만 보이게 걸음을 뗀 사본으로 세운다.
+					var one := a.duplicate() as AttackData
+					var none: Array[Resource] = []
+					one.chain = none
+					s["atk"] = one
+					s["root"] = one
+					s["heights"] = [first_height] as Array[int]
+					break
+		"chain", "sweep":
+			for a in _g_all(opp):
+				if a.chain.is_empty() or a.feint or a.sweep != (which == "sweep"):
+					continue
+				s["root"] = a
+				s["atk"] = a.chain[0]
+				s["step"] = 1
+				s["heights"] = _g_heights(a, -1)
+				s["lead"] = (a.chain[0] as AttackData).tell_time
+				s["sweep_step"] = which == "sweep"
+				s["next"] = a.chain[1] if a.chain.size() > 1 else null
+				break
+		"dive":
+			for a in _g_all(opp):
+				if a.dive:
+					s["atk"] = a
+					break
+		"feint":
+			for a in _g_all(opp):
+				if a.feint:
+					s["atk"] = a
+					s["root"] = a
+					s["heights"] = _g_heights(a, -1)
+					s["next"] = a.chain[0] if not a.chain.is_empty() else null
+					break
+	return s
+
+
+func _g_apply_swing(opp: OpponentView, pull: float) -> void:
+	if _swing_off:
+		opp.swing = null
+	elif pull >= 0.0 and opp.swing != null:
+		var data := opp.swing.duplicate() as SwingMotionData
+		data.trail_cell_pull = pull
+		for kind in [SwingMotion.THRUST, SwingMotion.CUT, SwingMotion.BIG]:
+			var st := (data.get(String(kind)) as SwingStyle).duplicate() as SwingStyle
+			st.trail_cell_pull = -1.0
+			data.set(String(kind), st)
+		opp.swing = data
+
+
+func _g_pattern(core: DuelCore, s: Dictionary, step: int) -> void:
+	var b := core.brain
+	b.pattern_root = s["root"]
+	b.step_index = step
+	b.strike_heights = s["heights"]
+	b.first_strike_time = b.state_end - float(s["lead"])
+
+
+func _g_put(core: DuelCore, s: Dictionary, p: float) -> float:
+	var t := States.put(core, DT.OpponentState.TELL, s["atk"], p, DT.Distance.ENGAGE)
+	_g_pattern(core, s, s["step"])
+	_frame(core, t)
+	return t
+
+
+## 타격 뒤 곧바로 다음 걸음의 예비 동작이 이어진다(걸음이 남은 패턴).
+func _g_to_next(core: DuelCore, s: Dictionary, end: float, now: float) -> void:
+	var nxt := s["next"] as AttackData
+	var b := core.brain
+	b.state = DT.OpponentState.TELL
+	b.current_attack = nxt
+	b.tell_duration = nxt.tell_time
+	b.state_start = end
+	b.state_end = end + nxt.tell_time
+	_g_pattern(core, s, int(s["step"]) + 1)
+	core.time = now
+
+
+func _g_cell_of(opp: OpponentView, core: DuelCore, atk: AttackData) -> Vector2:
+	return opp.global_position + opp.call("_now_mark_position", atk, core.brain)
+
+
+func _g_row_of(opp: OpponentView, y: float) -> int:
+	var off := y - opp.global_position.y
+	var row := 0
+	for i in range(1, OpponentView.RING_ROW_Y.size()):
+		if off >= (OpponentView.RING_ROW_Y[i - 1] + OpponentView.RING_ROW_Y[i]) * 0.5:
+			row = i
+	return row
+
+
+## 화면의 칼 각이 움직인 합(T222와 같은 셈).
+func _g_wrist(opp_data: OpponentData, atk: AttackData, style: SwingStyle, td: float, parry: float, he: float) -> float:
+	var prev := OpponentMotion.tell_pose(atk, opp_data.idle_pose, he, td, parry, opp_data, style)
+	var sum := 0.0
+	for i in range(1, 65):
+		var p := he + float(i) / 64.0 * (1.0 - he)
+		var cur := OpponentMotion.tell_pose(atk, opp_data.idle_pose, p, td, parry, opp_data, style)
+		sum += absf(wrapf(cur.sword_deg - prev.sword_deg, -180.0, 180.0))
+		prev = cur
+	return sum
+
+
+## 그림 바꿈 앞뒤의 칼끝 차(T223과 같은 셈, 화면 px). 새 곡선은 바꿈 자리, 옛 곡선은 타격 순간이다.
+func _g_gap(art: OpponentArt, opp_data: OpponentData, atk: AttackData, style: SwingStyle, td: float, parry: float, he: float, scale_x: float) -> float:
+	var du := (1.0 / 240.0) / maxf(OpponentMotion.swing_time(td, parry, opp_data), 0.001)
+	var u_at := 1.0 if style == null else minf(style.art_switch_at, 1.0)
+	var p0 := he + (u_at - du) * (1.0 - he)
+	var p1 := he + (u_at + du) * (1.0 - he)
+	var key0 := OpponentArmArt.art_of(atk.tell_pose)
+	var key1 := OpponentArmArt.art_of(atk.strike_pose)
+	if style != null:
+		key0 = SwingMotion.art_at(atk, style, p0, he)
+		key1 = SwingMotion.art_at(atk, style, p1, he)
+	var a := OpponentMotion.tell_pose(atk, opp_data.idle_pose, p0, td, parry, opp_data, style)
+	var b := OpponentMotion.tell_pose(atk, opp_data.idle_pose, minf(p1, 1.0), td, parry, opp_data, style)
+	return SwingMotion.tip_local(art, a, key0, art.shoulder, 0.0).distance_to(SwingMotion.tip_local(art, b, key1, art.shoulder, 0.0)) * scale_x
+
+
+func _g_mark(img: Image, centre: Vector2, radius: float) -> void:
+	var k := float(img.get_width()) / SCREEN.x
+	for i in 180:
+		for w: float in [-1.0, 0.0, 1.0]:
+			var at := (centre + Vector2.from_angle(TAU * i / 180.0) * (radius + w)) * k
+			if at.x >= 0.0 and at.y >= 0.0 and at.x < img.get_width() and at.y < img.get_height():
+				img.set_pixelv(Vector2i(at), G_RING)
+
+
+## 한 칸의 그림: 창이 있을 때만 찍는다. 띠는 상대 주위를 잘라 절반으로, 높이 띠(full)는 화면 전체를 절반으로 줄인다.
+func _g_capture(item: Dictionary, cell: Vector2, opp: OpponentView) -> Image:
+	if _shots_dir == "":
+		return null
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var shot := get_viewport().get_texture().get_image()
+	if shot == null or shot.is_empty():
+		return null
+	shot.convert(Image.FORMAT_RGBA8)
+	_g_mark(shot, cell, OpponentView.MARK_RADIUS)
+	if item.get("full", false):
+		shot.resize(int(SCREEN.x / 2.0), int(SCREEN.y / 2.0), Image.INTERPOLATE_LANCZOS)
+		return shot
+	var k := float(shot.get_width()) / SCREEN.x
+	var centre := (opp.global_position + Vector2(0, -110)) * k
+	var half := int(G_CROP * k * 0.5)
+	var want := Rect2i(int(centre.x) - half, int(centre.y) - half, half * 2, half * 2)
+	var src := want.intersection(Rect2i(0, 0, shot.get_width(), shot.get_height()))
+	var canvas := Image.create(half * 2, half * 2, false, Image.FORMAT_RGBA8)
+	canvas.fill(Color(0.1, 0.1, 0.1))
+	canvas.blit_rect(shot, src, src.position - want.position)
+	canvas.resize(G_CELL, G_CELL, Image.INTERPOLATE_LANCZOS)
+	return canvas
+
+
+func _g_compose(cells: Array[Image], full: bool) -> Image:
+	for c in cells:
+		if c == null:
+			return null
+	var cw := 640 if full else G_CELL
+	var ch := 360 if full else G_CELL
+	var cols := 4 if full else cells.size()
+	var rows := 2 if full else 1
+	var out := Image.create(cw * cols, ch * rows, false, Image.FORMAT_RGBA8)
+	out.fill(Color.BLACK)
+	for i in cells.size():
+		out.blit_rect(cells[i], Rect2i(0, 0, cw, ch), Vector2i((i % cols) * cw, (i / cols) * ch))
+	return out
+
+
+func _run_strip(item: Dictionary) -> void:
+	var core := _make_body_node(item["stem"])
+	var opp := _node.get("_opponent_view") as OpponentView
+	_g_apply_swing(opp, item["pull"])
+	var data := core.opponent_data
+	var s := _g_setup(item, data)
+	var atk: AttackData = s["atk"]
+	if atk == null:
+		item["ok"] = false
+		item["line"] = "NO ATTACK for %s" % item["which"]
+		item["done"] = true
+		return
+	var parry := core.weapon.parry_window
+	var td := atk.tell_time
+	var sweep_step: bool = s["sweep_step"]
+	var he := 0.0 if sweep_step else OpponentMotion.hold_end(td, parry, data)
+	var style := opp.style_of(atk, data)
+	var length := 0.0
+	var samples: Array[Vector2] = []
+	for i in 21:
+		_g_put(core, s, he + float(i) / 20.0 * (1.0 - he))
+		var at := opp.sword_tip_global()
+		if i > 0:
+			length += at.distance_to(samples[i - 1])
+		samples.append(at)
+	var cells: Array[Image] = []
+	var tips: Array[Vector2] = []
+	var cell := Vector2.ZERO
+	for u in G_PHASES:
+		_g_put(core, s, he + u * (1.0 - he))
+		cell = _g_cell_of(opp, core, atk)
+		tips.append(opp.sword_tip_global())
+		cells.append(await _g_capture(item, cell, opp))
+	var end := core.brain.state_end
+	var scale_x := opp.scale.x
+	if not atk.feint:
+		opp.on_event({"type": DuelRecord.STRIKE, "result": DT.StrikeResult.BLOCKED, "next_strike": -1.0, "braced": false, "closed": false, "attack": atk})
+	var head := Vector2.INF
+	var frozen := 0
+	for tick in range(1, 9):
+		var now := end + tick * DELTA
+		if s["next"] != null:
+			_g_to_next(core, s, end, now)
+		else:
+			States.to_idle(core, end, now)
+		_node.set("_display_time", now)
+		_node.call("_update_views", DELTA)
+		if tick == 1:
+			var frozen_list := opp.trail_frozen()
+			frozen = frozen_list.size()
+			if frozen > 0:
+				var pts: PackedVector2Array = frozen_list[frozen_list.size() - 1]["pts"]
+				head = opp.to_global(pts[pts.size() - 1])
+		if G_POST.has(tick):
+			tips.append(opp.sword_tip_global())
+			cells.append(await _g_capture(item, cell, opp))
+	var onscreen := true
+	for at in tips:
+		onscreen = onscreen and Rect2(-100.0, -100.0, SCREEN.x + 200.0, SCREEN.y + 200.0).has_point(at)
+	var tiplen := length
+	var pull_v := 0.0
+	if opp.swing != null:
+		pull_v = opp.swing.trail_cell_pull if style == null or style.trail_cell_pull < 0.0 else style.trail_cell_pull
+	length = 0.0
+	for i in range(1, 21):
+		var sa := samples[i - 1] + (cell - samples[20]) * pull_v * float(i - 1) / 20.0
+		var sb := samples[i] + (cell - samples[20]) * pull_v * float(i) / 20.0
+		length += sa.distance_to(sb)
+	var is_line: bool = opp.swing != null and style != null and style.trail_line and not sweep_step
+	if is_line:
+		length = maxf(samples[0].distance_to(cell), opp.swing.trail_line_min)
+	var dist := tips[3].distance_to(cell)
+	var head_dist := head.distance_to(cell) if frozen > 0 else -1.0
+	var ok := onscreen and length > 0.0 and frozen > 0 and is_finite(dist)
+	if item.has("height"):
+		var tip_row := _g_row_of(opp, tips[3].y)
+		var head_row := _g_row_of(opp, head.y) if frozen > 0 else -1
+		item["line"] = "k=%.1f,scale=%.2f,dist=%.1f,tip_row=%d,hit_row=%d,same=%s,head_dist=%.1f,len=%.0f,head_row=%d,head_same=%s" % [item["pull"], scale_x, dist, tip_row, item["height"],
+				str(tip_row == item["height"]), head_dist, length, head_row, str(head_row == item["height"])]
+	else:
+		var gap := _g_gap(data.art, data, atk, style, td, parry, he, scale_x) if not sweep_step else -1.0
+		var wrist := _g_wrist(data, atk, style, td, parry, he) if not sweep_step else -1.0
+		item["line"] = "swing=%s,pull=%.1f,scale=%.2f,gap=%.1f,jump=%.1f,len=%.0f,tiplen=%.0f,dist=%.1f,wrist=%.1f,head_dist=%.1f" % ["off" if _swing_off else "on", maxf(item["pull"], 0.0),
+				scale_x, gap, tips[3].distance_to(tips[4]), length, tiplen, dist, wrist, head_dist]
+	if s["borrowed"]:
+		item["line"] = str(item["line"]) + ",borrowed=opponent_01"
+	item["ok"] = ok
+	var image := _g_compose(cells, item.get("full", false))
+	if image != null:
+		item["image"] = image
+	item["done"] = true
+
+
+func _g_last_layer(art: OpponentArt, key: StringName) -> ArmLayer:
+	for arm_art in art.arm_arts:
+		if arm_art.key == key:
+			for i in range(arm_art.layers.size() - 1, -1, -1):
+				if arm_art.layers[i].part < 0:
+					return arm_art.layers[i]
+	return null
+
+
+func _g_dot(img: Image, centre: Vector2, radius: int, color: Color) -> void:
+	for dy in range(-radius, radius + 1):
+		for dx in range(-radius, radius + 1):
+			var x := int(centre.x) + dx
+			var y := int(centre.y) + dy
+			if dx * dx + dy * dy <= radius * radius and x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height():
+				img.set_pixel(x, y, color)
+
+
+## G0: 칼 그림과 따로 그린 팔 셋을 한 장에 놓고 칼끝(빨강)과 쥔 점(파랑)에 점을 찍는다. 창도 씬도 쓰지 않는다.
+func _pose_g0(item: Dictionary) -> void:
+	_node = Node.new()
+	var opp := load("res://data/opponents/%s.tres" % item["stem"]) as OpponentData
+	var parts: Array = [["sword", opp.art.sword]]
+	for key: StringName in [&"armUp", &"armThrust", &"armAim"]:
+		parts.append([String(key), _g_last_layer(opp.art, key)])
+	var slot := Vector2i(430, 340)
+	var sheet := Image.create(slot.x * parts.size(), slot.y, false, Image.FORMAT_RGBA8)
+	sheet.fill(Color(0.18, 0.17, 0.16))
+	var ok := true
+	var alphas: Array[String] = []
+	var reaches: Array[String] = []
+	for i in parts.size():
+		var pa: PartArt = parts[i][1]
+		var img: Image = null
+		if pa != null and pa.texture != null:
+			img = Image.load_from_file(ProjectSettings.globalize_path(pa.texture.resource_path))
+		if img == null:
+			ok = false
+			alphas.append("none")
+			reaches.append("none")
+			continue
+		img.convert(Image.FORMAT_RGBA8)
+		var alpha := img.get_pixelv(Vector2i(pa.tip)).a if Rect2i(Vector2i.ZERO, img.get_size()).has_point(Vector2i(pa.tip)) else 0.0
+		ok = ok and alpha >= 0.5
+		alphas.append("%.2f" % alpha)
+		reaches.append("%.0f" % pa.tip.distance_to(pa.joint))
+		var f := minf(float(slot.y - 10) / img.get_height(), float(slot.x - 10) / img.get_width())
+		var scaled := img.duplicate() as Image
+		scaled.resize(maxi(int(img.get_width() * f), 1), maxi(int(img.get_height() * f), 1), Image.INTERPOLATE_LANCZOS)
+		var at := Vector2i(i * slot.x + 5, 5)
+		sheet.blend_rect(scaled, Rect2i(Vector2i.ZERO, scaled.get_size()), at)
+		_g_dot(sheet, Vector2(at) + pa.joint * f, 4, Color(0.2, 0.4, 1.0))
+		_g_dot(sheet, Vector2(at) + pa.tip * f, 6, Color(1.0, 0.1, 0.1))
+	item["ok"] = ok
+	item["line"] = "alpha=%s,reach=%s" % ["/".join(alphas), "/".join(reaches)]
+	item["image"] = sheet
+	item["done"] = true

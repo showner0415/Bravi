@@ -1914,11 +1914,16 @@ func t207_trail() -> String:
 	view.setup(opp, weapon, false)
 	var trail := view.get_node("Trail") as CanvasItem
 	var core := States.make_core(false)
+	# 머리가 칼끝에 붙는 검사는 trail_line이 아닌 갈래(베기)에 건다. 찌르기는 ⑧.
 	var thrust: AttackData = null
+	var real_thrust: AttackData = null
 	for atk in opp.attacks:
-		if atk.direction == DT.Direction.CENTER and not atk.is_big and atk.chain.is_empty() and not atk.dive:
+		if atk.is_big or not atk.chain.is_empty() or atk.dive:
+			continue
+		if atk.direction != DT.Direction.CENTER and thrust == null:
 			thrust = atk
-			break
+		elif atk.direction == DT.Direction.CENTER and real_thrust == null:
+			real_thrust = atk
 	var data := view.swing
 	var dur := thrust.tell_time
 	var he := OpponentMotion.hold_end(dur, weapon.parry_window, opp)
@@ -2012,14 +2017,20 @@ func t207_trail() -> String:
 	view.setup(opp, weapon, false)
 	if trail.visible or not view.trail_live().is_empty() or not view.trail_frozen().is_empty():
 		errs.append("setup이 궤적을 비우지 않았다")
-	# ⑦ trail_cell_pull 1이면 언 궤적의 머리가 칸에 닿고 꼬리는 그대로다.
+	# ⑦ trail_cell_pull 1이면 언 궤적의 머리가 칸에 닿고 꼬리는 그대로다. 갈래의 값(베기 1)이 전체 값(0)을 이기는지도 본다.
+	var plain_data := data.duplicate() as SwingMotionData
+	var plain_style := data.cut.duplicate() as SwingStyle
+	plain_style.trail_cell_pull = -1.0
+	plain_data.cut = plain_style
+	view.setup(opp, weapon, false)
+	view.swing = plain_data
 	_trail_frame(view, core, thrust, start, dur, 1.0)
 	end = core.brain.state_end
 	view.update_view(core, States.to_idle(core, end, end + tick), tick)
 	var plain_pts: PackedVector2Array = PackedVector2Array()
 	if not view.trail_frozen().is_empty():
 		plain_pts = view.trail_frozen()[0]["pts"]
-	var pulled := data.duplicate() as SwingMotionData
+	var pulled := plain_data.duplicate() as SwingMotionData
 	pulled.trail_cell_pull = 1.0
 	view.setup(opp, weapon, false)
 	view.swing = pulled
@@ -2033,6 +2044,17 @@ func t207_trail() -> String:
 		var head_gap := cell_pts[cell_pts.size() - 1].distance_to(cell)
 		if head_gap > 1.0 or cell_pts[0].distance_to(plain_pts[0]) > 0.01:
 			errs.append("끌어당김: 머리가 칸에서 %.2fpx, 꼬리가 %.2fpx 움직임" % [head_gap, cell_pts[0].distance_to(plain_pts[0])])
+		var style_pull := data.duplicate() as SwingMotionData
+		var pull_style := data.cut.duplicate() as SwingStyle
+		pull_style.trail_cell_pull = 1.0
+		style_pull.cut = pull_style
+		view.setup(opp, weapon, false)
+		view.swing = style_pull
+		_trail_frame(view, core, thrust, start, dur, 1.0)
+		view.update_view(core, States.to_idle(core, end, end + tick), tick)
+		if view.trail_frozen().is_empty() or _pts_head(view).distance_to(cell) > 1.0:
+			errs.append("갈래의 끌어당김(베기 1)이 전체 값 0을 이기지 못했다")
+	_t207_line(errs, opp, weapon, view, core, real_thrust)
 	view.free()
 	return _result(errs)
 
@@ -2046,3 +2068,70 @@ func _tail_tip(view: OpponentView, opp: OpponentData, atk: AttackData, start: fl
 	var key := SwingMotion.art_at(atk, style, p, OpponentMotion.hold_end(dur, weapon.parry_window, opp))
 	var torso := view.get_node(^"Torso") as Node2D
 	return view.to_global(SwingMotion.tip_local(opp.art, pose, key, view.get("_shoulder_base"), view.get("_height_shift"), torso.position))
+
+
+func _pts_head(view: OpponentView) -> Vector2:
+	var pts: PackedVector2Array = view.trail_frozen()[0]["pts"]
+	return pts[pts.size() - 1]
+
+
+## ⑧ trail_line: 꼬리는 u 0의 칼끝, 머리는 시작–칸 선 위에서 나아가 p 1에 칸에 닿고, 언 궤적도 곧다. 헛손질도 같은 선이다.
+func _t207_line(errs: Array[String], opp: OpponentData, weapon: WeaponData, view: OpponentView, core: DuelCore, thrust: AttackData) -> void:
+	var dur := thrust.tell_time
+	var he := OpponentMotion.hold_end(dur, weapon.parry_window, opp)
+	var start := States.NOW - dur
+	var tick := 1.0 / 60.0
+	var cell := Vector2.ZERO
+	for feint in [false, true]:
+		var atk := thrust.duplicate() as AttackData
+		atk.feint = feint
+		view.setup(opp, weapon, false)
+		_trail_frame(view, core, atk, start, dur, he + 0.5 * (1.0 - he))
+		cell = OpponentView.ring_position(atk.direction, core.brain.current_height())
+		var tip0 := _tail_tip(view, opp, atk, start, dur, start + he * dur, weapon)
+		var axis := tip0 - _tail_grip(view, opp, atk, start, dur, start + he * dur, weapon)
+		var to_g := view.global_position + cell
+		var from := to_g - axis.normalized() * maxf(tip0.distance_to(to_g), view.swing.trail_line_min)
+		var live: PackedVector2Array = view.trail_live().get("pts", PackedVector2Array())
+		if live.is_empty():
+			errs.append("찌르기 선: 휘두름 중에 궤적이 없다 (헛손질 %s)" % str(feint))
+			continue
+		if view.to_global(live[0]).distance_to(from) > 1.0:
+			errs.append("찌르기 선: 꼬리가 칸에서 축 반대쪽 max(거리, 최소 길이)에서 %.2fpx" % view.to_global(live[0]).distance_to(from))
+		_trail_frame(view, core, atk, start, dur, 1.0)
+		var end := core.brain.state_end
+		var after := view.trail_live()
+		var pts: PackedVector2Array = after.get("pts", PackedVector2Array())
+		if pts.is_empty():
+			errs.append("찌르기 선: p 1에 궤적이 없다")
+			continue
+		var head_gap := view.to_global(pts[pts.size() - 1]).distance_to(to_g)
+		if head_gap > 1.0:
+			errs.append("찌르기 선: p 1에서 머리가 칸에서 %.2fpx" % head_gap)
+		var a := view.to_global(pts[0])
+		var b := view.to_global(pts[pts.size() - 1])
+		var worst := 0.0
+		for pt in pts:
+			var g := view.to_global(pt)
+			var on := Geometry2D.get_closest_point_to_segment(g, a, b)
+			worst = maxf(worst, g.distance_to(on))
+		if worst > 1.0:
+			errs.append("찌르기 선: 선에서 %.2fpx 벗어난 점이 있다" % worst)
+		view.update_view(core, States.to_idle(core, end, end + tick), tick)
+		var fz := view.trail_frozen()
+		if fz.size() != 1 or view.to_global(_last(fz[0]["pts"])).distance_to(to_g) > 1.0:
+			errs.append("찌르기 선: 언 궤적의 머리가 칸에 닿지 않는다")
+
+
+func _last(pts: PackedVector2Array) -> Vector2:
+	return pts[pts.size() - 1]
+
+
+func _tail_grip(view: OpponentView, opp: OpponentData, atk: AttackData, start: float, dur: float, t: float,
+		weapon: WeaponData) -> Vector2:
+	var p := (t - start) / dur
+	var style := view.style_of(atk, opp)
+	var pose := OpponentMotion.tell_pose(atk, atk.tell_pose, p, dur, weapon.parry_window, opp, style)
+	var key := SwingMotion.art_at(atk, style, p, OpponentMotion.hold_end(dur, weapon.parry_window, opp))
+	var torso := view.get_node(^"Torso") as Node2D
+	return view.to_global(SwingMotion.grip_local(opp.art, pose, key, view.get("_shoulder_base"), view.get("_height_shift"), torso.position))

@@ -5,12 +5,13 @@
 
 [sub_resource type="Resource" id="thrust"]
 script = ExtResource("2_style")
-keys = PackedVector3Array(0.3, -0.12, 0, 0.7, 0.55, 0.6)
+keys = PackedVector3Array(0.8, -0.10, 0)
 ease_power = 2.0
-wrist_short = true
+wrist_short = false
 art_switch_at = 1.0
 lean_add = -3.0
 shoulder_add = Vector2(0, -8)
+trail_line = true
 
 [sub_resource type="Resource" id="cut"]
 script = ExtResource("2_style")

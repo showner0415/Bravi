@@ -92,6 +92,15 @@ static func tip_layer(group: ArmArt) -> ArmLayer:
 	return null
 
 
+## 포즈와 팔 그림에서 쥔 점(손)의 자리. 칼끝과 같은 좌표다.
+static func grip_local(art: OpponentArt, pose: PoseData, art_key: StringName, shoulder_base: Vector2,
+		height_shift: float, torso_pos := Vector2.ZERO) -> Vector2:
+	var joints: OpponentArt = art if art != null else OpponentArt.new()
+	var arm_at := shoulder_base + pose.shoulder + Vector2(0, height_shift)
+	var in_arm := Vector2.ZERO if arm_art_of(art, art_key) != null else joints.hand_at + joints.sword_at
+	return torso_pos + (arm_at + in_arm.rotated(deg_to_rad(pose.arm_deg))).rotated(deg_to_rad(pose.lean_deg))
+
+
 ## 포즈와 팔 그림에서 칼끝의 자리(뿌리 지역 좌표). torso_pos는 Torso 노드의 위치다.
 static func tip_local(art: OpponentArt, pose: PoseData, art_key: StringName, shoulder_base: Vector2,
 		height_shift: float, torso_pos := Vector2.ZERO) -> Vector2:
