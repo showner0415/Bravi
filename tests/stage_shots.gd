@@ -50,6 +50,7 @@ func _next_duel() -> void:
 		get_tree().quit(0)
 		return
 	_duel = (load(DUEL_PATH) as PackedScene).instantiate()
+	_duel.set("feel_enabled", false)
 	_duel.set("commission", _commissions[_ci])
 	_duel.set("mouse_aim_enabled", false)
 	_duel.set("rng_seed", 1)

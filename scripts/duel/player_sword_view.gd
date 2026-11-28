@@ -52,8 +52,29 @@ const BIND_ART_WIDTH := 12.0
 const GUARD_WIDTH := 1.8
 ## 막기 때 그림 뒤에 보이는 넓은 색 면의 불투명도(사용자가 고른 시안의 값, 결정 329).
 const GUARD_PLATE_ALPHA := 0.784
+## 휩쓸기를 끌며 막을 때의 떨림(초, Hz). 폭은 값 사전의 tremble이다.
+const TREMBLE_SEC := 0.12
+const TREMBLE_HZ := 30.0
 
 var _sword_material: ShaderMaterial
+
+## 타격감(계획 H01, 결정 817). 꺼져 있으면 그린 자리는 보간한 자리 그대로다.
+var feel_enabled := true
+var feel: FeelData
+var _fx_t := 0.0
+var _base_pos := Vector2.ZERO
+var _base_rot := 0.0
+var _world_off := Vector2.ZERO
+var _kick_vec := Vector2.ZERO
+var _kick_rot := 0.0
+var _kick_t0 := -INF
+var _kick_tscale := 1.0
+var _tremble_px := 0.0
+var _tremble_t0 := -INF
+var _windup_mult := 1.0
+var _spark: Node2D
+var _spark_t0 := -INF
+var _spark_radius := 0.0
 
 @onready var _sword: Polygon2D = $Sword
 ## 엉킴 경고: 칼의 테두리. 칼 뒤에 그려 칼의 상태 색이 그대로 보인다.
@@ -83,6 +104,8 @@ func _ready() -> void:
 		outline.default_color = OUTLINE_COLOR
 		outline.joint_mode = Line2D.LINE_JOINT_ROUND
 		_sword.add_child(outline)
+	_spark = ImpactFx.make_spark()
+	add_child(_spark)
 	_apply_hand_art()
 
 
@@ -133,9 +156,12 @@ func _apply_hand_art() -> void:
 func setup() -> void:
 	_flash_until = -INF
 	_snap = true
+	reset_fx()
 
 
 func on_event(ev: Dictionary) -> void:
+	if ev["type"] == DuelRecord.ATTACK_START:
+		_windup_mult = 1.0
 	if ev["type"] != DuelRecord.STRIKE:
 		return
 	match ev["result"]:
@@ -168,10 +194,10 @@ func update_view(core: DuelCore, display_time: float, viewport_size: Vector2, de
 	var progress := clampf((display_time - core.player_state_start) / span, 0.0, 1.0)
 	match state:
 		DT.PlayerState.WINDUP:
-			target.y -= LUNGE * progress
+			target.y += attack_offset_y(true, progress, feel if feel_enabled else null, _windup_mult)
 			color = COLOR_WINDUP
 		DT.PlayerState.RECOVER:
-			target.y -= LUNGE * (1.0 - progress)
+			target.y += attack_offset_y(false, progress, feel if feel_enabled else null)
 			color = COLOR_RECOVER
 		DT.PlayerState.GUARD:
 			target.y -= 25.0
@@ -188,8 +214,9 @@ func update_view(core: DuelCore, display_time: float, viewport_size: Vector2, de
 	if _snap:
 		smooth = 1.0
 		_snap = false
-	position = position.lerp(target, smooth)
-	rotation = lerpf(rotation, tilt, smooth)
+	_base_pos = _base_pos.lerp(target, smooth)
+	_base_rot = lerpf(_base_rot, tilt, smooth)
+	_apply_fx()
 	_sword.color = color
 	_sword.scale = Vector2(blade_width, 1.0)
 	if _sword_material != null:
@@ -201,3 +228,135 @@ func update_view(core: DuelCore, display_time: float, viewport_size: Vector2, de
 	_bind_warning.visible = DuelHud.bind_warning_now(core)
 	if _bind_warning.visible:
 		_bind_warning.default_color.a = 0.55 + 0.45 * absf(sin(_clock * PI * BIND_BLINK_RATE))
+
+
+# ---------------------------------------------------------------- 타격감(계획 H01, 결정 817)
+
+## 공격의 세로 자리(음수가 위). feel이 없으면 지금의 곡선이다. 판정 시각(진행 1.0)에는 어느 쪽이든 같은 자리다.
+## WINDUP: 처음 windup_pull_frac 동안 아래로 당겼다가 ease-in으로 뻗는다. RECOVER: ease-out으로 천천히 거둔다.
+static func attack_offset_y(windup: bool, progress: float, feel: FeelData, mult := 1.0) -> float:
+	if feel == null:
+		return -LUNGE * progress if windup else -LUNGE * (1.0 - progress)
+	if not windup:
+		return -LUNGE * pow(1.0 - progress, feel.recover_ease)
+	var pull := feel.windup_pull_px * mult
+	if progress < feel.windup_pull_frac:
+		return pull * progress / feel.windup_pull_frac
+	var q := (progress - feel.windup_pull_frac) / maxf(1.0 - feel.windup_pull_frac, 0.001)
+	return pull + (-LUNGE - pull) * pow(q, feel.windup_ease)
+
+
+func set_fx_time(t: float) -> void:
+	_fx_t = t
+	_apply_fx()
+
+
+func set_world_offset(v: Vector2) -> void:
+	_world_off = v if feel_enabled else Vector2.ZERO
+	_apply_fx()
+
+
+func reset_fx() -> void:
+	_kick_vec = Vector2.ZERO
+	_kick_rot = 0.0
+	_kick_t0 = -INF
+	_tremble_px = 0.0
+	_tremble_t0 = -INF
+	_windup_mult = 1.0
+	_world_off = Vector2.ZERO
+	_spark_t0 = -INF
+	if _spark != null:
+		_spark.visible = false
+		_apply_fx()
+
+
+func on_impact(moment: StringName, ev: Dictionary, values: Dictionary) -> void:
+	if not feel_enabled or feel == null:
+		return
+	var type: StringName = ev.get("type", &"")
+	if moment == &"lunge_start":
+		_windup_mult = float(values.get("windup_mult", 1.0))
+	var kick: Vector2 = values.get("kick", Vector2.ZERO)
+	var rot := float(values.get("kick_rot", 0.0))
+	if moment == &"parry":
+		# 쳐내기: 상대 타격 방향의 바깥으로 튀고 그쪽으로 기운다.
+		var side := _side_of(ev.get("attack"))
+		kick = Vector2(kick.length() * side, 0.0) if side != 0 else Vector2(0.0, -kick.length())
+		rot *= side if side != 0 else 1.0
+	elif type == DuelRecord.ATTACK:
+		kick.x *= _side_of_direction(int(ev.get("direction", DT.Direction.CENTER)))
+	if kick != Vector2.ZERO or rot != 0.0:
+		_kick_vec = kick
+		_kick_rot = rot
+		_kick_t0 = _fx_t
+		_kick_tscale = feel.parry_return_sec / (feel.heavy_return_sec if values.get("kick_heavy", false) else feel.parry_return_sec)
+	var cell := float(values.get("kick_cell", 0.0))
+	if cell > 0.0:
+		var side := _side_of(ev.get("attack"))
+		_kick_vec = Vector2(cell * side, 0.0) if side != 0 else Vector2(0.0, -cell)
+		_kick_rot = 0.0
+		_kick_t0 = _fx_t
+		_kick_tscale = 1.0
+	var tremble := float(values.get("tremble", 0.0))
+	if tremble > 0.0:
+		_tremble_px = tremble
+		_tremble_t0 = _fx_t
+	var level := int(values.get("spark", 0))
+	if level > 0 and type == DuelRecord.STRIKE:
+		var poly := _sword.polygon
+		if poly.size() >= 3:
+			var lo := INF
+			var hi := -INF
+			var left := INF
+			var right := -INF
+			for p in poly:
+				lo = minf(lo, p.y)
+				hi = maxf(hi, p.y)
+				left = minf(left, p.x)
+				right = maxf(right, p.x)
+			_spark.position = _sword.position + Vector2((left + right) * 0.5, lo + (hi - lo) / 6.0)
+		_spark_radius = ImpactFx.spark_radius(level, feel)
+		_spark_t0 = _fx_t
+		_update_spark()
+
+
+## 타격 방향의 쪽: 왼쪽 -1, 오른쪽 +1, 가운데 0.
+static func _side_of_direction(direction: int) -> float:
+	return float(direction - 1)
+
+
+func _side_of(attack: Variant) -> float:
+	return _side_of_direction(attack.direction) if attack is AttackData else 0.0
+
+
+func _apply_fx() -> void:
+	# 첫 걸음(setup 뒤)은 update_view가 자리를 맞춘다: 그 전에 자리를 쓰면 처음 위치를 지운다.
+	if _snap:
+		return
+	var off := Vector2.ZERO
+	var rot := 0.0
+	if feel_enabled and feel != null:
+		off = _world_off
+		var s := _fx_t - _kick_t0
+		if s >= 0.0 and s < 1.0:
+			var k := ImpactFx.spring_k(s * _kick_tscale, feel)
+			off += _kick_vec * k
+			rot += _kick_rot * k
+		var ts := _fx_t - _tremble_t0
+		if ts >= 0.0 and ts < TREMBLE_SEC:
+			off.x += _tremble_px * sin(TAU * TREMBLE_HZ * ts) * (1.0 - ts / TREMBLE_SEC)
+	position = _base_pos + off
+	rotation = _base_rot + rot
+	_update_spark()
+
+
+func _update_spark() -> void:
+	if _spark == null:
+		return
+	var age := _fx_t - _spark_t0
+	if not feel_enabled or feel == null or age < 0.0 or age >= feel.spark_sec:
+		_spark.visible = false
+		return
+	_spark.visible = true
+	_spark.scale = Vector2.ONE * _spark_radius
+	_spark.modulate.a = 1.0 - age / feel.spark_sec

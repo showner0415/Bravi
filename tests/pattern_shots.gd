@@ -138,6 +138,7 @@ func _pose(item: Dictionary) -> String:
 	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
 	weapon.close_bind_time = 0.0
 	_node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	_node.set("feel_enabled", false)
 	var drilled := (item["opponent"] as OpponentData).drill(solo)
 	if _commission_path != "":
 		# 의뢰의 HUD와 모자가 뜬 채 찍는다. 읽어 온 의뢰는 고치지 않고 사본에 상대만 바꾼다(결정 433).

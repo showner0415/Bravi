@@ -332,6 +332,7 @@ func t81_trial() -> String:
 	var trial_opp := load(BRUNO_PATH) as OpponentData
 	for with_commission: bool in [false, true]:
 		var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+		duel.set("feel_enabled", false)
 		var commission := load("res://data/commissions/first_blood.tres") as Commission
 		duel.set("practice_opponent", trial_opp)
 		if with_commission:

@@ -232,6 +232,7 @@ func _now_text(screen: Node) -> String:
 
 func _spawn_practice() -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("practice_opponent", Plain.of(load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData))
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
@@ -468,6 +469,7 @@ func _check_engine_path(errs: Array[String]) -> void:
 
 func _check_engine_aim(errs: Array[String], window: Vector2i) -> void:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("practice_opponent", Plain.of(load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData))
 	duel.set("rng_seed", 1)
 	duel.set("_use_virtual_mouse", true)

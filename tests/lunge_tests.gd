@@ -658,6 +658,7 @@ func _commission_for(opp: OpponentData) -> Commission:
 ## 결투 씬을 붙인다(마우스 조준 끔, 시드 1, F1 디버그 켬). 상대는 의뢰에 실어 넘기고 무기는 test_weapon이다.
 func _spawn_duel(opp: OpponentData, weapon: WeaponData) -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("commission", _commission_for(opp))
 	duel.set("test_weapon", weapon)
 	duel.set("mouse_aim_enabled", false)

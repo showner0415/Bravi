@@ -685,6 +685,7 @@ func t114_style_colors() -> String:
 func _scene_opponent(day: DayState, style_tier := -1) -> OpponentData:
 	day.accept()
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("day", day)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)

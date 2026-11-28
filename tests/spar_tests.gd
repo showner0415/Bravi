@@ -127,6 +127,7 @@ func _open_day_duel(commission_path: String, day_number: int) -> Node:
 	var day := _one_day(commission_path, day_number)
 	day.accept()
 	var duel: Node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("day", day)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
@@ -139,6 +140,7 @@ func _open_day_duel(commission_path: String, day_number: int) -> Node:
 ## 의뢰를 넣은 연습 꼴의 결투 씬(날 없음). 호출한 쪽이 free()한다.
 func _open_commission_duel(commission_path: String) -> Node:
 	var duel: Node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("commission", load(commission_path))
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
@@ -352,6 +354,7 @@ func _check_scene_opponent(errs: Array[String], ago: OpponentData) -> void:
 	first_four.free()
 	# ④ 의뢰 없는 연습 판은 원본의 자세다.
 	var practice: Node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	practice.set("feel_enabled", false)
 	practice.set("practice_opponent", ago)
 	practice.set("mouse_aim_enabled", false)
 	practice.set("rng_seed", 1)

@@ -548,6 +548,7 @@ func t48_lengths_and_display() -> String:
 ## 결투 씬을 붙인다(마우스 조준 끔, 시드 1, 의뢰 없음).
 func _spawn_duel() -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	# 다른 규칙을 보는 테스트다: 패턴·높이·확률을 끈 옛 규칙 사본이다(결정 416·426). 하루의 판 길이는 T90.
 	duel.set("practice_opponent", Plain.of(load(OPPONENT_PATH) as OpponentData))
 	duel.set("mouse_aim_enabled", false)

@@ -377,6 +377,7 @@ func _practice_lines(shot: String) -> void:
 
 func _duel(commission_path: String, day: DayState = null) -> DuelCore:
 	_node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	_node.set("feel_enabled", false)
 	_node.set_meta("wear_screen", true)
 	_node.set("commission", load(commission_path))
 	if day != null:
@@ -563,6 +564,7 @@ func _pause_hold() -> String:
 	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
 	weapon.close_bind_time = 0.0
 	_node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	_node.set("feel_enabled", false)
 	_node.set_meta("wear_screen", true)
 	_node.set("practice_opponent", opponent.drill(solo))
 	_node.set("test_weapon", weapon)
