@@ -14,11 +14,12 @@ const PORTRAITS := {
 	"close_baker.tres": "guglielmo.png", "rival_milliner.tres": "clara.png", "dun_master.tres": "vittorio.png",
 	"court_beehive.tres": "cecilia.png", "noble_baker.tres": "leandro.png", "washer_ledger.tres": "nella.png",
 	"return_hatter.tres": "beatrice.png", "return_baker.tres": "guglielmo.png", "washer_hand.tres": "nella.png",
+	"proxy_challenge.tres": "serafina.png",
 }
-## 그림이 없는 의뢰. 054가 비웠고 056 1부가 세라피나의 도전장 하나를 들였다(2부가 그림을 건다) — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
-const NO_PORTRAIT: Array[String] = ["proxy_challenge.tres"]
-## T167 ③: 계획 054의 새 셋(챙 · 가발 · 방망이가 틀 안 — 결정 872).
-const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png"]
+## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
+const NO_PORTRAIT: Array[String] = []
+## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872).
+const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
 const PORTRAIT_SIZE := Vector2i(450, 675)
 ## 앞 띠 첫 행의 아홉 점이 짙은 선이어야 한다(T2: 의뢰인 위에 벽 줄이 얹히지 않는다).

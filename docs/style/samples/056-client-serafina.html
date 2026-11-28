@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세라피나 의뢰인 견본</title>
+<style>
+/* 계획 056 결정 888: 054 견본(054-clients.html)의 손 — 220×390 틀, 선 5.2, 층을 뒤에서 앞으로 — 으로 의뢰인 세라피나를 그렸다. 결투의 그녀(041 견본 · basis/serafina-front.png)와 같은 사람:
+   가운데 가르마에서 귀를 덮는 매끈한 짙은 머리, 코안경(다리 없는 둥근 렌즈 둘), 턱 밑까지 선 양피지 깃, 잿빛 자두 긴 옷, 짙은 고동 표지와 양피지 책배의 장부.
+   인자: ?face=count(표정 시안 둘째 — 셈) · ?key=1(재기의 부류 확인: 칠마다 한 색, 선은 그대로) */
+:root {
+  --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2;
+  --c-skin: #EBC49F; --c-skin-sh: #C98E66; --c-hair: #3B2A1E;
+  --se-gown: #8E6E80; --se-gown-sh: #765A6A; --se-collar: #E9D8B4; --se-collar-sh: #D2B98C; --se-book: #3B2A1E; --se-pages: #E9D8B4;
+  --in-bg: #D8D8D8;
+}
+.key { --c-skin: #FF00FF; --c-skin-sh: #FF00FF; --se-gown: #FF0000; --se-gown-sh: #FF0000; --se-collar: #00FFFF; --se-collar-sh: #00FFFF; --se-pages: #00FFFF; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const FACE = Q.get("face") || "strict", KEY = Q.get("key") === "1";
+const f = (d, base) => `<path d="${d}" style="--base: var(${base})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+
+// ---------------------------------------------------------------- 건너편 의뢰소의 세라피나(결정 888): 허리 위, 두 손으로 가슴 앞에 장부를 세워 든다 — 위협이 아니라 냉정한 셈꾼.
+// 얼굴은 곧은 옆면의 둥근 네모(머리털이 위 모서리를, 선 깃이 아래 모서리를 채운다). 몸은 좁은 어깨의 가는 기둥(결투의 긴 옷 그대로).
+function clientSerafina() {
+  const hairBack = "M56,104 Q52,50 110,46 Q168,50 164,104 L164,156 Q164,164 156,164 L64,164 Q56,164 56,156 Z";
+  const neck = "M98,184 L122,184 L122,214 L98,214 Z";
+  const gown = "M92,226 Q66,228 62,246 L58,392 L162,392 L158,246 Q154,228 128,226 Z";
+  const gownSh = "M140,228 Q154,232 158,246 L162,392 L146,392 Z";
+  const collar = "M86,186 L134,186 L136,228 Q110,236 84,228 Z";
+  const collarSh = "M122,186 L134,186 L136,228 Q130,231 124,232 Z";
+  const face = "M66,96 Q66,82 80,82 L140,82 Q154,82 154,96 L154,172 Q154,198 130,198 L90,198 Q66,198 66,172 Z";
+  const faceSh = "M142,82 Q154,84 154,96 L154,172 Q154,198 130,198 Q148,160 142,82 Z";
+  // 앞 머리털: 가운데 가르마에서 양옆으로 매끈하게 내려 관자놀이와 귀를 덮는다(얼굴 상자의 위 모서리를 채운다)
+  const hairL = "M110,68 Q80,68 66,92 L62,148 L72,148 Q71,110 86,92 Q98,81 110,77 Z";
+  const hairR = "M110,68 Q140,68 154,92 L158,148 L148,148 Q149,110 134,92 Q122,81 110,77 Z";
+  const nose = "M106,124 Q99,141 102,148 Q110,154 118,148 Q121,141 114,124 Z";
+  const sleeveL = "M62,246 Q52,282 68,318 L88,310 Q78,282 86,252 Z", sleeveR = "M158,246 Q168,282 152,318 L132,310 Q142,282 134,252 Z";
+  const cuffL = "M64,308 L88,300 L92,314 L68,322 Z", cuffR = "M156,308 L132,300 L128,314 L152,322 Z";
+  const book = "M84,252 Q84,248 88,248 L134,248 Q138,248 138,252 L138,334 Q138,338 134,338 L88,338 Q84,338 84,334 Z";
+  const pages = "M120,254 L134,254 L134,332 L120,332 Z";
+  const handL = "M74,300 Q70,290 80,286 L96,288 Q100,300 96,314 Q86,320 76,312 Z";
+  const handR = "M146,296 Q150,286 140,282 L124,284 Q120,296 124,310 Q134,316 144,308 Z";
+  const lens = (x, y) => `<circle class="thin" cx="${x}" cy="${y}" r="9.2"/>`;  // 코안경은 작다(결투의 그녀 r 9.5 — 코르넬리아의 둥근 철테 안경보다 작게, 판 C0의 L1)
+  const brows = FACE === "count" ? `${l("M76,106 L96,106", "thick")}${l("M124,98 L144,98", "thick")}` : `${l("M76,104 L96,104", "thick")}${l("M124,100 L144,100", "thick")}`;
+  const mouth = FACE === "count" ? l("M101,170 L114,170 Q119,170 121,166") : l("M102,170 L118,170");
+  // 깐깐함(기존 줄 — 결투의 그녀): 곧은 막대 둘, 보는 쪽 오른쪽이 조금 높다 · 코안경 안의 점 · 곧은 짧은 선. 셈(시안 둘째): 한쪽을 더 든 곧은 막대 · 점 · 한쪽 끝만 조금 올라간 다문 곧은 선
+  const faceLines = `${brows}<circle class="ink" cx="91" cy="121" r="4"/><circle class="ink" cx="129" cy="121" r="4"/>${lens(91, 121)}${lens(129, 121)}${l("M100,120 Q110,116 120,120", "thin")}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(hairBack, "--c-hair"), l(hairBack))}
+  ${layer(f(neck, "--c-skin"), l(neck))}
+  ${layer(f(gown, "--se-gown") + f(gownSh, "--se-gown-sh"), l(gown) + l("M110,240 L110,392", "thin"))}
+  ${layer(f(collar, "--se-collar") + f(collarSh, "--se-collar-sh"), l(collar) + l("M110,188 L110,232", "thin"))}
+  ${layer(f(face, "--c-skin") + f(faceSh, "--c-skin-sh") + f(nose, "--c-skin-sh"), l(face) + l(nose))}
+  ${layer(f(hairL, "--c-hair") + f(hairR, "--c-hair"), l(hairL) + l(hairR) + l("M110,48 L110,68", "thin"))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(sleeveL, "--se-gown") + f(sleeveR, "--se-gown") + f("M146,262 Q158,270 158,290 Q154,308 144,316 L136,306 Q146,286 138,262 Z", "--se-gown-sh"), l(sleeveL) + l(sleeveR))}
+  ${layer(f(book, "--se-book") + f(pages, "--se-pages"), l(book) + l(pages) + l("M127,258 L127,328", "thin"))}
+  ${layer(f(cuffL, "--se-collar") + f(cuffR, "--se-collar") + f(handL, "--c-skin") + f(handR, "--c-skin"), l(cuffL) + l(cuffR) + l(handL) + l(handR) + l("M80,296 L92,297 M80,305 L92,307", "thin") + l("M140,292 L128,293 M140,301 L128,303", "thin"))}
+</g>`;
+}
+
+// 생성에 넣는 그림(034의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4).
+function inClient() {
+  return `<rect width="1024" height="1536" fill="var(--in-bg)"/><g class="${KEY ? "key" : ""}" transform="translate(116,90) scale(3.6) translate(-120,-164)">${clientSerafina()}</g>`;
+}
+document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="in-client"><h2>in-client</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${inClient()}</svg></section>`);
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>

@@ -155,7 +155,7 @@ func t168_data() -> String:
 ## ① 표의 칸. 자세 칸은 사다리의 범위 안인지만 본다.
 func _check_rows(errs: Array[String]) -> void:
 	var rows := [
-		{"path": CHALLENGE_PATH, "name": "건너편 의뢰소 세라피나", "opp": SERAFINA_PATH, "stage": "piazza.tres", "portrait": "", "base": 50, "tip": 25, "stars": 0,
+		{"path": CHALLENGE_PATH, "name": "건너편 의뢰소 세라피나", "opp": SERAFINA_PATH, "stage": "piazza.tres", "portrait": "serafina.png", "base": 50, "tip": 25, "stars": 0,
 			"effect": {"accept": 0, "success": 5, "fail": -2, "win": 2}, "requires": [], "posture": [[0, 0], [7, 3], [6, 3]]},
 		{"path": HATTER_PATH, "name": "모자 가게 베아트리체", "opp": BRUNO_PATH, "stage": "piazza.tres", "portrait": "beatrice.png", "base": 45, "tip": 25, "stars": 3,
 			"effect": {"accept": 0, "success": 3, "fail": -1}, "requires": ["sided_hatter"], "posture": [[3, 1], [3, 2], [3, 3], [4, 1], [4, 2], [4, 3]]},
@@ -174,11 +174,7 @@ func _check_rows(errs: Array[String]) -> void:
 		_expect(errs, c.opponent != null and c.opponent.resource_path == String(row["opp"]), "[① %s] 상대가 %s가 아니다" % [tag, row["opp"]])
 		_expect(errs, c.stage != null and c.stage.resource_path.get_file() == String(row["stage"]), "[① %s] 무대가 %s가 아니다" % [tag, row["stage"]])
 		var portrait := c.client_portrait.resource_path.get_file() if c.client_portrait != null else ""
-		# 도전장의 그림은 2부가 건다: 1부 · 2부 어느 쪽이어도 빈 값 또는 serafina.png만 받는다.
-		if String(row["path"]) == CHALLENGE_PATH:
-			_expect(errs, portrait == "" or portrait == "serafina.png", "[① %s] 그림 '%s'" % [tag, portrait])
-		else:
-			_expect(errs, portrait == String(row["portrait"]), "[① %s] 그림 '%s' (기대 %s)" % [tag, portrait, row["portrait"]])
+		_expect(errs, portrait == String(row["portrait"]), "[① %s] 그림 '%s' (기대 %s)" % [tag, portrait, row["portrait"]])
 		_expect(errs, not c.opponent_wears_hat, "[① %s] 모자를 씌운다" % tag)
 		_expect(errs, c.base_reward == int(row["base"]) and c.tip_max == int(row["tip"]) and c.haggle_min_stars == int(row["stars"]),
 			"[① %s] 보수 %d · 팁 %d · 눈높이 %d" % [tag, c.base_reward, c.tip_max, c.haggle_min_stars])
