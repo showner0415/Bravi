@@ -217,6 +217,7 @@ func t75_manuscript() -> String:
 	# 결투: HUD, 결과 패널, 상태 글자
 	var feather := load("res://data/commissions/feather_cut.tres") as Commission
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("commission", feather)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)

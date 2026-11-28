@@ -42,6 +42,7 @@ func t14_scene() -> String:
 	view.free()
 
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	# 다른 규칙을 보는 테스트다: 패턴·높이·확률을 끈 옛 규칙 사본이다(결정 416·426). 하루의 판 길이는 T90.
 	duel.set("practice_opponent", Plain.of(load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData))
 	duel.set("mouse_aim_enabled", false)
@@ -193,6 +194,7 @@ func _advance(duel: Node, seconds: float) -> void:
 func t24_real_input() -> String:
 	var errs: Array[String] = []
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("practice_opponent", Plain.of(load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData))
 	duel.set("rng_seed", 1)  # mouse_aim_enabled는 기본값(켜짐) 그대로 둔다
 	_tree.root.add_child(duel)
@@ -282,6 +284,7 @@ const HAT_PATH := ^"OpponentView/Torso/Head/Hat"
 ## 결투 씬을 붙인다(마우스 조준 끔, 시드 1). commission이 null이면 의뢰 없는 결투다.
 func _spawn_duel(commission: Commission) -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	if commission != null:
 		var pinned := commission.duplicate() as Commission
 		pinned.opponent = Plain.of(commission.opponent)

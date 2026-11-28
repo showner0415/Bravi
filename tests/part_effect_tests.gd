@@ -210,6 +210,7 @@ func _spawn_duel(opp: OpponentData, weapon: WeaponData = null) -> Node:
 	commission.dialogue = "테스트용 사연"
 	commission.opponent = opp
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("commission", commission)
 	duel.set("test_weapon", weapon if weapon != null else _h._weapon())
 	duel.set("mouse_aim_enabled", false)

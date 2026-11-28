@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FeelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/duel/feel_data.gd" id="1_feel"]
+
+[resource]
+script = ExtResource("1_feel")
+moments = {
+&"hit_dealt": {"no": 1, "stop_msec": 120, "shove_px": 30.0, "kick": Vector2(6.4, 14.4), "spark": 2, "sound": &"hit_dealt"},
+&"hit_taken": {"no": 2, "stop_msec": 110, "shake_px": 10.0, "shake_sec": 0.28, "kick": Vector2(0, 34), "kick_rot": 0.3, "sound": &"hit_taken"},
+&"stagger": {"no": 3, "stop_msec": 100, "shove_px": 24.0, "sound": &"stagger"},
+&"parry": {"no": 4, "stop_msec": 80, "shove_px": -14.0, "kick": Vector2(22, 0), "kick_rot": 0.35, "spark": 2, "sound": &"parry"},
+&"lunge_hit": {"no": 5, "stop_msec": 70, "shove_px": 20.0, "kick": Vector2(4.8, 10.8), "spark": 1, "sound": &"graze_dealt"},
+&"graze_taken": {"no": 6, "stop_msec": 60, "shake_px": 6.0, "shake_sec": 0.2, "kick": Vector2(0, 20), "sound": &"graze_taken"},
+&"graze_dealt": {"no": 7, "stop_msec": 50, "shove_px": 12.0, "kick": Vector2(3.2, 7.2), "spark": 1, "sound": &"graze_dealt"},
+&"block": {"no": 8, "stop_msec": 40, "kick": Vector2(0, 10), "spark": 1, "sound": &"block"},
+&"braced": {"no": 9, "stop_msec": 40, "shake_px": 3.0, "shake_sec": 0.15, "kick": Vector2(0, 18), "kick_heavy": true, "spark": 1, "sound": &"braced"},
+&"rash_blocked": {"no": 10, "stop_msec": 40, "kick": Vector2(8.8, 19.8), "spark": 1, "sound": &"closed"},
+&"closed": {"no": 11, "stop_msec": 30, "kick": Vector2(0, 10), "sound": &"closed"},
+&"chain_guard": {"no": 12, "stop_msec": 30, "kick": Vector2(0, 5), "spark": 1, "sound": &"block"},
+&"attack_blocked": {"no": 13, "stop_msec": 30, "kick": Vector2(5.6, 12.6), "spark": 1, "sound": &"block"},
+&"sweep_guard": {"no": 14, "tremble": 3.0, "spark": 1, "sound": &"scrape"},
+&"shove": {"no": 15, "shake_px": 5.0, "shake_sec": 0.2, "kick": Vector2(0, 26), "kick_heavy": true, "sound": &"shove"},
+&"bitten": {"no": 16, "kick_cell": 8.0, "sound": &"bitten"},
+&"whiff": {"no": 17, "kick": Vector2(0, -8), "sound": &"whiff"},
+&"whiff_by": {"no": 18, "sound": &"whiff_by"},
+&"lunge_start": {"no": 19, "windup_mult": 1.5, "sound": &"lunge"}
+}
+chain_stop_msec = 30
+stop_max_msec = 150
+shake_max_px = 10.0
+shake_freq_x = 23.0
+shake_freq_y = 31.0
+spring_hz = 7.0
+spring_damping = 0.45
+shove_in_sec = 0.04
+shove_legs_ratio = 0.4
+wobble_deg = 4.0
+wobble_hz = 1.5
+spark_small_radius = 18.0
+spark_big_radius = 34.0
+spark_sec = 0.1
+windup_pull_frac = 0.25
+windup_pull_px = 12.0
+windup_ease = 3.0
+recover_ease = 2.0
+parry_rot = 0.35
+parry_return_sec = 0.15
+heavy_return_sec = 0.3

@@ -11,6 +11,7 @@ const DEFAULT_OPPONENT_PATH := "res://data/opponents/opponent_01.tres"
 ## 의뢰가 무대를 고르지 않았거나 의뢰가 없을 때의 무대(결정 294).
 const DEFAULT_STAGE_PATH := "res://data/stages/alley.tres"
 const SELECT_PATH := "res://scenes/ui/commission_select.tscn"
+const FEEL_PATH := "res://data/feel.tres"
 ## 하루 모드에서 결과를 넘기는 액션(Space / Enter).
 const ACCEPT_ACTION := &"ui_accept"
 const DAY_FOOTER := "Space / Enter: 의뢰소로 돌아간다"
@@ -55,6 +56,22 @@ var _pause_drift := 0.0
 var _swallowed_attacks := 0
 
 var _display_time := 0.0
+
+## 타격감(계획 H01). 끄면 멈칫·흔들림·밀림·반동·불꽃·무대 넓힘이 없고 소리는 예전 표다(결정 821).
+var feel_enabled := true:
+	set(value):
+		feel_enabled = value
+		_sync_feel()
+var feel: FeelData
+## 이 시각(Time.get_ticks_msec)까지 판의 걸음을 건너뛴다(멈칫, 결정 814). advance는 보지 않는다.
+var _stop_until_msec := 0
+## 연출의 시계(결정 822): _process의 delta로 흐르고 멈춘 동안은 흐르지 않는다. 테스트·도구는 fx_step으로 흘린다.
+var fx_time := 0.0
+var _shake_px := 0.0
+var _shake_sec := 0.0
+var _shake_t0 := 0.0
+## 지금 패턴이 휩쓸기인가. STRIKE를 받는 순간의 brain은 이미 다음 상태라 TELL_START에서 들고 있는다.
+var _pattern_sweep := false
 ## 하루 모드인가. _ready에서 한 번 정한다(정산으로 넘긴 뒤 같은 씬에서 R·Esc가 살아나지 않게).
 var _day_mode := false
 ## 하루 모드에서 결투 결과를 day에 이미 넘겼는가.
@@ -84,8 +101,10 @@ func _ready() -> void:
 			commission = session.get("commission")
 		elif session.get("practice_opponent") is OpponentData:
 			practice_opponent = session.get("practice_opponent")
+	feel = load(FEEL_PATH) as FeelData
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	_sync_feel()
 	start_duel()
 
 
@@ -124,6 +143,8 @@ func start_duel() -> void:
 	core.setup(rules, weapon, opponent, rng, conditions, has_hat)
 	core.event.connect(_on_core_event)
 	_display_time = 0.0
+	_pattern_sweep = false
+	_clear_feel()
 	_clear_pause()
 	_pause_count = 0
 	_pause_drift = 0.0
@@ -155,6 +176,8 @@ func _physics_process(delta: float) -> void:
 		_end_hold()
 	if paused:
 		return
+	if _stopped():
+		return
 	advance(delta)
 
 
@@ -172,6 +195,7 @@ func pause(_reason: StringName) -> bool:
 	_hud.set_resume_hold(false)
 	paused = true
 	_pause_count += 1
+	_clear_feel()
 	_pause_time = core.time
 	var exit_text := EXIT_DAY_TEXT if _day_mode else EXIT_PRACTICE_TEXT
 	_pause_menu = PauseMenu.open(self, exit_text, _exit_note())
@@ -296,11 +320,15 @@ func _process(delta: float) -> void:
 	# 판정은 건드리지 않는다. 멈춘 동안은 그림도 움직이지 않는다(결정 507).
 	if paused:
 		return
-	if core.ended:
+	var stopped := _stopped()
+	if stopped and mouse_aim_enabled and not core.ended:
+		_update_aim_from_mouse()
+	if core.ended or stopped:
 		_display_time = core.time
 	else:
 		var tick := 1.0 / Engine.physics_ticks_per_second
 		_display_time = core.time + Engine.get_physics_interpolation_fraction() * tick
+	fx_step(delta)
 	_update_views(delta)
 
 
@@ -346,15 +374,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			# "계속"의 클릭과 더블클릭의 둘째 누름이 공격이 되지 않게(결정 509).
 			_swallowed_attacks += 1
 		else:
+			_before_input()
 			core.press_attack()
+			_after_input()
 	elif event.is_action_pressed(&"guard"):
+		_before_input()
 		core.set_guard(true)
+		_after_input()
 	elif event.is_action_released(&"guard"):
+		_before_input()
 		core.set_guard(false)
+		_after_input()
 	elif event.is_action_pressed(&"step_forward"):
+		_before_input()
 		core.step(1)
+		_after_input()
 	elif event.is_action_pressed(&"step_back"):
+		_before_input()
 		core.step(-1)
+		_after_input()
 
 
 func _update_aim_from_mouse() -> void:
@@ -387,6 +425,7 @@ func _on_core_event(ev: Dictionary) -> void:
 	_sword_view.on_event(ev)
 	_hud.on_event(ev)
 	_beeper.on_event(ev)
+	_apply_impact(ev)
 
 
 ## 화면 크기에 맞춰 배치한다. stretch aspect가 keep이라 뷰포트는 늘 1280x720이지만,
@@ -447,3 +486,108 @@ func _finish_day_duel() -> void:
 		var session := get_node_or_null(^"/root/GameSession")
 		if session != null:
 			session.call("go_to_phase_scene")
+
+
+# ---------------------------------------------------------------- 타격감(계획 H01, 결정 814~822)
+
+## 멈칫 중인가. advance는 이것을 보지 않는다(테스트·스모크·찍기의 직접 걸음).
+func _stopped() -> bool:
+	return feel_enabled and Time.get_ticks_msec() < _stop_until_msec
+
+
+## 멈칫 동안에도 화면의 조준 칸이 마우스를 따르고, 누름은 누른 순간의 칸으로 나간다. 누른 뒤에는 멈칫이 끝난다.
+func _before_input() -> void:
+	if _stopped() and mouse_aim_enabled:
+		_update_aim_from_mouse()
+
+
+func _after_input() -> void:
+	_stop_until_msec = 0
+
+
+func _sync_feel() -> void:
+	if not is_node_ready():
+		return
+	for view: Node in [_opponent_view, _sword_view]:
+		view.set("feel_enabled", feel_enabled)
+		view.set("feel", feel)
+	_beeper.feel_enabled = feel_enabled
+	if not feel_enabled:
+		_clear_feel()
+	_update_fx()
+
+
+func _clear_feel() -> void:
+	_stop_until_msec = 0
+	_shake_px = 0.0
+	if is_node_ready():
+		_update_fx()
+
+
+## 연출의 시계를 dt초 흘리고 흔들림·뷰의 연출을 새로 그린다(찍기·테스트가 직접 부른다).
+func fx_step(dt: float) -> void:
+	fx_time += dt
+	_update_fx()
+
+
+func _shake_offset() -> Vector2:
+	if not feel_enabled or feel == null or _shake_px <= 0.0 or _shake_sec <= 0.0:
+		return Vector2.ZERO
+	var s := fx_time - _shake_t0
+	if s < 0.0 or s >= _shake_sec:
+		return Vector2.ZERO
+	var env := minf(_shake_px, feel.shake_max_px) * pow(1.0 - s / _shake_sec, 2.0)
+	return Vector2(sin(TAU * feel.shake_freq_x * s), sin(TAU * feel.shake_freq_y * s + 1.3)) * env
+
+
+## 지금 흔들림의 남은 폭(새 흔들림이 더 약하면 덮지 않는다).
+func _shake_residual() -> float:
+	var s := fx_time - _shake_t0
+	if _shake_sec <= 0.0 or s < 0.0 or s >= _shake_sec:
+		return 0.0
+	return _shake_px * pow(1.0 - s / _shake_sec, 2.0)
+
+
+func _update_fx() -> void:
+	var shake := _shake_offset()
+	_opponent_view.set_fx_time(fx_time)
+	_opponent_view.set_world_offset(shake)
+	_sword_view.set_fx_time(fx_time)
+	_sword_view.set_world_offset(shake)
+	# 무대는 흔들림의 최대 폭만큼 사방으로 넓혀 가장자리의 틈이 보이지 않게 한다(결정 815).
+	var m := feel.shake_max_px if feel_enabled and feel != null else 0.0
+	_stage.offset_left = -m + shake.x
+	_stage.offset_top = -m + shake.y
+	_stage.offset_right = m + shake.x
+	_stage.offset_bottom = m + shake.y
+
+
+## 코어 이벤트를 접촉의 순간으로 바꿔 멈칫·흔들림·뷰의 연출·소리를 건다. 판정은 읽기만 한다.
+func _apply_impact(ev: Dictionary) -> void:
+	if not feel_enabled or feel == null:
+		return
+	var type: StringName = ev.get("type", &"")
+	if type == DuelRecord.TELL_START or type == DuelRecord.PATTERN_STEP:
+		# 읽기를 가리지 않는다: 예비 동작이 시작되면 흔들림은 바로 0, 밀림은 거둔다.
+		if type == DuelRecord.TELL_START:
+			_pattern_sweep = core.brain.is_sweep()
+		_shake_px = 0.0
+		_update_fx()
+		_opponent_view.fade_shove()
+		return
+	var moment := ImpactFx.moment_of(ev, _pattern_sweep)
+	if moment == &"":
+		return
+	var values := ImpactFx.of_moment(moment, feel)
+	var stop := int(values["stop_msec"])
+	if stop > 0:
+		_stop_until_msec = maxi(_stop_until_msec, Time.get_ticks_msec() + stop)
+	var shake := float(values["shake_px"])
+	if shake > 0.0 and shake >= _shake_residual():
+		_shake_px = shake
+		_shake_sec = float(values["shake_sec"])
+		_shake_t0 = fx_time
+	_opponent_view.on_impact(moment, ev, values)
+	_sword_view.on_impact(moment, ev, values)
+	_beeper.on_impact(moment, ev, values)
+	_update_fx()

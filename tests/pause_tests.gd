@@ -143,6 +143,7 @@ func _layout_now(node: Node) -> void:
 ## 연습 결투(바르톨로 옛 규칙 사본, 시드 1, 마우스 조준 끔). 끝에 놓는다.
 func _spawn_practice() -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("practice_opponent", Plain.of(load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData))
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
@@ -156,6 +157,7 @@ func _spawn_day_duel() -> Array:
 	var day := DayState.new(_d._rules(70, 60, 20, 250), _d._three_fixed())
 	day.accept()
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("day", day)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)

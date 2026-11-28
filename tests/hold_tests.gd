@@ -223,6 +223,7 @@ func _new_core(opponent: OpponentData, conditions: Array[CommissionCondition], s
 func _check_screen(errs: Array[String]) -> void:
 	var baker := _hold_of(CLOSE_PATH)
 	var duel: Node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("commission", _commission(CLOSE_PATH))
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)

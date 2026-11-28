@@ -50,6 +50,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/fifth_opponent_tests.gd",
 	"res://tests/spar_tests.gd",
 	"res://tests/feint_tests.gd",
+	"res://tests/feel_tests.gd",
 	"res://tests/sixth_opponent_tests.gd",
 	"res://tests/withdraw_tests.gd",
 	"res://tests/seventh_opponent_tests.gd",

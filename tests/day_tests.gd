@@ -431,6 +431,7 @@ func t32_duel_day_mode() -> String:
 	day.data = pinned_data
 	var start_money := day.money
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("day", day)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
@@ -886,6 +887,7 @@ func t36_shop_screen() -> String:
 	_expect(errs, duel_day.buy(vest) and duel_day.next_day() and duel_day.accept() and duel_day.phase == P.DUEL,
 		"업그레이드를 가진 결투 단계의 하루를 만들지 못함")
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("day", duel_day)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
@@ -898,6 +900,7 @@ func t36_shop_screen() -> String:
 
 	# day 없이 붙인 결투 씬(연습)은 기본 규칙이다.
 	var practice: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	practice.set("feel_enabled", false)
 	practice.set("mouse_aim_enabled", false)
 	practice.set("rng_seed", 1)
 	_tree.root.add_child(practice)

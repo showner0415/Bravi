@@ -164,6 +164,7 @@ func _open_scene(opp: OpponentData, solo: AttackData) -> Node:
 	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
 	weapon.close_bind_time = 0.0
 	var node: Node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
+	node.set("feel_enabled", false)
 	node.set("practice_opponent", _f._drill_opp(opp, solo))
 	node.set("test_weapon", weapon)
 	node.set("mouse_aim_enabled", false)

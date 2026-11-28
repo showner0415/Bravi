@@ -232,6 +232,7 @@ func _finish_hold(duel: Node) -> void:
 
 func _spawn_practice() -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("practice_opponent", Plain.of(load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData))
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)

@@ -27,6 +27,7 @@ func cleanup() -> void:
 func t74_hand() -> String:
 	var errs: Array[String] = []
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
 	_tree.root.add_child(duel)
@@ -113,6 +114,7 @@ func _pose(core: DuelCore, view: PlayerSwordView, state: int, fresh := false) ->
 func t76_sword() -> String:
 	var errs: Array[String] = []
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	duel.set("mouse_aim_enabled", false)
 	duel.set("rng_seed", 1)
 	_tree.root.add_child(duel)

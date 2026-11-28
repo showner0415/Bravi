@@ -139,6 +139,24 @@ var _dive_from_close := false
 ## 다음 갱신에서 크기와 위치를 보간 없이 맞춘다(시작, 다시 하기).
 var _snap := true
 
+## 타격감(계획 H01). 꺼져 있으면 아래 값은 모두 0이고 그림은 예전과 같다.
+const SHOVE_FADE_SEC := 0.08
+const WOBBLE_DECAY := 1.5
+var feel_enabled := true
+var feel: FeelData
+var _fx_t := 0.0
+var _world_off := Vector2.ZERO
+var _torso_base := Vector2.ZERO
+var _legs_base := Vector2.ZERO
+var _shove_vec := Vector2.ZERO
+var _shove_t0 := 0.0
+var _fade_t0 := INF
+var _wobble_t0 := -1.0
+var _staggered := false
+var _spark: Node2D
+var _spark_t0 := -INF
+var _spark_radius := 0.0
+
 @onready var _torso: Node2D = $Torso
 @onready var _head: Node2D = $Torso/Head
 @onready var _hat: Node2D = $Torso/Head/Hat
@@ -169,6 +187,10 @@ func _ready() -> void:
 	_ring.draw.connect(_draw_ring)
 	_state_label.z_index = 9
 	_build_state_hint()
+	_torso_base = _torso.position
+	_legs_base = ($Legs as Node2D).position
+	_spark = ImpactFx.make_spark()
+	add_child(_spark)
 
 
 ## has_hat: 이 판의 상대가 모자를 쓰는가. 모자는 고정 부위가 아니라 의뢰가 씌운다.
@@ -186,6 +208,7 @@ func setup(opponent: OpponentData, weapon: WeaponData, has_hat := false) -> void
 	_hop_start = -INF
 	_ring_active = false
 	_snap = true
+	reset_fx()
 	_dodge_k = 0.0
 	_hat.visible = has_hat
 	_feather.visible = true
@@ -374,8 +397,10 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	_dodge_k = lerpf(_dodge_k, 1.0 if _clock < _dodge_until else 0.0, smooth)
 	var shift_height := brain.current_height() if brain.state == DT.OpponentState.TELL else -1
 	_height_shift = lerpf(_height_shift, HEIGHT_SHOULDER_SHIFT[shift_height] if shift_height >= 0 else 0.0, smooth)
+	_staggered = brain.state == DT.OpponentState.STAGGER
 	_apply_pose(_pose, _dodge_k)
 	_show_arm_art(_art_key)
+	_apply_fx()
 	if _art != null:
 		_set_head(head_art)
 
@@ -832,3 +857,107 @@ func _draw_ring() -> void:
 ## 안 열린 타격으로 연속 상한에 닿았는가(다음 막기는 반드시 열린다. 결정 401).
 static func _limit_reached(ev: Dictionary) -> bool:
 	return int(ev.get("miss_limit", 0)) > 0 and int(ev.get("closed_streak", 0)) >= int(ev.get("miss_limit", 0))
+
+
+# ---------------------------------------------------------------- 타격감(계획 H01, 결정 816~818)
+
+## 연출의 시계(DuelScene.fx_time)를 받아 밀림·흔들거림·불꽃을 그린다.
+func set_fx_time(t: float) -> void:
+	_fx_t = t
+	_apply_fx()
+
+
+## 세계의 흔들림(Torso·Legs에만. 고리·글자는 뿌리의 자식이라 움직이지 않는다).
+func set_world_offset(v: Vector2) -> void:
+	_world_off = v if feel_enabled else Vector2.ZERO
+	_apply_fx()
+
+
+func reset_fx() -> void:
+	_shove_vec = Vector2.ZERO
+	_fade_t0 = INF
+	_wobble_t0 = -1.0
+	_staggered = false
+	_world_off = Vector2.ZERO
+	_spark_t0 = -INF
+	if _spark != null:
+		_spark.visible = false
+	if _torso != null:
+		_apply_fx()
+
+
+## 예비 동작이 시작되면 밀림을 SHOVE_FADE_SEC 안에 거둔다(읽기를 가리지 않게).
+func fade_shove() -> void:
+	if _fade_t0 == INF:
+		_fade_t0 = _fx_t
+
+
+func on_impact(moment: StringName, ev: Dictionary, values: Dictionary) -> void:
+	if not feel_enabled or feel == null:
+		return
+	var shove: float = values.get("shove_px", 0.0)
+	if shove != 0.0:
+		var vec := Vector2(0.0, -absf(shove))
+		if ev.get("type", &"") == DuelRecord.ATTACK and shove > 0.0:
+			match int(ev.get("direction", DT.Direction.CENTER)):
+				DT.Direction.LEFT:
+					vec = Vector2(shove, 0.0)
+				DT.Direction.RIGHT:
+					vec = Vector2(-shove, 0.0)
+		if vec.length() >= _shove_offset(_fx_t).length():
+			_shove_vec = vec
+			_shove_t0 = _fx_t
+			_fade_t0 = INF
+	if moment == &"stagger":
+		_wobble_t0 = _fx_t
+	var level: int = values.get("spark", 0)
+	if level > 0 and ev.get("type", &"") == DuelRecord.ATTACK and ev.has("part"):
+		var rect := _part_screen_rect(int(ev["part"]))
+		_spark.position = to_local(rect.get_center())
+		_spark_radius = ImpactFx.spark_radius(level, feel)
+		_spark_t0 = _fx_t
+		_update_spark()
+
+
+## 몸의 밀림(Torso 기준). 0.04초 안에 최대로 갔다가 감쇠 용수철로 돌아온다.
+func _shove_offset(t: float) -> Vector2:
+	if _shove_vec == Vector2.ZERO or feel == null:
+		return Vector2.ZERO
+	var s := t - _shove_t0
+	var k := s / feel.shove_in_sec if s < feel.shove_in_sec else ImpactFx.spring_k(s - feel.shove_in_sec, feel)
+	var off := _shove_vec * clampf(k, -1.0, 1.0)
+	if t >= _fade_t0:
+		off *= clampf(1.0 - (t - _fade_t0) / SHOVE_FADE_SEC, 0.0, 1.0)
+	return off
+
+
+## 지금 파츠에 걸린 연출의 자리 값(밀림 + 세계의 흔들림). 다리는 밀림이 작다.
+func _fx_offset(legs: bool) -> Vector2:
+	if not feel_enabled or feel == null:
+		return Vector2.ZERO
+	return _shove_offset(_fx_t) * (feel.shove_legs_ratio if legs else 1.0) + _world_off
+
+
+func _apply_fx() -> void:
+	if _torso == null:
+		return
+	_torso.position = _torso_base + _fx_offset(false)
+	($Legs as Node2D).position = _legs_base + _fx_offset(true)
+	var wobble := 0.0
+	if feel_enabled and feel != null and _staggered and _wobble_t0 >= 0.0:
+		var s := _fx_t - _wobble_t0
+		wobble = feel.wobble_deg * exp(-WOBBLE_DECAY * s) * sin(TAU * feel.wobble_hz * s)
+	_torso.rotation_degrees = _pose.lean_deg + wobble
+	_update_spark()
+
+
+func _update_spark() -> void:
+	if _spark == null:
+		return
+	var age := _fx_t - _spark_t0
+	if not feel_enabled or feel == null or age < 0.0 or age >= feel.spark_sec:
+		_spark.visible = false
+		return
+	_spark.visible = true
+	_spark.scale = Vector2.ONE * _spark_radius / maxf(scale.x, 0.01)
+	_spark.modulate.a = 1.0 - age / feel.spark_sec

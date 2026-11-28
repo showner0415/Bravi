@@ -81,6 +81,7 @@ func _clear_temp() -> void:
 ## 결투 씬을 의뢰와 함께 붙인다. 호출한 쪽이 free()한다.
 func _spawn_duel(commission: Commission) -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	# 다른 규칙을 보는 테스트다: 패턴·높이·확률을 끈 옛 규칙 사본이다(결정 416·426). 하루의 판 길이는 T90.
 	var pinned := commission.duplicate() as Commission
 	pinned.opponent = Plain.of(commission.opponent)

@@ -43,6 +43,7 @@ func _ready() -> void:
 	_plan.append(["recover-centre", DT.PlayerState.RECOVER, DT.Direction.CENTER, DT.Height.MID, 0.0, false, false])
 	_plan.append(["stepping-centre", DT.PlayerState.STEPPING, DT.Direction.CENTER, DT.Height.MID, 1.0, false, false])
 	_duel = (load(DUEL_PATH) as PackedScene).instantiate()
+	_duel.set("feel_enabled", false)
 	_duel.set("commission", load(COMMISSION_PATH))
 	_duel.set("mouse_aim_enabled", false)
 	_duel.set("rng_seed", 1)

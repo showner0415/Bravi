@@ -49,6 +49,7 @@ func cleanup() -> void:
 
 func _spawn(commission: Commission) -> Node:
 	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("feel_enabled", false)
 	if commission != null:
 		duel.set("commission", commission)
 	duel.set("mouse_aim_enabled", false)
