@@ -1,6 +1,7 @@
 # 계획 R03: 부상 — 다치면 그날 남은 결투가 하나 준다
 
-- 버전: **v1.1** (2026-11-29. 검토 전. v1의 Q1~Q3에 사용자 답을 넣었다 — Q1 나 · **Q2 나** · **Q3 나**. 뒤의 둘은 planner의 추천과 다른 답이다. 끝의 "변경 기록")
+- 버전: **v2** (2026-11-29. 1회차 검토 반영 — 끝의 "검토 대응 기록 (1회차 → v2)"과 "변경 기록 (v1.1 → v2)". v1.1: Q1~Q3의 사용자 답 — Q1 나 · **Q2 나** · **Q3 나**, 뒤의 둘은 planner의 추천과 다른 답이다)
+- **검토 이력**: 1회차 v1.1 — 디자인 APPROVE · 기술 REVISE(T1 · T2 · T3). 2회차(v2)가 마지막 검토다(CLAUDE.md 11장의 상한).
 - 개발 단계: CLAUDE.md 9장의 단계 밖 갈래(규칙 갈래 R). 차례는 R01 4절에 R03b가 끼어 **R03 → R03b → R06a → R04 → R05a → R05b → R06 → R07**이다(결정 1218). 이 계획은 어느 단계로도 넘어가지 않는다.
 - 작업 폴더: worktree `C:\godot\bravi-r02b`, 가지 `r03-injury`(R01의 문서 커밋 위). 경로와 줄 번호는 모두 이 폴더의 파일이다(2026-11-29에 읽음).
 - 근거:
@@ -10,7 +11,7 @@
   - 결정 46 · 56 · 98(부상의 결투 수 감소를 006 → 007 → 010에서 차례로 미뤘다), BACKLOG 018-F12("다시 볼 때": 부상을 `DayState`에 더하는 계획).
   - 이 게임의 버릇: 대가는 누르기 전에 보인다(흥정의 "거절당하면 팁 최대 N", `DeclineNote`, `QuitNote`).
 - 번호: **결정 1200~1219, 테스트 T300~T304**(R01 결정 556의 제안. `docs/DECISIONS.md`에 12xx 줄 0, `tests/`에 T3xx 0, 다른 계획 파일에 그 범위 0 — 2026-11-29 Grep. 058b는 결정 1010~1030 · T179~T183, 2주차 묶음은 1031~ · T184~T199). R03b는 결정 1220~ · T305~.
-- **다른 세션과의 겹침**: `stage6-content`에서 058b(멧돼지의 검술)가 돈다. 그쪽이 고치는 것 — `scripts/duel/`(`duel_core` · `duel_hud` · `duel_scene` · `duel_record` · `duel_summary` · `beeper` · `sound_bank` · `opponent_view` · 새 `meet_marks`), `scripts/ai/`(`attack_data` · `opponent_data`), `scripts/commission/commission_select.gd`, `tests/`(`duel_bots` · `duel_stats` · `part_counter_shots` · `pattern_shots` · `style_tests` · `run_duel_stats.ps1` · `run_pattern_shots.ps1`). **이 계획이 고치는 게임 파일과 겹치는 것은 0이다**(작업 1~3의 파일). 겹칠 수 있는 것은 문서 넷(DECISIONS · CLAUDE.md · BACKLOG · HANDOFF)과 `tests/run_tests.gd`의 `TEST_FILES`, `tests/ui_shots.gd`의 `_plan`이다 — 끝에만 더하고, 합칠 때 양쪽을 다 남긴다. **시작 조건: 058b를 기다리지 않는다.**
+- **다른 세션과의 겹침**: `stage6-content`에서 058b(멧돼지의 검술)가 돈다. 그쪽이 고치는 것 — `scripts/duel/`(`duel_core` · `duel_hud` · `duel_scene` · `duel_record` · `duel_summary` · `beeper` · `sound_bank` · `opponent_view` · 새 `meet_marks`), `scripts/ai/`(`attack_data` · `opponent_data`), `scripts/commission/commission_select.gd`, `tests/`(`duel_bots` · `duel_stats` · `part_counter_shots` · `pattern_shots` · `style_tests` · `run_duel_stats.ps1` · `run_pattern_shots.ps1`). **이 계획이 고치는 게임 파일과 겹치는 것은 0이다**(작업 1~3의 파일). 겹칠 수 있는 것은 문서 넷(DECISIONS · CLAUDE.md · BACKLOG · HANDOFF)과 테스트 도구 셋이다 — `tests/run_tests.gd`의 `TEST_FILES` 끝(058b가 같은 줄 뒤에 두 줄을 더했다), `tests/ui_shots.gd`의 `_plan` 끝, `tests/run_ui_shots.ps1`의 `$count`. 앞의 둘과 문서는 끝에만 더하고 합칠 때 양쪽을 다 남긴다. **`$count`는 양쪽을 남기는 자리가 아니라 더하는 자리다**(합친 나무의 장 수 = 그쪽의 수 + 이 가지가 더한 수). 합칠 때의 확인은 4절. **시작 조건: 058b를 기다리지 않는다.**
 - **합침**: R03만으로는 `stage6-content`에 합치지 않는다. R03b까지 끝난 뒤 함께 합친다(결정 1218, 4절).
 
 ### 넘지 않는 선
@@ -77,7 +78,8 @@
 
 - `EconomyRules.injury_duel_cost_for(day_number) -> int`: 표를 읽는다. 음수는 0.
 - `CommissionCondition.spares_injury_duel() -> bool`(기본 거짓). `ThrowUndetectedCondition`과 `SparCondition`은 참. `HoldCondition`은 고치지 않는다. `Commission.spares_injury_duel()`: 조건 가운데 하나라도 참이면 참.
-- `DayState.finish_duel`: 결과에 `"duel_cost"`를 싣는다 = 부상이고 줄이지 않는 의뢰가 아니면 `min(그날의 값, 이 판 뒤에 남는 결투 수)`, 아니면 0. 정적 `settle()`은 고치지 않는다(날을 모른다).
+- `DayState.finish_duel`: 결과에 `"duel_cost"`를 싣는다 = 부상이고 줄이지 않는 의뢰가 아니면 `min(그날의 값, 이 판 뒤에 남는 결투 수)`, 아니면 0. **`results.append` 앞에서 센다**(이 판 뒤에 남는 결투 수 = 그때의 `duels_left() − 1`). 정적 `settle()`은 고치지 않는다(날을 모른다).
+- `duel_cost`는 규칙의 수다(문밖에 손님이 있든 없든 남은 결투가 준다). 화면의 줄은 그 수가 아니라 "실제로 손님 하나를 못 만나게 되는가"로 선다(3절).
 - `DayState.duels_lost()`: 오늘 결과들의 `duel_cost` 합. 새 상태 변수는 없다(결과 목록은 날마다 비워진다).
 - `DayState.duel_limit()`: `duels_per_day − duels_lost()`. `duels_left()`는 `max(duel_limit() − results.size(), 0)`.
 - `closing_summary()`에 `"duels_lost"`.
@@ -87,17 +89,19 @@
 
 글은 처음 값이다. 자리는 코드가 정하되 아래의 조건을 T303과 찍은 장이 본다.
 
+**줄은 "걸릴 것이 있을 때"만 선다** — 머리 줄과 `DeclineNote`가 쓰는 "실제로 칠 수 있는 결투"의 셈(`counter.gd:106`의 `mini(duels_left, waiting + 1)`, `:210`)에 맞춘다. 다쳐도 문밖의 손님을 다 만날 수 있는 자리에서는 경고가 헛말이다(예: 1일차에 첫 손님을 돌려보낸 뒤의 둘째 카운터 — 남은 결투 3 · 문밖 1).
+
 | 화면 | 줄 | 언제 | 글(처음 값) |
 |---|---|---|---|
-| 카운터 — "맡는다" 아래(나무 띠 위, 16) `AcceptNote` | 대가 | 오늘의 값이 0보다 크고, 이 판 뒤에 남는 결투가 있고(`duels_left() > 1`), 문밖에 손님이 있다 | 걸리는 의뢰: "다치면 오늘 결투가 하나 준다" / 줄이지 않는 의뢰(져 주기 · 대련): "이 일은 져도 오늘 결투가 줄지 않는다" |
-| 카운터 — y 42의 한 줄 자리 `InjuryNote` | 이미 준 것 | `duels_lost() > 0`이고 돌려보낸 손님의 한마디가 없을 때(그 자리는 한마디가 먼저다) | "다쳤다 — 오늘 결투가 %d 줄었다" |
+| 카운터 — "맡는다" 아래(나무 띠 위, 16) `AcceptNote` | 대가 | 오늘의 값이 0보다 크고, `duels_left() > 1`이고, **`waiting_count() >= duels_left() − 1`**(다치면 문밖의 누군가를 못 만난다) | 걸리는 의뢰: "다치면 오늘 결투가 하나 준다" / 줄이지 않는 의뢰(져 주기 · 대련): "이 일은 져도 오늘 결투가 줄지 않는다" — 같은 조건에서만(경고가 섰을 자리에만 안심의 줄이 선다) |
+| 카운터 — y 42의 한 줄 자리 `InjuryNote` | 이미 준 것 | `duels_lost() > 0`이고, **`waiting_count() >= duels_left()`**(지금 손님까지 센 손님이 남은 결투보다 많다)이고, 돌려보낸 손님의 한마디가 없을 때(그 자리는 한마디가 먼저다) | "다쳤다 — 오늘 결투가 %d 줄었다" |
 | 카운터 — 머리 줄 | 남은 결투 | 늘 | 글은 그대로, 수가 `duels_left()`를 따른다(코드 0줄) |
-| 정산 — 장부의 부상 줄 | 대가 | `duel_cost > 0`이고 문밖에 손님이 있을 때 | 지금 줄 뒤에 " · 오늘 결투가 하나 준다"(**한 줄 안**) |
+| 정산 — 장부의 부상 줄 | 대가 | `duel_cost > 0`이고 **`waiting_count() > duels_left()`**(다친 뒤의 문밖 손님이 남은 결투보다 많다) | 지금 줄 뒤에 " · 오늘 결투가 하나 준다"(**한 줄 안**) |
 | 정산 — 머리 줄의 분모 | 칠 수 있는 결투 | 늘 | `min(duel_limit(), 치른 수 + 문밖)`(038b의 뜻 그대로) |
 | 정산 — `MissedNote` | 못 만나는 손님 | 지금 조건 그대로. 이 판의 `duel_cost > 0`이면 글머리만 | "다쳐서 오늘은 더 싸울 수 없다 — 문밖의 손님 %d명은 돌아간다" |
 | 폐점 — `MissedLine` | 준 결투 | `duels_lost > 0`이고 못 만난 손님이 있을 때 | "만나지 못한 손님 %d명 — 다쳐서 결투가 %d 줄었다" |
 
-조건: ① `AcceptNote`의 글 상자가 `DeclineNote` · `QuitNote` · 버튼과 겹치지 않고 1280×720 안이다. **1일차의 첫 카운터(문밖 2 · 남은 결투 3)에 `AcceptNote`와 `DeclineNote`가 함께 선다** — 게임의 첫 화면이니 꼭 본다. ② `InjuryNote`가 머리 줄 · 평판 줄과 겹치지 않는다. ③ 다친 정산의 장부 패널이 지금보다 자라지 않는다(BACKLOG 018-F8: 패널 아래가 빠듯하다 — 줄을 더하지 않고 있는 줄에 잇는다). ④ 나무 띠 위의 글은 양피지 색(`Ui.ON_WOOD`). ⑤ 끈 규칙(빈 표)에서는 새 줄이 하나도 서지 않는다. ⑥ 정산의 새 글에 "치료비"를 더 쓰지 않는다(T33이 그 낱말과 부상 여부를 맞춘다 — `day_tests.gd:560`).
+조건: ① `AcceptNote`의 글 상자가 `DeclineNote` · `QuitNote` · 버튼과 겹치지 않고 1280×720 안이다. **1일차의 첫 카운터(문밖 2 · 남은 결투 3)에 `AcceptNote`와 `DeclineNote`가 함께 선다** — 게임의 첫 화면이니 꼭 본다. ② `InjuryNote`가 머리 줄 · 평판 줄과 겹치지 않는다. ③ 다친 정산의 장부 패널이 지금보다 자라지 않는다(BACKLOG 018-F8: 패널 아래가 빠듯하다 — 줄을 더하지 않고 있는 줄에 잇는다). 테스트는 패널의 높이를 재지 않는다(동기 테스트에서는 줄바꿈 글이 놓이기 전이다) — **"한 줄 안"을 너비로 증명한다**: 꼬리가 붙은 부상 줄의 글 너비(그 글꼴 · 크기 18, 치료비가 세 자리일 때까지)가 장부 패널의 글 칸 너비 이하다. 높이는 찍은 장(`settle-injury-cut` · `settle-injury-closed`)이 본다. ④ 나무 띠 위의 글은 양피지 색(`Ui.ON_WOOD`). ⑤ 끈 규칙(빈 표)에서는 새 줄이 하나도 서지 않는다. ⑥ 정산의 새 글에 "치료비"를 더 쓰지 않는다(T33이 그 낱말과 부상 여부를 맞춘다 — `day_tests.gd:560`).
 
 도움말과 결투의 결과 패널은 고치지 않는다(결정 1215 — 대가는 맡는 자리에서 알린다).
 
@@ -114,8 +118,9 @@
   - T157 ③("셋째 안")은 그대로 통과한다(목록의 자리만 본다).
 - **고리가 끊길 수 있는 사이를 어떻게 다루는가**(결정 1218): **R03과 R03b를 같은 가지 `r03-injury`에서 잇달아 하고, R03b까지 끝난 뒤에 함께 `stage6-content`로 합친다.** R03만의 나무는 이 worktree 밖으로 나가지 않으니 사용자의 실제 판에 고리가 끊기는 날이 없다. 값은 켠 채로 둔다 — 판 R3을 이 worktree에서 실제 규칙으로 본다.
   - 고른 까닭: 값을 꺼 둔 채 먼저 합치는 길은 공용 가지에 잠든 규칙을 올리고 판 R3을 볼 나무가 따로 없다. 잇달아 하는 길은 가지가 오래 살아 문서의 겹침이 늘 뿐이다(W6).
-  - 물러설 길: R03b가 멈추거나 미뤄져 R03만 합쳐야 하면 `data/economy_rules.tres`의 표를 비우고(꺼짐) 합친다. 코드는 들어가되 규칙은 잠들고, 스크립트 기본값이 꺼짐이라 그 한 줄로 끝난다.
-  - 판 R3-3의 답이 "끈다"면 R03b는 서지 않는다(지킬 것이 없다) — 표를 비우고 합친다.
+  - 물러설 길: R03b가 멈추거나 미뤄져 R03만 합쳐야 하면 `data/economy_rules.tres`의 표를 비우고(꺼짐) 합친다. 코드는 들어가되 규칙은 잠든다. 표를 비우면 실제 규칙을 읽는 줄(T300의 "1일차부터 1", T304, 스모크의 1일차 기대, 장 여섯의 내용)이 함께 바뀌니 그 합침은 그 줄들을 고치는 작은 계획으로 한다(이 계획의 작업이 아니다).
+  - 판 R3-3의 답이 "끈다"면 R03b는 서지 않는다(지킬 것이 없다) — 표를 비우고 합친다(위와 같은 길).
+  - **합칠 때의 확인**(어느 길이든. 작업 7이 HANDOFF에 넘긴다): ① 커밋 전에 `git diff --name-only --diff-filter=U`가 0줄 ② 충돌 표지 셋(`<<<<<<<` · 줄 전체 `=======` · `>>>>>>>`)이 고친 파일에 0 ③ `tests/run_tests.gd`의 `TEST_FILES` 줄 수 = 조각 표의 이름 수(빠진 이름 0 · 두 번 걸린 이름 0) ④ `tests/run_ui_shots.ps1`의 `$count` = `tests/ui_shots.gd`의 `_plan`에 든 장 수이고 `verify.ps1 -Only ui`가 `UI SHOTS OK N`. 확실히 부딪히는 자리 셋: `TEST_FILES` 끝, `_plan` 끝, `$count`(이것만 더한다).
 - **둘이 함께 · 흥정 · 돌려보내기**: 셈이 닿지 않는다(결과 한 건에 값 하나).
 - **저장**(결정 1209): 새 칸 없음. 준 결투는 그날의 결과에서 세고, 저장은 폐점에서 다음 날의 아침만 적는다. 하루 중에 그만두면 그날이 통째로 버려지는 것도 그대로다(위험 W4).
 - **055 · 059**: 055는 `DaySchedule`과 `data/days/`를, 059는 날의 목록과 도움말 · UI 찍기를 고친다. `day_state.gd`를 함께 고치면 `duels_left` 둘레와 떨어진 곳(일정을 읽는 `tomorrow_data` · `_begin_day`)이다. 이 계획은 `data/days/`를 고치지 않는다.
@@ -145,7 +150,7 @@
 1205. **대련에서 진 판은 줄이지 않고, 받아 주기에서 진 판은 줄인다**(Q1 나, 2026-11-29 사용자). 대련 조건의 의뢰는 모두 따른다. 치료비는 둘 다 낸다.
 1206. **1일차부터 건다**(Q3 나, 2026-11-29 사용자 — planner의 추천 "2일차부터"와 다른 답이다). 값 `PackedInt32Array(1)`. 1일차에 다치면 셋째 손님(져 달라는 의뢰)을 못 본다는 대가를 사용자가 알고 골랐다. 표의 꼴은 남긴다(되돌릴 때 값 한 줄).
 1207. **속편의 고리를 남기는 손님은 지킨다 — R03b에서**(Q2 나, 2026-11-29 사용자 — planner의 추천 "그대로"와 다른 답이다). R03은 범위 그대로이고, R03만의 나무에서는 셋째 자리의 고리(6일차 넬라)가 끊길 수 있다. T304 (가)가 그 상태를 적고 R03b가 뒤집는다.
-1208. **대가는 누르기 전에 보인다**: 카운터의 "맡는다" 아래 한 줄. 걸릴 것이 없을 때(끈 규칙, 마지막 결투, 문밖 손님 0)는 줄이 없다. 준 뒤에는 다음 카운터 · 정산 · 폐점이 말한다. 숫자를 숨기지 않는다("하나").
+1208. **대가는 누르기 전에 보인다**: 카운터의 "맡는다" 아래 한 줄. 걸릴 것이 없을 때는 줄이 없다 — 끈 규칙, 마지막 결투, 그리고 **다쳐도 문밖의 손님을 다 만날 수 있는 자리**(문밖의 손님이 남은 결투보다 적다). 셈은 머리 줄 · `DeclineNote`와 같은 "실제로 칠 수 있는 결투"다. 준 뒤에는 다음 카운터 · 정산 · 폐점이 같은 셈으로 말한다. 숫자를 숨기지 않는다("하나").
 1209. **저장에 새 칸이 없다.** `SAVE_VERSION` 1 그대로.
 1210. **업그레이드는 건드리지 않는다**(임시). 막는 물건은 판 R3-3의 답 뒤. 되돌릴 것이 없다.
 1211. **부상은 손님 수 · 평판의 셈 · 내일을 건드리지 않는다.** 6장의 문장은 평판의 바닥에 관한 것으로 둔다.
@@ -155,7 +160,7 @@
 1215. **도움말 · 결투의 결과 패널은 고치지 않는다.**
 1216. **실행 자리**: 가지 `r03-injury`, 058b를 기다리지 않는다. CLAUDE.md 9장의 긴 줄은 합침 때만 고친다(R01 결정 549의 꼴).
 1217. **다치는 비율은 있는 통계 단계로 읽는다**(새 도구 없음): `stat,` 줄의 "끝"에서 패배 수. 판 R3-3의 재료다.
-1218. **R03과 R03b를 같은 가지에서 잇달아 하고 R03b 뒤에 함께 합친다.** 차례는 R03 → R03b → R06a → R04 → R05a → R05b → R06 → R07. R03만 합쳐야 하면 표를 비우고(꺼짐) 합친다. 판 R3-3이 "끈다"면 R03b는 서지 않는다.
+1218. **R03과 R03b를 같은 가지에서 잇달아 하고 R03b 뒤에 함께 합친다.** 차례는 R03 → R03b → R06a → R04 → R05a → R05b → R06 → R07. R03만 합쳐야 하면 표를 비우고(꺼짐) 합친다 — 실제 값을 읽는 테스트 · 스모크 · 장을 함께 고치는 작은 계획으로(4절). 판 R3-3이 "끈다"면 R03b는 서지 않는다. 합칠 때의 확인 넷과 부딪히는 자리 셋은 4절에 있고 HANDOFF에 넘긴다.
 1219. **판을 둘로 나눈다**: R03 끝의 판 R3은 대가의 줄과 "하루가 흔들리는 것"(R3-1~R3-3)을, R03b 끝의 판 R3b는 약속된 손님을 본다. 판 R3-3을 먼저 묻는 까닭: 답이 "끈다"면 R03b의 일이 사라진다(재미 검증이 먼저).
 
 ## 작업 목록
@@ -163,10 +168,11 @@
 코드는 Sonnet 하위 에이전트가 쓰고 메인은 diff만 본다. 주석은 "왜"만 한 줄(결정 번호).
 
 **작업 0. 시작 상태** (메인, Grep · Read만)
-- 이 파일(v1.1)에 두 관점의 승인이 있다.
+- 이 파일(v2)에 두 관점의 유효한 승인이 있다(2회차가 마지막 검토다 — 차단이 남으면 시작하지 않고 사용자에게 전한다).
 - `git status` 깨끗, 가지 `r03-injury`. `docs/DECISIONS.md`에 `^- 12\d\d\.` 0줄, `tests/`에 `T30\d` 0줄. 아니면 번호를 다시 잡는다.
-- 058 보고서의 조각 표(테스트 러너를 나눠 돌리는 표)를 읽어 `%TEMP%\bravi-R03\chunks.txt`에 적고 새 조각 하나 `injury_tests`를 더한다.
-- 완료 확인: 위 셋이 `%TEMP%\bravi-R03\start.txt`에 한 줄씩.
+- 조각 표는 "맡길 확인"의 열여덟 줄이다(출처: `docs/plans/057-sequels-new-commissions.md:841~858`의 열여섯 + `swing_motion_tests` + `injury_tests`). `tests/run_tests.gd`의 `TEST_FILES`가 56줄(`:13~68`)이고 표의 이름 가운데 `injury_tests`를 뺀 56이 그 줄들과 하나씩 맞는지 Grep으로 본다.
+- `tests/run_ui_shots.ps1:29`의 `$count`가 57이고 `tests/ui_shots.gd`의 `_plan`에 든 장이 57이다(한 줄에 여러 장이 있다 — 줄이 아니라 장을 센다).
+- 완료 확인: 위 넷이 `%TEMP%\bravi-R03\start.txt`에 한 줄씩. 어긋나면 시작하지 않고 표나 수를 바로잡는다.
 
 **작업 1. 규칙의 칸**
 - `scripts/economy/economy_rules.gd`: `injury_duel_cost_by_day`와 `injury_duel_cost_for(day_number)`.
@@ -191,7 +197,7 @@
 | T300 | 칸과 조건: 빈 표 = 0, 표의 끝은 마지막 값, 음수는 0, `data/economy_rules.tres`의 값이 1일차부터 1. 기반 조건 거짓 · 져 주기 참 · **대련 참 · 받아 주기 거짓**. `data/commissions/` 아래 전부를 훑어 져 주기나 대련 조건을 가진 의뢰는 참이고 나머지는 거짓(의뢰 수를 박지 않는다) |
 | T301 | 하루의 셈(손으로 만든 규칙 · 고정 점수 의뢰 다섯): ① 첫 판 부상 → `duel_cost` 1 · 남은 결투 1 · `duel_limit` 2 · 둘째 뒤 폐점 · 요약의 결투 2 · `duels_lost` 1 · 못 만난 손님 3 ② 둘째 판 부상 → 정산 뒤 폐점 ③ 셋째 판 부상 → `duel_cost` 0 · 치료비만 ④ 첫 · 둘째 모두 부상 → 결투 2 · `duels_lost` 1 ⑤ 시간 초과 · 조건 종료 → 0 ⑥ 져 주기 조건 · 대련 조건의 패배 → `injured` 참 · 치료비 있음 · `duel_cost` 0 · 셋째 손님을 만난다 ⑥′ 받아 주기 조건의 패배 → `duel_cost` 1 ⑦ 빈 표 → T31의 장부 수(45 → 103 → 152 → 72)와 T38의 수 그대로 ⑧ 표 `[1]`에서 1일차 1, 표 `[0, 1]`에서 1일차 0 · 2일차 1(되돌릴 길이 산다) ⑨ 다음 날 남은 결투가 `duels_per_day` ⑩ 다친 뒤 둘째 손님을 돌려보내면 셋째 손님을 맡을 수 있다 ⑪ `commission_count()` · `tomorrow_guests()`가 다치기 전과 같다 ⑫ 결투 수 1 · 2 · 4에서 음수가 나오지 않는다 ⑬ 실제 결투(입력 없는 판)의 기록으로 한 번 |
 | T302 | 저장: 다친 날의 폐점에서 `saved_state()`의 열쇠가 지금의 일곱 그대로, `SAVE_VERSION` 1, JSON을 지나 되돌린 다음 날의 남은 결투가 `duels_per_day` |
-| T303 | 화면(`_spawn_screen`에 day를 넣는다): `AcceptNote`의 세 꼴(걸림 / 줄이지 않음 / 없음 — 끈 규칙 · 마지막 결투 · 문밖 0), 실제 1일차의 첫 카운터에 `AcceptNote`와 `DeclineNote`가 함께, `InjuryNote`의 유무와 한마디가 있을 때 숨음, 정산의 꼬리 · 분모 · `MissedNote`의 글머리, 폐점의 `MissedLine`. 3절의 조건 ①~⑥(글 상자는 글꼴의 글 너비로 잰다) |
+| T303 | 화면(`_spawn_screen`에 day를 넣는다): `AcceptNote`의 꼴 — 걸림 / 줄이지 않음 / **없음 넷**(끈 규칙 · 마지막 결투 · 문밖 0 · **다쳐도 다 만나는 자리**: 실제 1일차에 첫 손님을 돌려보낸 뒤의 둘째 카운터, 남은 결투 3 · 문밖 1). 실제 1일차의 첫 카운터에 `AcceptNote`와 `DeclineNote`가 함께. `InjuryNote`의 유무(걸릴 때만 — 다친 뒤 손님을 돌려보내 문밖이 남은 결투보다 적어지면 없다)와 한마디가 있을 때 숨음. 정산의 꼬리(걸릴 때만 — 손님 셋 가운데 첫 손님을 돌려보내고 둘째에서 다친 정산에는 없다) · 분모 · `MissedNote`의 글머리, 폐점의 `MissedLine`. 3절의 조건 ①~⑥: 글 상자는 글꼴의 글 너비로 재고, ③의 "한 줄 안"도 너비로 본다(패널의 높이는 재지 않는다) |
 | T304 | 실제 일정 · 실제 규칙으로(저장된 아침을 `restore`): **(가) 6일차 — 첫 판에서 지고 앞의 둘을 맡으면 `washer_ledger`를 못 만나고 `washer_done`이 없다. 이 줄은 R03만의 나무의 상태를 적은 것이고 R03b가 뒤집는다 — 테스트의 이름과 주석에 그렇게 적는다(결정 1207)** (나) 6일차 — 지고 둘째를 돌려보내면 `washer_ledger`를 맡고 `washer_done`이 남는다 (다) 7일차 `sided_baker` 갈래 — `after_baker`에서 져도 셋째까지 간다 (라) 4일차 — 대련에서 져도 그날의 결투가 셋이다 (마) 1일차 — 첫 피에서 지고 깃털을 맡으면 져 주기 손님을 못 만나고 폐점의 못 만난 손님이 1이다 (바) 별 1~5 모든 날에서 다친 날의 결투가 2 이상 |
 
 (4b) 1일차부터 걸려 깨지는 기존 테스트 — `tests/day_tests.gd`의 T33(`:545~568`)
@@ -202,7 +208,7 @@
 
 (4c) 그 밖의 기존 테스트는 고치지 않는 것이 목표다. 깨지면 "실제 규칙(`data/economy_rules.tres`) · 마지막이 아닌 자리의 패배 기록 · 줄이지 않는 의뢰가 아님"인지 보고 기대값만 고치고 보고서 3번에 적는다(그 꼴이 아닌 깨짐이면 멈춘다). 실제 규칙으로 하루를 만드는 곳은 스무 곳 남짓이고(`court_noble` · `hold` · `pair` · `sequel` · `sequel2` · `spar` · `style` · `week` · `part_effect` · `counter_art`), 손님이 하나 · 둘뿐인 날은 걸리지 않는다(첫 판 뒤에 늘 한 판이 남는다).
 
-- 완료 확인: 조각 `injury_tests`가 `ALL PASS 5/5`, `day_tests`가 든 조각이 `ALL PASS`.
+- 완료 확인: 조각 18(`injury_tests`)이 `ALL PASS 5/5`, 조각 3(`day_tests`가 든 것)이 `ALL PASS`.
 
 **작업 5. 스모크와 찍기**
 - `tests/day_smoke.gd` — **1일차의 길을 고친다.**
@@ -210,8 +216,9 @@
   - 고침: 1일차의 순서를 미리 박지 않는다. 정산마다 스모크가 **따로 센 값**(그 결과의 `injured`, 의뢰의 `spares_injury_duel()`, 로드한 규칙의 `injury_duel_cost_for(1)`, 스모크가 세어 온 남은 결투)으로 다음 씬(카운터 묶음 또는 폐점)을 붙이고, 그 답을 `day.has_next_commission()` · `day.duels_left()`와 견준다(2일차부터의 순서를 폐점에서 붙이는 `_plan_rest`의 꼴). `_day1_duels`는 실제로 치른 수로 채워 `_check_ledger`(`:606~609`)가 쓴다. 봇을 붙이는 판은 그대로 첫 판뿐이다.
   - 지금 값 · 지금 목록에서의 기대: 첫 판의 승패와 상관없이 **1일차는 결투 둘로 닫힌다**(첫 판을 이기면 둘째의 패배가 하나를 가져가고, 첫 판을 져도 둘째의 패배는 줄 것이 없다). 둘째 정산에 `MissedNote`, 폐점에 `MissedLine`, 요약의 `missed` 1. 한 줄을 찍는다: "DAY SMOKE 1일차: 부상 N회 · 줄어든 결투 1 · 치른 결투 2/3 · 만나지 못한 손님 1".
   - 잃는 것: 스모크가 져 주기 결투의 실제 씬을 더는 지나지 않는다. 져 주기의 하루 길은 T33(정산 화면) · T304 (다)가 지킨다.
-  - 2일차(첫 손님을 돌려보내고 둘째 `legs_only`를 입력 없이 진 뒤 나머지를 돌려보낸다)는 길이 그대로다. 정산에서 `duel_cost`가 따로 센 값과 같은지 보고, 그 뒤의 카운터에 `InjuryNote`가 있는지(돌려보낸 한마디가 없는 첫 카운터에서) 본다.
-- `tests/ui_shots.gd`: `_plan` 끝에 여섯 장 — `counter-injury-risk`(실제 1일차의 첫 카운터: `AcceptNote`와 `DeclineNote`가 함께), `counter-injury-spared`(져 달라는 의뢰가 첫 손님인 날), `settle-injury-cut`(첫 판에서 다침: 꼬리 · 분모 "1/2"), `settle-injury-closed`(**1일차의 둘째 판 깃털에서 다침: "다쳐서 오늘은 더 싸울 수 없다 — 문밖의 손님 1명은 돌아간다"**), `counter-after-injury`(`InjuryNote`와 "오늘 남은 결투 1"), `closing-injury`(`MissedLine`).
+  - 2일차(첫 손님을 돌려보내고 둘째 `legs_only`를 입력 없이 진 뒤 나머지를 돌려보낸다)는 길이 그대로다. 정산에서 `duel_cost`가 따로 센 값과 같은지 보고, 그 뒤의 카운터에서 `AcceptNote` · `InjuryNote`의 유무가 스모크가 따로 센 3절의 조건과 같은지 본다(`DeclineNote`를 보는 `:341~345`의 꼴. 손님 수가 평판에 달려 있어 유무를 박지 않는다).
+- `tests/ui_shots.gd`: `_plan` 끝에 여섯 장(57 → 63) — `counter-injury-risk`(실제 1일차의 첫 카운터: `AcceptNote`와 `DeclineNote`가 함께), `counter-injury-spared`(져 달라는 의뢰가 첫 손님인 손님 셋의 날), `settle-injury-cut`(손님 셋의 날, 첫 판에서 다침: 꼬리 · 분모 "1/2"), `settle-injury-closed`(**1일차의 둘째 판 깃털에서 다침: "다쳐서 오늘은 더 싸울 수 없다 — 문밖의 손님 1명은 돌아간다"**), `counter-after-injury`(`InjuryNote`와 "오늘 남은 결투 1"), `closing-injury`(`MissedLine`).
+- `tests/run_ui_shots.ps1`: `$count` 57 → **63**(`:29`), 머리 주석 `:6~7`의 장 수와 "plan R03 added six injury shots"(ASCII만). 이 수가 `:59`의 `UI SHOTS OK 63`과 `:67`의 `size,` 줄 수를 정한다.
 - 완료 확인: 작업 6의 V2.
 
 **작업 6. 확인** — 아래 "맡길 확인".
@@ -220,7 +227,7 @@
 - `docs/DECISIONS.md`: 끝에 새 절 "계획 R03"(1200~1219, Q1~Q3의 답, 검토, V3의 수).
 - `CLAUDE.md`: 3장 "부상"(규칙 다섯 줄 — 뜻 · 대가 둘 · 줄이지 않는 판 둘 · 1일차부터 · 값의 자리), 5장 끝("아직 없는 것"에서 부상을 빼고 지금 만든 범위에 한 마디), 6장에 한 마디(부상은 손님 수를 건드리지 않는다). 9장의 긴 줄은 고치지 않는다(합침 때).
 - `docs/BACKLOG.md`: 018-F12의 "다시 볼 때"를 고친다(결정 1214). 끝에 새 절 "계획 R03에서 미룬 것" — 부상을 막는 물건, 하루를 다시 해 부상을 무르는 길(W4), 스모크가 져 주기 결투를 지나지 않게 된 것, 플래그 없는 이야기 손님(귀족)의 셋째 자리(R03b가 묻는다).
-- `docs/HANDOFF.md`: 1번 맨 위에 한 문단(R03 끝 — **합치지 않았다**, 판 R3의 답, 다음은 R03b — 계획 파일 없음, planner부터, 뼈대는 이 계획 5절. 결정 1220~ · T305~. 차례 R03 → R03b → R06a → …).
+- `docs/HANDOFF.md`: 1번 맨 위에 한 문단(R03 끝 — **합치지 않았다**, 판 R3의 답, 다음은 R03b — 계획 파일 없음, planner부터, 뼈대는 이 계획 5절. 결정 1220~ · T305~. 차례 R03 → R03b → R06a → …). 같은 문단에 **합칠 때의 확인 넷과 부딪히는 자리 셋**(4절)을 옮기고, 이 가지가 더한 수를 적는다: `TEST_FILES` +1(`injury_tests`), 조각 +2(`swing_motion_tests` · `injury_tests`), `_plan`과 `$count` +6.
 - 보고서 `docs/reports/R03-injury.md`(10장 꼴).
 - 커밋 둘: 게임 · 테스트 / 문서. 가지 `r03-injury`에만. 완료 확인: `git diff --stat <시작>..HEAD`에 `scripts/duel/` · `scripts/ai/` · `data/opponents/` · `data/commissions/` · `data/days/` 0, `DECISIONS.md`에 1200~1219가 하나씩.
 
@@ -228,14 +235,39 @@
 
 ## 맡길 확인 (verifier)
 
-- 차례표: 묶음의 첫 명령 앞에 `powershell -ExecutionPolicy Bypass -File C:\godot\bravi\tests\wait_turn.ps1 -Name r03-injury`(`TURN r03-injury`를 본 뒤 시작, `STILL WAITING`이면 같은 이름으로 다시), 묶음이 끝나면(실패해도) 같은 명령에 `-Release`.
-- 모든 명령은 worktree `C:\godot\bravi-r02b`에서. 한 호출은 3분 안 — 넘으면 조각이나 단계를 나눠 다시 돌리고 나눴다고 적는다. 판정은 각 실행의 `RESULT:` 줄, 받아 올 것은 아래의 줄뿐이다.
+- 차례표: 묶음의 첫 명령 앞에 `powershell -ExecutionPolicy Bypass -File C:\godot\bravi\tests\wait_turn.ps1 -Name r03-injury -MaxWaitSec 150`(기본 540초는 한 호출 3분을 넘는다 — 054 · 057의 꼴). `TURN r03-injury`를 본 뒤 시작하고, `STILL WAITING`이면 같은 이름 · 같은 인자로 다시 부른다(자리는 지켜진다). 묶음이 끝나면(실패해도) `-Name r03-injury -Release`.
+- 모든 명령은 worktree `C:\godot\bravi-r02b`에서. 한 호출은 3분 안 — 넘으면 조각이나 단계를 나눠 다시 돌리고 나눴다고 적는다(값은 고치지 않는다). 판정은 각 실행의 `RESULT:` 줄(V3은 아래), 받아 올 것은 아래의 줄뿐이다.
+
+**조각 표**(열여덟 조각, 이름 57 = 작업 4 뒤의 `TEST_FILES` 줄 수. 출처: 계획 057 `:841~858`의 열여섯 + 17 · 18)
+
+| # | 조각 | 비고 |
+|---|---|---|
+| 1 | `counter_art_tests,stage6_tests` | **가져오기 포함** — `-SkipImport` 없이 |
+| 2 | `hold_tests` | |
+| 3 | `client_line_tests,stage_tests,reputation_tests,day_tests,second_opponent_tests,fifth_opponent_tests,sixth_opponent_tests,eighth_opponent_tests` | T33의 고침이 여기 |
+| 4 | `pair_tests,court_noble_tests,spar_tests,third_opponent_tests,seventh_opponent_tests,style_tests,save_tests,opening_chance_tests` | |
+| 5 | `project_tests,core_tests,commission_tests,scene_tests,flow_tests,part_tests,bind_tests,lunge_tests` | |
+| 6 | `haggle_tests,safety_tests,tidy_tests,opponent_art_tests,curve_check_tests,hand_tests,manuscript_tests,pattern_tests,pattern_cell_tests,painted_ui_tests` | |
+| 7 | `settings_tests,pause_tests,controls_tests,display_tests,part_effect_tests,practice_screen_tests,fourth_opponent_tests,state_hint_tests,mark_shape_tests` | |
+| 8 | `feint_tests` | |
+| 9 | `withdraw_tests` | |
+| 10 | `week_tests` | |
+| 11 | `cover_tests` | |
+| 12 | `hit_feel_tests` | |
+| 13 | `contact_tests` | |
+| 14 | `sound_tests` | |
+| 15 | `sequel_tests` | `sequel2_tests`는 이 문자열을 담지 않는다 |
+| 16 | `sequel2_tests` | |
+| 17 | `swing_motion_tests` | 057의 표에 없던 것(`run_tests.gd:68`) |
+| 18 | `injury_tests` | 새 조각. `-Only`는 파일 이름에 그 조각이 든 것을 고른다 — 다른 이름에 걸리지 않는다 |
+
+명령: `powershell -ExecutionPolicy Bypass -File tests/run_tests.ps1 -SkipImport -Only "<조각>"`(1번만 `-SkipImport` 없이).
 
 | | 언제 | 돌릴 것 | 통과 |
 |---|---|---|---|
-| V1 | 작업 4 뒤 | `tests/run_tests.ps1 -Only "<조각>"`을 조각 표대로 전부(첫 조각만 가져오기 포함, 나머지 `-SkipImport`) | 조각마다 `ALL PASS`, 합이 바탕(R01 보고서의 199) + 5, 오류 줄 0. 실패한 테스트는 ID와 글을 그대로 옮긴다(작업 4c의 가름에 쓴다) |
-| V2 | 작업 5 뒤 | `tests/verify.ps1 -Only smoke` / `tests/verify.ps1 -Only ui -Shots "$env:TEMP\bravi-R03\shots"` | 둘 다 OK. 스모크의 "DAY SMOKE 1일차: … 줄어든 결투 1 · 치른 결투 2/3 · 만나지 못한 손님 1" 줄과 2일차 정산의 부상 줄을 옮긴다. 새 여섯 장의 경로 |
-| V3 | V1 뒤 | `tests/verify.ps1 -Only sparwrong` · `holdwrong` · `ledgerwrong` · `pairhatwrong`(한 번에 하나) | 각 `RESULT: OK`. `stat,` 줄을 그대로 옮긴다(띠는 보지 않는다 — 읽을 것은 "끝"의 패배 수) |
+| V1 | 작업 4 뒤 | 조각 표의 열여덟을 전부 | 조각마다 `ALL PASS`, 합이 바탕(R01 보고서의 199) + 5 = **204**, 오류 줄 0. **조각의 이름 수 = `TEST_FILES` 줄 수(57), 빠진 이름 0 · 두 번 걸린 이름 0**(메인이 Grep으로 센다). 실패한 테스트는 ID와 글을 그대로 옮긴다(작업 4c의 가름에 쓴다) |
+| V2 | 작업 5 뒤 | `tests/verify.ps1 -Only smoke` / `tests/verify.ps1 -Only ui -Shots "$env:TEMP\bravi-R03\shots"` | smoke OK. ui는 **`UI SHOTS OK 63`**(`size,` 줄 63, `fit select`가 화면 안). 스모크의 "DAY SMOKE 1일차: … 줄어든 결투 1 · 치른 결투 2/3 · 만나지 못한 손님 1" 줄과 2일차 정산의 부상 줄을 옮긴다. 새 여섯 장의 경로 |
+| V3 | V1 뒤 | `tests/verify.ps1 -Only sparwrong` · `holdwrong` · `ledgerwrong` · `pairhatwrong`(한 번에 하나) | **`stat,` 줄을 받는다**(단계마다 한 줄 이상). 단계의 `RESULT:`는 판정에 쓰지 않는다 — 띠가 바탕에서 이미 벗어난 단계(`holdwrong` · `ledgerwrong` — BACKLOG 049-5)는 R03과 상관없이 FAIL을 낸다. 읽을 것은 "끝"의 패배 수뿐이다 |
 
 메인은 V2의 여섯 장만 읽는다. V3의 수로 메인이 한 줄씩 적는다: "높이를 10% 틀리는 손이 그 의뢰에서 다치는 비율 n/60"(대련은 줄이지 않으니 견줄 수로만).
 
@@ -258,7 +290,7 @@
 - **W3 화면이 빠듯하다**: 카운터의 나무 띠(y 590~700)와 정산의 장부 패널 → 줄을 더하지 않고 잇는다, T303이 겹침과 높이를 잰다, 장 여섯. 1일차의 첫 카운터에 대가의 줄이 둘 선다(R3-1).
 - **W4 하루를 다시 해 무른다**: "오늘은 그만"으로 그날 아침부터 다시 하면 부상이 없던 일이 된다. 지금도 있는 길이고 이 계획이 더 솔깃하게 만든다 → 고치지 않고 BACKLOG에 적는다(저장의 설계 — 5장 — 를 바꾸는 일이다).
 - **W5 깨지는 기존 테스트**: 1일차부터 걸려 실제 규칙으로 하루를 만드는 테스트가 모두 닿는다. 아는 것은 T33과 스모크의 1일차 길(작업 4b · 5). 나머지는 V1이 드러내고 작업 4c의 가름으로만 고친다. 스크립트 기본값은 꺼 둔다(1213).
-- **W6 가지가 오래 산다**: R03b까지 합치지 않아 058b · 058c · 059와 문서 넷 · `run_tests.gd` · `ui_shots.gd`의 겹침이 는다 → 끝 절에만 더하고 9장은 합침 때. R03b가 `data/commissions/`를 고치지 않는 길(5절 ①)을 먼저 본다.
+- **W6 가지가 오래 산다**: R03b까지 합치지 않아 058b · 058c · 059와 문서 넷 · `run_tests.gd` · `ui_shots.gd` · `run_ui_shots.ps1`의 겹침이 는다 → 끝 절에만 더하고 9장은 합침 때. 확실히 부딪히는 자리 셋과 합칠 때의 확인 넷을 4절에 적고 HANDOFF에 넘긴다(`$count`는 더한다). R03b가 `data/commissions/`를 고치지 않는 길(5절 ①)을 먼저 본다.
 - **W7 스모크의 넓이가 준다**: 1일차가 둘로 닫혀 져 주기 결투의 실제 씬을 지나지 않는다 → T33 · T304 (다)가 지키고 BACKLOG에 적는다.
 
 ## 사용자 결정 필요
@@ -272,6 +304,38 @@
 뒤에 물을 것: 판 R3(R3-1~R3-3, 작업 8). R03b가 물을 것 — 플래그 없는 이야기 손님(귀족)도 지킬지, 판 R3b.
 
 planner가 임시로 정한 것(검토가 본다): 상한 칸 없음(1203), 업그레이드 그대로(1210), 스크립트 기본값 꺼짐(1213), `DayState`를 가르지 않음(1214), 도움말을 고치지 않음(1215), 화면의 글과 줄이 서는 조건(3절), R03b 뒤에 함께 합침(1218), 판의 나눔(1219), R03b의 뼈대에서 고른 추천(5절 ① · 서는 자리).
+
+## 검토 대응 기록 (1회차 → v2)
+
+1회차(v1.1): 디자인 APPROVE · 기술 REVISE(T1~T3).
+
+| ID | 대응 | 위치 |
+|---|---|---|
+| T1 (`run_ui_shots.ps1`의 `$count` 57) | **수용** | 작업 5에 `tests/run_ui_shots.ps1`(`$count` 63, 머리 주석), 머리의 겹침 줄에 그 파일과 "더하는 자리", 작업 0에 지금 수 57의 확인, V2의 통과 `UI SHOTS OK 63` |
+| T2 (차례표의 `-MaxWaitSec`) | **수용** | "맡길 확인" 첫 줄 — `-MaxWaitSec 150` |
+| T3 (조각 표의 출처) | **수용** | "맡길 확인"에 조각 표 열여덟 줄을 그대로 실음(057 `:841~858`의 열여섯 + `swing_motion_tests` + `injury_tests`), 작업 0이 `TEST_FILES` 56줄과 대조, V1의 통과에 "이름 수 = 57, 빠진 이름 0 · 두 번 걸린 이름 0" |
+| 비차단 — 헛경고(디자인 · 기술 공통) | **수용** | 3절의 표(`AcceptNote` · `InjuryNote` · 정산 꼬리의 조건을 "실제로 칠 수 있는 결투"의 셈으로)와 머리 문단, 결정 1208, 2절 셈의 꼴 끝 줄, T303의 "없음 넷", 작업 5(스모크가 유무를 따로 센다 · 장의 손님 수) |
+| 비차단 — 합칠 때의 확인(기술) | **수용** | 4절 "합칠 때의 확인" 넷과 부딪히는 자리 셋, 결정 1218, 작업 7의 HANDOFF 문단, W6. "물러설 길"은 표를 비우면 실제 값을 읽는 줄이 함께 바뀐다고 고쳐 적음 |
+| 비차단 — V3의 통과(기술) | **수용** | V3 — "`stat,` 줄을 받는다", `RESULT:`는 판정에 쓰지 않음 |
+| 비차단 — T303의 재는 법 · `finish_duel`의 자리(기술) | **수용** | 3절 조건 ③("한 줄 안"을 너비로), T303, 2절 셈의 꼴(`results.append` 앞) |
+
+## 변경 기록 (v1.1 → v2)
+
+플레이 규칙(무엇이 부상인가, 무엇을 줄이는가, 줄이지 않는 판, 값)과 판 R3의 문항 · 장은 그대로다. 바뀐 것은 화면의 줄이 서는 조건(좁아졌다)과 확인의 길이다.
+
+| 절 | v1.1 | v2 |
+|---|---|---|
+| 머리 | 겹침은 `TEST_FILES` · `_plan`, "양쪽을 다 남긴다" | 검토 이력, 겹침에 `run_ui_shots.ps1`의 `$count`(더하는 자리)와 058b가 `TEST_FILES` 끝에 더한 두 줄 |
+| 2절 | `duel_cost`의 식 | `results.append` 앞에서 센다, `duel_cost`는 규칙의 수이고 화면의 줄은 따로 선다 |
+| 3절 | `AcceptNote`: 문밖에 손님이 있다 / `InjuryNote`: `duels_lost() > 0` / 정산 꼬리: 문밖에 손님이 있다 / ③ 패널이 자라지 않는다 | `AcceptNote`: `waiting_count() >= duels_left() − 1` / `InjuryNote`: `waiting_count() >= duels_left()` / 정산 꼬리: `waiting_count() > duels_left()` / ③ "한 줄 안"을 너비로 증명, 높이는 장으로 |
+| 4절 | 물러설 길 "그 한 줄로 끝난다" | 표를 비우면 실제 값을 읽는 줄이 함께 바뀐다(작은 계획으로), **합칠 때의 확인 넷과 부딪히는 자리 셋** |
+| 설계 결정 | 1208 "끈 규칙, 마지막 결투, 문밖 손님 0" | 1208에 "다쳐도 다 만나는 자리"와 같은 셈, 1218에 합침의 확인 |
+| 작업 0 | 058 보고서의 조각 표 | 조각 표는 "맡길 확인"의 열여덟 줄(출처 057), `TEST_FILES` 56줄 · `$count` 57의 확인 |
+| 작업 4 | T303 "없음 셋" | "없음 넷"(다쳐도 다 만나는 자리), `InjuryNote` · 정산 꼬리의 "걸릴 때만", 너비로 재기. 완료 확인이 조각 번호로 |
+| 작업 5 | `ui_shots.gd`만, 스모크가 2일차의 `InjuryNote`가 "있는지" | **`run_ui_shots.ps1`의 `$count` 63**, 스모크는 유무를 따로 센 조건과 견줌, 장 둘에 "손님 셋의 날" |
+| 작업 7 | HANDOFF 한 문단 | 그 문단에 합칠 때의 확인과 이 가지가 더한 수 |
+| 맡길 확인 | 차례표 인자 없음, 조각 표는 작업 0이 읽음, V2 "둘 다 OK", V3 "각 `RESULT: OK`" | `-MaxWaitSec 150`, **조각 표 열여덟 줄**, V1에 이름 수 57 · 합 204, V2 `UI SHOTS OK 63`, V3 "`stat,` 줄을 받는다" |
+| 위험 | W6 | W6에 `run_ui_shots.ps1`과 4절의 확인 |
 
 ## 변경 기록 (v1 → v1.1) — Q1~Q3의 사용자 답(2026-11-29)
 
