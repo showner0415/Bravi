@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cornelia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_boots"]
+script = ExtResource("3_target_part")
+target_part = 5
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세관 검사관 코르넬리아"
+dialogue = "세관의 코르넬리아요. 멋쟁이 로렌초가 굽 높은 장화로 부두를 드나드는데 밑창이 지나치게 두껍소. 신고할 것 없소 하고 물었더니 칼을 뽑더군. 항구 법에 검사관은 혐의자에게 먼저 칼을 들 수 없소. 그래서 대리인을 사러 왔소. 스치는 건 따지지 않겠소. 마지막 한 칼로 장화 밑창만 갈라 보이시오.
+그자는 물러섰다가 뛰어들어 찌르오. 막으면 바싹 붙어 오니 엉키기 전에 빠지시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 5
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_boots")])
+base_reward = 40
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "밑창에서 신고 안 한 레이스가 나왔소. 규정대로 수당이오. 이상."
+decline_line = "알겠소. 신고할 것 없소? 없으면 가 보시오."
+fail_line = "밑창이 멀쩡하오. 그자는 오늘도 신고 없이 부두를 드나들겠군. 수당은 없소."
+partial_line = "밑창은 갈랐는데 다른 데도 베었다지. 장부에 적어야 하니 수당에서 덜겠소."

@@ -29,6 +29,12 @@ const PROXY_CHALLENGE_PATH := "res://data/commissions/variants/proxy_challenge.t
 const RETURN_HATTER_PATH := "res://data/commissions/variants/return_hatter.tres"
 const RETURN_BAKER_PATH := "res://data/commissions/variants/return_baker.tres"
 const WASHER_HAND_PATH := "res://data/commissions/variants/washer_hand.tres"
+const SWARM_CUSTOMS_PATH := "res://data/commissions/variants/swarm_customs.tres"
+const SPICE_ARMBAND_PATH := "res://data/commissions/variants/spice_armband.tres"
+const CUSTOMS_BOOTS_PATH := "res://data/commissions/variants/customs_boots.tres"
+const DANCE_BEAT_PATH := "res://data/commissions/variants/dance_beat.tres"
+const BET_FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
+const NOBLE_LEDGER_PATH := "res://data/commissions/variants/noble_ledger.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
@@ -86,6 +92,8 @@ func _ready() -> void:
 		["counter-washer-ledger", _counter_washer_ledger], ["duel-hold-ledger", _duel_hold_ledger],
 		["counter-proxy-challenge", _counter_proxy_challenge], ["counter-return-hatter", _counter_return_hatter], ["counter-return-baker", _counter_return_baker],
 		["counter-washer-hand", _counter_washer_hand], ["select-posture", _select_posture],
+		["counter-swarm-customs", _counter_swarm_customs], ["counter-spice-armband", _counter_spice_armband], ["counter-customs-boots", _counter_customs_boots],
+		["counter-dance-beat", _counter_dance_beat], ["counter-bet-falls", _counter_bet_falls], ["counter-noble-ledger", _counter_noble_ledger],
 	]
 	_next()
 
@@ -759,3 +767,28 @@ func _select_posture() -> String:
 	_practice_screen(Select.load_trials(), Select.load_spare_attacks(), all)
 	_node.call("pick_commission", picked)
 	return "연습 선택: 자세를 바꾼 의뢰의 카드(의뢰 %d)" % picked
+
+
+## 계획 057: 2주차의 새 의뢰 여섯의 카운터. 날 번호는 초안 날이다(일정은 쓰지 않는다 — 059가 앉힌다).
+func _counter_swarm_customs() -> String:
+	return _counter_sequel(SWARM_CUSTOMS_PATH, 8, [], "카운터: 8일차 — 양봉가 체칠리아의 분봉(대련, 코르넬리아 1단)")
+
+
+func _counter_spice_armband() -> String:
+	return _counter_sequel(SPICE_ARMBAND_PATH, 9, [], "카운터: 9일차 — 향신료 상인 실비오의 완장(칼 든 팔, 스침도, 코르넬리아 1단)")
+
+
+func _counter_customs_boots() -> String:
+	return _counter_sequel(CUSTOMS_BOOTS_PATH, 11, [], "카운터: 11일차 — 세관 검사관 코르넬리아의 장화(다리, 흥정 줄 없음, 로렌초 4단)")
+
+
+func _counter_dance_beat() -> String:
+	return _counter_sequel(DANCE_BEAT_PATH, 12, [], "카운터: 12일차 — 무용 교사 오르솔라의 박자(첫 피, 아고스티노 5단)")
+
+
+func _counter_bet_falls() -> String:
+	return _counter_sequel(BET_FALLS_PATH, 13, [], "카운터: 13일차 — 노름꾼 가스파로의 내기(대련, 굴리엘모 4단, 소문 음수)")
+
+
+func _counter_noble_ledger() -> String:
+	return _counter_sequel(NOBLE_LEDGER_PATH, 14, [], "카운터: 14일차 — 젊은 백작 레안드로의 앙갚음(칼 든 손, 궂은일, 세라피나 5단)")

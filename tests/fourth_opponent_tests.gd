@@ -288,8 +288,8 @@ func t120_fourth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == SERAFINA_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["court_beehive.tres", "proxy_challenge.tres"]:
-		errs.append("세라피나를 거는 의뢰 %s (기대 court_beehive.tres · proxy_challenge.tres, 계획 056)" % str(users))
+	if users != ["court_beehive.tres", "noble_ledger.tres", "proxy_challenge.tres"]:
+		errs.append("세라피나를 거는 의뢰 %s (기대 court_beehive.tres · noble_ledger.tres · proxy_challenge.tres, 계획 057)" % str(users))
 	# ⑧ 옛 규칙 사본은 찌르기 하나이고 그 판정 값이 바르톨로의 사본의 찌르기와 같다.
 	var plain := Plain.of(serafina)
 	var plain_bartolo := Plain.of(bartolo)

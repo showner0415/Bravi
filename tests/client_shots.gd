@@ -1,5 +1,5 @@
 extends Node
-## 의뢰인 열하나의 카운터 찍기(계획 034 결정 355, 계획 054가 셋을, 계획 056이 하나를 더했다). 의뢰마다 카운터 한 장, 미끄러짐이 끝난 뒤에 찍는다.
+## 의뢰인 열둘의 카운터 찍기(계획 034 결정 355, 계획 054가 셋을, 계획 056이 하나를, 계획 057이 하나를 더했다). 의뢰마다 카운터 한 장, 미끄러짐이 끝난 뒤에 찍는다.
 ## 실행: tests/run_client_shots.ps1 (창, -- --shots=<폴더>). 폴더가 없거나 헤드리스면 저장하지 않고 돈다.
 ## 장마다 "size,<장>,<w>x<h>"와 "portrait,<장>,<x>,<y>,<w>,<h>"(Portrait의 1280×720 기준 화면 상자, 없으면 내지 않는다)를 낸다.
 
@@ -18,6 +18,7 @@ const SHOTS := [
 	["counter-leandro", "res://data/commissions/variants/noble_baker.tres"],
 	["counter-nella", "res://data/commissions/variants/washer_ledger.tres"],
 	["counter-serafina", "res://data/commissions/variants/proxy_challenge.tres"],
+	["counter-cornelia", "res://data/commissions/variants/customs_boots.tres"],
 ]
 ## 미끄러짐(0.45초)이 끝나고 한참 뒤에 찍는다.
 const SETTLE_MSEC := 900
@@ -68,10 +69,15 @@ func _process(_delta: float) -> void:
 	if _frames < 3 or Time.get_ticks_msec() - _since < SETTLE_MSEC:
 		return
 	var shot := String(SHOTS[_i][0])
-	var image := get_viewport().get_texture().get_image()
-	if _shots_dir != "":
-		image.save_png(_shots_dir.path_join(shot + ".png"))
-	print("size,%s,%dx%d" % [shot, image.get_width(), image.get_height()])
+	# 헤드리스는 화면 텍스처가 없어 get_image()가 null이다(054-2, 결정 968). 크기는 뷰포트 상자로 낸다.
+	if DisplayServer.get_name() == "headless":
+		var box_size := Vector2i(get_viewport().get_visible_rect().size)
+		print("size,%s,%dx%d" % [shot, box_size.x, box_size.y])
+	else:
+		var image := get_viewport().get_texture().get_image()
+		if _shots_dir != "":
+			image.save_png(_shots_dir.path_join(shot + ".png"))
+		print("size,%s,%dx%d" % [shot, image.get_width(), image.get_height()])
 	var portrait := _node.get_node_or_null("Client/Portrait") as Control
 	if portrait != null:
 		var box := portrait.get_global_rect()

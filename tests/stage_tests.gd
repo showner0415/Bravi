@@ -16,6 +16,7 @@ const ASSIGNED := {
 	"pair_hatter.tres": "piazza.tres", "pair_baker.tres": "piazza.tres", "after_baker.tres": "piazza.tres", "after_hatter.tres": "alley.tres",
 	"close_baker.tres": "piazza.tres", "rival_milliner.tres": "alley.tres", "dun_master.tres": "court.tres",
 	"washer_ledger.tres": "piazza.tres",
+	"swarm_customs.tres": "court.tres", "spice_armband.tres": "alley.tres", "customs_boots.tres": "piazza.tres", "dance_beat.tres": "court.tres", "bet_falls.tres": "piazza.tres", "noble_ledger.tres": "alley.tres",
 	"proxy_challenge.tres": "piazza.tres", "return_hatter.tres": "piazza.tres", "return_baker.tres": "alley.tres", "washer_hand.tres": "alley.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
@@ -39,7 +40,7 @@ var _tree: SceneTree
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T72", "name": "무대: 데이터 셋, 의뢰 스물둘의 배정, 1일차가 서로 다른 곳, 결투 씬의 무대", "fn": t72_stages},
+		{"id": "T72", "name": "무대: 데이터 셋, 의뢰 스물여덟의 배정, 1일차가 서로 다른 곳, 결투 씬의 무대", "fn": t72_stages},
 		{"id": "T73", "name": "HUD의 필사본 패널 다섯·층·마우스 무시·조준 패널의 높이(결정 316)", "fn": t73_hud_panels},
 	]
 

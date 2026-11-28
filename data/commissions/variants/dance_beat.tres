@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "검술 사범 아고스티노가 제 무도회 연습을 보고는 박자도 모르는 발장난이라더군요. 춤 선생한테 박자를 말하다니요. 그 사범과 박자로 겨뤄 주세요. 첫 피 한 번이면 돼요. 얼굴은 두세요, 어르신이니까요.
+그분은 한 줄로 서서 박자만 바꿔 찔러요. 쥐고만 버티면 틈이 짧아요. 마지막 박을 정확히 받아넘기면 크게 열린대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 40
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "몸에 첫 피, 군더더기 없이요. 그 사범이 제 제자들 박자를 다시 보겠대요."
+decline_line = "그래요… 박자 싸움은 제가 춤으로 하죠."
+fail_line = "그 사범 박자에 끌려다니셨네요. 오늘도 발장난 소리를 듣겠어요. 값은 없어요."
+partial_line = "첫 피는 냈는데 얼굴이었대요. 어르신 얼굴에요. 박자는 좋았으니 조금만 덜게요."
+haggle_agree_line = "좋아요, 그 값에 하죠. 대신 얼굴은 안 돼요."
+haggle_refuse_line = "제자들 구두 값이에요. 처음 값으로 하죠. 덤도 줄일게요."

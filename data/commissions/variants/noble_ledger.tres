@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/leandro.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "젊은 백작 레안드로"
+dialogue = "건너편 의뢰소는 법정 일은 받더니 빵 장수 일은 거절했지. 그걸로 모자라 그 세라피나가 내 이름을 장부에 적어 온 거리에 돌렸다네. 그 칼 든 손에 제대로 한 칼 넣어 주게. 다시는 장부를 못 적게. 스치는 건 상관없네.
+그 여자는 한 기둥에서 높이만 바꿔 찌르지. 막은 높이를 보며 버티다가 무너지면 칼 쪽 위를 베게. 돈은 얼마든 주지."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 5
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 80
+tip_max = 30
+reputation_effect = {"accept": -2, "success": -3, "fail": -1}
+haggle_min_stars = 1
+success_line = "그 손으로는 한동안 펜을 못 쥔다더군. 거리가 조용해졌네. 약속한 돈일세."
+decline_line = "흥, 그 여자 장부에 자네 가게도 한 줄 오르겠군."
+fail_line = "손은 멀쩡하다더군. 오늘도 장부에 내 이름이 한 줄 늘었겠지. 돈은 없네."
+partial_line = "손은 베었는데 다른 데도 피를 냈다지. 동정이 그 여자에게 가겠군. 덜어 내겠네."
+haggle_agree_line = "얼마든 좋네. 대신 손일세, 칼 든 손."
+haggle_refuse_line = "장사꾼 셈은 그 여자 하나로 족하네. 처음 값으로 하지. 덤도 줄이네."

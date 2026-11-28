@@ -12,6 +12,7 @@ const COURT_PATH := "res://data/commissions/variants/court_beehive.tres"
 const NOBLE_PATH := "res://data/commissions/variants/noble_baker.tres"
 const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
 const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
+const CORNELIA_PATH := "res://data/opponents/opponent_08.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const BEATRICE_PATH := "res://data/opponents/opponent_06.tres"
 const PAIR_HATTER_PATH := "res://data/commissions/variants/pair_hatter.tres"
@@ -138,6 +139,16 @@ func t78_second_opponent() -> String:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres"]:
 			want = BRUNO_PATH
+		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres"]:
+			want = CORNELIA_PATH
+		elif c.resource_path.get_file() == "customs_boots.tres":
+			want = LORENZO_PATH
+		elif c.resource_path.get_file() == "dance_beat.tres":
+			want = AGOSTINO_PATH
+		elif c.resource_path.get_file() == "bet_falls.tres":
+			want = GUGLIELMO_PATH
+		elif c.resource_path.get_file() == "noble_ledger.tres":
+			want = SERAFINA_PATH
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:
 			errs.append("%s의 상대 %s (기대 %s)" % [c.resource_path.get_file(), got, want])

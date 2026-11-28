@@ -207,8 +207,8 @@ func t126_fifth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == AGOSTINO_PATH:
 			ago_commissions.append(commission.resource_path.get_file())
-	if ago_commissions != ["spar.tres", "dun_master.tres"]:
-		errs.append("아고스티노를 거는 의뢰 %s (기대 spar.tres · dun_master.tres, 계획 048)" % str(ago_commissions))
+	if ago_commissions != ["spar.tres", "dance_beat.tres", "dun_master.tres"]:
+		errs.append("아고스티노를 거는 의뢰 %s (기대 spar.tres · dance_beat.tres · dun_master.tres, 계획 057)" % str(ago_commissions))
 	# ⑧ 옛 규칙 사본은 단발 셋이고, 예비는 셋 모두 · 빈틈은 찌르기만 바르톨로의 옛 규칙 사본과 같다(베기의 빈틈은 ③이 본다).
 	var plain := Plain.of(ago)
 	var plain_bartolo := Plain.of(bartolo)

@@ -25,7 +25,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T117", "name": "연습 화면: 목록·고르기·쪽·남는 값·사연과 막는 법이 잘리지 않는다", "fn": t117_lists_and_help},
 		{"id": "T118", "name": "연습 화면의 넘침: 상대 12명·의뢰 30개·긴 글에서도 1280x720 안", "fn": t118_overflow},
 		{"id": "T119", "name": "연습 화면의 키보드: 처음 포커스·포커스가 사라지지 않는 길·포커스 테두리·Esc", "fn": t119_keyboard_focus},
-		{"id": "T172", "name": "연습 카드의 자세 칸: posture_note의 글 · 바뀜, 화면의 글 · 색 · 툴팁, 스물둘 의뢰의 머리 줄 폭, 카드 높이", "fn": t172_posture_note},
+		{"id": "T172", "name": "연습 카드의 자세 칸: posture_note의 글 · 바뀜, 화면의 글 · 색 · 툴팁, 스물여덟 의뢰의 머리 줄 폭, 카드 높이", "fn": t172_posture_note},
 	]
 
 

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "손대지 마시오"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "이번엔 이기는 쪽이오. 광장에서 빵값 모으는 대련이 서는데 제빵사 굴리엘모가 나서오. 다들 그 양반이 한 번도 안 넘어진다에 걸었소. 나는 세 번 넘어진다에 걸었지. 당신이 그 상대로 서서 세 번 넘어뜨려 주시오. 피가 나면 대련이 깨져 판이 통째로 무효요.
+그 양반은 치고 나면 대개 한 걸음 물러나오. 막기를 풀고 따라 들어가야 닿소. 넘어진 뒤엔 손대지 마시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 70
+tip_max = 30
+reputation_effect = {"accept": -1, "success": 2, "fail": -1}
+haggle_min_stars = 2
+success_line = "하! 세 번이오, 딱 세 번. 판돈이 세 배로 불었소. 약속한 몫이오."
+decline_line = "허, 이기는 판도 마다하시오? 별난 칼잡이로군."
+fail_line = "대련이 깨졌거나 그 양반이 꼿꼿했거나, 판은 끝났소. 줄 몫이 없소."
+partial_line = "세 번이 못 됐소. 판이 반쯤 날아갔으니 당신 몫도 그만큼 깎이오."
+haggle_agree_line = "좋소, 판돈에서 떼어 주지. 대신 딱 세 번이오."
+haggle_refuse_line = "판돈을 미리 털려는 거요? 처음 값이오. 덤도 줄어드오."
