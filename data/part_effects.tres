@@ -4,7 +4,6 @@
 
 [resource]
 script = ExtResource("1_fx")
-show_forecast = true
 arm_slow_tells = 3
 arm_tell_multiplier = 1.25
 legs_parry_charges = 1

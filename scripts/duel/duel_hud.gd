@@ -22,16 +22,6 @@ const LUNGE_AIM_DODGE := "(런지: 머리는 피한다)"
 const LUNGE_AIM_SPIKE := "(런지: 송곳이 가린 줄 — 걸린다)"
 ## 송곳 가림이 있는 상대에만 붙는다(계획 053 결정 831). 연습 화면도 같은 글을 쓴다.
 const HELP_COVER := " · 쇠빛 줄과 송곳 꼭지가 선 세로줄은 빈틈에도 닿지 않는다 — 막은 뒤 다른 줄로 옮겨 쳐라(걸리면 빈틈이 닫힌다. 무너지면 풀린다)"
-## 조준 미리보기(계획 R02 D3). 칸 테두리·꼬리표·덧말이 같은 말을 쓴다.
-const FORECAST_WORD := {
-	DT.Forecast.REACH: "닿는다", DT.Forecast.LATE: "늦다", DT.Forecast.OUT_OF_RANGE: "멀다",
-	DT.Forecast.HEAD_GUARDED: "피한다", DT.Forecast.BIND_CUT: "엉킴", DT.Forecast.SPIKE_COVERED: "송곳",
-}
-const FORECAST_NOTE := {
-	DT.Forecast.REACH: "(닿는다)", DT.Forecast.LATE: "(늦다 — 칼이 닿기 전에 빈틈이 끝난다)",
-	DT.Forecast.OUT_OF_RANGE: "(멀리: 닿지 않음)", DT.Forecast.HEAD_GUARDED: "(머리를 지킨다 — 피한다)",
-	DT.Forecast.BIND_CUT: "(엉킴 — 공격이 끊긴다)", DT.Forecast.SPIKE_COVERED: "(송곳이 가린 줄 — 걸린다)",
-}
 const HELP_BIND := " · 밀착은 엉킴이 차면 밀려난다 — 차기 전에 먼저 물러난다(%s)"
 ## 패턴의 막는 법(결정 377). 연습 화면도 같은 글을 쓴다.
 const HELP_CHAIN := " · 이어 치기는 번호 차례대로 막기를 옮긴다(누른 채 옮기면 막고, 박자마다 새로 누르면 패리)"
@@ -47,8 +37,15 @@ const HELP_DIVE := " · 뛰어드는 찌르기는 막기를 떼고 멀리까지 
 const HELP_WITHDRAW := " · 꺾쇠(︽) 고리 뒤에는 물러난다 — 막고 나서 막기를 떼고 %s로 따라붙어 친다(꺾쇠가 없으면 그 자리에서. 방심한 판이면 런지가 한 번 닿는다)"
 ## 박자 고리(계획 042a 결정 635). 연습 화면의 막는 법만 쓴다. 칸 안에 들게 줄인 글이다(계획의 줄인 글).
 const HELP_BEAT := " · 엇박은 막대가 길수록 늦게 온다(쥐면 틈이 짧고, 마지막 박에 새로 누르면 크게 열린다)"
-## 부위별 반격(계획 R02). 연습 화면의 "반격 실험"도 같은 글을 쓴다.
-const HELP_PART := " · 반격 실험: 팔을 스치면 예비 동작이 느려지고, 다리를 스친 뒤 패리는 빈틈이 더 열리며, 머리는 큰 공격 뒤에만 닿는다"
+## 부위별 반격(계획 R02b 결정 906). 연습 화면의 막는 법 툴팁도 같은 글을 쓴다.
+const HELP_PART := " · 팔을 스치면 다음 공격이 느려지고, 다리를 스치면 다음 패리 뒤 빈틈이 더 열린다"
+## 머리 글 둘: 부위별 반격이 있고 head_big_only이면 패리가 머리를 열지 않으므로 새 글이다(결정 906).
+const HEAD_HELP_BIG := "머리는 큰 공격 뒤 잠깐만 닿는다"
+const HEAD_HELP_PARRY := "머리는 패리했거나 큰 공격 뒤에만 닿는다"
+const HEAD_DODGE_BIG := "머리를 피했다 — 큰 공격 뒤 잠깐만 닿는다"
+const HEAD_DODGE_PARRY := "머리를 피했다 — 패리했거나 큰 공격 뒤에만 닿는다"
+## 효과 글(결정 906): 오른쪽 위 판(아래 끝 64)과 상태 글자 줄(y 62부터 한 줄) 아래.
+const EFFECT_RECT := Rect2(-380, 110, 360, 56)
 ## 엉킴 게이지가 이 값 이상이고 간격이 밀착이면 경고를 낸다(게이지의 색, 가운데 글자, 내 칼의 경고 표시).
 const BIND_WARN_RATIO := 0.8
 const BIND_WARN_TEXT := "칼이 엉킨다!"
@@ -177,7 +174,7 @@ static func help_text(opponent: OpponentData, p_day_mode := false, has_hat := fa
 	for cells: int in counts:
 		parts.append("%d칸: %s" % [cells, "·".join(PackedStringArray(by_cells[cells]))])
 	if opponent.guards_head:
-		parts.append("머리는 패리했거나 큰 공격 뒤에만 닿는다")
+		parts.append(HEAD_HELP_BIG if head_big_only(opponent) else HEAD_HELP_PARRY)
 	if not parts.is_empty():
 		text += "\n" + " · ".join(PackedStringArray(parts))
 	# 넷째 줄: 선공. 무기에 런지가 있고 상대가 방심하는 상대일 때만 둔다.
@@ -448,6 +445,7 @@ var _flash_opp := {}
 var _flash_player := {}
 ## 상대에게 걸린 지속 효과(팔 둔함·다리 흔들림. 계획 R02). 걸려 있을 때만 보인다.
 var _effect_label: Label
+var _head_big_only := false
 var _player_label: Label
 var _player_cells: PostureCells
 var _distance_label: Label
@@ -487,7 +485,7 @@ func _ready() -> void:
 	# 위 가운데: 상대 이름과 자세
 	_opponent_label = _add_label(Vector2(0.5, 0.0), Rect2(-294, 9, 548, 26), 18, HORIZONTAL_ALIGNMENT_CENTER)
 	_opponent_cells = _add_cells(Vector2(0.5, 0.0), Rect2(-294, 40, 548, 14), true)
-	_effect_label = _add_label(Vector2(1.0, 0.0), Rect2(-380, 68, 360, 44), 18, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	_effect_label = _add_label(Vector2(1.0, 0.0), EFFECT_RECT, 18, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	_effect_label.name = "EffectLabel"
 	_effect_label.visible = false
 	# 위 왼쪽: 간격, 엉킴 막대, 조건, 조건의 게이지
@@ -615,6 +613,7 @@ static func flash_progress(flash: Dictionary, core: DuelCore) -> float:
 
 func refresh(core: DuelCore) -> void:
 	var opp := core.opponent_data
+	_head_big_only = head_big_only(opp)
 	_opponent_label.text = "%s — 자세 %d/%d" % [opp.display_name, core.brain.posture, opp.posture_max]
 	_opponent_cells.set_values(opp.posture_max, core.brain.posture)
 	_opponent_cells.set_flash(int(_flash_opp.get("from", 0)), int(_flash_opp.get("to", 0)), flash_progress(_flash_opp, core))
@@ -642,10 +641,7 @@ func refresh(core: DuelCore) -> void:
 		aim += " (%d칸)" % aim_cells
 	# 덧말은 줄을 바꿔 붙이고, 그동안 조준 패널이 한 줄 자란다(견본보다 한 줄 많은 유일한 때. 결정 316).
 	var note := ""
-	if forecast_on(core):
-		var verdict: int = core.attack_forecast()["verdict"]
-		note = lunge_aim_note(core, verdict) if lunge else FORECAST_NOTE.get(verdict, "")
-	elif lunge:
+	if lunge:
 		note = lunge_aim_note(core)
 	elif core.distance == DT.Distance.FAR:
 		note = "(멀리: 닿지 않음)"
@@ -700,42 +696,31 @@ static func bind_warning_now(core: DuelCore) -> bool:
 
 
 ## 걸려 있는 지속 효과의 글: 남은 횟수만큼 점을 찍는다. 아무것도 없으면 빈 글이다.
-static func effect_text(core: DuelCore) -> String:
+## font가 점 글자를 갖지 않으면 숫자 꼴("팔 둔함 ×3")로 쓴다(결정 906). 글꼴을 안 주면 점 꼴이다.
+static func effect_text(core: DuelCore, font: Font = null) -> String:
+	var dots := font == null or (font.has_char("●".unicode_at(0)) and font.has_char("◆".unicode_at(0)))
 	var lines: PackedStringArray = []
 	if core.brain.slow_tells_left > 0:
-		lines.append("팔 둔함 " + "●".repeat(core.brain.slow_tells_left))
+		lines.append("팔 둔함 " + ("●".repeat(core.brain.slow_tells_left) if dots else "×%d" % core.brain.slow_tells_left))
 	if core.brain.parry_charges > 0:
-		lines.append("다리 흔들림 ◆ 다음 패리")
+		lines.append("다리 흔들림 " + ("◆" if dots else "·") + " 다음 패리")
 	return "\n".join(lines)
 
 
+## 머리 글이 새 규칙(패리는 머리를 열지 않는다)을 말하는가.
+static func head_big_only(opponent: OpponentData) -> bool:
+	return opponent.part_effects != null and opponent.part_effects.head_big_only
+
+
 func _refresh_effects(core: DuelCore) -> void:
-	var text := effect_text(core) if core.opponent_data.part_effects != null else ""
+	var text := effect_text(core, _effect_label.get_theme_font(&"font")) if core.opponent_data.part_effects != null else ""
 	_effect_label.text = text
 	_effect_label.visible = text != ""
 
 
-## 조준 미리보기를 보일 판인가(상대 데이터가 켰다). 칸 테두리·꼬리표·덧말이 함께 본다.
-static func forecast_on(core: DuelCore) -> bool:
-	var fx := core.opponent_data.part_effects
-	return fx != null and fx.show_forecast
-
-
 ## 런지가 나가는 때의 조준 글자. 판정이 쓰는 코어 함수를 그대로 읽는다(HUD가 따로 계산하지 않는다).
 ## "닿는다"는 닿을 때에만 말한다: 상대가 예비 동작 중이면 "기다린다", 머리를 노리는데 피할 때면 "피한다".
-## verdict가 0 이상이면 새 규칙: 판정의 미리보기만 읽는다(UNSURE면 덧말 없음).
-static func lunge_aim_note(core: DuelCore, verdict := -1) -> String:
-	if verdict >= 0:
-		match verdict:
-			DT.Forecast.REACH:
-				return LUNGE_AIM_REACH
-			DT.Forecast.HEAD_GUARDED:
-				return LUNGE_AIM_DODGE
-			DT.Forecast.NO_OPENING:
-				return LUNGE_AIM_WAIT
-			DT.Forecast.SPIKE_COVERED:
-				return LUNGE_AIM_SPIKE
-		return ""
+static func lunge_aim_note(core: DuelCore) -> String:
 	if core.lunge_spiked_now():
 		return LUNGE_AIM_SPIKE
 	if core.is_rash_now():
@@ -808,7 +793,7 @@ func _describe(ev: Dictionary) -> String:
 					if ev.get("spiked", false):
 						return "송곳에 걸렸다 — 가린 줄(빈틈이 닫혔다)"
 					if ev["dodged"]:
-						return "머리를 피했다 — 패리했거나 큰 공격 뒤에만 닿는다"
+						return HEAD_DODGE_BIG if _head_big_only else HEAD_DODGE_PARRY
 					if ev.get("lunge", false) and ev["rash"]:
 						var regained := " · 상대 자세 +%d" % ev["posture_gain"] if ev["posture_gain"] > 0 else ""
 						return "런지가 막혔다 — 상대는 예비 동작 중이었다" + regained

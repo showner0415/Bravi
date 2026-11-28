@@ -132,10 +132,18 @@ func _build_continue() -> void:
 static func help_groups() -> Array[String]:
 	var opponent := load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData
 	var weapon := load(DuelScene.WEAPON_PATH) as WeaponData
+	return help_groups_for(opponent, weapon)
+
+
+## F1 디버그 줄은 처음 화면 도움말에서 뺀다 — 패널이 넘쳐서(결정 906).
+static func help_groups_for(opponent: OpponentData, weapon: WeaponData) -> Array[String]:
 	var groups: Array[String] = []
+	var debug_item := DuelHud.HELP_DEBUG.trim_prefix(" · ")
 	for line in DuelHud.help_text(opponent, false, false, weapon).split("\n"):
 		var items: Array[String] = []
 		for item in line.split(" · "):
+			if item == debug_item:
+				continue
 			items.append("· " + item)
 		groups.append("\n".join(PackedStringArray(items)))
 	# 상대별 막는 법은 연습 화면이 싣는다 — 도움말은 길만 가리킨다(결정 791).

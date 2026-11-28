@@ -12,9 +12,10 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 const SCREEN_W := 1280.0
 const HINT_MAX_RIGHT := 1272.0
-## 효과 글(DuelHud의 EffectLabel): 오른쪽 맞춤 18, 오른쪽 끝 1260, 위 끝 68.
+## 효과 글(DuelHud.EFFECT_RECT): 오른쪽 맞춤 18, 오른쪽 끝 1260, 위 끝 110. 오른쪽 위 판의 아래 끝은 64.
 const EFFECT_RIGHT := 1260.0
-const EFFECT_TOP := 68.0
+const EFFECT_TOP := 110.0
+const RIGHT_PANEL_BOTTOM := 64.0
 const EFFECT_SIZE := 18
 ## 번호 바탕: 고리 위 42, 반지름 15(opponent_view.gd의 _draw_marks).
 const BACKDROP_UP := 42.0
@@ -45,6 +46,7 @@ var _raised_branch := {&"none": 0, &"ready": 0, &"held": 0}
 var _backdrop_hits := 0
 var _pull_max := {}
 var _five := {}
+var _five_hits: Array[String] = []
 
 
 func list(tree: SceneTree) -> Array:
@@ -105,6 +107,7 @@ func t124_state_hint() -> String:
 	_backdrop_hits = 0
 	_pull_max = {DT.Distance.ENGAGE: 0.0, DT.Distance.CLOSE: 0.0, DT.Distance.FAR: 0.0}
 	_five = {}
+	_five_hits = []
 	_effects = []
 	var trials := SelectScript.load_trials()
 	var jobs := _build_jobs()
@@ -130,6 +133,11 @@ func t124_state_hint() -> String:
 	for branch: StringName in _raised_branch:
 		if int(_raised_branch[branch]) != _raised_jobs:
 			errs.append("[①] 올려 막기의 갈래 '%s'를 지난 공격 %d개 (올려 막기 공격 %d개)" % [branch, int(_raised_branch[branch]), _raised_jobs])
+	# ⑤ 효과 글은 상태 글자 줄·귀띔과 가로·세로로 함께 겹치지 않고 오른쪽 위 판의 아래에 선다(결정 906).
+	if EFFECT_TOP < RIGHT_PANEL_BOTTOM:
+		errs.append("[⑤] 효과 글의 위 끝 %.0f가 오른쪽 위 판의 아래 끝 %.0f보다 위다" % [EFFECT_TOP, RIGHT_PANEL_BOTTOM])
+	if not _five_hits.is_empty():
+		errs.append("[⑤] 효과 글이 귀띔·상태 글자와 겹치는 길 %d개, 처음: %s" % [_five_hits.size(), _five_hits[0]])
 	_print_info(jobs.size(), trials.size())
 	return _ok(errs)
 
@@ -443,7 +451,7 @@ func _check_one_line_invariant(errs: Array[String], label: String, strikes: Arra
 					_pull_max[distance] = maxf(float(_pull_max[distance]), _overlap_height(ring, line_box))
 
 
-## ③ 귀띔의 상자가 번호 고리·패리 띠와 겹치지 않는다, ⑤ 효과 글과의 거리(INFO). 높이 조합과 걸음마다 뇌를 고쳐 가며 실제 tell_texts를 부른다.
+## ③ 귀띔의 상자가 번호 고리·패리 띠와 겹치지 않는다, ⑤ 효과 글과 겹치지 않는다. 높이 조합과 걸음마다 뇌를 고쳐 가며 실제 tell_texts를 부른다.
 func _check_geometry(errs: Array[String], label: String, mode: StringName, core: DuelCore, solo: AttackData, strikes: Array[AttackData],
 		combos: Array[Dictionary], cfgs: Array[Dictionary], parry_band: float) -> void:
 	_ensure_effects(core)
@@ -512,7 +520,7 @@ func _ensure_effects(core: DuelCore) -> void:
 		_effects.append(line)
 
 
-## ⑤ 귀띔의 오른쪽 끝과 효과 글 두 줄의 왼쪽 끝(순수 셈, 판정하지 않는다).
+## ⑤ 귀띔의 오른쪽 끝과 효과 글 두 줄의 왼쪽 끝: 가로로 겹칠 때 세로로도 겹치면 _five_hits에 쌓는다.
 func _measure_effects(label: String, mode: StringName, step: int, parts: PackedStringArray, hint_w: float, line_w: float) -> void:
 	if _effects.size() != 2:
 		return
@@ -535,6 +543,8 @@ func _measure_effects(label: String, mode: StringName, step: int, parts: PackedS
 				vertical = maxf(vertical, minf(OpponentView.STATE_LABEL_Y + _line_h, bottom) - maxf(OpponentView.STATE_LABEL_Y, top))
 			var entry: Array = _five.get(key, [-INF, 0.0, "", 0])
 			entry[3] = int(entry[3]) + 1
+			if vertical > 0.0:
+				_five_hits.append("%s (%s) %d번째 타격 %s" % [label, mode, step + 1, key])
 			if deep > float(entry[0]):
 				entry[0] = deep
 				entry[1] = maxf(vertical, 0.0)

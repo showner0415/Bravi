@@ -29,7 +29,6 @@ const COLOR_TOUCHED := Color(1.0, 1.0, 1.0)
 ## 팔 둔함이 걸린 동안 칼 든 팔 파츠의 물(계획 R02 D4).
 const COLOR_ARM_SLOW := Color(0.55, 0.55, 0.58)
 const TINT_AMOUNT := 0.8
-const FLASH_TIME := 0.1
 const TOUCH_FLASH_TIME := 0.18
 const DEFLECT_TEXT_TIME := 0.6
 const COMPLACENT_TEXT := "방심"
@@ -76,15 +75,6 @@ const STATE_LABEL_Y := 62.0
 ## 귀띔(StateHint)과 첫 줄의 글 끝 사이의 틈. 임시(계획 041b 결정 625).
 const STATE_HINT_GAP := 24.0
 
-## 부위 곁의 미리보기 꼬리표(계획 R02 D3): 여유 막대가 가득 차는 여유(초), 막대의 크기, 꼬리표를 놓을 화면 세로 범위.
-const FORECAST_FULL_MARGIN := 0.5
-const FORECAST_BAR_SIZE := Vector2(80.0, 8.0)
-const FORECAST_TAG_Y_RANGE := Vector2(80.0, 520.0)
-const FORECAST_COLORS := {
-	DT.Forecast.REACH: Color(0.45, 1.0, 0.6), DT.Forecast.LATE: Color(1.0, 0.75, 0.2),
-	DT.Forecast.OUT_OF_RANGE: Color(0.8, 0.8, 0.8), DT.Forecast.HEAD_GUARDED: Color(1.0, 0.45, 0.45),
-	DT.Forecast.BIND_CUT: Color(0.9, 0.45, 1.0), DT.Forecast.SPIKE_COVERED: Color(0.80, 0.84, 0.90),
-}
 const COLUMN_NAMES := ["왼쪽", "가운데", "오른쪽"]
 
 ## 교전 거리 기준 위치. 결투 씬이 화면 크기에 맞춰 정한다.
@@ -123,7 +113,6 @@ var _dodge_time := 0.3
 var _dodge_head_deg := -20.1
 ## 번쩍임용 시계(실제 시간). 결투가 끝나 코어 시계가 멈춰도 번쩍임은 사라진다.
 var _clock := 0.0
-var _flash_until := -INF
 var _touched_part := -1
 ## 칼 든 팔이 둔해진 동안(팔 파츠에 잿빛 물이 든다).
 var _arm_slowed := false
@@ -196,9 +185,10 @@ var _snap := true
 @onready var _state_label: Label = $StateLabel
 var _ring: Node2D
 var _state_hint: Label
-var _forecast_tag: Label
-var _forecast_bar: ColorRect
-var _forecast_fill: ColorRect
+var _trail: Node2D
+var _trail_start := -INF
+var _trail_attack: AttackData
+var _trail_height := -1
 
 
 func _ready() -> void:
@@ -216,8 +206,14 @@ func _ready() -> void:
 	add_child(_ring)
 	_ring.draw.connect(_draw_ring)
 	_state_label.z_index = 9
+	# 칼이 지나간 자리: 상대의 몸 위, 고리·글자 아래.
+	_trail = Node2D.new()
+	_trail.name = "Trail"
+	_trail.z_index = 5
+	_trail.visible = false
+	add_child(_trail)
+	_trail.draw.connect(_draw_trail)
 	_build_state_hint()
-	_build_forecast_tag()
 	_feel = load(FEEL_PATH) as HitFeelData
 	if _feel == null:
 		push_warning("OpponentView: data/hit_feel.tres를 읽지 못했다 — 맞은 포즈 없이 그린다")
@@ -233,9 +229,9 @@ func setup(opponent: OpponentData, weapon: WeaponData, has_hat := false) -> void
 	_parry_window = weapon.parry_window
 	_dodge_time = opponent.dodge_time
 	_dodge_head_deg = opponent.dodge_head_deg
-	_flash_until = -INF
 	_touched_until = -INF
 	_deflect_until = -INF
+	_trail_start = -INF
 	_dodge_until = -INF
 	_hop_start = -INF
 	_flinch_vec = Vector2.ZERO
@@ -323,7 +319,7 @@ func on_event(ev: Dictionary) -> void:
 			if ev.get("type", &"") == DuelRecord.TELL_START:
 				_root = ev.get("attack") as AttackData
 		DuelRecord.STRIKE:
-			_flash_until = _clock + FLASH_TIME
+			_start_trail(ev)
 			if ev.get("braced", false):
 				# 들고만 있던 막기로 표시된 공격을 버텼다: 빈틈이 없다는 것을 상태 글자 자리에 잠깐 띄운다.
 				_deflect_text = "밀어붙임"
@@ -542,12 +538,10 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	if _art != null:
 		_set_head(head_art)
 
-	# --- 색: 상태 색, 타격 순간의 빨강 번쩍임, 닿은 부위의 흰 번쩍임
-	if _clock < _flash_until:
-		tint = COLOR_STRIKE
-		head_closed = false
+	# --- 색: 상태 색, 닿은 부위의 흰 번쩍임. 타격 순간에도 몸의 칠·테두리는 상태대로다(칼이 지나간 자리가 대신 알린다. 결정 901).
 	_arm_slowed = brain.slow_tells_left > 0 or brain.pattern_slowed
 	_apply_colors(tint, head_closed)
+	_update_trail(inverse)
 
 	# 받아넘김 글자는 상태 글자가 비어 있을 때만 보인다(예비 동작에 들어가면 공격 이름이 우선).
 	if text == "" and _clock < _deflect_until:
@@ -557,7 +551,6 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 		text = COMPLACENT_TEXT
 
 	_place_labels(text, hint, inverse)
-	_update_forecast_tag(core, inverse)
 
 
 ## 조건이 무너짐 동안 띄우길 원하는 귀띔(비어 있지 않은 첫 것). 의뢰·조건이 없는 판은 빈 글이다(계획 043 결정 660).
@@ -637,61 +630,6 @@ func _build_state_hint() -> void:
 	_state_hint.add_theme_color_override(&"font_outline_color", _state_label.get_theme_color(&"font_outline_color"))
 	_state_hint.add_theme_constant_override(&"outline_size", _state_label.get_theme_constant(&"outline_size"))
 	add_child(_state_hint)
-
-
-func _build_forecast_tag() -> void:
-	_forecast_tag = Label.new()
-	_forecast_tag.name = "ForecastTag"
-	_forecast_tag.visible = false
-	_forecast_tag.z_index = 9
-	_forecast_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_forecast_tag.add_theme_font_override(&"font", _state_label.get_theme_font(&"font"))
-	_forecast_tag.add_theme_font_size_override(&"font_size", 22)
-	_forecast_tag.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 1))
-	_forecast_tag.add_theme_constant_override(&"outline_size", 8)
-	add_child(_forecast_tag)
-	_forecast_bar = ColorRect.new()
-	_forecast_bar.color = Color(0.12, 0.1, 0.08, 0.8)
-	_forecast_bar.size = FORECAST_BAR_SIZE
-	_forecast_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_forecast_tag.add_child(_forecast_bar)
-	_forecast_fill = ColorRect.new()
-	_forecast_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_forecast_bar.add_child(_forecast_fill)
-
-
-## 조준한 부위 곁의 "닿는다/늦다/멀다/피한다/엉킴" 꼬리표. 코어의 미리보기 답만 읽는다(따로 셈하지 않는다).
-func _update_forecast_tag(core: DuelCore, inverse: float) -> void:
-	var verdict := -1
-	var margin := 0.0
-	if DuelHud.forecast_on(core):
-		var forecast := core.attack_forecast()
-		verdict = forecast["verdict"]
-		margin = forecast["margin"]
-	if not DuelHud.FORECAST_WORD.has(verdict):
-		_forecast_tag.visible = false
-		return
-	var word: String = DuelHud.FORECAST_WORD[verdict]
-	var color: Color = FORECAST_COLORS[verdict]
-	if _forecast_tag.text != word:
-		_forecast_tag.text = word
-		_forecast_tag.reset_size()
-	_forecast_tag.add_theme_color_override(&"font_color", color)
-	var has_bar := verdict == DT.Forecast.REACH or verdict == DT.Forecast.LATE
-	_forecast_bar.visible = has_bar
-	_forecast_bar.position = Vector2(0.0, _forecast_tag.size.y)
-	_forecast_fill.color = color
-	_forecast_fill.size = Vector2(FORECAST_BAR_SIZE.x * clampf(margin / FORECAST_FULL_MARGIN, 0.0, 1.0) if verdict == DT.Forecast.REACH else 0.0, FORECAST_BAR_SIZE.y)
-	# 윤곽선 옆(오른쪽)에 둔다. 화면 밖으로 나가면 왼쪽으로 넘긴다. 상태 글자·내 칼·판과 겹치지 않게 세로를 가둔다.
-	var rect := _part_screen_rect(core.current_aim_part())
-	var width := _forecast_tag.size.x * scale.x
-	var at := Vector2(rect.end.x + 10.0, clampf(rect.get_center().y - _forecast_tag.size.y * scale.y * 0.5, FORECAST_TAG_Y_RANGE.x, FORECAST_TAG_Y_RANGE.y))
-	if at.x + maxf(width, FORECAST_BAR_SIZE.x * scale.x) > get_viewport_rect().size.x - 8.0:
-		at.x = rect.position.x - 10.0 - maxf(width, FORECAST_BAR_SIZE.x * scale.x)
-	_forecast_tag.scale = Vector2.ONE * inverse
-	at -= _flinch_now
-	_forecast_tag.position = (at - position) * inverse
-	_forecast_tag.visible = true
 
 
 ## 부위의 화면 상자. 그림이 있으면 그 그림의 상자, 팔·손(따로 그린 그림으로 바뀐다)과 그림 없는 부위는 관절 둘레의 작은 상자다.
@@ -999,6 +937,67 @@ func _now_mark_position(atk: AttackData, brain: OpponentBrain) -> Vector2:
 		if mark["role"] == &"now":
 			return mark["pos"]
 	return ring_position(atk.direction, brain.current_height())
+
+
+## 칼이 지나간 자리(타격 순간의 표시, 결정 901). 칸의 좌표는 고리와 같은 ring_position이다.
+const TRAIL_TIME := 0.12
+const TRAIL_WIDTH := 8.0
+const TRAIL_WIDTH_BIG := 16.0
+const TRAIL_HALF := Vector2(90.0, 80.0)
+const TRAIL_BIG_LENGTH := 1.25
+const TRAIL_BULGE := Vector2(25.0, 25.0)
+const TRAIL_STEPS := 12
+const TRAIL_THRUST_FROM := Vector2(110.0, 40.0)
+const TRAIL_THRUST_TO := Vector2(10.0, 4.0)
+
+
+func _start_trail(ev: Dictionary) -> void:
+	var atk := ev.get("attack") as AttackData
+	if atk == null or atk.feint:
+		return
+	_trail_attack = atk
+	_trail_height = int(ev.get("height", -1))
+	_trail_start = _clock
+
+
+func _update_trail(inverse: float) -> void:
+	var live := _trail_attack != null and _clock - _trail_start < TRAIL_TIME
+	if not live and not _trail.visible:
+		return
+	_trail.visible = live
+	_trail.scale = Vector2.ONE * inverse
+	_trail.queue_redraw()
+
+
+## 베기는 칸을 지나는 호, 찌르기는 칸으로 뻗는 짧은 선. 옅어지며 사라진다.
+func _draw_trail() -> void:
+	if _trail_attack == null:
+		return
+	var age := (_clock - _trail_start) / TRAIL_TIME
+	if age < 0.0 or age >= 1.0:
+		return
+	var color := Color(COLOR_STRIKE, 0.9 * (1.0 - age))
+	var at := ring_position(_trail_attack.direction, _trail_height)
+	var big := _trail_attack.is_big
+	var width := TRAIL_WIDTH_BIG if big else TRAIL_WIDTH
+	var line := PackedVector2Array()
+	if _trail_attack.direction == DT.Direction.CENTER:
+		var side := -1.0 if _sword_side == DT.Direction.LEFT else 1.0
+		var from := at + Vector2(TRAIL_THRUST_FROM.x * side, TRAIL_THRUST_FROM.y)
+		var to := at + Vector2(-TRAIL_THRUST_TO.x * side, -TRAIL_THRUST_TO.y)
+		line = PackedVector2Array([from, to])
+	else:
+		var s := -1.0 if _trail_attack.direction == DT.Direction.LEFT else 1.0
+		var half := TRAIL_HALF * (TRAIL_BIG_LENGTH if big else 1.0)
+		var bulge := Vector2(TRAIL_BULGE.x * s, TRAIL_BULGE.y)
+		# 끝점을 부풀림만큼 비켜 두면 호의 가운데가 칸의 가운데에 온다.
+		var a := at + Vector2(half.x * s, -half.y) - bulge
+		var b := at + Vector2(-half.x * s, half.y) - bulge
+		var c := at + bulge
+		for i in TRAIL_STEPS + 1:
+			var k := float(i) / TRAIL_STEPS
+			line.append(a * (1.0 - k) * (1.0 - k) + c * 2.0 * (1.0 - k) * k + b * k * k)
+	_trail.draw_polyline(line, color, width, true)
 
 
 ## 고리의 자리(상대 기준). 높이가 없으면(-1) 지금의 세 자리, 있으면 그 줄이다(결정 388).

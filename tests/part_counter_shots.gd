@@ -1,8 +1,7 @@
 extends Node
 ## 부위별 반격 재현 찍기(계획 R02 작업 7): 바르톨로의 왼쪽 베기 한 번을 막은 뒤 다섯 장면을 실제 코어로 놓는다.
 ## 실행: tests/run_part_counter_shots.ps1 (-Shots <폴더>면 창을 열어 PNG도 남긴다). 장면마다 "누르기 직전"과 "판정 직후" 두 장.
-## 줄: "counter,<장면>,<누른 때>,<미리보기>,<판정>[,FAIL]"(미리보기와 판정이 기대와 다르면 FAIL), "overlap,<장>,<꼬리표|효과 글>,<노드>,<넓이>".
-## "counter,flicker,..."는 멀리·대기에서 미리보기가 멀다와 알 수 없음 사이를 오간 횟수다(알릴 뿐 판정하지 않는다).
+## 줄: "counter,<장면>,<누른 때>,<판정>[,FAIL]"(판정이 기대와 다르면 FAIL), "overlap,<장>,<효과 글>,<노드>,<넓이>".
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -18,16 +17,14 @@ const SETTLE := 1e-9
 const PRESS_EPS := 1e-7
 const GIVE_UP := 12.0
 const SETTLE_MSEC := 250
-const FLICKER_SEEDS := 5
-const FLICKER_LIMIT := 40.0
 
-## 계획 7절의 표: 막은 타격 뒤 d초에 조준 부위를 눌렀을 때의 미리보기와 판정.
+## 계획 7절의 표: 막은 타격 뒤 d초에 조준 부위를 눌렀을 때의 판정.
 const SCENES := [
-	{"name": "body", "d": 0.15, "part": DT.Part.TORSO, "preview": "닿는다", "outcome": "스침 — 몸통"},
-	{"name": "arm", "d": 0.15, "part": DT.Part.SWORD_ARM, "preview": "닿는다", "outcome": "스침 — 칼 든 팔 (-2) · 팔 둔함 3"},
-	{"name": "late-arm", "d": 0.25, "part": DT.Part.SWORD_ARM, "preview": "늦다", "outcome": "닿지 않음"},
-	{"name": "late-body", "d": 0.25, "part": DT.Part.TORSO, "preview": "닿는다", "outcome": "스침 — 몸통"},
-	{"name": "too-late", "d": 0.40, "part": DT.Part.TORSO, "preview": "늦다", "outcome": "닿지 않음"},
+	{"name": "body", "d": 0.15, "part": DT.Part.TORSO, "outcome": "스침 — 몸통"},
+	{"name": "arm", "d": 0.15, "part": DT.Part.SWORD_ARM, "outcome": "스침 — 칼 든 팔 (-2) · 팔 둔함 3"},
+	{"name": "late-arm", "d": 0.25, "part": DT.Part.SWORD_ARM, "outcome": "닿지 않음"},
+	{"name": "late-body", "d": 0.25, "part": DT.Part.TORSO, "outcome": "스침 — 몸통"},
+	{"name": "too-late", "d": 0.40, "part": DT.Part.TORSO, "outcome": "닿지 않음"},
 ]
 
 var _shots_dir := ""
@@ -52,7 +49,6 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
 	else:
 		_shots_dir = ""
-	_flicker()
 	for s in SCENES.size():
 		for phase in ["before", "after"]:
 			_plan.append({"name": "%s-%s" % [SCENES[s]["name"], phase], "scene": s, "phase": phase})
@@ -85,7 +81,7 @@ func _process(_delta: float) -> void:
 	_frames += 1
 	if _frames >= 3 and Time.get_ticks_msec() - _since >= SETTLE_MSEC:
 		var shot_name: String = _plan[_i]["name"]
-		# 화면이 자리를 잡은 뒤 한 번 더 그려 꼬리표·글의 크기가 맞게 잰다.
+		# 화면이 자리를 잡은 뒤 한 번 더 그려 글의 크기가 맞게 잰다.
 		_node.call("_update_views", 0.0)
 		_report_overlaps(shot_name)
 		if _shots_dir != "":
@@ -93,48 +89,6 @@ func _process(_delta: float) -> void:
 		if _plan[_i]["phase"] != "both":
 			_shot_count += 1
 		_next()
-
-
-## 멀리·대기에서 프레임마다 미리보기를 훑는다: 멀다와 알 수 없음이 바뀐 횟수와 알 수 없음이 이어진 가장 긴 초.
-func _flicker() -> void:
-	var changes := 0
-	var longest := 0.0
-	var scanned := 0.0
-	var fx := load(EFFECTS_PATH) as PartEffectData
-	for seed_value in range(1, FLICKER_SEEDS + 1):
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_value
-		var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
-		weapon.close_bind_time = 0.0
-		var core := DuelCore.new()
-		var none: Array[CommissionCondition] = []
-		core.setup(load(RULES_PATH), weapon, (load(OPPONENT_PATH) as OpponentData).with_part_effects(fx), rng, none, false)
-		while core.distance != DT.Distance.FAR and not core.ended and core.time < 10.0:
-			core.tick(DELTA)
-			if core.player_state == DT.PlayerState.READY:
-				core.step(-1)
-		var previous := -1
-		var run_start := -1.0
-		var started := core.time
-		while core.distance == DT.Distance.FAR and not core.ended and core.time < FLICKER_LIMIT:
-			core.tick(DELTA)
-			if core.brain.state != DT.OpponentState.IDLE or core.player_state != DT.PlayerState.READY:
-				continue
-			var verdict: int = core.attack_forecast()["verdict"]
-			if verdict == DT.Forecast.UNSURE and run_start < 0.0:
-				run_start = core.time
-			elif verdict != DT.Forecast.UNSURE and run_start >= 0.0:
-				longest = maxf(longest, core.time - run_start)
-				run_start = -1.0
-			if previous >= 0 and verdict != previous \
-					and (verdict == DT.Forecast.UNSURE or verdict == DT.Forecast.OUT_OF_RANGE) \
-					and (previous == DT.Forecast.UNSURE or previous == DT.Forecast.OUT_OF_RANGE):
-				changes += 1
-			previous = verdict
-		if run_start >= 0.0:
-			longest = maxf(longest, core.time - run_start)
-		scanned += core.time - started
-	print("counter,flicker,씨앗 %d,바뀐 횟수 %d,알 수 없음 가장 긴 %.2f초,훑은 %.1f초" % [FLICKER_SEEDS, changes, longest, scanned])
 
 
 ## 바르톨로의 왼쪽 베기만 내는 새 규칙의 판을 열고 막은 타격 뒤 d초까지 코어를 돌린다. "after"는 눌러서 판정까지 간다.
@@ -181,15 +135,8 @@ func _pose(item: Dictionary) -> void:
 		core.tick(press_at - core.time)
 	var aim := _aim_for(core, int(scene["part"]))
 	core.set_aim(aim[0], aim[1])
-	var forecast := core.attack_forecast()
 	_node.set("_display_time", core.time)
 	_node.call("_update_views", 0.0)
-	var tag := _tag()
-	var word: String = DuelHud.FORECAST_WORD.get(forecast["verdict"], "")
-	var tag_text := tag.text if tag.visible else ""
-	if word != scene["preview"] or tag_text != scene["preview"]:
-		_fail(scene, item, "미리보기 %s · 꼬리표 %s" % [word, tag_text])
-		return
 	if item["phase"] == "before":
 		return
 	core.press_attack()
@@ -210,7 +157,7 @@ func _pose(item: Dictionary) -> void:
 	_node.call("_update_views", 0.0)
 	if item["phase"] == "after":
 		var verdict_ok: bool = outcome == scene["outcome"]
-		print("counter,%s,+%.2f,%s,%s%s" % [scene["name"], float(scene["d"]), word, outcome, "" if verdict_ok else ",FAIL"])
+		print("counter,%s,+%.2f,%s%s" % [scene["name"], float(scene["d"]), outcome, "" if verdict_ok else ",FAIL"])
 		if not verdict_ok:
 			_failures += 1
 
@@ -247,10 +194,6 @@ func _aim_for(core: DuelCore, part: int) -> Array:
 	return [DT.Direction.CENTER, DT.Height.MID]
 
 
-func _tag() -> Label:
-	return _node.get_node("OpponentView/ForecastTag") as Label
-
-
 func _note(ev: Dictionary, seen: Dictionary) -> void:
 	match ev["type"]:
 		DuelRecord.TELL_START, DuelRecord.PATTERN_STEP:
@@ -264,7 +207,7 @@ func _note(ev: Dictionary, seen: Dictionary) -> void:
 			seen["attack"] = ev
 
 
-## 조준 꼬리표(와 여유 막대)와 오른쪽 위의 효과 글이 HUD 판·글자·상태 글자와 겹치는 넓이, 그리고 화면 밖의 넓이.
+## 오른쪽 위의 효과 글이 HUD 판·글자·상태 글자와 겹치는 넓이, 그리고 화면 밖의 넓이.
 func _report_overlaps(shot: String) -> void:
 	var view_rect := get_viewport().get_visible_rect()
 	var panels: Array = []
@@ -277,26 +220,12 @@ func _report_overlaps(shot: String) -> void:
 	var state_hint := _node.get_node("OpponentView/StateHint") as Label
 	if state_hint.visible and state_hint.text != "":
 		texts.append(["StateHint", _text_rect(state_hint)])
-	var tag := _tag()
-	var tag_boxes: Array = []
-	if tag.visible:
-		tag_boxes.append(["ForecastTag", tag.get_global_transform() * Rect2(Vector2.ZERO, tag.size)])
-		var bar := tag.get_child(0) as Control
-		if bar.visible:
-			tag_boxes.append(["ForecastBar", bar.get_global_transform() * Rect2(Vector2.ZERO, bar.size)])
 	var effect := _node.get_node("HUD").find_child("EffectLabel", true, false) as Label
 	var effect_boxes: Array = []
 	if effect != null and effect.is_visible_in_tree() and effect.text != "":
 		effect_boxes.append(["EffectLabel", _text_rect(effect)])
-	var tag_rect_texts := texts.duplicate()
 	for box: Array in effect_boxes:
 		_overlap_lines(shot, "효과 글", box, panels, texts.filter(func(t: Array) -> bool: return t[0] != "EffectLabel"), view_rect)
-		for tag_box: Array in tag_boxes:
-			var cut: Rect2 = (box[1] as Rect2).intersection(tag_box[1])
-			if cut.get_area() >= 1.0:
-				print("overlap,%s,효과 글,%s,%d" % [shot, tag_box[0], roundi(cut.get_area())])
-	for box: Array in tag_boxes:
-		_overlap_lines(shot, "꼬리표", box, panels, tag_rect_texts, view_rect)
 
 
 func _overlap_lines(shot: String, kind: String, box: Array, panels: Array, texts: Array, view_rect: Rect2) -> void:

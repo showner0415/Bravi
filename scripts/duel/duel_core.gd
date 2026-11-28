@@ -182,7 +182,7 @@ func is_lunge_now() -> bool:
 	return has_lunge() and distance == Dist.FAR and brain.complacency(time) >= 1.0
 
 
-## t 시각에 상대의 머리에 닿는가. 판정·미리보기·런지의 글이 모두 이것을 읽는다(계획 R02 D2).
+## t 시각에 상대의 머리에 닿는가. 판정·런지의 글이 모두 이것을 읽는다(계획 R02 D2).
 ## op_state는 t에 상대가 있을 상태(-1이면 지금의 상태)다.
 ## 머리를 지키지 않거나 무너졌으면 늘 닿는다. 회수에서는 크게 열렸을 때만 닿는다:
 ## 부위별 반격의 값이 있고 head_big_only이면 큰 공격 뒤의 회수가 시작되고 head_exposed_time 안일 때만이다.
@@ -221,7 +221,7 @@ func lunge_spiked_now() -> bool:
 	return covers_now(Dir.CENTER)
 
 
-## 내 공격의 예비 시간. press_attack과 미리보기가 함께 쓴다. 부위별 반격의 값이 있으면 노리는 부위의 초를 더한다(밀착 배율 뒤).
+## 내 공격의 예비 시간. press_attack과 판정이 함께 쓴다. 부위별 반격의 값이 있으면 노리는 부위의 초를 더한다(밀착 배율 뒤).
 func attack_windup(direction: int, height: int) -> float:
 	var windup := weapon.windup_for(direction, height, distance)
 	var fx := opponent_data.part_effects
@@ -231,60 +231,8 @@ func attack_windup(direction: int, height: int) -> float:
 	return windup if extra == 0.0 else maxf(windup + extra, PartEffectData.MIN_WINDUP)
 
 
-## 지금 누르면 어떻게 되는가를 판정과 같은 함수로 미리 센다: {verdict: DuelTypes.Forecast, margin: 빈틈이 끝나기까지 남는 초(닿을 때만)}.
-## 누를 수 없는 때는 UNSURE다.
-func attack_forecast() -> Dictionary:
-	if ended or (player_state != PlS.READY and player_state != PlS.GUARD):
-		return {"verdict": Fc.UNSURE, "margin": 0.0}
-	var lunge := is_lunge_now()
-	var windup := weapon.lunge_windup if lunge else attack_windup(aim_direction, aim_height)
-	return _foresee(current_aim_part(), lunge, time + windup, Dir.CENTER if lunge else aim_direction)
-
-
-## 판정 시각 judge_time의 상대 상태·간격을 미리 셈해 _verdict에 넣는다. 난수와 내 다음 입력 없이 정해지는 것만 센다.
-## 셈하지 않는 셋은 UNSURE다: 예비 동작 중 타격이 판정보다 먼저 옴, 접근 뒤 새 대기가 판정 전에 끝날 수 있음,
-## (누를 수 없음은 attack_forecast가 먼저 거른다). 같은 시각은 상대 → 접근 → 나 → 엉킴 순이다(_Ev).
-func _foresee(part: int, lunge: bool, judge_time: float, direction := -1) -> Dictionary:
-	var unsure := {"verdict": Fc.UNSURE, "margin": 0.0}
-	if rules.time_limit < judge_time:
-		return unsure
-	var dist := distance
-	var state := brain.state
-	var state_end := brain.state_end
-	var approach_at := _approach_at
-	var ended_opening := false
-	if has_bind() and distance == Dist.CLOSE:
-		var full_at := _bind_full_at
-		# 무너짐이 판정 전에 끝나면 그때부터 게이지가 다시 찬다.
-		if state == OpS.STAGGER and state_end <= judge_time:
-			full_at = state_end + (1.0 - bind_gauge()) * weapon.close_bind_time
-		if full_at < judge_time:
-			return {"verdict": Fc.BIND_CUT, "margin": 0.0}
-	if state == OpS.TELL and state_end <= judge_time:
-		return unsure
-	if (state == OpS.RECOVERY or state == OpS.STAGGER) and state_end <= judge_time:
-		ended_opening = true
-		state = OpS.IDLE
-		approach_at = state_end + opponent_data.approach_delay if dist == Dist.FAR else INF
-	if dist == Dist.FAR and state == OpS.IDLE and approach_at <= judge_time:
-		dist = Dist.ENGAGE
-		# 접근 때 새로 뽑는 대기가 판정 전에 끝날 수 있으면 예비 동작이 시작될지 모른다.
-		if approach_at + opponent_data.idle_time_min <= judge_time:
-			return unsure
-	if lunge and dist == Dist.FAR:
-		dist = Dist.ENGAGE
-	var verdict := _verdict(part, lunge, dist, state, state_end, judge_time, direction)
-	if ended_opening and not lunge and verdict == Fc.NO_OPENING:
-		verdict = Fc.LATE
-	var margin := 0.0
-	if verdict == Fc.REACH:
-		margin = (state_end if state != OpS.IDLE else INF) - judge_time
-	return {"verdict": verdict, "margin": margin}
-
-
-## 내 공격이 닿는가의 답 하나. _judge_attack(실제 값)과 _foresee(미리 센 값)가 함께 부른다.
+## 내 공격이 닿는가의 답 하나. _judge_attack이 부른다.
 ## op_state·op_end는 judge_time에 상대가 있는 상태와 그 끝 시각, judge_distance는 판정 때의 간격이다.
-## LATE는 여기서 나오지 않는다(_foresee가 빈틈이 막 끝난 NO_OPENING에 붙인다).
 ## direction은 내 공격의 세로줄이다(-1이면 송곳 가림을 보지 않는다. 결정 829).
 func _verdict(part: int, lunge: bool, judge_distance: int, op_state: int, op_end: float, judge_time: float,
 		direction := -1) -> int:
