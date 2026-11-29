@@ -12,6 +12,8 @@ const PanelStyle := preload("res://scripts/ui/manuscript_panel_style.gd")
 const Select := preload("res://scripts/commission/commission_select.gd")
 const Practice := preload("res://tests/practice_screen_tests.gd")
 const Closing := preload("res://scripts/economy/closing.gd")
+const Ui := preload("res://scripts/day_ui.gd")
+const TitleScript := preload("res://scripts/title.gd")
 
 const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
@@ -39,6 +41,10 @@ const NOBLE_LEDGER_PATH := "res://data/commissions/variants/noble_ledger.tres"
 const BOAR_DRIVE_PATH := "res://data/commissions/variants/boar_drive.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
+## 트윈 · 의뢰인 자리가 안 끝나도 이 시간이 지나면 찍고 settle 줄을 낸다(계획 062 D2, 결정 1441).
+const SETTLE_MAX_MSEC := 5000
+## 아래 줄이 시작하는 y(counter.gd의 말풍선 Rect2(410, 70, 830, 440) 바닥).
+const BELOW_Y := 510.0
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 ## pause-hold: 예비 동작의 이만큼 지난 순간(pattern_shots.gd의 PROGRESS와 같다).
@@ -149,6 +155,10 @@ func _process(_delta: float) -> void:
 		return
 	_frames += 1
 	if _frames >= 3 and Time.get_ticks_msec() - _since >= SETTLE_MSEC:
+		if not _settled():
+			if Time.get_ticks_msec() - _since < SETTLE_MAX_MSEC:
+				return
+			print("settle,%s,timeout" % _plan[_i][0])
 		# 헤드리스에는 그림이 없다: 크기는 뷰포트에서 읽는다(verify.ps1이 창 없이 돈다).
 		var shot_size := Vector2i(get_viewport().get_visible_rect().size)
 		if _shots_dir != "":
@@ -165,6 +175,8 @@ func _process(_delta: float) -> void:
 		_practice_lines(String(_plan[_i][0]))
 		_shop_lines(String(_plan[_i][0]))
 		_book_lines(String(_plan[_i][0]))
+		_help_lines(String(_plan[_i][0]))
+		_counter_lines(String(_plan[_i][0]))
 		_wearhit = 0
 		_wear_lines(_node, String(_plan[_i][0]))
 		print("wearhit,%s,%d" % [_plan[_i][0], _wearhit])
@@ -1189,3 +1201,109 @@ func _book_lines(shot: String) -> void:
 	for label in (panel.find_children("*", "Label", true, false) if panel != null else []):
 		text_bottom = maxi(text_bottom, ceili((label as Label).get_global_rect().end.y))
 	print("book,%s,%d,%d" % [shot, text_bottom if panel != null else 99999, ceili(panel.get_global_rect().end.y) if panel != null else 0])
+
+
+## 찍기 전의 기다림: 도는 트윈이 없고 카운터면 의뢰인이 제 자리에 섰다(계획 062 D2). 트윈 목록 함수는 동적으로 불러 엔진에 없어도 파싱이 깨지지 않는다.
+func _settled() -> bool:
+	var tree := get_tree()
+	if tree.has_method("get_processed_tweens"):
+		for tween: Variant in tree.call("get_processed_tweens"):
+			if tween is Tween and (tween as Tween).is_running():
+				return false
+	if _node != null and _node.scene_file_path == Session.COUNTER_PATH:
+		var client := _node.get_node_or_null("Client") as Control
+		if client != null and not client.position.is_equal_approx(Ui.CLIENT_POS):
+			return false
+	return true
+
+
+## 보이는 Label 전역 바닥의 최대(root 아래 전부).
+func _labels_bottom(root: Node) -> int:
+	var bottom := 0
+	for label in root.find_children("*", "Label", true, false):
+		if (label as Label).is_visible_in_tree():
+			bottom = maxi(bottom, ceili((label as Label).get_global_rect().end.y))
+	return bottom
+
+
+## helpfit,help,<글 바닥>,<VBox 바닥>,<판 바닥>,<버튼 위>,<틈>,<HELP_RECT 바닥> (계획 062 D4. 틈 = VBox 바닥 - 글 바닥, 판정은 러너).
+func _help_lines(shot: String) -> void:
+	if shot != "help":
+		return
+	var screen := _node.find_child("HelpScreen", true, false)
+	var panel: Node = null
+	var column: Node = null
+	if screen != null:
+		var panels := screen.find_children("*", "PanelContainer", true, false)
+		panel = panels[0] if not panels.is_empty() else null
+	if panel != null:
+		var columns := panel.find_children("*", "VBoxContainer", true, false)
+		column = columns[0] if not columns.is_empty() else null
+	var close := _node.find_child("HelpClose", true, false) as Control
+	if panel == null or column == null or close == null:
+		print("helpfit,help,missing")
+		return
+	var text_bottom := _labels_bottom(column)
+	var column_bottom := ceili((column as Control).get_global_rect().end.y)
+	print("helpfit,help,%d,%d,%d,%d,%d,%d" % [text_bottom, column_bottom, ceili((panel as Control).get_global_rect().end.y),
+			floori(close.get_global_rect().position.y), column_bottom - text_bottom, int(TitleScript.HELP_RECT.end.y)])
+
+
+## 줄바꿈 없는 Label은 글자가 차지하는 가로 폭만 상자로 본다(오른쪽 맞춤 TaleNote의 헛겹침을 막는다).
+func _text_box(control: Control) -> Rect2:
+	var rect := control.get_global_rect()
+	if not (control is Label) or (control as Label).autowrap_mode != TextServer.AUTOWRAP_OFF:
+		return rect
+	var label := control as Label
+	var font: Font = label.get_theme_font("font")
+	var width := font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+	var x := rect.position.x
+	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
+		x += (rect.size.x - width) * 0.5
+	elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		x = rect.end.x - width
+	return Rect2(x, rect.position.y, width, rect.size.y)
+
+
+## counterfit,<장>,<말풍선 폭>,<높이>,<글 바닥>,<아래 줄 겹침 수>,<가장 좁은 틈>,<먼 끝 x>,<먼 끝 y> (계획 062 D4). 말풍선을 못 찾으면 nopanel.
+func _counter_lines(shot: String) -> void:
+	if _node == null or _node.scene_file_path != Session.COUNTER_PATH:
+		return
+	var panel: Control = null
+	var walk := _node.find_child("Dialogue", true, false)
+	while walk != null and walk != _node:
+		if walk is PanelContainer:
+			panel = walk as Control
+			break
+		walk = walk.get_parent()
+	if panel == null:
+		print("counterfit,%s,nopanel" % shot)
+		return
+	var boxes: Array[Rect2] = []
+	for child in _node.get_children():
+		var control := child as Control
+		if control == null or not control.is_visible_in_tree():
+			continue
+		if not (control is Button or (control is Label and not (control as Label).text.is_empty())):
+			continue
+		var box := _text_box(control) if control is Label else control.get_global_rect()
+		if box.position.y >= BELOW_Y:
+			boxes.append(box)
+	var overlaps := 0
+	var min_gap := 9999
+	for a in boxes.size():
+		for b in range(a + 1, boxes.size()):
+			var dx := maxf(boxes[a].position.x - boxes[b].end.x, boxes[b].position.x - boxes[a].end.x)
+			var dy := maxf(boxes[a].position.y - boxes[b].end.y, boxes[b].position.y - boxes[a].end.y)
+			if dx <= -2.0 and dy <= -2.0:
+				overlaps += 1
+				continue
+			if dx < 0.0 and dy < 0.0:
+				min_gap = mini(min_gap, floori(maxf(dx, dy)))
+			elif dx < 0.0:
+				min_gap = mini(min_gap, floori(dy))
+			elif dy < 0.0:
+				min_gap = mini(min_gap, floori(dx))
+	var far := _far_edge(_node)
+	print("counterfit,%s,%d,%d,%d,%d,%d,%d,%d" % [shot, int(panel.size.x), int(panel.size.y), _labels_bottom(panel),
+			overlaps, min_gap, ceili(far.x), ceili(far.y)])

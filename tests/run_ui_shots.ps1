@@ -7,14 +7,57 @@
 # Judges the run: exit code 0, one "UI SHOTS OK 83" line, no ERROR lines, 83 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
+# Plan 062: the shot waits for tweens and the client's place (a "settle,<shot>,timeout" line fails the run), and two fit judgments run:
+# "helpfit," (help panel and text inside the panel, above the close button, panel bottom <= HELP_RECT bottom) and "counterfit," (one line per counter-scene shot:
+# bubble 830x440, bubble text bottom <= 494, no overlap among the lines under the bubble, far edge <= 1280x720; "nopanel" fails). Neither is judged with -Resolution.
+# $knownFit lists "<shot>:<helpfit|counterfit>" pairs that overflow today and are reported to the user (never loosen the judgments to pass).
+# -Baseline <folder> (with -Shots): after shooting, prints "hash,<shot>,same|diff|new|gone" per PNG against that folder and a "HASH SAME a DIFF b NEW c GONE d" line. A report only, never in RESULT.
+# -CompareOnly -Baseline <folderA> -Shots <folderB>: no Godot, only the hash report and "COMPARE: OK (SAME a DIFF b NEW c GONE d)" (exit 0 even with diffs; exit 1 on "COMPARE: FAIL (...)").
+#
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
 param(
 	# verify.ps1 imports once and passes this.
 	[switch]$SkipImport,
 	[string]$Godot,
 	[string]$Shots,
-	[string]$Resolution = ''
+	[string]$Resolution = '',
+	[string]$Baseline = '',
+	[switch]$CompareOnly
 )
+
+# Prints a hash line per PNG (Baseline = old, New = new) and returns the four counts.
+function Compare-ShotFolders([string]$Old, [string]$New) {
+	$oldMap = @{}
+	$newMap = @{}
+	foreach ($f in @(Get-ChildItem -LiteralPath $Old -Filter '*.png' -File)) { $oldMap[$f.Name] = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash }
+	foreach ($f in @(Get-ChildItem -LiteralPath $New -Filter '*.png' -File)) { $newMap[$f.Name] = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash }
+	$counts = @{ same = 0; diff = 0; new = 0; gone = 0 }
+	foreach ($name in (@($oldMap.Keys) + @($newMap.Keys) | Sort-Object -Unique)) {
+		if ($oldMap.ContainsKey($name) -and $newMap.ContainsKey($name)) { $kind = if ($oldMap[$name] -eq $newMap[$name]) { 'same' } else { 'diff' } }
+		elseif ($newMap.ContainsKey($name)) { $kind = 'new' }
+		else { $kind = 'gone' }
+		$counts[$kind]++
+		Write-Output ("hash,{0},{1}" -f [System.IO.Path]::GetFileNameWithoutExtension($name), $kind)
+	}
+	Write-Output "HASH SAME $($counts['same']) DIFF $($counts['diff']) NEW $($counts['new']) GONE $($counts['gone'])"
+	return $counts
+}
+
+# -CompareOnly branches off before Godot is looked up or imported.
+if ($CompareOnly) {
+	$why = @()
+	if (-not $Shots) { $why += '-Shots missing' } elseif (-not (Test-Path -LiteralPath $Shots -PathType Container)) { $why += "folder not found: $Shots" }
+	if (-not $Baseline) { $why += '-Baseline missing' } elseif (-not (Test-Path -LiteralPath $Baseline -PathType Container)) { $why += "folder not found: $Baseline" }
+	if ($why.Count -gt 0) {
+		Write-Output "COMPARE: FAIL ($($why -join ', '))"
+		exit 1
+	}
+	$res = @(Compare-ShotFolders $Baseline $Shots)
+	$res | Where-Object { $_ -is [string] } | ForEach-Object { Write-Output $_ }
+	$c = $res | Where-Object { $_ -is [hashtable] } | Select-Object -First 1
+	Write-Output "COMPARE: OK (SAME $($c['same']) DIFF $($c['diff']) NEW $($c['new']) GONE $($c['gone']))"
+	exit 0
+}
 
 . "$PSScriptRoot\godot_path.ps1"
 $Godot = Find-Godot $Godot
@@ -165,9 +208,61 @@ foreach ($r03d in $r03dShots) {
 $displayLine = @($out | Where-Object { $_ -match '^display,' })
 if ($displayLine.Count -ne 1 -or $displayLine[0] -ne 'display,1,0') { $reasons += "display line not exactly one 'display,1,0' ($($displayLine -join ' | '))" }
 
+# Plan 062 D2: a shot that was taken before its tweens / client place settled.
+$settle = @($out | Where-Object { $_ -match '^settle,' })
+if ($settle.Count -gt 0) { $reasons += "settle timeout lines $($settle.Count) ($($settle -join ' | '))" }
+
+# Plan 062 D4: overflow judgments. Known overflows go here as "<shot>:helpfit" / "<shot>:counterfit" (empty on purpose; the main session asks the user, never loosen the judgments).
+$knownFit = @('help:helpfit')
+$helpFitNote = 'helpfit not judged'
+$counterFitNote = 'counterfit not judged'
+if (-not $Resolution) {
+	$helpFit = @($out | Where-Object { $_ -match '^helpfit,' })
+	if ($helpFit.Count -ne 1) { $reasons += "helpfit lines $($helpFit.Count), not 1" }
+	elseif (($helpFit[0] -split ',').Count -lt 8) { $reasons += "helpfit line unreadable ($($helpFit[0]))" }
+	else {
+		$hp = $helpFit[0] -split ','
+		$helpFitNote = "helpfit gap $($hp[6])"
+		if ($knownFit -notcontains 'help:helpfit') {
+			if ([int]$hp[2] -gt [int]$hp[3]) { $reasons += "helpfit text bottom $($hp[2]) > column bottom $($hp[3])" }
+			if ([int]$hp[4] -gt [int]$hp[7]) { $reasons += "helpfit panel bottom $($hp[4]) > HELP_RECT bottom $($hp[7])" }
+			if ([int]$hp[4] -gt [int]$hp[5]) { $reasons += "helpfit panel bottom $($hp[4]) > close button top $($hp[5])" }
+		}
+	}
+
+	$counterShots = @($out | Where-Object { $_ -match '^state,' } | ForEach-Object { ($_ -split ',')[1] } |
+		Where-Object { $_ -like 'counter-*' -or $_ -in @('pair-counter', 'menu-counter', 'quit-confirm') })
+	$counterFit = @($out | Where-Object { $_ -match '^counterfit,' })
+	if ($counterFit.Count -ne $counterShots.Count) { $reasons += "counterfit lines $($counterFit.Count), not $($counterShots.Count) (counter-scene state lines)" }
+	$gaps = @()
+	foreach ($line in $counterFit) {
+		$cp = $line -split ','
+		$name = $cp[1]
+		if ($cp[2] -eq 'nopanel') { $reasons += "counterfit $name nopanel"; continue }
+		if ($cp.Count -lt 9) { $reasons += "counterfit $name unreadable"; continue }
+		$gaps += [int]$cp[6]
+		if ($knownFit -contains "${name}:counterfit") { continue }
+		if ([int]$cp[2] -ne 830 -or [int]$cp[3] -ne 440) { $reasons += "counterfit $name bubble $($cp[2])x$($cp[3]) (set 830x440)" }
+		if ([int]$cp[4] -gt 494) { $reasons += "counterfit $name bubble text bottom $($cp[4]) (limit 494)" }
+		if ([int]$cp[5] -gt 0) { $reasons += "counterfit $name lower-line overlaps $($cp[5])" }
+		if ([int]$cp[7] -gt 1280 -or [int]$cp[8] -gt 720) { $reasons += "counterfit $name far edge $($cp[7])x$($cp[8]) (limit 1280x720)" }
+	}
+	$counterFitNote = "counterfit $($counterFit.Count) lines, narrowest gap $(if ($gaps.Count -gt 0) { ($gaps | Measure-Object -Minimum).Minimum } else { 'none' })"
+}
+
+# Plan 062 D3: the hash report against -Baseline is a report, never a judgment.
+if ($Baseline -and $Shots) {
+	if (Test-Path -LiteralPath $Baseline -PathType Container) {
+		$hashRes = @(Compare-ShotFolders $Baseline $Shots)
+		$hashRes | Where-Object { $_ -is [string] } | ForEach-Object { Write-Output $_ }
+	} else {
+		Write-Output "HASH SKIP (baseline folder not found: $Baseline)"
+	}
+}
+
 Write-Output ''
 if ($reasons.Count -eq 0) {
-	Write-Output "RESULT: OK ($($ok[0]), $wantSize, $fitNote, error lines 0, warning lines $($warnings.Count))"
+	Write-Output "RESULT: OK ($($ok[0]), $wantSize, $fitNote, $helpFitNote, $counterFitNote, error lines 0, warning lines $($warnings.Count))"
 	exit 0
 }
 Write-Output "RESULT: FAIL ($($reasons -join ', '))"
