@@ -47,6 +47,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T194", "name": "2주차 이야기의 데이터: id · 날 · 마감 · 변주 폴더 · 앞 셋 안 · excluded_flags · 머리 일곱의 의뢰인 · 더 찾아오는 칸 0 · 플래그의 수", "fn": t194_week2_tales},
 		{"id": "T195", "name": "2주차에서 못 만난 이야기: 13일차 둘째, 날마다 지는 걷기의 밀림, 돌려보낸 도전장 · 몰이의 마감, 둘째 바퀴의 되풀이 손님", "fn": t195_week2_missed},
 		{"id": "T196", "name": "단의 날: tiers의 from_day 표, 이어 만나는 사이 둘 넘게 뛰지 않음, 코르넬리아 · 멧돼지는 둘째 바퀴까지, 마감 창 안에서 오르지 않음", "fn": t196_tier_days},
+		{"id": "T197", "name": "도움말의 새 줄: 마지막 안내 묶음 끝에 2주차 한 줄, 그 앞의 묶음은 그대로", "fn": t197_help_line},
 	]
 
 
@@ -1108,4 +1109,23 @@ func t196_tier_days() -> String:
 		var first := _tier_of(tale.commission.opponent, tale.from_day)
 		for n in range(tale.from_day, tale.until_day + 1):
 			_expect(errs, _tier_of(tale.commission.opponent, n) == first, "[마감 창] %s의 상대가 %d일차에 단이 오른다(%d → %d)" % [String(tale.id), n, first, _tier_of(tale.commission.opponent, n)])
+	return _ok(errs)
+
+
+## 계획 059 결정 1324: 마지막 안내 묶음의 끝 줄. 앞의 묶음(바르톨로의 줄)은 T160이 지키고 여기서는 안내 묶음 앞이 그대로인지만 본다.
+func t197_help_line() -> String:
+	var errs: Array[String] = []
+	var groups := Title.help_groups()
+	var opponent := load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData
+	var weapon := load(DuelScene.WEAPON_PATH) as WeaponData
+	var lines := DuelHud.help_text(opponent, false, false, weapon).split("\n")
+	_expect(errs, groups.size() == lines.size() + 1, "묶음 %d개 (기대 %d)" % [groups.size(), lines.size() + 1])
+	if groups.is_empty():
+		return _ok(errs)
+	var last_items := groups[groups.size() - 1].split("\n")
+	_expect(errs, last_items.size() >= 3, "마지막 묶음의 줄 %d (기대 3 이상)" % last_items.size())
+	if last_items.size() < 3:
+		return _ok(errs)
+	_expect(errs, last_items[last_items.size() - 1] == "· 여드레째부터는 낯익은 얼굴이 다른 부탁을 들고 온다", "마지막 줄 '%s'" % last_items[last_items.size() - 1])
+	_expect(errs, last_items[0].contains("막는 법") and last_items[1].contains("둘이 함께"), "새 줄 앞의 두 줄이 그대로가 아니다")
 	return _ok(errs)
