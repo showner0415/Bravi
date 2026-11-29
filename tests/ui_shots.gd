@@ -1347,7 +1347,8 @@ func _closing_story_progress() -> String:
 
 func _closing_story_wait() -> String:
 	var flags_list := [StoryLine.done_flag("ch1", 5, "kept", 3), StoryLine.done_flag("ch2", 21, "kept", 5)]
-	var day := _story_day(21, 30, _story_flags(flags_list, 10))
+	# 그날 돌려보냄 · 못 해냄으로 평판이 8쯤 깎여도 3장의 문턱(28) 위에 남게 높게 시작한다 — 날만 막는 날이어야 이 장의 뜻이 선다.
+	var day := _story_day(21, 44, _story_flags(flags_list, 10))
 	_story_to_closing(day, 3)
 	_screen(Session.CLOSING_PATH, day)
 	return "폐점: 3장의 평판 · 해낸 일은 찼고 날만 막는다 — '빠르면 N일차부터'"
@@ -1371,7 +1372,7 @@ func _closing_story_end() -> String:
 	if not (ended is Dictionary) or (ended as Dictionary).is_empty() or opened == "":
 		push_error("ui_shots: closing-story-end가 1장이 끝나고 2장이 같이 열린 폐점이 아니다 (story_ended %s, story_opened '%s')" % [str(ended), opened])
 	return "폐점: 1장이 끝나고 2장이 같이 열린 날 (끝 %s, 열림 %s) — 결과 %d · 돌려보냄 %d · 만나지 못한 손님 %s" % [str(ended), opened,
-		(summary.get("duels", []) as Array).size(), (summary.get("declined", []) as Array).size(), str(summary.get("missed"))]
+		int(summary.get("duels", 0)), summary.get("declined", []).size(), str(summary.get("missed"))]
 
 
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.

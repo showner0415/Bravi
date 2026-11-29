@@ -28,19 +28,19 @@ static func open(parent: Control, text: String, sign_text: String) -> ProloguePa
 	var panel := ProloguePanel.new()
 	panel._text = text
 	panel._sign = sign_text
+	# 붙이기 전에 앵커를 둔다: _ready 안에서 두면 바탕이 크기 0으로 그려진다(설정 · 도움말 덮개와 같다).
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(panel)
 	return panel
 
 
 func _ready() -> void:
 	name = "PrologueOverlay"
-	position = Vector2.ZERO
-	size = Vector2(1280, 720)
 	# 아래 카운터의 버튼과 클릭을 막는다.
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = DIM_COLOR
-	dim.size = Vector2(1280, 720)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 
@@ -59,11 +59,14 @@ func _ready() -> void:
 	var body := Ui.add_wrapped(stage, _text, TEXT_FONT)
 	body.name = "PrologueText"
 	body.position = Vector2(TEXT_LEFT, 0)
+	# 컨테이너 밖의 줄바꿈 글은 최소 폭이 없으면 한 줄로 늘어난다 — 폭을 최소 크기로 묶는다.
+	body.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
 	body.size = Vector2(TEXT_WIDTH, 0)
 	if _sign != "":
 		var sign_label := Ui.add_wrapped(stage, _sign, SIGN_FONT, Ui.DIM)
 		sign_label.name = "PrologueSign"
 		sign_label.position = Vector2(TEXT_LEFT, SIGN_Y)
+		sign_label.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
 		sign_label.size = Vector2(TEXT_WIDTH, 0)
 
 	_go = Ui.add_button(stage, GO_TEXT, 28, "PrologueGo", true)
