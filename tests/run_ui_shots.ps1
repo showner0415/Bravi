@@ -4,7 +4,8 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui-1600" -Resolution 1600x900
 #
 # Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots, plan 058c one boar-drive counter shot, plan R03d added five closing shots: result-new, shop-locked, result-done, shop-done, shop-six, plan R03b added six tale shots: counter-tale-first, closing-tale-waiting, counter-tale-return, counter-tale-putoff, counter-tale-lastday, closing-tale-full, plan R03e added one tale shot: counter-tale-once; counter-tale-putoff is now day 5 with the closing note, plan 059 added three week-2 counter shots: counter-week2-day08, counter-week2-day12, counter-week2-day14, plan 063 added five help-page shots: help-posture, help-range, help-read, help-work, help-shop) (88 shots in all).
-# Judges the run: exit code 0, one "UI SHOTS OK 88" line, no ERROR lines, 88 "size," lines all equal to the
+# Plan 065a added ten story shots (appended at the end of the list): counter-story-prologue, -resume, -key, -putoff, -side, title-story, closing-story-progress, -wait, -open, -end (98 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 98" line, no ERROR lines, 98 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Plan 062: the shot waits for tweens and the client's place (a "settle,<shot>,timeout" line fails the run), and two fit judgments run:
@@ -69,7 +70,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 88
+$count = 98
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -205,6 +206,14 @@ foreach ($r03d in $r03dShots) {
 	if ([int](($hit[0] -split ',')[2]) -ne 0) { $reasons += "wearhit $r03d $(($hit[0] -split ',')[2]) (must be 0)" }
 }
 
+# Plan 065a: in the ten new story shots no worn-edge cut may touch a label or button (ProloguePanel and StoryPanel are big panels that can wear).
+$storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story-key', 'counter-story-putoff', 'counter-story-side', 'title-story', 'closing-story-progress', 'closing-story-wait', 'closing-story-open', 'closing-story-end')
+foreach ($storyShot in $storyShots) {
+	$hit = @($out | Where-Object { $_ -match "^wearhit,$storyShot," })
+	if ($hit.Count -ne 1) { $reasons += "wearhit,$storyShot lines $($hit.Count), not 1"; continue }
+	if ([int](($hit[0] -split ',')[2]) -ne 0) { $reasons += "wearhit $storyShot $(($hit[0] -split ',')[2]) (must be 0)" }
+}
+
 # Plan S04 task 4: the run must be window-locked and must never have touched the real window ("display,<locked 1/0>,<window_calls>").
 $displayLine = @($out | Where-Object { $_ -match '^display,' })
 if ($displayLine.Count -ne 1 -or $displayLine[0] -ne 'display,1,0') { $reasons += "display line not exactly one 'display,1,0' ($($displayLine -join ' | '))" }
@@ -217,6 +226,7 @@ if ($settle.Count -gt 0) { $reasons += "settle timeout lines $($settle.Count) ($
 $knownFit = @()
 $helpFitNote = 'helpfit not judged'
 $counterFitNote = 'counterfit not judged'
+$storyFitNote = 'storyfit not judged'
 if (-not $Resolution) {
 	# Plan 063: one helpfit line per help page shot (the first page is "help"). Fields: shot, text bottom, column bottom, panel bottom, button top, gap, HELP_RECT bottom, panel right, HELP_RECT right.
 	$helpFit = @($out | Where-Object { $_ -match '^helpfit,' })
@@ -254,6 +264,39 @@ if (-not $Resolution) {
 		if ([int]$cp[7] -gt 1280 -or [int]$cp[8] -gt 720) { $reasons += "counterfit $name far edge $($cp[7])x$($cp[8]) (limit 1280x720)" }
 	}
 	$counterFitNote = "counterfit $($counterFit.Count) lines, narrowest gap $(if ($gaps.Count -gt 0) { ($gaps | Measure-Object -Minimum).Minimum } else { 'none' })"
+
+	# Plan 065a: seven storyfit lines. prologue: storyfit,<shot>,prologue,<panel left>,<top>,<right>,<bottom>,<text bottom>,<go button top>,<scabbard overlap area>,<sign bottom>.
+	# closing: storyfit,<shot>,closing,<StoryPanel left>,<right>,<bottom>,<text bottom>,<BookPanel right>. title: storyfit,title-story,title,<SaveInfo text width>,<text bottom>,<NewGame top>.
+	$storyFit = @($out | Where-Object { $_ -match '^storyfit,' })
+	$storyKinds = @{
+		'counter-story-prologue' = 'prologue'; 'counter-story-resume' = 'prologue'
+		'closing-story-progress' = 'closing'; 'closing-story-wait' = 'closing'; 'closing-story-open' = 'closing'; 'closing-story-end' = 'closing'
+		'title-story' = 'title'
+	}
+	if ($storyFit.Count -ne $storyKinds.Count) { $reasons += "storyfit lines $($storyFit.Count), not $($storyKinds.Count)" }
+	foreach ($storyShot in ($storyKinds.Keys | Sort-Object)) {
+		$kind = $storyKinds[$storyShot]
+		$storyLine = @($storyFit | Where-Object { $_ -match "^storyfit,$storyShot," })
+		if ($storyLine.Count -ne 1) { $reasons += "storyfit,$storyShot lines $($storyLine.Count), not 1"; continue }
+		if ($knownFit -contains "${storyShot}:storyfit") { continue }
+		$sp = $storyLine[0] -split ','
+		$need = @{ prologue = 11; closing = 8; title = 6 }[$kind]
+		if ($sp[2] -ne $kind -or $sp.Count -lt $need) { $reasons += "storyfit $storyShot unreadable ($($storyLine[0]))"; continue }
+		if ($kind -eq 'prologue') {
+			if ([int]$sp[3] -lt 0 -or [int]$sp[4] -lt 0 -or [int]$sp[5] -gt 1280 -or [int]$sp[6] -gt 720) { $reasons += "storyfit $storyShot panel $($sp[3]),$($sp[4])-$($sp[5]),$($sp[6]) outside 1280x720" }
+			if ([int]$sp[7] -gt [int]$sp[8] - 8) { $reasons += "storyfit $storyShot text bottom $($sp[7]) > button top $($sp[8]) - 8" }
+			if ([int]$sp[9] -gt 0) { $reasons += "storyfit $storyShot text overlaps the scabbard slot (area $($sp[9]))" }
+		} elseif ($kind -eq 'closing') {
+			if ([int]$sp[6] -gt [int]$sp[5]) { $reasons += "storyfit $storyShot text bottom $($sp[6]) > panel bottom $($sp[5])" }
+			if ([int]$sp[5] -gt 584) { $reasons += "storyfit $storyShot panel bottom $($sp[5]) (limit 584)" }
+			if ([int]$sp[4] -gt 1248) { $reasons += "storyfit $storyShot panel right $($sp[4]) (limit 1248)" }
+			if ([int]$sp[7] -ge [int]$sp[3]) { $reasons += "storyfit $storyShot BookPanel right $($sp[7]) >= StoryPanel left $($sp[3])" }
+		} else {
+			if ([int]$sp[3] -gt 1216) { $reasons += "storyfit $storyShot text width $($sp[3]) (limit 1216)" }
+			if ([int]$sp[4] -gt [int]$sp[5]) { $reasons += "storyfit $storyShot text bottom $($sp[4]) > NewGame top $($sp[5])" }
+		}
+	}
+	$storyFitNote = "storyfit $($storyFit.Count) lines"
 }
 
 # Plan 062 D3: the hash report against -Baseline is a report, never a judgment.
@@ -268,7 +311,7 @@ if ($Baseline -and $Shots) {
 
 Write-Output ''
 if ($reasons.Count -eq 0) {
-	Write-Output "RESULT: OK ($($ok[0]), $wantSize, $fitNote, $helpFitNote, $counterFitNote, error lines 0, warning lines $($warnings.Count))"
+	Write-Output "RESULT: OK ($($ok[0]), $wantSize, $fitNote, $helpFitNote, $counterFitNote, $storyFitNote, error lines 0, warning lines $($warnings.Count))"
 	exit 0
 }
 Write-Output "RESULT: FAIL ($($reasons -join ', '))"

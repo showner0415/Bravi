@@ -76,6 +76,9 @@ var _returned := PackedStringArray()
 var _settled_tales: Array[String] = []
 ## 오늘 줄의 머리에 선 장의 열쇠 이야기 id(계획 065). 하루의 변수이고 저장하지 않는다.
 var _chapter_guests := PackedStringArray()
+## 오늘 끝난 장 {"chapter", "end"}(없으면 빈 사전)과, 오늘 다시 청함이 정해진 장의 새 첫날(없으면 0). 폐점 카드가 읽는다(계획 065a 결정 1609). 하루의 변수이고 저장하지 않는다.
+var _story_ended: Dictionary = {}
+var _story_retry_day := 0
 
 ## 저장에서 읽는 플래그의 상한(결정 1590). 한 표시는 64자까지다.
 const FLAG_READ_LIMIT := 256
@@ -235,6 +238,83 @@ func chapter_guest_ids() -> PackedStringArray:
 	return _chapter_guests
 
 
+## 장이 돌고 있는가(화면의 새 길은 모두 이것이 참일 때만 선다 — 계획 065a 결정 1600).
+func story_on() -> bool:
+	return _story_on()
+
+
+## 첫머리의 글 판에 올릴 글. 장이 켜져 있고 마지막 장이 안 끝났고 판을 본 표시가 없고 그날의 첫 카운터일 때만 있다(아니면 빈 글).
+## 1일차면 첫 장의 prologue_text, 아니면 이어 하던 가게의 prologue_resume_text다.
+func prologue_text() -> String:
+	if not _story_on() or StoryLine.finished(flags, schedule.chapters) or flags.has(StoryLine.PROLOGUE_FLAG):
+		return ""
+	if phase != Phase.COUNTER or index != 0 or not results.is_empty() or not declined.is_empty():
+		return ""
+	var first := schedule.chapters[0] as StoryChapter
+	if first == null:
+		return ""
+	return first.prologue_text if day_number == 1 else first.prologue_resume_text
+
+
+## 글 판을 봤다고 적는다. 장이 꺼져 있거나 이미 적혀 있으면 아무것도 하지 않고 false.
+func mark_prologue_seen() -> bool:
+	if not _story_on() or flags.has(StoryLine.PROLOGUE_FLAG):
+		return false
+	flags.append(StoryLine.PROLOGUE_FLAG)
+	return true
+
+
+## 카운터의 사연 글. 장의 열쇠 손님이면 굳힌 갈래(다시 청한 판이면 retry_paragraphs)의 문단을 둘째 문단으로 끼운다. 그 밖에는 의뢰의 dialogue 그대로.
+func current_dialogue() -> String:
+	var commission := current_commission()
+	if commission == null:
+		return ""
+	var chapter := _key_chapter()
+	if chapter == null:
+		return commission.dialogue
+	return StoryText.compose_dialogue(commission.dialogue, StoryLine.paragraph(chapter, flags))
+
+
+## 지금 손님이 장의 이야기이면 {index(장의 자리, 0부터), is_key(열쇠인가), retry_today(다시 청한 첫날인가)}. 아니면 빈 사전.
+func current_chapter_info() -> Dictionary:
+	if not _story_on():
+		return {}
+	var tale := _current_tale()
+	if tale == null or tale.chapter == &"":
+		return {}
+	var chapter := StoryLine.find(schedule.chapters, tale.chapter)
+	if chapter == null:
+		return {}
+	var st := StoryLine.state(flags, chapter.id)
+	var is_key := tale.chapter_wait_days == 0
+	return {"index": schedule.chapters.find(chapter), "is_key": is_key,
+		"retry_today": is_key and str(st["state"]) == StoryLine.OPEN and int(st["losses"]) > 0 and int(st["first"]) == day_number}
+
+
+## 지금 손님이 장의 열쇠 이야기이면 그 장. 아니면 null.
+func _key_chapter() -> StoryChapter:
+	var info := current_chapter_info()
+	if info.is_empty() or not bool(info["is_key"]):
+		return null
+	return schedule.chapters[int(info["index"])] as StoryChapter
+
+
+## 장의 상태를 견줘 오늘의 기록 둘을 적는다: 열림 → 끝남이면 끝난 장, 열린 채 진 횟수가 늘면 다시 청함의 새 첫날.
+func _note_story_change(before: PackedStringArray) -> void:
+	for entry in schedule.chapters:
+		var chapter := entry as StoryChapter
+		if chapter == null:
+			continue
+		var was := StoryLine.state(before, chapter.id)
+		if str(was["state"]) != StoryLine.OPEN:
+			continue
+		var now := StoryLine.state(flags, chapter.id)
+		if str(now["state"]) == StoryLine.DONE:
+			_story_ended = {"chapter": String(chapter.id), "end": str(now["end"])}
+		elif str(now["state"]) == StoryLine.OPEN and int(now["losses"]) > int(was["losses"]):
+			_story_retry_day = int(now["first"])
+
+
 func _decline_wait() -> int:
 	return maxi(rules.tale_decline_wait_days, 1)
 
@@ -263,7 +343,8 @@ func tale_tag() -> int:
 		return TaleTag.LAST_DAY
 	if TaleLine.back_day(flags, tale.id) > 0:
 		return TaleTag.PUT_OFF
-	if _returned.has(String(tale.id)):
+	# 곁 이야기는 다시 온 이야기의 몫으로 끼워지지만 장의 첫날에는 다시 온 손님이 아니다(결정 1604).
+	if _returned.has(String(tale.id)) and not (tale.chapter != &"" and TaleLine.first_day(tale, flags) == day_number):
 		return TaleTag.RETURNED
 	return TaleTag.NONE
 
@@ -625,7 +706,9 @@ func decline() -> bool:
 	if tale != null:
 		flags = TaleLine.on_decline(flags, tale, day_number, _decline_wait())
 		if _story_on():
+			var story_before := flags.duplicate()
 			flags = StoryLine.on_decline(flags, schedule.chapters, tale.id)
+			_note_story_change(story_before)
 	if waiting_count() > 0:
 		index += 1
 		_side = 0
@@ -688,7 +771,9 @@ func finish_duel(record: DuelRecord) -> bool:
 		flags = TaleLine.on_settle(flags, settled_tale)
 		_settled_tales.append(String(settled_tale.id))
 		if _story_on():
+			var story_before := flags.duplicate()
 			flags = StoryLine.on_settle(flags, schedule.chapters, settled_tale.id, success, day_number)
+			_note_story_change(story_before)
 	# 이 판 뒤에 남는 결투에서만 뺀다(결정 1202). results.append 앞이라 지금의 duels_left()가 이 판을 아직 센다.
 	var injury_cost := 0
 	if result["injured"] and not commission.spares_injury_duel():
@@ -746,6 +831,8 @@ func _begin_day() -> void:
 		_returned = line["returned"]
 		_chapter_guests = line.get("chapter", PackedStringArray())
 	_settled_tales = []
+	_story_ended = {}
+	_story_retry_day = 0
 	index = 0
 	_side = 0
 	results = []
@@ -824,6 +911,8 @@ func _enter_closing() -> void:
 	# 장이 꺼져 있으면 칸 자체가 없다(요약은 지금과 같은 열쇠 집합이다). 읽는 쪽은 get으로 읽는다.
 	if _story_on():
 		_summary["story_opened"] = story_opened
+		_summary["story_ended"] = _story_ended.duplicate()
+		_summary["story_retry_day"] = _story_retry_day
 	phase = Phase.CLOSING
 
 
