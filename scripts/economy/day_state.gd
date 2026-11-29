@@ -260,7 +260,7 @@ func tale_decline_back_day() -> int:
 	return TaleLine.decline_back_day(tale, flags, day_number, _decline_wait())
 
 
-## 지금 돌려보낸 뒤에도 더 찾아올 횟수. 이야기가 아니거나 안 한 이야기가 아니거나 마감 날이면 0 — 닫히는 차례 ⇔ 0.
+## 지금 돌려보낸 뒤에도 더 찾아올 횟수. 이야기가 아니거나 안 한 이야기가 아니거나 마감 날이면 0, 마감 전의 마감 있는 이야기는 늘 1(마감 날의 한 번).
 func tale_returns_left() -> int:
 	var tale := _current_tale()
 	if tale == null or not TaleLine.is_unfinished(tale, flags, day_number):

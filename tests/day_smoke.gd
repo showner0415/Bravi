@@ -494,7 +494,7 @@ class Driver extends Node:
 		if tale.until_day > 0 and day.day_number >= tale.until_day:
 			return -1
 		if tale.decline_returns - int(_tale_declines.get(String(tale.id), 0)) <= 0:
-			return -1
+			return tale.until_day if tale.until_day > 0 else -1
 		var wait := tale.decline_wait_days if tale.decline_wait_days > 0 else maxi(_rules.tale_decline_wait_days, 1)
 		var back := day.day_number + wait
 		return mini(back, tale.until_day) if tale.until_day > 0 else back
@@ -510,7 +510,7 @@ class Driver extends Node:
 				want = Counter.TALE_NOTE_LAST
 			elif back < 0:
 				want = Counter.TALE_NOTE_CLOSE
-			elif left <= 1:
+			elif left <= 1 or tale.until_day > 0:
 				want = Counter.TALE_NOTE_ONCE % back
 			else:
 				want = Counter.TALE_NOTE_MORE % [back, left]

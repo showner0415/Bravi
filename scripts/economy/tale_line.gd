@@ -73,17 +73,25 @@ static func is_unfinished(tale: TaleData, flags: PackedStringArray, day: int) ->
 	return day == tale.from_day or flags.has(MISSED_PREFIX + String(tale.id)) or _has_later_mark(flags, tale.id)
 
 
-## 지금 돌려보낸 뒤에도 더 찾아올 횟수(decline_returns − 이미 돌려보낸 횟수). 마감 날(이후)이면 0 — 닫히는 차례 ⇔ 0(결정 1286 · 1289).
+## 지금 돌려보낸 뒤에도 더 찾아올 횟수(decline_returns − 이미 돌려보낸 횟수). 마감 날(이후)이면 0.
+## 마감 전의 마감 있는 이야기는 마감 날의 한 번이 늘 남아 1 이상이다(결정 1289 — 판 R3e-5의 답으로 고침: 마감 날에 한 번 더). 그래서 화면은 늘 "한 번 더"다.
 static func returns_left(tale: TaleData, flags: PackedStringArray, day: int) -> int:
-	if tale == null or (tale.until_day > 0 and day >= tale.until_day):
+	if tale == null:
 		return 0
+	if tale.until_day > 0:
+		return 0 if day >= tale.until_day else 1
 	return maxi(tale.decline_returns - declines(flags, tale.id), 0)
 
 
-## 돌려보냈을 때 다시 올 날. 닫히는 차례면 −1이다. 뜸은 이야기의 값, 0이면 wait(규칙의 값). 마감이 있으면 마감 날을 넘지 않는다.
+## 돌려보냈을 때 다시 올 날. 닫히는 차례면 −1이다. 뜸은 이야기의 값, 0이면 wait(규칙의 값). 마감이 있으면 마감 날을 넘지 않고,
+## 횟수가 다 찼어도 마감 전이면 마감 날로 적는다(마감 날에 돌려보내면 −1).
 static func decline_back_day(tale: TaleData, flags: PackedStringArray, day: int, wait: int) -> int:
-	if returns_left(tale, flags, day) <= 0:
+	if tale == null:
 		return -1
+	if tale.until_day > 0 and day >= tale.until_day:
+		return -1
+	if maxi(tale.decline_returns - declines(flags, tale.id), 0) <= 0:
+		return tale.until_day if tale.until_day > 0 else -1
 	var back := day + maxi(tale.decline_wait_days if tale.decline_wait_days > 0 else wait, 1)
 	if tale.until_day > 0:
 		back = mini(back, tale.until_day)

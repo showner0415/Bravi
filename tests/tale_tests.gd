@@ -371,14 +371,21 @@ func _check_back_day_and_decline(errs: Array[String]) -> void:
 	# 이야기의 뜸(decline_wait_days)이 규칙의 값을 이기고, 0이면 규칙의 값이다.
 	var slow := _tale("slow", _fixed("끝H3"), 2, 0, 1, 3)
 	_expect(errs, TaleLine.decline_back_day(slow, none, 2, 7) == 5 and TaleLine.decline_back_day(slow, none, 2, 0) == 5, "[다시 올 날] 이야기의 뜸 3이 규칙의 값을 이기지 못함")
-	# 마감: 기본은 마감 전에도 −1, returns가 있으면 마감 날을 넘지 않고 마감 날(뒤)은 −1.
+	# 마감(결정 1289 — 판 R3e-5): 마감 전의 돌려보냄은 횟수가 없어도 마감 날로 적고, 있으면 마감 날을 넘지 않으며, 마감 날(뒤)은 −1.
 	var deadline := _tale("deadline", _fixed("끝I", ["end_i"]), 2, 6)
-	_expect(errs, TaleLine.decline_back_day(deadline, none, 2, 7) == -1 and TaleLine.decline_back_day(deadline, none, 3, 1) == -1, "[다시 올 날] 마감 있는 기본 이야기가 마감 전에 −1이 아님")
+	_expect(errs, TaleLine.decline_back_day(deadline, none, 2, 7) == 6 and TaleLine.decline_back_day(deadline, none, 3, 1) == 6, "[다시 올 날] 마감 있는 기본 이야기가 마감 전에 마감 날(6)이 아님")
+	_expect(errs, TaleLine.returns_left(deadline, none, 2) == 1 and TaleLine.returns_left(deadline, none, 6) == 0, "[returns_left] 마감 전 1 · 마감 날 0이 아님")
 	_expect(errs, TaleLine.decline_back_day(deadline, none, 6, 7) == -1 and TaleLine.decline_back_day(deadline, none, 7, 7) == -1, "[다시 올 날] 마감 날(뒤)의 돌려보냄이 −1이 아님")
 	var deadline_once := _tale("deadline_once", _fixed("끝I1", ["end_i1"]), 2, 6, 1)
 	_expect(errs, TaleLine.decline_back_day(deadline_once, none, 2, 7) == 6, "[다시 올 날] returns 1: 마감 날을 넘음")
 	_expect(errs, TaleLine.decline_back_day(deadline_once, none, 3, 1) == 4, "[다시 올 날] returns 1: 마감 안의 값 1이 다음 날이 아님")
 	_expect(errs, TaleLine.decline_back_day(deadline_once, none, 6, 7) == -1 and TaleLine.decline_back_day(deadline_once, none, 7, 7) == -1, "[다시 올 날] returns 1: 마감 날(뒤)의 돌려보냄이 −1이 아님")
+	_expect(errs, TaleLine.decline_back_day(deadline_once, PackedStringArray(["tale_later.deadline_once.4"]), 4, 1) == 6, "[다시 올 날] returns 1을 쓴 뒤 마감 전의 돌려보냄이 마감 날(6)이 아님")
+	# 마감 있는 기본 이야기: 마감 전 돌려보냄은 마감 날로 적히고, 그날 돌려보내면 닫힌다.
+	var early := TaleLine.on_decline(PackedStringArray(["x"]), deadline, 3, 1)
+	_expect(errs, early == PackedStringArray(["x", "tale_later.deadline.6"]), "[on_decline] 마감 있는 기본 이야기의 마감 전 돌려보냄 %s (기대 x · tale_later.deadline.6)" % str(early))
+	var last := TaleLine.on_decline(early, deadline, 6, 7)
+	_expect(errs, last == PackedStringArray(["x", "tale_closed.deadline"]), "[on_decline] 마감 날의 돌려보냄이 닫지 않음 %s" % str(last))
 	# on_decline · on_settle · on_close는 받은 flags를 고치지 않는다. 기본 이야기는 later · missed를 지우고 tale_closed를 적는다(결정 1281).
 	var flags := PackedStringArray(["x", "tale_later.plain.9", "tale_missed.plain"])
 	var declined := TaleLine.on_decline(flags, plain, 9, 7)
@@ -861,15 +868,33 @@ func _check_wait_values(errs: Array[String]) -> void:
 	day_b.next_day()
 	_advance(day_b, 9, errs, "의뢰인B")
 	_expect(errs, _names(day_b.data)[1] == "의뢰인B", "[④ 끝 없는 이야기] 9일차 줄 %s (기대 둘째가 의뢰인B)" % str(_names(day_b.data)))
-	# 마감이 있는 기본 이야기를 마감 전에 돌려보내면 닫히고 마감 날에도 서지 않는다(결정 1289).
+	# 마감이 있는 기본 이야기를 마감 전에 돌려보내도 마감 날(6)에 한 번 더 서고, 그날 돌려보내면 닫힌다(결정 1289 — 판 R3e-5).
 	var world_g := _world([_spec("tg", "의뢰인G", 2, 6, ["end_g"], 2)])
 	_list_on(world_g, _tale_commission(world_g, 0), [6])
 	var day_g := _fresh(world_g)
 	_advance(day_g, 2, errs)
 	_run_day(day_g, ["의뢰인G"])
-	_expect(errs, day_g.flags == PackedStringArray(["tale_closed.tg"]), "[④ 마감 있는 기본 이야기] 마감 전에 돌려보낸 뒤 flags %s (기대 [tale_closed.tg])" % str(day_g.flags))
+	_expect(errs, day_g.flags == PackedStringArray(["tale_later.tg.6"]), "[④ 마감 있는 기본 이야기] 마감 전에 돌려보낸 뒤 flags %s (기대 [tale_later.tg.6])" % str(day_g.flags))
+	day_g.next_day()
+	_advance(day_g, 6, errs, "의뢰인G")
+	_expect(errs, _names(day_g.data).has("의뢰인G"), "[④ 마감 있는 기본 이야기] 마감 날 줄 %s (기대 의뢰인G가 있다)" % str(_names(day_g.data)))
+	_meet(day_g, _names(day_g.data).find("의뢰인G"))
+	_expect(errs, day_g.tale_tag() == DayState.TaleTag.LAST_DAY and day_g.tale_decline_back_day() == -1, "[④ 마감 있는 기본 이야기] 마감 날의 꼬리표 %d · 다시 올 날 %d (기대 LAST_DAY · −1)" % [day_g.tale_tag(), day_g.tale_decline_back_day()])
+	_run_day(day_g, ["의뢰인G"])
+	_expect(errs, day_g.flags.has("tale_closed.tg") and _flags_with_prefix(day_g.flags, "tale_later.tg") == 0, "[④ 마감 있는 기본 이야기] 마감 날에 돌려보낸 뒤 flags %s (기대 tale_closed.tg)" % str(day_g.flags))
 	day_g.next_day()
 	_advance(day_g, 10, errs, "의뢰인G")
+	# 마감이 있고 returns 1 · 뜸이 마감을 넘는 이야기: 첫 돌려보냄이 마감 날로 적히고, 그날 돌려보내면 닫힌다.
+	var world_h := _world([_ret(_spec("th", "의뢰인H", 2, 5, ["end_h"], 2), 1, 9)])
+	var day_h := _fresh(world_h)
+	_advance(day_h, 2, errs)
+	_run_day(day_h, ["의뢰인H"])
+	_expect(errs, day_h.flags == PackedStringArray(["tale_later.th.5"]), "[④ 뜸이 마감을 넘음] 돌려보낸 뒤 flags %s (기대 [tale_later.th.5])" % str(day_h.flags))
+	day_h.next_day()
+	_advance(day_h, 5, errs, "의뢰인H")
+	_meet(day_h, _names(day_h.data).find("의뢰인H"))
+	_run_day(day_h, ["의뢰인H"])
+	_expect(errs, day_h.flags.has("tale_closed.th") and _flags_with_prefix(day_h.flags, "tale_later.th") == 0, "[④ 뜸이 마감을 넘음] 마감 날에 돌려보낸 뒤 flags %s (기대 tale_closed.th)" % str(day_h.flags))
 	# 마감이 있는 이야기(returns 1): 다시 올 날이 마감 날을 넘지 않고, 마감 날에 돌려보내면 닫힌다.
 	var world_d := _world([_ret(_spec("td", "의뢰인D", 2, 6, ["end_d"], 2), 1)])
 	var day_d := _fresh(world_d)
@@ -1699,6 +1724,14 @@ func _check_counter_tags(errs: Array[String]) -> void:
 		_expect(errs, _to_client(day, "의뢰인A"), "[마감 날 %s] 4일차 줄에 의뢰인A가 없다 %s" % [str(flag_list), str(_names(day.data))])
 		counter = _check_counter(errs, "[마감 날 %s]" % str(flag_list), day, "의뢰인A" + Counter.TALE_TAG_LAST_DAY, Counter.TALE_NOTE_LAST)
 		_expect(errs, day.tale_decline_back_day() == -1, "[마감 날] 다시 올 날 %d (기대 −1)" % day.tale_decline_back_day())
+		counter.free()
+	# 마감 전의 마감 있는 이야기(결정 1289 — 판 R3e-5): 횟수가 없어도 "마감 날(4)에 한 번 더", 횟수가 둘이어도 같은 글이다.
+	for returns in [0, 2]:
+		world = _world([_ret(_spec("ta", "의뢰인A", 2, 4, ["end_a"], 0), returns)])
+		day = _fresh(world)
+		day.restore(_morning(3, ["tale_later.ta.3"]))
+		_expect(errs, _to_client(day, "의뢰인A"), "[마감 전 · returns %d] 3일차 줄에 의뢰인A가 없다 %s" % [returns, str(_names(day.data))])
+		counter = _check_counter(errs, "[마감 전 · returns %d]" % returns, day, "의뢰인A" + Counter.TALE_TAG_PUT_OFF, Counter.TALE_NOTE_ONCE % 4)
 		counter.free()
 	# 이미 한 이야기(끝 플래그가 있다): 목록의 제자리에 서도 꼬리표 · TaleNote 없음.
 	world = _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 9)])
