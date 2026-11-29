@@ -41,6 +41,9 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T234", "name": "장의 손님의 자리(순수 함수): 장 표시 없음 · 열쇠의 머리 · 마감 · 밀림 · 같은 의뢰인 · 곁 이야기 · 1579의 칸 · 다시 청함 · 손님 수", "fn": t234_chapter_line},
 		{"id": "T235", "name": "하루의 셈(DayState): 문 · 저장 뒤 열쇠 · 해낸 수 · success_flags · 거절 세 번 · 5장 꼴 · 꺼짐 · 옛 저장", "fn": t235_day_state},
 		{"id": "T236", "name": "표시 예산: 83 + 256개의 저장 왕복 · 장 상태 · 257째 버림 · 실제 데이터의 수", "fn": t236_flag_budget},
+		{"id": "T237", "name": "먼저 만난다: 장의 min_day가 열쇠 상대(와 빌린 손 주인)가 처음 서는 날 + 1 이상", "fn": t237_met_first},
+		{"id": "T238", "name": "인물 겹침: 장 이야기의 의뢰인 · 상대가 되풀이 의뢰와 겹치지 않는다", "fn": t238_no_overlap},
+		{"id": "T239", "name": "장 이야기의 데이터 규칙 ①~⑩: 실제 · 시험용 통과, 규칙마다 어긴 사본을 잡는다", "fn": t239_chapter_tale_rules},
 	]
 
 
@@ -830,4 +833,278 @@ func t236_flag_budget() -> String:
 	var total := seen.size() + schedule.tales.size() + endless + schedule.chapters.size() + 4
 	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), endless, schedule.chapters.size(), total])
 	_expect(errs, total <= DayState.FLAG_READ_LIMIT, "[④] 실제 데이터의 가능한 표시 %d가 %d를 넘는다" % [total, DayState.FLAG_READ_LIMIT])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T237 · T238 · T239 (데이터 규칙)
+
+const OPPONENT_DIR := "res://data/opponents/"
+const FIGHTS_PER_DAY := 3
+## 장 id → 빌린 손 주인의 상대 경로들(결정 1594). 지금 비었고 069가 더한다.
+const BORROWED := {}
+
+
+func _opp_path(commission: Commission) -> String:
+	return commission.opponent.resource_path if commission != null and commission.opponent != null else ""
+
+
+## 일정의 첫 바퀴에서 그 상대가 처음 서는 날: 그날 목록에서 requires_flags가 빈 의뢰만 남겨 앞 셋에 든다(짝의 상대 포함). 없으면 0.
+func _first_seen(schedule: DaySchedule, path: String) -> int:
+	if path == "":
+		return 0
+	var lap := 0
+	for data in schedule.days:
+		if data != null:
+			lap += 1
+	for n in range(1, lap + 1):
+		var data := schedule.day_for(n)
+		var standing := 0
+		for commission in data.commissions:
+			if commission == null or not commission.requires_flags.is_empty():
+				continue
+			standing += 1
+			if standing > FIGHTS_PER_DAY:
+				break
+			if _opp_path(commission) == path or (commission.partner != null and _opp_path(commission.partner) == path):
+				return n
+	return 0
+
+
+## 장마다 min_day가 열쇠 상대(와 빌린 손 주인)의 처음 서는 날 + 1 이상이어야 한다. 이름만 있는 상대(경로 없음)와 첫 바퀴에 안 서는 상대는 건너뛴다.
+func _first_met_errors(schedule: DaySchedule, borrowed: Dictionary = BORROWED) -> Array[String]:
+	var out: Array[String] = []
+	for chapter in schedule.chapters:
+		var paths: Array[String] = []
+		var key := _tale_in(schedule.tales, String(chapter.key_tale))
+		if key != null and key.commission != null and _opp_path(key.commission) != "":
+			paths.append(_opp_path(key.commission))
+		for extra in borrowed.get(String(chapter.id), []):
+			paths.append(String(extra))
+		for path in paths:
+			var seen := _first_seen(schedule, path)
+			if seen > 0 and chapter.min_day < seen + 1:
+				out.append("%s의 min_day %d가 %s의 처음 서는 날 %d + 1보다 이르다" % [String(chapter.id), chapter.min_day, path.get_file(), seen])
+	return out
+
+
+func t237_met_first() -> String:
+	var errs: Array[String] = []
+	var real := _first_met_errors(_base())
+	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
+	var fixture := _first_met_errors(_story_schedule(TEST_THRESHOLDS))
+	_expect(errs, fixture.is_empty(), "[시험용] %s" % str(fixture))
+	# 상대마다 처음 서는 날(판단은 실패 글이 아니라 출력 줄 — 064의 목록과 견주는 것은 메인이다)
+	var files := DirAccess.get_files_at(OPPONENT_DIR)
+	files.sort()
+	for file in files:
+		if file.begins_with("opponent_") and file.ends_with(".tres"):
+			print("T237 firstseen,%s,%d" % [file, _first_seen(_base(), OPPONENT_DIR + file)])
+	# 어긴 장: 열쇠 상대가 처음 서는 날과 같은 날로 min_day를 둔다
+	var broken := _story_schedule(TEST_THRESHOLDS)
+	var seen := _first_seen(broken, _opp_path(_tale_in(broken.tales, "key1").commission))
+	_expect(errs, seen > 0, "[어김] 열쇠 상대가 첫 바퀴에 서지 않아 어긴 장을 못 만든다")
+	if seen > 0:
+		broken.chapters[0].min_day = seen
+		_expect(errs, not _first_met_errors(broken).is_empty(), "[어김] 처음 서는 날과 같은 min_day를 못 잡는다")
+		broken.chapters[0].min_day = seen + 1
+		_expect(errs, _first_met_errors(broken).is_empty(), "[어김] 처음 서는 날 + 1은 통과해야 한다")
+	# 빌린 손 주인: 장 1(min_day 5)에 코르넬리아를 빌려 오면 그녀의 처음 서는 날 앞이라 잡힌다
+	var cornelia := OPPONENT_DIR + "opponent_08.tres"
+	var cornelia_day := _first_seen(_base(), cornelia)
+	_expect(errs, cornelia_day > TEST_THRESHOLDS["ch1"]["min_day"] - 1, "[빌림] 코르넬리아의 처음 서는 날 %d (장 1의 min_day보다 늦어야 이 시험이 선다)" % cornelia_day)
+	_expect(errs, not _first_met_errors(_story_schedule(TEST_THRESHOLDS), {"ch1": [cornelia]}).is_empty(), "[빌림] 빌린 손 주인의 처음 서는 날을 못 잡는다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+## 일정의 되풀이 의뢰(날 목록에 서고 이야기가 아닌 의뢰, 짝 포함)의 의뢰인 이름과 상대 경로.
+func _recurring(schedule: DaySchedule) -> Dictionary:
+	var names := {}
+	var paths := {}
+	for data in schedule.days:
+		if data == null:
+			continue
+		for listed in data.commissions:
+			if listed == null or TaleLine.find(schedule.tales, listed) != null:
+				continue
+			for side in [listed, listed.partner]:
+				var commission := side as Commission
+				if commission == null:
+					continue
+				names[commission.client_name] = true
+				if _opp_path(commission) != "":
+					paths[_opp_path(commission)] = true
+	return {"names": names, "paths": paths}
+
+
+func _overlap_errors(schedule: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	var known := _recurring(schedule)
+	var names: Dictionary = known["names"]
+	var paths: Dictionary = known["paths"]
+	for tale in schedule.tales:
+		if tale == null or tale.chapter == &"" or tale.commission == null:
+			continue
+		for side in [tale.commission, tale.commission.partner]:
+			var commission := side as Commission
+			if commission == null:
+				continue
+			if names.has(commission.client_name):
+				out.append("%s의 의뢰인 %s가 되풀이 의뢰와 겹친다" % [String(tale.id), commission.client_name])
+			if _opp_path(commission) != "" and paths.has(_opp_path(commission)):
+				out.append("%s의 상대 %s가 되풀이 의뢰와 겹친다" % [String(tale.id), _opp_path(commission).get_file()])
+	return out
+
+
+func t238_no_overlap() -> String:
+	var errs: Array[String] = []
+	var real := _overlap_errors(_base())
+	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
+	var known := _recurring(_base())
+	var names: Dictionary = known["names"]
+	var paths: Dictionary = known["paths"]
+	_expect(errs, not names.is_empty() and not paths.is_empty(), "[되풀이] 되풀이 의뢰의 이름 · 상대가 비어 있어 이 시험이 비었다")
+	var fixture := _overlap_errors(_story_schedule(TEST_THRESHOLDS))
+	_expect(errs, fixture.is_empty(), "[시험용] %s" % str(fixture))
+	if names.is_empty() or paths.is_empty():
+		return " / ".join(errs)
+	var name_pick: String = "에밀리오" if names.has("에밀리오") else String(names.keys()[0])
+	var by_name := _story_schedule(TEST_THRESHOLDS)
+	_tale_in(by_name.tales, "key1").commission.client_name = name_pick
+	_expect(errs, not _overlap_errors(by_name).is_empty(), "[어김] 의뢰인이 겹쳐도 못 잡는다(%s)" % name_pick)
+	var path_pick: String = OPPONENT_DIR + "opponent_01.tres" if paths.has(OPPONENT_DIR + "opponent_01.tres") else String(paths.keys()[0])
+	var by_opponent := _story_schedule(TEST_THRESHOLDS)
+	var swapped := load(path_pick) as OpponentData
+	_tale_in(by_opponent.tales, "key2").commission.opponent = swapped
+	_expect(errs, not _overlap_errors(by_opponent).is_empty(), "[어김] 상대가 겹쳐도 못 잡는다(%s)" % path_pick)
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func _in_day_lists(schedule: DaySchedule, commission: Commission) -> bool:
+	for data in schedule.days:
+		if data == null:
+			continue
+		for listed in data.commissions:
+			if TaleLine.same(listed, commission) or (listed != null and TaleLine.same(listed.partner, commission)):
+				return true
+	return false
+
+
+## 장 이야기의 데이터 규칙(결정 1596 ①~⑩). 어긴 곳마다 "①"~"⑩"으로 시작하는 글을 돌려준다.
+func _rule_errors(schedule: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	var chapter_ids := {}
+	for i in schedule.chapters.size():
+		var chapter := schedule.chapters[i]
+		var id := String(chapter.id)
+		if chapter_ids.has(id):
+			out.append("⑨ 장 id %s가 겹친다" % id)
+		chapter_ids[id] = true
+		if not Line.id_ok(id, 24):
+			out.append("⑥ 장 id %s가 길이 · 글자 규칙 밖이다" % id)
+		if chapter.branches.size() > 3:
+			out.append("⑦ %s의 갈래가 %d개다" % [id, chapter.branches.size()])
+		for branch in chapter.branches:
+			if branch == null:
+				continue
+			if not Line.id_ok(String(branch.id), 8):
+				out.append("⑥ %s의 갈래 id %s가 길이 · 글자 규칙 밖이다" % [id, String(branch.id)])
+			var inputs := 0
+			for flag in branch.requires_flags:
+				if flag != "":
+					inputs += 1
+			if branch.after_chapter != &"":
+				inputs += 1
+			if inputs > 2:
+				out.append("⑦ %s의 갈래 %s의 입력이 %d개다" % [id, String(branch.id), inputs])
+		if i > 0 and (chapter.prologue_text != "" or chapter.prologue_resume_text != ""):
+			out.append("⑧ 서장 글이 첫 장이 아닌 %s에 있다" % id)
+		if chapter.retry_limit > 0 and not chapter.side_tales.is_empty():
+			out.append("⑤ 다시 청하는 장 %s에 곁 이야기가 있다" % id)
+		var listed_ids: Array[StringName] = [chapter.key_tale]
+		listed_ids.append_array(chapter.side_tales)
+		for tale_id in listed_ids:
+			if not Line.id_ok(String(tale_id), 40):
+				out.append("⑥ 이야기 id %s가 길이 · 글자 규칙 밖이다" % String(tale_id))
+			var listed_tale := _tale_in(schedule.tales, String(tale_id))
+			if listed_tale == null:
+				out.append("① 장 %s가 가리키는 이야기 %s가 일정에 없다" % [id, String(tale_id)])
+			elif listed_tale.chapter != chapter.id:
+				out.append("① 이야기 %s의 chapter가 %s가 아니다" % [String(tale_id), id])
+	for entry in schedule.tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chapter == &"":
+			continue
+		var tale_text := String(tale.id)
+		var home := Line.find(schedule.chapters, tale.chapter)
+		if home == null:
+			out.append("① 이야기 %s가 없는 장 %s를 가리킨다" % [tale_text, String(tale.chapter)])
+			continue
+		var is_key := home.key_tale == tale.id
+		if not is_key and not home.side_tales.has(tale.id):
+			out.append("① 이야기 %s가 장 %s의 열쇠도 곁도 아니다" % [tale_text, String(home.id)])
+		if is_key and tale.chapter_wait_days != 0:
+			out.append("② 열쇠 %s의 chapter_wait_days가 %d다" % [tale_text, tale.chapter_wait_days])
+		if not is_key and tale.chapter_wait_days < 1:
+			out.append("② 곁 이야기 %s의 chapter_wait_days가 %d다" % [tale_text, tale.chapter_wait_days])
+		if tale.commission != null and (not tale.commission.sets_flags.is_empty() or tale.commission.partner != null):
+			out.append("③ 이야기 %s의 의뢰에 sets_flags 또는 partner가 있다" % tale_text)
+		if tale.until_day != 0:
+			out.append("④ 이야기 %s의 until_day가 %d다" % [tale_text, tale.until_day])
+		if _in_day_lists(schedule, tale.commission):
+			out.append("⑩ 이야기 %s의 의뢰가 일정의 날 목록에 있다" % tale_text)
+	return out
+
+
+## 규칙 하나를 일부러 어긴 시험용 일정.
+func _broken(rule: String) -> DaySchedule:
+	var s := _story_schedule(TEST_THRESHOLDS)
+	var key1 := _tale_in(s.tales, "key1")
+	match rule:
+		"①":
+			key1.chapter = &"nowhere"
+		"②":
+			key1.chapter_wait_days = 1
+		"③":
+			key1.commission.sets_flags = PackedStringArray(["end_x"])
+		"④":
+			key1.until_day = 9
+		"⑤":
+			s.chapters[4].side_tales.append(&"side5")
+			var extra := TaleData.new()
+			extra.id = &"side5"
+			extra.chapter = &"ch5"
+			extra.chapter_wait_days = 2
+			extra.commission = _plain("곁 손님 5")
+			s.tales.append(extra)
+		"⑥":
+			s.chapters[0].id = &"Ch.1"
+		"⑦":
+			for i in 4:
+				var branch := StoryBranch.new()
+				branch.id = StringName("b%d" % i)
+				s.chapters[1].branches.append(branch)
+		"⑧":
+			s.chapters[1].prologue_text = "서장"
+		"⑨":
+			s.chapters[1].id = &"ch1"
+		"⑩":
+			var listed: Array[Commission] = [key1.commission]
+			var data := DayData.new()
+			data.commissions = listed
+			s.days.append(data)
+	return s
+
+
+func t239_chapter_tale_rules() -> String:
+	var errs: Array[String] = []
+	var real := _rule_errors(_base())
+	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
+	var fixture := _rule_errors(_story_schedule(TEST_THRESHOLDS))
+	_expect(errs, fixture.is_empty(), "[시험용] %s" % str(fixture))
+	for rule in ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"]:
+		var caught := false
+		for message in _rule_errors(_broken(rule)):
+			if message.begins_with(rule):
+				caught = true
+		_expect(errs, caught, "[어김] 규칙 %s를 어긴 사본을 못 잡는다" % rule)
 	return "OK" if errs.is_empty() else " / ".join(errs)
