@@ -87,6 +87,8 @@ func explain(record: DuelRecord) -> Array[String]:
 @export var requires_flags := PackedStringArray()
 ## 이 플래그가 하나라도 있으면 목록에 서지 않는다.
 @export var excluded_flags := PackedStringArray()
+## 해냈을 때(충족도가 팁 문턱을 넘음)만 남기는 플래그(계획 065 결정 1587). sets_flags와 달리 결과로 갈린다.
+@export var success_flags := PackedStringArray()
 
 
 ## 가진 플래그로 목록에 서는가(결정 752).

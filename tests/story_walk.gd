@@ -10,6 +10,14 @@ const SCORE_HANDS: Array[String] = ["always", "half", "halfb", "fail", "failhurt
 const OPPONENT_DIR := "res://data/opponents/"
 const WIN_SCORE := 100
 const HALF_SCORE := 90
+## 걷기의 문턱 표(결정 1593). 작업 6이 고른다. 테스트의 TEST_THRESHOLDS와 서로 읽지 않는다. 출발값은 064 결정 1568의 초안을 상대 셈으로 옮긴 것이다.
+const WALK_THRESHOLDS := {
+	"ch1": {"min_reputation": 24, "min_done": 3, "min_day": 5, "gap_days": 0},
+	"ch2": {"min_reputation": 26, "min_done": 5, "min_day": 9, "gap_days": 2},
+	"ch3": {"min_reputation": 28, "min_done": 5, "min_day": 6, "gap_days": 2},
+	"ch4": {"min_reputation": 30, "min_done": 5, "min_day": 13, "gap_days": 2},
+	"ch5": {"min_reputation": 32, "min_done": 6, "min_day": 13, "gap_days": 2},
+}
 
 ## 의뢰의 id(get_instance_id) → 그 의뢰에 끼운 WalkScore. 원래 조건은 처음 한 번만 잡고 다시 잡지 않는다.
 static var _installed: Dictionary = {}

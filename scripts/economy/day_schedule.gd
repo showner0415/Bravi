@@ -8,6 +8,8 @@ extends Resource
 @export var tales: Array[TaleData] = []
 ## 끝까지 간 뒤 다시 도는 자리(빈 칸을 뺀 자리, 1부터). 범위 밖이면 1 — 052 결정 814
 @export var loop_from := 1
+## 메인 이야기의 장(계획 065 결정 1582). 목록의 차례가 장의 차례다. 비면 장이 돌지 않는다.
+@export var chapters: Array[StoryChapter] = []
 
 
 ## N일차(1부터)의 하루. 빈 칸은 건너뛰고 센다. 쓸 날이 없으면 null.
