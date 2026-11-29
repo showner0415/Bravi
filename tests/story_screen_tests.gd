@@ -41,6 +41,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T240", "name": "StoryText 순수 함수: 사연 끼우기 · 꼬리표 · 지금 장 · 처음 화면의 이름 · 폐점 카드의 칸 여섯(끝 + 열림 · 기다림 셋 · 진행 둘)", "fn": t240_story_text},
 		{"id": "T241", "name": "하루의 읽기(DayState): 글 판 · 이어 하는 글 · 갈래 문단 · 꼬리표의 첫날 · 하루의 기록 둘 — 장이 꺼지면 그대로", "fn": t241_day_reads},
 		{"id": "T242", "name": "화면의 노드: 카운터의 글 판 · 꼬리표 · 끼운 사연, 폐점의 이야기 카드와 옮긴 장부 판, 처음 화면의 장 이름 — 장이 꺼지면 그대로", "fn": t242_screen_nodes},
+		{"id": "T243", "name": "글의 한도(StoryText.text_problems): 실제 일정 · 시험용 장이 통과, 칸마다 한 글자 넘기면 잡힘, 문단 · 281자 사연 · 갈래와 두 문단, 끼운 사연의 줄 수", "fn": t243_text_limits},
 	]
 
 
@@ -548,4 +549,94 @@ func t242_screen_nodes() -> String:
 	var off_title := _spawn(Session.TITLE_PATH, "saved", off_saved)
 	_expect(errs, not _text_of(off_title, "SaveInfo").contains("이야기"), "[처음 화면] 꺼진 저장의 줄에 이야기가 있다 %s" % _text_of(off_title, "SaveInfo"))
 	off_title.free()
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T243
+
+const SelectScript := preload("res://scripts/commission/commission_select.gd")
+
+
+## 새 시험용 일정에서 장 at의 칸 field를 value로 바꾼 한도 검사. 지은 새 자원만 고친다.
+func _problems_with(at: int, field: String, value: Variant) -> PackedStringArray:
+	var sched := _texted(SCREEN_THRESHOLDS)
+	(sched.chapters[at] as StoryChapter).set(field, value)
+	return Text.text_problems(sched.chapters, sched.tales)
+
+
+func _has_problem(problems: PackedStringArray, needle: String) -> bool:
+	for line in problems:
+		if line.contains(needle):
+			return true
+	return false
+
+
+func t243_text_limits() -> String:
+	var errs: Array[String] = []
+	var sched := _texted(SCREEN_THRESHOLDS)
+
+	# 실제 일정(장 0)과 시험용 장이 통과한다
+	var base := _base()
+	_expect(errs, base.chapters.is_empty() and Text.text_problems(base.chapters, base.tales).is_empty(), "[실제] 실제 일정의 장이 한도 검사를 못 지난다")
+	_expect(errs, Text.text_problems(sched.chapters, sched.tales).is_empty(), "[시험용] 시험용 장이 한도 밖이다 %s" % str(Text.text_problems(sched.chapters, sched.tales)))
+
+	# 칸마다 한도 끝은 통과하고 한 글자 넘기면 그 칸을 잡는다(prologue 둘 · sign은 첫 장, 나머지는 둘째 장)
+	var fields := [
+		["title", 1, Text.TITLE_MAX], ["prologue_text", 0, Text.PROLOGUE_MAX], ["prologue_resume_text", 0, Text.PROLOGUE_MAX],
+		["prologue_sign", 0, Text.SIGN_MAX], ["mood_text", 1, Text.MOOD_MAX], ["open_text", 1, Text.EVENT_MAX],
+		["end_text_kept", 1, Text.EVENT_MAX], ["end_text_failed", 1, Text.EVENT_MAX], ["end_text_declined", 1, Text.EVENT_MAX],
+		["retry_text", 1, Text.EVENT_MAX],
+	]
+	for entry: Array in fields:
+		var field := str(entry[0])
+		var at := int(entry[1])
+		var limit := int(entry[2])
+		var id := "ch%d" % (at + 1)
+		_expect(errs, _problems_with(at, field, "가".repeat(limit)).is_empty(), "[한도] %s.%s 한도 끝(%d자)이 걸렸다" % [id, field, limit])
+		var over := _problems_with(at, field, "가".repeat(limit + 1))
+		_expect(errs, _has_problem(over, "%s.%s" % [id, field]), "[한도] %s.%s %d자를 못 잡았다 %s" % [id, field, limit + 1, str(over)])
+
+	# 문단: 첫머리 글 넷 · 줄바꿈 있는 형편 · 열쇠 사연 셋
+	_expect(errs, _has_problem(_problems_with(0, "prologue_text", "가\n나\n다\n라"), "ch1.prologue_text"), "[문단] 첫머리 글 문단 넷을 못 잡았다")
+	_expect(errs, _has_problem(_problems_with(1, "mood_text", "가\n나"), "ch2.mood_text"), "[문단] 줄바꿈 있는 mood_text를 못 잡았다")
+	_expect(errs, _has_problem(_problems_with(1, "prologue_sign", "가"), "ch2.prologue_sign"), "[문단] 첫 장 밖의 prologue_sign을 못 잡았다")
+
+	# 열쇠의 사연: 281자 · 문단 셋 · 갈래가 있는데 두 문단
+	var plain := _texted(SCREEN_THRESHOLDS)
+	_tale_in(plain.tales, "key2").commission.dialogue = "가".repeat(Text.DIALOGUE_MAX + 1)
+	_expect(errs, _has_problem(Text.text_problems(plain.chapters, plain.tales), "ch2.dialogue"), "[사연] 281자 사연을 못 잡았다")
+	var three := _texted(SCREEN_THRESHOLDS)
+	_tale_in(three.tales, "key2").commission.dialogue = "가\n나\n다"
+	_expect(errs, _has_problem(Text.text_problems(three.chapters, three.tales), "ch2.dialogue"), "[사연] 문단 셋 사연을 못 잡았다")
+	var two_with_branch := _texted(SCREEN_THRESHOLDS)
+	_tale_in(two_with_branch.tales, "key1").commission.dialogue = "가\n나"
+	_expect(errs, _has_problem(Text.text_problems(two_with_branch.chapters, two_with_branch.tales), "ch1의 열쇠 dialogue"), "[사연] 갈래가 있는데 두 문단인 dialogue를 못 잡았다")
+
+	# 갈래 문단을 끼우면 281자(dialogue 140 + 줄바꿈 1 + 문단 140)가 되는 장 · 다시 청함 문단도 같다
+	var key1_len := _tale_in(sched.tales, "key1").commission.dialogue.length()
+	var c1 := sched.chapters[0] as StoryChapter
+	var longest := 0
+	for branch in c1.branches:
+		longest = maxi(longest, branch.paragraph.length())
+	_expect(errs, key1_len + Text.PARAGRAPH_GAP.length() + longest == Text.DIALOGUE_MAX, "[사연] 시험용 가장 긴 갈래 사연이 한도 끝이 아니다(%d)" % (key1_len + longest + 1))
+	var branch_over := _texted(SCREEN_THRESHOLDS)
+	(branch_over.chapters[0] as StoryChapter).branches[0].paragraph += "가"
+	_expect(errs, _has_problem(Text.text_problems(branch_over.chapters, branch_over.tales), "ch1.dialogue + 문단"), "[사연] 갈래 문단을 끼운 281자를 못 잡았다")
+	var retry_over := _texted(SCREEN_THRESHOLDS)
+	var retry_chapter := retry_over.chapters[4] as StoryChapter
+	retry_chapter.retry_paragraphs = PackedStringArray([retry_chapter.retry_paragraphs[0] + "가", retry_chapter.retry_paragraphs[1]])
+	_expect(errs, _has_problem(Text.text_problems(retry_over.chapters, retry_over.tales), "ch5.dialogue + 문단"), "[사연] 다시 청함 문단을 끼운 281자를 못 잡았다")
+
+	# 끼운 사연은 연습 카드의 줄 수 안이다(T117의 셈을 갈래 · 다시 청함마다)
+	for entry in sched.chapters:
+		var chapter := entry as StoryChapter
+		var key := _tale_in(sched.tales, String(chapter.key_tale))
+		var texts: Array[String] = [key.commission.dialogue]
+		for branch in chapter.branches:
+			texts.append(Text.compose_dialogue(key.commission.dialogue, branch.paragraph))
+		for paragraph in chapter.retry_paragraphs:
+			texts.append(Text.compose_dialogue(key.commission.dialogue, paragraph))
+		for text in texts:
+			var lines := SelectScript.text_lines(text, SelectScript.STORY_FONT, SelectScript.STORY_WIDTH)
+			_expect(errs, lines <= SelectScript.STORY_LINES, "[줄 수] %s의 끼운 사연이 %d줄(한도 %d)" % [chapter.id, lines, SelectScript.STORY_LINES])
 	return "OK" if errs.is_empty() else " / ".join(errs)
