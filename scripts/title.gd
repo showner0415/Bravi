@@ -22,7 +22,7 @@ const QUIT_TEXT := "게임 종료"
 const BOTTOM_GAP := 11.0
 const HELP_CLOSE_TEXT := "돌아간다"
 const HELP_RECT := Rect2(140, 60, 1000, 560)
-const HELP_GUIDE := "상대마다 막는 법이 다르다 — 연습에서 그 상대를 고르면 보인다 · 둘이 함께 온 손님은 다른 쪽 말도 듣고 한쪽 편을 든다"
+const HELP_GUIDE := "상대마다 막는 법이 다르다 — 연습에서 그 상대를 고르면 보인다 · 둘이 함께 온 손님은 다른 쪽 말도 듣고 한쪽 편을 든다 · 여드레째부터는 낯익은 얼굴이 다른 부탁을 들고 온다"
 
 ## 이어서 할 저장을 되돌린 하루. 비어 있으면 /root/GameSession에서 읽는다. 없으면 저장이 없는 처음 화면이다.
 var saved: DayState

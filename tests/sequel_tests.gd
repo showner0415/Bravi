@@ -156,13 +156,13 @@ func t168_data() -> String:
 func _check_rows(errs: Array[String]) -> void:
 	var rows := [
 		{"path": CHALLENGE_PATH, "name": "건너편 의뢰소 세라피나", "opp": SERAFINA_PATH, "stage": "piazza.tres", "portrait": "serafina.png", "base": 50, "tip": 25, "stars": 0,
-			"effect": {"accept": 0, "success": 5, "fail": -2, "win": 2}, "requires": [], "posture": [[0, 0], [7, 3], [6, 3]]},
+			"effect": {"accept": 0, "success": 5, "fail": -2, "win": 2}, "requires": [], "excluded": [], "posture": [[0, 0], [7, 3], [6, 3]]},
 		{"path": HATTER_PATH, "name": "모자 가게 베아트리체", "opp": BRUNO_PATH, "stage": "piazza.tres", "portrait": "beatrice.png", "base": 45, "tip": 25, "stars": 3,
-			"effect": {"accept": 0, "success": 3, "fail": -1}, "requires": ["sided_hatter"], "posture": [[3, 1], [3, 2], [3, 3], [4, 1], [4, 2], [4, 3]]},
+			"effect": {"accept": 0, "success": 3, "fail": -1}, "requires": ["sided_hatter"], "excluded": ["sided_baker"], "posture": [[3, 1], [3, 2], [3, 3], [4, 1], [4, 2], [4, 3]]},
 		{"path": BAKER_PATH, "name": "제빵사 굴리엘모", "opp": BRUNO_PATH, "stage": "alley.tres", "portrait": "guglielmo.png", "base": 30, "tip": 15, "stars": 1,
-			"effect": {"accept": 1, "success": 3, "fail": -1, "win": 1}, "requires": ["sided_baker"], "posture": [[0, 0], [7, 3], [6, 3]]},
+			"effect": {"accept": 1, "success": 3, "fail": -1, "win": 1}, "requires": ["sided_baker"], "excluded": ["sided_hatter"], "posture": [[0, 0], [7, 3], [6, 3]]},
 		{"path": HAND_PATH, "name": "세탁부 넬라", "opp": BARTOLO_PATH, "stage": "alley.tres", "portrait": "nella.png", "base": 35, "tip": 20, "stars": 2,
-			"effect": {"accept": 1, "success": 3, "fail": -1, "win": 1}, "requires": ["washer_done"], "posture": [[7, 3], [6, 3], [5, 3]]},
+			"effect": {"accept": 1, "success": 3, "fail": -1, "win": 1}, "requires": ["washer_done"], "excluded": [], "posture": [[7, 3], [6, 3], [5, 3]]},
 	]
 	for row: Dictionary in rows:
 		var c := _commission(String(row["path"]))
@@ -180,7 +180,7 @@ func _check_rows(errs: Array[String]) -> void:
 			"[① %s] 보수 %d · 팁 %d · 눈높이 %d" % [tag, c.base_reward, c.tip_max, c.haggle_min_stars])
 		_expect(errs, c.reputation_effect == row["effect"], "[① %s] 평판 %s (기대 %s)" % [tag, str(c.reputation_effect), str(row["effect"])])
 		_expect(errs, c.conditions.size() == 1, "[① %s] 조건이 하나가 아니다" % tag)
-		_expect(errs, c.requires_flags == PackedStringArray(row["requires"]) and c.sets_flags.is_empty() and c.excluded_flags.is_empty() and c.partner == null,
+		_expect(errs, c.requires_flags == PackedStringArray(row["requires"]) and c.sets_flags.is_empty() and c.excluded_flags == PackedStringArray(row["excluded"]) and c.partner == null,
 			"[① %s] 플래그 칸 requires %s · sets %s · excluded %s" % [tag, str(c.requires_flags), str(c.sets_flags), str(c.excluded_flags)])
 		var pair := [c.opponent_posture_max, c.opponent_recover_posture]
 		_expect(errs, (row["posture"] as Array).has(pair), "[① %s] 자세 칸 %s가 사다리의 범위 밖이다 %s" % [tag, str(pair), str(row["posture"])])
@@ -247,24 +247,16 @@ func _check_combos(errs: Array[String]) -> void:
 		_expect(errs, (by_key.get(_combo_key(_commission(path)), []) as Array).size() == 1, "[③] %s의 조합이 다른 의뢰와 같다" % String(path).get_file())
 
 
-## ④ 넷은 일정과 하루 데이터 어디에도 없고 load_tree에는 있다. 059가 날에 앉히면 이 줄을 뒤집는다.
+## ④ 넷은 제날(도전장 9 · 모자 가게와 빵 줄 8 · 손등 10)의 목록 앞 셋 안에 있고 load_tree에도 있다(계획 059).
 func _check_off_schedule(errs: Array[String]) -> void:
-	var listed: Array[String] = []
 	var schedule := load(SCHEDULE_PATH) as DaySchedule
-	for day_data in schedule.days:
-		if day_data != null:
-			listed.append_array(_files_of(day_data))
-	for file in DirAccess.get_files_at(DAY_DIR):
-		if file.trim_suffix(".remap").get_extension() == "tres":
-			var data := load(DAY_DIR + file.trim_suffix(".remap")) as DayData
-			if data != null:
-				listed.append_array(_files_of(data))
 	var tree_files: Array[String] = []
 	for commission in _all_commissions():
 		tree_files.append(commission.resource_path.get_file())
-	for path in [CHALLENGE_PATH, HATTER_PATH, BAKER_PATH, HAND_PATH]:
-		var file: String = String(path).get_file()
-		_expect(errs, not listed.has(file), "[④] %s가 하루 목록에 있다 (059 전에는 연습 화면 · 시험용 일정으로만)" % file)
+	for row: Array in [[CHALLENGE_PATH, 9], [HATTER_PATH, 8], [BAKER_PATH, 8], [HAND_PATH, 10]]:
+		var file: String = String(row[0]).get_file()
+		var front := _files_of(schedule.day_for(int(row[1]))).slice(0, 3)
+		_expect(errs, front.has(file), "[④] %s가 %d일차 목록의 앞 셋 %s에 없다" % [file, row[1], str(front)])
 		_expect(errs, tree_files.has(file), "[④] %s가 load_tree에 없다" % file)
 
 

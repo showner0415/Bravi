@@ -196,24 +196,16 @@ func _check_dual_role(errs: Array[String]) -> void:
 	_expect(errs, boots.opponent != null and boots.opponent.resource_path != CORNELIA_PATH, "[③] 장화의 상대가 코르넬리아다")
 
 
-## ④ 여섯은 일정과 하루 데이터 어디에도 없고 load_tree에는 있다. 059가 날에 앉히면 이 줄을 뒤집는다.
+## ④ 여섯은 제날(완장 8 · 분봉 10 · 장화 11 · 박자 12 · 내기 13 · 앙갚음 14)의 목록 앞 셋 안에 있고 load_tree에도 있다(계획 059).
 func _check_off_schedule(errs: Array[String]) -> void:
-	var listed: Array[String] = []
 	var schedule := load(SCHEDULE_PATH) as DaySchedule
-	for day_data in schedule.days:
-		if day_data != null:
-			listed.append_array(_files_of(day_data))
-	for file in DirAccess.get_files_at(DAY_DIR):
-		if file.trim_suffix(".remap").get_extension() == "tres":
-			var data := load(DAY_DIR + file.trim_suffix(".remap")) as DayData
-			if data != null:
-				listed.append_array(_files_of(data))
 	var tree_files: Array[String] = []
 	for commission in _all_commissions():
 		tree_files.append(commission.resource_path.get_file())
-	for path in ALL_PATHS:
-		var file: String = String(path).get_file()
-		_expect(errs, not listed.has(file), "[④] %s가 하루 목록에 있다 (059 전에는 연습 화면으로만)" % file)
+	for row: Array in [[SPICE_PATH, 8], [SWARM_PATH, 10], [BOOTS_PATH, 11], [DANCE_PATH, 12], [BET_PATH, 13], [LEDGER_PATH, 14]]:
+		var file: String = String(row[0]).get_file()
+		var front := _files_of(schedule.day_for(int(row[1]))).slice(0, 3)
+		_expect(errs, front.has(file), "[④] %s가 %d일차 목록의 앞 셋 %s에 없다" % [file, row[1], str(front)])
 		_expect(errs, tree_files.has(file), "[④] %s가 load_tree에 없다" % file)
 
 

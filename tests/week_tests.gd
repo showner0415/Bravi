@@ -52,7 +52,7 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T157", "name": "이레의 목록: 일곱 날의 차례, 플래그 갈래마다 한날에 같은 의뢰인이 둘 없고 손님 셋 이상, 귀족 · 넬라가 셋째 안, 한 의뢰가 서는 날, 그날의 단, 스침도 보는 판 2 · 5일차뿐", "fn": t157_week_lists},
-		{"id": "T158", "name": "이레 걷기: 1~8일차의 첫 손님과 목록, 플래그 셋이 목록을 바꾸고 저장 · 이어 하기를 지남, 8일차가 day_01, 토마소를 안 맡으면 넬라가 없음", "fn": t158_week_walk},
+		{"id": "T158", "name": "이레 걷기: 1~8일차의 첫 손님과 목록, 플래그 셋이 목록을 바꾸고 저장 · 이어 하기를 지남, 8일차가 day_08, 토마소를 안 맡으면 넬라가 없음", "fn": t158_week_walk},
 		{"id": "T159", "name": "빨래터의 판: 데이터의 칸, 뛰어들기를 막아 받는 봇이 로렌초 1단을 받아 낸 뒤 100점, 곧장 받아치면 100점 아님, 물러서면 받아냄이 적음, 정산 세 구간, 카운터", "fn": t159_washer},
 		{"id": "T160", "name": "도움말의 안내: 마지막 묶음이 연습 · 둘이 함께를 말하고 그 앞의 묶음은 그대로", "fn": t160_help_guide},
 	]
@@ -127,9 +127,9 @@ func t157_week_lists() -> String:
 	return _ok(errs)
 
 
-## ① 일정이 day_01~day_07 차례이고 목록이 결정 788의 파일 이름 차례다. 8일차는 day_01이다.
+## ① 일정의 앞 일곱이 day_01~day_07 차례이고 목록이 결정 788의 파일 이름 차례다. 8일차는 day_08이다(계획 059).
 func _check_list_order(errs: Array[String], schedule: DaySchedule) -> void:
-	_expect(errs, schedule.days.size() == 7, "[①] 일정에 날이 %d (기대 7)" % schedule.days.size())
+	_expect(errs, schedule.days.size() == 14, "[①] 일정에 날이 %d (기대 14)" % schedule.days.size())
 	if schedule.days.size() < 7:
 		return
 	for i in 7:
@@ -138,7 +138,11 @@ func _check_list_order(errs: Array[String], schedule: DaySchedule) -> void:
 		var got := _stems(day.commissions)
 		var want := PackedStringArray(WEEK[i])
 		_expect(errs, got == want, "[①] day_0%d의 목록 %s (기대 %s)" % [i + 1, str(got), str(want)])
-	_expect(errs, schedule.day_for(8) == schedule.days[0], "[①] 8일차가 day_01이 아님")
+	_expect(errs, schedule.day_for(7) == schedule.days[6], "[①] 7일차가 day_07이 아님")
+	_expect(errs, schedule.day_for(8) == schedule.days[7], "[①] 8일차가 day_08이 아님")
+	_expect(errs, schedule.day_for(14) == schedule.days[13], "[①] 14일차가 day_14가 아님")
+	_expect(errs, schedule.day_for(15) == schedule.days[7], "[①] 15일차가 day_08이 아님")
+	_expect(errs, schedule.day_for(22) == schedule.days[7], "[①] 22일차가 day_08이 아님")
 
 
 ## ② 플래그의 갈래마다 일곱 날 모두 같은 의뢰인이 둘 없고 별 1~5 모두 손님 셋 이상. ③ 귀족과 넬라가 거른 목록의 셋째 안.
@@ -299,7 +303,8 @@ func t158_week_walk() -> String:
 	for flag: String in ["sided_hatter", "dunned_master", "washer_done"]:
 		_expect(errs, (rows[5]["after"] as PackedStringArray).has(flag), "[②] 6일차를 마친 뒤 %s가 없다 %s" % [flag, str(rows[5]["after"])])
 	_expect(errs, rows[6]["taken"] == PackedStringArray(["after_hatter", "first_blood", "noble_baker"]), "[③] 7일차의 앞 셋 %s (기대 after_hatter · first_blood · noble_baker)" % str(rows[6]["taken"]))
-	_expect(errs, rows[7]["list"] == _stems(schedule.days[0].commissions) and rows[7]["list"] == PackedStringArray(WEEK[0]), "[④] 8일차의 목록 %s (기대 day_01의 셋)" % str(rows[7]["list"]))
+	_expect(errs, rows[7]["list"] == _stems(schedule.days[7].for_flags(rows[7]["morning"]).commissions), "[④] 8일차의 목록 %s (기대 day_08을 그 아침의 플래그로 거른 것)" % str(rows[7]["list"]))
+	_expect(errs, String(rows[7]["first"]) == "spice_armband", "[④] 8일차 첫 손님 '%s' (기대 spice_armband)" % rows[7]["first"])
 	# ⑤ 토마소를 맡지 않는 걷기.
 	var skipped := _walk(true)
 	for row: Dictionary in skipped:

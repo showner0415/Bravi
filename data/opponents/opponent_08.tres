@@ -580,27 +580,27 @@ variants = Array[Resource]([SubResource("p_b"), SubResource("p_c"), SubResource(
 
 [sub_resource type="Resource" id="tier_2"]
 script = ExtResource("6_tier")
-from_day = 10
+from_day = 11
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t2")])
 
 [sub_resource type="Resource" id="tier_3"]
 script = ExtResource("6_tier")
-from_day = 11
+from_day = 15
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t2"), SubResource("attack_pair_thrust")])
 
 [sub_resource type="Resource" id="tier_4"]
 script = ExtResource("6_tier")
-from_day = 12
+from_day = 17
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t4"), SubResource("attack_pair_thrust")])
 
 [sub_resource type="Resource" id="tier_5"]
 script = ExtResource("6_tier")
-from_day = 13
+from_day = 19
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t4"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
 
 [sub_resource type="Resource" id="tier_6"]
 script = ExtResource("6_tier")
-from_day = 14
+from_day = 21
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t6"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
 
 [resource]

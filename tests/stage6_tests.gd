@@ -10,11 +10,25 @@ const SCHEDULE_PATH := "res://data/day_schedule.tres"
 const ART_PENDING := []
 const OLD_STYLES := ["이어 베기", "휩쓸기", "뛰어드는 찌르기", "층층 찌르기", "엇박 찌르기"]
 const NEW_FRAMES := ["pair_hatter", "court_beehive", "noble_baker", "spar"]
+## 1주차의 열여덟(T198). 데이터에 주차 칸이 없어 목록으로 가른다(결정 1332) — 3주차를 더할 때 이 목록은 그대로다.
+const WEEK1 := ["first_blood", "feather_cut", "throw_match", "spar", "first_blood_poor", "first_blood_usurer", "throw_bet", "legs_only", "court_beehive", "noble_baker", "pair_hatter", "pair_baker", "after_hatter", "after_baker", "close_baker", "rival_milliner", "dun_master", "washer_ledger"]
+const WEEK1_STYLES := ["이어 베기", "휩쓸기", "뛰어드는 찌르기", "층층 찌르기", "엇박 찌르기", "속임 베기", "치고 빠지기"]
+## 8~14일차에 그날 처음 서는 의뢰(결정 1330).
+const FIRST_SEEN := {
+	8: ["spice_armband", "return_hatter", "return_baker"],
+	9: ["proxy_challenge"],
+	10: ["swarm_customs", "washer_hand"],
+	11: ["customs_boots"],
+	12: ["boar_drive", "dance_beat"],
+	13: ["bet_falls"],
+	14: ["noble_ledger"],
+}
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T161", "name": "6단계 완료 기준의 수: 의뢰 18 · 의뢰인 13 · 상대 7과 저마다의 검술 · 두 역할 인물 2 · 새 검술 2 · 이레의 새 틀 넷", "fn": t161_stage6_counts},
+		{"id": "T198", "name": "2주차 묶음의 완료 기준의 수: 의뢰 28 이상 · 새 의뢰 10 · 속편 4 · 세라피나 · 고른 편 · 코르넬리아 · 의뢰인 15 · 그림 15 · 8~14일차의 새 의뢰 · 이야기 22 · 새 플래그 2 이하", "fn": t198_week2_counts},
 	]
 
 
@@ -133,3 +147,204 @@ func _check_week(errs: Array[String]) -> void:
 				if c != null and c.resource_path.get_file().get_basename() == stem:
 					found = true
 		_expect(errs, found, "[⑥] 새 틀 '%s'가 어느 날의 목록에도 없다" % stem)
+
+
+## T198: 2주차 묶음의 완료 기준의 수(계획 060, 결정 1330~1333). 데이터만 읽고 바닥(>=)만 본다 — 새 플래그만 상한이다.
+func t198_week2_counts() -> String:
+	var errs: Array[String] = []
+	var commissions := CommissionLibrary.load_tree(COMMISSION_DIR)
+	var opponents := _opponents()
+	var old_list: Array[Commission] = []
+	var fresh: Array[Commission] = []
+	for c in commissions:
+		if WEEK1.has(_stem(c)):
+			old_list.append(c)
+		else:
+			fresh.append(c)
+	_w2_commissions(errs, commissions, fresh)
+	var sequels := _w2_sequels(errs, old_list, fresh)
+	_w2_links(errs, fresh)
+	_w2_cornelia(errs, fresh, opponents)
+	var humans := _w2_opponents(errs, opponents)
+	var counts := _w2_clients(errs, commissions, old_list, fresh)
+	var tales := _w2_schedule(errs)
+	var new_flags := _w2_flags(errs, old_list, fresh)
+	print("  INFO W2 counts,%d,%d,%d,%d,%d,%d,%d,%d" % [commissions.size(), fresh.size(), sequels, counts[0], counts[1], humans, tales, new_flags])
+	return "OK" if errs.is_empty() else ", ".join(errs)
+
+
+func _stem(c: Commission) -> String:
+	return c.resource_path.get_file().get_basename()
+
+
+## 조합의 열쇠(결정 1331): 조건 스크립트 파일 이름들 | 부위 | 상대 파일 이름.
+func _w2_key(c: Commission) -> String:
+	var kinds := ""
+	var part := "—"
+	for cond in c.conditions:
+		var script: Script = cond.get_script()
+		kinds += script.resource_path.get_file() + "+"
+		if cond is TargetPartCondition:
+			part = str(int((cond as TargetPartCondition).target_part))
+	var who := "—"
+	if c.opponent != null:
+		who = c.opponent.resource_path.get_file()
+	return "%s|%s|%s" % [kinds, part, who]
+
+
+## ① 의뢰 28 이상, 새 의뢰 10 이상. ② 새 의뢰마다 조합이 다른 모든 의뢰와 다르다.
+func _w2_commissions(errs: Array[String], all: Array[Commission], fresh: Array[Commission]) -> void:
+	_expect(errs, all.size() >= 28 and fresh.size() >= 10, "[T198 ①] 의뢰 %d · 새 의뢰 %d (기대 28 · 10 이상)" % [all.size(), fresh.size()])
+	for c in fresh:
+		var key := _w2_key(c)
+		for other in all:
+			if other != c and _w2_key(other) == key:
+				errs.append("[T198 ②] %s와 %s의 조합이 같다(%s)" % [_stem(c), _stem(other), key])
+
+
+## ③ 속편 4 이상: 같은 의뢰인의 1주차 의뢰 모두와 조건 타입이나 상대가 다르다. 센 수를 돌려준다.
+func _w2_sequels(errs: Array[String], old_list: Array[Commission], fresh: Array[Commission]) -> int:
+	var found := 0
+	for c in fresh:
+		var same: Array[Commission] = []
+		for o in old_list:
+			if o.client_name == c.client_name:
+				same.append(o)
+		if same.is_empty():
+			continue
+		found += 1
+		var key := _w2_key(c)
+		for o in same:
+			var other := _w2_key(o)
+			var same_kinds: bool = other.get_slice("|", 0) == key.get_slice("|", 0)
+			var same_who: bool = other.get_slice("|", 2) == key.get_slice("|", 2)
+			_expect(errs, not (same_kinds and same_who), "[T198 ③] 속편 %s가 %s와 조건 타입도 상대도 같다" % [_stem(c), _stem(o)])
+	_expect(errs, found >= 4, "[T198 ③] 속편 %d (기대 4 이상)" % found)
+	return found
+
+
+## ④ 세라피나(opponent_04)가 상대인 새 의뢰. ⑤ 고른 편의 손님.
+func _w2_links(errs: Array[String], fresh: Array[Commission]) -> void:
+	var serafina := 0
+	var sided := 0
+	for c in fresh:
+		if c.opponent != null and c.opponent.resource_path.get_file() == "opponent_04.tres":
+			serafina += 1
+		if c.requires_flags.has("sided_hatter") or c.requires_flags.has("sided_baker"):
+			sided += 1
+	_expect(errs, serafina >= 1, "[T198 ④] 세라피나가 상대인 새 의뢰 %d (기대 1 이상)" % serafina)
+	_expect(errs, sided >= 1, "[T198 ⑤] 고른 편의 손님 %d (기대 1 이상)" % sided)
+
+
+## ⑥ 코르넬리아(opponent_08): 상대인 새 의뢰 1 이상, 의뢰인인 새 의뢰 1 이상, 합 2 이상.
+func _w2_cornelia(errs: Array[String], fresh: Array[Commission], opponents: Array[OpponentData]) -> void:
+	var her: OpponentData = null
+	for opp in opponents:
+		if opp.resource_path.get_file() == "opponent_08.tres":
+			her = opp
+	if her == null:
+		errs.append("[T198 ⑥] opponent_08을 읽지 못했다")
+		return
+	var versus := 0
+	var client := 0
+	for c in fresh:
+		if c.opponent != null and c.opponent.resource_path == her.resource_path:
+			versus += 1
+		if c.client_name.ends_with(her.display_name):
+			client += 1
+	_expect(errs, versus >= 1 and client >= 1 and versus + client >= 2, "[T198 ⑥] 코르넬리아 상대 %d · 의뢰인 %d (기대 각 1 이상, 합 2 이상)" % [versus, client])
+
+
+## ⑦ 사람 상대(aim_table 빔) 8 이상, 일곱 검술 밖의 style_name 1 이상. ⑧ aim_table을 쓰는 상대의 검술은 비지 않고 사람과 다르다. 사람 수를 돌려준다.
+func _w2_opponents(errs: Array[String], opponents: Array[OpponentData]) -> int:
+	var humans := 0
+	var beasts := 0
+	var human_styles := {}
+	var fresh_styles := 0
+	for opp in opponents:
+		if opp.aim_table.is_empty():
+			humans += 1
+			human_styles[opp.style_name] = true
+			if not WEEK1_STYLES.has(opp.style_name):
+				fresh_styles += 1
+	_expect(errs, humans >= 8 and fresh_styles >= 1, "[T198 ⑦] 사람 상대 %d · 새 검술 %d (기대 8 · 1 이상)" % [humans, fresh_styles])
+	for opp in opponents:
+		if opp.aim_table.is_empty():
+			continue
+		beasts += 1
+		_expect(errs, not opp.style_name.is_empty() and not human_styles.has(opp.style_name), "[T198 ⑧] %s의 style_name '%s'이 비었거나 사람과 겹친다" % [opp.resource_path.get_file(), opp.style_name])
+	_expect(errs, beasts >= 1, "[T198 ⑧] aim_table을 쓰는 상대 %d (기대 1 이상)" % beasts)
+	return humans
+
+
+## ⑨ 의뢰인 이름 15 이상 · 1주차 밖의 이름 2 이상 · 그림 빠짐 0 · 서로 다른 그림 15 이상. [이름 수, 그림 수]를 돌려준다.
+func _w2_clients(errs: Array[String], all: Array[Commission], old_list: Array[Commission], fresh: Array[Commission]) -> Array[int]:
+	var names := {}
+	var old_names := {}
+	var portraits := {}
+	var missing := 0
+	for c in all:
+		names[c.client_name] = true
+		if c.client_portrait == null:
+			missing += 1
+		else:
+			portraits[c.client_portrait.resource_path] = true
+	for c in old_list:
+		old_names[c.client_name] = true
+	var new_names := {}
+	for c in fresh:
+		if not old_names.has(c.client_name):
+			new_names[c.client_name] = true
+	_expect(errs, names.size() >= 15, "[T198 ⑨] 의뢰인 이름 %d (기대 15 이상)" % names.size())
+	_expect(errs, new_names.size() >= 2, "[T198 ⑨] 1주차 밖의 의뢰인 %d (기대 2 이상)" % new_names.size())
+	_expect(errs, missing == 0, "[T198 ⑨] 그림이 빈 의뢰 %d (기대 0)" % missing)
+	_expect(errs, portraits.size() >= 15, "[T198 ⑨] 서로 다른 의뢰인 그림 %d (기대 15 이상)" % portraits.size())
+	var out: Array[int] = []
+	out.append(names.size())
+	out.append(portraits.size())
+	return out
+
+
+## ⑩ 8~14번째 하루마다 앞의 모든 하루에 없던 의뢰(목록 그대로, partner 안 셈)가 있고 FIRST_SEEN의 의뢰가 그 안에 든다. 이야기 22 이상. 이야기 수를 돌려준다.
+func _w2_schedule(errs: Array[String]) -> int:
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	if schedule == null:
+		errs.append("[T198 ⑩] 일정을 읽지 못했다")
+		return 0
+	_expect(errs, schedule.days.size() >= 14, "[T198 ⑩] 하루 %d (기대 14 이상)" % schedule.days.size())
+	var seen := {}
+	for i in range(schedule.days.size()):
+		var day := schedule.days[i]
+		var today: Array[String] = []
+		if day != null:
+			for c in day.commissions:
+				if c != null:
+					today.append(_stem(c))
+		if i >= 7:
+			var firsts: Array[String] = []
+			for stem in today:
+				if not seen.has(stem):
+					firsts.append(stem)
+			_expect(errs, not firsts.is_empty(), "[T198 ⑩] %d일차에 처음 서는 의뢰가 없다" % (i + 1))
+			var want: Array = FIRST_SEEN.get(i + 1, [])
+			for stem: String in want:
+				_expect(errs, firsts.has(stem), "[T198 ⑩] %d일차에 처음 서야 할 '%s'가 없다" % [i + 1, stem])
+		for stem in today:
+			seen[stem] = true
+	_expect(errs, schedule.tales.size() >= 22, "[T198 ⑩] 이야기 %d (기대 22 이상)" % schedule.tales.size())
+	return schedule.tales.size()
+
+
+## ⑪ 1주차 의뢰에 없던 새 플래그 2 이하(상한). 센 수를 돌려준다.
+func _w2_flags(errs: Array[String], old_list: Array[Commission], fresh: Array[Commission]) -> int:
+	var known := {}
+	for c in old_list:
+		for f in c.sets_flags:
+			known[f] = true
+	var added := {}
+	for c in fresh:
+		for f in c.sets_flags:
+			if not known.has(f):
+				added[f] = true
+	_expect(errs, added.size() <= 2, "[T198 ⑪] 새 플래그 %d (기대 2 이하: %s)" % [added.size(), str(added.keys())])
+	return added.size()

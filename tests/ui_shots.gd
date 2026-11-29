@@ -105,6 +105,7 @@ func _ready() -> void:
 		["counter-tale-first", _counter_tale_first], ["closing-tale-waiting", _closing_tale_waiting], ["counter-tale-return", _counter_tale_return],
 		["counter-tale-putoff", _counter_tale_putoff], ["counter-tale-lastday", _counter_tale_lastday], ["closing-tale-full", _closing_tale_full],
 		["counter-tale-once", _counter_tale_once],
+		["counter-week2-day08", _counter_week2_day08], ["counter-week2-day12", _counter_week2_day12], ["counter-week2-day14", _counter_week2_day14],
 	]
 	_next()
 
@@ -822,7 +823,7 @@ func _counter_noble_ledger() -> String:
 
 
 func _counter_boar_drive() -> String:
-	return _counter_sequel(BOAR_DRIVE_PATH, 14, [], "카운터: 14일차 — 멧돼지 몰이(058c, 의뢰인 그림 없음 — 색 도형, 모자, 멧돼지 7 · 3)")
+	return _counter_sequel(BOAR_DRIVE_PATH, 12, [], "카운터: 12일차 — 멧돼지 몰이(058c, 의뢰인 그림 없음 — 색 도형, 모자, 멧돼지 7 · 3)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.
@@ -1135,6 +1136,28 @@ func _counter_tale_once() -> String:
 	var day := _tale_morning(2, [])
 	_screen(Session.COUNTER_PATH, day)
 	return "카운터: 실제 2일차의 첫 카운터 — 토마소의 TaleNote '5일차에 한 번 더 온다' (%s)" % _tale_note_of(day)
+
+
+## 계획 059: 2주차 아침의 카운터 셋. 1주차를 제때 걸은 가게의 플래그(T193의 SIX_FLAGS)로 실제 일정의 첫 손님에 선다.
+const WEEK2_FLAGS := ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master", "washer_done", "baker_helped"]
+
+
+func _counter_week2(day_number: int) -> String:
+	var day := _tale_morning(day_number, WEEK2_FLAGS)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 실제 %d일차 아침(제때의 플래그) 첫 손님 (%s)" % [day_number, _tale_note_of(day)]
+
+
+func _counter_week2_day08() -> String:
+	return _counter_week2(8)
+
+
+func _counter_week2_day12() -> String:
+	return _counter_week2(12)
+
+
+func _counter_week2_day14() -> String:
+	return _counter_week2(14)
 
 
 func _counter_tale_lastday() -> String:
