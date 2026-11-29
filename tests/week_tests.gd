@@ -1,5 +1,5 @@
 extends RefCounted
-## T157~T160: 1주차 일정(계획 049, 결정 782~798). 이레의 목록, 이레 걷기, 빨래터의 판, 도움말의 안내.
+## T157~T160: 1주차 일정(계획 049, 결정 782~798). 이레의 목록, 이레 걷기, 빨래터의 판, 도움말의 안내. T229~T230은 도움말 쪽(계획 063).
 ## 판은 씬 없이 코어와 봇만 건다. States.put을 쓰지 않고, 화면은 붙인 뒤 advance·tick 없이 글만 읽는다(계획 043 T1).
 ## 하루의 목록은 객체가 아니라 파일 이름 배열로 견준다: DayData.for_flags가 거르면 새 객체다(계획 049 T1).
 ## 값(받아냄 수·자세 칸)은 .tres에서 읽는다: 결정 792의 사다리가 값을 옮겨도 이 파일은 그대로다.
@@ -10,6 +10,8 @@ const Session := preload("res://scripts/game_session.gd")
 const Counter := preload("res://scripts/commission/counter.gd")
 const Ui := preload("res://scripts/day_ui.gd")
 const Title := preload("res://scripts/title.gd")
+const HelpBook := preload("res://scripts/ui/help_book.gd")
+const Controls := preload("res://scripts/controls.gd")
 
 const VARIANT_DIR := "res://data/commissions/variants/"
 const WASHER_PATH := VARIANT_DIR + "washer_ledger.tres"
@@ -54,7 +56,9 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T157", "name": "이레의 목록: 일곱 날의 차례, 플래그 갈래마다 한날에 같은 의뢰인이 둘 없고 손님 셋 이상, 귀족 · 넬라가 셋째 안, 한 의뢰가 서는 날, 그날의 단, 스침도 보는 판 2 · 5일차뿐", "fn": t157_week_lists},
 		{"id": "T158", "name": "이레 걷기: 1~8일차의 첫 손님과 목록, 플래그 셋이 목록을 바꾸고 저장 · 이어 하기를 지남, 8일차가 day_08, 토마소를 안 맡으면 넬라가 없음", "fn": t158_week_walk},
 		{"id": "T159", "name": "빨래터의 판: 데이터의 칸, 뛰어들기를 막아 받는 봇이 로렌초 1단을 받아 낸 뒤 100점, 곧장 받아치면 100점 아님, 물러서면 받아냄이 적음, 정산 세 구간, 카운터", "fn": t159_washer},
-		{"id": "T160", "name": "도움말의 안내: 마지막 묶음이 연습 · 둘이 함께를 말하고 그 앞의 묶음은 그대로", "fn": t160_help_guide},
+		{"id": "T160", "name": "도움말의 안내: 연습 · 둘이 함께 · 여드레째 안내가 제 쪽(상대 읽기 · 의뢰 · 하루와 가게)에 있다", "fn": t160_help_guide},
+		{"id": "T229", "name": "도움말 쪽의 내용: 쪽 여섯, 길 없는 줄 0, 데이터 줄이 한 번씩 제 쪽에, 손 줄에 값 없음, F1 없음, 키가 따라감, 밀착 두 줄", "fn": t229_help_pages},
+		{"id": "T230", "name": "도움말 화면의 입력: 탭 여섯 · 첫 쪽 · 첫 초점 · 탭 전환 · Esc와 닫기로 닫고 Help에 초점, 저장 유무 둘", "fn": t230_help_screen},
 	]
 
 
@@ -527,25 +531,217 @@ func _check_washer_counter(errs: Array[String], washer: Commission) -> void:
 
 # ================================================================ T160 도움말의 안내
 
+## 뜻: 안내 셋(연습에서 막는 법 · 둘이 함께 · 여드레째)이 제 쪽에 있다(계획 063 — 옛 묶음 수 · 차례의 기대는 걷었다).
 func t160_help_guide() -> String:
 	var errs: Array[String] = []
-	var groups := Title.help_groups()
-	var opponent := load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData
-	var weapon := load(DuelScene.WEAPON_PATH) as WeaponData
-	var lines := DuelHud.help_text(opponent, false, false, weapon).split("\n")
-	_expect(errs, groups.size() == lines.size() + 1, "[①] 묶음 %d개 (기대 바르톨로의 줄 %d + 안내 하나)" % [groups.size(), lines.size()])
-	if groups.size() != lines.size() + 1:
-		return _ok(errs)
-	for i in lines.size():
-		var items := PackedStringArray()
-		for item in lines[i].split(" · "):
-			if item != DuelHud.HELP_DEBUG.trim_prefix(" · "):  # 처음 화면 도움말은 F1 디버그를 뺀다(결정 906).
-				items.append("· " + item)
-		_expect(errs, groups[i] == "\n".join(items), "[①] %d번째 묶음이 바르톨로의 줄과 다르다" % (i + 1))
-	var last := groups[groups.size() - 1]
-	var guide := PackedStringArray()
-	for item in Title.HELP_GUIDE.split(" · "):
-		guide.append("· " + item)
-	_expect(errs, last == "\n".join(guide), "[②] 마지막 묶음 '%s'" % last)
-	_expect(errs, last.contains("연습") and last.contains("둘이 함께"), "[②] 마지막 묶음에 '연습' · '둘이 함께'가 없다")
+	var pages := HelpBook.default_pages()
+	_expect(errs, _page_has(pages, &"read", "연습", "막는 법"), "[①] read 쪽에 '연습' · '막는 법'을 가진 줄이 없다")
+	_expect(errs, _page_has(pages, &"work", "둘이 함께", ""), "[②] work 쪽에 '둘이 함께'가 없다")
+	_expect(errs, _page_has(pages, &"shop", "여드레째", ""), "[③] shop 쪽에 여드레째 줄이 없다")
 	return _ok(errs)
+
+
+## 쪽 key의 줄 가운데 first와 second(빈 글이면 건너뜀)를 모두 가진 것이 있는가.
+func _page_has(pages: Array, key: StringName, first: String, second: String) -> bool:
+	for item in _page_items(pages, key):
+		if item.contains(first) and (second == "" or item.contains(second)):
+			return true
+	return false
+
+
+func _page_items(pages: Array, key: StringName) -> Array[String]:
+	var out: Array[String] = []
+	for page: Dictionary in pages:
+		if page["key"] != key:
+			continue
+		for section: Dictionary in page["sections"]:
+			for item: String in section["items"]:
+				out.append(item)
+	return out
+
+
+# ================================================================ T229~T230 도움말 쪽(계획 063)
+
+## T229 도움말 쪽의 내용: 쪽 여섯, 길 없는 줄 0, 데이터 줄이 한 번씩 제 쪽에, 손 줄에 값 없음, F1 없음, 키가 따라간다.
+func t229_help_pages() -> String:
+	var errs: Array[String] = []
+	var bartolo := _opponent(1)
+	var bruno := _opponent(2)
+	var weapon := load(DuelScene.WEAPON_PATH) as WeaponData
+	var pages := HelpBook.default_pages()
+
+	# ① 쪽 여섯이 차례대로, 쪽마다 절 하나 이상 · 항목 셋 이상.
+	_expect(errs, pages.size() == HelpBook.PAGES.size(), "[①] 쪽 %d개 (기대 %d)" % [pages.size(), HelpBook.PAGES.size()])
+	for i in mini(pages.size(), HelpBook.PAGES.size()):
+		var page: Dictionary = pages[i]
+		var expected_key: StringName = HelpBook.PAGES[i][0]
+		_expect(errs, page["key"] == expected_key, "[①] %d번째 쪽 '%s' (기대 %s)" % [i + 1, page["key"], expected_key])
+		var sections: Array = page["sections"]
+		_expect(errs, sections.size() >= 1, "[①] %s 쪽의 절이 없다" % expected_key)
+		_expect(errs, _page_items(pages, expected_key).size() >= 3, "[①] %s 쪽의 항목 %d개 (기대 3 이상)" % [expected_key, _page_items(pages, expected_key).size()])
+
+	# ② 길 없는 데이터 줄 0.
+	var both: Array = [bartolo, bruno]
+	for entry: Array in HelpBook.routed_items(both, weapon):
+		_expect(errs, entry[1] != &"", "[②] 길이 없는 데이터 줄: %s" % entry[0])
+
+	# ③ 바르톨로의 둘째 줄부터의 항목이 모든 쪽을 통틀어 한 번, 길 표가 말한 쪽에.
+	var lines := DuelHud.help_text(bartolo, false, false, weapon).split("\n")
+	var lunge_second: String = DuelHud.HELP_LUNGE.get_slice(" · ", 1)
+	for line_index in range(1, lines.size()):
+		for item in HelpBook._split_items(lines[line_index]):
+			var found_in: Array[StringName] = []
+			for page: Dictionary in pages:
+				for section: Dictionary in page["sections"]:
+					for shown: String in section["items"]:
+						if shown == item:
+							found_in.append(page["key"])
+			_expect(errs, found_in.size() == 1, "[③] 항목 '%s'가 쪽에 %d번 실렸다" % [item, found_in.size()])
+			var route: Array = HelpBook._route_of(item)
+			_expect(errs, not route.is_empty(), "[③] 길이 없는 항목: %s" % item)
+			if found_in.size() == 1 and not route.is_empty():
+				_expect(errs, found_in[0] == route[0], "[③] 항목 '%s'가 %s 쪽 (길은 %s)" % [item, found_in[0], route[0]])
+			if lunge_second != "" and item.begins_with(lunge_second) and found_in.size() == 1:
+				_expect(errs, found_in[0] == &"range", "[③] 뛰어들지 않는다는 줄이 %s 쪽에 있다 (기대 range)" % found_in[0])
+
+	# ④ 브루노의 휩쓸기 줄이 read 쪽에 하나.
+	var sweep_key: String = HelpBook._key(DuelHud.HELP_SWEEP)
+	var sweep_count := 0
+	for item in _page_items(pages, &"read"):
+		if item.begins_with(sweep_key):
+			sweep_count += 1
+	_expect(errs, sweep_count == 1, "[④] read 쪽의 휩쓸기 줄 %d개 (기대 1)" % sweep_count)
+
+	# ⑤ 손 줄에 값(숫자)이 없다. 키 이름 F11은 값이 아니다(결정 1523).
+	var digits := RegEx.new()
+	digits.compile("\\d")
+	for key: StringName in HelpBook.HAND:
+		for hand: Array in HelpBook.HAND[key]:
+			for line: String in hand[1]:
+				if line == HelpBook.DATA_MARK:
+					continue
+				_expect(errs, digits.search(line.replace("F11", "")) == null, "[⑤] 손 줄에 숫자가 있다: %s" % line)
+
+	# ⑥ F1 디버그 줄은 어느 쪽에도 없다(결정 906). "F11 전체 화면"은 서 있다.
+	var debug_item := DuelHud.HELP_DEBUG.trim_prefix(" · ")
+	for page: Dictionary in pages:
+		for item in _page_items(pages, page["key"]):
+			_expect(errs, not item.contains(debug_item), "[⑥] %s 쪽에 F1 디버그 줄이 있다: %s" % [page["key"], item])
+
+	# ⑦ 처음 값의 조작 쪽.
+	Controls.apply_codes(Controls.default_codes())
+	var controls_text := "\n".join(PackedStringArray(_page_items(HelpBook.default_pages(), &"controls")))
+	_expect(errs, controls_text.contains("좌클릭 공격"), "[⑦] 조작 쪽에 '좌클릭 공격'이 없다")
+	for action: StringName in [&"guard", &"step_forward", &"step_back"]:
+		_expect(errs, controls_text.contains(Controls.help_name(action)), "[⑦] 조작 쪽에 '%s'가 없다" % Controls.help_name(action))
+	_expect(errs, controls_text.contains("연습 결투에서만"), "[⑦] 조작 쪽에 '연습 결투에서만'이 없다")
+
+	# ⑧ 키를 바꾸면 조작 쪽이 따라간다(끝에 처음 값으로).
+	Controls.apply_codes({&"attack": "key:%d" % KEY_J, &"guard": "mouse:2", &"step_forward": "key:%d" % KEY_UP, &"step_back": "key:%d" % KEY_K})
+	var changed_text := "\n".join(PackedStringArray(_page_items(HelpBook.default_pages(), &"controls")))
+	Controls.apply_codes(Controls.default_codes())
+	_expect(errs, changed_text.contains("J 공격") and changed_text.contains("Up/K"), "[⑧] 바꾼 키가 조작 쪽에 없다")
+
+	# ⑨ 밀착의 두 줄이 갈려 있다(C3).
+	var range_items := _page_items(pages, &"range")
+	var hit_index := -1
+	var tangle_index := -1
+	for i in range_items.size():
+		if hit_index < 0 and range_items[i].begins_with("밀착에서 맞으면"):
+			hit_index = i
+		if tangle_index < 0 and range_items[i].begins_with("밀착은 엉킴"):
+			tangle_index = i
+	_expect(errs, hit_index >= 0 and tangle_index >= 0 and hit_index != tangle_index, "[⑨] 밀착의 두 줄이 갈려 있지 않다(맞으면 %d · 엉킴 %d)" % [hit_index, tangle_index])
+	return _ok(errs)
+
+
+## T230 도움말 화면의 입력: 탭 여섯 · 첫 쪽 · 초점 · 탭 전환 · Esc와 닫기로 닫고 Help에 초점이 돌아간다.
+func t230_help_screen() -> String:
+	var errs: Array[String] = []
+	var pages := HelpBook.default_pages()
+	var controls_items := _page_items(pages, &"controls")
+	for has_save in [false, true]:
+		var label := "저장 있음" if has_save else "저장 없음"
+		var title: Node = (load(Session.TITLE_PATH) as PackedScene).instantiate()
+		if has_save:
+			title.set("saved", _real_day())
+		else:
+			# 세션의 실제 저장을 읽지 않게 읽을 수 없는 저장의 처음 화면으로 짓는다(버튼은 같다).
+			title.set("save_unreadable", true)
+		_tree.root.add_child(title)
+		var help := title.find_child("Help", true, false) as Button
+		_expect(errs, help != null, "[%s] Help 버튼이 없다" % label)
+		if help == null:
+			title.free()
+			continue
+		_expect(errs, title.find_child("HelpScreen", true, false) == null, "[%s] 열기 전인데 HelpScreen이 있다" % label)
+		help.pressed.emit()
+		var screens := title.find_children("HelpScreen", "", true, false)
+		_expect(errs, screens.size() == 1, "[%s] HelpScreen %d개" % [label, screens.size()])
+		if screens.size() != 1:
+			title.free()
+			continue
+		var screen := screens[0] as Control
+		_expect(errs, screen.mouse_filter == Control.MOUSE_FILTER_STOP, "[%s] HelpScreen이 클릭을 막지 않는다" % label)
+		var tabs := screen.find_children("HelpTab*", "Button", true, false)
+		_expect(errs, tabs.size() == pages.size(), "[%s] 탭 %d개 (기대 %d)" % [label, tabs.size(), pages.size()])
+		var pressed_count := 0
+		for tab in tabs:
+			var button := tab as Button
+			_expect(errs, button.focus_mode == Control.FOCUS_ALL, "[%s] 탭 %s가 초점을 받지 못한다" % [label, button.name])
+			if button.button_pressed:
+				pressed_count += 1
+		_expect(errs, pressed_count == 1 and tabs.size() > 0 and (tabs[0] as Button).button_pressed, "[%s] 첫 탭 하나만 눌려 있지 않다(%d개)" % [label, pressed_count])
+		var close := screen.find_child("HelpClose", true, false) as Button
+		_expect(errs, close != null and close.has_focus(), "[%s] 첫 초점이 HelpClose가 아니다" % label)
+		var first_bullets := _body_bullets(screen)
+		_expect(errs, not first_bullets.is_empty() and not controls_items.is_empty() and first_bullets[0] == "· " + controls_items[0],
+			"[%s] 몸의 첫 줄이 조작 쪽의 첫 줄이 아니다" % label)
+		# 탭 전환: 상대 읽기 쪽.
+		var read_tab := screen.find_child("HelpTabRead", true, false) as Button
+		_expect(errs, read_tab != null, "[%s] HelpTabRead가 없다" % label)
+		if read_tab != null:
+			read_tab.pressed.emit()
+			var now_pressed: Array[String] = []
+			for tab in tabs:
+				if (tab as Button).button_pressed:
+					now_pressed.append(String(tab.name))
+			_expect(errs, now_pressed.size() == 1 and now_pressed[0] == "HelpTabRead", "[%s] 눌린 탭 %s (기대 HelpTabRead 하나)" % [label, now_pressed])
+			var read_expected: Array[String] = []
+			for item in _page_items(pages, &"read"):
+				read_expected.append("· " + item)
+			var read_shown := _body_bullets(screen)
+			_expect(errs, read_shown == read_expected, "[%s] 몸의 글이 read 쪽과 다르다(%d줄 · 기대 %d줄)" % [label, read_shown.size(), read_expected.size()])
+			_expect(errs, not controls_items.is_empty() and not read_shown.has("· " + controls_items[0]), "[%s] read 쪽 몸에 조작 쪽의 줄이 남았다" % label)
+		# Esc로 닫는다.
+		var cancel := InputEventAction.new()
+		cancel.action = &"ui_cancel"
+		cancel.pressed = true
+		screen._unhandled_input(cancel)
+		_expect(errs, title.find_child("HelpScreen", true, false) == null, "[%s] Esc로 HelpScreen이 닫히지 않는다" % label)
+		_expect(errs, help.has_focus(), "[%s] Esc 뒤 Help에 초점이 없다" % label)
+		# 다시 열면 첫 쪽, 닫기 버튼으로 닫는다.
+		help.pressed.emit()
+		screen = title.find_child("HelpScreen", true, false) as Control
+		_expect(errs, screen != null, "[%s] 다시 열리지 않는다" % label)
+		if screen != null:
+			var again := _body_bullets(screen)
+			_expect(errs, not again.is_empty() and not controls_items.is_empty() and again[0] == "· " + controls_items[0], "[%s] 다시 열면 첫 쪽이 아니다" % label)
+			(screen.find_child("HelpClose", true, false) as Button).pressed.emit()
+			_expect(errs, title.find_child("HelpScreen", true, false) == null, "[%s] HelpClose로 닫히지 않는다" % label)
+			_expect(errs, help.has_focus(), "[%s] HelpClose 뒤 Help에 초점이 없다" % label)
+		title.free()
+	return _ok(errs)
+
+
+## 몸(HelpBody)의 "· "로 시작하는 줄들.
+func _body_bullets(screen: Node) -> Array[String]:
+	var out: Array[String] = []
+	var body := screen.find_child("HelpBody", true, false)
+	if body == null:
+		return out
+	for label in body.find_children("*", "Label", true, false):
+		var text := (label as Label).text
+		if text.begins_with("· "):
+			out.append(text)
+	return out
