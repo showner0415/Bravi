@@ -533,7 +533,7 @@ func _t142_runs(errs: Array[String], gul: OpponentData) -> void:
 		if first_lines.size() < 5 or first_lines != second_lines:
 			errs.append("[다·%s] 마지막 단: 같은 씨앗의 이벤트 줄이 다르다 (%d줄 · %d줄)" % [str(item[0]), first_lines.size(), second_lines.size()])
 	for tier in [0, last_tier]:
-		var full: DuelCore = _f._play(gul.at_tier(tier).with_opening(1.0), Bot.first_blood_cfg(), _f._never(), 100.0)
+		var full: DuelCore = _f._play(gul.at_tier(tier).with_opening(1.0), Bot.first_blood_cfg(), _f._never(), _f._time_cap())
 		if not full.ended or full.record.of_type(DuelRecord.TELL_START).is_empty():
 			errs.append("[라] %d단: 봇의 한 판이 끝나지 않았다 (시각 %.1f)" % [tier + 1, full.time])
 	var day_rules: DuelRules = _f._rules()

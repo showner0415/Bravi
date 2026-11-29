@@ -23,7 +23,6 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const ECONOMY_PATH := "res://data/economy_rules.tres"
 const REPUTATION_PATH := "res://data/reputation_rules.tres"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
-const DAY_DIR := "res://data/days/"
 const DELTA := 1.0 / 60.0
 const HARD_STOP := 400.0
 const TIP_FLOOR := 70
@@ -392,7 +391,7 @@ func _center_mid() -> Array:
 	return [DT.Direction.CENTER, DT.Height.MID]
 
 
-## ① A: 기본 봇은 90초 안에 100점으로 끝낸 판이 있고, 끝내기를 윗줄 가운데(머리)로 둔 봇은 40점인 판이 있다.
+## ① A: 기본 봇은 제한 시간 안에 100점으로 끝낸 판이 있고, 끝내기를 윗줄 가운데(머리)로 둔 봇은 40점인 판이 있다.
 func _check_challenge(errs: Array[String]) -> void:
 	var c := _commission(CHALLENGE_PATH)
 	var base_done := 0
@@ -406,7 +405,7 @@ func _check_challenge(errs: Array[String]) -> void:
 			base_done += 1
 		if int(head_cfg["score"]) == 40:
 			head_done += 1
-	_expect(errs, base_done >= 1, "[① A] 기본 봇이 씨앗 1~5에서 90초 안에 100점으로 끝낸 판이 없다")
+	_expect(errs, base_done >= 1, "[① A] 기본 봇이 씨앗 1~5에서 제한 시간 안에 100점으로 끝낸 판이 없다")
 	_expect(errs, head_done >= 1, "[① A] 끝내기를 머리로 둔 봇이 40점인 판이 없다")
 
 

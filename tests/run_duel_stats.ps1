@@ -28,6 +28,7 @@
 # -RetreatOn: all (default) or pattern (retreat only from chains and big attacks; a dive root is never retreated from).
 # -InOut: "E,L" the enter / leave gauge of the inout hand, default 0.2,0.8.
 # -Throw: ready or seconds (plan R06a): the bot that loses on purpose after that point (it stops guarding and presses the centre-mid cell 0.25 s before each strike). Needs a throw-undetected commission for ready. Given, the stat line gets ",throw=.." and a "throw," line follows.
+# -TimeLimit: seconds, 30..180 (plan 061): plays with that duel time limit instead of data/duel_rules.tres. Given, the stat/score/parts/hold/dist lines get ",limit=<as typed>" at the end of their tag; not given, lines are as before.
 # -Counter disarm / disarm_naive / disarm_low (plan R04): the disarm hands. disarm = strike the sword hand only when the opening came from a parry with 0.5 s or more to spare, disarm_naive = the hand on every parry opening, disarm_low = disarm + the leg row on openings that are not parries. A commission with a disarm condition also prints one "disarm," line.
 # -Opponent may hold several paths separated by commas (split here, passed one --opponent= each).
 # The stat line ends with ",<label> <sum>" after the effects{...}: the label is the Korean word for "hit total" and the sum is total hits taken per duel (two decimals).
@@ -63,7 +64,8 @@ param(
 	[string]$StepJitter = '',
 	[string]$RetreatOn = '',
 	[string]$InOut = '',
-	[string]$Throw = ''
+	[string]$Throw = '',
+	[string]$TimeLimit = ''
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -109,6 +111,7 @@ if ($StepJitter) { $userArgs += " --step-jitter=$StepJitter" }
 if ($RetreatOn) { $userArgs += " --retreat-on=$RetreatOn" }
 if ($InOut) { $userArgs += " --inout=$InOut" }
 if ($Throw) { $userArgs += " --throw=$Throw" }
+if ($TimeLimit) { $userArgs += " --time-limit=$TimeLimit" }
 foreach ($opponentValue in $Opponent) {
 	foreach ($opponentPath in ($opponentValue -split ',')) {
 		if ($opponentPath) { $userArgs += " --opponent=$opponentPath" }

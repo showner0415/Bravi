@@ -83,6 +83,9 @@ var _inout_enter := 0.2
 var _inout_leave := 0.8
 var _throw_arg := ""
 var _throw_cond: ThrowUndetectedCondition = null
+## 계획 061 D1: 제한 시간만 바꾼 규칙의 사본(안 주면 null — 판은 load 그대로)과 받은 글자(꼬리표에 그대로 얹는다).
+var _limit_rules: DuelRules = null
+var _limit_text := ""
 ## 무장 해제 의뢰의 판 합(계획 R04 결정 1383). 설정마다 비운다. 빈 채로면 "disarm," 줄이 서지 않는다.
 var _dis: Dictionary = {}
 ## 이번 판의 풀림 상태(_play가 판마다 새로 만든다)와 설정 하나의 판별 합계(설정마다 비운다).
@@ -175,6 +178,8 @@ func _initialize() -> void:
 				_inout_leave = float(pair[1])
 		elif arg.begins_with("--throw="):
 			_throw_arg = arg.trim_prefix("--throw=")
+		elif arg.begins_with("--time-limit="):
+			_limit_text = arg.trim_prefix("--time-limit=")
 		elif arg == "--nine":
 			nine_only = true
 		elif arg.begins_with("--opponent="):
@@ -208,6 +213,13 @@ func _initialize() -> void:
 		quit(1)
 		return
 	_retreat_pattern = retreat_on == "pattern"
+	if _limit_text != "":
+		if not _limit_text.is_valid_float() or float(_limit_text) < 30.0 or float(_limit_text) > 180.0:
+			print("stat,%s,제한 시간이 30~180초가 아님" % _limit_text)
+			quit(1)
+			return
+		_limit_rules = (load(RULES_PATH) as DuelRules).duplicate() as DuelRules
+		_limit_rules.time_limit = float(_limit_text)
 	if _throw_arg != "":
 		for condition in _conditions:
 			if condition is ThrowUndetectedCondition:
@@ -294,7 +306,7 @@ func _initialize() -> void:
 								for i in runs:
 									summaries.append(_play(with_effects, i + 1, delay, miss, counter, dive, guard_mode, jitter, bite, chase))
 								var merged := Summary.merge(summaries)
-								var tail_tag := _route_tag(route) + _throw_tag()
+								var tail_tag := _route_tag(route) + _throw_tag() + ("" if _limit_text == "" else ",limit=%s" % _limit_text)
 								_print(name_tag, variant[0], label, counter, delay, miss, merged, "새" if effect == "on" else "옛", guard_tag + tail_tag)
 								lines += 1
 								if commission != null:
@@ -320,7 +332,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	var beat := RandomNumberGenerator.new()
 	beat.seed = 2000 + seed_value
 	var core := DuelCore.new()
-	core.setup(load(RULES_PATH), load(WEAPON_PATH), opponent, rng, _conditions, _has_hat)
+	var rules: DuelRules = _limit_rules if _limit_rules != null else (load(RULES_PATH) as DuelRules)
+	core.setup(rules, load(WEAPON_PATH), opponent, rng, _conditions, _has_hat)
 	var guard := func(atk: AttackData, _index: int) -> StringName:
 		if dive == "retreat" and atk.dive:
 			return &"retreat"

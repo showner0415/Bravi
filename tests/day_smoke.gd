@@ -54,8 +54,9 @@ class Driver extends Node:
 
 	## 자체 프레임 상한(--quit-after 6000보다 작게).
 	const MAX_FRAMES := 3000
-	## 결투 한 판을 빨리 흘릴 때의 tick 상한(제한 시간 90초보다 넉넉하게).
-	const MAX_TICKS := 7200
+	## 결투 한 판을 빨리 흘릴 때의 tick 상한 — 제한 시간을 바꿔도 서게 규칙에서 센다(계획 061 결정 1370).
+	static func _max_ticks() -> int:
+		return int(((load(DUEL_RULES_PATH) as DuelRules).time_limit + 30.0) * 60.0)
 	const QUIT_DELAY_MSEC := 300
 
 	## 지나야 하는 씬과 그 씬에서 할 일. {"path", "kind", 그 밖의 인자}. plan()이 만든다.
@@ -768,13 +769,13 @@ class Driver extends Node:
 				core = scene.get("core")
 				bot = Bot.new(core, Bot.first_blood_cfg())
 			var ticks := 0
-			while not core.ended and ticks < MAX_TICKS:
+			while not core.ended and ticks < _max_ticks():
 				scene.call("advance", 1.0 / 60.0)
 				if bot != null:
 					bot.call("update")
 				ticks += 1
 			if not core.ended:
-				_fail("결투가 %d tick 안에 끝나지 않음" % MAX_TICKS)
+				_fail("결투가 %d tick 안에 끝나지 않음" % _max_ticks())
 				return
 			_results_before = day.results.size()
 			_scene_frames = 0
