@@ -13,6 +13,8 @@ const HALF_SCORE := 90
 
 ## 의뢰의 id(get_instance_id) → 그 의뢰에 끼운 WalkScore. 원래 조건은 처음 한 번만 잡고 다시 잡지 않는다.
 static var _installed: Dictionary = {}
+## 고친 일정을 쥐고 있는다 — 자원 캐시는 약한 참조라 놓으면 다음 load가 원래 조건의 새 자원을 읽는다.
+static var _held: DaySchedule
 
 
 ## 점수 손의 조건. 점수는 걷기가 판 앞에 score_now에 적는다. 원래 조건은 original에 그대로 있고 부상의 답만 거기에 묻는다.
@@ -47,6 +49,7 @@ static func install_hand(hand: String, token: StringName) -> int:
 	if token != &"runner":
 		return 0
 	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	_held = schedule
 	for commission in _reachable(schedule):
 		var key := commission.get_instance_id()
 		if not _installed.has(key):
@@ -92,7 +95,8 @@ static func _morning(day_number: int, flags_value: Array, money: int, reputation
 static func _record(reason: int, hit: bool) -> DuelRecord:
 	var rec := DuelRecord.new()
 	if hit:
-		rec.add({"type": DuelRecord.ATTACK, "t": 10.0, "result": DuelTypes.AttackResult.HIT})
+		# 정산 · 결과의 글이 원래 조건으로 부위를 읽는다 — 공격 기록의 칸을 다 채운다(hold_tests의 _atk 꼴).
+		rec.add({"type": DuelRecord.ATTACK, "t": 10.0, "result": DuelTypes.AttackResult.HIT, "part": DuelTypes.Part.TORSO, "lunge": false})
 	rec.ended = true
 	rec.end_reason = reason
 	rec.elapsed = 40.0
