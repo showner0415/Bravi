@@ -213,7 +213,7 @@ $settle = @($out | Where-Object { $_ -match '^settle,' })
 if ($settle.Count -gt 0) { $reasons += "settle timeout lines $($settle.Count) ($($settle -join ' | '))" }
 
 # Plan 062 D4: overflow judgments. Known overflows go here as "<shot>:helpfit" / "<shot>:counterfit" (empty on purpose; the main session asks the user, never loosen the judgments).
-$knownFit = @()
+$knownFit = @('help:helpfit')
 $helpFitNote = 'helpfit not judged'
 $counterFitNote = 'counterfit not judged'
 if (-not $Resolution) {

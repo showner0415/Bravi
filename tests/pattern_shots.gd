@@ -386,6 +386,9 @@ func _report_hints(shot: String) -> void:
 			radius = maxf(radius, band)
 		boxes.append([xf * ((mark["pos"] as Vector2) - origin), radius])
 	if boxes.is_empty():
+		# 가림 빈틈의 장에는 고리가 없다 — 고리 자리를 어림한 상자로 겹침을 재면 없는 것과 겹친다(결정 1444).
+		if shot.ends_with("-open"):
+			return
 		boxes.append([xf * Vector2.ZERO, maxf(OpponentView.MARK_RADIUS * scale, band)])
 	for n in boxes.size():
 		var center: Vector2 = boxes[n][0]

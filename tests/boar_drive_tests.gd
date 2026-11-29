@@ -379,7 +379,7 @@ func _drive_copy(label: String) -> Commission:
 func _ev(part: int, result: int, extra := {}) -> Dictionary:
 	var ev := {
 		"type": DuelRecord.ATTACK, "part": part, "result": result, "direction": DT.Direction.CENTER,
-		"height": DT.Height.HIGH, "distance": DT.Distance.ENGAGED, "pressed_distance": DT.Distance.ENGAGED,
+		"height": DT.Height.HIGH, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE,
 		"opponent_posture": 3, "opponent_state": 0, "rash": false, "posture_gain": 0,
 		"cells": 1, "dodged": false, "lunge": false,
 	}
@@ -446,7 +446,9 @@ func t227_condition_label() -> String:
 		for condition in commission.conditions:
 			if condition is TargetPartCondition and (condition as TargetPartCondition).target_label != "":
 				labelled.append(commission.resource_path.get_file())
-	_expect(errs, labelled == ["boar_drive.tres"] as Array[String], "[④] target_label이 빈 것이 아닌 의뢰가 %s (기대 boar_drive.tres 하나)" % str(labelled))
+	var want_labelled: Array[String] = []
+	want_labelled.append("boar_drive.tres")
+	_expect(errs, labelled == want_labelled, "[④] target_label이 빈 것이 아닌 의뢰가 %s (기대 boar_drive.tres 하나)" % str(labelled))
 	var drive_cond := _drive().conditions[0] as TargetPartCondition
 	_expect(errs, drive_cond != null and drive_cond.target_part == DT.Part.HAT and drive_cond.target_label == "리본", "[④] 몰이 조건이 모자 · '리본'이 아니다")
 	return _ok(errs)
