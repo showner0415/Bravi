@@ -155,6 +155,11 @@ func _never() -> Callable:
 	return func(_core: DuelCore) -> bool: return false
 
 
+## 제한 시간을 바꿔도 서게 규칙에서 센다 — 계획 061 결정 1370.
+func _time_cap() -> float:
+	return (load(RULES_PATH) as DuelRules).time_limit + 10.0
+
+
 func _results(strikes: Array) -> Array[int]:
 	var out: Array[int] = []
 	for ev: Dictionary in strikes:
@@ -1081,7 +1086,7 @@ func t116_new_routes() -> String:
 		var first_lines := _lines(first_run)
 		if first_lines.size() < 5 or first_lines != _lines(second_run):
 			errs.append("%s 마지막 단: 같은 씨앗의 이벤트 줄이 다르다 (%d줄 · %d줄)" % [name_text, first_lines.size(), _lines(second_run).size()])
-		var full := _play(opp.at_tier(opp.tiers.size()).with_opening(1.0), Bot.first_blood_cfg(), _never(), 100.0)
+		var full := _play(opp.at_tier(opp.tiers.size()).with_opening(1.0), Bot.first_blood_cfg(), _never(), _time_cap())
 		if not full.ended or full.record.of_type(DuelRecord.TELL_START).is_empty():
 			errs.append("%s 마지막 단: 봇의 한 판이 끝나지 않았다 (시각 %.1f)" % [name_text, full.time])
 	return _ok(errs)

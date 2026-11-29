@@ -57,7 +57,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T6", "name": "대기·예비 중 공격은 막힘, 공격 중 피격 상황", "fn": _group_test.bind("T6")},
 		{"id": "T7", "name": "간격: 멀리 헛침, 접근, 헛친 뒤 전진", "fn": _group_test.bind("T7")},
 		{"id": "T8", "name": "무너짐과 유효타", "fn": _group_test.bind("T8")},
-		{"id": "T9", "name": "90초 시간 초과", "fn": t9_time_up},
+		{"id": "T9", "name": "제한 시간 초과", "fn": t9_time_up},
 		{"id": "T10", "name": "delta 1/30, 1/60, 1/144에서 같은 결과", "fn": t10_delta_invariance},
 		{"id": "T11", "name": "빈틈 창과 여유 0.1초", "fn": t11_margins},
 		{"id": "T12", "name": "플레이어 상태표", "fn": t12_player_states},

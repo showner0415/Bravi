@@ -26,7 +26,6 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const ECONOMY_PATH := "res://data/economy_rules.tres"
 const REPUTATION_PATH := "res://data/reputation_rules.tres"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
-const DAY_DIR := "res://data/days/"
 const DELTA := 1.0 / 60.0
 const HARD_STOP := 400.0
 const TIP_FLOOR := 70

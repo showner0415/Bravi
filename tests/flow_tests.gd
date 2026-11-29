@@ -12,8 +12,9 @@ const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const SELECT_PATH := "res://scenes/ui/commission_select.tscn"
 const TEMP_DIR := "user://bravi_test_commissions"
 const DELTA := 1.0 / 60.0
-## 한 판이 끝나기를 기다리는 프레임 상한(제한 시간 90초보다 넉넉하게).
-const MAX_FRAMES := 7200
+## 한 판이 끝나기를 기다리는 프레임 상한 — 제한 시간을 바꿔도 서게 규칙에서 센다(계획 061 결정 1370).
+static func _max_frames() -> int:
+	return int(((load("res://data/duel_rules.tres") as DuelRules).time_limit + 30.0) * 60.0)
 
 var _tree: SceneTree
 
@@ -103,7 +104,7 @@ func t22_flow() -> String:
 		_expect(errs, not panel.is_showing(), "[%s] 시작부터 결과 패널이 보임" % commission.client_name)
 		var core: DuelCore = duel.get("core")
 		var frames := 0
-		while not core.ended and frames < MAX_FRAMES:
+		while not core.ended and frames < _max_frames():
 			duel.call("advance", DELTA)
 			frames += 1
 		_expect(errs, core.end_reason == DT.EndReason.PLAYER_DEFEATED, "[%s] 입력 없이 패배로 끝나지 않음" % commission.client_name)
@@ -130,7 +131,7 @@ func t22_flow() -> String:
 			return mid if float(ev["recovery"]) > 0.0 else null
 		var bot: RefCounted = Bot.new(core, {"counter_fn": counter, "finisher": mid})
 		var frames := 0
-		while not core.ended and frames < MAX_FRAMES:
+		while not core.ended and frames < _max_frames():
 			duel.call("advance", DELTA)
 			bot.call("update")
 			frames += 1

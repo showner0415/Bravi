@@ -772,8 +772,8 @@ func _t182_whole(errs: Array[String], boar: OpponentData) -> void:
 	for k in [0, boar.tier_count() - 1]:
 		var cfg := Bot.first_blood_cfg()
 		cfg["meet_fn"] = _start_meet
-		var core: DuelCore = _f._play(boar.at_tier(k), cfg, _f._never(), 150.0)
-		_expect(errs, core.ended, "[라] %d단 판이 150초 안에 끝나지 않았다" % (k + 1))
+		var core: DuelCore = _f._play(boar.at_tier(k), cfg, _f._never(), _f._time_cap())
+		_expect(errs, core.ended, "[라] %d단 판이 제한 시간 안에 끝나지 않았다" % (k + 1))
 	var run: DuelCore = _f._play(boar, _meet_cfg(), _f._never(), 60.0)
 	_expect(errs, _meet_hits(run) >= 1, "[라] 실제 멧돼지 60초에 meet hit가 한 번도 없다")
 

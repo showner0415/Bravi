@@ -17,8 +17,9 @@ const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 
 const DELTA := 1.0 / 60.0
-## 한 판이 끝나기를 기다리는 프레임 상한(제한 시간 90초보다 넉넉하게).
-const MAX_FRAMES := 7200
+## 한 판이 끝나기를 기다리는 프레임 상한 — 제한 시간을 바꿔도 서게 규칙에서 센다(계획 061 결정 1370).
+static func _max_frames() -> int:
+	return int(((load("res://data/duel_rules.tres") as DuelRules).time_limit + 30.0) * 60.0)
 
 var _tree: SceneTree
 var _mouse_pos := Vector2.ZERO
@@ -119,7 +120,7 @@ func _play(commission: Commission, cfg: Variant = null, seed_value := 1) -> Duel
 	if cfg != null:
 		bot = Bot.new(core, cfg)
 	var frames := 0
-	while not core.ended and frames < MAX_FRAMES:
+	while not core.ended and frames < _max_frames():
 		core.tick(DELTA)
 		if bot != null:
 			bot.call("update")
@@ -455,7 +456,7 @@ func t32_duel_day_mode() -> String:
 	# 첫 피 의뢰를 봇으로 끝낸다.
 	var bot: RefCounted = Bot.new(core, _cfg_first_blood_bot())
 	var frames := 0
-	while not core.ended and frames < MAX_FRAMES:
+	while not core.ended and frames < _max_frames():
 		duel.call("advance", DELTA)
 		bot.call("update")
 		frames += 1

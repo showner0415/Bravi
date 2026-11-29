@@ -147,6 +147,11 @@ func _rules() -> DuelRules:
 	return (load(RULES_PATH) as DuelRules).duplicate() as DuelRules
 
 
+## 제한 시간을 바꿔도 서게 규칙에서 센다 — 계획 061 결정 1370.
+func _time_cap() -> float:
+	return (load(RULES_PATH) as DuelRules).time_limit + 10.0
+
+
 ## 0초에 한 걸음 들어가 교전에서 시작한다. 엉킴을 끈 무기라 밀착에서 밀려나는 일이 판을 흔들지 않는다.
 func _play(opp: OpponentData, cfg: Dictionary, stop: Callable, until: float, rules: DuelRules = null) -> DuelCore:
 	var rng := RandomNumberGenerator.new()
@@ -526,7 +531,7 @@ func _t121_runs(errs: Array[String], serafina: OpponentData) -> void:
 	if first_lines.size() < 5 or first_lines != _lines(second_run):
 		errs.append("[마] 마지막 단: 같은 씨앗의 이벤트 줄이 다르다 (%d줄 · %d줄)" % [first_lines.size(), _lines(second_run).size()])
 	for tier in [0, last_tier]:
-		var full := _play(serafina.at_tier(tier).with_opening(1.0), Bot.first_blood_cfg(), _never(), 100.0)
+		var full := _play(serafina.at_tier(tier).with_opening(1.0), Bot.first_blood_cfg(), _never(), _time_cap())
 		if not full.ended or full.record.of_type(DuelRecord.TELL_START).is_empty():
 			errs.append("[바] %d단: 봇의 한 판이 끝나지 않았다 (시각 %.1f)" % [tier + 1, full.time])
 	# 실제 세라피나(1일차의 확률, 들고 막는 봇, 60초): 층층의 예비 동작이 나온다.

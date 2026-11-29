@@ -359,9 +359,9 @@ func _t164_same_seed(errs: Array[String], cor: OpponentData) -> void:
 ## (라)(마) 봇이 1단과 마지막 단을 상대로 한 판을 끝내고, 실제 코르넬리아에서 cover 열쇠가 한 번 이상 선다.
 func _t164_whole(errs: Array[String], cor: OpponentData) -> void:
 	for k in [0, cor.tier_count() - 1]:
-		var core: DuelCore = _f._play(cor.at_tier(k), Bot.first_blood_cfg(), _f._never(), 150.0)
+		var core: DuelCore = _f._play(cor.at_tier(k), Bot.first_blood_cfg(), _f._never(), _f._time_cap())
 		if not core.ended:
-			errs.append("[라] %d단 판이 150초 안에 끝나지 않았다" % (k + 1))
+			errs.append("[라] %d단 판이 제한 시간 안에 끝나지 않았다" % (k + 1))
 	var run: DuelCore = _f._play(cor, {"counter_fn": _last_cell(), "counter_delay": 0.25}, _f._never(), 60.0)
 	var covers := 0
 	for ev in run.record.of_type(DuelRecord.STRIKE):

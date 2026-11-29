@@ -11,7 +11,6 @@ const COMMISSION_DIR := "res://data/commissions"
 const RULES_PATH := "res://data/duel_rules.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
-const DAY_DIR := "res://data/days/"
 const DELTA := 1.0 / 60.0
 const HARD_STOP := 120.0
 const MEET_AFTER := 0.2
