@@ -16,6 +16,7 @@ extends SceneTree
 ## 길(route): --route=hold,late,tight,close,inout 같은 설정을 길마다 한 번씩 돈다(받아치는 조준 안쪽 고리, 안 주면 옛 줄 그대로). 첫 토큰이 바탕이다. hold 정석 / late 물러서 늦게 돌아옴 / tight 물러서 바짝 돌아옴 / close 밀착에 붙어 있기 / inout 들락날락. 준 줄에는 ",route=.."가 붙고 "dist," 줄(late·tight는 "retreat," 줄도)이 서며, 토큰이 둘 이상이면 "versus," 줄이 바탕 대비를 낸다(계획 R06a 결정 1341~1347 · 1356).
 ## 흔들림(step-jitter): --step-jitter=<초> late·tight가 돌아오는 W의 시각에 여섯 칸 차례(난수 아님)로 더하는 어긋남. --retreat-on=all|pattern 물러설 공격(pattern은 걸음 있는 길·큰 공격만). --inout=E,L 들락날락의 들어감·나옴 게이지(기본 0.2,0.8).
 ## 져 주기(throw): --throw=ready|<초> 풀린 뒤에는 막지도 물러서지도 않고 타격 0.25초 앞에 가운데 중단을 눌러 공격 중에 맞는 봇. ready는 의뢰 게이지의 pending이 0이 된 뒤, 숫자는 그 초 뒤(결정 1345). 준 줄에는 ",throw=.."가 붙고 "throw," 줄이 선다.
+## 버릇(계획 R05a): --habit-dive=block|retreat 물러서는 길(late·tight)이 버릇 반응의 뛰어들기에도 물러서는가(기본 block — 로렌초 뿌리는 늘 막는다), --shove=stay|step 밀치기의 예비 동작이 밀착이면 곧바로 한 칸 빠져 받는 손, --habits "habit," 줄(트리거별 반응 수 · 결과 · 반응 뒤 빈틈). 안 주면 줄이 옛 그대로다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
 ## 줄: "stat,<상대>,<9칸|가로만>,<counter>,..." 하나가 설정 하나. 판정이 아니라 견줄 수다(통과 기준은 줄이 다 나오는 것뿐).
 
@@ -82,6 +83,11 @@ var _retreat_pattern := false
 var _inout_enter := 0.2
 var _inout_leave := 0.8
 var _throw_arg := ""
+## 계획 R05a 결정 1493: 새 인자를 안 준 판은 아래 셋이 늘 꺼져 있어 한 줄도 다르게 돌지 않는다.
+var _habit_dive_retreat := false
+var _shove_step := false
+var _habits_on := false
+var _hab: Dictionary = {}
 var _throw_cond: ThrowUndetectedCondition = null
 ## 계획 061 D1: 제한 시간만 바꾼 규칙의 사본(안 주면 null — 판은 load 그대로)과 받은 글자(꼬리표에 그대로 얹는다).
 var _limit_rules: DuelRules = null
@@ -176,6 +182,12 @@ func _initialize() -> void:
 			if pair.size() == 2:
 				_inout_enter = float(pair[0])
 				_inout_leave = float(pair[1])
+		elif arg.begins_with("--habit-dive="):
+			_habit_dive_retreat = arg.trim_prefix("--habit-dive=") == "retreat"
+		elif arg.begins_with("--shove="):
+			_shove_step = arg.trim_prefix("--shove=") == "step"
+		elif arg == "--habits":
+			_habits_on = true
 		elif arg.begins_with("--throw="):
 			_throw_arg = arg.trim_prefix("--throw=")
 		elif arg.begins_with("--time-limit="):
@@ -274,6 +286,10 @@ func _initialize() -> void:
 				guard_tag += ",meet=%s,mjit=%.2f" % [_meet_mode, _meet_jitter]
 			if _meet_follow:
 				guard_tag += ",mfollow"
+			if _habit_dive_retreat:
+				guard_tag += ",habit-dive=retreat"
+			if _shove_step:
+				guard_tag += ",shove=step"
 			var variants: Array = [["9칸", opponent]] if DuelHud.uses_heights(opponent) else []
 			if not nine_only or variants.is_empty():
 				variants.append(["가로만", opponent.flat()])
@@ -302,6 +318,7 @@ func _initialize() -> void:
 								_hold_early_sum = 0
 								_dis = {}
 								_acc = _new_acc()
+								_hab = _new_hab()
 								_throw_rows.clear()
 								for i in runs:
 									summaries.append(_play(with_effects, i + 1, delay, miss, counter, dive, guard_mode, jitter, bite, chase))
@@ -315,6 +332,8 @@ func _initialize() -> void:
 									_print_hold(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_disarm(name_tag, variant[0], label, comm_tag + tail_tag)
 								_print_route_lines(name_tag, variant[0], label, guard_tag + tail_tag, runs)
+								if _habits_on:
+									_print_habits(name_tag, variant[0], label, guard_tag + tail_tag, runs)
 								if route != "":
 									versus_rows.append(_versus_row(route, runs, merged))
 							_print_versus(name_tag, variant[0], label, counter, guard_tag + _throw_tag(), versus_rows)
@@ -420,6 +439,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 			return at
 	if _meet_follow:
 		cfg["meet_follow"] = true
+	if _shove_step:
+		cfg["shove_step"] = true
 	if _route != "" or _throw_arg != "":
 		_apply_route(cfg, core, guard, aim, delay, dive)
 	var bot := Bot.new(core, cfg)
@@ -430,6 +451,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	_tally_parts(core.record)
 	_tally_hold(core.record)
 	_tally_disarm(core)
+	if _habits_on:
+		_tally_habits(core.record)
 	if _route != "":
 		_tally_route(core.record)
 	if _throw_arg != "" and _throw_cond != null:
@@ -744,7 +767,7 @@ func _apply_route(cfg: Dictionary, core: DuelCore, guard: Callable, aim: Callabl
 			var cycle: Array[int] = [0]
 			cfg["guard_fn"] = _route_guard.bind(core, guard)
 			cfg["return_fn"] = _route_return.bind(core, cycle, delay)
-			cfg["whiff_fn"] = _route_whiff.bind(aim, dive == "retreat")
+			cfg["whiff_fn"] = _route_whiff.bind(aim, dive == "retreat", core)
 		"close":
 			cfg["in_out"] = {"enter": 1.0, "leave": 2.0}
 		"inout":
@@ -756,7 +779,7 @@ func _apply_route(cfg: Dictionary, core: DuelCore, guard: Callable, aim: Callabl
 
 ## 교전에서 시작한 예비 동작은 막기를 떼고 물러선다. 뛰어들기 뿌리는 --dive대로다(결정 1342).
 func _route_guard(atk: AttackData, index: int, core: DuelCore, base: Callable) -> StringName:
-	if core.distance == DT.Distance.ENGAGE and not atk.dive:
+	if core.distance == DT.Distance.ENGAGE and (not atk.dive or (_habit_dive_retreat and _is_habit_response(core.opponent_data, atk))):
 		if not _retreat_pattern or not atk.chain.is_empty() or atk.is_big:
 			return &"retreat"
 	return base.call(atk, index)
@@ -777,8 +800,8 @@ func _route_return(ev: Dictionary, core: DuelCore, cycle: Array[int], delay: flo
 
 
 ## 헛친 빈틈의 받아치기 조준은 -Counter의 조준 그대로다. 뛰어들기를 --dive=retreat로 받을 때만 옛 봇의 가운데 중단이다.
-func _route_whiff(ev: Dictionary, aim: Callable, dive_retreat: bool) -> Variant:
-	if dive_retreat and (ev["attack"] as AttackData).dive:
+func _route_whiff(ev: Dictionary, aim: Callable, dive_retreat: bool, core: DuelCore = null) -> Variant:
+	if (dive_retreat or (_habit_dive_retreat and _is_habit_response(core.opponent_data, ev["attack"]))) and (ev["attack"] as AttackData).dive:
 		return [DT.Direction.CENTER, DT.Height.MID] if float(ev["recovery"]) > 0.0 else null
 	return aim.call(ev)
 
@@ -1126,3 +1149,79 @@ func _ratio(a: float, b: float) -> float:
 	if b > 0.0:
 		return a / b
 	return 0.0 if a <= 0.0 else 99.0
+
+
+# ================================================================ 계획 R05a: 버릇 줄 (결정 1493)
+
+## 이 공격이 상대 데이터의 어느 버릇의 반응인가(같은 자원이다 — at_tier · fit이 얕은 사본이라 habits의 원소는 그대로다).
+func _is_habit_response(opponent: OpponentData, atk: AttackData) -> bool:
+	for habit: HabitData in opponent.habits:
+		if habit != null and habit.response == atk:
+			return true
+	return false
+
+
+func _new_hab() -> Dictionary:
+	return {
+		"runs": 0, "whiffed": 0, "close": 0, "blocked": 0,
+		"block": 0, "parry": 0, "whiff": 0, "shoved": 0, "stepped": 0, "hit": 0,
+		"gaps": 0, "touched": 0,
+	}
+
+
+## 한 판의 버릇 반응을 센다: 트리거별 수, 반응의 결과, 반응 뒤 빈틈과 그 빈틈에 닿은 내 공격.
+func _tally_habits(record: DuelRecord) -> void:
+	_hab["runs"] += 1
+	var reaction := ""
+	var shove_root := false
+	var gap: Dictionary = {}
+	for ev in record.events:
+		match ev["type"]:
+			DuelRecord.TELL_START:
+				_close_hab_gap(gap)
+				gap = {}
+				reaction = ""
+				if ev.has("habit"):
+					reaction = String(ev["habit"])
+				elif ev["is_habit"]:
+					reaction = "blocked"
+				if reaction != "":
+					_hab[reaction] += 1
+					shove_root = (ev["attack"] as AttackData).shove
+			DuelRecord.STRIKE:
+				if reaction != "" and float(ev.get("next_strike", -1.0)) < 0.0:
+					var result := int(ev["result"])
+					if ev.get("shove", false):
+						_hab["shoved"] += 1
+					elif result == DT.StrikeResult.BLOCKED and shove_root:
+						_hab["stepped"] += 1
+					elif result == DT.StrikeResult.BLOCKED:
+						_hab["block"] += 1
+					elif result == DT.StrikeResult.PARRIED:
+						_hab["parry"] += 1
+					elif result == DT.StrikeResult.WHIFF:
+						_hab["whiff"] += 1
+					else:
+						_hab["hit"] += 1
+					if float(ev["recovery"]) > 0.0:
+						_hab["gaps"] += 1
+						gap = {"end": float(ev["recovery_end"]), "touched": false}
+					reaction = ""
+			DuelRecord.ATTACK:
+				if not gap.is_empty() and (ev["result"] == DT.AttackResult.GRAZE or ev["result"] == DT.AttackResult.HIT) \
+						and float(ev["t"]) <= float(gap["end"]) + 0.0001:
+					gap["touched"] = true
+	_close_hab_gap(gap)
+
+
+func _close_hab_gap(gap: Dictionary) -> void:
+	if not gap.is_empty() and gap["touched"]:
+		_hab["touched"] += 1
+
+
+func _print_habits(name: String, kind: String, opening: String, tag: String, runs: int) -> void:
+	var n := float(maxi(runs, 1))
+	print("habit,%s,%s,opening=%s%s | 반응 판당 헛치게 함 %.2f · 붙어 있음 %.2f · 연속 막힘 %.2f | 결과 판당 막힘 %.2f · 패리 %.2f · 헛침 %.2f · 밀쳐짐 %.2f · 빠져서 받음 %.2f · 맞음 %.2f | 반응 뒤 빈틈 판당 %.2f · 그 빈틈에 닿음 %.2f" % [
+		name, kind, opening, tag, _hab["whiffed"] / n, _hab["close"] / n, _hab["blocked"] / n,
+		_hab["block"] / n, _hab["parry"] / n, _hab["whiff"] / n, _hab["shoved"] / n, _hab["stepped"] / n, _hab["hit"] / n,
+		_hab["gaps"] / n, _hab["touched"] / n])

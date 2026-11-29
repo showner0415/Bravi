@@ -86,6 +86,8 @@ var attack_meet: int = MEET_NONE
 var step_target: int = Dist.FAR
 ## 지금의 이동이 엉킴으로 밀려나는 것인가(스스로 움직이는 이동이면 거짓).
 var shoved := false
+## 밀려나는 이동의 까닭: "bind"(엉킴) / "shove"(밀치기, 계획 R05a). 걸음 끝의 DISTANCE by가 된다.
+var shove_by := "bind"
 
 # --- 엉킴 (무기의 close_bind_time이 0 이하면 전부 쓰이지 않는다) ---
 # 게이지(0~1)는 값과 그 값을 잰 시각으로 가진다. 매 tick 더하지 않는다(delta에 따라 달라지지 않게).
@@ -460,6 +462,9 @@ func _on_opponent_state_end() -> void:
 					# heights는 사본이다: 기록이 이벤트를 그대로 들고 있어 뇌의 배열을 실으면 뒤에 값이 바뀐다(결정 392).
 					"height": brain.current_height(), "heights": brain.strike_heights.duplicate(),
 				}
+				# 새 트리거의 반응에만 붙인다(공통 버릇의 줄은 그대로. 결정 1488).
+				if brain.current_habit_key != &"":
+					tell["habit"] = brain.current_habit_key
 				# 효과 칸은 일어났을 때만 더한다(옛 규칙의 이벤트 줄이 그대로이게. 계획 R02 D7).
 				if brain.pattern_slowed:
 					tell["slowed"] = true
@@ -522,7 +527,10 @@ func _resolve_strike() -> void:
 			result = SR.GRAZE
 		else:
 			result = SR.HIT
-	var recovery := brain.resolve_strike(time, result, braced)
+	# 밀치기: 밀착에서 막히거나 패리되면 빈틈 없이 밀어낸다. 교전이면 보통 타격이다(결정 1486).
+	var shove: bool = (brain.pattern_root if brain.pattern_root != null else atk).shove \
+			and distance == Dist.CLOSE and (result == SR.BLOCKED or result == SR.PARRIED)
+	var recovery := brain.resolve_strike(time, result, braced, shove)
 	# 걸음이 남아 상대가 TELL에 머물면 패턴이 이어진다(결정 371·376).
 	var chained := brain.state == OpS.TELL
 	if brain.last_closed or brain.last_bitten:
@@ -540,11 +548,15 @@ func _resolve_strike() -> void:
 		strike["leg_time"] = brain.last_leg_time
 	if brain.last_bitten:
 		strike["bitten"] = true
+	if shove:
+		strike["shove"] = true
 	if not chained and not cover.is_empty() and brain.state == OpS.RECOVERY:
 		covered_at = time
 		covered_dirs = cover.duplicate()
 		strike["cover"] = covered_dirs.duplicate()
 	_emit(DuelRecord.STRIKE, strike)
+	if shove:
+		_shove_player("shove")
 	if chained:
 		_emit(DuelRecord.PATTERN_STEP, {
 			"attack": brain.current_attack, "root": brain.pattern_root, "index": brain.step_index,
@@ -643,7 +655,7 @@ func _on_player_state_end() -> void:
 			_to_ready()
 		PlS.STEPPING:
 			# 간격 값은 이동이 끝나는 시각에 바뀐다(엉킴으로 밀려나는 이동도 같다).
-			var by := "bind" if shoved else "player"
+			var by := shove_by if shoved else "player"
 			shoved = false
 			_set_distance(step_target, by)
 			_to_ready()
@@ -792,17 +804,27 @@ func _on_bind_full() -> void:
 	# 밀착에서는 더 전진할 수 없으므로, 밀착에서의 이동은 물러나는 이동이다.
 	if player_state == PlS.STEPPING:
 		return
-	# 하던 것(막기, 공격 예비, 공격 회수)이 끊긴다. 예비 중이던 공격은 판정 없이 사라진다.
-	# 내 자세와 상대의 상태·타이머·자세는 건드리지 않는다.
+	_shove_player("bind")
+
+
+## 플레이어를 교전으로 밀어낸다(엉킴 · 밀치기가 함께 쓴다. 계획 R05a).
+## 하던 것(막기, 공격 예비, 공격 회수)이 끊긴다. 예비 중이던 공격은 판정 없이 사라진다.
+## 내 자세와 상대의 상태·타이머·자세는 건드리지 않는다.
+func _shove_player(by: String) -> void:
 	var cancelled := player_state == PlS.WINDUP
 	if player_state == PlS.GUARD:
 		_leave_guard(time)
 	step_target = Dist.ENGAGE
 	shoved = true
+	shove_by = by
 	player_state = PlS.STEPPING
 	player_state_start = time
 	player_state_end = time + maxf(weapon.close_shove_time, 0.0)
-	_emit(DuelRecord.SHOVE, {"end_time": player_state_end, "cancelled_attack": cancelled})
+	var ev := {"end_time": player_state_end, "cancelled_attack": cancelled}
+	# 엉킴의 줄은 지금 꼴 그대로(by 없음).
+	if by != "bind":
+		ev["by"] = by
+	_emit(DuelRecord.SHOVE, ev)
 
 
 # ---------------------------------------------------------------- 종료와 이벤트

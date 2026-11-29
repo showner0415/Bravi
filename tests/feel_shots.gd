@@ -2,6 +2,7 @@ extends Node
 ## 타격감 찍기(계획 H03 작업 1-아). 물리를 끄고 advance로 걸으며 내 공격의 순간을 찍는다. 묶음: A 내 공격의 걸음, B 9칸의 접촉, C 결과별·못 미침, D 맞은 포즈(상대 여덟), E 상대의 타격(다가옴·붙들기), F 얹는 것(비네트·불꽃·닿은 표시·잔상·자세 칸).
 ## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
 ## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
+## 묶음 I(계획 R05a, 5장): I1 세라피나의 파고드는 찌르기 예비 동작 가운데 · I2 굴리엘모의 밀치기 예비 동작 가운데(밀착) · I3 밀쳐진 순간 뒤 0.2초 · I4 빠져서 받은 빈틈 · I5 굴리엘모의 큰 베기 예비 동작 가운데(밀착, I2와 실루엣을 견준다). 데이터(두 상대의 둘째 버릇)가 있어야 서므로 -Group I로만 돈다(기본 목록에 없다).
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
@@ -72,6 +73,11 @@ func _want(group: String) -> bool:
 	return _groups.is_empty() or _groups.has(group)
 
 
+## 묶음 I는 그룹을 안 주면 돌지 않는다(옛 줄이 한 줄도 다르게 돌게. 계획 R05a 결정 1501).
+func _want_i() -> bool:
+	return _groups.has("I")
+
+
 func _want_g(sub: String) -> bool:
 	return _groups.is_empty() or _groups.has("G") or _groups.has(sub)
 
@@ -134,6 +140,10 @@ func _build_plan() -> void:
 	if _want("H"):
 		for spec: Array in [["hint", "H1-hint"], ["loosen", "H2-loosen"], ["flight25", "H3-flight-025"], ["flight60", "H4-flight-060"]]:
 			_plan.append({"group": "H", "kind": "h", "name": spec[1], "which": spec[0]})
+	if _want_i():
+		for spec: Array in [["I1-serafina-dive", "opponent_04", "dive"], ["I2-guglielmo-shove", "opponent_07", "shove"], ["I3-guglielmo-shoved", "opponent_07", "shoved"],
+				["I4-guglielmo-stepped", "opponent_07", "stepped"], ["I5-guglielmo-big", "opponent_07", "big"]]:
+			_plan.append({"group": "I", "kind": "i", "name": spec[0], "stem": spec[1], "which": spec[2]})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -181,6 +191,9 @@ func _pose(item: Dictionary) -> void:
 		return
 	if item.get("kind") == "strip":
 		_run_strip(item)
+		return
+	if item.get("kind") == "i":
+		_pose_i(item)
 		return
 	if item.has("kind"):
 		_pose_body(item)
@@ -399,11 +412,17 @@ func _find_attack(opponent: OpponentData, which: String) -> AttackData:
 			"dive":
 				if atk.dive:
 					return atk
+			"shove":
+				if atk.shove:
+					return atk
 	# 큰 베기는 공격 목록이 아니라 버릇의 응답에 있다(바르톨로 1단).
 	if which == "big":
 		for habit in opponent.habits:
 			if habit.response != null and habit.response.is_big and habit.response.chain.is_empty():
 				return habit.response
+	# 둘째 버릇의 반응(파고드는 찌르기 · 밀치기)도 찾는다(계획 R05a).
+	if which == "dive" or which == "shove":
+		return _find_reaction(opponent, which)
 	return null
 
 
@@ -1218,3 +1237,107 @@ func _pose_h_flight(item: Dictionary, frames: int) -> void:
 		ok = ok and not has_fly
 	item["ok"] = ok
 	item["line"] = "groups=%d/%d,sword=%d,fly=%d,dy=%.1f,dx=%.1f,alpha=%.2f" % [shown, groups.size(), int(sword.visible), int(has_fly), dy, dx, alpha]
+
+
+# ================================================================ I: 버릇의 반응 (계획 R05a 결정 1501)
+
+const I_FLOOR_LEAN := 8.0
+const I_FLOOR_ARM := 25.0
+const I_FLOOR_TORSO := 12.0
+
+
+## 새 트리거의 버릇 가운데 which(dive · shove)인 반응. 없으면 null.
+func _find_reaction(opponent: OpponentData, which: String) -> AttackData:
+	for habit: HabitData in opponent.habits:
+		if habit == null or habit.response == null or habit.trigger == HabitData.Trigger.BLOCKED_STREAK:
+			continue
+		if (which == "dive" and habit.response.dive) or (which == "shove" and habit.response.shove):
+			return habit.response
+	return null
+
+
+func _i_height(atk: AttackData) -> int:
+	return atk.heights[0] if not atk.heights.is_empty() else -1
+
+
+## 예비 동작의 한 장면(진행 p)을 세우고 몸의 수와 읽기 층의 자리 차(p=0과 견줌), 글을 잰다.
+func _i_tell(core: DuelCore, opp: OpponentView, atk: AttackData, distance: int, p: float) -> Dictionary:
+	core.brain.pattern_root = atk
+	var heights: Array[int] = [_i_height(atk)]
+	core.brain.strike_heights = heights
+	_frame(core, States.put(core, DT.OpponentState.TELL, atk, 0.0, distance))
+	var labels := _label_points(opp)
+	_frame(core, States.put(core, DT.OpponentState.TELL, atk, p, distance))
+	var texts := OpponentView.tell_texts(core, distance == DT.Distance.CLOSE)
+	return {
+		"lean": (opp.get_node(^"Torso") as Node2D).rotation_degrees, "arm": (opp.get_node(^"Torso/Arm") as Node2D).rotation_degrees,
+		"torso": (opp.get_node(^"Torso") as Node2D).global_position, "diff": _label_diff(labels, _label_points(opp)),
+		"title": texts[0], "hint": texts[1] if texts.size() > 1 else "",
+	}
+
+
+func _pose_i(item: Dictionary) -> void:
+	var core := _make_body_node(item["stem"])
+	var opp := _node.get("_opponent_view") as OpponentView
+	var which: String = item["which"]
+	if which == "dive" or which == "shove":
+		var atk := _find_reaction(core.opponent_data, which)
+		if atk == null:
+			item["ok"] = false
+			item["line"] = "NO REACTION (the opponent has no %s habit)" % which
+			return
+		var distance := DT.Distance.CLOSE if which == "shove" else DT.Distance.ENGAGE
+		var m := _i_tell(core, opp, atk, distance, 0.5)
+		item["ok"] = m["diff"] <= 0.01 and String(m["hint"]) != ""
+		item["line"] = "name=%s,lean=%.1f,arm=%.1f,torso=%.1f/%.1f,label_diff=%.3f,hint=%s" % [m["title"], m["lean"], m["arm"], m["torso"].x, m["torso"].y, m["diff"], m["hint"]]
+		return
+	if which == "big":
+		var shove := _find_reaction(core.opponent_data, "shove")
+		var big := _find_attack(core.opponent_data, "big")
+		if shove == null or big == null:
+			item["ok"] = false
+			item["line"] = "NO REACTION (shove %s, big %s)" % [shove != null, big != null]
+			return
+		var a := _i_tell(core, opp, shove, DT.Distance.CLOSE, 0.5)
+		var b := _i_tell(core, opp, big, DT.Distance.CLOSE, 0.5)
+		var dlean := absf(float(a["lean"]) - float(b["lean"]))
+		var darm := absf(float(a["arm"]) - float(b["arm"]))
+		var dtorso: float = (a["torso"] as Vector2).distance_to(b["torso"])
+		var over := int(dlean >= I_FLOOR_LEAN) + int(darm >= I_FLOOR_ARM) + int(dtorso >= I_FLOOR_TORSO)
+		item["ok"] = over >= 2 and b["diff"] <= 0.01
+		item["line"] = "lean=%.1f,arm=%.1f,torso=%.1f/%.1f,dlean=%.1f,darm=%.1f,dtorso=%.1f,over=%d,label_diff=%.3f" % [b["lean"], b["arm"], b["torso"].x, b["torso"].y, dlean, darm, dtorso, over, b["diff"]]
+		return
+	var atk := _find_reaction(core.opponent_data, "shove")
+	if atk == null:
+		item["ok"] = false
+		item["line"] = "NO REACTION (the opponent has no shove habit)"
+		return
+	# 실제 코어로 걷는다: 밀착(shoved)이면 막은 채 밀려나고, 한 칸 빠진 교전(stepped)이면 보통 타격으로 막힌다.
+	var from_close := which == "shoved"
+	core.brain.pattern_root = atk
+	var heights: Array[int] = [_i_height(atk)]
+	core.brain.strike_heights = heights
+	States.put(core, DT.OpponentState.TELL, atk, 0.97, DT.Distance.CLOSE if from_close else DT.Distance.ENGAGE)
+	core.set_aim(DT.Direction.CENTER, maxi(_i_height(atk), DT.Height.MID))
+	core.set_guard(true)
+	var guard := 0
+	while core.record.of_type(DuelRecord.STRIKE).is_empty() and guard < 240:
+		_node.call("advance", DELTA)
+		guard += 1
+	if from_close:
+		for i in 12:
+			_node.call("advance", DELTA)
+	var strikes := core.record.of_type(DuelRecord.STRIKE)
+	var shoves := core.record.of_type(DuelRecord.SHOVE)
+	if strikes.is_empty():
+		item["ok"] = false
+		item["line"] = "NO STRIKE"
+		return
+	var strike: Dictionary = strikes[0]
+	var shoved: bool = strike.get("shove", false)
+	var recovery := float(strike["recovery"])
+	if from_close:
+		item["ok"] = shoved and is_zero_approx(recovery) and shoves.size() == 1 and String(shoves[0].get("by", "")) == "shove" and core.is_shoved()
+	else:
+		item["ok"] = not shoved and recovery > 0.0 and shoves.is_empty()
+	item["line"] = "shove=%d,recovery=%.2f,result=%d,shoves=%d,by=%s,is_shoved=%d" % [int(shoved), recovery, int(strike["result"]), shoves.size(), String(shoves[0].get("by", "")) if not shoves.is_empty() else "-", int(core.is_shoved())]

@@ -19,6 +19,11 @@ var blocked_streak := 0
 var current_attack: AttackData = null
 ## 지금 공격이 버릇 반응으로 나온 것인가.
 var current_is_habit := false
+## 지금 반응을 낸 버릇의 트리거 이름(&"whiffed" / &"close"). 공통 버릇이거나 반응이 아니면 빈 값이다(결정 1488).
+var current_habit_key := &""
+## 물러서 헛친 타격의 쌓임과 밀착 예비 동작의 쌓임. 연속이 아니고 그 버릇의 반응이 나가면 0, 무너짐에는 남는다(결정 1482).
+var whiff_count := 0
+var close_tells := 0
 ## 지금 패턴의 뿌리(가방에서 꺼낸 공격). 단발이면 current_attack과 같고, 공격 중이 아니면 null이다(결정 370).
 var pattern_root: AttackData = null
 ## 지금이 패턴의 몇째 타격인가. 0이 뿌리의 타격이다.
@@ -100,7 +105,7 @@ func hold_idle() -> void:
 
 ## 다음 공격을 고르고 예비 동작을 시작한다.
 func start_tell(now: float, is_close: bool) -> void:
-	_choose_attack()
+	_choose_attack(is_close)
 	# 변주: 바탕(0)과 변주들 가운데 하나. 변주가 없으면 난수를 부르지 않는다(하루 데이터의 난수 차례가 그대로다. 결정 383).
 	if not current_attack.variants.is_empty():
 		var pick := rng.randi_range(0, current_attack.variants.size())
@@ -147,7 +152,8 @@ func pass_feint(now: float, bitten: bool) -> void:
 
 ## 타격 결과를 받아 회수(또는 대기)로 넘어간다. 회수 시간을 돌려준다.
 ## braced: 막혔지만 버티기였다(표시된 공격을 들고만 있던 막기로 받음). 막힘으로 세되 빈틈이 없다.
-func resolve_strike(now: float, result: int, braced := false) -> float:
+## shoved_off: 밀치기가 밀착에서 막힘·패리를 받아 플레이어를 밀어냈다. 둘 다 회수 0이라 확률 · 다리 덤 · 안 열림 셈에 들지 않는다(결정 1486).
+func resolve_strike(now: float, result: int, braced := false, shoved_off := false) -> float:
 	last_closed = false
 	last_bitten = false
 	last_leg_bonus = &""
@@ -156,7 +162,7 @@ func resolve_strike(now: float, result: int, braced := false) -> float:
 	var root := pattern_root if pattern_root != null else current_attack
 	# 막힌 타격 뒤에 걸음이 남았으면 빈틈 없이 다음 타격으로 간다. 패리도 중간에서는 패턴을 끊지 않는다(결정 371).
 	# 버틴 첫 타격은 단발처럼 패턴을 끝낸다(버티기의 대가가 사라지지 않게).
-	if (result == R.BLOCKED or result == R.PARRIED) and not braced and step_index < root.chain.size():
+	if (result == R.BLOCKED or result == R.PARRIED) and not braced and not shoved_off and step_index < root.chain.size():
 		current_attack = root.chain[step_index] as AttackData
 		step_index += 1
 		tell_duration = _step_tell(current_attack)
@@ -167,11 +173,14 @@ func resolve_strike(now: float, result: int, braced := false) -> float:
 	match result:
 		R.WHIFF:
 			recovery = root.recovery_time * data.whiff_recovery_multiplier
+			# 뛰어들기 뿌리와 버릇 반응의 헛침은 세지 않는다(결정 1342 · 1482).
+			if not root.dive and not current_is_habit:
+				whiff_count += 1
 		R.BLOCKED:
-			recovery = 0.0 if braced else root.recovery_time
+			recovery = 0.0 if (braced or shoved_off) else root.recovery_time
 			_count_blocked()
 		R.PARRIED:
-			recovery = root.recovery_time + data.parried_recovery_bonus
+			recovery = 0.0 if shoved_off else root.recovery_time + data.parried_recovery_bonus
 			_count_blocked()
 		_:
 			# 플레이어에게 닿은 공격 뒤에는 빈틈이 없고, 연속 막힘도 끊긴다.
@@ -347,14 +356,38 @@ func _count_blocked() -> void:
 		blocked_streak += 1
 
 
-func _choose_attack() -> void:
+func _choose_attack(is_close := false) -> void:
+	# 붙어 있음은 반응을 고르기 전에 센다: "앞서 N번"이라 이번 예비 동작은 셈에 들지 않는다(결정 1482).
+	var prior_close := close_tells
+	if is_close:
+		close_tells += 1
+	current_habit_key = &""
 	for habit in data.habits:
-		if habit.trigger == HabitData.Trigger.BLOCKED_STREAK and habit.response != null \
-				and blocked_streak >= habit.count:
-			blocked_streak = 0
-			current_attack = habit.response
-			current_is_habit = true
-			return
+		if habit.response == null:
+			continue
+		match habit.trigger:
+			HabitData.Trigger.BLOCKED_STREAK:
+				if blocked_streak >= habit.count:
+					blocked_streak = 0
+				else:
+					continue
+			HabitData.Trigger.WHIFFED:
+				if whiff_count >= habit.count:
+					whiff_count = 0
+					current_habit_key = &"whiffed"
+				else:
+					continue
+			HabitData.Trigger.CLOSE_TELLS:
+				if is_close and prior_close >= habit.count:
+					close_tells = 0
+					current_habit_key = &"close"
+				else:
+					continue
+			_:
+				continue
+		current_attack = habit.response
+		current_is_habit = true
+		return
 	current_is_habit = false
 	# 공격 가방을 쓰면 가방에서 한 장 꺼낸다. 가방을 못 채우는 데이터면 아래의 독립 추첨으로 간다.
 	if data.attack_bag_sets > 0:

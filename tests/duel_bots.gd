@@ -59,6 +59,7 @@ extends RefCounted
 ##       이 길의 헛침 뒤에는 걸음을 더 예약하지 않고, 돌아온 뒤 상대가 회수가 아니면 받아치기를 누르지 않는다. 칸이 없으면 부르지도 않는다(계획 R06a 결정 1343).
 ##   throw_fn(ev: Dictionary) -> Variant — TELL_START와 PATTERN_STEP마다 부른다. 코어 시각이 오면 그 타격은 막지도 물러서지도 않고 그 시각에 가운데 중단을 눌러 공격 중에 맞는다.
 ##       null이면 그 타격은 guard_fn대로 한다. 칸이 없으면 부르지도 않는다(계획 R06a 결정 1345).
+##   shove_step: bool — 밀치기(attack.shove)의 예비 동작이 밀착에서 시작하면 막기를 풀고 곧바로 S로 한 칸 빠진 뒤 다시 막아 그 타격을 받는다. 없으면 부르지도 않는다(계획 R05a 결정 1493).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 
@@ -93,6 +94,8 @@ var _return_attack := false
 ## 져 주는 봇이 가운데 중단을 누를 시각(결정 1345). _meet_at처럼 따로 둔다.
 var _throw_at := INF
 var _pending_steps: Array[int] = []
+## shove_step: 빠지는 걸음을 누른 뒤 막기를 다시 누를 차례인가. 칸이 없는 판은 늘 거짓이다.
+var _guard_after_step := false
 var _pending_attack: Variant = null
 ## 선공 쓰기: 물러나는 중인가(멀리에 닿으면 런지를 누른다), 물러나기 전에 막기를 누르고 있었는가.
 var _lunge_armed := false
@@ -166,6 +169,9 @@ func update() -> void:
 	if not _pending_steps.is_empty():
 		if ready:
 			core.step(_pending_steps.pop_front())
+			if _guard_after_step:
+				_guard_after_step = false
+				core.set_guard(true)
 		return
 	if _lunge_armed:
 		if not ready:
@@ -288,6 +294,11 @@ func _on_tell(ev: Dictionary) -> void:
 				_arm_return(atk, ev)
 		_:
 			core.set_guard(false)
+
+	if cfg.has("shove_step") and atk.shove and core.distance == DT.Distance.CLOSE and _pending_steps.is_empty():
+		core.set_guard(false)
+		_pending_steps = [-1]
+		_guard_after_step = true
 
 	if cfg.has("attack_before_strike"):
 		var abs_cfg: Dictionary = cfg["attack_before_strike"]
@@ -435,7 +446,9 @@ func _on_strike(ev: Dictionary) -> void:
 	if result == DT.StrikeResult.BLOCKED or result == DT.StrikeResult.PARRIED:
 		# 빈틈이 없는 타격을 막았다: 상대는 대기로 돌아갔다. 들어가거나 나올 기회다.
 		if is_zero_approx(float(ev["recovery"])):
-			_in_out()
+			# 밀쳐진 순간은 걸음 중에도 간격 값이 아직 밀착이라 들락날락이 한 걸음을 더 예약한다. 새 열쇠로만 거른다(결정 1493).
+			if not ev.get("shove", false):
+				_in_out()
 			_lunge_retreat()
 		if not cfg.has("counter_fn"):
 			return

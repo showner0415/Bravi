@@ -591,6 +591,24 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 	# 막는 법은 4줄 한도다. 긴 맞받음 줄이 넘치게 하면 짧은 꼴을 쓴다(결정 1016).
 	if meet_at >= 0 and help_lines("\n".join(lines)) > HELP_LINES:
 		lines[meet_at] = DuelHud.HELP_MEET_SHORT
+	# 새 트리거의 버릇 줄은 4줄 안에 들 때만 선다(긴 꼴 → 짧은 꼴 → 뺌). 한도와 다른 줄은 고치지 않는다(결정 1492).
+	var habit_long: Array[String] = []
+	var habit_short: Array[String] = []
+	if opponent != null:
+		for habit: HabitData in opponent.habits:
+			if habit == null or habit.response == null or habit.trigger == HabitData.Trigger.BLOCKED_STREAK:
+				continue
+			habit_short.append("버릇 — %s" % habit.response.attack_name)
+			habit_long.append("버릇 — %s" % habit.description if habit.description != "" else habit_short[-1])
+	if not habit_long.is_empty():
+		var with_long: Array[String] = lines.duplicate()
+		with_long.append_array(habit_long)
+		var with_short: Array[String] = lines.duplicate()
+		with_short.append_array(habit_short)
+		if help_lines("\n".join(with_long)) <= HELP_LINES:
+			lines = with_long
+		elif help_lines("\n".join(with_short)) <= HELP_LINES:
+			lines = with_short
 	return "\n".join(lines)
 
 

@@ -861,6 +861,8 @@ func _describe(ev: Dictionary) -> String:
 				DT.AttackResult.HIT:
 					return "유효타! — %s" % part
 		DuelRecord.SHOVE:
+			if ev.get("by", "") == "shove":
+				return "밀쳐졌다 — 그동안 막을 수 없다"
 			return "칼이 엉켜 밀려났다 — 그동안 막을 수 없다"
 		DuelRecord.STAGGER_START:
 			return "상대가 무너졌다!"

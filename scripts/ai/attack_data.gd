@@ -73,3 +73,7 @@ extends Resource
 @export var mark_shape: StringName = &""
 ## 예비 동작 동안 귀띔 자리에 뜨는 글(뿌리의 값을 쓴다). 빈 값이면 없다(결정 633).
 @export var tell_hint := ""
+
+@export_group("밀치기 (계획 R05a)")
+## 길(뿌리)에 거는 칸, 단발만: 밀착에서 막히거나 패리되면 빈틈 없이 플레이어를 엉킴처럼 교전으로 밀어낸다. 교전에서는 보통 타격이다(결정 1486).
+@export var shove := false

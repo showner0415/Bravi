@@ -29,6 +29,9 @@ const EPS := 1e-6
 const MIN_GAP := 0.55
 const MAX_STRIKES := 4
 const MAX_LENGTH := 3.5
+## 버릇 반응의 바닥(계획 R05a): 물러서거나 빠질 여유(맞받음의 창과 같은 0.5초)와 큰 공격의 색.
+const REACTION_FLOOR := 0.5
+const BIG_CUT_COLOR := Color(1, 0.5, 0.1)
 ## 단마다 정한 날(결정 583). 코드의 tier_for_day와 따로 손으로 적어 견준다.
 const FROM_DAYS := {
 	BARTOLO_PATH: [4, 5, 6, 7, 9, 11],
@@ -359,6 +362,28 @@ func _check_route(errs: Array[String], where: String, route: AttackData, gap: fl
 				errs.append("%s: 휩쓸기의 %d번째 점이 이웃한 한 칸 차가 아니다 (가로 %d · 세로 %d)" % [where, i + 1, dd, dh])
 
 
+## 버릇 반응의 한계(계획 R05a 결정 1490): 길의 한계를 지나고, 새 트리거의 반응은 물러서거나 빠질 여유가 있다.
+func _check_habit(errs: Array[String], opp: OpponentData, habit: HabitData, gap: float, weapon: WeaponData) -> void:
+	var react := habit.response
+	var where := "%s 버릇 '%s'" % [opp.display_name, react.attack_name]
+	_check_route(errs, where, react, gap, opp, weapon)
+	if habit.trigger == HabitData.Trigger.WHIFFED and react.dive and react.tell_time - weapon.step_time < REACTION_FLOOR - EPS:
+		errs.append("%s: 물러설 여유 %.2f초 (하한 %.1f)" % [where, react.tell_time - weapon.step_time, REACTION_FLOOR])
+	if habit.trigger == HabitData.Trigger.CLOSE_TELLS and react.tell_time * opp.close_tell_multiplier < REACTION_FLOOR - EPS:
+		errs.append("%s: 밀착 예비 %.2f초 (하한 %.1f)" % [where, react.tell_time * opp.close_tell_multiplier, REACTION_FLOOR])
+	if react.shove:
+		if not react.chain.is_empty() or react.sweep or react.dive or react.feint or react.withdraw or not react.cover_columns.is_empty() \
+				or react.meet_after > 0.0 or react.needs_raised_guard or react.is_big or react.mark_shape != &"":
+			errs.append("%s: 밀치기가 단발이 아니거나 다른 칸과 함께 쓰인다" % where)
+		var spare := react.tell_time * opp.close_tell_multiplier - weapon.step_time
+		if spare < REACTION_FLOOR - EPS:
+			errs.append("%s: 밀착에서 한 칸 빠질 여유 %.2f초 (하한 %.1f)" % [where, spare, REACTION_FLOOR])
+		if react.recovery_time < MIN_GAP - EPS:
+			errs.append("%s: 밀치기의 회수 %.2f (하한 %.2f)" % [where, react.recovery_time, MIN_GAP])
+		if react.pose_color.is_equal_approx(BIG_CUT_COLOR):
+			errs.append("%s: 밀치기의 색이 큰 공격의 색이다" % where)
+
+
 ## 헛손질의 한계(결정 672 ㄱ~ㄷ). 헛손질이 없는 길에는 아무것도 걸지 않는다.
 func _check_feints(errs: Array[String], where: String, route: AttackData, strikes: Array[AttackData]) -> void:
 	var feints := 0
@@ -537,6 +562,7 @@ func t113_limits() -> String:
 		for habit in opp.habits:
 			if habit.response.recovery_time > EPS and habit.response.recovery_time < MIN_GAP - EPS:
 				errs.append("%s: 버릇의 빈틈 %.2f" % [opp.display_name, habit.response.recovery_time])
+			_check_habit(errs, opp, habit, gap, weapon)
 		# 단을 따라: 예비가 짧아지지 않고, 읽을 양이 늘고, 기본과 고유 가운데 한쪽만 바뀐다.
 		for i in range(1, lists.size()):
 			var prev: Array = lists[i - 1]

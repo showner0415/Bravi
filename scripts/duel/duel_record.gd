@@ -4,7 +4,7 @@ extends RefCounted
 ## 이벤트는 Dictionary이고 공통 키는 "type"(StringName)과 "t"(코어 시각, 초)다.
 
 # --- 이벤트 종류 ---
-## 상대 예비 동작 시작. attack, strike_time, duration, is_habit,
+## 상대 예비 동작 시작. attack, strike_time, duration, is_habit, habit(새 트리거의 반응에만: &"whiffed" / &"close". 계획 R05a),
 ## height(첫 타격의 높이, 없으면 -1), heights(패턴 모든 타격의 높이)
 const TELL_START := &"tell_start"
 ## 상대 타격 판정. attack, result(StrikeResult), situation(Situation 또는 -1),
@@ -15,7 +15,8 @@ const TELL_START := &"tell_start"
 ## closed(막혔는데 빈틈을 주지 않았는가. 그러면 recovery는 0), closed_streak(이 타격 뒤 연속으로 안 열린 수), miss_limit(상대의 상한. 결정 399),
 ## height(이 타격의 높이, 없으면 -1), guard_miss(막고 있었고 방향도 맞았는데 맞은 까닭: &"height" 높이가 틀림, &"regrip" 휩쓸기에서 떼었다 누름, 아니면 &""),
 ## bitten(헛손질에 속은 패턴이라 막아도 빈틈이 없다. 참일 때만 붙는다),
-## cover(송곳 가림이 선 판정에만: 가린 세로줄 목록. 결정 828)
+## cover(송곳 가림이 선 판정에만: 가린 세로줄 목록. 결정 828),
+## shove(밀치기가 밀착에서 막혀 플레이어를 밀어냈을 때만 true. recovery는 0. 계획 R05a)
 const STRIKE := &"strike"
 ## 헛손질의 시각(판정 없음. 결정 669). attack(헛손질의 타격), root, index(헛손질의 차례, 0부터), bitten(그 칸을 막고 있었는가),
 ## height(헛손질의 높이, 없으면 -1), next_strike(다음 타격 시각, 없으면 -1.0). 뒤이어 PATTERN_STEP이 난다.
@@ -34,10 +35,10 @@ const ATTACK_START := &"attack_start"
 ## spiked(송곳에 걸렸는가. 걸린 공격에만 붙는다. result는 BLOCKED이고 빈틈이 닫힌다. 결정 828),
 ## meet(맞받음에만 붙는다: &"hit" 맞받았다(스침이고 상대의 예비 동작이 끊긴다) / &"early" 이른 찌름이 막혔다(대가 없음). 결정 1015)
 const ATTACK := &"attack"
-## 간격 변경. distance, by("player"/"opponent"/"bind" — bind는 엉킴으로 밀려난 것, "withdraw"는 치고 빠지기)
+## 간격 변경. distance, by("player"/"opponent"/"bind" — bind는 엉킴으로 밀려난 것, "withdraw"는 치고 빠지기, "shove"는 밀치기로 밀려난 것)
 const DISTANCE := &"distance"
 ## 엉킴이 다 차서 밀려나기 시작함. end_time(교전에 닿는 시각),
-## cancelled_attack(예비 중이던 공격이 판정 없이 사라졌는가)
+## cancelled_attack(예비 중이던 공격이 판정 없이 사라졌는가), by(밀치기가 민 것이면 "shove", 엉킴이면 없다)
 const SHOVE := &"shove"
 ## 상대 무너짐 시작. end_time
 const STAGGER_START := &"stagger_start"

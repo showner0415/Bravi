@@ -1,0 +1,584 @@
+extends RefCounted
+## T340~T342, T344, T345: 계획 R05a C1 — 버릇의 트리거 셋(헛치게 함 · 붙어 있음), 밀치기 칸, 막는 법 한 줄, 봇 칸.
+## 버릇은 테스트가 만든 배열로 갈아 끼운다(덧붙이지 않는다 — 데이터에 둘째 버릇이 들어와도 셋이 되지 않게. 결정 1503).
+## 통계 쪽(tests/duel_stats.gd의 --habit-dive · --habits 줄)은 SceneTree 스크립트라 여기서 못 돈다: V1 · V2의 기계 견줌이 본다(R06a 결정 1346과 같다).
+## 실제 데이터의 막는 법 줄 수 · 반응의 귀띔은 C2의 T343이 본다.
+
+const Core := preload("res://tests/core_tests.gd")
+const Bot := preload("res://tests/duel_bots.gd")
+const DT := preload("res://scripts/duel/duel_types.gd")
+const SelectScript := preload("res://scripts/commission/commission_select.gd")
+
+const R := DT.StrikeResult
+const DELTA := 1.0 / 60.0
+const EPS := 1e-6
+const PART_EFFECTS_PATH := "res://data/part_effects.tres"
+const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
+const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
+const FLOOR := 0.5
+
+var _h := Core.new()
+
+
+func list(_tree: SceneTree) -> Array:
+	return [
+		{"id": "T340", "name": "버릇의 셈: 헛치게 함 · 붙어 있음은 쌓이고 반응에서 0, 난수 0, 밀쳐 끝남은 셈을 건드리지 않는다", "fn": t340_counts},
+		{"id": "T341", "name": "실제 코어로: 물러서면 파고들고 붙으면 밀친다, 엉킴과 같은 걸음, 이벤트 열쇠", "fn": t341_core},
+		{"id": "T342", "name": "칸이 없으면 서지 않는다 · 단과 따로 · 팔 둔함 아래의 여유", "fn": t342_absent},
+		{"id": "T344", "name": "막는 법의 버릇 줄 · 반응의 귀띔 · 결투 기록의 밀쳐짐 줄", "fn": t344_screen},
+		{"id": "T345", "name": "봇 칸: shove_step · 밀쳐진 STRIKE 뒤 들락날락", "fn": t345_bot},
+	]
+
+
+func cleanup() -> void:
+	_h.cleanup()
+	_h = null
+
+
+# ================================================================ 도우미
+
+func _expect(errs: Array[String], cond: bool, msg: String) -> void:
+	if not cond:
+		errs.append(msg)
+
+
+func _result(errs: Array[String]) -> String:
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+## 반응 공격 하나. 값은 테스트가 적는다(.tres에 흔들리지 않게).
+func _react(attack_name: String, tell: float, recovery: float, dive := false, shove := false, big := false) -> AttackData:
+	var a := AttackData.new()
+	a.attack_name = attack_name
+	a.direction = DT.Direction.CENTER
+	a.tell_time = tell
+	a.recovery_time = recovery
+	a.dive = dive
+	a.shove = shove
+	a.is_big = big
+	a.tell_hint = "귀띔 %s" % attack_name
+	return a
+
+
+func _habit(trigger: int, count: int, response: AttackData, description := "") -> HabitData:
+	var habit := HabitData.new()
+	habit.trigger = trigger as HabitData.Trigger
+	habit.count = count
+	habit.response = response
+	habit.description = description if description != "" else "설명 %s" % response.attack_name
+	return habit
+
+
+func _opp(habits: Array[HabitData]) -> OpponentData:
+	var o := _h._make_opp("thrust")
+	o.habits = habits
+	return o
+
+
+func _brain(habits: Array[HabitData], seed_value := 1) -> OpponentBrain:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return OpponentBrain.new(_opp(habits), rng)
+
+
+func _habits(list_in: Array) -> Array[HabitData]:
+	var out: Array[HabitData] = []
+	for habit: HabitData in list_in:
+		out.append(habit)
+	return out
+
+
+## 일을 처음부터 끝까지 돌려 이벤트를 모은다. on_event(ev) · update()가 봇이고 until()이 참이 되면 멈춘다.
+func _drive(core: DuelCore, on_event: Callable, update: Callable, until: Callable, max_time := 40.0) -> Array[Dictionary]:
+	var evs: Array[Dictionary] = []
+	core.event.connect(func(ev: Dictionary) -> void:
+		evs.append(ev)
+		on_event.call(ev))
+	while not core.ended and core.time < max_time and not until.call():
+		core.tick(DELTA)
+		update.call()
+	return evs
+
+
+func _of(evs: Array[Dictionary], type: StringName) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for ev in evs:
+		if ev["type"] == type:
+			out.append(ev)
+	return out
+
+
+# ================================================================ T340 — 셈
+
+func t340_counts() -> String:
+	var errs: Array[String] = []
+	var dive_r := _react("파고듦", 1.2, 1.0, true)
+	var shove_r := _react("밀침", 1.5, 0.75, false, true)
+	var big_r := _react("큰 베기", 1.1, 1.4, false, false, true)
+
+	# ① WHIFFED 2: 헛침 둘 뒤 다음 예비 동작이 반응, 셈은 0으로
+	var b := _brain(_habits([_habit(HabitData.Trigger.WHIFFED, 2, dive_r)]))
+	for i in 2:
+		b.start_tell(float(i) * 3.0, false)
+		_expect(errs, b.current_attack != dive_r and not b.current_is_habit, "① 헛침 %d번 전에 반응이 나옴" % i)
+		b.resolve_strike(float(i) * 3.0 + 1.0, R.WHIFF)
+	_expect(errs, b.whiff_count == 2, "① 헛침 둘 뒤 셈 %d (기대 2)" % b.whiff_count)
+	b.start_tell(7.0, false)
+	_expect(errs, b.current_attack == dive_r and b.current_is_habit and b.current_habit_key == &"whiffed" and b.whiff_count == 0,
+		"① 셋째 예비 동작이 반응이 아님: %s 셈 %d 열쇠 %s" % [b.current_attack.attack_name, b.whiff_count, b.current_habit_key])
+
+	# ② 뛰어들기 뿌리와 버릇 반응의 헛침은 세지 않는다
+	var dive_root := _react("뛰어들기", 1.2, 1.0, true)
+	var opp := _opp(_habits([_habit(HabitData.Trigger.WHIFFED, 2, shove_r)]))
+	var only_dive: Array[AttackData] = [dive_root]
+	opp.attacks = only_dive
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var d := OpponentBrain.new(opp, rng)
+	for i in 3:
+		d.start_tell(float(i) * 3.0, false)
+		d.resolve_strike(float(i) * 3.0 + 1.0, R.WHIFF)
+	_expect(errs, d.whiff_count == 0, "② 뛰어들기 뿌리의 헛침이 셈에 듦: %d" % d.whiff_count)
+	var plain := _brain(_habits([_habit(HabitData.Trigger.WHIFFED, 2, shove_r)]))
+	plain.start_tell(0.0, false)
+	plain.resolve_strike(1.0, R.WHIFF)
+	_expect(errs, plain.whiff_count == 1, "② 보통 공격의 헛침이 안 셈: %d" % plain.whiff_count)
+	plain.whiff_count = 2
+	plain.start_tell(3.0, false)
+	_expect(errs, plain.current_is_habit, "② 반응이 안 나옴")
+	plain.resolve_strike(4.0, R.WHIFF)
+	_expect(errs, plain.whiff_count == 0, "② 버릇 반응의 헛침이 셈에 듦: %d" % plain.whiff_count)
+
+	# ③ CLOSE_TELLS 2: 밀착 예비 둘 뒤 셋째 밀착 예비가 반응, 교전 예비는 셈을 지우지도 반응을 내지도 않는다
+	var c := _brain(_habits([_habit(HabitData.Trigger.CLOSE_TELLS, 2, shove_r)]))
+	var closes := [true, true, false, true]
+	var fired := [false, false, false, true]
+	for i in closes.size():
+		c.start_tell(float(i), closes[i])
+		_expect(errs, c.current_is_habit == fired[i], "③ %d번째(밀착 %s) 반응 %s (기대 %s)" % [i + 1, closes[i], c.current_is_habit, fired[i]])
+		if i == 2:
+			_expect(errs, c.close_tells == 2, "③ 교전 예비가 밀착의 셈을 지움: %d" % c.close_tells)
+	_expect(errs, c.close_tells == 0 and c.current_habit_key == &"close", "③ 반응 뒤 셈 %d 열쇠 %s" % [c.close_tells, c.current_habit_key])
+
+	# ④ 공통 버릇과 함께 찼을 때 목록 차례, 뒤의 셈은 남는다
+	var both := _brain(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r), _habit(HabitData.Trigger.WHIFFED, 2, dive_r)]))
+	both.blocked_streak = 3
+	both.whiff_count = 2
+	both.start_tell(0.0, false)
+	_expect(errs, both.current_attack == big_r and both.current_habit_key == &"" and both.whiff_count == 2,
+		"④ 앞의 버릇이 먼저 나가지 않음 또는 뒤의 셈이 지워짐 (셈 %d)" % both.whiff_count)
+	both.start_tell(3.0, false)
+	_expect(errs, both.current_attack == dive_r and both.current_habit_key == &"whiffed" and both.whiff_count == 0, "④ 남은 셈이 다음 예비 동작에 나가지 않음")
+
+	# ⑤ 무너짐 뒤에도 셈이 남는다
+	var s := _brain(_habits([_habit(HabitData.Trigger.WHIFFED, 2, dive_r), _habit(HabitData.Trigger.CLOSE_TELLS, 2, shove_r)]))
+	s.whiff_count = 1
+	s.close_tells = 1
+	_expect(errs, s.on_grazed(5.0, s.posture) and s.whiff_count == 1 and s.close_tells == 1, "⑤ 무너짐이 셈을 지움 (%d · %d)" % [s.whiff_count, s.close_tells])
+
+	# ⑥ 반응이 나간 _choose_attack이 rng.state를 바꾸지 않는다(새 난수 0)
+	var r6 := _brain(_habits([_habit(HabitData.Trigger.WHIFFED, 2, dive_r), _habit(HabitData.Trigger.CLOSE_TELLS, 1, shove_r)]))
+	r6.whiff_count = 2
+	var before := r6.rng.state
+	r6._choose_attack(false)
+	_expect(errs, r6.current_is_habit and r6.rng.state == before, "⑥ 헛치게 함 반응이 난수를 부름")
+	r6.close_tells = 1
+	before = r6.rng.state
+	r6._choose_attack(true)
+	_expect(errs, r6.current_is_habit and r6.current_habit_key == &"close" and r6.rng.state == before, "⑥ 붙어 있음 반응이 난수를 부름")
+
+	# ⑦ BLOCKED_STREAK만 가진 상대: 새 셈은 반응을 만들지 않고 연속 막힘의 반응은 지금과 같다
+	var only := _brain(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r)]))
+	for i in 5:
+		only.start_tell(float(i), i % 2 == 0)
+		only.resolve_strike(float(i) + 0.5, R.WHIFF)
+		_expect(errs, not only.current_is_habit, "⑦ 연속 막힘만 가진 상대가 %d번째에 반응함" % i)
+	only.blocked_streak = 3
+	only.start_tell(9.0, false)
+	_expect(errs, only.current_attack == big_r and only.blocked_streak == 0 and only.current_habit_key == &"", "⑦ 연속 막힘의 반응이 지금과 다름")
+
+	# ⑧ shoved_off: BLOCKED · PARRIED 모두 회수 0, 셈과 다리 덤은 그대로
+	for result: int in [R.BLOCKED, R.PARRIED]:
+		var o8 := _opp(_habits([_habit(HabitData.Trigger.WHIFFED, 2, shove_r)]))
+		o8.part_effects = load(PART_EFFECTS_PATH) as PartEffectData
+		o8.opening_chance = 0.5
+		var rng8 := RandomNumberGenerator.new()
+		rng8.seed = 3
+		var b8 := OpponentBrain.new(o8, rng8)
+		b8.whiff_count = 2
+		b8.start_tell(0.0, true)
+		b8.parry_charges = 1
+		b8.closed_streak = 1
+		var recovery := b8.resolve_strike(1.0, result, false, true)
+		_expect(errs, is_zero_approx(recovery) and b8.state == DT.OpponentState.IDLE, "⑧ 결과 %d: 회수 %.2f 상태 %d (기대 0 · 대기)" % [result, recovery, b8.state])
+		_expect(errs, b8.blocked_streak == 0 and b8.closed_streak == 1 and b8.parry_charges == 1 and not b8.last_closed and b8.last_leg_bonus == &"",
+			"⑧ 결과 %d: 셈이 움직임 (막힘 %d · 안 열림 %d · 덤 %d · last_closed %s · 덤 이름 %s)" % [result, b8.blocked_streak, b8.closed_streak, b8.parry_charges, b8.last_closed, b8.last_leg_bonus])
+	return _result(errs)
+
+
+# ================================================================ T341 — 실제 코어
+
+## 물러서는 손: 예비 동작마다(교전에서) 멀리로 물러선다. n번째 TELL_START에서 멈춘다.
+func _whiff_run(opp: OpponentData, tells_wanted: int) -> Dictionary:
+	var core: DuelCore = _h._make_core(opp, 1, [], false, _h._weapon(60.0, 9.0, 0.45))
+	var texts: Array[PackedStringArray] = []
+	var tells: Array[Dictionary] = []
+	var on_event := func(ev: Dictionary) -> void:
+		if ev["type"] == DuelRecord.TELL_START:
+			tells.append(ev)
+			texts.append(OpponentView.tell_texts(core, core.distance == DT.Distance.CLOSE))
+			if core.distance != DT.Distance.FAR:
+				core.step(-1)
+	var evs := _drive(core, on_event, func() -> void: pass, func() -> bool: return tells.size() >= tells_wanted, 60.0)
+	return {"core": core, "tells": tells, "texts": texts, "evs": evs}
+
+
+## 밀착에 서서 막는다. mode: block · parry · none(반응만 안 막는다) · step(반응의 예비에서 S로 한 칸 빠졌다가 막는다).
+## stop_after: 반응의 타격 뒤 이만큼 더 돌린다. reaction이 null이면 stop_time까지 돈다.
+func _close_run(opp: OpponentData, reaction: AttackData, mode: StringName, bind_time := 60.0, stop_time := 9.0, stop_after := 1.0) -> Dictionary:
+	var core: DuelCore = _h._make_core(opp, 1, [], false, _h._weapon(bind_time, 9.0, 0.45))
+	var st := {"press_at": INF, "want_guard": false, "done_at": INF, "pre": {}, "snap": {}, "gauge_after": -1.0, "press_state": -1, "reaction_strike": {}}
+	var on_event := func(ev: Dictionary) -> void:
+		match ev["type"]:
+			DuelRecord.TELL_START:
+				core.set_aim(DT.Direction.CENTER, DT.Height.MID)
+				var is_reaction: bool = reaction != null and ev["attack"] == reaction
+				if not is_reaction:
+					core.set_guard(true)
+					return
+				st["pre"] = {"blocked": core.brain.blocked_streak, "closed": core.brain.closed_streak, "parry": core.brain.parry_charges, "t": ev["t"], "strike_time": ev["strike_time"]}
+				if mode == &"parry":
+					core.brain.parry_charges = 1
+					st["pre"]["parry"] = 1
+					core.set_guard(false)
+					st["press_at"] = float(ev["strike_time"]) - 0.1
+				elif mode == &"none":
+					core.set_guard(false)
+				elif mode == &"step":
+					core.set_guard(false)
+					core.step(-1)
+					st["want_guard"] = true
+				else:
+					core.set_guard(true)
+			DuelRecord.STRIKE:
+				if reaction != null and ev["attack"] == reaction:
+					st["reaction_strike"] = ev
+					st["done_at"] = core.time + stop_after
+					st["snap"] = {"shoved": core.is_shoved(), "distance": core.distance, "state": core.player_state, "gauge": core.bind_gauge(),
+							"blocked": core.brain.blocked_streak, "closed": core.brain.closed_streak, "parry": core.brain.parry_charges, "brain": core.brain.state}
+					if core.is_shoved():
+						core.press_attack()
+						core.set_guard(true)
+						st["press_state"] = core.player_state
+	var update := func() -> void:
+		if core.time < 0.9 and core.player_state == DT.PlayerState.READY and core.distance < DT.Distance.CLOSE:
+			core.step(1)
+		if core.time >= float(st["press_at"]):
+			st["press_at"] = INF
+			core.set_guard(true)
+		if st["want_guard"] and core.player_state == DT.PlayerState.READY:
+			st["want_guard"] = false
+			core.set_guard(true)
+		# 밀려난 걸음이 이어지는 다음 tick의 게이지(시각에 따라 차는 것은 건드린 것이 아니다).
+		if not (st["snap"] as Dictionary).is_empty():
+			st["after_ticks"] = int(st.get("after_ticks", 0)) + 1
+			if int(st["after_ticks"]) == 2:
+				st["gauge_after"] = core.bind_gauge()
+	var until := func() -> bool:
+		return core.time >= float(st["done_at"]) or (reaction == null and core.time >= stop_time)
+	var evs := _drive(core, on_event, update, until, 60.0)
+	st["core"] = core
+	st["evs"] = evs
+	return st
+
+
+func _distance_time(evs: Array[Dictionary], distance: int) -> float:
+	for ev in _of(evs, DuelRecord.DISTANCE):
+		if int(ev["distance"]) == distance:
+			return float(ev["t"])
+	return -1.0
+
+
+func t341_core() -> String:
+	var errs: Array[String] = []
+	var dive_r := _react("파고듦", 1.2, 1.0, true)
+	var shove_r := _react("밀침", 1.5, 0.75, false, true)
+	var whiff_habit := _habits([_habit(HabitData.Trigger.WHIFFED, 2, dive_r)])
+	var close_habit := _habits([_habit(HabitData.Trigger.CLOSE_TELLS, 2, shove_r)])
+
+	# ① 예비 동작마다 멀리로 물러서면 셋째가 파고드는 찌르기다
+	var run1 := _whiff_run(_opp(whiff_habit), 3)
+	var tells1: Array[Dictionary] = run1["tells"]
+	if tells1.size() < 3:
+		errs.append("① 예비 동작이 셋 나오지 않음 (%d)" % tells1.size())
+	else:
+		_expect(errs, not tells1[0].has("habit") and not tells1[1].has("habit"), "① 앞의 둘에 habit 열쇠가 있음")
+		_expect(errs, tells1[2]["attack"] == dive_r and tells1[2]["is_habit"] and tells1[2].get("habit", &"") == &"whiffed",
+			"① 셋째가 파고드는 찌르기가 아님: %s %s" % [(tells1[2]["attack"] as AttackData).attack_name, str(tells1[2].get("habit"))])
+	# ② 로렌초 꼴(뿌리가 뛰어들기)에 같은 손 → 셈이 안 차 habit 열쇠 0
+	var lorenzo := _opp(whiff_habit)
+	var dive_root := _react("뛰어들기 뿌리", 1.2, 1.0, true)
+	var only_dive: Array[AttackData] = [dive_root]
+	lorenzo.attacks = only_dive
+	var run2 := _whiff_run(lorenzo, 4)
+	var any_habit := false
+	for ev in run2["tells"] as Array[Dictionary]:
+		any_habit = any_habit or ev.has("habit") or bool(ev["is_habit"])
+	_expect(errs, (run2["tells"] as Array).size() == 4 and not any_habit, "② 뛰어들기 뿌리의 헛침이 반응을 불렀다 (예비 %d개)" % (run2["tells"] as Array).size())
+
+	# ③ 붙어 있으면 셋째 밀착 예비가 밀치기: 막으면 빈틈 0 · 밀려남 · 엉킴 게이지는 그대로
+	var block := _close_run(_opp(close_habit), shove_r, &"block")
+	_check_shove(errs, "③ 막기", block, R.BLOCKED)
+	var core3: DuelCore = block["core"]
+	var tell3: Array[Dictionary] = []
+	for ev in _of(block["evs"], DuelRecord.TELL_START):
+		if bool(ev["is_habit"]):
+			tell3.append(ev)
+	_expect(errs, tell3.size() == 1 and tell3[0].get("habit", &"") == &"close" and tell3[0]["attack"] == shove_r, "③ 반응의 TELL_START가 하나가 아니거나 habit이 close가 아님")
+	var shoves3 := _of(block["evs"], DuelRecord.SHOVE)
+	_expect(errs, shoves3.size() == 1 and shoves3[0].get("by", "") == "shove" and shoves3[0]["cancelled_attack"] == false, "③ SHOVE 이벤트 %s" % str(shoves3))
+	var arrived: Array[Dictionary] = []
+	for ev in _of(block["evs"], DuelRecord.DISTANCE):
+		if int(ev["distance"]) == DT.Distance.ENGAGE and ev["by"] == "shove":
+			arrived.append(ev)
+	_expect(errs, arrived.size() == 1, "③ 밀려난 걸음의 DISTANCE by가 shove가 아님 (교전 도착 %d개)" % arrived.size())
+	_expect(errs, core3.distance == DT.Distance.ENGAGE, "③ 밀려난 뒤 교전이 아님: %d" % core3.distance)
+	# 패리해도 같다(회수 0, 다리 덤을 쓰지 않음)
+	var opp_parry := _opp(close_habit)
+	opp_parry.part_effects = load(PART_EFFECTS_PATH) as PartEffectData
+	var parry := _close_run(opp_parry, shove_r, &"parry")
+	_check_shove(errs, "③ 패리", parry, R.PARRIED)
+
+	# ④ 밀치기 예비 동안 S로 빠져 막으면 보통 타격이다
+	var stepped := _close_run(_opp(close_habit), shove_r, &"step")
+	var strike4: Dictionary = stepped["reaction_strike"]
+	_expect(errs, not strike4.is_empty() and not strike4.has("shove") and strike4["result"] == R.BLOCKED and float(strike4["recovery"]) > 0.0,
+		"④ 한 칸 빠져 받은 타격이 보통 막힘이 아님: %s" % str({"shove": strike4.get("shove"), "result": strike4.get("result"), "recovery": strike4.get("recovery")}))
+	_expect(errs, _of(stepped["evs"], DuelRecord.SHOVE).is_empty(), "④ 빠졌는데 SHOVE가 남")
+
+	# ⑤ 밀착에서 안 막으면 밀착 피격(2칸), 밀려나지 않는다
+	var open_opp := _opp(close_habit)
+	var hit := _close_run(open_opp, shove_r, &"none")
+	var strike5: Dictionary = hit["reaction_strike"]
+	_expect(errs, not strike5.is_empty() and strike5["result"] == R.GRAZE and int(strike5["posture_loss"]) == open_opp.close_hit_posture_loss and not strike5.has("shove"),
+		"⑤ 밀착 피격이 아님: %s" % str({"result": strike5.get("result"), "loss": strike5.get("posture_loss"), "shove": strike5.get("shove")}))
+	_expect(errs, _of(hit["evs"], DuelRecord.SHOVE).is_empty() and not (hit["snap"] as Dictionary).get("shoved", true), "⑤ 맞았는데 밀려남")
+
+	# ⑥ 엉킴이 다 찬 밀려남의 이벤트는 지금 꼴 그대로
+	var idle := _h._make_opp("thrust")
+	idle.idle_time_min = 1000.0
+	idle.idle_time_max = 1000.0
+	idle.approach_delay = 1000.0
+	var core6: DuelCore = _h._make_core(idle, 1, [], false, _h._weapon(1.0, 9.0, 0.45))
+	core6.step(1)
+	for i in int((core6.weapon.step_time + 0.05) / DELTA):
+		core6.tick(DELTA)
+	core6.step(1)
+	for i in int(3.0 / DELTA):
+		core6.tick(DELTA)
+	var bind_shoves := core6.record.of_type(DuelRecord.SHOVE)
+	var bind_arrived := _distance_time(core6.record.events, DT.Distance.ENGAGE)
+	var bind_by := ""
+	for ev in core6.record.of_type(DuelRecord.DISTANCE):
+		if int(ev["distance"]) == DT.Distance.ENGAGE:
+			bind_by = String(ev["by"])
+	_expect(errs, bind_shoves.size() == 1 and not bind_shoves[0].has("by") and bind_arrived >= 0.0 and bind_by == "bind",
+		"⑥ 엉킴의 밀려남이 지금 꼴이 아님: %s · 도착 by %s" % [str(bind_shoves), bind_by])
+
+	# ⑦ 겹침: 엉킴으로 밀려나는 걸음 중에 밀치기가 판정되면 밀착 피격 / 같은 시각 가까이 엉킴이 차도 SHOVE는 하나
+	var pre: Dictionary = block["pre"]
+	var close_at := _distance_time(block["evs"], DT.Distance.CLOSE)
+	if pre.is_empty() or close_at < 0.0:
+		errs.append("⑦ 앞의 판에서 밀착 시각 · 타격 시각을 못 읽음")
+	else:
+		var span := float(pre["strike_time"]) - close_at
+		var early := _close_run(_opp(close_habit), shove_r, &"block", span - 0.05)
+		var strike_a: Dictionary = early["reaction_strike"]
+		_expect(errs, not strike_a.is_empty() and strike_a["result"] == R.GRAZE and not strike_a.has("shove") and int(strike_a["posture_loss"]) == _opp(close_habit).close_hit_posture_loss,
+			"⑦ 걷는 중의 밀치기가 밀착 피격이 아님: %s" % str({"result": strike_a.get("result"), "shove": strike_a.get("shove")}))
+		var shoves_a := _of(early["evs"], DuelRecord.SHOVE)
+		_expect(errs, shoves_a.size() == 1 and not shoves_a[0].has("by"), "⑦ 엉킴이 먼저 민 SHOVE가 하나가 아님 (%d)" % shoves_a.size())
+		var tie := _close_run(_opp(close_habit), shove_r, &"block", span + 1e-9)
+		var shoves_b := _of(tie["evs"], DuelRecord.SHOVE)
+		_expect(errs, shoves_b.size() == 1 and shoves_b[0].get("by", "") == "shove", "⑦ 같은 시각 가까이 엉킴이 찼을 때 SHOVE가 하나가 아님: %s" % str(shoves_b))
+	return _result(errs)
+
+
+## 밀쳐진 판의 공통 확인: STRIKE의 열쇠 · 회수 0 · 밀려나는 동안 입력이 안 먹음 · 엉킴 게이지 · 뇌의 셈.
+func _check_shove(errs: Array[String], label: String, run: Dictionary, result: int) -> void:
+	var strike: Dictionary = run["reaction_strike"]
+	var snap: Dictionary = run["snap"]
+	var pre: Dictionary = run["pre"]
+	if strike.is_empty():
+		errs.append("%s: 반응의 타격이 없음" % label)
+		return
+	_expect(errs, strike["result"] == result and strike.get("shove", false) == true and is_zero_approx(float(strike["recovery"])),
+		"%s: STRIKE %s (기대 결과 %d · shove 참 · 회수 0)" % [label, str({"result": strike["result"], "shove": strike.get("shove"), "recovery": strike["recovery"]}), result])
+	_expect(errs, snap["shoved"] and snap["distance"] == DT.Distance.CLOSE and snap["state"] == DT.PlayerState.STEPPING and snap["brain"] == DT.OpponentState.IDLE,
+		"%s: 밀려난 직후의 상태 %s" % [label, str(snap)])
+	_expect(errs, run["press_state"] == DT.PlayerState.STEPPING, "%s: 밀려나는 동안 공격 · 막기 입력이 먹음 (상태 %s)" % [label, str(run["press_state"])])
+	_expect(errs, float(snap["gauge"]) > 0.0 and float(snap["gauge"]) < 1.0 and float(run["gauge_after"]) >= float(snap["gauge"]) - EPS,
+		"%s: 엉킴 게이지가 건드려짐 (%.3f → %.3f)" % [label, float(snap["gauge"]), float(run["gauge_after"])])
+	_expect(errs, snap["blocked"] == pre["blocked"] and snap["closed"] == pre["closed"] and snap["parry"] == pre["parry"],
+		"%s: 뇌의 셈이 움직임 (막힘 %s→%s · 안 열림 %s→%s · 덤 %s→%s)" % [label, pre["blocked"], snap["blocked"], pre["closed"], snap["closed"], pre["parry"], snap["parry"]])
+
+
+# ================================================================ T342 — 칸이 없으면 서지 않는다
+
+func t342_absent() -> String:
+	var errs: Array[String] = []
+	var big_r := _react("큰 베기", 1.1, 1.4, false, false, true)
+	var shove_r := _react("밀침", 1.5, 0.75, false, true)
+	# ① 한 번의 실행 안에서 칸 하나씩: shove 거짓인 단발을 밀착에서 막으면 shove 열쇠도 SHOVE도 걸음도 없다
+	var run := _close_run(_opp(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 2, big_r)])), null, &"block", 60.0, 9.0)
+	var evs: Array[Dictionary] = run["evs"]
+	var strikes := _of(evs, DuelRecord.STRIKE)
+	_expect(errs, strikes.size() >= 3, "① 판이 짧아 타격이 %d개뿐" % strikes.size())
+	var shove_keys := false
+	for ev in strikes:
+		shove_keys = shove_keys or ev.has("shove")
+	var shove_steps := false
+	for ev in _of(evs, DuelRecord.DISTANCE):
+		shove_steps = shove_steps or ev["by"] == "shove"
+	_expect(errs, not shove_keys and _of(evs, DuelRecord.SHOVE).is_empty() and not shove_steps, "① shove 칸이 없는데 STRIKE · SHOVE · 걸음에 흔적이 있음")
+	var habit_seen := false
+	var common_reaction := false
+	for ev in _of(evs, DuelRecord.TELL_START):
+		habit_seen = habit_seen or ev.has("habit")
+		common_reaction = common_reaction or bool(ev["is_habit"])
+	_expect(errs, not habit_seen and common_reaction, "① 공통 버릇의 TELL_START에 habit 열쇠가 있거나 공통 버릇이 안 나옴")
+
+	# ② 두 상대의 모든 단에서 habits의 원소가 1단과 같은 자원이다(버릇은 단과 따로 한 벌)
+	for path: String in [SERAFINA_PATH, GUGLIELMO_PATH]:
+		var opp := load(path) as OpponentData
+		for tier in opp.tier_count():
+			var at := opp.at_tier(tier)
+			var same := at.habits.size() == opp.habits.size()
+			for i in mini(at.habits.size(), opp.habits.size()):
+				same = same and at.habits[i] == opp.habits[i]
+			_expect(errs, same, "② %s %d단의 habits가 1단과 같은 자원이 아님" % [opp.display_name, tier + 1])
+
+	# ③ 팔 둔함이 선 예비 동작이 2.6의 바닥 위다
+	var weapon: WeaponData = _h._weapon(60.0, 9.0, 0.45)
+	var dive_r := _react("파고듦", 1.2, 1.0, true)
+	for case: Array in [["파고들기", HabitData.Trigger.WHIFFED, dive_r, false], ["밀치기", HabitData.Trigger.CLOSE_TELLS, shove_r, true]]:
+		var o := _opp(_habits([_habit(case[1], 2, case[2])]))
+		o.part_effects = load(PART_EFFECTS_PATH) as PartEffectData
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 1
+		var b := OpponentBrain.new(o, rng)
+		b.slow_tells_left = 1
+		b.whiff_count = 2
+		b.close_tells = 2
+		b.start_tell(0.0, case[3])
+		_expect(errs, b.current_is_habit and b.pattern_slowed, "③ %s: 둔한 예비의 반응이 안 나옴" % case[0])
+		_expect(errs, b.tell_duration - weapon.step_time >= FLOOR - EPS, "③ %s: 둔한 예비 %.2f초가 바닥(물러설 여유 %.1f) 아래" % [case[0], b.tell_duration, FLOOR])
+	return _result(errs)
+
+
+# ================================================================ T344 — 화면
+
+func t344_screen() -> String:
+	var errs: Array[String] = []
+	var dive_r := _react("파고듦", 1.2, 1.0, true)
+	var shove_r := _react("밀침", 1.5, 0.75, false, true)
+	var big_r := _react("큰 베기", 1.1, 1.4, false, false, true)
+
+	# ① 막는 법: 갈아 끼운 사본에 "버릇 —" 줄이 서고 4줄 이하, 공통 버릇만이면 없다
+	var short_desc := "짧은 설명"
+	var long_desc := "아주 긴 설명이 한 줄을 넘어서 두 줄이 되고 세 줄이 되도록 이어지는 글이다 — " + "더 길게 이어 붙여서 한 줄의 폭을 확실히 넘긴다 ".repeat(6)
+	var base := _opp(_habits([]))
+	var with_new := _opp(_habits([_habit(HabitData.Trigger.WHIFFED, 2, dive_r, short_desc), _habit(HabitData.Trigger.CLOSE_TELLS, 2, shove_r, short_desc)]))
+	var common_only := _opp(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r, short_desc)]))
+	var text_new := SelectScript.help_text(with_new, with_new.attacks)
+	_expect(errs, text_new.contains("버릇 — %s" % short_desc) and SelectScript.help_lines(text_new) <= SelectScript.HELP_LINES,
+		"① 새 트리거의 사본에 버릇 줄이 없거나 4줄을 넘음 (%d줄)" % SelectScript.help_lines(text_new))
+	_expect(errs, not SelectScript.help_text(common_only, common_only.attacks).contains("버릇 —"), "① 공통 버릇만인 사본에 버릇 줄이 섬")
+	_expect(errs, SelectScript.help_text(base, base.attacks) == SelectScript.help_text(common_only, common_only.attacks), "① 공통 버릇만인 사본의 글이 버릇 없는 사본과 다름")
+	# 길이에 따라 긴 꼴 → 짧은 꼴 → 뺌. 굴리엘모의 1~2단(3줄 · 4줄)의 갈아 끼운 사본으로 본다.
+	var guglielmo := load(GUGLIELMO_PATH) as OpponentData
+	for tier in 2:
+		var t := guglielmo.at_tier(tier).duplicate() as OpponentData
+		t.habits = _habits([_habit(HabitData.Trigger.CLOSE_TELLS, 2, shove_r, long_desc)])
+		var plain_t := t.duplicate() as OpponentData
+		plain_t.habits = _habits([])
+		var plain_text := SelectScript.help_text(plain_t, plain_t.attacks)
+		var base_lines := SelectScript.help_lines(plain_text)
+		var text := SelectScript.help_text(t, t.attacks)
+		var long_fits := SelectScript.help_lines(plain_text + "\n버릇 — " + long_desc) <= SelectScript.HELP_LINES
+		var short_fits := SelectScript.help_lines(plain_text + "\n버릇 — " + shove_r.attack_name) <= SelectScript.HELP_LINES
+		_expect(errs, SelectScript.help_lines(text) <= SelectScript.HELP_LINES, "① 굴리엘모 %d단 사본이 4줄을 넘음 (%d줄)" % [tier + 1, SelectScript.help_lines(text)])
+		if long_fits:
+			_expect(errs, text.contains("버릇 — " + long_desc), "① %d단: 긴 꼴이 들어가는데 안 섬" % (tier + 1))
+		elif short_fits:
+			_expect(errs, text.contains("버릇 — %s" % shove_r.attack_name) and not text.contains(long_desc), "① %d단: 긴 꼴이 넘치는데 짧은 꼴로 안 바뀜 (바탕 %d줄)" % [tier + 1, base_lines])
+		else:
+			_expect(errs, not text.contains("버릇 —") and text == plain_text, "① %d단: 이미 한도인데 버릇 줄이 섬 (바탕 %d줄)" % [tier + 1, base_lines])
+
+	# ② 반응의 예비 동작: 첫 줄에 반응의 이름, 귀띔에 tell_hint
+	var run := _whiff_run(_opp(_habits([_habit(HabitData.Trigger.WHIFFED, 2, dive_r)])), 3)
+	var texts: Array[PackedStringArray] = run["texts"]
+	if texts.size() < 3:
+		errs.append("② 예비 동작이 셋 나오지 않음")
+	else:
+		_expect(errs, texts[2][0].begins_with(dive_r.attack_name), "② 첫 줄이 반응의 이름이 아님: %s" % texts[2][0])
+		_expect(errs, texts[2].size() > 1 and texts[2][1].contains(dive_r.tell_hint), "② 귀띔에 tell_hint가 없음: %s" % str(texts[2]))
+
+	# ③ 결투 기록의 SHOVE 줄이 by에 따라 갈린다
+	var hud := DuelHud.new()
+	var pushed := hud._describe({"type": DuelRecord.SHOVE, "by": "shove"})
+	var tangled := hud._describe({"type": DuelRecord.SHOVE})
+	hud.free()
+	_expect(errs, pushed.contains("밀쳐졌다") and not pushed.contains("엉켜"), "③ 밀치기의 줄: %s" % pushed)
+	_expect(errs, tangled == "칼이 엉켜 밀려났다 — 그동안 막을 수 없다", "③ 엉킴의 줄이 지금 꼴이 아님: %s" % tangled)
+	return _result(errs)
+
+
+# ================================================================ T345 — 봇 칸
+
+func t345_bot() -> String:
+	var errs: Array[String] = []
+	var shove_r := _react("밀침", 1.5, 0.75, false, true)
+	var close_habit := _habits([_habit(HabitData.Trigger.CLOSE_TELLS, 2, shove_r)])
+	var hold := func(_a: AttackData, _i: int) -> StringName: return &"hold"
+
+	# shove_step: 밀치기의 예비가 밀착에서 시작하면 S로 한 칸 빠지고 그 타격을 막는다 / 안 주면 밀려난다
+	for stepping in [true, false]:
+		var core: DuelCore = _h._make_core(_opp(close_habit), 1, [], false, _h._weapon(60.0, 9.0, 0.45))
+		var cfg := {"guard_fn": hold, "want_distance": DT.Distance.CLOSE}
+		if stepping:
+			cfg["shove_step"] = true
+		var bot := Bot.new(core, cfg)
+		var got := {}
+		core.event.connect(func(ev: Dictionary) -> void:
+			if ev["type"] == DuelRecord.STRIKE and ev["attack"] == shove_r:
+				got["strike"] = ev)
+		while not core.ended and core.time < 20.0 and got.is_empty():
+			core.tick(DELTA)
+			bot.update()
+		var strike: Dictionary = got.get("strike", {})
+		var steps_out := 0
+		for ev in core.record.of_type(DuelRecord.STEP_START):
+			if int(ev["target"]) == DT.Distance.ENGAGE and float(ev["t"]) > 1.0:
+				steps_out += 1
+		if strike.is_empty():
+			errs.append("shove_step %s: 반응의 타격이 안 나옴" % stepping)
+		elif stepping:
+			_expect(errs, not strike.has("shove") and strike["result"] == R.BLOCKED and float(strike["recovery"]) > 0.0 and steps_out == 1,
+				"shove_step 참: 빠져서 받지 못함 (shove %s · 결과 %s · 회수 %s · 빠짐 %d)" % [strike.get("shove"), strike["result"], strike["recovery"], steps_out])
+		else:
+			_expect(errs, strike.get("shove", false) == true and steps_out == 0, "shove_step 없음: 밀쳐지지 않았거나 빠짐 (%s · %d)" % [strike.get("shove"), steps_out])
+
+	# 들락날락 봇은 밀쳐진 STRIKE 뒤에 걸음을 예약하지 않는다(밀착 · 게이지 문턱 0이라 거르지 않으면 -1 걸음이 선다)
+	var core2: DuelCore = _h._make_core(_opp(close_habit), 1, [], false, _h._weapon(60.0, 9.0, 0.45))
+	var bot2 := Bot.new(core2, {"guard_fn": hold, "want_distance": DT.Distance.CLOSE, "in_out": {"enter": -1.0, "leave": 0.0}})
+	var seen := {"shoved": false, "pending": -1}
+	core2.event.connect(func(ev: Dictionary) -> void:
+		if ev["type"] == DuelRecord.STRIKE and ev.get("shove", false):
+			seen["shoved"] = true
+			seen["pending"] = bot2._pending_steps.size())
+	while not core2.ended and core2.time < 20.0 and not seen["shoved"]:
+		core2.tick(DELTA)
+		bot2.update()
+	_expect(errs, seen["shoved"] and seen["pending"] == 0, "밀쳐진 STRIKE 뒤에 들락날락이 걸음을 예약함 (밀쳐짐 %s · 예약 %s)" % [seen["shoved"], seen["pending"]])
+	return _result(errs)
