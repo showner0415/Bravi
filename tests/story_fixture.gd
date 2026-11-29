@@ -73,6 +73,67 @@ static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
 	return built
 
 
+## schedule()이 지은 장 · 열쇠 의뢰에 글자 한도(StoryText) 끝까지 채운 자리표시 글을 넣는다(계획 065a 결정 1607). 지은 새 자원만 고치고, 불러온 이야기(chapter가 빈 것)는 건드리지 않는다.
+## 1장에 갈래 셋(br_hand · br_coin로 가르고 base는 조건이 없다)과 문단, 5장의 retry_paragraphs는 길게, 첫머리의 글은 첫 장에만.
+static func with_texts(built: DaySchedule) -> DaySchedule:
+	for i in built.chapters.size():
+		var chapter := built.chapters[i]
+		if not CHAPTER_IDS.has(chapter.id):
+			continue
+		var n := i + 1
+		chapter.title = "시험 %d장 자리표시글자" % n
+		chapter.mood_text = _filled("[자리표시] 형편 %d" % n, StoryText.MOOD_MAX)
+		chapter.open_text = _filled("[자리표시] 열림 %d" % n, StoryText.EVENT_MAX)
+		chapter.end_text_kept = _filled("[자리표시] 지킴 %d" % n, StoryText.EVENT_MAX)
+		chapter.end_text_failed = _filled("[자리표시] 못 지킴 %d" % n, StoryText.EVENT_MAX)
+		chapter.end_text_declined = _filled("[자리표시] 거절 %d" % n, StoryText.EVENT_MAX)
+		chapter.retry_text = _filled("[자리표시] 다시 청함 %d일차 ", StoryText.EVENT_MAX)
+		if i == 0:
+			chapter.prologue_text = "\n".join([_filled(PLACEHOLDER + " 서장", 52), _filled("[자리표시] 서장 둘째", 52), _filled("[자리표시] 서장 셋째", 54)])
+			chapter.prologue_resume_text = "\n".join([_filled(PLACEHOLDER + " 이어", 52), _filled("[자리표시] 이어 둘째", 52), _filled("[자리표시] 이어 셋째", 54)])
+			chapter.prologue_sign = _filled("[자리표시] 간판", StoryText.SIGN_MAX)
+			_add_branch(chapter, &"hand", PackedStringArray(["br_hand"]), _filled("[자리표시] 갈래 손", 139))
+			_add_branch(chapter, &"coin", PackedStringArray(["br_coin"]), _filled("[자리표시] 갈래 동전", 100))
+			_add_branch(chapter, &"base", PackedStringArray(), _filled("[자리표시] 갈래 기본", 60))
+		var key := _key_tale(built, chapter)
+		if key == null:
+			continue
+		if i == 0 or not chapter.retry_paragraphs.is_empty():
+			key.commission.dialogue = _filled("[자리표시] 사연 %d" % n, 140)
+		else:
+			key.commission.dialogue = _filled("[자리표시] 사연 %d" % n, StoryText.DIALOGUE_MAX)
+		if not chapter.retry_paragraphs.is_empty():
+			chapter.retry_paragraphs = PackedStringArray([_filled("[자리표시] 한 번 졌다", 139), _filled("[자리표시] 두 번 졌다", 139)])
+	return built
+
+
+const PLACEHOLDER := "[자리표시 · 066이 쓴다]"
+const FILLER := " 그 일은 이렇게 되었다."
+
+
+static func _filled(prefix: String, length: int) -> String:
+	var text := prefix
+	while text.length() < length:
+		text += FILLER
+	return text.substr(0, length)
+
+
+static func _add_branch(chapter: StoryChapter, id: StringName, requires: PackedStringArray, paragraph: String) -> void:
+	var branch := StoryBranch.new()
+	branch.id = id
+	branch.requires_flags = requires
+	branch.paragraph = paragraph
+	chapter.branches.append(branch)
+
+
+static func _key_tale(built: DaySchedule, chapter: StoryChapter) -> TaleData:
+	for entry in built.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.id == chapter.key_tale and tale.chapter == chapter.id:
+			return tale
+	return null
+
+
 static func _opponent(index: int) -> OpponentData:
 	if index < OPPONENT_FILES.size():
 		return load(OPPONENT_DIR + String(OPPONENT_FILES[index])) as OpponentData

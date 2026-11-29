@@ -25,3 +25,15 @@ extends Resource
 @export var retry_paragraphs := PackedStringArray()
 @export_multiline var prologue_text := ""
 @export_multiline var prologue_resume_text := ""
+## 첫머리 판 아래의 작은 글(목록의 첫 장만 쓴다 — 결정 1601).
+@export var prologue_sign := ""
+## 조례의 형편 한마디(그 장이 지금 장인 동안 폐점 카드의 머리에 선다).
+@export var mood_text := ""
+## 문이 열린 폐점의 사건 글.
+@export_multiline var open_text := ""
+## 장이 끝난 폐점의 사건 글(끝마다 다르다).
+@export_multiline var end_text_kept := ""
+@export_multiline var end_text_failed := ""
+@export_multiline var end_text_declined := ""
+## 다시 청함이 정해진 폐점의 글. %d는 다시 오는 날로 채운다.
+@export_multiline var retry_text := ""
