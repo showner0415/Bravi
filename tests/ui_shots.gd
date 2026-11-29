@@ -35,6 +35,7 @@ const CUSTOMS_BOOTS_PATH := "res://data/commissions/variants/customs_boots.tres"
 const DANCE_BEAT_PATH := "res://data/commissions/variants/dance_beat.tres"
 const BET_FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 const NOBLE_LEDGER_PATH := "res://data/commissions/variants/noble_ledger.tres"
+const BOAR_DRIVE_PATH := "res://data/commissions/variants/boar_drive.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
@@ -97,6 +98,7 @@ func _ready() -> void:
 		["counter-injury-risk", _counter_injury_risk], ["counter-injury-spared", _counter_injury_spared], ["settle-injury-cut", _settle_injury_cut],
 		["settle-injury-closed", _settle_injury_closed], ["counter-after-injury", _counter_after_injury], ["closing-injury", _closing_injury],
 		["closing-shop-ward", _closing_shop_ward], ["counter-ward", _counter_ward], ["settle-ward", _settle_ward], ["counter-ward-used", _counter_ward_used],
+		["counter-boar-drive", _counter_boar_drive],
 	]
 	_next()
 
@@ -806,6 +808,10 @@ func _counter_bet_falls() -> String:
 
 func _counter_noble_ledger() -> String:
 	return _counter_sequel(NOBLE_LEDGER_PATH, 14, [], "카운터: 14일차 — 젊은 백작 레안드로의 앙갚음(칼 든 손, 궂은일, 세라피나 5단)")
+
+
+func _counter_boar_drive() -> String:
+	return _counter_sequel(BOAR_DRIVE_PATH, 14, [], "카운터: 14일차 — 멧돼지 몰이(058c, 의뢰인 그림 없음 — 색 도형, 모자, 멧돼지 7 · 3)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.

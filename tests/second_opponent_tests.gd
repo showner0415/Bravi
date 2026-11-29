@@ -13,6 +13,7 @@ const NOBLE_PATH := "res://data/commissions/variants/noble_baker.tres"
 const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
 const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
 const CORNELIA_PATH := "res://data/opponents/opponent_08.tres"
+const BOAR_PATH := "res://data/opponents/opponent_09.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const BEATRICE_PATH := "res://data/opponents/opponent_06.tres"
 const PAIR_HATTER_PATH := "res://data/commissions/variants/pair_hatter.tres"
@@ -149,6 +150,8 @@ func t78_second_opponent() -> String:
 			want = GUGLIELMO_PATH
 		elif c.resource_path.get_file() == "noble_ledger.tres":
 			want = SERAFINA_PATH
+		elif c.resource_path.get_file() == "boar_drive.tres":
+			want = BOAR_PATH
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:
 			errs.append("%s의 상대 %s (기대 %s)" % [c.resource_path.get_file(), got, want])

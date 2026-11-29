@@ -493,13 +493,13 @@ func _check_bag_and_labels(errs: Array[String], boar: OpponentData) -> void:
 	_expect(errs, boar.style_label(30) == "멧돼지 · 돌진 4단", "[⑦] style_label(30) '%s' (기대 마지막 단에 머문다)" % boar.style_label(30))
 
 
-## ⑥ 어느 의뢰도 opponent_09를 걸지 않는다(058c의 몫).
+## ⑥ opponent_09를 거는 의뢰는 variants/boar_drive.tres 하나뿐이다(058c).
 func _check_no_commission(errs: Array[String]) -> void:
 	var users: Array[String] = []
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BOAR_PATH:
 			users.append(commission.resource_path.get_file())
-	_expect(errs, users.is_empty(), "[⑥] 멧돼지를 거는 의뢰 %s (058c 전이라 없어야 한다)" % str(users))
+	_expect(errs, users == ["boar_drive.tres"], "[⑥] 멧돼지를 거는 의뢰 %s (기대 boar_drive.tres 하나)" % str(users))
 
 
 ## ⑧ 그림 데이터 = 리그: 파츠 일곱의 그림 · 관절 · 배율과 목 · 모자 자리 · 어깨. 머리 셋이 차 있고 손 · 칼 · 깃털 · 따로 그린 팔이 비었다. PNG 일곱의 이름이 MANIFEST에 있다.
@@ -518,7 +518,7 @@ func _check_art(errs: Array[String], boar: OpponentData) -> void:
 		_expect(errs, mine.texture.get_size() == his.texture.get_size(), "[⑧] 그림 %s의 크기 %s (리그 %s)" % [part_name, str(mine.texture.get_size()), str(his.texture.get_size())])
 		_expect(errs, mine.joint.is_equal_approx(his.joint) and mine.units_per_px.is_equal_approx(his.units_per_px),
 			"[⑧] 그림 %s의 관절 %s · 배율 %s (리그 %s · %s)" % [part_name, str(mine.joint), str(mine.units_per_px), str(his.joint), str(his.units_per_px)])
-		_expect(errs, mine.tip.x < 0.0 and mine.outline.is_empty(), "[⑧] 그림 %s에 tip이나 윤곽선이 있다" % part_name)
+		_expect(errs, (mine.tip == Vector2(15, 110) if part_name == "head" else mine.tip.x < 0.0) and mine.outline.is_empty(), "[⑧] 그림 %s에 tip이나 윤곽선이 있다" % part_name)
 	_expect(errs, art.neck.is_equal_approx(rig.neck) and art.hat_at.is_equal_approx(rig.hat_at) and art.shoulder.is_equal_approx(rig.shoulder),
 		"[⑧] 목 %s · 모자 자리 %s · 어깨 %s (리그 %s · %s · %s)" % [str(art.neck), str(art.hat_at), str(art.shoulder), str(rig.neck), str(rig.hat_at), str(rig.shoulder)])
 	_expect(errs, art.head != null and art.head_oops != null and art.head_dizzy != null, "[⑧] 머리 셋이 다 차 있지 않다")

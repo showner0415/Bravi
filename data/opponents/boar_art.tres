@@ -24,6 +24,7 @@ joint = Vector2(75, 260)
 script = ExtResource("1_part")
 texture = ExtResource("5_head")
 joint = Vector2(60, -4)
+tip = Vector2(15, 110)
 
 [sub_resource type="Resource" id="part_head_oops"]
 script = ExtResource("1_part")
