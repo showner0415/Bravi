@@ -23,6 +23,11 @@ const Sit := DuelTypes.Situation
 const End := DuelTypes.EndReason
 const Fc := DuelTypes.Forecast
 
+## 맞받음의 창(계획 058b, 결정 1013): 없음 / 이르다(막힘, 대가 없음) / 창 안(닿는다).
+const MEET_NONE := 0
+const MEET_EARLY := 1
+const MEET_LIVE := 2
+
 ## 조준 → 부위 표. 행은 높이(상/중/하), 열은 [찌르기, 상대 칼 든 쪽 베기, 반대쪽 베기].
 ## 모자 없는 상대의 표다. 칼 든 쪽 세로줄의 상단이 칼 든 손, 중단이 칼 든 팔이다.
 ## 모자를 쓴 판에서는 상단의 베기 두 칸이 모자다(aim_part가 바꾼다).
@@ -76,6 +81,8 @@ var attack_rash := false
 var attack_pressed_distance: int = Dist.FAR
 ## 진행 중인 공격이 런지(선공)인가. 누른 순간에 정해지고 바뀌지 않는다.
 var attack_lunge := false
+## 진행 중인 공격이 맞받음인가(MEET_*). 누른 순간에 정해지고 바뀌지 않는다(결정 1012).
+var attack_meet: int = MEET_NONE
 var step_target: int = Dist.FAR
 ## 지금의 이동이 엉킴으로 밀려나는 것인가(스스로 움직이는 이동이면 거짓).
 var shoved := false
@@ -164,9 +171,49 @@ func is_shoved() -> bool:
 ## 런지가 나가는 때에는 "상대가 예비 동작 중인가"다(멀리에서 누르지만 닿는 공격이라 값을 치른다).
 ## 판정과 표시가 이 함수를 함께 쓴다.
 func is_rash_now() -> bool:
+	if meet_thrust_now() != MEET_NONE:
+		return false
 	if is_lunge_now():
 		return brain.state == OpS.TELL
 	return distance != Dist.FAR and not brain.in_opening(time, rules.opening_grace) and time >= _closed_until
+
+
+## 맞받을 수 있는 첫 타격의 (방향, 높이). 없으면 (-1, -1). 칸이 없는 공격은 첫 줄들에서 나간다(결정 1013).
+func meet_cell() -> Vector2i:
+	var root := _meet_root()
+	if root == null:
+		return Vector2i(-1, -1)
+	var height := brain.current_height()
+	return Vector2i(root.direction, height if height >= 0 else Hgt.MID)
+
+
+## 맞받음의 칸을 가진 지금의 길(뿌리). 상대가 첫 타격의 예비 동작 중이고 멀리가 아닐 때만 있다.
+func _meet_root() -> AttackData:
+	if brain.state != OpS.TELL or brain.step_index != 0 or distance == Dist.FAR:
+		return null
+	var root: AttackData = brain.pattern_root if brain.pattern_root != null else brain.current_attack
+	if root == null or root.meet_after <= 0.0:
+		return null
+	return root
+
+
+## 지금 그 칸을 누르면 무엇인가. 표지·귀띔·판정이 이 함수 하나를 함께 쓴다. 창의 끝은 "판정 < 타격"이다(같은 시각이면 타격이 먼저).
+func meet_window() -> int:
+	var root := _meet_root()
+	if root == null:
+		return MEET_NONE
+	var cell := meet_cell()
+	if time + attack_windup(cell.x, cell.y) >= brain.state_end:
+		return MEET_NONE
+	return MEET_EARLY if time < brain.state_start + root.meet_after else MEET_LIVE
+
+
+## 지금의 조준이 맞받을 칸이면 meet_window(), 아니면 MEET_NONE.
+func meet_thrust_now() -> int:
+	var cell := meet_cell()
+	if cell.x != aim_direction or cell.y != aim_height:
+		return MEET_NONE
+	return meet_window()
 
 
 ## 이 판에 선공이 있는가: 무기에 런지가 있고 상대가 방심하는 상대다.
@@ -285,6 +332,7 @@ func press_attack() -> void:
 	attack_height = aim_height
 	attack_part = current_aim_part()
 	# 섣부른 공격인지도 누른 순간에 정해지고 그 뒤로 바뀌지 않는다.
+	attack_meet = meet_thrust_now()
 	attack_rash = is_rash_now()
 	attack_pressed_distance = distance
 	var windup := attack_windup(attack_direction, attack_height)
@@ -293,10 +341,13 @@ func press_attack() -> void:
 	player_state = PlS.WINDUP
 	player_state_start = time
 	player_state_end = time + windup
-	_emit(DuelRecord.ATTACK_START, {
+	var start_ev := {
 		"direction": attack_direction, "height": attack_height, "part": attack_part,
 		"judge_time": player_state_end, "rash": attack_rash, "lunge": attack_lunge,
-	})
+	}
+	if attack_meet != MEET_NONE:
+		start_ev["meet"] = &"live" if attack_meet == MEET_LIVE else &"early"
+	_emit(DuelRecord.ATTACK_START, start_ev)
 
 
 func set_guard(held: bool) -> void:
@@ -610,7 +661,12 @@ func _judge_attack() -> void:
 	# 스침이 건 지속 효과(계획 R02). 없으면 &""이고 이벤트에 칸을 더하지 않는다.
 	var effect := &""
 	var spiked := false
-	match _verdict(attack_part, attack_lunge, distance, brain.state, brain.state_end, time, attack_direction):
+	var verdict: int = _verdict(attack_part, attack_lunge, distance, brain.state, brain.state_end, time, attack_direction)
+	# 창 안에서 누른 찌름은 예비 중인 상대에게 닿는다(결정 1013). 그 뒤는 스침의 갈래 그대로다.
+	var met := attack_meet == MEET_LIVE and verdict == Fc.NO_OPENING and brain.state == OpS.TELL
+	if met:
+		verdict = Fc.REACH
+	match verdict:
 		Fc.OUT_OF_RANGE:
 			result = AR.WHIFF
 		Fc.SPIKE_COVERED:
@@ -652,6 +708,10 @@ func _judge_attack() -> void:
 		attack_ev["slow_left"] = brain.slow_tells_left
 	if spiked:
 		attack_ev["spiked"] = true
+	if met:
+		attack_ev["meet"] = &"hit"
+	elif attack_meet == MEET_EARLY and result == AR.BLOCKED:
+		attack_ev["meet"] = &"early"
 	_emit(DuelRecord.ATTACK, attack_ev)
 	if staggered:
 		_emit(DuelRecord.STAGGER_START, {"end_time": brain.state_end})

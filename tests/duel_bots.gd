@@ -51,6 +51,9 @@ extends RefCounted
 
 ##   cover_read_fn(strike_ev: Dictionary) -> bool — 송곳 가림이 선 STRIKE(cover 열쇠가 있는 것)마다 한 번 부른다. 참이면(없으면 참)
 ##       고른 조준이 가린 줄일 때 빈 줄의 첫째(가운데 -> 왼 -> 오)의 중단으로 바꾼다. cover 열쇠가 없으면 부르지도 않는다(계획 053 결정 837).
+##   meet_fn(tell_ev: Dictionary) -> Variant — 뿌리의 meet_after가 0보다 큰 TELL_START마다 한 번 부른다. 맞받아 찌를 코어 시각 또는 null.
+##       예비 시작보다 앞이면 예비 시작으로 당긴다. 그 시각을 지난 첫 tick에 그 칸(방향 = 뿌리, 높이 = 뽑힌 높이)으로 누른다. 칸이 없으면 부르지도 않는다(계획 058b 결정 1024).
+##   meet_follow: bool — 맞받은 ATTACK(meet 열쇠 hit)을 받으면 입력이 받아들여지는 첫 tick에 같은 칸을 한 번 더 누른다(덧클릭하는 손).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 
@@ -72,6 +75,9 @@ var _delayed_counter_release := false
 var _delayed_chase := false
 var _timed_attack_at := INF
 var _timed_attack_aim: Array = []
+## 맞받아 찌를 시각과 칸(결정 1024). _timed_attack_at과 따로 둬서 meet_fn이 없는 판이 한 줄도 다르게 돌지 않는다.
+var _meet_at := INF
+var _meet_aim: Array = []
 var _pending_steps: Array[int] = []
 var _pending_attack: Variant = null
 ## 선공 쓰기: 물러나는 중인가(멀리에 닿으면 런지를 누른다), 물러나기 전에 막기를 누르고 있었는가.
@@ -130,6 +136,11 @@ func update() -> void:
 		_timed_attack_at = INF
 		_attack(_timed_attack_aim)
 		return
+	# 못 누르는 상태면 시각을 그대로 두고 다음 tick에 다시 본다. 이른 찌름 뒤 막기로 돌아오는 것은 코어가 한다.
+	if _meet_at <= core.time and can_attack:
+		_meet_at = INF
+		_attack(_meet_aim)
+		return
 
 	# 이동은 READY에서만, 공격은 READY와 GUARD에서 받아들여진다.
 	var ready := core.player_state == DT.PlayerState.READY
@@ -175,6 +186,12 @@ func _on_event(ev: Dictionary) -> void:
 				core.set_guard(true)
 			_in_out()
 			_lunge_retreat()
+			if ev.get("meet", &"") == &"hit":
+				# 맞받아 끊긴 예비 동작에 예약한 패리 누름과 막기 재누름을 내려놓는다.
+				_parry_press_at = INF
+				_regrip_at = INF
+				if cfg.has("meet_follow") and bool(cfg["meet_follow"]):
+					_pending_attack = [int(ev["direction"]), int(ev["height"])]
 			if cfg.has("follow_up"):
 				var limit := int(cfg["follow_up"].get("max", -1))
 				if limit < 0 or follow_ups_done < limit:
@@ -232,6 +249,11 @@ func _on_tell(ev: Dictionary) -> void:
 		var regrip_cfg: Dictionary = cfg["regrip_before_strike"]
 		if int(regrip_cfg["index"]) == tells_seen:
 			_regrip_at = float(ev["strike_time"]) - float(regrip_cfg["lead"])
+	if cfg.has("meet_fn") and atk.meet_after > 0.0:
+		var at: Variant = cfg["meet_fn"].call(ev)
+		if at != null:
+			_meet_at = maxf(float(at), float(ev["t"]))
+			_meet_aim = [direction, height]
 
 
 ## 패턴의 다음 타격: 같은 모드로 그 방향을 따른다. 무방비·후퇴는 아무것도 하지 않는다.
@@ -314,6 +336,7 @@ func _is_feint_cell(direction: int, height: int) -> bool:
 
 
 func _on_strike(ev: Dictionary) -> void:
+	_meet_at = INF
 	var result: int = ev["result"]
 	# 패턴이 이어지는 중에는 받아치지도 움직이지도 않는다(다음 타격이 온다. 결정 379).
 	if float(ev.get("next_strike", -1.0)) >= 0.0:

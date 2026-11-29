@@ -16,6 +16,10 @@ const DELTA := 1.0 / 60.0
 ## 예비 동작의 이만큼 지난 순간을 찍는다.
 const PROGRESS := 0.35
 const SETTLE_MSEC := 250
+## -hit 장: 창이 열린 뒤 이만큼 지나 찌른다(결정 1029).
+const HIT_AFTER := 0.1
+## 판정 뒤 이만큼 더 흘려 받아넘김 자리의 글을 찍는다.
+const HIT_SETTLE := 0.1
 
 var _shots_dir := ""
 var _commission_path := ""
@@ -26,6 +30,8 @@ var _node: Node
 var _since := 0
 var _frames := 0
 var _shot_count := 0
+## 맞받음의 장이 읽는 칸: 예비 동작이 시작된 순간의 meet_cell(). 맞받은 뒤에는 코어가 칸을 비우므로 그때 적어 둔다.
+var _meet_cell := Vector2i(-1, -1)
 
 
 func _ready() -> void:
@@ -68,17 +74,29 @@ func _ready() -> void:
 		})
 		var p := 0
 		for base in opponent.attacks:
-			if base.chain.is_empty() and not base.dive:
+			if base.chain.is_empty() and not base.dive and base.meet_after <= 0.0:
 				continue
 			var lines: Array[AttackData] = [base]
 			for variant: AttackData in base.variants:
 				lines.append(variant)
 			for l in lines.size():
 				for distance in 3:
+					var shot_name := "%s-p%d-l%d-%s" % [tag, p, l, DISTANCE_TAGS[distance]]
 					_plan.append({
-						"name": "%s-p%d-l%d-%s" % [tag, p, l, DISTANCE_TAGS[distance]],
+						"name": shot_name,
 						"opponent": opponent, "line": lines[l], "distance": distance,
 					})
+					# 맞받음의 길에만 더하는 장(결정 1029): 창 앞(-early, 막기를 쥐지 않는다)과 뿌리의 교전에서 맞받은 뒤(-hit).
+					if lines[l].meet_after > 0.0 and distance != DT.Distance.FAR:
+						_plan.append({
+							"name": shot_name + "-early", "opponent": opponent, "line": lines[l],
+							"distance": distance, "mode": "early",
+						})
+						if l == 0 and distance == DT.Distance.ENGAGE:
+							_plan.append({
+								"name": shot_name + "-hit", "opponent": opponent, "line": lines[l],
+								"distance": distance, "mode": "hit",
+							})
 			p += 1
 	for atk in Select.load_spare_attacks():
 		var spare_lines: Array[AttackData] = [atk]
@@ -124,6 +142,7 @@ func _process(_delta: float) -> void:
 		_report_overlaps(shot_name)
 		_report_labels(shot_name)
 		_report_hints(shot_name)
+		_report_meet(shot_name)
 		if _shots_dir != "":
 			get_viewport().get_texture().get_image().save_png(_shots_dir.path_join(shot_name + ".png"))
 		_shot_count += 1
@@ -132,6 +151,7 @@ func _process(_delta: float) -> void:
 
 ## 그 길만 내는 상대로 판을 열고, 간격을 놓고, 예비 동작이 PROGRESS만큼 지날 때까지 코어를 돌린다.
 func _pose(item: Dictionary) -> String:
+	_meet_cell = Vector2i(-1, -1)
 	var solo := (item["line"] as AttackData).duplicate() as AttackData
 	var no_variants: Array[Resource] = []
 	solo.variants = no_variants
@@ -164,10 +184,18 @@ func _pose(item: Dictionary) -> String:
 		return "예비 동작이 오지 않음(간격 %s)" % DT.DISTANCE_NAMES[distance]
 	# 교전의 장에서는 첫 칸을 막는다: 맞게 막은 칸의 테두리와 내 칼이 고리를 가리는지 본다.
 	var height := core.brain.current_height()
-	if distance == DT.Distance.ENGAGE:
+	var mode: String = item.get("mode", "")
+	_meet_cell = core.meet_cell()
+	# 맞받음의 -early · -hit 장은 막기를 쥐지 않는다(막기 대신 찌름의 틀과 노란 테두리만 본다).
+	var guarded := distance == DT.Distance.ENGAGE and mode == ""
+	if guarded:
 		core.set_aim(core.brain.current_attack.direction, height if height >= 0 else DT.Height.MID)
 		core.set_guard(true)
 	var until := core.brain.state_start + PROGRESS * (core.brain.state_end - core.brain.state_start)
+	if mode == "early":
+		until = core.brain.state_start + solo.meet_after * 0.5
+	elif mode == "hit":
+		until = core.brain.state_start + solo.meet_after + HIT_AFTER
 	while core.time < until and core.brain.state == DT.OpponentState.TELL:
 		core.tick(DELTA)
 	# 뷰는 start_duel에서 멀리로 스냅해 두어, delta 0의 갱신은 간격을 따라가지 않는다. 다시 setup해 스냅시킨다(결정 615).
@@ -176,9 +204,19 @@ func _pose(item: Dictionary) -> String:
 	(_node.get_node("PlayerSwordView") as PlayerSwordView).setup()
 	_node.set("_display_time", core.time)
 	_node.call("_update_views", 0.0)
-	return "%s · %s · 높이 %s · %s%s" % [
+	if mode == "hit":
+		# 판정 뒤에는 setup을 다시 부르지 않는다: 받아넘김 자리의 글이 지워진다(결정 1029).
+		core.set_aim(_meet_cell.x, _meet_cell.y)
+		core.press_attack()
+		var judge := core.player_state_end
+		while core.time < judge + HIT_SETTLE and not core.ended:
+			core.tick(DELTA)
+		_node.set("_display_time", core.time)
+		_node.call("_update_views", 0.0)
+	return "%s · %s · 높이 %s · %s%s%s" % [
 		(item["opponent"] as OpponentData).display_name, solo.attack_name, str(core.brain.strike_heights),
-		DT.DISTANCE_NAMES[core.distance], " · 첫 칸을 막음" if distance == DT.Distance.ENGAGE else ""]
+		DT.DISTANCE_NAMES[core.distance], " · 첫 칸을 막음" if guarded else "",
+		" · 창 앞" if mode == "early" else (" · 맞받은 뒤" if mode == "hit" else "")]
 
 
 ## 번호 고리의 네모가 HUD의 판의 네모와 겹치는 넓이.
@@ -295,3 +333,12 @@ func _report_hints(shot: String) -> void:
 		var r: float = boxes[n][1]
 		var cut := Rect2(center - Vector2(r, r), Vector2(r, r) * 2.0).intersection(hint_box)
 		print("hint,%s,%d,%d,%d" % [shot, n + 1 if not marks.is_empty() else 0, roundi(cut.get_area()), roundi(cut.size.y)])
+
+
+## 맞받음의 길의 장마다 한 줄: 칸과 과녁 틀의 상태(early 점선 / live 실선 / none 없음). 러너가 장 이름에 맞는지 판정한다(계획 058b 결정 1029).
+func _report_meet(shot: String) -> void:
+	if (_plan[_i]["line"] as AttackData).meet_after <= 0.0:
+		return
+	var marks := MeetMarks.meet_marks_of(_node.get("core") as DuelCore)
+	var status := "none" if marks.is_empty() else ("live" if marks["live"] else "early")
+	print("meet,%s,%d,%d,%s" % [shot, _meet_cell.x, _meet_cell.y, status])

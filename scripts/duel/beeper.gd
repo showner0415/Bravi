@@ -78,7 +78,10 @@ static func to_stream(samples: PackedFloat32Array, rate: int) -> AudioStreamWAV:
 static func key_of(ev: Dictionary, moment: StringName = &"") -> StringName:
 	match ev["type"]:
 		DuelRecord.TELL_START:
-			return &"dive" if (ev["attack"] as AttackData).dive else &"tell"
+			var root := ev["attack"] as AttackData
+			if root.meet_after > 0.0:
+				return &"charge"
+			return &"dive" if root.dive else &"tell"
 		DuelRecord.FEINT:
 			return &"bitten" if ev["bitten"] else &"feint"
 		DuelRecord.DISTANCE:
@@ -125,6 +128,8 @@ static func _strike_key(ev: Dictionary, moment: StringName) -> StringName:
 static func _attack_key(ev: Dictionary) -> StringName:
 	if ev.get("spiked", false):
 		return &"spike"
+	if ev.get("meet", &"") == &"hit":
+		return &"meet"
 	match ev["result"]:
 		DuelTypes.AttackResult.GRAZE:
 			return &"graze_dealt"
@@ -151,6 +156,9 @@ func on_event(ev: Dictionary, moment: StringName = &"") -> void:
 		DuelRecord.ATTACK:
 			_drop(&"swing")
 			_swing_player.stop()
+			if ev.get("meet", &"") == &"hit":
+				# 끊긴 예비 동작의 휘두름 소리는 오지 않는다(결정 1015).
+				_drop(&"opp")
 		DuelRecord.STAGGER_START, DuelRecord.END:
 			_scheduled.clear()
 		DuelRecord.SHOVE:

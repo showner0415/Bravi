@@ -15,13 +15,14 @@ const AGOSTINO_PATH := "res://data/opponents/opponent_05.tres"
 const BEATRICE_PATH := "res://data/opponents/opponent_06.tres"
 const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
 const CORNELIA_PATH := "res://data/opponents/opponent_08.tres"
+const BOAR_PATH := "res://data/opponents/opponent_09.tres"
 const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
 const LEGS_ONLY_PATH := "res://data/commissions/variants/legs_only.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const RULES_PATH := "res://data/duel_rules.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
-const OPPONENT_PATHS: Array[String] = [BARTOLO_PATH, BRUNO_PATH, LORENZO_PATH, SERAFINA_PATH, AGOSTINO_PATH, BEATRICE_PATH, GUGLIELMO_PATH, CORNELIA_PATH]
+const OPPONENT_PATHS: Array[String] = [BARTOLO_PATH, BRUNO_PATH, LORENZO_PATH, SERAFINA_PATH, AGOSTINO_PATH, BEATRICE_PATH, GUGLIELMO_PATH, CORNELIA_PATH, BOAR_PATH]
 const DELTA := 1.0 / 60.0
 const EPS := 1e-6
 ## 결정 375의 하한과 계획 040의 한 패턴 길이 상한.
@@ -38,9 +39,10 @@ const FROM_DAYS := {
 	BEATRICE_PATH: [7, 9, 11, 13, 15],
 	GUGLIELMO_PATH: [8, 10, 12, 14, 16],
 	CORNELIA_PATH: [10, 11, 12, 13, 14],
+	BOAR_PATH: [14, 15, 16],
 }
 ## 1단의 공격 수(하루의 상대의 목록은 그대로다).
-const FIRST_TIER_SIZES := {BARTOLO_PATH: 5, BRUNO_PATH: 5, LORENZO_PATH: 4, SERAFINA_PATH: 2, AGOSTINO_PATH: 4, BEATRICE_PATH: 4, GUGLIELMO_PATH: 4, CORNELIA_PATH: 4}
+const FIRST_TIER_SIZES := {BARTOLO_PATH: 5, BRUNO_PATH: 5, LORENZO_PATH: 4, SERAFINA_PATH: 2, AGOSTINO_PATH: 4, BEATRICE_PATH: 4, GUGLIELMO_PATH: 4, CORNELIA_PATH: 4, BOAR_PATH: 3}
 
 var _tree: SceneTree
 
@@ -317,7 +319,7 @@ func _where(opp: OpponentData, tier_index: int, route: AttackData) -> String:
 	return "%s %d단 %s" % [opp.display_name, tier_index + 1, route.attack_name]
 
 
-func _check_route(errs: Array[String], where: String, route: AttackData, gap: float) -> void:
+func _check_route(errs: Array[String], where: String, route: AttackData, gap: float, opp: OpponentData, weapon: WeaponData) -> void:
 	var strikes := _strike_list(route)
 	if strikes.size() > MAX_STRIKES:
 		errs.append("%s: 타격 %d개 (상한 %d)" % [where, strikes.size(), MAX_STRIKES])
@@ -336,6 +338,7 @@ func _check_route(errs: Array[String], where: String, route: AttackData, gap: fl
 	_check_feints(errs, where, route, strikes)
 	_check_withdraw(errs, where, route, strikes)
 	_check_cover(errs, where, route, strikes)
+	_check_meet(errs, where, route, strikes, opp, weapon)
 	if route.sweep:
 		var points: Array[Vector2i] = []
 		for s in strikes:
@@ -396,8 +399,8 @@ func _check_withdraw(errs: Array[String], where: String, route: AttackData, stri
 			errs.append("%s: 걸음 %d번째에 withdraw가 있다 (길에만)" % [where, i + 1])
 	if not route.withdraw:
 		return
-	if route.sweep or route.dive or route.needs_raised_guard or route.is_big or route.mark_shape != &"" or not route.cover_columns.is_empty():
-		errs.append("%s: 빠지는 길이 휩쓸기 · 뛰어들기 · 올려 막기 · 큰 공격 · 고리의 꼴 · 송곳 가림을 갖는다" % where)
+	if route.sweep or route.dive or route.needs_raised_guard or route.is_big or route.mark_shape != &"" or not route.cover_columns.is_empty() or route.meet_after > 0.0:
+		errs.append("%s: 빠지는 길이 휩쓸기 · 뛰어들기 · 올려 막기 · 큰 공격 · 고리의 꼴 · 송곳 가림 · 맞받음을 갖는다" % where)
 	for s in strikes:
 		if s.feint:
 			errs.append("%s: 빠지는 길에 헛손질이 있다" % where)
@@ -414,8 +417,8 @@ func _check_cover(errs: Array[String], where: String, route: AttackData, strikes
 	var cover := route.cover_columns
 	if cover.is_empty():
 		return
-	if route.sweep or route.dive or route.needs_raised_guard or route.is_big or route.mark_shape != &"" or route.withdraw:
-		errs.append("%s: 가림 길이 휩쓸기 · 뛰어들기 · 올려 막기 · 큰 공격 · 고리의 꼴 · 빠지기를 갖는다" % where)
+	if route.sweep or route.dive or route.needs_raised_guard or route.is_big or route.mark_shape != &"" or route.withdraw or route.meet_after > 0.0:
+		errs.append("%s: 가림 길이 휩쓸기 · 뛰어들기 · 올려 막기 · 큰 공격 · 고리의 꼴 · 빠지기 · 맞받음을 갖는다" % where)
 	for s in strikes:
 		if s.feint:
 			errs.append("%s: 가림 길에 헛손질이 있다" % where)
@@ -430,12 +433,46 @@ func _check_cover(errs: Array[String], where: String, route: AttackData, strikes
 			break
 
 
+## 맞받음의 한계(계획 058b 결정 1017 ㄱ~ㅂ). 맞받음이 없는 길에는 아무것도 걸지 않는다.
+func _check_meet(errs: Array[String], where: String, route: AttackData, strikes: Array[AttackData], opp: OpponentData, weapon: WeaponData) -> void:
+	for i in range(1, strikes.size()):
+		if strikes[i].meet_after > EPS:
+			errs.append("%s: 걸음 %d번째에 meet_after가 있다 (길에만)" % [where, i + 1])
+	if route.meet_after <= 0.0:
+		return
+	if route.direction != DT.Direction.CENTER or route.heights.size() != 1 or route.heights[0] != DT.Height.MID:
+		errs.append("%s: 맞받음 길의 첫 타격이 가운데 [중단] 하나가 아니다" % where)
+	if route.sweep or route.dive or route.needs_raised_guard or route.is_big or route.mark_shape != &"" or route.withdraw or not route.cover_columns.is_empty():
+		errs.append("%s: 맞받음 길이 휩쓸기 · 뛰어들기 · 올려 막기 · 큰 공격 · 고리의 꼴 · 빠지기 · 송곳 가림을 갖는다" % where)
+	for s in strikes:
+		if s.feint:
+			errs.append("%s: 맞받음 길에 헛손질이 있다" % where)
+			break
+	if route.recovery_time > 0.55 + EPS:
+		errs.append("%s: 맞받음 길의 빈틈 %.2f초 (0.55 이하)" % [where, route.recovery_time])
+	var height: int = route.heights[0] if route.heights.size() == 1 else DT.Height.MID
+	var part := DuelCore.aim_part(route.direction, height, opp.sword_side, false, opp.aim_table)
+	var extra := opp.part_effects.windup_extra(part) if opp.part_effects != null else 0.0
+	# 간격마다 그 칸의 내 예비 w와 예비 동작의 길이: 창 = 예비 - w - meet_after >= 0.5, 죽은 구간 없음 = meet_after <= 예비 - (w + 내 회수).
+	for distance in [DT.Distance.ENGAGE, DT.Distance.CLOSE]:
+		var tell := route.tell_time * (opp.close_tell_multiplier if distance == DT.Distance.CLOSE else 1.0)
+		var w := weapon.windup_for(route.direction, height, distance)
+		w = maxf(w + extra, PartEffectData.MIN_WINDUP) if extra != 0.0 else w
+		var window := tell - w - route.meet_after
+		if window < 0.5 - EPS:
+			errs.append("%s: 맞받음의 창이 %s에서 %.2f초 (0.5 이상)" % [where, DT.DISTANCE_NAMES[distance], window])
+		if route.meet_after > tell - (w + weapon.recover_time) + EPS:
+			errs.append("%s: 맞받음에 죽은 구간이 있다 (%s: meet_after %.2f > %.2f)" % [where, DT.DISTANCE_NAMES[distance], route.meet_after, tell - (w + weapon.recover_time)])
+
+
 ## 공격의 모든 값(걸음과 변주까지). 한 단이 기본과 고유 가운데 어느 쪽을 바꿨는지 가를 때 쓴다.
 func _sig_text(atk: AttackData) -> String:
 	var text := "%s|%d|%.3f|%.3f|%.3f|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [atk.attack_name, atk.direction, atk.tell_time, atk.recovery_time,
 		atk.weight, atk.is_big, atk.needs_raised_guard, atk.sweep, atk.dive, atk.signature, str(atk.heights), str(atk.pose_color), atk.feint, atk.withdraw]
 	if not atk.cover_columns.is_empty():
 		text += "|c" + str(atk.cover_columns)
+	if atk.meet_after > 0.0:
+		text += "|m%.2f" % atk.meet_after
 	for c in atk.chain:
 		text += "/" + _sig_text(c as AttackData)
 	text += "~"
@@ -491,7 +528,7 @@ func t113_limits() -> String:
 			var attacks: Array = lists[i]
 			for atk: AttackData in attacks:
 				for route in _routes(atk):
-					_check_route(errs, _where(opp, i, route), route, gap)
+					_check_route(errs, _where(opp, i, route), route, gap, opp, weapon)
 		for habit in opp.habits:
 			if habit.response.recovery_time > EPS and habit.response.recovery_time < MIN_GAP - EPS:
 				errs.append("%s: 버릇의 빈틈 %.2f" % [opp.display_name, habit.response.recovery_time])
@@ -563,6 +600,8 @@ func _row(route: AttackData) -> String:
 		text += " w"
 	if not route.cover_columns.is_empty():
 		text += " c%s" % str(route.cover_columns)
+	if route.meet_after > 0.0:
+		text += " m%.2f" % route.meet_after
 	return text
 
 
@@ -622,6 +661,8 @@ func _expected_rows(path: String) -> Array[String]:
 				"송곳 가림 d2 t0.90 r1.00 b0 h[0] > d0 t0.65 h[1] c[0]",
 				"송곳 가림 d1 t0.90 r1.00 b0 h[0] > d2 t0.65 h[1] c[1]",
 			]
+		BOAR_PATH:
+			return ["돌진 d1 t1.10 r0.00 b0 h[1] m0.20"]
 	return []
 
 
@@ -694,12 +735,12 @@ func t114_style_colors() -> String:
 				if not atk.signature:
 					continue
 				for route in _routes(atk):
-					var marked := route.mark_shape != &"" or route.withdraw or not route.cover_columns.is_empty()
+					var marked := route.mark_shape != &"" or route.withdraw or not route.cover_columns.is_empty() or route.meet_after > 0.0
 					for s in _strike_list(route):
 						if s.feint:
 							marked = true
 					if not marked:
-						errs.append("%s 1단 '%s': 고유 색이 기본 색과 같은 줄기인데 둘째 표지(mark_shape · feint · withdraw · cover)가 없는 길" % [label, route.attack_name])
+						errs.append("%s 1단 '%s': 고유 색이 기본 색과 같은 줄기인데 둘째 표지(mark_shape · feint · withdraw · cover · meet)가 없는 길" % [label, route.attack_name])
 		print("  INFO 색상 차 %s(%s): %s" % [label, opp.style_name, " · ".join(PackedStringArray(gaps))])
 		for i in own_colors.size():
 			if _rgb_dist(mine, own_colors[i]) < 0.25:

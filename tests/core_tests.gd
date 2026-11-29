@@ -1593,8 +1593,14 @@ func t178_boar_table() -> String:
 		var a := boar_core.attack_windup(DT.Direction.CENTER, DT.Height.LOW)
 		var b := human_core.attack_windup(DT.Direction.CENTER, DT.Height.LOW)
 		_expect(errs, is_equal_approx(a, b), "[③] 거리 %d 다리 칸의 예비 %.3f (사람 %.3f)" % [dist, a, b])
-	# ④ 데이터 파일은 058b가 만든다.
-	_expect(errs, not FileAccess.file_exists(OPPONENT_DIR + "opponent_09.tres"), "[④] opponent_09.tres가 이미 있음")
+	# ④ 058b가 만든 멧돼지 파일의 표가 표본의 표다.
+	var boar_data := load(OPPONENT_DIR + "opponent_09.tres") as OpponentData
+	_expect(errs, boar_data != null, "[④] opponent_09.tres가 없거나 상대 데이터가 아님")
+	if boar_data != null:
+		var boar_file_table: Array[int] = []
+		for v: int in boar_data.aim_table:
+			boar_file_table.append(v)
+		_expect(errs, str(boar_file_table) == str(BOAR_TABLE), "[④] opponent_09의 aim_table %s (BOAR_TABLE %s)" % [str(boar_file_table), str(BOAR_TABLE)])
 	# ⑤ 끝에 — 로드한 자원이 그대로인가.
 	for i in range(1, 9):
 		_expect(errs, _load_human(i).aim_table.is_empty(), "[⑤] opponent_%02d의 aim_table이 바뀜" % i)
