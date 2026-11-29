@@ -18,7 +18,7 @@ const ASSIGNED := {
 	"washer_ledger.tres": "piazza.tres",
 	"swarm_customs.tres": "court.tres", "spice_armband.tres": "alley.tres", "customs_boots.tres": "piazza.tres", "dance_beat.tres": "court.tres", "bet_falls.tres": "piazza.tres", "noble_ledger.tres": "alley.tres",
 	"proxy_challenge.tres": "piazza.tres", "return_hatter.tres": "piazza.tres", "return_baker.tres": "alley.tres", "washer_hand.tres": "alley.tres",
-	"boar_drive.tres": "piazza.tres",
+	"boar_drive.tres": "piazza.tres", "sister_sword.tres": "alley.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

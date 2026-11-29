@@ -1,12 +1,14 @@
 extends Node
 ## 타격감 찍기(계획 H03 작업 1-아). 물리를 끄고 advance로 걸으며 내 공격의 순간을 찍는다. 묶음: A 내 공격의 걸음, B 9칸의 접촉, C 결과별·못 미침, D 맞은 포즈(상대 여덟), E 상대의 타격(다가옴·붙들기), F 얹는 것(비네트·불꽃·닿은 표시·잔상·자세 칸).
 ## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
+## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 const Plain := preload("res://tests/plain_opponent.gd")
+const Bot := preload("res://tests/duel_bots.gd")
 const States := preload("res://tests/opponent_states.gd")
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const OPPONENT_PATH := "res://data/opponents/opponent_01.tres"
@@ -129,6 +131,9 @@ func _build_plan() -> void:
 		_plan.append({"group": "F", "kind": "fx", "fx": "touch", "name": "F-mark-touch", "dir": 1, "want": {&"fan": 5}})
 		_plan.append({"group": "F", "kind": "fx", "fx": "kink", "name": "F-mark-kink", "dir": 1, "want": {&"kink": 2}})
 		_plan.append({"group": "F", "kind": "fx", "fx": "trail", "name": "F-afterimage", "dir": 0, "want": {}})
+	if _want("H"):
+		for spec: Array in [["hint", "H1-hint"], ["loosen", "H2-loosen"], ["flight25", "H3-flight-025"], ["flight60", "H4-flight-060"]]:
+			_plan.append({"group": "H", "kind": "h", "name": spec[1], "which": spec[0]})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -167,6 +172,9 @@ func _next() -> void:
 func _pose(item: Dictionary) -> void:
 	if item.get("kind") == "fx":
 		_pose_fx(item)
+		return
+	if item.get("kind") == "h":
+		_pose_h(item)
 		return
 	if item.get("kind") == "g0":
 		_pose_g0(item)
@@ -1030,3 +1038,183 @@ func _pose_g0(item: Dictionary) -> void:
 	item["line"] = "alpha=%s,reach=%s" % ["/".join(alphas), "/".join(reaches)]
 	item["image"] = sheet
 	item["done"] = true
+
+
+# ================================================================ H: 무장 해제의 표지(계획 R04)
+
+const H_NOTE := "손이 풀렸다"
+const H_HINT := "받아넘겼다 — 칼 든 손"
+
+
+## 바르톨로의 실제 그림 + 칼 쪽 베기 하나만 하는 상대(판마다 같은 길로 걷게 한다).
+func _h_opponent() -> OpponentData:
+	var opponent := Plain.of(load(OPPONENT_PATH) as OpponentData)
+	var pick: Array[AttackData] = []
+	for atk in opponent.attacks:
+		if atk.direction != DT.Direction.CENTER and not atk.is_big and pick.is_empty():
+			pick.append(atk)
+	opponent.attacks = pick
+	var none: Array[HabitData] = []
+	opponent.habits = none
+	return opponent
+
+
+func _h_guard(_atk: AttackData, _index: int) -> StringName:
+	return &"parry"
+
+
+func _h_counter(ev: Dictionary, side: int) -> Variant:
+	return [side, DT.Height.HIGH] if float(ev["recovery"]) > 0.0 else null
+
+
+## 결투 씬을 조건 하나가 달린 의뢰로 세우고 [코어, 봇]을 돌려준다. 패리하고 0.25초 뒤 칼 든 손을 치는 봇이다.
+func _h_spawn(condition: CommissionCondition) -> Array:
+	var opponent := _h_opponent()
+	var commission := Commission.new()
+	commission.client_name = "H"
+	commission.opponent = opponent
+	var conditions: Array[CommissionCondition] = [condition]
+	commission.conditions = conditions
+	_node = (load(DUEL_PATH) as PackedScene).instantiate()
+	_node.set("commission", commission)
+	_node.set("mouse_aim_enabled", false)
+	_node.set("rng_seed", 1)
+	add_child(_node)
+	_node.set_process(false)
+	_node.set_physics_process(false)
+	var core: DuelCore = _node.get("core")
+	var cfg := {"guard_fn": _h_guard, "counter_fn": _h_counter.bind(opponent.sword_side), "counter_delay": 0.25, "want_distance": DT.Distance.ENGAGE}
+	return [core, Bot.new(core, cfg)]
+
+
+func _h_disarm(needed := 2) -> DisarmCondition:
+	var cond := DisarmCondition.new()
+	cond.disarms_needed = needed
+	cond.partial_scores = PackedInt32Array([0, 30])
+	return cond
+
+
+func _h_hand_graze(core: DuelCore) -> bool:
+	for ev in core.record.events:
+		if ev["type"] == DuelRecord.ATTACK and int(ev.get("part", -1)) == DT.Part.SWORD_HAND and ev["result"] == DT.AttackResult.GRAZE:
+			return true
+	return false
+
+
+## until: "strike"(첫 타격) · "graze"(첫 손 스침) · "ended". advance → 봇 순이다(실제 시간에 기대지 않는다).
+func _h_walk(core: DuelCore, bot: Bot, until: String) -> bool:
+	for i in 6000:
+		_node.call("advance", DELTA)
+		var seen := false
+		match until:
+			"strike":
+				seen = not core.record.of_type(DuelRecord.STRIKE).is_empty()
+			"graze":
+				seen = _h_hand_graze(core)
+			"ended":
+				seen = core.ended
+		if seen:
+			return true
+		if core.ended:
+			return false
+		bot.update()
+	return false
+
+
+func _h_settle(frames: int) -> void:
+	for i in frames:
+		_node.call("_update_views", DELTA)
+
+
+func _pose_h(item: Dictionary) -> void:
+	item["ok"] = false
+	match String(item["which"]):
+		"hint":
+			_pose_h_hint(item)
+		"loosen":
+			_pose_h_loosen(item)
+		"flight25":
+			_pose_h_flight(item, 15)
+		"flight60":
+			_pose_h_flight(item, 36)
+
+
+## H1: 기회인 틈의 귀띔. 첫 피 조건의 같은 틈(귀띔 없음)과 읽기 층(상태 글자 · 몸의 자리)의 자리 차를 재고, 귀띔이 상태 글자를 덮지 않는지 본다.
+func _pose_h_hint(item: Dictionary) -> void:
+	var base := _h_spawn(FirstBloodCondition.new())
+	if not _h_walk(base[0], base[1], "strike"):
+		item["line"] = "NO STRIKE (baseline)"
+		return
+	_h_settle(10)
+	var base_view := _node.get("_opponent_view") as OpponentView
+	var base_label: Vector2 = (base_view.get("_state_label") as Label).position
+	var base_pos := base_view.position
+	_node.free()
+	_node = null
+	var live := _h_spawn(_h_disarm())
+	if not _h_walk(live[0], live[1], "strike"):
+		item["line"] = "NO STRIKE"
+		return
+	_h_settle(10)
+	var view := _node.get("_opponent_view") as OpponentView
+	var hint := view.get("_state_hint") as Label
+	var label := view.get("_state_label") as Label
+	var label_diff := label.position.distance_to(base_label)
+	var view_diff := view.position.distance_to(base_pos)
+	# 상태 글자의 노드는 가운데 맞춤이라 화면 폭만큼 넓다 — 글이 놓인 상자끼리 잰다(state_hint_tests의 꼴).
+	var lt := label.get_global_transform()
+	var label_center := lt.origin.x + label.size.x * lt.get_scale().x * 0.5
+	var label_min := label.get_minimum_size()
+	var label_box := Rect2(label_center - label_min.x * 0.5, lt.origin.y, label_min.x, label_min.y)
+	var hint_box := Rect2(hint.get_global_transform().origin, hint.get_minimum_size())
+	var overlap := _overlap(hint_box, label_box) if hint.visible else 0.0
+	item["ok"] = hint.visible and hint.text == H_HINT and label_diff <= 1.0 and view_diff <= 1.0 and overlap <= 0.0
+	item["line"] = "hint=%s,visible=%d,label_diff=%.2f,view_diff=%.2f,overlap=%.0f" % [hint.text, int(hint.visible), label_diff, view_diff, overlap]
+
+
+## H2: 첫 무장 해제(둘 가운데 하나). 받아넘김 자리의 글 · 게이지의 글 · 칼이 아직 손에 있음.
+func _pose_h_loosen(item: Dictionary) -> void:
+	var live := _h_spawn(_h_disarm())
+	var core: DuelCore = live[0]
+	if not _h_walk(core, live[1], "graze"):
+		item["line"] = "NO HAND GRAZE"
+		return
+	_h_settle(3)
+	var view := _node.get("_opponent_view") as OpponentView
+	var note := String(view.get("_deflect_text"))
+	var meter := String((core.conditions[0] as DisarmCondition).live_meter(core.record).get("text", ""))
+	var sword := view.get("_sword") as Node2D
+	item["ok"] = note == H_NOTE and float(view.get("_deflect_until")) > float(view.get("_clock")) and meter == "칼 쳐냄 1/2" \
+			and sword.visible and not view.is_disarmed() and not core.ended
+	item["line"] = "note=%s,meter=%s,sword=%d,disarmed=%d" % [note, meter, int(sword.visible), int(view.is_disarmed())]
+
+
+## H3 · H4: 둘째 무장 해제로 끝난 뒤 frames장(0.25초 · 0.6초). 팔 그림 묶음이 다 숨고 칼 노드가 숨고, 임시 그림이 칼 쪽 위로 날다 지워진다.
+func _pose_h_flight(item: Dictionary, frames: int) -> void:
+	var live := _h_spawn(_h_disarm())
+	var core: DuelCore = live[0]
+	if not _h_walk(core, live[1], "ended") or core.end_reason != DT.EndReason.CONDITION:
+		item["line"] = "NOT ENDED BY CONDITION (reason %d)" % core.end_reason
+		return
+	_h_settle(frames)
+	var view := _node.get("_opponent_view") as OpponentView
+	var groups := view.get("_arm_groups") as Dictionary
+	var shown := 0
+	for key in groups:
+		if (groups[key] as Node2D).visible:
+			shown += 1
+	var sword := view.get("_sword") as Node2D
+	var fly := view.flying_sword()
+	var has_fly := fly != null and is_instance_valid(fly)
+	var side := -1.0 if core.opponent_data.sword_side == DT.Direction.LEFT else 1.0
+	var from: Vector2 = view.get("_fly_from")
+	var dy := fly.position.y - from.y if has_fly else 0.0
+	var dx := (fly.position.x - from.x) * side if has_fly else 0.0
+	var alpha := fly.modulate.a if has_fly else 0.0
+	var ok := not groups.is_empty() and shown == 0 and not sword.visible and view.is_disarmed()
+	if frames == 15:
+		ok = ok and has_fly and dy < -20.0 and dx > 0.0 and alpha > 0.0
+	else:
+		ok = ok and not has_fly
+	item["ok"] = ok
+	item["line"] = "groups=%d/%d,sword=%d,fly=%d,dy=%.1f,dx=%.1f,alpha=%.2f" % [shown, groups.size(), int(sword.visible), int(has_fly), dy, dx, alpha]

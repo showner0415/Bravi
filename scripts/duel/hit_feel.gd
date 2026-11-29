@@ -14,11 +14,13 @@ const DIVE_WHIFF := &"dive_whiff"
 const GRAZE_DEALT := &"graze_dealt"
 const HIT_TAKEN := &"hit_taken"
 const GRAZE_TAKEN := &"graze_taken"
+## 칼을 쳐내 판을 끝내는 순간(계획 R04 결정 1380). 이벤트에서 고르지 않고 duel_scene이 조건의 end_moment로 건다.
+const DISARM := &"disarm"
 
 ## 멈칫(ms, 계획 H03 결정 944). 스침 넣음은 칸 수로 갈린다(stop_msec). PARRY_MID는 표에 없어 0이다.
 const STOP_MSEC := {
 	HIT_DEALT: 180, HIT_TAKEN: 180, PARRY_OPEN: 130, STAGGER: 130,
-	SWEEP_OPEN: 100, DIVE_OPEN: 100, DIVE_WHIFF: 100, GRAZE_TAKEN: 100,
+	SWEEP_OPEN: 100, DIVE_OPEN: 100, DIVE_WHIFF: 100, GRAZE_TAKEN: 100, DISARM: 180,
 }
 const GRAZE_STOP_MSEC := [80, 100]
 ## 내가 맞았을 때 세계의 킥 크기(px, 계획 H03 결정 942). 넣은 쪽의 평행이동은 없다(맞은 포즈·떨림이 갈음한다 — 결정 938).
@@ -26,7 +28,7 @@ const HIT_KICK := 18.0
 const GRAZE_KICK := 12.0
 ## 멈칫 동안 맞은 쪽 그림의 떨림 폭(px, 결정 935). 스침 넣음은 칸 수로 갈린다.
 const SHAKE_PX := {
-	HIT_DEALT: 8.0, HIT_TAKEN: 8.0, GRAZE_TAKEN: 5.0, PARRY_OPEN: 5.0, SWEEP_OPEN: 5.0, DIVE_OPEN: 5.0, STAGGER: 6.0,
+	HIT_DEALT: 8.0, HIT_TAKEN: 8.0, GRAZE_TAKEN: 5.0, PARRY_OPEN: 5.0, SWEEP_OPEN: 5.0, DIVE_OPEN: 5.0, STAGGER: 6.0, DISARM: 8.0,
 }
 const GRAZE_SHAKE_PX := [4.0, 5.0]
 

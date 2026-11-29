@@ -36,6 +36,21 @@ func stagger_hint(_record: DuelRecord) -> String:
 	return ""
 
 
+## 상대의 회수 동안 상태 글자 곁에 띄울 귀띔(계획 R04 결정 1377). hand_windup은 지금 칼 쪽 상단을 누를 때의 내 예비(초). 비면 없다.
+func opening_hint(_record: DuelRecord, _hand_windup: float) -> String:
+	return ""
+
+
+## 방금 판정된 내 공격(기록의 마지막 ATTACK)에 받아넘김 자리에 띄울 글(계획 R04 결정 1381). 비면 없다.
+func attack_note(_record: DuelRecord) -> String:
+	return ""
+
+
+## 판이 끝난 모습의 이름(계획 R04 결정 1378). 비면 보통의 끝이다.
+func end_moment(_record: DuelRecord) -> StringName:
+	return &""
+
+
 ## 진 판이 그날의 결투를 줄이지 않는 조건인가(계획 R03 결정 1204 · 1205). 치료비는 따로다.
 func spares_injury_duel() -> bool:
 	return false

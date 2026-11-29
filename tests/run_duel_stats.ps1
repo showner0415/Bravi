@@ -28,6 +28,7 @@
 # -RetreatOn: all (default) or pattern (retreat only from chains and big attacks; a dive root is never retreated from).
 # -InOut: "E,L" the enter / leave gauge of the inout hand, default 0.2,0.8.
 # -Throw: ready or seconds (plan R06a): the bot that loses on purpose after that point (it stops guarding and presses the centre-mid cell 0.25 s before each strike). Needs a throw-undetected commission for ready. Given, the stat line gets ",throw=.." and a "throw," line follows.
+# -Counter disarm / disarm_naive / disarm_low (plan R04): the disarm hands. disarm = strike the sword hand only when the opening came from a parry with 0.5 s or more to spare, disarm_naive = the hand on every parry opening, disarm_low = disarm + the leg row on openings that are not parries. A commission with a disarm condition also prints one "disarm," line.
 # -Opponent may hold several paths separated by commas (split here, passed one --opponent= each).
 # The stat line ends with ",<label> <sum>" after the effects{...}: the label is the Korean word for "hit total" and the sum is total hits taken per duel (two decimals).
 # Without -Opponent it plays every opponent in data/opponents, 9-cell and flat.
@@ -115,7 +116,7 @@ foreach ($opponentValue in $Opponent) {
 }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/duel_stats.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(stat|routes|score|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(stat|routes|score|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^DUEL STATS OK \d+$' })

@@ -121,6 +121,16 @@ var _touched_until := -INF
 var _deflect_text := ""
 var _deflect_until := -INF
 var _dodge_until := -INF
+## 칼을 쳐낸 끝의 모습(계획 R04 결정 1378·1393): 깃발이 선 동안 update_view가 매 장 기본 팔 · 칼 숨김 · 빈 손 포즈를 지킨다(팔 그림 묶음이 칼을 그리므로 한 번 숨기면 다음 장에 돌아온다).
+const DISARM_FLY_TIME := 0.5
+const DISARM_FLY_OFFSET := Vector2(110.0, -190.0)
+const DISARM_SPIN_TURNS := 1.5
+const DISARM_EMPTY_HAND := 1.4
+var _disarmed := false
+var _disarm_t0 := 0.0
+var _flying_sword: Sprite2D
+var _fly_from := Vector2.ZERO
+var _fly_rot0 := 0.0
 
 var _ring_active := false
 var _ring_remaining := 0.0
@@ -236,6 +246,9 @@ func setup(opponent: OpponentData, weapon: WeaponData, has_hat := false) -> void
 	_dodge_head_deg = opponent.dodge_head_deg
 	_touched_until = -INF
 	_deflect_until = -INF
+	_disarmed = false
+	_clear_flying_sword()
+	_sword.visible = true
 	_clear_trails()
 	_last_swung = false
 	_from_unwrap = false
@@ -542,8 +555,15 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	_dodge_k = lerpf(_dodge_k, 1.0 if _clock < _dodge_until else 0.0, smooth)
 	var shift_height := brain.current_height() if brain.state == DT.OpponentState.TELL else -1
 	_height_shift = lerpf(_height_shift, HEIGHT_SHOULDER_SHIFT[shift_height] if shift_height >= 0 else 0.0, smooth)
-	_apply_pose(OpponentMotion.add(_pose, _hit_delta, _hit_w) if _hit_delta != null and _hit_w > 0.0 else _pose, _dodge_k)
+	var shown_pose: PoseData = OpponentMotion.add(_pose, _hit_delta, _hit_w) if _hit_delta != null and _hit_w > 0.0 else _pose
+	if _disarmed:
+		_art_key = OpponentArmArt.ARM
+		shown_pose = OpponentMotion.add(_pose, _feel.parried_pose(_sword_side, DISARM_EMPTY_HAND * float(_feel.scale_by_art.get(_art_name, 1.0))), 1.0)
+	_apply_pose(shown_pose, _dodge_k)
 	_show_arm_art(_art_key)
+	if _disarmed:
+		_sword.visible = false
+		_tick_flying_sword()
 	if _art != null:
 		_set_head(head_art)
 
@@ -570,6 +590,65 @@ static func stagger_hint_of(core: DuelCore) -> String:
 			if hint_text != "":
 				return hint_text
 	return ""
+
+
+## 조건이 낸 글을 받아넘김 자리에 잠깐 띄운다(계획 R04 결정 1381). "속았다" · "맞받았다"와 같은 자리 · 같은 꼴이다.
+func show_note(text: String) -> void:
+	if text == "":
+		return
+	_deflect_text = text
+	_deflect_until = _clock + DEFLECT_TEXT_TIME
+
+
+## 칼을 쳐낸 끝의 모습을 시작한다(계획 R04 결정 1378). 칼 노드의 지금 자리에서 같은 그림이 날아간다. 깃발은 setup()이 지운다.
+func start_disarm() -> void:
+	_clear_flying_sword()
+	_disarmed = true
+	_disarm_t0 = _clock
+	var art := _sword.get_node(^"Art") as Sprite2D
+	if art == null or art.texture == null:
+		return
+	var fly := Sprite2D.new()
+	fly.name = "FlyingSword"
+	fly.texture = art.texture
+	fly.centered = art.centered
+	fly.offset = art.offset
+	fly.z_index = 6
+	add_child(fly)
+	fly.global_transform = art.global_transform
+	_fly_from = fly.position
+	_fly_rot0 = fly.rotation
+	_flying_sword = fly
+
+
+func is_disarmed() -> bool:
+	return _disarmed
+
+
+func flying_sword() -> Sprite2D:
+	return _flying_sword
+
+
+func _clear_flying_sword() -> void:
+	if _flying_sword != null and is_instance_valid(_flying_sword):
+		remove_child(_flying_sword)
+		_flying_sword.free()
+	_flying_sword = null
+
+
+## 뷰의 시계(_clock)로 칼 쪽 위로 날며 돌고 옅어진 뒤 지운다. 판이 끝나 코어 시각이 서도 흐른다.
+func _tick_flying_sword() -> void:
+	if _flying_sword == null:
+		return
+	var k := (_clock - _disarm_t0) / DISARM_FLY_TIME
+	if k >= 1.0:
+		_clear_flying_sword()
+		return
+	var side := -1.0 if _sword_side == DT.Direction.LEFT else 1.0
+	var eased := 1.0 - pow(1.0 - clampf(k, 0.0, 1.0), 2.0)
+	_flying_sword.position = _fly_from + Vector2(DISARM_FLY_OFFSET.x * side, DISARM_FLY_OFFSET.y) * eased
+	_flying_sword.rotation = _fly_rot0 + side * TAU * DISARM_SPIN_TURNS * eased
+	_flying_sword.modulate.a = 1.0 if k < 0.5 else 1.0 - (k - 0.5) / 0.5
 
 
 ## 예비 동작의 글을 [첫 줄, 귀띔]으로 가른다. 상태 글자는 늘 한 줄이고 귀띔은 StateHint가 맡는다(결정 624·625).
@@ -913,6 +992,15 @@ static func recovery_hint_of(core: DuelCore) -> String:
 		var tail := "(머리 말고)" if open.size() == 1 and core.covered_dirs.has(0) and core.covered_dirs.has(2) \
 				and not core.head_open_at(core.time) else ""
 		return "송곳 — 빈 줄: %s%s" % [" · ".join(open), tail]
+	# 조건의 귀띔(계획 R04 결정 1377). 의뢰 없는 판 · 다른 조건은 빈 글이라 지금과 같다.
+	var hand_windup := -1.0
+	for condition in core.conditions:
+		if condition != null:
+			if hand_windup < 0.0:
+				hand_windup = core.attack_windup(core.opponent_data.sword_side, DT.Height.HIGH)
+			var note: String = condition.opening_hint(core.record, hand_windup)
+			if note != "":
+				return note
 	return ""
 
 

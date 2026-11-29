@@ -455,6 +455,8 @@ func _on_core_event(ev: Dictionary) -> void:
 	EventLog.on_event(ev, core, "하루" if _day_mode else ("의뢰 연습" if commission != null else "자유 결투"),
 			{"pauses": _pause_count, "pause_drift": _pause_drift, "swallowed_attacks": _swallowed_attacks})
 	_opponent_view.on_event(ev)
+	if ev["type"] == DuelRecord.ATTACK:
+		_show_attack_note()
 	_sword_view.on_event(ev)
 	_hud.on_event(ev)
 	if ev["type"] == DuelRecord.TELL_START:
@@ -476,6 +478,42 @@ func _on_core_event(ev: Dictionary) -> void:
 		if shove != Vector2.ZERO:
 			_opponent_view.start_flinch(shove, ev.get("t", core.time))
 	_beeper.on_event(ev, moment)
+	if ev["type"] == DuelRecord.END:
+		_show_end_moment(ev)
+
+
+## 조건이 방금 판정된 내 공격에 낼 글을 받아넘김 자리에 세운다(계획 R04 결정 1381). 조건에 없으면 아무것도 하지 않는다.
+func _show_attack_note() -> void:
+	for condition in core.conditions:
+		if condition != null:
+			var note: String = condition.attack_note(core.record)
+			if note != "":
+				_opponent_view.show_note(note)
+				return
+
+
+## 조건이 판의 끝에 이름을 붙였으면(칼을 쳐냄) 칼이 날아가게 하고, 엔진의 걸음이면 멈칫 · 소리도 낸다(계획 R04 결정 1380~1382).
+## 앞의 스침 멈칫(80·100)이 이미 섰으면 늘리기만 한다.
+func _show_end_moment(ev: Dictionary) -> void:
+	var moment: StringName = &""
+	for condition in core.conditions:
+		if condition != null:
+			moment = condition.end_moment(core.record)
+			if moment != &"":
+				break
+	if moment != HitFeel.DISARM:
+		return
+	_opponent_view.start_disarm()
+	if not _engine_tick:
+		return
+	var stop := HitFeel.stop_msec(moment, ev) * Engine.physics_ticks_per_second / 1000.0
+	if roundi(stop) > _stop_ticks_left:
+		_stop_ticks_left = roundi(stop)
+		_stop_ticks_total = _stop_ticks_left
+		_shake_moment = moment
+		_shake_ev = ev
+		_apply_shake()
+	_beeper.play(moment)
 
 
 ## 멈칫의 한 tick의 떨림(결정 935): 맞은 쪽 그림만 좌우로 떨고 남은 tick과 함께 0으로 준다.
