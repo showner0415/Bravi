@@ -415,7 +415,7 @@ func t337_data() -> String:
 	_expect(errs, c.conditions.size() == 1 and c.conditions[0] is DisarmCondition, "[①] 조건이 DisarmCondition 하나가 아님")
 	if c.conditions.size() == 1 and c.conditions[0] is DisarmCondition:
 		var d := c.conditions[0] as DisarmCondition
-		_expect(errs, d.disarms_needed == 2 and absf(d.min_margin - 0.5) < 0.0001 and d.graze_penalty == 0, "[①] disarms_needed %d · min_margin %.2f · graze_penalty %d (기대 2 · 0.50 · 0)" % [d.disarms_needed, d.min_margin, d.graze_penalty])
+		_expect(errs, d.disarms_needed == 3 and absf(d.min_margin - 0.5) < 0.0001 and d.graze_penalty == 0, "[①] disarms_needed %d · min_margin %.2f · graze_penalty %d (기대 3 · 0.50 · 0)" % [d.disarms_needed, d.min_margin, d.graze_penalty])
 	_expect(errs, c.opponent != null and c.opponent.resource_path == BARTOLO_PATH, "[①] 상대가 opponent_01이 아님")
 	_expect(errs, not c.opponent_wears_hat, "[①] 모자를 씀")
 	_expect(errs, c.client_portrait != null and c.client_portrait.resource_path.get_file() == "ines.png", "[①] 의뢰인 그림이 ines.png가 아님")
