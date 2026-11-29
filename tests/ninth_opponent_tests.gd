@@ -73,7 +73,187 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T181", "name": "아홉째 상대: 판정 값이 바르톨로와 같다, 1단의 셋, 돌진의 길 표 · 단 · 가방 · 읽을 양, 고유 색 하나, 하루에는 서지 않는다, 갈래 글, 그림 데이터 = 리그, 포즈의 팔 그림", "fn": t181_ninth_opponent},
 		{"id": "T182", "name": "돌진의 판: 맞받는 봇은 맞받고 STRIKE가 없다, 맞받지 않는 봇은 다 막고 빈틈이 0이다, 타격의 시각, 같은 씨앗, 실제 멧돼지의 판, 부위는 머리 · 몸통 · 다리뿐", "fn": t182_charge_duel},
 		{"id": "T183", "name": "표시와 연습 화면: 과녁 틀의 예고, 노드 차례, 연습의 둘째 쪽과 막는 법, 도움말의 맞받음 줄, 2칸 부위 줄, 글 셋을 화면 라벨로", "fn": t183_marks_and_practice},
+		{"id": "T184", "name": "엄니의 궤적: 칼 파츠 없음 · 머리 tip이면 칼끝이 머리를 따르고(쪽에 따라 x가 뒤집힘), 사람 여덟 · 그림 없음 · 머리 tip 없음 · 따로 그린 팔은 옛 셈과 같다", "fn": t184_tusk_track},
 	]
+
+
+## 테스트 안에서 만든 그림: 칼 파츠 없음 · 머리 파츠에 tip(계획 058c 결정 1039). with_tip이 거짓이면 머리 tip이 없다.
+func _tusk_art(with_tip: bool) -> OpponentArt:
+	var art := OpponentArt.new()
+	art.neck = Vector2(4.0, -190.0)
+	art.shoulder = Vector2(-60.0, -170.0)
+	art.head = PartArt.new()
+	art.head.joint = Vector2(50.0, 80.0)
+	art.head.units_per_px = Vector2(1.5, 1.25)
+	if with_tip:
+		art.head.tip = Vector2(10.0, 20.0)
+	return art
+
+
+func _pose(arm: float, head: float, lean: float, sword: float) -> PoseData:
+	var pose := PoseData.new()
+	pose.arm_deg = arm
+	pose.head_deg = head
+	pose.lean_deg = lean
+	pose.sword_deg = sword
+	pose.shoulder = Vector2(3.0, -4.0)
+	return pose
+
+
+## 결정 1039 전의 셈(git HEAD의 swing_motion.gd에서 옮겼다): 칼끝.
+func _old_tip(art: OpponentArt, pose: PoseData, art_key: StringName, shoulder_base: Vector2, height_shift: float, torso_pos: Vector2) -> Vector2:
+	var joints: OpponentArt = art if art != null else OpponentArt.new()
+	var arm_at := shoulder_base + pose.shoulder + Vector2(0, height_shift)
+	var group := SwingMotion.arm_art_of(art, art_key)
+	var in_arm := Vector2.ZERO
+	var extra := Vector2.ZERO
+	if group != null:
+		var layer := SwingMotion.tip_layer(group)
+		if layer != null:
+			in_arm = ((layer.tip - layer.joint) * layer.units_per_px).rotated(deg_to_rad(group.rotation_deg))
+	else:
+		var sword := joints.sword
+		var off := Vector2.ZERO
+		if sword != null and sword.tip.x >= 0.0:
+			off = (sword.tip - sword.joint) * sword.units_per_px
+		in_arm = joints.hand_at + joints.sword_at
+		extra = off.rotated(deg_to_rad(pose.sword_deg))
+	var at := arm_at + in_arm.rotated(deg_to_rad(pose.arm_deg))
+	return torso_pos + at.rotated(deg_to_rad(pose.lean_deg)) + extra
+
+
+## 결정 1039 전의 셈: 쥔 점.
+func _old_grip(art: OpponentArt, pose: PoseData, art_key: StringName, shoulder_base: Vector2, height_shift: float, torso_pos: Vector2) -> Vector2:
+	var joints: OpponentArt = art if art != null else OpponentArt.new()
+	var arm_at := shoulder_base + pose.shoulder + Vector2(0, height_shift)
+	var in_arm := Vector2.ZERO if SwingMotion.arm_art_of(art, art_key) != null else joints.hand_at + joints.sword_at
+	return torso_pos + (arm_at + in_arm.rotated(deg_to_rad(pose.arm_deg))).rotated(deg_to_rad(pose.lean_deg))
+
+
+## 새 셈의 tip_local · grip_local이 옛 셈과 같은지: 쪽 인자를 안 주거나 +1 · 0 · −1을 줘도.
+func _same_as_old(errs: Array[String], label: String, art: OpponentArt, pose: PoseData, art_key: StringName) -> void:
+	var base: Vector2 = art.shoulder if art != null else Vector2(-65, -180)
+	for shift in [0.0, 12.0]:
+		var torso := Vector2(3.0, -5.0)
+		var want_tip := _old_tip(art, pose, art_key, base, shift, torso)
+		var want_grip := _old_grip(art, pose, art_key, base, shift, torso)
+		var got: Array[Vector2] = [
+			SwingMotion.tip_local(art, pose, art_key, base, shift, torso),
+			SwingMotion.tip_local(art, pose, art_key, base, shift, torso, 1.0),
+			SwingMotion.tip_local(art, pose, art_key, base, shift, torso, -1.0),
+		]
+		var got_grip: Array[Vector2] = [
+			SwingMotion.grip_local(art, pose, art_key, base, shift, torso),
+			SwingMotion.grip_local(art, pose, art_key, base, shift, torso, 1.0),
+			SwingMotion.grip_local(art, pose, art_key, base, shift, torso, -1.0),
+		]
+		for i in 3:
+			_expect(errs, got[i].is_equal_approx(want_tip), "[%s] tip_local %s (옛 셈 %s, 쪽 인자 %d번째)" % [label, str(got[i]), str(want_tip), i])
+			_expect(errs, got_grip[i].is_equal_approx(want_grip), "[%s] grip_local %s (옛 셈 %s, 쪽 인자 %d번째)" % [label, str(got_grip[i]), str(want_grip), i])
+
+
+## 로드한 사람 여덟의 그림 값을 글로 접는다(끝에 "그대로"를 본다).
+func _human_art_print() -> String:
+	var parts := PackedStringArray()
+	for path in Meet.HUMAN_PATHS:
+		var art := (load(path) as OpponentData).art
+		if art == null:
+			parts.append("null")
+			continue
+		parts.append("%s:%s:%s:%s:%d:%s" % [str(art.sword == null), str(art.head.tip if art.head != null else Vector2.ZERO), str(art.neck),
+				str(art.head.joint if art.head != null else Vector2.ZERO), art.arm_arts.size(), str(art.hand_at + art.sword_at)])
+	return "|".join(parts)
+
+
+# ================================================================ T184 엄니의 궤적
+
+func t184_tusk_track() -> String:
+	var errs: Array[String] = []
+	var before := _human_art_print()
+	_t184_tusk(errs)
+	_t184_humans(errs)
+	_t184_plain(errs)
+	_t184_arm_art(errs)
+	_expect(errs, _human_art_print() == before, "[⑤] 로드한 그림 데이터가 달라졌다")
+	return _ok(errs)
+
+
+## ① 칼 파츠가 없고 머리 파츠에 tip이 있다: 칼끝이 머리를 따른다.
+func _t184_tusk(errs: Array[String]) -> void:
+	var art := _tusk_art(true)
+	_expect(errs, SwingMotion.head_tipped(art), "[①] head_tipped가 거짓이다")
+	var off: Vector2 = (art.head.tip - art.head.joint) * art.head.units_per_px
+	var torso := Vector2(7.0, -3.0)
+	for head in [0.0, 20.0, -20.0]:
+		for lean in [0.0, 7.0]:
+			var pose := _pose(0.0, head, lean, 0.0)
+			var want: Vector2 = torso + (art.neck + off.rotated(deg_to_rad(head))).rotated(deg_to_rad(lean))
+			var got := SwingMotion.tip_local(art, pose, OpponentArmArt.ARM, art.shoulder, 0.0, torso, 1.0)
+			_expect(errs, got.is_equal_approx(want), "[①] 머리 %.0f° 기울기 %.0f°의 tip_local %s (손 셈 %s)" % [head, lean, str(got), str(want)])
+			_expect(errs, SwingMotion.grip_local(art, pose, OpponentArmArt.ARM, art.shoulder, 0.0, torso, 1.0).is_equal_approx(want), "[①] 머리 %.0f° 기울기 %.0f°의 grip_local이 tip_local과 다르다" % [head, lean])
+			# 팔 각 · 칼 각 · 어깨 · 높이 쏠림은 값을 바꾸지 않는다.
+			var moved := _pose(75.0, head, lean, -130.0)
+			moved.shoulder = Vector2(-20.0, 30.0)
+			_expect(errs, SwingMotion.tip_local(art, moved, OpponentArmArt.ARM, art.shoulder, 40.0, torso, 1.0).is_equal_approx(want), "[①] 팔 각을 바꾸자 tip_local이 달라진다 (머리 %.0f° 기울기 %.0f°)" % [head, lean])
+	# 쪽: +1은 x가 그대로, -1은 뒤집히고, 0은 관절 x다(머리 각 0 · 기울기 0에서 읽는다).
+	var flat := _pose(0.0, 0.0, 0.0, 0.0)
+	var plus := SwingMotion.tip_local(art, flat, OpponentArmArt.ARM, art.shoulder, 0.0, Vector2.ZERO, 1.0)
+	var minus := SwingMotion.tip_local(art, flat, OpponentArmArt.ARM, art.shoulder, 0.0, Vector2.ZERO, -1.0)
+	var zero := SwingMotion.tip_local(art, flat, OpponentArmArt.ARM, art.shoulder, 0.0, Vector2.ZERO, 0.0)
+	_expect(errs, _near(plus.x, art.neck.x + off.x) and _near(minus.x, art.neck.x - off.x) and _near(zero.x, art.neck.x),
+		"[①] 쪽의 x +1 %.2f · -1 %.2f · 0 %.2f (기대 %.2f · %.2f · %.2f)" % [plus.x, minus.x, zero.x, art.neck.x + off.x, art.neck.x - off.x, art.neck.x])
+	_expect(errs, _near(plus.y, minus.y) and _near(plus.y, zero.y), "[①] 쪽이 y를 바꾼다")
+	_expect(errs, absf(off.x) > 1.0, "[①] 시험의 tip이 관절과 같은 x라 쪽을 가르지 못한다")
+
+
+## ② 사람 여덟 × 1단의 모든 공격(길 · 걸음 · 두 포즈): 옛 셈과 같다.
+func _t184_humans(errs: Array[String]) -> void:
+	var checked := 0
+	for path in Meet.HUMAN_PATHS:
+		var human := load(path) as OpponentData
+		_expect(errs, not SwingMotion.head_tipped(human.art), "[②] %s의 head_tipped가 참이다" % human.display_name)
+		for atk: AttackData in human.attacks:
+			for route in _f._routes(atk):
+				for strike in _f._strike_list(route):
+					for pose in [strike.tell_pose, strike.strike_pose]:
+						if pose == null:
+							continue
+						_same_as_old(errs, "② %s %s" % [human.display_name, strike.attack_name], human.art, pose, OpponentArmArt.art_of(pose))
+						checked += 1
+	_expect(errs, checked >= 100, "[②] 본 포즈가 %d개뿐이다(시험이 비었다)" % checked)
+
+
+## ③ 그림이 없는 판과 머리 tip이 없는 그림: 옛 셈 그대로.
+func _t184_plain(errs: Array[String]) -> void:
+	var no_tip := _tusk_art(false)
+	_expect(errs, not SwingMotion.head_tipped(no_tip) and not SwingMotion.head_tipped(null), "[③] tip 없는 그림이나 null의 head_tipped가 참이다")
+	for head in [0.0, 20.0]:
+		var pose := _pose(30.0, head, 7.0, -50.0)
+		_same_as_old(errs, "③ 그림 없음", null, pose, OpponentArmArt.ARM)
+		_same_as_old(errs, "③ 머리 tip 없음", no_tip, pose, OpponentArmArt.ARM)
+
+
+## ④ 따로 그린 팔이 있는 장: 머리 tip이 있어도 옛 셈이다.
+func _t184_arm_art(errs: Array[String]) -> void:
+	var art := _tusk_art(true)
+	var group := ArmArt.new()
+	group.key = &"armUp"
+	group.rotation_deg = 180.0
+	var layer := ArmLayer.new()
+	layer.joint = Vector2(20.0, 10.0)
+	layer.units_per_px = Vector2(1.2, 1.2)
+	layer.tip = Vector2(30.0, 90.0)
+	group.layers = [layer]
+	art.arm_arts = [group]
+	_expect(errs, SwingMotion.head_tipped(art), "[④] 시험의 그림이 head_tipped가 아니다")
+	for key: StringName in [&"armUp", OpponentArmArt.ARM]:
+		var pose := _pose(40.0, 20.0, 7.0, -60.0)
+		if key == &"armUp":
+			_same_as_old(errs, "④ 따로 그린 팔", art, pose, key)
+		else:
+			# 보통 팔의 key는 머리를 따른다(같은 그림이어도 팔 묶음이 없는 장).
+			var got := SwingMotion.tip_local(art, pose, key, art.shoulder, 0.0, Vector2.ZERO, 1.0)
+			_expect(errs, got.is_equal_approx(SwingMotion.head_tip_local(art, pose, Vector2.ZERO, 1.0)), "[④] 보통 팔의 장이 머리를 따르지 않는다")
 
 
 func cleanup() -> void:

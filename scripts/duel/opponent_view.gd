@@ -1028,6 +1028,10 @@ func sword_tip_global() -> Vector2:
 		if layer == null:
 			return node.global_position
 		return node.to_global((layer.tip - layer.joint) * layer.units_per_px)
+	if SwingMotion.head_tipped(_art):
+		var head_off: Vector2 = (_art.head.tip - _art.head.joint) * _art.head.units_per_px
+		head_off.x *= SwingMotion.tip_side(_tr_atk)
+		return _head.to_global(head_off)
 	var sword: PartArt = _art.sword if _art != null else null
 	var off := Vector2.ZERO
 	if sword != null and sword.tip.x >= 0.0:
@@ -1055,14 +1059,14 @@ func _tr_tip_at(t: float) -> Vector2:
 		key = OpponentArmArt.art_of(_tr_atk.tell_pose)
 		if _tr_style != null:
 			key = SwingMotion.art_at(_tr_atk, _tr_style, p, OpponentMotion.hold_end(_tr_dur, _parry_window, _tr_opp))
-	return SwingMotion.tip_local(_art, pose, key, _shoulder_base, _height_shift, _torso.position)
+	return SwingMotion.tip_local(_art, pose, key, _shoulder_base, _height_shift, _torso.position, SwingMotion.tip_side(_tr_atk))
 
 
 func _tr_grip_at(t: float) -> Vector2:
 	var p := (t - _tr_start) / maxf(_tr_dur, 0.001)
 	var pose := OpponentMotion.tell_pose(_tr_atk, _rest(_tr_atk.tell_pose), p, _tr_dur, _parry_window, _tr_opp, _tr_style)
 	var key := SwingMotion.art_at(_tr_atk, _tr_style, p, OpponentMotion.hold_end(_tr_dur, _parry_window, _tr_opp))
-	return SwingMotion.grip_local(_art, pose, key, _shoulder_base, _height_shift, _torso.position)
+	return SwingMotion.grip_local(_art, pose, key, _shoulder_base, _height_shift, _torso.position, SwingMotion.tip_side(_tr_atk))
 
 
 func _update_trail(core: DuelCore, display_time: float) -> void:

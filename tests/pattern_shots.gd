@@ -24,6 +24,9 @@ const HIT_SETTLE := 0.1
 var _shots_dir := ""
 var _commission_path := ""
 var _tier := ""
+var _only := ""
+var _stage := ""
+var _stage_texture: Texture2D
 var _plan: Array = []
 var _i := -1
 var _node: Node
@@ -46,11 +49,34 @@ func _ready() -> void:
 			_commission_path = arg.trim_prefix("--commission=")
 		elif arg.begins_with("--tier="):
 			_tier = arg.trim_prefix("--tier=")
+		elif arg.begins_with("--only="):
+			_only = arg.trim_prefix("--only=")
+		elif arg.begins_with("--stage="):
+			_stage = arg.trim_prefix("--stage=")
 	if _shots_dir != "" and DisplayServer.get_name() != "headless":
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
 	else:
 		_shots_dir = ""
+	var stage_texture: Texture2D = null
+	if _stage != "":
+		var stage_data := load("res://data/stages/%s.tres" % _stage) as StageData
+		if stage_data == null:
+			push_error("--stage 무대가 없다: %s" % _stage)
+			get_tree().quit(1)
+			return
+		stage_texture = stage_data.texture
 	var trials := Select.load_trials()
+	if _only != "":
+		var kept: Array[OpponentData] = []
+		for t in trials:
+			if t.resource_path.get_file().get_basename() == _only:
+				kept.append(t)
+		if kept.is_empty():
+			push_error("--only 상대가 없다: %s" % _only)
+			get_tree().quit(1)
+			return
+		trials = kept
+	_stage_texture = stage_texture
 	var raise_plan: Array = []
 	for t in trials.size():
 		var source := trials[t]
@@ -98,7 +124,8 @@ func _ready() -> void:
 								"distance": distance, "mode": "hit",
 							})
 			p += 1
-	for atk in Select.load_spare_attacks():
+	# 여분의 공격은 trials[0]에 거는 장이라 --only와는 뜻이 맞지 않아 뺀다.
+	for atk in (Select.load_spare_attacks() if _only == "" else []):
 		var spare_lines: Array[AttackData] = [atk]
 		for variant: AttackData in atk.variants:
 			spare_lines.append(variant)
@@ -108,6 +135,10 @@ func _ready() -> void:
 				"opponent": trials[0], "line": spare_lines[l], "distance": DT.Distance.ENGAGE,
 			})
 	_plan.append_array(raise_plan)
+	if _stage != "":
+		# 무대를 바꾼 장은 이름에 무대를 끼워 기존 장과 부딪히지 않게 한다.
+		for item: Dictionary in _plan:
+			item["name"] = "%s@%s" % [item["name"], _stage]
 	_next()
 
 
@@ -170,6 +201,8 @@ func _pose(item: Dictionary) -> String:
 	_node.set("mouse_aim_enabled", false)
 	_node.set("rng_seed", 1)
 	add_child(_node)
+	if _stage_texture != null:
+		(_node.get_node("Background/Stage") as TextureRect).texture = _stage_texture
 	_node.set_process(false)
 	_node.set_physics_process(false)
 	var core: DuelCore = _node.get("core")

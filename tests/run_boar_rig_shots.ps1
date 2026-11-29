@@ -6,6 +6,9 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_boar_rig_shots.ps1 -WriteArt                       (headless: writes the 7 placeholder PNGs to assets/art/opponents/boar/, skips import, plan 058b task 7)
 #   powershell -ExecutionPolicy Bypass -File tests/run_boar_rig_shots.ps1 -Opponent res://data/opponents/opponent_09.tres   (measures that opponent data instead of the builder; adds R-8)
 #
+#   ... -Measure bartolo -Approach   (adds the approach moments x1.05 and range, lines: plan 058c decision 1041)
+#   ... -Opponent <res path> [-Strict]   (R-1c and R-9 print NOTE when they fail; -Strict makes them FAIL. R-4 is always strict)
+#
 # Runs tests/boar_rig_shots.tscn. -Measure bartolo prints "bar," lines (state, distance, hat, part, center x/y, screen row, margin to the nearest
 # row border, box w/h) and ends with "BAR MEASURE OK <n>". Without -Measure it builds the color-shape boar (tests/boar_rig.gd), prints "rig," and
 # "R," lines and ends with "RIG CHECK OK" (and "RIG SHOTS OK <n>" with -Shots).
@@ -16,7 +19,9 @@ param(
 	[string]$Shots,
 	[string]$Measure = '',
 	[switch]$WriteArt,
-	[string]$Opponent = ''
+	[string]$Opponent = '',
+	[switch]$Approach,
+	[switch]$Strict
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -47,6 +52,8 @@ $measureArg = ''
 if ($Measure) { $measureArg = "--measure=$Measure" }
 if ($WriteArt) { $measureArg = "$measureArg --write-art" }
 if ($Opponent) { $measureArg = "$measureArg `"--opponent=$Opponent`"" }
+if ($Approach) { $measureArg = "$measureArg --approach" }
+if ($Strict) { $measureArg = "$measureArg --strict" }
 if ($Shots -and -not $WriteArt) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
 	$out = cmd /c "`"$Godot`" --path `"$project`" res://tests/boar_rig_shots.tscn --quit-after 20000 -- $measureArg `"--shots=$Shots`" 2>&1"
@@ -77,6 +84,11 @@ if ($WriteArt) {
 	elseif ([int]($ok[0] -replace '\D', '') -ne $bars.Count) { $reasons += "bar lines $($bars.Count) differ from OK count" }
 	if ($empty.Count -gt 0) { $reasons += "empty boxes $($empty.Count) (headless may not size the art: rerun with -Shots)" }
 	$summary = "$($ok[0]), bar lines $($bars.Count)"
+	if ($Approach) {
+		$ranges = @($out | Where-Object { $_ -match '^range,' })
+		if ($ranges.Count -eq 0) { $reasons += 'no range lines (-Approach)' }
+		$summary = "$summary, range lines $($ranges.Count)"
+	}
 } else {
 	# Rig check: R-1 R-2 R-3 R-3p from the tool, R-5 (git) and R-6 (log warnings) here.
 	$ok = @($out | Where-Object { $_ -match '^RIG CHECK OK$' })
@@ -94,6 +106,8 @@ if ($WriteArt) {
 	$scriptDiffLine = ($scriptDiff -join '; ')
 	if ($scriptDiff.Count -gt 0) { $reasons += "R-5 scripts/ changed: $scriptDiffLine" }
 	$summary = "RIG CHECK OK, R-5 scripts/ clean, R-6 warnings 0"
+	$notes = @($out | Where-Object { $_ -match '^R,R-[0-9a-z]+,NOTE,' })
+	if ($notes.Count -gt 0) { $summary = "$summary, NOTE lines $($notes.Count)" }
 }
 
 Write-Output ''

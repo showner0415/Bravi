@@ -7,6 +7,10 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_pattern_shots.ps1 -Tier 3 -Shots "$env:TEMP\bravi-pattern-t3"  (the 3rd sword-style tier, 1 = first; "last" = each opponent's last)
 #   With -Tier the shot names become e.g. opponent_01-t3-p1-l0-engage; without it the names are as before.
 #
+#   -Only opponent_09        only that opponent (file stem in data/opponents/); spare-attack shots are skipped
+#   -Stage piazza|alley|court  swap the background (data/stages/ stem; plaza = piazza); shot names get "@<stage>" appended
+#   e.g. -Only opponent_09 -Tier 2 -Stage piazza -Shots "$env:TEMP\bravi-boar"
+#
 # Runs tests/pattern_shots.tscn: every day-opponent pattern, every route (base and variants), three distances.
 # Prints "shot," lines (what was posed) and "overlap," lines (a numbered ring over a HUD panel or label).
 # Also prints "view," (opponent view y and scale per shot) and "label," (ring vs state label overlap) lines: recorded numbers, never judged.
@@ -17,7 +21,9 @@ param(
 	[string]$Godot,
 	[string]$Shots,
 	[string]$Commission = "",
-	[string]$Tier = ""
+	[string]$Tier = "",
+	[string]$Only = "",
+	[string]$Stage = ""
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -47,6 +53,8 @@ $commissionArg = ""
 $headlessArgs = ""
 if ($Commission) { $commissionArg = " `"--commission=$Commission`"" }
 if ($Tier) { $commissionArg += " `"--tier=$Tier`"" }
+if ($Only) { $commissionArg += " `"--only=$Only`"" }
+if ($Stage) { $commissionArg += " `"--stage=$Stage`"" }
 if ($commissionArg) { $headlessArgs = " --$commissionArg" }
 if ($Shots) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
