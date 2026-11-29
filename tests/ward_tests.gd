@@ -565,7 +565,7 @@ func _check_closing_screens(errs: Array[String]) -> void:
 	var buttons := closing.find_children("Buy_*", "Button", true, false)
 	# R03d 결정 1270: 잠긴 물건도 줄로 서므로 다섯이고, 새 물건의 버튼은 꺼져 있고 잠긴 꼬리로 끝난다.
 	var locked_button := closing.find_child("Buy_%s" % ward.id, true, false) as Button
-	_expect(errs, buttons.size() == 5 and locked_button != null and locked_button.disabled and locked_button.text.ends_with(Closing.LOCKED_TAIL),
+	_expect(errs, buttons.size() == 5 and locked_button != null and locked_button.disabled and (closing.find_child("Desc_%s" % ward.id, true, false) as Label).text.begins_with(Closing.LOCKED_PREFIX),
 		"열리기 전 가게의 Buy_ 버튼 %d개 · 새 물건의 버튼 %s (기대 다섯 · 꺼진 잠긴 줄)" % [buttons.size(), locked_button.text if locked_button != null else "없음"])
 	closing.free()
 	# 열린 폐점: 걸리는 부상으로 결투를 잃은 날

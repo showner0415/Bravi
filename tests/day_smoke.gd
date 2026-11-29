@@ -755,8 +755,9 @@ class Driver extends Node:
 					if _shop.has(upgrade):
 						continue
 					var locked := scene.find_child("Buy_%s" % upgrade.id, true, false) as Button
-					if locked == null or not locked.disabled or locked.text.contains("값"):
-						_fail("잠긴 물건 %s 의 줄이 꺼진 버튼(값 없음)이 아님" % upgrade.id)
+					var locked_desc := scene.find_child("Desc_%s" % upgrade.id, true, false) as Label
+					if locked == null or not locked.disabled or locked_desc == null or not locked_desc.text.begins_with(Closing.LOCKED_PREFIX):
+						_fail("잠긴 물건 %s 의 줄이 꺼진 버튼 · '아직 들이지 않았다' 설명이 아님" % upgrade.id)
 						return
 				var cheapest := 0
 				for upgrade in _shop:

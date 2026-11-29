@@ -10,7 +10,8 @@ const SHOP_HINT := "살 것이 있다 — 고르거나, 그냥 '다음 날을 �
 const SHOP_HINT_BROKE := "소지금이 모자라 오늘은 살 것이 없다"
 const SHOP_HINT_DONE := "들여놓은 물건은 다 샀다"
 const NEW_ITEM_TAIL := " · 새로 들어왔다"
-const LOCKED_TAIL := " — 아직 들이지 않았다"
+## 잠긴 줄은 값은 보이고 효과는 숨긴다(판 R3d-3의 답, 결정 1270을 고침). 버튼 폭 500에 들게 앞말은 설명 자리에 둔다.
+const LOCKED_PREFIX := "아직 들이지 않았다 — "
 const LOCKED_NOTE_COMMON := "때가 되면 들어온다"
 const SAVED_NOTE := "저장했다 — 끄고 다시 켜도 %d일차 아침부터 이어진다"
 const PROCEED_TEXT := "다음 날을 연다"
@@ -259,9 +260,9 @@ func refresh_shop() -> void:
 			button.theme_type_variation = &"HaggledButton"
 			desc.text = upgrade.description
 		elif not day.is_unlocked(upgrade):
-			button.text = upgrade.display_name + LOCKED_TAIL
+			button.text = "%s — 값 %d" % [upgrade.display_name, upgrade.price]
 			button.theme_type_variation = &""
-			desc.text = upgrade.lock_note if upgrade.lock_note != "" else LOCKED_NOTE_COMMON
+			desc.text = LOCKED_PREFIX + (upgrade.lock_note if upgrade.lock_note != "" else LOCKED_NOTE_COMMON)
 		else:
 			button.text = "%s — 값 %d" % [upgrade.display_name, upgrade.price]
 			if day.unlocked_today().has(upgrade.id):

@@ -354,10 +354,11 @@ func t316_locked() -> String:
 	_expect(errs, names == ["Buy_t_open", "Buy_t_lock_a", "Buy_t_lock_b"], "① Buy_ 버튼의 차례 %s (기대 목록 전부)" % str(names))
 	for locked: UpgradeData in [lock_a, lock_b]:
 		var button := _node(closing, "Buy_%s" % locked.id) as Button
-		_expect(errs, button != null and button.disabled and button.text == locked.display_name + Closing.LOCKED_TAIL and not button.text.contains("값"),
-			"① [%s] 잠긴 버튼이 꺼진 '이름 + 잠긴 꼬리'(값 없음)가 아님 '%s'" % [locked.id, button.text if button != null else "없음"])
-		var want := locked.lock_note if locked.lock_note != "" else Closing.LOCKED_NOTE_COMMON
+		_expect(errs, button != null and button.disabled and button.text == "%s — 값 %d" % [locked.display_name, locked.price],
+			"① [%s] 잠긴 버튼이 꺼진 '이름 — 값 N'이 아님 '%s'" % [locked.id, button.text if button != null else "없음"])
+		var want := Closing.LOCKED_PREFIX + (locked.lock_note if locked.lock_note != "" else Closing.LOCKED_NOTE_COMMON)
 		_expect(errs, _text(closing, "Desc_%s" % locked.id) == want, "① [%s] 설명 자리 '%s' (기대 '%s')" % [locked.id, _text(closing, "Desc_%s" % locked.id), want])
+		_expect(errs, not _text(closing, "Desc_%s" % locked.id).contains(locked.description), "① [%s] 설명 자리에 효과 설명이 있음" % locked.id)
 		_expect(errs, not Ui.all_text(closing).contains(locked.description), "① [%s] 효과 설명이 화면에 있음" % locked.id)
 		var money := day.money
 		var owned_count := day.owned.size()
@@ -386,7 +387,7 @@ func t316_locked() -> String:
 	_expect(errs, new_button != null and new_button.text == "%s — 값 %d%s" % [lock_a.display_name, lock_a.price, Closing.NEW_ITEM_TAIL] and new_button.disabled,
 		"③ 열린 날의 새 물건 글 '%s' (기대 값 + 새 글 꼬리, 소지금 0이라 꺼짐)" % (new_button.text if new_button != null else "없음"))
 	_expect(errs, _text(closing, "Desc_t_lock_a") == lock_a.description, "③ 열린 물건의 설명 자리가 description이 아님")
-	_expect(errs, _text(closing, "Buy_t_lock_b") == lock_b.display_name + Closing.LOCKED_TAIL, "③ 열리지 않은 물건은 잠긴 채여야 함")
+	_expect(errs, _text(closing, "Desc_t_lock_b").begins_with(Closing.LOCKED_PREFIX) and (_node(closing, "Buy_t_lock_b") as Button).disabled, "③ 열리지 않은 물건은 잠긴 채여야 함")
 	day.money = lock_a.price
 	closing.call("refresh_shop")
 	_expect(errs, not (_node(closing, "Buy_t_lock_a") as Button).disabled and day.can_buy(lock_a), "③ 소지금이 값이 되어도 살 수 없음")
@@ -464,7 +465,7 @@ func t317_layout() -> String:
 					base_name = (item as UpgradeData).display_name
 					var price := (item as UpgradeData).price
 					for text in ["%s — 샀다" % base_name, "%s — 값 %d" % [base_name, price],
-							"%s — 값 %d%s" % [base_name, price, Closing.NEW_ITEM_TAIL], base_name + Closing.LOCKED_TAIL]:
+							"%s — 값 %d%s" % [base_name, price, Closing.NEW_ITEM_TAIL]]:
 						button.text = text
 						_expect(errs, button.get_combined_minimum_size().x <= Closing.BUY_BUTTON_WIDTH,
 							"① '%s'의 최소 폭 %.0f가 버튼 %.0f보다 큼" % [text, button.get_combined_minimum_size().x, Closing.BUY_BUTTON_WIDTH])
@@ -472,7 +473,7 @@ func t317_layout() -> String:
 		var probe := _node(screen, "Money") as Label
 		for item in six_items:
 			var upgrade := item as UpgradeData
-			for text in [upgrade.description, upgrade.lock_note, Closing.LOCKED_NOTE_COMMON]:
+			for text in [upgrade.description, Closing.LOCKED_PREFIX + upgrade.lock_note, Closing.LOCKED_PREFIX + Closing.LOCKED_NOTE_COMMON]:
 				if text != "" and probe != null:
 					_expect(errs, _text_width(probe, text, Closing.DESC_FONT_SIZE) <= Closing.DESC_WIDTH,
 						"② [%s] '%s'의 한 줄 너비 %.0f가 설명 칸 %.0f보다 큼" % [upgrade.id, text, _text_width(probe, text, Closing.DESC_FONT_SIZE), Closing.DESC_WIDTH])
@@ -589,12 +590,12 @@ func t318_data() -> String:
 			_expect(errs, not upgrade.lock_note.contains(word), "[%s] 잠긴 글에 '%s'가 있음(결정 1271)" % [file_name, word])
 	_expect(errs, found == 5, "물건 데이터 %d개 (기대 5)" % found)
 	for word in FORBIDDEN_WORDS:
-		_expect(errs, not Closing.LOCKED_NOTE_COMMON.contains(word) and not Closing.LOCKED_TAIL.contains(word), "공통 잠긴 글에 '%s'가 있음" % word)
+		_expect(errs, not Closing.LOCKED_NOTE_COMMON.contains(word) and not Closing.LOCKED_PREFIX.contains(word), "공통 잠긴 글에 '%s'가 있음" % word)
 	_expect(errs, DayState.SAVE_VERSION == 1, "SAVE_VERSION %d (기대 1)" % DayState.SAVE_VERSION)
 	var day := _real_day()
 	_inj.call("_to_closing", day, _inj.call("_calm"))
 	_expect(errs, (day.saved_state() as Dictionary).keys().size() == 7, "저장의 열쇠 %d개 (기대 7)" % (day.saved_state() as Dictionary).keys().size())
-	var strings: Array[String] = [Closing.LOCKED_TAIL, Closing.LOCKED_NOTE_COMMON, Closing.NEW_ITEM_TAIL, Closing.SHOP_HINT, Closing.SHOP_HINT_BROKE, Closing.SHOP_HINT_DONE,
+	var strings: Array[String] = [Closing.LOCKED_PREFIX, Closing.LOCKED_NOTE_COMMON, Closing.NEW_ITEM_TAIL, Closing.SHOP_HINT, Closing.SHOP_HINT_BROKE, Closing.SHOP_HINT_DONE,
 		Closing.PROCEED_TEXT, Closing.TO_SHOP_NEW_TEXT, Closing.TO_SHOP_BUY_TEXT, Closing.TO_SHOP_LOOK_TEXT, Closing.TO_RESULT_TEXT]
 	for i in strings.size():
 		_expect(errs, strings[i] != "", "closing.gd의 글 상수 %d번이 빔" % i)
@@ -623,8 +624,8 @@ func t319_real() -> String:
 	var buttons := _buy_buttons(calm)
 	_expect(errs, buttons.size() == 5, "① 줄 %d개 (기대 5)" % buttons.size())
 	var ward_button := _node(calm, "Buy_%s" % ward.id) as Button
-	_expect(errs, ward_button != null and ward_button.disabled and ward_button.text == ward.display_name + Closing.LOCKED_TAIL, "① 잠긴 붕대와 부목의 글 '%s'" % (ward_button.text if ward_button != null else "없음"))
-	_expect(errs, _text(calm, "Desc_%s" % ward.id) == ward.lock_note and ward.lock_note != "", "① 잠긴 글이 .tres의 값이 아님 '%s'" % _text(calm, "Desc_%s" % ward.id))
+	_expect(errs, ward_button != null and ward_button.disabled and ward_button.text == "%s — 값 %d" % [ward.display_name, ward.price], "① 잠긴 붕대와 부목의 글 '%s'" % (ward_button.text if ward_button != null else "없음"))
+	_expect(errs, _text(calm, "Desc_%s" % ward.id) == Closing.LOCKED_PREFIX + ward.lock_note and ward.lock_note != "", "① 잠긴 글이 .tres의 값이 아님 '%s'" % _text(calm, "Desc_%s" % ward.id))
 	for button in buttons:
 		var item := _upgrade_of(catalog, String(button.name).trim_prefix("Buy_"))
 		_expect(errs, button.disabled == not calm_day.can_buy(item), "① [%s] 버튼의 눌림이 can_buy와 다름" % button.name)
