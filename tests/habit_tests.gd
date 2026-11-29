@@ -25,6 +25,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T340", "name": "버릇의 셈: 헛치게 함 · 붙어 있음은 쌓이고 반응에서 0, 난수 0, 밀쳐 끝남은 셈을 건드리지 않는다", "fn": t340_counts},
 		{"id": "T341", "name": "실제 코어로: 물러서면 파고들고 붙으면 밀친다, 엉킴과 같은 걸음, 이벤트 열쇠", "fn": t341_core},
 		{"id": "T342", "name": "칸이 없으면 서지 않는다 · 단과 따로 · 팔 둔함 아래의 여유", "fn": t342_absent},
+		{"id": "T343", "name": "데이터: 세라피나 · 굴리엘모의 둘째 버릇, 사연의 귀띔, 막는 법 줄 수, 반응의 귀띔", "fn": t343_data},
 		{"id": "T344", "name": "막는 법의 버릇 줄 · 반응의 귀띔 · 결투 기록의 밀쳐짐 줄", "fn": t344_screen},
 		{"id": "T345", "name": "봇 칸: shove_step · 밀쳐진 STRIKE 뒤 들락날락", "fn": t345_bot},
 	]
@@ -480,6 +481,94 @@ func t342_absent() -> String:
 		b.start_tell(0.0, case[3])
 		_expect(errs, b.current_is_habit and b.pattern_slowed, "③ %s: 둔한 예비의 반응이 안 나옴" % case[0])
 		_expect(errs, b.tell_duration - weapon.step_time >= FLOOR - EPS, "③ %s: 둔한 예비 %.2f초가 바닥(물러설 여유 %.1f) 아래" % [case[0], b.tell_duration, FLOOR])
+	return _result(errs)
+
+
+# ================================================================ T343 — 데이터 (C2)
+
+const OPPONENT_DIR := "res://data/opponents/opponent_0%d.tres"
+const VARIANT_DIR := "res://data/commissions/variants/%s.tres"
+const THRUST_COLOR := Color(1, 0.9, 0.25)
+const BIG_COLOR := Color(1, 0.5, 0.1)
+
+
+func t343_data() -> String:
+	var errs: Array[String] = []
+	var sera := load(SERAFINA_PATH) as OpponentData
+	var gul := load(GUGLIELMO_PATH) as OpponentData
+
+	# ① 둘째 버릇의 칸 · 반응의 칸 · 색
+	for opp in [sera, gul]:
+		_expect(errs, opp.habits.size() == 2 and opp.habits[0].trigger == HabitData.Trigger.BLOCKED_STREAK, "① %s: 버릇이 둘이 아니거나 첫째가 공통이 아님" % opp.display_name)
+	if sera.habits.size() == 2:
+		var h := sera.habits[1]
+		var r := h.response
+		_expect(errs, h.trigger == HabitData.Trigger.WHIFFED and h.count == 1 and r.dive and not r.shove and not r.signature and r.direction == DT.Direction.CENTER,
+			"① 세라피나의 둘째 버릇의 칸이 다름")
+		_expect(errs, r.heights == ([0, 1, 2] as Array[int]) and is_equal_approx(r.tell_time, 1.2) and is_equal_approx(r.recovery_time, 1.0), "① 파고드는 찌르기의 높이 · 예비 · 회수가 다름")
+		_expect(errs, r.pose_color.is_equal_approx(THRUST_COLOR), "① 파고드는 찌르기의 색이 기본 찌르기 색이 아님")
+	if gul.habits.size() == 2:
+		var h := gul.habits[1]
+		var r := h.response
+		_expect(errs, h.trigger == HabitData.Trigger.CLOSE_TELLS and h.count == 2 and r.shove and not r.dive and not r.is_big and not r.signature and r.direction == DT.Direction.CENTER,
+			"① 굴리엘모의 둘째 버릇의 칸이 다름")
+		_expect(errs, r.heights == ([1] as Array[int]) and is_equal_approx(r.tell_time, 1.5) and is_equal_approx(r.recovery_time, 0.6), "① 밀치기의 높이 · 예비 · 회수가 다름")
+		_expect(errs, r.pose_color.is_equal_approx(THRUST_COLOR) and not r.pose_color.is_equal_approx(BIG_COLOR), "① 밀치기의 색이 기본 찌르기 색이 아니거나 큰 공격의 색임")
+	# ② 설명과 귀띔
+	for opp in [sera, gul]:
+		if opp.habits.size() == 2:
+			_expect(errs, opp.habits[1].description != "" and opp.habits[1].response.tell_hint != "" and opp.habits[1].response.attack_name != "", "② %s: 둘째 버릇의 설명 · 귀띔 · 이름이 빔" % opp.display_name)
+
+	# ③ 사연 여섯에 귀띔 낱말
+	for row: Array in [["court_beehive", "물러"], ["proxy_challenge", "물러"], ["noble_ledger", "물러"], ["pair_hatter", "붙"], ["noble_baker", "붙"], ["bet_falls", "붙"]]:
+		var c := load(VARIANT_DIR % row[0]) as Commission
+		_expect(errs, c != null and c.dialogue.contains(row[1]) and c.dialogue.length() <= 280 and c.dialogue.count("\n") == 1,
+			"③ %s: 사연에 '%s'가 없거나 280자 · 문단 둘을 넘음" % [row[0], row[1]])
+
+	# ④ 나머지 일곱 상대의 버릇은 하나(공통)뿐
+	for n in [1, 2, 3, 5, 6, 8, 9]:
+		var o := load(OPPONENT_DIR % n) as OpponentData
+		_expect(errs, o.habits.size() == 1 and o.habits[0].trigger == HabitData.Trigger.BLOCKED_STREAK, "④ 상대 %d의 버릇이 공통 하나가 아님 (%d개)" % [n, o.habits.size()])
+
+	# ⑤ 연습의 막는 법: 아홉 상대 × 모든 단에서 4줄 이하, 버릇 줄은 4줄 안에 들 때만(재어서 견준다)
+	for n in range(1, 10):
+		var opp := load(OPPONENT_DIR % n) as OpponentData
+		for tier in opp.tier_count():
+			var at := opp.at_tier(tier)
+			var text := SelectScript.help_text(at, at.attacks)
+			var plain := at.duplicate() as OpponentData
+			plain.habits = _habits([])
+			var base_lines := SelectScript.help_lines(SelectScript.help_text(plain, plain.attacks))
+			var has_line := text.contains("버릇 —")
+			_expect(errs, SelectScript.help_lines(text) <= SelectScript.HELP_LINES, "⑤ 상대 %d %d단: %d줄 (한도 %d)" % [n, tier + 1, SelectScript.help_lines(text), SelectScript.HELP_LINES])
+			if n == 4:
+				_expect(errs, has_line, "⑤ 세라피나 %d단에 버릇 줄이 없음 (바탕 %d줄)" % [tier + 1, base_lines])
+			elif n == 7:
+				_expect(errs, has_line == (base_lines < SelectScript.HELP_LINES), "⑤ 굴리엘모 %d단: 바탕 %d줄인데 버릇 줄 %s" % [tier + 1, base_lines, has_line])
+				if tier == 0:
+					_expect(errs, has_line, "⑤ 굴리엘모 1단에 버릇 줄이 없음 (바탕 %d줄)" % base_lines)
+			else:
+				_expect(errs, not has_line, "⑤ 상대 %d %d단에 버릇 줄이 있음" % [n, tier + 1])
+
+	# ⑥ 반응의 예비 동작의 글: 첫 줄에 반응의 이름, 귀띔
+	for case: Array in [[SERAFINA_PATH, 1, false, ["물러섰다", "멀리 물러서거나 막아라"]], [SERAFINA_PATH, 1, true, ["물러섰다", "막아라"]],
+			[GUGLIELMO_PATH, 2, true, ["붙었다 — 빠져라"]]]:
+		var opp := load(case[0]) as OpponentData
+		if opp.habits.size() < 2:
+			continue
+		var react := opp.habits[1].response
+		var core: DuelCore = _h._make_core(opp, 1, [], false, _h._weapon(60.0, 9.0, 0.45))
+		core.brain.current_attack = react
+		core.brain.pattern_root = react
+		var heights: Array[int] = [react.heights[0]]
+		core.brain.strike_heights = heights
+		core.brain.state = DT.OpponentState.TELL
+		var texts := OpponentView.tell_texts(core, case[2])
+		_expect(errs, texts[0].begins_with(react.attack_name), "⑥ 첫 줄이 반응의 이름이 아님: %s" % texts[0])
+		for piece: String in case[3]:
+			_expect(errs, texts[1].contains(piece), "⑥ 귀띔에 '%s'가 없음: %s" % [piece, texts[1]])
+		if case[2] and react.dive:
+			_expect(errs, texts[1].ends_with("막아라") and not texts[1].contains("멀리"), "⑥ 밀착에서 시작한 파고들기의 귀띔 끝이 '막아라'가 아님: %s" % texts[1])
 	return _result(errs)
 
 

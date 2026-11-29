@@ -18,7 +18,7 @@ hold_hint = "손대지 마시오"
 script = ExtResource("1_commission")
 client_name = "노름꾼 가스파로"
 dialogue = "이번엔 이기는 쪽이오. 광장에서 빵값 모으는 대련이 서는데 제빵사 굴리엘모가 나서오. 다들 그 양반이 한 번도 안 넘어진다에 걸었소. 나는 세 번 넘어진다에 걸었지. 당신이 그 상대로 서서 세 번 넘어뜨려 주시오. 피가 나면 대련이 깨져 판이 통째로 무효요.
-그 양반은 치고 나면 대개 한 걸음 물러나오. 막기를 풀고 따라 들어가야 닿소. 넘어진 뒤엔 손대지 마시오."
+그 양반은 치고 나면 대개 한 걸음 물러나오. 막기를 풀고 따라 들어가야 닿소. 넘어진 뒤엔 손대지 마시오. 붙어 있으면 셋째에 밀치오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 3
 opponent_recover_posture = 1

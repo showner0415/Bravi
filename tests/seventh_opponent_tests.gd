@@ -234,7 +234,7 @@ func t141_seventh_opponent() -> String:
 	if gul.art == null:
 		errs.append("그림 데이터(art)가 비었다")
 	# ② 바르톨로와 견준다: 이름·그림·포즈 아홉과 공격 목록·갈래 이름·단만 다르다(결정 699).
-	_f._compare(bartolo, gul, "opponent", errs, Fourth.FREE_FIELDS + ["attacks"] + Fourth.SWORD_FIELDS)
+	_f._compare(bartolo, gul, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "habits"] + Fourth.SWORD_FIELDS)  # 버릇은 아래에서 따로 본다 — 둘째 버릇은 제 것(계획 R05a)
 	# ③ 1단의 기본 셋.
 	_check_basics(errs, gul, bartolo)
 	# ④ 단마다의 길과 단 · 고유 색.
@@ -296,8 +296,10 @@ func _check_basics(errs: Array[String], gul: OpponentData, bartolo: OpponentData
 		for i in gul.tiers.size():
 			if gul.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 from_day %d (기대 %d)" % [i + 2, gul.tiers[i].from_day, FROM_DAYS[i]])
-	if gul.habits.size() != bartolo.habits.size():
-		errs.append("버릇 %d개 (바르톨로 %d개)" % [gul.habits.size(), bartolo.habits.size()])
+	# 첫 버릇은 바르톨로의 공통 버릇과 같고 둘째는 제 버릇이다(계획 R05a).
+	if gul.habits.size() != 2 or bartolo.habits.is_empty() or gul.habits[0].trigger != bartolo.habits[0].trigger \
+			or gul.habits[0].count != bartolo.habits[0].count or gul.habits[0].response.attack_name != bartolo.habits[0].response.attack_name:
+		errs.append("버릇 %d개 (기대 둘: 공통 + 제 것, 바르톨로 %d개)" % [gul.habits.size(), bartolo.habits.size()])
 
 
 ## 단마다: 공격 이름의 목록, 고유 공격 하나, 길의 열쇠(표와 같은 길 · 같은 간격 · 같은 빠짐), 3 · 5단의 뿌리 · 겹찌르기와 찌르고 베기, 고유 색 하나.

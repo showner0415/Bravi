@@ -17,7 +17,7 @@ hit_penalty = 30
 script = ExtResource("1_commission")
 client_name = "젊은 백작 레안드로"
 dialogue = "건너편 의뢰소는 법정 일은 받더니 빵 장수 일은 거절했지. 그걸로 모자라 그 세라피나가 내 이름을 장부에 적어 온 거리에 돌렸다네. 그 칼 든 손에 제대로 한 칼 넣어 주게. 다시는 장부를 못 적게. 스치는 건 상관없네.
-그 여자는 한 기둥에서 높이만 바꿔 찌르지. 막은 높이를 보며 버티다가 무너지면 칼 쪽 위를 베게. 돈은 얼마든 주지."
+그 여자는 한 기둥에서 높이만 바꿔 찌르지. 막은 높이를 보며 버티다가 무너지면 칼 쪽 위를 베게. 돈은 얼마든 주지. 물러서 피하면 한 번은 봐주나 다음엔 파고들 걸세."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 5
 opponent_recover_posture = 3

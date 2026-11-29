@@ -268,7 +268,7 @@ func t120_fourth_opponent() -> String:
 	if serafina.art == null:
 		errs.append("그림 데이터(art)가 비었다")
 	# ② 바르톨로와 견준다: 이름·그림·포즈 아홉과 공격 목록·갈래 이름·단만 다르다. 버릇은 견준다(결정 609).
-	_compare(bartolo, serafina, "opponent", errs, FREE_FIELDS + ["attacks"] + SWORD_FIELDS)
+	_compare(bartolo, serafina, "opponent", errs, FREE_FIELDS + ["attacks", "habits"] + SWORD_FIELDS)  # 버릇은 아래에서 따로 본다 — 둘째 버릇은 제 것(계획 R05a)
 	# ③ 1단의 공격 둘.
 	_check_first_tier(errs, serafina, lorenzo, bartolo)
 	_check_directions(errs, serafina)
@@ -341,8 +341,10 @@ func _check_first_tier(errs: Array[String], serafina: OpponentData, lorenzo: Opp
 		for i in serafina.tiers.size():
 			if serafina.tiers[i].from_day != STAIR_FROM_DAYS[i]:
 				errs.append("%d단의 from_day %d (기대 %d)" % [i + 2, serafina.tiers[i].from_day, STAIR_FROM_DAYS[i]])
-	if serafina.habits.size() != bartolo.habits.size():
-		errs.append("버릇 %d개 (바르톨로 %d개)" % [serafina.habits.size(), bartolo.habits.size()])
+	# 첫 버릇은 바르톨로의 공통 버릇과 같고 둘째는 제 버릇이다(계획 R05a).
+	if serafina.habits.size() != 2 or bartolo.habits.is_empty() or serafina.habits[0].trigger != bartolo.habits[0].trigger \
+			or serafina.habits[0].count != bartolo.habits[0].count or serafina.habits[0].response.attack_name != bartolo.habits[0].response.attack_name:
+		errs.append("버릇 %d개 (기대 둘: 공통 + 제 것, 바르톨로 %d개)" % [serafina.habits.size(), bartolo.habits.size()])
 
 
 ## 1~4단에는 가운데가 아닌 타격이 하나도 없고(뿌리·걸음·변주·버릇의 반응까지), 5·6단에서 가운데가 아닌 것은 찌르고 베기의 둘째 타격뿐이다(결정 612).
