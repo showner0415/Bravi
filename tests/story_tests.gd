@@ -29,6 +29,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T231", "name": "실제 일정 42일 줄 다이제스트: 기록 손 셋(calm · hurt · decline)이 골든과 줄마다 같다", "fn": t231_tale_walk_golden},
 		{"id": "T232", "name": "StoryLine 순수 함수: 표시의 왕복 · 문의 조건 · 갈래 · 정산 · 다시 청함 · 돌려보냄 · 진행 · 문단", "fn": t232_story_line},
 		{"id": "T233", "name": "장의 자원: 시험용 장의 왕복 · 실제 일정 · 이야기 · 의뢰의 새 칸이 비어 있다", "fn": t233_resources},
+		{"id": "T234", "name": "장의 손님의 자리(순수 함수): 장 표시 없음 · 열쇠의 머리 · 마감 · 밀림 · 같은 의뢰인 · 곁 이야기 · 1579의 칸 · 다시 청함 · 손님 수", "fn": t234_chapter_line},
 	]
 
 
@@ -41,7 +42,7 @@ func _expect(errs: Array[String], cond: bool, msg: String) -> void:
 		errs.append(msg)
 
 
-func _flags(items: Array) -> PackedStringArray:
+func _flags(items: Variant) -> PackedStringArray:
 	return PackedStringArray(items)
 
 
@@ -294,3 +295,160 @@ func _check_sample(errs: Array[String], chapter: StoryChapter, tag: String) -> v
 	var second := chapter.branches[1]
 	_expect(errs, first.id == &"hand" and first.requires_flags == PackedStringArray(["sample_flag"]) and first.paragraph == "첫 갈래의 문단", "[%s] 첫 갈래" % tag)
 	_expect(errs, second.id == &"late" and second.after_chapter == &"sample_prev" and second.after_end == "failed" and second.paragraph == "둘째 갈래의 문단", "[%s] 둘째 갈래" % tag)
+
+
+# ================================================================ T234
+
+func _plain(client: String) -> Commission:
+	var commission := Commission.new()
+	commission.client_name = client
+	return commission
+
+
+func _data_of(items: Array, guests := 0) -> DayData:
+	var typed: Array[Commission] = []
+	for item in items:
+		typed.append(item as Commission)
+	var data := DayData.new()
+	data.commissions = typed
+	data.base_guests = guests
+	return data
+
+
+func _names(data: DayData) -> PackedStringArray:
+	var out := PackedStringArray()
+	for commission in data.commissions:
+		out.append(commission.client_name)
+	return out
+
+
+## 장 밖의 이야기(목록에 서는 이야기나 다시 오는 이야기).
+func _ordinary(id: String, client: String, from_day: int, until_day := 0) -> TaleData:
+	var tale := TaleData.new()
+	tale.id = StringName(id)
+	tale.commission = _plain(client)
+	tale.from_day = from_day
+	tale.until_day = until_day
+	return tale
+
+
+func _world(extra: Array = []) -> Array:
+	var out: Array = []
+	out.append_array(Fixture.tales(_chapters()))
+	out.append_array(extra)
+	return out
+
+
+func _line(base: DayData, tales: Array, flags: PackedStringArray, day: int) -> Dictionary:
+	return TaleLine.build(base, tales, flags, day, 3, 1)
+
+
+func _tale_in(tales: Array, id: String) -> TaleData:
+	for entry in tales:
+		var tale := entry as TaleData
+		if tale != null and String(tale.id) == id:
+			return tale
+	return null
+
+
+func t234_chapter_line() -> String:
+	var errs: Array[String] = []
+	var plain4 := ["R1", "R2", "R3", "R4"]
+	var base4 := _data_of([_plain("R1"), _plain("R2"), _plain("R3"), _plain("R4")])
+	var open1 := _flags([Line.open_flag("ch1", 5, "base")])
+	var done1 := _flags([Line.done_flag("ch1", 5, "kept", 3)])
+
+	# ① 장 표시가 없으면 장 이야기는 어디에도 서지 않는다
+	var world := _world()
+	for day in [5, 12, 20]:
+		var out := _line(base4, world, _flags([]), day)
+		_expect(errs, _names(out["data"] as DayData) == PackedStringArray(plain4), "[①] %d일차 줄이 바탕 그대로가 아니다 %s" % [day, str(_names(out["data"] as DayData))])
+		_expect(errs, (out["chapter"] as PackedStringArray).is_empty() and (out["returned"] as PackedStringArray).is_empty(), "[①] %d일차 chapter · returned가 비어 있지 않다" % day)
+		_expect(errs, out["data"] == base4, "[①] %d일차 data가 받은 바탕 그 객체가 아니다" % day)
+	var stray := _flags(["tale_missed.key1", "tale_missed.side2"])
+	_expect(errs, not TaleLine.is_unfinished(_tale_in(world, "key1"), stray, 9) and TaleLine.waiting(world, stray, 11) == 0, "[⑦ 떠도는 표시] 장 표시가 없으면 서지 않고 세지도 않는다")
+	_expect(errs, _names(_line(base4, world, stray, 11)["data"] as DayData) == PackedStringArray(plain4), "[⑦ 떠도는 표시] 줄이 그대로다")
+
+	# ② 열쇠의 첫날: 머리 · 그날 다시 온 이야기는 서지 않고 다음 날 선다
+	var missed_m := _ordinary("m", "M", 2)
+	var world_m := _world([missed_m])
+	var m_flags := _flags(["tale_missed.m"])
+	var out2 := _line(base4, world_m, _flags(open1 + m_flags), 5)
+	var names2 := _names(out2["data"] as DayData)
+	_expect(errs, names2 == PackedStringArray(["의뢰인 1", "R1", "R2", "R3", "R4"]), "[②] 열쇠가 머리 · 다시 온 이야기는 없음 %s" % str(names2))
+	_expect(errs, out2["chapter"] == PackedStringArray(["key1"]) and (out2["returned"] as PackedStringArray).is_empty(), "[②] chapter · returned %s %s" % [str(out2["chapter"]), str(out2["returned"])])
+	var names2b := _names(_line(base4, world_m, _flags(done1 + m_flags), 6)["data"] as DayData)
+	_expect(errs, names2b.has("M") and names2b.find("M") <= 2 and names2b[0] == "R1", "[②] 다음 날 다시 온 이야기가 선다 %s" % str(names2b))
+
+	# ③ 마감 날과 겹치면 마감이 머리 · 열쇠가 둘째
+	var keeper_n := _ordinary("n", "N", 5)
+	var deadline_d := _ordinary("d", "D", 2, 5)
+	var world3 := _world([keeper_n, deadline_d])
+	var base3 := _data_of([_plain("R1"), keeper_n.commission, _plain("R3")])
+	var names3 := _names(_line(base3, world3, _flags(open1 + _flags(["tale_missed.d"])), 5)["data"] as DayData)
+	_expect(errs, names3 == PackedStringArray(["D", "의뢰인 1", "R1", "N", "R3"]), "[③] 마감이 머리 · 열쇠가 둘째 %s" % str(names3))
+
+	# ④ 머리 셋이 다 아직 안 한 이야기인 날: 셋째가 밀리고 폐점 뒤 tale_missed로 다음 날 다시 선다
+	var n1 := _ordinary("n1", "N1", 5)
+	var n2 := _ordinary("n2", "N2", 5)
+	var n3 := _ordinary("n3", "N3", 5)
+	var world4 := _world([n1, n2, n3])
+	var base_n := _data_of([n1.commission, n2.commission, n3.commission, _plain("R4")])
+	var names4 := _names(_line(base_n, world4, open1, 5)["data"] as DayData)
+	_expect(errs, names4 == PackedStringArray(["의뢰인 1", "N1", "N2", "N3", "R4"]), "[④] 셋째가 결투 자리 밖으로 밀림 %s" % str(names4))
+	var closed4 := TaleLine.on_close(open1, world4, ["key1", "n1", "n2"], 5)
+	_expect(errs, closed4.has("tale_missed.n3") and not closed4.has("tale_missed.n1") and not closed4.has("tale_missed.key1"), "[④] 밀린 셋째만 tale_missed %s" % str(closed4))
+	var names4b := _names(_line(base4, world4, _flags(done1 + _flags(["tale_missed.n3"])), 6)["data"] as DayData)
+	_expect(errs, names4b.has("N3"), "[④] 다음 날 N3가 다시 선다 %s" % str(names4b))
+
+	# ⑤ 같은 의뢰인은 그날 줄에서 빠진다(되풀이 손님도 아직 안 한 이야기도)
+	var base5 := _data_of([_plain("R1"), _plain("R2"), _plain("의뢰인 1"), _plain("R4")])
+	var names5 := _names(_line(base5, world, open1, 5)["data"] as DayData)
+	_expect(errs, names5 == PackedStringArray(["의뢰인 1", "R1", "R2", "R4"]), "[⑤] 되풀이 손님이 빠진다 %s" % str(names5))
+	var dup := _ordinary("nx", "의뢰인 1", 5)
+	var world5 := _world([dup])
+	var names5b := _names(_line(_data_of([_plain("R1"), dup.commission, _plain("R3")]), world5, open1, 5)["data"] as DayData)
+	_expect(errs, names5b == PackedStringArray(["의뢰인 1", "R1", "R3"]), "[⑤] 아직 안 한 이야기도 빠진다 %s" % str(names5b))
+	_expect(errs, TaleLine.on_close(open1, world5, ["key1"], 5).has("tale_missed.nx"), "[⑤] 뺀 이야기는 tale_missed로 다른 날 선다")
+
+	# ⑥ 곁 이야기: 첫날(장의 첫날 + 2)에 다시 온 이야기의 몫 · 차례는 마감 다음 · 다른 다시 온 이야기 앞
+	var deadline11 := _ordinary("d", "D", 2, 11)
+	var world6 := _world([missed_m, deadline11])
+	var done12 := _flags(done1 + _flags([Line.done_flag("ch2", 9, "kept", 8), "tale_missed.d", "tale_missed.m"]))
+	var base3r := _data_of([_plain("R1"), _plain("R2"), _plain("R3")])
+	var out6 := _line(base3r, world6, done12, 11)
+	var names6 := _names(out6["data"] as DayData)
+	_expect(errs, names6.slice(0, 3) == PackedStringArray(["R1", "D", "곁 손님 2"]) and not names6.has("M"), "[⑥] 마감 다음 · 다른 다시 온 이야기 앞 %s" % str(names6))
+	_expect(errs, (out6["chapter"] as PackedStringArray).is_empty(), "[⑥] 곁 이야기는 장의 손님이 아니다(머리 자리 아님)")
+
+	# ⑦ 1579의 칸
+	var side2 := _tale_in(world, "side2")
+	var declined2 := _flags(done1 + _flags([Line.done_flag("ch2", 9, "declined", 8)]))
+	_expect(errs, TaleLine.first_day(side2, declined2) == 11 and TaleLine.is_unfinished(side2, declined2, 11), "[⑦ 가] 장이 거절로 끝나도 곁의 첫날이 done에서 읽힌다")
+	_expect(errs, TaleLine.first_day(_tale_in(world, "key2"), declined2) == 9, "[⑦ 가] 열쇠의 첫날은 장의 첫날")
+	var missed11 := TaleLine.on_close(declined2, world, [], 11)
+	_expect(errs, missed11.has("tale_missed.side2"), "[⑦] 첫날에 못 만난 곁 이야기는 tale_missed")
+	var names7 := _names(_line(base3r, world, missed11, 12)["data"] as DayData)
+	_expect(errs, names7.has("곁 손님 2"), "[⑦] 다음 날부터 다시 선다 %s" % str(names7))
+	var settled12 := _flags(done1 + _flags([Line.done_flag("ch2", 9, "kept", 8), "tale_missed.m"]))
+	_expect(errs, _names(_line(base3r, world_m, settled12, 12)["data"] as DayData).has("M"), "[⑦ 나] 곁이 끝난 다음 날 다른 다시 온 이야기가 선다")
+	var open2_later := _flags(done1 + _flags([Line.open_flag("ch2", 9, "base"), "tale_later.key2.11"]))
+	var names7c := _names(_line(base3r, world, open2_later, 11)["data"] as DayData)
+	_expect(errs, names7c.has("곁 손님 2") and not names7c.has("의뢰인 2"), "[⑦ 다] 곁의 첫날에는 곁이 서고 열쇠는 기다린다 %s" % str(names7c))
+	var names7d := _names(_line(base3r, world, open2_later, 12)["data"] as DayData)
+	_expect(errs, names7d.has("의뢰인 2"), "[⑦ 다] 다음 날 열쇠가 다시 온다 %s" % str(names7d))
+
+	# ⑧ 다시 청한 첫날에 열쇠가 다시 머리
+	var retry := _flags(done1 + _flags([Line.open_flag("ch5", 17, "base", 1)]))
+	var out8 := _line(base4, world, retry, 17)
+	_expect(errs, _names(out8["data"] as DayData)[0] == "의뢰인 5" and out8["chapter"] == PackedStringArray(["key5"]), "[⑧] 다시 청한 첫날 열쇠가 머리 %s" % str(_names(out8["data"] as DayData)))
+	_expect(errs, _names(_line(base4, world, retry, 16)["data"] as DayData) == PackedStringArray(plain4), "[⑧] 그 전날에는 서지 않는다")
+
+	# ⑨ 손님 수: 끼운 손님과 같은 꼴(바탕 + 1 이하 · base_guests는 그대로)
+	var guest_base := _data_of([_plain("R1"), _plain("R2"), _plain("R3")], 4)
+	var built9 := _line(guest_base, world, open1, 5)["data"] as DayData
+	_expect(errs, built9.commissions.size() == 4 and built9.base_guests == 4, "[⑨] 열쇠가 서면 하나 늘고 base_guests는 그대로 %d %d" % [built9.commissions.size(), built9.base_guests])
+	var dup_base := _data_of([_plain("R1"), _plain("의뢰인 1"), _plain("R3")], 4)
+	var built9b := _line(dup_base, world, open1, 5)["data"] as DayData
+	_expect(errs, built9b.commissions.size() <= 4 and built9b.base_guests == 4, "[⑨] 같은 의뢰인이 빠지면 늘지 않는다(%d)" % built9b.commissions.size())
+	return "OK" if errs.is_empty() else " / ".join(errs)

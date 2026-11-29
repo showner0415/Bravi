@@ -11,6 +11,8 @@ const BASE_BRANCH := "base"
 const END_KEPT := "kept"
 const END_FAILED := "failed"
 const END_DECLINED := "declined"
+## TaleLine.CLOSED_PREFIX와 같은 글(두 스크립트가 서로를 부르지 않게 따로 둔다).
+const TALE_CLOSED_PREFIX := "tale_closed."
 const NONE := "none"
 const OPEN := "open"
 const DONE := "done"
@@ -156,7 +158,7 @@ static func on_settle(flags: PackedStringArray, chapters: Array, tale_id: String
 ## 돌려보낸 뒤(TaleLine.on_decline 다음의 flags를 받는다). 열쇠가 그 돌려보냄으로 닫혔으면 declined, 더 찾아오면 장은 열린 채다.
 static func on_decline(flags: PackedStringArray, chapters: Array, tale_id: StringName) -> PackedStringArray:
 	var chapter := _open_key_chapter(flags, chapters, tale_id)
-	if chapter == null or not flags.has(TaleLine.CLOSED_PREFIX + String(tale_id)):
+	if chapter == null or not flags.has(TALE_CLOSED_PREFIX + String(tale_id)):
 		return flags.duplicate()
 	return _closed(flags, String(chapter.id), chapter_first_day(flags, chapter.id), END_DECLINED)
 
