@@ -3,12 +3,12 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui"
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui-1600" -Resolution 1600x900
 #
-# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots, plan 058c one boar-drive counter shot, plan R03d added five closing shots: result-new, shop-locked, result-done, shop-done, shop-six, plan R03b added six tale shots: counter-tale-first, closing-tale-waiting, counter-tale-return, counter-tale-putoff, counter-tale-lastday, closing-tale-full, plan R03e added one tale shot: counter-tale-once; counter-tale-putoff is now day 5 with the closing note, plan 059 added three week-2 counter shots: counter-week2-day08, counter-week2-day12, counter-week2-day14) (83 shots in all).
-# Judges the run: exit code 0, one "UI SHOTS OK 83" line, no ERROR lines, 83 "size," lines all equal to the
+# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots, plan 058c one boar-drive counter shot, plan R03d added five closing shots: result-new, shop-locked, result-done, shop-done, shop-six, plan R03b added six tale shots: counter-tale-first, closing-tale-waiting, counter-tale-return, counter-tale-putoff, counter-tale-lastday, closing-tale-full, plan R03e added one tale shot: counter-tale-once; counter-tale-putoff is now day 5 with the closing note, plan 059 added three week-2 counter shots: counter-week2-day08, counter-week2-day12, counter-week2-day14, plan 063 added five help-page shots: help-posture, help-range, help-read, help-work, help-shop) (88 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 88" line, no ERROR lines, 88 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Plan 062: the shot waits for tweens and the client's place (a "settle,<shot>,timeout" line fails the run), and two fit judgments run:
-# "helpfit," (help panel and text inside the panel, above the close button, panel bottom <= HELP_RECT bottom) and "counterfit," (one line per counter-scene shot:
+# "helpfit," (six lines, one per help page shot: text inside the panel, panel bottom <= HELP_RECT bottom and above the close button, panel right <= HELP_RECT right) and "counterfit," (one line per counter-scene shot:
 # bubble 830x440, bubble text bottom <= 494, no overlap among the lines under the bubble, far edge <= 1280x720; "nopanel" fails). Neither is judged with -Resolution.
 # $knownFit lists "<shot>:<helpfit|counterfit>" pairs that overflow today and are reported to the user (never loosen the judgments to pass).
 # -Baseline <folder> (with -Shots): after shooting, prints "hash,<shot>,same|diff|new|gone" per PNG against that folder and a "HASH SAME a DIFF b NEW c GONE d" line. A report only, never in RESULT.
@@ -69,7 +69,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 83
+$count = 88
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -158,7 +158,8 @@ if (-not $Resolution) {
 }
 
 # Plan S02 task 7: in the six new pause/quit shots no worn-edge cut may touch a label or button ("wearhit,<shot>,<n>"). Other shots are only listed.
-$s02Shots = @('pause-practice', 'pause-day', 'pause-settings', 'quit-confirm', 'menu-counter', 'pause-hold', 'settings-controls', 'settings-controls-empty', 'settings-display')
+$helpShots = @('help', 'help-posture', 'help-range', 'help-read', 'help-work', 'help-shop')
+$s02Shots = @('help', 'help-posture', 'help-range', 'help-read', 'help-work', 'help-shop', 'pause-practice', 'pause-day', 'pause-settings', 'quit-confirm', 'menu-counter', 'pause-hold', 'settings-controls', 'settings-controls-empty', 'settings-display')
 foreach ($s02 in $s02Shots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$s02," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$s02 lines $($hit.Count), not 1"; continue }
@@ -213,22 +214,27 @@ $settle = @($out | Where-Object { $_ -match '^settle,' })
 if ($settle.Count -gt 0) { $reasons += "settle timeout lines $($settle.Count) ($($settle -join ' | '))" }
 
 # Plan 062 D4: overflow judgments. Known overflows go here as "<shot>:helpfit" / "<shot>:counterfit" (empty on purpose; the main session asks the user, never loosen the judgments).
-$knownFit = @('help:helpfit')
+$knownFit = @()
 $helpFitNote = 'helpfit not judged'
 $counterFitNote = 'counterfit not judged'
 if (-not $Resolution) {
+	# Plan 063: one helpfit line per help page shot (the first page is "help"). Fields: shot, text bottom, column bottom, panel bottom, button top, gap, HELP_RECT bottom, panel right, HELP_RECT right.
 	$helpFit = @($out | Where-Object { $_ -match '^helpfit,' })
-	if ($helpFit.Count -ne 1) { $reasons += "helpfit lines $($helpFit.Count), not 1" }
-	elseif (($helpFit[0] -split ',').Count -lt 8) { $reasons += "helpfit line unreadable ($($helpFit[0]))" }
-	else {
-		$hp = $helpFit[0] -split ','
-		$helpFitNote = "helpfit gap $($hp[6])"
-		if ($knownFit -notcontains 'help:helpfit') {
-			if ([int]$hp[2] -gt [int]$hp[3]) { $reasons += "helpfit text bottom $($hp[2]) > column bottom $($hp[3])" }
-			if ([int]$hp[4] -gt [int]$hp[7]) { $reasons += "helpfit panel bottom $($hp[4]) > HELP_RECT bottom $($hp[7])" }
-			if ([int]$hp[4] -gt [int]$hp[5]) { $reasons += "helpfit panel bottom $($hp[4]) > close button top $($hp[5])" }
-		}
+	if ($helpFit.Count -ne $helpShots.Count) { $reasons += "helpfit lines $($helpFit.Count), not $($helpShots.Count)" }
+	$helpGaps = @()
+	foreach ($helpShot in $helpShots) {
+		$helpLine = @($helpFit | Where-Object { $_ -match "^helpfit,$helpShot," })
+		if ($helpLine.Count -ne 1) { $reasons += "helpfit,$helpShot lines $($helpLine.Count), not 1"; continue }
+		$hp = $helpLine[0] -split ','
+		if ($hp.Count -lt 10) { $reasons += "helpfit,$helpShot line unreadable ($($helpLine[0]))"; continue }
+		$helpGaps += [int]$hp[6]
+		if ($knownFit -contains "${helpShot}:helpfit") { continue }
+		if ([int]$hp[2] -gt [int]$hp[3]) { $reasons += "helpfit $helpShot text bottom $($hp[2]) > column bottom $($hp[3])" }
+		if ([int]$hp[4] -gt [int]$hp[7]) { $reasons += "helpfit $helpShot panel bottom $($hp[4]) > HELP_RECT bottom $($hp[7])" }
+		if ([int]$hp[4] -gt [int]$hp[5]) { $reasons += "helpfit $helpShot panel bottom $($hp[4]) > close button top $($hp[5])" }
+		if ([int]$hp[8] -gt [int]$hp[9]) { $reasons += "helpfit $helpShot panel right $($hp[8]) > HELP_RECT right $($hp[9])" }
 	}
+	$helpFitNote = "helpfit $($helpFit.Count) lines, narrowest gap $(if ($helpGaps.Count -gt 0) { ($helpGaps | Measure-Object -Minimum).Minimum } else { 'none' })"
 
 	$counterShots = @($out | Where-Object { $_ -match '^state,' } | ForEach-Object { ($_ -split ',')[1] } |
 		Where-Object { $_ -like 'counter-*' -or $_ -in @('pair-counter', 'menu-counter', 'quit-confirm') })

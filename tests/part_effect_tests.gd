@@ -388,18 +388,11 @@ func t202_screen_text() -> String:
 			errs.append("[다] 글꼴에 점이 없을 때 숫자 꼴이 아니다: %s" % bare.replace("\n", "\n"))
 	duel.free()
 
-	# (라) 처음 화면 도움말의 높이: 효과를 실은 바르톨로 사본이 패널 안쪽에 든다(manuscript_tests의 셈).
-	var theme := ThemeDB.get_project_theme()
-	var body: Font = theme.default_font if theme != null and theme.default_font != null else ThemeDB.fallback_font
+	# (라) 처음 화면 도움말에 F1 디버그 줄이 없다. 넘침은 UI 찍기의 helpfit이 쪽마다 본다(계획 063).
 	var groups := Title.help_groups_for(carried, weapon)
 	for group in groups:
-		if group.contains("F1"):
+		if group.contains(DuelHud.HELP_DEBUG.trim_prefix(" · ")):
 			errs.append("[라] 처음 화면 도움말에 F1 디버그 줄이 남았다: %s" % group)
-	var used := body.get_height(28) + 1.0 + 10.0 * (groups.size() + 1)
-	for group in groups:
-		used += body.get_multiline_string_size(group, HORIZONTAL_ALIGNMENT_LEFT, Title.HELP_RECT.size.x - 44.0, 18).y
-	if used > Title.HELP_RECT.size.y - 32.0:
-		errs.append("[라] 효과를 실은 도움말의 높이 %.0f가 패널 안쪽 %.0f를 넘는다" % [used, Title.HELP_RECT.size.y - 32.0])
 	return _result(errs)
 
 

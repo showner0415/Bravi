@@ -496,11 +496,11 @@ func _check_save_garbage(errs: Array[String]) -> void:
 	mixed.restore(_saved_morning(6, [1, "", "a", "a", "x".repeat(65)]))
 	_expect(errs, mixed.flags == PackedStringArray(["a"]), "[④] 쓰레기 섞인 flags %s (기대 [a])" % str(mixed.flags))
 	var many: Array = []
-	for i in 70:
+	for i in DayState.FLAG_READ_LIMIT + 44:
 		many.append("f%d" % i)
 	var capped := _real_day()
 	capped.restore(_saved_morning(6, many))
-	_expect(errs, capped.flags.size() == 64, "[④] 70개의 flags가 %d개 (기대 64)" % capped.flags.size())
+	_expect(errs, capped.flags.size() == DayState.FLAG_READ_LIMIT, "[④] %d개의 flags가 %d개 (기대 %d)" % [many.size(), capped.flags.size(), DayState.FLAG_READ_LIMIT])
 	var edge := _real_day()
 	edge.restore(_saved_morning(6, ["y".repeat(64)]))
 	_expect(errs, edge.flags.size() == 1, "[④] 64자 flags가 걸러짐")

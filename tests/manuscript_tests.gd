@@ -7,6 +7,7 @@ const DT := preload("res://scripts/duel/duel_types.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Ui := preload("res://scripts/day_ui.gd")
 const Title := preload("res://scripts/title.gd")
+const HelpBook := preload("res://scripts/ui/help_book.gd")
 
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const SELECT_PATH := "res://scenes/ui/commission_select.tscn"
@@ -24,7 +25,8 @@ const SAVED_BUTTONS := {"Continue": Vector2(480, 84), "NewGame": Vector2(400, 50
 const COUNTER_BUTTONS := {"Proceed": Vector2(320, 76), "Decline": Vector2(230, 56), "Quit": Vector2(170, 42), "Haggle": Vector2(210, 56)}
 const SETTLE_BUTTONS := {"Proceed": Vector2(320, 76)}
 const CLOSING_BUTTONS := {"Proceed": Vector2(380, 76), "Quit": Vector2(220, 46), "ToResult": Vector2(220, 46)}
-const HELP_BUTTONS := {"HelpClose": Vector2(200, 54)}
+const HELP_BUTTONS := {"HelpClose": Vector2(200, 54), "HelpTabControls": Vector2(160, 44), "HelpTabPosture": Vector2(160, 44), "HelpTabRange": Vector2(160, 44),
+	"HelpTabRead": Vector2(160, 44), "HelpTabWork": Vector2(160, 44), "HelpTabShop": Vector2(160, 44)}
 const SETTINGS_BUTTONS := {"SettingsClose": Vector2(200, 54), "ControlsReset": Vector2(220, 42),
 	"Bind_attack": Vector2(240, 42), "Bind_guard": Vector2(240, 42), "Bind_step_forward": Vector2(240, 42), "Bind_step_back": Vector2(240, 42),
 	"DisplayWindowed": Vector2(160, 42), "DisplayFullscreen": Vector2(160, 42), "Size_1280x720": Vector2(170, 42), "Size_1600x900": Vector2(170, 42), "Size_1920x1080": Vector2(170, 42)}
@@ -132,16 +134,12 @@ func t75_manuscript() -> String:
 	var help_screen := fresh.find_child("HelpScreen", true, false) as Control
 	_expect(errs, help_screen != null and help_screen.visible and help_screen.mouse_filter == Control.MOUSE_FILTER_STOP,
 		"[도움말] Help를 눌렀는데 HelpScreen이 보이지 않거나 클릭을 막지 않음")
-	_check_text(errs, fresh, "처음 화면·도움말")
-	_check_buttons(errs, fresh, "도움말", HELP_BUTTONS)
-	# 도움말의 글이 패널 안쪽(폭 956, 높이 528)에 든다: 머리 글과 밑줄, 묶음 사이 10.
-	var groups := Title.help_groups()
-	var used := body.get_height(28) + 1.0 + 10.0 * (groups.size() + 1)
-	for group in groups:
-		used += body.get_multiline_string_size(group, HORIZONTAL_ALIGNMENT_LEFT, Title.HELP_RECT.size.x - 44.0, 18).y
-	_expect(errs, groups.size() >= 2 and used <= Title.HELP_RECT.size.y - 32.0,
-		"[도움말] 글의 높이 %.0f가 패널 안쪽 %.0f를 넘거나 묶음이 %d개" % [used, Title.HELP_RECT.size.y - 32.0, groups.size()])
-	_expect(errs, _d._press(fresh, "HelpClose") and help_screen != null and not help_screen.visible, "[도움말] HelpClose로 닫히지 않음")
+	# 쪽마다 탭을 눌러 글자와 버튼을 지난다. 넘침은 UI 찍기의 helpfit이 쪽마다 본다(계획 063).
+	for page: Array in HelpBook.PAGES:
+		_expect(errs, _d._press(fresh, "HelpTab" + String(page[0]).capitalize()), "[도움말] 탭 %s가 없음" % page[0])
+		_check_text(errs, fresh, "처음 화면·도움말·%s" % page[1])
+		_check_buttons(errs, fresh, "도움말·%s" % page[1], HELP_BUTTONS)
+	_expect(errs, _d._press(fresh, "HelpClose") and not _d._has_node(fresh, "HelpScreen"), "[도움말] HelpClose로 닫히지 않음")
 	# 설정 화면(계획 S01)도 글자·크기·버튼을 한 번 지난다.
 	if _d._press(fresh, "Settings") and _d._has_node(fresh, "SettingsScreen"):
 		_check_text(errs, fresh, "처음 화면·설정")

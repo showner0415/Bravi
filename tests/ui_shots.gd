@@ -13,7 +13,6 @@ const Select := preload("res://scripts/commission/commission_select.gd")
 const Practice := preload("res://tests/practice_screen_tests.gd")
 const Closing := preload("res://scripts/economy/closing.gd")
 const Ui := preload("res://scripts/day_ui.gd")
-const TitleScript := preload("res://scripts/title.gd")
 
 const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
@@ -83,7 +82,8 @@ func _ready() -> void:
 	_plan = [
 		["pair-duel", _pair_duel], ["pair-duel-warn", _pair_duel_warn], ["pair-settle", _pair_settle],
 		["pair-counter", _pair_counter], ["pair-closing", _pair_closing],
-		["title", _title], ["title-save", _title_save], ["help", _help], ["settings", _settings], ["select", _select],
+		["title", _title], ["title-save", _title_save], ["help", _help], ["help-posture", _help_posture], ["help-range", _help_range], ["help-read", _help_read],
+		["help-work", _help_work], ["help-shop", _help_shop], ["settings", _settings], ["select", _select],
 		["settle-hurt", _settle_hurt], ["duel-far", _duel_far], ["duel-close", _duel_close],
 		["duel-close-bighold", _duel_close_bighold], ["duel-right-high", _duel_right_high], ["result", _result],
 		["pause-practice", _pause_practice], ["pause-day", _pause_day], ["pause-settings", _pause_settings],
@@ -309,6 +309,33 @@ func _help() -> String:
 	_title_save()
 	(_node.find_child("Help", true, false) as Button).pressed.emit()
 	return "도움말 화면"
+
+
+## 도움말의 그 쪽(탭 이름 HelpTab<Key>)을 연다. 첫 쪽(조작)은 help 장이다.
+func _help_page(key: String, label: String) -> String:
+	_help()
+	(_node.find_child("HelpTab" + key, true, false) as Button).pressed.emit()
+	return "도움말 화면 — %s 쪽" % label
+
+
+func _help_posture() -> String:
+	return _help_page("Posture", "자세와 빈틈")
+
+
+func _help_range() -> String:
+	return _help_page("Range", "간격과 부위")
+
+
+func _help_read() -> String:
+	return _help_page("Read", "상대 읽기")
+
+
+func _help_work() -> String:
+	return _help_page("Work", "의뢰")
+
+
+func _help_shop() -> String:
+	return _help_page("Shop", "하루와 가게")
 
 
 func _settings() -> String:
@@ -1226,9 +1253,9 @@ func _labels_bottom(root: Node) -> int:
 	return bottom
 
 
-## helpfit,help,<글 바닥>,<VBox 바닥>,<판 바닥>,<버튼 위>,<틈>,<HELP_RECT 바닥> (계획 062 D4. 틈 = VBox 바닥 - 글 바닥, 판정은 러너).
+## helpfit,<장>,<글 바닥>,<VBox 바닥>,<판 바닥>,<버튼 위>,<틈>,<HELP_RECT 바닥>,<판 오른끝>,<HELP_RECT 오른끝> (계획 062 D4 · 063. 틈 = VBox 바닥 - 글 바닥, 판정은 러너).
 func _help_lines(shot: String) -> void:
-	if shot != "help":
+	if shot != "help" and not shot.begins_with("help-"):
 		return
 	var screen := _node.find_child("HelpScreen", true, false)
 	var panel: Node = null
@@ -1241,12 +1268,13 @@ func _help_lines(shot: String) -> void:
 		column = columns[0] if not columns.is_empty() else null
 	var close := _node.find_child("HelpClose", true, false) as Control
 	if panel == null or column == null or close == null:
-		print("helpfit,help,missing")
+		print("helpfit,%s,missing" % shot)
 		return
 	var text_bottom := _labels_bottom(column)
 	var column_bottom := ceili((column as Control).get_global_rect().end.y)
-	print("helpfit,help,%d,%d,%d,%d,%d,%d" % [text_bottom, column_bottom, ceili((panel as Control).get_global_rect().end.y),
-			floori(close.get_global_rect().position.y), column_bottom - text_bottom, int(TitleScript.HELP_RECT.end.y)])
+	print("helpfit,%s,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, text_bottom, column_bottom, ceili((panel as Control).get_global_rect().end.y),
+			floori(close.get_global_rect().position.y), column_bottom - text_bottom, int(HelpOverlay.HELP_RECT.end.y),
+			ceili((panel as Control).get_global_rect().end.x), int(HelpOverlay.HELP_RECT.end.x)])
 
 
 ## 줄바꿈 없는 Label은 글자가 차지하는 가로 폭만 상자로 본다(오른쪽 맞춤 TaleNote의 헛겹침을 막는다).

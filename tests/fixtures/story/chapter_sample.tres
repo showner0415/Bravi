@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+
+[sub_resource type="Resource" id="Resource_a"]
+script = ExtResource("2_branch")
+id = &"hand"
+requires_flags = PackedStringArray("sample_flag")
+after_chapter = &""
+after_end = ""
+paragraph = "첫 갈래의 문단"
+
+[sub_resource type="Resource" id="Resource_b"]
+script = ExtResource("2_branch")
+id = &"late"
+requires_flags = PackedStringArray()
+after_chapter = &"sample_prev"
+after_end = "failed"
+paragraph = "둘째 갈래의 문단"
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"sample"
+title = "시험용 장"
+key_tale = &"sample_key"
+side_tales = Array[StringName]([&"sample_side"])
+min_reputation = 24
+min_done = 3
+min_day = 5
+gap_days = 2
+requires_flags = PackedStringArray("sample_gate")
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_a"), SubResource("Resource_b")])
+retry_limit = 2
+retry_wait_days = 3
+retry_paragraphs = PackedStringArray("한 번 졌다", "두 번 졌다")
+prologue_text = "서장의 글"
+prologue_resume_text = "다시 이어 가는 글"

@@ -30,6 +30,25 @@ static func leaves_end(tale: TaleData) -> bool:
 	return partner != null and not partner.sets_flags.is_empty()
 
 
+## 이 이야기가 처음 서는 날(계획 065 결정 1585). 장 밖이면 from_day, 장의 이야기면 장의 첫날(열쇠) 또는 장의 첫날 + chapter_wait_days(곁).
+## 장 표시가 아직 없으면 0 — 서지 않는다.
+static func first_day(tale: TaleData, flags: PackedStringArray) -> int:
+	if tale == null:
+		return 0
+	if tale.chapter == &"":
+		return tale.from_day
+	var first := StoryLine.chapter_first_day(flags, tale.chapter)
+	return 0 if first <= 0 else first + maxi(tale.chapter_wait_days, 0)
+
+
+## 이 날 이후로 설 수 있는가: 장 밖은 from_day 이후, 장의 이야기는 장 표시가 있고 첫날 이후.
+static func _stands_from(tale: TaleData, flags: PackedStringArray, day: int) -> bool:
+	var first := first_day(tale, flags)
+	if tale.chapter != &"" and first <= 0:
+		return false
+	return day >= first
+
+
 static func is_closed(flags: PackedStringArray, id: StringName) -> bool:
 	return flags.has(CLOSED_PREFIX + String(id))
 
@@ -64,13 +83,13 @@ static func is_unfinished(tale: TaleData, flags: PackedStringArray, day: int) ->
 		return false
 	if is_closed(flags, tale.id):
 		return false
-	if day < tale.from_day or (tale.until_day > 0 and day > tale.until_day):
+	if not _stands_from(tale, flags, day) or (tale.until_day > 0 and day > tale.until_day):
 		return false
 	if not tale.commission.allowed_by(flags):
 		return false
 	if leaves_end(tale):
 		return _missing_end_flag(tale.commission, flags) or _missing_end_flag(tale.commission.partner, flags)
-	return day == tale.from_day or flags.has(MISSED_PREFIX + String(tale.id)) or _has_later_mark(flags, tale.id)
+	return day == first_day(tale, flags) or flags.has(MISSED_PREFIX + String(tale.id)) or _has_later_mark(flags, tale.id)
 
 
 ## 지금 돌려보낸 뒤에도 더 찾아올 횟수(decline_returns − 이미 돌려보낸 횟수). 마감 날(이후)이면 0.
@@ -147,7 +166,7 @@ static func on_close(flags: PackedStringArray, tales: Array, settled_ids: Array,
 	var out := flags.duplicate()
 	for entry in tales:
 		var tale := entry as TaleData
-		if tale == null or tale.commission == null or tale.from_day != day or leaves_end(tale):
+		if tale == null or tale.commission == null or first_day(tale, out) != day or leaves_end(tale):
 			continue
 		if settled_ids.has(String(tale.id)) or _has_later_mark(out, tale.id) or is_closed(out, tale.id):
 			continue
@@ -164,7 +183,7 @@ static func waiting(tales: Array, flags: PackedStringArray, day: int) -> int:
 	var count := 0
 	for entry in tales:
 		var tale := entry as TaleData
-		if tale != null and tale.from_day <= day and is_unfinished(tale, flags, day + 1):
+		if tale != null and _stands_from(tale, flags, day) and is_unfinished(tale, flags, day + 1):
 			count += 1
 	return count
 
@@ -190,10 +209,11 @@ static func base_for(base: DayData, tales: Array, flags: PackedStringArray, day:
 	return built
 
 
-## 그날의 줄(2.3). 돌려주는 것: {"data": DayData, "returned": PackedStringArray(끼운 이야기의 id)}.
+## 그날의 줄(2.3). 돌려주는 것: {"data": DayData, "returned": PackedStringArray(끼운 이야기의 id), "chapter": PackedStringArray(머리에 선 장의 열쇠 id)}.
 ## 거른 것도 끼운 것도 없으면 data는 받은 base 그 객체다. base는 이미 플래그로 거른 바탕이다. duels는 하루의 결투 수.
+## 장의 열쇠의 첫날이면 그날은 다시 온 이야기의 몫이 0이고(마감 날은 그대로) 열쇠가 줄의 머리에 선다(계획 065 결정 1586).
 static func build(base: DayData, tales: Array, flags: PackedStringArray, day: int, duels: int, per_day: int) -> Dictionary:
-	var out := {"data": base, "returned": PackedStringArray()}
+	var out := {"data": base, "returned": PackedStringArray(), "chapter": PackedStringArray()}
 	if base == null or per_day <= 0 or tales.is_empty() or duels < 1:
 		return out
 	var filtered := base_for(base, tales, flags, day)
@@ -201,16 +221,22 @@ static func build(base: DayData, tales: Array, flags: PackedStringArray, day: in
 	var line: Array[Commission] = []
 	line.append_array(filtered.commissions)
 	var returned := PackedStringArray()
+	var key := _chapter_key(tales, flags, day)
+	var share := 0 if key != null else per_day
 	var taken := 0
 	for tale in _candidates(tales, line, flags, day, duels):
 		var deadline := _is_deadline_day(tale, day)
-		if not deadline and taken >= per_day:
+		if not deadline and taken >= share:
 			continue
 		if _place(line, tale, tales, flags, day, duels, deadline):
 			returned.append(String(tale.id))
 			if not deadline:
 				taken += 1
-	if returned.is_empty():
+	if key != null:
+		_put_key_head(line, key, tales, day)
+		returned = _still_in(returned, tales, line)
+		out["chapter"] = PackedStringArray([String(key.id)])
+	if returned.is_empty() and key == null:
 		return out
 	var built := DayData.new()
 	built.commissions = line
@@ -269,12 +295,57 @@ static func _is_deadline_day(tale: TaleData, day: int) -> bool:
 	return tale.until_day > 0 and tale.until_day == day
 
 
+## 오늘이 첫날인 장의 열쇠(아직 안 한 것). 없으면 null.
+static func _chapter_key(tales: Array, flags: PackedStringArray, day: int) -> TaleData:
+	for entry in tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chapter == &"" or tale.chapter_wait_days > 0 or tale.commission == null:
+			continue
+		if first_day(tale, flags) == day and is_unfinished(tale, flags, day):
+			return tale
+	return null
+
+
+## 열쇠를 줄의 머리에 넣는다(결정 1586의 2 · 3): 같은 의뢰인의 다른 자리는 줄에서 빠지고, 머리가 오늘 마감인 이야기면 열쇠는 둘째다.
+static func _put_key_head(line: Array[Commission], key: TaleData, tales: Array, day: int) -> void:
+	var cand := key.commission
+	var work: Array[Commission] = []
+	for entry in line:
+		if entry == null or same(entry, cand) or _shares_client(cand, entry):
+			continue
+		work.append(entry)
+	var at := 0
+	if not work.is_empty():
+		var head := find(tales, work[0])
+		if head != null and _is_deadline_day(head, day):
+			at = 1
+	work.insert(at, cand)
+	line.assign(work)
+
+
+## 끼운 이야기 가운데 줄에 아직 남은 것의 id(열쇠 때문에 같은 의뢰인이 빠졌을 수 있다).
+static func _still_in(returned: PackedStringArray, tales: Array, line: Array[Commission]) -> PackedStringArray:
+	var kept := PackedStringArray()
+	for id in returned:
+		for entry in tales:
+			var tale := entry as TaleData
+			if tale != null and String(tale.id) == id and _index_of(line, tale.commission) >= 0:
+				kept.append(id)
+				break
+	return kept
+
+
 ## 후보를 차례대로(2.3의 2 · 3): 처음 선 날이 지났고, 바탕의 앞 duels자리 안에 없고, 다시 올 날을 기다리는 중이 아닌 아직 안 한 이야기.
 static func _candidates(tales: Array, line: Array[Commission], flags: PackedStringArray, day: int, duels: int) -> Array[TaleData]:
 	var ranked: Array = []
 	for i in tales.size():
 		var tale := tales[i] as TaleData
-		if tale == null or day <= tale.from_day or not is_unfinished(tale, flags, day):
+		if tale == null:
+			continue
+		var first := first_day(tale, flags)
+		var side := tale.chapter != &"" and tale.chapter_wait_days >= 1
+		# 곁 이야기는 첫날부터(1586의 5), 그 밖은 첫날 다음 날부터 다시 온다.
+		if (tale.chapter != &"" and first <= 0) or (day < first if side else day <= first) or not is_unfinished(tale, flags, day):
 			continue
 		var at := _index_of(line, tale.commission)
 		if at >= 0 and at < duels:
@@ -283,8 +354,13 @@ static func _candidates(tales: Array, line: Array[Commission], flags: PackedStri
 		if back > day:
 			continue
 		var closing := tale.until_day > 0
-		ranked.append([0 if _is_deadline_day(tale, day) else 1, tale.until_day if closing else NO_DEADLINE_RANK,
-			1 if back > 0 else 0, tale.from_day, i, tale])
+		var bucket := 2
+		if _is_deadline_day(tale, day):
+			bucket = 0
+		elif side and day == first:
+			bucket = 1
+		ranked.append([bucket, tale.until_day if closing else NO_DEADLINE_RANK,
+			1 if back > 0 else 0, first, i, tale])
 	ranked.sort_custom(TaleLine._rank_less)
 	var ordered: Array[TaleData] = []
 	for entry in ranked:

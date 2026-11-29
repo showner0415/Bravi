@@ -14,3 +14,7 @@ extends Resource
 @export var decline_returns := 0
 ## 돌려보낸 뒤 다시 올 때까지의 날. 0이면 규칙의 tale_decline_wait_days.
 @export var decline_wait_days := 0
+## 이 이야기가 속한 장의 id(계획 065 결정 1585). 비면 장 밖의 이야기고 첫날은 from_day다.
+@export var chapter: StringName = &""
+## 0이면 장의 열쇠(첫날 = 장의 첫날), 1 이상이면 곁 이야기(첫날 = 장의 첫날 + 이 값). chapter가 비면 쓰지 않는다.
+@export var chapter_wait_days := 0

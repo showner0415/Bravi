@@ -1,8 +1,9 @@
 extends Control
 ## 처음 화면. 하루 플레이를 시작하거나(저장이 있으면 이어서 하거나 새로 시작한다) 연습(의뢰를 골라 결투)으로 간다.
-## 저장이 없으면 버튼은 다섯이다(가게를 연다, 연습, 도움말, 설정, 게임 종료). 도움말 화면은 처음 열 때 만든다(결정 323).
+## 저장이 없으면 버튼은 다섯이다(가게를 연다, 연습, 도움말, 설정, 게임 종료).
 
 const Ui := preload("res://scripts/day_ui.gd")
+const HelpBook := preload("res://scripts/ui/help_book.gd")
 
 const CONTINUE_TEXT := "이어서 한다 — %d일차 아침부터"
 const SAVE_INFO := "소지금 %d · 가진 업그레이드 %d개"
@@ -20,9 +21,6 @@ const HELP_TEXT := "도움말"
 const SETTINGS_TEXT := "설정"
 const QUIT_TEXT := "게임 종료"
 const BOTTOM_GAP := 11.0
-const HELP_CLOSE_TEXT := "돌아간다"
-const HELP_RECT := Rect2(140, 60, 1000, 560)
-const HELP_GUIDE := "상대마다 막는 법이 다르다 — 연습에서 그 상대를 고르면 보인다 · 둘이 함께 온 손님은 다른 쪽 말도 듣고 한쪽 편을 든다 · 여드레째부터는 낯익은 얼굴이 다른 부탁을 들고 온다"
 
 ## 이어서 할 저장을 되돌린 하루. 비어 있으면 /root/GameSession에서 읽는다. 없으면 저장이 없는 처음 화면이다.
 var saved: DayState
@@ -36,8 +34,6 @@ var _armed := false
 var _armed_msec := 0
 var _help_button: Button
 var _settings_button: Button
-## 도움말 화면(HelpScreen). 처음 열 때 만든다. 그래서 열기 전의 처음 화면에는 버튼이 하나만 늘어난다.
-var _help_screen: Control
 
 
 func _ready() -> void:
@@ -127,30 +123,24 @@ func _build_continue() -> void:
 	resume.grab_focus()
 
 
-## 도움말 화면의 글: 결투 안내(연습 결투가 의뢰 없이 쓰는 기본 상대·무기)를 줄마다 한 묶음으로,
-## 묶음 안의 항목마다 한 줄로 펼친다(결정 323. 결투 화면에는 안내가 없다).
+## 도움말의 모든 쪽을 절마다 "· 항목\n· 항목" 한 글로 편 것(결정 323. 결투 화면에는 안내가 없다). 화면은 쪽 탭으로 나눠 보인다.
 static func help_groups() -> Array[String]:
-	var opponent := load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData
-	var weapon := load(DuelScene.WEAPON_PATH) as WeaponData
-	return help_groups_for(opponent, weapon)
+	return _spread(HelpBook.default_pages())
 
 
-## F1 디버그 줄은 처음 화면 도움말에서 뺀다 — 패널이 넘쳐서(결정 906).
 static func help_groups_for(opponent: OpponentData, weapon: WeaponData) -> Array[String]:
+	return _spread(HelpBook.pages([opponent], weapon))
+
+
+static func _spread(pages: Array) -> Array[String]:
 	var groups: Array[String] = []
-	var debug_item := DuelHud.HELP_DEBUG.trim_prefix(" · ")
-	for line in DuelHud.help_text(opponent, false, false, weapon).split("\n"):
-		var items: Array[String] = []
-		for item in line.split(" · "):
-			if item == debug_item:
-				continue
-			items.append("· " + item)
-		groups.append("\n".join(PackedStringArray(items)))
-	# 상대별 막는 법은 연습 화면이 싣는다 — 도움말은 길만 가리킨다(결정 791).
-	var guide_items: Array[String] = []
-	for item in HELP_GUIDE.split(" · "):
-		guide_items.append("· " + item)
-	groups.append("\n".join(PackedStringArray(guide_items)))
+	for page: Dictionary in pages:
+		for section: Dictionary in page["sections"]:
+			var items: Array[String] = []
+			for item: String in section["items"]:
+				items.append("· " + item)
+			if not items.is_empty():
+				groups.append("\n".join(PackedStringArray(items)))
 	return groups
 
 
@@ -186,52 +176,10 @@ func _show_settings() -> void:
 	screen.closed.connect(_settings_button.grab_focus)
 
 
-func _build_help() -> void:
-	_help_screen = Control.new()
-	_help_screen.name = "HelpScreen"
-	_help_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# 아래 버튼의 클릭을 막는다(마우스를 받는 화면은 이것 하나다. 결정 314).
-	_help_screen.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_help_screen)
-	Ui.add_background(_help_screen)
-	var column := Ui.add_panel(_help_screen, HELP_RECT, 10)
-	Ui.add_title(column, HELP_TEXT, 28)
-	var underline := ColorRect.new()
-	underline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	underline.color = Ui.DIM
-	underline.custom_minimum_size = Vector2(0, 1)
-	column.add_child(underline)
-	for group in help_groups():
-		Ui.add_wrapped(column, group, 18)
-	var close := Ui.add_button(_help_screen, HELP_CLOSE_TEXT, 20, "HelpClose")
-	close.position = Vector2(540, 636)
-	close.size = Vector2(200, 54)
-	close.pressed.connect(_hide_help)
-
-
+## 키를 바꾼 뒤에 열어도 옛 글이 남지 않게 열 때마다 새 덮개다(결정 521).
 func _show_help() -> void:
-	# 키를 바꾼 뒤에 열어도 옛 글이 남지 않게 열 때마다 새로 짓는다(결정 521).
-	if _help_screen != null:
-		remove_child(_help_screen)
-		_help_screen.free()
-	_build_help()
-	_help_screen.visible = true
-	# Space·Enter가 아래의 버튼을 누르지 않게 초점을 닫기 버튼으로 옮긴다.
-	(_help_screen.find_child("HelpClose", true, false) as Button).grab_focus()
-
-
-func _hide_help() -> void:
-	if _help_screen == null:
-		return
-	_help_screen.visible = false
-	if _help_button != null:
-		_help_button.grab_focus()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _help_screen != null and _help_screen.visible and event.is_action_pressed(&"ui_cancel"):
-		_hide_help()
-		get_viewport().set_input_as_handled()
+	var screen := HelpOverlay.open(self)
+	screen.closed.connect(_help_button.grab_focus)
 
 
 ## 두 번째 누름을 받는가: 첫 누름(armed_msec)에서 NEW_GAME_LOCK_MSEC가 지났다.

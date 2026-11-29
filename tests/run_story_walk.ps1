@@ -1,0 +1,70 @@
+# Story walk runner (plan 065). (ASCII only: Windows PowerShell 5.1 reads BOM-less files as ANSI.)
+#
+#   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -WriteGolden          # record hands calm,hurt,decline: writes tests/golden/tale_walk_42.txt
+#   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Hands always,half,halfb,fail,failhurt   # score hands: "walk," and "walksum," lines
+#
+#   ... -Mode frame -Hands always,half,halfb,fail,failhurt,declinekey   # real schedule + 5 test chapters: also "walkchap," "band," lines and chapter columns
+#   ... -Mode only5 -Hands ch5lose,ch5losedecline,ch5worst              # real schedule + chapter 5 alone (opens on day 2)
+#
+# Walks the real schedule day by day (no duels; the hand decides the result). Record hands and score hands never run in one process:
+# mixing them (or -WriteGolden with a score hand) ends with "RESULT: FAIL (record and score hands in one run)".
+# -WriteGolden does not install any score hand. Judges the run: exit code 0, one "STORY WALK OK" line, no ERROR lines.
+param(
+	[ValidateSet('base', 'frame', 'only5')]
+	[string]$Mode = 'base',
+	[string]$Hands = '',
+	[int]$Days = 42,
+	[switch]$WriteGolden,
+	[switch]$SkipImport,
+	[string]$Godot
+)
+
+. "$PSScriptRoot\godot_path.ps1"
+$Godot = Find-Godot $Godot
+if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
+	Write-Output "RESULT: FAIL (Godot not found: $Godot  -- pass -Godot <path> or set GODOT)"
+	exit 1
+}
+
+$project = Split-Path -Parent $PSScriptRoot
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$errorPattern = '^\s*(USER |)(SCRIPT |)ERROR:'
+
+if (-not $SkipImport) {
+	$import = cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1"
+	$importExit = $LASTEXITCODE
+	$importErrors = @($import | Where-Object { $_ -match $errorPattern })
+	if ($importExit -ne 0 -or $importErrors.Count -gt 0) {
+		$importErrors | ForEach-Object { Write-Output $_ }
+		Write-Output "RESULT: FAIL (import step: exit code $importExit, error lines $($importErrors.Count))"
+		exit 1
+	}
+}
+
+$userArgs = "--mode=$Mode --days=$Days"
+if ($Hands) { $userArgs += " --hands=$Hands" }
+if ($WriteGolden) { $userArgs += " --write-golden" }
+$out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
+$runExit = $LASTEXITCODE
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|firstseen|digest|INFO),|^STORY WALK|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+
+$errors = @($out | Where-Object { $_ -match $errorPattern })
+$ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })
+$failLine = @($out | Where-Object { $_ -match '^STORY WALK FAIL \((.*)\)$' })
+
+Write-Output ''
+if ($failLine.Count -gt 0) {
+	$reason = ($failLine[0] -replace '^STORY WALK FAIL \((.*)\)$', '$1')
+	Write-Output "RESULT: FAIL ($reason)"
+	exit 1
+}
+$reasons = @()
+if ($runExit -ne 0) { $reasons += "exit code $runExit" }
+if ($ok.Count -ne 1) { $reasons += 'no "STORY WALK OK" line' }
+if ($errors.Count -gt 0) { $reasons += "error lines $($errors.Count)" }
+if ($reasons.Count -eq 0) {
+	Write-Output "RESULT: OK ($($ok[0]), error lines 0)"
+	exit 0
+}
+Write-Output "RESULT: FAIL ($($reasons -join ', '))"
+exit 1

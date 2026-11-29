@@ -74,6 +74,12 @@ var _unlocked_today: Array[StringName] = []
 ## 오늘 규칙이 줄에 끼운 이야기의 id와, 오늘 맡아 정산한 이야기의 id. 하루의 변수이고 저장하지 않는다(아침의 플래그와 날로 다시 지어진다).
 var _returned := PackedStringArray()
 var _settled_tales: Array[String] = []
+## 오늘 줄의 머리에 선 장의 열쇠 이야기 id(계획 065). 하루의 변수이고 저장하지 않는다.
+var _chapter_guests := PackedStringArray()
+
+## 저장에서 읽는 플래그의 상한(결정 1590). 한 표시는 64자까지다.
+const FLAG_READ_LIMIT := 256
+const FLAG_TEXT_LIMIT := 64
 
 ## 부상으로 결투를 잃은 날의 폐점에 flags에 적는 표시(계획 R03c 결정 1260).
 const INJURY_LOST_FLAG := "event.injury_duel_lost"
@@ -217,6 +223,16 @@ func tomorrow_data() -> DayData:
 ## 이야기 손님 줄 짓기가 켜져 있는가: 일정에 이야기가 있고 하루의 상한이 0보다 크다(결정 1232).
 func _tales_on() -> bool:
 	return schedule != null and not schedule.tales.is_empty() and rules.tale_returns_per_day > 0
+
+
+## 장(메인 이야기)이 돌고 있는가: 이야기가 켜져 있고 일정에 장이 있다(결정 1582). 꺼져 있으면 story. 표시를 하나도 적지 않는다.
+func _story_on() -> bool:
+	return _tales_on() and not schedule.chapters.is_empty()
+
+
+## 오늘 줄의 머리에 선 장의 열쇠 이야기 id(없으면 빈 목록). 화면의 꼬리표가 읽는다.
+func chapter_guest_ids() -> PackedStringArray:
+	return _chapter_guests
 
 
 func _decline_wait() -> int:
@@ -559,15 +575,15 @@ func restore(saved: Dictionary) -> bool:
 	return true
 
 
-## 저장된 플래그 가운데 글이고 비지 않고 64자 이하인 것. 겹치지 않게 64개까지. 배열이 아니면 빈 목록이다.
+## 저장된 플래그 가운데 글이고 비지 않고 64자 이하인 것. 겹치지 않게 FLAG_READ_LIMIT개까지. 배열이 아니면 빈 목록이다.
 static func _clean_flags(value: Variant) -> PackedStringArray:
 	var kept := PackedStringArray()
 	if not (value is Array):
 		return kept
 	for item in value:
-		if kept.size() >= 64:
+		if kept.size() >= FLAG_READ_LIMIT:
 			break
-		if typeof(item) == TYPE_STRING and item != "" and String(item).length() <= 64 and not kept.has(item):
+		if typeof(item) == TYPE_STRING and item != "" and String(item).length() <= FLAG_TEXT_LIMIT and not kept.has(item):
 			kept.append(item)
 	return kept
 
@@ -608,6 +624,8 @@ func decline() -> bool:
 	var tale := _current_tale()
 	if tale != null:
 		flags = TaleLine.on_decline(flags, tale, day_number, _decline_wait())
+		if _story_on():
+			flags = StoryLine.on_decline(flags, schedule.chapters, tale.id)
 	if waiting_count() > 0:
 		index += 1
 		_side = 0
@@ -653,13 +671,24 @@ func finish_duel(record: DuelRecord) -> bool:
 		reputation = reputation_rules.clamp_value(reputation + ReputationRules.items_total(items))
 		result["reputation_after"] = reputation
 		result["reputation_items"] = items
+	# 평판의 "해냄"과 같은 셈이다(충족도 > tip_floor, 결정 1587).
+	var success := int(result["score"]) > economy.tip_floor
+	result["success"] = success
 	for flag in commission.sets_flags:
 		if flag != "" and not flags.has(flag):
 			flags.append(flag)
+	if success:
+		for flag in commission.success_flags:
+			if flag != "" and not flags.has(flag):
+				flags.append(flag)
+		if _story_on():
+			flags = StoryLine.with_tally(flags, StoryLine.tally(flags) + 1)
 	var settled_tale := _current_tale()
 	if settled_tale != null:
 		flags = TaleLine.on_settle(flags, settled_tale)
 		_settled_tales.append(String(settled_tale.id))
+		if _story_on():
+			flags = StoryLine.on_settle(flags, schedule.chapters, settled_tale.id, success, day_number)
 	# 이 판 뒤에 남는 결투에서만 뺀다(결정 1202). results.append 앞이라 지금의 duels_left()가 이 판을 아직 센다.
 	var injury_cost := 0
 	if result["injured"] and not commission.spares_injury_duel():
@@ -715,6 +744,7 @@ func _begin_day() -> void:
 		var line := _line_for(day_data, day_number)
 		data = line["data"]
 		_returned = line["returned"]
+		_chapter_guests = line.get("chapter", PackedStringArray())
 	_settled_tales = []
 	index = 0
 	_side = 0
@@ -755,6 +785,11 @@ func _enter_closing() -> void:
 	_mark_injury_lost()
 	if _tales_on():
 		flags = TaleLine.on_close(flags, schedule.tales, _settled_tales, day_number)
+	var story_opened := ""
+	if _story_on():
+		var before := flags
+		flags = StoryLine.on_close(flags, schedule.chapters, day_number, reputation)
+		story_opened = _opened_chapter(before, flags)
 	var income := 0
 	var injuries := 0
 	var medical := 0
@@ -786,4 +821,18 @@ func _enter_closing() -> void:
 	if has_reputation():
 		_summary["reputation_start"] = day_start_reputation
 		_summary["reputation"] = reputation
+	# 장이 꺼져 있으면 칸 자체가 없다(요약은 지금과 같은 열쇠 집합이다). 읽는 쪽은 get으로 읽는다.
+	if _story_on():
+		_summary["story_opened"] = story_opened
 	phase = Phase.CLOSING
+
+
+## 이 폐점에 새로 열린 장의 id. 없으면 빈 글.
+func _opened_chapter(before: PackedStringArray, after: PackedStringArray) -> String:
+	for entry in schedule.chapters:
+		var chapter := entry as StoryChapter
+		if chapter == null:
+			continue
+		if str(StoryLine.state(before, chapter.id)["state"]) == StoryLine.NONE and str(StoryLine.state(after, chapter.id)["state"]) != StoryLine.NONE:
+			return String(chapter.id)
+	return ""
