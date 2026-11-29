@@ -6,7 +6,6 @@ extends RefCounted
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
 const Meet := preload("res://tests/meet_tests.gd")
 const Bot := preload("res://tests/duel_bots.gd")
-const BoarRig := preload("res://tests/boar_rig.gd")
 const Digest := preload("res://tests/event_digest.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
@@ -25,8 +24,8 @@ const DELTA := 1.0 / 60.0
 const TIME_TOL := 2.0 / 60.0 + 0.001
 const ROOT_TELL := 1.1
 const MEET_AFTER := 0.2
-## 고유 색(결정 1018): 먹빛. 기본 색은 호박과 주황이다.
-const SIG_COLOR := Color(0.26, 0.22, 0.15, 1.0)
+## 고유 색(결정 1018 · 1045): 밝힌 먹빛. 기본 색은 호박과 주황이다.
+const SIG_COLOR := Color(0.34, 0.30, 0.24, 1.0)
 const TUSK_COLOR := Color(1.0, 0.75, 0.2, 1.0)
 const BIG_COLOR := Color(1.0, 0.5, 0.1, 1.0)
 const FROM_DAYS: Array[int] = [14, 15, 16]
@@ -74,6 +73,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T182", "name": "돌진의 판: 맞받는 봇은 맞받고 STRIKE가 없다, 맞받지 않는 봇은 다 막고 빈틈이 0이다, 타격의 시각, 같은 씨앗, 실제 멧돼지의 판, 부위는 머리 · 몸통 · 다리뿐", "fn": t182_charge_duel},
 		{"id": "T183", "name": "표시와 연습 화면: 과녁 틀의 예고, 노드 차례, 연습의 둘째 쪽과 막는 법, 도움말의 맞받음 줄, 2칸 부위 줄, 글 셋을 화면 라벨로", "fn": t183_marks_and_practice},
 		{"id": "T184", "name": "엄니의 궤적: 칼 파츠 없음 · 머리 tip이면 칼끝이 머리를 따르고(쪽에 따라 x가 뒤집힘), 사람 여덟 · 그림 없음 · 머리 tip 없음 · 따로 그린 팔은 옛 셈과 같다", "fn": t184_tusk_track},
+		{"id": "T185", "name": "멧돼지의 그림 데이터: 파츠 일곱 · 머리 셋의 관절 · 빈 칸 넷 · 머리 tip이 그림 안 · 조각마다 불투명 비 · 상자 중심 · MANIFEST generated · 다른 여덟의 그림 데이터 그대로", "fn": t185_boar_art},
 	]
 
 
@@ -256,6 +256,120 @@ func _t184_arm_art(errs: Array[String]) -> void:
 			_expect(errs, got.is_equal_approx(SwingMotion.head_tip_local(art, pose, Vector2.ZERO, 1.0)), "[④] 보통 팔의 장이 머리를 따르지 않는다")
 
 
+# ================================================================ T185 멧돼지의 그림 데이터 (계획 058c, 작업 11)
+
+## 다른 여덟의 그림 데이터 파일 해시(058c 작업 11 시점). 멧돼지의 그림이 사람의 그림 데이터를 건드리지 않았다는 지킴이다.
+const OTHER_ART_SHA := {
+	"agostino": "a2df5366a6dfeb8ae8ee1da0e7a0f010b7e8ab042664d65832dd7e3b5e5f9273",
+	"bartolo": "e1b72f9fce33dc1d8a9f1ec219e3fcb259ad9722cf73cfa3dd8dbc0ca2794a9b",
+	"beatrice": "01014895480f5ecf2d14d6f9b3a5c059f00ce8181c3a92ee884cbd6ef6ee0169",
+	"bruno": "a6d29296d6f04b0a15f2853bc3a38c2fd0026a208050354cbb0740331a35339c",
+	"cornelia": "09a74e7bd1216579cfff31589ba5f7d6e3e8858b5254d3195cc4819206ac870f",
+	"guglielmo": "3965b3ed4ae85e1f3d95507eaf7b120e4d26cfd84ef8a26f4c43b68b3c2ab1e5",
+	"lorenzo": "ad75a45714f9ba6a83d0f7120a436a9000ddb3e00cd1a6e9cffe8680b1fd4ccb",
+	"serafina": "548db41df0f811e1e3b626f16293e260609fadd2cda4e894824c7ba7b63d058b",
+}
+## 식으로 센 상자 중심(뿌리 단위, 위가 음수). 058c 작업 4(measure-S2-P1a의 formula 줄)가 잰 값이고 ±2단위가 허용이다.
+const BOX_CENTERS := {"head": Vector2(0.0, -270.9), "hat": Vector2(0.0, -341.3), "torso": Vector2(0.0, -150.0), "legs": Vector2(0.0, 70.0)}
+const CENTER_TOL := 2.0
+## B5의 불투명 비 바닥(다리는 두 다리 사이가 비어 낮다).
+const OPAQUE_MIN := 0.45
+const OPAQUE_MIN_LEGS := 0.30
+const OPAQUE_STEP := 2
+
+
+func t185_boar_art() -> String:
+	var errs: Array[String] = []
+	var boar := load(BOAR_PATH) as OpponentData
+	if boar == null or boar.art == null:
+		return "opponent_09.tres나 그 그림 데이터가 없다"
+	var art: OpponentArt = boar.art
+	_t185_shape(errs, art)
+	_t185_opaque(errs, art)
+	_t185_centers(errs, art)
+	_t185_manifest(errs)
+	_t185_others(errs)
+	return _ok(errs)
+
+
+## 파츠 일곱이 차 있고 머리 셋의 관절이 같고 빈 칸 넷이 비었고 머리 tip이 그림 안(가장자리 포함)이다.
+func _t185_shape(errs: Array[String], art: OpponentArt) -> void:
+	for part_name: String in ART_KEYS:
+		var part := art.get(part_name) as PartArt
+		_expect(errs, part != null and part.texture != null, "[T185] 파츠 %s가 비었다" % part_name)
+	if art.head == null or art.head_oops == null or art.head_dizzy == null:
+		errs.append("[T185] 머리 셋이 다 차 있지 않다")
+		return
+	_expect(errs, art.head.joint.is_equal_approx(art.head_oops.joint) and art.head.joint.is_equal_approx(art.head_dizzy.joint), "[T185] 머리 셋의 관절이 다르다")
+	_expect(errs, art.head.units_per_px.is_equal_approx(art.head_oops.units_per_px) and art.head.units_per_px.is_equal_approx(art.head_dizzy.units_per_px), "[T185] 머리 셋의 배율이 다르다")
+	_expect(errs, art.hand == null and art.sword == null and art.feather == null and art.arm_arts.is_empty(), "[T185] 손 · 칼 · 깃털 · 따로 그린 팔이 비어 있지 않다")
+	var tip := art.head.tip
+	var size := art.head.texture.get_size() if art.head.texture != null else Vector2.ZERO
+	_expect(errs, tip.x >= 0.0 and tip.y >= 0.0 and tip.x <= size.x and tip.y <= size.y, "[T185] 머리 tip %s이 그림 %s 밖이다" % [str(tip), str(size)])
+	_expect(errs, art.neck.is_equal_approx(Vector2(0.0, -330.0)) and art.hat_at.is_equal_approx(Vector2(0.0, -11.0)) and art.shoulder.is_equal_approx(Vector2(-68.0, -20.0)),
+		"[T185] 목 %s · 모자 자리 %s · 어깨 %s (기대 (0, -330) · (0, -11) · (-68, -20))" % [str(art.neck), str(art.hat_at), str(art.shoulder)])
+
+
+## 조각마다 불투명한 화소의 비가 바닥 이상이다(알파 0.5 이상, 몇 화소 건너 센다).
+func _t185_opaque(errs: Array[String], art: OpponentArt) -> void:
+	for part_name: String in ART_KEYS:
+		var part := art.get(part_name) as PartArt
+		if part == null or part.texture == null:
+			continue
+		var image: Image = part.texture.get_image()
+		if image != null and image.is_compressed():
+			image.decompress()
+		if image == null or image.is_empty():
+			errs.append("[T185] %s.png를 읽지 못했다" % part_name)
+			continue
+		var seen := 0
+		var solid := 0
+		for y in range(0, image.get_height(), OPAQUE_STEP):
+			for x in range(0, image.get_width(), OPAQUE_STEP):
+				seen += 1
+				if image.get_pixel(x, y).a >= 0.5:
+					solid += 1
+		var ratio := float(solid) / maxf(float(seen), 1.0)
+		var floor_ratio := OPAQUE_MIN_LEGS if part_name == "legs" else OPAQUE_MIN
+		_expect(errs, ratio >= floor_ratio, "[T185] %s의 불투명 비 %.3f (기대 %.2f 이상)" % [part_name, ratio, floor_ratio])
+
+
+## 식으로 센 상자 중심(머리 · 목 자리, 리본 · 목 + 모자 자리, 몸통 · 다리 · 뿌리 자리)이 상수 ±2단위 안이다.
+func _t185_centers(errs: Array[String], art: OpponentArt) -> void:
+	var anchors := {"head": art.neck, "hat": art.neck + art.hat_at, "torso": Vector2.ZERO, "legs": Vector2.ZERO}
+	for part_name: String in BOX_CENTERS:
+		var part := art.get(part_name) as PartArt
+		if part == null or part.texture == null:
+			continue
+		var centre: Vector2 = Vector2(anchors[part_name]) + (part.texture.get_size() * 0.5 - part.joint) * part.units_per_px
+		var want: Vector2 = BOX_CENTERS[part_name]
+		_expect(errs, absf(centre.x - want.x) <= CENTER_TOL and absf(centre.y - want.y) <= CENTER_TOL,
+			"[T185] %s의 상자 중심 %s (기대 %s ± %.0f)" % [part_name, str(centre), str(want), CENTER_TOL])
+
+
+## PNG 일곱이 MANIFEST에 generated로 있다.
+func _t185_manifest(errs: Array[String]) -> void:
+	if not FileAccess.file_exists(MANIFEST_PATH):
+		errs.append("[T185] %s가 없다" % MANIFEST_PATH)
+		return
+	var lines := FileAccess.get_file_as_string(MANIFEST_PATH).split("\n")
+	for part_name: String in ART_KEYS:
+		var head := "| `art/opponents/boar/%s.png`" % part_name
+		var found := false
+		for line in lines:
+			if line.begins_with(head):
+				found = true
+				_expect(errs, line.contains("| generated |"), "[T185] MANIFEST의 %s.png가 generated가 아니다" % part_name)
+		_expect(errs, found, "[T185] MANIFEST에 %s.png 줄이 없다" % part_name)
+
+
+## 다른 여덟의 그림 데이터 파일이 그대로다.
+func _t185_others(errs: Array[String]) -> void:
+	for key: String in OTHER_ART_SHA:
+		var path := "res://data/opponents/%s_art.tres" % key
+		_expect(errs, FileAccess.get_sha256(path) == OTHER_ART_SHA[key], "[T185] %s의 해시가 달라졌다" % path)
+
+
 func cleanup() -> void:
 	_free_scene()
 	_free_select()
@@ -394,7 +508,7 @@ func _check_basics(errs: Array[String], boar: OpponentData) -> void:
 		"[③] 돌진의 예비 %.2f · meet_after %.2f · 빈틈 %.2f · 가중치 %.1f (기대 1.10 · 0.20 · 0.00 · 2.0)" % [charge.tell_time, charge.meet_after, charge.recovery_time, charge.weight])
 	_expect(errs, not charge.is_big and not charge.needs_raised_guard and charge.chain.is_empty() and charge.variants.is_empty() and charge.tell_hint == "",
 		"[③] 1단의 돌진이 단발 · 올려 막기 아님 · 귀띔 빈 글이 아니다")
-	_expect(errs, _color_near(charge.pose_color, SIG_COLOR), "[③] 돌진의 색 %s (기대 먹빛 %s)" % [str(charge.pose_color), str(SIG_COLOR)])
+	_expect(errs, _color_near(charge.pose_color, SIG_COLOR), "[③] 돌진의 색 %s (기대 밝힌 먹빛 %s)" % [str(charge.pose_color), str(SIG_COLOR)])
 	var tusks := [["엄니 왼", DT.Direction.LEFT], ["엄니 오", DT.Direction.RIGHT]]
 	for i in 2:
 		var tusk: AttackData = boar.attacks[i + 1]
@@ -454,7 +568,7 @@ func _check_tiers(errs: Array[String], boar: OpponentData) -> void:
 			"[④] %d단의 엄니가 1단의 자원이 아니다" % (k + 1))
 	for c in colors:
 		if not _color_near(c, SIG_COLOR):
-			errs.append("[④] 고유 색이 먹빛 하나가 아니다 (%s)" % str(c))
+			errs.append("[④] 고유 색이 밝힌 먹빛 하나가 아니다 (%s)" % str(c))
 			break
 	# 3단은 2단의 뿌리를 같은 자원으로 가리키고, 4단은 새 뿌리다.
 	var second := _the_root(boar, 1)
@@ -502,25 +616,17 @@ func _check_no_commission(errs: Array[String]) -> void:
 	_expect(errs, users == ["boar_drive.tres"], "[⑥] 멧돼지를 거는 의뢰 %s (기대 boar_drive.tres 하나)" % str(users))
 
 
-## ⑧ 그림 데이터 = 리그: 파츠 일곱의 그림 · 관절 · 배율과 목 · 모자 자리 · 어깨. 머리 셋이 차 있고 손 · 칼 · 깃털 · 따로 그린 팔이 비었다. PNG 일곱의 이름이 MANIFEST에 있다.
+## ⑧ 그림 데이터의 틀: 파츠 일곱이 차 있고 경로가 맞다. 머리 셋이 차 있고 손 · 칼 · 깃털 · 따로 그린 팔이 비었다. PNG 일곱의 이름이 MANIFEST에 있다. 관절 · 크기 · 자리는 T185가 본다(058c).
 func _check_art(errs: Array[String], boar: OpponentData) -> void:
 	var art: OpponentArt = boar.art
 	if art == null:
 		return
-	var rig := BoarRig.build().art
 	for part_name: String in ART_KEYS:
 		var mine := art.get(part_name) as PartArt
-		var his := rig.get(part_name) as PartArt
-		if mine == null or mine.texture == null or his == null:
+		if mine == null or mine.texture == null:
 			errs.append("[⑧] 그림 %s가 비었다" % part_name)
 			continue
 		_expect(errs, mine.texture.resource_path == "%s%s.png" % [BOAR_ART_DIR, part_name], "[⑧] 그림 %s의 경로 %s" % [part_name, mine.texture.resource_path])
-		_expect(errs, mine.texture.get_size() == his.texture.get_size(), "[⑧] 그림 %s의 크기 %s (리그 %s)" % [part_name, str(mine.texture.get_size()), str(his.texture.get_size())])
-		_expect(errs, mine.joint.is_equal_approx(his.joint) and mine.units_per_px.is_equal_approx(his.units_per_px),
-			"[⑧] 그림 %s의 관절 %s · 배율 %s (리그 %s · %s)" % [part_name, str(mine.joint), str(mine.units_per_px), str(his.joint), str(his.units_per_px)])
-		_expect(errs, (mine.tip == Vector2(15, 110) if part_name == "head" else mine.tip.x < 0.0) and mine.outline.is_empty(), "[⑧] 그림 %s에 tip이나 윤곽선이 있다" % part_name)
-	_expect(errs, art.neck.is_equal_approx(rig.neck) and art.hat_at.is_equal_approx(rig.hat_at) and art.shoulder.is_equal_approx(rig.shoulder),
-		"[⑧] 목 %s · 모자 자리 %s · 어깨 %s (리그 %s · %s · %s)" % [str(art.neck), str(art.hat_at), str(art.shoulder), str(rig.neck), str(rig.hat_at), str(rig.shoulder)])
 	_expect(errs, art.head != null and art.head_oops != null and art.head_dizzy != null, "[⑧] 머리 셋이 다 차 있지 않다")
 	_expect(errs, art.hand == null and art.sword == null and art.feather == null and art.arm_arts.is_empty(), "[⑧] 손 · 칼 · 깃털 · 따로 그린 팔이 비어 있지 않다")
 	if not FileAccess.file_exists(MANIFEST_PATH):

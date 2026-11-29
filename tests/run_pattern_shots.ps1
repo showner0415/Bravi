@@ -76,7 +76,7 @@ $badHints = @($hints | Where-Object { ($_ -split ',')[3] -ne '0' })
 $meets = @($out | Where-Object { $_ -match '^meet,' })
 $badMeets = @($meets | Where-Object {
 	$cols = $_ -split ','
-	$shot = $cols[1]
+	$shot = $cols[1] -replace '@[A-Za-z0-9_]+$', ''
 	$state = $cols[4]
 	if ($shot -match '-early$') { $state -ne 'early' }
 	elseif ($shot -match '-hit$') { $state -ne 'none' }

@@ -122,7 +122,7 @@ tell_pose = SubResource("pose_tusk_l_tell")
 hold_arm_deg = 0.0
 strike_pose = SubResource("pose_tusk_l_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 
 [sub_resource type="Resource" id="st_r_low65"]
 script = ExtResource("1_attack")
@@ -138,7 +138,7 @@ tell_pose = SubResource("pose_tusk_r_tell")
 hold_arm_deg = 0.0
 strike_pose = SubResource("pose_tusk_r_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 
 [sub_resource type="Resource" id="st_l_low65"]
 script = ExtResource("1_attack")
@@ -154,7 +154,7 @@ tell_pose = SubResource("pose_tusk_l_tell")
 hold_arm_deg = 0.0
 strike_pose = SubResource("pose_tusk_l_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 
 [sub_resource type="Resource" id="st_r_mid60"]
 script = ExtResource("1_attack")
@@ -170,7 +170,7 @@ tell_pose = SubResource("pose_tusk_r_tell")
 hold_arm_deg = 0.0
 strike_pose = SubResource("pose_tusk_r_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 
 [sub_resource type="Resource" id="st_r_mid65"]
 script = ExtResource("1_attack")
@@ -186,7 +186,7 @@ tell_pose = SubResource("pose_tusk_r_tell")
 hold_arm_deg = 0.0
 strike_pose = SubResource("pose_tusk_r_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 
 [sub_resource type="Resource" id="st_l_low60"]
 script = ExtResource("1_attack")
@@ -202,7 +202,7 @@ tell_pose = SubResource("pose_tusk_l_tell")
 hold_arm_deg = 0.0
 strike_pose = SubResource("pose_tusk_l_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 
 [sub_resource type="Resource" id="route_b"]
 script = ExtResource("1_attack")
@@ -219,7 +219,7 @@ tell_pose = SubResource("pose_charge_tell")
 hold_arm_deg = 58.0
 strike_pose = SubResource("pose_charge_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 chain = Array[Resource]([SubResource("st_l_mid65")])
 
 [sub_resource type="Resource" id="route_c"]
@@ -237,7 +237,7 @@ tell_pose = SubResource("pose_charge_tell")
 hold_arm_deg = 58.0
 strike_pose = SubResource("pose_charge_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 chain = Array[Resource]([SubResource("st_r_low65")])
 
 [sub_resource type="Resource" id="route_d"]
@@ -255,7 +255,7 @@ tell_pose = SubResource("pose_charge_tell")
 hold_arm_deg = 58.0
 strike_pose = SubResource("pose_charge_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 chain = Array[Resource]([SubResource("st_l_low65"), SubResource("st_r_mid60")])
 
 [sub_resource type="Resource" id="route_e"]
@@ -273,7 +273,7 @@ tell_pose = SubResource("pose_charge_tell")
 hold_arm_deg = 58.0
 strike_pose = SubResource("pose_charge_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 chain = Array[Resource]([SubResource("st_r_mid65"), SubResource("st_l_low60")])
 
 [sub_resource type="Resource" id="root_t1"]
@@ -291,7 +291,7 @@ tell_pose = SubResource("pose_charge_tell")
 hold_arm_deg = 58.0
 strike_pose = SubResource("pose_charge_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 
 [sub_resource type="Resource" id="root_t2"]
 script = ExtResource("1_attack")
@@ -308,7 +308,7 @@ tell_pose = SubResource("pose_charge_tell")
 hold_arm_deg = 58.0
 strike_pose = SubResource("pose_charge_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 variants = Array[Resource]([SubResource("route_b"), SubResource("route_c")])
 
 [sub_resource type="Resource" id="root_t4"]
@@ -326,7 +326,7 @@ tell_pose = SubResource("pose_charge_tell")
 hold_arm_deg = 58.0
 strike_pose = SubResource("pose_charge_strike")
 recover_arm_deg = 0.0
-pose_color = Color(0.26, 0.22, 0.15, 1)
+pose_color = Color(0.34, 0.30, 0.24, 1)
 variants = Array[Resource]([SubResource("route_b"), SubResource("route_c"), SubResource("route_d"), SubResource("route_e")])
 
 [sub_resource type="Resource" id="step_pair_right"]

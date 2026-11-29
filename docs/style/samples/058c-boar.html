@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상대 아홉째 멧돼지</title>
+<style>
+/* 계획 058c 결정 1042 · 1045 · 1046: 053b-eighth-opponent.html의 틀(선·칠의 규칙, 파츠 단위, 해시로 한 장만 굽기)을 옮기고 멧돼지의 조각 일곱을 도형으로 그렸다(053b는 고치지 않는다).
+   조각의 이름과 뜻은 data/opponents/boar_art.tres 그대로: head · head_oops · head_dizzy / hat(리본) / torso / arm(보는 쪽 왼 앞다리) / legs(오른 앞다리 + 그림자 색 뒷다리).
+   인자: ?hat=1 · ?sil=1 · ?face=oops|dizzy · ?arm=<도> · ?head=<도> · ?lean=<도> · ?hatat=<목에서 리본 원점 y> · ?dist=far|engage|close · ?lines=1 · ?bg=<색> */
+:root {
+  --ink: #3B2A1E; --parch-1: #E9D8B4; --parch-2: #D2B98C;
+  --line: #3B2A1E; --lw: 5.2;
+  --in-bg: #D8D8D8;
+  /* 결정 1045: 털 / 그림자 · 갈기 / 주둥이 / 엄니. 결정 1046: 리본은 크림(빨간 리본은 그리지 않는다) */
+  --bo-fur: #8C7A66; --bo-fur-sh: #6E5F50; --bo-snout: #B79E8A; --bo-tusk: #DCD4B8;
+  --bo-ribbon: #E6DCC0; --bo-ribbon-sh: #CFC4A6; --bo-eye-w: #E9D8B4;
+}
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .eye-w { fill: var(--bo-eye-w); }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .brow { stroke-width: 5; stroke-linecap: butt; }
+.line > .rim { stroke-width: 4; }
+/* 한 색 실루엣(멀리): 칠과 선을 한 색으로 */
+.sil .fill > *, .sil .line > * { fill: #2E2A28 !important; stroke: #2E2A28 !important; }
+.ui { font-family: "Batang", "BatangChe", "Gungsuh", serif; fill: var(--ink); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1920px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D2B98C; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: var(--w); height: var(--h); }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const num = (k, d) => (Q.has(k) && Q.get(k) !== "" && !isNaN(+Q.get(k))) ? +Q.get(k) : d;
+const f = (d, base) => `<path d="${d}" style="--base: var(${base})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+// 몸통 안쪽으로 자르는 칠(갈기의 띠 · 옆 그림자). 감춘 절의 clipPath는 듣지 않아 그릴 때마다 새 id를 쓴다.
+let clipN = 0;
+const fc = (d, base) => `<path d="${d}" clip-path="url(#boBody${clipN})" style="--base: var(${base})"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const mirror = d => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${-x},${y}`);
+
+// ---------------------------------------------------------------- 리그 값(파츠 단위, 뿌리 = 골반 자리, 위가 음수). 색 도형(tests/boar_rig.gd)의 자리에서 시작했다.
+// 상자 중심(뿌리 기준 y): 머리 -271 · 리본 -341(?hatat=-40이면 -370) · 몸통 -150 · 다리 +70. 058 실행 줄 982a의 범위 안이다.
+const BO = { neck: -330, hatAt: num("hatat", -11), shX: -68, shY: -20, armLen: 145 };
+
+// 머리(원점 = 목 관절, 이마 위). 아래 수는 1.25배 전의 것: 귀 끝 y -8, 엄니 끝 y 126 -> 상자 중심 y 59(뿌리 -271). 엄니는 주둥이 양옆에서 아래 바깥으로.
+const EAR_L = "M-45,30 Q-61,12 -62,-8 Q-40,-4 -24,10 Z";
+const EAR_IN_L = "M-47,19 Q-55,8 -56,-1 Q-45,2 -37,10 Z";
+const TUSK_L = "M-20,86 Q-34,116 -60,126 Q-53,102 -38,80 Z";
+const FACE = "M-44,30 Q-46,7 -20,5 L20,5 Q46,7 44,30 Q52,58 34,82 L30,100 Q30,116 0,116 Q-30,116 -30,100 L-34,82 Q-52,58 -44,30 Z";
+const FACE_SH = "M38,13 Q46,18 44,30 Q52,58 34,82 L27,74 Q40,56 34,30 Q34,18 38,11 Z";
+const MUZZLE = "M-27,68 Q0,58 27,68 L30,100 Q30,116 0,116 Q-30,116 -30,100 Z";
+// 머리는 상자의 가운데 (0, 59)에서 1.25배로 그린다(선 굵기는 그대로) -> 귀 끝 y -24.8 · 엄니 끝 (-75, 142.8), 상자 중심은 그대로 59.
+const HEAD_K = 1.25;
+const FACES = {
+  // 대기: 점 눈 · 안쪽이 내려간 짧은 눈썹 막대(완만하게 — 화난 얼굴이 아니라 우직한 얼굴)
+  idle: `<circle class="ink" cx="-25" cy="45" r="4"/><circle class="ink" cx="25" cy="45" r="4"/>${l("M-35,33 L-20,34.5", "brow")}${l("M35,33 L20,34.5", "brow")}`,
+  // 당황: 흰자 원
+  oops: `<circle class="eye-w thin" cx="-25" cy="44" r="8"/><circle class="eye-w thin" cx="25" cy="44" r="8"/><circle class="ink" cx="-25" cy="44" r="2.6"/><circle class="ink" cx="25" cy="44" r="2.6"/>${l("M-35,27 L-19,24", "brow")}${l("M35,27 L19,24", "brow")}`,
+  // 어지러움: X
+  dizzy: `${l("M-31,38 L-19,50 M-31,50 L-19,38")}${l("M31,38 L19,50 M31,50 L19,38")}`,
+};
+function Head(face) {
+  return `<g transform="translate(0,59) scale(${HEAD_K}) translate(0,-59)" style="--lw: ${(5.2 / HEAD_K).toFixed(2)}">` + layer(f(EAR_L, "--bo-fur") + f(mirror(EAR_L), "--bo-fur") + f(EAR_IN_L, "--bo-fur-sh") + f(mirror(EAR_IN_L), "--bo-fur-sh") + f(TUSK_L, "--bo-tusk") + f(mirror(TUSK_L), "--bo-tusk"),
+      l(EAR_L) + l(mirror(EAR_L)) + l(TUSK_L) + l(mirror(TUSK_L)))
+    + layer(f(FACE, "--bo-fur") + f(FACE_SH, "--bo-fur-sh") + f(MUZZLE, "--bo-snout"),
+      l(FACE) + l("M-27,68 Q0,58 27,68", "thin") + `<ellipse class="thin" cx="0" cy="101" rx="21" ry="10.5"/><ellipse class="ink" cx="-8.5" cy="101" rx="3.4" ry="4.8"/><ellipse class="ink" cx="8.5" cy="101" rx="3.4" ry="4.8"/>`)
+    + `<g class="line">${FACES[face] || FACES.idle}</g></g>`;
+}
+
+// 리본(원점 = 매듭의 가운데 = 상자의 가운데). 나비매듭 — 고리 둘, 옆으로 뻗은 끝 두 가닥. 폭 약 87단위.
+const LOOP_L = "M-6,-5 Q-19,-17 -32,-12 Q-38,-3 -30,3 Q-18,5 -6,3 Z";
+const TAIL_L = "M-5,1 L-41,4 L-35,8.5 L-41,13 L-7,8 Z";
+const KNOT = "M-8,-6 Q-8,-9 -5,-9 L5,-9 Q8,-9 8,-6 L8,5 Q8,8 5,8 L-5,8 Q-8,8 -8,5 Z";
+function Ribbon() {
+  return layer(f(TAIL_L, "--bo-ribbon-sh") + f(mirror(TAIL_L), "--bo-ribbon-sh"), l(TAIL_L, "rim") + l(mirror(TAIL_L), "rim"))
+    + layer(f(LOOP_L, "--bo-ribbon") + f(mirror(LOOP_L), "--bo-ribbon"), l(LOOP_L, "rim") + l(mirror(LOOP_L), "rim"))
+    + layer(f(KNOT, "--bo-ribbon"), l(KNOT, "rim"));
+}
+
+// 몸통(원점 = 뿌리). 한 덩이의 통 — 옆선은 둥글고 아래로 좁아지지 않는다. 갈기는 그림자 색의 톱니: 정수리 뒤의 볏(머리 위로 솟는다)과 어깨의 띠.
+// 상자 y -351.6 ~ +51.6 -> 중심 -150(가슴 — 주둥이 아래).
+const BODY = "M-40,-300 C-108,-300 -142,-250 -140,-180 C-144,-100 -142,-24 -134,12 Q-127,49 -90,49 L90,49 Q127,49 134,12 C142,-24 144,-100 140,-180 C142,-250 108,-300 40,-300 Z";
+const CREST = "M-36,-292 L-30,-322 L-22,-308 L-16,-338 L-8,-322 L0,-349 L8,-322 L16,-338 L22,-308 L30,-322 L36,-292 Z";
+const MANE_EDGE = "M-132,-237 L-117,-262 L-102,-244 L-88,-268 L-74,-250 L-60,-272 L-46,-254 L-30,-274 L-15,-254 L0,-274 L15,-254 L30,-274 L46,-254 L60,-272 L74,-250 L88,-268 L102,-244 L117,-262 L132,-237";
+const MANE = "M-160,-310 L-160,-236 " + MANE_EDGE.replace("M", "L") + " L160,-236 L160,-310 Z";
+const BODY_SH = "M142,-236 C124,-170 128,-80 122,-10 Q114,40 72,49 L165,60 L165,-236 Z";
+// 보는 쪽 오른 앞다리의 윗부분은 몸통 그림의 선이다(왼 앞다리 = arm 조각과 짝이 맞게). 아래는 legs 조각이 잇는다.
+const R_SHOULDER = "M47,49 L45,-20 Q45,-43 68,-43 Q91,-43 91,-20 L90,34";
+function Torso() {
+  clipN++;
+  return layer(f(CREST, "--bo-fur-sh"), l(CREST))
+    + `<clipPath id="boBody${clipN}"><path d="${BODY}"/></clipPath>` + layer(f(BODY, "--bo-fur") + fc(MANE, "--bo-fur-sh") + fc(BODY_SH, "--bo-fur-sh"),
+      l(BODY) + l(MANE_EDGE, "thin") + l(R_SHOULDER) + l("M-14,-112 L-8,-100 M10,-120 L16,-108 M-2,-78 L4,-66", "thin"));
+}
+
+// 앞다리(원점 = 어깨 관절, 곧다 — 굽히지 않는다). 굽은 선 색. 길이 145 -> 대기에서 굽 바닥이 뿌리 +125.
+const A_LEG = "M-23,0 Q-23,-23 0,-23 Q23,-23 23,0 L19,122 L-19,122 Z";
+const A_LEG_SH = "M11,-20 Q23,-17 23,0 L19,122 L9,122 L12,0 Q12,-12 11,-20 Z";
+const A_HOOF = "M-19,122 L19,122 L21,145 L-21,145 Z";
+function Arm() { return layer(f(A_LEG, "--bo-fur") + f(A_LEG_SH, "--bo-fur-sh"), l(A_LEG) + l(A_HOOF, "ink")); }
+
+// 다리(원점 = 뿌리). 오른쪽은 앞다리의 정강이 · 굽, 왼쪽은 그림자 색의 뒷다리(앞다리가 내려와 있으면 가려지고 들면 보인다 — 다리가 셋으로 읽히지 않게).
+// 위의 그림자 색 띠는 몸통 뒤에 숨는 아랫배다(몸이 기울어도 다리와 몸 사이가 비지 않는다). 상자 y +15.4 ~ +125 -> 중심 +70.
+const L_BAND = "M-90,18 L90,18 L90,40 L-90,40 Z";
+const L_RLEG = "M46,30 L90,30 L87,104 L49,104 Z";
+const L_RLEG_SH = "M78,30 L90,30 L87,104 L76,104 Z";
+const L_RHOOF = "M49,104 L87,104 L89,125 L47,125 Z";
+const L_HIND = "M-85,30 L-51,30 L-53,100 L-83,100 Z";
+const L_HHOOF = "M-83,100 L-53,100 L-51,119 L-85,119 Z";
+function Legs() {
+  return layer(f(L_BAND, "--bo-fur-sh"), l(L_BAND))
+    + layer(f(L_HIND, "--bo-fur-sh") + f(L_RLEG, "--bo-fur") + f(L_RLEG_SH, "--bo-fur-sh"), l(L_HIND) + l(L_RLEG) + l(L_HHOOF, "ink") + l(L_RHOOF, "ink"));
+}
+
+// 게임의 리그와 같은 계층(scenes/duel/opponent_view.tscn): Legs / Torso(기울기) > Head(목, 머리 각) > Hat, Torso > Arm(어깨, 팔 각). 손 · 칼 · 깃털은 없다.
+function boarG(o) {
+  return `<g class="opp${o.sil ? " sil" : ""}" transform="translate(${o.x},${o.y}) scale(${o.s})">
+  <g>${Legs()}</g>
+  <g transform="rotate(${o.lean || 0})">${Torso()}
+    <g transform="translate(0,${BO.neck}) rotate(${o.head || 0})">${Head(o.face)}
+      <g transform="translate(0,${BO.hatAt})"${o.hat ? "" : ` style="display:none"`}>${Ribbon()}</g>
+    </g>
+    <g transform="translate(${BO.shX},${BO.shY}) rotate(${o.arm || 0})">${Arm()}</g>
+  </g>
+</g>`;
+}
+const SIL = Q.get("sil") === "1", HAT = Q.get("hat") === "1";
+const POSE = { arm: num("arm", 0), head: num("head", 0), lean: num("lean", 0), face: Q.get("face") || "idle" };
+
+// 생성에 넣는 전신. 바탕 #D8D8D8 한 색, 글자·띠 없음(바이블 13.8). 2.3화소 = 1단위, 뿌리는 (512, 1010)
+function inFront() {
+  return `<rect width="1024" height="1536" fill="var(--in-bg)"/>${boarG(Object.assign({ x: 512, y: 1010, s: 2.3, hat: HAT, sil: SIL }, POSE))}`;
+}
+// 조각 일곱의 시트. 1.6화소 = 1단위. 원점(시트 화소)은 SHEET의 x · y — 자르는 도구(%TEMP%\bravi-style\058c\cutboar.ps1)가 같은 수를 쓴다.
+const SHEET = [
+  { file: "head", x: 140, y: 60, body: () => Head("idle") }, { file: "head_oops", x: 400, y: 60, body: () => Head("oops") },
+  { file: "head_dizzy", x: 660, y: 60, body: () => Head("dizzy") }, { file: "hat", x: 900, y: 180, body: Ribbon },
+  { file: "torso", x: 1290, y: 640, body: Torso }, { file: "legs", x: 200, y: 420, body: Legs }, { file: "arm", x: 520, y: 420, body: Arm },
+];
+function inParts() {
+  let s = "";
+  for (const it of SHEET) s += `<g class="${SIL ? "sil" : ""}" transform="translate(${it.x},${it.y}) scale(1.6)">${it.body()}</g>`;
+  return `<rect width="1536" height="1024" fill="var(--in-bg)"/>${s}`;
+}
+// 게임 화면의 자리(1280x720): 멀리 x0.55 뿌리 y 406.4 / 교전 x0.85 · 446.4 / 밀착 x1.1 · 476.4. ?lines=1이면 조준의 줄 y 240 · 480과 상태 글자 상자(y 62~142).
+function screen() {
+  const D = { far: [406.4, 0.55], engage: [446.4, 0.85], close: [476.4, 1.1] }[Q.get("dist") || "engage"] || [446.4, 0.85];
+  const bg = SIL ? "var(--in-bg)" : (Q.get("bg") ? "#" + Q.get("bg") : "#5E4C39");
+  const HL = y => `<path d="M0,${y} L1280,${y}" stroke="#66E0FF" stroke-width="2.5" stroke-dasharray="12 7" fill="none"/>`;
+  const lines = Q.get("lines") === "1" ? HL(240) + HL(480) + `<rect x="433" y="62" width="414" height="80" fill="none" stroke="#FFFF66" stroke-width="3" stroke-dasharray="10 6"/>` : "";
+  return `<rect width="1280" height="720" fill="${bg}"/>${boarG(Object.assign({ x: 640, y: D[0], s: D[1], hat: HAT, sil: SIL }, POSE))}${lines}`;
+}
+
+const SECTIONS = [["in-front", 1024, 1536, inFront], ["in-parts", 1536, 1024, inParts], ["screen", 1280, 720, screen]];
+const main = document.getElementById("main");
+for (const [id, w, h, fn] of SECTIONS) {
+  main.insertAdjacentHTML("beforeend", `<section id="${id}"><h2>${id}</h2><svg class="scene" style="--w:${w}px;--h:${h}px" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${fn()}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
