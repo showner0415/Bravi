@@ -3,11 +3,14 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -WriteGolden          # record hands calm,hurt,decline: writes tests/golden/tale_walk_42.txt
 #   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Hands always,half,halfb,fail,failhurt   # score hands: "walk," and "walksum," lines
 #
+#   ... -Mode frame -Hands always,half,halfb,fail,failhurt,declinekey   # real schedule + 5 test chapters: also "walkchap," "band," lines and chapter columns
+#   ... -Mode only5 -Hands ch5lose,ch5losedecline,ch5worst              # real schedule + chapter 5 alone (opens on day 2)
+#
 # Walks the real schedule day by day (no duels; the hand decides the result). Record hands and score hands never run in one process:
 # mixing them (or -WriteGolden with a score hand) ends with "RESULT: FAIL (record and score hands in one run)".
 # -WriteGolden does not install any score hand. Judges the run: exit code 0, one "STORY WALK OK" line, no ERROR lines.
 param(
-	[ValidateSet('base')]
+	[ValidateSet('base', 'frame', 'only5')]
 	[string]$Mode = 'base',
 	[string]$Hands = '',
 	[int]$Days = 42,
@@ -43,7 +46,7 @@ if ($Hands) { $userArgs += " --hands=$Hands" }
 if ($WriteGolden) { $userArgs += " --write-golden" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|firstseen|digest|INFO),|^STORY WALK|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|firstseen|digest|INFO),|^STORY WALK|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })

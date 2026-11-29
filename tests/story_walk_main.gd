@@ -1,6 +1,7 @@
 extends SceneTree
-## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base [-WriteGolden] [-Hands always,half,...] [-Days 42].
-## 기록 손(calm · hurt · decline)과 점수 손(always · half · halfb · fail · failhurt)은 한 실행에 섞지 않는다 — 섞으면 걷지 않고 FAIL이다.
+## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base|frame|only5 [-WriteGolden] [-Hands always,half,...] [-Days 42].
+## frame은 실제 일정 + 시험용 장 다섯(WALK_THRESHOLDS), only5는 실제 일정 + 조건 없는 5장 하나다. 둘 다 점수 손만 걷고 walkchap · band 줄과 walksum의 장 칸을 더한다.
+## 기록 손(calm · hurt · decline)과 점수 손(always · half · halfb · fail · failhurt · declinekey · ch5lose · ch5losedecline · ch5worst)은 한 실행에 섞지 않는다 — 섞으면 걷지 않고 FAIL이다.
 ## -WriteGolden은 기록 손만 걷고 install_hand를 부르지 않는다. 점수 손의 실행만 install_hand(러너 토큰)를 부른다.
 
 const Walk := preload("res://tests/story_walk.gd")
@@ -24,12 +25,20 @@ func _initialize() -> void:
 			days = int(arg.substr(7))
 		elif arg == "--write-golden":
 			write_golden = true
-	if mode != "base":
-		_fail("mode %s는 아직 없다 (base만)" % mode)
+	if mode != "base" and mode != "frame" and mode != "only5":
+		_fail("mode %s는 없다 (base · frame · only5)" % mode)
+		return
+	if mode != "base" and write_golden:
+		_fail("-WriteGolden은 base만 쓴다")
 		return
 	if hands.is_empty():
 		if write_golden:
 			hands = PackedStringArray(Walk.RECORD_HANDS)
+		elif mode == "frame":
+			hands = PackedStringArray(Walk.SCORE_HANDS)
+			hands.append_array(PackedStringArray(Walk.FRAME_HANDS))
+		elif mode == "only5":
+			hands = PackedStringArray(Walk.FIVE_HANDS)
 		else:
 			hands = PackedStringArray(Walk.SCORE_HANDS)
 	var records := 0
@@ -45,16 +54,29 @@ func _initialize() -> void:
 	if (records > 0 and scores > 0) or (write_golden and scores > 0):
 		_fail("record and score hands in one run")
 		return
+	if mode != "base" and records > 0:
+		_fail("frame · only5는 점수 손만 걷는다")
+		return
 	if write_golden and days != GOLDEN_DAYS:
 		_fail("-WriteGolden은 %d일만 쓴다" % GOLDEN_DAYS)
 		return
 	var errs: Array[String] = []
 	var golden: PackedStringArray = []
 	var walked := 0
+	# 실제 일정과 그 사본을 걷는 동안 쥔다(자원 캐시가 약한 참조).
+	var real: DaySchedule = null
+	if mode != "base":
+		real = load(Session.SCHEDULE_PATH) as DaySchedule
+	var built: DaySchedule = null
+	if mode == "frame":
+		built = Walk.frame_schedule(real)
+	elif mode == "only5":
+		built = Walk.only5_schedule(real)
+	var summaries := {}
 	for hand in hands:
 		if scores > 0:
-			Walk.install_hand(hand, &"runner")
-		var rows := Walk.walk(hand, days, errs)
+			Walk.install_hand(hand, &"runner", built)
+		var rows := Walk.walk(hand, days, errs, built)
 		walked += rows.size()
 		var done_total := 0
 		var fights := 0
@@ -73,7 +95,19 @@ func _initialize() -> void:
 			var last: Dictionary = {}
 			if not rows.is_empty():
 				last = rows[rows.size() - 1]
-			print("walksum,%s,%d,%d,%d,%d,%d,%d,%d" % [hand, rows.size(), fights, injured, cost, done_total, int(last.get("reputation", 0)), int(last.get("money", 0))])
+			var sum_text := "walksum,%s,%d,%d,%d,%d,%d,%d,%d" % [hand, rows.size(), fights, injured, cost, done_total, int(last.get("reputation", 0)), int(last.get("money", 0))]
+			if built != null:
+				var summary := Walk.chapter_summary(rows, built.chapters)
+				summaries[hand] = summary
+				for line in Walk.chapter_lines(hand, summary):
+					print(line)
+				for line in Walk.band_lines(hand, summary):
+					print(line)
+				sum_text += Walk.frame_summary(rows, built.chapters, summary)
+			print(sum_text)
+	if summaries.has("half") and summaries.has("halfb"):
+		for line in Walk.half_pair_lines(summaries["half"], summaries["halfb"]):
+			print(line)
 	if not errs.is_empty():
 		for message in errs:
 			print("ERROR: %s" % message)
