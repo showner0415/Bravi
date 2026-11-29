@@ -48,6 +48,10 @@ func haggle_chance_for(gap: int) -> int:
 @export var injury_duel_cost_by_day := PackedInt32Array()
 
 
+## 하루에 막아 주는 부상의 결투 감소 수. 물건이 더한다. 0 = 막지 않는다(계획 R03c 결정 1235).
+@export var injury_duel_wards := 0
+
+
 func injury_duel_cost_for(day_number: int) -> int:
 	if injury_duel_cost_by_day.is_empty():
 		return 0

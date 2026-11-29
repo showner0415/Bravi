@@ -3,8 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui"
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui-1600" -Resolution 1600x900
 #
-# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots).
-# Judges the run: exit code 0, one "UI SHOTS OK 63" line, no ERROR lines, 63 "size," lines all equal to the
+# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots) (67 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 67" line, no ERROR lines, 67 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
@@ -26,7 +26,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 63
+$count = 67
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -120,6 +120,17 @@ foreach ($s02 in $s02Shots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$s02," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$s02 lines $($hit.Count), not 1"; continue }
 	if ([int](($hit[0] -split ',')[2]) -ne 0) { $reasons += "wearhit $s02 $(($hit[0] -split ',')[2]) (must be 0)" }
+}
+
+# Plan R03c task 5: the shop panel with the fifth item ends inside 584 and has 5 buy buttons ("shop,closing-shop-ward,<bottom y>,<buttons>"). Not judged with -Resolution.
+$shopLine = @($out | Where-Object { $_ -match '^shop,closing-shop-ward,' })
+if (-not $Resolution) {
+	if ($shopLine.Count -ne 1) { $reasons += "shop,closing-shop-ward lines $($shopLine.Count), not 1" }
+	else {
+		$shp = $shopLine[0] -split ','
+		if ([int]$shp[2] -gt 584) { $reasons += "shop panel bottom $($shp[2]) (limit 584)" }
+		if ([int]$shp[3] -ne 5) { $reasons += "shop buy buttons $($shp[3]), not 5" }
+	}
 }
 
 # Plan S04 task 4: the run must be window-locked and must never have touched the real window ("display,<locked 1/0>,<window_calls>").

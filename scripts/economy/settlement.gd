@@ -12,6 +12,7 @@ const REACTION_PERFECT := "부탁드린 그대로예요! 더 바랄 게 없네�
 const MISSED_NOTE := "오늘은 더 싸울 수 없다 — 문밖의 손님 %d명은 돌아간다"
 const MISSED_NOTE_INJURED := "다쳐서 오늘은 더 싸울 수 없다 — 문밖의 손님 %d명은 돌아간다"
 const INJURY_TAIL := " · 오늘 결투가 하나 준다"
+const WARD_TAIL := " · 막아서 오늘 결투는 그대로다"
 # 전액 기준치의 한 줄. 기준치가 100보다 작을 때만 낸다. T33이 이 화면에서 찾는 낱말은 쓰지 않는다.
 const FULL_PAY_MET := "기준치 %d 이상 — 보수를 전부 받는다"
 const FULL_PAY_MET_BASE_ONLY := "기준치 %d 이상 — 기본 보수를 전부 받는다"
@@ -131,6 +132,9 @@ func _build(result: Dictionary) -> void:
 		# 손님 하나를 실제로 못 만나게 될 때만 잇고 줄은 늘리지 않는다(계획 R03 결정 1208).
 		if int(result.get("duel_cost", 0)) > 0 and day.waiting_count() > day.duels_left():
 			injury_text += INJURY_TAIL
+		# 막은 판에만: 맡기 전에 "막아 준다"가 보인 자리와 같은 판이다(결정 1237).
+		if int(result.get("duel_warded", 0)) > 0:
+			injury_text += WARD_TAIL
 		Ui.add_wrapped(ledger, injury_text, 18, Ui.ACCENT)
 
 	# 평판 줄: 장부 패널과 버튼 사이. 결과에 평판이 없으면(평판이 없는 하루) 만들지 않는다.

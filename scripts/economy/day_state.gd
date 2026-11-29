@@ -66,6 +66,11 @@ var _haggle: int = Haggle.NONE
 var _haggle_index := -1
 ## 짝이 있는 손님 자리에서 지금 말하는 쪽: 0이면 목록의 의뢰, 1이면 그 짝(결정 750).
 var _side := 0
+## 이 폐점에서 처음 열린 업그레이드의 id(unlocked_today).
+var _unlocked_today: Array[StringName] = []
+
+## 부상으로 결투를 잃은 날의 폐점에 flags에 적는 표시(계획 R03c 결정 1260).
+const INJURY_LOST_FLAG := "event.injury_duel_lost"
 
 
 ## 일정(p_schedule)이 있으면 p_data는 대체값이다: 일정이 그날의 하루를 주지 못할 때만 쓴다.
@@ -269,6 +274,14 @@ func duel_limit() -> int:
 	return effective_rules().duels_per_day - duels_lost()
 
 
+## 오늘 아직 막을 수 있는 부상의 결투 감소 수. 그날의 결과에서 끌어내고 상태 변수는 두지 않는다(결정 1243).
+func injury_wards_left() -> int:
+	var used := 0
+	for result in results:
+		used += int(result.get("duel_warded", 0))
+	return maxi(effective_rules().injury_duel_wards - used, 0)
+
+
 ## 오늘 남은 결투 수.
 func duels_left() -> int:
 	return maxi(duel_limit() - results.size(), 0)
@@ -301,11 +314,32 @@ func owns(upgrade: UpgradeData) -> bool:
 	return upgrade != null and owned.has(upgrade.id)
 
 
-## 지금 살 수 있는가: 폐점이고, 목록에 있고, 아직 없고, 소지금이 값 이상이다.
+## 가게에 설 수 있는가: 잠금 표시가 비었거나 flags에 있다. 가진 것은 열림과 상관없이 일한다(결정 1261).
+func is_unlocked(upgrade: UpgradeData) -> bool:
+	return upgrade != null and (upgrade.unlock_flag == "" or flags.has(upgrade.unlock_flag))
+
+
+## 가게에 선 업그레이드. 목록의 순서이고 열린 것만이다.
+func shop_upgrades() -> Array[UpgradeData]:
+	var out: Array[UpgradeData] = []
+	if catalog == null:
+		return out
+	for upgrade in catalog.upgrades:
+		if upgrade != null and is_unlocked(upgrade):
+			out.append(upgrade)
+	return out
+
+
+## 이 폐점에서 처음 열린 업그레이드의 id. 하루의 변수이고 저장하지 않는다.
+func unlocked_today() -> Array[StringName]:
+	return _unlocked_today
+
+
+## 지금 살 수 있는가: 폐점이고, 목록에 있고, 열려 있고, 아직 없고, 소지금이 값 이상이다.
 func can_buy(upgrade: UpgradeData) -> bool:
 	if phase != Phase.CLOSING or upgrade == null or catalog == null:
 		return false
-	if not catalog.upgrades.has(upgrade) or owns(upgrade):
+	if not catalog.upgrades.has(upgrade) or owns(upgrade) or not is_unlocked(upgrade):
 		return false
 	return money >= upgrade.price
 
@@ -562,7 +596,12 @@ func finish_duel(record: DuelRecord) -> bool:
 	var injury_cost := 0
 	if result["injured"] and not commission.spares_injury_duel():
 		injury_cost = mini(effective_rules().injury_duel_cost_for(day_number), maxi(duels_left() - 1, 0))
-	result["duel_cost"] = injury_cost
+	# 막는 수는 실제로 손님을 못 만나게 할 부상에만 쓴다(결정 1237). 셈은 정산의 꼬리 조건과 같다.
+	var bites := injury_cost > 0 and waiting_count() > duels_left() - 1 - injury_cost
+	var warded := mini(injury_cost, injury_wards_left()) if bites else 0
+	result["duel_bites"] = bites
+	result["duel_warded"] = warded
+	result["duel_cost"] = injury_cost - warded
 	results.append(result)
 	money += int(result["total"])
 	phase = Phase.SETTLEMENT
@@ -612,6 +651,7 @@ func _begin_day() -> void:
 	declined = []
 	last_declined = {}
 	_summary = {}
+	_unlocked_today = []
 	_haggle = Haggle.NONE
 	_haggle_index = -1
 	day_start_reputation = reputation
@@ -623,8 +663,25 @@ func _begin_day() -> void:
 		phase = Phase.COUNTER
 
 
+## 결투를 가져간 걸리는 부상이 오늘 있었으면 표시를 적고, 그 표시로 처음 열린 물건을 기억한다.
+## 가게를 짓고 저장하기 전에 불러야 그 폐점부터 선다(결정 1260).
+func _mark_injury_lost() -> void:
+	var lost_a_duel := false
+	for result in results:
+		if int(result.get("duel_cost", 0)) > 0 and bool(result.get("duel_bites", false)):
+			lost_a_duel = true
+	if not lost_a_duel or flags.has(INJURY_LOST_FLAG):
+		return
+	var open_before := shop_upgrades()
+	flags.append(INJURY_LOST_FLAG)
+	for upgrade in shop_upgrades():
+		if not open_before.has(upgrade):
+			_unlocked_today.append(upgrade.id)
+
+
 ## 폐점에 들어선다. 지출을 한 번 빼고 요약을 만든다.
 func _enter_closing() -> void:
+	_mark_injury_lost()
 	var income := 0
 	var injuries := 0
 	var medical := 0

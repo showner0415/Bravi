@@ -21,6 +21,8 @@ enum Branch { GEAR, TRAINING, INTERIOR, APPRENTICE }
 @export var property: StringName
 ## 더할 양. 정수 속성에는 소수부가 없는 양만 쓴다.
 @export var amount := 0.0
+## 비면 늘 가게에 서고, 적혀 있으면 DayState.flags에 그 글이 있을 때만 선다(계획 R03c 결정 1261).
+@export var unlock_flag := ""
 
 
 ## 규칙 하나에 이 효과를 더한다. 그 속성이 없거나 숫자가 아니면 건너뛰고 경고를 남긴다.

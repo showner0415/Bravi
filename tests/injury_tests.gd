@@ -40,7 +40,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T301", "name": "하루의 셈: 첫 · 둘째 · 셋째 판의 부상, 줄이지 않는 판, 끈 규칙, 다음 날, 결투 수 1 · 2 · 4", "fn": t301_day_count},
 		{"id": "T302", "name": "저장: 열쇠 일곱 그대로, 다음 날의 남은 결투가 하루치", "fn": t302_save},
 		{"id": "T303", "name": "화면: 카운터의 대가 줄과 이미 준 줄, 정산의 꼬리 · 분모 · 글머리, 폐점의 줄", "fn": t303_screens},
-		{"id": "T304", "name": "실제 일정: 6일차 고리가 끊긴다(R03b가 뒤집음), 4 · 7일차의 줄이지 않는 판, 1일차의 대가, 별 1~5", "fn": t304_real_week},
+		{"id": "T304", "name": "실제 일정: 6일차 다친 날에는 못 만난다(다른 날 다시 서는 것은 R03b), 4 · 7일차의 줄이지 않는 판, 1일차의 대가, 별 1~5", "fn": t304_real_week},
 	]
 
 
@@ -583,7 +583,7 @@ func t304_real_week() -> String:
 	var errs: Array[String] = []
 	var P := DayState.Phase
 	# (가) 6일차 — 첫 판에서 지고 앞의 둘을 맡으면 washer_ledger를 못 만나고 washer_done이 없다.
-	# 이 줄은 R03만의 나무의 상태를 적은 것이고 R03b(약속된 손님)가 뒤집는다(결정 1207).
+	# 다친 날에는 못 만난다. 다른 날 다시 서는 것은 R03b(다시 오는 이야기 손님)(결정 1207).
 	var flags6 := _flags_before(6)
 	var day := _real_morning(6, flags6)
 	var stems: Array[String] = []
@@ -600,7 +600,7 @@ func t304_real_week() -> String:
 	var after: Variant = JSON.parse_string(JSON.stringify(day.saved_state()))
 	var after_flags: Array = (after as Dictionary).get("flags", []) if after is Dictionary else []
 	_expect(errs, stems == ["pair_hatter", "dun_master"], "(가) 6일차에 만난 손님 %s (기대 pair_hatter · dun_master)" % str(stems))
-	_expect(errs, not after_flags.has("washer_done"), "(가) washer_done이 남음(R03만의 나무에서는 고리가 끊긴다) %s" % str(after_flags))
+	_expect(errs, not after_flags.has("washer_done"), "(가) washer_done이 남음(다친 날에는 못 만난다 — 다른 날 다시 서는 것은 R03b) %s" % str(after_flags))
 	# (나) 6일차 — 지고 둘째를 돌려보내면 washer_ledger를 맡고 washer_done이 남는다
 	day = _real_morning(6, flags6)
 	_take(day, _lost())

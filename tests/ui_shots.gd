@@ -96,6 +96,7 @@ func _ready() -> void:
 		["counter-dance-beat", _counter_dance_beat], ["counter-bet-falls", _counter_bet_falls], ["counter-noble-ledger", _counter_noble_ledger],
 		["counter-injury-risk", _counter_injury_risk], ["counter-injury-spared", _counter_injury_spared], ["settle-injury-cut", _settle_injury_cut],
 		["settle-injury-closed", _settle_injury_closed], ["counter-after-injury", _counter_after_injury], ["closing-injury", _closing_injury],
+		["closing-shop-ward", _closing_shop_ward], ["counter-ward", _counter_ward], ["settle-ward", _settle_ward], ["counter-ward-used", _counter_ward_used],
 	]
 	_next()
 
@@ -153,6 +154,7 @@ func _process(_delta: float) -> void:
 			print("practice,%s,%d,%d,%d" % [_plan[_i][0],
 					1 if _node.find_child("SlashDrill", true, false) != null else 0, int(_far_edge(_node).x), int(_far_edge(_node).y)])
 		_practice_lines(String(_plan[_i][0]))
+		_shop_lines(String(_plan[_i][0]))
 		_wearhit = 0
 		_wear_lines(_node, String(_plan[_i][0]))
 		print("wearhit,%s,%d" % [_plan[_i][0], _wearhit])
@@ -386,6 +388,16 @@ func _practice_lines(shot: String) -> void:
 		if story != null:
 			print("story,%s,%d,%d,%d,%d,%d,%d" % [shot, story.get_line_count(), story.get_visible_line_count(), story.get_content_height(),
 					int(story.size.y), int(story.size.x), Select.STORY_WIDTH])
+
+
+## shop,<장>,<가게 판의 바닥 y>,<Buy_ 버튼 수> (계획 R03c 결정 1245. 판은 글이 늘면 자라므로 실제 프레임의 바닥을 잰다).
+func _shop_lines(shot: String) -> void:
+	if shot != "closing-shop-ward":
+		return
+	var money := _node.find_child("Money", true, false) as Control
+	var panel: Control = money.get_parent().get_parent().get_parent() as Control if money != null else null
+	var bottom := ceili(panel.get_global_rect().end.y) if panel != null else 99999
+	print("shop,%s,%d,%d" % [shot, bottom, _node.find_children("Buy_*", "Button", true, false).size()])
 
 
 # ---------------------------------------------------------------- 결투
@@ -857,3 +869,64 @@ func _closing_injury() -> String:
 	day.proceed()
 	_screen(Session.CLOSING_PATH, day)
 	return "폐점: 다쳐서 결투가 줄어 못 만난 손님 3명"
+
+
+## 계획 R03c: 막는 물건의 화면 넷. 규칙 · 목록은 실제 파일이고 1일차의 보수만 고정 점수(_scored)다.
+func _closing_shop_ward() -> String:
+	var list_of: Array[Commission] = [load("res://data/commissions/first_blood.tres"), _scored(FEATHER_PATH, 45, 25, 100), load("res://data/commissions/throw_match.tres")]
+	var day := _new_day(list_of)
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED))
+	day.proceed()
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.CONDITION))
+	day.proceed()
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점: 새 1일차(소지금 100)에서 첫 피를 다쳐 지고 깃털 만점 — 소지금 %d, 가게에 다섯째 물건과 '새로 들어왔다'" % day.money
+
+
+## 물건을 가진 실제 2일차의 아침. 첫 두 손님이 줄이지 않는 의뢰가 아닌 주사위를 고른다.
+func _ward_morning(seed_value: int) -> DayState:
+	var day := _real_first_day()
+	day.restore({"version": DayState.SAVE_VERSION, "day": 2, "money": 999, "owned": ["injury_ward"],
+		"reputation": 20, "dice_seed": seed_value, "flags": ["event.injury_duel_lost"]})
+	return day
+
+
+func _ward_day() -> DayState:
+	var chosen := 7
+	for seed_value in range(1, 80):
+		var probe := _ward_morning(seed_value)
+		if probe.current_commission() == null or probe.current_commission().spares_injury_duel():
+			continue
+		probe.accept()
+		probe.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED))
+		probe.proceed()
+		if probe.phase == DayState.Phase.COUNTER and probe.current_commission() != null and not probe.current_commission().spares_injury_duel():
+			chosen = seed_value
+			break
+	return _ward_morning(chosen)
+
+
+func _counter_ward() -> String:
+	_screen(Session.COUNTER_PATH, _ward_day())
+	return "카운터: 붕대와 부목을 가진 실제 2일차의 첫 카운터 — 다쳐도 이번에는 결투가 줄지 않는다는 줄"
+
+
+func _ward_lost_day() -> DayState:
+	var day := _ward_day()
+	day.accept()
+	day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED))
+	return day
+
+
+func _settle_ward() -> String:
+	_screen(Session.SETTLEMENT_PATH, _ward_lost_day())
+	return "정산: 물건을 가진 2일차 첫 판에서 다침 — 막아서 결투는 그대로(꼬리, 분모 1/3)"
+
+
+func _counter_ward_used() -> String:
+	var day := _ward_lost_day()
+	day.proceed()
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 막은 뒤의 둘째 카운터 — WardNote, AcceptNote는 R03의 글, 오늘 남은 결투 2"

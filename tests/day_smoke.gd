@@ -79,6 +79,13 @@ class Driver extends Node:
 	var _today_lost := 0
 	var _today_pos := 0
 	var _today_injuries := 0
+	## 1일차 폐점의 가게에 선 물건(목록 가운데 잠금이 없거나, 1일차에 꼬리가 서야 하는 판이 있었을 때 열린 것 — 계획 R03c 결정 1246).
+	var _shop: Array[UpgradeData] = []
+	## 1일차에 부상이 실제로 손님을 못 만나게 한 판이 있었는가(스모크가 따로 센다).
+	var _day1_bit := false
+	## 오늘 남은 막는 수와 이미 쓴 수. 아침에 가진 물건의 양에서 따로 센다.
+	var _ward_left := 0
+	var _wards_used := 0
 
 	var _frames := 0
 	var _visited := 0
@@ -178,6 +185,13 @@ class Driver extends Node:
 	## 2일차의 손님 수는 day의 "내일의 손님 수"에서 읽고, 따로 계산한 값과 견준다.
 	func _plan_rest(day: DayState) -> bool:
 		var day2 := _day_for(2)
+		# 가게에 선 것만 샀으므로 2일차의 결투 수와 막는 수는 그것으로 센다.
+		_duels2 = (UpgradeData.applied(_rules, UpgradeData.Target.ECONOMY, _shop) as EconomyRules).duels_per_day
+		_ward_left = 0
+		for upgrade in _shop:
+			if upgrade.property == &"injury_duel_wards":
+				_ward_left += int(upgrade.amount)
+		_wards_used = 0
 		var guests2 := day.tomorrow_guests()
 		var want := _guests_on(day2, day.reputation, _duels2)
 		if guests2 != want:
@@ -419,7 +433,12 @@ class Driver extends Node:
 		var accept := scene.find_child("AcceptNote", true, false) as Label
 		var want_text := ""
 		if _rules.injury_duel_cost_for(_today_day) > 0 and _today_left > 1 and waiting >= _today_left - 1:
-			want_text = Counter.INJURY_SPARED_NOTE if _spares(commission) else Counter.INJURY_RISK_NOTE
+			if _spares(commission):
+				want_text = Counter.INJURY_SPARED_NOTE
+			elif _ward_left > 0:
+				want_text = Counter.INJURY_WARDED_NOTE
+			else:
+				want_text = Counter.INJURY_RISK_NOTE
 		if (accept.text if accept != null else "") != want_text:
 			_fail("카운터의 AcceptNote '%s' (기대 '%s'; 문밖 %d, 남은 결투 %d)" % [accept.text if accept != null else "", want_text, waiting, _today_left])
 			return false
@@ -429,6 +448,11 @@ class Driver extends Node:
 		if (scene.find_child("InjuryNote", true, false) != null) != want_injury:
 			_fail("카운터의 InjuryNote 유무가 다름 (기대 %s; 문밖 %d, 남은 결투 %d, 잃은 결투 %d)" % [str(want_injury), waiting, _today_left, _today_lost])
 			return false
+		# 막은 수가 있고 그 자리에 다른 줄이 없을 때만 WardNote가 선다(결정 1242).
+		var want_ward := _wards_used > 0 and not has_line and not want_injury
+		if (scene.find_child("WardNote", true, false) != null) != want_ward:
+			_fail("카운터의 WardNote 유무가 다름 (기대 %s; 막은 수 %d)" % [str(want_ward), _wards_used])
+			return false
 		return true
 
 	## 정산 한 건을 따로 센 값과 견주고 센 값을 쌓는다. 1일차면 다음 걸음(카운터 · 결투 · 정산 또는 폐점)을 붙인다.
@@ -436,12 +460,23 @@ class Driver extends Node:
 		var result := day.last_result()
 		var commission := day.current_commission()
 		var injured := bool(result["injured"])
-		var cost := 0
+		var raw_cost := 0
 		if injured and not _spares(commission):
-			cost = mini(_rules.injury_duel_cost_for(_today_day), _today_left - 1)
-		if int(result.get("duel_cost", -1)) != cost:
-			_fail("정산의 duel_cost %s (따로 센 값 %d)" % [str(result.get("duel_cost")), cost])
+			raw_cost = mini(_rules.injury_duel_cost_for(_today_day), _today_left - 1)
+		# 걸리는 부상: 그 대가가 실제로 손님 하나를 못 만나게 한다. 막는 수는 그 판에만 쓰인다(결정 1237).
+		var bites := raw_cost > 0 and (_today_guests - _today_pos - 1) > _today_left - 1 - raw_cost
+		var warded := mini(raw_cost, _ward_left) if bites else 0
+		var cost := raw_cost - warded
+		if int(result.get("duel_cost", -1)) != cost or int(result.get("duel_warded", -1)) != warded:
+			_fail("정산의 duel_cost %s · duel_warded %s (따로 센 값 %d · %d)" % [str(result.get("duel_cost")), str(result.get("duel_warded")), cost, warded])
 			return false
+		if bool(result.get("duel_bites", false)) != bites:
+			_fail("정산의 duel_bites %s (따로 센 값 %s)" % [str(result.get("duel_bites")), str(bites)])
+			return false
+		_ward_left -= warded
+		_wards_used += warded
+		if _step.get("day1", false) and bites and cost > 0:
+			_day1_bit = true
 		_today_left -= 1 + cost
 		_today_lost += cost
 		_today_pos += 1
@@ -464,6 +499,11 @@ class Driver extends Node:
 			if (label as Label).text.begins_with("유효타를 맞았다") and (label as Label).text.ends_with(Settlement.INJURY_TAIL) != want_tail:
 				_fail("정산 부상 줄의 꼬리 유무가 다름 (기대 %s)" % str(want_tail))
 				return false
+			if (label as Label).text.begins_with("유효타를 맞았다") and (label as Label).text.ends_with(Settlement.WARD_TAIL) != (warded > 0):
+				_fail("정산 부상 줄의 막은 꼬리 유무가 다름 (막은 수 %d)" % warded)
+				return false
+		if _step.get("day2", false):
+			print("DAY SMOKE 2일차 정산: 막은 결투 %d · 줄어든 결투 %d" % [_wards_used, _today_lost])
 		if _step.get("day1", false):
 			_day1_duels += 1
 			if has_next:
@@ -484,7 +524,7 @@ class Driver extends Node:
 		if day.commission_count() != _guests2:
 			_fail("2일차의 손님 %d (1일차 폐점에서 본 내일의 손님 %d)" % [day.commission_count(), _guests2])
 			return false
-		if day.owned.size() != _upgrades.size():
+		if day.owned.size() != _shop.size():
 			_fail("2일차로 넘어가며 가진 업그레이드가 달라짐 (%d개)" % day.owned.size())
 			return false
 		return true
@@ -498,7 +538,7 @@ class Driver extends Node:
 		if not result["injured"]:
 			print("DAY SMOKE 2일차 정산: 유효타를 맞지 않고 끝나 치료비 확인을 건너뜀")
 			return true
-		var want := (UpgradeData.applied(day.rules, UpgradeData.Target.ECONOMY, _upgrades) as EconomyRules).medical_fee
+		var want := (UpgradeData.applied(day.rules, UpgradeData.Target.ECONOMY, _shop) as EconomyRules).medical_fee
 		if int(result["medical_fee"]) != want:
 			_fail("2일차 정산의 치료비 %d (기대 %d, 기본 %d)" % [result["medical_fee"], want, day.rules.medical_fee])
 			return false
@@ -523,7 +563,7 @@ class Driver extends Node:
 		if int(summary.get("duels_lost", -1)) != _today_lost:
 			_fail("2일차 폐점의 잃은 결투 %s (따로 센 값 %d)" % [str(summary.get("duels_lost")), _today_lost])
 			return
-		var rent := (UpgradeData.applied(day.rules, UpgradeData.Target.ECONOMY, _upgrades) as EconomyRules).rent
+		var rent := (UpgradeData.applied(day.rules, UpgradeData.Target.ECONOMY, _shop) as EconomyRules).rent
 		if summary.get("money_before") != _money_mark or day.money != _money_mark - rent - medical:
 			_fail("2일차 폐점 뒤 소지금 %d (기대 %d)" % [day.money, _money_mark - rent - medical])
 			return
@@ -612,11 +652,11 @@ class Driver extends Node:
 	## 2일차 결투: 코어의 결투 규칙이 산 업그레이드가 적용된 것이다.
 	func _check_day2_duel(day: DayState, core: DuelCore) -> bool:
 		var base := load(DUEL_RULES_PATH) as DuelRules
-		var want := (UpgradeData.applied(base, UpgradeData.Target.DUEL, _upgrades) as DuelRules).player_posture_max
+		var want := (UpgradeData.applied(base, UpgradeData.Target.DUEL, _shop) as DuelRules).player_posture_max
 		if core.rules.player_posture_max != want:
 			_fail("2일차 결투의 내 자세 %d (기대 %d, 기본 %d)" % [core.rules.player_posture_max, want, base.player_posture_max])
 			return false
-		var chance_want := (UpgradeData.applied(base, UpgradeData.Target.DUEL, _upgrades) as DuelRules).opening_chance_for(core.opponent_data.opening_chance, 2)
+		var chance_want := (UpgradeData.applied(base, UpgradeData.Target.DUEL, _shop) as DuelRules).opening_chance_for(core.opponent_data.opening_chance, 2)
 		if core.rules.stage_day != 2 or not is_equal_approx(core.brain.opening_chance, chance_want):
 			_fail("2일차 결투의 날 %d · 빈틈의 확률 %.2f (기대 2 · %.2f)" % [core.rules.stage_day, core.brain.opening_chance, chance_want])
 			return false
@@ -639,14 +679,19 @@ class Driver extends Node:
 				if (scene.find_child("ReputationLedger", true, false) != null) != day.has_reputation():
 					_fail("폐점의 ReputationLedger 유무가 평판의 유무와 다름")
 					return
+				_count_shop()
 				var buttons := scene.find_children("Buy_*", "Button", true, false)
-				if buttons.size() != _upgrades.size():
-					_fail("폐점의 Buy_ 버튼 %d개 (목록 %d개)" % [buttons.size(), _upgrades.size()])
+				if buttons.size() != _shop.size():
+					_fail("폐점의 Buy_ 버튼 %d개 (가게에 설 물건 %d개, 목록 %d개)" % [buttons.size(), _shop.size(), _upgrades.size()])
 					return
-				var cheapest := 0
 				for upgrade in _upgrades:
+					if not _shop.has(upgrade) and scene.find_child("Buy_%s" % upgrade.id, true, false) != null:
+						_fail("잠긴 물건 %s 의 버튼이 가게에 섬" % upgrade.id)
+						return
+				var cheapest := 0
+				for upgrade in _shop:
 					cheapest = upgrade.price if cheapest == 0 else mini(cheapest, upgrade.price)
-				if not _upgrades.is_empty() and day.money < cheapest:
+				if not _shop.is_empty() and day.money < cheapest:
 					# 살 수 없는 버튼의 신호를 코드로 발사해도 아무것도 바뀌지 않는다.
 					var money := day.money
 					for button in buttons:
@@ -659,26 +704,26 @@ class Driver extends Node:
 			1:
 				# 스모크만의 조작: 지갑에 목록의 값의 합을 직접 넣는다(벌어서 사는 경로는 T35가 숫자로 검사한다).
 				var total := 0
-				for upgrade in _upgrades:
+				for upgrade in _shop:
 					total += upgrade.price
 				day.money = total
 				scene.call("refresh_shop")
 				print("DAY SMOKE 지갑 채움: %d" % total)
-				if not _upgrades.is_empty():
-					if not _press(scene, "Buy_%s" % _upgrades[0].id) or not day.owns(_upgrades[0]) \
-							or day.money != total - _upgrades[0].price:
-						_fail("폐점에서 %s 을(를) 사지 못함" % _upgrades[0].id)
+				if not _shop.is_empty():
+					if not _press(scene, "Buy_%s" % _shop[0].id) or not day.owns(_shop[0]) \
+							or day.money != total - _shop[0].price:
+						_fail("폐점에서 %s 을(를) 사지 못함" % _shop[0].id)
 						return
 				_scene_frames = 0
 				_stage = 2
 			2:
 				_shot("closing_one_bought")
-				for i in range(1, _upgrades.size()):
-					if not _press(scene, "Buy_%s" % _upgrades[i].id) or not day.owns(_upgrades[i]):
-						_fail("폐점에서 %s 을(를) 사지 못함" % _upgrades[i].id)
+				for i in range(1, _shop.size()):
+					if not _press(scene, "Buy_%s" % _shop[i].id) or not day.owns(_shop[i]):
+						_fail("폐점에서 %s 을(를) 사지 못함" % _shop[i].id)
 						return
-				if day.money != 0 or day.owned.size() != _upgrades.size():
-					_fail("전부 산 뒤 소지금 %d, 가진 것 %d개 (기대 0, %d)" % [day.money, day.owned.size(), _upgrades.size()])
+				if day.money != 0 or day.owned.size() != _shop.size():
+					_fail("전부 산 뒤 소지금 %d, 가진 것 %d개 (기대 0, %d)" % [day.money, day.owned.size(), _shop.size()])
 					return
 				if scene.get("shown_money") != day.money:
 					_fail("폐점 화면의 소지금이 day와 다름")
@@ -693,6 +738,18 @@ class Driver extends Node:
 				if not _plan_rest(day):
 					return
 				_press_or_fail(scene, "Proceed")
+
+	## 가게에 설 물건을 따로 센다: 잠금이 없거나 1일차에 걸리는 부상이 있었을 때 열린 것(결정 1246).
+	func _count_shop() -> void:
+		_shop = []
+		var fresh := 0
+		for upgrade in _upgrades:
+			if upgrade.unlock_flag == "":
+				_shop.append(upgrade)
+			elif _day1_bit:
+				_shop.append(upgrade)
+				fresh += 1
+		print("DAY SMOKE 1일차 가게: 물건 %d개(새로 들어온 것 %d)" % [_shop.size(), fresh])
 
 	## 1일차 폐점의 장부. 치료비는 결과들의 medical_fee 합으로 센다(결과마다 그때의 단가가 들어 있다).
 	func _check_ledger(scene: Node, day: DayState) -> bool:

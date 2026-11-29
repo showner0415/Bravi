@@ -601,7 +601,7 @@ func t34_upgrade_data() -> String:
 	if catalog == null:
 		errs.append("%s 가 UpgradeCatalog로 로드되지 않음" % CATALOG_PATH)
 		return _result(errs)
-	_expect(errs, catalog.upgrades.size() == 4, "목록의 업그레이드 %d개 (기대 4)" % catalog.upgrades.size())
+	_expect(errs, catalog.upgrades.size() == 5, "목록의 업그레이드 %d개 (기대 5)" % catalog.upgrades.size())
 
 	var ids: Array[StringName] = []
 	for upgrade in catalog.upgrades:

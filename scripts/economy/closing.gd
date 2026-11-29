@@ -5,6 +5,7 @@ extends Control
 const Ui := preload("res://scripts/day_ui.gd")
 
 const SHOP_HINT := "살 것이 있다 — 고르거나, 그냥 '다음 날을 연다'를 누른다"
+const NEW_ITEM_TAIL := " · 새로 들어왔다"
 const SAVED_NOTE := "저장했다 — 끄고 다시 켜도 %d일차 아침부터 이어진다"
 
 ## 하루 플레이의 상태. 비어 있으면 /root/GameSession의 것을 본다.
@@ -146,17 +147,15 @@ func refresh_saved_note(saved_day: int) -> void:
 
 ## 가게의 노드를 한 번 만든다. 글과 눌림 여부는 refresh_shop()이 채운다.
 func _build_shop() -> void:
-	var shop := Ui.add_panel(self, Rect2(656, 84, 592, 500), 6)
+	# 간격 4 · 버튼 높이 44는 다섯째 줄이 판에 들게 맞춘 값이다(결정 1245).
+	var shop := Ui.add_panel(self, Rect2(656, 84, 592, 500), 4)
 	Ui.add_label(shop, "살 것 — 효과는 내일부터", 20, Ui.DIM)
-	if day.catalog != null:
-		for upgrade in day.catalog.upgrades:
-			if upgrade != null:
-				_buy_upgrades.append(upgrade)
+	_buy_upgrades = day.shop_upgrades()
 	if _buy_upgrades.is_empty():
 		Ui.add_label(shop, "살 것이 없다", 20)
 	for upgrade in _buy_upgrades:
 		var button := Ui.add_button(shop, "", 24, "Buy_%s" % upgrade.id)
-		button.custom_minimum_size = Vector2(0, 48)
+		button.custom_minimum_size = Vector2(0, 44)
 		button.pressed.connect(_buy.bind(upgrade))
 		_buy_buttons.append(button)
 		Ui.add_wrapped(shop, upgrade.description, 16, Ui.DIM)
@@ -180,6 +179,8 @@ func refresh_shop() -> void:
 			button.theme_type_variation = &"HaggledButton"
 		else:
 			button.text = "%s — 값 %d" % [upgrade.display_name, upgrade.price]
+			if day.unlocked_today().has(upgrade.id):
+				button.text += NEW_ITEM_TAIL
 			button.theme_type_variation = &""
 		button.disabled = not day.can_buy(upgrade)
 	shown_money = day.money

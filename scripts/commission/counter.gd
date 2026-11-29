@@ -10,6 +10,10 @@ const DECLINE_NOTE := "돌려보내면 오늘 결투가 하나 준다"
 const INJURY_RISK_NOTE := "다치면 오늘 결투가 하나 준다"
 const INJURY_SPARED_NOTE := "이 일은 져도 오늘 결투가 줄지 않는다"
 const INJURY_DONE_NOTE := "다쳤다 — 오늘 결투가 %d 줄었다"
+# 막는 물건(계획 R03c). 이름은 코드에 박지 않는다.
+const INJURY_WARDED_NOTE := "다쳐도 이번에는 오늘 결투가 줄지 않는다"
+const WARD_USED_NOTE := "다쳤지만 결투는 줄지 않았다"
+const WARD_USED_TAIL := " — 오늘은 더 막지 못한다"
 # 맡는 값의 방향만 알린다(숫자는 정산에서 보여 준다).
 const HINT_BAD := "소문: 맡기만 해도 평판이 깎일 일이다"
 const HINT_GOOD := "소문: 맡기만 해도 평판이 오를 일이다"
@@ -118,6 +122,11 @@ func _build(commission: Commission) -> void:
 		var injury_done := Ui.add_label(self, INJURY_DONE_NOTE % day.duels_lost(), 16, Ui.DIM)
 		injury_done.name = "InjuryNote"
 		injury_done.position = Vector2(32, 42)
+	elif declined_line == null and _wards_used_today() > 0:
+		var ward_text := WARD_USED_NOTE + (WARD_USED_TAIL if day.injury_wards_left() == 0 else "")
+		var ward_done := Ui.add_label(self, ward_text, 16, Ui.DIM)
+		ward_done.name = "WardNote"
+		ward_done.position = Vector2(32, 42)
 	if day.has_reputation():
 		shown_reputation = day.reputation
 		var reputation := Ui.add_label(self, Ui.reputation_text(day), 20, Ui.ACCENT)
@@ -223,7 +232,12 @@ func _build(commission: Commission) -> void:
 	# 다쳐도 문밖의 손님을 다 만나는 자리에서는 경고가 헛말이라 서지 않는다.
 	if day.effective_rules().injury_duel_cost_for(day.day_number) > 0 \
 			and shown_duels_left > 1 and shown_waiting >= shown_duels_left - 1:
-		var accept_note := Ui.add_label(self, INJURY_SPARED_NOTE if commission.spares_injury_duel() else INJURY_RISK_NOTE, 16, Ui.ON_WOOD)
+		var accept_text := INJURY_RISK_NOTE
+		if commission.spares_injury_duel():
+			accept_text = INJURY_SPARED_NOTE
+		elif day.injury_wards_left() > 0:
+			accept_text = INJURY_WARDED_NOTE
+		var accept_note := Ui.add_label(self, accept_text, 16, Ui.ON_WOOD)
 		accept_note.name = "AcceptNote"
 		accept_note.position = Vector2(910, 670)
 
@@ -240,6 +254,14 @@ func _build(commission: Commission) -> void:
 
 	# 버튼은 의뢰인이 다 들어오기를 기다리지 않는다. 다만 열린 뒤 Ui.ARRIVAL_GUARD_MSEC 동안은 누름을 삼킨다(_input).
 	# 어떤 버튼에도 포커스를 두지 않는다(정산에서 넘어온 Space가 사연을 읽기도 전에 대신 고르지 않게).
+
+
+## 오늘 물건이 막은 부상의 결투 감소 수.
+func _wards_used_today() -> int:
+	var used := 0
+	for result in day.results:
+		used += int(result.get("duel_warded", 0))
+	return used
 
 
 ## 흥정의 버튼과 말풍선의 두 줄을 지금 상태로 채운다. 노드는 새로 만들지 않는다.
