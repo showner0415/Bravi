@@ -422,6 +422,7 @@ $Table = @{
   nella     = @{ pal = 'skin:F0BF96/D49366:skin;bodice:7C9170/607659:rep;scarf:A67267/885B4E:scarf;shirt:E4CFAB:body;apron:CABCA6/C9BBA6/9E8F79:body;beater:B18A5A/B18A5A:prop'; prop = 'prop'; handle = $true }
   serafina  = @{ pal = 'skin:EDC199/CF9367:skin;gown:926E81/78596A:rep;collar:E8D5AD/E8D5AD:body'; dark = $true; lens = $true }
   silvio    = @{ pal = 'skin:EABE98/C9916B:skin;coat:6B8B84/4E6B65:rep;cap:BD9566/967044:hat;shirt:E3D0AF:body;sack:BA9A73/987A57:prop;belt:68462C:body;hair:5F422C:hair'; prop = 'sack' }  # plan 057 board C1's measured palette (the sketch's board C0 took the spec colours with -Pal)
+  matteo    = @{ pal = 'skin:ECBF98/D0946A:skin;coat:8086B3/646990:rep;ribbon:E6D9BA/CEC09E:prop;badge:B38D42:body;hair:8F623F:hair'; prop = 'ribbon' }  # plan 058c board S5's measured palette (C1a)
 }
 $IC = [Globalization.CultureInfo]::InvariantCulture
 function R3([double]$v) { [Math]::Round($v, 3).ToString('0.###', $IC) }
