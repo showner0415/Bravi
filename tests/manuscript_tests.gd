@@ -23,7 +23,7 @@ const FRESH_BUTTONS := {"Proceed": Vector2(400, 84), "Practice": Vector2(400, 54
 const SAVED_BUTTONS := {"Continue": Vector2(480, 84), "NewGame": Vector2(400, 50), "Practice": Vector2(400, 50), "Help": Vector2(126, 50), "Settings": Vector2(126, 50), "QuitGame": Vector2(126, 50)}
 const COUNTER_BUTTONS := {"Proceed": Vector2(320, 76), "Decline": Vector2(230, 56), "Quit": Vector2(170, 42), "Haggle": Vector2(210, 56)}
 const SETTLE_BUTTONS := {"Proceed": Vector2(320, 76)}
-const CLOSING_BUTTONS := {"Proceed": Vector2(380, 76), "Quit": Vector2(220, 46)}
+const CLOSING_BUTTONS := {"Proceed": Vector2(380, 76), "Quit": Vector2(220, 46), "ToResult": Vector2(220, 46)}
 const HELP_BUTTONS := {"HelpClose": Vector2(200, 54)}
 const SETTINGS_BUTTONS := {"SettingsClose": Vector2(200, 54), "ControlsReset": Vector2(220, 42),
 	"Bind_attack": Vector2(240, 42), "Bind_guard": Vector2(240, 42), "Bind_step_forward": Vector2(240, 42), "Bind_step_back": Vector2(240, 42),

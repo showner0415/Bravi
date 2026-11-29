@@ -3,8 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui"
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui-1600" -Resolution 1600x900
 #
-# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots) (67 shots in all).
-# Judges the run: exit code 0, one "UI SHOTS OK 67" line, no ERROR lines, 67 "size," lines all equal to the
+# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots, plan R03d added five closing shots: result-new, shop-locked, result-done, shop-done, shop-six) (72 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 72" line, no ERROR lines, 72 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
@@ -26,7 +26,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 67
+$count = 72
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -122,15 +122,31 @@ foreach ($s02 in $s02Shots) {
 	if ([int](($hit[0] -split ',')[2]) -ne 0) { $reasons += "wearhit $s02 $(($hit[0] -split ',')[2]) (must be 0)" }
 }
 
-# Plan R03c task 5: the shop panel with the fifth item ends inside 584 and has 5 buy buttons ("shop,closing-shop-ward,<bottom y>,<buttons>"). Not judged with -Resolution.
-$shopLine = @($out | Where-Object { $_ -match '^shop,closing-shop-ward,' })
+# Plan R03c task 5 / R03d task 4: "shop,<shot>,<bottom y>,<buy buttons>,<disabled buy buttons>" for each shop-page shot (exactly one line per shot). Not judged with -Resolution.
+# ward: bottom <= 584, 5 buttons. locked: bottom <= 584, 5 buttons, at least 1 disabled. six: bottom <= 584, 6 buttons. done: bottom <= 584, 5 buttons, all disabled.
+$shopRules = @(
+	@{ name = 'closing-shop-ward'; buttons = 5; minOff = 0 },
+	@{ name = 'closing-shop-locked'; buttons = 5; minOff = 1 },
+	@{ name = 'closing-shop-six'; buttons = 6; minOff = 0 },
+	@{ name = 'closing-shop-done'; buttons = 5; minOff = 5 }
+)
 if (-not $Resolution) {
-	if ($shopLine.Count -ne 1) { $reasons += "shop,closing-shop-ward lines $($shopLine.Count), not 1" }
-	else {
+	foreach ($rule in $shopRules) {
+		$shopLine = @($out | Where-Object { $_ -match "^shop,$($rule.name)," })
+		if ($shopLine.Count -ne 1) { $reasons += "shop,$($rule.name) lines $($shopLine.Count), not 1"; continue }
 		$shp = $shopLine[0] -split ','
-		if ([int]$shp[2] -gt 584) { $reasons += "shop panel bottom $($shp[2]) (limit 584)" }
-		if ([int]$shp[3] -ne 5) { $reasons += "shop buy buttons $($shp[3]), not 5" }
+		if ([int]$shp[2] -gt 584) { $reasons += "$($rule.name) shop panel bottom $($shp[2]) (limit 584)" }
+		if ([int]$shp[3] -ne $rule.buttons) { $reasons += "$($rule.name) buy buttons $($shp[3]), not $($rule.buttons)" }
+		if ([int]$shp[4] -lt $rule.minOff) { $reasons += "$($rule.name) disabled buy buttons $($shp[4]) (need >= $($rule.minOff))" }
 	}
+}
+
+# Plan R03d task 4: in the eight closing shots no worn-edge cut may touch a label or button ("wearhit,<shot>,<n>").
+$r03dShots = @('pair-closing', 'closing-injury', 'closing-shop-ward', 'closing-result-new', 'closing-shop-locked', 'closing-result-done', 'closing-shop-done', 'closing-shop-six')
+foreach ($r03d in $r03dShots) {
+	$hit = @($out | Where-Object { $_ -match "^wearhit,$r03d," })
+	if ($hit.Count -ne 1) { $reasons += "wearhit,$r03d lines $($hit.Count), not 1"; continue }
+	if ([int](($hit[0] -split ',')[2]) -ne 0) { $reasons += "wearhit $r03d $(($hit[0] -split ',')[2]) (must be 0)" }
 }
 
 # Plan S04 task 4: the run must be window-locked and must never have touched the real window ("display,<locked 1/0>,<window_calls>").

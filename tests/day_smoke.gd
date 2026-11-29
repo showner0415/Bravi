@@ -42,6 +42,7 @@ class Driver extends Node:
 	const Session := preload("res://scripts/game_session.gd")
 	const Counter := preload("res://scripts/commission/counter.gd")
 	const Settlement := preload("res://scripts/economy/settlement.gd")
+	const Closing := preload("res://scripts/economy/closing.gd")
 
 	const TITLE := "res://scenes/ui/title.tscn"
 	const COUNTER := "res://scenes/counter/counter.tscn"
@@ -81,6 +82,8 @@ class Driver extends Node:
 	var _today_injuries := 0
 	## 1일차 폐점의 가게에 선 물건(목록 가운데 잠금이 없거나, 1일차에 꼬리가 서야 하는 판이 있었을 때 열린 것 — 계획 R03c 결정 1246).
 	var _shop: Array[UpgradeData] = []
+	## _shop 가운데 1일차 폐점에서 처음 열린 것의 수(계획 R03d — 앞 버튼이 "새 물건을 본다"가 되는 까닭).
+	var _fresh := 0
 	## 1일차에 부상이 실제로 손님을 못 만나게 한 판이 있었는가(스모크가 따로 센다).
 	var _day1_bit := false
 	## 오늘 남은 막는 수와 이미 쓴 수. 아침에 가진 물건의 양에서 따로 센다.
@@ -574,7 +577,42 @@ class Driver extends Node:
 		print("DAY SMOKE 2일차 폐점: 결투 %d, 돌려보낸 손님 %d, 만나지 못한 손님 %d, 소지금 %d" % [
 			summary["duels"], declined.size(), summary["missed"], day.money])
 		_shot("closing_day2")
-		_press_or_fail(scene, "Proceed")
+		# 보이는 앞 버튼을 따라간다(결정 1275): 다음 날이 보이면 장부에서 바로, 아니면 가게를 거쳐.
+		if _visible_button(scene, "Proceed") != null:
+			_press_visible_or_fail(scene, "Proceed")
+			print("DAY SMOKE 2일차 폐점: 장부에서 바로")
+			return
+		_press_visible_or_fail(scene, "ToShop")
+		if _done:
+			return
+		if int(scene.get("page")) != Closing.Page.SHOP:
+			_fail("2일차 폐점에서 ToShop을 눌렀는데 가게 쪽이 아님")
+			return
+		_press_visible_or_fail(scene, "Proceed")
+		print("DAY SMOKE 2일차 폐점: 가게를 거쳐")
+
+	## 보이고 눌리는 버튼. 아니면 null이다(폐점의 두 쪽은 숨은 버튼도 신호가 나가므로 보이는 것만 누른다 — 계획 R03d 결정 1275).
+	func _visible_button(scene: Node, button_name: String) -> Button:
+		var button := scene.find_child(button_name, true, false) as Button
+		return button if button != null and button.is_visible_in_tree() and not button.disabled else null
+
+	func _page_visible(scene: Node, page_name: String) -> bool:
+		var page := scene.find_child(page_name, true, false) as Control
+		return page != null and page.is_visible_in_tree()
+
+	func _press_visible(scene: Node, button_name: String) -> bool:
+		var button := _visible_button(scene, button_name)
+		if button == null:
+			return false
+		button.pressed.emit()
+		return true
+
+	func _press_visible_or_fail(scene: Node, button_name: String) -> void:
+		var button := _visible_button(scene, button_name)
+		if button == null:
+			_fail("%s 에 보이고 눌리는 %s 버튼이 없음" % [scene.scene_file_path, button_name])
+			return
+		button.pressed.emit()
 
 	func _press(scene: Node, button_name: String) -> bool:
 		# 코드로 만든 버튼은 owner가 없다. owned를 끄고 찾는다.
@@ -680,13 +718,45 @@ class Driver extends Node:
 					_fail("폐점의 ReputationLedger 유무가 평판의 유무와 다름")
 					return
 				_count_shop()
+				# 열리면 장부 쪽만 보이고, 앞 버튼은 따로 센 값에서 정한 꼴이다(계획 R03d 결정 1263).
+				var cheapest := 0
+				for upgrade in _shop:
+					cheapest = upgrade.price if cheapest == 0 else mini(cheapest, upgrade.price)
+				if int(scene.get("page")) != Closing.Page.RESULT or not _page_visible(scene, "ResultPage") or _page_visible(scene, "ShopPage"):
+					_fail("폐점이 열렸는데 장부 쪽만 보이지 않음")
+					return
+				var front_shop := _fresh > 0 or (not _shop.is_empty() and day.money >= cheapest)
+				var want_front := Closing.TO_SHOP_NEW_TEXT if _fresh > 0 else Closing.TO_SHOP_BUY_TEXT
+				if front_shop:
+					var to_shop := _visible_button(scene, "ToShop")
+					if to_shop == null or to_shop.text != want_front or _visible_button(scene, "Proceed") != null:
+						_fail("장부 쪽의 앞 버튼이 '%s'가 아님 (ToShop %s)" % [want_front, to_shop.text if to_shop != null else "없음"])
+						return
+				elif _visible_button(scene, "Proceed") == null or _visible_button(scene, "ToShop") == null or _visible_button(scene, "ToShop").text != Closing.TO_SHOP_LOOK_TEXT:
+					_fail("살 것이 없는 장부 쪽이 Proceed + '가게를 둘러본다'가 아님")
+					return
+				print("DAY SMOKE 1일차 폐점의 앞 버튼: %s" % (want_front if front_shop else Closing.PROCEED_TEXT))
+				_shot("closing_result")
+				# 가게 쪽으로 넘어간다(앞 버튼이 ToShop이면 그것, 아니면 곁의 ToShop). 그린 뒤 다음 단계에서 이어 본다.
+				_press_visible_or_fail(scene, "ToShop")
+				if _done:
+					return
+				_scene_frames = 0
+				_stage = 1
+			1:
+				if int(scene.get("page")) != Closing.Page.SHOP or _page_visible(scene, "ResultPage") or not _page_visible(scene, "ShopPage"):
+					_fail("ToShop을 눌렀는데 가게 쪽만 보이지 않음")
+					return
 				var buttons := scene.find_children("Buy_*", "Button", true, false)
-				if buttons.size() != _shop.size():
-					_fail("폐점의 Buy_ 버튼 %d개 (가게에 설 물건 %d개, 목록 %d개)" % [buttons.size(), _shop.size(), _upgrades.size()])
+				if buttons.size() != _upgrades.size():
+					_fail("가게의 Buy_ 줄 %d개 (목록 %d개 — 잠긴 것도 줄로 선다)" % [buttons.size(), _upgrades.size()])
 					return
 				for upgrade in _upgrades:
-					if not _shop.has(upgrade) and scene.find_child("Buy_%s" % upgrade.id, true, false) != null:
-						_fail("잠긴 물건 %s 의 버튼이 가게에 섬" % upgrade.id)
+					if _shop.has(upgrade):
+						continue
+					var locked := scene.find_child("Buy_%s" % upgrade.id, true, false) as Button
+					if locked == null or not locked.disabled or locked.text.contains("값"):
+						_fail("잠긴 물건 %s 의 줄이 꺼진 버튼(값 없음)이 아님" % upgrade.id)
 						return
 				var cheapest := 0
 				for upgrade in _shop:
@@ -700,8 +770,8 @@ class Driver extends Node:
 						_fail("소지금이 모자란데 버튼의 신호로 사짐")
 						return
 				_shot("closing_before")
-				_stage = 1
-			1:
+				_stage = 2
+			2:
 				# 스모크만의 조작: 지갑에 목록의 값의 합을 직접 넣는다(벌어서 사는 경로는 T35가 숫자로 검사한다).
 				var total := 0
 				for upgrade in _shop:
@@ -710,16 +780,16 @@ class Driver extends Node:
 				scene.call("refresh_shop")
 				print("DAY SMOKE 지갑 채움: %d" % total)
 				if not _shop.is_empty():
-					if not _press(scene, "Buy_%s" % _shop[0].id) or not day.owns(_shop[0]) \
+					if not _press_visible(scene, "Buy_%s" % _shop[0].id) or not day.owns(_shop[0]) \
 							or day.money != total - _shop[0].price:
 						_fail("폐점에서 %s 을(를) 사지 못함" % _shop[0].id)
 						return
 				_scene_frames = 0
-				_stage = 2
-			2:
+				_stage = 3
+			3:
 				_shot("closing_one_bought")
 				for i in range(1, _shop.size()):
-					if not _press(scene, "Buy_%s" % _shop[i].id) or not day.owns(_shop[i]):
+					if not _press_visible(scene, "Buy_%s" % _shop[i].id) or not day.owns(_shop[i]):
 						_fail("폐점에서 %s 을(를) 사지 못함" % _shop[i].id)
 						return
 				if day.money != 0 or day.owned.size() != _shop.size():
@@ -730,26 +800,26 @@ class Driver extends Node:
 					return
 				print("DAY SMOKE 구매: %d개를 전부 삼, 소지금 %d" % [day.owned.size(), day.money])
 				_scene_frames = 0
-				_stage = 3
-			3:
 				_stage = 4
+			4:
+				_stage = 5
 				_shot("closing_all_bought")
 				# 2일차부터의 순서를 지금 만든다(전부 산 뒤라 내일의 결투 수와 손님 수가 정해졌다).
 				if not _plan_rest(day):
 					return
-				_press_or_fail(scene, "Proceed")
+				_press_visible_or_fail(scene, "Proceed")
 
 	## 가게에 설 물건을 따로 센다: 잠금이 없거나 1일차에 걸리는 부상이 있었을 때 열린 것(결정 1246).
 	func _count_shop() -> void:
 		_shop = []
-		var fresh := 0
+		_fresh = 0
 		for upgrade in _upgrades:
 			if upgrade.unlock_flag == "":
 				_shop.append(upgrade)
 			elif _day1_bit:
 				_shop.append(upgrade)
-				fresh += 1
-		print("DAY SMOKE 1일차 가게: 물건 %d개(새로 들어온 것 %d)" % [_shop.size(), fresh])
+				_fresh += 1
+		print("DAY SMOKE 1일차 가게: 줄 %d개 · 열린 것 %d개(새로 들어온 것 %d)" % [_upgrades.size(), _shop.size(), _fresh])
 
 	## 1일차 폐점의 장부. 치료비는 결과들의 medical_fee 합으로 센다(결과마다 그때의 단가가 들어 있다).
 	func _check_ledger(scene: Node, day: DayState) -> bool:

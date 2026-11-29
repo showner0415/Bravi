@@ -152,7 +152,7 @@ func t77_counter_art() -> String:
 		day.proceed()
 		if day.phase == DayState.Phase.CLOSING and art and file == "first_blood.tres":
 			var closing := _spawn_screen(Session.CLOSING_PATH, day)
-			_expect_order(errs, closing, ["Room", "CounterFront", ""], "폐점")
+			_expect_order(errs, closing, ["Room", "CounterFront", "ResultPage"], "폐점")
 			closing.free()
 	# 4. 배경 두 장: 크기, 앞 띠의 자리와 높이, 앞 띠의 첫 행이 짙은 선.
 	if not art:

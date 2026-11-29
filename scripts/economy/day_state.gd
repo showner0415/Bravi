@@ -319,7 +319,7 @@ func is_unlocked(upgrade: UpgradeData) -> bool:
 	return upgrade != null and (upgrade.unlock_flag == "" or flags.has(upgrade.unlock_flag))
 
 
-## 가게에 선 업그레이드. 목록의 순서이고 열린 것만이다.
+## 열려서 살 수 있는 후보. 목록의 순서이고 열린 것만이다(가게 화면은 잠긴 줄까지 목록 전부를 세운다 — 계획 R03d 결정 1274).
 func shop_upgrades() -> Array[UpgradeData]:
 	var out: Array[UpgradeData] = []
 	if catalog == null:

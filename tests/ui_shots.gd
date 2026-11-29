@@ -11,6 +11,7 @@ const WornEdge := preload("res://scripts/ui/worn_edge.gd")
 const PanelStyle := preload("res://scripts/ui/manuscript_panel_style.gd")
 const Select := preload("res://scripts/commission/commission_select.gd")
 const Practice := preload("res://tests/practice_screen_tests.gd")
+const Closing := preload("res://scripts/economy/closing.gd")
 
 const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
@@ -97,6 +98,8 @@ func _ready() -> void:
 		["counter-injury-risk", _counter_injury_risk], ["counter-injury-spared", _counter_injury_spared], ["settle-injury-cut", _settle_injury_cut],
 		["settle-injury-closed", _settle_injury_closed], ["counter-after-injury", _counter_after_injury], ["closing-injury", _closing_injury],
 		["closing-shop-ward", _closing_shop_ward], ["counter-ward", _counter_ward], ["settle-ward", _settle_ward], ["counter-ward-used", _counter_ward_used],
+		["closing-result-new", _closing_result_new], ["closing-shop-locked", _closing_shop_locked], ["closing-result-done", _closing_result_done],
+		["closing-shop-done", _closing_shop_done], ["closing-shop-six", _closing_shop_six],
 	]
 	_next()
 
@@ -390,14 +393,18 @@ func _practice_lines(shot: String) -> void:
 					int(story.size.y), int(story.size.x), Select.STORY_WIDTH])
 
 
-## shop,<장>,<가게 판의 바닥 y>,<Buy_ 버튼 수> (계획 R03c 결정 1245. 판은 글이 늘면 자라므로 실제 프레임의 바닥을 잰다).
+## shop,<장>,<가게 판의 바닥 y>,<Buy_ 버튼 수>,<꺼진 Buy_ 버튼 수> (계획 R03c 결정 1245 · R03d 결정 1276. 판은 글이 늘면 자라므로 실제 프레임의 바닥을 잰다).
 func _shop_lines(shot: String) -> void:
-	if shot != "closing-shop-ward":
+	if not shot.begins_with("closing-shop"):
 		return
-	var money := _node.find_child("Money", true, false) as Control
-	var panel: Control = money.get_parent().get_parent().get_parent() as Control if money != null else null
+	var panel := _node.find_child("ShopPanel", true, false) as Control
 	var bottom := ceili(panel.get_global_rect().end.y) if panel != null else 99999
-	print("shop,%s,%d,%d" % [shot, bottom, _node.find_children("Buy_*", "Button", true, false).size()])
+	var buttons := _node.find_children("Buy_*", "Button", true, false)
+	var off := 0
+	for button in buttons:
+		if (button as Button).disabled:
+			off += 1
+	print("shop,%s,%d,%d,%d" % [shot, bottom, buttons.size(), off])
 
 
 # ---------------------------------------------------------------- 결투
@@ -882,7 +889,8 @@ func _closing_shop_ward() -> String:
 	day.finish_duel(_d._record(DT.EndReason.CONDITION))
 	day.proceed()
 	_screen(Session.CLOSING_PATH, day)
-	return "폐점: 새 1일차(소지금 100)에서 첫 피를 다쳐 지고 깃털 만점 — 소지금 %d, 가게에 다섯째 물건과 '새로 들어왔다'" % day.money
+	_node.call("show_page", Closing.Page.SHOP)
+	return "폐점 가게 쪽: 새 1일차(소지금 100)에서 첫 피를 다쳐 지고 깃털 만점 — 소지금 %d, 가게에 다섯째 물건과 '새로 들어왔다'" % day.money
 
 
 ## 물건을 가진 실제 2일차의 아침. 첫 두 손님이 줄이지 않는 의뢰가 아닌 주사위를 고른다.
@@ -930,3 +938,80 @@ func _counter_ward_used() -> String:
 	day.proceed()
 	_screen(Session.COUNTER_PATH, day)
 	return "카운터: 막은 뒤의 둘째 카운터 — WardNote, AcceptNote는 R03의 글, 오늘 남은 결투 2"
+
+
+## 계획 R03d: 폐점 두 쪽의 새 장 다섯. 실제 규칙 · 목록 · 1일차이고 결투는 돌리지 않고 기록만 넣는다(CONDITION은 해낸 판, 첫 판만 지는 판이다).
+func _real_closing(lost_first: bool, owned_ids: Array = [], day_number := 1) -> DayState:
+	var day := _real_first_day()
+	if day_number > 1 or not owned_ids.is_empty():
+		day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 999, "owned": owned_ids,
+			"reputation": 20, "dice_seed": 7, "flags": ["event.injury_duel_lost"] if not owned_ids.is_empty() else []})
+	var first := true
+	var guard := 0
+	while day.phase != DayState.Phase.CLOSING and guard < 30:
+		if day.phase == DayState.Phase.COUNTER:
+			day.accept()
+			day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED if lost_first and first else DT.EndReason.CONDITION))
+			first = false
+		elif day.phase == DayState.Phase.SETTLEMENT:
+			day.proceed()
+		guard += 1
+	return day
+
+
+func _all_upgrade_ids() -> Array:
+	var ids: Array = []
+	for item in (load(Session.CATALOG_PATH) as UpgradeCatalog).upgrades:
+		ids.append(String(item.id))
+	return ids
+
+
+func _closing_result_new() -> String:
+	var day := _real_closing(true)
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점 장부 쪽: 실제 1일차에서 첫 판을 져서 붕대와 부목이 열린 날 — 앞 버튼 '새 물건을 본다'(오늘 열린 %s)" % str(day.unlocked_today())
+
+
+func _closing_shop_locked() -> String:
+	var day := _real_closing(false)
+	_screen(Session.CLOSING_PATH, day)
+	_node.call("show_page", Closing.Page.SHOP)
+	return "폐점 가게 쪽: 다치지 않은 실제 1일차(소지금 %d) — 물건 넷과 잠긴 붕대와 부목" % day.money
+
+
+func _closing_result_done() -> String:
+	var day := _real_closing(false, _all_upgrade_ids(), 3)
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점 장부 쪽: 다섯을 다 가진 3일차 — '다음 날을 연다'와 곁의 '가게를 둘러본다'"
+
+
+func _closing_shop_done() -> String:
+	var day := _real_closing(false, _all_upgrade_ids(), 3)
+	_screen(Session.CLOSING_PATH, day)
+	_node.call("show_page", Closing.Page.SHOP)
+	return "폐점 가게 쪽: 다섯을 다 가진 3일차 — 전부 '샀다'"
+
+
+## 일곱째부터는 판 밖이라 여섯째까지의 여유를 눈으로 본다. 여섯째는 실제 첫 물건의 사본이고 소지금을 채워 살 수 있게 한다.
+func _closing_shop_six() -> String:
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	var typed: Array[UpgradeData] = []
+	typed.append_array(catalog.upgrades)
+	var sixth := typed[0].duplicate(true) as UpgradeData
+	sixth.id = &"sixth_demo"
+	sixth.display_name = "여섯째 물건"
+	typed.append(sixth)
+	var six := UpgradeCatalog.new()
+	six.upgrades = typed
+	var data := DayData.new()
+	var list_of: Array[Commission] = [_scored(FEATHER_PATH, 45, 25, 100), load("res://data/commissions/first_blood.tres")]
+	data.commissions = list_of
+	var day := DayState.new(load(Session.ECONOMY_PATH), data, six, null, load(Session.REPUTATION_PATH))
+	for i in 2:
+		day.accept()
+		day.finish_duel(_d._record(DT.EndReason.CONDITION))
+		day.proceed()
+	day.money = 999
+	_screen(Session.CLOSING_PATH, day)
+	_node.call("show_page", Closing.Page.SHOP)
+	return "폐점 가게 쪽: 목록 여섯(실제 다섯 + 여섯째 사본) — 판의 바닥"

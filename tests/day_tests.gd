@@ -828,7 +828,12 @@ func t36_shop_screen() -> String:
 	_expect(errs, buttons.size() == upgrades.size(), "Buy_ 버튼 %d개 (기대 %d)" % [buttons.size(), upgrades.size()])
 	for button in buttons:
 		_expect(errs, not button.disabled, "[%s] 소지금이 넉넉한데 눌리지 않음" % button.name)
-	_expect(errs, _tree.root.gui_get_focus_owner() == null, "살 것이 있는데 포커스를 가진 버튼이 있음")
+	# 장부 쪽이 먼저라 앞 버튼 ToShop에 포커스가 있다(계획 R03d 결정 1265). 가게 쪽으로 넘기면 살 것이 있어 포커스가 없다.
+	var to_shop := closing.find_child("ToShop", true, false) as Button
+	_expect(errs, to_shop != null and _tree.root.gui_get_focus_owner() == to_shop, "장부 쪽에서 ToShop에 포커스가 없음")
+	if to_shop != null:
+		to_shop.pressed.emit()
+	_expect(errs, _tree.root.gui_get_focus_owner() == null, "살 것이 있는 가게 쪽에 포커스를 가진 버튼이 있음")
 	_expect(errs, closing.get("shown_money") == day.money, "화면의 소지금 %s, day %d" % [str(closing.get("shown_money")), day.money])
 	if buttons.size() == upgrades.size():
 		# 마우스로 누른 버튼은 포커스를 갖는다. 살 것이 남아 있으면 산 뒤에 그 포커스가 풀려야 한다.

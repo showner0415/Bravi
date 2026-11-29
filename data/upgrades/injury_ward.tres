@@ -13,3 +13,4 @@ target = 0
 property = &"injury_duel_wards"
 amount = 1.0
 unlock_flag = "event.injury_duel_lost"
+lock_note = "필요해지면 약재상이 들고 온다"

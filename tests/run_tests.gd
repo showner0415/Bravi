@@ -70,6 +70,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/ninth_opponent_tests.gd",
 	"res://tests/injury_tests.gd",
 	"res://tests/ward_tests.gd",
+	"res://tests/closing_tests.gd",
 ]
 
 var _started := false

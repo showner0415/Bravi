@@ -17,8 +17,6 @@ const DAY_PATH := "res://data/days/day_01.tres"
 const REPUTATION_PATH := "res://data/reputation_rules.tres"
 const WARD_PROPERTY := &"injury_duel_wards"
 const EVENT_FLAG := "event.injury_duel_lost"
-## 가게 판의 글 칸 너비: 판 592 − 좌우 여백 22 둘.
-const SHOP_TEXT_WIDTH := 548.0
 ## 장부 패널의 글 칸 너비: 패널 830 − 좌우 여백 22 둘.
 const LEDGER_TEXT_WIDTH := 786.0
 
@@ -565,7 +563,10 @@ func _check_closing_screens(errs: Array[String]) -> void:
 	_to_closing(day, _calm())
 	var closing := _spawn(Session.CLOSING_PATH, day)
 	var buttons := closing.find_children("Buy_*", "Button", true, false)
-	_expect(errs, buttons.size() == 4 and closing.find_child("Buy_%s" % ward.id, true, false) == null, "열리기 전 가게의 Buy_ 버튼 %d개 (기대 넷, 새 물건 없음)" % buttons.size())
+	# R03d 결정 1270: 잠긴 물건도 줄로 서므로 다섯이고, 새 물건의 버튼은 꺼져 있고 잠긴 꼬리로 끝난다.
+	var locked_button := closing.find_child("Buy_%s" % ward.id, true, false) as Button
+	_expect(errs, buttons.size() == 5 and locked_button != null and locked_button.disabled and locked_button.text.ends_with(Closing.LOCKED_TAIL),
+		"열리기 전 가게의 Buy_ 버튼 %d개 · 새 물건의 버튼 %s (기대 다섯 · 꺼진 잠긴 줄)" % [buttons.size(), locked_button.text if locked_button != null else "없음"])
 	closing.free()
 	# 열린 폐점: 걸리는 부상으로 결투를 잃은 날
 	day = _real_owning(1, [], [])
@@ -589,11 +590,11 @@ func _check_closing_screens(errs: Array[String]) -> void:
 	_expect(errs, others_clean, "다른 물건의 글에 '새로 들어왔다'가 붙음")
 	# 조건 ⑦ · 설명 다섯이 한 줄(글꼴로 잰 너비)
 	if ward_button != null:
-		_expect(errs, _text_width(ward_button, ward_button.text, 24) <= SHOP_TEXT_WIDTH, "새 물건의 버튼 글이 판보다 넓다(%.0f > %.0f)" % [_text_width(ward_button, ward_button.text, 24), SHOP_TEXT_WIDTH])
+		_expect(errs, ward_button.get_combined_minimum_size().x <= Closing.BUY_BUTTON_WIDTH, "새 물건의 버튼 글이 버튼보다 넓다(%.0f > %.0f)" % [ward_button.get_combined_minimum_size().x, Closing.BUY_BUTTON_WIDTH])
 	var probe := _label(closing, "Money")
 	for item in catalog.upgrades:
 		if probe != null:
-			_expect(errs, _text_width(probe, item.description, 16) <= SHOP_TEXT_WIDTH, "[%s] 설명이 한 줄보다 넓다(%.0f > %.0f)" % [item.id, _text_width(probe, item.description, 16), SHOP_TEXT_WIDTH])
+			_expect(errs, _text_width(probe, item.description, Closing.DESC_FONT_SIZE) <= Closing.DESC_WIDTH, "[%s] 설명이 한 줄보다 넓다(%.0f > %.0f)" % [item.id, _text_width(probe, item.description, Closing.DESC_FONT_SIZE), Closing.DESC_WIDTH])
 	closing.free()
 	# 다음 날의 폐점: 다섯 · 새 글 없음
 	day.next_day()

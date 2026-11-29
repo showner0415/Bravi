@@ -23,6 +23,8 @@ enum Branch { GEAR, TRAINING, INTERIOR, APPRENTICE }
 @export var amount := 0.0
 ## 비면 늘 가게에 서고, 적혀 있으면 DayState.flags에 그 글이 있을 때만 선다(계획 R03c 결정 1261).
 @export var unlock_flag := ""
+## 잠긴 동안 가게의 설명 자리에 서는 글. 조건을 곧이곧대로 적지 않는다(계획 R03d 결정 1271 · 1272).
+@export var lock_note := ""
 
 
 ## 규칙 하나에 이 효과를 더한다. 그 속성이 없거나 숫자가 아니면 건너뛰고 경고를 남긴다.

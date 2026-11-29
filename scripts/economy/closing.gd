@@ -1,12 +1,39 @@
 extends Control
-## 폐점: 왼쪽은 오늘의 장부(의뢰, 수입과 지출, 손익), 오른쪽은 가게(업그레이드 구매).
-## 다음 날을 열거나 처음 화면으로 돌아간다. 산 것의 효과는 다음 날부터 난다.
+## 폐점: 한 씬의 두 쪽. 장부 쪽(오늘의 의뢰, 수입과 지출, 손익)을 본 뒤 가게 쪽(업그레이드 구매)으로 넘어간다.
+## 다음 날을 열거나 처음 화면으로 돌아간다. 산 것의 효과는 다음 날부터 난다. 쪽은 저장하지 않는다(계획 R03d 결정 1262).
 
 const Ui := preload("res://scripts/day_ui.gd")
 
+enum Page { RESULT, SHOP }
+
 const SHOP_HINT := "살 것이 있다 — 고르거나, 그냥 '다음 날을 연다'를 누른다"
+const SHOP_HINT_BROKE := "소지금이 모자라 오늘은 살 것이 없다"
+const SHOP_HINT_DONE := "들여놓은 물건은 다 샀다"
 const NEW_ITEM_TAIL := " · 새로 들어왔다"
+const LOCKED_TAIL := " — 아직 들이지 않았다"
+const LOCKED_NOTE_COMMON := "때가 되면 들어온다"
 const SAVED_NOTE := "저장했다 — 끄고 다시 켜도 %d일차 아침부터 이어진다"
+const PROCEED_TEXT := "다음 날을 연다"
+const TO_SHOP_NEW_TEXT := "새 물건을 본다"
+const TO_SHOP_BUY_TEXT := "가게를 본다"
+const TO_SHOP_LOOK_TEXT := "가게를 둘러본다"
+const TO_RESULT_TEXT := "장부를 다시 본다"
+
+## 앞 버튼 칸(주 버튼)과 곁 버튼 칸. 쪽마다 같은 자리라 버튼이 튀지 않는다(결정 1263).
+const FRONT_RECT := Rect2(868, 622, 380, 76)
+const SIDE_RECT := Rect2(636, 638, 220, 46)
+const SAVED_NOTE_RECT := Rect2(656, 592, 592, 24)
+const BOOK_RECT := Rect2(280, 84, 720, 500)
+const SHOP_RECT := Rect2(32, 84, 1216, 500)
+## 간격 10 · 버튼 48은 한 물건 한 줄이라 여섯째까지 판에 들게 맞춘 값이다(결정 1268, R03c 결정 1245를 되돌렸다).
+const SHOP_SEPARATION := 10
+const SHOP_ROW_GAP := 16
+## 버튼 폭은 가장 긴 글("붕대와 부목 — 값 50 · 새로 들어왔다", 글꼴 24)이 StyleBox 좌우 여백 56을 빼고도 들게 둔 값이다.
+const BUY_BUTTON_WIDTH := 500.0
+const BUY_BUTTON_SIZE := Vector2(BUY_BUTTON_WIDTH, 48)
+const DESC_FONT_SIZE := 18
+## 판 안쪽 폭(1216 − 좌우 여백 44)에서 버튼과 간격을 뺀 설명 칸의 폭.
+const DESC_WIDTH := 1216.0 - 44.0 - BUY_BUTTON_WIDTH - 16.0
 
 ## 하루 플레이의 상태. 비어 있으면 /root/GameSession의 것을 본다.
 var day: DayState
@@ -15,15 +42,22 @@ var shown_profit := 0
 var shown := false
 ## 가게가 내보인 지금 소지금.
 var shown_money := 0
+## 지금 보이는 쪽. 폐점이 열리면 늘 장부 쪽이다.
+var page: Page = Page.RESULT
 
+var _result_page: Control
+var _shop_page: Control
 var _proceed: Button
+var _to_shop: Button
+var _to_result: Button
 var _money_label: Label
 var _hint: Label
 ## 평판과 내일의 손님(두 줄). 평판이 없으면 null이다. 글은 refresh_shop()이 채운다.
 var _reputation_ledger: Label
-## 가게의 버튼과 그 버튼의 업그레이드. 목록의 순서다.
+## 가게의 줄: 버튼 · 설명과 그 업그레이드. 목록 전부이고 목록의 순서다(잠긴 것 포함, 결정 1270).
 ## 처음에 한 번 만들고, 다시 그릴 때는 글과 disabled만 고친다.
 var _buy_buttons: Array[Button] = []
+var _buy_descs: Array[Label] = []
 var _buy_upgrades: Array[UpgradeData] = []
 ## 숨기기만 하고 지우지 않는다(같은 프레임에 지운 노드가 이름을 차지해 새 노드가 다른 이름을 받는다).
 var _saved_note: Label
@@ -56,10 +90,61 @@ func _build(summary: Dictionary) -> void:
 	header.name = "Header"
 	header.position = Vector2(32, 14)
 	Ui.add_counter_front(self)
+	# 쪽의 뿌리는 화면 전체 크기라 아래 띠의 버튼을 가리지 않게 마우스를 흘린다(W4).
+	_result_page = _make_page("ResultPage")
+	_shop_page = _make_page("ShopPage")
 	# 마지막 손님을 돌려보내서 폐점에 왔으면 그 손님의 한마디.
-	Ui.add_declined_line(self, day.last_declined, Rect2(420, 30, 828, 22))
+	Ui.add_declined_line(_result_page, day.last_declined, Rect2(420, 30, 828, 22))
+	_build_book(summary)
+	_build_shop()
 
-	var book := Ui.add_panel(self, Rect2(32, 84, 600, 500), 6)
+	# 평판과 내일의 손님: 두 쪽 모두에서 같은 자리(사는 것이 내일의 손님 수를 바꾼다 — 결정 1266). 평판이 없는 하루면 만들지 않는다.
+	if day.has_reputation() and summary.has("reputation"):
+		_reputation_ledger = Ui.add_label(self, "", 16, Ui.ON_WOOD)
+		_reputation_ledger.name = "ReputationLedger"
+		_reputation_ledger.position = Vector2(40, 585)
+		_reputation_ledger.size = Vector2(600, 46)
+
+	_proceed = Ui.add_button(self, PROCEED_TEXT, 28, "Proceed", true)
+	_proceed.pressed.connect(_next_day)
+	_to_shop = Ui.add_button(self, TO_SHOP_BUY_TEXT, 28, "ToShop", true)
+	_to_shop.pressed.connect(_go_to_shop)
+	_to_result = Ui.add_button(self, TO_RESULT_TEXT, 18, "ToResult")
+	_to_result.position = SIDE_RECT.position
+	_to_result.size = SIDE_RECT.size
+	_to_result.pressed.connect(_go_to_result)
+
+	var quit := Ui.add_button(self, "처음 화면으로", 18, "Quit")
+	quit.position = Vector2(32, 638)
+	quit.size = Vector2(220, 46)
+	quit.pressed.connect(_quit)
+
+	# 이 실행에서 내일의 아침을 적는 데 성공했을 때만 알린다(세션이 없거나 저장이 꺼져 있으면 없다).
+	var session := get_node_or_null(^"/root/GameSession")
+	if session != null:
+		refresh_saved_note(int(session.get("saved_day")))
+
+	refresh_shop()
+
+
+func _make_page(page_name: String) -> Control:
+	var node := Control.new()
+	node.name = page_name
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.position = Vector2.ZERO
+	node.size = Vector2(1280, 720)
+	add_child(node)
+	return node
+
+
+## Ui.add_panel이 돌려주는 세로 상자 위의 PanelContainer에 이름을 붙인다(테스트·찍기가 이름으로 찾는다).
+func _name_panel(column: Control, panel_name: String) -> void:
+	column.get_parent().get_parent().name = panel_name
+
+
+func _build_book(summary: Dictionary) -> void:
+	var book := Ui.add_panel(_result_page, BOOK_RECT, 6)
+	_name_panel(book, "BookPanel")
 	Ui.add_label(book, "오늘의 의뢰", 20, Ui.DIM)
 	if day.results.is_empty():
 		Ui.add_label(book, "맡은 의뢰가 없다", 20)
@@ -98,38 +183,6 @@ func _build(summary: Dictionary) -> void:
 		Color.WHITE if shown_profit >= 0 else Ui.ACCENT, true)
 	Ui.add_ledger_row(book, "Money", "소지금", "%d → %d" % [summary["money_start"], summary["money_after"]], 24)
 
-	# 평판과 내일의 손님: 장부 패널 아래(나무 띠 위). 평판이 없는 하루면 만들지 않는다.
-	if day.has_reputation() and summary.has("reputation"):
-		_reputation_ledger = Ui.add_label(self, "", 16, Ui.ON_WOOD)
-		_reputation_ledger.name = "ReputationLedger"
-		_reputation_ledger.position = Vector2(40, 585)
-		_reputation_ledger.size = Vector2(600, 46)
-
-	_build_shop()
-
-	_hint = Ui.add_label(self, SHOP_HINT, 16, Ui.ON_WOOD)
-	_hint.name = "ShopHint"
-	_hint.position = Vector2(656, 592)
-	_hint.size = Vector2(592, 24)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-
-	_proceed = Ui.add_button(self, "다음 날을 연다", 28, "Proceed", true)
-	_proceed.position = Vector2(868, 622)
-	_proceed.size = Vector2(380, 76)
-	_proceed.pressed.connect(_next_day)
-
-	var quit := Ui.add_button(self, "처음 화면으로", 18, "Quit")
-	quit.position = Vector2(32, 638)
-	quit.size = Vector2(220, 46)
-	quit.pressed.connect(_quit)
-
-	# 이 실행에서 내일의 아침을 적는 데 성공했을 때만 알린다(세션이 없거나 저장이 꺼져 있으면 없다).
-	var session := get_node_or_null(^"/root/GameSession")
-	if session != null:
-		refresh_saved_note(int(session.get("saved_day")))
-
-	refresh_shop()
-
 
 ## saved_day는 GameSession.saved_day다(마지막 쓰기가 실패했으면 0). 테스트가 직접 넣는다.
 func refresh_saved_note(saved_day: int) -> void:
@@ -139,31 +192,57 @@ func refresh_saved_note(saved_day: int) -> void:
 			return
 		_saved_note = Ui.add_label(self, SAVED_NOTE % (day.day_number + 1), 16, Ui.ON_WOOD)
 		_saved_note.name = "SavedNote"
-		_saved_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_saved_note.position = Vector2(268, 650)
-		_saved_note.size = Vector2(590, 24)
+		_saved_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_saved_note.position = SAVED_NOTE_RECT.position
+		_saved_note.size = SAVED_NOTE_RECT.size
 	_saved_note.visible = saved_now
 
 
-## 가게의 노드를 한 번 만든다. 글과 눌림 여부는 refresh_shop()이 채운다.
+## 가게의 노드를 한 번 만든다(목록 전부 — 잠긴 물건도 줄로 선다, 결정 1270). 글과 눌림 여부는 refresh_shop()이 채운다.
 func _build_shop() -> void:
-	# 간격 4 · 버튼 높이 44는 다섯째 줄이 판에 들게 맞춘 값이다(결정 1245).
-	var shop := Ui.add_panel(self, Rect2(656, 84, 592, 500), 4)
-	Ui.add_label(shop, "살 것 — 효과는 내일부터", 20, Ui.DIM)
-	_buy_upgrades = day.shop_upgrades()
+	var shop := Ui.add_panel(_shop_page, SHOP_RECT, SHOP_SEPARATION)
+	_name_panel(shop, "ShopPanel")
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shop.add_child(head)
+	var head_label := Ui.add_label(head, "살 것 — 효과는 내일부터", 20, Ui.DIM)
+	head_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_money_label = Ui.add_label(head, "", 24)
+	_money_label.name = "Money"
+	_money_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_money_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if day.catalog != null:
+		for upgrade in day.catalog.upgrades:
+			if upgrade != null:
+				_buy_upgrades.append(upgrade)
 	if _buy_upgrades.is_empty():
 		Ui.add_label(shop, "살 것이 없다", 20)
 	for upgrade in _buy_upgrades:
-		var button := Ui.add_button(shop, "", 24, "Buy_%s" % upgrade.id)
-		button.custom_minimum_size = Vector2(0, 44)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", SHOP_ROW_GAP)
+		shop.add_child(row)
+		var button := Ui.add_button(row, "", 24, "Buy_%s" % upgrade.id)
+		button.custom_minimum_size = BUY_BUTTON_SIZE
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		button.pressed.connect(_buy.bind(upgrade))
 		_buy_buttons.append(button)
-		Ui.add_wrapped(shop, upgrade.description, 16, Ui.DIM)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 6)
-	shop.add_child(gap)
-	_money_label = Ui.add_label(shop, "", 24)
-	_money_label.name = "Money"
+		var desc := Ui.add_label(row, "", DESC_FONT_SIZE, Ui.DIM)
+		desc.name = "Desc_%s" % upgrade.id
+		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		desc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		desc.clip_text = true
+		_buy_descs.append(desc)
+	_hint = Ui.add_label(shop, SHOP_HINT, 16, Ui.DIM)
+	_hint.name = "ShopHint"
+
+
+## 쪽을 넘긴다. 넘길 때마다 도착 가드를 다시 걸어 앞 버튼의 더블클릭이 가게를 지나치지 않게 한다(결정 1265).
+func show_page(p_page: Page) -> void:
+	page = p_page
+	_opened_msec = Time.get_ticks_msec()
+	refresh_shop()
 
 
 ## 가게를 지금의 day에 맞춰 다시 그린다. 노드를 새로 만들지 않고 글과 disabled만 고친다.
@@ -174,14 +253,21 @@ func refresh_shop() -> void:
 	for i in _buy_buttons.size():
 		var upgrade := _buy_upgrades[i]
 		var button := _buy_buttons[i]
+		var desc := _buy_descs[i]
 		if day.owns(upgrade):
 			button.text = "%s — 샀다" % upgrade.display_name
 			button.theme_type_variation = &"HaggledButton"
+			desc.text = upgrade.description
+		elif not day.is_unlocked(upgrade):
+			button.text = upgrade.display_name + LOCKED_TAIL
+			button.theme_type_variation = &""
+			desc.text = upgrade.lock_note if upgrade.lock_note != "" else LOCKED_NOTE_COMMON
 		else:
 			button.text = "%s — 값 %d" % [upgrade.display_name, upgrade.price]
 			if day.unlocked_today().has(upgrade.id):
 				button.text += NEW_ITEM_TAIL
 			button.theme_type_variation = &""
+			desc.text = upgrade.description
 		button.disabled = not day.can_buy(upgrade)
 	shown_money = day.money
 	_money_label.text = "지금 소지금 %d" % shown_money
@@ -189,16 +275,66 @@ func refresh_shop() -> void:
 	if _reputation_ledger != null:
 		_reputation_ledger.text = reputation_ledger_text(day)
 
-	# 살 것이 있으면 어떤 버튼에도 포커스를 두지 않는다(정산에서 넘어온 Space가 가게를 지나치지 않게).
-	# 없으면 지금처럼 "다음 날을 연다"에 둔다.
 	var buyable := day.has_buyable()
-	_hint.visible = buyable
-	if buyable:
+	_hint.visible = not _buy_upgrades.is_empty()
+	_hint.text = _hint_text(buyable)
+	_layout_page()
+	# 숨은 쪽의 버튼에는 포커스를 주지 않는다(결정 1265). 장부 쪽은 앞 버튼에, 가게 쪽은 살 것이 있으면
+	# 어디에도 두지 않고(정산에서 넘어온 Space가 가게를 지나치지 않게) 없으면 "다음 날을 연다"에 둔다.
+	if page == Page.RESULT:
+		(_to_shop if _front_shop_text() != "" else _proceed).grab_focus()
+	elif buyable:
 		var focused := get_viewport().gui_get_focus_owner()
 		if focused != null and is_ancestor_of(focused):
 			get_viewport().gui_release_focus()
 	else:
 		_proceed.grab_focus()
+
+
+func _hint_text(buyable: bool) -> String:
+	if buyable:
+		return SHOP_HINT
+	for upgrade in _buy_upgrades:
+		if day.is_unlocked(upgrade) and not day.owns(upgrade):
+			return SHOP_HINT_BROKE
+	return SHOP_HINT_DONE
+
+
+## 장부 쪽의 앞 버튼이 ToShop이면 그 글, 앞 버튼이 Proceed(살 것이 없는 날)면 빈 글(결정 1263 · 1273).
+func _front_shop_text() -> String:
+	if not day.unlocked_today().is_empty():
+		return TO_SHOP_NEW_TEXT
+	return TO_SHOP_BUY_TEXT if day.has_buyable() else ""
+
+
+## 쪽과 앞 버튼 · 곁 버튼 칸의 배치. 버튼 노드는 하나씩이고 칸 · 꼴 · 글만 바뀐다.
+func _layout_page() -> void:
+	var on_shop := page == Page.SHOP
+	_result_page.visible = not on_shop
+	_shop_page.visible = on_shop
+	_to_result.visible = on_shop
+	var front_text := _front_shop_text()
+	var front_is_shop := not on_shop and front_text != ""
+	_proceed.visible = not front_is_shop
+	_proceed.position = FRONT_RECT.position
+	_proceed.size = FRONT_RECT.size
+	_to_shop.visible = not on_shop
+	if not _to_shop.visible:
+		return
+	_to_shop.text = front_text if front_is_shop else TO_SHOP_LOOK_TEXT
+	_to_shop.theme_type_variation = &"PrimaryButton" if front_is_shop else &""
+	_to_shop.add_theme_font_size_override("font_size", 28 if front_is_shop else 18)
+	var rect := FRONT_RECT if front_is_shop else SIDE_RECT
+	_to_shop.position = rect.position
+	_to_shop.size = rect.size
+
+
+func _go_to_shop() -> void:
+	show_page(Page.SHOP)
+
+
+func _go_to_result() -> void:
+	show_page(Page.RESULT)
 
 
 ## 장부의 금액 한 칸: 0이 아니면 앞에 prefix("+" 또는 "-")를 붙이고, 0이면 부호 없이 "0"이다("-0"을 찍지 않는다).
