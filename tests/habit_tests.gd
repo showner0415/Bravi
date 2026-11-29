@@ -1,5 +1,6 @@
 extends RefCounted
 ## T340~T342, T344, T345: 계획 R05a C1 — 버릇의 트리거 셋(헛치게 함 · 붙어 있음), 밀치기 칸, 막는 법 한 줄, 봇 칸.
+## T346~T348, T350, T351: 계획 R05b C1 — 새 트리거 스친 부위(`GRAZED_PART`), 막는 법 5줄, 도구. T349(데이터)는 C2. 새 테스트는 이 파일에 둔다(결정 1666).
 ## 버릇은 테스트가 만든 배열로 갈아 끼운다(덧붙이지 않는다 — 데이터에 둘째 버릇이 들어와도 셋이 되지 않게. 결정 1503).
 ## 통계 쪽(tests/duel_stats.gd의 --habit-dive · --habits 줄)은 SceneTree 스크립트라 여기서 못 돈다: V1 · V2의 기계 견줌이 본다(R06a 결정 1346과 같다).
 ## 실제 데이터의 막는 법 줄 수 · 반응의 귀띔은 C2의 T343이 본다.
@@ -28,6 +29,11 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T343", "name": "데이터: 세라피나 · 굴리엘모의 둘째 버릇, 사연의 귀띔, 막는 법 줄 수, 반응의 귀띔", "fn": t343_data},
 		{"id": "T344", "name": "막는 법의 버릇 줄 · 반응의 귀띔 · 결투 기록의 밀쳐짐 줄", "fn": t344_screen},
 		{"id": "T345", "name": "봇 칸: shove_step · 밀쳐진 STRIKE 뒤 들락날락", "fn": t345_bot},
+		{"id": "T346", "name": "스친 부위의 셈: 쌓임 · 부위 · 부위 모름(−1)은 안 셈 · 난수 0 · 다른 트리거 그대로", "fn": t346_grazed_count},
+		{"id": "T347", "name": "실제 코어로: 다리 스침 둘이면 치켜 올리기, 셋이면 성난 뛰어들기, 부분열 셈의 반례", "fn": t347_core},
+		{"id": "T348", "name": "새 트리거가 없으면 서지 않는다 · part 칸의 기본값", "fn": t348_absent},
+		{"id": "T350", "name": "막는 법 5줄: 연속 막힘 버릇에도 줄, 긴 꼴 → 짧은 꼴 → 뺌", "fn": t350_help_five},
+		{"id": "T351", "name": "도구: habit, 줄의 grazed 칸 · 러너의 ASCII · 묶음 J의 수", "fn": t351_tools},
 	]
 
 
@@ -530,7 +536,7 @@ func t343_data() -> String:
 		var o := load(OPPONENT_DIR % n) as OpponentData
 		_expect(errs, o.habits.size() == 1 and o.habits[0].trigger == HabitData.Trigger.BLOCKED_STREAK, "④ 상대 %d의 버릇이 공통 하나가 아님 (%d개)" % [n, o.habits.size()])
 
-	# ⑤ 연습의 막는 법: 아홉 상대 × 모든 단에서 4줄 이하, 버릇 줄은 4줄 안에 들 때만(재어서 견준다)
+	# ⑤ 연습의 막는 법: 아홉 상대 × 모든 단에서 한도 이하, 버릇 줄은 짧은 꼴이 다 들어갈 때만 선다(잰 같음 — 데이터가 바뀌어도 참이다. 계획 R05b)
 	for n in range(1, 10):
 		var opp := load(OPPONENT_DIR % n) as OpponentData
 		for tier in opp.tier_count():
@@ -538,17 +544,15 @@ func t343_data() -> String:
 			var text := SelectScript.help_text(at, at.attacks)
 			var plain := at.duplicate() as OpponentData
 			plain.habits = _habits([])
-			var base_lines := SelectScript.help_lines(SelectScript.help_text(plain, plain.attacks))
+			var plain_text := SelectScript.help_text(plain, plain.attacks)
+			var shorts := plain_text
+			for habit: HabitData in at.habits:
+				if habit != null and habit.response != null:
+					shorts += "\n버릇 — " + habit.response.attack_name
 			var has_line := text.contains("버릇 —")
 			_expect(errs, SelectScript.help_lines(text) <= SelectScript.HELP_LINES, "⑤ 상대 %d %d단: %d줄 (한도 %d)" % [n, tier + 1, SelectScript.help_lines(text), SelectScript.HELP_LINES])
-			if n == 4:
-				_expect(errs, has_line, "⑤ 세라피나 %d단에 버릇 줄이 없음 (바탕 %d줄)" % [tier + 1, base_lines])
-			elif n == 7:
-				_expect(errs, has_line == (base_lines < SelectScript.HELP_LINES), "⑤ 굴리엘모 %d단: 바탕 %d줄인데 버릇 줄 %s" % [tier + 1, base_lines, has_line])
-				if tier == 0:
-					_expect(errs, has_line, "⑤ 굴리엘모 1단에 버릇 줄이 없음 (바탕 %d줄)" % base_lines)
-			else:
-				_expect(errs, not has_line, "⑤ 상대 %d %d단에 버릇 줄이 있음" % [n, tier + 1])
+			_expect(errs, has_line == (shorts != plain_text and SelectScript.help_lines(shorts) <= SelectScript.HELP_LINES),
+				"⑤ 상대 %d %d단: 버릇 줄 %s (바탕 %d줄 · 짧은 꼴을 다 더하면 %d줄)" % [n, tier + 1, has_line, SelectScript.help_lines(plain_text), SelectScript.help_lines(shorts)])
 
 	# ⑥ 반응의 예비 동작의 글: 첫 줄에 반응의 이름, 귀띔
 	for case: Array in [[SERAFINA_PATH, 1, false, ["물러섰다", "멀리 물러서거나 막아라"]], [SERAFINA_PATH, 1, true, ["물러섰다", "막아라"]],
@@ -580,7 +584,7 @@ func t344_screen() -> String:
 	var shove_r := _react("밀침", 1.5, 0.75, false, true)
 	var big_r := _react("큰 베기", 1.1, 1.4, false, false, true)
 
-	# ① 막는 법: 갈아 끼운 사본에 "버릇 —" 줄이 서고 4줄 이하, 공통 버릇만이면 없다
+	# ① 막는 법: 갈아 끼운 사본에 "버릇 —" 줄이 서고 한도 이하, 공통 버릇만인 사본에도 선다(결정 1660)
 	var short_desc := "짧은 설명"
 	var long_desc := "아주 긴 설명이 한 줄을 넘어서 두 줄이 되고 세 줄이 되도록 이어지는 글이다 — " + "더 길게 이어 붙여서 한 줄의 폭을 확실히 넘긴다 ".repeat(6)
 	var base := _opp(_habits([]))
@@ -588,10 +592,12 @@ func t344_screen() -> String:
 	var common_only := _opp(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r, short_desc)]))
 	var text_new := SelectScript.help_text(with_new, with_new.attacks)
 	_expect(errs, text_new.contains("버릇 — %s" % short_desc) and SelectScript.help_lines(text_new) <= SelectScript.HELP_LINES,
-		"① 새 트리거의 사본에 버릇 줄이 없거나 4줄을 넘음 (%d줄)" % SelectScript.help_lines(text_new))
-	_expect(errs, not SelectScript.help_text(common_only, common_only.attacks).contains("버릇 —"), "① 공통 버릇만인 사본에 버릇 줄이 섬")
-	_expect(errs, SelectScript.help_text(base, base.attacks) == SelectScript.help_text(common_only, common_only.attacks), "① 공통 버릇만인 사본의 글이 버릇 없는 사본과 다름")
-	# 길이에 따라 긴 꼴 → 짧은 꼴 → 뺌. 굴리엘모의 1~2단(3줄 · 4줄)의 갈아 끼운 사본으로 본다.
+		"① 새 트리거의 사본에 버릇 줄이 없거나 한도를 넘음 (%d줄 · 한도 %d)" % [SelectScript.help_lines(text_new), SelectScript.HELP_LINES])
+	var text_common := SelectScript.help_text(common_only, common_only.attacks)
+	var text_base := SelectScript.help_text(base, base.attacks)
+	_expect(errs, text_common.contains("버릇 — %s" % short_desc), "① 공통 버릇만인 사본에도 버릇 줄이 서야 함")
+	_expect(errs, text_common == text_base + "\n버릇 — %s" % short_desc, "① 공통 버릇만인 사본의 글이 버릇 없는 사본과 그 한 줄만 달라야 함")
+	# 길이에 따라 긴 꼴 → 짧은 꼴 → 뺌. 굴리엘모의 1~2단의 갈아 끼운 사본으로 본다.
 	var guglielmo := load(GUGLIELMO_PATH) as OpponentData
 	for tier in 2:
 		var t := guglielmo.at_tier(tier).duplicate() as OpponentData
@@ -603,7 +609,7 @@ func t344_screen() -> String:
 		var text := SelectScript.help_text(t, t.attacks)
 		var long_fits := SelectScript.help_lines(plain_text + "\n버릇 — " + long_desc) <= SelectScript.HELP_LINES
 		var short_fits := SelectScript.help_lines(plain_text + "\n버릇 — " + shove_r.attack_name) <= SelectScript.HELP_LINES
-		_expect(errs, SelectScript.help_lines(text) <= SelectScript.HELP_LINES, "① 굴리엘모 %d단 사본이 4줄을 넘음 (%d줄)" % [tier + 1, SelectScript.help_lines(text)])
+		_expect(errs, SelectScript.help_lines(text) <= SelectScript.HELP_LINES, "① 굴리엘모 %d단 사본이 한도를 넘음 (%d줄)" % [tier + 1, SelectScript.help_lines(text)])
 		if long_fits:
 			_expect(errs, text.contains("버릇 — " + long_desc), "① %d단: 긴 꼴이 들어가는데 안 섬" % (tier + 1))
 		elif short_fits:
@@ -627,6 +633,341 @@ func t344_screen() -> String:
 	hud.free()
 	_expect(errs, pushed.contains("밀쳐졌다") and not pushed.contains("엉켜"), "③ 밀치기의 줄: %s" % pushed)
 	_expect(errs, tangled == "칼이 엉켜 밀려났다 — 그동안 막을 수 없다", "③ 엉킴의 줄이 지금 꼴이 아님: %s" % tangled)
+	return _result(errs)
+
+
+# ================================================================ T346~T348 — 스친 부위 (계획 R05b C1)
+
+func _grazed(count: int, part: int, response: AttackData, description := "") -> HabitData:
+	var habit := _habit(HabitData.Trigger.GRAZED_PART, count, response, description)
+	habit.part = part
+	return habit
+
+
+## 자세가 넉넉해 스침으로 무너지지 않는 뇌.
+func _wide_brain(habits: Array[HabitData], seed_value := 1) -> OpponentBrain:
+	var o := _opp(habits)
+	o.posture_max = 20
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return OpponentBrain.new(o, rng)
+
+
+## 왼 하단 → 왼 상단의 두 번 베기(치켜 올리기의 꼴). 값은 테스트가 적는다.
+func _raise_route(second_dir := DT.Direction.LEFT, second_height := DT.Height.HIGH) -> AttackData:
+	var root := _react("치켜 올리기", 1.0, 0.9)
+	root.direction = DT.Direction.LEFT
+	root.heights = _ints([DT.Height.LOW])
+	var step := _react("치켜 올리기 둘째", 0.7, 0.0)
+	step.direction = second_dir
+	step.heights = _ints([second_height])
+	var chain: Array[Resource] = []
+	chain.append(step)
+	root.chain = chain
+	return root
+
+
+func _ints(list_in: Array) -> Array[int]:
+	var out: Array[int] = []
+	for v in list_in:
+		out.append(int(v))
+	return out
+
+
+func t346_grazed_count() -> String:
+	var errs: Array[String] = []
+	var chain_r := _raise_route()
+	var dive_r := _react("성난 뛰어들기", 1.2, 1.6, true)
+	var big_r := _react("큰 베기", 1.1, 1.4, false, false, true)
+	var shove_r := _react("밀침", 1.5, 0.75, false, true)
+
+	# ① 다리 2: 다리 스침 둘 뒤 다음 예비 동작이 반응, 셈 0
+	var b := _wide_brain(_habits([_grazed(2, DT.Part.LEGS, chain_r)]))
+	b.on_grazed(1.0, 1, DT.Part.LEGS)
+	b.start_tell(2.0, false)
+	_expect(errs, not b.current_is_habit and b.graze_count == 1, "① 스침 하나 뒤에 반응이 나옴 (셈 %d)" % b.graze_count)
+	b.resolve_strike(3.0, R.WHIFF)
+	b.on_grazed(4.0, 1, DT.Part.LEGS)
+	_expect(errs, b.graze_count == 2, "① 다리 스침 둘 뒤 셈 %d (기대 2 — 쌓임)" % b.graze_count)
+	b.start_tell(5.0, false)
+	_expect(errs, b.current_attack == chain_r and b.current_is_habit and b.current_habit_key == &"grazed" and b.graze_count == 0,
+		"① 셋째 예비 동작이 반응이 아님: %s 셈 %d 열쇠 %s" % [b.current_attack.attack_name, b.graze_count, b.current_habit_key])
+
+	# ② 다른 부위 · 막힘 · 패리는 세지 않는다
+	var o2 := _wide_brain(_habits([_grazed(2, DT.Part.LEGS, chain_r)]))
+	for part: int in [DT.Part.HEAD, DT.Part.TORSO, DT.Part.SWORD_ARM, DT.Part.SWORD_HAND]:
+		o2.on_grazed(1.0, 1, part)
+	_expect(errs, o2.graze_count == 0, "② 다리가 아닌 부위가 셈에 듦: %d" % o2.graze_count)
+	for result: int in [R.BLOCKED, R.PARRIED]:
+		o2.start_tell(2.0, false)
+		o2.resolve_strike(3.0, result)
+	_expect(errs, o2.graze_count == 0, "② 막힘 · 패리가 셈에 듦: %d" % o2.graze_count)
+
+	# ③ 버릇의 부위 −1은 인자로 넘긴 어느 부위(0 이상)든 센다
+	var any := _wide_brain(_habits([_grazed(3, -1, dive_r)]))
+	for part: int in [DT.Part.HEAD, DT.Part.TORSO, DT.Part.LEGS]:
+		any.on_grazed(1.0, 1, part)
+	_expect(errs, any.graze_count == 3, "③ 어느 부위든 세는 버릇의 셈 %d (기대 3)" % any.graze_count)
+	any.start_tell(2.0, false)
+	_expect(errs, any.current_attack == dive_r and any.current_habit_key == &"grazed", "③ 셋 뒤 반응이 안 나옴")
+
+	# ④ 스침으로 무너져도 그 스침을 세고, 무너짐 뒤에도 셈이 남는다
+	var o4 := _opp(_habits([_grazed(3, DT.Part.LEGS, chain_r)]))
+	o4.posture_max = 2
+	var rng4 := RandomNumberGenerator.new()
+	rng4.seed = 1
+	var c := OpponentBrain.new(o4, rng4)
+	c.on_grazed(1.0, 1, DT.Part.LEGS)
+	var collapsed := c.on_grazed(2.0, 1, DT.Part.LEGS)
+	_expect(errs, collapsed and c.state == DT.OpponentState.STAGGER and c.graze_count == 2, "④ 무너뜨린 스침이 셈에 안 듦 또는 무너지지 않음 (셈 %d)" % c.graze_count)
+	c.end_stagger(5.0)
+	_expect(errs, c.graze_count == 2, "④ 무너짐이 셈을 지움: %d" % c.graze_count)
+
+	# ⑤ 반응을 고른 _choose_attack이 rng.state를 바꾸지 않는다
+	var r5 := _wide_brain(_habits([_grazed(1, DT.Part.LEGS, chain_r)]))
+	r5.on_grazed(1.0, 1, DT.Part.LEGS)
+	var before := r5.rng.state
+	r5._choose_attack(false)
+	_expect(errs, r5.current_is_habit and r5.rng.state == before, "⑤ 스친 부위 반응이 난수를 부름")
+
+	# ⑥ 부위 모름(끝 인자 없음 = −1)은 버릇의 부위가 다리여도 −1이어도 세지 않는다(결정 1669)
+	for habit_part: int in [DT.Part.LEGS, -1]:
+		var o6 := _wide_brain(_habits([_grazed(1, habit_part, chain_r)]))
+		o6.on_grazed(1.0, 1)
+		o6.on_grazed(2.0)
+		_expect(errs, o6.graze_count == 0, "⑥ 부위 모름이 셈에 듦 (버릇 부위 %d · 셈 %d)" % [habit_part, o6.graze_count])
+
+	# ⑦ 다른 트리거 셋의 셈 · 반응은 그대로
+	var o7 := _wide_brain(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r), _habit(HabitData.Trigger.WHIFFED, 2, dive_r),
+			_habit(HabitData.Trigger.CLOSE_TELLS, 2, shove_r), _grazed(2, DT.Part.LEGS, chain_r)]))
+	o7.on_grazed(1.0, 1, DT.Part.LEGS)
+	o7.on_grazed(2.0, 1, DT.Part.LEGS)
+	_expect(errs, o7.whiff_count == 0 and o7.close_tells == 0 and o7.blocked_streak == 0 and o7.graze_count == 2, "⑦ 스침이 다른 셈을 건드림")
+	o7.blocked_streak = 3
+	o7.start_tell(3.0, false)
+	_expect(errs, o7.current_attack == big_r and o7.current_habit_key == &"" and o7.graze_count == 2, "⑦ 앞의 버릇이 먼저 나가지 않거나 뒤의 셈이 지워짐")
+	o7.start_tell(6.0, false)
+	_expect(errs, o7.current_attack == chain_r and o7.current_habit_key == &"grazed", "⑦ 남은 스침의 셈이 다음 예비 동작에 나가지 않음")
+	return _result(errs)
+
+
+## 막고 그 빈틈에 aim 높이로 치는 손으로 tells_wanted번째 예비 동작까지 돌린다. guard_fn이 없으면 늘 막는다.
+## strike_of가 있으면 그 공격의 타격 판정까지 더 돌린다(결과를 보려고).
+func _graze_run(opp: OpponentData, aim_height: int, tells_wanted: int, guard_fn: Variant = null, strike_of: AttackData = null, max_time := 60.0) -> Dictionary:
+	opp.opening_chance = 1.0
+	var core: DuelCore = _h._make_core(opp, 1, [], false, _h._weapon(60.0, 9.0, 0.45))
+	var aim := [DT.Direction.CENTER, aim_height]
+	var cfg := {"counter_fn": func(ev: Dictionary) -> Variant: return aim if float(ev["recovery"]) > 0.0 else null}
+	if guard_fn != null:
+		cfg["guard_fn"] = guard_fn
+	var bot := Bot.new(core, cfg)
+	var tells: Array[Dictionary] = []
+	var strikes: Array[Dictionary] = []
+	var on_event := func(ev: Dictionary) -> void:
+		if ev["type"] == DuelRecord.TELL_START:
+			tells.append(ev)
+		elif ev["type"] == DuelRecord.STRIKE and strike_of != null and ev["attack"] == strike_of:
+			strikes.append(ev)
+	var until := func() -> bool:
+		return tells.size() >= tells_wanted and (strike_of == null or not strikes.is_empty())
+	var evs := _drive(core, on_event, func() -> void: bot.update(), until, max_time)
+	return {"core": core, "tells": tells, "evs": evs, "strikes": strikes}
+
+
+func t347_core() -> String:
+	var errs: Array[String] = []
+	var chain_r := _raise_route()
+	var dive_r := _react("성난 뛰어들기", 1.2, 1.6, true)
+	dive_r.heights = _ints([0, 1, 2])
+
+	# ① 브루노 사본: 다리를 두 번 스치면 셋째 예비 동작이 왼 하단 → 왼 상단
+	var bruno := _opp(_habits([_grazed(2, DT.Part.LEGS, chain_r)]))
+	bruno.posture_max = 20
+	bruno.use_heights = true
+	var run1 := _graze_run(bruno, DT.Height.LOW, 3)
+	var tells1: Array[Dictionary] = run1["tells"]
+	if tells1.size() < 3:
+		errs.append("① 예비 동작이 셋 나오지 않음 (%d)" % tells1.size())
+	else:
+		_expect(errs, not tells1[0].has("habit") and not tells1[1].has("habit"), "① 앞의 둘에 habit 열쇠가 있음")
+		_expect(errs, tells1[2]["attack"] == chain_r and tells1[2]["is_habit"] and tells1[2].get("habit", &"") == &"grazed",
+			"① 셋째가 치켜 올리기가 아님: %s %s" % [(tells1[2]["attack"] as AttackData).attack_name, str(tells1[2].get("habit"))])
+		_expect(errs, tells1[2]["heights"] == [DT.Height.LOW, DT.Height.HIGH], "① 번호 고리의 높이가 하단 → 상단이 아님: %s" % str(tells1[2]["heights"]))
+
+	# ② 몸통을 스쳐서는 서지 않는다
+	var torso := _opp(_habits([_grazed(2, DT.Part.LEGS, chain_r)]))
+	torso.posture_max = 20
+	var run2 := _graze_run(torso, DT.Height.MID, 5)
+	var any_habit := false
+	for ev in run2["tells"] as Array[Dictionary]:
+		any_habit = any_habit or ev.has("habit") or bool(ev["is_habit"])
+	_expect(errs, (run2["tells"] as Array).size() == 5 and not any_habit, "② 몸통 스침이 반응을 불렀다 (예비 %d개)" % (run2["tells"] as Array).size())
+
+	# ③ 로렌초 사본: 어디든 세 번 스치면 성난 뛰어들기 — 물러서면 헛치고, 막으면 밀착
+	for retreat in [true, false]:
+		var lorenzo := _opp(_habits([_grazed(3, -1, dive_r)]))
+		lorenzo.posture_max = 20
+		var guard_fn := func(a: AttackData, _i: int) -> StringName: return &"retreat" if (retreat and a.dive) else &"hold"
+		var run3 := _graze_run(lorenzo, DT.Height.MID, 4, guard_fn, dive_r)
+		var tells3: Array[Dictionary] = run3["tells"]
+		if tells3.size() < 4:
+			errs.append("③ 예비 동작이 넷 나오지 않음 (%d · 물러섬 %s)" % [tells3.size(), retreat])
+			continue
+		_expect(errs, tells3[3]["attack"] == dive_r and tells3[3].get("habit", &"") == &"grazed" and not tells3[2].has("habit"),
+			"③ 넷째가 성난 뛰어들기가 아님 (물러섬 %s)" % retreat)
+		var strikes3: Array[Dictionary] = run3["strikes"]
+		if strikes3.is_empty():
+			errs.append("③ 성난 뛰어들기의 타격이 안 나옴 (물러섬 %s)" % retreat)
+		else:
+			var want := int(R.WHIFF) if retreat else int(R.BLOCKED)
+			_expect(errs, int(strikes3[0]["result"]) == want, "③ 성난 뛰어들기의 결과 %s (기대 %s · 물러섬 %s)" % [strikes3[0]["result"], want, retreat])
+
+	# ④ 버릇이 하나(스친 부위)뿐인 사본에서 연속 막힘이 아무것도 부르지 않는다
+	var only := _opp(_habits([_grazed(2, DT.Part.LEGS, chain_r)]))
+	only.posture_max = 20
+	var run4 := _graze_run(only, DT.Height.MID, 6, null)
+	var called := false
+	for ev in run4["tells"] as Array[Dictionary]:
+		called = called or bool(ev["is_habit"])
+	_expect(errs, not called, "④ 연속 막힘이 버릇 반응을 불렀다")
+
+	# ⑤ 부분열 셈의 반례: (왼 하단 → 오 하단)은 바닥 휩쓸기의 부분열이고 (왼 하단 → 왼 상단)은 아니다
+	var sweep_low := _react("바닥 휩쓸기", 0.6, 0.0)
+	sweep_low.direction = DT.Direction.LEFT
+	sweep_low.heights = _ints([DT.Height.LOW])
+	sweep_low.sweep = true
+	var steps: Array[Resource] = []
+	for dir: int in [DT.Direction.CENTER, DT.Direction.RIGHT]:
+		var s := _react("바닥 휩쓸기", 0.6, 0.0)
+		s.direction = dir
+		s.heights = _ints([DT.Height.LOW])
+		steps.append(s)
+	sweep_low.chain = steps
+	var own := _opp(_habits([]))
+	var own_attacks: Array[AttackData] = [sweep_low]
+	own.attacks = own_attacks
+	var cross := _raise_route(DT.Direction.RIGHT, DT.Height.LOW)
+	_expect(errs, route_is_subsequence(cross, sweep_low), "⑤ (왼 하단 → 오 하단)을 바닥 휩쓸기의 부분열로 못 잡음")
+	_expect(errs, not route_is_subsequence(chain_r, sweep_low), "⑤ (왼 하단 → 왼 상단)을 부분열로 잡음")
+	_expect(errs, route_overlaps_own(cross, own) and not route_overlaps_own(chain_r, own), "⑤ 상대의 길 목록에 견주는 함수가 어긋남")
+	return _result(errs)
+
+
+## 길의 칸 줄: 뿌리와 걸음마다 (방향, 높이들). 높이가 비면 어느 높이든이다.
+func route_cells(route: AttackData) -> Array:
+	var cells: Array = [[int(route.direction), route.heights]]
+	for step: Resource in route.chain:
+		var s := step as AttackData
+		cells.append([int(s.direction), s.heights])
+	return cells
+
+
+func _cell_matches(query: Array, cell: Array) -> bool:
+	if int(query[0]) != int(cell[0]):
+		return false
+	var qh: Array = query[1]
+	var ch: Array = cell[1]
+	if qh.is_empty() or ch.is_empty():
+		return true
+	for h in qh:
+		if ch.has(h):
+			return true
+	return false
+
+
+## 계획 R05b 1656a: query의 칸 줄이 route의 칸 줄의 순서 있는 부분열인가(높이가 여럿인 칸은 그 가운데 아무거나).
+func route_is_subsequence(query: AttackData, route: AttackData) -> bool:
+	var q := route_cells(query)
+	var r := route_cells(route)
+	var at := 0
+	for cell in r:
+		if at < q.size() and _cell_matches(q[at], cell):
+			at += 1
+	return at == q.size()
+
+
+## query가 그 상대의 어느 길(attacks · 변주 · 모든 단의 목록)의 부분열이면 참.
+func route_overlaps_own(query: AttackData, opp: OpponentData) -> bool:
+	var lists: Array = [opp.attacks]
+	for tier in opp.tiers:
+		lists.append(tier.attacks)
+	for list: Array in lists:
+		for atk: AttackData in list:
+			if route_is_subsequence(query, atk):
+				return true
+			for variant in atk.variants:
+				if route_is_subsequence(query, variant as AttackData):
+					return true
+	return false
+
+
+func t348_absent() -> String:
+	var errs: Array[String] = []
+	var big_r := _react("큰 베기", 1.1, 1.4, false, false, true)
+	# ① 새 트리거가 없는 사본의 모든 TELL_START에 habit 열쇠가 없다(다리를 계속 스쳐도)
+	var plain := _opp(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r)]))
+	plain.posture_max = 20
+	var run := _graze_run(plain, DT.Height.LOW, 7)
+	var keyed := false
+	for ev in run["tells"] as Array[Dictionary]:
+		keyed = keyed or ev.has("habit")
+	_expect(errs, (run["tells"] as Array).size() == 7 and not keyed, "① 새 트리거가 없는데 TELL_START에 habit 열쇠가 있음 (예비 %d개)" % (run["tells"] as Array).size())
+	# ② 칸의 기본값은 −1이고 스친 부위가 아닌 버릇은 그 칸을 적지 않는다
+	_expect(errs, HabitData.new().part == -1, "② HabitData.part의 기본값이 −1이 아님")
+	for n in range(1, 10):
+		var opp := load(OPPONENT_DIR % n) as OpponentData
+		for habit: HabitData in opp.habits:
+			if habit.trigger != HabitData.Trigger.GRAZED_PART:
+				_expect(errs, habit.part == -1, "② 상대 %d의 버릇이 part 칸을 적음: %d" % [n, habit.part])
+	return _result(errs)
+
+
+# ================================================================ T350 · T351 — 막는 법 5줄 · 도구 (계획 R05b C1)
+
+func t350_help_five() -> String:
+	var errs: Array[String] = []
+	_expect(errs, SelectScript.HELP_LINES == 5, "① 막는 법 한도가 5가 아님: %d" % SelectScript.HELP_LINES)
+	var big_r := _react("큰 베기", 1.1, 1.4, false, false, true)
+	var long_desc := "아주 긴 설명이 한 줄을 넘어서 두 줄이 되고 세 줄이 되도록 이어지는 글이다 — " + "더 길게 이어 붙여서 한 줄의 폭을 확실히 넘긴다 ".repeat(6)
+	# ① 연속 막힘 버릇의 사본에도 줄이 서고(짧은 설명이 들어갈 때), 긴 꼴 → 짧은 꼴 → 뺌은 한도 5로 가른다
+	var short_opp := _opp(_habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r, "짧은 설명")]))
+	_expect(errs, SelectScript.help_text(short_opp, short_opp.attacks).contains("버릇 — 짧은 설명"), "① 연속 막힘 버릇의 줄이 안 섬")
+	for n in range(1, 10):
+		var opp := load(OPPONENT_DIR % n) as OpponentData
+		for tier in opp.tier_count():
+			var t := opp.at_tier(tier).duplicate() as OpponentData
+			t.habits = _habits([_habit(HabitData.Trigger.BLOCKED_STREAK, 3, big_r, long_desc)])
+			var plain_t := t.duplicate() as OpponentData
+			plain_t.habits = _habits([])
+			var plain_text := SelectScript.help_text(plain_t, plain_t.attacks)
+			var text := SelectScript.help_text(t, t.attacks)
+			var long_fits := SelectScript.help_lines(plain_text + "\n버릇 — " + long_desc) <= SelectScript.HELP_LINES
+			var short_fits := SelectScript.help_lines(plain_text + "\n버릇 — " + big_r.attack_name) <= SelectScript.HELP_LINES
+			_expect(errs, SelectScript.help_lines(text) <= SelectScript.HELP_LINES, "① 상대 %d %d단이 한도를 넘음 (%d줄)" % [n, tier + 1, SelectScript.help_lines(text)])
+			if long_fits:
+				_expect(errs, text.contains("버릇 — " + long_desc), "① 상대 %d %d단: 긴 꼴이 들어가는데 안 섬" % [n, tier + 1])
+			elif short_fits:
+				_expect(errs, text.contains("버릇 — %s" % big_r.attack_name) and not text.contains(long_desc), "① 상대 %d %d단: 짧은 꼴로 안 바뀜" % [n, tier + 1])
+			else:
+				_expect(errs, text == plain_text, "① 상대 %d %d단: 한도인데 버릇 줄이 섬" % [n, tier + 1])
+	return _result(errs)
+
+
+func t351_tools() -> String:
+	var errs: Array[String] = []
+	var stats := FileAccess.get_file_as_string("res://tests/duel_stats.gd")
+	_expect(errs, stats.contains("\"grazed\": 0") and stats.contains("_hab[\"grazed\"]"), "① habit, 줄에 grazed 칸이 없음")
+	_expect(errs, stats.contains("--habits"), "② -Habits를 줄 때만 서는 줄이라는 문이 없어짐")
+	for path: String in ["res://tests/run_duel_stats.ps1", "res://tests/run_feel_shots.ps1"]:
+		var bytes := FileAccess.get_file_as_bytes(path)
+		var ascii := true
+		for b in bytes:
+			if b > 127:
+				ascii = false
+				break
+		_expect(errs, ascii, "③ %s에 ASCII 밖 글자가 있음" % path)
+	_expect(errs, FileAccess.get_file_as_string("res://tests/run_duel_stats.ps1").contains("plan R05b"), "④ 러너 머리에 plan R05b 줄이 없음")
+	_expect(errs, FileAccess.get_file_as_string("res://tests/run_feel_shots.ps1").contains("J = 4"), "⑤ 찍기 러너에 묶음 J의 수가 없음")
 	return _result(errs)
 
 

@@ -367,7 +367,10 @@ func _check_habit(errs: Array[String], opp: OpponentData, habit: HabitData, gap:
 	var react := habit.response
 	var where := "%s 버릇 '%s'" % [opp.display_name, react.attack_name]
 	_check_route(errs, where, react, gap, opp, weapon)
-	if habit.trigger == HabitData.Trigger.WHIFFED and react.dive and react.tell_time - weapon.step_time < REACTION_FLOOR - EPS:
+	if habit.trigger == HabitData.Trigger.GRAZED_PART and (habit.count < 1 or habit.part < -1 or habit.part > DuelTypes.Part.LEGS):
+		errs.append("%s: 스친 부위의 셈 %d · 부위 %d가 범위 밖이다" % [where, habit.count, habit.part])
+	if (habit.trigger == HabitData.Trigger.WHIFFED or habit.trigger == HabitData.Trigger.GRAZED_PART) and react.dive \
+			and react.tell_time - weapon.step_time < REACTION_FLOOR - EPS:
 		errs.append("%s: 물러설 여유 %.2f초 (하한 %.1f)" % [where, react.tell_time - weapon.step_time, REACTION_FLOOR])
 	if habit.trigger == HabitData.Trigger.CLOSE_TELLS and react.tell_time * opp.close_tell_multiplier < REACTION_FLOOR - EPS:
 		errs.append("%s: 밀착 예비 %.2f초 (하한 %.1f)" % [where, react.tell_time * opp.close_tell_multiplier, REACTION_FLOOR])

@@ -24,6 +24,8 @@ var current_habit_key := &""
 ## 물러서 헛친 타격의 쌓임과 밀착 예비 동작의 쌓임. 연속이 아니고 그 버릇의 반응이 나가면 0, 무너짐에는 남는다(결정 1482).
 var whiff_count := 0
 var close_tells := 0
+## 버릇이 세는 부위를 스침당한 쌓임(GRAZED_PART). 반응이 나가면 0, 무너짐에는 남는다(결정 1655).
+var graze_count := 0
 ## 지금 패턴의 뿌리(가방에서 꺼낸 공격). 단발이면 current_attack과 같고, 공격 중이 아니면 null이다(결정 370).
 var pattern_root: AttackData = null
 ## 지금이 패턴의 몇째 타격인가. 0이 뿌리의 타격이다.
@@ -285,7 +287,13 @@ func pattern_strike_times() -> Array[float]:
 
 
 ## 회수 중에 스침당했다. cells는 그 부위가 깎는 자세 칸 수다. 무너지면 true.
-func on_grazed(now: float, cells := 1) -> bool:
+func on_grazed(now: float, cells := 1, part := -1) -> bool:
+	# 인자 part -1은 "부위 모름"이라 어떤 버릇도 세지 않는다(결정 1669). 한 번의 스침은 한 번만 센다.
+	if part >= 0:
+		for habit in data.habits:
+			if habit.trigger == HabitData.Trigger.GRAZED_PART and (habit.part < 0 or habit.part == part):
+				graze_count += 1
+				break
 	posture = maxi(posture - maxi(cells, 1), 0)
 	if posture == 0:
 		wide_open = false
@@ -381,6 +389,12 @@ func _choose_attack(is_close := false) -> void:
 				if is_close and prior_close >= habit.count:
 					close_tells = 0
 					current_habit_key = &"close"
+				else:
+					continue
+			HabitData.Trigger.GRAZED_PART:
+				if graze_count >= habit.count:
+					graze_count = 0
+					current_habit_key = &"grazed"
 				else:
 					continue
 			_:

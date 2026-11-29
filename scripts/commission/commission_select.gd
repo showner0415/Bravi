@@ -27,7 +27,7 @@ const DRILL_MAX := 6
 const DRILL_WIDTH := 200
 const GRID_GAP := 12
 const HELP_FONT := 16
-const HELP_LINES := 4
+const HELP_LINES := 5
 ## 막는 법 칸의 실제 폭(RIGHT_WIDTH) 이하.
 const HELP_WIDTH := 830
 const STORY_FONT := 16
@@ -588,15 +588,15 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 		lines.append(DuelHud.HELP_WITHDRAW.trim_prefix(" · ") % Controls.help_name(&"step_forward"))
 	if has_dive:
 		lines.append(DuelHud.HELP_DIVE.trim_prefix(" · "))
-	# 막는 법은 4줄 한도다. 긴 맞받음 줄이 넘치게 하면 짧은 꼴을 쓴다(결정 1016).
+	# 막는 법은 HELP_LINES줄 한도다. 긴 맞받음 줄이 넘치게 하면 짧은 꼴을 쓴다(결정 1016).
 	if meet_at >= 0 and help_lines("\n".join(lines)) > HELP_LINES:
 		lines[meet_at] = DuelHud.HELP_MEET_SHORT
-	# 새 트리거의 버릇 줄은 4줄 안에 들 때만 선다(긴 꼴 → 짧은 꼴 → 뺌). 한도와 다른 줄은 고치지 않는다(결정 1492).
+	# 버릇 줄은 한도 안에 들 때만 선다(긴 꼴 → 짧은 꼴 → 뺌). 상대마다 버릇이 제 것이라 모든 트리거에 선다(결정 1492 · 1660).
 	var habit_long: Array[String] = []
 	var habit_short: Array[String] = []
 	if opponent != null:
 		for habit: HabitData in opponent.habits:
-			if habit == null or habit.response == null or habit.trigger == HabitData.Trigger.BLOCKED_STREAK:
+			if habit == null or habit.response == null:
 				continue
 			habit_short.append("버릇 — %s" % habit.response.attack_name)
 			habit_long.append("버릇 — %s" % habit.description if habit.description != "" else habit_short[-1])

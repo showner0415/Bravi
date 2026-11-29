@@ -1163,7 +1163,7 @@ func _is_habit_response(opponent: OpponentData, atk: AttackData) -> bool:
 
 func _new_hab() -> Dictionary:
 	return {
-		"runs": 0, "whiffed": 0, "close": 0, "blocked": 0,
+		"runs": 0, "whiffed": 0, "close": 0, "grazed": 0, "blocked": 0,
 		"block": 0, "parry": 0, "whiff": 0, "shoved": 0, "stepped": 0, "hit": 0,
 		"gaps": 0, "touched": 0,
 	}
@@ -1186,7 +1186,8 @@ func _tally_habits(record: DuelRecord) -> void:
 				elif ev["is_habit"]:
 					reaction = "blocked"
 				if reaction != "":
-					_hab[reaction] += 1
+					# 새 열쇠가 칸 없이 와도 키 오류로 판을 죽이지 않는다(계획 R05b).
+					_hab[reaction] = int(_hab.get(reaction, 0)) + 1
 					shove_root = (ev["attack"] as AttackData).shove
 			DuelRecord.STRIKE:
 				if reaction != "" and float(ev.get("next_strike", -1.0)) < 0.0:
@@ -1221,7 +1222,7 @@ func _close_hab_gap(gap: Dictionary) -> void:
 
 func _print_habits(name: String, kind: String, opening: String, tag: String, runs: int) -> void:
 	var n := float(maxi(runs, 1))
-	print("habit,%s,%s,opening=%s%s | 반응 판당 헛치게 함 %.2f · 붙어 있음 %.2f · 연속 막힘 %.2f | 결과 판당 막힘 %.2f · 패리 %.2f · 헛침 %.2f · 밀쳐짐 %.2f · 빠져서 받음 %.2f · 맞음 %.2f | 반응 뒤 빈틈 판당 %.2f · 그 빈틈에 닿음 %.2f" % [
-		name, kind, opening, tag, _hab["whiffed"] / n, _hab["close"] / n, _hab["blocked"] / n,
+	print("habit,%s,%s,opening=%s%s | 반응 판당 헛치게 함 %.2f · 붙어 있음 %.2f · 스친 부위 %.2f · 연속 막힘 %.2f | 결과 판당 막힘 %.2f · 패리 %.2f · 헛침 %.2f · 밀쳐짐 %.2f · 빠져서 받음 %.2f · 맞음 %.2f | 반응 뒤 빈틈 판당 %.2f · 그 빈틈에 닿음 %.2f" % [
+		name, kind, opening, tag, _hab["whiffed"] / n, _hab["close"] / n, _hab["grazed"] / n, _hab["blocked"] / n,
 		_hab["block"] / n, _hab["parry"] / n, _hab["whiff"] / n, _hab["shoved"] / n, _hab["stepped"] / n, _hab["hit"] / n,
 		_hab["gaps"] / n, _hab["touched"] / n])

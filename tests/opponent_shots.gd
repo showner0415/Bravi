@@ -88,7 +88,8 @@ func _ready() -> void:
 		elif atk.chain.is_empty():
 			_atks[_key_of(atk)] = atk
 	for habit in _opp.habits:
-		if habit.response != null:
+		# 버릇 반응이 가방의 단발이 맡은 열쇠를 덮지 않는다: 성난 뛰어들기 · 치켜 올리기 · 밀치기가 찌르기 · 베기 장을 바꾸지 않게(계획 R05b).
+		if habit.response != null and not _atks.has(_key_of(habit.response)):
 			_atks[_key_of(habit.response)] = habit.response
 	_fill_missing_from_tiers()
 	for key in ATTACK_KEYS:

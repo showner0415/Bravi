@@ -4,7 +4,7 @@ extends RefCounted
 ## 이벤트는 Dictionary이고 공통 키는 "type"(StringName)과 "t"(코어 시각, 초)다.
 
 # --- 이벤트 종류 ---
-## 상대 예비 동작 시작. attack, strike_time, duration, is_habit, habit(새 트리거의 반응에만: &"whiffed" / &"close". 계획 R05a),
+## 상대 예비 동작 시작. attack, strike_time, duration, is_habit, habit(새 트리거의 반응에만: &"whiffed" / &"close" / &"grazed". 계획 R05a · R05b),
 ## height(첫 타격의 높이, 없으면 -1), heights(패턴 모든 타격의 높이)
 const TELL_START := &"tell_start"
 ## 상대 타격 판정. attack, result(StrikeResult), situation(Situation 또는 -1),

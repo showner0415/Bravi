@@ -697,7 +697,7 @@ func _judge_attack() -> void:
 				# 깎이는 칸 수는 부위마다 다르다(상대 데이터). 방심한 상대에게 닿은 런지도 같은 처리다.
 				result = AR.GRAZE
 				var before := brain.posture
-				staggered = brain.on_grazed(time, opponent_data.graze_cells(attack_part))
+				staggered = brain.on_grazed(time, opponent_data.graze_cells(attack_part), attack_part)
 				cells = before - brain.posture
 				effect = _graze_effect(attack_part)
 	if attack_lunge:

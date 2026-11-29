@@ -91,12 +91,17 @@ func _ready() -> void:
 			var number := count if _tier == "last" else clampi(int(_tier), 1, count)
 			opponent = source.at_tier(number - 1)
 			tag += "-t%d" % number
-		# 올려 막기 공격은 attacks가 아니라 버릇의 반응에 있다(계획 041b 결정 629).
+		# 올려 막기 공격은 가방(attacks)에 있거나 버릇의 반응에 있다. 가방을 먼저 본다(계획 R05b 결정 1651).
 		var raise_attack: AttackData = null
-		for habit in opponent.habits:
-			if habit.response != null and habit.response.needs_raised_guard:
-				raise_attack = habit.response
+		for raise_candidate in opponent.attacks:
+			if raise_candidate.needs_raised_guard:
+				raise_attack = raise_candidate
 				break
+		if raise_attack == null:
+			for habit in opponent.habits:
+				if habit.response != null and habit.response.needs_raised_guard:
+					raise_attack = habit.response
+					break
 		raise_plan.append({
 			"name": "%s-raise-engage" % tag, "opponent": opponent, "line": raise_attack,
 			"distance": DT.Distance.ENGAGE,

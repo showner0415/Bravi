@@ -78,6 +78,11 @@ func _want_i() -> bool:
 	return _groups.has("I")
 
 
+## 묶음 J도 그룹을 안 주면 돌지 않는다(계획 R05b 결정 1670).
+func _want_j() -> bool:
+	return _groups.has("J")
+
+
 func _want_g(sub: String) -> bool:
 	return _groups.is_empty() or _groups.has("G") or _groups.has(sub)
 
@@ -144,6 +149,10 @@ func _build_plan() -> void:
 		for spec: Array in [["I1-serafina-dive", "opponent_04", "dive"], ["I2-guglielmo-shove", "opponent_07", "shove"], ["I3-guglielmo-shoved", "opponent_07", "shoved"],
 				["I4-guglielmo-stepped", "opponent_07", "stepped"], ["I5-guglielmo-big", "opponent_07", "big"]]:
 			_plan.append({"group": "I", "kind": "i", "name": spec[0], "stem": spec[1], "which": spec[2]})
+	if _want_j():
+		for spec: Array in [["J1-bruno-raise", "opponent_02", "grazed_chain"], ["J2-lorenzo-angry-dive", "opponent_03", "grazed_dive"],
+				["J3-lorenzo-own-dive", "opponent_03", "own_dive"], ["J4-bruno-sweep-low", "opponent_02", "own_sweep_low"]]:
+			_plan.append({"group": "J", "kind": "j", "name": spec[0], "stem": spec[1], "which": spec[2]})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -194,6 +203,9 @@ func _pose(item: Dictionary) -> void:
 		return
 	if item.get("kind") == "i":
 		_pose_i(item)
+		return
+	if item.get("kind") == "j":
+		_pose_j(item)
 		return
 	if item.has("kind"):
 		_pose_body(item)
@@ -1274,6 +1286,54 @@ func _i_tell(core: DuelCore, opp: OpponentView, atk: AttackData, distance: int, 
 		"torso": (opp.get_node(^"Torso") as Node2D).global_position, "diff": _label_diff(labels, _label_points(opp)),
 		"title": texts[0], "hint": texts[1] if texts.size() > 1 else "",
 	}
+
+
+## 스친 부위 버릇의 반응(길이거나 뛰어들기). 없으면 null.
+func _find_grazed_reaction(opponent: OpponentData, want_dive: bool) -> AttackData:
+	for habit: HabitData in opponent.habits:
+		if habit == null or habit.response == null or habit.trigger != HabitData.Trigger.GRAZED_PART:
+			continue
+		if habit.response.dive == want_dive:
+			return habit.response
+	return null
+
+
+## 묶음 J(계획 R05b): 버릇 반응의 예비 동작 곁에 그 상대의 고유 검술 예비를 나란히 둔다. 읽기 층의 자리 차를 재고, 데이터가 아직 없으면 건너뛴다(실패 아님).
+func _pose_j(item: Dictionary) -> void:
+	var core := _make_body_node(item["stem"])
+	var opp := _node.get("_opponent_view") as OpponentView
+	var which: String = item["which"]
+	var atk: AttackData = null
+	var needs_hint := false
+	match which:
+		"grazed_chain":
+			atk = _find_grazed_reaction(core.opponent_data, false)
+			needs_hint = true
+		"grazed_dive":
+			atk = _find_grazed_reaction(core.opponent_data, true)
+			needs_hint = true
+		"own_dive":
+			for candidate in core.opponent_data.attacks:
+				if candidate.dive and candidate.signature:
+					atk = candidate
+					break
+		"own_sweep_low":
+			for candidate in core.opponent_data.attacks:
+				if candidate.sweep:
+					atk = candidate
+					for variant in candidate.variants:
+						var v := variant as AttackData
+						if v != null and v.heights.size() == 1 and v.heights[0] == DT.Height.LOW:
+							atk = v
+							break
+					break
+	if atk == null:
+		item["ok"] = true
+		item["line"] = "SKIP (no such attack yet - the data is not in)"
+		return
+	var m := _i_tell(core, opp, atk, DT.Distance.ENGAGE, 0.5)
+	item["ok"] = m["diff"] <= 0.01 and (not needs_hint or String(m["hint"]) != "")
+	item["line"] = "name=%s,lean=%.1f,arm=%.1f,torso=%.1f/%.1f,label_diff=%.3f,hint=%s" % [m["title"], m["lean"], m["arm"], m["torso"].x, m["torso"].y, m["diff"], m["hint"]]
 
 
 func _pose_i(item: Dictionary) -> void:
