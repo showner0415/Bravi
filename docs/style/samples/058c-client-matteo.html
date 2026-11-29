@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마테오 의뢰인 견본</title>
+<style>
+/* 계획 058c 결정 1049: 054 · 057 견본의 손 — 220×390 틀, 선 5.2, 층을 뒤에서 앞으로 — 으로 길드장의 아들 마테오를 그렸다(새 사람 — 넣는 그림은 이 스케치 하나).
+   스물 안팎의 마른 청년: 좁고 축 처진 어깨, 긴 목, 한쪽으로 넘긴 밝은 밤빛 머리, 선 깃의 짧은 겉옷(바랜 쪽빛)과 가슴의 길드 문장(놋쇠 방패 배지).
+   두 손으로 가슴 앞에 쥔 리본 타래 — 멧돼지의 리본과 같은 크림 #E6DCC0 / #CFC4A6(빨갛지 않다), 풀린 끝 한 가닥이 아래로 늘어진다.
+   표정은 새 줄 "난처"(안쪽 끝이 들린 짧은 막대 둘 — 화난 V자의 반대 · 점 · 한쪽 끝이 처진 다문 짧은 선).
+   목깃의 아마 천은 두지 않았다 — 크림 리본과 채널 차 12라 재는 자의 부류가 섞인다. 밝은 것은 리본 하나다.
+   인자: ?key=1(재기의 부류 확인: 칠마다 한 색, 선은 그대로) */
+:root {
+  --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2;
+  --c-skin: #EBC49F; --c-skin-sh: #C98E66;
+  --mt-hair: #8A6440; --mt-coat: #7E86B4; --mt-coat-sh: #666D95; --mt-ribbon: #E6DCC0; --mt-ribbon-sh: #CFC4A6; --mt-badge: #B08D45;
+  --in-bg: #D8D8D8;
+}
+.key { --c-skin: #FF00FF; --c-skin-sh: #FF00FF; --mt-hair: #FF8000; --mt-coat: #FF0000; --mt-coat-sh: #FF0000; --mt-ribbon: #0000FF; --mt-ribbon-sh: #0000FF; --mt-badge: #00FF00; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, base) => `<path d="${d}" style="--base: var(${base})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+
+// ---------------------------------------------------------------- 길드장의 아들 마테오(결정 1049): 허리 위, 두 손으로 가슴 앞에 리본 타래를 쥔다 — 장부만 넘기던 손이 몰이꾼으로 떠밀린 난처함.
+// 에밀리오(넓은 어깨 · 수염 · 조끼 · 붉은 천 한 필)와는 좁고 처진 어깨 · 맨 턱 · 밝은 소품으로, 레안드로(머리보다 큰 가발 · 뺨의 손수건)와는 낮은 머리 덩이 · 가슴의 두 손으로 갈린다(판 C0).
+function clientMatteo() {
+  const hairBack = "M62,130 Q56,72 110,68 Q164,72 158,130 L158,152 L62,152 Z";
+  // 짧은 겉옷: 목에서 가파르게 내려가는 좁은 어깨(처진 어깨) — 팔은 몸에 붙는다(닫힌 틈 0, 결정 970)
+  const coat = "M76,246 Q54,258 46,292 Q38,340 42,392 L178,392 Q182,340 174,292 Q166,258 144,246 Q128,238 110,238 Q92,238 76,246 Z";
+  const coatSh = "M146,248 Q166,260 174,292 Q182,340 178,392 L158,392 Q164,340 158,296 Q154,266 140,250 Z";
+  const neck = "M98,200 L122,200 L122,240 L98,240 Z";
+  const collar = "M90,228 L130,228 L134,246 Q110,256 86,246 Z";
+  const earL = "M70,140 Q58,140 58,152 Q58,164 70,164 Z", earR = "M150,140 Q162,140 162,152 Q162,164 150,164 Z";
+  const face = "M66,128 Q66,90 110,90 Q154,90 154,128 L154,166 Q154,208 110,208 Q66,208 66,166 Z";
+  const faceSh = "M144,102 Q154,114 154,130 L154,166 Q154,204 120,208 Q148,184 144,102 Z";
+  const nose = "M108,150 Q102,166 106,171 Q110,174 116,170";
+  // 한쪽으로 넘긴 머리: 보는 쪽 왼쪽의 가르마에서 오른쪽 관자놀이로 비스듬히 내려오는 한 덩이
+  const fringe = "M64,116 Q58,66 110,62 Q164,66 158,118 Q152,122 148,112 Q126,108 100,96 Q90,92 84,86 Q74,92 70,114 Z";
+  const fringeLine = "M84,86 Q98,77 118,75";
+  // 난처: 안쪽 끝이 들린 짧은 막대 둘(바깥이 낮다 — V자의 반대), 점, 한쪽 끝이 처진 다문 짧은 선
+  const brows = `${l("M78,125.5 L101,120", "thick")}${l("M119,120 L140,125", "thick")}`;
+  const mouth = l("M101,190 L116,190 Q121,190 122,195");
+  const faceLines = `${brows}${dot(92, 145, 4.2)}${dot(128, 145, 4.2)}${mouth}`;
+  const sleeveL = "M68,252 Q48,274 46,310 Q46,342 68,352 L90,342 Q74,330 72,310 Q70,282 78,262 Z";
+  const sleeveR = "M152,252 Q172,274 174,310 Q174,342 152,352 L130,342 Q146,330 148,310 Q150,282 142,262 Z";
+  const sleeveRSh = "M162,272 Q172,290 172,310 Q170,338 154,348 L146,342 Q160,328 160,310 Q160,292 154,276 Z";
+  // 길드 문장: 가슴(보는 쪽 오른쪽)의 작은 놋쇠 방패와 가운데의 짙은 점 하나 — 글자 없음
+  const badge = "M120,258 L138,258 L138,269 Q138,278 129,282 Q120,278 120,269 Z";
+  // 리본 타래: 가로로 감은 둥근 뭉치(감긴 결 두 줄), 풀린 끝 한 가닥이 제비꼬리로 아래로. 두 손이 아래 두 모서리를 받쳐 쥔다
+  const skein = "M78,304 Q78,290 92,290 L128,290 Q142,290 142,304 L142,324 Q142,338 128,338 L92,338 Q78,338 78,324 Z";
+  const skeinSh = "M128,290 Q142,290 142,304 L142,324 Q142,338 128,338 L120,338 Q130,314 120,290 Z";
+  const tail = "M102,336 L118,336 Q124,354 118,376 L109,368 L100,376 Q106,354 102,336 Z";
+  const winds = l("M80,303 Q110,312 140,303", "thin") + l("M79,318 Q110,327 141,318", "thin");
+  const handL = "M68,328 Q64,316 74,314 L92,318 Q100,330 94,346 Q82,352 72,344 Z", handR = "M152,328 Q156,316 146,314 L128,318 Q120,330 126,346 Q138,352 148,344 Z";
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(hairBack, "--mt-hair"), l(hairBack))}
+  ${layer(f(coat, "--mt-coat") + f(coatSh, "--mt-coat-sh"), l(coat) + l("M110,254 L110,292", "thin") + l("M110,372 L110,392", "thin"))}
+  ${layer(f(neck, "--c-skin"), l(neck))}
+  ${layer(f(collar, "--mt-coat"), l(collar) + l("M110,230 L110,252", "thin"))}
+  ${layer(f(earL, "--c-skin") + f(earR, "--c-skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "--c-skin") + f(faceSh, "--c-skin-sh"), l(face) + l(nose, "thin"))}
+  ${layer(f(fringe, "--mt-hair"), l(fringe) + l(fringeLine, "thin"))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(badge, "--mt-badge"), l(badge, "thin") + dot(129, 268, 2.6))}
+  ${layer(f(sleeveL, "--mt-coat") + f(sleeveR, "--mt-coat") + f(sleeveRSh, "--mt-coat-sh"), l(sleeveL) + l(sleeveR))}
+  ${layer(f(tail, "--mt-ribbon"), l(tail))}
+  ${layer(f(skein, "--mt-ribbon") + f(skeinSh, "--mt-ribbon-sh"), l(skein) + winds)}
+  ${layer(f(handL, "--c-skin") + f(handR, "--c-skin"), l(handL) + l(handR) + l("M72,326 L90,329 M72,335 L90,338", "thin") + l("M148,326 L130,329 M148,335 L130,338", "thin"))}
+</g>`;
+}
+
+// 생성에 넣는 그림(034의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4).
+function inClient() {
+  return `<rect width="1024" height="1536" fill="var(--in-bg)"/><g class="${KEY ? "key" : ""}" transform="translate(116,90) scale(3.6) translate(-120,-164)">${clientMatteo()}</g>`;
+}
+document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="in-client"><h2>in-client</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${inClient()}</svg></section>`);
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
