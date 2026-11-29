@@ -379,7 +379,9 @@ class Driver extends Node:
 					_fail("스모크가 실제 저장 파일을 바꿈")
 					return
 				print("DAY SMOKE 저장: 꺼짐, 실제 저장 파일 그대로")
-				_succeed()
+				_plan_week2(session)
+			&"w2_title", &"w2_accept", &"w2_first", &"w2_decline", &"w2_settlement", &"w2_closing", &"w2_end":
+				_drive_week2(scene, day)
 
 	## 카운터에서 손님을 맡는다.
 	func _drive_counter_accept(scene: Node, day: DayState) -> void:
@@ -949,6 +951,195 @@ class Driver extends Node:
 			income, day.rules.rent, injuries, medical, int(day.closing_summary()["profit"]), day.money])
 		return true
 
+	# ------------------------------------------------------------ 2주차 다리 (계획 060 작업 3b)
+	# 1 · 2일차에 묶인 셈은 건드리지 않고 하루를 시작할 때 _today_* 를 그날 값으로 다시 센다. 이야기 손님의 닫힘은 이 다리의 목록(_w2_declined_paths)에서 따로 센다(1 · 2일차의 것을 섞지 않는다).
+
+	const SaveStore := preload("res://scripts/save_store.gd")
+	const WEEK2_PATH := "user://bravi_smoke_week2.json"
+	const WEEK2_FLAGS := ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master", "washer_done", "baker_helped"]
+	const WEEK2_FIRST := {8: "spice_armband", 9: "proxy_challenge", 10: "swarm_customs"}
+
+	var _w2_path := ""
+	var _w2_declined_paths: Array[String] = []
+	var _w2_tale_ids: Array[String] = []
+	var _w2_declines := 0
+
+	## 8일차 아침의 임시 저장을 심고 이어 하기 길로 들어선다. counter_final이 끝난 자리에서 부른다.
+	func _plan_week2(session: Node) -> void:
+		for n in [8, 9, 10]:
+			if _schedule == null or _schedule.day_for(n) == null:
+				_fail("2주차 다리: 일정에 %d일차가 없음" % n)
+				return
+		_w2_path = WEEK2_PATH
+		var seed_flags: Array = []
+		seed_flags.append_array(WEEK2_FLAGS)
+		var morning := {"version": DayState.SAVE_VERSION, "day": 8, "money": 999, "owned": [], "reputation": 20, "dice_seed": 7, "flags": seed_flags}
+		if not SaveStore.write(_w2_path, morning):
+			_fail("2주차 다리: 임시 저장을 쓰지 못함")
+			return
+		session.set("save_path", _w2_path)
+		_add(TITLE, &"w2_title")
+		session.call("go_to_title")
+
+	## 임시 저장을 지우고 save_path를 스모크가 처음에 넣은 빈 글로 되돌린다(_finish가 성공 · 실패 어느 쪽에서도 부른다).
+	func _week2_cleanup() -> void:
+		if _w2_path == "":
+			return
+		SaveStore.erase(_w2_path)
+		_w2_path = ""
+		var session := _session()
+		if session != null:
+			session.set("save_path", "")
+
+	func _drive_week2(scene: Node, day: DayState) -> void:
+		var session := _session()
+		match _step["kind"]:
+			&"w2_title":
+				var resume := scene.find_child("Continue", true, false) as Button
+				if resume == null or not resume.text.contains("8") or int(session.call("resume_day")) != 8:
+					_fail("2주차 다리: 처음 화면의 Continue가 없거나 8일차 아침이 아님 ('%s')" % (resume.text if resume != null else "없음"))
+					return
+				print("DAY SMOKE 2주차 처음 화면: %s" % resume.text)
+				_add(COUNTER, &"w2_accept", {"day": 8})
+				_add(DUEL, &"duel", {"bot": false})
+				_add(SETTLEMENT, &"w2_settlement")
+				_press_or_fail(scene, "Continue")
+			&"w2_accept", &"w2_first":
+				if not _w2_check_first(day):
+					return
+				if _step["kind"] == &"w2_first":
+					if not _check_injury_notes(scene, day) or not _check_tale_note(scene, day):
+						return
+					_press_or_fail(scene, "Quit")
+				else:
+					_drive_counter_accept(scene, day)
+			&"w2_decline":
+				if day == null or day.index >= day.data.commissions.size():
+					_fail("2주차 다리: 돌려보내는 카운터에 하루나 손님이 없음")
+					return
+				# 돌려보내면 index가 넘어가므로 누르기 전에 이야기를 잡아 둔다.
+				var tale: TaleData = null
+				if _tale_back_day(day) != 0:
+					tale = TaleLine.find(_schedule.tales, day.data.commissions[day.index])
+				var path := day.data.commissions[day.index].resource_path
+				_drive_counter_decline(scene, day)
+				if _done or tale == null:
+					return
+				_w2_declined_paths.append(path)
+				_w2_tale_ids.append(String(tale.id))
+				_tale_declines[String(tale.id)] = int(_tale_declines.get(String(tale.id), 0)) + 1
+			&"w2_settlement":
+				if not _account_settlement(scene, day):
+					return
+				if (scene.find_child("ReputationLine", true, false) != null) != day.has_reputation():
+					_fail("2주차 다리: 정산의 ReputationLine 유무가 평판의 유무와 다름")
+					return
+				_money_mark = day.money
+				_w2_declines = (_today_guests - _today_pos) if day.has_next_commission() else 0
+				for _i in _w2_declines:
+					_add(COUNTER, &"w2_decline")
+				_add(CLOSING, &"w2_closing", {"day": _today_day})
+				_press_or_fail(scene, "Proceed")
+			&"w2_closing":
+				_w2_drive_closing(scene, day)
+			&"w2_end":
+				SaveStore.erase(_w2_path)
+				if SaveStore.exists(_w2_path):
+					_fail("2주차 다리: 임시 저장이 지워지지 않음")
+					return
+				_week2_cleanup()
+				if String(session.get("save_path")) != "" or _file_text(_real_save_path) != _real_save_before:
+					_fail("2주차 다리: 저장 경로가 비지 않았거나 실제 저장 파일이 바뀜")
+					return
+				print("DAY SMOKE 2주차 저장: 임시 저장을 지움, 실제 저장 파일 그대로")
+				_succeed()
+
+	## 2주차 하루의 첫 카운터: 날, 줄(일정에서 플래그와 돌려보낸 이야기를 뺀 것), 첫 손님, 손님 수. 하루의 셈을 그날 값으로 다시 센다.
+	func _w2_check_first(day: DayState) -> bool:
+		var n: int = _step["day"]
+		if day == null or day.day_number != n or day.phase != DayState.Phase.COUNTER or day.index != 0 or not day.owned.is_empty():
+			_fail("2주차 다리: %d일차 첫 카운터가 아님 (날 %s)" % [n, str(day.day_number) if day != null else "없음"])
+			return false
+		var want_line := _day_for(n).for_flags(day.flags)
+		if not _same_line_minus(day.data, want_line, _w2_declined_paths):
+			_fail("2주차 다리: %d일차 줄이 일정에서 플래그와 돌려보낸 이야기를 뺀 것이 아님" % n)
+			return false
+		var first := day.data.commissions[0].resource_path.get_file().get_basename()
+		if first != WEEK2_FIRST[n]:
+			_fail("2주차 다리: %d일차 첫 손님 %s (기대 %s)" % [n, first, WEEK2_FIRST[n]])
+			return false
+		_today_day = n
+		_today_guests = _guests_on(want_line, day.reputation, _rules.duels_per_day)
+		_today_left = _rules.duels_per_day
+		_today_lost = 0
+		_today_pos = 0
+		_today_injuries = 0
+		_ward_left = 0
+		_wards_used = 0
+		_w2_tale_ids = []
+		_w2_declines = 0
+		if day.commission_count() != _today_guests:
+			_fail("2주차 다리: %d일차 손님 %d (따로 센 값 %d)" % [n, day.commission_count(), _today_guests])
+			return false
+		print("DAY SMOKE 2주차 %d일차: 첫 손님 %s · 손님 %d" % [n, first, _today_guests])
+		return true
+
+	## 2주차 폐점: 요약과 돈, 닫힌 이야기의 표시, 임시 저장의 다음 날을 견주고 다음 날을 연다. 10일차는 첫 카운터까지만 간다.
+	func _w2_drive_closing(scene: Node, day: DayState) -> void:
+		var n: int = _step["day"]
+		if day == null or day.phase != DayState.Phase.CLOSING:
+			_fail("2주차 다리: 폐점 씬인데 단계가 폐점이 아님")
+			return
+		var summary := day.closing_summary()
+		var declined: Array = summary.get("declined", [])
+		if summary.get("duels") != 1 or declined.size() != _w2_declines or summary.get("missed") != _today_guests - 1 - _w2_declines \
+				or int(summary.get("duels_lost", -1)) != _today_lost:
+			_fail("2주차 다리: %d일차 폐점의 요약이 다름: 결투 %s, 돌려보낸 %d (기대 %d), 못 만난 %s, 잃은 결투 %s (따로 센 값 %d)" % [n,
+				str(summary.get("duels")), declined.size(), _w2_declines, str(summary.get("missed")), str(summary.get("duels_lost")), _today_lost])
+			return
+		var medical := 0
+		for result in day.results:
+			medical += int(result["medical_fee"])
+		if summary.get("money_before") != _money_mark or day.money != _money_mark - _rules.rent - medical:
+			_fail("2주차 다리: %d일차 폐점 뒤 소지금 %d (기대 %d)" % [n, day.money, _money_mark - _rules.rent - medical])
+			return
+		for tale_id in _w2_tale_ids:
+			var later := false
+			for flag in day.flags:
+				if flag.begins_with("tale_later.%s." % tale_id):
+					later = true
+			if not day.flags.has("tale_closed.%s" % tale_id) and not later:
+				_fail("2주차 다리: 돌려보낸 이야기 %s 에 닫힘 · 다음에 올 표시가 없음" % tale_id)
+				return
+		var waiting_tales := _tales_waiting_count(day)
+		var return_line := scene.find_child("ReturnLine", true, false) as Label
+		if int(summary.get("tales_waiting", -1)) != waiting_tales or (return_line != null) != (waiting_tales > 0):
+			_fail("2주차 다리: %d일차 폐점의 다시 올 손님 요약 %s (따로 센 값 %d)" % [n, str(summary.get("tales_waiting")), waiting_tales])
+			return
+		var saved_day := int(SaveStore.read(_w2_path).get("day", 0))
+		if saved_day != n + 1:
+			_fail("2주차 다리: %d일차 폐점 뒤 임시 저장의 날 %d (기대 %d)" % [n, saved_day, n + 1])
+			return
+		print("DAY SMOKE 2주차 %d일차 폐점: 결투 %d, 돌려보낸 손님 %d, 이야기 닫힘 %d, 소지금 %d, 저장의 날 %d" % [
+			n, summary["duels"], declined.size(), _w2_tale_ids.size(), day.money, saved_day])
+		if n + 1 >= 10:
+			_add(COUNTER, &"w2_first", {"day": 10})
+			_add(TITLE, &"w2_end")
+		else:
+			_add(COUNTER, &"w2_accept", {"day": n + 1})
+			_add(DUEL, &"duel", {"bot": false})
+			_add(SETTLEMENT, &"w2_settlement")
+		if _visible_button(scene, "Proceed") != null:
+			_press_visible_or_fail(scene, "Proceed")
+			return
+		_press_visible_or_fail(scene, "ToShop")
+		if _done:
+			return
+		if int(scene.get("page")) != Closing.Page.SHOP:
+			_fail("2주차 다리: ToShop을 눌렀는데 가게 쪽이 아님")
+			return
+		_press_visible_or_fail(scene, "Proceed")
+
 	func _send_key(key: Key) -> void:
 		for pressed in [true, false]:
 			var ev := InputEventKey.new()
@@ -975,5 +1166,6 @@ class Driver extends Node:
 
 	func _finish(code: int) -> void:
 		_done = true
+		_week2_cleanup()
 		_exit_code = code
 		_quit_at_msec = Time.get_ticks_msec() + QUIT_DELAY_MSEC
