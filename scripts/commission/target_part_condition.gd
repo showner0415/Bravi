@@ -11,6 +11,8 @@ extends CommissionCondition
 @export var graze_penalty := 10
 ## 다른 부위에 유효타가 들어갈 때마다 깎이는 점수.
 @export var hit_penalty := 30
+## 비면 부위의 이름 그대로. 의뢰가 지정 부위를 다르게 부를 때 쓴다(몰이의 "리본", 결정 1440).
+@export var target_label := ""
 
 
 func describe() -> String:
@@ -49,8 +51,14 @@ func explain(record: DuelRecord) -> Array[String]:
 	return lines
 
 
+## 의뢰가 덮어쓴 이름. 지정 부위가 아니거나 칸이 비면 ""(결투 화면이 같은 규칙을 쓴다, 결정 1446).
+func label_for(part: int) -> String:
+	return target_label if part == target_part and target_label != "" else ""
+
+
 func _target_name() -> String:
-	return DuelTypes.PART_NAMES[target_part]
+	var label := label_for(target_part)
+	return label if label != "" else DuelTypes.PART_NAMES[target_part]
 
 
 static func _ro(word: String) -> String:

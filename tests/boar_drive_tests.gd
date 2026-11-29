@@ -31,6 +31,8 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T186", "name": "몰이 의뢰의 데이터: 표의 칸, 글의 갈림, 하루 밖, 이 판의 9칸", "fn": t186_data},
 		{"id": "T187", "name": "몰이의 판(봇): 리본으로 끝내면 100 · 몸통으로 끝내면 감점 · 스침은 채점 밖 · 맞받는 손의 대조", "fn": t187_duels},
+		{"id": "T227", "name": "조건 글의 부위 이름을 의뢰가 덮어쓴다(몰이의 리본)", "fn": t227_condition_label},
+		{"id": "T228", "name": "몰이의 결투 화면은 '리본'만 쓴다, 다른 판은 그대로", "fn": t228_duel_hud_label},
 	]
 
 
@@ -338,3 +340,219 @@ func _check_contrast(errs: Array[String], c: Commission) -> void:
 		held += _cells_cut(_play(c, _cfg(false, null, _mid_counter), seed_value, CONTRAST_TIME))
 	print("  INFO T187 ④ 깎은 자세 칸의 합: 맞받는 봇 %d · 맞받지 않는 봇 %d" % [met, held])
 	_expect(errs, met > held, "[④] 맞받는 봇이 깎은 자세 %d가 맞받지 않는 봇 %d보다 많지 않다" % [met, held])
+
+
+
+# ================================================================ T227 조건 글
+
+const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
+const DUEL_PATH := "res://scenes/duel/duel.tscn"
+const Plain := preload("res://tests/plain_opponent.gd")
+
+const HAT_TEXT := "모자로 끝내기 — 유효타만 본다. 모자에 유효타 한 번. 스침은 어디든 괜찮고, 다른 곳의 유효타는 감점."
+const RIBBON_TEXT := "리본으로 끝내기 — 유효타만 본다. 리본에 유효타 한 번. 스침은 어디든 괜찮고, 다른 곳의 유효타는 감점."
+const LEG_TEXT := "다리만 — 스침도 본다. 다리에 유효타 한 번. 다른 곳은 스치기만 해도 감점."
+
+
+## 조건 하나의 새 자원(로드한 원본은 고치지 않는다 — 캐시가 뒤 테스트를 오염시킨다).
+func _cond(part: int, graze_penalty: int, label: String) -> TargetPartCondition:
+	var c := TargetPartCondition.new()
+	c.target_part = part
+	c.graze_penalty = graze_penalty
+	c.target_label = label
+	return c
+
+
+## 몰이 의뢰의 사본: 조건을 따로 복사해(duplicate는 얕아서 조건을 원본과 나눈다) 칸을 정한다.
+func _drive_copy(label: String) -> Commission:
+	var copy := _drive().duplicate() as Commission
+	var conds: Array[CommissionCondition] = []
+	for condition in _drive().conditions:
+		var own := condition.duplicate() as CommissionCondition
+		if own is TargetPartCondition:
+			(own as TargetPartCondition).target_label = label
+		conds.append(own)
+	copy.conditions = conds
+	return copy
+
+
+func _ev(part: int, result: int, extra := {}) -> Dictionary:
+	var ev := {
+		"type": DuelRecord.ATTACK, "part": part, "result": result, "direction": DT.Direction.CENTER,
+		"height": DT.Height.HIGH, "distance": DT.Distance.ENGAGED, "pressed_distance": DT.Distance.ENGAGED,
+		"opponent_posture": 3, "opponent_state": 0, "rash": false, "posture_gain": 0,
+		"cells": 1, "dodged": false, "lunge": false,
+	}
+	ev.merge(extra, true)
+	return ev
+
+
+func _record(events: Array) -> DuelRecord:
+	var record := DuelRecord.new()
+	for ev: Dictionary in events:
+		record.add(ev)
+	return record
+
+
+func t227_condition_label() -> String:
+	var errs: Array[String] = []
+	var G := DT.AttackResult.GRAZE
+	var H := DT.AttackResult.HIT
+	# ① 칸이 빈 조건: 지금과 글자까지 같다.
+	var blank_hat := _cond(DT.Part.HAT, 0, "")
+	var blank_leg := _cond(DT.Part.LEGS, 10, "")
+	_expect(errs, blank_hat.describe() == HAT_TEXT, "[①] 모자 · 유효타만의 describe가 달라졌다: %s" % blank_hat.describe())
+	_expect(errs, blank_leg.describe() == LEG_TEXT, "[①] 다리 · 스침도의 describe가 달라졌다: %s" % blank_leg.describe())
+	_expect(errs, blank_hat.check_end(_record([_ev(DT.Part.HAT, H)])) == "모자에 유효타", "[①] 모자 유효타 기록의 check_end가 달라졌다")
+	for part in DT.PART_NAMES.size():
+		_expect(errs, blank_hat.label_for(part) == "", "[①] 칸이 빈데 label_for(%d)가 비지 않았다" % part)
+	# ② "리본" 사본.
+	var ribbon := _cond(DT.Part.HAT, 0, "리본")
+	_expect(errs, ribbon.describe() == RIBBON_TEXT, "[②] describe: %s" % ribbon.describe())
+	var end_text := ribbon.check_end(_record([_ev(DT.Part.HAT, H)]))
+	_expect(errs, end_text == "리본에 유효타", "[②] check_end: %s" % end_text)
+	var made := _record([_ev(DT.Part.HAT, H)])
+	var missed := _record([_ev(DT.Part.TORSO, G)])
+	for rec: DuelRecord in [made, missed]:
+		var lines := ribbon.explain(rec)
+		_expect(errs, not lines.is_empty(), "[②] explain이 비었다")
+		for line in lines:
+			_expect(errs, not line.contains("모자"), "[②] explain에 '모자'가 있다: %s" % line)
+	_expect(errs, ribbon.explain(made)[0] == "리본에 유효타 — 100점에서 시작", "[②] 넣음 줄: %s" % ribbon.explain(made)[0])
+	_expect(errs, ribbon.explain(missed)[0] == "리본에 유효타를 넣지 못했다 — 0점", "[②] 못 넣음 줄: %s" % ribbon.explain(missed)[0])
+	var ribbon_graze := _cond(DT.Part.HAT, 10, "리본")
+	_expect(errs, ribbon_graze.describe().begins_with("리본만 — "), "[②] 스침도 갈래: %s" % ribbon_graze.describe())
+	_expect(errs, ribbon.label_for(DT.Part.HAT) == "리본", "[②] label_for(모자)")
+	_expect(errs, ribbon.label_for(DT.Part.TORSO) == "", "[②] label_for(몸통)")
+	# ③ 판정은 그대로다.
+	var records: Array[DuelRecord] = [
+		_record([_ev(DT.Part.HAT, H)]),
+		_record([_ev(DT.Part.TORSO, H), _ev(DT.Part.HAT, H)]),
+		_record([_ev(DT.Part.HAT, G), _ev(DT.Part.LEGS, G)]),
+		_record([]),
+		_record([_ev(DT.Part.TORSO, G), _ev(DT.Part.LEGS, G), _ev(DT.Part.HEAD, G), _ev(DT.Part.HAT, H)]),
+		_record([_ev(DT.Part.TORSO, G), _ev(DT.Part.LEGS, G)]),
+	]
+	var gray := _cond(DT.Part.HAT, 10, "")
+	var gray_ribbon := _cond(DT.Part.HAT, 10, "리본")
+	for i in records.size():
+		var rec := records[i]
+		_expect(errs, blank_hat.evaluate(rec) == ribbon.evaluate(rec), "[③ 기록 %d] evaluate가 갈린다" % i)
+		_expect(errs, (blank_hat.check_end(rec) == "") == (ribbon.check_end(rec) == ""), "[③ 기록 %d] check_end의 빔/참이 갈린다" % i)
+		_expect(errs, gray.evaluate(rec) == gray_ribbon.evaluate(rec), "[③ 기록 %d] 스침도 evaluate가 갈린다" % i)
+	# ④ 데이터. 수는 나무에서 센다.
+	var labelled: Array[String] = []
+	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		for condition in commission.conditions:
+			if condition is TargetPartCondition and (condition as TargetPartCondition).target_label != "":
+				labelled.append(commission.resource_path.get_file())
+	_expect(errs, labelled == ["boar_drive.tres"] as Array[String], "[④] target_label이 빈 것이 아닌 의뢰가 %s (기대 boar_drive.tres 하나)" % str(labelled))
+	var drive_cond := _drive().conditions[0] as TargetPartCondition
+	_expect(errs, drive_cond != null and drive_cond.target_part == DT.Part.HAT and drive_cond.target_label == "리본", "[④] 몰이 조건이 모자 · '리본'이 아니다")
+	return _ok(errs)
+
+
+# ================================================================ T228 결투 화면
+
+func _spawn(commission: Commission) -> Node:
+	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	if commission != null:
+		var pinned := commission.duplicate() as Commission
+		pinned.opponent = Plain.of(commission.opponent)
+		duel.set("commission", pinned)
+	else:
+		duel.set("practice_opponent", Plain.of(load(BOAR_PATH) as OpponentData))
+	duel.set("mouse_aim_enabled", false)
+	duel.set("rng_seed", 1)
+	_tree.root.add_child(duel)
+	return duel
+
+
+func _aim_label(duel: Node) -> Label:
+	return duel.get_node("HUD").get("_aim_label") as Label
+
+
+## 그 조준으로 한 프레임 흘린 뒤의 조준 글자.
+func _aim_text(duel: Node, direction: int, height: int) -> String:
+	var core: DuelCore = duel.get("core")
+	core.set_aim(direction, height)
+	duel.call("advance", DELTA)
+	return _aim_label(duel).text
+
+
+## 모자를 노리는 칸(없으면 [-1, -1]).
+func _hat_cell(duel: Node) -> Array[int]:
+	var core: DuelCore = duel.get("core")
+	for direction in 3:
+		for height in 3:
+			core.set_aim(direction, height)
+			if core.current_aim_part() == DT.Part.HAT:
+				return [direction, height]
+	return [-1, -1]
+
+
+func _describe_all(duel: Node) -> Array[String]:
+	var G := DT.AttackResult.GRAZE
+	var out: Array[String] = []
+	var evs: Array[Dictionary] = [
+		_ev(DT.Part.HAT, G),
+		_ev(DT.Part.HAT, G, {"cells": 2}),
+		_ev(DT.Part.HAT, DT.AttackResult.HIT),
+		_ev(DT.Part.HAT, DT.AttackResult.BLOCKED),
+		_ev(DT.Part.HAT, G, {"lunge": true}),
+	]
+	for ev in evs:
+		out.append(str(duel.get_node("HUD").call("_describe", ev)))
+	return out
+
+
+func t228_duel_hud_label() -> String:
+	var errs: Array[String] = []
+	var drive := _drive()
+	var feather := load(FEATHER_PATH) as Commission
+	# ① part_name의 갈래.
+	_expect(errs, DuelHud.part_name(drive, DT.Part.HAT) == "리본", "[①] 몰이의 모자가 '리본'이 아니다")
+	for part in [DT.Part.HEAD, DT.Part.TORSO, DT.Part.LEGS]:
+		_expect(errs, DuelHud.part_name(drive, part) == DT.PART_NAMES[part], "[①] 몰이의 부위 %d가 그대로가 아니다" % part)
+	_expect(errs, DuelHud.part_name(feather, DT.Part.HAT) == "모자", "[①] 깃털 자르기의 모자가 '모자'가 아니다")
+	_expect(errs, DuelHud.part_name(null, DT.Part.HAT) == "모자", "[①] 의뢰가 없을 때 모자가 '모자'가 아니다")
+	# ② 몰이 판의 조준 글.
+	var boar_duel := _spawn(drive)
+	var cell := _hat_cell(boar_duel)
+	_expect(errs, cell[0] >= 0, "[②] 몰이 판에 모자 칸이 없다")
+	if cell[0] >= 0:
+		var text := _aim_text(boar_duel, cell[0], cell[1])
+		_expect(errs, text.contains("→ 리본") and not text.contains("모자"), "[②] 몰이 판의 모자 칸 조준 글: %s" % text)
+	var feather_duel := _spawn(feather)
+	var feather_cell := _hat_cell(feather_duel)
+	_expect(errs, feather_cell[0] >= 0, "[②] 깃털 판에 모자 칸이 없다")
+	if feather_cell[0] >= 0:
+		var text := _aim_text(feather_duel, feather_cell[0], feather_cell[1])
+		_expect(errs, text.contains("→ 모자") and not text.contains("리본"), "[②] 깃털 판의 모자 칸 조준 글: %s" % text)
+	var free_duel := _spawn(null)
+	var free_core: DuelCore = free_duel.get("core")
+	var free_text := _aim_text(free_duel, DT.Direction.CENTER, DT.Height.HIGH)
+	_expect(errs, free_text.contains("→ " + DT.PART_NAMES[free_core.current_aim_part()]) and not free_text.contains("리본"), "[②] 자유 결투의 조준 글: %s" % free_text)
+	# ③ 칸을 비운 사본의 판과 자리 · 줄 수가 같다.
+	var blank_duel := _spawn(_drive_copy(""))
+	if cell[0] >= 0:
+		var blank_text := _aim_text(blank_duel, cell[0], cell[1])
+		_expect(errs, blank_text.contains("→ 모자"), "[③] 칸이 빈 사본의 조준 글에 '모자'가 없다: %s" % blank_text)
+		var panel_a: float = (boar_duel.get_node("HUD").get("_aim_panel") as Panel).offset_top
+		var panel_b: float = (blank_duel.get_node("HUD").get("_aim_panel") as Panel).offset_top
+		_expect(errs, is_equal_approx(panel_a, panel_b), "[③] 조준 패널 offset_top %s / %s" % [panel_a, panel_b])
+		var lines_a := _aim_label(boar_duel).get_line_count()
+		var lines_b := _aim_label(blank_duel).get_line_count()
+		_expect(errs, lines_a == lines_b, "[③] 조준 글의 줄 수 %d / %d" % [lines_a, lines_b])
+	# ④ 기록 줄.
+	var ribbon_lines := _describe_all(boar_duel)
+	var hat_lines := _describe_all(feather_duel)
+	for i in ribbon_lines.size():
+		_expect(errs, ribbon_lines[i].contains("리본") and not ribbon_lines[i].contains("모자"), "[④ %d] 몰이 판의 기록 줄: %s" % [i, ribbon_lines[i]])
+		_expect(errs, hat_lines[i].contains("모자"), "[④ %d] 깃털 판의 기록 줄: %s" % [i, hat_lines[i]])
+		_expect(errs, ribbon_lines[i].replace("리본", "모자") == hat_lines[i], "[④ %d] 낱말을 빼도 다르다: %s / %s" % [i, ribbon_lines[i], hat_lines[i]])
+	boar_duel.free()
+	feather_duel.free()
+	free_duel.free()
+	blank_duel.free()
+	return _ok(errs)

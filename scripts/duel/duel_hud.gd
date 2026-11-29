@@ -256,6 +256,17 @@ static func heavy_parts(opponent: OpponentData, has_hat := false) -> Dictionary:
 	return out
 
 
+## 그 판의 의뢰가 부위를 다르게 부르면 그 이름(조건 글과 같은 이름 — 결정 1446).
+static func part_name(commission: Commission, part: int) -> String:
+	if commission != null:
+		for condition in commission.conditions:
+			if condition is TargetPartCondition:
+				var label: String = (condition as TargetPartCondition).label_for(part)
+				if label != "":
+					return label
+	return DT.PART_NAMES[part]
+
+
 ## 필사본 게이지의 색(바이블 6절, 결정 317).
 const INK := Color("3B2A1E")
 const PARCHMENT := Color("E9D8B4")
@@ -663,7 +674,7 @@ func refresh(core: DuelCore) -> void:
 	var lunge := core.is_lunge_now()
 	var part := core.current_aim_part()
 	var aim := "조준: %s · %s → %s" % [
-		"런지" if lunge else DT.DIRECTION_NAMES[core.aim_direction], DT.HEIGHT_NAMES[core.aim_height], DT.PART_NAMES[part]]
+		"런지" if lunge else DT.DIRECTION_NAMES[core.aim_direction], DT.HEIGHT_NAMES[core.aim_height], part_name(_commission, part)]
 	# 스치면 2칸 이상 깎이는 부위는 칸 수를 붙인다.
 	var aim_cells := opp.graze_cells(part)
 	if aim_cells >= 2:
@@ -814,7 +825,7 @@ func _describe(ev: Dictionary) -> String:
 				DT.StrikeResult.HIT:
 					return "유효타를 맞음! (%s)" % _hit_reason(ev)
 		DuelRecord.ATTACK:
-			var part: String = DT.PART_NAMES[ev["part"]]
+			var part: String = part_name(_commission, ev["part"])
 			match ev["result"]:
 				DT.AttackResult.WHIFF:
 					return "헛침 (멀리)"
