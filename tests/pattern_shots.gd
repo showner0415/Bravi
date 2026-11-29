@@ -20,6 +20,9 @@ const SETTLE_MSEC := 250
 const HIT_AFTER := 0.1
 ## 판정 뒤 이만큼 더 흘려 받아넘김 자리의 글을 찍는다.
 const HIT_SETTLE := 0.1
+## -open 장: 막기를 쥐고 따라가는 상한과, 가림 빈틈이 선 뒤 찍기까지 더 흘리는 시간(결정 1444).
+const OPEN_LIMIT := 6.0
+const OPEN_SETTLE := 0.15
 
 var _shots_dir := ""
 var _commission_path := ""
@@ -123,6 +126,12 @@ func _ready() -> void:
 								"name": shot_name + "-hit", "opponent": opponent, "line": lines[l],
 								"distance": distance, "mode": "hit",
 							})
+					# 송곳 가림의 길에만 더하는 장(결정 1444): 교전에서 빈틈이 열려 가림이 선 뒤.
+					if not lines[l].cover_columns.is_empty() and distance == DT.Distance.ENGAGE:
+						_plan.append({
+							"name": shot_name + "-open", "opponent": opponent, "line": lines[l],
+							"distance": distance, "mode": "open",
+						})
 			p += 1
 	# 여분의 공격은 trials[0]에 거는 장이라 --only와는 뜻이 맞지 않아 뺀다.
 	for atk in (Select.load_spare_attacks() if _only == "" else []):
@@ -174,6 +183,7 @@ func _process(_delta: float) -> void:
 		_report_labels(shot_name)
 		_report_hints(shot_name)
 		_report_meet(shot_name)
+		_report_cover(shot_name)
 		if _shots_dir != "":
 			get_viewport().get_texture().get_image().save_png(_shots_dir.path_join(shot_name + ".png"))
 		_shot_count += 1
@@ -189,7 +199,11 @@ func _pose(item: Dictionary) -> String:
 	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
 	weapon.close_bind_time = 0.0
 	_node = (load(Session.DUEL_PATH) as PackedScene).instantiate()
-	var drilled := (item["opponent"] as OpponentData).drill(solo)
+	var source_opponent: OpponentData = item["opponent"]
+	if item.get("mode", "") == "open":
+		# 빈틈이 확률로 안 열리면 장이 안 서므로 사본의 확률만 1로 한다(상대 데이터는 그대로).
+		source_opponent = source_opponent.with_opening(1.0)
+	var drilled := source_opponent.drill(solo)
 	if _commission_path != "":
 		# 의뢰의 HUD와 모자가 뜬 채 찍는다. 읽어 온 의뢰는 고치지 않고 사본에 상대만 바꾼다(결정 433).
 		var copy := (load(_commission_path) as Commission).duplicate() as Commission
@@ -220,7 +234,7 @@ func _pose(item: Dictionary) -> String:
 	var mode: String = item.get("mode", "")
 	_meet_cell = core.meet_cell()
 	# 맞받음의 -early · -hit 장은 막기를 쥐지 않는다(막기 대신 찌름의 틀과 노란 테두리만 본다).
-	var guarded := distance == DT.Distance.ENGAGE and mode == ""
+	var guarded := distance == DT.Distance.ENGAGE and (mode == "" or mode == "open")
 	if guarded:
 		core.set_aim(core.brain.current_attack.direction, height if height >= 0 else DT.Height.MID)
 		core.set_guard(true)
@@ -246,10 +260,22 @@ func _pose(item: Dictionary) -> String:
 			core.tick(DELTA)
 		_node.set("_display_time", core.time)
 		_node.call("_update_views", 0.0)
+	elif mode == "open":
+		# 판정 뒤에는 setup을 다시 부르지 않는다(-hit과 같다). 막기를 쥔 채 걸음마다 지금 타격의 칸을 따라간다.
+		var limit := core.time + OPEN_LIMIT
+		while core.time < limit and not core.ended and not core.spike_live():
+			var strike_height := core.brain.current_height()
+			core.set_aim(core.brain.current_attack.direction, strike_height if strike_height >= 0 else DT.Height.MID)
+			core.tick(DELTA)
+		var settle_until := core.time + OPEN_SETTLE
+		while core.time < settle_until and not core.ended:
+			core.tick(DELTA)
+		_node.set("_display_time", core.time)
+		_node.call("_update_views", 0.0)
 	return "%s · %s · 높이 %s · %s%s%s" % [
 		(item["opponent"] as OpponentData).display_name, solo.attack_name, str(core.brain.strike_heights),
 		DT.DISTANCE_NAMES[core.distance], " · 첫 칸을 막음" if guarded else "",
-		" · 창 앞" if mode == "early" else (" · 맞받은 뒤" if mode == "hit" else "")]
+		" · 창 앞" if mode == "early" else (" · 맞받은 뒤" if mode == "hit" else (" · 가림 빈틈" if mode == "open" else ""))]
 
 
 ## 번호 고리의 네모가 HUD의 판의 네모와 겹치는 넓이.
@@ -375,3 +401,16 @@ func _report_meet(shot: String) -> void:
 	var marks := MeetMarks.meet_marks_of(_node.get("core") as DuelCore)
 	var status := "none" if marks.is_empty() else ("live" if marks["live"] else "early")
 	print("meet,%s,%d,%d,%s" % [shot, _meet_cell.x, _meet_cell.y, status])
+
+
+## 송곳 가림의 길의 장마다 한 줄: 가린 줄(방향 번호를 +로 잇는다 — 칸 구분자와 안 부딪히게)과 표지의 상태(tell 점선 / live 실선 / none 없음). 러너는 마지막 칸으로 판정한다(계획 062 결정 1444).
+func _report_cover(shot: String) -> void:
+	var line := _plan[_i]["line"] as AttackData
+	if line.cover_columns.is_empty():
+		return
+	var marks := CoverMarks.cover_marks_of(_node.get("core") as DuelCore)
+	var status := "none" if marks.is_empty() else ("live" if marks["live"] else "tell")
+	var joined: PackedStringArray = []
+	for column: int in line.cover_columns:
+		joined.append(str(column))
+	print("cover,%s,%s,%s" % [shot, "+".join(joined), status])

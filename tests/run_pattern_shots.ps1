@@ -15,6 +15,7 @@
 # Prints "shot," lines (what was posed) and "overlap," lines (a numbered ring over a HUD panel or label).
 # Also prints "view," (opponent view y and scale per shot) and "label," (ring vs state label overlap) lines: recorded numbers, never judged.
 # Routes with a meet window (plan 058b) also get "-early" and "-hit" shots and "meet," lines; the runner judges the state each line reports.
+# Routes with cover columns (plan 062) also get an "-open" shot (the cover recovery, engage only) and "cover," lines; the runner judges the last column.
 # Judges the run: exit code 0, one "PATTERN SHOTS OK <n>" line, no ERROR lines, no hint overlaps, no wrong meet states. Overlaps are reported, not judged.
 param(
 	[switch]$SkipImport,
@@ -83,6 +84,17 @@ $badMeets = @($meets | Where-Object {
 	elseif ($shot -match '-far$') { $false }
 	else { $state -ne 'live' }
 })
+# cover, lines (plan 062 decision 1444): cover,<shot>,<columns joined by +>,<tell|live|none>. The last column is judged:
+# an -open shot must read live, an engage/close shot tell. Far shots are not judged.
+$covers = @($out | Where-Object { $_ -match '^cover,' })
+$badCovers = @($covers | Where-Object {
+	$cols = $_ -split ','
+	$shot = $cols[1] -replace '@[A-Za-z0-9_]+$', ''
+	$state = $cols[-1]
+	if ($shot -match '-open$') { $state -ne 'live' }
+	elseif ($shot -match '-far$') { $false }
+	else { $state -ne 'tell' }
+})
 
 $reasons = @()
 if ($runExit -ne 0) { $reasons += "exit code $runExit" }
@@ -90,6 +102,7 @@ if ($ok.Count -ne 1) { $reasons += 'no "PATTERN SHOTS OK" line' }
 if ($errors.Count -gt 0) { $reasons += "error lines $($errors.Count)" }
 if ($badHints.Count -gt 0) { $reasons += "hint overlap lines $($badHints.Count)" }
 if ($badMeets.Count -gt 0) { $reasons += "meet state lines $($badMeets.Count)" }
+if ($badCovers.Count -gt 0) { $reasons += "cover state lines $($badCovers.Count)" }
 
 Write-Output ''
 if ($reasons.Count -eq 0) {
