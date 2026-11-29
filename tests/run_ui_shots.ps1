@@ -3,8 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui"
 #   powershell -ExecutionPolicy Bypass -File tests/run_ui_shots.ps1 -Shots "$env:TEMP\bravi-033-ui-1600" -Resolution 1600x900
 #
-# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots, plan 058c one boar-drive counter shot, plan R03d added five closing shots: result-new, shop-locked, result-done, shop-done, shop-six) (73 shots in all).
-# Judges the run: exit code 0, one "UI SHOTS OK 73" line, no ERROR lines, 73 "size," lines all equal to the
+# Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots, plan 058c one boar-drive counter shot, plan R03d added five closing shots: result-new, shop-locked, result-done, shop-done, shop-six, plan R03b added six tale shots: counter-tale-first, closing-tale-waiting, counter-tale-return, counter-tale-putoff, counter-tale-lastday, closing-tale-full) (79 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 79" line, no ERROR lines, 79 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
@@ -26,7 +26,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 73
+$count = 79
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -138,6 +138,18 @@ if (-not $Resolution) {
 		if ([int]$shp[2] -gt 584) { $reasons += "$($rule.name) shop panel bottom $($shp[2]) (limit 584)" }
 		if ([int]$shp[3] -ne $rule.buttons) { $reasons += "$($rule.name) buy buttons $($shp[3]), not $($rule.buttons)" }
 		if ([int]$shp[4] -lt $rule.minOff) { $reasons += "$($rule.name) disabled buy buttons $($shp[4]) (need >= $($rule.minOff))" }
+	}
+}
+
+# Plan R03b task 5: "book,<shot>,<text bottom y>,<book panel bottom y>" for closing-tale-full (exactly one line). In the longest closing (three results, a declined guest,
+# missed guests, returning guests) every label of the book panel stays above the panel bottom, and the panel has not grown past its set place (BOOK_RECT bottom 584). Not judged with -Resolution.
+if (-not $Resolution) {
+	$bookLine = @($out | Where-Object { $_ -match '^book,closing-tale-full,' })
+	if ($bookLine.Count -ne 1) { $reasons += "book,closing-tale-full lines $($bookLine.Count), not 1" }
+	else {
+		$bk = $bookLine[0] -split ','
+		if ([int]$bk[2] -gt [int]$bk[3]) { $reasons += "closing-tale-full book text bottom $($bk[2]) > panel bottom $($bk[3])" }
+		if ([int]$bk[3] -gt 584) { $reasons += "closing-tale-full book panel bottom $($bk[3]) (limit 584)" }
 	}
 }
 

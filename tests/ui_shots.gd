@@ -102,6 +102,8 @@ func _ready() -> void:
 		["counter-boar-drive", _counter_boar_drive],
 		["closing-result-new", _closing_result_new], ["closing-shop-locked", _closing_shop_locked], ["closing-result-done", _closing_result_done],
 		["closing-shop-done", _closing_shop_done], ["closing-shop-six", _closing_shop_six],
+		["counter-tale-first", _counter_tale_first], ["closing-tale-waiting", _closing_tale_waiting], ["counter-tale-return", _counter_tale_return],
+		["counter-tale-putoff", _counter_tale_putoff], ["counter-tale-lastday", _counter_tale_lastday], ["closing-tale-full", _closing_tale_full],
 	]
 	_next()
 
@@ -160,6 +162,7 @@ func _process(_delta: float) -> void:
 					1 if _node.find_child("SlashDrill", true, false) != null else 0, int(_far_edge(_node).x), int(_far_edge(_node).y)])
 		_practice_lines(String(_plan[_i][0]))
 		_shop_lines(String(_plan[_i][0]))
+		_book_lines(String(_plan[_i][0]))
 		_wearhit = 0
 		_wear_lines(_node, String(_plan[_i][0]))
 		print("wearhit,%s,%d" % [_plan[_i][0], _wearhit])
@@ -1021,3 +1024,136 @@ func _closing_shop_six() -> String:
 	_screen(Session.CLOSING_PATH, day)
 	_node.call("show_page", Closing.Page.SHOP)
 	return "폐점 가게 쪽: 목록 여섯(실제 다섯 + 여섯째 사본) — 판의 바닥"
+
+
+## 계획 R03b: 이야기 손님의 화면 여섯. 실제 규칙 · 일정 · 목록이고 결투는 돌리지 않고 기록만 넣는다(마감 날과 가득 찬 폐점만 손으로 만든 일정).
+## 아침의 플래그는 제때 걸었거나(6일차) 6일차에 다쳐 넬라를 못 만났거나(7일차) 2일차에 토마소를 돌려보낸(9일차) 길이다(T308 (아)의 줄과 같다).
+const TALE_FLAGS_6 := ["tomaso_helped", "sparred_master"]
+const TALE_FLAGS_7 := ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master"]
+const TALE_FLAGS_9 := ["tale_later.first_blood_poor.9", "sparred_master", "sided_hatter", "dunned_master", "baker_helped"]
+
+
+func _tale_morning(day_number: int, flags_value: Array) -> DayState:
+	var day := _real_first_day()
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 999, "owned": [],
+		"reputation": 20, "dice_seed": 7, "flags": flags_value})
+	return day
+
+
+## 앞 count명을 맡아 치르고 다음 손님의 카운터에 선다(lose_first면 첫 판은 진다).
+func _tale_meet(day: DayState, count: int, lose_first := false) -> void:
+	for step in count:
+		day.accept()
+		day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED if lose_first and step == 0 else DT.EndReason.CONDITION))
+		day.proceed()
+
+
+## 폐점까지 맡아 치른다(lose_first면 첫 판은 진다).
+func _tale_to_closing(day: DayState, lose_first: bool) -> void:
+	var first := true
+	var guard := 0
+	while day.phase != DayState.Phase.CLOSING and guard < 30:
+		if day.phase == DayState.Phase.COUNTER:
+			day.accept()
+			day.finish_duel(_d._record(DT.EndReason.PLAYER_DEFEATED if lose_first and first else DT.EndReason.CONDITION))
+			first = false
+		elif day.phase == DayState.Phase.SETTLEMENT:
+			day.proceed()
+		guard += 1
+
+
+## 지금 손님이 client가 될 때까지 앞 손님을 치른다.
+func _tale_to_client(day: DayState, client: String) -> void:
+	var guard := 0
+	while day.phase == DayState.Phase.COUNTER and day.current_commission().client_name != client and guard < 10:
+		_tale_meet(day, 1)
+		guard += 1
+
+
+func _tale_note_of(day: DayState) -> String:
+	return "꼬리표 %d · 다시 올 날 %d · 지금 손님 %s" % [day.tale_tag(), day.tale_decline_back_day(), day.current_commission().client_name]
+
+
+## 마감이 있는 이야기와 되풀이 손님으로 손으로 만든 일정. tales의 칸은 (이야기 id, 의뢰 경로, 첫날, 마감 날)이다.
+func _tale_hand_day(items_paths: Array, tale_specs: Array, day_number: int) -> DayState:
+	var items: Array[Commission] = []
+	for path in items_paths:
+		items.append(load(String(path)) as Commission)
+	var base := DayData.new()
+	base.commissions = items
+	base.base_guests = items.size()
+	var tales: Array[TaleData] = []
+	for spec: Array in tale_specs:
+		var tale := TaleData.new()
+		tale.id = StringName(spec[0])
+		tale.commission = load(String(spec[1])) as Commission
+		tale.from_day = int(spec[2])
+		tale.until_day = int(spec[3])
+		tales.append(tale)
+	var days: Array[DayData] = [base]
+	var schedule := DaySchedule.new()
+	schedule.days = days
+	schedule.tales = tales
+	var day := DayState.new(load(Session.ECONOMY_PATH), base, load(Session.CATALOG_PATH), schedule, load(Session.REPUTATION_PATH))
+	if day_number > 1:
+		day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 999, "owned": [],
+			"reputation": 20, "dice_seed": 7, "flags": []})
+	return day
+
+
+func _counter_tale_first() -> String:
+	var day := _tale_morning(6, TALE_FLAGS_6)
+	_tale_meet(day, 2)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 실제 6일차(제때의 플래그) 앞의 둘을 치른 뒤 셋째 — 첫날의 이야기라 꼬리표는 없고 TaleNote만 (%s)" % _tale_note_of(day)
+
+
+func _closing_tale_waiting() -> String:
+	var day := _tale_morning(6, TALE_FLAGS_6)
+	_tale_to_closing(day, true)
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점 장부 쪽: 실제 6일차 첫 판에서 다치고 둘째 판 뒤 — MissedLine과 ReturnLine (다시 올 손님 %s)" % str(day.closing_summary().get("tales_waiting"))
+
+
+func _counter_tale_return() -> String:
+	var day := _tale_morning(7, TALE_FLAGS_7)
+	_tale_meet(day, 1)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 6일차에 넬라를 못 만난 7일차 — 첫 손님을 치른 뒤 둘째의 '다시 온 손님' (%s)" % _tale_note_of(day)
+
+
+func _counter_tale_putoff() -> String:
+	var day := _tale_morning(9, TALE_FLAGS_9)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 2일차에 토마소를 돌려보낸 9일차의 첫 카운터 — '지난번에 돌려보냈다'와 TaleNote (%s)" % _tale_note_of(day)
+
+
+func _counter_tale_lastday() -> String:
+	var poor := load(POOR_PATH) as Commission
+	var day := _tale_hand_day(["res://data/commissions/first_blood.tres", FEATHER_PATH, USURER_PATH, SPAR_PATH, "res://data/commissions/throw_match.tres"],
+		[["deadline_demo", POOR_PATH, 2, 4]], 4)
+	_tale_to_client(day, poor.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 손으로 만든 일정의 마감 날(4일차 — 토마소가 2~4일차의 마감 있는 이야기) — '오늘까지인 일'과 TaleNote (%s)" % _tale_note_of(day)
+
+
+func _closing_tale_full() -> String:
+	var day := _tale_hand_day([POOR_PATH, "res://data/commissions/first_blood.tres", FEATHER_PATH, USURER_PATH, SPAR_PATH, "res://data/commissions/throw_match.tres"],
+		[["full_poor", POOR_PATH, 1, 0], ["full_spar", SPAR_PATH, 1, 0]], 1)
+	day.decline()
+	_tale_to_closing(day, false)
+	_screen(Session.CLOSING_PATH, day)
+	var summary := day.closing_summary()
+	return "폐점 장부 쪽: 결과 %s · 돌려보낸 손님 %s · 만나지 못한 손님 %s · 다시 올 손님 %s (가장 줄이 많은 폐점)" % [str(summary.get("duels")),
+		str((summary.get("declined", []) as Array).size()), str(summary.get("missed")), str(summary.get("tales_waiting"))]
+
+
+## book,<장>,<장부 글의 바닥 y>,<장부 판의 바닥 y> (계획 R03b 작업 5. 판은 글이 넘치면 자라므로 실제 프레임에서 잰다).
+func _book_lines(shot: String) -> void:
+	if shot != "closing-tale-full":
+		return
+	var panel := _node.find_child("BookPanel", true, false) as Control
+	var text_bottom := 0
+	for label in (panel.find_children("*", "Label", true, false) if panel != null else []):
+		text_bottom = maxi(text_bottom, ceili((label as Label).get_global_rect().end.y))
+	print("book,%s,%d,%d" % [shot, text_bottom if panel != null else 99999, ceili(panel.get_global_rect().end.y) if panel != null else 0])

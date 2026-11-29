@@ -1,10 +1,13 @@
 extends RefCounted
-## T305~T308: 다시 오는 이야기 손님(계획 R03b, 결정 1220~1257). 못 만난 이야기는 다른 날 줄에 다시 선다.
+## T305~T309: 다시 오는 이야기 손님(계획 R03b, 결정 1220~1257). 못 만난 이야기는 다른 날 줄에 다시 선다.
 ## 손으로 만든 줄 · 일정은 값을 직접 적는다(데이터를 바꿔도 셈이 흔들리지 않게). 실제 일정을 도는 테스트는 날 수와 이야기 수를 박지 않는다.
 ## 객체의 같음은 순수 함수의 "받은 바탕 그대로"에서만 본다: DayState를 거친 줄은 for_flags가 거르면 새 객체라 이름 배열로 견준다.
-## T309(화면 — 계획 R03b C2)는 이 목록과 파일 끝에 더해진다.
+## T309(화면)는 붙인 뒤 글과 자리만 읽는다 — 동기 테스트라 줄바꿈 글은 놓이기 전이니 너비는 글꼴로 잰다.
 
 const Session := preload("res://scripts/game_session.gd")
+const Ui := preload("res://scripts/day_ui.gd")
+const Counter := preload("res://scripts/commission/counter.gd")
+const Closing := preload("res://scripts/economy/closing.gd")
 
 const COMMISSION_DIR := "res://data/commissions"
 const ENDED_FLAGS := ["baker_helped", "hatter_rematch", "dunned_master", "washer_done"]
@@ -22,6 +25,9 @@ const MODE_DECLINE_ALWAYS := 4
 const MODE_LABELS := ["ontime", "hurt67", "hurtall", "declineonce", "declinealways"]
 ## 손으로 만든 일정의 날 수(이야기의 제날이 다시 돌아오지 않을 만큼 길다).
 const WORLD_DAYS := 30
+## 말풍선 머리 줄의 글 칸 너비: 말풍선 830 − 좌우 여백 22 둘.
+const LEDGER_TEXT_WIDTH := 786.0
+const SCREEN := Rect2(0, 0, 1280, 720)
 
 var _tree: SceneTree
 
@@ -39,6 +45,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T306", "name": "줄 짓기(순수 함수): 둘째 · 셋째 자리, 서지 않음, 하루 하나, 차례, 기다리는 이야기, 같은 의뢰인, 짝, 마감 날, 상한 0", "fn": t306_line},
 		{"id": "T307", "name": "하루의 셈: 돌려보내면 이레 뒤 · 닫히지 않음 · 첫날의 표시 · 다친 날 · 값 0 · 저장 · 짝 자리 · 마감 날의 밀림", "fn": t307_day},
 		{"id": "T308", "name": "실제 일정 걷기: 제때는 지금의 줄 · 6일차 부상 · 날마다 부상 · 한 번씩 · 만날 때마다 돌려보냄 · 불변식 · 본보기", "fn": t308_walk},
+		{"id": "T309", "name": "화면: 머리의 꼬리표 셋과 없음 · TaleNote의 글과 자리 · 폐점의 ReturnLine · 꺼진 값 · R03의 글 그대로", "fn": t309_screens},
 	]
 
 
@@ -1289,3 +1296,306 @@ func _check_samples(errs: Array[String]) -> void:
 	var sixth := _real_morning(6, ["tomaso_helped", "sparred_master"])
 	var want_sixth := PackedStringArray(["pair_hatter", "dun_master", "washer_ledger", "throw_match", "first_blood"])
 	_expect(errs, _front_stems(sixth, 5) == want_sixth, "[(아) 제때의 6일차] 앞 다섯 %s (기대 바탕 그대로 %s)" % [str(_front_stems(sixth, 5)), str(want_sixth)])
+
+
+# ================================================================ T309
+
+## 손으로 만든 하루: 목록 전부가 오는 날 하나이고, 목록의 한 의뢰가 첫날(1일차)의 이야기다.
+func _tiny_day(items: Array, tale_index := 0, injury := true) -> DayState:
+	var data := _data_of(items)
+	var tale := _tale("tiny", items[tale_index] as Commission, 1, 0)
+	var days: Array[DayData] = [data]
+	var tales: Array[TaleData] = [tale]
+	var schedule := DaySchedule.new()
+	schedule.days = days
+	schedule.tales = tales
+	var rules := _rules(1, 7, 3)
+	if not injury:
+		rules.injury_duel_cost_by_day = PackedInt32Array()
+	return DayState.new(rules, data, null, schedule, null)
+
+
+func _spawn(path: String, day: DayState) -> Node:
+	var screen: Node = (load(path) as PackedScene).instantiate()
+	screen.set("day", day)
+	_tree.root.add_child(screen)
+	return screen
+
+
+func _label(screen: Node, node_name: String) -> Label:
+	return screen.find_child(node_name, true, false) as Label
+
+
+func _head_label(counter: Node) -> Label:
+	var head := counter.find_child("PanelHead", true, false)
+	return head.get_child(0) as Label if head != null else null
+
+
+func _text_width(label: Label, text: String, font_size: int) -> float:
+	return label.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## 글이 실제로 놓이는 자리(오른쪽 맞춤은 오른쪽 끝에서 잰다 — 동기 테스트라 줄바꿈 글은 놓이기 전이다).
+func _note_rect(node: Control) -> Rect2:
+	if node is Label:
+		var label := node as Label
+		var width := _text_width(label, label.text, label.get_theme_font_size("font_size"))
+		var left := label.position.x
+		if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+			left = label.position.x + label.size.x - width
+		return Rect2(left, label.position.y, width, label.get_minimum_size().y)
+	return Rect2(node.position, node.size)
+
+
+## 카운터의 글 상자들이 서로 겹치지 않고 화면 안인가(조건 ②).
+func _boxes_ok(errs: Array[String], counter: Node, tag: String) -> void:
+	var boxes: Dictionary = {}
+	for node_name in ["TaleNote", "AcceptNote", "DeclineNote", "QuitNote", "Proceed", "Decline", "Quit", "Haggle", "SwitchSide"]:
+		var node := counter.find_child(node_name, true, false) as Control
+		if node != null:
+			boxes[node_name] = _note_rect(node)
+	_expect(errs, boxes.has("TaleNote"), "%s TaleNote가 없다" % tag)
+	var names := boxes.keys()
+	for i in names.size():
+		var rect: Rect2 = boxes[names[i]]
+		_expect(errs, SCREEN.encloses(rect), "%s %s의 상자 %s가 화면 밖" % [tag, names[i], str(rect)])
+		for j in range(i + 1, names.size()):
+			_expect(errs, not rect.intersects(boxes[names[j]]), "%s %s %s와 %s %s가 겹침" % [tag, names[i], str(rect), names[j], str(boxes[names[j]])])
+
+
+## 지금 손님이 client가 될 때까지 앞 손님을 맡아 정산한다.
+func _to_client(day: DayState, client: String) -> bool:
+	var guard := 0
+	while day.phase == DayState.Phase.COUNTER and day.current_commission().client_name != client and guard < 10:
+		guard += 1
+		_meet(day, 1)
+	return day.phase == DayState.Phase.COUNTER and day.current_commission().client_name == client
+
+
+## 말풍선 머리의 글과 TaleNote의 글을 읽는다. note_want가 빈 글이면 TaleNote가 없어야 한다.
+func _check_counter(errs: Array[String], tag: String, day: DayState, head_want: String, note_want: String) -> Node:
+	var counter := _spawn(Session.COUNTER_PATH, day)
+	var head := _head_label(counter)
+	_expect(errs, head != null and head.text == head_want, "%s 머리 줄 '%s' (기대 '%s')" % [tag, head.text if head != null else "없음", head_want])
+	var note := _label(counter, "TaleNote")
+	if note_want == "":
+		_expect(errs, note == null, "%s TaleNote가 있다 '%s'" % [tag, note.text if note != null else ""])
+	else:
+		_expect(errs, note != null and note.text == note_want, "%s TaleNote '%s' (기대 '%s')" % [tag, note.text if note != null else "없음", note_want])
+		_expect(errs, note != null and note.get_theme_color("font_color") == Ui.ON_WOOD, "%s TaleNote가 양피지 색이 아니다(조건 ②)" % tag)
+	return counter
+
+
+func t309_screens() -> String:
+	var errs: Array[String] = []
+	_check_counter_tags(errs)
+	_check_head_width(errs)
+	_check_note_boxes(errs)
+	_check_closing_line(errs)
+	_check_screens_off(errs)
+	_check_r03_texts(errs)
+	return _ok(errs)
+
+
+## 꼬리표 셋과 없음, TaleNote의 글 둘과 없음.
+func _check_counter_tags(errs: Array[String]) -> void:
+	var wait := _rules().tale_decline_wait_days
+	# 첫날의 이야기: 꼬리표 없음, TaleNote는 있다. 되풀이 손님: 둘 다 없음.
+	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)])
+	var day := _fresh(world)
+	_run_day(day)
+	day.next_day()
+	var counter := _check_counter(errs, "[첫날의 이야기]", day, "의뢰인A", Counter.TALE_NOTE % (2 + wait))
+	_expect(errs, day.tale_decline_back_day() == 2 + wait, "[첫날의 이야기] 다시 올 날 %d (기대 %d)" % [day.tale_decline_back_day(), 2 + wait])
+	counter.free()
+	_meet(day, 1)
+	counter = _check_counter(errs, "[되풀이 손님]", day, day.current_commission().client_name, "")
+	counter.free()
+	# 오늘 규칙이 끼운 손님: 다시 온 손님. 첫날(2일차)은 목록의 몫이라 규칙은 그다음 날부터 끼운다(결정 1223).
+	world = _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 0)])
+	day = _fresh(world)
+	for _n in 2:
+		_run_day(day)
+		day.next_day()
+	_expect(errs, _to_client(day, "의뢰인A"), "[다시 온 손님] 3일차 줄에 의뢰인A가 없다 %s" % str(_names(day.data)))
+	counter = _check_counter(errs, "[다시 온 손님]", day, "의뢰인A" + Counter.TALE_TAG_RETURNED, Counter.TALE_NOTE % (3 + wait))
+	counter.free()
+	# 돌려보냈던 손님: 목록의 제자리에 섰어도(9일차의 목록) 규칙이 끼운 자리에서도 붙는다.
+	for home in [9, 0]:
+		world = _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], home)])
+		day = _fresh(world)
+		day.restore(_morning(9, ["tale_later.ta.9"]))
+		_expect(errs, _to_client(day, "의뢰인A"), "[돌려보냈던 손님 %d] 9일차 줄에 의뢰인A가 없다 %s" % [home, str(_names(day.data))])
+		counter = _check_counter(errs, "[돌려보냈던 손님 %d]" % home, day, "의뢰인A" + Counter.TALE_TAG_PUT_OFF, Counter.TALE_NOTE % (9 + wait))
+		counter.free()
+	# 마감 날: 꼬리표가 돌려보냈던 표시보다 앞서고, TaleNote는 끝이라고 말한다.
+	for flag_list in [[], ["tale_later.ta.4"]]:
+		world = _world([_spec("ta", "의뢰인A", 2, 4, ["end_a"], 0)])
+		day = _fresh(world)
+		day.restore(_morning(4, flag_list))
+		_expect(errs, _to_client(day, "의뢰인A"), "[마감 날 %s] 4일차 줄에 의뢰인A가 없다 %s" % [str(flag_list), str(_names(day.data))])
+		counter = _check_counter(errs, "[마감 날 %s]" % str(flag_list), day, "의뢰인A" + Counter.TALE_TAG_LAST_DAY, Counter.TALE_NOTE_LAST)
+		_expect(errs, day.tale_decline_back_day() == -1, "[마감 날] 다시 올 날 %d (기대 −1)" % day.tale_decline_back_day())
+		counter.free()
+	# 이미 한 이야기(끝 플래그가 있다): 목록의 제자리에 서도 꼬리표 · TaleNote 없음.
+	world = _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 9)])
+	day = _fresh(world)
+	day.restore(_morning(9, ["end_a"]))
+	_expect(errs, _to_client(day, "의뢰인A"), "[이미 한 이야기] 9일차 줄에 의뢰인A가 없다")
+	counter = _check_counter(errs, "[이미 한 이야기]", day, "의뢰인A", "")
+	counter.free()
+	# 실제 규칙과 일정: 2일차의 첫 손님(토마소)은 이야기라 TaleNote가 서고 글의 날은 규칙의 값에서 읽는다.
+	var real_wait := (load(Session.ECONOMY_PATH) as EconomyRules).tale_decline_wait_days
+	var real := _real_morning(2, [])
+	var is_tale := TaleLine.find((load(Session.SCHEDULE_PATH) as DaySchedule).tales, real.data.commissions[0]) != null
+	counter = _spawn(Session.COUNTER_PATH, real)
+	var note := _label(counter, "TaleNote")
+	_expect(errs, is_tale, "[실제 2일차] 첫 손님이 이야기가 아니다")
+	_expect(errs, note != null and note.text == Counter.TALE_NOTE % (2 + real_wait), "[실제 2일차] TaleNote '%s' (기대 %d일차)" % [note.text if note != null else "없음", 2 + real_wait])
+	counter.free()
+
+
+## 조건 ①: 가장 긴 이름 + 가장 긴 꼬리표가 말풍선의 글 칸 안에 한 줄이다.
+func _check_head_width(errs: Array[String]) -> void:
+	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 9)])
+	var day := _fresh(world)
+	day.restore(_morning(9, ["tale_later.ta.9"]))
+	var counter := _spawn(Session.COUNTER_PATH, day)
+	var head := _head_label(counter)
+	if head == null:
+		errs.append("[조건 ①] 머리 줄이 없다")
+		counter.free()
+		return
+	var font_size := head.get_theme_font_size("font_size")
+	var longest := ""
+	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		var names: Array[String] = [commission.client_name]
+		if commission.partner != null:
+			names.append(commission.partner.client_name)
+		for name_text in names:
+			if _text_width(head, name_text, font_size) > _text_width(head, longest, font_size):
+				longest = name_text
+	var worst := 0.0
+	for tail in [Counter.TALE_TAG_RETURNED, Counter.TALE_TAG_PUT_OFF, Counter.TALE_TAG_LAST_DAY]:
+		worst = maxf(worst, _text_width(head, longest + String(tail), font_size))
+	_expect(errs, worst <= LEDGER_TEXT_WIDTH, "[조건 ①] 가장 긴 머리 줄(%s + 꼬리표) 너비 %.0f가 글 칸 %.0f보다 넓다" % [longest, worst, LEDGER_TEXT_WIDTH])
+	_expect(errs, head.get_minimum_size().x <= LEDGER_TEXT_WIDTH, "[조건 ①] 지금 머리 줄 너비 %.0f가 글 칸 %.0f보다 넓다" % [head.get_minimum_size().x, LEDGER_TEXT_WIDTH])
+	counter.free()
+
+
+## 조건 ②: TaleNote가 DeclineNote · AcceptNote · QuitNote · 버튼과 겹치지 않고 화면 안이다. 세 자리 날 · 함께 서는 자리.
+func _check_note_boxes(errs: Array[String]) -> void:
+	# DeclineNote와 AcceptNote와 TaleNote가 함께 선다(문밖 둘 · 결투 셋).
+	var day := _tiny_day([_fixed("의뢰인A", ["end_a"]), _fixed("R2"), _fixed("R3")])
+	var counter := _spawn(Session.COUNTER_PATH, day)
+	_expect(errs, _label(counter, "DeclineNote") != null and _label(counter, "AcceptNote") != null, "[함께 서는 자리] DeclineNote · AcceptNote 중 하나가 없다")
+	_boxes_ok(errs, counter, "[세 줄이 함께]")
+	counter.free()
+	# DeclineNote만 함께 서는 자리(손님 하나).
+	day = _tiny_day([_fixed("의뢰인A", ["end_a"])], 0, false)
+	counter = _spawn(Session.COUNTER_PATH, day)
+	_expect(errs, _label(counter, "DeclineNote") != null, "[DeclineNote 곁] DeclineNote가 없다")
+	_boxes_ok(errs, counter, "[DeclineNote 곁]")
+	counter.free()
+	# 세 자리 날(다시 온 손님과 마감 날).
+	var world := _world([_spec("ta", "의뢰인A", 2, 120, ["end_a"], 0)])
+	day = _fresh(world)
+	day.restore(_morning(110, []))
+	_expect(errs, _to_client(day, "의뢰인A"), "[세 자리 날] 줄에 의뢰인A가 없다")
+	counter = _spawn(Session.COUNTER_PATH, day)
+	_boxes_ok(errs, counter, "[세 자리 날 · 다시 온 손님]")
+	var note := _label(counter, "TaleNote")
+	_expect(errs, note != null and note.text == Counter.TALE_NOTE % 117, "[세 자리 날] TaleNote '%s' (기대 117일차)" % (note.text if note != null else "없음"))
+	counter.free()
+	world = _world([_spec("ta", "의뢰인A", 2, 120, ["end_a"], 0)])
+	day = _fresh(world)
+	day.restore(_morning(120, []))
+	_to_client(day, "의뢰인A")
+	counter = _spawn(Session.COUNTER_PATH, day)
+	_boxes_ok(errs, counter, "[세 자리 날 · 마감 날]")
+	counter.free()
+
+
+## 폐점의 ReturnLine: 수 · 자리 · 너비. 0이면 없다.
+func _check_closing_line(errs: Array[String]) -> void:
+	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), _spec("tb", "의뢰인B", 2, 0, ["end_b"], 0)])
+	var day := _fresh(world)
+	_run_day(day)
+	day.next_day()
+	_expect(errs, day.day_number == 2, "[폐점] 2일차가 아니다")
+	_run_day(day, ["의뢰인A", "의뢰인B"])
+	var waiting := int(day.closing_summary().get("tales_waiting", 0))
+	_expect(errs, waiting == 2, "[폐점] tales_waiting %d (기대 2)" % waiting)
+	var closing := _spawn(Session.CLOSING_PATH, day)
+	var line := _label(closing, "ReturnLine")
+	var book := closing.find_child("BookPanel", true, false)
+	_expect(errs, line != null and line.text == Closing.RETURN_LINE % 2, "[폐점] ReturnLine '%s' (기대 '%s')" % [line.text if line != null else "없음", Closing.RETURN_LINE % 2])
+	if line != null and book != null:
+		_expect(errs, book.is_ancestor_of(line), "[폐점] ReturnLine이 장부 패널 안에 없다")
+		_expect(errs, line.get_theme_color("font_color") == Ui.DIM, "[폐점] ReturnLine의 색이 DIM이 아니다")
+		var before := line.get_parent().get_child(line.get_index() - 1)
+		var want_before := "MissedLine" if _label(closing, "MissedLine") != null else "DeclinedNames"
+		_expect(errs, String(before.name) == want_before, "[폐점] ReturnLine 앞의 줄 %s (기대 %s)" % [before.name, want_before])
+		var text_width := Closing.BOOK_RECT.size.x - 44.0
+		var font_size := line.get_theme_font_size("font_size")
+		_expect(errs, _text_width(line, line.text, font_size) <= text_width, "[조건 ③] ReturnLine 너비가 글 칸 %.0f보다 넓다" % text_width)
+		_expect(errs, _text_width(line, Closing.RETURN_LINE % 99, font_size) <= text_width, "[조건 ③] 두 자리 수의 ReturnLine이 글 칸 %.0f보다 넓다" % text_width)
+	var missed := _label(closing, "MissedLine")
+	_expect(errs, missed == null or missed.text.begins_with("만나지 못한 손님"), "[폐점] MissedLine이 그대로가 아니다 '%s'" % (missed.text if missed != null else ""))
+	closing.free()
+	# 하나만 기다리면 1명. 한 명도 없으면 줄이 없다.
+	day = _fresh(_world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)]))
+	_run_day(day)
+	day.next_day()
+	_run_day(day, ["의뢰인A"])
+	closing = _spawn(Session.CLOSING_PATH, day)
+	line = _label(closing, "ReturnLine")
+	_expect(errs, line != null and line.text == Closing.RETURN_LINE % 1, "[폐점 1명] ReturnLine '%s'" % (line.text if line != null else "없음"))
+	closing.free()
+	day = _fresh(_world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)]))
+	_run_day(day)
+	closing = _spawn(Session.CLOSING_PATH, day)
+	_expect(errs, _label(closing, "ReturnLine") == null, "[폐점 0명] ReturnLine이 있다")
+	closing.free()
+
+
+## 조건 ④: 값이 꺼져 있으면 새 글이 하나도 서지 않는다(카운터 머리도 그대로).
+func _check_screens_off(errs: Array[String]) -> void:
+	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), _spec("tb", "의뢰인B", 2, 0, ["end_b"], 0)], 0)
+	var day := _fresh(world)
+	_run_day(day)
+	day.next_day()
+	var counter := _check_counter(errs, "[꺼짐 · 첫날의 이야기]", day, "의뢰인A", "")
+	counter.free()
+	_run_day(day, ["의뢰인A"])
+	var closing := _spawn(Session.CLOSING_PATH, day)
+	_expect(errs, _label(closing, "ReturnLine") == null and int(day.closing_summary().get("tales_waiting", -1)) == 0, "[꺼짐] 폐점에 ReturnLine이 있거나 tales_waiting가 0이 아니다")
+	closing.free()
+	# 이야기가 없는 일정도 같다.
+	var plain_days: Array[DayData] = [_data_of([_fixed("의뢰인A", ["end_a"]), _fixed("R2"), _fixed("R3")])]
+	var schedule := DaySchedule.new()
+	schedule.days = plain_days
+	day = DayState.new(_rules(1, 7, 3), plain_days[0], null, schedule, null)
+	counter = _check_counter(errs, "[이야기 없는 일정]", day, "의뢰인A", "")
+	counter.free()
+
+
+## R03의 줄이 같은 화면에서 그대로다.
+func _check_r03_texts(errs: Array[String]) -> void:
+	var day := _tiny_day([_fixed("의뢰인A", ["end_a"]), _fixed("R2"), _fixed("R3")])
+	var counter := _spawn(Session.COUNTER_PATH, day)
+	var accept := _label(counter, "AcceptNote")
+	var decline := _label(counter, "DeclineNote")
+	_expect(errs, accept != null and accept.text == Counter.INJURY_RISK_NOTE, "[R03] AcceptNote '%s'" % (accept.text if accept != null else "없음"))
+	_expect(errs, decline != null and decline.text == Counter.DECLINE_NOTE, "[R03] DeclineNote '%s'" % (decline.text if decline != null else "없음"))
+	counter.free()
+	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 0)])
+	day = _fresh(world)
+	day.accept()
+	day.finish_duel(_lost())
+	day.proceed()
+	counter = _spawn(Session.COUNTER_PATH, day)
+	var injury := _label(counter, "InjuryNote")
+	_expect(errs, injury != null and injury.text == Counter.INJURY_DONE_NOTE % day.duels_lost(), "[R03] InjuryNote '%s'" % (injury.text if injury != null else "없음"))
+	_expect(errs, _label(counter, "TaleNote") == null, "[R03] 1일차의 되풀이 손님에게 TaleNote가 있다")
+	counter.free()

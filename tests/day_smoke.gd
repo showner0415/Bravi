@@ -89,6 +89,8 @@ class Driver extends Node:
 	## 오늘 남은 막는 수와 이미 쓴 수. 아침에 가진 물건의 양에서 따로 센다.
 	var _ward_left := 0
 	var _wards_used := 0
+	## 2일차에 돌려보낸 이야기 손님의 수(계획 R03b 작업 5. 카운터마다 따로 센다).
+	var _tales_declined := 0
 
 	var _frames := 0
 	var _visited := 0
@@ -382,7 +384,7 @@ class Driver extends Node:
 		if (scene.find_child("DeclineNote", true, false) != null) != wants_note:
 			_fail("카운터의 DeclineNote 유무가 다름 (기다리는 손님 %d, 남은 결투 %d)" % [day.waiting_count(), day.duels_left()])
 			return
-		if not _check_injury_notes(scene, day):
+		if not _check_injury_notes(scene, day) or not _check_tale_note(scene, day):
 			return
 		if _step.get("day2_first", false) and not _check_day2_first(day):
 			return
@@ -407,8 +409,10 @@ class Driver extends Node:
 			return
 		if _step.get("first", false) and not _check_day2_first(day):
 			return
-		if not _check_injury_notes(scene, day):
+		if not _check_injury_notes(scene, day) or not _check_tale_note(scene, day):
 			return
+		if day.day_number == 2 and _tale_back_day(day) != 0:
+			_tales_declined += 1
 		if _step.has("shot"):
 			_shot(String(_step["shot"]))
 		var index := day.index
@@ -466,6 +470,54 @@ class Driver extends Node:
 			_fail("카운터의 WardNote 유무가 다름 (기대 %s; 막은 수 %d)" % [str(want_ward), _wards_used])
 			return false
 		return true
+
+	## 지금 손님이 아직 안 한 이야기이면 돌려보냈을 때 다시 올 날(마감 날이면 −1), 아니면 0. 규칙의 함수 대신 일정의 칸에서 따로 센다.
+	func _tale_back_day(day: DayState) -> int:
+		if _rules.tale_returns_per_day <= 0 or day.index >= day.data.commissions.size():
+			return 0
+		var tale := TaleLine.find(_schedule.tales, day.data.commissions[day.index])
+		if tale == null or not TaleLine.is_unfinished(tale, day.flags, day.day_number):
+			return 0
+		if tale.until_day > 0 and day.day_number >= tale.until_day:
+			return -1
+		var back := day.day_number + maxi(_rules.tale_decline_wait_days, 1)
+		return mini(back, tale.until_day) if tale.until_day > 0 else back
+
+	## 돌려보내기 아래의 TaleNote가 따로 센 값과 같은가(이야기 손님이 아니면 없다).
+	func _check_tale_note(scene: Node, day: DayState) -> bool:
+		var back := _tale_back_day(day)
+		var want := ""
+		if back != 0:
+			want = Counter.TALE_NOTE_LAST if back < 0 else Counter.TALE_NOTE % back
+		var note := scene.find_child("TaleNote", true, false) as Label
+		if (note.text if note != null else "") != want:
+			_fail("카운터의 TaleNote '%s' (기대 '%s')" % [note.text if note != null else "", want])
+			return false
+		return true
+
+	## 폐점에서 다시 올 이야기 손님의 수: 표시나 끝 플래그에서 따로 센다(셈의 함수를 거치지 않는다).
+	func _tales_waiting_count(day: DayState) -> int:
+		if _rules.tale_returns_per_day <= 0:
+			return 0
+		var count := 0
+		for tale in _schedule.tales:
+			if tale.from_day > day.day_number or (tale.until_day > 0 and day.day_number > tale.until_day) or not tale.commission.allowed_by(day.flags):
+				continue
+			var ends: PackedStringArray = tale.commission.sets_flags.duplicate()
+			if tale.commission.partner != null:
+				ends.append_array(tale.commission.partner.sets_flags)
+			var open := false
+			if ends.is_empty():
+				for flag in day.flags:
+					if flag.begins_with("tale_later.%s." % tale.id) or flag == "tale_missed.%s" % tale.id:
+						open = true
+			else:
+				for end_flag in ends:
+					if not day.flags.has(end_flag):
+						open = true
+			if open:
+				count += 1
+		return count
 
 	## 정산 한 건을 따로 센 값과 견주고 센 값을 쌓는다. 1일차면 다음 걸음(카운터 · 결투 · 정산 또는 폐점)을 붙인다.
 	func _account_settlement(scene: Node, day: DayState) -> bool:
@@ -585,6 +637,15 @@ class Driver extends Node:
 			return
 		print("DAY SMOKE 2일차 폐점: 결투 %d, 돌려보낸 손님 %d, 만나지 못한 손님 %d, 소지금 %d" % [
 			summary["duels"], declined.size(), summary["missed"], day.money])
+		# 다시 올 손님: 장부의 ReturnLine과 요약이 따로 센 수와 같다(0이면 줄이 없다).
+		var waiting_tales := _tales_waiting_count(day)
+		var return_line := scene.find_child("ReturnLine", true, false) as Label
+		if int(summary.get("tales_waiting", -1)) != waiting_tales or (return_line != null) != (waiting_tales > 0) \
+				or (return_line != null and return_line.text != Closing.RETURN_LINE % waiting_tales):
+			_fail("2일차 폐점의 다시 올 손님 요약 %s · 줄 '%s' (따로 센 값 %d)" % [str(summary.get("tales_waiting")),
+				return_line.text if return_line != null else "없음", waiting_tales])
+			return
+		print("DAY SMOKE 2일차: 돌려보낸 이야기 손님 %d · 다시 올 손님 %d" % [_tales_declined, waiting_tales])
 		_shot("closing_day2")
 		# 보이는 앞 버튼을 따라간다(결정 1275): 다음 날이 보이면 장부에서 바로, 아니면 가게를 거쳐.
 		if _visible_button(scene, "Proceed") != null:

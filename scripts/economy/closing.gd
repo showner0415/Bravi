@@ -13,6 +13,7 @@ const NEW_ITEM_TAIL := " · 새로 들어왔다"
 ## 잠긴 줄은 값은 보이고 효과는 숨긴다(판 R3d-3의 답, 결정 1270을 고침). 버튼 폭 500에 들게 앞말은 설명 자리에 둔다.
 const LOCKED_PREFIX := "아직 들이지 않았다 — "
 const LOCKED_NOTE_COMMON := "때가 되면 들어온다"
+const RETURN_LINE := "다시 올 손님 %d명 — 다른 날 찾아온다"
 const SAVED_NOTE := "저장했다 — 끄고 다시 켜도 %d일차 아침부터 이어진다"
 const PROCEED_TEXT := "다음 날을 연다"
 const TO_SHOP_NEW_TEXT := "새 물건을 본다"
@@ -168,6 +169,11 @@ func _build_book(summary: Dictionary) -> void:
 			missed_text += " — 다쳐서 결투가 %d 줄었다" % lost
 		var missed_line := Ui.add_label(book, missed_text, 18, Ui.DIM)
 		missed_line.name = "MissedLine"
+	# 다른 날 다시 올 이야기 손님의 수만 말한다(누구인지는 알리지 않는다 — 계획 R03b 3절 ⑤).
+	var returning := int(summary.get("tales_waiting", 0))
+	if returning > 0:
+		var return_line := Ui.add_label(book, RETURN_LINE % returning, 18, Ui.DIM)
+		return_line.name = "ReturnLine"
 
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)

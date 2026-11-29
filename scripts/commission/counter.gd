@@ -14,6 +14,15 @@ const INJURY_DONE_NOTE := "다쳤다 — 오늘 결투가 %d 줄었다"
 const INJURY_WARDED_NOTE := "다쳐도 이번에는 오늘 결투가 줄지 않는다"
 const WARD_USED_NOTE := "다쳤지만 결투는 줄지 않았다"
 const WARD_USED_TAIL := " — 오늘은 더 막지 못한다"
+# 이야기 손님(계획 R03b 결정 1233). 처음 값이고 판 R3b가 본다. 사연은 날을 말하지 않아 다시 와도 참이다.
+const TALE_TAG_RETURNED := " · 다시 온 손님"
+const TALE_TAG_PUT_OFF := " · 다시 온 손님 — 지난번에 돌려보냈다"
+const TALE_TAG_LAST_DAY := " · 오늘까지인 일"
+const TALE_NOTE := "이 손님은 돌려보내도 %d일차에 다시 온다"
+const TALE_NOTE_LAST := "오늘까지인 일이다 — 돌려보내면 끝이다"
+## 돌려보내기 아래의 줄. 오른쪽 끝을 900에 맞춰 AcceptNote(x 910~)와 겹치지 않게 한다.
+const TALE_NOTE_RECT := Rect2(340, 662, 560, 22)
+const TALE_NOTE_RECT_UNDER := Rect2(340, 684, 560, 22)
 # 맡는 값의 방향만 알린다(숫자는 정산에서 보여 준다).
 const HINT_BAD := "소문: 맡기만 해도 평판이 깎일 일이다"
 const HINT_GOOD := "소문: 맡기만 해도 평판이 오를 일이다"
@@ -175,7 +184,7 @@ func _build(commission: Commission) -> void:
 
 	# 말풍선: 사연 전문, 조건, 상대, 보수.
 	var bubble := Ui.add_panel(self, Rect2(410, 70, 830, 440), 12)
-	Ui.add_panel_head(bubble, commission.client_name)
+	Ui.add_panel_head(bubble, commission.client_name + _tale_tag_text())
 	var dialogue := Ui.add_wrapped(bubble, commission.dialogue, 20)
 	dialogue.name = "Dialogue"
 	Ui.add_wrapped(bubble, "\n".join(commission.describe()), 18, Ui.ACCENT)
@@ -229,6 +238,7 @@ func _build(commission: Commission) -> void:
 		var note := Ui.add_label(self, DECLINE_NOTE, 16, Ui.ON_WOOD)
 		note.name = "DeclineNote"
 		note.position = Vector2(640, 662)
+	_add_tale_note(shown_waiting < shown_duels_left)
 	# 다쳐도 문밖의 손님을 다 만나는 자리에서는 경고가 헛말이라 서지 않는다.
 	if day.effective_rules().injury_duel_cost_for(day.day_number) > 0 \
 			and shown_duels_left > 1 and shown_waiting >= shown_duels_left - 1:
@@ -254,6 +264,31 @@ func _build(commission: Commission) -> void:
 
 	# 버튼은 의뢰인이 다 들어오기를 기다리지 않는다. 다만 열린 뒤 Ui.ARRIVAL_GUARD_MSEC 동안은 누름을 삼킨다(_input).
 	# 어떤 버튼에도 포커스를 두지 않는다(정산에서 넘어온 Space가 사연을 읽기도 전에 대신 고르지 않게).
+
+
+## 머리 줄의 꼬리표. 이야기 손님이 아니거나 값이 꺼져 있으면 빈 글이라 머리가 그대로다.
+func _tale_tag_text() -> String:
+	match day.tale_tag():
+		DayState.TaleTag.LAST_DAY:
+			return TALE_TAG_LAST_DAY
+		DayState.TaleTag.PUT_OFF:
+			return TALE_TAG_PUT_OFF
+		DayState.TaleTag.RETURNED:
+			return TALE_TAG_RETURNED
+	return ""
+
+
+## 돌려보내기 아래의 한 줄: 다시 올 날, 마감 날이면 끝이라는 말. 아직 안 한 이야기가 아니면 노드를 만들지 않는다.
+func _add_tale_note(under_decline_note: bool) -> void:
+	var back := day.tale_decline_back_day()
+	if back == 0:
+		return
+	var note := Ui.add_label(self, TALE_NOTE_LAST if back < 0 else TALE_NOTE % back, 16, Ui.ON_WOOD)
+	note.name = "TaleNote"
+	var rect := TALE_NOTE_RECT_UNDER if under_decline_note else TALE_NOTE_RECT
+	note.position = rect.position
+	note.size = rect.size
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
 ## 오늘 물건이 막은 부상의 결투 감소 수.
