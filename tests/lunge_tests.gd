@@ -27,6 +27,9 @@ const TIME_EPS := 0.001
 const GUARD_MEAN_RATIO_MIN := 0.85
 ## 조건 5의 ④와 조건 6: 30판에서 닿은 런지의 합의 하한(봇이 실제로 썼다).
 const LANDED_TOTAL_MIN := 15
+## T226(계획 061): 제한 시간 후보와 씨앗 수(판 수 = 후보 5 x 씨앗 x 2). 무거우면 씨앗만 줄인다.
+const T226_LIMITS: Array[float] = [90.0, 105.0, 120.0, 150.0, 180.0]
+const T226_SEEDS := 30
 
 var _tree: SceneTree
 var _h := Core.new()
@@ -38,6 +41,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T49", "name": "선공의 규칙: 방심 게이지, 런지, 한 판에 한 번, 막히는 세 경우", "fn": t49_lunge_rules},
 		{"id": "T50", "name": "선공과 밸런스 (시드 %d개)" % Core.SIM_SEEDS, "fn": t50_balance},
 		{"id": "T51", "name": "선공의 표시: 방심 게이지, 상태 글자, 조준 글자의 세 갈래, 기록 줄", "fn": t51_display},
+		{"id": "T226", "name": "선공만 쓰는 손은 제한 시간 후보(90~180초)에서도 못 이긴다", "fn": t226_lunge_only_by_limit},
 	]
 
 
@@ -638,6 +642,68 @@ func t50_balance() -> String:
 	print(_line("(횟수 제한을 풀면) 누르고만 있는 봇 + 선공", free_keep))
 	print("  INFO (횟수 제한을 풀면) 두 봇의 차이 %.1f초" % (free_keep["mean"] - free_guard["mean"]))
 	return _result(errs)
+
+
+# ================================================================ T226 선공만 쓰는 손 x 제한 시간 후보
+
+## 후보마다 ⓐ 게임의 값(방심 횟수 1) ⓑ 횟수를 푼 시험용 사본. 단언은 ⓐ만 — ⓑ는 사용자에게 띄울 수만 INFO로 낸다.
+func t226_lunge_only_by_limit() -> String:
+	var errs: Array[String] = []
+	var weapon := _lunge_weapon()
+	var limit_before: float = (load(Core.RULES_PATH) as DuelRules).time_limit
+	for limit in T226_LIMITS:
+		var game_opp: OpponentData = _complacent(_h._copy_opponent())
+		game_opp.posture_max = POSTURE
+		var free_opp: OpponentData = _complacent(_h._copy_opponent(), COMPLACENT_TIME, 0)
+		free_opp.posture_max = POSTURE
+		var game := _measure_limited(game_opp, weapon, limit)
+		var freed := _measure_limited(free_opp, weapon, limit)
+		_expect(errs, game["ended"] == T226_SEEDS and freed["ended"] == T226_SEEDS, "[%.0f초] 끝나지 않은 판이 있음 (ⓐ %d / ⓑ %d / %d)" % [limit, game["ended"], freed["ended"], T226_SEEDS])
+		_expect(errs, game["wins"] == 0, "[%.0f초 ⓐ] 선공만 쓰는 봇이 %d판 이김" % [limit, game["wins"]])
+		_expect(errs, game["max_landed"] <= COMPLACENT_LIMIT, "[%.0f초 ⓐ] 한 판에 닿은 런지가 %d번 (상한 %d)" % [limit, game["max_landed"], COMPLACENT_LIMIT])
+		print("  INFO lunge-only,%.0f,ⓐ 게임의 값: %s" % [limit, _t226_text(game)])
+		print("  INFO lunge-only,%.0f,ⓑ 횟수를 푼 사본: %s" % [limit, _t226_text(freed)])
+	_expect(errs, is_equal_approx((load(Core.RULES_PATH) as DuelRules).time_limit, limit_before), "로드한 규칙의 time_limit이 바뀜")
+	return _result(errs)
+
+
+func _t226_text(st: Dictionary) -> String:
+	return "판 %d · 승 %d · 패 %d · 시간 초과 %d · 판당 최대 닿은 런지 %d · 최소 남은 상대 자세 %d" % [
+		st["ended"], st["wins"], st["losses"], st["timeouts"], st["max_landed"], st["min_posture_left"]]
+
+
+## _measure와 같은 셈이다. 규칙을 넘길 길이 없어 제 고리로 돈다(로드한 규칙은 고치지 않고 사본의 time_limit만 바꾼다).
+func _measure_limited(opp: OpponentData, weapon: WeaponData, limit: float) -> Dictionary:
+	var out := {"ended": 0, "wins": 0, "losses": 0, "timeouts": 0, "max_landed": 0, "min_posture_left": 1000}
+	var rules := (load(Core.RULES_PATH) as DuelRules).duplicate() as DuelRules
+	rules.time_limit = limit
+	var no_conditions: Array[CommissionCondition] = []
+	for seed_value in range(1, T226_SEEDS + 1):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var core := DuelCore.new()
+		core.setup(rules, weapon, opp, rng, no_conditions, false)
+		var bot := Bot.new(core, _with_lunge(_cfg_guard_never_counter).call())
+		while not core.ended and core.time < limit + 10.0:
+			core.tick(Core.SIM_DELTA)
+			bot.update()
+		if not core.ended:
+			continue
+		out["ended"] += 1
+		match core.end_reason:
+			DT.EndReason.TIME_UP:
+				out["timeouts"] += 1
+			DT.EndReason.OPPONENT_HIT, DT.EndReason.CONDITION:
+				out["wins"] += 1
+			DT.EndReason.PLAYER_DEFEATED:
+				out["losses"] += 1
+		out["min_posture_left"] = mini(out["min_posture_left"], core.brain.posture)
+		var landed := 0
+		for ev in core.record.of_type(DuelRecord.ATTACK):
+			if ev.get("lunge", false) and (ev["result"] == DT.AttackResult.GRAZE or ev["result"] == DT.AttackResult.HIT):
+				landed += 1
+		out["max_landed"] = maxi(out["max_landed"], landed)
+	return out
 
 
 # ================================================================ T51 선공의 표시

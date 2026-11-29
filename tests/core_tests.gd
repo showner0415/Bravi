@@ -5,6 +5,7 @@ extends RefCounted
 
 const Plain := preload("res://tests/plain_opponent.gd")
 const Bot := preload("res://tests/duel_bots.gd")
+const Digest := preload("res://tests/event_digest.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
 
 const RULES_PATH := "res://data/duel_rules.tres"
@@ -67,6 +68,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T27", "name": "공격 가방: 묶음마다 같은 구성, 시드로 재현, 데이터는 그대로", "fn": t27_attack_bag},
 		{"id": "T177", "name": "조준 표: 사람 여덟은 상수, 표가 있으면 그 표", "fn": t177_aim_table},
 		{"id": "T178", "name": "멧돼지 표본의 표: 칼 쪽 부위가 없다", "fn": t178_boar_table},
+		{"id": "T199", "name": "제한 시간은 판의 끝에만 닿는다: 짧은 제한의 판이 긴 제한의 판의 머리", "fn": t199_time_limit_only_ends},
 	]
 
 
@@ -934,6 +936,69 @@ func t9_time_up() -> String:
 	_expect(errs, r.core.end_reason == DT.EndReason.TIME_UP, "종료 사유가 시간 초과가 아님")
 	_expect(errs, is_equal_approx(r.core.record.elapsed, limit), "경과 시간 %.3f (기대 %.1f)" % [r.core.record.elapsed, limit])
 	return _result(errs, ", ")
+
+
+const T199_SHORT := 60.0
+const T199_LONG := 150.0
+const T199_SEEDS := 5
+
+
+## 계획 061 T199. 제한 시간을 읽는 코드는 끝내는 전이 하나뿐이라 값이 달라도 그 앞의 이벤트는 글자까지 같아야 한다.
+func t199_time_limit_only_ends() -> String:
+	var errs: Array[String] = []
+	var rules_before: float = (load(RULES_PATH) as DuelRules).time_limit
+	var bartolo := load(OPPONENT_PATH) as OpponentData
+	var opponents: Array[OpponentData] = [_make_opp("thrust"), bartolo.at_tier(bartolo.tier_count() - 1)]
+	var hold_only := func() -> Dictionary:
+		return {"guard_fn": func(_a: AttackData, _i: int) -> StringName: return &"hold"}
+	var bots: Array[Callable] = [Bot.first_blood_cfg, hold_only]
+	var finished_early := 0
+	var timed_out := 0
+	for opp in opponents:
+		for bot_fn in bots:
+			for seed_value in range(1, T199_SEEDS + 1):
+				var short_core := _t199_play(opp, seed_value, T199_SHORT, bot_fn.call())
+				var long_core := _t199_play(opp, seed_value, T199_LONG, bot_fn.call())
+				var tag := "[%s 시드 %d]" % [opp.display_name, seed_value]
+				var short_events := short_core.record.events
+				var long_events := long_core.record.events
+				if not short_core.ended or not long_core.ended:
+					errs.append("%s 끝나지 않은 판" % tag)
+					continue
+				var head := short_events.size()
+				if short_core.end_reason == DT.EndReason.TIME_UP:
+					timed_out += 1
+					head -= 1
+					_expect(errs, short_events[head]["type"] == DuelRecord.END, "%s 마지막 이벤트가 END가 아님" % tag)
+					_expect(errs, is_equal_approx(short_core.record.elapsed, T199_SHORT), "%s 시간 초과가 %.3f초에 남" % [tag, short_core.record.elapsed])
+					_expect(errs, long_events.size() > head and float(long_events[head]["t"]) >= T199_SHORT, "%s 긴 판의 다음 이벤트가 제한 전에 있음" % tag)
+				else:
+					finished_early += 1
+					_expect(errs, long_events.size() == head, "%s 이벤트 수 %d / %d" % [tag, head, long_events.size()])
+				for i in mini(head, long_events.size()):
+					if Digest.event_text(short_events[i]) != Digest.event_text(long_events[i]):
+						errs.append("%s %d번째 이벤트가 다름" % [tag, i + 1])
+						break
+	_expect(errs, finished_early >= 1, "제한 안에 끝난 판이 없음")
+	_expect(errs, timed_out >= 1, "시간 초과로 끝난 판이 없음")
+	_expect(errs, is_equal_approx((load(RULES_PATH) as DuelRules).time_limit, rules_before), "로드한 규칙의 time_limit이 바뀜")
+	print("INFO T199 제한 안에 끝난 판 %d · 시간 초과 %d" % [finished_early, timed_out])
+	return _result(errs, " / ")
+
+
+## 로드한 규칙은 고치지 않고 사본의 time_limit만 바꾼 제 코어로 걷는다(_make_core는 규칙을 load 그대로 준다).
+func _t199_play(opp: OpponentData, seed_value: int, limit: float, cfg: Dictionary) -> DuelCore:
+	var rules := (load(RULES_PATH) as DuelRules).duplicate() as DuelRules
+	rules.time_limit = limit
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var core := DuelCore.new()
+	core.setup(rules, _weapon(), opp, rng, [], true)
+	var bot := Bot.new(core, cfg)
+	while not core.ended and core.time < limit + 10.0:
+		core.tick(BASE_DELTA)
+		bot.update()
+	return core
 
 
 func t10_delta_invariance() -> String:
