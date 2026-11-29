@@ -23,6 +23,12 @@
 # -Patient: the patient bot (plan 048): it does not counter until the commission meter (hold: blocks counted) is full; the stat line gets ",patient". -Finisher arm / head: the bot finishes on the sword-arm mid row / centre high row. A hold commission also prints one "hold," line (runs, runs that reached the block count, mean time reached, early touches per run).
 # -Aim: center (default, the counter aim as -Counter says) or last (the guarded strike cell as it was: plan 053 the bot that counters the last cell). -Spike: chance the bot does not read the spike cover on a covered opening, e.g. -Spike 1 (0 = always reads). Given, the stat line gets ",aim=last" and ",spike=.."; opponents with a spike cover also print a "cover," line (covers, caught, reached aside per duel; reached share, caught share).
 # -Meet: off (default) / start / mid: the bot that thrusts at the centre-mid cell inside a charge's tell window (plan 058b; start = the window start, mid = its middle). -MeetJitter: seconds, the press time moves by a random amount within +-that (only on tells that can be met). -MeetFollow: after a meet the bot thrusts once more at once. Given, the stat line gets ",meet=..,mjit=.." (and ",mfollow"); opponents with a meet window also print a "meet," line (charges, meets, early thrusts, hit after an early thrust, rash after a meet per duel; meet share).
+# -Route: hold,late,tight,close,inout (plan R06a): runs each hand in turn inside the counter loop, the first token is the base. hold = the plain bot, late / tight = step back to far and return late / just in time, close / inout = stay in close range / go in and out. Given, the stat line gets ",route=..", a "dist," line follows (late / tight also a "retreat," line), and two or more tokens add "versus," lines against the first. Not given, lines are as before.
+# -StepJitter: seconds, moves the return press of late / tight by a fixed six-step cycle (no random numbers), e.g. 0.1.
+# -RetreatOn: all (default) or pattern (retreat only from chains and big attacks; a dive root is never retreated from).
+# -InOut: "E,L" the enter / leave gauge of the inout hand, default 0.2,0.8.
+# -Throw: ready or seconds (plan R06a): the bot that loses on purpose after that point (it stops guarding and presses the centre-mid cell 0.25 s before each strike). Needs a throw-undetected commission for ready. Given, the stat line gets ",throw=.." and a "throw," line follows.
+# -Opponent may hold several paths separated by commas (split here, passed one --opponent= each).
 # The stat line ends with ",<label> <sum>" after the effects{...}: the label is the Korean word for "hit total" and the sum is total hits taken per duel (two decimals).
 # Without -Opponent it plays every opponent in data/opponents, 9-cell and flat.
 # Judges the run: exit code 0, one "DUEL STATS OK <n>" line, no ERROR lines. The numbers are not judged.
@@ -51,7 +57,12 @@ param(
 	[string]$Spike = '',
 	[string]$Meet = '',
 	[string]$MeetJitter = '',
-	[switch]$MeetFollow
+	[switch]$MeetFollow,
+	[string]$Route = '',
+	[string]$StepJitter = '',
+	[string]$RetreatOn = '',
+	[string]$InOut = '',
+	[string]$Throw = ''
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -92,10 +103,19 @@ if ($Spike) { $userArgs += " --spike=$Spike" }
 if ($Meet) { $userArgs += " --meet=$Meet" }
 if ($MeetJitter) { $userArgs += " --meet-jitter=$MeetJitter" }
 if ($MeetFollow) { $userArgs += " --meet-follow" }
-foreach ($path in $Opponent) { $userArgs += " --opponent=$path" }
+if ($Route) { $userArgs += " --route=$Route" }
+if ($StepJitter) { $userArgs += " --step-jitter=$StepJitter" }
+if ($RetreatOn) { $userArgs += " --retreat-on=$RetreatOn" }
+if ($InOut) { $userArgs += " --inout=$InOut" }
+if ($Throw) { $userArgs += " --throw=$Throw" }
+foreach ($opponentValue in $Opponent) {
+	foreach ($opponentPath in ($opponentValue -split ',')) {
+		if ($opponentPath) { $userArgs += " --opponent=$opponentPath" }
+	}
+}
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/duel_stats.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(stat|routes|score|feint|withdraw|parts|hold|cover|meet|INFO),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(stat|routes|score|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^DUEL STATS OK \d+$' })

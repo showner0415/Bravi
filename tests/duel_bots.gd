@@ -54,6 +54,11 @@ extends RefCounted
 ##   meet_fn(tell_ev: Dictionary) -> Variant — 뿌리의 meet_after가 0보다 큰 TELL_START마다 한 번 부른다. 맞받아 찌를 코어 시각 또는 null.
 ##       예비 시작보다 앞이면 예비 시작으로 당긴다. 그 시각을 지난 첫 tick에 그 칸(방향 = 뿌리, 높이 = 뽑힌 높이)으로 누른다. 칸이 없으면 부르지도 않는다(계획 058b 결정 1024).
 ##   meet_follow: bool — 맞받은 ATTACK(meet 열쇠 hit)을 받으면 입력이 받아들여지는 첫 tick에 같은 칸을 한 번 더 누른다(덧클릭하는 손).
+##   return_fn(ev: Dictionary) -> Variant — 모드가 &"retreat"인 길에서 첫 진짜 타격의 이벤트(뿌리가 헛손질이면 그다음 진짜의 PATTERN_STEP)에서 한 번 부른다.
+##       멀리에서 돌아오는 걸음(W)을 누를 코어 시각 또는 null(null이면 지금의 &"retreat" 그대로). 멀리에 있는 동안은 걷거나 공격하지 않고 그 시각을 기다린다.
+##       이 길의 헛침 뒤에는 걸음을 더 예약하지 않고, 돌아온 뒤 상대가 회수가 아니면 받아치기를 누르지 않는다. 칸이 없으면 부르지도 않는다(계획 R06a 결정 1343).
+##   throw_fn(ev: Dictionary) -> Variant — TELL_START와 PATTERN_STEP마다 부른다. 코어 시각이 오면 그 타격은 막지도 물러서지도 않고 그 시각에 가운데 중단을 눌러 공격 중에 맞는다.
+##       null이면 그 타격은 guard_fn대로 한다. 칸이 없으면 부르지도 않는다(계획 R06a 결정 1345).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 
@@ -78,6 +83,15 @@ var _timed_attack_aim: Array = []
 ## 맞받아 찌를 시각과 칸(결정 1024). _timed_attack_at과 따로 둬서 meet_fn이 없는 판이 한 줄도 다르게 돌지 않는다.
 var _meet_at := INF
 var _meet_aim: Array = []
+## 물러서는 길(결정 1343): 돌아오는 W의 시각, 헛손질 뿌리라 진짜 타격을 기다리는 중, 멀리에 닿았는가, 이 길이 돌아오는 W를 쓰는가, 돌아온 뒤 누를 헛친 빈틈의 공격.
+## return_fn이 없는 판은 늘 INF · 거짓이라 아래 갈래를 타지 않는다.
+var _return_at := INF
+var _return_wait := false
+var _away := false
+var _return_route := false
+var _return_attack := false
+## 져 주는 봇이 가운데 중단을 누를 시각(결정 1345). _meet_at처럼 따로 둔다.
+var _throw_at := INF
 var _pending_steps: Array[int] = []
 var _pending_attack: Variant = null
 ## 선공 쓰기: 물러나는 중인가(멀리에 닿으면 런지를 누른다), 물러나기 전에 막기를 누르고 있었는가.
@@ -141,6 +155,10 @@ func update() -> void:
 		_meet_at = INF
 		_attack(_meet_aim)
 		return
+	if _throw_at <= core.time and can_attack:
+		_throw_at = INF
+		_attack([DT.Direction.CENTER, DT.Height.MID])
+		return
 
 	# 이동은 READY에서만, 공격은 READY와 GUARD에서 받아들여진다.
 	var ready := core.player_state == DT.PlayerState.READY
@@ -160,11 +178,32 @@ func update() -> void:
 			_lunge_regrip = false
 			core.set_guard(true)
 		return
+	# 멀리에서는 돌아오는 W의 시각까지 걷지도 치지도 않는다(결정 1343 — 헛친 빈틈의 공격이 멀리에서 먼저 나가지 않게).
+	if _return_at < INF:
+		if core.distance == DT.Distance.FAR:
+			_away = true
+			if _return_at <= core.time and ready:
+				_return_at = INF
+				_away = false
+				core.step(1)
+			return
+		if _away:
+			# 멀리에 갔다가 누가 데려왔다: 밀착으로 넘어가지 않게 지우고 아래로 간다.
+			_return_at = INF
+			_away = false
+		else:
+			# 물러서는 걸음 동안 간격은 아직 교전이다.
+			return
 	if _pending_attack != null:
 		if ready or guarding:
 			var aim: Array = _pending_attack
 			_pending_attack = null
-			_attack(aim)
+			# 닫힌 빈틈에는 누르지 않는다(사람이라면 안 누른다. 결정 1343).
+			var closed := _return_attack and core.brain.state != DT.OpponentState.RECOVERY \
+					and core.brain.state != DT.OpponentState.STAGGER
+			_return_attack = false
+			if not closed:
+				_attack(aim)
 		return
 	if ready and cfg.has("want_distance") and core.distance < int(cfg["want_distance"]) \
 			and not core.guard_held and not _retreating:
@@ -205,6 +244,14 @@ func _on_event(ev: Dictionary) -> void:
 func _on_tell(ev: Dictionary) -> void:
 	tells_seen += 1
 	var atk: AttackData = ev["attack"]
+	if cfg.has("return_fn"):
+		_return_at = INF
+		_return_wait = false
+		_away = false
+		_return_route = false
+		_return_attack = false
+	if cfg.has("throw_fn") and _throw_release(ev):
+		return
 	var cell := _aim_cell(atk, ev, 0)
 	var direction: int = cell[0]
 	var height: int = cell[1]
@@ -237,6 +284,8 @@ func _on_tell(ev: Dictionary) -> void:
 		&"retreat":
 			core.set_guard(false)
 			_pending_steps = [-1]
+			if cfg.has("return_fn"):
+				_arm_return(atk, ev)
 		_:
 			core.set_guard(false)
 
@@ -259,6 +308,11 @@ func _on_tell(ev: Dictionary) -> void:
 ## 패턴의 다음 타격: 같은 모드로 그 방향을 따른다. 무방비·후퇴는 아무것도 하지 않는다.
 func _on_step(ev: Dictionary) -> void:
 	var atk: AttackData = ev["attack"]
+	if cfg.has("throw_fn") and _throw_release(ev):
+		return
+	if _return_wait and not atk.feint:
+		_return_wait = false
+		_arm_return(atk, ev)
 	var cell := _aim_cell(atk, ev, int(ev["index"]))
 	var direction: int = cell[0]
 	var height: int = cell[1]
@@ -285,6 +339,35 @@ func _parry_time(ev: Dictionary) -> float:
 	if cfg.has("parry_error_fn"):
 		at += float(cfg["parry_error_fn"].call(float(ev["duration"])))
 	return at
+
+
+## 물러서는 길의 돌아오는 W를 잡는다. 헛손질 뿌리면 첫 진짜 타격의 PATTERN_STEP까지 기다린다(멀리에서는 헛손질에 판정이 없다. 결정 1343).
+func _arm_return(atk: AttackData, ev: Dictionary) -> void:
+	if atk.feint:
+		_return_wait = true
+		_return_route = true
+		return
+	var at: Variant = cfg["return_fn"].call(ev)
+	_return_route = at != null
+	if at != null:
+		_return_at = float(at)
+
+
+## 져 주는 봇: throw_fn이 시각을 주면 이 타격은 막지도 물러서지도 않고 그 시각에 눌러 공격 중에 맞는다(결정 1345).
+func _throw_release(ev: Dictionary) -> bool:
+	var at: Variant = cfg["throw_fn"].call(ev)
+	if at == null:
+		return false
+	core.set_guard(false)
+	_parry_press_at = INF
+	_return_at = INF
+	_return_wait = false
+	_return_route = false
+	_away = false
+	_mode = &"none"
+	_retreating = false
+	_throw_at = maxf(float(at), float(ev["t"]))
+	return true
 
 
 ## 막을 높이: 이벤트의 타격 높이, 없으면 중단.
@@ -337,11 +420,18 @@ func _is_feint_cell(direction: int, height: int) -> bool:
 
 func _on_strike(ev: Dictionary) -> void:
 	_meet_at = INF
+	_throw_at = INF
 	var result: int = ev["result"]
 	# 패턴이 이어지는 중에는 받아치지도 움직이지도 않는다(다음 타격이 온다. 결정 379).
 	if float(ev.get("next_strike", -1.0)) >= 0.0:
 		return
 	_retreating = false
+	# 길이 헛침이 아닌 결과로 끝났으면 돌아오는 W의 상태를 지운다(결정 1343).
+	if result != DT.StrikeResult.WHIFF:
+		_return_at = INF
+		_away = false
+		_return_wait = false
+		_return_route = false
 	if result == DT.StrikeResult.BLOCKED or result == DT.StrikeResult.PARRIED:
 		# 빈틈이 없는 타격을 막았다: 상대는 대기로 돌아갔다. 들어가거나 나올 기회다.
 		if is_zero_approx(float(ev["recovery"])):
@@ -384,6 +474,11 @@ func _on_strike(ev: Dictionary) -> void:
 			return
 		aim = _read_cover(ev, aim)
 		_pending_steps = []
+		if _return_route:
+			# 돌아오는 W는 update가 누른다(tight는 이미 걷는 중이다). 한 걸음을 더 예약하면 밀착으로 넘어간다(결정 1343).
+			_pending_attack = aim
+			_return_attack = true
+			return
 		if core.distance == DT.Distance.FAR:
 			_pending_steps = [1]
 		_pending_attack = aim
