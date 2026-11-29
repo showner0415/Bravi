@@ -28,7 +28,7 @@ const MEET_AFTER := 0.2
 const SIG_COLOR := Color(0.34, 0.30, 0.24, 1.0)
 const TUSK_COLOR := Color(1.0, 0.75, 0.2, 1.0)
 const BIG_COLOR := Color(1.0, 0.5, 0.1, 1.0)
-const FROM_DAYS: Array[int] = [14, 15, 16]
+const FROM_DAYS: Array[int] = [15, 19, 21]
 ## 가방(결정 1021)과 단마다의 읽을 양(결정 1020의 표 — style_tests의 식으로 다시 셈한 값).
 const BAG_SIZES: Array[int] = [4, 4, 5, 5]
 const READING: Array[int] = [11, 21, 28, 42]
@@ -601,9 +601,11 @@ func _check_bag_and_labels(errs: Array[String], boar: OpponentData) -> void:
 	for i in FROM_DAYS.size():
 		_expect(errs, boar.tiers.size() == 3 and boar.tiers[i].from_day == FROM_DAYS[i], "[④] %d단의 from_day (기대 %d)" % [i + 2, FROM_DAYS[i]])
 	_expect(errs, boar.style_label(12) == "멧돼지 · 돌진", "[⑦] style_label(12) '%s' (기대 '멧돼지 · 돌진')" % boar.style_label(12))
-	_expect(errs, boar.style_label(14) == "멧돼지 · 돌진 2단", "[⑦] style_label(14) '%s'" % boar.style_label(14))
-	_expect(errs, boar.style_label(15) == "멧돼지 · 돌진 3단", "[⑦] style_label(15) '%s'" % boar.style_label(15))
-	_expect(errs, boar.style_label(16) == "멧돼지 · 돌진 4단", "[⑦] style_label(16) '%s'" % boar.style_label(16))
+	_expect(errs, boar.style_label(14) == "멧돼지 · 돌진", "[⑦] style_label(14) '%s' (기대 '멧돼지 · 돌진' — 2단은 15일차부터)" % boar.style_label(14))
+	_expect(errs, boar.style_label(15) == "멧돼지 · 돌진 2단", "[⑦] style_label(15) '%s'" % boar.style_label(15))
+	_expect(errs, boar.style_label(18) == "멧돼지 · 돌진 2단", "[⑦] style_label(18) '%s'" % boar.style_label(18))
+	_expect(errs, boar.style_label(19) == "멧돼지 · 돌진 3단", "[⑦] style_label(19) '%s'" % boar.style_label(19))
+	_expect(errs, boar.style_label(21) == "멧돼지 · 돌진 4단", "[⑦] style_label(21) '%s'" % boar.style_label(21))
 	_expect(errs, boar.style_label(30) == "멧돼지 · 돌진 4단", "[⑦] style_label(30) '%s' (기대 마지막 단에 머문다)" % boar.style_label(30))
 
 

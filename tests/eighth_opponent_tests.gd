@@ -22,7 +22,7 @@ const COMMISSION_DIR := "res://data/commissions"
 const STYLE_NAME := "송곳 가림"
 ## 고유 색(결정 833): 녹청빛.
 const SIG_COLOR := Color(0.15, 0.5, 0.45, 1.0)
-const FROM_DAYS: Array[int] = [10, 11, 12, 13, 14]
+const FROM_DAYS: Array[int] = [11, 15, 17, 19, 21]
 const ROOT_TELL := 0.9
 const ROOT_WEIGHT := 2.0
 const ROOT_RECOVERY := 1.0
@@ -170,8 +170,8 @@ func t163_eighth_opponent() -> String:
 		var want := "코르넬리아 · 송곳 가림 %d단" % (i + 2)
 		if cor.style_label(FROM_DAYS[i]) != want:
 			errs.append("style_label(%d) '%s' (기대 '%s')" % [FROM_DAYS[i], cor.style_label(FROM_DAYS[i]), want])
-	if cor.style_label(20) != "코르넬리아 · 송곳 가림 6단":
-		errs.append("style_label(20) '%s' (기대 마지막 단 6단에 머문다)" % cor.style_label(20))
+	if cor.style_label(30) != "코르넬리아 · 송곳 가림 6단":
+		errs.append("style_label(30) '%s' (기대 마지막 단 6단에 머문다)" % cor.style_label(30))
 	return _ok(errs)
 
 

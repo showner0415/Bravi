@@ -362,17 +362,17 @@ chain = Array[Resource]([SubResource("step_pair_right")])
 
 [sub_resource type="Resource" id="tier_2"]
 script = ExtResource("6_tier")
-from_day = 14
+from_day = 15
 attacks = Array[ExtResource("1_attack")]([SubResource("root_t2"), SubResource("attack_tusk_left"), SubResource("attack_tusk_right")])
 
 [sub_resource type="Resource" id="tier_3"]
 script = ExtResource("6_tier")
-from_day = 15
+from_day = 19
 attacks = Array[ExtResource("1_attack")]([SubResource("root_t2"), SubResource("attack_tusk_left"), SubResource("attack_tusk_right"), SubResource("attack_pair")])
 
 [sub_resource type="Resource" id="tier_4"]
 script = ExtResource("6_tier")
-from_day = 16
+from_day = 21
 attacks = Array[ExtResource("1_attack")]([SubResource("root_t4"), SubResource("attack_tusk_left"), SubResource("attack_tusk_right"), SubResource("attack_pair")])
 
 [resource]

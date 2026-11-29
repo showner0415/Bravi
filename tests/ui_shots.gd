@@ -822,7 +822,7 @@ func _counter_noble_ledger() -> String:
 
 
 func _counter_boar_drive() -> String:
-	return _counter_sequel(BOAR_DRIVE_PATH, 14, [], "카운터: 14일차 — 멧돼지 몰이(058c, 의뢰인 그림 없음 — 색 도형, 모자, 멧돼지 7 · 3)")
+	return _counter_sequel(BOAR_DRIVE_PATH, 12, [], "카운터: 12일차 — 멧돼지 몰이(058c, 의뢰인 그림 없음 — 색 도형, 모자, 멧돼지 7 · 3)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.
