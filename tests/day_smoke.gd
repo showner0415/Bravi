@@ -125,6 +125,15 @@ class Driver extends Node:
 		var scheduled := _schedule.day_for(day_number) if _schedule != null else null
 		return scheduled if scheduled != null else _fallback
 
+	## 줄의 같음: 객체가 아니라 의뢰의 파일 경로 배열로 견준다(걸러지거나 이야기가 끼면 새 객체다 — 계획 R03b).
+	func _same_line(a: DayData, b: DayData) -> bool:
+		if a == null or b == null or a.commissions.size() != b.commissions.size():
+			return false
+		for i in a.commissions.size():
+			if a.commissions[i].resource_path != b.commissions[i].resource_path:
+				return false
+		return true
+
 	func _add(path: String, kind: StringName, extra: Dictionary = {}) -> void:
 		var step := {"path": path, "kind": kind}
 		step.merge(extra)
@@ -327,7 +336,7 @@ class Driver extends Node:
 			&"quit":
 				# 카운터의 "오늘은 그만"과 폐점의 "처음 화면으로"는 둘 다 Quit이다.
 				if _step.get("day3", false):
-					if day == null or day.day_number != 3 or day.phase != DayState.Phase.COUNTER or day.data != _day_for(3):
+					if day == null or day.day_number != 3 or day.phase != DayState.Phase.COUNTER or not _same_line(day.data, _day_for(3)):
 						_fail("2일차 폐점 뒤의 카운터가 일정의 3일차 첫 카운터가 아님")
 						return
 					_shot("counter_day3")

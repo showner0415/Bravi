@@ -406,7 +406,13 @@ func t155_flag_chain() -> String:
 	_expect(errs, taken.data.commissions.size() >= 2 and taken.data.commissions[1].resource_path == DUN_PATH, "[①] 6일차 목록의 둘째가 dun_master가 아님")
 	# ② 돌려보냈으면 플래그가 없고 독촉이 없다. 둘째는 throw_match.
 	var declined := _sixth_morning(false)
-	_expect(errs, declined != null and declined.flags.is_empty(), "[②] 대련을 돌려보냈는데 flags가 남음")
+	# 돌려보낸 이야기는 다시 서도록 tale_ 표시가 남는다(결정 1230). 그 밖의 플래그는 없어야 한다.
+	var without_tale := PackedStringArray()
+	if declined != null:
+		for flag in declined.flags:
+			if not flag.begins_with("tale_"):
+				without_tale.append(flag)
+	_expect(errs, declined != null and without_tale.is_empty(), "[②] 대련을 돌려보냈는데 tale_ 밖의 flags가 남음 %s" % str(without_tale))
 	if declined != null:
 		for c in declined.data.commissions:
 			_expect(errs, c.resource_path != DUN_PATH, "[②] 대련을 돌려보냈는데 6일차에 dun_master가 있다")

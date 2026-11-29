@@ -465,11 +465,20 @@ func _check_save_values(errs: Array[String]) -> void:
 	day.finish_duel(_spar_rec(3))
 	_to_closing(day)
 	var closed := day.saved_state()
-	_expect(errs, int(closed.get("day", 0)) == 7 and closed.get("flags") == ["sided_baker"], "[②] 폐점의 저장 %s (기대 7일차 · [sided_baker])" % str(closed))
+	# 돌려보낸 토마소는 tale_ 표시를 남긴다(결정 1230). 그 밖의 플래그만 [sided_baker]여야 한다.
+	var closed_plain: Array = []
+	for flag in closed.get("flags", []):
+		if not String(flag).begins_with("tale_"):
+			closed_plain.append(flag)
+	_expect(errs, int(closed.get("day", 0)) == 7 and closed_plain == ["sided_baker"], "[②] 폐점의 저장 %s (기대 7일차 · tale_ 밖의 flags [sided_baker])" % str(closed))
 	var loaded: Variant = JSON.parse_string(JSON.stringify(closed))
 	var back := _real_day()
 	_expect(errs, loaded is Dictionary and back.restore(loaded), "[②] JSON을 지난 저장을 되돌리지 못함")
-	_expect(errs, back.day_number == 7 and back.flags == PackedStringArray(["sided_baker"]), "[②] 되돌린 하루 %d일차 flags %s" % [back.day_number, str(back.flags)])
+	var back_plain := PackedStringArray()
+	for flag in back.flags:
+		if not flag.begins_with("tale_"):
+			back_plain.append(flag)
+	_expect(errs, back.day_number == 7 and back_plain == PackedStringArray(["sided_baker"]), "[②] 되돌린 하루 %d일차 flags %s (기대 tale_ 밖의 [sided_baker])" % [back.day_number, str(back.flags)])
 	var first := back.current_commission()
 	_expect(errs, first != null and first.resource_path == AFTER_BAKER_PATH, "[②] 되돌린 7일차의 첫 손님이 after_baker가 아님")
 	for c in back.data.commissions:

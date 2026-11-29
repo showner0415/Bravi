@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TaleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/tale_data.gd" id="1_tale"]
+[ext_resource type="Resource" path="res://data/commissions/spar.tres" id="2_commission"]
+
+[resource]
+script = ExtResource("1_tale")
+id = &"spar"
+commission = ExtResource("2_commission")
+from_day = 4

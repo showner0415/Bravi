@@ -52,6 +52,12 @@ func haggle_chance_for(gap: int) -> int:
 @export var injury_duel_wards := 0
 
 
+## 하루에 다시 오는 이야기 손님의 상한. 0 = 꺼짐: 줄을 짓지 않고 표시도 적지 않는다(계획 R03b 결정 1232).
+@export var tale_returns_per_day := 0
+## 돌려보낸 이야기를 규칙이 다시 세우기까지의 날. 1보다 작으면 1로 읽는다(결정 1230).
+@export var tale_decline_wait_days := 7
+
+
 func injury_duel_cost_for(day_number: int) -> int:
 	if injury_duel_cost_by_day.is_empty():
 		return 0

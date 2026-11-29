@@ -7,6 +7,7 @@ extends RefCounted
 ##       COUNTER에서 돌려보내면 다음 손님의 COUNTER, 기다리는 손님이 없으면 CLOSING.
 ## 손님은 차례로 한 명씩 온다. 하루에 맡는 결투는 duels_per_day까지이고, 차면 남은 손님은 돌아간다.
 ## 부상은 그날 남은 결투를 줄인다(duels_lost, 계획 R03).
+## 못 만난 이야기 손님은 다른 날 줄에 다시 선다(TaleLine, 계획 R03b). 표시는 flags의 tale_ 글이고 저장에 새 칸은 없다.
 ## 단계에 맞지 않는 요청은 아무것도 바꾸지 않고 false를 돌려준다(오류를 찍지 않는다).
 ## 수입은 정산 때마다 소지금에 더하고, 지출(임대료 + 치료비)은 폐점에 들어설 때 한 번 뺀다.
 ## 업그레이드는 폐점에서 사고, 그 효과는 다음 날부터 난다(사는 때가 그날의 정산과 지출이 끝난 뒤다).
@@ -14,6 +15,8 @@ extends RefCounted
 enum Phase { COUNTER, DUEL, SETTLEMENT, CLOSING }
 ## 지금 손님과의 흥정("값을 올려 부른다"). 한 손님에게 한 번뿐이고 되돌릴 수 없다.
 enum Haggle { NONE, AGREED, REFUSED }
+## 지금 손님의 이야기 꼬리표(tale_tag): 없음 / 오늘 규칙이 끼운 손님 / 돌려보냈던 손님 / 오늘까지인 일.
+enum TaleTag { NONE, RETURNED, PUT_OFF, LAST_DAY }
 
 ## 저장의 형식 버전. 다른 버전의 저장은 읽지 않는다(옮기지 않는다).
 const SAVE_VERSION := 1
@@ -68,6 +71,9 @@ var _haggle_index := -1
 var _side := 0
 ## 이 폐점에서 처음 열린 업그레이드의 id(unlocked_today).
 var _unlocked_today: Array[StringName] = []
+## 오늘 규칙이 줄에 끼운 이야기의 id와, 오늘 맡아 정산한 이야기의 id. 하루의 변수이고 저장하지 않는다(아침의 플래그와 날로 다시 지어진다).
+var _returned := PackedStringArray()
+var _settled_tales: Array[String] = []
 
 ## 부상으로 결투를 잃은 날의 폐점에 flags에 적는 표시(계획 R03c 결정 1260).
 const INJURY_LOST_FLAG := "event.injury_duel_lost"
@@ -205,7 +211,53 @@ func tomorrow_data() -> DayData:
 		next = schedule.day_for(day_number + 1)
 	# 오늘 남긴 플래그는 내일 아침부터 거른다(결정 752).
 	var day_data := next if next != null else _fallback_data
-	return day_data.for_flags(flags) if day_data != null else null
+	return _line_for(day_data, day_number + 1)["data"]
+
+
+## 이야기 손님 줄 짓기가 켜져 있는가: 일정에 이야기가 있고 하루의 상한이 0보다 크다(결정 1232).
+func _tales_on() -> bool:
+	return schedule != null and not schedule.tales.is_empty() and rules.tale_returns_per_day > 0
+
+
+func _decline_wait() -> int:
+	return maxi(rules.tale_decline_wait_days, 1)
+
+
+## 그 하루의 줄: 일정의 목록을 플래그로 거른 바탕에 못 만난 이야기를 끼운다. {"data", "returned"}. 꺼져 있으면 바탕 그대로다.
+func _line_for(day_data: DayData, day_n: int) -> Dictionary:
+	var base: DayData = day_data.for_flags(flags) if day_data != null else null
+	if base == null or not _tales_on():
+		return {"data": base, "returned": PackedStringArray()}
+	return TaleLine.build(base, schedule.tales, flags, day_n, effective_rules().duels_per_day, rules.tale_returns_per_day)
+
+
+## 지금 손님(목록의 의뢰 — 짝 쪽이어도)의 이야기. 이야기가 아니거나 꺼져 있거나 폐점이면 null.
+func _current_tale() -> TaleData:
+	if not _tales_on() or phase == Phase.CLOSING or data == null or index < 0 or index >= commission_count():
+		return null
+	return TaleLine.find(schedule.tales, data.commissions[index])
+
+
+## 지금 손님의 꼬리표(TaleTag). 아직 안 한 이야기일 때만 있다. 마감 날 > 돌려보냈던 손님 > 오늘 끼운 손님.
+func tale_tag() -> int:
+	var tale := _current_tale()
+	if tale == null or not TaleLine.is_unfinished(tale, flags, day_number):
+		return TaleTag.NONE
+	if tale.until_day > 0 and tale.until_day == day_number:
+		return TaleTag.LAST_DAY
+	if TaleLine.back_day(flags, tale.id) > 0:
+		return TaleTag.PUT_OFF
+	if _returned.has(String(tale.id)):
+		return TaleTag.RETURNED
+	return TaleTag.NONE
+
+
+## 지금 손님을 돌려보내면 다시 올 날. 아직 안 한 이야기가 아니면 0, 마감 날이면 −1(돌려보내면 끝이다).
+func tale_decline_back_day() -> int:
+	var tale := _current_tale()
+	if tale == null or not TaleLine.is_unfinished(tale, flags, day_number):
+		return 0
+	return TaleLine.decline_back_day(tale, day_number, _decline_wait())
 
 
 ## 내일 오는 손님 수. 지금의 평판과 지금 가진 업그레이드가 적용된 결투 수로 계산한다.
@@ -304,7 +356,8 @@ func last_result() -> Dictionary:
 
 ## 폐점 요약. 폐점 단계에서만 채워져 있다.
 ## income, rent, injuries, medical, expenses, profit, money_start(그날 아침의 소지금), money_before, money_after,
-## duels(오늘의 결투 수), duels_lost(부상이 가져간 결투 수), declined(돌려보낸 손님의 이름들), missed(만나지 못한 손님 수)
+## duels(오늘의 결투 수), duels_lost(부상이 가져간 결투 수), declined(돌려보낸 손님의 이름들), missed(만나지 못한 손님 수),
+## tales_waiting(다른 날 다시 올 이야기 손님 수 — 기다리는 것도 센다. 꺼져 있으면 0)
 func closing_summary() -> Dictionary:
 	return _summary
 
@@ -544,6 +597,9 @@ func decline() -> bool:
 	# 둘 다 돌려보낸다: 한 자리는 한 칸이다(폐점의 missed 셈이 맞는다 — 결정 750).
 	declined.append(commission.client_name if listed.partner == null else "%s · %s" % [listed.client_name, listed.partner.client_name])
 	last_declined = {"client_name": commission.client_name, "line": commission.decline_line}
+	var tale := _current_tale()
+	if tale != null:
+		flags = TaleLine.on_decline(flags, tale, day_number, _decline_wait())
 	if waiting_count() > 0:
 		index += 1
 		_side = 0
@@ -592,6 +648,10 @@ func finish_duel(record: DuelRecord) -> bool:
 	for flag in commission.sets_flags:
 		if flag != "" and not flags.has(flag):
 			flags.append(flag)
+	var settled_tale := _current_tale()
+	if settled_tale != null:
+		flags = TaleLine.on_settle(flags, settled_tale)
+		_settled_tales.append(String(settled_tale.id))
 	# 이 판 뒤에 남는 결투에서만 뺀다(결정 1202). results.append 앞이라 지금의 duels_left()가 이 판을 아직 센다.
 	var injury_cost := 0
 	if result["injured"] and not commission.spares_injury_duel():
@@ -644,7 +704,10 @@ func _begin_day() -> void:
 	if schedule != null:
 		var scheduled := schedule.day_for(day_number)
 		var day_data := scheduled if scheduled != null else _fallback_data
-		data = day_data.for_flags(flags) if day_data != null else null
+		var line := _line_for(day_data, day_number)
+		data = line["data"]
+		_returned = line["returned"]
+	_settled_tales = []
 	index = 0
 	_side = 0
 	results = []
@@ -682,6 +745,8 @@ func _mark_injury_lost() -> void:
 ## 폐점에 들어선다. 지출을 한 번 빼고 요약을 만든다.
 func _enter_closing() -> void:
 	_mark_injury_lost()
+	if _tales_on():
+		flags = TaleLine.on_close(flags, schedule.tales, _settled_tales, day_number)
 	var income := 0
 	var injuries := 0
 	var medical := 0
@@ -708,6 +773,7 @@ func _enter_closing() -> void:
 		"duels_lost": duels_lost(),
 		"declined": declined.duplicate(),
 		"missed": maxi(commission_count() - results.size() - declined.size(), 0),
+		"tales_waiting": TaleLine.waiting(schedule.tales, flags, day_number) if _tales_on() else 0,
 	}
 	if has_reputation():
 		_summary["reputation_start"] = day_start_reputation
