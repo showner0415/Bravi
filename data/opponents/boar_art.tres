@@ -13,37 +13,45 @@
 [sub_resource type="Resource" id="part_legs"]
 script = ExtResource("1_part")
 texture = ExtResource("3_legs")
-joint = Vector2(65, -45)
+joint = Vector2(150, -24.1)
+units_per_px = Vector2(0.62147, 0.62147)
 
 [sub_resource type="Resource" id="part_torso"]
 script = ExtResource("1_part")
 texture = ExtResource("4_torso")
-joint = Vector2(75, 260)
+joint = Vector2(232, 563.9)
+units_per_px = Vector2(0.62403, 0.62403)
 
 [sub_resource type="Resource" id="part_head"]
 script = ExtResource("1_part")
 texture = ExtResource("5_head")
-joint = Vector2(60, -4)
+joint = Vector2(131, 44)
+units_per_px = Vector2(0.625, 0.625)
+tip = Vector2(8, 275)
 
 [sub_resource type="Resource" id="part_head_oops"]
 script = ExtResource("1_part")
 texture = ExtResource("6_head_oops")
-joint = Vector2(60, -4)
+joint = Vector2(131, 44)
+units_per_px = Vector2(0.625, 0.625)
 
 [sub_resource type="Resource" id="part_head_dizzy"]
 script = ExtResource("1_part")
 texture = ExtResource("7_head_dizzy")
-joint = Vector2(60, -4)
+joint = Vector2(131, 44)
+units_per_px = Vector2(0.625, 0.625)
 
 [sub_resource type="Resource" id="part_hat"]
 script = ExtResource("1_part")
 texture = ExtResource("8_hat")
-joint = Vector2(45, 17)
+joint = Vector2(75, 29.6)
+units_per_px = Vector2(0.575, 0.575)
 
 [sub_resource type="Resource" id="part_arm"]
 script = ExtResource("1_part")
 texture = ExtResource("9_arm")
-joint = Vector2(17, 0)
+joint = Vector2(42.5, 41)
+units_per_px = Vector2(0.625, 0.625)
 
 [resource]
 script = ExtResource("2_art")
@@ -55,5 +63,5 @@ head_dizzy = SubResource("part_head_dizzy")
 hat = SubResource("part_hat")
 arm = SubResource("part_arm")
 neck = Vector2(0, -330)
-hat_at = Vector2(0, -40)
-shoulder = Vector2(-50, -110)
+hat_at = Vector2(0, -11)
+shoulder = Vector2(-68, -20)

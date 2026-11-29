@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_09.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_ribbon"]
+script = ExtResource("3_target_part")
+target_part = 1
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "축제 마지막 날 광장에 멧돼지를 풉니다. 정수리의 리본을 끊는 사람이 그해의 몰이꾼인데, 올해는 길드장인 아버지가 저를 내보냈어요. 저는 장부 넘기는 손뿐입니다. 대신 서 주세요. 가볍게 찔러 세우는 건 흠이 아닙니다. 몸에 깊은 칼자국만 안 됩니다. 길드가 값을 깎아요.
+앞발을 들고 콧김을 뿜으면 달려듭니다. 비키지 말고 가슴께를 먼저 찌르면 멈춰 선다더군요. 엄니를 옆으로 휘두를 땐 먼저 찌르지 말고, 막은 뒤에 치세요. 깊은 칼은 주저앉힌 뒤에, 리본에만 넣으세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+opponent_wears_hat = true
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_ribbon")])
+base_reward = 55
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "리본이 깨끗하게 끊겼다더군요. 돼지는 멀쩡하고요. 아버지가 저를 몰이꾼이라 부릅니다."
+decline_line = "그럼 제가 직접 광장에 서야 합니까? 장부는 누구한테 맡기죠?"
+fail_line = "리본이 아직 그 정수리에 있잖아요. 올해는 몰이꾼이 없답니다. 값은 못 드려요."
+partial_line = "리본은 끊겼는데 돼지 옆구리에 깊은 칼자국이 났다면서요? 길드가 값을 깎았습니다."
+haggle_agree_line = "축제 돈이니 얹어 드리죠. 대신 깊은 칼자국은 하나도 안 됩니다."
+haggle_refuse_line = "길드 장부는 아버지가 봅니다. 처음 값으로 하죠. 덤도 줄일게요."
