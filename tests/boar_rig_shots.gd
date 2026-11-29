@@ -2,6 +2,8 @@ extends Node2D
 ## 색 도형 리그 시험의 실행 도구(계획 058, 결정 982 · 983). 지금은 --measure=bartolo 갈래만 있다(작업 A6).
 ## 바르톨로를 실제 뷰에 놓고 상태 x 간격 x 모자마다 부위 상자의 중심과 줄 경계까지의 여유를 잰다(T3).
 ## 줄: bar,<상태>,<간격>,<모자>,<부위>,<cx>,<cy>,<줄>,<여유>,<w>,<h>. 끝 줄: BAR MEASURE OK <n>.
+## --approach(계획 058c): 같은 갈래에 휘두름 가운데 · 타격 직전(x1.05) 장을 더 재고 range,<부위>,<최소y>,<최대y>,<가장 작은 여유> 줄을 낸다(y는 뿌리 기준).
+## --opponent의 더해진 검사 R-1c · R-4 · R-9는 --strict가 아니면 NOTE로만 적는다(R-4는 늘 굳다).
 ## 뷰 · 포즈 · 그림 코드는 고치지 않는다. 상태는 opponent_states.gd의 put으로 놓는다(opponent_shots의 꼴).
 
 const States := preload("res://tests/opponent_states.gd")
@@ -31,6 +33,12 @@ const SPLIT_TIP_PX := 20.0
 ## R-8(크게 치받기 대 대기 · 돌진)의 문턱(결정 1022, 값은 임시).
 const BIG_ARM_DEG := 20.0
 const BIG_LEAN_DEG := 6.0
+## R-9(걸음의 멈칫 대 앞 타격)와 R-4(궤적이 엄니에 붙음)의 문턱(결정 1041, 값은 임시). 굽 문턱은 그 순간 엄니 끝-굽 거리가 모자라면 낮춘다.
+const STEP_HEAD_DEG := 12.0
+const STEP_TIP_PX := 20.0
+const R4_CUT_PX := 12.0
+const R4_LINE_PX := 6.0
+const R4_HEEL_PX := 60.0
 const ATTACK_KEYS: Array[String] = ["thrust", "cutl", "cutr", "big"]
 const DIST_NAMES := {D.FAR: "far", D.ENGAGE: "engage", D.CLOSE: "close"}
 const PART_KEYS := {
@@ -50,6 +58,10 @@ var _boar_core: DuelCore
 var _shots_dir := ""
 var _write_art := false
 var _opponent_path := ""
+var _approach := false
+var _strict := false
+## --approach가 쌓는 부위별 뿌리 기준 y(최소, 최대)와 가장 작은 여유.
+var _ranges := {}
 var _shots: Array[Dictionary] = []
 var _shot_index := -1
 var _shot_wait := 0
@@ -67,6 +79,10 @@ func _ready() -> void:
 			_write_art = true
 		elif arg.begins_with("--opponent="):
 			_opponent_path = arg.trim_prefix("--opponent=")
+		elif arg == "--approach":
+			_approach = true
+		elif arg == "--strict":
+			_strict = true
 	if _shots_dir != "" and DisplayServer.get_name() != "headless":
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
 	else:
@@ -164,19 +180,58 @@ func _measure_bartolo() -> int:
 				_view.set_target(-1)
 				var t := States.put(_core, st["state"], atk, st["p"], dist)
 				_view.update_view(_core, t, 0.0)
-				for key: String in PART_KEYS:
-					var part: int = PART_KEYS[key]
-					if part == DT.Part.HAT and not hat:
-						continue
-					var box: Rect2 = _view.call("_part_screen_rect", part)
-					var center := box.get_center()
-					var row := clampi(int(center.y / SCREEN.y * 3.0), 0, 2)
-					var margin := minf(absf(center.y - SCREEN.y / 3.0), absf(center.y - SCREEN.y * 2.0 / 3.0))
-					print("bar,%s,%s,%s,%s,%.1f,%.1f,%d,%.1f,%.1f,%.1f" % [
-						st["name"], DIST_NAMES[dist], "hat" if hat else "bare", key,
-						center.x, center.y, row, margin, box.size.x, box.size.y])
-					rows += 1
+				rows += _bar_rows(str(st["name"]), dist, hat)
+	if _approach:
+		rows += _measure_approach()
+		_print_ranges()
 	return rows
+
+
+## 지금 놓인 장의 부위 상자를 bar 줄로 내고 줄 수를 돌려준다. 뿌리 기준 y는 --approach의 range 줄이 쓴다.
+func _bar_rows(state_name: String, dist: int, hat: bool) -> int:
+	var rows := 0
+	for key: String in PART_KEYS:
+		var part: int = PART_KEYS[key]
+		if part == DT.Part.HAT and not hat:
+			continue
+		var box: Rect2 = _view.call("_part_screen_rect", part)
+		var center := box.get_center()
+		var row := clampi(int(center.y / SCREEN.y * 3.0), 0, 2)
+		var margin := minf(absf(center.y - SCREEN.y / 3.0), absf(center.y - SCREEN.y * 2.0 / 3.0))
+		print("bar,%s,%s,%s,%s,%.1f,%.1f,%d,%.1f,%.1f,%.1f" % [
+			state_name, DIST_NAMES[dist], "hat" if hat else "bare", key,
+			center.x, center.y, row, margin, box.size.x, box.size.y])
+		rows += 1
+		var root_y := (center.y - _view.global_position.y) / maxf(_view.scale.y, 0.01)
+		var prev: Array = _ranges.get(key, [INF, -INF, INF])
+		_ranges[key] = [minf(prev[0], root_y), maxf(prev[1], root_y), minf(prev[2], margin)]
+	return rows
+
+
+## 결정 1041 (가): 공격 넷 x 간격 x 모자의 휘두름 가운데(u 0.66)와 타격 직전(진행 0.9999, 다가옴 x1.05)을 더 잰다.
+func _measure_approach() -> int:
+	var rows := 0
+	for key in ATTACK_KEYS:
+		var atk: AttackData = _atks[key]
+		var hold := OpponentMotion.hold_end(atk.tell_time, _weapon.parry_window, _opp)
+		for moment: Array in [["swing66", hold + (1.0 - hold) * 0.66], ["strike", 0.9999]]:
+			for dist: int in [D.FAR, D.ENGAGE, D.CLOSE]:
+				for hat in [false, true]:
+					_view.setup(_opp, _weapon, hat)
+					_view.set_target(-1)
+					var t := States.put(_core, S.TELL, atk, float(moment[1]), dist)
+					_view.update_view(_core, t, 0.0)
+					rows += _bar_rows("%s-%s" % [key, moment[0]], dist, hat)
+	return rows
+
+
+## 부위마다 뿌리 기준 y(단위, 위가 음수)의 최소 · 최대와 줄 경계까지 가장 작은 여유. 모든 bar 줄(--approach의 새 장 포함)에서다.
+func _print_ranges() -> void:
+	for key: String in PART_KEYS:
+		if not _ranges.has(key):
+			continue
+		var r: Array = _ranges[key]
+		print("range,%s,%.1f,%.1f,%.1f" % [key, r[0], r[1], r[2]])
 
 
 # ================================================================ 멧돼지 (A8)
@@ -246,15 +301,27 @@ func _boar_states() -> Array[Dictionary]:
 
 ## 예비 동작 key(빈 글이면 대기)의 진행 p에서 몸의 각과 엄니 끝(화면 좌표)을 읽는다.
 func _probe(key: String, p: float, dist: int) -> Dictionary:
-	var idle := key == ""
-	_place(_boar, _boar_core, S.IDLE if idle else S.TELL, null if idle else _boar_attack(key), p, dist, false)
+	return _probe_atk(null if key == "" else _boar_attack(key), p, dist)
+
+
+func _probe_atk(atk: AttackData, p: float, dist: int) -> Dictionary:
+	_place(_boar, _boar_core, S.IDLE if atk == null else S.TELL, atk, p, dist, false)
 	var head := _view.get_node(^"Torso/Head") as Node2D
 	return {
 		"head": head.rotation_degrees,
 		"arm": (_view.get_node(^"Torso/Arm") as Node2D).rotation_degrees,
 		"lean": (_view.get_node(^"Torso") as Node2D).rotation_degrees,
-		"tip": head.get_global_transform() * BoarRig.TUSK_TIP,
+		"tip": head.get_global_transform() * _tusk_off(atk),
 	}
+
+
+## 엄니 끝(머리 노드의 지역 좌표). --opponent이고 머리 파츠에 tip이 있으면 그 점을 공격의 쪽으로 뒤집어 쓰고, 아니면 빌더의 점이다(결정 1041 (나)).
+func _tusk_off(atk: AttackData) -> Vector2:
+	if _opponent_path != "" and _boar.art != null and _boar.art.head != null and _boar.art.head.tip.x >= 0.0:
+		var off: Vector2 = (_boar.art.head.tip - _boar.art.head.joint) * _boar.art.head.units_per_px
+		off.x *= SwingMotion.tip_side(atk)
+		return off
+	return BoarRig.TUSK_TIP
 
 
 func _tip_gap(a: Dictionary, b: Dictionary) -> float:
@@ -349,10 +416,190 @@ func _check_boar() -> Array[String]:
 		print("R,R-8,%s,bad=%d" % ["PASS" if r8_bad == 0 else "FAIL", r8_bad])
 		if r8_bad > 0:
 			fails.append("R-8")
+	if _opponent_path != "":
+		fails.append_array(_check_opponent_extra())
 	print("R,R-5,RUNNER,git status --porcelain scripts is judged by run_boar_rig_shots.ps1")
 	print("R,R-6,RUNNER,OpponentView warnings and SCRIPT ERROR lines are judged by run_boar_rig_shots.ps1")
 	print("R,R-7,MANUAL,main reads the -Shots frames")
 	return fails
+
+
+# ================================================================ --opponent의 더해진 검사 (결정 1041 (다)(라)(마)(사))
+
+func _hold_of(atk: AttackData) -> float:
+	return OpponentMotion.hold_end(atk.tell_time, _weapon.parry_window, _boar)
+
+
+## 걸리면 --strict에서만 FAIL이고 아니면 NOTE다(그림 데이터가 서기 전의 값은 판의 눈이 본다).
+func _soft_word(ok: bool) -> String:
+	if ok:
+		return "ok"
+	return "FAIL" if _strict else "NOTE"
+
+
+func _soft_summary(check: String, bad: int, extra: String, fails: Array[String]) -> void:
+	if bad == 0:
+		print("R,%s,PASS,%s" % [check, extra])
+	elif _strict:
+		print("R,%s,FAIL,%d" % [check, bad])
+		fails.append(check)
+	else:
+		print("R,%s,NOTE,%d" % [check, bad])
+
+
+func _check_opponent_extra() -> Array[String]:
+	var fails: Array[String] = []
+	var pairs := _step_pairs()
+	_check_r1c(pairs, fails)
+	_check_r4(fails)
+	_check_r9(pairs, fails)
+	return fails
+
+
+## 공격 목록 · 모든 단 · 변주의 길에서 (앞 타격, 걸음) 쌍을 모은다. 같은 쌍은 한 번만이고 앞 타격은 길의 뿌리거나 앞 걸음이다.
+func _step_pairs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	var roots: Array[AttackData] = []
+	roots.append_array(_boar.attacks)
+	for tier in _boar.tiers:
+		roots.append_array(tier.attacks)
+	for root in roots:
+		var routes: Array[AttackData] = [root]
+		for variant in root.variants:
+			routes.append(variant as AttackData)
+		for route in routes:
+			var prev := route
+			for raw in route.chain:
+				var step := raw as AttackData
+				var id := "%d>%d" % [prev.get_instance_id(), step.get_instance_id()]
+				if not seen.has(id):
+					seen[id] = true
+					out.append({"prev": prev, "step": step})
+				prev = step
+	return out
+
+
+## R-1 (다): 크게 치받기와 걸음의 멈칫 · 타격 직전도 바르톨로의 같은 줄에 선다.
+func _check_r1c(pairs: Array[Dictionary], fails: Array[String]) -> void:
+	var list: Array[Dictionary] = []
+	var big := _boar_attack("big")
+	if big != null:
+		list.append({"name": "big", "atk": big})
+	for i in pairs.size():
+		list.append({"name": "step%d" % (i + 1), "atk": pairs[i]["step"]})
+	var bad := 0
+	var min_margin := INF
+	for item in list:
+		var atk: AttackData = item["atk"]
+		for moment: Array in [["hold", _hold_of(atk)], ["strike", 0.9999]]:
+			for dist: int in [D.FAR, D.ENGAGE, D.CLOSE]:
+				for hat in [false, true]:
+					_place(_boar, _boar_core, S.TELL, atk, float(moment[1]), dist, hat)
+					for key: String in R1_PARTS:
+						if key == "hat" and not hat:
+							continue
+						var center: Vector2 = (_view.call("_part_screen_rect", R1_PARTS[key]) as Rect2).get_center()
+						var row := clampi(int(center.y / SCREEN.y * 3.0), 0, 2)
+						var want: int = BAR_ROWS[key][dist]
+						var margin := minf(absf(center.y - SCREEN.y / 3.0), absf(center.y - SCREEN.y * 2.0 / 3.0))
+						var ok := row == want and margin >= MARGIN_MIN
+						bad += 0 if ok else 1
+						min_margin = minf(min_margin, margin)
+						print("rig,r1,%s-%s,%s,%s,%s,%.1f,%.1f,%d,%d,%.1f,%s" % [
+							item["name"], moment[0], DIST_NAMES[dist], "hat" if hat else "bare", key, center.x, center.y, row, want,
+							margin, _soft_word(ok)])
+	_soft_summary("R-1c", bad, "min_margin=%.1f bad=0" % min_margin, fails)
+
+
+## 앞다리 굽(팔 그림의 아래 가운데, 화면 좌표). 그림이 없으면 팔 노드의 자리다.
+func _heel_global() -> Vector2:
+	var sprite := _view.get_node(^"Torso/Arm/Art") as Sprite2D
+	if sprite.texture == null:
+		return (_view.get_node(^"Torso/Arm") as Node2D).global_position
+	var size := sprite.texture.get_size()
+	return sprite.to_global(Vector2(size.x * 0.5, size.y) + sprite.offset)
+
+
+## R-4(결정 1041 (라)): 칼 그림이 없고 머리 tip이 있을 때만 선다. 베기 갈래는 live의 끝 점이 엄니 끝에서 12px 안,
+## 줄 갈래는 휘두름이 시작되는 순간의 엄니 끝(뷰 지역 좌표)에서 줄의 선분까지 6px 안이고, 둘 다 같은 순간의 굽에서 멀다.
+func _check_r4(fails: Array[String]) -> void:
+	if not SwingMotion.head_tipped(_boar.art):
+		print("R,R-4,SKIP")
+		return
+	var keys: Array[String] = ["charge", "tuskl", "tuskr"]
+	if _boar_attack("big") != null:
+		keys.append("big")
+	var bad := 0
+	for key in keys:
+		var atk := _boar_attack(key)
+		_place(_boar, _boar_core, S.TELL, atk, _hold_of(atk), D.ENGAGE, false)
+		var style := _view.style_of(atk, _boar)
+		var line := style != null and style.trail_line
+		var e0_local := _view.to_local(_view.sword_tip_global())
+		var scale0 := _view.scale.x
+		_place(_boar, _boar_core, S.TELL, atk, 0.9999, D.ENGAGE, false)
+		var scale1 := _view.scale.x
+		var tip1 := _view.sword_tip_global()
+		var heel := _heel_global()
+		var rec: Dictionary = _view.trail_live()
+		if rec.is_empty() and not _view.trail_frozen().is_empty():
+			rec = _view.trail_frozen().back()
+		var pts: PackedVector2Array = rec.get("pts", PackedVector2Array())
+		var have := pts.size() >= 2
+		var d_tip := -1.0
+		var at := tip1
+		if have:
+			if line:
+				var near := Geometry2D.get_closest_point_to_segment(e0_local, pts[0], pts[pts.size() - 1])
+				d_tip = near.distance_to(e0_local) * scale0
+				at = _view.to_global(near)
+			else:
+				at = _view.to_global(pts[pts.size() - 1])
+				d_tip = at.distance_to(tip1)
+		var tip_heel := tip1.distance_to(heel)
+		var d_heel := at.distance_to(heel)
+		var heel_limit := R4_HEEL_PX if tip_heel >= R4_HEEL_PX + 12.0 else maxf(tip_heel - 12.0, 0.0)
+		var ok := have and d_tip <= (R4_LINE_PX if line else R4_CUT_PX) and d_heel > heel_limit
+		bad += 0 if ok else 1
+		print("R4,%s,%s,%.1f,%.1f,%.1f,%.3f,%.3f,%s" % [key, "line" if line else "cut", d_tip, d_heel, tip_heel, scale0, scale1,
+				"ok" if ok else "FAIL"])
+	print("R,R-4,%s,bad=%d" % ["PASS" if bad == 0 else "FAIL", bad])
+	if bad > 0:
+		fails.append("R-4")
+
+
+## R-9(결정 1041 (마)): 걸음의 멈칫이 바로 앞 타격의 포즈와 갈리고, 왼 걸음과 오른 걸음의 엄니 끝이 교전 · 밀착에서 갈린다.
+func _check_r9(pairs: Array[Dictionary], fails: Array[String]) -> void:
+	if pairs.is_empty():
+		print("R,R-9,SKIP")
+		return
+	var bad := 0
+	var left: AttackData = null
+	var right: AttackData = null
+	for i in pairs.size():
+		var prev: AttackData = pairs[i]["prev"]
+		var step: AttackData = pairs[i]["step"]
+		var before := _probe_atk(prev, 0.9999, D.ENGAGE)
+		var held := _probe_atk(step, _hold_of(step), D.ENGAGE)
+		var dh := absf(float(held["head"]) - float(before["head"]))
+		var dt := _tip_gap(held, before)
+		var ok := dh >= STEP_HEAD_DEG or dt >= STEP_TIP_PX
+		bad += 0 if ok else 1
+		print("rig,r9,step%d,head=%.1f,tip=%.1f,%s" % [i + 1, dh, dt, _soft_word(ok)])
+		if step.direction == DT.Direction.LEFT and left == null:
+			left = step
+		elif step.direction == DT.Direction.RIGHT and right == null:
+			right = step
+	if left != null and right != null:
+		for dist: int in [D.ENGAGE, D.CLOSE]:
+			var l := _probe_atk(left, _hold_of(left), dist)
+			var r := _probe_atk(right, _hold_of(right), dist)
+			var gap := absf((l["tip"] as Vector2).x - (r["tip"] as Vector2).x)
+			var ok := gap >= SIDE_TIP_PX
+			bad += 0 if ok else 1
+			print("rig,r9,lr,%s,tip_x_gap=%.1f,%s" % [DIST_NAMES[dist], gap, _soft_word(ok)])
+	_soft_summary("R-9", bad, "bad=0", fails)
 
 
 # ================================================================ 장

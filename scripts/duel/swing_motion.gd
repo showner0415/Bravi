@@ -92,9 +92,35 @@ static func tip_layer(group: ArmArt) -> ArmLayer:
 	return null
 
 
+## 결정 1039: 칼 파츠가 없고 머리 파츠에 tip이 있는 그림은 칼끝이 머리(엄니 끝)를 따른다.
+static func head_tipped(art: OpponentArt) -> bool:
+	return art != null and art.sword == null and art.head != null and art.head.tip.x >= 0.0
+
+
+## 왼쪽 +1, 가운데 0, 오른쪽 -1. 공격이 없으면 0.
+static func tip_side(atk: AttackData) -> float:
+	if atk == null:
+		return 0.0
+	match atk.direction:
+		DuelTypes.Direction.LEFT:
+			return 1.0
+		DuelTypes.Direction.RIGHT:
+			return -1.0
+	return 0.0
+
+
+## 머리 파츠의 tip(보는 쪽 왼 엄니)을 쪽에 따라 뒤집은 점. 뿌리 지역 좌표.
+static func head_tip_local(art: OpponentArt, pose: PoseData, torso_pos: Vector2, side: float) -> Vector2:
+	var off: Vector2 = (art.head.tip - art.head.joint) * art.head.units_per_px
+	off.x *= side
+	return torso_pos + (art.neck + off.rotated(deg_to_rad(pose.head_deg))).rotated(deg_to_rad(pose.lean_deg))
+
+
 ## 포즈와 팔 그림에서 쥔 점(손)의 자리. 칼끝과 같은 좌표다.
 static func grip_local(art: OpponentArt, pose: PoseData, art_key: StringName, shoulder_base: Vector2,
-		height_shift: float, torso_pos := Vector2.ZERO) -> Vector2:
+		height_shift: float, torso_pos := Vector2.ZERO, side := 0.0) -> Vector2:
+	if head_tipped(art) and arm_art_of(art, art_key) == null:
+		return head_tip_local(art, pose, torso_pos, side)
 	var joints: OpponentArt = art if art != null else OpponentArt.new()
 	var arm_at := shoulder_base + pose.shoulder + Vector2(0, height_shift)
 	var in_arm := Vector2.ZERO if arm_art_of(art, art_key) != null else joints.hand_at + joints.sword_at
@@ -103,7 +129,9 @@ static func grip_local(art: OpponentArt, pose: PoseData, art_key: StringName, sh
 
 ## 포즈와 팔 그림에서 칼끝의 자리(뿌리 지역 좌표). torso_pos는 Torso 노드의 위치다.
 static func tip_local(art: OpponentArt, pose: PoseData, art_key: StringName, shoulder_base: Vector2,
-		height_shift: float, torso_pos := Vector2.ZERO) -> Vector2:
+		height_shift: float, torso_pos := Vector2.ZERO, side := 0.0) -> Vector2:
+	if head_tipped(art) and arm_art_of(art, art_key) == null:
+		return head_tip_local(art, pose, torso_pos, side)
 	var joints: OpponentArt = art if art != null else OpponentArt.new()
 	var arm_at := shoulder_base + pose.shoulder + Vector2(0, height_shift)
 	var group := arm_art_of(art, art_key)
