@@ -97,7 +97,14 @@ func _drive(core: DuelCore, on_event: Callable, update: Callable, until: Callabl
 	while not core.ended and core.time < max_time and not until.call():
 		core.tick(DELTA)
 		update.call()
+	_unhook(core)
 	return evs
+
+
+## 코어의 신호에 건 람다 · 봇이 코어를 붙잡는 순환을 끊는다(안 끊으면 상대 그림의 텍스처가 끝에 새어 나온다).
+func _unhook(core: DuelCore) -> void:
+	for connection in core.event.get_connections():
+		core.event.disconnect(connection["callable"])
 
 
 func _of(evs: Array[Dictionary], type: StringName) -> Array[Dictionary]:
@@ -556,6 +563,7 @@ func t345_bot() -> String:
 		while not core.ended and core.time < 20.0 and got.is_empty():
 			core.tick(DELTA)
 			bot.update()
+		_unhook(core)
 		var strike: Dictionary = got.get("strike", {})
 		var steps_out := 0
 		for ev in core.record.of_type(DuelRecord.STEP_START):
@@ -580,5 +588,6 @@ func t345_bot() -> String:
 	while not core2.ended and core2.time < 20.0 and not seen["shoved"]:
 		core2.tick(DELTA)
 		bot2.update()
+	_unhook(core2)
 	_expect(errs, seen["shoved"] and seen["pending"] == 0, "밀쳐진 STRIKE 뒤에 들락날락이 걸음을 예약함 (밀쳐짐 %s · 예약 %s)" % [seen["shoved"], seen["pending"]])
 	return _result(errs)
