@@ -633,7 +633,8 @@ func t235_day_state() -> String:
 
 	# 열쇠를 세 번 돌려보내면(2일 뜸) declined, 다음 장의 문은 그 폐점에
 	var sched4 := _story_schedule(_easy())
-	var d4 := _day_at(sched4, 20, 24, Line.with_tally(_flags([]), 3))
+	# 토마소는 돌려보내면 한 번 더 온다(R03e) — 그가 23일차의 다시 옴 한 자리를 먼저 차지하지 않게 닫고 시작한다.
+	var d4 := _day_at(sched4, 20, 24, Line.with_tally(_flags(["tale_closed.first_blood_poor"]), 3))
 	_play(d4)
 	d4.next_day()
 	_expect(errs, d4.day_number == 21 and d4.chapter_guest_ids() == PackedStringArray(["key1"]), "[거절] 21일차 아침 열쇠")
