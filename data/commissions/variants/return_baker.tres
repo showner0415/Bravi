@@ -32,3 +32,4 @@ partial_line = "첫 피는 냈는데 얼굴이었다지요. 아이들 앞에서 
 haggle_agree_line = "얼마든 좋습죠. 대신 얼굴은 두시고요."
 haggle_refuse_line = "아이들 빵값을 덜어 내는 거라 어렵습죠. 처음 값으로 합죠. 덤도 줄입죠."
 requires_flags = PackedStringArray("sided_baker")
+excluded_flags = PackedStringArray("sided_hatter")

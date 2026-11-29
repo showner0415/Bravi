@@ -417,7 +417,7 @@ func t155_flag_chain() -> String:
 		for c in declined.data.commissions:
 			_expect(errs, c.resource_path != DUN_PATH, "[②] 대련을 돌려보냈는데 6일차에 dun_master가 있다")
 		_expect(errs, declined.data.commissions.size() >= 2 and declined.data.commissions[1].resource_path == THROW_MATCH_PATH, "[②] 6일차 목록의 둘째가 throw_match가 아님")
-	# ③ 독촉을 맡아 정산하면 dunned_master, 일정이 돌아온 13일차(day_06)에 독촉이 없다.
+	# ③ 독촉을 맡아 정산하면 dunned_master, 끝낸 플래그로 6일차 아침을 다시 열면 독촉이 없고 2주차의 어느 날 목록에도 dun_master가 없다(계획 059).
 	var day := _real_day()
 	day.restore(_saved_morning(6, ["sparred_master"]))
 	day.decline()
@@ -425,16 +425,21 @@ func t155_flag_chain() -> String:
 	day.accept()
 	day.finish_duel(_end_record(DT.EndReason.TIME_UP))
 	_expect(errs, day.flags.has("dunned_master") and day.flags.has("sparred_master"), "[③] 독촉을 맡아 정산한 뒤 flags %s" % str(day.flags))
-	# 13일차는 tale_ 밖의 플래그로 연다: 6일차 첫 손님(pair_hatter)을 돌려보낸 tale_closed가 있으면 그가 첫째에서 빠져 day_06이 돌아왔는지 못 본다(결정 1282).
+	# tale_ 밖의 플래그로 연다: 6일차 첫 손님(pair_hatter)을 돌려보낸 tale_closed가 있으면 그가 첫째에서 빠져 첫째를 못 본다(결정 1282).
 	var carried: Array = []
 	for flag in day.flags:
 		if not flag.begins_with("tale_"):
 			carried.append(flag)
 	var again := _real_day()
-	again.restore(_saved_morning(13, carried))
+	again.restore(_saved_morning(6, carried))
 	for c in again.data.commissions:
-		_expect(errs, c.resource_path != DUN_PATH, "[③] 13일차(day_06)에 dun_master가 다시 온다")
-	_expect(errs, again.data.commissions.size() >= 1 and again.data.commissions[0].resource_path == PAIR_HATTER_PATH, "[③] 13일차 목록의 첫째가 pair_hatter가 아님(day_06이 돌아오지 않았다)")
+		_expect(errs, c.resource_path != DUN_PATH, "[③] 독촉을 끝낸 플래그로 연 6일차에 dun_master가 다시 온다")
+	_expect(errs, again.data.commissions.size() >= 1 and again.data.commissions[0].resource_path == PAIR_HATTER_PATH, "[③] 독촉을 끝낸 플래그로 연 6일차 목록의 첫째가 pair_hatter가 아님")
+	for n in range(8, 15):
+		var week2 := _real_day()
+		week2.restore(_saved_morning(n, carried))
+		for c in week2.data.commissions:
+			_expect(errs, c.resource_path != DUN_PATH, "[③] %d일차(2주차) 목록에 dun_master가 있다" % n)
 	return _ok(errs)
 
 

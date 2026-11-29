@@ -12,6 +12,25 @@ const DAY_DIR := "res://data/days/"
 const SIX_FLAGS := ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master", "washer_done", "baker_helped"]
 ## 시험용 하루 일곱의 되풀이 의뢰 넷(결정 1303): A first_blood · B throw_match · C throw_bet · D legs_only.
 const PERMUTATIONS := ["ABCD", "BADC", "CDAB", "DCBA", "ACDB", "BDAC", "CABD"]
+const OPPONENT_DIR := "res://data/opponents/"
+const ENDED_FLAGS := ["baker_helped", "hatter_rematch", "dunned_master", "washer_done"]
+## 계획 059의 날별 일정(결정 1315): 8~14일차의 하루 일곱, 첫째가 그날의 머리다. 같은 줄을 데이터에서 읽는 것이 T192 ②다.
+const WEEK2 := [
+	["spice_armband", "return_hatter", "return_baker", "throw_match", "first_blood", "feather_cut", "first_blood_usurer", "throw_bet"],
+	["proxy_challenge", "throw_bet", "feather_cut", "first_blood", "throw_match", "first_blood_usurer"],
+	["swarm_customs", "washer_hand", "first_blood_usurer", "throw_match", "feather_cut", "first_blood", "throw_bet"],
+	["customs_boots", "throw_match", "feather_cut", "first_blood", "throw_bet"],
+	["boar_drive", "throw_match", "dance_beat", "feather_cut", "first_blood", "throw_bet", "first_blood_usurer"],
+	["bet_falls", "first_blood", "feather_cut", "throw_match", "first_blood_usurer", "legs_only"],
+	["noble_ledger", "throw_match", "first_blood_usurer", "feather_cut", "first_blood", "legs_only", "throw_bet"],
+]
+## 상대마다 단이 시작되는 날(tiers의 from_day). 1~7번과 3~7번은 055의 표 그대로, 코르넬리아 · 멧돼지는 결정 1318.
+const FROM_DAYS := {
+	1: [4, 5, 6, 7, 9, 11], 2: [4, 5, 6, 7, 9, 11], 3: [7, 9, 11, 13, 15], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14],
+	6: [7, 9, 11, 13, 15], 7: [8, 10, 12, 14, 16], 8: [11, 15, 17, 19, 21], 9: [15, 19, 21],
+}
+## T195 ②: 날마다 첫 판을 지는 걷기에서 14일차 폐점의 아직 안 한 이야기 수의 문턱(수를 보고 맞추지 않는다).
+const WALK_LIMIT_DAY14 := 4
 
 var _tree: SceneTree
 
@@ -20,9 +39,14 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T188", "name": "loop_from의 셈: 기본 1, 옛 식 대조, 날 열넷 · 8, 빈 칸, 범위 밖, 끝 날, 빈 일정, day_for == filled[index_for]", "fn": t188_loop_from},
-		{"id": "T189", "name": "실제 일정은 그대로다: loop_from 1, 1~30일차가 옛 식, 날 일곱", "fn": t189_real_schedule},
+		{"id": "T189", "name": "실제 일정은 2주차가 켜졌다: loop_from 8, 날 열넷, 7 · 8 · 14 · 15 · 22일차의 하루", "fn": t189_real_schedule},
 		{"id": "T190", "name": "되돌이를 옮긴 일정 위의 하루: 7 → 8번째 하루, 저장 · 이음, 14일차 폐점의 내일, 값 하나로 되돌아감", "fn": t190_day_on_loop},
 		{"id": "T191", "name": "되돌이를 옮긴 일정 위의 이야기 손님: 제때, 못 만난 이야기가 8일차 뒤에, 끝까지 감, 둘째 바퀴의 절대 날, 표시 없는 이야기", "fn": t191_tales_on_loop},
+		{"id": "T192", "name": "2주차의 목록: 하루 열넷 · loop_from 8, 8~14일차의 줄, 갈래마다 같은 의뢰인이 둘 없고 손님 셋 이상, 머리를 닫은 가게와 뿌리를 닫은 가게, 상대 · 스침 · 같은 틀, 그날의 단", "fn": t192_week2_lists},
+		{"id": "T193", "name": "2주차 걷기: 1주차를 제때 걸은 가게의 8일차에서 16일차까지 줄이 일정을 거른 것과 같고 15 · 16일차가 8 · 9일차의 줄", "fn": t193_week2_walk},
+		{"id": "T194", "name": "2주차 이야기의 데이터: id · 날 · 마감 · 변주 폴더 · 앞 셋 안 · excluded_flags · 머리 일곱의 의뢰인 · 더 찾아오는 칸 0 · 플래그의 수", "fn": t194_week2_tales},
+		{"id": "T195", "name": "2주차에서 못 만난 이야기: 13일차 둘째, 날마다 지는 걷기의 밀림, 돌려보낸 도전장 · 몰이의 마감, 둘째 바퀴의 되풀이 손님", "fn": t195_week2_missed},
+		{"id": "T196", "name": "단의 날: tiers의 from_day 표, 이어 만나는 사이 둘 넘게 뛰지 않음, 코르넬리아 · 멧돼지는 둘째 바퀴까지, 마감 창 안에서 오르지 않음", "fn": t196_tier_days},
 	]
 
 
@@ -363,10 +387,14 @@ func _check_consistency(errs: Array[String], cases: Array[DaySchedule]) -> void:
 func t189_real_schedule() -> String:
 	var errs: Array[String] = []
 	var schedule := _real_schedule()
-	_expect(errs, schedule.loop_from == 1, "[①] 실제 일정의 loop_from가 %d (기대 1 — 켜기는 059의 일)" % schedule.loop_from)  # 059가 뒤집는다
+	_expect(errs, schedule.loop_from == 8, "[①] 실제 일정의 loop_from가 %d (기대 8 — 계획 059가 켠다)" % schedule.loop_from)
 	var size := schedule.days.size()
+	var period := size - (schedule.loop_from - 1)
 	for n in range(1, 31):
-		_expect(errs, schedule.day_for(n) == schedule.days[posmod(n - 1, size)], "[②] %d일차가 옛 식의 하루가 아님" % n)  # 059가 뒤집는다
+		var want_index := n - 1 if n <= size else (schedule.loop_from - 1) + posmod(n - schedule.loop_from, period)
+		_expect(errs, schedule.day_for(n) == schedule.days[want_index], "[②] %d일차가 %d번째 하루가 아님" % [n, want_index + 1])
+	for pair: Array in [[7, 6], [8, 7], [14, 13], [15, 7], [22, 7]]:
+		_expect(errs, schedule.day_for(int(pair[0])) == schedule.days[int(pair[1])], "[②] %d일차가 %d번째 하루가 아님" % [pair[0], int(pair[1]) + 1])
 	var count := 0
 	var dir := DirAccess.open(DAY_DIR)
 	if dir == null:
@@ -375,7 +403,7 @@ func t189_real_schedule() -> String:
 		for file in dir.get_files():
 			if file.get_extension() == "tres":
 				count += 1
-		_expect(errs, count == 7 and size == 7, "[③] data/days/의 .tres %d · 일정의 날 %d (기대 둘 다 7)" % [count, size])  # 059가 뒤집는다
+		_expect(errs, count == 14 and size == 14, "[③] data/days/의 .tres %d · 일정의 날 %d (기대 둘 다 14)" % [count, size])
 	return _ok(errs)
 
 
@@ -583,7 +611,7 @@ func _check_second_lap(errs: Array[String], schedule: DaySchedule, rules: Econom
 func _check_unmarked(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
 	var duels := rules.duels_per_day
 	var four := ["close_baker", "court_beehive", "rival_milliner", "noble_baker"]
-	for n in range(8, 15):  # 059가 뒤집는다 — 059가 옛 저장의 구멍을 고르는 길에 따라
+	for n in range(8, 15):  # 옛 저장의 구멍은 "그대로 켠다"가 기본이라 이 줄은 그대로다(계획 059)
 		var day := _opened(schedule, rules, n, SIX_FLAGS)
 		var inserted := _inserted(schedule, day.data, n, PackedStringArray(SIX_FLAGS), duels)
 		_expect(errs, inserted.is_empty(), "[⑦] %d일차에 표시 없이 끼운 이야기 %s" % [n, str(inserted)])
@@ -591,3 +619,491 @@ func _check_unmarked(errs: Array[String], schedule: DaySchedule, rules: EconomyR
 			_expect(errs, not four.has(stem), "[⑦] %d일차의 줄에 표시 없는 이야기의 의뢰 %s가 있다" % [n, stem])
 	var marked := _opened(schedule, rules, 8, SIX_FLAGS + ["tale_missed.noble_baker"])
 	_expect(errs, _stems(marked.data).size() > 1 and _stems(marked.data)[1] == "noble_baker", "[⑦] 표시를 더한 8일차의 줄 %s (기대 둘째가 noble_baker)" % str(_stems(marked.data)))
+
+
+# ================================================================ 2주차의 도우미 (계획 059)
+
+func _reputation() -> ReputationRules:
+	return load(Session.REPUTATION_PATH) as ReputationRules
+
+
+func _opponent(number: int) -> OpponentData:
+	return load(OPPONENT_DIR + "opponent_0%d.tres" % number) as OpponentData
+
+
+## 플래그의 갈래: 맡은 편 · 토마소 · 대련의 조합과 그 위에 끝난 플래그를 더한 것(week_tests와 같은 꼴). 두 편이 함께 서는 갈래는 없다.
+func _flag_sets() -> Array:
+	var base: Array = [[], ["tomaso_helped"], ["sparred_master"], ["sided_hatter"], ["sided_baker"],
+		["tomaso_helped", "sparred_master", "sided_hatter"], ["tomaso_helped", "sparred_master", "sided_baker"]]
+	var all: Array = []
+	for flags: Array in base:
+		all.append(flags)
+		all.append(flags + ENDED_FLAGS)
+	for flag: String in ENDED_FLAGS:
+		all.append(base[5] + [flag])
+		all.append(base[6] + [flag])
+	return all
+
+
+func _load_stem(stem: String) -> Commission:
+	var path := COMMISSION_DIR + stem + ".tres"
+	if not ResourceLoader.exists(path):
+		path = VARIANT_DIR + stem + ".tres"
+	return load(path) as Commission
+
+
+## 하루의 기준 다섯(기준 손님 수가 0이면 목록 전부).
+func _base_five(day: DayData) -> Array[Commission]:
+	var out: Array[Commission] = []
+	var limit := day.base_guests if day.base_guests > 0 else day.commissions.size()
+	for i in mini(limit, day.commissions.size()):
+		out.append(day.commissions[i])
+	return out
+
+
+## 같은 틀: 첫 조건의 클래스 파일과, 부위를 노리는 의뢰는 그 부위.
+func _class_key(commission: Commission) -> String:
+	if commission.conditions.is_empty():
+		return "-"
+	var condition: CommissionCondition = commission.conditions[0]
+	var key: String = (condition.get_script() as Script).resource_path.get_file()
+	if condition is TargetPartCondition:
+		key += ":%d" % (condition as TargetPartCondition).target_part
+	return key
+
+
+func _client_names(commission: Commission) -> Array[String]:
+	var names: Array[String] = [commission.client_name]
+	if commission.partner != null:
+		names.append(commission.partner.client_name)
+	return names
+
+
+## 단의 수: tiers에서 센다(style_label · tier_for_day에 기대지 않는다). 1단은 1.
+func _tier_of(opponent: OpponentData, day_number: int) -> int:
+	var tier := 1
+	for entry in opponent.tiers:
+		if entry.from_day <= day_number:
+			tier += 1
+	return tier
+
+
+func _head_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for line: Array in WEEK2:
+		out.append(String(line[0]))
+	return out
+
+
+# ================================================================ T192
+
+func t192_week2_lists() -> String:
+	var errs: Array[String] = []
+	var schedule := _real_schedule()
+	var before := _snapshot(schedule)
+	_check_week2_order(errs, schedule)
+	_check_week2_branches(errs, schedule)
+	_check_week2_closed(errs, schedule)
+	_check_week2_named(errs, schedule)
+	_check_week2_graze(errs, schedule)
+	_check_week2_adjacent(errs, schedule)
+	_check_week2_tiers(errs)
+	_expect(errs, _snapshot(_real_schedule()) == before, "실제 일정이 바뀌었다")
+	return _ok(errs)
+
+
+## ① 하루 열넷 · loop_from 8 · 7 · 8 · 14 · 15 · 22일차. ② 8~14일차의 목록이 WEEK2와 같다.
+func _check_week2_order(errs: Array[String], schedule: DaySchedule) -> void:
+	_expect(errs, schedule.days.size() == 14 and schedule.loop_from == 8, "[①] 일정의 날 %d · loop_from %d (기대 14 · 8)" % [schedule.days.size(), schedule.loop_from])
+	if schedule.days.size() < 14:
+		return
+	for i in 14:
+		_expect(errs, schedule.days[i].resource_path == DAY_DIR + "day_%02d.tres" % (i + 1), "[①] %d번째 날이 day_%02d.tres가 아님(%s)" % [i + 1, i + 1, schedule.days[i].resource_path])
+	for pair: Array in [[7, 6], [8, 7], [14, 13], [15, 7], [22, 7]]:
+		_expect(errs, schedule.day_for(int(pair[0])) == schedule.days[int(pair[1])], "[①] %d일차가 %d번째 하루가 아님" % [pair[0], int(pair[1]) + 1])
+	for i in WEEK2.size():
+		var got := _stems(schedule.days[7 + i])
+		_expect(errs, got == PackedStringArray(WEEK2[i]), "[②] %d일차의 목록 %s (기대 %s)" % [8 + i, str(got), str(WEEK2[i])])
+		_expect(errs, schedule.days[7 + i].base_guests == 5, "[②] %d일차의 기준 손님 수 %d (기대 5)" % [8 + i, schedule.days[7 + i].base_guests])
+
+
+## ③ 갈래마다 8~14일차에 같은 의뢰인이 둘 없고 별 1~5 모두 손님 셋 이상.
+func _check_week2_branches(errs: Array[String], schedule: DaySchedule) -> void:
+	var rules := _reputation()
+	var duels := _economy().duels_per_day
+	for flag_value: Array in _flag_sets():
+		var flags := PackedStringArray(flag_value)
+		for n in range(8, 15):
+			var filtered := schedule.day_for(n).for_flags(flags)
+			var names := {}
+			for c in filtered.commissions:
+				for client in _client_names(c):
+					_expect(errs, not names.has(client), "[③] %d일차 · 플래그 %s에 %s가 둘" % [n, str(flags), client])
+					names[client] = true
+			for star in range(1, rules.max_stars() + 1):
+				var count := ReputationRules.guest_count(filtered.commissions.size(), filtered.base_guests, rules.guest_change(star), duels)
+				_expect(errs, count >= 3, "[③] %d일차 · 플래그 %s · 별 %d의 손님 %d (기대 3 이상)" % [n, str(flags), star, count])
+
+
+## ③ ㉮ 머리 일곱을 닫은 가게: 날마다 base_for를 지난 줄의 첫째 = WEEK2의 그날 줄에서 머리를 빼고 같은 플래그로 거른 첫 의뢰이고 손님 셋 이상.
+## ㉯ 1주차의 뿌리 셋(토마소 · 대련 · 짝)을 닫은 가게: 머리 일곱이 그대로 서고 return_hatter · return_baker · washer_hand가 줄에 없다.
+func _check_week2_closed(errs: Array[String], schedule: DaySchedule) -> void:
+	var rules := _reputation()
+	var duels := _economy().duels_per_day
+	var heads := _head_ids()
+	for flag_value: Array in _flag_sets():
+		var flags_all := PackedStringArray(flag_value)
+		for id in heads:
+			flags_all.append("tale_closed.%s" % id)
+		for n in range(8, 15):
+			var base := TaleLine.base_for(schedule.day_for(n).for_flags(flags_all), schedule.tales, flags_all, n)
+			var want_first := ""
+			for stem: String in (WEEK2[n - 8] as Array).slice(1):
+				if _load_stem(stem).allowed_by(flags_all):
+					want_first = stem
+					break
+			_expect(errs, not base.commissions.is_empty() and _stem(base.commissions[0]) == want_first, "[③ ㉮] %d일차 · 플래그 %s의 첫째 '%s' (기대 머리를 뺀 첫 의뢰 '%s')" % [n, str(flag_value), _stem(base.commissions[0]) if not base.commissions.is_empty() else "-", want_first])
+			for star in range(1, rules.max_stars() + 1):
+				var count := ReputationRules.guest_count(base.commissions.size(), base.base_guests, rules.guest_change(star), duels)
+				_expect(errs, count >= 3, "[③ ㉮] %d일차 · 플래그 %s · 별 %d의 손님 %d (기대 3 이상)" % [n, str(flag_value), star, count])
+	var roots := PackedStringArray(["tale_closed.first_blood_poor", "tale_closed.spar", "tale_closed.pair_hatter"])
+	for n in range(8, 15):
+		var base := TaleLine.base_for(schedule.day_for(n).for_flags(roots), schedule.tales, roots, n)
+		var stems := _stems(base)
+		_expect(errs, not stems.is_empty() and stems[0] == String((WEEK2[n - 8] as Array)[0]), "[③ ㉯] %d일차의 첫째 %s (기대 머리 %s)" % [n, str(stems), String((WEEK2[n - 8] as Array)[0])])
+		for stem in ["return_hatter", "return_baker", "washer_hand"]:
+			_expect(errs, stems.find(stem) < 0, "[③ ㉯] %d일차의 줄에 %s가 있다" % [n, stem])
+
+
+## ④ 기준 다섯 안에 상대 03~09를 거는 의뢰가 상대마다 하나까지(모든 갈래).
+func _check_week2_named(errs: Array[String], schedule: DaySchedule) -> void:
+	for flag_value: Array in _flag_sets():
+		var flags := PackedStringArray(flag_value)
+		for n in range(8, 15):
+			var counts := {}
+			for c in _base_five(schedule.day_for(n).for_flags(flags)):
+				if c.opponent == null:
+					continue
+				for number in range(3, 10):
+					if c.opponent.resource_path == OPPONENT_DIR + "opponent_0%d.tres" % number:
+						counts[number] = int(counts.get(number, 0)) + 1
+			for number: int in counts:
+				_expect(errs, int(counts[number]) <= 1, "[④] %d일차 · 플래그 %s의 기준 다섯에 opponent_0%d를 거는 의뢰가 %d" % [n, str(flags), number, int(counts[number])])
+
+
+## ⑤ 기준 다섯 안에 스침도 보는 의뢰가 서는 날: 빈 갈래 [8], washer_done의 갈래 [8, 10].
+func _check_week2_graze(errs: Array[String], schedule: DaySchedule) -> void:
+	for flag_value: Array in _flag_sets():
+		var flags := PackedStringArray(flag_value)
+		var days_with: Array[int] = []
+		for n in range(8, 15):
+			for c in _base_five(schedule.day_for(n).for_flags(flags)):
+				for condition in c.conditions:
+					if condition is TargetPartCondition and (condition as TargetPartCondition).graze_penalty > 0 and not days_with.has(n):
+						days_with.append(n)
+		var want: Array[int] = [8, 10] if flags.has("washer_done") else [8]
+		_expect(errs, days_with == want, "[⑤] 플래그 %s의 기준 다섯 안에 스침도 보는 의뢰가 서는 날 %s (기대 %s)" % [str(flags), str(days_with), str(want)])
+
+
+## ⑥ 갈래마다 목록 전체에서 같은 조건 클래스 · 같은 target_part의 의뢰가 이웃하지 않는다.
+func _check_week2_adjacent(errs: Array[String], schedule: DaySchedule) -> void:
+	for flag_value: Array in _flag_sets():
+		var flags := PackedStringArray(flag_value)
+		for n in range(8, 15):
+			var line := schedule.day_for(n).for_flags(flags).commissions
+			for i in range(1, line.size()):
+				_expect(errs, _class_key(line[i - 1]) != _class_key(line[i]), "[⑥] %d일차 · 플래그 %s에서 %s와 %s가 같은 틀(%s)로 이웃한다" % [n, str(flags), _stem(line[i - 1]), _stem(line[i]), _class_key(line[i])])
+
+
+## ⑦ 그날의 단(style_label): 날별 일정 표의 "그날의 상대 · 단" 열 전부와 코르넬리아 · 멧돼지의 날. 1단에는 숫자가 붙지 않는다.
+func _check_week2_tiers(errs: Array[String]) -> void:
+	var rows: Array = [
+		[8, 8, "코르넬리아 · 송곳 가림"], [8, 2, "브루노 · 휩쓸기 5단"],
+		[9, 4, "세라피나 · 층층 찌르기 3단"],
+		[10, 8, "코르넬리아 · 송곳 가림"], [10, 1, "바르톨로 · 이어 베기 6단"], [10, 3, "로렌초 · 뛰어드는 찌르기 3단"],
+		[11, 3, "로렌초 · 뛰어드는 찌르기 4단"],
+		[12, 9, "멧돼지 · 돌진"], [12, 5, "아고스티노 · 엇박 찌르기 5단"], [12, 3, "로렌초 · 뛰어드는 찌르기 4단"],
+		[13, 7, "굴리엘모 · 치고 빠지기 4단"], [13, 3, "로렌초 · 뛰어드는 찌르기 5단"],
+		[14, 4, "세라피나 · 층층 찌르기 5단"], [14, 3, "로렌초 · 뛰어드는 찌르기 5단"], [14, 9, "멧돼지 · 돌진"],
+		[11, 8, "코르넬리아 · 송곳 가림 2단"], [15, 8, "코르넬리아 · 송곳 가림 3단"], [17, 8, "코르넬리아 · 송곳 가림 4단"], [22, 8, "코르넬리아 · 송곳 가림 6단"],
+		[19, 9, "멧돼지 · 돌진 3단"], [26, 9, "멧돼지 · 돌진 4단"],
+	]
+	for row: Array in rows:
+		var label := _opponent(int(row[1])).style_label(int(row[0]))
+		_expect(errs, label == String(row[2]), "[⑦ %d일차] '%s' (기대 '%s')" % [int(row[0]), label, String(row[2])])
+
+
+# ================================================================ T193
+
+func t193_week2_walk() -> String:
+	var errs: Array[String] = []
+	var schedule := _real_schedule()
+	var walked := _walk(schedule, _economy(), 16)
+	var rows: Array = walked["rows"]
+	_expect(errs, rows.size() == 16, "[①] 걸은 날 %d (기대 16)" % rows.size())
+	if rows.size() < 16:
+		return _ok(errs)
+	for row: Dictionary in rows:
+		var n := int(row["day"])
+		var want := _stems(schedule.day_for(n).for_flags(row["morning"]))
+		_expect(errs, row["built"] == want, "[①] %d일차의 줄 %s (기대 일정을 플래그로 거른 %s)" % [n, str(row["built"]), str(want)])
+		if n <= 7:
+			continue
+		_expect(errs, (row["inserted"] as PackedStringArray).is_empty(), "[①] %d일차에 끼운 이야기 %s" % [n, str(row["inserted"])])
+		_expect(errs, not _has_tale_mark(row["morning"]) and not _has_tale_mark(row["after"]), "[①] %d일차의 플래그에 tale_ 표시 %s" % [n, str(row["after"])])
+		for tag: int in row["tags"]:
+			_expect(errs, tag == DayState.TaleTag.NONE, "[①] %d일차 꼬리표 %d (기대 없음)" % [n, tag])
+	# ② 8일차의 앞 셋은 고른 편에 따라 갈린다(편을 들지 않았으면 둘째 자리는 되풀이 손님).
+	var morning8: PackedStringArray = rows[7]["morning"]
+	var side := "return_hatter" if morning8.has("sided_hatter") else ("return_baker" if morning8.has("sided_baker") else "")
+	var want_front := PackedStringArray(["spice_armband", side, "throw_match"]) if side != "" else PackedStringArray(["spice_armband", "throw_match", "first_blood"])
+	_expect(errs, (rows[7]["built"] as PackedStringArray).slice(0, 3) == want_front, "[②] 8일차의 앞 셋 %s (기대 %s)" % [str((rows[7]["built"] as PackedStringArray).slice(0, 3)), str(want_front)])
+	# ③ 끝 플래그가 없어 15일차는 8일차의 줄, 16일차는 9일차의 줄이다.
+	_expect(errs, rows[14]["built"] == rows[7]["built"], "[③] 15일차의 줄 %s가 8일차의 %s와 다름" % [str(rows[14]["built"]), str(rows[7]["built"])])
+	_expect(errs, rows[15]["built"] == rows[8]["built"], "[③] 16일차의 줄 %s가 9일차의 %s와 다름" % [str(rows[15]["built"]), str(rows[8]["built"])])
+	# ④ 1~7일차의 줄은 일곱 하루 그대로다(손님을 모두 맡는 걷기).
+	for n in range(1, 8):
+		_expect(errs, rows[n - 1]["built"] == _stems(schedule.days[n - 1].for_flags(rows[n - 1]["morning"])), "[④] %d일차의 줄이 day_0%d를 거른 것과 다름" % [n, n])
+	return _ok(errs)
+
+
+# ================================================================ T194
+
+func t194_week2_tales() -> String:
+	var errs: Array[String] = []
+	var schedule := _real_schedule()
+	var duels := _economy().duels_per_day
+	var week2: Array[TaleData] = []
+	for tale in schedule.tales:
+		if tale != null and tale.from_day >= 8:
+			week2.append(tale)
+	_expect(errs, not week2.is_empty(), "[시작] 2주차 이야기가 없다")
+	for tale in week2:
+		var id := String(tale.id)
+		_expect(errs, tale.resource_path.get_file().get_basename() == id, "[데이터] %s의 파일 이름이 id와 다름 (%s)" % [id, tale.resource_path])
+		_expect(errs, tale.commission != null and tale.commission.resource_path.begins_with(VARIANT_DIR), "[데이터] %s의 의뢰가 variants/의 파일이 아님" % id)
+		if tale.commission == null:
+			continue
+		_expect(errs, tale.decline_returns == 0 and tale.decline_wait_days == 0, "[데이터] %s의 decline_returns %d · decline_wait_days %d (기대 0 · 0 — 결정 1321)" % [id, tale.decline_returns, tale.decline_wait_days])
+		# 제날의 목록에만 적혀 있다.
+		for i in schedule.days.size():
+			var listed := false
+			for c in schedule.days[i].commissions:
+				if TaleLine.same(c, tale.commission):
+					listed = true
+			_expect(errs, listed == (i == tale.from_day - 1), "[데이터] %s가 day_%02d에 %s (기대 %d일차의 목록에만)" % [id, i + 1, "있다" if listed else "없다", tale.from_day])
+		for flag_value: Array in _flag_sets():
+			var flags := PackedStringArray(flag_value)
+			if not tale.commission.allowed_by(flags):
+				continue
+			var line := schedule.day_for(tale.from_day).for_flags(flags)
+			var at := -1
+			for k in line.commissions.size():
+				if TaleLine.same(line.commissions[k], tale.commission):
+					at = k
+			_expect(errs, at >= 0 and at < duels, "[데이터] %s가 %d일차 · 플래그 %s의 목록에서 %d째 (기대 앞 %d자리 안)" % [id, tale.from_day, str(flags), at + 1, duels])
+		if tale.until_day > 0:
+			_check_deadline_tale(errs, schedule, tale)
+		else:
+			_expect(errs, tale.until_day == 0, "[데이터] %s의 until_day %d (기대 0)" % [id, tale.until_day])
+	_expect(errs, _load_stem("return_hatter").excluded_flags == PackedStringArray(["sided_baker"]) and _load_stem("return_baker").excluded_flags == PackedStringArray(["sided_hatter"]), "[데이터] return_hatter · return_baker의 excluded_flags가 반대편 플래그가 아님")
+	var clients := {}
+	for line: Array in WEEK2:
+		var head := _load_stem(String(line[0]))
+		_expect(errs, not clients.has(head.client_name), "[데이터] 머리 일곱의 의뢰인 %s가 둘" % head.client_name)
+		clients[head.client_name] = true
+	# 플래그의 가능한 수 = 의뢰의 sets_flags 합집합 + 물건의 unlock_flag + 이야기 수(tale_later) + 끝 없는 이야기 수(tale_missed). 상한 64.
+	# on_close가 requires_flags를 보지 않아 앞 플래그가 영영 없는 가게에 남는 헛표시(return_hatter · return_baker · washer_hand)는 끝 없는 이야기의 tale_missed라 이 셈에 이미 든다.
+	var seen := {}
+	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		for flag in commission.sets_flags:
+			seen[flag] = true
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	for upgrade in catalog.upgrades:
+		if upgrade != null and upgrade.unlock_flag != "":
+			seen[upgrade.unlock_flag] = true
+	var endless := 0
+	var longest := 0
+	for tale in schedule.tales:
+		if tale == null:
+			continue
+		if not TaleLine.leaves_end(tale):
+			endless += 1
+		longest = maxi(longest, ("tale_later.%s.9999.99" % String(tale.id)).length())
+	var total := seen.size() + schedule.tales.size() + endless
+	print("WEEK2 FLAGS,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), endless, total])
+	_expect(errs, total <= 64, "[플래그 수] 가능한 플래그 %d (의뢰 · 물건 %d + 이야기 %d + 끝 없는 이야기 %d) — 64개 상한 초과" % [total, seen.size(), schedule.tales.size(), endless])
+	_expect(errs, longest <= 64, "[플래그 수] 가장 긴 표시가 %d자 (기대 64 이하)" % longest)
+	return _ok(errs)
+
+
+## 마감이 있는 이야기: until_day = from_day + 2, requires_flags가 비고, 마감 날의 목록에서 첫째 · 그날의 이야기가 아니고 둘째가 이야기 목록에 없는 의뢰이며, 한날이 마감인 이야기가 둘 없다.
+func _check_deadline_tale(errs: Array[String], schedule: DaySchedule, tale: TaleData) -> void:
+	var id := String(tale.id)
+	_expect(errs, tale.until_day == tale.from_day + 2, "[마감] %s의 until_day %d (기대 from_day + 2 = %d)" % [id, tale.until_day, tale.from_day + 2])
+	_expect(errs, tale.commission.requires_flags.is_empty(), "[마감] %s에 requires_flags가 있다" % id)
+	var line := schedule.day_for(tale.until_day).commissions
+	_expect(errs, line.size() > 1, "[마감] %d일차의 목록이 한 줄 이하" % tale.until_day)
+	if line.size() < 2:
+		return
+	_expect(errs, not _client_names(line[0]).has(tale.commission.client_name), "[마감] %d일차의 첫째가 %s와 같은 의뢰인이다" % [tale.until_day, id])
+	for k in mini(_economy().duels_per_day, line.size()):
+		var other := TaleLine.find(schedule.tales, line[k])
+		if other != null and other.from_day == tale.until_day:
+			_expect(errs, not _client_names(line[k]).has(tale.commission.client_name), "[마감] %d일차의 그날의 이야기 %s가 %s와 같은 의뢰인이다" % [tale.until_day, String(other.id), id])
+	_expect(errs, TaleLine.find(schedule.tales, line[1]) == null, "[마감] %d일차의 둘째가 이야기다" % tale.until_day)
+	var same_day := 0
+	for other in schedule.tales:
+		if other != null and other.until_day == tale.until_day:
+			same_day += 1
+	_expect(errs, same_day == 1, "[마감] %d일차가 마감인 이야기가 %d" % [tale.until_day, same_day])
+
+
+# ================================================================ T195
+
+func t195_week2_missed() -> String:
+	var errs: Array[String] = []
+	var schedule := _real_schedule()
+	var rules := _economy()
+	var before := _snapshot(schedule)
+	_check_missed_dance(errs, schedule, rules)
+	_check_losing_walk(errs, schedule, rules)
+	_check_declined_challenge(errs, schedule, rules)
+	_check_boar_deadline(errs, schedule, rules)
+	_check_second_lap_returns(errs, schedule, rules)
+	_expect(errs, _snapshot(_real_schedule()) == before, "실제 일정이 바뀌었다")
+	return _ok(errs)
+
+
+## ① 12일차에 첫 판을 유효타로 져 셋째의 dance_beat를 못 만나면 13일차 둘째에 서고, 그날의 머리 bet_falls는 첫째 그대로다.
+func _check_missed_dance(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
+	var walked := _walk(schedule, rules, 13, [12])
+	var rows: Array = walked["rows"]
+	_expect(errs, rows.size() == 13, "[①] 걸은 날 %d (기대 13)" % rows.size())
+	if rows.size() < 13:
+		return
+	_expect(errs, (rows[11]["after"] as PackedStringArray).has("tale_missed.dance_beat"), "[①] 12일차 폐점에 tale_missed.dance_beat가 없다 %s" % str(rows[11]["after"]))
+	var built: PackedStringArray = rows[12]["built"]
+	_expect(errs, built.size() > 1 and built[0] == "bet_falls" and built[1] == "dance_beat", "[①] 13일차의 줄 %s (기대 첫째 bet_falls · 둘째 dance_beat)" % str(built))
+	_expect(errs, (rows[12]["inserted"] as PackedStringArray) == PackedStringArray(["dance_beat"]), "[①] 13일차에 끼운 이야기 %s (기대 dance_beat 하나)" % str(rows[12]["inserted"]))
+
+
+## ② 날마다 첫 판을 지는 걷기 1~28일차: 줄마다 WEEK2 WALK를 찍고, 14일차 폐점의 아직 안 한 이야기가 문턱 이하이고 28일차 폐점에 0이다.
+func _check_losing_walk(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
+	var walked := _walk(schedule, rules, 28, range(1, 29))
+	var rows: Array = walked["rows"]
+	_expect(errs, rows.size() == 28, "[②] 걸은 날 %d (기대 28)" % rows.size())
+	for row: Dictionary in rows:
+		var n := int(row["day"])
+		var waiting := TaleLine.waiting(schedule.tales, row["after"], n)
+		var inserted: PackedStringArray = row["inserted"]
+		print("WEEK2 WALK,%d,%s,%d" % [n, "|".join(inserted) if not inserted.is_empty() else "-", waiting])
+		# ③ 걷기 전체에서 첫째 자리가 바탕의 첫째와 같다.
+		_expect(errs, (row["built"] as PackedStringArray)[0] == String(row["first_base"]), "[③] %d일차의 첫째 %s가 바탕의 첫째 %s와 다름" % [n, (row["built"] as PackedStringArray)[0], row["first_base"]])
+		if n == 14:
+			_expect(errs, waiting <= WALK_LIMIT_DAY14, "[②] 14일차 폐점의 아직 안 한 이야기 %d (기대 %d 이하)" % [waiting, WALK_LIMIT_DAY14])
+		if n == 28:
+			_expect(errs, waiting == 0, "[②] 28일차 폐점의 아직 안 한 이야기 %d (기대 0)" % waiting)
+
+
+## ④ ㉮ 9일차에 도전장을 돌려보내면 tale_closed가 남고 10~15일차의 줄에 없으며 16일차(day_09의 목록)의 첫 손님이 throw_bet이다.
+func _check_declined_challenge(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
+	var flags8: Array = _walk(schedule, rules, 8)["flags"]
+	var day := _opened(schedule, rules, 9, flags8)
+	_expect(errs, _stem(day.current_commission()) == "proxy_challenge", "[④ ㉮] 9일차 첫 손님 '%s' (기대 proxy_challenge)" % _stem(day.current_commission()))
+	day.decline()
+	_expect(errs, day.flags.has("tale_closed.proxy_challenge"), "[④ ㉮] 돌려보냈는데 tale_closed.proxy_challenge가 없다 %s" % str(day.flags))
+	_run_day(day)
+	var flags9 := _saved_flags(day)
+	var walked := _walk(schedule, rules, 16, [], flags9, 10)
+	for row: Dictionary in walked["rows"]:
+		var n := int(row["day"])
+		_expect(errs, not (row["built"] as PackedStringArray).has("proxy_challenge"), "[④ ㉮] %d일차의 줄에 닫은 proxy_challenge가 있다 %s" % [n, str(row["built"])])
+		if n == 16:
+			_expect(errs, (row["built"] as PackedStringArray)[0] == "throw_bet", "[④ ㉮] 16일차의 첫째 %s (기대 throw_bet)" % (row["built"] as PackedStringArray)[0])
+
+
+## ④ ㉯ 마감이 있는 몰이: 12일차에 돌려보내면 닫히지 않고 14일차 둘째에 한 번 더 서며, 거기서 돌려보내면 닫혀 19일차 첫 손님이 throw_match다.
+func _check_boar_deadline(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
+	var taken: Array = _walk(schedule, rules, 14)["rows"]
+	_expect(errs, taken.size() == 14 and not (taken[13]["built"] as PackedStringArray).has("boar_drive"), "[④ ㉯] 12일차에 맡아 정산한 가게의 14일차 줄 %s에 몰이가 있다" % str(taken[13]["built"] if taken.size() == 14 else []))
+	var flags11: Array = _walk(schedule, rules, 11)["flags"]
+	var day := _opened(schedule, rules, 12, flags11)
+	_expect(errs, _stem(day.current_commission()) == "boar_drive", "[④ ㉯] 12일차 첫 손님 '%s' (기대 boar_drive)" % _stem(day.current_commission()))
+	_expect(errs, day.tale_returns_left() == 1 and day.tale_decline_back_day() == 14, "[④ ㉯] 12일차 돌려보내기 전의 남은 횟수 %d · 다시 올 날 %d (기대 1 · 14)" % [day.tale_returns_left(), day.tale_decline_back_day()])
+	day.decline()
+	_expect(errs, day.flags.has("tale_later.boar_drive.14") and not day.flags.has("tale_closed.boar_drive"), "[④ ㉯] 12일차에 돌려보낸 뒤 flags %s (기대 tale_later.boar_drive.14만)" % str(day.flags))
+	_run_day(day)
+	var walked13 := _walk(schedule, rules, 13, [], _saved_flags(day), 13)
+	_expect(errs, not ((walked13["rows"] as Array)[0]["built"] as PackedStringArray).has("boar_drive"), "[④ ㉯] 13일차의 줄에 몰이가 있다")
+	var tail := _opened(schedule, rules, 14, walked13["flags"])
+	var stems := _stems(tail.data)
+	_expect(errs, stems.size() > 1 and stems[0] == "noble_ledger" and stems[1] == "boar_drive", "[④ ㉯] 14일차의 줄 %s (기대 첫째 noble_ledger · 둘째 boar_drive)" % str(stems))
+	tail.accept()
+	tail.finish_duel(_calm())
+	tail.proceed()
+	_expect(errs, _stem(tail.current_commission()) == "boar_drive", "[④ ㉯] 14일차 둘째 손님이 boar_drive가 아님 (%s)" % _stem(tail.current_commission()))
+	_expect(errs, tail.tale_tag() == DayState.TaleTag.LAST_DAY, "[④ ㉯] 14일차 몰이의 꼬리표 %d (기대 LAST_DAY)" % tail.tale_tag())
+	_expect(errs, tail.current_commission().opponent != null and tail.current_commission().opponent.style_label(14) == "멧돼지 · 돌진", "[④ ㉯] 14일차 몰이의 상대 글 '%s' (기대 숫자 없는 1단)" % (tail.current_commission().opponent.style_label(14) if tail.current_commission().opponent != null else "-"))
+	_expect(errs, tail.tale_decline_back_day() == -1 and tail.tale_returns_left() == 0, "[④ ㉯] 마감 날의 다시 올 날 %d · 남은 횟수 %d (기대 −1 · 0)" % [tail.tale_decline_back_day(), tail.tale_returns_left()])
+	tail.decline()
+	_expect(errs, tail.flags.has("tale_closed.boar_drive") and not tail.flags.has("tale_later.boar_drive.14"), "[④ ㉯] 마감 날에 돌려보낸 뒤 flags %s (기대 tale_closed.boar_drive만)" % str(tail.flags))
+	_run_day(tail)
+	var later := _opened(schedule, rules, 19, _saved_flags(tail))
+	var later_stems := _stems(later.data)
+	_expect(errs, not later_stems.is_empty() and later_stems[0] == "throw_match" and not later_stems.has("boar_drive"), "[④ ㉯] 19일차의 줄 %s (기대 첫째 throw_match · 몰이 없음)" % str(later_stems))
+
+
+## ⑤ 끝낸 이야기는 둘째 바퀴에 되풀이 손님: 9일차에 도전장을 맡아 정산한 가게의 16일차 첫 손님이 proxy_challenge이고, 돌려보내도 표시가 생기지 않으며 23일차에 또 선다.
+func _check_second_lap_returns(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
+	var flags15: Array = _walk(schedule, rules, 15)["flags"]
+	var day := _opened(schedule, rules, 16, flags15)
+	_expect(errs, _stem(day.current_commission()) == "proxy_challenge", "[⑤] 16일차 첫 손님 '%s' (기대 proxy_challenge)" % _stem(day.current_commission()))
+	_expect(errs, day.tale_tag() == DayState.TaleTag.NONE and day.tale_decline_back_day() == 0, "[⑤] 16일차 도전장의 꼬리표 %d · 다시 올 날 %d (기대 없음 · 0)" % [day.tale_tag(), day.tale_decline_back_day()])
+	day.decline()
+	_expect(errs, not _has_tale_mark(day.flags), "[⑤] 되풀이 손님을 돌려보냈는데 tale_ 표시가 생겼다 %s" % str(day.flags))
+	_run_day(day)
+	var again := _opened(schedule, rules, 23, _saved_flags(day))
+	_expect(errs, _stem(again.current_commission()) == "proxy_challenge", "[⑤] 23일차 첫 손님 '%s' (기대 proxy_challenge)" % _stem(again.current_commission()))
+
+
+# ================================================================ T196
+
+func t196_tier_days() -> String:
+	var errs: Array[String] = []
+	var schedule := _real_schedule()
+	# 단이 시작되는 날: 코르넬리아 11 · 15 · 17 · 19 · 21, 멧돼지 15 · 19 · 21, 나머지는 055의 표 그대로.
+	for number: int in FROM_DAYS:
+		var got: Array[int] = []
+		for entry in _opponent(number).tiers:
+			got.append(entry.from_day)
+		var want: Array = FROM_DAYS[number]
+		_expect(errs, str(got) == str(want), "[표] opponent_0%d의 tiers from_day %s (기대 %s)" % [number, str(got), str(want)])
+	# 첫 바퀴(8~14일차)의 목록에서 같은 상대(03~09)를 이어서 두 번 만나는 사이에 단이 둘 넘게 뛰지 않는다.
+	for number in range(3, 10):
+		var opponent := _opponent(number)
+		var met: Array[int] = []
+		for n in range(8, 15):
+			for c in schedule.day_for(n).commissions:
+				if c.opponent != null and c.opponent.resource_path == opponent.resource_path and not met.has(n):
+					met.append(n)
+		for i in range(1, met.size()):
+			var jump := _tier_of(opponent, met[i]) - _tier_of(opponent, met[i - 1])
+			_expect(errs, jump <= 2, "[첫 바퀴] %s가 %d일차(%d단) → %d일차(%d단)로 %d단 뛴다" % [opponent.display_name, met[i - 1], _tier_of(opponent, met[i - 1]), met[i], _tier_of(opponent, met[i]), jump])
+	# 코르넬리아 · 멧돼지는 둘째 바퀴까지 넓혀 본다.
+	for row: Array in [[8, [8, 10, 15, 17, 22], [1, 1, 3, 4, 6]], [9, [12, 19, 26], [1, 3, 4]]]:
+		var opponent := _opponent(int(row[0]))
+		var days: Array = row[1]
+		var tiers: Array = row[2]
+		for i in days.size():
+			_expect(errs, _tier_of(opponent, int(days[i])) == int(tiers[i]), "[둘째 바퀴] %s %d일차의 단 %d (기대 %d)" % [opponent.display_name, int(days[i]), _tier_of(opponent, int(days[i])), int(tiers[i])])
+			if i > 0:
+				_expect(errs, _tier_of(opponent, int(days[i])) - _tier_of(opponent, int(days[i - 1])) <= 2, "[둘째 바퀴] %s가 %d일차에서 %d일차로 둘 넘게 뛴다" % [opponent.display_name, int(days[i - 1]), int(days[i])])
+	# 마감이 있는 이야기의 상대는 그 창 안에서 단이 오르지 않는다.
+	for tale in schedule.tales:
+		if tale == null or tale.until_day <= 0 or tale.commission == null or tale.commission.opponent == null:
+			continue
+		var first := _tier_of(tale.commission.opponent, tale.from_day)
+		for n in range(tale.from_day, tale.until_day + 1):
+			_expect(errs, _tier_of(tale.commission.opponent, n) == first, "[마감 창] %s의 상대가 %d일차에 단이 오른다(%d → %d)" % [String(tale.id), n, first, _tier_of(tale.commission.opponent, n)])
+	return _ok(errs)

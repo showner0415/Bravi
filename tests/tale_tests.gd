@@ -1377,8 +1377,9 @@ func t308_walk() -> String:
 		_expect(errs, (seventh["inserted"] as PackedStringArray) == PackedStringArray(["washer_ledger"]), "[(나) 7일차] 끼운 이야기 %s (기대 washer_ledger)" % str(seventh["inserted"]))
 		_expect(errs, (seventh["met"] as Array).has("washer_ledger") and (seventh["after"] as PackedStringArray).has("washer_done"), "[(나) 7일차] 첫 손님에서 다쳐도 넬라를 맡아 washer_done이 남아야 함 (만난 %s · flags %s)" % [str(seventh["met"]), str(seventh["after"])])
 		var eighth: Dictionary = rows[7]
-		# 계획의 "8일차에 끼운 것이 없다"는 손 셈이 어긋난다: 7일차에 첫 판을 져 셋째 자리의 noble_baker를 못 만나 tale_missed가 서고(2.2), 8일차에 둘째로 선다.
+		# 손 셈(계획 059): 7일차에 첫 판을 져 셋째 자리의 noble_baker를 못 만나 tale_missed가 서고(2.2), 8일차는 day_08이라 둘째가 그날의 이야기 return_hatter(지키는 자리)다 — 귀족은 셋째에 선다.
 		_expect(errs, (eighth["inserted"] as PackedStringArray) == PackedStringArray(["noble_baker"]), "[(나) 8일차] 끼운 이야기 %s (손 셈: 7일차에 못 만난 noble_baker 하나)" % str(eighth["inserted"]))
+		_expect(errs, (eighth["built_stems"] as PackedStringArray).slice(0, 3) == PackedStringArray(["spice_armband", "return_hatter", "noble_baker"]), "[(나) 8일차] 앞 셋 %s (손 셈: spice_armband · return_hatter · noble_baker)" % str((eighth["built_stems"] as PackedStringArray).slice(0, 3)))
 	else:
 		errs.append("[(나)] 걸은 날이 %d뿐" % rows.size())
 	# (다) 날마다 첫 판 부상(두 바퀴): 열하나가 모두 끝나거나 설 수 없는 갈래다.
@@ -1426,11 +1427,17 @@ func _check_remeet(errs: Array[String], label: String, walked: Dictionary, wait:
 			if pending.has(id):
 				var tale := tales[id] as TaleData
 				var back := tale.decline_wait_days if tale.decline_wait_days > 0 else wait
-				_expect(errs, n == int(pending[id]) + back, "[(라) %s] %s를 %d일차에 돌려보냈는데 %d일차에 다시 섬 (기대 %d일차 — 이야기의 뜸)" % [label, id, int(pending[id]), n, int(pending[id]) + back])
+				var due := int(pending[id]) + back
+				# 마감이 있는 이야기는 마감 날을 넘지 않고, 더 찾아올 횟수가 없으면 마감 날에 한 번 온다(TaleLine.decline_back_day).
+				if tale.until_day > 0:
+					due = mini(due, tale.until_day) if tale.decline_returns > 0 else tale.until_day
+				_expect(errs, n == due, "[(라) %s] %s를 %d일차에 돌려보냈는데 %d일차에 다시 섬 (기대 %d일차 — 이야기의 뜸 · 마감)" % [label, id, int(pending[id]), n, due])
 				pending.erase(id)
 			if event["kind"] == "decline":
 				declined += 1
-				declined_ids[id] = true
+				# 마감 있는 이야기를 마감 전에 돌려보낸 것은 닫히지 않는다(마감 날에 한 번 더). 마감 날의 돌려보냄은 닫힌다.
+				if not ((tales[id] as TaleData).until_day > 0 and n < (tales[id] as TaleData).until_day):
+					declined_ids[id] = true
 				if TaleLine.is_closed(row["after"], StringName(id)):
 					closed_on[id] = n
 					_expect(errs, _flags_with_prefix(row["after"], "tale_later.%s." % id) == 0 and not (row["after"] as PackedStringArray).has("tale_missed.%s" % id), "[(라) %s] %d일차에 닫은 %s의 tale_later · tale_missed가 남음 %s" % [label, n, id, str(row["after"])])
@@ -1452,7 +1459,13 @@ func _check_always(errs: Array[String], walked: Dictionary) -> void:
 	var closed_on := {}
 	for row: Dictionary in walked["rows"]:
 		var n := int(row["day"])
-		_expect(errs, (row["inserted"] as PackedStringArray).is_empty(), "[(마) %d일차] 규칙이 끼운 이야기 %s (기대 없음 — 돌려보낸 것은 닫혀 다시 서지 않는다)" % [n, str(row["inserted"])])
+		# 규칙이 끼우는 것은 마감 날에 다시 온 마감 있는 이야기뿐이다(그 날 = 그 이야기의 until_day). 그 밖에 돌려보낸 것은 닫혀 다시 서지 않는다.
+		for inserted_id: String in row["inserted"]:
+			var inserted_tale: TaleData = null
+			for tale in schedule.tales:
+				if String(tale.id) == inserted_id:
+					inserted_tale = tale
+			_expect(errs, inserted_tale != null and inserted_tale.until_day > 0 and n == inserted_tale.until_day, "[(마) %d일차] 규칙이 끼운 이야기 %s (기대 마감 날의 마감 있는 이야기뿐)" % [n, inserted_id])
 		if n > lap:
 			for tale in schedule.tales:
 				_expect(errs, not (row["built_stems"] as PackedStringArray).has(_stem(tale.commission)), "[(마) %d일차] 첫 바퀴 뒤의 줄에 이야기 %s의 의뢰가 있다 %s" % [n, String(tale.id), str(row["built_stems"])])
@@ -1463,7 +1476,12 @@ func _check_always(errs: Array[String], walked: Dictionary) -> void:
 					closed_on[String(event["id"])] = n
 	_expect(errs, declined >= 7, "[(마)] 돌려보낸 이야기 %d (기대 7 이상 — 설 수 있는 이야기를 거듭 돌려보냄)" % declined)
 	var flags := PackedStringArray(walked["flags"])
-	_expect(errs, _flags_with_prefix(flags, "tale_later.") == 0 and _flags_with_prefix(flags, "tale_missed.") == 0, "[(마)] 끝의 flags에 tale_later · tale_missed가 남음 %s" % str(flags))
+	# 앞 플래그가 영영 생기지 않아 서지 못하는 이야기(return_* · washer_hand)의 tale_missed는 on_close가 requires_flags를 보지 않아 남는다 — 설 수 있는 이야기의 것만 센다(계획 059 T194).
+	var stray_missed: Array[String] = []
+	for tale in schedule.tales:
+		if tale.commission != null and tale.commission.allowed_by(flags) and flags.has(TaleLine.MISSED_PREFIX + String(tale.id)):
+			stray_missed.append(String(tale.id))
+	_expect(errs, _flags_with_prefix(flags, "tale_later.") == 0 and stray_missed.is_empty(), "[(마)] 끝의 flags에 tale_later가 남거나 설 수 있는 이야기의 tale_missed가 남음 %s (flags %s)" % [str(stray_missed), str(flags)])
 	_expect(errs, (_remaining(walked) as PackedStringArray).is_empty(), "[(마)] 끝에 아직 안 한 이야기가 있다 %s (flags %s)" % [str(_remaining(walked)), str(flags)])
 	_expect(errs, closed_on.has("first_blood_poor"), "[(마)] 늘 돌려보내면 토마소도 닫혀야 한다 (닫힌 %s)" % str(closed_on.keys()))
 
@@ -1557,10 +1575,10 @@ func _check_samples(errs: Array[String]) -> void:
 	_expect(errs, back == 5 and _front_stems(fifth, 5) == want_fifth, "[(아) 둘째 줄] 5일차 앞 다섯 %s · 다시 올 날 %d (기대 %s · 5)" % [str(_front_stems(fifth, 5)), back, str(want_fifth)])
 	_meet(fifth, 1)
 	_expect(errs, fifth.current_commission().client_name == toma.commission.client_name and fifth.tale_tag() == DayState.TaleTag.PUT_OFF and fifth.tale_decline_back_day() == -1 and fifth.tale_returns_left() == 0, "[(아) 둘째 줄] 5일차 둘째의 꼬리표 %d · 다시 올 날 %d · 남은 횟수 %d (기대 PUT_OFF · −1 · 0 — 닫힌다)" % [fifth.tale_tag(), fifth.tale_decline_back_day(), fifth.tale_returns_left()])
-	# 셋째 줄: 토마소를 두 번 돌려보낸 9일차 — 첫 손님이 바뀐다(닫힌 토마소는 첫째 자리에서도 빠진다).
+	# 셋째 줄: 토마소를 닫은 9일차 — 9일차는 day_09라 토마소는 목록에 적혀 있지 않고 첫 손님은 그날의 이야기 도전장이다(계획 059).
 	var ninth_flags := ["tale_closed.first_blood_poor", "sparred_master", "sided_hatter", "dunned_master", "baker_helped"]
 	var ninth := _real_morning(9, ninth_flags)
-	var want_ninth := PackedStringArray(["legs_only", "throw_bet", "feather_cut", "first_blood", "throw_match"])
+	var want_ninth := PackedStringArray(["proxy_challenge", "throw_bet", "feather_cut", "first_blood", "throw_match"])
 	_expect(errs, _front_stems(ninth, 5) == want_ninth, "[(아) 셋째 줄] 9일차 앞 다섯 %s (기대 %s)" % [str(_front_stems(ninth, 5)), str(want_ninth)])
 	_expect(errs, ninth.tale_tag() == DayState.TaleTag.NONE and not _stems(ninth.data).has("first_blood_poor"), "[(아) 셋째 줄] 9일차 첫 손님의 꼬리표 %d · 줄 %s (기대 없음 · 토마소 없음)" % [ninth.tale_tag(), str(_stems(ninth.data))])
 	# 제때의 6일차: 바탕 그대로.

@@ -127,22 +127,14 @@ func _check_texts(errs: Array[String], c: Commission) -> void:
 		_expect(errs, _every_scar_is_deep(String(texts[key])), "[⑤] %s의 '칼자국' 앞에 '깊은 '이 오지 않는다" % key)
 
 
-## ⑥ 일정과 하루 데이터를 읽기만 한다.
+## ⑥ 일정을 읽기만 한다. 몰이는 제날(12일차) 목록의 앞 셋 안이다(계획 059).
 func _check_off_schedule(errs: Array[String]) -> void:
-	var listed: Array[String] = []
 	var schedule := load(SCHEDULE_PATH) as DaySchedule
-	for day_data in schedule.days:
-		if day_data != null:
-			listed.append_array(_files_of(day_data))
-	for file in DirAccess.get_files_at(DAY_DIR):
-		if file.trim_suffix(".remap").get_extension() == "tres":
-			var data := load(DAY_DIR + file.trim_suffix(".remap")) as DayData
-			if data != null:
-				listed.append_array(_files_of(data))
+	var front := _files_of(schedule.day_for(12)).slice(0, 3)
 	var tree_files: Array[String] = []
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		tree_files.append(commission.resource_path.get_file())
-	_expect(errs, not listed.has("boar_drive.tres"), "[⑥] 몰이가 하루 목록에 있다(055 · 059 전에는 연습 화면으로만)")
+	_expect(errs, front.has("boar_drive.tres"), "[⑥] 몰이가 12일차 목록의 앞 셋 %s에 없다(계획 059)" % str(front))
 	_expect(errs, tree_files.has("boar_drive.tres"), "[⑥] 몰이가 load_tree에 없다")
 
 
