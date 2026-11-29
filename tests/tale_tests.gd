@@ -1489,7 +1489,9 @@ func _check_slot_alternation(errs: Array[String]) -> void:
 		for n in range(1, days + 1):
 			closed.append(_no_slot(schedule.day_for(n).for_flags(flags), schedule.tales, flags, n, duels))
 		for i in days:
-			_expect(errs, not (closed[i] and closed[(i + 1) % days]), "[(사)] 플래그 %s에서 %d일차와 %d일차 모두 둘째~%d째가 이야기라 끼울 데가 없다" % [str(flags), i + 1, (i + 1) % days + 1, duels])
+			# `closed`는 days.size()로, index_for는 빈 칸을 뺀 자리로 센다 — 실제 일정에 빈 칸이 없다는 전제
+			var next_i := schedule.index_for(i + 2)
+			_expect(errs, not (closed[i] and closed[next_i]), "[(사)] 플래그 %s에서 %d일차와 %d일차 모두 둘째~%d째가 이야기라 끼울 데가 없다" % [str(flags), i + 1, next_i + 1, duels])
 
 
 ## (자) 이야기를 모두 닫은 가게: 모든 플래그 갈래 · 모든 날 · 모든 별에서 줄에 이야기의 의뢰가 없고 손님 수가 하루의 결투 수 이상이다(결정 1283).
