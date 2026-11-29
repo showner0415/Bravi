@@ -937,7 +937,7 @@ func t194_week2_tales() -> String:
 		longest = maxi(longest, ("tale_later.%s.9999.99" % String(tale.id)).length())
 	var total := seen.size() + schedule.tales.size() + endless
 	print("WEEK2 FLAGS,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), endless, total])
-	_expect(errs, total <= 64, "[플래그 수] 가능한 플래그 %d (의뢰 · 물건 %d + 이야기 %d + 끝 없는 이야기 %d) — 64개 상한 초과" % [total, seen.size(), schedule.tales.size(), endless])
+	_expect(errs, total <= DayState.FLAG_READ_LIMIT, "[플래그 수] 가능한 플래그 %d (의뢰 · 물건 %d + 이야기 %d + 끝 없는 이야기 %d) — 읽는 상한 초과" % [total, seen.size(), schedule.tales.size(), endless])
 	_expect(errs, longest <= 64, "[플래그 수] 가장 긴 표시가 %d자 (기대 64 이하)" % longest)
 	return _ok(errs)
 

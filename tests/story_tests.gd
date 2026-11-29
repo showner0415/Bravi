@@ -6,6 +6,7 @@ const Walk := preload("res://tests/story_walk.gd")
 
 const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
+const Session := preload("res://scripts/game_session.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
 const WALK_DAYS := 42
@@ -21,6 +22,14 @@ const TEST_THRESHOLDS := {
 }
 
 var _tree: SceneTree
+## 실제 일정을 쥐고 있는다 — 자원 캐시는 약한 참조라 놓으면 다음 load가 새로 읽는다.
+var _base_schedule: DaySchedule
+
+
+## 점수 0의 조건(진 판).
+class ZeroScore extends CommissionCondition:
+	func evaluate(_record: DuelRecord) -> int:
+		return 0
 
 
 func list(tree: SceneTree) -> Array:
@@ -30,11 +39,14 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T232", "name": "StoryLine 순수 함수: 표시의 왕복 · 문의 조건 · 갈래 · 정산 · 다시 청함 · 돌려보냄 · 진행 · 문단", "fn": t232_story_line},
 		{"id": "T233", "name": "장의 자원: 시험용 장의 왕복 · 실제 일정 · 이야기 · 의뢰의 새 칸이 비어 있다", "fn": t233_resources},
 		{"id": "T234", "name": "장의 손님의 자리(순수 함수): 장 표시 없음 · 열쇠의 머리 · 마감 · 밀림 · 같은 의뢰인 · 곁 이야기 · 1579의 칸 · 다시 청함 · 손님 수", "fn": t234_chapter_line},
+		{"id": "T235", "name": "하루의 셈(DayState): 문 · 저장 뒤 열쇠 · 해낸 수 · success_flags · 거절 세 번 · 5장 꼴 · 꺼짐 · 옛 저장", "fn": t235_day_state},
+		{"id": "T236", "name": "표시 예산: 83 + 256개의 저장 왕복 · 장 상태 · 257째 버림 · 실제 데이터의 수", "fn": t236_flag_budget},
 	]
 
 
 func cleanup() -> void:
 	_tree = null
+	_base_schedule = null
 
 
 func _expect(errs: Array[String], cond: bool, msg: String) -> void:
@@ -451,4 +463,371 @@ func t234_chapter_line() -> String:
 	var dup_base := _data_of([_plain("R1"), _plain("의뢰인 1"), _plain("R3")], 4)
 	var built9b := _line(dup_base, world, open1, 5)["data"] as DayData
 	_expect(errs, built9b.commissions.size() <= 4 and built9b.base_guests == 4, "[⑨] 같은 의뢰인이 빠지면 늘지 않는다(%d)" % built9b.commissions.size())
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T235 · T236 (DayState)
+
+func _base() -> DaySchedule:
+	if _base_schedule == null:
+		_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+	return _base_schedule
+
+
+## 실제 일정의 days · tales에 시험용 장을 더한 새 일정(실제 자원은 고치지 않는다).
+func _story_schedule(thresholds: Dictionary) -> DaySchedule:
+	return Fixture.schedule(_base(), thresholds)
+
+
+## 장 2의 문턱을 비운 표(장 1이 끝나면 곧 장 2의 문이 열린다).
+func _easy() -> Dictionary:
+	var th: Dictionary = TEST_THRESHOLDS.duplicate(true)
+	th["ch2"] = {"min_reputation": 0, "min_done": 0, "min_day": 0, "gap_days": 0}
+	return th
+
+
+func _new_day(schedule: DaySchedule, economy: EconomyRules = null) -> DayState:
+	var rules: EconomyRules = economy if economy != null else (load(Session.ECONOMY_PATH) as EconomyRules)
+	return DayState.new(rules, load(Session.DAY_PATH) as DayData, load(Session.CATALOG_PATH) as UpgradeCatalog,
+		schedule, load(Session.REPUTATION_PATH) as ReputationRules)
+
+
+func _morning(day_number: int, reputation: int, flags: PackedStringArray) -> Dictionary:
+	return {"version": DayState.SAVE_VERSION, "day": day_number, "money": 0, "owned": [], "reputation": reputation, "dice_seed": 7, "flags": Array(flags)}
+
+
+func _day_at(schedule: DaySchedule, day_number: int, reputation: int, flags: PackedStringArray, economy: EconomyRules = null) -> DayState:
+	var day := _new_day(schedule, economy)
+	day.restore(_morning(day_number, reputation, flags))
+	return day
+
+
+func _calm() -> DuelRecord:
+	var rec := DuelRecord.new()
+	rec.ended = true
+	rec.end_reason = DuelTypes.EndReason.TIME_UP
+	rec.elapsed = 40.0
+	return rec
+
+
+## 하루를 치른다: 장의 이야기는 맡고(mode "accept") 또는 돌려보내고("decline"), 장 밖 손님은 모두 돌려보낸다. 만난 장 이야기의 id를 돌려준다.
+func _play(day: DayState, mode := "accept") -> PackedStringArray:
+	var met := PackedStringArray()
+	var guard := 0
+	while day.phase != DayState.Phase.CLOSING and guard < 40:
+		guard += 1
+		if day.phase == DayState.Phase.COUNTER:
+			var tale := TaleLine.find(day.schedule.tales, day.data.commissions[day.index])
+			var in_story := tale != null and tale.chapter != &""
+			if in_story:
+				met.append(String(tale.id))
+			if in_story and mode != "decline":
+				day.accept()
+				day.finish_duel(_calm())
+			else:
+				day.decline()
+		elif day.phase == DayState.Phase.SETTLEMENT:
+			day.proceed()
+		else:
+			break
+	return met
+
+
+## 목록의 의뢰를 모두 맡아 치른다(작은 일정용).
+func _play_all(day: DayState) -> void:
+	var guard := 0
+	while day.phase != DayState.Phase.CLOSING and guard < 40:
+		guard += 1
+		if day.phase == DayState.Phase.COUNTER:
+			day.accept()
+			day.finish_duel(_calm())
+		elif day.phase == DayState.Phase.SETTLEMENT:
+			day.proceed()
+		else:
+			break
+
+
+func _count_story(flags: PackedStringArray) -> int:
+	return _count_prefix(flags, "story.")
+
+
+func _mini_schedule(commissions: Array, with_story: bool, thresholds := {}) -> DaySchedule:
+	var typed: Array[Commission] = []
+	for item in commissions:
+		typed.append(item as Commission)
+	var data := DayData.new()
+	data.commissions = typed
+	var built := DaySchedule.new()
+	built.days.append(data)
+	if with_story:
+		var chapter_list := Fixture.chapters(thresholds)
+		built.chapters.append_array(chapter_list)
+		built.tales.append_array(Fixture.tales(chapter_list))
+	return built
+
+
+func _scored(client: String, points: int, success_flag := "") -> Commission:
+	var commission := _plain(client)
+	var conditions: Array[CommissionCondition] = []
+	if points > 0:
+		conditions.append(Fixture.FixedScore.new())
+	else:
+		conditions.append(ZeroScore.new())
+	commission.conditions = conditions
+	commission.base_reward = 10
+	commission.tip_max = 5
+	if success_flag != "":
+		commission.success_flags = PackedStringArray([success_flag])
+	return commission
+
+
+func _lose(schedule: DaySchedule, tale_id: String, success_flag: String) -> void:
+	var tale := _tale_in(schedule.tales, tale_id)
+	var conditions: Array[CommissionCondition] = [ZeroScore.new()]
+	tale.commission.conditions = conditions
+	tale.commission.success_flags = PackedStringArray([success_flag])
+
+
+func _json_morning(day: DayState) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(JSON.stringify(day.saved_state()))
+	return parsed as Dictionary if parsed is Dictionary else {}
+
+
+func t235_day_state() -> String:
+	var errs: Array[String] = []
+
+	# 문이 열리고, 저장 · 불러오기 뒤 다음 아침 열쇠가 첫 손님이다
+	var sched := _story_schedule(TEST_THRESHOLDS)
+	_tale_in(sched.tales, "key1").commission.success_flags = PackedStringArray(["key1_won"])
+	var day := _day_at(sched, 20, 24, Line.with_tally(_flags([]), 3))
+	_expect(errs, day.chapter_guest_ids().is_empty(), "[문] 20일차 아침에는 장의 손님이 없다")
+	_play(day)
+	_expect(errs, day.flags.has("story.open.ch1.21.base"), "[문] 폐점에 장 1의 문이 열린다 %s" % str(day.flags))
+	_expect(errs, str(day.closing_summary().get("story_opened", "?")) == "ch1", "[문] 요약의 story_opened %s" % str(day.closing_summary().get("story_opened", "?")))
+	var fresh := _new_day(sched)
+	_expect(errs, fresh.restore(_json_morning(day)) and fresh.day_number == 21, "[문] 저장 → JSON → 불러오기")
+	_expect(errs, fresh.chapter_guest_ids() == PackedStringArray(["key1"]), "[문] 다음 아침 열쇠가 머리에 선다 %s" % str(fresh.chapter_guest_ids()))
+	_expect(errs, fresh.data.commissions[0].client_name == "의뢰인 1", "[문] 열쇠가 첫 손님")
+	day.next_day()
+	_expect(errs, day.chapter_guest_ids() == PackedStringArray(["key1"]), "[문] next_day로도 같다")
+
+	# 해냄: 해낸 수 +1 · 장 kept · success_flags
+	var met := _play(fresh)
+	var st := Line.state(fresh.flags, &"ch1")
+	_expect(errs, met == PackedStringArray(["key1"]), "[해냄] 만난 장 이야기 %s" % str(met))
+	_expect(errs, st["state"] == Line.DONE and st["end"] == "kept" and int(st["first"]) == 21 and int(st["done_at"]) == 4, "[해냄] 장 1이 kept · 꼬리 4 %s" % str(st))
+	_expect(errs, Line.tally(fresh.flags) == 4 and fresh.flags.has("key1_won"), "[해냄] 해낸 수 4 · success_flags")
+	_expect(errs, bool(fresh.results[0].get("success", false)), "[해냄] 결과의 success")
+	_expect(errs, str(fresh.closing_summary().get("story_opened", "?")) == "", "[해냄] 평판이 모자라 장 2는 닫혀 있다")
+
+	# 못 해냄: 세지 않고 success_flags도 없다 — 장이 꺼진 일정에서도 같다
+	var mini := _mini_schedule([_scored("A", 100, "a_ok"), _scored("B", 0, "b_ok")], false)
+	var plain := _new_day(mini)
+	_play_all(plain)
+	_expect(errs, plain.flags.has("a_ok") and not plain.flags.has("b_ok"), "[success_flags] 해냄에만 남는다 %s" % str(plain.flags))
+	_expect(errs, plain.results.size() == 2 and plain.results[0]["success"] == true and plain.results[1]["success"] == false, "[success_flags] 결과의 success 둘")
+	_expect(errs, _count_story(plain.flags) == 0 and not plain.closing_summary().has("story_opened"), "[success_flags] 장이 꺼지면 story. 표시도 요약 칸도 없다")
+
+	# 열쇠를 세 번 돌려보내면(2일 뜸) declined, 다음 장의 문은 그 폐점에
+	var sched4 := _story_schedule(_easy())
+	var d4 := _day_at(sched4, 20, 24, Line.with_tally(_flags([]), 3))
+	_play(d4)
+	d4.next_day()
+	_expect(errs, d4.day_number == 21 and d4.chapter_guest_ids() == PackedStringArray(["key1"]), "[거절] 21일차 아침 열쇠")
+	_play(d4, "decline")
+	_expect(errs, d4.flags.has("tale_later.key1.23") and str(Line.state(d4.flags, &"ch1")["state"]) == Line.OPEN, "[거절] 첫 돌려보냄: 사흘이 아니라 이틀 뒤 · 장은 열린 채 %s" % str(d4.flags))
+	_expect(errs, str(d4.closing_summary().get("story_opened", "?")) == "" and _state_of(d4.flags, "ch2") == Line.NONE, "[거절] 장 2는 아직")
+	d4.next_day()
+	_expect(errs, _play(d4, "decline").is_empty(), "[거절] 22일차에는 서지 않는다")
+	d4.next_day()
+	_expect(errs, d4.chapter_guest_ids().is_empty(), "[거절] 다시 온 열쇠는 장의 손님(머리)이 아니다")
+	_expect(errs, _play(d4, "decline") == PackedStringArray(["key1"]) and d4.flags.has("tale_later.key1.25.2"), "[거절] 23일차 둘째 돌려보냄 %s" % str(d4.flags))
+	d4.next_day()
+	_play(d4, "decline")
+	d4.next_day()
+	_expect(errs, _play(d4, "decline") == PackedStringArray(["key1"]), "[거절] 25일차에 다시 온다")
+	st = Line.state(d4.flags, &"ch1")
+	_expect(errs, st["state"] == Line.DONE and st["end"] == "declined" and int(st["done_at"]) == 3, "[거절] 셋째 돌려보냄이 declined %s" % str(st))
+	_expect(errs, d4.flags.has("tale_closed.key1") and d4.flags.has("story.open.ch2.26.base") and str(d4.closing_summary().get("story_opened", "?")) == "ch2", "[거절] 그 폐점에 장 2의 문 %s" % str(d4.flags))
+	_expect(errs, Line.tally(d4.flags) == 3, "[거절] 돌려보냄은 해낸 수를 늘리지 않는다")
+
+	# 5장 꼴: 진 판 둘 뒤 셋째 판까지
+	var sched5 := _story_schedule(TEST_THRESHOLDS)
+	_lose(sched5, "key5", "key5_won")
+	var seeded := Line.with_tally(_flags([Line.done_flag("ch1", 5, "kept", 3), Line.done_flag("ch2", 7, "kept", 5), Line.done_flag("ch3", 9, "kept", 7),
+		Line.done_flag("ch4", 11, "kept", 9), Line.open_flag("ch5", 21, "base")]), 10)
+	var d5 := _day_at(sched5, 21, 32, seeded)
+	_expect(errs, d5.chapter_guest_ids() == PackedStringArray(["key5"]), "[5장] 첫날 열쇠가 머리 %s" % str(d5.chapter_guest_ids()))
+	_play(d5)
+	st = Line.state(d5.flags, &"ch5")
+	_expect(errs, st["state"] == Line.OPEN and int(st["first"]) == 24 and int(st["losses"]) == 1, "[5장] 첫 패: 사흘 뒤 다시 청함 %s" % str(st))
+	_expect(errs, d5.results[0]["success"] == false and not d5.flags.has("key5_won") and Line.tally(d5.flags) == 10, "[5장] 진 판은 세지 않고 success_flags도 없다")
+	for _step in 2:
+		d5.next_day()
+		_expect(errs, d5.chapter_guest_ids().is_empty(), "[5장] 다시 청하기 전 날에는 서지 않는다")
+		_play(d5)
+	d5.next_day()
+	_expect(errs, d5.day_number == 24 and d5.chapter_guest_ids() == PackedStringArray(["key5"]), "[5장] 24일차 다시 청한 판 열쇠 머리")
+	_expect(errs, Line.paragraph(d5.schedule.chapters[4], d5.flags) == "한 번 졌다", "[5장] 다시 청한 판의 문단")
+	var morning24 := _json_morning(d5)
+	_play(d5)
+	st = Line.state(d5.flags, &"ch5")
+	_expect(errs, st["state"] == Line.OPEN and int(st["first"]) == 27 and int(st["losses"]) == 2, "[5장] 둘째 패 %s" % str(st))
+	var branch := _new_day(sched5)
+	branch.restore(morning24)
+	_play(branch, "decline")
+	_expect(errs, branch.flags.has("tale_later.key5.26") and str(Line.state(branch.flags, &"ch5")["state"]) == Line.OPEN, "[5장] 다시 청한 판에서도 한 번 돌려보내면 이틀 뒤 다시(두 번 더) %s" % str(branch.flags))
+	for _step in 2:
+		d5.next_day()
+		_play(d5)
+	d5.next_day()
+	_expect(errs, d5.day_number == 27 and d5.chapter_guest_ids() == PackedStringArray(["key5"]), "[5장] 27일차 셋째 판")
+	_expect(errs, Line.paragraph(d5.schedule.chapters[4], d5.flags) == "두 번 졌다", "[5장] 둘째 다시 청한 판의 문단")
+	_play(d5)
+	_expect(errs, Line.finished(d5.flags, d5.schedule.chapters) and Line.ending(d5.flags, d5.schedule.chapters) == "failed", "[5장] 둘 다 지면 failed로 끝 %s" % str(d5.flags))
+
+	# 꺼짐: 장이 비었거나 이야기가 꺼지면 story. 표시를 하나도 적지 않는다
+	var open_flags := Line.with_tally(_flags([Line.open_flag("ch1", 21, "base")]), 3)
+	var sched_off := _story_schedule(TEST_THRESHOLDS)
+	sched_off.chapters.clear()
+	var off_a := _day_at(sched_off, 21, 24, open_flags)
+	_play(off_a)
+	_expect(errs, off_a.flags.has("story.open.ch1.21.base") and Line.tally(off_a.flags) == 3 and _count_story(off_a.flags) == 2, "[꺼짐] chapters가 비면 표시가 그대로다 %s" % str(off_a.flags))
+	_expect(errs, not off_a.closing_summary().has("story_opened"), "[꺼짐] 요약에 칸이 없다")
+	var economy_off := (load(Session.ECONOMY_PATH) as EconomyRules).duplicate(true) as EconomyRules
+	economy_off.tale_returns_per_day = 0
+	var off_b := _day_at(_story_schedule(TEST_THRESHOLDS), 21, 24, open_flags, economy_off)
+	_expect(errs, off_b.chapter_guest_ids().is_empty(), "[꺼짐] 이야기가 꺼지면 열쇠도 서지 않는다")
+	_play(off_b)
+	_expect(errs, Line.tally(off_b.flags) == 3 and _count_story(off_b.flags) == 2, "[꺼짐] tale_returns_per_day 0 — 표시가 그대로다 %s" % str(off_b.flags))
+	var off_c := _day_at(sched_off, 20, 24, _flags([]))
+	off_c.accept()
+	off_c.finish_duel(_calm())
+	_expect(errs, _count_story(off_c.flags) == 0, "[꺼짐] 맡아도 story. 표시가 없다 %s" % str(off_c.flags))
+
+	# 옛 저장: story. 없는 9일차 저장에서 해낸 수를 0부터 세고 조건이 차면 문이 열린다
+	var th_old := {"ch1": {"min_reputation": 20, "min_done": 1, "min_day": 5, "gap_days": 0}}
+	var old_sched := _mini_schedule([_scored("O1", 100), _scored("O2", 100), _scored("O3", 100)], true, th_old)
+	var old_day := _new_day(old_sched)
+	_expect(errs, old_day.restore(_morning(9, 20, _flags(["event.injury_duel_lost", "tale_missed.foo"]))), "[옛 저장] 읽는다")
+	_expect(errs, Line.tally(old_day.flags) == 0 and _count_story(old_day.flags) == 0, "[옛 저장] 해낸 수 0에서 시작")
+	_play_all(old_day)
+	_expect(errs, Line.tally(old_day.flags) == 3 and old_day.flags.has("event.injury_duel_lost") and old_day.flags.has("tale_missed.foo"), "[옛 저장] 그날부터 센다 · 옛 표시는 그대로 %s" % str(old_day.flags))
+	_expect(errs, old_day.flags.has("story.open.ch1.10.base"), "[옛 저장] 조건이 차면 문이 열린다 %s" % str(old_day.flags))
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ---------------------------------------------------------------- T236
+
+const LONG_ID := 24
+const NEW_TALE_TEXT := 40
+
+
+## 최악 예산의 무리(결정 1573). chapter_marks는 장의 표시 다섯. 실제 일정에서 센 것 + 새 이야기 열 × 둘 · 장 표시 · story. 넷 · oath_bent.
+func _budget_group(schedule: DaySchedule, chapter_marks: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for tale in schedule.tales:
+		out.append("tale_later.%s.9999.99" % String(tale.id))
+		out.append("tale_missed.%s" % String(tale.id))
+	var seen := {}
+	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		for flag in commission.sets_flags:
+			seen[flag] = true
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	for upgrade in catalog.upgrades:
+		if upgrade != null and upgrade.unlock_flag != "":
+			seen[upgrade.unlock_flag] = true
+	for flag in seen:
+		out.append(String(flag))
+	for i in 10:
+		var id := "t".repeat(NEW_TALE_TEXT - 1) + str(i)
+		out.append("tale_later.%s.9999.9" % id)
+		out.append("tale_missed.%s" % id)
+	out.append_array(chapter_marks)
+	out.append_array(PackedStringArray(["story.tally.9999", "story.prologue", "story.ending.kept", "story.apprentice_asked", "story.oath_bent"]))
+	return out
+
+
+func _padded(group: PackedStringArray, total: int) -> PackedStringArray:
+	var out := group.duplicate()
+	var i := 0
+	while out.size() < total:
+		out.append("pad.%d" % i)
+		i += 1
+	return out
+
+
+## 저장 → JSON 글 → 새 DayState.restore가 돌려주는 flags. 읽지 못하면 표시 하나짜리 목록.
+func _roundtrip(flags: PackedStringArray) -> PackedStringArray:
+	var day := _new_day(_base())
+	day.flags = flags
+	var parsed: Variant = JSON.parse_string(JSON.stringify(day.saved_state()))
+	var again := _new_day(_base())
+	if not (parsed is Dictionary) or not again.restore(parsed as Dictionary):
+		return PackedStringArray(["<읽지 못함>"])
+	return again.flags
+
+
+func _same_set(a: PackedStringArray, b: PackedStringArray) -> bool:
+	if a.size() != b.size():
+		return false
+	for flag in a:
+		if not b.has(flag):
+			return false
+	return true
+
+
+func t236_flag_budget() -> String:
+	var errs: Array[String] = []
+	var schedule := _base()
+
+	# ① 가장 긴 꼴로 채운 무리 + 아무 표시로 256개 — 왕복이 같은 집합
+	var marks := PackedStringArray()
+	for i in 5:
+		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
+		marks.append("story.done.%s.9999.declined.9999" % id)
+	var group := _budget_group(schedule, marks)
+	_expect(errs, group.size() <= 83, "[예산] 최악 무리가 83을 넘는다(%d)" % group.size())
+	for flag in group:
+		_expect(errs, flag.length() <= DayState.FLAG_TEXT_LIMIT, "[예산] 표시 %s가 %d자" % [flag, flag.length()])
+	var full := _padded(group, DayState.FLAG_READ_LIMIT)
+	_expect(errs, full.size() == DayState.FLAG_READ_LIMIT, "[예산] 채운 수 %d" % full.size())
+	var back := _roundtrip(full)
+	_expect(errs, _same_set(full, back), "[①] 256개의 왕복이 같은 집합이 아니다(%d → %d)" % [full.size(), back.size()])
+
+	# ② 그 뒤 StoryLine이 같은 장 상태를 읽는다
+	var chs := _chapters()
+	var marks2 := PackedStringArray()
+	for i in 4:
+		marks2.append(Line.done_flag("ch%d" % (i + 1), 5 + 2 * i, "kept", 3 + i))
+	marks2.append(Line.done_flag("ch5", 20, "declined", 9999))
+	var full2 := _padded(_budget_group(schedule, marks2), DayState.FLAG_READ_LIMIT)
+	var back2 := _roundtrip(full2)
+	_expect(errs, _same_set(full2, back2), "[②] 장 표시가 든 256개의 왕복이 같은 집합이 아니다")
+	_expect(errs, Line.finished(back2, chs) and Line.ending(back2, chs) == "declined", "[②] 끝난 장 · 엔딩이 그대로 읽힌다")
+	_expect(errs, Line.on_close(back2, chs, 99, 44) == back2 and Line.tally(back2) == 9999, "[②] 끝난 장이 다시 열리지 않는다")
+
+	# ③ 257째는 버려진다
+	var over := PackedStringArray()
+	for i in DayState.FLAG_READ_LIMIT + 1:
+		over.append("pad.%d" % i)
+	var cut := _roundtrip(over)
+	_expect(errs, cut.size() == DayState.FLAG_READ_LIMIT and not cut.has("pad.%d" % DayState.FLAG_READ_LIMIT), "[③] 257째는 버려진다(%d)" % cut.size())
+
+	# ④ 실제 데이터의 가능한 표시 수
+	var seen := {}
+	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		for flag in commission.sets_flags:
+			seen[flag] = true
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	for upgrade in catalog.upgrades:
+		if upgrade != null and upgrade.unlock_flag != "":
+			seen[upgrade.unlock_flag] = true
+	var endless := 0
+	for tale in schedule.tales:
+		if tale != null and not TaleLine.leaves_end(tale):
+			endless += 1
+	var total := seen.size() + schedule.tales.size() + endless + schedule.chapters.size() + 4
+	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), endless, schedule.chapters.size(), total])
+	_expect(errs, total <= DayState.FLAG_READ_LIMIT, "[④] 실제 데이터의 가능한 표시 %d가 %d를 넘는다" % [total, DayState.FLAG_READ_LIMIT])
 	return "OK" if errs.is_empty() else " / ".join(errs)
