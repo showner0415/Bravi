@@ -1,10 +1,12 @@
 class_name TaleLine
 extends RefCounted
 ## 못 만난 이야기 손님을 다른 날의 줄에 다시 세우는 셈(계획 R03b). 순수 함수만 두고 상태가 없다 — DayState가 얇게 부른다(결정 1252).
-## 표시는 저장되는 flags의 글이다: tale_later.<id>.<다시 올 날>(돌려보냄) · tale_missed.<id>(첫날에 못 함). 닫는 표시는 없다(결정 1230).
+## 표시는 저장되는 flags의 글이다: tale_later.<id>.<다시 올 날>[.<돌려보낸 횟수>](더 찾아오는 이야기를 돌려보냄) · tale_missed.<id>(첫날에 못 함)
+## · tale_closed.<id>(돌려보내 닫힘 — 다시 서지 않는다, 결정 1280 · 1281).
 
 const LATER_PREFIX := "tale_later."
 const MISSED_PREFIX := "tale_missed."
+const CLOSED_PREFIX := "tale_closed."
 ## 마감이 없는 이야기를 차례에서 뒤로 보내는 값.
 const NO_DEADLINE_RANK := 1 << 30
 
@@ -28,21 +30,39 @@ static func leaves_end(tale: TaleData) -> bool:
 	return partner != null and not partner.sets_flags.is_empty()
 
 
-## tale_later.<id>.<날>의 날. 표시가 없으면 0. 다른 이야기의 표시는 읽지 않는다(id가 앞머리만 같아도).
+static func is_closed(flags: PackedStringArray, id: StringName) -> bool:
+	return flags.has(CLOSED_PREFIX + String(id))
+
+
+## tale_later.<id>.<날>[.<횟수>]의 날(꼬리의 첫 마디). 표시가 없으면 0. 다른 이야기의 표시는 읽지 않는다(id가 앞머리만 같아도).
 static func back_day(flags: PackedStringArray, id: StringName) -> int:
-	var prefix := LATER_PREFIX + String(id) + "."
 	var found := 0
 	for flag in flags:
-		if flag.begins_with(prefix):
-			var tail := flag.substr(prefix.length())
-			if tail.is_valid_int():
-				found = maxi(found, tail.to_int())
+		var parts := _later_tail(flag, id)
+		if not parts.is_empty() and parts[0].is_valid_int():
+			found = maxi(found, parts[0].to_int())
 	return found
 
 
-## n일차 아침에 아직 안 한 이야기인가(2.2).
+## 지금까지 돌려보낸 횟수: 표시 없음 0 · 꼬리 없음 1 · 꼬리 k면 k(결정 1287). 숫자가 아닌 꼬리는 1로 읽는다.
+static func declines(flags: PackedStringArray, id: StringName) -> int:
+	var found := 0
+	for flag in flags:
+		var parts := _later_tail(flag, id)
+		if parts.is_empty():
+			continue
+		var k := 1
+		if parts.size() > 1 and parts[1].is_valid_int():
+			k = maxi(parts[1].to_int(), 1)
+		found = maxi(found, k)
+	return found
+
+
+## n일차 아침에 아직 안 한 이야기인가(2.2). 닫힌 이야기는 아니다(결정 1281).
 static func is_unfinished(tale: TaleData, flags: PackedStringArray, day: int) -> bool:
 	if tale == null or tale.commission == null:
+		return false
+	if is_closed(flags, tale.id):
 		return false
 	if day < tale.from_day or (tale.until_day > 0 and day > tale.until_day):
 		return false
@@ -53,11 +73,18 @@ static func is_unfinished(tale: TaleData, flags: PackedStringArray, day: int) ->
 	return day == tale.from_day or flags.has(MISSED_PREFIX + String(tale.id)) or _has_later_mark(flags, tale.id)
 
 
-## 돌려보냈을 때 다시 올 날. 마감 날이면(또는 마감을 지났으면) −1이다 — 표시 없이 끝난다(결정 1229). 마감이 있으면 마감 날을 넘지 않는다.
-static func decline_back_day(tale: TaleData, day: int, wait: int) -> int:
-	if tale.until_day > 0 and day >= tale.until_day:
+## 지금 돌려보낸 뒤에도 더 찾아올 횟수(decline_returns − 이미 돌려보낸 횟수). 마감 날(이후)이면 0 — 닫히는 차례 ⇔ 0(결정 1286 · 1289).
+static func returns_left(tale: TaleData, flags: PackedStringArray, day: int) -> int:
+	if tale == null or (tale.until_day > 0 and day >= tale.until_day):
+		return 0
+	return maxi(tale.decline_returns - declines(flags, tale.id), 0)
+
+
+## 돌려보냈을 때 다시 올 날. 닫히는 차례면 −1이다. 뜸은 이야기의 값, 0이면 wait(규칙의 값). 마감이 있으면 마감 날을 넘지 않는다.
+static func decline_back_day(tale: TaleData, flags: PackedStringArray, day: int, wait: int) -> int:
+	if returns_left(tale, flags, day) <= 0:
 		return -1
-	var back := day + maxi(wait, 1)
+	var back := day + maxi(tale.decline_wait_days if tale.decline_wait_days > 0 else wait, 1)
 	if tale.until_day > 0:
 		back = mini(back, tale.until_day)
 	return back
@@ -73,14 +100,26 @@ static func find(tales: Array, commission: Commission) -> TaleData:
 
 
 ## 돌려보낸 뒤의 flags. 아직 안 한 이야기가 아니면 그대로다(되풀이 손님은 표시가 없다). 받은 flags는 고치지 않는다.
+## 더 찾아올 차례면 tale_later를 새 날(2번째부터 .<횟수>)로 바꾸고, 아니면 later · missed를 지우고 tale_closed를 적는다(결정 1281).
 static func on_decline(flags: PackedStringArray, tale: TaleData, day: int, wait: int) -> PackedStringArray:
 	if not is_unfinished(tale, flags, day):
 		return flags.duplicate()
 	var out := _without_prefix(flags, LATER_PREFIX + String(tale.id) + ".")
-	var back := decline_back_day(tale, day, wait)
+	var back := decline_back_day(tale, flags, day, wait)
 	if back > 0:
-		out.append("%s%s.%d" % [LATER_PREFIX, String(tale.id), back])
-	return out
+		var nth := declines(flags, tale.id) + 1
+		if nth >= 2:
+			out.append("%s%s.%d.%d" % [LATER_PREFIX, String(tale.id), back, nth])
+		else:
+			out.append("%s%s.%d" % [LATER_PREFIX, String(tale.id), back])
+		return out
+	var missed := MISSED_PREFIX + String(tale.id)
+	var kept := PackedStringArray()
+	for flag in out:
+		if flag != missed:
+			kept.append(flag)
+	kept.append(CLOSED_PREFIX + String(tale.id))
+	return kept
 
 
 ## 맡아 정산한 뒤의 flags: 이 이야기의 두 표시를 지운다.
@@ -102,7 +141,7 @@ static func on_close(flags: PackedStringArray, tales: Array, settled_ids: Array,
 		var tale := entry as TaleData
 		if tale == null or tale.commission == null or tale.from_day != day or leaves_end(tale):
 			continue
-		if settled_ids.has(String(tale.id)) or _has_later_mark(out, tale.id):
+		if settled_ids.has(String(tale.id)) or _has_later_mark(out, tale.id) or is_closed(out, tale.id):
 			continue
 		if _excluded_by(tale.commission, out):
 			continue
@@ -122,14 +161,37 @@ static func waiting(tales: Array, flags: PackedStringArray, day: int) -> int:
 	return count
 
 
+## 바탕의 목록에서 닫힌 이야기와 다시 올 날을 기다리는 이야기(back_day > day)를 뺀다(결정 1282 · 1288).
+## 이미 한 이야기(되풀이 손님)는 남는다. 거른 것이 없으면 받은 base 그 객체다.
+static func base_for(base: DayData, tales: Array, flags: PackedStringArray, day: int) -> DayData:
+	if base == null or tales.is_empty():
+		return base
+	var kept: Array[Commission] = []
+	var dropped := false
+	for entry in base.commissions:
+		var tale := find(tales, entry)
+		if tale != null and (is_closed(flags, tale.id) or back_day(flags, tale.id) > day):
+			dropped = true
+			continue
+		kept.append(entry)
+	if not dropped:
+		return base
+	var built := DayData.new()
+	built.commissions = kept
+	built.base_guests = base.base_guests
+	return built
+
+
 ## 그날의 줄(2.3). 돌려주는 것: {"data": DayData, "returned": PackedStringArray(끼운 이야기의 id)}.
-## 끼운 것이 없으면 data는 받은 base 그 객체다. base는 이미 플래그로 거른 바탕이다. duels는 하루의 결투 수.
+## 거른 것도 끼운 것도 없으면 data는 받은 base 그 객체다. base는 이미 플래그로 거른 바탕이다. duels는 하루의 결투 수.
 static func build(base: DayData, tales: Array, flags: PackedStringArray, day: int, duels: int, per_day: int) -> Dictionary:
 	var out := {"data": base, "returned": PackedStringArray()}
 	if base == null or per_day <= 0 or tales.is_empty() or duels < 1:
 		return out
+	var filtered := base_for(base, tales, flags, day)
+	out["data"] = filtered
 	var line: Array[Commission] = []
-	line.append_array(base.commissions)
+	line.append_array(filtered.commissions)
 	var returned := PackedStringArray()
 	var taken := 0
 	for tale in _candidates(tales, line, flags, day, duels):
@@ -144,13 +206,21 @@ static func build(base: DayData, tales: Array, flags: PackedStringArray, day: in
 		return out
 	var built := DayData.new()
 	built.commissions = line
-	built.base_guests = base.base_guests
+	built.base_guests = filtered.base_guests
 	out["data"] = built
 	out["returned"] = returned
 	return out
 
 
 # ---------------------------------------------------------------- 안쪽
+
+## 이 이야기의 tale_later 표시의 꼬리를 점으로 쪼갠 것. 다른 표시(앞머리만 같은 id 포함)면 빈 배열.
+static func _later_tail(flag: String, id: StringName) -> PackedStringArray:
+	var prefix := LATER_PREFIX + String(id) + "."
+	if not flag.begins_with(prefix):
+		return PackedStringArray()
+	return flag.substr(prefix.length()).split(".")
+
 
 static func _has_later_mark(flags: PackedStringArray, id: StringName) -> bool:
 	return back_day(flags, id) > 0 or _has_prefix(flags, LATER_PREFIX + String(id) + ".")

@@ -104,6 +104,7 @@ func _ready() -> void:
 		["closing-shop-done", _closing_shop_done], ["closing-shop-six", _closing_shop_six],
 		["counter-tale-first", _counter_tale_first], ["closing-tale-waiting", _closing_tale_waiting], ["counter-tale-return", _counter_tale_return],
 		["counter-tale-putoff", _counter_tale_putoff], ["counter-tale-lastday", _counter_tale_lastday], ["closing-tale-full", _closing_tale_full],
+		["counter-tale-once", _counter_tale_once],
 	]
 	_next()
 
@@ -1027,10 +1028,11 @@ func _closing_shop_six() -> String:
 
 
 ## 계획 R03b: 이야기 손님의 화면 여섯. 실제 규칙 · 일정 · 목록이고 결투는 돌리지 않고 기록만 넣는다(마감 날과 가득 찬 폐점만 손으로 만든 일정).
-## 아침의 플래그는 제때 걸었거나(6일차) 6일차에 다쳐 넬라를 못 만났거나(7일차) 2일차에 토마소를 돌려보낸(9일차) 길이다(T308 (아)의 줄과 같다).
+## 아침의 플래그는 제때 걸었거나(6일차) 6일차에 다쳐 넬라를 못 만났거나(7일차) 2일차에 토마소를 돌려보낸(5일차 — 토마소의 뜸 3일 뒤) 길이다(T308 (아)의 줄과 같다). 2일차의 장은 실제 첫 카운터라 플래그가 없다.
+## 계획 R03e: 5일차의 장은 토마소를 한 번 돌려보낸 가게의 둘째 카운터라 돌려보내면 닫힌다("이 일은 돌려보내면 다시 오지 않는다").
 const TALE_FLAGS_6 := ["tomaso_helped", "sparred_master"]
 const TALE_FLAGS_7 := ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master"]
-const TALE_FLAGS_9 := ["tale_later.first_blood_poor.9", "sparred_master", "sided_hatter", "dunned_master", "baker_helped"]
+const TALE_FLAGS_5 := ["tale_later.first_blood_poor.5", "sparred_master"]
 
 
 func _tale_morning(day_number: int, flags_value: Array) -> DayState:
@@ -1123,9 +1125,16 @@ func _counter_tale_return() -> String:
 
 
 func _counter_tale_putoff() -> String:
-	var day := _tale_morning(9, TALE_FLAGS_9)
+	var day := _tale_morning(5, TALE_FLAGS_5)
+	_tale_meet(day, 1)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 2일차에 토마소를 돌려보낸 9일차의 첫 카운터 — '지난번에 돌려보냈다'와 TaleNote (%s)" % _tale_note_of(day)
+	return "카운터: 2일차에 토마소를 돌려보낸 5일차 — 첫 손님을 치른 뒤 둘째의 토마소: '지난번에 돌려보냈다'와 닫힘의 TaleNote (%s)" % _tale_note_of(day)
+
+
+func _counter_tale_once() -> String:
+	var day := _tale_morning(2, [])
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 실제 2일차의 첫 카운터 — 토마소의 TaleNote '5일차에 한 번 더 온다' (%s)" % _tale_note_of(day)
 
 
 func _counter_tale_lastday() -> String:

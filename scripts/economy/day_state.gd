@@ -252,12 +252,20 @@ func tale_tag() -> int:
 	return TaleTag.NONE
 
 
-## 지금 손님을 돌려보내면 다시 올 날. 아직 안 한 이야기가 아니면 0, 마감 날이면 −1(돌려보내면 끝이다).
+## 지금 손님을 돌려보내면 다시 올 날. 아직 안 한 이야기가 아니면 0, 닫히는 차례(마감 날 포함)면 −1. 마감 날인지는 tale_tag()로 가른다.
 func tale_decline_back_day() -> int:
 	var tale := _current_tale()
 	if tale == null or not TaleLine.is_unfinished(tale, flags, day_number):
 		return 0
-	return TaleLine.decline_back_day(tale, day_number, _decline_wait())
+	return TaleLine.decline_back_day(tale, flags, day_number, _decline_wait())
+
+
+## 지금 돌려보낸 뒤에도 더 찾아올 횟수. 이야기가 아니거나 안 한 이야기가 아니거나 마감 날이면 0 — 닫히는 차례 ⇔ 0.
+func tale_returns_left() -> int:
+	var tale := _current_tale()
+	if tale == null or not TaleLine.is_unfinished(tale, flags, day_number):
+		return 0
+	return TaleLine.returns_left(tale, flags, day_number)
 
 
 ## 내일 오는 손님 수. 지금의 평판과 지금 가진 업그레이드가 적용된 결투 수로 계산한다.

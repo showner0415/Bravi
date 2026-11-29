@@ -425,8 +425,13 @@ func t155_flag_chain() -> String:
 	day.accept()
 	day.finish_duel(_end_record(DT.EndReason.TIME_UP))
 	_expect(errs, day.flags.has("dunned_master") and day.flags.has("sparred_master"), "[③] 독촉을 맡아 정산한 뒤 flags %s" % str(day.flags))
+	# 13일차는 tale_ 밖의 플래그로 연다: 6일차 첫 손님(pair_hatter)을 돌려보낸 tale_closed가 있으면 그가 첫째에서 빠져 day_06이 돌아왔는지 못 본다(결정 1282).
+	var carried: Array = []
+	for flag in day.flags:
+		if not flag.begins_with("tale_"):
+			carried.append(flag)
 	var again := _real_day()
-	again.restore(_saved_morning(13, Array(day.flags)))
+	again.restore(_saved_morning(13, carried))
 	for c in again.data.commissions:
 		_expect(errs, c.resource_path != DUN_PATH, "[③] 13일차(day_06)에 dun_master가 다시 온다")
 	_expect(errs, again.data.commissions.size() >= 1 and again.data.commissions[0].resource_path == PAIR_HATTER_PATH, "[③] 13일차 목록의 첫째가 pair_hatter가 아님(day_06이 돌아오지 않았다)")

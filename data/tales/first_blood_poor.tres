@@ -8,3 +8,5 @@ script = ExtResource("1_tale")
 id = &"first_blood_poor"
 commission = ExtResource("2_commission")
 from_day = 2
+decline_returns = 1
+decline_wait_days = 3

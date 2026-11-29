@@ -91,6 +91,9 @@ class Driver extends Node:
 	var _wards_used := 0
 	## 2일차에 돌려보낸 이야기 손님의 수(계획 R03b 작업 5. 카운터마다 따로 센다).
 	var _tales_declined := 0
+	## 스모크가 따로 센 돌려보낸 이야기 손님: 의뢰의 경로(그 의뢰는 3일차 목록에서도 빠진다 — 계획 R03e 결정 1282 · 1288)와 이야기 id별 횟수.
+	var _tale_declined_paths: Array[String] = []
+	var _tale_declines := {}
 
 	var _frames := 0
 	var _visited := 0
@@ -127,12 +130,19 @@ class Driver extends Node:
 		var scheduled := _schedule.day_for(day_number) if _schedule != null else null
 		return scheduled if scheduled != null else _fallback
 
-	## 줄의 같음: 객체가 아니라 의뢰의 파일 경로 배열로 견준다(걸러지거나 이야기가 끼면 새 객체다 — 계획 R03b).
-	func _same_line(a: DayData, b: DayData) -> bool:
-		if a == null or b == null or a.commissions.size() != b.commissions.size():
+	## a가 b에서 dropped의 의뢰를 뺀 줄과 같은가: 객체가 아니라 의뢰의 파일 경로 배열로 견준다(걸러지면 새 객체다).
+	## 돌려보낸 이야기는 닫히거나 다시 올 날까지 기다려 목록의 자리에서도 빠진다(계획 R03e 결정 1282 · 1288).
+	func _same_line_minus(a: DayData, b: DayData, dropped: Array[String]) -> bool:
+		if a == null or b == null:
 			return false
-		for i in a.commissions.size():
-			if a.commissions[i].resource_path != b.commissions[i].resource_path:
+		var kept: Array[String] = []
+		for commission in b.commissions:
+			if not dropped.has(commission.resource_path):
+				kept.append(commission.resource_path)
+		if a.commissions.size() != kept.size():
+			return false
+		for i in kept.size():
+			if a.commissions[i].resource_path != kept[i]:
 				return false
 		return true
 
@@ -338,8 +348,8 @@ class Driver extends Node:
 			&"quit":
 				# 카운터의 "오늘은 그만"과 폐점의 "처음 화면으로"는 둘 다 Quit이다.
 				if _step.get("day3", false):
-					if day == null or day.day_number != 3 or day.phase != DayState.Phase.COUNTER or not _same_line(day.data, _day_for(3)):
-						_fail("2일차 폐점 뒤의 카운터가 일정의 3일차 첫 카운터가 아님")
+					if day == null or day.day_number != 3 or day.phase != DayState.Phase.COUNTER or not _same_line_minus(day.data, _day_for(3), _tale_declined_paths):
+						_fail("2일차 폐점 뒤의 카운터가 일정의 3일차(스모크가 돌려보낸 이야기의 의뢰를 뺀 것)의 첫 카운터가 아님")
 						return
 					_shot("counter_day3")
 				_press_or_fail(scene, "Quit")
@@ -413,6 +423,9 @@ class Driver extends Node:
 			return
 		if day.day_number == 2 and _tale_back_day(day) != 0:
 			_tales_declined += 1
+			var declined_tale := TaleLine.find(_schedule.tales, day.data.commissions[day.index])
+			_tale_declined_paths.append(day.data.commissions[day.index].resource_path)
+			_tale_declines[String(declined_tale.id)] = int(_tale_declines.get(String(declined_tale.id), 0)) + 1
 		if _step.has("shot"):
 			_shot(String(_step["shot"]))
 		var index := day.index
@@ -471,7 +484,7 @@ class Driver extends Node:
 			return false
 		return true
 
-	## 지금 손님이 아직 안 한 이야기이면 돌려보냈을 때 다시 올 날(마감 날이면 −1), 아니면 0. 규칙의 함수 대신 일정의 칸에서 따로 센다.
+	## 지금 손님이 아직 안 한 이야기이면 돌려보냈을 때 다시 올 날(닫히는 차례면 −1), 아니면 0. 규칙의 함수 대신 이야기의 두 칸과 스모크가 센 돌려보낸 횟수로 따로 센다.
 	func _tale_back_day(day: DayState) -> int:
 		if _rules.tale_returns_per_day <= 0 or day.index >= day.data.commissions.size():
 			return 0
@@ -480,15 +493,27 @@ class Driver extends Node:
 			return 0
 		if tale.until_day > 0 and day.day_number >= tale.until_day:
 			return -1
-		var back := day.day_number + maxi(_rules.tale_decline_wait_days, 1)
+		if tale.decline_returns - int(_tale_declines.get(String(tale.id), 0)) <= 0:
+			return -1
+		var wait := tale.decline_wait_days if tale.decline_wait_days > 0 else maxi(_rules.tale_decline_wait_days, 1)
+		var back := day.day_number + wait
 		return mini(back, tale.until_day) if tale.until_day > 0 else back
 
-	## 돌려보내기 아래의 TaleNote가 따로 센 값과 같은가(이야기 손님이 아니면 없다).
+	## 돌려보내기 아래의 TaleNote가 따로 센 값과 같은가: 마감 날 · 닫힘 · 한 번 더 · 앞으로 n번(이야기 손님이 아니면 없다).
 	func _check_tale_note(scene: Node, day: DayState) -> bool:
 		var back := _tale_back_day(day)
 		var want := ""
 		if back != 0:
-			want = Counter.TALE_NOTE_LAST if back < 0 else Counter.TALE_NOTE % back
+			var tale := TaleLine.find(_schedule.tales, day.data.commissions[day.index])
+			var left := tale.decline_returns - int(_tale_declines.get(String(tale.id), 0))
+			if tale.until_day > 0 and day.day_number >= tale.until_day:
+				want = Counter.TALE_NOTE_LAST
+			elif back < 0:
+				want = Counter.TALE_NOTE_CLOSE
+			elif left <= 1:
+				want = Counter.TALE_NOTE_ONCE % back
+			else:
+				want = Counter.TALE_NOTE_MORE % [back, left]
 		var note := scene.find_child("TaleNote", true, false) as Label
 		if (note.text if note != null else "") != want:
 			_fail("카운터의 TaleNote '%s' (기대 '%s')" % [note.text if note != null else "", want])
@@ -502,6 +527,8 @@ class Driver extends Node:
 		var count := 0
 		for tale in _schedule.tales:
 			if tale.from_day > day.day_number or (tale.until_day > 0 and day.day_number > tale.until_day) or not tale.commission.allowed_by(day.flags):
+				continue
+			if day.flags.has("tale_closed.%s" % tale.id):
 				continue
 			var ends: PackedStringArray = tale.commission.sets_flags.duplicate()
 			if tale.commission.partner != null:

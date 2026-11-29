@@ -18,7 +18,9 @@ const WARD_USED_TAIL := " — 오늘은 더 막지 못한다"
 const TALE_TAG_RETURNED := " · 다시 온 손님"
 const TALE_TAG_PUT_OFF := " · 다시 온 손님 — 지난번에 돌려보냈다"
 const TALE_TAG_LAST_DAY := " · 오늘까지인 일"
-const TALE_NOTE := "이 손님은 돌려보내도 %d일차에 다시 온다"
+const TALE_NOTE_CLOSE := "이 일은 돌려보내면 다시 오지 않는다"
+const TALE_NOTE_ONCE := "이 일은 돌려보내도 %d일차에 한 번 더 온다"
+const TALE_NOTE_MORE := "이 일은 돌려보내도 %d일차에 다시 온다 — 앞으로 %d번"
 const TALE_NOTE_LAST := "오늘까지인 일이다 — 돌려보내면 끝이다"
 ## 돌려보내기 아래의 줄. 오른쪽 끝을 900에 맞춰 AcceptNote(x 910~)와 겹치지 않게 한다.
 const TALE_NOTE_RECT := Rect2(340, 662, 560, 22)
@@ -278,12 +280,18 @@ func _tale_tag_text() -> String:
 	return ""
 
 
-## 돌려보내기 아래의 한 줄: 다시 올 날, 마감 날이면 끝이라는 말. 아직 안 한 이야기가 아니면 노드를 만들지 않는다.
+## 돌려보내기 아래의 한 줄: 닫힘 / 다시 올 날(한 번 더 · 앞으로 n번) / 마감 날의 끝(마감의 글이 이긴다). 아직 안 한 이야기가 아니면 노드를 만들지 않는다.
 func _add_tale_note(under_decline_note: bool) -> void:
 	var back := day.tale_decline_back_day()
 	if back == 0:
 		return
-	var note := Ui.add_label(self, TALE_NOTE_LAST if back < 0 else TALE_NOTE % back, 16, Ui.ON_WOOD)
+	var text := TALE_NOTE_CLOSE
+	if day.tale_tag() == DayState.TaleTag.LAST_DAY:
+		text = TALE_NOTE_LAST
+	elif back > 0:
+		var left := day.tale_returns_left()
+		text = TALE_NOTE_ONCE % back if left <= 1 else TALE_NOTE_MORE % [back, left]
+	var note := Ui.add_label(self, text, 16, Ui.ON_WOOD)
 	note.name = "TaleNote"
 	var rect := TALE_NOTE_RECT_UNDER if under_decline_note else TALE_NOTE_RECT
 	note.position = rect.position

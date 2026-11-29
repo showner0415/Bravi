@@ -1,5 +1,6 @@
 extends RefCounted
-## T305~T309: 다시 오는 이야기 손님(계획 R03b, 결정 1220~1257). 못 만난 이야기는 다른 날 줄에 다시 선다.
+## T305~T309: 다시 오는 이야기 손님(계획 R03b, 결정 1220~1257) · 돌려보낸 이야기는 닫힌다(계획 R03e, 결정 1280~1295).
+## 못 만난 이야기는 다른 날 줄에 다시 서고, 돌려보낸 이야기는 기본으로 닫혀 어느 줄에도 서지 않는다(decline_returns가 있는 이야기만 더 찾아온다).
 ## 손으로 만든 줄 · 일정은 값을 직접 적는다(데이터를 바꿔도 셈이 흔들리지 않게). 실제 일정을 도는 테스트는 날 수와 이야기 수를 박지 않는다.
 ## 객체의 같음은 순수 함수의 "받은 바탕 그대로"에서만 본다: DayState를 거친 줄은 for_flags가 거르면 새 객체라 이름 배열로 견준다.
 ## T309(화면)는 붙인 뒤 글과 자리만 읽는다 — 동기 테스트라 줄바꿈 글은 놓이기 전이니 너비는 글꼴로 잰다.
@@ -96,12 +97,14 @@ func _fixed(client: String, sets: Array = [], requires: Array = [], excluded: Ar
 	return commission
 
 
-func _tale(id: String, commission: Commission, from_day := 2, until_day := 0) -> TaleData:
+func _tale(id: String, commission: Commission, from_day := 2, until_day := 0, returns := 0, wait := 0) -> TaleData:
 	var tale := TaleData.new()
 	tale.id = StringName(id)
 	tale.commission = commission
 	tale.from_day = from_day
 	tale.until_day = until_day
+	tale.decline_returns = returns
+	tale.decline_wait_days = wait
 	return tale
 
 
@@ -201,6 +204,8 @@ func _check_rule_cells(errs: Array[String]) -> void:
 	_expect(errs, real.tale_returns_per_day >= 1, "[칸] .tres의 tale_returns_per_day %d (기대 1 이상 — 켜짐)" % real.tale_returns_per_day)
 	_expect(errs, real.tale_decline_wait_days >= 1, "[칸] .tres의 tale_decline_wait_days %d (기대 1 이상)" % real.tale_decline_wait_days)
 	_expect(errs, DaySchedule.new().tales.is_empty(), "[칸] DaySchedule.new().tales가 빈 배열이 아님")
+	var blank := TaleData.new()
+	_expect(errs, blank.decline_returns == 0 and blank.decline_wait_days == 0, "[칸] TaleData의 기본 decline_returns %d · decline_wait_days %d (기대 0 · 0 — 한 번에 닫힘)" % [blank.decline_returns, blank.decline_wait_days])
 
 
 func _check_real_tales(errs: Array[String]) -> void:
@@ -222,6 +227,11 @@ func _check_real_tales(errs: Array[String]) -> void:
 		if tale.commission == null:
 			continue
 		_expect(errs, tale.from_day >= 2, "[데이터] %s의 from_day %d (기대 2 이상)" % [id, tale.from_day])
+		_expect(errs, tale.decline_returns >= 0 and tale.decline_wait_days >= 0, "[데이터] %s의 decline_returns %d · decline_wait_days %d (기대 0 이상)" % [id, tale.decline_returns, tale.decline_wait_days])
+		if id == "first_blood_poor":
+			_expect(errs, tale.decline_returns == 1 and tale.decline_wait_days == 3, "[데이터] 토마소의 decline_returns %d · decline_wait_days %d (기대 1 · 3 — 결정 1290)" % [tale.decline_returns, tale.decline_wait_days])
+		elif TALE_HOME.has(id):
+			_expect(errs, tale.decline_returns == 0, "[데이터] %s의 decline_returns %d (기대 0 — 1주차에 더 찾아오는 이야기는 토마소 하나)" % [id, tale.decline_returns])
 		for j in range(i + 1, schedule.tales.size()):
 			var other := schedule.tales[j]
 			_expect(errs, other == null or not TaleLine.same(tale.commission, other.commission), "[데이터] 한 의뢰 %s가 두 이야기에 있다" % id)
@@ -268,7 +278,8 @@ func _check_flag_budget(errs: Array[String]) -> void:
 			continue
 		if not TaleLine.leaves_end(tale):
 			endless += 1
-		longest = maxi(longest, ("tale_later.%s.9999" % String(tale.id)).length())
+		# 꼬리 둘(날 · 횟수)이 가장 긴 꼴이다. tale_closed.<id>는 later · missed를 갈음하는 표시라 수의 식은 그대로다(결정 1281).
+		longest = maxi(longest, ("tale_later.%s.9999.99" % String(tale.id)).length())
 	var total := seen.size() + schedule.tales.size() + endless
 	_expect(errs, total <= 64, "[플래그 수] 가능한 플래그 %d (의뢰 · 물건 %d + 이야기 %d + 끝 없는 이야기 %d) — 64개 상한 초과" % [total, seen.size(), schedule.tales.size(), endless])
 	_expect(errs, longest <= 64, "[플래그 수] 가장 긴 표시가 %d자 (기대 64 이하)" % longest)
@@ -325,6 +336,12 @@ func _check_is_unfinished(errs: Array[String]) -> void:
 	_unf(errs, "[갈래 끝 없음 · 표시 있고 앞 플래그 있음]", endless_chain, ["tale_missed.endless_chain", "pre"], 4, true)
 	# 비어 있는 이야기는 거짓이다.
 	_expect(errs, not TaleLine.is_unfinished(null, PackedStringArray(), 3) and not TaleLine.is_unfinished(TaleData.new(), PackedStringArray(), 3), "[갈래] 빈 이야기가 거짓이 아님")
+	# 닫힌 이야기는 아직 안 한 이야기가 아니다(결정 1281): 끝을 남기는 이야기 · 끝 없는 이야기의 첫날 · tale_missed가 있어도. 앞머리만 같은 id의 닫힘은 읽지 않는다.
+	_unf(errs, "[갈래 닫힘 · 끝을 남김]", ending, ["tale_closed.ending"], 3, false)
+	_unf(errs, "[갈래 닫힘 · 끝 없음 첫날]", endless, ["tale_closed.endless"], 3, false)
+	_unf(errs, "[갈래 닫힘 · 끝 없음 tale_missed도 있음]", endless, ["tale_closed.endless", "tale_missed.endless"], 4, false)
+	_unf(errs, "[갈래 닫힘 · 앞머리만 같은 id]", endless, ["tale_closed.endless_x", "tale_missed.endless"], 4, true)
+	_expect(errs, TaleLine.is_closed(PackedStringArray(["tale_closed.endless"]), &"endless") and not TaleLine.is_closed(PackedStringArray(["tale_closed.endless_x", "tale_later.endless.9"]), &"endless"), "[is_closed] 닫힘 표시를 정확히 읽지 못함")
 
 
 func _check_back_day_and_decline(errs: Array[String]) -> void:
@@ -333,24 +350,54 @@ func _check_back_day_and_decline(errs: Array[String]) -> void:
 	_expect(errs, TaleLine.back_day(PackedStringArray(["tale_later.tnx.5"]), &"tn") == 0, "[back_day] id가 앞머리만 같은 다른 이야기의 표시를 읽음")
 	_expect(errs, TaleLine.back_day(PackedStringArray(["tale_later.tn_x.5", "tale_missed.tn"]), &"tn") == 0, "[back_day] 밑줄로 이어지는 다른 id나 tale_missed를 읽음")
 	_expect(errs, TaleLine.back_day(PackedStringArray(["tale_later.tn.x"]), &"tn") == 0, "[back_day] 숫자가 아닌 날을 읽음")
-	# decline_back_day: 값 · 마감.
+	# 꼬리: back_day는 첫 마디만, declines는 표시 없음 0 · 꼬리 없음 1 · 꼬리 k면 k(결정 1287).
+	_expect(errs, TaleLine.back_day(PackedStringArray(["tale_later.tn.9.2"]), &"tn") == 9, "[back_day] 횟수가 붙은 표시의 날이 9가 아님")
+	_expect(errs, TaleLine.declines(PackedStringArray(), &"tn") == 0 and TaleLine.declines(PackedStringArray(["tale_missed.tn", "tale_closed.tn"]), &"tn") == 0, "[declines] 표시가 없는데 0이 아님")
+	_expect(errs, TaleLine.declines(PackedStringArray(["tale_later.tn.9"]), &"tn") == 1, "[declines] 꼬리 없는 표시가 1이 아님")
+	_expect(errs, TaleLine.declines(PackedStringArray(["tale_later.tn.9.2"]), &"tn") == 2 and TaleLine.declines(PackedStringArray(["tale_later.tn.16.3"]), &"tn") == 3, "[declines] 꼬리 k가 k가 아님")
+	_expect(errs, TaleLine.declines(PackedStringArray(["tale_later.tn.9.x"]), &"tn") == 1, "[declines] 숫자가 아닌 꼬리가 1이 아님")
+	_expect(errs, TaleLine.declines(PackedStringArray(["tale_later.tnx.9.2"]), &"tn") == 0, "[declines] 앞머리만 같은 다른 id의 표시를 읽음")
+	# decline_back_day(tale, flags, day, wait): 기본 이야기는 어느 날이든 −1, decline_returns가 남은 이야기만 오늘 + 뜸.
+	var none := PackedStringArray()
 	var plain := _tale("plain", _fixed("끝H"), 2, 0)
-	_expect(errs, TaleLine.decline_back_day(plain, 2, 7) == 9, "[다시 올 날] 2 + 7이 9가 아님")
-	_expect(errs, TaleLine.decline_back_day(plain, 2, 1) == 3, "[다시 올 날] 값 1이 다음 날이 아님")
-	_expect(errs, TaleLine.decline_back_day(plain, 2, 0) == 3 and TaleLine.decline_back_day(plain, 2, -5) == 3, "[다시 올 날] 값 0 · 음수가 1로 읽히지 않음")
+	_expect(errs, TaleLine.decline_back_day(plain, none, 2, 7) == -1 and TaleLine.decline_back_day(plain, none, 40, 1) == -1, "[다시 올 날] 기본 이야기의 돌려보냄이 −1이 아님")
+	_expect(errs, TaleLine.returns_left(plain, none, 2) == 0, "[returns_left] 기본 이야기의 남은 횟수가 0이 아님")
+	var once := _tale("once", _fixed("끝H1"), 2, 0, 1)
+	_expect(errs, TaleLine.decline_back_day(once, none, 2, 7) == 9, "[다시 올 날] returns 1: 2 + 7이 9가 아님")
+	_expect(errs, TaleLine.decline_back_day(once, none, 2, 1) == 3, "[다시 올 날] returns 1: 값 1이 다음 날이 아님")
+	_expect(errs, TaleLine.decline_back_day(once, none, 2, 0) == 3 and TaleLine.decline_back_day(once, none, 2, -5) == 3, "[다시 올 날] returns 1: 값 0 · 음수가 1로 읽히지 않음")
+	_expect(errs, TaleLine.decline_back_day(once, PackedStringArray(["tale_later.once.9"]), 9, 7) == -1, "[다시 올 날] returns 1: 이미 한 번 돌려보냈는데 −1이 아님")
+	_expect(errs, TaleLine.returns_left(once, none, 2) == 1 and TaleLine.returns_left(once, PackedStringArray(["tale_later.once.9"]), 9) == 0, "[returns_left] returns 1의 남은 횟수가 1 → 0이 아님")
+	# 이야기의 뜸(decline_wait_days)이 규칙의 값을 이기고, 0이면 규칙의 값이다.
+	var slow := _tale("slow", _fixed("끝H3"), 2, 0, 1, 3)
+	_expect(errs, TaleLine.decline_back_day(slow, none, 2, 7) == 5 and TaleLine.decline_back_day(slow, none, 2, 0) == 5, "[다시 올 날] 이야기의 뜸 3이 규칙의 값을 이기지 못함")
+	# 마감: 기본은 마감 전에도 −1, returns가 있으면 마감 날을 넘지 않고 마감 날(뒤)은 −1.
 	var deadline := _tale("deadline", _fixed("끝I", ["end_i"]), 2, 6)
-	_expect(errs, TaleLine.decline_back_day(deadline, 2, 7) == 6, "[다시 올 날] 마감 날을 넘음")
-	_expect(errs, TaleLine.decline_back_day(deadline, 3, 1) == 4, "[다시 올 날] 마감 안의 값 1이 다음 날이 아님")
-	_expect(errs, TaleLine.decline_back_day(deadline, 6, 7) == -1 and TaleLine.decline_back_day(deadline, 7, 7) == -1, "[다시 올 날] 마감 날(뒤)의 돌려보냄이 −1이 아님")
-	# on_decline · on_settle · on_close는 받은 flags를 고치지 않는다.
-	var flags := PackedStringArray(["x", "tale_later.plain.9"])
+	_expect(errs, TaleLine.decline_back_day(deadline, none, 2, 7) == -1 and TaleLine.decline_back_day(deadline, none, 3, 1) == -1, "[다시 올 날] 마감 있는 기본 이야기가 마감 전에 −1이 아님")
+	_expect(errs, TaleLine.decline_back_day(deadline, none, 6, 7) == -1 and TaleLine.decline_back_day(deadline, none, 7, 7) == -1, "[다시 올 날] 마감 날(뒤)의 돌려보냄이 −1이 아님")
+	var deadline_once := _tale("deadline_once", _fixed("끝I1", ["end_i1"]), 2, 6, 1)
+	_expect(errs, TaleLine.decline_back_day(deadline_once, none, 2, 7) == 6, "[다시 올 날] returns 1: 마감 날을 넘음")
+	_expect(errs, TaleLine.decline_back_day(deadline_once, none, 3, 1) == 4, "[다시 올 날] returns 1: 마감 안의 값 1이 다음 날이 아님")
+	_expect(errs, TaleLine.decline_back_day(deadline_once, none, 6, 7) == -1 and TaleLine.decline_back_day(deadline_once, none, 7, 7) == -1, "[다시 올 날] returns 1: 마감 날(뒤)의 돌려보냄이 −1이 아님")
+	# on_decline · on_settle · on_close는 받은 flags를 고치지 않는다. 기본 이야기는 later · missed를 지우고 tale_closed를 적는다(결정 1281).
+	var flags := PackedStringArray(["x", "tale_later.plain.9", "tale_missed.plain"])
 	var declined := TaleLine.on_decline(flags, plain, 9, 7)
-	_expect(errs, flags == PackedStringArray(["x", "tale_later.plain.9"]), "[on_decline] 받은 flags를 고침")
-	_expect(errs, declined == PackedStringArray(["x", "tale_later.plain.16"]), "[on_decline] 표시가 새 날 하나로 바뀌지 않음 %s" % str(declined))
+	_expect(errs, flags == PackedStringArray(["x", "tale_later.plain.9", "tale_missed.plain"]), "[on_decline] 받은 flags를 고침")
+	_expect(errs, declined == PackedStringArray(["x", "tale_closed.plain"]), "[on_decline] 기본 이야기가 닫히지 않음 %s" % str(declined))
+	# returns 2: 첫 번 tale_later.<날> → 둘째 tale_later.<날>.2 → 셋째 tale_closed.
+	var twice := _tale("p", _fixed("끝H2"), 2, 0, 2)
+	var step := TaleLine.on_decline(PackedStringArray(["x"]), twice, 2, 7)
+	_expect(errs, step == PackedStringArray(["x", "tale_later.p.9"]), "[on_decline] returns 2의 첫 번 %s (기대 x · tale_later.p.9)" % str(step))
+	step = TaleLine.on_decline(step, twice, 9, 7)
+	_expect(errs, step == PackedStringArray(["x", "tale_later.p.16.2"]), "[on_decline] returns 2의 둘째 %s (기대 x · tale_later.p.16.2)" % str(step))
+	step = TaleLine.on_decline(step, twice, 16, 7)
+	_expect(errs, step == PackedStringArray(["x", "tale_closed.p"]), "[on_decline] returns 2의 셋째 %s (기대 x · tale_closed.p)" % str(step))
 	var settled := TaleLine.on_settle(PackedStringArray(["x", "tale_later.plain.9", "tale_missed.plain", "tale_missed.other"]), plain)
 	_expect(errs, settled == PackedStringArray(["x", "tale_missed.other"]), "[on_settle] 이 이야기의 두 표시만 지우지 않음 %s" % str(settled))
 	var untouched := TaleLine.on_decline(PackedStringArray(["x"]), plain, 5, 7)
 	_expect(errs, untouched == PackedStringArray(["x"]), "[on_decline] 아직 안 한 이야기가 아닌데 표시를 적음 %s" % str(untouched))
+	var already := TaleLine.on_decline(PackedStringArray(["x", "tale_closed.plain"]), plain, 2, 7)
+	_expect(errs, already == PackedStringArray(["x", "tale_closed.plain"]), "[on_decline] 닫힌 이야기를 또 돌려보냈더니 flags가 바뀜 %s" % str(already))
 	_expect(errs, TaleLine.find([plain, deadline], plain.commission) == plain and TaleLine.find([plain], deadline.commission) == null, "[find] 의뢰로 이야기를 못 찾음")
 
 
@@ -362,6 +409,7 @@ func t306_line() -> String:
 	_check_build_order(errs)
 	_check_build_clients(errs)
 	_check_build_deadline(errs)
+	_check_build_closed(errs)
 	return _ok(errs)
 
 
@@ -456,16 +504,19 @@ func _check_build_order(errs: Array[String]) -> void:
 	# 그 날부터 후보다(오늘이 다시 올 날).
 	out = _build(base, [ta], ["tale_later.ta.5"], 5)
 	_expect_names(errs, "[⑧ 다시 올 날 그날]", out, ["R1", "TA", "R3", "R2", "R4", "R5"])
-	# 바탕에 손으로 적혀 있으면 기다리는 중에도 제자리에 있고 지키는 자리다.
+	# 바탕에 손으로 적혀 있어도 기다리는 중에는 목록에서 빠지고 다른 후보가 둘째를 쓴다(결정 1288 — 약속한 날이 참이어야 한다).
 	var regs := _regs(5)
 	var waiting := _fixed("TW", ["end_tw"])
 	var tw := _tale("tw", waiting, 2)
 	var late_listed := _data_of([regs[0], regs[1], regs[2], regs[3], waiting], 5)
 	out = _build(late_listed, [tw, tc], ["tale_later.tw.8"], 5)
-	_expect_names(errs, "[⑧ 바탕의 다섯째에 적힘]", out, ["R1", "TC", "R3", "R2", "R4", "TW"])
+	_expect_names(errs, "[⑧ 바탕의 다섯째에 적힌 기다리는 이야기]", out, ["R1", "TC", "R3", "R2", "R4"])
 	var keeping := _data_of([regs[0], waiting, regs[2], regs[3], regs[4]], 5)
 	out = _build(keeping, [tw, tc], ["tale_later.tw.8"], 5)
-	_expect_names(errs, "[⑧ 바탕의 둘째에 적힘 — 지키는 자리]", out, ["R1", "TW", "TC", "R3", "R4", "R5"])
+	_expect_names(errs, "[⑧ 바탕의 둘째에 적힌 기다리는 이야기]", out, ["R1", "TC", "R4", "R3", "R5"])
+	# 다시 올 날이 오면(오늘이 그 날) 목록의 자리에 그대로 서서 지키는 자리다.
+	out = _build(keeping, [tw, tc], ["tale_later.tw.5"], 5)
+	_expect_names(errs, "[⑧ 바탕의 둘째 — 다시 올 날 그날]", out, ["R1", "TW", "TC", "R3", "R4", "R5"])
 
 
 func _check_build_clients(errs: Array[String]) -> void:
@@ -554,6 +605,46 @@ func _check_build_deadline(errs: Array[String]) -> void:
 	_expect_same_base(errs, "[⑭ 마감 날 · 상한 0]", _build(base, [tm], [], 5, 0), base)
 
 
+## ⑱ 닫힌 이야기는 바탕에 적힌 어느 자리에서도 빠지고 후보도 아니다(결정 1282 · 1283). 이미 한 이야기(되풀이 손님)는 남는다.
+func _check_build_closed(errs: Array[String]) -> void:
+	var regs := _regs(5)
+	var cand := _fixed("S1", ["end_s1"])
+	var t1 := _tale("s1", cand, 2)
+	var closed := ["tale_closed.s1"]
+	# 둘째에 적혀 있으면 빠지고, 후보도 아니라 끼운 것이 없다. 걸렀으니 새 객체이고 base_guests가 그대로이며 바탕은 고쳐지지 않는다.
+	var in_second := _data_of([regs[0], cand, regs[2], regs[3], regs[4]], 5)
+	var out := _build(in_second, [t1], closed, 5)
+	_expect_names(errs, "[⑱ 둘째에 적힘]", out, ["R1", "R3", "R4", "R5"])
+	_expect_returned(errs, "[⑱ 둘째에 적힘]", out, [])
+	_expect(errs, out["data"] != in_second and (out["data"] as DayData).base_guests == 5, "[⑱ 걸렀으면 새 객체] 받은 바탕 그 객체이거나 base_guests가 다름")
+	_expect(errs, _names(in_second) == PackedStringArray(["R1", "S1", "R3", "R4", "R5"]), "[⑱] 바탕의 목록이 고쳐짐 %s" % str(_names(in_second)))
+	# 뒤쪽(다섯째)에 적혀 있어도 빠진다.
+	var in_late := _data_of([regs[0], regs[1], regs[2], regs[3], cand], 5)
+	_expect_names(errs, "[⑱ 다섯째에 적힘]", _build(in_late, [t1], closed, 5), ["R1", "R2", "R3", "R4"])
+	# 첫째가 닫혔으면 둘째였던 손님이 첫째이고 다른 후보는 그 뒤 둘째에 선다.
+	var cb := _fixed("SB", ["end_sb"])
+	var tb := _tale("sb", cb, 3)
+	var in_first := _data_of([cand, regs[1], regs[2], regs[3], regs[4]], 5)
+	out = _build(in_first, [t1, tb], closed, 5)
+	_expect_names(errs, "[⑱ 첫째에 적힘]", out, ["R2", "SB", "R4", "R3", "R5"])
+	_expect_returned(errs, "[⑱ 첫째에 적힘]", out, ["sb"])
+	_expect(errs, (out["data"] as DayData).commissions[0] == regs[1], "[⑱ 첫째에 적힘] 첫째 자리가 둘째였던 손님이 아님")
+	# 거른 것도 끼운 것도 없으면 받은 그 객체이고, 닫히지 않은 같은 이야기는 후보로 둘째에 선다(대조).
+	var plain_base := _data_of(regs, 5)
+	_expect_same_base(errs, "[⑱ 거른 것도 끼운 것도 없음]", _build(plain_base, [t1], closed, 5), plain_base)
+	out = _build(plain_base, [t1], [], 5)
+	_expect_names(errs, "[⑱ 대조 — 닫히지 않음]", out, ["R1", "S1", "R3", "R2", "R4", "R5"])
+	_expect_returned(errs, "[⑱ 대조 — 닫히지 않음]", out, ["s1"])
+	# 이미 한 이야기는 남고(⑯) 닫힌 이야기만 빠진다 — 한 목록에서 갈린다.
+	var keeper := _fixed("S0", ["end_s0"])
+	var shut := _fixed("SC", ["end_sc"])
+	var mixed := _data_of([regs[0], keeper, shut, regs[3], regs[4]], 5)
+	out = _build(mixed, [_tale("s0", keeper, 2), _tale("sc", shut, 2), t1], ["end_s0", "tale_closed.sc"], 5)
+	_expect_names(errs, "[⑱ 한 이야기는 남고 닫은 이야기는 빠짐]", out, ["R1", "S1", "R4", "S0", "R5"])
+	# 상한 0이면 꺼진 것이라 닫힌 것도 거르지 않는다(⑭).
+	_expect_same_base(errs, "[⑱ 상한 0]", _build(in_second, [t1], closed, 5, 0), in_second)
+
+
 # ================================================================ T307
 
 func _rules(per_day := 1, wait := 7, duels := 3) -> EconomyRules:
@@ -572,7 +663,15 @@ func _rules(per_day := 1, wait := 7, duels := 3) -> EconomyRules:
 func _spec(id: String, client: String, from_day: int, until_day: int, sets: Array, home: int, slot := 0,
 		requires: Array = [], excluded: Array = [], partner_client := "", partner_sets: Array = []) -> Dictionary:
 	return {"id": id, "client": client, "from": from_day, "until": until_day, "sets": sets, "home": home, "slot": slot,
-		"requires": requires, "excluded": excluded, "partner_client": partner_client, "partner_sets": partner_sets}
+		"requires": requires, "excluded": excluded, "partner_client": partner_client, "partner_sets": partner_sets,
+		"returns": 0, "wait": 0}
+
+
+## 칸 하나에 더 찾아오는 횟수(와 뜸)를 준다 — 돌려보내기를 "뒤로 미루는 도구"로 쓰는 갈래의 인자(결정 1286).
+func _ret(spec: Dictionary, returns: int, wait := 0) -> Dictionary:
+	spec["returns"] = returns
+	spec["wait"] = wait
+	return spec
 
 
 ## 손으로 만든 일정: 날마다 이름이 다른 평범한 손님 일곱(손님 수 기준 5)과, 칸이 가리킨 날의 칸에 선 이야기.
@@ -583,7 +682,7 @@ func _world(specs: Array, per_day := 1, wait := 7) -> Dictionary:
 		var commission := _fixed(String(spec["client"]), spec["sets"], spec["requires"], spec["excluded"])
 		if String(spec["partner_client"]) != "":
 			commission.partner = _fixed(String(spec["partner_client"]), spec["partner_sets"])
-		tales.append(_tale(String(spec["id"]), commission, int(spec["from"]), int(spec["until"])))
+		tales.append(_tale(String(spec["id"]), commission, int(spec["from"]), int(spec["until"]), int(spec["returns"]), int(spec["wait"])))
 	var days: Array[DayData] = []
 	for d in range(1, WORLD_DAYS + 1):
 		var items: Array = []
@@ -661,59 +760,100 @@ func t307_day() -> String:
 	return _ok(errs)
 
 
-## ① 돌려보내면 이레 뒤 ② 닫히지 않는다 ③ 다시 온 손님을 맡으면 끝난다.
+## 손으로 만든 일정의 해당 날 칸에 의뢰를 적는다 — 닫힌 이야기가 목록에 적힌 날에도 서지 않는지(그리고 기다리는 중에 서지 않는지) 본다.
+func _list_on(world: Dictionary, commission: Commission, day_numbers: Array, slot := 3) -> void:
+	var days: Array[DayData] = world["days"]
+	for n: int in day_numbers:
+		days[n - 1].commissions[slot] = commission
+
+
+func _tale_commission(world: Dictionary, index: int) -> Commission:
+	return (world["schedule"] as DaySchedule).tales[index].commission
+
+
+## ① 돌려보내면 닫힘 ② 더 찾아오는 이야기 ③ 다시 온 손님을 맡으면 끝난다.
 func _check_put_off(errs: Array[String]) -> void:
+	# ① 기본 이야기: 돌려보내면 tale_closed 하나만 남고 뒤의 어느 날의 줄에도 없다(목록에 적힌 날에도). 다른 밀린 이야기(tc)는 둘째에 선다.
 	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), _spec("tc", "의뢰인C", 2, 0, ["end_c"], 0)])
+	_list_on(world, _tale_commission(world, 0), [9, 16])
 	var day := _fresh(world)
 	_run_day(day)
 	day.next_day()
 	_expect(errs, day.day_number == 2 and day.current_commission().client_name == "의뢰인A", "[①] 2일차 첫 손님 %s" % day.current_commission().client_name)
-	_expect(errs, day.tale_tag() == DayState.TaleTag.NONE and day.tale_decline_back_day() == 9, "[①] 첫날의 이야기 손님의 꼬리표 %d · 다시 올 날 %d (기대 없음 · 9)" % [day.tale_tag(), day.tale_decline_back_day()])
+	_expect(errs, day.tale_tag() == DayState.TaleTag.NONE and day.tale_decline_back_day() == -1, "[①] 첫날의 이야기 손님의 꼬리표 %d · 다시 올 날 %d (기대 없음 · −1 — 기본 이야기는 닫힌다)" % [day.tale_tag(), day.tale_decline_back_day()])
 	_run_day(day, ["의뢰인A"])
-	_expect(errs, day.flags == PackedStringArray(["tale_later.ta.9"]), "[①] 2일차에 돌려보낸 뒤 flags %s (기대 [tale_later.ta.9] 하나)" % str(day.flags))
+	_expect(errs, day.flags == PackedStringArray(["tale_closed.ta"]), "[①] 2일차에 돌려보낸 뒤 flags %s (기대 [tale_closed.ta] 하나)" % str(day.flags))
+	_expect(errs, int(day.closing_summary()["tales_waiting"]) == 1, "[①] 2일차의 tales_waiting %d (기대 1 — 닫힌 ta는 세지 않고 못 만난 tc만)" % int(day.closing_summary()["tales_waiting"]))
 	day.next_day()
-	# 3일차: 다른 밀린 이야기(tc)가 둘째에 선다. ta는 기다린다.
+	# 3일차: 다른 밀린 이야기(tc)가 둘째에 선다. ta는 닫혔다.
 	_expect(errs, _names(day.data)[1] == "의뢰인C" and not _names(day.data).has("의뢰인A"), "[①] 3일차 줄 %s (기대 둘째가 의뢰인C, 의뢰인A 없음)" % str(_names(day.data)))
 	_meet(day, 1)
 	_expect(errs, day.tale_tag() == DayState.TaleTag.RETURNED, "[①] 3일차 둘째의 꼬리표 %d (기대 RETURNED)" % day.tale_tag())
 	_run_day(day)
 	_expect(errs, day.flags.has("end_c"), "[①] 다시 온 tc를 맡았는데 end_c가 없다")
 	day.next_day()
+	_advance(day, 20, errs, "의뢰인A")
+	_expect(errs, day.flags.has("tale_closed.ta") and _flags_with_prefix(day.flags, "tale_later.ta") == 0, "[①] 뒤의 날을 지난 뒤 flags %s (기대 tale_closed.ta 그대로)" % str(day.flags))
+	# ② 더 찾아오는 이야기(returns 2 · 규칙의 뜸 7): 기다리는 동안은 목록에 적혀 있어도 줄에 없고, 둘째 돌려보냄은 .2 꼬리를 달고, 셋째에 닫힌다.
+	world = _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 2)])
+	_list_on(world, _tale_commission(world, 0), [4, 6, 11, 13, 18, 20])
+	day = _fresh(world)
+	_advance(day, 2, errs)
+	_expect(errs, day.tale_decline_back_day() == 9 and day.tale_returns_left() == 2, "[②] 첫날의 다시 올 날 %d · 남은 횟수 %d (기대 9 · 2)" % [day.tale_decline_back_day(), day.tale_returns_left()])
+	_run_day(day, ["의뢰인A"])
+	_expect(errs, day.flags == PackedStringArray(["tale_later.ta.9"]), "[②] 2일차에 돌려보낸 뒤 flags %s (기대 [tale_later.ta.9] 하나)" % str(day.flags))
+	day.next_day()
 	_advance(day, 9, errs, "의뢰인A")
-	_expect(errs, day.day_number == 9 and _names(day.data)[1] == "의뢰인A", "[①] 9일차 줄 %s (기대 둘째가 의뢰인A)" % str(_names(day.data)))
+	_expect(errs, day.day_number == 9 and _names(day.data)[1] == "의뢰인A", "[②] 9일차 줄 %s (기대 둘째가 의뢰인A)" % str(_names(day.data)))
 	_meet(day, 1)
-	_expect(errs, day.tale_tag() == DayState.TaleTag.PUT_OFF and day.tale_decline_back_day() == 16, "[①] 9일차의 꼬리표 %d · 다시 올 날 %d (기대 PUT_OFF · 16)" % [day.tale_tag(), day.tale_decline_back_day()])
-	# ② 또 돌려보냄: 표시가 새 날 하나로 바뀌고 몇 번을 돌려보내도 다시 선다.
-	var back := 9
-	for step in 2:
-		_run_day(day, ["의뢰인A"])
-		var want := "tale_later.ta.%d" % (back + 7)
-		_expect(errs, _flags_with_prefix(day.flags, "tale_later.ta.") == 1 and day.flags.has(want), "[②] %d일차에 또 돌려보낸 뒤 flags %s (기대 %s 하나)" % [back, str(day.flags), want])
-		_expect(errs, _flags_with_prefix(day.flags, "tale_closed") == 0 and not str(day.flags).contains("closed"), "[②] 닫는 표시가 남음 %s" % str(day.flags))
-		day.next_day()
-		back += 7
-		_advance(day, back, errs, "의뢰인A")
-		_expect(errs, day.day_number == back and _names(day.data)[1] == "의뢰인A", "[②] %d일차 줄 %s (기대 둘째가 의뢰인A)" % [back, str(_names(day.data))])
-		_meet(day, 1)
+	_expect(errs, day.tale_tag() == DayState.TaleTag.PUT_OFF and day.tale_decline_back_day() == 16 and day.tale_returns_left() == 1, "[②] 9일차의 꼬리표 %d · 다시 올 날 %d · 남은 횟수 %d (기대 PUT_OFF · 16 · 1)" % [day.tale_tag(), day.tale_decline_back_day(), day.tale_returns_left()])
+	_run_day(day, ["의뢰인A"])
+	_expect(errs, _flags_with_prefix(day.flags, "tale_later.ta.") == 1 and day.flags.has("tale_later.ta.16.2"), "[②] 9일차에 또 돌려보낸 뒤 flags %s (기대 tale_later.ta.16.2 하나)" % str(day.flags))
+	day.next_day()
+	_advance(day, 16, errs, "의뢰인A")
+	_expect(errs, day.day_number == 16 and _names(day.data)[1] == "의뢰인A", "[②] 16일차 줄 %s (기대 둘째가 의뢰인A)" % str(_names(day.data)))
+	_meet(day, 1)
+	_expect(errs, day.tale_tag() == DayState.TaleTag.PUT_OFF and day.tale_decline_back_day() == -1 and day.tale_returns_left() == 0, "[②] 16일차의 꼬리표 %d · 다시 올 날 %d · 남은 횟수 %d (기대 PUT_OFF · −1 · 0)" % [day.tale_tag(), day.tale_decline_back_day(), day.tale_returns_left()])
+	_run_day(day, ["의뢰인A"])
+	_expect(errs, day.flags == PackedStringArray(["tale_closed.ta"]), "[②] 16일차에 돌려보낸 뒤 flags %s (기대 [tale_closed.ta] — tale_later는 지워짐)" % str(day.flags))
+	day.next_day()
+	_advance(day, 24, errs, "의뢰인A")
 	# ③ 다시 온 손님을 맡아 정산 → 플래그가 남고 표시가 지워지고 다음 날 후보가 아니다.
+	world = _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 1)])
+	day = _fresh(world)
+	_advance(day, 2, errs)
+	_run_day(day, ["의뢰인A"])
+	day.next_day()
+	_advance(day, 9, errs, "의뢰인A")
+	_expect(errs, day.day_number == 9 and _names(day.data)[1] == "의뢰인A", "[③] 9일차 줄 %s (기대 둘째가 의뢰인A)" % str(_names(day.data)))
+	_meet(day, 1)
 	_run_day(day)
 	_expect(errs, day.flags.has("end_a") and _no_tale_flags(day.flags), "[③] 맡아 정산한 뒤 flags %s (기대 end_a, tale_ 없음)" % str(day.flags))
 	day.next_day()
 	_advance(day, day.day_number + 5, errs, "의뢰인A")
 
 
-## ④ 값: 하루 · 0 · 음수 · 끝 없는 이야기 · 마감.
+## ④ 값: 하루 · 0 · 음수 · 끝 없는 이야기 · 마감(기본은 마감 전에도 닫힌다).
 func _check_wait_values(errs: Array[String]) -> void:
 	for wait in [1, 0, -4]:
-		var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)], 1, wait)
+		var world := _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 1)], 1, wait)
 		var day := _fresh(world)
 		_advance(day, 2, errs)
 		_run_day(day, ["의뢰인A"])
 		_expect(errs, day.flags == PackedStringArray(["tale_later.ta.3"]), "[④ 값 %d] 돌려보낸 뒤 flags %s (기대 [tale_later.ta.3] — 1로 읽는다)" % [wait, str(day.flags)])
 		day.next_day()
 		_expect(errs, _names(day.data)[1] == "의뢰인A", "[④ 값 %d] 3일차 줄 %s (기대 둘째가 의뢰인A)" % [wait, str(_names(day.data))])
-	# 끝을 남기지 않는 이야기를 돌려보내도 표시가 남아 이레 뒤에 선다(1회차 T2).
-	var world_b := _world([_spec("tb", "의뢰인B", 2, 0, [], 2)])
+	# 끝을 남기지 않는 기본 이야기: tale_closed만 남고 첫날 폐점의 tale_missed가 서지 않으며 뒤의 날에 없다.
+	var world_p := _world([_spec("tb", "의뢰인B", 2, 0, [], 2)])
+	_list_on(world_p, _tale_commission(world_p, 0), [9, 11])
+	var day_p := _fresh(world_p)
+	_advance(day_p, 2, errs)
+	_run_day(day_p, ["의뢰인B"])
+	_expect(errs, day_p.flags == PackedStringArray(["tale_closed.tb"]), "[④ 끝 없는 기본 이야기] 돌려보낸 뒤 flags %s (기대 [tale_closed.tb] 하나 — tale_missed 없음)" % str(day_p.flags))
+	day_p.next_day()
+	_advance(day_p, 14, errs, "의뢰인B")
+	# 끝을 남기지 않는 이야기도 returns 1이면 표시가 남아 이레 뒤에 선다(1회차 T2).
+	var world_b := _world([_ret(_spec("tb", "의뢰인B", 2, 0, [], 2), 1)])
 	var day_b := _fresh(world_b)
 	_advance(day_b, 2, errs)
 	_run_day(day_b, ["의뢰인B"])
@@ -721,8 +861,17 @@ func _check_wait_values(errs: Array[String]) -> void:
 	day_b.next_day()
 	_advance(day_b, 9, errs, "의뢰인B")
 	_expect(errs, _names(day_b.data)[1] == "의뢰인B", "[④ 끝 없는 이야기] 9일차 줄 %s (기대 둘째가 의뢰인B)" % str(_names(day_b.data)))
-	# 마감이 있는 이야기: 다시 올 날이 마감 날을 넘지 않고, 마감 날에 돌려보내면 표시 없이 끝난다.
-	var world_d := _world([_spec("td", "의뢰인D", 2, 6, ["end_d"], 2)])
+	# 마감이 있는 기본 이야기를 마감 전에 돌려보내면 닫히고 마감 날에도 서지 않는다(결정 1289).
+	var world_g := _world([_spec("tg", "의뢰인G", 2, 6, ["end_g"], 2)])
+	_list_on(world_g, _tale_commission(world_g, 0), [6])
+	var day_g := _fresh(world_g)
+	_advance(day_g, 2, errs)
+	_run_day(day_g, ["의뢰인G"])
+	_expect(errs, day_g.flags == PackedStringArray(["tale_closed.tg"]), "[④ 마감 있는 기본 이야기] 마감 전에 돌려보낸 뒤 flags %s (기대 [tale_closed.tg])" % str(day_g.flags))
+	day_g.next_day()
+	_advance(day_g, 10, errs, "의뢰인G")
+	# 마감이 있는 이야기(returns 1): 다시 올 날이 마감 날을 넘지 않고, 마감 날에 돌려보내면 닫힌다.
+	var world_d := _world([_ret(_spec("td", "의뢰인D", 2, 6, ["end_d"], 2), 1)])
 	var day_d := _fresh(world_d)
 	_advance(day_d, 2, errs)
 	_run_day(day_d, ["의뢰인D"])
@@ -734,7 +883,7 @@ func _check_wait_values(errs: Array[String]) -> void:
 	_meet(day_d, at)
 	_expect(errs, day_d.tale_tag() == DayState.TaleTag.LAST_DAY and day_d.tale_decline_back_day() == -1, "[④ 마감] 마감 날의 꼬리표 %d · 다시 올 날 %d (기대 LAST_DAY · −1)" % [day_d.tale_tag(), day_d.tale_decline_back_day()])
 	_run_day(day_d, ["의뢰인D"])
-	_expect(errs, _flags_with_prefix(day_d.flags, "tale_later.td") == 0, "[④ 마감] 마감 날에 돌려보냈는데 표시가 남음 %s" % str(day_d.flags))
+	_expect(errs, day_d.flags.has("tale_closed.td") and _flags_with_prefix(day_d.flags, "tale_later.td") == 0, "[④ 마감] 마감 날에 돌려보낸 뒤 flags %s (기대 tale_closed.td가 남고 tale_later 없음)" % str(day_d.flags))
 	day_d.next_day()
 	_advance(day_d, day_d.day_number + 8, errs, "의뢰인D")
 
@@ -796,7 +945,7 @@ func _check_first_day_marks(errs: Array[String]) -> void:
 
 ## ⑥ 첫 판에서 다친 날에도 둘째 자리의 다시 온 손님은 만난다 ⑦ 되풀이 손님을 돌려보내면 표시가 없다.
 func _check_hurt_and_regulars(errs: Array[String]) -> void:
-	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)])
+	var world := _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 1)])
 	var day := _fresh(world)
 	_advance(day, 2, errs)
 	_run_day(day, ["의뢰인A"])
@@ -836,11 +985,16 @@ func _check_off(errs: Array[String]) -> void:
 		_expect(errs, _no_tale_flags(day.flags), "[⑧ 값 0] %d일차 뒤 flags %s에 tale_ 표시" % [n, str(day.flags)])
 		_expect(errs, int(day.closing_summary().get("tales_waiting", -1)) == 0, "[⑧ 값 0] %d일차의 tales_waiting %s (기대 0)" % [n, str(day.closing_summary().get("tales_waiting"))])
 		day.next_day()
+	# 꺼짐은 옛 규칙 그대로다: tale_closed를 가진 저장을 되살려도 줄이 for_flags만 거친 것과 같다(결정 1283).
+	var shut := _fresh(world)
+	shut.restore(_morning(2, ["tale_closed.ta"]))
+	var shut_want := _names(schedule.day_for(2).for_flags(PackedStringArray(["tale_closed.ta"])))
+	_expect(errs, _names(shut.data) == shut_want and shut_want.has("의뢰인A"), "[⑧ 값 0 · 닫힌 표시] 2일차 줄 %s (기대 for_flags만 거친 %s)" % [str(_names(shut.data)), str(shut_want)])
 
 
 ## ⑨ 손님 수 ⑩ 저장 ⑪ tales_waiting ⑫ 흥정의 주사위.
 func _check_counts_and_save(errs: Array[String]) -> void:
-	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), _spec("tc", "의뢰인C", 2, 0, ["end_c"], 0), _spec("tz", "의뢰인Z", 20, 0, ["end_z"], 0)])
+	var world := _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 2), _spec("tc", "의뢰인C", 2, 0, ["end_c"], 0), _spec("tz", "의뢰인Z", 20, 0, ["end_z"], 0)])
 	var schedule: DaySchedule = world["schedule"]
 	var rules: EconomyRules = world["rules"]
 	var day := _fresh(world)
@@ -878,11 +1032,19 @@ func _check_counts_and_save(errs: Array[String]) -> void:
 	_advance(mid, 2, scratch)
 	mid.decline()
 	_expect(errs, mid.phase == DayState.Phase.COUNTER and mid.saved_state().is_empty(), "[⑩] 하루 중의 저장이 빈 사전이 아님")
+	# 하루 중에 닫은 것은 저장되지 않아 그만두면 그날 아침으로 돌아간다: 아침의 저장으로 다시 연 2일차에는 그가 첫째에 선다.
+	var plain_world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)])
+	var plain_mid := _fresh(plain_world)
+	plain_mid.restore(_morning(2, []))
+	plain_mid.decline()
+	_expect(errs, plain_mid.flags.has("tale_closed.ta") and plain_mid.phase == DayState.Phase.COUNTER and plain_mid.saved_state().is_empty(), "[⑩ 닫음] 하루 중에 닫은 표시 %s · 저장 %s (기대 메모리에만 있고 저장은 빈 사전)" % [str(plain_mid.flags), str(plain_mid.saved_state())])
+	var plain_back := _fresh(plain_world)
+	_expect(errs, plain_back.restore(_morning(2, [])) and plain_back.current_commission().client_name == "의뢰인A" and _no_tale_flags(plain_back.flags), "[⑩ 닫음] 그날 아침의 저장으로 되돌린 2일차 첫 손님이 의뢰인A가 아니거나 표시가 남음")
 
 
 ## ⑬ 짝 자리: 짝 쪽을 맡아 정산해도 목록의 의뢰(이야기)의 표시가 지워지고, 짝 자리에서 돌려보내면 목록의 의뢰의 id로 표시가 선다.
 func _check_pair_seat(errs: Array[String]) -> void:
-	var world := _world([_spec("tp", "의뢰인P", 2, 0, ["end_p"], 2, 0, [], ["end_p", "end_q"], "의뢰인Q", ["end_q"])])
+	var world := _world([_ret(_spec("tp", "의뢰인P", 2, 0, ["end_p"], 2, 0, [], ["end_p", "end_q"], "의뢰인Q", ["end_q"]), 1)])
 	var day := _fresh(world)
 	_advance(day, 2, errs)
 	_expect(errs, day.switch_side() and day.current_commission().client_name == "의뢰인Q", "[⑬] 짝 쪽으로 옮기지 못함")
@@ -902,11 +1064,22 @@ func _check_pair_seat(errs: Array[String]) -> void:
 	_run_day(day)
 	day.next_day()
 	_advance(day, day.day_number + 5, errs, "의뢰인P")
+	# 기본 짝 이야기: 짝 쪽 말을 듣다 둘 다 돌려보내면 목록의 의뢰의 id로 닫히고 뒤의 날에 없다(결정 1285).
+	var plain_world := _world([_spec("tp", "의뢰인P", 2, 0, ["end_p"], 2, 0, [], ["end_p", "end_q"], "의뢰인Q", ["end_q"])])
+	_list_on(plain_world, _tale_commission(plain_world, 0), [9])
+	var plain_day := _fresh(plain_world)
+	_advance(plain_day, 2, errs)
+	_expect(errs, plain_day.switch_side() and plain_day.current_commission().client_name == "의뢰인Q" and plain_day.tale_decline_back_day() == -1, "[⑬ 기본 짝] 짝 쪽에서의 다시 올 날 %d (기대 −1 — 닫힌다)" % plain_day.tale_decline_back_day())
+	plain_day.decline()
+	_expect(errs, plain_day.flags.has("tale_closed.tp") and _flags_with_prefix(plain_day.flags, "tale_later.tp") == 0, "[⑬ 기본 짝] 짝 자리에서 돌려보냈는데 flags %s (기대 tale_closed.tp)" % str(plain_day.flags))
+	_run_day(plain_day)
+	plain_day.next_day()
+	_advance(plain_day, 12, errs, "의뢰인P")
 
 
 ## ⑭ 마감 날의 첫째 끼우기에 밀려 줄 밖으로 나간 그날의 이야기는 폐점에서 표시가 서고 다음 날 둘째에 선다.
 func _check_deadline_squeeze(errs: Array[String]) -> void:
-	var world := _world([_spec("m", "의뢰인M", 2, 5, ["end_m"], 2), _spec("e0", "의뢰인E0", 5, 0, [], 5, 0),
+	var world := _world([_ret(_spec("m", "의뢰인M", 2, 5, ["end_m"], 2), 1), _spec("e0", "의뢰인E0", 5, 0, [], 5, 0),
 		_spec("e1", "의뢰인E1", 5, 0, [], 5, 1), _spec("e2", "의뢰인E2", 5, 0, [], 5, 2)])
 	var day := _fresh(world)
 	_advance(day, 2, errs)
@@ -1087,13 +1260,17 @@ func _walk(mode: int, days_total: int, errs: Array[String]) -> Dictionary:
 			errs.append("[%s] %d일차 아침의 저장을 읽지 못함" % [label, n])
 			break
 		var morning := PackedStringArray(flags_value)
-		var base := schedule.day_for(n).for_flags(morning)
+		var base := TaleLine.base_for(schedule.day_for(n).for_flags(morning), schedule.tales, morning, n)
 		var built := day.data
 		var count := day.commission_count()
 		var base_count := ReputationRules.guest_count(base.commissions.size(), base.base_guests,
 			reputation.guest_change(reputation.stars(day.reputation)) if day.has_reputation() else 0, duels)
 		var faults := _line_faults(n, base, built, morning, schedule.tales, duels, economy.tale_returns_per_day, count, base_count)
 		var inserted := _inserted_ids(base, built, schedule.tales, duels)
+		var closed_ids := PackedStringArray()
+		for tale in schedule.tales:
+			if TaleLine.is_closed(morning, tale.id):
+				closed_ids.append(String(tale.id))
 		var played := _play(day, mode, n, ctx)
 		if day.results.size() > duels:
 			faults.append("치른 결투 %d가 %d를 넘음" % [day.results.size(), duels])
@@ -1108,8 +1285,8 @@ func _walk(mode: int, days_total: int, errs: Array[String]) -> Dictionary:
 			"events": played["events"], "met": played["met"], "tags": played["tags"], "faults": faults, "after": PackedStringArray(flags_value),
 			"waiting": waiting, "results": day.results.size()}
 		rows.append(row)
-		print("TALE WALK %s,%d,%s,%s,%d,%d:%d,%s" % [label, n, _front_field(built, n, 3), "|".join(inserted) if not inserted.is_empty() else "-",
-			waiting, _reward_sum(built, 3), _reward_sum(base, 3), "|".join(_stems(built))])
+		print("TALE WALK %s,%d,%s,%s,%d,%d:%d,%s,%s" % [label, n, _front_field(built, n, 3), "|".join(inserted) if not inserted.is_empty() else "-",
+			waiting, _reward_sum(built, 3), _reward_sum(base, 3), "|".join(_stems(built)), "|".join(closed_ids) if not closed_ids.is_empty() else "-"])
 	return {"rows": rows, "flags": flags_value, "next_day": days_total + 1}
 
 
@@ -1184,16 +1361,18 @@ func t308_walk() -> String:
 	_faults_of(errs, "hurtall", all_hurt)
 	laps_note["hurtall"] = all_hurt["laps"]
 	_expect(errs, (all_hurt["remaining"] as PackedStringArray).is_empty(), "[(다) 날마다 첫 판 부상] %d바퀴 뒤에도 아직 안 한 이야기 %s" % [all_hurt["laps"], str(all_hurt["remaining"])])
-	# (라) 이야기 손님을 처음 만날 때 한 번씩 돌려보냄(세 바퀴): 모두 이레 뒤(목록에 적힌 날이면 그날)에 다시 서고 그때 맡으면 열하나가 끝난다.
+	# (라) 이야기 손님을 처음 만날 때 한 번씩 돌려보냄: 기본 이야기는 닫히고, 토마소만 이야기의 뜸 뒤에 다시 서서 맡으면 끝난다(독촉 · 뒷이야기는 서지 않는다).
 	var once := _walk_until_done(MODE_DECLINE_ONCE, [3, 4], errs)
 	_faults_of(errs, "declineonce", once)
 	laps_note["declineonce"] = once["laps"]
 	_expect(errs, (once["remaining"] as PackedStringArray).is_empty(), "[(라) 한 번씩 돌려보냄] %d바퀴 뒤에도 아직 안 한 이야기 %s" % [once["laps"], str(once["remaining"])])
 	_check_remeet(errs, "declineonce", once, wait)
-	# (마) 이야기 손님을 만날 때마다 돌려보냄(세 바퀴): 닫는 표시가 없고, 규칙이 끼운 날 − 돌려보낸 날 ≥ 값이며, 끝에도 설 수 있는 이야기는 아직 안 한 이야기다.
+	# (마) 이야기 손님을 만날 때마다 돌려보냄(세 바퀴): 토마소까지 닫혀 첫 바퀴 뒤로는 줄에 이야기가 없다.
 	var always := _walk(MODE_DECLINE_ALWAYS, 3 * schedule.days.size(), errs)
 	_faults_of(errs, "declinealways", always)
-	_check_always(errs, always, wait)
+	_check_always(errs, always)
+	# (자) 이야기를 모두 닫은 가게에서도 날마다 손님이 하루의 결투 수 이상 온다.
+	_check_all_closed(errs)
 	# (사) 실제 일정의 모든 날 · 플래그 갈래에서 둘째~D째에 되풀이 손님이 없는 날이 이틀 이어지지 않는다.
 	_check_slot_alternation(errs)
 	# (아) 본보기 둘째 · 셋째 줄(그리고 제때의 6일차).
@@ -1202,51 +1381,66 @@ func t308_walk() -> String:
 	return _ok(errs)
 
 
-## (라) 돌려보낸 이야기의 첫 재회: 이레 뒤(d + 값)이거나 그날 바탕의 목록에 적혀 있다.
+## (라) 돌려보낸 기본 이야기는 닫혀 그 뒤 어느 날의 지은 줄에도 없다(그날 for_flags만 거친 목록에 적혀 있어도). 더 찾아오는 이야기는 돌려보낸 날 + 이야기의 뜸에 다시 서서 맡는다.
 func _check_remeet(errs: Array[String], label: String, walked: Dictionary, wait: int) -> void:
 	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
-	var stems := {}
+	var tales := {}
 	for tale in schedule.tales:
-		stems[String(tale.id)] = _stem(tale.commission)
+		tales[String(tale.id)] = tale
 	var pending := {}
+	var closed_on := {}
+	var declined_ids := {}
 	var declined := 0
 	for row: Dictionary in walked["rows"]:
 		var n := int(row["day"])
+		for closed_id: String in closed_on:
+			var stem := _stem((tales[closed_id] as TaleData).commission)
+			_expect(errs, not (row["built_stems"] as PackedStringArray).has(stem), "[(라) %s] %d일차 줄에 %d일차에 닫은 %s(%s)가 있다 %s" % [label, n, int(closed_on[closed_id]), closed_id, stem, str(row["built_stems"])])
 		for event: Dictionary in row["events"]:
 			var id := String(event["id"])
 			if pending.has(id):
-				var d := int(pending[id])
-				var listed := (row["base_stems"] as PackedStringArray).has(String(stems[id]))
-				_expect(errs, n == d + wait or listed, "[(라) %s] %s를 %d일차에 돌려보냈는데 %d일차에 다시 섬 (기대 %d일차이거나 그날 목록에 적힘)" % [label, id, d, n, d + wait])
+				var tale := tales[id] as TaleData
+				var back := tale.decline_wait_days if tale.decline_wait_days > 0 else wait
+				_expect(errs, n == int(pending[id]) + back, "[(라) %s] %s를 %d일차에 돌려보냈는데 %d일차에 다시 섬 (기대 %d일차 — 이야기의 뜸)" % [label, id, int(pending[id]), n, int(pending[id]) + back])
 				pending.erase(id)
 			if event["kind"] == "decline":
-				pending[id] = n
 				declined += 1
-	_expect(errs, declined >= 5, "[(라) %s] 돌려보낸 이야기가 %d뿐이라 걷기가 뜻을 못 지킴" % [label, declined])
+				declined_ids[id] = true
+				if TaleLine.is_closed(row["after"], StringName(id)):
+					closed_on[id] = n
+					_expect(errs, _flags_with_prefix(row["after"], "tale_later.%s." % id) == 0 and not (row["after"] as PackedStringArray).has("tale_missed.%s" % id), "[(라) %s] %d일차에 닫은 %s의 tale_later · tale_missed가 남음 %s" % [label, n, id, str(row["after"])])
+				else:
+					pending[id] = n
+	for id: String in declined_ids:
+		if (tales[id] as TaleData).decline_returns == 0:
+			_expect(errs, closed_on.has(id), "[(라) %s] 기본 이야기 %s를 돌려보냈는데 닫히지 않음" % [label, id])
+	_expect(errs, pending.is_empty(), "[(라) %s] 돌려보냈다가 다시 서지 않은 이야기 %s" % [label, str(pending.keys())])
+	_expect(errs, declined >= 5 and closed_on.size() >= 5, "[(라) %s] 돌려보낸 이야기 %d · 닫힌 이야기 %d (기대 닫힌 것 5 이상이라 걷기가 뜻을 지킴)" % [label, declined, closed_on.size()])
+	_expect(errs, PackedStringArray(walked["flags"]).has("tomaso_helped"), "[(라) %s] 토마소가 다시 서서 맡혔는데 tomaso_helped가 없다 %s" % [label, str(walked["flags"])])
 
 
-func _check_always(errs: Array[String], walked: Dictionary, wait: int) -> void:
+## (마) 만날 때마다 돌려보냄: 첫 바퀴 뒤로는 어느 줄에도 이야기의 의뢰가 없고, 규칙이 끼운 것이 없고, 끝에 tale_later · tale_missed · 아직 안 한 이야기가 없다.
+func _check_always(errs: Array[String], walked: Dictionary) -> void:
 	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
-	var last := {}
+	var lap := schedule.days.size()
 	var declined := 0
+	var closed_on := {}
 	for row: Dictionary in walked["rows"]:
 		var n := int(row["day"])
-		_expect(errs, _flags_with_prefix(row["after"], "tale_closed") == 0 and not str(row["after"]).contains("closed"), "[(마) %d일차] 닫는 표시가 남음 %s" % [n, str(row["after"])])
-		for id in row["inserted"]:
-			if last.has(id):
-				_expect(errs, n - int(last[id]) >= wait, "[(마) %d일차] 규칙이 끼운 %s — 돌려보낸 %d일차에서 %d일 (기대 %d 이상)" % [n, id, int(last[id]), n - int(last[id]), wait])
+		_expect(errs, (row["inserted"] as PackedStringArray).is_empty(), "[(마) %d일차] 규칙이 끼운 이야기 %s (기대 없음 — 돌려보낸 것은 닫혀 다시 서지 않는다)" % [n, str(row["inserted"])])
+		if n > lap:
+			for tale in schedule.tales:
+				_expect(errs, not (row["built_stems"] as PackedStringArray).has(_stem(tale.commission)), "[(마) %d일차] 첫 바퀴 뒤의 줄에 이야기 %s의 의뢰가 있다 %s" % [n, String(tale.id), str(row["built_stems"])])
 		for event: Dictionary in row["events"]:
 			if event["kind"] == "decline":
-				last[String(event["id"])] = n
 				declined += 1
+				if TaleLine.is_closed(row["after"], StringName(String(event["id"]))):
+					closed_on[String(event["id"])] = n
 	_expect(errs, declined >= 7, "[(마)] 돌려보낸 이야기 %d (기대 7 이상 — 설 수 있는 이야기를 거듭 돌려보냄)" % declined)
 	var flags := PackedStringArray(walked["flags"])
-	var standing := 0
-	for tale in schedule.tales:
-		if tale.commission.allowed_by(flags):
-			standing += 1
-			_expect(errs, TaleLine.is_unfinished(tale, flags, int(walked["next_day"])), "[(마)] 끝에 설 수 있는 이야기 %s가 아직 안 한 이야기가 아님 (flags %s)" % [String(tale.id), str(flags)])
-	_expect(errs, standing >= 1, "[(마)] 끝에 설 수 있는 이야기가 없다")
+	_expect(errs, _flags_with_prefix(flags, "tale_later.") == 0 and _flags_with_prefix(flags, "tale_missed.") == 0, "[(마)] 끝의 flags에 tale_later · tale_missed가 남음 %s" % str(flags))
+	_expect(errs, (_remaining(walked) as PackedStringArray).is_empty(), "[(마)] 끝에 아직 안 한 이야기가 있다 %s (flags %s)" % [str(_remaining(walked)), str(flags)])
+	_expect(errs, closed_on.has("first_blood_poor"), "[(마)] 늘 돌려보내면 토마소도 닫혀야 한다 (닫힌 %s)" % str(closed_on.keys()))
 
 
 ## 한 줄의 둘째~D째 자리가 모두 지키는 자리(아직 안 한 이야기)라 끼울 데가 없는가.
@@ -1273,25 +1467,75 @@ func _check_slot_alternation(errs: Array[String]) -> void:
 			_expect(errs, not (closed[i] and closed[(i + 1) % days]), "[(사)] 플래그 %s에서 %d일차와 %d일차 모두 둘째~%d째가 이야기라 끼울 데가 없다" % [str(flags), i + 1, (i + 1) % days + 1, duels])
 
 
+## (자) 이야기를 모두 닫은 가게: 모든 플래그 갈래 · 모든 날 · 모든 별에서 줄에 이야기의 의뢰가 없고 손님 수가 하루의 결투 수 이상이다(결정 1283).
+## 날 수 · 이야기 수를 박지 않아 2주차 목록에도 그대로 돈다.
+func _check_all_closed(errs: Array[String]) -> void:
+	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var duels := (load(Session.ECONOMY_PATH) as EconomyRules).duels_per_day
+	var reputation := load(Session.REPUTATION_PATH) as ReputationRules
+	var closed_flags: Array = []
+	for tale in schedule.tales:
+		closed_flags.append("tale_closed.%s" % String(tale.id))
+	var reps: Array = [0]
+	for threshold in reputation.star_thresholds:
+		reps.append(int(threshold))
+	var faults: Array[String] = []
+	for flag_value: Array in _flag_sets():
+		var flags_value: Array = flag_value + closed_flags
+		for n in range(1, 2 * schedule.days.size() + 1):
+			for rep: int in reps:
+				var morning := _morning(n, flags_value)
+				morning["reputation"] = rep
+				var day := _real_day()
+				if not day.restore(morning):
+					faults.append("%d일차 · 평판 %d · 플래그 %s 아침의 저장을 읽지 못함" % [n, rep, str(flag_value)])
+					continue
+				if day.commission_count() < duels or day.data.commissions.size() < duels:
+					faults.append("%d일차 · 평판 %d · 플래그 %s: 손님 수 %d · 줄 %d (기대 결투 수 %d 이상)" % [n, rep, str(flag_value), day.commission_count(), day.data.commissions.size(), duels])
+				for commission in day.data.commissions:
+					var tale := TaleLine.find(schedule.tales, commission)
+					if tale != null:
+						faults.append("%d일차 · 평판 %d · 플래그 %s: 닫은 이야기 %s의 의뢰가 줄에 있다" % [n, rep, str(flag_value), String(tale.id)])
+	for fault in faults.slice(0, 5):
+		errs.append("[(자) 모두 닫은 가게] %s" % fault)
+	if faults.size() > 5:
+		errs.append("[(자) 모두 닫은 가게] 그 밖에 %d건" % (faults.size() - 5))
+
+
 func _front_stems(day: DayState, count: int) -> PackedStringArray:
 	return _stems(day.data).slice(0, count)
 
 
 func _check_samples(errs: Array[String]) -> void:
 	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
-	var wait := (load(Session.ECONOMY_PATH) as EconomyRules).tale_decline_wait_days
-	# 둘째 줄: 2일차에 토마소를 돌려보낸 3일차 — 바탕 그대로, 다섯째의 토마소는 제자리.
-	var later_flags := ["tale_later.first_blood_poor.9"]
-	var third := _real_morning(3, later_flags)
-	var want_third := PackedStringArray(["first_blood_usurer", "close_baker", "throw_match", "feather_cut", "first_blood_poor"])
-	_expect(errs, _front_stems(third, 5) == want_third, "[(아) 둘째 줄] 3일차 앞 다섯 %s (기대 바탕 그대로 %s)" % [str(_front_stems(third, 5)), str(want_third)])
-	_expect(errs, _stems(third.data) == _stems(schedule.day_for(3).for_flags(PackedStringArray(later_flags))), "[(아) 둘째 줄] 3일차 줄이 for_flags만 거친 바탕과 다름")
-	# 셋째 줄: 9일차 — 제날 제자리(첫째)에 서고 꼬리표가 "돌려보냈던 손님"이다.
-	var ninth_flags := ["tale_later.first_blood_poor.9", "sparred_master", "sided_hatter", "dunned_master", "baker_helped"]
+	var rule_wait := (load(Session.ECONOMY_PATH) as EconomyRules).tale_decline_wait_days
+	var toma: TaleData = null
+	for tale in schedule.tales:
+		if String(tale.id) == "first_blood_poor":
+			toma = tale
+	if toma == null:
+		errs.append("[(아)] 이야기 first_blood_poor가 없다")
+		return
+	# 값은 이야기의 칸에서 읽는다. 본보기의 줄(5일차 둘째)은 뜸 3에 묶여 있어 그 값을 바꾸면 함께 고친다(결정 1290).
+	var back := toma.from_day + (toma.decline_wait_days if toma.decline_wait_days > 0 else rule_wait)
+	var waiting_flags := ["tale_later.first_blood_poor.%d" % back]
+	# 첫 줄: 2일차에 토마소를 돌려보낸 3일차 — 기다리는 토마소는 목록의 다섯째 자리에서도 빠지고 여섯째가 올라온다.
+	var third := _real_morning(3, waiting_flags)
+	var want_third := PackedStringArray(["first_blood_usurer", "close_baker", "throw_match", "feather_cut", "throw_bet"])
+	_expect(errs, _front_stems(third, 5) == want_third, "[(아) 첫 줄] 3일차 앞 다섯 %s (기대 %s)" % [str(_front_stems(third, 5)), str(want_third)])
+	_expect(errs, not _stems(third.data).has("first_blood_poor"), "[(아) 첫 줄] 3일차 줄에 기다리는 토마소가 있다 %s" % str(_stems(third.data)))
+	# 둘째 줄: 5일차(뜸 뒤) — 목록의 둘째 자리에 그대로 서고 꼬리표가 "돌려보냈던 손님"이며 돌려보내면 닫힌다.
+	var fifth := _real_morning(5, waiting_flags + ["sparred_master"])
+	var want_fifth := PackedStringArray(["court_beehive", "first_blood_poor", "rival_milliner", "throw_match", "first_blood"])
+	_expect(errs, back == 5 and _front_stems(fifth, 5) == want_fifth, "[(아) 둘째 줄] 5일차 앞 다섯 %s · 다시 올 날 %d (기대 %s · 5)" % [str(_front_stems(fifth, 5)), back, str(want_fifth)])
+	_meet(fifth, 1)
+	_expect(errs, fifth.current_commission().client_name == toma.commission.client_name and fifth.tale_tag() == DayState.TaleTag.PUT_OFF and fifth.tale_decline_back_day() == -1 and fifth.tale_returns_left() == 0, "[(아) 둘째 줄] 5일차 둘째의 꼬리표 %d · 다시 올 날 %d · 남은 횟수 %d (기대 PUT_OFF · −1 · 0 — 닫힌다)" % [fifth.tale_tag(), fifth.tale_decline_back_day(), fifth.tale_returns_left()])
+	# 셋째 줄: 토마소를 두 번 돌려보낸 9일차 — 첫 손님이 바뀐다(닫힌 토마소는 첫째 자리에서도 빠진다).
+	var ninth_flags := ["tale_closed.first_blood_poor", "sparred_master", "sided_hatter", "dunned_master", "baker_helped"]
 	var ninth := _real_morning(9, ninth_flags)
-	var want_ninth := PackedStringArray(["first_blood_poor", "legs_only", "throw_bet", "feather_cut", "first_blood"])
-	_expect(errs, _front_stems(ninth, 5) == want_ninth, "[(아) 셋째 줄] 9일차 앞 다섯 %s (기대 바탕 그대로 %s)" % [str(_front_stems(ninth, 5)), str(want_ninth)])
-	_expect(errs, ninth.tale_tag() == DayState.TaleTag.PUT_OFF and ninth.tale_decline_back_day() == 9 + wait, "[(아) 셋째 줄] 9일차 첫 손님의 꼬리표 %d · 다시 올 날 %d (기대 PUT_OFF · %d)" % [ninth.tale_tag(), ninth.tale_decline_back_day(), 9 + wait])
+	var want_ninth := PackedStringArray(["legs_only", "throw_bet", "feather_cut", "first_blood", "throw_match"])
+	_expect(errs, _front_stems(ninth, 5) == want_ninth, "[(아) 셋째 줄] 9일차 앞 다섯 %s (기대 %s)" % [str(_front_stems(ninth, 5)), str(want_ninth)])
+	_expect(errs, ninth.tale_tag() == DayState.TaleTag.NONE and not _stems(ninth.data).has("first_blood_poor"), "[(아) 셋째 줄] 9일차 첫 손님의 꼬리표 %d · 줄 %s (기대 없음 · 토마소 없음)" % [ninth.tale_tag(), str(_stems(ninth.data))])
 	# 제때의 6일차: 바탕 그대로.
 	var sixth := _real_morning(6, ["tomaso_helped", "sparred_master"])
 	var want_sixth := PackedStringArray(["pair_hatter", "dun_master", "washer_ledger", "throw_match", "first_blood"])
@@ -1397,19 +1641,32 @@ func t309_screens() -> String:
 	return _ok(errs)
 
 
-## 꼬리표 셋과 없음, TaleNote의 글 둘과 없음.
+## 꼬리표 셋과 없음, TaleNote의 글 넷과 없음.
 func _check_counter_tags(errs: Array[String]) -> void:
 	var wait := _rules().tale_decline_wait_days
-	# 첫날의 이야기: 꼬리표 없음, TaleNote는 있다. 되풀이 손님: 둘 다 없음.
+	# 첫날의 이야기: 꼬리표 없음, TaleNote는 있다(기본 이야기는 돌려보내면 닫힌다). 되풀이 손님: 둘 다 없음.
 	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)])
 	var day := _fresh(world)
 	_run_day(day)
 	day.next_day()
-	var counter := _check_counter(errs, "[첫날의 이야기]", day, "의뢰인A", Counter.TALE_NOTE % (2 + wait))
-	_expect(errs, day.tale_decline_back_day() == 2 + wait, "[첫날의 이야기] 다시 올 날 %d (기대 %d)" % [day.tale_decline_back_day(), 2 + wait])
+	var counter := _check_counter(errs, "[첫날의 이야기]", day, "의뢰인A", Counter.TALE_NOTE_CLOSE)
+	_expect(errs, day.tale_decline_back_day() == -1, "[첫날의 이야기] 다시 올 날 %d (기대 −1 — 닫힌다)" % day.tale_decline_back_day())
 	counter.free()
 	_meet(day, 1)
 	counter = _check_counter(errs, "[되풀이 손님]", day, day.current_commission().client_name, "")
+	counter.free()
+	# 더 찾아오는 이야기의 첫날: returns 1이면 "한 번 더", 2면 "앞으로 2번"(1주차에는 없다 — 칸이 허락하는 값의 글).
+	world = _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 1)])
+	day = _fresh(world)
+	_run_day(day)
+	day.next_day()
+	counter = _check_counter(errs, "[첫날 · returns 1]", day, "의뢰인A", Counter.TALE_NOTE_ONCE % (2 + wait))
+	counter.free()
+	world = _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 2)])
+	day = _fresh(world)
+	_run_day(day)
+	day.next_day()
+	counter = _check_counter(errs, "[첫날 · returns 2]", day, "의뢰인A", Counter.TALE_NOTE_MORE % [2 + wait, 2])
 	counter.free()
 	# 오늘 규칙이 끼운 손님: 다시 온 손님. 첫날(2일차)은 목록의 몫이라 규칙은 그다음 날부터 끼운다(결정 1223).
 	world = _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 0)])
@@ -1418,15 +1675,21 @@ func _check_counter_tags(errs: Array[String]) -> void:
 		_run_day(day)
 		day.next_day()
 	_expect(errs, _to_client(day, "의뢰인A"), "[다시 온 손님] 3일차 줄에 의뢰인A가 없다 %s" % str(_names(day.data)))
-	counter = _check_counter(errs, "[다시 온 손님]", day, "의뢰인A" + Counter.TALE_TAG_RETURNED, Counter.TALE_NOTE % (3 + wait))
+	counter = _check_counter(errs, "[다시 온 손님]", day, "의뢰인A" + Counter.TALE_TAG_RETURNED, Counter.TALE_NOTE_CLOSE)
 	counter.free()
-	# 돌려보냈던 손님: 목록의 제자리에 섰어도(9일차의 목록) 규칙이 끼운 자리에서도 붙는다.
+	# 돌려보냈던 손님: 목록의 제자리에 섰어도(9일차의 목록) 규칙이 끼운 자리에서도 붙는다. 한 번 더 오는 이야기는 "한 번 더", 마지막 차례는 닫힘의 글이다.
 	for home in [9, 0]:
-		world = _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], home)])
+		world = _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], home), 2)])
 		day = _fresh(world)
 		day.restore(_morning(9, ["tale_later.ta.9"]))
 		_expect(errs, _to_client(day, "의뢰인A"), "[돌려보냈던 손님 %d] 9일차 줄에 의뢰인A가 없다 %s" % [home, str(_names(day.data))])
-		counter = _check_counter(errs, "[돌려보냈던 손님 %d]" % home, day, "의뢰인A" + Counter.TALE_TAG_PUT_OFF, Counter.TALE_NOTE % (9 + wait))
+		counter = _check_counter(errs, "[돌려보냈던 손님 %d · returns 2]" % home, day, "의뢰인A" + Counter.TALE_TAG_PUT_OFF, Counter.TALE_NOTE_ONCE % (9 + wait))
+		counter.free()
+		world = _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], home), 1)])
+		day = _fresh(world)
+		day.restore(_morning(9, ["tale_later.ta.9"]))
+		_expect(errs, _to_client(day, "의뢰인A"), "[돌려보냈던 손님 %d · returns 1] 9일차 줄에 의뢰인A가 없다 %s" % [home, str(_names(day.data))])
+		counter = _check_counter(errs, "[돌려보냈던 손님 %d · returns 1]" % home, day, "의뢰인A" + Counter.TALE_TAG_PUT_OFF, Counter.TALE_NOTE_CLOSE)
 		counter.free()
 	# 마감 날: 꼬리표가 돌려보냈던 표시보다 앞서고, TaleNote는 끝이라고 말한다.
 	for flag_list in [[], ["tale_later.ta.4"]]:
@@ -1444,14 +1707,21 @@ func _check_counter_tags(errs: Array[String]) -> void:
 	_expect(errs, _to_client(day, "의뢰인A"), "[이미 한 이야기] 9일차 줄에 의뢰인A가 없다")
 	counter = _check_counter(errs, "[이미 한 이야기]", day, "의뢰인A", "")
 	counter.free()
-	# 실제 규칙과 일정: 2일차의 첫 손님(토마소)은 이야기라 TaleNote가 서고 글의 날은 규칙의 값에서 읽는다.
+	# 실제 규칙과 일정: 2일차의 첫 손님(토마소)은 이야기라 TaleNote가 서고 글의 날 · 횟수는 이야기의 칸에서 읽는다(결정 1290).
 	var real_wait := (load(Session.ECONOMY_PATH) as EconomyRules).tale_decline_wait_days
 	var real := _real_morning(2, [])
-	var is_tale := TaleLine.find((load(Session.SCHEDULE_PATH) as DaySchedule).tales, real.data.commissions[0]) != null
+	var real_tale := TaleLine.find((load(Session.SCHEDULE_PATH) as DaySchedule).tales, real.data.commissions[0])
 	counter = _spawn(Session.COUNTER_PATH, real)
 	var note := _label(counter, "TaleNote")
-	_expect(errs, is_tale, "[실제 2일차] 첫 손님이 이야기가 아니다")
-	_expect(errs, note != null and note.text == Counter.TALE_NOTE % (2 + real_wait), "[실제 2일차] TaleNote '%s' (기대 %d일차)" % [note.text if note != null else "없음", 2 + real_wait])
+	_expect(errs, real_tale != null, "[실제 2일차] 첫 손님이 이야기가 아니다")
+	if real_tale != null:
+		var real_back := 2 + (real_tale.decline_wait_days if real_tale.decline_wait_days > 0 else real_wait)
+		var want := Counter.TALE_NOTE_CLOSE
+		if real_tale.decline_returns == 1:
+			want = Counter.TALE_NOTE_ONCE % real_back
+		elif real_tale.decline_returns >= 2:
+			want = Counter.TALE_NOTE_MORE % [real_back, real_tale.decline_returns]
+		_expect(errs, note != null and note.text == want, "[실제 2일차] TaleNote '%s' (기대 '%s')" % [note.text if note != null else "없음", want])
 	counter.free()
 
 
@@ -1498,14 +1768,19 @@ func _check_note_boxes(errs: Array[String]) -> void:
 	_boxes_ok(errs, counter, "[DeclineNote 곁]")
 	counter.free()
 	# 세 자리 날(다시 온 손님과 마감 날).
-	var world := _world([_spec("ta", "의뢰인A", 2, 120, ["end_a"], 0)])
+	var world := _world([_ret(_spec("ta", "의뢰인A", 2, 120, ["end_a"], 0), 1)])
 	day = _fresh(world)
 	day.restore(_morning(110, []))
 	_expect(errs, _to_client(day, "의뢰인A"), "[세 자리 날] 줄에 의뢰인A가 없다")
 	counter = _spawn(Session.COUNTER_PATH, day)
 	_boxes_ok(errs, counter, "[세 자리 날 · 다시 온 손님]")
 	var note := _label(counter, "TaleNote")
-	_expect(errs, note != null and note.text == Counter.TALE_NOTE % 117, "[세 자리 날] TaleNote '%s' (기대 117일차)" % (note.text if note != null else "없음"))
+	_expect(errs, note != null and note.text == Counter.TALE_NOTE_ONCE % 117, "[세 자리 날] TaleNote '%s' (기대 117일차)" % (note.text if note != null else "없음"))
+	# 글 셋의 가장 긴 꼴(날 세 자리 · 횟수 두 자리)이 TaleNote의 상자 안에 한 줄이다.
+	if note != null:
+		var font_size := note.get_theme_font_size("font_size")
+		for text: String in [Counter.TALE_NOTE_CLOSE, Counter.TALE_NOTE_ONCE % 999, Counter.TALE_NOTE_MORE % [999, 99], Counter.TALE_NOTE_LAST]:
+			_expect(errs, _text_width(note, text, font_size) <= Counter.TALE_NOTE_RECT.size.x, "[세 자리 날] TaleNote 글 '%s'의 너비 %.0f가 상자 %.0f보다 넓다" % [text, _text_width(note, text, font_size), Counter.TALE_NOTE_RECT.size.x])
 	counter.free()
 	world = _world([_spec("ta", "의뢰인A", 2, 120, ["end_a"], 0)])
 	day = _fresh(world)
@@ -1518,7 +1793,8 @@ func _check_note_boxes(errs: Array[String]) -> void:
 
 ## 폐점의 ReturnLine: 수 · 자리 · 너비. 0이면 없다.
 func _check_closing_line(errs: Array[String]) -> void:
-	var world := _world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), _spec("tb", "의뢰인B", 2, 0, ["end_b"], 0)])
+	# ta는 돌려보내면 한 번 더 오고(returns 1) tb는 못 만난 채 남는다 — 둘 다 기다리니 2명. 돌려보내는 것은 A뿐이다(B는 목록에 없다).
+	var world := _world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 1), _spec("tb", "의뢰인B", 2, 0, ["end_b"], 0)])
 	var day := _fresh(world)
 	_run_day(day)
 	day.next_day()
@@ -1543,14 +1819,31 @@ func _check_closing_line(errs: Array[String]) -> void:
 	var missed := _label(closing, "MissedLine")
 	_expect(errs, missed == null or missed.text.begins_with("만나지 못한 손님"), "[폐점] MissedLine이 그대로가 아니다 '%s'" % (missed.text if missed != null else ""))
 	closing.free()
-	# 하나만 기다리면 1명. 한 명도 없으면 줄이 없다.
-	day = _fresh(_world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)]))
+	# 둘 다 기본 이야기면 닫힌 A는 세지 않고 못 만난 B만 1명이다(ReturnLine이 있다).
+	day = _fresh(_world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), _spec("tb", "의뢰인B", 2, 0, ["end_b"], 0)]))
+	_run_day(day)
+	day.next_day()
+	_run_day(day, ["의뢰인A", "의뢰인B"])
+	_expect(errs, int(day.closing_summary().get("tales_waiting", 0)) == 1 and day.flags.has("tale_closed.ta"), "[폐점 둘 다 기본] tales_waiting %s · flags %s (기대 1 · tale_closed.ta)" % [str(day.closing_summary().get("tales_waiting")), str(day.flags)])
+	closing = _spawn(Session.CLOSING_PATH, day)
+	line = _label(closing, "ReturnLine")
+	_expect(errs, line != null and line.text == Closing.RETURN_LINE % 1, "[폐점 둘 다 기본] ReturnLine '%s' (기대 '%s')" % [line.text if line != null else "없음", Closing.RETURN_LINE % 1])
+	closing.free()
+	# 하나만 기다리면 1명. 돌려보낸 기본 이야기뿐이면 0명이고 한 명도 없으면 줄이 없다.
+	day = _fresh(_world([_ret(_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2), 1)]))
 	_run_day(day)
 	day.next_day()
 	_run_day(day, ["의뢰인A"])
 	closing = _spawn(Session.CLOSING_PATH, day)
 	line = _label(closing, "ReturnLine")
 	_expect(errs, line != null and line.text == Closing.RETURN_LINE % 1, "[폐점 1명] ReturnLine '%s'" % (line.text if line != null else "없음"))
+	closing.free()
+	day = _fresh(_world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)]))
+	_run_day(day)
+	day.next_day()
+	_run_day(day, ["의뢰인A"])
+	closing = _spawn(Session.CLOSING_PATH, day)
+	_expect(errs, int(day.closing_summary().get("tales_waiting", -1)) == 0 and _label(closing, "ReturnLine") == null, "[폐점 돌려보낸 뒤 0명] 기본 이야기를 돌려보냈는데 ReturnLine이 있거나 tales_waiting가 0이 아니다")
 	closing.free()
 	day = _fresh(_world([_spec("ta", "의뢰인A", 2, 0, ["end_a"], 2)]))
 	_run_day(day)
