@@ -13,6 +13,8 @@ const END_FAILED := "failed"
 const END_DECLINED := "declined"
 ## TaleLine.CLOSED_PREFIX와 같은 글(두 스크립트가 서로를 부르지 않게 따로 둔다).
 const TALE_CLOSED_PREFIX := "tale_closed."
+## 첫머리의 글 판을 본 표시(계획 065a 결정 1602).
+const PROLOGUE_FLAG := "story.prologue"
 const NONE := "none"
 const OPEN := "open"
 const DONE := "done"
