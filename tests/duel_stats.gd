@@ -16,7 +16,7 @@ extends SceneTree
 ## 길(route): --route=hold,late,tight,close,inout 같은 설정을 길마다 한 번씩 돈다(받아치는 조준 안쪽 고리, 안 주면 옛 줄 그대로). 첫 토큰이 바탕이다. hold 정석 / late 물러서 늦게 돌아옴 / tight 물러서 바짝 돌아옴 / close 밀착에 붙어 있기 / inout 들락날락. 준 줄에는 ",route=.."가 붙고 "dist," 줄(late·tight는 "retreat," 줄도)이 서며, 토큰이 둘 이상이면 "versus," 줄이 바탕 대비를 낸다(계획 R06a 결정 1341~1347 · 1356).
 ## 흔들림(step-jitter): --step-jitter=<초> late·tight가 돌아오는 W의 시각에 여섯 칸 차례(난수 아님)로 더하는 어긋남. --retreat-on=all|pattern 물러설 공격(pattern은 걸음 있는 길·큰 공격만). --inout=E,L 들락날락의 들어감·나옴 게이지(기본 0.2,0.8).
 ## 져 주기(throw): --throw=ready|<초> 풀린 뒤에는 막지도 물러서지도 않고 타격 0.25초 앞에 가운데 중단을 눌러 공격 중에 맞는 봇. ready는 의뢰 게이지의 pending이 0이 된 뒤, 숫자는 그 초 뒤(결정 1345). 준 줄에는 ",throw=.."가 붙고 "throw," 줄이 선다.
-## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1383).
+## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
 ## 줄: "stat,<상대>,<9칸|가로만>,<counter>,..." 하나가 설정 하나. 판정이 아니라 견줄 수다(통과 기준은 줄이 다 나오는 것뿐).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -35,7 +35,7 @@ const ROUTE_TOKENS := ["hold", "late", "tight", "close", "inout"]
 const TIGHT_LEAD := 0.05
 const STEP_CYCLE := [-1.0, 0.2, -0.6, 1.0, -0.2, 0.6]
 const THROW_LEAD := 0.25
-## 무장 해제 봇이 읽는 여유의 바닥(계획 R04 결정 1390 — DisarmCondition.min_margin의 기본과 같다).
+## 무장 해제 봇이 읽는 여유의 바닥(계획 R04 결정 1470 — DisarmCondition.min_margin의 기본과 같다).
 const DISARM_FLOOR := 0.5
 ## "우세"(빠름)와 "안전 우세"(덜 맞음)의 문턱. 도구는 표시만 하고 고칠지는 판이 정한다(결정 1347 · 1356, 임시).
 const DOMINANT_LENGTH := 0.80
@@ -86,7 +86,7 @@ var _throw_cond: ThrowUndetectedCondition = null
 ## 계획 061 D1: 제한 시간만 바꾼 규칙의 사본(안 주면 null — 판은 load 그대로)과 받은 글자(꼬리표에 그대로 얹는다).
 var _limit_rules: DuelRules = null
 var _limit_text := ""
-## 무장 해제 의뢰의 판 합(계획 R04 결정 1383). 설정마다 비운다. 빈 채로면 "disarm," 줄이 서지 않는다.
+## 무장 해제 의뢰의 판 합(계획 R04 결정 1463). 설정마다 비운다. 빈 채로면 "disarm," 줄이 서지 않는다.
 var _dis: Dictionary = {}
 ## 이번 판의 풀림 상태(_play가 판마다 새로 만든다)와 설정 하나의 판별 합계(설정마다 비운다).
 var _throw_state: Dictionary = {}
@@ -640,7 +640,7 @@ func _print_hold(name: String, kind: String, opening: String, miss: float, tag: 
 		name, kind, opening, tag, miss, _scores.size(), _hold_reached, _hold_time_sum / maxf(float(_hold_reached), 1.0), _hold_early_sum / n])
 
 
-# ================================================================ 계획 R04: 무장 해제 (결정 1383)
+# ================================================================ 계획 R04: 무장 해제 (결정 1463)
 
 ## 받아치는 조준 토큰 셋. disarm 읽는 손(열린 패리이고 손까지 여유가 바닥 이상일 때만 손) / disarm_naive 모든 열린 패리에 손 /
 ## disarm_low 읽는 손 + 패리가 아닌 빈틈은 가운데 하단(다리 덤을 쌓는 손).

@@ -1,6 +1,6 @@
 class_name DisarmCondition
 extends CommissionCondition
-## 무장 해제: 받아넘긴 틈(열린 패리)의 첫 공격이 칼 든 손에 닿으면 칼을 쳐낸 것이다(계획 R04 결정 1370~1376).
+## 무장 해제: 받아넘긴 틈(열린 패리)의 첫 공격이 칼 든 손에 닿으면 칼을 쳐낸 것이다(계획 R04 결정 1450~1456).
 ## 상태 없음: 모든 셈은 record의 이벤트에서 `chances()` 하나로 한다. 효과 칸(leg_bonus 등)은 ev.get으로만 읽는다(T205).
 
 const OUT_DISARM := &"disarm"
@@ -14,7 +14,7 @@ const MARGIN_EPS := 0.0001
 
 ## 이 수만큼 칼을 쳐내면 판이 끝난다.
 @export var disarms_needed := 1
-## 받아넘긴 틈에서 손 예비를 뺀 여유가 이 아래면 늘 기회가 아니다(결정 1390).
+## 받아넘긴 틈에서 손 예비를 뺀 여유가 이 아래면 늘 기회가 아니다(결정 1470).
 @export var min_margin := 0.5
 ## 출혈(유효타) 하나마다 깎는 점수. 판은 이어진다.
 @export var hit_penalty := 40
@@ -84,14 +84,14 @@ func live_meter(record: DuelRecord) -> Dictionary:
 	}
 
 
-## 판이 끝난 뒤에는 결과 화면에 귀띔이 남지 않게 비운다. 무너진 상대를 치면 출혈이다(결정 1392).
+## 판이 끝난 뒤에는 결과 화면에 귀띔이 남지 않게 비운다. 무너진 상대를 치면 출혈이다(결정 1472).
 func stagger_hint(record: DuelRecord) -> String:
 	if record.ended:
 		return ""
 	return stagger_text
 
 
-## 기회인 받아넘긴 틈 동안의 귀띔. 받아넘긴 공격의 종류와 간격(이미 본 것)으로만 서고 닿을지는 말하지 않는다(결정 1377).
+## 기회인 받아넘긴 틈 동안의 귀띔. 받아넘긴 공격의 종류와 간격(이미 본 것)으로만 서고 닿을지는 말하지 않는다(결정 1457).
 func opening_hint(record: DuelRecord, hand_windup: float) -> String:
 	if record.ended or hint == "":
 		return ""
@@ -111,7 +111,7 @@ func opening_hint(record: DuelRecord, hand_windup: float) -> String:
 	return hint
 
 
-## 방금 판정된 공격(기록의 마지막 ATTACK)이 끝내지 않는 무장 해제이면 받아넘김 자리에 띄울 글(결정 1381).
+## 방금 판정된 공격(기록의 마지막 ATTACK)이 끝내지 않는 무장 해제이면 받아넘김 자리에 띄울 글(결정 1461).
 func attack_note(record: DuelRecord) -> String:
 	var evs: Array[Dictionary] = record.events
 	var last := -1
@@ -141,7 +141,7 @@ func end_moment(record: DuelRecord) -> StringName:
 
 ## 받아넘긴 틈마다 하나: {t, attack, recovery, distance, outcome, margin(손을 쳤을 때만, 아니면 -1), leg_bonus,
 ## result(첫 공격의 AttackResult, 판정이 없으면 -1), ev_index(그 ATTACK의 record.events 자리, 없으면 -1)}.
-## 합이 늘 받아넘긴 틈의 수다(결정 1375).
+## 합이 늘 받아넘긴 틈의 수다(결정 1455).
 func chances(record: DuelRecord) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var evs: Array[Dictionary] = record.events

@@ -1,5 +1,5 @@
 extends RefCounted
-## T335~T338: 무장 해제(계획 R04, 결정 1370~1393) — 조건의 셈 / 실제 코어 / 의뢰 데이터 / 화면 · 소리.
+## T335~T338: 무장 해제(계획 R04, 결정 1450~1473) — 조건의 셈 / 실제 코어 / 의뢰 데이터 / 화면 · 소리.
 ## T335는 손으로 만든 기록(손 예비 0.70을 ATTACK_START의 judge_time − t로 적는다), T336은 core_tests의 상대 사본으로 봇을 돌리는 코어,
 ## T338은 결투 씬을 물리 없이 세우고 advance · _update_views로 걷는다(실제 시간에 기대지 않는다). 로드한 자원은 고치지 않는다.
 
@@ -381,7 +381,7 @@ func t336_core() -> String:
 		if chance["outcome"] == DisarmCondition.OUT_DISARM:
 			done4 += 1
 	_expect(errs, done4 == 2, "[④] 무장 해제 %d번 (기대 2)" % done4)
-	# ⑤ 같은 판을 조건 없이 돌린 기록이 둘째 무장 해제의 ATTACK까지 종류 · 열쇠 · 시각이 같다(결정 1371).
+	# ⑤ 같은 판을 조건 없이 돌린 기록이 둘째 무장 해제의 ATTACK까지 종류 · 열쇠 · 시각이 같다(결정 1451).
 	var upto := -1
 	for chance in cond4.chances(core4.record):
 		if chance["outcome"] == DisarmCondition.OUT_DISARM:
@@ -422,14 +422,14 @@ func t337_data() -> String:
 	_expect(errs, c.dialogue.length() <= 280, "[①] 사연이 %d자" % c.dialogue.length())
 	_expect(errs, c.dialogue.split("\n", false).size() == 2, "[①] 사연의 문단이 %d (기대 둘)" % c.dialogue.split("\n", false).size())
 	_expect(errs, c.sets_flags.is_empty() and c.requires_flags.is_empty() and c.excluded_flags.is_empty() and c.partner == null, "[①] 플래그 · 짝이 있다")
-	# 하루 목록 · 이야기에 없다(결정 1386).
+	# 하루 목록 · 이야기에 없다(결정 1466).
 	for dir_path in ["res://data/days", "res://data/tales"]:
 		for file in DirAccess.get_files_at(dir_path):
 			var text := FileAccess.get_file_as_string(dir_path.path_join(file.trim_suffix(".remap")))
 			_expect(errs, not text.contains("sister_sword"), "[②] %s/%s가 sister_sword를 가리킨다" % [dir_path, file])
 	var schedule := FileAccess.get_file_as_string("res://data/day_schedule.tres")
 	_expect(errs, not schedule.contains("sister_sword"), "[②] day_schedule.tres가 sister_sword를 가리킨다")
-	# ③ 모든 DisarmCondition 의뢰: 손이 있는 상대(결정 1379)와 1단의 기회인 받아넘김.
+	# ③ 모든 DisarmCondition 의뢰: 손이 있는 상대(결정 1459)와 1단의 기회인 받아넘김.
 	var all: Array[Commission] = CommissionLibrary.load_all(COMMISSION_DIR)
 	all.append_array(CommissionLibrary.load_all(VARIANT_DIR))
 	var weapon := load(WEAPON_PATH) as WeaponData

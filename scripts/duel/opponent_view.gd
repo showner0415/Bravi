@@ -121,7 +121,7 @@ var _touched_until := -INF
 var _deflect_text := ""
 var _deflect_until := -INF
 var _dodge_until := -INF
-## 칼을 쳐낸 끝의 모습(계획 R04 결정 1378·1393): 깃발이 선 동안 update_view가 매 장 기본 팔 · 칼 숨김 · 빈 손 포즈를 지킨다(팔 그림 묶음이 칼을 그리므로 한 번 숨기면 다음 장에 돌아온다).
+## 칼을 쳐낸 끝의 모습(계획 R04 결정 1458·1473): 깃발이 선 동안 update_view가 매 장 기본 팔 · 칼 숨김 · 빈 손 포즈를 지킨다(팔 그림 묶음이 칼을 그리므로 한 번 숨기면 다음 장에 돌아온다).
 const DISARM_FLY_TIME := 0.5
 const DISARM_FLY_OFFSET := Vector2(110.0, -190.0)
 const DISARM_SPIN_TURNS := 1.5
@@ -592,7 +592,7 @@ static func stagger_hint_of(core: DuelCore) -> String:
 	return ""
 
 
-## 조건이 낸 글을 받아넘김 자리에 잠깐 띄운다(계획 R04 결정 1381). "속았다" · "맞받았다"와 같은 자리 · 같은 꼴이다.
+## 조건이 낸 글을 받아넘김 자리에 잠깐 띄운다(계획 R04 결정 1461). "속았다" · "맞받았다"와 같은 자리 · 같은 꼴이다.
 func show_note(text: String) -> void:
 	if text == "":
 		return
@@ -600,7 +600,7 @@ func show_note(text: String) -> void:
 	_deflect_until = _clock + DEFLECT_TEXT_TIME
 
 
-## 칼을 쳐낸 끝의 모습을 시작한다(계획 R04 결정 1378). 칼 노드의 지금 자리에서 같은 그림이 날아간다. 깃발은 setup()이 지운다.
+## 칼을 쳐낸 끝의 모습을 시작한다(계획 R04 결정 1458). 칼 노드의 지금 자리에서 같은 그림이 날아간다. 깃발은 setup()이 지운다.
 func start_disarm() -> void:
 	_clear_flying_sword()
 	_disarmed = true
@@ -992,7 +992,7 @@ static func recovery_hint_of(core: DuelCore) -> String:
 		var tail := "(머리 말고)" if open.size() == 1 and core.covered_dirs.has(0) and core.covered_dirs.has(2) \
 				and not core.head_open_at(core.time) else ""
 		return "송곳 — 빈 줄: %s%s" % [" · ".join(open), tail]
-	# 조건의 귀띔(계획 R04 결정 1377). 의뢰 없는 판 · 다른 조건은 빈 글이라 지금과 같다.
+	# 조건의 귀띔(계획 R04 결정 1457). 의뢰 없는 판 · 다른 조건은 빈 글이라 지금과 같다.
 	var hand_windup := -1.0
 	for condition in core.conditions:
 		if condition != null:

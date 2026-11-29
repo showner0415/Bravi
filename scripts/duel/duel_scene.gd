@@ -482,7 +482,7 @@ func _on_core_event(ev: Dictionary) -> void:
 		_show_end_moment(ev)
 
 
-## 조건이 방금 판정된 내 공격에 낼 글을 받아넘김 자리에 세운다(계획 R04 결정 1381). 조건에 없으면 아무것도 하지 않는다.
+## 조건이 방금 판정된 내 공격에 낼 글을 받아넘김 자리에 세운다(계획 R04 결정 1461). 조건에 없으면 아무것도 하지 않는다.
 func _show_attack_note() -> void:
 	for condition in core.conditions:
 		if condition != null:
@@ -492,7 +492,7 @@ func _show_attack_note() -> void:
 				return
 
 
-## 조건이 판의 끝에 이름을 붙였으면(칼을 쳐냄) 칼이 날아가게 하고, 엔진의 걸음이면 멈칫 · 소리도 낸다(계획 R04 결정 1380~1382).
+## 조건이 판의 끝에 이름을 붙였으면(칼을 쳐냄) 칼이 날아가게 하고, 엔진의 걸음이면 멈칫 · 소리도 낸다(계획 R04 결정 1460~1462).
 ## 앞의 스침 멈칫(80·100)이 이미 섰으면 늘리기만 한다.
 func _show_end_moment(ev: Dictionary) -> void:
 	var moment: StringName = &""

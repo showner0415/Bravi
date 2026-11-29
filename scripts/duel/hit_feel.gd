@@ -14,7 +14,7 @@ const DIVE_WHIFF := &"dive_whiff"
 const GRAZE_DEALT := &"graze_dealt"
 const HIT_TAKEN := &"hit_taken"
 const GRAZE_TAKEN := &"graze_taken"
-## 칼을 쳐내 판을 끝내는 순간(계획 R04 결정 1380). 이벤트에서 고르지 않고 duel_scene이 조건의 end_moment로 건다.
+## 칼을 쳐내 판을 끝내는 순간(계획 R04 결정 1460). 이벤트에서 고르지 않고 duel_scene이 조건의 end_moment로 건다.
 const DISARM := &"disarm"
 
 ## 멈칫(ms, 계획 H03 결정 944). 스침 넣음은 칸 수로 갈린다(stop_msec). PARRY_MID는 표에 없어 0이다.
