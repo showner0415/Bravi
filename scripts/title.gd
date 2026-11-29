@@ -98,6 +98,8 @@ func _build_continue() -> void:
 	var info_text := SAVE_INFO % [saved.money, saved.owned.size()]
 	if saved.has_reputation():
 		info_text += SAVE_INFO_REPUTATION % [saved.reputation_stars(), saved.reputation_rules.max_stars()]
+	if saved.story_on():
+		info_text += StoryText.title_name(saved.flags, saved.schedule.chapters)
 	var info := Ui.add_label(self, info_text, 18, Ui.DIM)
 	info.name = "SaveInfo"
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

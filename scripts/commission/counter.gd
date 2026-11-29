@@ -186,8 +186,13 @@ func _build(commission: Commission) -> void:
 
 	# 말풍선: 사연 전문, 조건, 상대, 보수.
 	var bubble := Ui.add_panel(self, Rect2(410, 70, 830, 440), 12)
-	Ui.add_panel_head(bubble, commission.client_name + _tale_tag_text())
-	var dialogue := Ui.add_wrapped(bubble, commission.dialogue, 20)
+	var head_text := commission.client_name + _tale_tag_text()
+	var dialogue_text := commission.dialogue
+	if day.story_on():
+		head_text = commission.client_name + _story_tag_text() + _tale_tag_text() + _story_retry_tag()
+		dialogue_text = day.current_dialogue()
+	Ui.add_panel_head(bubble, head_text)
+	var dialogue := Ui.add_wrapped(bubble, dialogue_text, 20)
 	dialogue.name = "Dialogue"
 	Ui.add_wrapped(bubble, "\n".join(commission.describe()), 18, Ui.ACCENT)
 	# 견본처럼 조건은 사연 바로 아래에, 소문·흥정·상대·보수는 패널 바닥에 붙는다.
@@ -263,6 +268,8 @@ func _build(commission: Commission) -> void:
 	var quit_note := Ui.add_label(self, QUIT_NOTE % resume_day if resume_day > 0 else QUIT_NOTE_PLAIN, 14, Ui.ON_WOOD)
 	quit_note.name = "QuitNote"
 	quit_note.position = Vector2(40, 694)
+	if day.story_on():
+		_add_prologue()
 
 	# 버튼은 의뢰인이 다 들어오기를 기다리지 않는다. 다만 열린 뒤 Ui.ARRIVAL_GUARD_MSEC 동안은 누름을 삼킨다(_input).
 	# 어떤 버튼에도 포커스를 두지 않는다(정산에서 넘어온 Space가 사연을 읽기도 전에 대신 고르지 않게).
@@ -278,6 +285,39 @@ func _tale_tag_text() -> String:
 		DayState.TaleTag.RETURNED:
 			return TALE_TAG_RETURNED
 	return ""
+
+
+## 장의 열쇠 손님의 꼬리표 " · 이야기 N장"(결정 1604). 곁 이야기 · 장 밖 손님은 빈 글.
+func _story_tag_text() -> String:
+	var info := day.current_chapter_info()
+	if info.is_empty() or not bool(info["is_key"]):
+		return ""
+	return StoryText.chapter_tag(int(info["index"]))
+
+
+## 5장 꼴에서 지고 다시 청한 첫날의 꼬리.
+func _story_retry_tag() -> String:
+	var info := day.current_chapter_info()
+	if info.is_empty() or not bool(info["is_key"]) or not bool(info["retry_today"]):
+		return ""
+	return StoryText.RETRY_TAG
+
+
+## 첫머리의 글 판(결정 1602). 글이 비면(이미 봤거나 첫 카운터가 아님) 서지 않는다. 간판 줄은 1일차의 판에만 붙는다.
+func _add_prologue() -> void:
+	var text := day.prologue_text()
+	if text == "":
+		return
+	var sign_text := ""
+	if day.day_number == 1:
+		sign_text = (day.schedule.chapters[0] as StoryChapter).prologue_sign
+	var panel := ProloguePanel.open(self, text, sign_text)
+	panel.dismissed.connect(_on_prologue_dismissed)
+
+
+func _on_prologue_dismissed() -> void:
+	if day != null:
+		day.mark_prologue_seen()
 
 
 ## 돌려보내기 아래의 한 줄: 닫힘 / 다시 올 날(한 번 더 · 앞으로 n번) / 마감 날의 끝(마감의 글이 이긴다). 아직 안 한 이야기가 아니면 노드를 만들지 않는다.

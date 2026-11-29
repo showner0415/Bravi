@@ -26,6 +26,9 @@ const FRONT_RECT := Rect2(868, 622, 380, 76)
 const SIDE_RECT := Rect2(636, 638, 220, 46)
 const SAVED_NOTE_RECT := Rect2(656, 592, 592, 24)
 const BOOK_RECT := Rect2(280, 84, 720, 500)
+## 장이 켜지고 카드가 설 때의 장부 판 · 이야기 카드의 자리(계획 065a 결정 1605). 크기는 그대로 두고 왼쪽으로 옮긴다.
+const BOOK_RECT_STORY := Rect2(32, 84, 720, 500)
+const STORY_RECT := Rect2(768, 84, 480, 500)
 const SHOP_RECT := Rect2(32, 84, 1216, 500)
 ## 간격 10 · 버튼 48은 한 물건 한 줄이라 여섯째까지 판에 들게 맞춘 값이다(결정 1268, R03c 결정 1245를 되돌렸다).
 const SHOP_SEPARATION := 10
@@ -145,7 +148,13 @@ func _name_panel(column: Control, panel_name: String) -> void:
 
 
 func _build_book(summary: Dictionary) -> void:
-	var book := Ui.add_panel(_result_page, BOOK_RECT, 6)
+	var card := {}
+	var book_rect := BOOK_RECT
+	if day.story_on():
+		card = StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, summary)
+		if not card.is_empty():
+			book_rect = BOOK_RECT_STORY
+	var book := Ui.add_panel(_result_page, book_rect, 6)
 	_name_panel(book, "BookPanel")
 	Ui.add_label(book, "오늘의 의뢰", 20, Ui.DIM)
 	if day.results.is_empty():
@@ -189,6 +198,31 @@ func _build_book(summary: Dictionary) -> void:
 	Ui.add_ledger_row(book, "Profit", "오늘의 손익", profit_value, 34, true,
 		Color.WHITE if shown_profit >= 0 else Ui.ACCENT, true)
 	Ui.add_ledger_row(book, "Money", "소지금", "%d → %d" % [summary["money_start"], summary["money_after"]], 24)
+	if not card.is_empty():
+		_build_story_card(card)
+
+
+## 이야기 카드(결정 1605): 칸 여섯 가운데 선 것만, 앞 장의 끝 → 머리 → 형편 → 사건 글 → 진행의 차례로 세운다.
+func _build_story_card(card: Dictionary) -> void:
+	var panel := Ui.add_panel(_result_page, STORY_RECT, 10)
+	_name_panel(panel, "StoryPanel")
+	var rows := [
+		["prior_head", "StoryPriorHead", 18, Ui.DIM, false],
+		["prior", "StoryPrior", 18, Color.WHITE, true],
+		["head", "StoryHead", 20, Ui.DIM, false],
+		["mood", "StoryMood", 18, Ui.DIM, true],
+		["body", "StoryBody", 18, Color.WHITE, true],
+		["progress", "StoryProgress", 18, Ui.ACCENT, true],
+	]
+	for row: Array in rows:
+		if not card.has(row[0]) or str(card[row[0]]) == "":
+			continue
+		var label: Label
+		if bool(row[4]):
+			label = Ui.add_wrapped(panel, str(card[row[0]]), int(row[2]), row[3])
+		else:
+			label = Ui.add_label(panel, str(card[row[0]]), int(row[2]), row[3])
+		label.name = str(row[1])
 
 
 ## saved_day는 GameSession.saved_day다(마지막 쓰기가 실패했으면 0). 테스트가 직접 넣는다.

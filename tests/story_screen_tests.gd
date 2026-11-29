@@ -1,11 +1,12 @@
 extends RefCounted
-## T240~: 이야기의 화면(계획 065a). T240은 StoryText의 순수 함수, T241은 시험용 글을 얹은 일정의 DayState 읽기(화면 0줄).
+## T240~: 이야기의 화면(계획 065a). T240은 StoryText의 순수 함수, T241은 시험용 글을 얹은 일정의 DayState 읽기(화면 0줄), T242는 씬을 붙여 본 노드.
 ## 글은 tests/story_fixture.gd의 with_texts가 채운 자리표시 글이다. 기대 글이 비어 있으면 빈 글끼리 견주어 늘 통과하므로 먼저 비지 않음을 단언한다.
 
 const Text := preload("res://scripts/story/story_text.gd")
 const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
 const Session := preload("res://scripts/game_session.gd")
+const Closing := preload("res://scripts/economy/closing.gd")
 
 ## 장 문턱 표(story_tests의 TEST_THRESHOLDS와 같은 값 — 서로 읽지 않는다).
 const SCREEN_THRESHOLDS := {
@@ -39,6 +40,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T240", "name": "StoryText 순수 함수: 사연 끼우기 · 꼬리표 · 지금 장 · 처음 화면의 이름 · 폐점 카드의 칸 여섯(끝 + 열림 · 기다림 셋 · 진행 둘)", "fn": t240_story_text},
 		{"id": "T241", "name": "하루의 읽기(DayState): 글 판 · 이어 하는 글 · 갈래 문단 · 꼬리표의 첫날 · 하루의 기록 둘 — 장이 꺼지면 그대로", "fn": t241_day_reads},
+		{"id": "T242", "name": "화면의 노드: 카운터의 글 판 · 꼬리표 · 끼운 사연, 폐점의 이야기 카드와 옮긴 장부 판, 처음 화면의 장 이름 — 장이 꺼지면 그대로", "fn": t242_screen_nodes},
 	]
 
 
@@ -406,3 +408,144 @@ func _branch_morning(sched: DaySchedule, extra: Array) -> DayState:
 	var morning := _new_day(sched)
 	morning.restore(_json_morning(day))
 	return morning
+
+
+# ================================================================ T242
+
+func _spawn(path: String, key: String, day: DayState) -> Node:
+	var screen: Node = (load(path) as PackedScene).instantiate()
+	screen.set(key, day)
+	_tree.root.add_child(screen)
+	return screen
+
+
+func _node(screen: Node, node_name: String) -> Control:
+	return screen.find_child(node_name, true, false) as Control
+
+
+func _text_of(screen: Node, node_name: String) -> String:
+	var label := _node(screen, node_name) as Label
+	return label.text if label != null else "(없음 %s)" % node_name
+
+
+## 말풍선의 머리 글(PanelHead의 첫 글).
+func _head_of(screen: Node) -> String:
+	var head := _node(screen, "PanelHead")
+	if head == null or head.get_child_count() == 0:
+		return "(머리 없음)"
+	return (head.get_child(0) as Label).text
+
+
+func t242_screen_nodes() -> String:
+	var errs: Array[String] = []
+	var sched := _texted(SCREEN_THRESHOLDS)
+	var c1 := sched.chapters[0] as StoryChapter
+
+	# 카운터: 새 가게 1일차의 글 판
+	_expect(errs, c1.prologue_text != "" and c1.prologue_sign != "" and c1.prologue_resume_text != "", "[카운터] 기대 글이 비었다")
+	var fresh := _new_day(sched)
+	var screen := _spawn(Session.COUNTER_PATH, "day", fresh)
+	for node_name in ["ProloguePanel", "PrologueText", "PrologueSign", "ScabbardSlot", "PrologueGo"]:
+		_expect(errs, _node(screen, node_name) != null, "[카운터] %s가 없다" % node_name)
+	_expect(errs, _text_of(screen, "PrologueText") == c1.prologue_text, "[카운터] 글 판의 글이 첫 장의 prologue_text가 아니다")
+	_expect(errs, _text_of(screen, "PrologueSign") == c1.prologue_sign, "[카운터] 간판 줄이 다르다")
+	var go := _node(screen, "PrologueGo") as Button
+	_expect(errs, go != null and screen.get_viewport().gui_get_focus_owner() == go, "[카운터] 포커스가 PrologueGo에 없다")
+	_expect(errs, _node(screen, "Proceed") != null, "[카운터] 판 아래의 Proceed가 없다")
+	if go != null:
+		go.pressed.emit()
+	_expect(errs, _node(screen, "ProloguePanel") == null and _node(screen, "PrologueGo") == null, "[카운터] 누른 뒤 판이 남았다")
+	_expect(errs, fresh.flags.has(Line.PROLOGUE_FLAG) and _node(screen, "Proceed") != null, "[카운터] 누른 뒤 표시 · Proceed")
+	screen.free()
+	# 본 뒤 다시 열면 판이 없다
+	var again := _spawn(Session.COUNTER_PATH, "day", fresh)
+	_expect(errs, _node(again, "ProloguePanel") == null, "[카운터] 본 뒤 다시 서면 안 된다")
+	again.free()
+
+	# 이어 하던 가게: 이어 하는 글 · 간판 줄 없음
+	var resume_day := _day_at(sched, 9, 20, _flags([]))
+	var resume := _spawn(Session.COUNTER_PATH, "day", resume_day)
+	_expect(errs, _text_of(resume, "PrologueText") == c1.prologue_resume_text and _node(resume, "PrologueSign") == null, "[카운터] 9일차 글 판")
+	resume.free()
+
+	# 열쇠 첫날: 꼬리표와 끼운 사연
+	var morning := _branch_morning(sched, ["br_hand"])
+	morning.mark_prologue_seen()
+	_expect(errs, _go_to(morning, "의뢰인 1"), "[카운터] 열쇠 손님이 줄에 없다")
+	var key_screen := _spawn(Session.COUNTER_PATH, "day", morning)
+	_expect(errs, _head_of(key_screen).begins_with("의뢰인 1" + Text.chapter_tag(0)), "[카운터] 열쇠의 머리 %s" % _head_of(key_screen))
+	_expect(errs, _text_of(key_screen, "Dialogue") == morning.current_dialogue() and morning.current_dialogue() != morning.current_commission().dialogue, "[카운터] 열쇠의 사연이 끼운 글이 아니다")
+	key_screen.free()
+
+	# 곁 이야기의 첫날: 장의 꼬리표도 다시 온 손님도 없다
+	var mini := _mini(SCREEN_THRESHOLDS)
+	var side_day := _day_at(mini, 11, 20, _flags([_done("ch1", 5, "kept", 3), Line.open_flag("ch2", 9, "base"), "tale_later.key2.11", Line.PROLOGUE_FLAG]))
+	_expect(errs, _go_to(side_day, "곁 손님 2"), "[카운터] 곁 이야기가 줄에 없다")
+	var side_screen := _spawn(Session.COUNTER_PATH, "day", side_day)
+	_expect(errs, _head_of(side_screen) == "곁 손님 2", "[카운터] 곁 이야기의 머리 %s" % _head_of(side_screen))
+	side_screen.free()
+
+	# 다시 청한 첫날의 꼬리
+	var retry_sched := _texted(SCREEN_THRESHOLDS)
+	_lose(retry_sched, "key5")
+	var seeded := Line.with_tally(_flags([_done("ch1", 5, "kept", 3), _done("ch2", 7, "kept", 5), _done("ch3", 9, "kept", 7), _done("ch4", 11, "kept", 9), Line.open_flag("ch5", 21, "base"), Line.PROLOGUE_FLAG]), 10)
+	var first_try := _day_at(retry_sched, 21, 32, seeded)
+	_go_to(first_try, "의뢰인 5")
+	_play(first_try)
+	var second_try := _day_at(retry_sched, 24, 32, first_try.flags)
+	_expect(errs, _go_to(second_try, "의뢰인 5"), "[카운터] 다시 청한 열쇠가 줄에 없다")
+	var retry_screen := _spawn(Session.COUNTER_PATH, "day", second_try)
+	_expect(errs, _head_of(retry_screen).contains(Text.chapter_tag(4)) and _head_of(retry_screen).ends_with(Text.RETRY_TAG), "[카운터] 다시 청한 머리 %s" % _head_of(retry_screen))
+	retry_screen.free()
+
+	# 장이 꺼진 카운터: 글 판 없음, 머리 · 사연은 지금 그대로
+	var off_day := _new_day(_base())
+	var off := _spawn(Session.COUNTER_PATH, "day", off_day)
+	_expect(errs, off.find_children("Prologue*", "Node", true, false).is_empty(), "[카운터] 장이 꺼졌는데 Prologue 노드가 있다")
+	_expect(errs, _head_of(off) == off_day.current_commission().client_name and _text_of(off, "Dialogue") == off_day.current_commission().dialogue, "[카운터] 꺼진 카운터의 머리 · 사연")
+	off.free()
+
+	# 폐점: 켜지면 카드와 옮긴 장부 판
+	var seeded1 := Line.with_tally(_flags([Line.open_flag("ch1", 21, "base")]), 3)
+	var easy := _texted(EASY_THRESHOLDS)
+	var both_day := _day_at(easy, 21, 24, seeded1)
+	_play(both_day)
+	var both_summary := both_day.closing_summary()
+	var card := Text.closing_card(both_day.flags, easy.chapters, both_day.day_number, both_day.reputation, both_summary)
+	_expect(errs, card.has("prior_head") and card.has("head") and card.has("body"), "[폐점] 기대 카드가 비었다 %s" % str(card.keys()))
+	var closing := _spawn(Session.CLOSING_PATH, "day", both_day)
+	var book := _node(closing, "BookPanel")
+	_expect(errs, _node(closing, "StoryPanel") != null and book != null and book.position == Closing.BOOK_RECT_STORY.position and book.size == Closing.BOOK_RECT_STORY.size, "[폐점] 켜진 폐점의 장부 판 · StoryPanel")
+	for pair in [["StoryPriorHead", "prior_head"], ["StoryPrior", "prior"], ["StoryHead", "head"], ["StoryMood", "mood"], ["StoryBody", "body"], ["StoryProgress", "progress"]]:
+		if card.has(pair[1]):
+			_expect(errs, _text_of(closing, pair[0]) == str(card[pair[1]]), "[폐점] %s의 글이 카드와 다르다" % pair[0])
+		else:
+			_expect(errs, _node(closing, pair[0]) == null, "[폐점] 카드에 없는 칸 %s가 섰다" % pair[0])
+	closing.free()
+	# 앞 장이 끝나지 않은 날: 숫자 줄이 선다
+	var quiet_day := _day_at(sched, 20, 24, Line.with_tally(_flags([]), 0))
+	_play(quiet_day)
+	var quiet_card := Text.closing_card(quiet_day.flags, sched.chapters, quiet_day.day_number, quiet_day.reputation, quiet_day.closing_summary())
+	var quiet := _spawn(Session.CLOSING_PATH, "day", quiet_day)
+	_expect(errs, quiet_card.has("progress") and _text_of(quiet, "StoryProgress") == str(quiet_card["progress"]), "[폐점] 1장 전의 숫자 줄")
+	quiet.free()
+
+	# 폐점: 꺼지면 카드가 없고 장부 판은 그 자리
+	var off_closing_day := _new_day(_base())
+	_decline_all(off_closing_day)
+	var off_closing := _spawn(Session.CLOSING_PATH, "day", off_closing_day)
+	var off_book := _node(off_closing, "BookPanel")
+	_expect(errs, _node(off_closing, "StoryPanel") == null and off_book != null and off_book.position == Closing.BOOK_RECT.position, "[폐점] 꺼진 폐점에 카드 · 옮김")
+	off_closing.free()
+
+	# 처음 화면: 켜진 저장의 줄 끝에 장 이름
+	var saved := _day_at(sched, 21, 24, seeded1)
+	var title := _spawn(Session.TITLE_PATH, "saved", saved)
+	var name_tail := Text.title_name(saved.flags, sched.chapters)
+	_expect(errs, name_tail != "" and _text_of(title, "SaveInfo").ends_with(name_tail), "[처음 화면] 줄 끝이 장 이름이 아니다 %s" % _text_of(title, "SaveInfo"))
+	title.free()
+	var off_saved := _day_at(_base(), 5, 20, _flags([]))
+	var off_title := _spawn(Session.TITLE_PATH, "saved", off_saved)
+	_expect(errs, not _text_of(off_title, "SaveInfo").contains("이야기"), "[처음 화면] 꺼진 저장의 줄에 이야기가 있다 %s" % _text_of(off_title, "SaveInfo"))
+	off_title.free()
+	return "OK" if errs.is_empty() else " / ".join(errs)
