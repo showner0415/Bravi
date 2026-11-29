@@ -801,7 +801,9 @@ func _check_week2_graze(errs: Array[String], schedule: DaySchedule) -> void:
 				for condition in c.conditions:
 					if condition is TargetPartCondition and (condition as TargetPartCondition).graze_penalty > 0 and not days_with.has(n):
 						days_with.append(n)
-		var want: Array[int] = [8, 10] if flags.has("washer_done") else [8]
+		var want: Array[int] = [8]
+		if flags.has("washer_done"):
+			want.append(10)
 		_expect(errs, days_with == want, "[⑤] 플래그 %s의 기준 다섯 안에 스침도 보는 의뢰가 서는 날 %s (기대 %s)" % [str(flags), str(days_with), str(want)])
 
 
