@@ -129,7 +129,8 @@ func _commission(letter: String) -> Commission:
 func _test_schedule() -> DaySchedule:
 	var real := _real_schedule()
 	var days: Array[DayData] = []
-	days.append_array(real.days)
+	# 실제 일정이 2주차로 늘어도(059) 이 시험용 일정은 날 열넷이어야 한다: 1주차의 하루와 이야기만 싣는다.
+	days.append_array(real.days.slice(0, 7))
 	for perm: String in PERMUTATIONS:
 		var items: Array[Commission] = []
 		for letter in perm:
@@ -140,7 +141,11 @@ func _test_schedule() -> DaySchedule:
 		days.append(day)
 	var schedule := DaySchedule.new()
 	schedule.days = days
-	schedule.tales = real.tales.duplicate()
+	var tales: Array[TaleData] = []
+	for tale in real.tales:
+		if tale.from_day <= 7:
+			tales.append(tale)
+	schedule.tales = tales
 	schedule.loop_from = 8
 	return schedule
 
@@ -456,14 +461,14 @@ func _check_flags_survive(errs: Array[String], schedule: DaySchedule, rules: Eco
 	_expect(errs, _stems(next.data) == _stems(schedule.days[13]), "[⑤] 14일차 아침의 줄 %s" % str(_stems(next.data)))
 
 
-## ⑥ 같은 DayState에 loop_from = 1인 사본 일정을 주면 8일차가 첫째 하루다.
+## ⑥ 같은 DayState에 loop_from = 1인 사본 일정을 주면 끝(14일차) 뒤가 첫째 하루로 돌아간다. 8일차는 날 열넷의 제자리다.
 func _check_back_to_one(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
 	var copy := _schedule_of(schedule.days.duplicate(), 1)
 	copy.tales = schedule.tales.duplicate()
 	var day := _state(schedule, rules)
 	day.schedule = copy
 	day.restore(_morning(8, []))
-	_expect(errs, _stems(day.data) == _stems(schedule.days[0]), "[⑥] loop_from 1의 8일차 줄 %s (기대 첫째 하루 %s)" % [str(_stems(day.data)), str(_stems(schedule.days[0]))])
+	_expect(errs, _stems(day.data) == _stems(schedule.days[7]), "[⑥] loop_from 1의 8일차 줄 %s (기대 8번째 하루 %s)" % [str(_stems(day.data)), str(_stems(schedule.days[7]))])
 	day.restore(_morning(15, []))
 	_expect(errs, _stems(day.data) == _stems(schedule.days[0]), "[⑥] loop_from 1의 15일차 줄이 첫째 하루가 아님 %s" % str(_stems(day.data)))
 
