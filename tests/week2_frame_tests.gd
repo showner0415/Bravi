@@ -4,6 +4,7 @@ extends RefCounted
 ## 줄의 같음은 파일 이름 배열로 견준다(for_flags가 거르면 새 객체다). 걷기는 손님을 모두 맡아 정산한다: 이야기의 표시는 못 만난 표시 하나만 쓴다.
 
 const Session := preload("res://scripts/game_session.gd")
+const Title := preload("res://scripts/title.gd")
 
 const COMMISSION_DIR := "res://data/commissions/"
 const VARIANT_DIR := "res://data/commissions/variants/"
