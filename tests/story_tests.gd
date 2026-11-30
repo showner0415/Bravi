@@ -726,6 +726,7 @@ func t235_day_state() -> String:
 
 const LONG_ID := 24
 const NEW_TALE_TEXT := 40
+const FLAG_BUDGET_MARGIN := 64
 
 
 ## 최악 예산의 무리(결정 1573). chapter_marks는 장의 표시 다섯. 실제 일정에서 센 것 + 새 이야기 열 × 둘 · 장 표시 · story. 넷 · oath_bent.
@@ -792,8 +793,9 @@ func t236_flag_budget() -> String:
 		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
 		marks.append("story.done.%s.9999.declined.9999" % id)
 	var group := _budget_group(schedule, marks)
-	# 이야기마다 표시 둘(tale_later · tale_missed): 실제 이야기 23(계획 066이 열쇠 하나를 더함) × 2 + 의뢰 표시 9 + 새 이야기 20 + 장 표시 5 + 이야기 표시 5 = 85. 064 결정 1573의 83은 이야기 22일 때의 셈이다.
-	_expect(errs, group.size() <= 85, "[예산] 최악 무리가 85를 넘는다(%d)" % group.size())
+	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 5 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①(256개)이, 257째의 버림은 ③이 지킨다(계획 068 1729).
+	var budget_ceiling: int = DayState.FLAG_READ_LIMIT - FLAG_BUDGET_MARGIN
+	_expect(errs, group.size() <= budget_ceiling, "[예산] 최악 무리가 천장 %d를 넘는다(%d)" % [budget_ceiling, group.size()])
 	for flag in group:
 		_expect(errs, flag.length() <= DayState.FLAG_TEXT_LIMIT, "[예산] 표시 %s가 %d자" % [flag, flag.length()])
 	var full := _padded(group, DayState.FLAG_READ_LIMIT)

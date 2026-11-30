@@ -16,7 +16,7 @@ const PORTRAITS := {
 	"return_hatter.tres": "beatrice.png", "return_baker.tres": "guglielmo.png", "washer_hand.tres": "nella.png",
 	"proxy_challenge.tres": "serafina.png",
 	"swarm_customs.tres": "cecilia.png", "customs_boots.tres": "cornelia.png", "dance_beat.tres": "orsola.png", "bet_falls.tres": "gasparo.png", "noble_ledger.tres": "leandro.png", "spice_armband.tres": "silvio.png", "boar_drive.tres": "matteo.png", "sister_sword.tres": "ines.png",
-	"sheath_adele.tres": "adele.png",
+	"sheath_adele.tres": "adele.png", "hearing_anselmo.tres": "anselmo.png", "market_silvio.tres": "silvio.png",
 }
 ## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
 const NO_PORTRAIT: Array[String] = []

@@ -222,8 +222,8 @@ func t136_sixth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BEATRICE_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["after_baker.tres", "pair_baker.tres", "rival_milliner.tres"]:
-		errs.append("베아트리체를 거는 의뢰 %s (기대 after_baker.tres · pair_baker.tres · rival_milliner.tres, 계획 048)" % str(users))
+	if users != ["market_silvio.tres", "after_baker.tres", "pair_baker.tres", "rival_milliner.tres"]:
+		errs.append("베아트리체를 거는 의뢰 %s (기대 market_silvio.tres · after_baker.tres · pair_baker.tres · rival_milliner.tres, 계획 048 · 068)" % str(users))
 	return _ok(errs)
 
 
