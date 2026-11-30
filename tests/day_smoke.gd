@@ -1170,14 +1170,14 @@ class Driver extends Node:
 	# ------------------------------------------------------------ 이야기 다리: 장이 열리는 폐점과 다음 아침(계획 066 1631)
 
 	const STORY_PATH := "user://bravi_smoke_story.json"
-	## 장마다의 열쇠 의뢰(1장 → 2장). 다리는 장을 차례로 두 번 돈다(계획 068 1731).
-	const STORY_KEY_PATHS: Array[String] = ["res://data/commissions/story/sheath_adele.tres", "res://data/commissions/story/hearing_anselmo.tres"]
+	## 장마다의 열쇠 의뢰(1 · 2 · 3장). 다리는 장을 차례로 세 번 돈다(계획 068 1731 · 068b 1821).
+	const STORY_KEY_PATHS: Array[String] = ["res://data/commissions/story/sheath_adele.tres", "res://data/commissions/story/hearing_anselmo.tres", "res://data/commissions/story/ledger_serafina.tres"]
 
 	var _st_path := ""
 	## 지금 도는 이야기 다리의 장 자리(0 = 1장, 1 = 2장).
 	var _st_chapter := 0
 
-	## 장 자리의 아침(1장 4일차 · 2장 8일차: 평판 40)의 임시 저장을 심고 이어 하기 길로 들어선다. 저장을 짓는 함수는 저장 도구(tests/story_save_main.gd)와 같다.
+	## 장 자리의 아침(1장 4일차 · 2장 8일차 · 3장 10일차: 평판 40)의 임시 저장을 심고 이어 하기 길로 들어선다. 저장을 짓는 함수는 저장 도구(tests/story_save_main.gd)와 같다.
 	func _plan_story(session: Node) -> void:
 		if _schedule == null or _schedule.chapters.size() <= _st_chapter:
 			_fail("이야기 다리: 실제 일정에 %d번째 장이 없음" % (_st_chapter + 1))
@@ -1292,8 +1292,8 @@ class Driver extends Node:
 					_fail("이야기 다리: 임시 저장이 지워지지 않았거나 실제 저장 파일이 바뀜")
 					return
 				print("DAY SMOKE 이야기 저장(%d장 다리): 임시 저장을 지움, 실제 저장 파일 그대로" % (_st_chapter + 1))
-				if _st_chapter == 0:
-					_st_chapter = 1
+				if _st_chapter < 2:
+					_st_chapter += 1
 					_plan_story(session)
 					return
 				_succeed()

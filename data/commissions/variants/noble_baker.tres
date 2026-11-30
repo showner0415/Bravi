@@ -34,3 +34,4 @@ fail_line = "다리는 멀쩡하다더군. 오늘도 빵 냄새가 창으로 들
 partial_line = "다리 말고도 여기저기 베었다지. 시끄러워질 일을 만들었으니 그만큼 덜어 내겠네."
 haggle_agree_line = "얼마든 좋네. 대신 다리일세, 다리."
 haggle_refuse_line = "돈이 아까워서가 아니라 자네 말투가 거슬려서일세. 처음 값으로 하지."
+success_flags = PackedStringArray("story.oath_bent")

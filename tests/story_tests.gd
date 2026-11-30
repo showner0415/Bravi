@@ -288,15 +288,19 @@ func t233_resources() -> String:
 			_check_sample(errs, again, "왕복")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(out_path))
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
-	_expect(errs, schedule != null and schedule.chapters.size() == 2 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing", "[실제] 일정의 chapters가 실제 장 둘(sheath · hearing)이 아니다")
+	_expect(errs, schedule != null and schedule.chapters.size() == 3 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger", "[실제] 일정의 chapters가 실제 장 셋(sheath · hearing · ledger)이 아니다")
 	if schedule != null:
-		# 장의 이야기 셋: 열쇠 둘(대기 0)과 곁 하나(대기는 장의 값이라 0이 아니어도 된다)
-		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing"}
+		# 장의 이야기 다섯: 열쇠 셋(대기 0)과 곁 둘(대기는 장의 값이라 0이 아니어도 된다)
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger"}
+		var side_ids := ["market_silvio", "amends_leandro"]
 		for tale in schedule.tales:
 			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
-			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if tale.id == &"market_silvio" else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio 셋)" % String(tale.id))
+			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro 다섯)" % String(tale.id))
+	# 궂은일 둘(noble_baker · noble_ledger)만 해냄에 story.oath_bent를 적고 나머지는 비어 있다(계획 068b 1820)
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
-		_expect(errs, commission.success_flags.is_empty(), "[실제] 의뢰 %s의 success_flags가 비어 있지 않다" % commission.client_name)
+		var file := commission.resource_path.get_file()
+		var want_flags := PackedStringArray(["story.oath_bent"]) if file == "noble_baker.tres" or file == "noble_ledger.tres" else PackedStringArray()
+		_expect(errs, commission.success_flags == want_flags, "[실제] 의뢰 %s(%s)의 success_flags가 기대와 다르다 %s" % [commission.client_name, file, str(commission.success_flags)])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

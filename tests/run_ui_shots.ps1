@@ -7,7 +7,8 @@
 # Plan 065a added ten story shots (appended at the end of the list): counter-story-prologue, -resume, -key, -putoff, -side, title-story, closing-story-progress, -wait, -open, -end (98 shots in all). Plan 066 added ten real chapter-1 shots: counter-ch1-prologue, -resume, -key-long, -key-other, closing-ch1-progress, -open, -kept, -failed, -declined, title-ch1 (108 shots in all).
 # Plan 068 added eight real chapter-2 shots: counter-ch2-key, counter-ch2-side, closing-ch2-progress, -open, -kept, -failed, -declined, title-ch2 (116 shots in all).
 # Plan 069 added one practice-screen shot: select-bastiano (117 shots in all).
-# Judges the run: exit code 0, one "UI SHOTS OK 117" line, no ERROR lines, 117 "size," lines all equal to the
+# Plan 068b added nine real chapter-3 shots: counter-ch3-key, -bent, -side, closing-ch3-progress, -open, -kept, -failed, -declined, title-ch3 (126 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 126" line, no ERROR lines, 126 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Plan 062: the shot waits for tweens and the client's place (a "settle,<shot>,timeout" line fails the run), and two fit judgments run:
@@ -72,7 +73,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 117
+$count = 126
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -211,7 +212,8 @@ foreach ($r03d in $r03dShots) {
 # Plan 065a / 066: in the ten new story shots and the ten real chapter-1 shots (counter-ch1-*, closing-ch1-*, title-ch1) no worn-edge cut may touch a label or button (ProloguePanel and StoryPanel are big panels that can wear).
 $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story-key', 'counter-story-putoff', 'counter-story-side', 'title-story', 'closing-story-progress', 'closing-story-wait', 'closing-story-open', 'closing-story-end',
 	'counter-ch1-prologue', 'counter-ch1-resume', 'counter-ch1-key-long', 'counter-ch1-key-other', 'closing-ch1-progress', 'closing-ch1-open', 'closing-ch1-kept', 'closing-ch1-failed', 'closing-ch1-declined', 'title-ch1',
-	'counter-ch2-key', 'counter-ch2-side', 'closing-ch2-progress', 'closing-ch2-open', 'closing-ch2-kept', 'closing-ch2-failed', 'closing-ch2-declined', 'title-ch2')
+	'counter-ch2-key', 'counter-ch2-side', 'closing-ch2-progress', 'closing-ch2-open', 'closing-ch2-kept', 'closing-ch2-failed', 'closing-ch2-declined', 'title-ch2',
+	'counter-ch3-key', 'counter-ch3-bent', 'counter-ch3-side', 'closing-ch3-progress', 'closing-ch3-open', 'closing-ch3-kept', 'closing-ch3-failed', 'closing-ch3-declined', 'title-ch3')
 foreach ($storyShot in $storyShots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$storyShot," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$storyShot lines $($hit.Count), not 1"; continue }
@@ -281,6 +283,8 @@ if (-not $Resolution) {
 		'title-ch1' = 'title'
 		'closing-ch2-progress' = 'closing'; 'closing-ch2-open' = 'closing'; 'closing-ch2-kept' = 'closing'; 'closing-ch2-failed' = 'closing'; 'closing-ch2-declined' = 'closing'
 		'title-ch2' = 'title'
+		'closing-ch3-progress' = 'closing'; 'closing-ch3-open' = 'closing'; 'closing-ch3-kept' = 'closing'; 'closing-ch3-failed' = 'closing'; 'closing-ch3-declined' = 'closing'
+		'title-ch3' = 'title'
 	}
 	if ($storyFit.Count -ne $storyKinds.Count) { $reasons += "storyfit lines $($storyFit.Count), not $($storyKinds.Count)" }
 	foreach ($storyShot in ($storyKinds.Keys | Sort-Object)) {
