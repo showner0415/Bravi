@@ -13,7 +13,7 @@ script = ExtResource("3_first_blood")
 [resource]
 script = ExtResource("1_commission")
 client_name = "품팔이 토마소"
-dialogue = "바르톨로 나리가 석 달 치 품삯을 떼먹고는, 달라고 하니 저를 도둑이라 불렀습니다. 가진 건 이게 전부입니다만… 피 한 방울만 보게 해 주십시오. 얼굴은 건드리지 마시고요. 저까지 잡혀갑니다.
+dialogue = "바르톨로 나리가 석 달 치 품삯을 떼먹고는, 달라고 하니 저를 도둑이라 불렀습니다. 가진 건 이게 전부입니다만… 피 한 방울만 보게 해 주십시오. 얼굴은 건드리지 마시고요. 저까지 잡혀갑니다. 공격이 막히면 성을 못 이기고 크게 휘두르시는 분입니다.
 그 댁에서 일하며 봤는데, 나리는 베고 나면 한참 허우적댑니다."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")

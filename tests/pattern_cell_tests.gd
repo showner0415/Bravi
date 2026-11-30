@@ -393,7 +393,8 @@ func _day_run(opp: OpponentData, seconds: float) -> DuelCore:
 func t91_day_patterns() -> String:
 	var errs: Array[String] = []
 	# 1. 데이터: 단발 셋 + 패턴 둘, 바르톨로는 이어 베기·브루노는 휩쓸기, 높이와 변주, 확률 0.8.
-	for row: Array in [[DAY_PATHS[0], false], [DAY_PATHS[1], true]]:
+	# 행: [경로, 휩쓸기인가, 공격 수, 단발 수]. 브루노는 큰 베기가 가방에 한 장 더(계획 R05b).
+	for row: Array in [[DAY_PATHS[0], false, 5, 3], [DAY_PATHS[1], true, 6, 4]]:
 		var opp := load(row[0]) as OpponentData
 		var label: String = String(row[0]).get_file()
 		var singles := 0
@@ -407,7 +408,7 @@ func t91_day_patterns() -> String:
 			else:
 				patterns += 1
 				sweeps += 1 if atk.sweep else 0
-		if opp.attacks.size() != 5 or singles != 3 or patterns != 2 or sweeps != (2 if row[1] else 0):
+		if opp.attacks.size() != int(row[2]) or singles != int(row[3]) or patterns != 2 or sweeps != (2 if row[1] else 0):
 			errs.append("%s: 공격 %d · 단발 %d · 패턴 %d · 휩쓸기 %d" % [label, opp.attacks.size(), singles, patterns, sweeps])
 		if not DuelHud.uses_heights(opp) or variants < 1:
 			errs.append("%s: 높이 %s · 변주 %d" % [label, str(DuelHud.uses_heights(opp)), variants])
@@ -425,7 +426,7 @@ func t91_day_patterns() -> String:
 			lorenzo_patterns += 1
 		if atk.dive:
 			lorenzo_dives += 1
-	if lorenzo.attacks.size() != 4 or lorenzo_singles != 3 or lorenzo_patterns != 0 or lorenzo_dives != 1:
+	if lorenzo.attacks.size() != 5 or lorenzo_singles != 4 or lorenzo_patterns != 0 or lorenzo_dives != 1:
 		errs.append("opponent_03.tres: 공격 %d · 단발 %d · 패턴 %d · 뛰어들기 %d" % [lorenzo.attacks.size(), lorenzo_singles, lorenzo_patterns, lorenzo_dives])
 	if not DuelHud.uses_heights(lorenzo):
 		errs.append("opponent_03.tres: 높이를 쓰지 않음")

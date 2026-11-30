@@ -43,7 +43,7 @@ const THREE_LAYER_START: Array[String] = ["012", "210", "120"]
 const THREE_LAYER_BENT: Array[String] = ["012", "210", "120", "021", "201", "102"]
 const FOUR_LAYER_BASE: Array[String] = ["120", "021", "201", "102", "0121", "2101", "1012", "1210"]
 ## 가방의 장 수(결정 614): 1·2단 5 · 3·4단 6 · 5·6단 7.
-const BAG_SIZES: Array[int] = [4, 4, 5, 5, 6, 6]
+const BAG_SIZES: Array[int] = [5, 5, 6, 6, 7, 7]
 ## 화면과 고리의 자리(duel_scene가 anchor를 (너비 0.5, 높이 0.62)에 둔다). 조준칸은 화면을 3x3으로 가른다.
 const SCREEN := Vector2(1280.0, 720.0)
 const ANCHOR_RATIO := 0.62
@@ -317,8 +317,8 @@ func _seeded() -> RandomNumberGenerator:
 
 ## 1단: 공격 둘(찌르기 + 층층 찌르기). 찌르기는 로렌초의 것과 판정 값과 높이가 같고(가중치만 2 — 판이 길어 V2 뒤에 3에서 내렸다, 결정 622), 층층은 고유·가중치 2·큰 공격.
 func _check_first_tier(errs: Array[String], serafina: OpponentData, lorenzo: OpponentData, bartolo: OpponentData) -> void:
-	if serafina.attacks.size() != 2:
-		errs.append("1단의 공격 %d개 (기대 2)" % serafina.attacks.size())
+	if serafina.attacks.size() != 3:
+		errs.append("1단의 공격 %d개 (기대 3: 찌르기 · 층층 찌르기 · 큰 베기)" % serafina.attacks.size())
 		return
 	var thrust := _find_named(serafina.attacks, "찌르기")
 	var stair := _find_named(serafina.attacks, STYLE_NAME)
@@ -341,10 +341,9 @@ func _check_first_tier(errs: Array[String], serafina: OpponentData, lorenzo: Opp
 		for i in serafina.tiers.size():
 			if serafina.tiers[i].from_day != STAIR_FROM_DAYS[i]:
 				errs.append("%d단의 from_day %d (기대 %d)" % [i + 2, serafina.tiers[i].from_day, STAIR_FROM_DAYS[i]])
-	# 첫 버릇은 바르톨로의 공통 버릇과 같고 둘째는 제 버릇이다(계획 R05a).
-	if serafina.habits.size() != 2 or bartolo.habits.is_empty() or serafina.habits[0].trigger != bartolo.habits[0].trigger \
-			or serafina.habits[0].count != bartolo.habits[0].count or serafina.habits[0].response.attack_name != bartolo.habits[0].response.attack_name:
-		errs.append("버릇 %d개 (기대 둘: 공통 + 제 것, 바르톨로 %d개)" % [serafina.habits.size(), bartolo.habits.size()])
+	# 버릇은 제 것 하나뿐이다(공통 버릇은 걷혔다 — 계획 R05b).
+	if serafina.habits.size() != 1 or serafina.habits[0].trigger != HabitData.Trigger.WHIFFED:
+		errs.append("버릇 %d개 (기대 하나: 제 것 — 헛치게 함)" % serafina.habits.size())
 
 
 ## 1~4단에는 가운데가 아닌 타격이 하나도 없고(뿌리·걸음·변주·버릇의 반응까지), 5·6단에서 가운데가 아닌 것은 찌르고 베기의 둘째 타격뿐이다(결정 612).

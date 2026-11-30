@@ -32,8 +32,8 @@ const TIME_TOL := 0.04
 ## 기본 셋(결정 705). 결정 709의 값 고침(찌르기의 가중치 3 → 2, 좌우 베기의 빈틈 0.55 → 0.75)이 옮길 수 있다.
 const THRUST_WEIGHT := 3.0
 const CUT_RECOVERY := 0.55
-## 가방(결정 707): 찌르기 + 좌우 베기 둘 + 치고 빠지기 + 3단의 겹찌르기 + 5단의 찌르고 베기. 위 가중치를 옮기면 함께 옮긴다.
-const BAG_SIZES: Array[int] = [7, 7, 8, 8, 9, 9]
+## 가방(결정 707 · R05b): 찌르기 + 좌우 베기 둘 + 치고 빠지기 + 큰 베기 + 3단의 겹찌르기 + 5단의 찌르고 베기. 위 가중치를 옮기면 함께 옮긴다.
+const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11]
 ## 길 끝의 빈틈: 빠지는 길 1.3(결정 709 ②가 1.5로 옮길 수 있다 — 이 상수 하나), 서는 길 0.55.
 const WITHDRAW_RECOVERY := 1.3
 const STAND_RECOVERY := 0.55
@@ -60,12 +60,12 @@ const TIER_ROUTES := [
 	["한 번 찍기", "반대로 찍기", "두 번 찍기", "서서 받기", "세 번 찍기", "네 번 찍기"],
 ]
 const TIER_NAMES := [
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "큰 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "큰 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "큰 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "큰 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기", "큰 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기", "큰 베기"],
 ]
 
 var _tree: SceneTree
@@ -268,8 +268,8 @@ func t141_seventh_opponent() -> String:
 
 ## 1단: 공격 넷(찌르기 · 좌우 베기 · 치고 빠지기). 방향 · 예비는 바르톨로와 같고 높이는 가운데 줄이다(결정 705). 가중치와 베기의 빈틈은 위 상수다.
 func _check_basics(errs: Array[String], gul: OpponentData, bartolo: OpponentData) -> void:
-	if gul.attacks.size() != 4:
-		errs.append("1단의 공격 %d개 (기대 4)" % gul.attacks.size())
+	if gul.attacks.size() != 5:
+		errs.append("1단의 공격 %d개 (기대 5: 찌르기 · 좌우 베기 · 치고 빠지기 · 큰 베기)" % gul.attacks.size())
 		return
 	for attack_name: String in BASIC_DIRECTIONS:
 		var mine: AttackData = _f._find_named(gul.attacks, attack_name)
@@ -296,10 +296,9 @@ func _check_basics(errs: Array[String], gul: OpponentData, bartolo: OpponentData
 		for i in gul.tiers.size():
 			if gul.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 from_day %d (기대 %d)" % [i + 2, gul.tiers[i].from_day, FROM_DAYS[i]])
-	# 첫 버릇은 바르톨로의 공통 버릇과 같고 둘째는 제 버릇이다(계획 R05a).
-	if gul.habits.size() != 2 or bartolo.habits.is_empty() or gul.habits[0].trigger != bartolo.habits[0].trigger \
-			or gul.habits[0].count != bartolo.habits[0].count or gul.habits[0].response.attack_name != bartolo.habits[0].response.attack_name:
-		errs.append("버릇 %d개 (기대 둘: 공통 + 제 것, 바르톨로 %d개)" % [gul.habits.size(), bartolo.habits.size()])
+	# 버릇은 제 것 하나뿐이다(공통 버릇은 걷혔다 — 계획 R05b).
+	if gul.habits.size() != 1 or gul.habits[0].trigger != HabitData.Trigger.CLOSE_TELLS:
+		errs.append("버릇 %d개 (기대 하나: 제 것 — 붙어 있음)" % gul.habits.size())
 
 
 ## 단마다: 공격 이름의 목록, 고유 공격 하나, 길의 열쇠(표와 같은 길 · 같은 간격 · 같은 빠짐), 3 · 5단의 뿌리 · 겹찌르기와 찌르고 베기, 고유 색 하나.

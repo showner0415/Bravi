@@ -108,7 +108,7 @@ func t93_third_opponent() -> String:
 		errs.append("이름 '%s'" % lorenzo.display_name)
 	if lorenzo.art.resource_path != LORENZO_ART_PATH:
 		errs.append("그림 데이터 %s" % lorenzo.art.resource_path)
-	_compare(bartolo, lorenzo, "opponent", errs, FREE_FIELDS + ["attacks"] + SWORD_FIELDS)
+	_compare(bartolo, lorenzo, "opponent", errs, FREE_FIELDS + ["attacks", "habits"] + SWORD_FIELDS)
 	_check_art(lorenzo.art, errs)
 	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
 	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
@@ -213,8 +213,8 @@ func t94_dive() -> String:
 	var bartolo := load(BARTOLO_PATH) as OpponentData
 	var bruno := load(BRUNO_PATH) as OpponentData
 	var lorenzo := load(LORENZO_PATH) as OpponentData
-	if lorenzo == null or lorenzo.attacks.size() != 4:
-		return "로렌초의 공격이 넷이 아님"
+	if lorenzo == null or lorenzo.attacks.size() != 5:
+		return "로렌초의 공격이 다섯(단발 셋 · 뛰어들기 · 큰 베기)이 아님"
 	# 1. 공격 목록: 단발 셋은 바르톨로와 판정이 같고 높이만 다르다. 넷째가 뛰어들기다.
 	var heights := [[0, 1, 2], [1], [1]]
 	for i in 3:
@@ -226,7 +226,10 @@ func t94_dive() -> String:
 			errs.append("공격 %d(%s)가 바르톨로의 %s와 판정이 다름" % [i + 1, mine.attack_name, his.attack_name])
 		if str(mine.heights) != str(heights[i]):
 			errs.append("공격 %d의 높이 %s (기대 %s)" % [i + 1, str(mine.heights), str(heights[i])])
-	var dive := lorenzo.attacks[3]
+	# 큰 베기는 단발들의 끝 · 뛰어들기 앞에 선다(T81의 "단발은 패턴 앞" — 계획 R05b).
+	if not lorenzo.attacks[3].needs_raised_guard:
+		errs.append("넷째 공격이 큰 베기가 아님")
+	var dive := lorenzo.attacks[4]
 	if not dive.dive or not dive.chain.is_empty() or dive.needs_raised_guard or dive.is_big or dive.direction != DT.Direction.CENTER \
 			or not is_equal_approx(dive.tell_time, 1.2) or not is_equal_approx(dive.recovery_time, 1.6) or not is_equal_approx(dive.weight, 3.0) \
 			or dive.tell_time < 0.75 or str(dive.heights) != str([1, 2]):

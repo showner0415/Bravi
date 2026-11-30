@@ -288,8 +288,10 @@ func t81_trial() -> String:
 				else:
 					patterns.append(trial.attacks[i])
 		var singles := trial.attacks.size() - patterns.size() - dives
-		if singles != 3:
-			errs.append("%s: 단발 %d개 (기대 3)" % [label, singles])
+		# 브루노 · 로렌초는 큰 베기가 단발 하나 더(패턴 · 뛰어들기 앞 — 계획 R05b).
+		var want_singles := 3 if trial_path == BARTOLO_PATH else 4
+		if singles != want_singles:
+			errs.append("%s: 단발 %d개 (기대 %d)" % [label, singles, want_singles])
 		if patterns.is_empty() and dives == 0:
 			errs.append("%s: 패턴도 뛰어들기도 없음" % label)
 		for root in patterns:

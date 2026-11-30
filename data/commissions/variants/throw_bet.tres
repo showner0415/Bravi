@@ -13,7 +13,7 @@ script = ExtResource("3_throw")
 [resource]
 script = ExtResource("1_commission")
 client_name = "노름꾼 가스파로"
-dialogue = "긴말 안 하겠소. 이 결투에 바르톨로 쪽으로 크게 걸었소. 당신이 져 주면 되는 일이오. 짜고 친 티가 나면 판돈이 통째로 날아가니, 금방 쓰러지거나 가만히 서서 맞지는 마시오.
+dialogue = "긴말 안 하겠소. 이 결투에 바르톨로 쪽으로 크게 걸었소. 당신이 져 주면 되는 일이오. 짜고 친 티가 나면 판돈이 통째로 날아가니, 금방 쓰러지거나 가만히 서서 맞지는 마시오. 그자는 공격이 막히면 성질을 못 이기고 크게 휘두른다 하오.
 그자는 베고 나면 허우적대니 받아칠 틈은 있을 거요. 몇 번은 막고 받아쳐 주시오. 다만 이겨 버리면 우리 둘 다 끝이오."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
