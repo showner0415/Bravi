@@ -1759,6 +1759,10 @@ func _chain_root(opp: OpponentData) -> AttackData:
 
 
 func _big_attack(opp: OpponentData) -> AttackData:
+	# 큰 베기가 가방으로 간 상대(계획 R05c)는 attacks에서 찾는다.
+	for atk in opp.attacks:
+		if atk.is_big:
+			return atk
 	for habit in opp.habits:
 		if habit.response != null and habit.response.is_big:
 			return habit.response

@@ -31,7 +31,7 @@ const TIME_TOL := 0.04
 const THRUST_WEIGHT := 3.0
 const CUT_RECOVERY := 0.55
 ## 가방(결정 836): 찌르기 + 좌우 베기 둘 + 송곳 가림 + 3단의 겹찌르기 + 5단의 찌르고 베기.
-const BAG_SIZES: Array[int] = [7, 7, 8, 8, 9, 9]
+const BAG_SIZES: Array[int] = [8, 8, 9, 9, 10, 10]
 const BASIC_DIRECTIONS := {"찌르기": 1, "왼쪽 베기": 0, "오른쪽 베기": 2}
 const BASIC_HEIGHTS := {"찌르기": [2], "왼쪽 베기": [0], "오른쪽 베기": [0]}
 ## 길의 표(결정 835). 이름표 -> [뿌리 방향, 뿌리 높이, [[방향, 높이, 앞의 간격], …], 가린 줄]. 방향 0 왼 · 1 가 · 2 오, 높이 0 상 · 1 중 · 2 하.
@@ -54,13 +54,14 @@ const TIER_ROUTES := [
 	["A", "B", "C", "D", "E", "F", "G"],
 	["A", "B", "C", "D", "E", "F", "G", "H"],
 ]
+## 큰 베기는 단발 셋 바로 뒤의 한 장이다(계획 R05c 결정 1954).
 const TIER_NAMES := [
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "송곳 가림"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "송곳 가림"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "송곳 가림", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "송곳 가림", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
 ]
 
 var _tree: SceneTree
@@ -148,7 +149,7 @@ func t163_eighth_opponent() -> String:
 		errs.append("칼 든 팔이 왼쪽이 아니다 (%d)" % cor.sword_side)
 	if cor.art == null:
 		errs.append("그림 데이터(art)가 비었다")
-	_f._compare(bartolo, cor, "opponent", errs, Fourth.FREE_FIELDS + ["attacks"] + Fourth.SWORD_FIELDS)
+	_f._compare(bartolo, cor, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "habits"] + Fourth.SWORD_FIELDS)
 	_check_basics(errs, cor, bartolo)
 	_check_tiers(errs, cor, bartolo)
 	for k in cor.tier_count():
@@ -177,8 +178,8 @@ func t163_eighth_opponent() -> String:
 
 ## 1단: 공격 넷(찌르기 · 좌우 베기 · 송곳 가림). 방향 · 예비는 바르톨로와 같고 높이는 아래로 찌르고 위로 벤다(결정 834).
 func _check_basics(errs: Array[String], cor: OpponentData, bartolo: OpponentData) -> void:
-	if cor.attacks.size() != 4:
-		errs.append("1단의 공격 %d개 (기대 4)" % cor.attacks.size())
+	if cor.attacks.size() != 5:
+		errs.append("1단의 공격 %d개 (기대 5 — 단발 셋 · 큰 베기 · 송곳 가림)" % cor.attacks.size())
 		return
 	for attack_name: String in BASIC_DIRECTIONS:
 		var mine: AttackData = _f._find_named(cor.attacks, attack_name)

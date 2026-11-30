@@ -27,7 +27,7 @@ const TIME_TOL := 0.04
 ## 고유 색(결정 640): 물빛.
 const SIG_COLOR := Color(0.5, 0.95, 1.0, 1.0)
 const SIG_WEIGHTS: Array[float] = [2.0, 2.0, 2.0, 3.0, 3.0, 4.0]
-const BAG_SIZES: Array[int] = [5, 5, 6, 7, 8, 9]
+const BAG_SIZES: Array[int] = [6, 6, 7, 8, 9, 10]
 const FROM_DAYS: Array[int] = [6, 8, 10, 12, 14]
 ## 찌르기의 가중치와 기본 베기(결정 641 · 645의 고치는 차례가 옮길 수 있다).
 const BASIC_WEIGHTS := {"찌르기": 1.0, "왼쪽 베기": 1.0, "오른쪽 베기": 1.0}
@@ -51,13 +51,14 @@ const TIER_ROUTES := [
 	["SL", "LS", "LL", "SSL", "LSS", "SLS"],
 ]
 const BASE_NAMES := ["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기"]
+## 큰 베기는 단발 셋 바로 뒤의 한 장이다(계획 R05c 결정 1954).
 const TIER_NAMES := [
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기", "겹찌르기", "찌르고 베기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기", "겹찌르기", "찌르고 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기", "찌르고 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기", "찌르고 베기"],
 ]
 ## 4박 길의 넷째 고리는 첫 고리의 자리에서 36 x 3 아래다(같은 칸이 되풀이되면 비킨다).
 const FOURTH_RING_SHIFT := 108.0
@@ -183,7 +184,7 @@ func t126_fifth_opponent() -> String:
 	if ago.art == null:
 		errs.append("그림 데이터(art)가 비었다")
 	# ② 바르톨로와 견준다: 이름·그림·포즈 아홉과 공격 목록·갈래 이름·단만 다르다. 버릇은 견준다(결정 638).
-	_f._compare(bartolo, ago, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "head_big_only"] + Fourth.SWORD_FIELDS)  # 아고스티노만 패리 뒤 머리가 열린다(결정 903).
+	_f._compare(bartolo, ago, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "habits", "head_big_only"] + Fourth.SWORD_FIELDS)  # 아고스티노만 패리 뒤 머리가 열린다(결정 903).
 	# ③ 1단의 공격 넷과 모든 단의 높이.
 	_check_first_tier(errs, ago, bartolo)
 	_check_heights(errs, ago)
@@ -229,8 +230,8 @@ func t126_fifth_opponent() -> String:
 
 ## 1단: 공격 넷(찌르기 · 좌우 베기 · 엇박). 기본 셋의 예비·방향과 찌르기의 빈틈은 바르톨로와 같고, 가중치와 베기의 빈틈은 손으로 적은 값이다.
 func _check_first_tier(errs: Array[String], ago: OpponentData, bartolo: OpponentData) -> void:
-	if ago.attacks.size() != 4:
-		errs.append("1단의 공격 %d개 (기대 4)" % ago.attacks.size())
+	if ago.attacks.size() != 5:
+		errs.append("1단의 공격 %d개 (기대 5 — 단발 셋 · 큰 베기 · 엇박)" % ago.attacks.size())
 		return
 	for attack_name: String in BASIC_WEIGHTS:
 		var mine: AttackData = _f._find_named(ago.attacks, attack_name)
@@ -264,12 +265,12 @@ func _check_first_tier(errs: Array[String], ago: OpponentData, bartolo: Opponent
 				errs.append("%d단의 from_day %d (기대 %d)" % [i + 2, ago.tiers[i].from_day, FROM_DAYS[i]])
 	if ago.habits.size() != bartolo.habits.size():
 		errs.append("버릇 %d개 (바르톨로 %d개)" % [ago.habits.size(), bartolo.habits.size()])
-	# 버릇의 큰 베기는 높이가 없다(결정 641).
+	# 버릇의 반응은 [1]이다(결정 641 · 1968 — 큰 베기가 가방으로 간 뒤의 꾸짖는 찌르기).
 	for habit in ago.habits:
 		var habit_routes: Array[AttackData] = _f._routes(habit.response)
 		for route in habit_routes:
-			if not route.heights.is_empty():
-				errs.append("버릇의 반응 %s에 높이가 있다 %s" % [route.attack_name, str(route.heights)])
+			if route.heights != ([1] as Array[int]):
+				errs.append("버릇의 반응 %s의 높이 %s (기대 [1])" % [route.attack_name, str(route.heights)])
 
 
 ## 모든 단의 모든 타격(뿌리·걸음·변주)의 heights가 [1]이다(결정 641).
@@ -278,6 +279,9 @@ func _check_heights(errs: Array[String], ago: OpponentData) -> void:
 	for k in lists.size():
 		var attacks: Array = lists[k]
 		for atk: AttackData in attacks:
+			# 높이가 없는 큰 베기는 방향만 본다(결정 1968).
+			if atk.is_big and atk.needs_raised_guard:
+				continue
 			var routes: Array[AttackData] = _f._routes(atk)
 			for route in routes:
 				var strikes: Array[AttackData] = _f._strike_list(route)

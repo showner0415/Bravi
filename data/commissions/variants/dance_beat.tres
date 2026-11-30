@@ -13,7 +13,7 @@ script = ExtResource("3_first_blood")
 [resource]
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
-dialogue = "검술 사범 아고스티노가 제 무도회 연습을 보고는 박자도 모르는 발장난이라더군요. 춤 선생한테 박자를 말하다니요. 그 사범과 박자로 겨뤄 주세요. 첫 피 한 번이면 돼요. 얼굴은 두세요, 어르신이니까요.
+dialogue = "검술 사범 아고스티노가 제 무도회 연습을 보고는 박자도 모르는 발장난이라더군요. 춤 선생한테 박자를 말하다니요. 그 사범과 박자로 겨뤄 주세요. 첫 피 한 번이면 돼요. 얼굴은 두세요, 어르신이니까요. 막기만 하면 꾸짖듯 찌르니 막기를 뗐다 다시 올리세요.
 그분은 한 줄로 서서 박자만 바꿔 찔러요. 쥐고만 버티면 틈이 짧아요. 마지막 박을 정확히 받아넘기면 크게 열린대요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7

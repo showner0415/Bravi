@@ -49,9 +49,9 @@ func _attacks(opp: OpponentData) -> Dictionary:
 	var out := {}
 	var all: Array[AttackData] = []
 	all.append_array(opp.attacks)
-	# 새 트리거의 반응(파고드는 찌르기 · 밀치기)은 thrust 열쇠를 덮지 않게 뺀다(계획 R05a). 공통 버릇의 반응만 든다.
+	# 새 트리거의 반응(파고드는 찌르기 · 밀치기)은 thrust 열쇠를 덮지 않게 뺀다(계획 R05a). 큰 공격인 연속 막힘 반응만 든다(계획 R05c — 아고스티노의 꾸짖는 찌르기가 thrust를 덮지 않게).
 	for habit in opp.habits:
-		if habit.response != null and habit.trigger == HabitData.Trigger.BLOCKED_STREAK:
+		if habit.response != null and habit.trigger == HabitData.Trigger.BLOCKED_STREAK and habit.response.is_big:
 			all.append(habit.response)
 	for atk in all:
 		if atk.is_big:

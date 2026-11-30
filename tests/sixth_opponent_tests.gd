@@ -31,7 +31,7 @@ const ROOT_WEIGHT := 2.0
 const THRUST_WEIGHT := 3.0
 const CUT_RECOVERY := 0.55
 ## 가방(결정 676): 찌르기 + 좌우 베기 둘 + 속임 + 3단의 겹찌르기 + 5단의 찌르고 베기. 위 가중치를 옮기면 함께 옮긴다.
-const BAG_SIZES: Array[int] = [7, 7, 8, 8, 9, 9]
+const BAG_SIZES: Array[int] = [8, 8, 9, 9, 10, 10]
 ## 두 틱 + 여유: 타격 사이의 간격은 판정 틱에 얹힌다.
 const TIME_TOL := 0.04
 
@@ -56,13 +56,14 @@ const TIER_ROUTES := [
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로"],
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로", "두 겹 속임"],
 ]
+## 큰 베기는 단발 셋 바로 뒤의 한 장이다(계획 R05c 결정 1954).
 const TIER_NAMES := [
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "속임 베기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "속임 베기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "속임 베기", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "속임 베기", "겹찌르기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
-	["찌르기", "왼쪽 베기", "오른쪽 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
 ]
 
 var _tree: SceneTree
@@ -204,7 +205,7 @@ func t136_sixth_opponent() -> String:
 	if bea.art == null:
 		errs.append("그림 데이터(art)가 비었다")
 	# ② 바르톨로와 견준다: 이름·그림·포즈 아홉과 공격 목록·갈래 이름·단만 다르다(결정 668).
-	_f._compare(bartolo, bea, "opponent", errs, Fourth.FREE_FIELDS + ["attacks"] + Fourth.SWORD_FIELDS)
+	_f._compare(bartolo, bea, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "habits"] + Fourth.SWORD_FIELDS)
 	# ③ 1단의 기본 셋.
 	_check_basics(errs, bea, bartolo)
 	# ④ 단마다의 길과 단 · 고유 색.
@@ -229,8 +230,8 @@ func t136_sixth_opponent() -> String:
 
 ## 1단: 공격 넷(찌르기 · 좌우 베기 · 속임 베기). 방향 · 예비는 바르톨로와 같고 높이 묶음은 뒤집혔다. 가중치와 베기의 빈틈은 위 상수다.
 func _check_basics(errs: Array[String], bea: OpponentData, bartolo: OpponentData) -> void:
-	if bea.attacks.size() != 4:
-		errs.append("1단의 공격 %d개 (기대 4)" % bea.attacks.size())
+	if bea.attacks.size() != 5:
+		errs.append("1단의 공격 %d개 (기대 5 — 단발 셋 · 큰 베기 · 속임 베기)" % bea.attacks.size())
 		return
 	for attack_name: String in BASIC_DIRECTIONS:
 		var mine: AttackData = _f._find_named(bea.attacks, attack_name)

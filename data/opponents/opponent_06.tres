@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=51 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=53 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -125,13 +125,46 @@ hold_arm_deg = 160.0
 strike_pose = SubResource("pose_big_cut_strike")
 recover_arm_deg = -11.5
 pose_color = Color(1, 0.5, 0.1, 1)
-[sub_resource type="Resource" id="habit_big_cut"]
+
+[sub_resource type="Resource" id="brim_left"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "챙 베기"
+direction = 0
+tell_time = 0.7
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(1, 0.75, 0.2, 1)
+
+[sub_resource type="Resource" id="attack_brim"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "챙 베기"
+direction = 2
+tell_time = 1.0
+recovery_time = 0.9
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(1, 0.75, 0.2, 1)
+chain = Array[Resource]([SubResource("brim_left")])
+tell_hint = "소매를 건드렸다"
+
+[sub_resource type="Resource" id="habit_brim"]
 script = ExtResource("2_habit")
-trigger = 0
-count = 3
-reset_on_touched = false
-response = SubResource("attack_big_cut")
-description = "공격이 연속 3회 막히면 성질을 못 이기고 크게 휘두른다."
+trigger = 3
+count = 2
+part = 3
+response = SubResource("attack_brim")
+description = "칼 든 팔(소매)을 두 번 스치면 위로 두 번 벤다 — 위 줄을 오른쪽에서 왼쪽으로 막아라"
 
 [sub_resource type="Resource" id="attack_pair_thrust"]
 script = ExtResource("1_attack")
@@ -513,27 +546,27 @@ variants = Array[Resource]([SubResource("route_same_low"), SubResource("route_mi
 [sub_resource type="Resource" id="tier_2"]
 script = ExtResource("6_tier")
 from_day = 7
-attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t2")])
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("root_t2")])
 
 [sub_resource type="Resource" id="tier_3"]
 script = ExtResource("6_tier")
 from_day = 9
-attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t2"), SubResource("attack_pair_thrust")])
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("root_t2"), SubResource("attack_pair_thrust")])
 
 [sub_resource type="Resource" id="tier_4"]
 script = ExtResource("6_tier")
 from_day = 11
-attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t4"), SubResource("attack_pair_thrust")])
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("root_t4"), SubResource("attack_pair_thrust")])
 
 [sub_resource type="Resource" id="tier_5"]
 script = ExtResource("6_tier")
 from_day = 13
-attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t4"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("root_t4"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
 
 [sub_resource type="Resource" id="tier_6"]
 script = ExtResource("6_tier")
 from_day = 15
-attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t6"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("root_t6"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
 
 [resource]
 script = ExtResource("3_opponent")
@@ -564,6 +597,6 @@ art = ExtResource("5_art")
 idle_pose = SubResource("pose_idle")
 stagger_pose = SubResource("pose_stagger")
 complacent_pose = SubResource("pose_complacent")
-attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t1")])
-habits = Array[ExtResource("2_habit")]([SubResource("habit_big_cut")])
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("root_t1")])
+habits = Array[ExtResource("2_habit")]([SubResource("habit_brim")])
 tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6")])
