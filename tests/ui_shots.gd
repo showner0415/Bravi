@@ -437,6 +437,8 @@ func _select_bastiano() -> String:
 	_node.call("pick_opponent", index)
 	var pick := _node.find_child("StyleTierPick", true, false) as OptionButton
 	if pick != null:
+		# 신호만 내면 내용은 2단이 되지만 버튼 글은 1단에 남는다 — 고른 칸도 옮긴다.
+		pick.select(1)
 		pick.item_selected.emit(1)
 	return "연습 선택: 바스티아노(빌린 손) 2단, 상대 둘째 쪽 다섯째 줄"
 
