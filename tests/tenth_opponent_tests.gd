@@ -1,7 +1,7 @@
 extends RefCounted
 ## T252 · T253 · T255: 열째 상대 바스티아노(계획 069, 결정 1740~1757). 데이터의 틀 · 빌린 손의 주인 · 연습 화면.
 ## 그의 길은 아는 손이다: 고유 공격 하나하나가 다른 상대(주인) 하나의 고유 공격과 판정 값이 같고 색만 쪽빛이다(가중치는 그의 가방 몫이라 견줌 밖 — 결정 1743).
-## 몸은 바르톨로의 그림이다(069b까지). 로드한 자원은 고치지 않는다(사본만). T254(길 표 · 비율)는 C2가 더한다.
+## 몸은 바르톨로의 그림이다(069b까지). 로드한 자원은 고치지 않는다(사본만). T254(길 표 · 비율 · 시험용 의뢰)는 C2다.
 ## 막는 법의 줄 한도(4줄) 때문에 1단의 뛰어드는 찌르기와 2 · 3단의 송곳 가림은 넣지 않았다(결정 1744 "떨어질 때" — 줄이 감겨 넘친다. BACKLOG 069-4).
 
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
@@ -38,6 +38,12 @@ const ROUTE_COUNTS := {"휩쓸기": 3, "치고 빠지기": 2, "이어 베기": 2
 const MIN_STATE_DIST := 0.35
 const MIN_HUE_GAP := 0.06
 const MIN_OWN_DIST := 0.25
+## T254(결정 1748 · 1749).
+const AGOSTINO_PATH := "res://data/opponents/opponent_05.tres"
+const FIXTURE_DIR := "res://tests/fixtures/bastiano/"
+const HAND_TRIAL_PATH := FIXTURE_DIR + "hand_trial.tres"
+const DISARM_TRIAL_PATH := FIXTURE_DIR + "disarm_trial.tres"
+const NEAR := 0.001
 
 var _tree: SceneTree
 var _f: Fourth = Fourth.new()
@@ -51,6 +57,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T252", "name": "열째 상대: 이름 · 빌린 몸 · 단 셋, 판정 값이 바르톨로와 같다, 버릇 하나, T113의 한계, 쪽빛, 단마다의 공격 이름, 하루에는 서지 않는다", "fn": t252_tenth_opponent},
 		{"id": "T253", "name": "빌린 손의 주인: 고유 공격마다 주인이 하나, 판정 값이 주인의 것과 같다(가중치 · 색 · 포즈 빼고), 방향 있는 빌림, 시험 사본", "fn": t253_borrowed_owners},
+		{"id": "T254", "name": "길 표와 비율: route · ratio 줄, 바닥 0.5의 손에 닿음 비율, 눈금 맞춤(받아넘긴 빈틈 열), 갈래 · 바닥의 표본, 시험용 의뢰 둘, 가중치 · 장 수", "fn": t254_route_table},
 		{"id": "T255", "name": "연습 화면: 둘째 쪽 다섯째 줄, 단 고르기 셋, 패턴 버튼, 막는 법의 줄(4줄 안), 자유 결투의 상대와 빌린 몸", "fn": t255_practice},
 	]
 
@@ -405,6 +412,198 @@ func _distinct_values(map: Dictionary) -> Array[String]:
 			out.append(value)
 	out.sort()
 	return out
+
+
+# ================================================================ T254 길 표와 비율
+
+func t254_route_table() -> String:
+	var errs: Array[String] = []
+	var bast := _load_opponent(BASTIANO_PATH)
+	var bartolo := _load_opponent(BARTOLO_PATH)
+	var agostino := _load_opponent(AGOSTINO_PATH)
+	var weapon := load(WEAPON_PATH) as WeaponData
+	if bast == null or bartolo == null or agostino == null or weapon == null:
+		return "상대 · 무기 파일이 로드되지 않는다"
+	# ① 단마다 route, · ratio, 줄(여유 열은 바닥과 상관없이 그대로). ② 비율의 기준 · 바닥의 값.
+	if absf(Borrowed.HAND_FLOOR - DisarmCondition.new().min_margin) > 0.00001:
+		errs.append("[②] HAND_FLOOR %.2f가 DisarmCondition의 기본 min_margin %.2f와 다르다" % [Borrowed.HAND_FLOOR, DisarmCondition.new().min_margin])
+	var tier0_rows: Array[Dictionary] = []
+	for k in bast.tier_count():
+		var rows := Borrowed.route_rows(bast, k, weapon)
+		if k == 0:
+			tier0_rows = rows
+		for row in rows:
+			print(Borrowed.route_line(row))
+		var summary := Borrowed.ratios(rows)
+		print(Borrowed.ratio_line(k, summary))
+		var label := "%d단" % (k + 1)
+		var want_cards := 0
+		for atk in bast.at_tier(k).attacks:
+			want_cards += Borrowed.cards_of(atk, bast.attack_bag_sets)
+		if int(summary["cards"]) != want_cards:
+			errs.append("[① %s] 장 합 %d (기대 %d)" % [label, int(summary["cards"]), want_cards])
+		if float(summary["hand"]) < 0.5 - NEAR:
+			errs.append("[② %s] hand %.3f (기준 0.5 이상)" % [label, float(summary["hand"])])
+		if k > 0:
+			if float(summary["chance"]) < 0.5 - NEAR:
+				errs.append("[② %s] chance %.3f (기준 0.5 이상)" % [label, float(summary["chance"])])
+			if float(summary["chance"]) > float(summary["hand"]) + NEAR:
+				errs.append("[② %s] chance %.3f가 hand %.3f보다 크다(기회는 손에 닿음 안이다)" % [label, float(summary["chance"]), float(summary["hand"])])
+	# ③ 눈금 맞춤: 받아넘긴 빈틈 열이 R04 · 042의 수와 같다(바르톨로 2단 — 이어 베기 1.20 · 세 번 베기 1.60은 이 단의 값).
+	var b_rows := Borrowed.route_rows(bartolo, 1, weapon)
+	_expect_recoveries(errs, "바르톨로 2단", b_rows, "찌르기", 0.0, 0.85, &"short")
+	_expect_recoveries(errs, "바르톨로 2단", b_rows, "왼쪽 베기", 0.55, 1.40, &"disarm")
+	_expect_recoveries(errs, "바르톨로 2단", b_rows, "이어 베기", 1.20, 2.05, &"disarm")
+	_expect_recoveries(errs, "바르톨로 2단", b_rows, "세 번 베기", 1.60, 2.45, &"disarm")
+	_expect_recoveries(errs, "아고스티노 1단", Borrowed.route_rows(agostino, 0, weapon), "엇박 찌르기", 0.55, 1.40, &"disarm")
+	# ④ 갈래 · 바닥의 표본.
+	for row in tier0_rows:
+		if int(row["atk_i"]) >= 0 and row["name"] == "휩쓸기":
+			if row["outcome"] != &"none" or not bool(row["reach"]) or absf(float(row["margin_block"]) - 0.90) > NEAR:
+				errs.append("[④] 휩쓸기 길 %d: %s · 손에 닿음 %s · 막음 여유 %.2f (기대 none · 닿음 · 0.90)" % [int(row["route"]), row["outcome"], row["reach"], float(row["margin_block"])])
+		if int(row["atk_i"]) >= 0 and row["name"] == "치고 빠지기":
+			if absf(float(row["margin_block"]) - 0.30) > NEAR or absf(float(row["margin_parry"]) - 1.15) > NEAR or not bool(row["reach"]) or row["outcome"] != &"disarm":
+				errs.append("[④] 치고 빠지기 길 %d: 막음 %.2f · 받아넘김 %.2f · %s (기대 0.30 · 1.15 · 닿음 · disarm)" % [int(row["route"]), float(row["margin_block"]), float(row["margin_parry"]), row["outcome"]])
+		if int(row["atk_i"]) >= 0 and row["name"] == "찌르기":
+			if absf(float(row["margin_parry"]) - 0.15) > NEAR or bool(row["reach"]) or row["outcome"] != &"short" or not bool(row["thin"]):
+				errs.append("[④] 기본 찌르기: 받아넘김 %.2f · 닿음 %s · %s · thin %s (기대 0.15 · 안 닿음 · short · thin)" % [float(row["margin_parry"]), row["reach"], row["outcome"], row["thin"]])
+	var chain_root: AttackData = _f._find_named(bast.at_tier(1).attacks, "이어 베기")
+	if chain_root == null:
+		errs.append("[④] 2단에 이어 베기가 없다")
+	else:
+		var plain := chain_root.duplicate() as AttackData
+		var no_variants: Array[Resource] = []
+		plain.variants = no_variants
+		var base_rows := _sample_rows(bast, weapon, plain)
+		_expect_outcome(errs, "송곳 없는 이어 베기", base_rows, &"disarm")
+		var cover_sword_side := plain.duplicate() as AttackData
+		var sword_cols: Array[int] = [bast.sword_side]
+		cover_sword_side.cover_columns = sword_cols
+		_expect_outcome(errs, "송곳 c[칼 쪽]", _sample_rows(bast, weapon, cover_sword_side), &"miss")
+		var cover_other := plain.duplicate() as AttackData
+		var other_cols: Array[int] = [2]
+		cover_other.cover_columns = other_cols
+		_expect_outcome(errs, "송곳 c[2]", _sample_rows(bast, weapon, cover_other), &"disarm")
+		var feinted := plain.duplicate() as AttackData
+		var fake := Borrowed.strikes_of(plain)[1].duplicate() as AttackData
+		fake.feint = true
+		var fake_steps: Array[Resource] = [fake]
+		feinted.chain = fake_steps
+		var fake_rows := _sample_rows(bast, weapon, feinted)
+		_expect_outcome(errs, "헛손질 길(속지 않으면)", fake_rows, &"disarm")
+		var fake_row := _row_named(fake_rows, "이어 베기")
+		if fake_row.is_empty() or not String(fake_row["mark"]).contains("feint"):
+			errs.append("[④] 헛손질 길의 표지에 feint가 없다")
+	# ⑤ 시험용 의뢰 둘.
+	_check_fixtures(errs)
+	# ⑥ 가중치 · 장 수.
+	for k in bast.tier_count():
+		for atk in bast.at_tier(k).attacks:
+			if atk.weight < 1.0 or absf(atk.weight - roundf(atk.weight)) > 0.00001:
+				errs.append("[⑥ %d단] '%s'의 가중치 %.2f (정수 · 1 이상이어야 한다)" % [k + 1, atk.attack_name, atk.weight])
+	var probe := Borrowed.strikes_of(Borrowed.tier_attacks(bast)[0])[0].duplicate() as AttackData
+	var cards_probe := {0.5: 1, 1.0: 1, 1.5: 2, 0.0: 0, 3.0: 3}
+	for weight: float in cards_probe:
+		probe.weight = weight
+		var got := Borrowed.cards_of(probe, 1)
+		if got != int(cards_probe[weight]):
+			errs.append("[⑥] 가중치 %.1f의 장 수 %d (기대 %d)" % [weight, got, int(cards_probe[weight])])
+	var doubled := bast.duplicate() as OpponentData
+	doubled.attack_bag_sets = 2
+	var base_cards := int(Borrowed.ratios(tier0_rows)["cards"])
+	var double_cards := int(Borrowed.ratios(Borrowed.route_rows(doubled, 0, weapon))["cards"])
+	if double_cards != base_cards * 2:
+		errs.append("[⑥] attack_bag_sets 2의 장 합 %d (기대 %d)" % [double_cards, base_cards * 2])
+	return _ok(errs)
+
+
+func _row_named(rows: Array[Dictionary], attack_name: String) -> Dictionary:
+	for row in rows:
+		if int(row["atk_i"]) >= 0 and row["name"] == attack_name:
+			return row
+	return {}
+
+
+## 한 이름의 모든 길이 막은 빈틈 · 받아넘긴 빈틈 · 기회 갈래(비면 &"" — 안 봄)와 같다.
+func _expect_recoveries(errs: Array[String], who: String, rows: Array[Dictionary], attack_name: String, block: float, parried: float, outcome: StringName) -> void:
+	var seen := 0
+	for row in rows:
+		if int(row["atk_i"]) < 0 or row["name"] != attack_name:
+			continue
+		seen += 1
+		if absf(float(row["block_rec"]) - block) > NEAR or absf(float(row["parry_rec"]) - parried) > NEAR:
+			errs.append("[③] %s %s 길 %d: 막은 %.2f · 받아넘긴 %.2f (기대 %.2f · %.2f)" % [who, attack_name, int(row["route"]), float(row["block_rec"]), float(row["parry_rec"]), block, parried])
+		if outcome != &"" and row["outcome"] != outcome:
+			errs.append("[③] %s %s 길 %d: 갈래 %s (기대 %s)" % [who, attack_name, int(row["route"]), row["outcome"], outcome])
+	if seen == 0:
+		errs.append("[③] %s에 '%s'가 없다" % [who, attack_name])
+
+
+func _expect_outcome(errs: Array[String], label: String, rows: Array[Dictionary], outcome: StringName) -> void:
+	var made := 0
+	for row in rows:
+		if int(row["atk_i"]) < 0:
+			continue
+		made += 1
+		if row["outcome"] != outcome:
+			errs.append("[④] %s: 갈래 %s (기대 %s)" % [label, row["outcome"], outcome])
+	if made == 0:
+		errs.append("[④] %s: 길이 없다" % label)
+
+
+## 공격 하나만 가진 바스티아노의 사본으로 낸 1단의 길 표(시험 표본).
+func _sample_rows(bast: OpponentData, weapon: WeaponData, root: AttackData) -> Array[Dictionary]:
+	var copy := bast.duplicate() as OpponentData
+	var list: Array[AttackData] = [root]
+	copy.attacks = list
+	return Borrowed.route_rows(copy, 0, weapon)
+
+
+func _check_fixtures(errs: Array[String]) -> void:
+	var hand := load(HAND_TRIAL_PATH) as Commission
+	var disarm := load(DISARM_TRIAL_PATH) as Commission
+	if hand == null or disarm == null:
+		errs.append("[⑤] 시험용 의뢰를 읽지 못한다 (hand %s · disarm %s)" % [hand != null, disarm != null])
+		return
+	for commission in [hand, disarm]:
+		if commission.opponent == null or commission.opponent.resource_path != BASTIANO_PATH:
+			errs.append("[⑤] %s의 상대가 바스티아노가 아니다" % commission.resource_path.get_file())
+		if commission.opponent_wears_hat:
+			errs.append("[⑤] %s가 모자를 씌운다" % commission.resource_path.get_file())
+		if commission.conditions.size() != 1:
+			errs.append("[⑤] %s의 조건 %d개 (기대 1)" % [commission.resource_path.get_file(), commission.conditions.size()])
+	if hand.opponent_posture_max != 7 or hand.opponent_recover_posture != 3:
+		errs.append("[⑤] hand_trial의 자세 %d · %d (기대 7 · 3)" % [hand.opponent_posture_max, hand.opponent_recover_posture])
+	if disarm.opponent_posture_max != 0 or disarm.opponent_recover_posture != 0:
+		errs.append("[⑤] disarm_trial의 자세 %d · %d (기대 0 · 0)" % [disarm.opponent_posture_max, disarm.opponent_recover_posture])
+	var part: TargetPartCondition = null
+	if not hand.conditions.is_empty():
+		part = hand.conditions[0] as TargetPartCondition
+	if part == null or part.target_part != DuelTypes.Part.SWORD_HAND or part.graze_penalty != 10 or part.hit_penalty != 30:
+		errs.append("[⑤] hand_trial의 조건이 칼 든 손 · 스침 10 · 유효타 30이 아니다")
+	var undo: DisarmCondition = null
+	if not disarm.conditions.is_empty():
+		undo = disarm.conditions[0] as DisarmCondition
+	if undo == null or undo.disarms_needed != 3 or absf(undo.min_margin - 0.5) > 0.00001 or undo.hit_penalty != 40 or undo.graze_penalty != 0:
+		errs.append("[⑤] disarm_trial의 조건이 무장 해제 3 · 여유 0.5 · 유효타 40 · 스침 0이 아니다")
+	var hits: Array[String] = []
+	_mentions("res://data", "tests/fixtures/bastiano", hits)
+	if not hits.is_empty():
+		errs.append("[⑤] data/ 아래가 시험용 의뢰 경로를 가리킨다 %s" % str(hits))
+	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		if commission.resource_path.begins_with(FIXTURE_DIR):
+			errs.append("[⑤] 시험용 의뢰가 의뢰 폴더의 검사에 든다 (%s)" % commission.resource_path)
+
+
+func _mentions(dir: String, needle: String, hits: Array[String]) -> void:
+	for sub in DirAccess.get_directories_at(dir):
+		_mentions(dir.path_join(sub), needle, hits)
+	for file in DirAccess.get_files_at(dir):
+		var clean := file.trim_suffix(".remap")
+		if not (clean.ends_with(".tres") or clean.ends_with(".tscn") or clean.ends_with(".gd")):
+			continue
+		if FileAccess.get_file_as_string(dir.path_join(file)).contains(needle):
+			hits.append(dir.path_join(file))
 
 
 # ================================================================ T255 연습 화면

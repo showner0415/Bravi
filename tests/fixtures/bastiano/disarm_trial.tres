@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_10.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+partial_scores = PackedInt32Array(0, 20, 40)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "시험용 무장 해제 의뢰"
+dialogue = "계획 069의 봇 단계용 시험 의뢰다. 게임의 의뢰 폴더에 들지 않는다."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 35
+tip_max = 20
