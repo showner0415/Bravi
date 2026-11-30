@@ -967,3 +967,23 @@
 - 판의 판정(판 S1): 넘음 — 메인이 대신 판정(사용자 위임), **판 S-D에서 사용자가 본다**. 눈 확인: 끈 세 번 감은 묶임이 벽 크기에서 읽힌다 · 끈 없는 모습이 같은 칼집으로 읽힌다 · 날밑이 곧은 십자 · 피 · 글자 · 바닥 그림자 없음.
 - 넣은 그림(작업 5): 원본 `basis/scabbard-sheet.png`(같은 바이트), 게임 파일 `assets/art/counter/scabbard_tied.png`(`EE7FD0A3…C424D3BE`, 123×600) · `scabbard_untied.png`(`2C0AA6ED…9B3A95DC`)는 `cutpair.ps1`의 출력 그대로(123×600). 방은 `patchwall.ps1`로 손질(생성 0 — `assets/MANIFEST.md`의 방 줄).
 - 쓴 장 1 / 몫 7 · 다시 그리기 0 — 칼집 그림 생성 끝.
+
+### 얼굴 셋 A1a · G1a · N1a (작업 7 · 8, 쓴 장 4 / 몫 7 — 칼집 1 · 얼굴 3, 다시 그리기 0)
+
+돌리기 전에 적은 장 수: A1a 이번 1장 · 쓴 장 1 · 남은 몫 6 / G1a 이번 1장 · 쓴 장 2 · 남은 몫 5 / N1a 이번 1장 · 쓴 장 3 · 남은 몫 4(작업 폴더 `%TEMP%\bravi-style\067\gen-log.md`에 먼저 적고 생성 뒤에 여기로 옮겼다 — 결정 1700 v2). 호출은 `gpt-6.2-sol` · `high` · read-only이고 감싸개 `genC.ps1 -Who <이름> -Try 1`로 돌렸다(`-TimeoutSec 170`). 호출마다 넣은 그림은 우리 스케치 하나뿐이다(`in/067-in-client-<이름>`). 다른 게임 · 작가의 그림은 넣지 않는다.
+
+| 장 | 프롬프트 | 넣은 그림 | 결과 | 걸린 시간 | thread |
+|---|---|---|---|---|---|
+| A1a 아델레 | `prompts/067-A1a-client-adele.txt` | `in/067-in-client-adele`(`06D3131F…F5F58`) | `067-A1a-client-adele.png` 1024×1536, 1,203,393B(`5E515599…66ADA5`) | 55초 | `01a22a6c-51f0-7011-a4b4-6fd831372944` |
+| G1a 안셀모 | `prompts/067-G1a-client-anselmo.txt` | `in/067-in-client-anselmo`(`1E2B9AA7…6DF0B1`) | `067-G1a-client-anselmo.png` 1024×1536, 1,236,576B(`C7C2FA42…8A1CABE457`) | 56초 | `01a22a6d-a3e7-70e0-bd04-b5683fa21820` |
+| N1a 니노 | `prompts/067-N1a-client-nino.txt` | `in/067-in-client-nino`(`AD8153FC…FD227D`) | `067-N1a-client-nino.png` 1024×1536, 1,192,001B(`AD92D008…C0482FC1F`) | 58초 | `01a22a6e-f061-7411-bcce-e5bc5442566d` |
+
+- 마른 실행(`dryrun-faces.txt`, 호출 0)과 스케치 재기(`measure-sketch-<이름>.txt`): 셋 모두 모델 · 추론 · read-only True, `--image` 하나, `{WORKDIR}` 남음 0, 큰따옴표 0, 비 ASCII 0, F11 셋 True, 설정 해시 불변. 스케치 재기는 아델레 18 PASS / 0 FAIL, 안셀모 20 / 0, 니노 20 / 0.
+- 호출 기록(`gen-<장>-1-record.txt`): 셋 모두 부른 도구는 `exec` 안의 그림 도구 하나(`image_gen__imagegen`), 설정 해시 `3E370EB0…A7A12F6A` 전후 같음, 호출 전후 `git status` ` M .gitignore`뿐, `git_same` · `cfg_same` · `old_imgs_same` True.
+- 재기와 판 S2~S4(`runS5.ps1 -Src … -Who <이름> -Tag <장>` → `measure-S2-adele.txt` · `measure-S3-anselmo.txt` · `measure-S4-nino.txt`, Godot 없음). 손질한 450×675 후보는 작업 폴더의 `adele-A1a.png`(`02F225DD…6DA6F0326`) · `anselmo-G1a.png`(`1A0BD300…E22A83ECE`) · `nino-N1a.png`(`20E0A6D9…5713EAA2`)이고 게임 파일은 그 후보 그대로다.
+- 판의 판정(판 S2~S4): 넘음 — 메인이 대신 판정(사용자 위임), **판 S-D에서 사용자가 본다**. 굳은 확인에서 걸린 FAIL 다섯은 메인이 눈으로 읽고 넘겼다. 까닭은 다음과 같다.
+  - 아델레 17 PASS · 1 FAIL — `adele_braid`: "땋은 머리가 얼굴 축의 한쪽에 80% 이상"이 0.569. 재는 자가 얼굴 옆의 머리까지 턱 아래 머리로 셌다. 눈으로는 땋은 머리가 한쪽 어깨로 턱 아래 1.8 Fh까지 내려온다(깊이 기준 ≥ 0.6 Fh는 통과) → 넘김.
+  - 안셀모 18 PASS · 2 FAIL — `a` 얼굴 높이 0.776(기준 ±15%): 살갗만 재는 자에 수염 몫이 빠졌다 → 넘김. `anselmo_beard` 입 아래 0.229 Fh(기준 0.25, 겨눔 0.35): 근소하게 모자라고 밑줄 폭 비는 0.986으로 네모진 수염이다 → 넘김, 판 S-D에 올림.
+  - 니노 17 PASS · 2 FAIL — `nino_glove` 덩이 2: 갈색 반 망토가 장갑 색으로 셌고 장갑은 깃펜을 쥔 한 손뿐이다 → 넘김. `nino_quill` 얼굴 상자에 닿음: 깃펜이 얼굴 옆에 들렸을 뿐 얼굴을 가리지 않는다(길이 0.719 Fh · 폭 0.067 Fw는 기준 안) → 넘김.
+- 넣은 그림(작업 8): 원본 `basis/client-adele.png` · `client-anselmo.png` · `client-nino.png`(generated의 1024×1536과 같은 바이트), 게임 파일 `assets/art/clients/adele.png` · `anselmo.png` · `nino.png`(450×675). 아델레만 의뢰(`story/sheath_adele.tres`)에 걸었고 안셀모 · 니노는 의뢰가 없어 T167 ②의 INFO 둘이 기대 출력이다.
+- 쓴 장 4 / 몫 7 · 다시 그리기 0 — 계획 067의 그림 생성 끝.

@@ -236,7 +236,7 @@ func t245_chapter_data() -> String:
 	_expect(errs, commission.conditions.size() == 1 and commission.conditions[0] is HoldCondition, "[의뢰] 조건이 받아 주기 하나가 아니다")
 	_expect(errs, commission.opponent != null and commission.opponent.resource_path.ends_with("opponent_05.tres"), "[의뢰] 상대가 opponent_05(아고스티노)가 아니다")
 	_expect(errs, commission.haggle_min_stars == 0, "[의뢰] 흥정이 켜져 있다(%d)" % commission.haggle_min_stars)
-	_expect(errs, commission.client_portrait == null, "[의뢰] 의뢰인 그림이 걸려 있다 — 067까지는 색 도형이다")
+	_expect(errs, commission.client_portrait != null and commission.client_portrait.resource_path.get_file() == "adele.png", "[의뢰] 의뢰인 그림이 adele.png가 아니다")
 	_expect(errs, commission.sets_flags.is_empty() and commission.requires_flags.is_empty() and commission.excluded_flags.is_empty() and commission.partner == null, "[의뢰] 표시 · 짝이 걸려 있다(T239 ③)")
 	_expect(errs, commission.dialogue != "" and not commission.dialogue.contains("\"") and not commission.dialogue.contains("\n"), "[의뢰] 사연이 비었거나 큰따옴표 · 둘째 문단이 있다")
 	# 갈래 고르기와 문단
