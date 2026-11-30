@@ -26,6 +26,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T247", "name": "실제 장 둘 뒤에 셋째 장을 붙이면 이어진다: 셋째 장의 진행은 2장 끝의 해낸 수부터 · 첫머리는 다시 서지 않는다 · 셋째 장이 열리면 처음 화면에 이름", "fn": t247_continue_to_chapter_two},
 		{"id": "T250", "name": "실제 일정의 1장 → 2장: 1장 끝 폐점의 카드와 그다음 날의 카드 · 8일차에 문이 열림 · 9일차 열쇠 손님 · 11일차 곁 이야기 · 끝 셋 · 2장 뒤의 조용함 · 날이 이른 폐점", "fn": t250_chapter_one_to_two},
 		{"id": "T249", "name": "2장 데이터(장은 꺼진 채): 문턱 · 이야기 · 열쇠 의뢰(모자 × 코르넬리아) · 곁 의뢰(첫 피 × 베아트리체) · 조합 · 열쇠의 의뢰인 · 곁의 먼저 만남", "fn": t249_chapter_two_data},
+		{"id": "T257", "name": "3장 데이터(장은 꺼진 채): 문턱 · 갈래 둘 · 끝 글 셋 · 이야기 · 열쇠 의뢰(대련 × 세라피나) · 곁 의뢰(받아 주기 × 굴리엘모) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t257_chapter_three_data},
 	]
 
 
@@ -533,6 +534,7 @@ const CHAPTER_DIR := "res://data/story/"
 const TALE_DIR := "res://data/tales/"
 const OPPONENT_DIR := "res://data/opponents/"
 const HEARING_PATH := "res://data/story/chapter_02.tres"
+const LEDGER_PATH := "res://data/story/chapter_03.tres"
 const FIGHTS_PER_DAY := 3
 
 
@@ -657,4 +659,81 @@ func t249_chapter_two_data() -> String:
 			var seen := _first_seen_day(_base_schedule, _opp_file(side_tale.commission))
 			if seen > 0:
 				_expect(errs, seen + 1 <= each.min_day + side_tale.chapter_wait_days, "[⑥] 곁 %s의 상대가 처음 서는 날 %d + 1이 장 %s의 첫날 %d보다 늦다" % [String(side_id), seen, String(each.id), each.min_day + side_tale.chapter_wait_days])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func t257_chapter_three_data() -> String:
+	var errs: Array[String] = []
+	var chapter := load(LEDGER_PATH) as StoryChapter
+	var key := load(TALE_DIR + "ledger_serafina.tres") as TaleData
+	var side := load(TALE_DIR + "amends_leandro.tres") as TaleData
+	var proxy := load("res://data/commissions/variants/proxy_challenge.tres") as Commission
+	var noble := load("res://data/commissions/variants/noble_baker.tres") as Commission
+	if chapter == null or key == null or side == null or key.commission == null or side.commission == null or proxy == null or noble == null:
+		return "3장 · 이야기 · 의뢰 중 읽지 못한 것이 있다"
+	_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+	# ① 장
+	_expect(errs, String(chapter.id) == "ledger" and chapter.title == "건너편의 장부" and chapter.key_tale == &"ledger_serafina", "[①] id · 제목 · 열쇠 이야기")
+	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"amends_leandro", "[①] 곁 이야기가 amends_leandro 하나가 아니다")
+	_expect(errs, chapter.min_reputation == 16 and chapter.min_done == 2 and chapter.min_day == 6 and chapter.gap_days == 2, "[①] 문턱이 16 · 2 · 6 · 2가 아니다(%d · %d · %d · %d)" % [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days])
+	_expect(errs, chapter.retry_limit == 0 and chapter.requires_flags.is_empty() and chapter.prologue_text == "" and chapter.prologue_resume_text == "", "[①] 다시 청함 · 요구 표시 · 서장이 있다")
+	_expect(errs, chapter.branches.size() == 2 and chapter.branches[0] != null and chapter.branches[1] != null, "[①] 갈래가 둘이 아니다(%d)" % chapter.branches.size())
+	var longest := 0
+	if chapter.branches.size() == 2 and chapter.branches[0] != null and chapter.branches[1] != null:
+		var bent := chapter.branches[0]
+		var base := chapter.branches[1]
+		_expect(errs, String(bent.id) == "bent" and bent.requires_flags == PackedStringArray(["story.oath_bent"]) and bent.after_chapter == &"" and bent.after_end == "", "[①] 첫 갈래가 story.oath_bent를 요구하는 bent가 아니다")
+		_expect(errs, String(base.id) == "base" and base.requires_flags.is_empty() and base.after_chapter == &"" and base.after_end == "", "[①] 둘째 갈래가 입력 없는 base가 아니다")
+		for branch in [bent, base]:
+			_expect(errs, branch.paragraph.strip_edges() != "" and not branch.paragraph.contains("\""), "[①] 갈래 %s의 문단이 비었거나 큰따옴표가 있다" % String(branch.id))
+			longest = maxi(longest, branch.paragraph.length())
+	var texts: Array[String] = [chapter.title, chapter.mood_text, chapter.open_text, chapter.end_text_kept, chapter.end_text_failed, chapter.end_text_declined]
+	for text in texts:
+		_expect(errs, text.strip_edges() != "", "[①] 장의 글 칸이 비었다")
+	var problems := StoryText.text_problems([chapter], [key])
+	_expect(errs, problems.is_empty(), "[①] 글 한도: %s" % ", ".join(problems))
+	for end_text in [chapter.end_text_kept, chapter.end_text_failed, chapter.end_text_declined]:
+		_expect(errs, end_text.contains("바스티아노"), "[①] 끝 글에 바스티아노가 없다")
+	_expect(errs, chapter.end_text_kept.contains("한 쪽") and not chapter.end_text_failed.contains("한 쪽") and not chapter.end_text_declined.contains("한 쪽"), "[①] '한 쪽'이 end_text_kept에만 있어야 한다")
+	# ② 이야기
+	_expect(errs, key.id == &"ledger_serafina" and key.decline_returns == 2 and key.decline_wait_days == 2 and key.chapter == &"ledger" and key.chapter_wait_days == 0 and key.until_day == 0, "[②] 열쇠 이야기의 칸이 2 · 2 · 0이 아니다")
+	_expect(errs, side.id == &"amends_leandro" and side.decline_returns == 0 and side.chapter == &"ledger" and side.chapter_wait_days == 2 and side.until_day == 0, "[②] 곁 이야기의 칸이 0 · 2가 아니다")
+	# ③ 의뢰
+	var kc := key.commission
+	_expect(errs, kc.conditions.size() == 1 and kc.conditions[0] is SparCondition, "[③] 열쇠 의뢰의 조건이 SparCondition 하나가 아니다")
+	if kc.conditions.size() == 1 and kc.conditions[0] is SparCondition:
+		_expect(errs, (kc.conditions[0] as SparCondition).topples_needed == 3, "[③] 열쇠 의뢰의 무너뜨림이 3이 아니다")
+	_expect(errs, _opp_file(kc) == "opponent_04.tres" and kc.haggle_min_stars == 0, "[③] 열쇠 의뢰의 상대 · 흥정")
+	_expect(errs, kc.client_name == proxy.client_name, "[③] 열쇠 의뢰의 client_name이 proxy_challenge와 다르다")
+	_expect(errs, kc.client_portrait != null and kc.client_portrait.resource_path.get_file() == "serafina.png", "[③] 열쇠 의뢰의 그림이 serafina.png가 아니다")
+	var sc := side.commission
+	_expect(errs, sc.conditions.size() == 1 and sc.conditions[0] is HoldCondition, "[③] 곁 의뢰의 조건이 HoldCondition 하나가 아니다")
+	_expect(errs, _opp_file(sc) == "opponent_07.tres", "[③] 곁 의뢰의 상대가 opponent_07이 아니다")
+	_expect(errs, sc.client_name == noble.client_name, "[③] 곁 의뢰의 client_name이 noble_baker와 다르다")
+	_expect(errs, sc.client_portrait != null and sc.client_portrait.resource_path.get_file() == "leandro.png", "[③] 곁 의뢰의 그림이 leandro.png가 아니다")
+	for commission: Commission in [kc, sc]:
+		var tag := commission.resource_path.get_file()
+		_expect(errs, commission.sets_flags.is_empty() and commission.requires_flags.is_empty() and commission.excluded_flags.is_empty() and commission.success_flags.is_empty() and commission.partner == null, "[③ %s] 플래그 · 짝이 있다" % tag)
+	# ④ 사연의 귀띔
+	var key_text := kc.dialogue
+	_expect(errs, not key_text.contains("\n") and key_text.contains("물러") and key_text.contains("옆으로") and not key_text.contains("높이만"), "[④] 열쇠 사연이 한 문단이 아니거나 귀띔(물러 · 옆으로)이 없다")
+	var side_paragraphs := sc.dialogue.split("\n", false)
+	_expect(errs, side_paragraphs.size() == 2 and side_paragraphs[0].contains("붙") and sc.dialogue.length() <= StoryText.DIALOGUE_MAX, "[④] 곁 사연이 문단 둘 · 첫 문단의 '붙' · 280자 안이 아니다")
+	for text in [key_text, sc.dialogue]:
+		_expect(errs, not text.contains("크게 휘두") and not text.contains("\""), "[④] 사연에 '크게 휘두'나 큰따옴표가 있다")
+	_expect(errs, StoryText.compose_dialogue(key_text, "가".repeat(longest)).length() <= StoryText.DIALOGUE_MAX, "[④] 열쇠 사연 + 가장 긴 갈래 문단이 %d자를 넘는다" % StoryText.DIALOGUE_MAX)
+	# ⑤ T249의 일반 규칙을 이 장에 건다
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
+	for mine: Commission in [kc, sc]:
+		var mine_key := _combo_key(mine)
+		for other in all:
+			if other.resource_path != mine.resource_path and _combo_key(other) == mine_key:
+				errs.append("[⑤] %s와 %s의 조합이 같다(%s)" % [mine.resource_path.get_file(), other.resource_path.get_file(), mine_key])
+	for path in _res_files(TALE_DIR):
+		var tale := load(path) as TaleData
+		if tale != null and tale.until_day > 0 and tale.commission != null:
+			_expect(errs, tale.commission.client_name != kc.client_name, "[⑤] 열쇠 의뢰인 %s가 마감 있는 이야기 %s의 의뢰인과 같다" % [kc.client_name, String(tale.id)])
+	var seen := _first_seen_day(_base_schedule, _opp_file(sc))
+	if seen > 0:
+		_expect(errs, seen + 1 <= chapter.min_day + side.chapter_wait_days, "[⑤] 곁의 상대가 처음 서는 날 %d + 1이 3장 곁의 첫날 %d보다 늦다" % [seen, chapter.min_day + side.chapter_wait_days])
 	return "OK" if errs.is_empty() else " / ".join(errs)

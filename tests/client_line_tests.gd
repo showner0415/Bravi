@@ -41,6 +41,8 @@ const PATHS: Array[String] = [
 	"res://data/commissions/story/sheath_adele.tres",
 	"res://data/commissions/story/hearing_anselmo.tres",
 	"res://data/commissions/story/market_silvio.tres",
+	"res://data/commissions/story/ledger_serafina.tres",
+	"res://data/commissions/story/amends_leandro.tres",
 ]
 ## 글자 수의 상한(공백과 문장부호 포함). 정산의 글은 두 줄, 흥정의 대답은 한 줄에 들어가야 한다.
 const SETTLE_MAX := 56

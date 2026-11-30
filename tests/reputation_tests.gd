@@ -43,6 +43,8 @@ const COMMISSION_PATHS: Array[String] = [
 	"res://data/commissions/variants/noble_ledger.tres",
 	"res://data/commissions/story/hearing_anselmo.tres",
 	"res://data/commissions/story/market_silvio.tres",
+	"res://data/commissions/story/ledger_serafina.tres",
+	"res://data/commissions/story/amends_leandro.tres",
 ]
 
 ## 테스트가 적는 팁 문턱.
