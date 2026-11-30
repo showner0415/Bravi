@@ -1,6 +1,6 @@
 class_name ProloguePanel
 extends Control
-## 첫머리의 글 판(계획 065a 결정 1602): 카운터 위에 겹친 어두운 바탕과 종이 판 하나. 칼집 자리는 코드로 그린 자리표시이고 067이 그림으로 바꾼다.
+## 첫머리의 글 판(계획 065a 결정 1602): 카운터 위에 겹친 어두운 바탕과 종이 판 하나. 칼집 자리는 묶인 칼집 그림이다(계획 067. 그림이 없으면 코드로 그린 자리표시).
 ## 버튼 하나("문을 연다")를 누르면 dismissed를 내고 스스로 떼어 낸다. 표시를 적는 일은 부른 쪽의 몫이다.
 
 signal dismissed
@@ -77,8 +77,18 @@ func _ready() -> void:
 	_go.grab_focus()
 
 
-## 짙은 고동 칼집 하나와 끈 세 겹. 같은 이름의 그림이 생기면 이 노드를 바꾼다(067).
+## 묶인 칼집 그림(계획 067). 그림 파일이 없으면 짙은 고동 도형 하나와 끈 세 겹으로 돌아간다.
 func _make_scabbard() -> Control:
+	if ResourceLoader.exists(Ui.SCABBARD_TIED_PATH):
+		var art := TextureRect.new()
+		art.name = "ScabbardSlot"
+		art.texture = load(Ui.SCABBARD_TIED_PATH) as Texture2D
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.custom_minimum_size = SCABBARD_SIZE
+		art.size = SCABBARD_SIZE
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return art
 	var slot := Control.new()
 	slot.name = "ScabbardSlot"
 	slot.custom_minimum_size = SCABBARD_SIZE

@@ -16,11 +16,12 @@ const PORTRAITS := {
 	"return_hatter.tres": "beatrice.png", "return_baker.tres": "guglielmo.png", "washer_hand.tres": "nella.png",
 	"proxy_challenge.tres": "serafina.png",
 	"swarm_customs.tres": "cecilia.png", "customs_boots.tres": "cornelia.png", "dance_beat.tres": "orsola.png", "bet_falls.tres": "gasparo.png", "noble_ledger.tres": "leandro.png", "spice_armband.tres": "silvio.png", "boar_drive.tres": "matteo.png", "sister_sword.tres": "ines.png",
+	"sheath_adele.tres": "adele.png", "hearing_anselmo.tres": "anselmo.png", "market_silvio.tres": "silvio.png",
 }
 ## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
 const NO_PORTRAIT: Array[String] = []
-## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오.
-const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png"]
+## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노.
+const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
 const PORTRAIT_SIZE := Vector2i(450, 675)
 ## T176: 닫힌 틈의 바탕 회색(결정 970). 손대지 못한 그림은 여기에 — 단정에서 빼고 INFO만(057 2부에서 비었다).
@@ -43,6 +44,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T77", "name": "카운터 그림: 의뢰인 그림의 자리·대신 서는 도형·이름 글, 배경 두 장과 층, 정산의 그림 경로", "fn": t77_counter_art},
 		{"id": "T167", "name": "의뢰인과 그림: 이름 하나에 그림 하나, 새 셋의 틀", "fn": t167_client_portraits},
 		{"id": "T176", "name": "의뢰인 그림의 닫힌 틈: 바탕 회색(d2)의 20화소 이상 덩이가 0", "fn": t176_pocket_gray},
+		{"id": "T248", "name": "칼집 그림: 파일 둘의 크기 · 여백, 첫머리 판의 슬롯, 벽의 자리 · 층 · 겹침 없음", "fn": t248_scabbard},
 	]
 
 
@@ -109,8 +111,7 @@ func _check_client(errs: Array[String], screen: Node, commission: Commission, la
 
 func t77_counter_art() -> String:
 	var errs: Array[String] = []
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	if all.size() != PORTRAITS.size() + NO_PORTRAIT.size():
 		errs.append("의뢰 %d개 (기대 %d)" % [all.size(), PORTRAITS.size() + NO_PORTRAIT.size()])
 	var art := _art_on()
@@ -191,8 +192,7 @@ func t77_counter_art() -> String:
 ## 역방향은 그림 없는 의뢰를 뺀다 — 결정 876으로 둘 이상이 도형으로 남아도 빈 값 하나에 이름 둘이 붙는 거짓 실패가 없게.
 func t167_client_portraits() -> String:
 	var errs: Array[String] = []
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	var by_name := {}
 	var by_file := {}
 	for commission in all:
@@ -325,3 +325,127 @@ func _d2_blobs(image: Image) -> Array:
 		else:
 			small += 1
 	return [total, big, small]
+
+
+# ================================================================ T248 칼집 그림(계획 067, 결정 1704 · 1705)
+const SCABBARD_HEIGHT := 600
+const SCABBARD_MARGIN := 4
+const SCABBARD_ROW_GAP := 2
+
+
+## ① 파일 둘: 크기 같음 · 높이 600 · 바깥 4px 테의 알파 > 0 화소 0 · 불투명 첫 행과 끝 행의 차 ≤ 2px.
+## ② 첫머리 판의 ScabbardSlot ③ add_room의 ScabbardWall ④ 카운터 · 정산의 층과 벽 자리의 겹침.
+func t248_scabbard() -> String:
+	var errs: Array[String] = []
+	var images: Array[Image] = []
+	for path in [Ui.SCABBARD_TIED_PATH, Ui.SCABBARD_UNTIED_PATH]:
+		var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if image == null:
+			errs.append("%s를 읽지 못함" % path)
+			continue
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		images.append(image)
+		if image.get_height() != SCABBARD_HEIGHT:
+			errs.append("%s 높이 %d (기대 %d)" % [path.get_file(), image.get_height(), SCABBARD_HEIGHT])
+		var rim := 0
+		var first_row := -1
+		var last_row := -1
+		for y in image.get_height():
+			for x in image.get_width():
+				var a := image.get_pixel(x, y).a
+				var on_rim := x < SCABBARD_MARGIN or y < SCABBARD_MARGIN or x >= image.get_width() - SCABBARD_MARGIN or y >= image.get_height() - SCABBARD_MARGIN
+				if on_rim and a > 0.0:
+					rim += 1
+				if a >= 0.5:
+					if first_row < 0:
+						first_row = y
+					last_row = y
+		if rim > 0:
+			errs.append("%s 바깥 %dpx 테에 알파 > 0 화소 %d" % [path.get_file(), SCABBARD_MARGIN, rim])
+		var rows: Array[int] = [first_row, last_row]
+		if path == Ui.SCABBARD_TIED_PATH:
+			_rows_tied = rows
+		else:
+			if absi(_rows_tied[0] - rows[0]) > SCABBARD_ROW_GAP or absi(_rows_tied[1] - rows[1]) > SCABBARD_ROW_GAP:
+				errs.append("두 그림의 불투명 첫 행 · 끝 행 차 %s vs %s (한도 %dpx)" % [_rows_tied, rows, SCABBARD_ROW_GAP])
+	if images.size() == 2 and images[0].get_size() != images[1].get_size():
+		errs.append("두 그림의 크기가 다름 %s vs %s" % [images[0].get_size(), images[1].get_size()])
+	var tied := load(Ui.SCABBARD_TIED_PATH) as Texture2D
+	# ② 첫머리 판
+	var probe := Control.new()
+	_tree.root.add_child(probe)
+	var panel := ProloguePanel.open(probe, "글", "")
+	var slot := panel.find_child("ScabbardSlot", true, false) as TextureRect
+	if slot == null:
+		errs.append("ScabbardSlot이 TextureRect가 아니거나 없음")
+	else:
+		if slot.texture != tied:
+			errs.append("ScabbardSlot의 텍스처가 묶인 그림이 아님")
+		if not slot.position.is_equal_approx(Vector2(0, 40)) or not slot.size.is_equal_approx(ProloguePanel.SCABBARD_SIZE):
+			errs.append("ScabbardSlot 자리 %s 크기 %s" % [slot.position, slot.size])
+		if slot.stretch_mode != TextureRect.STRETCH_KEEP_ASPECT_CENTERED or slot.expand_mode != TextureRect.EXPAND_IGNORE_SIZE:
+			errs.append("ScabbardSlot의 늘임 %d 확장 %d" % [slot.stretch_mode, slot.expand_mode])
+		if slot.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			errs.append("ScabbardSlot이 마우스를 받음")
+	probe.free()
+	# ③ add_room
+	var room_probe := Control.new()
+	_tree.root.add_child(room_probe)
+	Ui.add_room(room_probe)
+	var room_at := _index(room_probe, "Room")
+	var wall := room_probe.get_node_or_null("ScabbardWall") as TextureRect
+	if wall == null:
+		errs.append("ScabbardWall이 없음")
+	else:
+		if room_at < 0 or wall.get_index() != room_at + 1:
+			errs.append("ScabbardWall이 Room 바로 다음이 아님 (%d, %d)" % [wall.get_index(), room_at])
+		if wall.texture != tied:
+			errs.append("ScabbardWall의 텍스처가 묶인 그림이 아님")
+		if not Rect2(wall.position, wall.size).is_equal_approx(Ui.SCABBARD_WALL_RECT):
+			errs.append("ScabbardWall 자리 %s (기대 %s)" % [Rect2(wall.position, wall.size), Ui.SCABBARD_WALL_RECT])
+		if wall.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			errs.append("ScabbardWall이 마우스를 받음")
+	room_probe.free()
+	# ④ 층과 겹침
+	if Ui.SCABBARD_WALL_RECT.position.y < Ui.HEADER_HEIGHT or Ui.SCABBARD_WALL_RECT.end.y > Ui.COUNTER_FRONT_Y:
+		errs.append("SCABBARD_WALL_RECT %s가 머리 띠 아래 · 카운터 앞 띠 위가 아님" % Ui.SCABBARD_WALL_RECT)
+	var commission := load("res://data/commissions/first_blood.tres") as Commission
+	var day := _day_with(commission)
+	var counter := _spawn_screen(Session.COUNTER_PATH, day)
+	_check_wall_layers(errs, counter, "카운터")
+	counter.free()
+	day.accept()
+	var record := DuelRecord.new()
+	record.ended = true
+	record.end_reason = DuelTypes.EndReason.CONDITION
+	day.finish_duel(record)
+	var settlement := _spawn_screen(Session.SETTLEMENT_PATH, day)
+	_check_wall_layers(errs, settlement, "정산")
+	settlement.free()
+	return "OK" if errs.is_empty() else ", ".join(errs)
+
+
+var _rows_tied: Array[int] = [0, 0]
+
+
+func _check_wall_layers(errs: Array[String], screen: Node, label: String) -> void:
+	_expect_order(errs, screen, ["Room", "ScabbardWall", "Client"], label)
+	var skip := [screen.get_node_or_null("Client"), screen.get_node_or_null("Room"), screen.get_node_or_null("ScabbardWall"), screen.get_node_or_null("CounterFront")]
+	for c in screen.get_children():
+		_wall_overlaps(errs, c, skip, label)
+
+
+func _wall_overlaps(errs: Array[String], node: Node, skip: Array, label: String) -> void:
+	if skip.has(node):
+		return
+	var control := node as Control
+	if control != null:
+		if not control.visible:
+			return
+		var solid := control is Button or control is PanelContainer or (control is Label and not (control as Label).text.is_empty())
+		if solid and control.get_global_rect().size != Vector2.ZERO and control.get_global_rect().intersects(Ui.SCABBARD_WALL_RECT):
+			errs.append("%s: %s(%s)가 벽의 칼집 자리와 겹침" % [label, control.name, control.get_global_rect()])
+	for child in node.get_children():
+		_wall_overlaps(errs, child, skip, label)

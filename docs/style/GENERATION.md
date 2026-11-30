@@ -948,3 +948,42 @@
   - 보이는 몫: 큰 베기의 휘두름 u 0.35 ~ 0.75(150ms 가운데 52 ~ 112ms, 팔 각 165° → 69°). `armUp`은 u 0.35까지, 보통 팔은 u 0.75부터. 읽는 구간(u 0 앞)에는 서지 않는다.
   - 판 S0(칼끝 차, 배율 0.76 · 0.85 · 0.89): `armUp` → `armChop` 정지 24.8 · 27.7 · 29.0 / 앞뒤 1/240초 21.1 · 23.6 · 24.7, `armChop` → 보통 팔 정지 18.9 · 21.2 · 22.2 / 앞뒤 24.5 · 27.4 · 28.7. 지금은 `armUp` → 보통 팔이 타격 순간(u 1) 한 번에 78.5px 튄다. 길이 ±5단위(±16px), ρ ±3° 안에서 0.85 배율 31.3px(재는 것을 넘으면 `s0_chop.gd`로 ρ · u를 다시 맞춘다). 이 길이와 방향은 한 쌍의 최적이다(둘 다 30px 안에 드는 좁은 골짜기이니 자르기 뒤 잰 길이로 다시 셈한다).
 - 사용자 답 2026-11-29 — 그리지 않고 1부로 닫는다. 쓴 장 0, 호출 0. 프롬프트 파일은 올리지 않았다.
+
+
+## 계획 067 (2026-11-30, 칼집 시트와 새 얼굴 셋. 몫: 최대 7장(그림 넷 각 1 + 다시 그리기 셋, 한 그림에 두 장까지 — 결정 1700 v2, 메인이 승인, 사용자 위임). 이 절은 칼집까지다 — 얼굴 셋은 작업 8에서 옮긴다)
+
+### 칼집 K1a (작업 4 · 5, 쓴 장 1 / 몫 7, 다시 그리기 0)
+
+돌리기 전에 적은 장 수: K1a 이번 1장 · 쓴 장 0 · 남은 몫 7(작업 폴더 `%TEMP%\bravi-style\067\gen-log.md`에 먼저 적고 생성 뒤에 여기로 옮겼다 — 결정 1700 v2). 호출은 `gpt-6.2-sol` · `high` · read-only이고 `docs/style/tools/run-codex.ps1`로 돌렸다(`-TimeoutSec 170`, 감싸개 `genK.ps1`).
+
+| 장 | 프롬프트 | 넣은 그림 | 결과 | 걸린 시간 | thread |
+|---|---|---|---|---|---|
+| K1a | `prompts/067-K1a-scabbard.txt`(칼집 하나의 두 모습 — 끈 세 번 감은 묶임과 끈만 없는 같은 칼집, 곧은 십자 날밑. 피 · 상처 · 글자 · 바닥 그림자 없음. `sheathed sword` 한 구절) | `in/067-in-scabbard`(스케치 하나, 1024×1536 `#D8D8D8`, `77A8A2F7…F798BABA`) | `067-K1a-scabbard.png` 1024×1536, 1,111,718B(`B6A61860…5FA34F63`). 막힘 없음 · git_same · cfg_same · old_imgs_same True | 56초 | `01a22a5d-f2a0-7fd2-bb44-3200161464c2` |
+
+- 넣은 그림: 스케치 하나뿐이다. 다른 게임 · 작가의 그림은 넣지 않는다.
+- 마른 실행(`dryrun-K1a.txt`, 호출 0): 모델 `gpt-6.2-sol` · 추론 `high` · `read-only` 모두 True, `--image` 하나(스케치와 같음), `{WORKDIR}` 남음 0, 큰따옴표 0, 비 ASCII 0, F11 셋(`new, original illustration` · `line weight` · `Do not add`) True, 설정 해시 불변, 호출 폴더 지움, `git status` 불변. 금지어 훑기는 막는 구절 안(`curly`, `puffy`)에서만 걸림.
+- 호출 K1a(`gen-K1a-1-record.txt`): 부른 도구는 `exec` 안의 그림 도구 하나(`image_gen__imagegen`), 설정 해시 `3E370EB0…A7A12F6A` 전후 같음, 호출 전후 `git status` ` M .gitignore`뿐.
+- 재기와 판 S1(`runS1.ps1 -Src … -Tag K1a` → `measure-S1-K1a.txt`, Godot 없음): 스케치로 한 번 돌려 20/20 PASS를 본 뒤 생성 그림으로 **ALL PASS 20 / 20** — H3 · H5 · K-1 덩이 2 · K-2 높이 차 0.00%(`cutpair -Verify` — 여백 4px 테의 알파 0, 높이 600) · K1 선 색 `63,42,28` · K2′ 선 굵기 6~7단위(최대 ÷ 최소 1.17) · K3′ 칠의 평평함 · K-4 끈 띠 3(끈 없는 쪽 끈 화소 0.044%) · K-3 같은 물건(끈 부류를 뺀 IoU 0.919, 칼자루 상자 0.935) · K-5 끈 대 가죽 Y 차 0.263, 선 대 벽 0.669 · K-6 벽 크기의 끈 띠 3.9px, 선 굵기 ÷ 선반 칼 1.10 · K-7 자리(벽 `(10, 240, 80, 292)`에서 머리 띠 · 앞 띠 · 의뢰인 · 말풍선과 겹침 0, 짝 손님 자리에서 덮임 87.4%는 적기만 — 판 S-D-1).
+- 판의 판정(판 S1): 넘음 — 메인이 대신 판정(사용자 위임), **판 S-D에서 사용자가 본다**. 눈 확인: 끈 세 번 감은 묶임이 벽 크기에서 읽힌다 · 끈 없는 모습이 같은 칼집으로 읽힌다 · 날밑이 곧은 십자 · 피 · 글자 · 바닥 그림자 없음.
+- 넣은 그림(작업 5): 원본 `basis/scabbard-sheet.png`(같은 바이트), 게임 파일 `assets/art/counter/scabbard_tied.png`(`EE7FD0A3…C424D3BE`, 123×600) · `scabbard_untied.png`(`2C0AA6ED…9B3A95DC`)는 `cutpair.ps1`의 출력 그대로(123×600). 방은 `patchwall.ps1`로 손질(생성 0 — `assets/MANIFEST.md`의 방 줄).
+- 쓴 장 1 / 몫 7 · 다시 그리기 0 — 칼집 그림 생성 끝.
+
+### 얼굴 셋 A1a · G1a · N1a (작업 7 · 8, 쓴 장 4 / 몫 7 — 칼집 1 · 얼굴 3, 다시 그리기 0)
+
+돌리기 전에 적은 장 수: A1a 이번 1장 · 쓴 장 1 · 남은 몫 6 / G1a 이번 1장 · 쓴 장 2 · 남은 몫 5 / N1a 이번 1장 · 쓴 장 3 · 남은 몫 4(작업 폴더 `%TEMP%\bravi-style\067\gen-log.md`에 먼저 적고 생성 뒤에 여기로 옮겼다 — 결정 1700 v2). 호출은 `gpt-6.2-sol` · `high` · read-only이고 감싸개 `genC.ps1 -Who <이름> -Try 1`로 돌렸다(`-TimeoutSec 170`). 호출마다 넣은 그림은 우리 스케치 하나뿐이다(`in/067-in-client-<이름>`). 다른 게임 · 작가의 그림은 넣지 않는다.
+
+| 장 | 프롬프트 | 넣은 그림 | 결과 | 걸린 시간 | thread |
+|---|---|---|---|---|---|
+| A1a 아델레 | `prompts/067-A1a-client-adele.txt` | `in/067-in-client-adele`(`06D3131F…F5F58`) | `067-A1a-client-adele.png` 1024×1536, 1,203,393B(`5E515599…66ADA5`) | 55초 | `01a22a6c-51f0-7011-a4b4-6fd831372944` |
+| G1a 안셀모 | `prompts/067-G1a-client-anselmo.txt` | `in/067-in-client-anselmo`(`1E2B9AA7…6DF0B1`) | `067-G1a-client-anselmo.png` 1024×1536, 1,236,576B(`C7C2FA42…8A1CABE457`) | 56초 | `01a22a6d-a3e7-70e0-bd04-b5683fa21820` |
+| N1a 니노 | `prompts/067-N1a-client-nino.txt` | `in/067-in-client-nino`(`AD8153FC…FD227D`) | `067-N1a-client-nino.png` 1024×1536, 1,192,001B(`AD92D008…C0482FC1F`) | 58초 | `01a22a6e-f061-7411-bcce-e5bc5442566d` |
+
+- 마른 실행(`dryrun-faces.txt`, 호출 0)과 스케치 재기(`measure-sketch-<이름>.txt`): 셋 모두 모델 · 추론 · read-only True, `--image` 하나, `{WORKDIR}` 남음 0, 큰따옴표 0, 비 ASCII 0, F11 셋 True, 설정 해시 불변. 스케치 재기는 아델레 18 PASS / 0 FAIL, 안셀모 20 / 0, 니노 20 / 0.
+- 호출 기록(`gen-<장>-1-record.txt`): 셋 모두 부른 도구는 `exec` 안의 그림 도구 하나(`image_gen__imagegen`), 설정 해시 `3E370EB0…A7A12F6A` 전후 같음, 호출 전후 `git status` ` M .gitignore`뿐, `git_same` · `cfg_same` · `old_imgs_same` True.
+- 재기와 판 S2~S4(`runS5.ps1 -Src … -Who <이름> -Tag <장>` → `measure-S2-adele.txt` · `measure-S3-anselmo.txt` · `measure-S4-nino.txt`, Godot 없음). 손질한 450×675 후보는 작업 폴더의 `adele-A1a.png`(`02F225DD…6DA6F0326`) · `anselmo-G1a.png`(`1A0BD300…E22A83ECE`) · `nino-N1a.png`(`20E0A6D9…5713EAA2`)이고 게임 파일은 그 후보 그대로다.
+- 판의 판정(판 S2~S4): 넘음 — 메인이 대신 판정(사용자 위임), **판 S-D에서 사용자가 본다**. 굳은 확인에서 걸린 FAIL 다섯은 메인이 눈으로 읽고 넘겼다. 까닭은 다음과 같다.
+  - 아델레 17 PASS · 1 FAIL — `adele_braid`: "땋은 머리가 얼굴 축의 한쪽에 80% 이상"이 0.569. 재는 자가 얼굴 옆의 머리까지 턱 아래 머리로 셌다. 눈으로는 땋은 머리가 한쪽 어깨로 턱 아래 1.8 Fh까지 내려온다(깊이 기준 ≥ 0.6 Fh는 통과) → 넘김.
+  - 안셀모 18 PASS · 2 FAIL — `a` 얼굴 높이 0.776(기준 ±15%): 살갗만 재는 자에 수염 몫이 빠졌다 → 넘김. `anselmo_beard` 입 아래 0.229 Fh(기준 0.25, 겨눔 0.35): 근소하게 모자라고 밑줄 폭 비는 0.986으로 네모진 수염이다 → 넘김, 판 S-D에 올림.
+  - 니노 17 PASS · 2 FAIL — `nino_glove` 덩이 2: 갈색 반 망토가 장갑 색으로 셌고 장갑은 깃펜을 쥔 한 손뿐이다 → 넘김. `nino_quill` 얼굴 상자에 닿음: 깃펜이 얼굴 옆에 들렸을 뿐 얼굴을 가리지 않는다(길이 0.719 Fh · 폭 0.067 Fw는 기준 안) → 넘김.
+- 넣은 그림(작업 8): 원본 `basis/client-adele.png` · `client-anselmo.png` · `client-nino.png`(generated의 1024×1536과 같은 바이트), 게임 파일 `assets/art/clients/adele.png` · `anselmo.png` · `nino.png`(450×675). 아델레만 의뢰(`story/sheath_adele.tres`)에 걸었고 안셀모 · 니노는 의뢰가 없어 T167 ②의 INFO 둘이 기대 출력이다.
+- 쓴 장 4 / 몫 7 · 다시 그리기 0 — 계획 067의 그림 생성 끝.

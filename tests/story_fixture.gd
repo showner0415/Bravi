@@ -2,6 +2,8 @@ extends RefCounted
 ## 시험용 장 다섯 · 이야기 · 의뢰를 코드로 짓는다(계획 065 결정 1593). 문턱 표는 두지 않는다 — 부르는 쪽이 넘긴다.
 ## 표의 꼴: {"ch1": {"min_reputation": 24, "min_done": 3, "min_day": 5, "gap_days": 0}, ... "ch5": {...}}.
 
+const DT := preload("res://scripts/duel/duel_types.gd")
+
 const OPPONENT_DIR := "res://data/opponents/"
 ## 장 1~3의 상대(아고스티노 · 코르넬리아 · 세라피나). 4 · 5장은 이름만 있는 상대다.
 const OPPONENT_FILES := ["opponent_05.tres", "opponent_08.tres", "opponent_04.tres"]
@@ -61,12 +63,38 @@ static func tales(chapter_list: Array[StoryChapter]) -> Array[TaleData]:
 	return out
 
 
-## 기존 일정의 하루들과 이야기에 시험용 장을 더한 새 일정(받은 일정은 고치지 않는다).
-static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
+## 실제 일정이 장을 켜도 장 밖의 하루만 보는 테스트가 쓰는 사본: 날 · 되돌이 · chapter가 빈 이야기만 든다(계획 066 1628). 받은 일정은 고치지 않고 날 · 이야기 자원은 같은 객체다.
+static func without_story(base: DaySchedule) -> DaySchedule:
 	var built := DaySchedule.new()
 	built.days.append_array(base.days)
-	built.tales.append_array(base.tales)
 	built.loop_from = base.loop_from
+	for entry in base.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chapter == &"":
+			built.tales.append(tale)
+	return built
+
+
+## 받아 주기(HoldCondition) 판의 끝난 기록: 막힘 blocks번, won이면 그 뒤 유효타로 이겨 CONDITION으로 끝나고 아니면 시간이 다 됐다. 공격 기록은 코어가 쓰는 칸을 다 채운다.
+static func hold_record(blocks: int, won: bool) -> DuelRecord:
+	var record := DuelRecord.new()
+	var t := 1.0
+	for i in blocks:
+		record.add({"type": DuelRecord.STRIKE, "t": t, "result": DT.StrikeResult.BLOCKED, "braced": false})
+		t += 1.0
+	if won:
+		record.add({"type": DuelRecord.ATTACK, "t": t, "result": DT.AttackResult.HIT, "direction": DT.Direction.CENTER, "height": DT.Height.MID,
+			"part": DT.Part.TORSO, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "opponent_posture": 0,
+			"opponent_state": DT.OpponentState.STAGGER, "rash": false, "posture_gain": 0, "cells": 0, "dodged": false, "lunge": false})
+	record.ended = true
+	record.end_reason = DT.EndReason.CONDITION if won else DT.EndReason.TIME_UP
+	record.elapsed = 60.0
+	return record
+
+
+## 기존 일정의 하루들과 장 밖의 이야기에 시험용 장을 더한 새 일정(받은 일정은 고치지 않는다).
+static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
+	var built := without_story(base)
 	var chapter_list := chapters(thresholds)
 	built.chapters.append_array(chapter_list)
 	built.tales.append_array(tales(chapter_list))

@@ -170,7 +170,8 @@ func _test_schedule() -> DaySchedule:
 	schedule.days = days
 	var tales: Array[TaleData] = []
 	for tale in real.tales:
-		if tale.from_day <= 7:
+		# 장의 이야기는 이 시험용 일정(장 없음)에 들이지 않는다(계획 066).
+		if tale.from_day <= 7 and tale.chapter == &"":
 			tales.append(tale)
 	schedule.tales = tales
 	schedule.loop_from = 8
@@ -495,7 +496,9 @@ func _check_flags_survive(errs: Array[String], schedule: DaySchedule, rules: Eco
 ## ⑥ 같은 DayState에 loop_from = 1인 사본 일정을 주면 끝(14일차) 뒤가 첫째 하루로 돌아간다. 8일차는 날 열넷의 제자리다.
 func _check_back_to_one(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
 	var copy := _schedule_of(schedule.days.duplicate(), 1)
-	copy.tales = schedule.tales.duplicate()
+	for tale in schedule.tales:
+		if tale.chapter == &"":
+			copy.tales.append(tale)
 	var day := _state(schedule, rules)
 	day.schedule = copy
 	day.restore(_morning(8, []))
@@ -575,7 +578,7 @@ func _check_to_the_end(errs: Array[String], schedule: DaySchedule, rules: Econom
 	var flags := PackedStringArray(walked["flags"])
 	var remaining := PackedStringArray()
 	for tale in schedule.tales:
-		if TaleLine.is_unfinished(tale, flags, int(walked["next_day"])):
+		if tale.chapter == &"" and TaleLine.is_unfinished(tale, flags, int(walked["next_day"])):
 			remaining.append(String(tale.id))
 	if not remaining.is_empty():
 		var rows: Array = walked["rows"]

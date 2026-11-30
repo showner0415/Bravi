@@ -32,6 +32,11 @@ const CLIENT_ART_NAME_RECT := Rect2(-40, -76, 300, 28)
 ## 카운터 배경 그림 둘(결정 352). 파일이 없으면 코드 그림(들보, 나무 띠)으로 돌아간다.
 const COUNTER_ROOM_PATH := "res://assets/art/counter/room.png"
 const COUNTER_FRONT_PATH := "res://assets/art/counter/front.png"
+## 벽의 칼집 둘(계획 067 결정 1705). 묶인 것이 벽에 걸리고 끈 없는 것은 072가 엔딩 뒤에 쓴다.
+const SCABBARD_TIED_PATH := "res://assets/art/counter/scabbard_tied.png"
+const SCABBARD_UNTIED_PATH := "res://assets/art/counter/scabbard_untied.png"
+## 선반 셋째 · 넷째를 덮은 왼쪽 벽 띠 안의 자리(여백 4px 포함 그림이라 그림은 이보다 조금 작게 그려진다).
+const SCABBARD_WALL_RECT := Rect2(10, 240, 80, 292)
 ## front.png가 시작하는 y: 1920 그림의 F행(810) ÷ 1.5. F는 윗변 짙은 선 안이라 의뢰인 위에 벽 줄이 얹히지 않는다(결정 352).
 const COUNTER_FRONT_Y := 540.0
 ## 화면이 열린 뒤 누름을 받지 않는 시간(밀리초). 앞 화면에서 빠르게 두 번 누른 것(더블클릭, Space 두 번)의
@@ -286,6 +291,9 @@ static func add_room(parent: Control) -> void:
 		return
 	var room := _add_art(parent, load(COUNTER_ROOM_PATH) as Texture2D, Rect2(0, 0, 1280, 720), TextureRect.STRETCH_SCALE)
 	room.name = "Room"
+	if ResourceLoader.exists(SCABBARD_TIED_PATH):
+		var scabbard := _add_art(parent, load(SCABBARD_TIED_PATH) as Texture2D, SCABBARD_WALL_RECT, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		scabbard.name = "ScabbardWall"
 
 
 ## 카운터 앞 띠: 방 그림의 F행 아래를 의뢰인 위에 얹는다(결정 352). 그림 파일이 없으면 코드의 나무 띠다.

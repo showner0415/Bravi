@@ -556,7 +556,9 @@ func t317_layout() -> String:
 	book_day.results[0]["score"] = 100
 	var book_screen := _spawn(book_day)
 	var book := _node(book_screen, "BookPanel")
-	_expect(errs, book != null and _rect_of(book) == Closing.BOOK_RECT, "⑦ BookPanel이 없거나 칸이 BOOK_RECT가 아님")
+	# 실제 일정은 장이 켜져(계획 066) 이야기 카드가 서면 장부 판이 BOOK_RECT_STORY로 옮는다 — 폭 720은 같다.
+	var book_rect := Closing.BOOK_RECT_STORY if _node(book_screen, "StoryPanel") != null else Closing.BOOK_RECT
+	_expect(errs, book != null and _rect_of(book) == book_rect and book_rect.size.x == 720.0, "⑦ BookPanel이 없거나 칸이 BOOK_RECT(카드가 서면 BOOK_RECT_STORY)가 아님")
 	var longest := "가나다라마바사아자차카타 — 충족도 100 · 기본 보수 9999 · 팁 999 · 다침"
 	var probe_label := _node(book_screen, "Money") as Label
 	_expect(errs, probe_label != null and _text_width(probe_label, longest, 20) <= Closing.BOOK_RECT.size.x - 44.0,

@@ -19,6 +19,7 @@ const ASSIGNED := {
 	"swarm_customs.tres": "court.tres", "spice_armband.tres": "alley.tres", "customs_boots.tres": "piazza.tres", "dance_beat.tres": "court.tres", "bet_falls.tres": "piazza.tres", "noble_ledger.tres": "alley.tres",
 	"proxy_challenge.tres": "piazza.tres", "return_hatter.tres": "piazza.tres", "return_baker.tres": "alley.tres", "washer_hand.tres": "alley.tres",
 	"boar_drive.tres": "piazza.tres", "sister_sword.tres": "alley.tres",
+	"sheath_adele.tres": "court.tres", "hearing_anselmo.tres": "piazza.tres", "market_silvio.tres": "alley.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {
@@ -68,8 +69,7 @@ func t72_stages() -> String:
 			errs.append("%s: StageData·그림·이름 없음" % file)
 		elif Vector2i(stage.texture.get_size()) != STAGE_SIZES[file]:
 			errs.append("%s: 그림 크기 %s (기대 %s)" % [file, Vector2i(stage.texture.get_size()), STAGE_SIZES[file]])
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	if all.size() != ASSIGNED.size():
 		errs.append("의뢰 %d개 (기대 %d)" % [all.size(), ASSIGNED.size()])
 	for c in all:

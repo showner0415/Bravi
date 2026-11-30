@@ -6,6 +6,7 @@ const Walk := preload("res://tests/story_walk.gd")
 
 const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
+const Borrowed := preload("res://tests/borrowed_hands.gd")
 const Session := preload("res://scripts/game_session.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
@@ -287,10 +288,13 @@ func t233_resources() -> String:
 			_check_sample(errs, again, "왕복")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(out_path))
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
-	_expect(errs, schedule != null and schedule.chapters.is_empty(), "[실제] 일정의 chapters가 비어 있지 않다")
+	_expect(errs, schedule != null and schedule.chapters.size() == 2 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing", "[실제] 일정의 chapters가 실제 장 둘(sheath · hearing)이 아니다")
 	if schedule != null:
+		# 장의 이야기 셋: 열쇠 둘(대기 0)과 곁 하나(대기는 장의 값이라 0이 아니어도 된다)
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing"}
 		for tale in schedule.tales:
-			_expect(errs, tale.chapter == &"" and tale.chapter_wait_days == 0, "[실제] 이야기 %s의 장 칸이 비어 있지 않다" % String(tale.id))
+			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
+			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if tale.id == &"market_silvio" else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio 셋)" % String(tale.id))
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		_expect(errs, commission.success_flags.is_empty(), "[실제] 의뢰 %s의 success_flags가 비어 있지 않다" % commission.client_name)
 	return "OK" if errs.is_empty() else " / ".join(errs)
@@ -725,6 +729,7 @@ func t235_day_state() -> String:
 
 const LONG_ID := 24
 const NEW_TALE_TEXT := 40
+const FLAG_BUDGET_MARGIN := 64
 
 
 ## 최악 예산의 무리(결정 1573). chapter_marks는 장의 표시 다섯. 실제 일정에서 센 것 + 새 이야기 열 × 둘 · 장 표시 · story. 넷 · oath_bent.
@@ -791,7 +796,9 @@ func t236_flag_budget() -> String:
 		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
 		marks.append("story.done.%s.9999.declined.9999" % id)
 	var group := _budget_group(schedule, marks)
-	_expect(errs, group.size() <= 83, "[예산] 최악 무리가 83을 넘는다(%d)" % group.size())
+	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 5 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①(256개)이, 257째의 버림은 ③이 지킨다(계획 068 1729).
+	var budget_ceiling: int = DayState.FLAG_READ_LIMIT - FLAG_BUDGET_MARGIN
+	_expect(errs, group.size() <= budget_ceiling, "[예산] 최악 무리가 천장 %d를 넘는다(%d)" % [budget_ceiling, group.size()])
 	for flag in group:
 		_expect(errs, flag.length() <= DayState.FLAG_TEXT_LIMIT, "[예산] 표시 %s가 %d자" % [flag, flag.length()])
 	var full := _padded(group, DayState.FLAG_READ_LIMIT)
@@ -841,7 +848,7 @@ func t236_flag_budget() -> String:
 
 const OPPONENT_DIR := "res://data/opponents/"
 const FIGHTS_PER_DAY := 3
-## 장 id → 빌린 손 주인의 상대 경로들(결정 1594). 지금 비었고 069가 더한다.
+## 시험용 주입: 장 id → 빌린 손 주인의 상대 경로들(결정 1594). 실제 주인은 열쇠 상대가 BORROWERS에 있을 때 데이터에서 읽는다(계획 069 결정 1748).
 const BORROWED := {}
 
 
@@ -879,6 +886,9 @@ func _first_met_errors(schedule: DaySchedule, borrowed: Dictionary = BORROWED) -
 		var key := _tale_in(schedule.tales, String(chapter.key_tale))
 		if key != null and key.commission != null and _opp_path(key.commission) != "":
 			paths.append(_opp_path(key.commission))
+			# 빌린 손(결정 1748 · 1757): 열쇠 상대가 BORROWERS에 있을 때만 그 주인들의 처음 서는 날도 견준다. 다른 상대에게는 아무것도 더하지 않는다.
+			for owner_path in Borrowed.owners(key.commission.opponent).values():
+				paths.append(String(owner_path))
 		for extra in borrowed.get(String(chapter.id), []):
 			paths.append(String(extra))
 		for path in paths:
@@ -914,6 +924,22 @@ func t237_met_first() -> String:
 	var cornelia_day := _first_seen(_base(), cornelia)
 	_expect(errs, cornelia_day > TEST_THRESHOLDS["ch1"]["min_day"] - 1, "[빌림] 코르넬리아의 처음 서는 날 %d (장 1의 min_day보다 늦어야 이 시험이 선다)" % cornelia_day)
 	_expect(errs, not _first_met_errors(_story_schedule(TEST_THRESHOLDS), {"ch1": [cornelia]}).is_empty(), "[빌림] 빌린 손 주인의 처음 서는 날을 못 잡는다")
+	# 빌린 손 상대가 열쇠(계획 069 결정 1748): 시험용 장 1의 열쇠를 바스티아노로 바꾼 사본에서 주인들의 가장 늦은 처음 서는 날은 잡히고 그 + 1은 지난다.
+	var bastiano := load(OPPONENT_DIR + "opponent_10.tres") as OpponentData
+	var latest := 0
+	for owner_path in Borrowed.owners(bastiano).values():
+		latest = maxi(latest, _first_seen(_base(), String(owner_path)))
+	_expect(errs, latest > 0, "[빌린 손] 바스티아노의 주인이 첫 바퀴에 서지 않아 이 시험이 서지 못한다")
+	if latest > 0:
+		var borrowed_key := _story_schedule(TEST_THRESHOLDS)
+		_tale_in(borrowed_key.tales, "key1").commission.opponent = bastiano
+		borrowed_key.chapters[0].min_day = latest
+		_expect(errs, not _first_met_errors(borrowed_key).is_empty(), "[빌린 손] 열쇠가 바스티아노인 장의 min_day %d(주인의 가장 늦은 날)를 못 잡는다" % latest)
+		borrowed_key.chapters[0].min_day = latest + 1
+		_expect(errs, _first_met_errors(borrowed_key).is_empty(), "[빌린 손] min_day %d(가장 늦은 날 + 1)가 통과하지 못한다 %s" % [latest + 1, str(_first_met_errors(borrowed_key))])
+	# 방향: 열쇠 상대가 빌린 손이 아니면(아고스티노 — 1장의 열쇠) 더해지는 주인이 없다.
+	var agostino := load(OPPONENT_DIR + "opponent_05.tres") as OpponentData
+	_expect(errs, Borrowed.owners(agostino).is_empty(), "[방향] 빌린 손이 아닌 아고스티노가 주인을 얻었다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

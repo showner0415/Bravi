@@ -110,8 +110,7 @@ func t93_third_opponent() -> String:
 		errs.append("그림 데이터 %s" % lorenzo.art.resource_path)
 	_compare(bartolo, lorenzo, "opponent", errs, FREE_FIELDS + ["attacks", "habits"] + SWORD_FIELDS)
 	_check_art(lorenzo.art, errs)
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	var lorenzo_commissions: Array[String] = []
 	for c in all:
 		if c.opponent != null and c.opponent.resource_path == LORENZO_PATH:

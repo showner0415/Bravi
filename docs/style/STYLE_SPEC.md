@@ -81,9 +81,11 @@
   | 질색 | 둘 다 높이 든 곧은 막대 | 위 절반을 곧은 눈꺼풀 선이 덮은 점 | 아래로 굽은 작게 오므린 호 |
   | 억울함 | 안쪽 끝이 들린 곧은 막대 둘, 한쪽이 조금 더 낮다(비대칭) | 점 | 따지며 말하는 중에 넓게 열린 입, 입꼬리가 내려간 아래가 넓은 둥근 사다리꼴(안은 선 색, 이는 보이지 않는다) |
   | 하소연 | 높이 든 곧은 막대 둘, 안쪽 끝만 조금 들림 | 점 | 입꼬리가 내려간 작은 둥근 입을 조금 엶(안은 선 색, 이는 보이지 않는다) |
+  | 응시 | 눈에 바짝 붙여 낮게 깐 곧은 막대 둘, 안쪽 끝만 조금 내려옴(기울기 12° 이하 — 화남보다 얕다) | 짧은 곧은 아래 눈꺼풀 선이 받친 점 | 다문 곧은 선, 한쪽 끝만 아주 조금 오름 |
 
 - 실눈 · 질색 · 억울함은 의뢰인 셋(체칠리아 · 레안드로 · 넬라)의 표정이다(계획 054 결정 869). 실눈은 조는 얼굴이 아니라 고집이라 입 끝을 눌러 내리고, 억울함은 따지는 손님이라 이를 보이지 않는다. 화남(이를 드러낸 네모)은 결투 상대의 표정이라 의뢰인에게 쓰지 않는다.
 - 하소연은 의뢰인 실비오(향신료 상인 — 계획 057 결정 971)의 표정이다. 서러운 장사꾼이지 우스개가 아니라 입을 작게 열고 입꼬리를 내린다. 억울함(넬라)과는 눈썹 안쪽 끝의 들림(넬라의 절반 아래)과 입의 폭(넬라의 0.7배 아래)으로 가른다(판 C0).
+- 응시는 끝판 상대 바스티아노(계획 069b 결정 1785)의 표정이다. 모든 손을 다 아는 사람의 얼굴이지 적의가 아니다. 화남 · 언짢음과는 눈(아래 눈꺼풀 선)과 입(다문 곧은 선, 한쪽 끝이 오름)으로, 자신 있는 미소와는 눈썹(낮게 깐 막대)과 눈으로, 가늠 · 담담함 · 집중과는 눈(눈꺼풀 선이 위가 아니라 아래)과 입으로 가른다 — 표의 모든 줄과 셋 가운데 둘 이상이 다르다(067 결정 1710의 규칙). 견본의 눈썹 기울기는 약 9°다.
 - 홍조, 땀방울, 눈물, 눈 하이라이트, 속눈썹, 입술 색, 볼의 빗금은 없다.
 
 ## 무대
@@ -148,6 +150,20 @@
 | `--ne-bodice` / `-sh` | `#749073` / `#5E7A5E` | S20 V57 / S23 V48 | 0.53 / 0.45 | 넬라 몸판(계획 054) |
 | `--ne-scarf` / `-sh` | `#9C7068` / `#80594F` | S33 V61 / S38 V50 | 0.47 / 0.38 | 넬라 머릿수건(계획 054) |
 | `--ne-apron` / `-sh` · 젖은 아랫부분 | `#C8BFAE` / `#ADA391` · `#958B78` | S13 V78 / S16 V68 · S20 V58 | 0.75 / 0.64 · 0.55 | 넬라 앞치마(계획 054. 셔츠는 `--cl-ribbon`의 값, 방망이는 `--parch-3` · `--vi-fur-sh`) |
+| `--ad-cloak` / `-sh` | `#3B585A` / `#30484A` | S34 V35 / S35 V29 | 0.32 / 0.26 | 아델레 여행 망토와 접어 내린 두건(계획 067. 대표 면) |
+| `--ad-sleeve` / `-sh` | `#7A6A58` / `#665747` | S28 V48 / S30 V40 | 0.42 / 0.35 | 아델레 팔짱의 소매(계획 067. 머리털은 `--st-timber`, 땋은 머리끈은 `--sc-strap`) |
+| `--an-robe` / `-sh` | `#69506A` / `#554056` | S25 V42 / S26 V34 | 0.34 / 0.27 | 안셀모 길드 예복·소매(계획 067. 대표 면) |
+| `--an-band` | `#8A7088` | S19 V54 | 0.47 | 안셀모 넓은 깃 띠(계획 067. 털 없음) |
+| `--an-hair` / `-sh` | `#8E8A84` / `#77736D` | S7 V56 / S8 V47 | 0.54 / 0.45 | 안셀모 잿빛 머리털·네모 수염(계획 067. 칠 Y 0.45 이상이라 무채색 구간 200~222 밖이다) |
+| `--an-scroll` / `-sh` | `#E2D3B4` / `#C9B995` | S20 V89 / S26 V79 | 0.83 / 0.73 | 안셀모 조례 두루마리, 니노 깃펜(계획 067. 밝은 쪽은 `--cl-ribbon`의 값. 밀랍 인장은 `--ne-scarf`, 방패 배지는 `--co-brass`) |
+| `--ni-coat` / `-sh` | `#466449` / `#38503A` | S30 V39 / S30 V31 | 0.36 / 0.29 | 니노 이끼빛 저고리·깃·소매(계획 067. 대표 면) |
+| `--ni-cape` / `-sh` | `#6B5A48` / `#574838` | S33 V42 / S36 V34 | 0.36 / 0.29 | 니노 반망토(계획 067) |
+| `--ni-glove` | `#5B4634` | S43 V36 | 0.29 | 니노 장갑(계획 067. 머리털은 `--st-wood`) |
+| `--sc-leather` / `-sh` | `#4A3A2C` / `#3F3228` | S41 V29 / S37 V25 | 0.24 / 0.20 | 칼집의 가죽(계획 067. 밝은 쪽은 `--st-wood`와 같다. 쇠붙이는 `--ce-tin`, 끈은 `--ne-scarf`) |
+| `--sc-strap` | `#6B4A32` | S53 V42 | 0.31 | 칼집의 칼띠 고리·손잡이 감개·아델레 땋은 머리끈(계획 067) |
+| `--sc-knob` | `#8A6440` | S54 V54 | 0.41 | 칼집이 걸린 나무 못(계획 067) |
+| `--ba-cloak` / `-sh` | `#B394A4` / `#977888` | S17 V70 / S21 V59 | 0.61 / 0.50 | 바스티아노 망토 · 의뢰의 모자(계획 069b. 걸쇠 · 단추는 `--co-brass`, 관자놀이 띠 · 깃털은 `--parch-1`) |
+| `--ba-coat` / `-sh` | `#C7AFBB` / `#AB93A0` | S12 V78 / S14 V67 | 0.71 / 0.60 | 바스티아노 저고리 · 소매 · 바지, 의뢰의 모자 띠는 `-sh`(계획 069b) |
 | `--st-shade` | `#3A3027` | S33 V23 | 0.19 | 무대 가운데 그늘 |
 | `--st-sky` | `#3E4A55` | S27 V33 | 0.28 | 밤하늘 |
 | `--st-ground` | `#4E4336` | S31 V31 | 0.27 | 땅 |
@@ -1622,6 +1638,160 @@ Colors: The wall parchment E9D8B4 with a slightly darker parchment D2B98C, the h
 - **없어야 할 말**(바꾸는 줄에서 — 막는 구절 `No …` · `not …` · Do not add 목록 안의 말은 세지 않는다): `festival` · `drive` · `duel` · `hunt` · `sword` · `spear` · `boar` · `animal` · `red` · `bow`(나비매듭 — 타래다) · `sweat` · `blush` · `tears` · `frown` · `scowl`.
 - 판정(계획 058c 판 S5 — 재는 것은 `%TEMP%\bravi-style\058c\runS5.ps1 -Src <생성 그림> -Tag C1a`, 재는 자는 저장소의 `tools/clientmeasure.ps1`, 손질은 `tools/cutpocket.ps1` · `tools/fitclient.ps1`): 굳은 확인 — 034 작업 4의 것(H3 · H5 · K1 · K3′ · H8, K2′ · K5는 적기만) + 맞춘 장 450×675 · 네 모서리 알파 0(F) + 얼굴 높이가 클라라 · 비토리오 평균의 ±15%(a), 틀(c), 구멍은 결정 970의 규칙(d), 얼굴 상자 안 리본 0(e), d2의 20화소 이상 덩이 0(D2 — 있으면 1024에서 `cutpocket.ps1`로 지우고 다시 줄인 뒤에 센다), **눈썹이 V자가 아니다**(X1 — 두 눈썹의 들림 = 바깥 끝 y − 안쪽 끝 y ≥ +2px. 에밀리오의 화남은 −21), 머리 위 덩이의 솟음 ≤ 레안드로 가발의 0.6배(M2), **리본이 크림이고 빨갛지 않다**(P — 리본 부류의 가운데 값 Y ≥ 0.70 · S ≤ 25% · R − G ≤ 30), 대표 면이 열여섯과 색조 20° 또는 Y 0.08(R7). 적기만: 입의 폭 · 높이 ÷ 폭(X2), 타래의 돌린 상자와 자리(P1), 놋쇠 화소 수(B), 어깨 ÷ 얼굴 폭과 처짐(SH — 가슴 띠 위쪽 줄의 폭 ÷ 아래쪽 줄의 폭), 지운 주머니 수. 잰 색은 손으로 고른 상자가 아니라 명세의 색을 칠 · 그림자로 가른 부류의 가운데 값으로 뽑는다. 눈 확인: 리본 타래 · 길드 문장 · 난처한 얼굴(화나 보이지 않는다), 에밀리오 · 레안드로와 섞이지 않는다, 글자 · 무기 · 짐승 · 모자가 없다.
 - 판 C0(스케치, 생성 0장 — `%TEMP%\bravi-style\058c\mC0.ps1` → `measure-C0.txt` · `c0-checks.csv` · `board-C0.png`): 굳은 줄 모두 PASS — 얼굴 높이 0.947, 틀 · 구멍 · d2 0, 얼굴 상자 안 리본 0, 눈썹 들림 +10.4 / +9.3px, 솟음 0.339(≤ 0.486), 리본 `#E6DCC0` Y 0.863 · S 16.5%, 놋쇠 452px, 대표 면 이네스 24° · Y 0.091, 열쇠 굽기와 부류 어긋남 0. 적은 값: 어깨 1.094 Fw(에밀리오 1.409 · 레안드로 0.97) · 처짐 0.414, 입 0.32 Fw · 0.366.
+
+# 계획 067의 줄 (칼집 물건과 의뢰인 셋 — 아델레 · 안셀모 · 니노. 결정 1700~1716)
+
+영어, ASCII만, 큰따옴표 없이(결정 187). 있는 블록은 고치지 않고 아래만 더한다(결정 195). 넣는 그림은 우리 스케치 하나씩이다(견본 `samples/067-faces-scabbard.html`의 `in-scabbard` · `in-client-adele` · `in-client-anselmo` · `in-client-nino`를 `bake026.ps1`로 구운 것 — `generated/in/067-in-scabbard.png` · `067-in-client-adele.png` · `067-in-client-anselmo.png` · `067-in-client-nino.png`, 1024×1536, 바탕 `#D8D8D8` 한 색, 칼집 시트는 선 7 · 의뢰인은 선 5.2). 지시 블록은 마테오의 줄(`prompts/058c-C1a-client-matteo.txt`)의 첫 줄과 같다(`{WORKDIR}\in-1.png` 하나). 줄은 의뢰인 셋이 058c의 마테오 줄을, 칼집이 아래 새 블록 둘을 따른다. 프롬프트의 차례는 `Task:` → `Image:` → `Subject:` → `Pose and layout:` → `Style (` → `Colors:` → `Background:`이다(024의 파츠 시트와 같다).
+
+## P-OBJ (물건 시트의 구도 — 두 모습 나란히, 같은 못 · 같은 높이, 바탕 한 색. 계획 067 결정 1711)
+
+```
+Pose and layout:
+- The attached image is our own sketch of this object. It is the style reference: use its drawing style, its soft rounded shapes, its colors, its framing and its proportions. Do not trace it: make the object again as a new, better, finished illustration.
+- Two pictures side by side on one sheet: the left one tied, the right one without cord, with an empty gap of at least 120 pixels between them. Both are exactly the same size, hang from the same nail at the same height, are exactly vertical and are seen straight from the front. Each shows the whole object from the round pommel at the top to the tin tip at the bottom, with a margin all around. Nothing is cropped. The two pictures are identical except for the cord.
+- The crossguard is a straight bar with round ends. It is not a cup, not curved and not a basket guard. The hilt sits fully in the scabbard mouth: no blade shows. Nothing is behind the objects: no wall and no floor.
+```
+
+- 두 모습은 한 시트에 나란히 놓고 같은 크기 · 같은 못의 높이 · 곧게 선 앞모습이다. 사이는 120화소 이상 비운다(`cutpair.ps1`이 두 덩이를 가른다). 끈 한 가지만 다르다.
+- 칼은 칼집에 든 채 보이는 것은 칼자루와 칼집뿐이다. 날밑은 곧은 막대(십자)이고 컵 · 곡선 · 바구니가 아니다 — 가게의 레이피어(컵 날밑)와 다른 옛 칼이다(결정 1701).
+- 벽은 그리지 않는다. 넣는 그림은 칼집 스케치 하나이고 방 그림은 넣지 않는다(바이블 13.8).
+
+## S-OBJ (S-FIG2의 화풍 — 선 · 평평한 칠 · 그림자 한 단계를 물건에. 계획 067 결정 1711)
+
+```
+Style (make a new, original illustration in the style of the attached reference image, as described here):
+- A finished cartoon object illustration for a game, made with care, in the style of the attached reference image: soft, simple, rounded-geometric shapes. The shapes have straight sides with generously rounded corners and rounded ends, like rounded rectangles and capsules. No sharp corners, no facets, no angular polygon shapes, and no puffy, bulging, wavy or curly shapes. Simple and flat: a clean cartoon, not realistic and not painterly.
+- Keep it nearly as simple as the reference image: the same small number of shapes. Improve the craft: clean construction, straight lines, parts that join properly. Add only a little detail inside the shapes: the wrapped lines on the grip, the two edges of the mouth band, the round loop of the strap around the nail, the pointed tip. Nothing else is added. No leather grain texture, no stitches, no scratches, no engraving.
+- Outlines: very dark warm brown, hex 3B2A1E. One even, bold line weight on every outer contour, about 8 pixels thick in a 1024 pixel wide image, smooth clean edges, round ends. No tapering, no wobble, no rough or broken edges. Inner lines are the same color and about half as thick.
+- Fills: flat solid colors, muted and faded. The scabbard is one dark leather brown. The tin parts are a cool grey tin color. The cord is a faded rose-brown and is clearly lighter than the scabbard.
+- Shadows: exactly one shadow tone per color, a slightly darker version of the same color and still clearly lighter than the outlines. Each shadow is one simple flat shape with a hard edge on the right side of the form, as if the light comes from the upper left. Shadows have no outline.
+- Do not add: hatching, cross-hatching, engraving or etching lines, brush or ink texture, paper texture, gradients, soft or blurred shadow edges, highlights or shine, rust, dirt, a person, a hand, a hanging chain, a second nail, letters, numbers, runes or writing anywhere.
+```
+
+- S-FIG2에서 바꾼 것: 머리 · 얼굴 · 표정 항목을 뺐다, 셋째 항목의 디테일 목록을 물건의 것으로 바꿨다, 다섯째 항목에 칠의 구분(가죽 · 쇠 · 끈)을 적었다. 선(바깥 윤곽 같은 굵기, 안 선은 절반), 그림자(색마다 한 단계, 오른쪽의 단단한 경계)는 S-FIG2 그대로다.
+- 이 파일에는 `drawn`이 없다(그림에 칼을 뽑아 든 모습이 나오지 않게 한다): "drawn with care"를 "made with care"로, "the drawing style"을 "the style"로 바꿨다. F11의 세 구절 `new, original illustration` · `line weight` · `Do not add`는 그대로 들어 있다.
+
+## 칼집 K1a (바이블 13.3 "가게의 물건" — 계획 067 결정 1701 · 1709)
+
+줄은 위 P-OBJ · S-OBJ가 구도와 화풍이고 아래가 칼집의 줄이다.
+
+- Image: `Image: Object sheet, 1024x1536 pixels. Two pictures of one old sheathed sword hanging from a wooden nail, side by side, for a 2D game.`
+- Subject: `Subject: An old sheathed sword of a Renaissance-era Italian town, hanging upright from a round wooden nail by a short leather hanger strap. Only its hilt and its scabbard show: a round tin pommel, a short grip wrapped in leather, a straight crossguard bar with round ends, a tin mouth band at the top of a long dark leather scabbard, and a pointed tin tip at its lower end. A narrow leather band runs around the scabbard below the mouth, and the hanger strap loops from that band up to the wooden nail, which sits beside the scabbard a little above the band. The left picture shows the object tied shut: a faded rose-brown cord winds three times around the scabbard as three separate flat bands with a clear gap between them, and a small knot with two short loose ends sits just under the crossguard. The right picture shows the very same hilt and scabbard hanging the same way from the same nail, with no cord at all.`
+- 색 첫째 줄: `- Main fills and their shadow tones: dark leather brown 4A3A2C with shadow 3F3228 for the scabbard, cool grey tin 7F7B74 with shadow 67635D for the pommel, the crossguard, the mouth band and the tip, leather brown 6B4A32 for the grip, the band and the hanger strap, wood brown 8A6440 for the nail, faded rose-brown 9C7068 with shadow 80594F for the cord and the knot.` 쇠붙이는 `--ce-tin`, 끈은 `--ne-scarf`(넬라 머릿수건)의 값이고 가죽은 `--st-wood`다. 끈 ↔ 가죽의 Y 차 0.237(≥ 0.15), 칼집 윤곽 ↔ 벽 `#E9D8B4`의 Y 차 0.676(≥ 0.40)이다.
+- `Background:` 줄은 마테오 줄과 같되 "around the objects"이고 "No wall, no floor"가 앞에 선다.
+- **없어야 할 말**(바꾸는 줄에서 — 막는 구절 `No …` · `with no …` · Do not add 목록 안의 말은 세지 않는다): `blood` · `wound` · `scar` · `injur` · `maim` · `cripple` · `bandage` · `kill` · `death` · `fight` · `battle` · `duel` · `angry` · `teeth` · `curly` · `curled` · `ringlet` · `puffy` · `ruffle` · `frill` · `blush` · `sweat` · `tear` · `drawn` · `blade showing`. `sword`는 `sheathed sword` 한 구절로만 쓴다.
+- 판정(계획 067 판 S1 — 재는 것은 `%TEMP%\bravi-style\067\mK.ps1`, 판 S0는 같은 틀의 `mS0k.ps1`): 굳은 확인 H3 · H5 · K1 · K2′ · K3′, K-1 덩이 2(`cutpair.ps1`), K-2 높이 차 ≤ 2%(여백을 둔 게임 파일에서), **K-3 같은 물건**(여백을 둔 게임 파일 둘에서 공통 상자에서 끈 부류를 뺀 두 알파의 IoU ≥ 0.90, 칼자루 상자(위 25%) IoU ≥ 0.90), K-4 끈 띠 3 · 끝 모습의 끈 화소 ≤ 0.2%, K-5 Y 차 둘, K-6 벽 크기(80×292 칸에 60×292)에서 끈 띠마다 높이 ≥ 3px · 칼집 선 굵기 ÷ 방 선반 칼의 선 굵기 0.7~1.6. 눈 확인: 묶어 둔 옛 칼로 읽힌다(진열한 무기 · 장난감이 아니다), 선반의 칼과 크기가 어색하지 않다, 날밑이 십자이고 컵이 아니다, 끝 모습이 "같은 칼집, 끈만 없다"로 읽힌다, 피 · 손상 · 글자가 없다.
+- 판 S0의 잰 값(스케치, 생성 0장 — `measure-S0.txt`): 덩이 2 · 끈 띠 3(높이 8px, 칠 부류) · 끝 모습의 끈 화소 0 · IoU 0.935 / 0.958 · 벽 크기에서 끈 띠 3.9px · 선 굵기 비 1.12.
+
+## 의뢰인 셋의 줄 (A1a 아델레 · G1a 안셀모 · N1a 니노 — 계획 067 결정 1707 · 1709 · 1710)
+
+본보기는 `prompts/058c-C1a-client-matteo.txt`(새 사람의 한 장 길)이다. 지시 블록, `Image:`, 구도의 첫째 항목(스케치를 화풍의 참고로 쓰고 베끼지 않는다), 화풍의 머리 줄과 첫째 · 넷째(선) · 여섯째(그림자) 항목, 색 블록의 둘째 줄, `Background:`는 마테오의 줄 그대로다. 아래는 사람마다 바꾸는 줄이다.
+
+### 아델레 (니노의 누이 — 가늠)
+
+- Subject: `Subject: Adele, a young woman of about twenty-seven in a Renaissance-era Italian town, seen in a slight three-quarter view. Her dark brown hair is parted in the middle and pulled smoothly back, and one long plait of hair, made of neat flat links, hangs forward over her viewer's-left shoulder down to her chest, tied with a small leather tie at its end. She wears the plain clothes of a traveller of this town and time: a dark faded teal travelling cloak that spreads straight out from her shoulders in a wide trapezoid shape, with its hood folded down into a soft roll behind her neck, over a dull taupe brown dress with long sleeves. Her arms are folded across her chest: both forearms lie flat across each other in front of her, one above the other, and each hand rests at the opposite end on her upper arm.`
+- 구도 둘째: `- Front view or a slight three-quarter view, head straight, both arms folded across her chest at chest height with both hands visible at the two ends of the folded forearms (she stands behind a shop counter that is not drawn). The plait hangs straight down in front of her viewer's-left shoulder, a little away from her face, with open space between the plait and her cheek, so that the plait stays a separate shape. The folded arms rest against the cloak: there is no gap between the arms and the body.`
+- 둘째 항목 끝의 표정 문장(가늠): `Her eyebrows are two thick straight horizontal bars pressed low, close above her eyes. Her eyes are narrowed: each eye is a small solid dark half-circle under a straight upper eyelid line that covers the upper half of the eye. Her mouth is a short straight closed line. Her character shows in the expression: calm, measuring and appraising, a woman who has come to judge a stranger, not hostile, not sad and not smiling.`
+- 색 첫째 줄: `- Main fills and their shadow tones: dark faded teal 3B585A with shadow 30484A for the cloak and its hood roll, dull taupe brown 7A6A58 with shadow 665747 for the dress sleeves, dark brown 5A4632 for the hair and the plait, leather brown 6B4A32 for the small tie, skin EBC49F.` 대표 면(망토)은 짙은 청록 `#3B585A`(색조 184° · S 34% · Y 0.32)이다 — 열일곱의 잰 대표 면과 가장 빠듯한 것이 이네스 23° · Y 0.12라 034 결정 348을 목표(30° 또는 Y 0.10)까지 넘는다.
+
+### 안셀모 (길드장, 마테오의 아버지 — 근엄)
+
+- Subject: `Subject: Anselmo, the master of a craft guild in a Renaissance-era Italian town, a stout, dignified man of about fifty-eight with broad straight shoulders, short grey hair and a grey beard trimmed square at the bottom, seen in a slight three-quarter view. He wears the formal clothes of a guild master of this town and time: a long faded plum robe with wide long sleeves, closed down the front, with a wide flat band collar of lighter dusty mauve lying around his neck and down his chest in a V, without fur. On the chest of the robe, on the viewer's right, sits the badge of his guild: one small plain brass shield with a single dark dot in its middle. With one hand, on the viewer's left, he grips the middle of a rolled scroll of cream paper, held at chest height and leaning a little; a short cord hangs from the lower end of the scroll and carries a small round seal of faded rose-brown wax.`
+- 구도 둘째: `- Front view or a slight three-quarter view, head straight, one hand visible above waist level gripping the middle of the rolled scroll in front of his chest, the scroll leaning a little with its top end toward the middle of his chest and the cord with the round wax seal hanging from its lower end (he stands behind a shop counter that is not drawn). His other arm hangs at his side inside its wide sleeve with the hand out of sight. His shoulders are broad and level.`
+- 둘째 항목 끝의 표정 문장(근엄): `His eyebrows are two thick straight horizontal bars. His eyes are two small solid dots. His mouth is a wide arc that bends downward at both ends, half hidden in the beard. His character shows in the expression: stern, dignified and weighty, a respected old man, a little grand, not comic and not hostile.`
+- 색 첫째 줄: `- Main fills and their shadow tones: faded plum 69506A with shadow 554056 for the robe and the sleeves, dusty mauve 8A7088 for the band collar, grey 8E8A84 with shadow 77736D for the hair and the beard, cream E2D3B4 with shadow C9B995 for the scroll, faded rose-brown 9C7068 for the wax seal, dull brass B08D45 for the shield badge, skin EBC49F.` 대표 면(예복)은 바랜 자주 `#69506A`(색조 298° · S 25% · Y 0.34)이다 — 가장 빠듯한 것이 가스파로 34° · Y 0.04, 레안드로(자줏빛 311°)와는 13° · Y 0.16이라 Y 길이 받친다. 방패 배지는 마테오의 놋쇠 `#B08D45`(058c가 잰 `#B38D42` ±16)를 그대로 쓴다 — 같은 길드의 표.
+
+### 니노 (옛 결투사 — 담담함)
+
+- Subject: `Subject: Nino, a lean clean-shaven young man of about twenty-five in a Renaissance-era Italian town, with straight narrow shoulders and short dark brown hair, seen in a slight three-quarter view. He wears the plain clothes of a young townsman of this town and time: a dark moss green jerkin with long sleeves, closed down the front, with a plain low standing collar, and a short half-cape of dull taupe brown that hangs from his viewer's-right shoulder only, with nothing on the other shoulder. His right hand, on the viewer's left, wears a dark brown leather glove and holds a long cream quill pen upright in front of his chest; his other hand, on the viewer's right, rests on the edge of the half-cape.`
+- 구도 둘째: `- Front view or a slight three-quarter view, head straight, both hands visible above waist level: the gloved hand holds the quill pen upright in front of his chest with the pen rising well above the hand, up beside his shoulder and clear of his face, and the bare hand holds the hem of the half-cape (he stands behind a shop counter that is not drawn). His shoulders are straight and level, and his arms rest against his jerkin: there is no gap between the arms and the body.`
+- 둘째 항목 끝의 표정 문장(담담함): `His eyebrows are two thin, long, straight horizontal bars. His eyes are two small solid dots, each with a heavy upper eyelid: a straight dark line across the top third of the dot. His mouth is a short line with one end bent a little downward. His character shows in the expression: calm, tired and composed, a quiet young man who has put something behind him, not hostile and not cheerful.`
+- 색 첫째 줄: `- Main fills and their shadow tones: dark moss green 466449 with shadow 38503A for the jerkin, its collar and the sleeves, dull taupe brown 6B5A48 with shadow 574838 for the half-cape, dark leather brown 5B4634 for the glove, cream E2D3B4 with shadow C9B995 for the quill pen, dark brown 4A3A2C for the hair, skin EBC49F.` 대표 면(저고리)은 짙은 이끼빛 `#466449`(색조 126° · S 30% · Y 0.36)이다 — 가장 빠듯한 것이 베아트리체 23° · Y 0.11이다. 황토 시안(54°)은 클라라(73° · Y 0.48 — 15° · Y 0.02)와 붙어 버렸다.
+- 일곱째 항목(Do not add)에는 `a feather`를 넣지 않는다 — 깃펜은 그의 소품이다.
+
+### 셋의 공통과 가름
+
+- 구도 첫째 · 셋째, 둘째 항목의 앞 문장, 셋째 · 다섯째 · 일곱째 항목(디테일 · 칠 · Do not add)도 사람마다 쓴 줄이 프롬프트 파일에 그대로 있다(파일이 정본이고 이 절은 요약이다).
+- 얼굴이 가려지지 않는다(G8): 깃펜 · 두루마리 · 팔짱은 얼굴 상자 밖에 둔다. 아델레의 땋은 머리는 얼굴과 떨어져 서서 닫힌 틈(d2)을 만들지 않는다(판 S0에서 한 번 고쳤다 — 첫 스케치는 땋은 머리가 턱선에 붙어 20화소 이상의 d2 덩이가 하나 생겼다).
+- 사람마다의 표지: 아델레 — 땋은 머리가 턱 아래로 0.86 Fh이고 한쪽에 94%, 팔짱의 가로 덩이 1.77 Fw, 머리 위 솟음 0.30. 안셀모 — 네모 수염이 입 아래 0.27 Fh이고 아래 줄 폭 ÷ 가장 넓은 폭 0.83, 머리털이 얼굴 위로 0.21 Fh, 배지가 놋쇠 ±3, 두루마리 긴 축 1.3 Fh와 인장, 털 부류 0. 니노 — 반망토가 한쪽(오른쪽)에만, 장갑 덩이 하나, 깃펜 긴 축 0.76 Fh · 평균 폭 0.05 Fw · 얼굴 상자와 겹침 0, 머리 위 솟음 0.29.
+- **없어야 할 말**(의뢰인 셋의 바꾸는 줄에서 — 막는 구절 `No …` · Do not add 목록 안의 말은 세지 않는다): 칼집의 목록에서 `drawn` · `blade showing`을 빼고 `sword` · `weapon` · `dagger` · `knife`를 더한 것이다.
+- 판정(판 S2~S4 — 재는 것은 저장소의 `tools/clientmeasure.ps1`, 손질은 `tools/cutpocket.ps1` · `tools/fitclient.ps1`): 034 작업 4의 굳은 확인(H3 · H4 · H5 · K1 · K2′ · K3′ · K5 · K6 · G8) + 058c 판 S5의 굳은 확인(얼굴 높이가 클라라 · 비토리오 평균의 ±15%, 틀, 구멍, 얼굴 상자 안 소품 0, d2의 20화소 이상 덩이 0, 눈썹이 V자가 아니다 — 가늠 · 담담함의 눈썹은 수평이라 들림 ≈ 0이고 안쪽이 내려가지 않는 것만 본다, 대표 면이 열일곱과 색조 20° 또는 Y 0.08) + 위 사람마다의 표지. 눈 확인은 판 S2~S4의 눈 확인 열.
+- 판 S0의 잰 값(스케치, 생성 0장 — `measure-S0.txt`): 얼굴 높이 비 0.92 · 0.87 · 0.89, 틀 · 구멍 · d2 0, 머리 위 솟음 0.30 · 0.26 · 0.29, 표지 열두 줄 모두 PASS.
+
+## 표정 새 줄 셋 (계획 067 결정 1710)
+
+  | 표정 | 눈썹 | 눈 | 입 |
+  |---|---|---|---|
+  | 가늠 | 눈 바로 위에 낮게 깐 굵은 수평의 곧은 막대 둘 | 위 눈꺼풀의 곧은 선이 점의 위쪽 절반을 덮은 가늘게 뜬 눈 | 다문 짧은 곧은 선 |
+  | 근엄 | 두툼한 수평의 곧은 막대 둘(선 굵기의 1.9배) | 점 | 수염에 반쯤 묻힌 아래로 굽은 넓은 호 |
+  | 담담함 | 가늘고 긴 수평의 곧은 막대 둘 | 곧은 눈꺼풀 선이 점의 위 3분의 1을 덮은 무거운 눈 | 한쪽 끝이 조금 처진 짧은 곧은 선 |
+
+  가늠은 아델레의 표정이다 — 시험하러 온 사람이지 적의가 아니다. 집중(곧은 막대 · 한 눈 감음 · 곧은 선)과는 낮게 깐 굵은 눈썹과 두 눈 다 가늘게 뜬 눈으로, 질색(위 절반 덮인 점)과는 눈썹의 높이와 입으로 가른다. 근엄은 안셀모의 표정이다 — 두툼한 눈썹과 수염에 묻힌 아래로 굽은 호가 길드장의 무게를 말한다(언짢음 · 질색의 작은 입과 다르다). 담담함은 니노의 표정이다 — 난처(058c)와 입은 같지만 눈썹(지붕 꼴이 아니라 수평)과 눈(무거운 눈꺼풀)이 다르고, 근심 · 집중과도 눈 · 입으로 갈린다. 새 셋끼리는 눈썹 · 눈 · 입 셋이 다 다르다(아델레 ↔ 니노 포함). 바이블 4절 표의 열여덟 줄과 명세의 난처 줄 모두와 눈썹 · 눈 · 입 가운데 둘 이상이 다르다(메인의 판단 — 판 S-D-5). 화남(이를 드러낸 네모)은 의뢰인에게 쓰지 않는다.
+
+## 칼집의 자리 (계획 067 결정 1702 · 1703)
+
+- 카운터 방 그림의 칼 선반 넷 가운데 셋째 · 넷째를 벽으로 덮고(`patchwall.ps1` — 1920에서 상자 `0,356,153,669`를 같은 행의 `x 306~`의 벽 띠에서 옮긴다, 왼쪽 빗금 띠 `x 0~5`는 선반 잉크 없는 행으로 잇는다) 그 자리에 묶인 칼집을 건다: `Ui.SCABBARD_WALL_RECT = Rect2(10, 240, 80, 292)`, 높이 600(여백 4px 포함)의 `scabbard_tied.png`를 칸에 맞춰 60×292로 그린다. 선반 칼(화면 67px)과 한 방에서 어색하지 않은 크기이고 말풍선 · 머리 띠 · 의뢰인 그림과 겹치지 않는다(판 S0의 자리 셈).
+- 판 S0의 선택: 시안 (ㄱ) 선반 둘을 걷은 자리 `Rect2(10, 240, 80, 292)`. 시안 (ㄴ) `Rect2(10, 348, 80, 184)`는 38×184라 선반 칼 하나가 더 있는 것처럼 보여 버렸다.
+
+# 계획 069b의 줄 (상대 열째 바스티아노 — 끝판 상대의 제 몸. 결정 1780~1795)
+
+영어, ASCII만, 큰따옴표 없이(결정 187). 게임 · 작가 이름 없음(064 결정 1557). 판 S0(그림 생성 없음, 견본 `samples/069b-tenth-opponent.html`)에서 몸의 값을 굳혔다(선 포함, 골반에서 — `%TEMP%\bravi-style\069b\measure-S0.txt`): 목의 자리 −208, 머리 그림(목~정수리) 123.7(H9s 1.19), 모자 없는 꼭대기 331.7, 머리 가운데의 자 269.9, 눈의 줄 274.7, 모자의 원점 (0, −112)(목에서), 모자 쓴 꼭대기 352.2(바르톨로 360.9 아래), 발끝 213.5, 키 545.3(사람 아홉 가운데 일곱째 — 아래 여섯 · 위 둘, 코르넬리아는 아래에서 셋째 그대로), 다리 윗선 골반 위 17.7, 저고리 아랫단(칼 쪽) 골반 아래 26.0, 망토(그의 왼 어깨 · 보는 쪽 오른쪽에서만): 윗선 골반 위 197.0(목의 자리 208 아래), 바깥 변 x 78의 곧은 세로 변(자 ①ⓐ 벗어남 0.0 · 기울기 0.0°, 아래 끝 골반 아래 121.0), 안쪽 변 (16, −201)~(26, 120)의 곧은 선(오른 다리의 바깥 쪽 — 두 다리 사이의 가운데 줄에 닿지 않는다), 끝단 골반 아래 116.0(선까지 약 122.6), 그 아래 오른 다리 97.5, 비대칭(ⓑ) 38.0, 놋쇠 걸쇠 (30, −188). 아홉 가운데 ⓐ와 ⓑ를 함께 넘는 상대는 없다(로렌초는 ⓐ만, 베아트리체는 ⓑ만). 접촉점(자 ③)은 간격 셋 · 0° · −4°에서 몸통 [1, 1, 1] · 다리 [1, 2, 2](바르톨로의 `BAR_ROWS`와 같다)이고 모두 칠 위다. 콧수염은 가는 선 두 획이고 두 끝이 짧은 곧은 획으로 위로 꺾인다(바르톨로 · 브루노의 굵은 덩이와 굵기 · 꺾임으로 가른다). 머리털은 이마에서 뒤로 곧게 넘긴 선 색 덩이, 관자놀이에 양피지 `#E9D8B4`의 띠 하나씩.
+
+넣는 그림은 그 견본에서 구운 `generated/in/069b-in-front.png`(전신, 의뢰의 모자 없이 — `2DAD8279…CACF059`)와 화풍의 참고로 올린 우리 전신 `basis/bartolo-front.png`(`70F7F79F…63785462` — 058c F1a의 꼴, 넣는 그림은 우리 그림뿐), `069b-in-parts.png`(파츠 배치 — 덩이 열, `FCC424F1…35A693B8`), 030c의 팔 안내도에서 세 주먹만 0.85배로 줄인 `069b-in-arms-f85.png`(`4A5A42CC…E87D6939`)다. 색(결정 1786): 망토 · 의뢰의 모자는 `--ba-cloak` / `-sh`(`#B394A4` / `#977888`), 저고리 · 소매 · 바지는 `--ba-coat` / `-sh`(`#C7AFBB` / `#AB93A0` — 모자 띠는 그림자 색), 걸쇠 · 단추는 `--co-brass`(`#B08D45`), 관자놀이 띠 · 깃털은 `--parch-1` / `--parch-2`(`#E9D8B4` / `#D2B98C`). 판 S0의 ①: 올린 전신에서 잰 아홉의 큰 면 열과 녹청을 모두 넘는다(가장 빠듯한 곳은 망토와 세라피나 336° — 색조 7° · Y 0.12, 저고리와 아고스티노 웃옷 — Y 0.01 · 색조 64°). 상태 색의 움직임(0.8 × RGB 거리): 망토 쪽빛 0.52 · 빈틈 0.41 · 무너짐 0.25, 저고리 0.64 · 0.45 · 0.30. 대안 색 A′(무너짐의 보라와 덜 갈릴 때 망토에 — 결정 1786 ⓒ)는 `#C2A2A8` / `#A5868C`이고 판 S0에서 견줌을 모두 넘었다(0.59 · 0.45 · 0.29).
+
+아홉 상대와 다른 것 넷:
+
+- **한쪽 어깨의 긴 망토**(결정 1782 · 1784): 본보기 블록의 팔다리 말(P-FIG 셋째 항목)을 그의 것으로 바꾼다 — 칼 든 팔 하나만 곧은 꼴로 말하고 망토는 곧게 가만히 걸린다. 망토는 그의 왼 어깨(보는 쪽 오른쪽)에서만 종아리 가운데까지 떨어지고 바깥 변이 하나의 곧은 세로 변이다. 주제 줄 · 파츠 4번이 `left shoulder only, on the viewer's right`를 말한다. 망토 · 저고리 · 걸쇠가 몸통 파츠 하나다(파츠 4번 — 안쪽 변은 오른 다리의 바깥 쪽, 그 아래 다리는 다리 조각 높이의 절반이 조금 안 되게 보인다).
+- **숨은 팔**: 칼을 들지 않은 팔은 등 뒤도 아니고 소품도 쥐지 않는다 — 망토 속에 다 가려 손 · 손가락이 보이지 않는다(P-FIG 다섯째 항목). 여섯째 항목(깃털)은 뺀다(전신은 모자 없이).
+- **넣는 그림 둘 — 스케치와 화풍의 참고**: 사람의 전신에 처음으로 058c F1a의 꼴을 쓴다. 첫째는 그의 스케치(꼴과 배치 — 실루엣 · 비례 · 색 · 머리 · 망토 · 저고리 · 다리 · 칼 팔의 자리와 크기), 둘째는 바르톨로의 올린 전신(화풍만 — 그 사람의 머리털 · 콧수염 · 옷 · 색 · 모자는 가져오지 않는다). 바르톨로와 같은 신사 결투사라 둘째 그림을 닮지 않게 막는다.
+- **표정 "응시"와 의뢰의 모자**(결정 1785 · 1787): 1부 "얼굴과 비례" 표의 응시 줄을 말로 옮긴다. 의뢰의 모자는 깃털 없이 그린 낮고 작은 펠트 모자(망토의 천, 띠는 저고리의 그림자 색)이고 깃털은 따로 그린 양피지 깃털 하나다 — 053b P1a가 버려진 까닭(모자에 깃털을 덧그림)을 파츠 시트의 닫는 항목 하나(`Each part is exactly what its number says …`)로 막는다(058c P1a의 꼴).
+
+그의 바꾸는 줄에는 `bent` · `bending` · `purple` · `violet` · `lavender` · `pink` · `black` · `navy` · `indigo` · `dagger` · `knife` · `armor` · `armour` · `gorget` · `curl` · `curly` · `twirl` · `hood` · `both shoulders` · `wind` · `flowing` · `scar` · `blood`가 없다(팔은 `no bend at the elbow`로만 말한다). 바꾸지 않는 블록의 막는 말(S-FIG2 첫째 항목의 `curly shapes`, C-FIG2 둘째 줄의 `purple`)은 그대로 둔다.
+
+## 바스티아노 전신 F1a (바이블 13.3 "새 사람의 전신(상대)" — 넣는 그림 둘)
+
+차례는 코르넬리아 F1a와 같다(`prompts/053b-F1a-cornelia-front.txt`의 틀: `Task:` → `Image:` → `Subject:` → `Pose and layout:` → `Style (` → `Colors:` → `Background:`). 넣는 그림이 둘이라 지시 블록은 둘을 넣는 꼴(`prompts/053b-P1a-cornelia-parts.txt`의 첫 줄)과 글자까지 같고, 화풍의 머리 줄 · 첫째 항목은 멧돼지 F1a(`prompts/058c-F1a-boar-front.txt`)와 글자까지 같다(`the attached reference image` → `the second referenced image`). P-FIG의 넷째 항목은 굴리엘모 F1a(`His`)와, 일곱째 항목 · 화풍의 넷째(선) · 여섯째(그림자) · 일곱째(Do not add) 항목 · 색의 C-FIG2 둘째 줄 · `Image:` · `Background:`는 코르넬리아 F1a와 글자까지 같다. 아래 줄만 바꾼다 — 원문은 `prompts/069b-F1a-bastiano-front.txt`.
+
+- Subject: `Subject: Bastiano, a veteran duelist of the old dueling ordinance in a Renaissance-era Italian town. A tall lean man of about fifty with a long face. His dark hair is combed straight back from the forehead, with one small pale stripe at each temple. A thin moustache whose two ends turn upward in short straight strokes; no beard. A long plain cloak hangs from his left shoulder only, on the viewer's right, and falls straight down to the middle of his calf; it covers that whole arm and hand, and its outer edge is one long straight vertical line from the shoulder down to the hem. One small round brass clasp holds the cloak at that shoulder. His other side, with the sword arm on the viewer's left, is open: a fitted plain doublet with a small standing collar and a row of small buttons, ending just below the waist, a narrow dark belt, plain hose and short dark boots. He holds a rapier.`
+- P-FIG 첫째 항목 → 둘(스케치 · 화풍의 참고): `- The first referenced image is our own earlier sketch of this same character. It is the shape and layout reference: use its silhouette, its proportions, its colors and the place and size of the head, the cloak, the doublet, the legs and the sword arm. Do not trace it and do not copy its stiff pose: draw the character again as a new, better, finished illustration.` · `- The second referenced image is our own finished drawing of a different character from the same game. It is the style reference only: use its drawing style, its soft rounded shapes, its face type, its line weight, its flat fills, its simple hard-edged shadows and its big head. Do not draw that person and take nothing of his hair, his moustache, his clothes, his colors or his hat.`
+- P-FIG 둘째 항목(자세): `- Front view. He stands ready for a duel, upright and still, watching his opponent closely and calmly.`
+- P-FIG 셋째 항목(칼 팔과 다리, 곧은 망토 — 그림이 둘이라 `like in both referenced images`): `- His sword arm is simple and straight, like in both referenced images, with no bend at the elbow: one simple straight rounded shape. His legs are straight with no bend at the knee. The cloak hangs straight and still.`
+- P-FIG 다섯째 항목(등 뒤의 손 대신 숨은 팔): `- His other arm is completely hidden under the cloak; no hand and no fingers show on the viewer's right.`
+- P-FIG 다섯째 항목 다음에 하나 더(망토 안쪽 변 — 파츠 4번과 같은 뜻, 결정 1784 · 판 ⑦. S1의 앞선 짐작이 걸려 F1b로 몫을 쓰지 않도록 처음부터 넣었다 — 메인이 고름): `- The inner edge of the cloak is one straight line that hangs on the outer side of his leg on the viewer's right, as in the first referenced image: it stays away from the middle line between the two legs, so that the inner side of that leg and the whole other leg stay visible below the doublet.`
+- P-FIG 여섯째 항목(깃털): 뺀다.
+- S-FIG2 둘째 항목 끝(표정 응시): `His eyebrows are two straight bars set low and close above the eyes, their inner ends lowered only a little. His eyes are dots, each with a short straight line under it like a lower eyelid. His mouth is a closed straight line with one end turned up only a little. His character shows in the expression: a calm, knowing look, not angry.`
+- 셋째 항목(디테일 — 스케치만큼): `- Keep it as simple as the first referenced image: the same small number of shapes and the same few inner lines. Do not add details that the first referenced image does not have. A plain fitted doublet with a small standing collar and one row of small round buttons. A plain long cloak with one straight hem, no pattern and no lining showing. One small round brass clasp. A narrow plain belt. Plain hose and short plain boots. A simple fist with a few short finger lines. No extra seams, folds or wrinkles. Improve only the craft: clean construction, good proportions, parts that join properly and a hand that clearly holds the sword.`
+- 다섯째 항목(짙은 덩이 — 관자놀이 띠는 짙지 않다): `- Fills: flat solid colors, muted and faded. The hair, the moustache, the eyebrows, the belt and the boots are the same very dark brown as the outlines. The temple stripes are not dark: they are pale parchment with the dark outline. He wears no hat.`
+- 색 첫째 줄: `- Main fills and their shadow tones: dusty greyish mulberry B394A4 with shadow 977888 for the cloak, pale greyish mulberry C7AFBB with shadow AB93A0 for the doublet, the sleeves and the hose, brass B08D45 for the clasp and the buttons, parchment E9D8B4 for the temple stripes, skin EBC49F, pale warm grey CFC8BA for the rapier blade and guard.` 송곳의 색 줄(053b)은 없다. 둘째 줄은 C-FIG2의 둘째 줄 그대로.
+- 큰 면의 기준(바이블 8절): 망토 `#B394A4` Y 0.61 · 그림자 `#977888` 0.50, 저고리 `#C7AFBB` 0.71 · `#AB93A0` 0.60(칠 ≥ 0.42, 그림자 ≥ 0.30), S 17% · 21% · 12% · 14%.
+- 판정에서 다른 것(계획 069b 판 S1): 망토의 자 ①ⓐ · ⓒ · ⓓ(전신은 ⓑ를 재지 않는다), 망토가 보는 쪽 오른쪽(골반 아래 20~100 줄의 오른 반쪽 칠 가운데 망토 부류 ≥ 60%), 접촉점의 앞선 짐작(골반 아래 80~110 줄에서 망토 부류가 가운데 x를 넘어 왼쪽으로 오지 않는다), 잰 색으로 S 8~30% · 무너짐 이동 ≥ 0.20(걸리면 A′로). 걸리면 F1b — `Change:` 한 줄(`the inner edge of the cloak hangs outside the right leg; both legs stay visible below the doublet` 등, 결정 1780). 이 망토 안쪽 변의 말은 F1a가 이미 담는다(위 P-FIG 다섯째 다음 항목) — F1b에서는 걸린 다른 한 가지를 `Change:`에 쓴다.
+
+## 바스티아노 파츠 시트 P1a (바이블 13.3 "파츠 시트")
+
+차례는 코르넬리아 P1a와 같다(`prompts/053b-P1a-cornelia-parts.txt`의 틀). 넣는 그림 둘: 판 S1에서 받은 그의 전신(작업 폴더 `accepted/bastiano-front.png` — 저장소의 `basis/`에는 마지막 생성 뒤에 올린다, 결정 1793), `generated/in/069b-in-parts.png`(배치 — 덩이 열). 파츠 6 · 7, P-PARTS의 첫째(`man` — 굴리엘모 P1a와 같다) · 둘째 · 셋째 항목과 닫는 항목 둘(`Each part is drawn complete …` · `Clear empty space …`), 화풍의 머리 줄과 첫째 · 넷째 · 여섯째 · 일곱째 항목, C-FIG2의 둘째 줄, 지시 블록 · `Image:` · `Background:`는 본보기와 글자까지 같고 아래 줄만 바꾼다 — 원문은 `prompts/069b-P1a-bastiano-parts.txt`. 전신이 몸의 비례를 따르지 않을 수 있어(045b의 배운 것) 4번 · 8번에 몸의 표지를 넣었다. F1a를 잰 뒤에 고칠 것이 있으면 이 절에 적고 고친다(053b의 꼴).
+
+- Subject: `Subject: Bastiano, a veteran duelist of the old dueling ordinance in a Renaissance-era Italian town, the same character as in the first referenced image. A tall lean man of about fifty with a long face, his dark hair combed straight back with one small pale stripe at each temple, and a thin moustache whose two ends turn upward in short straight strokes; no beard. A long plain cloak hangs from his left shoulder only, on the viewer's right, straight down to the middle of his calf, held by one small round brass clasp; its outer edge is one long straight vertical line. On the sword side a fitted plain doublet with a small standing collar and a row of small buttons, a narrow dark belt, plain hose and short dark boots. A small low-crowned felt hat and one parchment feather. A rapier.`
+- 파츠 1(목 밑동 없이 — 목과 선 깃은 몸통의 것, 머리털 · 관자놀이 띠 · 콧수염이 머리에 든다): `  1. the head three times, without the commission hat, each with the dark hair combed straight back, the two pale temple stripes and the thin moustache drawn complete. No neck is drawn under the head: the neck and the standing collar belong to the torso. The three heads are the same size;`
+- 파츠 2(의뢰의 모자 — 깃털 없이): `  2. the commission hat alone, without any feather: a small low-crowned plain felt hat with a plain band, a little wider than the head, drawn alone;`
+- 파츠 3(깃털 — 따로): `  3. the feather alone, one parchment feather drawn as its own separate piece, lying back at a low angle;`
+- 파츠 4(몸통 — 저고리 · 망토 · 걸쇠가 한 조각, 숨은 팔. 몸의 표지: 망토 끝은 종아리 가운데이고 그 아래 다리는 다리 조각 높이의 절반이 조금 안 된다, **망토 안쪽 변은 오른 다리의 바깥 쪽**에 걸려 두 다리 사이의 가운데 줄에 닿지 않는다 — 결정 1784 · 판 ⑦): `  4. the torso alone, without the sword arm, the legs or the head: the short neck and the small standing collar, the fitted doublet with its row of buttons and the narrow belt down to just below the waist on the viewer's left, and on the viewer's right the long cloak hanging from the shoulder with its brass clasp straight down to where the middle of the calf will be, as one piece with the doublet. The outer edge of the cloak is one long straight vertical line. The inner edge of the cloak is one straight line that hangs on the outer side of the leg on the viewer's right, as in the layout sketch: it stays away from the middle line between the two legs, so that the inner side of that leg and the whole other leg stay visible below the doublet. The cloak ends at the middle of the calf: below its hem, a little less than half of the height of the legs piece shows. His other arm is completely hidden under the cloak inside this piece; no hand and no fingers show. Nothing is attached on the viewer's left;`
+- 파츠 5(칼 팔 — 저고리 소매): `  5. the sword arm alone, from the shoulder to the wrist, as one straight doublet sleeve with a rounded top and a plain hem of the same color at the wrist. It hangs straight down and it is short, as in the layout sketch: no longer than the torso from the shoulder to the waist;`
+- 파츠 8(곧은 두 다리 — 윗선이 저고리 아랫단 뒤로 숨는다. 배치에서 다리 조각 228 ÷ 몸통 조각 338화소 = 0.67): `  8. the two legs alone, without the doublet or the cloak: two long straight legs in plain hose and short dark boots. Their top edge goes well above where the hem of the doublet will sit, so that it hides behind the doublet. This piece is about two thirds as tall as the torso piece, as in the layout sketch.`
+- 닫는 항목 하나 더(덧그리지 않는다 — 058c P1a의 꼴, 결정 1787): `- Each part is exactly what its number says and nothing more. Do not draw a feather on the hat or on any head. Do not repeat any part.`
+- S-FIG2 둘째 항목(머리 셋 — 응시 · 당황 · 어지러움, 끝은 콧수염과 관자놀이 띠가 머리 셋에 같다): `- Big head, about one quarter of the height from the neck to the feet. Simple, charming face: small solid dark eyes without highlights, short thick eyebrows, a small simple mouth, a simple nose. The expression is clear and full of character and comes only from the eyebrows, the eyes and the mouth. The first head has a calm, knowing look, exactly the face of the first referenced image: eyebrows two straight bars set low and close above the eyes with their inner ends lowered only a little, eyes drawn as dots, each with a short straight line under it like a lower eyelid, and a closed straight mouth with one end turned up only a little. It is not angry. The second head is flustered and caught off guard: eyebrows raised high, eyes drawn as small dark dots inside round white eyes, and a small oval mouth. The third head is dizzy and dazed: crooked eyebrows, eyes drawn as two small X marks, and a wavy line for a mouth. The three heads are clearly the same man. The moustache and the pale temple stripes belong to each head piece and are the same in all three heads.`
+- 셋째 항목(디테일과 의뢰의 모자 — 깃털 없이): `- Keep exactly the amount of detail of the first referenced image: the plain fitted doublet with its small standing collar and one row of small round buttons, the plain long cloak with one straight hem and its small round brass clasp, the narrow plain belt, the plain hose and short plain boots, the thin moustache, the temple stripes and the fingers on the fist. The commission hat is a small low-crowned plain felt hat in B394A4 with shadow 977888 and a plain band in AB93A0, drawn alone without any feather; the one parchment E9D8B4 feather is drawn alone as its own separate piece. Nothing else is added. No puffy sleeves, no folds, no extra wrinkles.`
+- 다섯째 항목: `- Fills: flat solid colors, muted and faded. The hair, the moustache, the eyebrows, the belt and the boots are the same very dark brown as the outlines. The temple stripes are not dark: they are pale parchment with the dark outline.`
+- 색 첫째 줄: `- Main fills and their shadow tones: dusty greyish mulberry B394A4 with shadow 977888 for the cloak and the commission hat, pale greyish mulberry C7AFBB with shadow AB93A0 for the doublet, the sleeves and the hose, the same shadow tone AB93A0 for the hat band, brass B08D45 for the clasp and the buttons, parchment E9D8B4 with shadow D2B98C for the temple stripes and the feather, skin EBC49F, pale warm grey CFC8BA for the rapier blade and guard.` 송곳의 색 줄(053b)은 없다.
+- 판정에서 다른 것(계획 069b 판 S2): HP1은 덩이 열(망토 · 걸쇠는 몸통 덩이, 두 다리는 한 상자). 모자 없는 꼭대기 326~340 · 머리 가운데 ≥ 252 · 눈의 줄 ≥ 250 · 모자 쓴 꼭대기 ≤ 355 · 발끝 206~220 · 키 528~562와 키의 차례, 망토의 자 ①ⓐ~ⓓ(얹은 장에서), 이음매(저고리 아랫단 줄과 망토 끝 줄, 열의 자), 접촉점 ⑦ⓐ~ⓒ(걸리면 P1b — `Change:` 4번에 `the inner edge of the cloak hangs outside the right leg`), 맞은 포즈의 기울기 ⑧(적기만), 모자 조각에 깃털 부류 화소 0, `k`는 저고리의 어깨 줄 폭으로.
+
+## 바스티아노 팔 시트 A1a (바이블 13.3 "팔 시트", 본보기 `030c-A2a`)
+
+본보기의 줄 그대로이고 `Subject:`의 이름과 소매의 색 줄, 색 블록의 첫 줄만 바꾼다(코르넬리아 A1a의 꼴 — `prompts/053b-A1a-cornelia-arms.txt`와 이 세 줄 밖은 글자까지 같다). 넣는 그림 둘: 판 S2에서 받은 그의 파츠 시트(작업 폴더 `accepted/bastiano-parts.png`)가 첫째, `generated/in/069b-in-arms-f85.png`(소매 1.00배, 주먹 0.85배)가 둘째. 원문은 `prompts/069b-A1a-bastiano-arms.txt`.
+
+- Subject: `Subject: Bastiano, the same character as in the first referenced image. Only his sword arm, his sword hand and his rapier, in a few different poses.`
+- 소매의 색(줄 전체 — 저고리의 B): `- Every sleeve is the plain doublet sleeve of this character, down to the wrist, filled with pale greyish mulberry C7AFBB with shadow AB93A0, the same as the arm in the first referenced image. The sleeve ends in a plain hem of the same color at the wrist, with no cuff of another color and no bare forearm.`
+- 색 첫째 줄: 파츠 시트 P1a의 색 첫째 줄 그대로.
+- 판정의 기준(계획 069b 판 S3): 053b와 같다 — A-1a · A-1b · A-2 · A-3(소매가 파츠 시트의 소매 B와 채널 차 12 안, 다른 색 커프 · 맨살 팔뚝 없음) · A-4(소매는 자기 파츠 시트의 팔 폭의 0.85~1.15, 주먹은 바르톨로 주먹 폭의 0.85~1.15, 선 3.6~7.8이 함께 넘는 `K`) · 재조립의 다름 0 · A-5.
 
 # 계획 033b의 블록 (그린 질감: 종이·테두리·버튼. 결정 488~493)
 

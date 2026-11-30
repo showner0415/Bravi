@@ -245,8 +245,7 @@ func t75_manuscript() -> String:
 	duel.free()
 
 	# 4. 글이 상자에 든다(글꼴로 잰다. 화면의 배치는 한 프레임 안에 끝나지 않는다).
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	for commission in all:
 		var height := body.get_multiline_string_size("\n".join(commission.describe()), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
 		_expect(errs, height <= 74.0, "[글] %s의 HUD 조건 글 높이 %.0f (74 안이어야 함)" % [commission.client_name, height])

@@ -231,11 +231,12 @@ static func _play(day: DayState, hand: String, day_number: int, settled: int, bo
 
 ## 한 손으로 1일차부터 days_total일을 걷는다. 날마다 저장 → JSON → 새 DayState.restore로 다음 아침을 연다(표시의 왕복).
 ## 줄마다: day · morning_rep · stars · built(이름 배열) · front(앞 셋) · guests · fought · done_today · injured · duel_cost · flags(정렬) · money · reputation.
-## built가 있으면(frame · only5) 그 일정으로 걷고 줄마다 row["frame"]에 장의 칸을 더한다. 없으면 base 그대로다.
+## built가 있으면 그 일정으로 걷고, 장이 든 일정이면(frame · only5 · 장을 켠 실제 일정) 줄마다 row["frame"]에 장의 칸을 더한다. 없으면 실제 일정 그대로다.
 static func walk(hand: String, days_total: int, errs: Array[String], built: DaySchedule = null) -> Array[Dictionary]:
-	var frame := built != null
+	# 장이 없는 일정(실제 일정이 꺼진 동안 · -NoStory)은 built여도 frame 칸 없이 걷는다 — 옛 줄 그대로.
+	var frame := built != null and not built.chapters.is_empty()
 	var schedule: DaySchedule = built
-	if not frame:
+	if built == null:
 		schedule = load(Session.SCHEDULE_PATH) as DaySchedule
 	var plain_schedule: DaySchedule = null
 	if frame:
@@ -365,10 +366,7 @@ static func frame_schedule(base: DaySchedule) -> DaySchedule:
 static func only5_schedule(base: DaySchedule) -> DaySchedule:
 	var all_chapters := Fixture.chapters({})
 	var last := all_chapters[all_chapters.size() - 1]
-	var built := DaySchedule.new()
-	built.days.append_array(base.days)
-	built.tales.append_array(base.tales)
-	built.loop_from = base.loop_from
+	var built := Fixture.without_story(base)
 	built.chapters.append(last)
 	for tale in Fixture.tales(all_chapters):
 		if tale.chapter == last.id:
@@ -543,6 +541,11 @@ static func band_key(hand: String) -> String:
 	return ""
 
 
+## 띠는 장 id가 아니라 장의 자리(1장 = 목록의 첫 장)로 견준다 — 실제 장 id(sheath)와 시험용 ch1이 같은 띠를 쓴다(계획 066 1632).
+static func band_slot(index: int) -> String:
+	return "ch%d" % (index + 1)
+
+
 ## 첫날이 띠 [lo, hi]의 어디인가. 0은 장이 한 번도 안 열린 것.
 static func band_verdict(day: int, lo: int, hi: int) -> String:
 	if day <= 0:
@@ -552,6 +555,14 @@ static func band_verdict(day: int, lo: int, hi: int) -> String:
 	if day > hi:
 		return "LATE"
 	return "OK"
+
+
+## 엔딩 줄은 5장(시험용)이 있는 걷기에만 선다 — 실제 일정은 1장 하나라 끝 한도가 뜻이 없다.
+static func _has_last(summary: Array[Dictionary]) -> bool:
+	for entry in summary:
+		if str(entry["id"]) == LAST_CHAPTER:
+			return true
+	return false
 
 
 static func _end_day_of(summary: Array[Dictionary]) -> int:
@@ -568,13 +579,15 @@ static func band_lines(hand: String, summary: Array[Dictionary]) -> PackedString
 	if key == "":
 		return out
 	var table: Dictionary = BANDS[key]
-	for entry in summary:
-		var id := str(entry["id"])
+	for i in summary.size():
+		var id := band_slot(i)
 		if not table.has(id):
 			continue
 		var limits: Array = table[id]
-		var first := int(entry["first"])
+		var first := int(summary[i]["first"])
 		out.append("band,%s,%s,%d,%d-%d,%s" % [hand, id, first, int(limits[0]), int(limits[1]), band_verdict(first, int(limits[0]), int(limits[1]))])
+	if not _has_last(summary):
+		return out
 	var end_day := _end_day_of(summary)
 	var limit := int(END_LIMITS[key])
 	out.append("band,%s,end,%d,<=%d,%s" % [hand, end_day, limit, band_verdict(end_day, 1, limit)])
@@ -586,7 +599,7 @@ static func half_pair_lines(a: Array[Dictionary], b: Array[Dictionary]) -> Packe
 	var out := PackedStringArray()
 	var table: Dictionary = BANDS["half"]
 	for i in a.size():
-		var id := str(a[i]["id"])
+		var id := band_slot(i)
 		if not table.has(id) or i >= b.size():
 			continue
 		var limits: Array = table[id]
@@ -594,6 +607,8 @@ static func half_pair_lines(a: Array[Dictionary], b: Array[Dictionary]) -> Packe
 		var fb := int(b[i]["first"])
 		var ok := band_verdict(fa, int(limits[0]), int(limits[1])) == "OK" and band_verdict(fb, int(limits[0]), int(limits[1])) == "OK"
 		out.append("band,half+halfb,%s,%d/%d,%d-%d,%s" % [id, fa, fb, int(limits[0]), int(limits[1]), "OK" if ok else "NO"])
+	if not _has_last(a) or not _has_last(b):
+		return out
 	var limit := int(END_LIMITS["half"])
 	var ea := _end_day_of(a)
 	var eb := _end_day_of(b)

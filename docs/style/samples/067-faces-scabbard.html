@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>칼집과 의뢰인 셋 견본</title>
+<style>
+/* 계획 067 결정 1701 · 1707 · 1709 · 1710: 034 · 058c 견본의 손 — 선 5.2, 층을 뒤에서 앞으로, 의뢰인은 220×390 틀 — 으로 칼집 시트(1024×1536, 두 모습)와 새 의뢰인 셋을 그렸다.
+   칼집: 나무 못 하나에 칼띠 고리로 세로로 건, 칼집에 든 옛 결투검(곧은 십자 날밑 · 둥근 폼멜 — 가게의 컵 날밑 레이피어와 다른 칼). 왼쪽 = 묶임(끈 세 번과 날밑 아래 매듭), 오른쪽 = 끈 없음. 같은 못 · 같은 높이.
+   아델레: 한 갈래로 땋아 한쪽 어깨 앞으로 내린 머리 · 곧게 퍼지는 짙은 청록 여행 망토(두건은 등에 접어 내림) · 가슴 앞의 팔짱. 표정 가늠.
+   안셀모: 넓고 곧은 어깨의 바랜 자주 길드 예복 · 네모로 다듬은 잿빛 수염 · 말아 쥔 조례 두루마리와 늘어진 밀랍 인장 · 마테오와 같은 놋쇠 방패 배지. 표정 근엄.
+   니노: 곧은 어깨의 짙은 이끼빛 저고리 · 한쪽 어깨에만 걸친 반망토 · 장갑 낀 손의 깃펜. 표정 담담함. 상처 · 붕대 · 칼은 없다.
+   인자: ?key=1(재기의 부류 확인: 칠마다 한 색, 선은 그대로) */
+:root {
+  --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2;
+  --c-skin: #EBC49F; --c-skin-sh: #C98E66;
+  --ad-cloak: #3B585A; --ad-cloak-sh: #30484A; --ad-sleeve: #7A6A58; --ad-sleeve-sh: #665747; --ad-hair: #5A4632; --ad-tie: #6B4A32;
+  --an-robe: #69506A; --an-robe-sh: #554056; --an-band: #8A7088; --an-hair: #8E8A84; --an-hair-sh: #77736D; --an-scroll: #E2D3B4; --an-scroll-sh: #C9B995; --an-wax: #9C7068; --an-badge: #B08D45;
+  --ni-coat: #466449; --ni-coat-sh: #38503A; --ni-cape: #6B5A48; --ni-cape-sh: #574838; --ni-hair: #4A3A2C; --ni-glove: #5B4634; --ni-quill: #E2D3B4; --ni-quill-sh: #C9B995;
+  --sc-leather: #4A3A2C; --sc-leather-sh: #3F3228; --sc-tin: #7F7B74; --sc-tin-sh: #67635D; --sc-cord: #9C7068; --sc-cord-sh: #80594F; --sc-strap: #6B4A32; --sc-knob: #8A6440; --sc-grip: #6B4A32;
+  --in-bg: #D8D8D8;
+}
+.key { --c-skin: #FF00FF; --c-skin-sh: #FF00FF; --ad-cloak: #FF0000; --ad-cloak-sh: #FF0000; --ad-sleeve: #0000FF; --ad-sleeve-sh: #0000FF; --ad-hair: #FF8000; --ad-tie: #00FFFF;
+  --an-robe: #FF0000; --an-robe-sh: #FF0000; --an-band: #00FFFF; --an-hair: #FF8000; --an-hair-sh: #FF8000; --an-scroll: #0000FF; --an-scroll-sh: #0000FF; --an-wax: #FFFF00; --an-badge: #00FF00;
+  --ni-coat: #FF0000; --ni-coat-sh: #FF0000; --ni-cape: #0000FF; --ni-cape-sh: #0000FF; --ni-hair: #FF8000; --ni-glove: #00FFFF; --ni-quill: #00FF00; --ni-quill-sh: #00FF00;
+  --sc-leather: #FF0000; --sc-leather-sh: #FF0000; --sc-tin: #0000FF; --sc-tin-sh: #0000FF; --sc-cord: #00FF00; --sc-cord-sh: #00FF00; --sc-strap: #FFFF00; --sc-knob: #FF8000; --sc-grip: #00FFFF; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+.line > .heavy { stroke-width: calc(var(--lw) * 1.9); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, base) => `<path d="${d}" style="--base: var(${base})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+const circ = (x, y, r, base) => `<circle cx="${x}" cy="${y}" r="${r}" style="--base: var(${base})"/>`;
+
+// ---------------------------------------------------------------- 칼집(결정 1701): 한 시트에 두 모습. 물건의 가운데 줄 x = 0, 위에서 아래로 폼멜 · 손잡이 · 날밑 · 입구 쇠 · 칼집 · 끝 쇠.
+// 못은 칼집 오른쪽 위(x +112, y 420)에 있고 칼띠 고리가 칼집의 가죽 띠에서 못으로 오른다(같은 못 · 같은 높이). 끈은 묶임에만 있다: 몸을 세 번 감는 띠 셋과 날밑 아래 매듭.
+function scabbard(tied) {
+  const body = "M-42,334 L42,334 Q44,334 44,338 L34,1350 Q34,1362 24,1362 L-24,1362 Q-34,1362 -34,1350 L-44,338 Q-44,334 -42,334 Z";
+  const bodySh = "M18,336 L42,336 Q44,336 44,340 L34,1350 Q34,1362 24,1362 L10,1362 Q22,1360 24,1340 Z";
+  const throat = "M-48,300 Q-48,296 -44,296 L44,296 Q48,296 48,300 L48,338 Q48,342 44,342 L-44,342 Q-48,342 -48,338 Z";
+  const throatSh = "M26,296 L44,296 Q48,296 48,300 L48,338 Q48,342 44,342 L26,342 Z";
+  const chape = "M-36,1306 L36,1306 L30,1392 Q30,1412 0,1424 Q-30,1412 -30,1392 Z";
+  const chapeSh = "M16,1306 L36,1306 L30,1392 Q30,1412 0,1424 L8,1392 Z";
+  const grip = "M-18,142 L18,142 L18,268 L-18,268 Z", gripSh = "M8,142 L18,142 L18,268 L8,268 Z";
+  const wraps = [158, 176, 194, 212, 230, 248].map(y => l(`M-18,${y} L18,${y + 6}`, "thin")).join("");
+  const pommel = circ(0, 108, 34, "--sc-tin"), pommelSh = "M14,80 Q38,100 30,130 Q22,142 8,140 Q24,120 14,80 Z";
+  const guard = "M-100,270 Q-112,270 -112,282 Q-112,294 -100,294 L100,294 Q112,294 112,282 Q112,270 100,270 Z";
+  const guardSh = "M58,270 L100,270 Q112,270 112,282 Q112,294 100,294 L58,294 Z";
+  const band = "M-46,516 L46,516 L46,548 L-46,548 Z";
+  const strapPath = "M44,534 Q86,502 104,446";
+  const strapKnot = circ(0, 0, 0, "--sc-strap");
+  const knob = circ(116, 424, 15, "--sc-tin-sh");
+  let s = `${layer(f(body, "--sc-leather") + f(bodySh, "--sc-leather-sh"), l(body))}`;
+  s += `${layer(f(chape, "--sc-tin") + f(chapeSh, "--sc-tin-sh"), l(chape))}`;
+  s += `${layer(f(grip, "--sc-grip") + f(gripSh, "--sc-leather-sh"), l(grip) + wraps)}`;
+  s += `${layer(pommel + f(pommelSh, "--sc-tin-sh"), `<circle cx="0" cy="108" r="34"/>` + l("M-10,96 Q-4,88 6,88", "thin"))}`;
+  s += `${layer(f(guard, "--sc-tin") + f(guardSh, "--sc-tin-sh"), l(guard))}`;
+  s += `${layer(f(throat, "--sc-tin") + f(throatSh, "--sc-tin-sh"), l(throat))}`;
+  s += `${layer(f(band, "--sc-strap"), l(band))}`;
+  s += `<path d="${strapPath}" fill="none" stroke="var(--line)" stroke-width="22" stroke-linecap="round"/><path d="${strapPath}" fill="none" stroke="var(--sc-strap)" stroke-width="12" stroke-linecap="round"/>`;
+  s += `${layer(knob, `<circle cx="116" cy="424" r="15"/>` + l("M110,418 Q114,414 120,415", "thin"))}`;
+  s += `<circle cx="116" cy="424" r="27" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="116" cy="424" r="27" fill="none" stroke="var(--sc-strap)" stroke-width="4"/>`;
+  if (tied) {
+    // 세 번 감은 끈: 몸을 가로지르는 띠 셋(서로 떨어져 있다), 날밑 아래의 매듭과 짧은 두 끝
+    const cb = (y) => `M-52,${y} Q-52,${y - 2} -48,${y - 2} L48,${y - 2} Q52,${y - 2} 52,${y} L52,${y + 22} Q52,${y + 24} 48,${y + 24} L-48,${y + 24} Q-52,${y + 24} -52,${y + 22} Z`;
+    const cbSh = (y) => `M24,${y - 2} L48,${y - 2} Q52,${y - 2} 52,${y} L52,${y + 22} Q52,${y + 24} 48,${y + 24} L24,${y + 24} Z`;
+    for (const y of [606, 654, 702]) s += layer(f(cb(y), "--sc-cord") + f(cbSh(y), "--sc-cord-sh"), l(cb(y)));
+    const knot = "M-22,352 Q-24,352 -24,356 L-24,386 Q-24,390 -20,390 L20,390 Q24,390 24,386 L24,356 Q24,352 20,352 Z";
+    const knotSh = "M8,352 L20,352 Q24,352 24,356 L24,386 Q24,390 20,390 L8,390 Z";
+    const tailL = "M-18,390 L-4,390 L-12,430 L-26,426 Z", tailR = "M4,390 L18,390 L28,424 L14,430 Z";
+    s += layer(f(tailL, "--sc-cord") + f(tailR, "--sc-cord"), l(tailL) + l(tailR));
+    s += layer(f(knot, "--sc-cord") + f(knotSh, "--sc-cord-sh"), l(knot) + l("M-24,371 L24,371", "thin"));
+  }
+  return s;
+}
+function sheet() {
+  return `<rect width="1024" height="1536" fill="var(--in-bg)"/><g class="${KEY ? "key" : ""}" style="--lw: 7"><g transform="translate(272,28)">${scabbard(true)}</g><g transform="translate(756,28)">${scabbard(false)}</g></g>`;
+}
+
+// ---------------------------------------------------------------- 공통의 머리 · 귀 · 얼굴(마테오 견본과 같은 뼈대). 사람마다 머리털 · 표정 · 몸이 다르다.
+const FACE = "M66,128 Q66,90 110,90 Q154,90 154,128 L154,166 Q154,208 110,208 Q66,208 66,166 Z";
+const FACE_SH = "M144,102 Q154,114 154,130 L154,166 Q154,204 120,208 Q148,184 144,102 Z";
+const NECK = "M98,200 L122,200 L122,242 L98,242 Z";
+const EAR_L = "M70,140 Q58,140 58,152 Q58,164 70,164 Z", EAR_R = "M150,140 Q162,140 162,152 Q162,164 150,164 Z";
+const NOSE = "M108,150 Q102,166 106,171 Q110,174 116,170";
+
+// ---------------------------------------------------------------- 니노의 누이 아델레(결정 1707): 팔짱 낀 시험하러 온 사람. 땋은 머리는 캡슐 마디 셋(곱슬 없음).
+function clientAdele() {
+  const hairBack = "M62,134 Q56,80 110,74 Q164,80 158,134 L158,176 L62,176 Z";
+  const cloak = "M84,240 Q60,248 46,300 L38,392 L182,392 L174,300 Q160,248 136,240 Q110,232 84,240 Z";
+  const cloakSh = "M140,244 Q160,254 174,300 L182,392 L156,392 Q162,332 150,290 Q146,264 134,244 Z";
+  const hood = "M64,212 Q54,238 64,262 Q110,276 156,262 Q166,238 156,212 Q110,232 64,212 Z";
+  const hoodSh = "M126,230 Q148,224 156,212 Q166,238 156,262 Q136,270 120,268 Q134,252 126,230 Z";
+  const face = FACE;
+  const fringe = "M64,134 Q56,76 110,70 Q164,76 156,134 Q150,128 146,116 Q128,98 110,96 Q92,98 74,116 Q70,128 64,134 Z";
+  const braid = "M33,196 Q33,184 46,184 Q59,184 59,196 L55,296 Q55,306 46,306 Q37,306 37,296 Z";
+  const chev = [206, 222, 238, 254, 270, 284].map(y => l(`M36,${y} L46,${y + 9} L56,${y}`, "thin")).join("");
+  const tie = "M34,298 L58,298 L58,310 L34,310 Z", tuft = "M38,310 L54,310 L51,330 L41,330 Z";
+  const sleeveB = "M60,302 L136,302 L136,332 L60,332 Q44,332 44,317 Q44,302 60,302 Z";
+  const sleeveBSh = "M110,302 L136,302 L136,332 L110,332 Z";
+  const sleeveA = "M82,330 L162,330 Q178,330 178,345 Q178,360 162,360 L82,360 Z";
+  const sleeveASh = "M138,330 L162,330 Q178,330 178,345 Q178,360 162,360 L138,360 Z";
+  const handB = "M134,300 L166,300 Q184,300 184,317 Q184,334 166,334 L134,334 Z";
+  const handA = "M84,328 L52,328 Q36,328 36,345 Q36,362 52,362 L84,362 Z";
+  const brows = `${l("M76,133 L103,133", "thick")}${l("M117,133 L144,133", "thick")}`;
+  const eyeL = "M87.8,145 A4.2,4.2 0 0 0 96.2,145 Z", eyeR = "M123.8,145 A4.2,4.2 0 0 0 132.2,145 Z";
+  const lids = `${l("M84,145 L100,145", "thick")}${l("M120,145 L136,145", "thick")}`;
+  const mouth = l("M100,190 L120,190");
+  const faceLines = `${brows}${lids}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(hairBack, "--ad-hair"), l(hairBack))}
+  ${layer(f(cloak, "--ad-cloak") + f(cloakSh, "--ad-cloak-sh"), l(cloak))}
+  ${layer(f(NECK, "--c-skin"), l(NECK))}
+  ${layer(f(hood, "--ad-cloak") + f(hoodSh, "--ad-cloak-sh"), l(hood) + l("M110,246 L110,270", "thin"))}
+  ${layer(f(EAR_L, "--c-skin") + f(EAR_R, "--c-skin-sh"), l(EAR_L) + l(EAR_R))}
+  ${layer(f(face, "--c-skin") + f(FACE_SH, "--c-skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(fringe, "--ad-hair"), l(fringe) + l("M110,96 Q108,82 110,70", "thin"))}
+  <g class="fill">${f(eyeL, "--ink")}${f(eyeR, "--ink")}</g><g class="line">${faceLines}</g>
+  ${layer(f(tuft, "--ad-hair") + f(braid, "--ad-hair") + f(tie, "--ad-tie"), l(tuft) + l(braid) + chev + l(tie))}
+  ${layer(f(sleeveA, "--ad-sleeve") + f(sleeveASh, "--ad-sleeve-sh"), l(sleeveA))}
+  ${layer(f(handA, "--c-skin"), l(handA) + l("M50,336 L66,338 M50,346 L66,348 M50,356 L66,358", "thin"))}
+  ${layer(f(sleeveB, "--ad-sleeve") + f(sleeveBSh, "--ad-sleeve-sh"), l(sleeveB))}
+  ${layer(f(handB, "--c-skin"), l(handB) + l("M170,308 L152,310 M170,318 L152,320 M170,328 L152,330", "thin"))}
+</g>`;
+}
+
+// ---------------------------------------------------------------- 길드장 안셀모(결정 1707): 마테오의 아버지. 말아 쥔 조례 두루마리와 인장, 마테오와 같은 놋쇠 방패 배지.
+function clientAnselmo() {
+  const robe = "M70,238 Q34,244 27,280 L24,392 L196,392 L193,280 Q186,244 150,238 Q110,228 70,238 Z";
+  const robeSh = "M150,242 Q184,248 193,280 L196,392 L170,392 Q172,330 164,296 Q158,264 144,244 Z";
+  const band = "M64,238 Q110,300 156,238 L144,230 Q110,272 76,230 Z";
+  const earL = EAR_L, earR = EAR_R;
+  const hair = "M64,130 Q58,84 110,78 Q162,84 156,130 Q150,120 146,108 Q128,98 110,98 Q92,98 74,108 Q70,120 64,130 Z";
+  const beard = "M64,158 L64,240 Q64,252 76,252 L144,252 Q156,252 156,240 L156,158 Q154,180 146,190 Q136,204 110,204 Q84,204 74,190 Q66,180 64,158 Z";
+  const beardSh = "M148,176 L156,160 L156,240 Q156,252 144,252 L128,252 Q148,246 148,210 Z";
+  const sleeveL = "M44,250 Q24,292 30,352 L84,354 Q90,322 82,282 Z";
+  const sleeveR = "M176,250 Q196,292 190,362 L142,364 Q138,322 146,282 Z";
+  const sleeveRSh = "M182,270 Q196,300 190,360 L170,362 Q178,324 170,282 Z";
+  const hand = "M44,294 Q44,286 54,286 L74,286 Q84,288 84,298 L84,316 Q82,326 72,326 L54,326 Q44,324 44,316 Z";
+  const scroll = "M52,250 Q52,242 62,242 Q72,242 72,250 L72,350 Q72,358 62,358 Q52,358 52,350 Z";
+  const scrollSh = "M66,244 Q72,244 72,252 L72,350 Q72,358 64,358 Q68,300 66,244 Z";
+  const capTop = "M52,250 Q52,243 62,243 Q72,243 72,250 Q72,257 62,257 Q52,257 52,250 Z";
+  const badge = "M118,258 L138,258 L138,270 Q138,280 128,284 Q118,280 118,270 Z";
+  const seal = circ(62, 380, 9, "--an-wax");
+  const brows = `${l("M72,128 L102,128", "heavy")}${l("M118,128 L148,128", "heavy")}`;
+  const mouth = l("M92,222 Q110,210 128,222");
+  const faceLines = `${brows}${dot(92, 146, 4.2)}${dot(128, 146, 4.2)}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(robe, "--an-robe") + f(robeSh, "--an-robe-sh"), l(robe) + l("M110,292 L110,392", "thin"))}
+  ${layer(f(NECK, "--c-skin"), l(NECK))}
+  ${layer(f(band, "--an-band"), l(band))}
+  ${layer(f(earL, "--c-skin") + f(earR, "--c-skin-sh"), l(earL) + l(earR))}
+  ${layer(f(FACE, "--c-skin") + f(FACE_SH, "--c-skin-sh"), l(FACE) + l(NOSE, "thin"))}
+  ${layer(f(hair, "--an-hair"), l(hair) + l("M110,98 Q104,86 100,80", "thin"))}
+  ${layer(f(beard, "--an-hair") + f(beardSh, "--an-hair-sh"), l(beard))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(badge, "--an-badge"), l(badge, "thin") + dot(128, 268, 2.6))}
+  ${layer(f(sleeveR, "--an-robe") + f(sleeveRSh, "--an-robe-sh"), l(sleeveR) + l("M146,350 L190,352", "thin"))}
+  ${layer(f(sleeveL, "--an-robe"), l(sleeveL) + l("M30,346 L84,348", "thin"))}
+  <g transform="rotate(16 62 300)">
+  ${layer(f(scroll, "--an-scroll") + f(scrollSh, "--an-scroll-sh") + f(capTop, "--an-scroll-sh"), l(scroll) + l(capTop) + l("M57,244 Q62,248 67,244", "thin") + l("M52,344 L72,344", "thin"))}
+  ${layer("", l("M62,358 L62,372", "thin"))}
+  ${layer(seal, `<circle cx="62" cy="380" r="9"/>` + l("M58,380 L66,380", "thin"))}
+  ${layer(f(hand, "--c-skin"), l(hand) + l("M50,296 L80,298 M50,306 L80,308 M50,316 L80,318", "thin"))}
+  </g>
+</g>`;
+}
+
+// ---------------------------------------------------------------- 옛 결투사 니노(결정 1707): 곧은 어깨, 한쪽 어깨의 반망토, 장갑 낀 손의 깃펜. 상처 · 붕대 · 칼은 그리지 않는다.
+function clientNino() {
+  const coat = "M62,246 Q52,246 52,260 L50,392 L170,392 L168,260 Q168,246 158,246 L130,240 Q110,236 90,240 Z";
+  const coatSh = "M130,242 L158,246 Q168,246 168,260 L170,392 L146,392 Q150,320 142,280 Q140,258 130,242 Z";
+  const collar = "M88,222 L132,222 Q136,222 136,226 L136,250 Q110,258 84,250 L84,226 Q84,222 88,222 Z";
+  const cape = "M128,242 Q172,244 188,274 Q198,322 190,360 L146,364 Q148,314 138,280 Q134,262 126,248 Z";
+  const capeSh = "M168,254 Q188,280 190,330 Q192,350 188,360 L168,362 Q176,330 172,298 Q170,270 160,252 Z";
+  const hair = "M64,130 Q58,80 110,76 Q162,80 156,130 Q150,120 146,108 Q128,100 110,100 Q92,100 74,108 Q70,120 64,130 Z";
+  const sleeve = "M54,262 Q44,300 56,338 L100,340 Q92,300 82,264 Z";
+  const sleeveSh = "M82,266 Q92,300 100,340 L84,340 Q82,304 70,270 Z";
+  const glove = "M66,296 Q66,288 76,288 L96,288 Q106,290 106,300 L106,320 Q104,330 94,330 L76,330 Q66,328 66,320 Z";
+  const quill = "M82,318 L90,318 L66,206 L58,204 Z";
+  const vane = "M58,204 Q48,226 62,248 Q72,226 66,208 Z";
+  const handL = "M138,328 Q136,320 146,318 L162,318 Q172,320 172,330 L170,344 Q166,352 156,352 L146,352 Q138,350 138,342 Z";
+  const brows = `${l("M72,127 L104,127")}${l("M116,127 L148,127")}`;
+  const eyes = `${dot(92, 146, 4.2)}${dot(128, 146, 4.2)}`;
+  const lids = `${l("M84,143.4 L100,143.8", "thick")}${l("M120,143.8 L136,143.4", "thick")}`;
+  const mouth = l("M101,190 L117,190 Q122,190 123,195");
+  const faceLines = `${brows}${eyes}${lids}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(cape, "--ni-cape") + f(capeSh, "--ni-cape-sh"), l(cape))}
+  ${layer(f(coat, "--ni-coat") + f(coatSh, "--ni-coat-sh"), l(coat) + l("M110,258 L110,392", "thin"))}
+  ${layer(f(NECK, "--c-skin"), l(NECK))}
+  ${layer(f(collar, "--ni-coat"), l(collar) + l("M110,230 L110,254", "thin"))}
+  ${layer(f(EAR_L, "--c-skin") + f(EAR_R, "--c-skin-sh"), l(EAR_L) + l(EAR_R))}
+  ${layer(f(FACE, "--c-skin") + f(FACE_SH, "--c-skin-sh"), l(FACE) + l(NOSE, "thin"))}
+  ${layer(f(hair, "--ni-hair"), l(hair) + l("M84,100 Q100,92 118,98", "thin"))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(handL, "--c-skin"), l(handL) + l("M142,330 L160,332 M142,340 L160,342", "thin"))}
+  ${layer(f(sleeve, "--ni-coat") + f(sleeveSh, "--ni-coat-sh"), l(sleeve))}
+  ${layer(f(quill, "--ni-quill") + f(vane, "--ni-quill-sh"), l(quill, "thin") + l(vane, "thin"))}
+  ${layer(f(glove, "--ni-glove"), l(glove) + l("M72,298 L100,300 M72,308 L100,310 M72,318 L100,320", "thin"))}
+</g>`;
+}
+
+// 생성에 넣는 그림(034의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4).
+function inClient(fn) {
+  return `<rect width="1024" height="1536" fill="var(--in-bg)"/><g class="${KEY ? "key" : ""}" transform="translate(116,90) scale(3.6) translate(-120,-164)">${fn()}</g>`;
+}
+const SECTIONS = [["in-scabbard", sheet()], ["in-client-adele", inClient(clientAdele)], ["in-client-anselmo", inClient(clientAnselmo)], ["in-client-nino", inClient(clientNino)]];
+for (const [id, svg] of SECTIONS) {
+  document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="${id}"><h2>${id}</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${svg}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>

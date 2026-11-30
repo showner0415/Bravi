@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File tests/verify.ps1 -Only tests,smoke
 #   powershell -ExecutionPolicy Bypass -File tests/verify.ps1 -Shots "$env:TEMP\bravi-shots" -Stats
 #
-# Imports once, then runs the steps with -SkipImport: tests, smoke, opponent (shots), ui (shots), pattern (shots).
+# Imports once, then runs the steps with -SkipImport: tests, smoke, opponent (shots), ui (shots), pattern (shots), counter (shots), storygold (the score-hand line golden of the story walk, plan 068).
 # -Stats adds the headless duel statistics (tests/run_duel_stats.ps1 with its defaults; run that script for other settings). It also adds the part-reach table (tests/run_part_reach.ps1 defaults; its "reach," lines are printed).
 # -Shots <dir>: the three shot steps open a window and save PNGs under <dir>\opponent, <dir>\ui, <dir>\pattern.
 # Prints one line per step, and only for a failed step its ERROR / FAIL lines. Full output goes to <log dir>\<step>.log.
@@ -17,6 +17,9 @@
 # -Stats also adds challenge, challengewrong, challengearm, returnhat, returnhatwrong, returnbake, returnbakewrong, washhand, washhandwrong, washhandnaive (plan 056 decision 890; the week-2 sequel commissions in data/commissions/variants, bands in the plan; washhand* use -Counter hand). They print "stat,", "score," and "parts," lines.
 # -Stats also adds swarm, swarmblind, swarmwrong, spice, spicehint, spicenaive, spicewrong, boot, bootwrong, dance, dancehold, dancewrong, bet, betstay, betwrong, pen, penwrong (plan 057 decision 962; week-2 commissions at their draft-day tiers, bands and evidence in the plan; M's second circle (9 x 3) is measured by editing the .tres and re-running spice, spicehint, spicenaive, not by a separate step). They print "stat,", "score," and "parts," lines; the "cover," and "withdraw," lines are read from the step log.
 # -Stats also adds drive, drivewrong, driveblock (plan 058c decision 1036; the boar drive commission boar_drive.tres at tier 1, opening 3; the bands and the evidence are in the plan). They print "stat," and "score," lines; the "meet," line (early strikes that were hit, share of meets) is read from the step log.
+# -Stats also adds sheath, sheathwrong, sheathrash, sheathbeat, sheathtiers (plan 066 decision 1627; chapter 1 key commission sheath_adele.tres at Agostino tier 2, opening 3; the bands are in the plan, sheathbeat has none). They print "stat,", "score," and "hold," lines.
+# -Stats also adds hearing, hearingwrong, hearingblind, hearingnaive, hearingtiers, market, marketbite, markettiers (plan 068 decision 1728; chapter 2 key commission hearing_anselmo.tres (hat, hits only, Cornelia tier 2) and side commission market_silvio.tres (first blood, Beatrice tier 4), opening 3; the bands are in the plan, marketbite has none). They print "stat,", "score," and "parts," lines; the "cover," and "feint," lines are read from the step log.
+# -Stats also adds bastihand, bastihandwrong, bastihandtiers, bastidisarm, bastinaive, bastidisarmtiers (plan 069 decision 1750; the tenth opponent Bastiano with the test commissions in tests/fixtures/bastiano, opening 3; the bands are in the plan, bastihandwrong has none). They print "stat,", "score,", "parts," and "disarm," lines.
 # The counter step (tests/part_counter_shots.gd) prints its "counter," and "overlap," lines; the partstats step (run_duel_stats.ps1 with $extra args) prints its "stat," lines.
 # Also prints the pattern step's "overlap," lines and the stats step's "stat," lines: they are what a reader needs.
 # Sets BRAVI_SAVE_PATH to the playtest save when it is not set, so no run touches the player's save.
@@ -45,8 +48,8 @@ if (-not $LogDir) { $LogDir = Join-Path $env:TEMP ("bravi-verify\" + (Get-Date -
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 Write-Output "logs: $LogDir"
 
-$steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter')
-if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock') }
+$steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold')
+if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers', 'bastihand', 'bastihandwrong', 'bastihandtiers', 'bastidisarm', 'bastinaive', 'bastidisarmtiers') }
 if ($Only) { $steps = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
@@ -68,7 +71,7 @@ Write-Output 'import: OK'
 $scripts = @{
 	tests = 'run_tests.ps1'; smoke = 'run_smoke.ps1'; opponent = 'run_opponent_shots.ps1'
 	ui = 'run_ui_shots.ps1'; pattern = 'run_pattern_shots.ps1'; feel = 'run_feel_shots.ps1'; stats = 'run_duel_stats.ps1'
-	reach = 'run_part_reach.ps1'; counter = 'run_part_counter_shots.ps1'; partstats = 'run_duel_stats.ps1'
+	reach = 'run_part_reach.ps1'; counter = 'run_part_counter_shots.ps1'; partstats = 'run_duel_stats.ps1'; storygold = 'run_story_walk.ps1'
 	tierwrong = 'run_duel_stats.ps1'; tierclean = 'run_duel_stats.ps1'
 	spar = 'run_duel_stats.ps1'; sparwrong = 'run_duel_stats.ps1'; sparparry = 'run_duel_stats.ps1'
 	court = 'run_duel_stats.ps1'; courtwrong = 'run_duel_stats.ps1'; courtnaive = 'run_duel_stats.ps1'; noble = 'run_duel_stats.ps1'; noblewrong = 'run_duel_stats.ps1'
@@ -77,8 +80,13 @@ $scripts = @{
 	challenge = 'run_duel_stats.ps1'; challengewrong = 'run_duel_stats.ps1'; challengearm = 'run_duel_stats.ps1'; returnhat = 'run_duel_stats.ps1'; returnhatwrong = 'run_duel_stats.ps1'; returnbake = 'run_duel_stats.ps1'; returnbakewrong = 'run_duel_stats.ps1'; washhand = 'run_duel_stats.ps1'; washhandwrong = 'run_duel_stats.ps1'; washhandnaive = 'run_duel_stats.ps1'
 	swarm = 'run_duel_stats.ps1'; swarmblind = 'run_duel_stats.ps1'; swarmwrong = 'run_duel_stats.ps1'; spice = 'run_duel_stats.ps1'; spicehint = 'run_duel_stats.ps1'; spicenaive = 'run_duel_stats.ps1'; spicewrong = 'run_duel_stats.ps1'; boot = 'run_duel_stats.ps1'; bootwrong = 'run_duel_stats.ps1'; dance = 'run_duel_stats.ps1'; dancehold = 'run_duel_stats.ps1'; dancewrong = 'run_duel_stats.ps1'; bet = 'run_duel_stats.ps1'; betstay = 'run_duel_stats.ps1'; betwrong = 'run_duel_stats.ps1'; pen = 'run_duel_stats.ps1'; penwrong = 'run_duel_stats.ps1'
 	drive = 'run_duel_stats.ps1'; drivewrong = 'run_duel_stats.ps1'; driveblock = 'run_duel_stats.ps1'
+	sheath = 'run_duel_stats.ps1'; sheathwrong = 'run_duel_stats.ps1'; sheathrash = 'run_duel_stats.ps1'; sheathbeat = 'run_duel_stats.ps1'; sheathtiers = 'run_duel_stats.ps1'
+	hearing = 'run_duel_stats.ps1'; hearingwrong = 'run_duel_stats.ps1'; hearingblind = 'run_duel_stats.ps1'; hearingnaive = 'run_duel_stats.ps1'; hearingtiers = 'run_duel_stats.ps1'; market = 'run_duel_stats.ps1'; marketbite = 'run_duel_stats.ps1'; markettiers = 'run_duel_stats.ps1'
+	bastihand = 'run_duel_stats.ps1'; bastihandwrong = 'run_duel_stats.ps1'; bastihandtiers = 'run_duel_stats.ps1'; bastidisarm = 'run_duel_stats.ps1'; bastinaive = 'run_duel_stats.ps1'; bastidisarmtiers = 'run_duel_stats.ps1'
 }
 $extra = @{
+	# Plan 068 decision 1730: the score-hand golden. The hand "always" walks the real schedule 42 days and its lines are compared with tests/golden/story_walk_42.txt (rewrite it with run_story_walk.ps1 -Mode base -Hands always -WriteGolden whenever a chapter is added).
+	storygold = @('-Mode', 'base', '-Hands', 'always', '-CheckGolden')
 	# Small tier set (plan 040 decision 593): every opponent's last tier; a bot that misjudges heights and one that does not.
 	tierwrong = @('-Tier', 'last', '-Opening', '3', '-Nine', '-Miss', '0.1')
 	tierclean = @('-Tier', 'last', '-Opening', '3', '-Nine')
@@ -143,6 +151,28 @@ $extra = @{
 	drive = @('-Commission', 'res://data/commissions/variants/boar_drive.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Finisher', 'top', '-Meet', 'mid')
 	drivewrong = @('-Commission', 'res://data/commissions/variants/boar_drive.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Finisher', 'top', '-Meet', 'start', '-MeetJitter', '0.25', '-Miss', '0.1', '-Delay', '0.25')
 	driveblock = @('-Commission', 'res://data/commissions/variants/boar_drive.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Finisher', 'top', '-Delay', '0.25')
+	# Plan 066 decision 1627: chapter 1 key commission (Adele's hold errand at Agostino tier 2, opening 3, -Patient: counters only when the block count is full). sheath = the patient bot, sheathwrong adds -Miss 0.1, sheathrash drops -Patient (early touches cost points), sheathbeat = the beat bot (-Guard parry -Jitter 0.15; numbers only), sheathtiers = tiers 1, 2, 3 and last (numbers only for last).
+	sheath = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient')
+	sheathwrong = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient', '-Miss', '0.1')
+	sheathrash = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2')
+	sheathbeat = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient', '-Guard', 'parry', '-Jitter', '0.15')
+	sheathtiers = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3,last', '-Patient')
+	# Plan 068 decision 1728: chapter 2 key commission (hat, hits only, Cornelia tier 2; hearingblind = the bot that misses the spike cover, hearingnaive = no finisher, hits the staggered opponent where it aims, hearingtiers = tiers 1, 2, 3 and last) and the side commission (first blood, Beatrice tier 4; marketbite = the bot that bites on feints; markettiers = tiers 4, 5 and last). Numbers only for last.
+	hearing = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Finisher', 'top')
+	hearingwrong = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Finisher', 'top', '-Miss', '0.1')
+	hearingblind = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Finisher', 'top', '-Spike', '1')
+	hearingnaive = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2')
+	hearingtiers = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3,last', '-Finisher', 'top')
+	market = @('-Commission', 'res://data/commissions/story/market_silvio.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4')
+	marketbite = @('-Commission', 'res://data/commissions/story/market_silvio.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Bite', '0.3')
+	markettiers = @('-Commission', 'res://data/commissions/story/market_silvio.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4,5,last')
+	# Plan 069 decision 1750: the tenth opponent Bastiano (borrowed hands) with the two test commissions under tests/fixtures/bastiano (not in data/). bastihand* = the sword-hand trial (self-set 7 x 3) at tier 1 with the hand-reading bot that finishes on the sword-side top row (-Counter hand -Finisher top; wrong adds -Miss 0.1; tiers = 1, 2, 3), bastidisarm* = the three-disarm trial at tier 2 with a beat bot (-Guard parry -Jitter 0.15; naive = -Counter disarm_naive hits every opened parry; tiers = 1, 2, 3). They print "stat,", "score,", "parts," (hand) and "disarm," (disarm) lines.
+	bastihand = @('-Commission', 'res://tests/fixtures/bastiano/hand_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Counter', 'hand', '-Finisher', 'top')
+	bastihandwrong = @('-Commission', 'res://tests/fixtures/bastiano/hand_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Counter', 'hand', '-Finisher', 'top', '-Miss', '0.1')
+	bastihandtiers = @('-Commission', 'res://tests/fixtures/bastiano/hand_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3', '-Counter', 'hand', '-Finisher', 'top')
+	bastidisarm = @('-Commission', 'res://tests/fixtures/bastiano/disarm_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm')
+	bastinaive = @('-Commission', 'res://tests/fixtures/bastiano/disarm_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm_naive')
+	bastidisarmtiers = @('-Commission', 'res://tests/fixtures/bastiano/disarm_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm')
 }
 $failed = @()
 foreach ($step in $steps) {
@@ -171,7 +201,9 @@ foreach ($step in $steps) {
 	if ($step -eq 'stats') { $out | Where-Object { $_ -match '^(stat|routes),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('partstats', 'tierwrong', 'tierclean') -contains $step) { $out | Where-Object { $_ -match '^stat,' } | ForEach-Object { Write-Output "  $_" } }
 	# The spar and court/noble steps print the "score," lines too ("parts," only exists for a target-part commission).
-	if (@('spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts|hold|meet),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts|hold|meet),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('bastihand', 'bastihandwrong', 'bastihandtiers', 'bastidisarm', 'bastinaive', 'bastidisarmtiers') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts|disarm),' } | ForEach-Object { Write-Output "  $_" } }
+	if ($step -eq 'storygold') { $out | Where-Object { $_ -match '^story golden' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'reach') { $out | Where-Object { $_ -match '^reach,' } | ForEach-Object { Write-Output "  $_" } }
 }
 

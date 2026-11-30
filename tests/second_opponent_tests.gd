@@ -117,8 +117,7 @@ func t78_second_opponent() -> String:
 		errs.append("이름 '%s'" % bruno.display_name)
 	_compare(bartolo, bruno, "opponent", errs)
 	_check_art(bruno.art, errs)
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	for c in all:
 		var want: String = BARTOLO_PATH
 		if c.resource_path == LEGS_ONLY_PATH or c.resource_path == CLOSE_BAKER_PATH:
@@ -141,11 +140,13 @@ func t78_second_opponent() -> String:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres"]:
 			want = BRUNO_PATH
-		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres"]:
+		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres", "hearing_anselmo.tres"]:
 			want = CORNELIA_PATH
+		elif c.resource_path.get_file() == "market_silvio.tres":
+			want = BEATRICE_PATH
 		elif c.resource_path.get_file() == "customs_boots.tres":
 			want = LORENZO_PATH
-		elif c.resource_path.get_file() == "dance_beat.tres":
+		elif c.resource_path.get_file() in ["dance_beat.tres", "sheath_adele.tres"]:
 			want = AGOSTINO_PATH
 		elif c.resource_path.get_file() == "bet_falls.tres":
 			want = GUGLIELMO_PATH

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/silvio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "향신료 상인 실비오"
+dialogue = "향신료 상인 실비오입니다. 모자 가게 베아트리체가 제 사프란 물감에 모자 띠가 바랬다며 장터 한복판에서 옛 조례를 읊었습니다. 끝을 보자는 겁니다. 그러더니 공청 소문이 돌자 첫 피면 되겠다고 슬쩍 물러서더군요. 그 첫 피, 대신 받아 주십시오. 얼굴은 두시고요.
+그 여자는 위로 찌르고 아래로 벱니다. 칼끝만 흔들고 오지 않는 시늉이 끼니, 속지 말고 정말 오는 칼만 받으십시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 0
+opponent_recover_posture = 0
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 45
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "장터가 다 봤습니다. 피 한 방울로 조례 소리가 쏙 들어갔지요."
+decline_line = "공청 소문이 돌아도 칼 쥔 사람들은 몸을 사리는군요."
+fail_line = "첫 피는커녕 제 망신만 샀습니다. 값은 없습니다."
+partial_line = "첫 피는 봤습니다만 뒷말이 많습니다. 조금 깎겠습니다."
+haggle_agree_line = "좋습니다, 그 값에 하지요. 얼굴만은 두십시오."
+haggle_refuse_line = "물감 값보다 비싸면 곤란합니다. 처음 값으로 하지요."

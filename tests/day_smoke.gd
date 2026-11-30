@@ -43,6 +43,7 @@ class Driver extends Node:
 	const Counter := preload("res://scripts/commission/counter.gd")
 	const Settlement := preload("res://scripts/economy/settlement.gd")
 	const Closing := preload("res://scripts/economy/closing.gd")
+	const StorySave := preload("res://tests/story_save.gd")
 
 	const TITLE := "res://scenes/ui/title.tscn"
 	const COUNTER := "res://scenes/counter/counter.tscn"
@@ -317,10 +318,33 @@ class Driver extends Node:
 			return "<없음>"
 		return FileAccess.get_file_as_string(path)
 
+	## 카운터에 첫머리의 글 판(ProloguePanel)이 서 있으면 "문을 연다"를 눌러 사라짐과 본 표시를 본다. required면 판이 반드시 서 있어야 한다(1일차 첫 카운터 · 이어 하는 8일차 — 계획 066 1631).
+	## 판이 없는 카운터(본 표시가 이미 있는 날)는 아무것도 하지 않는다.
+	func _dismiss_prologue(scene: Node, required := false) -> bool:
+		var go := scene.find_child("PrologueGo", true, false) as Button
+		if go == null:
+			if required:
+				_fail("첫머리의 글 판이 서지 않음(1일차 첫 카운터와 이어 하는 8일차에는 반드시 선다)")
+				return false
+			return true
+		go.pressed.emit()
+		if scene.find_child("PrologueOverlay", true, false) != null:
+			_fail("첫머리의 글 판이 '문을 연다' 뒤에도 남아 있음")
+			return false
+		var day := _day()
+		if day == null or not day.flags.has(StoryLine.PROLOGUE_FLAG):
+			_fail("'문을 연다'를 눌렀는데 첫머리를 본 표시가 적히지 않음")
+			return false
+		return true
+
 	## 한 번에 끝나는 화면.
 	func _drive_once(scene: Node) -> void:
 		var session := _session()
 		var day := _day()
+		# 반드시 서는 판: 새 가게의 1일차 첫 카운터와 표시 없이 이어 하는 8일차(2주차 다리)의 첫 카운터.
+		var prologue_required: bool = _step.get("shot", "") == "counter_day1_first" or (_step["kind"] == &"w2_accept" and int(_step.get("day", 0)) == 8)
+		if scene.scene_file_path == COUNTER and not _dismiss_prologue(scene, prologue_required):
+			return
 		match _step["kind"]:
 			&"title_open":
 				if scene.find_child("Continue", true, false) != null:
@@ -383,6 +407,8 @@ class Driver extends Node:
 				_plan_week2(session)
 			&"w2_title", &"w2_accept", &"w2_first", &"w2_decline", &"w2_settlement", &"w2_closing", &"w2_end":
 				_drive_week2(scene, day)
+			&"st_title", &"st_decline", &"st_closing", &"st_first", &"st_end":
+				_drive_story(scene, day)
 
 	## 카운터에서 손님을 맡는다.
 	func _drive_counter_accept(scene: Node, day: DayState) -> void:
@@ -1053,7 +1079,7 @@ class Driver extends Node:
 					_fail("2주차 다리: 저장 경로가 비지 않았거나 실제 저장 파일이 바뀜")
 					return
 				print("DAY SMOKE 2주차 저장: 임시 저장을 지움, 실제 저장 파일 그대로")
-				_succeed()
+				_plan_story(session)
 
 	## 2주차 하루의 첫 카운터: 날, 줄(일정에서 플래그와 돌려보낸 이야기를 뺀 것), 첫 손님, 손님 수. 하루의 셈을 그날 값으로 다시 센다.
 	func _w2_check_first(day: DayState) -> bool:
@@ -1141,6 +1167,137 @@ class Driver extends Node:
 			return
 		_press_visible_or_fail(scene, "Proceed")
 
+	# ------------------------------------------------------------ 이야기 다리: 장이 열리는 폐점과 다음 아침(계획 066 1631)
+
+	const STORY_PATH := "user://bravi_smoke_story.json"
+	## 장마다의 열쇠 의뢰(1장 → 2장). 다리는 장을 차례로 두 번 돈다(계획 068 1731).
+	const STORY_KEY_PATHS: Array[String] = ["res://data/commissions/story/sheath_adele.tres", "res://data/commissions/story/hearing_anselmo.tres"]
+
+	var _st_path := ""
+	## 지금 도는 이야기 다리의 장 자리(0 = 1장, 1 = 2장).
+	var _st_chapter := 0
+
+	## 장 자리의 아침(1장 4일차 · 2장 8일차: 평판 40)의 임시 저장을 심고 이어 하기 길로 들어선다. 저장을 짓는 함수는 저장 도구(tests/story_save_main.gd)와 같다.
+	func _plan_story(session: Node) -> void:
+		if _schedule == null or _schedule.chapters.size() <= _st_chapter:
+			_fail("이야기 다리: 실제 일정에 %d번째 장이 없음" % (_st_chapter + 1))
+			return
+		var refusal := StorySave.refusal(STORY_PATH)
+		if refusal != "" or not SaveStore.write(STORY_PATH, StorySave.morning(PackedStringArray(), _st_chapter + 1)):
+			_fail("이야기 다리: 임시 저장을 쓰지 못함 (%s)" % refusal)
+			return
+		_st_path = STORY_PATH
+		# 새로 지은 4일차 저장에는 앞 다리들의 돌려보낸 표시가 없다 — 센 수도 새로 시작한다.
+		_tale_declines = {}
+		session.set("save_path", _st_path)
+		_add(TITLE, &"st_title")
+		session.call("go_to_title")
+
+	## 이야기 다리의 임시 저장을 지우고 save_path를 빈 글로 되돌린다(_finish가 성공 · 실패 어느 쪽에서도 부른다).
+	func _story_cleanup() -> void:
+		if _st_path == "":
+			return
+		SaveStore.erase(_st_path)
+		_st_path = ""
+		var session := _session()
+		if session != null:
+			session.set("save_path", "")
+
+	func _drive_story(scene: Node, day: DayState) -> void:
+		var session := _session()
+		var chapter := _schedule.chapters[_st_chapter] as StoryChapter
+		var story_day := StorySave.day_of(_st_chapter + 1)
+		var story_key_path: String = STORY_KEY_PATHS[_st_chapter]
+		match _step["kind"]:
+			&"st_title":
+				var resume := scene.find_child("Continue", true, false) as Button
+				if resume == null or int(session.call("resume_day")) != story_day:
+					_fail("이야기 다리: 처음 화면의 Continue가 없거나 %d일차 아침이 아님" % story_day)
+					return
+				_add(COUNTER, &"st_decline", {"opening": true})
+				_press_or_fail(scene, "Continue")
+			&"st_decline":
+				if _step.get("opening", false):
+					if day == null or day.day_number != story_day or day.index != 0 or day.phase != DayState.Phase.COUNTER:
+						_fail("이야기 다리: 이어 한 첫 카운터가 %d일차 아침이 아님" % story_day)
+						return
+					if scene.find_child("ProloguePanel", true, false) != null or scene.find_child("PrologueOverlay", true, false) != null:
+						_fail("이야기 다리: 첫머리를 본 표시가 있는 저장인데 글 판이 선다")
+						return
+					# 그날의 셈은 앞 다리의 것이 아니다 — 대가 줄(AcceptNote)을 이 하루로 센다(2주차 다리의 아침과 같은 꼴).
+					_today_day = day.day_number
+					_today_guests = day.commission_count()
+					_today_left = _rules.duels_per_day
+					_today_lost = 0
+					_today_pos = 0
+					_today_injuries = 0
+					_ward_left = 0
+					_wards_used = 0
+				# 돌려보내기는 평판을 움직이지 않는다: 문턱(평판 24) 위에 남아 그날 폐점에 문이 열린다.
+				_drive_counter_decline(scene, day)
+				if _done:
+					return
+				_add(CLOSING if day.phase == DayState.Phase.CLOSING else COUNTER, &"st_closing" if day.phase == DayState.Phase.CLOSING else &"st_decline")
+			&"st_closing":
+				if day == null or day.phase != DayState.Phase.CLOSING or day.day_number != story_day:
+					_fail("이야기 다리: 폐점 씬인데 %d일차 폐점이 아님" % story_day)
+					return
+				var summary := day.closing_summary()
+				if str(summary.get("story_opened", "")) != String(chapter.id):
+					_fail("이야기 다리: 폐점의 story_opened '%s' (기대 %s — 장이 열린다)" % [str(summary.get("story_opened", "")), String(chapter.id)])
+					return
+				var body := scene.find_child("StoryBody", true, false) as Label
+				if body == null or body.text != chapter.open_text:
+					_fail("이야기 다리: 폐점 카드의 사건 글이 열림 글이 아님 ('%s')" % (body.text if body != null else "StoryBody 없음"))
+					return
+				var opened_flag := false
+				for flag in day.flags:
+					if flag.begins_with("%s%s.%d." % [StoryLine.OPEN_PREFIX, String(chapter.id), story_day + 1]):
+						opened_flag = true
+				if scene.find_child("StoryPanel", true, false) == null or not opened_flag:
+					_fail("이야기 다리: 이야기 카드가 없거나 flags에 장의 열림 표시가 없음 %s" % str(day.flags))
+					return
+				if int(SaveStore.read(_st_path).get("day", 0)) != story_day + 1:
+					_fail("이야기 다리: 폐점 뒤 임시 저장의 날이 %d가 아님" % (story_day + 1))
+					return
+				print("DAY SMOKE 이야기 %d일차 폐점: 장 %s이 열림 · 카드의 열림 글 · 저장의 날 %d" % [story_day, String(chapter.id), story_day + 1])
+				_add(COUNTER, &"st_first")
+				_add(TITLE, &"st_end")
+				if _visible_button(scene, "Proceed") != null:
+					_press_visible_or_fail(scene, "Proceed")
+					return
+				_press_visible_or_fail(scene, "ToShop")
+				if _done:
+					return
+				_press_visible_or_fail(scene, "Proceed")
+			&"st_first":
+				var want_name := (load(story_key_path) as Commission).client_name
+				if day == null or day.day_number != story_day + 1 or day.phase != DayState.Phase.COUNTER or day.index != 0 \
+						or day.current_commission() == null or day.current_commission().resource_path != story_key_path:
+					_fail("이야기 다리: 다음 아침 첫 카운터의 머리가 장의 열쇠 손님이 아님")
+					return
+				var tag := want_name + StoryText.chapter_tag(_st_chapter)
+				var found := false
+				for label in scene.find_children("*", "Label", true, false):
+					if (label as Label).text.contains(tag):
+						found = true
+				if not found:
+					_fail("이야기 다리: 카운터의 머리 줄에 '%s'가 없음" % tag)
+					return
+				print("DAY SMOKE 이야기 %d일차 아침: 머리 '%s'" % [story_day + 1, tag])
+				_press_or_fail(scene, "Quit")
+			&"st_end":
+				_story_cleanup()
+				if String(session.get("save_path")) != "" or _file_text(_real_save_path) != _real_save_before or SaveStore.exists(STORY_PATH):
+					_fail("이야기 다리: 임시 저장이 지워지지 않았거나 실제 저장 파일이 바뀜")
+					return
+				print("DAY SMOKE 이야기 저장(%d장 다리): 임시 저장을 지움, 실제 저장 파일 그대로" % (_st_chapter + 1))
+				if _st_chapter == 0:
+					_st_chapter = 1
+					_plan_story(session)
+					return
+				_succeed()
+
 	func _send_key(key: Key) -> void:
 		for pressed in [true, false]:
 			var ev := InputEventKey.new()
@@ -1168,5 +1325,6 @@ class Driver extends Node:
 	func _finish(code: int) -> void:
 		_done = true
 		_week2_cleanup()
+		_story_cleanup()
 		_exit_code = code
 		_quit_at_msec = Time.get_ticks_msec() + QUIT_DELAY_MSEC
