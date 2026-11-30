@@ -468,7 +468,7 @@ func _check_save_values(errs: Array[String]) -> void:
 	# 돌려보낸 토마소는 tale_ 표시를 남긴다(결정 1230). 그 밖의 플래그만 [sided_baker]여야 한다.
 	var closed_plain: Array = []
 	for flag in closed.get("flags", []):
-		if not String(flag).begins_with("tale_"):
+		if not String(flag).begins_with("tale_") and not String(flag).begins_with("story."):
 			closed_plain.append(flag)
 	_expect(errs, int(closed.get("day", 0)) == 7 and closed_plain == ["sided_baker"], "[②] 폐점의 저장 %s (기대 7일차 · tale_ 밖의 flags [sided_baker])" % str(closed))
 	var loaded: Variant = JSON.parse_string(JSON.stringify(closed))
@@ -476,7 +476,7 @@ func _check_save_values(errs: Array[String]) -> void:
 	_expect(errs, loaded is Dictionary and back.restore(loaded), "[②] JSON을 지난 저장을 되돌리지 못함")
 	var back_plain := PackedStringArray()
 	for flag in back.flags:
-		if not flag.begins_with("tale_"):
+		if not flag.begins_with("tale_") and not flag.begins_with("story."):
 			back_plain.append(flag)
 	_expect(errs, back.day_number == 7 and back_plain == PackedStringArray(["sided_baker"]), "[②] 되돌린 하루 %d일차 flags %s (기대 tale_ 밖의 [sided_baker])" % [back.day_number, str(back.flags)])
 	var first := back.current_commission()
@@ -487,6 +487,14 @@ func _check_save_values(errs: Array[String]) -> void:
 	var old := _real_day()
 	_expect(errs, old.restore(_saved_morning(6, null)) and old.flags.is_empty() and old.day_number == 6, "[③] flags 없는 옛 저장이 읽히지 않거나 flags가 비어 있지 않다")
 	_expect(errs, old.current_commission().resource_path == PAIR_HATTER_PATH, "[③] 옛 저장의 6일차 첫 손님이 pair_hatter가 아님")
+
+
+func _without_story_marks(flags: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for flag in flags:
+		if not flag.begins_with("story."):
+			out.append(flag)
+	return out
 
 
 func _check_save_garbage(errs: Array[String]) -> void:
@@ -524,7 +532,8 @@ func _check_session_path(errs: Array[String]) -> void:
 	_expect(errs, int(morning.get("day", 0)) == 6 and (morning.get("flags") as Array).is_empty() and (file_now.get("flags") as Array).is_empty(), "[⑤] 쪽을 바꿨다고 아침 저장이 달라짐(쪽은 저장에 들지 않는다)")
 	day.accept()
 	day.finish_duel(_spar_rec(3))
-	_expect(errs, day.flags == PackedStringArray(["sided_baker"]), "[⑤] 짝 쪽을 맡아 정산했는데 flags가 sided_baker가 아님")
+	# 이야기 표시(story.tally.<n>)는 정산마다 붙는다(계획 066) — 이 테스트의 뜻이 아니라 거른다.
+	_expect(errs, _without_story_marks(day.flags) == PackedStringArray(["sided_baker"]), "[⑤] 짝 쪽을 맡아 정산했는데 flags가 sided_baker가 아님")
 	# 하루 중에 그만두고 이어 하면 플래그는 아침의 것(비어 있다).
 	var quitter: Node = Session.new()
 	quitter.set("save_path", TEST_PATH)

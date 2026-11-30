@@ -226,7 +226,10 @@ func _check_real_tales(errs: Array[String]) -> void:
 		_expect(errs, tale.commission != null and tale.commission.resource_path != "", "[데이터] %s의 의뢰가 로드되지 않음" % id)
 		if tale.commission == null:
 			continue
-		_expect(errs, tale.from_day >= 2, "[데이터] %s의 from_day %d (기대 2 이상)" % [id, tale.from_day])
+		# 장의 이야기는 첫날이 장 표시에서 오고 날 목록에 없다(065 결정 1585 · T239 ⑩) — 첫날 · 목록 자리 검사에서 뺀다.
+		if tale.chapter != &"":
+			continue
+		_expect(errs, tale.from_day >= 2,"[데이터] %s의 from_day %d (기대 2 이상)" % [id, tale.from_day])
 		_expect(errs, tale.decline_returns >= 0 and tale.decline_wait_days >= 0, "[데이터] %s의 decline_returns %d · decline_wait_days %d (기대 0 이상)" % [id, tale.decline_returns, tale.decline_wait_days])
 		if id == "first_blood_poor":
 			_expect(errs, tale.decline_returns == 1 and tale.decline_wait_days == 3, "[데이터] 토마소의 decline_returns %d · decline_wait_days %d (기대 1 · 3 — 결정 1290)" % [tale.decline_returns, tale.decline_wait_days])
@@ -1321,8 +1324,10 @@ func _remaining(walked: Dictionary) -> PackedStringArray:
 	var flags := PackedStringArray(walked["flags"])
 	var out := PackedStringArray()
 	for tale in schedule.tales:
-		if TaleLine.is_unfinished(tale, flags, int(walked["next_day"])):
-			out.append(String(tale.id))
+		# 장의 이야기는 장 표시가 세운다(계획 066) — 이 걷기의 "열하나" 셈에 넣지 않는다.
+		if tale.chapter == &"":
+			if TaleLine.is_unfinished(tale, flags, int(walked["next_day"])):
+				out.append(String(tale.id))
 	return out
 
 
@@ -1424,6 +1429,8 @@ func _check_remeet(errs: Array[String], label: String, walked: Dictionary, wait:
 			_expect(errs, not (row["built_stems"] as PackedStringArray).has(stem), "[(라) %s] %d일차 줄에 %d일차에 닫은 %s(%s)가 있다 %s" % [label, n, int(closed_on[closed_id]), closed_id, stem, str(row["built_stems"])])
 		for event: Dictionary in row["events"]:
 			var id := String(event["id"])
+			if tales.has(id) and (tales[id] as TaleData).chapter != &"":
+				continue
 			if pending.has(id):
 				var tale := tales[id] as TaleData
 				var back := tale.decline_wait_days if tale.decline_wait_days > 0 else wait
@@ -1468,7 +1475,9 @@ func _check_always(errs: Array[String], walked: Dictionary) -> void:
 			_expect(errs, inserted_tale != null and inserted_tale.until_day > 0 and n == inserted_tale.until_day, "[(마) %d일차] 규칙이 끼운 이야기 %s (기대 마감 날의 마감 있는 이야기뿐)" % [n, inserted_id])
 		if n > lap:
 			for tale in schedule.tales:
-				_expect(errs, not (row["built_stems"] as PackedStringArray).has(_stem(tale.commission)), "[(마) %d일차] 첫 바퀴 뒤의 줄에 이야기 %s의 의뢰가 있다 %s" % [n, String(tale.id), str(row["built_stems"])])
+				if tale.chapter != &"":
+					continue
+				_expect(errs, not (row["built_stems"] as PackedStringArray).has(_stem(tale.commission)),"[(마) %d일차] 첫 바퀴 뒤의 줄에 이야기 %s의 의뢰가 있다 %s" % [n, String(tale.id), str(row["built_stems"])])
 		for event: Dictionary in row["events"]:
 			if event["kind"] == "decline":
 				declined += 1
@@ -1479,7 +1488,7 @@ func _check_always(errs: Array[String], walked: Dictionary) -> void:
 	# 앞 플래그가 영영 생기지 않아 서지 못하는 이야기(return_* · washer_hand)의 tale_missed는 on_close가 requires_flags를 보지 않아 남는다 — 설 수 있는 이야기의 것만 센다(계획 059 T194).
 	var stray_missed: Array[String] = []
 	for tale in schedule.tales:
-		if tale.commission != null and tale.commission.allowed_by(flags) and flags.has(TaleLine.MISSED_PREFIX + String(tale.id)):
+		if tale.chapter == &"" and tale.commission != null and tale.commission.allowed_by(flags) and flags.has(TaleLine.MISSED_PREFIX + String(tale.id)):
 			stray_missed.append(String(tale.id))
 	_expect(errs, _flags_with_prefix(flags, "tale_later.") == 0 and stray_missed.is_empty(), "[(마)] 끝의 flags에 tale_later가 남거나 설 수 있는 이야기의 tale_missed가 남음 %s (flags %s)" % [str(stray_missed), str(flags)])
 	_expect(errs, (_remaining(walked) as PackedStringArray).is_empty(), "[(마)] 끝에 아직 안 한 이야기가 있다 %s (flags %s)" % [str(_remaining(walked)), str(flags)])

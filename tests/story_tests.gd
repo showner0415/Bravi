@@ -287,10 +287,11 @@ func t233_resources() -> String:
 			_check_sample(errs, again, "왕복")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(out_path))
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
-	_expect(errs, schedule != null and schedule.chapters.is_empty(), "[실제] 일정의 chapters가 비어 있지 않다")
+	_expect(errs, schedule != null and schedule.chapters.size() == 1 and schedule.chapters[0].id == &"sheath", "[실제] 일정의 chapters가 실제 장 하나(sheath)가 아니다")
 	if schedule != null:
 		for tale in schedule.tales:
-			_expect(errs, tale.chapter == &"" and tale.chapter_wait_days == 0, "[실제] 이야기 %s의 장 칸이 비어 있지 않다" % String(tale.id))
+			var is_key := tale.id == &"sheath_adele"
+			_expect(errs, (tale.chapter == &"sheath" and tale.chapter_wait_days == 0) if is_key else (tale.chapter == &"" and tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele 하나)" % String(tale.id))
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		_expect(errs, commission.success_flags.is_empty(), "[실제] 의뢰 %s의 success_flags가 비어 있지 않다" % commission.client_name)
 	return "OK" if errs.is_empty() else " / ".join(errs)
@@ -791,7 +792,8 @@ func t236_flag_budget() -> String:
 		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
 		marks.append("story.done.%s.9999.declined.9999" % id)
 	var group := _budget_group(schedule, marks)
-	_expect(errs, group.size() <= 83, "[예산] 최악 무리가 83을 넘는다(%d)" % group.size())
+	# 이야기마다 표시 둘(tale_later · tale_missed): 실제 이야기 23(계획 066이 열쇠 하나를 더함) × 2 + 의뢰 표시 9 + 새 이야기 20 + 장 표시 5 + 이야기 표시 5 = 85. 064 결정 1573의 83은 이야기 22일 때의 셈이다.
+	_expect(errs, group.size() <= 85, "[예산] 최악 무리가 85를 넘는다(%d)" % group.size())
 	for flag in group:
 		_expect(errs, flag.length() <= DayState.FLAG_TEXT_LIMIT, "[예산] 표시 %s가 %d자" % [flag, flag.length()])
 	var full := _padded(group, DayState.FLAG_READ_LIMIT)

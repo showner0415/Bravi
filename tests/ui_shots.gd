@@ -64,6 +64,8 @@ var _closing_day: DayState
 var _wearhit := 0
 ## 새 장 열의 일정(시험용 글을 얹은 사본). 자원 캐시가 약한 참조라 쥐고 있어야 한다.
 var _story_sched: DaySchedule
+## 실제 일정(실제 1장 열이 쓴다). 자원 캐시가 약한 참조라 쥐고 있어야 한다.
+var _real_sched: DaySchedule
 
 
 func _ready() -> void:
@@ -120,6 +122,12 @@ func _ready() -> void:
 		["counter-story-putoff", _counter_story_putoff], ["counter-story-side", _counter_story_side], ["title-story", _title_story],
 		["closing-story-progress", _closing_story_progress], ["closing-story-wait", _closing_story_wait], ["closing-story-open", _closing_story_open],
 		["closing-story-end", _closing_story_end],
+		# 계획 066: 실제 1장(sheath)의 글로 찍는 새 장 열(결정 1630). 시험용 장이 아니라 실제 일정이다.
+		["counter-ch1-prologue", _counter_ch1_prologue], ["counter-ch1-resume", _counter_ch1_resume],
+		["counter-ch1-key-long", _counter_ch1_key_long], ["counter-ch1-key-other", _counter_ch1_key_other],
+		["closing-ch1-progress", _closing_ch1_progress], ["closing-ch1-open", _closing_ch1_open],
+		["closing-ch1-kept", _closing_ch1_kept], ["closing-ch1-failed", _closing_ch1_failed], ["closing-ch1-declined", _closing_ch1_declined],
+		["title-ch1", _title_ch1],
 	]
 	_next()
 
@@ -1272,7 +1280,8 @@ func _story_go(day: DayState, client: String) -> void:
 
 
 ## 폐점까지 간다. 장의 열쇠는 맡아 해내고, 그 밖의 손님은 duels판까지 맡고(열쇠 몫을 남긴다) 나머지는 돌려보낸다.
-func _story_to_closing(day: DayState, duels: int) -> void:
+## key_record가 있으면 열쇠 판의 기록으로 쓰고(실제 1장 — 받아 주기라 조건의 기록이 필요하다), decline_key면 열쇠를 돌려보낸다.
+func _story_to_closing(day: DayState, duels: int, key_record: DuelRecord = null, decline_key := false) -> void:
 	var accepted := 0
 	var key_done := false
 	var guard := 0
@@ -1282,11 +1291,13 @@ func _story_to_closing(day: DayState, duels: int) -> void:
 			var tale := TaleLine.find(day.schedule.tales, day.current_commission())
 			var is_key := tale != null and tale.chapter != &"" and tale.chapter_wait_days == 0
 			var room := duels - (0 if key_done else 1)
-			if is_key or accepted < room:
+			if is_key and decline_key:
+				day.decline()
+			elif is_key or accepted < room:
 				if day.accept():
 					accepted += 1
 					key_done = key_done or is_key
-					day.finish_duel(_d._record(DT.EndReason.CONDITION))
+					day.finish_duel(key_record if is_key and key_record != null else _d._record(DT.EndReason.CONDITION))
 				else:
 					day.decline()
 			else:
@@ -1378,6 +1389,137 @@ func _closing_story_end() -> String:
 		int(summary.get("duels", 0)), summary.get("declined", []).size(), str(summary.get("missed"))]
 
 
+# ---------------------------------------------------------------- 실제 1장(sheath)의 열(계획 066 결정 1630)
+
+func _ch1_schedule() -> DaySchedule:
+	if _real_sched == null:
+		_real_sched = load(Session.SCHEDULE_PATH) as DaySchedule
+	return _real_sched
+
+
+func _ch1_chapter() -> StoryChapter:
+	return _ch1_schedule().chapters[0]
+
+
+func _ch1_key() -> TaleData:
+	for entry in _ch1_schedule().tales:
+		var tale := entry as TaleData
+		if tale != null and tale.id == _ch1_chapter().key_tale:
+			return tale
+	return null
+
+
+## 끼운 사연의 길이로 고른 갈래의 id: longest면 가장 긴 것, 아니면 가장 짧은 것.
+func _ch1_branch(longest: bool) -> String:
+	var dialogue := _ch1_key().commission.dialogue
+	var pick := ""
+	var best := -1
+	for branch in _ch1_chapter().branches:
+		var size := StoryText.compose_dialogue(dialogue, branch.paragraph).length()
+		if pick == "" or (size > best if longest else size < best):
+			pick = String(branch.id)
+			best = size
+	return pick
+
+
+func _ch1_day(day_number: int, reputation: int, flags_value: Array) -> DayState:
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), _ch1_schedule(), load(Session.REPUTATION_PATH))
+	if day_number > 1 or not flags_value.is_empty():
+		day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 100, "owned": [],
+			"reputation": reputation, "dice_seed": 7, "flags": flags_value})
+	return day
+
+
+## 1장의 첫날(5일차) 아침: 문이 열렸고 갈래가 굳은 날.
+func _ch1_key_day(branch: String, extra: Array = []) -> DayState:
+	var flags_list: Array = [StoryLine.open_flag(String(_ch1_chapter().id), 5, branch), STORY_SEEN]
+	flags_list.append_array(extra)
+	return _ch1_day(5, 40, _story_flags(flags_list, 9))
+
+
+func _ch1_key_counter(branch: String) -> DayState:
+	var day := _ch1_key_day(branch)
+	_story_go(day, _ch1_key().commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return day
+
+
+func _ch1_closing_end(day: DayState, key_record: DuelRecord, decline_key: bool) -> String:
+	_story_to_closing(day, 3, key_record, decline_key)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 1장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return str(ended)
+
+
+func _counter_ch1_prologue() -> String:
+	var day := _ch1_day(1, 20, [])
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 새 가게 1일차 — 실제 첫머리 글 + 간판 줄 '%s'" % day.prologue_text().substr(0, 12)
+
+
+func _counter_ch1_resume() -> String:
+	var day := _ch1_day(9, 20, [])
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 9일차 이어 하는 가게 — 실제 이어 하는 글 '%s'" % day.prologue_text().substr(0, 12)
+
+
+func _counter_ch1_key_long() -> String:
+	var branch := _ch1_branch(true)
+	var day := _ch1_key_counter(branch)
+	return "카운터: 아델레 · 이야기 1장 — 갈래 %s(끼운 글이 가장 긴 것) 사연 %d자" % [branch, day.current_dialogue().length()]
+
+
+func _counter_ch1_key_other() -> String:
+	var branch := _ch1_branch(false)
+	var day := _ch1_key_counter(branch)
+	return "카운터: 아델레 · 이야기 1장 — 갈래 %s(끼운 글이 가장 짧은 것) 사연 %d자" % [branch, day.current_dialogue().length()]
+
+
+func _closing_ch1_progress() -> String:
+	var day := _ch1_day(1, 20, [])
+	_story_to_closing(day, 3)
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점: 1일차 — 이야기 카드의 진행 줄 '다음 장까지'"
+
+
+func _closing_ch1_open() -> String:
+	var day := _ch1_day(4, 40, _story_flags([STORY_SEEN], 9))
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened == "":
+		push_error("ui_shots: closing-ch1-open이 1장이 열린 폐점이 아니다")
+	return "폐점: 4일차 — 1장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch1_kept() -> String:
+	var day := _ch1_key_day("base")
+	var blocks := (_ch1_key().commission.conditions[0] as HoldCondition).blocks_needed
+	return "폐점: 1장이 해냄으로 끝난 날 (끝 %s)" % _ch1_closing_end(day, Fixture.hold_record(blocks, true), false)
+
+
+func _closing_ch1_failed() -> String:
+	var day := _ch1_key_day("base")
+	return "폐점: 1장이 못 해냄으로 끝난 날 (끝 %s)" % _ch1_closing_end(day, Fixture.hold_record(0, false), false)
+
+
+func _closing_ch1_declined() -> String:
+	var day := _ch1_key_day("base", ["%s%s.5.2" % [TaleLine.LATER_PREFIX, String(_ch1_key().id)]])
+	return "폐점: 1장이 돌려보냄(셋째)으로 끝난 날 (끝 %s)" % _ch1_closing_end(day, null, true)
+
+
+func _title_ch1() -> String:
+	var flags_list := [StoryLine.open_flag(String(_ch1_chapter().id), 5, "base"), STORY_SEEN]
+	var day := _ch1_day(5, 40, _story_flags(flags_list, 9))
+	_node = (load(Session.TITLE_PATH) as PackedScene).instantiate()
+	_node.set_meta("wear_screen", true)
+	_node.set("saved", day)
+	add_child(_node)
+	return "처음 화면: 1장이 열린 저장 — 저장 정보 줄 끝 '%s'" % StoryText.title_name(day.flags, day.schedule.chapters)
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -1412,7 +1554,7 @@ func _labels_right(root: Node) -> int:
 ## storyfit 줄(계획 065a 결정 1607, 판정은 러너). 글 판: storyfit,<장>,prologue,<판 왼끝>,<위>,<오른끝>,<바닥>,<글 바닥>,<버튼 위>,<칼집과 겹친 넓이>,<간판 바닥(없으면 0)>,<글 오른끝>.
 ## 폐점: storyfit,<장>,closing,<StoryPanel 왼끝>,<오른끝>,<바닥>,<글 바닥>,<BookPanel 오른끝>,<글 오른끝>. 처음 화면: storyfit,title-story,title,<SaveInfo 글 폭>,<글 바닥>,<NewGame 위>.
 func _story_lines(shot: String) -> void:
-	if shot == "counter-story-prologue" or shot == "counter-story-resume":
+	if shot == "counter-story-prologue" or shot == "counter-story-resume" or shot == "counter-ch1-prologue" or shot == "counter-ch1-resume":
 		var panel := _node.find_child("ProloguePanel", true, false) as Control
 		var text := _node.find_child("PrologueText", true, false) as Control
 		var go := _node.find_child("PrologueGo", true, false) as Control
@@ -1432,7 +1574,7 @@ func _story_lines(shot: String) -> void:
 		var box := panel.get_global_rect()
 		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
 				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right])
-	elif shot.begins_with("closing-story-"):
+	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
 		if story == null or book == null:
@@ -1440,7 +1582,7 @@ func _story_lines(shot: String) -> void:
 			return
 		var box := story.get_global_rect()
 		print("storyfit,%s,closing,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), ceili(box.end.x), ceili(box.end.y), _labels_bottom(story), ceili(book.get_global_rect().end.x), _labels_right(story)])
-	elif shot == "title-story":
+	elif shot == "title-story" or shot == "title-ch1":
 		var info := _node.find_child("SaveInfo", true, false) as Label
 		var new_game := _node.find_child("NewGame", true, false) as Control
 		if info == null or new_game == null:

@@ -575,9 +575,10 @@ func t243_text_limits() -> String:
 	var errs: Array[String] = []
 	var sched := _texted(SCREEN_THRESHOLDS)
 
-	# 실제 일정(장 0)과 시험용 장이 통과한다
+	# 실제 일정(장 하나 — 계획 066)과 시험용 장이 통과한다
 	var base := _base()
-	_expect(errs, base.chapters.is_empty() and Text.text_problems(base.chapters, base.tales).is_empty(), "[실제] 실제 일정의 장이 한도 검사를 못 지난다")
+	_expect(errs, base.chapters.size() == 1, "[실제] 실제 일정의 장이 하나가 아니다(%d)" % base.chapters.size())
+	_expect(errs, Text.text_problems(base.chapters, base.tales).is_empty(), "[실제] 실제 일정의 장이 한도 검사를 못 지난다 %s" % str(Text.text_problems(base.chapters, base.tales)))
 	_expect(errs, Text.text_problems(sched.chapters, sched.tales).is_empty(), "[시험용] 시험용 장이 한도 밖이다 %s" % str(Text.text_problems(sched.chapters, sched.tales)))
 
 	# 칸마다 한도 끝은 통과하고 한 글자 넘기면 그 칸을 잡는다(prologue 둘 · sign은 첫 장, 나머지는 둘째 장)
