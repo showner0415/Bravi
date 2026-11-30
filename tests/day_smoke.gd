@@ -342,7 +342,7 @@ class Driver extends Node:
 		var session := _session()
 		var day := _day()
 		# 반드시 서는 판: 새 가게의 1일차 첫 카운터와 표시 없이 이어 하는 8일차(2주차 다리)의 첫 카운터.
-		var prologue_required := _step.get("shot", "") == "counter_day1_first" or (_step["kind"] == &"w2_accept" and int(_step.get("day", 0)) == 8)
+		var prologue_required: bool = _step.get("shot", "") == "counter_day1_first" or (_step["kind"] == &"w2_accept" and int(_step.get("day", 0)) == 8)
 		if scene.scene_file_path == COUNTER and not _dismiss_prologue(scene, prologue_required):
 			return
 		match _step["kind"]:
@@ -1184,6 +1184,8 @@ class Driver extends Node:
 			_fail("이야기 다리: 임시 저장을 쓰지 못함 (%s)" % refusal)
 			return
 		_st_path = STORY_PATH
+		# 새로 지은 4일차 저장에는 앞 다리들의 돌려보낸 표시가 없다 — 센 수도 새로 시작한다.
+		_tale_declines = {}
 		session.set("save_path", _st_path)
 		_add(TITLE, &"st_title")
 		session.call("go_to_title")
@@ -1217,6 +1219,15 @@ class Driver extends Node:
 					if scene.find_child("ProloguePanel", true, false) != null or scene.find_child("PrologueOverlay", true, false) != null:
 						_fail("이야기 다리: 첫머리를 본 표시가 있는 저장인데 글 판이 선다")
 						return
+					# 그날의 셈은 앞 다리의 것이 아니다 — 대가 줄(AcceptNote)을 이 하루로 센다(2주차 다리의 아침과 같은 꼴).
+					_today_day = day.day_number
+					_today_guests = day.commission_count()
+					_today_left = _rules.duels_per_day
+					_today_lost = 0
+					_today_pos = 0
+					_today_injuries = 0
+					_ward_left = 0
+					_wards_used = 0
 				# 돌려보내기는 평판을 움직이지 않는다: 문턱(평판 24) 위에 남아 그날 폐점에 문이 열린다.
 				_drive_counter_decline(scene, day)
 				if _done:

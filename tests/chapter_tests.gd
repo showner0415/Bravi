@@ -292,16 +292,24 @@ func t246_real_days() -> String:
 	var failed := _make_day(schedule, 5, 30, base_flags)
 	_to_closing(failed, Fixture.hold_record(0, false))
 	_check_end(errs, failed, 5, "failed", chapter.end_text_failed)
+	# 날을 건너뛰지 않고 걷는다: 다시 온 열쇠는 다시 온 이야기의 몫 하나를 다른 이야기와 나눠 쓰므로(R03b) 뜸 2의 날보다 늦을 수 있다.
 	var declined_flags: Array = base_flags
 	var declined: DayState = null
-	for k in 3:
-		declined = _make_day(schedule, 5 + 2 * k, 30, declined_flags)
-		_expect(errs, declined.data.commissions.any(func(c: Commission) -> bool: return c.resource_path == KEY_PATH), "[④] %d번째 돌려보냄의 날(%d일차) 줄에 열쇠가 없다" % [k + 1, 5 + 2 * k])
+	var key_days: Array[int] = []
+	for n in range(5, 21):
+		declined = _make_day(schedule, n, 30, declined_flags)
+		if declined.data.commissions.any(func(c: Commission) -> bool: return c.resource_path == KEY_PATH):
+			key_days.append(n)
 		_to_closing(declined, null, true)
-		if k < 2:
-			_expect(errs, str(StoryLine.state(declined.flags, chapter.id)["state"]) == StoryLine.OPEN, "[④] %d번째 돌려보냄에 장이 닫혔다" % (k + 1))
 		declined_flags = Array(declined.flags)
-	_check_end(errs, declined, 9, "declined", chapter.end_text_declined)
+		if key_days.size() >= 3:
+			break
+		_expect(errs, str(StoryLine.state(declined.flags, chapter.id)["state"]) == StoryLine.OPEN, "[④] %d일차 · 돌려보냄 %d번 뒤에 장이 닫혔다" % [n, key_days.size()])
+	print("T246 keydays,%s" % str(key_days))
+	_expect(errs, key_days.size() == 3 and key_days[0] == 5, "[④] 열쇠가 5일차와 그 뒤 두 번 더 오지 않았다 %s" % str(key_days))
+	if key_days.size() == 3:
+		_expect(errs, key_days[1] >= 7 and key_days[2] >= key_days[1] + 2, "[④] 다시 온 날이 뜸(2일)보다 이르다 %s" % str(key_days))
+		_check_end(errs, declined, key_days[2], "declined", chapter.end_text_declined)
 
 	# ⑤ 끝난 다음 날: 카드는 비고 처음 화면의 장 이름도 빈 글이다(1장 뒤의 조용함 — 결정 1620)
 	var next_day := _make_day(schedule, 6, kept.reputation, Array(kept.flags))
