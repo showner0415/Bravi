@@ -39,9 +39,13 @@
 [ext_resource type="Resource" path="res://data/tales/dance_beat.tres" id="t_dance_beat"]
 [ext_resource type="Resource" path="res://data/tales/bet_falls.tres" id="t_bet_falls"]
 [ext_resource type="Resource" path="res://data/tales/noble_ledger.tres" id="t_noble_ledger"]
+[ext_resource type="Resource" path="res://data/tales/sheath_adele.tres" id="t_sheath_adele"]
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="s_chapter"]
+[ext_resource type="Resource" path="res://data/story/chapter_01.tres" id="s_ch01"]
 
 [resource]
 script = ExtResource("1_schedule")
 days = Array[ExtResource("2_day")]([ExtResource("3_day01"), ExtResource("4_day02"), ExtResource("5_day03"), ExtResource("6_day04"), ExtResource("7_day05"), ExtResource("8_day06"), ExtResource("9_day07"), ExtResource("d_day08"), ExtResource("d_day09"), ExtResource("d_day10"), ExtResource("d_day11"), ExtResource("d_day12"), ExtResource("d_day13"), ExtResource("d_day14")])
-tales = Array[ExtResource("10_taledata")]([ExtResource("t_first_blood_poor"), ExtResource("t_close_baker"), ExtResource("t_spar"), ExtResource("t_court_beehive"), ExtResource("t_rival_milliner"), ExtResource("t_pair_hatter"), ExtResource("t_dun_master"), ExtResource("t_washer_ledger"), ExtResource("t_after_hatter"), ExtResource("t_after_baker"), ExtResource("t_noble_baker"), ExtResource("t_spice_armband"), ExtResource("t_return_hatter"), ExtResource("t_return_baker"), ExtResource("t_proxy_challenge"), ExtResource("t_swarm_customs"), ExtResource("t_washer_hand"), ExtResource("t_customs_boots"), ExtResource("t_boar_drive"), ExtResource("t_dance_beat"), ExtResource("t_bet_falls"), ExtResource("t_noble_ledger")])
+tales = Array[ExtResource("10_taledata")]([ExtResource("t_first_blood_poor"), ExtResource("t_close_baker"), ExtResource("t_spar"), ExtResource("t_court_beehive"), ExtResource("t_rival_milliner"), ExtResource("t_pair_hatter"), ExtResource("t_dun_master"), ExtResource("t_washer_ledger"), ExtResource("t_after_hatter"), ExtResource("t_after_baker"), ExtResource("t_noble_baker"), ExtResource("t_spice_armband"), ExtResource("t_return_hatter"), ExtResource("t_return_baker"), ExtResource("t_proxy_challenge"), ExtResource("t_swarm_customs"), ExtResource("t_washer_hand"), ExtResource("t_customs_boots"), ExtResource("t_boar_drive"), ExtResource("t_dance_beat"), ExtResource("t_bet_falls"), ExtResource("t_noble_ledger"), ExtResource("t_sheath_adele")])
 loop_from = 8
+chapters = Array[ExtResource("s_chapter")]([ExtResource("s_ch01")])
