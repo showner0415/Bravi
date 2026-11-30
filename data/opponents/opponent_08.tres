@@ -129,32 +129,32 @@ pose_color = Color(1, 0.5, 0.1, 1)
 
 [sub_resource type="Resource" id="slash_left"]
 script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "검사필 빗금"
+direction = 1
+tell_time = 0.7
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_thrust_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.9, 0.25, 1)
+
+[sub_resource type="Resource" id="attack_slash"]
+script = ExtResource("1_attack")
 heights = Array[int]([2])
 attack_name = "검사필 빗금"
 direction = 0
-tell_time = 0.7
-recovery_time = 0.0
+tell_time = 1.0
+recovery_time = 0.9
 weight = 1.0
 is_big = false
 tell_pose = SubResource("pose_cut_left_tell")
 hold_arm_deg = 118.0
 strike_pose = SubResource("pose_cut_left_strike")
 recover_arm_deg = 10.8
-pose_color = Color(1, 0.75, 0.2, 1)
-
-[sub_resource type="Resource" id="attack_slash"]
-script = ExtResource("1_attack")
-heights = Array[int]([0])
-attack_name = "검사필 빗금"
-direction = 2
-tell_time = 1.0
-recovery_time = 0.9
-weight = 1.0
-is_big = false
-tell_pose = SubResource("pose_cut_right_tell")
-hold_arm_deg = -96.0
-strike_pose = SubResource("pose_cut_right_strike")
-recover_arm_deg = -41.9
 pose_color = Color(1, 0.75, 0.2, 1)
 chain = Array[Resource]([SubResource("slash_left")])
 tell_hint = "제복을 건드렸다"
@@ -165,7 +165,7 @@ trigger = 3
 count = 3
 part = 2
 response = SubResource("attack_slash")
-description = "몸통(제복)을 세 번 스치면 검사필 빗금을 긋는다 — 오른 위를 막고 왼 아래로 옮겨라"
+description = "몸통(제복)을 세 번 스치면 검사필 빗금을 긋는다 — 왼 아래를 막고 가운데 위로 옮겨라"
 
 [sub_resource type="Resource" id="attack_pair_thrust"]
 script = ExtResource("1_attack")

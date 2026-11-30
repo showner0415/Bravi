@@ -1379,7 +1379,11 @@ func _pose_k(item: Dictionary) -> void:
 			hint_word = "꾸짖"
 			# 쥔 막기로 예비를 맞는다 — 귀띔의 "다시 올려라"가 서야 한다.
 			core.set_aim(DT.Direction.CENTER, DT.Height.MID)
+			# 쥔 막기는 예비 시작보다 먼저 눌려 있어야 한다(would_brace_now): 시각을 처음으로 돌려 누르면 put이 다시 지금으로 옮긴다.
+			var now_time := core.time
+			core.time = 0.0
 			core.set_guard(true)
+			core.time = now_time
 		"big":
 			for candidate in core.opponent_data.attacks:
 				if candidate.is_big and candidate.chain.is_empty():

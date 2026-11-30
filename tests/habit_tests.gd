@@ -719,9 +719,9 @@ func t349_data() -> String:
 
 	# ③ 새 반응의 색 · 고유 아님 · 설명 · 귀띔 (05의 꾸짖는 찌르기는 주황 — 올려 막기 공격의 색)
 	for n in [2, 3, 5, 6, 8]:
-		var h := (opps[n] as OpponentData).habits[0]
-		var r := h.response
-		var base_color := r.pose_color.is_equal_approx(CUT_COLOR) or r.pose_color.is_equal_approx(THRUST_COLOR) or (n == 5 and r.pose_color.is_equal_approx(BIG_COLOR))
+		var h: HabitData = (opps[n] as OpponentData).habits[0]
+		var r: AttackData = h.response
+		var base_color: bool = r.pose_color.is_equal_approx(CUT_COLOR) or r.pose_color.is_equal_approx(THRUST_COLOR) or (n == 5 and r.pose_color.is_equal_approx(BIG_COLOR))
 		_expect(errs, base_color and not r.signature and h.description != "" and r.tell_hint != "" and r.attack_name != "", "③ 상대 %d의 새 반응이 기본 색 · 비고유 · 설명 · 귀띔을 갖추지 못함" % n)
 
 	# ④ 사연: data/commissions 아래 모든 의뢰(하위 폴더까지)를 상대별 낱말 표로 본다. 표에 없는 상대는 실패, 이야기 열쇠는 한 문단 · 갈래 문단까지 StoryText 한도
@@ -1569,7 +1569,9 @@ func t355_data() -> String:
 		_expect(errs, is_equal_approx(r.tell_time, 1.1) and is_equal_approx(r.recovery_time, 1.2) and r.pose_color.is_equal_approx(BIG_COLOR), "① 꾸짖는 찌르기의 예비 · 회수 · 색(주황)이 다름")
 		_expect(errs, r.tell_hint == "꾸짖는다" and h.description != "" and h.description.contains("다시 올려라"), "① 꾸짖는 찌르기의 귀띔 · 설명이 다름")
 		_expect(errs, r.tell_pose != null and r.strike_pose != null, "① 꾸짖는 찌르기의 포즈가 빔")
-	var routes := [[beatrice, DT.Part.SWORD_ARM, 2, "챙 베기", DT.Height.HIGH, "소매를 건드렸다"], [cornelia, DT.Part.TORSO, 3, "검사필 빗금", DT.Height.LOW, "제복을 건드렸다"]]
+	# 칸: [뿌리 방향, 뿌리 높이, 걸음 방향, 걸음 높이] — 귀띔 상자가 오른 상단 패리 띠와 겹쳐(T124 ③) 두 반응 모두 오른 상단을 피한다(결정 1970)
+	var routes := [[beatrice, DT.Part.SWORD_ARM, 2, "챙 베기", [DT.Direction.LEFT, DT.Height.HIGH, DT.Direction.LEFT, DT.Height.HIGH], "소매를 건드렸다"],
+			[cornelia, DT.Part.TORSO, 3, "검사필 빗금", [DT.Direction.LEFT, DT.Height.LOW, DT.Direction.CENTER, DT.Height.HIGH], "제복을 건드렸다"]]
 	for row: Array in routes:
 		var opp: OpponentData = row[0]
 		if opp.habits.size() != 1:
@@ -1580,10 +1582,11 @@ func t355_data() -> String:
 		_expect(errs, h.trigger == HabitData.Trigger.GRAZED_PART and h.part == row[1] and h.count == row[2] and not h.reset_on_touched, "① %s: 트리거 · 부위 · 셈이 다름" % label)
 		_expect(errs, r.attack_name == label and r.chain.size() == 1 and not r.needs_raised_guard and not r.is_big and not r.signature and not r.feint and r.cover_columns.is_empty(), "① %s: 이름 · 길의 꼴이 다름" % label)
 		var step := r.chain[0] as AttackData
-		_expect(errs, r.direction == DT.Direction.RIGHT and r.heights == _ints([DT.Height.HIGH]) and step.direction == DT.Direction.LEFT and step.heights == _ints([row[4]]) and not step.feint,
-			"① %s: 칸이 오른 상단 → 왼 %d가 아님" % [label, row[4]])
+		var cells: Array = row[4]
+		_expect(errs, r.direction == cells[0] and r.heights == _ints([cells[1]]) and step.direction == cells[2] and step.heights == _ints([cells[3]]) and not step.feint,
+			"① %s: 칸이 기대(%s)와 다름" % [label, str(cells)])
 		_expect(errs, is_equal_approx(r.tell_time, 1.0) and is_equal_approx(step.tell_time, 0.7) and is_equal_approx(r.recovery_time, 0.9) and is_zero_approx(step.recovery_time), "① %s: 예비 · 타격 사이 · 회수가 다름" % label)
-		_expect(errs, r.pose_color.is_equal_approx(CUT_COLOR) and step.pose_color.is_equal_approx(CUT_COLOR), "① %s: 색이 기본 베기 색이 아님" % label)
+		_expect(errs, r.pose_color.is_equal_approx(CUT_COLOR) and (step.pose_color.is_equal_approx(CUT_COLOR) or step.pose_color.is_equal_approx(THRUST_COLOR)), "① %s: 색이 기본 베기 색이 아님" % label)
 		_expect(errs, r.tell_hint == row[5] and h.description != "", "① %s: 귀띔 · 설명이 다름" % label)
 		_expect(errs, r.tell_pose != null and r.strike_pose != null and step.tell_pose != null and step.strike_pose != null, "① %s: 포즈가 빔" % label)
 
