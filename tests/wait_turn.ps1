@@ -6,6 +6,8 @@
 #       Takes a ticket (once) and waits until this ticket is the oldest AND no Godot test process of
 #       another worktree is running. Prints "TURN <name>" and exits 0. Keep the ticket while you run
 #       your whole batch of tests; other sessions wait for you.
+#       -MaxWaitSec 0 waits without a deadline: run it in the background and act on the exit notice
+#       (user rule 2026-11-30: polling re-sent the whole context about 400 times, ~10M tokens).
 #       If -MaxWaitSec passes first, prints "STILL WAITING <name> (ahead: ...)" and exits 2; call it
 #       again with the same -Name (the ticket and its place in line are kept).
 #   powershell -ExecutionPolicy Bypass -File C:\godot\bravi\tests\wait_turn.ps1 -Name <session-label> -Release
@@ -73,6 +75,8 @@ if ($mine.Count -eq 0) {
 }
 $deadline = (Get-Date).AddSeconds($MaxWaitSec)
 while ($true) {
+	# Keep a long wait from looking abandoned to other sessions.
+	if (Test-Path -LiteralPath $path) { (Get-Item -LiteralPath $path).LastWriteTime = Get-Date }
 	$procs = Get-TestProcs
 	# Any running Godot test blocks: the caller has not started its own batch yet, and another session
 	# may share this worktree.
@@ -92,7 +96,7 @@ while ($true) {
 		Write-Output "TURN $safe"
 		exit 0
 	}
-	if ((Get-Date) -gt $deadline) {
+	if ($MaxWaitSec -gt 0 -and (Get-Date) -gt $deadline) {
 		(Get-Item -LiteralPath $path).LastWriteTime = Get-Date
 		$names = ($ahead | ForEach-Object { $_.Name }) -join ', '
 		Write-Output "STILL WAITING $safe (ahead: $names; foreign Godot tests: $($foreign.Count))"

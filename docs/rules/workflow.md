@@ -31,7 +31,9 @@
 
 playtester에게는 창에서 볼 항목만 적어 보낸다(자동 확인을 함께 맡기지 않는다). 새로 세거나 재야 할 것이 생기면 playtester가 창에서 세게 하지 말고 위 도구에 줄을 더한다.
 
-**테스트의 차례(사용자 지시 2026-11-28)**: 다른 세션이 테스트를 돌리고 있으면 끝날 때까지 기다렸다가 진행하고, 둘 이상이 기다리면 먼저 기다린 쪽부터 차례로 간다. Godot를 돌리는 확인 묶음(verifier·playtester·찍기·봇 통계)은 첫 명령 앞에 `powershell -ExecutionPolicy Bypass -File C:\godot\bravi\tests\wait_turn.ps1 -Name <세션 이름>`으로 차례를 받고("TURN"까지 기다린다 — `STILL WAITING`이면 같은 명령을 다시 부른다), 묶음이 끝나면(실패해도) `-Release`로 반납한다. 줄은 작업 트리 밖 `C:\godot\.bravi-test-queue`에 있어 모든 작업 트리·세션이 함께 쓴다. 테스트 중인 Godot는 명령줄의 `res://tests/`로 가린다(플레이 중인 게임 창은 막지 않는다). 상태는 `-Status`.
+**테스트의 차례(사용자 지시 2026-11-28)**: 다른 세션이 테스트를 돌리고 있으면 끝날 때까지 기다렸다가 진행하고, 둘 이상이 기다리면 먼저 기다린 쪽부터 차례로 간다. Godot를 돌리는 확인 묶음(verifier·playtester·찍기·봇 통계)은 첫 명령 앞에 `powershell -ExecutionPolicy Bypass -File C:\godot\bravi\tests\wait_turn.ps1 -Name <세션 이름>`으로 차례를 받고, 묶음이 끝나면(실패해도) `-Release`로 반납한다. 줄은 작업 트리 밖 `C:\godot\.bravi-test-queue`에 있어 모든 작업 트리·세션이 함께 쓴다. 테스트 중인 Godot는 명령줄의 `res://tests/`로 가린다(플레이 중인 게임 창은 막지 않는다). 상태는 `-Status`.
+
+**차례를 기다리는 법(사용자 지시 2026-11-30 — 폴링 403번 중 STILL WAITING 207번 · sleep 470번이 매번 전체 컨텍스트를 다시 실어 1천만 토큰 안팎을 썼다)**: 기다림은 메인 하나가 백그라운드로만 한다. 메인은 확인을 맡기기 전에 `wait_turn.ps1 -Name <이름> -MaxWaitSec 0`(기한 없음)을 `run_in_background`로 걸고 턴을 끝낸다 — 완료 알림이 오면(`TURN`) 같은 `-Name`을 verifier · playtester에게 넘긴다. 알림이 TURN이 아니면(셸이 꺼짐 등) 같은 이름으로 한 번 다시 건다(자리는 남는다). 하위 에이전트는 차례표를 `-MaxWaitSec 20`으로 한 번만 부르고, TURN이 아니면 기다리지 않고 곧바로 보고한다. 무엇을 기다리든(차례 · 다른 세션 · 긴 명령) `sleep` · `Start-Sleep` · `-Status` 되풀이로 폴링하지 않는다 — 백그라운드 실행의 완료 알림이나 Monitor를 쓴다. 메인이 묶음을 그만두면 같은 이름으로 `-Release`.
 
 `playtester`는 `claude-opus-5-5`와 `high` effort로만 호출한다. 호출 인자의 모델과 effort는 생략해 에이전트 정의를 적용한다. 환경 설정이 다른 값을 강제하거나 지정 모델을 사용할 수 없으면 테스트를 중단하고 이유를 보고한다. `planner`는 `claude-opus-5-5` · `high`, 두 검토자는 `claude-opus-5-5` · `medium`으로 정의에 고정했다(사용자 지시 2026-11-30 — 메인의 모델을 물려받지 않게). 호출 인자의 모델과 effort는 생략한다.
 
