@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_10.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nino.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_cond")
+target_part = 4
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "옛 결투사 니노"
+dialogue = "니노입니다. 이 손은 이제 펜까지는 쥐어요. 그날의 판을 꾸민 사람이 바스티아노라더군요. 그와 판을 잡아 주세요. 그날 당신 칼이 지나간 그 자리, 칼 든 손등에 가져가지 않는 줄 하나만요. 다른 데는 스치지도 마세요. 끝을 보지 않고도 그가 꺾이는지 제 눈으로 볼 거예요. 그는 이 도시 칼잡이들의 손을 빌려 써요. 칼 쪽 위를 베야 손에 닿고, 공격이 막히면 크게 휘둘러요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "그 줄, 가져가지 않는 줄이었어요. 그날과 같은 자리인데도요."
+decline_line = "알겠어요. 그 이름은 제가 조금 더 쥐고 있을게요."
+fail_line = "오늘 판은 제가 보고 싶던 판이 아니었어요. 값은 없어요."
+partial_line = "손등엔 줄이 났지만 다른 데도 스쳤어요. 값은 덜 드릴게요."

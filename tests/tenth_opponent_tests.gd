@@ -135,8 +135,15 @@ func t252_tenth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BASTIANO_PATH:
 			users.append(commission.resource_path.get_file())
-	if not users.is_empty():
-		errs.append("바스티아노를 거는 의뢰가 있다 %s (069는 하루 · 의뢰에 세우지 않는다 — 070이 서면 이 줄을 고친다)" % str(users))
+	if users != ["scar_nino.tres"]:
+		errs.append("바스티아노를 거는 의뢰가 story/scar_nino.tres 하나뿐이 아니다 %s (계획 070)" % str(users))
+	var base_schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	for day_data in base_schedule.days:
+		if day_data == null:
+			continue
+		for each in day_data.commissions:
+			if each != null and each.opponent != null and each.opponent.resource_path == BASTIANO_PATH:
+				errs.append("바스티아노가 기본 일정의 머리 셋에 선다 (%s) — 장 · 이야기로만 선다" % each.resource_path.get_file())
 	# ② 공격 · 단 · 버릇 · 그림 · 포즈를 뺀 판정 값이 바르톨로와 같다(결정 1746).
 	_f._compare(bartolo, bast, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "habits"] + Fourth.SWORD_FIELDS)
 	# 기본 공격은 바르톨로의 것이다: 1단의 단발 셋과 3단의 겹찌르기.

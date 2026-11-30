@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+
+[sub_resource type="Resource" id="Resource_page"]
+script = ExtResource("2_branch")
+id = &"page"
+requires_flags = PackedStringArray()
+after_chapter = &"ledger"
+after_end = "kept"
+paragraph = "세라피나의 장부 한 쪽을 받아 내셨다지요. 그 쪽을 읽고서야 여기 올 마음이 났어요."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "그 이름은 건너 건너 들었어요. 들은 말이 맞는지 당신 칼로 보고 싶어요."
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"scar"
+title = "다친 손"
+key_tale = &"scar_nino"
+side_tales = Array[StringName]([&"guild_matteo"])
+min_reputation = 16
+min_done = 4
+min_day = 13
+gap_days = 3
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_page"), SubResource("Resource_base")])
+retry_limit = 0
+mood_text = "조례의 결투사들이 술집에서 이 가게 이름을 욕한다."
+open_text = "문을 닫을 무렵, 오른손을 소매에 넣은 젊은이가 간판 앞에 오래 서 있었다. 그날 이후 처음 보는 얼굴이었다. 벽에 건 칼집의 끈이 유난히 무거워 보였다."
+end_text_kept = "바스티아노의 손등에 가는 줄 하나가 났다. 니노는 그 줄을 오래 보다가 말했다. 이 가게를 저 때문에 열었다면 이제 놓아도 돼요. 조례 쪽이 바스티아노를 앞세우리라는 말이 돈다."
+end_text_failed = "니노는 판이 끝나자 말없이 돌아갔다. 가게를 연 까닭이 그의 손이었는지 내 칼이었는지 처음으로 알 수 없었다. 조례 쪽이 바스티아노를 앞세우리라는 말이 돈다."
+end_text_declined = "니노는 다시 오지 않았다. 바스티아노가 술집에서 이 가게는 칼을 무서워한다고 떠든다고 한다. 조례 쪽이 그를 앞세우리라는 말이 돈다."

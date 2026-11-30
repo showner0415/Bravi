@@ -14,6 +14,7 @@ const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
 const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
 const CORNELIA_PATH := "res://data/opponents/opponent_08.tres"
 const BOAR_PATH := "res://data/opponents/opponent_09.tres"
+const BASTIANO_PATH := "res://data/opponents/opponent_10.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const BEATRICE_PATH := "res://data/opponents/opponent_06.tres"
 const PAIR_HATTER_PATH := "res://data/commissions/variants/pair_hatter.tres"
@@ -148,6 +149,10 @@ func t78_second_opponent() -> String:
 			want = GUGLIELMO_PATH
 		elif c.resource_path.get_file() == "ledger_serafina.tres":
 			want = SERAFINA_PATH
+		elif c.resource_path.get_file() == "guild_matteo.tres":
+			want = LORENZO_PATH
+		elif c.resource_path.get_file() == "scar_nino.tres":
+			want = BASTIANO_PATH
 		elif c.resource_path.get_file() == "customs_boots.tres":
 			want = LORENZO_PATH
 		elif c.resource_path.get_file() in ["dance_beat.tres", "sheath_adele.tres"]:
