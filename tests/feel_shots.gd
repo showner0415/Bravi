@@ -83,6 +83,11 @@ func _want_j() -> bool:
 	return _groups.has("J")
 
 
+## 묶음 K도 그룹을 안 주면 돌지 않는다(계획 R05c 결정 1966).
+func _want_k() -> bool:
+	return _groups.has("K")
+
+
 func _want_g(sub: String) -> bool:
 	return _groups.is_empty() or _groups.has("G") or _groups.has(sub)
 
@@ -153,6 +158,11 @@ func _build_plan() -> void:
 		for spec: Array in [["J1-bruno-raise", "opponent_02", "grazed_chain"], ["J2-lorenzo-angry-dive", "opponent_03", "grazed_dive"],
 				["J3-lorenzo-own-dive", "opponent_03", "own_dive"], ["J4-bruno-sweep-low", "opponent_02", "own_sweep_low"]]:
 			_plan.append({"group": "J", "kind": "j", "name": spec[0], "stem": spec[1], "which": spec[2]})
+	if _want_k():
+		for spec: Array in [["K1-agostino-scold", "opponent_05", "scold"], ["K2-agostino-big", "opponent_05", "big"],
+				["K3-beatrice-brim", "opponent_06", "grazed_chain"], ["K4-beatrice-feint", "opponent_06", "own_feint"],
+				["K5-cornelia-slash", "opponent_08", "grazed_chain"], ["K6-cornelia-cover", "opponent_08", "own_cover"]]:
+			_plan.append({"group": "K", "kind": "k", "name": spec[0], "stem": spec[1], "which": spec[2]})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -206,6 +216,9 @@ func _pose(item: Dictionary) -> void:
 		return
 	if item.get("kind") == "j":
 		_pose_j(item)
+		return
+	if item.get("kind") == "k":
+		_pose_k(item)
 		return
 	if item.has("kind"):
 		_pose_body(item)
@@ -1333,6 +1346,67 @@ func _pose_j(item: Dictionary) -> void:
 		return
 	var m := _i_tell(core, opp, atk, DT.Distance.ENGAGE, 0.5)
 	item["ok"] = m["diff"] <= 0.01 and (not needs_hint or String(m["hint"]) != "")
+	item["line"] = "name=%s,lean=%.1f,arm=%.1f,torso=%.1f/%.1f,label_diff=%.3f,hint=%s" % [m["title"], m["lean"], m["arm"], m["torso"].x, m["torso"].y, m["diff"], m["hint"]]
+
+
+## 식히는 연속 막힘 버릇(reset_on_touched)의 반응. 없으면 null.
+func _find_scold(opponent: OpponentData) -> AttackData:
+	for habit: HabitData in opponent.habits:
+		if habit != null and habit.response != null and habit.trigger == HabitData.Trigger.BLOCKED_STREAK and habit.reset_on_touched:
+			return habit.response
+	return null
+
+
+func _has_feint(atk: AttackData) -> bool:
+	if atk.feint:
+		return true
+	for step in atk.chain:
+		if step != null and bool(step.get("feint")):
+			return true
+	return false
+
+
+## 묶음 K(계획 R05c 결정 1966): 세 상대의 새 버릇 예비 동작 곁에 그 사람의 가방 · 고유 검술 예비를 나란히 둔다. 데이터가 아직 없으면 건너뛴다(실패 아님).
+func _pose_k(item: Dictionary) -> void:
+	var core := _make_body_node(item["stem"])
+	var opp := _node.get("_opponent_view") as OpponentView
+	var which: String = item["which"]
+	var atk: AttackData = null
+	var hint_word := ""
+	match which:
+		"scold":
+			atk = _find_scold(core.opponent_data)
+			hint_word = "꾸짖"
+			# 쥔 막기로 예비를 맞는다 — 귀띔의 "다시 올려라"가 서야 한다.
+			core.set_aim(DT.Direction.CENTER, DT.Height.MID)
+			core.set_guard(true)
+		"big":
+			for candidate in core.opponent_data.attacks:
+				if candidate.is_big and candidate.chain.is_empty():
+					atk = candidate
+					break
+		"grazed_chain":
+			atk = _find_grazed_reaction(core.opponent_data, false)
+			hint_word = "건드렸다"
+		"own_feint":
+			for candidate in core.opponent_data.attacks:
+				if candidate.signature and _has_feint(candidate):
+					atk = candidate
+					break
+		"own_cover":
+			for candidate in core.opponent_data.attacks:
+				if candidate.signature and not candidate.cover_columns.is_empty():
+					atk = candidate
+					break
+	if atk == null:
+		item["ok"] = true
+		item["line"] = "SKIP (no such attack yet - the data is not in)"
+		return
+	var m := _i_tell(core, opp, atk, DT.Distance.ENGAGE, 0.5)
+	var hint_ok := hint_word == "" or String(m["hint"]).contains(hint_word)
+	if which == "scold":
+		hint_ok = hint_ok and String(m["hint"]).contains("다시 올려라")
+	item["ok"] = m["diff"] <= 0.01 and hint_ok
 	item["line"] = "name=%s,lean=%.1f,arm=%.1f,torso=%.1f/%.1f,label_diff=%.3f,hint=%s" % [m["title"], m["lean"], m["arm"], m["torso"].x, m["torso"].y, m["diff"], m["hint"]]
 
 

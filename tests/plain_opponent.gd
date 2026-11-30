@@ -25,7 +25,9 @@ static func of(opponent: OpponentData) -> OpponentData:
 	var kept: Array[HabitData] = []
 	var changed := false
 	for habit in opponent.habits:
-		if habit != null and habit.trigger == HabitData.Trigger.GRAZED_PART:
+		# 식히는 연속 막힘도 옛 규칙이 아니다 — 큰 베기가 가방에 있으면 아래서 공통 버릇이 되살아난다(결정 1956).
+		var cooling: bool = habit != null and habit.trigger == HabitData.Trigger.BLOCKED_STREAK and habit.reset_on_touched
+		if habit != null and (habit.trigger == HabitData.Trigger.GRAZED_PART or cooling):
 			changed = true
 		else:
 			kept.append(habit)

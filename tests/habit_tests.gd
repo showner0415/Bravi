@@ -7,6 +7,8 @@ extends RefCounted
 
 const Core := preload("res://tests/core_tests.gd")
 const Bot := preload("res://tests/duel_bots.gd")
+const Plain := preload("res://tests/plain_opponent.gd")
+const Style := preload("res://tests/style_tests.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
 
@@ -17,8 +19,10 @@ const PART_EFFECTS_PATH := "res://data/part_effects.tres"
 const GUGLIELMO_PATH := "res://data/opponents/opponent_07.tres"
 const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
 const FLOOR := 0.5
+const RAPIER_PATH := "res://data/weapons/rapier.tres"
 
 var _h := Core.new()
+var _s: Style = Style.new()
 
 
 func list(_tree: SceneTree) -> Array:
@@ -35,12 +39,16 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T349", "name": "데이터: 상대마다 제 버릇 하나, 큰 베기는 가방의 한 장, 사연 첫 문단의 귀띔, 버릇의 길이 제 길과 다름", "fn": t349_data},
 		{"id": "T350", "name": "막는 법 5줄: 연속 막힘 버릇에도 줄, 긴 꼴 → 짧은 꼴 → 뺌", "fn": t350_help_five},
 		{"id": "T351", "name": "도구: habit, 줄의 grazed 칸 · 러너의 ASCII · 묶음 J의 수", "fn": t351_tools},
+		{"id": "T352", "name": "식히는 연속 막힘: 스침이 셈을 0으로 · 패리 · 버티기도 셈 · 반응은 셈을 올리지 않음 · 난수 0 · 런지의 스침도", "fn": t352_cooling},
+		{"id": "T353", "name": "큰 공격이 아닌 올려 막기 버릇: 쥐면 버티기 · 뗐다 올리면 열림 · 받아냄 셈 · 열쇠 · T113", "fn": t353_raised_reaction},
+		{"id": "T354", "name": "옛 규칙 사본: 식히는 연속 막힘은 큰 베기의 공통 버릇으로 되살아남, 지금 데이터의 아홉은 그대로", "fn": t354_plain},
 	]
 
 
 func cleanup() -> void:
 	_h.cleanup()
 	_h = null
+	_s = null
 
 
 # ================================================================ 도우미
@@ -1144,4 +1152,321 @@ func t345_bot() -> String:
 		bot2.update()
 	_unhook(core2)
 	_expect(errs, seen["shoved"] and seen["pending"] == 0, "밀쳐진 STRIKE 뒤에 들락날락이 걸음을 예약함 (밀쳐짐 %s · 예약 %s)" % [seen["shoved"], seen["pending"]])
+	return _result(errs)
+
+
+# ================================================================ T352~T354 — 식히는 연속 막힘 (계획 R05c C1)
+
+## 연속 막힘 버릇. reset_on_touched를 테스트가 직접 적는다(결정 1950).
+func _cooling(count: int, response: AttackData, reset := true) -> HabitData:
+	var habit := _habit(HabitData.Trigger.BLOCKED_STREAK, count, response)
+	habit.reset_on_touched = reset
+	return habit
+
+
+## 가운데 중단 올려 막기 찌르기. 큰 공격이 아니다(결정 1951).
+func _scold_react() -> AttackData:
+	var a := _react("꾸짖는 찌르기", 1.1, 1.2)
+	a.needs_raised_guard = true
+	return a
+
+
+## 예비 하나를 열고 결과로 닫는다(뇌만).
+func _tell_and_resolve(b: OpponentBrain, now: float, result: int, braced := false) -> void:
+	b.start_tell(now, false)
+	b.resolve_strike(now + 0.5, result, braced)
+
+
+func t352_cooling() -> String:
+	var errs: Array[String] = []
+	var react := _scold_react()
+
+	# ① 막힘 둘 → 스침 → 막힘 셋: 스침이 셈을 0으로 해서 셋째 막힘 뒤에야 반응
+	var b := _wide_brain(_habits([_cooling(3, react)]))
+	_tell_and_resolve(b, 0.0, R.BLOCKED)
+	_tell_and_resolve(b, 2.0, R.BLOCKED)
+	_expect(errs, b.blocked_streak == 2, "① 막힘 둘 뒤 셈 %d" % b.blocked_streak)
+	b.on_grazed(4.0, 1, DT.Part.TORSO)
+	_expect(errs, b.blocked_streak == 0, "① 스침 뒤 셈 %d (기대 0)" % b.blocked_streak)
+	_tell_and_resolve(b, 5.0, R.BLOCKED)
+	_tell_and_resolve(b, 7.0, R.BLOCKED)
+	b.start_tell(9.0, false)
+	_expect(errs, not b.current_is_habit and b.blocked_streak == 2, "① 스침 뒤 막힘 둘인데 반응이 나옴")
+	b.resolve_strike(9.5, R.BLOCKED)
+	b.start_tell(11.0, false)
+	_expect(errs, b.current_attack == react and b.current_is_habit and b.current_habit_key == &"" and b.blocked_streak == 0,
+		"① 스침 뒤 막힘 셋의 다음 예비가 반응이 아님 (셈 %d)" % b.blocked_streak)
+
+	# ② 패리 · 버티기도 막힘으로 센다
+	var p := _wide_brain(_habits([_cooling(3, react)]))
+	_tell_and_resolve(p, 0.0, R.BLOCKED)
+	_tell_and_resolve(p, 2.0, R.PARRIED)
+	_tell_and_resolve(p, 4.0, R.BLOCKED, true)
+	_expect(errs, p.blocked_streak == 3, "② 막힘 · 패리 · 버티기 셋 뒤 셈 %d" % p.blocked_streak)
+	p.start_tell(6.0, false)
+	_expect(errs, p.current_attack == react, "② 셋 뒤 반응이 아님")
+
+	# ③ 내가 맞으면 0, 무너지면 0
+	var hit := _wide_brain(_habits([_cooling(3, react)]))
+	for result: int in [R.GRAZE, R.HIT]:
+		_tell_and_resolve(hit, 0.0, R.BLOCKED)
+		_tell_and_resolve(hit, 2.0, R.BLOCKED)
+		_tell_and_resolve(hit, 4.0, result)
+		_expect(errs, hit.blocked_streak == 0, "③ 내가 맞은 뒤(결과 %d) 셈 %d (기대 0)" % [result, hit.blocked_streak])
+	var down := _brain(_habits([_cooling(3, react)]))
+	down.blocked_streak = 2
+	_expect(errs, down.on_grazed(5.0, down.posture) and down.blocked_streak == 0, "③ 무너짐 뒤 셈이 0이 아님")
+
+	# ④ 반응은 셈을 올리지 않는다: 반응 뒤 셋이 다시 쌓여야 한다
+	var c := _wide_brain(_habits([_cooling(3, react)]))
+	c.blocked_streak = 3
+	c.start_tell(0.0, false)
+	_expect(errs, c.current_attack == react, "④ 반응이 안 나옴")
+	c.resolve_strike(0.5, R.BLOCKED)
+	_expect(errs, c.blocked_streak == 0, "④ 반응이 막혀 셈이 올랐다: %d" % c.blocked_streak)
+	_tell_and_resolve(c, 2.0, R.BLOCKED)
+	_tell_and_resolve(c, 4.0, R.BLOCKED)
+	c.start_tell(6.0, false)
+	_expect(errs, not c.current_is_habit, "④ 반응 뒤 막힘 둘에 반응이 또 나옴")
+	c.resolve_strike(6.5, R.BLOCKED)
+	c.start_tell(8.0, false)
+	_expect(errs, c.current_attack == react, "④ 반응 뒤 막힘 셋에 반응이 안 나옴")
+
+	# ⑤ reset_on_touched 거짓이면 스침 뒤에도 셋째 막힘에서 반응(지금의 공통 버릇)
+	var keep := _wide_brain(_habits([_cooling(3, react, false)]))
+	_tell_and_resolve(keep, 0.0, R.BLOCKED)
+	_tell_and_resolve(keep, 2.0, R.BLOCKED)
+	keep.on_grazed(4.0, 1, DT.Part.TORSO)
+	_expect(errs, keep.blocked_streak == 2, "⑤ 식히지 않는 버릇의 셈이 스침에 지워짐: %d" % keep.blocked_streak)
+	_tell_and_resolve(keep, 5.0, R.BLOCKED)
+	keep.start_tell(7.0, false)
+	_expect(errs, keep.current_attack == react, "⑤ 식히지 않는 버릇이 스침 뒤 셋째 막힘에서 안 나옴")
+
+	# ⑥ 반응을 고른 _choose_attack이 rng.state를 바꾸지 않는다
+	var r6 := _wide_brain(_habits([_cooling(3, react)]))
+	r6.blocked_streak = 3
+	var before := r6.rng.state
+	r6._choose_attack(false)
+	_expect(errs, r6.current_is_habit and r6.current_attack == react and r6.rng.state == before, "⑥ 식히는 버릇의 반응이 난수를 부름")
+
+	# ⑦ 런지의 스침도 셈을 0으로(코어가 같은 on_grazed를 부른다). 식히지 않는 사본은 그대로
+	for reset in [true, false]:
+		var lunge_opp: OpponentData = _h._make_opp("thrust", false, 9)
+		lunge_opp.idle_time_min = 1000.0
+		lunge_opp.idle_time_max = 1000.0
+		lunge_opp.approach_delay = 1000.0
+		lunge_opp.complacent_time = 20.0
+		lunge_opp.complacent_limit = 1
+		lunge_opp.habits = _habits([_cooling(3, react, reset)])
+		var weapon: WeaponData = _h._weapon()
+		weapon.lunge_windup = 0.5
+		weapon.lunge_recover = 0.45
+		var core: DuelCore = _h._make_core(lunge_opp, 1, [], false, weapon)
+		core.brain.blocked_streak = 2
+		while core.time < 20.1 and not core.ended:
+			core.tick(DELTA)
+		core.set_aim(DT.Direction.LEFT, DT.Height.MID)
+		core.press_attack()
+		var guard := 0
+		while core.record.of_type(DuelRecord.ATTACK).is_empty() and guard < 240:
+			core.tick(DELTA)
+			guard += 1
+		var judged := core.record.of_type(DuelRecord.ATTACK)
+		if judged.is_empty() or judged[0]["result"] != DT.AttackResult.GRAZE or judged[0]["lunge"] != true:
+			errs.append("⑦ 런지가 스침으로 닿지 않음 (식히기 %s)" % reset)
+			continue
+		var want := 0 if reset else 2
+		_expect(errs, core.brain.blocked_streak == want, "⑦ 런지 스침 뒤 셈 %d (식히기 %s · 기대 %d)" % [core.brain.blocked_streak, reset, want])
+	return _result(errs)
+
+
+## 쥐는 손(&"keep")이나 뗐다 다시 누르는 손(&"hold") · 패리(&"parry")로 막으며 반응의 타격 판정까지 돌린다.
+## 첫 예비(보통 찌르기)가 막혀 셈 1이 되면 둘째 예비가 반응이다(count 1).
+func _scold_run(mode: StringName, head_big_only := true, reset := true) -> Dictionary:
+	var react := _scold_react()
+	var opp := _opp(_habits([_cooling(1, react, reset)]))
+	opp.opening_chance = 1.0
+	opp.guards_head = true
+	var fx := (load(PART_EFFECTS_PATH) as PartEffectData).duplicate() as PartEffectData
+	fx.head_big_only = head_big_only
+	opp.part_effects = fx
+	var core: DuelCore = _h._make_core(opp, 1, [], false, _h._weapon(60.0, 9.0, 0.45))
+	var guard_fn := func(_a: AttackData, _i: int) -> StringName: return mode
+	var bot := Bot.new(core, {"guard_fn": guard_fn})
+	var ctx := {"react": react, "tell": null, "texts": PackedStringArray(), "strike": null, "pending": false}
+	var evs := _drive(core, Callable(self, "_scold_event").bind(ctx), Callable(self, "_scold_update").bind(bot, core, ctx), Callable(self, "_scold_done").bind(ctx))
+	return {"core": core, "ctx": ctx, "evs": evs, "react": react}
+
+
+func _scold_event(ev: Dictionary, ctx: Dictionary) -> void:
+	if ev["type"] == DuelRecord.TELL_START and ev["attack"] == ctx["react"]:
+		ctx["tell"] = ev
+		ctx["pending"] = true
+	elif ev["type"] == DuelRecord.STRIKE and ev["attack"] == ctx["react"] and ctx["strike"] == null:
+		ctx["strike"] = ev
+
+
+## 귀띔은 이벤트가 아니라 그 다음 걸음에서 읽는다(뇌의 상태가 예비로 선 뒤).
+func _scold_update(bot: Variant, core: DuelCore, ctx: Dictionary) -> void:
+	bot.update()
+	if ctx["pending"]:
+		ctx["pending"] = false
+		ctx["texts"] = OpponentView.tell_texts(core, false)
+
+
+func _scold_done(ctx: Dictionary) -> bool:
+	return ctx["strike"] != null
+
+
+func t353_raised_reaction() -> String:
+	var errs: Array[String] = []
+	var hold := HoldCondition.new()
+
+	# ① 예비 전부터 쥔 막기 → 버티기(막힘 · 회수 0 · 맞지 않음), 귀띔
+	var keep := _scold_run(&"keep")
+	var k_ctx: Dictionary = keep["ctx"]
+	var k_core: DuelCore = keep["core"]
+	if k_ctx["strike"] == null or k_ctx["tell"] == null:
+		errs.append("① 반응의 예비 · 타격이 안 나옴")
+	else:
+		var s: Dictionary = k_ctx["strike"]
+		_expect(errs, s["result"] == R.BLOCKED and s["braced"] == true and is_zero_approx(float(s["recovery"])),
+			"① 쥔 막기가 버티기가 아님 (결과 %s · 버팀 %s · 회수 %s)" % [s["result"], s["braced"], s["recovery"]])
+		var texts: PackedStringArray = k_ctx["texts"]
+		_expect(errs, texts.size() > 1 and texts[1].contains("막기를 뗐다 다시 올려라"), "① 귀띔에 '막기를 뗐다 다시 올려라'가 없음: %s" % str(texts))
+		var hurt := 0
+		for ev in k_core.record.of_type(DuelRecord.STRIKE):
+			if ev["result"] == R.GRAZE or ev["result"] == R.HIT:
+				hurt += 1
+		_expect(errs, hurt == 0, "① 쥔 막기인데 맞음 %d번" % hurt)
+		# ④ TELL_START: is_habit 참 · habit 열쇠 없음(결정 1488)
+		var t: Dictionary = k_ctx["tell"]
+		_expect(errs, t["is_habit"] == true and not t.has("habit"), "④ 연속 막힘 반응의 TELL_START가 is_habit 참 · habit 열쇠 없음이 아님: %s" % str(t))
+
+	# ② 예비 뒤에 다시 누른 막기 → 열림. 머리는 큰 공격 뒤에만(head_big_only) — 이 반응은 큰 공격이 아니라 닫힌 채
+	var raise := _scold_run(&"hold", true)
+	var r_ctx: Dictionary = raise["ctx"]
+	var r_core: DuelCore = raise["core"]
+	if r_ctx["strike"] == null:
+		errs.append("② 반응의 타격이 안 나옴")
+	else:
+		var s2: Dictionary = r_ctx["strike"]
+		_expect(errs, s2["result"] == R.BLOCKED and s2["braced"] == false and is_equal_approx(float(s2["recovery"]), (raise["react"] as AttackData).recovery_time),
+			"② 다시 올린 막기가 열리지 않음 (결과 %s · 버팀 %s · 회수 %s)" % [s2["result"], s2["braced"], s2["recovery"]])
+		_expect(errs, not r_core.brain.big_open and not r_core.head_open_at(r_core.time), "② head_big_only인데 큰 공격이 아닌 반응의 빈틈에 머리가 열림")
+		var wide := _scold_run(&"hold", false)
+		var w_core: DuelCore = wide["core"]
+		_expect(errs, not w_core.head_open_at(w_core.time), "② head_big_only가 아니어도 막힘(패리 아님)의 빈틈은 머리가 닫혀 있어야 함")
+		var parry := _scold_run(&"parry", false)
+		var p_core: DuelCore = parry["core"]
+		var p_strike: Variant = (parry["ctx"] as Dictionary)["strike"]
+		if p_strike == null or p_strike["result"] != R.PARRIED:
+			errs.append("② 패리 사본에서 반응이 패리되지 않음: %s" % str(p_strike))
+		else:
+			_expect(errs, p_core.head_open_at(p_core.time), "② head_big_only가 아닌 상대의 패리 빈틈에 머리가 안 열림")
+			var parry_big := _scold_run(&"parry", true)
+			var pb_core: DuelCore = parry_big["core"]
+			_expect(errs, not pb_core.head_open_at(pb_core.time), "② head_big_only 상대는 큰 공격이 아닌 반응의 패리 뒤에도 머리가 닫혀야 함")
+
+	# ③ 받아냄 셈이 ①②를 둘 다 센다
+	for run: Dictionary in [keep, raise]:
+		var core: DuelCore = run["core"]
+		var counted := hold.counted_blocks(core.record)
+		var by_hand := 0
+		for ev in core.record.of_type(DuelRecord.STRIKE):
+			if ev["result"] == R.BLOCKED or ev["result"] == R.PARRIED:
+				by_hand += 1
+		_expect(errs, counted == by_hand and counted >= 2, "③ counted_blocks %d (직접 센 %d · 기대 ≥ 2: 첫 찌르기와 반응)" % [counted, by_hand])
+
+	# ⑤ T113 _check_habit이 단발 반응은 지나고, 같은 반응을 길(걸음 하나)로 만들면 올려 막기 뿌리로 걸린다
+	var weapon := load(RAPIER_PATH) as WeaponData
+	var gap := maxf(Style.MIN_GAP, weapon.guard_cooldown + weapon.parry_window)
+	var single := _scold_react()
+	var single_opp := _opp(_habits([_cooling(3, single)]))
+	var clean: Array[String] = []
+	_s._check_habit(clean, single_opp, single_opp.habits[0], gap, weapon)
+	_expect(errs, clean.is_empty(), "⑤ 단발 반응이 T113 _check_habit에 걸림: %s" % str(clean))
+	var routed := _scold_react()
+	var step := _react("꾸짖는 찌르기 둘째", 0.8, 0.0)
+	var steps: Array[Resource] = [step]
+	routed.chain = steps
+	var routed_opp := _opp(_habits([_cooling(3, routed)]))
+	var caught: Array[String] = []
+	_s._check_habit(caught, routed_opp, routed_opp.habits[0], gap, weapon)
+	var found := false
+	for line in caught:
+		found = found or line.contains("패턴의 뿌리가 올려 막기")
+	_expect(errs, found, "⑤ 길로 만든 올려 막기 반응이 '패턴의 뿌리가 올려 막기'로 안 걸림: %s" % str(caught))
+	return _result(errs)
+
+
+func t354_plain() -> String:
+	var errs: Array[String] = []
+	var scold := _scold_react()
+	var big := _react("큰 베기", 1.1, 1.4, false, false, true)
+	big.needs_raised_guard = true
+	var single := _react("찌르기", 0.75, 0.0)
+
+	# ① [식히는 연속 막힘 → 올려 막기 찌르기] + attacks에 큰 베기 → [공통 버릇(그 큰 베기)] 하나, attacks에 큰 베기 없음
+	var o1 := _opp(_habits([_cooling(3, scold)]))
+	var attacks1: Array[AttackData] = [single, big]
+	o1.attacks = attacks1
+	var p1 := Plain.of(o1)
+	_expect(errs, p1.habits.size() == 1, "① 옛 규칙 사본의 버릇이 하나가 아님 (%d개)" % p1.habits.size())
+	if p1.habits.size() == 1:
+		var h: HabitData = p1.habits[0]
+		_expect(errs, h.trigger == HabitData.Trigger.BLOCKED_STREAK and h.count == 3 and not h.reset_on_touched and h.response == big and h.description == Plain.COMMON_DESCRIPTION,
+			"① 되살아난 공통 버릇의 꼴이 다름 (트리거 %d · 셈 %d · 식힘 %s · 설명 %s)" % [h.trigger, h.count, h.reset_on_touched, h.description])
+	var names1: Array = []
+	for a in p1.attacks:
+		names1.append(a.attack_name)
+		_expect(errs, not a.needs_raised_guard and not a.is_big, "① 사본의 attacks에 올려 막기 · 큰 공격 '%s'가 남음" % a.attack_name)
+	_expect(errs, names1 == ["찌르기"], "① 사본의 attacks 이름 %s" % str(names1))
+	_expect(errs, o1.habits.size() == 1 and o1.habits[0].reset_on_touched and o1.attacks.size() == 2, "① 원본이 고쳐졌다")
+
+	# ② 스친 부위 버릇은 지금처럼 빠진다(식히는 버릇과 함께여도 공통 버릇 하나만)
+	var o2 := _opp(_habits([_grazed(2, DT.Part.LEGS, _raise_route()), _cooling(3, scold)]))
+	o2.attacks = attacks1
+	var p2 := Plain.of(o2)
+	_expect(errs, p2.habits.size() == 1 and p2.habits[0].response == big and p2.habits[0].trigger == HabitData.Trigger.BLOCKED_STREAK,
+		"② 스친 부위 + 식히는 버릇이 공통 버릇 하나로 정리되지 않음 (%d개)" % p2.habits.size())
+	var o2b := _opp(_habits([_grazed(2, DT.Part.LEGS, _raise_route())]))
+	var p2b := Plain.of(o2b)
+	_expect(errs, p2b.habits.is_empty(), "② 스친 부위 버릇만 가진 사본의 옛 규칙이 비지 않음 (%d개)" % p2b.habits.size())
+	# 큰 베기가 attacks에 없으면 식히는 버릇은 빠지고 되살릴 것이 없다
+	var o2c := _opp(_habits([_cooling(3, scold)]))
+	var p2c := Plain.of(o2c)
+	_expect(errs, p2c.habits.is_empty(), "② 큰 베기가 없는 사본에서 식히는 버릇이 남거나 공통 버릇이 생김 (%d개)" % p2c.habits.size())
+	# 식히지 않는 연속 막힘 버릇은 옛 규칙 그대로 남는다
+	var o2d := _opp(_habits([_cooling(3, big, false)]))
+	var p2d := Plain.of(o2d)
+	_expect(errs, p2d.habits.size() == 1 and p2d.habits[0].response == big, "② 식히지 않는 연속 막힘 버릇이 바뀜")
+
+	# ③ 지금 데이터의 아홉: Plain의 attacks · habits 줄(C1 전에 손으로 적은 표 — C2 뒤에도 같아야 한다)
+	var BS := HabitData.Trigger.BLOCKED_STREAK
+	var human := ["찌르기", "왼쪽 베기", "오른쪽 베기"]
+	var table := {
+		1: [human, [[BS, 3, "큰 베기"]]],
+		2: [human, [[BS, 3, "큰 베기"]]],
+		3: [human, [[BS, 3, "큰 베기"]]],
+		4: [["찌르기"], [[BS, 3, "큰 베기"], [HabitData.Trigger.WHIFFED, 1, "파고드는 찌르기"]]],
+		5: [human, [[BS, 3, "큰 베기"]]],
+		6: [human, [[BS, 3, "큰 베기"]]],
+		7: [["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기"], [[BS, 3, "큰 베기"], [HabitData.Trigger.CLOSE_TELLS, 2, "밀치기"]]],
+		8: [human, [[BS, 3, "큰 베기"]]],
+		9: [["돌진", "엄니 왼", "엄니 오"], [[BS, 3, "크게 치받기"]]],
+	}
+	for n in range(1, 10):
+		var plain := Plain.of(load(OPPONENT_DIR % n) as OpponentData)
+		var got_attacks: Array = []
+		for a in plain.attacks:
+			got_attacks.append(a.attack_name)
+		var got_habits: Array = []
+		for habit in plain.habits:
+			got_habits.append([int(habit.trigger), habit.count, habit.response.attack_name])
+		var want_habits: Array = []
+		for row: Array in (table[n] as Array)[1]:
+			want_habits.append([int(row[0]), row[1], row[2]])
+		_expect(errs, got_attacks == (table[n] as Array)[0], "③ 상대 %d의 Plain attacks %s (기대 %s)" % [n, str(got_attacks), str((table[n] as Array)[0])])
+		_expect(errs, got_habits == want_habits, "③ 상대 %d의 Plain habits %s (기대 %s)" % [n, str(got_habits), str(want_habits)])
 	return _result(errs)
