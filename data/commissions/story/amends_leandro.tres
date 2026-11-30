@@ -9,8 +9,8 @@
 
 [sub_resource type="Resource" id="condition_hold"]
 script = ExtResource("3_hold")
-blocks_needed = 10
-early_touch_penalty = 35
+blocks_needed = 8
+early_touch_penalty = 45
 early_hint = "아직일세"
 ready_text = "이제 끝내게"
 
@@ -20,7 +20,7 @@ client_name = "젊은 백작 레안드로"
 dialogue = "젊은 백작 레안드로일세. 한때 제빵사 굴리엘모의 다리를 노리는 판을 사려고 이 거리 의뢰소를 돌았지. 그걸 안 굴리엘모가 광장에서 내게 결투를 청했네. 끝을 보자는 게 아니라 실컷 한번 치겠다는 걸세. 붙어 서 있으면 밀쳐 내니 한 걸음 빠지게.
 요즘은 건너편도 끝을 보는 판은 안 받는다더군. 빚 갚는 셈 치고 다 받아 준 뒤에 가볍게 끝내 주게. 먼저 칼을 대면 빚만 느네."
 opponent = ExtResource("4_opponent")
-opponent_posture_max = 7
+opponent_posture_max = 6
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
