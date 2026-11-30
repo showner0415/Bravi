@@ -61,12 +61,21 @@ static func tales(chapter_list: Array[StoryChapter]) -> Array[TaleData]:
 	return out
 
 
-## 기존 일정의 하루들과 이야기에 시험용 장을 더한 새 일정(받은 일정은 고치지 않는다).
-static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
+## 실제 일정이 장을 켜도 장 밖의 하루만 보는 테스트가 쓰는 사본: 날 · 되돌이 · chapter가 빈 이야기만 든다(계획 066 1628). 받은 일정은 고치지 않고 날 · 이야기 자원은 같은 객체다.
+static func without_story(base: DaySchedule) -> DaySchedule:
 	var built := DaySchedule.new()
 	built.days.append_array(base.days)
-	built.tales.append_array(base.tales)
 	built.loop_from = base.loop_from
+	for entry in base.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chapter == &"":
+			built.tales.append(tale)
+	return built
+
+
+## 기존 일정의 하루들과 장 밖의 이야기에 시험용 장을 더한 새 일정(받은 일정은 고치지 않는다).
+static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
+	var built := without_story(base)
 	var chapter_list := chapters(thresholds)
 	built.chapters.append_array(chapter_list)
 	built.tales.append_array(tales(chapter_list))

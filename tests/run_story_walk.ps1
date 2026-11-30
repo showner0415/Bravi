@@ -3,6 +3,9 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -WriteGolden          # record hands calm,hurt,decline: writes tests/golden/tale_walk_42.txt
 #   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Hands always,half,halfb,fail,failhurt   # score hands: "walk," and "walksum," lines
 #
+#   ... -Mode base -NoStory -WriteGolden                               # real schedule WITHOUT its chapters: writes tests/golden/tale_walk_42_nostory.txt
+#   ... -Mode base -NoStory -Hands calm,hurt,decline                   # same walk, compared with tale_walk_42_nostory.txt ("nostory golden SAME|DIFF")
+#   ... -Mode base -Hands declinekey                                   # real schedule: score hands also write walkchap/band lines once chapters are on
 #   ... -Mode frame -Hands always,half,halfb,fail,failhurt,declinekey   # real schedule + 5 test chapters: also "walkchap," "band," lines and chapter columns
 #   ... -Mode only5 -Hands ch5lose,ch5losedecline,ch5worst              # real schedule + chapter 5 alone (opens on day 2)
 #
@@ -15,6 +18,7 @@ param(
 	[string]$Hands = '',
 	[int]$Days = 42,
 	[switch]$WriteGolden,
+	[switch]$NoStory,
 	[switch]$SkipImport,
 	[string]$Godot
 )
@@ -44,9 +48,10 @@ if (-not $SkipImport) {
 $userArgs = "--mode=$Mode --days=$Days"
 if ($Hands) { $userArgs += " --hands=$Hands" }
 if ($WriteGolden) { $userArgs += " --write-golden" }
+if ($NoStory) { $userArgs += " --no-story" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|firstseen|digest|INFO),|^STORY WALK|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|firstseen|digest|INFO),|^STORY WALK|^nostory golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })

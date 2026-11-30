@@ -274,7 +274,7 @@ func t241_day_reads() -> String:
 	var c5 := sched.chapters[4] as StoryChapter
 
 	# ⓐ 장이 꺼진 실제 일정: 글자까지 그대로
-	var base := _base()
+	var base := Fixture.without_story(_base())
 	for n in range(1, 15):
 		var off := _day_at(base, n, 20, _flags([]))
 		_expect(errs, not off.story_on(), "[ⓐ] %d일차에 장이 켜져 있다" % n)
@@ -500,7 +500,7 @@ func t242_screen_nodes() -> String:
 	retry_screen.free()
 
 	# 장이 꺼진 카운터: 글 판 없음, 머리 · 사연은 지금 그대로
-	var off_day := _new_day(_base())
+	var off_day := _new_day(Fixture.without_story(_base()))
 	var off := _spawn(Session.COUNTER_PATH, "day", off_day)
 	_expect(errs, off.find_children("Prologue*", "Node", true, false).is_empty(), "[카운터] 장이 꺼졌는데 Prologue 노드가 있다")
 	_expect(errs, _head_of(off) == off_day.current_commission().client_name and _text_of(off, "Dialogue") == off_day.current_commission().dialogue, "[카운터] 꺼진 카운터의 머리 · 사연")
@@ -532,7 +532,7 @@ func t242_screen_nodes() -> String:
 	quiet.free()
 
 	# 폐점: 꺼지면 카드가 없고 장부 판은 그 자리
-	var off_closing_day := _new_day(_base())
+	var off_closing_day := _new_day(Fixture.without_story(_base()))
 	_decline_all(off_closing_day)
 	var off_closing := _spawn(Session.CLOSING_PATH, "day", off_closing_day)
 	var off_book := _node(off_closing, "BookPanel")
@@ -545,7 +545,7 @@ func t242_screen_nodes() -> String:
 	var name_tail := Text.title_name(saved.flags, sched.chapters)
 	_expect(errs, name_tail != "" and _text_of(title, "SaveInfo").ends_with(name_tail), "[처음 화면] 줄 끝이 장 이름이 아니다 %s" % _text_of(title, "SaveInfo"))
 	title.free()
-	var off_saved := _day_at(_base(), 5, 20, _flags([]))
+	var off_saved := _day_at(Fixture.without_story(_base()), 5, 20, _flags([]))
 	var off_title := _spawn(Session.TITLE_PATH, "saved", off_saved)
 	_expect(errs, not _text_of(off_title, "SaveInfo").contains("이야기"), "[처음 화면] 꺼진 저장의 줄에 이야기가 있다 %s" % _text_of(off_title, "SaveInfo"))
 	off_title.free()

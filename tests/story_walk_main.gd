@@ -7,7 +7,10 @@ extends SceneTree
 const Walk := preload("res://tests/story_walk.gd")
 const Session := preload("res://scripts/game_session.gd")
 
+const Fixture := preload("res://tests/story_fixture.gd")
+
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
+const NOSTORY_GOLDEN_PATH := "res://tests/golden/tale_walk_42_nostory.txt"
 const GOLDEN_DAYS := 42
 
 
@@ -16,6 +19,7 @@ func _initialize() -> void:
 	var hands: PackedStringArray = []
 	var days := GOLDEN_DAYS
 	var write_golden := false
+	var no_story := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			mode = arg.substr(7)
@@ -25,11 +29,16 @@ func _initialize() -> void:
 			days = int(arg.substr(7))
 		elif arg == "--write-golden":
 			write_golden = true
+		elif arg == "--no-story":
+			no_story = true
 	if mode != "base" and mode != "frame" and mode != "only5":
 		_fail("mode %s는 없다 (base · frame · only5)" % mode)
 		return
 	if mode != "base" and write_golden:
 		_fail("-WriteGolden은 base만 쓴다")
+		return
+	if mode != "base" and no_story:
+		_fail("-NoStory는 base만 쓴다(frame · only5는 이미 시험용 장이다)")
 		return
 	if hands.is_empty():
 		if write_golden:
@@ -41,6 +50,7 @@ func _initialize() -> void:
 			hands = PackedStringArray(Walk.FIVE_HANDS)
 		else:
 			hands = PackedStringArray(Walk.SCORE_HANDS)
+			hands.append_array(PackedStringArray(Walk.FRAME_HANDS))
 	var records := 0
 	var scores := 0
 	for hand in hands:
@@ -64,14 +74,15 @@ func _initialize() -> void:
 	var golden: PackedStringArray = []
 	var walked := 0
 	# 실제 일정과 그 사본을 걷는 동안 쥔다(자원 캐시가 약한 참조).
-	var real: DaySchedule = null
-	if mode != "base":
-		real = load(Session.SCHEDULE_PATH) as DaySchedule
-	var built: DaySchedule = null
+	var real := load(Session.SCHEDULE_PATH) as DaySchedule
+	# base는 실제 일정(장이 켜졌으면 장의 칸도 걷는다), -NoStory는 장을 뺀 사본(옛 골든 · 장 밖의 셈).
+	var built: DaySchedule = real
 	if mode == "frame":
 		built = Walk.frame_schedule(real)
 	elif mode == "only5":
 		built = Walk.only5_schedule(real)
+	elif no_story:
+		built = Fixture.without_story(real)
 	var summaries := {}
 	for hand in hands:
 		if scores > 0:
@@ -96,7 +107,7 @@ func _initialize() -> void:
 			if not rows.is_empty():
 				last = rows[rows.size() - 1]
 			var sum_text := "walksum,%s,%d,%d,%d,%d,%d,%d,%d" % [hand, rows.size(), fights, injured, cost, done_total, int(last.get("reputation", 0)), int(last.get("money", 0))]
-			if built != null:
+			if not built.chapters.is_empty():
 				var summary := Walk.chapter_summary(rows, built.chapters)
 				summaries[hand] = summary
 				for line in Walk.chapter_lines(hand, summary):
@@ -116,10 +127,22 @@ func _initialize() -> void:
 	if scores == 0:
 		for line in golden:
 			print("digest,%s" % line)
+	if no_story and not write_golden and scores == 0 and days == GOLDEN_DAYS and hands == PackedStringArray(Walk.RECORD_HANDS):
+		var expected := FileAccess.get_file_as_string(NOSTORY_GOLDEN_PATH).strip_edges().split("\n")
+		var mismatch := golden.size() != expected.size()
+		for i in mini(golden.size(), expected.size()):
+			if golden[i] != expected[i].strip_edges():
+				mismatch = true
+				break
+		print("nostory golden %s" % ("DIFF" if mismatch else "SAME"))
+		if mismatch:
+			_fail("-NoStory의 줄이 tale_walk_42_nostory.txt와 다르다")
+			return
 	if write_golden:
-		var file := FileAccess.open(GOLDEN_PATH, FileAccess.WRITE)
+		var golden_path := NOSTORY_GOLDEN_PATH if no_story else GOLDEN_PATH
+		var file := FileAccess.open(golden_path, FileAccess.WRITE)
 		if file == null:
-			_fail("골든 파일을 열지 못함 %s" % GOLDEN_PATH)
+			_fail("골든 파일을 열지 못함 %s" % golden_path)
 			return
 		for line in golden:
 			file.store_line(line)
