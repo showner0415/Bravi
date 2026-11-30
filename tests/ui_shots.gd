@@ -133,6 +133,8 @@ func _ready() -> void:
 		["closing-ch2-progress", _closing_ch2_progress], ["closing-ch2-open", _closing_ch2_open],
 		["closing-ch2-kept", _closing_ch2_kept], ["closing-ch2-failed", _closing_ch2_failed], ["closing-ch2-declined", _closing_ch2_declined],
 		["title-ch2", _title_ch2],
+		# 계획 069: 열째 상대 바스티아노(빌린 손)의 연습 화면 — 앞 장의 차례를 건드리지 않으려 목록 끝에 둔다.
+		["select-bastiano", _select_bastiano],
 	]
 	_next()
 
@@ -422,6 +424,21 @@ func _select_spare() -> String:
 	_practice_screen(trials, Practice.test_spare(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
 	_node.call("pick_opponent", trials.size())
 	return "연습 선택: 주인 없는 검술(시험 공격 하나)"
+
+
+## 계획 069: 바스티아노(빌린 손)를 고르고 2단(받아넘김의 손)을 보인 연습 화면. 상대는 목록의 열째라 둘째 쪽이다.
+func _select_bastiano() -> String:
+	var trials := Select.load_trials()
+	var index := 0
+	for i in trials.size():
+		if trials[i].resource_path == "res://data/opponents/opponent_10.tres":
+			index = i
+	_practice_screen(trials, Select.load_spare_attacks(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
+	_node.call("pick_opponent", index)
+	var pick := _node.find_child("StyleTierPick", true, false) as OptionButton
+	if pick != null:
+		pick.item_selected.emit(1)
+	return "연습 선택: 바스티아노(빌린 손) 2단, 상대 둘째 쪽 다섯째 줄"
 
 
 func _select_many() -> String:

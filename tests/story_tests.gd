@@ -6,6 +6,7 @@ const Walk := preload("res://tests/story_walk.gd")
 
 const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
+const Borrowed := preload("res://tests/borrowed_hands.gd")
 const Session := preload("res://scripts/game_session.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
@@ -847,7 +848,7 @@ func t236_flag_budget() -> String:
 
 const OPPONENT_DIR := "res://data/opponents/"
 const FIGHTS_PER_DAY := 3
-## 장 id → 빌린 손 주인의 상대 경로들(결정 1594). 지금 비었고 069가 더한다.
+## 시험용 주입: 장 id → 빌린 손 주인의 상대 경로들(결정 1594). 실제 주인은 열쇠 상대가 BORROWERS에 있을 때 데이터에서 읽는다(계획 069 결정 1748).
 const BORROWED := {}
 
 
@@ -885,6 +886,9 @@ func _first_met_errors(schedule: DaySchedule, borrowed: Dictionary = BORROWED) -
 		var key := _tale_in(schedule.tales, String(chapter.key_tale))
 		if key != null and key.commission != null and _opp_path(key.commission) != "":
 			paths.append(_opp_path(key.commission))
+			# 빌린 손(결정 1748 · 1757): 열쇠 상대가 BORROWERS에 있을 때만 그 주인들의 처음 서는 날도 견준다. 다른 상대에게는 아무것도 더하지 않는다.
+			for owner_path in Borrowed.owners(key.commission.opponent).values():
+				paths.append(String(owner_path))
 		for extra in borrowed.get(String(chapter.id), []):
 			paths.append(String(extra))
 		for path in paths:
@@ -920,6 +924,22 @@ func t237_met_first() -> String:
 	var cornelia_day := _first_seen(_base(), cornelia)
 	_expect(errs, cornelia_day > TEST_THRESHOLDS["ch1"]["min_day"] - 1, "[빌림] 코르넬리아의 처음 서는 날 %d (장 1의 min_day보다 늦어야 이 시험이 선다)" % cornelia_day)
 	_expect(errs, not _first_met_errors(_story_schedule(TEST_THRESHOLDS), {"ch1": [cornelia]}).is_empty(), "[빌림] 빌린 손 주인의 처음 서는 날을 못 잡는다")
+	# 빌린 손 상대가 열쇠(계획 069 결정 1748): 시험용 장 1의 열쇠를 바스티아노로 바꾼 사본에서 주인들의 가장 늦은 처음 서는 날은 잡히고 그 + 1은 지난다.
+	var bastiano := load(OPPONENT_DIR + "opponent_10.tres") as OpponentData
+	var latest := 0
+	for owner_path in Borrowed.owners(bastiano).values():
+		latest = maxi(latest, _first_seen(_base(), String(owner_path)))
+	_expect(errs, latest > 0, "[빌린 손] 바스티아노의 주인이 첫 바퀴에 서지 않아 이 시험이 서지 못한다")
+	if latest > 0:
+		var borrowed_key := _story_schedule(TEST_THRESHOLDS)
+		_tale_in(borrowed_key.tales, "key1").commission.opponent = bastiano
+		borrowed_key.chapters[0].min_day = latest
+		_expect(errs, not _first_met_errors(borrowed_key).is_empty(), "[빌린 손] 열쇠가 바스티아노인 장의 min_day %d(주인의 가장 늦은 날)를 못 잡는다" % latest)
+		borrowed_key.chapters[0].min_day = latest + 1
+		_expect(errs, _first_met_errors(borrowed_key).is_empty(), "[빌린 손] min_day %d(가장 늦은 날 + 1)가 통과하지 못한다 %s" % [latest + 1, str(_first_met_errors(borrowed_key))])
+	# 방향: 열쇠 상대가 빌린 손이 아니면(아고스티노 — 1장의 열쇠) 더해지는 주인이 없다.
+	var agostino := load(OPPONENT_DIR + "opponent_05.tres") as OpponentData
+	_expect(errs, Borrowed.owners(agostino).is_empty(), "[방향] 빌린 손이 아닌 아고스티노가 주인을 얻었다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
