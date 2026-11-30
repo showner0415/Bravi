@@ -9,7 +9,7 @@ id = &"dunned"
 requires_flags = PackedStringArray("dunned_master")
 after_chapter = &""
 after_end = ""
-paragraph = "사범이 이 가게를 안대요. 빚쟁이 편에 서서 자기 머리를 노렸던 칼이라고요. 이번엔 그 빚이 그를 이 판에 세웠대요. 마지막 박을 맞춰 받으면 크게 열린대요."
+paragraph = "사범이 이 가게를 안대요. 빚쟁이 편에 서서 자기 머리를 노렸던 칼이라고요. 마지막 박을 맞춰 받으면 크게 열린대요."
 
 [sub_resource type="Resource" id="Resource_sparred"]
 script = ExtResource("2_branch")
