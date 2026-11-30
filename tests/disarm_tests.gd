@@ -13,7 +13,6 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
 const SISTER_PATH := "res://data/commissions/variants/sister_sword.tres"
 const COMMISSION_DIR := "res://data/commissions"
-const VARIANT_DIR := "res://data/commissions/variants"
 const DELTA := 1.0 / 60.0
 const HAND := DT.Part.SWORD_HAND
 const SR := DT.StrikeResult
@@ -430,8 +429,7 @@ func t337_data() -> String:
 	var schedule := FileAccess.get_file_as_string("res://data/day_schedule.tres")
 	_expect(errs, not schedule.contains("sister_sword"), "[②] day_schedule.tres가 sister_sword를 가리킨다")
 	# ③ 모든 DisarmCondition 의뢰: 손이 있는 상대(결정 1459)와 1단의 기회인 받아넘김.
-	var all: Array[Commission] = CommissionLibrary.load_all(COMMISSION_DIR)
-	all.append_array(CommissionLibrary.load_all(VARIANT_DIR))
+	var all: Array[Commission] = CommissionLibrary.load_tree(COMMISSION_DIR)
 	var weapon := load(WEAPON_PATH) as WeaponData
 	var found := 0
 	for commission in all:

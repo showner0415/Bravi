@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 10
+early_touch_penalty = 35
+early_hint = "아직요"
+ready_text = "이제 끝내요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "니노의 누이 아델레"
+dialogue = "니노의 누이 아델레예요. 동생이 조례의 결투장을 받았어요 — 끝을 보는 쪽으로요. 칼집을 묶은 대리인이 있다길래 왔어요. 상대 쪽은 늙은 사범이에요. 박자를 세며 늘 가슴 높이로 와요. 찌르기는 가운데로, 베기는 옆에서요. 크게 휘두를 땐 칼이 올라간 걸 보고 가운데를 막으세요. 먼저 대면 판이 조례 쪽으로 기울어요. 다 받아 준 다음에, 가볍게 끝내 주세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "사범이 칼을 내리고 고개를 숙였어요. 끝을 보는 판이 첫 피로 끝났네요."
+decline_line = "그 칼집, 그냥 걸어 둔 거였군요."
+fail_line = "판은 우리가 진 걸로 적혔어요. 사범도 끝은 보지 않았지만요."
+partial_line = "이기긴 했는데 먼저 찔렀다고 한 줄 적혔어요. 조금 깎을게요."

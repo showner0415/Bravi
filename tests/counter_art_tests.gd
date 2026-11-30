@@ -18,7 +18,7 @@ const PORTRAITS := {
 	"swarm_customs.tres": "cecilia.png", "customs_boots.tres": "cornelia.png", "dance_beat.tres": "orsola.png", "bet_falls.tres": "gasparo.png", "noble_ledger.tres": "leandro.png", "spice_armband.tres": "silvio.png", "boar_drive.tres": "matteo.png", "sister_sword.tres": "ines.png",
 }
 ## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
-const NO_PORTRAIT: Array[String] = []
+const NO_PORTRAIT: Array[String] = ["sheath_adele.tres"]
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
@@ -109,8 +109,7 @@ func _check_client(errs: Array[String], screen: Node, commission: Commission, la
 
 func t77_counter_art() -> String:
 	var errs: Array[String] = []
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	if all.size() != PORTRAITS.size() + NO_PORTRAIT.size():
 		errs.append("의뢰 %d개 (기대 %d)" % [all.size(), PORTRAITS.size() + NO_PORTRAIT.size()])
 	var art := _art_on()
@@ -191,8 +190,7 @@ func t77_counter_art() -> String:
 ## 역방향은 그림 없는 의뢰를 뺀다 — 결정 876으로 둘 이상이 도형으로 남아도 빈 값 하나에 이름 둘이 붙는 거짓 실패가 없게.
 func t167_client_portraits() -> String:
 	var errs: Array[String] = []
-	var all: Array[Commission] = CommissionLibrary.load_all("res://data/commissions")
-	all.append_array(CommissionLibrary.load_all("res://data/commissions/variants"))
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	var by_name := {}
 	var by_file := {}
 	for commission in all:

@@ -286,7 +286,9 @@ func _w2_clients(errs: Array[String], all: Array[Commission], old_list: Array[Co
 	for c in all:
 		names[c.client_name] = true
 		if c.client_portrait == null:
-			missing += 1
+			# 067이 1장 의뢰인의 그림을 걸 때까지(T77 NO_PORTRAIT와 한 쌍).
+			if _stem(c) != "sheath_adele":
+				missing += 1
 		else:
 			portraits[c.client_portrait.resource_path] = true
 	for c in old_list:
