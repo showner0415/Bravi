@@ -577,7 +577,10 @@ func t243_text_limits() -> String:
 
 	# 실제 일정(장 하나 — 계획 066)과 시험용 장이 통과한다
 	var base := _base()
-	_expect(errs, base.chapters.size() == 1, "[실제] 실제 일정의 장이 하나가 아니다(%d)" % base.chapters.size())
+	_expect(errs, base.chapters.size() == 2, "[실제] 실제 일정의 장이 둘이 아니다(%d)" % base.chapters.size())
+	for entry in base.chapters:
+		var one: Array[StoryChapter] = [entry as StoryChapter]
+		_expect(errs, Text.text_problems(one, base.tales).is_empty(), "[실제] 실제 장 %s가 한도 검사를 못 지난다 %s" % [String((entry as StoryChapter).id), str(Text.text_problems(one, base.tales))])
 	_expect(errs, Text.text_problems(base.chapters, base.tales).is_empty(), "[실제] 실제 일정의 장이 한도 검사를 못 지난다 %s" % str(Text.text_problems(base.chapters, base.tales)))
 	_expect(errs, Text.text_problems(sched.chapters, sched.tales).is_empty(), "[시험용] 시험용 장이 한도 밖이다 %s" % str(Text.text_problems(sched.chapters, sched.tales)))
 

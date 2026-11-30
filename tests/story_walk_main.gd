@@ -2,7 +2,9 @@ extends SceneTree
 ## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base|frame|only5 [-WriteGolden] [-Hands always,half,...] [-Days 42].
 ## frame은 실제 일정 + 시험용 장 다섯(WALK_THRESHOLDS), only5는 실제 일정 + 조건 없는 5장 하나다. 둘 다 점수 손만 걷고 walkchap · band 줄과 walksum의 장 칸을 더한다.
 ## 기록 손(calm · hurt · decline)과 점수 손(always · half · halfb · fail · failhurt · declinekey · ch5lose · ch5losedecline · ch5worst)은 한 실행에 섞지 않는다 — 섞으면 걷지 않고 FAIL이다.
-## -WriteGolden은 기록 손만 걷고 install_hand를 부르지 않는다. 점수 손의 실행만 install_hand(러너 토큰)를 부른다.
+## -WriteGolden은 손 없이 주면 기록 손만 걷고 install_hand를 부르지 않는다. 점수 손의 실행만 install_hand(러너 토큰)를 부른다.
+## 점수 손의 줄 골든(계획 068 1730): -Mode base -Hands always -WriteGolden이 story_walk_42.txt에 쓰고 -CheckGolden이 같은 실행의 줄을 견준다.
+## 그 밖의 손 · 모드 · -NoStory로는 쓰지도 견주지도 않는다(always 하나만 — 다른 손은 install_hand가 고친 자원을 뒤 손과 섞는다).
 
 const Walk := preload("res://tests/story_walk.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -11,7 +13,9 @@ const Fixture := preload("res://tests/story_fixture.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
 const NOSTORY_GOLDEN_PATH := "res://tests/golden/tale_walk_42_nostory.txt"
+const STORY_GOLDEN_PATH := "res://tests/golden/story_walk_42.txt"
 const GOLDEN_DAYS := 42
+const GOLDEN_HAND := "always"
 
 
 func _initialize() -> void:
@@ -20,6 +24,7 @@ func _initialize() -> void:
 	var days := GOLDEN_DAYS
 	var write_golden := false
 	var no_story := false
+	var check_golden := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			mode = arg.substr(7)
@@ -31,6 +36,8 @@ func _initialize() -> void:
 			write_golden = true
 		elif arg == "--no-story":
 			no_story = true
+		elif arg == "--check-golden":
+			check_golden = true
 	if mode != "base" and mode != "frame" and mode != "only5":
 		_fail("mode %s는 없다 (base · frame · only5)" % mode)
 		return
@@ -61,8 +68,15 @@ func _initialize() -> void:
 		else:
 			_fail("모르는 손 %s" % hand)
 			return
-	if (records > 0 and scores > 0) or (write_golden and scores > 0):
+	if records > 0 and scores > 0:
 		_fail("record and score hands in one run")
+		return
+	var only_always := hands.size() == 1 and hands[0] == GOLDEN_HAND
+	if write_golden and scores > 0 and not (only_always and mode == "base" and not no_story):
+		_fail("a score hand writes a golden only with -Mode base -Hands always (no -NoStory)")
+		return
+	if check_golden and not (only_always and mode == "base" and not no_story and not write_golden and days == GOLDEN_DAYS):
+		_fail("-CheckGolden takes only -Mode base -Hands always with %d days (no -NoStory, no -WriteGolden)" % GOLDEN_DAYS)
 		return
 	if mode != "base" and records > 0:
 		_fail("frame · only5는 점수 손만 걷는다")
@@ -84,6 +98,8 @@ func _initialize() -> void:
 	elif no_story:
 		built = Fixture.without_story(real)
 	var summaries := {}
+	var story_walk_lines := PackedStringArray()
+	var story_digest_lines := PackedStringArray()
 	for hand in hands:
 		if scores > 0:
 			Walk.install_hand(hand, &"runner", built)
@@ -99,7 +115,11 @@ func _initialize() -> void:
 			injured += int(row["injured"])
 			cost += int(row["duel_cost"])
 			if scores > 0:
-				print(Walk.walk_line(hand, row, done_total))
+				var walk_text: String = Walk.walk_line(hand, row, done_total)
+				print(walk_text)
+				if only_always:
+					story_walk_lines.append(walk_text)
+					story_digest_lines.append("digest,%s" % Walk.digest_line(hand, row))
 			else:
 				golden.append(Walk.digest_line(hand, row))
 		if scores > 0:
@@ -138,13 +158,38 @@ func _initialize() -> void:
 		if mismatch:
 			_fail("-NoStory의 줄이 tale_walk_42_nostory.txt와 다르다")
 			return
+	var story_golden := PackedStringArray()
+	story_golden.append_array(story_walk_lines)
+	story_golden.append_array(story_digest_lines)
+	if check_golden:
+		var want := PackedStringArray()
+		for raw in FileAccess.get_file_as_string(STORY_GOLDEN_PATH).split("\n"):
+			if raw.strip_edges() != "":
+				want.append(raw.strip_edges())
+		var differs := want.is_empty() or story_golden.size() != want.size()
+		var at := 0
+		for i in mini(story_golden.size(), want.size()):
+			if story_golden[i] != want[i]:
+				differs = true
+				at = i
+				print("story golden line %d now : %s" % [i + 1, story_golden[i]])
+				print("story golden line %d want: %s" % [i + 1, want[i]])
+				break
+		print("story golden %s (%d lines, golden %d)" % ["DIFF" if differs else "SAME", story_golden.size(), want.size()])
+		if differs:
+			_fail("always의 줄이 story_walk_42.txt와 다르다(%d째 줄 앞뒤)" % (at + 1))
+			return
 	if write_golden:
 		var golden_path := NOSTORY_GOLDEN_PATH if no_story else GOLDEN_PATH
+		var lines_to_write := golden
+		if scores > 0:
+			golden_path = STORY_GOLDEN_PATH
+			lines_to_write = story_golden
 		var file := FileAccess.open(golden_path, FileAccess.WRITE)
 		if file == null:
 			_fail("골든 파일을 열지 못함 %s" % golden_path)
 			return
-		for line in golden:
+		for line in lines_to_write:
 			file.store_line(line)
 		file.close()
 	_print_firstseen()

@@ -22,8 +22,9 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T244", "name": "장 밖 지킴: 장을 뺀 일정의 42일 = 옛 골든 · 장을 켠 걷기는 story. 표시를 거르면 1장 첫날 전까지 같다 · without_story의 꼴", "fn": t244_outside_chapters},
 		{"id": "T245", "name": "1장 데이터: 장 · 열쇠 이야기 · 열쇠 의뢰(받아 주기 × 아고스티노) · 갈래 셋의 차례와 문단 · 서장 칸 · 큰따옴표 없음", "fn": t245_chapter_data},
-		{"id": "T246", "name": "실제 일정의 하루: 첫머리 · 문이 열림(갈래 셋) · 열쇠 손님의 머리와 사연 · 끝 셋의 카드 · 끝난 다음 날의 조용함 · 날이 이른 폐점", "fn": t246_real_days},
-		{"id": "T247", "name": "같은 저장에 2장을 붙이면 이어진다: 2장의 진행은 1장 끝의 해낸 수부터 · 첫머리는 다시 서지 않는다 · 2장이 열리면 처음 화면에 이름", "fn": t247_continue_to_chapter_two},
+		{"id": "T246", "name": "실제 일정의 하루: 첫머리 · 문이 열림(갈래 셋) · 열쇠 손님의 머리와 사연 · 끝 셋의 카드 · 끝난 다음 날의 카드(2장까지의 진행) · 날이 이른 폐점", "fn": t246_real_days},
+		{"id": "T247", "name": "실제 장 둘 뒤에 셋째 장을 붙이면 이어진다: 셋째 장의 진행은 2장 끝의 해낸 수부터 · 첫머리는 다시 서지 않는다 · 셋째 장이 열리면 처음 화면에 이름", "fn": t247_continue_to_chapter_two},
+		{"id": "T250", "name": "실제 일정의 1장 → 2장: 1장 끝 폐점의 카드와 그다음 날의 카드 · 8일차에 문이 열림 · 9일차 열쇠 손님 · 11일차 곁 이야기 · 끝 셋 · 2장 뒤의 조용함 · 날이 이른 폐점", "fn": t250_chapter_one_to_two},
 		{"id": "T249", "name": "2장 데이터(장은 꺼진 채): 문턱 · 이야기 · 열쇠 의뢰(모자 × 코르넬리아) · 곁 의뢰(첫 피 × 베아트리체) · 조합 · 열쇠의 의뢰인 · 곁의 먼저 만남", "fn": t249_chapter_two_data},
 	]
 
@@ -312,12 +313,15 @@ func t246_real_days() -> String:
 		_expect(errs, key_days[1] >= 7 and key_days[2] >= key_days[1] + 2, "[④] 다시 온 날이 뜸(2일)보다 이르다 %s" % str(key_days))
 		_check_end(errs, declined, key_days[2], "declined", chapter.end_text_declined)
 
-	# ⑤ 끝난 다음 날: 카드는 비고 처음 화면의 장 이름도 빈 글이다(1장 뒤의 조용함 — 결정 1620)
+	# ⑤ 끝난 다음 날(2장이 있는 실제 일정 — 계획 068 v2 T1): 카드가 서고(1장의 머리 · 형편 · 2장까지의 진행, body 없음) 처음 화면에 1장 이름이 남는다. 첫머리는 다시 서지 않는다
 	var next_day := _make_day(schedule, 6, kept.reputation, Array(kept.flags))
 	_to_closing(next_day)
 	var next_card := StoryText.closing_card(next_day.flags, schedule.chapters, next_day.day_number, next_day.reputation, next_day.closing_summary())
-	_expect(errs, next_card.is_empty(), "[⑤] 끝난 다음 날 폐점에 카드가 선다 %s" % str(next_card))
-	_expect(errs, StoryText.title_name(next_day.flags, schedule.chapters) == "" and next_day.prologue_text() == "", "[⑤] 끝난 다음 날 처음 화면의 장 이름이나 첫머리가 남는다")
+	_expect(errs, str(next_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [1, chapter.title] and str(next_card.get("mood", "")) == chapter.mood_text \
+		and not next_card.has("body") and not next_card.has("prior"), "[⑤] 끝난 다음 날 폐점의 카드가 1장의 머리 · 형편뿐이 아니다 %s" % str(next_card))
+	var second := schedule.chapters[1] as StoryChapter
+	_expect(errs, str(next_card.get("progress", "")) == StoryText.PROGRESS_FMT % [next_day.reputation, second.min_reputation, 0, second.min_done], "[⑤] 카드의 진행 줄이 2장의 문턱이 아니다 %s" % str(next_card.get("progress", "")))
+	_expect(errs, StoryText.title_name(next_day.flags, schedule.chapters) == StoryText.TITLE_FMT % [1, chapter.title] and next_day.prologue_text() == "", "[⑤] 끝난 다음 날 처음 화면에 1장 이름이 없거나 첫머리가 남는다")
 
 	# ⑥ 3일차 폐점(첫날이 4라 min_day 5에 못 미친다): 조건이 다 차도 열리지 않고 진행 줄이 날만 막는다
 	var day3 := _make_day(schedule, 3, 40, _flags_with([SEEN], 9))
@@ -333,8 +337,8 @@ func t246_real_days() -> String:
 
 
 ## 끝난 폐점 하나: 장의 끝 표시와 카드의 body.
-func _check_end(errs: Array[String], day: DayState, day_number: int, end: String, want_text: String) -> void:
-	var chapter := _base_schedule.chapters[0] as StoryChapter
+func _check_end(errs: Array[String], day: DayState, day_number: int, end: String, want_text: String, chapter_at := 0) -> void:
+	var chapter := _base_schedule.chapters[chapter_at] as StoryChapter
 	var st := StoryLine.state(day.flags, chapter.id)
 	_expect(errs, str(st["state"]) == StoryLine.DONE and str(st["end"]) == end, "[④] %s: 장이 %s로 끝나지 않았다(%s)" % [end, end, str(st)])
 	_expect(errs, day.phase == DayState.Phase.CLOSING and day.day_number == day_number, "[④] %s: 폐점이 %d일차가 아니다" % [end, day_number])
@@ -347,34 +351,179 @@ func t247_continue_to_chapter_two() -> String:
 	var chapter := _real_chapter()
 	if chapter == null:
 		return "실제 일정에 장이 없다"
-	var chapter_two := Fixture.chapters({"ch2": {"min_reputation": 0, "min_done": 5, "min_day": 0, "gap_days": 0}})[1]
-	var two_list: Array[StoryChapter] = [chapter_two]
+	# 실제 장 둘 뒤에 시험용 장(id ch2 — 실제 장과 id가 다르다)을 셋째로 붙인다(068b의 3장이 올 이음을 미리 지킨다)
+	var chapter_three := Fixture.chapters({"ch2": {"min_reputation": 0, "min_done": 5, "min_day": 0, "gap_days": 0}})[1]
+	var three_list: Array[StoryChapter] = [chapter_three]
 	var built := DaySchedule.new()
 	built.days.append_array(_base_schedule.days)
 	built.loop_from = _base_schedule.loop_from
 	built.tales.append_array(_base_schedule.tales)
-	built.tales.append_array(Fixture.tales(two_list))
-	built.chapters.append(chapter)
-	built.chapters.append(chapter_two)
+	built.tales.append_array(Fixture.tales(three_list))
+	built.chapters.append_array(_base_schedule.chapters)
+	built.chapters.append(chapter_three)
 	_kept.append(built)
-	_kept.append(chapter_two)
+	_kept.append(chapter_three)
 	for end in ["kept", "declined"]:
-		# 1장이 끝난 저장: done 꼬리의 해낸 수 9, 지금까지 해낸 수 14 → 2장은 그 뒤의 5부터 센다
-		var flags_list: Array = _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, end, 9)], 14)
+		# 2장이 끝난 저장: 1장 끝의 해낸 수 9, 2장 끝의 해낸 수 14, 지금까지 19 → 셋째 장은 그 뒤의 5부터 센다
+		var flags_list: Array = _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, end, 9), StoryLine.done_flag("hearing", 9, end, 14)], 19)
 		var flags := PackedStringArray(flags_list)
-		var progress := StoryLine.progress(flags, built.chapters, 12, 30)
-		_expect(errs, not progress.is_empty() and str(progress["chapter"]) == "ch2" and int(progress["done"]) == 5 and int(progress["done_need"]) == 5, "[① %s] 2장의 진행이 1장 끝 뒤의 해낸 수부터가 아니다 %s" % [end, str(progress)])
-		_expect(errs, _make_day(built, 12, 30, flags_list).prologue_text() == "", "[② %s] 1장 뒤에 첫머리가 다시 선다" % end)
-		var opened := StoryLine.on_close(flags, built.chapters, 12, 30)
-		_expect(errs, opened.has(StoryLine.open_flag("ch2", 13, StoryLine.BASE_BRANCH)), "[③ %s] 2장의 문이 열리지 않았다 %s" % [end, str(opened)])
-		_expect(errs, StoryText.title_name(opened, built.chapters) == StoryText.TITLE_FMT % [2, chapter_two.title], "[③ %s] 처음 화면의 이름이 '이야기 2장'이 아니다 '%s'" % [end, StoryText.title_name(opened, built.chapters)])
-		# 해낸 수가 모자라면 닫혀 있다(1장 앞의 9가 2장의 몫으로 새지 않는다)
-		var short := StoryLine.on_close(PackedStringArray(_flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, end, 9)], 12)), built.chapters, 12, 30)
+		var progress := StoryLine.progress(flags, built.chapters, 14, 30)
+		_expect(errs, not progress.is_empty() and str(progress["chapter"]) == "ch2" and int(progress["done"]) == 5 and int(progress["done_need"]) == 5, "[① %s] 셋째 장의 진행이 2장 끝 뒤의 해낸 수부터가 아니다 %s" % [end, str(progress)])
+		_expect(errs, _make_day(built, 14, 30, flags_list).prologue_text() == "", "[② %s] 2장 뒤에 첫머리가 다시 선다" % end)
+		var opened := StoryLine.on_close(flags, built.chapters, 14, 30)
+		_expect(errs, opened.has(StoryLine.open_flag("ch2", 15, StoryLine.BASE_BRANCH)), "[③ %s] 셋째 장의 문이 열리지 않았다 %s" % [end, str(opened)])
+		_expect(errs, StoryText.title_name(opened, built.chapters) == StoryText.TITLE_FMT % [3, chapter_three.title], "[③ %s] 처음 화면의 이름이 '이야기 3장'이 아니다 '%s'" % [end, StoryText.title_name(opened, built.chapters)])
+		# 해낸 수가 모자라면 닫혀 있다(앞 장들의 해낸 수가 셋째 장의 몫으로 새지 않는다)
+		var short := StoryLine.on_close(PackedStringArray(_flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, end, 9), StoryLine.done_flag("hearing", 9, end, 14)], 18)), built.chapters, 14, 30)
 		var short_open := false
 		for flag in short:
 			if flag.begins_with(StoryLine.OPEN_PREFIX):
 				short_open = true
-		_expect(errs, not short_open, "[④ %s] 2장의 몫이 5에 못 미치는데 열렸다" % end)
+		_expect(errs, not short_open, "[④ %s] 셋째 장의 몫이 5에 못 미치는데 열렸다" % end)
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T250 (실제 일정의 1장 → 2장 — 계획 068)
+
+const HEARING_ID := "hearing"
+const HEARING_KEY_PATH := "res://data/commissions/story/hearing_anselmo.tres"
+const HEARING_SIDE_PATH := "res://data/commissions/story/market_silvio.tres"
+## 1장 첫날 5 · 끝의 해낸 수 9에서 2장이 열릴 때까지의 아침(평판 30 · 1장 뒤 해낸 5 = 전체 14).
+const CH1_DONE_AT := 9
+
+
+## 열쇠의 모자 판: won이면 모자(HAT)에 유효타 하나, 아니면 못 침.
+func _hat_record(won: bool) -> DuelRecord:
+	var record := DuelRecord.new()
+	if won:
+		record.add({"type": DuelRecord.ATTACK, "t": 1.0, "result": DuelTypes.AttackResult.HIT, "direction": DuelTypes.Direction.CENTER, "height": DuelTypes.Height.HIGH,
+			"part": DuelTypes.Part.HAT, "distance": DuelTypes.Distance.ENGAGE, "pressed_distance": DuelTypes.Distance.ENGAGE, "opponent_posture": 0,
+			"opponent_state": DuelTypes.OpponentState.STAGGER, "rash": false, "posture_gain": 0, "cells": 0, "dodged": false, "lunge": false})
+	record.ended = true
+	record.end_reason = DuelTypes.EndReason.CONDITION if won else DuelTypes.EndReason.TIME_UP
+	record.elapsed = 60.0
+	return record
+
+
+## 1장이 end(kept · failed · declined)로 끝나는 폐점의 하루(날짜는 5일차부터 걷는다). 못 찾으면 null.
+func _chapter_one_end_day(schedule: DaySchedule, end: String) -> DayState:
+	var day4 := _make_day(schedule, 4, 30, _flags_with([SEEN], 9))
+	_to_closing(day4)
+	var flags_list: Array = Array(day4.flags)
+	if end != "declined":
+		var blocks := (_real_key().commission.conditions[0] as HoldCondition).blocks_needed
+		var day5 := _make_day(schedule, 5, 30, flags_list)
+		_to_closing(day5, Fixture.hold_record(blocks if end == "kept" else 0, end == "kept"))
+		return day5
+	for n in range(5, 21):
+		var day := _make_day(schedule, n, 30, flags_list)
+		_to_closing(day, null, true)
+		flags_list = Array(day.flags)
+		if str(StoryLine.state(day.flags, &"sheath")["state"]) == StoryLine.DONE:
+			return day
+	return null
+
+
+func t250_chapter_one_to_two() -> String:
+	var errs: Array[String] = []
+	var first := _real_chapter()
+	if first == null or _base_schedule.chapters.size() < 2:
+		return "실제 일정에 장 둘이 없다"
+	var schedule := _base_schedule
+	var second := schedule.chapters[1] as StoryChapter
+	var key := load(TALE_DIR + "hearing_anselmo.tres") as TaleData
+	var one_end := {"kept": first.end_text_kept, "failed": first.end_text_failed, "declined": first.end_text_declined}
+	var two_end := {"kept": second.end_text_kept, "failed": second.end_text_failed, "declined": second.end_text_declined}
+
+	# ① 1장이 끝난 폐점의 카드(1장의 머리 · 형편 · 끝 글 · 2장까지의 진행, prior 없음)와 그다음 날의 카드(body 없음) · 처음 화면의 1장 이름
+	for end in ["kept", "failed", "declined"]:
+		var day := _chapter_one_end_day(schedule, end)
+		if day == null:
+			errs.append("[① %s] 1장이 끝나지 않았다" % end)
+			continue
+		var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
+		var want_progress: String = StoryText.PROGRESS_FMT % [day.reputation, second.min_reputation, 0, second.min_done]
+		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % [1, first.title] and str(card.get("mood", "")) == first.mood_text \
+			and str(card.get("body", "")) == one_end[end] and str(card.get("progress", "")) == want_progress and not card.has("prior") and not card.has("prior_head"),
+			"[① %s] 끝난 폐점의 카드가 꼴이 아니다 %s" % [end, str(card)])
+		var after := _make_day(schedule, day.day_number + 1, day.reputation, Array(day.flags))
+		_to_closing(after)
+		var after_card := StoryText.closing_card(after.flags, schedule.chapters, after.day_number, after.reputation, after.closing_summary())
+		_expect(errs, str(after_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [1, first.title] and str(after_card.get("mood", "")) == first.mood_text \
+			and not after_card.has("body") and not after_card.has("prior") and str(after_card.get("progress", "")).begins_with("다음 장까지"),
+			"[① %s] 다음 날 폐점의 카드가 꼴이 아니다 %s" % [end, str(after_card)])
+		_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == StoryText.TITLE_FMT % [1, first.title], "[① %s] 다음 날 처음 화면에 1장 이름이 없다" % end)
+
+	# ② 8일차 폐점(평판 30 · 1장 뒤 해낸 5): 2장의 문이 열리고 카드는 2장의 머리와 열림 글
+	var after_one: Array = _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, "kept", CH1_DONE_AT)], CH1_DONE_AT + 5)
+	var day8 := _make_day(schedule, 8, 30, after_one)
+	_to_closing(day8)
+	var open_flag := StoryLine.open_flag(HEARING_ID, 9, StoryLine.BASE_BRANCH)
+	_expect(errs, day8.flags.has(open_flag), "[②] 8일차 폐점에 %s가 없다 %s" % [open_flag, str(day8.flags)])
+	var open_card := StoryText.closing_card(day8.flags, schedule.chapters, day8.day_number, day8.reputation, day8.closing_summary())
+	_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [2, second.title] and str(open_card.get("body", "")) == second.open_text, "[②] 열린 폐점의 카드가 2장의 머리 · 열림 글이 아니다 %s" % str(open_card))
+	var morning: Array = Array(day8.flags)
+
+	# ③ 9일차: 줄의 머리가 열쇠 · 꼬리표 · 사연 = dialogue + base 문단
+	var day9 := _make_day(schedule, 9, 30, morning)
+	var info := day9.current_chapter_info()
+	_expect(errs, day9.data.commissions[0].resource_path == HEARING_KEY_PATH and day9.current_commission().resource_path == HEARING_KEY_PATH, "[③] 9일차 줄의 머리가 열쇠 의뢰가 아니다")
+	_expect(errs, not info.is_empty() and bool(info["is_key"]) and int(info["index"]) == 1 and StoryText.chapter_tag(1) == " · 이야기 2장", "[③] 열쇠 손님의 장 정보 · 꼬리표")
+	_expect(errs, day9.current_dialogue() == key.commission.dialogue + "\n" + _branch_paragraph(second, "base"), "[③] 사연이 dialogue + base 문단이 아니다")
+
+	# ④ 열쇠를 9일차에 정산해 장이 끝나도 11일차에 곁 이야기가 둘째 자리에 선다
+	var settled := _make_day(schedule, 9, 30, morning)
+	_to_closing(settled, _hat_record(true))
+	_expect(errs, str(StoryLine.state(settled.flags, &"hearing")["state"]) == StoryLine.DONE, "[④] 9일차 정산 뒤 2장이 끝나지 않았다")
+	var day10 := _make_day(schedule, 10, settled.reputation, Array(settled.flags))
+	_to_closing(day10)
+	var day11 := _make_day(schedule, 11, day10.reputation, Array(day10.flags))
+	_expect(errs, day11.data.commissions.size() >= 2 and day11.data.commissions[1].resource_path == HEARING_SIDE_PATH, "[④] 11일차 줄의 둘째 자리가 곁 이야기가 아니다")
+
+	# ⑤ 날을 건너뛰지 않고 걷는다: 해냄 · 못 해냄 · 끝내 돌려보냄이 각각 kept · failed · declined로 끝나고 그 폐점 카드의 body가 끝 글이다
+	for end in ["kept", "failed"]:
+		var settle_day := _make_day(schedule, 9, 30, morning)
+		_to_closing(settle_day, _hat_record(end == "kept"))
+		_check_end(errs, settle_day, 9, end, str(two_end[end]), 1)
+	var walked_flags: Array = morning
+	var walked: DayState = null
+	var key_days: Array[int] = []
+	var side_on_11 := false
+	for n in range(9, 25):
+		walked = _make_day(schedule, n, 30, walked_flags)
+		var in_line := walked.data.commissions.any(func(c: Commission) -> bool: return c.resource_path == HEARING_KEY_PATH)
+		if in_line:
+			key_days.append(n)
+		if n == 11 and walked.data.commissions.any(func(c: Commission) -> bool: return c.resource_path == HEARING_SIDE_PATH):
+			side_on_11 = true
+		_to_closing(walked, null, true)
+		walked_flags = Array(walked.flags)
+		if key_days.size() >= 3:
+			break
+		_expect(errs, str(StoryLine.state(walked.flags, &"hearing")["state"]) == StoryLine.OPEN, "[⑤] %d일차 · 돌려보냄 %d번 뒤에 장이 닫혔다" % [n, key_days.size()])
+	print("T250 keydays,%s" % str(key_days))
+	_expect(errs, key_days.size() == 3 and key_days[0] == 9, "[⑤] 열쇠가 9일차와 그 뒤 두 번 더 오지 않았다 %s" % str(key_days))
+	_expect(errs, side_on_11, "[⑤] 11일차에 곁 이야기가 서지 않았다")
+	if key_days.size() == 3:
+		_expect(errs, key_days[1] >= 11 and key_days[2] >= key_days[1] + 2, "[⑤] 다시 온 날이 뜸(2일)보다 이르다 %s" % str(key_days))
+		_check_end(errs, walked, key_days[2], "declined", second.end_text_declined, 1)
+
+	# ⑥ 2장이 끝난 다음 날: 카드가 비고 처음 화면의 이름이 빈 글(2장이 지금 마지막 장 — 068-2가 잇는다)
+	var quiet := _make_day(schedule, 10, settled.reputation, Array(settled.flags))
+	_to_closing(quiet)
+	_expect(errs, StoryText.closing_card(quiet.flags, schedule.chapters, quiet.day_number, quiet.reputation, quiet.closing_summary()).is_empty(), "[⑥] 2장이 끝난 다음 날 폐점에 카드가 선다")
+	_expect(errs, StoryText.title_name(quiet.flags, schedule.chapters) == "", "[⑥] 2장이 끝난 다음 날 처음 화면에 장 이름이 남는다")
+
+	# ⑦ 7일차 폐점(첫날 8 < 9): 다른 조건이 다 차도 열리지 않고 진행 줄이 all_but_day
+	var day7 := _make_day(schedule, 7, 40, after_one)
+	_to_closing(day7)
+	var early := false
+	for flag in day7.flags:
+		if flag.begins_with(StoryLine.OPEN_PREFIX + HEARING_ID + "."):
+			early = true
+	_expect(errs, not early, "[⑦] 7일차 폐점에 2장이 열렸다 %s" % str(day7.flags))
+	var progress := StoryLine.progress(day7.flags, schedule.chapters, 7, day7.reputation)
+	_expect(errs, not progress.is_empty() and bool(progress["all_but_day"]) and int(progress["day_need"]) == 9, "[⑦] 7일차 폐점의 진행이 all_but_day · 9일차가 아니다 %s" % str(progress))
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

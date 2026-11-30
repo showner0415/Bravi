@@ -5,7 +5,8 @@
 #
 # Runs tests/ui_shots.tscn: five shots that pair with the 025 sample (pair-*), eleven more, six pause/quit shots and two controls shots and one display shot and three practice-screen shots and three spar-commission shots and two court/noble counter shots and five pair/after counter shots and one hat duel shot and three hold/rival/dun counter shots and two hold duel shots and two washer shots (one counter, one hold duel) (63 shots; plan 056 added four counter shots and one practice-card shot, plan 057 six counter shots, plan R03 added six injury shots, plan R03c added four ward shots, plan 058c one boar-drive counter shot, plan R03d added five closing shots: result-new, shop-locked, result-done, shop-done, shop-six, plan R03b added six tale shots: counter-tale-first, closing-tale-waiting, counter-tale-return, counter-tale-putoff, counter-tale-lastday, closing-tale-full, plan R03e added one tale shot: counter-tale-once; counter-tale-putoff is now day 5 with the closing note, plan 059 added three week-2 counter shots: counter-week2-day08, counter-week2-day12, counter-week2-day14, plan 063 added five help-page shots: help-posture, help-range, help-read, help-work, help-shop) (88 shots in all).
 # Plan 065a added ten story shots (appended at the end of the list): counter-story-prologue, -resume, -key, -putoff, -side, title-story, closing-story-progress, -wait, -open, -end (98 shots in all). Plan 066 added ten real chapter-1 shots: counter-ch1-prologue, -resume, -key-long, -key-other, closing-ch1-progress, -open, -kept, -failed, -declined, title-ch1 (108 shots in all).
-# Judges the run: exit code 0, one "UI SHOTS OK 108" line, no ERROR lines, 108 "size," lines all equal to the
+# Plan 068 added eight real chapter-2 shots: counter-ch2-key, counter-ch2-side, closing-ch2-progress, -open, -kept, -failed, -declined, title-ch2 (116 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 116" line, no ERROR lines, 116 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Plan 062: the shot waits for tweens and the client's place (a "settle,<shot>,timeout" line fails the run), and two fit judgments run:
@@ -70,7 +71,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 108
+$count = 116
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -208,7 +209,8 @@ foreach ($r03d in $r03dShots) {
 
 # Plan 065a / 066: in the ten new story shots and the ten real chapter-1 shots (counter-ch1-*, closing-ch1-*, title-ch1) no worn-edge cut may touch a label or button (ProloguePanel and StoryPanel are big panels that can wear).
 $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story-key', 'counter-story-putoff', 'counter-story-side', 'title-story', 'closing-story-progress', 'closing-story-wait', 'closing-story-open', 'closing-story-end',
-	'counter-ch1-prologue', 'counter-ch1-resume', 'counter-ch1-key-long', 'counter-ch1-key-other', 'closing-ch1-progress', 'closing-ch1-open', 'closing-ch1-kept', 'closing-ch1-failed', 'closing-ch1-declined', 'title-ch1')
+	'counter-ch1-prologue', 'counter-ch1-resume', 'counter-ch1-key-long', 'counter-ch1-key-other', 'closing-ch1-progress', 'closing-ch1-open', 'closing-ch1-kept', 'closing-ch1-failed', 'closing-ch1-declined', 'title-ch1',
+	'counter-ch2-key', 'counter-ch2-side', 'closing-ch2-progress', 'closing-ch2-open', 'closing-ch2-kept', 'closing-ch2-failed', 'closing-ch2-declined', 'title-ch2')
 foreach ($storyShot in $storyShots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$storyShot," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$storyShot lines $($hit.Count), not 1"; continue }
@@ -276,6 +278,8 @@ if (-not $Resolution) {
 		'counter-ch1-prologue' = 'prologue'; 'counter-ch1-resume' = 'prologue'
 		'closing-ch1-progress' = 'closing'; 'closing-ch1-open' = 'closing'; 'closing-ch1-kept' = 'closing'; 'closing-ch1-failed' = 'closing'; 'closing-ch1-declined' = 'closing'
 		'title-ch1' = 'title'
+		'closing-ch2-progress' = 'closing'; 'closing-ch2-open' = 'closing'; 'closing-ch2-kept' = 'closing'; 'closing-ch2-failed' = 'closing'; 'closing-ch2-declined' = 'closing'
+		'title-ch2' = 'title'
 	}
 	if ($storyFit.Count -ne $storyKinds.Count) { $reasons += "storyfit lines $($storyFit.Count), not $($storyKinds.Count)" }
 	foreach ($storyShot in ($storyKinds.Keys | Sort-Object)) {

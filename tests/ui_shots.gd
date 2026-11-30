@@ -128,6 +128,11 @@ func _ready() -> void:
 		["closing-ch1-progress", _closing_ch1_progress], ["closing-ch1-open", _closing_ch1_open],
 		["closing-ch1-kept", _closing_ch1_kept], ["closing-ch1-failed", _closing_ch1_failed], ["closing-ch1-declined", _closing_ch1_declined],
 		["title-ch1", _title_ch1],
+		# 계획 068: 실제 2장(hearing)의 열(결정 1731). 1장이 끝난 뒤의 폐점 · 열림 · 끝 셋 · 처음 화면 · 열쇠와 곁 손님의 카운터.
+		["counter-ch2-key", _counter_ch2_key], ["counter-ch2-side", _counter_ch2_side],
+		["closing-ch2-progress", _closing_ch2_progress], ["closing-ch2-open", _closing_ch2_open],
+		["closing-ch2-kept", _closing_ch2_kept], ["closing-ch2-failed", _closing_ch2_failed], ["closing-ch2-declined", _closing_ch2_declined],
+		["title-ch2", _title_ch2],
 	]
 	_next()
 
@@ -1520,6 +1525,113 @@ func _title_ch1() -> String:
 	return "처음 화면: 1장이 열린 저장 — 저장 정보 줄 끝 '%s'" % StoryText.title_name(day.flags, day.schedule.chapters)
 
 
+# ---------------------------------------------------------------- 실제 2장(hearing)의 열(계획 068 결정 1731)
+
+const CH2_ID := "hearing"
+const CH2_FIRST_DAY := 9
+## 1장이 5일차에 해냄으로 끝났고 그때 해낸 수가 9 — 2장은 그 뒤의 해낸 수부터 센다.
+const CH1_DONE_AT := 9
+
+
+func _ch2_chapter() -> StoryChapter:
+	return _ch1_schedule().chapters[1]
+
+
+func _ch2_tale(tale_id: StringName) -> TaleData:
+	for entry in _ch1_schedule().tales:
+		var tale := entry as TaleData
+		if tale != null and tale.id == tale_id:
+			return tale
+	return null
+
+
+func _ch2_prior_flags() -> Array:
+	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), STORY_SEEN]
+
+
+## 2장의 첫날(9일차) 아침: 문이 열렸고(갈래 base) 1장 뒤 해낸 수가 5.
+func _ch2_key_day(extra: Array = []) -> DayState:
+	var flags_list: Array = _ch2_prior_flags()
+	flags_list.append(StoryLine.open_flag(CH2_ID, CH2_FIRST_DAY, StoryLine.BASE_BRANCH))
+	flags_list.append_array(extra)
+	return _ch1_day(CH2_FIRST_DAY, 40, _story_flags(flags_list, CH1_DONE_AT + 5))
+
+
+## 열쇠의 모자 판: won이면 모자에 유효타 하나.
+func _ch2_hat_record(won: bool) -> DuelRecord:
+	var record := DuelRecord.new()
+	if won:
+		record.add({"type": DuelRecord.ATTACK, "t": 10.0, "result": DT.AttackResult.HIT, "part": DT.Part.HAT, "lunge": false})
+	record.ended = true
+	record.end_reason = DT.EndReason.CONDITION if won else DT.EndReason.TIME_UP
+	record.elapsed = 40.0
+	return record
+
+
+func _ch2_closing_end(day: DayState, key_record: DuelRecord, decline_key: bool) -> String:
+	_story_to_closing(day, 3, key_record, decline_key)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 2장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return str(ended)
+
+
+func _counter_ch2_key() -> String:
+	var day := _ch2_key_day()
+	_story_go(day, _ch2_tale(&"hearing_anselmo").commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 안셀모 · 이야기 2장 — 9일차 열쇠 손님, 사연 %d자" % day.current_dialogue().length()
+
+
+func _counter_ch2_side() -> String:
+	var flags_list: Array = _ch2_prior_flags()
+	flags_list.append(StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH1_DONE_AT + 6))
+	var day := _ch1_day(11, 40, _story_flags(flags_list, CH1_DONE_AT + 6))
+	_story_go(day, _ch2_tale(&"market_silvio").commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 실비오 — 11일차 곁 손님(열쇠를 9일차에 해낸 뒤)"
+
+
+func _closing_ch2_progress() -> String:
+	var day := _ch1_day(6, 40, _story_flags(_ch2_prior_flags(), CH1_DONE_AT))
+	_story_to_closing(day, 3)
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점: 1장이 끝난 다음 날(6일차) — 1장의 머리 · 형편 · 2장까지의 진행 줄"
+
+
+func _closing_ch2_open() -> String:
+	var day := _ch1_day(8, 40, _story_flags(_ch2_prior_flags(), CH1_DONE_AT + 5))
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened != CH2_ID:
+		push_error("ui_shots: closing-ch2-open이 2장이 열린 폐점이 아니다 (열림 '%s')" % opened)
+	return "폐점: 8일차 — 2장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch2_kept() -> String:
+	return "폐점: 2장이 해냄으로 끝난 날 (끝 %s)" % _ch2_closing_end(_ch2_key_day(), _ch2_hat_record(true), false)
+
+
+func _closing_ch2_failed() -> String:
+	return "폐점: 2장이 못 해냄으로 끝난 날 (끝 %s)" % _ch2_closing_end(_ch2_key_day(), _ch2_hat_record(false), false)
+
+
+func _closing_ch2_declined() -> String:
+	var day := _ch2_key_day(["%s%s.%d.2" % [TaleLine.LATER_PREFIX, "hearing_anselmo", CH2_FIRST_DAY]])
+	return "폐점: 2장이 돌려보냄(셋째)으로 끝난 날 (끝 %s)" % _ch2_closing_end(day, null, true)
+
+
+func _title_ch2() -> String:
+	var day := _ch2_key_day()
+	_node = (load(Session.TITLE_PATH) as PackedScene).instantiate()
+	_node.set_meta("wear_screen", true)
+	_node.set("saved", day)
+	add_child(_node)
+	return "처음 화면: 2장이 열린 저장 — 저장 정보 줄 끝 '%s'" % StoryText.title_name(day.flags, day.schedule.chapters)
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -1574,7 +1686,7 @@ func _story_lines(shot: String) -> void:
 		var box := panel.get_global_rect()
 		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
 				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right])
-	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-"):
+	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
 		if story == null or book == null:
@@ -1582,7 +1694,7 @@ func _story_lines(shot: String) -> void:
 			return
 		var box := story.get_global_rect()
 		print("storyfit,%s,closing,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), ceili(box.end.x), ceili(box.end.y), _labels_bottom(story), ceili(book.get_global_rect().end.x), _labels_right(story)])
-	elif shot == "title-story" or shot == "title-ch1":
+	elif shot == "title-story" or shot == "title-ch1" or shot == "title-ch2":
 		var info := _node.find_child("SaveInfo", true, false) as Label
 		var new_game := _node.find_child("NewGame", true, false) as Control
 		if info == null or new_game == null:

@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File tests/verify.ps1 -Only tests,smoke
 #   powershell -ExecutionPolicy Bypass -File tests/verify.ps1 -Shots "$env:TEMP\bravi-shots" -Stats
 #
-# Imports once, then runs the steps with -SkipImport: tests, smoke, opponent (shots), ui (shots), pattern (shots).
+# Imports once, then runs the steps with -SkipImport: tests, smoke, opponent (shots), ui (shots), pattern (shots), counter (shots), storygold (the score-hand line golden of the story walk, plan 068).
 # -Stats adds the headless duel statistics (tests/run_duel_stats.ps1 with its defaults; run that script for other settings). It also adds the part-reach table (tests/run_part_reach.ps1 defaults; its "reach," lines are printed).
 # -Shots <dir>: the three shot steps open a window and save PNGs under <dir>\opponent, <dir>\ui, <dir>\pattern.
 # Prints one line per step, and only for a failed step its ERROR / FAIL lines. Full output goes to <log dir>\<step>.log.
@@ -47,7 +47,7 @@ if (-not $LogDir) { $LogDir = Join-Path $env:TEMP ("bravi-verify\" + (Get-Date -
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 Write-Output "logs: $LogDir"
 
-$steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter')
+$steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold')
 if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers') }
 if ($Only) { $steps = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 
@@ -70,7 +70,7 @@ Write-Output 'import: OK'
 $scripts = @{
 	tests = 'run_tests.ps1'; smoke = 'run_smoke.ps1'; opponent = 'run_opponent_shots.ps1'
 	ui = 'run_ui_shots.ps1'; pattern = 'run_pattern_shots.ps1'; feel = 'run_feel_shots.ps1'; stats = 'run_duel_stats.ps1'
-	reach = 'run_part_reach.ps1'; counter = 'run_part_counter_shots.ps1'; partstats = 'run_duel_stats.ps1'
+	reach = 'run_part_reach.ps1'; counter = 'run_part_counter_shots.ps1'; partstats = 'run_duel_stats.ps1'; storygold = 'run_story_walk.ps1'
 	tierwrong = 'run_duel_stats.ps1'; tierclean = 'run_duel_stats.ps1'
 	spar = 'run_duel_stats.ps1'; sparwrong = 'run_duel_stats.ps1'; sparparry = 'run_duel_stats.ps1'
 	court = 'run_duel_stats.ps1'; courtwrong = 'run_duel_stats.ps1'; courtnaive = 'run_duel_stats.ps1'; noble = 'run_duel_stats.ps1'; noblewrong = 'run_duel_stats.ps1'
@@ -83,6 +83,8 @@ $scripts = @{
 	hearing = 'run_duel_stats.ps1'; hearingwrong = 'run_duel_stats.ps1'; hearingblind = 'run_duel_stats.ps1'; hearingnaive = 'run_duel_stats.ps1'; hearingtiers = 'run_duel_stats.ps1'; market = 'run_duel_stats.ps1'; marketbite = 'run_duel_stats.ps1'; markettiers = 'run_duel_stats.ps1'
 }
 $extra = @{
+	# Plan 068 decision 1730: the score-hand golden. The hand "always" walks the real schedule 42 days and its lines are compared with tests/golden/story_walk_42.txt (rewrite it with run_story_walk.ps1 -Mode base -Hands always -WriteGolden whenever a chapter is added).
+	storygold = @('-Mode', 'base', '-Hands', 'always', '-CheckGolden')
 	# Small tier set (plan 040 decision 593): every opponent's last tier; a bot that misjudges heights and one that does not.
 	tierwrong = @('-Tier', 'last', '-Opening', '3', '-Nine', '-Miss', '0.1')
 	tierclean = @('-Tier', 'last', '-Opening', '3', '-Nine')
@@ -191,6 +193,7 @@ foreach ($step in $steps) {
 	if (@('partstats', 'tierwrong', 'tierclean') -contains $step) { $out | Where-Object { $_ -match '^stat,' } | ForEach-Object { Write-Output "  $_" } }
 	# The spar and court/noble steps print the "score," lines too ("parts," only exists for a target-part commission).
 	if (@('spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts|hold|meet),' } | ForEach-Object { Write-Output "  $_" } }
+	if ($step -eq 'storygold') { $out | Where-Object { $_ -match '^story golden' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'reach') { $out | Where-Object { $_ -match '^reach,' } | ForEach-Object { Write-Output "  $_" } }
 }
 

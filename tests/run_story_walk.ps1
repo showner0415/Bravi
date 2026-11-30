@@ -5,13 +5,16 @@
 #
 #   ... -Mode base -NoStory -WriteGolden                               # real schedule WITHOUT its chapters: writes tests/golden/tale_walk_42_nostory.txt
 #   ... -Mode base -NoStory -Hands calm,hurt,decline                   # same walk, compared with tale_walk_42_nostory.txt ("nostory golden SAME|DIFF")
-#   ... -Mode base -Hands declinekey                                   # real schedule: score hands also write walkchap/band lines once chapters are on
+#   ... -Mode base -Hands always -WriteGolden                          # the one score hand that writes a golden: tests/golden/story_walk_42.txt (walk lines + digest lines)
+#   ... -Mode base -Hands always -CheckGolden                          # compares that hand's lines with story_walk_42.txt ("story golden SAME|DIFF"; verify.ps1 step storygold)
+#   ... -Mode base -Hands declinekey                                  # real schedule: score hands also write walkchap/band lines once chapters are on
 #   ... -Mode frame -Hands always,half,halfb,fail,failhurt,declinekey   # real schedule + 5 test chapters: also "walkchap," "band," lines and chapter columns
 #   ... -Mode only5 -Hands ch5lose,ch5losedecline,ch5worst              # real schedule + chapter 5 alone (opens on day 2)
 #
 # Walks the real schedule day by day (no duels; the hand decides the result). Record hands and score hands never run in one process:
 # mixing them (or -WriteGolden with a score hand) ends with "RESULT: FAIL (record and score hands in one run)".
-# -WriteGolden does not install any score hand. Judges the run: exit code 0, one "STORY WALK OK" line, no ERROR lines.
+# -WriteGolden without hands writes the record hands' golden and installs no score hand; with -Hands always (and -Mode base, 42 days, no -NoStory) it writes story_walk_42.txt.
+# Any other score hand with -WriteGolden, and -CheckGolden with any other hand / mode / -NoStory / -WriteGolden, ends with "RESULT: FAIL". Judges the run: exit code 0, one "STORY WALK OK" line, no ERROR lines.
 param(
 	[ValidateSet('base', 'frame', 'only5')]
 	[string]$Mode = 'base',
@@ -19,6 +22,7 @@ param(
 	[int]$Days = 42,
 	[switch]$WriteGolden,
 	[switch]$NoStory,
+	[switch]$CheckGolden,
 	[switch]$SkipImport,
 	[string]$Godot
 )
@@ -49,9 +53,10 @@ $userArgs = "--mode=$Mode --days=$Days"
 if ($Hands) { $userArgs += " --hands=$Hands" }
 if ($WriteGolden) { $userArgs += " --write-golden" }
 if ($NoStory) { $userArgs += " --no-story" }
+if ($CheckGolden) { $userArgs += " --check-golden" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|firstseen|digest|INFO),|^STORY WALK|^nostory golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })

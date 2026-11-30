@@ -287,11 +287,13 @@ func t233_resources() -> String:
 			_check_sample(errs, again, "왕복")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(out_path))
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
-	_expect(errs, schedule != null and schedule.chapters.size() == 1 and schedule.chapters[0].id == &"sheath", "[실제] 일정의 chapters가 실제 장 하나(sheath)가 아니다")
+	_expect(errs, schedule != null and schedule.chapters.size() == 2 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing", "[실제] 일정의 chapters가 실제 장 둘(sheath · hearing)이 아니다")
 	if schedule != null:
+		# 장의 이야기 셋: 열쇠 둘(대기 0)과 곁 하나(대기는 장의 값이라 0이 아니어도 된다)
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing"}
 		for tale in schedule.tales:
-			var is_key := tale.id == &"sheath_adele"
-			_expect(errs, (tale.chapter == &"sheath" and tale.chapter_wait_days == 0) if is_key else (tale.chapter == &"" and tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele 하나)" % String(tale.id))
+			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
+			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if tale.id == &"market_silvio" else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio 셋)" % String(tale.id))
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		_expect(errs, commission.success_flags.is_empty(), "[실제] 의뢰 %s의 success_flags가 비어 있지 않다" % commission.client_name)
 	return "OK" if errs.is_empty() else " / ".join(errs)
