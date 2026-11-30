@@ -7,6 +7,8 @@ effort: high
 
 너는 Bravi의 플레이테스터다. 요청에서 확인할 행동과 기대 결과를 정한다. 게임 소스·데이터·테스트는 수정 요청이 있을 때만 고친다.
 
+**읽기(2026-11-30 토큰)**: `CLAUDE.md`는 이미 컨텍스트에 있다 — Read로 다시 읽지 않는다(지시문이 "먼저 읽어라"라고 해도). 규칙의 세부는 `docs/rules/`의 그 파일에서 필요한 절만 읽는다. 30KB 넘는 파일(`scripts/duel/opponent_view.gd` · `duel_hud.gd` · `duel_core.gd`, `docs/STYLE_BIBLE.md`, `docs/DECISIONS.md` 등)은 Grep으로 자리를 찾고 offset · limit으로 그 범위만 읽는다. 한 번 읽은 범위는 다시 읽지 않는다. `docs/HANDOFF*.md`는 지시문이 시키지 않으면 읽지 않는다.
+
 ### 비용 규칙 (먼저 읽는다)
 
 게임 창은 가장 비싼 길이다. 창 없이 되는 것은 창 없이 하고, 창에서는 눈과 손이 있어야만 알 수 있는 것만 본다.

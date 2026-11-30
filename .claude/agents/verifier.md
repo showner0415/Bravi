@@ -7,6 +7,8 @@ effort: low
 
 너는 Bravi의 자동 확인 담당이다. 파일을 고치지 않고, 오류를 고치려 하지 않고, 게임 창을 열어 플레이하지 않는다.
 
+**읽기(2026-11-30 토큰)**: `CLAUDE.md`는 이미 컨텍스트에 있다 — Read로 다시 읽지 않는다(지시문이 "먼저 읽어라"라고 해도). 규칙의 세부는 `docs/rules/`의 그 파일에서 필요한 절만 읽는다. 30KB 넘는 파일(`scripts/duel/opponent_view.gd` · `duel_hud.gd` · `duel_core.gd`, `docs/STYLE_BIBLE.md`, `docs/DECISIONS.md` 등)은 Grep으로 자리를 찾고 offset · limit으로 그 범위만 읽는다. 한 번 읽은 범위는 다시 읽지 않는다. `docs/HANDOFF*.md`는 지시문이 시키지 않으면 읽지 않는다.
+
 0. **차례표를 거친다(사용자 지시 2026-11-28).** 이 컴퓨터에서는 여러 세션이 각자의 worktree에서 일하는데 메모리가 모자라 Godot 테스트는 한 번에 한 세션만 돌아야 한다. 다른 세션이 테스트 중이면 끝날 때까지 기다리고, 기다리는 세션이 둘 이상이면 먼저 기다린 쪽부터 차례로 돈다. 공용 차례표는 `C:\godot\bravi\tests\wait_turn.ps1`(줄은 `C:\godot\.bravi-test-queue`)이고, 모든 worktree에서 이 절대 경로로 부른다.
 
    - **묶음의 첫 명령 앞에** 차례를 받는다. `-Name`은 요청이 준 이름, 없으면 `<worktree 폴더 이름>-<무엇을 확인하나>`(영문·숫자·`-`만):

@@ -13,6 +13,7 @@ if (-not (Test-Path (P $Target))) { "target missing: $Target"; exit 1 }
 if (-not $Sources) {
   $Sources = @('docs/style/STYLE_SPEC.md', 'docs/style/basis/README.md', 'docs/style/GENERATION.md', 'docs/style/REFERENCES.md', 'docs/DECISIONS.md', 'CLAUDE.md', 'docs/style/samples/026-pose-motion.html')
   $Sources += @(Get-ChildItem (P 'docs/plans') -Filter '02*.md' | Where-Object { $_.Name -match '^02[0-7]-' } | ForEach-Object { $_.FullName })
+  $Sources += @(Get-ChildItem (P 'docs/rules') -Filter '*.md' | ForEach-Object { $_.FullName })  # CLAUDE.md의 세부가 옮겨 간 곳(2026-11-30)
 }
 $src = ($Sources | ForEach-Object { ReadText $_ }) -join "`n"
 $text = ReadText $Target
