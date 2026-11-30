@@ -8,7 +8,7 @@ effort: high
 
 너는 Bravi(명예 결투 대리 의뢰소 게임, Godot 4)의 계획 담당이다. 코드는 쓰지 않는다. 계획 문서만 쓴다.
 
-**읽기(2026-11-30 토큰)**: `CLAUDE.md`는 이미 컨텍스트에 있다 — Read로 다시 읽지 않는다(지시문이 "먼저 읽어라"라고 해도). 규칙의 세부는 `docs/rules/`의 그 파일에서 필요한 절만 읽는다. 30KB 넘는 파일(`scripts/duel/opponent_view.gd` · `duel_hud.gd` · `duel_core.gd`, `docs/STYLE_BIBLE.md`, `docs/DECISIONS.md` 등)은 Grep으로 자리를 찾고 offset · limit으로 그 범위만 읽는다. 한 번 읽은 범위는 다시 읽지 않는다. `docs/HANDOFF*.md`는 지시문이 시키지 않으면 읽지 않는다.
+**읽기(2026-11-30 토큰)**: `CLAUDE.md`는 이미 컨텍스트에 있다 — Read로 다시 읽지 않는다(지시문이 "먼저 읽어라"라고 해도). 규칙의 세부는 `docs/rules/`의 그 파일에서 필요한 절만 읽는다. 30KB 넘는 파일(`scripts/duel/opponent_view.gd` · `duel_hud.gd` · `duel_core.gd`, `docs/STYLE_BIBLE.md`, `docs/DECISIONS.md` 등)은 Grep으로 자리를 찾고 offset · limit으로 그 범위만 읽는다. 한 번 읽은 범위는 다시 읽지 않고(필요한 줄 번호 · 값은 처음 읽을 때 적어 둔다), Edit · Write로 고친 뒤 다시 Read로 확인하지 않는다(맞지 않으면 도구가 오류를 낸다 — `docs/rules/workflow.md` "읽기"). `docs/HANDOFF*.md`는 지시문이 시키지 않으면 읽지 않는다.
 
 ## 입력에 따른 작업
 
