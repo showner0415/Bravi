@@ -755,6 +755,10 @@ func t346_grazed_count() -> String:
 ## strike_of가 있으면 그 공격의 타격 판정까지 더 돌린다(결과를 보려고).
 func _graze_run(opp: OpponentData, aim_height: int, tells_wanted: int, guard_fn: Variant = null, strike_of: AttackData = null, max_time := 60.0) -> Dictionary:
 	opp.opening_chance = 1.0
+	# 바르톨로의 찌르기는 막혀도 빈틈이 0이라 받아칠 틈이 없다 — 빈틈이 있는 단발로 갈아 끼운다.
+	var gap_attack := _react("베기", 0.75, 0.8)
+	var only: Array[AttackData] = [gap_attack]
+	opp.attacks = only
 	var core: DuelCore = _h._make_core(opp, 1, [], false, _h._weapon(60.0, 9.0, 0.45))
 	var aim := [DT.Direction.CENTER, aim_height]
 	var cfg := {"counter_fn": func(ev: Dictionary) -> Variant: return aim if float(ev["recovery"]) > 0.0 else null}
