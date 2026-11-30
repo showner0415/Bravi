@@ -875,9 +875,12 @@ func _counter_boar_drive() -> String:
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.
+## 첫머리의 글 판을 본 차림(story.prologue)이다 — 장이 켜져도 기존 카운터 · 폐점 장이 글 판 없이 그대로 찍힌다(계획 066 1630). 장이 꺼진 동안은 아무것도 바꾸지 않는다.
 func _real_first_day() -> DayState:
-	return DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH),
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH),
 		load(Session.SCHEDULE_PATH), load(Session.REPUTATION_PATH))
+	day.flags.append(STORY_SEEN)
+	return day
 
 
 func _five_for_injury() -> Array[Commission]:
@@ -956,7 +959,7 @@ func _closing_shop_ward() -> String:
 func _ward_morning(seed_value: int) -> DayState:
 	var day := _real_first_day()
 	day.restore({"version": DayState.SAVE_VERSION, "day": 2, "money": 999, "owned": ["injury_ward"],
-		"reputation": 20, "dice_seed": seed_value, "flags": ["event.injury_duel_lost"]})
+		"reputation": 20, "dice_seed": seed_value, "flags": ["event.injury_duel_lost", STORY_SEEN]})
 	return day
 
 
@@ -1004,7 +1007,7 @@ func _real_closing(lost_first: bool, owned_ids: Array = [], day_number := 1) -> 
 	var day := _real_first_day()
 	if day_number > 1 or not owned_ids.is_empty():
 		day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 999, "owned": owned_ids,
-			"reputation": 20, "dice_seed": 7, "flags": ["event.injury_duel_lost"] if not owned_ids.is_empty() else []})
+			"reputation": 20, "dice_seed": 7, "flags": ["event.injury_duel_lost", STORY_SEEN] if not owned_ids.is_empty() else [STORY_SEEN]})
 	var first := true
 	var guard := 0
 	while day.phase != DayState.Phase.CLOSING and guard < 30:
@@ -1087,7 +1090,7 @@ const TALE_FLAGS_5 := ["tale_later.first_blood_poor.5", "sparred_master"]
 func _tale_morning(day_number: int, flags_value: Array) -> DayState:
 	var day := _real_first_day()
 	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 999, "owned": [],
-		"reputation": 20, "dice_seed": 7, "flags": flags_value})
+		"reputation": 20, "dice_seed": 7, "flags": flags_value + [STORY_SEEN]})
 	return day
 
 
@@ -1385,8 +1388,29 @@ func _text_bottom(control: Control) -> int:
 	return ceili(bottom)
 
 
-## storyfit 줄(계획 065a 결정 1607, 판정은 러너). 글 판: storyfit,<장>,prologue,<판 왼끝>,<위>,<오른끝>,<바닥>,<글 바닥>,<버튼 위>,<칼집과 겹친 넓이>,<간판 바닥(없으면 0)>.
-## 폐점: storyfit,<장>,closing,<StoryPanel 왼끝>,<오른끝>,<바닥>,<글 바닥>,<BookPanel 오른끝>. 처음 화면: storyfit,title-story,title,<SaveInfo 글 폭>,<글 바닥>,<NewGame 위>.
+## 글의 실제 오른끝 x: Label은 줄바꿈한 글의 가장 넓은 줄(안 끊기는 낱말이 상자를 넘으면 그만큼), 그 밖은 상자의 오른끝(계획 066 1630 · BACKLOG 065a-3).
+func _text_right(control: Control) -> int:
+	var rect := control.get_global_rect()
+	var right := rect.end.x
+	if control is Label:
+		var label := control as Label
+		var font: Font = label.get_theme_font("font")
+		var wrap_width := rect.size.x if label.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
+		right = rect.position.x + font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, wrap_width, label.get_theme_font_size("font_size")).x
+	return ceili(right)
+
+
+## 보이는 Label 글 오른끝의 최대(root 아래 전부).
+func _labels_right(root: Node) -> int:
+	var right := 0
+	for label in root.find_children("*", "Label", true, false):
+		if (label as Label).is_visible_in_tree() and (label as Label).text != "":
+			right = maxi(right, _text_right(label as Label))
+	return right
+
+
+## storyfit 줄(계획 065a 결정 1607, 판정은 러너). 글 판: storyfit,<장>,prologue,<판 왼끝>,<위>,<오른끝>,<바닥>,<글 바닥>,<버튼 위>,<칼집과 겹친 넓이>,<간판 바닥(없으면 0)>,<글 오른끝>.
+## 폐점: storyfit,<장>,closing,<StoryPanel 왼끝>,<오른끝>,<바닥>,<글 바닥>,<BookPanel 오른끝>,<글 오른끝>. 처음 화면: storyfit,title-story,title,<SaveInfo 글 폭>,<글 바닥>,<NewGame 위>.
 func _story_lines(shot: String) -> void:
 	if shot == "counter-story-prologue" or shot == "counter-story-resume":
 		var panel := _node.find_child("ProloguePanel", true, false) as Control
@@ -1400,12 +1424,14 @@ func _story_lines(shot: String) -> void:
 		var text_bottom := _text_bottom(text)
 		var overlap := int(slot.get_global_rect().intersection(Rect2(text.get_global_rect().position, Vector2(text.size.x, text_bottom - text.get_global_rect().position.y))).get_area())
 		var sign_bottom := 0
+		var text_right := _text_right(text)
 		if sign_label != null:
+			text_right = maxi(text_right, _text_right(sign_label))
 			sign_bottom = _text_bottom(sign_label)
 			overlap += int(slot.get_global_rect().intersection(Rect2(sign_label.get_global_rect().position, Vector2(sign_label.size.x, sign_bottom - sign_label.get_global_rect().position.y))).get_area())
 		var box := panel.get_global_rect()
-		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
-				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom])
+		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
+				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right])
 	elif shot.begins_with("closing-story-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
@@ -1413,7 +1439,7 @@ func _story_lines(shot: String) -> void:
 			print("storyfit,%s,missing" % shot)
 			return
 		var box := story.get_global_rect()
-		print("storyfit,%s,closing,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), ceili(box.end.x), ceili(box.end.y), _labels_bottom(story), ceili(book.get_global_rect().end.x)])
+		print("storyfit,%s,closing,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), ceili(box.end.x), ceili(box.end.y), _labels_bottom(story), ceili(book.get_global_rect().end.x), _labels_right(story)])
 	elif shot == "title-story":
 		var info := _node.find_child("SaveInfo", true, false) as Label
 		var new_game := _node.find_child("NewGame", true, false) as Control

@@ -265,8 +265,8 @@ if (-not $Resolution) {
 	}
 	$counterFitNote = "counterfit $($counterFit.Count) lines, narrowest gap $(if ($gaps.Count -gt 0) { ($gaps | Measure-Object -Minimum).Minimum } else { 'none' })"
 
-	# Plan 065a: seven storyfit lines. prologue: storyfit,<shot>,prologue,<panel left>,<top>,<right>,<bottom>,<text bottom>,<go button top>,<scabbard overlap area>,<sign bottom>.
-	# closing: storyfit,<shot>,closing,<StoryPanel left>,<right>,<bottom>,<text bottom>,<BookPanel right>. title: storyfit,title-story,title,<SaveInfo text width>,<text bottom>,<NewGame top>.
+	# Plan 065a / 066: seven storyfit lines. prologue: storyfit,<shot>,prologue,<panel left>,<top>,<right>,<bottom>,<text bottom>,<go button top>,<scabbard overlap area>,<sign bottom>,<text right>.
+	# closing: storyfit,<shot>,closing,<StoryPanel left>,<right>,<bottom>,<text bottom>,<BookPanel right>,<text right>. title: storyfit,title-story,title,<SaveInfo text width>,<text bottom>,<NewGame top>.
 	$storyFit = @($out | Where-Object { $_ -match '^storyfit,' })
 	$storyKinds = @{
 		'counter-story-prologue' = 'prologue'; 'counter-story-resume' = 'prologue'
@@ -280,17 +280,19 @@ if (-not $Resolution) {
 		if ($storyLine.Count -ne 1) { $reasons += "storyfit,$storyShot lines $($storyLine.Count), not 1"; continue }
 		if ($knownFit -contains "${storyShot}:storyfit") { continue }
 		$sp = $storyLine[0] -split ','
-		$need = @{ prologue = 11; closing = 8; title = 6 }[$kind]
+		$need = @{ prologue = 12; closing = 9; title = 6 }[$kind]
 		if ($sp[2] -ne $kind -or $sp.Count -lt $need) { $reasons += "storyfit $storyShot unreadable ($($storyLine[0]))"; continue }
 		if ($kind -eq 'prologue') {
 			if ([int]$sp[3] -lt 0 -or [int]$sp[4] -lt 0 -or [int]$sp[5] -gt 1280 -or [int]$sp[6] -gt 720) { $reasons += "storyfit $storyShot panel $($sp[3]),$($sp[4])-$($sp[5]),$($sp[6]) outside 1280x720" }
 			if ([int]$sp[7] -gt [int]$sp[8] - 8) { $reasons += "storyfit $storyShot text bottom $($sp[7]) > button top $($sp[8]) - 8" }
 			if ([int]$sp[9] -gt 0) { $reasons += "storyfit $storyShot text overlaps the scabbard slot (area $($sp[9]))" }
+			if ([int]$sp[11] -gt [int]$sp[5] - 8) { $reasons += "storyfit $storyShot text right $($sp[11]) > panel right $($sp[5]) - 8" }
 		} elseif ($kind -eq 'closing') {
 			if ([int]$sp[6] -gt [int]$sp[5]) { $reasons += "storyfit $storyShot text bottom $($sp[6]) > panel bottom $($sp[5])" }
 			if ([int]$sp[5] -gt 584) { $reasons += "storyfit $storyShot panel bottom $($sp[5]) (limit 584)" }
 			if ([int]$sp[4] -gt 1248) { $reasons += "storyfit $storyShot panel right $($sp[4]) (limit 1248)" }
 			if ([int]$sp[7] -ge [int]$sp[3]) { $reasons += "storyfit $storyShot BookPanel right $($sp[7]) >= StoryPanel left $($sp[3])" }
+			if ([int]$sp[8] -gt [int]$sp[4] - 8) { $reasons += "storyfit $storyShot text right $($sp[8]) > panel right $($sp[4]) - 8" }
 		} else {
 			if ([int]$sp[3] -gt 1216) { $reasons += "storyfit $storyShot text width $($sp[3]) (limit 1216)" }
 			if ([int]$sp[4] -gt [int]$sp[5]) { $reasons += "storyfit $storyShot text bottom $($sp[4]) > NewGame top $($sp[5])" }

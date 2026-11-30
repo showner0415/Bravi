@@ -317,10 +317,23 @@ class Driver extends Node:
 			return "<없음>"
 		return FileAccess.get_file_as_string(path)
 
+	## 카운터에 첫머리의 글 판(ProloguePanel)이 서 있으면 "문을 연다"를 눌러 사라짐을 본다. 없으면(장이 꺼진 동안) 아무것도 하지 않는다(계획 066 1631).
+	func _dismiss_prologue(scene: Node) -> bool:
+		var go := scene.find_child("PrologueGo", true, false) as Button
+		if go == null:
+			return true
+		go.pressed.emit()
+		if scene.find_child("PrologueOverlay", true, false) != null:
+			_fail("첫머리의 글 판이 '문을 연다' 뒤에도 남아 있음")
+			return false
+		return true
+
 	## 한 번에 끝나는 화면.
 	func _drive_once(scene: Node) -> void:
 		var session := _session()
 		var day := _day()
+		if scene.scene_file_path == COUNTER and not _dismiss_prologue(scene):
+			return
 		match _step["kind"]:
 			&"title_open":
 				if scene.find_child("Continue", true, false) != null:
