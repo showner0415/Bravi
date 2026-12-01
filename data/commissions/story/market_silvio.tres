@@ -16,8 +16,8 @@ client_name = "향신료 상인 실비오"
 dialogue = "향신료 상인 실비오입니다. 모자 가게 베아트리체가 제 사프란 물감에 모자 띠가 바랬다며 장터 한복판에서 옛 조례를 읊었습니다. 끝을 보자는 겁니다. 그러더니 공청 소문이 돌자 첫 피면 되겠다고 슬쩍 물러서더군요. 그 첫 피, 대신 받아 주십시오. 얼굴은 두시고요. 소매를 두 번 스치면 챙 베기로 위를 두 번 벱니다.
 그 여자는 위로 찌르고 아래로 벱니다. 칼끝만 흔들고 오지 않는 시늉이 끼니, 속지 말고 정말 오는 칼만 받으십시오."
 opponent = ExtResource("4_opponent")
-opponent_posture_max = 0
-opponent_recover_posture = 0
+opponent_posture_max = 7
+opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
