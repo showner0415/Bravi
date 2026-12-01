@@ -1590,15 +1590,16 @@ func t355_data() -> String:
 		_expect(errs, r.tell_hint == row[5] and h.description != "", "① %s: 귀띔 · 설명이 다름" % label)
 		_expect(errs, r.tell_pose != null and r.strike_pose != null and step.tell_pose != null and step.strike_pose != null, "① %s: 포즈가 빔" % label)
 
-	# ② 큰 베기는 단발 셋 바로 뒤(인덱스 3), 무게 1, 모든 단 · 버릇의 반응은 큰 베기가 아님
+	# ② 큰 베기는 단발 셋 바로 뒤(인덱스 3), 무게 1(05) · 2(06 · 08 — 결정 1960), 모든 단 · 버릇의 반응은 큰 베기가 아님
 	for opp: OpponentData in [agostino, beatrice, cornelia]:
+		var want_w: float = 1.0 if opp == agostino else 2.0
 		var lists: Array = [opp.attacks]
 		for tier in opp.tiers:
 			lists.append(tier.attacks)
 		for list_in: Array in lists:
 			var big: AttackData = list_in[3] if list_in.size() > 3 else null
-			_expect(errs, big != null and big.attack_name == "큰 베기" and big.is_big and big.needs_raised_guard and is_equal_approx(big.weight, 1.0) and _big_cards(list_in) == 1,
-				"② %s: 큰 베기가 인덱스 3에 한 장(무게 1)이 아님" % opp.display_name)
+			_expect(errs, big != null and big.attack_name == "큰 베기" and big.is_big and big.needs_raised_guard and is_equal_approx(big.weight, want_w) and _big_cards(list_in) == 1,
+				"② %s: 큰 베기가 인덱스 3에 한 장(무게 %.0f)이 아님" % [opp.display_name, want_w])
 			for i in 3:
 				_expect(errs, not (list_in[i] as AttackData).is_big and (list_in[i] as AttackData).chain.is_empty(), "② %s: 앞의 셋이 단발이 아님" % opp.display_name)
 		_expect(errs, opp.attack_bag_sets == 1 and not opp.habits[0].response.is_big, "② %s: 가방 벌 수 · 반응이 다름" % opp.display_name)
