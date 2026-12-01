@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_target_part")
+target_part = 5
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "아고스티노 사범의 도장 마루를 비토리오가 제 무도회장으로 세 주겠대요. 그런데 모자 가게 베아트리체가 같은 마루에 모자 전시를 열겠다고 끼어들었어요. 비토리오는 대리끼리 칼로 정하래요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베요.
+다리에 한 줄만 그어 주세요. 마루를 다투는 판이니 발로 지는 게 맞잖아요. 다른 데를 베면 값을 깎을 거예요. 사범님께는 미안하지만 마루가 놀면 빚도 안 줄어요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "절뚝이며 나가더래요. 이번 달 마루는 제 무도회장이에요."
+decline_line = "그래요. 마루는 춤으로 얻어 보죠."
+fail_line = "다리가 멀쩡한 채 나갔대요. 이래서는 값을 못 드려요."
+partial_line = "다리는 그었는데 다른 데도 베었대요. 그만큼 깎을게요."
+sets_flags = PackedStringArray("chain.dojo.2")
+requires_flags = PackedStringArray("chain.dojo.1")
+excluded_flags = PackedStringArray("chain.dojo.2")

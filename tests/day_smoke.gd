@@ -1328,7 +1328,7 @@ class Driver extends Node:
 				return
 		var refusal := StorySave.refusal(LONG_PATH)
 		var morning := {"version": DayState.SAVE_VERSION, "day": n, "money": 999, "owned": [], "reputation": 40, "dice_seed": 7,
-			"flags": StorySave.finished_flags(int(LONG_DAYS[n]))}
+			"flags": StorySave.finished_flags(int(LONG_DAYS[n])) + StorySave.chain_flags(n)}
 		if refusal != "" or not SaveStore.write(LONG_PATH, morning):
 			_fail("긴 일정 다리: 임시 저장을 쓰지 못함 (%s)" % refusal)
 			return
@@ -1359,6 +1359,14 @@ class Driver extends Node:
 		var listed: Array[String] = []
 		for c in _day_for(n).commissions:
 			listed.append(c.resource_path)
+		# 계획 076 W3: 30일차는 fathers_sword_3의 머리 날이라 그 의뢰가 그날 줄에 서 있어야 한다(앞 판들은 깃발의 연계 표시로 맡아 정산됨).
+		if n == 30:
+			var head_stands := false
+			for c in day.data.commissions:
+				head_stands = head_stands or c.resource_path == "res://data/commissions/chains/fathers_sword_3.tres"
+			if not head_stands:
+				_fail("긴 일정 다리: 30일차 줄에 fathers_sword_3이 서 있지 않음")
+				return false
 		for c in day.data.commissions:
 			if not listed.has(c.resource_path) and TaleLine.find(_schedule.tales, c) == null:
 				_fail("긴 일정 다리: %d일차 손님 %s가 일정의 목록도 이야기도 아님" % [n, c.resource_path])

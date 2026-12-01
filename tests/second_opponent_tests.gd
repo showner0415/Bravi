@@ -163,6 +163,16 @@ func t78_second_opponent() -> String:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() == "boar_drive.tres":
 			want = BOAR_PATH
+		elif c.resource_path.get_file() in ["dojo_1.tres", "dojo_4.tres"]:
+			want = LORENZO_PATH
+		elif c.resource_path.get_file() == "dojo_2.tres":
+			want = BEATRICE_PATH
+		elif c.resource_path.get_file() == "dojo_3.tres":
+			want = AGOSTINO_PATH
+		elif c.resource_path.get_file() == "fathers_sword_1.tres":
+			want = BRUNO_PATH
+		elif c.resource_path.get_file() == "fathers_sword_2.tres":
+			want = GUGLIELMO_PATH
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:
 			errs.append("%s의 상대 %s (기대 %s)" % [c.resource_path.get_file(), got, want])

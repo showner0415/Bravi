@@ -31,8 +31,10 @@ const WEEK2 := [
 ## 상대마다 단이 시작되는 날(tiers의 from_day). 1~7번과 3~7번은 055의 표 그대로, 코르넬리아 · 멧돼지는 결정 1318.
 # [일차, 그날의 days 자리(0부터)] — loop_from 92 · 날 98의 이음매(2055).
 const SCHEDULE_PAIRS := [[7, 6], [8, 7], [14, 13], [15, 14], [98, 97], [99, 91], [105, 97], [106, 91]]
-# 머리 없는 날 단언의 끝 일차: 076c가 34로 민다.
-const HEADS_FILLED_END := 14
+# 머리 없는 날 단언의 끝 일차: 076이 14 → 34로 밀었다(076c는 34 이상으로 둔다).
+const HEADS_FILLED_END := 34
+## 결정 2086(076): 머리가 걸러진 줄의 꼬리에 상대가 둘뿐이라 ③을 건너뛴다 — 076b(되풀이의 폭)가 다른 상대의 되풀이 판을 놓으면 비운다.
+const THIN_FILTERED_DAYS: Array[int] = [21, 27]
 
 const FROM_DAYS := {
 	1: [4, 5, 6, 7, 9, 11], 2: [4, 5, 6, 7, 9, 11], 3: [7, 9, 11, 13, 15], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14],
@@ -903,8 +905,8 @@ func t193_week2_walk() -> String:
 	var side := "return_hatter" if morning8.has("sided_hatter") else ("return_baker" if morning8.has("sided_baker") else "")
 	var want_front := PackedStringArray(["spice_armband", side, "throw_match"]) if side != "" else PackedStringArray(["spice_armband", "throw_match", "first_blood"])
 	_expect(errs, (rows[7]["built"] as PackedStringArray).slice(0, 3) == want_front, "[②] 8일차의 앞 셋 %s (기대 %s)" % [str((rows[7]["built"] as PackedStringArray).slice(0, 3)), str(want_front)])
-	# ③ 15 · 16일차는 꼬리 판이라 일정을 거른 줄에 이야기 손님의 의뢰가 없다(076~이 머리를 세우면 그 날은 여기서 뺀다).
-	for n in [15, 16]:
+	# ③ 16일차는 꼬리 판이라 일정을 거른 줄에 이야기 손님의 의뢰가 없다(15일차는 076의 머리가 서서 뺐다).
+	for n in [16]:
 		for tale: TaleData in schedule.tales:
 			_expect(errs, not (rows[n - 1]["built"] as PackedStringArray).has(_stem(tale.commission)), "[③] %d일차의 줄 %s에 이야기 손님 %s가 있다" % [n, str(rows[n - 1]["built"]), _stem(tale.commission)])
 	# ④ 1~7일차의 줄은 일곱 하루 그대로다(손님을 모두 맡는 걷기).
@@ -921,7 +923,8 @@ func t194_week2_tales() -> String:
 	var duels := _economy().duels_per_day
 	var week2: Array[TaleData] = []
 	for tale in schedule.tales:
-		if tale != null and tale.from_day >= 8:
+		# 연계 판(076~)은 2주차 묶음이 아니다 — 연계의 규칙은 T403 · T408이 본다(076 W1).
+		if tale != null and tale.from_day >= 8 and String(tale.chain) == "":
 			week2.append(tale)
 	_expect(errs, not week2.is_empty(), "[시작] 2주차 이야기가 없다")
 	for tale in week2:
@@ -1217,6 +1220,18 @@ func t405_old14() -> String:
 
 # ================================================================ T406
 
+## 그날 이야기 머리들의 requires_flags를 더한 깃발(더할 것이 없으면 그대로).
+func _flags_with_head_requires(schedule: DaySchedule, day_number: int, flags: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray(flags)
+	for c in schedule.day_for(day_number).commissions:
+		if TaleLine.find(schedule.tales, c) == null:
+			continue
+		for flag in c.requires_flags:
+			if not out.has(flag):
+				out.append(flag)
+	return out
+
+
 ## 계획 075b 결정 2051 · 2055: 15~98일차의 날 목록(꼬리 판)이 2주차 목록의 규칙을 지키고, 머리 없는 날이 이어지지 않는다.
 func t406_long_schedule() -> String:
 	var errs: Array[String] = []
@@ -1227,28 +1242,36 @@ func t406_long_schedule() -> String:
 	var rules := _reputation()
 	var duels := _economy().duels_per_day
 	for flag_value: Array in _flag_sets():
-		var flags := PackedStringArray(flag_value)
+		var base_flags := PackedStringArray(flag_value)
 		for n in range(15, 99):
-			var filtered := schedule.day_for(n).for_flags(flags)
-			var line := filtered.commissions
-			var names := {}
-			for c in line:
-				for client in _client_names(c):
-					_expect(errs, not names.has(client), "[① ] %d일차 · 플래그 %s에 %s가 둘" % [n, str(flags), client])
-					names[client] = true
-			for star in range(1, rules.max_stars() + 1):
-				var count := ReputationRules.guest_count(line.size(), filtered.base_guests, rules.guest_change(star), duels)
-				_expect(errs, count >= 3, "[②] %d일차 · 플래그 %s · 별 %d의 손님 %d (기대 3 이상)" % [n, str(flags), star, count])
-			var opponents := {}
-			for i in mini(3, line.size()):
-				if line[i].opponent == null:
-					continue
-				var path := line[i].opponent.resource_path
-				_expect(errs, not opponents.has(path), "[③] %d일차 · 플래그 %s의 앞 셋에 같은 상대 %s가 둘" % [n, str(flags), path])
-				opponents[path] = true
-			for i in range(1, line.size()):
-				_expect(errs, _class_key(line[i - 1]) != _class_key(line[i]), "[④] %d일차 · 플래그 %s에서 %s와 %s가 같은 틀(%s)로 이웃한다" % [n, str(flags), _stem(line[i - 1]), _stem(line[i]), _class_key(line[i])])
-			_expect(errs, filtered.base_guests <= line.size(), "[⑤] %d일차 · 플래그 %s의 기준 손님 %d가 목록 %d보다 많음" % [n, str(flags), filtered.base_guests, line.size()])
+			# 둘째 판부터의 머리는 앞 판 끝 표시가 없으면 걸러진다 — 머리가 선 줄도 함께 본다(결정 2080).
+			var variants: Array[PackedStringArray] = [base_flags]
+			var with_heads := _flags_with_head_requires(schedule, n, base_flags)
+			if with_heads.size() != base_flags.size():
+				variants.append(with_heads)
+			for flags in variants:
+				var filtered := schedule.day_for(n).for_flags(flags)
+				var line := filtered.commissions
+				var names := {}
+				for c in line:
+					for client in _client_names(c):
+						_expect(errs, not names.has(client), "[① ] %d일차 · 플래그 %s에 %s가 둘" % [n, str(flags), client])
+						names[client] = true
+				for star in range(1, rules.max_stars() + 1):
+					var count := ReputationRules.guest_count(line.size(), filtered.base_guests, rules.guest_change(star), duels)
+					_expect(errs, count >= 3, "[②] %d일차 · 플래그 %s · 별 %d의 손님 %d (기대 3 이상)" % [n, str(flags), star, count])
+				var thin_filtered: bool = variants.size() > 1 and flags == base_flags and THIN_FILTERED_DAYS.has(n)
+				if not thin_filtered:
+					var opponents := {}
+					for i in mini(3, line.size()):
+						if line[i].opponent == null:
+							continue
+						var path := line[i].opponent.resource_path
+						_expect(errs, not opponents.has(path), "[③] %d일차 · 플래그 %s의 앞 셋에 같은 상대 %s가 둘" % [n, str(flags), path])
+						opponents[path] = true
+				for i in range(1, line.size()):
+					_expect(errs, _class_key(line[i - 1]) != _class_key(line[i]), "[④] %d일차 · 플래그 %s에서 %s와 %s가 같은 틀(%s)로 이웃한다" % [n, str(flags), _stem(line[i - 1]), _stem(line[i]), _class_key(line[i])])
+				_expect(errs, filtered.base_guests <= line.size(), "[⑤] %d일차 · 플래그 %s의 기준 손님 %d가 목록 %d보다 많음" % [n, str(flags), filtered.base_guests, line.size()])
 	# ⑥ 머리 없는 날: 1일차~HEADS_FILLED_END에서 머리 0인 날이 넷 이어지지 않는다.
 	var run := 0
 	for n in range(1, HEADS_FILLED_END + 1):

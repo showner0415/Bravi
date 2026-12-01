@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "오라버니가 결투질로 버는 돈은 다 아버지 빚으로 가요. 아버지 칼도 전당포에 잡혀 있고요. 그 칼을 퇴역병 브루노가 전당포에서 들어 보고는 빚쟁이 칼이라고 비웃었대요. 그 사람은 다리를 두 번 건드리면 다리를 베고 위로 치켜 올려요.
+오라버니가 들으면 또 결투장을 낼 거예요. 그 전에 제가 판을 잡았어요. 칼 든 팔에 한 줄만 그어 주세요. 그 팔로 다시는 아버지 칼을 들어 보지 못하게요. 다른 데는 베지 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 30
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "브루노가 팔을 감싸 쥐고 갔대요. 오라버니는 아무것도 몰라요."
+decline_line = "알겠어요. 오라버니 귀에 안 들어가게 막아 볼게요."
+fail_line = "브루노 팔은 멀쩡해요. 부탁드린 건 이게 아니에요."
+partial_line = "팔은 그었는데 다른 데도 베셨대요. 그만큼은 덜어 낼게요."
+sets_flags = PackedStringArray("chain.fathers_sword.1")
+excluded_flags = PackedStringArray("chain.fathers_sword.1")

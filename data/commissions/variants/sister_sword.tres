@@ -34,3 +34,6 @@ fail_line = "칼은 아직 오라버니 허리에 있어요. 부탁드린 건 �
 partial_line = "칼은 떨어뜨렸는데 오라버니 팔에 피가 났어요. 또 이를 갈아요. 다는 못 드려요."
 haggle_agree_line = "알겠어요, 그 값에 해요. 대신 오라버니 몸에 피는 보지 마세요."
 haggle_refuse_line = "죄송해요, 그 값은 어렵겠어요. 처음 값으로 해요. 덤도 줄여야겠어요."
+sets_flags = PackedStringArray("knot.fathers_sword")
+requires_flags = PackedStringArray("chain.fathers_sword.3")
+excluded_flags = PackedStringArray("knot.fathers_sword")

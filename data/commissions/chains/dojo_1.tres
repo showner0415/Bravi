@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/agostino.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마라"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "검술 사범 아고스티노"
+dialogue = "도장이 빚에 잡힌 뒤로 비토리오가 내 마루를 멋쟁이 로렌초에게 세 주었다. 남의 칼이 내 마루에서 논다. 도장의 법대로 하자 했지. 자세를 세 번 무너뜨리면 마루를 비운다. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어든다.
+피는 안 된다. 마루에 피가 떨어지면 도장은 그날로 끝이다. 무너진 놈을 치는 건 대련이 아니라 싸움이고. 내가 직접 서면 빚쟁이와 칼싸움한 늙은이가 된다. 그래서 너를 산다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "세 번, 깨끗이. 그 멋쟁이가 칼집을 챙겨 나갔다."
+decline_line = "됐다. 마루는 내 발로 지키마."
+fail_line = "이건 대련이 아니었다. 마루는 아직 시끄럽다. 값은 없다."
+partial_line = "세 번이라 했는데 모자랐다. 모자란 만큼은 값에서 덜어 내마."
+sets_flags = PackedStringArray("chain.dojo.1")
+excluded_flags = PackedStringArray("chain.dojo.1")

@@ -84,11 +84,29 @@ static func default_path(chapter: int) -> String:
 	return ""
 
 
+## 계획 076(2078): 저장 날보다 from_day가 이른 실제 일정의 연계 판이 맡아 정산된 것처럼 그 끝 표시(chain.* · knot.*)를 센다. 날을 박지 않고 실제 일정의 tales에서 읽는다.
+static func chain_flags(day: int) -> Array:
+	var flags: Array = []
+	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	if schedule == null:
+		return flags
+	for tale: TaleData in schedule.tales:
+		if tale == null or tale.chain == &"" or tale.from_day >= day or tale.commission == null:
+			continue
+		for flag in tale.commission.sets_flags:
+			if (flag.begins_with("chain.") or flag.begins_with("knot.")) and not flags.has(flag):
+				flags.append(flag)
+	return flags
+
+
 ## 장 chapter(1~5)를 여는 날 아침의 저장. extra_flags는 갈래 입력(dunned_master · sparred_master · story.oath_bent)처럼 더하는 표시다(2장은 갈래가 하나라 쓰지 않는다). retry는 5장이 한 번 진 채 열린 표시를 더한다.
 static func morning(extra_flags := PackedStringArray(), chapter := 1, base := false, retry := false) -> Dictionary:
 	var flags: Array = chapter_flags(chapter, base and chapter >= 4)
 	if chapter == 5 and retry:
 		flags.append(CHAPTER_FIVE_RETRY_BASE_FLAG if base else CHAPTER_FIVE_RETRY_FLAG)
+	for flag in chain_flags(day_of(chapter)):
+		if not flags.has(flag):
+			flags.append(flag)
 	for flag in extra_flags:
 		if flag != "" and not flags.has(flag):
 			flags.append(flag)

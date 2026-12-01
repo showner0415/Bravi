@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "바르톨로가 아버지 칼 찾을 돈이 모자라 내 판에 제 몫을 걸었소. 광장 시합에서 당신이 제빵사 굴리엘모의 첫 피를 먼저 본다에. 그 양반은 붙어 있으면 셋째에 밀치오.
+이기면 그 녀석 칼값이 나오고 내 몫도 조금 나오오. 노름꾼이 남의 집 칼 걱정을 한다고 웃지 마시오. 그 녀석이 지면 내 돈도 날아가니까."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "첫 피, 먼저 봤소. 그 녀석 칼값이오. 내 몫은 따로 챙겼소."
+decline_line = "허, 판이 깨지는군. 그 녀석 칼은 더 오래 잡혀 있겠소."
+fail_line = "첫 피를 못 봤소. 판돈이 날아갔으니 값은 없소."
+partial_line = "첫 피는 봤으나 말썽이 났소. 판돈에서 덜겠소."
+sets_flags = PackedStringArray("chain.fathers_sword.2")
+requires_flags = PackedStringArray("chain.fathers_sword.1")
+excluded_flags = PackedStringArray("chain.fathers_sword.2")

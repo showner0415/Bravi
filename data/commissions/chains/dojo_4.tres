@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/agostino.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hat"]
+script = ExtResource("3_target_part")
+target_part = 1
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "검술 사범 아고스티노"
+dialogue = "도장 문을 다시 연다. 문서가 누구 손에 있든 마루는 내 것이다. 그런데 첫 입문자가 그 멋쟁이 로렌초다. 마루를 두고 칼을 맞대 보더니 제대로 배우고 싶다나. 입문 시험을 네가 맡아라. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어든다.
+모자만 떨어뜨려라. 내 문하에서는 멋부터 벗는다. 살갗에 피를 내면 첫날부터 겁먹고 안 온다. 수업료는 적다. 대신 첫 수업을 보여 주마."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+opponent_wears_hat = true
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hat")])
+base_reward = 30
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "모자가 마루에 떨어졌다. 그 멋쟁이가 웃더군. 문이 열렸다."
+decline_line = "시험관은 내가 하마. 문은 그래도 연다."
+fail_line = "모자가 그대로 달려 있더군. 시험은 못 쳤으니 수업료는 없다."
+partial_line = "모자는 떨어졌는데 다른 데도 건드렸다. 그만큼 덜어 내마."
+sets_flags = PackedStringArray("knot.dojo")
+requires_flags = PackedStringArray("chain.dojo.3")
+excluded_flags = PackedStringArray("knot.dojo")

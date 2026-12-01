@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/vittorio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "대금업자 비토리오"
+dialogue = "솔직히 말하겠소. 늙은이 마루를 무도회장으로 돌리려다 그 제자들에게 욕을 바가지로 먹었소. 나는 건물이 아니라 돈이 필요하오. 그래서 늙은이가 광장에서 공개 시합을 열어 구경 값으로 빚을 갚기로 했소. 그 늙은이는 막기만 하면 꾸짖듯 찌르니 막기를 다시 올리시오.
+상대는 당신이오. 몸통에 한 줄로만 깔끔히 끝내시오. 다른 데를 베면 늙은이 체면이 상하고 판이 식소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "구경 값이 빚을 꽤 덮었소. 나머지는 두고 봅시다."
+decline_line = "공짜 구경은 없소. 시합은 다른 칼로 치르겠소."
+fail_line = "몸통에 한 줄이 아니었소. 구경 값이 안 나와 값은 못 드리오."
+partial_line = "몸통은 맞혔으나 다른 데도 건드렸소. 체면 값을 덜겠소."
+sets_flags = PackedStringArray("chain.dojo.3")
+requires_flags = PackedStringArray("chain.dojo.2")
+excluded_flags = PackedStringArray("chain.dojo.3")

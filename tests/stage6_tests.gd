@@ -1,6 +1,7 @@
 extends RefCounted
 ## T161: 6단계 완료 기준의 수 지킴(계획 051, 결정 807). 데이터만 읽고 바닥(>=)만 본다 — 상한은 없다.
 ## 기준의 원본은 039 결정 571의 여섯 줄이다. 의뢰는 연습 화면과 같은 길(load_tree)로 모은다.
+## 연계 판(076~)은 T404 · T408이 본다 — 결정 2085(T198 ③ · ⑪은 060 묶음의 기준이다).
 
 const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
@@ -213,10 +214,22 @@ func _w2_commissions(errs: Array[String], all: Array[Commission], fresh: Array[C
 				errs.append("[T198 ②] %s와 %s의 조합이 같다(%s)" % [_stem(c), _stem(other), key])
 
 
-## ③ 속편 4 이상: 같은 의뢰인의 1주차 의뢰 모두와 조건 타입이나 상대가 다르다. 센 수를 돌려준다.
+## 연계 판(076~): chains/ 아래이거나 끝 표시(chain. · knot.)를 남긴다. ③ · ⑪의 묶음 안 기준에서 뺀다(결정 2085).
+func _chain_board(c: Commission) -> bool:
+	if c.resource_path.begins_with("res://data/commissions/chains/"):
+		return true
+	for f in c.sets_flags:
+		if f.begins_with("chain.") or f.begins_with("knot."):
+			return true
+	return false
+
+
+## ③ 속편 4 이상:같은 의뢰인의 1주차 의뢰 모두와 조건 타입이나 상대가 다르다. 센 수를 돌려준다.
 func _w2_sequels(errs: Array[String], old_list: Array[Commission], fresh: Array[Commission]) -> int:
 	var found := 0
 	for c in fresh:
+		if _chain_board(c):
+			continue
 		var same: Array[Commission] = []
 		for o in old_list:
 			if o.client_name == c.client_name:
@@ -355,7 +368,7 @@ func _w2_flags(errs: Array[String], old_list: Array[Commission], fresh: Array[Co
 	var added := {}
 	for c in fresh:
 		for f in c.sets_flags:
-			if not known.has(f):
+			if not known.has(f) and not f.begins_with("chain.") and not f.begins_with("knot."):
 				added[f] = true
 	_expect(errs, added.size() <= 2, "[T198 ⑪] 새 플래그 %d (기대 2 이하: %s)" % [added.size(), str(added.keys())])
 	return added.size()

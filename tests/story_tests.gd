@@ -1023,15 +1023,21 @@ func _stale_overlap_rows(schedule: DaySchedule, crossover: Dictionary) -> Array[
 	return out
 
 
+## 실제 데이터 검사는 OLD14(075b 사본)가 아니라 지금 일정을 읽는다(결정 2079). 불러온 자원이라 고치지 않는다.
+func _real_schedule() -> DaySchedule:
+	return load(Session.SCHEDULE_PATH) as DaySchedule
+
+
 func t238_no_overlap() -> String:
 	var errs: Array[String] = []
 	var table: Dictionary = Tables.CROSSOVER
-	var real := _overlap_errors(_base(), table)
+	var live := _real_schedule()
+	var real := _overlap_errors(live, table)
 	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
-	var stale := _stale_overlap_rows(_base(), table)
+	var stale := _stale_overlap_rows(live, table)
 	_expect(errs, stale.is_empty(), "[표] %s" % str(stale))
 	print("  INFO T238 까닭 표 %d줄" % table.size())
-	var known := _recurring(_base())
+	var known := _recurring(live)
 	var names: Dictionary = known["names"]
 	var paths: Dictionary = known["paths"]
 	_expect(errs, not names.is_empty() and not paths.is_empty(), "[되풀이] 되풀이 의뢰의 이름 · 상대가 비어 있어 이 시험이 비었다")

@@ -420,12 +420,19 @@ func t337_data() -> String:
 	_expect(errs, c.client_portrait != null and c.client_portrait.resource_path.get_file() == "ines.png", "[①] 의뢰인 그림이 ines.png가 아님")
 	_expect(errs, c.dialogue.length() <= 280, "[①] 사연이 %d자" % c.dialogue.length())
 	_expect(errs, c.dialogue.split("\n", false).size() == 2, "[①] 사연의 문단이 %d (기대 둘)" % c.dialogue.split("\n", false).size())
-	_expect(errs, c.sets_flags.is_empty() and c.requires_flags.is_empty() and c.excluded_flags.is_empty() and c.partner == null, "[①] 플래그 · 짝이 있다")
-	# 하루 목록 · 이야기에 없다(결정 1466).
-	for dir_path in ["res://data/days", "res://data/tales"]:
+	# 076(결정 2076): 4장 아닌 연계의 끝 판이 되어 플래그 셋만 있다. 짝은 없다.
+	_expect(errs, c.sets_flags == PackedStringArray(["knot.fathers_sword"]) and c.requires_flags == PackedStringArray(["chain.fathers_sword.3"]) and c.excluded_flags == PackedStringArray(["knot.fathers_sword"]), "[①] 플래그가 sets [knot.fathers_sword] · requires [chain.fathers_sword.3] · excluded [knot.fathers_sword]가 아님 %s %s %s" % [str(c.sets_flags), str(c.requires_flags), str(c.excluded_flags)])
+	_expect(errs, c.partner == null, "[①] 짝이 있다")
+	# 하루 목록 · 이야기는 끝 판의 이야기 하나 · 그날 하나만 가리킨다(결정 1466 → 2076).
+	for entry in [["res://data/days", "day_37.tres"], ["res://data/tales", "fathers_sword_4.tres"]]:
+		var dir_path: String = entry[0]
+		var pointing: Array[String] = []
 		for file in DirAccess.get_files_at(dir_path):
-			var text := FileAccess.get_file_as_string(dir_path.path_join(file.trim_suffix(".remap")))
-			_expect(errs, not text.contains("sister_sword"), "[②] %s/%s가 sister_sword를 가리킨다" % [dir_path, file])
+			var base_name := file.trim_suffix(".remap")
+			var text := FileAccess.get_file_as_string(dir_path.path_join(base_name))
+			if text.contains("sister_sword"):
+				pointing.append(base_name)
+		_expect(errs, pointing == [entry[1]], "[②] %s에서 sister_sword를 가리키는 파일 %s(기대 [%s])" % [dir_path, str(pointing), String(entry[1])])
 	var schedule := FileAccess.get_file_as_string("res://data/day_schedule.tres")
 	_expect(errs, not schedule.contains("sister_sword"), "[②] day_schedule.tres가 sister_sword를 가리킨다")
 	# ③ 모든 DisarmCondition 의뢰: 손이 있는 상대(결정 1459)와 1단의 기회인 받아넘김.

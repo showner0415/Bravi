@@ -9,6 +9,8 @@ const Session := preload("res://scripts/game_session.gd")
 const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
+## T408의 표: 연계마다 판의 날(번호 차례). 연계 계획마다 줄을 더한다(계획 076 결정 2074 · 2075).
+const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37]}
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
 const THRESHOLDS := {
@@ -31,6 +33,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T402", "name": "카드의 매듭 글 · M = 0이면 지금 글 · DayState 폐점이 일정의 tales를 넘긴다", "fn": t402_card_and_day},
 		{"id": "T403", "name": "연계 · 문 칸의 데이터 규칙: chain 글 · 판마다 끝 표시 하나 · 연계마다 knot. 판 · 장의 requires_knots · latest_day", "fn": t403_chain_data},
 		{"id": "T404", "name": "조합 둘까지: 한 열쇠에 단위 둘 · 둘이면 짝 표에 있다 · 같은 연계의 단위는 열쇠가 다르다", "fn": t404_combos},
+		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(첫째) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
 	]
 
 
@@ -242,6 +245,11 @@ func _base() -> DaySchedule:
 	return _base_schedule
 
 
+## "[실제]" 단언은 OLD14(075b 사본)가 아니라 지금 일정을 읽는다(결정 2079). 불러온 자원이라 고치지 않는다.
+func _real_schedule() -> DaySchedule:
+	return load(Session.SCHEDULE_PATH) as DaySchedule
+
+
 func _new_day(schedule: DaySchedule) -> DayState:
 	return DayState.new(load(Session.ECONOMY_PATH) as EconomyRules, load(Session.DAY_PATH) as DayData, load(Session.CATALOG_PATH) as UpgradeCatalog,
 		schedule, load(Session.REPUTATION_PATH) as ReputationRules)
@@ -403,9 +411,10 @@ func _frame_errors(o: Dictionary) -> Array[String]:
 
 func t403_chain_data() -> String:
 	var errs: Array[String] = []
-	var real := _data_errors(_base().chapters, _base().tales)
+	var live := _real_schedule()
+	var real := _data_errors(live.chapters, live.tales)
 	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
-	_expect(errs, _base().chapters.size() > 0, "[실제] 장이 없어 ④가 비었다")
+	_expect(errs, live.chapters.size() > 0, "[실제] 장이 없어 ④가 비었다")
 	var valid := _frame_errors({})
 	_expect(errs, valid.is_empty(), "[시험용] 올바른 연계가 떨어진다 %s" % str(valid))
 	_expect(errs, _has_tag(_frame_errors({"chain": "Bad-Id", "s1": ["chain.Bad-Id.1"], "s2": ["knot.Bad-Id"], "req": [], "min_knots": 0}), "[①]"), "[어김 ①] 나쁜 chain 글을 못 잡는다")
@@ -532,7 +541,7 @@ func _chain_tale_of(id: String, chain: String, commission: Commission) -> TaleDa
 func t404_combos() -> String:
 	var errs: Array[String] = []
 	var stats := {}
-	var real := _combo_errors(CommissionLibrary.load_tree(COMMISSION_DIR), _base().tales, Tables.PAIRED, stats)
+	var real := _combo_errors(CommissionLibrary.load_tree(COMMISSION_DIR), _real_schedule().tales, Tables.PAIRED, stats)
 	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
 	print("  INFO T404 둘인 열쇠 %d (짝 표 %d줄)" % [int(stats.get("doubles", -1)), Tables.PAIRED.size()])
 	_expect(errs, int(stats.get("doubles", -1)) == Tables.PAIRED.size(), "[실제] 둘인 열쇠 %d가 짝 표 %d줄과 다르다" % [int(stats.get("doubles", -1)), Tables.PAIRED.size()])
@@ -554,4 +563,158 @@ func t404_combos() -> String:
 	_expect(errs, copy_errs.is_empty() and int(copy_stats.get("doubles", -1)) == 1, "[사본] 사본 둘이 한 단위로 세어지지 않는다 %s %s" % [str(copy_errs), str(copy_stats)])
 	var unmarked: Array = [_cm("a.tres", "fb"), _cm("b.tres", "fb"), _cm("b2.tres", "fb")]
 	_expect(errs, _has_tag(_combo_errors(unmarked, [], pair_ab, {}), "[①]"), "[사본] 표시 없는 같은 열쇠 셋은 사본이 아니다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T408
+
+func _only_flag(flags: PackedStringArray, mark: String) -> bool:
+	return flags.size() == 1 and flags[0] == mark
+
+
+func _same_commission(a: Commission, b: Commission) -> bool:
+	return a == b or (a != null and b != null and a.resource_path != "" and a.resource_path == b.resource_path)
+
+
+## 의뢰의 사연 · 한마디 글 일곱 칸.
+func _chain_texts(c: Commission) -> Array[String]:
+	return [c.dialogue, c.success_line, c.decline_line, c.fail_line, c.partial_line, c.haggle_agree_line, c.haggle_refuse_line]
+
+
+## 결정 2074 · 2075의 규칙 ①~④와 표. 어긴 줄은 "[①]"처럼 번호로 시작하고 표는 "[표]"다. chain이 있고 chapter가 빈 이야기만 본다.
+func _chain_errors(schedule: DaySchedule, table: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var by_chain := {}
+	for entry in schedule.tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chain == &"" or tale.chapter != &"":
+			continue
+		var chain_id := String(tale.chain)
+		if not by_chain.has(chain_id):
+			by_chain[chain_id] = []
+		(by_chain[chain_id] as Array).append(tale)
+	for chain_id: String in by_chain:
+		var members: Array = by_chain[chain_id]
+		var by_n := {}
+		var gapless := true
+		for member: TaleData in members:
+			var tid := String(member.id)
+			var tail := tid.substr(tid.rfind("_") + 1)
+			var n := int(tail) if tail.is_valid_int() else -1
+			if n < 1 or by_n.has(n):
+				gapless = false
+			by_n[n] = member
+		for n in range(1, members.size() + 1):
+			if not by_n.has(n):
+				gapless = false
+		if not gapless:
+			out.append("[①] 연계 %s의 판 번호가 1부터 빈틈없지 않다 %s" % [chain_id, str(by_n.keys())])
+			continue
+		var days: Array = []
+		for n in range(1, members.size() + 1):
+			var tale: TaleData = by_n[n]
+			var label := String(tale.id)
+			days.append(tale.from_day)
+			if tale.from_day >= 92:
+				out.append("[①] %s의 from_day %d가 92일차 앞이 아니다" % [label, tale.from_day])
+			if n >= 2:
+				var prev: TaleData = by_n[n - 1]
+				if tale.from_day - prev.from_day < 5:
+					out.append("[①] %s와 앞 판 %s의 날이 5일 안이다(%d → %d)" % [label, String(prev.id), prev.from_day, tale.from_day])
+			if tale.decline_returns != 0 or tale.until_day != 0:
+				out.append("[②] %s의 decline_returns %d · until_day %d(기대 0 · 0)" % [label, tale.decline_returns, tale.until_day])
+			var commission := tale.commission
+			if commission == null:
+				out.append("[②] %s에 의뢰가 없다" % label)
+				continue
+			var mark := ("knot." + chain_id) if n == members.size() else "chain.%s.%d" % [chain_id, n]
+			if not _only_flag(commission.sets_flags, mark):
+				out.append("[②] %s의 sets_flags %s(기대 [%s])" % [label, str(commission.sets_flags), mark])
+			if not _only_flag(commission.excluded_flags, mark):
+				out.append("[②] %s의 excluded_flags %s(기대 [%s])" % [label, str(commission.excluded_flags), mark])
+			if n >= 2 and not _only_flag(commission.requires_flags, "chain.%s.%d" % [chain_id, n - 1]):
+				out.append("[②] %s의 requires_flags %s(기대 [chain.%s.%d])" % [label, str(commission.requires_flags), chain_id, n - 1])
+			var day := schedule.day_for(tale.from_day)
+			if day == null or day.commissions.is_empty() or not _same_commission(day.commissions[0], commission):
+				out.append("[③] %s의 의뢰가 %d일차 날 파일의 첫째(머리)가 아니다" % [label, tale.from_day])
+			elif commission.client_name != "":
+				for i in range(1, day.commissions.size()):
+					var other: Commission = day.commissions[i]
+					if other != null and other.client_name == commission.client_name:
+						out.append("[③] %s의 의뢰인 '%s'가 %d일차 줄에 또 있다" % [label, commission.client_name, tale.from_day])
+			for text in _chain_texts(commission):
+				var bad := text.contains("\"")
+				for ch in text:
+					if ch >= "0" and ch <= "9":
+						bad = true
+				if bad:
+					out.append("[④] %s의 글에 ASCII 숫자 · 큰따옴표가 있다" % label)
+					break
+		if table.has(chain_id) and days != table[chain_id]:
+			out.append("[표] 연계 %s의 날 %s가 표 %s와 다르다" % [chain_id, str(days), str(table[chain_id])])
+	for chain_id: String in table:
+		if not by_chain.has(chain_id):
+			out.append("[표] 표의 연계 %s가 실제 일정에 없다" % chain_id)
+	for chain_id: String in by_chain:
+		if not table.has(chain_id):
+			out.append("[표] 실제 일정의 연계 %s가 표에 없다" % chain_id)
+	return out
+
+
+## 올바른 연계 a(판 둘: 5일차 · d2일차)와 그 날 파일을 가진 일정. o의 키로 한 곳씩 어긋나게 한다.
+func _chain_fixture(o: Dictionary) -> DaySchedule:
+	var first := _cm("a_first.tres", "fb", ["chain.a.1"])
+	first.client_name = "의뢰인 가"
+	first.excluded_flags = PackedStringArray(["chain.a.1"])
+	var last := _cm("a_last.tres", "fb", ["knot.a"])
+	last.client_name = "의뢰인 나"
+	last.requires_flags = PackedStringArray(["chain.a.1"])
+	last.excluded_flags = PackedStringArray(["knot.a"])
+	var day2 := int(o.get("d2", 10))
+	var tale1 := _chain_tale_of("a_1", "a", first)
+	tale1.from_day = 5
+	var tale2 := _chain_tale_of(String(o.get("id2", "a_2")), "a", last)
+	tale2.from_day = day2
+	var filler := _cm("filler.tres", "spar")
+	filler.client_name = String(o.get("filler_name", "다른 손님"))
+	var schedule := DaySchedule.new()
+	for i in 20:
+		var day := DayData.new()
+		if i == 4:
+			day.commissions.append(first)
+		elif i == day2 - 1:
+			if bool(o.get("head", true)):
+				day.commissions.append(last)
+				day.commissions.append(filler)
+			else:
+				day.commissions.append(filler)
+				day.commissions.append(last)
+		schedule.days.append(day)
+	schedule.tales.append(tale1)
+	schedule.tales.append(tale2)
+	return schedule
+
+
+func _chain_fixture_errors(o: Dictionary) -> Array[String]:
+	return _chain_errors(_chain_fixture(o), {"a": [5, int(o.get("d2", 10))]})
+
+
+func t408_chain_days() -> String:
+	var errs: Array[String] = []
+	var live := _real_schedule()
+	var real := _chain_errors(live, CHAIN_DAYS)
+	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
+	var chain_tales := 0
+	for entry in live.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chain != &"" and tale.chapter == &"":
+			chain_tales += 1
+	print("  INFO T408 고정 날 연계 판 %d (표 %d줄)" % [chain_tales, CHAIN_DAYS.size()])
+	var valid := _chain_fixture_errors({})
+	_expect(errs, valid.is_empty(), "[시험용] 올바른 연계가 떨어진다 %s" % str(valid))
+	_expect(errs, _has_tag(_chain_fixture_errors({"id2": "a_3"}), "[①]"), "[어김 ①] 판 번호의 빈틈을 못 잡는다")
+	_expect(errs, _has_tag(_chain_fixture_errors({"d2": 9}), "[①]"), "[어김 ①] 날이 4일 벌어진 판을 못 잡는다")
+	_expect(errs, _has_tag(_chain_fixture_errors({"head": false}), "[③]"), "[어김 ③] 머리가 아닌 판을 못 잡는다")
+	_expect(errs, _has_tag(_chain_fixture_errors({"filler_name": "의뢰인 나"}), "[③]"), "[어김 ③] 같은 날 같은 의뢰인을 못 잡는다")
+	_expect(errs, _has_tag(_chain_errors(_chain_fixture({}), {"a": [5, 11]}), "[표]"), "[어김 표] 표와 다른 날을 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)

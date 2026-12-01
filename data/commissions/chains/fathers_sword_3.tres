@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 45
+early_hint = "아직이오"
+ready_text = "이제 끝내시오"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "그 녀석이 끝내 칼을 찾았소. 그러고는 들떠서 아무에게나 결투장을 내오. 이번엔 당신이오. 나는 그 녀석이 아버지 칼로 끝까지 칼을 낸다에 걸었소. 그자는 공격이 막히면 성질을 못 이기고 크게 휘두오.
+그 녀석 칼을 다 받아 준 뒤에 가볍게 끝내 주시오. 먼저 칼을 대면 판돈이 날아가오. 그렇다고 지지는 마시오. 그 녀석이 신이 나서 또 날뛰니까."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "끝까지 칼을 냈소, 그 녀석. 지고도 웃더군. 판돈이오."
+decline_line = "이 판은 접겠소. 그 녀석 결투장은 내가 찢어 두지."
+fail_line = "판돈이 날아갔소. 이래서는 값을 못 드리오."
+partial_line = "먼저 칼이 닿았다는 말이 도오. 판돈에서 덜겠소."
+sets_flags = PackedStringArray("chain.fathers_sword.3")
+requires_flags = PackedStringArray("chain.fathers_sword.2")
+excluded_flags = PackedStringArray("chain.fathers_sword.3")

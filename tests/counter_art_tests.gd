@@ -16,6 +16,8 @@ const PORTRAITS := {
 	"return_hatter.tres": "beatrice.png", "return_baker.tres": "guglielmo.png", "washer_hand.tres": "nella.png",
 	"proxy_challenge.tres": "serafina.png",
 	"swarm_customs.tres": "cecilia.png", "customs_boots.tres": "cornelia.png", "dance_beat.tres": "orsola.png", "bet_falls.tres": "gasparo.png", "noble_ledger.tres": "leandro.png", "spice_armband.tres": "silvio.png", "boar_drive.tres": "matteo.png", "sister_sword.tres": "ines.png",
+	"dojo_1.tres": "agostino.png", "dojo_2.tres": "orsola.png", "dojo_3.tres": "vittorio.png", "dojo_4.tres": "agostino.png",
+	"fathers_sword_1.tres": "ines.png", "fathers_sword_2.tres": "gasparo.png", "fathers_sword_3.tres": "gasparo.png",
 	"sheath_adele.tres": "adele.png", "hearing_anselmo.tres": "anselmo.png", "market_silvio.tres": "silvio.png",
 	"ledger_serafina.tres": "serafina.png", "amends_leandro.tres": "leandro.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
