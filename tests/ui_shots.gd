@@ -155,6 +155,8 @@ func _ready() -> void:
 		["select-bastiano", _select_bastiano],
 		# 계획 075 C4: 연계 매듭이 문턱에 든 폐점 카드(결정 2043).
 		["closing-story-knots", _closing_story_knots],
+		# 계획 077 C3: 도시 소식 한 줄이 선 폐점 — 실제 일정, 3장이 해냄으로 끝난 3일 뒤(결정 2120).
+		["closing-story-news", _closing_story_news],
 	]
 	_next()
 
@@ -1421,11 +1423,31 @@ func _closing_story_knots() -> String:
 	var day := _story_day(3, 20, ["knot.tfixed"], _knot_schedule())
 	_story_to_closing(day, 3)
 	_screen(Session.CLOSING_PATH, day)
-	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales)
+	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales, day.schedule.news)
 	var line := str(card.get("progress", ""))
 	if not line.contains(StoryText.PROGRESS_KNOT_FMT % [1, 2]):
 		push_error("ui_shots: closing-story-knots의 진행 줄에 '매듭 1/2'가 없다 ('%s')" % line)
 	return "폐점: 1장 전 — 숫자 줄 끝에 매듭 1/2 ('%s')" % line
+
+
+## 결정 2120: 3장(첫날 33)이 해냄으로 끝난 3일 뒤 36일차 폐점에 바스티아노 술집 소식이 선다. 이 폐점에 장의 열림 · 끝이 같이 서면 소식이 가려져 오류를 낸다.
+func _closing_story_news() -> String:
+	var flags_list: Array = _ch3_prior_flags()
+	flags_list.append(StoryLine.open_flag(CH3_ID, CH3_FIRST_DAY, StoryLine.BASE_BRANCH))
+	flags_list.append(StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, "kept", CH3_DONE_AT))
+	var day := _ch1_day(CH3_FIRST_DAY + 3, 40, _story_flags(flags_list, CH3_DONE_AT))
+	_story_to_closing(day, 3)
+	_screen(Session.CLOSING_PATH, day)
+	var summary := day.closing_summary()
+	var ended: Variant = summary.get("story_ended", {})
+	if str(summary.get("story_opened", "")) != "" or (ended is Dictionary and not (ended as Dictionary).is_empty()):
+		push_error("ui_shots: closing-story-news 폐점에 장의 열림이나 끝이 같이 섰다 (opened '%s', ended %s)" % [str(summary.get("story_opened", "")), str(ended)])
+	var want := load("res://data/story/news/bastiano_tavern.tres") as StoryNews
+	var label := _node.find_child("StoryNews", true, false) as Label
+	var shown := "" if label == null else label.text
+	if want == null or shown != want.text:
+		push_error("ui_shots: closing-story-news의 소식 칸 글이 bastiano_tavern의 글과 다르다 ('%s')" % shown)
+	return "폐점: 3장이 끝난 3일 뒤(36일차) — 소식 줄 '%s'" % shown
 
 
 func _closing_story_wait() -> String:
@@ -1462,7 +1484,7 @@ func _closing_story_end() -> String:
 
 func _ch1_schedule() -> DaySchedule:
 	if _real_sched == null:
-		_real_sched = Old14.schedule()
+		_real_sched = load(Session.SCHEDULE_PATH) as DaySchedule  # 계획 077 결정 2120: 장 이야기 UI 장은 실제 일정
 	return _real_sched
 
 
@@ -1592,9 +1614,10 @@ func _title_ch1() -> String:
 # ---------------------------------------------------------------- 실제 2장(hearing)의 열(계획 068 결정 1731)
 
 const CH2_ID := "hearing"
-const CH2_FIRST_DAY := 9
-## 1장이 5일차에 해냄으로 끝났고 그때 해낸 수가 9 — 2장은 그 뒤의 해낸 수부터 센다.
+const CH2_FIRST_DAY := 20
+## 1장이 5일차에 해냄으로 끝났고 그때 해낸 수가 9 — 2장은 그 뒤의 해낸 수부터 센다(2장 문 min_done 28).
 const CH1_DONE_AT := 9
+const CH2_OPEN_DONE := CH1_DONE_AT + 28
 
 
 func _ch2_chapter() -> StoryChapter:
@@ -1613,12 +1636,12 @@ func _ch2_prior_flags() -> Array:
 	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), STORY_SEEN]
 
 
-## 2장의 첫날(9일차) 아침: 문이 열렸고(갈래 base) 1장 뒤 해낸 수가 5.
+## 2장의 첫날(20일차) 아침: 문이 열렸고(갈래 base) 1장 뒤 해낸 수가 28.
 func _ch2_key_day(extra: Array = []) -> DayState:
 	var flags_list: Array = _ch2_prior_flags()
 	flags_list.append(StoryLine.open_flag(CH2_ID, CH2_FIRST_DAY, StoryLine.BASE_BRANCH))
 	flags_list.append_array(extra)
-	return _ch1_day(CH2_FIRST_DAY, 40, _story_flags(flags_list, CH1_DONE_AT + 5))
+	return _ch1_day(CH2_FIRST_DAY, 40, _story_flags(flags_list, CH2_OPEN_DONE))
 
 
 ## 열쇠의 모자 판: won이면 모자에 유효타 하나.
@@ -1645,16 +1668,16 @@ func _counter_ch2_key() -> String:
 	var day := _ch2_key_day()
 	_story_go(day, _ch2_tale(&"hearing_anselmo").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 안셀모 · 이야기 2장 — 9일차 열쇠 손님, 사연 %d자" % day.current_dialogue().length()
+	return "카운터: 안셀모 · 이야기 2장 — 20일차 열쇠 손님, 사연 %d자" % day.current_dialogue().length()
 
 
 func _counter_ch2_side() -> String:
 	var flags_list: Array = _ch2_prior_flags()
-	flags_list.append(StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH1_DONE_AT + 6))
-	var day := _ch1_day(11, 40, _story_flags(flags_list, CH1_DONE_AT + 6))
+	flags_list.append(StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT))
+	var day := _ch1_day(CH2_FIRST_DAY + 2, 40, _story_flags(flags_list, CH2_DONE_AT))
 	_story_go(day, _ch2_tale(&"market_silvio").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 실비오 — 11일차 곁 손님(열쇠를 9일차에 해낸 뒤)"
+	return "카운터: 실비오 — 22일차 곁 손님(열쇠를 20일차에 해낸 뒤)"
 
 
 func _closing_ch2_progress() -> String:
@@ -1665,13 +1688,13 @@ func _closing_ch2_progress() -> String:
 
 
 func _closing_ch2_open() -> String:
-	var day := _ch1_day(8, 40, _story_flags(_ch2_prior_flags(), CH1_DONE_AT + 5))
+	var day := _ch1_day(CH2_FIRST_DAY - 1, 40, _story_flags(_ch2_prior_flags(), CH2_OPEN_DONE))
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
 	var opened := str(day.closing_summary().get("story_opened", ""))
 	if opened != CH2_ID:
 		push_error("ui_shots: closing-ch2-open이 2장이 열린 폐점이 아니다 (열림 '%s')" % opened)
-	return "폐점: 8일차 — 2장의 문이 열린 날 (열림 %s)" % opened
+	return "폐점: 19일차 — 2장의 문이 열린 날 (열림 %s)" % opened
 
 
 func _closing_ch2_kept() -> String:
@@ -1699,9 +1722,11 @@ func _title_ch2() -> String:
 # ---------------------------------------------------------------- 실제 3장(ledger)의 열(계획 068b 결정 1821)
 
 const CH3_ID := "ledger"
-const CH3_FIRST_DAY := 11
-## 2장이 9일차에 해냄으로 끝났고 그때 해낸 수가 15 — 3장은 그 뒤의 해낸 수부터 센다.
-const CH2_DONE_AT := 15
+const CH3_FIRST_DAY := 33
+## 2장이 20일차에 해냄으로 끝났고 그때 해낸 수가 38 — 3장은 그 뒤의 해낸 수부터 센다(3장 문 min_done 24 · 염색장 매듭).
+const CH2_DONE_AT := CH2_OPEN_DONE + 1
+const CH3_OPEN_DONE := CH2_DONE_AT + 24
+const KNOT_DYERS := "knot.dyers"
 
 
 func _ch3_tale(tale_id: StringName) -> TaleData:
@@ -1713,17 +1738,17 @@ func _ch3_tale(tale_id: StringName) -> TaleData:
 
 
 func _ch3_prior_flags() -> Array:
-	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT), STORY_SEEN]
+	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT), KNOT_DYERS, STORY_SEEN]
 
 
-## 3장의 첫날(11일차) 아침: 문이 열렸고(bent면 oath_bent 표시와 bent 갈래) 2장 뒤 해낸 수가 2.
+## 3장의 첫날(33일차) 아침: 문이 열렸고(bent면 oath_bent 표시와 bent 갈래) 2장 뒤 해낸 수가 24.
 func _ch3_key_day(branch: String, extra: Array = []) -> DayState:
 	var flags_list: Array = _ch3_prior_flags()
 	flags_list.append(StoryLine.open_flag(CH3_ID, CH3_FIRST_DAY, branch))
 	if branch == "bent":
 		flags_list.append("story.oath_bent")
 	flags_list.append_array(extra)
-	return _ch1_day(CH3_FIRST_DAY, 40, _story_flags(flags_list, CH2_DONE_AT + 2))
+	return _ch1_day(CH3_FIRST_DAY, 40, _story_flags(flags_list, CH3_OPEN_DONE))
 
 
 ## 열쇠의 대련 판: won이면 세 번 무너뜨리고 끝, 아니면 시간 초과(무너뜨림 0).
@@ -1751,41 +1776,41 @@ func _counter_ch3_key() -> String:
 	var day := _ch3_key_day(StoryLine.BASE_BRANCH)
 	_story_go(day, _ch3_tale(&"ledger_serafina").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 세라피나 · 이야기 3장 — 11일차 열쇠 손님(base 문단), 사연 %d자" % day.current_dialogue().length()
+	return "카운터: 세라피나 · 이야기 3장 — 33일차 열쇠 손님(base 문단), 사연 %d자" % day.current_dialogue().length()
 
 
 func _counter_ch3_bent() -> String:
 	var day := _ch3_key_day("bent")
 	_story_go(day, _ch3_tale(&"ledger_serafina").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 세라피나 · 이야기 3장 — 11일차 열쇠 손님(bent 문단, 가장 긴 사연), 사연 %d자" % day.current_dialogue().length()
+	return "카운터: 세라피나 · 이야기 3장 — 33일차 열쇠 손님(bent 문단, 가장 긴 사연), 사연 %d자" % day.current_dialogue().length()
 
 
 func _counter_ch3_side() -> String:
 	var flags_list: Array = _ch3_prior_flags()
 	flags_list.append(StoryLine.open_flag(CH3_ID, CH3_FIRST_DAY, StoryLine.BASE_BRANCH))
-	flags_list.append(StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, "kept", CH2_DONE_AT + 3))
-	var day := _ch1_day(13, 40, _story_flags(flags_list, CH2_DONE_AT + 3))
+	flags_list.append(StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, "kept", CH3_DONE_AT))
+	var day := _ch1_day(CH3_FIRST_DAY + 2, 40, _story_flags(flags_list, CH3_DONE_AT))
 	_story_go(day, _ch3_tale(&"amends_leandro").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 레안드로 — 13일차 곁 손님(열쇠를 11일차에 해낸 뒤)"
+	return "카운터: 레안드로 — 35일차 곁 손님(열쇠를 33일차에 해낸 뒤)"
 
 
 func _closing_ch3_progress() -> String:
-	var day := _ch1_day(10, 40, _story_flags(_ch3_prior_flags(), CH2_DONE_AT + 1))
+	var day := _ch1_day(CH2_FIRST_DAY + 1, 40, _story_flags(_ch3_prior_flags(), CH2_DONE_AT + 1))
 	_story_to_closing(day, 3)
 	_screen(Session.CLOSING_PATH, day)
-	return "폐점: 2장이 끝난 다음 날(10일차) — 2장의 머리 · 형편 · 3장까지의 진행 줄"
+	return "폐점: 2장이 끝난 다음 날(21일차) — 2장의 머리 · 형편 · 3장까지의 진행 줄"
 
 
 func _closing_ch3_open() -> String:
-	var day := _ch1_day(10, 40, _story_flags(_ch3_prior_flags(), CH2_DONE_AT + 2))
+	var day := _ch1_day(CH3_FIRST_DAY - 1, 40, _story_flags(_ch3_prior_flags(), CH3_OPEN_DONE))
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
 	var opened := str(day.closing_summary().get("story_opened", ""))
 	if opened != CH3_ID:
 		push_error("ui_shots: closing-ch3-open이 3장이 열린 폐점이 아니다 (열림 '%s')" % opened)
-	return "폐점: 10일차 — 3장의 문이 열린 날 (열림 %s)" % opened
+	return "폐점: 32일차 — 3장의 문이 열린 날 (열림 %s)" % opened
 
 
 func _closing_ch3_kept() -> String:
@@ -1813,23 +1838,25 @@ func _title_ch3() -> String:
 # ---------------------------------------------------------------- 실제 4장(scar)의 열(계획 070 결정 1840)
 
 const CH4_ID := "scar"
-const CH4_FIRST_DAY := 14
-## 3장이 11일차에 끝났고 그때 해낸 수가 18 — 4장은 그 뒤의 해낸 수부터 센다.
-const CH3_DONE_AT := 18
+const CH4_FIRST_DAY := 46
+## 3장이 33일차에 끝났고 그때 해낸 수가 63 — 4장은 그 뒤의 해낸 수부터 센다(4장 문 min_done 24 · 매듭 2).
+const CH3_DONE_AT := CH3_OPEN_DONE + 1
+const CH4_OPEN_DONE := CH3_DONE_AT + 24
+const KNOTS_CH4: Array[String] = ["knot.dojo", "knot.fathers_sword"]
 
 
 ## 3장의 끝이 kept면 page 갈래, failed면 base 갈래의 앞 장 표시.
 func _ch4_prior_flags(ledger_end := "kept") -> Array:
 	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT),
-			StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, ledger_end, CH3_DONE_AT), STORY_SEEN]
+			StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, ledger_end, CH3_DONE_AT), KNOT_DYERS, KNOTS_CH4[0], KNOTS_CH4[1], STORY_SEEN]
 
 
-## 4장의 첫날(14일차) 아침: 문이 열렸고 3장 뒤 해낸 수가 4.
+## 4장의 첫날(46일차) 아침: 문이 열렸고 3장 뒤 해낸 수가 24.
 func _ch4_key_day(branch: String, extra: Array = []) -> DayState:
 	var flags_list: Array = _ch4_prior_flags("kept" if branch == "page" else "failed")
 	flags_list.append(StoryLine.open_flag(CH4_ID, CH4_FIRST_DAY, branch))
 	flags_list.append_array(extra)
-	return _ch1_day(CH4_FIRST_DAY, 40, _story_flags(flags_list, CH3_DONE_AT + 4))
+	return _ch1_day(CH4_FIRST_DAY, 40, _story_flags(flags_list, CH4_OPEN_DONE))
 
 
 ## 열쇠의 칼 든 손 판: won이면 칼 든 손에 유효타 하나(스침도 보는 조건이라 다른 부위는 건드리지 않는다).
@@ -1856,41 +1883,41 @@ func _counter_ch4_page() -> String:
 	var day := _ch4_key_day("page")
 	_story_go(day, _ch3_tale(&"scar_nino").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 니노 · 이야기 4장 — 14일차 열쇠 손님(page 문단, 가장 긴 사연), 사연 %d자" % day.current_dialogue().length()
+	return "카운터: 니노 · 이야기 4장 — 46일차 열쇠 손님(page 문단, 가장 긴 사연), 사연 %d자" % day.current_dialogue().length()
 
 
 func _counter_ch4_base() -> String:
 	var day := _ch4_key_day(StoryLine.BASE_BRANCH)
 	_story_go(day, _ch3_tale(&"scar_nino").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 니노 · 이야기 4장 — 14일차 열쇠 손님(base 문단), 사연 %d자" % day.current_dialogue().length()
+	return "카운터: 니노 · 이야기 4장 — 46일차 열쇠 손님(base 문단), 사연 %d자" % day.current_dialogue().length()
 
 
 func _counter_ch4_side() -> String:
 	var flags_list: Array = _ch4_prior_flags()
 	flags_list.append(StoryLine.open_flag(CH4_ID, CH4_FIRST_DAY, "page"))
-	flags_list.append(StoryLine.done_flag(CH4_ID, CH4_FIRST_DAY, "kept", CH3_DONE_AT + 5))
-	var day := _ch1_day(16, 40, _story_flags(flags_list, CH3_DONE_AT + 5))
+	flags_list.append(StoryLine.done_flag(CH4_ID, CH4_FIRST_DAY, "kept", CH4_DONE_AT))
+	var day := _ch1_day(CH4_FIRST_DAY + 2, 40, _story_flags(flags_list, CH4_DONE_AT))
 	_story_go(day, _ch3_tale(&"guild_matteo").commission.client_name)
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 마테오 — 16일차 곁 손님(열쇠를 14일차에 해낸 뒤)"
+	return "카운터: 마테오 — 48일차 곁 손님(열쇠를 46일차에 해낸 뒤)"
 
 
 func _closing_ch4_progress() -> String:
-	var day := _ch1_day(12, 40, _story_flags(_ch4_prior_flags(), CH3_DONE_AT + 1))
+	var day := _ch1_day(CH3_FIRST_DAY + 1, 40, _story_flags(_ch4_prior_flags(), CH3_DONE_AT + 1))
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
-	return "폐점: 3장이 끝난 다음 날(12일차) — 3장의 머리 · 형편 · 4장까지의 진행 줄"
+	return "폐점: 3장이 끝난 다음 날(34일차) — 3장의 머리 · 형편 · 4장까지의 진행 줄"
 
 
 func _closing_ch4_open() -> String:
-	var day := _ch1_day(13, 40, _story_flags(_ch4_prior_flags(), CH3_DONE_AT + 4))
+	var day := _ch1_day(CH4_FIRST_DAY - 1, 40, _story_flags(_ch4_prior_flags(), CH4_OPEN_DONE))
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
 	var opened := str(day.closing_summary().get("story_opened", ""))
 	if opened != CH4_ID:
 		push_error("ui_shots: closing-ch4-open이 4장이 열린 폐점이 아니다 (열림 '%s')" % opened)
-	return "폐점: 13일차 — 4장의 문이 열린 날 (열림 %s)" % opened
+	return "폐점: 45일차 — 4장의 문이 열린 날 (열림 %s)" % opened
 
 
 func _closing_ch4_kept() -> String:
@@ -1919,9 +1946,10 @@ func _title_ch4() -> String:
 
 const CH5_ID := "edict"
 const CH5_KEY_ID := &"edict_anselmo"
-const CH5_FIRST_DAY := 17
-## 4장이 14일차에 끝났고 그때 해낸 수가 23 — 5장은 그 뒤의 해낸 수부터 센다.
-const CH4_DONE_AT := 23
+const CH5_FIRST_DAY := 60
+## 4장이 46일차에 끝났고 그때 해낸 수가 88 — 5장은 그 뒤의 해낸 수부터 센다(5장 문 min_done 24).
+const CH4_DONE_AT := CH4_OPEN_DONE + 1
+const CH5_OPEN_DONE := CH4_DONE_AT + 24
 ## 점수를 끼운 일정의 사본(자원 캐시가 약한 참조라 쥐고 있어야 한다).
 var _ch5_scheds: Dictionary = {}
 
@@ -1985,7 +2013,7 @@ func _ch5_key_day(day_number: int, branch: String, losses := 0, score := -1, ext
 	var flags_list: Array = _ch5_prior_flags("kept" if branch == "letgo" else "failed")
 	flags_list.append(StoryLine.open_flag(CH5_ID, day_number if losses == 0 else CH5_FIRST_DAY + 3 * losses, branch, losses))
 	flags_list.append_array(extra)
-	return _ch5_day(day_number, _story_flags(flags_list, CH4_DONE_AT + 2), score)
+	return _ch5_day(day_number, _story_flags(flags_list, CH5_OPEN_DONE), score)
 
 
 ## 5장 열쇠 손님을 카운터에 세우고 찍는다. 사연이 마지막 줄에 닿는지는 러너의 counterfit이 본다.
@@ -2006,36 +2034,36 @@ func _ch5_closing_end(day: DayState, decline_key: bool) -> String:
 
 
 func _counter_ch5_letgo() -> String:
-	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY, "letgo"), "17일차 열쇠 손님(letgo 문단, 가장 긴 사연)")
+	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY, "letgo"), "60일차 열쇠 손님(letgo 문단, 가장 긴 사연)")
 
 
 func _counter_ch5_base() -> String:
-	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY, StoryLine.BASE_BRANCH), "17일차 열쇠 손님(base 문단)")
+	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY, StoryLine.BASE_BRANCH), "60일차 열쇠 손님(base 문단)")
 
 
 func _counter_ch5_retry1() -> String:
-	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY + 3, "letgo", 1), "20일차 한 번 진 뒤 다시 청함 1")
+	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY + 3, "letgo", 1), "63일차 한 번 진 뒤 다시 청함 1")
 
 
 func _counter_ch5_retry2() -> String:
-	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY + 6, "letgo", 2), "23일차 두 번 진 뒤 다시 청함 2")
+	return _ch5_counter(_ch5_key_day(CH5_FIRST_DAY + 6, "letgo", 2), "66일차 두 번 진 뒤 다시 청함 2")
 
 
 func _closing_ch5_progress() -> String:
-	var day := _ch5_day(15, _story_flags(_ch5_prior_flags(), CH4_DONE_AT + 1))
+	var day := _ch5_day(CH4_FIRST_DAY + 1, _story_flags(_ch5_prior_flags(), CH4_DONE_AT + 1))
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
-	return "폐점: 4장이 끝난 다음 날(15일차) — 4장의 머리 · 형편 · 5장까지의 진행 줄"
+	return "폐점: 4장이 끝난 다음 날(47일차) — 4장의 머리 · 형편 · 5장까지의 진행 줄"
 
 
 func _closing_ch5_open() -> String:
-	var day := _ch5_day(16, _story_flags(_ch5_prior_flags(), CH4_DONE_AT + 2))
+	var day := _ch5_day(CH5_FIRST_DAY - 1, _story_flags(_ch5_prior_flags(), CH5_OPEN_DONE))
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
 	var opened := str(day.closing_summary().get("story_opened", ""))
 	if opened != CH5_ID:
 		push_error("ui_shots: closing-ch5-open이 5장이 열린 폐점이 아니다 (열림 '%s')" % opened)
-	return "폐점: 16일차 — 5장의 문이 열린 날 (열림 %s)" % opened
+	return "폐점: 59일차 — 5장의 문이 열린 날 (열림 %s)" % opened
 
 
 func _closing_ch5_retry() -> String:
