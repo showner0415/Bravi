@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 규칙 갈래에 알린 075b의 파일(2026-12-01 → 075c 작업 0에서 옮김)
+
+> 075b: `data/day_schedule.tres`(날 98 · `loop_from 92`) · 새 `data/days/tail_1~7.tres` · 새 `tests/old14.gd` · `tests/tale_tests.gd`(T308의 일정 → OLD14) · `tests/verify.ps1`(`storygold`를 `-Old14 -Days 42`로, 새 단계 `storygold100`) · `tests/ui_shots.gd`(`_story_schedule` · `_knot_schedule` · `_ch1_schedule`의 바탕 → OLD14) · `tests/story_walk_main.gd` · `tests/run_story_walk.ps1`(`-Old14`, `-Days` 기본 100) · `chapter_tests` · `story_tests` · `story_screen_tests` · `chain_tests` · `week_tests` · `week2_frame_tests` · `stage6_tests`. 결정 2050~2058 · 테스트 T405 · T406.
+
 ### 메인 스토리 — 075 끝, 다음은 075b이던 문단(2026-12-01 → 075b가 끝나며 옮김)
 
 **075(늘린 틀)가 끝났다(2026-12-01). 다음은 `/clear` 뒤 "계획 계속 진행해줘"로 075b(긴 일정의 뼈대)를 planner에게 맡긴다** — 같은 번호의 덧계획이지만 075b가 059 급이라 이 자리에서 끊었다. 075b의 범위는 로드맵 `docs/plans/074-story-expansion-roadmap.md`(30KB 넘음 — Grep으로) "계획의 차례" 표 363줄과 285~303줄(날 목록 15~98 · 꼬리 판 일곱 · `loop_from 92`, `OLD14` 세 겹 fixture(`days` · `tales` · `chapters` — v3 T3) · `-Old14` 걷기, 장 시나리오 T244~T262 · T308을 `OLD14` + `OLD_GATES`로, 14일을 박은 테스트 고침과 새 불변식, 100일 골든 · `-Days` 기본 100 · storygold 두 줄, **장의 문 칸은 그대로**, 완료 확인 tests 단계 초 1.5배 안). 075가 남긴 것: 결정 2030~2049, 테스트 T400~T404(`tests/chain_tests.gd`), 표 `tests/story_tables.gd`, 걷기의 새 머리 줄 여덟 · 새 띠(실제 일정의 `band`는 075c까지 EARLY — 예상), `Fixture.with_chains`, 100일 걷기는 한 번에 8~10초(075b가 verify에 넣어도 된다). 지금 수: tests 304 · UI 147 · story · nostory 골든 SAME · V0 tests 초 290 → 288. 보고서 `docs/reports/075-story-frame.md`. 디자인 비차단 하나(꼭 맺을 연계가 남은 카드의 귀띔)는 실제 장에 `requires_knots`를 처음 넣는 연계 계획이 정한다. worktree `.claude/worktrees/agent-a5b30208249e75d87`은 다 옮겼다(지워도 된다). 그 뒤 075c → 076 …, 끝에 089 · 090 · 072 · 073. 지난 문단은 `docs/HANDOFF_HISTORY.md` 1번 머리.
