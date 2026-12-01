@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_hold")
-blocks_needed = 8
+blocks_needed = 6
 early_touch_penalty = 55
 early_hint = "아직이에요"
 ready_text = "이제 끝내 주세요"
