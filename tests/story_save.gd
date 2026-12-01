@@ -27,6 +27,15 @@ const CHAPTER_FOUR_PATH := "user://bravi_story_ch4_save.json"
 const CHAPTER_FOUR_FLAGS := ["story.prologue", "story.done.sheath.5.kept.9", "story.done.hearing.9.kept.15", "story.done.ledger.11.kept.18", "story.tally.22"]
 ## -Base: 3장 끝만 못 해냄으로 바꿔 4장의 base 갈래를 본다(4장과만).
 const CHAPTER_FOUR_BASE_FLAGS := ["story.prologue", "story.done.sheath.5.kept.9", "story.done.hearing.9.kept.15", "story.done.ledger.11.failed.18", "story.tally.22"]
+## 5장용(계획 071 1861): 4장이 14일차에 해냄으로 끝났고(그때 해낸 수 24) 지금 26 — 16일차 폐점에 5장의 문(첫날 17)이 열린다(평판 40 ≥ 20 · 4장 뒤 해낸 2 · 14 + 뜸 3 = 17 ≤ 16 + 1).
+const CHAPTER_FIVE_DAY := 16
+const CHAPTER_FIVE_PATH := "user://bravi_story_ch5_save.json"
+const CHAPTER_FIVE_FLAGS := ["story.prologue", "story.done.sheath.5.kept.9", "story.done.hearing.9.kept.15", "story.done.ledger.11.kept.18", "story.done.scar.14.kept.24", "story.tally.26"]
+## -Base: 4장 끝만 못 해냄으로 바꿔 5장의 base 갈래를 본다(4 · 5장과만).
+const CHAPTER_FIVE_BASE_FLAGS := ["story.prologue", "story.done.sheath.5.kept.9", "story.done.hearing.9.kept.15", "story.done.ledger.11.kept.18", "story.done.scar.14.failed.24", "story.tally.26"]
+## -Retry: 5장이 한 번 진 채 열린 표시(첫날 17 · 갈래 letgo · 진 횟수 1) — 5장과만. -Base와 함께면 갈래는 base.
+const CHAPTER_FIVE_RETRY_FLAG := "story.open.edict.17.letgo.1"
+const CHAPTER_FIVE_RETRY_BASE_FLAG := "story.open.edict.17.base.1"
 ## 3장의 bent 갈래를 고르는 표시(-Bent — 3장과만).
 const BENT_FLAG := "story.oath_bent"
 
@@ -42,6 +51,8 @@ static func day_of(chapter: int) -> int:
 			return CHAPTER_THREE_DAY
 		4:
 			return CHAPTER_FOUR_DAY
+		5:
+			return CHAPTER_FIVE_DAY
 	return 0
 
 
@@ -56,11 +67,13 @@ static func default_path(chapter: int) -> String:
 			return CHAPTER_THREE_PATH
 		4:
 			return CHAPTER_FOUR_PATH
+		5:
+			return CHAPTER_FIVE_PATH
 	return ""
 
 
-## 장 chapter(1 · 2 · 3 · 4)를 여는 날 아침의 저장. extra_flags는 갈래 입력(dunned_master · sparred_master · story.oath_bent)처럼 더하는 표시다(2장은 갈래가 하나라 쓰지 않는다).
-static func morning(extra_flags := PackedStringArray(), chapter := 1, base := false) -> Dictionary:
+## 장 chapter(1~5)를 여는 날 아침의 저장. extra_flags는 갈래 입력(dunned_master · sparred_master · story.oath_bent)처럼 더하는 표시다(2장은 갈래가 하나라 쓰지 않는다). retry는 5장이 한 번 진 채 열린 표시를 더한다.
+static func morning(extra_flags := PackedStringArray(), chapter := 1, base := false, retry := false) -> Dictionary:
 	var flags: Array = BASE_FLAGS.duplicate()
 	if chapter == 2:
 		flags = CHAPTER_TWO_FLAGS.duplicate()
@@ -68,6 +81,10 @@ static func morning(extra_flags := PackedStringArray(), chapter := 1, base := fa
 		flags = CHAPTER_THREE_FLAGS.duplicate()
 	elif chapter == 4:
 		flags = (CHAPTER_FOUR_BASE_FLAGS if base else CHAPTER_FOUR_FLAGS).duplicate()
+	elif chapter == 5:
+		flags = (CHAPTER_FIVE_BASE_FLAGS if base else CHAPTER_FIVE_FLAGS).duplicate()
+		if retry:
+			flags.append(CHAPTER_FIVE_RETRY_BASE_FLAG if base else CHAPTER_FIVE_RETRY_FLAG)
 	for flag in extra_flags:
 		if flag != "" and not flags.has(flag):
 			flags.append(flag)
@@ -89,7 +106,7 @@ static func refusal(path: String) -> String:
 
 ## 다른 장의 따로 둔 파일이면 그 까닭, 아니면 빈 글(1 · 2장 파일에 3장 저장을 덮지 않는다).
 static func other_chapter_refusal(path: String, chapter: int) -> String:
-	for other in [1, 2, 3, 4]:
+	for other in [1, 2, 3, 4, 5]:
 		if other != chapter and _normal(path) == _normal(default_path(other)):
 			return "%s는 %d장의 저장 파일이다" % [default_path(other), other]
 	return ""
