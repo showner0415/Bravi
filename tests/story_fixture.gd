@@ -38,6 +38,12 @@ static func chapters(thresholds: Dictionary) -> Array[StoryChapter]:
 		chapter.min_done = int(row.get("min_done", 0))
 		chapter.min_day = int(row.get("min_day", 0))
 		chapter.gap_days = int(row.get("gap_days", 0))
+		chapter.min_knots = int(row.get("min_knots", 0))
+		chapter.latest_day = int(row.get("latest_day", 0))
+		var needs: Array[StringName] = []
+		for need in row.get("requires_knots", []):
+			needs.append(StringName(String(need)))
+		chapter.requires_knots = needs
 		if i == CHAPTER_IDS.size() - 1:
 			chapter.retry_limit = RETRY_LIMIT
 			chapter.retry_wait_days = RETRY_WAIT
@@ -99,6 +105,62 @@ static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
 	built.chapters.append_array(chapter_list)
 	built.tales.append_array(tales(chapter_list))
 	return built
+
+
+## 시험용 연계 둘(계획 075 결정 2039): tfixed는 9 · 14일차 고정 날의 판 둘, tbound는 2장 곁의 판 둘. 받은 일정의 날 · 불러온 자원은 고치지 않고 새 DayData로 바꾼다.
+static func with_chains(built: DaySchedule) -> DaySchedule:
+	var fixed1 := _chain_tale(&"tfixed", 1, 2)
+	fixed1.from_day = 9
+	var fixed2 := _chain_tale(&"tfixed", 2, 2)
+	fixed2.from_day = 14
+	fixed2.until_day = 20
+	fixed2.commission.requires_flags = PackedStringArray(["chain.tfixed.1"])
+	var bound1 := _chain_tale(&"tbound", 1, 2)
+	bound1.chapter = &"ch2"
+	bound1.chapter_wait_days = 3
+	var bound2 := _chain_tale(&"tbound", 2, 2)
+	bound2.chapter = &"ch2"
+	bound2.chapter_wait_days = 7
+	bound2.commission.requires_flags = PackedStringArray(["chain.tbound.1"])
+	for tale in [fixed1, fixed2, bound1, bound2]:
+		built.tales.append(tale)
+	for chapter in built.chapters:
+		if chapter.id == &"ch2":
+			chapter.side_tales.append(bound1.id)
+			chapter.side_tales.append(bound2.id)
+	_put_day_head(built, 9, fixed1.commission)
+	_put_day_head(built, 14, fixed2.commission)
+	return built
+
+
+static func _put_day_head(built: DaySchedule, day_number: int, head: Commission) -> void:
+	var index := -1
+	var seen := 0
+	for i in built.days.size():
+		if built.days[i] == null:
+			continue
+		seen += 1
+		if seen == day_number:
+			index = i
+			break
+	if index < 0:
+		return
+	var old := built.days[index]
+	var fresh := DayData.new()
+	fresh.commissions.append(head)
+	fresh.commissions.append_array(old.commissions)
+	fresh.base_guests = old.base_guests
+	built.days[index] = fresh
+
+
+static func _chain_tale(chain_id: StringName, order: int, count: int) -> TaleData:
+	var tale := _tale(StringName("%s_%d" % [chain_id, order]), &"", "연계 손님 %s%d" % [String(chain_id).substr(1, 1).to_upper(), order], OpponentData.new())
+	tale.chain = chain_id
+	tale.decline_returns = 0
+	var mark := "knot.%s" % chain_id if order == count else "chain.%s.%d" % [chain_id, order]
+	tale.commission.sets_flags = PackedStringArray([mark])
+	tale.commission.excluded_flags = PackedStringArray([mark])
+	return tale
 
 
 ## schedule()이 지은 장 · 열쇠 의뢰에 글자 한도(StoryText) 끝까지 채운 자리표시 글을 넣는다(계획 065a 결정 1607). 지은 새 자원만 고치고, 불러온 이야기(chapter가 빈 것)는 건드리지 않는다.

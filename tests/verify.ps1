@@ -89,8 +89,8 @@ $scripts = @{
 	bastihand = 'run_duel_stats.ps1'; bastihandwrong = 'run_duel_stats.ps1'; bastihandtiers = 'run_duel_stats.ps1'; bastidisarm = 'run_duel_stats.ps1'; bastinaive = 'run_duel_stats.ps1'; bastidisarmtiers = 'run_duel_stats.ps1'; edict5 = 'run_duel_stats.ps1'; edict5wrong = 'run_duel_stats.ps1'; edict5naive = 'run_duel_stats.ps1'; edict5low = 'run_duel_stats.ps1'; edict5tiers = 'run_duel_stats.ps1'
 }
 $extra = @{
-	# Plan 068 decision 1730: the score-hand golden. The hand "always" walks the real schedule 42 days and its lines are compared with tests/golden/story_walk_42.txt (rewrite it with run_story_walk.ps1 -Mode base -Hands always -WriteGolden whenever a chapter is added).
-	storygold = @('-Mode', 'base', '-Hands', 'always', '-CheckGolden')
+	# Plan 068 decision 1730: the score-hand golden. The hand "always" walks the real schedule 42 days and its lines are compared with tests/golden/story_walk_42.txt (rewrite it with run_story_walk.ps1 -Mode base -Hands always -WriteGolden whenever a chapter is added). (plan 075: -Days 42 explicit; 075b moves the default)
+	storygold = @('-Mode', 'base', '-Hands', 'always', '-CheckGolden', '-Days', '42')
 	# Small tier set (plan 040 decision 593): every opponent's last tier; a bot that misjudges heights and one that does not.
 	tierwrong = @('-Tier', 'last', '-Opening', '3', '-Nine', '-Miss', '0.1')
 	tierclean = @('-Tier', 'last', '-Opening', '3', '-Nine')

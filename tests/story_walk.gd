@@ -14,12 +14,14 @@ const FRAME_HANDS: Array[String] = ["declinekey"]
 const FIVE_HANDS: Array[String] = ["ch5lose", "ch5losedecline", "ch5worst"]
 ## 064 결정 1570의 목표 띠(장의 첫날 [하한, 상한]). 손 이름 → 띠 열쇠: halfb는 half와 같은 띠, 늘 거절은 declinekey.
 const BANDS := {
-	"always": {"ch1": [5, 7], "ch2": [9, 11], "ch3": [11, 13], "ch4": [14, 16], "ch5": [16, 19]},
-	"half": {"ch1": [6, 10], "ch2": [10, 14], "ch3": [13, 18], "ch4": [16, 22], "ch5": [19, 26]},
-	"declinekey": {"ch1": [5, 8]},
+	"always": {"ch1": [8, 10], "ch2": [20, 23], "ch3": [33, 36], "ch4": [46, 50], "ch5": [60, 63]},
+	"half": {"ch1": [10, 14], "ch2": [26, 32], "ch3": [40, 48], "ch4": [54, 64], "ch5": [68, 78]},
+	"declinekey": {"ch1": [8, 10], "ch2": [20, 26], "ch3": [33, 40], "ch4": [46, 54], "ch5": [60, 68]},
+	"fail": {"ch1": [1, 16], "ch2": [1, 34], "ch3": [1, 50], "ch4": [1, 66], "ch5": [1, 80]},
 }
-## 엔딩(5장이 끝난 날)이 이 날 안이어야 한다.
-const END_LIMITS := {"always": 21, "half": 30, "declinekey": 36}
+## 엔딩(5장이 끝난 날)이 이 날 안이어야 한다. 아래 한도는 bandend 줄이 쓴다(계획 075 결정 2038).
+const END_LIMITS := {"always": 66, "half": 85, "declinekey": 72, "fail": 100}
+const END_LOWER := 60
 const CH5_SPAN_LIMIT := 18
 const CH5_STOOD_LIMIT := 9
 const OPPONENT_DIR := "res://data/opponents/"
@@ -27,11 +29,11 @@ const WIN_SCORE := 100
 const HALF_SCORE := 90
 ## 걷기의 문턱 표(결정 1593). 작업 6이 고른다. 테스트의 TEST_THRESHOLDS와 서로 읽지 않는다. 출발값은 064 결정 1568의 초안을 상대 셈으로 옮긴 것이다.
 const WALK_THRESHOLDS := {
-	"ch1": {"min_reputation": 24, "min_done": 9, "min_day": 5, "gap_days": 0},
-	"ch2": {"min_reputation": 14, "min_done": 5, "min_day": 9, "gap_days": 2},
-	"ch3": {"min_reputation": 16, "min_done": 2, "min_day": 6, "gap_days": 2},
-	"ch4": {"min_reputation": 16, "min_done": 4, "min_day": 13, "gap_days": 3},
-	"ch5": {"min_reputation": 20, "min_done": 2, "min_day": 13, "gap_days": 3},
+	"ch1": {"min_reputation": 20, "min_done": 12, "min_day": 8, "gap_days": 0, "latest_day": 16},
+	"ch2": {"min_reputation": 20, "min_done": 24, "min_day": 20, "gap_days": 6, "latest_day": 34},
+	"ch3": {"min_reputation": 20, "min_done": 24, "min_day": 33, "gap_days": 6, "latest_day": 50, "min_knots": 2, "requires_knots": ["tbound"]},
+	"ch4": {"min_reputation": 20, "min_done": 24, "min_day": 46, "gap_days": 6, "latest_day": 66, "min_knots": 2},
+	"ch5": {"min_reputation": 20, "min_done": 24, "min_day": 60, "gap_days": 6, "latest_day": 80, "min_knots": 2},
 }
 
 ## 의뢰의 id(get_instance_id) → 그 의뢰에 끼운 WalkScore. 원래 조건은 처음 한 번만 잡고 다시 잡지 않는다.
@@ -213,12 +215,17 @@ static func _play(day: DayState, hand: String, day_number: int, settled: int, bo
 	if not book.has("keys"):
 		book["keys"] = []
 		book["sides"] = []
+	if not book.has("made"):
+		book["made"] = 0
+		book["stood_tales"] = []
 	while day.phase != DayState.Phase.CLOSING and guard < 60:
 		guard += 1
 		if day.phase == DayState.Phase.COUNTER:
 			var listed := day.data.commissions[day.index]
 			var tale := TaleLine.find(schedule.tales, listed)
 			var key_chapter := _key_chapter(tale)
+			if tale != null:
+				(book["stood_tales"] as Array).append(String(tale.id))
 			if tale != null and tale.chapter != &"":
 				if key_chapter != "":
 					(book["keys"] as Array).append(key_chapter)
@@ -228,6 +235,8 @@ static func _play(day: DayState, hand: String, day_number: int, settled: int, bo
 				day.decline()
 			else:
 				day.accept()
+				if tale != null:
+					book["made"] = int(book["made"]) + 1
 				var fight := _fight(hand, settled, not fought, key_chapter, _last_chapter(schedule))
 				if int(fight["score"]) >= 0:
 					WalkScore.score_now = int(fight["score"])
@@ -311,6 +320,12 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 		var row := {"day": n, "morning_rep": morning_rep, "stars": reputation_rules.stars(morning_rep), "built": built_names, "front": front,
 			"guests": guests, "fought": day.results.size(), "done_today": done, "injured": injured, "duel_cost": cost,
 			"flags": sorted_flags, "money": money, "reputation": reputation}
+		# 075 칸: walk_line · digest_line은 읽지 않는다(골든). 새 머리 줄만 읽는다.
+		var closed_flags := PackedStringArray(sorted_flags)
+		row["made"] = int(book["made"])
+		row["queue"] = TaleLine.waiting(schedule.tales, closed_flags, n)
+		row["knots"] = StoryLine.knots(closed_flags, schedule.tales, n)
+		row["stood_tales"] = book["stood_tales"]
 		if frame:
 			row["frame"] = _frame_close(info, book, morning_flags, PackedStringArray(sorted_flags), schedule, n, reputation)
 		rows.append(row)
@@ -371,7 +386,7 @@ static func first_head_day(schedule: DaySchedule, opponent: OpponentData) -> int
 
 ## 실제 일정의 사본 + 시험용 장 다섯과 그 이야기(문턱은 WALK_THRESHOLDS). 실제 자원은 고치지 않는다.
 static func frame_schedule(base: DaySchedule) -> DaySchedule:
-	return Fixture.schedule(base, WALK_THRESHOLDS)
+	return Fixture.with_chains(Fixture.schedule(base, WALK_THRESHOLDS))
 
 
 ## 실제 일정의 사본 + 5장 하나. 조건이 비어 1일차 폐점에 열려 2일차가 첫날이다(5장의 열쇠는 이름만 있는 상대).
@@ -484,7 +499,15 @@ static func _frame_close(info: Dictionary, book: Dictionary, morning_flags: Pack
 		if before[i] == "n" and after[i] != "n":
 			opened = String(schedule.chapters[i].id)
 	out["opened"] = opened
-	var progress := StoryLine.progress(after_flags, schedule.chapters, n, reputation)
+	var via := ""
+	if opened != "":
+		var kept := PackedStringArray()
+		for flag in after_flags:
+			if not flag.begins_with(StoryLine.OPEN_PREFIX + opened + "."):
+				kept.append(flag)
+		via = StoryLine.open_via(kept, schedule.chapters, n, reputation, schedule.tales)
+	out["via"] = via
+	var progress := StoryLine.progress(after_flags, schedule.chapters, n, reputation, schedule.tales)
 	var all_but := ""
 	if not progress.is_empty() and bool(progress["all_but_day"]):
 		all_but = str(progress["chapter"])
@@ -545,11 +568,157 @@ static func chapter_lines(hand: String, summary: Array[Dictionary]) -> PackedStr
 	return out
 
 
+## 계획 075 결정 2037의 새 머리 줄(점수 손만). 모두 walk_line · digest_line 밖이라 골든에 들지 않는다.
+const RATIO_WINDOWS := [["1-end", 1, 0], ["1-98", 1, 98], ["15-34", 15, 34], ["35-54", 35, 54], ["55-74", 55, 74], ["75-end", 75, 0]]
+const RATIO_MIN_DAYS := 10
+
+
+## bandend,<손>,<끝난 날>,<아래>-<위>,OK|EARLY|LATE|NEVER. 띠가 없는 손 · 장이 없는 걷기는 줄이 없다.
+static func bandend_lines(hand: String, summary: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var key := band_key(hand)
+	if key == "" or not _has_last(summary):
+		return out
+	var end_day := _end_day_of(summary)
+	var limit := int(END_LIMITS[key])
+	out.append("bandend,%s,%d,%d-%d,%s" % [hand, end_day, END_LOWER, limit, band_verdict(end_day, END_LOWER, limit)])
+	return out
+
+
+## walkknot,<손>,<날>,<매듭 수>: 폐점 뒤 매듭 수가 전날과 다른 날마다 + 걷기의 마지막 날(겹치면 하나).
+static func knot_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var previous := 0
+	for i in rows.size():
+		var count := int(rows[i]["knots"])
+		if count != previous or i == rows.size() - 1:
+			out.append("walkknot,%s,%d,%d" % [hand, int(rows[i]["day"]), count])
+		previous = count
+	return out
+
+
+## walkvia,<손>,<장 id>,gates|latest: 장이 열린 폐점마다.
+static func via_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for row in rows:
+		if not row.has("frame"):
+			continue
+		var f: Dictionary = row["frame"]
+		if str(f["opened"]) != "":
+			out.append("walkvia,%s,%s,%s" % [hand, f["opened"], _dash(str(f["via"]))])
+	return out
+
+
+## walkratio,<손>,<창>,<손으로 짠 결투>,<결투>,<%>: 엔딩 날 E · 걸은 마지막 날 L로 창을 자르고 열흘 미만은 내지 않는다.
+static func ratio_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rows.is_empty():
+		return out
+	var ending := _end_day_of(summary)
+	var last_day := int(rows[rows.size() - 1]["day"])
+	for window in RATIO_WINDOWS:
+		var label := str(window[0])
+		var from_day := int(window[1])
+		var to_day := int(window[2])
+		if label == "1-98":
+			pass
+		elif to_day == 0:
+			if ending <= 0:
+				continue
+			to_day = ending
+		elif ending > 0:
+			to_day = mini(to_day, ending)
+		if to_day > last_day or to_day - from_day + 1 < RATIO_MIN_DAYS:
+			continue
+		var made := 0
+		var fought := 0
+		for row in rows:
+			var day_n := int(row["day"])
+			if day_n >= from_day and day_n <= to_day:
+				made += int(row["made"])
+				fought += int(row["fought"])
+		var percent := 0 if fought == 0 else roundi(100.0 * made / fought)
+		out.append("walkratio,%s,%s,%d,%d,%d" % [hand, label, made, fought, percent])
+	return out
+
+
+## walkgap,<손>,<최대 연속 일수>,<시작 날>: 손으로 짠 판을 치르지 않은 날이 이어진 최대(1일차 ~ 엔딩 또는 마지막 날).
+static func gap_line(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> String:
+	var limit := _end_day_of(summary)
+	if limit <= 0 and not rows.is_empty():
+		limit = int(rows[rows.size() - 1]["day"])
+	var best := 0
+	var best_start := 0
+	var run := 0
+	var run_start := 0
+	for row in rows:
+		var day_n := int(row["day"])
+		if day_n > limit:
+			break
+		if int(row["made"]) == 0:
+			if run == 0:
+				run_start = day_n
+			run += 1
+			if run > best:
+				best = run
+				best_start = run_start
+		else:
+			run = 0
+	return "walkgap,%s,%d,%d" % [hand, best, best_start]
+
+
+## walkqueue,<손>,<최댓값>,<그날>: 폐점 뒤 아직 안 한 선 이야기 수의 최대와 그 첫날.
+static func queue_line(hand: String, rows: Array[Dictionary]) -> String:
+	var best := 0
+	var best_day := 0
+	for row in rows:
+		if int(row["queue"]) > best:
+			best = int(row["queue"])
+			best_day = int(row["day"])
+	return "walkqueue,%s,%d,%d" % [hand, best, best_day]
+
+
+## walkchain,<손>,<연계>,<첫 판의 날>,<매듭의 날>: 일정의 연계마다(id 차례). 0은 없음.
+static func chain_lines(hand: String, rows: Array[Dictionary], tales: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	var ids := PackedStringArray()
+	for entry in tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chain != &"" and not ids.has(String(tale.chain)):
+			ids.append(String(tale.chain))
+	ids.sort()
+	for chain_id in ids:
+		var first_day := 0
+		var knot_day := 0
+		for row in rows:
+			if first_day == 0:
+				for tale_id in row["stood_tales"] as Array:
+					for entry in tales:
+						var tale := entry as TaleData
+						if tale != null and String(tale.id) == str(tale_id) and String(tale.chain) == chain_id:
+							first_day = int(row["day"])
+			if knot_day == 0 and StoryLine.knotted(PackedStringArray(row["flags"]), tales, int(row["day"])).has(chain_id):
+				knot_day = int(row["day"])
+		out.append("walkchain,%s,%s,%d,%d" % [hand, chain_id, first_day, knot_day])
+	return out
+
+
+## walkmoney,<손>,<날>,<소지금>: 7 · 14 · 21 …일차 폐점 뒤.
+static func money_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for row in rows:
+		if int(row["day"]) % 7 == 0:
+			out.append("walkmoney,%s,%d,%d" % [hand, int(row["day"]), int(row["money"])])
+	return out
+
+
 static func band_key(hand: String) -> String:
 	if hand == "half" or hand == "halfb":
 		return "half"
 	if hand == "always" or hand == "declinekey":
 		return hand
+	if hand == "fail" or hand == "failhurt":
+		return "fail"
 	return ""
 
 
@@ -626,7 +795,7 @@ static func half_pair_lines(a: Array[Dictionary], b: Array[Dictionary]) -> Packe
 
 
 ## 걷기가 끝난 날 아직 안 끝난 첫 장과 그 장에 모자란 것. {chapter, missing}. 열려 있는데 못 끝낸 장이면 missing은 "열린 채".
-static func blocked(rows: Array[Dictionary], chapters: Array[StoryChapter]) -> Dictionary:
+static func blocked(rows: Array[Dictionary], chapters: Array[StoryChapter], tales: Array = []) -> Dictionary:
 	if rows.is_empty():
 		return {"chapter": "-", "missing": "-"}
 	var last := rows[rows.size() - 1]
@@ -637,7 +806,7 @@ static func blocked(rows: Array[Dictionary], chapters: Array[StoryChapter]) -> D
 			continue
 		if str(st["state"]) == StoryLine.OPEN:
 			return {"chapter": String(chapter.id), "missing": "열린 채"}
-		var progress := StoryLine.progress(flags, chapters, int(last["day"]), int(last["reputation"]))
+		var progress := StoryLine.progress(flags, chapters, int(last["day"]), int(last["reputation"]), tales)
 		var parts := PackedStringArray()
 		if not progress.is_empty():
 			var rep_lack := int(progress["reputation_need"]) - int(progress["reputation"])
@@ -649,6 +818,8 @@ static func blocked(rows: Array[Dictionary], chapters: Array[StoryChapter]) -> D
 				parts.append("해낸 일 %d 모자람" % done_lack)
 			if day_lack > 0:
 				parts.append("날 %d 모자람" % day_lack)
+			if not progress.is_empty() and int(progress["knots_need"]) > 0 and int(progress["knots"]) < int(progress["knots_need"]):
+				parts.append("매듭 %d 모자람" % (int(progress["knots_need"]) - int(progress["knots"])))
 		return {"chapter": String(chapter.id), "missing": _dash(";".join(parts))}
 	return {"chapter": "-", "missing": "-"}
 
@@ -656,7 +827,7 @@ static func blocked(rows: Array[Dictionary], chapters: Array[StoryChapter]) -> D
 ## walksum 줄 뒤에 붙는 frame의 칸(key=value): delayed(밀린 이야기가 있던 날) · deferred(미뤄진 다시 온 이야기가 있던 날) · sameopp(같은 상대의 날)
 ## · overlap(마감 날과 열쇠 첫날이 겹친 날) · allbut(장마다 평판 · 해낸 수는 찼고 날만 막은 날) · sides(곁 이야기마다 첫날/선 날 수/못 만난 날 수)
 ## · ending(5장이 끝난 날, 0은 안 끝남) · blocked · missing · ch5(첫날/끝/끝난 날/첫날부터 끝까지의 날 수/열쇠가 선 날/진 판) · ch5limit(18일 · 아홉 번 안인가).
-static func frame_summary(rows: Array[Dictionary], chapters: Array[StoryChapter], summary: Array[Dictionary]) -> String:
+static func frame_summary(rows: Array[Dictionary], chapters: Array[StoryChapter], summary: Array[Dictionary], tales: Array = []) -> String:
 	var delayed := 0
 	var deferred := 0
 	var same_opp := 0
@@ -696,7 +867,7 @@ static func frame_summary(rows: Array[Dictionary], chapters: Array[StoryChapter]
 	for side_id in sides:
 		var side_acc: Dictionary = sides[side_id]
 		side_parts.append("%s:%d/%d/%d" % [side_id, int(side_acc["first"]), int(side_acc["stood"]), int(side_acc["missed"])])
-	var stuck := blocked(rows, chapters)
+	var stuck := blocked(rows, chapters, tales)
 	return ",delayed=%d,deferred=%d,sameopp=%d,overlap=%d,allbut=%s,sides=%s,ending=%d,blocked=%s,missing=%s,ch5=%s,ch5limit=%s" % [
 		delayed, deferred, same_opp, overlap, _dash("|".join(allbut_parts)), _dash("|".join(side_parts)), _end_day_of(summary),
 		stuck["chapter"], stuck["missing"], ch5_text, ch5_limit]

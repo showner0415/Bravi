@@ -127,15 +127,31 @@ func _initialize() -> void:
 			if not rows.is_empty():
 				last = rows[rows.size() - 1]
 			var sum_text := "walksum,%s,%d,%d,%d,%d,%d,%d,%d" % [hand, rows.size(), fights, injured, cost, done_total, int(last.get("reputation", 0)), int(last.get("money", 0))]
+			var end_summary: Array[Dictionary] = []
 			if not built.chapters.is_empty():
 				var summary := Walk.chapter_summary(rows, built.chapters)
 				summaries[hand] = summary
+				end_summary = summary
 				for line in Walk.chapter_lines(hand, summary):
 					print(line)
 				for line in Walk.band_lines(hand, summary):
 					print(line)
-				sum_text += Walk.frame_summary(rows, built.chapters, summary)
+				for line in Walk.bandend_lines(hand, summary):
+					print(line)
+				sum_text += Walk.frame_summary(rows, built.chapters, summary, built.tales)
 			print(sum_text)
+			for line in Walk.knot_lines(hand, rows):
+				print(line)
+			for line in Walk.via_lines(hand, rows):
+				print(line)
+			for line in Walk.ratio_lines(hand, rows, end_summary):
+				print(line)
+			print(Walk.gap_line(hand, rows, end_summary))
+			print(Walk.queue_line(hand, rows))
+			for line in Walk.chain_lines(hand, rows, built.tales):
+				print(line)
+			for line in Walk.money_lines(hand, rows):
+				print(line)
 	if summaries.has("half") and summaries.has("halfb"):
 		for line in Walk.half_pair_lines(summaries["half"], summaries["halfb"]):
 			print(line)
