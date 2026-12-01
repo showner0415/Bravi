@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 규칙 갈래에 알린 075c의 파일(2026-12-01 → 076 작업 0에서 옮김)
+
+> **규칙 갈래에게 — 계획 075c가 건드리는 파일(2026-12-01, 계획 `docs/plans/075c-chapter-bands.md` v2 "규칙 갈래에 알릴 파일")**: 075b의 것(`day_schedule.tres` 98일 · 꼬리 판 · `tests/old14.gd` 등, 결정 2050~2063)은 공용에 들었다. 075c: `data/story/chapter_01~05.tres`(문 칸) · `tests/verify.ps1`(장 의뢰 단계의 `-Tier` 인자 — R05c의 움직일 단계가 이 인자로 돈다) · `tests/day_smoke.gd`(긴 일정 다리 · 이야기 다리의 날) · `tests/story_save.gd` · `tools/play-story-ch1.ps1` · `tests/chapter_tests.gd` · `tests/story_tests.gd`(T407) · `tests/story_walk.gd` · `tests/story_walk_main.gd` · `tests/run_story_walk.ps1`(`-Gates`), 사다리가 생기면 `data/commissions/story/<그 의뢰>.tres`(특히 `guild_matteo.tres`의 `early_touch_penalty`, `market_silvio.tres`). **상대 파일(`data/opponents/`)은 건드리지 않는다.** 판 R5c의 답으로 아고스티노 · 베아트리체 · 코르넬리아의 값이 바뀌면 그 계획이 `sheath*` · `hearing*` · `market*` · `matteo4*`를 075c의 새 단으로 다시 잰다. C4에서 `HANDOFF_BOARDS.md`의 R5c-4 줄에 "075c 뒤" 덧줄이 붙는다(옛 수와 물음은 그대로). 결정 2064~2072 · 테스트 T407. **꼬리 판이 `throw_match` · `throw_bet`을 담는다 — R06이 져 주기 의뢰를 고치면 100일 골든 셋과 OLD14 42일 골든 셋을 그 계획이 다시 쓴다(075b부터).** 같은 줄을 고치고 있으면 HANDOFF에 적어 차례를 맞춘다 — 합칠 때 두 쪽 줄을 다 둔다.
+
 ### 메인 스토리 — 075b 끝 · 075c 승인, 다음은 075c 작업 0이던 문단(2026-12-01 → 075c가 끝나며 옮김)
 
 **075b(긴 일정의 뼈대)가 끝났다(2026-12-01). 075c(장을 새 띠로)의 계획 `docs/plans/075c-chapter-bands.md` v2가 승인돼 C0로 커밋했다(`141be37` — 검토 2회, 결정 2064~2072 · 테스트 T407). 컨텍스트가 커져 C0 자리에서 끊었다 — 다음은 `/clear` 뒤 그 계획의 "작업 0 — 바탕"부터.** 075b가 남긴 것: 결정 2050~2063, 테스트 T405 · T406, `tests/old14.gd`(OLD14), 날 목록 98(꼬리 판 `data/days/tail_1~7.tres`, `loop_from 92`), 걷기 `-Old14` · `-Days` 기본 100, 100일 골든 셋 · verify `storygold100`. 075c에 넘긴 것: 장 데이터 테스트의 옛 문턱 단언, frame 100일의 반반 손 `latest`(결정 2063). 그때 수: tests 306 · UI 147 · 골든 넷 SAME, tests 초 283. 메모리 2GB 안팎 — tests는 조각 넷 전경(결정 2061).
