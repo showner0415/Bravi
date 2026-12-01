@@ -1206,7 +1206,7 @@ const REAL_GATES := {
 	"sheath": [24, 9, 5, 0, 16, 0],
 	"hearing": [20, 24, 20, 6, 34, 0],
 	"ledger": [20, 24, 33, 6, 50, 0],
-	"scar": [20, 24, 46, 6, 66, 0],
+	"scar": [20, 24, 46, 6, 66, 2],
 	"edict": [20, 24, 60, 6, 80, 0],
 }
 const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8}

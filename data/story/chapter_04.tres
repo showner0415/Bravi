@@ -30,6 +30,7 @@ min_done = 24
 min_day = 46
 gap_days = 6
 latest_day = 66
+min_knots = 2
 requires_flags = PackedStringArray()
 branches = Array[ExtResource("2_branch")]([SubResource("Resource_page"), SubResource("Resource_base")])
 retry_limit = 0
