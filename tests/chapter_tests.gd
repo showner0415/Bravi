@@ -28,7 +28,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T249", "name": "2장 데이터(장은 꺼진 채): 문턱 · 이야기 · 열쇠 의뢰(모자 × 코르넬리아) · 곁 의뢰(첫 피 × 베아트리체) · 조합 · 열쇠의 의뢰인 · 곁의 먼저 만남", "fn": t249_chapter_two_data},
 		{"id": "T257", "name": "3장 데이터(장은 꺼진 채): 문턱 · 갈래 둘 · 끝 글 셋 · 이야기 · 열쇠 의뢰(대련 × 세라피나) · 곁 의뢰(받아 주기 × 굴리엘모) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t257_chapter_three_data},
 		{"id": "T259", "name": "4장 데이터(장은 꺼진 채): 문턱 · 갈래 둘(page · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(칼 든 손 × 바스티아노) · 곁 의뢰(대련 × 로렌초) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t259_chapter_four_data},
-		{"id": "T258", "name": "실제 일정의 2장 → 3장: 2장 끝 폐점의 카드와 다음 날의 카드 · 10일차에 문이 열림(bent · base) · 11일차 열쇠 손님 · 13일차 곁 이야기 · 끝 셋 · 3장 뒤의 조용함 · 날이 이른 폐점 · 궂은일 둘의 oath_bent", "fn": t258_chapter_two_to_three},
+		{"id": "T258", "name": "실제 일정의 2장 → 3장: 2장 끝 폐점의 카드와 다음 날의 카드 · 10일차에 문이 열림(bent · base) · 11일차 열쇠 손님 · 13일차 곁 이야기 · 끝 셋 · 3장 뒤의 카드 · 날이 이른 폐점 · 궂은일 둘의 oath_bent", "fn": t258_chapter_two_to_three},
+		{"id": "T260", "name": "실제 일정의 3장 → 4장: 3장 끝 폐점의 카드 · 14일차에 문이 열림(page · base) · 14일차 열쇠 손님 · 16일차 곁 이야기 · 끝 셋 · 4장 뒤의 조용함 · 날이 이른 폐점 · 바스티아노는 4장 열쇠로만", "fn": t260_chapter_three_to_four},
 	]
 
 
@@ -859,6 +860,162 @@ func _has_ascii_digit(text: String) -> bool:
 	return false
 
 
+# ================================================================ T260 (실제 일정의 3장 → 4장 — 계획 070)
+
+const SCAR_ID := "scar"
+const LEDGER_FIRST_DAY := 11
+const LEDGER_DONE_AT := 19
+
+
+## 2장까지 끝난 flags(3장 첫날 11 · 10일차 폐점에 3장이 열린다).
+func _flags_after_two() -> Array:
+	return _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, "kept", CH1_DONE_AT), StoryLine.done_flag("hearing", 9, "kept", 14)], 16)
+
+
+## 3장(ledger)이 end로 끝나는 폐점의 하루(3장 첫날 11). 못 찾으면 null.
+func _chapter_three_end_day(schedule: DaySchedule, end: String) -> DayState:
+	var day10 := _make_day(schedule, 10, 30, _flags_after_two())
+	_to_closing(day10)
+	var flags_list: Array = Array(day10.flags)
+	if end != "declined":
+		var day11 := _make_day(schedule, LEDGER_FIRST_DAY, 30, flags_list)
+		_to_closing(day11, _spar_record(end == "kept"))
+		return day11
+	for n in range(LEDGER_FIRST_DAY, 27):
+		var day := _make_day(schedule, n, 30, flags_list)
+		_to_closing(day, null, true)
+		flags_list = Array(day.flags)
+		if str(StoryLine.state(day.flags, &"ledger")["state"]) == StoryLine.DONE:
+			return day
+	return null
+
+
+## 3장이 end로 끝나고(첫날 11 · 해낸 19) 그 뒤 해낸 일이 after_done인 flags. 폐점을 직접 지을 때 쓴다.
+func _flags_after_three(end: String, after_done: int) -> Array:
+	return _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, "kept", CH1_DONE_AT), StoryLine.done_flag("hearing", 9, "kept", 14),
+		StoryLine.done_flag(LEDGER_ID, LEDGER_FIRST_DAY, end, LEDGER_DONE_AT)], LEDGER_DONE_AT + after_done)
+
+
+## 열쇠(칼 든 손 · 스침도)의 판: won이면 칼 든 손에 유효타 하나, 아니면 못 침.
+func _hand_record(commission: Commission, won: bool) -> DuelRecord:
+	return _noble_record(commission, "full" if won else "failed")
+
+
+func t260_chapter_three_to_four() -> String:
+	var errs: Array[String] = []
+	var first := _real_chapter()
+	if first == null or _base_schedule.chapters.size() < 4:
+		return "실제 일정에 장 넷이 없다"
+	var schedule := _base_schedule
+	var third := schedule.chapters[2] as StoryChapter
+	var fourth := schedule.chapters[3] as StoryChapter
+	var key := load(TALE_DIR + "scar_nino.tres") as TaleData
+	var side := load(TALE_DIR + "guild_matteo.tres") as TaleData
+	if String(fourth.id) != SCAR_ID or key == null or side == null or key.commission == null or side.commission == null:
+		return "4장 · 이야기 · 의뢰를 읽지 못했다"
+	var key_path := key.commission.resource_path
+	var side_path := side.commission.resource_path
+	var three_end := {"kept": third.end_text_kept, "failed": third.end_text_failed, "declined": third.end_text_declined}
+	var four_end := {"kept": fourth.end_text_kept, "failed": fourth.end_text_failed, "declined": fourth.end_text_declined}
+
+	# ① 3장이 끝난 폐점 셋의 카드: 3장의 머리 · 형편 · 끝 글 · 4장까지의 진행(해낸 0), prior 없음
+	for end in ["kept", "failed", "declined"]:
+		var day := _chapter_three_end_day(schedule, end)
+		if day == null:
+			errs.append("[① %s] 3장이 끝나지 않았다" % end)
+			continue
+		var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
+		var want_progress: String = StoryText.PROGRESS_FMT % [day.reputation, fourth.min_reputation, 0, fourth.min_done]
+		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % [3, third.title] and str(card.get("mood", "")) == third.mood_text \
+			and str(card.get("body", "")) == three_end[end] and str(card.get("progress", "")) == want_progress and not card.has("prior") and not card.has("prior_head"),
+			"[① %s] 3장이 끝난 폐점의 카드가 꼴이 아니다 %s" % [end, str(card)])
+
+	# ② 13일차 폐점(3장 첫날 11 · 뒤 해낸 4 · 평판 30): 4장의 문이 열린다(3장 kept면 page, failed면 base). 카드는 4장의 머리와 열림 글
+	var morning := {}
+	for row: Array in [["page", "kept"], ["base", "failed"]]:
+		var day13 := _make_day(schedule, 13, 30, _flags_after_three(String(row[1]), 4))
+		_to_closing(day13)
+		var want_flag := StoryLine.open_flag(SCAR_ID, 14, String(row[0]))
+		_expect(errs, day13.flags.has(want_flag), "[②] %s: 13일차 폐점에 %s가 없다 %s" % [row[0], want_flag, str(day13.flags)])
+		var open_card := StoryText.closing_card(day13.flags, schedule.chapters, day13.day_number, day13.reputation, day13.closing_summary())
+		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [4, fourth.title] and str(open_card.get("body", "")) == fourth.open_text, "[②] %s: 열린 폐점의 카드가 4장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
+		morning[String(row[0])] = Array(day13.flags)
+
+	# ③ 14일차: 줄의 머리가 열쇠 · 꼬리표 · 사연 = dialogue + 그 갈래 문단(두 갈래 각각)
+	for branch: String in morning:
+		var day14 := _make_day(schedule, 14, 30, morning[branch])
+		var info := day14.current_chapter_info()
+		_expect(errs, day14.data.commissions[0].resource_path == key_path and day14.current_commission().resource_path == key_path, "[③] %s: 14일차 줄의 머리가 열쇠 의뢰가 아니다" % branch)
+		_expect(errs, not info.is_empty() and bool(info["is_key"]) and int(info["index"]) == 3 and StoryText.chapter_tag(3) == " · 이야기 4장", "[③] %s: 열쇠 손님의 장 정보 · 꼬리표" % branch)
+		_expect(errs, day14.current_dialogue() == key.commission.dialogue + "\n" + _branch_paragraph(fourth, branch), "[③] %s: 사연이 dialogue + %s 문단이 아니다" % [branch, branch])
+
+	# ④ 열쇠를 14일차에 정산해 장이 끝나도 16일차에 곁 이야기가 둘째 자리에 선다
+	var settled := _make_day(schedule, 14, 30, morning["base"])
+	_to_closing(settled, _hand_record(key.commission, true))
+	_expect(errs, str(StoryLine.state(settled.flags, &"scar")["state"]) == StoryLine.DONE, "[④] 14일차 정산 뒤 4장이 끝나지 않았다")
+	var day15 := _make_day(schedule, 15, settled.reputation, Array(settled.flags))
+	_to_closing(day15)
+	var day16 := _make_day(schedule, 16, day15.reputation, Array(day15.flags))
+	_expect(errs, day16.data.commissions.size() >= 2 and day16.data.commissions[1].resource_path == side_path, "[④] 16일차 줄의 둘째 자리가 곁 이야기가 아니다")
+
+	# ⑤ 날을 건너뛰지 않고 걷는다: 해냄 · 못 해냄 · 끝내 돌려보냄이 각각 kept · failed · declined로 끝나고 그 폐점 카드의 body가 끝 글이다
+	for end in ["kept", "failed"]:
+		var settle_day := _make_day(schedule, 14, 30, morning["base"])
+		_to_closing(settle_day, _hand_record(key.commission, end == "kept"))
+		_check_end(errs, settle_day, 14, end, str(four_end[end]), 3)
+	var walked_flags: Array = morning["base"]
+	var walked: DayState = null
+	var key_days: Array[int] = []
+	var side_on_16 := false
+	var both_on_same_day := false
+	for n in range(14, 30):
+		walked = _make_day(schedule, n, 30, walked_flags)
+		var has_key := walked.data.commissions.any(func(c: Commission) -> bool: return c.resource_path == key_path)
+		var has_side := walked.data.commissions.any(func(c: Commission) -> bool: return c.resource_path == side_path)
+		if has_key:
+			key_days.append(n)
+		if n == 16 and has_side:
+			side_on_16 = true
+		if has_key and has_side:
+			both_on_same_day = true
+		_to_closing(walked, null, true)
+		walked_flags = Array(walked.flags)
+		if key_days.size() >= 3:
+			break
+		_expect(errs, str(StoryLine.state(walked.flags, &"scar")["state"]) == StoryLine.OPEN, "[⑤] %d일차 · 돌려보냄 %d번 뒤에 장이 닫혔다" % [n, key_days.size()])
+	print("T260 keydays,%s both_same_day,%s" % [str(key_days), str(both_on_same_day)])
+	_expect(errs, key_days.size() == 3 and key_days[0] == 14, "[⑤] 열쇠가 14일차와 그 뒤 두 번 더 오지 않았다 %s" % str(key_days))
+	_expect(errs, side_on_16, "[⑤] 16일차에 곁 이야기가 서지 않았다")
+	if key_days.size() == 3:
+		_expect(errs, key_days[1] >= 16 and key_days[2] >= key_days[1] + 2, "[⑤] 다시 온 날이 뜸(2일)보다 이르다 %s" % str(key_days))
+		_expect(errs, key_days[1] != 16 or both_on_same_day, "[⑤] 열쇠가 16일차에 다시 섰는데 곁과 같은 날이 아니다")
+		_check_end(errs, walked, key_days[2], "declined", fourth.end_text_declined, 3)
+
+	# ⑥ 4장이 끝난 다음 날: 4장이 지금 마지막 장이라 카드가 비고 처음 화면의 이름이 빈 글(070이 장을 더하면 이 줄이 옮겨 간다)
+	_expect(errs, StoryText.closing_card(day15.flags, schedule.chapters, day15.day_number, day15.reputation, day15.closing_summary()).is_empty(), "[⑥] 4장이 끝난 다음 날 폐점에 카드가 선다")
+	_expect(errs, StoryText.title_name(day15.flags, schedule.chapters) == "", "[⑥] 4장이 끝난 다음 날 처음 화면에 장 이름이 남는다")
+
+	# ⑦ 12일차 폐점(3장 첫날 11 · 뒤 해낸 4 · 평판 30): 평판 · 해낸 일이 차도 열리지 않고 진행 줄이 날만 막는다(간격 3일 → 빠르면 14일차)
+	var day12 := _make_day(schedule, 12, 30, _flags_after_three("kept", 4))
+	_to_closing(day12)
+	var early := false
+	for flag in day12.flags:
+		if flag.begins_with(StoryLine.OPEN_PREFIX + SCAR_ID + "."):
+			early = true
+	_expect(errs, not early, "[⑦] 12일차 폐점에 4장이 열렸다 %s" % str(day12.flags))
+	var progress := StoryLine.progress(day12.flags, schedule.chapters, 12, day12.reputation)
+	_expect(errs, not progress.is_empty() and bool(progress["all_but_day"]) and int(progress["day_need"]) == 14, "[⑦] 12일차 폐점의 진행이 all_but_day · 14일차가 아니다 %s" % str(progress))
+	var early_card := StoryText.closing_card(day12.flags, schedule.chapters, 12, day12.reputation, day12.closing_summary())
+	_expect(errs, str(early_card.get("progress", "")) == StoryText.PROGRESS_DAY_FMT % 14, "[⑦] 12일차 폐점 카드의 진행 줄이 날만 막는 꼴이 아니다 %s" % str(early_card))
+
+	# ⑧ 바스티아노(opponent_10)를 거는 의뢰가 기본 일정의 머리 셋에는 없다 — 4장 열쇠로만 선다
+	for day_data in schedule.days:
+		for commission: Commission in day_data.commissions:
+			_expect(errs, commission.opponent == null or commission.opponent.resource_path != "res://data/opponents/opponent_10.tres", "[⑧] 기본 일정의 의뢰가 바스티아노를 건다 %s" % commission.resource_path)
+	_expect(errs, key.commission.opponent != null and key.commission.opponent.resource_path == "res://data/opponents/opponent_10.tres", "[⑧] 4장 열쇠 의뢰의 상대가 바스티아노가 아니다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
 # ================================================================ T258 (실제 일정의 2장 → 3장 — 계획 068b)
 
 const LEDGER_ID := "ledger"
@@ -1039,9 +1196,13 @@ func t258_chapter_two_to_three() -> String:
 		_expect(errs, key_days[1] >= 13 and key_days[2] >= key_days[1] + 2, "[⑤] 다시 온 날이 뜸(2일)보다 이르다 %s" % str(key_days))
 		_check_end(errs, walked, key_days[2], "declined", third.end_text_declined, 2)
 
-	# ⑥ 3장이 끝난 다음 날: 카드가 비고 처음 화면의 이름이 빈 글(3장이 지금 마지막 장 — 070이 장을 더하면 이 줄이 옮겨 간다)
-	_expect(errs, StoryText.closing_card(day12.flags, schedule.chapters, day12.day_number, day12.reputation, day12.closing_summary()).is_empty(), "[⑥] 3장이 끝난 다음 날 폐점에 카드가 선다")
-	_expect(errs, StoryText.title_name(day12.flags, schedule.chapters) == "", "[⑥] 3장이 끝난 다음 날 처음 화면에 장 이름이 남는다")
+	# ⑥ 3장이 끝난 다음 날(4장이 있는 실제 일정): 카드가 서고(3장의 머리 · 형편 · 4장까지의 진행, body 없음) 처음 화면에 3장 이름이 남는다. 마지막 장 뒤의 조용함은 T260 ⑥
+	var fourth := schedule.chapters[3] as StoryChapter
+	var quiet_card := StoryText.closing_card(day12.flags, schedule.chapters, day12.day_number, day12.reputation, day12.closing_summary())
+	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [3, third.title] and str(quiet_card.get("mood", "")) == third.mood_text \
+		and not quiet_card.has("body") and not quiet_card.has("prior") and str(quiet_card.get("progress", "")) == StoryText.PROGRESS_FMT % [day12.reputation, fourth.min_reputation, 0, fourth.min_done],
+		"[⑥] 3장이 끝난 다음 날 폐점의 카드가 3장의 머리 · 형편 · 4장까지의 진행이 아니다 %s" % str(quiet_card))
+	_expect(errs, StoryText.title_name(day12.flags, schedule.chapters) == StoryText.TITLE_FMT % [3, third.title], "[⑥] 3장이 끝난 다음 날 처음 화면에 3장 이름이 없다")
 
 	# ⑦ 9일차 폐점(2장 첫날 9 → 3장은 빠르면 11일차): 평판 · 해낸 일이 차도 열리지 않고 진행 줄이 날만 막는다
 	var day9 := _make_day(schedule, 9, 30, after_two)

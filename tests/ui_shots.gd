@@ -138,6 +138,11 @@ func _ready() -> void:
 		["closing-ch3-progress", _closing_ch3_progress], ["closing-ch3-open", _closing_ch3_open],
 		["closing-ch3-kept", _closing_ch3_kept], ["closing-ch3-failed", _closing_ch3_failed], ["closing-ch3-declined", _closing_ch3_declined],
 		["title-ch3", _title_ch3],
+		# 계획 070: 실제 4장(scar)의 열(결정 1840). 열쇠(page · base)와 곁 손님의 카운터 · 폐점 다섯 · 처음 화면.
+		["counter-ch4-page", _counter_ch4_page], ["counter-ch4-base", _counter_ch4_base], ["counter-ch4-side", _counter_ch4_side],
+		["closing-ch4-progress", _closing_ch4_progress], ["closing-ch4-open", _closing_ch4_open],
+		["closing-ch4-kept", _closing_ch4_kept], ["closing-ch4-failed", _closing_ch4_failed], ["closing-ch4-declined", _closing_ch4_declined],
+		["title-ch4", _title_ch4],
 		# 계획 069: 열째 상대 바스티아노(빌린 손)의 연습 화면 — 앞 장의 차례를 건드리지 않으려 목록 끝에 둔다.
 		["select-bastiano", _select_bastiano],
 	]
@@ -1770,6 +1775,111 @@ func _title_ch3() -> String:
 	return "처음 화면: 3장이 열린 저장 — 저장 정보 줄 끝 '%s'" % StoryText.title_name(day.flags, day.schedule.chapters)
 
 
+# ---------------------------------------------------------------- 실제 4장(scar)의 열(계획 070 결정 1840)
+
+const CH4_ID := "scar"
+const CH4_FIRST_DAY := 14
+## 3장이 11일차에 끝났고 그때 해낸 수가 18 — 4장은 그 뒤의 해낸 수부터 센다.
+const CH3_DONE_AT := 18
+
+
+## 3장의 끝이 kept면 page 갈래, failed면 base 갈래의 앞 장 표시.
+func _ch4_prior_flags(ledger_end := "kept") -> Array:
+	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT),
+			StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, ledger_end, CH3_DONE_AT), STORY_SEEN]
+
+
+## 4장의 첫날(14일차) 아침: 문이 열렸고 3장 뒤 해낸 수가 4.
+func _ch4_key_day(branch: String, extra: Array = []) -> DayState:
+	var flags_list: Array = _ch4_prior_flags("kept" if branch == "page" else "failed")
+	flags_list.append(StoryLine.open_flag(CH4_ID, CH4_FIRST_DAY, branch))
+	flags_list.append_array(extra)
+	return _ch1_day(CH4_FIRST_DAY, 40, _story_flags(flags_list, CH3_DONE_AT + 4))
+
+
+## 열쇠의 칼 든 손 판: won이면 칼 든 손에 유효타 하나(스침도 보는 조건이라 다른 부위는 건드리지 않는다).
+func _ch4_hand_record(won: bool) -> DuelRecord:
+	var record := DuelRecord.new()
+	if won:
+		record.add({"type": DuelRecord.ATTACK, "t": 10.0, "result": DT.AttackResult.HIT, "part": DT.Part.SWORD_HAND, "lunge": false})
+	record.ended = true
+	record.end_reason = DT.EndReason.CONDITION if won else DT.EndReason.TIME_UP
+	record.elapsed = 40.0
+	return record
+
+
+func _ch4_closing_end(day: DayState, key_record: DuelRecord, decline_key: bool) -> String:
+	_story_to_closing(day, 3, key_record, decline_key)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 4장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return str(ended)
+
+
+func _counter_ch4_page() -> String:
+	var day := _ch4_key_day("page")
+	_story_go(day, _ch3_tale(&"scar_nino").commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 니노 · 이야기 4장 — 14일차 열쇠 손님(page 문단, 가장 긴 사연), 사연 %d자" % day.current_dialogue().length()
+
+
+func _counter_ch4_base() -> String:
+	var day := _ch4_key_day(StoryLine.BASE_BRANCH)
+	_story_go(day, _ch3_tale(&"scar_nino").commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 니노 · 이야기 4장 — 14일차 열쇠 손님(base 문단), 사연 %d자" % day.current_dialogue().length()
+
+
+func _counter_ch4_side() -> String:
+	var flags_list: Array = _ch4_prior_flags()
+	flags_list.append(StoryLine.open_flag(CH4_ID, CH4_FIRST_DAY, "page"))
+	flags_list.append(StoryLine.done_flag(CH4_ID, CH4_FIRST_DAY, "kept", CH3_DONE_AT + 5))
+	var day := _ch1_day(16, 40, _story_flags(flags_list, CH3_DONE_AT + 5))
+	_story_go(day, _ch3_tale(&"guild_matteo").commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 마테오 — 16일차 곁 손님(열쇠를 14일차에 해낸 뒤)"
+
+
+func _closing_ch4_progress() -> String:
+	var day := _ch1_day(12, 40, _story_flags(_ch4_prior_flags(), CH3_DONE_AT + 1))
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점: 3장이 끝난 다음 날(12일차) — 3장의 머리 · 형편 · 4장까지의 진행 줄"
+
+
+func _closing_ch4_open() -> String:
+	var day := _ch1_day(13, 40, _story_flags(_ch4_prior_flags(), CH3_DONE_AT + 4))
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened != CH4_ID:
+		push_error("ui_shots: closing-ch4-open이 4장이 열린 폐점이 아니다 (열림 '%s')" % opened)
+	return "폐점: 13일차 — 4장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch4_kept() -> String:
+	return "폐점: 4장이 해냄으로 끝난 날 (끝 %s)" % _ch4_closing_end(_ch4_key_day("page"), _ch4_hand_record(true), false)
+
+
+func _closing_ch4_failed() -> String:
+	return "폐점: 4장이 못 해냄으로 끝난 날 (끝 %s)" % _ch4_closing_end(_ch4_key_day("page"), _ch4_hand_record(false), false)
+
+
+func _closing_ch4_declined() -> String:
+	var day := _ch4_key_day("page", ["%s%s.%d.2" % [TaleLine.LATER_PREFIX, "scar_nino", CH4_FIRST_DAY]])
+	return "폐점: 4장이 돌려보냄(셋째)으로 끝난 날 (끝 %s)" % _ch4_closing_end(day, null, true)
+
+
+func _title_ch4() -> String:
+	var day := _ch4_key_day("page")
+	_node = (load(Session.TITLE_PATH) as PackedScene).instantiate()
+	_node.set_meta("wear_screen", true)
+	_node.set("saved", day)
+	add_child(_node)
+	return "처음 화면: 4장이 열린 저장 — 저장 정보 줄 끝 '%s'" % StoryText.title_name(day.flags, day.schedule.chapters)
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -1824,7 +1934,7 @@ func _story_lines(shot: String) -> void:
 		var box := panel.get_global_rect()
 		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
 				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right])
-	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-"):
+	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
 		if story == null or book == null:
@@ -1832,7 +1942,7 @@ func _story_lines(shot: String) -> void:
 			return
 		var box := story.get_global_rect()
 		print("storyfit,%s,closing,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), ceili(box.end.x), ceili(box.end.y), _labels_bottom(story), ceili(book.get_global_rect().end.x), _labels_right(story)])
-	elif shot == "title-story" or shot == "title-ch1" or shot == "title-ch2" or shot == "title-ch3":
+	elif shot == "title-story" or shot == "title-ch1" or shot == "title-ch2" or shot == "title-ch3" or shot == "title-ch4":
 		var info := _node.find_child("SaveInfo", true, false) as Label
 		var new_game := _node.find_child("NewGame", true, false) as Control
 		if info == null or new_game == null:
