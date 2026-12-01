@@ -47,6 +47,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T237", "name": "먼저 만난다: 장의 min_day가 열쇠 상대(와 빌린 손 주인)가 처음 서는 날 + 1 이상", "fn": t237_met_first},
 		{"id": "T238", "name": "인물 겹침: 장 · 연계 이야기의 되풀이 인물은 까닭 목록에 있다", "fn": t238_no_overlap},
 		{"id": "T239", "name": "장 이야기의 데이터 규칙 ①~⑩: 실제 · 시험용 통과, 규칙마다 어긴 사본을 잡는다", "fn": t239_chapter_tale_rules},
+		{"id": "T407", "name": "실제 일정의 장 문 칸 표(075c): 다섯 장의 id 차례 · 칸 값 · 매듭 목표 · 먼저 만난다 · 날의 순서와 한도", "fn": t407_real_gates},
 	]
 
 
@@ -1191,4 +1192,53 @@ func t239_chapter_tale_rules() -> String:
 			if message.begins_with(rule):
 				caught = true
 		_expect(errs, caught, "[어김] 규칙 %s를 어긴 사본을 못 잡는다" % rule)
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+## 연계 계획이 매듭을 올리면 이 표의 한 줄을 함께 고친다. [min_reputation, min_done, min_day, gap_days, latest_day, min_knots]
+const REAL_GATES := {
+	"sheath": [24, 9, 5, 0, 16, 0],
+	"hearing": [20, 24, 20, 6, 34, 0],
+	"ledger": [20, 24, 33, 6, 50, 0],
+	"scar": [20, 24, 46, 6, 66, 0],
+	"edict": [20, 24, 60, 6, 80, 0],
+}
+const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8}
+const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict"]
+const SCHEDULE_DAYS_LIMIT := 98
+
+
+func t407_real_gates() -> String:
+	var errs: Array[String] = []
+	var real := load(Session.SCHEDULE_PATH) as DaySchedule
+	if real == null or real.chapters.size() != REAL_ORDER.size():
+		return "실제 일정의 장이 다섯이 아니다"
+	var prev_min := 0
+	var prev_late := 0
+	for i in REAL_ORDER.size():
+		var chapter := real.chapters[i] as StoryChapter
+		var id := String(chapter.id)
+		_expect(errs, id == REAL_ORDER[i], "[①] %d번째 장 id가 %s다(%s여야 한다)" % [i + 1, id, REAL_ORDER[i]])
+		var got := [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days, chapter.latest_day, chapter.min_knots]
+		_expect(errs, got == REAL_GATES.get(id, []), "[①] %s의 칸 %s가 표 %s와 다르다" % [id, str(got), str(REAL_GATES.get(id, []))])
+		_expect(errs, chapter.requires_knots.is_empty(), "[①] %s의 requires_knots가 비지 않았다" % id)
+		_expect(errs, chapter.min_knots <= int(KNOT_TARGET.get(id, -1)), "[②] %s의 min_knots %d가 목표 %d를 넘는다" % [id, chapter.min_knots, int(KNOT_TARGET.get(id, -1))])
+		_expect(errs, chapter.latest_day >= chapter.min_day, "[④] %s의 latest_day %d가 min_day %d보다 이르다" % [id, chapter.latest_day, chapter.min_day])
+		_expect(errs, chapter.min_day > prev_min and chapter.latest_day > prev_late, "[④] %s의 min_day · latest_day가 앞 장보다 크지 않다" % id)
+		prev_min = chapter.min_day
+		prev_late = chapter.latest_day
+	var edict := real.chapters[REAL_ORDER.size() - 1] as StoryChapter
+	_expect(errs, edict.min_day >= 60, "[④] edict의 min_day %d가 60 미만이다" % edict.min_day)
+	_expect(errs, edict.latest_day + Walk.CH5_SPAN_LIMIT <= SCHEDULE_DAYS_LIMIT, "[④] edict의 latest_day %d + %d가 %d를 넘는다" % [edict.latest_day, Walk.CH5_SPAN_LIMIT, SCHEDULE_DAYS_LIMIT])
+	var met := _first_met_errors(real)
+	_expect(errs, met.is_empty(), "[③] %s" % str(met))
+	for chapter: StoryChapter in real.chapters:
+		for side_id in chapter.side_tales:
+			var side := _tale_in(real.tales, String(side_id))
+			if side == null:
+				errs.append("[③] 곁 이야기 %s를 일정에서 못 찾았다" % String(side_id))
+				continue
+			var seen := _first_seen(real, _opp_path(side.commission))
+			if seen > 0:
+				_expect(errs, seen + 1 <= chapter.min_day + side.chapter_wait_days, "[③] 곁 %s의 상대가 처음 서는 날 %d + 1이 장 %s의 첫날 %d보다 늦다" % [String(side_id), seen, String(chapter.id), chapter.min_day + side.chapter_wait_days])
 	return "OK" if errs.is_empty() else " / ".join(errs)

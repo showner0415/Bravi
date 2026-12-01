@@ -7,6 +7,7 @@ const Session := preload("res://scripts/game_session.gd")
 const Title := preload("res://scripts/title.gd")
 const HelpBook := preload("res://scripts/ui/help_book.gd")
 const Old14 := preload("res://tests/old14.gd")
+const Walk := preload("res://tests/story_walk.gd")
 
 const COMMISSION_DIR := "res://data/commissions/"
 const VARIANT_DIR := "res://data/commissions/variants/"
@@ -880,7 +881,8 @@ func _check_week2_tiers(errs: Array[String]) -> void:
 
 func t193_week2_walk() -> String:
 	var errs: Array[String] = []
-	var schedule := _real_schedule()
+	# 장은 뺀다 — 1장의 늦어도(16일차)가 열쇠를 끼우는 것은 T407 · 걷기가 본다(075c).
+	var schedule := Walk._plain_schedule(_real_schedule())
 	var walked := _walk(schedule, _economy(), 16)
 	var rows: Array = walked["rows"]
 	_expect(errs, rows.size() == 16, "[①] 걸은 날 %d (기대 16)" % rows.size())

@@ -26,12 +26,12 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T246", "name": "실제 일정의 하루: 첫머리 · 문이 열림(갈래 셋) · 열쇠 손님의 머리와 사연 · 끝 셋의 카드 · 끝난 다음 날의 카드(2장까지의 진행) · 날이 이른 폐점", "fn": t246_real_days},
 		{"id": "T247", "name": "마지막 실제 장 뒤에 시험용 장을 붙이면 이어진다: 진행은 마지막 실제 장 끝의 해낸 수부터 · 첫머리는 다시 서지 않는다 · 열리면 처음 화면에 이름", "fn": t247_continue_after_real_chapters},
 		{"id": "T250", "name": "실제 일정의 1장 → 2장: 1장 끝 폐점의 카드와 그다음 날의 카드 · 8일차에 문이 열림 · 9일차 열쇠 손님 · 11일차 곁 이야기 · 끝 셋 · 2장이 끝난 다음 날의 카드 · 날이 이른 폐점", "fn": t250_chapter_one_to_two},
-		{"id": "T249", "name": "2장 데이터(장은 꺼진 채): 문턱 · 이야기 · 열쇠 의뢰(모자 × 코르넬리아) · 곁 의뢰(첫 피 × 베아트리체) · 조합 · 열쇠의 의뢰인 · 곁의 먼저 만남", "fn": t249_chapter_two_data},
-		{"id": "T257", "name": "3장 데이터(장은 꺼진 채): 문턱 · 갈래 둘 · 끝 글 셋 · 이야기 · 열쇠 의뢰(대련 × 세라피나) · 곁 의뢰(받아 주기 × 굴리엘모) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t257_chapter_three_data},
-		{"id": "T259", "name": "4장 데이터(장은 꺼진 채): 문턱 · 갈래 둘(page · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(칼 든 손 × 바스티아노) · 곁 의뢰(대련 × 로렌초) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t259_chapter_four_data},
+		{"id": "T249", "name": "2장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 이야기 · 열쇠 의뢰(모자 × 코르넬리아) · 곁 의뢰(첫 피 × 베아트리체) · 조합 · 열쇠의 의뢰인 · 곁의 먼저 만남", "fn": t249_chapter_two_data},
+		{"id": "T257", "name": "3장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 갈래 둘 · 끝 글 셋 · 이야기 · 열쇠 의뢰(대련 × 세라피나) · 곁 의뢰(받아 주기 × 굴리엘모) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t257_chapter_three_data},
+		{"id": "T259", "name": "4장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 갈래 둘(page · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(칼 든 손 × 바스티아노) · 곁 의뢰(대련 × 로렌초) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t259_chapter_four_data},
 		{"id": "T258", "name": "실제 일정의 2장 → 3장: 2장 끝 폐점의 카드와 다음 날의 카드 · 10일차에 문이 열림(bent · base) · 11일차 열쇠 손님 · 13일차 곁 이야기 · 끝 셋 · 3장 뒤의 카드 · 날이 이른 폐점 · 궂은일 둘의 oath_bent", "fn": t258_chapter_two_to_three},
 		{"id": "T260", "name": "실제 일정의 3장 → 4장: 3장 끝 폐점의 카드 · 14일차에 문이 열림(page · base) · 14일차 열쇠 손님 · 16일차 곁 이야기 · 끝 셋 · 4장 뒤의 조용함 · 날이 이른 폐점 · 바스티아노는 4장 열쇠로만", "fn": t260_chapter_three_to_four},
-		{"id": "T261", "name": "5장 데이터(장은 꺼진 채): 문턱 · 다시 청함(둘 · 사흘 · 문단 둘) · 갈래 둘(letgo · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(무장 해제 × 바스티아노, 출혈 하나면 해냄이 아님) · 사연의 귀띔 · 조합", "fn": t261_chapter_five_data},
+		{"id": "T261", "name": "5장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 다시 청함(둘 · 사흘 · 문단 둘) · 갈래 둘(letgo · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(무장 해제 × 바스티아노, 출혈 하나면 해냄이 아님) · 사연의 귀띔 · 조합", "fn": t261_chapter_five_data},
 		{"id": "T262", "name": "실제 일정의 4장 → 5장과 다시 청함: 4장 끝 폐점의 카드 · 16일차에 문이 열림(letgo · base) · 17일차 열쇠 손님 · 진 판의 다시 청함(20 · 23일차) · 날을 건너뛰지 않는 끝 넷 · 5장 뒤의 조용함 · 바스티아노 · 무장 해제는 4 · 5장 열쇠로만", "fn": t262_chapter_four_to_five},
 	]
 
@@ -617,7 +617,6 @@ func t249_chapter_two_data() -> String:
 	# ① 장
 	_expect(errs, String(chapter.id) == "hearing" and chapter.title == "조례의 모자" and chapter.key_tale == &"hearing_anselmo", "[①] id · 제목 · 열쇠 이야기")
 	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"market_silvio", "[①] 곁 이야기가 market_silvio 하나가 아니다")
-	_expect(errs, chapter.min_reputation == 14 and chapter.min_done == 5 and chapter.min_day == 9 and chapter.gap_days == 2, "[①] 문턱이 14 · 5 · 9 · 2가 아니다(%d · %d · %d · %d)" % [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days])
 	_expect(errs, chapter.retry_limit == 0 and chapter.requires_flags.is_empty() and chapter.prologue_text == "" and chapter.prologue_resume_text == "", "[①] 다시 청함 · 요구 표시 · 서장이 있다")
 	_expect(errs, chapter.branches.size() == 1 and chapter.branches[0] != null, "[①] 갈래가 하나가 아니다(%d)" % chapter.branches.size())
 	if chapter.branches.size() == 1 and chapter.branches[0] != null:
@@ -671,10 +670,7 @@ func t249_chapter_two_data() -> String:
 		var who := key_tale.commission.client_name
 		_expect(errs, not deadline_names.has(who), "[⑤] 장 %s의 열쇠 의뢰인 %s가 마감 있는 이야기 %s의 의뢰인과 같다" % [String(each.id), who, str(deadline_names.get(who, ""))])
 	# ⑥ (일반) 곁 이야기의 상대가 처음 서는 날 + 1 ≤ 그 장의 min_day + chapter_wait_days
-	for path in chapter_paths:
-		var each := load(path) as StoryChapter
-		if each == null:
-			continue
+	for each: StoryChapter in _base_schedule.chapters:
 		for side_id in each.side_tales:
 			var side_tale := load(TALE_DIR + String(side_id) + ".tres") as TaleData
 			if side_tale == null or side_tale.commission == null or side_tale.commission.opponent == null:
@@ -698,7 +694,6 @@ func t257_chapter_three_data() -> String:
 	# ① 장
 	_expect(errs, String(chapter.id) == "ledger" and chapter.title == "건너편의 장부" and chapter.key_tale == &"ledger_serafina", "[①] id · 제목 · 열쇠 이야기")
 	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"amends_leandro", "[①] 곁 이야기가 amends_leandro 하나가 아니다")
-	_expect(errs, chapter.min_reputation == 16 and chapter.min_done == 2 and chapter.min_day == 6 and chapter.gap_days == 2, "[①] 문턱이 16 · 2 · 6 · 2가 아니다(%d · %d · %d · %d)" % [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days])
 	_expect(errs, chapter.retry_limit == 0 and chapter.requires_flags.is_empty() and chapter.prologue_text == "" and chapter.prologue_resume_text == "", "[①] 다시 청함 · 요구 표시 · 서장이 있다")
 	_expect(errs, chapter.branches.size() == 2 and chapter.branches[0] != null and chapter.branches[1] != null, "[①] 갈래가 둘이 아니다(%d)" % chapter.branches.size())
 	var longest := 0
@@ -756,9 +751,10 @@ func t257_chapter_three_data() -> String:
 		var tale := load(path) as TaleData
 		if tale != null and tale.until_day > 0 and tale.commission != null:
 			_expect(errs, tale.commission.client_name != kc.client_name, "[⑤] 열쇠 의뢰인 %s가 마감 있는 이야기 %s의 의뢰인과 같다" % [kc.client_name, String(tale.id)])
+	var old_day := int(Old14.OLD_GATES[String(chapter.id)]["min_day"])
 	var seen := _first_seen_day(_base_schedule, _opp_file(sc))
 	if seen > 0:
-		_expect(errs, seen + 1 <= chapter.min_day + side.chapter_wait_days, "[⑤] 곁의 상대가 처음 서는 날 %d + 1이 3장 곁의 첫날 %d보다 늦다" % [seen, chapter.min_day + side.chapter_wait_days])
+		_expect(errs, seen + 1 <= old_day + side.chapter_wait_days, "[⑤] 곁의 상대가 처음 서는 날 %d + 1이 3장 곁의 첫날 %d보다 늦다" % [seen, old_day + side.chapter_wait_days])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
@@ -774,7 +770,6 @@ func t259_chapter_four_data() -> String:
 	# ① 장
 	_expect(errs, String(chapter.id) == "scar" and chapter.title == "다친 손" and chapter.key_tale == &"scar_nino", "[①] id · 제목 · 열쇠 이야기")
 	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"guild_matteo", "[①] 곁 이야기가 guild_matteo 하나가 아니다")
-	_expect(errs, chapter.min_reputation == 16 and chapter.min_done == 4 and chapter.min_day == 13 and chapter.gap_days == 3, "[①] 문턱이 16 · 4 · 13 · 3이 아니다(%d · %d · %d · %d)" % [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days])
 	_expect(errs, chapter.retry_limit == 0, "[①] retry_limit이 0이 아니다")
 	var longest := 0
 	var page_has_jjok := false
@@ -850,9 +845,10 @@ func t259_chapter_four_data() -> String:
 		var tale := load(path) as TaleData
 		if tale != null and tale.until_day > 0 and tale.commission != null:
 			_expect(errs, tale.commission.client_name != kc.client_name, "[⑤] 열쇠 의뢰인 %s가 마감 있는 이야기 %s의 의뢰인과 같다" % [kc.client_name, String(tale.id)])
+	var old_day := int(Old14.OLD_GATES[String(chapter.id)]["min_day"])
 	var seen := _first_seen_day(_base_schedule, _opp_file(sc))
 	if seen > 0:
-		_expect(errs, seen + 1 <= chapter.min_day + side.chapter_wait_days, "[⑤] 곁의 상대가 처음 서는 날 %d + 1이 4장 곁의 첫날 %d보다 늦다" % [seen, chapter.min_day + side.chapter_wait_days])
+		_expect(errs, seen + 1 <= old_day + side.chapter_wait_days, "[⑤] 곁의 상대가 처음 서는 날 %d + 1이 4장 곁의 첫날 %d보다 늦다" % [seen, old_day + side.chapter_wait_days])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
@@ -1143,7 +1139,6 @@ func t261_chapter_five_data() -> String:
 	# ① 장
 	_expect(errs, String(chapter.id) == EDICT_ID and chapter.title == "끝을 보는 결투" and chapter.key_tale == &"edict_anselmo", "[①] id · 제목 · 열쇠 이야기")
 	_expect(errs, chapter.side_tales.is_empty(), "[①] 5장에 곁 이야기가 있다")
-	_expect(errs, chapter.min_reputation == 20 and chapter.min_done == 2 and chapter.min_day == 13 and chapter.gap_days == 3, "[①] 문턱이 20 · 2 · 13 · 3이 아니다(%d · %d · %d · %d)" % [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days])
 	_expect(errs, chapter.retry_limit == 2 and chapter.retry_wait_days == 3, "[①] 다시 청함이 2번 · 3일이 아니다(%d · %d)" % [chapter.retry_limit, chapter.retry_wait_days])
 	_expect(errs, chapter.retry_paragraphs.size() == 2 and chapter.retry_paragraphs[0].strip_edges() != "" and chapter.retry_paragraphs[1].strip_edges() != "", "[①] 다시 청함의 문단이 둘이 아니거나 비었다")
 	_expect(errs, chapter.retry_text.count("%d") == 1, "[①] retry_text에 %d가 하나가 아니다")

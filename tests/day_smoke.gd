@@ -409,6 +409,8 @@ class Driver extends Node:
 				_drive_week2(scene, day)
 			&"st_title", &"st_decline", &"st_closing", &"st_first", &"st_end":
 				_drive_story(scene, day)
+			&"lg_title", &"lg_decline", &"lg_closing", &"lg_first", &"lg_end":
+				_drive_long(scene, day)
 
 	## 카운터에서 손님을 맡는다.
 	func _drive_counter_accept(scene: Node, day: DayState) -> void:
@@ -1177,7 +1179,7 @@ class Driver extends Node:
 	## 지금 도는 이야기 다리의 장 자리(0 = 1장 … 4 = 5장).
 	var _st_chapter := 0
 
-	## 장 자리의 아침(1장 4일차 · 2장 8일차 · 3장 10일차 · 4장 13일차: 평판 40)의 임시 저장을 심고 이어 하기 길로 들어선다. 저장을 짓는 함수는 저장 도구(tests/story_save_main.gd)와 같다.
+	## 장 자리의 아침(1장 4일차 · 2장 19일차 · 3장 32일차 · 4장 45일차 · 5장 59일차: 평판 40)의 임시 저장을 심고 이어 하기 길로 들어선다. 저장을 짓는 함수는 저장 도구(tests/story_save_main.gd)와 같다.
 	func _plan_story(session: Node) -> void:
 		if _schedule == null or _schedule.chapters.size() <= _st_chapter:
 			_fail("이야기 다리: 실제 일정에 %d번째 장이 없음" % (_st_chapter + 1))
@@ -1296,6 +1298,141 @@ class Driver extends Node:
 					_st_chapter += 1
 					_plan_story(session)
 					return
+				_plan_long(session)
+
+	# ------------------------------------------------------------ 긴 일정의 다리: 30 · 60 · 98일차 아침의 이어 하기(계획 075c)
+	# 장이 모두 끝난(또는 그 폐점에 열리지 않는) 저장으로 꼬리 판의 카운터와 폐점이 이어지는지 본다. 못 만난 이야기가 다시 서므로 정확한 줄은 보지 않고 일정의 목록 안인지만 본다.
+
+	const LONG_PATH := "user://bravi_smoke_long.json"
+	## 날 → 끝난 장 수. 30일차는 3장 첫날(33)이 31 아래라 안 열리고, 60일차는 5장의 앞 장 뒤 해낸 수가 0이라 안 열리며, 98일차는 모두 끝났다.
+	const LONG_DAYS := {30: 2, 60: 4, 98: 5}
+
+	var _lg_path := ""
+	var _lg_days: Array = []
+	var _lg_i := 0
+
+	func _long_day() -> int:
+		return int(_lg_days[_lg_i])
+
+	func _plan_long(session: Node) -> void:
+		_lg_days = LONG_DAYS.keys()
+		_lg_i = 0
+		_plan_long_day(session)
+
+	## n일차 아침의 임시 저장을 심고 이어 하기 길로 들어선다.
+	func _plan_long_day(session: Node) -> void:
+		var n := _long_day()
+		for d in [n, n + 1]:
+			if _schedule == null or _schedule.day_for(d) == null:
+				_fail("긴 일정 다리: 일정에 %d일차가 없음" % d)
+				return
+		var refusal := StorySave.refusal(LONG_PATH)
+		var morning := {"version": DayState.SAVE_VERSION, "day": n, "money": 999, "owned": [], "reputation": 40, "dice_seed": 7,
+			"flags": StorySave.finished_flags(int(LONG_DAYS[n]))}
+		if refusal != "" or not SaveStore.write(LONG_PATH, morning):
+			_fail("긴 일정 다리: 임시 저장을 쓰지 못함 (%s)" % refusal)
+			return
+		_lg_path = LONG_PATH
+		_tale_declines = {}
+		session.set("save_path", _lg_path)
+		_add(TITLE, &"lg_title")
+		session.call("go_to_title")
+
+	## 임시 저장을 지우고 save_path를 빈 글로 되돌린다(_finish가 성공 · 실패 어느 쪽에서도 부른다).
+	func _long_cleanup() -> void:
+		if _lg_path == "":
+			return
+		SaveStore.erase(_lg_path)
+		_lg_path = ""
+		var session := _session()
+		if session != null:
+			session.set("save_path", "")
+
+	## 날 n의 첫 카운터: 날 · 손님 하나 이상 · 손님이 일정의 그날 목록이나 이야기 안.
+	func _lg_check_counter(day: DayState, n: int) -> bool:
+		if day == null or day.day_number != n or day.phase != DayState.Phase.COUNTER or day.index != 0:
+			_fail("긴 일정 다리: %d일차 첫 카운터가 아님 (날 %s)" % [n, str(day.day_number) if day != null else "없음"])
+			return false
+		if day.commission_count() < 1:
+			_fail("긴 일정 다리: %d일차에 손님이 없음" % n)
+			return false
+		var listed: Array[String] = []
+		for c in _day_for(n).commissions:
+			listed.append(c.resource_path)
+		for c in day.data.commissions:
+			if not listed.has(c.resource_path) and TaleLine.find(_schedule.tales, c) == null:
+				_fail("긴 일정 다리: %d일차 손님 %s가 일정의 목록도 이야기도 아님" % [n, c.resource_path])
+				return false
+		return true
+
+	func _drive_long(scene: Node, day: DayState) -> void:
+		var session := _session()
+		var n := _long_day()
+		match _step["kind"]:
+			&"lg_title":
+				var resume := scene.find_child("Continue", true, false) as Button
+				if resume == null or int(session.call("resume_day")) != n:
+					_fail("긴 일정 다리: 처음 화면의 Continue가 없거나 %d일차 아침이 아님" % n)
+					return
+				_add(COUNTER, &"lg_decline", {"opening": true})
+				_press_or_fail(scene, "Continue")
+			&"lg_decline":
+				if _step.get("opening", false):
+					if not _lg_check_counter(day, n):
+						return
+					print("DAY SMOKE 긴 일정 %d일차 아침: 손님 %d" % [n, day.commission_count()])
+					_today_day = day.day_number
+					_today_guests = day.commission_count()
+					_today_left = _rules.duels_per_day
+					_today_lost = 0
+					_today_pos = 0
+					_today_injuries = 0
+					_ward_left = 0
+					_wards_used = 0
+				_drive_counter_decline(scene, day)
+				if _done:
+					return
+				_add(CLOSING if day.phase == DayState.Phase.CLOSING else COUNTER, &"lg_closing" if day.phase == DayState.Phase.CLOSING else &"lg_decline")
+			&"lg_closing":
+				if day == null or day.phase != DayState.Phase.CLOSING or day.day_number != n:
+					_fail("긴 일정 다리: 폐점 씬인데 %d일차 폐점이 아님" % n)
+					return
+				var summary := day.closing_summary()
+				if str(summary.get("story_opened", "")) != "":
+					_fail("긴 일정 다리: %d일차 폐점에 장 '%s'가 열림 (열리지 않아야 함)" % [n, str(summary.get("story_opened", ""))])
+					return
+				var saved_day := int(SaveStore.read(_lg_path).get("day", 0))
+				if saved_day != n + 1:
+					_fail("긴 일정 다리: %d일차 폐점 뒤 임시 저장의 날 %d (기대 %d)" % [n, saved_day, n + 1])
+					return
+				print("DAY SMOKE 긴 일정 %d일차 폐점: 장 열림 없음 · 저장의 날 %d" % [n, saved_day])
+				_add(COUNTER, &"lg_first")
+				_add(TITLE, &"lg_end")
+				if _visible_button(scene, "Proceed") != null:
+					_press_visible_or_fail(scene, "Proceed")
+					return
+				_press_visible_or_fail(scene, "ToShop")
+				if _done:
+					return
+				_press_visible_or_fail(scene, "Proceed")
+			&"lg_first":
+				if not _lg_check_counter(day, n + 1):
+					return
+				if n == 98 and _schedule.day_for(99) != _schedule.days[91]:
+					_fail("긴 일정 다리: 99일차가 92일차 판의 되풀이가 아님")
+					return
+				print("DAY SMOKE 긴 일정 %d일차: 손님 %d · 다음 날 %d일차 손님 %d" % [n, _today_guests, n + 1, day.commission_count()])
+				_press_or_fail(scene, "Quit")
+			&"lg_end":
+				_long_cleanup()
+				if String(session.get("save_path")) != "" or _file_text(_real_save_path) != _real_save_before or SaveStore.exists(LONG_PATH):
+					_fail("긴 일정 다리: 임시 저장이 지워지지 않았거나 실제 저장 파일이 바뀜")
+					return
+				print("DAY SMOKE 긴 일정 %d일차 저장: 임시 저장을 지움, 실제 저장 파일 그대로" % n)
+				if _lg_i < _lg_days.size() - 1:
+					_lg_i += 1
+					_plan_long_day(session)
+					return
 				_succeed()
 
 	func _send_key(key: Key) -> void:
@@ -1326,5 +1463,6 @@ class Driver extends Node:
 		_done = true
 		_week2_cleanup()
 		_story_cleanup()
+		_long_cleanup()
 		_exit_code = code
 		_quit_at_msec = Time.get_ticks_msec() + QUIT_DELAY_MSEC
