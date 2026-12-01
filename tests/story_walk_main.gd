@@ -1,5 +1,5 @@
 extends SceneTree
-## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base|frame|only5 [-WriteGolden] [-Hands always,half,...] [-Days 100] [-Old14].
+## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base|frame|only5 [-WriteGolden] [-Hands always,half,...] [-Days 100] [-Old14] [-Gates draft,ch2=20/24/20/6/34].
 ## -Old14는 옛 14일 일정(tests/old14.gd)을 바탕으로 걷는다(골든 N = 42), 아니면 실제 일정(골든 N = 100). 골든 경로는 tale_walk_N · tale_walk_N_nostory · story_walk_N이다.
 ## frame은 실제 일정 + 시험용 장 다섯(WALK_THRESHOLDS), only5는 실제 일정 + 조건 없는 5장 하나다. 둘 다 점수 손만 걷고 walkchap · band 줄과 walksum의 장 칸을 더한다.
 ## 기록 손(calm · hurt · decline)과 점수 손(always · half · halfb · fail · failhurt · declinekey · ch5lose · ch5losedecline · ch5worst)은 한 실행에 섞지 않는다 — 섞으면 걷지 않고 FAIL이다.
@@ -33,6 +33,7 @@ func _initialize() -> void:
 	var no_story := false
 	var check_golden := false
 	var old14 := false
+	var gates := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			mode = arg.substr(7)
@@ -48,6 +49,8 @@ func _initialize() -> void:
 			check_golden = true
 		elif arg == "--old14":
 			old14 = true
+		elif arg.begins_with("--gates="):
+			gates = arg.substr(8)
 	var golden_days := OLD14_GOLDEN_DAYS if old14 else REAL_GOLDEN_DAYS
 	var golden_path := GOLDEN_FMT % golden_days
 	var nostory_golden_path := NOSTORY_GOLDEN_FMT % golden_days
@@ -61,6 +64,10 @@ func _initialize() -> void:
 	if mode != "base" and no_story:
 		_fail("-NoStory는 base만 쓴다(frame · only5는 이미 시험용 장이다)")
 		return
+	if gates != "":
+		if old14 or write_golden or check_golden or no_story or mode != "base":
+			_fail("--gates는 -Mode base의 실제 일정에서만 쓴다(-Old14 · -WriteGolden · -CheckGolden · -NoStory · frame · only5와 함께 못 쓴다)")
+			return
 	if hands.is_empty():
 		if write_golden:
 			hands = PackedStringArray(Walk.RECORD_HANDS)
@@ -103,6 +110,13 @@ func _initialize() -> void:
 	var walked := 0
 	# 실제 일정과 그 사본을 걷는 동안 쥔다(자원 캐시가 약한 참조).
 	var real: DaySchedule = Old14.schedule() if old14 else (load(Session.SCHEDULE_PATH) as DaySchedule)
+	if gates != "":
+		var gate_errs: Array[String] = []
+		real = Walk.gates_schedule(real, gates, gate_errs)
+		if not gate_errs.is_empty():
+			_fail("--gates %s: %s" % [gates, "; ".join(PackedStringArray(gate_errs))])
+			return
+		print("INFO,gates,%s" % gates)
 	_walked_schedule = real
 	# base는 실제 일정(장이 켜졌으면 장의 칸도 걷는다), -NoStory는 장을 뺀 사본(옛 골든 · 장 밖의 셈).
 	var built: DaySchedule = real
@@ -158,6 +172,8 @@ func _initialize() -> void:
 			for line in Walk.knot_lines(hand, rows):
 				print(line)
 			for line in Walk.via_lines(hand, rows):
+				print(line)
+			for line in Walk.short_lines(hand, rows):
 				print(line)
 			for line in Walk.ratio_lines(hand, rows, end_summary):
 				print(line)

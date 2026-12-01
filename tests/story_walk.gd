@@ -500,13 +500,20 @@ static func _frame_close(info: Dictionary, book: Dictionary, morning_flags: Pack
 			opened = String(schedule.chapters[i].id)
 	out["opened"] = opened
 	var via := ""
+	var short: Array = []
 	if opened != "":
 		var kept := PackedStringArray()
 		for flag in after_flags:
 			if not flag.begins_with(StoryLine.OPEN_PREFIX + opened + "."):
 				kept.append(flag)
 		via = StoryLine.open_via(kept, schedule.chapters, n, reputation, schedule.tales)
+		# latest로 열린 폐점만, 열기 직전(kept)의 평판 · 해낸 수와 요구를 walkshort 줄에 쓴다.
+		if via == "latest":
+			var before_open := StoryLine.progress(kept, schedule.chapters, n, reputation, schedule.tales)
+			if not before_open.is_empty():
+				short = [int(before_open["reputation"]), int(before_open["reputation_need"]), int(before_open["done"]), int(before_open["done_need"])]
 	out["via"] = via
+	out["short"] = short
 	var progress := StoryLine.progress(after_flags, schedule.chapters, n, reputation, schedule.tales)
 	var all_but := ""
 	if not progress.is_empty() and bool(progress["all_but_day"]):
@@ -606,6 +613,78 @@ static func via_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArra
 		var f: Dictionary = row["frame"]
 		if str(f["opened"]) != "":
 			out.append("walkvia,%s,%s,%s" % [hand, f["opened"], _dash(str(f["via"]))])
+	return out
+
+
+## walkshort,<손>,<장 id>,<날>,rep <a>/<요구>,done <b>/<요구>: 장이 latest로 열린 폐점마다(골든 밖).
+static func short_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for row in rows:
+		if not row.has("frame"):
+			continue
+		var f: Dictionary = row["frame"]
+		var short: Array = f.get("short", [])
+		if str(f["opened"]) != "" and short.size() == 4:
+			out.append("walkshort,%s,%s,%d,rep %d/%d,done %d/%d" % [hand, f["opened"], int(row["day"]), short[0], short[1], short[2], short[3]])
+	return out
+
+
+# ---------------------------------------------------------------- 문 칸 덮어쓰기 (계획 075c)
+## 장 id 차례 sheath · hearing · ledger · scar · edict, 칸 [min_reputation, min_done, min_day, gap_days, latest_day].
+const GATE_CHAPTERS: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict"]
+const GATE_SETS := {
+	"draft": [[20, 12, 8, 0, 16], [20, 24, 20, 6, 34], [20, 24, 33, 6, 50], [20, 24, 46, 6, 66], [20, 24, 60, 6, 80]],
+	"ch1early": [[24, 9, 5, 0, 16], [20, 24, 20, 6, 34], [20, 24, 33, 6, 50], [20, 24, 46, 6, 66], [20, 24, 60, 6, 80]],
+}
+
+
+## 명세: 쉼표로 가른 낱말. `=` 없는 낱말은 프리셋(먼저), `chN=a/b/c/d/e`는 N장(1~5) 덮어쓰기(뒤). 장은 duplicate 사본, days · tales는 같은 객체.
+static func gates_schedule(base: DaySchedule, spec: String, errs: Array[String]) -> DaySchedule:
+	var table: Array = []
+	for row in (GATE_SETS["draft"] as Array):
+		table.append((row as Array).duplicate())
+	var overrides: Array[String] = []
+	for word in spec.split(",", false):
+		var token := word.strip_edges()
+		if token.contains("="):
+			overrides.append(token)
+		elif GATE_SETS.has(token):
+			table = []
+			for row in (GATE_SETS[token] as Array):
+				table.append((row as Array).duplicate())
+		else:
+			errs.append("모르는 문 프리셋 %s" % token)
+	for token in overrides:
+		var halves := token.split("=")
+		var name := halves[0]
+		var parts := halves[1].split("/") if halves.size() == 2 else PackedStringArray()
+		var ok := name.length() == 3 and name.begins_with("ch") and name.substr(2).is_valid_int() and parts.size() == 5
+		var at := int(name.substr(2)) - 1 if ok else -1
+		if ok and (at < 0 or at >= GATE_CHAPTERS.size()):
+			ok = false
+		for part in parts:
+			if not part.is_valid_int():
+				ok = false
+		if not ok:
+			errs.append("틀린 문 덮어쓰기 %s (chN=a/b/c/d/e, N 1~5)" % token)
+			continue
+		for i in 5:
+			(table[at] as Array)[i] = int(parts[i])
+	var out := DaySchedule.new()
+	out.days = base.days
+	out.loop_from = base.loop_from
+	out.tales = base.tales
+	for chapter in base.chapters:
+		var copy := chapter.duplicate() as StoryChapter
+		var idx := GATE_CHAPTERS.find(String(copy.id))
+		if idx >= 0:
+			var gate: Array = table[idx]
+			copy.min_reputation = int(gate[0])
+			copy.min_done = int(gate[1])
+			copy.min_day = int(gate[2])
+			copy.gap_days = int(gate[3])
+			copy.latest_day = int(gate[4])
+		out.chapters.append(copy)
 	return out
 
 
