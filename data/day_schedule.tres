@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DaySchedule" load_steps=45 format=3]
+[gd_resource type="Resource" script_class="DaySchedule" load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_schedule.gd" id="1_schedule"]
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="2_day"]
@@ -16,6 +16,13 @@
 [ext_resource type="Resource" path="res://data/days/day_12.tres" id="d_day12"]
 [ext_resource type="Resource" path="res://data/days/day_13.tres" id="d_day13"]
 [ext_resource type="Resource" path="res://data/days/day_14.tres" id="d_day14"]
+[ext_resource type="Resource" path="res://data/days/tail_1.tres" id="tl_1"]
+[ext_resource type="Resource" path="res://data/days/tail_2.tres" id="tl_2"]
+[ext_resource type="Resource" path="res://data/days/tail_3.tres" id="tl_3"]
+[ext_resource type="Resource" path="res://data/days/tail_4.tres" id="tl_4"]
+[ext_resource type="Resource" path="res://data/days/tail_5.tres" id="tl_5"]
+[ext_resource type="Resource" path="res://data/days/tail_6.tres" id="tl_6"]
+[ext_resource type="Resource" path="res://data/days/tail_7.tres" id="tl_7"]
 [ext_resource type="Script" path="res://scripts/economy/tale_data.gd" id="10_taledata"]
 [ext_resource type="Resource" path="res://data/tales/first_blood_poor.tres" id="t_first_blood_poor"]
 [ext_resource type="Resource" path="res://data/tales/close_baker.tres" id="t_close_baker"]
@@ -56,7 +63,7 @@
 
 [resource]
 script = ExtResource("1_schedule")
-days = Array[ExtResource("2_day")]([ExtResource("3_day01"), ExtResource("4_day02"), ExtResource("5_day03"), ExtResource("6_day04"), ExtResource("7_day05"), ExtResource("8_day06"), ExtResource("9_day07"), ExtResource("d_day08"), ExtResource("d_day09"), ExtResource("d_day10"), ExtResource("d_day11"), ExtResource("d_day12"), ExtResource("d_day13"), ExtResource("d_day14")])
+days = Array[ExtResource("2_day")]([ExtResource("3_day01"), ExtResource("4_day02"), ExtResource("5_day03"), ExtResource("6_day04"), ExtResource("7_day05"), ExtResource("8_day06"), ExtResource("9_day07"), ExtResource("d_day08"), ExtResource("d_day09"), ExtResource("d_day10"), ExtResource("d_day11"), ExtResource("d_day12"), ExtResource("d_day13"), ExtResource("d_day14"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7"), ExtResource("tl_1"), ExtResource("tl_2"), ExtResource("tl_3"), ExtResource("tl_4"), ExtResource("tl_5"), ExtResource("tl_6"), ExtResource("tl_7")])
 tales = Array[ExtResource("10_taledata")]([ExtResource("t_first_blood_poor"), ExtResource("t_close_baker"), ExtResource("t_spar"), ExtResource("t_court_beehive"), ExtResource("t_rival_milliner"), ExtResource("t_pair_hatter"), ExtResource("t_dun_master"), ExtResource("t_washer_ledger"), ExtResource("t_after_hatter"), ExtResource("t_after_baker"), ExtResource("t_noble_baker"), ExtResource("t_spice_armband"), ExtResource("t_return_hatter"), ExtResource("t_return_baker"), ExtResource("t_proxy_challenge"), ExtResource("t_swarm_customs"), ExtResource("t_washer_hand"), ExtResource("t_customs_boots"), ExtResource("t_boar_drive"), ExtResource("t_dance_beat"), ExtResource("t_bet_falls"), ExtResource("t_noble_ledger"), ExtResource("t_sheath_adele"), ExtResource("t_hearing_anselmo"), ExtResource("t_market_silvio"), ExtResource("t_ledger_serafina"), ExtResource("t_amends_leandro"), ExtResource("t_scar_nino"), ExtResource("t_guild_matteo"), ExtResource("t_edict_anselmo")])
-loop_from = 8
+loop_from = 92
 chapters = Array[ExtResource("s_chapter")]([ExtResource("s_ch01"), ExtResource("s_ch02"), ExtResource("s_ch03"), ExtResource("s_ch04"), ExtResource("s_ch05")])

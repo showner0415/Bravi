@@ -331,7 +331,7 @@ func _w2_schedule(errs: Array[String]) -> int:
 			for c in day.commissions:
 				if c != null:
 					today.append(_stem(c))
-		if i >= 7:
+		if i >= 7 and i < 14:
 			var firsts: Array[String] = []
 			for stem in today:
 				if not seen.has(stem):

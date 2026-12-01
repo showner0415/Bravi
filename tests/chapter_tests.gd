@@ -96,10 +96,10 @@ func t244_outside_chapters() -> String:
 			errs.append("[①] %d째 줄이 다르다\n  지금: %s\n  골든: %s" % [i + 1, got[i], nostory_want[i]])
 			break
 
-	# ② 실제 일정 그대로 걷고 story. 표시를 거른다: 1장 첫날 전날까지 옛 골든과 같다(1장이 안 열린 손은 42일 전부)
+	# ② 옛 14일(OLD14) 그대로 걷고 story. 표시를 거른다: 1장 첫날 전날까지 옛 골든과 같다(1장이 안 열린 손은 42일 전부)
 	var at := 0
 	for hand in Walk.RECORD_HANDS:
-		var rows := Walk.walk(hand, WALK_DAYS, errs)
+		var rows := Walk.walk(hand, WALK_DAYS, errs, _base_schedule)
 		var first_day := 0
 		for row in rows:
 			first_day = _first_day(row["flags"])

@@ -133,7 +133,7 @@ func t157_week_lists() -> String:
 
 ## ① 일정의 앞 일곱이 day_01~day_07 차례이고 목록이 결정 788의 파일 이름 차례다. 8일차는 day_08이다(계획 059).
 func _check_list_order(errs: Array[String], schedule: DaySchedule) -> void:
-	_expect(errs, schedule.days.size() == 14, "[①] 일정에 날이 %d (기대 14)" % schedule.days.size())
+	_expect(errs, schedule.days.size() == 98, "[①] 일정에 날이 %d (기대 98)" % schedule.days.size())
 	if schedule.days.size() < 7:
 		return
 	for i in 7:
@@ -145,8 +145,8 @@ func _check_list_order(errs: Array[String], schedule: DaySchedule) -> void:
 	_expect(errs, schedule.day_for(7) == schedule.days[6], "[①] 7일차가 day_07이 아님")
 	_expect(errs, schedule.day_for(8) == schedule.days[7], "[①] 8일차가 day_08이 아님")
 	_expect(errs, schedule.day_for(14) == schedule.days[13], "[①] 14일차가 day_14가 아님")
-	_expect(errs, schedule.day_for(15) == schedule.days[7], "[①] 15일차가 day_08이 아님")
-	_expect(errs, schedule.day_for(22) == schedule.days[7], "[①] 22일차가 day_08이 아님")
+	_expect(errs, schedule.day_for(15) == schedule.days[14], "[①] 15일차가 15번째 하루가 아님")
+	_expect(errs, schedule.day_for(22) == schedule.days[21], "[①] 22일차가 22번째 하루가 아님")
 
 
 ## ② 플래그의 갈래마다 일곱 날 모두 같은 의뢰인이 둘 없고 별 1~5 모두 손님 셋 이상. ③ 귀족과 넬라가 거른 목록의 셋째 안.
