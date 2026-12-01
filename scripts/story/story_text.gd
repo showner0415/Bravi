@@ -13,6 +13,8 @@ const CARD_HEAD_FMT := "이야기 — %d장 「%s」"
 const PRIOR_HEAD_FMT := "%d장 「%s」"
 const PROGRESS_FMT := "다음 장까지 — 평판 %d/%d · 해낸 일 %d/%d"
 const PROGRESS_DAY_FMT := "평판 · 해낸 일은 찼다 — 다음 장은 빠르면 %d일차부터"
+const PROGRESS_KNOT_FMT := " · 매듭 %d/%d"
+const PROGRESS_DAY_KNOT_FMT := "평판 · 해낸 일 · 매듭은 찼다 — 다음 장은 빠르면 %d일차부터"
 const WAIT_DAY_FMT := "%d일차에 %d장의 손님이 온다"
 const WAIT_BACK_FMT := "%d장의 손님이 %d일차에 다시 온다"
 const WAIT_NOW_FMT := "%d장 — 그 손님을 기다린다"
@@ -78,7 +80,7 @@ static func end_text(chapter: StoryChapter, end: String) -> String:
 
 ## 폐점의 이야기 카드. 칸 여섯 {prior_head, prior, head, mood, body, progress} 가운데 선 것만 담는다. 카드가 없으면 빈 사전.
 ## summary는 closing_summary()다. story_opened · story_ended · story_retry_day 칸이 없어도 읽는다(장이 꺼진 하루).
-static func closing_card(flags: PackedStringArray, chapters: Array, day: int, reputation: int, summary: Dictionary) -> Dictionary:
+static func closing_card(flags: PackedStringArray, chapters: Array, day: int, reputation: int, summary: Dictionary, tales := []) -> Dictionary:
 	var card := {}
 	if chapters.is_empty():
 		return card
@@ -115,13 +117,17 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 	if body != "":
 		card["body"] = body
 
-	var progress := StoryLine.progress(flags, chapters, day, reputation)
+	var progress := StoryLine.progress(flags, chapters, day, reputation, tales)
 	if not progress.is_empty():
+		var knot_need := int(progress["knots_need"])
 		if bool(progress["all_but_day"]):
-			card["progress"] = PROGRESS_DAY_FMT % int(progress["day_need"])
+			card["progress"] = (PROGRESS_DAY_KNOT_FMT if knot_need > 0 else PROGRESS_DAY_FMT) % int(progress["day_need"])
 		else:
-			card["progress"] = PROGRESS_FMT % [int(progress["reputation"]), int(progress["reputation_need"]),
+			var line: String = PROGRESS_FMT % [int(progress["reputation"]), int(progress["reputation_need"]),
 				int(progress["done"]), int(progress["done_need"])]
+			if knot_need > 0:
+				line += PROGRESS_KNOT_FMT % [int(progress["knots"]), knot_need]
+			card["progress"] = line
 	return card
 
 

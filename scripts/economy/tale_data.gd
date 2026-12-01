@@ -18,3 +18,5 @@ extends Resource
 @export var chapter: StringName = &""
 ## 0이면 장의 열쇠(첫날 = 장의 첫날), 1 이상이면 곁 이야기(첫날 = 장의 첫날 + 이 값). chapter가 비면 쓰지 않는다.
 @export var chapter_wait_days := 0
+## 연계 id(소문자 · 숫자 · 밑줄 24자까지, 결정 2002). 같은 id의 판들이 한 연계고 비면 연계 밖이다.
+@export var chain: StringName = &""

@@ -17,6 +17,12 @@ extends Resource
 @export var min_day := 0
 ## 장의 첫날이 앞 장의 첫날 + 이 값 이상.
 @export var gap_days := 0
+## 문의 매듭: 맺은 연계가 이 수 이상(결정 2032). 0이면 보지 않는다.
+@export var min_knots := 0
+## 꼭 맺어야 할 연계 id(결정 2032). 크기는 min_knots 이하다.
+@export var requires_knots: Array[StringName] = []
+## 늦어도 이 날(첫날)에는 다른 조건이 모자라도 열린다(결정 2033). 0이면 없다.
+@export var latest_day := 0
 @export var requires_flags := PackedStringArray()
 @export var branches: Array[StoryBranch] = []
 ## 5장 꼴: 열쇠를 지고도 다시 청해 오는 횟수. 0이면 한 번에 끝.

@@ -151,7 +151,7 @@ func _build_book(summary: Dictionary) -> void:
 	var card := {}
 	var book_rect := BOOK_RECT
 	if day.story_on():
-		card = StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, summary)
+		card = StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, summary, day.schedule.tales)
 		if not card.is_empty():
 			book_rect = BOOK_RECT_STORY
 	var book := Ui.add_panel(_result_page, book_rect, 6)

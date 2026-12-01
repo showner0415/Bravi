@@ -81,7 +81,7 @@ var _story_ended: Dictionary = {}
 var _story_retry_day := 0
 
 ## 저장에서 읽는 플래그의 상한(결정 1590). 한 표시는 64자까지다.
-const FLAG_READ_LIMIT := 256
+const FLAG_READ_LIMIT := 1024
 const FLAG_TEXT_LIMIT := 64
 
 ## 부상으로 결투를 잃은 날의 폐점에 flags에 적는 표시(계획 R03c 결정 1260).
@@ -875,7 +875,7 @@ func _enter_closing() -> void:
 	var story_opened := ""
 	if _story_on():
 		var before := flags
-		flags = StoryLine.on_close(flags, schedule.chapters, day_number, reputation)
+		flags = StoryLine.on_close(flags, schedule.chapters, day_number, reputation, schedule.tales)
 		story_opened = _opened_chapter(before, flags)
 	var income := 0
 	var injuries := 0

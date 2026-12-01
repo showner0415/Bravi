@@ -7,6 +7,9 @@ const OPEN_PREFIX := "story.open."
 const DONE_PREFIX := "story.done."
 const TALLY_PREFIX := "story.tally."
 const TALLY_MAX := 9999
+## 연계의 맺음 표시(knot.<연계>)와 끝 표시의 접두(chain.<연계>.<판>) — 결정 2031 · 2002.
+const KNOT_PREFIX := "knot."
+const CHAIN_PREFIX := "chain."
 const BASE_BRANCH := "base"
 const END_KEPT := "kept"
 const END_FAILED := "failed"
@@ -125,17 +128,48 @@ static func pick_branch(chapter: StoryChapter, flags: PackedStringArray) -> Stri
 	return BASE_BRANCH
 
 
-## 폐점(day)에 들어설 때: 아직 열리지 않은 첫 장 하나의 조건이 다 차면 그 장의 문을 연다(첫날 = day + 1). 한 폐점에 문은 많아야 하나다.
-static func on_close(flags: PackedStringArray, chapters: Array, day: int, reputation: int) -> PackedStringArray:
-	var out := flags.duplicate()
+## 맺은 연계(결정 2031): knot.<c> · 판 하나의 tale_closed · 마감이 지났는데 끝 표시가 없는 판 가운데 하나라도 있는 연계. 정렬해 돌려준다. day는 폐점하는 날.
+static func knotted(flags: PackedStringArray, tales: Array, day: int) -> PackedStringArray:
+	var chains := {}
+	for entry in tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chain == &"":
+			continue
+		chains[String(tale.chain)] = true
+	var out := PackedStringArray()
+	for chain_id in chains:
+		if _chain_knotted(flags, tales, StringName(chain_id), day):
+			out.append(String(chain_id))
+	out.sort()
+	return out
+
+
+static func knots(flags: PackedStringArray, tales: Array, day: int) -> int:
+	return knotted(flags, tales, day).size()
+
+
+## 다음 장의 문이 열리는 길(결정 2033): "gates"(지금의 문) · "latest"(늦어도의 날) · ""(닫힘).
+static func open_via(flags: PackedStringArray, chapters: Array, day: int, reputation: int, tales := []) -> String:
 	var at := _next_index(flags, chapters)
 	if at < 0:
-		return out
+		return ""
 	var chapter := chapters[at] as StoryChapter
 	if str(state(flags, chapter.id)["state"]) != NONE:
+		return ""
+	if _gates_pass(flags, chapters, at, day, reputation, tales):
+		return "gates"
+	var latest := _latest_need(flags, chapters, at)
+	if latest > 0 and day + 1 >= latest:
+		return "latest"
+	return ""
+
+
+## 폐점(day)에 들어설 때: 아직 열리지 않은 첫 장 하나의 문(평판 · 해낸 수 · 날 · 플래그 · 매듭, 또는 늦어도의 날)이 차면 그 장의 문을 연다(첫날 = day + 1). 한 폐점에 문은 많아야 하나다.
+static func on_close(flags: PackedStringArray, chapters: Array, day: int, reputation: int, tales := []) -> PackedStringArray:
+	var out := flags.duplicate()
+	if open_via(flags, chapters, day, reputation, tales) == "":
 		return out
-	if not _gates_pass(flags, chapters, at, day, reputation):
-		return out
+	var chapter := chapters[_next_index(flags, chapters)] as StoryChapter
 	out.append(open_flag(String(chapter.id), day + 1, pick_branch(chapter, flags)))
 	return out
 
@@ -177,9 +211,9 @@ static func ending(flags: PackedStringArray, chapters: Array) -> String:
 	return str(state(flags, (chapters[chapters.size() - 1] as StoryChapter).id)["end"])
 
 
-## 다음 장(열리지 않은 첫 장)의 진행: {chapter, reputation, reputation_need, done, done_need, day_need, all_but_day}. 열려 있거나 다 끝났으면 빈 사전.
-## day는 폐점하는 오늘이라 장의 첫날은 day + 1이다. all_but_day = 평판 · 해낸 수 · 플래그는 찼고 날 · 뜸만 막는다(결정 1580).
-static func progress(flags: PackedStringArray, chapters: Array, day: int, reputation: int) -> Dictionary:
+## 다음 장(열리지 않은 첫 장)의 진행: {chapter, reputation, reputation_need, done, done_need, day_need, knots, knots_need, latest_need, all_but_day}. 열려 있거나 다 끝났으면 빈 사전.
+## day는 폐점하는 오늘이라 장의 첫날은 day + 1이다. all_but_day = 평판 · 해낸 수 · 플래그 · 매듭은 찼고 날 · 뜸만 막는다(결정 1580 · 2035).
+static func progress(flags: PackedStringArray, chapters: Array, day: int, reputation: int, tales := []) -> Dictionary:
 	var at := _next_index(flags, chapters)
 	if at < 0:
 		return {}
@@ -188,9 +222,11 @@ static func progress(flags: PackedStringArray, chapters: Array, day: int, reputa
 		return {}
 	var done := _done_since(flags, chapters, at)
 	var day_need := _day_need(flags, chapters, at)
-	var others := reputation >= chapter.min_reputation and done >= chapter.min_done and _has_all(flags, chapter.requires_flags)
+	var toward := _knots_toward(chapter, knotted(flags, tales, day))
+	var others := reputation >= chapter.min_reputation and done >= chapter.min_done and _has_all(flags, chapter.requires_flags) and toward.x >= toward.y
 	return {"chapter": String(chapter.id), "reputation": reputation, "reputation_need": chapter.min_reputation, "done": done,
-		"done_need": chapter.min_done, "day_need": day_need, "all_but_day": others and day + 1 < day_need}
+		"done_need": chapter.min_done, "day_need": day_need, "knots": toward.x, "knots_need": toward.y,
+		"latest_need": _latest_need(flags, chapters, at), "all_but_day": others and day + 1 < day_need}
 
 
 ## 사연에 끼우는 글: 열린 장이 다시 청한 판이면 retry_paragraphs[진 횟수 − 1], 아니면 굳힌 갈래의 문단. 없으면 빈 글.
@@ -238,10 +274,66 @@ static func _day_need(flags: PackedStringArray, chapters: Array, at: int) -> int
 	return need
 
 
-static func _gates_pass(flags: PackedStringArray, chapters: Array, at: int, day: int, reputation: int) -> bool:
+static func _gates_pass(flags: PackedStringArray, chapters: Array, at: int, day: int, reputation: int, tales := []) -> bool:
 	var chapter := chapters[at] as StoryChapter
+	var toward := _knots_toward(chapter, knotted(flags, tales, day))
 	return reputation >= chapter.min_reputation and _done_since(flags, chapters, at) >= chapter.min_done \
-		and day + 1 >= _day_need(flags, chapters, at) and _has_all(flags, chapter.requires_flags)
+		and day + 1 >= _day_need(flags, chapters, at) and _has_all(flags, chapter.requires_flags) and toward.x >= toward.y
+
+
+## 유효 매듭 Vector2i(k, M)(결정 2032): M = max(min_knots, 꼭 맺을 수), k = 꼭 맺은 수 + min(그 밖에 맺은 수, M − 꼭 맺을 수).
+static func _knots_toward(chapter: StoryChapter, knotted_ids: PackedStringArray) -> Vector2i:
+	var required := chapter.requires_knots
+	var need := maxi(chapter.min_knots, required.size())
+	if need <= 0:
+		return Vector2i(0, 0)
+	var inside := 0
+	for id in required:
+		if knotted_ids.has(String(id)):
+			inside += 1
+	var outside := knotted_ids.size() - inside
+	return Vector2i(inside + mini(outside, need - required.size()), need)
+
+
+## 늦어도로 열리는 첫날(결정 2033): latest_day와 앞 장 첫날 + gap_days 가운데 큰 쪽. latest_day가 0이면 0.
+static func _latest_need(flags: PackedStringArray, chapters: Array, at: int) -> int:
+	var chapter := chapters[at] as StoryChapter
+	if chapter.latest_day <= 0:
+		return 0
+	var need := chapter.latest_day
+	if at > 0:
+		var prior := state(flags, (chapters[at - 1] as StoryChapter).id)
+		need = maxi(need, int(prior["first"]) + chapter.gap_days)
+	return need
+
+
+static func _chain_knotted(flags: PackedStringArray, tales: Array, chain: StringName, day: int) -> bool:
+	if flags.has(KNOT_PREFIX + String(chain)):
+		return true
+	for entry in tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chain != chain:
+			continue
+		if flags.has(TALE_CLOSED_PREFIX + String(tale.id)):
+			return true
+		if tale.until_day > 0 and day >= tale.until_day and not _tale_done(tale, flags):
+			return true
+	return false
+
+
+## 끝 표시(결정 2031 ③): 의뢰와 짝의 sets_flags가 비지 않았고 모두 flags에 있다.
+static func _tale_done(tale: TaleData, flags: PackedStringArray) -> bool:
+	var marks := PackedStringArray()
+	if tale.commission != null:
+		marks.append_array(tale.commission.sets_flags)
+		if tale.commission.partner != null:
+			marks.append_array(tale.commission.partner.sets_flags)
+	if marks.is_empty():
+		return false
+	for mark in marks:
+		if not flags.has(mark):
+			return false
+	return true
 
 
 ## tale_id가 열쇠인 장 가운데 지금 열려 있는 장.

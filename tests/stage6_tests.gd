@@ -2,6 +2,7 @@ extends RefCounted
 ## T161: 6단계 완료 기준의 수 지킴(계획 051, 결정 807). 데이터만 읽고 바닥(>=)만 본다 — 상한은 없다.
 ## 기준의 원본은 039 결정 571의 여섯 줄이다. 의뢰는 연습 화면과 같은 길(load_tree)로 모은다.
 
+const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
 const OPPONENT_DIR := "res://data/opponents/"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
@@ -192,13 +193,23 @@ func _w2_key(c: Commission) -> String:
 	return "%s|%s|%s" % [kinds, part, who]
 
 
+## 같은 열쇠를 나눠 쓰기로 표에 적힌 쌍(결정 2041).
+func _w2_paired(a: Commission, b: Commission) -> bool:
+	var files: Array = [a.resource_path.get_file(), b.resource_path.get_file()]
+	files.sort()
+	for row: Array in Tables.PAIRED:
+		if row[0] == files:
+			return true
+	return false
+
+
 ## ① 의뢰 28 이상, 새 의뢰 10 이상. ② 새 의뢰마다 조합이 다른 모든 의뢰와 다르다.
 func _w2_commissions(errs: Array[String], all: Array[Commission], fresh: Array[Commission]) -> void:
 	_expect(errs, all.size() >= 28 and fresh.size() >= 10, "[T198 ①] 의뢰 %d · 새 의뢰 %d (기대 28 · 10 이상)" % [all.size(), fresh.size()])
 	for c in fresh:
 		var key := _w2_key(c)
 		for other in all:
-			if other != c and _w2_key(other) == key:
+			if other != c and _w2_key(other) == key and not _w2_paired(c, other):
 				errs.append("[T198 ②] %s와 %s의 조합이 같다(%s)" % [_stem(c), _stem(other), key])
 
 

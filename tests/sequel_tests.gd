@@ -33,8 +33,6 @@ const TIER_HATTER := 5
 const TIER_BAKER := 5
 const TIER_CHALLENGE := 3
 const TIER_HAND := 6
-## 1주차에 이미 있던 같은 조합의 쌍(813-2의 앞). 그 밖의 겹침은 실패다.
-const OLD_PAIRS: Array = [["first_blood.tres", "first_blood_poor.tres"], ["throw_bet.tres", "throw_match.tres"]]
 
 var _tree: SceneTree
 
@@ -228,7 +226,7 @@ func _combo_key(commission: Commission) -> String:
 	return "%s | %s" % [",".join(parts), commission.opponent.resource_path.get_file() if commission.opponent != null else "(없음)"]
 
 
-## ③ 조합(조건 타입 · 지정 부위 · 상대)이 겹치는 것은 1주차의 두 쌍뿐이다. 057 · 058c · 059의 의뢰도 같은 길로 센다.
+## ③ 057 · 058c · 059의 네 의뢰는 제 조합을 혼자 가진다. 전체의 겹침은 T404(결정 2041).
 func _check_combos(errs: Array[String]) -> void:
 	var by_key := {}
 	for commission in _all_commissions():
@@ -240,8 +238,6 @@ func _check_combos(errs: Array[String]) -> void:
 		var files: Array = by_key[key]
 		files.sort()
 		print("  INFO T168 조합 %s: 의뢰 %d (%s)" % [key, files.size(), ", ".join(files)])
-		if files.size() > 1 and not OLD_PAIRS.has(files):
-			errs.append("[③] 조합 '%s'가 겹친다: %s" % [key, ", ".join(files)])
 	for path in [CHALLENGE_PATH, HATTER_PATH, BAKER_PATH, HAND_PATH]:
 		_expect(errs, (by_key.get(_combo_key(_commission(path)), []) as Array).size() == 1, "[③] %s의 조합이 다른 의뢰와 같다" % String(path).get_file())
 

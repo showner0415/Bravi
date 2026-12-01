@@ -8,6 +8,7 @@ const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
 const Borrowed := preload("res://tests/borrowed_hands.gd")
 const Session := preload("res://scripts/game_session.gd")
+const Tables := preload("res://tests/story_tables.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
 const WALK_DAYS := 42
@@ -41,9 +42,9 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T233", "name": "장의 자원: 시험용 장의 왕복 · 실제 일정 · 이야기 · 의뢰의 새 칸이 비어 있다", "fn": t233_resources},
 		{"id": "T234", "name": "장의 손님의 자리(순수 함수): 장 표시 없음 · 열쇠의 머리 · 마감 · 밀림 · 같은 의뢰인 · 곁 이야기 · 1579의 칸 · 다시 청함 · 손님 수", "fn": t234_chapter_line},
 		{"id": "T235", "name": "하루의 셈(DayState): 문 · 저장 뒤 열쇠 · 해낸 수 · success_flags · 거절 세 번 · 5장 꼴 · 꺼짐 · 옛 저장", "fn": t235_day_state},
-		{"id": "T236", "name": "표시 예산: 83 + 256개의 저장 왕복 · 장 상태 · 257째 버림 · 실제 데이터의 수", "fn": t236_flag_budget},
+		{"id": "T236", "name": "표시 예산: 최악 무리 + 상한(1024)까지의 저장 왕복 · 장 상태 · 상한 다음 것 버림 · 실제 데이터의 수는 상한의 절반 이하", "fn": t236_flag_budget},
 		{"id": "T237", "name": "먼저 만난다: 장의 min_day가 열쇠 상대(와 빌린 손 주인)가 처음 서는 날 + 1 이상", "fn": t237_met_first},
-		{"id": "T238", "name": "인물 겹침: 장 이야기의 의뢰인 · 상대가 되풀이 의뢰와 겹치지 않는다", "fn": t238_no_overlap},
+		{"id": "T238", "name": "인물 겹침: 장 · 연계 이야기의 되풀이 인물은 까닭 목록에 있다", "fn": t238_no_overlap},
 		{"id": "T239", "name": "장 이야기의 데이터 규칙 ①~⑩: 실제 · 시험용 통과, 규칙마다 어긴 사본을 잡는다", "fn": t239_chapter_tale_rules},
 	]
 
@@ -794,13 +795,13 @@ func t236_flag_budget() -> String:
 	var errs: Array[String] = []
 	var schedule := _base()
 
-	# ① 가장 긴 꼴로 채운 무리 + 아무 표시로 256개 — 왕복이 같은 집합
+	# ① 가장 긴 꼴로 채운 무리 + 아무 표시로 상한(FLAG_READ_LIMIT)까지 — 왕복이 같은 집합
 	var marks := PackedStringArray()
 	for i in 5:
 		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
 		marks.append("story.done.%s.9999.declined.9999" % id)
 	var group := _budget_group(schedule, marks)
-	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 5 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①(256개)이, 257째의 버림은 ③이 지킨다(계획 068 1729).
+	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 5 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①이, 상한 다음 것의 버림은 ③이 지킨다(계획 068 1729 · 075 결정 2036).
 	var budget_ceiling: int = DayState.FLAG_READ_LIMIT - FLAG_BUDGET_MARGIN
 	_expect(errs, group.size() <= budget_ceiling, "[예산] 최악 무리가 천장 %d를 넘는다(%d)" % [budget_ceiling, group.size()])
 	for flag in group:
@@ -808,7 +809,7 @@ func t236_flag_budget() -> String:
 	var full := _padded(group, DayState.FLAG_READ_LIMIT)
 	_expect(errs, full.size() == DayState.FLAG_READ_LIMIT, "[예산] 채운 수 %d" % full.size())
 	var back := _roundtrip(full)
-	_expect(errs, _same_set(full, back), "[①] 256개의 왕복이 같은 집합이 아니다(%d → %d)" % [full.size(), back.size()])
+	_expect(errs, _same_set(full, back), "[①] %d개의 왕복이 같은 집합이 아니다(%d → %d)" % [DayState.FLAG_READ_LIMIT, full.size(), back.size()])
 
 	# ② 그 뒤 StoryLine이 같은 장 상태를 읽는다
 	var chs := _chapters()
@@ -818,33 +819,34 @@ func t236_flag_budget() -> String:
 	marks2.append(Line.done_flag("ch5", 20, "declined", 9999))
 	var full2 := _padded(_budget_group(schedule, marks2), DayState.FLAG_READ_LIMIT)
 	var back2 := _roundtrip(full2)
-	_expect(errs, _same_set(full2, back2), "[②] 장 표시가 든 256개의 왕복이 같은 집합이 아니다")
+	_expect(errs, _same_set(full2, back2), "[②] 장 표시가 든 %d개의 왕복이 같은 집합이 아니다" % DayState.FLAG_READ_LIMIT)
 	_expect(errs, Line.finished(back2, chs) and Line.ending(back2, chs) == "declined", "[②] 끝난 장 · 엔딩이 그대로 읽힌다")
 	_expect(errs, Line.on_close(back2, chs, 99, 44) == back2 and Line.tally(back2) == 9999, "[②] 끝난 장이 다시 열리지 않는다")
 
-	# ③ 257째는 버려진다
+	# ③ 상한 다음의 한 개는 버려진다
 	var over := PackedStringArray()
 	for i in DayState.FLAG_READ_LIMIT + 1:
 		over.append("pad.%d" % i)
 	var cut := _roundtrip(over)
-	_expect(errs, cut.size() == DayState.FLAG_READ_LIMIT and not cut.has("pad.%d" % DayState.FLAG_READ_LIMIT), "[③] 257째는 버려진다(%d)" % cut.size())
+	_expect(errs, cut.size() == DayState.FLAG_READ_LIMIT and not cut.has("pad.%d" % DayState.FLAG_READ_LIMIT), "[③] %d째는 버려진다(%d)" % [DayState.FLAG_READ_LIMIT + 1, cut.size()])
 
-	# ④ 실제 데이터의 가능한 표시 수
+	# ④ 실제 데이터에서 센 예산: 이야기 × 2 + 의뢰의 sets · success 표시 + 물건 표시 + 장 + story. 넷 + event. 하나 ≤ 상한의 절반(결정 2036)
 	var seen := {}
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		for flag in commission.sets_flags:
 			seen[flag] = true
+		for flag in commission.success_flags:
+			seen[flag] = true
 	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	var unlocks := 0
 	for upgrade in catalog.upgrades:
 		if upgrade != null and upgrade.unlock_flag != "":
-			seen[upgrade.unlock_flag] = true
-	var endless := 0
-	for tale in schedule.tales:
-		if tale != null and not TaleLine.leaves_end(tale):
-			endless += 1
-	var total := seen.size() + schedule.tales.size() + endless + schedule.chapters.size() + 4
-	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), endless, schedule.chapters.size(), total])
-	_expect(errs, total <= DayState.FLAG_READ_LIMIT, "[④] 실제 데이터의 가능한 표시 %d가 %d를 넘는다" % [total, DayState.FLAG_READ_LIMIT])
+			unlocks += 1
+	var total: int = schedule.tales.size() * 2 + seen.size() + unlocks + schedule.chapters.size() + 4 + 1
+	@warning_ignore("integer_division")
+	var half: int = DayState.FLAG_READ_LIMIT / 2
+	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), unlocks, schedule.chapters.size(), total])
+	_expect(errs, total <= half, "[④] 실제 데이터의 가능한 표시 %d가 상한의 절반 %d를 넘는다" % [total, half])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
@@ -967,46 +969,95 @@ func _recurring(schedule: DaySchedule) -> Dictionary:
 	return {"names": names, "paths": paths}
 
 
-func _overlap_errors(schedule: DaySchedule) -> Array[String]:
+## 까닭 목록(crossover)의 who에 없는 겹침만 돌려준다. 대상은 chapter나 chain이 빈 글이 아닌 이야기(결정 2040).
+func _overlap_errors(schedule: DaySchedule, crossover: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var known := _recurring(schedule)
 	var names: Dictionary = known["names"]
 	var paths: Dictionary = known["paths"]
 	for tale in schedule.tales:
-		if tale == null or tale.chapter == &"" or tale.commission == null:
+		if tale == null or (tale.chapter == &"" and tale.chain == &"") or tale.commission == null:
 			continue
+		var who: Array = []
+		if crossover.has(String(tale.id)):
+			who = (crossover[String(tale.id)] as Dictionary).get("who", [])
 		for side in [tale.commission, tale.commission.partner]:
 			var commission := side as Commission
 			if commission == null:
 				continue
-			if names.has(commission.client_name):
+			if names.has(commission.client_name) and not who.has(commission.client_name):
 				out.append("%s의 의뢰인 %s가 되풀이 의뢰와 겹친다" % [String(tale.id), commission.client_name])
-			if _opp_path(commission) != "" and paths.has(_opp_path(commission)):
+			if _opp_path(commission) != "" and paths.has(_opp_path(commission)) and not who.has(_opp_path(commission).get_file()):
 				out.append("%s의 상대 %s가 되풀이 의뢰와 겹친다" % [String(tale.id), _opp_path(commission).get_file()])
+	return out
+
+
+## 표의 낡은 줄: 일정에 없는 이야기, 또는 적은 인물이 실제로 겹치지 않는 줄.
+func _stale_overlap_rows(schedule: DaySchedule, crossover: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var known := _recurring(schedule)
+	var names: Dictionary = known["names"]
+	var paths: Dictionary = known["paths"]
+	var path_files := {}
+	for path: String in paths:
+		path_files[path.get_file()] = true
+	for id: String in crossover:
+		var tale: TaleData = _tale_in(schedule.tales, id)
+		if tale == null:
+			out.append("표의 %s가 일정에 없다" % id)
+			continue
+		var held := {}
+		for side in [tale.commission, tale.commission.partner if tale.commission != null else null]:
+			var commission := side as Commission
+			if commission == null:
+				continue
+			held[commission.client_name] = true
+			if _opp_path(commission) != "":
+				held[_opp_path(commission).get_file()] = true
+		for who: String in (crossover[id] as Dictionary).get("who", []):
+			if not held.has(who) or not (names.has(who) or path_files.has(who)):
+				out.append("표의 %s · %s가 실제로 겹치지 않는다" % [id, who])
 	return out
 
 
 func t238_no_overlap() -> String:
 	var errs: Array[String] = []
-	var real := _overlap_errors(_base())
+	var table: Dictionary = Tables.CROSSOVER
+	var real := _overlap_errors(_base(), table)
 	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
+	var stale := _stale_overlap_rows(_base(), table)
+	_expect(errs, stale.is_empty(), "[표] %s" % str(stale))
+	print("  INFO T238 까닭 표 %d줄" % table.size())
 	var known := _recurring(_base())
 	var names: Dictionary = known["names"]
 	var paths: Dictionary = known["paths"]
 	_expect(errs, not names.is_empty() and not paths.is_empty(), "[되풀이] 되풀이 의뢰의 이름 · 상대가 비어 있어 이 시험이 비었다")
-	var fixture := _overlap_errors(_story_schedule(TEST_THRESHOLDS))
+	var fixture := _overlap_errors(_story_schedule(TEST_THRESHOLDS), table)
 	_expect(errs, fixture.is_empty(), "[시험용] %s" % str(fixture))
 	if names.is_empty() or paths.is_empty():
 		return " / ".join(errs)
 	var name_pick: String = "에밀리오" if names.has("에밀리오") else String(names.keys()[0])
 	var by_name := _story_schedule(TEST_THRESHOLDS)
 	_tale_in(by_name.tales, "key1").commission.client_name = name_pick
-	_expect(errs, not _overlap_errors(by_name).is_empty(), "[어김] 의뢰인이 겹쳐도 못 잡는다(%s)" % name_pick)
+	_expect(errs, not _overlap_errors(by_name, {}).is_empty(), "[어김] 의뢰인이 겹쳐도 못 잡는다(%s)" % name_pick)
+	var allowed_name := {"key1": {"who": [name_pick], "decision": 2040}}
+	_expect(errs, _overlap_errors(by_name, allowed_name).is_empty(), "[허용] 표에 넣은 의뢰인 겹침이 지나지 않는다(%s)" % name_pick)
+	_expect(errs, _stale_overlap_rows(by_name, allowed_name).is_empty(), "[표] 겹치는 줄을 낡았다고 한다 %s" % str(_stale_overlap_rows(by_name, allowed_name)))
+	_expect(errs, not _stale_overlap_rows(by_name, {"nowhere": {"who": [name_pick], "decision": 1}}).is_empty(), "[표] 일정에 없는 이야기의 줄을 못 잡는다")
+	_expect(errs, not _stale_overlap_rows(by_name, {"key1": {"who": ["아무도없음"], "decision": 1}}).is_empty(), "[표] 겹치지 않는 인물의 줄을 못 잡는다")
+	var by_chain := _story_schedule(TEST_THRESHOLDS)
+	var chain_tale := _tale_in(by_chain.tales, "key1")
+	chain_tale.chapter = &""
+	chain_tale.chain = &"zz"
+	chain_tale.commission.client_name = name_pick
+	_expect(errs, not _overlap_errors(by_chain, {}).is_empty(), "[연계] chain만 있는 이야기의 겹침을 못 잡는다(%s)" % name_pick)
 	var path_pick: String = OPPONENT_DIR + "opponent_01.tres" if paths.has(OPPONENT_DIR + "opponent_01.tres") else String(paths.keys()[0])
 	var by_opponent := _story_schedule(TEST_THRESHOLDS)
 	var swapped := load(path_pick) as OpponentData
 	_tale_in(by_opponent.tales, "key2").commission.opponent = swapped
-	_expect(errs, not _overlap_errors(by_opponent).is_empty(), "[어김] 상대가 겹쳐도 못 잡는다(%s)" % path_pick)
+	_expect(errs, not _overlap_errors(by_opponent, {}).is_empty(), "[어김] 상대가 겹쳐도 못 잡는다(%s)" % path_pick)
+	var allowed_opp := {"key2": {"who": [path_pick.get_file()], "decision": 2040}}
+	_expect(errs, _overlap_errors(by_opponent, allowed_opp).is_empty(), "[허용] 표에 넣은 상대 겹침이 지나지 않는다(%s)" % path_pick)
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
