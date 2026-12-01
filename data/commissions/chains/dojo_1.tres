@@ -21,7 +21,7 @@ dialogue = "도장이 빚에 잡힌 뒤로 비토리오가 내 마루를 멋쟁�
 피는 안 된다. 마루에 피가 떨어지면 도장은 그날로 끝이다. 무너진 놈을 치는 건 대련이 아니라 싸움이고. 내가 직접 서면 빚쟁이와 칼싸움한 늙은이가 된다. 그래서 너를 산다."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 3
-opponent_recover_posture = 3
+opponent_recover_posture = 1
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
