@@ -3473,3 +3473,22 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 2047. (실행) 걷기의 `blocked` · `frame_summary`에도 `tales` 인자(명세 밖 — 2034의 같은 뜻). `walkvia`의 빈 길은 `-`. T404에 "둘인 열쇠 수 == `PAIRED` 줄 수" 단언 하나를 더했다(새 짝을 표에 적지 않으면 알린다).
 - 2048. (실행) 100일 걷기 넷의 실행 시간은 각 8~10초(frame 여섯 손 10 · base 다섯 손 10 · declinekey 8 · only5 9). 075b는 100일 걷기를 verify에 넣어도 된다.
 - 2049. (실행) frame 100일: always · half · halfb · declinekey는 장 다섯이 모두 `gates`, fail · failhurt는 모두 `latest`(16 · 34 · 50 · 66 · 80일차). 3장은 늘 `tbound`의 매듭 날 뒤. 엔딩 always 60 · half 77 · halfb 76 · declinekey 68 · fail 86 — `bandend` 모두 OK.
+
+## 2026-12-01 — 계획 075b(긴 일정의 뼈대 — 날 목록 15~98 · 옛 14일 fixture · 100일 골든)
+
+계획 `docs/plans/075b-long-schedule.md` v2. 로드맵 074의 둘째 계획(075의 덧계획). 검토 2회: 1회차 디자인 APPROVE · 기술 REVISE(T1 — `ui_shots.gd`의 `_ch1_schedule`도 OLD14로), 2회차 기술 APPROVE. 커밋: 계획 `cbcaec1` · 알림 `10aa13c` · C1 `2a9b8be` · C2 `f0e87a9` · C3(문서). 번호 결정 2050~2058(계획의 "설계 결정"이 원문) · 실행 줄 2059~2063 · 테스트 T405 · T406 새로, T157 · T188 · T189 · T192 · T193 · T195 · T198 · T231 · T244 · T308 고쳐 씀.
+
+- 2050. 옛 14일 fixture `tests/old14.gd`(`Old14.schedule()` — `days` 14 · `loop_from` 8 · `tales` 서른(075b 시점의 차례) · `chapters` 다섯의 사본에 `OLD_GATES`). 불러온 자원은 고치지 않는다.
+- 2051. (메인이 대신 고름) 꼬리 판 일곱 `data/days/tail_1~7.tres`(되풀이 여섯을 한 번씩, 앞 셋은 바르톨로 하나 · 브루노 · 로렌초, 같은 틀이 이웃하지 않음), 15~98일차는 `tail_((n − 15) mod 7 + 1)`, `loop_from 92`. 값은 임시 — 076b가 되풀이의 폭을 섞는다.
+- 2052. (메인이 대신 고름) OLD14를 쓰는 테스트: 장 시나리오 T244~T262 · T231 · T308, 그리고 넓힘 — 시험용 장을 얹는 바탕(`story_tests` · `story_screen_tests` · `chain_tests`의 `_base()`, `ui_shots`의 `_story_schedule` · `_knot_schedule`)과 실제 장 UI 장의 바탕(`ui_shots`의 `_ch1_schedule` — 검토 T1).
+- 2053. (메인이 대신 고름) 걷기 도구 `-Old14`(`--old14`), `-Days` 기본 100, 골든 날 수 N = `-Old14`면 42 · 아니면 100(`tale_walk_N` · `tale_walk_N_nostory` · `story_walk_N`).
+- 2054. (메인이 대신 고름) verify의 `storygold`는 `-Old14 -Days 42`(42일 골든 셋 = OLD14 골든), 새 단계 `storygold100`(`story_walk_100.txt`). `tale_walk_100*`은 verify가 견주지 않는다 — 연계 계획이 다시 쓰고 바뀐 날 범위를 보고.
+- 2055. 14일을 박은 테스트 고침(T157 ① · T188 ③ · T189 ①②③의 새 불변식 ㉮~㉱ · T192 ① · T193 ③ · T198 ⑩), 새 T405(OLD14의 꼴) · T406(15~98일차의 목록 규칙, 머리 없는 날 `HEADS_FILLED_END` 14 — 076c가 34로, 마지막 주에 연계 판 없음).
+- 2056. 실행 시간: tests 단계 초가 V0의 1.5배 안.
+- 2057. 15일차 이상의 개발용 옛 저장은 새 목록의 그날(꼬리 판)로 이어진다. 저장 도구의 날은 075c.
+- 2058. 커밋 C0 · C1(OLD14 — 데이터 0줄, 골든 SAME) · C2(날 목록 98 · 고친 테스트 · 100일 골든) · C3(문서).
+- 2059. (실행) C2 구현자가 15~98일차를 꼬리 13바퀴(105일)로 넣었다 — 메인이 diff의 기계 대조로 찾아 마지막 한 바퀴를 빼 98일로 고쳤다(92일차 tail_1 · 98일차 tail_7).
+- 2060. (실행, 위험 W3) V2에서 떨어진 둘을 OLD14로 묶었다: T244 ②(`Walk.walk`에 일정을 넘기지 않아 실제 일정을 걸었다 — 2052가 뜻한 자리인데 C1에서 빠짐)와 T195(2주차의 둘째 바퀴 15~23일차 = 8일차부터를 보는 테스트 — 옛 14일의 뜻). 둘 다 날 · 단언 0줄 변경.
+- 2061. (실행) 시간: V0 tests 293초 → V2 tests 283초(상한 439초 안). 마지막 재확인은 백그라운드 실행이 시스템 메모리 부족으로 중단돼(V1 첫 실행도 같음) `run_tests.ps1 -Only`의 조각 넷을 전경으로 돌렸다(84 · 65 · 82 · 75 = 306, 합 약 314초) — 메모리가 빠듯하면 이 길을 쓴다. 100일 걷기 base 여섯 손 10초 · frame 여섯 손 10초. verify 전체 643~651초.
+- 2062. (실행) 실제 일정 100일(base): 장은 옛 문이라 always 17 · half 19 · declinekey 34일차에 엔딩, halfb는 5장 막힘(평판 12 모자람) — `band` EARLY · `bandend` EARLY는 예상(2038, 075c가 고친다). `walkratio 1-98`은 늘 해냄 · 반반 29/294(10%), fail 21/294(꼬리 판에 머리 0 — 076c가 채운다).
+- 2063. (실행) frame 100일(시험용 장 · 연계 위, 실제 달력이 바뀜): always 60 · declinekey 68 · fail · failhurt 86은 075와 같고, half 77 → 83 · halfb 76 → 80, 둘 다 2~5장이 `gates`에서 `latest`로 바뀌었다(15일차 이후 머리가 없어 해낸 수 · 평판이 덜 찬다). `bandend` 모두 OK. 075c가 실제 문 칸을 고를 때 이 차이를 본다.
