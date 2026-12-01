@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
-disarms_needed = 3
+disarms_needed = 6
 min_margin = 0.5
 hit_penalty = 40
 graze_penalty = 0

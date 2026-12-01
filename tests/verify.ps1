@@ -196,12 +196,12 @@ $extra = @{
 	bastidisarm = @('-Commission', 'res://tests/fixtures/bastiano/disarm_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm')
 	bastinaive = @('-Commission', 'res://tests/fixtures/bastiano/disarm_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm_naive')
 	bastidisarmtiers = @('-Commission', 'res://tests/fixtures/bastiano/disarm_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm')
-	# Plan 071 decision 1857: chapter 5 key commission (Bastiano disarm, Anselmo) with the same bot as bastidisarm (wrong adds -Miss 0.1; naive = disarm_naive; low = disarm_low; tiers = 1, 2, 3). Same values as bastidisarm, so the lines match except ,commission=.
-	edict5 = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm')
-	edict5wrong = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm', '-Miss', '0.1')
-	edict5naive = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm_naive')
-	edict5low = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm_low')
-	edict5tiers = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm')
+	# Plan 071 decision 1857: chapter 5 key commission (Bastiano disarm, Anselmo) with the same bot as bastidisarm (wrong adds -Miss 0.1; naive = disarm_naive; low = disarm_low; tiers = 1, 2, 3). Since the user's answer U1 (6 disarms) the reading hand does not strike a staggered Bastiano (-Finisher off): striking him then is a bleed and breaks the success.
+	edict5 = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm', '-Finisher', 'off')
+	edict5wrong = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm', '-Miss', '0.1', '-Finisher', 'off')
+	edict5naive = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm_naive', '-Finisher', 'off')
+	edict5low = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm_low', '-Finisher', 'off')
+	edict5tiers = @('-Commission', 'res://data/commissions/story/edict_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm', '-Finisher', 'off')
 }
 $failed = @()
 foreach ($step in $steps) {
