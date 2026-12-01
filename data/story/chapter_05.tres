@@ -9,7 +9,7 @@ id = &"letgo"
 requires_flags = PackedStringArray()
 after_chapter = &"scar"
 after_end = "kept"
-paragraph = "니노가 길드에 다녀갔소. 바스티아노의 손등에 난 줄을 보았다더군. 이 판도 그렇게 끝나면 자기도 놓겠다 했소."
+paragraph = "니노가 필경을 하다 말고 내게 왔소. 바스티아노의 손등에 난 줄을 보았다더군. 이 판도 그렇게 끝나면 자기도 놓겠다 했소."
 
 [sub_resource type="Resource" id="Resource_base"]
 script = ExtResource("2_branch")
@@ -34,10 +34,10 @@ requires_flags = PackedStringArray()
 branches = Array[ExtResource("2_branch")]([SubResource("Resource_letgo"), SubResource("Resource_base")])
 retry_limit = 2
 retry_wait_days = 3
-retry_paragraphs = PackedStringArray("조례 쪽이 도전장을 다시 보냈소. 지난 판의 소문에 기세가 올랐더군. 길드는 공증을 거두지 않았소.", "마지막 도전장이라 하오. 이번에도 공증이 서지 않으면 조례는 그대로 가오.")
+retry_paragraphs = PackedStringArray("바스티아노가 도전장을 다시 냈소. 지난 판의 소문에 기세가 올랐더군. 길드는 공증을 거두지 않았소.", "마지막 도전장이라 하오. 이번에도 공증이 서지 않으면 조례는 그대로 가오.")
 mood_text = "광장의 내기꾼들이 바스티아노 쪽에 돈을 건다."
-open_text = "길드의 사환이 봉한 도전장을 두고 갔다. 조례 쪽 이름들 아래에 바스티아노의 서명이 있었다. 벽의 칼집은 끈을 맨 그대로다."
-retry_text = "바스티아노는 칼을 거두지 않았다. 조례 쪽이 도전장을 다시 써 %d일차에 보낸다고 한다."
+open_text = "길드의 사환이 봉한 도전장을 두고 갔다. 바스티아노가 제 이름으로 쓴 것이었다. 끝에 한 줄이 덧붙어 있었다. \"그날처럼 먼저 들어오시오. 당신 칼은 늘 그랬소.\" 벽의 칼집은 끈을 맨 그대로다."
+retry_text = "바스티아노는 칼을 거두지 않았다. 제 손으로 도전장을 다시 써 %d일차에 보낸다고 한다."
 end_text_kept = "바스티아노의 칼이 끝내 광장 돌바닥에 떨어졌다. 그는 제 빈손을 오래 보다가 칼을 주워 칼집에 넣었다. 길드의 공증인이 펜을 들었다."
 end_text_failed = "마지막 판도 조례가 바라던 대로 끝났다. 길드의 공증인은 펜을 내려놓았다. 벽의 칼집은 오늘도 끈을 맨 채다."
 end_text_declined = "가게는 끝내 도전장을 돌려보냈다. 바스티아노는 광장에서 이 가게가 끝을 보는 칼을 피했다고 떠든다. 조례는 그대로 남았다."
