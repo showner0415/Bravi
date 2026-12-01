@@ -10,7 +10,8 @@
 # Plan 068b added nine real chapter-3 shots: counter-ch3-key, -bent, -side, closing-ch3-progress, -open, -kept, -failed, -declined, title-ch3 (126 shots in all).
 # Plan 070 added nine real chapter-4 shots: counter-ch4-page, -base, -side, closing-ch4-progress, -open, -kept, -failed, -declined, title-ch4 (135 shots in all).
 # Plan 071 added eleven real chapter-5 shots: counter-ch5-letgo, -base, -retry1, -retry2, closing-ch5-progress, -open, -retry, -kept, -failed, -declined, title-ch5 (146 shots in all).
-# Judges the run: exit code 0, one "UI SHOTS OK 146" line, no ERROR lines, 146 "size," lines all equal to the
+# Plan 075 C4 added one closing shot: closing-story-knots (147 shots in all).
+# Judges the run: exit code 0, one "UI SHOTS OK 147" line, no ERROR lines, 147 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
 # Plan 062: the shot waits for tweens and the client's place (a "settle,<shot>,timeout" line fails the run), and two fit judgments run:
@@ -75,7 +76,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 146
+$count = 147
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -217,7 +218,8 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch2-key', 'counter-ch2-side', 'closing-ch2-progress', 'closing-ch2-open', 'closing-ch2-kept', 'closing-ch2-failed', 'closing-ch2-declined', 'title-ch2',
 	'counter-ch3-key', 'counter-ch3-bent', 'counter-ch3-side', 'closing-ch3-progress', 'closing-ch3-open', 'closing-ch3-kept', 'closing-ch3-failed', 'closing-ch3-declined', 'title-ch3',
 	'counter-ch4-page', 'counter-ch4-base', 'counter-ch4-side', 'closing-ch4-progress', 'closing-ch4-open', 'closing-ch4-kept', 'closing-ch4-failed', 'closing-ch4-declined', 'title-ch4',
-	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5')
+	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5',
+	'closing-story-knots')
 foreach ($storyShot in $storyShots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$storyShot," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$storyShot lines $($hit.Count), not 1"; continue }
@@ -293,6 +295,7 @@ if (-not $Resolution) {
 		'title-ch4' = 'title'
 		'closing-ch5-progress' = 'closing'; 'closing-ch5-open' = 'closing'; 'closing-ch5-retry' = 'closing'; 'closing-ch5-kept' = 'closing'; 'closing-ch5-failed' = 'closing'; 'closing-ch5-declined' = 'closing'
 		'title-ch5' = 'title'
+		'closing-story-knots' = 'closing'
 	}
 	if ($storyFit.Count -ne $storyKinds.Count) { $reasons += "storyfit lines $($storyFit.Count), not $($storyKinds.Count)" }
 	foreach ($storyShot in ($storyKinds.Keys | Sort-Object)) {

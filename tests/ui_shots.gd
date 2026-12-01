@@ -64,6 +64,7 @@ var _closing_day: DayState
 var _wearhit := 0
 ## 새 장 열의 일정(시험용 글을 얹은 사본). 자원 캐시가 약한 참조라 쥐고 있어야 한다.
 var _story_sched: DaySchedule
+var _knot_sched: DaySchedule
 ## 실제 일정(실제 1장 열이 쓴다). 자원 캐시가 약한 참조라 쥐고 있어야 한다.
 var _real_sched: DaySchedule
 
@@ -151,6 +152,8 @@ func _ready() -> void:
 		["title-ch5", _title_ch5],
 		# 계획 069: 열째 상대 바스티아노(빌린 손)의 연습 화면 — 앞 장의 차례를 건드리지 않으려 목록 끝에 둔다.
 		["select-bastiano", _select_bastiano],
+		# 계획 075 C4: 연계 매듭이 문턱에 든 폐점 카드(결정 2043).
+		["closing-story-knots", _closing_story_knots],
 	]
 	_next()
 
@@ -1291,6 +1294,20 @@ const SHOT_THRESHOLDS := {
 const STORY_SEEN := "story.prologue"
 
 
+## 계획 075 결정 2043: SHOT_THRESHOLDS 사본에 1장 min_knots 2 — 불러온 표를 고치지 않으려 호출마다 새로 짓는다.
+func _knot_shot_thresholds() -> Dictionary:
+	var rows: Dictionary = SHOT_THRESHOLDS.duplicate(true)
+	rows["ch1"]["min_knots"] = 2
+	return rows
+
+
+## Fixture.with_chains는 받은 사본의 ch2를 고치니 Fixture.schedule이 새로 지은 일정에만 건다.
+func _knot_schedule() -> DaySchedule:
+	if _knot_sched == null:
+		_knot_sched = Fixture.with_chains(Fixture.with_texts(Fixture.schedule(load(Session.SCHEDULE_PATH) as DaySchedule, _knot_shot_thresholds())))
+	return _knot_sched
+
+
 func _story_schedule() -> DaySchedule:
 	if _story_sched == null:
 		_story_sched = Fixture.with_texts(Fixture.schedule(load(Session.SCHEDULE_PATH) as DaySchedule, SHOT_THRESHOLDS))
@@ -1302,8 +1319,8 @@ func _story_flags(items: Array, tally: int) -> Array:
 
 
 ## day_number가 1이고 flags가 없으면 새 가게 그대로이고, 아니면 그날 아침을 불러온다.
-func _story_day(day_number: int, reputation: int, flags_value: Array) -> DayState:
-	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), _story_schedule(), load(Session.REPUTATION_PATH))
+func _story_day(day_number: int, reputation: int, flags_value: Array, schedule: DaySchedule = null) -> DayState:
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), _story_schedule() if schedule == null else schedule, load(Session.REPUTATION_PATH))
 	if day_number > 1 or not flags_value.is_empty():
 		day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 100, "owned": [],
 			"reputation": reputation, "dice_seed": 7, "flags": flags_value})
@@ -1397,6 +1414,17 @@ func _closing_story_progress() -> String:
 	_story_to_closing(day, 3)
 	_screen(Session.CLOSING_PATH, day)
 	return "폐점: 1장 전 — 머리 '이야기'와 숫자 줄"
+
+
+func _closing_story_knots() -> String:
+	var day := _story_day(3, 20, ["knot.tfixed"], _knot_schedule())
+	_story_to_closing(day, 3)
+	_screen(Session.CLOSING_PATH, day)
+	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales)
+	var line := str(card.get("progress", ""))
+	if not line.contains(StoryText.PROGRESS_KNOT_FMT % [1, 2]):
+		push_error("ui_shots: closing-story-knots의 진행 줄에 '매듭 1/2'가 없다 ('%s')" % line)
+	return "폐점: 1장 전 — 숫자 줄 끝에 매듭 1/2 ('%s')" % line
 
 
 func _closing_story_wait() -> String:
