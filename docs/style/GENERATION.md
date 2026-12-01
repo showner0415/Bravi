@@ -987,3 +987,26 @@
   - 니노 17 PASS · 2 FAIL — `nino_glove` 덩이 2: 갈색 반 망토가 장갑 색으로 셌고 장갑은 깃펜을 쥔 한 손뿐이다 → 넘김. `nino_quill` 얼굴 상자에 닿음: 깃펜이 얼굴 옆에 들렸을 뿐 얼굴을 가리지 않는다(길이 0.719 Fh · 폭 0.067 Fw는 기준 안) → 넘김.
 - 넣은 그림(작업 8): 원본 `basis/client-adele.png` · `client-anselmo.png` · `client-nino.png`(generated의 1024×1536과 같은 바이트), 게임 파일 `assets/art/clients/adele.png` · `anselmo.png` · `nino.png`(450×675). 아델레만 의뢰(`story/sheath_adele.tres`)에 걸었고 안셀모 · 니노는 의뢰가 없어 T167 ②의 INFO 둘이 기대 출력이다.
 - 쓴 장 4 / 몫 7 · 다시 그리기 0 — 계획 067의 그림 생성 끝.
+
+### 계획 069b (2026-11-30, 상대 열째 바스티아노. 몫: 최대 5장(전신 1 · 파츠 시트 1 · 팔 시트 1 + 다시 그리기 2), 한 그림에 두 장까지 — 메인이 승인, 사용자 위임 2026-11-27 · 결정 1780)
+
+모든 호출은 `gpt-6.2-sol` · `high` · read-only이고 `docs/style/tools/run-codex.ps1`로 돌린다(호출마다 `git-before.txt` · `git-after.txt`가 전후 같다). 판 S0(스케치와 실루엣, 생성 0장)은 통과했다. 판의 판정은 메인이 대신 했고 사용자는 판 S-G에서 본다.
+
+돌리기 전에 적는 장 수:
+
+- F1a 전신: 이번 1장 · 쓴 0 · 남은 몫 5.
+- P1a 파츠 시트: 이번 1장 · 쓴 1 · 남은 몫 4.
+- A1a 팔 시트: 이번 1장 · 쓴 2 · 남은 몫 3 — 그림 도구의 거름에 두 번 막혀 장은 만들어지지 않았다(막힌 호출은 세지 않는다).
+- A1b 팔 시트(A1a의 포즈 말을 누그러뜨림): 이번 1장 · 쓴 2 · 남은 몫 3 → 쓴 3 · 남은 2. A1c(A1b + 넣는 그림을 파츠 시트의 팔 · 주먹 · 칼만 자른 것으로)는 프롬프트만 두고 부르지 않았다.
+
+| 장 | 프롬프트 | 넣은 그림 | 결과 | thread |
+|---|---|---|---|---|
+| F1a | `prompts/069b-F1a-bastiano-front.txt` | `in/069b-in-front`(S0 스케치), `basis/bartolo-front.png`(화풍) | `069b-F1a-bastiano-front.png` 1024×1536, 1,168,088B, sha256 `E17740D7…741293` → `basis/bastiano-front.png`. 판 S1 통과 | `01a22b81-3229-7563-8160-f307f9bc74bd` |
+| P1a | `prompts/069b-P1a-bastiano-parts.txt` | `basis/bastiano-front.png`, `in/069b-in-parts`(배치) | `069b-P1a-bastiano-parts.png` 1536×1024, 1,205,824B, sha256 `DBC062D6…D715240C` → `basis/bastiano-parts.png`. 판 S2 통과 | `01a22b89-5c9d-7842-af4e-10264cdbc854` |
+| A1a (시도 1 · 2) | `prompts/069b-A1a-bastiano-arms.txt` | `basis/bastiano-parts.png`, `in/069b-in-arms-f85` | **그림 없음** — 입력 단계에서 거름이 막았다(http 400 `moderation_blocked`, `safety_violations=[violence]`, 두 번 — request id `92677ceb-500d-43f7-ba98-70bf2b0d2614` · `daef6675-464f-40df-90e4-52116ba34971`). 코르넬리아의 A1a와 포즈 줄이 같고 다른 것은 이름 · 소매색 · 넣은 그림뿐이었다. 결정 1794대로 두 번에서 멈췄다 | `01a22b96-9b9a-7873-a667-312c6a39bb3a` · `01a22b98-70c1-7201-9437-0d14c8bdb7cc` |
+| A1b | `prompts/069b-A1b-bastiano-arms.txt`(A1a의 포즈 말을 누그러뜨림 — 런지 · 머리 위 · 겨눔 · 결투 게임) | `basis/bastiano-parts.png`, `in/069b-in-arms-f85` | `069b-A1b-bastiano-arms.png` 1536×1024, 1,202,695B, sha256 `7738CAF3…C42267BC` → `basis/bastiano-arms.png`. 판 S3 통과(선 2.7단위는 적고 받음) | `01a22bb4-dbe3-7070-8fb1-f7a7a89615da` |
+
+- 재기(`%TEMP%\bravi-style\069b\measure-S1.txt` · `measure-S2.txt` · `measure-S3.txt`): S1 굳은 확인 15/15, S2 13/13(키 548.4 — 사람 여덟 가운데 작은 사람 일곱 · 큰 사람 하나, 몸통 그림의 골반 아래 130.2), S3 A-4는 K 0.38에서 소매 1.13 · 주먹 1.06 통과 · 선 2.7단위 불통과(셋이 함께 넘는 K가 없어 적고 받음), 재조립 다름 0 · 덮이지 않은 곳 0.
+- 자르기: `cutparts.ps1 -Layout cutparts-bastiano.psd1`(k 0.6597) · `cutarms.ps1 -Sheet docs/style/basis/bastiano-arms.png -Layout cutarms-bastiano.psd1 -Out assets/art/opponents/bastiano`(K 0.38) → 스물한 장.
+- 쓴 장 3 / 몫 5(전신 1 · 파츠 시트 1 · 팔 시트 1, 다시 그리기 0). 막힌 호출 2(세지 않음).
+- 배운 것: 053b에서 그대로 통과한 팔 시트의 포즈 줄이 069b에서는 입력 단계의 폭력 거름에 두 번 걸렸다 — 거름은 같은 말에도 늘 같지 않다. "2D duel game · raised … overhead · full fencing lunge · point toward the viewer"를 "sport fencing game · fencing salute · sport fencing extension · tip"으로 바꾸고 넣는 그림은 그대로 둔 A1b가 첫 번에 통과했다(무엇이 걸렸는지는 가르지 못했다 — 넣는 그림만 바꾼 A1c는 부르지 않았다). 다음 상대의 팔 시트는 A1b의 말로 시작한다.

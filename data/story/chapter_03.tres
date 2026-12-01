@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+
+[sub_resource type="Resource" id="Resource_bent"]
+script = ExtResource("2_branch")
+id = &"bent"
+requires_flags = PackedStringArray("story.oath_bent")
+after_chapter = &""
+after_end = ""
+paragraph = "당신 가게도 끝을 보는 판을 받았잖아요. 백작 댁 일 말이에요. 그러니 이건 장부끼리의 셈이기도 해요."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "소문만 믿고 온 건 아니에요. 장부는 제 눈으로 맞춰 보는 성미라서요."
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"ledger"
+title = "건너편의 장부"
+key_tale = &"ledger_serafina"
+side_tales = Array[StringName]([&"amends_leandro"])
+min_reputation = 16
+min_done = 2
+min_day = 6
+gap_days = 2
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_bent"), SubResource("Resource_base")])
+retry_limit = 0
+mood_text = "건너편 의뢰소 앞의 줄이 짧아졌다."
+open_text = "문을 닫을 무렵, 건너편 의뢰소의 등불이 여느 날보다 일찍 꺼졌다. 창 너머의 세라피나는 두꺼운 장부를 덮고 이쪽을 오래 바라보았다."
+end_text_kept = "세라피나는 약속대로 장부 한 쪽을 찢어 두고 갔다. 니노의 그날 칸, 판을 꾸민 사람의 자리에 바스티아노라는 이름이 있었다. 그 이름은 곧 니노에게도 닿을 것이다."
+end_text_failed = "세라피나는 장부를 덮기 전에 한 줄만 읽어 주었다. 니노의 그날 판을 꾸민 사람은 바스티아노라고. 그 이름은 곧 니노에게도 닿을 것이다."
+end_text_declined = "며칠 뒤 건너편 의뢰소의 심부름꾼이 술집에서 흘린 말이 건너왔다. 니노의 그날 판을 꾸민 사람이 바스티아노라고. 그 이름은 곧 니노에게도 닿을 것이다."

@@ -163,8 +163,8 @@ func t163_eighth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == CORNELIA_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["hearing_anselmo.tres", "spice_armband.tres", "swarm_customs.tres"]:
-		errs.append("코르넬리아를 거는 의뢰 %s (기대 hearing_anselmo.tres · spice_armband.tres · swarm_customs.tres, 계획 057 · 068)" % str(users))
+	if users != ["guild_matteo.tres", "hearing_anselmo.tres", "spice_armband.tres", "swarm_customs.tres"]:
+		errs.append("코르넬리아를 거는 의뢰 %s (기대 guild_matteo.tres · hearing_anselmo.tres · spice_armband.tres · swarm_customs.tres, 계획 057 · 068 · 070)" % str(users))
 	if cor.style_label(8) != "코르넬리아 · 송곳 가림":
 		errs.append("style_label(8) '%s' (기대 '코르넬리아 · 송곳 가림')" % cor.style_label(8))
 	for i in FROM_DAYS.size():
@@ -703,7 +703,7 @@ func _torso_below(art: OpponentArt) -> float:
 func _cor_check_height(errs: Array[String], art: OpponentArt) -> void:
 	var mine: float = _f._bare_top(art, art.head) + _f._foot_tip(art)
 	var lower := 0
-	# 같은 그림을 빌려 쓰는 상대(069의 바스티아노는 바르톨로의 몸)는 한 번만 센다 — 순위는 그림 데이터의 키다.
+	# 같은 그림을 빌려 쓰는 상대는 한 번만 센다 — 순위는 그림 데이터의 키다.
 	var counted_arts := {}
 	var dir := DirAccess.open("res://data/opponents")
 	if dir == null:

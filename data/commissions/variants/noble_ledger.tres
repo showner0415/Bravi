@@ -34,3 +34,4 @@ fail_line = "손은 멀쩡하다더군. 오늘도 장부에 내 이름이 한 �
 partial_line = "손은 베었는데 다른 데도 피를 냈다지. 동정이 그 여자에게 가겠군. 덜어 내겠네."
 haggle_agree_line = "얼마든 좋네. 대신 손일세, 칼 든 손."
 haggle_refuse_line = "장사꾼 셈은 그 여자 하나로 족하네. 처음 값으로 하지. 덤도 줄이네."
+success_flags = PackedStringArray("story.oath_bent")

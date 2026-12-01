@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 45
+early_hint = "아직이에요"
+ready_text = "이제 끝내세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "길드장의 아들 마테오입니다. 아버지가 조례를 고치자는 안을 길드에 올린다는 소문이 돌자, 공청에서 조례 편에 섰던 세관의 코르넬리아가 조례에 적힌 그대로 제게 결투를 청했어요. 그분은 제복을 세 번 스치면 빗금을 그어요.
+관리에게 먼저 칼을 대면 길드가 조례를 업신여긴 셈이 되고, 지면 아버지의 안이 웃음거리가 돼요. 조례대로 그분 칼을 다 받아 주신 뒤에 가볍게 끝내 주세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 6
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "코르넬리아가 조례대로 끝났다고 적고 갔대요. 아버지가 오랜만에 웃으시더군요."
+decline_line = "그럼 제가 서야겠죠. 장부 넘기는 손으로요."
+fail_line = "이 판으로는 아버지 편을 들 수가 없네요. 값은 없어요."
+partial_line = "먼저 칼이 닿았다고 세관이 수군대요. 길드 셈대로 조금 깎을게요."
+haggle_agree_line = "길드 돈이니 조금은 얹어 드릴 수 있어요."
+haggle_refuse_line = "장부가 허락하지 않아요. 처음 값으로 해 주세요."

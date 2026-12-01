@@ -1,7 +1,7 @@
 extends RefCounted
-## T252 · T253 · T255: 열째 상대 바스티아노(계획 069, 결정 1740~1757). 데이터의 틀 · 빌린 손의 주인 · 연습 화면.
+## T252 · T253 · T255 · T256: 열째 상대 바스티아노(계획 069, 결정 1740~1757). 데이터의 틀 · 빌린 손의 주인 · 연습 화면.
 ## 그의 길은 아는 손이다: 고유 공격 하나하나가 다른 상대(주인) 하나의 고유 공격과 판정 값이 같고 색만 쪽빛이다(가중치는 그의 가방 몫이라 견줌 밖 — 결정 1743).
-## 몸은 바르톨로의 그림이다(069b까지). 로드한 자원은 고치지 않는다(사본만). T254(길 표 · 비율 · 시험용 의뢰)는 C2다.
+## 몸은 제 그림이다(069b). 로드한 자원은 고치지 않는다(사본만). T254(길 표 · 비율 · 시험용 의뢰)는 C2다.
 ## 막는 법의 줄 한도(4줄) 때문에 1단의 뛰어드는 찌르기와 2 · 3단의 송곳 가림은 넣지 않았다(결정 1744 "떨어질 때" — 줄이 감겨 넘친다. BACKLOG 069-4).
 
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
@@ -13,7 +13,7 @@ const Session := preload("res://scripts/game_session.gd")
 
 const BASTIANO_PATH := "res://data/opponents/opponent_10.tres"
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
-const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
+const BASTIANO_ART_PATH := "res://data/opponents/bastiano_art.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const COMMISSION_DIR := "res://data/commissions"
@@ -55,10 +55,11 @@ var _select: Node = null
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T252", "name": "열째 상대: 이름 · 빌린 몸 · 단 셋, 판정 값이 바르톨로와 같다, 버릇 하나, T113의 한계, 쪽빛, 단마다의 공격 이름, 하루에는 서지 않는다", "fn": t252_tenth_opponent},
+		{"id": "T252", "name": "열째 상대: 이름 · 제 몸 · 단 셋, 판정 값이 바르톨로와 같다, 버릇 하나, T113의 한계, 쪽빛, 단마다의 공격 이름, 하루에는 서지 않는다", "fn": t252_tenth_opponent},
 		{"id": "T253", "name": "빌린 손의 주인: 고유 공격마다 주인이 하나, 판정 값이 주인의 것과 같다(가중치 · 색 · 포즈 빼고), 방향 있는 빌림, 시험 사본", "fn": t253_borrowed_owners},
 		{"id": "T254", "name": "길 표와 비율: route · ratio 줄, 바닥 0.5의 손에 닿음 비율, 눈금 맞춤(받아넘긴 빈틈 열), 갈래 · 바닥의 표본, 시험용 의뢰 둘, 가중치 · 장 수", "fn": t254_route_table},
-		{"id": "T255", "name": "연습 화면: 둘째 쪽 다섯째 줄, 단 고르기 셋, 패턴 버튼, 막는 법의 줄(4줄 안), 자유 결투의 상대와 빌린 몸", "fn": t255_practice},
+		{"id": "T255", "name": "연습 화면: 둘째 쪽 다섯째 줄, 단 고르기 셋, 패턴 버튼, 막는 법의 줄(4줄 안), 자유 결투의 상대와 제 몸", "fn": t255_practice},
+		{"id": "T256", "name": "바스티아노의 그림 데이터: 스물한 장의 크기와 폴더, 팔 셋의 키 · 회전 · 층 · 윤곽선 · 칼끝, 포즈의 팔 열쇠, 몸의 식(목 · 꼭대기 · 머리 가운데 · 모자 쓴 꼭대기 · 발끝 · 키와 순위), 다리 관절, 망토 끝(몸통 그림의 골반 아래)", "fn": t256_bastiano_art},
 	]
 
 
@@ -118,8 +119,8 @@ func t252_tenth_opponent() -> String:
 	# ① 이름 · 갈래 · 그림 · 단의 날.
 	if bast.display_name != "바스티아노" or bast.style_name != STYLE_NAME:
 		errs.append("이름 '%s' · 갈래 '%s'" % [bast.display_name, bast.style_name])
-	if bast.art == null or bast.art.resource_path != BARTOLO_ART_PATH:
-		errs.append("몸이 바르톨로의 그림 데이터가 아니다 (%s)" % ("없음" if bast.art == null else bast.art.resource_path))
+	if bast.art == null or bast.art.resource_path != BASTIANO_ART_PATH:
+		errs.append("몸이 그의 그림 데이터가 아니다 (%s)" % ("없음" if bast.art == null else bast.art.resource_path))
 	if bast.tier_count() != 3 or bast.tiers.size() != FROM_DAYS.size():
 		errs.append("단 %d개 (기대 3)" % bast.tier_count())
 	else:
@@ -134,8 +135,15 @@ func t252_tenth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BASTIANO_PATH:
 			users.append(commission.resource_path.get_file())
-	if not users.is_empty():
-		errs.append("바스티아노를 거는 의뢰가 있다 %s (069는 하루 · 의뢰에 세우지 않는다 — 070이 서면 이 줄을 고친다)" % str(users))
+	if users != ["scar_nino.tres"]:
+		errs.append("바스티아노를 거는 의뢰가 story/scar_nino.tres 하나뿐이 아니다 %s (계획 070)" % str(users))
+	var base_schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	for day_data in base_schedule.days:
+		if day_data == null:
+			continue
+		for each in day_data.commissions:
+			if each != null and each.opponent != null and each.opponent.resource_path == BASTIANO_PATH:
+				errs.append("바스티아노가 기본 일정의 머리 셋에 선다 (%s) — 장 · 이야기로만 선다" % each.resource_path.get_file())
 	# ② 공격 · 단 · 버릇 · 그림 · 포즈를 뺀 판정 값이 바르톨로와 같다(결정 1746).
 	_f._compare(bartolo, bast, "opponent", errs, Fourth.FREE_FIELDS + ["attacks", "habits"] + Fourth.SWORD_FIELDS)
 	# 기본 공격은 바르톨로의 것이다: 1단의 단발 셋과 3단의 겹찌르기.
@@ -663,10 +671,9 @@ func t255_practice() -> String:
 		errs.append("[④] 결투 씬이 코어를 만들지 못했다")
 	else:
 		var used := core.opponent_data
-		if used.display_name != "바스티아노" or used.art == null or used.art.resource_path != BARTOLO_ART_PATH:
-			errs.append("[④] 자유 결투의 상대 %s · 몸 %s (기대 바스티아노 · 바르톨로의 몸)" % [used.display_name, "없음" if used.art == null else used.art.resource_path])
+		if used.display_name != "바스티아노" or used.art == null or used.art.resource_path != BASTIANO_ART_PATH:
+			errs.append("[④] 자유 결투의 상대 %s · 몸 %s (기대 바스티아노 · 제 몸)" % [used.display_name, "없음" if used.art == null else used.art.resource_path])
 	duel.free()
-	print("  INFO T255 바스티아노의 몸은 아직 빌린 몸이다(069b가 제 그림으로 바꾼다)")
 	return _ok(errs)
 
 
@@ -716,3 +723,195 @@ func _check_tier_screen(errs: Array[String], bast: OpponentData, k: int) -> void
 	for key: String in want:
 		if bool(has[key]) != bool(want[key]):
 			errs.append("[③ %s] 막는 법의 '%s' 줄이 %s (기대 %s)" % [label, key, "있다" if bool(has[key]) else "없다", "있음" if bool(want[key]) else "없음"])
+
+
+
+# ================================================================ T256 그림 데이터(계획 069b, 결정 1790)
+
+const BAS_ART_DIR := "res://assets/art/opponents/bastiano/"
+## 스물한 장의 크기(파츠는 P1a 시트, 팔은 A1b 시트 — 자르기의 출력).
+const BAS_ART_SIZES := {
+	"head": Vector2i(164, 185), "head_oops": Vector2i(164, 185), "head_dizzy": Vector2i(164, 185), "hat": Vector2i(234, 79),
+	"feather": Vector2i(134, 69), "torso": Vector2i(233, 553), "legs": Vector2i(168, 429), "arm": Vector2i(73, 227),
+	"hand": Vector2i(75, 66), "sword": Vector2i(127, 426), "arm_up_sword": Vector2i(153, 551), "arm_up": Vector2i(114, 306),
+	"arm_up_fist": Vector2i(133, 109), "arm_thrust": Vector2i(146, 131), "arm_thrust_fist": Vector2i(146, 236),
+	"arm_thrust_sword": Vector2i(267, 277), "arm_thrust_blade": Vector2i(61, 47), "arm_aim": Vector2i(133, 266),
+	"arm_aim_fist": Vector2i(133, 180), "arm_aim_sword": Vector2i(207, 203), "arm_aim_blade": Vector2i(88, 84),
+}
+## 몸의 값의 한계(계획 069b "몸의 값").
+const BAS_MIN_NECK_Y := -212.0
+const BAS_MAX_NECK_Y := -204.0
+const BAS_MIN_BARE_TOP := 326.0
+const BAS_MAX_BARE_TOP := 340.0
+const BAS_MIN_HEAD_MID := 252.0
+const BAS_MAX_HAT_TOP := 355.0
+const BAS_MIN_FOOT := 206.0
+const BAS_MAX_FOOT := 220.0
+const BAS_MIN_HEIGHT := 528.0
+const BAS_MAX_HEIGHT := 562.0
+const BAS_MIN_SMALLER := 4
+const BAS_MIN_LARGER := 1
+const BAS_MIN_LEGS_JOINT_Y := 12.0
+## 망토 끝이 데이터에서도 보인다: 몸통 그림이 골반 아래로 100 이상 내려간다.
+const BAS_MIN_TORSO_BELOW := 100.0
+
+
+func t256_bastiano_art() -> String:
+	var errs: Array[String] = []
+	var bartolo := _load_opponent(BARTOLO_PATH)
+	var bast := _load_opponent(BASTIANO_PATH)
+	if bast == null or bast.art == null or bartolo == null or bartolo.art == null:
+		return "opponent_10.tres나 그 그림이 없음"
+	var art: OpponentArt = bast.art
+	if art.resource_path != BASTIANO_ART_PATH:
+		errs.append("그림 데이터 %s (기대 %s)" % [art.resource_path, BASTIANO_ART_PATH])
+	if art == bartolo.art:
+		errs.append("바르톨로의 그림을 빌려 쓴다")
+	_bas_check_files(errs, art, bartolo.art)
+	_bas_check_arms(errs, art, bartolo.art, bast)
+	_bas_check_body(errs, art, bartolo.art)
+	return _ok(errs)
+
+
+func _bas_check_files(errs: Array[String], art: OpponentArt, bartolo_art: OpponentArt) -> void:
+	for part_name: String in Fourth.ART_PARTS:
+		var part := art.get(part_name) as PartArt
+		if part == null or part.texture == null or not part.texture.resource_path.begins_with(BAS_ART_DIR):
+			errs.append("그림 %s: 없거나 바스티아노의 폴더가 아님" % part_name)
+		elif part.units_per_px.x <= 0.0 or part.units_per_px.y <= 0.0:
+			errs.append("그림 %s: units_per_px %s" % [part_name, part.units_per_px])
+	for file: String in BAS_ART_SIZES:
+		var tex := load(BAS_ART_DIR + file + ".png") as Texture2D
+		if tex == null or Vector2i(tex.get_size()) != BAS_ART_SIZES[file]:
+			errs.append("%s.png의 크기 %s (기대 %s)" % [file, Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO, BAS_ART_SIZES[file]])
+	if art.arm_arts.size() != bartolo_art.arm_arts.size():
+		errs.append("따로 그린 팔 %d개 (바르톨로 %d개)" % [art.arm_arts.size(), bartolo_art.arm_arts.size()])
+
+
+func _bas_check_arms(errs: Array[String], art: OpponentArt, bartolo_art: OpponentArt, bast: OpponentData) -> void:
+	if art.sword == null or art.sword.tip.x < 0.0 or art.sword.tip.y < 0.0:
+		errs.append("칼 그림의 tip이 비었다")
+	for i in mini(art.arm_arts.size(), bartolo_art.arm_arts.size()):
+		var mine: ArmArt = art.arm_arts[i]
+		var his: ArmArt = bartolo_art.arm_arts[i]
+		if mine.key != his.key or not is_equal_approx(mine.rotation_deg, his.rotation_deg) or mine.layers.size() != his.layers.size():
+			errs.append("팔 %s: 키·회전·층 수가 바르톨로(%s)와 다름" % [mine.key, his.key])
+			continue
+		for k in mine.layers.size():
+			var layer: ArmLayer = mine.layers[k]
+			if layer.part != his.layers[k].part or layer.texture == null or not layer.texture.resource_path.begins_with(BAS_ART_DIR):
+				errs.append("팔 %s 층 %d: part·그림이 어긋남" % [mine.key, k])
+			elif (layer.part == 4) != (layer.outline.size() >= 6):
+				errs.append("팔 %s 층 %d: 주먹의 윤곽선이 없거나 주먹이 아닌데 있음" % [mine.key, k])
+			else:
+				_bas_outline_inside(errs, "팔 %s 층 %d" % [mine.key, k], layer.outline, layer.texture)
+		# 칼끝이 있는 층: 들어올린 팔은 칼 층(첫째), 찌르기 · 조준은 날 층(끝)이다.
+		var tip_layer: ArmLayer = mine.layers[0] if mine.key == &"armUp" else mine.layers[mine.layers.size() - 1]
+		if tip_layer.tip.x < 0.0 or tip_layer.tip.y < 0.0:
+			errs.append("팔 %s: 칼끝 층의 tip이 비었다" % mine.key)
+	if art.hand == null or art.hand.outline.size() < 6:
+		errs.append("손의 윤곽선이 없음")
+	else:
+		_bas_outline_inside(errs, "손", art.hand.outline, art.hand.texture)
+	var have: Array[StringName] = [&"Arm"]
+	for arm_art in art.arm_arts:
+		have.append(arm_art.key)
+	var poses: Array[PoseData] = [bast.idle_pose, bast.stagger_pose, bast.complacent_pose]
+	var all_attacks: Array[AttackData] = []
+	_bas_gather(bast.attacks, all_attacks)
+	for tier in bast.tiers:
+		_bas_gather(tier.attacks, all_attacks)
+	for habit in bast.habits:
+		if habit.response != null:
+			_bas_gather([habit.response], all_attacks)
+	for atk in all_attacks:
+		poses.append(atk.tell_pose)
+		poses.append(atk.strike_pose)
+	for pose in poses:
+		if pose != null and not have.has(pose.arm_art):
+			errs.append("포즈의 팔 그림 열쇠 %s가 그의 그림에 없음" % pose.arm_art)
+
+
+func _bas_gather(list: Array, out: Array[AttackData]) -> void:
+	for item in list:
+		var atk := item as AttackData
+		if atk == null:
+			continue
+		out.append(atk)
+		_bas_gather(atk.chain, out)
+		_bas_gather(atk.variants, out)
+
+
+func _bas_outline_inside(errs: Array[String], label: String, outline: PackedVector2Array, tex: Texture2D) -> void:
+	if tex == null:
+		return
+	var size := Vector2(tex.get_size())
+	for p in outline:
+		if p.x < 0.0 or p.y < 0.0 or p.x > size.x or p.y > size.y:
+			errs.append("%s: 윤곽선의 점 %s가 그림 %s 밖" % [label, p, size])
+			return
+
+
+func _bas_torso_below(art: OpponentArt) -> float:
+	return (float(art.torso.texture.get_height()) - art.torso.joint.y) * art.torso.units_per_px.y
+
+
+func _bas_check_body(errs: Array[String], art: OpponentArt, bartolo_art: OpponentArt) -> void:
+	if art.neck.y < BAS_MIN_NECK_Y or art.neck.y > BAS_MAX_NECK_Y:
+		errs.append("neck.y %.1f (기대 %.0f~%.0f)" % [art.neck.y, BAS_MIN_NECK_Y, BAS_MAX_NECK_Y])
+	if art.legs == null or art.legs.texture == null or art.torso == null or art.torso.texture == null or art.hat == null or art.head == null:
+		errs.append("다리·몸통·모자·머리 그림 가운데 빈 것이 있다")
+		return
+	var hat_top: float = _f._hat_top(art)
+	var hat_limit: float = minf(_f._hat_top(bartolo_art), BAS_MAX_HAT_TOP)
+	var foot: float = _f._foot_tip(art)
+	var joint_y: float = art.legs.joint.y * art.legs.units_per_px.y
+	var below: float = _bas_torso_below(art)
+	if hat_top > hat_limit + 0.01:
+		errs.append("모자 쓴 꼭대기 %.2f (바르톨로의 값 %.2f와 %.0f 이하여야 한다)" % [hat_top, _f._hat_top(bartolo_art), BAS_MAX_HAT_TOP])
+	for head_part: PartArt in [art.head, art.head_oops, art.head_dizzy]:
+		if head_part == null:
+			errs.append("머리 셋 가운데 빈 것이 있다")
+			continue
+		var top: float = _f._bare_top(art, head_part)
+		var mid: float = top - head_part.joint.y * head_part.units_per_px.y / 2.0
+		if top < BAS_MIN_BARE_TOP - 0.01 or top > BAS_MAX_BARE_TOP + 0.01:
+			errs.append("모자 없는 꼭대기 %.2f (기대 %.0f~%.0f)" % [top, BAS_MIN_BARE_TOP, BAS_MAX_BARE_TOP])
+		if mid < BAS_MIN_HEAD_MID - 0.01:
+			errs.append("머리 가운데의 자 %.2f (%.0f 이상이어야 한다)" % [mid, BAS_MIN_HEAD_MID])
+	if foot < BAS_MIN_FOOT - 0.01 or foot > BAS_MAX_FOOT + 0.01:
+		errs.append("발끝 %.2f (기대 %.0f~%.0f)" % [foot, BAS_MIN_FOOT, BAS_MAX_FOOT])
+	if joint_y < BAS_MIN_LEGS_JOINT_Y:
+		errs.append("다리 관절의 높이 %.2f (%.0f 이상이어야 윗선이 옷자락 뒤에 숨는다)" % [joint_y, BAS_MIN_LEGS_JOINT_Y])
+	if below < BAS_MIN_TORSO_BELOW - 0.01:
+		errs.append("몸통 그림의 골반 아래 길이 %.2f (%.0f 이상 — 망토 끝까지)" % [below, BAS_MIN_TORSO_BELOW])
+	# 키 = 모자 없는 꼭대기 + 발끝. 사람(조준 표가 빈 상대)의 차례에서 같은 그림은 한 번만 센다.
+	var mine: float = _f._bare_top(art, art.head) + foot
+	var smaller := 0
+	var larger := 0
+	var counted_arts := {}
+	for file in DirAccess.get_files_at("res://data/opponents"):
+		if not (file.begins_with("opponent_") and file.ends_with(".tres")):
+			continue
+		var opp := load("res://data/opponents/" + file) as OpponentData
+		if opp == null or opp.art == null or opp.art == art or opp.art.head == null or opp.art.legs == null or opp.art.torso == null:
+			continue
+		if not opp.aim_table.is_empty():
+			continue
+		var height: float = _f._bare_top(opp.art, opp.art.head) + _f._foot_tip(opp.art)
+		if counted_arts.has(opp.art.resource_path):
+			continue
+		counted_arts[opp.art.resource_path] = true
+		if height < mine:
+			smaller += 1
+		elif height > mine:
+			larger += 1
+		# 다른 상대의 같은 값은 INFO로만 적는다.
+		print("INFO T256: %s 키 %.1f · 몸통 그림의 골반 아래 %.1f" % [file.get_basename(), height, _bas_torso_below(opp.art)])
+	print("INFO T256: 바스티아노 키 %.1f (작은 사람 %d · 큰 사람 %d) · 모자 쓴 꼭대기 %.1f · 발끝 %.1f · 다리 관절 %.1f · 몸통 그림의 골반 아래 %.1f" % [mine, smaller, larger, hat_top, foot, joint_y, below])
+	if mine < BAS_MIN_HEIGHT - 0.01 or mine > BAS_MAX_HEIGHT + 0.01:
+		errs.append("키 %.2f (기대 %.0f~%.0f)" % [mine, BAS_MIN_HEIGHT, BAS_MAX_HEIGHT])
+	if smaller < BAS_MIN_SMALLER:
+		errs.append("키 %.2f보다 작은 사람 %d명 (%d명 이상이어야 한다)" % [mine, smaller, BAS_MIN_SMALLER])
+	if larger < BAS_MIN_LARGER:
+		errs.append("키 %.2f보다 큰 사람 %d명 (%d명 이상이어야 한다)" % [mine, larger, BAS_MIN_LARGER])
