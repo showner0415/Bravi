@@ -14,6 +14,7 @@ const Practice := preload("res://tests/practice_screen_tests.gd")
 const Closing := preload("res://scripts/economy/closing.gd")
 const Ui := preload("res://scripts/day_ui.gd")
 const Fixture := preload("res://tests/story_fixture.gd")
+const Old14 := preload("res://tests/old14.gd")
 
 const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
@@ -1304,13 +1305,13 @@ func _knot_shot_thresholds() -> Dictionary:
 ## Fixture.with_chains는 받은 사본의 ch2를 고치니 Fixture.schedule이 새로 지은 일정에만 건다.
 func _knot_schedule() -> DaySchedule:
 	if _knot_sched == null:
-		_knot_sched = Fixture.with_chains(Fixture.with_texts(Fixture.schedule(load(Session.SCHEDULE_PATH) as DaySchedule, _knot_shot_thresholds())))
+		_knot_sched = Fixture.with_chains(Fixture.with_texts(Fixture.schedule(Old14.schedule(), _knot_shot_thresholds())))
 	return _knot_sched
 
 
 func _story_schedule() -> DaySchedule:
 	if _story_sched == null:
-		_story_sched = Fixture.with_texts(Fixture.schedule(load(Session.SCHEDULE_PATH) as DaySchedule, SHOT_THRESHOLDS))
+		_story_sched = Fixture.with_texts(Fixture.schedule(Old14.schedule(), SHOT_THRESHOLDS))
 	return _story_sched
 
 
@@ -1461,7 +1462,7 @@ func _closing_story_end() -> String:
 
 func _ch1_schedule() -> DaySchedule:
 	if _real_sched == null:
-		_real_sched = load(Session.SCHEDULE_PATH) as DaySchedule
+		_real_sched = Old14.schedule()
 	return _real_sched
 
 

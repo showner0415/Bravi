@@ -1,12 +1,15 @@
 # Story walk runner (plan 065). (ASCII only: Windows PowerShell 5.1 reads BOM-less files as ANSI.)
 #
-#   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -WriteGolden          # record hands calm,hurt,decline: writes tests/golden/tale_walk_42.txt
-#   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Hands always,half,halfb,fail,failhurt   # score hands: "walk," and "walksum," lines
+#   -Days defaults to 100 and the walk uses the real schedule (golden days N = 100); -Old14 walks the old 14-day schedule (tests/old14.gd, golden days N = 42, so pass -Days 42).
+#   Golden paths: tests/golden/tale_walk_N.txt, tale_walk_N_nostory.txt, story_walk_N.txt. -WriteGolden and -CheckGolden accept only -Days N.
 #
-#   ... -Mode base -NoStory -WriteGolden                               # real schedule WITHOUT its chapters: writes tests/golden/tale_walk_42_nostory.txt
-#   ... -Mode base -NoStory -Hands calm,hurt,decline                   # same walk, compared with tale_walk_42_nostory.txt ("nostory golden SAME|DIFF")
-#   ... -Mode base -Hands always -WriteGolden                          # the one score hand that writes a golden: tests/golden/story_walk_42.txt (walk lines + digest lines)
-#   ... -Mode base -Hands always -CheckGolden                          # compares that hand's lines with story_walk_42.txt ("story golden SAME|DIFF"; verify.ps1 step storygold)
+#   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Old14 -Days 42 -WriteGolden   # record hands calm,hurt,decline: writes tests/golden/tale_walk_42.txt
+#   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Old14 -Days 42 -Hands always,half,halfb,fail,failhurt   # score hands: "walk," and "walksum," lines
+#
+#   ... -Mode base -Old14 -Days 42 -NoStory -WriteGolden               # old 14-day schedule WITHOUT its chapters: writes tests/golden/tale_walk_42_nostory.txt
+#   ... -Mode base -Old14 -Days 42 -NoStory -Hands calm,hurt,decline   # same walk, compared with tale_walk_42_nostory.txt ("nostory golden SAME|DIFF")
+#   ... -Mode base -Old14 -Days 42 -Hands always -WriteGolden          # the one score hand that writes a golden: tests/golden/story_walk_42.txt (walk lines + digest lines)
+#   ... -Mode base -Old14 -Days 42 -Hands always -CheckGolden          # compares that hand's lines with story_walk_42.txt ("story golden SAME|DIFF"; verify.ps1 step storygold)
 #   ... -Mode base -Hands declinekey                                  # real schedule: score hands also write walkchap/band lines once chapters are on
 #   ... -Mode frame -Hands always,half,halfb,fail,failhurt,declinekey   # real schedule + 5 test chapters: also "walkchap," "band," lines and chapter columns
 #   ... -Mode frame -Days 100 -Hands always,half,halfb,fail,failhurt,declinekey   # plan 075: also bandend/walkknot/walkvia/walkratio/walkgap/walkqueue/walkchain/walkmoney lines (score hands only)
@@ -14,13 +17,14 @@
 #
 # Walks the real schedule day by day (no duels; the hand decides the result). Record hands and score hands never run in one process:
 # mixing them (or -WriteGolden with a score hand) ends with "RESULT: FAIL (record and score hands in one run)".
-# -WriteGolden without hands writes the record hands' golden and installs no score hand; with -Hands always (and -Mode base, 42 days, no -NoStory) it writes story_walk_42.txt.
+# -WriteGolden without hands writes the record hands' golden and installs no score hand; with -Hands always (and -Mode base, N days, no -NoStory) it writes story_walk_42.txt.
 # Any other score hand with -WriteGolden, and -CheckGolden with any other hand / mode / -NoStory / -WriteGolden, ends with "RESULT: FAIL". Judges the run: exit code 0, one "STORY WALK OK" line, no ERROR lines.
 param(
 	[ValidateSet('base', 'frame', 'only5')]
 	[string]$Mode = 'base',
 	[string]$Hands = '',
-	[int]$Days = 42,
+	[int]$Days = 100,
+	[switch]$Old14,
 	[switch]$WriteGolden,
 	[switch]$NoStory,
 	[switch]$CheckGolden,
@@ -52,6 +56,7 @@ if (-not $SkipImport) {
 
 $userArgs = "--mode=$Mode --days=$Days"
 if ($Hands) { $userArgs += " --hands=$Hands" }
+if ($Old14) { $userArgs += " --old14" }
 if ($WriteGolden) { $userArgs += " --write-golden" }
 if ($NoStory) { $userArgs += " --no-story" }
 if ($CheckGolden) { $userArgs += " --check-golden" }

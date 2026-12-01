@@ -8,6 +8,7 @@ const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
 const Borrowed := preload("res://tests/borrowed_hands.gd")
 const Session := preload("res://scripts/game_session.gd")
+const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
@@ -84,8 +85,9 @@ func t231_tale_walk_golden() -> String:
 			want.append(clean)
 	var errs: Array[String] = []
 	var got: PackedStringArray = []
+	var old := Old14.schedule()
 	for hand in Walk.RECORD_HANDS:
-		for row in Walk.walk(hand, WALK_DAYS, errs):
+		for row in Walk.walk(hand, WALK_DAYS, errs, old):
 			got.append(Walk.digest_line(hand, row))
 	if not errs.is_empty():
 		return " / ".join(errs)
@@ -482,7 +484,7 @@ func t234_chapter_line() -> String:
 
 func _base() -> DaySchedule:
 	if _base_schedule == null:
-		_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+		_base_schedule = Old14.schedule()
 	return _base_schedule
 
 
