@@ -135,8 +135,8 @@ func t252_tenth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BASTIANO_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["scar_nino.tres"]:
-		errs.append("바스티아노를 거는 의뢰가 story/scar_nino.tres 하나뿐이 아니다 %s (계획 070)" % str(users))
+	if users != ["edict_anselmo.tres", "scar_nino.tres"]:
+		errs.append("바스티아노를 거는 의뢰는 story/scar_nino.tres · story/edict_anselmo.tres 둘이고 기본 일정(머리 셋)에는 없다 %s (계획 071)" % str(users))
 	var base_schedule := load(Session.SCHEDULE_PATH) as DaySchedule
 	for day_data in base_schedule.days:
 		if day_data == null:

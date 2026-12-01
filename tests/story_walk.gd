@@ -12,7 +12,6 @@ const RECORD_HANDS: Array[String] = ["calm", "hurt", "decline"]
 const SCORE_HANDS: Array[String] = ["always", "half", "halfb", "fail", "failhurt"]
 const FRAME_HANDS: Array[String] = ["declinekey"]
 const FIVE_HANDS: Array[String] = ["ch5lose", "ch5losedecline", "ch5worst"]
-const LAST_CHAPTER := "ch5"
 ## 064 결정 1570의 목표 띠(장의 첫날 [하한, 상한]). 손 이름 → 띠 열쇠: halfb는 half와 같은 띠, 늘 거절은 declinekey.
 const BANDS := {
 	"always": {"ch1": [5, 7], "ch2": [9, 11], "ch3": [11, 13], "ch4": [14, 16], "ch5": [16, 19]},
@@ -153,13 +152,13 @@ static func _front(data: DayData, day_number: int, count: int) -> String:
 
 ## 손의 한 판: 점수(점수 손만, 아니면 -1)와 기록.
 ## key_chapter는 지금 손님이 열쇠인 장의 id(아니면 빈 글). 5장 손은 5장의 열쇠만 지고 나머지는 always처럼 이긴다.
-static func _fight(hand: String, settled: int, first_today: bool, key_chapter := "") -> Dictionary:
+static func _fight(hand: String, settled: int, first_today: bool, key_chapter := "", last_chapter := "") -> Dictionary:
 	if is_record_hand(hand):
 		var lost := hand == "hurt" and first_today
 		return {"score": -1, "record": _record(DuelTypes.EndReason.PLAYER_DEFEATED if lost else DuelTypes.EndReason.TIME_UP, false)}
 	var score := 0
 	if FIVE_HANDS.has(hand):
-		score = 0 if key_chapter == LAST_CHAPTER else WIN_SCORE
+		score = 0 if last_chapter != "" and key_chapter == last_chapter else WIN_SCORE
 	elif hand == "always" or hand == "declinekey":
 		score = WIN_SCORE
 	elif hand == "half":
@@ -168,6 +167,18 @@ static func _fight(hand: String, settled: int, first_today: bool, key_chapter :=
 		score = HALF_SCORE if settled % 2 == 1 else 0
 	var reason := DuelTypes.EndReason.PLAYER_DEFEATED if hand == "failhurt" else DuelTypes.EndReason.TIME_UP
 	return {"score": score, "record": _record(reason, score > 0)}
+
+
+## 걷는 일정의 마지막 장 id(장이 없으면 빈 글 — 1860: 시험용 일정은 ch5, 실제 일정은 edict).
+static func _last_chapter(schedule: DaySchedule) -> String:
+	if schedule == null or schedule.chapters.is_empty():
+		return ""
+	return String(schedule.chapters[schedule.chapters.size() - 1].id)
+
+
+## 요약(장 순서대로 선다)의 마지막 장 id, 없으면 빈 글.
+static func _last_of(summary: Array[Dictionary]) -> String:
+	return "" if summary.is_empty() else str(summary[summary.size() - 1]["id"])
 
 
 ## 열쇠 이야기면 장의 id, 아니면 빈 글.
@@ -185,10 +196,11 @@ static func _declines_now(day: DayState, hand: String, tale: TaleData, key_chapt
 		return true
 	if hand == "declinekey":
 		return key_chapter != ""
+	var last := _last_chapter(day.schedule)
 	if hand == "ch5losedecline":
-		return key_chapter == LAST_CHAPTER and int(StoryLine.state(day.flags, StringName(LAST_CHAPTER))["losses"]) > 0
+		return last != "" and key_chapter == last and int(StoryLine.state(day.flags, StringName(last))["losses"]) > 0
 	if hand == "ch5worst":
-		return key_chapter == LAST_CHAPTER and TaleLine.declines(day.flags, tale.id) < 2
+		return last != "" and key_chapter == last and TaleLine.declines(day.flags, tale.id) < 2
 	return false
 
 
@@ -216,7 +228,7 @@ static func _play(day: DayState, hand: String, day_number: int, settled: int, bo
 				day.decline()
 			else:
 				day.accept()
-				var fight := _fight(hand, settled, not fought, key_chapter)
+				var fight := _fight(hand, settled, not fought, key_chapter, _last_chapter(schedule))
 				if int(fight["score"]) >= 0:
 					WalkScore.score_now = int(fight["score"])
 				day.finish_duel(fight["record"] as DuelRecord)
@@ -557,19 +569,15 @@ static func band_verdict(day: int, lo: int, hi: int) -> String:
 	return "OK"
 
 
-## 엔딩 줄은 5장(시험용)이 있는 걷기에만 선다 — 실제 일정은 1장 하나라 끝 한도가 뜻이 없다.
+## 엔딩 줄은 장이 있는 걷기에만 선다(마지막 장이 끝 — 1860).
 static func _has_last(summary: Array[Dictionary]) -> bool:
-	for entry in summary:
-		if str(entry["id"]) == LAST_CHAPTER:
-			return true
-	return false
+	return not summary.is_empty()
 
 
 static func _end_day_of(summary: Array[Dictionary]) -> int:
-	for entry in summary:
-		if str(entry["id"]) == LAST_CHAPTER:
-			return int(entry["end_day"])
-	return 0
+	if summary.is_empty():
+		return 0
+	return int(summary[summary.size() - 1]["end_day"])
 
 
 ## band,<손>,<장>,<첫날>,<띠>,OK|EARLY|LATE|NEVER 와 엔딩 줄 band,<손>,end,<끝난 날>,<=<한도>,OK|LATE|NEVER. 띠가 없는 손은 줄이 없다.
@@ -677,7 +685,7 @@ static func frame_summary(rows: Array[Dictionary], chapters: Array[StoryChapter]
 	var ch5_limit := "-"
 	for entry in summary:
 		allbut_parts.append("%s:%d" % [entry["id"], int(entry["all_but"])])
-		if str(entry["id"]) == LAST_CHAPTER:
+		if str(entry["id"]) == _last_of(summary):
 			var span := 0
 			if int(entry["end_day"]) > 0 and int(entry["first"]) > 0:
 				span = int(entry["end_day"]) - int(entry["first"])

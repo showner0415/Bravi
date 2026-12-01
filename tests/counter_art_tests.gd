@@ -19,6 +19,7 @@ const PORTRAITS := {
 	"sheath_adele.tres": "adele.png", "hearing_anselmo.tres": "anselmo.png", "market_silvio.tres": "silvio.png",
 	"ledger_serafina.tres": "serafina.png", "amends_leandro.tres": "leandro.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
+	"edict_anselmo.tres": "anselmo.png",
 }
 ## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
 const NO_PORTRAIT: Array[String] = []

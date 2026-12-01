@@ -30,6 +30,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T259", "name": "4장 데이터(장은 꺼진 채): 문턱 · 갈래 둘(page · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(칼 든 손 × 바스티아노) · 곁 의뢰(대련 × 로렌초) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t259_chapter_four_data},
 		{"id": "T258", "name": "실제 일정의 2장 → 3장: 2장 끝 폐점의 카드와 다음 날의 카드 · 10일차에 문이 열림(bent · base) · 11일차 열쇠 손님 · 13일차 곁 이야기 · 끝 셋 · 3장 뒤의 카드 · 날이 이른 폐점 · 궂은일 둘의 oath_bent", "fn": t258_chapter_two_to_three},
 		{"id": "T260", "name": "실제 일정의 3장 → 4장: 3장 끝 폐점의 카드 · 14일차에 문이 열림(page · base) · 14일차 열쇠 손님 · 16일차 곁 이야기 · 끝 셋 · 4장 뒤의 조용함 · 날이 이른 폐점 · 바스티아노는 4장 열쇠로만", "fn": t260_chapter_three_to_four},
+		{"id": "T261", "name": "5장 데이터(장은 꺼진 채): 문턱 · 다시 청함(둘 · 사흘 · 문단 둘) · 갈래 둘(letgo · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(무장 해제 × 바스티아노, 출혈 하나면 해냄이 아님) · 사연의 귀띔 · 조합", "fn": t261_chapter_five_data},
+		{"id": "T262", "name": "실제 일정의 4장 → 5장과 다시 청함: 4장 끝 폐점의 카드 · 16일차에 문이 열림(letgo · base) · 17일차 열쇠 손님 · 진 판의 다시 청함(20 · 23일차) · 날을 건너뛰지 않는 끝 넷 · 5장 뒤의 조용함 · 바스티아노 · 무장 해제는 4 · 5장 열쇠로만", "fn": t262_chapter_four_to_five},
 	]
 
 
@@ -120,7 +122,7 @@ func t244_outside_chapters() -> String:
 	var chapters_before := _base_schedule.chapters.size()
 	var tales_before := _base_schedule.tales.size()
 	var test_sched := Fixture.schedule(_base_schedule, THRESHOLDS)
-	_expect(errs, not test_sched.chapters.is_empty() and test_sched.tales.size() > _base_schedule.tales.size(), "[③] 시험용 장이 얹히지 않았다")
+	_expect(errs, not test_sched.chapters.is_empty() and test_sched.tales.size() > Fixture.without_story(_base_schedule).tales.size(), "[③] 시험용 장이 얹히지 않았다")
 	for source: DaySchedule in [_base_schedule, test_sched]:
 		var plain := Fixture.without_story(source)
 		_expect(errs, plain.chapters.is_empty(), "[③] 장이 남았다")
@@ -904,8 +906,8 @@ func _hand_record(commission: Commission, won: bool) -> DuelRecord:
 func t260_chapter_three_to_four() -> String:
 	var errs: Array[String] = []
 	var first := _real_chapter()
-	if first == null or _base_schedule.chapters.size() < 4:
-		return "실제 일정에 장 넷이 없다"
+	if first == null or _base_schedule.chapters.size() < 5:
+		return "실제 일정에 장 다섯이 없다"
 	var schedule := _base_schedule
 	var third := schedule.chapters[2] as StoryChapter
 	var fourth := schedule.chapters[3] as StoryChapter
@@ -991,9 +993,13 @@ func t260_chapter_three_to_four() -> String:
 		_expect(errs, key_days[1] != 16 or both_on_same_day, "[⑤] 열쇠가 16일차에 다시 섰는데 곁과 같은 날이 아니다")
 		_check_end(errs, walked, key_days[2], "declined", fourth.end_text_declined, 3)
 
-	# ⑥ 4장이 끝난 다음 날: 4장이 지금 마지막 장이라 카드가 비고 처음 화면의 이름이 빈 글(070이 장을 더하면 이 줄이 옮겨 간다)
-	_expect(errs, StoryText.closing_card(day15.flags, schedule.chapters, day15.day_number, day15.reputation, day15.closing_summary()).is_empty(), "[⑥] 4장이 끝난 다음 날 폐점에 카드가 선다")
-	_expect(errs, StoryText.title_name(day15.flags, schedule.chapters) == "", "[⑥] 4장이 끝난 다음 날 처음 화면에 장 이름이 남는다")
+	# ⑥ 4장이 끝난 다음 날(5장이 있는 실제 일정): 카드가 서고(4장의 머리 · 형편 · 5장까지의 진행, body 없음) 처음 화면에 4장 이름이 남는다. 마지막 장 뒤의 조용함은 T262 ⑥
+	var fifth := schedule.chapters[4] as StoryChapter
+	var quiet_card := StoryText.closing_card(day15.flags, schedule.chapters, day15.day_number, day15.reputation, day15.closing_summary())
+	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [4, fourth.title] and str(quiet_card.get("mood", "")) == fourth.mood_text \
+		and not quiet_card.has("body") and not quiet_card.has("prior") and not quiet_card.has("prior_head") and str(quiet_card.get("progress", "")) == StoryText.PROGRESS_FMT % [day15.reputation, fifth.min_reputation, 0, fifth.min_done],
+		"[⑥] 4장이 끝난 다음 날 폐점의 카드가 4장의 머리 · 형편 · 5장까지의 진행이 아니다 %s" % str(quiet_card))
+	_expect(errs, StoryText.title_name(day15.flags, schedule.chapters) == StoryText.TITLE_FMT % [4, fourth.title], "[⑥] 4장이 끝난 다음 날 처음 화면에 4장 이름이 없다")
 
 	# ⑦ 12일차 폐점(3장 첫날 11 · 뒤 해낸 4 · 평판 30): 평판 · 해낸 일이 차도 열리지 않고 진행 줄이 날만 막는다(간격 3일 → 빠르면 14일차)
 	var day12 := _make_day(schedule, 12, 30, _flags_after_three("kept", 4))
@@ -1013,6 +1019,333 @@ func t260_chapter_three_to_four() -> String:
 		for commission: Commission in day_data.commissions:
 			_expect(errs, commission.opponent == null or commission.opponent.resource_path != "res://data/opponents/opponent_10.tres", "[⑧] 기본 일정의 의뢰가 바스티아노를 건다 %s" % commission.resource_path)
 	_expect(errs, key.commission.opponent != null and key.commission.opponent.resource_path == "res://data/opponents/opponent_10.tres", "[⑧] 4장 열쇠 의뢰의 상대가 바스티아노가 아니다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T261 · T262 (5장 — 계획 071)
+
+const EDICT_ID := "edict"
+const EDICT_PATH := "res://data/story/chapter_05.tres"
+const EDICT_KEY_ID := "edict_anselmo"
+const EDICT_FIRST_DAY := 17
+const SCAR_FIRST_DAY := 14
+const SCAR_DONE_AT := 23
+
+
+## 점수를 고정해 돌려주는 조건 — 열쇠 의뢰의 사본에 끼워 R04의 값(U1 · U2)과 상관없이 진 판 · 해낸 판을 만든다.
+class EdictFixedScore extends CommissionCondition:
+	var score := 0
+
+	func describe() -> String:
+		return "테스트용 고정 점수 %d" % score
+
+	func evaluate(_record: DuelRecord) -> int:
+		return score
+
+	func explain(_record: DuelRecord) -> Array[String]:
+		var lines: Array[String] = ["고정 점수 %d" % score]
+		return lines
+
+
+## 4장이 end로 끝나고(첫날 14 · 해낸 23) 그 뒤 해낸 일이 after_done인 flags. 폐점을 직접 지을 때 쓴다.
+func _flags_after_four(end: String, after_done: int) -> Array:
+	return _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, "kept", CH1_DONE_AT), StoryLine.done_flag("hearing", 9, "kept", 14),
+		StoryLine.done_flag(LEDGER_ID, LEDGER_FIRST_DAY, "kept", LEDGER_DONE_AT), StoryLine.done_flag(SCAR_ID, SCAR_FIRST_DAY, end, SCAR_DONE_AT)], SCAR_DONE_AT + after_done)
+
+
+## 4장(scar)이 end로 끝나는 폐점의 하루(13일차 폐점에 4장이 열리고 14일차부터 걷는다). 못 찾으면 null.
+func _chapter_four_end_day(schedule: DaySchedule, end: String) -> DayState:
+	var scar_key := load(TALE_DIR + "scar_nino.tres") as TaleData
+	var day13 := _make_day(schedule, 13, 30, _flags_after_three("kept", 4))
+	_to_closing(day13)
+	var flags_list: Array = Array(day13.flags)
+	if end != "declined":
+		var day14 := _make_day(schedule, SCAR_FIRST_DAY, 30, flags_list)
+		_to_closing(day14, _hand_record(scar_key.commission, end == "kept"))
+		return day14
+	for n in range(SCAR_FIRST_DAY, 30):
+		var day := _make_day(schedule, n, 30, flags_list)
+		_to_closing(day, null, true)
+		flags_list = Array(day.flags)
+		if str(StoryLine.state(day.flags, &"scar")["state"]) == StoryLine.DONE:
+			return day
+	return null
+
+
+## 일정의 사본: 5장 열쇠 이야기의 의뢰만 고정 점수 조건으로 바꾼다(실제 일정 · 이야기 · 의뢰는 고치지 않는다).
+func _scored_schedule(score: int) -> DaySchedule:
+	var copy := _base_schedule.duplicate() as DaySchedule
+	var tales: Array[TaleData] = []
+	for tale in _base_schedule.tales:
+		if String(tale.id) != EDICT_KEY_ID:
+			tales.append(tale)
+			continue
+		var tale_copy := tale.duplicate() as TaleData
+		var commission_copy := tale.commission.duplicate() as Commission
+		var fixed := EdictFixedScore.new()
+		fixed.score = score
+		var conditions: Array[CommissionCondition] = [fixed]
+		commission_copy.conditions = conditions
+		tale_copy.commission = commission_copy
+		tales.append(tale_copy)
+	copy.tales = tales
+	_kept.append(copy)
+	return copy
+
+
+## 오늘 줄에 그 이야기의 의뢰가 서 있는가(at_head면 머리인가).
+func _stands(day: DayState, tale_id: String, at_head := false) -> bool:
+	for tale in day.schedule.tales:
+		if String(tale.id) != tale_id:
+			continue
+		for i in day.data.commissions.size():
+			if TaleLine.same(tale.commission, day.data.commissions[i]):
+				return i == 0 or not at_head
+	return false
+
+
+## 5장 열쇠를 plan(win · lose · decline — 열쇠가 설 때마다 하나씩, 모자라면 decline)대로 날을 건너뛰지 않고 걷는다.
+## trace["days"] = 열쇠가 선 날, trace["tags"] = 그 날의 꼬리표 글. 장이 끝난 폐점의 하루를 돌려주고 40일 안에 안 끝나면 null.
+func _walk_edict(plan: Array, start_flags: Array, trace: Dictionary) -> DayState:
+	var flags_now: Array = start_flags
+	var days: Array = trace["days"]
+	var tags: Array = trace["tags"]
+	for n in range(EDICT_FIRST_DAY, EDICT_FIRST_DAY + 40):
+		var day := _make_day(_base_schedule, n, 30, flags_now)
+		var stands := _stands(day, EDICT_KEY_ID)
+		var action := "decline"
+		if stands and days.size() < plan.size():
+			action = String(plan[days.size()])
+		if stands and action != "decline":
+			day = _make_day(_scored_schedule(100 if action == "win" else 60), n, 30, flags_now)
+		if stands:
+			var info := day.current_chapter_info()
+			var head := _stands(day, EDICT_KEY_ID, true)
+			tags.append("%d:%s%s" % [n, str(day.tale_tag()) if head else "-", "r" if head and bool(info.get("retry_today", false)) else ""])
+			days.append(n)
+		var record: DuelRecord = _spar_record(action == "win") if stands and action != "decline" else null
+		_to_closing(day, record, record == null)
+		flags_now = Array(day.flags)
+		if str(StoryLine.state(day.flags, StringName(EDICT_ID))["state"]) == StoryLine.DONE:
+			return day
+	return null
+
+
+func t261_chapter_five_data() -> String:
+	var errs: Array[String] = []
+	var chapter := load(EDICT_PATH) as StoryChapter
+	var key := load(TALE_DIR + "edict_anselmo.tres") as TaleData
+	var hearing := load("res://data/commissions/story/hearing_anselmo.tres") as Commission
+	var economy := load(Session.ECONOMY_PATH) as EconomyRules
+	if chapter == null or key == null or key.commission == null or hearing == null or economy == null:
+		return "5장 · 이야기 · 의뢰 중 읽지 못한 것이 있다"
+	# ① 장
+	_expect(errs, String(chapter.id) == EDICT_ID and chapter.title == "끝을 보는 결투" and chapter.key_tale == &"edict_anselmo", "[①] id · 제목 · 열쇠 이야기")
+	_expect(errs, chapter.side_tales.is_empty(), "[①] 5장에 곁 이야기가 있다")
+	_expect(errs, chapter.min_reputation == 20 and chapter.min_done == 2 and chapter.min_day == 13 and chapter.gap_days == 3, "[①] 문턱이 20 · 2 · 13 · 3이 아니다(%d · %d · %d · %d)" % [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days])
+	_expect(errs, chapter.retry_limit == 2 and chapter.retry_wait_days == 3, "[①] 다시 청함이 2번 · 3일이 아니다(%d · %d)" % [chapter.retry_limit, chapter.retry_wait_days])
+	_expect(errs, chapter.retry_paragraphs.size() == 2 and chapter.retry_paragraphs[0].strip_edges() != "" and chapter.retry_paragraphs[1].strip_edges() != "", "[①] 다시 청함의 문단이 둘이 아니거나 비었다")
+	_expect(errs, chapter.retry_text.count("%d") == 1, "[①] retry_text에 %d가 하나가 아니다")
+	var longest := 0
+	var nino_in_letgo := false
+	var nino_elsewhere := false
+	if chapter.branches.size() == 2 and chapter.branches[0] != null and chapter.branches[1] != null:
+		var letgo := chapter.branches[0]
+		var base := chapter.branches[1]
+		_expect(errs, String(letgo.id) == "letgo" and letgo.after_chapter == &"scar" and letgo.after_end == "kept" and letgo.requires_flags.is_empty(), "[①] 첫 갈래가 4장 kept를 따르는 letgo가 아니다")
+		_expect(errs, String(base.id) == "base" and base.requires_flags.is_empty() and base.after_chapter == &"" and base.after_end == "", "[①] 둘째 갈래가 입력 없는 base가 아니다")
+		for branch in [letgo, base]:
+			_expect(errs, branch.paragraph.strip_edges() != "", "[①] 갈래 %s의 문단이 비었다" % String(branch.id))
+			longest = maxi(longest, branch.paragraph.length())
+		nino_in_letgo = letgo.paragraph.contains("니노")
+		nino_elsewhere = base.paragraph.contains("니노")
+	else:
+		errs.append("[①] 갈래가 둘이 아니다(%d)" % chapter.branches.size())
+	for text in chapter.retry_paragraphs:
+		longest = maxi(longest, text.length())
+		nino_elsewhere = nino_elsewhere or text.contains("니노")
+	nino_elsewhere = nino_elsewhere or key.commission.dialogue.contains("니노")
+	_expect(errs, nino_in_letgo and not nino_elsewhere, "[①] '니노'가 갈래 문단 · 다시 청함 문단 · 사연 가운데 letgo에만 있어야 한다")
+	var texts: Array[String] = [chapter.title, chapter.mood_text, chapter.open_text, chapter.end_text_kept, chapter.end_text_failed, chapter.end_text_declined, chapter.retry_text]
+	for text in texts:
+		_expect(errs, text.strip_edges() != "", "[①] 장의 글 칸이 비었다")
+	var problems := StoryText.text_problems([chapter], [key])
+	_expect(errs, problems.is_empty(), "[①] 글 한도: %s" % ", ".join(problems))
+	var digit_texts: Array[String] = [chapter.end_text_kept, chapter.end_text_failed, chapter.end_text_declined, chapter.retry_text.replace("%d", ""), key.commission.dialogue]
+	for text in chapter.retry_paragraphs:
+		digit_texts.append(text)
+	for branch in chapter.branches:
+		digit_texts.append(branch.paragraph)
+	for text in digit_texts:
+		_expect(errs, not _has_ascii_digit(text), "[①] 끝 글 · 다시 청함의 글 · 사연에 아라비아 숫자가 있다: %s" % text)
+	# ② 이야기
+	_expect(errs, key.id == &"edict_anselmo" and key.decline_returns == 2 and key.decline_wait_days == 2 and key.chapter == &"edict" and key.chapter_wait_days == 0 and key.until_day == 0, "[②] 열쇠 이야기의 칸이 2 · 2 · 0이 아니다")
+	# ③ 의뢰
+	var kc := key.commission
+	_expect(errs, kc.conditions.size() == 1 and kc.conditions[0] is DisarmCondition, "[③] 열쇠 의뢰의 조건이 DisarmCondition 하나가 아니다")
+	if kc.conditions.size() == 1 and kc.conditions[0] is DisarmCondition:
+		var cond := kc.conditions[0] as DisarmCondition
+		_expect(errs, cond.disarms_needed >= 3 and is_equal_approx(cond.min_margin, 0.5) and cond.hit_penalty == 40 and cond.partial_scores == PackedInt32Array([0, 20, 40]), "[③] 무장 해제 조건의 값(수 ≥ 3 · 0.5 · 40 · 0/20/40)이 R04와 다르다")
+		_expect(errs, 100 - cond.hit_penalty <= economy.tip_floor, "[③] 출혈 하나(100 - %d)가 해냄(> %d)을 깨지 못한다" % [cond.hit_penalty, economy.tip_floor])
+		_expect(errs, cond.graze_penalty <= 0 or cond.describe().contains("스침"), "[③] 스침 감점이 있는데 조건 글에 스침 구절이 없다: %s" % cond.describe())
+	_expect(errs, _opp_file(kc) == "opponent_10.tres" and not kc.opponent_wears_hat and kc.opponent_posture_max == 0 and kc.opponent_recover_posture == 0, "[③] 열쇠 의뢰의 상대 · 모자 · 자세 칸(0 · 0)")
+	_expect(errs, kc.client_portrait != null and kc.client_portrait.resource_path.get_file() == "anselmo.png", "[③] 열쇠 의뢰의 그림이 anselmo.png가 아니다")
+	_expect(errs, kc.client_name == hearing.client_name and kc.haggle_min_stars == 0, "[③] 열쇠 의뢰인이 hearing_anselmo와 같은 글이 아니거나 흥정이 0이 아니다")
+	_expect(errs, kc.sets_flags.is_empty() and kc.requires_flags.is_empty() and kc.excluded_flags.is_empty() and kc.success_flags.is_empty() and kc.partner == null, "[③] 열쇠 의뢰에 플래그 · 짝이 있다")
+	# ④ 사연의 귀띔
+	var key_text := kc.dialogue
+	var sentences := key_text.rstrip(".").split(". ", false)
+	var last_sentence: String = sentences[sentences.size() - 1] if not sentences.is_empty() else ""
+	_expect(errs, not key_text.contains("\n") and last_sentence.contains("막히면") and last_sentence.contains("크게 휘두"), "[④] 열쇠 사연이 한 문단이 아니거나 끝 문장에 막히면 · 크게 휘두가 없다")
+	_expect(errs, key_text.contains("받아넘긴") and key_text.contains("칼 쥔 쪽 위") and not key_text.contains("\""), "[④] 열쇠 사연에 받아넘긴 · 칼 쥔 쪽 위가 없거나 큰따옴표가 있다")
+	_expect(errs, StoryText.compose_dialogue(key_text, "가".repeat(longest)).length() <= StoryText.DIALOGUE_MAX, "[④] 열쇠 사연 + 가장 긴 문단이 %d자를 넘는다" % StoryText.DIALOGUE_MAX)
+	# ⑤ T249의 일반 규칙을 이 장에 건다
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
+	var mine_key := _combo_key(kc)
+	for other in all:
+		if other.resource_path != kc.resource_path and _combo_key(other) == mine_key:
+			errs.append("[⑤] %s와 조합이 같다(%s)" % [other.resource_path.get_file(), mine_key])
+	for path in _res_files(TALE_DIR):
+		var tale := load(path) as TaleData
+		if tale != null and tale.until_day > 0 and tale.commission != null:
+			_expect(errs, tale.commission.client_name != kc.client_name, "[⑤] 열쇠 의뢰인 %s가 마감 있는 이야기 %s의 의뢰인과 같다" % [kc.client_name, String(tale.id)])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func t262_chapter_four_to_five() -> String:
+	var errs: Array[String] = []
+	var first := _real_chapter()
+	if first == null or _base_schedule.chapters.size() < 5:
+		return "실제 일정에 장 다섯이 없다"
+	var schedule := _base_schedule
+	var fourth := schedule.chapters[3] as StoryChapter
+	var fifth := schedule.chapters[4] as StoryChapter
+	var key := load(TALE_DIR + "edict_anselmo.tres") as TaleData
+	if String(fifth.id) != EDICT_ID or key == null or key.commission == null:
+		return "5장 · 이야기 · 의뢰를 읽지 못했다"
+	var four_end := {"kept": fourth.end_text_kept, "failed": fourth.end_text_failed, "declined": fourth.end_text_declined}
+	var five_end := {"kept": fifth.end_text_kept, "failed": fifth.end_text_failed, "declined": fifth.end_text_declined}
+	var wait := fifth.retry_wait_days
+
+	# ① 4장이 끝난 폐점 셋의 카드: 4장의 머리 · 형편 · 끝 글 · 5장까지의 진행(해낸 0), prior 없음
+	for end in ["kept", "failed", "declined"]:
+		var day := _chapter_four_end_day(schedule, end)
+		if day == null:
+			errs.append("[① %s] 4장이 끝나지 않았다" % end)
+			continue
+		var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
+		var want_progress: String = StoryText.PROGRESS_FMT % [day.reputation, fifth.min_reputation, 0, fifth.min_done]
+		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % [4, fourth.title] and str(card.get("mood", "")) == fourth.mood_text \
+			and str(card.get("body", "")) == four_end[end] and str(card.get("progress", "")) == want_progress and not card.has("prior") and not card.has("prior_head"),
+			"[① %s] 4장이 끝난 폐점의 카드가 꼴이 아니다 %s" % [end, str(card)])
+
+	# ② 16일차 폐점(4장 첫날 14 · 뒤 해낸 2 · 평판 30): 5장의 문이 열린다(4장 kept면 letgo, failed면 base). 카드는 5장의 머리와 열림 글
+	var morning := {}
+	for row: Array in [["letgo", "kept"], ["base", "failed"]]:
+		var day16 := _make_day(schedule, 16, 30, _flags_after_four(String(row[1]), 2))
+		_to_closing(day16)
+		var want_flag := StoryLine.open_flag(EDICT_ID, EDICT_FIRST_DAY, String(row[0]))
+		_expect(errs, day16.flags.has(want_flag), "[②] %s: 16일차 폐점에 %s가 없다 %s" % [row[0], want_flag, str(day16.flags)])
+		var open_card := StoryText.closing_card(day16.flags, schedule.chapters, day16.day_number, day16.reputation, day16.closing_summary())
+		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [5, fifth.title] and str(open_card.get("body", "")) == fifth.open_text, "[②] %s: 열린 폐점의 카드가 5장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
+		morning[String(row[0])] = Array(day16.flags)
+
+	# ③ 17일차: 줄의 머리가 열쇠 · 꼬리표 · 사연 = dialogue + 그 갈래 문단(두 갈래 각각)
+	for branch: String in morning:
+		var day17 := _make_day(schedule, EDICT_FIRST_DAY, 30, morning[branch])
+		var info := day17.current_chapter_info()
+		_expect(errs, _stands(day17, EDICT_KEY_ID, true) and TaleLine.same(day17.current_commission(), key.commission), "[③] %s: 17일차 줄의 머리가 열쇠 의뢰가 아니다" % branch)
+		_expect(errs, not info.is_empty() and bool(info["is_key"]) and int(info["index"]) == 4 and not bool(info["retry_today"]) and StoryText.chapter_tag(4) == " · 이야기 5장", "[③] %s: 열쇠 손님의 장 정보 · 꼬리표" % branch)
+		_expect(errs, day17.current_dialogue() == key.commission.dialogue + "\n" + _branch_paragraph(fifth, branch), "[③] %s: 사연이 dialogue + %s 문단이 아니다" % [branch, branch])
+
+	# ④ 다시 청함: 점수 60(해냄 아님)을 끼워 세 번 지면 진 날 + 사흘마다 다시 서고 셋째에 failed. 사이의 폐점 카드는 "N일차에 5장의 손님이 온다"
+	var losing := _scored_schedule(60)
+	for branch: String in morning:
+		var attempt_day := EDICT_FIRST_DAY
+		var attempt_flags: Array = morning[branch]
+		var days_seen: Array[int] = []
+		for losses in 3:
+			var day := _make_day(losing, attempt_day, 30, attempt_flags)
+			days_seen.append(attempt_day)
+			var info := day.current_chapter_info()
+			var want_paragraph := _branch_paragraph(fifth, branch) if losses == 0 else fifth.retry_paragraphs[losses - 1]
+			_expect(errs, _stands(day, EDICT_KEY_ID, true) and not info.is_empty() and bool(info["retry_today"]) == (losses > 0), "[④ %s %d] %d일차 줄의 머리가 열쇠가 아니거나 다시 청한 꼬리표가 어긋난다" % [branch, losses, attempt_day])
+			_expect(errs, day.current_dialogue() == key.commission.dialogue + "\n" + want_paragraph, "[④ %s %d] 사연이 dialogue + %s이 아니다" % [branch, losses, "갈래 문단" if losses == 0 else "다시 청함 %d" % losses])
+			_to_closing(day, _spar_record(false))
+			var st := StoryLine.state(day.flags, &"edict")
+			var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
+			if losses < 2:
+				var next_day := attempt_day + wait
+				_expect(errs, str(st["state"]) == StoryLine.OPEN and int(st["first"]) == next_day and int(st["losses"]) == losses + 1 and day.flags.has(StoryLine.open_flag(EDICT_ID, next_day, branch, losses + 1)), "[④ %s %d] 진 판 뒤의 표시가 %s가 아니다 %s" % [branch, losses, StoryLine.open_flag(EDICT_ID, next_day, branch, losses + 1), str(st)])
+				_expect(errs, str(card.get("body", "")) == fifth.retry_text.replace("%d", str(next_day)), "[④ %s %d] 진 폐점 카드의 body가 retry_text(%d일차)가 아니다 '%s'" % [branch, losses, next_day, str(card.get("body", ""))])
+				attempt_flags = Array(day.flags)
+				for n in range(attempt_day + 1, next_day):
+					var between := _make_day(schedule, n, 30, attempt_flags)
+					_expect(errs, not _stands(between, EDICT_KEY_ID), "[④ %s %d] 기다리는 %d일차에 열쇠가 선다" % [branch, losses, n])
+					_to_closing(between)
+					var wait_card := StoryText.closing_card(between.flags, schedule.chapters, between.day_number, between.reputation, between.closing_summary())
+					_expect(errs, str(wait_card.get("body", "")) == StoryText.WAIT_DAY_FMT % [next_day, 5], "[④ %s %d] %d일차 폐점 카드의 body가 '%d일차에 5장의 손님이 온다'가 아니다 '%s'" % [branch, losses, n, next_day, str(wait_card.get("body", ""))])
+					attempt_flags = Array(between.flags)
+				attempt_day = next_day
+			else:
+				_expect(errs, str(st["state"]) == StoryLine.DONE and str(st["end"]) == "failed" and int(st["first"]) == attempt_day, "[④ %s] 셋째 판 뒤에 장이 마지막 판의 첫날(%d)로 failed가 아니다 %s" % [branch, attempt_day, str(st)])
+				_expect(errs, day.flags.has(StoryLine.done_flag(EDICT_ID, attempt_day, "failed", SCAR_DONE_AT + 2)), "[④ %s] 끝 표시가 story.done.edict.%d.failed.%d가 아니다 %s" % [branch, attempt_day, SCAR_DONE_AT + 2, str(day.flags)])
+				_expect(errs, str(card.get("body", "")) == fifth.end_text_failed, "[④ %s] 셋째 판의 폐점 카드 body가 failed 끝 글이 아니다" % branch)
+		print("T262 retry,%s,%s" % [branch, str(days_seen)])
+
+	# ⑤ 날을 건너뛰지 않고 걷는다: (a) 해냄 → kept (b) 세 판을 다 짐 → failed (c) 처음부터 셋 돌려보냄 → declined (d) 한 번 지고 다시 청한 판을 셋 돌려보냄 → declined
+	# ⑥ · ⑦ (a)~(d)의 끝에서 StoryLine.finished · ending, 그리고 (a)가 끝난 다음 날의 조용함
+	var walks := [
+		["a", ["win"], "kept", 1],
+		["b", ["lose", "lose", "lose"], "failed", 3],
+		["c", ["decline", "decline", "decline"], "declined", 3],
+		["d", ["lose", "decline", "decline", "decline"], "declined", 4],
+	]
+	for row: Array in walks:
+		var tag := String(row[0])
+		var end := String(row[2])
+		var trace := {"days": [], "tags": []}
+		var walked := _walk_edict(row[1], morning["base"], trace)
+		var days: Array = trace["days"]
+		if walked == null:
+			errs.append("[⑤ %s] 40일 안에 5장이 끝나지 않았다 %s" % [tag, str(days)])
+			continue
+		print("T262 walk,%s,days,%s,tags,%s" % [tag, str(days), str(trace["tags"])])
+		_expect(errs, days.size() == int(row[3]) and int(days[0]) == EDICT_FIRST_DAY, "[⑤ %s] 열쇠가 선 날이 %d번 · 17일차 시작이 아니다 %s" % [tag, int(row[3]), str(days)])
+		if days.size() == int(row[3]):
+			_check_end(errs, walked, int(days[days.size() - 1]), end, str(five_end[end]), 4)
+			for i in range(1, days.size()):
+				if String(row[1][i - 1]) == "lose":
+					_expect(errs, int(days[i]) == int(days[i - 1]) + wait, "[⑤ %s] 다시 청한 날이 진 날 + %d가 아니다 %s" % [tag, wait, str(days)])
+				else:
+					_expect(errs, int(days[i]) >= int(days[i - 1]) + key.decline_wait_days, "[⑤ %s] 다시 온 날이 뜸(%d일)보다 이르다 %s" % [tag, key.decline_wait_days, str(days)])
+		# ⑦
+		_expect(errs, StoryLine.finished(walked.flags, schedule.chapters) and StoryLine.ending(walked.flags, schedule.chapters) == end, "[⑦ %s] finished · ending이 %s가 아니다" % [tag, end])
+		# ⑥ 5장이 마지막 장이라 끝난 다음 날 카드가 비고 처음 화면의 이름이 빈 글이다(072가 엔딩을 넣으면 이 줄을 고친다 — BACKLOG 071-1)
+		if tag == "a":
+			var after := _make_day(schedule, walked.day_number + 1, 30, Array(walked.flags))
+			_to_closing(after)
+			_expect(errs, StoryText.closing_card(after.flags, schedule.chapters, after.day_number, after.reputation, after.closing_summary()).is_empty(), "[⑥] 5장이 끝난 다음 날 폐점에 카드가 선다")
+			_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == "", "[⑥] 5장이 끝난 다음 날 처음 화면에 장 이름이 남는다")
+
+	# ⑧ 바스티아노(opponent_10)와 무장 해제는 기본 일정의 머리 셋에 없고 4 · 5장 열쇠로만 선다
+	var bastiano_tales: Array[String] = []
+	var disarm_tales: Array[String] = []
+	for day_data in schedule.days:
+		for commission: Commission in day_data.commissions:
+			_expect(errs, commission.opponent == null or commission.opponent.resource_path != "res://data/opponents/opponent_10.tres", "[⑧] 기본 일정의 의뢰가 바스티아노를 건다 %s" % commission.resource_path)
+			for condition in commission.conditions:
+				_expect(errs, not (condition is DisarmCondition), "[⑧] 기본 일정의 의뢰가 무장 해제를 건다 %s" % commission.resource_path)
+	for tale in schedule.tales:
+		if tale.commission == null:
+			continue
+		if tale.commission.opponent != null and tale.commission.opponent.resource_path == "res://data/opponents/opponent_10.tres":
+			bastiano_tales.append(String(tale.id))
+		for condition in tale.commission.conditions:
+			if condition is DisarmCondition:
+				disarm_tales.append(String(tale.id))
+	_expect(errs, bastiano_tales.size() == 2 and bastiano_tales.has("scar_nino") and bastiano_tales.has(EDICT_KEY_ID), "[⑧] 바스티아노를 거는 이야기가 4 · 5장 열쇠 둘이 아니다 %s" % str(bastiano_tales))
+	_expect(errs, disarm_tales.size() == 1 and disarm_tales[0] == EDICT_KEY_ID, "[⑧] 무장 해제를 거는 이야기가 5장 열쇠 하나가 아니다 %s" % str(disarm_tales))
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

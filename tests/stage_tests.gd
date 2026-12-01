@@ -22,6 +22,7 @@ const ASSIGNED := {
 	"sheath_adele.tres": "court.tres", "hearing_anselmo.tres": "piazza.tres", "market_silvio.tres": "alley.tres",
 	"ledger_serafina.tres": "alley.tres", "amends_leandro.tres": "piazza.tres",
 	"scar_nino.tres": "alley.tres", "guild_matteo.tres": "piazza.tres",
+	"edict_anselmo.tres": "piazza.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

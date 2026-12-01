@@ -713,6 +713,14 @@ func _tally_disarm(core: DuelCore) -> void:
 			disarmed_grazes += 1
 	_dis["hits"] += record.count_where(DuelRecord.ATTACK, "result", DT.AttackResult.HIT)
 	_dis["grazes"] += record.count_where(DuelRecord.ATTACK, "result", DT.AttackResult.GRAZE) - disarmed_grazes
+	# 스침 감점이 있는 의뢰에서만 해냄(충족도 > tip_floor)을 따로 센다 — score 줄은 그 수를 안 찍는다.
+	_dis["graze_penalty"] = cond.graze_penalty
+	var total := 0
+	for condition in _conditions:
+		total += condition.evaluate(record)
+	var tip_floor: int = (load("res://data/economy_rules.tres") as EconomyRules).tip_floor
+	if roundi(float(total) / _conditions.size()) > tip_floor:
+		_dis["over_floor"] = int(_dis.get("over_floor", 0)) + 1
 
 
 ## 무장 해제 조건이 있는 의뢰에만 한 줄 더한다(다른 의뢰의 출력이 그대로이게). 틈 수는 판당 하나 · 합계 하나(갈래의 합 e = f + s + g + x + h + i를 정수로 견주게).
@@ -724,7 +732,10 @@ func _print_disarm(name: String, kind: String, opening: String, tag: String) -> 
 	for score in _scores:
 		mean_score += score
 	mean_score /= maxf(float(_scores.size()), 1.0)
-	print("disarm,%s,%s,opening=%s%s | 판 %d · 해냄 %d · 해낸 판 평균 %.1f초 · 시간 초과 %d · 패배 %d | 판당 받아넘긴 틈 %.2f · 틈 합 %d(교전 %d · 밀착 %d · 짧은 틈 %d) · 그 틈의 첫 수: 무장 해제 %d · 짧은 틈 %d · 늦음 %d · 헛침 · 걸림 %d · 다른 곳 %d · 안 침 %d | 다리 덤이 연 틈 %d | 판당 출혈 %.2f · 무장 해제 밖의 스침 %.2f | 점수 평균 %.1f" % [
+	var over_floor_col := ""
+	if int(_dis.get("graze_penalty", 0)) > 0:
+		over_floor_col = " | 충족도 70 넘음 %d" % int(_dis.get("over_floor", 0))
+	print(("disarm,%s,%s,opening=%s%s | 판 %d · 해냄 %d · 해낸 판 평균 %.1f초 · 시간 초과 %d · 패배 %d | 판당 받아넘긴 틈 %.2f · 틈 합 %d(교전 %d · 밀착 %d · 짧은 틈 %d) · 그 틈의 첫 수: 무장 해제 %d · 짧은 틈 %d · 늦음 %d · 헛침 · 걸림 %d · 다른 곳 %d · 안 침 %d | 다리 덤이 연 틈 %d | 판당 출혈 %.2f · 무장 해제 밖의 스침 %.2f | 점수 평균 %.1f" + over_floor_col) % [
 		name, kind, opening, tag, int(_dis["runs"]), int(_dis["done"]), float(_dis["done_time"]) / maxf(float(_dis["done"]), 1.0),
 		int(_dis["timeup"]), int(_dis["defeat"]), int(_dis["gaps"]) / n, int(_dis["gaps"]), int(_dis["engage"]), int(_dis["close"]), int(_dis["short_all"]),
 		int(_dis[DisarmCondition.OUT_DISARM]), int(_dis[DisarmCondition.OUT_SHORT]), int(_dis[DisarmCondition.OUT_LATE]),
