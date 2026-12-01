@@ -680,18 +680,22 @@ func _practice_checks(errs: Array[String]) -> void:
 	if index != 5:
 		errs.append("[③] 베아트리체가 %d번째 칸이다 (기대 여섯째)" % (index + 1))
 	var entries := trials.size() + (1 if not SelectScript.load_spare_attacks().is_empty() else 0)
+	var page_total := maxi(ceili(float(entries) / SelectScript.LIST_ROWS), 1)
+	var want_first := "1/%d" % page_total
+	var want_picked := "%d/%d" % [floori(float(index) / SelectScript.LIST_ROWS) + 1, page_total]
+	var want_rows := clampi(entries - SelectScript.LIST_ROWS, 0, SelectScript.LIST_ROWS)
 	_select = (load(Session.SELECT_PATH) as PackedScene).instantiate()
 	_tree.root.add_child(_select)
 	var page := _select.find_child("OpponentPage", true, false) as Label
-	if page == null or page.text != "1/2":
-		errs.append("[③] 처음의 쪽 글 '%s' (기대 1/2 — 상대 목록이 두 쪽)" % ("없음" if page == null else page.text))
+	if page == null or page.text != want_first:
+		errs.append("[③] 처음의 쪽 글 '%s' (기대 %s)" % [("없음" if page == null else page.text), want_first])
 	_select.call("pick_opponent", index)
 	page = _select.find_child("OpponentPage", true, false) as Label
-	if page == null or page.text != "2/2":
-		errs.append("[③] 여섯째를 고른 뒤의 쪽 글 '%s' (기대 2/2)" % ("없음" if page == null else page.text))
+	if page == null or page.text != want_picked:
+		errs.append("[③] 여섯째를 고른 뒤의 쪽 글 '%s' (기대 %s)" % [("없음" if page == null else page.text), want_picked])
 	var rows := _select.find_children("OpponentPick*", "Button", true, false).size()
-	if rows != maxi(entries - SelectScript.LIST_ROWS, 0):
-		errs.append("[③] 둘째 쪽의 상대 줄 %d개 (기대 %d)" % [rows, maxi(entries - SelectScript.LIST_ROWS, 0)])
+	if rows != want_rows:
+		errs.append("[③] 둘째 쪽의 상대 줄 %d개 (기대 %d)" % [rows, want_rows])
 	var head := _select.find_child("TrialHead", true, false)
 	var head_texts: Array[String] = []
 	if head != null:

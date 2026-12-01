@@ -632,15 +632,18 @@ func t255_practice() -> String:
 	if index != 9 or index < SelectScript.LIST_ROWS:
 		errs.append("[①] 바스티아노 %d번째 칸 (기대 열째 — 둘째 쪽 다섯째)" % (index + 1))
 	var entries := trials.size() + (1 if not SelectScript.load_spare_attacks().is_empty() else 0)
+	var page_total := maxi(ceili(float(entries) / SelectScript.LIST_ROWS), 1)
+	var want_picked := "%d/%d" % [floori(float(index) / SelectScript.LIST_ROWS) + 1, page_total]
+	var want_rows := clampi(entries - SelectScript.LIST_ROWS, 0, SelectScript.LIST_ROWS)
 	_select = (load(Session.SELECT_PATH) as PackedScene).instantiate()
 	_tree.root.add_child(_select)
 	_select.call("pick_opponent", index)
 	var page := _select.find_child("OpponentPage", true, false) as Label
-	if page == null or page.text != "2/2":
-		errs.append("[①] 쪽 글 '%s' (기대 2/2)" % ("없음" if page == null else page.text))
+	if page == null or page.text != want_picked:
+		errs.append("[①] 쪽 글 '%s' (기대 %s)" % [("없음" if page == null else page.text), want_picked])
 	var rows := _select.find_children("OpponentPick*", "Button", true, false).size()
-	if rows != maxi(entries - SelectScript.LIST_ROWS, 0):
-		errs.append("[①] 둘째 쪽의 상대 줄 %d개 (기대 %d)" % [rows, maxi(entries - SelectScript.LIST_ROWS, 0)])
+	if rows != want_rows:
+		errs.append("[①] 둘째 쪽의 상대 줄 %d개 (기대 %d)" % [rows, want_rows])
 	var row := _select.find_child("OpponentPick%d" % index, true, false) as Button
 	if row == null or row.text != "바스티아노 · 빌린 손" or not row.button_pressed:
 		errs.append("[①] OpponentPick%d가 '바스티아노 · 빌린 손'의 눌린 줄이 아니다 (%s)" % [index, "없음" if row == null else row.text])

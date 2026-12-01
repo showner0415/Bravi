@@ -19,6 +19,7 @@ const OPPONENT_PATHS: Array[String] = [
 	"res://data/opponents/opponent_08.tres",
 	"res://data/opponents/opponent_09.tres",
 	"res://data/opponents/opponent_10.tres",
+	"res://data/opponents/opponent_11.tres",
 ]
 const TIERS: Array[String] = ["1", "last"]
 const BOTS: Array[String] = ["first_blood", "parry"]
