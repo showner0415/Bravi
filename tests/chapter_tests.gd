@@ -807,10 +807,12 @@ func t259_chapter_four_data() -> String:
 	_expect(errs, _opp_file(kc) == "opponent_10.tres" and not kc.opponent_wears_hat and kc.haggle_min_stars == 0, "[③] 열쇠 의뢰의 상대 · 모자 · 흥정")
 	_expect(errs, kc.client_portrait != null and kc.client_portrait.resource_path.get_file() == "nino.png", "[③] 열쇠 의뢰의 그림이 nino.png가 아니다")
 	var sc := side.commission
-	_expect(errs, sc.conditions.size() == 1 and sc.conditions[0] is SparCondition, "[③] 곁 의뢰의 조건이 SparCondition 하나가 아니다")
-	if sc.conditions.size() == 1 and sc.conditions[0] is SparCondition:
-		_expect(errs, (sc.conditions[0] as SparCondition).topples_needed == 3, "[③] 곁 의뢰의 무너뜨림이 3이 아니다")
-	_expect(errs, _opp_file(sc) == "opponent_03.tres" and sc.client_name == boar.client_name, "[③] 곁 의뢰의 상대 · client_name(boar_drive와 같아야 한다)")
+	_expect(errs, sc.conditions.size() == 1 and sc.conditions[0] is HoldCondition, "[③] 곁 의뢰의 조건이 HoldCondition 하나가 아니다")
+	if sc.conditions.size() == 1 and sc.conditions[0] is HoldCondition:
+		var hold := sc.conditions[0] as HoldCondition
+		_expect(errs, hold.blocks_needed > 0 and hold.early_touch_penalty > 0, "[③] 곁 의뢰의 받아냄 · 감점이 0이다")
+	_expect(errs, _opp_file(sc) == "opponent_08.tres" and sc.client_name == boar.client_name, "[③] 곁 의뢰의 상대 · client_name(boar_drive와 같아야 한다)")
+	_expect(errs, sc.reputation_effect.has("win"), "[③] 곁 의뢰의 reputation_effect에 win이 없다")
 	_expect(errs, sc.client_portrait != null and sc.client_portrait.resource_path.get_file() == "matteo.png", "[③] 곁 의뢰의 그림이 matteo.png가 아니다")
 	for commission: Commission in [kc, sc]:
 		var tag := commission.resource_path.get_file()
@@ -823,7 +825,14 @@ func t259_chapter_four_data() -> String:
 	var key_text := kc.dialogue
 	_expect(errs, not key_text.contains("\n") and key_text.contains("막히면") and key_text.contains("칼 쪽 위") and not key_text.contains("피 없이"), "[④] 열쇠 사연이 한 문단이 아니거나 귀띔(막히면 · 칼 쪽 위)이 없거나 '피 없이'가 있다")
 	var side_paragraphs := sc.dialogue.split("\n", false)
-	_expect(errs, side_paragraphs.size() == 2 and side_paragraphs[0].contains("스치") and not side_paragraphs[0].contains("크게 휘두") and sc.dialogue.length() <= StoryText.DIALOGUE_MAX, "[④] 곁 사연이 문단 둘 · 첫 문단의 '스치'(와 '크게 휘두' 없음) · 280자 안이 아니다")
+	var side_opp := sc.opponent as OpponentData
+	var side_habit_blocked: bool = side_opp != null and not side_opp.habits.is_empty() and side_opp.habits[0].trigger == HabitData.Trigger.BLOCKED_STREAK
+	var side_word := "막히면" if side_habit_blocked else "빗금"
+	var side_last := ""
+	if side_paragraphs.size() == 2:
+		var first_sentences := side_paragraphs[0].rstrip(".").split(". ", false)
+		side_last = first_sentences[first_sentences.size() - 1]
+	_expect(errs, side_paragraphs.size() == 2 and side_last.contains(side_word) and (side_habit_blocked or not sc.dialogue.contains("크게 휘두")) and sc.dialogue.length() <= StoryText.DIALOGUE_MAX, "[④] 곁 사연이 문단 둘 · 첫 문단 끝 문장의 '%s'(스친 부위면 '크게 휘두' 없음) · 280자 안이 아니다" % side_word)
 	for text in [key_text, sc.dialogue]:
 		_expect(errs, not text.contains("\"") and not _has_ascii_digit(text), "[④] 사연에 큰따옴표나 아라비아 숫자가 있다")
 	_expect(errs, StoryText.compose_dialogue(key_text, "가".repeat(longest)).length() <= StoryText.DIALOGUE_MAX, "[④] 열쇠 사연 + 가장 긴 갈래 문단이 %d자를 넘는다" % StoryText.DIALOGUE_MAX)

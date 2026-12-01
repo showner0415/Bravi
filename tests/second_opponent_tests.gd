@@ -150,7 +150,7 @@ func t78_second_opponent() -> String:
 		elif c.resource_path.get_file() == "ledger_serafina.tres":
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() == "guild_matteo.tres":
-			want = LORENZO_PATH
+			want = CORNELIA_PATH
 		elif c.resource_path.get_file() == "scar_nino.tres":
 			want = BASTIANO_PATH
 		elif c.resource_path.get_file() == "customs_boots.tres":
