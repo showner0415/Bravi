@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/tomaso.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_head"]
+script = ExtResource("3_target_part")
+target_part = 0
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "품팔이 토마소"
+dialogue = "요즘 강 위 염색장에서 통을 나르는 품을 팝니다. 건너편 의뢰소는 로렌초 나리를 빌려준 값을 판마다 셈한다더군요. 그래서 나리는 아침마다 다리 위에서 시비를 거십니다. 칼이 세 번 스치면 나리는 성나서 뛰어드십니다.
+나리 머리에 한 줄이면 한철은 거울 앞에서 나오지 않으실 겁니다. 머리는 쉽게 내주지 않는 분이니 서두르지 마십시오. 가진 건 이것뿐입니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_head")])
+base_reward = 15
+tip_max = 8
+reputation_effect = {"accept": 2, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "나리가 모자를 눌러쓰고 다리를 돌아서 다니십니다. 이 은혜는 잊지 않겠습니다."
+decline_line = "…알겠습니다. 제 주제에 무리한 부탁이었지요."
+fail_line = "나리 머리는 말짱합니다. 이래서는 값을 못 치릅니다."
+partial_line = "머리에 줄은 갔는데 다른 데도 베셨더군요. 그만큼 덜어 주십시오."
+sets_flags = PackedStringArray("chain.dyers.2")
+requires_flags = PackedStringArray("chain.dyers.1")
+excluded_flags = PackedStringArray("chain.dyers.2")

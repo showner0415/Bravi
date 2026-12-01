@@ -926,8 +926,8 @@ func t194_week2_tales() -> String:
 	var duels := _economy().duels_per_day
 	var week2: Array[TaleData] = []
 	for tale in schedule.tales:
-		# 연계 판(076~)은 2주차 묶음이 아니다 — 연계의 규칙은 T403 · T408이 본다(076 W1).
-		if tale != null and tale.from_day >= 8 and String(tale.chain) == "":
+		# 연계 판(076~)은 2주차 묶음이 아니다 — 연계의 규칙은 T403 · T408이 본다(076 W1). 076c의 한 번뿐인 판은 T410.
+		if tale != null and tale.from_day >= 8 and tale.from_day <= 14 and String(tale.chain) == "":
 			week2.append(tale)
 	_expect(errs, not week2.is_empty(), "[시작] 2주차 이야기가 없다")
 	for tale in week2:

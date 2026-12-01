@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/silvio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "향신료 상인 실비오"
+dialogue = "제빵사 굴리엘모가 제 가판에서 사프란을 한 줌 쥐어 가더니 빵값 외상을 셈한 거라 하더군요. 그런 외상은 진 적이 없습니다. 돌려 달라 했더니 칼을 뽑았지 뭡니까. 그 양반은 붙어 있으면 셋째에 밀칩니다.
+사프란을 움켜쥔 그 손이 칼도 쥡니다. 그 손등에 한 줄이면 됩니다. 반죽할 손이니 깊게는 마십시오. 다른 데를 베면 저까지 시장에서 쫓겨납니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "사프란 값을 은으로 쳐서 놓고 갔습니다. 손은 싸맸더군요."
+decline_line = "그러시지요. 사프란은 자물쇠 달린 상자에 두겠습니다."
+fail_line = "손이 멀쩡하더군요. 사프란은 돌아오지 않았습니다."
+partial_line = "손에 긋긴 했는데 딴 데도 베었다더군요. 그만큼 덜겠습니다."

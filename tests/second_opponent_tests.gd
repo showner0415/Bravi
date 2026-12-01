@@ -137,11 +137,11 @@ func t78_second_opponent() -> String:
 			want = BEATRICE_PATH
 		elif c.resource_path == AFTER_HATTER_PATH or c.resource_path == WASHER_LEDGER_PATH:
 			want = LORENZO_PATH
-		elif c.resource_path.get_file() == "proxy_challenge.tres":
+		elif c.resource_path.get_file() in ["proxy_challenge.tres", "dyers_3.tres"]:
 			want = SERAFINA_PATH
-		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres"]:
+		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres", "guild_hat.tres", "hive_pipe.tres"]:
 			want = BRUNO_PATH
-		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres", "hearing_anselmo.tres"]:
+		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres", "hearing_anselmo.tres", "count_toll.tres", "dance_booth.tres"]:
 			want = CORNELIA_PATH
 		elif c.resource_path.get_file() == "market_silvio.tres":
 			want = BEATRICE_PATH
@@ -157,15 +157,15 @@ func t78_second_opponent() -> String:
 			want = LORENZO_PATH
 		elif c.resource_path.get_file() in ["dance_beat.tres", "sheath_adele.tres"]:
 			want = AGOSTINO_PATH
-		elif c.resource_path.get_file() in ["bet_falls.tres", "draper_apron.tres", "bet_head.tres", "dance_shove.tres"]:
+		elif c.resource_path.get_file() in ["bet_falls.tres", "draper_apron.tres", "bet_head.tres", "dance_shove.tres", "saffron_hand.tres"]:
 			want = GUGLIELMO_PATH
-		elif c.resource_path.get_file() in ["sister_hat.tres", "milliner_hold.tres", "usurer_hand.tres"]:
+		elif c.resource_path.get_file() in ["sister_hat.tres", "milliner_hold.tres", "usurer_hand.tres", "draper_silk.tres", "easter_feud.tres"]:
 			want = BEATRICE_PATH
 		elif c.resource_path.get_file() == "noble_ledger.tres":
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() == "boar_drive.tres":
 			want = BOAR_PATH
-		elif c.resource_path.get_file() in ["dojo_1.tres", "dojo_4.tres"]:
+		elif c.resource_path.get_file() in ["dojo_1.tres", "dojo_4.tres", "dyers_1.tres", "dyers_2.tres"]:
 			want = LORENZO_PATH
 		elif c.resource_path.get_file() == "dojo_2.tres":
 			want = BEATRICE_PATH

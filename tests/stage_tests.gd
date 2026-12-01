@@ -20,6 +20,7 @@ const ASSIGNED := {
 	"proxy_challenge.tres": "piazza.tres", "return_hatter.tres": "piazza.tres", "return_baker.tres": "alley.tres", "washer_hand.tres": "alley.tres",
 	"boar_drive.tres": "piazza.tres", "sister_sword.tres": "alley.tres",
 	"dojo_1.tres": "court.tres", "dojo_2.tres": "court.tres", "dojo_3.tres": "piazza.tres", "dojo_4.tres": "court.tres",
+	"dyers_1.tres": "piazza.tres", "dyers_2.tres": "alley.tres", "dyers_3.tres": "court.tres",
 	"fathers_sword_1.tres": "alley.tres", "fathers_sword_2.tres": "piazza.tres", "fathers_sword_3.tres": "piazza.tres",
 	"sheath_adele.tres": "court.tres", "hearing_anselmo.tres": "piazza.tres", "market_silvio.tres": "alley.tres",
 	"ledger_serafina.tres": "alley.tres", "amends_leandro.tres": "piazza.tres",
@@ -27,6 +28,7 @@ const ASSIGNED := {
 	"sister_hat.tres": "alley.tres", "milliner_hold.tres": "alley.tres", "usurer_hand.tres": "court.tres",
 	"scar_nino.tres": "alley.tres", "guild_matteo.tres": "piazza.tres",
 	"edict_anselmo.tres": "piazza.tres",
+	"draper_silk.tres": "piazza.tres", "guild_hat.tres": "court.tres", "count_toll.tres": "alley.tres", "hive_pipe.tres": "court.tres", "dance_booth.tres": "piazza.tres", "saffron_hand.tres": "piazza.tres", "easter_feud.tres": "alley.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

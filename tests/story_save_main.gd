@@ -4,6 +4,8 @@ extends SceneTree
 
 const StorySave := preload("res://tests/story_save.gd")
 const SaveStore := preload("res://scripts/save_store.gd")
+const Walk := preload("res://tests/story_walk.gd")
+const Session := preload("res://scripts/game_session.gd")
 
 
 func _initialize() -> void:
@@ -12,9 +14,12 @@ func _initialize() -> void:
 	var bent := false
 	var base := false
 	var retry := false
+	var day_n := 0
 	var extra := PackedStringArray()
 	for arg in OS.get_cmdline_user_args():
-		if arg == "--bent":
+		if arg.begins_with("--day="):
+			day_n = int(arg.substr(6))
+		elif arg == "--bent":
 			bent = true
 		elif arg == "--base":
 			base = true
@@ -26,6 +31,9 @@ func _initialize() -> void:
 			path = arg.substr(7)
 		elif arg.begins_with("--flags="):
 			extra = PackedStringArray(arg.substr(8).split(",", false))
+	if day_n > 0:
+		_write_day(day_n, path, bent or base or retry or not extra.is_empty())
+		return
 	if StorySave.day_of(chapter) == 0:
 		_fail("장 %d의 저장은 없다(1 · 2 · 3 · 4 · 5)" % chapter)
 		return
@@ -45,6 +53,8 @@ func _initialize() -> void:
 	var refusal := StorySave.refusal(path)
 	if refusal == "":
 		refusal = StorySave.other_chapter_refusal(path, chapter)
+	if refusal == "":
+		refusal = StorySave.other_day_refusal(path, 0)
 	if refusal != "":
 		_fail(refusal)
 		return
@@ -57,6 +67,53 @@ func _initialize() -> void:
 		_fail("쓴 저장을 다시 읽지 못했다: %s" % path)
 		return
 	print("STORY SAVE OK %s %s" % [path, ProjectSettings.globalize_path(path)])
+	quit(0)
+
+
+## --day=N: 늘 해냄 손의 N일차 아침. 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
+func _write_day(day_n: int, path: String, mixed: bool) -> void:
+	if mixed:
+		_fail("-Day는 장 갈래(-Bent · -Base · -Retry · -Flags)와 함께 쓰지 않는다")
+		return
+	if not [20, 25, 30].has(day_n):
+		_fail("-Day는 20 · 25 · 30만 받는다")
+		return
+	if path == "":
+		path = StorySave.day_path(day_n)
+	var refusal := StorySave.refusal(path)
+	if refusal == "":
+		refusal = StorySave.other_chapter_refusal(path, 0)
+	if refusal == "":
+		refusal = StorySave.other_day_refusal(path, day_n)
+	if refusal != "":
+		_fail(refusal)
+		return
+	var built := load(Session.SCHEDULE_PATH) as DaySchedule
+	Walk.install_hand("always", &"runner", built)
+	var errs: Array[String] = []
+	var rows := Walk.walk("always", day_n - 1, errs, built)
+	if not errs.is_empty():
+		_fail("걷기 오류: %s" % errs[0])
+		return
+	if rows.size() != day_n - 1:
+		_fail("걸은 줄 수 %d, 기대 %d" % [rows.size(), day_n - 1])
+		return
+	var last: Dictionary = rows[rows.size() - 1]
+	var morning: Dictionary = Walk._morning(day_n, last["flags"], int(last["money"]), int(last["reputation"]))
+	if not SaveStore.write(path, morning):
+		_fail("저장을 쓰지 못했다: %s" % path)
+		return
+	var back: Dictionary = SaveStore.read(path)
+	if int(back.get("day", 0)) != day_n:
+		_fail("쓴 저장을 다시 읽지 못했다: %s" % path)
+		return
+	var check: DayState = Walk._day(built)
+	if not check.restore(back):
+		_fail("쓴 저장을 되돌리지 못했다: %s" % path)
+		return
+	var duels: int = (load(Session.ECONOMY_PATH) as EconomyRules).duels_per_day
+	print("STORY SAVE OK %s %s" % [path, ProjectSettings.globalize_path(path)])
+	print("STORY SAVE FRONT day=%d %s" % [day_n, Walk._front(check.data, day_n, duels)])
 	quit(0)
 
 

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/guglielmo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 0
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "제빵사 굴리엘모"
+dialogue = "부활절 장이 코앞인데 모자 가게 베아트리체가 새 간판을 제 빵집 굴뚝 앞에 달았습죠. 연기가 막혀 가마가 식습니다. 떼 달라 했더니 칼부터 뽑더군요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벱죠.
+그 여자 머리에 한 줄만 그어 주십쇼. 단단히 흔들어 놓은 뒤에야 머리에 닿는답니다. 서두르진 마십쇼. 간판만 내리면 빵은 제가 굽습죠."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 1
+success_line = "간판이 내려갔습죠. 오늘 가마는 제대로 달았습니다."
+decline_line = "그럽죠. 굴뚝은 사다리 놓고 제가 돌려 내겠습죠."
+fail_line = "머리는 멀쩡하더군요. 간판은 아직 그대로입죠."
+partial_line = "머리에 긋긴 했는데 딴 데도 베었다더군요. 그만큼 깎습죠."

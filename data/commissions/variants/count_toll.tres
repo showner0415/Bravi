@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/leandro.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "젊은 백작 레안드로"
+dialogue = "세관의 코르넬리아가 성문에서 내 마차를 세우고 포도주 통마다 송곳을 박았네. 백작 가의 문장이 찍힌 마차일세. 모욕은 칼로 갚는 법이지. 그 여자는 제복을 세 번 스치면 검사필 빗금을 긋네.
+첫 피 한 방울이면 족하네. 관리를 크게 다치게 하면 내 이름이 온 거리에 오르내릴 테니. 그 이상은 바라지 않네."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "첫 피를 봤다지. 성문에서 내 마차는 이제 그냥 지나가겠군."
+decline_line = "흥, 칼잡이가 이 거리에 자네뿐인 줄 아나."
+fail_line = "첫 피를 못 봤다니 마차는 또 서겠군. 값은 없네."

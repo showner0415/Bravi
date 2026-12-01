@@ -294,12 +294,12 @@ func t233_resources() -> String:
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
 	_expect(errs, schedule != null and schedule.chapters.size() == 5 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict", "[실제] 일정의 chapters가 실제 장 다섯(sheath · hearing · ledger · scar · edict)이 아니다")
 	if schedule != null:
-		# 장의 이야기 여덟: 열쇠 다섯(대기 0)과 곁 셋(대기는 장의 값이라 0이 아니어도 된다)
-		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict"}
-		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo"]
+		# 장의 이야기 열하나: 열쇠 다섯(대기 0)과 곁 여섯 — 곁 셋은 장 묶음 연계 ⑤(계획 076c)
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing"}
+		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3"]
 		for tale in schedule.tales:
 			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
-			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro · scar_nino · guild_matteo · edict_anselmo 여덟)" % String(tale.id))
+			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro · scar_nino · guild_matteo · edict_anselmo · dyers_1 · dyers_2 · dyers_3 열하나)" % String(tale.id))
 	# 궂은일 둘(noble_baker · noble_ledger)만 해냄에 story.oath_bent를 적고 나머지는 비어 있다(계획 068b 1820)
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		var file := commission.resource_path.get_file()
@@ -1137,13 +1137,26 @@ func _rule_errors(schedule: DaySchedule) -> Array[String]:
 			out.append("② 열쇠 %s의 chapter_wait_days가 %d다" % [tale_text, tale.chapter_wait_days])
 		if not is_key and tale.chapter_wait_days < 1:
 			out.append("② 곁 이야기 %s의 chapter_wait_days가 %d다" % [tale_text, tale.chapter_wait_days])
-		if tale.commission != null and (not tale.commission.sets_flags.is_empty() or tale.commission.partner != null):
+		if tale.commission != null and (tale.commission.partner != null or not _chain_flags_only(tale)):
 			out.append("③ 이야기 %s의 의뢰에 sets_flags 또는 partner가 있다" % tale_text)
 		if tale.until_day != 0:
 			out.append("④ 이야기 %s의 until_day가 %d다" % [tale_text, tale.until_day])
 		if _in_day_lists(schedule, tale.commission):
 			out.append("⑩ 이야기 %s의 의뢰가 일정의 날 목록에 있다" % tale_text)
 	return out
+
+
+## 결정 2099: 장 묶음 연계 판의 sets_flags는 제 끝 표시(chain.<id>.<수> · knot.<id>)만 허용 — 표시가 없으면 true.
+func _chain_flags_only(tale: TaleData) -> bool:
+	for flag in tale.commission.sets_flags:
+		var text := String(flag)
+		var ok := false
+		if tale.chain != &"":
+			var id := String(tale.chain)
+			ok = text == "knot.%s" % id or (text.begins_with("chain.%s." % id) and text.substr(("chain.%s." % id).length()).is_valid_int())
+		if not ok:
+			return false
+	return true
 
 
 ## 규칙 하나를 일부러 어긴 시험용 일정.
@@ -1192,6 +1205,17 @@ func t239_chapter_tale_rules() -> String:
 	_expect(errs, real.is_empty(), "[실제] %s" % str(real))
 	var fixture := _rule_errors(_story_schedule(TEST_THRESHOLDS))
 	_expect(errs, fixture.is_empty(), "[시험용] %s" % str(fixture))
+	# 결정 2099: 장 묶음 연계의 끝 표시는 통과, 엉뚱한 표시는 ③이 잡는다
+	for case in [["chain.x.1", false], ["knot.x", false], ["story.x", true]]:
+		var linked := _story_schedule(TEST_THRESHOLDS)
+		var head := _tale_in(linked.tales, "key1")
+		head.chain = &"x"
+		head.commission.sets_flags = PackedStringArray([case[0]])
+		var flagged := false
+		for message in _rule_errors(linked):
+			if message.begins_with("③"):
+				flagged = true
+		_expect(errs, flagged == case[1], "[어김] 장 묶음 판의 표시 %s의 ③ 판정이 %s다" % [case[0], str(flagged)])
 	for rule in ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"]:
 		var caught := false
 		for message in _rule_errors(_broken(rule)):
@@ -1205,10 +1229,12 @@ func t239_chapter_tale_rules() -> String:
 const REAL_GATES := {
 	"sheath": [24, 9, 5, 0, 16, 0],
 	"hearing": [20, 24, 20, 6, 34, 0],
-	"ledger": [20, 24, 33, 6, 50, 0],
+	"ledger": [20, 24, 33, 6, 50, 1],
 	"scar": [20, 24, 46, 6, 66, 2],
 	"edict": [20, 24, 60, 6, 80, 0],
 }
+## 결정 2103: 장마다 꼭 맺어야 할 연계(076c — 3장은 강 위의 염색장)
+const REAL_REQUIRES := {"ledger": ["dyers"]}
 const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8}
 const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict"]
 const SCHEDULE_DAYS_LIMIT := 98
@@ -1227,7 +1253,11 @@ func t407_real_gates() -> String:
 		_expect(errs, id == REAL_ORDER[i], "[①] %d번째 장 id가 %s다(%s여야 한다)" % [i + 1, id, REAL_ORDER[i]])
 		var got := [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days, chapter.latest_day, chapter.min_knots]
 		_expect(errs, got == REAL_GATES.get(id, []), "[①] %s의 칸 %s가 표 %s와 다르다" % [id, str(got), str(REAL_GATES.get(id, []))])
-		_expect(errs, chapter.requires_knots.is_empty(), "[①] %s의 requires_knots가 비지 않았다" % id)
+		var want_req: Array = REAL_REQUIRES.get(id, [])
+		var got_req: Array = []
+		for knot in chapter.requires_knots:
+			got_req.append(String(knot))
+		_expect(errs, got_req == want_req, "[①] %s의 requires_knots %s가 표 %s와 다르다" % [id, str(got_req), str(want_req)])
 		_expect(errs, chapter.min_knots <= int(KNOT_TARGET.get(id, -1)), "[②] %s의 min_knots %d가 목표 %d를 넘는다" % [id, chapter.min_knots, int(KNOT_TARGET.get(id, -1))])
 		_expect(errs, chapter.latest_day >= chapter.min_day, "[④] %s의 latest_day %d가 min_day %d보다 이르다" % [id, chapter.latest_day, chapter.min_day])
 		_expect(errs, chapter.min_day > prev_min and chapter.latest_day > prev_late, "[④] %s의 min_day · latest_day가 앞 장보다 크지 않다" % id)

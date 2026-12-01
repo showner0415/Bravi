@@ -17,6 +17,7 @@ const PORTRAITS := {
 	"proxy_challenge.tres": "serafina.png",
 	"swarm_customs.tres": "cecilia.png", "customs_boots.tres": "cornelia.png", "dance_beat.tres": "orsola.png", "bet_falls.tres": "gasparo.png", "noble_ledger.tres": "leandro.png", "spice_armband.tres": "silvio.png", "boar_drive.tres": "matteo.png", "sister_sword.tres": "ines.png",
 	"dojo_1.tres": "agostino.png", "dojo_2.tres": "orsola.png", "dojo_3.tres": "vittorio.png", "dojo_4.tres": "agostino.png",
+	"dyers_1.tres": "nella.png", "dyers_2.tres": "tomaso.png",
 	"fathers_sword_1.tres": "ines.png", "fathers_sword_2.tres": "gasparo.png", "fathers_sword_3.tres": "gasparo.png",
 	"sheath_adele.tres": "adele.png", "hearing_anselmo.tres": "anselmo.png", "market_silvio.tres": "silvio.png",
 	"ledger_serafina.tres": "serafina.png", "amends_leandro.tres": "leandro.png",
@@ -24,9 +25,10 @@ const PORTRAITS := {
 	"sister_hat.tres": "ines.png", "milliner_hold.tres": "clara.png", "usurer_hand.tres": "vittorio.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
 	"edict_anselmo.tres": "anselmo.png",
+	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",
 }
 ## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
-const NO_PORTRAIT: Array[String] = []
+const NO_PORTRAIT: Array[String] = ["dyers_3.tres"]  # 라파엘레 — 색 도형(080b가 그리면 뺀다)
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

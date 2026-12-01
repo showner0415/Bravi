@@ -11,10 +11,12 @@
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5                              # day-59 morning after chapter 4 is done (reputation 40, 117 jobs done); day 60 starts with Anselmo (the edict duel)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5 -Base                        # same, but chapter 4 ended failed (the base paragraph)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5 -Retry                       # chapter 5 already opened and lost once (story.open.edict.60.letgo.1): day 60 shows the asked-again line (only with -Chapter 5)
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 20|25|30                           # plan 076c: the always-done hand's morning of that day, from the 100-day golden's walk (user://bravi_story_d<N>_save.json); not with -Chapter -Bent -Base -Retry -Flags
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -NoPlay                               # write only, no window
 #
 # Writes ONLY user://bravi_story_ch1_save.json (-Chapter 1, day 4), user://bravi_story_ch2_save.json (-Chapter 2, day 19) or user://bravi_story_ch3_save.json (-Chapter 3, day 32) user://bravi_story_ch4_save.json (-Chapter 4, day 45) or user://bravi_story_ch5_save.json (-Chapter 5, day 59): separate files.
-# A path that is another chapter's file is refused too.
+# -Day writes ONLY user://bravi_story_d20_save.json, _d25_ or _d30_ (separate files); the story save prints a "STORY SAVE FRONT" line with that day's first three guests.
+# A path that is another chapter's file (or another day's) is refused too.
 # The real save (user://bravi_save.json) and the playtest save (user://bravi_playtest_save.json) are refused by tests/story_save_main.gd, and the settings file is never touched.
 # The game is started with BRAVI_SAVE_PATH pointing at that file; the variable is put back afterwards (like tools/start-playtest.ps1).
 # In the game: Continue on the title screen. Decline or take the guests; the chapter opens at that closing. Chapter 1: day 5 starts with Adele. Chapter 2: day 20 starts with Anselmo. Chapter 3: day 33 starts with Serafina. Chapter 5: day 60 starts with Anselmo.
@@ -23,6 +25,8 @@ param(
 	[string[]]$Flags = @(),
 	[ValidateSet(1, 2, 3, 4, 5)]
 	[int]$Chapter = 1,
+	[ValidateSet(20, 25, 30)]
+	[int]$Day = 0,
 	[switch]$Bent,
 	[switch]$Base,
 	[switch]$Retry,
@@ -30,6 +34,14 @@ param(
 	[string]$Path = '',
 	[string]$Godot
 )
+if ($PSBoundParameters.ContainsKey('Day')) {
+	# -Chapter has a default and a ValidateSet, so only ContainsKey tells whether it was given.
+	if ($PSBoundParameters.ContainsKey('Chapter') -or $Bent -or $Base -or $Retry -or $Flags.Count -gt 0) {
+		Write-Output "RESULT: FAIL (-Day cannot be combined with -Chapter, -Bent, -Base, -Retry or -Flags; no save written)"
+		exit 1
+	}
+	if (-not $Path) { $Path = "user://bravi_story_d${Day}_save.json" }
+}
 if (-not $Path) { $Path = "user://bravi_story_ch${Chapter}_save.json" }
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\tests\godot_path.ps1"
@@ -42,6 +54,7 @@ $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $userArgs = "--chapter=$Chapter --path=$Path"
+if ($PSBoundParameters.ContainsKey('Day')) { $userArgs = "--day=$Day --path=$Path" }
 if ($Bent) { $userArgs += ' --bent' }
 if ($Base) { $userArgs += ' --base' }
 if ($Retry) { $userArgs += ' --retry' }

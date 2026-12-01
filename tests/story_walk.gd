@@ -746,6 +746,48 @@ static func gap_line(hand: String, rows: Array[Dictionary], summary: Array[Dicti
 	return "walkgap,%s,%d,%d" % [hand, best, best_start]
 
 
+## walkgapwin,<손>,<창>,<최대 연속 일수>,<시작 날>: ratio_lines와 같은 창 자르기로 손으로 짠 판이 없던 날의 최대 연속(plan 076c 2106).
+static func gap_window_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rows.is_empty():
+		return out
+	var ending := _end_day_of(summary)
+	var last_day := int(rows[rows.size() - 1]["day"])
+	for window in RATIO_WINDOWS:
+		var label := str(window[0])
+		var from_day := int(window[1])
+		var to_day := int(window[2])
+		if label == "1-98":
+			pass
+		elif to_day == 0:
+			if ending <= 0:
+				continue
+			to_day = ending
+		elif ending > 0:
+			to_day = mini(to_day, ending)
+		if to_day > last_day or to_day - from_day + 1 < RATIO_MIN_DAYS:
+			continue
+		var best := 0
+		var best_start := 0
+		var run := 0
+		var run_start := 0
+		for row in rows:
+			var day_n := int(row["day"])
+			if day_n < from_day or day_n > to_day:
+				continue
+			if int(row["made"]) == 0:
+				if run == 0:
+					run_start = day_n
+				run += 1
+				if run > best:
+					best = run
+					best_start = run_start
+			else:
+				run = 0
+		out.append("walkgapwin,%s,%s,%d,%d" % [hand, label, best, best_start])
+	return out
+
+
 ## walkqueue,<손>,<최댓값>,<그날>: 폐점 뒤 아직 안 한 선 이야기 수의 최대와 그 첫날.
 static func queue_line(hand: String, rows: Array[Dictionary]) -> String:
 	var best := 0

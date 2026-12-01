@@ -4,6 +4,7 @@ extends RefCounted
 ## 연계 판(076~)은 T404 · T408이 본다 — 결정 2085(T198 ③ · ⑪은 060 묶음의 기준이다).
 
 const Tables := preload("res://tests/story_tables.gd")
+const CounterArt := preload("res://tests/counter_art_tests.gd")
 const COMMISSION_DIR := "res://data/commissions"
 const OPPONENT_DIR := "res://data/opponents/"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
@@ -310,7 +311,9 @@ func _w2_clients(errs: Array[String], all: Array[Commission], old_list: Array[Co
 	for c in all:
 		names[c.client_name] = true
 		if c.client_portrait == null:
-			missing += 1
+			# 그림 빠짐 목록(라파엘레 — 080b가 그리면 빈다)은 빠짐으로 세지 않는다
+			if not CounterArt.NO_PORTRAIT.has(c.resource_path.get_file()):
+				missing += 1
 		else:
 			portraits[c.client_portrait.resource_path] = true
 	for c in old_list:

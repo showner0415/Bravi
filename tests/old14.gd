@@ -54,5 +54,11 @@ static func schedule() -> DaySchedule:
 		chapter.latest_day = 0
 		chapter.min_knots = 0
 		chapter.requires_knots = []
+		# 결정 2099: 옛 일정의 이야기에 없는 곁(⑤ 염색장)이 장 사본에 새지 않게 거른다
+		var kept_sides: Array[StringName] = []
+		for side_id in chapter.side_tales:
+			if TALE_PATHS.has("res://data/tales/%s.tres" % String(side_id)):
+				kept_sides.append(side_id)
+		chapter.side_tales = kept_sides
 		out.chapters.append(chapter)
 	return out

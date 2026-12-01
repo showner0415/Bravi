@@ -11,6 +11,10 @@ const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
 ## T408의 표: 연계마다 판의 날(번호 차례). 연계 계획마다 줄을 더한다(계획 076 결정 2074 · 2075).
 const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37]}
+## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
+const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}}
+const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34}
+const ONE_OFF_FROM := 15
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
 const THRESHOLDS := {
@@ -34,6 +38,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T403", "name": "연계 · 문 칸의 데이터 규칙: chain 글 · 판마다 끝 표시 하나 · 연계마다 knot. 판 · 장의 requires_knots · latest_day", "fn": t403_chain_data},
 		{"id": "T404", "name": "조합 둘까지: 한 열쇠에 단위 둘 · 둘이면 짝 표에 있다 · 같은 연계의 단위는 열쇠가 다르다", "fn": t404_combos},
 		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(첫째) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
+		{"id": "T410", "name": "장 묶음 연계와 한 번뿐인 판: 표와 같은 장 · 기다림 4일 이상 · 끝 표시 · 장의 곁 · 문의 매듭 · 한 번뿐인 판은 플래그 없이 그날 머리 · 표 밖 없음", "fn": t410_chapter_chains_and_one_offs},
 	]
 
 
@@ -717,4 +722,222 @@ func t408_chain_days() -> String:
 	_expect(errs, _has_tag(_chain_fixture_errors({"head": false}), "[③]"), "[어김 ③] 머리가 아닌 판을 못 잡는다")
 	_expect(errs, _has_tag(_chain_fixture_errors({"filler_name": "의뢰인 나"}), "[③]"), "[어김 ③] 같은 날 같은 의뢰인을 못 잡는다")
 	_expect(errs, _has_tag(_chain_errors(_chain_fixture({}), {"a": [5, 11]}), "[표]"), "[어김 표] 표와 다른 날을 못 잡는다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+
+# ================================================================ T410
+
+func _chapter_of(schedule: DaySchedule, id: String) -> StoryChapter:
+	for chapter in schedule.chapters:
+		if chapter != null and String(chapter.id) == id:
+			return chapter
+	return null
+
+
+func _chapter_index(schedule: DaySchedule, id: String) -> int:
+	for i in schedule.chapters.size():
+		if schedule.chapters[i] != null and String(schedule.chapters[i].id) == id:
+			return i
+	return -1
+
+
+## 사본 일정(불러온 자원은 고치지 않는다): 배열만 새로 담고 안의 자원은 그대로 — 어김 단언이 한 자원만 복제해 갈아 끼운다.
+func _copy_schedule(src: DaySchedule) -> DaySchedule:
+	var out := DaySchedule.new()
+	for day in src.days:
+		out.days.append(day)
+	for tale in src.tales:
+		out.tales.append(tale)
+	for chapter in src.chapters:
+		out.chapters.append(chapter)
+	out.loop_from = src.loop_from
+	return out
+
+
+func _swap_tale(schedule: DaySchedule, id: String, replacement: TaleData) -> void:
+	for i in schedule.tales.size():
+		if schedule.tales[i] != null and String(schedule.tales[i].id) == id:
+			schedule.tales[i] = replacement
+			return
+
+
+func _swap_chapter(schedule: DaySchedule, id: String, replacement: StoryChapter) -> void:
+	for i in schedule.chapters.size():
+		if schedule.chapters[i] != null and String(schedule.chapters[i].id) == id:
+			schedule.chapters[i] = replacement
+			return
+
+
+func _tale_in(schedule: DaySchedule, id: String) -> TaleData:
+	for tale in schedule.tales:
+		if tale != null and String(tale.id) == id:
+			return tale
+	return null
+
+
+## 규칙 ①: chain과 chapter가 모두 있는 이야기(장 묶음 연계). 어긴 줄은 "[①]"로 시작하고 표는 "[표]"다.
+func _wide_errors(schedule: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	var by_chain := {}
+	for entry in schedule.tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chain == &"" or tale.chapter == &"":
+			continue
+		var chain_id := String(tale.chain)
+		if not by_chain.has(chain_id):
+			by_chain[chain_id] = []
+		(by_chain[chain_id] as Array).append(tale)
+	for chain_id: String in by_chain:
+		if not CHAPTER_CHAINS.has(chain_id):
+			out.append("[①] 표 밖의 장 묶음 연계 %s" % chain_id)
+			continue
+		var spec: Dictionary = CHAPTER_CHAINS[chain_id]
+		var waits: Array = spec["waits"]
+		var members: Array = by_chain[chain_id]
+		var by_n := {}
+		var gapless := members.size() == waits.size()
+		for member: TaleData in members:
+			var tid := String(member.id)
+			var tail := tid.substr(tid.rfind("_") + 1)
+			var num := int(tail) if tail.is_valid_int() else -1
+			if num < 1 or by_n.has(num):
+				gapless = false
+			by_n[num] = member
+		for num in range(1, members.size() + 1):
+			if not by_n.has(num):
+				gapless = false
+		if not gapless:
+			out.append("[①] 연계 %s의 판 번호가 1부터 빈틈없지 않거나 표의 수와 다르다 %s" % [chain_id, str(by_n.keys())])
+			continue
+		var chapter := _chapter_of(schedule, String(spec["chapter"]))
+		if chapter == null:
+			out.append("[①] 연계 %s의 장 %s가 일정에 없다" % [chain_id, String(spec["chapter"])])
+			continue
+		for num in range(1, members.size() + 1):
+			var tale: TaleData = by_n[num]
+			var label := String(tale.id)
+			if String(tale.chapter) != String(spec["chapter"]):
+				out.append("[①] %s의 chapter %s(기대 %s)" % [label, String(tale.chapter), String(spec["chapter"])])
+			if tale.chapter_wait_days != int(waits[num - 1]):
+				out.append("[①] %s의 chapter_wait_days %d(기대 %d)" % [label, tale.chapter_wait_days, int(waits[num - 1])])
+			if num >= 2 and tale.chapter_wait_days - (by_n[num - 1] as TaleData).chapter_wait_days < 4:
+				out.append("[①] %s와 앞 판의 기다림 차이가 4일 안이다" % label)
+			if tale.decline_returns != 0 or tale.decline_wait_days != 0 or tale.until_day != 0:
+				out.append("[①] %s의 decline_returns %d · decline_wait_days %d · until_day %d(기대 0 · 0 · 0)" % [label, tale.decline_returns, tale.decline_wait_days, tale.until_day])
+			var commission := tale.commission
+			if commission == null:
+				out.append("[①] %s에 의뢰가 없다" % label)
+				continue
+			if not commission.resource_path.begins_with(COMMISSION_DIR + "/chains/"):
+				out.append("[①] %s의 의뢰가 chains/의 파일이 아니다(%s)" % [label, commission.resource_path])
+			var mark := ("knot." + chain_id) if num == members.size() else "chain.%s.%d" % [chain_id, num]
+			if not _only_flag(commission.sets_flags, mark):
+				out.append("[①] %s의 sets_flags %s(기대 [%s])" % [label, str(commission.sets_flags), mark])
+			if not _only_flag(commission.excluded_flags, mark):
+				out.append("[①] %s의 excluded_flags %s(기대 [%s])" % [label, str(commission.excluded_flags), mark])
+			if num >= 2 and not _only_flag(commission.requires_flags, "chain.%s.%d" % [chain_id, num - 1]):
+				out.append("[①] %s의 requires_flags %s(기대 [chain.%s.%d])" % [label, str(commission.requires_flags), chain_id, num - 1])
+			if num == 1 and not commission.requires_flags.is_empty():
+				out.append("[①] %s의 requires_flags가 비지 않았다 %s" % [label, str(commission.requires_flags)])
+			if not chapter.side_tales.has(tale.id):
+				out.append("[①] %s가 장 %s의 side_tales에 없다" % [label, String(chapter.id)])
+		if chapter.side_tales.size() > 4:
+			out.append("[①] 장 %s의 곁이 %d(기대 4 이하)" % [String(chapter.id), chapter.side_tales.size()])
+		if chapter.retry_limit != 0:
+			out.append("[①] 장 %s의 retry_limit %d(기대 0)" % [String(chapter.id), chapter.retry_limit])
+		var gate := _chapter_of(schedule, String(spec["gate"]))
+		if gate == null:
+			out.append("[①] 연계 %s의 문 장 %s가 일정에 없다" % [chain_id, String(spec["gate"])])
+		else:
+			if not gate.requires_knots.has(StringName(chain_id)):
+				out.append("[①] 장 %s의 requires_knots가 연계 %s를 갖지 않았다 %s" % [String(gate.id), chain_id, str(gate.requires_knots)])
+			if gate.min_knots < 1:
+				out.append("[①] 장 %s의 min_knots %d(기대 1 이상)" % [String(gate.id), gate.min_knots])
+			if _chapter_index(schedule, String(spec["gate"])) <= _chapter_index(schedule, String(spec["chapter"])):
+				out.append("[①] 문 장 %s가 연계의 장 %s보다 뒤가 아니다" % [String(gate.id), String(spec["chapter"])])
+	for chain_id: String in CHAPTER_CHAINS:
+		if not by_chain.has(chain_id):
+			out.append("[표] 표의 장 묶음 연계 %s가 실제 일정에 없다" % chain_id)
+	return out
+
+
+## 규칙 ②: chain · chapter가 빈 15일차 이후 이야기(한 번뿐인 판)와 ONE_OFFS 표.
+func _once_errors(schedule: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	var seen := {}
+	for entry in schedule.tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chain != &"" or tale.chapter != &"" or tale.from_day < ONE_OFF_FROM:
+			continue
+		var id := String(tale.id)
+		seen[id] = true
+		if not ONE_OFFS.has(id):
+			out.append("[②] 표 밖의 한 번뿐인 판 %s(from_day %d)" % [id, tale.from_day])
+			continue
+		if tale.from_day != int(ONE_OFFS[id]):
+			out.append("[②] %s의 from_day %d(기대 %d)" % [id, tale.from_day, int(ONE_OFFS[id])])
+		if tale.resource_path != "" and tale.resource_path.get_file().get_basename() != id:
+			out.append("[②] %s의 파일 이름이 id와 다르다(%s)" % [id, tale.resource_path])
+		if tale.decline_returns != 0 or tale.decline_wait_days != 0 or tale.until_day != 0:
+			out.append("[②] %s의 decline_returns %d · decline_wait_days %d · until_day %d(기대 0 · 0 · 0)" % [id, tale.decline_returns, tale.decline_wait_days, tale.until_day])
+		var commission := tale.commission
+		if commission == null:
+			out.append("[②] %s에 의뢰가 없다" % id)
+			continue
+		if not commission.resource_path.begins_with(COMMISSION_DIR + "/variants/"):
+			out.append("[②] %s의 의뢰가 variants/의 파일이 아니다(%s)" % [id, commission.resource_path])
+		var flags_empty := commission.sets_flags.is_empty() and commission.requires_flags.is_empty() and commission.excluded_flags.is_empty() and commission.success_flags.is_empty()
+		if not flags_empty or commission.partner != null:
+			out.append("[②] %s의 의뢰에 플래그 · 짝이 있다" % id)
+		var day := schedule.day_for(tale.from_day)
+		if day == null or day.commissions.is_empty() or not _same_commission(day.commissions[0], commission):
+			out.append("[②] %s의 의뢰가 %d일차 날 파일의 첫째가 아니다" % [id, tale.from_day])
+		for other in schedule.days:
+			if other != null and other != day and other.commissions.has(commission):
+				out.append("[②] %s의 의뢰가 %d일차 밖의 날 파일에도 있다" % [id, tale.from_day])
+				break
+	for id: String in ONE_OFFS:
+		if not seen.has(id):
+			out.append("[②] 표의 한 번뿐인 판 %s가 실제 일정에 없다" % id)
+	return out
+
+
+func t410_chapter_chains_and_one_offs() -> String:
+	var errs: Array[String] = []
+	var live := _real_schedule()
+	var wide := _wide_errors(live)
+	_expect(errs, wide.is_empty(), "[실제 ①] %s" % str(wide))
+	var once := _once_errors(live)
+	_expect(errs, once.is_empty(), "[실제 ②] %s" % str(once))
+	var wide_tales := 0
+	for entry in live.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chain != &"" and tale.chapter != &"":
+			wide_tales += 1
+	print("  INFO T410 한 번뿐인 판 %d(표 %d줄), 장 묶음 판 %d" % [ONE_OFFS.size() - once.size(), ONE_OFFS.size(), wide_tales])
+	var bad_wait := _copy_schedule(live)
+	var wait_tale := _tale_in(live, "dyers_2").duplicate() as TaleData
+	wait_tale.chapter_wait_days = 5
+	_swap_tale(bad_wait, "dyers_2", wait_tale)
+	_expect(errs, _has_tag(_wide_errors(bad_wait), "[①]"), "[어김 ①] dyers_2의 기다림 5를 못 잡는다")
+	var bad_gate := _copy_schedule(live)
+	var gate_chapter := _chapter_of(live, "ledger").duplicate() as StoryChapter
+	var no_knots: Array[StringName] = []
+	gate_chapter.requires_knots = no_knots
+	_swap_chapter(bad_gate, "ledger", gate_chapter)
+	_expect(errs, _has_tag(_wide_errors(bad_gate), "[①]"), "[어김 ①] 3장의 빈 requires_knots를 못 잡는다")
+	var bad_flag := _copy_schedule(live)
+	var flag_tale := _tale_in(live, "guild_hat").duplicate() as TaleData
+	var flag_commission := flag_tale.commission.duplicate() as Commission
+	flag_commission.sets_flags = PackedStringArray(["story.x"])
+	flag_tale.commission = flag_commission
+	_swap_tale(bad_flag, "guild_hat", flag_tale)
+	_expect(errs, _has_tag(_once_errors(bad_flag), "[②]"), "[어김 ②] 한 번뿐인 판의 sets_flags를 못 잡는다")
+	var extra := _copy_schedule(live)
+	var extra_tale := _tale_in(live, "guild_hat").duplicate() as TaleData
+	extra_tale.id = &"extra_once"
+	extra_tale.from_day = 20
+	extra.tales.append(extra_tale)
+	_expect(errs, _has_tag(_once_errors(extra), "[②]"), "[어김 ②] 표 밖의 한 번뿐인 판을 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)

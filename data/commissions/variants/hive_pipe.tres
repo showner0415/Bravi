@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "양봉가 체칠리아"
+dialogue = "퇴역병 브루노 양반이 밤마다 제 벌통 언덕에 올라 담뱃대를 피웁니다. 연기에 벌들이 성나서 이웃을 쏘고 다니지요. 그만두라 했더니 칼집을 툭툭 칩니다. 그 양반은 다리를 두 번 스치면 다리를 베고 위로 치켜 올립니다.
+칼 쥔 그 손등에 한 줄이면 됩니다. 담뱃대도 그 손으로 쥐니까요. 다른 데를 베면 벌보다 제가 먼저 욕을 먹습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 30
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "손을 싸매고는 언덕에 오지 않습니다. 벌들이 조용해졌어요."
+decline_line = "그럼 벌통에 덮개를 하나 더 씌우지요."
+fail_line = "손이 멀쩡하더군요. 연기는 오늘 밤도 오르겠지요."
+partial_line = "손에 긋긴 했는데 딴 데도 베었다지요. 그만큼 덜겠습니다."

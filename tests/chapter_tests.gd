@@ -616,7 +616,7 @@ func t249_chapter_two_data() -> String:
 	_base_schedule = Old14.schedule()
 	# ① 장
 	_expect(errs, String(chapter.id) == "hearing" and chapter.title == "조례의 모자" and chapter.key_tale == &"hearing_anselmo", "[①] id · 제목 · 열쇠 이야기")
-	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"market_silvio", "[①] 곁 이야기가 market_silvio 하나가 아니다")
+	_expect(errs, chapter.side_tales.size() == 4 and chapter.side_tales[0] == &"market_silvio" and chapter.side_tales[1] == &"dyers_1" and chapter.side_tales[2] == &"dyers_2" and chapter.side_tales[3] == &"dyers_3", "[①] 곁 이야기가 market_silvio · dyers_1~3 넷이 아니다")
 	_expect(errs, chapter.retry_limit == 0 and chapter.requires_flags.is_empty() and chapter.prologue_text == "" and chapter.prologue_resume_text == "", "[①] 다시 청함 · 요구 표시 · 서장이 있다")
 	_expect(errs, chapter.branches.size() == 1 and chapter.branches[0] != null, "[①] 갈래가 하나가 아니다(%d)" % chapter.branches.size())
 	if chapter.branches.size() == 1 and chapter.branches[0] != null:

@@ -8,6 +8,8 @@ const CROSSOVER := {
 	"dojo_2": {"who": ["무용 교사 오르솔라", "opponent_06.tres"], "decision": 2089},
 	"dojo_3": {"who": ["대금업자 비토리오"], "decision": 2079},
 	"dojo_4": {"who": ["opponent_03.tres"], "decision": 2079},
+	"dyers_1": {"who": ["opponent_03.tres"], "decision": 2102},
+	"dyers_2": {"who": ["opponent_03.tres"], "decision": 2102},
 	"fathers_sword_1": {"who": ["바르톨로의 누이 이네스", "opponent_02.tres"], "decision": 2079},
 	"fathers_sword_2": {"who": ["노름꾼 가스파로", "opponent_07.tres"], "decision": 2089},
 	"fathers_sword_3": {"who": ["노름꾼 가스파로", "opponent_01.tres"], "decision": 2079},

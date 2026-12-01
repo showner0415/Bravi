@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_silk.tres" id="3_draper_silk"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_head.tres" id="4_bet_head"]
+[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="5_feather_cut"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="6_first_blood_usurer"]
+[ext_resource type="Resource" path="res://data/commissions/variants/dance_shove.tres" id="7_dance_shove"]
+[ext_resource type="Resource" path="res://data/commissions/throw_match.tres" id="8_throw_match"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_draper_silk"), ExtResource("4_bet_head"), ExtResource("5_feather_cut"), ExtResource("6_first_blood_usurer"), ExtResource("7_dance_shove"), ExtResource("8_throw_match")])
+base_guests = 5

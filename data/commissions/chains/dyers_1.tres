@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세탁부 넬라"
+dialogue = "강 위 염색장이 또 찌꺼기를 흘려서 빨래터 천이 죄다 물들었어요. 공청이 열린 뒤로 길드는 강의 다툼도 대리인끼리 가리래요. 염색장 쪽은 건너편 의뢰소에서 멋쟁이 로렌초를 빌려 세웠고요. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어들어요.
+다리 위에서 아낙들한테 칼끝을 흔들던 그 팔에 한 줄만 그어 주세요. 다른 데는 베지 마요. 빨래 삯을 모은 돈이라 많진 않아요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "팔을 감싸 쥐고 다리를 건너갔대요. 염색장이 찌꺼기 통을 덮었어요."
+decline_line = "그래요. 빨래는 강 아래로 내려가서 헹굴게요."
+fail_line = "팔은 멀쩡하대요. 이래서는 삯을 못 드려요."
+partial_line = "팔은 그었는데 다른 데도 베셨대요. 그만큼은 덜어 낼게요."
+sets_flags = PackedStringArray("chain.dyers.1")
+excluded_flags = PackedStringArray("chain.dyers.1")

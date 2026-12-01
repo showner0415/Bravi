@@ -91,8 +91,16 @@ static func chain_flags(day: int) -> Array:
 	if schedule == null:
 		return flags
 	for tale: TaleData in schedule.tales:
-		if tale == null or tale.chain == &"" or tale.from_day >= day or tale.commission == null:
+		if tale == null or tale.chain == &"" or tale.commission == null:
 			continue
+		if tale.chapter == &"":
+			if tale.from_day >= day:
+				continue
+		else:
+			# 장 묶음 판(결정 2099): 그 장의 늘 해냄 첫날 + 기다림이 저장 날보다 이른 것만 맡은 것으로 센다
+			var home := CHAPTER_IDS.find(String(tale.chapter))
+			if home < 0 or MIN_DAYS[home] + tale.chapter_wait_days >= day:
+				continue
 		for flag in tale.commission.sets_flags:
 			if (flag.begins_with("chain.") or flag.begins_with("knot.")) and not flags.has(flag):
 				flags.append(flag)
@@ -131,6 +139,19 @@ static func other_chapter_refusal(path: String, chapter: int) -> String:
 	for other in [1, 2, 3, 4, 5]:
 		if other != chapter and _normal(path) == _normal(default_path(other)):
 			return "%s는 %d장의 저장 파일이다" % [default_path(other), other]
+	return ""
+
+
+## 날 저장(-Day, plan 076c 2109)의 따로 둔 파일.
+static func day_path(day: int) -> String:
+	return "user://bravi_story_d%d_save.json" % day
+
+
+## 다른 날(또는 day 0이면 어느 날이든)의 따로 둔 파일이면 그 까닭, 아니면 빈 글.
+static func other_day_refusal(path: String, day: int) -> String:
+	for other in [20, 25, 30]:
+		if other != day and _normal(path) == _normal(day_path(other)):
+			return "%s는 %d일차의 저장 파일이다" % [day_path(other), other]
 	return ""
 
 

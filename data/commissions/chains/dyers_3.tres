@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_target_part")
+target_part = 5
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "염색 장인 라파엘레"
+dialogue = "강 위 염색장의 라파엘레요. 찌꺼기는 웅덩이를 파서 가라앉히기로 했소. 그런데 건너편 의뢰소가 장부를 들이밀더군. 빌린 칼 값이 한철 치 남았다고. 세라피나가 손수 그 셈을 받으러 온다오. 그 여자는 물러서 피하면 한 번은 봐주나 다음엔 파고드오.
+다리에 한 줄이면 길드가 계약을 끝으로 쳐 준다 했소. 장부 든 손까지 벨 것은 없소. 빨래터 사람들이 찾던 가게라 하여 왔소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 45
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "계약서에 줄이 그어졌소. 강물은 이제 내 손으로 맑히겠소."
+decline_line = "그렇소. 장부 값은 염료를 팔아 치르리다."
+fail_line = "다리는 멀쩡하오. 이래서는 값을 못 치르오."
+partial_line = "다리는 그었는데 다른 데도 베셨소. 그만큼 깎겠소."
+sets_flags = PackedStringArray("knot.dyers")
+requires_flags = PackedStringArray("chain.dyers.2")
+excluded_flags = PackedStringArray("knot.dyers")
