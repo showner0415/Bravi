@@ -6,6 +6,7 @@ const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
 const Text := preload("res://scripts/story/story_text.gd")
 const Session := preload("res://scripts/game_session.gd")
+const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
 
@@ -237,7 +238,7 @@ func t401_gates() -> String:
 
 func _base() -> DaySchedule:
 	if _base_schedule == null:
-		_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+		_base_schedule = Old14.schedule()
 	return _base_schedule
 
 

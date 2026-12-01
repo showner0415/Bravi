@@ -4,6 +4,7 @@ extends RefCounted
 const Walk := preload("res://tests/story_walk.gd")
 const Fixture := preload("res://tests/story_fixture.gd")
 const Session := preload("res://scripts/game_session.gd")
+const Old14 := preload("res://tests/old14.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
 const NOSTORY_GOLDEN_PATH := "res://tests/golden/tale_walk_42_nostory.txt"
@@ -77,7 +78,7 @@ func _first_day(flags: Array) -> int:
 
 func t244_outside_chapters() -> String:
 	var errs: Array[String] = []
-	_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+	_base_schedule = Old14.schedule()
 	_plain_schedule = Fixture.without_story(_base_schedule)
 	var old_want := _golden(GOLDEN_PATH)
 	var nostory_want := _golden(NOSTORY_GOLDEN_PATH)
@@ -160,7 +161,7 @@ var _kept: Array = []
 
 
 func _real_chapter() -> StoryChapter:
-	_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+	_base_schedule = Old14.schedule()
 	if _base_schedule == null or _base_schedule.chapters.is_empty():
 		return null
 	return _base_schedule.chapters[0]
@@ -612,7 +613,7 @@ func t249_chapter_two_data() -> String:
 	var side := load(TALE_DIR + "market_silvio.tres") as TaleData
 	if chapter == null or key == null or side == null or key.commission == null or side.commission == null:
 		return "2장 · 이야기 · 의뢰 중 읽지 못한 것이 있다"
-	_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+	_base_schedule = Old14.schedule()
 	# ① 장
 	_expect(errs, String(chapter.id) == "hearing" and chapter.title == "조례의 모자" and chapter.key_tale == &"hearing_anselmo", "[①] id · 제목 · 열쇠 이야기")
 	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"market_silvio", "[①] 곁 이야기가 market_silvio 하나가 아니다")
@@ -693,7 +694,7 @@ func t257_chapter_three_data() -> String:
 	var noble := load("res://data/commissions/variants/noble_baker.tres") as Commission
 	if chapter == null or key == null or side == null or key.commission == null or side.commission == null or proxy == null or noble == null:
 		return "3장 · 이야기 · 의뢰 중 읽지 못한 것이 있다"
-	_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+	_base_schedule = Old14.schedule()
 	# ① 장
 	_expect(errs, String(chapter.id) == "ledger" and chapter.title == "건너편의 장부" and chapter.key_tale == &"ledger_serafina", "[①] id · 제목 · 열쇠 이야기")
 	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"amends_leandro", "[①] 곁 이야기가 amends_leandro 하나가 아니다")
@@ -769,7 +770,7 @@ func t259_chapter_four_data() -> String:
 	var boar := load("res://data/commissions/variants/boar_drive.tres") as Commission
 	if chapter == null or key == null or side == null or key.commission == null or side.commission == null or boar == null:
 		return "4장 · 이야기 · 의뢰 중 읽지 못한 것이 있다"
-	_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+	_base_schedule = Old14.schedule()
 	# ① 장
 	_expect(errs, String(chapter.id) == "scar" and chapter.title == "다친 손" and chapter.key_tale == &"scar_nino", "[①] id · 제목 · 열쇠 이야기")
 	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"guild_matteo", "[①] 곁 이야기가 guild_matteo 하나가 아니다")

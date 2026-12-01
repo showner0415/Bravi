@@ -6,6 +6,7 @@ const Text := preload("res://scripts/story/story_text.gd")
 const Fixture := preload("res://tests/story_fixture.gd")
 const Line := preload("res://scripts/story/story_line.gd")
 const Session := preload("res://scripts/game_session.gd")
+const Old14 := preload("res://tests/old14.gd")
 const Closing := preload("res://scripts/economy/closing.gd")
 
 ## 장 문턱 표(story_tests의 TEST_THRESHOLDS와 같은 값 — 서로 읽지 않는다).
@@ -61,7 +62,7 @@ func _flags(items: Variant) -> PackedStringArray:
 
 func _base() -> DaySchedule:
 	if _base_schedule == null:
-		_base_schedule = load(Session.SCHEDULE_PATH) as DaySchedule
+		_base_schedule = Old14.schedule()
 	return _base_schedule
 
 

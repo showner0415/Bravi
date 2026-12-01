@@ -6,6 +6,7 @@ extends RefCounted
 const Session := preload("res://scripts/game_session.gd")
 const Title := preload("res://scripts/title.gd")
 const HelpBook := preload("res://scripts/ui/help_book.gd")
+const Old14 := preload("res://tests/old14.gd")
 
 const COMMISSION_DIR := "res://data/commissions/"
 const VARIANT_DIR := "res://data/commissions/variants/"
@@ -50,6 +51,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T195", "name": "2주차에서 못 만난 이야기: 13일차 둘째, 날마다 지는 걷기의 밀림, 돌려보낸 도전장 · 몰이의 마감, 둘째 바퀴의 되풀이 손님", "fn": t195_week2_missed},
 		{"id": "T196", "name": "단의 날: tiers의 from_day 표, 이어 만나는 사이 둘 넘게 뛰지 않음, 코르넬리아 · 멧돼지는 둘째 바퀴까지, 마감 창 안에서 오르지 않음", "fn": t196_tier_days},
 		{"id": "T197", "name": "도움말의 새 줄: shop 쪽에 2주차 한 줄(여드레째)이 글자까지 같게 하나", "fn": t197_help_line},
+		{"id": "T405", "name": "OLD14의 꼴: 날 열넷이 실제 일정의 1~14번째와 같은 객체 · loop_from 8, 이야기 서른, 장 다섯의 옛 문 칸, 불러온 장은 고치지 않고 사본", "fn": t405_old14},
 	]
 
 
@@ -1130,3 +1132,55 @@ func t197_help_line() -> String:
 					count += 1
 	_expect(errs, count == 1, "shop 쪽의 여드레째 줄 %d개 (기대 1)" % count)
 	return _ok(errs)
+
+
+# ================================================================ T405
+
+## 계획 075b 결정 2050: OLD14 — 옛 14일의 세 겹(날 · 이야기 · 장 문 칸)이 지금 데이터 그대로이고, 불러온 자원은 고쳐지지 않는다.
+func t405_old14() -> String:
+	var errs: Array[String] = []
+	var real := _real_schedule()
+	var old: DaySchedule = Old14.schedule()
+	_expect(errs, old.days.size() == 14 and Old14.DAY_PATHS.size() == 14, "[①] OLD14의 날 %d (기대 14)" % old.days.size())
+	for i in mini(old.days.size(), 14):
+		_expect(errs, old.days[i] == load(Old14.DAY_PATHS[i]), "[①] %d번째 날이 DAY_PATHS의 자원이 아님" % (i + 1))
+		_expect(errs, real.days.size() > i and old.days[i] == real.days[i], "[①] %d번째 날이 실제 일정의 %d번째와 다른 객체(1~14일차를 고치면 여기서 먼저 떨어진다)" % [i + 1, i + 1])
+	_expect(errs, old.loop_from == 8, "[①] OLD14의 loop_from %d (기대 8)" % old.loop_from)
+	if old.days.size() == 14:
+		_expect(errs, old.day_for(15) == old.days[7] and old.day_for(22) == old.days[7], "[①] 15 · 22일차가 8번째 하루가 아님")
+	_expect(errs, old.tales.size() == 30 and Old14.TALE_PATHS.size() == 30, "[②] OLD14의 이야기 %d (기대 30)" % old.tales.size())
+	var chapter_ids: Array[StringName] = []
+	for chapter in old.chapters:
+		chapter_ids.append(chapter.id)
+	var tale_ids := {}
+	for i in old.tales.size():
+		var tale: TaleData = old.tales[i]
+		if tale == null:
+			errs.append("[②] %d번째 이야기가 불러지지 않음" % (i + 1))
+			continue
+		_expect(errs, String(tale.id) == Old14.TALE_PATHS[i].get_file().get_basename(), "[②] %d번째 이야기의 id %s가 파일 줄기와 다름" % [i + 1, String(tale.id)])
+		_expect(errs, not tale_ids.has(tale.id), "[②] 이야기 id %s가 겹침" % String(tale.id))
+		tale_ids[tale.id] = true
+		_expect(errs, tale.chapter == &"" or chapter_ids.has(tale.chapter), "[②] %s의 장 %s가 OLD14의 장 안에 없음" % [String(tale.id), String(tale.chapter)])
+	var want_ids: Array[StringName] = [&"sheath", &"hearing", &"ledger", &"scar", &"edict"]
+	_expect(errs, chapter_ids == want_ids, "[③] OLD14의 장 id 차례가 다름: %s" % str(chapter_ids))
+	for chapter in old.chapters:
+		var gate: Dictionary = Old14.OLD_GATES.get(String(chapter.id), {})
+		var got := [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days, chapter.latest_day, chapter.min_knots, chapter.requires_knots.size()]
+		var want := [int(gate.get("min_reputation", -1)), int(gate.get("min_done", -1)), int(gate.get("min_day", -1)), int(gate.get("gap_days", -1)), 0, 0, 0]
+		_expect(errs, got == want, "[③] %s의 문 칸 %s (기대 %s)" % [String(chapter.id), str(got), str(want)])
+	var before := _loaded_gates()
+	var again: DaySchedule = Old14.schedule()
+	var after := _loaded_gates()
+	_expect(errs, before == after, "[④] OLD14를 지은 뒤 불러온 장의 문 칸이 바뀜: %s → %s" % [str(before), str(after)])
+	for i in again.chapters.size():
+		_expect(errs, again.chapters[i] != load(Old14.CHAPTER_PATHS[i]), "[④] %d번째 장이 불러온 자원 그 객체다(사본이어야 한다)" % (i + 1))
+	return _ok(errs)
+
+
+func _loaded_gates() -> Array:
+	var out: Array = []
+	for path in Old14.CHAPTER_PATHS:
+		var chapter := load(path) as StoryChapter
+		out.append([chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days, chapter.latest_day, chapter.min_knots, chapter.requires_knots.size()])
+	return out

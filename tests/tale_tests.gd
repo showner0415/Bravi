@@ -6,6 +6,7 @@ extends RefCounted
 ## T309(화면)는 붙인 뒤 글과 자리만 읽는다 — 동기 테스트라 줄바꿈 글은 놓이기 전이니 너비는 글꼴로 잰다.
 
 const Session := preload("res://scripts/game_session.gd")
+const Old14 := preload("res://tests/old14.gd")
 const Ui := preload("res://scripts/day_ui.gd")
 const Counter := preload("res://scripts/commission/counter.gd")
 const Closing := preload("res://scripts/economy/closing.gd")
@@ -31,6 +32,7 @@ const LEDGER_TEXT_WIDTH := 786.0
 const SCREEN := Rect2(0, 0, 1280, 720)
 
 var _tree: SceneTree
+var _old14: DaySchedule
 
 
 ## 점수를 고정해 돌려주는 테스트용 조건.
@@ -52,6 +54,7 @@ func list(tree: SceneTree) -> Array:
 
 func cleanup() -> void:
 	_tree = null
+	_old14 = null
 
 
 # ================================================================ 도우미
@@ -1131,6 +1134,18 @@ func _real_day() -> DayState:
 		load(Session.REPUTATION_PATH) as ReputationRules)
 
 
+## T308의 바탕: 옛 14일(OLD14). 같은 일정을 쥔 채 DayState를 짓는다 — 실제 일정이 길어져도 T308의 날 수 · 줄이 그대로다.
+func _old14_schedule() -> DaySchedule:
+	if _old14 == null:
+		_old14 = Old14.schedule()
+	return _old14
+
+
+func _old14_day() -> DayState:
+	return DayState.new(load(Session.ECONOMY_PATH) as EconomyRules, load(Session.DAY_PATH) as DayData,
+		load(Session.CATALOG_PATH) as UpgradeCatalog, _old14_schedule(), load(Session.REPUTATION_PATH) as ReputationRules)
+
+
 func _real_morning(day_number: int, flags_value: Array) -> DayState:
 	var day := _real_day()
 	day.restore(_morning(day_number, flags_value))
@@ -1274,7 +1289,7 @@ func _front_field(data: DayData, day_number: int, count: int) -> String:
 
 ## 길 하나를 걷는다. days_total일 동안 날마다 저장(JSON)을 지나 다음 아침을 연다. 걸음마다 TALE WALK 줄을 찍는다.
 func _walk(mode: int, days_total: int, errs: Array[String]) -> Dictionary:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var economy := load(Session.ECONOMY_PATH) as EconomyRules
 	var reputation := load(Session.REPUTATION_PATH) as ReputationRules
 	var duels := economy.duels_per_day
@@ -1283,7 +1298,7 @@ func _walk(mode: int, days_total: int, errs: Array[String]) -> Dictionary:
 	var flags_value: Array = []
 	var ctx := {"once": {}}
 	for n in range(1, days_total + 1):
-		var day := _real_day()
+		var day := _old14_day()
 		if not day.restore(_morning(n, flags_value)):
 			errs.append("[%s] %d일차 아침의 저장을 읽지 못함" % [label, n])
 			break
@@ -1320,7 +1335,7 @@ func _walk(mode: int, days_total: int, errs: Array[String]) -> Dictionary:
 
 ## 걷기의 끝 아침에 설 수 있는데 아직 안 한 이야기의 id.
 func _remaining(walked: Dictionary) -> PackedStringArray:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var flags := PackedStringArray(walked["flags"])
 	var out := PackedStringArray()
 	for tale in schedule.tales:
@@ -1333,7 +1348,7 @@ func _remaining(walked: Dictionary) -> PackedStringArray:
 
 ## 걷기를 laps(바퀴 수) 가운데 처음으로 열하나가 끝나는 바퀴 수로 한다. 끝나지 않으면 마지막 걷기와 남은 것을 돌려준다.
 func _walk_until_done(mode: int, lap_options: Array, errs: Array[String]) -> Dictionary:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var walked := {}
 	for laps: int in lap_options:
 		walked = _walk(mode, laps * schedule.days.size(), errs)
@@ -1352,7 +1367,7 @@ func _faults_of(errs: Array[String], label: String, walked: Dictionary) -> void:
 
 func t308_walk() -> String:
 	var errs: Array[String] = []
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var wait := (load(Session.ECONOMY_PATH) as EconomyRules).tale_decline_wait_days
 	var laps_note := {}
 	# (가) 제때: 두 바퀴 내내 줄이 지금의 목록과 같은 차례이고, 끼운 것 · 꼬리표 · tale_ 표시가 없다.
@@ -1414,7 +1429,7 @@ func t308_walk() -> String:
 
 ## (라) 돌려보낸 기본 이야기는 닫혀 그 뒤 어느 날의 지은 줄에도 없다(그날 for_flags만 거친 목록에 적혀 있어도). 더 찾아오는 이야기는 돌려보낸 날 + 이야기의 뜸에 다시 서서 맡는다.
 func _check_remeet(errs: Array[String], label: String, walked: Dictionary, wait: int) -> void:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var tales := {}
 	for tale in schedule.tales:
 		tales[String(tale.id)] = tale
@@ -1460,7 +1475,7 @@ func _check_remeet(errs: Array[String], label: String, walked: Dictionary, wait:
 
 ## (마) 만날 때마다 돌려보냄: 첫 바퀴 뒤로는 어느 줄에도 이야기의 의뢰가 없고, 규칙이 끼운 것이 없고, 끝에 tale_later · tale_missed · 아직 안 한 이야기가 없다.
 func _check_always(errs: Array[String], walked: Dictionary) -> void:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var lap := schedule.days.size()
 	var declined := 0
 	var closed_on := {}
@@ -1507,7 +1522,7 @@ func _no_slot(day_data: DayData, tales: Array, flags: PackedStringArray, day_num
 
 
 func _check_slot_alternation(errs: Array[String]) -> void:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var duels := (load(Session.ECONOMY_PATH) as EconomyRules).duels_per_day
 	var days := schedule.days.size()
 	for flag_value: Array in _flag_sets():
@@ -1524,7 +1539,7 @@ func _check_slot_alternation(errs: Array[String]) -> void:
 ## (자) 이야기를 모두 닫은 가게: 모든 플래그 갈래 · 모든 날 · 모든 별에서 줄에 이야기의 의뢰가 없고 손님 수가 하루의 결투 수 이상이다(결정 1283).
 ## 날 수 · 이야기 수를 박지 않아 2주차 목록에도 그대로 돈다.
 func _check_all_closed(errs: Array[String]) -> void:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var duels := (load(Session.ECONOMY_PATH) as EconomyRules).duels_per_day
 	var reputation := load(Session.REPUTATION_PATH) as ReputationRules
 	var closed_flags: Array = []
@@ -1540,7 +1555,7 @@ func _check_all_closed(errs: Array[String]) -> void:
 			for rep: int in reps:
 				var morning := _morning(n, flags_value)
 				morning["reputation"] = rep
-				var day := _real_day()
+				var day := _old14_day()
 				if not day.restore(morning):
 					faults.append("%d일차 · 평판 %d · 플래그 %s 아침의 저장을 읽지 못함" % [n, rep, str(flag_value)])
 					continue
@@ -1561,7 +1576,7 @@ func _front_stems(day: DayState, count: int) -> PackedStringArray:
 
 
 func _check_samples(errs: Array[String]) -> void:
-	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var schedule := _old14_schedule()
 	var rule_wait := (load(Session.ECONOMY_PATH) as EconomyRules).tale_decline_wait_days
 	var toma: TaleData = null
 	for tale in schedule.tales:
