@@ -3,12 +3,12 @@
 #
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Flags dunned_master,sparred_master    # choose the branch paragraph (chapter 1)
-#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 2                              # day-19 morning after chapter 1 is done (reputation 40, 36 jobs done)
-#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 3                              # day-32 morning after chapter 2 is done (reputation 40, 63 jobs done)
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 2                              # day-19 morning after chapter 1 is done (reputation 40, 40 jobs done)
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 3                              # day-32 morning after chapter 2 is done (reputation 40, 67 jobs done)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 3 -Bent                        # same, plus story.oath_bent (the bent paragraph; only with -Chapter 3)
-#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 4                              # day-45 morning after chapter 3 is done (reputation 40, 90 jobs done); day 46 starts with Nino (Bastiano's duel)
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 4                              # day-45 morning after chapter 3 is done (reputation 40, 94 jobs done); day 46 starts with Nino (Bastiano's duel)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 4 -Base                        # same, but chapter 3 ended failed (the base paragraph; only with -Chapter 4 or 5)
-#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5                              # day-59 morning after chapter 4 is done (reputation 40, 117 jobs done); day 60 starts with Anselmo (the edict duel)
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5                              # day-59 morning after chapter 4 is done (reputation 40, 121 jobs done); day 60 starts with Anselmo (the edict duel)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5 -Base                        # same, but chapter 4 ended failed (the base paragraph)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5 -Retry                       # chapter 5 already opened and lost once (story.open.edict.60.letgo.1): day 60 shows the asked-again line (only with -Chapter 5)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 20|25|30                           # plan 076c: the always-done hand's morning of that day, from the 100-day golden's walk (user://bravi_story_d<N>_save.json); not with -Chapter -Bent -Base -Retry -Flags

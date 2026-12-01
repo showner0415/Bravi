@@ -13,9 +13,9 @@ const PROLOGUE_FLAG := "story.prologue"
 ## 장의 id와 첫날(min_day) — 아침은 첫날 − 1. 데이터(data/story/chapter_0*.tres)의 문 칸과 같아야 한다(T407이 지킨다).
 const CHAPTER_IDS: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict"]
 const MIN_DAYS: Array[int] = [5, 20, 33, 46, 60]
-## 1장 문의 해낸 수와 장마다 더하는 수(앞 장 뒤 해낸 24 + 그 장을 해낸 날의 3).
-const FIRST_TALLY := 9
-const TALLY_STEP := 27
+## 장마다 문의 해낸 수(min_done) — 데이터의 문 칸과 같아야 한다(T407). 076c 2107: 2장이 28이 되어 장마다 다르다.
+const MIN_DONES: Array[int] = [9, 28, 24, 24, 24]
+## 그 장을 해낸 날에 더해지는 해낸 수.
 const KEPT_EXTRA := 3
 const CHAPTER_TWO_PATH := "user://bravi_story_ch2_save.json"
 const CHAPTER_THREE_PATH := "user://bravi_story_ch3_save.json"
@@ -28,9 +28,12 @@ const CHAPTER_FIVE_RETRY_BASE_FLAG := "story.open.edict.60.base.1"
 const BENT_FLAG := "story.oath_bent"
 
 
-## 장 k(1~5)의 문 앞에서 그 장 폐점에 센 해낸 수(M_k). 1장 9, 2장 36, 3장 63 …
+## 장 k(1~5)의 문 앞에서 그 장 폐점에 센 해낸 수(M_k = E_(k−1) + 그 장의 min_done). 1장 9, 2장 40, 3장 67 …
 static func tally_for(chapter: int) -> int:
-	return FIRST_TALLY + TALLY_STEP * (chapter - 1)
+	var total := 0
+	for k in range(1, chapter + 1):
+		total += MIN_DONES[k - 1]
+	return total + KEPT_EXTRA * (chapter - 1)
 
 
 ## 장 k를 해낸 날의 해낸 수(E_k = M_k + 3).

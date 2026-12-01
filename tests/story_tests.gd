@@ -10,6 +10,7 @@ const Borrowed := preload("res://tests/borrowed_hands.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
+const StorySave := preload("res://tests/story_save.gd")
 
 const GOLDEN_PATH := "res://tests/golden/tale_walk_42.txt"
 const WALK_DAYS := 42
@@ -1228,7 +1229,7 @@ func t239_chapter_tale_rules() -> String:
 ## 연계 계획이 매듭을 올리면 이 표의 한 줄을 함께 고친다. [min_reputation, min_done, min_day, gap_days, latest_day, min_knots]
 const REAL_GATES := {
 	"sheath": [24, 9, 5, 0, 16, 0],
-	"hearing": [20, 24, 20, 6, 34, 0],
+	"hearing": [14, 28, 20, 6, 34, 0],  # 076c 결정 2107: 반반 손의 문(V3 g7 — ch2=14/28)
 	"ledger": [20, 24, 33, 6, 50, 1],
 	"scar": [20, 24, 46, 6, 66, 2],
 	"edict": [20, 24, 60, 6, 80, 0],
@@ -1253,6 +1254,8 @@ func t407_real_gates() -> String:
 		_expect(errs, id == REAL_ORDER[i], "[①] %d번째 장 id가 %s다(%s여야 한다)" % [i + 1, id, REAL_ORDER[i]])
 		var got := [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days, chapter.latest_day, chapter.min_knots]
 		_expect(errs, got == REAL_GATES.get(id, []), "[①] %s의 칸 %s가 표 %s와 다르다" % [id, str(got), str(REAL_GATES.get(id, []))])
+		# 076c: 장 저장(스모크의 열림 다리 · 저장 도구)의 날 · 해낸 수 표가 데이터와 어긋나면 장이 열리지 않는다
+		_expect(errs, StorySave.MIN_DAYS[i] == chapter.min_day and StorySave.MIN_DONES[i] == chapter.min_done, "[①] %s의 저장 도구 표(MIN_DAYS %d · MIN_DONES %d)가 데이터(%d · %d)와 다르다" % [id, StorySave.MIN_DAYS[i], StorySave.MIN_DONES[i], chapter.min_day, chapter.min_done])
 		var want_req: Array = REAL_REQUIRES.get(id, [])
 		var got_req: Array = []
 		for knot in chapter.requires_knots:

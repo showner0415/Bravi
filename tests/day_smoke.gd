@@ -557,7 +557,9 @@ class Driver extends Node:
 			return 0
 		var count := 0
 		for tale in _schedule.tales:
-			if tale.from_day > day.day_number or (tale.until_day > 0 and day.day_number > tale.until_day) or not tale.commission.allowed_by(day.flags):
+			# 076c: 장 묶음 판은 끝 표시가 있어 장이 열리기 전에도 셀 수 있다 — 게임(TaleLine._stands_from)처럼 장의 첫날로 거른다
+			var first: int = TaleLine.first_day(tale, day.flags)
+			if (tale.chapter != &"" and first <= 0) or first > day.day_number or (tale.until_day > 0 and day.day_number > tale.until_day) or not tale.commission.allowed_by(day.flags):
 				continue
 			if day.flags.has("tale_closed.%s" % tale.id):
 				continue
