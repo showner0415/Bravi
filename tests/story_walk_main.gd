@@ -181,6 +181,8 @@ func _initialize() -> void:
 			for line in Walk.gap_window_lines(hand, rows, end_summary):
 				print(line)
 			print(Walk.queue_line(hand, rows))
+			for line in Walk.news_lines(hand, rows, built.news):
+				print(line)
 			for line in Walk.chain_lines(hand, rows, built.tales):
 				print(line)
 			for line in Walk.money_lines(hand, rows):

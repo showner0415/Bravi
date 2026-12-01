@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"nino_ledger"
+text = "니노가 길드 장부 끝에 이 가게의 판을 적어 넣었다고 한다. 첫 피까지, 라고."
+after_chapter = &"scar"
+wait_days = 1
+needs_end = "kept"
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

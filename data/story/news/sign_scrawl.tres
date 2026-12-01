@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"sign_scrawl"
+text = "문을 닫으며 보니 간판의 '첫 피까지' 아래에 누가 숯으로 '겁쟁이'라고 써 두었다."
+after_chapter = &"sheath"
+wait_days = 3
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

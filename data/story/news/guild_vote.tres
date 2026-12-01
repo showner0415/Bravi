@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"guild_vote"
+text = "길드가 조례를 고칠 안을 두고 표를 모았다. 한 표가 모자라 공증에 맡기기로 했다고 한다."
+after_chapter = &"scar"
+wait_days = 3
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

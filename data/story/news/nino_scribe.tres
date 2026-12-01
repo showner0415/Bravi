@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"nino_scribe"
+text = "길드에 새 필경사가 들었다. 니노라는 젊은이인데, 오른손으로 펜을 천천히 쥔다고 한다."
+after_chapter = &"hearing"
+wait_days = 1
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

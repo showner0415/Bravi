@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DaySchedule" load_steps=85 format=3]
+[gd_resource type="Resource" script_class="DaySchedule" load_steps=92 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_schedule.gd" id="1_schedule"]
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="2_day"]
@@ -94,6 +94,13 @@
 [ext_resource type="Resource" path="res://data/tales/fathers_sword_2.tres" id="t_fathers_sword_2"]
 [ext_resource type="Resource" path="res://data/tales/fathers_sword_3.tres" id="t_fathers_sword_3"]
 [ext_resource type="Resource" path="res://data/tales/fathers_sword_4.tres" id="t_fathers_sword_4"]
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="n_script"]
+[ext_resource type="Resource" path="res://data/story/news/sign_scrawl.tres" id="n_sign_scrawl"]
+[ext_resource type="Resource" path="res://data/story/news/nino_scribe.tres" id="n_nino_scribe"]
+[ext_resource type="Resource" path="res://data/story/news/cross_notice.tres" id="n_cross_notice"]
+[ext_resource type="Resource" path="res://data/story/news/bastiano_tavern.tres" id="n_bastiano_tavern"]
+[ext_resource type="Resource" path="res://data/story/news/nino_ledger.tres" id="n_nino_ledger"]
+[ext_resource type="Resource" path="res://data/story/news/guild_vote.tres" id="n_guild_vote"]
 
 [resource]
 script = ExtResource("1_schedule")
@@ -101,3 +108,4 @@ days = Array[ExtResource("2_day")]([ExtResource("3_day01"), ExtResource("4_day02
 tales = Array[ExtResource("10_taledata")]([ExtResource("t_first_blood_poor"), ExtResource("t_close_baker"), ExtResource("t_spar"), ExtResource("t_court_beehive"), ExtResource("t_rival_milliner"), ExtResource("t_pair_hatter"), ExtResource("t_dun_master"), ExtResource("t_washer_ledger"), ExtResource("t_after_hatter"), ExtResource("t_after_baker"), ExtResource("t_noble_baker"), ExtResource("t_spice_armband"), ExtResource("t_return_hatter"), ExtResource("t_return_baker"), ExtResource("t_proxy_challenge"), ExtResource("t_swarm_customs"), ExtResource("t_washer_hand"), ExtResource("t_customs_boots"), ExtResource("t_boar_drive"), ExtResource("t_dance_beat"), ExtResource("t_bet_falls"), ExtResource("t_noble_ledger"), ExtResource("t_sheath_adele"), ExtResource("t_hearing_anselmo"), ExtResource("t_market_silvio"), ExtResource("t_ledger_serafina"), ExtResource("t_amends_leandro"), ExtResource("t_scar_nino"), ExtResource("t_guild_matteo"), ExtResource("t_edict_anselmo"), ExtResource("t_dojo_1"), ExtResource("t_dojo_2"), ExtResource("t_dojo_3"), ExtResource("t_dojo_4"), ExtResource("t_fathers_sword_1"), ExtResource("t_fathers_sword_2"), ExtResource("t_fathers_sword_3"), ExtResource("t_fathers_sword_4"), ExtResource("t_dyers_1"), ExtResource("t_dyers_2"), ExtResource("t_dyers_3"), ExtResource("t_draper_silk"), ExtResource("t_guild_hat"), ExtResource("t_count_toll"), ExtResource("t_hive_pipe"), ExtResource("t_dance_booth"), ExtResource("t_saffron_hand"), ExtResource("t_easter_feud")])
 loop_from = 92
 chapters = Array[ExtResource("s_chapter")]([ExtResource("s_ch01"), ExtResource("s_ch02"), ExtResource("s_ch03"), ExtResource("s_ch04"), ExtResource("s_ch05")])
+news = Array[ExtResource("n_script")]([ExtResource("n_sign_scrawl"), ExtResource("n_nino_scribe"), ExtResource("n_cross_notice"), ExtResource("n_bastiano_tavern"), ExtResource("n_nino_ledger"), ExtResource("n_guild_vote")])

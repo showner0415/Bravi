@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bastiano_tavern"
+text = "바스티아노가 술집에서 말했다고 한다. 젊은 날 조례가 아니었으면 제 칼 든 손은 골목에 남았을 거라고."
+after_chapter = &"ledger"
+wait_days = 3
+needs_end = "done"
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

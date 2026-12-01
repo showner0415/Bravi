@@ -151,7 +151,7 @@ func _build_book(summary: Dictionary) -> void:
 	var card := {}
 	var book_rect := BOOK_RECT
 	if day.story_on():
-		card = StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, summary, day.schedule.tales)
+		card = StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, summary, day.schedule.tales, day.schedule.news)
 		if not card.is_empty():
 			book_rect = BOOK_RECT_STORY
 	var book := Ui.add_panel(_result_page, book_rect, 6)
@@ -202,7 +202,7 @@ func _build_book(summary: Dictionary) -> void:
 		_build_story_card(card)
 
 
-## 이야기 카드(결정 1605): 칸 여섯 가운데 선 것만, 앞 장의 끝 → 머리 → 형편 → 사건 글 → 진행의 차례로 세운다.
+## 이야기 카드(결정 1605 · 소식 칸은 2120): 칸 일곱 가운데 선 것만, 앞 장의 끝 → 머리 → 형편 → 사건 글 → 진행의 차례로 세운다.
 func _build_story_card(card: Dictionary) -> void:
 	var panel := Ui.add_panel(_result_page, STORY_RECT, 10)
 	_name_panel(panel, "StoryPanel")
@@ -211,6 +211,7 @@ func _build_story_card(card: Dictionary) -> void:
 		["prior", "StoryPrior", 18, Color.WHITE, true],
 		["head", "StoryHead", 20, Ui.DIM, false],
 		["mood", "StoryMood", 18, Ui.DIM, true],
+		["news", "StoryNews", 18, Color.WHITE, true],
 		["body", "StoryBody", 18, Color.WHITE, true],
 		["progress", "StoryProgress", 18, Ui.ACCENT, true],
 	]

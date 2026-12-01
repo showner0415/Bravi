@@ -328,6 +328,9 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 		row["stood_tales"] = book["stood_tales"]
 		if frame:
 			row["frame"] = _frame_close(info, book, morning_flags, PackedStringArray(sorted_flags), schedule, n, reputation)
+			# 077 2121: 게임과 같은 길(closing_card)로 소식을 읽는다. walk_line · digest_line은 이 칸을 읽지 않는다(골든).
+			var news_card := StoryText.closing_card(day.flags, schedule.chapters, n, day.reputation, day.closing_summary(), schedule.tales, schedule.news)
+			row["news"] = str(news_card.get("news", ""))
 		rows.append(row)
 	return rows
 
@@ -798,6 +801,24 @@ static func queue_line(hand: String, rows: Array[Dictionary]) -> String:
 			best_day = int(row["day"])
 	return "walkqueue,%s,%d,%d" % [hand, best, best_day]
 
+
+## walknews,<손>,<날>,<id>: 폐점 카드에 소식이 선 날마다(plan 077 2121). 카드의 글이 소식 목록의 어느 줄인지 글로 찾는다.
+static func news_lines(hand: String, rows: Array[Dictionary], news: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	for row in rows:
+		if not row.has("news"):
+			continue
+		var text := str(row["news"])
+		if text.is_empty():
+			continue
+		var found := "?"
+		for entry in news:
+			var item := entry as StoryNews
+			if item != null and item.text == text:
+				found = String(item.id)
+				break
+		out.append("walknews,%s,%d,%s" % [hand, int(row["day"]), found])
+	return out
 
 ## walkchain,<손>,<연계>,<첫 판의 날>,<매듭의 날>: 일정의 연계마다(id 차례). 0은 없음.
 static func chain_lines(hand: String, rows: Array[Dictionary], tales: Array) -> PackedStringArray:

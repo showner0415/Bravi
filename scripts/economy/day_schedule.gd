@@ -10,6 +10,8 @@ extends Resource
 @export var loop_from := 1
 ## 메인 이야기의 장(계획 065 결정 1582). 목록의 차례가 장의 차례다. 비면 장이 돌지 않는다.
 @export var chapters: Array[StoryChapter] = []
+## 폐점 카드의 도시 소식(계획 077 결정 2116). 비면 지금과 같다.
+@export var news: Array[StoryNews] = []
 
 
 ## N일차(1부터)의 하루. 빈 칸은 건너뛰고 센다. 쓸 날이 없으면 null.

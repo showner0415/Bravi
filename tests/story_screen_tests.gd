@@ -43,6 +43,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T241", "name": "하루의 읽기(DayState): 글 판 · 이어 하는 글 · 갈래 문단 · 꼬리표의 첫날 · 하루의 기록 둘 — 장이 꺼지면 그대로", "fn": t241_day_reads},
 		{"id": "T242", "name": "화면의 노드: 카운터의 글 판 · 꼬리표 · 끼운 사연, 폐점의 이야기 카드와 옮긴 장부 판, 처음 화면의 장 이름 — 장이 꺼지면 그대로", "fn": t242_screen_nodes},
 		{"id": "T243", "name": "글의 한도(StoryText.text_problems): 실제 일정 · 시험용 장이 통과, 칸마다 한 글자 넘기면 잡힘, 문단 · 281자 사연 · 갈래와 두 문단, 끼운 사연의 줄 수", "fn": t243_text_limits},
+		{"id": "T411", "name": "도시 소식 데이터(실제 일정): news_problems가 빔 · 파일과 목록이 같은 집합(고아 0) · 기본 다시 청함 날수가 규칙 자원과 같음", "fn": t411_news_data},
+		{"id": "T412", "name": "도시 소식의 표시(시험용 장): 첫날 + wait 그날만 · 장 none · 열림 끝 다시 청함의 날 없음 · needs_end 다섯 · requires excluded · 같은 날 처음 · 마지막 장 뒤 없음 · 빈 목록 같음 · 폐점 씬의 칸 · 데이터 어김 일곱", "fn": t412_news_rules},
 	]
 
 
@@ -518,7 +520,7 @@ func t242_screen_nodes() -> String:
 	var closing := _spawn(Session.CLOSING_PATH, "day", both_day)
 	var book := _node(closing, "BookPanel")
 	_expect(errs, _node(closing, "StoryPanel") != null and book != null and book.position == Closing.BOOK_RECT_STORY.position and book.size == Closing.BOOK_RECT_STORY.size, "[폐점] 켜진 폐점의 장부 판 · StoryPanel")
-	for pair in [["StoryPriorHead", "prior_head"], ["StoryPrior", "prior"], ["StoryHead", "head"], ["StoryMood", "mood"], ["StoryBody", "body"], ["StoryProgress", "progress"]]:
+	for pair in [["StoryPriorHead", "prior_head"], ["StoryPrior", "prior"], ["StoryHead", "head"], ["StoryMood", "mood"], ["StoryNews", "news"], ["StoryBody", "body"], ["StoryProgress", "progress"]]:
 		if card.has(pair[1]):
 			_expect(errs, _text_of(closing, pair[0]) == str(card[pair[1]]), "[폐점] %s의 글이 카드와 다르다" % pair[0])
 		else:
@@ -644,4 +646,183 @@ func t243_text_limits() -> String:
 		for text in texts:
 			var lines := SelectScript.text_lines(text, SelectScript.STORY_FONT, SelectScript.STORY_WIDTH)
 			_expect(errs, lines <= SelectScript.STORY_LINES, "[줄 수] %s의 끼운 사연이 %d줄(한도 %d)" % [chapter.id, lines, SelectScript.STORY_LINES])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T411 · T412
+
+const NEWS_DIR := "res://data/story/news"
+
+
+func _news(id: String, chapter: String, wait: int, end := "", requires := [], excluded := []) -> StoryNews:
+	var line := StoryNews.new()
+	line.id = StringName(id)
+	line.text = "소식 %s" % id
+	line.after_chapter = StringName(chapter)
+	line.wait_days = wait
+	line.needs_end = end
+	line.requires_flags = PackedStringArray(requires)
+	line.excluded_flags = PackedStringArray(excluded)
+	return line
+
+
+## 데이터가 남기는 표시 전부: 날 · 이야기의 의뢰(와 짝)의 sets_flags · success_flags.
+func _data_flags(sched: DaySchedule) -> PackedStringArray:
+	var commissions: Array[Commission] = []
+	for day_data in sched.days:
+		commissions.append_array((day_data as DayData).commissions)
+	for entry in sched.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.commission != null:
+			commissions.append(tale.commission)
+	var out := PackedStringArray()
+	for commission in commissions:
+		for each in [commission, commission.partner]:
+			var one := each as Commission
+			if one == null:
+				continue
+			for flag in one.sets_flags:
+				if not out.has(flag):
+					out.append(flag)
+			for flag in one.success_flags:
+				if not out.has(flag):
+					out.append(flag)
+	return out
+
+
+func t411_news_data() -> String:
+	var errs: Array[String] = []
+	var sched := load(Session.SCHEDULE_PATH) as DaySchedule
+	_expect(errs, sched.news.size() >= 6, "[목록] 소식이 %d줄(기대 6 이상)" % sched.news.size())
+	var problems := Text.news_problems(sched.news, sched.chapters, sched.tales, _data_flags(sched))
+	_expect(errs, problems.is_empty(), "[데이터] news_problems %s" % str(problems))
+	# ⑧ 고아: 파일 목록과 일정의 목록이 같은 집합
+	var stems := {}
+	for file_name in DirAccess.get_files_at(NEWS_DIR):
+		if file_name.ends_with(".tres"):
+			stems[file_name.get_basename()] = true
+	var listed := {}
+	for line in sched.news:
+		listed[line.resource_path.get_file().get_basename()] = true
+	_expect(errs, not stems.is_empty(), "[고아] %s에 파일이 없다" % NEWS_DIR)
+	for stem: String in stems:
+		_expect(errs, listed.has(stem), "[고아] 파일 %s가 DaySchedule.news에 없다" % stem)
+	for stem: String in listed:
+		_expect(errs, stems.has(stem), "[고아] 목록의 %s가 %s에 없다" % [stem, NEWS_DIR])
+	# 소식의 id는 파일 이름과 같다
+	for line in sched.news:
+		_expect(errs, String(line.id) == line.resource_path.get_file().get_basename(), "[id] %s의 id가 파일 이름과 다르다" % line.resource_path)
+	# 검사의 기본값이 규칙 자원과 같다(사본이라 어긋나면 다시 오는 날을 놓친다)
+	var rules := load(Session.ECONOMY_PATH) as EconomyRules
+	_expect(errs, rules.tale_decline_wait_days == Text.NEWS_DEFAULT_DECLINE_WAIT, "[기본값] NEWS_DEFAULT_DECLINE_WAIT %d != tale_decline_wait_days %d" % [Text.NEWS_DEFAULT_DECLINE_WAIT, rules.tale_decline_wait_days])
+	var per_chapter: Array[String] = []
+	for entry in sched.chapters:
+		var chapter_id := (entry as StoryChapter).id
+		var count := 0
+		for line in sched.news:
+			if line.after_chapter == chapter_id:
+				count += 1
+		per_chapter.append(str(count))
+	print("  INFO T411 소식 %d줄 · 장마다 %s" % [sched.news.size(), "/".join(per_chapter)])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func t412_news_rules() -> String:
+	var errs: Array[String] = []
+	var sched := _texted(SCREEN_THRESHOLDS)
+	var chapters := sched.chapters
+	var open3 := _flags([Line.open_flag("ch3", 10, "base")])
+	var line := _news("n_a", "ch3", 3)
+
+	# ① 첫날 + wait 그날만
+	for entry: Array in [[12, false], [13, true], [14, false]]:
+		var card := Text.closing_card(open3, chapters, int(entry[0]), 24, {}, sched.tales, [line])
+		_expect(errs, card.has("news") == bool(entry[1]), "[①] %d일차 카드의 소식 %s" % [int(entry[0]), str(card.has("news"))])
+	_expect(errs, str(Text.closing_card(open3, chapters, 13, 24, {}, sched.tales, [line]).get("news", "")) == line.text, "[①] 소식의 글이 다르다")
+	# ② 장이 none이면 없다
+	_expect(errs, Text.news_for(_flags([]), chapters, [line], 13, false) == null, "[②] 열리지 않은 장의 소식이 섰다")
+	# ③ 열림 · 끝 · 다시 청함의 날은 없다
+	for summary: Dictionary in [{"story_opened": "ch3"}, {"story_ended": {"chapter": "ch3", "end": "kept"}}, {"story_retry_day": 20}]:
+		var event_card := Text.closing_card(open3, chapters, 13, 24, summary, sched.tales, [line])
+		_expect(errs, not event_card.has("news"), "[③] 이벤트의 날에 소식이 섰다 %s" % str(summary.keys()))
+	# ④ needs_end 다섯 값: 열림 / 끝 kept · failed · declined
+	var states := {"open": open3}
+	for end in ["kept", "failed", "declined"]:
+		states[end] = _flags([Line.done_flag("ch3", 10, end, 12)])
+	var expect_map := {
+		"": ["open", "kept", "failed", "declined"],
+		"done": ["kept", "failed", "declined"],
+		"kept": ["kept"], "failed": ["failed"], "declined": ["declined"],
+	}
+	for need: String in expect_map:
+		for state_key: String in states:
+			var fits := Text.news_for(states[state_key], chapters, [_news("n_e", "ch3", 3, need)], 13, false) != null
+			_expect(errs, fits == (expect_map[need] as Array).has(state_key), "[④] needs_end '%s' · 상태 %s: 섬 %s" % [need, state_key, str(fits)])
+	# ⑤ requires · excluded
+	var req := _news("n_r", "ch3", 3, "", ["f.a"])
+	var exc := _news("n_x", "ch3", 3, "", [], ["f.b"])
+	_expect(errs, Text.news_for(open3, chapters, [req], 13, false) == null, "[⑤] requires가 없는데 섰다")
+	_expect(errs, Text.news_for(open3 + _flags(["f.a"]), chapters, [req], 13, false) != null, "[⑤] requires가 있는데 안 섰다")
+	_expect(errs, Text.news_for(open3, chapters, [exc], 13, false) != null, "[⑤] excluded가 없는데 안 섰다")
+	_expect(errs, Text.news_for(open3 + _flags(["f.b"]), chapters, [exc], 13, false) == null, "[⑤] excluded가 있는데 섰다")
+	# ⑥ 같은 날 둘이면 목록의 처음
+	var second := _news("n_b", "ch3", 3)
+	_expect(errs, Text.news_for(open3, chapters, [line, second], 13, false) == line, "[⑥] 처음 줄이 아니다")
+	_expect(errs, Text.news_for(open3, chapters, [second, line], 13, false) == second, "[⑥] 순서를 바꿔도 처음 줄이 아니다")
+	# ⑦ 마지막 장이 끝난 뒤 카드가 없으면 소식도 없다
+	var all_done := PackedStringArray()
+	for i in 5:
+		all_done.append(Line.done_flag("ch%d" % (i + 1), 10 + i * 10, "kept", 12 + i * 10))
+	var late := _news("n_l", "ch4", 1)
+	var late_card := Text.closing_card(all_done, chapters, 41, 40, {}, sched.tales, [late])
+	_expect(errs, late_card.is_empty(), "[⑦] 다 끝난 날에 카드가 섰다 %s" % str(late_card.keys()))
+	# ⑧ news가 비면 카드는 한 글자도 다르지 않다
+	for entry: Array in [[13, 24], [12, 24], [21, 24]]:
+		var bare := Text.closing_card(open3, chapters, int(entry[0]), int(entry[1]), {}, sched.tales)
+		_expect(errs, str(bare) == str(Text.closing_card(open3, chapters, int(entry[0]), int(entry[1]), {}, sched.tales, [])), "[⑧] %d일차: 빈 news가 카드를 바꿨다" % int(entry[0]))
+		_expect(errs, not bare.has("news"), "[⑧] %d일차: news를 안 넘겼는데 소식이 섰다" % int(entry[0]))
+	# ⑨ 폐점 씬의 칸: 소식이 서는 날은 카드와 같은 글, 없는 날은 칸 없음
+	var news_sched := _texted(SCREEN_THRESHOLDS)
+	news_sched.news.append(_news("n_s", "ch3", 3))
+	var scene_flags := Line.with_tally(_flags([_done("ch1", 5, "kept", 7), _done("ch2", 9, "kept", 11), Line.open_flag("ch3", 10, "base")]), 3)
+	for entry: Array in [[13, true], [14, false]]:
+		var day := _day_at(news_sched, int(entry[0]), 24, scene_flags)
+		_decline_all(day)
+		var scene_card := Text.closing_card(day.flags, news_sched.chapters, day.day_number, day.reputation, day.closing_summary(), news_sched.tales, news_sched.news)
+		_expect(errs, scene_card.has("news") == bool(entry[1]), "[⑨] %d일차 기대 카드의 소식 %s" % [int(entry[0]), str(scene_card.has("news"))])
+		var closing := _spawn(Session.CLOSING_PATH, "day", day)
+		if scene_card.has("news"):
+			_expect(errs, _text_of(closing, "StoryNews") == str(scene_card["news"]), "[⑨] StoryNews의 글이 카드와 다르다")
+		else:
+			_expect(errs, _node(closing, "StoryNews") == null, "[⑨] 소식이 없는 날에 StoryNews 칸이 섰다")
+		closing.free()
+	# ⑩ news_problems가 어김 일곱(2118 ①~⑦)을 각각 잡는다
+	var flags_known := _flags(["f.a", "f.b"])
+	var fresh := _texted(SCREEN_THRESHOLDS)
+	_expect(errs, Text.news_problems([_news("ok_a", "ch3", 3), _news("ok_b", "ch3", 1, "kept", ["f.a"])], fresh.chapters, fresh.tales, flags_known).is_empty(), "[⑩] 바른 목록이 걸렸다")
+	var long_text := _news("long_t", "ch3", 3)
+	long_text.text = "가".repeat(Text.NEWS_MAX + 1)
+	var two_paragraphs := _news("two_p", "ch3", 3)
+	two_paragraphs.text = "가\n나"
+	var retry_fresh := _texted(SCREEN_THRESHOLDS)
+	(retry_fresh.chapters[2] as StoryChapter).retry_limit = 1
+	var cases := [
+		["① 대문자 id", [_news("Bad", "ch3", 3)], fresh, "id는"],
+		["① id 겹침", [_news("dup", "ch3", 3), _news("dup", "ch3", 1)], fresh, "겹친다"],
+		["② 글 61자", [long_text], fresh, "글이"],
+		["② 문단 둘", [two_paragraphs], fresh, "문단"],
+		["③ 모르는 장", [_news("no_ch", "nope", 1)], fresh, "일정의 장이 아니다"],
+		["③ 마지막 장", [_news("last", "ch5", 1)], fresh, "마지막 장"],
+		["③ retry_limit", [_news("retry", "ch3", 3)], retry_fresh, "retry_limit"],
+		["④ wait 0", [_news("w0", "ch3", 0)], fresh, "wait_days"],
+		["④ wait 넘침", [_news("w9", "ch3", 99)], fresh, "wait_days"],
+		["④ 다시 오는 날", [_news("back", "ch3", 2)], fresh, "다시 오는 날"],
+		["⑤ 모르는 끝", [_news("bad_end", "ch3", 3, "bogus")], fresh, "needs_end"],
+		["⑥ 모르는 표시", [_news("no_flag", "ch3", 3, "", ["no.such"])], fresh, "데이터가 남기지 않는다"],
+		["⑥ 한 줄에서 겹침", [_news("both", "ch3", 3, "", ["f.a"], ["f.a"])], fresh, "둘 다"],
+		["⑦ 배타 아님", [_news("same_a", "ch3", 3), _news("same_b", "ch3", 3)], fresh, "배타적이지 않다"],
+	]
+	for entry: Array in cases:
+		var found := Text.news_problems(entry[1], (entry[2] as DaySchedule).chapters, (entry[2] as DaySchedule).tales, flags_known)
+		_expect(errs, _has_problem(found, str(entry[3])), "[⑩] %s를 못 잡았다 %s" % [str(entry[0]), str(found)])
 	return "OK" if errs.is_empty() else " / ".join(errs)

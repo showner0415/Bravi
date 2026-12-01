@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"cross_notice"
+text = "건너편 의뢰소 간판 아래에 '첫 피까지도 받음'이라는 쪽지가 붙었다가 이튿날 떨어졌다."
+after_chapter = &"hearing"
+wait_days = 3
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

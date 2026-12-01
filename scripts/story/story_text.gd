@@ -28,6 +28,12 @@ const MOOD_MAX := 40
 const EVENT_MAX := 120
 const DIALOGUE_MAX := 280
 const DIALOGUE_PARAGRAPHS := 2
+## 도시 소식 한 줄(결정 2116).
+const NEWS_MAX := 60
+const NEWS_ID_MAX := 24
+const NEWS_ENDS := ["", "done", "kept", "failed", "declined"]
+## EconomyRules.tale_decline_wait_days의 값. 열쇠 이야기가 제 값을 안 두면 이 날수로 다시 온다(소식 검사가 피한다).
+const NEWS_DEFAULT_DECLINE_WAIT := 7
 
 
 # ---------------------------------------------------------------- 짓기
@@ -80,7 +86,8 @@ static func end_text(chapter: StoryChapter, end: String) -> String:
 
 ## 폐점의 이야기 카드. 칸 여섯 {prior_head, prior, head, mood, body, progress} 가운데 선 것만 담는다. 카드가 없으면 빈 사전.
 ## summary는 closing_summary()다. story_opened · story_ended · story_retry_day 칸이 없어도 읽는다(장이 꺼진 하루).
-static func closing_card(flags: PackedStringArray, chapters: Array, day: int, reputation: int, summary: Dictionary, tales := []) -> Dictionary:
+## news가 맞는 날이면 칸 하나 "news"가 더해진다(결정 2117). news가 비면 카드는 한 글자도 다르지 않다.
+static func closing_card(flags: PackedStringArray, chapters: Array, day: int, reputation: int, summary: Dictionary, tales := [], news := []) -> Dictionary:
 	var card := {}
 	if chapters.is_empty():
 		return card
@@ -128,7 +135,45 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 			if knot_need > 0:
 				line += PROGRESS_KNOT_FMT % [int(progress["knots"]), knot_need]
 			card["progress"] = line
+	if not news.is_empty():
+		var event := opened_chapter != null or ended_chapter != null or retry_day > 0
+		var found := news_for(flags, chapters, news, day, event)
+		if found != null:
+			card["news"] = found.text
 	return card
+
+
+## 오늘 폐점에 설 도시 소식: 목록 차례로 처음 맞는 하나, 없으면 null(결정 2117). event는 장의 열림 · 끝 · 다시 청함이 있는 날이다.
+static func news_for(flags: PackedStringArray, chapters: Array, news: Array, day: int, event: bool) -> StoryNews:
+	if event:
+		return null
+	for entry in news:
+		var line := entry as StoryNews
+		if line == null or StoryLine.find(chapters, line.after_chapter) == null:
+			continue
+		var st := StoryLine.state(flags, line.after_chapter)
+		if str(st["state"]) == StoryLine.NONE or int(st["first"]) + line.wait_days != day:
+			continue
+		if not _news_end_fits(st, line.needs_end):
+			continue
+		var fits := true
+		for flag in line.requires_flags:
+			if not flags.has(flag):
+				fits = false
+		for flag in line.excluded_flags:
+			if flags.has(flag):
+				fits = false
+		if fits:
+			return line
+	return null
+
+
+static func _news_end_fits(st: Dictionary, needs_end: String) -> bool:
+	if needs_end == "":
+		return true
+	if str(st["state"]) != StoryLine.DONE:
+		return false
+	return needs_end == StoryLine.DONE or str(st["end"]) == needs_end
 
 
 ## 열린 채 기다리는 날의 틀의 말(결정 1605 body ④). 열린 장이 아니면 빈 글.
@@ -183,6 +228,94 @@ static func text_problems(chapters: Array, tales: Array) -> PackedStringArray:
 		for text in paragraphs:
 			_check(out, id, "dialogue + 문단", compose_dialogue(dialogue, text), DIALOGUE_MAX, DIALOGUE_PARAGRAPHS)
 	return out
+
+
+## 도시 소식 데이터가 2118의 ①~⑦ 안인지 본다(⑧ 고아는 파일 목록이 필요해 테스트가 본다). all_flags는 데이터가 남기는 표시 전부.
+static func news_problems(news: Array, chapters: Array, tales: Array, all_flags: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	var seen := {}
+	for i in news.size():
+		var line := news[i] as StoryNews
+		if line == null:
+			out.append("소식 %d번이 비었다" % i)
+			continue
+		var id := String(line.id)
+		# ① id
+		if id == "" or id.length() > NEWS_ID_MAX or not _news_id_ok(id):
+			out.append("%s: id는 [a-z0-9_] %d자까지다" % [id, NEWS_ID_MAX])
+		if seen.has(id):
+			out.append("%s: id가 겹친다" % id)
+		seen[id] = true
+		# ②
+		if line.text.length() < 1 or line.text.length() > NEWS_MAX:
+			out.append("%s: 글이 %d자다(1~%d)" % [id, line.text.length(), NEWS_MAX])
+		if _paragraph_count(line.text) > 1:
+			out.append("%s: 글의 문단이 둘 이상이다" % id)
+		# ③ ④
+		var at := -1
+		for k in chapters.size():
+			var each := chapters[k] as StoryChapter
+			if each != null and each.id == line.after_chapter:
+				at = k
+		if at < 0:
+			out.append("%s: after_chapter %s가 일정의 장이 아니다" % [id, String(line.after_chapter)])
+		elif at >= chapters.size() - 1:
+			out.append("%s: after_chapter가 마지막 장이다" % id)
+		else:
+			var chapter := chapters[at] as StoryChapter
+			var next := chapters[at + 1] as StoryChapter
+			if chapter.retry_limit != 0:
+				out.append("%s: %s의 retry_limit이 0이 아니다(첫날이 옮겨진다)" % [id, String(chapter.id)])
+			var room := next.min_day - chapter.min_day - 2
+			if line.wait_days < 1 or line.wait_days > room:
+				out.append("%s: wait_days %d가 1~%d 밖이다" % [id, line.wait_days, room])
+			var key := _key_tale(tales, chapter)
+			if key != null:
+				var step := key.decline_wait_days if key.decline_wait_days > 0 else NEWS_DEFAULT_DECLINE_WAIT
+				for back in range(1, key.decline_returns + 1):
+					if back * step == line.wait_days:
+						out.append("%s: wait_days %d가 열쇠가 다시 오는 날이다" % [id, line.wait_days])
+		# ⑤
+		if not NEWS_ENDS.has(line.needs_end):
+			out.append("%s: needs_end '%s'를 모른다" % [id, line.needs_end])
+		# ⑥
+		for flag in line.requires_flags:
+			if not all_flags.has(flag):
+				out.append("%s: requires_flags의 %s를 데이터가 남기지 않는다" % [id, flag])
+			if line.excluded_flags.has(flag):
+				out.append("%s: %s가 requires와 excluded에 둘 다 있다" % [id, flag])
+		for flag in line.excluded_flags:
+			if not all_flags.has(flag):
+				out.append("%s: excluded_flags의 %s를 데이터가 남기지 않는다" % [id, flag])
+	# ⑦ 같은 자리의 두 줄은 서로 배타적이다
+	for a in news.size():
+		for b in range(a + 1, news.size()):
+			var x := news[a] as StoryNews
+			var y := news[b] as StoryNews
+			if x == null or y == null or x.after_chapter != y.after_chapter or x.wait_days != y.wait_days:
+				continue
+			if not _news_exclusive(x, y):
+				out.append("%s · %s: 같은 자리인데 배타적이지 않다" % [String(x.id), String(y.id)])
+	return out
+
+
+static func _news_id_ok(id: String) -> bool:
+	for ch in id:
+		if not (ch >= "a" and ch <= "z" or ch >= "0" and ch <= "9" or ch == "_"):
+			return false
+	return true
+
+
+static func _news_exclusive(x: StoryNews, y: StoryNews) -> bool:
+	if x.needs_end != "" and y.needs_end != "" and x.needs_end != y.needs_end and x.needs_end != "done" and y.needs_end != "done":
+		return true
+	for flag in x.requires_flags:
+		if y.excluded_flags.has(flag):
+			return true
+	for flag in y.requires_flags:
+		if x.excluded_flags.has(flag):
+			return true
+	return false
 
 
 static func _check(out: PackedStringArray, id: String, field: String, text: String, max_len: int, max_paragraphs: int) -> void:
