@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 0
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "광장 노름판에 새 판이 섰소. 제빵사 굴리엘모의 머리에 먼저 줄이 서느냐. 배당이 크니 나는 당신 쪽에 걸었소. 그 양반은 붙어 있으면 셋째에 밀치오.
+그 양반은 얼굴을 쉽게 내주지 않소. 크게 흔들린 뒤에야 머리가 열리니 서두르지 마시오. 다른 데를 먼저 베면 값을 깎겠소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "머리에 줄이 섰소! 배당이 두둑하오. 당신 몫이오."
+decline_line = "허, 큰 판을 놓치는군. 칼잡이가 여기뿐이겠소?"
+fail_line = "머리에 줄이 안 섰소. 배당이 날아갔으니 보수도 없소."
+partial_line = "머리에 줄은 섰는데 딴 데도 베었다 하오. 판이 흐려졌으니 깎겠소."

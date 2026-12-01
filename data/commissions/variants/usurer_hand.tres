@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/vittorio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "대금업자 비토리오"
+dialogue = "모자 가게 베아트리체가 가게 세를 또 미루오. 갚을 날만 되면 칼부터 뽑으니 말이 안 통하오. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베오.
+칼 든 손등에 한 줄이면 되오. 얼굴은 두시오, 모자 가게는 얼굴 장사니. 손이 아물 동안은 칼 대신 장부를 펴겠지."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 20
+reputation_effect = {"accept": -4, "success": 0, "fail": -1, "win": 1}
+haggle_min_stars = 5
+success_line = "손등을 싸매고 장부를 펴더군. 세는 다음 장날에 받겠소."
+decline_line = "내 돈이 싫다? 후회나 마시오."
+fail_line = "손이 멀쩡하더군. 장부 대신 칼을 또 들겠지. 한 푼도 없소."
+partial_line = "손에 긋긴 했는데 딴 데도 베었다지. 얼굴 장사에 흠이 갔소. 제하겠소."

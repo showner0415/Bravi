@@ -20,6 +20,8 @@ const PORTRAITS := {
 	"fathers_sword_1.tres": "ines.png", "fathers_sword_2.tres": "gasparo.png", "fathers_sword_3.tres": "gasparo.png",
 	"sheath_adele.tres": "adele.png", "hearing_anselmo.tres": "anselmo.png", "market_silvio.tres": "silvio.png",
 	"ledger_serafina.tres": "serafina.png", "amends_leandro.tres": "leandro.png",
+	"draper_apron.tres": "emilio.png", "bet_head.tres": "gasparo.png", "dance_shove.tres": "orsola.png",
+	"sister_hat.tres": "ines.png", "milliner_hold.tres": "clara.png", "usurer_hand.tres": "vittorio.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
 	"edict_anselmo.tres": "anselmo.png",
 }

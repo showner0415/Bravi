@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 55
+early_hint = "아직이에요"
+ready_text = "이제 끝내 주세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "모자 장인 클라라"
+dialogue = "건너편 모자 가게 베아트리체가 또 제 진열창 앞에서 결투장을 흔들어요. 손님들이 구경만 하고 모자는 안 사요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베요.
+그 여자 칼을 다 받아 주고 나서 가볍게 끝내 주세요. 먼저 칼을 대면 제 가게가 시비를 건 꼴이 돼요. 그렇다고 지지는 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "그 여자가 지쳐서 돌아갔어요. 구경하던 손님이 모자를 샀고요."
+decline_line = "그래요. 오늘은 덧문을 내리고 기다릴게요."
+fail_line = "그 여자가 아직 칼을 들고 서 있어요. 구경꾼만 늘었네요. 보수는 못 드려요."
+partial_line = "먼저 칼이 닿았다고들 해요. 가게가 시비를 건 꼴이 됐으니 깎을게요."

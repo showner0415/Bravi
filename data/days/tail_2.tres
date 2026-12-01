@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="3_first_blood_usurer"]
-[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="4_feather_cut"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron.tres" id="3_draper_apron"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand.tres" id="4_usurer_hand"]
 [ext_resource type="Resource" path="res://data/commissions/variants/legs_only.tres" id="5_legs_only"]
-[ext_resource type="Resource" path="res://data/commissions/throw_match.tres" id="6_throw_match"]
-[ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="7_first_blood"]
-[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="8_throw_bet"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_head.tres" id="6_bet_head"]
+[ext_resource type="Resource" path="res://data/commissions/throw_match.tres" id="7_throw_match"]
+[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="8_feather_cut"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_first_blood_usurer"), ExtResource("4_feather_cut"), ExtResource("5_legs_only"), ExtResource("6_throw_match"), ExtResource("7_first_blood"), ExtResource("8_throw_bet")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_draper_apron"), ExtResource("4_usurer_hand"), ExtResource("5_legs_only"), ExtResource("6_bet_head"), ExtResource("7_throw_match"), ExtResource("8_feather_cut")])
 base_guests = 5

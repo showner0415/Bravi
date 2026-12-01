@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "제빵사 굴리엘모가 또 빵 수레를 끌고 제 연습 마당을 가로지르다 제자를 밀쳐 넘어뜨렸어요. 박자도 못 맞추는 것들이 길을 막는대요. 그 사람은 붙어 있으면 셋째에 밀쳐요.
+밀친 그 팔에 한 줄만 그어 주세요. 다른 데는 건드리지 마시고요. 군더더기 없이 끝내 주시면 덤을 얹을게요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "팔을 감싸 쥐고 수레를 돌렸대요. 제자들이 손뼉을 쳤어요."
+decline_line = "그래요. 마당 문을 걸어 두는 수밖에요."
+fail_line = "팔이 멀쩡해서 수레가 또 지나갔어요. 보수는 드릴 수 없어요."
+partial_line = "팔에 긋긴 하셨는데 다른 데도 건드리셨네요. 덤은 없고 보수도 깎을게요."
