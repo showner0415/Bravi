@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 메인 스토리 — 077 끝, 다음은 078이던 문단(2026-12-02 → 078이 끝나며 옮김)
+
+**077(메인 보강 ㄱ — 바스티아노 신념형 · 니노 필경사 · 주인공의 과거 · 도시 소식 칸)이 끝났다(2026-12-02 — 보고서 `docs/reports/077-main-story-reinforce-a.md`, 결정 2112~2123, 커밋 계획 `288ef41` · C1 `222e011` · C2 `1ecc8d5` · C3 `10169ac` · C4). 다음은 /clear 뒤 078(새 상대 N1 로산나).** 사용자 방향(2026-12-02, 결정 2111): 연계 이야기는 옴니버스. 077이 남긴 것: 도시 소식 `StoryNews`(`data/story/news/`, `DaySchedule.news`) — 연계 계획마다 제 소식 줄 하나~둘을 `requires_flags`의 `knot.<연계>`로 걸러 더하고 T411이 본다, 걷기 줄 `walknews`, 장 이야기 UI 장은 실제 일정 위(`tests/ui_shots.gd` `_ch1_schedule`), UI 장 수 148. 그때 수: tests 312 · UI 148 · 골든 다섯 SAME.
+
 ### 규칙 갈래 알림 — 계획 077이 건드린 파일(2026-12-02 → 078의 알림으로 갈며 옮김)
 
 > **규칙 갈래에게 — 계획 077이 건드린 파일(2026-12-02, 공용에 들었다. 계획 `docs/plans/077-main-story-reinforce-a.md` "규칙 갈래에 알릴 파일")**: `scripts/economy/closing.gd`(`closing_card` 호출의 인자 · `rows` 한 줄 — 도시 소식), `scripts/economy/day_schedule.gd`(칸 `news` 하나), `data/day_schedule.tres`(`news` 목록), `scripts/story/story_text.gd`(`news_for` · `closing_card`의 마지막 인자 `news := []`), 새 `scripts/story/story_news.gd` · `data/story/news/`, 장 글(`data/story/chapter_02` · `04` · `05.tres`, `data/commissions/story/edict_anselmo` · `guild_matteo` · `scar_nino.tres` — 글 칸만), `tests/ui_shots.gd`(장 이야기 열을 실제 일정으로 · 목록 끝 한 장 `closing-story-news`), `tests/story_screen_tests.gd`(T411 · T412), `tests/story_walk.gd` · `story_walk_main.gd` · `run_story_walk.ps1`(`walknews`), `tests/run_ui_shots.ps1`(장 수 148 · storyfit · wearhit 명단). 상대 · 판정 · 봇 파일 0줄. 결정 2112~2123.
