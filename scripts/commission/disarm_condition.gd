@@ -38,9 +38,12 @@ func check_end(record: DuelRecord) -> String:
 
 
 func evaluate(record: DuelRecord) -> int:
-	var count := _disarms(record)
+	var all := chances(record)
+	var count := _count_disarms(all)
 	if count >= disarms_needed:
-		var lost := hit_penalty * _hits(record) + maxi(graze_penalty, 0) * _other_grazes(record)
+		var lost := hit_penalty * _hits(record)
+		if graze_penalty > 0:
+			lost += graze_penalty * _other_grazes(record, all)
 		return maxi(100 - lost, 0)
 	if partial_scores.is_empty():
 		return 0
@@ -59,7 +62,7 @@ func explain(record: DuelRecord) -> Array[String]:
 	var hits := _hits(record)
 	if hits > 0:
 		lines.append("피를 봤다 %d번 — -%d" % [hits, hit_penalty * hits])
-	var grazes := _other_grazes(record)
+	var grazes := _other_grazes(record, all) if graze_penalty > 0 else 0
 	if graze_penalty > 0 and grazes > 0:
 		lines.append("무장 해제 밖의 스침 %d회 — -%d" % [grazes, grazes * graze_penalty])
 	var hand: int = int(tally[OUT_DISARM]) + int(tally[OUT_LATE]) + int(tally[OUT_SHORT]) + int(tally[OUT_MISS])
@@ -95,29 +98,26 @@ func stagger_hint(record: DuelRecord) -> String:
 func opening_hint(record: DuelRecord, hand_windup: float) -> String:
 	if record.ended or hint == "":
 		return ""
-	var evs: Array[Dictionary] = record.events
-	var last := -1
-	for i in evs.size():
-		if evs[i]["type"] == DuelRecord.STRIKE:
-			last = i
-	if last < 0 or not _opens(evs[last]):
-		return ""
-	if float(evs[last].get("recovery", 0.0)) - hand_windup < min_margin - MARGIN_EPS:
-		return ""
-	for j in range(last + 1, evs.size()):
-		var type: StringName = evs[j]["type"]
-		if type == DuelRecord.ATTACK_START or type == DuelRecord.TELL_START:
-			return ""
-	return hint
+	for i in range(record.events.size() - 1, -1, -1):
+		var ev := record.events[i]
+		match ev["type"]:
+			DuelRecord.ATTACK_START, DuelRecord.TELL_START:
+				return ""
+			DuelRecord.STRIKE:
+				if _opens(ev) and float(ev.get("recovery", 0.0)) - hand_windup >= min_margin - MARGIN_EPS:
+					return hint
+				return ""
+	return ""
 
 
 ## 방금 판정된 공격(기록의 마지막 ATTACK)이 끝내지 않는 무장 해제이면 받아넘김 자리에 띄울 글(결정 1461).
 func attack_note(record: DuelRecord) -> String:
 	var evs: Array[Dictionary] = record.events
 	var last := -1
-	for i in evs.size():
+	for i in range(evs.size() - 1, -1, -1):
 		if evs[i]["type"] == DuelRecord.ATTACK:
 			last = i
+			break
 	if last < 0:
 		return ""
 	var up_to := 0
@@ -220,8 +220,12 @@ func _tally(all: Array[Dictionary]) -> Dictionary:
 
 
 func _disarms(record: DuelRecord) -> int:
+	return _count_disarms(chances(record))
+
+
+func _count_disarms(all: Array[Dictionary]) -> int:
 	var n := 0
-	for chance in chances(record):
+	for chance in all:
 		if chance["outcome"] == OUT_DISARM:
 			n += 1
 	return n
@@ -232,9 +236,9 @@ func _hits(record: DuelRecord) -> int:
 
 
 ## 무장 해제로 센 공격이 아닌 스침의 수.
-func _other_grazes(record: DuelRecord) -> int:
+func _other_grazes(record: DuelRecord, all: Array[Dictionary]) -> int:
 	var disarmed := {}
-	for chance in chances(record):
+	for chance in all:
 		if chance["outcome"] == OUT_DISARM:
 			disarmed[int(chance["ev_index"])] = true
 	var n := 0

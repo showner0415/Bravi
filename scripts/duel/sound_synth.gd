@@ -90,8 +90,8 @@ static func _add_body(out: PackedFloat32Array, rate: int, b: Dictionary) -> void
 	var phase := 0.0
 	for i in n:
 		var t := float(i) * 1000.0 / rate
-		phase += TAU * (f1 + (f0 - f1) * exp(-DECAY * t / ms)) / rate
 		var env := exp(-DECAY * t / ms)
+		phase += TAU * (f1 + (f0 - f1) * env) / rate
 		if flat:
 			env = 1.0 if t < 0.7 * ms else 0.5 + 0.5 * cos(PI * (t - 0.7 * ms) / (0.3 * ms))
 		out[i] += amp * env * minf(1.0, t / attack) * (sin(phase) + h2 * sin(2.0 * phase))
@@ -120,12 +120,15 @@ static func _add_wind(out: PackedFloat32Array, rate: int, rng: RandomNumberGener
 	var n := mini(out.size(), int(rate * float(w["ms"]) / 1000.0))
 	var hi := 0.0
 	var lo := 0.0
+	var log_freqs := PackedFloat64Array()
+	for freq: float in freqs:
+		log_freqs.append(log(freq))
 	var segs := freqs.size() - 1
 	for i in n:
 		var u := float(i) / maxf(float(n - 1), 1.0)
 		var s := u * segs
 		var seg := mini(int(s), segs - 1)
-		var fc := exp(lerpf(log(float(freqs[seg])), log(float(freqs[seg + 1])), s - seg))
+		var fc := exp(lerpf(log_freqs[seg], log_freqs[seg + 1], s - seg))
 		var x := rng.randf() * 2.0 - 1.0
 		hi += (1.0 - exp(-TAU * fc * BAND_SPREAD / rate)) * (x - hi)
 		lo += (1.0 - exp(-TAU * fc / BAND_SPREAD / rate)) * (x - lo)

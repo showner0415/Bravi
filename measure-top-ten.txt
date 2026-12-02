@@ -1,0 +1,10 @@
+top,bartolo,nocloak,143.0,130.0,1.10,0.79,9.5,False,False,True,False
+top,bruno,nocloak,196.0,173.0,1.13,0.64,0.5,False,False,False,False
+top,lorenzo,nocloak,121.0,107.5,1.13,0.83,6.5,False,False,False,False
+top,serafina,nocloak,124.5,84.5,1.47,0.68,58.0,False,False,True,False
+top,agostino,nocloak,219.5,148.5,1.48,0.73,-33.5,False,False,False,False
+top,beatrice,nocloak,132.5,129.0,1.03,1.32,24.5,False,False,True,False
+top,guglielmo,nocloak,184.0,143.0,1.29,0.37,59.0,False,True,True,False
+top,cornelia,nocloak,183.5,155.0,1.18,0.65,-0.5,False,False,False,False
+top,bastiano,cloak,150.0,139.5,1.08,0.82,2.0,False,False,False,False
+top,boar,nocloak,288.0,283.0,1.02,0.61,44.0,False,False,True,False

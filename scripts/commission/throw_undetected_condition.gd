@@ -55,7 +55,7 @@ func explain(record: DuelRecord) -> Array[String]:
 	if record.end_reason != DuelTypes.EndReason.PLAYER_DEFEATED:
 		lines.append("지지 못했다 — 0점")
 		return lines
-	var tally := _tally(record)
+	var tally := _tally(record, true)
 	for item: Array in tally["items"]:
 		lines.append("%s — 의심 +%d" % [item[0], item[1]])
 	var total := mini(100, int(tally["value"]) + int(tally["pending"]))
@@ -70,9 +70,11 @@ func live_meter(record: DuelRecord) -> Dictionary:
 	return {"label": "의심", "value": mini(100, int(tally["value"])), "pending": int(tally["pending"])}
 
 
-## 기록을 처음부터 훑어 의심도를 센다.
-## 돌려주는 것: value(진행 중 누적 합), pending(지금 지면 더해질 합), items([설명, 점수] 목록).
-func _tally(record: DuelRecord) -> Dictionary:
+## 각 결투 기록에 마지막으로 집계한 사건까지의 상태를 보관한다.
+## HUD가 두 번 갱신되어도 같은 구간의 시간을 두 번 더하지 않는다.
+class SuspicionHistory:
+	var processed := 0
+	var period: float
 	var distance: int = DuelTypes.Distance.FAR
 	var last_t := 0.0
 	var far_time := 0.0
@@ -82,7 +84,10 @@ func _tally(record: DuelRecord) -> Dictionary:
 	var blocks := 0
 	var touches := 0
 
-	for ev in record.events:
+	func _init(p_period: float) -> void:
+		period = p_period
+
+	func add_event(ev: Dictionary) -> void:
 		var t: float = ev["t"]
 		var gap := t - last_t
 		last_t = t
@@ -90,8 +95,8 @@ func _tally(record: DuelRecord) -> Dictionary:
 			far_time += gap
 		else:
 			idle_clock += gap
-			while idle_clock >= idle_period:
-				idle_clock -= idle_period
+			while idle_clock >= period:
+				idle_clock -= period
 				idle_count += 1
 		match ev["type"]:
 			DuelRecord.DISTANCE:
@@ -109,10 +114,31 @@ func _tally(record: DuelRecord) -> Dictionary:
 						blocks += 1
 					DuelTypes.StrikeResult.GRAZE, DuelTypes.StrikeResult.HIT:
 						taken[ev["situation"]] += 1
+		processed += 1
+
+
+func _history(record: DuelRecord) -> SuspicionHistory:
+	const KEY := &"_throw_suspicion_history"
+	var history: SuspicionHistory
+	if record.has_meta(KEY):
+		history = record.get_meta(KEY) as SuspicionHistory
+	if history == null or history.period != idle_period or history.processed > record.events.size():
+		history = SuspicionHistory.new(idle_period)
+		record.set_meta(KEY, history)
+	while history.processed < record.events.size():
+		history.add_event(record.events[history.processed])
+	return history
+
+
+func _tally(record: DuelRecord, with_details := false) -> Dictionary:
+	var history := _history(record)
+	var far_time := history.far_time
+	var idle_clock := history.idle_clock
+	var idle_count := history.idle_count
 
 	# 마지막 이벤트부터 지금(record.elapsed)까지.
-	var tail := maxf(record.elapsed - last_t, 0.0)
-	if distance == DuelTypes.Distance.FAR:
+	var tail := maxf(record.elapsed - history.last_t, 0.0)
+	if history.distance == DuelTypes.Distance.FAR:
 		far_time += tail
 	else:
 		idle_clock += tail
@@ -123,28 +149,34 @@ func _tally(record: DuelRecord) -> Dictionary:
 	var items: Array = []
 	var value := 0
 	var per_situation := [unguarded_suspicion, wrong_guard_suspicion, in_attack_suspicion]
-	for situation in taken.size():
-		var points: int = taken[situation] * per_situation[situation]
+	for situation in history.taken.size():
+		var points: int = history.taken[situation] * per_situation[situation]
 		if points > 0:
-			items.append(["%s 상태로 맞음 %d회" % [DuelTypes.SITUATION_NAMES[situation], taken[situation]], points])
+			if with_details:
+				items.append(["%s 상태로 맞음 %d회" % [DuelTypes.SITUATION_NAMES[situation], history.taken[situation]], points])
 			value += points
 	if idle_count > 0:
-		items.append(["공격 없이 %.0f초를 버팀 %d번" % [idle_period, idle_count], idle_count * idle_suspicion])
+		if with_details:
+			items.append(["공격 없이 %.0f초를 버팀 %d번" % [idle_period, idle_count], idle_count * idle_suspicion])
 		value += idle_count * idle_suspicion
 	var far_points := int(floor(maxf(far_time - far_allowance, 0.0) * far_suspicion_per_second))
 	if far_points > 0:
-		items.append(["멀리에 %.0f초 머묾" % far_time, far_points])
+		if with_details:
+			items.append(["멀리에 %.0f초 머묾" % far_time, far_points])
 		value += far_points
 
 	var pending := 0
 	if record.elapsed < min_duration:
-		items.append(["%.0f초도 안 되어 짐" % min_duration, early_loss_suspicion])
+		if with_details:
+			items.append(["%.0f초도 안 되어 짐" % min_duration, early_loss_suspicion])
 		pending += early_loss_suspicion
-	if blocks < min_blocks:
-		items.append(["막아낸 횟수 %d회 (%d회 미만)" % [blocks, min_blocks], few_blocks_suspicion])
+	if history.blocks < min_blocks:
+		if with_details:
+			items.append(["막아낸 횟수 %d회 (%d회 미만)" % [history.blocks, min_blocks], few_blocks_suspicion])
 		pending += few_blocks_suspicion
-	if touches < min_touches:
-		items.append(["상대에게 닿은 횟수 %d회 (%d회 미만)" % [touches, min_touches], few_touches_suspicion])
+	if history.touches < min_touches:
+		if with_details:
+			items.append(["상대에게 닿은 횟수 %d회 (%d회 미만)" % [history.touches, min_touches], few_touches_suspicion])
 		pending += few_touches_suspicion
 	return {"value": value, "pending": pending, "items": items}
 

@@ -517,6 +517,18 @@ func t18_throw() -> String:
 	var c := _duel(_h.call("_make_opp", "cut", false, 1), _cfg_counter(AIM_MID_THRUST, {"finisher": AIM_MID_THRUST}), _one(cond))
 	_expect(errs, c.end_reason == DT.EndReason.CONDITION, "[18c] 상대 유효타로 끝나지 않음")
 	_expect(errs, cond.evaluate(c.record) == 0, "[18c] 점수 %d (기대 0)" % cond.evaluate(c.record))
+	# 사건 없이 흐른 시간은 여러 번 그려도 한 번만 센다. 다음 사건이 오면 그 시각부터 이어 센다.
+	var record := DuelRecord.new()
+	record.add({"type": DuelRecord.DISTANCE, "t": 0.0, "distance": DT.Distance.ENGAGE})
+	record.elapsed = 6.0
+	for i in 2:
+		_expect(errs, cond.live_meter(record)["value"] == 15, "[18d] 같은 시각의 게이지가 달라짐")
+	record.add({"type": DuelRecord.GUARD_START, "t": 7.0})
+	record.elapsed = 12.0
+	_expect(errs, cond.live_meter(record)["value"] == 30, "[18d] 사건 사이의 시간이 중복되거나 빠짐")
+	cond.idle_period = 4.0
+	_expect(errs, cond.live_meter(record)["value"] == 45, "[18d] 새 의심 주기로 이전 사건을 다시 셈하지 않음")
+	_expect(errs, cond.live_meter(DuelRecord.new())["value"] == 0, "[18d] 새 판에 의심이 남음")
 	return _result(errs)
 
 

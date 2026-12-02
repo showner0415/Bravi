@@ -57,7 +57,9 @@ func stagger_hint(record: DuelRecord) -> String:
 ## 막힘·받아넘김만 센다. 멀리의 헛침과 내가 맞은 것, 밀린 것은 세지 않는다(결정 768).
 func counted_blocks(record: DuelRecord) -> int:
 	var count := 0
-	for ev in record.of_type(DuelRecord.STRIKE):
+	for ev in record.events:
+		if ev["type"] != DuelRecord.STRIKE:
+			continue
 		if ev["result"] == DuelTypes.StrikeResult.BLOCKED or ev["result"] == DuelTypes.StrikeResult.PARRIED:
 			count += 1
 	return count
@@ -79,7 +81,9 @@ func early_touches(record: DuelRecord) -> int:
 ## N번째 받아냄의 시각. 못 채웠으면 -1.
 func reach_time(record: DuelRecord) -> float:
 	var blocks := 0
-	for ev in record.of_type(DuelRecord.STRIKE):
+	for ev in record.events:
+		if ev["type"] != DuelRecord.STRIKE:
+			continue
 		if ev["result"] == DuelTypes.StrikeResult.BLOCKED or ev["result"] == DuelTypes.StrikeResult.PARRIED:
 			blocks += 1
 			if blocks >= blocks_needed:
@@ -88,7 +92,7 @@ func reach_time(record: DuelRecord) -> float:
 
 
 func _won(record: DuelRecord) -> bool:
-	for ev in record.of_type(DuelRecord.ATTACK):
-		if ev["result"] == DuelTypes.AttackResult.HIT:
+	for ev in record.events:
+		if ev["type"] == DuelRecord.ATTACK and ev["result"] == DuelTypes.AttackResult.HIT:
 			return true
 	return false

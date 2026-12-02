@@ -1,0 +1,210 @@
+body bartolo: torso 257x369 px joint (127, 360) ups (0.5935, 0.5935) -> box centre (0.9, -104.2) units; legs 287x338 px joint (142, 11) ups (0.5935, 0.5935) -> (0.9, 93.8); neck -200
+body bartolo: head 225x255 px joint (112, 223) ups (0.5442, 0.5442) -> box centre (0.3, -252.0) units
+contact,bartolo,far,0,head,640.1,267.8,1,1,27.8,255,0,paint,PASS
+contact,bartolo,engage,0,head,640.2,232.2,0,0,7.8,255,0,paint,PASS
+contact,bartolo,close,0,head,640.3,199.2,0,0,40.8,255,0,paint,PASS
+contact,bartolo,far,0,torso,640.5,349.1,1,1,109.1,255,0,paint,PASS
+contact,bartolo,engage,0,torso,640.8,357.9,1,1,117.9,255,0,paint,PASS
+contact,bartolo,close,0,torso,641.0,361.8,1,1,118.2,255,0,paint,PASS
+contact,bartolo,far,0,legs,640.5,458.0,1,1,22.0,0,0,gap,PASS gap -22.0..22.0 units
+contact,bartolo,engage,0,legs,640.8,526.1,2,2,46.1,0,0,gap,PASS gap -22.0..22.0 units
+contact,bartolo,close,0,legs,641.0,579.6,2,2,99.6,0,0,gap,PASS gap -22.0..22.0 units
+contact,bartolo,far,-4,head,630.5,268.1,1,1,28.1,255,0,paint,PASS
+contact,bartolo,engage,-4,head,625.3,232.7,0,0,7.3,255,0,paint,PASS
+contact,bartolo,close,-4,head,621.0,199.9,0,0,40.1,255,0,paint,PASS
+contact,bartolo,far,-4,torso,636.5,349.2,1,1,109.2,255,0,paint,PASS
+contact,bartolo,engage,-4,torso,634.6,358.0,1,1,118.0,255,0,paint,PASS
+contact,bartolo,close,-4,torso,633.0,362.0,1,1,118.0,255,0,paint,PASS
+contact,bartolo,far,-4,legs,640.5,458.0,1,1,22.0,0,0,gap,PASS gap -22.0..22.0 units
+contact,bartolo,engage,-4,legs,640.8,526.1,2,2,46.1,0,0,gap,PASS gap -22.0..22.0 units
+contact,bartolo,close,-4,legs,641.0,579.6,2,2,99.6,0,0,gap,PASS gap -22.0..22.0 units
+body bruno: torso 284x321 px joint (141.5, 309) ups (0.7042, 0.7042) -> box centre (0.4, -104.6) units; legs 239x294 px joint (119, 12) ups (0.7042, 0.7042) -> (0.4, 95.1); neck -200
+body bruno: head 201x206 px joint (100, 178) ups (0.7042, 0.7042) -> box centre (0.4, -252.8) units
+contact,bruno,far,0,head,640.2,267.4,1,1,27.4,255,0,paint,PASS
+contact,bruno,engage,0,head,640.3,231.5,0,0,8.5,255,0,paint,PASS
+contact,bruno,close,0,head,640.4,198.3,0,0,41.7,255,0,paint,PASS
+contact,bruno,far,0,torso,640.2,348.9,1,1,108.9,255,0,paint,PASS
+contact,bruno,engage,0,torso,640.3,357.5,1,1,117.5,255,0,paint,PASS
+contact,bruno,close,0,torso,640.4,361.4,1,1,118.6,255,0,paint,PASS
+contact,bruno,far,0,legs,640.2,458.7,1,1,21.3,0,0,gap,PASS gap -23.0..23.0 units
+contact,bruno,engage,0,legs,640.3,527.2,2,2,47.2,0,0,gap,PASS gap -23.0..23.0 units
+contact,bruno,close,0,legs,640.4,581.0,2,2,101.0,0,0,gap,PASS gap -23.0..23.0 units
+contact,bruno,far,-4,head,630.5,267.7,1,1,27.7,255,0,paint,PASS
+contact,bruno,engage,-4,head,625.3,232.0,0,0,8.0,255,0,paint,PASS
+contact,bruno,close,-4,head,621.0,199.0,0,0,41.0,255,0,paint,PASS
+contact,bruno,far,-4,torso,636.2,349.0,1,1,109.0,255,0,paint,PASS
+contact,bruno,engage,-4,torso,634.1,357.7,1,1,117.7,255,0,paint,PASS
+contact,bruno,close,-4,torso,632.4,361.6,1,1,118.4,255,0,paint,PASS
+contact,bruno,far,-4,legs,640.2,458.7,1,1,21.3,0,0,gap,PASS gap -23.0..23.0 units
+contact,bruno,engage,-4,legs,640.3,527.2,2,2,47.2,0,0,gap,PASS gap -23.0..23.0 units
+contact,bruno,close,-4,legs,640.4,581.0,2,2,101.0,0,0,gap,PASS gap -23.0..23.0 units
+body lorenzo: torso 206x367 px joint (102.5, 355) ups (0.6061, 0.6061) -> box centre (0.3, -103.9) units; legs 239x331 px joint (119, 12) ups (0.6061, 0.6061) -> (0.3, 93.0); neck -200
+body lorenzo: head 235x265 px joint (117, 237) ups (0.6061, 0.6061) -> box centre (0.3, -263.3) units
+contact,lorenzo,far,0,head,640.2,261.6,1,1,21.6,255,0,paint,PASS
+contact,lorenzo,engage,0,head,640.3,222.6,0,0,17.4,255,0,paint,PASS
+contact,lorenzo,close,0,head,640.3,186.7,0,0,53.3,255,0,paint,PASS
+contact,lorenzo,far,0,torso,640.2,349.2,1,1,109.2,255,0,paint,PASS
+contact,lorenzo,engage,0,torso,640.3,358.0,1,1,118.0,255,0,paint,PASS
+contact,lorenzo,close,0,torso,640.3,362.1,1,1,117.9,255,0,paint,PASS
+contact,lorenzo,far,0,legs,640.2,457.6,1,1,22.4,0,0,gap,PASS gap -16.5..18.5 units
+contact,lorenzo,engage,0,legs,640.3,525.5,2,2,45.5,0,0,gap,PASS gap -16.5..18.5 units
+contact,lorenzo,close,0,legs,640.3,578.7,2,2,98.7,0,0,gap,PASS gap -16.5..18.5 units
+contact,lorenzo,far,-4,head,630.1,261.9,1,1,21.9,255,0,paint,PASS
+contact,lorenzo,engage,-4,head,624.6,223.1,0,0,16.9,255,0,paint,PASS
+contact,lorenzo,close,-4,head,620.1,187.4,0,0,52.6,255,0,paint,PASS
+contact,lorenzo,far,-4,torso,636.2,349.4,1,1,109.4,255,0,paint,PASS
+contact,lorenzo,engage,-4,torso,634.1,358.2,1,1,118.2,255,0,paint,PASS
+contact,lorenzo,close,-4,torso,632.4,362.3,1,1,117.7,255,0,paint,PASS
+contact,lorenzo,far,-4,legs,640.2,457.6,1,1,22.4,0,0,gap,PASS gap -16.5..18.5 units
+contact,lorenzo,engage,-4,legs,640.3,525.5,2,2,45.5,0,0,gap,PASS gap -16.5..18.5 units
+contact,lorenzo,close,-4,legs,640.3,578.7,2,2,98.7,0,0,gap,PASS gap -16.5..18.5 units
+body serafina: torso 224x455 px joint (76.5, 423.5) ups (0.5723, 0.5723) -> box centre (20.3, -112.2) units; legs 146x402 px joint (72.5, 18) ups (0.6049, 0.5723) -> (0.3, 104.7); neck -212
+body serafina: head 189x254 px joint (94, 238.4) ups (0.5723, 0.5723) -> box centre (0.3, -275.8) units
+contact,serafina,far,0,head,640.2,254.7,1,1,14.7,255,0,paint,PASS
+contact,serafina,engage,0,head,640.2,212.0,0,0,28.0,255,0,paint,PASS
+contact,serafina,close,0,head,640.3,173.1,0,0,66.9,255,0,paint,PASS
+contact,serafina,far,0,torso,651.2,344.7,1,1,104.7,255,0,paint,PASS
+contact,serafina,engage,0,torso,657.3,351.1,1,1,111.1,255,0,paint,PASS
+contact,serafina,close,0,torso,662.3,353.0,1,1,113.0,255,0,paint,PASS
+contact,serafina,far,0,legs,640.2,464.0,1,1,16.0,255,0,paint,PASS
+contact,serafina,engage,0,legs,640.3,535.4,2,2,55.4,255,0,paint,PASS
+contact,serafina,close,0,legs,640.3,591.6,2,2,111.6,255,0,paint,PASS
+contact,serafina,far,-4,head,629.6,255.1,1,1,15.1,255,0,paint,PASS
+contact,serafina,engage,-4,head,623.9,212.6,0,0,27.4,255,0,paint,PASS
+contact,serafina,close,-4,head,619.2,173.8,0,0,66.2,255,0,paint,PASS
+contact,serafina,far,-4,torso,646.8,344.1,1,1,104.1,255,0,paint,PASS
+contact,serafina,engage,-4,torso,650.6,350.1,1,1,110.1,255,0,paint,PASS
+contact,serafina,close,-4,torso,653.7,351.8,1,1,111.8,255,0,paint,PASS
+contact,serafina,far,-4,legs,640.2,464.0,1,1,16.0,255,0,paint,PASS
+contact,serafina,engage,-4,legs,640.3,535.4,2,2,55.4,255,0,paint,PASS
+contact,serafina,close,-4,legs,640.3,591.6,2,2,111.6,255,0,paint,PASS
+body agostino: torso 334x403 px joint (154, 347.1) ups (0.6902, 0.6902) -> box centre (9.0, -100.5) units; legs 281x404 px joint (133.5, 106.5) ups (0.6212, 0.6384) -> (4.3, 61.0); neck -200
+body agostino: head 276x262 px joint (137.5, 159.3) ups (0.6902, 0.6902) -> box centre (0.3, -219.5) units
+contact,agostino,far,0,head,640.2,285.7,1,1,45.7,255,0,paint,PASS
+contact,agostino,engage,0,head,640.3,259.8,1,0,19.8,255,0,paint,FAIL
+contact,agostino,close,0,head,640.4,234.9,0,0,5.1,255,0,paint,FAIL
+contact,agostino,far,0,torso,644.9,351.1,1,1,111.1,255,0,paint,PASS
+contact,agostino,engage,0,torso,647.6,361.0,1,1,119.0,255,0,paint,PASS
+contact,agostino,close,0,torso,649.9,365.9,1,1,114.1,255,0,paint,PASS
+contact,agostino,far,0,legs,642.4,439.9,1,1,40.1,0,0,gap,PASS gap -29.5..30.5 units
+contact,agostino,engage,0,legs,643.7,498.2,2,2,18.2,0,0,gap,PASS gap -29.5..30.5 units
+contact,agostino,close,0,legs,644.8,543.5,2,2,63.5,0,0,gap,PASS gap -29.5..30.5 units
+contact,agostino,far,-4,head,631.8,285.9,1,1,45.9,255,0,paint,PASS
+contact,agostino,engage,-4,head,627.3,260.2,1,0,20.2,255,0,paint,FAIL
+contact,agostino,close,-4,head,623.5,235.5,0,0,4.5,255,0,paint,FAIL
+contact,agostino,far,-4,torso,641.1,350.9,1,1,110.9,255,0,paint,PASS
+contact,agostino,engage,-4,torso,641.6,360.7,1,1,119.3,255,0,paint,PASS
+contact,agostino,close,-4,torso,642.1,365.4,1,1,114.6,255,0,paint,PASS
+contact,agostino,far,-4,legs,642.4,439.9,1,1,40.1,0,0,gap,PASS gap -29.5..30.5 units
+contact,agostino,engage,-4,legs,643.7,498.2,2,2,18.2,0,0,gap,PASS gap -29.5..30.5 units
+contact,agostino,close,-4,legs,644.8,543.5,2,2,63.5,0,0,gap,PASS gap -29.5..30.5 units
+body beatrice: torso 246x441 px joint (84.5, 284.5) ups (0.6906, 0.8125) -> box centre (26.6, -52.0) units; legs 417x431 px joint (208, 35.5) ups (0.4997, 0.5224) -> (0.2, 94.0); neck -206
+body beatrice: head 292x244 px joint (142.5, 223.8) ups (0.6061, 0.6061) -> box centre (2.1, -267.7) units
+contact,beatrice,far,0,head,641.2,259.2,1,1,19.2,255,0,paint,PASS
+contact,beatrice,engage,0,head,641.8,218.9,0,0,21.1,255,0,paint,PASS
+contact,beatrice,close,0,head,642.3,181.9,0,0,58.1,255,0,paint,PASS
+contact,beatrice,far,0,torso,654.6,377.8,1,1,102.2,255,0,paint,PASS
+contact,beatrice,engage,0,torso,662.6,402.2,1,1,77.8,255,0,paint,PASS
+contact,beatrice,close,0,torso,669.2,419.2,1,1,60.8,255,0,paint,PASS
+contact,beatrice,far,0,legs,640.1,458.1,1,1,21.9,255,0,paint,PASS
+contact,beatrice,engage,0,legs,640.2,526.3,2,2,46.3,255,0,paint,PASS
+contact,beatrice,close,0,legs,640.3,579.8,2,2,99.8,255,0,paint,PASS
+contact,beatrice,far,-4,head,630.9,259.4,1,1,19.4,255,0,paint,PASS
+contact,beatrice,engage,-4,head,625.9,219.3,0,0,20.7,255,0,paint,PASS
+contact,beatrice,close,-4,head,621.8,182.5,0,0,57.5,255,0,paint,PASS
+contact,beatrice,far,-4,torso,652.6,376.8,1,1,103.2,255,0,paint,PASS
+contact,beatrice,engage,-4,torso,659.5,400.7,1,1,79.3,255,0,paint,PASS
+contact,beatrice,close,-4,torso,665.2,417.3,1,1,62.7,255,0,paint,PASS
+contact,beatrice,far,-4,legs,640.1,458.1,1,1,21.9,255,0,paint,PASS
+contact,beatrice,engage,-4,legs,640.2,526.3,2,2,46.3,255,0,paint,PASS
+contact,beatrice,close,-4,legs,640.3,579.8,2,2,99.8,255,0,paint,PASS
+body guglielmo: torso 413x492 px joint (173, 435) ups (0.4903, 0.4903) -> box centre (16.4, -92.7) units; legs 161x393 px joint (80.5, 27.65) ups (0.5638, 0.5638) -> (0.0, 95.2); neck -200
+body guglielmo: head 236x214 px joint (118, 225.1) ups (0.5673, 0.5673) -> box centre (0.0, -267.0) units
+contact,guglielmo,far,0,head,640.0,259.6,1,1,19.6,255,0,paint,PASS
+contact,guglielmo,engage,0,head,640.0,219.5,0,0,20.5,255,0,paint,PASS
+contact,guglielmo,close,0,head,640.0,182.7,0,0,57.3,255,0,paint,PASS
+contact,guglielmo,far,0,torso,649.0,355.4,1,1,115.4,255,0,paint,PASS
+contact,guglielmo,engage,0,torso,654.0,367.6,1,1,112.4,255,0,paint,PASS
+contact,guglielmo,close,0,torso,658.1,374.5,1,1,105.5,255,0,paint,PASS
+contact,guglielmo,far,0,legs,640.0,458.8,1,1,21.2,255,0,paint,PASS
+contact,guglielmo,engage,0,legs,640.0,527.3,2,2,47.3,255,0,paint,PASS
+contact,guglielmo,close,0,legs,640.0,581.1,2,2,101.1,255,0,paint,PASS
+contact,guglielmo,far,-4,head,629.8,259.9,1,1,19.9,255,0,paint,PASS
+contact,guglielmo,engage,-4,head,624.2,220.0,0,0,20.0,255,0,paint,PASS
+contact,guglielmo,close,-4,head,619.5,183.4,0,0,56.6,255,0,paint,PASS
+contact,guglielmo,far,-4,torso,645.5,354.9,1,1,114.9,255,0,paint,PASS
+contact,guglielmo,engage,-4,torso,648.4,366.9,1,1,113.1,255,0,paint,PASS
+contact,guglielmo,close,-4,torso,650.9,373.5,1,1,106.5,255,0,paint,PASS
+contact,guglielmo,far,-4,legs,640.0,458.8,1,1,21.2,255,0,paint,PASS
+contact,guglielmo,engage,-4,legs,640.0,527.3,2,2,47.3,255,0,paint,PASS
+contact,guglielmo,close,-4,legs,640.0,581.1,2,2,101.1,255,0,paint,PASS
+body cornelia: torso 353x551 px joint (151, 395.8) ups (0.5473, 0.5473) -> box centre (14.0, -65.8) units; legs 189x306 px joint (94, 26.7) ups (0.6951, 0.6951) -> (0.3, 87.8); neck -196
+body cornelia: head 226x223 px joint (111.9, 230.96) ups (0.5473, 0.5473) -> box centre (0.6, -261.4) units
+contact,cornelia,far,0,head,640.3,262.6,1,1,22.6,255,0,paint,PASS
+contact,cornelia,engage,0,head,640.5,224.2,0,0,15.8,255,0,paint,PASS
+contact,cornelia,close,0,head,640.7,188.9,0,0,51.1,255,0,paint,PASS
+contact,cornelia,far,0,torso,647.7,370.2,1,1,109.8,255,0,paint,PASS
+contact,cornelia,engage,0,torso,651.9,390.4,1,1,89.6,255,0,paint,PASS
+contact,cornelia,close,0,torso,655.4,404.0,1,1,76.0,255,0,paint,PASS
+contact,cornelia,far,0,legs,640.2,454.7,1,1,25.3,0,0,gap,PASS gap -5.0..5.0 units
+contact,cornelia,engage,0,legs,640.3,521.0,2,2,41.0,0,0,gap,PASS gap -5.0..5.0 units
+contact,cornelia,close,0,legs,640.4,573.0,2,2,93.0,0,0,gap,PASS gap -5.0..5.0 units
+contact,cornelia,far,-4,head,630.3,263.0,1,1,23.0,255,0,paint,PASS
+contact,cornelia,engage,-4,head,625.0,224.7,0,0,15.3,255,0,paint,PASS
+contact,cornelia,close,-4,head,620.6,189.5,0,0,50.5,255,0,paint,PASS
+contact,cornelia,far,-4,torso,645.1,369.7,1,1,110.3,255,0,paint,PASS
+contact,cornelia,engage,-4,torso,647.9,389.7,1,1,90.3,255,0,paint,PASS
+contact,cornelia,close,-4,torso,650.3,403.1,1,1,76.9,255,0,paint,PASS
+contact,cornelia,far,-4,legs,640.2,454.7,1,1,25.3,0,0,gap,PASS gap -5.0..5.0 units
+contact,cornelia,engage,-4,legs,640.3,521.0,2,2,41.0,0,0,gap,PASS gap -5.0..5.0 units
+contact,cornelia,close,-4,legs,640.4,573.0,2,2,93.0,0,0,gap,PASS gap -5.0..5.0 units
+body bastiano: torso 233x553 px joint (102, 355.59) ups (0.6597, 0.6597) -> box centre (9.6, -52.2) units; legs 168x429 px joint (83.5, 35.38) ups (0.5466, 0.5466) -> (0.3, 97.9); neck -208
+body bastiano: head 164x185 px joint (81.5, 189.9) ups (0.6597, 0.6597) -> box centre (0.3, -272.3) units
+contact,bastiano,far,0,head,640.2,256.7,1,1,16.7,255,0,paint,PASS
+contact,bastiano,engage,0,head,640.3,215.0,0,0,25.0,255,0,paint,PASS
+contact,bastiano,close,0,head,640.4,176.9,0,0,63.1,255,0,paint,PASS
+contact,bastiano,far,0,torso,645.3,377.7,1,1,102.3,255,0,paint,PASS
+contact,bastiano,engage,0,torso,648.1,402.1,1,1,77.9,255,0,paint,PASS
+contact,bastiano,close,0,torso,650.5,419.0,1,1,61.0,255,0,paint,PASS
+contact,bastiano,far,0,legs,640.2,460.2,1,1,19.8,255,0,paint,PASS
+contact,bastiano,engage,0,legs,640.2,529.6,2,2,49.6,255,0,paint,PASS
+contact,bastiano,close,0,legs,640.3,584.1,2,2,104.1,255,0,paint,PASS
+contact,bastiano,far,-4,head,629.7,257.0,1,1,17.0,255,0,paint,PASS
+contact,bastiano,engage,-4,head,624.1,215.5,0,0,24.5,255,0,paint,PASS
+contact,bastiano,close,-4,head,619.5,177.6,0,0,62.4,255,0,paint,PASS
+contact,bastiano,far,-4,torso,643.2,377.4,1,1,102.6,255,0,paint,PASS
+contact,bastiano,engage,-4,torso,645.0,401.6,1,1,78.4,255,0,paint,PASS
+contact,bastiano,close,-4,torso,646.5,418.4,1,1,61.6,255,0,paint,PASS
+contact,bastiano,far,-4,legs,640.2,460.2,1,1,19.8,255,0,paint,PASS
+contact,bastiano,engage,-4,legs,640.2,529.6,2,2,49.6,255,0,paint,PASS
+contact,bastiano,close,-4,legs,640.3,584.1,2,2,104.1,255,0,paint,PASS
+body boar: torso 464x647 px joint (232, 563.9) ups (0.62403, 0.62403) -> box centre (0.0, -150.0) units; legs 300x177 px joint (150, -24.1) ups (0.62147, 0.62147) -> (0.0, 70.0); neck -330
+body boar: head 262x277 px joint (131, 44) ups (0.625, 0.625) -> box centre (0.0, -270.9) units
+contact,boar,far,0,head,640.0,257.4,1,1,17.4,255,0,paint,PASS
+contact,boar,engage,0,head,640.0,216.1,0,0,23.9,255,0,paint,PASS
+contact,boar,close,0,head,640.0,178.4,0,0,61.6,255,0,paint,PASS
+contact,boar,far,0,torso,640.0,323.9,1,1,83.9,255,0,paint,PASS
+contact,boar,engage,0,torso,640.0,318.9,1,1,78.9,255,0,paint,PASS
+contact,boar,close,0,torso,640.0,311.4,1,1,71.4,255,0,paint,PASS
+contact,boar,far,0,legs,640.0,444.9,1,1,35.1,0,0,gap,PASS gap -48.0..45.0 units
+contact,boar,engage,0,legs,640.0,505.9,2,2,25.9,0,0,gap,PASS gap -48.0..45.0 units
+contact,boar,close,0,legs,640.0,553.4,2,2,73.4,0,0,gap,PASS gap -48.0..45.0 units
+contact,boar,far,-4,head,629.6,257.7,1,1,17.7,255,0,paint,PASS
+contact,boar,engage,-4,head,623.9,216.7,0,0,23.3,255,0,paint,PASS
+contact,boar,close,-4,head,619.2,179.1,0,0,60.9,255,0,paint,PASS
+contact,boar,far,-4,torso,634.2,324.1,1,1,84.1,255,0,paint,PASS
+contact,boar,engage,-4,torso,631.1,319.2,1,1,79.2,255,0,paint,PASS
+contact,boar,close,-4,torso,628.5,311.8,1,1,71.8,255,0,paint,PASS
+contact,boar,far,-4,legs,640.0,444.9,1,1,35.1,0,0,gap,PASS gap -48.0..45.0 units
+contact,boar,engage,-4,legs,640.0,505.9,2,2,25.9,0,0,gap,PASS gap -48.0..45.0 units
+contact,boar,close,-4,legs,640.0,553.4,2,2,73.4,0,0,gap,PASS gap -48.0..45.0 units
+rows bartolo: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows bruno: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows lorenzo: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows serafina: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows agostino: head [1,1,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : DIFFERENT; all checks FAIL
+rows beatrice: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows guglielmo: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows cornelia: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows bastiano: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS
+rows boar: head [1,0,0] torso [1,1,1] legs [1,2,2] (BAR_ROWS head [1,0,0] torso [1,1,1] legs [1,2,2]) : SAME; all checks PASS

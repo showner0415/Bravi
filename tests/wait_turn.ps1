@@ -32,8 +32,8 @@ $queue = 'C:\godot\.bravi-test-queue'
 New-Item -ItemType Directory -Force -Path $queue | Out-Null
 
 function Get-TestProcs {
-	@(Get-CimInstance Win32_Process | Where-Object {
-		$_.Name -match 'odot' -and $_.CommandLine -and $_.CommandLine -match 'res://tests/'
+	@(Get-CimInstance Win32_Process -Filter "Name LIKE '%odot%'" -Property ProcessId,CommandLine | Where-Object {
+		$_.CommandLine -match 'res://tests/'
 	})
 }
 
