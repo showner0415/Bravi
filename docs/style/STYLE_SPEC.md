@@ -82,10 +82,12 @@
   | 억울함 | 안쪽 끝이 들린 곧은 막대 둘, 한쪽이 조금 더 낮다(비대칭) | 점 | 따지며 말하는 중에 넓게 열린 입, 입꼬리가 내려간 아래가 넓은 둥근 사다리꼴(안은 선 색, 이는 보이지 않는다) |
   | 하소연 | 높이 든 곧은 막대 둘, 안쪽 끝만 조금 들림 | 점 | 입꼬리가 내려간 작은 둥근 입을 조금 엶(안은 선 색, 이는 보이지 않는다) |
   | 응시 | 눈에 바짝 붙여 낮게 깐 곧은 막대 둘, 안쪽 끝만 조금 내려옴(기울기 12° 이하 — 화남보다 얕다) | 짧은 곧은 아래 눈꺼풀 선이 받친 점 | 다문 곧은 선, 한쪽 끝만 아주 조금 오름 |
+  | 놀림 | 이마에 짧은 곧은 막대 둘, 평행하고 같은 쪽으로 기움(약 15°, 한 기울기) | 가면의 아몬드 구멍 안의 점(r 3.2, 보는 쪽 오른쪽을 조금 봄) | 한쪽으로 몰린 작은 열린 세모(위가 평평하고 아래가 뾰족, 선 색으로 채움, 이 없음) |
 
 - 실눈 · 질색 · 억울함은 의뢰인 셋(체칠리아 · 레안드로 · 넬라)의 표정이다(계획 054 결정 869). 실눈은 조는 얼굴이 아니라 고집이라 입 끝을 눌러 내리고, 억울함은 따지는 손님이라 이를 보이지 않는다. 화남(이를 드러낸 네모)은 결투 상대의 표정이라 의뢰인에게 쓰지 않는다.
 - 하소연은 의뢰인 실비오(향신료 상인 — 계획 057 결정 971)의 표정이다. 서러운 장사꾼이지 우스개가 아니라 입을 작게 열고 입꼬리를 내린다. 억울함(넬라)과는 눈썹 안쪽 끝의 들림(넬라의 절반 아래)과 입의 폭(넬라의 0.7배 아래)으로 가른다(판 C0).
 - 응시는 끝판 상대 바스티아노(계획 069b 결정 1785)의 표정이다. 모든 손을 다 아는 사람의 얼굴이지 적의가 아니다. 화남 · 언짢음과는 눈(아래 눈꺼풀 선)과 입(다문 곧은 선, 한쪽 끝이 오름)으로, 자신 있는 미소와는 눈썹(낮게 깐 막대)과 눈으로, 가늠 · 담담함 · 집중과는 눈(눈꺼풀 선이 위가 아니라 아래)과 입으로 가른다 — 표의 모든 줄과 셋 가운데 둘 이상이 다르다(067 결정 1710의 규칙). 견본의 눈썹 기울기는 약 9°다.
+  - 놀림은 열한째 상대 로산나(계획 078b 결정 2138)의 표정이다. 가면의 놀이를 즐기는 도박꾼의 짓궂음이지 비웃음이 아니다. 눈이 점인 줄과는 눈썹(같은 쪽으로 기운 평행 막대)과 입(한쪽으로 몰린 열린 세모)으로, 나머지 줄과는 눈과 눈썹으로 갈려 표의 모든 줄과 셋 가운데 둘 이상이 다르다. 당황 · 어지러움은 표의 줄 그대로이되 가면 구멍이 아몬드라 당황의 흰자 원은 r 5.5가 아니라 **r 4.6**(점 r 2.6)이다(판 S0 고침 3 — r 5.5는 구멍의 살빛 테를 깼다).
 - 홍조, 땀방울, 눈물, 눈 하이라이트, 속눈썹, 입술 색, 볼의 빗금은 없다.
 
 ## 무대
@@ -164,6 +166,9 @@
 | `--sc-knob` | `#8A6440` | S54 V54 | 0.41 | 칼집이 걸린 나무 못(계획 067) |
 | `--ba-cloak` / `-sh` | `#B394A4` / `#977888` | S17 V70 / S21 V59 | 0.61 / 0.50 | 바스티아노 망토 · 의뢰의 모자(계획 069b. 걸쇠 · 단추는 `--co-brass`, 관자놀이 띠 · 깃털은 `--parch-1`) |
 | `--ba-coat` / `-sh` | `#C7AFBB` / `#AB93A0` | S12 V78 / S14 V67 | 0.71 / 0.60 | 바스티아노 저고리 · 소매 · 바지, 의뢰의 모자 띠는 `-sh`(계획 069b) |
+| `--ro-wine` / `-sh` | `#8A6670` / `#74535C` | S26 V54 / S29 V45 | 0.43 / 0.36 | 로산나 망토 · 조끼의 짙은 마름모 · 소매 · 바지, 의뢰의 모자(계획 078b. 밝은 마름모 · 깃털은 `--parch-1` / `-2`, 가면 테두리 · 모자 가장자리는 `--co-brass`, 가면은 `--ink-soft`) |
+| `--ro-glove` | `#E2DCCF` (그림자 `#C8C0B0`) | S8 V89 / S12 V78 | 0.86 / 0.76 | 로산나 긴 장갑 — `--le-wig` / `-sh`와 같은 값(계획 078b) |
+| `--ro-boot` / `-sh` | `#8A6E54` / `#735A44` | S39 V54 / S39 V45 | 0.45 / 0.37 | 로산나 장화(계획 078b) |
 | `--st-shade` | `#3A3027` | S33 V23 | 0.19 | 무대 가운데 그늘 |
 | `--st-sky` | `#3E4A55` | S27 V33 | 0.28 | 밤하늘 |
 | `--st-ground` | `#4E4336` | S31 V31 | 0.27 | 땅 |
@@ -1792,6 +1797,25 @@ Style (make a new, original illustration in the style of the attached reference 
 - 소매의 색(줄 전체 — 저고리의 B): `- Every sleeve is the plain doublet sleeve of this character, down to the wrist, filled with pale greyish mulberry C7AFBB with shadow AB93A0, the same as the arm in the first referenced image. The sleeve ends in a plain hem of the same color at the wrist, with no cuff of another color and no bare forearm.`
 - 색 첫째 줄: 파츠 시트 P1a의 색 첫째 줄 그대로.
 - 판정의 기준(계획 069b 판 S3): 053b와 같다 — A-1a · A-1b · A-2 · A-3(소매가 파츠 시트의 소매 B와 채널 차 12 안, 다른 색 커프 · 맨살 팔뚝 없음) · A-4(소매는 자기 파츠 시트의 팔 폭의 0.85~1.15, 주먹은 바르톨로 주먹 폭의 0.85~1.15, 선 3.6~7.8이 함께 넘는 `K`) · 재조립의 다름 0 · A-5.
+
+# 계획 078b의 줄 (상대 열한째 로산나 — 가면 놀이의 제 몸. 결정 2136~2143)
+
+영어, ASCII만, 큰따옴표 없이(결정 187). 게임 · 작가 이름 없음(064 결정 1557). 판 S0(그림 생성 없음, 견본 `samples/078b-eleventh-opponent.html`, 고침 3)에서 몸의 값을 굳혔다(`%TEMP%\bravi-style\078b\work1.md`): 목의 자리 −206, 머리 그림 111.5, 모자 없는 꼭대기 317.4, 눈의 줄 267.5, 모자의 원점 (0, −104)(목에서), 모자 쓴 꼭대기 341.3, 발끝 210.4, 키 527.8, 망토 윗선 목 아래 13.5 · 어깨 모서리 x ±73 · 아랫변 x ±88 · 끝단 골반 위 105(팔꿈치 높이), 조끼 큰 마름모 셋(가운데 하나 + 양옆 반쪽), 다리 윗선 골반 위 17.7. 고른 가면 **M′**(`--ink-soft` `#6B5440` — 선 색 M은 자 ⑤ⓒ 머리 칠 몫 0.43으로 걸려 버렸다), 고른 D는 `#8A6670`(D′ 안 씀). 색: 팔레트의 `--ro-wine` / `--ro-glove` / `--ro-boot`, 밝은 마름모 · 깃털은 `--parch-1` / `-2`, 가면 테두리 · 모자 가장자리는 `--co-brass`.
+
+넣는 그림은 그 견본에서 구운 `generated/in/078b-in-front.png`(전신, 모자 없이)와 화풍의 참고 `basis/bartolo-front.png`(F1a — 069b의 꼴, 그의 머리털 · 콧수염 · 옷 · 색 · 모자는 가져오지 않는다), P1a는 받은 전신 `accepted/rosanna-front.png` + `078b-in-parts.png`(덩이 열), A1a는 받은 파츠 시트 `accepted/rosanna-parts.png` + `078b-in-arms-f85.png`(소매 1.00배 · 주먹 0.85배 · 팔꿈치의 소매 · 장갑 경계선)다. 원문은 `prompts/078b-F1a-rosanna-front.txt` · `078b-P1a-rosanna-parts.txt` · `078b-A1a-rosanna-arms.txt`. 여자라 `He` / `His`는 `She` / `Her`로만 바꾼다(041의 줄). 팔 시트는 069b A1b의 말("sport fencing game · fencing salute · sport fencing extension · tip")로 시작한다. 바꾸지 않는 블록(지시 블록 · `Image:` · 화풍 첫째 · 선 · 그림자 · Do not add · 색 둘째 줄 · `Background:`)은 069b의 셋과 글자까지 같다.
+
+바꾸는 줄(본보기는 069b의 셋):
+
+- **가면**: `a wide plain dark half mask shaped like butterfly wings, covering only a band across her face from just below the eyebrows down to the bridge of the nose, its outer tips rising a little above the temples, with two small almond-shaped eye holes and a thin brass edge along its outer outline only (no rim around the eye holes, so it never looks like glasses)` — 눈구멍에 테두리를 두르면 안경으로 읽혔다(S0 고침 3). 가면의 색은 선 색보다 조금 밝은 `6B5440`.
+- **머리채**: `her dark hair is gathered into a tied ponytail at the back of her head, with a small round knot; the ponytail hangs close beside her head on the viewer's right, a soft tapering lock of hair ending above the jaw line` — 막대로 읽히지 않게 묶음의 결로 말한다(S0 판정 남은 눈 지적 ②).
+- **표정 "놀림"**: `a small playful half-smile with one corner of the mouth raised, mouth closed or barely open, no teeth` · `eyebrows both tilted the same way` · `playful and teasing, a friendly gambler's tease, never mocking or angry`(① 웃음이 비웃음 쪽으로 가는 것을 S1 눈 확인이 본다). 파츠 시트의 머리 셋째(어지러움)의 입은 `a loose squiggly line`(`wavy`를 피한다).
+- **조끼**: `three large diamonds across`(가운데 하나 + 양옆 반쪽).
+- **망토**: 파츠 4번에 `The bottom of the cape is at elbow height, about half way between the shoulder and the waist`(045b — 전신이 몸의 비례를 따르지 않을 때를 위해).
+- **소매와 장갑**(F1a Subject · P1a 5 · A1a): 소매 `8A6670` / `74535C`는 팔꿈치까지, 긴 장갑 `E2DCCF` / `C8C0B0`가 팔뚝과 주먹을 덮고 경계는 팔꿈치의 깨끗한 선 하나, 다른 색 커프 없음(A1a: `the sleeve is 8A6670 down to the elbow and the long glove E2DCCF covers the forearm and the fist, one clean edge at the elbow, no cuff of another color`). 칼자루를 가로지르는 손가락 줄은 처음부터 넣는다(053b · 069b의 꼴).
+- **얼굴이 가려지지 않는다**(F1a 구도 넷째 항목): `- Nothing covers the face except the half mask described above. The whole figure is inside the image with a margin. Nothing is cropped.` — 그대로 두면 가면과 부딪힌다(메인, C1 전).
+- 다른 손은 등 뒤다(P-FIG 다섯째 항목 He → She). 깃털 항목은 뺀다(전신은 모자 없이). 파츠 시트의 닫는 항목 `Each part is exactly what its number says …`는 069b 그대로.
+
+그녀의 바꾸는 줄에는 `bent` · `bending` · `purple` · `violet` · `lavender` · `lilac` · `pink` · `magenta` · `plum` · `black` · `navy` · `blue` · `green` · `harlequin` · `jester` · `clown` · `Venice` · `Venetian` · `masquerade` · `ball` · `gown` · `dress` · `skirt` · `corset` · `cleavage` · `lace` · `ruffle` · `frill` · `puff` · `puffy` · `curl` · `curly` · `wavy` · `flowing` · `wind` · `bell` · `ribbon` · `sequin` · `dagger` · `knife` · `armor` · `armour` · `scar` · `blood` · `full mask` · `over her face` · `covering her face`가 없다(바꾸지 않는 블록의 막는 말 `no bend at the elbow` · `no puffy, bulging, wavy or curly shapes` · `No puffy sleeves` · C-FIG2 둘째 줄의 `blue, purple or green`은 그대로 둔다).
 
 # 계획 033b의 블록 (그린 질감: 종이·테두리·버튼. 결정 488~493)
 
