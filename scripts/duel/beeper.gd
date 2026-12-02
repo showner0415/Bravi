@@ -1,9 +1,10 @@
 class_name Beeper
 extends Node
-## 결투 사건마다 소리를 낸다. 소리는 코드로 합성한다(파일 애셋 없음. SoundBank의 조리법을 SoundSynth가 만든다).
+## 결투 사건마다 녹음된 효과음을 낸다. 기본 결투음은 파일이 빠지면 합성음으로 재생한다.
 ## 판정에는 관여하지 않는다. 소리가 되풀이될 때의 변주는 판정의 rng와 따로 가진 난수로 뽑는다(골든이 같다).
 
 const MIX_RATE := 22050
+const SFX_DIR := "res://assets/audio/elevenlabs/"
 ## 겹쳐 울릴 수 있는 음의 수. 휙은 따로 하나를 더 쓴다(판정 tick에 끊으려고).
 const VOICES := 8
 const VARIATION := 0.03
@@ -23,6 +24,7 @@ const HISTORY_MAX := 64
 
 ## 합성은 프로세스에서 한 번만 한다(결투 씬을 수백 번 여는 테스트가 느려지지 않게).
 static var _cache := {}
+static var _recordings := {}
 
 ## 켜 두면 낸 소리를 [열쇠, pitch_scale]로 적어 둔다(테스트용).
 var record := false
@@ -45,7 +47,7 @@ func _ready() -> void:
 	# 살아 있는 창에서는 첫 패리에서 버벅이지 않게 미리 만든다. 헤드리스는 처음 쓸 때 만든다.
 	if DisplayServer.get_name() != "headless":
 		for key: StringName in SoundBank.keys():
-			stream_of(key)
+			_playback_stream(key)
 	for i in VOICES:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
@@ -59,6 +61,28 @@ static func stream_of(key: StringName) -> AudioStreamWAV:
 	if not _cache.has(key):
 		_cache[key] = to_stream(SoundSynth.render(SoundBank.RECIPES[key], MIX_RATE), MIX_RATE)
 	return _cache[key]
+
+
+static func _playback_stream(key: StringName) -> AudioStreamWAV:
+	if not _recordings.has(key):
+		var path := SFX_DIR + String(key) + ".wav"
+		if ResourceLoader.exists(path, "AudioStreamWAV"):
+			_recordings[key] = load(path) as AudioStreamWAV
+		elif SoundBank.has(key):
+			_recordings[key] = stream_of(key)
+	return _recordings.get(key) as AudioStreamWAV
+
+
+## 카운터나 정산 등 결투 밖 화면의 일회성 효과음.
+static func play_on(parent: Node, key: StringName) -> void:
+	var stream := _playback_stream(key)
+	if stream == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	parent.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
 
 
 static func to_stream(samples: PackedFloat32Array, rate: int) -> AudioStreamWAV:
@@ -94,6 +118,8 @@ static func key_of(ev: Dictionary, moment: StringName = &"") -> StringName:
 			return &"step"
 		DuelRecord.SHOVE:
 			return &"shove"
+		DuelRecord.END:
+			return &"duel_timeout" if ev.get("reason") == DuelTypes.EndReason.TIME_UP else &""
 		DuelRecord.STAGGER_START:
 			return &"stagger"
 		DuelRecord.STRIKE:
@@ -142,7 +168,7 @@ static func _attack_key(ev: Dictionary) -> StringName:
 	return &""
 
 
-func on_event(ev: Dictionary, moment: StringName = &"") -> void:
+func on_event(ev: Dictionary, moment: StringName = &"", forbidden_hit := false) -> void:
 	var type: StringName = ev["type"]
 	match type:
 		DuelRecord.TELL_START:
@@ -164,7 +190,7 @@ func on_event(ev: Dictionary, moment: StringName = &"") -> void:
 		DuelRecord.SHOVE:
 			_drop(&"swing")
 			_swing_player.stop()
-	var key := key_of(ev, moment)
+	var key := &"hit_forbidden" if forbidden_hit else key_of(ev, moment)
 	if key != &"":
 		_play(key)
 	if type == DuelRecord.STRIKE:
@@ -268,7 +294,10 @@ func _play(key: StringName) -> void:
 	else:
 		player = _players[_next]
 		_next = (_next + 1) % _players.size()
-	player.stream = stream_of(key)
+	var stream := _playback_stream(key)
+	if stream == null:
+		return
+	player.stream = stream
 	player.pitch_scale = _pitch_of(key)
 	player.play()
 	if record:

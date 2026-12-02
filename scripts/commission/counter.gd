@@ -399,6 +399,7 @@ func _on_haggle() -> void:
 	if day == null or not day.haggle():
 		return
 	_refresh_haggle()
+	Beeper.play_on(self, &"haggle_agreed" if day.haggle_state() == DayState.Haggle.AGREED else &"haggle_refused")
 	# 어떤 버튼에도 포커스를 두지 않는다(카운터의 다른 버튼과 같다).
 	if _haggle_button != null:
 		_haggle_button.release_focus()

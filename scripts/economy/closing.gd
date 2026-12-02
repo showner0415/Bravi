@@ -80,7 +80,11 @@ func _ready() -> void:
 		day = null
 		call_deferred("_return_to_title")
 		return
-	_build(day.closing_summary())
+	var summary := day.closing_summary()
+	_build(summary)
+	var chapter_ended: Dictionary = summary.get("story_ended", {})
+	if str(summary.get("story_opened", "")) != "" or not chapter_ended.is_empty():
+		Beeper.play_on(self, &"chapter_page")
 
 
 ## 열린 직후의 마우스 버튼·키 입력은 삼킨다(앞 화면의 두 번째 누름이 여기 버튼을 누르지 않게).
@@ -427,6 +431,7 @@ static func reputation_ledger_text(p_day: DayState) -> String:
 ## 눌리지 않는 버튼의 신호가 코드로 발사돼도 day가 거절하므로 아무것도 바뀌지 않는다.
 func _buy(upgrade: UpgradeData) -> void:
 	if day != null and day.buy(upgrade):
+		Beeper.play_on(self, &"purchase_coin")
 		_save_now()
 		refresh_shop()
 

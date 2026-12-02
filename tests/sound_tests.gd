@@ -276,9 +276,11 @@ func _check_cache(errs: Array[String]) -> void:
 	_tree.root.add_child(beeper)
 	_made.append(beeper)
 	beeper.play(&"block")
+	var recording := load("res://assets/audio/elevenlabs/block.wav") as AudioStreamWAV
+	_expect(errs, recording != null and recording != a, "녹음된 막기 효과음을 불러오지 못했다")
 	var voiced := false
 	for player: AudioStreamPlayer in beeper.get("_players"):
-		voiced = voiced or player.stream == a
+		voiced = voiced or player.stream == recording
 	_expect(errs, voiced, "play(&\"block\")가 그 자리에서 소리를 내지 않았다")
 	beeper.play(&"없는_열쇠")
 

@@ -477,12 +477,21 @@ func _on_core_event(ev: Dictionary) -> void:
 		var shove := HitFeel.flinch(moment, ev)
 		if shove != Vector2.ZERO:
 			_opponent_view.start_flinch(shove, ev.get("t", core.time))
-	_beeper.on_event(ev, moment)
+	_beeper.on_event(ev, moment, _is_forbidden_hit(ev))
 	if ev["type"] == DuelRecord.END:
 		_show_end_moment(ev)
 
 
 ## 조건이 방금 판정된 내 공격에 낼 글을 받아넘김 자리에 세운다(계획 R04 결정 1461). 조건에 없으면 아무것도 하지 않는다.
+func _is_forbidden_hit(ev: Dictionary) -> bool:
+	if ev["type"] != DuelRecord.ATTACK or ev.get("result") != DuelTypes.AttackResult.HIT:
+		return false
+	for condition in core.conditions:
+		if condition is SparCondition:
+			return true
+	return false
+
+
 func _show_attack_note() -> void:
 	for condition in core.conditions:
 		if condition != null:

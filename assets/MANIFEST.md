@@ -208,7 +208,40 @@ CLAUDE.md 7장의 애셋 목록. 꼴은 `docs/STYLE_BIBLE.md` 14절. 파일 하�
 | `ui/panel_frame.png` | 패널 테두리(잉크만, 알파). 9조각, 조각 화면 24(계획 033b) | 144×144 | final | `docs/style/basis/ui-frame.png`(FR1a, `prompts/033b-FR1a-ui-frame.txt`, thread `01a217f3-d083-7512-a2ea-c803a5df66ba`, 나온 크기 1536×1024). 손질(`cutui.ps1 -Kind frame -OnPaper`): 양피지 위에 그려져 와서 밝기 차로 잉크만 떼어 알파로 | `counter-room` | — |
 | `ui/panel_frame_plain.png` | 작은 판(짧은 변 160 미만)의 테두리. 바깥 선만 있다(글을 가리지 않는다, 판 U2-2) | 144×144 | final | `panel_frame.png`에서 `cutui.ps1 -Plain`으로 만듦(그림 0장) | `counter-room` | — |
 | `ui/button.png` | 제비꼬리 띠 버튼. 9조각, 두 축 늘이기. 상태는 곱하는 색이다(결정 492, 판 U2-4 "쓴다 — 다") | 436×84 | final | `docs/style/basis/ui-button.png`(BT1a, `prompts/033b-BT1a-ui-button.txt`, thread `01a217f4-a325-7633-a4b7-11add9e0c545`, 나온 크기 1536×1024). 손질(`cutui.ps1 -Kind button -Mean 0.697`): `#4F7A9A` 바탕을 지움 | `counter-room` | — |
-| (파일 없음) 소리 전부 | 결투의 소리 스물네 열쇠(막기 · 패리 · 스침 · 유효타 · 내 휘두름 · 상대 타격의 바람 · 걸음 등) — 코드가 합성한다(트랜지언트 · 몸통 · 비조화 울림 · 바람, 22050Hz). 열쇠 표와 조리법은 `scripts/duel/sound_bank.gd`, 계획 H03 결정 939~941 | — | placeholder | 5단계(ElevenLabs)에서 파일로 바뀐다. 들어 보려면 `tests/run_sound_dump.ps1` | — | — |
+| `audio/elevenlabs/block.wav` | 일반 막기. 짧은 강철 충돌 뒤 가벼운 금속 울림. | 90 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/closed.wav` | 막아도 빈틈이 없을 때. 같은 충돌을 낮고 먹먹하게 눌러 끊는다. | 90 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/parry_mid.wav` | 연타 중 패리. 날이 튕기는 밝은 첫음 뒤 짧은 울림. | 220 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/parry.wav` | 반격 기회가 열린 패리. 3번과 같은 첫음에 맑은 울림을 길게 남긴다. | 520 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/hit_forbidden.wav` | 대련에서 금지된 유효타. 기존 hit_dealt를 참고해 접촉의 무게는 살리고 끝의 밝은 울림은 닫는다. | 190 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/payout_coin.wav` | 정산액이 양수일 때 한 번. 나무 카운터에 동전 두세 닢이 차례로 놓인다. | 460 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/draw.wav` | 공격 입력. 손잡이와 날밑이 작게 착 붙는 소리. | 35 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/swing_thrust.wav` | 찌르기. 끝으로 갈수록 또렷해지는 가늘고 곧은 바람. | 110 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/swing_cut.wav` | 베기. 옆으로 넓게 지나가는 바람. | 220 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/whiff.wav` | 헛침. 칼끝을 따라 공기가 빠지며 가볍게 꺼진다. | 140 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/attack_blocked.wav` | 내 공격이 막힘. 칼끝이 상대 칼에 걸리는 짧고 단단한 금속음. | 70 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/graze_dealt.wav` | 내가 낸 스침. 옷감 표면을 긁는 밝고 얇은 마찰. | 70 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/hit_dealt.wav` | 내 유효타. 선명한 접촉 뒤 묵직한 몸통 울림. 5번과 함께 비교한다. | 300 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/opp_swing.wav` | 상대 칼이 가까워지는 바람. 접촉은 다음 소리에 맡긴다. | 120 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/graze_taken.wav` | 내가 받은 스침. 가까운 옷깃에 닿는 낮고 답답한 마찰. | 110 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/hit_taken.wav` | 내 피격. 몸 가까이서 울리는 낮고 무거운 충격. | 220 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/stagger.wav` | 상대 자세 무너짐. 중심이 꺾이는 둔탁한 첫음과 가라앉는 울림. | 380 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/disarm.wav` | 무장 해제. 날을 쳐낸 단 한 번의 충격에서 패리보다 낮은 금속 울림이 길게 이어진다. | 900 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/tell.wav` | 기본 예비 동작. 매번 곧바로 알아들을 짧고 일정한 신호. | 70 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/dive.wav` | 뛰어들기 예비. 기본 예비보다 낮고 길게. | 160 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/charge.wav` | 맞받을 돌진의 예비. 낮아지는 음에 거친 콧김을 섞는다. | 180 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/meet.wav` | 맞받음 성공. 한 번에 멎는 단단한 충격. | 60 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/feint.wav` | 속임 동작. 움직이다 만 듯 짧게 새는 바람. | 40 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/bitten.wav` | 속임에 걸림. 무게가 아래로 떨어지는 낮은 음. | 180 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/spike.wav` | 송곳에 걸림. 짧고 가는 쇳소리. 패리보다 낮게. | 60 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/dodge_open.wav` | 뛰어들기를 피해서 생긴 빈틈. 옆을 스치는 바람 끝에 맑은 울림. | 120 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/step.wav` | 간격 이동. 바닥을 짧게 디디는 낮은 발소리. | 60 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/hop.wav` | 치고 빠지는 상대. 가볍게 차고 나가는 발끝 소리. | 50 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/shove.wav` | 칼이 엉켜 밀려남. 발이 끌리며 무게가 실리는 충격. | 120 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/duel_timeout.wav` | 시간 초과로 결투가 끝날 때. 낮은 나무 타격 한 번. | 160 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/purchase_coin.wav` | 업그레이드 구매 성공. 동전 한 닢이 가죽 주머니에 들어가는 소리. | 320 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/haggle_agreed.wav` | 흥정 수락. 손끝으로 나무를 가볍게 두드리는 또렷한 탁음. | 130 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/haggle_refused.wav` | 흥정 거절. 같은 나무 위에서 손바닥으로 울림을 끊는 낮은 탁음. | 110 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
+| `audio/elevenlabs/chapter_page.wav` | 폐점 장부에서 이야기 장이 열리거나 끝날 때. 마른 종이 한 장을 넘기는 소리. | 540 ms | generated | ElevenLabs SFX v3, 44.1 kHz 모노 PCM | — | — |
 | `art/opponents/boar/torso.png` | Torso — 결투 상대 멧돼지(계획 058c). 갈기 띠와 볏이 든 몸통 | 464×647 | generated | `docs/style/basis/boar-parts.png`(P1a, `prompts/058c-P1a-boar-parts.txt`, Codex `gpt-6.2-sol` · `high`, thread `01a22569-bc57-70f2-9ef7-14b6eaa42d67`, 원본 시트 `058c-P1a-boar-parts.png` sha256 `F0D300AA…`). 덩이로 자름(`%TEMP%\bravi-style\058c\runS2.ps1`의 `cutgen.ps1`). 상자 1029,329,1492,975, 바탕 지움, 줄이지 않음, 관절 (232, 563.9), 단위/화소 0.62403(몸통 키 맞춤 K). `.import`는 고치지 않았다(placeholder 때의 것) | `boar-parts` | — |
 | `art/opponents/boar/legs.png` | Legs — 결투 상대 멧돼지(계획 058c). 왼쪽이 그림자 색인 뒷다리 조각 | 300×177 | generated | `docs/style/basis/boar-parts.png`(P1a, `prompts/058c-P1a-boar-parts.txt`, Codex `gpt-6.2-sol` · `high`, thread `01a22569-bc57-70f2-9ef7-14b6eaa42d67`, 원본 시트 `058c-P1a-boar-parts.png` sha256 `F0D300AA…`). 덩이로 자름. 상자 109,560,408,736, 바탕 지움, 줄이지 않음, 관절 (150, -24.1), 단위/화소 0.62147. `.import`는 고치지 않았다 | `boar-parts` | — |
 | `art/opponents/boar/head.png` | Head — 결투 상대 멧돼지(계획 058c). 우직한 보통 머리(리본 없이, 눈썹을 눕힘) · 엄니 둘 | 262×277 | generated | `docs/style/basis/boar-parts.png`(P1a, `prompts/058c-P1a-boar-parts.txt`, Codex `gpt-6.2-sol` · `high`, thread `01a22569-bc57-70f2-9ef7-14b6eaa42d67`, 원본 시트 `058c-P1a-boar-parts.png` sha256 `F0D300AA…`). 덩이로 자름. 상자 39,52,300,328, 바탕 지움, 줄이지 않음, 관절 (131, 44), 단위/화소 0.625, `tip` (8, 275)(왼 엄니 끝). `.import`는 고치지 않았다 | `boar-parts` | — |

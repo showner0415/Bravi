@@ -61,6 +61,8 @@ func _ready() -> void:
 		call_deferred("_return_to_title")
 		return
 	_build(day.last_result())
+	if shown_total > 0:
+		Beeper.play_on(self, &"payout_coin")
 
 
 ## 열린 직후의 마우스 버튼·키 입력은 삼킨다(앞 화면의 두 번째 누름이 여기 버튼을 누르지 않게).
