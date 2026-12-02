@@ -157,6 +157,8 @@ func _ready() -> void:
 		["closing-story-knots", _closing_story_knots],
 		# 계획 077 C3: 도시 소식 한 줄이 선 폐점 — 실제 일정, 3장이 해냄으로 끝난 3일 뒤(결정 2120).
 		["closing-story-news", _closing_story_news],
+		# 계획 078 C3: 열한째 상대 로산나의 연습 화면(결정 2132).
+		["select-rosanna", _select_rosanna],
 	]
 	_next()
 
@@ -463,6 +465,34 @@ func _select_bastiano() -> String:
 		pick.select(1)
 		pick.item_selected.emit(1)
 	return "연습 선택: 바스티아노(빌린 손) 2단, 상대 둘째 쪽 다섯째 줄"
+
+
+## 계획 078 C3: 로산나(열한째, 연습 화면 셋째 쪽)를 1단으로 고른 화면. 막는 법이 4줄이고 버릇 줄이 서야 한다(결정 2132).
+func _select_rosanna() -> String:
+	var trials := Select.load_trials()
+	var index := -1
+	for i in trials.size():
+		if trials[i].resource_path == "res://data/opponents/opponent_11.tres":
+			index = i
+	if index < 0:
+		push_error("ui_shots: select-rosanna 상대 목록에 opponent_11이 없다")
+		index = 0
+	_practice_screen(trials, Select.load_spare_attacks(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
+	_node.call("pick_opponent", index)
+	var help := _node.find_child("PatternHelp", true, false) as Label
+	if help == null:
+		push_error("ui_shots: select-rosanna 막는 법 칸(PatternHelp)이 없다")
+	else:
+		var rows := help.text.split("\n")
+		var has_habit := false
+		for row in rows:
+			if row.begins_with("버릇 —"):
+				has_habit = true
+		if rows.size() != 4:
+			push_error("ui_shots: select-rosanna 막는 법이 %d줄이다 (4줄이어야 한다)" % rows.size())
+		if not has_habit:
+			push_error("ui_shots: select-rosanna 막는 법에 버릇 줄이 없다")
+	return "연습 선택: 로산나 1단, 상대 셋째 쪽 첫째 줄(막는 법 4줄 · 버릇 줄)"
 
 
 func _select_many() -> String:
