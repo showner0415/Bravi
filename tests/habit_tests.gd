@@ -592,7 +592,7 @@ func t343_data() -> String:
 const CUT_COLOR := Color(1, 0.75, 0.2)
 ## 상대 번호 → 그 상대의 의뢰 첫 문단에 있어야 할 낱말(결정 1957). 09 멧돼지는 "뺌" — 몰이 의뢰는 버릇이 아니라 맞받음을 귀띔한다(1654). 10 바스티아노의 버릇은 바르톨로의 것이다.
 ## 표에 없는 상대의 의뢰는 실패다 — 새 상대를 넣는 계획이 줄을 더한다(결정 1969).
-const HINT_WORDS := {1: "막히면", 2: "다리", 3: "스치", 4: "물러", 5: "꾸짖", 6: "챙", 7: "붙", 8: "빗금", 9: "뺌", 10: "막히면"}
+const HINT_WORDS := {1: "막히면", 2: "다리", 3: "스치", 4: "물러", 5: "꾸짖", 6: "챙", 7: "붙", 8: "빗금", 9: "뺌", 10: "막히면", 11: "고쳐 쓰"}
 ## 공통 버릇의 귀띔("크게 휘두")이 남아 있으면 안 되는 상대(결정 1969 — 05 · 06 · 08은 처음부터 없었고 아델레의 "크게 휘두를 땐"은 가방의 큰 베기를 말한다).
 const NO_COMMON_HINT := [2, 3, 4, 7]
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
@@ -619,7 +619,7 @@ func _big_cards(list_in: Array) -> int:
 func _opponent_number(opp: OpponentData) -> int:
 	if opp == null:
 		return 0
-	for n in range(1, 11):
+	for n in range(1, 12):
 		if opp.resource_path == "res://data/opponents/opponent_%02d.tres" % n:
 			return n
 	return 0

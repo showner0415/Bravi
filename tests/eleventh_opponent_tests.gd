@@ -33,7 +33,7 @@ const TIER_NAMES := [
 ## 1단 고유 길의 줄(style_tests.gd `_row`의 꼴 — 결정 2125의 표).
 const FIRST_ROWS := [
 	"가면 놀이 d0 t1.00 r1.20 b1 h[0] > d0 t0.60 h[1] > d1 t0.60 h[2]",
-	"가면 놀이 d0 t1.00 r0.55 b0 h[0] > d1 t0.65 h[1] > d2 t0.65 h[2]",
+	"가면 놀이 d0 t1.00 r0.80 b0 h[0] > d1 t0.65 h[1] > d2 t0.65 h[2]",
 ]
 ## 고유 색의 문턱 — tests/style_tests.gd t114_style_colors 덩어리 안에만 있어 같은 값으로 옮겼다(tenth_opponent_tests.gd 37~40행과 같다).
 const MIN_STATE_DIST := 0.35

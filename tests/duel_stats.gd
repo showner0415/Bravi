@@ -358,6 +358,9 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 			return &"retreat"
 		if guard_mode == "parry":
 			return &"parry"
+		# 읽는 손(계획 078 결정 2130): 휩쓸기는 쥐고 이어 베기는 박마다 패리한다.
+		if guard_mode == "read":
+			return &"hold" if core.brain.is_sweep() else &"parry"
 		return &"wrong_height" if hand.randf() < miss else &"hold"
 	var aim := func(ev: Dictionary) -> Variant:
 		if float(ev["recovery"]) <= 0.0:
@@ -403,7 +406,7 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	if dive == "retreat":
 		cfg["whiff_fn"] = func(ev: Dictionary) -> Variant:
 			return [DT.Direction.CENTER, DT.Height.MID] if float(ev["recovery"]) > 0.0 else null
-	if guard_mode == "parry":
+	if guard_mode == "parry" or guard_mode == "read":
 		cfg["parry_error_fn"] = func(wait: float) -> float:
 			return jitter * wait * (beat.randf() * 2.0 - 1.0)
 	if bite >= 0.0:
