@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 규칙 갈래 알림 — 계획 078이 건드린 파일(2026-12-02 → 078b의 알림으로 갈며 옮김)
+
+> **규칙 갈래에게 — 계획 078(새 상대 로산나)이 건드린 파일(2026-12-02, 공용에 들었다 — 실행 중 더 고친 테스트: `second_opponent_tests.gd`(T78 표) · `sixth` · `seventh` · `eighth` · `ninth` · `tenth_opponent_tests.gd`(연습 쪽 수를 상대 수로 셈) · `habit_tests.gd` `_opponent_number` 범위 11 — `borrowed_hands.gd`는 0줄. 계획 `docs/plans/078-rosanna.md` "규칙 갈래에 알릴 파일")**: 새 `data/opponents/opponent_11.tres`(열한째 상대 — 빌린 몸 `bartolo_art`, 기본 공격은 바르톨로의 사본이라 바르톨로를 고쳐도 따라가지 않는다) · `data/commissions/variants/clara_mask.tres` · `tests/eleventh_opponent_tests.gd`(T413 · T414). 고침: `tests/duel_stats.gd`(`-Guard read` 갈래 하나) · `run_duel_stats.ps1` · `verify.ps1`(`rosa*` 단계 일곱) · `event_digest.gd`와 골든 끝 · `habit_tests.gd`(T349 ④ 11 줄) · `pattern_cell_tests.gd`(박힌 상대 수) · `stage6_tests.gd` · `counter_art_tests.gd` · `stage_tests.gd` · `run_tests.gd` · `ui_shots.gd` · `run_ui_shots.ps1`(끝 한 장 `select-rosanna`). **게임 코드(`scripts/`)와 다른 상대 파일 0줄.** 상대 폴더를 도는 테스트 · 봇 단계에 열한째가 든다 — R06 · R07이 상대마다 칸을 더하거나 상대 수를 박으면 11을 넣는다. `style_tests.gd` 도우미 머리를 바꾸면 `eleventh_opponent_tests.gd`도 걸린다. 같은 줄(verify 단계 목록 · 골든 끝 · UI 목록 끝)은 먼저 든 쪽 뒤에 붙인다. 결정 2124~2133.
+
 ### 메인 스토리 — 077 끝, 다음은 078이던 문단(2026-12-02 → 078이 끝나며 옮김)
 
 **077(메인 보강 ㄱ — 바스티아노 신념형 · 니노 필경사 · 주인공의 과거 · 도시 소식 칸)이 끝났다(2026-12-02 — 보고서 `docs/reports/077-main-story-reinforce-a.md`, 결정 2112~2123, 커밋 계획 `288ef41` · C1 `222e011` · C2 `1ecc8d5` · C3 `10169ac` · C4). 다음은 /clear 뒤 078(새 상대 N1 로산나).** 사용자 방향(2026-12-02, 결정 2111): 연계 이야기는 옴니버스. 077이 남긴 것: 도시 소식 `StoryNews`(`data/story/news/`, `DaySchedule.news`) — 연계 계획마다 제 소식 줄 하나~둘을 `requires_flags`의 `knot.<연계>`로 걸러 더하고 T411이 본다, 걷기 줄 `walknews`, 장 이야기 UI 장은 실제 일정 위(`tests/ui_shots.gd` `_ch1_schedule`), UI 장 수 148. 그때 수: tests 312 · UI 148 · 골든 다섯 SAME.
