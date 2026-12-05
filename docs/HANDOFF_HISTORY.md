@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 메인 스토리 — 094 끝, 다음은 078b이던 문단(2026-12-06 → 078b가 끝나며 옮김)
+
+**094(되풀이 입체화 시범 — 이네스 · 클라라 S1 · 바르톨로 8단)가 끝났다(2026-12-06 — 보고서 `docs/reports/094-recurring-depth-trial.md`, 결정 2241~2254, 커밋 계획 `b9f67f7` · C1 `3bb8969` · C2 `d669ee0` · C3). 다음은 /clear 뒤 078b(로산나의 그림 — 계획 `docs/plans/078b-rosanna-art.md`가 이미 있다, 2026-12-02 작성 · 092 · 093 · 094 뒤로 미뤄짐. 나무가 바뀌었으니 planner에게 지금 나무에 맞추게 한 뒤 검토 — 그림 계획이라 결투 상대의 그림이면 두 검토자 둘 다).** 094가 남긴 것: 되풀이 사본의 꼴(`<S0>_s<단계>_<kept|failed>`, 꼬리에서 S0 바로 뒤, 표 `tests/story_tables.gd` `RECURRING_STEPS` — `docs/rules/commissions.md` 끝), 늦은 단(`LATE_TIERS` · T427), T426(정산 한마디 ≤ 56자 포함), 저장 도구 `-Day 37|40|55` · `-KnotFail`. **079에 넘김**: `clara_mask`를 꼬리에 넣을 때 S0 바로 뒤에 `clara_mask_s1_kept` · `_s1_failed`, `RECURRING_STEPS`의 클라라 `done_from_day`(−1)를 그 날로(BACKLOG 094-3, T426 ⑤ (다)가 강제). **판 S-L-1**(첫 재미 판 — `docs/HANDOFF_BOARDS.md`)은 사용자의 손을 기다린다 — 답이 096의 몫을 정한다. 판 S-K-3 · S-M · S-L도 여전히 기다린다. 지금 수: tests 326(조각 A 84 · B 79 · C 82 · D 81 — 조각 목록 `%TEMP%\bravi-094\shardA~D.txt`, B 끝에 `character_tests`) · UI 149 · 이벤트 골든 44 · 골든 여덟 SAME. **UI 견줌의 바탕은 이 작업 트리에서 찍지 말 것**(BACKLOG 094-4 — 여기서 찍은 V0이 078 장과 46장 달랐다, worktree나 직전 계획의 장을 쓴다). worktree `C:\godot\bravi-092` · `C:\godot\bravi-094`는 지우는 것을 사용자에게 묻는다.
+
 ### 메인 스토리 — 093 끝, 다음은 094이던 문단(2026-12-06 → 094가 끝나며 옮김)
 
 **093(인물 노트 · 감사)이 끝났다(2026-12-06 — 보고서 `docs/reports/093-character-notes.md`, 결정 2192~2200, 커밋 계획 `7f5cca7` · C1 `ec8effc` · C2 `f9a84d5` · C3 `39b0955` · C3b `2853f4e` · C4 `bb45f99` · C5). 다음은 /clear 뒤 094(되풀이 입체화 시범 · 첫 재미 판 S-L-1 — 로드맵 `docs/plans/091-long-run-roadmap.md`(54KB — Grep으로) 2179 · 차례표 403행). 094의 계획부터(planner), 두 검토.** 093이 남긴 것: 노트 `docs/story/characters.md`(약 80KB — 인물 27 + 예정 10, `^## <id>`를 Grep해 그 절만 읽는다), 자리 표 `docs/story/characters-audit.md`(살아 있는 표), 표 `tests/story_tables.gd`의 `CHARACTERS` · `CHARACTER_KINDS` · `UNNAMED`, 테스트 `tests/character_tests.gd` T422~T425. 094에 넘긴 것 넷(이네스 `success_flags` · 클라라 확인 방식과 플래그 둘 · S0 꼬리 판 갈아 끼움 · 바르톨로 늦은 단의 까닭 — 094 계획의 근거 절이 받음). 지금 수: tests 324 · UI 149 · 이벤트 골든 44 · 골든 일곱 SAME. 판 S-K-3 · S-M · S-L은 사용자의 답을 기다린다. 092의 worktree `C:\godot\bravi-092`는 지우는 것을 사용자에게 묻는다.
