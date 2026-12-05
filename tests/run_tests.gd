@@ -150,8 +150,13 @@ func _process(_delta: float) -> bool:
 		tests.append_array(suite.call("list", self))
 
 	var failed := 0
+	# 계획 092 C0-1: 느린 테스트를 찾기 위한 시간 줄. 변수가 없으면 출력은 그대로다.
+	var print_times: bool = OS.get_environment("BRAVI_TEST_TIMES") == "1"
 	for t in tests:
+		var t_start_us: int = Time.get_ticks_usec()
 		var result: Variant = t["fn"].call()
+		if print_times:
+			print("time,%s,%.1f" % [t["id"], float(Time.get_ticks_usec() - t_start_us) / 1000.0])
 		# 통과는 "OK"다. 런타임 오류로 중단된 함수는 ""나 null을 돌려주므로 실패로 본다.
 		if result is String and result == "OK":
 			print("PASS %s %s" % [t["id"], t["name"]])
