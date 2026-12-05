@@ -200,13 +200,13 @@ func t401_gates() -> String:
 	two[1].latest_day = 30
 	two[1].gap_days = 6
 	var after1 := _flags([Line.done_flag("ch1", 28, "kept", 0)])
-	_expect(errs, Line.on_close(after1, two, 29, 0, tales) == after1, "[⑤] 29일 폐점(첫날 30)은 닫힘")
+	_expect(errs, Line.on_close(after1, two, 29, 0, tales) == Line.with_marks(after1, two), "[⑤] 29일 폐점(첫날 30)은 닫힘")
 	_expect(errs, Line.on_close(after1, two, 33, 0, tales).has("story.open.ch2.34.base"), "[⑤] 33일 폐점(첫날 34)은 열림")
-	_expect(errs, Line.on_close(after1, two, 32, 0, tales) == after1, "[⑤] 32일 폐점(첫날 33)은 닫힘")
+	_expect(errs, Line.on_close(after1, two, 32, 0, tales) == Line.with_marks(after1, two), "[⑤] 32일 폐점(첫날 33)은 닫힘")
 
 	# ⑥ 앞 장이 열려 있으면 늦어도도 안 엶
 	var open1 := _flags([Line.open_flag("ch1", 20, "base")])
-	_expect(errs, Line.on_close(open1, two, 90, 0, tales) == open1, "[⑥] 앞 장이 열려 있으면 그대로")
+	_expect(errs, Line.on_close(open1, two, 90, 0, tales) == Line.with_marks(open1, two), "[⑥] 앞 장이 열려 있으면 그대로")
 	_expect(errs, Line.open_via(open1, two, 90, 0, tales) == "", "[⑥] open_via도 빈 글")
 
 	# ⑦ open_via

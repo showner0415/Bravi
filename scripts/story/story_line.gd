@@ -1,12 +1,15 @@
 class_name StoryLine
 extends RefCounted
 ## 메인 이야기의 장을 flags의 글로 읽고 적는 순수 함수(계획 065 결정 1583 · 1584 · 1588 · 1589). 상태가 없고, 받은 flags는 고치지 않는다.
-## 표시: story.open.<장>.<첫날>.<갈래>[.<진 횟수>] · story.done.<장>.<첫날>.<끝>.<해낸 수> · story.tally.<n>. id는 [a-z0-9_]라 점으로 쪼갠다.
+## 표시: story.open.<장>.<첫날>.<갈래>[.<진 횟수>] · story.done.<장>.<첫날>.<끝>.<해낸 수> · story.tally.<n> · story.act.<막> · story.end.<장>.<끝>. id는 [a-z0-9_]라 점으로 쪼갠다.
 
 const OPEN_PREFIX := "story.open."
 const DONE_PREFIX := "story.done."
 const TALLY_PREFIX := "story.tally."
 const TALLY_MAX := 9999
+## 막 표시와 장 끝 표시(결정 2184). 읽는 쪽은 보지 않는다 — 접두가 점까지라 story.ending.*과 안 겹친다.
+const ACT_PREFIX := "story.act."
+const END_PREFIX := "story.end."
 ## 연계의 맺음 표시(knot.<연계>)와 끝 표시의 접두(chain.<연계>.<판>) — 결정 2031 · 2002.
 const KNOT_PREFIX := "knot."
 const CHAIN_PREFIX := "chain."
@@ -32,6 +35,55 @@ static func open_flag(chapter_id: String, first_day: int, branch: String, losses
 
 static func done_flag(chapter_id: String, first_day: int, end: String, done_at: int) -> String:
 	return "%s%s.%d.%s.%d" % [DONE_PREFIX, chapter_id, first_day, end, mini(done_at, TALLY_MAX)]
+
+
+static func act_flag(act: int) -> String:
+	return "%s%d" % [ACT_PREFIX, act]
+
+
+static func end_flag(chapter_id: String, end: String) -> String:
+	return "%s%s.%s" % [END_PREFIX, chapter_id, end]
+
+
+## 상태가 none이 아닌 장마다 막 표시, done인 장마다 장 끝 표시를 없을 때만 더한다(옛 저장의 채움 — 결정 2184).
+static func with_marks(flags: PackedStringArray, chapters: Array) -> PackedStringArray:
+	var out := flags.duplicate()
+	for entry in chapters:
+		var chapter := entry as StoryChapter
+		if chapter == null:
+			continue
+		var st := state(flags, chapter.id)
+		if str(st["state"]) == NONE:
+			continue
+		var act_mark := act_flag(maxi(chapter.act, 1))
+		if not out.has(act_mark):
+			out.append(act_mark)
+		if str(st["state"]) == DONE:
+			var end_mark := end_flag(String(chapter.id), str(st["end"]))
+			if not out.has(end_mark):
+				out.append(end_mark)
+	return out
+
+
+## 막의 규칙(결정 2183): 첫 장 막 1, 줄지 않음, 한 번에 1보다 크게 오르지 않음, 1 미만 없음. 비면 통과.
+static func act_problems(chapters: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	var prev := 0
+	for i in chapters.size():
+		var chapter := chapters[i] as StoryChapter
+		if chapter == null:
+			continue
+		var act := chapter.act
+		if act < 1:
+			out.append("%s: 막 %d은 1 미만" % [chapter.id, act])
+		if i == 0 and act != 1:
+			out.append("%s: 첫 장의 막은 1이어야 한다(%d)" % [chapter.id, act])
+		if i > 0 and act < prev:
+			out.append("%s: 막이 줄었다(%d -> %d)" % [chapter.id, prev, act])
+		if i > 0 and act > prev + 1:
+			out.append("%s: 막이 건너뛰었다(%d -> %d)" % [chapter.id, prev, act])
+		prev = act
+	return out
 
 
 ## 한 장의 상태: {state: none|open|done, first, branch, losses, end, done_at}. 표시가 둘 이상이면 done을 믿고 open은 버린다(손으로 고친 저장).
@@ -168,10 +220,10 @@ static func open_via(flags: PackedStringArray, chapters: Array, day: int, reputa
 static func on_close(flags: PackedStringArray, chapters: Array, day: int, reputation: int, tales := []) -> PackedStringArray:
 	var out := flags.duplicate()
 	if open_via(flags, chapters, day, reputation, tales) == "":
-		return out
+		return with_marks(out, chapters)
 	var chapter := chapters[_next_index(flags, chapters)] as StoryChapter
 	out.append(open_flag(String(chapter.id), day + 1, pick_branch(chapter, flags)))
-	return out
+	return with_marks(out, chapters)
 
 
 ## 맡아 정산한 뒤(해낸 수는 DayState가 먼저 올린다). 열린 장의 열쇠만 장을 끝내거나 다시 청하게 한다.
@@ -349,6 +401,9 @@ static func _open_key_chapter(flags: PackedStringArray, chapters: Array, tale_id
 static func _closed(flags: PackedStringArray, id: String, first_day: int, end: String) -> PackedStringArray:
 	var out := _without_prefix(flags, OPEN_PREFIX + id + ".")
 	out.append(done_flag(id, first_day, end, tally(flags)))
+	var end_mark := end_flag(id, end)
+	if not out.has(end_mark):
+		out.append(end_mark)
 	return out
 
 

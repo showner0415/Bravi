@@ -6,18 +6,19 @@ extends RefCounted
 ## 사연의 문단 사이. 지금 두 문단짜리 사연(data/commissions/spar.tres)이 쓰는 줄바꿈 하나와 같다.
 const PARAGRAPH_GAP := "\n"
 const RETRY_TAG := " · 다시 청해 왔다"
-const CHAPTER_TAG_FMT := " · 이야기 %d장"
-const TITLE_FMT := " · 이야기 %d장 「%s」"
+## 장 이름(%s)은 chapter_label이 짓는다: 1막은 "3장", 2막부터 "2막 1장"(결정 2185).
+const CHAPTER_TAG_FMT := " · 이야기 %s"
+const TITLE_FMT := " · 이야기 %s 「%s」"
 const CARD_HEAD := "이야기"
-const CARD_HEAD_FMT := "이야기 — %d장 「%s」"
-const PRIOR_HEAD_FMT := "%d장 「%s」"
+const CARD_HEAD_FMT := "이야기 — %s 「%s」"
+const PRIOR_HEAD_FMT := "%s 「%s」"
 const PROGRESS_FMT := "다음 장까지 — 평판 %d/%d · 해낸 일 %d/%d"
 const PROGRESS_DAY_FMT := "평판 · 해낸 일은 찼다 — 다음 장은 빠르면 %d일차부터"
 const PROGRESS_KNOT_FMT := " · 매듭 %d/%d"
 const PROGRESS_DAY_KNOT_FMT := "평판 · 해낸 일 · 매듭은 찼다 — 다음 장은 빠르면 %d일차부터"
-const WAIT_DAY_FMT := "%d일차에 %d장의 손님이 온다"
-const WAIT_BACK_FMT := "%d장의 손님이 %d일차에 다시 온다"
-const WAIT_NOW_FMT := "%d장 — 그 손님을 기다린다"
+const WAIT_DAY_FMT := "%d일차에 %s의 손님이 온다"
+const WAIT_BACK_FMT := "%s의 손님이 %d일차에 다시 온다"
+const WAIT_NOW_FMT := "%s — 그 손님을 기다린다"
 
 # 글자 한도(결정 1606). 길이는 문자 수이고 줄바꿈도 센다.
 const TITLE_MAX := 12
@@ -46,8 +47,23 @@ static func compose_dialogue(dialogue: String, paragraph: String) -> String:
 
 
 ## 카운터 머리 줄의 장 꼬리표. index는 chapters의 자리(0부터)이고 글의 N은 index + 1이다.
-static func chapter_tag(index: int) -> String:
-	return CHAPTER_TAG_FMT % (index + 1)
+static func chapter_tag(index: int, chapters := []) -> String:
+	return CHAPTER_TAG_FMT % chapter_label(chapters, index)
+
+
+## 장의 화면 이름. 막 1 이하(목록이 없을 때 포함)는 "N장", 막 m >= 2는 "m막 K장"(K는 그 막 안의 차례).
+static func chapter_label(chapters: Array, index: int) -> String:
+	var chapter: StoryChapter = null
+	if index >= 0 and index < chapters.size():
+		chapter = chapters[index] as StoryChapter
+	if chapter == null or chapter.act <= 1:
+		return "%d장" % (index + 1)
+	var before := 0
+	for i in index:
+		var other := chapters[i] as StoryChapter
+		if other != null and other.act == chapter.act:
+			before += 1
+	return "%d막 %d장" % [chapter.act, before + 1]
 
 
 ## 지금 장의 자리: 열렸거나 끝난 장 가운데 목록의 가장 뒤. 하나도 없으면 -1.
@@ -67,7 +83,7 @@ static func title_name(flags: PackedStringArray, chapters: Array) -> String:
 	var at := current_index(flags, chapters)
 	if at < 0:
 		return ""
-	return TITLE_FMT % [at + 1, (chapters[at] as StoryChapter).title]
+	return TITLE_FMT % [chapter_label(chapters, at), (chapters[at] as StoryChapter).title]
 
 
 ## 장의 끝(kept · failed · declined)에 맞는 사건 글. 모르는 끝이면 빈 글.
@@ -106,9 +122,9 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 		current = chapters[at] as StoryChapter
 
 	if ended_chapter != null and current != null and ended_chapter != current:
-		card["prior_head"] = PRIOR_HEAD_FMT % [chapters.find(ended_chapter) + 1, ended_chapter.title]
+		card["prior_head"] = PRIOR_HEAD_FMT % [chapter_label(chapters, chapters.find(ended_chapter)), ended_chapter.title]
 		card["prior"] = end_text(ended_chapter, str(ended.get("end", "")))
-	card["head"] = CARD_HEAD if current == null else CARD_HEAD_FMT % [at + 1, current.title]
+	card["head"] = CARD_HEAD if current == null else CARD_HEAD_FMT % [chapter_label(chapters, at), current.title]
 	if current != null and current.mood_text != "":
 		card["mood"] = current.mood_text
 
@@ -120,7 +136,7 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 	elif retry_day > 0 and current != null:
 		body = current.retry_text.replace("%d", str(retry_day))
 	elif current != null:
-		body = _waiting_line(flags, at, current, day)
+		body = _waiting_line(flags, chapters, at, current, day)
 	if body != "":
 		card["body"] = body
 
@@ -177,17 +193,17 @@ static func _news_end_fits(st: Dictionary, needs_end: String) -> bool:
 
 
 ## 열린 채 기다리는 날의 틀의 말(결정 1605 body ④). 열린 장이 아니면 빈 글.
-static func _waiting_line(flags: PackedStringArray, at: int, chapter: StoryChapter, day: int) -> String:
+static func _waiting_line(flags: PackedStringArray, chapters: Array, at: int, chapter: StoryChapter, day: int) -> String:
 	var st := StoryLine.state(flags, chapter.id)
 	if str(st["state"]) != StoryLine.OPEN:
 		return ""
 	var first := int(st["first"])
 	if first > day:
-		return WAIT_DAY_FMT % [first, at + 1]
+		return WAIT_DAY_FMT % [first, chapter_label(chapters, at)]
 	var back := TaleLine.back_day(flags, chapter.key_tale)
 	if back > 0:
-		return WAIT_BACK_FMT % [at + 1, back]
-	return WAIT_NOW_FMT % (at + 1)
+		return WAIT_BACK_FMT % [chapter_label(chapters, at), back]
+	return WAIT_NOW_FMT % chapter_label(chapters, at)
 
 
 # ---------------------------------------------------------------- 한도 검사

@@ -167,7 +167,7 @@ func _mini(thresholds: Dictionary) -> DaySchedule:
 
 
 func _label(chapter: StoryChapter, number: int) -> String:
-	return Text.CARD_HEAD_FMT % [number, chapter.title]
+	return Text.CARD_HEAD_FMT % ["%d장" % number, chapter.title]
 
 
 func _done(id: String, first: int, end: String, at: int) -> String:

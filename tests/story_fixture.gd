@@ -107,6 +107,15 @@ static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
 	return built
 
 
+## 지은 장(CHAPTER_IDS의 id — 새 자원)에만 막을 넣는다(결정 2183). 불러온 장 자원은 고치지 않는다.
+static func with_acts(built: DaySchedule, acts: Array[int]) -> DaySchedule:
+	for i in mini(acts.size(), built.chapters.size()):
+		var chapter := built.chapters[i]
+		if CHAPTER_IDS.has(chapter.id):
+			chapter.act = acts[i]
+	return built
+
+
 ## 시험용 연계 둘(계획 075 결정 2039): tfixed는 9 · 14일차 고정 날의 판 둘, tbound는 2장 곁의 판 둘. 받은 일정의 날 · 불러온 자원은 고치지 않고 새 DayData로 바꾼다.
 static func with_chains(built: DaySchedule) -> DaySchedule:
 	var fixed1 := _chain_tale(&"tfixed", 1, 2)

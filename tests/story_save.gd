@@ -50,8 +50,12 @@ static func done_flag(chapter: int, kept := true) -> String:
 static func chapter_flags(chapter: int, base := false) -> Array:
 	var flags: Array = [PROLOGUE_FLAG]
 	for k in range(1, chapter):
-		flags.append(done_flag(k, not (base and k == chapter - 1)))
+		var kept := not (base and k == chapter - 1)
+		flags.append(done_flag(k, kept))
+		flags.append("story.end.%s.%s" % [CHAPTER_IDS[k - 1], "kept" if kept else "failed"])
 	flags.append("story.tally.%d" % tally_for(chapter))
+	if chapter >= 2:
+		flags.append("story.act.1")
 	return flags
 
 
@@ -60,7 +64,10 @@ static func finished_flags(done_count: int) -> Array:
 	var flags: Array = [PROLOGUE_FLAG]
 	for k in range(1, done_count + 1):
 		flags.append(done_flag(k))
+		flags.append("story.end.%s.kept" % CHAPTER_IDS[k - 1])
 	flags.append("story.tally.%d" % kept_tally(done_count))
+	if done_count >= 1:
+		flags.append("story.act.1")
 	return flags
 
 

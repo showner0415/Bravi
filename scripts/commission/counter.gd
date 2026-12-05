@@ -292,7 +292,7 @@ func _story_tag_text() -> String:
 	var info := day.current_chapter_info()
 	if info.is_empty() or not bool(info["is_key"]):
 		return ""
-	return StoryText.chapter_tag(int(info["index"]))
+	return StoryText.chapter_tag(int(info["index"]), day.schedule.chapters)
 
 
 ## 5장 꼴에서 지고 다시 청한 첫날의 꼬리.

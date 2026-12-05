@@ -172,7 +172,7 @@ func t232_story_line() -> String:
 	var rich := Line.on_close(Line.with_tally(_flags([]), 99), chs, 50, 99)
 	_expect(errs, _count_prefix(rich, Line.OPEN_PREFIX) == 1 and rich.has("story.open.ch1.51.base"), "[문] 한 폐점에 문은 하나다 %s" % str(rich))
 	var held := _flags([open_text, "story.tally.99"])
-	_expect(errs, Line.on_close(held, chs, 50, 99) == held, "[문] 앞 장이 열려 있으면 다음 장을 보지 않는다")
+	_expect(errs, Line.on_close(held, chs, 50, 99) == Line.with_marks(held, chs), "[문] 앞 장이 열려 있으면 다음 장을 보지 않는다")
 
 	# 갈래
 	var late_chs := _chapters()
@@ -825,7 +825,7 @@ func t236_flag_budget() -> String:
 	var back2 := _roundtrip(full2)
 	_expect(errs, _same_set(full2, back2), "[②] 장 표시가 든 %d개의 왕복이 같은 집합이 아니다" % DayState.FLAG_READ_LIMIT)
 	_expect(errs, Line.finished(back2, chs) and Line.ending(back2, chs) == "declined", "[②] 끝난 장 · 엔딩이 그대로 읽힌다")
-	_expect(errs, Line.on_close(back2, chs, 99, 44) == back2 and Line.tally(back2) == 9999, "[②] 끝난 장이 다시 열리지 않는다")
+	_expect(errs, Line.on_close(back2, chs, 99, 44) == Line.with_marks(back2, chs) and Line.tally(back2) == 9999, "[②] 끝난 장이 다시 열리지 않는다")
 
 	# ③ 상한 다음의 한 개는 버려진다
 	var over := PackedStringArray()

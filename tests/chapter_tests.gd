@@ -324,11 +324,11 @@ func t246_real_days() -> String:
 	var next_day := _make_day(schedule, 6, kept.reputation, Array(kept.flags))
 	_to_closing(next_day)
 	var next_card := StoryText.closing_card(next_day.flags, schedule.chapters, next_day.day_number, next_day.reputation, next_day.closing_summary())
-	_expect(errs, str(next_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [1, chapter.title] and str(next_card.get("mood", "")) == chapter.mood_text \
+	_expect(errs, str(next_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["1장", chapter.title] and str(next_card.get("mood", "")) == chapter.mood_text \
 		and not next_card.has("body") and not next_card.has("prior"), "[⑤] 끝난 다음 날 폐점의 카드가 1장의 머리 · 형편뿐이 아니다 %s" % str(next_card))
 	var second := schedule.chapters[1] as StoryChapter
 	_expect(errs, str(next_card.get("progress", "")) == StoryText.PROGRESS_FMT % [next_day.reputation, second.min_reputation, 0, second.min_done], "[⑤] 카드의 진행 줄이 2장의 문턱이 아니다 %s" % str(next_card.get("progress", "")))
-	_expect(errs, StoryText.title_name(next_day.flags, schedule.chapters) == StoryText.TITLE_FMT % [1, chapter.title] and next_day.prologue_text() == "", "[⑤] 끝난 다음 날 처음 화면에 1장 이름이 없거나 첫머리가 남는다")
+	_expect(errs, StoryText.title_name(next_day.flags, schedule.chapters) == StoryText.TITLE_FMT % ["1장", chapter.title] and next_day.prologue_text() == "", "[⑤] 끝난 다음 날 처음 화면에 1장 이름이 없거나 첫머리가 남는다")
 
 	# ⑥ 3일차 폐점(첫날이 4라 min_day 5에 못 미친다): 조건이 다 차도 열리지 않고 진행 줄이 날만 막는다
 	var day3 := _make_day(schedule, 3, 40, _flags_with([SEEN], 9))
@@ -391,7 +391,7 @@ func t247_continue_after_real_chapters() -> String:
 		_expect(errs, _make_day(built, day, 30, flags_list).prologue_text() == "", "[② %s] 실제 장 뒤에 첫머리가 다시 선다" % end)
 		var opened := StoryLine.on_close(flags, built.chapters, day, 30)
 		_expect(errs, opened.has(StoryLine.open_flag("ch2", day + 1, StoryLine.BASE_BRANCH)), "[③ %s] 시험용 장의 문이 열리지 않았다 %s" % [end, str(opened)])
-		_expect(errs, StoryText.title_name(opened, built.chapters) == StoryText.TITLE_FMT % [real_count + 1, next_chapter.title], "[③ %s] 처음 화면의 이름이 '이야기 %d장'이 아니다 '%s'" % [end, real_count + 1, StoryText.title_name(opened, built.chapters)])
+		_expect(errs, StoryText.title_name(opened, built.chapters) == StoryText.TITLE_FMT % ["%d장" % (real_count + 1), next_chapter.title], "[③ %s] 처음 화면의 이름이 '이야기 %d장'이 아니다 '%s'" % [end, real_count + 1, StoryText.title_name(opened, built.chapters)])
 		# 해낸 수가 모자라면 닫혀 있다(앞 장들의 해낸 수가 시험용 장의 몫으로 새지 않는다)
 		var short := StoryLine.on_close(PackedStringArray(_finished_flags(_base_schedule.chapters, end, 4)), built.chapters, day, 30)
 		var short_open := false
@@ -462,16 +462,16 @@ func t250_chapter_one_to_two() -> String:
 			continue
 		var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
 		var want_progress: String = StoryText.PROGRESS_FMT % [day.reputation, second.min_reputation, 0, second.min_done]
-		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % [1, first.title] and str(card.get("mood", "")) == first.mood_text \
+		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["1장", first.title] and str(card.get("mood", "")) == first.mood_text \
 			and str(card.get("body", "")) == one_end[end] and str(card.get("progress", "")) == want_progress and not card.has("prior") and not card.has("prior_head"),
 			"[① %s] 끝난 폐점의 카드가 꼴이 아니다 %s" % [end, str(card)])
 		var after := _make_day(schedule, day.day_number + 1, day.reputation, Array(day.flags))
 		_to_closing(after)
 		var after_card := StoryText.closing_card(after.flags, schedule.chapters, after.day_number, after.reputation, after.closing_summary())
-		_expect(errs, str(after_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [1, first.title] and str(after_card.get("mood", "")) == first.mood_text \
+		_expect(errs, str(after_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["1장", first.title] and str(after_card.get("mood", "")) == first.mood_text \
 			and not after_card.has("body") and not after_card.has("prior") and str(after_card.get("progress", "")).begins_with("다음 장까지"),
 			"[① %s] 다음 날 폐점의 카드가 꼴이 아니다 %s" % [end, str(after_card)])
-		_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == StoryText.TITLE_FMT % [1, first.title], "[① %s] 다음 날 처음 화면에 1장 이름이 없다" % end)
+		_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == StoryText.TITLE_FMT % ["1장", first.title], "[① %s] 다음 날 처음 화면에 1장 이름이 없다" % end)
 
 	# ② 8일차 폐점(평판 30 · 1장 뒤 해낸 5): 2장의 문이 열리고 카드는 2장의 머리와 열림 글
 	var after_one: Array = _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, "kept", CH1_DONE_AT)], CH1_DONE_AT + 5)
@@ -480,7 +480,7 @@ func t250_chapter_one_to_two() -> String:
 	var open_flag := StoryLine.open_flag(HEARING_ID, 9, StoryLine.BASE_BRANCH)
 	_expect(errs, day8.flags.has(open_flag), "[②] 8일차 폐점에 %s가 없다 %s" % [open_flag, str(day8.flags)])
 	var open_card := StoryText.closing_card(day8.flags, schedule.chapters, day8.day_number, day8.reputation, day8.closing_summary())
-	_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [2, second.title] and str(open_card.get("body", "")) == second.open_text, "[②] 열린 폐점의 카드가 2장의 머리 · 열림 글이 아니다 %s" % str(open_card))
+	_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["2장", second.title] and str(open_card.get("body", "")) == second.open_text, "[②] 열린 폐점의 카드가 2장의 머리 · 열림 글이 아니다 %s" % str(open_card))
 	var morning: Array = Array(day8.flags)
 
 	# ③ 9일차: 줄의 머리가 열쇠 · 꼬리표 · 사연 = dialogue + base 문단
@@ -532,10 +532,10 @@ func t250_chapter_one_to_two() -> String:
 	_to_closing(quiet)
 	var quiet_card := StoryText.closing_card(quiet.flags, schedule.chapters, quiet.day_number, quiet.reputation, quiet.closing_summary())
 	var third := schedule.chapters[2] as StoryChapter
-	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [2, second.title] and str(quiet_card.get("mood", "")) == second.mood_text \
+	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["2장", second.title] and str(quiet_card.get("mood", "")) == second.mood_text \
 		and not quiet_card.has("body") and not quiet_card.has("prior") and str(quiet_card.get("progress", "")) == StoryText.PROGRESS_FMT % [quiet.reputation, third.min_reputation, 0, third.min_done],
 		"[⑥] 2장이 끝난 다음 날 폐점의 카드가 2장의 머리 · 형편 · 3장까지의 진행이 아니다 %s" % str(quiet_card))
-	_expect(errs, StoryText.title_name(quiet.flags, schedule.chapters) == StoryText.TITLE_FMT % [2, second.title], "[⑥] 2장이 끝난 다음 날 처음 화면에 2장 이름이 없다")
+	_expect(errs, StoryText.title_name(quiet.flags, schedule.chapters) == StoryText.TITLE_FMT % ["2장", second.title], "[⑥] 2장이 끝난 다음 날 처음 화면에 2장 이름이 없다")
 
 	# ⑦ 7일차 폐점(첫날 8 < 9): 다른 조건이 다 차도 열리지 않고 진행 줄이 all_but_day
 	var day7 := _make_day(schedule, 7, 40, after_one)
@@ -925,7 +925,7 @@ func t260_chapter_three_to_four() -> String:
 			continue
 		var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
 		var want_progress: String = StoryText.PROGRESS_FMT % [day.reputation, fourth.min_reputation, 0, fourth.min_done]
-		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % [3, third.title] and str(card.get("mood", "")) == third.mood_text \
+		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["3장", third.title] and str(card.get("mood", "")) == third.mood_text \
 			and str(card.get("body", "")) == three_end[end] and str(card.get("progress", "")) == want_progress and not card.has("prior") and not card.has("prior_head"),
 			"[① %s] 3장이 끝난 폐점의 카드가 꼴이 아니다 %s" % [end, str(card)])
 
@@ -937,7 +937,7 @@ func t260_chapter_three_to_four() -> String:
 		var want_flag := StoryLine.open_flag(SCAR_ID, 14, String(row[0]))
 		_expect(errs, day13.flags.has(want_flag), "[②] %s: 13일차 폐점에 %s가 없다 %s" % [row[0], want_flag, str(day13.flags)])
 		var open_card := StoryText.closing_card(day13.flags, schedule.chapters, day13.day_number, day13.reputation, day13.closing_summary())
-		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [4, fourth.title] and str(open_card.get("body", "")) == fourth.open_text, "[②] %s: 열린 폐점의 카드가 4장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
+		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["4장", fourth.title] and str(open_card.get("body", "")) == fourth.open_text, "[②] %s: 열린 폐점의 카드가 4장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
 		morning[String(row[0])] = Array(day13.flags)
 
 	# ③ 14일차: 줄의 머리가 열쇠 · 꼬리표 · 사연 = dialogue + 그 갈래 문단(두 갈래 각각)
@@ -993,10 +993,10 @@ func t260_chapter_three_to_four() -> String:
 	# ⑥ 4장이 끝난 다음 날(5장이 있는 실제 일정): 카드가 서고(4장의 머리 · 형편 · 5장까지의 진행, body 없음) 처음 화면에 4장 이름이 남는다. 마지막 장 뒤의 조용함은 T262 ⑥
 	var fifth := schedule.chapters[4] as StoryChapter
 	var quiet_card := StoryText.closing_card(day15.flags, schedule.chapters, day15.day_number, day15.reputation, day15.closing_summary())
-	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [4, fourth.title] and str(quiet_card.get("mood", "")) == fourth.mood_text \
+	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["4장", fourth.title] and str(quiet_card.get("mood", "")) == fourth.mood_text \
 		and not quiet_card.has("body") and not quiet_card.has("prior") and not quiet_card.has("prior_head") and str(quiet_card.get("progress", "")) == StoryText.PROGRESS_FMT % [day15.reputation, fifth.min_reputation, 0, fifth.min_done],
 		"[⑥] 4장이 끝난 다음 날 폐점의 카드가 4장의 머리 · 형편 · 5장까지의 진행이 아니다 %s" % str(quiet_card))
-	_expect(errs, StoryText.title_name(day15.flags, schedule.chapters) == StoryText.TITLE_FMT % [4, fourth.title], "[⑥] 4장이 끝난 다음 날 처음 화면에 4장 이름이 없다")
+	_expect(errs, StoryText.title_name(day15.flags, schedule.chapters) == StoryText.TITLE_FMT % ["4장", fourth.title], "[⑥] 4장이 끝난 다음 날 처음 화면에 4장 이름이 없다")
 
 	# ⑦ 12일차 폐점(3장 첫날 11 · 뒤 해낸 4 · 평판 30): 평판 · 해낸 일이 차도 열리지 않고 진행 줄이 날만 막는다(간격 3일 → 빠르면 14일차)
 	var day12 := _make_day(schedule, 12, 30, _flags_after_three("kept", 4))
@@ -1231,7 +1231,7 @@ func t262_chapter_four_to_five() -> String:
 			continue
 		var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
 		var want_progress: String = StoryText.PROGRESS_FMT % [day.reputation, fifth.min_reputation, 0, fifth.min_done]
-		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % [4, fourth.title] and str(card.get("mood", "")) == fourth.mood_text \
+		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["4장", fourth.title] and str(card.get("mood", "")) == fourth.mood_text \
 			and str(card.get("body", "")) == four_end[end] and str(card.get("progress", "")) == want_progress and not card.has("prior") and not card.has("prior_head"),
 			"[① %s] 4장이 끝난 폐점의 카드가 꼴이 아니다 %s" % [end, str(card)])
 
@@ -1243,7 +1243,7 @@ func t262_chapter_four_to_five() -> String:
 		var want_flag := StoryLine.open_flag(EDICT_ID, EDICT_FIRST_DAY, String(row[0]))
 		_expect(errs, day16.flags.has(want_flag), "[②] %s: 16일차 폐점에 %s가 없다 %s" % [row[0], want_flag, str(day16.flags)])
 		var open_card := StoryText.closing_card(day16.flags, schedule.chapters, day16.day_number, day16.reputation, day16.closing_summary())
-		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [5, fifth.title] and str(open_card.get("body", "")) == fifth.open_text, "[②] %s: 열린 폐점의 카드가 5장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
+		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["5장", fifth.title] and str(open_card.get("body", "")) == fifth.open_text, "[②] %s: 열린 폐점의 카드가 5장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
 		morning[String(row[0])] = Array(day16.flags)
 
 	# ③ 17일차: 줄의 머리가 열쇠 · 꼬리표 · 사연 = dialogue + 그 갈래 문단(두 갈래 각각)
@@ -1280,7 +1280,7 @@ func t262_chapter_four_to_five() -> String:
 					_expect(errs, not _stands(between, EDICT_KEY_ID), "[④ %s %d] 기다리는 %d일차에 열쇠가 선다" % [branch, losses, n])
 					_to_closing(between)
 					var wait_card := StoryText.closing_card(between.flags, schedule.chapters, between.day_number, between.reputation, between.closing_summary())
-					_expect(errs, str(wait_card.get("body", "")) == StoryText.WAIT_DAY_FMT % [next_day, 5], "[④ %s %d] %d일차 폐점 카드의 body가 '%d일차에 5장의 손님이 온다'가 아니다 '%s'" % [branch, losses, n, next_day, str(wait_card.get("body", ""))])
+					_expect(errs, str(wait_card.get("body", "")) == StoryText.WAIT_DAY_FMT % [next_day, "5장"], "[④ %s %d] %d일차 폐점 카드의 body가 '%d일차에 5장의 손님이 온다'가 아니다 '%s'" % [branch, losses, n, next_day, str(wait_card.get("body", ""))])
 					attempt_flags = Array(between.flags)
 				attempt_day = next_day
 			else:
@@ -1458,16 +1458,16 @@ func t258_chapter_two_to_three() -> String:
 			continue
 		var card := StoryText.closing_card(day.flags, schedule.chapters, day.day_number, day.reputation, day.closing_summary())
 		var want_progress: String = StoryText.PROGRESS_FMT % [day.reputation, third.min_reputation, 0, third.min_done]
-		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % [2, second.title] and str(card.get("mood", "")) == second.mood_text \
+		_expect(errs, str(card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["2장", second.title] and str(card.get("mood", "")) == second.mood_text \
 			and str(card.get("body", "")) == two_end[end] and str(card.get("progress", "")) == want_progress and not card.has("prior") and not card.has("prior_head"),
 			"[① %s] 끝난 폐점의 카드가 꼴이 아니다 %s" % [end, str(card)])
 		var after := _make_day(schedule, day.day_number + 1, day.reputation, Array(day.flags))
 		_to_closing(after)
 		var after_card := StoryText.closing_card(after.flags, schedule.chapters, after.day_number, after.reputation, after.closing_summary())
-		_expect(errs, str(after_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [2, second.title] and str(after_card.get("mood", "")) == second.mood_text \
+		_expect(errs, str(after_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["2장", second.title] and str(after_card.get("mood", "")) == second.mood_text \
 			and not after_card.has("body") and not after_card.has("prior") and str(after_card.get("progress", "")).begins_with("다음 장까지"),
 			"[① %s] 다음 날 폐점의 카드가 꼴이 아니다 %s" % [end, str(after_card)])
-		_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == StoryText.TITLE_FMT % [2, second.title], "[① %s] 다음 날 처음 화면에 2장 이름이 없다" % end)
+		_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == StoryText.TITLE_FMT % ["2장", second.title], "[① %s] 다음 날 처음 화면에 2장 이름이 없다" % end)
 
 	# ② 10일차 폐점(2장 첫날 9 · 2장 뒤 해낸 2 · 평판 30): 3장의 문이 열린다. 궂은일 표시가 있으면 bent, 없으면 base. 카드는 3장의 머리와 열림 글
 	var after_two: Array = _flags_with([SEEN, StoryLine.done_flag(CHAPTER_ID, 5, "kept", CH1_DONE_AT), StoryLine.done_flag("hearing", 9, "kept", 14)], 16)
@@ -1478,7 +1478,7 @@ func t258_chapter_two_to_three() -> String:
 		var want_flag := StoryLine.open_flag(LEDGER_ID, 11, String(row[0]))
 		_expect(errs, day10.flags.has(want_flag), "[②] %s: 10일차 폐점에 %s가 없다 %s" % [row[0], want_flag, str(day10.flags)])
 		var open_card := StoryText.closing_card(day10.flags, schedule.chapters, day10.day_number, day10.reputation, day10.closing_summary())
-		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [3, third.title] and str(open_card.get("body", "")) == third.open_text, "[②] %s: 열린 폐점의 카드가 3장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
+		_expect(errs, str(open_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["3장", third.title] and str(open_card.get("body", "")) == third.open_text, "[②] %s: 열린 폐점의 카드가 3장의 머리 · 열림 글이 아니다 %s" % [row[0], str(open_card)])
 		morning[String(row[0])] = Array(day10.flags)
 
 	# ③ 11일차: 줄의 머리가 열쇠 · 꼬리표 · 사연 = dialogue + 그 갈래 문단(두 갈래 각각)
@@ -1528,10 +1528,10 @@ func t258_chapter_two_to_three() -> String:
 	# ⑥ 3장이 끝난 다음 날(4장이 있는 실제 일정): 카드가 서고(3장의 머리 · 형편 · 4장까지의 진행, body 없음) 처음 화면에 3장 이름이 남는다. 마지막 장 뒤의 조용함은 T260 ⑥
 	var fourth := schedule.chapters[3] as StoryChapter
 	var quiet_card := StoryText.closing_card(day12.flags, schedule.chapters, day12.day_number, day12.reputation, day12.closing_summary())
-	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % [3, third.title] and str(quiet_card.get("mood", "")) == third.mood_text \
+	_expect(errs, str(quiet_card.get("head", "")) == StoryText.CARD_HEAD_FMT % ["3장", third.title] and str(quiet_card.get("mood", "")) == third.mood_text \
 		and not quiet_card.has("body") and not quiet_card.has("prior") and str(quiet_card.get("progress", "")) == StoryText.PROGRESS_FMT % [day12.reputation, fourth.min_reputation, 0, fourth.min_done],
 		"[⑥] 3장이 끝난 다음 날 폐점의 카드가 3장의 머리 · 형편 · 4장까지의 진행이 아니다 %s" % str(quiet_card))
-	_expect(errs, StoryText.title_name(day12.flags, schedule.chapters) == StoryText.TITLE_FMT % [3, third.title], "[⑥] 3장이 끝난 다음 날 처음 화면에 3장 이름이 없다")
+	_expect(errs, StoryText.title_name(day12.flags, schedule.chapters) == StoryText.TITLE_FMT % ["3장", third.title], "[⑥] 3장이 끝난 다음 날 처음 화면에 3장 이름이 없다")
 
 	# ⑦ 9일차 폐점(2장 첫날 9 → 3장은 빠르면 11일차): 평판 · 해낸 일이 차도 열리지 않고 진행 줄이 날만 막는다
 	var day9 := _make_day(schedule, 9, 30, after_two)
