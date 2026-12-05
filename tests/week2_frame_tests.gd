@@ -3,6 +3,7 @@ extends RefCounted
 ## 시험용 일정은 DaySchedule.new() · DayData.new()로 짓고 로드한 자원(일정 · 하루 · 의뢰 · 규칙)은 고치지 않는다.
 ## 줄의 같음은 파일 이름 배열로 견준다(for_flags가 거르면 새 객체다). 걷기는 손님을 모두 맡아 정산한다: 이야기의 표시는 못 만난 표시 하나만 쓴다.
 
+const Tables := preload("res://tests/story_tables.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Title := preload("res://scripts/title.gd")
 const HelpBook := preload("res://scripts/ui/help_book.gd")
@@ -40,7 +41,7 @@ const TAIL_COUNT := 7
 const BASE_FACES: Array[String] = ["opponent_01", "opponent_02", "opponent_03"]
 
 const FROM_DAYS := {
-	1: [4, 5, 6, 7, 9, 11], 2: [4, 5, 6, 7, 9, 11], 3: [7, 9, 11, 13, 15], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14],
+	1: [4, 5, 6, 7, 9, 11, 38], 2: [4, 5, 6, 7, 9, 11], 3: [7, 9, 11, 13, 15], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14],
 	6: [7, 9, 11, 13, 15], 7: [8, 10, 12, 14, 16], 8: [11, 15, 17, 19, 21], 9: [15, 19, 21],
 }
 ## T195 ②: 날마다 첫 판을 지는 걷기에서 14일차 폐점의 아직 안 한 이야기 수의 문턱(수를 보고 맞추지 않는다).
@@ -678,7 +679,8 @@ func _opponent(number: int) -> OpponentData:
 
 
 ## 플래그의 갈래: 맡은 편 · 토마소 · 대련의 조합과 그 위에 끝난 플래그를 더한 것(week_tests와 같은 꼴). 두 편이 함께 서는 갈래는 없다.
-func _flag_sets() -> Array:
+## day가 −1이면 모든 갈래, 날이 주어지면 되풀이 사본 묶음의 갈래는 그 날에 done 표시를 남기는 판이 설 수 있는 묶음만(done_from_day).
+func _flag_sets(day: int = -1) -> Array:
 	var base: Array = [[], ["tomaso_helped"], ["sparred_master"], ["sided_hatter"], ["sided_baker"],
 		["tomaso_helped", "sparred_master", "sided_hatter"], ["tomaso_helped", "sparred_master", "sided_baker"]]
 	var all: Array = []
@@ -688,6 +690,22 @@ func _flag_sets() -> Array:
 	for flag: String in ENDED_FLAGS:
 		all.append(base[5] + [flag])
 		all.append(base[6] + [flag])
+	# 되풀이 사본 묶음의 갈래(계획 094 2242): 묶음마다 {done} · {done, kept}, 묶음 전부를 합친 것.
+	var all_marks: Array = []
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if not _step_stands(step, day):
+			continue
+		var done: Array = [String(step["done_flag"])]
+		var kept: Array = [String(step["done_flag"]), String(step["kept_flag"])]
+		all.append(base[5] + done)
+		all.append(base[6] + done)
+		all.append(base[5] + kept)
+		all.append(base[6] + kept)
+		for flag in kept:
+			if not all_marks.has(flag):
+				all_marks.append(flag)
+	all.append(base[5] + all_marks)
+	all.append(base[6] + all_marks)
 	# 데이터가 쓰는 막 · 장 끝 표시의 갈래(계획 092 2188). 지금 데이터는 표시를 안 써서 더해지는 것이 없다.
 	var marks := _story_mark_flags()
 	var top_act := 0
@@ -703,6 +721,21 @@ func _flag_sets() -> Array:
 		all.append(base[5] + acts)
 		all.append(base[6] + acts)
 	return all
+
+
+func _step_stands(step: Dictionary, day: int) -> bool:
+	if day < 0:
+		return true
+	var from_day: int = int(step["done_from_day"])
+	return from_day >= 0 and day >= from_day
+
+
+## 플래그 갈래가 그 날에 설 수 있는가: 되풀이 사본 묶음의 표시를 가진 갈래는 그 묶음이 서는 날부터만.
+func _flags_stand(flags: Array, day: int) -> bool:
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if (flags.has(String(step["done_flag"])) or flags.has(String(step["kept_flag"]))) and not _step_stands(step, day):
+			return false
+	return true
 
 
 ## 실제 의뢰 트리와 실제 일정의 이야기 · 소식이 requires_flags · excluded_flags에 쓰는 막 · 장 끝 표시(정렬, 겹침 없음).
@@ -800,7 +833,7 @@ func _check_week2_order(errs: Array[String], schedule: DaySchedule) -> void:
 func _check_week2_branches(errs: Array[String], schedule: DaySchedule) -> void:
 	var rules := _reputation()
 	var duels := _economy().duels_per_day
-	for flag_value: Array in _flag_sets():
+	for flag_value: Array in _flag_sets(14):
 		var flags := PackedStringArray(flag_value)
 		for n in range(8, 15):
 			var filtered := schedule.day_for(n).for_flags(flags)
@@ -820,7 +853,7 @@ func _check_week2_closed(errs: Array[String], schedule: DaySchedule) -> void:
 	var rules := _reputation()
 	var duels := _economy().duels_per_day
 	var heads := _head_ids()
-	for flag_value: Array in _flag_sets():
+	for flag_value: Array in _flag_sets(14):
 		var flags_all := PackedStringArray(flag_value)
 		for id in heads:
 			flags_all.append("tale_closed.%s" % id)
@@ -846,7 +879,7 @@ func _check_week2_closed(errs: Array[String], schedule: DaySchedule) -> void:
 
 ## ④ 기준 다섯 안에 상대 03~09를 거는 의뢰가 상대마다 하나까지(모든 갈래).
 func _check_week2_named(errs: Array[String], schedule: DaySchedule) -> void:
-	for flag_value: Array in _flag_sets():
+	for flag_value: Array in _flag_sets(14):
 		var flags := PackedStringArray(flag_value)
 		for n in range(8, 15):
 			var counts := {}
@@ -862,7 +895,7 @@ func _check_week2_named(errs: Array[String], schedule: DaySchedule) -> void:
 
 ## ⑤ 기준 다섯 안에 스침도 보는 의뢰가 서는 날: 빈 갈래 [8], washer_done의 갈래 [8, 10].
 func _check_week2_graze(errs: Array[String], schedule: DaySchedule) -> void:
-	for flag_value: Array in _flag_sets():
+	for flag_value: Array in _flag_sets(14):
 		var flags := PackedStringArray(flag_value)
 		var days_with: Array[int] = []
 		for n in range(8, 15):
@@ -878,7 +911,7 @@ func _check_week2_graze(errs: Array[String], schedule: DaySchedule) -> void:
 
 ## ⑥ 갈래마다 목록 전체에서 같은 조건 클래스 · 같은 target_part의 의뢰가 이웃하지 않는다.
 func _check_week2_adjacent(errs: Array[String], schedule: DaySchedule) -> void:
-	for flag_value: Array in _flag_sets():
+	for flag_value: Array in _flag_sets(14):
 		var flags := PackedStringArray(flag_value)
 		for n in range(8, 15):
 			var line := schedule.day_for(n).for_flags(flags).commissions
@@ -966,7 +999,7 @@ func t194_week2_tales() -> String:
 				if TaleLine.same(c, tale.commission):
 					listed = true
 			_expect(errs, listed == (i == tale.from_day - 1), "[데이터] %s가 day_%02d에 %s (기대 %d일차의 목록에만)" % [id, i + 1, "있다" if listed else "없다", tale.from_day])
-		for flag_value: Array in _flag_sets():
+		for flag_value: Array in _flag_sets(tale.from_day):
 			var flags := PackedStringArray(flag_value)
 			if not tale.commission.allowed_by(flags):
 				continue
@@ -1266,9 +1299,11 @@ func t406_long_schedule() -> String:
 		return _ok(errs)
 	var rules := _reputation()
 	var duels := _economy().duels_per_day
-	for flag_value: Array in _flag_sets():
+	for flag_value: Array in _flag_sets(98):
 		var base_flags := PackedStringArray(flag_value)
 		for n in range(15, 99):
+			if not _flags_stand(flag_value, n):
+				continue
 			# 둘째 판부터의 머리는 앞 판 끝 표시가 없으면 걸러진다 — 머리가 선 줄도 함께 본다(결정 2080).
 			var variants: Array[PackedStringArray] = [base_flags]
 			var with_heads := _flags_with_head_requires(schedule, n, base_flags)
@@ -1360,9 +1395,10 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData]) -> Array
 	var first_set := ""
 	for k in tails.size():
 		var tail := tails[k]
-		_expect(errs, tail.commissions.size() == 6, "[T409 ①] 꼬리 판 %d의 의뢰 %d (기대 6)" % [k + 1, tail.commissions.size()])
+		var folded := _folded_copies(tail.commissions)
+		_expect(errs, folded.size() == 6, "[T409 ①] 꼬리 판 %d의 의뢰 %d (기대 6, 되풀이 사본은 S0 하나로 센다)" % [k + 1, folded.size()])
 		var names: Array[String] = []
-		for c in tail.commissions:
+		for c in folded:
 			names.append_array(_client_names(c))
 		var seen := {}
 		for client in names:
@@ -1397,7 +1433,11 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData]) -> Array
 				rest.append(c)
 		for c in rest:
 			if c.opponent != null:
-				_expect(errs, _tier_of(c.opponent, n) == _tier_of(c.opponent, 999), "[T409 ④] %d일차의 %s가 끝 단이 아니다(%d단)" % [n, _stem(c), _tier_of(c.opponent, n)])
+				# 늦은 단(LATE_TIERS)은 끝 단에서 뺀다 — 그 단이 서기 전 날은 한 단 아래도 끝 단이다.
+				var last_tier := _tier_of(c.opponent, 999)
+				if Tables.LATE_TIERS.has(c.opponent.resource_path.get_file().get_basename()):
+					last_tier -= 1
+				_expect(errs, _tier_of(c.opponent, n) >= last_tier, "[T409 ④] %d일차의 %s가 끝 단이 아니다(%d단)" % [n, _stem(c), _tier_of(c.opponent, n)])
 		var tail_k := (n - 15) % 7
 		if day.resource_path != tails[tail_k].resource_path:
 			var head_clients := {}
@@ -1407,6 +1447,8 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData]) -> Array
 				for client in _client_names(h):
 					head_clients[client] = true
 			for c in tails[tail_k].commissions:
+				if not c.requires_flags.is_empty():
+					continue
 				var shares := false
 				for client in _client_names(c):
 					shares = shares or head_clients.has(client)
@@ -1416,6 +1458,19 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData]) -> Array
 		_expect(errs, not _first_three_throw(day.commissions), "[T409 ⑥] %d일차 목록의 앞 셋에 져 주기가 있다" % n)
 		_expect(errs, not _first_three_throw(rest), "[T409 ⑥] %d일차 머리를 뺀 줄의 앞 셋에 져 주기가 있다" % n)
 	return errs
+
+
+## 되풀이 사본(kept · failed)을 뺀 목록 — 사본은 제 S0의 자리를 잇는다(결정 2242).
+func _folded_copies(list: Array[Commission]) -> Array[Commission]:
+	var copies := {}
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		copies[String(step["kept"])] = true
+		copies[String(step["failed"])] = true
+	var out: Array[Commission] = []
+	for c in list:
+		if not copies.has(c.resource_path):
+			out.append(c)
+	return out
 
 
 func t409_tail_breadth() -> String:

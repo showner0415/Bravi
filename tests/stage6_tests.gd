@@ -155,7 +155,7 @@ func _check_week(errs: Array[String]) -> void:
 ## T198: 2주차 묶음의 완료 기준의 수(계획 060, 결정 1330~1333). 데이터만 읽고 바닥(>=)만 본다 — 새 플래그만 상한이다.
 func t198_week2_counts() -> String:
 	var errs: Array[String] = []
-	var commissions := CommissionLibrary.load_tree(COMMISSION_DIR)
+	var commissions := _without_same_duel_copies(CommissionLibrary.load_tree(COMMISSION_DIR))
 	var opponents := _opponents()
 	var old_list: Array[Commission] = []
 	var fresh: Array[Commission] = []
@@ -178,6 +178,21 @@ func t198_week2_counts() -> String:
 
 func _stem(c: Commission) -> String:
 	return c.resource_path.get_file().get_basename()
+
+
+## same_duel인 되풀이 사본은 제 S0과 한 판으로 센다(결정 2242).
+func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
+	var copies := {}
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if step["same_duel_kept"]:
+			copies[String(step["kept"])] = true
+		if step["same_duel_failed"]:
+			copies[String(step["failed"])] = true
+	var out: Array[Commission] = []
+	for c in all:
+		if not copies.has(c.resource_path):
+			out.append(c)
+	return out
 
 
 ## 조합의 열쇠(결정 1331): 조건 스크립트 파일 이름들 | 부위 | 상대 파일 이름.

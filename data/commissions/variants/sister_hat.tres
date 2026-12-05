@@ -33,3 +33,5 @@ success_line = "모자가 진흙에 굴렀대요. 외상 얘기는 쏙 들어갔
 decline_line = "알겠어요. 외상은 제가 어떻게든 갚아 볼게요."
 fail_line = "모자가 그대로 달려 있어요. 망신은 우리 몫이 됐고요. 보수는 못 드려요."
 partial_line = "모자는 떨어졌는데 다른 데도 건드리셨어요. 그만큼 덜어 낼게요."
+
+excluded_flags = PackedStringArray("knot.fathers_sword")

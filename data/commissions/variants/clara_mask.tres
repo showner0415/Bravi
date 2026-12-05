@@ -32,3 +32,7 @@ success_line = "가면이 계단에 굴렀대요. 구경꾼이 흩어지고 손�
 decline_line = "그래요. 오늘은 뒷문으로 손님을 받을게요."
 fail_line = "가면이 아직 그 여자 얼굴에 있어요. 구경판은 그대로고요. 보수는 못 드려요."
 partial_line = "가면 말고 딴 데도 베었다고들 해요. 구경꾼이 야유했으니 깎을게요."
+
+sets_flags = PackedStringArray("clara_mask_done")
+success_flags = PackedStringArray("clara_mask_kept")
+excluded_flags = PackedStringArray("clara_mask_done")

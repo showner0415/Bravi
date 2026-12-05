@@ -157,11 +157,24 @@ static func day_path(day: int) -> String:
 	return "user://bravi_story_d%d_save.json" % day
 
 
-## 다른 날(또는 day 0이면 어느 날이든)의 따로 둔 파일이면 그 까닭, 아니면 빈 글.
-static func other_day_refusal(path: String, day: int) -> String:
-	for other in [20, 25, 30]:
-		if other != day and _normal(path) == _normal(day_path(other)):
-			return "%s는 %d일차의 저장 파일이다" % [day_path(other), other]
+## 저장 도구가 받는 날(076c의 20 · 25 · 30, 094 2251의 37 · 40 · 55).
+const SAVE_DAYS: Array[int] = [20, 25, 30, 37, 40, 55]
+
+
+## 매듭을 못 해낸 손(-KnotFail)의 날 저장 파일(094 2251). 해낸 손의 파일과 따로다.
+static func day_fail_path(day: int) -> String:
+	return "user://bravi_story_d%d_fail_save.json" % day
+
+
+## 다른 날(또는 day 0이면 어느 날이든)의 따로 둔 파일이면 그 까닭, 아니면 빈 글. fail은 쓰려는 파일이 못 해낸 손의 것인가.
+static func other_day_refusal(path: String, day: int, fail := false) -> String:
+	for other in SAVE_DAYS:
+		for other_fail in [false, true]:
+			if other == day and other_fail == fail:
+				continue
+			var guarded := day_fail_path(other) if other_fail else day_path(other)
+			if _normal(path) == _normal(guarded):
+				return "%s는 %d일차의 저장 파일이다" % [guarded, other]
 	return ""
 
 

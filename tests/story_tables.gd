@@ -42,3 +42,16 @@ const CHARACTER_KINDS := {
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []
+
+## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다).
+const RECURRING_STEPS := [
+	{"base": "res://data/commissions/throw_match.tres", "kept": "res://data/commissions/variants/throw_match_s1_kept.tres", "failed": "res://data/commissions/variants/throw_match_s1_failed.tres",
+		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": false, "same_duel_failed": true, "done_from_day": 37, "decision": 2243},
+	{"base": "res://data/commissions/variants/sister_hat.tres", "kept": "res://data/commissions/variants/sister_hat_s1_kept.tres", "failed": "res://data/commissions/variants/sister_hat_s1_failed.tres",
+		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 37, "decision": 2243},
+	{"base": "res://data/commissions/variants/clara_mask.tres", "kept": "res://data/commissions/variants/clara_mask_s1_kept.tres", "failed": "res://data/commissions/variants/clara_mask_s1_failed.tres",
+		"done_flag": "clara_mask_done", "kept_flag": "clara_mask_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": -1, "decision": 2244},
+]
+
+## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
+const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}}

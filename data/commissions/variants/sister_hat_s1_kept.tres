@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 1
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "오라버니가 베아트리체 외상을 제 입으로 털어놓고 갚겠다고 했어요. 그런데 그 여자는 값보다 망신이 먼저래요. 이번엔 오라버니도 알고 맡기는 거예요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베요.
+모자만 떨어뜨려 주세요. 모자 가게 주인이 제 모자를 떨구면 망신은 그쪽 몫이니까요. 살갗은 건드리지 마세요. 외상은 둘이서 갚을게요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+opponent_wears_hat = true
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "모자가 굴렀대요. 오라버니가 그 자리에서 외상 장부를 내밀었고요. 둘이서 갚기로 했어요."
+decline_line = "알겠어요. 오라버니랑 둘이 가서 빌어 볼게요."
+fail_line = "모자가 그대로예요. 그래도 이번엔 오라버니랑 같이 고개를 숙였어요. 보수는 못 드려요."
+partial_line = "모자는 떨어졌는데 다른 데도 건드리셨어요. 그만큼 덜어 낼게요."
+requires_flags = PackedStringArray("sister_sword_kept")

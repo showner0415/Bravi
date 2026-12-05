@@ -1,5 +1,5 @@
 extends SceneTree
-## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-NoPlay] [-Flags dunned_master,sparred_master].
+## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-Day 20|25|30|37|40|55 [-KnotFail(40 · 55만)]] [-NoPlay] [-Flags dunned_master,sparred_master].
 ## 따로 둔 파일 하나만 쓴다 — 받은 경로가 기본 저장이거나 플레이테스트 저장이면 쓰지 않고 FAIL이다. 설정 파일은 건드리지 않는다.
 
 const StorySave := preload("res://tests/story_save.gd")
@@ -15,10 +15,13 @@ func _initialize() -> void:
 	var base := false
 	var retry := false
 	var day_n := 0
+	var knot_fail := false
 	var extra := PackedStringArray()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--day="):
 			day_n = int(arg.substr(6))
+		elif arg == "--knotfail":
+			knot_fail = true
 		elif arg == "--bent":
 			bent = true
 		elif arg == "--base":
@@ -32,7 +35,10 @@ func _initialize() -> void:
 		elif arg.begins_with("--flags="):
 			extra = PackedStringArray(arg.substr(8).split(",", false))
 	if day_n > 0:
-		_write_day(day_n, path, bent or base or retry or not extra.is_empty())
+		_write_day(day_n, path, bent or base or retry or not extra.is_empty(), knot_fail)
+		return
+	if knot_fail:
+		_fail("-KnotFail은 -Day 40 · 55와만 쓴다")
 		return
 	if StorySave.day_of(chapter) == 0:
 		_fail("장 %d의 저장은 없다(1 · 2 · 3 · 4 · 5)" % chapter)
@@ -71,20 +77,24 @@ func _initialize() -> void:
 
 
 ## --day=N: 늘 해냄 손의 N일차 아침. 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
-func _write_day(day_n: int, path: String, mixed: bool) -> void:
+func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> void:
 	if mixed:
 		_fail("-Day는 장 갈래(-Bent · -Base · -Retry · -Flags)와 함께 쓰지 않는다")
 		return
-	if not [20, 25, 30].has(day_n):
-		_fail("-Day는 20 · 25 · 30만 받는다")
+	if not StorySave.SAVE_DAYS.has(day_n):
+		_fail("-Day는 %s만 받는다" % str(StorySave.SAVE_DAYS))
+		return
+	# 37일차 아침은 매듭 판이 그날 줄의 머리라 못 해낸 갈래가 따로 없다(2251).
+	if knot_fail and not [40, 55].has(day_n):
+		_fail("-KnotFail은 -Day 40 · 55와만 쓴다")
 		return
 	if path == "":
-		path = StorySave.day_path(day_n)
+		path = StorySave.day_fail_path(day_n) if knot_fail else StorySave.day_path(day_n)
 	var refusal := StorySave.refusal(path)
 	if refusal == "":
 		refusal = StorySave.other_chapter_refusal(path, 0)
 	if refusal == "":
-		refusal = StorySave.other_day_refusal(path, day_n)
+		refusal = StorySave.other_day_refusal(path, day_n, knot_fail)
 	if refusal != "":
 		_fail(refusal)
 		return
@@ -99,7 +109,10 @@ func _write_day(day_n: int, path: String, mixed: bool) -> void:
 		_fail("걸은 줄 수 %d, 기대 %d" % [rows.size(), day_n - 1])
 		return
 	var last: Dictionary = rows[rows.size() - 1]
-	var morning: Dictionary = Walk._morning(day_n, last["flags"], int(last["money"]), int(last["reputation"]))
+	var morning_flags: Array = (last["flags"] as Array).duplicate()
+	if knot_fail:
+		morning_flags.erase("sister_sword_kept")
+	var morning: Dictionary = Walk._morning(day_n, morning_flags, int(last["money"]), int(last["reputation"]))
 	if not SaveStore.write(path, morning):
 		_fail("저장을 쓰지 못했다: %s" % path)
 		return
@@ -114,6 +127,10 @@ func _write_day(day_n: int, path: String, mixed: bool) -> void:
 	var duels: int = (load(Session.ECONOMY_PATH) as EconomyRules).duels_per_day
 	print("STORY SAVE OK %s %s" % [path, ProjectSettings.globalize_path(path)])
 	print("STORY SAVE FRONT day=%d %s" % [day_n, Walk._front(check.data, day_n, duels)])
+	var line_ids: Array[String] = []
+	for listed in check.data.commissions:
+		line_ids.append(Walk._stem(listed))
+	print("STORY SAVE LINE %d guests=%d %s" % [day_n, check.commission_count(), "|".join(line_ids)])
 	quit(0)
 
 

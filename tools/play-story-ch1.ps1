@@ -11,11 +11,13 @@
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5                              # day-59 morning after chapter 4 is done (reputation 40, 121 jobs done); day 60 starts with Anselmo (the edict duel)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5 -Base                        # same, but chapter 4 ended failed (the base paragraph)
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Chapter 5 -Retry                       # chapter 5 already opened and lost once (story.open.edict.60.letgo.1): day 60 shows the asked-again line (only with -Chapter 5)
-#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 20|25|30                           # plan 076c: the always-done hand's morning of that day, from the 100-day golden's walk (user://bravi_story_d<N>_save.json); not with -Chapter -Bent -Base -Retry -Flags
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 20|25|30|37|40|55                  # plan 076c (094 adds 37, 40, 55): the always-done hand's morning of that day, from the 100-day golden's walk (user://bravi_story_d<N>_save.json); not with -Chapter -Bent -Base -Retry -Flags
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 40|55 -KnotFail                    # plan 094 decision 2251: same morning without sister_sword_kept (the knot failed; user://bravi_story_d<N>_fail_save.json); not with -Day 37 or without -Day
+#   -Day also prints "STORY SAVE LINE <day> guests=<that day's guest count> <id>|<id>|..." (the whole line of that day, built the way the game builds it).
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -NoPlay                               # write only, no window
 #
 # Writes ONLY user://bravi_story_ch1_save.json (-Chapter 1, day 4), user://bravi_story_ch2_save.json (-Chapter 2, day 19) or user://bravi_story_ch3_save.json (-Chapter 3, day 32) user://bravi_story_ch4_save.json (-Chapter 4, day 45) or user://bravi_story_ch5_save.json (-Chapter 5, day 59): separate files.
-# -Day writes ONLY user://bravi_story_d20_save.json, _d25_ or _d30_ (separate files); the story save prints a "STORY SAVE FRONT" line with that day's first three guests.
+# -Day writes ONLY user://bravi_story_d20_save.json, _d25_, _d30_, _d37_, _d40_ or _d55_ (and _d40_fail_ / _d55_fail_ with -KnotFail; separate files); the story save prints a "STORY SAVE FRONT" line with that day's first three guests.
 # A path that is another chapter's file (or another day's) is refused too.
 # The real save (user://bravi_save.json) and the playtest save (user://bravi_playtest_save.json) are refused by tests/story_save_main.gd, and the settings file is never touched.
 # The game is started with BRAVI_SAVE_PATH pointing at that file; the variable is put back afterwards (like tools/start-playtest.ps1).
@@ -25,8 +27,9 @@ param(
 	[string[]]$Flags = @(),
 	[ValidateSet(1, 2, 3, 4, 5)]
 	[int]$Chapter = 1,
-	[ValidateSet(20, 25, 30)]
+	[ValidateSet(20, 25, 30, 37, 40, 55)]
 	[int]$Day = 0,
+	[switch]$KnotFail,
 	[switch]$Bent,
 	[switch]$Base,
 	[switch]$Retry,
@@ -40,7 +43,15 @@ if ($PSBoundParameters.ContainsKey('Day')) {
 		Write-Output "RESULT: FAIL (-Day cannot be combined with -Chapter, -Bent, -Base, -Retry or -Flags; no save written)"
 		exit 1
 	}
-	if (-not $Path) { $Path = "user://bravi_story_d${Day}_save.json" }
+	if ($KnotFail -and @(40, 55) -notcontains $Day) {
+		Write-Output "RESULT: FAIL (-KnotFail only goes with -Day 40 or 55; no save written)"
+		exit 1
+	}
+	if (-not $Path) { $Path = if ($KnotFail) { "user://bravi_story_d${Day}_fail_save.json" } else { "user://bravi_story_d${Day}_save.json" } }
+}
+if ($KnotFail -and -not $PSBoundParameters.ContainsKey('Day')) {
+	Write-Output "RESULT: FAIL (-KnotFail only goes with -Day 40 or 55; no save written)"
+	exit 1
 }
 if (-not $Path) { $Path = "user://bravi_story_ch${Chapter}_save.json" }
 $ErrorActionPreference = 'Stop'
@@ -55,6 +66,7 @@ $project = Split-Path -Parent $PSScriptRoot
 
 $userArgs = "--chapter=$Chapter --path=$Path"
 if ($PSBoundParameters.ContainsKey('Day')) { $userArgs = "--day=$Day --path=$Path" }
+if ($KnotFail) { $userArgs += ' --knotfail' }
 if ($Bent) { $userArgs += ' --bent' }
 if ($Base) { $userArgs += ' --base' }
 if ($Retry) { $userArgs += ' --retry' }

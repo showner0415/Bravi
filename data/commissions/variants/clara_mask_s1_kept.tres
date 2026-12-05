@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 0
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "모자 장인 클라라"
+dialogue = "지난번 판 뒤로 구경하던 사람 몇이 제 가게에 들러 모자를 써 보고, 몇은 사 갔어요. 로산나가 또 판을 벌인다길래 이번엔 쫓지 않고 제 가게 앞으로 불렀어요. 그 여자는 가면을 스치면 고쳐 쓰고 위아래로 찔러요.
+앞문을 열어 두고 볼게요. 가면은 그 여자가 무너진 뒤에야 벗겨지니 서두르지 마세요. 다른 데를 베면 손님들이 야유해요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "가면이 계단에 굴렀대요. 오늘은 앞문으로 모자를 셋이나 팔았어요."
+decline_line = "그래요. 오늘은 앞문만 열어 두고 볼게요."
+fail_line = "가면이 그대로예요. 그래도 앞문은 열어 둘게요. 보수는 못 드려요."
+partial_line = "가면 말고 딴 데도 베었다고들 해요. 구경꾼이 야유했으니 깎을게요."
+requires_flags = PackedStringArray("clara_mask_kept")

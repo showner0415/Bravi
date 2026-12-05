@@ -34,7 +34,7 @@ const REACTION_FLOOR := 0.5
 const BIG_CUT_COLOR := Color(1, 0.5, 0.1)
 ## 단마다 정한 날(결정 583). 코드의 tier_for_day와 따로 손으로 적어 견준다.
 const FROM_DAYS := {
-	BARTOLO_PATH: [4, 5, 6, 7, 9, 11],
+	BARTOLO_PATH: [4, 5, 6, 7, 9, 11, 38],
 	BRUNO_PATH: [4, 5, 6, 7, 9, 11],
 	LORENZO_PATH: [7, 9, 11, 13, 15],
 	SERAFINA_PATH: [7, 9, 11, 13, 15],
@@ -1028,7 +1028,7 @@ func t116_new_routes() -> String:
 	var all_parry := _mode(&"parry")
 
 	# (가) 네 번 베기: 넷을 다 막으면 빈틈이 열리고(패리면 덤), 셋째에서 틀리면 그 한 번만 맞고 끝난다.
-	var four_source := _find_or_note(errs, _last_attacks(bartolo), "네 번 베기", "바르톨로")
+	var four_source := _find_or_note(errs, bartolo.tiers[5].attacks, "네 번 베기", "바르톨로")
 	if four_source != null:
 		var four := _solo(four_source)
 		var blocked := _play(_drill_opp(bartolo, four), {}, _stop_strikes(4), 30.0)

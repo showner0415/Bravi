@@ -1,12 +1,14 @@
 extends RefCounted
-## T422 · T423 · T424 · T425: 인물 노트(계획 093, 결정 2192~2194)의 이름 · 노트의 꼴 · 판의 셈(INFO) · 플래그 고아.
+## T422 · T423 · T424 · T425: 인물 노트(계획 093, 결정 2192~2194)의 이름 · 노트의 꼴 · 판의 셈(INFO) · 플래그 고아. T426: 되풀이 사본 묶음(계획 094, 결정 2242).
 ## 판정은 순수 함수(입력 → 문제 목록)이고, 테스트마다 실제 데이터에 문제 0과 글 안의 나쁜 표본이 잡힘을 함께 단언한다. 로드한 자원은 고치지 않는다.
 
 const Tables := preload("res://tests/story_tables.gd")
+const ClientLines := preload("res://tests/client_line_tests.gd")
 
 const NOTES_PATH := "res://docs/story/characters.md"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 const COMMISSION_DIR := "res://data/commissions"
+const DAY_DIR := "res://data/days"
 const OPPONENT_DIR := "res://data/opponents"
 
 ## 073이 true로 바꾸면 문턱 모자람이 실패가 된다(결정 2194). 그 전에는 INFO 줄만 찍는다.
@@ -37,6 +39,8 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T423", "name": "인물 노트의 꼴(2192): 머리 = id · 칸 일곱(상대 여덟) · S0~S4 · 보임 표시 · 나오는 판의 경로", "fn": t423_notes},
 		{"id": "T424", "name": "판의 셈(2194, INFO): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
 		{"id": "T425", "name": "플래그 고아 0(2192): 궤적의 백틱 플래그가 데이터에 있고 story.open · story.done은 안 쓴다", "fn": t425_flags},
+		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한, 어김 다섯", "fn": t426_recurring},
+		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
 	]
 
 
@@ -674,4 +678,317 @@ func t425_flags() -> String:
 	_expect(errs, _has(bad, "S1: `story.done."), "[표본] story.done 토큰이 안 잡혔다")
 	_expect(errs, _has(bad, "`flag.zzz`"), "[표본] 없는 플래그가 안 잡혔다")
 	_expect(errs, _has(bad, "`story.end.none.*`"), "[표본] 맞는 것이 없는 .*가 안 잡혔다")
+	return _ok(errs)
+
+
+# ================================================================ T426
+
+## 되풀이 사본 묶음(결정 2242~2244, 계획 094)의 판정 함수들. 모두 순수 함수(입력 → 문제 목록)다.
+
+func _path_of(res: Resource) -> String:
+	return res.resource_path if res != null else ""
+
+
+func _condition_sig(condition: Resource) -> String:
+	var script: Script = condition.get_script()
+	var parts := PackedStringArray([script.resource_path])
+	for prop: Dictionary in condition.get_property_list():
+		var usage := int(prop["usage"])
+		if (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (usage & PROPERTY_USAGE_STORAGE) != 0:
+			parts.append("%s=%s" % [prop["name"], str(condition.get(String(prop["name"])))])
+	return "|".join(parts)
+
+
+func _conditions_sig(c: Commission) -> String:
+	var parts := PackedStringArray()
+	for condition in c.conditions:
+		parts.append(_condition_sig(condition))
+	return ";".join(parts)
+
+
+## ④ 의뢰인 · 그림 · 상대 · 무대는 늘 같고, same_duel이면 판의 값도 같다.
+func same_problems(base: Commission, copy: Commission, same_duel: bool, label: String) -> Array[String]:
+	var out: Array[String] = []
+	var checks: Array = [
+		["client_name", base.client_name, copy.client_name],
+		["client_portrait", _path_of(base.client_portrait), _path_of(copy.client_portrait)],
+		["opponent", _path_of(base.opponent), _path_of(copy.opponent)],
+		["stage", _path_of(base.stage), _path_of(copy.stage)],
+	]
+	if same_duel:
+		checks.append_array([
+			["conditions", _conditions_sig(base), _conditions_sig(copy)],
+			["opponent_posture_max", base.opponent_posture_max, copy.opponent_posture_max],
+			["opponent_recover_posture", base.opponent_recover_posture, copy.opponent_recover_posture],
+			["opponent_wears_hat", base.opponent_wears_hat, copy.opponent_wears_hat],
+			["base_reward", base.base_reward, copy.base_reward],
+			["tip_max", base.tip_max, copy.tip_max],
+			["reputation_effect", str(base.reputation_effect), str(copy.reputation_effect)],
+			["haggle_min_stars", base.haggle_min_stars, copy.haggle_min_stars],
+		])
+	for row: Array in checks:
+		if row[1] != row[2]:
+			out.append("[④] %s: %s가 S0과 다르다(%s ≠ %s)" % [label, row[0], str(row[1]), str(row[2])])
+	return out
+
+
+## ⑦ 정산 한마디 셋(비지 않음 · 길이 · 금지 글자)과 흥정 대답 둘(길이 · 금지 글자). 상수는 client_line_tests의 것이다.
+func line_problems(c: Commission, label: String) -> Array[String]:
+	var out: Array[String] = []
+	var settle: Array = [["success_line", c.success_line], ["partial_line", c.partial_line], ["fail_line", c.fail_line]]
+	for row: Array in settle:
+		var text := String(row[1])
+		if text.is_empty():
+			out.append("[⑦] %s: %s가 비었다" % [label, row[0]])
+		if text.length() > ClientLines.SETTLE_MAX:
+			out.append("[⑦] %s: %s가 %d자(상한 %d): '%s'" % [label, row[0], text.length(), ClientLines.SETTLE_MAX, text])
+	var haggle: Array = [["haggle_agree_line", c.haggle_agree_line], ["haggle_refuse_line", c.haggle_refuse_line]]
+	for row: Array in haggle:
+		var text := String(row[1])
+		if text.length() > ClientLines.HAGGLE_MAX:
+			out.append("[⑦] %s: %s가 %d자(상한 %d): '%s'" % [label, row[0], text.length(), ClientLines.HAGGLE_MAX, text])
+	for row: Array in settle + haggle:
+		for ch in ClientLines.FORBIDDEN:
+			if String(row[1]).contains(ch):
+				out.append("[⑦] %s: %s에 금지 글자 %s" % [label, row[0], ch.c_escape()])
+	return out
+
+
+## ① ② ④ ⑥ ⑦: 한 묶음의 문 칸 · 갈래 · 같은 판 값 · 사연 · 글. others = 다른 묶음의 표시 갈래(Array of Array).
+func bundle_problems(base: Commission, kept: Commission, failed: Commission, step: Dictionary, others: Array) -> Array[String]:
+	var out: Array[String] = []
+	var done := String(step["done_flag"])
+	var kept_flag := String(step["kept_flag"])
+	var label := String(step["base"]).get_file()
+	if not base.excluded_flags.has(done):
+		out.append("[②] %s: S0의 excluded_flags에 %s가 없다" % [label, done])
+	if not kept.requires_flags.has(kept_flag):
+		out.append("[②] %s: kept의 requires_flags에 %s가 없다" % [label, kept_flag])
+	if not failed.requires_flags.has(done) or not failed.excluded_flags.has(kept_flag):
+		out.append("[②] %s: failed의 requires에 %s · excluded에 %s가 없다" % [label, done, kept_flag])
+	var cases: Array = [[[], "S0"], [[done], "failed"], [[done, kept_flag], "kept"]]
+	var extras: Array = [[]]
+	for extra: Array in others:
+		if not extra.has(done) and not extra.has(kept_flag):
+			extras.append(extra)
+	for extra: Array in extras:
+		for row: Array in cases:
+			var flags := PackedStringArray(row[0] + extra)
+			var standing: Array[String] = []
+			if base.allowed_by(flags):
+				standing.append("S0")
+			if failed.allowed_by(flags):
+				standing.append("failed")
+			if kept.allowed_by(flags):
+				standing.append("kept")
+			if standing.size() != 1 or standing[0] != String(row[1]):
+				out.append("[①] %s: 플래그 %s에서 선 것 %s (기대 [%s])" % [label, str(flags), str(standing), row[1]])
+	out.append_array(same_problems(base, kept, bool(step["same_duel_kept"]), label + " kept"))
+	out.append_array(same_problems(base, failed, bool(step["same_duel_failed"]), label + " failed"))
+	for copy: Commission in [kept, failed]:
+		if copy.dialogue == base.dialogue or copy.dialogue.get_slice("\n", 0) == base.dialogue.get_slice("\n", 0):
+			out.append("[⑥] %s: 사본의 사연이나 첫 문단이 S0과 같다" % label)
+	for pair: Array in [[base, label], [kept, label + " kept"], [failed, label + " failed"]]:
+		out.append_array(line_problems(pair[0], String(pair[1])))
+	return out
+
+
+## ⑤ (가) (나): lists = [{"name", "day"(꼬리 판은 −1), "commissions"}].
+func placement_problems(lists: Array, base: Commission, kept: Commission, failed: Commission, done_from_day: int) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Dictionary in lists:
+		var cs: Array = entry["commissions"]
+		var day := int(entry["day"])
+		var at_base := cs.find(base)
+		var at_kept := cs.find(kept)
+		var at_failed := cs.find(failed)
+		var where := String(entry["name"])
+		if at_kept >= 0 and (at_base < 0 or at_kept != at_base + 1):
+			out.append("[⑤ 나] %s: kept가 S0 바로 뒤에 있지 않다" % where)
+		if at_failed >= 0 and (at_kept < 0 or at_failed != at_kept + 1):
+			out.append("[⑤ 나] %s: failed가 kept 바로 뒤에 있지 않다" % where)
+		var must := at_base >= 0 and (day < 0 or (done_from_day >= 0 and day >= done_from_day))
+		if must and (at_kept != at_base + 1 or at_failed != at_kept + 1):
+			out.append("[⑤ 가] %s: S0 뒤에 kept · failed가 차례로 없다" % where)
+	return out
+
+
+## ③ done · kept 표시를 남기는 의뢰들(sets_flags의 done, success_flags의 kept). 묶음 자신의 사본은 뺀다.
+func flag_sources(all: Array, step: Dictionary) -> Array[Commission]:
+	var out: Array[Commission] = []
+	var own: Array[String] = [String(step["kept"]), String(step["failed"])]
+	for entry in all:
+		var c := entry as Commission
+		if c == null or own.has(c.resource_path):
+			continue
+		if c.sets_flags.has(String(step["done_flag"])) or c.success_flags.has(String(step["kept_flag"])):
+			out.append(c)
+	return out
+
+
+func _day_lists() -> Array:
+	var out: Array = []
+	for file in DirAccess.get_files_at(DAY_DIR):
+		if not file.ends_with(".tres"):
+			continue
+		var stem := file.get_basename()
+		var day := -1
+		if stem.begins_with("day_") and stem.substr(4).is_valid_int():
+			day = stem.substr(4).to_int()
+		elif not stem.begins_with("tail_"):
+			continue
+		var data := load(DAY_DIR.path_join(file)) as DayData
+		if data != null:
+			out.append({"name": file, "day": day, "commissions": data.commissions})
+	return out
+
+
+func _step_flags(step: Dictionary) -> Array:
+	return [String(step["done_flag"]), String(step["kept_flag"])]
+
+
+func t426_recurring() -> String:
+	var errs: Array[String] = []
+	var sched := load(SCHEDULE_PATH) as DaySchedule
+	var all: Array = []
+	for path in _tres_paths(COMMISSION_DIR):
+		var loaded := load(path) as Commission
+		if loaded != null:
+			all.append(loaded)
+	var lists := _day_lists()
+	var others: Array = []
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		others.append(_step_flags(step))
+	var sample: Array = []
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		var base := load(String(step["base"])) as Commission
+		var kept := load(String(step["kept"])) as Commission
+		var failed := load(String(step["failed"])) as Commission
+		var label := String(step["base"]).get_file()
+		if base == null or kept == null or failed == null:
+			errs.append("[①] %s 묶음의 파일을 못 읽었다" % label)
+			continue
+		errs.append_array(bundle_problems(base, kept, failed, step, others))
+		errs.append_array(placement_problems(lists, base, kept, failed, int(step["done_from_day"])))
+		var sources := flag_sources(all, step)
+		var has_done := false
+		var has_kept := false
+		for source in sources:
+			has_done = has_done or source.sets_flags.has(String(step["done_flag"]))
+			has_kept = has_kept or source.success_flags.has(String(step["kept_flag"]))
+			errs.append_array(line_problems(source, source.resource_path.get_file()))
+		_expect(errs, has_done and has_kept, "[③] %s: done(%s) · kept(%s) 표시를 남기는 의뢰가 데이터에 없다" % [label, step["done_flag"], step["kept_flag"]])
+		# (다) done_from_day는 done을 남기는 이야기의 from_day와 같고, 이야기가 없으면 −1이며 S0이 어느 날 목록에도 없다.
+		var tale_from := -1
+		if sched != null:
+			for tale in sched.tales:
+				if tale != null and tale.commission != null and tale.commission.sets_flags.has(String(step["done_flag"])):
+					tale_from = tale.from_day
+		_expect(errs, int(step["done_from_day"]) == tale_from, "[⑤ 다] %s: done_from_day %d (기대 %d — done을 남기는 이야기의 from_day, 없으면 −1)" % [label, int(step["done_from_day"]), tale_from])
+		if int(step["done_from_day"]) < 0:
+			for entry: Dictionary in lists:
+				_expect(errs, not (entry["commissions"] as Array).has(base), "[⑤ 다] %s가 %s에 서 있다 — done_from_day와 표를 고쳐라(079)" % [label, entry["name"]])
+		if sample.is_empty() and bool(step["same_duel_kept"]) and bool(step["same_duel_failed"]):
+			sample = [base, kept, failed, step]
+
+	# 어김 단언 다섯(표본: 같은 판 사본이 둘 다 있는 묶음)과 범위 밖 오탐 0.
+	if sample.is_empty():
+		errs.append("[표본] 같은 판 사본 묶음이 표에 없다")
+		return _ok(errs)
+	var s_base: Commission = sample[0]
+	var s_kept: Commission = sample[1]
+	var s_failed: Commission = sample[2]
+	var s_step: Dictionary = sample[3]
+	var from_day := int(s_step["done_from_day"])
+	var no_gate := s_kept.duplicate() as Commission
+	no_gate.requires_flags = PackedStringArray()
+	_expect(errs, _has(bundle_problems(s_base, no_gate, s_failed, s_step, []), "[②]"), "[어김 ②] 문 칸 하나를 지운 묶음을 못 잡는다")
+	var pay := s_failed.duplicate() as Commission
+	pay.base_reward += 5
+	_expect(errs, _has(bundle_problems(s_base, s_kept, pay, s_step, []), "[④]"), "[어김 ④] same_duel인데 보수가 다른 사본을 못 잡는다")
+	var scrambled: Array = [{"name": "꼬리 표본", "day": -1, "commissions": [s_kept, s_base, s_failed]}]
+	_expect(errs, _has(placement_problems(scrambled, s_base, s_kept, s_failed, from_day), "[⑤ 나]"), "[어김 ⑤ 나] S0 뒤가 아닌 자리의 사본을 못 잡는다")
+	var bare_head: Array = [{"name": "머리 표본", "day": from_day, "commissions": [s_base]}]
+	_expect(errs, _has(placement_problems(bare_head, s_base, s_kept, s_failed, from_day), "[⑤ 가]"), "[어김 ⑤ 가] done_from_day 이상의 머리 날에 S0만 있는 목록을 못 잡는다")
+	var long_copy := s_kept.duplicate() as Commission
+	long_copy.partial_line = "가".repeat(ClientLines.SETTLE_MAX + 1)
+	_expect(errs, _has(line_problems(long_copy, "표본"), "[⑦]"), "[어김 ⑦] 상한보다 한 글자 긴 partial_line을 못 잡는다")
+	var early_head: Array = [{"name": "이른 머리 표본", "day": from_day - 1, "commissions": [s_base]}]
+	_expect(errs, placement_problems(early_head, s_base, s_kept, s_failed, from_day).is_empty(), "[범위 밖] done_from_day 전의 머리 날에 S0만 있는 목록이 잡힌다")
+	return _ok(errs)
+
+
+# ================================================================ T427
+
+## 늦은 단(결정 2245, 계획 094): 앞 단과 고유 하나만 다르고, 날이 매듭 이야기 바로 뒤다. 순수 함수(입력 → 문제 목록)다.
+func late_tier_problems(prev: Array, now: Array, from_day: int, tale_from: int, other_days: Array, label: String) -> Array[String]:
+	var out: Array[String] = []
+	if from_day != tale_from + 1:
+		out.append("[①] %s: from_day %d (기대 이야기의 from_day %d + 1)" % [label, from_day, tale_from])
+	var prev_base: Array = []
+	var prev_sig: Array = []
+	var now_base: Array = []
+	var now_sig: Array = []
+	for atk: AttackData in prev:
+		if atk.signature:
+			prev_sig.append(atk)
+		else:
+			prev_base.append(atk)
+	for atk: AttackData in now:
+		if atk.signature:
+			now_sig.append(atk)
+		else:
+			now_base.append(atk)
+	if prev_base != now_base:
+		out.append("[②] %s: 기본 공격이 앞 단과 다르다" % label)
+	var changed := 0
+	for atk in now_sig:
+		if not prev_sig.has(atk):
+			changed += 1
+	if changed != 1 or prev_sig.size() != now_sig.size():
+		out.append("[②] %s: 고유가 앞 단과 %d개 다르다(기대 하나)" % [label, changed])
+	for day in other_days:
+		if int(day) > 16:
+			out.append("[③] %s: 늦은 단이 아닌 단이 %d일차에 선다(1주차 사다리 ≤ 16)" % [label, int(day)])
+	return out
+
+
+func t427_late_tiers() -> String:
+	var errs: Array[String] = []
+	var sched := load(SCHEDULE_PATH) as DaySchedule
+	var sample: Array = []
+	for id: String in Tables.LATE_TIERS:
+		var spec: Dictionary = Tables.LATE_TIERS[id]
+		var opp := load(OPPONENT_DIR.path_join(id + ".tres")) as OpponentData
+		if opp == null or sched == null:
+			errs.append("[①] %s: 상대나 일정을 못 읽었다" % id)
+			continue
+		var index := int(spec["tier"]) - 2
+		if index < 1 or index >= opp.tiers.size():
+			errs.append("[①] %s: %d단이 tiers에 없다" % [id, int(spec["tier"])])
+			continue
+		var tale_from := -1
+		for tale in sched.tales:
+			if tale != null and String(tale.id) == String(spec["after_tale"]):
+				tale_from = tale.from_day
+		var other_days: Array = []
+		for i in opp.tiers.size():
+			if i != index:
+				other_days.append(opp.tiers[i].from_day)
+		var prev: Array = opp.tiers[index - 1].attacks
+		var now: Array = opp.tiers[index].attacks
+		errs.append_array(late_tier_problems(prev, now, opp.tiers[index].from_day, tale_from, other_days, id))
+		_expect(errs, opp.tiers[index].from_day == int(spec["from_day"]), "[①] %s: from_day %d (표 %d)" % [id, opp.tiers[index].from_day, int(spec["from_day"])])
+		if sample.is_empty():
+			sample = [prev, now, opp.tiers[index].from_day, tale_from, other_days]
+	if sample.is_empty():
+		errs.append("[표본] 늦은 단 표가 비었다")
+		return _ok(errs)
+	# 어김 단언 둘: 기본까지 바뀐 늦은 단 · from_day가 어긋난 늦은 단.
+	var s_prev: Array = sample[0]
+	var s_now: Array = sample[1]
+	var bad_base: Array = s_now.duplicate()
+	bad_base[0] = s_now[1]
+	_expect(errs, _has(late_tier_problems(s_prev, bad_base, int(sample[2]), int(sample[3]), sample[4], "표본"), "[②]"), "[어김 ②] 기본까지 바뀐 늦은 단을 못 잡는다")
+	_expect(errs, _has(late_tier_problems(s_prev, s_now, int(sample[3]) + 2, int(sample[3]), sample[4], "표본"), "[①]"), "[어김 ①] from_day가 어긋난 늦은 단을 못 잡는다")
 	return _ok(errs)

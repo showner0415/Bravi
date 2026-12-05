@@ -462,8 +462,21 @@ func _unit_id(c: Commission) -> String:
 			marks.append(flag)
 	marks.sort()
 	if marks.is_empty():
-		return "file:" + _cfile(c)
+		return "file:" + _same_duel_base(_cfile(c))
 	return "mark:" + ",".join(marks)
+
+
+## same_duel인 되풀이 사본은 제 S0과 한 단위다(결정 2242).
+func _same_duel_base(file: String) -> String:
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		var copies: Array[String] = []
+		if step["same_duel_kept"]:
+			copies.append(String(step["kept"]).get_file())
+		if step["same_duel_failed"]:
+			copies.append(String(step["failed"]).get_file())
+		if copies.has(file):
+			return String(step["base"]).get_file()
+	return file
 
 
 ## 결정 2041 ①~③. stats["doubles"]에 단위가 둘인 열쇠의 수를 돌려준다.

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마라"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "이번엔 오라버니도 알아요. 빈 칼집을 차고 온 날 밤, 처음으로 둘이 터놓고 얘기했거든요. 칼을 세 번 떨군 뒤로 오라버니는 이어 베다가 한 번 끊고, 칼을 고쳐 쥔 다음 마저 베요. 막히면 성질을 못 이기고 크게 휘두르는 건 그대로고요.
+이번엔 져 주지 마세요. 오라버니가 먼저 청한 대련이에요. 세 번 무너뜨리되 베지는 마세요. 끊긴 박에서 서둘러 누르면 받아넘기지 못하고 막기만 돼요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 40
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 4, "fail": -1}
+haggle_min_stars = 4
+success_line = "세 번 무너지고도 오라버니가 웃었대요. 이번엔 저도 옆에서 같이 웃었어요."
+decline_line = "…그래요. 오라버니한테는 제가 말할게요. 이젠 둘 다 아는 일이니까요."
+fail_line = "대련이 흐지부지 끝났어요. 오라버니가 봐준 거냐고 물어요. 보수는 못 드려요."
+partial_line = "대련이라더니 한 번 베였다고 오라버니가 투덜대요. 다는 못 드려요."
+haggle_agree_line = "알겠어요, 그 값에 해요. 오라버니 몫도 제가 낼게요."
+haggle_refuse_line = "죄송해요, 그 값은 어렵겠어요. 처음 값으로 해요. 덤도 줄여야겠어요."
+requires_flags = PackedStringArray("sister_sword_kept")
