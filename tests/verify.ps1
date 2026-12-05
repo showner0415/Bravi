@@ -4,6 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File tests/verify.ps1 -Only tests,smoke
 #   powershell -ExecutionPolicy Bypass -File tests/verify.ps1 -Shots "$env:TEMP\bravi-shots" -Stats
 #
+# -Long (plan 092 decision 2187) adds, at the end of the default steps, storygold500 (the 500-day line golden tests/golden/story_walk_500.txt, hand always) and storylong (the 500-day walk of all six default hands, no golden; prints its "bandact," and "walkratio," lines). Without -Long the steps and the output do not change; name them with -Only to run them alone.
 # Imports once, then runs the steps with -SkipImport: tests, smoke, opponent (shots), ui (shots), pattern (shots), counter (shots), storygold (the score-hand line golden of the 14-day story walk, plan 068), storygold100 (the same for the 100-day walk, plan 075b).
 # -Stats adds the headless duel statistics (tests/run_duel_stats.ps1 with its defaults; run that script for other settings). It also adds the part-reach table (tests/run_part_reach.ps1 defaults; its "reach," lines are printed).
 # -Shots <dir>: the three shot steps open a window and save PNGs under <dir>\opponent, <dir>\ui, <dir>\pattern.
@@ -36,6 +37,7 @@ param(
 	[string]$Only = '',
 	[string]$Shots = '',
 	[switch]$Stats,
+	[switch]$Long,
 	[string]$LogDir = ''
 )
 
@@ -56,6 +58,7 @@ Write-Output "logs: $LogDir"
 
 $steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold', 'storygold100')
 if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers', 'sera3', 'sera3wrong', 'sera3naive', 'sera3tiers', 'amends', 'amendswrong', 'amendsrash', 'amendstiers', 'nino4', 'nino4wrong', 'nino4naive', 'nino4tiers', 'nino4parry', 'matteo4', 'matteo4wrong', 'matteo4rash', 'matteo4tiers', 'bastihand','bastihandwrong', 'bastihandtiers', 'bastidisarm', 'bastinaive', 'bastidisarmtiers', 'edict5', 'edict5wrong', 'edict5naive', 'edict5low', 'edict5tiers', 'dojo1', 'dojo1wrong', 'dojo1naive', 'dojo2', 'dojo2wrong', 'dojo3', 'dojo3wrong', 'dojo4', 'dojo4wrong', 'father1', 'father1wrong', 'father2', 'father2wrong', 'father3', 'father3wrong', 'father3rash', 'father4', 'father4naive', 'wideapron', 'wideapronwrong', 'widehead', 'wideheadwrong', 'wideshove', 'wideshovewrong', 'widehat', 'widehatwrong', 'widehold', 'wideholdwrong', 'wideholdrash', 'widehand', 'widehandwrong', 'widehandnaive', 'dyers1', 'dyers1wrong', 'dyers2', 'dyers2wrong', 'dyers3', 'dyers3wrong', 'oncesilk', 'oncesilkwrong', 'oncehat', 'oncehatwrong', 'oncetoll', 'oncetollwrong', 'oncepipe', 'oncepipewrong', 'oncebooth', 'onceboothwrong','oncesaffron', 'oncesaffronwrong', 'oncefeud', 'oncefeudwrong', 'rosa', 'rosaparry', 'rosaread', 'rosahead', 'rosamask', 'rosamaskwrong', 'rosamaskread') }
+if ($Long) { $steps += @('storygold500', 'storylong') }
 if ($Only) { $steps = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
@@ -77,7 +80,7 @@ Write-Output 'import: OK'
 $scripts = @{
 	tests = 'run_tests.ps1'; smoke = 'run_smoke.ps1'; opponent = 'run_opponent_shots.ps1'
 	ui = 'run_ui_shots.ps1'; pattern = 'run_pattern_shots.ps1'; feel = 'run_feel_shots.ps1'; stats = 'run_duel_stats.ps1'
-	reach = 'run_part_reach.ps1'; counter = 'run_part_counter_shots.ps1'; partstats = 'run_duel_stats.ps1'; storygold = 'run_story_walk.ps1'; storygold100 = 'run_story_walk.ps1'
+	reach = 'run_part_reach.ps1'; counter = 'run_part_counter_shots.ps1'; partstats = 'run_duel_stats.ps1'; storygold = 'run_story_walk.ps1'; storygold100 = 'run_story_walk.ps1'; storygold500 = 'run_story_walk.ps1'; storylong = 'run_story_walk.ps1'
 	tierwrong = 'run_duel_stats.ps1'; tierclean = 'run_duel_stats.ps1'
 	spar = 'run_duel_stats.ps1'; sparwrong = 'run_duel_stats.ps1'; sparparry = 'run_duel_stats.ps1'
 	court = 'run_duel_stats.ps1'; courtwrong = 'run_duel_stats.ps1'; courtnaive = 'run_duel_stats.ps1'; noble = 'run_duel_stats.ps1'; noblewrong = 'run_duel_stats.ps1'
@@ -97,6 +100,8 @@ $extra = @{
 	# Plan 068 decision 1730: the score-hand golden. The hand "always" walks the OLD14 schedule (tests/old14.gd) 42 days and its lines are compared with tests/golden/story_walk_42.txt (rewrite it with run_story_walk.ps1 -Mode base -Old14 -Days 42 -Hands always -WriteGolden whenever a chapter is added). (plan 075b: -Old14, the walk default is now 100 days on the real schedule)
 	storygold = @('-Mode', 'base', '-Hands', 'always', '-CheckGolden', '-Old14', '-Days', '42')
 	storygold100 = @('-Mode', 'base', '-Hands', 'always', '-CheckGolden', '-Days', '100')
+	storygold500 = @('-Mode', 'base', '-Hands', 'always', '-CheckGolden', '-Long')
+	storylong = @('-Mode', 'base', '-Long')
 	# Small tier set (plan 040 decision 593): every opponent's last tier; a bot that misjudges heights and one that does not.
 	tierwrong = @('-Tier', 'last', '-Opening', '3', '-Nine', '-Miss', '0.1')
 	tierclean = @('-Tier', 'last', '-Opening', '3', '-Nine')
@@ -307,7 +312,8 @@ foreach ($step in $steps) {
 	if ($step -eq 'rosahead') { $out | Where-Object { $_ -match '^(stat|habit),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('rosamask', 'rosamaskwrong', 'rosamaskread') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('widehold', 'wideholdwrong', 'wideholdrash') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|hold|parts),' } | ForEach-Object { Write-Output "  $_" } }
-	if ($step -eq 'storygold' -or $step -eq 'storygold100') { $out | Where-Object { $_ -match '^story golden' } | ForEach-Object { Write-Output "  $_" } }
+	if ($step -eq 'storygold' -or $step -eq 'storygold100' -or $step -eq 'storygold500') { $out | Where-Object { $_ -match '^story golden' } | ForEach-Object { Write-Output "  $_" } }
+	if ($step -eq 'storylong') { $out | Where-Object { $_ -match '^(bandact|walkratio),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'reach') { $out | Where-Object { $_ -match '^reach,' } | ForEach-Object { Write-Output "  $_" } }
 }
 

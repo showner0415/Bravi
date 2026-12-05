@@ -1,6 +1,7 @@
 extends RefCounted
-## T416 · T418 · T419 · T420: 긴 틀(계획 092, 결정 2182~2185)의 막 표시 · 화면의 막 이름 · 막의 규칙 · 날 목록.
+## T416 · T417 · T418 · T419 · T420 · T421: 긴 틀(계획 092, 결정 2182~2188)의 막 표시 · 늦게 찬 막 표시 · 화면의 막 이름 · 막의 규칙 · 날 목록 · 걷기의 새 줄과 표시 모으기.
 ## 번호 밀림: 계획 문서의 T415 · T417 · T418이 이 파일에서는 T416 · T418 · T419다(T415는 계획 078b가 잡았다). 나중 묶음의 T416 · T419 · T420은 T417 · T420 · T421.
+const Walk := preload("res://tests/story_walk.gd")
 ## 로드한 자원은 고치지 않는다(지은 장 · 사본만).
 
 const Fixture := preload("res://tests/story_fixture.gd")
@@ -13,9 +14,11 @@ const DECLINED_ID := "abcdefghijklmnopqrstuvwx"
 func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T416", "name": "막 표시 · 장 끝 표시: 열림 · 해냄 · 다시 청함 · 돌려보냄 · 옛 저장의 채움 · 읽는 쪽은 그대로", "fn": t416_act_marks},
+		{"id": "T417", "name": "늦게 찬 막 표시(2165): 표시 전엔 못 한 이야기로 적고 · 찬 뒤 다시 서고 · 마감 뒤엔 안 서고 · excluded 표시가 든 날은 적지 않는다", "fn": t417_late_act_mark},
 		{"id": "T418", "name": "화면의 막 이름: 1막은 옛 글 그대로 · 2막부터 'M막 K장'", "fn": t418_act_labels},
 		{"id": "T419", "name": "막의 규칙: act_problems", "fn": t419_act_rules},
 		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 꼬리 60바퀴 · day_for가 옛 식과 같은 객체 · 서로 다른 날 파일 수 그대로", "fn": t420_day_list},
+		{"id": "T421", "name": "걷기의 새 줄(2187)과 표시 모으기(2188): bandact_lines · ratio_lines(long) · story_mark_flags", "fn": t421_walk_lines},
 	]
 
 
@@ -128,6 +131,43 @@ func t416_act_marks() -> String:
 	return _ok(errs)
 
 
+# ================================================================ T417
+
+func t417_late_act_mark() -> String:
+	var errs: Array[String] = []
+	var real := load(SCHEDULE_PATH) as DaySchedule
+	var tale := Fixture.act_tale(&"tact", 20, 40, PackedStringArray(["story.act.2"]))
+	var tales: Array = [tale]
+
+	# ① 20일차: 표시 없음 → 줄에 안 서고, 폐점에 못 한 이야기로 적힌다.
+	var plain := PackedStringArray()
+	var built20 := TaleLine.build(real.day_for(20), tales, plain, 20, 3, 1)
+	_expect(errs, not (built20["returned"] as PackedStringArray).has("tact") and not (built20["data"] as DayData).commissions.has(tale.commission), "[①] 표시 전인데 tact가 줄에 섰다")
+	var closed20 := TaleLine.on_close(plain, tales, [], 20)
+	_expect(errs, closed20.has("tale_missed.tact"), "[①] 20일차 폐점이 tale_missed.tact를 적지 않았다 %s" % str(closed20))
+
+	# ② 25일차: 표시가 차 있다 → 다시 서고 줄의 둘째 자리다.
+	var late := PackedStringArray(["story.act.2", "tale_missed.tact"])
+	var built25 := TaleLine.build(real.day_for(25), tales, late, 25, 3, 1)
+	_expect(errs, (built25["returned"] as PackedStringArray).has("tact"), "[②] 25일차에 tact가 다시 서지 않았다")
+	var line25: Array[Commission] = (built25["data"] as DayData).commissions
+	_expect(errs, line25.size() > 1 and line25[1] == tale.commission, "[②] tact가 줄의 둘째 자리가 아니다")
+
+	# ③ 41일차: 마감(until_day 40)이 지났다.
+	var built41 := TaleLine.build(real.day_for(41), tales, late, 41, 3, 1)
+	_expect(errs, not (built41["returned"] as PackedStringArray).has("tact") and not (built41["data"] as DayData).commissions.has(tale.commission), "[③] 마감 뒤(41일차)에 tact가 섰다")
+
+	# ④ excluded_flags가 표시인 이야기: 표시가 든 날의 폐점은 못 한 것으로 적지 않는다(대조: excluded가 없으면 적는다).
+	var open_act := PackedStringArray(["story.act.2"])
+	var control := TaleLine.on_close(open_act, tales, [], 20)
+	_expect(errs, control.has("tale_missed.tact"), "[④] 대조(excluded 없음)에서 tale_missed.tact가 없다")
+	var barred := Fixture.act_tale(&"tact", 20, 40, PackedStringArray())
+	barred.commission.excluded_flags = PackedStringArray(["story.act.2"])
+	var closed := TaleLine.on_close(open_act, [barred], [], 20)
+	_expect(errs, not closed.has("tale_missed.tact"), "[④] excluded 표시가 든 날에 tale_missed.tact를 적었다")
+	return _ok(errs)
+
+
 # ================================================================ T418
 
 func t418_act_labels() -> String:
@@ -222,4 +262,77 @@ func t420_day_list() -> String:
 	for i in 98:
 		used_old[real.days[i].resource_path] = true
 	_expect(errs, used_all.size() == used_old.size(), "[④] 서로 다른 날 파일 %d (기대 %d)" % [used_all.size(), used_old.size()])
+	return _ok(errs)
+
+
+# ================================================================ T421
+
+func _chapter_of(id: String, act: int) -> StoryChapter:
+	var chapter := StoryChapter.new()
+	chapter.id = StringName(id)
+	chapter.act = act
+	return chapter
+
+
+func _summary_row(id: String, first: int, end_day: int) -> Dictionary:
+	return {"id": id, "first": first, "end": "kept" if end_day > 0 else "open", "end_day": end_day, "stood": 0, "lost": 0, "all_but": 0}
+
+
+func _commission_with(requires: PackedStringArray, excluded: PackedStringArray) -> Commission:
+	var commission := Commission.new()
+	commission.requires_flags = requires
+	commission.excluded_flags = excluded
+	return commission
+
+
+func t421_walk_lines() -> String:
+	var errs: Array[String] = []
+
+	# ① bandact_lines: 막 1의 장 둘 · 막 2의 장 둘.
+	var chapters: Array = [_chapter_of("a", 1), _chapter_of("b", 1), _chapter_of("c", 2), _chapter_of("d", 2)]
+	var ok_rows: Array[Dictionary] = [_summary_row("a", 5, 30), _summary_row("b", 40, 62), _summary_row("c", 80, 150), _summary_row("d", 160, 230)]
+	var lines := Walk.bandact_lines("always", ok_rows, chapters)
+	var want_ok := PackedStringArray(["bandact,always,1,b,62,60-66,OK", "bandact,always,2,c,80,78-86,OK", "bandact,always,2,d,230,220-240,OK"])
+	_expect(errs, lines == want_ok, "[①] always 줄이 기대와 다르다: %s" % str(lines))
+	var bad_rows: Array[Dictionary] = [_summary_row("a", 5, 30), _summary_row("b", 40, 70), _summary_row("c", 70, 150), _summary_row("d", 160, 0)]
+	var bad := Walk.bandact_lines("always", bad_rows, chapters)
+	var want_bad := PackedStringArray(["bandact,always,1,b,70,60-66,LATE", "bandact,always,2,c,70,78-86,EARLY", "bandact,always,2,d,0,220-240,NEVER"])
+	_expect(errs, bad == want_bad, "[①] EARLY · LATE · NEVER 줄이 기대와 다르다: %s" % str(bad))
+	_expect(errs, Walk.bandact_lines("calm", ok_rows, chapters).is_empty(), "[①] 띠가 없는 손에 줄이 있다")
+	var no_rows: Array[Dictionary] = []
+	_expect(errs, Walk.bandact_lines("always", no_rows, []).is_empty(), "[①] 장이 없는 걷기에 줄이 있다")
+	var one_act: Array = [_chapter_of("a", 1), _chapter_of("b", 1)]
+	var one_rows: Array[Dictionary] = [_summary_row("a", 5, 30), _summary_row("b", 40, 62)]
+	_expect(errs, Walk.bandact_lines("always", one_rows, one_act).size() == 1, "[①] 1막뿐인 일정은 1막 끝 한 줄이어야 한다")
+
+	# ② ratio_lines(…, true): 1일차부터 30일 창이 더해지고, false는 옛 줄과 같다.
+	var rows: Array[Dictionary] = []
+	for day in range(1, 41):
+		rows.append({"day": day, "made": 1, "fought": 2})
+	var no_summary: Array[Dictionary] = []
+	var old_lines := Walk.ratio_lines("x", rows, no_summary)
+	_expect(errs, old_lines == Walk.ratio_lines("x", rows, no_summary, false), "[②] long 거짓이 옛 줄과 다르다")
+	_expect(errs, old_lines == PackedStringArray(["walkratio,x,15-34,20,40,50"]), "[②] 옛 줄이 기대와 다르다: %s" % str(old_lines))
+	var long_lines := Walk.ratio_lines("x", rows, no_summary, true)
+	_expect(errs, long_lines == PackedStringArray(["walkratio,x,15-34,20,40,50", "walkratio,x,1-30,30,60,50"]), "[②] long 줄이 기대와 다르다: %s" % str(long_lines))
+
+	# ③ story_mark_flags: 막 · 장 끝 표시만, 정렬, 겹침 없음.
+	var commissions: Array = [
+		_commission_with(PackedStringArray(["story.act.2"]), PackedStringArray()),
+		_commission_with(PackedStringArray(), PackedStringArray(["story.end.ch1.kept"])),
+		_commission_with(PackedStringArray(["knot.x"]), PackedStringArray()),
+		_commission_with(PackedStringArray(["story.act.2"]), PackedStringArray()),
+	]
+	var marks := Fixture.story_mark_flags(commissions, [], [])
+	_expect(errs, marks == PackedStringArray(["story.act.2", "story.end.ch1.kept"]), "[③] 표시 둘이 아니다: %s" % str(marks))
+	var tale := Fixture.act_tale(&"tmark", 5, 0, PackedStringArray(["story.act.3"]))
+	var item := StoryNews.new()
+	item.excluded_flags = PackedStringArray(["story.end.x.failed"])
+	var all_marks := Fixture.story_mark_flags(commissions, [tale], [item])
+	_expect(errs, all_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.ch1.kept", "story.end.x.failed"]), "[③] 이야기 · 소식의 표시가 모이지 않았다: %s" % str(all_marks))
+
+	# ④ 실제 데이터는 아직 표시를 안 쓴다(092 시점 — 097 · 096이 표시를 쓰면 이 단언을 고친다).
+	var real := load(SCHEDULE_PATH) as DaySchedule
+	var real_marks := Fixture.story_mark_flags(CommissionLibrary.load_tree("res://data/commissions/"), real.tales, real.news)
+	_expect(errs, real_marks.is_empty(), "[④] 실제 데이터가 막 · 장 끝 표시를 쓴다: %s" % str(real_marks))
 	return _ok(errs)

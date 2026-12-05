@@ -15,6 +15,7 @@
 #   ... -Mode frame -Days 100 -Hands always,half,halfb,fail,failhurt,declinekey   # plan 075: also bandend/walkknot/walkvia/walkratio/walkgap/walkqueue/walkchain/walkmoney lines (score hands only)
 #   ... -Mode base -Gates 'draft,ch1=24/9/5/0/16' -Hands always,half   # plan 075c: real schedule with gate fields overridden (presets draft, ch1early; chN=rep/done/day/gap/latest); adds walkshort lines
 #   ... -Mode only5 -Hands ch5lose,ch5losedecline,ch5worst              # real schedule + chapter 5 alone (opens on day 2)
+#   ... -Mode base -Long -Hands always -WriteGolden                   # plan 092: -Long = --days=500 --long (500-day walk, bandact lines, 30-day ratio windows); golden tests/golden/story_walk_500.txt; -Mode base -Hands always only
 #
 # Walks the real schedule day by day (no duels; the hand decides the result). Record hands and score hands never run in one process:
 # mixing them (or -WriteGolden with a score hand) ends with "RESULT: FAIL (record and score hands in one run)".
@@ -26,6 +27,7 @@ param(
 	[string]$Hands = '',
 	[int]$Days = 100,
 	[switch]$Old14,
+	[switch]$Long,
 	[string]$Gates = '',
 	[switch]$WriteGolden,
 	[switch]$NoStory,
@@ -56,7 +58,13 @@ if (-not $SkipImport) {
 	}
 }
 
+if ($Long -and $PSBoundParameters.ContainsKey('Days') -and $Days -ne 500) {
+	Write-Output "RESULT: FAIL (-Long walks 500 days; -Days $Days given)"
+	exit 1
+}
+if ($Long) { $Days = 500 }
 $userArgs = "--mode=$Mode --days=$Days"
+if ($Long) { $userArgs += " --long" }
 if ($Hands) { $userArgs += " --hands=$Hands" }
 if ($Old14) { $userArgs += " --old14" }
 if ($Gates) { $userArgs += " --gates=$Gates" }
@@ -65,7 +73,7 @@ if ($NoStory) { $userArgs += " --no-story" }
 if ($CheckGolden) { $userArgs += " --check-golden" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|walkknot|walkvia|walkshort|walkratio|walkgap|walkgapwin|walknews|walkqueue|walkchain|walkmoney|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkshort|walkratio|walkgap|walkgapwin|walknews|walkqueue|walkchain|walkmoney|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })

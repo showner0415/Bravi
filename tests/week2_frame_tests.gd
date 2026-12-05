@@ -8,6 +8,7 @@ const Title := preload("res://scripts/title.gd")
 const HelpBook := preload("res://scripts/ui/help_book.gd")
 const Old14 := preload("res://tests/old14.gd")
 const Walk := preload("res://tests/story_walk.gd")
+const Fixture := preload("res://tests/story_fixture.gd")
 
 const COMMISSION_DIR := "res://data/commissions/"
 const VARIANT_DIR := "res://data/commissions/variants/"
@@ -687,7 +688,28 @@ func _flag_sets() -> Array:
 	for flag: String in ENDED_FLAGS:
 		all.append(base[5] + [flag])
 		all.append(base[6] + [flag])
+	# 데이터가 쓰는 막 · 장 끝 표시의 갈래(계획 092 2188). 지금 데이터는 표시를 안 써서 더해지는 것이 없다.
+	var marks := _story_mark_flags()
+	var top_act := 0
+	for mark in marks:
+		all.append(base[5] + [mark])
+		all.append(base[6] + [mark])
+		if mark.begins_with(StoryLine.ACT_PREFIX) and mark.substr(StoryLine.ACT_PREFIX.length()).is_valid_int():
+			top_act = maxi(top_act, mark.substr(StoryLine.ACT_PREFIX.length()).to_int())
+	if top_act > 0:
+		var acts: Array = []
+		for n in range(1, top_act + 1):
+			acts.append(StoryLine.act_flag(n))
+		all.append(base[5] + acts)
+		all.append(base[6] + acts)
 	return all
+
+
+## 실제 의뢰 트리와 실제 일정의 이야기 · 소식이 requires_flags · excluded_flags에 쓰는 막 · 장 끝 표시(정렬, 겹침 없음).
+func _story_mark_flags() -> PackedStringArray:
+	var schedule := _real_schedule()
+	var commissions: Array = CommissionLibrary.load_tree(COMMISSION_DIR)
+	return Fixture.story_mark_flags(commissions, schedule.tales, schedule.news)
 
 
 func _load_stem(stem: String) -> Commission:

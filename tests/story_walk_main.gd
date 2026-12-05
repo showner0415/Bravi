@@ -18,6 +18,7 @@ const NOSTORY_GOLDEN_FMT := "res://tests/golden/tale_walk_%d_nostory.txt"
 const STORY_GOLDEN_FMT := "res://tests/golden/story_walk_%d.txt"
 const OLD14_GOLDEN_DAYS := 42
 const REAL_GOLDEN_DAYS := 100
+const LONG_GOLDEN_DAYS := 500
 const DEFAULT_DAYS := 100
 const GOLDEN_HAND := "always"
 
@@ -34,6 +35,7 @@ func _initialize() -> void:
 	var check_golden := false
 	var old14 := false
 	var gates := ""
+	var long_walk := false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			mode = arg.substr(7)
@@ -49,9 +51,18 @@ func _initialize() -> void:
 			check_golden = true
 		elif arg == "--old14":
 			old14 = true
+		elif arg == "--long":
+			long_walk = true
 		elif arg.begins_with("--gates="):
 			gates = arg.substr(8)
-	var golden_days := OLD14_GOLDEN_DAYS if old14 else REAL_GOLDEN_DAYS
+	var golden_days := REAL_GOLDEN_DAYS
+	if old14:
+		golden_days = OLD14_GOLDEN_DAYS
+	elif days == LONG_GOLDEN_DAYS:
+		golden_days = LONG_GOLDEN_DAYS
+	if long_walk and (days != LONG_GOLDEN_DAYS or old14):
+		_fail("--long은 500일 실제 일정만 걷는다(-Old14와 함께 못 쓴다, 일수 %d)" % days)
+		return
 	var golden_path := GOLDEN_FMT % golden_days
 	var nostory_golden_path := NOSTORY_GOLDEN_FMT % golden_days
 	var story_golden_path := STORY_GOLDEN_FMT % golden_days
@@ -98,6 +109,9 @@ func _initialize() -> void:
 		return
 	if check_golden and not (only_always and mode == "base" and not no_story and not write_golden and days == golden_days):
 		_fail("-CheckGolden takes only -Mode base -Hands always with %d days (no -NoStory, no -WriteGolden)" % golden_days)
+		return
+	if golden_days == LONG_GOLDEN_DAYS and (write_golden or check_golden) and not (mode == "base" and only_always and not no_story):
+		_fail("500일의 골든은 -Mode base -Hands always만 쓴다(기록 손 · -NoStory의 500 골든은 없다)")
 		return
 	if mode != "base" and records > 0:
 		_fail("frame · only5는 점수 손만 걷는다")
@@ -167,6 +181,9 @@ func _initialize() -> void:
 					print(line)
 				for line in Walk.bandend_lines(hand, summary):
 					print(line)
+				if long_walk:
+					for line in Walk.bandact_lines(hand, summary, built.chapters):
+						print(line)
 				sum_text += Walk.frame_summary(rows, built.chapters, summary, built.tales)
 			print(sum_text)
 			for line in Walk.knot_lines(hand, rows):
@@ -175,7 +192,7 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.short_lines(hand, rows):
 				print(line)
-			for line in Walk.ratio_lines(hand, rows, end_summary):
+			for line in Walk.ratio_lines(hand, rows, end_summary, long_walk):
 				print(line)
 			print(Walk.gap_line(hand, rows, end_summary))
 			for line in Walk.gap_window_lines(hand, rows, end_summary):

@@ -22,6 +22,13 @@ const BANDS := {
 ## 엔딩(5장이 끝난 날)이 이 날 안이어야 한다. 아래 한도는 bandend 줄이 쓴다(계획 075 결정 2038).
 const END_LIMITS := {"always": 66, "half": 85, "declinekey": 72, "fail": 100}
 const END_LOWER := 60
+## 막의 목표 띠(계획 092 2187 — 임시, 막 로드맵이 고친다). 열쇠는 band_key(), 막 → {first: 첫 장의 첫날, end: 마지막 장이 끝난 날}. 1막 끝은 END_LOWER · END_LIMITS를 쓴다.
+const ACT_BANDS := {
+	"always": {2: {"first": [78, 86], "end": [220, 240]}, 3: {"first": [240, 258], "end": [380, 420]}},
+	"half": {2: {"first": [78, 105], "end": [220, 270]}, 3: {"first": [240, 290], "end": [380, 470]}},
+	"declinekey": {2: {"first": [78, 92], "end": [220, 250]}, 3: {"first": [240, 270], "end": [380, 435]}},
+	"fail": {2: {"first": [78, 115], "end": [220, 290]}, 3: {"first": [240, 310], "end": [380, 495]}},
+}
 const CH5_SPAN_LIMIT := 18
 const CH5_STOOD_LIMIT := 9
 const OPPONENT_DIR := "res://data/opponents/"
@@ -595,6 +602,48 @@ static func bandend_lines(hand: String, summary: Array[Dictionary]) -> PackedStr
 	return out
 
 
+## bandact,<손>,<막>,<장 id>,<날>,<아래>-<위>,OK|EARLY|LATE|NEVER: 막 2 이상은 첫 장의 첫날 줄, 모든 막은 마지막 장이 끝난 날 줄. 띠가 없는 손 · 장 없는 걷기 · 장 없는 막은 줄이 없다.
+static func bandact_lines(hand: String, summary: Array[Dictionary], chapters: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	var key := band_key(hand)
+	if key == "" or summary.is_empty():
+		return out
+	var acts: Array[int] = []
+	for chapter in chapters:
+		var act := int(chapter.act)
+		if not acts.has(act):
+			acts.append(act)
+	acts.sort()
+	for act in acts:
+		var first_i := -1
+		var last_i := -1
+		for i in mini(chapters.size(), summary.size()):
+			if int(chapters[i].act) == act:
+				if first_i < 0:
+					first_i = i
+				last_i = i
+		if first_i < 0:
+			continue
+		var table: Dictionary = ACT_BANDS[key]
+		if act >= 2 and table.has(act):
+			var lo_hi: Array = table[act]["first"]
+			var first := int(summary[first_i]["first"])
+			out.append("bandact,%s,%d,%s,%d,%d-%d,%s" % [hand, act, summary[first_i]["id"], first, int(lo_hi[0]), int(lo_hi[1]), band_verdict(first, int(lo_hi[0]), int(lo_hi[1]))])
+		var end_lo := 0
+		var end_hi := 0
+		if act == 1:
+			end_lo = END_LOWER
+			end_hi = int(END_LIMITS[key])
+		elif table.has(act):
+			end_lo = int(table[act]["end"][0])
+			end_hi = int(table[act]["end"][1])
+		else:
+			continue
+		var end_day := int(summary[last_i]["end_day"])
+		out.append("bandact,%s,%d,%s,%d,%d-%d,%s" % [hand, act, summary[last_i]["id"], end_day, end_lo, end_hi, band_verdict(end_day, end_lo, end_hi)])
+	return out
+
+
 ## walkknot,<손>,<날>,<매듭 수>: 폐점 뒤 매듭 수가 전날과 다른 날마다 + 걷기의 마지막 날(겹치면 하나).
 static func knot_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -692,13 +741,17 @@ static func gates_schedule(base: DaySchedule, spec: String, errs: Array[String])
 
 
 ## walkratio,<손>,<창>,<손으로 짠 결투>,<결투>,<%>: 엔딩 날 E · 걸은 마지막 날 L로 창을 자르고 열흘 미만은 내지 않는다.
-static func ratio_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> PackedStringArray:
+static func ratio_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary], long := false) -> PackedStringArray:
 	var out := PackedStringArray()
 	if rows.is_empty():
 		return out
 	var ending := _end_day_of(summary)
 	var last_day := int(rows[rows.size() - 1]["day"])
-	for window in RATIO_WINDOWS:
+	var windows: Array = RATIO_WINDOWS.duplicate()
+	if long:
+		for start in range(1, last_day + 1, 30):
+			windows.append(["%d-%d" % [start, start + 29], start, start + 29])
+	for window in windows:
 		var label := str(window[0])
 		var from_day := int(window[1])
 		var to_day := int(window[2])

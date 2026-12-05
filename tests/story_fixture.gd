@@ -254,3 +254,47 @@ static func _tale(id: StringName, chapter_id: StringName, client: String, oppone
 	tale.from_day = 1
 	tale.chapter = chapter_id
 	return tale
+
+
+## 장 밖 이야기(chapter 빈 것) — from_day부터 until_day(0이면 마감 없음)까지, 의뢰는 requires 표시가 있어야 선다(계획 092 T417). 돌려보내면 닫힌다.
+static func act_tale(id: StringName, from_day: int, until_day: int, requires: PackedStringArray) -> TaleData:
+	var tale := _tale(id, &"", "막 손님 %s" % id, OpponentData.new())
+	tale.from_day = from_day
+	tale.until_day = until_day
+	tale.decline_returns = 0
+	tale.commission.requires_flags = requires
+	return tale
+
+
+## 의뢰 · 이야기 · 소식의 requires_flags · excluded_flags에서 막 표시(story.act.) · 장 끝 표시(story.end.)만 모은다(정렬, 겹침 없음, 짝 의뢰 포함).
+static func story_mark_flags(commissions: Array, tales: Array, news: Array) -> PackedStringArray:
+	var found := {}
+	var sources: Array = []
+	for entry in commissions:
+		sources.append(entry)
+	for entry in tales:
+		var tale := entry as TaleData
+		if tale != null:
+			sources.append(tale.commission)
+	for entry in sources:
+		var commission := entry as Commission
+		if commission == null:
+			continue
+		for each in [commission, commission.partner]:
+			if each != null:
+				_collect_marks(found, each.requires_flags)
+				_collect_marks(found, each.excluded_flags)
+	for entry in news:
+		var item := entry as StoryNews
+		if item != null:
+			_collect_marks(found, item.requires_flags)
+			_collect_marks(found, item.excluded_flags)
+	var keys: Array = found.keys()
+	keys.sort()
+	return PackedStringArray(keys)
+
+
+static func _collect_marks(found: Dictionary, flags: PackedStringArray) -> void:
+	for flag in flags:
+		if flag.begins_with(StoryLine.ACT_PREFIX) or flag.begins_with(StoryLine.END_PREFIX):
+			found[flag] = true
