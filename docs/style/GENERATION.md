@@ -1010,3 +1010,19 @@
 - 자르기: `cutparts.ps1 -Layout cutparts-bastiano.psd1`(k 0.6597) · `cutarms.ps1 -Sheet docs/style/basis/bastiano-arms.png -Layout cutarms-bastiano.psd1 -Out assets/art/opponents/bastiano`(K 0.38) → 스물한 장.
 - 쓴 장 3 / 몫 5(전신 1 · 파츠 시트 1 · 팔 시트 1, 다시 그리기 0). 막힌 호출 2(세지 않음).
 - 배운 것: 053b에서 그대로 통과한 팔 시트의 포즈 줄이 069b에서는 입력 단계의 폭력 거름에 두 번 걸렸다 — 거름은 같은 말에도 늘 같지 않다. "2D duel game · raised … overhead · full fencing lunge · point toward the viewer"를 "sport fencing game · fencing salute · sport fencing extension · tip"으로 바꾸고 넣는 그림은 그대로 둔 A1b가 첫 번에 통과했다(무엇이 걸렸는지는 가르지 못했다 — 넣는 그림만 바꾼 A1c는 부르지 않았다). 다음 상대의 팔 시트는 A1b의 말로 시작한다.
+
+### 계획 078b (2026-12-02~06, 상대 열한째 로산나의 제 몸. 몫: 최대 5장, 쓴 장 4 · 남은 1 — 전신 2 · 파츠 시트 1 · 팔 시트 1. 이 절은 `%TEMP%\bravi-style\078b\gen-log.md`에서 옮겼다)
+
+호출은 넷이다(`gpt-6.2-sol` · `high` · read-only, 호출마다 git · Codex 설정 해시를 앞뒤로 견줌). Codex 설정 해시가 2026-12-04에 사용자 쪽에서 바뀌어 새 바탕은 `09225B11…`이다(12-06의 호출은 모두 같은 바탕에서 앞뒤가 같았다).
+
+| 호출 | 입력 | 결과 | 판 |
+|---|---|---|---|
+| F1a (12-02) | `prompts/078b-F1a-rosanna-front.txt`, `in/078b-in-front`(스케치), `basis/bartolo-front.png`(화풍). thread `01a23479-ad65-79e2-a7b2-240d214c6853` | 1024×1536 | S1 불합격 — 굳은 확인 H8 · H9 · 4a · 4c · 4d · 짝 규칙 통과, H5 1화소(신호 구역의 살갗 섞임 552,379), 눈: 눈썹이 코로 내려가 찌푸림 · 비웃음. 받지 않음, `change-F1b.txt`를 씀 |
+| F1b 시도 1 (12-02 11:07) | 같은 입력에 고침 | **그림 없이 끊김**(로그 0바이트, 그림 호출 없음) | 세지 않음 |
+| F1b 시도 2 (12-06) | `prompts/078b-F1b-rosanna-front.txt`, `in/078b-in-front`, `basis/bartolo-front.png`. thread `01a247a7-4438-77b1-b22e-395618158557`, 76초 | `078b-F1b-rosanna-front-t2.png` 1024×1536 | S1 통과 — H3 · H5(0) · K1 · K2′ · K3′ · H8 · H9(눈금 1.07 / 잰 값 1.24) · 4a(2.29) · 4c(3.3) · 4d(25.7) · 짝 규칙. 그림자 S 31%는 옛 8~30 줄이라 세지 않음(F1a와 같다). 눈: 눈썹이 평평하거나 바깥으로 올라가고 한쪽 웃음 = 놀림, 나비 반가면 · 짧은 망토 · 두 빛 마름모 조끼 · 머리 꼬리 모두 맞다. `basis/rosanna-front.png` |
+| P1a | `prompts/078b-P1a-rosanna-parts.txt`, `basis/rosanna-front.png`, `in/078b-in-parts`(배치). thread `01a247aa-a8ea-7481-8de8-d29bc9ab297f`, 73초 | 1536×1024 | S2 통과 — A-1a · HP1(10) · 잘린 모서리 0 · 값 = 자른 줄 · 머리 셋의 상자 차 0 · 꼭대기 317.9 · H9s 1.08 · 머리 가운데의 자 262.0 · 눈 264.0 · 모자 쓴 꼭대기 350.2 · 발끝 209.5 · 키 527.4(식 530.5, 작은 사람 4 · 큰 사람 5, 코르넬리아 셋째) · 다리 윗선 16.0 · 조끼 끝 10.6 · 망토 끝 98.5 · 이음매 0 · 모자와 깃털 0. 눈: 머리 셋이 같은 가면 · 놀림 / 당황 / 어지러움이 갈린다(당황의 눈썹은 막대가 아니라 호 — 사소). `basis/rosanna-parts.png` |
+| A1a | `prompts/078b-A1a-rosanna-arms.txt`, `basis/rosanna-parts.png`, `in/078b-in-arms-f85`. thread `01a247b7-60cb-7101-950d-c20ce9bca40a`, 60초 | 1536×1024 | S3 통과 — A-1a · A-1b(덩이 3) · H5(0) · K1 · 자르기(11장, 모서리 0, 다시 맞춤 0/0) · K2′ · K3′ · A-3 색(소매 3/3, 장갑 3) · A-4 소매 1.03 · 주먹 0.88. **선 3.0단위(3.6~7.8)는 불합격 — 적고 받음**(어떤 K도 셋을 다 못 통과, 053b 848a · 069b 1801과 같다, K 0.30). 눈: 세 팔이 따로(든 팔 · 런지 · 겨눔), 포도주빛 소매 + 크림 장갑에 경계 하나씩. `basis/rosanna-arms.png` |
+
+- 자르기: `cutparts.ps1 -Layout cutparts-rosanna.psd1`(K 0.55) · `cutarms-glove.ps1 -Sheet docs/style/basis/rosanna-arms.png -Layout cutarms-rosanna.psd1 -Out assets/art/opponents/rosanna`(K 0.30) → 스물한 장. `cutarms-glove.ps1`은 `cutarms.ps1`이 소매 끝을 살갗 검사로 찾아 크림색 장갑을 못 찾아서 그 검사만 바꾼 사본이다.
+- 쓴 장 4 / 몫 5(전신 2 · 파츠 1 · 팔 1), 남은 1. 막힌 호출 0(F1b 시도 1은 그림 없이 끊겨 세지 않는다).
+- 판정: 눈 판정은 메인이 대신 했다("메인이 대신 판정 — 판 S-N에서 사용자가 본다").
