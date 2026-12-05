@@ -44,13 +44,13 @@
 - 장점이 곧 약점: 놓지 않는 손. 막혀도 다시 휘두르고 떨어진 칼을 고쳐 쥐는 끈기가 아버지 칼을 되찾게 했고, 같은 손이 결투질과 빚을 놓지 못하게 묶는다. 〔비침〕
 - 바뀜의 궤적:
   - S0 1막: 품삯 · 빨래 삯 · 모자값을 떼먹은 상대로 선다(`data/commissions/variants/first_blood_poor.tres` → `tomaso_helped`, `washer_done` 뒤의 `data/commissions/variants/washer_hand.tres`). 아버지 칼 연계에서 칼을 되찾고(`chain.fathers_sword.3`), 끝 판 `data/commissions/variants/sister_sword.tres`를 정산하면 결과와 상관없이 `knot.fathers_sword`가 선다. 끝 판을 거절하면 남는 데이터 플래그가 없다. 〔판〕
-  - S1 막간: 늦은 단 하나가 날로 선다(094가 opponent_01의 tiers에 37일차 무렵 from_day로 더함 — 플래그와 무관해 모든 손에 온다). 이어 베기의 박이 바뀌는 짝 하나다(빠르게가 아니라 결이 다르게, T113 그대로). 갈리는 것은 단 뒤 첫 throw_match 사본(이네스의 사연 — "오라버니") 첫 문단뿐이고, 꼬리의 나머지 셋(feather_cut · first_blood · throw_bet)은 첫 문단을 바꾸지 않는다. 갈림 셋: sister_sword의 해냄 플래그(094가 더함)면 "칼을 세 번 떨군 뒤로 오라버니가 끊어 베고 다시 쥐어요" / `chain.fathers_sword.3`은 있고 해냄 플래그 없음(못 해냄 · sister_sword 거절 · 아직 못 만남)이면 "아버지 칼이 무거워 베기가 길어졌어요" / `chain.fathers_sword.3` 없음(연계를 돌려보내 칼을 못 찾은 손)이면 "결투장을 하도 내고 다니더니 막혀도 한 박을 더 이어요"로 칼과 무관하게 같은 짝을 설명한다. 거절은 따로 갈리지 않는다. 남는 것: 버릇 "막히면 큰 베기", 외상 · 품삯 판의 상대 자리. 〔노트만 → 094〕
+  - S1 막간: 늦은 단 하나가 날로 선다 — 8단 "끊어 베기"(opponent_01의 tier_8, 38일차 — 매듭 이야기 37일차 바로 뒤, 플래그와 무관해 모든 손에 온다). 이어 베기 셋 뒤에 칼을 고쳐 쥐는 긴 박(1.0초)이 끼고 마지막 베기가 아래까지 온다(빠르게가 아니라 결이 다르게, T113 그대로). 꼬리에서는 바르톨로 판이 이네스 사본보다 먼저 오므로 까닭의 첫 귀띔은 단 하루 전, 매듭 `data/commissions/variants/sister_sword.tres`의 정산 한마디에 있다 — 해냄(`sister_sword_kept`)이면 "밤엔 마당에서 베다가 끊고 칼을 다시 쥐네요" / 부분 · 못 해냄(`knot.fathers_sword`만)이면 "아버지 칼이 무거워 베기가 길어진대요". 이네스의 throw_match 사본 첫 문단이 같은 짝을 이어 말한다. 꼬리의 나머지 셋(feather_cut · first_blood · throw_bet)은 첫 문단을 바꾸지 않는다. 셋째 갈래(`chain.fathers_sword.3` 없음 — 연계를 돌려보내 칼을 못 찾은 손 — "결투장을 하도 내고 다니더니 막혀도 한 박을 더 이어요")와 매듭을 거절했거나 38일차까지 못 만난 손의 까닭은 S0 판에 날로 거를 자리가 없어 096의 막간 꼬리 세트가 싣는다(그 손들도 카운터의 "이어 베기 8단"으로 단이 오른 것은 본다). 남는 것: 버릇 "막히면 큰 베기", 외상 · 품삯 판의 상대 자리. 〔판〕
   - S2 2막: (방향) 칙령이 사적인 결투를 막으려 하자 결투로 빚을 갚던 그가 루도비코의 "옛 끝을 보는 판" 쪽에 기운다. 누이가 그를 붙든다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 아버지 칼을 찬 채 구경꾼 줄에서 끝내 뽑지 않는다. 놓지 않던 손이 처음으로 칼자루를 놓고 버틴다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 떼먹었던 삯을 갚으러 토마소 · 넬라를 찾는 의뢰인으로 카운터에 선다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 체면 때문에 싸우던 사람이 진 판에 웃는다 — `data/commissions/chains/fathers_sword_3.tres` 정산 "지고도 웃더군". 복선은 `data/commissions/throw_match.tres` "한 번만 이기면 … 그만둘 거예요"(그를 채우는 것은 이긴 판이 아니라 아버지 칼로 끝까지 낸 판이었다). 〔판〕
-- 칼과 사연: 이어 베기(청록). 한 번 들면 멈추지 않는 베기가 놓지 않는 성미와 같다. 버릇 "막히면 큰 베기"는 누이 · 토마소 · 넬라 · 클라라가 사연마다 "성질을 못 이기고"로 귀띔한다. 단은 4~11일차에 다 오르고 머문다. 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet
+- 칼과 사연: 이어 베기(청록). 한 번 들면 멈추지 않는 베기가 놓지 않는 성미와 같다. 버릇 "막히면 큰 베기"는 누이 · 토마소 · 넬라 · 클라라가 사연마다 "성질을 못 이기고"로 귀띔한다. 단은 4~11일차에 다 오르고 머물다가, 38일차에 늦은 단 하나(8단 끊어 베기 — 아버지 칼을 되찾은 뒤의 박)가 선다. 〔판〕
+- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet
 
 ## ines
 - 이름: 이네스 — 「바르톨로의 누이 이네스」 · 되풀이 의뢰인
@@ -59,12 +59,12 @@
 - 장점이 곧 약점: 몰래 지키는 손. 오라버니가 모르게 판을 짜는 꼼꼼함이 그를 다치지 않게 하고, 같은 비밀이 그를 아이로 두고 그녀를 묶는다("오라버니는 아무것도 몰라요"). 〔비침〕
 - 바뀜의 궤적:
   - S0 1막: 꼬리의 `data/commissions/throw_match.tres` · `data/commissions/variants/sister_hat.tres`로 되풀이하고, 아버지 칼 연계를 연다(`data/commissions/chains/fathers_sword_1.tres` → `chain.fathers_sword.1`). 끝 판 `data/commissions/variants/sister_sword.tres`(`chain.fathers_sword.3` 뒤)를 정산하면 `knot.fathers_sword`. 꼬리 판을 거절하면 남는 플래그가 없고, 끝 판을 거절하면 매듭도 서지 않는다. 〔판〕
-  - S1 막간: 꼬리 판(throw_match · sister_hat)의 사본으로 갈린다. 갈림: 해냄 = sister_sword의 해냄 플래그(094가 더함) / 못 해냄 = `knot.fathers_sword` 있음 · 해냄 플래그 없음 / 거절 = 둘 다 없음. 부분(칼은 떨어졌는데 팔에 피 — "또 이를 갈아요")은 해냄 쪽에 든다 — 칼이 허리를 떠난 빈 칼집이 갈림의 사실이고, 피는 첫 문단 한 줄로만 남는다. 해냄이면 빈 칼집의 오라버니와 처음 터놓고, "이번엔 오라버니도 알아요"라며 져 주기 대신 대련을 청한다(받아 주기가 아니라 대련 — 몰래 짜던 판의 반대는 양쪽이 다 아는 판이다). 못 해냄이면 fail_line대로 칼은 아직 오라버니 허리에 있고, 그 칼로 결투장을 더 내는 그를 위해 "마지막으로" 한 번 더 져 달라 한다 — 뒷수습이 깊어진다. 거절이면 decline_line "제가 숨겨 볼게요"대로 칼을 숨기려다 들킨 뒤의 사본이 될 수 있으나, 지금 sister_sword의 거절을 가를 플래그가 없다(`chain.fathers_sword.3`만 있고 매듭이 없는 손은 아직 못 만난 손과 가려지지 않는다). 094가 그 플래그를 더할지 정하고, 안 더하면 거절한 손은 S0 판이 그대로 돈다. 남는 것: 피를 보지 말라는 조건, 첫 문단의 오라버니 버릇 귀띔, 그녀의 "제가". 〔노트만 → 094〕
+  - S1 막간: 꼬리 판(throw_match · sister_hat)의 사본으로 갈린다(꼬리에서 S0 바로 뒤에 선다). 갈림: 해냄 = `sister_sword_kept`(sister_sword의 해냄 — 충족도 70 넘음) → `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/sister_hat_s1_kept.tres` / 못 해냄 = `knot.fathers_sword` 있음 · `sister_sword_kept` 없음 → `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/sister_hat_s1_failed.tres` / 거절 = 둘 다 없음 → S0 판이 그대로 돈다("제가 숨겨 볼게요" 뒤에도 같은 부탁이 온다 — 거절을 가를 데이터 플래그는 두지 않았다, 거절의 S1은 096 · 097). 부분(칼은 떨궜는데 피를 봄 — "또 이를 갈아요")은 엔진의 해냄 문턱 아래라 못 해냄 쪽에 든다 — 못 해냄 사본은 칼이 어디 있는지 단정하지 않고 "그날 뒤로 … 이를 갈며"로 잇는다. 해냄이면 빈 칼집의 오라버니와 처음 터놓고, "이번엔 오라버니도 알아요"라며 져 주기 대신 대련을 청한다(몰래 짜던 판의 반대는 양쪽이 다 아는 판이다). 못 해냄이면 결투장을 더 내는 그를 위해 "마지막으로" 한 번 더 져 달라 한다 — 뒷수습이 깊어진다. 두 사본의 첫 문단이 오라버니의 바뀐 박(바르톨로 8단)을 귀띔한다. 남는 것: 피를 보지 말라는 조건, 첫 문단의 오라버니 버릇 귀띔, 그녀의 "제가". 〔판〕
   - S2 2막: (방향) 칙령이 오면 법정에 갈 돈이 없는 집의 다툼은 갈 곳을 잃는다(2166 ③). 칼을 싫어하던 그녀가 끝을 보지 않는 판을 지키는 쪽의 말을 한다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 앞에서 처음으로 저를 위한 의뢰를 든다. 오라버니가 아니라 제 다툼이다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 의뢰서의 이름에서 "바르톨로의 누이"가 빠지고, 오라버니와 나란히 빚 장부를 들고 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 결투질을 막으려던 사람이 제 손으로 결투를 산다 — `data/commissions/chains/fathers_sword_1.tres` "그 전에 제가 판을 잡았어요". 복선은 `data/commissions/throw_match.tres`(봐준 티 없이 지게 해 달라 — 결과를 몰래 짜는 사람). 〔판〕
-- 나오는 판: `data/commissions/throw_match.tres` · `data/commissions/variants/sister_hat.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/sister_sword.tres`
+- 나오는 판: `data/commissions/throw_match.tres` · `data/commissions/variants/sister_hat.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/sister_hat_s1_kept.tres` · `data/commissions/variants/sister_hat_s1_failed.tres`
 
 ## clara
 - 이름: 클라라 — 「모자 장인 클라라」 · 되풀이 의뢰인
@@ -73,12 +73,12 @@
 - 장점이 곧 약점: 조심성. "살갗은 안 돼요, 제가 곤란해져요"가 판을 깔끔하게 하고, 같은 조심이 거절할 때마다 그녀를 뒷문 · 덧문으로 물러서게 한다. 〔비침〕
 - 바뀜의 궤적:
   - S0 1막: 첫 주의 `data/commissions/feather_cut.tres`(바르톨로의 깃털), 꼬리의 `data/commissions/variants/milliner_hold.tres`, 이야기 `data/commissions/variants/rival_milliner.tres`(건너편 베아트리체와 법도의 겨룸). 남기는 플래그가 하나도 없어 해냄 · 못 해냄 · 거절이 다음 판을 가르지 않는다. 로산나의 되풀이 판 `data/commissions/variants/clara_mask.tres`는 아직 날 목록에 없다(079가 꼬리에 섞는다). 〔판〕
-  - S1 막간: 고리는 clara_mask의 사본이다. 갈림: 해냄 = clara_mask의 해냄 플래그 / 못 해냄 = clara_mask의 정산 표시만(둘 다 094가 더함 — 지금 clara_mask에는 플래그가 없다) / 거절 = 둘 다 없음(S0 판이 그대로 돈다). 해냄이면 가면이 벗겨지고 구경꾼이 손님이 된 것을 본 뒤, 계단의 판을 쫓지 않고 제 가게 앞으로 부른다. 사연의 "뒷문"이 "앞문"이 되고 "제가 곤란해져요"가 한 번 빠진다. 못 해냄이면 덧문을 내린 날이 늘어 한마디가 더 물러선다. 남는 것: 살갗을 금하는 조건, 로산나 상대, 머리(가면) 유효타. clara_mask가 꼬리에 들기(079) 전에는 S1이 서지 않는다. 〔노트만 → 094〕
+  - S1 막간: 고리는 clara_mask의 사본이다. 갈림: 해냄 = `clara_mask_kept` → `data/commissions/variants/clara_mask_s1_kept.tres` / 못 해냄 = `clara_mask_done`(정산 표시)만 → `data/commissions/variants/clara_mask_s1_failed.tres` / 거절 = 둘 다 없음(S0 판이 그대로 돈다). 못 해냄 사본을 다시 해내면 `clara_mask_kept`가 서서 다음부터 해냄 사본이 선다(되찾음). 해냄이면 구경꾼 몇이 제 가게 모자를 써 보고 산 뒤, 계단의 판을 쫓지 않고 제 가게 앞으로 부른다. 사연의 "뒷문"이 "앞문"이 되고 "제가 곤란해져요"가 한 번 빠진다(맨얼굴 · 가면이 벗겨진 순간에 대한 구경꾼의 반응은 로산나의 놀라움 — 079의 몫이라 말하지 않는다). 못 해냄이면 덧문을 내린 날이 늘어 한마디가 더 물러선다. 남는 것: 살갗을 금하는 조건, 로산나 상대, 머리(가면) 유효타. 데이터는 섰지만 clara_mask가 꼬리에 들기(079 — S0 바로 뒤에 사본 둘) 전에는 S1이 서지 않는다. 〔노트만 → 079〕
   - S2 2막: (방향) 칙령이 조합의 옛 법도(대리 겨룸)까지 막으려 하자, 법도를 피하던 그녀가 오히려 끝을 보지 않는 겨룸을 지키는 쪽에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 기록되는 판에서 대리인을 세우되 의뢰서와 증인 칸에 제 이름을 적는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 사육제마다 가게 앞 계단이 구경판이 되고, 그 판의 모자를 그녀가 댄다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 법도의 겨룸을 대리로 이겨 맞수 베아트리체가 사흘 망신을 서게 된 날, 곤란을 피하던 그녀가 "법도대로면 제가 칼을 들었어야 했어요"라며 대리로 얻은 이김을 물리고 사흘을 제가 선다 — 처음 제 이름으로 선다. rival_milliner를 해낸 손에서만 선다(그 해냄 플래그는 080이 더함). 복선은 `data/commissions/variants/rival_milliner.tres`의 거절 줄 "법도대로라면 제가 직접 칼을 들어야 하는데"(그녀는 처음부터 대리가 법도에 어긋남을 안다)와 못 해냄 줄 "사흘 동안 제가 고개를 숙이고 다녀야겠네요"(그 사흘의 무게를 안다). 〔노트만 → 080〕
-- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/rival_milliner.tres`
+- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/clara_mask_s1_kept.tres` · `data/commissions/variants/clara_mask_s1_failed.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/rival_milliner.tres`
 
 ## gasparo
 - 이름: 가스파로 — 「노름꾼 가스파로」 · 되풀이 의뢰인(궂은일)

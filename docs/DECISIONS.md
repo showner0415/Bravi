@@ -3658,3 +3658,28 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 2199. 노트 길이: 인물당 1~1.5KB(2192) → 2~3KB(상대 3KB 안팎), 파일 약 80KB(2195의 "40KB 안팎"과 다름). 094가 S1을 그대로 옮길 바탕이라 묶음 ㄱ은 그대로 두고 ㄴ · ㄷ은 2KB 안팎을 목표로 했으나 상대는 넘겼다. 읽는 사람은 `^## <id>`를 Grep해 그 범위만 읽는다.
 - 2200. T424 구현 차이: 이야기 손님(`guest`)의 문턱은 임시 1(지금 0명), `INFO T424 <id> 판 셋 미만 <n>` 줄을 더했다(2169).
 - 실행(2026-12-06): v1 → 1회차 design · tech APPROVE(비차단: 본보기 머리 `## <id>` · 금지 플래그 목록 · T423 펜스와 겹친 머리 — 반영). 커밋: 계획 `7f5cca7` · C1 `ec8effc` · C2 `f9a84d5` · C3 `39b0955` · C3b `2853f4e` · C4 `bb45f99` · C5(문서). tests 324/324(조각 A 84 · B 77 · C 82 · D 81), `git diff --stat 7f5cca7 -- data scripts scenes assets project.godot` 빈 출력.
+
+## 계획 094 — 되풀이 입체화 시범(이네스 · 클라라 · 바르톨로의 S1)과 첫 재미 판 S-L-1 (2026-12-06)
+
+원본 `docs/plans/094-recurring-depth-trial.md` v3(설계 결정 절이 원문, 아래는 요약). 번호 2241~2254(2201~2240은 규칙 갈래 몫으로 비움) · T426 · T427.
+
+- 2241. 폭(메인이 고름): 새 의뢰 여섯, 고친 의뢰 넷(플래그 칸 · `sister_sword`의 정산 한마디 셋), 꼬리 판 일곱(자리만), `opponent_01` 단 하나, 표 둘, 테스트 둘. `scripts/` · 그림 · 머리 날 파일 · 날 목록 0줄.
+- 2242. 사본의 꼴: `<S0>_s<단계>_<kept|failed>`, 한 묶음은 어느 flags에서도 하나만 선다(S0 `excluded` done · kept `requires` kept · failed `requires` done `excluded` kept), 꼬리에서 S0 바로 뒤, `same_duel` 사본은 판 값이 S0과 같다. 표 `RECURRING_STEPS`(`done_from_day` — T426 ⑤의 범위). 096이 그대로 쓴다.
+- 2243. 이네스: `sister_sword`에 `success_flags ["sister_sword_kept"]`, throw_match · sister_hat에 `excluded ["knot.fathers_sword"]`. 부분은 못 해냄 쪽(엔진 문턱 > 70 — 노트와 달라 노트를 고침). 거절 플래그는 두지 않음(S0 그대로). throw_match 자리의 해냄 사본은 대련.
+- 2244. 클라라(메인이 고름): `clara_mask`에 플래그 셋, 사본 둘(`same_duel`, failed에만 `success_flags` — 되찾음). 날 목록에는 넣지 않고 기계 확인만 — 꼬리는 079.
+- 2245. 바르톨로 늦은 단: `tier_8` 38일차 "끊어 베기"(고유 `t7_four` → `t8_regrip` 하나만, 걸음 `step_regrip_*` tell 1.0 · heights [0,1,2], 길 넷 — 읽을 양 56 > 52, 길이 3.40/3.30). 까닭은 단 하루 전 37일차 매듭 정산 한마디가 먼저 비치고(v2 — 꼬리에서 바르톨로 판이 사본보다 먼저 온다), 사본 첫 문단이 잇는다. 셋째 갈래 · 거절 · 못 만난 손의 까닭과 도시 소식은 096.
+- 2246. S0 갈아 끼움은 throw_match · sister_hat 둘만(메인이 고름 — 노트를 따름).
+- 2247. 꼬리 차례는 그대로(첫 이네스 사본은 손님 여섯이면 38일차, 다섯이면 40일차).
+- 2248. 테스트: T426(되풀이 사본 묶음 — ① 하나만 섬 ② 문 칸 ③ 표시 출처 ④ 같은 판 값 ⑤ 자리 ⑥ 사연 다름 ⑦ 정산 한마디 ≤ `SETTLE_MAX`, 어김 단언 다섯 · 범위 밖 오탐 0) · T427(늦은 단 — `LATE_TIERS`). 고친 것: T409 ① ④ ⑤ · `_flag_sets` · `FROM_DAYS` 둘 · T116 (가) · T198 · T404 · 명단 · `PORTRAITS` · `ASSIGNED`. tests 324 → 326.
+- 2249. 봇 판: `ines1spar` · `ines1sparwrong`(결정 662의 띠), 사다리는 사본의 자세 두 칸만 두 걸음까지.
+- 2250. 골든: 100일 셋 · 500일, 36일차까지 같고 37일차는 `sister_sword_kept`만. 이벤트 골든 01 넷을 다시 씀.
+- 2251. 저장 도구: `-Day 37 · 40 · 55`, `-KnotFail`(40 · 55만), `STORY SAVE LINE`. "36일차 저장"은 37일차 아침.
+- 2252. 판 S-L-1(`docs/HANDOFF_BOARDS.md`).
+- 2253. 노트 · 자리 표: ines · clara · bartolo의 S1과 나오는 판.
+- 2254. 글: 사본 여섯의 정본은 계획의 "사본의 글", 정산 56 · 흥정 44자 상한.
+- 실행(2026-12-06): v1 → 1회차 design REVISE(D1 단의 까닭이 단 뒤에 오지 않음 · D2 클라라 사본이 로산나의 놀라움을 미리 갚음) · tech REVISE(T1 T113 읽을 양 · T2 T116과 `FROM_DAYS` · T3 T426 ⑤ 범위) → v2 → 2회차 design APPROVE · tech REVISE(신규 T4 정산 한마디 두 줄 상한 — 통과 조건이 구체적이라 셋째 검토 없이 v3에 반영). 커밋: 계획 `b9f67f7` · C1 `3bb8969` · C2 `d669ee0` · C3(문서).
+- 실행 줄 ①(V1): 구현에서 걸린 셋을 고침 — T192 · T406은 `_flag_sets(day)`가 되풀이 갈래를 `done_from_day` 이전 날에 얹지 않게(`_step_stands` · `_flags_stand`), T233은 의뢰의 `success_flags` 기대 표에 `sister_sword` · `clara_mask` · `clara_mask_s1_failed`를 더함. 지시 밖 고침 하나: `tests/story_save.gd`의 날 막음이 20 · 25 · 30만 알아 `SAVE_DAYS` · `day_fail_path`를 더함. `tests/week_tests.gd`의 `_flag_sets`(1~14일차)는 고치지 않음(되풀이 갈래가 설 수 없는 날).
+- 실행 줄 ②(단 셈): `t8_regrip` 길 넷 — 3.40 · 3.40 · 3.30 · 3.30초, 걸음 간격 최소 0.65, 읽을 양 14 × 4 = 56(7단 52), 사다리(W3) 쓰지 않음. 봇: `tierwrong` 01 7단 69.0초 · 4승 → 8단 69.6초 · 5승, `tierclean` 90.8 → 89.6초 · 19승 그대로.
+- 실행 줄 ③(사다리 C2): `throw_match_s1_kept` 자세 3 · 3 → 2 · 3(`ines1spar` 90.9 → 62.3초) → 2 · 1. 최종 `ines1spar` 평균 46.4초 · 100점 60/60 · 시간 초과 0, `ines1sparwrong` 100점 35/60 · 시간 초과 0 — 662 띠 안.
+- 실행 줄 ④(골든): 처음 다른 날 — `story_walk_42` 38일차(01의 `/7` → `/8`, OLD14도 다시 씀 — 2250의 "다르면 같이"), `story_walk_100` · `story_walk_500` 37일차(digest flags에 `sister_sword_kept` 하나), `tale_walk_100` 둘 38일차. 36일차까지 다른 줄 0. 이벤트 골든 쓰기 전 01 밖 40줄 SAME · 건너뜀 01 넷 → `OK 44 skipped 0`.
+- 실행 줄 ⑤(UI): 149장, 078 S1 장과 견줘 DIFF 11 — 연습 선택 여섯(의뢰 목록 13 → 14) · 4 · 5장 폐점 다섯(돌려보낸 손님 줄이 이네스 사본의 거절 대사 "외상은 또 제가"). 계획이 적은 "연습 화면 장뿐"과 다름 — 폐점 장의 픽스처가 매듭 뒤 flags라 사본이 선다(맞는 동작). V0(이 작업 트리 `C:\godot\bravi`에서 찍음)은 078 장과도 46장이 달라 바탕으로 쓰지 않았다.
