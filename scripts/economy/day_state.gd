@@ -81,7 +81,7 @@ var _story_ended: Dictionary = {}
 var _story_retry_day := 0
 
 ## 저장에서 읽는 플래그의 상한(결정 1590). 한 표시는 64자까지다.
-const FLAG_READ_LIMIT := 1024
+const FLAG_READ_LIMIT := 4096
 const FLAG_TEXT_LIMIT := 64
 
 ## 부상으로 결투를 잃은 날의 폐점에 flags에 적는 표시(계획 R03c 결정 1260).

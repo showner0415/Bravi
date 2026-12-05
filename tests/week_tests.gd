@@ -133,7 +133,7 @@ func t157_week_lists() -> String:
 
 ## ① 일정의 앞 일곱이 day_01~day_07 차례이고 목록이 결정 788의 파일 이름 차례다. 8일차는 day_08이다(계획 059).
 func _check_list_order(errs: Array[String], schedule: DaySchedule) -> void:
-	_expect(errs, schedule.days.size() == 98, "[①] 일정에 날이 %d (기대 98)" % schedule.days.size())
+	_expect(errs, schedule.days.size() == 518, "[①] 일정에 날이 %d (기대 518)" % schedule.days.size())
 	if schedule.days.size() < 7:
 		return
 	for i in 7:

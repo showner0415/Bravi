@@ -29,8 +29,8 @@ const WEEK2 := [
 	["noble_ledger", "throw_match", "first_blood_usurer", "feather_cut", "first_blood", "legs_only", "throw_bet"],
 ]
 ## 상대마다 단이 시작되는 날(tiers의 from_day). 1~7번과 3~7번은 055의 표 그대로, 코르넬리아 · 멧돼지는 결정 1318.
-# [일차, 그날의 days 자리(0부터)] — loop_from 92 · 날 98의 이음매(2055).
-const SCHEDULE_PAIRS := [[7, 6], [8, 7], [14, 13], [15, 14], [98, 97], [99, 91], [105, 97], [106, 91]]
+# [일차, 그날의 days 자리(0부터)] — loop_from 512 · 날 518의 이음매(092 2182) — 옛 이음매(99 · 105 · 106)는 같은 객체라 그대로 참.
+const SCHEDULE_PAIRS := [[7, 6], [8, 7], [14, 13], [15, 14], [98, 97], [99, 91], [105, 97], [106, 91], [518, 517], [519, 511], [525, 517], [526, 511]]
 # 머리 없는 날 단언의 끝 일차: 076이 14 → 34로 밀었다(076c는 34 이상으로 둔다).
 const HEADS_FILLED_END := 34
 ## T409(076b 결정 2092): 꼬리 판의 폭을 지키는 표.
@@ -412,13 +412,13 @@ func _check_consistency(errs: Array[String], cases: Array[DaySchedule]) -> void:
 func t189_real_schedule() -> String:
 	var errs: Array[String] = []
 	var schedule := _real_schedule()
-	_expect(errs, schedule.loop_from == 92, "[①] 실제 일정의 loop_from가 %d (기대 92 — 계획 075b)" % schedule.loop_from)
+	_expect(errs, schedule.loop_from == 512, "[①] 실제 일정의 loop_from가 %d (기대 512 — 092 2182)" % schedule.loop_from)
 	var size := schedule.days.size()
 	if size < 98:
 		errs.append("[①] 일정의 날 %d (기대 98)" % size)
 		return _ok(errs)
 	var period := size - (schedule.loop_from - 1)
-	for n in range(1, 121):
+	for n in range(1, 531):
 		var want_index := n - 1 if n <= size else (schedule.loop_from - 1) + posmod(n - schedule.loop_from, period)
 		_expect(errs, schedule.day_for(n) == schedule.days[want_index], "[②] %d일차가 %d번째 하루가 아님" % [n, want_index + 1])
 	for pair: Array in SCHEDULE_PAIRS:
@@ -757,9 +757,9 @@ func t192_week2_lists() -> String:
 	return _ok(errs)
 
 
-## ① 하루 98 · loop_from 92 · 7 · 8 · 14 · 15 · 22일차(075b). ② 8~14일차의 목록이 WEEK2와 같다.
+## ① 하루 518 · loop_from 512 · 7 · 8 · 14 · 15 · 22일차(092 2182). ② 8~14일차의 목록이 WEEK2와 같다.
 func _check_week2_order(errs: Array[String], schedule: DaySchedule) -> void:
-	_expect(errs, schedule.days.size() == 98 and schedule.loop_from == 92, "[①] 일정의 날 %d · loop_from %d (기대 98 · 92)" % [schedule.days.size(), schedule.loop_from])
+	_expect(errs, schedule.days.size() == 518 and schedule.loop_from == 512, "[①] 일정의 날 %d · loop_from %d (기대 518 · 512)" % [schedule.days.size(), schedule.loop_from])
 	if schedule.days.size() < 14:
 		return
 	for i in 14:

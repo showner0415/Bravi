@@ -1,5 +1,5 @@
 extends RefCounted
-## T416 · T418 · T419: 긴 틀(계획 092, 결정 2183~2185)의 막 표시 · 화면의 막 이름 · 막의 규칙.
+## T416 · T418 · T419 · T420: 긴 틀(계획 092, 결정 2182~2185)의 막 표시 · 화면의 막 이름 · 막의 규칙 · 날 목록.
 ## 번호 밀림: 계획 문서의 T415 · T417 · T418이 이 파일에서는 T416 · T418 · T419다(T415는 계획 078b가 잡았다). 나중 묶음의 T416 · T419 · T420은 T417 · T420 · T421.
 ## 로드한 자원은 고치지 않는다(지은 장 · 사본만).
 
@@ -15,6 +15,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T416", "name": "막 표시 · 장 끝 표시: 열림 · 해냄 · 다시 청함 · 돌려보냄 · 옛 저장의 채움 · 읽는 쪽은 그대로", "fn": t416_act_marks},
 		{"id": "T418", "name": "화면의 막 이름: 1막은 옛 글 그대로 · 2막부터 'M막 K장'", "fn": t418_act_labels},
 		{"id": "T419", "name": "막의 규칙: act_problems", "fn": t419_act_rules},
+		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 꼬리 60바퀴 · day_for가 옛 식과 같은 객체 · 서로 다른 날 파일 수 그대로", "fn": t420_day_list},
 	]
 
 
@@ -192,4 +193,33 @@ func t419_act_rules() -> String:
 	for key in bad:
 		var problems := StoryLine.act_problems(_fixture(bad[key]).chapters)
 		_expect(errs, problems.size() >= 1, "[③] '%s'가 문제로 나오지 않는다" % key)
+	return _ok(errs)
+
+
+# ================================================================ T420
+
+func t420_day_list() -> String:
+	var errs: Array[String] = []
+	var real := load(SCHEDULE_PATH) as DaySchedule
+	_expect(errs, real.days.size() == 518 and real.loop_from == 512, "[①] 날 %d · loop_from %d (기대 518 · 512)" % [real.days.size(), real.loop_from])
+	if real.days.size() != 518:
+		return _ok(errs)
+	for i in real.days.size():
+		_expect(errs, real.days[i] != null, "[①] %d번째 칸이 비었다" % (i + 1))
+	# ② 91번째부터 꼬리 일곱의 되풀이
+	for k in 427:
+		var want := "res://data/days/tail_%d.tres" % (k % 7 + 1)
+		_expect(errs, real.days[91 + k].resource_path == want, "[②] %d번째 칸이 %s가 아니다(%s)" % [92 + k, want, real.days[91 + k].resource_path])
+	# ③ 옛 식(날 98 · loop_from 92)과 같은 객체
+	for n in range(1, 1101):
+		var old_index := n - 1 if n <= 98 else 91 + posmod(n - 92, 7)
+		_expect(errs, real.day_for(n) == real.days[old_index], "[③] %d일차가 옛 식의 하루와 다른 객체다" % n)
+	# ④ 서로 다른 날 파일 수는 1~98번째의 것과 같다(꼬리 일곱 + 제 파일)
+	var used_all := {}
+	for day in real.days:
+		used_all[day.resource_path] = true
+	var used_old := {}
+	for i in 98:
+		used_old[real.days[i].resource_path] = true
+	_expect(errs, used_all.size() == used_old.size(), "[④] 서로 다른 날 파일 %d (기대 %d)" % [used_all.size(), used_old.size()])
 	return _ok(errs)

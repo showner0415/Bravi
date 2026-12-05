@@ -44,7 +44,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T233", "name": "장의 자원: 시험용 장의 왕복 · 실제 일정 · 이야기 · 의뢰의 새 칸이 비어 있다", "fn": t233_resources},
 		{"id": "T234", "name": "장의 손님의 자리(순수 함수): 장 표시 없음 · 열쇠의 머리 · 마감 · 밀림 · 같은 의뢰인 · 곁 이야기 · 1579의 칸 · 다시 청함 · 손님 수", "fn": t234_chapter_line},
 		{"id": "T235", "name": "하루의 셈(DayState): 문 · 저장 뒤 열쇠 · 해낸 수 · success_flags · 거절 세 번 · 5장 꼴 · 꺼짐 · 옛 저장", "fn": t235_day_state},
-		{"id": "T236", "name": "표시 예산: 최악 무리 + 상한(1024)까지의 저장 왕복 · 장 상태 · 상한 다음 것 버림 · 실제 데이터의 수는 상한의 절반 이하", "fn": t236_flag_budget},
+		{"id": "T236", "name": "표시 예산: 최악 무리 + 상한(4096)까지의 저장 왕복 · 장 상태 · 상한 다음 것 버림 · 실제 데이터의 수는 상한의 절반 이하", "fn": t236_flag_budget},
 		{"id": "T237", "name": "먼저 만난다: 장의 min_day가 열쇠 상대(와 빌린 손 주인)가 처음 서는 날 + 1 이상", "fn": t237_met_first},
 		{"id": "T238", "name": "인물 겹침: 장 · 연계 이야기의 되풀이 인물은 까닭 목록에 있다", "fn": t238_no_overlap},
 		{"id": "T239", "name": "장 이야기의 데이터 규칙 ①~⑩: 실제 · 시험용 통과, 규칙마다 어긴 사본을 잡는다", "fn": t239_chapter_tale_rules},
@@ -1238,7 +1238,8 @@ const REAL_GATES := {
 const REAL_REQUIRES := {"ledger": ["dyers"]}
 const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8}
 const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict"]
-const SCHEDULE_DAYS_LIMIT := 98
+# 1막의 손으로 짠 창의 끝 — 날 목록의 길이가 아니다(092 2182)
+const ACT1_WINDOW_END := 98
 
 
 func t407_real_gates() -> String:
@@ -1268,7 +1269,7 @@ func t407_real_gates() -> String:
 		prev_late = chapter.latest_day
 	var edict := real.chapters[REAL_ORDER.size() - 1] as StoryChapter
 	_expect(errs, edict.min_day >= 60, "[④] edict의 min_day %d가 60 미만이다" % edict.min_day)
-	_expect(errs, edict.latest_day + Walk.CH5_SPAN_LIMIT <= SCHEDULE_DAYS_LIMIT, "[④] edict의 latest_day %d + %d가 %d를 넘는다" % [edict.latest_day, Walk.CH5_SPAN_LIMIT, SCHEDULE_DAYS_LIMIT])
+	_expect(errs, edict.latest_day + Walk.CH5_SPAN_LIMIT <= ACT1_WINDOW_END, "[④] edict의 latest_day %d + %d가 %d를 넘는다" % [edict.latest_day, Walk.CH5_SPAN_LIMIT, ACT1_WINDOW_END])
 	var met := _first_met_errors(real)
 	_expect(errs, met.is_empty(), "[③] %s" % str(met))
 	for chapter: StoryChapter in real.chapters:
