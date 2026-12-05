@@ -19,3 +19,26 @@ const CROSSOVER := {
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813]]
+
+## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
+const CHARACTERS := {
+	"바르톨로": "bartolo", "브루노": "bruno", "로렌초": "lorenzo", "베아트리체": "beatrice", "굴리엘모": "guglielmo",
+	"에밀리오": "emilio", "클라라": "clara", "이네스": "ines", "비토리오": "vittorio", "오르솔라": "orsola", "가스파로": "gasparo",
+	"세라피나": "serafina", "아고스티노": "agostino", "코르넬리아": "cornelia", "바스티아노": "bastiano", "로산나": "rosanna", "멧돼지": "boar",
+	"아델레": "adele", "안셀모": "anselmo", "니노": "nino", "토마소": "tomaso", "넬라": "nella", "라파엘레": "raffaele",
+	"체칠리아": "cecilia", "레안드로": "leandro", "실비오": "silvio", "마테오": "matteo",
+	"피포": "pippo", "오타비아": "ottavia", "산드로": "sandro", "루치아": "lucia", "조반나": "giovanna",
+	"베네데토": "benedetto", "타데오": "taddeo", "페루초": "ferruccio", "마르치아": "marzia", "우고": "ugo",
+}
+## id → 갈래(결정 2193): recurring_opponent · recurring_client · main · guest · planned. 예정 인물이 데이터에 서면 그 계획이 갈래를 바꾼다.
+const CHARACTER_KINDS := {
+	"bartolo": "recurring_opponent", "bruno": "recurring_opponent", "lorenzo": "recurring_opponent", "beatrice": "recurring_opponent", "guglielmo": "recurring_opponent",
+	"emilio": "recurring_client", "clara": "recurring_client", "ines": "recurring_client", "vittorio": "recurring_client", "orsola": "recurring_client", "gasparo": "recurring_client",
+	"serafina": "main", "agostino": "main", "cornelia": "main", "bastiano": "main", "rosanna": "main", "boar": "main",
+	"adele": "main", "anselmo": "main", "nino": "main", "tomaso": "main", "nella": "main", "raffaele": "main",
+	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
+	"pippo": "planned", "ottavia": "planned", "sandro": "planned", "lucia": "planned", "giovanna": "planned",
+	"benedetto": "planned", "taddeo": "planned", "ferruccio": "planned", "marzia": "planned", "ugo": "planned",
+}
+## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
+const UNNAMED: Array[String] = []
