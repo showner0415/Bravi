@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마라"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "야경대장 오타비아"
+dialogue = "오타비아예요. 문서가 어찌 되든 브루노를 광장 조에 세우기로 했어요. 그런데 첫날 아침 빵 나눔 줄 앞에서 제빵사 굴리엘모가 새 조장 솜씨를 보자며 판을 청했어요. 이웃끼리의 장난이래요. 그 사람은 붙어 있으면 셋째에 밀쳐요.
+조장은 제 판에 칼을 뽑지 않아요. 브루노는 판 둘레만 지키고, 당신이 대신 서 주세요. 세 번 무너뜨리되 피는 안 돼요. 나눔 줄 앞이니까요. 무너진 사람을 치는 것도 안 되고요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "세 번이요. 굴리엘모가 빵 하나를 던지고, 브루노가 받아 먹었어요."
+decline_line = "알겠어요. 광장 조의 첫날은 조용히 넘길게요."
+fail_line = "이건 대련이 아니었어요. 나눔 줄이 어수선해요. 값은 못 드려요."
+partial_line = "세 번이라 했는데 모자랐어요. 모자란 만큼은 값에서 덜게요."
+sets_flags = PackedStringArray("knot.veteran")
+success_flags = PackedStringArray("veteran_kept")
+requires_flags = PackedStringArray("chain.veteran.3")
+excluded_flags = PackedStringArray("knot.veteran")

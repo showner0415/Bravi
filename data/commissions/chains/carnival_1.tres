@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마라"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "가면 공방 주인 피포"
+dialogue = "사육제가 열렸네. 광장마다 가면을 쓴 놀이 결투가 서는데, 올해는 가면 결투사 로산나가 한 판도 안 지고 판돈을 쓸어 가네. 조합 법대로 놀이 판은 세 번 무너지면 지는 걸세. 그 여자는 가면을 스치면 가면을 고쳐 쓰고 위아래로 찌르네.
+피는 안 되네. 사육제 판에 피가 나면 조합이 판을 거두어야 하네. 무너진 사람을 치는 것도 놀이가 아니지. 그 여자가 지는 걸 한 번은 보여 줘야 아이들이 다시 내 공방에 가면을 사러 오네."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "세 번 무너졌네. 구경꾼이 웃더군. 공방 앞에 아이들이 줄을 섰네."
+decline_line = "그런가. 사육제 판은 사육제 사람끼리 치르겠네."
+fail_line = "이건 놀이가 아니었네. 구경판이 시끄럽군. 값은 없네."
+partial_line = "세 번이라 했는데 모자랐네. 모자란 만큼은 값에서 덜겠네."
+sets_flags = PackedStringArray("chain.carnival.1")
+excluded_flags = PackedStringArray("chain.carnival.1")

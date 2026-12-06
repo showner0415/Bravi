@@ -22,6 +22,8 @@ const ASSIGNED := {
 	"dojo_1.tres": "court.tres", "dojo_2.tres": "court.tres", "dojo_3.tres": "piazza.tres", "dojo_4.tres": "court.tres",
 	"dyers_1.tres": "piazza.tres", "dyers_2.tres": "alley.tres", "dyers_3.tres": "court.tres",
 	"fathers_sword_1.tres": "alley.tres", "fathers_sword_2.tres": "piazza.tres", "fathers_sword_3.tres": "piazza.tres",
+	"carnival_1.tres": "piazza.tres", "carnival_2.tres": "alley.tres", "carnival_3.tres": "piazza.tres",
+	"veteran_1.tres": "alley.tres", "veteran_2.tres": "piazza.tres", "veteran_3.tres": "court.tres", "veteran_4.tres": "piazza.tres",
 	"sheath_adele.tres": "court.tres", "hearing_anselmo.tres": "piazza.tres", "market_silvio.tres": "alley.tres",
 	"ledger_serafina.tres": "alley.tres", "amends_leandro.tres": "piazza.tres",
 	"draper_apron.tres": "piazza.tres", "bet_head.tres": "piazza.tres", "dance_shove.tres": "court.tres",

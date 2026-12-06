@@ -31,7 +31,7 @@ const PORTRAITS := {
 	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png",
 }
 ## 그림이 없는 의뢰. 054가 비웠고 056 2부가 도전장의 그림을 걸어 다시 비었다 — 새 의뢰인이 그림 없이 들어오면 여기에 적는다.
-const NO_PORTRAIT: Array[String] = ["dyers_3.tres"]  # 라파엘레 — 색 도형(080b가 그리면 뺀다)
+const NO_PORTRAIT: Array[String] = ["dyers_3.tres", "carnival_1.tres", "carnival_2.tres", "carnival_3.tres", "veteran_1.tres", "veteran_2.tres", "veteran_3.tres", "veteran_4.tres"]  # 라파엘레 · 피포 · 브루노 · 오타비아 — 색 도형(080b가 그리면 뺀다, 079 결정 2266)
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

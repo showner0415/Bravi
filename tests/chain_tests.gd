@@ -10,7 +10,9 @@ const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
 ## T408의 표: 연계마다 판의 날(번호 차례). 연계 계획마다 줄을 더한다(계획 076 결정 2074 · 2075).
-const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37]}
+const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52]}
+## T428 ③의 표(결정 2267): 연계 → 끝 판의 success_flags 값. 표에 없는 연계는 모든 판이 빔.
+const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "fathers_sword": "sister_sword_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}}
 const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34}
@@ -39,6 +41,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T404", "name": "조합 둘까지: 한 열쇠에 단위 둘 · 둘이면 짝 표에 있다 · 같은 연계의 단위는 열쇠가 다르다", "fn": t404_combos},
 		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(머리들 안) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
 		{"id": "T410", "name": "장 묶음 연계와 한 번뿐인 판: 표와 같은 장 · 기다림 4일 이상 · 끝 표시 · 장의 곁 · 문의 매듭 · 한 번뿐인 판은 플래그 없이 그날 머리 · 표 밖 없음", "fn": t410_chapter_chains_and_one_offs},
+		{"id": "T428", "name": "머리 둘(15일차부터) · 새 얼굴의 첫 판 · 결과 표시: 머리 둘 이하(뒤에 이야기 판 없음) · NEW_FACES의 문과 첫 판 앞의 상대 · 꼬리 판의 문 · 끝 판만 success_flags", "fn": t428_heads_faces_kept},
 	]
 
 
@@ -973,4 +976,145 @@ func t410_chapter_chains_and_one_offs() -> String:
 	extra_tale.from_day = 20
 	extra.tales.append(extra_tale)
 	_expect(errs, _has_tag(_once_errors(extra), "[②]"), "[어김 ②] 표 밖의 한 번뿐인 판을 못 잡는다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T428
+
+func _opp_file(c: Commission) -> String:
+	return c.opponent.resource_path.get_file() if c != null and c.opponent != null else ""
+
+
+func _swap_day(schedule: DaySchedule, old_day: DayData, new_day: DayData) -> void:
+	for i in schedule.days.size():
+		if schedule.days[i] == old_day:
+			schedule.days[i] = new_day
+			return
+
+
+## ① 15~98일차의 모든 날 파일: 머리(목록 앞에서 이어지는 이야기 판)가 둘 이하이고 머리 뒤에 이야기 판이 다시 없다(결정 2259). 손으로 짠 1~14일차는 이야기 판이 줄 가운데에도 서서 이 규칙 밖이다.
+func _head_errors(schedule: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	for n in range(ONE_OFF_FROM, 99):
+		var day := schedule.day_for(n)
+		if day == null:
+			continue
+		var heads := _head_count(schedule, day)
+		if heads > 2:
+			out.append("[①] %d일차의 머리가 %d(둘까지)" % [n, heads])
+		for i in range(heads, day.commissions.size()):
+			if TaleLine.find(schedule.tales, day.commissions[i]) != null:
+				out.append("[①] %d일차 머리 뒤(%d번째)에 이야기 판이 또 선다" % [n, i + 1])
+	return out
+
+
+## ② 새 얼굴(Tables.NEW_FACES, 결정 2260 · 2267): 문은 첫 판과 같은 연계의 끝 표시이고, 그 상대는 첫 판 앞에 서지 않으며, 꼬리 판은 날과 상관없이 문을 요구한다.
+func _face_errors(schedule: DaySchedule, tails: Array, faces: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for key: String in faces:
+		var row: Dictionary = faces[key]
+		var gate := String(row.get("gate", ""))
+		var first := _tale_in(schedule, String(row.get("first_tale", "")))
+		if first == null:
+			out.append("[②] %s의 첫 판 %s가 일정에 없다" % [key, String(row.get("first_tale", ""))])
+			continue
+		var chain_id := String(first.chain)
+		var gate_from := -1
+		for entry in schedule.tales:
+			var tale := entry as TaleData
+			if tale != null and tale.chain == first.chain and tale.commission != null and tale.commission.sets_flags.has(gate):
+				gate_from = tale.from_day
+		var is_end := gate == "knot." + chain_id or gate.begins_with("chain.%s." % chain_id)
+		if not is_end or gate_from < 0:
+			out.append("[②] %s의 문 %s가 연계 %s의 끝 표시가 아니다" % [key, gate, chain_id])
+		elif gate_from < first.from_day:
+			out.append("[②] %s의 문 %s를 남기는 판의 날 %d가 첫 판의 날 %d보다 앞이다" % [key, gate, gate_from, first.from_day])
+		var file := key + ".tres"
+		for n in range(1, 99):
+			var day := schedule.day_for(n)
+			if day == null:
+				continue
+			for c in day.commissions:
+				if c == null:
+					continue
+				var listed := TaleLine.find(schedule.tales, c)
+				for side in [c, c.partner]:
+					var side_c := side as Commission
+					if _opp_file(side_c) != file:
+						continue
+					var is_first := listed != null and listed.id == first.id
+					var after_ok := n > first.from_day and (listed != null or side_c.requires_flags.has(gate))
+					if not is_first and not after_ok:
+						out.append("[②] %d일차에 %s가 첫 판 %s(%d일차)의 문 없이 선다" % [n, file, String(first.id), first.from_day])
+		for tail in tails:
+			var tail_day := tail as DayData
+			if tail_day == null:
+				continue
+			for c in tail_day.commissions:
+				for side in [c, c.partner if c != null else null]:
+					var side_c := side as Commission
+					if side_c != null and _opp_file(side_c) == file and not side_c.requires_flags.has(gate):
+						out.append("[②] 꼬리 %s의 %s 판이 문 %s를 요구하지 않는다" % [tail_day.resource_path.get_file(), file, gate])
+	return out
+
+
+## ③ 고정 날 연계 판의 success_flags: 표의 연계는 끝 판(knot. 표시를 남기는 판)만 그 값 하나, 나머지는 빔(결정 2267).
+func _kept_errors(schedule: DaySchedule, kept: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for entry in schedule.tales:
+		var tale := entry as TaleData
+		if tale == null or tale.chain == &"" or tale.chapter != &"" or tale.commission == null:
+			continue
+		var chain_id := String(tale.chain)
+		var is_last := tale.commission.sets_flags.has("knot." + chain_id)
+		var want := PackedStringArray([String(kept[chain_id])]) if kept.has(chain_id) and is_last else PackedStringArray()
+		if tale.commission.success_flags != want:
+			out.append("[③] %s의 success_flags %s(기대 %s)" % [String(tale.id), str(tale.commission.success_flags), str(want)])
+	return out
+
+
+func t428_heads_faces_kept() -> String:
+	var errs: Array[String] = []
+	var live := _real_schedule()
+	var tails: Array = []
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_%d.tres" % k))
+	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
+	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
+	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
+	# INFO: 연계마다 판 · 날, 머리 둘인 날, 새 얼굴의 문과 그 문이 서는 첫 날
+	var two_heads: Array = []
+	for n in range(ONE_OFF_FROM, 99):
+		if _head_count(live, live.day_for(n)) == 2:
+			two_heads.append(n)
+	for chain_id: String in CHAIN_DAYS:
+		print("  INFO T428 연계 %s 날 %s" % [chain_id, str(CHAIN_DAYS[chain_id])])
+	print("  INFO T428 머리 둘인 날 %s" % str(two_heads))
+	for key: String in Tables.NEW_FACES:
+		var gate := String((Tables.NEW_FACES[key] as Dictionary).get("gate", ""))
+		var door_day := 0
+		for entry in live.tales:
+			var tale := entry as TaleData
+			if tale != null and tale.commission != null and tale.commission.sets_flags.has(gate):
+				door_day = tale.from_day
+		print("  INFO T428 새 얼굴 %s 문 %s(그 판의 날 %d)" % [key, gate, door_day])
+	# 어김(사본 — 불러온 자원은 고치지 않는다)
+	var bad_heads := _copy_schedule(live)
+	var three := DayData.new()
+	for id in ["dojo_1", "dojo_2", "dojo_3"]:
+		three.commissions.append(_tale_in(live, id).commission)
+	_swap_day(bad_heads, live.day_for(30), three)
+	_expect(errs, _has_tag(_head_errors(bad_heads), "[①]"), "[어김 ①] 머리 셋인 날을 못 잡는다")
+	var bad_tail := DayData.new()
+	bad_tail.commissions.append(_tale_in(live, "carnival_1").commission)
+	_expect(errs, _has_tag(_face_errors(live, [bad_tail], Tables.NEW_FACES), "[②]"), "[어김 ②] 문 없는 로산나 판을 꼬리에 두어도 못 잡는다")
+	var bad_gate := {"opponent_11": {"first_tale": "carnival_1", "gate": "chain.dojo.1", "decision": 0}}
+	_expect(errs, _has_tag(_face_errors(live, tails, bad_gate), "[②]"), "[어김 ②] 다른 연계의 표시를 문으로 둔 표를 못 잡는다")
+	var bad_kept := _copy_schedule(live)
+	var kept_tale := _tale_in(live, "carnival_1").duplicate() as TaleData
+	var kept_commission := kept_tale.commission.duplicate() as Commission
+	kept_commission.success_flags = PackedStringArray(["carnival_kept"])
+	kept_tale.commission = kept_commission
+	_swap_tale(bad_kept, "carnival_1", kept_tale)
+	_expect(errs, _has_tag(_kept_errors(bad_kept, CHAIN_KEPT), "[③]"), "[어김 ③] 첫 판의 success_flags를 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)

@@ -16,9 +16,12 @@ const CROSSOVER := {
 	"fathers_sword_4": {"who": ["바르톨로의 누이 이네스", "opponent_01.tres"], "decision": 2079},
 	"market_silvio": {"who": ["opponent_06.tres"], "decision": 2089},
 	"amends_leandro": {"who": ["opponent_07.tres"], "decision": 2089},
+	"veteran_1": {"who": ["opponent_07.tres"], "decision": 2266},
+	"veteran_4": {"who": ["opponent_07.tres"], "decision": 2266},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
-const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813]]
+const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
+	[["carnival_3.tres", "clara_mask.tres"], 2266], [["fathers_sword_2.tres", "veteran_1.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
 const CHARACTERS := {
@@ -34,10 +37,10 @@ const CHARACTERS := {
 const CHARACTER_KINDS := {
 	"bartolo": "recurring_opponent", "bruno": "recurring_opponent", "lorenzo": "recurring_opponent", "beatrice": "recurring_opponent", "guglielmo": "recurring_opponent",
 	"emilio": "recurring_client", "clara": "recurring_client", "ines": "recurring_client", "vittorio": "recurring_client", "orsola": "recurring_client", "gasparo": "recurring_client",
-	"serafina": "main", "agostino": "main", "cornelia": "main", "bastiano": "main", "rosanna": "main", "boar": "main",
+	"serafina": "main", "agostino": "main", "cornelia": "main", "bastiano": "main", "rosanna": "recurring_opponent", "boar": "main",
 	"adele": "main", "anselmo": "main", "nino": "main", "tomaso": "main", "nella": "main", "raffaele": "main",
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
-	"pippo": "planned", "ottavia": "planned", "sandro": "planned", "lucia": "planned", "giovanna": "planned",
+	"pippo": "main", "ottavia": "main", "sandro": "planned", "lucia": "planned", "giovanna": "planned",
 	"benedetto": "planned", "taddeo": "planned", "ferruccio": "planned", "marzia": "planned", "ugo": "planned",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
@@ -50,11 +53,13 @@ const RECURRING_STEPS := [
 	{"base": "res://data/commissions/variants/sister_hat.tres", "kept": "res://data/commissions/variants/sister_hat_s1_kept.tres", "failed": "res://data/commissions/variants/sister_hat_s1_failed.tres",
 		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 37, "decision": 2243},
 	{"base": "res://data/commissions/variants/clara_mask.tres", "kept": "res://data/commissions/variants/clara_mask_s1_kept.tres", "failed": "res://data/commissions/variants/clara_mask_s1_failed.tres",
-		"done_flag": "clara_mask_done", "kept_flag": "clara_mask_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": -1, "decision": 2244},
+		"done_flag": "clara_mask_done", "kept_flag": "clara_mask_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": -1, "decision": 2244},  # 079b로 넘김 — 꼬리 자리는 덧계획(BACKLOG 094-3)
 ]
 
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.
-const NEW_FACES := {}
+const NEW_FACES := {
+	"opponent_11": {"first_tale": "carnival_1", "gate": "knot.carnival", "decision": 2260},
+}
 
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
 const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}}

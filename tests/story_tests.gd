@@ -306,7 +306,7 @@ func t233_resources() -> String:
 		var file := commission.resource_path.get_file()
 		var want_flags := PackedStringArray(["story.oath_bent"]) if file == "noble_baker.tres" or file == "noble_ledger.tres" else PackedStringArray()
 		# 계획 094 2243 · 2244 — 되풀이 사본의 해냄 표시
-		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept"}
+		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept"}
 		if kept_marks.has(file):
 			want_flags = PackedStringArray([String(kept_marks[file])])
 		_expect(errs, commission.success_flags == want_flags, "[실제] 의뢰 %s(%s)의 success_flags가 기대와 다르다 %s" % [commission.client_name, file, str(commission.success_flags)])

@@ -149,7 +149,7 @@ func t78_second_opponent() -> String:
 			want = GUGLIELMO_PATH
 		elif c.resource_path.get_file() == "ledger_serafina.tres":
 			want = SERAFINA_PATH
-		elif c.resource_path.get_file() == "guild_matteo.tres":
+		elif c.resource_path.get_file() in ["guild_matteo.tres", "veteran_3.tres"]:
 			want = CORNELIA_PATH
 		elif c.resource_path.get_file() in ["scar_nino.tres", "edict_anselmo.tres"]:
 			want = BASTIANO_PATH
@@ -157,7 +157,7 @@ func t78_second_opponent() -> String:
 			want = LORENZO_PATH
 		elif c.resource_path.get_file() in ["dance_beat.tres", "sheath_adele.tres"]:
 			want = AGOSTINO_PATH
-		elif c.resource_path.get_file() in ["bet_falls.tres", "draper_apron.tres", "bet_head.tres", "dance_shove.tres", "saffron_hand.tres"]:
+		elif c.resource_path.get_file() in ["bet_falls.tres", "draper_apron.tres", "bet_head.tres", "dance_shove.tres", "saffron_hand.tres", "veteran_1.tres", "veteran_4.tres"]:
 			want = GUGLIELMO_PATH
 		elif c.resource_path.get_file() in ["sister_hat.tres", "sister_hat_s1_kept.tres", "sister_hat_s1_failed.tres", "milliner_hold.tres", "usurer_hand.tres", "draper_silk.tres", "easter_feud.tres"]:
 			want = BEATRICE_PATH
@@ -175,7 +175,7 @@ func t78_second_opponent() -> String:
 			want = BRUNO_PATH
 		elif c.resource_path.get_file() == "fathers_sword_2.tres":
 			want = GUGLIELMO_PATH
-		elif c.resource_path.get_file() in ["clara_mask.tres", "clara_mask_s1_kept.tres", "clara_mask_s1_failed.tres"]:
+		elif c.resource_path.get_file() in ["clara_mask.tres", "clara_mask_s1_kept.tres", "clara_mask_s1_failed.tres", "carnival_1.tres", "carnival_2.tres", "carnival_3.tres", "veteran_2.tres"]:
 			want = "res://data/opponents/opponent_11.tres"
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:

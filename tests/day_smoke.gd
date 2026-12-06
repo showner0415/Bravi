@@ -1361,14 +1361,15 @@ class Driver extends Node:
 		var listed: Array[String] = []
 		for c in _day_for(n).commissions:
 			listed.append(c.resource_path)
-		# 계획 076 W3: 30일차는 fathers_sword_3의 머리 날이라 그 의뢰가 그날 줄에 서 있어야 한다(앞 판들은 깃발의 연계 표시로 맡아 정산됨).
+		# 계획 076 W3 · 079 W3(결정 2259): 30일차는 머리 둘의 날이라 fathers_sword_3과 carnival_3이 모두 그날 줄에 서 있어야 한다(앞 판들은 깃발의 연계 표시로 맡아 정산됨).
 		if n == 30:
-			var head_stands := false
-			for c in day.data.commissions:
-				head_stands = head_stands or c.resource_path == "res://data/commissions/chains/fathers_sword_3.tres"
-			if not head_stands:
-				_fail("긴 일정 다리: 30일차 줄에 fathers_sword_3이 서 있지 않음")
-				return false
+			for head_path in ["res://data/commissions/chains/fathers_sword_3.tres", "res://data/commissions/chains/carnival_3.tres"]:
+				var head_stands := false
+				for c in day.data.commissions:
+					head_stands = head_stands or c.resource_path == head_path
+				if not head_stands:
+					_fail("긴 일정 다리: 30일차 줄에 %s이 서 있지 않음" % head_path.get_file())
+					return false
 		for c in day.data.commissions:
 			if not listed.has(c.resource_path) and TaleLine.find(_schedule.tales, c) == null:
 				_fail("긴 일정 다리: %d일차 손님 %s가 일정의 목록도 이야기도 아님" % [n, c.resource_path])

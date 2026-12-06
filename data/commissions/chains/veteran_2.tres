@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_target_part")
+target_part = 5
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "야경대장 오타비아"
+dialogue = "야경대장 오타비아예요. 시의회가 퇴역병 브루노에게 연금 대신 야경대 자리를 주겠대요. 시험은 제가 봐요. 광장 계단에 또 로산나의 내기판이 섰어요. 그 여자는 가면을 스치면 가면을 고쳐 쓰고 위아래로 찔러요.
+야경대는 시민에게 먼저 칼을 들 수 없어요. 그래서 대리인을 사요. 다리에 한 줄을 그어 계단에서 내려오게 해 주세요. 그동안 브루노는 구경꾼 줄을 지켜요. 칼집에 손이 가면 시험은 끝이에요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "로산나가 계단을 내려왔어요. 브루노는 칼집에 손도 안 댔고요."
+decline_line = "알겠어요. 광장 판은 야경대가 맨손으로 지켜 볼게요."
+fail_line = "다리는 멀쩡해요. 계단의 구경판도 그대로고요. 값은 못 드려요."
+partial_line = "다리는 그었는데 다른 데도 베었대요. 그만큼 깎을게요."
+sets_flags = PackedStringArray("chain.veteran.2")
+requires_flags = PackedStringArray("chain.veteran.1")
+excluded_flags = PackedStringArray("chain.veteran.2")

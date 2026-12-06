@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "퇴역병 브루노"
+dialogue = "퇴역병 브루노입니다. 시청에 연금 청원을 냈습니다. 품행 증인이 둘 있어야 합니다. 동네 제빵사 굴리엘모가 증인을 서 주겠답니다. 단, 빵 무게를 두고 묵은 시비를 칼로 끝내자고 합니다. 그 양반은 붙어 있으면 셋째에 밀칩니다.
+피 한 방울이면 시비를 거두는 게 이 골목 법입니다. 제가 칼을 뽑으면 청원은 그날로 끝이라 대리를 삽니다. 그 양반의 첫 피를 먼저 봐 주십시오. 그러면 그 양반이 웃고 증인을 섭니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "첫 피를 봤습니다. 그 양반이 웃으며 청원서에 증인으로 이름을 적었습니다."
+decline_line = "알겠습니다. 증인은 다른 데서 구해 보겠습니다."
+fail_line = "첫 피를 못 봤습니다. 시비가 그대로이니 값은 드릴 수 없습니다."
+partial_line = "첫 피는 봤으나 말썽이 났습니다. 그만큼 덜어 내겠습니다."
+sets_flags = PackedStringArray("chain.veteran.1")
+excluded_flags = PackedStringArray("chain.veteran.1")
