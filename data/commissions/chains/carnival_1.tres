@@ -20,7 +20,7 @@ dialogue = "사육제가 열렸네. 광장마다 가면을 쓴 놀이 결투가 
 피는 안 되네. 사육제 판에 피가 나면 조합이 판을 거두어야 하네. 무너진 사람을 치는 것도 놀이가 아니지. 그 여자가 지는 걸 한 번은 보여 줘야 아이들이 다시 내 공방에 가면을 사러 오네."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 3
-opponent_recover_posture = 3
+opponent_recover_posture = 1
 stage = ExtResource("5_stage")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
 base_reward = 40

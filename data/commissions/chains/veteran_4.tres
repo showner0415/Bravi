@@ -20,7 +20,7 @@ dialogue = "오타비아예요. 문서가 어찌 되든 브루노를 광장 조�
 조장은 제 판에 칼을 뽑지 않아요. 브루노는 판 둘레만 지키고, 당신이 대신 서 주세요. 세 번 무너뜨리되 피는 안 돼요. 나눔 줄 앞이니까요. 무너진 사람을 치는 것도 안 되고요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 3
-opponent_recover_posture = 3
+opponent_recover_posture = 1
 stage = ExtResource("5_stage")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
 base_reward = 45
