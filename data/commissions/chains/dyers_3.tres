@@ -17,7 +17,7 @@ hit_penalty = 30
 script = ExtResource("1_commission")
 client_name = "염색 장인 라파엘레"
 dialogue = "강 위 염색장의 라파엘레요. 찌꺼기는 웅덩이를 파서 가라앉히기로 했소. 그런데 건너편 의뢰소가 장부를 들이밀더군. 빌린 칼 값이 한철 치 남았다고. 세라피나가 손수 그 셈을 받으러 온다오. 그 여자는 물러서 피하면 한 번은 봐주나 다음엔 파고드오.
-다리에 한 줄이면 길드가 계약을 끝으로 쳐 준다 했소. 장부 든 손까지 벨 것은 없소. 빨래터 사람들이 찾던 가게라 하여 왔소."
+다리에 한 줄이면 염색 길드가 계약을 끝으로 쳐 준다 했소. 장부 든 손까지 벨 것은 없소. 빨래터 사람들이 찾던 가게라 하여 왔소."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

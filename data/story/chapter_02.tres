@@ -9,7 +9,7 @@ id = &"base"
 requires_flags = PackedStringArray()
 after_chapter = &""
 after_end = ""
-paragraph = "길드 장부엔 이 가게가 끝낸 판이 여럿 적혔소. 하나같이 첫 피에서 멈췄더군. 공청에 그런 판 하나를 본보기로 세우고 싶소."
+paragraph = "우리 길드 사람들이 이 가게에 맡긴 판이 여럿이오. 하나같이 첫 피에서 멈췄더군. 공청에 그런 판 하나를 본보기로 세우고 싶소."
 
 [resource]
 script = ExtResource("1_chapter")
