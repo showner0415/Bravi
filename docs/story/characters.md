@@ -44,14 +44,14 @@
 - 속의 필요: 아버지의 빚과 이름을 제 손으로 갚고 칼을 내려놓아도 되는 자리. 결투로 번 돈이 다 아버지 빚으로 가서 남의 삯을 떼먹는다는 것은 누이의 한 줄로만 비친다. 〔비침〕
 - 장점이 곧 약점: 놓지 않는 손. 막혀도 다시 휘두르고 떨어진 칼을 고쳐 쥐는 끈기가 아버지 칼을 되찾게 했고, 같은 손이 결투질과 빚을 놓지 못하게 묶는다. 〔비침〕
 - 바뀜의 궤적:
-  - S0 1막: 품삯 · 빨래 삯 · 모자값을 떼먹은 상대로 선다(`data/commissions/variants/first_blood_poor.tres` → `tomaso_helped`, `washer_done` 뒤의 `data/commissions/variants/washer_hand.tres`). 아버지 칼 연계에서 칼을 되찾고(`chain.fathers_sword.3`), 끝 판 `data/commissions/variants/sister_sword.tres`를 정산하면 결과와 상관없이 `knot.fathers_sword`가 선다. 끝 판을 거절하면 남는 데이터 플래그가 없다. 〔판〕
+  - S0 1막: 염색장 웅덩이 둑(`data/commissions/variants/raffaele_pond.tres` — 제 결투장)과 벌통 곁 포도밭(`data/commissions/variants/hive_hireling.tres` — 포도밭 주인의 삯을 받고 나섬)에서 상대로 선다. 품삯 · 빨래 삯 · 모자값을 떼먹은 상대로 선다(`data/commissions/variants/first_blood_poor.tres` → `tomaso_helped`, `washer_done` 뒤의 `data/commissions/variants/washer_hand.tres`). 아버지 칼 연계에서 칼을 되찾고(`chain.fathers_sword.3`), 끝 판 `data/commissions/variants/sister_sword.tres`를 정산하면 결과와 상관없이 `knot.fathers_sword`가 선다. 끝 판을 거절하면 남는 데이터 플래그가 없다. 〔판〕
   - S1 막간: 늦은 단 하나가 날로 선다 — 8단 "끊어 베기"(opponent_01의 tier_8, 38일차 — 매듭 이야기 37일차 바로 뒤, 플래그와 무관해 모든 손에 온다). 이어 베기 셋 뒤에 칼을 고쳐 쥐는 긴 박(1.0초)이 끼고 마지막 베기가 아래까지 온다(빠르게가 아니라 결이 다르게, T113 그대로). 꼬리에서는 바르톨로 판이 이네스 사본보다 먼저 오므로 까닭의 첫 귀띔은 단 하루 전, 매듭 `data/commissions/variants/sister_sword.tres`의 정산 한마디에 있다 — 해냄(`sister_sword_kept`)이면 "밤엔 마당에서 베다가 끊고 칼을 다시 쥐네요" / 부분 · 못 해냄(`knot.fathers_sword`만)이면 "아버지 칼이 무거워 베기가 길어진대요". 이네스의 throw_match 사본 첫 문단이 같은 짝을 이어 말한다. 꼬리의 나머지 셋(feather_cut · first_blood · throw_bet)은 첫 문단을 바꾸지 않는다. 셋째 갈래(`chain.fathers_sword.3` 없음 — 연계를 돌려보내 칼을 못 찾은 손 — "결투장을 하도 내고 다니더니 막혀도 한 박을 더 이어요")와 매듭을 거절했거나 38일차까지 못 만난 손의 까닭은 S0 판에 날로 거를 자리가 없어 096의 막간 꼬리 세트가 싣는다(그 손들도 카운터의 "이어 베기 8단"으로 단이 오른 것은 본다). 남는 것: 버릇 "막히면 큰 베기", 외상 · 품삯 판의 상대 자리. 〔판〕
   - S2 2막: (방향) 칙령이 사적인 결투를 막으려 하자 결투로 빚을 갚던 그가 루도비코의 "옛 끝을 보는 판" 쪽에 기운다. 누이가 그를 붙든다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 아버지 칼을 찬 채 구경꾼 줄에서 끝내 뽑지 않는다. 놓지 않던 손이 처음으로 칼자루를 놓고 버틴다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 떼먹었던 삯을 갚으러 토마소 · 넬라를 찾는 의뢰인으로 카운터에 선다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 체면 때문에 싸우던 사람이 진 판에 웃는다 — `data/commissions/chains/fathers_sword_3.tres` 정산 "지고도 웃더군". 복선은 `data/commissions/throw_match.tres` "한 번만 이기면 … 그만둘 거예요"(그를 채우는 것은 이긴 판이 아니라 아버지 칼로 끝까지 낸 판이었다). 〔판〕
 - 칼과 사연: 이어 베기(청록). 한 번 들면 멈추지 않는 베기가 놓지 않는 성미와 같다. 버릇 "막히면 큰 베기"는 누이 · 토마소 · 넬라 · 클라라가 사연마다 "성질을 못 이기고"로 귀띔한다. 단은 4~11일차에 다 오르고 머물다가, 38일차에 늦은 단 하나(8단 끊어 베기 — 아버지 칼을 되찾은 뒤의 박)가 선다. 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet
+- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/raffaele_pond.tres` · `data/commissions/variants/hive_hireling.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet
 
 ## ines
 - 이름: 이네스 — 「바르톨로의 누이 이네스」 · 되풀이 의뢰인
@@ -203,14 +203,14 @@
 - 속의 필요: 끝까지 가르치는 사람으로 남는 것. 진 판에도 "박자는 나쁘지 않았다"를 붙이고, 끝을 보는 판에 몰려서도 "끝을 보고 싶은 얼굴은 아니었어요"(1장). 〔판〕
 - 장점이 곧 약점: 법도. 대련과 싸움을 가르는 엄격함이 그를 스승으로 세우고, 같은 체면("빚쟁이와 칼싸움한 늙은이가 된다")이 제 칼로 서지 못하게 해 대리를 사게 한다. 〔비침〕
 - 바뀜의 궤적:
-  - S0 1막: 대련(`sparred_master`) 뒤 비토리오가 그 머리를 노리는 판(`dunned_master`)이 선다. 1장 `data/story/chapter_01.tres`의 첫 문단이 그 둘로 갈린다(머리를 노린 칼 / 대련을 서 준 칼 / 빚에 몰린 사람). 도장 연계에서 의뢰인 · 상대로 서고 `knot.dojo`로 문을 다시 연다. 대련을 거절하면 두 플래그가 없어 1장은 "빚에 몰린 사람"으로 연다. 〔판〕
+  - S0 1막: 대련(`sparred_master`) 뒤 비토리오가 그 머리를 노리는 판(`dunned_master`)이 선다. 1장 `data/story/chapter_01.tres`의 첫 문단이 그 둘로 갈린다(머리를 노린 칼 / 대련을 서 준 칼 / 빚에 몰린 사람). 도장 연계에서 의뢰인 · 상대로 서고 `knot.dojo`로 문을 다시 연다. 대련을 거절하면 두 플래그가 없어 1장은 "빚에 몰린 사람"으로 연다. 사 간 후추를 다시 달아 보고 광장에서 결투장을 낸 상대(`data/commissions/variants/silvio_scale.tres` — 칼만 떨구는 판)로도 선다 — 도장의 갈림(`knot.dojo`)과 상관없는 판. 〔판〕
   - S1 막간: 072가 1막의 끝에 니노를 견습으로 받게 한다(① → 072). 늦은 단 하나 — 엇박의 박을 하나 더 세는 짝. 단은 날로 서서(096이 더함) 모든 손에 온다. 갈림은 dojo_4의 해냄 플래그가 아니라 `knot.dojo`다 — dojo_4(`data/commissions/chains/dojo_4.tres`)를 정산하면 결과와 상관없이 문이 다시 열리고, 오르솔라 · 비토리오의 S1도 같은 플래그로 갈린다. `knot.dojo`가 있으면 "문을 연 뒤로 제자 앞에서 박을 늘려 센대요", 없으면(도장 연계를 돌려보내 닫힌 손) "광장에서 박을 센대요". 거절은 따로 갈리지 않는다. 〔노트만 → 096〕
   - S2 2막: (방향) 칙령이 칼을 막자 도장을 칼 없는 박자 수업으로 남길 길을 찾고, 끝을 보는 판에 몰렸던 사람으로 판관 앞에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, "무너진 사람을 치는 건 싸움"이라는 제 법도로 루도비코의 판을 말린다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 도장을 제자에게 넘기고, 다시 봐주지 않는 대련 상대를 사러 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 끝을 보는 판에 선 그가 첫 피에 칼을 내리고 고개를 숙인다 — `data/commissions/story/sheath_adele.tres` 정산. 복선은 `data/commissions/spar.tres` "무너진 늙은이를 치는 건 대련이 아니라 싸움이지". 〔판〕
 - 칼과 사연: 엇박 찌르기(물빛). 박자를 입으로 세며 한 줄로 찌르는 칼이 가르치는 손이고, 버릇 "막기만 하면 꾸짖듯 찌른다"는 싸움 중에도 고쳐 주려는 스승이다. 패리 뒤 내내 머리가 닿는 예외가 비토리오의 "반들반들한 머리" 판과 맞물린다. 〔판〕
-- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres`
+- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres`
 
 ## cornelia
 - 이름: 코르넬리아 — 「세관 검사관 코르넬리아」 · 상대(opponent_08)이자 의뢰인
@@ -289,29 +289,29 @@
 - 이름: 라파엘레 — 「염색 장인 라파엘레」 · 의뢰인(그림은 080b — 지금 색 도형)
 - 겉의 바람: 빌린 칼 값의 계약을 끝내는 것. 세라피나의 다리에 한 줄이면 길드가 계약을 끝으로 쳐 준다. 〔판〕
 - 속의 필요: 강을 제 손으로 맑히는 장인의 이름. 찌꺼기는 웅덩이를 파 가라앉히기로 했고, 정산 줄은 "강물은 이제 내 손으로 맑히겠소"다. 〔판〕
-- 장점이 곧 약점: 장인의 자존. 제 염색장을 스스로 지키려 건너편 의뢰소의 칼을 빌렸고, 같은 자존이 그 빌린 칼 값의 장부에 한철을 묶였다. 〔비침〕
+- 장점이 곧 약점: 장인의 자존. 제 염색장을 스스로 지키려 건너편 의뢰소의 칼을 빌렸고, 같은 자존이 그 빌린 칼 값의 장부에 한철을 묶였다. `data/commissions/variants/raffaele_pond.tres`에서 '예전 같으면 칼을 빌려 그자를 강가에서 쫓았을 거요' — 칼을 빌리던 자존이 둑을 제 손으로 쌓는 자존으로 돌아선다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 2장 곁 끝 판(× 세라피나 다리)은 `chain.dyers.2` 뒤에 서고, 정산하면 결과와 상관없이 `knot.dyers`가 서서 3장의 문이 찬다. 거절하면 연계가 닫혀 3장은 늦은 날(50일차)까지 기다린다. 〔판〕
-  - S1 막간: 080c가 판 하나를 더하고(2288) 080b가 그림을 그린다 — 웅덩이를 판 뒤의 강. 095도 하나(빨래터와의 약조). 그는 dyers_3에서만 만나므로 두 판 다 `knot.dyers`가 있는 손에서만 선다. dyers_3을 거절했거나 연계가 앞에서 닫힌 손에는 S1이 없다(3장이 50일차까지 기다릴 뿐). 두 판의 거절 = 플래그 없음, 그 판만 지나간다. 〔노트만 → 080c〕
+  - S1 막간: 080c의 판(`data/commissions/variants/raffaele_pond.tres`, 44일차) — 웅덩이 둑에 걸려 넘어진 바르톨로의 결투장을 대신 받게 하고, 팔에 한 줄이면 사흘 동안 둑을 제 손으로 다시 쌓겠다 한다. `knot.dyers`가 있는 손에서만 서고(못 해냄 손은 dyers_3 다음 날부터), 없는 손에는 서지 않는다. 거절 = 플래그 없음, 그 판만 지나간다. 095가 하나 더(빨래터와의 약조), 080b가 그림을 그린다. 〔판〕
   - S2 2막: (방향) 칙령이 대리 결투를 막으면 길드는 강 다툼을 가릴 길을 잃는다 — 칼 없이 웅덩이로 셈을 끝낸 그가 빨래터와의 약조를 본보기로 내민다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 강 위 사람들의 증인으로 넬라와 같은 줄에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 빨래터 아낙들의 천을 값 없이 물들이는 날을 정한다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 빨래터와 다투던 염색장 쪽 사람이 "빨래터 사람들이 찾던 가게"라며 우리를 찾고, 장부 든 손은 베지 말라 한다 — `data/commissions/chains/dyers_3.tres`. 복선은 `data/commissions/chains/dyers_1.tres` "염색장이 찌꺼기 통을 덮었어요"(먼저 물러선 쪽이 염색장이었다). 〔판〕
-- 나오는 판: `data/commissions/chains/dyers_3.tres`
+- 나오는 판: `data/commissions/chains/dyers_3.tres` · `data/commissions/variants/raffaele_pond.tres`
 
 ## cecilia
 - 이름: 체칠리아 — 「양봉가 체칠리아」 · 의뢰인
 - 겉의 바람: 벌을 지키는 것 — 언덕은 법정에서, 분봉한 무리는 세관 봉인에서, 벌통은 밤의 담배 연기에서. 〔판〕
-- 속의 필요: 이웃 사이에서 벌치기로 받아들여지는 자리. 벌이 쏘면 "벌보다 제가 먼저 욕을 먹습니다" — 그녀가 지키는 것은 벌과 이웃 사이다. 〔비침〕
+- 속의 필요: 이웃 사이에서 벌치기로 받아들여지는 자리. 벌이 쏘면 "벌보다 제가 먼저 욕을 먹습니다" — 그녀가 지키는 것은 벌과 이웃 사이다. `data/commissions/variants/hive_hireling.tres` '벌치기가 이 동네에 남으려면 이웃과 등지면 안 됩니다' — 이겨도 덮개를 하나 더 친다. 〔판〕
 - 장점이 곧 약점: 참는 손. 피 냄새 하나 없이 판을 바라는 조심성이 벌을 살리고, 같은 조심성이 거절의 말마다 "덮개를 하나 더", "연기 깡통"으로 제가 먼저 물러서게 한다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 법정 결투(× 세라피나, 평판 ±4), 세관 봉인(× 코르넬리아, 피 없이 세 번), 한 번뿐인 판(× 브루노 손등). 플래그는 없고 거절해도 남는 것이 없다. 〔판〕
+  - S0 1막: 법정 결투(× 세라피나, 평판 ±4), 세관 봉인(× 코르넬리아, 피 없이 세 번), 한 번뿐인 판(× 브루노 손등), 포도밭 판(39일차, × 바르톨로). 플래그는 없고 거절해도 남는 것이 없다. 〔판〕
   - S1 막간: ⑦ 벌통 언덕 항소(083 — 체칠리아 · 레안드로 / 세라피나 · 페루초)가 판을 더한다. 법정 판의 결과로 갈리는 플래그는 083이 더함. 〔노트만 → 083〕
   - S2 2막: (방향) 칙령이 대리 결투를 막으면 다시 법정만 남는다 — 법정 결투로 언덕을 지켰던(또는 잃었던) 그녀가 판관 앞에서 그 판의 값을 말한다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 피 냄새 없는 판이 끝나기를 벌통 곁에서 지킨다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 언덕의 꿀을 판의 사례로 내는 의뢰인으로 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 항소가 끝나는 판에서 언덕 한 귀퉁이를 소송을 건 레안드로 가의 정원과 잇자고 먼저 청한다 — 벌에게는 꽃이 필요하니까. 복선은 `data/commissions/variants/court_beehive.tres` "언덕을 정원으로 삼겠다며"와 "벌들이 겨울을 나야 합니다"(바란 것은 땅이 아니라 벌의 겨울). 〔노트만 → 083〕
-- 나오는 판: `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/swarm_customs.tres` · `data/commissions/variants/hive_pipe.tres`
+- 나오는 판: `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/swarm_customs.tres` · `data/commissions/variants/hive_pipe.tres` · `data/commissions/variants/hive_hireling.tres`
 
 ## serafina
 - 이름: 세라피나 — 상대 「세라피나」(opponent_04) · 건너편 의뢰소 · 3장 열쇠의 의뢰인이자 상대
@@ -416,16 +416,16 @@
 ## silvio
 - 이름: 실비오 — 「향신료 상인 실비오」 · 이야기 의뢰인(2장 곁 포함)
 - 겉의 바람: 손해를 셈해 받는 것 — 부두에 쏟아진 후추, 쥐어 간 사프란 한 줌, 장터 한복판의 시비. 〔판〕
-- 속의 필요: 바다 건너 짐을 들여오는 장사꾼이 이 장터에서 쫓겨나지 않고 셈이 바른 사람으로 남는 것. "저까지 시장에서 쫓겨납니다" · "제가 잡혀간단 말입니다"에만 비친다. 〔비침〕
+- 속의 필요: 바다 건너 짐을 들여오는 장사꾼이 이 장터에서 쫓겨나지 않고 셈이 바른 사람으로 남는 것. "저까지 시장에서 쫓겨납니다" · "제가 잡혀간단 말입니다"에 비치고, `data/commissions/variants/silvio_scale.tres` '바다 건너 짐을 들이는 장사꾼이 칼까지 들면 이 장터에서 쫓겨납니다' · '제 저울이 바르다는 걸 장터가 보기만 하면 됩니다'. 〔판〕
 - 장점이 곧 약점: 조심스러운 셈. "얼굴은 두시고요" · "깊게는 마십시오" · "완장만"으로 칼을 덜 쓰게 하는 셈이 판을 가볍게 하고, 같은 셈이 제 몸은 늘 판 밖에 두고 모든 다툼을 값으로만 돌린다("물감 값보다 비싸면 곤란합니다"). 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 세관 완장(8일차, × 코르넬리아) · 2장 곁 첫 피(× 베아트리체 — 옛 조례를 읊다 공청 소문에 첫 피로 물러선 맞수) · 사프란 손(31일차, × 굴리엘모). 플래그는 없고, 거절하면 손해를 제 몫으로 지고("자물쇠 달린 상자") 남는 데이터가 없다. 〔판〕
+  - S0 1막: 세관 완장(8일차, × 코르넬리아) · 2장 곁 첫 피(× 베아트리체 — 옛 조례를 읊다 공청 소문에 첫 피로 물러선 맞수) · 사프란 손(31일차, × 굴리엘모) · 저울 판(40일차, × 아고스티노). 플래그는 없고, 거절하면 손해를 제 몫으로 지고("자물쇠 달린 상자") 남는 데이터가 없다. 〔판〕
   - S1 막간: 095가 판 하나를 더한다 — 바랜 띠를 두고 베아트리체와 다시 마주 서는 판. 판은 market_silvio의 결과와 상관없이 모든 손에 서고, 첫 문단만 market_silvio의 해냄 플래그(095가 더함)로 가른다. 있으면 "장터에서 첫 피를 본 그 사람이", 없으면(못 해냄 · 거절) "조례를 읊으며 저를 장터에서 몰아세우던 그 사람이"로 연다 — 놀라움은 두 손 다에서 선다. 이 판의 거절 = 플래그 없음, S0 그대로. 〔노트만 → 095〕
   - S2 2막: (방향) 칙령이 대리 결투를 막으면 장터의 다툼은 다시 값과 법정으로만 간다 — 셈을 믿던 그가 값으로 끝나지 않는 다툼을 처음 들고 온다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 늘 판 밖에 있던 그가 제 이름으로 장터의 증인석에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 굴리엘모 · 베아트리체와 한 장터의 이웃으로, 빵의 사프란과 띠의 물감을 댄다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 바랜 띠를 제 값으로 다시 물들여 베아트리체에게 보낸다 — 셈하던 사람이 셈 밖의 값을 낸다. 복선은 `data/commissions/story/market_silvio.tres` "얼굴은 두시고요"(내일도 같은 장터에 설 상대)와 `data/commissions/variants/saffron_hand.tres` "반죽할 손이니 깊게는 마십시오". 〔노트만 → 095〕
-- 나오는 판: `data/commissions/variants/spice_armband.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/variants/saffron_hand.tres`
+- 나오는 판: `data/commissions/variants/spice_armband.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/variants/saffron_hand.tres` · `data/commissions/variants/silvio_scale.tres`
 
 ## pippo
 - 이름: 피포 — 「가면 공방 주인 피포」 · 연계 의뢰인(③ 사육제의 가면)

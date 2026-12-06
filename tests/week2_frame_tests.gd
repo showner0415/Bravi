@@ -34,8 +34,8 @@ const WEEK2 := [
 # [일차, 그날의 days 자리(0부터)] — loop_from 512 · 날 518의 이음매(092 2182) — 옛 이음매(99 · 105 · 106)는 같은 객체라 그대로 참.
 const SCHEDULE_PAIRS := [[7, 6], [8, 7], [14, 13], [15, 14], [98, 97], [99, 91], [105, 97], [106, 91], [518, 517], [519, 511], [525, 517], [526, 511]]
 # 머리 없는 날 단언의 끝 일차: 076이 14 → 34로 밀었다(076c는 34 이상으로 둔다).
-# 080c가 43 또는 44일차에 머리를 세우고 56으로 올린다 — 결정 2288.
-const HEADS_FILLED_END := 45
+# 080c가 44일차(라파엘레)에 머리를 세워 56으로 올렸다 — 결정 2288.
+const HEADS_FILLED_END := 56
 ## T409(076b 결정 2092): 꼬리 판의 폭을 지키는 표.
 const RECURRING_WIDE: Array[String] = ["draper_apron", "bet_head", "dance_shove", "sister_hat", "milliner_hold", "usurer_hand"]
 const TAIL_COUNT := 7

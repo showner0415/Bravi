@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/silvio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+partial_scores = PackedInt32Array(0, 20, 40)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "향신료 상인 실비오"
+dialogue = "향신료 상인 실비오입니다. 검술 사범 아고스티노 어른이 제게서 사 가신 후추를 댁에서 다시 달아 보시고는, 저울보다 가볍다며 광장에서 결투장을 내셨습니다. 바다 건너온 후추는 뱃길에 먹은 물기가 마르며 줄 뿐입니다. 그 어른은 막기만 하면 꾸짖듯 찔러 온답니다.
+바다 건너 짐을 들이는 장사꾼이 칼까지 들면 이 장터에서 쫓겨납니다. 어른을 베지는 마시고, 받아넘긴 틈에 칼만 떨궈 주십시오. 한 번에는 놓지 않으실 겁니다. 제 저울이 바르다는 걸 장터가 보기만 하면 됩니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "어른 손에서 칼이 떨어졌습니다. 제 저울로 후추를 다시 달아 보셨답니다."
+decline_line = "알겠습니다. 후추는 남의 저울로 달아 팔지요."
+fail_line = "칼은 어른 손에 그대로입니다. 한동안 제 저울은 광장에 못 내놓습니다. 드릴 게 없습니다."
+partial_line = "칼은 떨궜는데 어른을 베셨습니다. 욕보였다고 수군댑니다. 덜겠습니다."
