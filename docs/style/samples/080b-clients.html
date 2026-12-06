@@ -1,0 +1,320 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의뢰인 다섯 견본</title>
+<style>
+/* 계획 080b 결정 2305 · 2306 · 2307 · 2308: 067 · 034 견본의 손 — 선 5.2, 층을 뒤에서 앞으로, 의뢰인은 220×390 틀 — 으로 새 의뢰인 다섯(피포 · 오타비아 · 라파엘레 · 브루노 · 로렌초)을 후보 a · b로 그렸다.
+   a · b는 같은 사람 · 옷 · 표정 · 색이고 소품 · 몸짓 한 줄만 다르다. 칼 · 피 · 글자는 없고 소품은 얼굴 상자 밖이다.
+   색(S0에서 정함): 피포 웃옷 #585237(49° Y 0.32) · 오타비아 겉옷 #4A5269(225° Y 0.32) · 라파엘레 앞치마 #655140(30° Y 0.33) · 브루노 조끼 #AE8858 · 로렌초 저고리 #717E4D(두 사람은 올린 전신의 색 — 조끼 #AE8858 · 저고리 #717E4D를 올린 전신에서 도구로 다시 쟀다).
+   표정(S0에서 정함): 시치미 · 경계 · 자부 · 멋쩍음 · 허세 — 눈 · 입 줄은 faceLines 아래의 주석.
+   인자: ?key=1 (재기의 부류 확인: 부류마다 한 색, 선은 그대로. 각 section의 data-map에 부류=색을 적는다) */
+:root { --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2; --in-bg: #D8D8D8; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+.line > .heavy { stroke-width: calc(var(--lw) * 1.9); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, c) => `<path d="${d}" style="--base: var(--${c})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+const circ = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" style="--base: var(--${c})"/>`;
+
+// 부류마다 [칠, 그림자]. key 굽기는 부류마다 순수한 한 색(그림자도 같은 색).
+const PAL = {
+  pippo: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#8E8A84", "#77736D"], hat: ["#7A6A58", "#665747"], jacket: ["#585237", "#484230"],
+           apron: ["#D5C8A8", "#B9AB88"], spotA: ["#9A5F45"], spotB: ["#5C7F7A"], mask: ["#E0D2B0", "#C4B590"], maskeye: ["#2A1F18"], brush: ["#8A6A44"], brushtip: ["#4F5F6E"] },
+  ottavia: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#3F3029", "#33261F"], coat: ["#4A5269", "#3E4559"], belt: ["#5B4630", "#4A3826"], buckle: ["#A5884A"],
+             iron: ["#77736C", "#615D57"], lantern: ["#5F5B55", "#4A4742"], glass: ["#9DB0A8", "#82958E"] },
+  raffaele: { skin: ["#EBC49F", "#C98E66"], hair: ["#3C2F27", "#2F241D"], shirt: ["#E3D3AE", "#C9B78F"], apron: ["#655140", "#554434"], indigo: ["#3C5A8A", "#2F4A74"],
+              cloth: ["#7C86B0", "#656E96"], stick: ["#9A7A55", "#7F6342"] },
+  bruno: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], must: ["#402B1D"], shirt: ["#EBD5AC", "#D1BC93"], vest: ["#AE8858", "#8B6A46"], belt: ["#402B1D", "#35231A"],
+           cap: ["#7B5A3B", "#634830"], feather: ["#E6D3A5", "#CDBA8D"] },
+  lorenzo: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#3A2A22", "#2F221B"], hat: ["#5E4A38", "#4B3A2C"], feather: ["#E6D3A5", "#CDBA8D"], jacket: ["#717E4D", "#57613B"],
+             sash: ["#AD543D", "#8E4331"], belt: ["#4A3223", "#3A281C"], paper: ["#E6D9B8", "#CFC09C"], goatee: ["#3A2A22"] },
+};
+const KEYC = ["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FF8000", "#8000FF", "#00FF80", "#FF0080", "#80FF00", "#0080FF",
+              "#800000", "#008000", "#000080", "#808000", "#800080", "#008080", "#FF8080", "#80FF80", "#8080FF", "#FFFF80", "#FF80FF", "#80FFFF"];
+function palVars(who) {
+  const o = PAL[who]; let s = "", i = 0, map = [];
+  for (const k in o) { if (KEY) { const c = KEYC[i++]; s += `--${k}:${c};--${k}-sh:${c};`; map.push(`${k}=${c.slice(1)}`); } else s += `--${k}:${o[k][0]};--${k}-sh:${o[k][1] || o[k][0]};`; }
+  return [s, map.join(",")];
+}
+
+// ---------------------------------------------------------------- 공통의 머리 · 귀 · 얼굴 뼈대(067과 같다): 얼굴 L..R, 위 top, 아래 bot.
+const fshape = (L, R, top, bot) => `M${L},128 Q${L},${top} 110,${top} Q${R},${top} ${R},128 L${R},166 Q${R},${bot} 110,${bot} Q${L},${bot} ${L},166 Z`;
+const fshade = (R, bot) => `M${R - 10},102 Q${R},114 ${R},130 L${R},166 Q${R},${bot - 4} ${R - 34},${bot} Q${R - 6},184 ${R - 10},102 Z`;
+const earL = (L) => `M${L + 4},140 Q${L - 8},140 ${L - 8},152 Q${L - 8},164 ${L + 4},164 Z`, earR = (R) => `M${R - 4},140 Q${R + 8},140 ${R + 8},152 Q${R + 8},164 ${R - 4},164 Z`;
+const NOSE = "M108,150 Q102,166 106,171 Q110,174 116,170";
+const BIGNOSE = "M104,148 Q98,170 104,177 Q112,181 121,175 Q125,168 116,148 Z";
+
+// ---------------------------------------------------------------- 피포(가면 공방 주인): 작고 둥근 쉰 남짓, 둥근 볼, 수염 없음, 잿빛 짧은 머리, 곧은 옆면의 납작한 장인 모자, 물감 자국 앞치마.
+// 표정 시치미: 조금 든 얕은 호 둘 · 눈 자리의 위쪽 끝에 붙은 점 둘(한쪽으로 비낌) · 오므린 작은 동그라미 입(선 색으로 채움).
+function pippo(v) {
+  const L = 62, R = 158, face = fshape(L, R, 90, 208);
+  const jacket = "M70,240 Q26,248 20,292 L18,392 L202,392 L200,292 Q194,248 150,240 Q110,232 70,240 Z";
+  const jacketSh = "M150,244 Q194,250 200,292 L202,392 L176,392 Q180,330 170,292 Q166,264 148,246 Z";
+  const collar = "M80,200 L140,200 L146,248 L74,248 Z";
+  const apron = "M80,254 L140,254 L152,392 L68,392 Z", apronSh = "M122,254 L140,254 L152,392 L136,392 Z";
+  const hairL = "M62,98 L74,98 L74,150 Q66,150 62,140 Z", hairR = "M158,98 L146,98 L146,150 Q154,150 158,140 Z";
+  const hat = "M54,102 L54,74 Q54,70 58,70 L162,70 Q166,70 166,74 L166,102 Z", hatSh = "M130,70 L162,70 Q166,70 166,74 L166,102 L130,102 Z", band = "M54,92 L166,92 L166,102 L54,102 Z";
+  const brows = `${l("M76,128 Q90,119 104,128")}${l("M116,128 Q130,119 144,128")}`;
+  const eyes = `${dot(97, 141, 4.2)}${dot(133, 141, 4.2)}`, mouth = dot(110, 190, 5.6);
+  const faceLines = `${brows}${eyes}${mouth}`;
+  const sleeveL = "M46,250 Q16,284 22,350 L62,356 Q64,310 78,266 Z", sleeveLSh = "M62,262 Q64,310 62,356 L44,354 Q52,310 50,266 Z";
+  let arms = "", hands = "", prop = "", ear = "";
+  if (v === "a") {
+    const sleeveR = "M168,250 Q204,262 202,320 L198,350 L150,350 Q160,300 148,268 Z", sleeveRSh = "M186,262 Q204,270 202,320 L198,350 L176,350 Q190,310 186,262 Z";
+    const handL = "M24,348 L62,354 Q70,372 60,388 L34,388 Q20,372 24,348 Z";
+    const handR = "M144,322 L184,322 Q194,324 194,340 Q194,356 182,358 L152,358 Q142,354 142,338 Q142,324 144,322 Z";
+    const mask = "M136,268 Q136,260 148,260 L172,260 Q184,260 184,268 L184,300 Q184,324 160,330 Q136,324 136,300 Z", maskSh = "M168,260 L172,260 Q184,260 184,268 L184,300 Q184,324 160,330 Q174,314 168,290 Z";
+    arms = `${layer(f(sleeveL, "jacket") + f(sleeveLSh, "jacket-sh"), l(sleeveL))}${layer(f(handL, "hand"), l(handL) + l("M30,372 L54,374", "thin"))}`
+      + `${layer(f(sleeveR, "jacket") + f(sleeveRSh, "jacket-sh"), l(sleeveR))}`;
+    prop = `${layer(f(mask, "mask") + f(maskSh, "mask-sh"), l(mask) + l("M158,300 L162,318", "thin"))}<g class="fill">${`<ellipse cx="150" cy="288" rx="6" ry="4" style="--base: var(--maskeye)"/><ellipse cx="172" cy="288" rx="6" ry="4" style="--base: var(--maskeye)"/>`}</g>`
+      + `${layer(f(handR, "hand"), l(handR) + l("M150,332 L170,332 M148,342 L172,342", "thin"))}`;
+  } else {
+    const sleeveL2 = "M46,250 Q16,284 28,340 L82,350 Q70,300 78,266 Z", sleeveL2Sh = "M72,262 Q70,300 82,350 L62,346 Q58,300 62,262 Z";
+    const sleeveR2 = "M170,250 Q204,284 192,340 L138,350 Q150,300 142,266 Z", sleeveR2Sh = "M190,262 Q204,290 192,340 L172,346 Q184,300 178,262 Z";
+    const hL = "M66,332 L100,332 Q108,344 100,358 L70,358 Q60,346 66,332 Z", hR = "M120,332 L154,332 Q160,344 152,358 L124,358 Q112,346 120,332 Z";
+    arms = `${l("")}${layer(f(sleeveL2, "jacket") + f(sleeveL2Sh, "jacket-sh"), l(sleeveL2))}${layer(f(sleeveR2, "jacket") + f(sleeveR2Sh, "jacket-sh"), l(sleeveR2))}`;
+    prop = `<g class="line">${l("M72,344 Q110,356 148,344", "thin")}</g>${layer(f(hL, "hand") + f(hR, "hand"), l(hL) + l(hR) + l("M76,340 L92,340 M128,340 L144,340", "thin"))}`;
+    const shaft = "M164,152 L204,80", tip = "M196,92 Q196,74 206,70 Q210,84 204,96 Z";
+    ear = `<path d="${shaft}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/><path d="${shaft}" fill="none" stroke="var(--brush)" stroke-width="4.4" stroke-linecap="round"/>${layer(f(tip, "brushtip"), l(tip, "thin"))}`;
+  }
+  const spots = `${circ(98, 300, 5, "spotA")}${circ(122, 330, 4.2, "spotB")}${circ(106, 362, 5, "spotB")}${circ(120, 280, 3.6, "spotA")}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(jacket, "jacket") + f(jacketSh, "jacket-sh"), l(jacket))}
+  ${layer(f(collar, "jacket"), l(collar, "thin"))}
+  ${layer(f(apron, "apron") + f(apronSh, "apron-sh") + spots, l(apron) + l("M82,256 Q84,240 98,232 M138,256 Q136,240 122,232", "thin") + `<circle cx="98" cy="300" r="5"/><circle cx="122" cy="330" r="4.2"/><circle cx="106" cy="362" r="5"/><circle cx="120" cy="280" r="3.6"/>`.replace(/<circle/g, "<circle style='display:none'"))}
+  ${layer(f(earL(L), "skin") + f(earR(R), "skin-sh"), l(earL(L)) + l(earR(R)))}
+  ${layer(f(face, "skin") + f(fshade(R, 208), "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(hairL, "hair") + f(hairR, "hair"), l(hairL) + l(hairR))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(hat, "hat") + f(hatSh, "hat-sh") + f(band, "hat-sh"), l(hat) + l("M54,92 L166,92", "thin"))}
+  ${ear}
+  ${arms}
+  ${prop}
+</g>`;
+}
+
+// ---------------------------------------------------------------- 오타비아(야경대장): 키 크고 곧은 어깨의 마흔 남짓 여자, 귀 아래로 짧게 친 머리, 모자 없음, 짙은 야경대 겉옷 · 어깨의 짧은 망토 · 넓은 가죽 허리띠 · 열쇠 꾸러미.
+// 표정 경계: 높이 든 수평의 곧은 막대 둘 · 눈꺼풀 선 없는 큰 점(보통의 1.4배) · 두 눈 사이보다 넓은 다문 곧은 선.
+function ottavia(v) {
+  const L = 66, R = 154, face = fshape(L, R, 90, 208);
+  const coat = "M56,244 Q30,250 26,296 L24,392 L196,392 L194,296 Q190,250 164,244 Q110,236 56,244 Z", coatSh = "M162,246 Q190,252 194,296 L196,392 L170,392 Q174,330 168,292 Q166,264 160,246 Z";
+  const cape = "M44,246 Q110,226 176,246 L188,288 Q110,262 32,288 Z";
+  const collar = "M70,196 L150,196 L156,252 L64,252 Z";
+  const belt = "M26,346 L194,346 L194,372 L26,372 Z", buckle = "M98,344 L122,344 L122,374 L98,374 Z";
+  const hairBack = "M58,140 Q54,76 110,72 Q166,76 162,140 L162,204 Q156,210 148,206 L72,206 Q64,210 58,204 Z";
+  const fringe = "M64,134 Q56,76 110,70 Q164,76 156,134 Q150,128 146,116 Q128,98 110,96 Q92,98 74,116 Q70,128 64,134 Z";
+  const brows = `${l("M74,120 L104,120", "thick")}${l("M116,120 L146,120", "thick")}`;
+  const eyes = `${dot(92, 146, 6.3)}${dot(128, 146, 6.3)}`, mouth = l("M88,192 L132,192");
+  const faceLines = `${brows}${eyes}${mouth}`;
+  const keysRing = "M80,364 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0", k1 = "M72,368 L77,368 L77,390 L72,390 Z", k2 = "M79,368 L84,368 L84,392 L79,392 Z", k3 = "M86,368 L91,368 L91,388 L86,388 Z";
+  const buttons = `${dot(104, 290, 3.2)}${dot(104, 316, 3.2)}${dot(104, 342, 3.2)}`;
+  let arms = "", prop = "";
+  const sleeveL = "M44,250 Q20,290 28,352 L52,356 Q52,300 76,262 Z", sleeveR = "M176,250 Q200,290 192,352 L168,356 Q168,300 144,262 Z";
+  if (v === "a") {
+    const handL = "M26,350 L56,356 Q62,372 54,388 L32,388 Q20,372 26,350 Z";
+    const handR = "M158,282 L186,282 Q194,284 194,298 Q194,312 184,314 L160,314 Q152,312 152,298 Q152,284 158,282 Z";
+    const lantern = "M150,314 L194,314 L194,368 L150,368 Z", glass = "M158,324 L186,324 L186,358 L158,358 Z", ring = "M160,314 Q172,294 184,314";
+    arms = `${layer(f(sleeveL, "coat") + f("M52,262 Q52,300 52,356 L38,354 Q40,300 40,262 Z", "coat-sh"), l(sleeveL))}${layer(f(handL, "hand"), l(handL))}${layer(f(sleeveR, "coat") + f("M192,300 L192,352 L168,356 Q172,320 168,300 Z", "coat-sh"), l(sleeveR))}`;
+    prop = `<path d="${ring}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/><path d="${ring}" fill="none" stroke="var(--lantern)" stroke-width="3.6" stroke-linecap="round"/>`
+      + `${layer(f(lantern, "lantern") + f(glass, "glass"), l(lantern) + l(glass, "thin"))}${layer(f(handR, "hand"), l(handR) + l("M162,294 L184,294", "thin"))}`;
+  } else {
+    const sleeveL2 = "M44,250 Q20,290 34,330 L84,324 Q74,290 78,262 Z", cuff = "M36,324 L86,318 L92,362 L40,366 Z";
+    const palm = "M50,296 L84,296 L86,314 Q86,326 68,326 Q50,326 50,314 Z", thumb = "M84,318 L96,306 Q101,302 104,307 Q106,312 101,316 L88,326 Z";
+    const fgF = ["M50,302 L46,268 Q46,262 52,263 Q57,264 58,270 L60,302 Z", "M60,302 L58,262 Q58,256 64,257 Q69,258 69,264 L70,302 Z", "M70,302 L71,260 Q71,254 77,255 Q82,256 81,262 L80,302 Z", "M80,302 L84,268 Q85,262 90,264 Q95,266 93,272 L88,302 Z"];
+    const fgL = ["M50,296 L46,268 Q46,262 52,263 Q57,264 58,270 L60,296", "M60,296 L58,262 Q58,256 64,257 Q69,258 69,264 L70,296", "M70,296 L71,260 Q71,254 77,255 Q82,256 81,262 L80,296", "M80,296 L84,268 Q85,262 90,264 Q95,266 93,272 L88,296"];
+    const handR = "M168,326 L194,326 Q200,328 200,340 Q200,350 190,352 L170,352 Q162,350 162,340 Q162,328 168,326 Z";
+    const lantern = "M158,360 L192,360 L192,392 L158,392 Z", glass = "M164,368 L186,368 L186,390 L164,390 Z", ring = "M165,360 Q175,342 185,360";
+    arms = `${layer(f(sleeveL2, "coat") + f("M62,262 L78,262 Q74,290 84,324 L66,326 Q70,290 62,262 Z", "coat-sh"), l(sleeveL2))}${layer(f(cuff, "coat") + f("M70,320 L86,318 L92,362 L74,364 Z", "coat-sh"), l(cuff))}`
+      + `${layer(f(palm, "hand") + f(thumb, "hand") + fgF.map((d) => f(d, "hand")).join(""), l(palm) + l(thumb) + fgL.map((d) => l(d)).join(""))}${layer(f(sleeveR, "coat") + f("M192,300 L192,352 L168,356 Q172,320 168,300 Z", "coat-sh"), l(sleeveR))}`;
+    prop = `<path d="${ring}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/><path d="${ring}" fill="none" stroke="var(--lantern)" stroke-width="3.6" stroke-linecap="round"/>`
+      + `${layer(f(lantern, "lantern") + f(glass, "glass"), l(lantern) + l(glass, "thin"))}${layer(f(handR, "hand"), l(handR) + l("M170,338 L192,338", "thin"))}`;
+  }
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(hairBack, "hair"), l(hairBack))}
+  ${layer(f(coat, "coat") + f(coatSh, "coat-sh"), l(coat))}
+  ${layer(f(cape, "coat-sh"), l(cape))}
+  ${layer(f(collar, "coat"), l(collar) + l("M110,256 L110,346", "thin") + buttons)}
+  ${layer(f(belt, "belt") + f("M120,346 L194,346 L194,372 L120,372 Z", "belt-sh") + f(buckle, "buckle"), l(belt) + l(buckle))}
+  ${layer(f(k1, "iron") + f(k2, "iron") + f(k3, "iron"), l(k1, "thin") + l(k2, "thin") + l(k3, "thin") + l(keysRing, "thin"))}
+  ${layer(f(face, "skin") + f(fshade(R, 208), "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(fringe, "hair"), l(fringe) + l("M110,96 Q108,82 110,70", "thin"))}
+  <g class="line">${faceLines}</g>
+  ${arms}
+  ${prop}
+</g>`;
+}
+
+// ---------------------------------------------------------------- 라파엘레(염색 장인): 마르고 키 큰 긴 얼굴, 짧은 짙은 머리, 수염 없음, 걷어 올린 셔츠 소매, 팔꿈치 아래 손과 팔뚝이 쪽빛, 목에서 무릎까지의 앞치마.
+// 표정 자부: 굵은 수평의 곧은 막대 둘 · 위로 굽은 짧은 선 둘(흐뭇하게 감은 눈) · 양 끝이 같이 오른 다문 넓은 호.
+function raffaele(v) {
+  const L = 70, R = 150, face = fshape(L, R, 92, 212);
+  const shirt = "M62,244 Q44,250 42,290 L40,392 L180,392 L178,290 Q176,250 158,244 Q110,236 62,244 Z", shirtSh = "M158,246 Q176,252 178,290 L180,392 L156,392 Q160,330 154,290 Z";
+  const collar = "M84,204 L136,204 L142,248 L78,248 Z";
+  const apron = "M74,262 L146,262 L158,392 L62,392 Z", apronSh = "M126,262 L146,262 L158,392 L140,392 Z";
+  const hair = "M66,126 Q60,82 110,78 Q160,82 154,126 Q150,116 146,104 Q128,98 110,98 Q92,98 74,104 Q70,116 66,126 Z";
+  const brows = `${l("M74,128 L104,128", "heavy")}${l("M116,128 L146,128", "heavy")}`;
+  const eyes = `${l("M86,148 Q92,139 98,148")}${l("M122,148 Q128,139 134,148")}`, mouth = l("M86,190 Q110,204 134,190");
+  const faceLines = `${brows}${eyes}${mouth}`;
+  const upL = "M58,252 Q34,284 36,322 L66,328 Q64,296 76,266 Z", upLSh = "M70,266 Q64,296 66,328 L52,326 Q56,296 56,262 Z";
+  const upR = "M162,252 Q186,284 184,322 L152,328 Q152,296 144,266 Z";
+  let arms = "", prop = "";
+  if (v === "a") {
+    const faL = "M36,322 L66,328 L62,366 L32,362 Z", hL = "M30,360 L64,366 Q68,382 56,392 L38,392 Q26,380 30,360 Z";
+    const faR = "M184,320 L120,322 L120,346 L184,348 Z", hR = "M98,318 L124,318 L124,348 L98,348 Q88,332 98,318 Z";
+    const cloth = "M140,300 L180,300 L184,392 L144,392 Z", clothSh = "M166,300 L180,300 L184,392 L170,392 Z";
+    arms = `${layer(f(upL, "shirt") + f(upLSh, "shirt-sh"), l(upL))}${layer(f(faL, "indigo") + f(hL, "indigo"), l(faL) + l(hL))}`
+      + `${layer(f(upR, "shirt"), l(upR))}${layer(f(faR, "indigo") + f(hR, "indigo"), l(faR) + l(hR) + l("M102,326 L120,328 M102,338 L120,340", "thin"))}`;
+    prop = `${layer(f(cloth, "cloth") + f(clothSh, "cloth-sh"), l(cloth) + l("M140,330 L182,330 M142,362 L184,362", "thin"))}`;
+  } else {
+    const faL = "M64,318 L40,326 L40,352 L62,350 Z", hL = "M18,322 L44,322 L44,352 L18,352 Q10,337 18,322 Z";
+    const faR = "M152,328 L184,322 L188,366 L156,370 Z", hR = "M154,366 L188,362 Q196,380 184,392 L162,392 Q150,380 154,366 Z";
+    const stick = "M26,132 L36,132 L36,392 L26,392 Z", stickSh = "M32,132 L36,132 L36,392 L32,392 Z";
+    prop = `${layer(f(stick, "stick") + f(stickSh, "stick-sh"), l(stick))}`;
+    arms = `${layer(f(upL, "shirt") + f(upLSh, "shirt-sh"), l(upL))}${layer(f(faL, "indigo"), l(faL))}`
+      + `${layer(f(upR, "shirt"), l(upR))}${layer(f(faR, "indigo") + f(hR, "indigo"), l(faR) + l(hR))}`
+      + `${layer(f(hL, "indigo"), l(hL) + l("M24,331 L38,331 M24,342 L38,342", "thin"))}`;
+  }
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(shirt, "shirt") + f(shirtSh, "shirt-sh"), l(shirt))}
+  ${layer(f(collar, "shirt"), l(collar, "thin"))}
+  ${layer(f(apron, "apron") + f(apronSh, "apron-sh"), l(apron) + l("M80,264 Q80,244 94,232 M140,264 Q140,244 126,232", "thin") + l("M96,330 L124,330 L124,360 L96,360 Z", "thin"))}
+  ${layer(f(earL(L), "skin") + f(earR(R), "skin-sh"), l(earL(L)) + l(earR(R)))}
+  ${layer(f(face, "skin") + f(fshade(R, 212), "skin-sh"), l(face) + l("M109,152 Q103,168 107,173 Q111,176 117,172", "thin"))}
+  ${layer(f(hair, "hair"), l(hair) + l("M84,100 Q100,94 118,98", "thin"))}
+  <g class="line">${faceLines}</g>
+  ${arms}
+  ${prop}
+</g>`;
+}
+
+// ---------------------------------------------------------------- 브루노(퇴역병 — 상대 02): 올린 전신 그대로의 큰 네모 몸, 대머리, 덥수룩한 짙은 콧수염, 열린 깃의 셔츠 위 가죽 조끼. 칼 없음.
+// 표정 멋쩍음: 안쪽 끝이 조금 들린 굵은 곧은 막대 둘 · 눈 자리의 아래쪽에 붙은 점(내리깐 눈) · 입은 콧수염에 가려 보이지 않음.
+function bruno(v) {
+  const L = 62, R = 158, face = fshape(L, R, 70, 220);
+  const shirtBody = "M58,240 Q110,228 162,240 L172,392 L48,392 Z";
+  const vestL = "M62,242 Q30,248 28,290 L26,392 L100,392 L100,262 Q80,252 62,242 Z", vestR = "M158,242 Q190,248 192,290 L194,392 L120,392 L120,262 Q140,252 158,242 Z";
+  const vestRSh = "M176,246 Q190,252 192,290 L194,392 L150,392 Q172,330 170,290 Q172,264 176,246 Z";
+  const vee = "M92,216 L128,216 L110,254 Z", flapL = "M76,224 L100,252 L86,264 L68,240 Z", flapR = "M144,224 L120,252 L134,264 L152,240 Z";
+  const belt = "M26,346 L194,346 L194,372 L26,372 Z";
+  const must = "M62,188 Q68,178 88,181 Q100,186 110,190 Q120,186 132,181 Q152,178 158,188 Q154,208 134,210 Q120,210 110,204 Q100,210 86,210 Q66,208 62,188 Z";
+  const brows = `${l("M74,131 L104,124", "thick")}${l("M116,124 L146,131", "thick")}`, eyes = `${dot(92, 153, 4.2)}${dot(128, 153, 4.2)}`;
+  const faceLines = `${brows}${eyes}`;
+  const sleeveL = "M48,250 Q22,282 26,356 L72,360 Q72,300 86,266 Z", sleeveLSh = "M76,262 Q72,300 72,360 L54,358 Q60,300 58,262 Z", sleeveR = "M172,250 Q198,282 194,356 L148,360 Q148,300 134,266 Z";
+  const capD = (cx, cy) => `M${cx - 30},${cy + 14} Q${cx - 30},${cy - 16} ${cx},${cy - 18} Q${cx + 30},${cy - 16} ${cx + 30},${cy + 14} Z`;
+  let arms = "", prop = "", head = "";
+  if (v === "a") {
+    const cap = capD(110, 300), band = "M80,314 L140,314 L140,322 L80,322 Z", capSh = "M122,284 Q140,288 140,314 L124,314 Q130,298 122,284 Z", feather = "M124,286 Q150,270 170,278 Q152,292 128,294 Z";
+    const foL = "M30,332 L88,308 L96,326 L40,364 Z", foR = "M190,332 L132,308 L124,326 L180,364 Z";
+    const hLd = "M76,298 L96,298 Q102,310 96,326 L78,326 Q70,312 76,298 Z", hRd = "M124,298 L144,298 Q150,312 144,326 L126,326 Q118,310 124,298 Z";
+    arms = `${layer(f(sleeveL, "shirt") + f(sleeveLSh, "shirt-sh"), l(sleeveL))}${layer(f(sleeveR, "shirt"), l(sleeveR))}${layer(f(foL, "shirt") + f(foR, "shirt"), l(foL) + l(foR))}`;
+    prop = `${layer(f(cap, "cap") + f(capSh, "cap-sh") + f(band, "cap-sh"), l(cap) + l(band, "thin"))}${layer(f(feather, "feather"), l(feather, "thin"))}${layer(f(hLd, "hand") + f(hRd, "hand"), l(hLd) + l(hRd) + l("M80,308 L94,308 M130,308 L142,308", "thin"))}`;
+  } else {
+    const cap = "M62,78 Q62,40 110,38 Q158,40 158,78 Z", band = "M60,66 L160,66 L160,80 L60,80 Z", capSh = "M136,44 Q158,52 158,78 L138,78 Q144,58 136,44 Z", feather = "M132,46 Q168,28 198,40 Q168,56 136,56 Z";
+    const hLd = "M26,356 L72,360 Q76,380 64,392 L36,392 Q22,376 26,356 Z", hRd = "M148,360 L194,356 Q198,376 184,392 L156,392 Q144,380 148,360 Z";
+    arms = `${layer(f(sleeveL, "shirt") + f(sleeveLSh, "shirt-sh"), l(sleeveL))}${layer(f(sleeveR, "shirt"), l(sleeveR))}${layer(f(hLd, "hand") + f(hRd, "hand"), l(hLd) + l(hRd))}`;
+    head = `${layer(f(cap, "cap") + f(capSh, "cap-sh") + f(band, "cap-sh"), l(cap) + l(band, "thin"))}${layer(f(feather, "feather"), l(feather, "thin"))}`;
+  }
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(shirtBody, "shirt"), l(shirtBody))}
+  ${layer(f(vee, "skin") + f(flapL, "shirt") + f(flapR, "shirt-sh"), l(vee, "thin") + l(flapL) + l(flapR))}
+  ${layer(f(vestL, "vest") + f(vestR, "vest") + f(vestRSh, "vest-sh"), l(vestL) + l(vestR))}
+  ${layer(f(belt, "belt"), l(belt))}
+  ${layer(f(earL(L), "skin") + f(earR(R), "skin-sh"), l(earL(L)) + l(earR(R)))}
+  ${layer(f(face, "skin") + f(fshade(R, 220), "skin-sh") + f(BIGNOSE, "skin-sh"), l(face) + l(BIGNOSE, "thin"))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(must, "must"), l(must))}
+  ${arms}
+  ${prop}
+  ${head}
+</g>`;
+}
+
+// ---------------------------------------------------------------- 로렌초(멋쟁이 — 상대 03): 올린 전신 그대로의 마른 몸, 짧은 짙은 머리, 뾰족한 턱수염(콧수염 없음), 높은 깃의 저고리와 사선 붉은 띠, 넓고 평평한 챙 모자와 작은 깃털. 칼 없음.
+// 표정 허세: 한쪽만 뚜렷이 높이 든 곧은 막대(다른 쪽은 평평) · 아래로 휜 반달 선(상대의 눈) · 한쪽으로 몰린 작은 열린 웃음(선 색으로 채움, 이 없음).
+function lorenzo(v) {
+  const L = 70, R = 150, face = fshape(L, R, 90, 212);
+  const jacket = "M70,242 Q50,246 48,276 L46,392 L174,392 L172,276 Q170,246 150,242 Q110,234 70,242 Z", jacketSh = "M150,244 Q170,248 172,276 L174,392 L150,392 Q154,330 148,290 Q148,262 150,244 Z";
+  const collar = "M82,202 L138,202 L146,250 L74,250 Z";
+  const belt = "M50,358 L170,358 L170,380 L50,380 Z", buckle = "M100,356 L120,356 L120,382 L100,382 Z";
+  const sash = "M152,242 L180,262 L84,378 L50,378 Z";
+  const hairL = "M70,90 L82,90 L82,138 Q74,142 70,132 Z", hairR = "M150,90 L138,90 L138,138 Q146,142 150,132 Z";
+  const brim = "M24,86 Q24,72 70,70 L150,70 Q196,72 196,86 Q196,92 150,92 L70,92 Q24,92 24,86 Z", brimSh = "M150,70 Q196,72 196,86 Q196,92 150,92 L120,92 Q160,86 150,70 Z", crown = "M72,72 L72,48 Q72,40 82,40 L138,40 Q148,40 148,48 L148,72 Z", crownSh = "M122,40 L138,40 Q148,40 148,48 L148,72 L122,72 Z";
+  const feather = "M128,44 Q164,26 192,36 Q164,56 132,54 Z";
+  const goatee = "M102,206 L118,206 Q117,222 110,236 Q103,222 102,206 Z";
+  const brows = `${l("M74,128 L104,128", "thick")}${l("M116,110 L146,110", "thick")}`;
+  const eyes = `${l("M84,143 Q92,152 100,143")}${l("M120,143 Q128,152 136,143")}`, mouth = l("M112,190 Q124,206 138,190 Z", "ink");
+  const faceLines = `${brows}${eyes}${mouth}`;
+  let arms = "", prop = "";
+  const akL = "M70,248 Q38,262 30,314 L52,326 Q60,290 82,266 Z", akLSh = "M78,262 Q60,290 52,326 L40,320 Q50,290 66,262 Z", foL = "M30,312 L52,328 L74,358 L56,372 Z", hipL = "M58,350 L84,352 Q90,366 80,382 L60,382 Q50,366 58,350 Z";
+  const akim = `${layer(f(akL, "jacket") + f(akLSh, "jacket-sh"), l(akL))}${layer(f(foL, "jacket"), l(foL))}${layer(f(hipL, "hand"), l(hipL) + l("M62,360 L82,362", "thin"))}`;
+  if (v === "a") {
+    const sl = "M148,248 L172,266 L136,314 L110,300 Z", hd = "M98,282 L128,284 Q136,300 128,314 L100,312 Q92,296 98,282 Z";
+    arms = `${akim}${layer(f(sl, "jacket"), l(sl))}`;
+    prop = `${layer(f(hd, "hand"), l(hd) + l("M100,288 L90,280 M104,284 L98,272 M112,284 L112,270 M122,286 L130,274", "thin"))}`;
+  } else {
+    const sl = "M150,248 Q184,262 188,302 L166,314 Q162,284 146,268 Z", fo = "M166,312 L188,300 L180,258 L158,266 Z";
+    const paper = "M152,196 L190,190 L192,244 L154,250 Z", paperSh = "M172,193 L190,190 L192,244 L174,247 Z", hd = "M156,244 L178,244 Q184,260 176,272 L160,272 Q152,260 156,244 Z";
+    arms = `${akim}${layer(f(sl, "jacket"), l(sl))}${layer(f(fo, "jacket"), l(fo))}`;
+    prop = `${layer(f(paper, "paper") + f(paperSh, "paper-sh"), l(paper) + l("M152,222 L192,217", "thin"))}${layer(f(hd, "hand"), l(hd) + l("M162,252 L162,262 M170,252 L170,262", "thin"))}`;
+  }
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(jacket, "jacket") + f(jacketSh, "jacket-sh"), l(jacket))}
+  ${layer(f(sash, "sash"), l(sash))}
+  ${layer(f(belt, "belt") + f(buckle, "belt-sh"), l(belt) + l(buckle, "thin"))}
+  ${layer(f(collar, "jacket"), l(collar, "thin") + l("M110,252 L110,358", "thin"))}
+  ${layer(f(earL(L), "skin") + f(earR(R), "skin-sh"), l(earL(L)) + l(earR(R)))}
+  ${layer(f(face, "skin") + f(fshade(R, 212), "skin-sh") + f(BIGNOSE, "skin-sh"), l(face) + l(BIGNOSE, "thin"))}
+  ${layer(f(goatee, "goatee"), l(goatee))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(hairL, "hair") + f(hairR, "hair"), l(hairL) + l(hairR))}
+  ${layer(f(crown, "hat") + f(crownSh, "hat-sh"), l(crown))}
+  ${layer(f(brim, "hat") + f(brimSh, "hat-sh"), l(brim))}
+  ${layer(f(feather, "feather"), l(feather, "thin"))}
+  ${arms}
+  ${prop}
+</g>`;
+}
+
+// 생성에 넣는 그림(067의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4).
+const FN = { pippo, ottavia, raffaele, bruno, lorenzo };
+// S0 눈 확인: 스무 의뢰인보다 작았던 머리 · 몸을 사람마다 한 치수(가로, 세로)로 키운다. 아래 중심(110,392)에서. 피포 · 브루노는 가로를 더해 몸통을 둥글게.
+const SC = { pippo: [1.22, 1.15], ottavia: [1.1, 1.1], raffaele: [1.07, 1.07], bruno: [1.15, 1.08], lorenzo: [1.05, 1.05] };
+const IDS = [];
+for (const who of Object.keys(FN)) for (const v of ["a", "b"]) IDS.push([`in-client-${who}-${v}`, who, v]);
+for (const [id, who, v] of IDS) {
+  const [vars, map] = palVars(who);
+  const body = `<rect width="1024" height="1536" fill="var(--in-bg)"/><g style="${vars}" transform="translate(116,90) scale(3.6) translate(-120,-164)"><g transform="translate(230,556) scale(${SC[who][0]},${SC[who][1]}) translate(-230,-556)">${FN[who](v)}</g></g>`;
+  document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="${id}" data-map="${map}"><h2>${id}</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${body}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
