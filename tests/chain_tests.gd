@@ -37,7 +37,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T402", "name": "카드의 매듭 글 · M = 0이면 지금 글 · DayState 폐점이 일정의 tales를 넘긴다", "fn": t402_card_and_day},
 		{"id": "T403", "name": "연계 · 문 칸의 데이터 규칙: chain 글 · 판마다 끝 표시 하나 · 연계마다 knot. 판 · 장의 requires_knots · latest_day", "fn": t403_chain_data},
 		{"id": "T404", "name": "조합 둘까지: 한 열쇠에 단위 둘 · 둘이면 짝 표에 있다 · 같은 연계의 단위는 열쇠가 다르다", "fn": t404_combos},
-		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(첫째) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
+		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(머리들 안) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
 		{"id": "T410", "name": "장 묶음 연계와 한 번뿐인 판: 표와 같은 장 · 기다림 4일 이상 · 끝 표시 · 장의 곁 · 문의 매듭 · 한 번뿐인 판은 플래그 없이 그날 머리 · 표 밖 없음", "fn": t410_chapter_chains_and_one_offs},
 	]
 
@@ -599,6 +599,18 @@ func _chain_texts(c: Commission) -> Array[String]:
 	return [c.dialogue, c.success_line, c.decline_line, c.fail_line, c.partial_line, c.haggle_agree_line, c.haggle_refuse_line]
 
 
+## 날 파일의 머리 수: 목록 앞에서 이어지는 이야기 판(TaleLine.find가 찾는 의뢰)의 수(결정 2259).
+func _head_count(schedule: DaySchedule, day: DayData) -> int:
+	if day == null:
+		return 0
+	var count := 0
+	for c in day.commissions:
+		if TaleLine.find(schedule.tales, c) == null:
+			break
+		count += 1
+	return count
+
+
 ## 결정 2074 · 2075의 규칙 ①~④와 표. 어긴 줄은 "[①]"처럼 번호로 시작하고 표는 "[표]"다. chain이 있고 chapter가 빈 이야기만 본다.
 func _chain_errors(schedule: DaySchedule, table: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -653,10 +665,18 @@ func _chain_errors(schedule: DaySchedule, table: Dictionary) -> Array[String]:
 			if n >= 2 and not _only_flag(commission.requires_flags, "chain.%s.%d" % [chain_id, n - 1]):
 				out.append("[②] %s의 requires_flags %s(기대 [chain.%s.%d])" % [label, str(commission.requires_flags), chain_id, n - 1])
 			var day := schedule.day_for(tale.from_day)
-			if day == null or day.commissions.is_empty() or not _same_commission(day.commissions[0], commission):
-				out.append("[③] %s의 의뢰가 %d일차 날 파일의 첫째(머리)가 아니다" % [label, tale.from_day])
+			var head_count := _head_count(schedule, day)
+			var head_at := -1
+			for i in head_count:
+				if _same_commission(day.commissions[i], commission):
+					head_at = i
+			if head_at < 0:
+				out.append("[③] %s의 의뢰가 %d일차 날 파일의 머리들 안이 아니다" % [label, tale.from_day])
 			elif commission.client_name != "":
-				for i in range(1, day.commissions.size()):
+				# 한 날의 머리가 둘일 수 있다(결정 2259) — 자기 자리만 빼고 같은 의뢰인을 본다.
+				for i in day.commissions.size():
+					if i == head_at:
+						continue
 					var other: Commission = day.commissions[i]
 					if other != null and other.client_name == commission.client_name:
 						out.append("[③] %s의 의뢰인 '%s'가 %d일차 줄에 또 있다" % [label, commission.client_name, tale.from_day])

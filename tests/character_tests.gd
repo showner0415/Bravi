@@ -766,6 +766,15 @@ func bundle_problems(base: Commission, kept: Commission, failed: Commission, ste
 		out.append("[②] %s: kept의 requires_flags에 %s가 없다" % [label, kept_flag])
 	if not failed.requires_flags.has(done) or not failed.excluded_flags.has(kept_flag):
 		out.append("[②] %s: failed의 requires에 %s · excluded에 %s가 없다" % [label, done, kept_flag])
+	# S0의 문(NEW_FACES의 gate, 결정 2267)은 묶음 바깥의 조건이라 모든 경우에 더한다. 문이 NEW_FACES의 gate가 아니면 어김.
+	var door: Array = []
+	for flag in base.requires_flags:
+		door.append(String(flag))
+		var is_gate := false
+		for face: String in Tables.NEW_FACES:
+			is_gate = is_gate or String((Tables.NEW_FACES[face] as Dictionary).get("gate", "")) == String(flag)
+		if not is_gate:
+			out.append("[①] %s: S0의 문 %s가 NEW_FACES의 gate가 아니다" % [label, String(flag)])
 	var cases: Array = [[[], "S0"], [[done], "failed"], [[done, kept_flag], "kept"]]
 	var extras: Array = [[]]
 	for extra: Array in others:
@@ -773,7 +782,7 @@ func bundle_problems(base: Commission, kept: Commission, failed: Commission, ste
 			extras.append(extra)
 	for extra: Array in extras:
 		for row: Array in cases:
-			var flags := PackedStringArray(row[0] + extra)
+			var flags := PackedStringArray(row[0] + extra + door)
 			var standing: Array[String] = []
 			if base.allowed_by(flags):
 				standing.append("S0")
@@ -884,6 +893,21 @@ func t426_recurring() -> String:
 			for tale in sched.tales:
 				if tale != null and tale.commission != null and tale.commission.sets_flags.has(String(step["done_flag"])):
 					tale_from = tale.from_day
+		# S0 자신이 done을 남기고 따로 남기는 이야기가 없으면(결정 2267): S0의 문을 남기는 이야기의 from_day(문 없으면 14)보다 뒤인 날 가운데 그날의 꼬리에 S0이 처음 서는 날(없으면 −1).
+		if tale_from < 0 and sched != null and base.sets_flags.has(String(step["done_flag"])):
+			var door_from := 14
+			for door in base.requires_flags:
+				for tale in sched.tales:
+					if tale != null and tale.commission != null and tale.commission.sets_flags.has(String(door)):
+						door_from = maxi(door_from, tale.from_day)
+			for n in range(door_from + 1, 99):
+				var tail_name := "tail_%d.tres" % (((n - 15) % 7) + 1)
+				for entry: Dictionary in lists:
+					if String(entry["name"]) == tail_name and (entry["commissions"] as Array).has(base):
+						tale_from = n
+						break
+				if tale_from >= 0:
+					break
 		_expect(errs, int(step["done_from_day"]) == tale_from, "[⑤ 다] %s: done_from_day %d (기대 %d — done을 남기는 이야기의 from_day, 없으면 −1)" % [label, int(step["done_from_day"]), tale_from])
 		if int(step["done_from_day"]) < 0:
 			for entry: Dictionary in lists:
