@@ -19,6 +19,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T419", "name": "막의 규칙: act_problems", "fn": t419_act_rules},
 		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 꼬리 60바퀴 · day_for가 옛 식과 같은 객체 · 서로 다른 날 파일 수 그대로", "fn": t420_day_list},
 		{"id": "T421", "name": "걷기의 새 줄(2187)과 표시 모으기(2188): bandact_lines · ratio_lines(long) · story_mark_flags", "fn": t421_walk_lines},
+		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum", "fn": t430_walk_foe_lines},
 	]
 
 
@@ -262,6 +263,48 @@ func t420_day_list() -> String:
 	for i in 98:
 		used_old[real.days[i].resource_path] = true
 	_expect(errs, used_all.size() == used_old.size(), "[④] 서로 다른 날 파일 %d (기대 %d)" % [used_all.size(), used_old.size()])
+	return _ok(errs)
+
+
+# ================================================================ T430
+
+func t430_walk_foe_lines() -> String:
+	var errs: Array[String] = []
+	# 34일 · 앞 셋은 날 1 · 16 · 17 · 19 · 20만 있고 나머지는 빈 front. fought는 앞 셋의 칸 수와 같게 맞춘다.
+	var fronts := {1: "a/x/1|b/y/1", 16: "a/x/1|b/-/1", 17: "a/x/1|c/y/2|d/y/1", 19: "a/-/1", 20: "a/x/1"}
+	var rows: Array[Dictionary] = []
+	for day in range(1, 35):
+		var front: String = fronts.get(day, "")
+		var slots := 0 if front == "" else front.split("|").size()
+		rows.append({"day": day, "made": 0, "fought": slots, "front": front})
+	var no_summary: Array[Dictionary] = []
+
+	# ① 창 자르기(15-34만) · 차례(수 큰 순, 같으면 이름 순 — "-"가 "y"보다 앞) · "-" 셈 · 빈 front는 안 셈
+	var foe := Walk.foe_lines("h", rows, no_summary)
+	var want_foe := PackedStringArray(["walkfoe,h,15-34,x,3", "walkfoe,h,15-34,-,2", "walkfoe,h,15-34,y,2"])
+	_expect(errs, foe == want_foe, "[①] walkfoe 줄이 기대와 다르다: %s" % str(foe))
+
+	# ② 엔딩 20일이면 1-end 창이 서고 15-34는 열흘 미만이라 빠진다
+	var ended: Array[Dictionary] = [{"end_day": 20}]
+	var foe_end := Walk.foe_lines("h", rows, ended)
+	var want_end := PackedStringArray(["walkfoe,h,1-end,x,4", "walkfoe,h,1-end,y,3", "walkfoe,h,1-end,-,2"])
+	_expect(errs, foe_end == want_end, "[②] 엔딩 창 줄이 기대와 다르다: %s" % str(foe_end))
+
+	# ③ 7일 미끄럼 창: 하루에 y가 둘이어도 하루, 같으면 이른 창
+	var week := Walk.foe_week_lines("h", rows, no_summary)
+	var want_week := PackedStringArray(["walkfoeweek,h,-,2,13", "walkfoeweek,h,x,3,14", "walkfoeweek,h,y,1,1"])
+	_expect(errs, week == want_week, "[③] walkfoeweek 줄이 기대와 다르다: %s" % str(week))
+
+	# ④ 합 검산: 같으면 SAME, 합을 틀리게 손대면 DIFF
+	var ratio := Walk.ratio_lines("h", rows, no_summary)
+	var sum_same := Walk.foe_sum_lines("h", foe, ratio)
+	_expect(errs, sum_same == PackedStringArray(["walkfoesum,h,15-34,7,7,SAME"]), "[④] SAME 줄이 기대와 다르다: %s" % str(sum_same))
+	var bent := PackedStringArray(foe)
+	bent[0] = "walkfoe,h,15-34,x,4"
+	var sum_diff := Walk.foe_sum_lines("h", bent, ratio)
+	_expect(errs, sum_diff == PackedStringArray(["walkfoesum,h,15-34,8,7,DIFF"]), "[④] DIFF 줄이 기대와 다르다: %s" % str(sum_diff))
+	var sum_end := Walk.foe_sum_lines("h", foe_end, Walk.ratio_lines("h", rows, ended))
+	_expect(errs, sum_end == PackedStringArray(["walkfoesum,h,1-end,9,9,SAME"]), "[④] 엔딩 창 합 줄이 기대와 다르다: %s" % str(sum_end))
 	return _ok(errs)
 
 

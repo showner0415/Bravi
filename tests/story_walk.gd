@@ -777,6 +777,109 @@ static func ratio_lines(hand: String, rows: Array[Dictionary], summary: Array[Di
 	return out
 
 
+## 날 줄 front의 상대 칸들. 빈 글은 split이 빈 칸 하나를 내므로 뺀다(상대 칸 "-"는 한 상대).
+static func _front_foes(front: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for part in front.split("|"):
+		if part == "":
+			continue
+		var fields := part.split("/")
+		out.append(fields[1] if fields.size() > 1 else "-")
+	return out
+
+
+## walkfoe,<손>,<창>,<상대>,<앞 셋에 선 수>: ratio_lines의 long 거짓 길과 같은 창 자르기(plan 081 2318).
+static func foe_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rows.is_empty():
+		return out
+	var ending := _end_day_of(summary)
+	var last_day := int(rows[rows.size() - 1]["day"])
+	for window in RATIO_WINDOWS:
+		var label := str(window[0])
+		var from_day := int(window[1])
+		var to_day := int(window[2])
+		if label == "1-98":
+			pass
+		elif to_day == 0:
+			if ending <= 0:
+				continue
+			to_day = ending
+		elif ending > 0:
+			to_day = mini(to_day, ending)
+		if to_day > last_day or to_day - from_day + 1 < RATIO_MIN_DAYS:
+			continue
+		var counts := {}
+		for row in rows:
+			var day_n := int(row["day"])
+			if day_n < from_day or day_n > to_day:
+				continue
+			for foe in _front_foes(str(row["front"])):
+				counts[foe] = int(counts.get(foe, 0)) + 1
+		var names: Array = counts.keys()
+		names.sort_custom(func(a, b): return int(counts[a]) > int(counts[b]) or (int(counts[a]) == int(counts[b]) and str(a) < str(b)))
+		for foe in names:
+			out.append("walkfoe,%s,%s,%s,%d" % [hand, label, str(foe), int(counts[foe])])
+	return out
+
+
+## walkfoeweek,<손>,<상대>,<가장 많이 선 날 수>,<그 7일의 첫날>: 1일차~엔딩(없으면 마지막 날)의 7일 미끄럼 창, 하루에 둘이어도 하루(plan 081 2318).
+static func foe_week_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rows.is_empty():
+		return out
+	var limit := _end_day_of(summary)
+	if limit <= 0:
+		limit = int(rows[rows.size() - 1]["day"])
+	var present := {}
+	for row in rows:
+		var day_n := int(row["day"])
+		if day_n < 1 or day_n > limit:
+			continue
+		for foe in _front_foes(str(row["front"])):
+			if not present.has(foe):
+				var days: Array[int] = []
+				days.resize(limit + 1)
+				days.fill(0)
+				present[foe] = days
+			var flags: Array[int] = present[foe]
+			flags[day_n] = 1
+	var names: Array = present.keys()
+	names.sort()
+	for foe in names:
+		var flags: Array[int] = present[foe]
+		var best := 0
+		var best_start := 1
+		for start in range(1, maxi(1, limit - 6) + 1):
+			var total := 0
+			for d in range(start, mini(start + 6, limit) + 1):
+				total += flags[d]
+			if total > best:
+				best = total
+				best_start = start
+		out.append("walkfoeweek,%s,%s,%d,%d" % [hand, str(foe), best, best_start])
+	return out
+
+
+## walkfoesum,<손>,<창>,<walkfoe 합>,<walkratio 결투 수>,SAME|DIFF: 두 줄 묶음의 창마다 한 줄(plan 081 2318).
+static func foe_sum_lines(hand: String, foe: PackedStringArray, ratio: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sums := {}
+	for line in foe:
+		var f := line.split(",")
+		if f.size() >= 5 and f[0] == "walkfoe":
+			sums[f[2]] = int(sums.get(f[2], 0)) + int(f[4])
+	for line in ratio:
+		var r := line.split(",")
+		if r.size() < 6 or r[0] != "walkratio":
+			continue
+		var label := r[2]
+		var fought := int(r[4])
+		var total := int(sums.get(label, 0))
+		out.append("walkfoesum,%s,%s,%d,%d,%s" % [hand, label, total, fought, "SAME" if total == fought else "DIFF"])
+	return out
+
+
 ## walkgap,<손>,<최대 연속 일수>,<시작 날>: 손으로 짠 판을 치르지 않은 날이 이어진 최대(1일차 ~ 엔딩 또는 마지막 날).
 static func gap_line(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> String:
 	var limit := _end_day_of(summary)

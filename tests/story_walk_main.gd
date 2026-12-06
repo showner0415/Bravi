@@ -204,6 +204,13 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.money_lines(hand, rows):
 				print(line)
+			var foe_out := Walk.foe_lines(hand, rows, end_summary)
+			for line in foe_out:
+				print(line)
+			for line in Walk.foe_week_lines(hand, rows, end_summary):
+				print(line)
+			for line in Walk.foe_sum_lines(hand, foe_out, Walk.ratio_lines(hand, rows, end_summary)):
+				print(line)
 	if summaries.has("half") and summaries.has("halfb"):
 		for line in Walk.half_pair_lines(summaries["half"], summaries["halfb"]):
 			print(line)
