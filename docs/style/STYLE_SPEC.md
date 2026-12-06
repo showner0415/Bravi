@@ -88,11 +88,13 @@
   | 자부 | 굵은 수평의 곧은 막대 둘 | 위로 굽은 짧은 선 둘(흐뭇하게 감은 눈) | 양 끝이 같이 오른 다문 넓은 호 |
   | 멋쩍음 | 안쪽 끝이 조금 들린 굵은 곧은 막대 둘 | 눈 자리의 아래쪽에 붙은 점 둘(내리깐 눈) | 콧수염에 가려 입이 보이지 않음 |
   | 허세 | 한쪽만 뚜렷이 높이 든 곧은 막대, 다른 쪽은 낮고 평평 | 아래로 휜 반달 선 둘(상대 로렌초의 눈 — 같은 사람의 표지) | 한쪽으로 몰린 작은 열린 웃음(반달, 선 색으로 채움, 이 없음) |
+  | 외움 | 수평의 곧은 막대 둘과 미간에 짧은 세로 주름 선 하나 | 점 | 조금 연 작은 세로 네모(안은 선 색, 이는 보이지 않는다) |
 
 - 실눈 · 질색 · 억울함은 의뢰인 셋(체칠리아 · 레안드로 · 넬라)의 표정이다(계획 054 결정 869). 실눈은 조는 얼굴이 아니라 고집이라 입 끝을 눌러 내리고, 억울함은 따지는 손님이라 이를 보이지 않는다. 화남(이를 드러낸 네모)은 결투 상대의 표정이라 의뢰인에게 쓰지 않는다.
 - 하소연은 의뢰인 실비오(향신료 상인 — 계획 057 결정 971)의 표정이다. 서러운 장사꾼이지 우스개가 아니라 입을 작게 열고 입꼬리를 내린다. 억울함(넬라)과는 눈썹 안쪽 끝의 들림(넬라의 절반 아래)과 입의 폭(넬라의 0.7배 아래)으로 가른다(판 C0).
 - 응시는 끝판 상대 바스티아노(계획 069b 결정 1785)의 표정이다. 모든 손을 다 아는 사람의 얼굴이지 적의가 아니다. 화남 · 언짢음과는 눈(아래 눈꺼풀 선)과 입(다문 곧은 선, 한쪽 끝이 오름)으로, 자신 있는 미소와는 눈썹(낮게 깐 막대)과 눈으로, 가늠 · 담담함 · 집중과는 눈(눈꺼풀 선이 위가 아니라 아래)과 입으로 가른다 — 표의 모든 줄과 셋 가운데 둘 이상이 다르다(067 결정 1710의 규칙). 견본의 눈썹 기울기는 약 9°다.
   - 놀림은 열한째 상대 로산나(계획 078b 결정 2138)의 표정이다. 가면의 놀이를 즐기는 도박꾼의 짓궂음이지 비웃음이 아니다. 눈이 점인 줄과는 눈썹(같은 쪽으로 기운 평행 막대)과 입(한쪽으로 몰린 열린 세모)으로, 나머지 줄과는 눈과 눈썹으로 갈려 표의 모든 줄과 셋 가운데 둘 이상이 다르다. 당황 · 어지러움은 표의 줄 그대로이되 가면 구멍이 아몬드라 당황의 흰자 원은 r 5.5가 아니라 **r 4.6**(점 r 2.6)이다(판 S0 고침 3 — r 5.5는 구멍의 살빛 테를 깼다).
+  - 외움은 열둘째 상대 페루초(계획 082b 결정 2344)의 표정이다. 교본을 외우는 학생의 성실함이지 화남이 아니다. 눈썹이 평행한 곧은 막대라 화남 · 응시와는 기울기(0°)로, 가늠 · 근엄 · 담담함과는 미간의 세로 주름 선과 입(조금 연 작은 세로 네모, 안은 선 색)으로 갈려 표의 모든 줄과 셋 가운데 둘 이상이 다르다.
 - 홍조, 땀방울, 눈물, 눈 하이라이트, 속눈썹, 입술 색, 볼의 빗금은 없다.
 
 ## 무대
@@ -174,6 +176,10 @@
 | `--ro-wine` / `-sh` | `#8A6670` / `#74535C` | S26 V54 / S29 V45 | 0.43 / 0.36 | 로산나 망토 · 조끼의 짙은 마름모 · 소매 · 바지, 의뢰의 모자(계획 078b. 밝은 마름모 · 깃털은 `--parch-1` / `-2`, 가면 테두리 · 모자 가장자리는 `--co-brass`, 가면은 `--ink-soft`) |
 | `--ro-glove` | `#E2DCCF` (그림자 `#C8C0B0`) | S8 V89 / S12 V78 | 0.86 / 0.76 | 로산나 긴 장갑 — `--le-wig` / `-sh`와 같은 값(계획 078b) |
 | `--ro-boot` / `-sh` | `#8A6E54` / `#735A44` | S39 V54 / S39 V45 | 0.45 / 0.37 | 로산나 장화(계획 078b) |
+| `--fe-coat` / `-sh` | `#7C6B60` / `#66574E` | S23 V49 / S24 V40 | 0.43 / 0.35 | 페루초 가운 · 겉소매(계획 082b 결정 2344. 대표 면 — 색조 24° · S ≤ 32%) |
+| `--fe-hose` / `-sh` | `#8E9AA8` / `#76818E` | S15 V66 / S17 V56 | 0.60 / 0.50 | 페루초 양말(계획 082b. 푸른 회색 — 색조 212°) |
+| `--fe-sleeve` / `-sh` | `#C2A06A` / `#A6875A` | S45 V76 / S46 V65 | 0.64 / 0.54 | 페루초 칼 든 팔의 안소매(계획 082b. 손은 맨살 `#EBC49F`) |
+| `--fe-cap-sh` | `#5F4B3A` | S39 V37 | 0.31 | 학생 모자 · 의뢰의 모자의 그림자(계획 082b. 칠은 `--ink-soft` `#6B5440`. 접은 깃은 `--gu-apron`, 책 표지는 `--c-hat`, 핀은 `--co-brass`, 깃털은 `--parch-1` / `-2`) |
 | `--st-shade` | `#3A3027` | S33 V23 | 0.19 | 무대 가운데 그늘 |
 | `--st-sky` | `#3E4A55` | S27 V33 | 0.28 | 밤하늘 |
 | `--st-ground` | `#4E4336` | S31 V31 | 0.27 | 땅 |
@@ -1821,6 +1827,27 @@ Style (make a new, original illustration in the style of the attached reference 
 - 다른 손은 등 뒤다(P-FIG 다섯째 항목 He → She). 깃털 항목은 뺀다(전신은 모자 없이). 파츠 시트의 닫는 항목 `Each part is exactly what its number says …`는 069b 그대로.
 
 그녀의 바꾸는 줄에는 `bent` · `bending` · `purple` · `violet` · `lavender` · `lilac` · `pink` · `magenta` · `plum` · `black` · `navy` · `blue` · `green` · `harlequin` · `jester` · `clown` · `Venice` · `Venetian` · `masquerade` · `ball` · `gown` · `dress` · `skirt` · `corset` · `cleavage` · `lace` · `ruffle` · `frill` · `puff` · `puffy` · `curl` · `curly` · `wavy` · `flowing` · `wind` · `bell` · `ribbon` · `sequin` · `dagger` · `knife` · `armor` · `armour` · `scar` · `blood` · `full mask` · `over her face` · `covering her face`가 없다(바꾸지 않는 블록의 막는 말 `no bend at the elbow` · `no puffy, bulging, wavy or curly shapes` · `No puffy sleeves` · C-FIG2 둘째 줄의 `blue, purple or green`은 그대로 둔다).
+
+# 계획 082b의 줄 (상대 열둘째 페루초 — 교본대로의 제 몸. 결정 2344)
+
+영어, ASCII만, 큰따옴표 없이(결정 187). 게임 · 작가 이름 없음. 색은 위 팔레트의 `--fe-*`(가운 · 양말 · 안소매), 학생 모자 · 의뢰의 모자는 `--ink-soft`(그림자는 `--fe-cap-sh`), 접은 깃은 `--gu-apron`, 책 표지는 `--c-hat`, 핀은 `--co-brass`, 깃털은 `--parch-1` / `-2`. 넣는 그림은 `generated/in/082b-in-front.png`(전신, 모자 없이 — 늘 쓰는 학생 모자는 그린다)와 화풍의 참고 `basis/bartolo-front.png`(그의 머리털 · 옷 · 색 · 모자는 가져오지 않는다), P1a는 받은 전신 `accepted/ferruccio-front.png` + `082b-in-parts.png`(덩이 열), A1a는 받은 파츠 시트 `accepted/ferruccio-parts.png` + `082b-in-arms-f85.png`다. 원문은 `prompts/082b-F1a-ferruccio-front.txt` · `082b-P1a-ferruccio-parts.txt` · `082b-A1a-ferruccio-arms.txt`. 남자라 078b의 `She` / `Her`를 `He` / `His`로만 바꾼다. 바꾸지 않는 블록은 078b의 셋과 글자까지 같다.
+
+바꾸는 줄(본보기는 078b의 셋):
+
+- **Subject**: `Ferruccio, a university student swordsman in a Renaissance-era Italian town. A slim young man of about twenty with a long face, clean-shaven, short straight dark hair. He wears a soft flat round cap with no brim, pressed down and tilted toward the viewer's right; his forehead and eyebrows show below it. No glasses. A loose plain scholar's coat reaches only to his hips, straight from the shoulders to the hem like a short column, closed and drawn in a little at the waist by a narrow dark belt, with a small folded white collar. From the outer end of each shoulder hangs a long open outer sleeve: a wide flat straight panel of the same cloth that falls straight down beside the body and ends at the height of the hem; his arms do not go through these hanging sleeves, and at the waist there is a narrow gap between each hanging sleeve and the belted coat. A small book with a brick-colored leather cover hangs on a short chain from the front of the belt on the viewer's right; its bottom is above the hem. Slim fitted grey-blue hose, both feet placed neatly together, low very dark shoes. His sword arm comes out in front of the hanging sleeve in a narrow faded ochre inner sleeve, with a bare hand. He holds a rapier.`
+- **자세와 팔다리**: `He stands ready for a duel, upright and correct like a pupil reciting a lesson, heels together, watching his opponent with an earnest look.` · `His sword arm is simple and straight, like in the reference image, with no bend at the elbow: one simple straight rounded shape. His legs are straight with no bend at the knee, the feet together. The hanging sleeves hang straight and still, their edges straight.` 다른 손은 등 뒤. 깃털 항목은 뺀다. 얼굴 항목(`Nothing covers the face …`)은 `The whole figure is inside the image with a margin. Nothing is cropped.`만 남긴다.
+- **파츠 4번**: `the torso alone, without the sword arm, the legs or the head: the hip-length coat with the white collar, the narrow belt, the small book on its chain and both hanging outer sleeves, as one piece. The hanging sleeves fall straight down from the outer ends of the shoulders to the height of the hem, with a narrow gap at the waist between each sleeve and the coat. The hem of the coat is at the hips, about one third of the way from the waist down to the knee. Nothing else is attached at the sides;`
+- **파츠 8번**: `the two legs alone, without the coat: two slim straight legs in fitted grey-blue hose, feet together, low very dark shoes. Their top edge goes well above where the hem of the coat will sit, so that it hides behind the coat.`
+- **머리 줄**: `The flat cap belongs to each head piece and is the same in all three heads, tilted toward the viewer's right; under it a band of bare forehead skin shows above the eyebrows.`
+- **표정 "외움"**: `His eyebrows are two level straight bars with one short vertical crease line between them. His eyes are dots. His mouth is a small upright rectangle, slightly open as if reciting, dark inside with no teeth showing. His character shows in the expression: earnest and careful, not angry.`
+- **디테일 문장**: `A plain hip-length coat with straight edges and no pattern. Plain flat hanging sleeves with straight edges. A small plain folded collar. A narrow plain belt with a short plain chain and a small plain book. Plain fitted hose and plain low shoes. A plain soft flat cap. A narrow plain inner sleeve. A simple bare fist with a few short finger lines.`
+- **짙은 덩이**: `The hair, the eyebrows, the belt, the book chain and the shoes are the same very dark brown as the outlines. The cap is a soft dark brown, lighter than the outlines.`
+- **색 첫째 줄**: `Main fills and their shadow tones: dusky brown 7C6B60 with shadow 66574E for the coat and the hanging sleeves, grey-blue 8E9AA8 with shadow 76818E for the hose, faded ochre C2A06A with shadow A6875A for the inner sleeve of the sword arm, soft dark brown 6B5440 with shadow 5F4B3A for the cap, white F0ECE2 with shadow D8D2C4 for the collar, brick A5533F with shadow 84422F for the book cover, skin EBC49F, pale warm grey CFC8BA for the rapier blade and guard.`
+- **의뢰의 모자(파츠 2번)**: `the commission hat: the same soft flat round cap one size larger in 6B5440 with shadow 5F4B3A, tilted the same way, with one small brass B08D45 pin, drawn alone without any feather; and one parchment E9D8B4 feather drawn alone as its own separate piece.`
+- **팔 시트**: 069b A1b의 말로 시작하고, 안소매의 칠 · 그림자 hex 줄 `the narrow inner sleeve is C2A06A with shadow A6875A down to the wrist and the hand is bare skin, no cuff of another color, no glove`와 칼자루를 가로지르는 손가락 줄을 처음부터 넣는다(078b A1a의 같은 문장). 로산나의 장갑 · 팔꿈치 경계 줄은 뺀다.
+- 파츠 시트의 닫는 항목 `Each part is exactly what its number says …`는 069b 그대로, 덩이는 열이다(078b와 같다).
+
+그의 바꾸는 줄에는 `bent` · `bending` · `olive` · `green` · `blue`(`grey-blue`만) · `navy` · `purple` · `violet` · `red` · `crimson` · `black` · `gown` · `robe` · `cassock` · `cloak` · `cape` · `hood` · `cowl` · `monk` · `priest` · `cleric` · `wizard` · `mortarboard` · `square cap` · `tassel` · `graduation` · `beret` · `spectacles` · `wing` · `wings` · `bell` · `puff` · `puffy` · `flowing` · `wind` · `fur` · `lace` · `ruffle` · `frill` · `ankle` · `floor` · `long coat` · `armor` · `armour` · `dagger` · `knife` · `blood` · `scar` · `glove`(팔 시트의 `no glove`만)가 없다(`No glasses`는 계획의 Subject 줄이다. 바꾸지 않는 블록의 막는 말 `no bend at the elbow` · `no puffy, bulging, wavy or curly shapes` · `No puffy sleeves` · `blue, purple or green` · `No floor`는 그대로 둔다).
 
 # 계획 033b의 블록 (그린 질감: 종이·테두리·버튼. 결정 488~493)
 
