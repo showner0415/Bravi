@@ -149,7 +149,7 @@ func t78_second_opponent() -> String:
 			want = GUGLIELMO_PATH
 		elif c.resource_path.get_file() == "ledger_serafina.tres":
 			want = SERAFINA_PATH
-		elif c.resource_path.get_file() in ["guild_matteo.tres", "veteran_3.tres"]:
+		elif c.resource_path.get_file() in ["guild_matteo.tres", "veteran_3.tres", "lace_1.tres", "lace_4.tres"]:
 			want = CORNELIA_PATH
 		elif c.resource_path.get_file() in ["scar_nino.tres", "edict_anselmo.tres"]:
 			want = BASTIANO_PATH
@@ -165,9 +165,9 @@ func t78_second_opponent() -> String:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() == "boar_drive.tres":
 			want = BOAR_PATH
-		elif c.resource_path.get_file() in ["dojo_1.tres", "dojo_4.tres", "dyers_1.tres", "dyers_2.tres"]:
+		elif c.resource_path.get_file() in ["dojo_1.tres", "dojo_4.tres", "dyers_1.tres", "dyers_2.tres", "lace_3.tres"]:
 			want = LORENZO_PATH
-		elif c.resource_path.get_file() == "dojo_2.tres":
+		elif c.resource_path.get_file() in ["dojo_2.tres", "lace_2.tres"]:
 			want = BEATRICE_PATH
 		elif c.resource_path.get_file() == "dojo_3.tres":
 			want = AGOSTINO_PATH

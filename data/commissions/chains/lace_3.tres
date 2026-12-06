@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cornelia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세관 검사관 코르넬리아"
+dialogue = "세관의 코르넬리아요. 운반인 로렌초가 장화를 준 자의 이름을 대겠다 하오. 모자장이 하나가 제 이름으로 사흘을 가게 앞에 섰다는 말을 듣고 마음을 바꿨다더군. 단, 빌려 쓰이지 않은 제 칼로 한 판을 선 뒤에 대겠다 하오. 그자는 칼이 세 번 스치면 성나서 뛰어드오.
+검사관은 먼저 칼을 들 수 없소. 그래서 대리인을 사러 왔소. 그자 조끼에 한 줄이면 판을 끝으로 친다 했소. 이기든 지든 이름은 댄다 했으니 피는 내지 마시오. 진술할 사람이오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 3
+success_line = "조끼에 줄이 섰소. 그자가 웃더니 이름을 댔소. 언덕 위 저택의 집사요."
+decline_line = "알겠소. 그자의 판은 없던 일로 하겠소."
+fail_line = "조끼는 멀쩡하오. 이긴 그자가 오늘 칼은 제 것이었다며 이름을 댔소. 언덕 위 저택이오."
+partial_line = "이름은 받았소. 다만 피를 봤으니 장부에 적어야 하오. 수당에서 덜겠소."
+sets_flags = PackedStringArray("chain.lace.3")
+requires_flags = PackedStringArray("chain.lace.2")
+excluded_flags = PackedStringArray("chain.lace.3")

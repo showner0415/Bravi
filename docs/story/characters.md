@@ -70,16 +70,16 @@
 ## clara
 - 이름: 클라라 — 「모자 장인 클라라」 · 되풀이 의뢰인
 - 겉의 바람: 모자값과 손님. 깃털 · 소매 · 가면처럼 남의 것 하나만 떨궈 제 가게 앞을 되찾는 것. 〔판〕
-- 속의 필요: 대리인 뒤가 아니라 제 이름으로 서는 것. 조합 법도대로라면 칼도 제가 들어야 한다는 걸 안다. 〔비침〕
-- 장점이 곧 약점: 조심성. "살갗은 안 돼요, 제가 곤란해져요"가 판을 깔끔하게 하고, 같은 조심이 거절할 때마다 그녀를 뒷문 · 덧문으로 물러서게 한다. 〔비침〕
+- 속의 필요: 대리인 뒤가 아니라 제 이름으로 서는 것. 조합 법도대로라면 칼도 제가 들어야 한다는 걸 안다. `data/commissions/chains/lace_2.tres` 해냄 한마디 '칼은 제가 들었어야 해요'. 〔판〕
+- 장점이 곧 약점: 조심성. "살갗은 안 돼요, 제가 곤란해져요"가 판을 깔끔하게 하고, 같은 조심이 거절할 때마다 그녀를 뒷문 · 덧문으로 물러서게 한다. lace_2의 '당번만 아니었으면 모른 척했을 거예요'. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 첫 주의 `data/commissions/feather_cut.tres`(바르톨로의 깃털), 꼬리의 `data/commissions/variants/milliner_hold.tres`, 이야기 `data/commissions/variants/rival_milliner.tres`(건너편 베아트리체와 법도의 겨룸). 남기는 플래그가 하나도 없어 해냄 · 못 해냄 · 거절이 다음 판을 가르지 않는다. 로산나의 되풀이 판 `data/commissions/variants/clara_mask.tres`는 꼬리 6 · 7의 문 자리에서 34일차부터 선다 — 문은 사육제 끝 판의 표시 `knot.carnival`이고, 문이 안 선 손에게는 같은 자리에 milliner_hold의 사본 `data/commissions/variants/milliner_hold_pre_mask.tres`가 선다(079b 2271). 〔판〕
+  - S0 1막: 첫 주의 `data/commissions/feather_cut.tres`(바르톨로의 깃털), 꼬리의 `data/commissions/variants/milliner_hold.tres`, 이야기 `data/commissions/variants/rival_milliner.tres`(건너편 베아트리체와 법도의 겨룸). 되풀이 판은 남기는 플래그가 없어 해냄 · 못 해냄 · 거절이 다음 판을 가르지 않는다. 로산나의 되풀이 판 `data/commissions/variants/clara_mask.tres`는 꼬리 6 · 7의 문 자리에서 34일차부터 선다 — 문은 사육제 끝 판의 표시 `knot.carnival`이고, 문이 안 선 손에게는 같은 자리에 milliner_hold의 사본 `data/commissions/variants/milliner_hold_pre_mask.tres`가 선다(079b 2271). 레이스 연계 둘째 판(`chain.lace.2`)에서 조합 당번으로 베아트리체를 같은 법도로 따진다 — 해냄(이김을 물림) · 못 해냄(진 쪽) · 반쯤(법도를 어김) 모두 그녀가 사흘을 선다. 〔판〕
   - S1 막간: 고리는 clara_mask의 사본이다. 갈림: 해냄 = `clara_mask_kept` → `data/commissions/variants/clara_mask_s1_kept.tres` / 못 해냄 = `clara_mask_done`(정산 표시)만 → `data/commissions/variants/clara_mask_s1_failed.tres` / 거절 = 둘 다 없음(S0 판이 그대로 돈다). 못 해냄 사본을 다시 해내면 `clara_mask_kept`가 서서 다음부터 해냄 사본이 선다(되찾음). 해냄이면 구경꾼 몇이 제 가게 모자를 써 보고 산 뒤, 계단의 판을 쫓지 않고 제 가게 앞으로 부른다. 사연의 "뒷문"이 "앞문"이 되고 "제가 곤란해져요"가 한 번 빠진다(맨얼굴 · 가면이 벗겨진 순간에 대한 구경꾼의 반응은 로산나의 놀라움 — 사육제 끝 판의 몫이라 말하지 않는다). 못 해냄이면 덧문을 내린 날이 늘어 한마디가 더 물러선다. 남는 것: 살갗을 금하는 조건, 로산나 상대, 머리(가면) 유효타. clara_mask 묶음 셋은 꼬리 6 · 7의 문 자리에 서고 문은 `knot.carnival`이다(079b 2271 — 34일차부터). 〔판〕
   - S2 2막: (방향) 칙령이 조합의 옛 법도(대리 겨룸)까지 막으려 하자, 법도를 피하던 그녀가 오히려 끝을 보지 않는 겨룸을 지키는 쪽에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 기록되는 판에서 대리인을 세우되 의뢰서와 증인 칸에 제 이름을 적는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 사육제마다 가게 앞 계단이 구경판이 되고, 그 판의 모자를 그녀가 댄다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 법도의 겨룸을 대리로 이겨 맞수 베아트리체가 사흘 망신을 서게 된 날, 곤란을 피하던 그녀가 "법도대로면 제가 칼을 들었어야 했어요"라며 대리로 얻은 이김을 물리고 사흘을 제가 선다 — 처음 제 이름으로 선다. rival_milliner를 해낸 손에서만 선다(그 해냄 플래그는 080이 더함). 복선은 `data/commissions/variants/rival_milliner.tres`의 거절 줄 "법도대로라면 제가 직접 칼을 들어야 하는데"(그녀는 처음부터 대리가 법도에 어긋남을 안다)와 못 해냄 줄 "사흘 동안 제가 고개를 숙이고 다녀야겠네요"(그 사흘의 무게를 안다). 〔노트만 → 080〕
-- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/clara_mask_s1_kept.tres` · `data/commissions/variants/clara_mask_s1_failed.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/milliner_hold_pre_mask.tres` · `data/commissions/variants/rival_milliner.tres`
+- 한 번의 놀라움: 법도의 겨룸을 대리로 이겨 맞수 베아트리체가 사흘 망신을 서게 된 날, 곤란을 피하던 그녀가 "법도대로면 제가 칼을 들었어야 했어요"라며 대리로 얻은 이김을 물리고 사흘을 제가 선다 — 처음 제 이름으로 선다. 법도의 겨룸을 대리로 이긴 날 곤란을 피하던 그녀가 '법도대로면 칼은 제가 들었어야 해요'라며 이김을 물리고 사흘을 제가 선다 — `data/commissions/chains/lace_2.tres` 해냄 한마디(080 2277 — rival_milliner에 표시를 더하지 않고 같은 법도의 겨룸인 이 판에 둠). 복선은 `data/commissions/variants/rival_milliner.tres`의 거절 줄 "법도대로라면 제가 직접 칼을 들어야 하는데"(그녀는 처음부터 대리가 법도에 어긋남을 안다)와 못 해냄 줄 "사흘 동안 제가 고개를 숙이고 다녀야겠네요"(그 사흘의 무게를 안다). 〔판〕
+- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/clara_mask_s1_kept.tres` · `data/commissions/variants/clara_mask_s1_failed.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/milliner_hold_pre_mask.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/chains/lace_2.tres`
 
 ## gasparo
 - 이름: 가스파로 — 「노름꾼 가스파로」 · 되풀이 의뢰인(궂은일)
@@ -129,16 +129,16 @@
 - 이름: 베아트리체 — 「모자 가게 베아트리체」 · 상대 「베아트리체」(opponent_06)이자 의뢰인
 - 겉의 바람: 장사와 체면. 진열창 앞의 손님을 잡고, 외상 · 세는 미루고, 망신을 주거나 피하려 칼을 뽑는다. 〔판〕
 - 속의 필요: "못된 이웃" 소리를 벗는 것. 광장의 말이 바뀌기를 바라 제가 이기게 져 달라고까지 한다. 〔판〕
-- 장점이 곧 약점: 보여 주는 솜씨. 손님에게 남의 모자를 씌워 보이고 제 모자를 파는 수완이 가게를 살리고, 같은 수완이 외상 · 그을음 · 간판의 다툼마다 그녀를 못된 이웃으로 만든다. 〔비침〕
+- 장점이 곧 약점: 보여 주는 솜씨. 손님에게 남의 모자를 씌워 보이고 제 모자를 파는 수완이 가게를 살리고, 같은 수완이 외상 · 그을음 · 간판의 다툼마다 그녀를 못된 이웃으로 만든다. `data/commissions/chains/lace_4.tres` '창에 건 건 제 솜씨를 자랑하고 싶어서였어요' — 보여 주는 솜씨가 남의 레이스를 진열창에 걸어 잡혔다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 짝 판 `data/commissions/variants/pair_hatter.tres`에서 그녀 편(`sided_hatter`)이면 `data/commissions/variants/return_hatter.tres`로 다시 오고, 맞은편(`sided_baker`)이면 `data/commissions/variants/after_baker.tres`로 제 상대에게 져 달라 한다(`hatter_rematch`). 둘 다 돌려보내면 남는 플래그가 없다. 실비오의 판에서는 옛 조례를 읊다가 공청 소문에 첫 피로 물러서고, 도장 연계 둘째 판(`chain.dojo.2`)에서 마루를 다툰다. 〔판〕
+  - S0 1막: 짝 판 `data/commissions/variants/pair_hatter.tres`에서 그녀 편(`sided_hatter`)이면 `data/commissions/variants/return_hatter.tres`로 다시 오고, 맞은편(`sided_baker`)이면 `data/commissions/variants/after_baker.tres`로 제 상대에게 져 달라 한다(`hatter_rematch`). 둘 다 돌려보내면 남는 플래그가 없다. 실비오의 판에서는 옛 조례를 읊다가 공청 소문에 첫 피로 물러서고, 도장 연계 둘째 판(`chain.dojo.2`)에서 마루를 다툰다. 레이스 연계에서 클라라의 겨룸 상대(`chain.lace.2`)로, 끝 판에서 의뢰인(`knot.lace`)으로 — 저택 집사의 주문이었음을 제 입으로 말한다. 〔판〕
   - S1 막간: 늦은 단 하나 — 속임 베기의 결이 바뀐다(T113 그대로). 까닭 글은 `hatter_rematch` 있음(광장에서 제 상대를 사서 판을 치른 뒤) · 없음 양쪽에 적어 같은 짝을 설명한다. 〔노트만 → 096〕
   - S2 2막: (방향) 옛 조례를 읊던 입으로 끝을 보지 않는 판을 광장에 판다 — 구경거리를 파는 솜씨가 2막의 편이 된다. 〔노트만 → 097〕
   - S3 3막: (방향) 기록되는 판 앞에서 속임을 거두고 선다. 보여 주는 것과 파는 것이 처음 갈린다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 건너편 클라라와 진열창 하나를 나눈다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 대리인을 사서 제 상대로 세우고 져 달라 한다(평판까지 깎이는 판) — `data/commissions/variants/after_baker.tres`. 복선은 `data/commissions/variants/pair_hatter.tres` 반쯤 해냄의 줄 "저까지 못된 이웃 소리를 듣잖아요?". 〔판〕
 - 칼과 사연: 속임 베기. 휘두르는 척을 섞는 칼은 남의 모자를 씌워 보이고 제 모자를 파는 손과 같다(클라라의 사연 "모자 고르듯 처음 내민 쪽을 덥석 막지 마세요"). 버릇 "소매를 두 번 스치면 챙 베기로 위를 두 번"은 모자 가게의 칼이다. 단은 5~15일차. 〔판〕
-- 나오는 판: `data/commissions/variants/after_baker.tres` · `data/commissions/variants/pair_hatter.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/variants/draper_silk.tres` · `data/commissions/variants/easter_feud.tres` · `data/commissions/variants/pair_baker.tres` · 꼬리에서 상대로만: sister_hat · milliner_hold · usurer_hand
+- 나오는 판: `data/commissions/variants/after_baker.tres` · `data/commissions/variants/pair_hatter.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/chains/lace_2.tres` · `data/commissions/chains/lace_4.tres`(의뢰인) · `data/commissions/variants/draper_silk.tres` · `data/commissions/variants/easter_feud.tres` · `data/commissions/variants/pair_baker.tres` · 꼬리에서 상대로만: sister_hat · milliner_hold · usurer_hand
 
 ## emilio
 - 이름: 에밀리오 — 「포목상 에밀리오」 · 되풀이 의뢰인
@@ -183,19 +183,19 @@
 - 나오는 판: `data/commissions/variants/first_blood_usurer.tres` · `data/commissions/variants/usurer_hand.tres` · `data/commissions/variants/dun_master.tres` · `data/commissions/chains/dojo_3.tres`
 
 ## lorenzo
-- 이름: 로렌초 — 상대 「로렌초」(opponent_03) · 되풀이 상대(빌려 쓰이는 칼)
+- 이름: 로렌초 — 상대 「로렌초」(opponent_03) · 되풀이 상대(빌려 쓰이는 칼) · ⑥에서 의뢰인
 - 겉의 바람: 보이는 것. 남의 모자를 촌스럽다며 구기고, 굽 높은 장화로 부두를 드나들고, 다리 위에서 시비를 건다. 〔판〕
-- 속의 필요: 빌려 쓰이는 칼이 아니라 제 칼로 배워 서는 자리. 건너편 의뢰소가 판마다 빌린 값을 셈한다는 줄과 "제대로 배우고 싶다나"로만 비친다. 080(⑥ 레이스 — 처음 의뢰인)이 판으로 보인다. 〔비침〕
-- 장점이 곧 약점: 멋. 몸을 뺐다가 뛰어드는 대담함이 그를 팔리는 칼로 만들고, 같은 멋이 긁히면 못 참아 성나 뛰어들게 한다. 〔비침〕
+- 속의 필요: 빌려 쓰이는 칼이 아니라 제 칼로 배워 서는 자리. 건너편 의뢰소가 판마다 빌린 값을 셈한다는 줄과 "제대로 배우고 싶다나"로만 비친다. `data/commissions/chains/lace_1.tres`에서 처음 의뢰인으로 서서 '이번엔 내 돈으로 대리를 사겠소', `data/commissions/chains/lace_3.tres`에서 빌려 쓰이지 않은 제 칼로 한 판을 서고, 이기면 '오늘 칼은 제 것이었다'며 이름을 댄다. 〔판〕
+- 장점이 곧 약점: 멋. 몸을 뺐다가 뛰어드는 대담함이 그를 팔리는 칼로 만들고, 같은 멋이 긁히면 못 참아 성나 뛰어들게 한다. 손님 이름을 입에 올리지 않는 멋(lace_1)과 한 판을 서고 나서야 말하는 멋(lace_3)이 같은 성질이다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 굴리엘모 · 넬라 · 코르넬리아의 판에서 상대로 서고, 꼬리에서는 비토리오를 사기꾼이라 부른 입으로 선다. 도장 연계에서 쫓겨났다가(`chain.dojo.1`) 끝 판의 입문 시험으로 `knot.dojo`가 선다. 염색장에는 건너편 의뢰소가 빌려 세운다(`chain.dyers.1` · `chain.dyers.2`). 도장 첫 판을 거절하면 연계가 닫혀 입문도 없다. 〔판〕
+  - S0 1막: 굴리엘모 · 넬라 · 코르넬리아의 판에서 상대로 서고, 꼬리에서는 비토리오를 사기꾼이라 부른 입으로 선다. 도장 연계에서 쫓겨났다가(`chain.dojo.1`) 끝 판의 입문 시험으로 `knot.dojo`가 선다. 염색장에는 건너편 의뢰소가 빌려 세운다(`chain.dyers.1` · `chain.dyers.2`). 도장 첫 판을 거절하면 연계가 닫혀 입문도 없다. 레이스 연계에서 의뢰인(`chain.lace.1`)으로, 다음엔 상대(`chain.lace.3`)로 선다 — 모자장이가 제 이름으로 사흘을 섰다는 말에 손님 이름을 대기로 한다. 첫 판을 거절하면 연계가 닫혀 그의 이름은 게시판에 걸린 채다. 〔판〕
   - S1 막간: 늦은 단 하나 — 뛰어든 뒤 한 걸음 빼고 받는 짝(배운 칼의 결, T113 그대로). 까닭은 단 뒤 첫 판 사연에: 입문 시험을 해냄이면 "사범 문하에서 물러서는 법을 배웠대요", 못 해냄 · 거절이면 "거울 앞에서 혼자 고친 칼"(해냄 플래그는 096이 더함). 〔노트만 → 096〕
   - S2 2막: (방향) 칙령으로 빌려 쓰일 판이 줄자 루도비코의 옛 끝을 보는 판이 그를 부른다. `knot.dojo`가 있는 손에서는 거절하고, 없는 손에서는 루도비코 쪽 상대로 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 판관 앞 끝을 보지 않는 판의 상대를 자청하고 모자를 떨군 날처럼 웃으며 진다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 아고스티노 도장의 사범 대리로 입문자들의 모자를 떨군다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 쫓겨난 마루의 첫 입문자가 된다 — `data/commissions/chains/dojo_4.tres` "그 멋쟁이가 웃더군". 복선은 `data/commissions/chains/dojo_1.tres` "칼집을 챙겨 나갔다"(성나 뛰어들지 않고 물러난 판)와 `data/commissions/variants/first_blood_usurer.tres`(비토리오를 사기꾼이라 부른 바른 입). 〔판〕
 - 칼과 사연: 뛰어드는 찌르기(자홍). 몸을 뒤로 뺐다가 뛰어드는 과시가 멋의 칼이고, 버릇 "칼이 세 번 스치면 성나서 뛰어든다"는 멋이 긁히면 못 참는 성미다. 단은 7~15일차에 오르고 머문다. 〔판〕
-- 나오는 판: `data/commissions/variants/after_hatter.tres` · `data/commissions/variants/washer_ledger.tres` · `data/commissions/variants/customs_boots.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` · `data/commissions/chains/dyers_1.tres` · `data/commissions/chains/dyers_2.tres` · 꼬리에서 상대로만: first_blood_usurer
+- 나오는 판: `data/commissions/variants/after_hatter.tres` · `data/commissions/variants/washer_ledger.tres` · `data/commissions/variants/customs_boots.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` · `data/commissions/chains/dyers_1.tres` · `data/commissions/chains/dyers_2.tres` · `data/commissions/chains/lace_1.tres`(의뢰인) · `data/commissions/chains/lace_3.tres` · 꼬리에서 상대로만: first_blood_usurer
 
 ## agostino
 - 이름: 아고스티노 — 「검술 사범 아고스티노」 · 의뢰인이자 상대(opponent_05)
@@ -215,17 +215,17 @@
 ## cornelia
 - 이름: 코르넬리아 — 「세관 검사관 코르넬리아」 · 상대(opponent_08)이자 의뢰인
 - 겉의 바람: 규정대로. "신고할 것 없소?" 하고 향신료 자루에서 백작의 마차까지 송곳을 넣는다. 〔판〕
-- 속의 필요: 법이 백작에게도 품팔이에게도 같은 글자로 서는 것. 문장 찍힌 마차를 세우고, 저를 묶는 항구 법("먼저 칼을 들 수 없소")도 지켜 대리인을 산다. 2막의 칙령이 이 믿음을 시험한다. 〔비침〕
-- 장점이 곧 약점: 글자 그대로. 장화 밑창의 레이스를 잡아내는 철저함이 같은 손으로 남의 자루를 뚫고 벌을 봉한다. 080(⑥ 레이스 — 그녀와 푸는 수수께끼)이 양날을 한 판에 둔다. 〔판〕
+- 속의 필요: 법이 백작에게도 품팔이에게도 같은 글자로 서는 것. 문장 찍힌 마차를 세우고, 저를 묶는 항구 법("먼저 칼을 들 수 없소")도 지켜 대리인을 산다. 2막의 칙령이 이 믿음을 시험한다. lace_4에서 언덕 위 저택 창고와 모자 가게 진열창에 같은 글자의 봉인을 붙이러 간다(해냄 · 못 해냄 모두 저택에 봉인). 〔판〕
+- 장점이 곧 약점: 글자 그대로. 장화 밑창의 레이스를 잡아내는 철저함이 같은 손으로 남의 자루를 뚫고 벌을 봉한다. `data/commissions/chains/lace_4.tres`가 양날을 한 판에 둔다 — 같은 글자가 저택을 봉인하고 작은 가게의 진열창도 봉인한다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 한 번뿐인 판 · 이야기에서 상대로 서고 장화 판에서 의뢰인이 된다. 2장 열쇠 hearing_anselmo에서 조례 편에 서고, 4장 곁 guild_matteo에서 조례에 적힌 그대로 마테오에게 결투를 청한다. 플래그는 없고, 그녀의 말은 2장의 해낸 끝(kept)에만 있다. 2장 판을 거절하면 조례가 그대로 읽힌다. 〔판〕
+  - S0 1막: 한 번뿐인 판 · 이야기에서 상대로 서고 장화 판에서 의뢰인이 된다. 2장 열쇠 hearing_anselmo에서 조례 편에 서고, 4장 곁 guild_matteo에서 조례에 적힌 그대로 마테오에게 결투를 청한다. 그녀가 남기는 플래그는 레이스 연계의 끝 표시뿐이고, 그녀의 말은 2장의 해낸 끝(kept)에만 있다. 2장 판을 거절하면 조례가 그대로 읽힌다. 레이스 연계에서 상대(`chain.lace.1` · `knot.lace`)와 의뢰인(`chain.lace.3` — '검사관은 먼저 칼을 들 수 없소')으로 선다. 〔판〕
   - S1 막간: 늦은 단 하나 — 가림의 짝을 바꾼 결(T113 그대로). 까닭: 2장을 해낸 손에는 "글자가 고쳐진 뒤로 송곳을 두 번 댄대요", 못 해냄 · 거절의 손에는 "조례가 그대로라 더 꼼꼼해졌대요". 096이 더함. 〔노트만 → 096〕
   - S2 2막: (방향) 칙령도 글자 그대로 지키려 하나, 2장을 해낸 손에서는 "글자는 고칠 수 있다"던 사람으로 판관 앞의 기록되는 판을 적고, 그렇지 않은 손에서는 칙령 쪽 증인으로 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 판관의 칼이 떨어진 판에 "끝 없음"이라 검사필을 긋는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 항구의 이의를 대리인 판으로 가리는 규정을 제 손으로 써서 의뢰하러 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 조례 편의 검사관이 떨어진 모자를 손수 주워 쓰며 "글자는 고칠 수 있겠지만"이라 한다 — `data/story/chapter_02.tres` 해낸 끝. 복선은 `data/commissions/variants/customs_boots.tres` "검사관은 혐의자에게 먼저 칼을 들 수 없소. 그래서 대리인을 사러 왔소"(글자 안에서 길을 찾는 사람). 〔판〕
 - 칼과 사연: 송곳 가림(녹청). 열린 빈틈도 가린 줄로 치면 송곳에 걸려 닫힌다 — 틈이 있어도 절차로 막는 검사관이다. 버릇 "몸통(제복)을 세 번 스치면 검사필 빗금을 긋는다"는 제복에 닿은 것을 직무로 되받는 손이다. 단은 11~21일차. 〔판〕
-- 나오는 판: 의뢰인 `data/commissions/variants/customs_boots.tres` / 상대 `data/commissions/variants/spice_armband.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/variants/swarm_customs.tres` · `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/count_toll.tres` · `data/commissions/variants/dance_booth.tres`
+- 나오는 판: 의뢰인 `data/commissions/variants/customs_boots.tres` / 상대 `data/commissions/variants/spice_armband.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/variants/swarm_customs.tres` · `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/count_toll.tres` · `data/commissions/variants/dance_booth.tres` · `data/commissions/chains/lace_1.tres` · `data/commissions/chains/lace_4.tres` / 의뢰인 `data/commissions/chains/lace_3.tres`
 
 ## rosanna
 - 이름: 로산나 — 상대 「로산나」(opponent_11) · 사육제의 가면 결투사(연계 ③ · ④ · ⑪의 상대)
@@ -292,7 +292,7 @@
 - 장점이 곧 약점: 장인의 자존. 제 염색장을 스스로 지키려 건너편 의뢰소의 칼을 빌렸고, 같은 자존이 그 빌린 칼 값의 장부에 한철을 묶였다. 〔비침〕
 - 바뀜의 궤적:
   - S0 1막: 2장 곁 끝 판(× 세라피나 다리)은 `chain.dyers.2` 뒤에 서고, 정산하면 결과와 상관없이 `knot.dyers`가 서서 3장의 문이 찬다. 거절하면 연계가 닫혀 3장은 늦은 날(50일차)까지 기다린다. 〔판〕
-  - S1 막간: 080이 의뢰인 그림과 판 하나를 더한다(074 080b의 그림 열) — 웅덩이를 판 뒤의 강. 095도 하나(빨래터와의 약조). 그는 dyers_3에서만 만나므로 두 판 다 `knot.dyers`가 있는 손에서만 선다. dyers_3을 거절했거나 연계가 앞에서 닫힌 손에는 S1이 없다(3장이 50일차까지 기다릴 뿐). 두 판의 거절 = 플래그 없음, 그 판만 지나간다. 〔노트만 → 080〕
+  - S1 막간: 080c가 판 하나를 더하고(2288) 080b가 그림을 그린다 — 웅덩이를 판 뒤의 강. 095도 하나(빨래터와의 약조). 그는 dyers_3에서만 만나므로 두 판 다 `knot.dyers`가 있는 손에서만 선다. dyers_3을 거절했거나 연계가 앞에서 닫힌 손에는 S1이 없다(3장이 50일차까지 기다릴 뿐). 두 판의 거절 = 플래그 없음, 그 판만 지나간다. 〔노트만 → 080c〕
   - S2 2막: (방향) 칙령이 대리 결투를 막으면 길드는 강 다툼을 가릴 길을 잃는다 — 칼 없이 웅덩이로 셈을 끝낸 그가 빨래터와의 약조를 본보기로 내민다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 강 위 사람들의 증인으로 넬라와 같은 줄에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 빨래터 아낙들의 천을 값 없이 물들이는 날을 정한다. 〔노트만 → 3막〕

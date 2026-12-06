@@ -22,11 +22,13 @@ const CROSSOVER := {
 	"carnival_2": {"who": ["opponent_11.tres"], "decision": 2275},
 	"carnival_3": {"who": ["opponent_11.tres"], "decision": 2275},
 	"veteran_2": {"who": ["opponent_11.tres"], "decision": 2275},
+	"lace_2": {"who": ["모자 장인 클라라", "opponent_06.tres"], "decision": 2284},
+	"lace_3": {"who": ["opponent_03.tres"], "decision": 2284},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
 	[["carnival_3.tres", "clara_mask.tres"], 2266], [["fathers_sword_2.tres", "veteran_1.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266],
-	[["milliner_hold.tres", "milliner_hold_pre_mask.tres"], 2273]]
+	[["milliner_hold.tres", "milliner_hold_pre_mask.tres"], 2273], [["lace_2.tres", "rival_milliner.tres"], 2284]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
 const CHARACTERS := {

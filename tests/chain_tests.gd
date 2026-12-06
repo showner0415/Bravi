@@ -10,7 +10,9 @@ const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
 ## T408의 표: 연계마다 판의 날(번호 차례). 연계 계획마다 줄을 더한다(계획 076 결정 2074 · 2075).
-const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52]}
+const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52], "lace": [36, 42, 50, 56]}
+## T429의 알려진 어김(결정 2285): 날 파일 이름 → 까닭 한 줄. 앞 셋의 어김은 데이터를 고치지 않고 INFO로 돌린다.
+const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shove 상대 07 굴리엘모"}
 ## T428 ③의 표(결정 2267): 연계 → 끝 판의 success_flags 값. 표에 없는 연계는 모든 판이 빔.
 const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "fathers_sword": "sister_sword_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
@@ -42,6 +44,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(머리들 안) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
 		{"id": "T410", "name": "장 묶음 연계와 한 번뿐인 판: 표와 같은 장 · 기다림 4일 이상 · 끝 표시 · 장의 곁 · 문의 매듭 · 한 번뿐인 판은 플래그 없이 그날 머리 · 표 밖 없음", "fn": t410_chapter_chains_and_one_offs},
 		{"id": "T428", "name": "머리 둘(15일차부터) · 새 얼굴의 첫 판 · 결과 표시: 머리 둘 이하(뒤에 이야기 판 없음) · NEW_FACES의 문과 첫 판 앞의 상대 · 꼬리 판의 문 · 끝 판만 success_flags", "fn": t428_heads_faces_kept},
+		{"id": "T429", "name": "그날 줄의 앞 셋: 한 인물이 한 판의 의뢰인이면서 다른 판의 상대로 서지 않는다(15~98일차 날 파일 · 꼬리 일곱, 알려진 어김은 INFO)", "fn": t429_front_three},
 	]
 
 
@@ -1117,4 +1120,89 @@ func t428_heads_faces_kept() -> String:
 	kept_tale.commission = kept_commission
 	_swap_tale(bad_kept, "carnival_1", kept_tale)
 	_expect(errs, _has_tag(_kept_errors(bad_kept, CHAIN_KEPT), "[③]"), "[어김 ③] 첫 판의 success_flags를 못 잡는다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T429
+
+## 인물 id: 의뢰인은 client_name의 끝 낱말, 상대는 display_name을 Tables.CHARACTERS로 맞춘다. 표에 없으면 "".
+func _client_person(c: Commission) -> String:
+	if c == null:
+		return ""
+	var words := c.client_name.split(" ", false)
+	var last: String = "" if words.is_empty() else words[words.size() - 1]
+	return String(Tables.CHARACTERS[last]) if Tables.CHARACTERS.has(last) else ""
+
+
+func _opponent_person(c: Commission) -> String:
+	if c == null or c.opponent == null:
+		return ""
+	var shown: String = c.opponent.display_name
+	return String(Tables.CHARACTERS[shown]) if Tables.CHARACTERS.has(shown) else ""
+
+
+## 목록의 앞 limit 판(0이면 전부)에서 한 인물이 한 판의 의뢰인이면서 다른 판의 상대인 곳. 같은 판 안의 둘은 보지 않는다(결정 2285).
+func _person_clashes(commissions: Array, limit: int) -> Array[String]:
+	var out: Array[String] = []
+	var count: int = commissions.size() if limit <= 0 else mini(limit, commissions.size())
+	for i in count:
+		var who := _client_person(commissions[i] as Commission)
+		if who == "":
+			continue
+		for j in count:
+			if j != i and _opponent_person(commissions[j] as Commission) == who:
+				out.append("%s: %d번째 판의 의뢰인이 %d번째 판의 상대" % [who, i + 1, j + 1])
+	return out
+
+
+## 15~98일차의 날 파일과 꼬리 일곱을 파일 이름(확장자 없이)으로 모은다.
+func _t429_days(schedule: DaySchedule) -> Dictionary:
+	var days := {}
+	for n in range(ONE_OFF_FROM, 99):
+		var day := schedule.day_for(n)
+		if day != null:
+			days[day.resource_path.get_file().get_basename()] = day
+	for k in range(1, 8):
+		var tail := load("res://data/days/tail_%d.tres" % k) as DayData
+		days[tail.resource_path.get_file().get_basename()] = tail
+	return days
+
+
+func _t429_commission(client: String, opp_no: String) -> Commission:
+	var c := Commission.new()
+	c.client_name = client
+	c.opponent = load("res://data/opponents/opponent_%s.tres" % opp_no) as OpponentData
+	return c
+
+
+func t429_front_three() -> String:
+	var errs: Array[String] = []
+	var live := _real_schedule()
+	var days := _t429_days(live)
+	_expect(errs, days.size() >= 7, "[실제] 모은 날 파일이 %d뿐이다" % days.size())
+	var beyond: Array[String] = []
+	var seen_known: Array[String] = []
+	for key: String in days:
+		var commissions: Array = (days[key] as DayData).commissions
+		var front := _person_clashes(commissions, 3)
+		if T429_KNOWN.has(key):
+			seen_known.append(key)
+			_expect(errs, not front.is_empty(), "[표] %s의 어김이 이제 없다 — T429_KNOWN에서 뺀다" % key)
+			print("  INFO T429 알려진 어김 %s: %s(%s)" % [key, str(front), String(T429_KNOWN[key])])
+		else:
+			_expect(errs, front.is_empty(), "[실제] %s 앞 셋: %s" % [key, str(front)])
+		if _person_clashes(commissions, 0).size() > front.size():
+			beyond.append(key)
+	for key: String in T429_KNOWN:
+		_expect(errs, seen_known.has(key), "[표] T429_KNOWN의 %s가 날 목록에 없다" % key)
+	beyond.sort()
+	print("  INFO T429 넷째 뒤에서 겹치는 날 %s" % str(beyond))
+	# 어김(새 판 목록 — 불러온 자원은 고치지 않는다)
+	var bad: Array = [_t429_commission("멋쟁이 로렌초", "08"), _t429_commission("대금업자 비토리오", "03"), _t429_commission("무용 교사 오르솔라", "01")]
+	_expect(errs, not _person_clashes(bad, 3).is_empty(), "[어김] 앞 셋에서 의뢰인 로렌초가 다른 판의 상대 로렌초여도 못 잡는다")
+	var moved: Array = [bad[1], bad[2], _t429_commission("무용 교사 오르솔라", "01"), bad[0]]
+	_expect(errs, _person_clashes(moved, 3).is_empty(), "[허용] 넷째로 옮긴 겹침을 앞 셋 규칙이 잡는다")
+	_expect(errs, not _person_clashes(moved, 0).is_empty(), "[어김] 전체 목록의 겹침을 못 센다")
+	var alone: Array = [_t429_commission("멋쟁이 로렌초", "03")]
+	_expect(errs, _person_clashes(alone, 3).is_empty(), "[허용] 같은 판 안의 둘을 겹침으로 센다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
