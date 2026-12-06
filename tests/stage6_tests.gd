@@ -326,7 +326,7 @@ func _w2_clients(errs: Array[String], all: Array[Commission], old_list: Array[Co
 	for c in all:
 		names[c.client_name] = true
 		if c.client_portrait == null:
-			# 그림 빠짐 목록(라파엘레 — 080b가 그리면 빈다)은 빠짐으로 세지 않는다
+			# 그림 빠짐 목록(`NO_PORTRAIT` — 새 의뢰인이 그림 없이 들어오면 거기에)은 빠짐으로 세지 않는다
 			if not CounterArt.NO_PORTRAIT.has(c.resource_path.get_file()):
 				missing += 1
 		else:

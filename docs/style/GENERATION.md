@@ -1026,3 +1026,25 @@
 - 자르기: `cutparts.ps1 -Layout cutparts-rosanna.psd1`(K 0.55) · `cutarms-glove.ps1 -Sheet docs/style/basis/rosanna-arms.png -Layout cutarms-rosanna.psd1 -Out assets/art/opponents/rosanna`(K 0.30) → 스물한 장. `cutarms-glove.ps1`은 `cutarms.ps1`이 소매 끝을 살갗 검사로 찾아 크림색 장갑을 못 찾아서 그 검사만 바꾼 사본이다.
 - 쓴 장 4 / 몫 5(전신 2 · 파츠 1 · 팔 1), 남은 1. 막힌 호출 0(F1b 시도 1은 그림 없이 끊겨 세지 않는다).
 - 판정: 눈 판정은 메인이 대신 했다("메인이 대신 판정 — 판 S-N에서 사용자가 본다").
+
+### 계획 080b (2026-12-06, 의뢰인 다섯 — 피포 · 라파엘레 · 브루노 · 로렌초 · 오타비아. 몫: 12장(다섯 사람 × 후보 둘 + 다시 그리기 2), 쓴 장 10, 다시 그리기 0)
+
+호출은 `gpt-6.2-sol` · `high` · read-only, 호출마다 넣은 그림은 우리 스케치(브루노 · 로렌초는 거기에 `basis/bruno-front.png` · `lorenzo-front.png`)뿐이다. 호출 표는 `%TEMP%\bravi-080b\gen-log.md`에서 옮겼다.
+
+| # | 사람 | 후보 | thread 번호 | 남은 몫 | 결과 |
+|---|---|---|---|---|---|
+| 1 | pippo | a | 1 | 11 | OK try 1 |
+| 2 | pippo | b | 2 | 10 | OK try 1 |
+| 3 | raffaele | a | 3 | 9 | OK try 1 |
+| 4 | raffaele | b | 4 | 8 | OK try 1 |
+| 5 | bruno | a | 5 | 7 | OK try 1 |
+| 6 | bruno | b | 6 | 6 | OK try 1 |
+| 7 | lorenzo | a | 7 | 5 | OK try 1 |
+| 8 | lorenzo | b | 8 | 4 | OK try 1 |
+| 9 | ottavia | a | 9 | 3 | OK try 1 |
+| 10 | ottavia | b | 10 | 2 | OK try 1 |
+
+- 재기(`measure-S1-<이름>.txt`, 고른 후보만): 피포 b 모자 솟음 0.409 · 구멍 1화소 · 라파엘레(계획 색)와 색 차 / 라파엘레 a 비토리오와 색조 차 18.5° / 브루노 a 얼굴 높이 149(자의 한계) / 로렌초 a 걸린 줄 0 / 오타비아 b 머리 솟음 0.307(자의 한계).
+- 고름: 사용자 "추천대로" — 피포 b · 라파엘레 a · 브루노 a · 로렌초 a · 오타비아 b.
+- 쓴 장 10 / 몫 12 · 다시 그리기 0.
+- 배운 것: ① 스케치의 사람이 기존 의뢰인보다 작으면 생성도 작게 선다 — 판 S0에서 얼굴 높이를 평균 언저리로 맞춘다. ② 생성이 계획한 색보다 채도 · 색조를 옮겼다(피포 웃옷 `#595437` → `#685A35`, 라파엘레 앞치마 `#674F3E` → `#785541`) — 문턱 가까운 색은 여유를 30° 이상 둔다. ③ 대머리 · 콧수염 · 모자가 살색을 가리면 얼굴 높이 자가 작게 잰다(브루노).
