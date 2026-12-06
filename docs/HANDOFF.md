@@ -1,4 +1,4 @@
-# 인수인계 — 2026-12-06 메인 스토리 묶음 — 078b(로산나의 그림) 끝 — 다음은 /clear 뒤 079 · 규칙 갈래 R05c 끝(공용에 듦, 판 R5c를 기다림)
+# 인수인계 — 2026-12-06 메인 스토리 묶음 — 079(연계 ③ 사육제 · ④ 퇴역병) 끝 — 다음은 /clear 뒤 079b(클라라의 꼬리 자리) · 규칙 갈래 R05c 끝(공용에 듦, 판 R5c를 기다림)
 
 이 파일은 새 세션이 읽고 이어 가기 위한 것이다. 사용자가 "계획 계속 진행해줘"라고 하면 이 파일의 "1. 바로 다음에 할 일"부터 시작한다. 이어 받은 세션은 일을 마칠 때마다 이 파일을 지금 상태로 고치거나, 더 필요 없으면 지운다.
 
@@ -13,9 +13,6 @@
 
 ### 메인 스토리 묶음(이 작업 트리 · `stage6-content`)
 
-**078b(로산나의 그림 — 제 몸, 빌린 몸 0)가 끝났다(2026-12-06 — 보고서 `docs/reports/078b-rosanna-art.md`, 결정 2134~2155, 커밋 계획 v3 `60b3a14` · C1 `d79ea76` · F1b 프롬프트 `86671e0` · C2 `0b3332b` · C3). 다음은 /clear 뒤 079(연계 ③ 사육제의 가면 · ④ 퇴역병 브루노 — 판 7, 3 · 5장 매듭 +1씩, 도시 소식 줄, 노트 피포 · 오타비아 · 로산나 · 브루노를 먼저; 로드맵 `docs/plans/091-long-run-roadmap.md` 406줄 · `074-story-expansion-roadmap.md` 375줄). 094가 079에 넘긴 것: `clara_mask`를 꼬리에 넣을 때 S0 바로 뒤에 `clara_mask_s1_kept` · `_s1_failed`, `RECURRING_STEPS`의 클라라 `done_from_day`를 그 날로(BACKLOG 094-3, T426 ⑤ (다)가 강제). 078b가 넘긴 것: 맨얼굴 머리는 그리지 않았다(BACKLOG 078b-4 — 글로만 쓰면 0장). 지금 수: tests 327(A 84 · B 80 · C 82 · D 81 — 조각 목록 `%TEMP%\bravi-094\shardA~D.txt`) · UI 149 · 이벤트 골든 44 · 골든 여덟 SAME. UI 바탕은 worktree에서 찍은 `%TEMP%\bravi-078b\v4\shots\ui`(공용 나무에서 찍지 말 것 — BACKLOG 094-4). 판 S-N · S-L-1 · S-K-3 · S-M · S-L은 사용자의 손을 기다린다. worktree `C:\godot\bravi-076`(가지 `story-078b`) · `C:\godot\bravi-092` · `C:\godot\bravi-094`를 지우는 것은 사용자에게 묻는다.**
-
-> **지금(2026-12-06): 079 진행 중** — 계획 `docs/plans/079-carnival-and-veteran.md` v2(검토 2회 — design APPROVE · tech APPROVE), 가지 `story-079`(worktree `C:\godot\bravi-076`을 다시 씀 — 가져오기 캐시가 데워져 있다), 차례 이름 `story-079`, 결과 `%TEMP%\bravi-079\`. 걸음: 작업 0 → C1a → V1-pre → C1b → V1 → V2 → (C2) → C3 → V3 → C4. 끊기면 `git log story-079`로 마지막 커밋 묶음을 보고 그다음 걸음부터.
 
 > **규칙 갈래에게 — 2026-12-06: 079(연계 ③ 사육제 · ④ 퇴역병)가 건드릴 공용 파일(계획 079 v2 "규칙 갈래에 알릴 파일" 절이 원본)**: 테스트 `week2_frame_tests.gd`(T409 ④ ⑤ · `_flag_sets` · `HEADS_FILLED_END`) · `character_tests.gd`(T426 ① (다)) · `chain_tests.gd`(T408 ③ · 새 T428) · `story_tables.gd`(`CROSSOVER` · `PAIRED` · `NEW_FACES` · `RECURRING_STEPS` · `CHARACTER_KINDS`) · `story_tests.gd`(T407 · T233 `kept_marks`) · 상대별 명단 넷(02 · 07 · 08 · 11) · `counter_art_tests.gd` · `stage_tests.gd` · `day_smoke.gd` · `verify.ps1`(`-Stats` 단계 열일곱) · 새 `golden_day_diff.ps1`. 데이터 `data/days/tail_7` · `day_21` · `day_30` · 새 날 여섯(18 · 25 · 36 · 41 · 47 · 52) · `day_schedule.tres` · 새 이야기 · 의뢰 일곱(`chains/carnival_1~3` · `veteran_1~4`) · `variants/clara_mask*.tres`(문 한 칸) · `data/story/chapter_03~05.tres`(`min_knots`) · 소식 넷 · 실제 일정 골든 넷. **상대 파일 · 판정 · 봇 코드는 0줄.** 고치지 않지만 새 판이 지나야 하는 줄: T196 [마감 창] · T305 · T257 ⑤ · T168 ③. 결정 2255~2270 · T428. 같은 줄은 먼저 든 쪽 뒤에 붙인다.
 

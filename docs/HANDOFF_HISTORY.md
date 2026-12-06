@@ -16,6 +16,9 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 메인 스토리 — 078b 끝, 다음은 079이던 문단(2026-12-06 → 079 끝으로 바뀜)
+
+
 ### 메인 스토리 — 094 끝, 다음은 078b이던 문단(2026-12-06 → 078b가 끝나며 옮김)
 
 **094(되풀이 입체화 시범 — 이네스 · 클라라 S1 · 바르톨로 8단)가 끝났다(2026-12-06 — 보고서 `docs/reports/094-recurring-depth-trial.md`, 결정 2241~2254, 커밋 계획 `b9f67f7` · C1 `3bb8969` · C2 `d669ee0` · C3). 다음은 /clear 뒤 078b(로산나의 그림 — 계획 `docs/plans/078b-rosanna-art.md`가 이미 있다, 2026-12-02 작성 · 092 · 093 · 094 뒤로 미뤄짐. 나무가 바뀌었으니 planner에게 지금 나무에 맞추게 한 뒤 검토 — 그림 계획이라 결투 상대의 그림이면 두 검토자 둘 다).** 094가 남긴 것: 되풀이 사본의 꼴(`<S0>_s<단계>_<kept|failed>`, 꼬리에서 S0 바로 뒤, 표 `tests/story_tables.gd` `RECURRING_STEPS` — `docs/rules/commissions.md` 끝), 늦은 단(`LATE_TIERS` · T427), T426(정산 한마디 ≤ 56자 포함), 저장 도구 `-Day 37|40|55` · `-KnotFail`. **079에 넘김**: `clara_mask`를 꼬리에 넣을 때 S0 바로 뒤에 `clara_mask_s1_kept` · `_s1_failed`, `RECURRING_STEPS`의 클라라 `done_from_day`(−1)를 그 날로(BACKLOG 094-3, T426 ⑤ (다)가 강제). **판 S-L-1**(첫 재미 판 — `docs/HANDOFF_BOARDS.md`)은 사용자의 손을 기다린다 — 답이 096의 몫을 정한다. 판 S-K-3 · S-M · S-L도 여전히 기다린다. 지금 수: tests 326(조각 A 84 · B 79 · C 82 · D 81 — 조각 목록 `%TEMP%\bravi-094\shardA~D.txt`, B 끝에 `character_tests`) · UI 149 · 이벤트 골든 44 · 골든 여덟 SAME. **UI 견줌의 바탕은 이 작업 트리에서 찍지 말 것**(BACKLOG 094-4 — 여기서 찍은 V0이 078 장과 46장 달랐다, worktree나 직전 계획의 장을 쓴다). worktree `C:\godot\bravi-092` · `C:\godot\bravi-094`는 지우는 것을 사용자에게 묻는다.
