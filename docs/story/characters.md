@@ -73,13 +73,13 @@
 - 속의 필요: 대리인 뒤가 아니라 제 이름으로 서는 것. 조합 법도대로라면 칼도 제가 들어야 한다는 걸 안다. 〔비침〕
 - 장점이 곧 약점: 조심성. "살갗은 안 돼요, 제가 곤란해져요"가 판을 깔끔하게 하고, 같은 조심이 거절할 때마다 그녀를 뒷문 · 덧문으로 물러서게 한다. 〔비침〕
 - 바뀜의 궤적:
-  - S0 1막: 첫 주의 `data/commissions/feather_cut.tres`(바르톨로의 깃털), 꼬리의 `data/commissions/variants/milliner_hold.tres`, 이야기 `data/commissions/variants/rival_milliner.tres`(건너편 베아트리체와 법도의 겨룸). 남기는 플래그가 하나도 없어 해냄 · 못 해냄 · 거절이 다음 판을 가르지 않는다. 로산나의 되풀이 판 `data/commissions/variants/clara_mask.tres`는 아직 어느 날 목록에도 서지 않는다(꼬리 자리는 079b에서 — BACKLOG 094-3). 〔판〕
-  - S1 막간: 고리는 clara_mask의 사본이다. 갈림: 해냄 = `clara_mask_kept` → `data/commissions/variants/clara_mask_s1_kept.tres` / 못 해냄 = `clara_mask_done`(정산 표시)만 → `data/commissions/variants/clara_mask_s1_failed.tres` / 거절 = 둘 다 없음(S0 판이 그대로 돈다). 못 해냄 사본을 다시 해내면 `clara_mask_kept`가 서서 다음부터 해냄 사본이 선다(되찾음). 해냄이면 구경꾼 몇이 제 가게 모자를 써 보고 산 뒤, 계단의 판을 쫓지 않고 제 가게 앞으로 부른다. 사연의 "뒷문"이 "앞문"이 되고 "제가 곤란해져요"가 한 번 빠진다(맨얼굴 · 가면이 벗겨진 순간에 대한 구경꾼의 반응은 로산나의 놀라움 — 사육제 끝 판의 몫이라 말하지 않는다). 못 해냄이면 덧문을 내린 날이 늘어 한마디가 더 물러선다. 남는 것: 살갗을 금하는 조건, 로산나 상대, 머리(가면) 유효타. clara_mask 묶음 셋의 꼬리 자리와 문(사육제 끝 판의 표시)은 079b에서 정한다(BACKLOG 094-3). 〔판〕
+  - S0 1막: 첫 주의 `data/commissions/feather_cut.tres`(바르톨로의 깃털), 꼬리의 `data/commissions/variants/milliner_hold.tres`, 이야기 `data/commissions/variants/rival_milliner.tres`(건너편 베아트리체와 법도의 겨룸). 남기는 플래그가 하나도 없어 해냄 · 못 해냄 · 거절이 다음 판을 가르지 않는다. 로산나의 되풀이 판 `data/commissions/variants/clara_mask.tres`는 꼬리 6 · 7의 문 자리에서 34일차부터 선다 — 문은 사육제 끝 판의 표시 `knot.carnival`이고, 문이 안 선 손에게는 같은 자리에 milliner_hold의 사본 `data/commissions/variants/milliner_hold_pre_mask.tres`가 선다(079b 2271). 〔판〕
+  - S1 막간: 고리는 clara_mask의 사본이다. 갈림: 해냄 = `clara_mask_kept` → `data/commissions/variants/clara_mask_s1_kept.tres` / 못 해냄 = `clara_mask_done`(정산 표시)만 → `data/commissions/variants/clara_mask_s1_failed.tres` / 거절 = 둘 다 없음(S0 판이 그대로 돈다). 못 해냄 사본을 다시 해내면 `clara_mask_kept`가 서서 다음부터 해냄 사본이 선다(되찾음). 해냄이면 구경꾼 몇이 제 가게 모자를 써 보고 산 뒤, 계단의 판을 쫓지 않고 제 가게 앞으로 부른다. 사연의 "뒷문"이 "앞문"이 되고 "제가 곤란해져요"가 한 번 빠진다(맨얼굴 · 가면이 벗겨진 순간에 대한 구경꾼의 반응은 로산나의 놀라움 — 사육제 끝 판의 몫이라 말하지 않는다). 못 해냄이면 덧문을 내린 날이 늘어 한마디가 더 물러선다. 남는 것: 살갗을 금하는 조건, 로산나 상대, 머리(가면) 유효타. clara_mask 묶음 셋은 꼬리 6 · 7의 문 자리에 서고 문은 `knot.carnival`이다(079b 2271 — 34일차부터). 〔판〕
   - S2 2막: (방향) 칙령이 조합의 옛 법도(대리 겨룸)까지 막으려 하자, 법도를 피하던 그녀가 오히려 끝을 보지 않는 겨룸을 지키는 쪽에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 기록되는 판에서 대리인을 세우되 의뢰서와 증인 칸에 제 이름을 적는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 사육제마다 가게 앞 계단이 구경판이 되고, 그 판의 모자를 그녀가 댄다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 법도의 겨룸을 대리로 이겨 맞수 베아트리체가 사흘 망신을 서게 된 날, 곤란을 피하던 그녀가 "법도대로면 제가 칼을 들었어야 했어요"라며 대리로 얻은 이김을 물리고 사흘을 제가 선다 — 처음 제 이름으로 선다. rival_milliner를 해낸 손에서만 선다(그 해냄 플래그는 080이 더함). 복선은 `data/commissions/variants/rival_milliner.tres`의 거절 줄 "법도대로라면 제가 직접 칼을 들어야 하는데"(그녀는 처음부터 대리가 법도에 어긋남을 안다)와 못 해냄 줄 "사흘 동안 제가 고개를 숙이고 다녀야겠네요"(그 사흘의 무게를 안다). 〔노트만 → 080〕
-- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/clara_mask_s1_kept.tres` · `data/commissions/variants/clara_mask_s1_failed.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/rival_milliner.tres`
+- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/clara_mask_s1_kept.tres` · `data/commissions/variants/clara_mask_s1_failed.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/milliner_hold_pre_mask.tres` · `data/commissions/variants/rival_milliner.tres`
 
 ## gasparo
 - 이름: 가스파로 — 「노름꾼 가스파로」 · 되풀이 의뢰인(궂은일)
@@ -233,14 +233,14 @@
 - 속의 필요: 피포 공방 뒷방에서 십 년 남의 가면에 색만 칠하던 도제 — 반전이 아니라 피포가 둘째 판(`data/commissions/chains/carnival_2.tres`)에서 그냥 말한다. 맨얼굴로 서도 사람들이 보러 오는 것이 그녀의 필요고, 가면 밑은 숨긴 정체가 아니라 아무도 눈여겨보지 않던 평범한 얼굴이다. 〔판〕
 - 장점이 곧 약점: 놀이. 같은 예비 동작에서 두 길을 고르는 장난기가 구경꾼을 모으고, 같은 놀이가 남의 문을 막고 사육제의 끝(③의 끝 판 — 모두 가면을 벗는 날 혼자 벗지 않는다)을 받아들이지 못하게 한다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: carnival 셋(`data/commissions/chains/carnival_1.tres` 18일차 · `data/commissions/chains/carnival_2.tres` 25일차 · `data/commissions/chains/carnival_3.tres` 30일차)과 `data/commissions/chains/veteran_2.tres`(41일차)에서 상대로 서고, ⑪ 순례자와 성유물에서 다시 선다(087). 되풀이 판 `data/commissions/variants/clara_mask.tres`는 아직 어느 날 목록에도 서지 않는다(꼬리 자리는 079b에서 — BACKLOG 094-3). 문을 사육제 끝 판 뒤로 정하면 끝 판까지 치르지 않은 손에게는 클라라의 계단 판도 서지 않는다. ③의 결과 표시는 `carnival_kept`. 어느 판이든 거절하면 연계가 닫히고 사육제는 가면을 쓴 채 저문다. 맨얼굴은 사육제 끝 판의 절 한 번뿐이다. `carnival_kept` 뒤에도 판에서는 가면을 쓴다 — 가면은 그녀의 무대다(결투 화면의 머리 셋도 모두 가면, 2270). 뒤 계획(096 늦은 단 · 087 ⑪)의 글은 그녀가 판에서 맨얼굴로 선다고 쓰지 않는다. 〔판〕
+  - S0 1막: carnival 셋(`data/commissions/chains/carnival_1.tres` 18일차 · `data/commissions/chains/carnival_2.tres` 25일차 · `data/commissions/chains/carnival_3.tres` 30일차)과 `data/commissions/chains/veteran_2.tres`(41일차)에서 상대로 서고, ⑪ 순례자와 성유물에서 다시 선다(087). 되풀이 판 `data/commissions/variants/clara_mask.tres`는 꼬리 6 · 7의 문 자리에서 34일차부터 선다(079b 2271). 문이 사육제 끝 판의 표시 `knot.carnival`이라 끝 판까지 치르지 않은 손에게는 클라라의 계단 판도 서지 않는다. ③의 결과 표시는 `carnival_kept`. 어느 판이든 거절하면 연계가 닫히고 사육제는 가면을 쓴 채 저문다. 맨얼굴은 사육제 끝 판의 절 한 번뿐이다. `carnival_kept` 뒤에도 판에서는 가면을 쓴다 — 가면은 그녀의 무대다(결투 화면의 머리 셋도 모두 가면, 2270). 뒤 계획(096 늦은 단 · 087 ⑪)의 글은 그녀가 판에서 맨얼굴로 선다고 쓰지 않는다. 〔판〕
   - S1 막간: 늦은 단 하나. ③을 해냄(`carnival_kept`)이면 "맨얼굴로 칼을 고쳐 잡더래요", 못 해냄 · 거절이면 "가면을 새로 맞췄대요"로 같은 짝을 설명한다. 맨얼굴을 판에 세운다는 뜻이 아니라 소문의 말이다. 096이 더함. 〔노트만 → 096〕
   - S2 2막: (방향) 칙령 앞에서 가면 결투가 "놀이냐 결투냐"는 물음이 된다. 끝을 보지 않는 판의 가장 오랜 꼴로 판관 앞 본보기 하나에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 맨얼굴로 구경꾼 줄을 이끌어, 끝을 보라는 함성을 웃음으로 돌린다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 사육제마다 가면 없는 놀이 결투판을 열고 우리 가게에 심판을 의뢰한다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 사육제 끝 판에서 가면이 벗겨진 뒤 고쳐 쓰지 않고 맨얼굴로 구경꾼에게 절한다 — `data/commissions/chains/carnival_3.tres` 해냄 한마디. 스치기만 해도 가면부터 고쳐 쓰던 버릇을 거스르는 단 한 번. 복선은 `data/commissions/chains/carnival_2.tres` "십 년을 내 뒷방에서 남의 가면에 색만 칠하던 도제"(가면은 그녀가 숨은 곳이 아니라 처음 맡은 자리였다)와 `data/commissions/variants/clara_mask.tres` "맨얼굴이 드러나면 구경꾼도 흩어질 거예요"(계단 구경꾼에 대한 클라라의 바람 — 맨얼굴은 그 판보다 앞선 끝 판에서 처음 나온다). 〔판〕
 - 칼과 사연: 가면 놀이(라일락빛). 같은 예비 · 같은 첫 칸에서 휩쓸기와 이어 베기가 갈리는 칼이 고르는 사람의 놀이이고, 버릇 "가면(머리)을 스치면 고쳐 쓰고 가운데를 위아래로 찌른다"는 얼굴이 드러날 뻔하면 그것부터 지키는 손이다. 1단은 첫 판 18일차부터이고, 단 다섯(2단부터 25 · 28 · 31 · 34일차)은 사육제 창 뒤에 선다. 〔판〕
-- 나오는 판: `data/commissions/chains/carnival_1.tres` · `data/commissions/chains/carnival_2.tres` · `data/commissions/chains/carnival_3.tres` · `data/commissions/chains/veteran_2.tres` · 되풀이 판 `data/commissions/variants/clara_mask.tres`(꼬리 자리는 079b) · ⑪은 087이 더함
+- 나오는 판: `data/commissions/chains/carnival_1.tres` · `data/commissions/chains/carnival_2.tres` · `data/commissions/chains/carnival_3.tres` · `data/commissions/chains/veteran_2.tres` · 되풀이 판 `data/commissions/variants/clara_mask.tres`(꼬리 6 · 7의 문 자리, 34일차부터 — 079b) · ⑪은 087이 더함
 
 ## boar
 - 이름: 멧돼지 — 상대 「멧돼지」(opponent_09) · 칸은 마테오와의 사이로 쓴다(2169)

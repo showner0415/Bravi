@@ -1,4 +1,4 @@
-# 인수인계 — 2026-12-06 메인 스토리 묶음 — 079(연계 ③ 사육제 · ④ 퇴역병) 끝 — 다음은 /clear 뒤 079b(클라라의 꼬리 자리) · 규칙 갈래 R05c 끝(공용에 듦, 판 R5c를 기다림)
+# 인수인계 — 2026-12-06 메인 스토리 묶음 — 079b(클라라 묶음의 문 자리) 끝 — 다음은 /clear 뒤 080(연계 ⑥ 밀수 레이스) · 규칙 갈래 R05c 끝(공용에 듦, 판 R5c를 기다림)
 
 이 파일은 새 세션이 읽고 이어 가기 위한 것이다. 사용자가 "계획 계속 진행해줘"라고 하면 이 파일의 "1. 바로 다음에 할 일"부터 시작한다. 이어 받은 세션은 일을 마칠 때마다 이 파일을 지금 상태로 고치거나, 더 필요 없으면 지운다.
 
@@ -13,7 +13,6 @@
 
 ### 메인 스토리 묶음(이 작업 트리 · `stage6-content`)
 
-**079(연계 ③ 사육제의 가면 · ④ 퇴역병 브루노)가 끝났다(2026-12-06 — 보고서 `docs/reports/079-carnival-and-veteran.md`, 결정 2255~2270, T428, 커밋 계획 `698b1d7` · C1a `6d7e801` · C1 `e043ec0` · C2 `4c67219` · C3 `d67f663` · C4). 다음은 /clear 뒤 079b(덧계획 — 클라라 묶음의 꼬리 자리, BACKLOG 079-2): 079는 `tail_7`의 milliner_hold를 문 `knot.carnival` 달린 `clara_mask` 묶음으로 바꾸려다 21일차가 T406 ⑤(기준 손님 5 > 목록 4) · T409 ⑥(앞 셋에 져 주기 — 차례를 바꾸면 07이 둘)에 걸려 떼었다(결정 2260). 문이 안 선 손에게도 클라라 자리가 차야 한다(후보: 사육제 전에는 milliner_hold, 뒤에는 가면 판 — 클라라가 서는 꼬리 3 · 6 · 7, T409 ① · T404와 맞춤). 남은 발판: 표 `NEW_FACES`(로산나의 문) · T409 ④ ⑤ · T426 ① (다) · T428 ②, `RECURRING_STEPS`의 클라라 `done_from_day`는 −1 그대로. 디자인 검토의 조건: 맨얼굴은 30일차 `carnival_3`에서 처음(클라라 판이 그보다 먼저 서지 않는다). 079b 뒤는 080(연계 ⑥ 밀수 레이스 — V0에서 반반 손의 5장 띠를 먼저 본다, BACKLOG 079-3: 지금 78일차로 띠 68~78의 끝). 지금 수: tests 328(A 84 · B 80 · C 82 · D 82 — 조각 목록 `%TEMP%\bravi-094\shardA~D.txt`) · UI 149(바탕 `%TEMP%\bravi-079\v3b\shots\ui` — worktree에서 찍음, 공용 나무에서 찍지 말 것) · 실제 일정 골든 넷 SAME · `OLD14` 골든 SAME. 걷기 바탕 `%TEMP%\bravi-079\v3\walk-heads.txt`. 판 S-O · S-N · S-L-1 · S-K-3 · S-M · S-L은 사용자의 손을 기다린다. worktree `C:\godot\bravi-076`(가지 `story-079` — 캐시가 데워져 있어 079b도 여기서) · `C:\godot\bravi-092` · `C:\godot\bravi-094`를 지우는 것은 사용자에게 묻는다.**
 
 > **규칙 갈래에게 — 2026-12-06: 079b(클라라 묶음의 문 자리)가 건드릴 공용 파일(계획 `docs/plans/079b-clara-tail-slot.md` v1 "규칙 갈래에 알릴 파일" 절이 원본)**: 테스트 `story_tables.gd`(`RECURRING_STEPS` 클라라 줄 · `PAIRED` 한 줄 · 새 `DOOR_SLOTS`) · `week2_frame_tests.gd`(`_folded_copies` · T409 ② · `_flag_sets` · `_flags_stand`) · `character_tests.gd`(T426 ⑧) · `second_opponent_tests.gd` · `sixth_opponent_tests.gd`(명단) · `counter_art_tests.gd` · `stage_tests.gd` · 실제 일정 골든 넷. 데이터 새 `variants/milliner_hold_pre_mask.tres`(milliner_hold의 사본 — **milliner_hold를 고치면 사본도 같은 값으로**) · `clara_mask*.tres` 셋(문 칸) · `data/days/tail_6` · `tail_7` · `day_21` · `day_27` · `day_34` · `day_41`. **상대 파일 · 판정 · 봇 코드 · `verify.ps1`은 0줄.** 결정 2271~2274. 같은 줄은 먼저 든 쪽 뒤에 붙인다.
 

@@ -16,6 +16,7 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+
 ### 메인 스토리 — 078b 끝, 다음은 079이던 문단(2026-12-06 → 079 끝으로 바뀜)
 **078b(로산나의 그림 — 제 몸, 빌린 몸 0)가 끝났다(2026-12-06 — 보고서 `docs/reports/078b-rosanna-art.md`, 결정 2134~2155, 커밋 계획 v3 `60b3a14` · C1 `d79ea76` · F1b 프롬프트 `86671e0` · C2 `0b3332b` · C3). 다음은 /clear 뒤 079(연계 ③ 사육제의 가면 · ④ 퇴역병 브루노 — 판 7, 3 · 5장 매듭 +1씩, 도시 소식 줄, 노트 피포 · 오타비아 · 로산나 · 브루노를 먼저; 로드맵 `docs/plans/091-long-run-roadmap.md` 406줄 · `074-story-expansion-roadmap.md` 375줄). 094가 079에 넘긴 것: `clara_mask`를 꼬리에 넣을 때 S0 바로 뒤에 `clara_mask_s1_kept` · `_s1_failed`, `RECURRING_STEPS`의 클라라 `done_from_day`를 그 날로(BACKLOG 094-3, T426 ⑤ (다)가 강제). 078b가 넘긴 것: 맨얼굴 머리는 그리지 않았다(BACKLOG 078b-4 — 글로만 쓰면 0장). 지금 수: tests 327(A 84 · B 80 · C 82 · D 81 — 조각 목록 `%TEMP%\bravi-094\shardA~D.txt`) · UI 149 · 이벤트 골든 44 · 골든 여덟 SAME. UI 바탕은 worktree에서 찍은 `%TEMP%\bravi-078b\v4\shots\ui`(공용 나무에서 찍지 말 것 — BACKLOG 094-4). 판 S-N · S-L-1 · S-K-3 · S-M · S-L은 사용자의 손을 기다린다. worktree `C:\godot\bravi-076`(가지 `story-078b`) · `C:\godot\bravi-092` · `C:\godot\bravi-094`를 지우는 것은 사용자에게 묻는다.**
 
