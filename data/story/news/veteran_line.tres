@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"veteran_line"
+text = "퇴역병 브루노가 야경대 줄에 섰다. 첫날 판은 어수선했지만 그는 끝까지 자리를 지켰다고 한다."
+after_chapter = &"scar"
+wait_days = 8
+needs_end = ""
+requires_flags = PackedStringArray("knot.veteran")
+excluded_flags = PackedStringArray("veteran_kept")

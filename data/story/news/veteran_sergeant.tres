@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"veteran_sergeant"
+text = "광장 조에 퇴역병이 섰다. 판이 서면 둘레에 줄을 치고, 제 칼집에는 손을 대지 않는다고 한다."
+after_chapter = &"scar"
+wait_days = 8
+needs_end = ""
+requires_flags = PackedStringArray("knot.veteran", "veteran_kept")
+excluded_flags = PackedStringArray()

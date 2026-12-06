@@ -439,7 +439,7 @@
   - S3 3막: (방향) 칙령의 날 구경꾼 줄에 공방 가면을 나눠 주며 끝을 보라는 함성을 놀이로 돌린다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 공방 간판에 로산나의 이름을 나란히 건다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 맨얼굴로 절하는 옛 도제 앞에서 "내가 졌네" — `data/commissions/chains/carnival_3.tres` 해냄 한마디. 복선은 `data/commissions/chains/carnival_2.tres`의 "십 년을 내 뒷방에서"(그는 늘 그녀를 뒤에 두었다). 〔판〕
-- 나오는 판: `data/commissions/chains/carnival_1.tres` · `data/commissions/chains/carnival_2.tres` · `data/commissions/chains/carnival_3.tres`
+- 나오는 판: `data/commissions/chains/carnival_1.tres` · `data/commissions/chains/carnival_2.tres` · `data/commissions/chains/carnival_3.tres` · 소식 `data/story/news/carnival_face.tres` · `data/story/news/carnival_mask.tres`
 
 ## ottavia
 - 이름: 오타비아 — 「야경대장 오타비아」 · 연계 의뢰인(④ 퇴역병 브루노)
@@ -453,7 +453,7 @@
   - S3 3막: (방향) 칙령의 날 판 둘레를 야경대로 두르고 판관의 칼이 떨어지는 것을 기록한다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 야경대 규정에 대리인 판의 둘레를 지킨다는 줄을 한 줄 더 쓴다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 규정의 사람이 "문서가 어찌 되든" 브루노를 광장 조에 세운다 — `data/commissions/chains/veteran_4.tres` 사연. 복선은 `data/commissions/chains/veteran_2.tres` "칼집에 손이 가면 시험은 끝이에요"(그녀가 본 것은 문서가 아니라 손이었다). 〔판〕
-- 나오는 판: `data/commissions/chains/veteran_2.tres` · `data/commissions/chains/veteran_4.tres`
+- 나오는 판: `data/commissions/chains/veteran_2.tres` · `data/commissions/chains/veteran_4.tres` · 소식 `data/story/news/veteran_sergeant.tres` · `data/story/news/veteran_line.tres`
 
 ## 예정 — 074 2012 · 2013의 새 얼굴(그 계획이 칸을 채운다)
 

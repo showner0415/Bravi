@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"carnival_mask"
+text = "공청 뒤로 광장의 다툼이 판으로 풀린다. 사육제가 끝났는데도 가면을 벗지 않은 결투사가 있다고 한다."
+after_chapter = &"ledger"
+wait_days = 6
+needs_end = ""
+requires_flags = PackedStringArray("knot.carnival")
+excluded_flags = PackedStringArray("carnival_kept")

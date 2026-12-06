@@ -1753,10 +1753,11 @@ func _title_ch2() -> String:
 
 const CH3_ID := "ledger"
 const CH3_FIRST_DAY := 33
-## 2장이 20일차에 해냄으로 끝났고 그때 해낸 수가 38 — 3장은 그 뒤의 해낸 수부터 센다(3장 문 min_done 24 · 염색장 매듭).
+## 2장이 20일차에 해냄으로 끝났고 그때 해낸 수가 38 — 3장은 그 뒤의 해낸 수부터 센다(3장 문 min_done 24 · 매듭 2: 염색장 · 사육제).
 const CH2_DONE_AT := CH2_OPEN_DONE + 1
 const CH3_OPEN_DONE := CH2_DONE_AT + 24
 const KNOT_DYERS := "knot.dyers"
+const KNOT_CARNIVAL := "knot.carnival"
 
 
 func _ch3_tale(tale_id: StringName) -> TaleData:
@@ -1768,7 +1769,7 @@ func _ch3_tale(tale_id: StringName) -> TaleData:
 
 
 func _ch3_prior_flags() -> Array:
-	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT), KNOT_DYERS, STORY_SEEN]
+	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT), KNOT_DYERS, KNOT_CARNIVAL, STORY_SEEN]
 
 
 ## 3장의 첫날(33일차) 아침: 문이 열렸고(bent면 oath_bent 표시와 bent 갈래) 2장 뒤 해낸 수가 24.
@@ -1869,16 +1870,17 @@ func _title_ch3() -> String:
 
 const CH4_ID := "scar"
 const CH4_FIRST_DAY := 46
-## 3장이 33일차에 끝났고 그때 해낸 수가 63 — 4장은 그 뒤의 해낸 수부터 센다(4장 문 min_done 24 · 매듭 2).
+## 3장이 33일차에 끝났고 그때 해낸 수가 63 — 4장은 그 뒤의 해낸 수부터 센다(4장 문 min_done 24 · 매듭 3).
 const CH3_DONE_AT := CH3_OPEN_DONE + 1
 const CH4_OPEN_DONE := CH3_DONE_AT + 24
 const KNOTS_CH4: Array[String] = ["knot.dojo", "knot.fathers_sword"]
+const KNOT_VETERAN := "knot.veteran"
 
 
 ## 3장의 끝이 kept면 page 갈래, failed면 base 갈래의 앞 장 표시.
 func _ch4_prior_flags(ledger_end := "kept") -> Array:
 	return [StoryLine.done_flag("sheath", 5, "kept", CH1_DONE_AT), StoryLine.done_flag(CH2_ID, CH2_FIRST_DAY, "kept", CH2_DONE_AT),
-			StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, ledger_end, CH3_DONE_AT), KNOT_DYERS, KNOTS_CH4[0], KNOTS_CH4[1], STORY_SEEN]
+			StoryLine.done_flag(CH3_ID, CH3_FIRST_DAY, ledger_end, CH3_DONE_AT), KNOT_DYERS, KNOT_CARNIVAL, KNOTS_CH4[0], KNOTS_CH4[1], STORY_SEEN]
 
 
 ## 4장의 첫날(46일차) 아침: 문이 열렸고 3장 뒤 해낸 수가 24.
@@ -2034,6 +2036,7 @@ func _ch5_day(day_number: int, flags_value: Array, score := -1) -> DayState:
 ## 4장이 scar_end로 끝난 앞 장 표시(kept면 letgo 갈래, failed면 base 갈래).
 func _ch5_prior_flags(scar_end := "kept") -> Array:
 	var flags_list: Array = _ch4_prior_flags()
+	flags_list.append(KNOT_VETERAN)
 	flags_list.append(StoryLine.done_flag(CH4_ID, CH4_FIRST_DAY, scar_end, CH4_DONE_AT))
 	return flags_list
 
