@@ -6,7 +6,7 @@
 <title>상대 열둘째 페루초</title>
 <style>
 /* 계획 082b 결정 2341~2346: 078b-eleventh-opponent.html에서 틀(선·칠의 규칙, 파츠 단위, 무대, 해시로 한 장만 굽기)을 옮기고 페루초의 파츠를 새로 그렸다(078b는 고치지 않는다).
-   스케치(생성 0장): 날개 달린 기둥(엉덩이까지의 곧은 가운 + 어깨 끝에서 곧게 늘어진 겉소매 둘), 기운 납작한 학생 모자, 회색 양말의 모은 두 다리.
+   스케치 v2(생성 0장 — 사용자 반대 2026-12-06): 앞이 열린 채 어깨에 걸친 가운(G — 양옆의 앞자락 + 어깨 끝에서 늘어진 빈 겉소매) 안의 황토 윗옷(O — 정면 절반 넘게, 칼 팔의 소매와 같은 색), 기운 납작한 학생 모자, 회색 양말의 모은 두 다리.
    인자: ?hat=1(의뢰의 모자) · ?pose=big|hit · ?sil=1 · ?face=oops|dizzy · ?lean=<몸통만 기울인 각, 다리는 그대로> · ?cap=0(학생 모자를 뺀 머리 — 머리털 꼭대기를 재려고만) · ?color=alt(G′ · K′) */
 :root {
   --ink: #3B2A1E; --ink-soft: #6B5440; --ink-soft-sh: #5F4B3A;
@@ -21,10 +21,10 @@
   --c-collar: #E9D8B4; --c-boot: #3B2A1E;
   --in-bg: #D8D8D8;
 }
-/* 페루초의 색(결정 2344): 가운 · 겉소매 G, 양말 K, 칼 든 팔의 안소매 O, 학생 모자 · 의뢰의 모자 --ink-soft, 접은 흰 깃, 책 표지 벽돌빛, 놋쇠 핀, 허리띠 · 머리털 · 신은 선 색 */
-.who-ferr { --fe-g: #7C6B60; --fe-g-sh: #66574E; --fe-k: #8E9AA8; --fe-k-sh: #76818E; --fe-o: #C2A06A; --fe-o-sh: #A6875A; --fe-cap: #6B5440; --fe-cap-sh: #5F4B3A;
+/* 페루초의 색(결정 2344 v2): 걸친 가운 · 빈 겉소매 G, 양말 K, 윗옷 · 칼 든 팔의 소매 O(--fe-o = --fe-shirt), 학생 모자 · 의뢰의 모자 --ink-soft, 접은 흰 깃, 책 표지 벽돌빛, 놋쇠 핀, 허리띠 · 머리털 · 신은 선 색 */
+.who-ferr { --fe-g: #7C6B60; --fe-g-sh: #66574E; --fe-k: #8E9AA8; --fe-k-sh: #76818E; --fe-o: #BFA275; --fe-o-sh: #A3895F; --fe-cap: #6B5440; --fe-cap-sh: #5F4B3A;
   --fe-collar: #F0ECE2; --fe-collar-sh: #D8D2C4; --fe-book: #A5533F; --fe-book-sh: #84422F; --fe-brass: #B08D45; }
-.who-ferr.alt { --fe-g: #716A68; --fe-g-sh: #5D5755; --fe-k: #9AA6B4; --fe-k-sh: #7F8A98; }
+.who-ferr.alt { --fe-o: #B8A07E; --fe-o-sh: #9C8768; --fe-g: #716A68; --fe-g-sh: #5D5755; --fe-k: #9AA6B4; --fe-k-sh: #7F8A98; }
 .line > .brass { stroke: var(--fe-brass); stroke-width: 2.2; }
 .fill > * { fill: var(--base); stroke: none; }
 .line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
@@ -193,23 +193,24 @@ const FE_P = {
     return layer(f(back, "--fe-k") + sh("sh", "M19,-16 L26,-16 L23,197 L18,197 Z", "--fe-k-sh") + f(shoeB, "--c-boot") + f(front, "--fe-k") + sh("sh", "M2,-16 L9,-16 L7,197 L2,197 Z", "--fe-k-sh") + f(shoeF, "--c-boot"),
       l(back) + l(shoeB) + l(front) + l(shoeF));
   },
-  // 몸통 파츠: 엉덩이까지의 곧은 가운 · 허리띠 · 접은 흰 깃 · 사슬에 매단 작은 책 · 어깨 끝에서 곧게 늘어진 겉소매 둘이 한 조각. 겉소매는 가운 뒤에 그려지고 허리에서 가운과 틈이 벌어진다.
+  // 몸통 파츠(v2): 안의 황토 윗옷 O(깃 · 허리띠 · 책이 그 위) + 앞이 열린 채 어깨에 걸친 가운 G의 옆 판 둘(앞자락 + 빈 겉소매, 접힘 선 하나)이 한 조각. 윗옷이 정면 가운데 절반 넘게 보인다.
   Torso: () => {
     const neck = "M-9,-210 L9,-210 L9,-194 L-9,-194 Z";
-    const slv = s => `M${54 * s},-186 Q${54 * s},-194 ${62 * s},-194 L${80 * s},-194 Q${88 * s},-194 ${88 * s},-186 L${88 * s},30.4 L${54 * s},30.4 Z`;
-    const slvSh = s => s > 0 ? "M80,-194 Q88,-194 88,-186 L88,30.4 L80,30.4 Z" : "M-80,-194 L-80,30.4 L-88,30.4 L-88,-186 Q-88,-194 -80,-194 Z";
-    const coat = "M-12,-201 L12,-201 L49,-195 Q57,-192 57,-184 L47,-150 L40,-46 L46,32.4 L-46,32.4 L-40,-46 L-47,-150 L-57,-184 Q-57,-192 -49,-195 Z";
-    const coatSh = "M49,-195 Q57,-192 57,-184 L47,-150 L40,-46 L46,32.4 L38,32.4 L33,-46 L40,-150 L44,-194 Z";
-    const belt = "M-40.5,-49 L40.5,-49 L40.5,-41 L-40.5,-41 Z";
+    const shirt = "M-12,-201 L12,-201 L58,-191 Q62,-189 62,-183 L62,32.4 L-62,32.4 L-62,-183 Q-62,-189 -58,-191 Z";
+    const shirtSh = "M44,-176 L62,-176 L62,32.4 L44,32.4 Z";
+    const PIN = 54, FOLD = 70, OUT = 88;
+    const side = s => `M${40 * s},-200 L${80 * s},-195 Q${OUT * s},-195 ${OUT * s},-187 L${OUT * s},30.4 L${FOLD * s},30.4 L${FOLD * s},32.4 L${PIN * s},32.4 L${PIN * s},-164 Z`;
+    const sideSh = s => s > 0 ? `M80,-195 Q88,-195 88,-187 L88,30.4 L80,30.4 Z` : `M-80,-195 L-80,30.4 L-88,30.4 L-88,-187 Q-88,-195 -80,-195 Z`;
+    const fold = s => `M${FOLD * s},-190 L${FOLD * s},30.4`;
+    const belt = "M-57,-49 L57,-49 L57,-41 L-57,-41 Z";
     const colL = "M-17,-205 L-3,-186 L-19,-190 Z", colR = "M17,-205 L3,-186 L19,-190 Z";
     const book = "M16,-10 L38,-10 L38,15 L16,15 Z", pages = "M17,10 L38,10 L38,15 L17,15 Z", spine = "M20,-10 L20,10";
     return ""
-      + layer(f(slv(-1), "--fe-g") + f(slv(1), "--fe-g") + sh("sh", slvSh(-1), "--fe-g-sh") + sh("sh", slvSh(1), "--fe-g-sh"), l(slv(-1)) + l(slv(1)))
-      + layer(f(neck, "--c-skin") + f(coat, "--fe-g") + sh("sh", coatSh, "--fe-g-sh") + f(belt, "--c-hair") + f(colL, "--fe-collar") + f(colR, "--fe-collar") + sh("sh", "M3,-186 L17,-205 L19,-190 Z", "--fe-collar-sh"),
-        l(neck) + l(coat) + l(belt) + l(colL, "thin") + l(colR, "thin"))
-      + layer(f(book, "--fe-book") + f(pages, "--c-collar") + sh("sh", "M33,-10 L38,-10 L38,10 L33,10 Z", "--fe-book-sh"), l("M26,-41 L26,-30 M26,-30 L28,-24 M28,-24 L26,-17 M26,-17 L27,-10", "thin") + l(book) + l("M17,10 L38,10", "thin") + l(spine, "thin"));
-  },
-  Head: fc => layer(f(FE_EAR_L, "--c-skin") + f(FE_EAR_R, "--c-skin"), l(FE_EAR_L) + l(FE_EAR_R))
+      + layer(f(neck, "--c-skin") + f(shirt, "--fe-o") + sh("sh", shirtSh, "--fe-o-sh") + f(belt, "--c-hair"), l(neck) + l(shirt) + l(belt))
+      + layer(f(book, "--fe-book") + f(pages, "--c-collar") + sh("sh", "M33,-10 L38,-10 L38,10 L33,10 Z", "--fe-book-sh"), l("M26,-41 L26,-30 M26,-30 L28,-24 M28,-24 L26,-17 M26,-17 L27,-10", "thin") + l(book) + l("M17,10 L38,10", "thin") + l(spine, "thin"))
+      + layer(f(colL, "--fe-collar") + f(colR, "--fe-collar") + sh("sh", "M3,-186 L17,-205 L19,-190 Z", "--fe-collar-sh"), l(colL, "thin") + l(colR, "thin"))
+      + layer(f(side(-1), "--fe-g") + f(side(1), "--fe-g") + sh("sh", sideSh(-1), "--fe-g-sh") + sh("sh", sideSh(1), "--fe-g-sh"), l(side(-1)) + l(side(1)) + l(fold(-1), "thin") + l(fold(1), "thin"));
+  },  Head: fc => layer(f(FE_EAR_L, "--c-skin") + f(FE_EAR_R, "--c-skin"), l(FE_EAR_L) + l(FE_EAR_R))
     + layer(f(FE_FACE, "--c-skin") + sh("sh", FE_FACE_SH, "--c-skin-sh") + f(FE_NOSE, "--c-skin-sh"), l(FE_FACE))
     + layer(f(FE_HAIR, "--c-hair"), l(FE_HAIR))
     + (NOCAP ? "" : capLayer(CAP.rx, CAP.ry, CAP.tilt, CAP.cx, CAP.cy, CAPDBG))
@@ -218,7 +219,7 @@ const FE_P = {
   Hat: () => capLayer(52, 17, 9, 4, 0, false) + layer(`<circle cx="-22" cy="3" r="4.4" style="--base: var(--fe-brass)"/>`, `<circle class="thin" cx="-22" cy="3" r="4.4"/>`),
   // 깃털: 따로 그린 양피지 깃털 하나(핀 곁에서 옆으로 눕는다)
   Feather: () => layer(f("M-14,2 Q16,-14 56,-14 Q30,6 -12,10 Z", "--c-feather") + sh("sh", "M-12,10 Q30,6 56,-14 Q36,-4 -10,6 Z", "--c-skin-sh").replace("var(--c-skin-sh)", "var(--parch-2)"), l("M-14,2 Q16,-14 56,-14 Q30,6 -12,10 Z") + l("M-8,5 Q20,-6 50,-13", "thin")),
-  // 칼 든 팔: 어깨에서 손목까지 좁은 황토 안소매 O(다른 색 커프 없음), 맨손 주먹
+  // 칼 든 팔: 어깨에서 손목까지 윗옷과 같은 좁은 황토 소매 O(다른 색 커프 없음), 맨손 주먹
   Arm: () => {
     const all = `M${-FE.s},2 Q${-FE.s},-10 0,-10 Q${FE.s},-10 ${FE.s},2 L${FE.s - 1},${FE.arm} L${1 - FE.s},${FE.arm} Z`;
     return layer(f(all, "--fe-o") + sh("sh", `M3,-9.6 Q${FE.s},-8 ${FE.s},2 L${FE.s - 1},${FE.arm} L3,${FE.arm} Z`, "--fe-o-sh"), l(all));
