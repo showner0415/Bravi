@@ -39,7 +39,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T423", "name": "인물 노트의 꼴(2192): 머리 = id · 칸 일곱(상대 여덟) · S0~S4 · 보임 표시 · 나오는 판의 경로", "fn": t423_notes},
 		{"id": "T424", "name": "판의 셈(2194, INFO): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
 		{"id": "T425", "name": "플래그 고아 0(2192): 궤적의 백틱 플래그가 데이터에 있고 story.open · story.done은 안 쓴다", "fn": t425_flags},
-		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한, 어김 다섯", "fn": t426_recurring},
+		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271), 어김 일곱", "fn": t426_recurring},
 		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
 	]
 
@@ -835,6 +835,47 @@ func flag_sources(all: Array, step: Dictionary) -> Array[Commission]:
 	return out
 
 
+## ⑧ (가) (나): 문 자리의 before는 same_as와 같은 판이고 excluded_flags에 문 하나뿐, 문 없이는 before만 · 문이 있으면 S0만 선다.
+func door_problems(before: Commission, same_as: Commission, base: Commission, gate: String, label: String) -> Array[String]:
+	var out: Array[String] = []
+	out.append_array(same_problems(same_as, before, true, label))
+	var texts: Array = [["dialogue", same_as.dialogue, before.dialogue], ["success_line", same_as.success_line, before.success_line],
+		["partial_line", same_as.partial_line, before.partial_line], ["fail_line", same_as.fail_line, before.fail_line],
+		["decline_line", same_as.decline_line, before.decline_line], ["haggle_agree_line", same_as.haggle_agree_line, before.haggle_agree_line],
+		["haggle_refuse_line", same_as.haggle_refuse_line, before.haggle_refuse_line]]
+	for row: Array in texts:
+		if row[1] != row[2]:
+			out.append("[⑧ 가] %s: %s가 %s와 다르다" % [label, row[0], same_as.resource_path.get_file()])
+	if before.excluded_flags != PackedStringArray([gate]) or not before.requires_flags.is_empty():
+		out.append("[⑧ 가] %s: excluded_flags가 [%s] 하나가 아니거나 requires_flags가 있다" % [label, gate])
+	if not base.requires_flags.has(gate):
+		out.append("[⑧ 나] %s: S0의 requires_flags에 %s가 없다" % [label, gate])
+	var bare := PackedStringArray()
+	var gated := PackedStringArray([gate])
+	if not before.allowed_by(bare) or base.allowed_by(bare):
+		out.append("[⑧ 나] %s: 문이 없는 손에게 before만 서지 않는다" % label)
+	if before.allowed_by(gated) or not base.allowed_by(gated):
+		out.append("[⑧ 나] %s: 문이 있는 손에게 S0만 서지 않는다" % label)
+	return out
+
+
+## ⑧ (다): S0이 있는 목록에서는 before 바로 뒤, before가 있는 꼬리 판 · done_from_day 이상의 머리 날에는 S0이 바로 뒤.
+func door_placement_problems(lists: Array, before: Commission, base: Commission, done_from_day: int) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Dictionary in lists:
+		var cs: Array = entry["commissions"]
+		var day := int(entry["day"])
+		var at_before := cs.find(before)
+		var at_base := cs.find(base)
+		var where := String(entry["name"])
+		if at_base >= 0 and (at_before < 0 or at_base != at_before + 1):
+			out.append("[⑧ 다] %s: S0이 before 바로 뒤에 있지 않다" % where)
+		var must := at_before >= 0 and (day < 0 or (done_from_day >= 0 and day >= done_from_day))
+		if must and at_base != at_before + 1:
+			out.append("[⑧ 다] %s: before 뒤에 S0이 바로 없다" % where)
+	return out
+
+
 func _day_lists() -> Array:
 	var out: Array = []
 	for file in DirAccess.get_files_at(DAY_DIR):
@@ -939,6 +980,34 @@ func t426_recurring() -> String:
 	_expect(errs, _has(line_problems(long_copy, "표본"), "[⑦]"), "[어김 ⑦] 상한보다 한 글자 긴 partial_line을 못 잡는다")
 	var early_head: Array = [{"name": "이른 머리 표본", "day": from_day - 1, "commissions": [s_base]}]
 	_expect(errs, placement_problems(early_head, s_base, s_kept, s_failed, from_day).is_empty(), "[범위 밖] done_from_day 전의 머리 날에 S0만 있는 목록이 잡힌다")
+	# ⑧ 문 자리(결정 2271).
+	var door_sample: Array = []
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		var before := load(String(slot["before"])) as Commission
+		var same_as := load(String(slot["same_as"])) as Commission
+		var door_base := load(String(slot["step_base"])) as Commission
+		var slot_label := String(slot["before"]).get_file()
+		if before == null or same_as == null or door_base == null:
+			errs.append("[⑧] %s 문 자리의 파일을 못 읽었다" % slot_label)
+			continue
+		errs.append_array(door_problems(before, same_as, door_base, String(slot["gate"]), slot_label))
+		var slot_from := -1
+		for step: Dictionary in Tables.RECURRING_STEPS:
+			if String(step["base"]) == String(slot["step_base"]):
+				slot_from = int(step["done_from_day"])
+		errs.append_array(door_placement_problems(lists, before, door_base, slot_from))
+		if door_sample.is_empty():
+			door_sample = [before, door_base, slot_from]
+	if door_sample.is_empty():
+		errs.append("[⑧ 표본] 문 자리 표가 비었다")
+		return _ok(errs)
+	var d_before: Commission = door_sample[0]
+	var d_base: Commission = door_sample[1]
+	var d_from := int(door_sample[2])
+	var swapped: Array = [{"name": "차례 표본", "day": -1, "commissions": [d_base, d_before]}]
+	_expect(errs, _has(door_placement_problems(swapped, d_before, d_base, d_from), "[⑧ 다]"), "[어김 ⑧ 다] S0이 before 앞에 있는 목록을 못 잡는다")
+	var lone_tail: Array = [{"name": "꼬리 표본", "day": -1, "commissions": [d_before]}]
+	_expect(errs, _has(door_placement_problems(lone_tail, d_before, d_base, d_from), "[⑧ 다]"), "[어김 ⑧ 다] before만 있는 꼬리 판을 못 잡는다")
 	return _ok(errs)
 
 

@@ -704,6 +704,8 @@ func _flag_sets(day: int = -1) -> Array:
 		# S0의 문(NEW_FACES의 gate, 결정 2267)이 선 줄: 문은 묶음 바깥의 조건이라 그 묶음이 서는 날부터 더한다.
 		var door: Array = _step_door(step)
 		if not door.is_empty():
+			all.append(base[5] + door)
+			all.append(base[6] + door)
 			all.append(base[5] + door + done)
 			all.append(base[6] + door + done)
 			all.append(base[5] + door + kept)
@@ -750,11 +752,23 @@ func _step_stands(step: Dictionary, day: int) -> bool:
 	return from_day >= 0 and day >= from_day
 
 
-## 플래그 갈래가 그 날에 설 수 있는가: 되풀이 사본 묶음의 표시를 가진 갈래는 그 묶음이 서는 날부터만.
+## 문 표시가 처음 설 수 있는 날: 실제 일정에서 그 표시를 남기는 이야기의 from_day + 1(없으면 서지 않음 — 결정 2273).
+func _door_day(flag: String) -> int:
+	var found := 9999
+	for tale in _real_schedule().tales:
+		if tale != null and tale.commission != null and tale.commission.sets_flags.has(flag):
+			found = mini(found, tale.from_day + 1)
+	return found
+
+
+## 플래그 갈래가 그 날에 설 수 있는가: 되풀이 사본 묶음의 표시를 가진 갈래는 그 묶음이 서는 날부터, 문 표시는 문이 서는 날부터만.
 func _flags_stand(flags: Array, day: int) -> bool:
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		if (flags.has(String(step["done_flag"])) or flags.has(String(step["kept_flag"]))) and not _step_stands(step, day):
 			return false
+		for flag in _step_door(step):
+			if flags.has(flag) and day < _door_day(String(flag)):
+				return false
 	return true
 
 
@@ -1439,7 +1453,7 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 	for stem in RECURRING_WIDE:
 		var count := 0
 		for tail in tails:
-			if _stems(tail).has(stem):
+			if _wide_stems(tail).has(stem):
 				count += 1
 		_expect(errs, count >= 2, "[T409 ②] %s가 꼬리 판 %d에만 선다 (기대 둘 이상)" % [stem, count])
 	for n in range(15, 99):
@@ -1504,12 +1518,29 @@ func _step_start(c: Commission) -> int:
 	return 15 if step.is_empty() else maxi(15, int(step["done_from_day"]))
 
 
+## 꼬리 판의 이름들 — 문 자리의 before는 같은 판의 same_as 이름으로 센다(결정 2273).
+func _wide_stems(data: DayData) -> PackedStringArray:
+	var out := PackedStringArray()
+	for stem in _stems(data):
+		var mapped := String(stem)
+		for slot: Dictionary in Tables.DOOR_SLOTS:
+			if String(slot["before"]).get_file().get_basename() == mapped:
+				mapped = String(slot["same_as"]).get_file().get_basename()
+		out.append(mapped)
+	return out
+
+
 ## 되풀이 사본(kept · failed)을 뺀 목록 — 사본은 제 S0의 자리를 잇는다(결정 2242).
 func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 	var copies := {}
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		copies[String(step["kept"])] = true
 		copies[String(step["failed"])] = true
+	# 문 자리(결정 2271): before가 같은 목록에 있으면 S0은 그 자리를 잇는 것이라 접는다.
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		for c in list:
+			if c.resource_path == String(slot["before"]):
+				copies[String(slot["step_base"])] = true
 	var out: Array[Commission] = []
 	for c in list:
 		if not copies.has(c.resource_path):
@@ -1532,7 +1563,7 @@ func t409_tail_breadth() -> String:
 	for stem in RECURRING_WIDE:
 		var count := 0
 		for tail in tails:
-			if _stems(tail).has(stem):
+			if _wide_stems(tail).has(stem):
 				count += 1
 		stands[stem] = count
 	print("  INFO T409 새 판이 선 꼬리 판 수 %s · 15~98일차 앞 셋의 상대별 수 %s" % [str(stands), str(faces)])

@@ -27,7 +27,7 @@ const ASSIGNED := {
 	"sheath_adele.tres": "court.tres", "hearing_anselmo.tres": "piazza.tres", "market_silvio.tres": "alley.tres",
 	"ledger_serafina.tres": "alley.tres", "amends_leandro.tres": "piazza.tres",
 	"draper_apron.tres": "piazza.tres", "bet_head.tres": "piazza.tres", "dance_shove.tres": "court.tres",
-	"sister_hat.tres": "alley.tres", "milliner_hold.tres": "alley.tres", "usurer_hand.tres": "court.tres",
+	"sister_hat.tres": "alley.tres", "milliner_hold.tres": "alley.tres", "milliner_hold_pre_mask.tres": "alley.tres","usurer_hand.tres": "court.tres",
 	"scar_nino.tres": "alley.tres", "guild_matteo.tres": "piazza.tres",
 	"edict_anselmo.tres": "piazza.tres",
 	"draper_silk.tres": "piazza.tres", "guild_hat.tres": "court.tres", "count_toll.tres": "alley.tres", "hive_pipe.tres": "court.tres", "dance_booth.tres": "piazza.tres", "saffron_hand.tres": "piazza.tres", "easter_feud.tres": "alley.tres",

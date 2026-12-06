@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/commissions/chains/dojo_2.tres" id="3_dojo_2"]
 [ext_resource type="Resource" path="res://data/commissions/variants/bet_head.tres" id="4_bet_head"]
 [ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="5_first_blood_usurer"]
-[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold.tres" id="6_milliner_hold"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="6_milliner_hold"]
 [ext_resource type="Resource" path="res://data/commissions/throw_match.tres" id="7_throw_match"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron.tres" id="8_draper_apron"]
 

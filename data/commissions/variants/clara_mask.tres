@@ -35,4 +35,5 @@ partial_line = "가면 말고 딴 데도 베었다고들 해요. 구경꾼이 �
 
 sets_flags = PackedStringArray("clara_mask_done")
 success_flags = PackedStringArray("clara_mask_kept")
+requires_flags = PackedStringArray("knot.carnival")
 excluded_flags = PackedStringArray("clara_mask_done")

@@ -7,7 +7,7 @@
 [ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="5_first_blood"]
 [ext_resource type="Resource" path="res://data/commissions/variants/sister_hat.tres" id="6_sister_hat"]
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="7_throw_bet"]
-[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold.tres" id="8_milliner_hold"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="8_milliner_hold"]
 
 [resource]
 script = ExtResource("1_day")

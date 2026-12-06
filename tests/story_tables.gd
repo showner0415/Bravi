@@ -18,10 +18,15 @@ const CROSSOVER := {
 	"amends_leandro": {"who": ["opponent_07.tres"], "decision": 2089},
 	"veteran_1": {"who": ["opponent_07.tres"], "decision": 2266},
 	"veteran_4": {"who": ["opponent_07.tres"], "decision": 2266},
+	"carnival_1": {"who": ["opponent_11.tres"], "decision": 2275},
+	"carnival_2": {"who": ["opponent_11.tres"], "decision": 2275},
+	"carnival_3": {"who": ["opponent_11.tres"], "decision": 2275},
+	"veteran_2": {"who": ["opponent_11.tres"], "decision": 2275},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
-	[["carnival_3.tres", "clara_mask.tres"], 2266], [["fathers_sword_2.tres", "veteran_1.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266]]
+	[["carnival_3.tres", "clara_mask.tres"], 2266], [["fathers_sword_2.tres", "veteran_1.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266],
+	[["milliner_hold.tres", "milliner_hold_pre_mask.tres"], 2273]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
 const CHARACTERS := {
@@ -53,13 +58,19 @@ const RECURRING_STEPS := [
 	{"base": "res://data/commissions/variants/sister_hat.tres", "kept": "res://data/commissions/variants/sister_hat_s1_kept.tres", "failed": "res://data/commissions/variants/sister_hat_s1_failed.tres",
 		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 37, "decision": 2243},
 	{"base": "res://data/commissions/variants/clara_mask.tres", "kept": "res://data/commissions/variants/clara_mask_s1_kept.tres", "failed": "res://data/commissions/variants/clara_mask_s1_failed.tres",
-		"done_flag": "clara_mask_done", "kept_flag": "clara_mask_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": -1, "decision": 2244},  # 079b로 넘김 — 꼬리 자리는 덧계획(BACKLOG 094-3)
+		"done_flag": "clara_mask_done", "kept_flag": "clara_mask_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 34, "decision": 2244},  # 079b 2271 — 꼬리 6 · 7의 문 자리
 ]
 
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.
 const NEW_FACES := {
 	"opponent_11": {"first_tale": "carnival_1", "gate": "knot.carnival", "decision": 2260},
 }
+
+## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐.
+const DOOR_SLOTS := [
+	{"before": "res://data/commissions/variants/milliner_hold_pre_mask.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
+		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271},
+]
 
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
 const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}}
