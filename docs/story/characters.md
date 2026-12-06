@@ -35,7 +35,8 @@
 - 인물(묶음 ㄴ): lorenzo · agostino · cornelia · rosanna · boar · tomaso · nella · raffaele · cecilia
 - 인물(묶음 ㄷ): serafina · bastiano · adele · anselmo · nino · matteo · leandro · silvio
 - 인물(묶음 ㅁ): pippo · ottavia
-- 예정 머리: ferruccio · sandro · marzia · lucia · giovanna · ugo · benedetto · taddeo
+- 인물(묶음 ㅂ): ferruccio
+- 예정 머리: sandro · marzia · lucia · giovanna · ugo · benedetto · taddeo
 - 다음 묶음은 제 id를 여기 더하고, 노트를 "예정" 머리 앞에 넣는다.
 
 ## bartolo
@@ -146,13 +147,13 @@
 - 속의 필요: 다음 장날에도 같은 사람들과 장사하는 것. 얼굴을 두라는 까닭이 늘 "다음 장날에도 마주쳐야 하니"다. 〔판〕
 - 장점이 곧 약점: 바른 셈. "셈이 맞지 않소"의 엄격함이 장터의 믿음을 사고, 같은 엄격함이 흠 하나에도 값을 깎아 칼잡이와 이웃을 멀게 한다. 〔비침〕
 - 바뀜의 궤적:
-  - S0 1막: 첫날의 `data/commissions/first_blood.tres`(바르톨로), 꼬리의 `data/commissions/variants/draper_apron.tres`(굴리엘모), 이야기 `data/commissions/variants/draper_silk.tres`(베아트리체). 남기는 플래그가 없어 해냄 · 못 해냄 · 거절이 다음 판을 가르지 않는다. 〔판〕
+  - S0 1막: 첫날의 `data/commissions/first_blood.tres`(바르톨로), 꼬리의 `data/commissions/variants/draper_apron.tres`(굴리엘모), 이야기 `data/commissions/variants/draper_silk.tres`(베아트리체). 남기는 플래그가 없어 해냄 · 못 해냄 · 거절이 다음 판을 가르지 않는다. 되풀이 판 `data/commissions/variants/draper_gown.tres`(페루초 — 지금은 연습 화면에만, 꼬리는 083 뒤). 〔판〕
   - S1 막간: 갈림은 draper_silk의 해냄 플래그(096이 더함). 해냄이면 장부를 접는 대신 베아트리체에게 외상을 다시 터 주는 사람으로, 못 해냄 · 거절이면 거절 줄대로 "외상 장부는 접어 두고" 현금만 받는 사람으로 사본이 갈린다. 〔노트만 → 096〕
   - S2 2막: (방향) 칙령이 장터의 다툼을 법정으로 보내려 하자, 다음 장날의 셈을 아는 그가 칼 없는 셈의 증인이 된다. 〔노트만 → 097〕
   - S3 3막: (방향) 흠 하나에 값을 깎던 그가 기록되는 판에서 처음으로 반쯤 해낸 판을 제값으로 치른다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 장터에서 바르톨로와 다시 마주쳐 첫날의 셈을 웃으며 닫는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 첫날의 원수 바르톨로가 아버지 칼을 찾은 뒤, 그 칼에 맬 새 칼띠 감을 외상으로 대 준다. `chain.fathers_sword.3`이 있는 손(칼을 되찾은 손)에서만 서고 sister_sword의 결과는 묻지 않는다 — 없는 손에서는 S1 사본만 돈다. 복선은 `data/commissions/first_blood.tres` "다음 장날에도 마주쳐야 하니"(그는 원수도 다음 장날의 손님으로 본다). 〔노트만 → 096〕
-- 나오는 판: `data/commissions/first_blood.tres` · `data/commissions/variants/draper_apron.tres` · `data/commissions/variants/draper_silk.tres`
+- 나오는 판: `data/commissions/first_blood.tres` · `data/commissions/variants/draper_apron.tres` · `data/commissions/variants/draper_silk.tres` · `data/commissions/variants/draper_gown.tres`
 
 ## orsola
 - 이름: 오르솔라 — 「무용 교사 오르솔라」 · 되풀이 의뢰인
@@ -455,11 +456,22 @@
 - 한 번의 놀라움: 규정의 사람이 "문서가 어찌 되든" 브루노를 광장 조에 세운다 — `data/commissions/chains/veteran_4.tres` 사연. 복선은 `data/commissions/chains/veteran_2.tres` "칼집에 손이 가면 시험은 끝이에요"(그녀가 본 것은 문서가 아니라 손이었다). 〔판〕
 - 나오는 판: `data/commissions/chains/veteran_2.tres` · `data/commissions/chains/veteran_4.tres` · 소식 `data/story/news/veteran_sergeant.tres` · `data/story/news/veteran_line.tres`
 
-## 예정 — 074 2012 · 2013의 새 얼굴(그 계획이 칸을 채운다)
-
 ## ferruccio
-- 이름: 페루초 — 대학의 학생 검객 · 상대(074 2012 N2) · 예정
-- 예정: 082
+- 이름: 페루초 — 상대 「페루초」(opponent_12) · 대학의 학생 검객(연계 ⑧ · ⑦ · ⑫의 상대, ⑧의 한 판은 의뢰인)
+- 겉의 바람: 교본대로 이기는 것. 학칙과 검술 교본에 적힌 대로 하면 늘 옳다는 것을 장터 앞에서 보이려 하고, 외상도 학칙대로 학위 받는 날에 갚겠다고 한다(`data/commissions/variants/draper_gown.tres`). 〔판〕
+- 속의 필요: 책 밖에서도 설 자리가 있다는 것. 방앗간 집 장학생이라 교본은 그가 가진 유일한 자격이고, 한 번 틀리면 대학에서 밀려난다고 믿는다. ⑧에서 학생들의 칼로 나서는 까닭이 그것이다. 〔노트만 → 083〕
+- 장점이 곧 약점: 정확함. 박자가 한 번도 어긋나지 않는 칼이 그를 대학의 대표로 세우고, 같은 박자가 그를 읽히게 한다 — 마지막에 친 줄을 늘 닫으니 다른 줄은 늘 열려 있다. 판 밖에서도 학칙을 지키는 손이 남의 셈을 미룬다. 〔판〕
+- 바뀜의 궤적:
+  - S0 1막: 되풀이 판 `data/commissions/variants/draper_gown.tres`(에밀리오의 가운 값 — 지금은 연습 화면에만, 꼬리의 문 자리는 083 뒤). ⑧ 학생 대 장인에서 학생 쪽 칼로 서고 한 판은 의뢰인으로, ⑦ 벌통 언덕 항소에서 상대로 선다 — 083이 더함. 꼬리 판의 문과 거절한 손의 길은 083이 정한다. 〔노트만 → 083〕
+  - S1 막간: ⑧의 결과를 겪은 뒤 교본에 없는 한 박을 처음 넣는다 — 늦은 단 하나(2171의 꼴). 박자가 늘 같던 칼의 첫 어긋남이 그의 바뀜이고, 어긋난 박도 예비 동작에서 다 보인다. 갈림은 ⑧의 결과 표시(083이 더함). 096이 더함. 〔노트만 → 096〕
+  - S2 2막: (방향) 칙령 앞에서 법을 배우는 학생으로 판관의 법정 편에 섰다가, 판이 다툼을 피 없이 닫는 것을 제 눈으로 본 증인이 된다. 〔노트만 → 097〕
+  - S3 3막: (방향) 칙령의 날, 교본이 아니라 제 손으로 적은 판의 절차를 판관 앞에 낸다. 〔노트만 → 3막〕
+  - S4 엔딩 뒤: (방향) 대학에서 판의 교본을 새로 쓰고, 그 첫 장에 우리 가게를 적는다. 〔노트만 → 3막〕
+- 한 번의 놀라움: 학위 날을 기다리지 않고 에밀리오의 남은 가운 값을 제 발로 치른다 — 학칙보다 셈을 먼저 지키는 단 한 번. 복선은 `data/commissions/variants/draper_gown.tres` 해냄 한마디 "나머지는 학위 날이라나"(그는 떼먹는 사람이 아니라 적힌 날을 지키는 사람이다)와 버릇 "교본 첫 장"(틀리면 처음부터 다시 한다). 〔노트만 → 096〕
+- 칼과 사연: 교본대로(올리브빛). 한 줄에서 높이를 차례로 치고 마지막에 친 줄을 닫는다. 고유 길과 버릇은 모든 단에서 박자가 한 박이고 예비가 두 박이다. 5단의 넘김은 세 층 뒤 이웃 줄로 한 장을 넘긴다. 버릇 "칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리께를 왼쪽 오른쪽으로 벤다"는 흐트러지면 처음부터 다시 하는 학생의 손이다. 1단은 첫 판(083)부터이고, 단 다섯은 2단부터 41 · 44 · 47 · 50일차다(083이 첫 판의 날로 옮길 수 있다). 〔판〕
+- 나오는 판: 되풀이 판 `data/commissions/variants/draper_gown.tres`(연습 화면에만 — 꼬리는 083 뒤) · ⑧ · ⑦은 083, ⑫는 087이 더함
+
+## 예정 — 074 2012 · 2013의 새 얼굴(그 계획이 칸을 채운다)
 
 ## sandro
 - 이름: 산드로 — 길드 도제들의 우두머리(074 2013 C4) · 예정

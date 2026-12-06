@@ -33,7 +33,7 @@ const ASSIGNED := {
 	"edict_anselmo.tres": "piazza.tres",
 	"draper_silk.tres": "piazza.tres", "guild_hat.tres": "court.tres", "count_toll.tres": "alley.tres", "hive_pipe.tres": "court.tres", "dance_booth.tres": "piazza.tres", "saffron_hand.tres": "piazza.tres", "easter_feud.tres": "alley.tres",
 	"raffaele_pond.tres": "alley.tres", "silvio_scale.tres": "piazza.tres", "hive_hireling.tres": "court.tres",
-	"clara_mask.tres": "piazza.tres",
+	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres",
 	"throw_match_s1_kept.tres": "court.tres", "throw_match_s1_failed.tres": "court.tres", "sister_hat_s1_kept.tres": "alley.tres", "sister_hat_s1_failed.tres": "alley.tres",
 	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres",
 }
