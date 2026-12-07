@@ -161,6 +161,8 @@ func _ready() -> void:
 		["select-rosanna", _select_rosanna],
 		# 계획 082 C3: 열둘째 상대 페루초의 연습 화면.
 		["select-ferruccio", _select_ferruccio],
+		# 계획 084 C4: 열셋째 상대 마르치아의 연습 화면.
+		["select-marzia", _select_marzia],
 	]
 	_next()
 
@@ -523,6 +525,40 @@ func _select_ferruccio() -> String:
 		if not has_habit:
 			push_error("ui_shots: select-ferruccio 막는 법에 버릇 줄이 없다")
 	return "연습 선택: 페루초 1단, 상대 셋째 쪽(막는 법 5줄 이하 · 버릇 줄)"
+
+
+## 계획 084 C4: 마르치아(열셋째, 연습 화면 셋째 쪽)를 1단으로 고른 화면. 막는 법이 5줄 이하이고 맞받음 줄 · 버릇 줄이 서야 한다.
+func _select_marzia() -> String:
+	var trials := Select.load_trials()
+	var index := -1
+	for i in trials.size():
+		if trials[i].resource_path == "res://data/opponents/opponent_13.tres":
+			index = i
+	if index < 0:
+		push_error("ui_shots: select-marzia 상대 목록에 opponent_13이 없다")
+		index = 0
+	_practice_screen(trials, Select.load_spare_attacks(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
+	_node.call("pick_opponent", index)
+	var help := _node.find_child("PatternHelp", true, false) as Label
+	if help == null:
+		push_error("ui_shots: select-marzia 막는 법 칸(PatternHelp)이 없다")
+	else:
+		var rows := help.text.split("\n")
+		var has_habit := false
+		var has_meet := false
+		for row in rows:
+			if row.begins_with("버릇 —"):
+				has_habit = true
+			# 맞받음 줄은 긴 꼴 · 짧은 꼴 모두 이 구절로 시작한다.
+			if row.begins_with("과녁 틀이 선 돌진은"):
+				has_meet = true
+		if rows.size() > 5:
+			push_error("ui_shots: select-marzia 막는 법이 %d줄이다 (5줄 이하여야 한다)" % rows.size())
+		if not has_meet:
+			push_error("ui_shots: select-marzia 막는 법에 맞받음 줄이 없다")
+		if not has_habit:
+			push_error("ui_shots: select-marzia 막는 법에 버릇 줄이 없다")
+	return "연습 선택: 마르치아 1단, 상대 셋째 쪽(막는 법 5줄 이하 · 맞받음 줄 · 버릇 줄)"
 
 
 func _select_many() -> String:
