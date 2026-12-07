@@ -175,13 +175,13 @@
 - 속의 필요: 사람이 아니라 셈이 끝나는 것 — "나는 건물이 아니라 돈이 필요하오". 제 옳음은 빌린 돈을 갚아야 도시가 돈다는 것이다. 〔판〕
 - 장점이 곧 약점: 솔직한 셈. "이자를 좀 세게 받긴 했지"를 숨기지 않아 거래가 깨끗하고, 같은 솔직함이 망신까지 값으로 매겨 늙은 사범의 머리를 노리게 한다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 꼬리의 `data/commissions/variants/first_blood_usurer.tres`(로렌초 — 받으면 평판이 깎인다) · `data/commissions/variants/usurer_hand.tres`(베아트리체). 대련(`sparred_master`) 뒤의 `data/commissions/variants/dun_master.tres`를 맡으면 `dunned_master`가 서고 1장 사범의 갈래 글이 "빚쟁이 편"으로 바뀐다. 거절하면 그 플래그가 없어 1장 글은 "대련 상대"로 남는다. 도장 연계 셋째 판 `data/commissions/chains/dojo_3.tres`(`chain.dojo.2` 뒤 → `chain.dojo.3`). 꼬리 판의 거절은 남는 플래그가 없다. 〔판〕
+  - S0 1막: 꼬리의 `data/commissions/variants/first_blood_usurer.tres`(로렌초 — 받으면 평판이 깎인다) · `data/commissions/variants/usurer_hand.tres`(베아트리체). 대련(`sparred_master`) 뒤의 `data/commissions/variants/dun_master.tres`를 맡으면 `dunned_master`가 서고 1장 사범의 갈래 글이 "빚쟁이 편"으로 바뀐다. 거절하면 그 플래그가 없어 1장 글은 "대련 상대"로 남는다. 도장 연계 셋째 판 `data/commissions/chains/dojo_3.tres`(`chain.dojo.2` 뒤 → `chain.dojo.3`). 꼬리 판의 거절은 남는 플래그가 없다. 되풀이 판 `data/commissions/variants/usurer_exam.tres`(마르치아 — 지금은 연습 화면에만, 꼬리는 096). 남기는 플래그가 없어 거절은 다음 판을 가르지 않는다. 〔판〕
   - S1 막간: 갈림은 `knot.dojo` · `dunned_master`. 매듭이 있으면 공개 시합으로 빚을 덮은 셈을 기억하고 사연이 "판값으로 갚는 길"을 먼저 꺼낸다. `dunned_master`만 있으면 "도장은 내 것이 될 뻔했소"의 냉정함이 남는다. 둘 다 없는 손(dun_master를 거절하거나 대련이 없어 못 만났고, 도장 연계도 닫힘)에서는 사연이 사범을 꺼내지 않고 "사기꾼 소리"의 셈만 남는다 — 꼬리 두 판의 S0 사본이 그대로 돈다. 거절 = 플래그 없음, S0 그대로. 〔노트만 → 096〕
   - S2 2막: (방향) 칙령이 결투를 막으면 구경 값으로 빚을 갚는 길도 막힌다. 그가 칼 없는 판(대련)의 구경 값을 셈하는 쪽에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 판관의 판에는 내기도 이자도 걸지 않는다 — 셈이 닿지 않는 판을 처음 인정한다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 이자를 낮춘 장부를 보이며 "돈이 급하면 언제든 오시오"를 다른 뜻으로 말한다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 도장을 빼앗으려던 대금업자가 건물 대신 광장의 공개 시합으로 빚을 덮자고 한다 — `data/commissions/chains/dojo_3.tres`. 복선은 `data/commissions/chains/dojo_2.tres` "비토리오는 대리끼리 칼로 정하래요"(그는 다툼을 판으로 셈하는 사람이다). 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_usurer.tres` · `data/commissions/variants/usurer_hand.tres` · `data/commissions/variants/dun_master.tres` · `data/commissions/chains/dojo_3.tres`
+- 나오는 판: `data/commissions/variants/first_blood_usurer.tres` · `data/commissions/variants/usurer_hand.tres` · `data/commissions/variants/dun_master.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/usurer_exam.tres`
 
 ## lorenzo
 - 이름: 로렌초 — 상대 「로렌초」(opponent_03) · 되풀이 상대(빌려 쓰이는 칼) · ⑥에서 의뢰인
@@ -498,7 +498,7 @@
   - S4 엔딩 뒤: (방향) 시험관의 잣대를 루치아에게 넘기고 제 베틀로 돌아간다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 제가 낙제를 준 걸작을 제 이름으로 길드에 다시 재 달라고 청한다 — 제 채점이 틀렸을 수 있다고 처음 인정하는 단 한 번. 복선은 `data/commissions/variants/usurer_exam.tres` 해냄 한마디 "비단 한 필은 재 보겠다더군"(그녀는 규칙보다 잣대를 믿는다)과 버릇 "되묻기"(맞힌 답도 한 번 더 의심한다). 〔노트만 → 085〕
 - 칼과 사연: 문답(오디빛). 물음은 늘 가운데 줄에서 오고, 허리로 묻고 과녁 틀이 서면 찔러 답하고 위 · 아래로 묻거나 틀 없이 되물으면(4단부터) 막고 채점까지 받은 뒤 친다. 답하지 않은 물음에는 틈이 없다. 버릇 "허리를 두 번 스치면 되묻는다"는 맞힌 응시자를 한 번 더 시험하는 손이다. 1단은 첫 판(085)부터이고, 단 다섯은 2단부터 49 · 52 · 55 · 58일차다(085가 첫 판의 날로 옮길 수 있다). 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_13.tres`(연습 화면 — 1단부터) · ⑨ · ⑩은 085가 더함
+- 나오는 판: 상대 파일 `data/opponents/opponent_13.tres`(연습 화면 — 1단부터) · 되풀이 판 `data/commissions/variants/usurer_exam.tres`(연습 화면에만 — 꼬리는 096) · ⑨ · ⑩은 085가 더함
 
 ## 예정 — 074 2012 · 2013의 새 얼굴(그 계획이 칸을 채운다)
 

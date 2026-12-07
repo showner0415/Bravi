@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/vittorio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마라"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "대금업자 비토리오"
+dialogue = "견직 길드의 시험관 마르치아가 내가 잡아 둔 비단 두 필을 재 보지도 않고 돌려보냈소. 저당 잡힌 천은 시험하지 않는다는 낡은 규칙이 있다나, 누구 천이든 같다면서. 그 여자는 허리를 두 번 스치면 같은 자리로 되묻소.
+피는 안 되오. 길드와 척지면 내 비단은 영영 못 파오. 그 여자의 자세만 세 번 무너뜨려 시험받는 맛을 보여 주시오. 무너진 사람을 치면 셈은 없소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 40
+tip_max = 16
+reputation_effect = {"accept": 0, "success": 3, "fail": -1}
+haggle_min_stars = 4
+success_line = "세 번 무너지더니 비단 한 필은 재 보겠다더군. 남은 한 필은 다음 장날에 또 다툽시다."
+decline_line = "그렇소? 저당 잡힌 비단이나 세고 있겠소."
+fail_line = "피를 봤다더군. 이제 길드는 내 천을 문턱에도 못 들이겠지. 한 푼도 없소."
+partial_line = "세 번이라 했는데 모자랐다더군. 모자란 만큼 덜겠소."
