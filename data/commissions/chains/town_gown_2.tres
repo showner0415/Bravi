@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ferruccio.png" id="6_portrait"]
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
@@ -21,6 +22,7 @@ dialogue = "장학생 페루초입니다. 장터에서 칼을 뽑았다고, 학�
 학칙 십칠 조에 학생은 대리를 세울 수 있다고 적혀 있습니다. 값은 제 장학금에서 치르겠습니다. 교본대로, 칼을 떨군 쪽이 지는 판입니다. 책 말고는 가진 게 없습니다. 장학금이 끊기면 방앗간으로 돌아가야 합니다."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
 base_reward = 45
 tip_max = 25
