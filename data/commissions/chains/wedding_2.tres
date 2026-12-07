@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "신부 어머니 조반나"
+dialogue = "조반나입니다. 신랑 큰아버지가 끝내 건너편 의뢰소에서 칼을 샀습니다. 가난한 집 딸을 들이면 체면이 안 선다나요. 로렌초라는 사람이 우리 집 문간에 서서 혼례를 물리라 했답니다. 옛날 칼잡이들이 혼례를 막던 꼴 그대로지요. 그 사람은 칼이 세 번 스치면 성나서 뛰어든답니다.
+이 도시 법도로는 첫 피면 끝납니다. 큰아버지도 그건 압니다. 문간에서 한 번만 피를 보게 해 주세요. 그다음엔 칼을 거두고, 큰아버지를 혼례 빵 자리에 먼저 부를 겁니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에 그 사람이 칼을 거뒀습니다. 혼례에 오겠냐니 웃더랍니다."
+decline_line = "알겠습니다. 문간에는 우리 영감이 서 있겠지요."
+fail_line = "우리 쪽이 먼저 피를 봤답니다. 큰아버지는 혼례에 안 온답니다. 혼례는 치릅니다."
+partial_line = "첫 피는 냈는데 얼굴이었답니다. 혼삿날 흉이 될까 걱정이지요. 덜겠습니다."
+sets_flags = PackedStringArray("chain.wedding.2")
+requires_flags = PackedStringArray("chain.wedding.1")
+excluded_flags = PackedStringArray("chain.wedding.2")

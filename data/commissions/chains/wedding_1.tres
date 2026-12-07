@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+partial_scores = PackedInt32Array(0, 20, 40)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "신부 어머니 조반나"
+dialogue = "조반나입니다. 우리 딸이 제빵사 굴리엘모네 맏이와 혼례를 올립니다. 그런데 신랑 큰아버지가 혼수 비단에 견직 길드 시험관의 표가 있어야 한다고 우깁니다. 딸이 집 베틀로 짠 비단이라, 시험관 마르치아는 길드 밖 천에는 표를 안 찍는답니다. 그 시험관은 허리를 두 번 스치면 같은 자리로 되묻는다지요.
+칼로 물으면 재 보기는 한다지요. 칼만 떨궈 주세요. 혼수에 피 묻은 이야기가 붙으면 안 됩니다. 옛말에 혼삿길엔 칼집을 닫아 두랬지요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "칼이 떨어지자 시험관이 비단을 쟀습니다. 한 올도 안 모자란답니다."
+decline_line = "알겠습니다. 비단은 장롱에 넣어 두지요."
+fail_line = "재 보지도 않았답니다. 표 없는 혼수로 갑니다."
+partial_line = "칼은 떨궜는데 피를 봤답니다. 혼수에 말이 붙겠지요. 덜겠습니다."
+sets_flags = PackedStringArray("chain.wedding.1")
+excluded_flags = PackedStringArray("chain.wedding.1")

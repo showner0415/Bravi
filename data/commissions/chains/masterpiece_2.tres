@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 45
+early_hint = "아직입니다"
+ready_text = "이제 끝내 주세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "견직 길드 도제 루치아"
+dialogue = "루치아예요. 걸작은 아직 길드 문턱을 못 넘었어요. 그런데 옛 장부에서 다른 조항을 찾았어요. 스승 없는 도제도 장인 한 사람이 보증하면 시험을 청할 수 있대요. 시험관도 과부의 도제였대요. 사내 장인의 서명을 받느라 두 해를 기다렸고, 그래서 더 굽히지 않는대요. 그 시험관은 허리를 두 번 스치면 같은 자리로 되묻는대요.
+시험관이 그랬대요. 제 물음을 끝까지 받아 낸 손만 보증한다고요. 다 받아 내기 전엔 칼을 대지 마세요. 다 받은 다음에 치시래요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 6
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "시험관이 보증 줄에 이름을 적었어요. 글씨가 잣대처럼 곧았어요."
+decline_line = "알겠어요. 옛 장부는 제자리에 꽂아 둘게요."
+fail_line = "보증은 못 받았어요. 끝까지 서 있었다고 고개는 끄덕였대요."
+partial_line = "보증은 받았는데 먼저 칼을 댔다고 한 소리 들었어요. 덜게요."
+sets_flags = PackedStringArray("chain.masterpiece.2")
+requires_flags = PackedStringArray("chain.masterpiece.1")
+excluded_flags = PackedStringArray("chain.masterpiece.2")

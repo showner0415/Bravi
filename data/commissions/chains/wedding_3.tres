@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hat"]
+script = ExtResource("3_target_part")
+target_part = 1
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "신부 어머니 조반나"
+dialogue = "조반나입니다. 내일이 혼례입니다. 이 동네 옛 풍습에, 혼례 아침에 신랑 아버지가 문을 막고 서면 신부 쪽 칼이 그 모자를 떨궈야 문이 열립니다. 굴리엘모 양반이 모자를 쓰고 기다린답니다. 그 양반은 붙어 서면 셋째에 밀친다지요.
+사돈 될 사람입니다. 모자 말고 사돈 살갗에 상처는 내지 마세요. 그 양반이 내일도 마주 볼 이웃이라며 웃더군요. 이제는 이웃이 아니라 사돈이지요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+opponent_wears_hat = true
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hat")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "모자가 떨어지자 굴리엘모 양반이 문을 열고 빵부터 돌렸습니다."
+decline_line = "알겠습니다. 문은 우리 딸이 웃으며 두드리겠지요."
+fail_line = "모자는 그대로였는데 문은 열어 주더군요. 사돈이라고요."
+partial_line = "모자는 떨궜는데 사돈이 칼에 베였답니다. 혼례 내내 놀림거리지요. 덜겠습니다."
+sets_flags = PackedStringArray("knot.wedding")
+requires_flags = PackedStringArray("chain.wedding.2")
+excluded_flags = PackedStringArray("knot.wedding")

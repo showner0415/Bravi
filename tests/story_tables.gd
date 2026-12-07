@@ -25,11 +25,14 @@ const CROSSOVER := {
 	"lace_2": {"who": ["모자 장인 클라라", "opponent_06.tres"], "decision": 2284},
 	"lace_3": {"who": ["opponent_03.tres"], "decision": 2284},
 	"town_gown_2": {"who": ["opponent_03.tres"], "decision": 2372},
+	"wedding_2": {"who": ["opponent_03.tres"], "decision": 2439},
+	"wedding_3": {"who": ["opponent_07.tres"], "decision": 2439},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
 	[["carnival_3.tres", "clara_mask.tres"], 2266], [["fathers_sword_2.tres", "veteran_1.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266],
-	[["milliner_hold.tres", "milliner_hold_pre_mask.tres"], 2273], [["lace_2.tres", "rival_milliner.tres"], 2284]]
+	[["milliner_hold.tres", "milliner_hold_pre_mask.tres"], 2273], [["lace_2.tres", "rival_milliner.tres"], 2284],
+	[["masterpiece_3.tres", "usurer_exam.tres"], 2439], [["pair_hatter.tres", "wedding_3.tres"], 2439], [["first_blood_usurer.tres", "wedding_2.tres"], 2439]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
 const CHARACTERS := {
@@ -48,7 +51,7 @@ const CHARACTER_KINDS := {
 	"serafina": "main", "agostino": "main", "cornelia": "main", "bastiano": "main", "rosanna": "recurring_opponent", "boar": "main",
 	"adele": "main", "anselmo": "main", "nino": "main", "tomaso": "main", "nella": "main", "raffaele": "main",
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
-	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "planned", "giovanna": "planned",
+	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "planned", "taddeo": "planned", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "planned",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
@@ -68,6 +71,7 @@ const RECURRING_STEPS := [
 const NEW_FACES := {
 	"opponent_11": {"first_tale": "carnival_1", "gate": "knot.carnival", "decision": 2260},
 	"opponent_12": {"first_tale": "town_gown_1", "gate": "knot.town_gown", "decision": 2365},
+	"opponent_13": {"first_tale": "masterpiece_1", "gate": "knot.masterpiece", "decision": 2439},
 }
 
 ## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐.

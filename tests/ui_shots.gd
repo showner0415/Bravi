@@ -550,7 +550,7 @@ func _select_marzia() -> String:
 			if row.begins_with("버릇 —"):
 				has_habit = true
 			# 맞받음 줄은 긴 꼴 · 짧은 꼴 모두 이 구절로 시작한다.
-			if row.begins_with("과녁 틀이 선 돌진은"):
+			if row.begins_with("과녁 틀이 선 공격은"):
 				has_meet = true
 		if rows.size() > 5:
 			push_error("ui_shots: select-marzia 막는 법이 %d줄이다 (5줄 이하여야 한다)" % rows.size())

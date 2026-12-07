@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"wedding_talk"
+text = "제빵사 굴리엘모네와 조반나네 혼사로 골목이 떠들썩하다고 한다. 혼수 비단의 표가 이야깃거리라나."
+after_chapter = &"scar"
+wait_days = 11
+needs_end = ""
+requires_flags = PackedStringArray("chain.wedding.1")
+excluded_flags = PackedStringArray()

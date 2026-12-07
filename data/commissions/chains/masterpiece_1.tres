@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "견직 길드 도제 루치아"
+dialogue = "견직 길드 도제 루치아예요. 장인 시험 명부에 이름을 올리러 갔다가 문턱에서 돌아왔어요. 제 스승이 베틀집 과부 마님인데, 과부의 도제는 스승 없는 도제로 친다는 낡은 조항이 있대요. 시험관 마르치아는 제 걸작을 펼쳐 보지도 않았어요. 그 시험관은 허리를 두 번 스치면 같은 자리로 되묻는대요.
+칼로 묻는 사람에겐 답한다는 소문을 들었어요. 허리에 한 줄이면 걸작을 펼쳐 보겠대요. 시험관 앞에선 허리 말고 다른 데를 스치기만 해도 흠이래요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "걸작을 펼쳤어요. 한참 들여다보더니 말없이 잣대를 고쳐 멨어요."
+decline_line = "알겠어요. 걸작은 마님 베틀에 도로 걸어 둘게요."
+fail_line = "펼쳐 보지도 않았어요. 규칙은 규칙이래요."
+partial_line = "펼쳐 보긴 했는데 다른 데를 스쳤다고 흠이래요. 덜게요."
+sets_flags = PackedStringArray("chain.masterpiece.1")
+excluded_flags = PackedStringArray("chain.masterpiece.1")

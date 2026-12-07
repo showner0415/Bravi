@@ -37,9 +37,11 @@ const PORTRAITS := {
 	"lace_1.tres": "lorenzo.png",
 	"appeal_1.tres": "cecilia.png", "appeal_2.tres": "leandro.png", "appeal_3.tres": "cecilia.png",
 	"town_gown_1.tres": "sandro.png", "town_gown_2.tres": "ferruccio.png", "town_gown_3.tres": "sandro.png", "town_gown_4.tres": "sandro.png",
+	"draper_awning.tres": "emilio.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(083b가 다시 비웠다).
-const NO_PORTRAIT: Array[String] = []
+## 085가 루치아(masterpiece)와 조반나(wedding)를 그림 없이 세웠다 — 085b가 그리면 뺀다.
+const NO_PORTRAIT: Array[String] = ["masterpiece_1.tres", "masterpiece_2.tres", "masterpiece_3.tres", "wedding_1.tres", "wedding_2.tres", "wedding_3.tres"]
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
