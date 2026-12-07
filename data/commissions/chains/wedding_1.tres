@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/giovanna.png" id="6_portrait"]
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
@@ -21,6 +22,7 @@ dialogue = "조반나입니다. 우리 딸이 제빵사 굴리엘모네 맏이�
 칼로 물으면 재 보기는 한다지요. 칼만 떨궈 주세요. 혼수에 피 묻은 이야기가 붙으면 안 됩니다. 옛말에 혼삿길엔 칼집을 닫아 두랬지요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
 base_reward = 45
 tip_max = 25

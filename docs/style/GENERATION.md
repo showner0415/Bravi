@@ -1100,3 +1100,18 @@
 
 - 쓴 장 5 / 몫 5 · 남은 0. 받은 것: 전신 F1b(원본 그대로), 파츠 시트 P1a(`recolor-marzia.ps1`로 칠만 옮긴 사본에서 몸 조각), P1b(머리 셋만), 팔 시트 A1a. 조각 스물한 장은 `assets/art/opponents/marzia/`.
 - 바탕 넷(`docs/style/basis/marzia-front.png` · `marzia-parts.png` · `marzia-parts-heads.png` · `marzia-arms.png`)은 생성 원본의 바이트 복사. 값 파일은 `docs/style/tools/`(`cutparts-marzia.psd1` · `cutparts-marzia-heads.psd1` · `cutarms-marzia.psd1` · `recolor-marzia.ps1`).
+
+### 계획 085b (2026-12-08, 의뢰인 둘 — 루치아 · 조반나. 몫: 4장(사람마다 1장 + 다시 그리기 2), 쓴 장 3 · 남은 1. 호출 표는 `%TEMP%\bravi-085b\gen-log.md`에서 옮겼다)
+
+호출은 셋이다(`gpt-6.2-sol` · `high` · read-only, 호출마다 git · Codex 설정 해시를 앞뒤로 견줌 — 셋 모두 같았다).
+
+| # | 사람 | 시도 | 입력 · thread | 결과 |
+|---|---|---|---|---|
+| 1 | lucia | 1 | `085b-in-client-lucia.png`(스케치). thread `01a2513e-bbd4-7252-b527-bdaf0a06ee29`, 71초 | 1024×1536, sha `FD3C84FE…`. 판 S1a 20/20, 눈 통과(입 눌림 선은 작게 보면 약간 — 받음) → 받음 |
+| 2 | giovanna | 1 | `085b-in-client-giovanna.png`(스케치). thread `01a2513f-ead8-7860-b548-ac18389ce5b6`, 63초 | 1024×1536, sha `A8DFDEB4…`. 판 S1b 19/19, 눈썹 안쪽 들림 0.079 / 0.096 Fh로 근심으로 읽힘 → 다시 그리기 |
+| 3 | giovanna | 2 | `085b-giovanna.png`(직전 그림) + `prompts/085b-giovanna-2.txt`(`Change:` 눈썹만). thread `01a25145-de7e-7813-bb4e-45caa50d9ac7`, 55초 | 1024×1536, sha `BDCFD1D0…`. 판 S1b2 19/19, 눈썹 들림 0.017 / 0.021 Fh, 드레스 `#5B6344`(로렌조 b2와 색조 20.5°) → 받음 |
+
+- 쓴 장 3 / 몫 4 · 남은 1(쓰지 않음).
+- 판 S0의 색 옮김(까닭은 `%TEMP%\bravi-085b\task0.md`): 조반나 드레스 `#4E6440` → `#566144`(니노와 색조 14.7°로 걸려 가운데 83°로), 루치아 원피스 `#9282A4` → `#8C7BA0`(코르넬리아와 Y 차 0.099가 얇아 어둡게), 비단 `#D9B3AE` → `#D9B0B2`(황토 · 살빛 계열과 색조를 더 벌림).
+- 배운 것: ① 생성이 "안쪽 끝이 조금 들린 눈썹"을 스케치의 서너 배로 키워 근심으로 그렸다 — 당부 · 차분한 표정은 눈썹을 "거의 수평"으로 적는 편이 안전하다. ② 감싸개가 깨끗한 git을 요구해 다시 그리기 프롬프트를 생성 전에 덧커밋했다(C1b).
+
