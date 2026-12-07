@@ -181,6 +181,8 @@ func t78_second_opponent() -> String:
 			want = "res://data/opponents/opponent_12.tres"
 		elif c.resource_path.get_file() in ["usurer_exam.tres", "masterpiece_1.tres", "masterpiece_2.tres", "masterpiece_3.tres", "wedding_1.tres"]:
 			want = "res://data/opponents/opponent_13.tres"
+		elif c.resource_path.get_file() == "bet_hand.tres":
+			want = "res://data/opponents/opponent_14.tres"
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:
 			errs.append("%s의 상대 %s (기대 %s)" % [c.resource_path.get_file(), got, want])

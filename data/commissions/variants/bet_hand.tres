@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "성문 밖 여관 골목에 판이 섰소. 순례길을 지켰다는 늙은 용병 우고의 칼 든 손에 먼저 줄이 서느냐. 나는 당신 쪽에 걸었소. 그 늙은이는 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 두 번 베오.
+붙으면 밀어내고 치고 나면 물러서는 칼이라 손을 좀처럼 안 내주오. 크게 흔들린 뒤에 손을 치시오. 딴 데를 깊이 베면 판이 흐려지니 값을 깎겠소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "손에 줄이 섰소! 배당이 두둑하오. 그 늙은이는 셈도 안 하고 성문 쪽 순례자들한테 가더군. 당신 몫이오."
+decline_line = "허, 늙은이라 얕보는 거요? 판은 딴 칼잡이한테 가겠군."
+fail_line = "손에 줄이 안 섰소. 배당이 날아갔으니 보수도 없소."
+partial_line = "손에 줄은 섰는데 딴 데도 깊이 베었다 하오. 판이 흐려졌으니 깎겠소."
