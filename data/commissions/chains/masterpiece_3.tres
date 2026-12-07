@@ -20,7 +20,7 @@ dialogue = "루치아예요. 보증이 서서 시험을 치렀고, 걸작은 한
 다시 재는 날 전에 저더러 대리를 세워 오래요. 틀렸을지 모르는 시험관은 자기가 먼저 시험받아야 한다고요. 세 번 무너뜨리면 된대요. 피는 내지 마세요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 3
-opponent_recover_posture = 2
+opponent_recover_posture = 1
 stage = ExtResource("5_stage")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
 base_reward = 45

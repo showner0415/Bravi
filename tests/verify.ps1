@@ -360,8 +360,8 @@ $extra = @{
 	examwrong = @('-Commission', 'res://data/commissions/variants/usurer_exam.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'off', '-Meet', 'mid', '-Miss', '0.1')
 	examblock = @('-Commission', 'res://data/commissions/variants/usurer_exam.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'off')
 	# Plan 085 decision 2436: masterpiece and wedding chains (Marzia with -Meet mid except the hold) and the one-off draper_awning, opening 3. Tier is the day's tier (13: 46=1, 51=2, 55=4, 58=5; 03/07/11 last); *wrong adds -Miss 0.1; mast2rash drops -Patient; wed1naive/wed1low swap the disarm counter for disarm_naive/disarm_low.
-	mast1 = @('-Commission', 'res://data/commissions/chains/masterpiece_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Meet', 'mid')
-	mast1wrong = @('-Commission', 'res://data/commissions/chains/masterpiece_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Meet', 'mid', '-Miss', '0.1')
+	mast1 = @('-Commission', 'res://data/commissions/chains/masterpiece_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Meet', 'mid', '-Counter', 'thrust')
+	mast1wrong = @('-Commission', 'res://data/commissions/chains/masterpiece_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Meet', 'mid', '-Counter', 'thrust', '-Miss', '0.1')
 	mast2 = @('-Commission', 'res://data/commissions/chains/masterpiece_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient')
 	mast2wrong = @('-Commission', 'res://data/commissions/chains/masterpiece_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient', '-Miss', '0.1')
 	mast2rash = @('-Commission', 'res://data/commissions/chains/masterpiece_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2')
