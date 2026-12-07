@@ -1,0 +1,532 @@
+[gd_resource type="Resource" script_class="OpponentData" load_steps=49 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
+[ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
+[ext_resource type="Script" path="res://scripts/ai/opponent_data.gd" id="3_opponent"]
+[ext_resource type="Script" path="res://scripts/duel/pose_data.gd" id="4_pose"]
+[ext_resource type="Resource" path="res://data/opponents/bartolo_art.tres" id="5_art"]
+[ext_resource type="Script" path="res://scripts/ai/style_tier.gd" id="6_tier"]
+[ext_resource type="Resource" path="res://data/part_effects.tres" id="7_fx"]
+
+[sub_resource type="Resource" id="pose_thrust_tell"]
+script = ExtResource("4_pose")
+arm_deg = 85.0
+sword_deg = 95.0
+
+[sub_resource type="Resource" id="pose_thrust_strike"]
+script = ExtResource("4_pose")
+arm_deg = -50.0
+sword_deg = 180.0
+arm_art = &"armThrust"
+
+[sub_resource type="Resource" id="pose_cut_left_tell"]
+script = ExtResource("4_pose")
+arm_deg = 110.0
+sword_deg = -75.0
+
+[sub_resource type="Resource" id="pose_cut_left_strike"]
+script = ExtResource("4_pose")
+arm_deg = 20.8
+sword_deg = -120.0
+
+[sub_resource type="Resource" id="pose_cut_right_tell"]
+script = ExtResource("4_pose")
+arm_deg = -88.0
+sword_deg = 45.0
+
+[sub_resource type="Resource" id="pose_cut_right_strike"]
+script = ExtResource("4_pose")
+arm_deg = -51.9
+sword_deg = 120.0
+
+[sub_resource type="Resource" id="pose_big_cut_tell"]
+script = ExtResource("4_pose")
+arm_deg = 152.0
+sword_deg = -45.0
+lean_deg = -4.0
+arm_art = &"armUp"
+
+[sub_resource type="Resource" id="pose_big_cut_strike"]
+script = ExtResource("4_pose")
+arm_deg = -21.5
+sword_deg = 180.0
+
+[sub_resource type="Resource" id="pose_idle"]
+script = ExtResource("4_pose")
+sword_deg = -21.0
+arm_art = &"armAim"
+
+[sub_resource type="Resource" id="pose_stagger"]
+script = ExtResource("4_pose")
+sword_deg = 165.0
+head_deg = 22.9
+shoulder = Vector2(0, 25)
+
+[sub_resource type="Resource" id="pose_complacent"]
+script = ExtResource("4_pose")
+arm_deg = 23.0
+sword_deg = -140.0
+
+[sub_resource type="Resource" id="pose_shove_tell"]
+script = ExtResource("4_pose")
+arm_deg = 40.0
+sword_deg = 95.0
+lean_deg = 14.0
+
+[sub_resource type="Resource" id="pose_shove_strike"]
+script = ExtResource("4_pose")
+arm_deg = -50.0
+sword_deg = 180.0
+lean_deg = 10.0
+arm_art = &"armThrust"
+
+[sub_resource type="Resource" id="attack_thrust"]
+script = ExtResource("1_attack")
+heights = Array[int]([1, 2])
+attack_name = "찌르기"
+direction = 1
+tell_time = 0.65
+recovery_time = 0.0
+weight = 3.0
+is_big = false
+tell_pose = SubResource("pose_thrust_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.9, 0.25, 1)
+
+[sub_resource type="Resource" id="attack_cut_left"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 1])
+attack_name = "왼쪽 베기"
+direction = 0
+tell_time = 0.75
+recovery_time = 0.55
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(1, 0.75, 0.2, 1)
+
+[sub_resource type="Resource" id="attack_cut_right"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 1])
+attack_name = "오른쪽 베기"
+direction = 2
+tell_time = 0.75
+recovery_time = 0.55
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(1, 0.75, 0.2, 1)
+
+[sub_resource type="Resource" id="attack_big_cut"]
+script = ExtResource("1_attack")
+attack_name = "큰 베기"
+direction = 1
+tell_time = 1.1
+recovery_time = 1.6
+weight = 1.0
+is_big = true
+needs_raised_guard = true
+tell_pose = SubResource("pose_big_cut_tell")
+hold_arm_deg = 160.0
+strike_pose = SubResource("pose_big_cut_strike")
+recover_arm_deg = -11.5
+pose_color = Color(1, 0.5, 0.1, 1)
+
+[sub_resource type="Resource" id="attack_double_thrust"]
+script = ExtResource("1_attack")
+heights = Array[int]([1, 2])
+attack_name = "겹찌르기"
+direction = 1
+tell_time = 0.75
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_thrust_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.9, 0.25, 1)
+chain = Array[Resource]([SubResource("attack_thrust")])
+
+[sub_resource type="Resource" id="l01"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "길목 지키기"
+direction = 0
+tell_time = 0.7
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="l21"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "길목 지키기"
+direction = 2
+tell_time = 0.7
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="l02"]
+script = ExtResource("1_attack")
+heights = Array[int]([2])
+attack_name = "길목 지키기"
+direction = 0
+tell_time = 0.7
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="hab_l"]
+script = ExtResource("1_attack")
+heights = Array[int]([2])
+attack_name = "발목 베기"
+direction = 0
+tell_time = 0.7
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(1, 0.75, 0.2, 1)
+
+[sub_resource type="Resource" id="hab_ankle"]
+script = ExtResource("1_attack")
+tell_hint = "옛 상처를 감쌌다"
+heights = Array[int]([2])
+attack_name = "발목 베기"
+direction = 2
+tell_time = 1.0
+recovery_time = 0.9
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(1, 0.75, 0.2, 1)
+chain = Array[Resource]([SubResource("hab_l")])
+
+[sub_resource type="Resource" id="habit_ankle"]
+script = ExtResource("2_habit")
+trigger = 3
+count = 3
+part = 3
+response = SubResource("hab_ankle")
+description = "칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 두 번 벤다 — 오른 아래, 왼 아래를 차례로 막아라"
+
+[sub_resource type="Resource" id="sl"]
+script = ExtResource("1_attack")
+tell_hint = "밀친다 — 붙었으면 한 칸 빠져라"
+heights = Array[int]([2])
+attack_name = "길목 지키기"
+direction = 1
+tell_time = 1.3
+recovery_time = 1.0
+weight = 1.0
+is_big = false
+signature = true
+shove = true
+tell_pose = SubResource("pose_shove_tell")
+hold_arm_deg = 55.0
+strike_pose = SubResource("pose_shove_strike")
+recover_arm_deg = -40.0
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("1_attack")
+tell_hint = "밀친다 — 붙었으면 한 칸 빠져라"
+heights = Array[int]([1])
+attack_name = "길목 지키기"
+direction = 0
+tell_time = 1.3
+recovery_time = 1.0
+weight = 1.0
+is_big = false
+signature = true
+shove = true
+tell_pose = SubResource("pose_shove_tell")
+hold_arm_deg = 55.0
+strike_pose = SubResource("pose_shove_strike")
+recover_arm_deg = -40.0
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("1_attack")
+tell_hint = "밀친다 — 붙었으면 한 칸 빠져라"
+heights = Array[int]([1])
+attack_name = "길목 지키기"
+direction = 2
+tell_time = 1.3
+recovery_time = 1.0
+weight = 1.0
+is_big = false
+signature = true
+shove = true
+tell_pose = SubResource("pose_shove_tell")
+hold_arm_deg = 55.0
+strike_pose = SubResource("pose_shove_strike")
+recover_arm_deg = -40.0
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="wl"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "길목 지키기"
+direction = 0
+tell_time = 1.3
+recovery_time = 1.3
+weight = 1.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="wr"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "길목 지키기"
+direction = 2
+tell_time = 1.3
+recovery_time = 1.3
+weight = 1.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="wa"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "길목 지키기"
+direction = 0
+tell_time = 1.3
+recovery_time = 1.3
+weight = 1.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0, 0.28, 0.34, 1)
+chain = Array[Resource]([SubResource("l21")])
+
+[sub_resource type="Resource" id="wb"]
+script = ExtResource("1_attack")
+heights = Array[int]([2])
+attack_name = "길목 지키기"
+direction = 2
+tell_time = 1.3
+recovery_time = 1.3
+weight = 1.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(0, 0.28, 0.34, 1)
+chain = Array[Resource]([SubResource("l01")])
+
+[sub_resource type="Resource" id="wa3"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "길목 지키기"
+direction = 0
+tell_time = 1.3
+recovery_time = 1.3
+weight = 1.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0, 0.28, 0.34, 1)
+chain = Array[Resource]([SubResource("l21"), SubResource("l02")])
+
+[sub_resource type="Resource" id="wb3"]
+script = ExtResource("1_attack")
+heights = Array[int]([2])
+attack_name = "길목 지키기"
+direction = 2
+tell_time = 1.3
+recovery_time = 1.3
+weight = 1.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(0, 0.28, 0.34, 1)
+chain = Array[Resource]([SubResource("l01"), SubResource("l21")])
+
+[sub_resource type="Resource" id="sh_t1"]
+script = ExtResource("1_attack")
+tell_hint = "밀친다 — 붙었으면 한 칸 빠져라"
+heights = Array[int]([1])
+variants = Array[Resource]([SubResource("wl"), SubResource("wr")])
+attack_name = "길목 지키기"
+direction = 1
+tell_time = 1.3
+recovery_time = 1.0
+weight = 2.0
+is_big = false
+signature = true
+shove = true
+tell_pose = SubResource("pose_shove_tell")
+hold_arm_deg = 55.0
+strike_pose = SubResource("pose_shove_strike")
+recover_arm_deg = -40.0
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="sh_t23"]
+script = ExtResource("1_attack")
+tell_hint = "밀친다 — 붙었으면 한 칸 빠져라"
+heights = Array[int]([1])
+variants = Array[Resource]([SubResource("sl"), SubResource("wl"), SubResource("wr"), SubResource("wa"), SubResource("wb")])
+attack_name = "길목 지키기"
+direction = 1
+tell_time = 1.3
+recovery_time = 1.0
+weight = 2.0
+is_big = false
+signature = true
+shove = true
+tell_pose = SubResource("pose_shove_tell")
+hold_arm_deg = 55.0
+strike_pose = SubResource("pose_shove_strike")
+recover_arm_deg = -40.0
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="sh_t4"]
+script = ExtResource("1_attack")
+tell_hint = "밀친다 — 붙었으면 한 칸 빠져라"
+heights = Array[int]([1])
+variants = Array[Resource]([SubResource("sl"), SubResource("s0"), SubResource("s2"), SubResource("wl"), SubResource("wr"), SubResource("wa"), SubResource("wb")])
+attack_name = "길목 지키기"
+direction = 1
+tell_time = 1.3
+recovery_time = 1.0
+weight = 2.0
+is_big = false
+signature = true
+shove = true
+tell_pose = SubResource("pose_shove_tell")
+hold_arm_deg = 55.0
+strike_pose = SubResource("pose_shove_strike")
+recover_arm_deg = -40.0
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="sh_t5"]
+script = ExtResource("1_attack")
+tell_hint = "밀친다 — 붙었으면 한 칸 빠져라"
+heights = Array[int]([1])
+variants = Array[Resource]([SubResource("sl"), SubResource("s0"), SubResource("s2"), SubResource("wl"), SubResource("wr"), SubResource("wa3"), SubResource("wb3")])
+attack_name = "길목 지키기"
+direction = 1
+tell_time = 1.3
+recovery_time = 1.0
+weight = 2.0
+is_big = false
+signature = true
+shove = true
+tell_pose = SubResource("pose_shove_tell")
+hold_arm_deg = 55.0
+strike_pose = SubResource("pose_shove_strike")
+recover_arm_deg = -40.0
+pose_color = Color(0, 0.28, 0.34, 1)
+
+[sub_resource type="Resource" id="tier_2"]
+script = ExtResource("6_tier")
+from_day = 65
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("sh_t23")])
+
+[sub_resource type="Resource" id="tier_3"]
+script = ExtResource("6_tier")
+from_day = 68
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("sh_t23"), SubResource("attack_double_thrust")])
+
+[sub_resource type="Resource" id="tier_4"]
+script = ExtResource("6_tier")
+from_day = 71
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("sh_t4"), SubResource("attack_double_thrust")])
+
+[sub_resource type="Resource" id="tier_5"]
+script = ExtResource("6_tier")
+from_day = 74
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("sh_t5"), SubResource("attack_double_thrust")])
+
+[resource]
+script = ExtResource("3_opponent")
+part_effects = ExtResource("7_fx")
+display_name = "우고"
+style_name = "길목 지키기"
+opening_chance = 0.8
+sword_side = 0
+posture_max = 9
+graze_head = 2
+graze_sword_arm = 2
+graze_sword_hand = 2
+guards_head = true
+stagger_time = 1.5
+stagger_recover_posture = 4
+rash_attack_posture_gain = 1
+close_hit_posture_loss = 2
+idle_time_min = 0.9
+idle_time_max = 1.6
+approach_delay = 1.5
+parried_recovery_bonus = 0.85
+complacent_time = 20.0
+complacent_limit = 1
+whiff_recovery_multiplier = 0.55
+close_tell_multiplier = 0.8
+attack_bag_sets = 1
+art = ExtResource("5_art")
+idle_pose = SubResource("pose_idle")
+stagger_pose = SubResource("pose_stagger")
+complacent_pose = SubResource("pose_complacent")
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("sh_t1")])
+habits = Array[ExtResource("2_habit")]([SubResource("habit_ankle")])
+tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5")])
+

@@ -108,7 +108,8 @@ func _ready() -> void:
 		})
 		var p := 0
 		for base in opponent.attacks:
-			if base.chain.is_empty() and not base.dive and base.meet_after <= 0.0:
+			# --only일 때는 변주가 갈리는 단발 뿌리도 찍는다(계획 086 — 우고의 길은 사슬 없는 뿌리의 변주다). 전체 찍기는 그대로.
+			if base.chain.is_empty() and not base.dive and base.meet_after <= 0.0 and (_only == "" or base.variants.is_empty()):
 				continue
 			var lines: Array[AttackData] = [base]
 			for variant: AttackData in base.variants:
