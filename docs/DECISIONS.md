@@ -3994,3 +3994,26 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 2428. 기준 그림은 넷(계획은 셋): `marzia-front`(F1b) · `marzia-parts`(P1a 원본) · `marzia-parts-heads`(P1b 원본) · `marzia-arms`(A1a). 값 파일 셋(`cutparts-marzia` · `cutparts-marzia-heads` · `cutarms-marzia`)과 `recolor-marzia.ps1` — 계획의 "규칙 갈래에 알릴 파일"보다 둘(heads psd1 · recolor) 많다.
 - 2429. `cutarms-bare.ps1`은 쓰지 않았다(`cutarms.ps1` 그대로 됨). 어깨 관절 (−58, −150)(S0은 −168). 굳힌 값: 키 544.4 · 모자 쓴 꼭대기 345.0(T436) · 머리 배율 0.8133 · 팔 K 0.295 · 치마 폭 122.3 · `MAR_TORSO_TOP_MAX` −220 · 잣대 윗끝 화면 y 247.
 - 실행 줄 ①(V1~V4): V1 tests 336/336(A 84 · B 84 · C 85 · D 83) · 스모크 OK · 일정 골든 넷 SAME · 이벤트 골든 OK 52 skipped 4 · scripts 0줄. UI 151은 처음 메모리로 죽어 다시 찍어 `UI SHOTS OK 151`, V0의 해시와 151/151 같음. 084 V4의 장(B0)과는 DIFF 63(카운터 · 멈춤 · 설정 · quit) — V0에서도 같은 63이라 084b 전부터 있던 차(까닭 모름 → BACKLOG 084b-1). V3 골든: 49~52행 넷째 칸만 바뀜(`4307cc7a…` → `627a9c20…`), `OK 52 skipped 0`, hit_feel 6/6. V4(HEAD `5c8f513`) 모두 통과.
+
+## 계획 085 — 연계 ⑨ 장인 시험 · ⑩ 혼사의 명예 (2026-12-07)
+
+계획 `docs/plans/085-masterpiece-and-wedding.md` v2(검토 2회 — design D1 · tech T1 · T2 해소, 둘 다 APPROVE). 세부는 계획의 같은 번호 절이 원본.
+
+- 2430. 폭(메인이 대신 고름): 의뢰 일곱(⑨ 셋 · ⑩ 셋 `chains/`, 한 번뿐인 판 `variants/draper_awning`), 이야기 일곱, 날 파일 일곱, 소식 둘, 노트 일곱 사람(루치아 · 조반나 새로), 새 테스트 0, 봇 단계 열일곱. 마르치아는 상대로만 선다(의뢰인 그림 0).
+- 2431. ⑨ 장인 시험 `masterpiece` 46 · 51 · 58일차, 루치아(견직 길드 도제) × 마르치아 — 몸통 스침도 · 받아 주기 · 대련. "낡은 작은 규칙"은 과부의 도제 조항(5장의 예고). 2323의 "둘은 55~58"은 T408 ①(판 사이 5일)과 함께 설 수 없어 하나만 55~58.
+- 2432. ⑩ 혼사의 명예 `wedding` 55 · 61 · 66일차, 조반나 × 마르치아 무장 해제(혼수 비단) · 로렌초 첫 피(신랑 큰아버지가 산 칼 — bravi의 원뜻을 첫 피로 끝냄) · 굴리엘모 모자(혼례 아침 문 앞 겨루기). 첫 피를 가운데 판에 둔 까닭: (첫 피 · 07)이 이미 둘, 07은 66일차에만 섬.
+- 2433. 날의 까닭: 083 2365의 고정 규칙. 46일차는 늘 해냄의 4장 첫날, `HEADS_FILLED_END` 56 → 66, 늘 해냄 `1-end` 40%에 꼭 닿음.
+- 2434. 한 번뿐인 판 예비를 놓는다: 63일차 `draper_awning`(에밀리오 × 로산나 첫 피, 이야기 파일 있음 — v2 T1). 085 혼자서는 반반 · 반반b `55-74` 25%에 닿을 수 없어 투영(+ 087 · 088 몫 7 = 16/60)으로 읽고 실측은 087 · 088로(BACKLOG 085-3).
+- 2435. 자리와 이름: 의뢰 · 이야기 · 날(꼬리 복사 + 머리, 63은 `draper_apron`만 뺌) · 소식 `masterpiece_clause`(wait 7) · `wedding_talk`(wait 11).
+- 2436. 봇 판 열일곱 `mast*` · `wed*` · `awning*`, 띠는 2081. 마르치아 판에 `-Meet mid`(받아 주기만 뺌).
+- 2437. 의뢰의 칸과 글(임시): 본뜰 의뢰 `lace_3` · `appeal_1` · `usurer_exam` · `lace_4` · `count_toll` · `pair_hatter`. 사연 · 한마디의 금지 말은 조건의 스침 / 유효타 꼴에 맞추고 상대의 공방 규칙 이름을 채점의 흠으로 쓰지 않는다(v2 D1). (모자 · 07)은 `pair_hatter`의 둘째(v2 T2).
+- 2438. 노트: 루치아 · 조반나 노트(갈래 `main`), 마르치아의 속 · S0 · 놀라움을 〔판〕으로, 굴리엘모 · 로렌초 · 에밀리오 · 로산나에 판 줄. `characters.md`의 "→ 085〕" 0.
+- 2439. 표: `PAIRED` 셋(`masterpiece_3` ↔ `usurer_exam` · `pair_hatter` ↔ `wedding_3` · `first_blood_usurer` ↔ `wedding_2` — 셋째는 작업 0 ③이 찾음), `NEW_FACES` 13(`masterpiece_1` · 문 `knot.masterpiece`), `CROSSOVER` 둘(`wedding_2` 03 · `wedding_3` 07 — `draper_awning`은 T238이 빼므로 없음), `CHARACTER_KINDS` 루치아 · 조반나 `main`.
+- 2440. 고친 테스트(같은 ID): `CHAIN_DAYS` · `ONE_OFFS` · `HEADS_FILLED_END` · 명단(02 · 03 · 07) · 그림(`NO_PORTRAIT` 여섯 — 085b가 뺀다) · 무대.
+- 2441. 골든 · UI 기대: 그대로 둘 골든 SAME, 실제 일정 넷은 46일차부터, UI는 연습 선택 · 폐점 · "돌진" 글의 장만.
+- 2442. "돌진" → "공격"(`duel_hud.gd` 26 · 27 · 849행, `ui_shots.gd` 553행) — BACKLOG 084-1 닫음. 멧돼지의 공격 이름 · `duel_summary.gd` 키 · 소리 `charge`는 그대로.
+- 2443. 커밋 차례: 작업 0 → V0 → 문 A → C1a → V0b → C1b → V1 → C1 → V2 → C2 → C3.
+- 2444. 085b — 의뢰인 그림 둘(루치아 · 조반나, 장 2 · 몫 4)을 088b에서 당김. 088b는 베네데토 · 타데오 둘.
+- 실행 줄 ①(작업 0 · V0 · 문 A · V0b): 작업 0 ③ 대체 0, `PAIRED` 셋째 줄을 찾음, `masterpiece_1`은 `graze_penalty` 10을 적음(본뜬 `lace_3`은 0). V0: 늘 해냄 `1-end` 68/180 38%, 반반 · 반반b `55-74` 4/60, UI 151. 문 A: (68 + 4) / 180 = 40% — 지남. V0b: 여섯 손의 `band` · `bandend` · `walkvia` 차 0, 늘 해냄 72/180 40%, 반반 · 반반b `55-74` 9/60 15%(+5). 반반 46일차에 굴리엘모가 둘(`amends_leandro` 곁 이야기 + 꼬리 `draper_apron`) — 새 판이 만든 겹침이 아니고 V0에도 같은 꼴 넷(늘 해냄 35 · 반반b 45 · 못 해냄 · 다친 손 52)이라 받아들임.
+- 실행 줄 ②(V1 · C1 `5ec43b1`): tests 336/336(A 84 · B 87 · C 82 · D 83 — 첫 돌림에서 T411 `masterpiece_clause` 61자로 걸려 57자로 줄임) · 스모크 OK · OLD14 42 · nostory · `storygold100` · `storygold500` SAME · 이벤트 골든 OK 52 skipped 0 · 골든 넷 처음 다른 날 46(`golddays` other 0) · 걷기 V0b와 같음 · `walkchain` 늘 해냄 masterpiece 46 → 58 · wedding 55 → 66 · `storylong` OK(`bandact` 여섯 OK) · UI 151 DIFF 17(`select*` 여덟 · `closing-ch4*` 셋 · `closing-ch5*` 여섯 — 눈 판정 받아들임, "돌진" 글은 `select-marzia`의 막는 법에서만 보임). `walkfoe,55-74` 상위 셋: 반반 07 16 · 06 14 · 02/03 8, 반반b 07 15 · 06 14 · 02 9, 열쇠 거절 07 11 · 06 8 · 03 6. `walkgap` 늘 해냄 3 → 1, 반반 13 → 9, 반반b 13 → 8.
+- 실행 줄 ③(V2 · C2): 열다섯 단계가 띠 안 — `mast2` 69.6초 · 100점 60(받아 주기), `wed1` 해냄 56 · 28.7초(무장 해제 — 평균은 수만), `wed2` 55.8초 · 100점 54, `wed3` 71.2초 · 100점 60, `awning` 79.4초 · 100점 60. 둘이 밖: `mast1`은 기본 손(가운데 노림)이 팔을 판당 1.28 스쳐 100점 5 — **봇 인자를 몸통을 노리는 손 `-Counter thrust`로 고침**(`nino4`의 `hand` · `spice`의 `arm`과 같은 꼴, 의뢰 값 0) → 39.2초 · 100점 60, wrong 41.2초 · 100점 50. `mast3`(대련)은 64.0초로 띠 60 밖 → 사다리 한 걸음 `opponent_recover_posture` 2 → 1 → 49.8초 · 조건 종료 60, wrong 49.0초 · 조건 종료 40. `wed1wrong` · `wed1naive`는 `wed1`과 같은 수(받아넘기는 손에는 `-Miss`가 닿지 않음 — 수만). V2″: tests 336/336 · `storygold` · `storygold100` · `storygold500` SAME.
