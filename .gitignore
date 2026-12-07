@@ -8,3 +8,5 @@
 /docs/style/generated/
 # Local secrets written by `elevenlabs onboard`
 /.env
+# 러너(tools/runner/run-plans.ps1)의 상태 · 로그 · 보고 모음
+/.runner/
