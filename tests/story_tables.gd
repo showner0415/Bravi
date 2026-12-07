@@ -49,7 +49,7 @@ const CHARACTER_KINDS := {
 	"adele": "main", "anselmo": "main", "nino": "main", "tomaso": "main", "nella": "main", "raffaele": "main",
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "planned", "giovanna": "planned",
-	"benedetto": "planned", "taddeo": "planned", "ferruccio": "recurring_opponent", "marzia": "planned", "ugo": "planned",
+	"benedetto": "planned", "taddeo": "planned", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "planned",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []
