@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "도제 우두머리 산드로"
+dialogue = "도제 우두머리 산드로입니다. 대학 앞 길을 학생들이 강의 때마다 막습니다. 학문의 길이라나요. 우리 애들 수레가 밀고 들어갔다가 멱살잡이가 났지요. 학생들이 교본대로 판 한 번으로 가리자며 장학생 페루초를 세웠습니다. 그 녀석은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리를 좌우로 벱니다.
+도제는 길드 규칙상 칼을 못 찹니다. 그래서 대리를 사러 왔습니다. 첫 피면 끝이랍니다. 그 녀석은 어릴 적부터 책에 적힌 대로만 칼을 쥡니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "수레가 지나갑니다. 학생들은 교본을 덮고 길을 비켰습니다."
+decline_line = "알겠습니다. 우리 애들은 돌아서 가지요."
+fail_line = "수레는 돌아갑니다. 학생들이 길에 서서 교본을 읽더군요."
+partial_line = "수레는 지나갑니다. 피가 좀 났다고 길드가 시끄럽습니다. 덜겠습니다."
+sets_flags = PackedStringArray("chain.town_gown.1")
+excluded_flags = PackedStringArray("chain.town_gown.1")

@@ -24,6 +24,7 @@ const CROSSOVER := {
 	"veteran_2": {"who": ["opponent_11.tres"], "decision": 2275},
 	"lace_2": {"who": ["모자 장인 클라라", "opponent_06.tres"], "decision": 2284},
 	"lace_3": {"who": ["opponent_03.tres"], "decision": 2284},
+	"town_gown_2": {"who": ["opponent_03.tres"], "decision": 2372},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -47,7 +48,7 @@ const CHARACTER_KINDS := {
 	"serafina": "main", "agostino": "main", "cornelia": "main", "bastiano": "main", "rosanna": "recurring_opponent", "boar": "main",
 	"adele": "main", "anselmo": "main", "nino": "main", "tomaso": "main", "nella": "main", "raffaele": "main",
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
-	"pippo": "main", "ottavia": "main", "sandro": "planned", "lucia": "planned", "giovanna": "planned",
+	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "planned", "giovanna": "planned",
 	"benedetto": "planned", "taddeo": "planned", "ferruccio": "recurring_opponent", "marzia": "planned", "ugo": "planned",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
@@ -66,6 +67,7 @@ const RECURRING_STEPS := [
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.
 const NEW_FACES := {
 	"opponent_11": {"first_tale": "carnival_1", "gate": "knot.carnival", "decision": 2260},
+	"opponent_12": {"first_tale": "town_gown_1", "gate": "knot.town_gown", "decision": 2365},
 }
 
 ## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐.

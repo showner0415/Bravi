@@ -1905,6 +1905,8 @@ const CH3_DONE_AT := CH3_OPEN_DONE + 1
 const CH4_OPEN_DONE := CH3_DONE_AT + 24
 const KNOTS_CH4: Array[String] = ["knot.dojo", "knot.fathers_sword"]
 const KNOT_VETERAN := "knot.veteran"
+## 계획 083 결정 2367: 5장 문이 appeal을 꼭 기다리고 매듭 7을 센다(⑦ ⑧의 끝 표시).
+const KNOTS_CH5: Array[String] = ["knot.appeal", "knot.town_gown"]
 
 
 ## 3장의 끝이 kept면 page 갈래, failed면 base 갈래의 앞 장 표시.
@@ -2067,6 +2069,7 @@ func _ch5_day(day_number: int, flags_value: Array, score := -1) -> DayState:
 func _ch5_prior_flags(scar_end := "kept") -> Array:
 	var flags_list: Array = _ch4_prior_flags()
 	flags_list.append(KNOT_VETERAN)
+	flags_list.append_array(KNOTS_CH5)
 	flags_list.append(StoryLine.done_flag(CH4_ID, CH4_FIRST_DAY, scar_end, CH4_DONE_AT))
 	return flags_list
 

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "도제 우두머리 산드로"
+dialogue = "산드로입니다. 학장이 결국 학칙 판을 열었습니다. 장터와 광장에서 칼을 뽑은 장학생은 사범 앞에서 한 판으로 자리를 지켜야 한답니다. 시험관은 도장의 아고스티노 사범이고요. 그 사범은 막기만 하면 꾸짖듯 찔러 온답니다.
+사범의 칼 든 팔에 한 줄이면 자리를 지킵니다. 녀석은 칼을 뽑을 수도, 대리 값을 낼 수도 없습니다. 값은 제가 냅니다. 녀석한테는 말하지 마십시오. 같은 방앗간 마을에서 장학 시험을 같이 봤습니다. 붙은 건 녀석이었지요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "녀석이 자리를 지켰습니다. 대리를 누가 샀느냐길래 학칙이라 했지요."
+decline_line = "알겠습니다. 녀석 혼자 사범 앞에 서겠지요."
+fail_line = "녀석은 한 학기를 쉰답니다. 그래도 책은 안 놓겠다더군요."
+partial_line = "자리는 지켰는데 사범이 피를 봤답니다. 학장이 혀를 찹니다. 덜겠습니다."
+sets_flags = PackedStringArray("knot.town_gown")
+success_flags = PackedStringArray("town_gown_kept")
+requires_flags = PackedStringArray("chain.town_gown.3")
+excluded_flags = PackedStringArray("knot.town_gown")

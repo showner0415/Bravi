@@ -295,18 +295,18 @@ func t233_resources() -> String:
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
 	_expect(errs, schedule != null and schedule.chapters.size() == 5 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict", "[실제] 일정의 chapters가 실제 장 다섯(sheath · hearing · ledger · scar · edict)이 아니다")
 	if schedule != null:
-		# 장의 이야기 열하나: 열쇠 다섯(대기 0)과 곁 여섯 — 곁 셋은 장 묶음 연계 ⑤(계획 076c)
-		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing"}
-		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3"]
+		# 장의 이야기 열넷: 열쇠 다섯(대기 0)과 곁 아홉 — 곁 여섯은 장 묶음 연계 ⑤ · ⑦(계획 076c · 083)
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing", "appeal_1": &"ledger", "appeal_2": &"ledger", "appeal_3": &"ledger"}
+		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3", "appeal_1", "appeal_2", "appeal_3"]
 		for tale in schedule.tales:
 			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
-			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro · scar_nino · guild_matteo · edict_anselmo · dyers_1 · dyers_2 · dyers_3 열하나)" % String(tale.id))
+			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro · scar_nino · guild_matteo · edict_anselmo · dyers_1 · dyers_2 · dyers_3 · appeal_1 · appeal_2 · appeal_3 열넷)" % String(tale.id))
 	# 궂은일 둘(noble_baker · noble_ledger)만 해냄에 story.oath_bent를 적고 나머지는 비어 있다(계획 068b 1820)
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		var file := commission.resource_path.get_file()
 		var want_flags := PackedStringArray(["story.oath_bent"]) if file == "noble_baker.tres" or file == "noble_ledger.tres" else PackedStringArray()
 		# 계획 094 2243 · 2244 — 되풀이 사본의 해냄 표시
-		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept"}
+		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept", "town_gown_4.tres": "town_gown_kept"}
 		if kept_marks.has(file):
 			want_flags = PackedStringArray([String(kept_marks[file])])
 		_expect(errs, commission.success_flags == want_flags, "[실제] 의뢰 %s(%s)의 success_flags가 기대와 다르다 %s" % [commission.client_name, file, str(commission.success_flags)])
@@ -1236,10 +1236,10 @@ const REAL_GATES := {
 	"hearing": [14, 28, 20, 6, 34, 0],  # 076c 결정 2107: 반반 손의 문(V3 g7 — ch2=14/28)
 	"ledger": [20, 24, 33, 6, 50, 2],
 	"scar": [20, 24, 46, 6, 66, 3],
-	"edict": [20, 24, 60, 6, 80, 5],  # 080 결정 2279: 5장 매듭 5
+	"edict": [20, 24, 60, 6, 80, 7],  # 080 결정 2279: 5장 매듭 5 → 083 결정 2363: 7(appeal 더함)
 }
 ## 결정 2103: 장마다 꼭 맺어야 할 연계(076c — 3장은 강 위의 염색장)
-const REAL_REQUIRES := {"ledger": ["dyers"]}
+const REAL_REQUIRES := {"ledger": ["dyers"], "edict": ["appeal"]}  # edict 줄은 083 결정 2373
 const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8}
 const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict"]
 # 1막의 손으로 짠 창의 끝 — 날 목록의 길이가 아니다(092 2182)

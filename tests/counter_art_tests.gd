@@ -35,9 +35,10 @@ const PORTRAITS := {
 	"dyers_3.tres": "raffaele.png", "raffaele_pond.tres": "raffaele.png",
 	"veteran_1.tres": "bruno.png", "veteran_3.tres": "bruno.png", "veteran_2.tres": "ottavia.png", "veteran_4.tres": "ottavia.png",
 	"lace_1.tres": "lorenzo.png",
+	"appeal_1.tres": "cecilia.png", "appeal_2.tres": "leandro.png", "appeal_3.tres": "cecilia.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(080b가 다시 비웠다).
-const NO_PORTRAIT: Array[String] = []
+const NO_PORTRAIT: Array[String] = ["town_gown_1.tres", "town_gown_2.tres", "town_gown_3.tres", "town_gown_4.tres"]  # 083 결정 2372 — 083b가 그리면 뺀다
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

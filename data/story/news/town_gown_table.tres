@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"town_gown_table"
+text = "도제 우두머리 산드로와 장학생 페루초가 한 탁자에 앉았다고 한다. 다툼이 나면 광장에 판부터 세운다나."
+after_chapter = &"scar"
+wait_days = 10
+needs_end = ""
+requires_flags = PackedStringArray("knot.town_gown")
+excluded_flags = PackedStringArray()

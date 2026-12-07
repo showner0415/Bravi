@@ -693,7 +693,7 @@ func t257_chapter_three_data() -> String:
 	_base_schedule = Old14.schedule()
 	# ① 장
 	_expect(errs, String(chapter.id) == "ledger" and chapter.title == "건너편의 장부" and chapter.key_tale == &"ledger_serafina", "[①] id · 제목 · 열쇠 이야기")
-	_expect(errs, chapter.side_tales.size() == 1 and chapter.side_tales[0] == &"amends_leandro", "[①] 곁 이야기가 amends_leandro 하나가 아니다")
+	_expect(errs, chapter.side_tales.size() == 4 and chapter.side_tales[0] == &"amends_leandro" and chapter.side_tales[1] == &"appeal_1" and chapter.side_tales[2] == &"appeal_2" and chapter.side_tales[3] == &"appeal_3", "[①] 곁 이야기가 amends_leandro · appeal_1~3 넷이 아니다(083 결정 2373)")
 	_expect(errs, chapter.retry_limit == 0 and chapter.requires_flags.is_empty() and chapter.prologue_text == "" and chapter.prologue_resume_text == "", "[①] 다시 청함 · 요구 표시 · 서장이 있다")
 	_expect(errs, chapter.branches.size() == 2 and chapter.branches[0] != null and chapter.branches[1] != null, "[①] 갈래가 둘이 아니다(%d)" % chapter.branches.size())
 	var longest := 0

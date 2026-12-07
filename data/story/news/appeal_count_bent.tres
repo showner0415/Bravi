@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"appeal_count_bent"
+text = "젊은 백작 레안드로가 벌통 언덕 앞에서 고개를 숙였다고 한다. 궂은일 값을 적던 장부는 불에 넣었다나."
+after_chapter = &"ledger"
+wait_days = 11
+needs_end = ""
+requires_flags = PackedStringArray("story.oath_bent", "chain.appeal.2")
+excluded_flags = PackedStringArray()

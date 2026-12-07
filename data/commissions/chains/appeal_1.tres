@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 45
+early_hint = "아직입니다"
+ready_text = "이제 끝내 주세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "양봉가 체칠리아"
+dialogue = "양봉가 체칠리아입니다. 벌통 언덕 소송이 항소 법정으로 갑니다. 법정이 서기 전에 백작 댁 장부를 맡은 건너편의 세라피나가 언덕의 벌통을 하나하나 적어 가겠답니다. 적힌 통은 판결까지 손을 못 댑니다. 그 여자는 물러서는 손을 한 번 보면 다음엔 파고듭니다.
+겨울 앞이라 통을 덮어야 합니다. 벌통 앞에서 피 냄새가 나면 벌이 성냅니다. 그 여자 칼을 다 받아 주시고, 그다음에 장부를 덮게 해 주세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 6
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "장부가 덮였습니다. 통마다 덮개를 하나 더 쳤습니다."
+decline_line = "알겠습니다. 덮개는 제 손으로 치겠습니다."
+fail_line = "통마다 백작 댁 표가 붙었습니다. 덮개는 판결 뒤에나 칩니다."
+partial_line = "장부는 덮였는데 피를 봤답니다. 벌들이 한동안 사납겠어요. 덜겠습니다."
+sets_flags = PackedStringArray("chain.appeal.1")
+excluded_flags = PackedStringArray("chain.appeal.1")
