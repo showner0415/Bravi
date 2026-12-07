@@ -21,7 +21,7 @@ dialogue = "견직 길드의 시험관 마르치아가 내가 잡아 둔 비단 
 피는 안 되오. 길드와 척지면 내 비단은 영영 못 파오. 그 여자의 자세만 세 번 무너뜨려 시험받는 맛을 보여 주시오. 무너진 사람을 치면 셈은 없소."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 3
-opponent_recover_posture = 3
+opponent_recover_posture = 2
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
