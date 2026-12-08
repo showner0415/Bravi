@@ -204,6 +204,8 @@
 | `--lu-dress` / `-sh` | `#8C7BA0` / `#7A6A8E` | S23 V63 / S25 V56 | 0.51 / 0.44 | 루치아 원피스 · 걷은 소매(계획 085b 결정 2449. 대표 면 — 색조 268° · S ≤ 40%, 바랜 라일락. 시안 `#9282A4`는 코르넬리아와 Y 차 0.099로 얇아 어둡게 옮겼다 — 판 S0 전, 2449a. 머리띠 · 실은 `--cl-ribbon`, 북 · 실패는 `--sc-knob`, 머리털은 `--sa-hair`) |
 | `--gi-dress` / `-sh` | `#566144` / `#485239` | S30 V38 / S30 V32 | 0.36 / 0.31 | 조반나 드레스 · 소매(계획 085b 결정 2449. 대표 면 — 색조 83° · S ≤ 40%, 짙은 올리브 녹색. 시안 `#4E6440`은 니노와 색조 · Y가 모두 걸려 옮겼다 — 판 S0 전, 2449a. 목둘레 천은 `--cl-ribbon`, 머리털은 `--sa-hair`) |
 | `--gi-silk` / `-sh` | `#D9B0B2` / `#C79A9D` | S19 V85 / S23 V78 | 0.73 / 0.64 | 조반나의 혼수 비단 한 폭(계획 085b 결정 2449. 둘째 큰 면 — 색조 357°, 연한 장밋빛. 시안 `#D9B3AE`는 황토 · 살빛 계열과 색조가 가까워 3° 옮겼다 — 2449a. 접은 윗변의 밝은 띠 하나는 `#E8CACB`, 무늬 · 술 없음) |
+| `--bn-coat` / `-sh` | `#617A61` / `#546954` | S20 V48 / S20 V41 | 0.45 / 0.39 | 베네데토 모자 + 겉옷 한 벌(계획 087b 결정 2523. 대표 면 — 색조 120° · S ≤ 40%, 바랜 회녹색. 모자를 다른 칠로 두지 않는다. 함 · 지팡이는 `--sc-knob`, 멜빵 · 허리띠는 선 색, 머리털은 `--sa-hair`) |
+| `--td-coat` / `-sh` | `#475A63` / `#3D4D55` | S28 V39 / S28 V33 | 0.34 / 0.29 | 타데오 겉옷(계획 087b 결정 2523. 대표 면 — 색조 199° · S ≤ 40%, 짙은 청회색. 소매 끝 · 깃은 `--cl-ribbon`, 가방은 `--sa-belt`, 머리털은 `--sa-hair`) |
 | `--st-shade` | `#3A3027` | S33 V23 | 0.19 | 무대 가운데 그늘 |
 | `--st-sky` | `#3E4A55` | S27 V33 | 0.28 | 밤하늘 |
 | `--st-ground` | `#4E4336` | S31 V31 | 0.27 | 땅 |
@@ -2120,3 +2122,35 @@ Colors: Only these: the parchment E9D8B4, a slightly darker parchment D2B98C, th
 | 표정 | 눈썹 | 눈 | 입 |
 |---|---|---|---|
 | 지킴 | 선 색의 짧고 굵은 수평 곧은 막대 둘, 미간이 넓다 | 점 둘과 각 점의 바깥 아래로 처지는 짧은 눈가 주름 선 하나씩 | 짧은 흰 수염에 반쯤 묻힌 짧은 곧은 선, 흉터 쪽 끝만 조금 내려감 |
+
+
+# 계획 087b의 줄 (의뢰인 둘 — 베네데토 · 타데오. 결정 2519~2532)
+
+영어, ASCII만, 큰따옴표 없이(결정 187). 게임 · 작가 이름 없음. 있는 블록은 고치지 않고 아래만 더한다(결정 195). 후보 a · b 없이 사람마다 **한 장**이다(결정 2520). 파일은 `prompts/087b-benedetto.txt` · `087b-taddeo.txt`(둘 다 한 장 길)이고 다시 그리기는 `-2` · `-3`(직전 그림을 넣는 `Change:` 한 줄)이다. 파일이 정본이고 이 절은 요약이다.
+
+- **공통**: 본보기 `prompts/083b-sandro.txt`의 차례 · 블록 그대로(넣는 그림은 스케치 `generated/in/087b-in-client-<benedetto|taddeo>.png` 하나). 바꾸는 줄은 083b 산드로와 같은 목록 — `Subject:` · 구도 둘째(손의 자리) · 셋째(소품이 틀 안) · 둘째 항목 끝의 표정 문장 · 셋째 항목(디테일) · 다섯째 항목(칠) · 일곱째 Do not add · 색 첫째 줄. 남자라 `He` / `His`. 바꾸지 않은 블록은 `083b-sandro.txt`와 글자까지 같다(diff로 확인 — 바뀐 줄은 5 · 9 · 10 · 14 · 15 · 17 · 19 · 22).
+- **베네데토**(`Subject:`에는 `pilgrim`을 쓰지 않고 꼴만 — `a sturdy traveller of about fifty from the mountain villages`, 순박): 넓고 둥근 얼굴 · 수염 없음 · 짙은 짧은 머리. 모자 `a wide round felt hat with a low rounded crown and a broad flat brim that stays level all around, the same faded green as his coat; the brim ends above his eyebrows`, 겉옷은 같은 바랜 회녹색의 닫힌 거친 모직(두 어깨를 덮음). 함 — 판 S0 눈 판정에 따라 스케치보다 크게: `the peaked top of the box shows clearly above his shoulder on the viewer's right, a big visible shape about as wide as his head`(함 폭은 계획의 0.4~0.9 Fw 안), 멜빵 두 줄이 가슴 앞으로 내려오고 오른손 엄지를 한 줄 아래에 건다. 보는 쪽 왼손이 `a plain wooden walking staff with a rounded knob at the top, upright, its top at the height of the hat brim`. 칠: 모자 · 겉옷은 한 칠, 함 · 지팡이는 밝은 나무, 멜빵 · 허리띠는 선 색. Do not add: 공통 `a beard` · `a headscarf` · `a sword` · `a scabbard` · `a spear` · `any weapon` · `a badge` · `an emblem` · `armor` · `gloves` · `jewelry` · `a cross` · `a skull` · `blood` · `bandages`에 `a shell` · `a gourd` · `a bottle` · `a cloak` · `a cape` · `a vest` · `a feather` · `a hat band` · `a rosary`.
+- **타데오**(`Subject:`는 `a tired town doctor of about forty-eight`, 고단함): 마른 갸름한 얼굴 · 수염 없음 · 조금 넓은 이마, `Nothing covers his head.` 짙은 청회색 닫힌 겉옷 · 좁은 크림 깃, `The sleeves of his coat are rolled up to the elbows, showing the folded cream cuffs of his shirt and his bare forearms.` 가방 — 판 S0 눈 판정에 따라 손잡이를 쥔 모습으로 가방 전체와 손잡이가 틀 안에 온전히: `a flat worn brown leather bag by its one short handle in front of his waist; the bag is closed, with one flap and no decoration`, 오른손은 덮개 위에 편다(구도 셋째 `The whole bag and its handle stay inside the picture with a margin`). 칠: 겉옷 한 칠, 깃 · 소매 끝은 크림, 가방은 `--sa-belt`. Do not add: 공통에 `a hat` · `a cap` · `a mask` · `a cane` · `a cloak` · `an apron` · `bottles` · `tools` · `a book`.
+- **없어야 할 말**(바꾸는 줄에서 — 막는 구절 `No …` · `holds no sword` · `Nothing covers …` · Do not add 목록 안은 세지 않는다. 낱말 앞머리로): 083b의 목록(위 "계획 083b의 줄")에 `skull` · `bone` · `cross` · `crucifix` · `rosary` · `relic` · `saint` · `holy` · `sacred` · `plague` · `beak` · `mask` · `scalpel` · `saw` · `syringe` · `leech` · `vial` · `potion` · `glove` · `beard` · `moustache` · `mustache` · `white` · `silver` · `jewel`을 더한다. 베네데토는 여기에 `pilgrim` · `shell` · `scallop` · `gourd` · `bottle` · `cloak` · `cape` · `mantle` · `vest` · `quilt` · `robe` · `habit` · `cassock` · `monk` · `friar` · `priest` · `hood` · `cowl` · `feather` · `olive` · `yellow` · `grey` · `gray` · `dust` · `rope`, 타데오는 `hat` · `cap` · `cane` · `stick` · `staff` · `black` · `red` · `crimson` · `scarlet` · `wine` · `gown` · `robe` · `cloak` · `cape` · `hood` · `apron` · `book` · `bottle` · `jar` · `bandage`를 더한다. `Subject:`에 결투 · 성유물 · 성인 · 유골 · 역병 · 조합 · 순례 · 성지를 쓰지 않는다(034 막힘).
+
+## 새 색 (결정 2523 — 대표 면 둘, 034 결정 348의 규칙)
+
+위 팔레트 표에 `--bn-coat` · `--td-coat`(각 `-sh`)를 먼저 더했다(결정 195). 규칙: 스물아홉 의뢰인의 대표 면과 점유 10% 이상의 큰 면, 서로와 색조 차 ≥ 20° 또는 Y 차 ≥ 0.08, S ≤ 40%, Y ≥ 0.30, 신호 구역(S ≥ 55% · V ≥ 85%) 밖. 목표는 색조 30° 또는 Y 0.10. 판 S0이 시안을 그대로 굳혔다(작업 1 — 옮김 0).
+- **베네데토 겉옷 + 모자** `#617A61`(120° · S 20% · Y 0.451), 그림자 `#546954`. 가장 얇은 곳은 넬라 Y 차 0.090(목표 0.10에 0.01 모자람 — 걸리면 칠 옮김). 니노 9° · Y 0.099, 산드로 22.5° · Y 0.128.
+- **타데오 겉옷** `#475A63`(199° · S 28% · Y 0.340), 그림자 `#3D4D55`. 가장 얇은 곳은 어두운 이웃 아델레 · 오타비아(색조 25° · 28°), 이네스 8° · Y 0.101. 생성이 5° 넘게 한쪽으로 옮기면 20° 아래 → 칠 옮김.
+
+## 표정 새 줄 둘 (결정 2524)
+
+표(위 얼굴 절의 줄 설명)에 같은 말로 올렸다: **순박**(베네데토 — 조금 든 굵고 짧은 둥근 호 둘 / 위로 굽은 짧은 선 둘(웃음기로 감은 눈) / 양 끝이 아주 조금 오른 다문 짧은 곧은 선) · **고단함**(타데오 — 가는 수평 곧은 막대 둘 / 곧은 눈꺼풀 선이 위 절반을 덮은 점 둘과 점 바로 아래 짧은 아래로 굽은 호 하나씩 / 두 눈 사이 폭의 다문 넓은 곧은 선). 표정 표는 바이블 4절 35줄 + 명세만의 난처 1줄 = 36줄에 둘을 더해 38줄이다. 새 둘끼리 눈썹 · 눈 · 입이 셋 다 다르다. 가장 가까운 줄: 순박 ↔ 자부(눈썹 호 대 막대 · 입 호 대 곧은 선) · 능청, 고단함 ↔ 담담함(눈 덮음 절반 + 눈 밑 호 · 입) · 가늠(눈썹 굵기 · 눈 밑 호). 프롬프트의 표정 문장은 이 표에서 옮긴다.
+
+| 표정 | 눈썹 | 눈 | 입 |
+|---|---|---|---|
+| 순박 | 조금 든 굵고 짧은 둥근 호 둘(안쪽 · 바깥 끝 높이 같음) | 위로 굽은 짧은 선 둘(웃음기로 감은 눈) | 양 끝이 아주 조금 오른 다문 짧은 곧은 선 |
+| 고단함 | 가는 수평 곧은 막대 둘(안쪽 · 바깥 끝 높이 같음) | 곧은 눈꺼풀 선이 위 절반을 덮은 점 둘과 점 바로 아래의 짧은 아래로 굽은 호 하나씩(눈 밑 그늘) | 두 눈 사이 폭의 다문 넓은 곧은 선 |
+
+## 판정 줄
+
+- 굳은 확인: 080b의 판정 줄(034 작업 4의 H3 · H4 · H5 · K1 · K2′ · K3′ · K5 · K6 · G8, 머리 높이 ±15%, 틀 · 구멍 · d2) 그대로. 새 대표 면 둘은 스물아홉 + 서로의 큰 면과 위 규칙으로. **눈썹 들림**: 두 사람 모두 눈썹 안쪽 끝이 바깥 끝보다 높은 양 ≤ 0.03 Fh(굳은 확인 — 2450a에서 배움).
+- **베네데토의 표지**: 우고와 갈림(흰 머리털 · 수염 · 한쪽 망토 · 조가비 · 조롱박 부류 0 — 자의 한계로 넘기지 않는다), 수염 부류 0, 모자 챙이 수평(챙 폭 ≥ 1.5 Fw · 아래 가장자리 기울기 ≤ 10° · 접힘 0, 눈썹 위에서 끝남), 모자와 겉옷이 한 칠, 함의 지붕 꼴 윗끝이 오른쪽 어깨 위로 솟고(폭 0.4~0.9 Fw · 얼굴 상자와 겹침 0) 멜빵 두 줄, 지팡이 덩이가 곧고(기울기 ≤ 10° · 길이 ≥ 1.5 Fh) 얼굴 상자와 겹침 0 · 위 끝이 틀 안. 눈썹 들림 ≤ 0.03 Fh.
+- **타데오의 표지**: 역병 의사 꼴 없음(가면 · 머리 위 덩이 · 지팡이 0 — 자의 한계로 넘기지 않는다), 수염 부류 0, 머리 위 솟음 ≤ 0.25 Fh, 걷은 소매(팔꿈치 아래 맨 팔뚝 둘 · 크림 소매 끝), 가방 덩이가 허리 높이 · 얼굴 상자 밖 · 손잡이까지 틀 안(좌우 4열 불투명 0), 닫힌 가방. 눈썹 들림 ≤ 0.03 Fh.
+- 눈 확인: 칼 · 피 · 상처 · 글자가 없다, 베네데토가 우고 · 수도사로 읽히지 않고 함이 관 · 배낭이 아니라 작은 함으로 읽힌다, 지팡이가 무기 · 마르치아의 잣대로 읽히지 않는다, 타데오가 역병 의사 · 학자 · 야경대로 읽히지 않는다, 순박이 자랑으로 · 고단함이 슬픔 · 근심으로 읽히지 않는다, 회녹색이 넬라 · 니노 · 산드로와, 청회색이 아델레 · 오타비아 · 이네스와 갈린다, 얼굴이 가려지지 않는다.

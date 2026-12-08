@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의뢰인 둘 견본 (베네데토 · 타데오)</title>
+<style>
+/* 계획 087b 결정 2521 · 2522 · 2523 · 2524: 085b 견본의 손 — 선 5.2, 층을 뒤에서 앞으로, 의뢰인은 220×390 틀 — 으로 새 의뢰인 둘(베네데토 · 타데오)을 한 장씩 그렸다(후보 a · b 없음 — 2520).
+   칼 · 피 · 글자 · 배지 · 문장 · 십자 · 조가비 · 가면 · 붕대 · 장갑은 없고, 소품(함 · 지팡이 · 약가방)은 얼굴 상자 밖이다.
+   색(시안 그대로): 베네데토 겉옷 · 모자 #617A61(그림자 #546954) · 타데오 겉옷 #475A63(그림자 #3D4D55) · 소매 끝 · 깃 #E2D3B4 · 가방 #5B4630 · 나무 #8A6440.
+   표정: 순박(베네데토) · 고단함(타데오) — 눈 · 입 줄은 faceLines 옆의 주석.
+   인자: ?key=1 (재기의 부류 확인: 부류마다 한 색, 선은 그대로. 각 section의 data-map에 부류=색을 적는다) */
+:root { --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2; --in-bg: #D8D8D8; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+.line > .heavy { stroke-width: calc(var(--lw) * 1.9); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, c) => `<path d="${d}" style="--base: var(--${c})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+const seg = (ax, ay, bx, by, wa, wb) => { const dx = bx - ax, dy = by - ay, n = Math.hypot(dx, dy), px = -dy / n, py = dx / n;
+  const p = (x, y, w, s) => `${(x + px * w / 2 * s).toFixed(1)},${(y + py * w / 2 * s).toFixed(1)}`;
+  return `M${p(ax, ay, wa, 1)} L${p(bx, by, wb, 1)} L${p(bx, by, wb, -1)} L${p(ax, ay, wa, -1)} Z`; };
+
+// 부류마다 [칠, 그림자]. key 굽기는 부류마다 순수한 한 색(그림자도 같은 색).
+const PAL = {
+  benedetto: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#3A2A22", "#2F221B"], coat: ["#617A61", "#546954"], wood: ["#8A6440", "#76543A"], strap: ["#3B2A1E", "#3B2A1E"] },
+  taddeo: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#3A2A22", "#2F221B"], coat: ["#475A63", "#3D4D55"], cream: ["#E2D3B4", "#CBBE9E"], bag: ["#5B4630", "#4A3826"] },
+};
+const KEYC = ["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FF8000", "#8000FF", "#00FF80", "#FF0080", "#80FF00", "#0080FF",
+              "#800000", "#008000", "#000080", "#808000", "#800080", "#008080", "#FF8080", "#80FF80", "#8080FF", "#FFFF80", "#FF80FF", "#80FFFF"];
+function palVars(who) {
+  const o = PAL[who]; let s = "", i = 0, map = [];
+  for (const k in o) { if (KEY) { const c = KEYC[i++]; s += `--${k}:${c};--${k}-sh:${c};`; map.push(`${k}=${c.slice(1)}`); } else s += `--${k}:${o[k][0]};--${k}-sh:${o[k][1] || o[k][0]};`; }
+  return [s, map.join(",")];
+}
+const NOSE = "M108,150 Q102,166 106,171 Q110,174 116,170";
+
+// ---------------------------------------------------------------- 베네데토(산골 순례자): 쉰 안팎의 다부진 사내, 넓은 어깨, 넓적하고 둥근 얼굴, 수염 없음, 짧은 짙은 머리털이 모자 아래 귀 옆으로 조금 보인다.
+// 챙 넓은 둥근 펠트 모자 — 낮은 둥근 머리 덩이 + 평평한 챙(접힘 · 깃 · 띠 없음), 챙 끝은 눈썹 위. 모자와 겉옷은 같은 바랜 회녹색 한 벌. 두 어깨를 덮는 무늬 없는 겉옷, 좁은 가죽 허리띠.
+// 소품: 등에 진 작은 나무 함(지붕 꼴 뚜껑의 위 끝이 보는 쪽 오른쪽 어깨 위로 솟음), 멜빵 두 줄, 보는 쪽 오른손 엄지를 멜빵 아래에 걸었다, 보는 쪽 왼손에 곧은 지팡이(위 끝 둥글게 깎음).
+// 표정 순박: 굵고 짧은 둥근 호 둘(안쪽 · 바깥 끝 높이 같음) / 위로 굽은 짧은 선 둘(웃음기로 감은 눈) / 양 끝이 아주 조금 오른 다문 짧은 곧은 선.
+function benedetto() {
+  const L = 62, R = 158;
+  const box = "M168,222 L212,222 L212,252 L168,252 Z", boxSh = "M196,222 L212,222 L212,252 L196,252 Z";
+  const lid = "M163,224 L190,188 L217,224 Z", lidSh = "M190,188 L217,224 L194,224 Z";
+  const hairBack = "M52,110 L168,110 Q172,140 166,166 Q160,152 156,148 L64,148 Q60,152 54,166 Q48,140 52,110 Z";
+  const face = `M${L},154 Q${L},100 110,100 Q${R},100 ${R},154 Q${R},208 110,208 Q${L},208 ${L},154 Z`;
+  const shade = `M148,114 Q${R},126 ${R},154 Q${R},206 118,208 Q146,188 148,114 Z`;
+  const earL = "M66,142 Q54,142 54,154 Q54,166 66,166 Z", earR = "M154,142 Q166,142 166,154 Q166,166 154,166 Z";
+  const neck = "M86,200 L134,200 L138,236 L82,236 Z", neckSh = "M118,200 L134,200 L138,236 L120,236 Z";
+  const coat = "M82,228 Q34,232 24,270 L16,392 L204,392 L196,270 Q186,232 138,228 Q110,224 82,228 Z", coatSh = "M196,270 Q186,232 138,228 Q184,246 188,296 L190,392 L204,392 Z";
+  const belt = "M18,336 L202,336 L202,346 L16,346 Z";
+  const crown = "M66,114 Q60,60 110,56 Q160,60 154,114 Z", crownSh = "M138,68 Q156,82 154,114 L132,114 Q144,90 138,68 Z";
+  const brim = "M22,105 L198,105 Q202,109 198,114 L22,114 Q18,109 22,105 Z", brimSh = "M20,110 L200,110 Q202,112 198,114 L22,114 Q18,112 20,110 Z";
+  const brows = `${l("M78,136 Q90,128 102,136", "thick")}${l("M118,136 Q130,128 142,136", "thick")}`;
+  const eyes = `${l("M82,157 Q90,148 98,157", "thick")}${l("M122,157 Q130,148 138,157", "thick")}`;
+  const mouth = l("M97,189 L104,191.5 L116,191.5 L123,189");
+  const faceLines = `${brows}${eyes}${mouth}`;
+  // 팔: 보는 쪽 왼팔은 지팡이를 쥐려 팔꿈치에서 위로 접고, 오른팔은 손이 가슴 앞 멜빵에 닿는다.
+  const upL = seg(46, 262, 36, 334, 38, 34), foL = seg(36, 334, 28, 312, 32, 28);
+  const upR = seg(176, 262, 186, 334, 38, 34), foR = seg(186, 334, 156, 304, 32, 28);
+  const handL = "M10,296 Q8,318 26,320 Q42,318 40,296 Z", handR = "M138,284 Q136,306 152,308 Q168,306 166,284 Z";
+  const thumb = "M152,276 Q150,290 158,292 Q166,290 164,276 Q158,272 152,276 Z";
+  const staff = "M20,138 L20,392 L28,392 L28,138 Z", staffSh = "M25,138 L25,392 L28,392 L28,138 Z", knob = "M17,136 Q17,126 24,126 Q31,126 31,136 Q31,143 24,143 Q17,143 17,136 Z";
+  const strapL = seg(80, 232, 56, 288, 10, 10), strapR = seg(140, 232, 164, 288, 10, 10);
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(box, "wood") + f(boxSh, "wood-sh") + f(lid, "wood") + f(lidSh, "wood-sh"), l(box) + l(lid))}
+  ${layer(f(hairBack, "hair"), l(hairBack, "thin"))}
+  ${layer(f(neck, "skin") + f(neckSh, "skin-sh"), l("M86,200 L82,226 M134,200 L138,226", "thin"))}
+  ${layer(f(coat, "coat") + f(coatSh, "coat-sh"), l(coat) + l("M110,240 L110,336", "thin"))}
+  ${layer(f(belt, "strap"), l(belt, "thin"))}
+  ${layer(f(upL, "coat") + f(foL, "coat-sh"), l(upL) + l(foL))}
+  ${layer(f(staff, "wood") + f(staffSh, "wood-sh") + f(knob, "wood"), l(staff) + l(knob))}
+  ${layer(f(upR, "coat") + f(foR, "coat-sh"), l(upR) + l(foR))}
+  ${layer(f(thumb, "hand"), l(thumb, "thin"))}
+  ${layer(f(handR, "hand"), l(handR) + l("M144,296 L144,304 M152,296 L152,306 M160,296 L160,304", "thin"))}
+  ${layer(f(strapL, "strap") + f(strapR, "strap"), l(strapL, "thin") + l(strapR, "thin"))}
+  ${layer(f(handL, "hand"), l(handL) + l("M16,302 L16,310 M24,302 L24,312 M32,302 L32,310", "thin"))}
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(shade, "skin-sh"), l(face) + l(NOSE, "thin"))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(crown, "coat") + f(crownSh, "coat-sh"), l(crown))}
+  ${layer(f(brim, "coat") + f(brimSh, "coat-sh"), l(brim))}
+</g>`;
+}
+
+// ---------------------------------------------------------------- 타데오(역병 때 남은 의사): 마흔 후반의 마른 중년, 조금 처진 어깨, 갸름한 얼굴, 수염 없음, 짧은 짙은 머리에 이마가 조금 넓다. 머리에 쓴 것 없음.
+// 무늬 없는 짙은 청회색 겉옷(앞이 닫혔고 단추 없음, 목에 크림 셔츠 깃이 좁게), 두 소매를 팔꿈치까지 걷어 크림 소매 끝이 접혀 보이고 그 아래 맨 팔뚝.
+// 소품: 닳은 갈색 가죽 약가방(덮개 하나, 닫힘) — 보는 쪽 왼손이 손잡이를 쥐어 허리 앞에 들고 오른손을 덮개 위에 펴서 얹었다. 가방은 얼굴 상자 밖 · 틀 아래쪽.
+// 표정 고단함: 가는 수평 곧은 막대 둘 / 곧은 눈꺼풀 선이 점의 위 절반을 덮고 점 바로 아래에 짧은 아래로 굽은 호(눈 밑 그늘) / 다문 넓은 곧은 선.
+function taddeo() {
+  const face = "M68,148 Q68,92 110,92 Q152,92 152,148 Q152,182 140,198 Q126,210 110,210 Q94,210 80,198 Q68,182 68,148 Z";
+  const shade = "M142,108 Q152,122 152,148 Q152,182 140,198 Q128,208 118,210 Q136,190 142,108 Z";
+  const earL = "M72,140 Q62,140 62,152 Q62,164 72,164 Z", earR = "M148,140 Q158,140 158,152 Q158,164 148,164 Z";
+  const hair = "M62,148 Q58,94 110,92 Q162,94 158,148 Q156,122 148,104 Q142,100 134,106 Q124,112 110,110 Q96,112 86,106 Q78,100 72,104 Q64,122 62,148 Z";
+  const neck = "M96,202 L124,202 L126,238 L94,238 Z", neckSh = "M112,202 L124,202 L126,238 L114,238 Z";
+  const coat = "M94,234 Q60,238 48,274 L42,392 L178,392 L172,274 Q160,238 126,234 Q110,230 94,234 Z", coatSh = "M172,274 Q160,238 126,234 Q166,252 168,302 L170,392 L178,392 Z";
+  const collar = "M92,230 Q110,256 128,230 L128,240 Q110,266 92,240 Z";
+  // 팔: 어깨 → 팔꿈치(걷은 크림 단) → 맨 팔뚝 → 손. 보는 쪽 왼손이 손잡이를, 오른손이 덮개 위를.
+  const upL = seg(58, 264, 46, 318, 34, 30), cuffL = seg(46, 316, 46, 324, 30, 30), bareL = seg(46, 324, 80, 340, 17, 14);
+  const upR = seg(162, 264, 174, 318, 34, 30), cuffR = seg(174, 316, 174, 324, 30, 30), bareR = seg(174, 324, 130, 350, 17, 14);
+  const bag = "M54,356 Q54,352 60,352 L128,352 Q134,352 134,356 L136,392 L52,392 Z", bagSh = "M118,352 L128,352 Q134,352 134,356 L136,392 L122,392 Z";
+  const flap = "M54,356 Q54,352 60,352 L128,352 Q134,352 134,356 L134,372 Q94,382 54,372 Z";
+  const handL = "M68,334 Q66,356 82,358 Q98,356 96,334 Z", handR = "M102,346 Q106,340 122,340 Q138,342 142,352 Q138,362 122,364 Q108,364 102,356 Z";
+  const brows = `${l("M80,138 L102,138", "thin")}${l("M118,138 L140,138", "thin")}`;
+  const eyes = `${dot(90, 155, 4.4)}${dot(130, 155, 4.4)}${l("M82,154 L98,154", "thick")}${l("M122,154 L138,154", "thick")}${l("M85,166 Q90,171 95,166", "thin")}${l("M125,166 Q130,171 135,166", "thin")}`;
+  const mouth = l("M92,189 L128,189");
+  const faceLines = `${brows}${eyes}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(neck, "skin") + f(neckSh, "skin-sh"), l("M96,202 L94,230 M124,202 L126,230", "thin"))}
+  ${layer(f(coat, "coat") + f(coatSh, "coat-sh"), l(coat) + l("M110,266 L110,392", "thin"))}
+  ${layer(f(collar, "cream"), l(collar, "thin"))}
+  ${layer(f(upR, "coat") + f(cuffR, "cream"), l(upR) + l(cuffR, "thin"))}
+  ${layer(f(bareR, "skin"), l(bareR, "thin"))}
+  ${layer(f(upL, "coat") + f(cuffL, "cream"), l(upL) + l(cuffL, "thin"))}
+  ${layer(f(bareL, "skin"), l(bareL, "thin"))}
+  ${layer(f(bag, "bag") + f(bagSh, "bag-sh"), l(bag))}
+  ${layer(f(flap, "bag"), l(flap, "thin"))}
+  ${layer(f(handL, "hand"), l(handL) + l("M74,340 L74,350 M82,340 L82,352 M90,340 L90,350", "thin"))}
+  ${layer(f(handR, "hand"), l(handR) + l("M114,346 L130,348 M114,353 L132,354 M114,359 L130,359", "thin"))}
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(shade, "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(hair, "hair"), l(hair))}
+  <g class="line">${faceLines}</g>
+</g>`;
+}
+
+// 생성에 넣는 그림(085b의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4). 아래 중심(110,392)에서 사람마다 한 치수(가로, 세로)로 키운다.
+const FN = { benedetto, taddeo };
+const SC = { benedetto: [1.2, 1.2], taddeo: [1.15, 1.15] }, SH = { benedetto: 0, taddeo: 0 };
+for (const who of Object.keys(FN)) {
+  const id = `in-client-${who}`, [vars, map] = palVars(who);
+  const body = `<rect width="1024" height="1536" fill="var(--in-bg)"/><g style="${vars}" transform="translate(116,90) scale(3.6) translate(-120,-164)"><g transform="translate(${230 + SH[who]},556) scale(${SC[who][0]},${SC[who][1]}) translate(-230,-556)">${FN[who]()}</g></g>`;
+  document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="${id}" data-map="${map}"><h2>${id}</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${body}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
