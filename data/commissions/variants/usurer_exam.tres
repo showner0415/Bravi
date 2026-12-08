@@ -33,3 +33,4 @@ success_line = "세 번 무너지더니 비단 한 필은 재 보겠다더군. �
 decline_line = "그렇소? 저당 잡힌 비단이나 세고 있겠소."
 fail_line = "피를 봤다더군. 이제 길드는 내 천을 문턱에도 못 들이겠지. 한 푼도 없소."
 partial_line = "세 번이라 했는데 모자랐다더군. 모자란 만큼 덜겠소."
+requires_flags = PackedStringArray("knot.masterpiece")

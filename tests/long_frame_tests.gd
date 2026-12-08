@@ -5,6 +5,7 @@ const Walk := preload("res://tests/story_walk.gd")
 ## 로드한 자원은 고치지 않는다(지은 장 · 사본만).
 
 const Fixture := preload("res://tests/story_fixture.gd")
+const Tables := preload("res://tests/story_tables.gd")
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 
 const THRESHOLDS_ZERO := {}
@@ -249,8 +250,15 @@ func t420_day_list() -> String:
 		_expect(errs, real.days[i] != null, "[①] %d번째 칸이 비었다" % (i + 1))
 	# ② 91번째부터 꼬리 일곱의 되풀이
 	for k in 427:
-		var want := "res://data/days/tail_%d.tres" % (k % 7 + 1)
+		var want := "res://data/days/tail_b%d.tres" % (k % 7 + 1)
 		_expect(errs, real.days[91 + k].resource_path == want, "[②] %d번째 칸이 %s가 아니다(%s)" % [92 + k, want, real.days[91 + k].resource_path])
+	# ⑤ 15~98번째 칸 중 머리 날 파일이 아닌 칸은 TAIL_B_FROM 앞이면 tail_K, 그날부터는 tail_bK(결정 2558)
+	for n in range(15, 99):
+		var path: String = real.days[n - 1].resource_path
+		if path.get_file().begins_with("day_"):
+			continue
+		var want_tail := "res://data/days/%s%d.tres" % ["tail_b" if n >= Tables.TAIL_B_FROM else "tail_", (n - 15) % 7 + 1]
+		_expect(errs, path == want_tail, "[⑤] %d번째 칸이 %s가 아니다(%s)" % [n, want_tail, path])
 	# ③ 옛 식(날 98 · loop_from 92)과 같은 객체
 	for n in range(1, 1101):
 		var old_index := n - 1 if n <= 98 else 91 + posmod(n - 92, 7)

@@ -39,7 +39,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T423", "name": "인물 노트의 꼴(2192): 머리 = id · 칸 일곱(상대 여덟) · S0~S4 · 보임 표시 · 나오는 판의 경로", "fn": t423_notes},
 		{"id": "T424", "name": "판의 셈(2194, INFO): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
 		{"id": "T425", "name": "플래그 고아 0(2192): 궤적의 백틱 플래그가 데이터에 있고 story.open · story.done은 안 쓴다", "fn": t425_flags},
-		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535), 어김 아홉", "fn": t426_recurring},
+		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535) · late_base(2561), 어김 열둘", "fn": t426_recurring},
 		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
 	]
 
@@ -819,12 +819,15 @@ func bundle_problems(base: Commission, kept: Commission, failed: Commission, ste
 
 
 ## ⑤ (가) (나): lists = [{"name", "day"(꼬리 판은 −1), "commissions"}]. failed가 null이면 한 갈래 묶음(결정 2535)이다.
-func placement_problems(lists: Array, base: Commission, kept: Commission, failed: Commission, done_from_day: int) -> Array[String]:
+func placement_problems(lists: Array, base: Commission, kept: Commission, failed: Commission, done_from_day: int, late: Commission = null) -> Array[String]:
 	var out: Array[String] = []
 	for entry: Dictionary in lists:
 		var cs: Array = entry["commissions"]
 		var day := int(entry["day"])
 		var at_base := cs.find(base)
+		# tail_b*는 S0 대신 날로 거른 같은 판 사본(late_base, 결정 2561)이 S0 자리를 잇는다.
+		if at_base < 0 and late != null:
+			at_base = cs.find(late)
 		var at_kept := cs.find(kept)
 		var at_failed := cs.find(failed) if failed != null else -1
 		var where := String(entry["name"])
@@ -835,6 +838,37 @@ func placement_problems(lists: Array, base: Commission, kept: Commission, failed
 		var must := at_base >= 0 and (day < 0 or (done_from_day >= 0 and day >= done_from_day))
 		if must and (at_kept != at_base + 1 or (failed != null and at_failed != at_kept + 1)):
 			out.append("[⑤ 가] %s: S0 뒤에 kept · failed가 차례로 없다" % where)
+	return out
+
+
+## ① ④ ⑥ ⑦ (결정 2561 · 2563): late_base는 S0과 같은 판이고 문 칸이 글자까지 같으며 dialogue만 다르다(첫 문단도 다르다).
+func late_problems(base: Commission, late: Commission, label: String) -> Array[String]:
+	var out: Array[String] = []
+	out.append_array(same_problems(base, late, true, label + " late"))
+	if late.requires_flags != base.requires_flags or late.excluded_flags != base.excluded_flags:
+		out.append("[①] %s late: 문 칸이 S0과 글자까지 같지 않다" % label)
+	var texts: Array = [["success_line", base.success_line, late.success_line], ["partial_line", base.partial_line, late.partial_line],
+		["fail_line", base.fail_line, late.fail_line], ["decline_line", base.decline_line, late.decline_line],
+		["haggle_agree_line", base.haggle_agree_line, late.haggle_agree_line], ["haggle_refuse_line", base.haggle_refuse_line, late.haggle_refuse_line]]
+	for row: Array in texts:
+		if row[1] != row[2]:
+			out.append("[①] %s late: %s가 S0과 다르다" % [label, row[0]])
+	if late.dialogue == base.dialogue or late.dialogue.get_slice("\n", 0) == base.dialogue.get_slice("\n", 0):
+		out.append("[⑥] %s late: 사연이나 첫 문단이 S0과 같다" % label)
+	out.append_array(line_problems(late, label + " late"))
+	return out
+
+
+## ⑤ late_base는 tail_b* 목록에만 서고, tail_b*에는 S0이 없다.
+func late_placement_problems(lists: Array, base: Commission, late: Commission) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Dictionary in lists:
+		var cs: Array = entry["commissions"]
+		var is_b := String(entry["name"]).begins_with("tail_b")
+		if cs.has(late) and not is_b:
+			out.append("[⑤ 라] %s: tail_b*가 아닌 목록에 late_base가 서 있다" % entry["name"])
+		if is_b and cs.has(base):
+			out.append("[⑤ 라] %s: tail_b*에 S0이 서 있다" % entry["name"])
 	return out
 
 
@@ -926,6 +960,7 @@ func t426_recurring() -> String:
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		others.append(_step_flags(step))
 	var sample: Array = []
+	var late_sample: Array = []
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		var base := load(String(step["base"])) as Commission
 		var kept := load(String(step["kept"])) as Commission
@@ -937,7 +972,16 @@ func t426_recurring() -> String:
 			errs.append("[①] %s 묶음의 파일을 못 읽었다" % label)
 			continue
 		errs.append_array(bundle_problems(base, kept, failed, step, others))
-		errs.append_array(placement_problems(lists, base, kept, failed, int(step["done_from_day"])))
+		var late: Commission = null
+		if step.has("late_base"):
+			late = load(String(step["late_base"])) as Commission
+			if late == null:
+				errs.append("[①] %s late_base 파일을 못 읽었다" % label)
+			else:
+				errs.append_array(late_problems(base, late, label))
+				errs.append_array(late_placement_problems(lists, base, late))
+				late_sample = [base, late]
+		errs.append_array(placement_problems(lists, base, kept, failed, int(step["done_from_day"]), late))
 		var sources := flag_sources(all, step)
 		var has_done := false
 		var has_kept := false
@@ -1018,6 +1062,26 @@ func t426_recurring() -> String:
 		var one_base := load(String(one_step["base"])) as Commission
 		var one_kept := load(String(one_step["kept"])) as Commission
 		_expect(errs, _has(bundle_problems(one_base, one_kept, foe_failed, one_step, []), "[②]"), "[어김 ② 한 갈래] failed가 선 한 갈래 묶음을 못 잡는다")
+	# 어김(결정 2563): tail_1에 late_base를 둔 목록 사본, tail_b*에 S0을 둔 목록 사본.
+	if late_sample.is_empty():
+		errs.append("[표본] late_base 묶음이 표에 없다")
+	else:
+		var late_base_c: Commission = late_sample[1]
+		var s0_c: Commission = late_sample[0]
+		var bad_lists: Array = []
+		for entry: Dictionary in lists:
+			var copy_cs: Array = (entry["commissions"] as Array).duplicate()
+			if entry["name"] == "tail_1.tres":
+				copy_cs.append(late_base_c)
+			elif entry["name"] == "tail_b2.tres":
+				copy_cs.append(s0_c)
+			bad_lists.append({"name": entry["name"], "day": entry["day"], "commissions": copy_cs})
+		var bad_late := late_placement_problems(bad_lists, s0_c, late_base_c)
+		_expect(errs, _has(bad_late, "tail_1.tres"), "[어김 ⑤ 라] tail_1에 선 late_base를 못 잡는다")
+		_expect(errs, _has(bad_late, "tail_b2.tres"), "[어김 ⑤ 라] tail_b2에 선 S0을 못 잡는다")
+		var same_dialogue := late_base_c.duplicate() as Commission
+		same_dialogue.dialogue = s0_c.dialogue
+		_expect(errs, _has(late_problems(s0_c, same_dialogue, "표본"), "[⑥]"), "[어김 ⑥ late] 사연이 S0과 같은 late_base를 못 잡는다")
 	# ⑧ 문 자리(결정 2271).
 	var door_sample: Array = []
 	for slot: Dictionary in Tables.DOOR_SLOTS:

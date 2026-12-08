@@ -191,6 +191,12 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 		# foe 묶음(결정 2535): 사본 둘은 한 판이라 대표(failed, 한 갈래는 kept)만 센다.
 		if step.has("foe") and String(step["failed"]) != "":
 			copies[String(step["kept"])] = true
+		# tail_b*의 날로 거른 S0 사본도 같은 판이다(결정 2561 · 2563).
+		if step.has("late_base"):
+			copies[String(step["late_base"])] = true
+	# 문 자리의 before는 same_as의 같은 판 사본이다(결정 2271 · 2563).
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		copies[String(slot["before"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):

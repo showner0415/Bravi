@@ -32,3 +32,4 @@ success_line = "손에 줄이 섰소! 배당이 두둑하오. 그 늙은이는 �
 decline_line = "허, 늙은이라 얕보는 거요? 판은 딴 칼잡이한테 가겠군."
 fail_line = "손에 줄이 안 섰소. 배당이 날아갔으니 보수도 없소."
 partial_line = "손에 줄은 섰는데 딴 데도 깊이 베었다 하오. 판이 흐려졌으니 깎겠소."
+requires_flags = PackedStringArray("knot.relic")

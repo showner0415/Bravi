@@ -32,3 +32,4 @@ success_line = "손등에 줄이 났다 하오. 이번 장날 몫은 치르고 �
 decline_line = "그렇소? 학위 날까지 장부나 펴 두리다."
 fail_line = "손등은 멀쩡하더군. 학칙만 한 번 더 읽어 주고 갔소. 보수는 없소."
 partial_line = "손등에 긋긴 했는데 딴 데도 베었다지. 그만큼 깎겠소."
+requires_flags = PackedStringArray("knot.town_gown")

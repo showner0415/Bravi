@@ -476,7 +476,13 @@ func _unit_id(c: Commission) -> String:
 
 ## same_duel인 되풀이 사본은 제 S0과 한 단위다(결정 2242). foe 사본(kept · failed)은 서로 한 단위다(결정 2535 — 대표는 정렬한 첫 이름).
 func _same_duel_base(file: String) -> String:
+	# 문 자리의 before와 tail_b*의 late_base는 같은 판 사본이라 제 S0과 한 단위다(결정 2563).
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		if String(slot["before"]).get_file() == file:
+			return String(slot["same_as"]).get_file()
 	for step: Dictionary in Tables.RECURRING_STEPS:
+		if step.has("late_base") and String(step["late_base"]).get_file() == file:
+			return String(step["base"]).get_file()
 		if step.has("foe") and [String(step["kept"]).get_file(), String(step["failed"]).get_file()].has(file):
 			return "step:" + String(step["base"]).get_file()
 		var copies: Array[String] = []
@@ -594,6 +600,11 @@ func t404_combos() -> String:
 	var foe_stats := {}
 	var foe_errs := _combo_errors(foe_copies, [], [[["draper_apron_s1_failed.tres", "x.tres"], 1]], foe_stats)
 	_expect(errs, foe_errs.is_empty() and int(foe_stats.get("doubles", -1)) == 1, "[foe] 사본 둘이 한 단위로 세어지지 않는다 %s %s" % [str(foe_errs), str(foe_stats)])
+	# 문 자리 before(결정 2563): 같은 열쇠의 판 하나와 함께 둘인 열쇠 하나로 센다(셋이 아니다).
+	var door_copies: Array = [_cm("first_blood.tres", "fb"), _cm("first_blood_pre_gown.tres", "fb"), _cm("x.tres", "fb")]
+	var door_stats := {}
+	var door_errs := _combo_errors(door_copies, [], [[["first_blood.tres", "x.tres"], 1]], door_stats)
+	_expect(errs, door_errs.is_empty() and int(door_stats.get("doubles", -1)) == 1, "[문 자리] before 사본이 S0과 한 단위로 세어지지 않는다 %s %s" % [str(door_errs), str(door_stats)])
 	var unmarked: Array = [_cm("a.tres", "fb"), _cm("b.tres", "fb"), _cm("b2.tres", "fb")]
 	_expect(errs, _has_tag(_combo_errors(unmarked, [], pair_ab, {}), "[①]"), "[사본] 표시 없는 같은 열쇠 셋은 사본이 아니다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
@@ -1158,6 +1169,8 @@ func t428_heads_faces_kept() -> String:
 	var tails: Array = []
 	for k in range(1, 8):
 		tails.append(load("res://data/days/tail_%d.tres" % k))
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_b%d.tres" % k))
 	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
 	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
@@ -1238,9 +1251,10 @@ func _t429_days(schedule: DaySchedule) -> Dictionary:
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
-	for k in range(1, 8):
-		var tail := load("res://data/days/tail_%d.tres" % k) as DayData
-		days[tail.resource_path.get_file().get_basename()] = tail
+	for prefix in ["tail_", "tail_b"]:
+		for k in range(1, 8):
+			var tail := load("res://data/days/%s%d.tres" % [prefix, k]) as DayData
+			days[tail.resource_path.get_file().get_basename()] = tail
 	return days
 
 
