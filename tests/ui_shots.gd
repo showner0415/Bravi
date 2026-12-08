@@ -50,6 +50,12 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 ## pause-hold: 예비 동작의 이만큼 지난 순간(pattern_shots.gd의 PROGRESS와 같다).
 const HOLD_PROGRESS := 0.35
+## --only로 거른 실행이 앞 장의 상태(_pair_day · _closing_day)를 이어 쓰는 장에 앞 장을 붙인다(계획 Q01 D6). 새 이음이 생기면 여기에 더한다.
+const PREREQ := {
+	"pair-counter": ["pair-settle"], "title-save": ["pair-closing"],
+	"help": ["pair-closing"], "help-posture": ["pair-closing"], "help-range": ["pair-closing"],
+	"help-read": ["pair-closing"], "help-work": ["pair-closing"], "help-shop": ["pair-closing"],
+}
 
 var _shots_dir := ""
 var _d := Day.new()
@@ -166,7 +172,38 @@ func _ready() -> void:
 		# 계획 086 C4: 열넷째 상대 우고의 연습 화면.
 		["select-ugo", _select_ugo],
 	]
+	var only := _only_tokens()
+	if not only.is_empty():
+		_filter_plan(only)
 	_next()
+
+
+## --only=a,b: 이름에 그 조각이 든 장만(앞 장 PREREQ 포함, 원래 차례). 없으면 전부.
+func _only_tokens() -> PackedStringArray:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			return arg.trim_prefix("--only=").split(",", false)
+	return PackedStringArray()
+
+
+func _filter_plan(tokens: PackedStringArray) -> void:
+	var keep := {}
+	for entry in _plan:
+		var shot_name := String(entry[0])
+		for token in tokens:
+			if shot_name.contains(token):
+				keep[shot_name] = true
+				for pre in PREREQ.get(shot_name, []):
+					keep[pre] = true
+				break
+	var kept: Array = []
+	var names: PackedStringArray = []
+	for entry in _plan:
+		if keep.has(String(entry[0])):
+			kept.append(entry)
+			names.append(String(entry[0]))
+	_plan = kept
+	print("ui-only,%d,%s" % [kept.size(), ";".join(names)])
 
 
 func _next() -> void:

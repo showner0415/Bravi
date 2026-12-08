@@ -40,6 +40,7 @@
 # Also prints the pattern step's "overlap," lines and the stats step's "stat," lines: they are what a reader needs.
 # Sets BRAVI_SAVE_PATH to the playtest save when it is not set, so no run touches the player's save.
 # Likewise BRAVI_SETTINGS_PATH to the playtest settings file, so no run touches the player's settings.
+# Q01 new switches (tests/check.ps1 uses them; without them nothing changes): -SkipImport (no import, prints "import: SKIPPED"), -UiFilter <fragments> (ui step -Filter), -OpponentPath <res path> (opponent step -Opponent), -PatternOnly <stem> (pattern step -Only), -StatsOnly (with -Stats: only the bot steps).
 # Exits 0 when every step passed, 1 otherwise. Last line: "VERIFY: OK" or "VERIFY: FAIL (<steps>)".
 param(
 	[string]$Godot,
@@ -47,7 +48,13 @@ param(
 	[string]$Shots = '',
 	[switch]$Stats,
 	[switch]$Long,
-	[string]$LogDir = ''
+	[string]$LogDir = '',
+	# Q01 (tests/check.ps1): the importer already ran; -StatsOnly (with -Stats) drops the default steps and keeps the bot steps.
+	[switch]$SkipImport,
+	[string]$UiFilter = '',
+	[string]$OpponentPath = '',
+	[string]$PatternOnly = '',
+	[switch]$StatsOnly
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -68,23 +75,28 @@ Write-Output "logs: $LogDir"
 $steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold', 'storygold100')
 if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers', 'sera3', 'sera3wrong', 'sera3naive', 'sera3tiers', 'amends', 'amendswrong', 'amendsrash', 'amendstiers', 'nino4', 'nino4wrong', 'nino4naive', 'nino4tiers', 'nino4parry', 'matteo4', 'matteo4wrong', 'matteo4rash', 'matteo4tiers', 'bastihand','bastihandwrong', 'bastihandtiers', 'bastidisarm', 'bastinaive', 'bastidisarmtiers', 'edict5', 'edict5wrong', 'edict5naive', 'edict5low', 'edict5tiers', 'dojo1', 'dojo1wrong', 'dojo1naive', 'dojo2', 'dojo2wrong', 'dojo3', 'dojo3wrong', 'dojo4', 'dojo4wrong', 'father1', 'father1wrong', 'father2', 'father2wrong', 'father3', 'father3wrong', 'father3rash', 'father4', 'father4naive', 'wideapron', 'wideapronwrong', 'widehead', 'wideheadwrong', 'wideshove', 'wideshovewrong', 'widehat', 'widehatwrong', 'widehold', 'wideholdwrong', 'wideholdrash', 'widehand', 'widehandwrong', 'widehandnaive', 'dyers1', 'dyers1wrong', 'dyers2', 'dyers2wrong', 'dyers3', 'dyers3wrong', 'oncesilk', 'oncesilkwrong', 'oncehat', 'oncehatwrong', 'oncetoll', 'oncetollwrong', 'oncepipe', 'oncepipewrong', 'oncebooth', 'onceboothwrong','oncesaffron', 'oncesaffronwrong', 'oncefeud', 'oncefeudwrong', 'rosa', 'rosaparry', 'rosaread', 'rosahead', 'rosamask', 'rosamaskwrong', 'rosamaskread', 'ines1spar', 'ines1sparwrong', 'carn1', 'carn1wrong', 'carn1naive', 'carn2', 'carn2wrong', 'carn3', 'carn3wrong', 'carn3read', 'vet1', 'vet1wrong', 'vet2', 'vet2wrong', 'vet3', 'vet3wrong', 'vet4', 'vet4wrong', 'vet4naive', 'lace1', 'lace1wrong', 'lace2', 'lace2wrong', 'lace3', 'lace3wrong', 'lace4', 'lace4wrong', 'lace4naive', 'lace4low', 'pond', 'pondwrong', 'spicescale', 'spicescalewrong', 'apiary', 'apiarywrong', 'ferr', 'ferrblind', 'ferrparry', 'ferrhand', 'gown', 'gownwrong', 'gownblind', 'appeal1', 'appeal1wrong', 'appeal1rash', 'appeal2', 'appeal2wrong', 'appeal3', 'appeal3wrong', 'town1', 'town1wrong', 'town2', 'town2wrong', 'town2naive', 'town2low', 'town3', 'town3wrong', 'town4', 'town4wrong', 'marz', 'marzblock', 'marzclumsy', 'marzparry', 'exam', 'examwrong', 'examblock', 'ugo', 'ugostay', 'ugoclose', 'ugoshoved', 'ugobet', 'ugobetwrong', 'mast1', 'mast1wrong', 'mast2', 'mast2wrong', 'mast2rash', 'mast3', 'mast3wrong', 'wed1', 'wed1wrong', 'wed1naive', 'wed1low', 'wed2', 'wed2wrong', 'wed3', 'wed3wrong', 'awning', 'awningwrong') }
 if ($Long) { $steps += @('storygold500', 'storylong') }
+if ($StatsOnly -and $Stats) { $steps = @($steps | Where-Object { @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold', 'storygold100') -notcontains $_ }) }
 if ($Only) { $steps = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
 $started = Get-Date
-# The first import may log font errors while the theme loads: import twice, judge the second.
-cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null
-$import = cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1"
-$importExit = $LASTEXITCODE
-$import | Set-Content -Encoding UTF8 -Path (Join-Path $LogDir 'import.log')
-$importErrors = @($import | Where-Object { $_ -match $errorPattern -or $_ -match 'leaked|Parse Error' })
-if ($importExit -ne 0 -or $importErrors.Count -gt 0) {
-	$importErrors | Select-Object -First 30 | ForEach-Object { Write-Output "  $_" }
-	Write-Output "import: FAIL (exit code $importExit, error lines $($importErrors.Count))"
-	Write-Output 'VERIFY: FAIL (import)'
-	exit 1
+if ($SkipImport) {
+	Write-Output 'import: SKIPPED'
+} else {
+	# The first import may log font errors while the theme loads: import twice, judge the second.
+	cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null
+	$import = cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1"
+	$importExit = $LASTEXITCODE
+	$import | Set-Content -Encoding UTF8 -Path (Join-Path $LogDir 'import.log')
+	$importErrors = @($import | Where-Object { $_ -match $errorPattern -or $_ -match 'leaked|Parse Error' })
+	if ($importExit -ne 0 -or $importErrors.Count -gt 0) {
+		$importErrors | Select-Object -First 30 | ForEach-Object { Write-Output "  $_" }
+		Write-Output "import: FAIL (exit code $importExit, error lines $($importErrors.Count))"
+		Write-Output 'VERIFY: FAIL (import)'
+		exit 1
+	}
+	Write-Output 'import: OK'
 }
-Write-Output 'import: OK'
 
 $scripts = @{
 	tests = 'run_tests.ps1'; smoke = 'run_smoke.ps1'; opponent = 'run_opponent_shots.ps1'
@@ -395,6 +407,9 @@ foreach ($step in $steps) {
 	}
 	$stepArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot $scripts[$step]), '-SkipImport', '-Godot', $Godot)
 	if ($Shots -and @('opponent', 'ui', 'pattern', 'counter', 'feel') -contains $step) { $stepArgs += @('-Shots', (Join-Path $Shots $step)) }
+	if ($step -eq 'ui' -and $UiFilter) { $stepArgs += @('-Filter', $UiFilter) }
+	if ($step -eq 'opponent' -and $OpponentPath) { $stepArgs += @('-Opponent', $OpponentPath) }
+	if ($step -eq 'pattern' -and $PatternOnly) { $stepArgs += @('-Only', $PatternOnly) }
 	if ($extra.ContainsKey($step)) { $stepArgs += $extra[$step] }
 	$stepStart = Get-Date
 	$out = & powershell @stepArgs

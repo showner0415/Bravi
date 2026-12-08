@@ -88,7 +88,11 @@ const TEST_FILES: Array[String] = [
 	"res://tests/chain_tests.gd",
 	"res://tests/long_frame_tests.gd",
 	"res://tests/character_tests.gd",
+	"res://tests/score_script_tests.gd",
 ]
+
+## 통계 층: 봇이 판을 여러 번 치르는 테스트(계획 Q01 D5). --layer=fast|stats가 있을 때만 가른다. 없으면 전부 돈다.
+const STATS_IDS: PackedStringArray = ["T13", "T20", "T90", "T43", "T46", "T48", "T50", "T226", "T205"]
 
 var _started := false
 var _finished := false
@@ -136,6 +140,16 @@ func _process(_delta: float) -> bool:
 			settings.set("path", "")
 
 	var only := _only_tokens()
+	var layer := _layer_arg()
+	if layer != "" and layer != "fast" and layer != "stats":
+		print("FAIL (--layer는 fast 또는 stats) '%s'" % layer)
+		print("FAILED 1/1")
+		_finished = true
+		quit(1)
+		return true
+	var layer_kept := 0
+	var layer_dropped := 0
+	var kept_ids: PackedStringArray = []
 	var tests: Array = []
 	for path in TEST_FILES:
 		if not only.is_empty() and not _matches(path, only):
@@ -152,7 +166,31 @@ func _process(_delta: float) -> bool:
 			return true
 		var suite: Object = script.new()
 		_suites.append(suite)  # 테스트 Callable이 살아 있도록 붙잡아 둔다
-		tests.append_array(suite.call("list", self))
+		var listed: Array = suite.call("list", self)
+		if layer != "":
+			var kept: Array = []
+			for entry in listed:
+				var id := String(entry["id"])
+				if STATS_IDS.has(id) == (layer == "stats"):
+					kept.append(entry)
+					kept_ids.append(id)
+				else:
+					layer_dropped += 1
+			layer_kept += kept.size()
+			print("FILE,%s,%d" % [path.get_file().get_basename(), kept.size()])
+			listed = kept
+		tests.append_array(listed)
+
+	if layer != "":
+		print("LAYER,%s,%d,%d" % [layer, layer_kept, layer_dropped])
+		if layer == "stats" and only.is_empty():
+			var mismatch := _stats_mismatch(kept_ids)
+			if mismatch != "":
+				print("FAIL (통계 층의 id가 STATS_IDS와 다르다) %s" % mismatch)
+				print("FAILED 1/1")
+				_finished = true
+				quit(1)
+				return true
 
 	var failed := 0
 	# 계획 092 C0-1: 느린 테스트를 찾기 위한 시간 줄. 변수가 없으면 출력은 그대로다.
@@ -198,6 +236,29 @@ func _only_tokens() -> PackedStringArray:
 		if arg.begins_with("--only="):
 			return arg.trim_prefix("--only=").split(",", false)
 	return PackedStringArray()
+
+
+## --layer=fast|stats: 통계 층(STATS_IDS)만 / 그것만 뺀 나머지. 없으면 빈 글(전부).
+func _layer_arg() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--layer="):
+			return arg.trim_prefix("--layer=")
+	return ""
+
+
+## 통계 층으로 남은 id 집합이 STATS_IDS와 같은지. 같으면 빈 글.
+func _stats_mismatch(kept_ids: PackedStringArray) -> String:
+	var missing: PackedStringArray = []
+	for id in STATS_IDS:
+		if not kept_ids.has(id):
+			missing.append(id)
+	var extra: PackedStringArray = []
+	for id in kept_ids:
+		if not STATS_IDS.has(id):
+			extra.append(id)
+	if missing.is_empty() and extra.is_empty() and kept_ids.size() == STATS_IDS.size():
+		return ""
+	return "빠진 id [%s] 남은 수 %d / %d" % [",".join(missing), kept_ids.size(), STATS_IDS.size()]
 
 
 func _matches(path: String, tokens: PackedStringArray) -> bool:

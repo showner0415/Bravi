@@ -26,6 +26,8 @@
 # -Baseline <folder> (with -Shots): after shooting, prints "hash,<shot>,same|diff|new|gone" per PNG against that folder and a "HASH SAME a DIFF b NEW c GONE d" line. A report only, never in RESULT.
 # -CompareOnly -Baseline <folderA> -Shots <folderB>: no Godot, only the hash report and "COMPARE: OK (SAME a DIFF b NEW c GONE d)" (exit 0 even with diffs; exit 1 on "COMPARE: FAIL (...)").
 #
+# -Filter <fragment,...> (Q01): shoot only the shots whose name contains a fragment, plus the shots they continue from (PREREQ in ui_shots.gd). The count judged is the "ui-only,<n>,<names>" line; named judgments run only for shots that ran.
+#
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
 param(
 	# verify.ps1 imports once and passes this.
@@ -34,7 +36,9 @@ param(
 	[string]$Shots,
 	[string]$Resolution = '',
 	[string]$Baseline = '',
-	[switch]$CompareOnly
+	[switch]$CompareOnly,
+	# Comma list of shot-name fragments (Q01): shoot only the shots whose name contains one (plus the shots they continue from). Judgments that name a shot run only for shots that ran.
+	[string[]]$Filter = @()
 )
 
 # Prints a hash line per PNG (Baseline = old, New = new) and returns the four counts.
@@ -100,14 +104,34 @@ if ($importExit -ne 0 -or $importErrors.Count -gt 0) {
 
 $resArg = if ($Resolution) { "--resolution $Resolution" } else { '' }
 $wantSize = if ($Resolution) { $Resolution } else { '1280x720' }
+$filterList = @($Filter | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+$onlyArg = ''
+if ($filterList.Count -gt 0) { $onlyArg = " `"--only=$($filterList -join ',')`"" }
 if ($Shots) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
-	$out = cmd /c "`"$Godot`" --path `"$project`" $resArg res://tests/ui_shots.tscn --quit-after 20000 -- `"--shots=$Shots`" 2>&1"
+	$out = cmd /c "`"$Godot`" --path `"$project`" $resArg res://tests/ui_shots.tscn --quit-after 20000 -- `"--shots=$Shots`"$onlyArg 2>&1"
 } else {
-	$out = cmd /c "`"$Godot`" --headless --path `"$project`" res://tests/ui_shots.tscn --quit-after 20000 2>&1"
+	$userArgs = ''
+	if ($onlyArg -ne '') { $userArgs = " --$onlyArg" }
+	$out = cmd /c "`"$Godot`" --headless --path `"$project`" res://tests/ui_shots.tscn --quit-after 20000$userArgs 2>&1"
 }
 $runExit = $LASTEXITCODE
 $out | ForEach-Object { Write-Output $_ }
+
+# Q01: with -Filter the count is the "ui-only,<n>,<names>" line (the kept shots, prerequisites included). Without it nothing changes.
+$onlyShots = $null
+if ($filterList.Count -gt 0) {
+	$onlyLine = @($out | Where-Object { $_ -match '^ui-only,' })
+	if ($onlyLine.Count -ne 1 -or [int](($onlyLine[0] -split ',')[1]) -eq 0) {
+		Write-Output ''
+		Write-Output "RESULT: FAIL (no shot matched -Filter $($filterList -join ','))"
+		exit 1
+	}
+	$onlyParts = $onlyLine[0] -split ',', 3
+	$count = [int]$onlyParts[1]
+	$onlyShots = @($onlyParts[2] -split ';')
+}
+function Want([string]$name) { return ($null -eq $onlyShots) -or ($onlyShots -contains $name) }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $warnings = @($out | Where-Object { $_ -match '^\s*WARNING:' })
@@ -130,13 +154,13 @@ if ($fit.Count -eq 1) {
 	$fitY = [int]$fitParts[3]
 	$fitNote = "fit select ${fitX}x${fitY}"
 	if (-not $Resolution -and ($fitX -gt 1248 -or $fitY -gt 720)) { $reasons += "fit select ${fitX}x${fitY} (limit 1248x720)" }
-} elseif (-not $Resolution) {
+} elseif (-not $Resolution -and (Want 'select')) {
 	$reasons += "fit,select lines $($fit.Count), not 1"
 }
 
 # Plan R02b: the practice shot has the "SlashDrill" button and every button and label ends inside 1280x720 ("practice,select,<slash>,<x>,<y>").
 $practice = @($out | Where-Object { $_ -match "^practice,select," })
-if (-not $Resolution) {
+if (-not $Resolution -and (Want 'select')) {
 	if ($practice.Count -ne 1) { $reasons += "practice,select lines $($practice.Count), not 1" }
 	else {
 		$pp = $practice[0] -split ","
@@ -147,7 +171,7 @@ if (-not $Resolution) {
 
 # Plan 040b task 7: "many,select-many,<x>,<y>,<button rows>,<opponent rows>,<commission rows>" stays inside 1280x720 with at most 2 button rows and 5 list rows.
 $many = @($out | Where-Object { $_ -match '^many,select-many,' })
-if (-not $Resolution) {
+if (-not $Resolution -and (Want 'select-many')) {
 	if ($many.Count -ne 1) { $reasons += "many,select-many lines $($many.Count), not 1" }
 	else {
 		$mp = $many[0] -split ','
@@ -159,7 +183,7 @@ if (-not $Resolution) {
 
 # Plan 040b task 7: "story,select-story,<placed lines>,<box lines>,<content height>,<box height>,<box width>,<STORY_WIDTH>": the longest real story fits without scrolling and the counting width is not wider than the box.
 $story = @($out | Where-Object { $_ -match '^story,select-story,' })
-if (-not $Resolution) {
+if (-not $Resolution -and (Want 'select-story')) {
 	if ($story.Count -ne 1) { $reasons += "story,select-story lines $($story.Count), not 1" }
 	else {
 		$sp = $story[0] -split ','
@@ -172,6 +196,8 @@ if (-not $Resolution) {
 # Plan S02 task 7: in the six new pause/quit shots no worn-edge cut may touch a label or button ("wearhit,<shot>,<n>"). Other shots are only listed.
 $helpShots = @('help', 'help-posture', 'help-range', 'help-read', 'help-work', 'help-shop')
 $s02Shots = @('help', 'help-posture', 'help-range', 'help-read', 'help-work', 'help-shop', 'pause-practice', 'pause-day', 'pause-settings', 'quit-confirm', 'menu-counter', 'pause-hold', 'settings-controls', 'settings-controls-empty', 'settings-display')
+$helpShots = @($helpShots | Where-Object { Want $_ })
+$s02Shots = @($s02Shots | Where-Object { Want $_ })
 foreach ($s02 in $s02Shots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$s02," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$s02 lines $($hit.Count), not 1"; continue }
@@ -186,6 +212,7 @@ $shopRules = @(
 	@{ name = 'closing-shop-six'; buttons = 6; minOff = 0 },
 	@{ name = 'closing-shop-done'; buttons = 5; minOff = 5 }
 )
+$shopRules = @($shopRules | Where-Object { Want $_.name })
 if (-not $Resolution) {
 	foreach ($rule in $shopRules) {
 		$shopLine = @($out | Where-Object { $_ -match "^shop,$($rule.name)," })
@@ -199,7 +226,7 @@ if (-not $Resolution) {
 
 # Plan R03b task 5: "book,<shot>,<text bottom y>,<book panel bottom y>" for closing-tale-full (exactly one line). In the longest closing (three results, a declined guest,
 # missed guests, returning guests) every label of the book panel stays above the panel bottom, and the panel has not grown past its set place (BOOK_RECT bottom 584). Not judged with -Resolution.
-if (-not $Resolution) {
+if (-not $Resolution -and (Want 'closing-tale-full')) {
 	$bookLine = @($out | Where-Object { $_ -match '^book,closing-tale-full,' })
 	if ($bookLine.Count -ne 1) { $reasons += "book,closing-tale-full lines $($bookLine.Count), not 1" }
 	else {
@@ -211,6 +238,7 @@ if (-not $Resolution) {
 
 # Plan R03d task 4: in the eight closing shots no worn-edge cut may touch a label or button ("wearhit,<shot>,<n>").
 $r03dShots = @('pair-closing', 'closing-injury', 'closing-shop-ward', 'closing-result-new', 'closing-shop-locked', 'closing-result-done', 'closing-shop-done', 'closing-shop-six')
+$r03dShots = @($r03dShots | Where-Object { Want $_ })
 foreach ($r03d in $r03dShots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$r03d," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$r03d lines $($hit.Count), not 1"; continue }
@@ -225,6 +253,7 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch4-page', 'counter-ch4-base', 'counter-ch4-side', 'closing-ch4-progress', 'closing-ch4-open', 'closing-ch4-kept', 'closing-ch4-failed', 'closing-ch4-declined', 'title-ch4',
 	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5',
 	'closing-story-knots', 'closing-story-news')
+$storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$storyShot," })
 	if ($hit.Count -ne 1) { $reasons += "wearhit,$storyShot lines $($hit.Count), not 1"; continue }
@@ -303,6 +332,7 @@ if (-not $Resolution) {
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'
 	}
+	foreach ($storyKey in @($storyKinds.Keys)) { if (-not (Want $storyKey)) { $storyKinds.Remove($storyKey) } }
 	if ($storyFit.Count -ne $storyKinds.Count) { $reasons += "storyfit lines $($storyFit.Count), not $($storyKinds.Count)" }
 	foreach ($storyShot in ($storyKinds.Keys | Sort-Object)) {
 		$kind = $storyKinds[$storyShot]

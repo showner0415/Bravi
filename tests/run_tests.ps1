@@ -6,6 +6,7 @@
 # 2. Runs tests/run_tests.gd.
 # 3. Judges the run: exit code 0, an "ALL PASS n/n" line, and no ERROR lines in the output.
 #    All three are required. Exits 0 on pass, 1 on fail.
+# -Layer fast|stats runs one layer only (Q01); no -Layer = everything, same output as before.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in
 # tests/godot_path.ps1.
@@ -14,8 +15,15 @@ param(
 	[switch]$SkipImport,
 	[string]$Godot,
 	# Comma list of file-name fragments: run only those test files (split a run when memory is short).
-	[string[]]$Only = @()
+	[string[]]$Only = @(),
+	# fast | stats: run only that layer (stats = the nine bot-heavy tests, STATS_IDS in run_tests.gd). Empty = everything.
+	[string]$Layer = ''
 )
+
+if ($Layer -ne '' -and $Layer -ne 'fast' -and $Layer -ne 'stats') {
+	Write-Output "RESULT: FAIL (-Layer must be fast or stats: $Layer)"
+	exit 1
+}
 
 . "$PSScriptRoot\godot_path.ps1"
 $Godot = Find-Godot $Godot
@@ -46,7 +54,13 @@ if ($importExit -ne 0 -or $importErrors.Count -gt 0) {
 $userArgs = ''
 $onlyList = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
 $onlyArg = $onlyList -join ','
-if ($onlyArg -ne '') { $userArgs = " -- --only=`"$onlyArg`"" }
+$layerArg = ''
+if ($Layer -ne '') { $layerArg = "--layer=$Layer" }
+if ($onlyArg -ne '' -or $layerArg -ne '') {
+	$userArgs = ' --'
+	if ($onlyArg -ne '') { $userArgs += " --only=`"$onlyArg`"" }
+	if ($layerArg -ne '') { $userArgs += " $layerArg" }
+}
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/run_tests.gd --quit-after 6000$userArgs 2>&1"
 $testExit = $LASTEXITCODE
 $out | ForEach-Object { Write-Output $_ }

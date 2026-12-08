@@ -87,6 +87,8 @@ func _ready() -> void:
 
 func _next() -> void:
 	if _node != null:
+		# 효과음 재생 객체가 종료 때 남아 "resources still in use" ERROR — Q01 확인에서 찾음.
+		_stop_sounds(_node)
 		_node.free()
 		_node = null
 	_i += 1
@@ -96,11 +98,29 @@ func _next() -> void:
 		else:
 			print("PART COUNTER SHOTS OK %d" % _shot_count)
 		set_process(false)
-		get_tree().quit(1 if _failures > 0 else 0)
+		_finish()
 		return
 	_pose(_plan[_i])
 	_since = Time.get_ticks_msec()
 	_frames = 0
+
+
+func _stop_sounds(root: Node) -> void:
+	for n in root.find_children("*", "", true, false):
+		if n is AudioStreamPlayer or n is AudioStreamPlayer2D:
+			n.call("stop")
+
+
+func _finish() -> void:
+	# 효과음 재생 객체를 오디오 서버가 놓을 시간(1초)과 정적 캐시 비우기 — 종료 ERROR, Q01
+	Beeper._recordings.clear()
+	Beeper._cache.clear()
+	for _k in 3:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	Beeper._recordings.clear()
+	Beeper._cache.clear()
+	get_tree().quit(1 if _failures > 0 else 0)
 
 
 func _process(_delta: float) -> void:

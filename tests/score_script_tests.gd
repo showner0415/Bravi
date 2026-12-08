@@ -1,0 +1,217 @@
+extends RefCounted
+## T490: 대본 채점(계획 Q01 D10). 채점은 DuelRecord의 순수 함수라서, 새 의뢰의 "해냄 · 실수" 두 대본을 손으로 지은 기록으로 채점한다.
+## 줄마다 (의뢰, 대본, 이벤트 열, 끝 사유, 띠, 끝나는가). 띠는 조건 코드를 읽어 손으로 셈한 값이다(셈은 계획 Q01 작업 0 기록).
+## "끝나는가"가 참이면 이벤트를 하나씩 더하며 조건의 check_end가 마지막 이벤트에서 처음 비지 않아야 하고, 거짓이면 끝까지 비어야 한다.
+## 로드한 자원은 고치지 않는다.
+
+const DT := preload("res://scripts/duel/duel_types.gd")
+
+const AR := DT.AttackResult
+const SR := DT.StrikeResult
+const PART := DT.Part
+const HAND := DT.Part.SWORD_HAND
+
+const CHAINS := "res://data/commissions/chains/"
+const VARIANTS := "res://data/commissions/variants/"
+const THROW_PATH := "res://data/commissions/throw_match.tres"
+const ROW_COUNT := 18
+const KIND_COUNT := 6
+
+
+func list(_tree: SceneTree) -> Array:
+	return [
+		{"id": "T490", "name": "대본 채점: 의뢰 아홉 × (해냄 · 실수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 여섯", "fn": t490_score_scripts},
+	]
+
+
+func cleanup() -> void:
+	pass
+
+
+func t490_score_scripts() -> String:
+	var errs: Array[String] = []
+	var rows := _rows()
+	_expect(errs, rows.size() == ROW_COUNT, "대본 줄 %d개, 기대 %d" % [rows.size(), ROW_COUNT])
+	var kinds := {}
+	for row in rows:
+		var path: String = row["path"]
+		var label := "%s · %s" % [path.get_file().get_basename(), row["script"]]
+		var commission := load(path) as Commission
+		if commission == null:
+			errs.append("[%s] 의뢰를 읽지 못했다" % label)
+			continue
+		for condition in commission.conditions:
+			kinds[_kind(condition)] = true
+		var events: Array = row["events"]
+		var score := commission.evaluate(_record(events, events.size(), int(row["reason"]), float(row["elapsed"])))
+		_expect(errs, score >= int(row["lo"]) and score <= int(row["hi"]),
+			"[%s] 점수 %d가 띠 [%d, %d] 밖" % [label, score, int(row["lo"]), int(row["hi"])])
+		var first_end := -1
+		for k in range(1, events.size() + 1):
+			if _check_end(commission, _record(events, k, DT.EndReason.NONE, float((events[k - 1] as Dictionary)["t"]))) != "":
+				first_end = k
+				break
+		if bool(row["ends"]):
+			_expect(errs, first_end == events.size(), "[%s] check_end가 처음 서는 이벤트 %d번째, 기대 마지막(%d번째)" % [label, first_end, events.size()])
+		else:
+			_expect(errs, first_end == -1, "[%s] 끝나지 않는 대본인데 check_end가 %d번째에 섬" % [label, first_end])
+	_expect(errs, kinds.size() == KIND_COUNT, "조건 타입 %d개만 덮음(기대 %d): %s" % [kinds.size(), KIND_COUNT, str(kinds.keys())])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func _expect(errs: Array[String], cond: bool, msg: String) -> void:
+	if not cond:
+		errs.append(msg)
+
+
+# ================================================================ 대본 줄
+
+func _row(path: String, script: String, events: Array, reason: int, lo: int, hi: int, ends: bool, elapsed := -1.0) -> Dictionary:
+	var last_t: float = (events[events.size() - 1] as Dictionary)["t"]
+	return {"path": path, "script": script, "events": events, "reason": reason, "lo": lo, "hi": hi, "ends": ends,
+		"elapsed": elapsed if elapsed >= 0.0 else last_t + 1.0}
+
+
+func _rows() -> Array[Dictionary]:
+	var win := DT.EndReason.CONDITION
+	var timeout := DT.EndReason.TIME_UP
+	var rows: Array[Dictionary] = []
+	# 몸통 지정(스침도 본다 — 다른 부위 스침 -10, 다른 부위 유효타 -30)
+	rows.append(_row(CHAINS + "masterpiece_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "masterpiece_1.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)],
+		win, 50, 50, true))
+	# 받아 주기(받아냄 8, 먼저 댄 칼 -45)
+	var held: Array = []
+	for i in 8:
+		held.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	held.append(_attack(20.0, AR.HIT, PART.TORSO))
+	rows.append(_row(CHAINS + "masterpiece_2.tres", "해냄", held, win, 100, 100, true))
+	var rash: Array = [_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO)]
+	for i in 7:
+		rash.append(_strike(6.0 + 2.0 * i, SR.BLOCKED))
+	rash.append(_attack(21.0, AR.HIT, PART.TORSO))
+	rows.append(_row(CHAINS + "masterpiece_2.tres", "실수", rash, win, 55, 55, true))
+	# 대련(무너뜨림 셋, 부분 점수 0 · 25 · 50)
+	rows.append(_row(CHAINS + "masterpiece_3.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "masterpiece_3.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	# 무장 해제(셋, 틈마다 손 예비 0.70 · 여유 0.5, 부분 점수 0 · 20 · 40)
+	var disarm_ok: Array = []
+	for t: float in [5.0, 12.0, 19.0]:
+		disarm_ok.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(CHAINS + "wedding_1.tres", "해냄", disarm_ok, win, 100, 100, true))
+	var disarm_bad: Array = []
+	disarm_bad.append_array(_gap(5.0, 1.0, AR.GRAZE))
+	disarm_bad.append_array(_gap(12.0, 1.5, AR.GRAZE))
+	disarm_bad.append_array(_gap(19.0, 1.5, AR.BLOCKED))
+	rows.append(_row(CHAINS + "wedding_1.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# 첫 피(기본 값: 몸 부위 만점 100, 머리 40)
+	rows.append(_row(CHAINS + "wedding_2.tres", "해냄",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "wedding_2.tres", "실수",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	# 모자 지정(유효타만 본다 — 스침 0, 다른 부위 유효타 -30)
+	rows.append(_row(CHAINS + "wedding_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "wedding_3.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(8.0, AR.HIT, PART.TORSO)], timeout, 0, 0, false))
+	rows.append(_row(VARIANTS + "draper_awning.tres", "해냄",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_awning.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
+	# 칼 든 손 지정(유효타만 본다)
+	rows.append(_row(VARIANTS + "bet_hand.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "bet_hand.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
+	rows.append(_row(THROW_PATH, "해냄",
+		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
+	rows.append(_row(THROW_PATH, "실수",
+		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+	return rows
+
+
+## 던지기 판의 짜임: 1초에 교전으로 들어가 2초마다 막기(7초는 받아넘김) · 공격이 번갈아 선다. 공격이 6초 안에 되풀이돼 버틴 시간의 의심이 안 선다.
+func _throw_events(final_t: int, final_ev: Dictionary) -> Array:
+	var out: Array = [_dist(1.0, DT.Distance.ENGAGE)]
+	var t := 3
+	while t < final_t:
+		if t % 4 == 3:
+			out.append(_strike(float(t), SR.PARRIED if t == 7 else SR.BLOCKED))
+		else:
+			out.append(_attack(float(t), AR.GRAZE if t <= 9 else AR.BLOCKED, PART.TORSO))
+		t += 2
+	out.append(final_ev)
+	return out
+
+
+## 열린 패리 하나(recovery초) 뒤 손 예비 0.70의 칼 든 손 공격 하나(결과 result).
+func _gap(t: float, recovery: float, result: int) -> Array:
+	return [
+		_strike(t, SR.PARRIED, {"recovery": recovery}),
+		{"type": DuelRecord.ATTACK_START, "t": t + 0.1, "part": HAND, "judge_time": t + 0.1 + 0.70},
+		_attack(t + 0.8, result, HAND),
+	]
+
+
+# ================================================================ 이벤트 짓기
+
+func _attack(t: float, result: int, part: int, extra := {}) -> Dictionary:
+	var ev := {"type": DuelRecord.ATTACK, "t": t, "result": result, "part": part, "direction": DT.Direction.CENTER, "height": DT.Height.MID,
+		"distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false}
+	ev.merge(extra, true)
+	return ev
+
+
+func _strike(t: float, result: int, extra := {}) -> Dictionary:
+	var ev := {"type": DuelRecord.STRIKE, "t": t, "result": result, "situation": -1, "recovery": 0.0}
+	ev.merge(extra, true)
+	return ev
+
+
+func _stagger(t: float) -> Dictionary:
+	return {"type": DuelRecord.STAGGER_START, "t": t, "end_time": t + 3.0}
+
+
+func _dist(t: float, distance: int) -> Dictionary:
+	return {"type": DuelRecord.DISTANCE, "t": t, "distance": distance, "by": "player"}
+
+
+## 앞의 count개 이벤트로 지은 기록. 새 기록이라 조건이 붙이는 메타가 샐 데가 없다.
+func _record(events: Array, count: int, reason: int, elapsed: float) -> DuelRecord:
+	var rec := DuelRecord.new()
+	for i in count:
+		rec.add(events[i] as Dictionary)
+	rec.elapsed = elapsed
+	if reason != DT.EndReason.NONE:
+		rec.ended = true
+		rec.end_reason = reason
+	return rec
+
+
+func _check_end(commission: Commission, record: DuelRecord) -> String:
+	for condition in commission.conditions:
+		var text := condition.check_end(record)
+		if text != "":
+			return text
+	return ""
+
+
+func _kind(condition: CommissionCondition) -> String:
+	if condition is FirstBloodCondition:
+		return "FIRST_BLOOD"
+	if condition is TargetPartCondition:
+		return "TARGET_PART"
+	if condition is DisarmCondition:
+		return "DISARM"
+	if condition is ThrowUndetectedCondition:
+		return "THROW_UNDETECTED"
+	if condition is SparCondition:
+		return "SPAR"
+	if condition is HoldCondition:
+		return "HOLD"
+	return "OTHER"
