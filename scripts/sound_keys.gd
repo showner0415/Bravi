@@ -115,3 +115,35 @@ static func music_path(cue: StringName, ext: String = "ogg") -> String:
 ## 환경음의 파일. place는 `counter` 또는 무대 파일 이름(`alley` 따위).
 static func ambience_path(place: StringName, ext: String = "ogg") -> String:
 	return "%samb_%s.%s" % [AMBIENCE_DIR, place, ext]
+
+
+## 화면 코드용 얇은 감싸개. `--script` 걷기에는 자동 로드 Sound가 없어 맨 이름을 못 쓰니 여기서 찾는다(없으면 조용히 넘어감).
+static func player() -> Node:
+	var loop: MainLoop = Engine.get_main_loop()
+	if loop is SceneTree:
+		return (loop as SceneTree).root.get_node_or_null(^"Sound")
+	return null
+
+
+static func play(key: StringName) -> void:
+	var s: Node = player()
+	if s != null:
+		s.call(&"play", key)
+
+
+static func play_after(sec: float, key: StringName) -> void:
+	var s: Node = player()
+	if s != null:
+		s.call(&"play_after", sec, key)
+
+
+static func sting(cue: StringName) -> void:
+	var s: Node = player()
+	if s != null:
+		s.call(&"sting", cue)
+
+
+static func enter_scene(scene: StringName, place: StringName = &"") -> void:
+	var s: Node = player()
+	if s != null:
+		s.call(&"enter_scene", scene, place)

@@ -100,6 +100,7 @@ func _ready() -> void:
 		var tab := Ui.add_button(tab_row, TABS[i][1], 20, "Tab" + String(TABS[i][0]).capitalize())
 		tab.toggle_mode = true
 		tab.button_group = _tab_group
+		tab.set_meta(&"sound", &"ui_page")
 		tab.custom_minimum_size = Vector2(140, 44)
 		tab.pressed.connect(_select_tab.bind(i))
 		_tabs.append(tab)
@@ -111,6 +112,7 @@ func _ready() -> void:
 	var close := Ui.add_button(self, CLOSE_TEXT, 20, "SettingsClose")
 	close.position = Vector2(540, 636)
 	close.size = Vector2(200, 54)
+	close.set_meta(&"sound", &"")
 	close.pressed.connect(_close)
 
 	# 탭 밖(F11)이나 창을 끌어서 바뀐 것을 글에 옮긴다. 처리기는 글과 눌림만 고친다(결정 527·529).
@@ -120,6 +122,7 @@ func _ready() -> void:
 	_select_tab(0)
 	# Space·Enter가 아래의 버튼을 누르지 않게 초점을 닫기 버튼에 둔다.
 	close.grab_focus()
+	SoundKeys.play(&"ui_panel_open")
 
 
 func _select_tab(index: int) -> void:
@@ -475,6 +478,7 @@ func _refresh_display() -> void:
 
 
 func _close() -> void:
+	SoundKeys.play(&"ui_panel_close")
 	_waiting = &""
 	if _settings.changed.is_connected(_on_settings_changed):
 		_settings.changed.disconnect(_on_settings_changed)

@@ -96,17 +96,26 @@ static func haggle_hint_index(min_stars: int) -> int:
 	return 3
 
 
+## 새 씬이 같은 손님을 다시 여는 길(편 바꿈)이라 정적이다.
+static var _side_switch_pending := false
+
+
 func _ready() -> void:
 	_opened_msec = Time.get_ticks_msec()
 	var session := get_node_or_null(^"/root/GameSession")
 	if day == null and session != null and session.get("day") is DayState:
 		day = session.get("day")
 	Ui.add_background(self)
+	SoundKeys.enter_scene(&"counter")
 	if day == null or day.phase != DayState.Phase.COUNTER or day.current_commission() == null:
 		# 잘못 열렸다(이 씬만 실행 등). _ready 안에서는 씬을 바꿀 수 없으므로 미룬다.
 		day = null
 		call_deferred("_return_to_title")
 		return
+	# 짝 손님은 편을 바꿔 다시 열려도 서는 소리는 한 번(부록 B).
+	if not _side_switch_pending:
+		SoundKeys.play(&"counter_enter")
+	_side_switch_pending = false
 	_build(day.current_commission())
 
 
@@ -222,6 +231,7 @@ func _build(commission: Commission) -> void:
 		_haggle_button = Ui.add_button(self, HAGGLE_BUTTON, 18, "Haggle")
 		_haggle_button.position = Vector2(410, 600)
 		_haggle_button.size = Vector2(210, 56)
+		_haggle_button.set_meta(&"sound", &"")
 		_haggle_button.pressed.connect(_on_haggle)
 	# 버튼은 _refresh_haggle()보다 먼저 만든다: 흥정한 뒤 새로 연 카운터에서도 꺼진 채 서야 한다(결정 751).
 	if partner != null:
@@ -234,11 +244,13 @@ func _build(commission: Commission) -> void:
 	var proceed := Ui.add_button(self, PAIR_ACCEPT if partner != null else "맡는다", 28, "Proceed", true)
 	proceed.position = Vector2(900, 590)
 	proceed.size = Vector2(320, 76)
+	proceed.set_meta(&"sound", &"")
 	proceed.pressed.connect(_accept)
 
 	var decline := Ui.add_button(self, PAIR_DECLINE if partner != null else "돌려보낸다", 20, "Decline")
 	decline.position = Vector2(640, 600)
 	decline.size = Vector2(230, 56)
+	decline.set_meta(&"sound", &"")
 	decline.pressed.connect(_decline)
 	if shown_waiting < shown_duels_left:
 		# 대신 올 손님이 모자라다: 지금 돌려보내면 오늘 치를 수 있는 결투가 하나 준다.
@@ -399,7 +411,7 @@ func _on_haggle() -> void:
 	if day == null or not day.haggle():
 		return
 	_refresh_haggle()
-	Beeper.play_on(self, &"haggle_agreed" if day.haggle_state() == DayState.Haggle.AGREED else &"haggle_refused")
+	SoundKeys.play(&"counter_haggle_agreed" if day.haggle_state() == DayState.Haggle.AGREED else &"counter_haggle_refused")
 	# 어떤 버튼에도 포커스를 두지 않는다(카운터의 다른 버튼과 같다).
 	if _haggle_button != null:
 		_haggle_button.release_focus()
@@ -409,18 +421,21 @@ func _on_haggle() -> void:
 func _on_switch_side() -> void:
 	if day == null or not day.switch_side():
 		return
+	_side_switch_pending = true
 	_go()
 
 
 func _accept() -> void:
 	if day == null or not day.accept():
 		return
+	SoundKeys.play(&"counter_accept")
 	_go()
 
 
 func _decline() -> void:
 	if day == null or not day.decline():
 		return
+	SoundKeys.play(&"counter_refuse")
 	_go()
 
 

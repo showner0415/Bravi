@@ -60,9 +60,32 @@ func _ready() -> void:
 		day = null
 		call_deferred("_return_to_title")
 		return
+	SoundKeys.enter_scene(&"settlement")
 	_build(day.last_result())
-	if shown_total > 0:
-		Beeper.play_on(self, &"payout_coin")
+	_play_sounds(day.last_result())
+
+
+## 6052: 한 번에 몰리지 않게 0 → 0.4 → 0.9 → 1.4초. 짧은 곡은 승패가 아니라 보수를 얼마나 받았나(전액 / 일부 / 없음)로 고른다.
+func _play_sounds(result: Dictionary) -> void:
+	var total := int(result.get("total", 0))
+	if result.get("full_pay", false):
+		SoundKeys.sting(&"sting_settle_full")
+	elif total > 0:
+		SoundKeys.sting(&"sting_settle_part")
+	else:
+		SoundKeys.sting(&"sting_settle_none")
+	if total > 0:
+		SoundKeys.play_after(0.4, &"settle_coin")
+	if result.has("reputation_before") and day.has_reputation():
+		var before := int(result["reputation_before"])
+		var after := int(result.get("reputation_after", before))
+		var star_delta: int = day.reputation_rules.stars(after) - day.reputation_rules.stars(before)
+		if star_delta != 0:
+			SoundKeys.play_after(0.9, &"settle_star_up" if star_delta > 0 else &"settle_star_down")
+		elif after != before:
+			SoundKeys.play_after(0.9, &"settle_rep_up" if after > before else &"settle_rep_down")
+	if result.get("injured", false):
+		SoundKeys.play_after(1.4, &"settle_injury")
 
 
 ## 열린 직후의 마우스 버튼·키 입력은 삼킨다(앞 화면의 두 번째 누름이 여기 버튼을 누르지 않게).

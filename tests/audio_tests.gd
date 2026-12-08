@@ -19,6 +19,7 @@ const RULES_PATH := "res://data/duel_rules.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const OPPONENT_DIR := "res://data/opponents/"
 const ATTACK_DIR := "res://data/attacks/"
+const Session := preload("res://scripts/game_session.gd")
 const DELTA := 1.0 / 60.0
 ## 걸음 하나의 시각 오차(초): 예약은 코어 시각이 처음 넘긴 tick에 난다.
 const TICK_EPS := 0.000001
@@ -30,6 +31,23 @@ const OPEN_KEYS: Array[StringName] = [&"duel_block", &"duel_parry", &"duel_dodge
 var _tree: SceneTree
 var _made: Array[Node] = []
 var _bus_states := {}
+var _auto: Node
+var _auto_saved: Array = []
+
+
+## 점수를 고정해 돌려주는 조건(T6048의 날).
+class FixedScore extends CommissionCondition:
+	var score := 0
+
+	func describe() -> String:
+		return "고정 %d" % score
+
+	func evaluate(_record: DuelRecord) -> int:
+		return score
+
+	func explain(_record: DuelRecord) -> Array[String]:
+		var lines: Array[String] = []
+		return lines
 
 
 func list(tree: SceneTree) -> Array:
@@ -42,10 +60,12 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6045", "name": "소리 열쇠 표가 바이블과 같음", "fn": t6045_table},
 		{"id": "T6046", "name": "결투 사건 → 열쇠 표 · 처리 목록 · 도달 · 예비 표지 겹침", "fn": t6046_duel_keys},
 		{"id": "T6047", "name": "결투 소리의 정직함(봇 14판): 열림 소리 · 때 · 끊김 · 판정 기록 그대로", "fn": t6047_honest},
+		{"id": "T6048", "name": "결투 밖의 소리: 카운터 · 정산 · 폐점 · 쪽 · 판의 열쇠와 차례", "fn": t6048_outside_duel},
 	]
 
 
 func cleanup() -> void:
+	_unhook_autoload()
 	_free_made()
 	_restore_buses()
 	_reset_ducks()
@@ -885,3 +905,314 @@ func _capture_tell(ev: Dictionary, box: Dictionary) -> void:
 	var attack := ev.get("attack") as AttackData
 	if ev["type"] == DuelRecord.TELL_START and attack != null and not attack.feint and (box["ev"] as Dictionary).is_empty():
 		box["ev"] = ev
+
+
+# ================================================================ T6048
+
+## 장면 코드는 자동 로드 Sound를 부르니 그것을 기록 · 무음 흉내로 걸고 cleanup이 되돌린다.
+func _hook_autoload() -> Node:
+	_auto = _tree.root.get_node_or_null(^"Sound")
+	if _auto == null:
+		return null
+	_auto_saved = [_auto.record, _auto.overrides_only, _auto.stream_overrides]
+	var wav := _silent()
+	var overrides := {}
+	for key in SoundKeys.KEYS:
+		overrides[SoundKeys.sfx_path(key)] = wav
+	for cue in SoundKeys.MUSIC_LOOPS:
+		overrides[SoundKeys.music_path(cue, "ogg")] = wav
+	for cue in SoundKeys.STINGS:
+		overrides[SoundKeys.music_path(cue, "ogg")] = wav
+	for place in SoundKeys.AMBIENCE_PLACES:
+		overrides[SoundKeys.ambience_path(place, "ogg")] = wav
+	_auto.record = true
+	_auto.overrides_only = true
+	_auto.stream_overrides = overrides
+	_auto.enter_scene(&"none")
+	_auto.history.clear()
+	return _auto
+
+
+func _unhook_autoload() -> void:
+	if _auto != null and is_instance_valid(_auto) and not _auto_saved.is_empty():
+		_auto.enter_scene(&"none")
+		_auto.record = _auto_saved[0]
+		_auto.overrides_only = _auto_saved[1]
+		_auto.stream_overrides = _auto_saved[2]
+		_auto.history.clear()
+	_auto = null
+	_auto_saved = []
+
+
+## mark 뒤에 쌓인 열쇠(끊김 줄 빼고).
+func _keys_since(s: Node, mark: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for i in range(mark, s.history.size()):
+		var key: StringName = s.history[i]["key"]
+		if key != &"":
+			out.append(key)
+	return out
+
+
+## mark 뒤를 sec초 동안 0.05초씩 걸으며 [시각, 열쇠]를 모은다(바로 난 것은 0초).
+func _timeline(s: Node, mark: int, sec: float) -> Array:
+	var out: Array = []
+	var seen := mark
+	var t := 0.0
+	while true:
+		for i in range(seen, s.history.size()):
+			var key: StringName = s.history[i]["key"]
+			if key != &"":
+				out.append([t, key])
+		seen = s.history.size()
+		if t >= sec:
+			break
+		s._process(0.05)
+		t += 0.05
+	return out
+
+
+func _times_of(line: Array, key: StringName) -> Array[float]:
+	var out: Array[float] = []
+	for entry in line:
+		if entry[1] == key:
+			out.append(float(entry[0]))
+	return out
+
+
+func _near(times: Array[float], index: int, want: float) -> bool:
+	return index < times.size() and absf(times[index] - want) <= 0.06
+
+
+func _fixed_commission(client: String, score: int, haggle_stars: int = 0) -> Commission:
+	var condition := FixedScore.new()
+	condition.score = score
+	var conditions: Array[CommissionCondition] = [condition]
+	var commission := Commission.new()
+	commission.client_name = client
+	commission.dialogue = "테스트"
+	commission.conditions = conditions
+	commission.base_reward = 40
+	commission.tip_max = 20
+	commission.haggle_min_stars = haggle_stars
+	return commission
+
+
+func _day_of(commissions: Array, reputation: ReputationRules = null, start_rep: int = 20) -> DayState:
+	var rules := EconomyRules.new()
+	rules.haggle_bonus_percent = 10
+	rules.rent = 60
+	rules.medical_fee = 20
+	var data := DayData.new()
+	data.commissions.assign(commissions)
+	if reputation != null:
+		reputation.start = start_rep
+	return DayState.new(rules, data, null, null, reputation)
+
+
+func _spawn(path: String, day: DayState) -> Node:
+	var screen: Node = (load(path) as PackedScene).instantiate()
+	if day != null:
+		screen.set("day", day)
+	_tree.root.add_child(screen)
+	_made.append(screen)
+	return screen
+
+
+func _end_record(end_reason: int) -> DuelRecord:
+	var record := DuelRecord.new()
+	record.ended = true
+	record.end_reason = end_reason
+	record.elapsed = 40.0
+	return record
+
+
+func _press(screen: Node, button_name: String) -> bool:
+	var button := screen.find_child(button_name, true, false) as Button
+	if button == null:
+		return false
+	button.pressed.emit()
+	return true
+
+
+## 맡고 그 끝으로 정산까지 간 하루와 그 정산 화면.
+func _settled(commission: Commission, end_reason: int, reputation: ReputationRules = null, start_rep: int = 20) -> Array:
+	var day := _day_of([commission], reputation, start_rep)
+	day.accept()
+	day.finish_duel(_end_record(end_reason))
+	return [day, _spawn(Session.SETTLEMENT_PATH, day)]
+
+
+func t6048_outside_duel() -> String:
+	var errs: Array[String] = []
+	var s := _hook_autoload()
+	if s == null:
+		return "자동 로드 Sound가 없음"
+	_save_buses()
+	var won := DT.EndReason.CONDITION
+	var lost := DT.EndReason.PLAYER_DEFEATED
+
+	# 처음 화면: 곡 · 환경음 없음 · 도움말 열기는 열림 소리 하나(버튼 소리와 겹치지 않음)
+	var title := (load(Session.TITLE_PATH) as PackedScene).instantiate()
+	title.set("save_unreadable", true)
+	_tree.root.add_child(title)
+	_made.append(title)
+	_expect(errs, s.music.cue == &"mus_title" and s.ambience.cue == &"", "처음 화면의 곡 · 환경음이 표와 다름: %s / %s" % [s.music.cue, s.ambience.cue])
+	var mark: int = s.history.size()
+	_expect(errs, _press(title, "Help"), "처음 화면에 Help 버튼이 없음")
+	_expect(errs, _keys_since(s, mark) == [&"ui_panel_open"], "도움말을 여는 소리가 ui_panel_open 하나가 아님: %s" % [_keys_since(s, mark)])
+	var help := title.find_child("HelpScreen", true, false)
+	if help != null:
+		mark = s.history.size()
+		(help.get("_tabs") as Array)[1].pressed.emit()
+		_expect(errs, _keys_since(s, mark) == [&"ui_page"], "도움말 쪽 탭이 ui_page 하나가 아님: %s" % [_keys_since(s, mark)])
+		mark = s.history.size()
+		_expect(errs, _press(help, "HelpClose"), "HelpClose가 없음")
+		_expect(errs, _keys_since(s, mark) == [&"ui_panel_close"], "도움말을 닫는 소리가 ui_panel_close 하나가 아님: %s" % [_keys_since(s, mark)])
+	else:
+		errs.append("도움말 덮개가 안 열림")
+
+	# 설정: 탭 · 닫기
+	var settings: Node = SettingsScript.new()
+	settings.path = TEST_PATH
+	_tree.root.add_child(settings)
+	_made.append(settings)
+	mark = s.history.size()
+	var screen := SettingsScreen.open(title as Control, settings)
+	_expect(errs, _keys_since(s, mark) == [&"ui_panel_open"], "설정을 여는 소리가 ui_panel_open 하나가 아님: %s" % [_keys_since(s, mark)])
+	mark = s.history.size()
+	((screen.get("_tabs") as Array)[1] as Button).pressed.emit()
+	_expect(errs, _keys_since(s, mark) == [&"ui_page"], "설정 탭이 ui_page 하나가 아님: %s" % [_keys_since(s, mark)])
+	mark = s.history.size()
+	_expect(errs, _press(screen, "SettingsClose"), "SettingsClose가 없음")
+	_expect(errs, _keys_since(s, mark) == [&"ui_panel_close"], "설정을 닫는 소리가 ui_panel_close 하나가 아님: %s" % [_keys_since(s, mark)])
+	title.free()
+	Store.erase(TEST_PATH)
+
+	# 의뢰 고르기: 카운터와 같은 곡
+	var select := (load(Session.SELECT_PATH) as PackedScene).instantiate()
+	_tree.root.add_child(select)
+	_made.append(select)
+	_expect(errs, s.music.cue == &"mus_counter" and s.ambience.cue == &"counter", "의뢰 고르기의 곡 · 환경음이 표와 다름")
+	select.free()
+
+	# 카운터: 서는 소리 · 흥정 받음 · 맡는다(버튼 소리 없음)
+	var day := _day_of([_fixed_commission("가", 100, 1), _fixed_commission("나", 0)])
+	mark = s.history.size()
+	var counter := _spawn(Session.COUNTER_PATH, day)
+	_expect(errs, _keys_since(s, mark) == [&"counter_enter"], "손님이 서는 소리가 counter_enter 하나가 아님: %s" % [_keys_since(s, mark)])
+	_expect(errs, s.music.cue == &"mus_counter" and s.ambience.cue == &"counter", "카운터의 곡 · 환경음이 표와 다름")
+	mark = s.history.size()
+	_press(counter, "Haggle")
+	_expect(errs, _keys_since(s, mark) == [&"counter_haggle_agreed"], "흥정 받음이 그 소리 하나가 아님(ui_button이 겹침?): %s" % [_keys_since(s, mark)])
+	mark = s.history.size()
+	_press(counter, "Proceed")
+	_expect(errs, _keys_since(s, mark) == [&"counter_accept"], "맡는다가 counter_accept 하나가 아님: %s" % [_keys_since(s, mark)])
+	counter.free()
+
+	# 흥정 거절: 평판이 있고 손님의 문턱이 높다
+	var rep_day := _day_of([_fixed_commission("다", 100, 5)], ReputationRules.new())
+	counter = _spawn(Session.COUNTER_PATH, rep_day)
+	mark = s.history.size()
+	_press(counter, "Haggle")
+	_expect(errs, _keys_since(s, mark) == [&"counter_haggle_refused"], "흥정 거절이 그 소리 하나가 아님: %s" % [_keys_since(s, mark)])
+	counter.free()
+
+	# 돌려보낸다
+	var refuse_day := _day_of([_fixed_commission("라", 100), _fixed_commission("마", 100)])
+	counter = _spawn(Session.COUNTER_PATH, refuse_day)
+	mark = s.history.size()
+	_press(counter, "Decline")
+	_expect(errs, _keys_since(s, mark) == [&"counter_refuse"], "돌려보낸다가 counter_refuse 하나가 아님: %s" % [_keys_since(s, mark)])
+	counter.free()
+
+	# 정산: 띠 셋의 짧은 곡
+	var bands := [[100, won, &"sting_settle_full"], [50, won, &"sting_settle_part"], [0, won, &"sting_settle_none"]]
+	for band: Array in bands:
+		mark = s.history.size()
+		var made := _settled(_fixed_commission("띠", int(band[0])), int(band[1]))
+		var keys := _keys_since(s, mark)
+		_expect(errs, not keys.is_empty() and keys[0] == band[2], "충족도 %d의 짧은 곡이 %s가 아님: %s" % [band[0], band[2], keys])
+		(made[1] as Node).free()
+
+	# 정산의 차례: 부상 · 평판(별이 바뀜) — 0 · 0.4 · 0.9 · 1.4초
+	mark = s.history.size()
+	var hurt := _settled(_fixed_commission("다침", 0), lost)
+	var line := _timeline(s, mark, 1.6)
+	_expect(errs, _times_of(line, &"sting_settle_none").size() == 1 and _times_of(line, &"settle_coin").is_empty(), "받은 돈 0인 판의 곡 · 코인이 다름: %s" % [line])
+	_expect(errs, _near(_times_of(line, &"settle_injury"), 0, 1.4), "부상 소리가 1.4초가 아님: %s" % [line])
+	(hurt[1] as Node).free()
+	# 의뢰의 reputation_effect가 비면 평판이 안 움직이니 해냄 값을 준다: 23 + 3 + 흠 없이 2 = 28(별 4 → 별 넘김), 17 + 1 + 2 = 20(별 3 그대로)
+	var climb_cases := [[23, 3, &"settle_star_up"], [17, 1, &"settle_rep_up"]]
+	for climb_case: Array in climb_cases:
+		mark = s.history.size()
+		var climb_commission := _fixed_commission("오름", 100)
+		climb_commission.reputation_effect = {"accept": 0, "success": int(climb_case[1]), "fail": 0}
+		var climb := _settled(climb_commission, won, ReputationRules.new(), int(climb_case[0]))
+		var climb_day: DayState = climb[0]
+		line = _timeline(s, mark, 1.6)
+		var result := climb_day.last_result()
+		var before := int(result.get("reputation_before", 0))
+		var after := int(result.get("reputation_after", before))
+		var star_delta: int = climb_day.reputation_rules.stars(after) - climb_day.reputation_rules.stars(before)
+		var rep_key: StringName = &""
+		if star_delta != 0:
+			rep_key = &"settle_star_up" if star_delta > 0 else &"settle_star_down"
+		elif after != before:
+			rep_key = &"settle_rep_up" if after > before else &"settle_rep_down"
+		_expect(errs, rep_key == climb_case[2], "평판 %d의 판이 %s가 아님: %s(%d → %d)" % [climb_case[0], climb_case[2], rep_key, before, after])
+		_expect(errs, _near(_times_of(line, &"sting_settle_full"), 0, 0.0), "전액 곡이 0초가 아님: %s" % [line])
+		_expect(errs, _near(_times_of(line, &"settle_coin"), 0, 0.4), "코인이 0.4초가 아님: %s" % [line])
+		_expect(errs, _near(_times_of(line, rep_key), 0, 0.9), "평판 소리 %s가 0.9초가 아님: %s" % [rep_key, line])
+		_expect(errs, _times_of(line, &"settle_star_up").size() + _times_of(line, &"settle_rep_up").size() <= 1, "별 소리와 평판 소리가 함께 남(별 넘김이 평판 줄을 갈음해야 함): %s" % [line])
+		(climb[1] as Node).free()
+
+	# 폐점: 장부 줄 셋까지 → 나간 돈, 다음 날
+	var shut_day := _day_of([_fixed_commission("닫음", 0)])
+	shut_day.accept()
+	shut_day.finish_duel(_end_record(lost))
+	shut_day.proceed()
+	mark = s.history.size()
+	var closing := _spawn(Session.CLOSING_PATH, shut_day)
+	line = _timeline(s, mark, 1.6)
+	var ledger := _times_of(line, &"closing_ledger_line")
+	_expect(errs, ledger.size() == 3 and _near(ledger, 0, 0.0) and _near(ledger, 1, 0.3) and _near(ledger, 2, 0.6), "장부 줄 소리가 0 · 0.3 · 0.6초 셋이 아님: %s" % [line])
+	_expect(errs, _near(_times_of(line, &"closing_coin_out"), 0, 0.9), "나간 돈이 마지막 줄 0.3초 뒤가 아님: %s" % [line])
+	_expect(errs, s.music.cue == &"mus_closing" and s.ambience.cue == &"counter", "폐점의 곡 · 환경음이 표와 다름")
+	# 장의 쪽: 쪽 소리와 짧은 곡 먼저, 장부는 0.6초부터
+	mark = s.history.size()
+	closing.call("_play_sounds", {"story_opened": "x", "rent": 60, "medical": 0, "profit": 10})
+	line = _timeline(s, mark, 1.6)
+	_expect(errs, _times_of(line, &"closing_chapter_page") == [0.0] and _times_of(line, &"sting_chapter") == [0.0], "장의 쪽 소리 · 짧은 곡이 0초에 한 번씩이 아님: %s" % [line])
+	ledger = _times_of(line, &"closing_ledger_line")
+	_expect(errs, ledger.size() == 2 and _near(ledger, 0, 0.6) and _near(ledger, 1, 0.9), "장이 있을 때 장부 줄이 0.6초부터가 아님: %s" % [line])
+	# 쪽 · 사기 · 다음 날
+	mark = s.history.size()
+	_press(closing, "ToShop")
+	_expect(errs, not _keys_since(s, mark).has(&"ui_button") and _keys_since(s, mark).has(&"ui_page"), "가게 쪽 넘김이 ui_page가 아님: %s" % [_keys_since(s, mark)])
+	mark = s.history.size()
+	_press(closing, "Proceed")
+	_expect(errs, _keys_since(s, mark) == [&"closing_next_day"], "다음 날이 closing_next_day 하나가 아님: %s" % [_keys_since(s, mark)])
+	closing.free()
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	var rich_rules := EconomyRules.new()
+	rich_rules.starting_money = 100000
+	var shop_data := DayData.new()
+	var shop_list: Array[Commission] = [_fixed_commission("가게", 100)]
+	shop_data.commissions = shop_list
+	var shop_day := DayState.new(rich_rules, shop_data, catalog)
+	shop_day.accept()
+	shop_day.finish_duel(_end_record(won))
+	shop_day.proceed()
+	var shop := _spawn(Session.CLOSING_PATH, shop_day)
+	for upgrade in catalog.upgrades:
+		if upgrade != null and shop_day.can_buy(upgrade):
+			mark = s.history.size()
+			_press(shop, "Buy_%s" % upgrade.id)
+			_expect(errs, _keys_since(s, mark) == [&"shop_buy"], "사기가 shop_buy 하나가 아님: %s" % [_keys_since(s, mark)])
+			break
+	shop.free()
+
+	_unhook_autoload()
+	_restore_buses()
+	return _result(errs)

@@ -47,6 +47,7 @@ func _ready() -> void:
 		var tab := Ui.add_button(tab_row, page["title"], BODY_FONT, "HelpTab" + String(page["key"]).capitalize())
 		tab.toggle_mode = true
 		tab.button_group = _tab_group
+		tab.set_meta(&"sound", &"ui_page")
 		tab.custom_minimum_size = TAB_SIZE
 		tab.pressed.connect(_select_page.bind(i))
 		_tabs.append(tab)
@@ -59,9 +60,11 @@ func _ready() -> void:
 	var close := Ui.add_button(self, CLOSE_TEXT, 20, "HelpClose")
 	close.position = Vector2(540, 636)
 	close.size = Vector2(200, 54)
+	close.set_meta(&"sound", &"")
 	close.pressed.connect(_close)
 	# Space·Enter가 아래의 버튼을 누르지 않게 초점을 닫기 버튼에 둔다.
 	close.grab_focus()
+	SoundKeys.play(&"ui_panel_open")
 
 
 func _select_page(index: int) -> void:
@@ -86,6 +89,7 @@ func _fill(page: Dictionary) -> void:
 
 
 func _close() -> void:
+	SoundKeys.play(&"ui_panel_close")
 	closed.emit()
 	var parent := get_parent()
 	if parent != null:

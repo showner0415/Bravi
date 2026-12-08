@@ -10,6 +10,8 @@ const SHOP_HINT := "살 것이 있다 — 고르거나, 그냥 '다음 날을 �
 const SHOP_HINT_BROKE := "소지금이 모자라 오늘은 살 것이 없다"
 const SHOP_HINT_DONE := "들여놓은 물건은 다 샀다"
 const NEW_ITEM_TAIL := " · 새로 들어왔다"
+const LEDGER_SOUND_MAX := 3
+const LEDGER_SOUND_GAP := 0.3
 ## 잠긴 줄은 값은 보이고 효과는 숨긴다(판 R3d-3의 답, 결정 1270을 고침). 버튼 폭 500에 들게 앞말은 설명 자리에 둔다.
 const LOCKED_PREFIX := "아직 들이지 않았다 — "
 const LOCKED_NOTE_COMMON := "때가 되면 들어온다"
@@ -81,10 +83,26 @@ func _ready() -> void:
 		call_deferred("_return_to_title")
 		return
 	var summary := day.closing_summary()
+	SoundKeys.enter_scene(&"closing")
 	_build(summary)
+	_play_sounds(summary)
+
+
+## 6052: 장의 쪽(있으면) 0초 → 장부 줄(셋까지, 장이 있으면 0.6초부터 아니면 0초부터 0.3초 간격) → 나간 돈.
+func _play_sounds(summary: Dictionary) -> void:
 	var chapter_ended: Dictionary = summary.get("story_ended", {})
+	var at := 0.0
 	if str(summary.get("story_opened", "")) != "" or not chapter_ended.is_empty():
-		Beeper.play_on(self, &"chapter_page")
+		SoundKeys.play(&"closing_chapter_page")
+		SoundKeys.sting(&"sting_chapter")
+		at = 0.6
+	var lines := 0
+	for amount in [int(summary.get("rent", 0)), int(summary.get("medical", 0)), int(summary.get("profit", 0))]:
+		if amount != 0 and lines < LEDGER_SOUND_MAX:
+			SoundKeys.play_after(at + LEDGER_SOUND_GAP * lines, &"closing_ledger_line")
+			lines += 1
+	if int(summary.get("rent", 0)) + int(summary.get("medical", 0)) > 0:
+		SoundKeys.play_after(at + LEDGER_SOUND_GAP * lines, &"closing_coin_out")
 
 
 ## 열린 직후의 마우스 버튼·키 입력은 삼킨다(앞 화면의 두 번째 누름이 여기 버튼을 누르지 않게).
@@ -115,12 +133,15 @@ func _build(summary: Dictionary) -> void:
 		_reputation_ledger.size = Vector2(600, 46)
 
 	_proceed = Ui.add_button(self, PROCEED_TEXT, 28, "Proceed", true)
+	_proceed.set_meta(&"sound", &"")
 	_proceed.pressed.connect(_next_day)
 	_to_shop = Ui.add_button(self, TO_SHOP_BUY_TEXT, 28, "ToShop", true)
+	_to_shop.set_meta(&"sound", &"ui_page")
 	_to_shop.pressed.connect(_go_to_shop)
 	_to_result = Ui.add_button(self, TO_RESULT_TEXT, 18, "ToResult")
 	_to_result.position = SIDE_RECT.position
 	_to_result.size = SIDE_RECT.size
+	_to_result.set_meta(&"sound", &"ui_page")
 	_to_result.pressed.connect(_go_to_result)
 
 	var quit := Ui.add_button(self, "처음 화면으로", 18, "Quit")
@@ -271,6 +292,7 @@ func _build_shop() -> void:
 		var button := Ui.add_button(row, "", 24, "Buy_%s" % upgrade.id)
 		button.custom_minimum_size = BUY_BUTTON_SIZE
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		button.set_meta(&"sound", &"")
 		button.pressed.connect(_buy.bind(upgrade))
 		_buy_buttons.append(button)
 		var desc := Ui.add_label(row, "", DESC_FONT_SIZE, Ui.DIM)
@@ -289,6 +311,11 @@ func show_page(p_page: Page) -> void:
 	page = p_page
 	_opened_msec = Time.get_ticks_msec()
 	refresh_shop()
+	if p_page == Page.SHOP:
+		for button in _buy_buttons:
+			if button.text.ends_with(NEW_ITEM_TAIL):
+				SoundKeys.play(&"shop_new_item")
+				break
 
 
 ## 가게를 지금의 day에 맞춰 다시 그린다. 노드를 새로 만들지 않고 글과 disabled만 고친다.
@@ -431,7 +458,7 @@ static func reputation_ledger_text(p_day: DayState) -> String:
 ## 눌리지 않는 버튼의 신호가 코드로 발사돼도 day가 거절하므로 아무것도 바뀌지 않는다.
 func _buy(upgrade: UpgradeData) -> void:
 	if day != null and day.buy(upgrade):
-		Beeper.play_on(self, &"purchase_coin")
+		SoundKeys.play(&"shop_buy")
 		_save_now()
 		refresh_shop()
 
@@ -448,6 +475,7 @@ func _save_now() -> void:
 func _next_day() -> void:
 	if day == null or not day.next_day():
 		return
+	SoundKeys.play(&"closing_next_day")
 	var session := Ui.current_session(self)
 	if session != null:
 		session.call("go_to_phase_scene")
