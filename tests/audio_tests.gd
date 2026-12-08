@@ -61,6 +61,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6046", "name": "결투 사건 → 열쇠 표 · 처리 목록 · 도달 · 예비 표지 겹침", "fn": t6046_duel_keys},
 		{"id": "T6047", "name": "결투 소리의 정직함(봇 14판): 열림 소리 · 때 · 끊김 · 판정 기록 그대로", "fn": t6047_honest},
 		{"id": "T6048", "name": "결투 밖의 소리: 카운터 · 정산 · 폐점 · 쪽 · 판의 열쇠와 차례", "fn": t6048_outside_duel},
+		{"id": "T6049", "name": "효과음 WAV 가져오기 설정(6056)", "fn": t6049_wav_import},
 	]
 
 
@@ -905,6 +906,38 @@ func _capture_tell(ev: Dictionary, box: Dictionary) -> void:
 	var attack := ev.get("attack") as AttackData
 	if ev["type"] == DuelRecord.TELL_START and attack != null and not attack.feint and (box["ev"] as Dictionary).is_empty():
 		box["ev"] = ev
+
+
+# ================================================================ T6049
+
+## 파일로 확인 못 함 — 첫 파일이 들어오면 맞춘다(6056). Godot 4 ResourceImporterWAV: compress/mode 0 = Disabled(PCM 16비트), edit/loop_mode 1 = Disabled(0은 Detect From WAV라 파일의 반복 점을 따른다).
+const WAV_COMPRESS_KEY := "compress/mode"
+const WAV_COMPRESS_OFF := 0
+const WAV_LOOP_KEY := "edit/loop_mode"
+const WAV_LOOP_OFF := 1
+
+
+func t6049_wav_import() -> String:
+	var errs: Array[String] = []
+	var imports: Array[String] = []
+	if DirAccess.dir_exists_absolute(SoundKeys.SFX_DIR):
+		for file_name in DirAccess.get_files_at(SoundKeys.SFX_DIR):
+			if file_name.ends_with(".wav.import"):
+				imports.append(file_name)
+	if imports.is_empty():
+		print("  INFO T6049 효과음 .import 0개")
+		return _result(errs)
+	for file_name in imports:
+		var cfg := ConfigFile.new()
+		var err: int = cfg.load(SoundKeys.SFX_DIR.path_join(file_name))
+		_expect(errs, err == OK, "%s를 읽지 못함(%d)" % [file_name, err])
+		if err != OK:
+			continue
+		var compress: Variant = cfg.get_value("params", WAV_COMPRESS_KEY, null)
+		_expect(errs, compress != null and int(compress) == WAV_COMPRESS_OFF, "%s의 %s가 %s (기대 %d)" % [file_name, WAV_COMPRESS_KEY, str(compress), WAV_COMPRESS_OFF])
+		var loop: Variant = cfg.get_value("params", WAV_LOOP_KEY, null)
+		_expect(errs, loop != null and int(loop) == WAV_LOOP_OFF, "%s의 %s가 %s (기대 %d)" % [file_name, WAV_LOOP_KEY, str(loop), WAV_LOOP_OFF])
+	return _result(errs)
 
 
 # ================================================================ T6048

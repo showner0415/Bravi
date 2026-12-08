@@ -3,7 +3,7 @@
 > CLAUDE.md에서 옮긴 세부(2026-11-30, 토큰 줄이기). 이 파일이 원본이다 — 설계가 바뀌면 여기를 고치고, CLAUDE.md의 요약이 달라지면 그 줄도 고친다.
 
 
-- **현재 단계에서는 애셋을 만들지 않는다.** 모든 그래픽은 색 사각형·도형과 텍스트 라벨, 소리의 기준은 `docs/style/SOUND_BIBLE.md`다. 소리는 2026-12-09부터 처음부터 새로 짠다(결정 6001) — 옛 합성 소리 · 열쇠 표는 근거로 쓰지 않고 A03이 걷어 낸다.
+- **현재 단계에서는 애셋을 만들지 않는다.** 모든 그래픽은 색 사각형·도형과 텍스트 라벨, 소리의 기준은 `docs/style/SOUND_BIBLE.md`다. 소리는 2026-12-09부터 처음부터 새로 짠다(결정 6001) — 옛 합성 소리 · 열쇠 표는 근거로 쓰지 않고 A03이 걷어 냈다. 소리 파일은 사용자가 ElevenLabs로 만들고, 없는 동안 게임은 조용하다.
 - 상대는 처음부터 **파츠 분리 구조**(머리, 모자, 몸통, 팔, 손, 칼, 다리)로 만든다. 나중에 같은 파츠 이름으로 일러스트를 교체하고, 파츠 노드를 관절에서 돌려(컷아웃) 움직인다. 파츠를 굽혀야 할 때 Skeleton2D를 쓴다(결정 255).
 - 예비 동작은 애니메이션 없이도 읽히게 한다: 파츠 이동, 색 변화, 텍스트 표시로 먼저 검증한다.
 - 필요한 애셋은 생길 때마다 `assets/MANIFEST.md`에 기록한다 (파일명, 용도, 크기, 상태: placeholder / generated / final).
@@ -18,10 +18,10 @@
 ```
 res://
   scenes/        counter/, duel/, settlement/, ui/
-  scripts/       duel/ (타격감: hit_feel.gd 값, hit_feel_data.gd 맞은 포즈의 데이터, feel_fx.gd 불꽃·비네트·잔상, sound_synth.gd·sound_bank.gd 소리의 합성과 조리법, beeper.gd 재생 — 옛 소리, A03이 걷어 낸다), ai/, commission/ (disarm_condition.gd 무장 해제 — 받아넘긴 틈을 기록에서 가르는 셈 `chances()`, 계획 R04), economy/ (tale_data.gd 이야기 손님의 칸, tale_line.gd 그날의 줄에 이야기를 끼우고 닫는 셈 — 순수 함수), story/ (메인 스토리의 장 — story_chapter.gd · story_branch.gd 자원, story_line.gd 문 · 표시 · 끝의 셈, 계획 065. story_text.gd 화면의 글 짓기 · 한도, prologue_panel.gd 첫머리 글 판, 계획 065a), ui/ (필사본 StyleBox와 결 텍스처, settings_screen.gd 설정 화면, help_book.gd · help_screen.gd 도움말), save_store.gd (저장 파일의 읽기와 쓰기), settings.gd (자동 로드 Settings — 설정 파일, 영업 세이브와 따로), controls.gd (조작의 부호·이름·예약), display.gd (화면의 셈 — 창 크기 목록·검은 띠·좌표)
+  scripts/       duel/ (타격감: hit_feel.gd 값, hit_feel_data.gd 맞은 포즈의 데이터, feel_fx.gd 불꽃·비네트·잔상, duel_sounds.gd 결투 사건 → 소리 열쇠 — 계획 A03), ai/, commission/ (disarm_condition.gd 무장 해제 — 받아넘긴 틈을 기록에서 가르는 셈 `chances()`, 계획 R04), economy/ (tale_data.gd 이야기 손님의 칸, tale_line.gd 그날의 줄에 이야기를 끼우고 닫는 셈 — 순수 함수), story/ (메인 스토리의 장 — story_chapter.gd · story_branch.gd 자원, story_line.gd 문 · 표시 · 끝의 셈, 계획 065. story_text.gd 화면의 글 짓기 · 한도, prologue_panel.gd 첫머리 글 판, 계획 065a), ui/ (필사본 StyleBox와 결 텍스처, settings_screen.gd 설정 화면, help_book.gd · help_screen.gd 도움말), save_store.gd (저장 파일의 읽기와 쓰기), settings.gd (자동 로드 Settings — 설정 파일, 영업 세이브와 따로), sound.gd (자동 로드 Sound — 버스 · 숙임 · 재생 · 음악, 계획 A03), sound_keys.gd (SoundKeys — 열쇠 56의 표 · 경로 · 화면 코드가 부르는 정적 감싸개), controls.gd (조작의 부호·이름·예약), display.gd (화면의 셈 — 창 크기 목록·검은 띠·좌표)
   data/          hit_feel.tres (맞은 포즈, 상대 그림별 배율), swing_motion.tres (휘두름의 값 — 갈래별 곡선과 궤적, 계획 R02c), attacks/ (아직 주인이 없는 공격), commissions/ (변형 의뢰는 commissions/variants/, 장의 의뢰는 commissions/story/, 연계 의뢰는 commissions/chains/ — 계획 076), opponents/ (상대의 그림 데이터 `*_art.tres`와 부위별 반격 사본 `*_part_effects.tres`도), stages/ (결투 무대), player/ (내 손 그림 데이터), weapons/, days/, tales/ (이야기 손님 — 계획 R03b), upgrades/
                  part_effects.tres (부위별 반격의 값), duel_rules.tres, economy_rules.tres, reputation_rules.tres, upgrade_catalog.tres, day_schedule.tres (data/ 바로 아래)
-  assets/        art/, audio/ (새 갈래 sfx · music · ambience · voice — SOUND_BIBLE 9.5절. 옛 파일은 A03이 걷어 낸다), fonts/ (글꼴 원본과 라이선스 글), ui/ (프로젝트 테마와 글꼴 변형), MANIFEST.md
+  assets/        art/, audio/ (새 갈래 sfx · music · ambience · voice — SOUND_BIBLE 9.5절. 옛 파일은 A03이 걷어 냈다), fonts/ (글꼴 원본과 라이선스 글), ui/ (프로젝트 테마와 글꼴 변형), MANIFEST.md
   tests/         헤드리스 테스트와 확인 도구(fixtures/bastiano/ — 069의 시험용 의뢰, data/ 밖이라 의뢰 목록에 들지 않는다) (tests/verify.ps1 하나로 전부 돈다)
 play.ps1         게임 실행 (클래스 캐시 갱신 뒤 켠다)
 docs/            STYLE_BIBLE.md, DECISIONS.md, BACKLOG.md, plans/, style/ (samples/, prompts/, STYLE_SPEC.md, GENERATION.md, REFERENCES.md, basis/, tools/, 로컬만인 reference/·generated/)
