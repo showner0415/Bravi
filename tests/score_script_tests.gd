@@ -14,7 +14,7 @@ const HAND := DT.Part.SWORD_HAND
 const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
-const ROW_COUNT := 38
+const ROW_COUNT := 42
 const KIND_COUNT := 6
 
 
@@ -160,6 +160,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "dance_shove_s1_done.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
+	# 096b의 사본(결정 2553): 조건 칸이 S0과 같아 THROW_PATH · bet_hand 두 줄과 같은 사건을 경로만 바꿔 쓴다. failed 사본은 같은 단위라 두지 않는다.
+	rows.append(_row(VARIANTS + "throw_bet_s1_kept.tres", "해냄",
+		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
+	rows.append(_row(VARIANTS + "throw_bet_s1_kept.tres", "실수",
+		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))

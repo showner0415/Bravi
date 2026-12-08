@@ -29,3 +29,4 @@ fail_line = "판돈이 통째로 날아갔소. 당신 몫? 남은 게 있어야 
 partial_line = "지긴 졌는데 연기가 서툴렀소. 판이 수상하다고 내 몫을 떼였소. 당신 몫도 그만큼 깎이오."
 haggle_agree_line = "배짱 한번 좋군. 좋소, 그 값에 하지. 대신 티가 털끝만큼도 나면 안 되오."
 haggle_refuse_line = "허, 욕심이 과하시군. 처음 값이오. 덤은 줄어들 줄 아시오."
+excluded_flags = PackedStringArray("knot.fathers_sword")

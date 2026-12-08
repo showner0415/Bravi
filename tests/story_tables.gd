@@ -82,6 +82,10 @@ const RECURRING_STEPS := [
 	{"base": "res://data/commissions/variants/dance_shove.tres", "kept": "res://data/commissions/variants/dance_shove_s1_done.tres", "failed": "",
 		"done_flag": "knot.dojo", "kept_flag": "knot.dojo", "same_duel_kept": false, "same_duel_failed": false, "done_from_day": 32, "decision": 2537,
 		"foe": "res://data/opponents/opponent_05.tres"},
+	{"base": "res://data/commissions/variants/throw_bet.tres", "kept": "res://data/commissions/variants/throw_bet_s1_kept.tres", "failed": "res://data/commissions/variants/throw_bet_s1_failed.tres",
+		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 37, "decision": 2548},
+	{"base": "res://data/commissions/variants/usurer_hand.tres", "kept": "res://data/commissions/variants/usurer_hand_s1_done.tres", "failed": "",
+		"done_flag": "knot.dojo", "kept_flag": "knot.dojo", "same_duel_kept": true, "same_duel_failed": false, "done_from_day": 32, "decision": 2549},
 ]
 
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.

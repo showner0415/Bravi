@@ -223,8 +223,8 @@ func t136_sixth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BEATRICE_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["dojo_2.tres", "lace_2.tres", "market_silvio.tres", "after_baker.tres", "draper_silk.tres", "easter_feud.tres", "milliner_hold.tres", "milliner_hold_pre_mask.tres", "pair_baker.tres", "rival_milliner.tres", "sister_hat.tres", "sister_hat_s1_failed.tres", "sister_hat_s1_kept.tres", "usurer_hand.tres"]:
-		errs.append("베아트리체를 거는 의뢰 %s (기대 dojo_2.tres · lace_2.tres · market_silvio.tres · after_baker.tres · draper_silk.tres · easter_feud.tres · milliner_hold.tres · milliner_hold_pre_mask.tres · pair_baker.tres · rival_milliner.tres · sister_hat.tres · sister_hat_s1_failed.tres · sister_hat_s1_kept.tres · usurer_hand.tres, 계획 048 · 068 · 076 · 076b · 076c · 094 · 079b · 080)" % str(users))
+	if users != ["dojo_2.tres", "lace_2.tres", "market_silvio.tres", "after_baker.tres", "draper_silk.tres", "easter_feud.tres", "milliner_hold.tres", "milliner_hold_pre_mask.tres", "pair_baker.tres", "rival_milliner.tres", "sister_hat.tres", "sister_hat_s1_failed.tres", "sister_hat_s1_kept.tres", "usurer_hand.tres", "usurer_hand_s1_done.tres"]:
+		errs.append("베아트리체를 거는 의뢰 %s (기대 dojo_2.tres · lace_2.tres · market_silvio.tres · after_baker.tres · draper_silk.tres · easter_feud.tres · milliner_hold.tres · milliner_hold_pre_mask.tres · pair_baker.tres · rival_milliner.tres · sister_hat.tres · sister_hat_s1_failed.tres · sister_hat_s1_kept.tres · usurer_hand.tres · usurer_hand_s1_done.tres, 계획 048 · 068 · 076 · 076b · 076c · 094 · 079b · 080 · 096b)" % str(users))
 	return _ok(errs)
 
 
