@@ -11,6 +11,9 @@ const Borrowed := preload("res://tests/borrowed_hands.gd")
 const HabitT := preload("res://tests/habit_tests.gd")
 const Stage6 := preload("res://tests/stage6_tests.gd")
 const Bot := preload("res://tests/duel_bots.gd")
+const SelectScript := preload("res://scripts/commission/commission_select.gd")
+const HelpBook := preload("res://scripts/ui/help_book.gd")
+const Controls := preload("res://scripts/controls.gd")
 
 const UGO_PATH := "res://data/opponents/opponent_14.tres"
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
@@ -98,6 +101,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T437", "name": "열넷째 상대: 이름 · 갈래 · 제 몸(086b) · 판정 값이 바르톨로와 같다 · 단 다섯 · 버릇 하나 · T113 · T114", "fn": t437_fourteenth_opponent},
 		{"id": "T439", "name": "우고의 그림 데이터: 제 폴더 · 애셋 크기 · 팔 열쇠 · tip · 윤곽선 · 몸의 식(키 · 순위 · 망토 비대칭 · 몸통 아래 · 다리 폭) · 숙인 포즈", "fn": t439_ugo_art},
 		{"id": "T438", "name": "길목 지키기의 꼴: 밀치기 길은 단발 · 숙인 포즈 · 귀띔 · 밀착에서 빠질 여유 · 빈틈 1.0 · 빠지기 길은 옆 줄에서 시작 · 빈틈 1.3 · 4단부터 옆 줄 밀치기 · 예비 시작에 다 보임 · 밀착의 밀치기는 밀어내고 틈 0 · 한 칸 빠져 받으면 열림 · 빠지기는 한 칸 물러남 · 고른 뽑힘 · 팔 세 번이면 발목 베기", "fn": t438_lanes},
+		{"id": "T491", "name": "막는 법 · 도움말의 밀치기 줄(계획 086c): has_shove는 우고뿐 · 연습 5줄 안에 밀치기 줄 다음 빠지기 줄 · 버릇 줄 · 우고 밖은 그대로 · 도움말의 긴 꼴과 책의 길 · 글 제약", "fn": t491_shove_help},
 	]
 
 
@@ -322,6 +326,107 @@ func _color_errors(errs: Array[String], opp: OpponentData) -> void:
 				if other_dist < MIN_OWN_DIST:
 					errs.append("%s의 고유 색이 %s의 것과 %.3f (%.2f 이상)" % [label, other_opp.display_name, other_dist, MIN_OWN_DIST])
 				break
+
+
+# ================================================================ T491 막는 법 · 도움말의 밀치기 줄
+
+func t491_shove_help() -> String:
+	var errs: Array[String] = []
+	var weapon := load(WEAPON_PATH) as WeaponData
+	var back_key: String = Controls.help_name(&"step_back")
+	var fwd_key: String = Controls.help_name(&"step_forward")
+	var shove_long: String = DuelHud.HELP_SHOVE % back_key
+	var shove_short: String = DuelHud.HELP_SHOVE_SHORT % back_key
+	var withdraw_short: String = DuelHud.HELP_WITHDRAW_SHORT % fwd_key
+	var dir := DirAccess.open("res://data/opponents")
+	if dir == null:
+		return "data/opponents를 열 수 없음"
+	var files: Array[String] = []
+	for file: String in dir.get_files():
+		if file.begins_with("opponent_") and file.ends_with(".tres"):
+			files.append(file)
+	files.sort()
+	for file in files:
+		var path := "res://data/opponents/" + file
+		var opp := load(path) as OpponentData
+		if opp == null:
+			continue
+		var is_ugo := path == UGO_PATH
+		for tier in opp.tier_count():
+			var at := opp.at_tier(tier)
+			var label := "%s %d단" % [file, tier + 1]
+			# ① has_shove
+			if DuelHud.has_shove(at.attacks) != is_ugo:
+				_add(errs, "[① %s] has_shove가 %s" % [label, str(not is_ugo)])
+			var practice := SelectScript.help_text(at, at.attacks)
+			var rows := practice.split("\n")
+			if is_ugo:
+				# ②
+				var shove_at := -1
+				var shove_rows := 0
+				var withdraw_row := false
+				var habit_row := false
+				var shove_is_long := false
+				var withdraw_is_short := false
+				var habit_is_long := false
+				for i in rows.size():
+					var row: String = rows[i]
+					if row == shove_long.trim_prefix(" · ") or row == shove_short:
+						shove_at = i
+						shove_rows += 1
+						shove_is_long = row != shove_short
+					if row.begins_with("꺾쇠("):
+						withdraw_row = true
+						withdraw_is_short = row == withdraw_short
+					if row.begins_with("버릇 —"):
+						habit_row = true
+						habit_is_long = row.length() > "버릇 — ".length() + 12
+				if SelectScript.help_lines(practice) > SelectScript.HELP_LINES:
+					_add(errs, "[② %s] 연습 막는 법이 %d줄" % [label, SelectScript.help_lines(practice)])
+				if shove_rows != 1:
+					_add(errs, "[② %s] 밀치기 줄이 %d개" % [label, shove_rows])
+				elif shove_at + 1 >= rows.size() or not (rows[shove_at + 1] as String).begins_with("꺾쇠("):
+					_add(errs, "[② %s] 밀치기 줄 바로 다음이 빠지기 줄이 아니다" % label)
+				if not withdraw_row:
+					_add(errs, "[② %s] 빠지기 줄이 없다" % label)
+				if not habit_row:
+					_add(errs, "[② %s] 버릇 줄이 없다" % label)
+				print("  INFO T491 %d단 줄 %d · 밀치기 %s · 빠지기 %s · 버릇 %s" % [tier + 1, SelectScript.help_lines(practice), "긴" if shove_is_long else "짧은", "짧은" if withdraw_is_short else "긴", "긴" if habit_is_long else "짧은"])
+			else:
+				# ③
+				if practice.contains("몸을 숙이면 밀치기다"):
+					_add(errs, "[③ %s] 우고가 아닌데 밀치기 줄이 있다" % label)
+				# 긴 빠지기 줄이 짧은 꼴의 머리를 품으니 줄 전체가 같은 것만 센다.
+				for row in rows:
+					if row == withdraw_short:
+						_add(errs, "[③ %s] 우고가 아닌데 빠지기 줄이 짧은 꼴이다" % label)
+			# ④ 결투 도움말
+			var duel_text := DuelHud.help_text(at, false, false, weapon)
+			if duel_text.contains(shove_long) != is_ugo:
+				_add(errs, "[④ %s] 결투 도움말의 밀치기 긴 꼴이 %s" % [label, "없다" if is_ugo else "있다"])
+	# ④ 책의 길과 글 제약
+	var ugo := _load_opponent(UGO_PATH)
+	for tier in [0, ugo.tier_count() - 1]:
+		var routed := HelpBook.routed_items([ugo.at_tier(tier)], weapon)
+		var shove_routed := 0
+		for entry: Array in routed:
+			var item: String = entry[0]
+			if entry[1] == &"" and item != "":
+				_add(errs, "[④ 책 %d단] 길 없는 항목: %s" % [tier + 1, item.left(20)])
+			if item.begins_with("몸을 숙이면 밀치기다"):
+				shove_routed += 1
+				if entry[1] != &"read":
+					_add(errs, "[④ 책 %d단] 밀치기 항목의 길이 %s" % [tier + 1, str(entry[1])])
+		if shove_routed != 1:
+			_add(errs, "[④ 책 %d단] 밀치기 항목이 %d개" % [tier + 1, shove_routed])
+	if DuelHud.HELP_SHOVE.trim_prefix(" · ").contains(" ·"):
+		_add(errs, "[④ 글] HELP_SHOVE 몸에 \" ·\"")
+	if DuelHud.HELP_SHOVE_SHORT.contains(" ·") or DuelHud.HELP_WITHDRAW_SHORT.contains(" ·"):
+		_add(errs, "[④ 글] 짧은 꼴에 \" ·\"")
+	for form: String in [DuelHud.HELP_SHOVE, DuelHud.HELP_SHOVE_SHORT, DuelHud.HELP_WITHDRAW_SHORT]:
+		if form.count("%") != 1 or form.count("%s") != 1:
+			_add(errs, "[④ 글] %% 자리가 하나가 아니다: %s" % form.left(12))
+	return _ok(errs)
 
 
 # ================================================================ T438 길목 지키기의 꼴

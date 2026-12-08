@@ -619,7 +619,11 @@ func _select_ugo() -> String:
 		var rows := help.text.split("\n")
 		var has_habit := false
 		var has_withdraw := false
+		var has_shove := false
 		for row in rows:
+			# 밀치기 줄은 긴 꼴 · 짧은 꼴 모두 "몸을 숙이면"으로 시작한다(계획 086c).
+			if row.begins_with("몸을 숙이면"):
+				has_shove = true
 			if row.begins_with("버릇 —"):
 				has_habit = true
 			# 빠지기 줄은 HELP_WITHDRAW의 첫 구절로 시작한다.
@@ -629,9 +633,11 @@ func _select_ugo() -> String:
 			push_error("ui_shots: select-ugo 막는 법이 %d줄이다 (5줄 이하여야 한다)" % rows.size())
 		if not has_withdraw:
 			push_error("ui_shots: select-ugo 막는 법에 빠지기 줄이 없다")
+		if not has_shove:
+			push_error("ui_shots: select-ugo 막는 법에 밀치기 줄이 없다")
 		if not has_habit:
 			push_error("ui_shots: select-ugo 막는 법에 버릇 줄이 없다")
-	return "연습 선택: 우고 1단, 상대 셋째 쪽(막는 법 5줄 이하 · 빠지기 줄 · 버릇 줄)"
+	return "연습 선택: 우고 1단, 상대 셋째 쪽(막는 법 5줄 이하 · 밀치기 줄 · 빠지기 줄 · 버릇 줄)"
 
 
 func _select_many() -> String:

@@ -38,6 +38,10 @@ const HELP_HEIGHT := " · 고리가 뜬 칸(방향과 높이)에 마우스를 �
 const HELP_DIVE := " · 뛰어드는 찌르기는 막기를 떼고 멀리까지 물러서면 헛친다(막으면 밀착으로 밀고 온다)"
 ## 치고 빠지기(계획 045 결정 702). %s는 전진 키 이름. 연습 화면도 같은 글을 쓴다.
 const HELP_WITHDRAW := " · 꺾쇠(︽) 고리 뒤에는 물러난다 — 막고 나서 막기를 떼고 %s로 따라붙어 친다(꺾쇠가 없으면 그 자리에서. 방심한 판이면 런지가 한 번 닿는다)"
+## 밀치기 줄(계획 086c 결정 2501). %s는 물러남 키 이름. 짧은 꼴 둘은 연습 화면이 줄이 넘칠 때 쓴다(2502).
+const HELP_SHOVE := " · 몸을 숙이면 밀치기다 — 밀착에서 막으면 틈 없이 밀려나니 한 칸 빠져(%s) 막는다. 교전이면 물러서지 말고 그 자리에서 막아라(열린다)"
+const HELP_SHOVE_SHORT := "몸을 숙이면 밀치기다 — 밀착이면 한 칸 빠져(%s) 막고, 교전이면 그 자리에서 막는다"
+const HELP_WITHDRAW_SHORT := "꺾쇠(︽) 고리 뒤에는 물러난다 — 막고 나서 막기를 떼고 %s로 따라붙어 친다"
 ## 박자 고리(계획 042a 결정 635). 연습 화면의 막는 법만 쓴다. 칸 안에 들게 줄인 글이다(계획의 줄인 글).
 const HELP_BEAT := " · 엇박은 막대가 길수록 늦게 온다(쥐면 틈이 짧고, 마지막 박에 새로 누르면 크게 열린다)"
 ## 부위별 반격(계획 R02b 결정 906). 결투 도움말과 처음 화면 도움말이 쓴다.
@@ -159,6 +163,8 @@ static func help_text(opponent: OpponentData, p_day_mode := false, has_hat := fa
 		if atk.dive:
 			text += HELP_DIVE
 			break
+	if has_shove(opponent.attacks):
+		text += HELP_SHOVE % Controls.help_name(&"step_back")
 	if has_withdraw(opponent.attacks):
 		text += HELP_WITHDRAW % Controls.help_name(&"step_forward")
 	if has_cover(opponent.attacks):
@@ -222,6 +228,17 @@ static func has_meet(attacks: Array) -> bool:
 			return true
 		for variant in atk.variants:
 			if variant is AttackData and (variant as AttackData).meet_after > 0.0:
+				return true
+	return false
+
+
+## 공격 목록의 뿌리나 변주에 밀치기가 있는가(결정 2500). has_meet의 꼴이고 버릇 반응은 보지 않는다.
+static func has_shove(attacks: Array) -> bool:
+	for atk: AttackData in attacks:
+		if atk.shove:
+			return true
+		for variant in atk.variants:
+			if variant is AttackData and (variant as AttackData).shove:
 				return true
 	return false
 

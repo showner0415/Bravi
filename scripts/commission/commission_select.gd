@@ -584,14 +584,19 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 	if DuelHud.has_meet(attacks):
 		meet_at = lines.size()
 		lines.append(DuelHud.HELP_MEET.trim_prefix(" · "))
+	var shove_at := -1
+	if DuelHud.has_shove(attacks):
+		shove_at = lines.size()
+		lines.append(DuelHud.HELP_SHOVE.trim_prefix(" · ") % Controls.help_name(&"step_back"))
+	var withdraw_at := -1
 	if has_withdraw:
+		withdraw_at = lines.size()
 		lines.append(DuelHud.HELP_WITHDRAW.trim_prefix(" · ") % Controls.help_name(&"step_forward"))
 	if has_dive:
 		lines.append(DuelHud.HELP_DIVE.trim_prefix(" · "))
 	# 막는 법은 HELP_LINES줄 한도다. 긴 맞받음 줄이 넘치게 하면 짧은 꼴을 쓴다(결정 1016).
 	if meet_at >= 0 and help_lines("\n".join(lines)) > HELP_LINES:
 		lines[meet_at] = DuelHud.HELP_MEET_SHORT
-	# 버릇 줄은 한도 안에 들 때만 선다(긴 꼴 → 짧은 꼴 → 뺌). 상대마다 버릇이 제 것이라 모든 트리거에 선다(결정 1492 · 1660).
 	var habit_long: Array[String] = []
 	var habit_short: Array[String] = []
 	if opponent != null:
@@ -600,6 +605,18 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 				continue
 			habit_short.append("버릇 — %s" % habit.response.attack_name)
 			habit_long.append("버릇 — %s" % habit.description if habit.description != "" else habit_short[-1])
+	# 밀치기 줄이 선 상대만: 버릇 긴 꼴을 지키려 밀치기 → 빠지기 줄의 짧은 꼴 차례로 줄인다(결정 2502).
+	# 문단 사이 간격 때문에 여러 문단의 다섯째 줄은 칸에 들지 않아 한 줄 덜 잡는다(086c V2 · 위험 R2, BACKLOG 086c-2).
+	if shove_at >= 0:
+		var with_habit: Array[String] = lines.duplicate()
+		with_habit.append_array(habit_long)
+		if help_lines("\n".join(with_habit)) > HELP_LINES - 1:
+			lines[shove_at] = DuelHud.HELP_SHOVE_SHORT % Controls.help_name(&"step_back")
+			with_habit = lines.duplicate()
+			with_habit.append_array(habit_long)
+			if withdraw_at >= 0 and help_lines("\n".join(with_habit)) > HELP_LINES - 1:
+				lines[withdraw_at] = DuelHud.HELP_WITHDRAW_SHORT % Controls.help_name(&"step_forward")
+	# 버릇 줄은 한도 안에 들 때만 선다(긴 꼴 → 짧은 꼴 → 뺌). 상대마다 버릇이 제 것이라 모든 트리거에 선다(결정 1492 · 1660).
 	if not habit_long.is_empty():
 		var with_long: Array[String] = lines.duplicate()
 		with_long.append_array(habit_long)

@@ -169,7 +169,7 @@ static func _routes() -> Array:
 	routes.append(["regex", "^\\d+칸:", &"range", "부위"])
 	routes.append(["contains", "막기를 뗐다 다시 올려야", &"read", "예비 동작"])
 	for text: String in [DuelHud.HELP_CHAIN, DuelHud.HELP_SWEEP, DuelHud.HELP_FEINT, DuelHud.HELP_HEIGHT,
-			DuelHud.HELP_DIVE, DuelHud.HELP_WITHDRAW, DuelHud.HELP_COVER, DuelHud.HELP_MEET]:
+			DuelHud.HELP_DIVE, DuelHud.HELP_WITHDRAW, DuelHud.HELP_COVER, DuelHud.HELP_MEET, DuelHud.HELP_SHOVE]:
 		routes.append(["start", _key(text), &"read", "예비 동작"])
 	return routes
 
