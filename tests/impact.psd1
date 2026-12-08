@@ -2,14 +2,14 @@
 # Read with Import-PowerShellDataFile: literals only. Globs use -like (a * also crosses /). Paths are repo-relative with /.
 # Order of precedence for one changed path: Full -> FullFast -> (reverse index + Rules + Opponents + the test file itself, all hits are added) -> Ignore -> unknown (= Full).
 # The reverse index (check.ps1 D2b) already finds the tests that load a path through a "res://" string, a folder string or a scripts/ const; this table only holds what it cannot see.
-# scripts/duel split (decision of the main, 2026-12-08): the bot / stats layer (tests/duel_bots.gd and the DuelCore chain: duel_core, duel_record, duel_rules, duel_types, duel_summary, weapon_data, part_effect_data, pose_data, stage_data, scripts/ai/*) is Full; the screen files (duel_hud, opponent_view, result_panel, *_art, *_motion, sound_*, ...) are not loaded by the bots (Grep checked) so they are FullFast.
+# scripts/duel split (decision of the main, 2026-12-08): the bot / stats layer (tests/duel_bots.gd and the DuelCore chain: duel_core, duel_record, duel_rules, duel_types, duel_summary, weapon_data, part_effect_data, pose_data, stage_data, scripts/ai/*) is Full; the screen files (duel_hud, opponent_view, result_panel, *_art, *_motion, duel_sounds, ...) are not loaded by the bots (Grep checked) so they are FullFast.
 @{
 	Ignore = @(
 		'docs/*', '*.md', '.claude/*', '.gitignore', '.gitattributes', '.editorconfig', 'tools/*',
 		'assets/fonts/*.txt', 'play.ps1', '*.bat', 'measure-*.txt', 'icon.svg', 'icon.svg.import',
 		'tests/wait_turn.ps1', 'tests/golden_day_diff.ps1', 'tests/golden_mark_diff.ps1', 'tests/shot_diffbox.ps1', 'tests/curve_check_report.ps1',
 		'tests/feel_shots.*', 'tests/run_feel_shots.ps1', 'tests/boar_rig_shots.*', 'tests/run_boar_rig_shots.ps1', 'tests/client_shots.*', 'tests/run_client_shots.ps1',
-		'tests/hand_shots.*', 'tests/run_hand_shots.ps1', 'tests/run_frame_probe.ps1', 'tests/long_frame_probe.*', 'tests/run_sound_dump.ps1', 'tests/run_stage_shots.ps1', 'tests/run_event_digest.ps1'
+		'tests/hand_shots.*', 'tests/run_hand_shots.ps1', 'tests/run_frame_probe.ps1', 'tests/long_frame_probe.*','tests/run_stage_shots.ps1', 'tests/run_event_digest.ps1'
 	)
 
 	Full = @(
@@ -78,7 +78,7 @@
 	TestChunks = @{
 		A = @('project_tests', 'core_tests', 'commission_tests', 'scene_tests', 'flow_tests', 'day_tests', 'part_tests', 'bind_tests', 'lunge_tests', 'reputation_tests', 'haggle_tests', 'save_tests', 'client_line_tests', 'safety_tests', 'tidy_tests', 'opponent_art_tests', 'curve_check_tests', 'stage_tests', 'hand_tests', 'manuscript_tests')
 		B = @('counter_art_tests', 'second_opponent_tests', 'third_opponent_tests', 'pattern_tests', 'pattern_cell_tests', 'opening_chance_tests', 'painted_ui_tests', 'settings_tests', 'pause_tests', 'controls_tests', 'display_tests', 'part_effect_tests', 'style_tests', 'practice_screen_tests', 'fourth_opponent_tests', 'state_hint_tests', 'mark_shape_tests', 'fifth_opponent_tests', 'spar_tests', 'feint_tests', 'eleventh_opponent_tests', 'long_frame_tests', 'character_tests', 'twelfth_opponent_tests', 'thirteenth_opponent_tests')
-		C = @('sixth_opponent_tests', 'withdraw_tests', 'seventh_opponent_tests', 'court_noble_tests', 'pair_tests', 'hold_tests', 'week_tests', 'stage6_tests', 'cover_tests', 'eighth_opponent_tests', 'hit_feel_tests', 'contact_tests', 'sound_tests', 'sequel_tests', 'sequel2_tests', 'swing_motion_tests', 'meet_tests', 'ninth_opponent_tests', 'injury_tests', 'ward_tests', 'boar_drive_tests', 'closing_tests', 'fourteenth_opponent_tests')
+		C = @('sixth_opponent_tests', 'withdraw_tests', 'seventh_opponent_tests', 'court_noble_tests', 'pair_tests', 'hold_tests', 'week_tests', 'stage6_tests', 'cover_tests', 'eighth_opponent_tests', 'hit_feel_tests', 'contact_tests', 'sequel_tests', 'sequel2_tests', 'swing_motion_tests', 'meet_tests', 'ninth_opponent_tests', 'injury_tests', 'ward_tests', 'boar_drive_tests', 'closing_tests', 'fourteenth_opponent_tests')
 		D = @('tale_tests', 'week2_frame_tests', 'measure_bot_tests', 'disarm_tests', 'habit_tests', 'story_tests', 'story_screen_tests', 'chapter_tests', 'tenth_opponent_tests', 'chain_tests', 'score_script_tests', 'audio_tests')
 	}
 
