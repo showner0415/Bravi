@@ -14,13 +14,13 @@ const HAND := DT.Part.SWORD_HAND
 const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
-const ROW_COUNT := 18
+const ROW_COUNT := 34
 const KIND_COUNT := 6
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 아홉 × (해냄 · 실수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 여섯", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 열일곱 × (해냄 · 실수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 여섯", "fn": t490_score_scripts},
 	]
 
 
@@ -127,6 +127,30 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "bet_hand.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	# 087의 새 의뢰 여덟: 조건 칸이 본뜬 의뢰와 같아 같은 대본을 경로만 바꿔 쓴다(결정 2515). 띠도 본뜬 줄과 같다.
+	var first_ok: Array = [_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)]
+	var first_bad: Array = [_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)]
+	for path: String in [CHAINS + "relic_1.tres", CHAINS + "physician_3.tres", VARIANTS + "customs_dice.tres"]:
+		rows.append(_row(path, "해냄", first_ok, win, 100, 100, true))
+		rows.append(_row(path, "실수", first_bad, win, 40, 40, true))
+	rows.append(_row(CHAINS + "relic_2.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(CHAINS + "relic_2.tres", "실수", rash, win, 55, 55, true))
+	# 몸통 지정, 유효타만 본다(다른 부위 유효타 -30)
+	rows.append(_row(CHAINS + "relic_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "relic_3.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(CHAINS + "relic_4.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(CHAINS + "relic_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	rows.append(_row(CHAINS + "physician_1.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "physician_1.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	rows.append(_row(CHAINS + "physician_2.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "physician_2.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)],
+		win, 50, 50, true))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))

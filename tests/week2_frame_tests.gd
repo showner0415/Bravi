@@ -36,7 +36,8 @@ const SCHEDULE_PAIRS := [[7, 6], [8, 7], [14, 13], [15, 14], [98, 97], [99, 91],
 # 머리 없는 날 단언의 끝 일차: 076이 14 → 34로 밀었다(076c는 34 이상으로 둔다).
 # 080c가 44일차(라파엘레)에 머리를 세워 56으로 올렸다 — 결정 2288.
 # 085가 63일차(한 번뿐인 판)로 62~65를 끊어 66으로 올렸다 — 결정 2433.
-const HEADS_FILLED_END := 66
+# 087이 62~78일차에 머리 여덟을 놓아 78로 올렸다 — 결정 2508.
+const HEADS_FILLED_END := 78
 ## T409(076b 결정 2092): 꼬리 판의 폭을 지키는 표.
 const RECURRING_WIDE: Array[String] = ["draper_apron", "bet_head", "dance_shove", "sister_hat", "milliner_hold", "usurer_hand"]
 const TAIL_COUNT := 7

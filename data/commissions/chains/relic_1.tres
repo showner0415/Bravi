@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "순례자 베네데토"
+dialogue = "순례자 베네데토입니다. 산골 마을 성당의 함을 지고 큰 성지로 가는 길입니다. 성문 밖 여관 거리 길목에 우고라는 늙은 길잡이가 섰더군요. 여관 주인들이 값을 모아 세운 사람이라, 여관에 묵지 않는 순례자는 그 길목을 못 지난답니다. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤답니다.
+값이 없으면 칼로 길을 사라더군요. 길목의 옛 법도로는 첫 피면 길이 열린답니다. 첫 피에서 거두시되 얼굴은 피해 주십시오, 순례길에 흉이 남지 않게요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에 길잡이가 칼을 거뒀습니다. 길을 비키며 함을 한참 보더군요."
+decline_line = "알겠습니다. 함은 지고 성문 밖에서 다른 길을 찾아보지요."
+fail_line = "길목은 못 지났습니다. 여관 처마 밑에서 하룻밤 묵어 가렵니다."
+partial_line = "길은 열렸는데 얼굴에서 피를 봤답니다. 순례길에 흉을 남겼군요. 덜겠습니다."
+sets_flags = PackedStringArray("chain.relic.1")
+excluded_flags = PackedStringArray("chain.relic.1")

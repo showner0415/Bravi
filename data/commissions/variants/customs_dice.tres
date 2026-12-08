@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "노름꾼 가스파로요. 순례철이라 성문 밖에 판을 벌이려고 주사위 자루를 들고 나갔더니, 세관 검사관 코르넬리아가 신고 안 한 물건이라며 자루를 묶었소. 검사관은 먼저 칼을 들 수 없다지만 대리인 판은 받는다더군. 그 여자는 제복을 세 번 스치면 검사필 빗금을 긋는다 하오.
+피 한 방울이면 자루를 풀어 주겠다 했소. 판돈 셈은 깔끔해야지. 얼굴은 두시오, 성문을 지날 때마다 볼 얼굴이오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "자루가 풀렸소. 검사관이 주사위마다 빗금을 긋긴 했지만."
+decline_line = "그렇소? 주사위는 다시 사면 되오."
+fail_line = "자루는 세관 창고로 갔소. 오늘 판은 맨손으로 벌이겠소."
+partial_line = "자루는 풀렸는데 얼굴에서 피를 봤다더군. 셈이 깔끔하지 않소. 깎겠소."

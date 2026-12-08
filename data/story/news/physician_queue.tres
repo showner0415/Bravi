@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"physician_queue"
+text = "역병 때 남았던 의사 타데오의 약방 앞에 줄이 길다고 한다. 별장에서 돌아온 조합 어른들은 못마땅하다나."
+after_chapter = &"scar"
+wait_days = 12
+needs_end = ""
+requires_flags = PackedStringArray("chain.physician.1")
+excluded_flags = PackedStringArray()

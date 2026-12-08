@@ -40,6 +40,8 @@ const ASSIGNED := {
 	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres",
 	"masterpiece_1.tres": "court.tres", "masterpiece_2.tres": "alley.tres", "masterpiece_3.tres": "court.tres",
 	"wedding_1.tres": "court.tres", "wedding_2.tres": "alley.tres", "wedding_3.tres": "piazza.tres", "draper_awning.tres": "piazza.tres",
+	"relic_1.tres": "alley.tres", "relic_2.tres": "court.tres", "relic_3.tres": "piazza.tres", "relic_4.tres": "alley.tres",
+	"physician_1.tres": "court.tres", "physician_2.tres": "alley.tres", "physician_3.tres": "piazza.tres", "customs_dice.tres": "court.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {
