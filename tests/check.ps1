@@ -1,0 +1,974 @@
+# Pick-and-run verification (plan Q01, decisions 2490~2499). (ASCII only: Windows PowerShell 5.1 reads BOM-less files as ANSI.)
+#
+#   powershell -ExecutionPolicy Bypass -File tests/check.ps1 -Turn <session>          # what changed since the nearest trusted tree
+#   powershell -ExecutionPolicy Bypass -File tests/check.ps1 -Turn <session> -Full    # everything (tests both layers + the default verify steps)
+#   powershell -ExecutionPolicy Bypass -File tests/check.ps1 -DryRun [-Base <rev> [-Head <rev>]] [-PathsFile <file>]   # selection + table checks only, no Godot
+#
+# 1. Reads the changed paths (git diff against the base commit + untracked files). The base is -Base, else the nearest of HEAD..HEAD~49 whose tree a former run marked trusted (D3), else everything.
+# 2. Maps each path with tests/impact.psd1 (Full / FullFast / Rules / Opponents / Ignore) and a reverse index of what the test files load by "res://" strings (D2b). A path no rule knows means everything.
+# 3. Checks the table (exit 2 on a violation): shards, test stems, UI fragments, opponents, STATS_IDS, built res:// paths.
+# 4. Runs only the units that have no OK record for this tree in C:\godot\.bravi-verify-cache (key: tree hash + Godot version + unit). One import per run (a second only when the first had errors).
+# 5. Prints a summary of about 25 lines (full text: <LogDir>\summary.txt, step logs next to it).
+#
+# Args: -Base <rev> -Head <rev> (select from Base..Head, run on the working tree) -PathsFile <file> (one path per line instead of a diff) -Full -Sim (add the stats layer)
+#   -Bots <name,..|all> (verify bot steps) -Tests <fragments> -Ui <fragments> -Steps <steps> -Shots <dir> (steps open a window and save PNGs; those steps skip cache reads)
+#   -Long (storygold500 + storylong) -NoCache (ignore cached results, still write; compares with the earlier record of this tree) -DryRun -Turn <name> (waits for the test turn queue only when Godot is needed)
+#   -LogDir <dir> -Godot <path> -TablePath <file> (alternate impact table, for table-check tests)
+#   -Budget <sec> (default 0 = no limit; above 0 no new unit starts once that many seconds have passed since the run began, a running unit finishes; the first unit of a call always starts so every call makes progress)
+#   -UiBatch <n> (default 40; with -Budget the missing UI shots run n at a time, one unit group each)
+#   check.ps1 -Turn <name> -Full -Budget 120   # run again until CHECK is not PARTIAL (records are kept per unit in the cache)
+# Exit: 0 pass, 1 fail, 2 table / argument error, 3 no turn, 4 partial (budget stopped, nothing failed; no trusted mark).
+param(
+	[string]$Base = '',
+	[string]$Head = '',
+	[string]$PathsFile = '',
+	[switch]$Full,
+	[switch]$Sim,
+	[string[]]$Bots = @(),
+	[string[]]$Tests = @(),
+	[string[]]$Ui = @(),
+	[string[]]$Steps = @(),
+	[string]$Shots = '',
+	[switch]$Long,
+	[switch]$NoCache,
+	[switch]$DryRun,
+	[string]$Turn = '',
+	[string]$LogDir = '',
+	[string]$Godot = '',
+	[string]$TablePath = '',
+	[int]$Budget = 0,
+	[int]$UiBatch = 40
+)
+
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$started = Get-Date
+$root = Split-Path -Parent $PSScriptRoot
+$cacheRoot = 'C:\godot\.bravi-verify-cache'
+if ($env:BRAVI_CHECK_CACHE) { $cacheRoot = $env:BRAVI_CHECK_CACHE }
+$errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
+$summary = New-Object System.Collections.Generic.List[string]
+function Out-Line([string]$text) { $summary.Add($text); Write-Output $text }
+function Format-Elapsed([double]$sec) { $s = [int]$sec; if ($s -ge 60) { return ('{0}m{1:00}s' -f [int][math]::Floor($s / 60), ($s % 60)) } else { return "${s}s" } }
+function Split-List([string[]]$items) { return @($items | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }) }
+
+function Invoke-Git {
+	param([string[]]$GitArgs)
+	$o = & git -C $root -c core.quotepath=false @GitArgs 2>$null
+	return @($o | Where-Object { $_ -ne $null -and "$_" -ne '' })
+}
+
+# ---------------------------------------------------------------- table and the repo facts it is checked against
+$tablePath = $TablePath
+if (-not $tablePath) { $tablePath = Join-Path $PSScriptRoot 'impact.psd1' }
+if (-not (Test-Path -LiteralPath $tablePath)) { Write-Output "CHECK: FAIL (table not found: $tablePath)"; exit 2 }
+$T = Import-PowerShellDataFile -LiteralPath $tablePath
+
+$runnerText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'run_tests.gd'))
+$mTests = [regex]::Match($runnerText, 'const TEST_FILES[^=]*=\s*\[(.*?)\]', 'Singleline')
+$testStems = @([regex]::Matches($mTests.Groups[1].Value, 'res://tests/([a-z0-9_]+)\.gd') | ForEach-Object { $_.Groups[1].Value })
+$mStats = [regex]::Match($runnerText, 'const STATS_IDS[^=]*=\s*\[(.*?)\]', 'Singleline')
+$statsIds = @([regex]::Matches($mStats.Groups[1].Value, '"(T\d+)"') | ForEach-Object { $_.Groups[1].Value })
+$uiText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'ui_shots.gd'))
+$uiNames = @([regex]::Matches($uiText, '\["([a-z0-9-]+)", _') | ForEach-Object { $_.Groups[1].Value })
+$chunkOf = @{}
+foreach ($k in $T.TestChunks.Keys) { foreach ($s in $T.TestChunks[$k]) { $chunkOf[$s] = $k } }
+$chunkNames = @($T.TestChunks.Keys | Sort-Object)
+$oppNames = @($T.Opponents.Keys | Sort-Object)
+
+# ---------------------------------------------------------------- reverse index (D2b)
+$swIndex = [System.Diagnostics.Stopwatch]::StartNew()
+$codeCache = @{}
+function Get-Code([string]$rel) {
+	if ($codeCache.ContainsKey($rel)) { return $codeCache[$rel] }
+	$full = Join-Path $root ($rel -replace '/', '\')
+	$text = $null
+	if (Test-Path -LiteralPath $full -PathType Leaf) {
+		$keep = @([IO.File]::ReadAllLines($full) | Where-Object { $_ -notmatch '^\s*#' })
+		$text = $keep -join "`n"
+	}
+	$codeCache[$rel] = $text
+	return $text
+}
+function New-PathSet { return ,(New-Object 'System.Collections.Generic.HashSet[string]' -ArgumentList ([StringComparer]::OrdinalIgnoreCase)) }
+
+# const NAME = "res://..." in scripts/**: a test that uses the NAME loads those paths (decision 6 of the main).
+$constMap = @{}
+foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $root 'scripts') -Recurse -Filter '*.gd')) {
+	foreach ($line in [IO.File]::ReadAllLines($f.FullName)) {
+		if ($line -match '^\s*const\s+([A-Z][A-Z0-9_]+)\b[^=]*=\s*(.*)$') {
+			$cn = $Matches[1]; $rest = $Matches[2]
+			foreach ($sm in [regex]::Matches($rest, '["'']res://([^"'']*)["'']')) {
+				if (-not $constMap.ContainsKey($cn)) { $constMap[$cn] = New-Object System.Collections.Generic.List[string] }
+				$constMap[$cn].Add($sm.Groups[1].Value)
+			}
+		}
+	}
+}
+
+# art references of data .tres (one step to *_art.tres and assets, then art -> assets)
+$dataRefs = @{}
+foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $root 'data') -Recurse -Filter '*.tres')) {
+	$rel = $f.FullName.Substring($root.Length + 1) -replace '\\', '/'
+	$text = [IO.File]::ReadAllText($f.FullName)
+	$list = New-Object System.Collections.Generic.List[string]
+	foreach ($rm in [regex]::Matches($text, 'res://([^"'']+)')) {
+		$r = $rm.Groups[1].Value
+		if ($r -match '^assets/' -or $r -match '^data/opponents/[a-z0-9_]+_art\.tres$') { if (-not $list.Contains($r)) { $list.Add($r) } }
+	}
+	if ($list.Count -gt 0) { $dataRefs[$rel] = $list }
+}
+$artUsers = @{}
+foreach ($d in @($dataRefs.Keys)) {
+	$all = New-Object System.Collections.Generic.List[string]
+	foreach ($r in $dataRefs[$d]) {
+		$all.Add($r)
+		if ($dataRefs.ContainsKey($r)) { foreach ($r2 in $dataRefs[$r]) { $all.Add($r2) } }
+	}
+	foreach ($r in $all) {
+		if (-not $artUsers.ContainsKey($r)) { $artUsers[$r] = New-Object System.Collections.Generic.List[string] }
+		if (-not $artUsers[$r].Contains($d)) { $artUsers[$r].Add($d) }
+	}
+}
+
+# per test: closure of tests/*.gd it preloads, the res:// strings of those files, built-path files
+$idx = @{}
+$builtFiles = New-Object System.Collections.Generic.List[string]
+$helperUsers = @{}
+$pathCount = 0
+foreach ($stem in $testStems) {
+	$files = New-PathSet; $folders = New-Object System.Collections.Generic.List[string]
+	$closure = New-Object System.Collections.Generic.List[string]
+	$queue = New-Object System.Collections.Queue; $queue.Enqueue("tests/$stem.gd"); $seen = New-PathSet
+	while ($queue.Count -gt 0) {
+		$cur = $queue.Dequeue()
+		if (-not $seen.Add($cur)) { continue }
+		$code = Get-Code $cur
+		if ($null -eq $code) { continue }
+		$closure.Add($cur)
+		foreach ($pm in [regex]::Matches($code, '["'']res://(tests/[A-Za-z0-9_]+\.gd)["'']')) { $queue.Enqueue($pm.Groups[1].Value) }
+		foreach ($sm in [regex]::Matches($code, '["'']res://([^"'']*)["'']')) {
+			$s = $sm.Groups[1].Value
+			if ($s -eq '' -or $s.Contains('%')) { continue }
+			if ($s.EndsWith('/')) { $folders.Add($s.TrimEnd('/')) }
+			elseif ([IO.Path]::GetFileName($s) -notmatch '\.') { $folders.Add($s) }
+			else { [void]$files.Add($s) }
+		}
+		foreach ($tm in [regex]::Matches($code, '\b[A-Z][A-Z0-9_]{3,}\b')) {
+			$tn = $tm.Value
+			if ($constMap.ContainsKey($tn)) {
+				foreach ($s in $constMap[$tn]) {
+					if ($s -eq '' -or $s.Contains('%')) { continue }
+					if ($s.EndsWith('/')) { $folders.Add($s.TrimEnd('/')) }
+					elseif ([IO.Path]::GetFileName($s) -notmatch '\.') { $folders.Add($s) }
+					else { [void]$files.Add($s) }
+				}
+			}
+		}
+		if (($code -match '"res://[^"]*%[^"]*"') -or ($code -match '"res://"\s*\+')) {
+			$cs = [IO.Path]::GetFileNameWithoutExtension($cur)
+			if (-not $builtFiles.Contains($cs)) { $builtFiles.Add($cs) }
+		}
+	}
+	foreach ($c in $closure) {
+		[void]$files.Add($c)
+		$cs = [IO.Path]::GetFileNameWithoutExtension($c)
+		if ($cs -ne $stem) {
+			if (-not $helperUsers.ContainsKey($cs)) { $helperUsers[$cs] = New-Object System.Collections.Generic.List[string] }
+			if (-not $helperUsers[$cs].Contains($stem)) { $helperUsers[$cs].Add($stem) }
+		}
+	}
+	$idx[$stem] = @{ Files = $files; Folders = @($folders | Select-Object -Unique) }
+	$pathCount += $files.Count + $idx[$stem].Folders.Count
+}
+$swIndex.Stop()
+
+function Test-IndexHit($ix, [string]$rel, $users) {
+	if ($ix.Files.Contains($rel)) { return $true }
+	foreach ($f in $ix.Folders) { if ($rel.StartsWith($f + '/')) { return $true } }
+	if ($users) {
+		foreach ($d in $users) {
+			# decision 2490: a folder reader does not follow the art step - keep art plans narrow
+			if ($ix.Files.Contains($d)) { return $true }
+		}
+	}
+	return $false
+}
+function Get-IdxTests([string]$rel) {
+	$res = New-Object System.Collections.Generic.List[string]
+	$users = $null
+	if ($artUsers.ContainsKey($rel)) { $users = $artUsers[$rel] }
+	foreach ($stem in $testStems) { if (Test-IndexHit $idx[$stem] $rel $users) { $res.Add($stem) } }
+	return @($res)
+}
+function Get-ScheduleReaders {
+	$dirs = @('data/commissions', 'data/days', 'data/tales', 'data/story')
+	$res = New-Object System.Collections.Generic.List[string]
+	foreach ($stem in $testStems) {
+		$ix = $idx[$stem]; $hit = $ix.Files.Contains('data/day_schedule.tres')
+		if (-not $hit) {
+			foreach ($f in $ix.Folders) { foreach ($d in $dirs) { if ($f -eq $d -or $f.StartsWith($d + '/') -or $d.StartsWith($f + '/')) { $hit = $true } } }
+		}
+		if ($hit) { $res.Add($stem) }
+	}
+	return @($res)
+}
+function Resolve-Stem([string]$stem) {
+	if ($testStems -contains $stem) { return @($stem) }
+	if ($helperUsers.ContainsKey($stem)) { return @($helperUsers[$stem]) }
+	return @()
+}
+
+# ---------------------------------------------------------------- table checks (exit 2)
+$tableErrors = New-Object System.Collections.Generic.List[string]
+# 1: TEST_FILES in the shards exactly once
+$chunkAll = @(); foreach ($k in $chunkNames) { $chunkAll += @($T.TestChunks[$k]) }
+foreach ($s in $testStems) { $n = @($chunkAll | Where-Object { $_ -eq $s }).Count; if ($n -ne 1) { $tableErrors.Add("check 1: TEST_FILES stem '$s' is in $n shards (want 1)") } }
+foreach ($s in ($chunkAll | Select-Object -Unique)) { if ($testStems -notcontains $s) { $tableErrors.Add("check 1: shard stem '$s' is not in TEST_FILES") } }
+# 2: every stem matches exactly one TEST_FILES file name by contains (the runner's _matches)
+$stemsToCheck = New-Object System.Collections.Generic.List[string]
+foreach ($s in $testStems) { $stemsToCheck.Add($s) }
+foreach ($s in @($T.OpponentShared) + @($T.StatsFiles)) { $stemsToCheck.Add($s) }
+foreach ($r in $T.Rules) { foreach ($s in @($r.Tests)) { if ($helperUsers.ContainsKey($s) -or (($testStems -notcontains $s) -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot "$s.gd")))) { continue }; $stemsToCheck.Add($s) } }
+foreach ($s in ($stemsToCheck | Select-Object -Unique)) {
+	$n = @($testStems | Where-Object { ($_ + '.gd').Contains($s) }).Count
+	if ($n -ne 1) { $tableErrors.Add("check 2: stem '$s' matches $n test files by contains (want 1)") }
+}
+# 3: UI fragments
+$uiFrags = New-Object System.Collections.Generic.List[string]
+foreach ($r in $T.Rules) { foreach ($f in @($r.Ui)) { $uiFrags.Add($f) } }
+foreach ($o in $oppNames) { foreach ($f in @($T.Opponents[$o].Ui)) { $uiFrags.Add($f) } }
+foreach ($f in ($uiFrags | Select-Object -Unique)) { if (@($uiNames | Where-Object { $_.Contains($f) }).Count -lt 1) { $tableErrors.Add("check 3: UI fragment '$f' matches no shot name in ui_shots.gd") } }
+# 4: opponents
+$oppFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'data\opponents') -Filter 'opponent_*.tres' | ForEach-Object { $_.BaseName } | Sort-Object)
+foreach ($n in $oppFiles) { if ($oppNames -notcontains $n) { $tableErrors.Add("check 4: data/opponents/$n.tres has no Opponents entry") } }
+foreach ($n in $oppNames) {
+	if ($oppFiles -notcontains $n) { $tableErrors.Add("check 4: Opponents entry '$n' has no data/opponents/$n.tres") }
+	elseif (-not (Test-Path -LiteralPath (Join-Path $root ("data\opponents\" + $T.Opponents[$n].Art + '_art.tres')))) { $tableErrors.Add("check 4: Opponents $n Art '" + $T.Opponents[$n].Art + "' has no _art.tres") }
+}
+foreach ($n in @($T.StatsOpponents)) { if ($oppNames -notcontains $n) { $tableErrors.Add("check 4: StatsOpponents '$n' is not an opponent") } }
+# 5: STATS_IDS found in StatsFiles
+if ($statsIds.Count -lt 1) { $tableErrors.Add('check 5: STATS_IDS not found in run_tests.gd') }
+foreach ($id in $statsIds) {
+	$found = 0
+	foreach ($sf in @($T.StatsFiles)) { $c = Get-Code "tests/$sf.gd"; if ($null -ne $c -and $c -match ('"id":\s*"' + $id + '"')) { $found++ } }
+	if ($found -ne 1) { $tableErrors.Add("check 5: stats id $id is in $found StatsFiles files (want 1)") }
+}
+foreach ($sf in @($T.StatsFiles)) { if ($testStems -notcontains $sf) { $tableErrors.Add("check 5: StatsFiles stem '$sf' is not in TEST_FILES") } }
+# 6: files that build a res:// path have a hand line or OpponentShared
+$handStems = New-Object System.Collections.Generic.List[string]
+foreach ($r in $T.Rules) { if ($r.Name -like 'hand*') { foreach ($s in @($r.Tests)) { $handStems.Add($s) } } }
+foreach ($s in @($T.OpponentShared)) { $handStems.Add($s) }
+foreach ($b in $builtFiles) { if ($handStems -notcontains $b) { $tableErrors.Add("check 6: '$b' builds a res:// path (% or +) but has no hand rule / OpponentShared line in the table") } }
+if ($tableErrors.Count -gt 0) {
+	$tableErrors | Select-Object -First 15 | ForEach-Object { Write-Output $_ }
+	Write-Output "CHECK: FAIL (table check: $($tableErrors.Count) problems) exit 2"
+	exit 2
+}
+
+# ---------------------------------------------------------------- changed paths and base
+function Normalize-Paths([string[]]$raw) {
+	$set = New-PathSet; $res = New-Object System.Collections.Generic.List[string]
+	foreach ($r in $raw) {
+		$p = ($r.Trim() -replace '\\', '/') -replace '\.(uid|import)$', ''
+		if ($p -ne '' -and $set.Add($p)) { $res.Add($p) }
+	}
+	return @($res)
+}
+$godotKey = 'nogodot'
+. "$PSScriptRoot\godot_path.ps1"
+$Godot = Find-Godot $Godot
+$godotOk = Test-Path -LiteralPath $Godot -PathType Leaf
+function Get-GodotKey {
+	if (-not $godotOk) { return 'nogodot' }
+	$fi = Get-Item -LiteralPath $Godot
+	$sig = "$($fi.FullName)|$($fi.Length)|$($fi.LastWriteTimeUtc.Ticks)"
+	$kf = Join-Path $cacheRoot 'godot-version.txt'
+	$ver = $null
+	if (Test-Path -LiteralPath $kf) { $l = @(Get-Content -LiteralPath $kf -Encoding UTF8); if ($l.Count -ge 2 -and $l[0] -eq $sig) { $ver = $l[1] } }
+	if (-not $ver) {
+		$ver = (@(& $Godot --version 2>$null) | Select-Object -First 1)
+		if (-not $ver) { $ver = 'unknown' }
+		New-Item -ItemType Directory -Force -Path $cacheRoot | Out-Null
+		Set-Content -LiteralPath $kf -Encoding UTF8 -Value @($sig, "$ver")
+	}
+	$sha = [Security.Cryptography.SHA1]::Create()
+	$bytes = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("$ver"))
+	return ((($bytes | ForEach-Object { $_.ToString('x2') }) -join '').Substring(0, 12))
+}
+$godotKey = Get-GodotKey
+
+function Get-TreeHash {
+	$dirty = @(Invoke-Git @('status', '--porcelain'))
+	if ($dirty.Count -eq 0) { return @{ Tree = @(Invoke-Git @('rev-parse', 'HEAD^{tree}'))[0]; Dirty = $false } }
+	$ip = @(Invoke-Git @('rev-parse', '--git-path', 'index'))[0]
+	if (-not [IO.Path]::IsPathRooted($ip)) { $ip = Join-Path $root $ip }
+	$tmp = Join-Path ([IO.Path]::GetTempPath()) ("bravi-check-index-" + [guid]::NewGuid().ToString('N'))
+	Copy-Item -LiteralPath $ip -Destination $tmp -Force
+	$old = $env:GIT_INDEX_FILE
+	try {
+		$env:GIT_INDEX_FILE = $tmp
+		& git -C $root add -A 2>$null | Out-Null
+		$tree = (@(& git -C $root write-tree 2>$null))[0]
+	} finally {
+		if ($null -eq $old) { Remove-Item Env:\GIT_INDEX_FILE -ErrorAction SilentlyContinue } else { $env:GIT_INDEX_FILE = $old }
+		Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+	}
+	return @{ Tree = $tree; Dirty = $true }
+}
+function Get-TreeDir([string]$tree) { return (Join-Path (Join-Path $cacheRoot $tree) $godotKey) }
+function Test-Trusted([string]$tree) { return (Test-Path -LiteralPath (Join-Path (Join-Path $cacheRoot $tree) "trusted-$godotKey.txt")) }
+
+$tree = ''; $treeDirty = $false
+$usePaths = [bool]$PathsFile
+if ($usePaths -and -not $DryRun) { Write-Output 'CHECK: FAIL (-PathsFile is for -DryRun only) exit 2'; exit 2 }
+if (-not $usePaths) { $th = Get-TreeHash; $tree = $th.Tree; $treeDirty = $th.Dirty }
+$baseCommit = ''; $baseKind = 'none'; $baseTree = ''
+if ($Base) {
+	$bc = @(Invoke-Git @('rev-parse', "$Base^{commit}"))
+	if ($bc.Count -eq 0) { Write-Output "CHECK: FAIL (-Base not found: $Base) exit 2"; exit 2 }
+	$baseCommit = $bc[0]; $baseKind = 'explicit'
+} elseif (-not $usePaths) {
+	foreach ($row in (Invoke-Git @('log', '-50', '--format=%H %T'))) {
+		$parts = $row -split ' '
+		if (Test-Trusted $parts[1]) { $baseCommit = $parts[0]; $baseKind = 'trusted'; break }
+	}
+}
+if ($baseCommit) { $baseTree = @(Invoke-Git @('rev-parse', "$baseCommit^{tree}"))[0] }
+if ($Head -and -not $baseCommit) { Write-Output 'CHECK: FAIL (-Head needs -Base) exit 2'; exit 2 }
+
+$changed = @()
+$fullAll = [bool]$Full
+$fullWhy = ''
+if ($usePaths) {
+	if (-not (Test-Path -LiteralPath $PathsFile)) { Write-Output "CHECK: FAIL (-PathsFile not found: $PathsFile) exit 2"; exit 2 }
+	$changed = Normalize-Paths @(Get-Content -LiteralPath $PathsFile -Encoding UTF8)
+} elseif ($baseCommit) {
+	if ($Head) { $raw = @(Invoke-Git @('diff', '--name-only', '--no-renames', $baseCommit, $Head)) }
+	else {
+		$raw = @(Invoke-Git @('diff', '--name-only', '--no-renames', $baseCommit)) + @(Invoke-Git @('ls-files', '--others', '--exclude-standard'))
+	}
+	$changed = Normalize-Paths $raw
+} else {
+	if (-not $fullAll) { $fullAll = $true; $fullWhy = 'no trusted base within 50 commits' }
+}
+
+# ---------------------------------------------------------------- selection
+$sel = @{ Full = $fullAll; FullFast = $false; Sim = [bool]$Sim; Tests = @{}; Steps = @{}; UiAll = $false; OppAll = $false; PatAll = $false; UiFrag = @{}; Opp = @{}; OppData = @{} }
+$whyCount = @{}
+$fullPaths = New-Object System.Collections.Generic.List[string]
+$unknownPaths = New-Object System.Collections.Generic.List[string]
+$idxGroups = @{}
+$idxOrder = New-Object System.Collections.Generic.List[string]
+function Add-Why([string]$tag) { if ($whyCount.ContainsKey($tag)) { $whyCount[$tag]++ } else { $whyCount[$tag] = 1 } }
+function Test-Glob([string]$p, $globs) { foreach ($g in @($globs)) { if ($p -like $g) { return $true } }; return $false }
+function Add-Step($s, [string]$name) {
+	switch ($name) {
+		'ui' { $s.UiAll = $true }
+		'opponent' { $s.OppAll = $true }
+		'pattern' { $s.PatAll = $true }
+		default { $s.Steps[$name] = $true }
+	}
+}
+function Add-TestStems($s, $stems) { foreach ($x in @($stems)) { foreach ($r in (Resolve-Stem $x)) { $s.Tests["$r|fast"] = $true } } }
+
+foreach ($p in $changed) {
+	$statsOppHit = $false
+	if ($p -match '^data/opponents/(opponent_\d+)\.tres$') { if (@($T.StatsOpponents) -contains $Matches[1]) { $statsOppHit = $true } }
+	if ($statsOppHit -or (Test-Glob $p $T.Full)) { $sel.Full = $true; $fullPaths.Add($p); Add-Why 'full'; continue }
+	if (Test-Glob $p $T.FullFast) { $sel.FullFast = $true; Add-Why 'fast'; continue }
+	$tags = New-Object System.Collections.Generic.List[string]
+	$it = @(Get-IdxTests $p)
+	if ($it.Count -gt 0) {
+		Add-TestStems $sel $it; $tags.Add('idx')
+		$ik = $it -join ','
+		if (-not $idxGroups.ContainsKey($ik)) { $idxGroups[$ik] = New-Object System.Collections.Generic.List[string]; $idxOrder.Add($ik) }
+		$idxGroups[$ik].Add($p)
+	}
+	if ($p -match '^tests/([a-z0-9_]+)\.gd$' -and ($testStems -contains $Matches[1])) {
+		$ts = $Matches[1]; $sel.Tests["$ts|fast"] = $true
+		if (@($T.StatsFiles) -contains $ts) { $sel.Tests["$ts|stats"] = $true }
+		$tags.Insert(0, 'test-file')
+	}
+	foreach ($r in $T.Rules) {
+		if (Test-Glob $p $r.Glob) {
+			Add-TestStems $sel $r.Tests
+			foreach ($st in @($r.Steps)) { Add-Step $sel $st }
+			foreach ($u in @($r.Ui)) { $sel.UiFrag[$u] = $true }
+			if ($r.Sim) { $sel.Sim = $true }
+			$tags.Add('rule:' + $r.Name)
+		}
+	}
+	$oppHit = @{}; $judgment = ''
+	if ($p -match '^data/opponents/(opponent_\d+)\.tres$') { if ($T.Opponents.ContainsKey($Matches[1])) { $oppHit[$Matches[1]] = $true; $judgment = $Matches[1] } }
+	else {
+		$art = ''
+		if ($p -match '^data/opponents/([a-z0-9]+)_art\.tres$') { $art = $Matches[1] }
+		elseif ($p -match '^assets/art/opponents/([a-z0-9]+)/') { $art = $Matches[1] }
+		if ($art) { foreach ($o in $oppNames) { if ($T.Opponents[$o].Art -eq $art) { $oppHit[$o] = $true } } }
+	}
+	foreach ($o in @($oppHit.Keys)) {
+		$sel.Opp[$o] = $true
+		Add-TestStems $sel (Get-IdxTests "data/opponents/$o.tres")
+		Add-TestStems $sel $T.OpponentShared
+		foreach ($u in @($T.Opponents[$o].Ui)) { $sel.UiFrag[$u] = $true }
+		$tags.Add("opp:$o")
+	}
+	if ($judgment) {
+		$rd = @(Get-ScheduleReaders)
+		Add-TestStems $sel $rd
+		$sel.Steps['storygold'] = $true; $sel.Steps['storygold100'] = $true
+		$sel.OppData[$judgment] = $rd
+	}
+	if ($tags.Count -gt 0) {
+		$primary = $tags[0]
+		foreach ($pre in @('test-file', 'opp:', 'rule:', 'idx')) { $hitTag = @($tags | Where-Object { $_ -like "$pre*" }); if ($hitTag.Count -gt 0) { $primary = $hitTag[0]; break } }
+		Add-Why $primary
+		continue
+	}
+	if (Test-Glob $p $T.Ignore) { Add-Why 'ignore'; continue }
+	$sel.Full = $true; $unknownPaths.Add($p); Add-Why 'unknown'
+}
+# manual additions
+foreach ($tn in (Split-List $Tests)) {
+	$hit = @($testStems | Where-Object { ($_ + '.gd').Contains($tn) })
+	if ($hit.Count -eq 0) { Write-Output "CHECK: FAIL (-Tests '$tn' matches no test file) exit 2"; exit 2 }
+	foreach ($h in $hit) { $sel.Tests["$h|fast"] = $true }
+}
+foreach ($u in (Split-List $Ui)) { $sel.UiFrag[$u] = $true }
+$knownSteps = @('smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold', 'storygold100', 'storygold500', 'storylong')
+foreach ($s in (Split-List $Steps)) {
+	if ($knownSteps -notcontains $s) { Write-Output "CHECK: FAIL (-Steps '$s' unknown; known: $($knownSteps -join ', ')) exit 2"; exit 2 }
+	Add-Step $sel $s
+}
+if ($Long) { $sel.Steps['storygold500'] = $true; $sel.Steps['storylong'] = $true }
+$botList = Split-List $Bots
+$botsAll = ($botList -contains 'all')
+
+# expand to a plan
+$defaultSteps = @('smoke', 'counter', 'storygold', 'storygold100')
+$planTests = New-Object System.Collections.Generic.List[object]
+$planSteps = New-Object System.Collections.Generic.List[string]
+$uiWant = New-Object System.Collections.Generic.List[string]
+$oppWant = New-Object System.Collections.Generic.List[string]
+$patWant = New-Object System.Collections.Generic.List[string]
+$wholeStats = $sel.Full -or $sel.Sim
+if ($sel.Full -or $sel.FullFast) {
+	foreach ($s in $testStems) { $planTests.Add(@{ Stem = $s; Layer = 'fast' }) }
+	foreach ($s in $defaultSteps) { $planSteps.Add($s) }
+	$sel.UiAll = $true; $sel.OppAll = $true; $sel.PatAll = $true
+} else {
+	foreach ($s in $testStems) { if ($sel.Tests.ContainsKey("$s|fast")) { $planTests.Add(@{ Stem = $s; Layer = 'fast' }) } }
+	foreach ($s in @('smoke', 'counter', 'storygold', 'storygold100')) { if ($sel.Steps.ContainsKey($s)) { $planSteps.Add($s) } }
+}
+foreach ($s in @('storygold500', 'storylong')) { if ($sel.Steps.ContainsKey($s)) { $planSteps.Add($s) } }
+if ($wholeStats) { foreach ($s in @($T.StatsFiles)) { $planTests.Add(@{ Stem = $s; Layer = 'stats' }) } }
+else { foreach ($s in $testStems) { if ($sel.Tests.ContainsKey("$s|stats")) { $planTests.Add(@{ Stem = $s; Layer = 'stats' }) } } }
+if ($sel.UiAll) { foreach ($n in $uiNames) { $uiWant.Add($n) } }
+else {
+	foreach ($f in @($sel.UiFrag.Keys)) {
+		$hit = @($uiNames | Where-Object { $_.Contains($f) })
+		if ($hit.Count -eq 0) { Write-Output "CHECK: FAIL (-Ui '$f' matches no shot) exit 2"; exit 2 }
+		foreach ($h in $hit) { if (-not $uiWant.Contains($h)) { $uiWant.Add($h) } }
+	}
+}
+if ($sel.OppAll) { $oppWant.Add('all') } else { foreach ($o in @($sel.Opp.Keys | Sort-Object)) { $oppWant.Add($o) } }
+if ($sel.PatAll) { $patWant.Add('all') } else { foreach ($o in @($sel.Opp.Keys | Sort-Object)) { $patWant.Add($o) } }
+$statsFilesRun = @($planTests | Where-Object { $_.Layer -eq 'stats' } | ForEach-Object { $_.Stem })
+
+# ---------------------------------------------------------------- units and cache
+$mode = 'h'; if ($Shots) { $mode = 'w' }
+$units = New-Object System.Collections.Generic.List[object]
+foreach ($pt in $planTests) { $units.Add(@{ Id = "test.$($pt.Stem).$($pt.Layer)"; Kind = 'test'; Stem = $pt.Stem; Layer = $pt.Layer }) }
+foreach ($s in $planSteps) { $units.Add(@{ Id = "step.$s"; Kind = 'step'; Step = $s }) }
+foreach ($n in $uiWant) { $units.Add(@{ Id = "ui.$n.$mode"; Kind = 'ui'; Shot = $n }) }
+foreach ($o in $oppWant) { $units.Add(@{ Id = "opponent.$o.$mode"; Kind = 'opp'; Opp = $o }) }
+foreach ($o in $patWant) { $units.Add(@{ Id = "pattern.$o.$mode"; Kind = 'pat'; Opp = $o }) }
+if ($botsAll) { $units.Add(@{ Id = 'bots.all'; Kind = 'bot'; Bot = 'all' }) }
+else { foreach ($b in $botList) { $units.Add(@{ Id = "bot.$b"; Kind = 'bot'; Bot = $b }) } }
+
+function Get-UnitFile([string]$treeHash, [string]$id) { return (Join-Path (Get-TreeDir $treeHash) (($id -replace '[^A-Za-z0-9._-]', '_') + '.txt')) }
+function Read-Record([string]$treeHash, [string]$id) {
+	if (-not $treeHash) { return $null }
+	$f = Get-UnitFile $treeHash $id
+	if (-not (Test-Path -LiteralPath $f)) { return $null }
+	$l = @(Get-Content -LiteralPath $f -Encoding UTF8)
+	if ($l.Count -lt 2) { return $null }
+	$rec = @{ Ok = ($l[0] -eq 'STATUS OK'); Secs = 0; Lines = @() }
+	if ($l[1] -match '^SECS (\d+)') { $rec.Secs = [int]$Matches[1] }
+	if ($l.Count -gt 2) { $rec.Lines = @($l[2..($l.Count - 1)]) }
+	return $rec
+}
+function Write-Record([string]$treeHash, [string]$id, [bool]$ok, [int]$secs, $lines) {
+	$dir = Get-TreeDir $treeHash
+	New-Item -ItemType Directory -Force -Path $dir | Out-Null
+	$f = Get-UnitFile $treeHash $id
+	$tmp = "$f.$PID.tmp"
+	$head = 'STATUS FAIL'; if ($ok) { $head = 'STATUS OK' }
+	Set-Content -LiteralPath $tmp -Encoding UTF8 -Value (@($head, "SECS $secs") + @($lines))
+	Move-Item -LiteralPath $tmp -Destination $f -Force
+}
+function Compare-Count($a, $b) {
+	$sa = @{}; foreach ($x in @($a)) { $sa[$x] = 1 }
+	$sb = @{}; foreach ($x in @($b)) { $sb[$x] = 1 }
+	$d = 0
+	foreach ($k in $sa.Keys) { if (-not $sb.ContainsKey($k)) { $d++ } }
+	foreach ($k in $sb.Keys) { if (-not $sa.ContainsKey($k)) { $d++ } }
+	return $d
+}
+
+$bypass = @{}
+if ($Shots) { $bypass['ui'] = $true; $bypass['opp'] = $true; $bypass['pat'] = $true; $bypass['step:counter'] = $true }
+$cached = @{}
+foreach ($u in $units) {
+	$skip = $NoCache -or $bypass.ContainsKey($u.Kind) -or ($u.Kind -eq 'step' -and $bypass.ContainsKey("step:$($u.Step)"))
+	$rec = $null
+	if (-not $skip -and $tree) { $rec = Read-Record $tree $u.Id }
+	if ($rec -and $rec.Ok) { $cached[$u.Id] = $rec }
+}
+$prevRec = @{}
+if ($NoCache -and $tree) { foreach ($u in $units) { $r = Read-Record $tree $u.Id; if ($r) { $prevRec[$u.Id] = $r } } }
+$missing = @($units | Where-Object { -not $cached.ContainsKey($_.Id) })
+
+# ---------------------------------------------------------------- summary head
+function Format-Select {
+	$tf = @($planTests | Where-Object { $_.Layer -eq 'fast' })
+	$chunks = @($chunkNames | Where-Object { $c = $_; @($tf | Where-Object { $chunkOf[$_.Stem] -eq $c }).Count -gt 0 })
+	$parts = @()
+	$parts += "tests fast $($tf.Count) files [$($chunks -join ' ')]"
+	if ($statsFilesRun.Count -gt 0) { $parts += "stats $($statsFilesRun.Count) files" } else { $parts += 'stats no' }
+	$st = @()
+	foreach ($s in $planSteps) { $st += $s }
+	if ($oppWant.Count -gt 0) { $st += ('opponent(' + ($oppWant -join ',') + ')') }
+	if ($patWant.Count -gt 0) { $st += ('pattern(' + ($patWant -join ',') + ')') }
+	if ($uiWant.Count -gt 0) { if ($sel.UiAll) { $st += "ui(all $($uiWant.Count))" } else { $st += "ui($($uiWant.Count))" } }
+	if ($botsAll) { $st += 'bots(all)' } elseif ($botList.Count -gt 0) { $st += ('bots(' + ($botList -join ',') + ')') }
+	if ($st.Count -eq 0) { $parts += 'steps none' } else { $parts += ('steps ' + ($st -join ' ')) }
+	return ('select: ' + ($parts -join ' | '))
+}
+$treeText = 'paths-file'
+if ($tree) { $treeText = $tree.Substring(0, 7); if ($treeDirty) { $treeText += ' (dirty)' } else { $treeText += ' (clean)' } }
+$baseText = 'none'
+if ($baseCommit) { $baseText = $baseCommit.Substring(0, 7) + " ($baseKind)" }
+if ($sel.Full -and -not $Full -and $unknownPaths.Count -eq 0 -and $fullPaths.Count -eq 0 -and $fullWhy) { $baseText = "none -> FULL" }
+$dry = ''; if ($DryRun) { $dry = ' [dry run]' }
+if ($LogDir -eq '') { $LogDir = Join-Path $env:TEMP ('bravi-check\' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+Out-Line "check: tree $treeText base $baseText changed $($changed.Count) paths$dry"
+$whyText = @($whyCount.GetEnumerator() | Sort-Object { -$_.Value }, Name | Select-Object -First 6 | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ', '
+if (-not $whyText) { $whyText = '-' }
+if ($Full) { $whyText = "-Full, $whyText" }
+if ($fullWhy) { $whyText = "$fullWhy, $whyText" }
+Out-Line "why: $whyText"
+if ($sel.Full -and -not $Full) {
+	$fp = @($fullPaths | Select-Object -First 3) + @($unknownPaths | Select-Object -First 3)
+	if ($fp.Count -gt 0) { Out-Line ('full because: ' + (($fp | Select-Object -First 3) -join ', ')) }
+}
+foreach ($k in @($sel.OppData.Keys | Sort-Object)) { Out-Line ("oppdata:$k -> " + (@($sel.OppData[$k]) -join ',')) }
+if ($DryRun) {
+	foreach ($ik in @($idxOrder | Select-Object -First 10)) {
+		$ps = @($idxGroups[$ik]); $st = @($ik -split ',')
+		$more = ''; if ($st.Count -gt 5) { $more = " (+$($st.Count - 5))" }
+		$pmore = ''; if ($ps.Count -gt 1) { $pmore = " (+$($ps.Count - 1) paths)" }
+		Out-Line ("idx:$($ps[0])$pmore -> " + (($st | Select-Object -First 5) -join ',') + $more)
+	}
+	if ($idxOrder.Count -gt 10) { Out-Line "idx: ... $($idxOrder.Count - 10) more groups" }
+}
+Out-Line ('index: built in {0:N1}s ({1} test files, {2} paths, {3} consts) | table: OK' -f $swIndex.Elapsed.TotalSeconds, $testStems.Count, $pathCount, $constMap.Count)
+if ($units.Count -eq 0) {
+	Out-Line 'select: nothing to run (docs / ignored paths only)'
+} else {
+	Out-Line (Format-Select)
+}
+
+# ---------------------------------------------------------------- execution
+function Save-Summary {
+	Set-Content -LiteralPath (Join-Path $LogDir 'summary.txt') -Encoding UTF8 -Value @($summary)
+	if ($tree -and -not $DryRun) {
+		$dir = Get-TreeDir $tree
+		New-Item -ItemType Directory -Force -Path $dir | Out-Null
+		Set-Content -LiteralPath (Join-Path $dir 'last-summary.txt') -Encoding UTF8 -Value @($summary)
+	}
+}
+function Finish([int]$code, [string]$text) {
+	$el = Format-Elapsed ((Get-Date) - $started).TotalSeconds
+	Out-Line "CHECK: $text [$el]"
+	Save-Summary
+	exit $code
+}
+
+if ($DryRun) {
+	Out-Line ("cache: would reuse $($cached.Count)/$($units.Count) units | godot runs 0")
+	Finish 0 'OK (dry run)'
+}
+
+$godotRuns = 0
+$failLines = New-Object System.Collections.Generic.List[string]
+$resultLines = New-Object System.Collections.Generic.List[string]
+$compareLines = New-Object System.Collections.Generic.List[string]
+$anyFail = $false
+$ranCount = 0
+$newRec = @{}
+# -Budget: a group of units is skipped (not failed) once the time is up; the first group of a call always starts
+$budgetSkipped = New-Object System.Collections.Generic.List[string]
+$budgetStarts = 0
+$budgetDone = 0
+$budgetStopSec = 0
+function Test-BudgetStop([string[]]$ids) {
+	if ($Budget -gt 0 -and $script:budgetStarts -gt 0) {
+		$elapsed = ((Get-Date) - $started).TotalSeconds
+		if ($elapsed -ge $Budget) {
+			if ($script:budgetSkipped.Count -eq 0) { $script:budgetStopSec = [int]$elapsed }
+			foreach ($sid in $ids) { $script:budgetSkipped.Add($sid) }
+			return $true
+		}
+	}
+	$script:budgetStarts++
+	$script:budgetDone += @($ids).Count
+	return $false
+}
+
+function Get-RefRecord([string]$id) {
+	if ($prevRec.ContainsKey($id)) { return @{ Rec = $prevRec[$id]; Kind = 'prev' } }
+	if ($baseTree -and $baseTree -ne $tree) { $r = Read-Record $baseTree $id; if ($r) { return @{ Rec = $r; Kind = 'base' } } }
+	return $null
+}
+function Get-CompareText($ids) {
+	$same = 0; $diff = 0; $na = 0; $kind = 'base'
+	foreach ($id in $ids) {
+		$rec = $null
+		if ($newRec.ContainsKey($id)) { $rec = $newRec[$id] } elseif ($cached.ContainsKey($id)) { $rec = $cached[$id] }
+		$ref = Get-RefRecord $id
+		if (-not $rec -or -not $ref) { $na++; continue }
+		$kind = $ref.Kind
+		$d = Compare-Count $rec.Lines $ref.Rec.Lines
+		if ($d -eq 0) { $same++ } else { $diff += $d }
+		$compareLines.Add("${id}: " + $(if ($d -eq 0) { 'same' } else { "diff $d" }) + " (vs $kind)")
+	}
+	if ($diff -gt 0) { return " (vs ${kind}: diff $diff)" }
+	if ($same -gt 0 -and $na -eq 0) { return " (vs ${kind}: same)" }
+	if ($same -gt 0) { return " (vs ${kind}: same $same, n/a $na)" }
+	return ' (vs base: n/a)'
+}
+
+$needGodot = $missing.Count -gt 0
+if (-not $needGodot) {
+	$hitLine = "cache: hit $($cached.Count)/$($units.Count) | godot runs 0"
+} elseif (-not $godotOk) {
+	Out-Line "import: FAIL (Godot not found: $Godot)"
+	Finish 1 'FAIL (godot)'
+} else {
+	if (-not $env:BRAVI_SAVE_PATH) { $env:BRAVI_SAVE_PATH = 'user://bravi_playtest_save.json' }
+	if (-not $env:BRAVI_SETTINGS_PATH) { $env:BRAVI_SETTINGS_PATH = 'user://bravi_playtest_settings.json' }
+	$turnTaken = $false
+	try {
+		if ($Turn) {
+			$wt = 'C:\godot\bravi\tests\wait_turn.ps1'
+			if (-not (Test-Path -LiteralPath $wt)) { $wt = Join-Path $PSScriptRoot 'wait_turn.ps1' }
+			$tw = & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -MaxWaitSec 0
+			$turnTaken = $true
+			if ($LASTEXITCODE -ne 0) { Out-Line 'turn: not granted'; Finish 3 'FAIL (no turn)' }
+		}
+		# --- import (once; a second only when the first had errors)
+		$swImp = Get-Date
+		$importText = 'OK'
+		$imp = cmd /c "`"$Godot`" --headless --path `"$root`" --import 2>&1"
+		$impExit = $LASTEXITCODE; $godotRuns++
+		$impErr = @($imp | Where-Object { $_ -match $errorPattern -or $_ -match 'leaked|Parse Error' })
+		if ($impExit -ne 0 -or $impErr.Count -gt 0) {
+			$imp | Set-Content -Encoding UTF8 -Path (Join-Path $LogDir 'import-first.log')
+			$imp = cmd /c "`"$Godot`" --headless --path `"$root`" --import 2>&1"
+			$impExit = $LASTEXITCODE; $godotRuns++
+			$impErr = @($imp | Where-Object { $_ -match $errorPattern -or $_ -match 'leaked|Parse Error' })
+			$importText = 'OK (retried)'
+		}
+		$imp | Set-Content -Encoding UTF8 -Path (Join-Path $LogDir 'import.log')
+		$impSec = [int]((Get-Date) - $swImp).TotalSeconds
+		if ($impExit -ne 0 -or $impErr.Count -gt 0) {
+			$impErr | Select-Object -First 10 | ForEach-Object { $failLines.Add("  $_") }
+			Out-Line "import: FAIL (exit $impExit, error lines $($impErr.Count)) [${impSec}s]"
+			Out-Line 'fail:'; foreach ($l in $failLines) { Out-Line $l }
+			Finish 1 'FAIL (import)'
+		}
+		Out-Line "import: $importText [${impSec}s]"
+
+		# --- tests: one process per shard and layer, only the units that are missing
+		function Invoke-TestRun([string]$label, [string]$layer, $stems, [bool]$allStems) {
+			$args2 = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'run_tests.ps1'), '-SkipImport', '-Godot', $Godot, '-Layer', $layer)
+			if (-not $allStems) { $args2 += @('-Only', (($stems | ForEach-Object { $_ + '.gd' }) -join ',')) }
+			$t0 = Get-Date
+			$out = & powershell @args2
+			$script:godotRuns++
+			$secs = [int]((Get-Date) - $t0).TotalSeconds
+			$out | Set-Content -Encoding UTF8 -Path (Join-Path $LogDir "tests-$label.log")
+			$fileRows = New-Object System.Collections.Generic.List[object]; $rows = New-Object System.Collections.Generic.List[string]
+			$structural = @($out | Where-Object { $_ -match $errorPattern -or $_ -match '^FAIL \(' })
+			$ended = @($out | Where-Object { $_ -match '^(ALL PASS|FAILED) \d+/\d+\s*$' }).Count -eq 1
+			foreach ($l in $out) {
+				if ($l -match '^FILE,([^,]+),(\d+)\s*$') { $fileRows.Add(@{ Stem = $Matches[1]; N = [int]$Matches[2] }) }
+				elseif ($l -match '^(PASS|FAIL) T\d+') { $rows.Add($l) }
+			}
+			$sum = 0; foreach ($fr in $fileRows) { $sum += $fr.N }
+			$okAll = $ended -and ($structural.Count -eq 0) -and ($sum -eq $rows.Count)
+			$pos = 0
+			$outcome = @{ Secs = $secs; Pass = 0; Fail = 0; Structural = (-not $okAll) }
+			foreach ($fr in $fileRows) {
+				$mine = @(); if ($fr.N -gt 0 -and $okAll) { $mine = @($rows.GetRange($pos, $fr.N)) }; $pos += $fr.N
+				$fails = @($mine | Where-Object { $_ -like 'FAIL *' })
+				$unitOk = $okAll -and ($fails.Count -eq 0) -and ($mine.Count -eq $fr.N)
+				$id = "test.$($fr.Stem).$layer"
+				$lines = @("FILE,$($fr.Stem),$($fr.N)") + $mine
+				$share = [int]($secs / [math]::Max(1, $fileRows.Count))
+				Write-Record $tree $id $unitOk $share $lines
+				$script:newRec[$id] = @{ Ok = $unitOk; Secs = $share; Lines = $lines }
+				foreach ($f in $fails) { if ($script:failLines.Count -lt 30) { $script:failLines.Add($f) } }
+				$outcome.Pass += @($mine | Where-Object { $_ -like 'PASS *' }).Count
+				$outcome.Fail += $fails.Count
+			}
+			if (-not $okAll) {
+				foreach ($s in @($structural | Select-Object -First 5)) { $script:failLines.Add($s) }
+				if (-not $ended) { $script:failLines.Add("tests ${label}: no ALL PASS / FAILED line") }
+				elseif ($sum -ne $rows.Count) { $script:failLines.Add("tests ${label}: result lines $($rows.Count) != FILE counts $sum") }
+			}
+			return $outcome
+		}
+		$testResultText = @{}
+		foreach ($c in $chunkNames) {
+			$mine = @($missing | Where-Object { $_.Kind -eq 'test' -and $_.Layer -eq 'fast' -and $chunkOf[$_.Stem] -eq $c } | ForEach-Object { $_.Stem })
+			if ($mine.Count -eq 0) { continue }
+			if (Test-BudgetStop @($mine | ForEach-Object { "test.$_.fast" })) { continue }
+			$ranCount += $mine.Count
+			$o = Invoke-TestRun "$c-fast" 'fast' $mine $false
+			$testResultText["$c|fast"] = $o
+			if ($o.Fail -gt 0 -or $o.Structural) { $anyFail = $true }
+		}
+		$sm = @($missing | Where-Object { $_.Kind -eq 'test' -and $_.Layer -eq 'stats' } | ForEach-Object { $_.Stem })
+		if ($sm.Count -gt 0 -and -not (Test-BudgetStop @($sm | ForEach-Object { "test.$_.stats" }))) {
+			$ranCount += $sm.Count
+			$allSix = ($sm.Count -eq @($T.StatsFiles).Count)
+			$o = Invoke-TestRun 'stats' 'stats' $sm $allSix
+			$testResultText['stats|stats'] = $o
+			if ($o.Fail -gt 0 -or $o.Structural) { $anyFail = $true }
+		}
+
+		# --- verify steps (one verify.ps1 per batch; check.ps1 has already imported)
+		function Invoke-VerifyBatch([string]$name, [string[]]$only, [string]$uiFilter, [string]$oppPath, [string]$patOnly, [bool]$statsMode) {
+			$dir = Join-Path $LogDir $name
+			New-Item -ItemType Directory -Force -Path $dir | Out-Null
+			$a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'verify.ps1'), '-SkipImport', '-Godot', $Godot, '-LogDir', $dir)
+			if ($statsMode) { $a += @('-Stats', '-StatsOnly') } else { $a += @('-Only', ($only -join ',')) }
+			if ($uiFilter) { $a += @('-UiFilter', $uiFilter) }
+			if ($oppPath) { $a += @('-OpponentPath', $oppPath) }
+			if ($patOnly) { $a += @('-PatternOnly', $patOnly) }
+			if ($Shots) { $a += @('-Shots', (Join-Path $Shots $name)) }
+			$out = & powershell @a
+			$out | Set-Content -Encoding UTF8 -Path (Join-Path $dir 'verify-out.log')
+			$res = @{}
+			foreach ($l in $out) {
+				if ($l -match '^(\S+): (OK.*|FAIL.*) \[(\d+)s\]\s*$') { $res[$Matches[1]] = @{ Text = $Matches[2]; Secs = [int]$Matches[3]; Ok = ($Matches[2] -like 'OK*') }; $script:godotRuns++ }
+			}
+			return @{ Dir = $dir; Res = $res; Out = $out }
+		}
+		function Get-StepLines([string]$dir, [string]$step) {
+			$f = Join-Path $dir "$step.log"
+			if (-not (Test-Path -LiteralPath $f)) { return @() }
+			return @(Get-Content -LiteralPath $f -Encoding UTF8)
+		}
+		function Get-PngLines([string]$batchName, [string]$step) {
+			if (-not $Shots) { return @() }
+			$d = Join-Path (Join-Path $Shots $batchName) $step
+			if (-not (Test-Path -LiteralPath $d)) { return @() }
+			return @(Get-ChildItem -LiteralPath $d -Filter '*.png' | Sort-Object Name | ForEach-Object { 'png,' + $_.Name + ',' + (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.Substring(0, 16) })
+		}
+		function Save-StepUnit([string]$id, $r, [string]$dir, [string]$step, [string]$batchName, [string]$keep) {
+			if (-not $r) { return }
+			$lines = @(($r.Text -replace '\s*\[\d+s\]$', ''))
+			$lines += @(Get-StepLines $dir $step | Where-Object { $_ -match $keep })
+			$lines += @(Get-PngLines $batchName $step)
+			Write-Record $tree $id $r.Ok $r.Secs $lines
+			$script:newRec[$id] = @{ Ok = $r.Ok; Secs = $r.Secs; Lines = $lines }
+			if (-not $r.Ok) {
+				$script:anyFail = $true
+				foreach ($fl in @(Get-StepLines $dir $step | Where-Object { $_ -match 'FAIL|ERROR|Parse Error|leaked' -and $_ -notmatch '^RESULT:' } | Select-Object -First 8)) { $script:failLines.Add("${step}: $fl") }
+				if ($script:failLines.Count -eq 0 -or -not ($script:failLines[$script:failLines.Count - 1] -like "${step}:*")) { $script:failLines.Add("${step}: $($r.Text)") }
+			}
+		}
+		$botKeep = '^(stat|score|parts|hold|disarm|meet|cover|feint|routes|habit|withdraw|dist|bandact|walkratio|reach|overlap|counter),'
+		# main batch
+		$simpleMissing = @($missing | Where-Object { $_.Kind -eq 'step' } | ForEach-Object { $_.Step })
+		$uiMiss = @($missing | Where-Object { $_.Kind -eq 'ui' } | ForEach-Object { $_.Shot })
+		$oppAllMiss = @($missing | Where-Object { $_.Kind -eq 'opp' -and $_.Opp -eq 'all' }).Count -gt 0
+		$patAllMiss = @($missing | Where-Object { $_.Kind -eq 'pat' -and $_.Opp -eq 'all' }).Count -gt 0
+		$botMiss = @($missing | Where-Object { $_.Kind -eq 'bot' -and $_.Bot -ne 'all' } | ForEach-Object { $_.Bot })
+		# -Budget 0: one batch; above 0: one group per step / bot / opponent-all / pattern-all and the shots in -UiBatch pieces
+		$groups = New-Object System.Collections.Generic.List[object]
+		if ($Budget -le 0) {
+			$groups.Add(@{ Name = 'main'; Simple = $simpleMissing; Ui = $uiMiss; Opp = $oppAllMiss; Pat = $patAllMiss; Bots = $botMiss })
+		} else {
+			foreach ($st in $simpleMissing) { $groups.Add(@{ Name = "main-$st"; Simple = @($st); Ui = @(); Opp = $false; Pat = $false; Bots = @() }) }
+			if ($oppAllMiss) { $groups.Add(@{ Name = 'main-opponent'; Simple = @(); Ui = @(); Opp = $true; Pat = $false; Bots = @() }) }
+			if ($patAllMiss) { $groups.Add(@{ Name = 'main-pattern'; Simple = @(); Ui = @(); Opp = $false; Pat = $true; Bots = @() }) }
+			foreach ($bn in $botMiss) { $groups.Add(@{ Name = "main-bot-$bn"; Simple = @(); Ui = @(); Opp = $false; Pat = $false; Bots = @($bn) }) }
+			$uiStep = [math]::Max(1, $UiBatch)
+			for ($ui0 = 0; $ui0 -lt $uiMiss.Count; $ui0 += $uiStep) {
+				$uiHi = [math]::Min($ui0 + $uiStep, $uiMiss.Count) - 1
+				$groups.Add(@{ Name = "main-ui$([int]($ui0 / $uiStep))"; Simple = @(); Ui = @($uiMiss[$ui0..$uiHi]); Opp = $false; Pat = $false; Bots = @() })
+			}
+		}
+		foreach ($grp in $groups) {
+		$simpleMissing = @($grp.Simple); $uiMiss = @($grp.Ui); $oppAllMiss = [bool]$grp.Opp; $patAllMiss = [bool]$grp.Pat; $botMiss = @($grp.Bots)
+		$gIds = @($simpleMissing | ForEach-Object { "step.$_" }) + @($uiMiss | ForEach-Object { "ui.$_.$mode" }) + @($botMiss | ForEach-Object { "bot.$_" })
+		if ($oppAllMiss) { $gIds += "opponent.all.$mode" }
+		if ($patAllMiss) { $gIds += "pattern.all.$mode" }
+		if (Test-BudgetStop $gIds) { continue }
+		$only = @($simpleMissing)
+		if ($uiMiss.Count -gt 0) { $only += 'ui' }
+		if ($oppAllMiss) { $only += 'opponent' }
+		if ($patAllMiss) { $only += 'pattern' }
+		$only += $botMiss
+		if ($only.Count -gt 0) {
+			$uiFilter = ''
+			if ($uiMiss.Count -gt 0 -and ($Budget -gt 0 -or $uiMiss.Count -lt $uiNames.Count)) { $uiFilter = ($uiMiss -join ',') }
+			$b = Invoke-VerifyBatch $grp.Name $only $uiFilter '' '' $false
+			$ranCount += $only.Count
+			foreach ($st in $simpleMissing) { Save-StepUnit "step.$st" $b.Res[$st] $b.Dir $st $grp.Name '^(story golden|overlap|counter),' }
+			if ($oppAllMiss) { Save-StepUnit "opponent.all.$mode" $b.Res['opponent'] $b.Dir 'opponent' $grp.Name '^(overlap),' }
+			if ($patAllMiss) { Save-StepUnit "pattern.all.$mode" $b.Res['pattern'] $b.Dir 'pattern' $grp.Name '^(overlap),' }
+			foreach ($bn in $botMiss) { Save-StepUnit "bot.$bn" $b.Res[$bn] $b.Dir $bn $grp.Name $botKeep }
+			if ($uiMiss.Count -gt 0) {
+				$r = $b.Res['ui']
+				if ($r -and $r.Ok) {
+					$log = Get-StepLines $b.Dir 'ui'
+					$byShot = @{}
+					foreach ($l in $log) {
+						if ($l -match '^[a-z]+,([a-z0-9-]+),') { $sn = $Matches[1]; if ($uiNames -contains $sn) { if (-not $byShot.ContainsKey($sn)) { $byShot[$sn] = New-Object System.Collections.Generic.List[string] }; $byShot[$sn].Add($l) } }
+					}
+					$pngs = @{}; foreach ($pl in (Get-PngLines $grp.Name 'ui')) { $pngs[(($pl -split ',')[1] -replace '\.png$', '')] = $pl }
+					foreach ($sn in @($byShot.Keys)) {
+						$lines = @($byShot[$sn]); if ($pngs.ContainsKey($sn)) { $lines += $pngs[$sn] }
+						Write-Record $tree "ui.$sn.$mode" $true $r.Secs $lines
+						$newRec["ui.$sn.$mode"] = @{ Ok = $true; Secs = $r.Secs; Lines = $lines }
+					}
+					foreach ($sn in $uiMiss) { if (-not $byShot.ContainsKey($sn)) { $anyFail = $true; $failLines.Add("ui: no lines for shot $sn") } }
+				} else {
+					$anyFail = $true
+					foreach ($fl in @(Get-StepLines $b.Dir 'ui' | Where-Object { $_ -match 'FAIL|ERROR|Parse Error|leaked' -and $_ -notmatch '^RESULT:' } | Select-Object -First 8)) { $failLines.Add("ui: $fl") }
+					if ($r) { $failLines.Add("ui: $($r.Text)") }
+				}
+			}
+		}
+		}
+		# per-opponent batches
+		$oppMissing = @($missing | Where-Object { $_.Kind -eq 'opp' -and $_.Opp -ne 'all' } | ForEach-Object { $_.Opp })
+		$patMissing = @($missing | Where-Object { $_.Kind -eq 'pat' -and $_.Opp -ne 'all' } | ForEach-Object { $_.Opp })
+		foreach ($o in @(($oppMissing + $patMissing) | Select-Object -Unique | Sort-Object)) {
+			$oIds = @(); if ($oppMissing -contains $o) { $oIds += "opponent.$o.$mode" }; if ($patMissing -contains $o) { $oIds += "pattern.$o.$mode" }
+			if (Test-BudgetStop $oIds) { continue }
+			$only2 = @(); $op = ''; $po = ''
+			if ($oppMissing -contains $o) { $only2 += 'opponent'; $op = "res://data/opponents/$o.tres" }
+			if ($patMissing -contains $o) { $only2 += 'pattern'; $po = $o }
+			$b = Invoke-VerifyBatch "opp-$o" $only2 '' $op $po $false
+			$ranCount += $only2.Count
+			if ($oppMissing -contains $o) { Save-StepUnit "opponent.$o.$mode" $b.Res['opponent'] $b.Dir 'opponent' "opp-$o" '^(overlap),' }
+			if ($patMissing -contains $o) { Save-StepUnit "pattern.$o.$mode" $b.Res['pattern'] $b.Dir 'pattern' "opp-$o" '^(overlap),' }
+		}
+		# the whole bot set
+		if (@($missing | Where-Object { $_.Id -eq 'bots.all' }).Count -gt 0 -and -not (Test-BudgetStop @('bots.all'))) {
+			$b = Invoke-VerifyBatch 'bots' @() '' '' '' $true
+			$ranCount++
+			$okAllBots = ($b.Res.Count -gt 0) -and (@($b.Res.Values | Where-Object { -not $_.Ok }).Count -eq 0) -and (@($b.Out | Where-Object { $_ -match '^VERIFY: OK' }).Count -eq 1)
+			$bl = New-Object System.Collections.Generic.List[string]
+			foreach ($k in @($b.Res.Keys | Sort-Object)) { $bl.Add("${k}: " + ($b.Res[$k].Text)) ; foreach ($x in @(Get-StepLines $b.Dir $k | Where-Object { $_ -match $botKeep })) { $bl.Add("${k}|$x") } }
+			Set-Content -LiteralPath (Join-Path $LogDir 'bots.txt') -Encoding UTF8 -Value @($bl)
+			Write-Record $tree 'bots.all' $okAllBots 0 @($bl)
+			$newRec['bots.all'] = @{ Ok = $okAllBots; Secs = 0; Lines = @($bl) }
+			if (-not $okAllBots) { $anyFail = $true; foreach ($x in @($b.Out | Where-Object { $_ -match 'FAIL' } | Select-Object -First 8)) { $failLines.Add("bots: $x") } }
+		}
+	} finally {
+		if ($turnTaken) { & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -Release | Out-Null }
+	}
+}
+
+# ---------------------------------------------------------------- report from the records (cached + new)
+function Get-Rec([string]$id) { if ($newRec.ContainsKey($id)) { return $newRec[$id] }; if ($cached.ContainsKey($id)) { return $cached[$id] }; return $null }
+function Test-Pending([string]$id) { return ($budgetSkipped.Contains($id) -and -not (Get-Rec $id)) }
+$reused = $cached.Count
+foreach ($layer in @('fast', 'stats')) {
+	$labels = New-Object System.Collections.Generic.List[string]
+	if ($layer -eq 'fast') { foreach ($c in $chunkNames) { $labels.Add($c) } } else { $labels.Add('stats') }
+	foreach ($c in $labels) {
+		$us = @($units | Where-Object { $_.Kind -eq 'test' -and $_.Layer -eq $layer -and ($layer -eq 'stats' -or $chunkOf[$_.Stem] -eq $c) })
+		if ($us.Count -eq 0) { continue }
+		$pass = 0; $bad = 0; $ranHere = 0; $secs = 0; $unitIds = @(); $left = 0
+		foreach ($u in $us) {
+			$unitIds += $u.Id
+			$r = Get-Rec $u.Id
+			if (Test-Pending $u.Id) { $left++; continue }
+			if (-not $r -or -not $r.Ok) { $bad++ } else { $pass += @($r.Lines | Where-Object { $_ -like 'PASS *' }).Count }
+			if ($newRec.ContainsKey($u.Id)) { $ranHere++; $secs += $r.Secs }
+		}
+		$status = 'ALL PASS'; if ($left -gt 0) { $status = "PASS so far, $left files left" }; if ($bad -gt 0) { $status = "FAIL ($bad files)"; $anyFail = $true }
+		$cmp = Get-CompareText $unitIds
+		$label = "tests $c $layer"; if ($layer -eq 'stats') { $label = 'tests stats' }
+		Out-Line ("${label}: $status $pass tests [${secs}s] ran $ranHere/$($us.Count) files$cmp")
+	}
+}
+foreach ($u in @($units | Where-Object { $_.Kind -eq 'step' })) {
+	$r = Get-Rec $u.Id
+	if (Test-Pending $u.Id) { Out-Line "$($u.Step): left (budget)"; continue }
+	if (-not $r) { Out-Line "$($u.Step): FAIL (no result)"; $anyFail = $true; continue }
+	$tag = 'ran'; if ($cached.ContainsKey($u.Id)) { $tag = 'cached' }
+	$state = 'OK'; if (-not $r.Ok) { $state = 'FAIL'; $anyFail = $true }
+	Out-Line ("$($u.Step): $($r.Lines[0]) [$($r.Secs)s] $tag" + (Get-CompareText @($u.Id)))
+}
+foreach ($kind in @('opp', 'pat')) {
+	$us = @($units | Where-Object { $_.Kind -eq $kind })
+	if ($us.Count -eq 0) { continue }
+	$nm = 'opponent'; if ($kind -eq 'pat') { $nm = 'pattern' }
+	$bad = @($us | Where-Object { $r = Get-Rec $_.Id; (-not (Test-Pending $_.Id)) -and (-not $r -or -not $r.Ok) })
+	$leftN = @($us | Where-Object { Test-Pending $_.Id }).Count
+	$ranN = @($us | Where-Object { $newRec.ContainsKey($_.Id) }).Count
+	$first = Get-Rec $us[0].Id
+	$detail = ''; if ($first -and $first.Lines.Count -gt 0) { $detail = [string]$first.Lines[0] }
+	if ($leftN -gt 0) { $detail = "left $leftN" }
+	if ($bad.Count -gt 0) { $detail = "FAIL ($($bad.Count) units)"; $anyFail = $true }
+	Out-Line ("${nm}: $detail units $($us.Count) ran $ranN" + (Get-CompareText @($us | ForEach-Object { $_.Id })))
+}
+$uiUnits = @($units | Where-Object { $_.Kind -eq 'ui' })
+if ($uiUnits.Count -gt 0) {
+	$bad = @($uiUnits | Where-Object { $r = Get-Rec $_.Id; (-not (Test-Pending $_.Id)) -and (-not $r -or -not $r.Ok) })
+	$leftN = @($uiUnits | Where-Object { Test-Pending $_.Id }).Count
+	$ranN = @($uiUnits | Where-Object { $newRec.ContainsKey($_.Id) }).Count
+	$state = 'OK'; if ($leftN -gt 0) { $state = "left $leftN" }; if ($bad.Count -gt 0) { $state = "FAIL ($($bad.Count) shots)"; $anyFail = $true }
+	Out-Line ("ui: $state shots $($uiUnits.Count) ran $ranN" + (Get-CompareText @($uiUnits | ForEach-Object { $_.Id })))
+}
+foreach ($u in @($units | Where-Object { $_.Kind -eq 'bot' })) {
+	$r = Get-Rec $u.Id
+	if (Test-Pending $u.Id) { Out-Line "bots $($u.Bot): left (budget)"; continue }
+	$state = 'OK'; if (-not $r -or -not $r.Ok) { $state = 'FAIL'; $anyFail = $true }
+	Out-Line ("bots $($u.Bot): $state lines $(if ($r) { $r.Lines.Count } else { 0 }) (see bots.txt / step logs)" + (Get-CompareText @($u.Id)))
+}
+if ($compareLines.Count -gt 0) { Set-Content -LiteralPath (Join-Path $LogDir 'compare.txt') -Encoding UTF8 -Value @($compareLines) }
+if ($failLines.Count -eq 0) { Out-Line 'fail: -' }
+else { Out-Line 'fail:'; foreach ($l in @($failLines | Select-Object -First 10)) { Out-Line "  $l" } }
+$cdir = '-'; if ($tree) { $cdir = Get-TreeDir $tree }
+if ($needGodot) { Out-Line ("cache: $cdir (ran $ranCount, reused $reused) | godot runs $godotRuns") } else { Out-Line $hitLine }
+
+# trusted mark: everything passed on a tree selected from a diff against a base that is trusted (or on a -Full run)
+if (-not $anyFail -and $budgetSkipped.Count -eq 0 -and $tree -and -not $usePaths -and -not $Head -and ($sel.Full -or ($baseCommit -and (Test-Trusted $baseTree)))) {
+	$td = Join-Path $cacheRoot $tree
+	New-Item -ItemType Directory -Force -Path $td | Out-Null
+	Set-Content -LiteralPath (Join-Path $td "trusted-$godotKey.txt") -Encoding UTF8 -Value @("trusted $(Get-Date -Format s) base $baseCommit")
+}
+# keep at most 300 tree folders
+if (Test-Path -LiteralPath $cacheRoot) {
+	$dirs = @(Get-ChildItem -LiteralPath $cacheRoot -Directory | Sort-Object LastWriteTime)
+	if ($dirs.Count -gt 300) { foreach ($d in ($dirs | Select-Object -First ($dirs.Count - 300))) { Remove-Item -LiteralPath $d.FullName -Recurse -Force -ErrorAction SilentlyContinue } }
+}
+if ($budgetSkipped.Count -gt 0) {
+	$leftNames = @($budgetSkipped | Select-Object -First 4) -join ', '; if ($budgetSkipped.Count -gt 4) { $leftNames += ', ...' }
+	Out-Line "budget: stopped at $($budgetStopSec)s, done $budgetDone units, left $($budgetSkipped.Count) units ($leftNames) -- run the same command again to continue"
+}
+Out-Line "logs: $LogDir"
+if ($anyFail) { Finish 1 'FAIL' }
+if ($budgetSkipped.Count -gt 0) { Finish 4 'PARTIAL' }
+Finish 0 'OK'

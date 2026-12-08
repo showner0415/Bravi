@@ -1,0 +1,87 @@
+# Q01 impact table for tests/check.ps1 (decisions 2490~2499). ASCII only: Windows PowerShell 5.1 reads BOM-less files as ANSI.
+# Read with Import-PowerShellDataFile: literals only. Globs use -like (a * also crosses /). Paths are repo-relative with /.
+# Order of precedence for one changed path: Full -> FullFast -> (reverse index + Rules + Opponents + the test file itself, all hits are added) -> Ignore -> unknown (= Full).
+# The reverse index (check.ps1 D2b) already finds the tests that load a path through a "res://" string, a folder string or a scripts/ const; this table only holds what it cannot see.
+# scripts/duel split (decision of the main, 2026-12-08): the bot / stats layer (tests/duel_bots.gd and the DuelCore chain: duel_core, duel_record, duel_rules, duel_types, duel_summary, weapon_data, part_effect_data, pose_data, stage_data, scripts/ai/*) is Full; the screen files (duel_hud, opponent_view, result_panel, *_art, *_motion, sound_*, ...) are not loaded by the bots (Grep checked) so they are FullFast.
+@{
+	Ignore = @(
+		'docs/*', '*.md', '.claude/*', '.gitignore', '.gitattributes', '.editorconfig', 'tools/*',
+		'assets/fonts/*.txt', 'play.ps1', '*.bat', 'measure-*.txt', 'icon.svg', 'icon.svg.import',
+		'tests/wait_turn.ps1', 'tests/golden_day_diff.ps1', 'tests/golden_mark_diff.ps1', 'tests/shot_diffbox.ps1', 'tests/curve_check_report.ps1',
+		'tests/feel_shots.*', 'tests/run_feel_shots.ps1', 'tests/boar_rig_shots.*', 'tests/run_boar_rig_shots.ps1', 'tests/client_shots.*', 'tests/run_client_shots.ps1',
+		'tests/hand_shots.*', 'tests/run_hand_shots.ps1', 'tests/run_frame_probe.ps1', 'tests/long_frame_probe.*', 'tests/run_sound_dump.ps1', 'tests/run_stage_shots.ps1', 'tests/run_event_digest.ps1'
+	)
+
+	Full = @(
+		'scripts/duel/duel_core.gd', 'scripts/duel/duel_record.gd', 'scripts/duel/duel_rules.gd', 'scripts/duel/duel_types.gd', 'scripts/duel/duel_summary.gd',
+		'scripts/duel/weapon_data.gd', 'scripts/duel/part_effect_data.gd', 'scripts/duel/pose_data.gd', 'scripts/duel/stage_data.gd',
+		'scripts/ai/*', 'scripts/commission/commission.gd', 'scripts/commission/*_condition.gd',
+		'data/duel_rules*', 'data/attacks/*', 'data/part_effects.tres', 'data/opponents/*_part_effects.tres', 'data/weapons/*',
+		'project.godot',
+		'tests/run_tests.gd', 'tests/run_tests.ps1', 'tests/check.ps1', 'tests/impact.psd1', 'tests/verify.ps1', 'tests/godot_path.ps1',
+		'tests/duel_bots.gd', 'tests/duel_stats.gd', 'tests/run_duel_stats.ps1'
+	)
+
+	# Opponent files whose duel the stats layer runs through a path constant (work0 note 5): a change is Full.
+	StatsOpponents = @('opponent_01', 'opponent_03')
+
+	FullFast = @(
+		'scripts/*', 'scenes/*', 'assets/ui/*', 'assets/fonts/*.ttf', 'assets/fonts/*.import', 'assets/art/counter/*', 'assets/art/player/*', 'assets/audio/*',
+		'data/economy_rules.tres', 'data/reputation_rules.tres', 'data/upgrade_catalog.tres', 'data/upgrades/*', 'data/player/*', 'data/hit_feel.tres', 'data/swing_motion.tres'
+	)
+
+	# Hand rules: only what the reverse index cannot see. Tests = test stems (or helper stems under tests/, which stand for every test that loads them).
+	Rules = @(
+		@{ Name = 'commissions'; Glob = @('data/commissions/*'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @('select-many', 'select-story', 'select-posture'); Sim = $false },
+		@{ Name = 'schedule'; Glob = @('data/days/*', 'data/tales/*', 'data/story/*', 'data/day_schedule.tres'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @('counter-ch', 'closing-ch', 'title-ch', 'counter-story', 'closing-story', 'counter-tale', 'closing-tale', 'counter-week2'); Sim = $false },
+		@{ Name = 'clients'; Glob = @('assets/art/clients/*'); Tests = @(); Steps = @(); Ui = @('counter-'); Sim = $false },
+		@{ Name = 'stages'; Glob = @('data/stages/*', 'assets/art/stages/*'); Tests = @(); Steps = @('opponent'); Ui = @('duel-'); Sim = $false },
+		@{ Name = 'golden-walk'; Glob = @('tests/golden/story_walk_*', 'tests/golden/tale_walk_*', 'tests/story_walk*.gd', 'tests/run_story_walk.ps1'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @(); Sim = $false },
+		@{ Name = 'test-helpers'; Glob = @('tests/opponent_states.gd'); Tests = @(); Steps = @('ui', 'opponent'); Ui = @(); Sim = $false },
+		@{ Name = 'run-ui'; Glob = @('tests/ui_shots.*', 'tests/run_ui_shots.ps1'); Tests = @(); Steps = @('ui'); Ui = @(); Sim = $false },
+		@{ Name = 'run-opponent'; Glob = @('tests/opponent_shots.*', 'tests/run_opponent_shots.ps1'); Tests = @(); Steps = @('opponent'); Ui = @(); Sim = $false },
+		@{ Name = 'run-pattern'; Glob = @('tests/pattern_shots.*', 'tests/run_pattern_shots.ps1'); Tests = @(); Steps = @('pattern'); Ui = @(); Sim = $false },
+		@{ Name = 'run-counter'; Glob = @('tests/part_counter_shots.*', 'tests/run_part_counter_shots.ps1', 'tests/part_reach.gd', 'tests/run_part_reach.ps1'); Tests = @(); Steps = @('counter'); Ui = @(); Sim = $false },
+		@{ Name = 'run-smoke'; Glob = @('tests/day_smoke.*', 'tests/run_smoke.ps1'); Tests = @(); Steps = @('smoke'); Ui = @(); Sim = $false },
+		# hand: res:// paths the tests build with % or +  (check 6 forces a line for every file that builds one)
+		@{ Name = 'hand-tail-days'; Glob = @('data/days/tail_*'); Tests = @('chain_tests', 'long_frame_tests', 'week2_frame_tests'); Steps = @(); Ui = @(); Sim = $false },
+		@{ Name = 'hand-opponents'; Glob = @('data/opponents/opponent_*.tres'); Tests = @('chain_tests', 'habit_tests'); Steps = @(); Ui = @(); Sim = $false },
+		@{ Name = 'hand-variants'; Glob = @('data/commissions/variants/*'); Tests = @('habit_tests'); Steps = @(); Ui = @(); Sim = $false },
+		@{ Name = 'hand-art-data'; Glob = @('data/opponents/*_art.tres'); Tests = @('ninth_opponent_tests'); Steps = @(); Ui = @(); Sim = $false },
+		@{ Name = 'hand-screens'; Glob = @('scenes/screen_*.tscn'); Tests = @('painted_ui_tests'); Steps = @(); Ui = @(); Sim = $false },
+		@{ Name = 'hand-tales'; Glob = @('data/tales/*'); Tests = @('old14'); Steps = @(); Ui = @(); Sim = $false },
+		@{ Name = 'hand-character-notes'; Glob = @('data/commissions/*', 'data/days/*', 'data/tales/*', 'data/story/*', 'data/day_schedule.tres'); Tests = @('character_tests'); Steps = @(); Ui = @(); Sim = $false }
+	)
+
+	# Tests that run for every opponent but build the path themselves (the index cannot see it).
+	OpponentShared = @('chain_tests', 'habit_tests', 'ninth_opponent_tests')
+
+	# Art = the stem of data/opponents/<Art>_art.tres and assets/art/opponents/<Art>/ (two opponents may share one later). Ui = the practice-screen shot of that opponent (01~09 have no own shot).
+	Opponents = @{
+		opponent_01 = @{ Art = 'bartolo'; Ui = @() }
+		opponent_02 = @{ Art = 'bruno'; Ui = @() }
+		opponent_03 = @{ Art = 'lorenzo'; Ui = @() }
+		opponent_04 = @{ Art = 'serafina'; Ui = @() }
+		opponent_05 = @{ Art = 'agostino'; Ui = @() }
+		opponent_06 = @{ Art = 'beatrice'; Ui = @() }
+		opponent_07 = @{ Art = 'guglielmo'; Ui = @() }
+		opponent_08 = @{ Art = 'cornelia'; Ui = @() }
+		opponent_09 = @{ Art = 'boar'; Ui = @() }
+		opponent_10 = @{ Art = 'bastiano'; Ui = @('select-bastiano') }
+		opponent_11 = @{ Art = 'rosanna'; Ui = @('select-rosanna') }
+		opponent_12 = @{ Art = 'ferruccio'; Ui = @('select-ferruccio') }
+		opponent_13 = @{ Art = 'marzia'; Ui = @('select-marzia') }
+		opponent_14 = @{ Art = 'ugo'; Ui = @('select-ugo') }
+	}
+
+	# The four test shards (the old split, 086 shard{A,B,C,D}.txt); a new test file goes to D until rebalanced.
+	TestChunks = @{
+		A = @('project_tests', 'core_tests', 'commission_tests', 'scene_tests', 'flow_tests', 'day_tests', 'part_tests', 'bind_tests', 'lunge_tests', 'reputation_tests', 'haggle_tests', 'save_tests', 'client_line_tests', 'safety_tests', 'tidy_tests', 'opponent_art_tests', 'curve_check_tests', 'stage_tests', 'hand_tests', 'manuscript_tests')
+		B = @('counter_art_tests', 'second_opponent_tests', 'third_opponent_tests', 'pattern_tests', 'pattern_cell_tests', 'opening_chance_tests', 'painted_ui_tests', 'settings_tests', 'pause_tests', 'controls_tests', 'display_tests', 'part_effect_tests', 'style_tests', 'practice_screen_tests', 'fourth_opponent_tests', 'state_hint_tests', 'mark_shape_tests', 'fifth_opponent_tests', 'spar_tests', 'feint_tests', 'eleventh_opponent_tests', 'long_frame_tests', 'character_tests', 'twelfth_opponent_tests', 'thirteenth_opponent_tests')
+		C = @('sixth_opponent_tests', 'withdraw_tests', 'seventh_opponent_tests', 'court_noble_tests', 'pair_tests', 'hold_tests', 'week_tests', 'stage6_tests', 'cover_tests', 'eighth_opponent_tests', 'hit_feel_tests', 'contact_tests', 'sound_tests', 'sequel_tests', 'sequel2_tests', 'swing_motion_tests', 'meet_tests', 'ninth_opponent_tests', 'injury_tests', 'ward_tests', 'boar_drive_tests', 'closing_tests', 'fourteenth_opponent_tests')
+		D = @('tale_tests', 'week2_frame_tests', 'measure_bot_tests', 'disarm_tests', 'habit_tests', 'story_tests', 'story_screen_tests', 'chapter_tests', 'tenth_opponent_tests', 'chain_tests', 'score_script_tests')
+	}
+
+	# Files that hold the nine stats-layer tests (STATS_IDS in tests/run_tests.gd).
+	StatsFiles = @('core_tests', 'commission_tests', 'part_tests', 'bind_tests', 'lunge_tests', 'part_effect_tests')
+}
