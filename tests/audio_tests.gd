@@ -13,6 +13,19 @@ const ALL_BUSES: Array[String] = ["Master", "Signal", "Action", "Ui", "Sfx", "Vo
 const SENDS := {"Signal": "Sfx", "Action": "Sfx", "Ui": "Sfx", "Sfx": "Master", "Voice": "Master", "Music": "Master", "Ambience": "Master"}
 ## E2 축 열쇠 넷은 H2여도 변주가 없다(6043).
 const E2_KEYS: Array[StringName] = [&"duel_parry", &"duel_parry_chain", &"duel_dodge_open", &"duel_stagger"]
+const Bot := preload("res://tests/duel_bots.gd")
+const DT := preload("res://scripts/duel/duel_types.gd")
+const RULES_PATH := "res://data/duel_rules.tres"
+const WEAPON_PATH := "res://data/weapons/rapier.tres"
+const OPPONENT_DIR := "res://data/opponents/"
+const ATTACK_DIR := "res://data/attacks/"
+const DELTA := 1.0 / 60.0
+## 걸음 하나의 시각 오차(초): 예약은 코어 시각이 처음 넘긴 tick에 난다.
+const TICK_EPS := 0.000001
+const GAME_SECONDS := 90.0
+## 부록 A의 "예약 · 장면" 출처 — key_of가 아니라 DuelSounds의 예약(6049 · 6050)과 장면 순간(6051)에서 나는 열쇠.
+const SCHEDULED_KEYS: Array[StringName] = [&"duel_opp_swing", &"duel_swing_thrust", &"duel_swing_cut", &"duel_begin", &"duel_disarm"]
+const OPEN_KEYS: Array[StringName] = [&"duel_block", &"duel_parry", &"duel_dodge_open"]
 
 var _tree: SceneTree
 var _made: Array[Node] = []
@@ -27,6 +40,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6043", "name": "음악 · 환경음 재생기", "fn": t6043_music},
 		{"id": "T6044", "name": "설정 칸이 버스 다섯에 걸림", "fn": t6044_channels},
 		{"id": "T6045", "name": "소리 열쇠 표가 바이블과 같음", "fn": t6045_table},
+		{"id": "T6046", "name": "결투 사건 → 열쇠 표 · 처리 목록 · 도달 · 예비 표지 겹침", "fn": t6046_duel_keys},
+		{"id": "T6047", "name": "결투 소리의 정직함(봇 14판): 열림 소리 · 때 · 끊김 · 판정 기록 그대로", "fn": t6047_honest},
 	]
 
 
@@ -450,3 +465,423 @@ func t6045_table() -> String:
 	for key in SoundKeys.KEYS:
 		_expect(errs, found.has(key), "[3] SoundKeys에 있고 바이블에 없는 열쇠: %s" % key)
 	return _result(errs)
+
+
+# ================================================================ T6046
+
+func _e(type: StringName, extra: Dictionary = {}) -> Dictionary:
+	var ev := {"type": type, "t": 1.0}
+	ev.merge(extra, true)
+	return ev
+
+
+func _marked(mark: StringName) -> AttackData:
+	var a := AttackData.new()
+	match mark:
+		&"shove":
+			a.shove = true
+		&"charge":
+			a.meet_after = 0.3
+		&"dive":
+			a.dive = true
+		&"heavy":
+			a.needs_raised_guard = true
+	return a
+
+
+## 부록 A의 줄마다 손으로 지은 사건 하나: [사건, 순간, 대련의 맞힘, 기대하는 열쇠].
+func _key_rows() -> Array:
+	var sr := DT.StrikeResult
+	var ar := DT.AttackResult
+	var none := &""
+	return [
+		[_e(DuelRecord.TELL_START, {"attack": _marked(&"shove")}), none, false, &"duel_tell_shove"],
+		[_e(DuelRecord.TELL_START, {"attack": _marked(&"charge")}), none, false, &"duel_tell_charge"],
+		[_e(DuelRecord.TELL_START, {"attack": _marked(&"dive")}), none, false, &"duel_tell_dive"],
+		[_e(DuelRecord.TELL_START, {"attack": _marked(&"heavy")}), none, false, &"duel_tell_heavy"],
+		[_e(DuelRecord.TELL_START, {"attack": _marked(&"")}), none, false, &"duel_tell"],
+		[_e(DuelRecord.PATTERN_STEP, {"attack": _marked(&"")}), none, false, none],
+		[_e(DuelRecord.FEINT, {"bitten": true}), none, false, &"duel_bitten"],
+		[_e(DuelRecord.FEINT, {"bitten": false}), none, false, &"duel_feint"],
+		[_e(DuelRecord.STRIKE, {"result": sr.BLOCKED, "shove": true}), none, false, none],
+		[_e(DuelRecord.STRIKE, {"result": sr.BLOCKED, "closed": true}), none, false, &"duel_block_closed"],
+		[_e(DuelRecord.STRIKE, {"result": sr.PARRIED, "braced": true}), none, false, &"duel_block_closed"],
+		[_e(DuelRecord.STRIKE, {"result": sr.BLOCKED, "bitten": true}), none, false, &"duel_block_closed"],
+		[_e(DuelRecord.STRIKE, {"result": sr.PARRIED, "next_strike": 1.5}), none, false, &"duel_parry_chain"],
+		[_e(DuelRecord.STRIKE, {"result": sr.PARRIED, "next_strike": -1.0, "recovery": 0.6}), none, false, &"duel_parry"],
+		[_e(DuelRecord.STRIKE, {"result": sr.BLOCKED, "next_strike": 1.5}), none, false, &"duel_block_closed"],
+		[_e(DuelRecord.STRIKE, {"result": sr.BLOCKED, "next_strike": -1.0, "recovery": 0.6}), none, false, &"duel_block"],
+		[_e(DuelRecord.STRIKE, {"result": sr.BLOCKED, "next_strike": -1.0, "recovery": 0.6}), HitFeel.SWEEP_OPEN, false, &"duel_block"],
+		[_e(DuelRecord.STRIKE, {"result": sr.BLOCKED, "next_strike": -1.0, "recovery": 0.0}), none, false, &"duel_block_closed"],
+		[_e(DuelRecord.STRIKE, {"result": sr.PARRIED, "next_strike": -1.0, "recovery": 0.0}), none, false, &"duel_block_closed"],
+		[_e(DuelRecord.STRIKE, {"result": sr.WHIFF}), HitFeel.DIVE_WHIFF, false, &"duel_dodge_open"],
+		[_e(DuelRecord.STRIKE, {"result": sr.WHIFF}), none, false, none],
+		[_e(DuelRecord.STRIKE, {"result": sr.GRAZE}), none, false, &"duel_graze_taken"],
+		[_e(DuelRecord.STRIKE, {"result": sr.HIT}), none, false, &"duel_hit_taken"],
+		[_e(DuelRecord.ATTACK_START, {"lunge": true}), none, false, &"duel_lunge"],
+		[_e(DuelRecord.ATTACK_START, {"lunge": false}), none, false, &"duel_press"],
+		[_e(DuelRecord.ATTACK, {"result": ar.HIT}), none, true, &"duel_hit_forbidden"],
+		[_e(DuelRecord.ATTACK, {"result": ar.BLOCKED, "spiked": true}), none, false, &"duel_spike"],
+		[_e(DuelRecord.ATTACK, {"result": ar.GRAZE, "meet": &"hit"}), none, false, &"duel_meet"],
+		[_e(DuelRecord.ATTACK, {"result": ar.HIT}), none, false, &"duel_hit_dealt"],
+		[_e(DuelRecord.ATTACK, {"result": ar.GRAZE}), none, false, &"duel_graze_dealt"],
+		[_e(DuelRecord.ATTACK, {"result": ar.WHIFF}), none, false, &"duel_whiff"],
+		[_e(DuelRecord.ATTACK, {"result": ar.BLOCKED, "dodged": true}), none, false, &"duel_whiff"],
+		[_e(DuelRecord.ATTACK, {"result": ar.BLOCKED}), none, false, &"duel_my_blocked"],
+		[_e(DuelRecord.SHOVE), none, false, &"duel_pushed_back"],
+		[_e(DuelRecord.DISTANCE, {"by": "withdraw"}), none, false, &"duel_withdraw"],
+		[_e(DuelRecord.DISTANCE, {"by": "player"}), none, false, none],
+		[_e(DuelRecord.STAGGER_START), none, false, &"duel_stagger"],
+		[_e(DuelRecord.STAGGER_END), none, false, &"duel_recover"],
+		[_e(DuelRecord.GUARD_START, {"fresh": true}), none, false, &"duel_guard_up"],
+		[_e(DuelRecord.GUARD_START, {"fresh": false}), none, false, none],
+		[_e(DuelRecord.GUARD_END), none, false, none],
+		[_e(DuelRecord.STEP_START), none, false, &"duel_step"],
+		[_e(DuelRecord.END, {"reason": DT.EndReason.TIME_UP}), none, false, &"duel_time_up"],
+		[_e(DuelRecord.END, {"reason": DT.EndReason.OPPONENT_HIT}), none, false, none],
+	]
+
+
+func t6046_duel_keys() -> String:
+	var errs: Array[String] = []
+	# ① 부록 A의 줄 → 열쇠.
+	var reached := {}
+	for row: Array in _key_rows():
+		var ev: Dictionary = row[0]
+		var key := DuelSounds.key_of(ev, row[1], row[2])
+		_expect(errs, key == row[3], "[①] %s → '%s' (기대 '%s')" % [ev["type"], key, row[3]])
+		if key != &"":
+			reached[key] = true
+	# ② DuelRecord의 사건 종류 전부를 다룬다 — 새 종류가 생기면 소리 표에 줄을 더하라는 알림이다.
+	var script: GDScript = load("res://scripts/duel/duel_record.gd")
+	var kinds := 0
+	var consts := script.get_script_constant_map()
+	for const_name in consts:
+		if typeof(consts[const_name]) == TYPE_STRING_NAME:
+			kinds += 1
+			_expect(errs, DuelSounds.HANDLED.has(consts[const_name]), "[②] DuelRecord.%s가 DuelSounds.HANDLED에 없다 — 계획 A03 부록 A에 줄을 더하라" % const_name)
+	_expect(errs, kinds == DuelSounds.HANDLED.size(), "[②] 사건 종류 %d개 · HANDLED %d개" % [kinds, DuelSounds.HANDLED.size()])
+	# ③ 결투 35열쇠가 key_of · 예약 · 장면 순간의 어느 길로든 나온다.
+	for key in SCHEDULED_KEYS:
+		reached[key] = true
+	var duel_keys := 0
+	for key in SoundKeys.KEYS:
+		if String(key).begins_with("duel_"):
+			duel_keys += 1
+			_expect(errs, reached.has(key), "[③] %s에 닿는 길이 없다" % key)
+	for key in reached:
+		_expect(errs, SoundKeys.KEYS.has(key), "[③] 열쇠 표에 없는 열쇠 %s를 낸다" % key)
+	_expect(errs, duel_keys == 35, "[③] 결투 열쇠 %d개 (기대 35)" % duel_keys)
+	# ④ 예비 동작 표지는 공격 하나에 둘 이상 켜지지 않는다 — 부록 A가 처음 맞는 줄을 고르니, 겹치면 정답이 반대인 소리가 조용히 난다.
+	var checked := _check_marks(errs)
+	print("  INFO 예비 표지 겹침 검사: 공격 %d개" % checked)
+	return _result(errs)
+
+
+func _attack_marks(a: AttackData) -> Array[String]:
+	var marks: Array[String] = []
+	if a.shove:
+		marks.append("shove")
+	if a.meet_after > 0.0:
+		marks.append("meet_after")
+	if a.dive:
+		marks.append("dive")
+	if a.needs_raised_guard:
+		marks.append("needs_raised_guard")
+	return marks
+
+
+func _gather_attacks(value: Variant, seen: Dictionary, out: Array[AttackData]) -> void:
+	if value is Array:
+		for item: Variant in value:
+			_gather_attacks(item, seen, out)
+	elif value is Dictionary:
+		for item: Variant in (value as Dictionary).values():
+			_gather_attacks(item, seen, out)
+	elif value is Resource:
+		var res: Resource = value
+		# 내장 자원(그림 · 글꼴)은 안 따라간다: 우리 스크립트가 붙은 자원만.
+		if seen.has(res) or res.get_script() == null:
+			return
+		seen[res] = true
+		if res is AttackData:
+			out.append(res as AttackData)
+		for prop in res.get_property_list():
+			if int(prop["usage"]) & PROPERTY_USAGE_STORAGE != 0 and prop["name"] != "script":
+				_gather_attacks(res.get(prop["name"]), seen, out)
+
+
+func _check_marks(errs: Array[String]) -> int:
+	var seen := {}
+	var attacks: Array[AttackData] = []
+	for dir in [OPPONENT_DIR, ATTACK_DIR]:
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".tres"):
+				var res := load(dir + file)
+				if res is OpponentData or res is AttackData:
+					_gather_attacks(res, seen, attacks)
+	for a in attacks:
+		var marks := _attack_marks(a)
+		_expect(errs, marks.size() <= 1, "[④] %s에 예비 표지가 둘 이상: %s" % [a.resource_path, ", ".join(marks)])
+	return attacks.size()
+
+
+# ================================================================ T6047
+
+## 결투 열쇠 35개 모두에 무음 흉내를 건 Sound(파일 있는 길로 걸리게).
+func _duel_sound() -> Node:
+	var s := _sound()
+	var wav := _silent()
+	for key in SoundKeys.KEYS:
+		if String(key).begins_with("duel_"):
+			s.stream_overrides[SoundKeys.sfx_path(key)] = wav
+	return s
+
+
+func _guard_a03(_atk: AttackData, index: int) -> StringName:
+	match index % 3:
+		0:
+			return &"parry"
+		1:
+			return &"hold"
+	return &"none"
+
+
+## 받아칠 때마다 찌르기 가운데 중단과 왼 베기 중단을 번갈아 낸다.
+func _alternate_aim(_ev: Dictionary, state: Dictionary) -> Variant:
+	state["n"] = int(state["n"]) + 1
+	if int(state["n"]) % 2 == 1:
+		return [DT.Direction.CENTER, DT.Height.MID]
+	return [DT.Direction.LEFT, DT.Height.MID]
+
+
+## A03_BOT: 계획 A03 T6047의 입력.
+func _a03_bot(core: DuelCore) -> Bot:
+	var state := {"n": 0}
+	return Bot.new(core, {
+		"guard_fn": _guard_a03,
+		"counter_fn": _alternate_aim.bind(state),
+		"whiff_fn": _alternate_aim.bind(state),
+		"finisher": [DT.Direction.CENTER, DT.Height.MID],
+		"max_counters": -1,
+	})
+
+
+func _new_core(path: String, seed_value: int) -> DuelCore:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var no_conditions: Array[CommissionCondition] = []
+	var core := DuelCore.new()
+	core.setup(load(RULES_PATH), load(WEAPON_PATH), load(path), rng, no_conditions, false)
+	return core
+
+
+## 장면이 하는 대로: 예비 동작의 뿌리를 따라가며 순간을 셈해 DuelSounds에 넘긴다.
+func _feed_sounds(ev: Dictionary, ctx: Dictionary) -> void:
+	if ev["type"] == DuelRecord.TELL_START:
+		ctx["root"] = ev.get("attack")
+	var moment := HitFeel.moment_of(ev, ctx["root"] as AttackData)
+	(ctx["sounds"] as DuelSounds).on_event(ev, moment, false)
+
+
+func _record_sig(core: DuelCore) -> String:
+	var rows := PackedStringArray()
+	for ev in core.record.events:
+		var keys := ev.keys()
+		keys.sort()
+		var cells := PackedStringArray()
+		for k in keys:
+			var v: Variant = ev[k]
+			if v is Resource:
+				cells.append("%s=%s#%s" % [k, (v as Resource).resource_path, (v as Resource).get_class()])
+			else:
+				cells.append("%s=%s" % [k, str(v)])
+		rows.append(",".join(cells))
+	return "\n".join(rows)
+
+
+## 한 판을 돈다. s가 null이면 소리 없이(같은 시드 · 같은 봇), 아니면 DuelSounds를 붙여 틱마다 {time, events, entries}를 모은다.
+func _play_game(path: String, seed_value: int, s: Node) -> Dictionary:
+	var core := _new_core(path, seed_value)
+	var sounds: DuelSounds = null
+	if s != null:
+		s.history.clear()
+		sounds = DuelSounds.new()
+		sounds.sound = s
+		sounds.bind(core)
+		_made.append(sounds)
+		core.event.connect(_feed_sounds.bind({"sounds": sounds, "root": null}))
+	var bot := _a03_bot(core)
+	var ticks: Array[Dictionary] = []
+	var ev_n := 0
+	var h_n := 0
+	var slot_bad := 0
+	while not core.ended and core.time < GAME_SECONDS:
+		core.tick(DELTA)
+		if sounds != null:
+			sounds.advance_to(core.time)
+			var new_events: Array = core.record.events.slice(ev_n)
+			ticks.append({"time": core.time, "events": new_events, "entries": s.history.slice(h_n)})
+			ev_n = core.record.events.size()
+			h_n = s.history.size()
+			for ev: Dictionary in new_events:
+				# 내 판정이 난 틱에는 휘두름 칸이 이미 멈췄다(바이블 29 · 30).
+				if ev["type"] == DuelRecord.ATTACK and s.slot_open(DuelSounds.SLOT_MY):
+					slot_bad += 1
+		bot.update()
+	return {"core": core, "ticks": ticks, "slot_bad": slot_bad, "sig": _record_sig(core)}
+
+
+## 코어 시각 time에 난 duel_opp_swing를 설명하는 TELL_START · PATTERN_STEP(6049): 때가 한 tick 안이고 그 뒤 첫 STRIKE보다 앞.
+func _opp_swing_explained(events: Array, core: DuelCore, time: float) -> bool:
+	for i in events.size():
+		var ev: Dictionary = events[i]
+		if ev["type"] != DuelRecord.TELL_START and ev["type"] != DuelRecord.PATTERN_STEP:
+			continue
+		var attack := ev.get("attack") as AttackData
+		if attack == null or attack.feint or float(ev["t"]) > time + TICK_EPS:
+			continue
+		var root := ev.get("root") as AttackData
+		var at := float(ev["t"])
+		if not (ev["type"] == DuelRecord.PATTERN_STEP and root != null and root.sweep):
+			var duration := float(ev["duration"])
+			at += OpponentMotion.hold_end(duration, core.weapon.parry_window, core.opponent_data) * duration
+		if at > time + TICK_EPS or at <= time - DELTA - TICK_EPS:
+			continue
+		var before_strike := true
+		for j in range(i + 1, events.size()):
+			if events[j]["type"] == DuelRecord.STRIKE:
+				before_strike = float(events[j]["t"]) + TICK_EPS >= at
+				break
+		if before_strike:
+			return true
+	return false
+
+
+## 코어 시각 time에 난 내 휘두름 key를 설명하는 ATTACK_START(6050): judge_time − min(0.12, 0.45w).
+func _swing_explained(events: Array, key: StringName, time: float) -> bool:
+	for ev: Dictionary in events:
+		if ev["type"] != DuelRecord.ATTACK_START or ev.get("lunge", false):
+			continue
+		var want: StringName = &"duel_swing_thrust" if ev["direction"] == DT.Direction.CENTER else &"duel_swing_cut"
+		var judge := float(ev["judge_time"])
+		var at := judge - minf(0.12, 0.45 * (judge - float(ev["t"])))
+		if want == key and at <= time + TICK_EPS and at > time - DELTA - TICK_EPS:
+			return true
+	return false
+
+
+func _count_key(s: Node, key: StringName) -> int:
+	var n := 0
+	for e: Dictionary in s.history:
+		if e["key"] == key and e["path"] != "":
+			n += 1
+	return n
+
+
+func t6047_honest() -> String:
+	var errs: Array[String] = []
+	var s := _duel_sound()
+	var totals := {"open": 0, "closed": 0, "thrust": 0, "cut": 0, "opp_swing": 0, "opp_stop": 0, "my_stop": 0, "ticks": 0}
+	for n in range(1, 15):
+		var path := "%sopponent_%02d.tres" % [OPPONENT_DIR, n]
+		var game := _play_game(path, 6047 + n, s)
+		var silent := _play_game(path, 6047 + n, null)
+		var core: DuelCore = game["core"]
+		var events: Array = core.record.events
+		_expect(errs, game["sig"] == silent["sig"], "[판 %02d] 소리를 붙인 판의 기록이 소리 없는 같은 판과 다르다(%d줄 · %d줄)" % [n, events.size(), (silent["core"] as DuelCore).record.events.size()])
+		_expect(errs, game["slot_bad"] == 0, "[판 %02d] 내 판정이 난 틱에 휘두름 칸이 열려 있던 적 %d번" % [n, game["slot_bad"]])
+		for tick: Dictionary in game["ticks"]:
+			totals["ticks"] += 1
+			_check_tick(errs, n, tick, core, events, totals)
+	print("  INFO T6047 14판 합계(%d틱): 열림 소리(block · parry) %d · block_closed %d · swing_thrust %d · swing_cut %d · opp_swing %d · opp_swing 끊김 %d · my_swing 끊김 %d" % [
+			totals["ticks"], totals["open"], totals["closed"], totals["thrust"], totals["cut"], totals["opp_swing"], totals["opp_stop"], totals["my_stop"]])
+	# 비어 있는 통과를 막는다: 어느 줄이 0이면 단언을 낮추지 말고 A03_BOT의 설정을 고친다.
+	for row in [["duel_block 또는 duel_parry", "open"], ["duel_block_closed", "closed"], ["duel_swing_thrust", "thrust"], ["duel_swing_cut", "cut"],
+			["duel_opp_swing", "opp_swing"], ["칸 opp_swing의 끊김", "opp_stop"], ["칸 my_swing의 끊김", "my_stop"]]:
+		_expect(errs, int(totals[row[1]]) >= 1, "[건수] %s가 14판 합계 0 — 봇의 설정을 고쳐라" % row[0])
+	_check_cut(errs, s)
+	return _result(errs)
+
+
+func _check_tick(errs: Array[String], n: int, tick: Dictionary, core: DuelCore, events: Array, totals: Dictionary) -> void:
+	var time: float = tick["time"]
+	var strikes: Array = []
+	for ev: Dictionary in tick["events"]:
+		if ev["type"] == DuelRecord.STRIKE:
+			strikes.append(ev)
+	var opened := false
+	for e: Dictionary in tick["entries"]:
+		var key: StringName = e["key"]
+		if e.get("stop", false):
+			totals["opp_stop"] += 1 if e["slot"] == DuelSounds.SLOT_OPP else 0
+			totals["my_stop"] += 1 if e["slot"] == DuelSounds.SLOT_MY else 0
+			continue
+		if key == &"":
+			continue
+		if SoundKeys.slot_of(key) == 1 and e["path"] != "":
+			_expect(errs, is_equal_approx(float(e["pitch"]), 1.0), "[판 %02d] H1 열쇠 %s의 높이 %.3f (기대 1.0)" % [n, key, e["pitch"]])
+		if OPEN_KEYS.has(key):
+			opened = true
+			if key != &"duel_dodge_open":
+				totals["open"] += 1
+		match key:
+			&"duel_block_closed":
+				totals["closed"] += 1
+			&"duel_swing_thrust":
+				totals["thrust"] += 1
+				_expect(errs, _swing_explained(events, key, time), "[판 %02d] %.3f초의 %s가 ATTACK_START의 6050 때와 맞지 않는다" % [n, time, key])
+			&"duel_swing_cut":
+				totals["cut"] += 1
+				_expect(errs, _swing_explained(events, key, time), "[판 %02d] %.3f초의 %s가 ATTACK_START의 6050 때와 맞지 않는다" % [n, time, key])
+			&"duel_opp_swing":
+				totals["opp_swing"] += 1
+				_expect(errs, _opp_swing_explained(events, core, time), "[판 %02d] %.3f초의 duel_opp_swing가 6049의 때(예비 동작의 휘두름 장 · 타격 앞)와 맞지 않는다" % [n, time])
+	if opened:
+		_expect(errs, not strikes.is_empty() and float(strikes[0].get("recovery", 0.0)) > 0.0, "[판 %02d] %.3f초: 빈틈이 없는 판정(또는 타격 없는 틱)에 열림의 소리" % [n, time])
+	for st: Dictionary in strikes:
+		var result: int = st.get("result", -1)
+		var guarded := result == DT.StrikeResult.BLOCKED or result == DT.StrikeResult.PARRIED
+		var unopened: bool = guarded and (st.get("closed", false) or st.get("braced", false) or st.get("bitten", false) or float(st.get("next_strike", -1.0)) >= 0.0 or (float(st.get("next_strike", -1.0)) < 0.0 and float(st.get("recovery", 0.0)) <= 0.0))
+		if unopened:
+			for e: Dictionary in tick["entries"]:
+				if e["key"] == &"duel_block" or e["key"] == &"duel_parry":
+					errs.append("[판 %02d] %.3f초: 안 열린 판정(막힘 · 버팀 · 속음 · 패턴 가운데)에 열림의 소리 %s" % [n, time, e["key"]])
+
+
+## 맞받아 끊긴 예비 동작의 휘두름은 나지 않는다(6049): 봇에 맞받음이 없으니 손으로 뇌를 끊어 견준다.
+func _check_cut(errs: Array[String], s: Node) -> void:
+	var core := _new_core("%sopponent_01.tres" % OPPONENT_DIR, 6047)
+	var box := {"ev": {}}
+	core.event.connect(_capture_tell.bind(box))
+	var bot := _a03_bot(core)
+	for i in 6000:
+		if core.ended or not (box["ev"] as Dictionary).is_empty():
+			break
+		core.tick(DELTA)
+		bot.update()
+	var ev: Dictionary = box["ev"]
+	_expect(errs, not ev.is_empty() and core.brain.state == DT.OpponentState.TELL, "[끊김] 예비 동작이 서 있는 첫 TELL_START를 못 얻었다")
+	if ev.is_empty():
+		return
+	s.history.clear()
+	var control := DuelSounds.new()
+	var cut := DuelSounds.new()
+	for sounds in [control, cut]:
+		sounds.sound = s
+		sounds.bind(core)
+		sounds.on_event(ev)
+		_made.append(sounds)
+	control.advance_to(INF)
+	_expect(errs, _count_key(s, &"duel_opp_swing") == 1, "[끊김] 예비 동작이 그대로면 duel_opp_swing 하나 (%d번)" % _count_key(s, &"duel_opp_swing"))
+	core.brain.state = DT.OpponentState.RECOVERY
+	cut.advance_to(INF)
+	_expect(errs, _count_key(s, &"duel_opp_swing") == 1, "[끊김] 뇌가 예비 동작을 떠난 뒤에도 duel_opp_swing가 났다(%d번)" % _count_key(s, &"duel_opp_swing"))
+
+
+func _capture_tell(ev: Dictionary, box: Dictionary) -> void:
+	var attack := ev.get("attack") as AttackData
+	if ev["type"] == DuelRecord.TELL_START and attack != null and not attack.feint and (box["ev"] as Dictionary).is_empty():
+		box["ev"] = ev

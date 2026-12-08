@@ -112,14 +112,10 @@ func _stop_sounds(root: Node) -> void:
 
 
 func _finish() -> void:
-	# 효과음 재생 객체를 오디오 서버가 놓을 시간(1초)과 정적 캐시 비우기 — 종료 ERROR, Q01
-	Beeper._recordings.clear()
-	Beeper._cache.clear()
+	# 효과음 재생 객체를 오디오 서버가 놓을 시간(1초) — 종료 ERROR, Q01
 	for _k in 3:
 		await get_tree().process_frame
 	await get_tree().create_timer(1.0).timeout
-	Beeper._recordings.clear()
-	Beeper._cache.clear()
 	get_tree().quit(1 if _failures > 0 else 0)
 
 

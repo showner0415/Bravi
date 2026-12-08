@@ -696,10 +696,89 @@ func _check_values(errs: Array[String]) -> void:
 	# ⑤ 멈칫 180ms(판을 끝내는 순간, 유효타와 같은 위계).
 	_expect(errs, HitFeel.stop_msec(HitFeel.DISARM) == 180, "[⑤] DISARM의 멈칫 %d (기대 180)" % HitFeel.stop_msec(HitFeel.DISARM))
 	_expect(errs, HitFeel.stop_msec(HitFeel.DISARM) == HitFeel.stop_msec(HitFeel.HIT_DEALT), "[⑤] DISARM의 멈칫이 유효타 넣음과 다르다")
-	# ⑥ 소리 열쇠 disarm: 조리법이 있고 길이 0.8초 이상, 열쇠는 24 + 1.
-	_expect(errs, SoundBank.has(&"disarm"), "[⑥] SoundBank에 disarm이 없다")
-	_expect(errs, SoundBank.keys().size() >= 25, "[⑥] 열쇠 수 %d (기대 25 이상 — 24 + disarm)" % SoundBank.keys().size())
-	if SoundBank.has(&"disarm"):
-		var samples := SoundSynth.render(SoundBank.RECIPES[&"disarm"], Beeper.MIX_RATE)
-		var seconds := float(samples.size()) / Beeper.MIX_RATE
-		_expect(errs, seconds >= 0.8, "[⑥] disarm의 길이 %.2f초 (기대 0.8 이상)" % seconds)
+	# ⑥ 소리 열쇠 duel_disarm(계획 A03 결정 6051). (가) advance로 끝까지 걸어도 장면이 _show_end_moment에서 한 번 낸다(key_of가 아니라 Sound.history).
+	var plain := _walk_disarm(false)
+	_expect(errs, plain["ended"], "[⑥ 가] 소리가 난 틱에 판이 끝나지 않았다(소리 %d번)" % plain["heard"])
+	_expect(errs, plain["heard"] == 1 and plain["path"] == SoundKeys.sfx_path(&"duel_disarm"), "[⑥ 가] duel_disarm이 %d번 · 파일 '%s' (기대 1번 · 파일 있는 길)" % [plain["heard"], plain["path"]])
+	# (나) 엔진 걸음 흉내(_engine_tick 켬, _physics_process · _process를 1/60초씩): 소리가 멈칫을 세우는 틱에 나고, 멈칫 동안 화면 시계가 서고, 칼은 멈칫이 끝난 틱에 날기 시작해 DISARM_FLY_TIME을 난다.
+	var engine := _walk_disarm(true)
+	var want_stop := roundi(HitFeel.stop_msec(HitFeel.DISARM) * 60 / 1000.0)
+	_expect(errs, engine["ended"] and engine["heard"] == 1, "[⑥ 나] 소리가 난 틱에 끝남 %s · 소리 %d번 (기대 끝남 · 1번)" % [str(engine["ended"]), engine["heard"]])
+	_expect(errs, engine["stop"] == want_stop, "[⑥ 나] 소리가 난 틱의 _stop_ticks_left %d (기대 %d)" % [engine["stop"], want_stop])
+	_expect(errs, engine["start_same"], "[⑥ 나] 칼의 시작(_disarm_t0)이 소리가 난 틱의 화면 시계가 아니다")
+	_expect(errs, engine["rise"] == want_stop, "[⑥ 나] 화면 시계가 오르기 시작한 틱 %d (기대 멈칫이 끝난 틱 %d — 그 전 틱은 시계가 그대로)" % [engine["rise"], want_stop])
+	var fly_sec: float = engine["fly_ticks"] * DELTA
+	_expect(errs, absf(fly_sec - OpponentView.DISARM_FLY_TIME) <= DELTA + 0.000001, "[⑥ 나] 나는 길이 %.3f초 (기대 DISARM_FLY_TIME %.2f)" % [fly_sec, OpponentView.DISARM_FLY_TIME])
+	print("  INFO 무장 해제의 멈칫 %d틱 + 낢 %d틱 = %.2f초 (결정 6051의 파일 안 떨어지는 소리 자리 ≈ 0.68초)" % [engine["stop"], engine["fly_ticks"], (engine["stop"] + engine["fly_ticks"]) * DELTA])
+
+
+# ================================================================ ⑥의 걸음 (결정 6051)
+
+const SoundScript := preload("res://scripts/sound.gd")
+
+
+## 파일이 있는 길로 걸리게 duel_disarm에 무음 흉내를 건 새 Sound(자동 로드와 따로).
+func _disarm_sound() -> Node:
+	var s: Node = SoundScript.new()
+	s.record = true
+	s.overrides_only = true
+	_tree.root.add_child(s)
+	_made.append(s)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 8000
+	var data := PackedByteArray()
+	data.resize(1600)
+	wav.data = data
+	s.stream_overrides[SoundKeys.sfx_path(&"duel_disarm")] = wav
+	return s
+
+
+## 무장 해제 판을 끝까지 걷는다. engine이 참이면 _physics_process · _process를 1/60초씩 부르고(멈칫이 선다), 아니면 advance만 부른다.
+## 소리가 난 틱을 기준으로: 그 틱의 끝남 · _stop_ticks_left, 칼의 시작이 그 틱의 시계인가, 시계가 다시 오른 틱(rise), 칼이 나는 틱 수(fly_ticks).
+func _walk_disarm(engine: bool) -> Dictionary:
+	var out := {"ended": false, "heard": 0, "path": "", "stop": -1, "start_same": false, "rise": -1, "fly_ticks": 0}
+	var s := _disarm_sound()
+	var cut := _scene_opp(&"cut")
+	var duel := _spawn(_scene_commission(cut, _cond(2)), cut)
+	var sounds := duel.get("_sounds") as DuelSounds
+	sounds.sound = s
+	var core: DuelCore = duel.get("core")
+	var view: OpponentView = duel.get("_opponent_view")
+	var bot := Bot.new(core, _scene_cfg(_guard_parry, cut.sword_side, 0.25, true))
+	var sound_frame := -1
+	var clock0 := 0.0
+	var t0 := 0.0
+	for frame in 20000:
+		var before: int = s.history.size()
+		if engine:
+			duel.call("_physics_process", DELTA)
+			duel.call("_process", DELTA)
+		else:
+			duel.call("advance", DELTA)
+		for i in range(before, s.history.size()):
+			var entry: Dictionary = s.history[i]
+			if entry["key"] == &"duel_disarm" and entry["path"] != "":
+				out["heard"] += 1
+				out["path"] = entry["path"]
+				if sound_frame < 0:
+					sound_frame = frame
+					clock0 = view.get("_clock")
+					t0 = view.get("_disarm_t0")
+					out["stop"] = duel.get("_stop_ticks_left")
+					out["ended"] = core.ended
+					out["start_same"] = is_equal_approx(clock0, t0)
+		if sound_frame >= 0:
+			var since := frame - sound_frame
+			if not engine:
+				if since >= 5:
+					break
+			else:
+				var clock: float = view.get("_clock")
+				if out["rise"] < 0 and clock > clock0 + 0.000000001:
+					out["rise"] = since
+				if out["rise"] >= 0 and clock - t0 >= OpponentView.DISARM_FLY_TIME - 0.000001:
+					out["fly_ticks"] = since - int(out["rise"]) + 1
+					break
+		bot.update()
+	return out

@@ -22,6 +22,11 @@
 - **T3**(0.50초가 지금 코드와 다름): 근거 "칼을 쳐냄"을 멈칫 동안 화면 시계가 멈춘다로 고침, 6051을 "멈칫 길이 + `DISARM_FLY_TIME`"(≈ 0.68초)로, 작업 5의 바이블 10.3 문장도 같이. 엔진 걸음 흉내의 단언은 장면이 필요해 T6047이 아니라 C2의 `disarm_tests` ⑥ (나)로 옮김.
 - 비차단 반영: 6045에 "잦아들었거나 멈춘 재생기는 같은 큐여도 다시 튼다" · T6043에 다시 하기 줄(tech), 6055에 테스트 경로는 `SoundKeys` 함수로(tech, 검사 6), T6046 ④ 예비 동작 표지가 공격 하나에 둘 이상 켜지지 않는다는 데이터 검사(design).
 
+## 실행 중 변경 (v2 승인 뒤 — 검토 상한을 다 써서 사용자에게 물음)
+
+- **6060**(C2, 사용자 2026-12-09): T6047이 부록 A의 거짓 열림을 잡았다 — `recovery_time = 0.0`인 공격(opponent_01의 찌르기 등)은 막혀도 `resolve_strike`가 recovery 0을 돌려주고 빈틈이 안 열리는데, 부록 A는 BLOCKED에 `duel_block`을 냈다(봇 14판에 20건). 사용자가 "빈틈 0이면 닫힌 소리"를 골랐다: BLOCKED · PARRIED이고 `recovery ≤ 0` · `next_strike < 0`이면 `duel_block_closed`(부록 A에 한 줄). 6048의 "열림과 닫힘은 소리부터 가른다"를 넓힌 것.
+- **6061**(C2): `data/attacks/` 폴더는 이 트리에 없다(공격은 상대 파일의 하위 자원) — T6046 ④는 폴더가 없으면 건너뛴다.
+
 ## 근거
 
 - `docs/style/SOUND_BIBLE.md` 13절 "A03 거는 코드" 줄이 범위의 원본. 쓰는 절: 4.2(장면별 큐) · 4.3(결투 음악 규칙 — 4 숙인다, 2 반응하지 않는다) · 7.1(위계 H1~H7) · 9.1(형식, WAV 가져오기 설정은 A03) · 9.5(폴더 · 이름) · 9.6(거는 원칙 1~5) · 9.7(버스 표 · 숙임) · 10.1(효과음 56) · 10.2(넣지 않은 순간) · 10.3 `duel_disarm` 메모(B는 칼이 떨어지는 때).
@@ -228,6 +233,7 @@
 | 〃 | 그 밖 | `duel_feint` | H1 |
 | `STRIKE` | `shove`(밀치기가 밀어냄 — 뒤따르는 `SHOVE`가 낸다) | — | |
 | 〃 | 결과 BLOCKED · PARRIED이고 `closed` · `braced` · `bitten` 중 하나 | `duel_block_closed` | H2 |
+| 〃 | 결과 BLOCKED · PARRIED이고 `recovery ≤ 0` · `next_strike < 0`(실행 줄 6060 — 회수 0인 공격은 막혀도 빈틈이 없다) | `duel_block_closed` | H2 |
 | 〃 | PARRIED, `next_strike ≥ 0` | `duel_parry_chain` | H2 |
 | 〃 | PARRIED | `duel_parry` | H2 |
 | 〃 | BLOCKED, `next_strike ≥ 0`(6048) | `duel_block_closed` | H2 |
