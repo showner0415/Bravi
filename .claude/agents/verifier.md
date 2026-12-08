@@ -26,8 +26,10 @@ effort: low
 1. 요청에 명령이 적혀 있으면 그 명령을, 없으면 아래 기본 명령을 프로젝트 루트에서 한 번 실행한다(제한 시간 10분). 어느 쪽이든 0번의 차례 안에서 돌린다.
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File tests/verify.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File tests/check.ps1 -Budget 450
    ```
+
+   - **기본은 `tests/check.ps1`(계획 Q01)**: 바뀐 파일로 고르고 조각 · 캐시를 스스로 다룬다 — 테스트를 손으로 조각 내지 않는다. 마지막 줄이 `CHECK: PARTIAL`이면 같은 명령을 다시(끝난 단위는 캐시). 출력(25줄 안팎)을 그대로 전하고, `FAIL`이면 `logs:` 폴더의 걸음 로그를 아래 2번처럼 걸러 붙인다. 이 기본 명령에서는 0번의 차례를 부르지 않는다 — 요청이 준 이름을 `-Turn <이름>`으로 넘기면 check.ps1이 받고 놓는다. 아래 `verify.ps1`은 요청이 그것을 적었을 때만.
 
    - `-Only tests,smoke` 처럼 걸음을 고를 수 있다: `tests`, `smoke`, `opponent`, `ui`, `pattern`, `stats`.
    - `-Stats`: 봇이 결투를 여러 판 치른 수(판 길이, 맞은 까닭, 빈틈의 끝)를 더한다. 다른 설정은 `tests/run_duel_stats.ps1 -Runs 50 -Delay 0.3 -Counter mid,same,thrust -Miss 0.1 -Opponent res://...tres`.
