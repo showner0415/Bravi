@@ -39,11 +39,12 @@ const PORTRAITS := {
 	"town_gown_1.tres": "sandro.png", "town_gown_2.tres": "ferruccio.png", "town_gown_3.tres": "sandro.png", "town_gown_4.tres": "sandro.png",
 	"draper_awning.tres": "emilio.png", "customs_dice.tres": "gasparo.png",
 	"masterpiece_1.tres": "lucia.png", "masterpiece_2.tres": "lucia.png", "masterpiece_3.tres": "lucia.png", "wedding_1.tres": "giovanna.png", "wedding_2.tres": "giovanna.png", "wedding_3.tres": "giovanna.png",
+	"relic_1.tres": "benedetto.png", "relic_2.tres": "benedetto.png", "relic_3.tres": "benedetto.png", "relic_4.tres": "benedetto.png", "physician_1.tres": "taddeo.png", "physician_2.tres": "taddeo.png", "physician_3.tres": "taddeo.png",
 }
-## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(085b가 다시 비웠다).
-const NO_PORTRAIT: Array[String] = ["relic_1.tres", "relic_2.tres", "relic_3.tres", "relic_4.tres", "physician_1.tres", "physician_2.tres", "physician_3.tres"]
-## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘.
-const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png"]
+## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
+const NO_PORTRAIT: Array[String] = []
+## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘.
+const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
 const PORTRAIT_SIZE := Vector2i(450, 675)
 ## T176: 닫힌 틈의 바탕 회색(결정 970). 손대지 못한 그림은 여기에 — 단정에서 빼고 INFO만(057 2부에서 비었다).

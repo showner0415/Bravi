@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/benedetto.png" id="6_portrait"]
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
@@ -21,6 +22,7 @@ dialogue = "베네데토입니다. 순례 무리가 큰 성지로 떠납니다. 
 구호소 사람들 말로는, 옛날 그 고개에서 용병대가 품삯이 끊긴 밤에 순례 행렬을 두고 물러섰답니다. 그 사람 칼 팔의 상처가 그 밤 화살이랍니다. 칼만 떨궈 주시고 피는 보지 마십시오. 함은 그 사람 등에 맡기고 싶습니다."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
 base_reward = 50
 tip_max = 30

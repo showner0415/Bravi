@@ -1,5 +1,5 @@
 extends Node
-## 의뢰인 스물넷의 카운터 찍기(계획 034 결정 355, 계획 054가 셋을, 계획 056이 하나를, 계획 057이 둘을, 058c가 마테오를, 067이 아델레를, 080b가 다섯을, 083b가 둘을, 085b가 둘을 더했다). 의뢰마다 카운터 한 장, 미끄러짐이 끝난 뒤에 찍는다.
+## 의뢰인 스물여섯의 카운터 찍기(계획 034 결정 355, 계획 054가 셋을, 계획 056이 하나를, 계획 057이 둘을, 058c가 마테오를, 067이 아델레를, 080b가 다섯을, 083b가 둘을, 085b가 둘을, 087b가 둘을 더했다). 의뢰마다 카운터 한 장, 미끄러짐이 끝난 뒤에 찍는다.
 ## 실행: tests/run_client_shots.ps1 (창, -- --shots=<폴더>). 폴더가 없거나 헤드리스면 저장하지 않고 돈다.
 ## 장마다 "size,<장>,<w>x<h>"와 "portrait,<장>,<x>,<y>,<w>,<h>"(Portrait의 1280×720 기준 화면 상자, 없으면 내지 않는다)를 낸다.
 
@@ -31,6 +31,8 @@ const SHOTS := [
 	["counter-ferruccio", "res://data/commissions/chains/town_gown_2.tres"],
 	["counter-lucia", "res://data/commissions/chains/masterpiece_1.tres"],
 	["counter-giovanna", "res://data/commissions/chains/wedding_1.tres"],
+	["counter-benedetto", "res://data/commissions/chains/relic_1.tres"],
+	["counter-taddeo", "res://data/commissions/chains/physician_1.tres"],
 ]
 ## 미끄러짐(0.45초)이 끝나고 한참 뒤에 찍는다.
 const SETTLE_MSEC := 900
