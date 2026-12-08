@@ -188,6 +188,9 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 			copies[String(step["kept"])] = true
 		if step["same_duel_failed"]:
 			copies[String(step["failed"])] = true
+		# foe 묶음(결정 2535): 사본 둘은 한 판이라 대표(failed, 한 갈래는 kept)만 센다.
+		if step.has("foe") and String(step["failed"]) != "":
+			copies[String(step["kept"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):

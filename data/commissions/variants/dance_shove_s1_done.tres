@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "도장이 다시 문을 열었어요. 마루 셈은 접고 사범님께 제자들 발 수업을 청했더니 조건을 거셨어요. 제 쪽 대리인이 사범님 칼 든 팔에 한 줄을 그으면 춤 박자도 칼만큼 배울 만하다고 인정하시겠대요. 그분은 막기만 하면 꾸짖듯 찔러요.
+팔에 한 줄만, 군더더기 없이요. 다른 데를 건드리면 사범님이 그만큼 수업을 깎으신대요. 봐주지 말라셨으니 봐주지도 마시고요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "사범님이 팔을 감싸 쥐고 웃으셨대요. 다음 달부터 발 수업이에요."
+decline_line = "그래요. 수업은 제가 직접 다시 청해 볼게요."
+fail_line = "팔이 멀쩡하대요. 수업은 한 해 뒤로 밀렸어요. 보수는 못 드려요."
+partial_line = "팔에 긋긴 하셨는데 다른 데도 건드리셨네요. 수업이 깎인 만큼 보수도 깎을게요."
+requires_flags = PackedStringArray("knot.dojo")

@@ -474,9 +474,11 @@ func _unit_id(c: Commission) -> String:
 	return "mark:" + ",".join(marks)
 
 
-## same_duel인 되풀이 사본은 제 S0과 한 단위다(결정 2242).
+## same_duel인 되풀이 사본은 제 S0과 한 단위다(결정 2242). foe 사본(kept · failed)은 서로 한 단위다(결정 2535 — 대표는 정렬한 첫 이름).
 func _same_duel_base(file: String) -> String:
 	for step: Dictionary in Tables.RECURRING_STEPS:
+		if step.has("foe") and [String(step["kept"]).get_file(), String(step["failed"]).get_file()].has(file):
+			return "step:" + String(step["base"]).get_file()
 		var copies: Array[String] = []
 		if step["same_duel_kept"]:
 			copies.append(String(step["kept"]).get_file())
@@ -587,6 +589,11 @@ func t404_combos() -> String:
 	var copy_stats := {}
 	var copy_errs := _combo_errors(copies, [], pair_ab, copy_stats)
 	_expect(errs, copy_errs.is_empty() and int(copy_stats.get("doubles", -1)) == 1, "[사본] 사본 둘이 한 단위로 세어지지 않는다 %s %s" % [str(copy_errs), str(copy_stats)])
+	# foe 사본(결정 2535): 표의 kept · failed가 한 단위(대표는 정렬한 첫 이름)로 같은 열쇠의 판 하나와 둘인 열쇠 하나로 센다.
+	var foe_copies: Array = [_cm("draper_apron_s1_kept.tres", "fb"), _cm("draper_apron_s1_failed.tres", "fb"), _cm("x.tres", "fb")]
+	var foe_stats := {}
+	var foe_errs := _combo_errors(foe_copies, [], [[["draper_apron_s1_failed.tres", "x.tres"], 1]], foe_stats)
+	_expect(errs, foe_errs.is_empty() and int(foe_stats.get("doubles", -1)) == 1, "[foe] 사본 둘이 한 단위로 세어지지 않는다 %s %s" % [str(foe_errs), str(foe_stats)])
 	var unmarked: Array = [_cm("a.tres", "fb"), _cm("b.tres", "fb"), _cm("b2.tres", "fb")]
 	_expect(errs, _has_tag(_combo_errors(unmarked, [], pair_ab, {}), "[①]"), "[사본] 표시 없는 같은 열쇠 셋은 사본이 아니다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
@@ -959,7 +966,16 @@ func _gate_errors(id: String, commission: Commission, gate: String, chains: Dict
 	var out: Array[String] = []
 	var extras_empty := commission.sets_flags.is_empty() and commission.excluded_flags.is_empty() and commission.success_flags.is_empty() and commission.partner == null
 	if gate == "":
-		if not extras_empty or not commission.requires_flags.is_empty():
+		# 결정 2536: 사본 묶음의 갈림 표시(done_flag · kept_flag)만 문 없는 판에도 허용한다
+		var marks_only := true
+		for flag in commission.sets_flags + commission.success_flags:
+			var named := false
+			for step: Dictionary in Tables.RECURRING_STEPS:
+				if String(flag) == String(step["done_flag"]) or String(flag) == String(step["kept_flag"]):
+					named = true
+			marks_only = marks_only and named
+		var plain_empty: bool = commission.excluded_flags.is_empty() and commission.partner == null
+		if not (marks_only and plain_empty) or not commission.requires_flags.is_empty():
 			out.append("[②문] %s: 문 없는 판에 플래그 · 짝" % id)
 		return out
 	if commission.requires_flags.is_empty():

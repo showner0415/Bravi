@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="DayData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
@@ -14,8 +14,10 @@
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s1_kept.tres" id="12_throw_match_s1_kept"]
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s1_failed.tres" id="13_throw_match_s1_failed"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron.tres" id="14_draper_apron"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_kept.tres" id="90_apron_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_failed.tres" id="91_apron_failed"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_lace_4"), ExtResource("4_bet_head"), ExtResource("5_first_blood_usurer"), ExtResource("6_legs_only"), ExtResource("7_milliner_hold_pre_mask"), ExtResource("8_clara_mask"), ExtResource("9_clara_mask_s1_kept"), ExtResource("10_clara_mask_s1_failed"), ExtResource("11_throw_match"), ExtResource("12_throw_match_s1_kept"), ExtResource("13_throw_match_s1_failed"), ExtResource("14_draper_apron")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_lace_4"), ExtResource("4_bet_head"), ExtResource("5_first_blood_usurer"), ExtResource("6_legs_only"), ExtResource("7_milliner_hold_pre_mask"), ExtResource("8_clara_mask"), ExtResource("9_clara_mask_s1_kept"), ExtResource("10_clara_mask_s1_failed"), ExtResource("11_throw_match"), ExtResource("12_throw_match_s1_kept"), ExtResource("13_throw_match_s1_failed"), ExtResource("14_draper_apron"), ExtResource("90_apron_kept"), ExtResource("91_apron_failed")])
 base_guests = 5

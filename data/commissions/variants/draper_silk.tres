@@ -32,3 +32,5 @@ success_line = "앞섶이 갈라졌다 하오. 비단 값은 내일 들고 오�
 decline_line = "그렇소? 외상 장부는 내가 접어 두리다."
 fail_line = "앞섶이 멀쩡하더군. 값은 못 받았으니 나도 못 드리오."
 partial_line = "앞섶에 긋긴 했는데 딴 데도 베었다지. 그만큼 깎겠소."
+sets_flags = PackedStringArray("draper_silk_done")
+success_flags = PackedStringArray("draper_silk_kept")

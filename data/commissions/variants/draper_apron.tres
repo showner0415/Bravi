@@ -32,3 +32,4 @@ success_line = "앞치마가 갈라졌다 하오. 이제 손부터 씻고 들어
 decline_line = "그렇소? 비단은 내가 지키리다."
 fail_line = "앞치마는 멀쩡하더군. 비단 값은 도로 못 받았으니 보수도 없소."
 partial_line = "몸통에 긋긴 했는데 딴 데도 건드렸다지. 그만큼 깎겠소."
+excluded_flags = PackedStringArray("draper_silk_done")

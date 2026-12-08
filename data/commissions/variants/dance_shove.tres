@@ -32,3 +32,4 @@ success_line = "팔을 감싸 쥐고 수레를 돌렸대요. 제자들이 손뼉
 decline_line = "그래요. 마당 문을 걸어 두는 수밖에요."
 fail_line = "팔이 멀쩡해서 수레가 또 지나갔어요. 보수는 드릴 수 없어요."
 partial_line = "팔에 긋긴 하셨는데 다른 데도 건드리셨네요. 덤은 없고 보수도 깎을게요."
+excluded_flags = PackedStringArray("knot.dojo")

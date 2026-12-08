@@ -702,8 +702,12 @@ func _flag_sets(day: int = -1) -> Array:
 		var kept: Array = [String(step["done_flag"]), String(step["kept_flag"])]
 		all.append(base[5] + done)
 		all.append(base[6] + done)
-		all.append(base[5] + kept)
-		all.append(base[6] + kept)
+		# 한 갈래 묶음(결정 2535)은 done = kept라 {done, kept} 갈래가 {done}과 같다.
+		if kept[0] != kept[1]:
+			all.append(base[5] + kept)
+			all.append(base[6] + kept)
+		else:
+			kept = done
 		# S0의 문(NEW_FACES의 gate, 결정 2267)이 선 줄: 문은 묶음 바깥의 조건이라 그 묶음이 서는 날부터 더한다.
 		var door: Array = _step_door(step)
 		if not door.is_empty():
@@ -1477,6 +1481,10 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 					_expect(errs, c.requires_flags.has(gate), "[T409 ④] %d일차의 %s가 문 %s를 요구하지 않는다" % [n, _stem(c), gate])
 					if n < _step_start(c):
 						continue
+				# 사본(kept · failed)은 done 표시를 요구하므로 done_from_day 전에는 어느 손에도 서지 않는다(결정 2540).
+				var copy_step := _step_of(c)
+				if not copy_step.is_empty() and c.resource_path != String(copy_step["base"]) and n < int(copy_step["done_from_day"]):
+					continue
 				# 늦은 단(LATE_TIERS)은 끝 단에서 뺀다 — 그 단이 서기 전 날은 한 단 아래도 끝 단이다.
 				var last_tier := _tier_of(c.opponent, 999)
 				if Tables.LATE_TIERS.has(face):
