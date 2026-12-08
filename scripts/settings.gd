@@ -8,8 +8,17 @@ const Display := preload("res://scripts/display.gd")
 const SETTINGS_PATH := "user://bravi_settings.json"
 const SETTINGS_ENV := "BRAVI_SETTINGS_PATH"
 const VERSION := 1
+const SoundScript := preload("res://scripts/sound.gd")
 const DEFAULT_VOLUME := 100
 const VOLUME_STEP := 5
+## 음량 칸 넷(6046). 칸이 거는 버스: 음악은 환경음도 따른다.
+const CHANNELS: Array[StringName] = [&"master", &"music", &"sfx", &"voice"]
+const CHANNEL_BUSES := {
+	&"master": [&"Master"],
+	&"music": [&"Music", &"Ambience"],
+	&"sfx": [&"Sfx"],
+	&"voice": [&"Voice"],
+}
 
 ## 값이 바뀔 때마다. 지금 듣는 곳은 설정 화면뿐이다(S03·S04가 같은 길을 쓴다).
 signal changed(section: StringName, key: StringName)
@@ -17,7 +26,10 @@ signal changed(section: StringName, key: StringName)
 ## 설정 파일의 경로. 처음엔 빈 글이고, _ready가 빈 글일 때만 채운다(밖에서 넣은 값은 그대로, 결정 500).
 ## _ready 뒤에 빈 글이면 save()는 적지 않는다(쓰기 꺼짐: 러너와 찍기가 이렇게 끈다).
 var path := ""
-var volume := DEFAULT_VOLUME
+var master := DEFAULT_VOLUME
+var music := DEFAULT_VOLUME
+var sfx := DEFAULT_VOLUME
+var voice := DEFAULT_VOLUME
 var muted := false
 ## 넷의 부호(결정 518). 빈 글은 없음.
 var controls: Dictionary = Controls.default_codes()
@@ -74,7 +86,10 @@ static func normalize(raw: Dictionary) -> Dictionary:
 	var audio := {}
 	if raw.get("audio") is Dictionary:
 		audio = (raw["audio"] as Dictionary).duplicate(true)
-	audio["volume"] = _clean_volume(audio.get("volume"))
+	# 6047: 옛 volume은 옛 곡선의 값이라 읽지 않고 지운다.
+	audio.erase("volume")
+	for channel in CHANNELS:
+		audio[String(channel)] = _clean_volume(audio.get(String(channel)))
 	audio["muted"] = audio.get("muted") is bool and bool(audio["muted"])
 	out["audio"] = audio
 	out["controls"] = clean_controls(raw.get("controls"))["codes"]
@@ -157,7 +172,8 @@ static func _clean_volume(value: Variant) -> int:
 func _load() -> void:
 	var raw := SaveStore.read(path)
 	_data = normalize(raw)
-	volume = int((_data["audio"] as Dictionary)["volume"])
+	for channel in CHANNELS:
+		set(String(channel), int((_data["audio"] as Dictionary)[String(channel)]))
 	muted = bool((_data["audio"] as Dictionary)["muted"])
 	var cleaned := clean_controls(raw.get("controls"))
 	controls = {}
@@ -173,14 +189,21 @@ func _load() -> void:
 	_dirty = false
 
 
-func set_volume(value: int) -> void:
-	var clean := _clean_volume(value)
-	if clean == volume:
+func get_channel(channel: StringName) -> int:
+	return int(get(String(channel))) if CHANNELS.has(channel) else 0
+
+
+## 칸(master · music · sfx · voice)의 값. 5 단위로 맞춘다. 모르는 칸은 아무것도 안 한다.
+func set_channel(channel: StringName, value: int) -> void:
+	if not CHANNELS.has(channel):
 		return
-	volume = clean
+	var clean := _clean_volume(value)
+	if clean == get_channel(channel):
+		return
+	set(String(channel), clean)
 	_dirty = true
 	apply_audio()
-	changed.emit(&"audio", &"volume")
+	changed.emit(&"audio", channel)
 
 
 func set_muted(value: bool) -> void:
@@ -192,13 +215,22 @@ func set_muted(value: bool) -> void:
 	changed.emit(&"audio", &"muted")
 
 
-## Master 버스에 건다(결정 501). 곡선은 진폭 그대로(50 = -6 dB).
+## 진폭의 제곱 곡선(6046): 50 = -12 dB, 0 = -80 dB.
+static func curve_db(value: int) -> float:
+	return -80.0 if value <= 0 else linear_to_db(pow(value / 100.0, 2.0))
+
+
+## 칸마다 버스에 건다(결정 501 → 6046). 음소거는 Master에만.
 func apply_audio() -> void:
-	var bus := AudioServer.get_bus_index("Master")
-	if bus < 0:
-		return
-	AudioServer.set_bus_volume_db(bus, -80.0 if volume <= 0 else linear_to_db(volume / 100.0))
-	AudioServer.set_bus_mute(bus, muted)
+	SoundScript.ensure_buses()
+	for channel in CHANNELS:
+		for bus_name in CHANNEL_BUSES[channel]:
+			var bus := AudioServer.get_bus_index(bus_name)
+			if bus >= 0:
+				AudioServer.set_bus_volume_db(bus, curve_db(get_channel(channel)))
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus >= 0:
+		AudioServer.set_bus_mute(master_bus, muted)
 
 
 func apply_controls(changed: Array = Controls.ACTIONS) -> void:
@@ -370,7 +402,9 @@ func save() -> bool:
 		return false
 	var out := _data.duplicate(true)
 	var audio: Dictionary = out.get("audio", {})
-	audio["volume"] = volume
+	audio.erase("volume")
+	for channel in CHANNELS:
+		audio[String(channel)] = get_channel(channel)
 	audio["muted"] = muted
 	out["audio"] = audio
 	if _write_controls:
