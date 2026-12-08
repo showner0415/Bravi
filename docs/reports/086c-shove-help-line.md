@@ -15,7 +15,7 @@
 
 - 테스트 341(76 · 86 · 86 · 84 ALL PASS, C 조각 차이는 `fourteenth_opponent_tests`뿐) · smoke · counter 23 · storygold 42 · 100 · 상대 57 · 패턴 125 같음 · UI 152 중 `select-ugo`만 다름(`help` · `help-*` · 굴리엘모 장 같음) · `CHECK: OK`.
 - V1b `-Ui select-ugo -Shots`로 PNG 한 장을 남기고 새 sonnet이 눈 판정: 첫 판정 **불합격**(막는 법 칸이 4줄만 보이고 버릇 줄이 "…"로 잘림) → 고친 뒤 두 번째 **PASS**(말줄임 0 · 밀치기 → 빠지기 → 버릇 차례 · 겹침 0).
-- `-Full`: (메인이 C2 뒤에 적는다)
+- `-Full`(C2 `7aeffb8` 뒤, 메인 `check.ps1 -Turn story-086c -Full -Budget 450` — PARTIAL → OK): 테스트 350(빠른 341 + 통계 9) ALL PASS · 스모크 · 카운터 23 · storygold 42 · 100 · 상대 57 · 패턴 125 · UI 152 모두 바탕(C1)과 같음 — 087의 믿는 바탕
 - 확인 못 한 것: 손맛(줄을 읽고 교전에서 멈추는가 — 판 S-S (라) 덧) · 게임 창에서의 실제 입력 · 우고 2~5단 화면의 실제 모습(버릇 줄이 잘리는 줄 알고 둠 — 아래).
 
 ## 3. 설계 문서와 다르게 구현한 부분과 이유
