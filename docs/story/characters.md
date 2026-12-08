@@ -91,12 +91,12 @@
 - 장점이 곧 약점: 판을 읽는 눈. 사람을 정확히 보고 걸지만, 정을 주어도 판돈의 말로만 한다("그 녀석이 지면 내 돈도 날아가니까"). `data/commissions/variants/customs_dice.tres` 부분 한마디 "셈이 깔끔하지 않소". 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 꼬리의 `data/commissions/variants/throw_bet.tres`(받으면 평판이 깎인다) · `data/commissions/variants/bet_head.tres`, 이야기 `data/commissions/variants/bet_falls.tres`는 남기는 플래그가 없다. 아버지 칼 연계의 둘째 · 셋째 판(`data/commissions/chains/fathers_sword_2.tres` → `chain.fathers_sword.2`, `data/commissions/chains/fathers_sword_3.tres` → `chain.fathers_sword.3`)에서 바르톨로의 칼값에 건다. 정산이면 결과와 상관없이 서고, 거절하면 연계가 거기서 닫힌다. 되풀이 판 `data/commissions/variants/bet_hand.tres`(우고 — 지금은 연습 화면에만, 꼬리는 096)는 남기는 플래그가 없어 거절은 다음 판을 가르지 않는다. 한 번뿐인 판 `data/commissions/variants/customs_dice.tres`(72일차 — 순례철 성문 밖 판의 주사위 자루, 플래그 없음). 〔판〕
-  - S1 막간: 갈림은 `knot.fathers_sword`(와 094가 sister_sword에 더할 해냄 플래그). 매듭이 있으면 꼬리의 져 주기 판이 "바르톨로 쪽으로 걸었소"에서 "그 녀석 칼이 안 뽑힌다에 걸었소"로 바뀐다. 없으면(거절 · 연계를 못 끝냄) S0 판 그대로다. 〔노트만 → 096〕
+  - S1 막간: 갈림은 `knot.fathers_sword` · `sister_sword_kept`. 꼬리의 져 주기 판이 "바르톨로 쪽으로 걸었소"에서, 해냄(`data/commissions/variants/throw_bet_s1_kept.tres`)이면 "판이 또 떨군다에 몰렸을 때 그 녀석이 칼을 끝까지 쥐고 이긴다에 걸었소", 못 해냄(`data/commissions/variants/throw_bet_s1_failed.tres`)이면 "또 그 녀석이 이긴다에 걸었소"로 바뀐다(내기가 바르톨로의 승리를 품어 져 주기의 채점과 맞는다). 37일차부터. 거절 · 못 만난 손은 S0 판 그대로다. 〔판〕
   - S2 2막: (방향) 칙령으로 광장 노름판이 먼저 마른다. 루도비코의 끝을 보는 판에 붙는 판돈을 보고 그가 처음으로 걸기를 거절한다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 배당판을 쥐고 판관의 칼이 떨어지되 꺾이지 않는다에 건다 — 정확히 읽은 마지막 판. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 노름판을 접고 바르톨로 남매의 빚 장부를 셈해 주는 사람으로 가게에 들른다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 노름꾼이 남의 집 칼값을 마련하려 판을 짠다 — `data/commissions/chains/fathers_sword_2.tres`. 복선은 `data/commissions/variants/throw_bet.tres`(첫 판부터 바르톨로 쪽에 크게 걸었다). 〔판〕
-- 나오는 판: `data/commissions/variants/throw_bet.tres` · `data/commissions/variants/bet_head.tres` · `data/commissions/variants/bet_falls.tres` · `data/commissions/chains/fathers_sword_2.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/bet_hand.tres` · `data/commissions/variants/customs_dice.tres`
+- 나오는 판: `data/commissions/variants/throw_bet.tres` · `data/commissions/variants/bet_head.tres` · `data/commissions/variants/bet_falls.tres` · `data/commissions/chains/fathers_sword_2.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/bet_hand.tres` · `data/commissions/variants/customs_dice.tres` · `data/commissions/variants/throw_bet_s1_kept.tres` · `data/commissions/variants/throw_bet_s1_failed.tres`
 
 ## bruno
 - 이름: 브루노 — 상대 「브루노」(opponent_02) · 되풀이 상대 · 퇴역병 · ④에서 의뢰인
@@ -178,12 +178,12 @@
 - 장점이 곧 약점: 솔직한 셈. "이자를 좀 세게 받긴 했지"를 숨기지 않아 거래가 깨끗하고, 같은 솔직함이 망신까지 값으로 매겨 늙은 사범의 머리를 노리게 한다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 꼬리의 `data/commissions/variants/first_blood_usurer.tres`(로렌초 — 받으면 평판이 깎인다) · `data/commissions/variants/usurer_hand.tres`(베아트리체). 대련(`sparred_master`) 뒤의 `data/commissions/variants/dun_master.tres`를 맡으면 `dunned_master`가 서고 1장 사범의 갈래 글이 "빚쟁이 편"으로 바뀐다. 거절하면 그 플래그가 없어 1장 글은 "대련 상대"로 남는다. 도장 연계 셋째 판 `data/commissions/chains/dojo_3.tres`(`chain.dojo.2` 뒤 → `chain.dojo.3`). 꼬리 판의 거절은 남는 플래그가 없다. 되풀이 판 `data/commissions/variants/usurer_exam.tres`(마르치아 — 지금은 연습 화면에만, 꼬리는 096). 남기는 플래그가 없어 거절은 다음 판을 가르지 않는다. 〔판〕
-  - S1 막간: 갈림은 `knot.dojo` · `dunned_master`. 매듭이 있으면 공개 시합으로 빚을 덮은 셈을 기억하고 사연이 "판값으로 갚는 길"을 먼저 꺼낸다. `dunned_master`만 있으면 "도장은 내 것이 될 뻔했소"의 냉정함이 남는다. 둘 다 없는 손(dun_master를 거절하거나 대련이 없어 못 만났고, 도장 연계도 닫힘)에서는 사연이 사범을 꺼내지 않고 "사기꾼 소리"의 셈만 남는다 — 꼬리 두 판의 S0 사본이 그대로 돈다. 거절 = 플래그 없음, S0 그대로. 〔노트만 → 096〕
+  - S1 막간: 갈림은 `knot.dojo` 하나(한 갈래). 매듭이 있으면 공개 시합으로 빚을 덮은 셈을 기억하고, 꼬리의 `data/commissions/variants/usurer_hand_s1_done.tres`(베아트리체, 32일차부터)가 "판값으로 갚는 길"을 먼저 꺼내 구경 값을 세에서 빼 준다. `dunned_master`만 있는 손과 둘 다 없는 손(dun_master를 거절하거나 대련이 없어 못 만났고, 도장 연계도 닫힘)은 S0이 그대로 돈다 — S0의 "냉정한 셈"이 그 손에도 어긋나지 않는다(셋째 사본은 한 줄에 사본 둘까지의 꼴을 넘는다). 거절 = 플래그 없음, S0 그대로. 〔판〕
   - S2 2막: (방향) 칙령이 결투를 막으면 구경 값으로 빚을 갚는 길도 막힌다. 그가 칼 없는 판(대련)의 구경 값을 셈하는 쪽에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 판관의 판에는 내기도 이자도 걸지 않는다 — 셈이 닿지 않는 판을 처음 인정한다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 이자를 낮춘 장부를 보이며 "돈이 급하면 언제든 오시오"를 다른 뜻으로 말한다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 도장을 빼앗으려던 대금업자가 건물 대신 광장의 공개 시합으로 빚을 덮자고 한다 — `data/commissions/chains/dojo_3.tres`. 복선은 `data/commissions/chains/dojo_2.tres` "비토리오는 대리끼리 칼로 정하래요"(그는 다툼을 판으로 셈하는 사람이다). 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_usurer.tres` · `data/commissions/variants/usurer_hand.tres` · `data/commissions/variants/dun_master.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/usurer_exam.tres`
+- 나오는 판: `data/commissions/variants/first_blood_usurer.tres` · `data/commissions/variants/usurer_hand.tres` · `data/commissions/variants/dun_master.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/usurer_exam.tres` · `data/commissions/variants/usurer_hand_s1_done.tres`
 
 ## lorenzo
 - 이름: 로렌초 — 상대 「로렌초」(opponent_03) · 되풀이 상대(빌려 쓰이는 칼) · ⑥에서 의뢰인
