@@ -1,5 +1,5 @@
 extends RefCounted
-## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047). T6131 · T6132(A05 C1, 6133 · 6134). T6130 · T6133 · T6134(A05 C2, 6132 · 6135). T6170~T6172(A07 C2, 6201~6208).
+## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047). T6131 · T6132(A05 C1, 6133 · 6134). T6130 · T6133 · T6134(A05 C2, 6132 · 6135). T6170~T6173(A07 C2, 6201~6209).
 ## 헤드리스는 소리를 들을 수 없다: Sound.record의 history와 재생기 상태를 읽고, 파일은 stream_overrides의 무음 흉내로 건다.
 ## Sound는 새 인스턴스를 만들어 쓴다(자동 로드와 따로). overrides_only로 진짜 파일이 들어와도 "파일 없음"이 같다.
 
@@ -70,6 +70,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6170", "name": "장면 안의 곡 바꾸기 · 의뢰의 곡 칸 읽기(6201 · 6205 · 6206)", "fn": t6170_set_music},
 		{"id": "T6171", "name": "결투의 곡 때: 맞붙음 · 끝 · 다시 하기(6202~6204 · 6208)", "fn": t6171_duel_music_timing},
 		{"id": "T6172", "name": "맞붙음과 읽기의 시간(봇 14판, 6202 · 6203)", "fn": t6172_engage_time},
+		{"id": "T6173", "name": "의뢰의 곡 칸: 예외 열여섯 · 나머지 빈 칸 · 곡 파일(6201 · 6209)", "fn": t6173_commission_music_slots},
 	]
 
 
@@ -1340,6 +1341,57 @@ func t6172_engage_time() -> String:
 	print("  INFO T6172 %d판의 맞붙은 시각 평균 %.2f초 · 첫 예비 동작까지의 최소 간격 %.2f초" % [engage_n, engage_sum / maxf(float(engage_n), 1.0), gap_min])
 	_free_made()
 	_reset_ducks()
+	return _result(errs)
+
+
+func t6173_commission_music_slots() -> String:
+	var errs: Array[String] = []
+	# 6209: 경로는 완전한 글자 그대로(표 검사가 잇기를 막는다).
+	var grave: Array[String] = [
+		"res://data/commissions/story/sheath_adele.tres",
+		"res://data/commissions/story/hearing_anselmo.tres",
+		"res://data/commissions/story/scar_nino.tres",
+		"res://data/commissions/story/edict_anselmo.tres",
+		"res://data/commissions/variants/sister_sword.tres",
+	]
+	var sly: Array[String] = [
+		"res://data/commissions/throw_match.tres",
+		"res://data/commissions/variants/throw_bet.tres",
+		"res://data/commissions/variants/after_baker.tres",
+		"res://data/commissions/variants/throw_match_s1_kept.tres",
+		"res://data/commissions/variants/throw_match_s1_failed.tres",
+		"res://data/commissions/variants/clara_mask.tres",
+		"res://data/commissions/variants/clara_mask_s1_kept.tres",
+		"res://data/commissions/variants/clara_mask_s1_failed.tres",
+		"res://data/commissions/chains/carnival_1.tres",
+		"res://data/commissions/chains/carnival_2.tres",
+		"res://data/commissions/chains/carnival_3.tres",
+	]
+	var all := CommissionLibrary.load_tree("res://data/commissions")
+	var seen: Array[String] = []
+	var blank := 0
+	for c in all:
+		var path := c.resource_path
+		seen.append(path)
+		var music: StringName = c.duel_music
+		_expect(errs, music == &"" or SoundKeys.DUEL_MUSIC_CHOICES.has(music), "[%s] duel_music %s가 목록 밖(평소 곡은 빈 칸)" % [path, music])
+		var want: StringName = &""
+		if grave.has(path):
+			want = &"mus_duel_grave"
+		elif sly.has(path):
+			want = &"mus_duel_sly"
+		else:
+			blank += 1
+		_expect(errs, music == want, "[%s] duel_music %s (기대 %s)" % [path, music, want])
+	for path in grave + sly:
+		_expect(errs, seen.has(path), "목록의 %s가 의뢰 폴더에 없음" % path)
+	var serafina := load("res://data/commissions/story/ledger_serafina.tres") as Commission
+	_expect(errs, serafina != null and serafina.duel_music == &"", "ledger_serafina의 duel_music이 빈 칸이 아님")
+	var cues: Array[StringName] = [SoundKeys.DUEL_FRAME_MUSIC, SoundKeys.DUEL_MUSIC_DEFAULT]
+	cues.append_array(SoundKeys.DUEL_MUSIC_CHOICES)
+	for cue in cues:
+		_expect(errs, ResourceLoader.exists(SoundKeys.music_path(cue, "ogg")), "곡 파일 없음: %s" % SoundKeys.music_path(cue, "ogg"))
+	print("  INFO T6173 B %d · D %d · 빈 칸 %d" % [grave.size(), sly.size(), blank])
 	return _result(errs)
 
 

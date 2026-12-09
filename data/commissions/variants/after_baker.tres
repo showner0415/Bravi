@@ -17,6 +17,7 @@ dialogue = "지난번 광장에서 당신이 빵장수 편으로 제 앞에 섰�
 제 칼은 휘두르는 척을 섞어요. 척하는 쪽을 막고 있다가 진짜에 맞으면 속은 걸로 보이잖아요? 가만히 서서 맞거나 금방 쓰러지면 다들 눈치채요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+duel_music = &"mus_duel_sly"
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_throw")])
 base_reward = 55
