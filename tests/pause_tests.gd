@@ -13,6 +13,7 @@ const SettingsScript := preload("res://scripts/settings.gd")
 const Store := preload("res://scripts/save_store.gd")
 
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
+const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TEST_SAVE := "user://bravi_test_save_S02.json"
 const TEST_SETTINGS := "user://bravi_test_settings_S02.json"
 ## 결투 씬의 HUD 판이 없는 곳(T24가 왼쪽 클릭을 보낸 자리와 같다). 대기 중의 좌클릭은 여기로 보낸다.
@@ -34,6 +35,7 @@ func list(tree: SceneTree) -> Array:
 	_d.set("_tree", tree)
 	return [
 		{"id": "T98", "name": "멈춤: 판의 시간·상대가 같이 멈추고, '계속'의 클릭은 공격이 되지 않고, 막기는 쥔 상태에 맞춘다", "fn": t98_pause},
+		{"id": "T504", "name": "멈춤 · 멈칫과 의심의 시계: 져 주기 판에서 멈춘 동안 · 멈칫 동안 코어 시각과 의심 게이지가 그대로, advance로만 걸은 판과 끝의 충족도가 같다", "fn": t504_suspicion_clock},
 		{"id": "T99", "name": "나가기와 끄기: 돌아올 날의 글, 창 닫기의 확인, 처음 화면의 게임 종료, 잠깐", "fn": t99_quit},
 	]
 
@@ -151,6 +153,17 @@ func _spawn_practice() -> Node:
 	return duel
 
 
+## 져 주기 의뢰(throw_match)의 결투 씬(시드 1, 마우스 조준 끔). 끝에 놓는다.
+func _spawn_throw() -> Node:
+	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("commission", load(THROW_PATH))
+	duel.set("mouse_aim_enabled", false)
+	duel.set("rng_seed", 1)
+	_tree.root.add_child(duel)
+	_made.append(duel)
+	return duel
+
+
 ## 결투 단계의 하루를 가진 하루 결투. [씬, DayState].
 func _spawn_day_duel() -> Array:
 	var day := DayState.new(_d._rules(70, 60, 20, 250), _d._three_fixed())
@@ -200,6 +213,79 @@ func _label_with_text(root: Node, text: String) -> bool:
 		if (label as Label).text == text:
 			return true
 	return false
+
+
+# ================================================================ T504 (계획 R06 결정 2221)
+
+func _suspicion_of(core: DuelCore) -> Array:
+	var meter: Dictionary = (core.conditions[0] as ThrowUndetectedCondition).live_meter(core.record)
+	return [meter["value"], meter["pending"]]
+
+
+func t504_suspicion_clock() -> String:
+	var errs: Array[String] = []
+	var dt := 1.0 / 60.0
+	# ① 교전에서 멈춘 동안 10초 어치의 걸음을 흘려도 시각 · 게이지가 그대로다(idle_period 6초를 넘는 길이).
+	var duel := _spawn_throw()
+	var core: DuelCore = duel.get("core")
+	core.step(1)
+	for i in 60:
+		duel.call("_physics_process", dt)
+	_expect(errs, core.distance == DuelTypes.Distance.ENGAGE and not core.ended, "[①] 교전에서 시작하지 않았다")
+	_expect(errs, bool(duel.call("pause", &"esc")), "[①] 멈춰지지 않았다")
+	var time_before := core.time
+	var meter_before := _suspicion_of(core)
+	for i in 600:
+		duel.call("_physics_process", dt)
+	_expect(errs, core.time == time_before, "[①] 멈춘 동안 코어 시각이 흘렀다 (%.3f → %.3f)" % [time_before, core.time])
+	_expect(errs, _suspicion_of(core) == meter_before, "[①] 멈춘 동안 의심이 움직였다 %s → %s" % [str(meter_before), str(_suspicion_of(core))])
+	# ② 멈칫이 선 tick들 동안 그대로다. 맞는 판에서 처음 선 멈칫을 쓰고, 안 서면 손으로 세운다.
+	var hit_duel := _spawn_throw()
+	var hit_core: DuelCore = hit_duel.get("core")
+	hit_core.step(1)
+	var stopped := false
+	for i in 4000:
+		hit_duel.call("_physics_process", dt)
+		if int(hit_duel.get("_stop_ticks_left")) > 0 or hit_core.ended:
+			stopped = int(hit_duel.get("_stop_ticks_left")) > 0
+			break
+	if not stopped:
+		print("  INFO T504 [②] 맞아서 선 멈칫이 없어 손으로 30tick을 세움")
+		hit_duel.set("_stop_ticks_left", 30)
+	var stop_left: int = hit_duel.get("_stop_ticks_left")
+	var stop_time := hit_core.time
+	var stop_meter := _suspicion_of(hit_core)
+	for i in stop_left:
+		hit_duel.call("_physics_process", dt)
+		_expect(errs, hit_core.time == stop_time and _suspicion_of(hit_core) == stop_meter, "[②] 멈칫 중 시각 · 의심이 움직였다")
+	_expect(errs, int(hit_duel.get("_stop_ticks_left")) == 0, "[②] 멈칫이 다 지나지 않았다")
+	# ③ 멈춤 · 멈칫을 낀 엔진의 걸음과 advance로만 걸은 판은 같은 시각에서 끝의 충족도가 같다.
+	var target := 20.0
+	var engine := _spawn_throw()
+	var engine_core: DuelCore = engine.get("core")
+	engine_core.step(1)
+	while not engine_core.ended and engine_core.time < 1.0:
+		engine.call("_physics_process", dt)
+	if not engine_core.ended:
+		engine.call("pause", &"esc")
+		for i in 120:
+			engine.call("_physics_process", dt)
+		engine.call("resume")
+		_finish_hold(engine)
+		engine.set("_stop_ticks_left", 30)
+	while not engine_core.ended and engine_core.time < target:
+		engine.call("_physics_process", dt)
+	var plain := _spawn_throw()
+	var plain_core: DuelCore = plain.get("core")
+	plain_core.step(1)
+	while not plain_core.ended and plain_core.time < target:
+		plain.call("advance", dt)
+	var cond := engine_core.conditions[0] as ThrowUndetectedCondition
+	_expect(errs, cond.evaluate(engine_core.record) == cond.evaluate(plain_core.record),
+		"[③] 끝의 충족도 %d (advance만 걸은 판 %d)" % [cond.evaluate(engine_core.record), cond.evaluate(plain_core.record)])
+	_expect(errs, _suspicion_of(engine_core) == _suspicion_of(plain_core) and engine_core.record.events.size() == plain_core.record.events.size(),
+		"[③] 의심 %s · 사건 %d (advance만 걸은 판 %s · %d)" % [str(_suspicion_of(engine_core)), engine_core.record.events.size(), str(_suspicion_of(plain_core)), plain_core.record.events.size()])
+	return _result(errs)
 
 
 # ================================================================ T98

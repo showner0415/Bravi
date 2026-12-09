@@ -1002,7 +1002,7 @@ func _tally_throw(record: DuelRecord) -> void:
 				points = int(line.get_slice("의심 +", 1))
 			if line.begins_with(DT.SITUATION_NAMES[0]):
 				cats[0] = 1
-			elif line.begins_with(DT.SITUATION_NAMES[1]):
+			elif line.begins_with(ThrowUndetectedCondition.TAKEN_LABELS[1]):
 				cats[1] = 1
 			elif line.begins_with("공격 없이"):
 				cats[2] = 1

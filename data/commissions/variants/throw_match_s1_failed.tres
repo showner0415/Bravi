@@ -9,6 +9,19 @@
 
 [sub_resource type="Resource" id="condition_throw"]
 script = ExtResource("3_throw")
+unguarded_suspicion = 20
+wrong_guard_suspicion = 5
+in_attack_suspicion = 0
+idle_period = 6.0
+idle_suspicion = 15
+far_allowance = 8.0
+far_suspicion_per_second = 5.0
+min_duration = 30.0
+early_loss_suspicion = 30
+min_blocks = 4
+few_blocks_suspicion = 20
+min_touches = 2
+few_touches_suspicion = 15
 
 [resource]
 script = ExtResource("1_commission")

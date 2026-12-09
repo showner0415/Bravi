@@ -817,7 +817,8 @@ func _describe(ev: Dictionary) -> String:
 						else "패리" if ev["result"] == DT.StrikeResult.PARRIED else "막음",
 					" (다음은 열린다)" if OpponentView._limit_reached(ev) else ""]
 			if ev.get("bitten", false):
-				return "%s — 속아서 틈이 없다" % ("패리" if ev["result"] == DT.StrikeResult.PARRIED else "막음")
+				return "%s — 속아서 틈이 없다" % ("헛침" if ev["result"] == DT.StrikeResult.WHIFF \
+						else "패리" if ev["result"] == DT.StrikeResult.PARRIED else "막음")
 			match ev["result"]:
 				DT.StrikeResult.BLOCKED:
 					if ev["braced"]:

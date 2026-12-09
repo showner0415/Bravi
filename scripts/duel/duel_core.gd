@@ -519,7 +519,7 @@ func _resolve_strike() -> void:
 				situation = Sit.UNGUARDED
 		if player_posture > 0:
 			# 밀착에서 맞으면 더 많이 깎인다(상대 데이터의 값). 0 아래로는 내려가지 않는다.
-			var loss := 1
+			var loss := maxi(opponent_data.engage_hit_posture_loss, 1)
 			if distance == Dist.CLOSE:
 				loss = maxi(opponent_data.close_hit_posture_loss, 1)
 			posture_loss = mini(loss, player_posture)
