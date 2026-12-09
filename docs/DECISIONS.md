@@ -4246,3 +4246,25 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 실행 줄 ④(걷기, V1 ①): RESULT OK 300. 096b 바탕과 다른 줄은 `walkfoe`의 1-98 · 1-end 창뿐(15-34 · 35-54 · 55-74 · band · walkchain · walkknot 다름 0). always 1-98: 12 4 → 9 · 13 4 → 10 · 14 3 → 6 · 01 57 → 52 · 03 41 → 35 · 07 34 → 31(half · halfb도 같은 꼴). half 1-end: 03 35 → 34 · 13 4 → 5.
 - 실행 줄 ⑤(골든, V1 ②③): 넷 모두 처음 다른 날 79, `-MinDay 79` OK. 바뀐 줄 story_walk_100 37 · tale_walk_100 60 · tale_walk_100_nostory 60 · story_walk_500 723. 새 이름 줄 수: story_walk_100 draper_gown 6 · usurer_exam 6 · bet_hand 3, tale 둘 6 · 6 · 7, story_walk_500 120 · 121 · 60. 사본 넷(`*_pre_*` · `throw_match_s1_late`)은 골든 손(늘 해냄)에 서지 않아 0줄. 일곱 밖 이름 0.
 - 실행 줄 ⑥(확인 ②): `check.ps1 -Steps storygold500` → `CHECK: OK`(트리 `b4bb121` = C1 `e957732`의 트리, 빠른 층 A 40 · B 73 · C 77 · D 82 ALL PASS, storygold 42 · 100 · 500 OK, UI 71 SAME — 연습 목록 장도 다름 0). PARTIAL 둘 뒤 캐시로 이어 감. 확인 못 한 것: 손맛(판 S-L-1), 창 확인 없음.
+
+
+## 계획 096c2 — 되풀이 입체화 ㄷ 둘째(놀라움 이야기 둘 — 에밀리오 `draper_belt` 87일차 · 오르솔라 `dance_hall` 90일차) (2026-12-09)
+
+원본 `docs/plans/096c2-surprise-tales.md` v1(설계 결정 절이 원문, 아래는 요약 — 모두 **메인이 대신 고름 · 임시**). 번호 2568~2578, 새 테스트 ID 0 · 새 테스트 파일 0 · `scripts/` 0줄 · 상대 파일 0줄. 검토: design 1회 APPROVE(비차단 — `dance_hall` 무대 안뜰 ↔ 사연 마루 → 사연 첫 문단을 "제 무도회장 안뜰을 내드렸어요"로 받음), tech 1회 APPROVE(비차단 — V1 ③ 멈춤 조건을 `EARLY` · 새 이름 밖 둘로 → 받음). 라운드 1, 최종 APPROVE/APPROVE.
+
+- 2568. 폭: 의뢰 둘(`variants/`) · 이야기 둘(`data/tales/`) · 머리 날 파일 둘 · 일정의 칸 둘 · ext 넷 · `tales` 둘 · 노트 넷(에밀리오 · 오르솔라 · 바르톨로 · 아고스티노) · 표 · 명단 · T490 줄 · 골든 넷. 결과 표시 · `sets_flags` · `excluded_flags` · 짝 없음, 문 하나뿐.
+- 2569. 문의 꼴 — `knot.fathers_sword`(에밀리오) · `knot.dojo`(오르솔라)로 하고 `_gate_errors`는 넓히지 않는다. 까닭: 규칙 문서가 이미 막간 판의 문을 `knot.<연계>` 하나로 정했고 지금의 모든 문이 그 꼴이며, `knot.fathers_sword`는 sister_sword의 결과와 상관없이 서서 노트의 "결과는 묻지 않는다"가 참이고 테스트 함수 0줄. 잃는 손은 칼을 되찾았으나 끝 판을 거절했거나 못 만난 손(그 손은 어차피 `throw_match_s1_late`를 받는 매듭 없는 손). 버린 길: `chain.<c>.<n>` 꼴을 `_gate_errors`에 더함.
+- 2570. `draper_belt`: 87일차(`tail_b3`), 지정 부위 몸통 · 유효타만 × 01 바르톨로 · 광장, 값 · 자세 칸은 `draper_apron` 그대로. 아버지 칼을 찾아 들뜬 바르톨로의 결투장에 칼띠 감을 외상으로 대 주는 놀라움(판의 결과와 상관없이).
+- 2571. `dance_hall`: 90일차(`tail_b6`), 대련 × 05 아고스티노 · 안뜰, 조건 · 자세 칸(3 · 3)은 `spar`의 것, 값 칸(35 · 20)은 `dance_shove_s1_done`의 것(`PAIRED` 한 줄). 05의 손 · 다리 열쇠는 무릎 앓는 늙은 사범과 어긋나 대련으로 고름.
+- 2572. 날의 까닭: 86일차부터(반반 손의 5장 · 엔딩 85 이하를 피함), 87 · 90만 됨, 92~98 금지(T420 ③), `late_base` 든 꼬리 금지. T406 ③ ④ · T409 ⑥ · T429 앞 셋의 사람 모두 통과.
+- 2573. 자리: 새 `day_87`(= `draper_belt` + `tail_b3` − `first_blood`) · `day_90`(= `dance_hall` + `tail_b6` − 오르솔라 판 둘), ext `103_draper_belt` · `104_dance_hall`, 일정 ext 넷 · `load_steps` 177 → 181, `days` 87 · 90칸과 `tales` 끝 둘만 바뀜.
+- 2574. 글: 사연 `draper_belt`(하오체) · `dance_hall`(해요체), 버릇 귀띔은 첫 문단 끝 문장(01 "막히면" · 05 "꾸짖"), 아라비아 숫자 · 조건 이름 없음, 8단 높이 말하지 않음. 놀라움(외상 · 마루)은 해냄 · 못 해냄 모든 갈래에 선다.
+- 2575. 인물 노트(C1a의 첫 걸음): 에밀리오 · 오르솔라 놀라움 〔노트만〕 → 〔판〕, 오르솔라 장점이 곧 약점 〔비침〕 → 〔판〕, 바르톨로 S1 끝 · 아고스티노 나오는 판에 경로.
+- 2576. 표 · 테스트(함수 0줄): T410 `GATED_ONE_OFFS` 둘 더(셋), T404 `PAIRED` `dance_hall` ↔ `spar`, T490 줄 넷(`ROW_COUNT` 42 → 46), 명단(`PORTRAITS` · `ASSIGNED` · `fifth_opponent_tests` · `second_opponent_tests`). T490 이름 칸 "열일곱"은 이미 어긋나 있어 범위 밖(BACKLOG 096c2-1).
+- 2577. 골든 · 걷기: 넷 다시 씀, `golden_day_diff -MinDay 87` 견줌과 새 이름 ⊆ 둘, 처음 다른 날 87 기대. 걷기는 `walkfoe` 1-98 · 1-end만 다를 수 있다고 봄.
+- 2578. 겹침 · 확인 · 문서: 공용 파일은 `day_schedule.tres` · `day_87` · `day_90`(HANDOFF 알림 줄). 확인은 `check.ps1 -Steps storygold500`, verifier는 V1(걷기 · 골든)만, playtester 0 · 봇 단계 0, `-Full` 없음(096e 뒤). 096e가 05에 늦은 단을 더하면 `dance_hall`의 손맛이 바뀐다(096e의 볼 거리).
+- 실행 줄 ①(C1b 뒤, 트리 `e161d06`): `check.ps1 -Steps storygold500` → 빠른 층 272 PASS(A 40 · B 73 · C 77 · D 82), storygold OK, UI 71 OK, 떨어진 것은 `storygold100` · `storygold500`(87째 줄 — 골든 쓰기 전, 기대대로)뿐.
+- 실행 줄 ②(글, 계획과 다르게): 사연 길이 `draper_belt` 213(117 / 95) · `dance_hall` 211(103 / 107), 한마디 모두 45자 이하. `dance_hall` 사연은 "제 무도회장 안뜰을 내드렸어요"(무대 안뜰 — design 비차단). 두 의뢰에 흥정 한마디 둘(`haggle_agree_line` · `haggle_refuse_line` — 2574의 열을 옮김, 원본 판에는 없음). `dance_hall` 값 칸은 `dance_shove_s1_done`의 것(35 · 20), 조건 · 자세 칸만 `spar`의 것. `sets_flags` · `success_flags` 0.
+- 실행 줄 ③(걷기, V1 ①): `always,half,halfb` RESULT OK 300. 096c 바탕과 다른 줄은 `walkfoe` 1-98의 01 · 05뿐 — always 01 52 → 53 · 05 23 → 22, half 01 50 → 51 · 05 21 → 20, halfb 01 49 → 50 · 05 21 → 20. 1-end · 15-34 · 35-54 · 55-74 · band · walkchain · walkknot 다름 0(계획은 1-end도 다를 수 있다고 했으나 0).
+- 실행 줄 ④(골든, V1 ② ③): 넷 다시 씀 RESULT OK. `golden_day_diff -MinDay 87` OK — story_walk_100 처음 87 · 바뀐 키 16, tale_walk_100 87 · 18, tale_walk_100_nostory 87 · 18, story_walk_500 87 · 416, 다른 골든 0. 새 이름 = `draper_belt` · `dance_hall`뿐(줄 수 story_100 2 · 2, tale 둘 16 · 13, story_500 2 · 2). `golden_day_diff.ps1`은 폴더 경로를 받는다.
+- 실행 줄 ⑤(확인 ②, 트리 `dbbf9e9`): `check.ps1 -Steps storygold500` → `CHECK: OK`(PARTIAL 두 번 뒤 캐시로 이어 감) — storygold · storygold100 · storygold500 OK, UI 71 OK. `INFO T424`: emilio 9/4 단계 2/3, orsola 7/4 단계 2/3, bartolo 7/4, agostino 11/4. 확인 못 한 것: 손맛(87 · 90일차 판을 사용자가), playtester 0(새 화면 0), W3(못 해냄 · 다친 손의 5장 · 엔딩 날 — 096e 뒤 `-Full`).
