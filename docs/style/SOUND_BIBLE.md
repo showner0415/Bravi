@@ -39,6 +39,10 @@
 | ★E2 받아냄 | C — 류트의 배음 | 2026-12-09 | 같은 도구 · 1.0초 · 영향 0.5 · MP3 44.1 kHz 192 | 4.3절 6(결투에서 류트의 음은 "받아낸 순간"의 것), E2 열쇠 넷의 글자 C, 높이는 으뜸음 D(4.4) | 1차 판 "E2: C" |
 | ★U1 종이 · 깃펜 | A — 양피지 톡 · 펼침 · 깃펜 서명 | 2026-12-09 | 같은 도구 · 0.5초(`counter_accept` 1.0초) · 영향 0.5 · MP3 44.1 kHz 192 | U1 열쇠의 글자 A(10.3절), UI 크기 7.2절 −18 · −20 그대로 | 1차 판 "U1: A" |
 | ★M1 · ★M3 · ★E3 · ★V1 | 1차 모두 떨어짐 → 2차 후보(11.7절) | 2026-12-09 | — | — | M1 "A는 너무 희망차고 C는 너무 무거움, B는 너무 밝음 — 긴장감이 생기지만 약간 가벼운 느낌" · E3 "그나마 B에 가까움"(덜 또렷함 · 숨소리가 어색함 · 너무 큼 · 거슬림) · M3 "E3가 다 별로라 판단하기 힘듦" · V1 음절이 들쭉날쭉, 웅얼거림 자체를 바꿈 |
+| ★M1 메인 테마 | E — 절제한 갈리아르드(D단조 · 약 100 BPM · 세 박, 류트 + 테너 비올의 낮은 선) | 2026-12-09 | Eleven Music `music_v2_5` · 100초 · 악기만 · MP3 44.1 kHz 192 | 4.4절 으뜸음 D · 단조, 4.1절 앙상블(류트 하나 + 비올 하나), `mus_title`과 `mus_counter`가 같은 곡(M2 축을 닫음, 6168). D의 자리는 사용자 답을 기다림(6170) | 2차 판 "M1: E — D는 전투에서, E는 카운터에서 쓰면 좋을거 같음" |
+| ★M3 결투의 짜임 | C — 낮은 류트의 고르지 않은 홑음 + 부드러운 비올 드론(평소의 `mus_duel`). B(비올 드론) · D(비올의 끊긴 구절)는 예외 결투의 곡 | 2026-12-09 | 같은 도구 · 150초 | 4.3절 3 · 6(결투 바탕에 류트가 듦), 결투 곡은 판마다 고를 수 있음(C 기본 · B · D 예외 — 고르는 칸과 거는 코드는 다음 계획, 6169) | 2차 판 "M3: C — 일반적인 상황에선 C, B · D도 쓰일 수 있는 예외적인 전투를 만들면 좋겠음(새 상황을 만들기보다 의뢰 같은 데서 이런 상황에 들어가면 좋겠다 하는 부분을 찾고, 없으면 새로)" |
+| ★E3 신호 | E — 옷자락(모직 소매 · 망토), 밀치기는 구두 끌기 | 2026-12-09 | Sound Effects `eleven_text_to_sound_v3` · 0.5 / 1.0 / 0.7초 · 영향 0.5 · MP3 44.1 kHz 192 | H1의 음색은 천(+ 가죽 · 밑창) — 결투 음악의 류트 · 비올에 없는 음색(4.3절 3), E3 열쇠 다섯의 글자 E(10.3절, 6171) | 2차 판 "E3: E" |
+| ★V1 웅얼거림 | E — 깃펜 긁음 한 획(U1-A 서명과 같은 재질) | 2026-12-09 | 같은 도구 · 0.5초 · 같은 설명문으로 넷 | 8.1절 만드는 길(사람 목소리 대신 깃펜, 6172) | 2차 판 "V1: E" |
 
 ## 3. 참고와 금지
 
@@ -69,8 +73,8 @@
 | 큐 | 장면(자리) | 꼴 | 길이 어림 | 축 | 메모 |
 |---|---|---|---|---|---|
 | `mus_title` 메인 테마 | 처음 화면(`title.tscn` — 가게를 연다 · 이어서 · 연습 · 도움말 · 설정) | 반복 | 80~120초 | M1 | 모든 큐의 조성 · 템포 띠 · 앙상블 크기를 정한다 |
-| `mus_counter` 영업 | 카운터(개점 · 사연 · 접수 · 흥정, `counter.tscn`)와 의뢰 고르기(`commission_select.tscn`) | 반복 | 120~180초 | M2 | 글 읽기와 웅얼거림 밑에 깔린다. 가락이 주의를 끌지 않는다 |
-| `mus_duel` 결투 | 결투(`duel.tscn`, 연습의 결투 포함) | 반복 또는 없음 | 150초 이상 | M3 | 4.3절의 규칙. "없음"(환경음만)도 후보다 |
+| `mus_counter` 영업 | 카운터(개점 · 사연 · 접수 · 흥정, `counter.tscn`)와 의뢰 고르기(`commission_select.tscn`) | 반복 | 120~180초 | M1(M2 닫음) | 글 읽기와 웅얼거림 밑에 깔린다. 가락이 주의를 끌지 않는다. → M1-E를 같이 쓴다(6168) |
+| `mus_duel` 결투 | 결투(`duel.tscn`, 연습의 결투 포함) | 반복 또는 없음 | 150초 이상 | M3 | 4.3절의 규칙. → 평소 M3-C, 예외 결투에 B · D(6169) |
 | `sting_settle_full` · `_part` · `_none` | 정산(`settlement.tscn`)에 들어설 때 한 번 | 짧은 곡 | 3~6초 | M4 | 충족도 띠: 전액 기준(80) 이상 / 그 아래 / 보수 없음. 승패가 아니다(결정 6007). 뒤에는 무음이나 `mus_counter`의 조용한 꼴 |
 | `mus_closing` 폐점 | 폐점의 장부 쪽과 가게 쪽(`closing.tscn`) | 반복 | 90~150초 | M5 | 저녁, 하루가 끝난 피로와 만족 |
 | `sting_chapter` 장의 순간 | 폐점에서 메인 스토리의 장이 열리거나 끝날 때 | 짧은 곡 | 6~10초 | M6 | `mus_title`의 동기를 잇는 것이 좋다(같은 동기를 여러 곡에 잇는 법은 확인 필요). 2막 · 3막의 첫 장이 열리는 날은 `sting_act`가 대신(6135) |
@@ -88,11 +92,11 @@
 3. **신호와 악기를 나눈다**: 상대의 신호(H1, 7절)는 결투 음악이 쓰지 않는 음색이다. 축 E3(예비 동작음)와 M3(결투 짜임)를 짝으로 고른다 — 예: M3가 비올의 긴 음이면 E3는 비올이 아니다.
 4. **숙인다**: H1 · H2의 소리가 날 때 음악과 환경음이 잠깐 숙인다(값 · 거는 법은 9.7절, 결정 6044).
 5. **높은 음역을 비운다**: 결투 음악은 낮고 가운데 음역에 머물고, 판정 결과의 밝은 소리(패리의 맑은 울림 등)가 사는 자리를 비워 둔다.
-6. 결투에서 류트의 음을 "내가 받아낸 순간"(패리 · 무너뜨림)에만 쓸지는 축 E2와 M3가 정한다(고르면 굳는다). → E2-C(류트의 배음)로 굳음(2026-12-09, 결정 6165): 결투에서 류트의 음은 받아낸 순간의 것이다. M3에 류트가 들면(M3-C) 패리와 귀로 갈리는지를 판에서 본다.
+6. 결투에서 류트의 음을 "내가 받아낸 순간"(패리 · 무너뜨림)에만 쓸지는 축 E2와 M3가 정한다(고르면 굳는다). → E2-C(류트의 배음)로 굳음(2026-12-09, 결정 6165): 결투에서 류트의 음은 받아낸 순간의 것이다. M3에 류트가 들면(M3-C) 패리와 귀로 갈리는지를 판에서 본다. → M3-C를 고름(6169): 결투 바탕의 류트는 낮은 홑음, 패리는 류트의 배음 — 둘이 귀로 갈리는지는 게임에서 듣는다(12절 7).
 
 ### 4.4 길이 · 반복 · 템포 · 조성의 기준
 
-- **조성**: 한 으뜸음을 모든 큐가 나눈다(기본안 D — 류트가 울리기 좋은 조. 고르면 M1이 굳힌다). 영업 · 폐점은 장조나 도리아, 결투 · 장 · 막은 단조나 도리아. 곡 사이를 넘어갈 때 조가 부딪히지 않는다.
+- **조성**: 한 으뜸음을 모든 큐가 나눈다(기본안 D — 류트가 울리기 좋은 조. 고르면 M1이 굳힌다).  → M1-E로 굳음(6168): 으뜸음 D, 메인 테마 · 영업은 D단조 약 100 BPM(세 박) — 영업의 띠 70~90을 넘지만 사용자가 고른 곡 그대로. 영업 · 폐점은 장조나 도리아, 결투 · 장 · 막은 단조나 도리아. 곡 사이를 넘어갈 때 조가 부딪히지 않는다.
 - **템포 띠**(어림): 영업 70~90 BPM, 폐점 56~70, 메인 테마 70~100, 결투는 박 없음(자유 박), 짧은 곡은 템포 무관.
 - **반복**: 반복 큐는 마디 경계에서 잘라 이음이 들리지 않게 한다. 꼬리의 잔향이 머리로 넘어가지 않게, 처음과 끝의 화음이 같게. 반복 점은 9.4절.
 - **길이**: 결투 한 판은 30~180초(제한 시간 150초)이니 `mus_duel`은 150초 이상 — 한 판에서 같은 대목이 되풀이되지 않게. 영업은 하루의 카운터 시간을 덮게 120초 이상.
@@ -188,7 +192,7 @@
 - 묶음 하나 = 같은 목소리의 뜻 없는 음절 8~12개. 음절마다 파일 하나, 60~105 ms(가장 낮은 음절 −6반음 x1.414도 0.15초 안 — 6102, 사용자 Q1 답을 기다리는 기본안), 앞 무음 5 ms 이하, 꼬리는 짧게 닫는다.
 - 묶음은 서넛으로 시작한다(어림): `low`(낮고 굵은), `mid`(보통), `high`(가볍고 높은), `rough`(늙고 거친). 인물마다의 다름은 묶음보다 높이 · 빠르기가 만든다 — 묶음을 사람 수만큼 만들지 않는다.
 - 음절은 열린 모음 위주의 짧은 소리(ba · mo · ne · ti · la · ro · pe · du 꼴). 알아들을 수 있는 말(어느 언어든)이 되면 버린다.
-- 만드는 길은 축 V1(11.5절): Sound Effects / 목소리 설계 + 말하기로 뜻 없는 글을 읽혀 자름 / 닫힌 입의 허밍. 고르면 이 절의 "만드는 길"이 굳는다.
+- 만드는 길은 축 V1(11.5절): Sound Effects / 목소리 설계 + 말하기로 뜻 없는 글을 읽혀 자름 / 닫힌 입의 허밍. 고르면 이 절의 "만드는 길"이 굳는다. → V1-E로 굳음(6172): 깃펜이 양피지를 한 번 긋는 소리(Sound Effects, 같은 설명문으로 여러 장). 위의 "열린 모음 · 알아들을 수 있는 말" 줄은 사람 목소리 때의 것이다. 묶음의 꼴(깃펜 묶음 하나에 장 수 · 묶음 넷을 어떻게 가를지)은 넣을 때 정한다(기본안: 묶음 하나 8장, 인물의 다름은 높이 · 빠르기).
 
 ### 8.2 인물의 칸(데이터 주도, 원칙 5)
 
@@ -444,18 +448,23 @@
 | `duel_tell` | A | `A single short knock of a knuckle on the hollow wooden body of a lute, firm and identical every time.` |
 | | B | `A short sharp intake of breath through the nose together with a leather glove tightening on a sword grip.` |
 | | C | `One short low note bowed on a bass viol, a firm accent cut off at once.` |
+| | E | `One short, soft swish of a heavy wool sleeve flicking once, quick and clean, quiet.` (11.7절 — 고름, 6171) |
 | `duel_tell_heavy` | A | `Two slow, heavy knocks of a fist on a large hollow wooden body, deliberate and weighty.` |
 | | B | `A deep, slow intake of breath and heavy leather creaking as a sword is raised high with both hands.` |
 | | C | `Two heavy low accents bowed on a bass viol, slow and deliberate, each cut off cleanly.` |
+| | E | `A slow, heavy swoosh of a thick wool cloak swept upward and back, then a short leather creak, deliberate, quiet.` (고름) |
 | `duel_tell_dive` | A | `A slow low knock on a large hollow wooden body with a short wooden creak sliding backward after it.` |
 | | B | `A long low intake of breath and a leather boot sliding backward on stone.` |
 | | C | `One long low bowed note on a bass viol that leans back and stops, heavier than a short accent.` |
+| | E | `A long, low swoosh of a heavy wool cloak drawn backward as the body leans away, settling softly at the end, quiet.` |
 | `duel_tell_charge` | A | `A rough wooden scrape on a hollow body followed by a short snort of breath, leaning forward.` |
 | | B | `A rough snort through the nose and leather creaking as a body leans forward to rush.` |
 | | C | `A rough short scrape of a bow on a low viol string, sliding upward and forward.` |
+| | E | `A quick, coarse rustle of a thick wool doublet bunching forward as a body gathers to rush, short, quiet.` |
 | `duel_tell_shove` | A | `A dull muffled thump of a palm on a hollow wooden body, low, gathering weight.` |
 | | B | `A short low exhale and padded cloth compressing as a body crouches to push.` |
 | | C | `A low muted bowed thud on a bass viol, short and pressing.` |
+| | E | `A low, short drag of a leather boot sole scraping forward on stone, dull and pressing, quiet.` (고름) |
 | `duel_feint` | A | `A tiny half-swing of a light sword, a breath of air that stops short.` |
 | | B | `A quick flick of a cloth sleeve, very short and light.` |
 | `duel_withdraw` | A | `A light quick push-off of a leather shoe on cobblestone, one crisp step backward.` |
@@ -464,6 +473,7 @@
 - E3에서 C를 고르면 결투 음악(M3)에 비올을 쓰지 않는다(4.3절 3).
 - `duel_tell_heavy`와 `duel_tell_shove`는 정답이 반대다 — 무겁게 들어 올림 대 낮게 웅크림으로 귀에 갈려야 한다(5절).
 - B의 "숨"에는 목소리가 섞이기 쉽다 — 꼬리의 `no voices.`를 지우지 않고, 목소리로 들리면 떨어진다.
+- **E를 고름(6171)**: `duel_tell_dive` · `_charge`의 E 줄은 새로 적었다(만들기는 넣을 때). `duel_feint` B(소매 털기)는 `duel_tell` E와 같은 소리라 떨어지고 A(칼이 반쯤 가르는 바람)를 쓴다 — 천의 스침과 바람이 귀로 갈리는지 넣을 때 듣는다. `duel_tell_shove` E(구두 끌기)는 걸음(`duel_step` · `duel_withdraw`)과 같은 돌 · 밑창 재질이니, 걸음은 "가볍게 한 번 디딤"으로 두고 끄는 소리와 갈리는지를 다음 판에서 나란히 듣는다(원칙 4).
 
 **H2 칼끼리**(축 E1 — A 밝은 쇠 / B 쇠 + 류트 몸통의 따뜻함 / C 먹먹한 쇠)
 
@@ -757,7 +767,7 @@ M1의 동기를 잇고 싶으면 M1을 고른 뒤 설명문에 그 가락을 말
 | `duel_tell_shove` | `One low, short scuff of a leather boot planting firmly on stone with thick padded cloth compressing, pressing downward, soft and dull.` | `A low, short drag of a leather boot sole scraping forward on stone, dull and pressing, quiet.` | `A low, dull sliding stamp of a leather boot pushing forward on stone, short and pressing, quiet.` |
 
 - F는 걸음(`duel_step` · `duel_withdraw` — 6절 "돌 · 자갈")과 같은 재질이다. F를 고르면 걸음 소리를 다른 결로 옮긴다(신호와 닮으면 원칙 4가 깨진다).
-- E3를 고르면 10.3절 H1의 나머지 열쇠(`duel_tell_dive` · `duel_tell_charge` · `duel_feint` · `duel_withdraw`)를 그 글자로 다시 적는다.
+- E3를 고르면 10.3절 H1의 나머지 열쇠(`duel_tell_dive` · `duel_tell_charge` · `duel_feint` · `duel_withdraw`)를 그 글자로 다시 적는다. → E를 고름(6171): 10.3절 H1 표에 E 줄.
 
 **★V1 2차** — 목소리 대신(사용자 "웅얼거림 자체를 바꿈", 결정 6166). 들쭉날쭉을 줄이려고 후보마다 같은 설명문으로 네 번 만든다(`V1-<글자>-01~04`), 판에서 "한 소리만"(첫 장 하나를 높이만 바꿔 씀)과 견준다. 효과음 꼬리는 `no voices.`까지 그대로.
 
@@ -768,6 +778,8 @@ M1의 동기를 잇고 싶으면 M1을 고른 뒤 설명문에 그 가락을 말
 | F | 나무 피리 짧은 음 | `A single very short, soft note on a wooden recorder, slightly breathy, middle register, gentle.` |
 
 - V1 2차에서 하나를 고르면 8절(말소리)의 "음절"을 그 소리로 읽고 8.1절 묶음의 만드는 길을 고친다 — 흐름 규칙(8.3)과 목소리 표의 높이 · 빠르기 칸(8.2, A04)은 그대로 쓴다. D(류트)를 고르면 카운터에서 류트가 말과 음악 둘 다를 맡으니 M2(영업)와 겹치지 않는지를 2차 축에서 본다.
+
+**2차 판 결과**(사용자 2026-12-09, 결정 6168~6172): M1 = E(메인 테마와 영업), M3 = C(평소) · B · D(예외 결투), E3 = E, V1 = E. 2절 표에 한 줄씩. M1-D는 "전투에서" — 자리는 사용자 답을 기다린다(4.3절 1 박 없음과 부딪힘, 6170).
 
 ## 12. 고르는 절차
 
