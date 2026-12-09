@@ -31,11 +31,14 @@
 
 ## 2. 고른 것
 
-고를 판(12절)의 결과다. 지금은 비어 있다. 한 축에 한 줄, 고른 뒤 바뀌면 줄을 더한다(지우지 않는다).
+고를 판(12절)의 결과다. 한 축에 한 줄, 고른 뒤 바뀌면 줄을 더한다(지우지 않는다).
 
 | 축 | 고른 후보 | 날짜 | 생성 설정(도구 · 길이 · 영향 · 출력) | 굳힌 절 | 메모(사용자의 말) |
 |---|---|---|---|---|---|
-| (비어 있음) | | | | | |
+| ★E1 칼끼리 | B — 쇠 + 류트 몸통의 따뜻한 울림 | 2026-12-09 | Sound Effects `eleven_text_to_sound_v3` · 0.5초 · 영향 0.5 · MP3 44.1 kHz 192 | 5절 "칼끼리" 줄(따뜻하고 둥근 울림 — 그대로), E1 열쇠 다섯의 글자 B(10.3절) | 1차 판 "E1: B" |
+| ★E2 받아냄 | C — 류트의 배음 | 2026-12-09 | 같은 도구 · 1.0초 · 영향 0.5 · MP3 44.1 kHz 192 | 4.3절 6(결투에서 류트의 음은 "받아낸 순간"의 것), E2 열쇠 넷의 글자 C, 높이는 으뜸음 D(4.4) | 1차 판 "E2: C" |
+| ★U1 종이 · 깃펜 | A — 양피지 톡 · 펼침 · 깃펜 서명 | 2026-12-09 | 같은 도구 · 0.5초(`counter_accept` 1.0초) · 영향 0.5 · MP3 44.1 kHz 192 | U1 열쇠의 글자 A(10.3절), UI 크기 7.2절 −18 · −20 그대로 | 1차 판 "U1: A" |
+| ★M1 · ★M3 · ★E3 · ★V1 | 1차 모두 떨어짐 → 2차 후보(11.7절) | 2026-12-09 | — | — | M1 "A는 너무 희망차고 C는 너무 무거움, B는 너무 밝음 — 긴장감이 생기지만 약간 가벼운 느낌" · E3 "그나마 B에 가까움"(덜 또렷함 · 숨소리가 어색함 · 너무 큼 · 거슬림) · M3 "E3가 다 별로라 판단하기 힘듦" · V1 음절이 들쭉날쭉, 웅얼거림 자체를 바꿈 |
 
 ## 3. 참고와 금지
 
@@ -85,7 +88,7 @@
 3. **신호와 악기를 나눈다**: 상대의 신호(H1, 7절)는 결투 음악이 쓰지 않는 음색이다. 축 E3(예비 동작음)와 M3(결투 짜임)를 짝으로 고른다 — 예: M3가 비올의 긴 음이면 E3는 비올이 아니다.
 4. **숙인다**: H1 · H2의 소리가 날 때 음악과 환경음이 잠깐 숙인다(값 · 거는 법은 9.7절, 결정 6044).
 5. **높은 음역을 비운다**: 결투 음악은 낮고 가운데 음역에 머물고, 판정 결과의 밝은 소리(패리의 맑은 울림 등)가 사는 자리를 비워 둔다.
-6. 결투에서 류트의 음을 "내가 받아낸 순간"(패리 · 무너뜨림)에만 쓸지는 축 E2와 M3가 정한다(고르면 굳는다).
+6. 결투에서 류트의 음을 "내가 받아낸 순간"(패리 · 무너뜨림)에만 쓸지는 축 E2와 M3가 정한다(고르면 굳는다). → E2-C(류트의 배음)로 굳음(2026-12-09, 결정 6165): 결투에서 류트의 음은 받아낸 순간의 것이다. M3에 류트가 들면(M3-C) 패리와 귀로 갈리는지를 판에서 본다.
 
 ### 4.4 길이 · 반복 · 템포 · 조성의 기준
 
@@ -726,6 +729,45 @@ M1의 동기를 잇고 싶으면 M1을 고른 뒤 설명문에 그 가락을 말
 - 후보는 자리마다 둘: A는 그림에 보이는 물건의 낱소리를 하나씩 품고(뒷골목 쇠 간판 · 안뜰 우물과 나무 · 광장 분수 — 무대 그림 프롬프트의 5행, 세 무대 모두 해 질 녘), B는 낱소리를 거의 뺀 고요한 꼴이다(6136). `amb_court` B는 두레박(나무 부딪는 소리)을 뺀 잎 소리 · 바람뿐이다 — 어떤 E3에도 남는 안전판(계획 A05 검토 design 비차단 1).
 - 시험: ① 반복 이음이 들리는가. ② 구경꾼 · 환호로 들리는 것이 없는가(결정 190). ③ 상대의 신호를 가리지 않는가. ④ **결투의 낱소리(종 · 사슬 · 두레박 · 간판)가 E3로 고른 신호의 음색과 닮지 않았는가 — 닮으면 그 후보는 떨어진다**(결투 중 낱소리를 예비 동작의 소리로 잘못 들으면 원칙 4가 깨진다). 그래서 A1은 E3 · M3를 고른 뒤 그 위에서 듣는다 — M3-A(음악 없음)를 고르면 환경음이 결투의 유일한 바탕이다. ⑤ 낱소리는 60초에 한두 번, 반복 점 근처에 없는가.
 - 무대의 때가 그림과 다르면 설명문의 때를 고친다. 새 무대는 `amb_<무대 파일 이름>`(9.5), 제 파일 전에는 `StageData.ambience`로 빌린다(6132).
+
+### 11.7 1차 축 2차 후보(2026-12-09 — 1차에서 모두 떨어진 넷)
+
+글자는 1차와 겹치지 않게 D부터 잇는다. 1차 설명문은 지우지 않는다(1절). 생성 설정은 1차와 같다(6161). 판은 후보 폴더의 `듣기판-2차.html`(만든 스크립트 `_도구\gen_round2.ps1` · `build_board2.js`, 기록은 `gen2.tsv`).
+
+**★M1 2차** — "긴장은 있되 약간 가볍게"(희망참 · 밝음 · 무거움을 모두 피함)
+
+| 후보 | 시험하는 것 | 설명문 |
+|---|---|---|
+| D | 살금살금 — 류트의 짧은 구절과 쉼, 비올이 마른 활로 답함 | `Instrumental only, no vocals. A sly, quietly tense Renaissance lute tune in D minor at about 84 BPM: short plucked phrases with small pauses, as if someone is tiptoeing, and a bass viol answering with short, dry bowed notes. Suspenseful but light-footed, with a wry smile, like a duel being arranged in a back room. Not hopeful, not heavy, not bright. Dry, close recording. No percussion, no choir, no orchestra, no modern instruments. About 100 seconds, ending on the home chord so it can loop.` |
+| E | 절제한 갈리아르드 — 세 박의 춤, 비올의 초조한 낮은 선 | `Instrumental only, no vocals. A restrained Renaissance lute galliard in D minor at about 100 BPM in a lilting triple meter, kept quiet and taut; a tenor viol plays a low, nervous counter-line underneath. Light on its feet but with an edge of danger, never cheerful, never grand, never sad. Small room, close microphones. No percussion, no choir, no orchestra, no modern instruments. About 100 seconds, loopable.` |
+| F | 고양이와 쥐 — 류트의 낮은 되풀이 위에 비올이 놀림 | `Instrumental only, no vocals. A lute repeats a soft, insistent low two-bar figure in D dorian at about 90 BPM, while a treble viol adds short, teasing phrases above it. Tension like a game of cat and mouse, playful rather than dark, not triumphant, not melancholic. Dry, close recording. No percussion, no choir, no orchestra, no modern instruments. About 100 seconds, loopable.` |
+
+**★M3 2차** — 1차 A · B · C를 새 E3 위에서 다시 듣고, D를 더한다.
+
+| 후보 | 시험하는 것 | 설명문 |
+|---|---|---|
+| D | M1 메모의 결을 결투 바탕으로 — 비올의 끊긴 구절, 박 없음(4.3절 1), 류트 없음(4.3절 6) | `Instrumental duel underscore, no vocals. A tenor viol and a bass viol play quiet, sly, broken phrases in D minor: short bowed figures separated by rests, irregular, never forming a steady beat, with a hint of wry humor under the tension. Light and restrained, not dark, not heavy. No percussion, no plucked notes, no lute, no melody that demands attention, the high frequencies left empty. About 150 seconds, seamless loop.` |
+
+**★E3 2차** — 1차 B에서 숨을 모두 빼고, 부드럽고 또렷하게(효과음 꼬리 그대로). 길이 `duel_tell` 0.5초 · `_heavy` 1.0초 · `_shove` 0.7초.
+
+| 열쇠 | D 가죽만 | E 옷자락(밀치기는 구두 끌기) | F 발 구름(펜싱의 아펠) |
+|---|---|---|---|
+| `duel_tell` | `A single crisp, quiet creak of a leather glove tightening on a sword grip, short and clean, soft attack, not harsh.` | `One short, soft swish of a heavy wool sleeve flicking once, quick and clean, quiet.` | `A single short, soft stamp of a leather shoe on a stone floor, a fencer's appel, crisp, dry and quiet.` |
+| `duel_tell_heavy` | `Two slow, deep creaks of a stiff leather doublet stretching as both arms are raised high, deliberate, clear but quiet, not harsh.` | `A slow, heavy swoosh of a thick wool cloak swept upward and back, then a short leather creak, deliberate, quiet.` | `Two slow, heavy stamps of a leather boot on a stone floor, one after the other, deliberate and weighty, not loud.` |
+| `duel_tell_shove` | `One low, short scuff of a leather boot planting firmly on stone with thick padded cloth compressing, pressing downward, soft and dull.` | `A low, short drag of a leather boot sole scraping forward on stone, dull and pressing, quiet.` | `A low, dull sliding stamp of a leather boot pushing forward on stone, short and pressing, quiet.` |
+
+- F는 걸음(`duel_step` · `duel_withdraw` — 6절 "돌 · 자갈")과 같은 재질이다. F를 고르면 걸음 소리를 다른 결로 옮긴다(신호와 닮으면 원칙 4가 깨진다).
+- E3를 고르면 10.3절 H1의 나머지 열쇠(`duel_tell_dive` · `duel_tell_charge` · `duel_feint` · `duel_withdraw`)를 그 글자로 다시 적는다.
+
+**★V1 2차** — 목소리 대신(사용자 "웅얼거림 자체를 바꿈", 결정 6166). 들쭉날쭉을 줄이려고 후보마다 같은 설명문으로 네 번 만든다(`V1-<글자>-01~04`), 판에서 "한 소리만"(첫 장 하나를 높이만 바꿔 씀)과 견준다. 효과음 꼬리는 `no voices.`까지 그대로.
+
+| 후보 | 만드는 길 | 설명문 |
+|---|---|---|
+| D | 류트의 짧은 퉁김 | `A single soft plucked lute note in the middle register, short, damped by the palm right after the pluck, gentle attack.` |
+| E | 깃펜 긁음(U1-A 서명과 같은 재질) | `One short, quick scratch stroke of a goose-quill pen on parchment, light and dry.` |
+| F | 나무 피리 짧은 음 | `A single very short, soft note on a wooden recorder, slightly breathy, middle register, gentle.` |
+
+- V1 2차에서 하나를 고르면 8절(말소리)의 "음절"을 그 소리로 읽고 8.1절 묶음의 만드는 길을 고친다 — 흐름 규칙(8.3)과 목소리 표의 높이 · 빠르기 칸(8.2, A04)은 그대로 쓴다. D(류트)를 고르면 카운터에서 류트가 말과 음악 둘 다를 맡으니 M2(영업)와 겹치지 않는지를 2차 축에서 본다.
 
 ## 12. 고르는 절차
 
