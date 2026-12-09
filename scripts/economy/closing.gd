@@ -85,16 +85,19 @@ func _ready() -> void:
 	var summary := day.closing_summary()
 	SoundKeys.enter_scene(&"closing")
 	_build(summary)
-	_play_sounds(summary)
+	var chapters: Array = []
+	if day.schedule != null:
+		chapters = day.schedule.chapters
+	_play_sounds(summary, chapters)
 
 
-## 6052: 장의 쪽(있으면) 0초 → 장부 줄(셋까지, 장이 있으면 0.6초부터 아니면 0초부터 0.3초 간격) → 나간 돈.
-func _play_sounds(summary: Dictionary) -> void:
-	var chapter_ended: Dictionary = summary.get("story_ended", {})
+## 6052: 장 · 막(6135)의 쪽(있으면) 0초 → 장부 줄(셋까지, 장이 있으면 0.6초부터 아니면 0초부터 0.3초 간격) → 나간 돈.
+func _play_sounds(summary: Dictionary, chapters: Array = []) -> void:
 	var at := 0.0
-	if str(summary.get("story_opened", "")) != "" or not chapter_ended.is_empty():
+	var cue := SoundKeys.story_sting(chapters, summary)
+	if cue != &"":
 		SoundKeys.play(&"closing_chapter_page")
-		SoundKeys.sting(&"sting_chapter")
+		SoundKeys.sting(cue)
 		at = 0.6
 	var lines := 0
 	for amount in [int(summary.get("rent", 0)), int(summary.get("medical", 0)), int(summary.get("profit", 0))]:

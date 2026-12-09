@@ -179,16 +179,14 @@ func start_duel() -> void:
 	_sounds.begin(_stage_place())
 
 
-## 환경음 자리(결정 6045): _apply_stage와 같은 무대의 파일 이름. 무대가 없으면 없음.
+## 환경음 자리(결정 6045): _apply_stage와 같은 무대의 파일 이름(6132 — 무대의 ambience 칸). 무대가 없으면 없음.
 func _stage_place() -> StringName:
 	var stage: StageData = null
 	if commission != null:
 		stage = commission.stage
 	if stage == null and ResourceLoader.exists(DEFAULT_STAGE_PATH):
 		stage = load(DEFAULT_STAGE_PATH) as StageData
-	if stage == null or stage.resource_path == "":
-		return &""
-	return StringName(stage.resource_path.get_file().get_basename())
+	return StageData.place_of(stage)
 
 
 ## 무대는 표시만 한다: 코어에 넘기지 않는다(결정 294). 그림이 없으면 Background/Color가 바탕이다.

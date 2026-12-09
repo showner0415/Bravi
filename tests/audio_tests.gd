@@ -1,5 +1,5 @@
 extends RefCounted
-## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047). T6131 · T6132(A05 C1, 6133 · 6134).
+## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047). T6131 · T6132(A05 C1, 6133 · 6134). T6130 · T6133 · T6134(A05 C2, 6132 · 6135).
 ## 헤드리스는 소리를 들을 수 없다: Sound.record의 history와 재생기 상태를 읽고, 파일은 stream_overrides의 무음 흉내로 건다.
 ## Sound는 새 인스턴스를 만들어 쓴다(자동 로드와 따로). overrides_only로 진짜 파일이 들어와도 "파일 없음"이 같다.
 
@@ -60,6 +60,9 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6045", "name": "소리 열쇠 표가 바이블과 같음", "fn": t6045_table},
 		{"id": "T6131", "name": "짧은 곡의 물러남 표(막 · 장 · 정산) — 두 층 · 속도 · 파일 없음", "fn": t6131_sting_dips},
 		{"id": "T6132", "name": "짧은 곡 재생기 둘 · 장면 넘김의 잦아듦 · 끝남은 지금 재생기만", "fn": t6132_sting_players},
+		{"id": "T6130", "name": "폐점의 큐 고르기(story_sting): 막의 첫 장은 sting_act, 그 밖은 장 · 없음", "fn": t6130_story_sting},
+		{"id": "T6133", "name": "무대 환경음 칸(ambience) · place_of", "fn": t6133_stage_ambience},
+		{"id": "T6134", "name": "폐점의 막: 쪽 · 막의 곡 · 장부 때", "fn": t6134_closing_act},
 		{"id": "T6046", "name": "결투 사건 → 열쇠 표 · 처리 목록 · 도달 · 예비 표지 겹침", "fn": t6046_duel_keys},
 		{"id": "T6047", "name": "결투 소리의 정직함(봇 14판): 열림 소리 · 때 · 끊김 · 판정 기록 그대로", "fn": t6047_honest},
 		{"id": "T6048", "name": "결투 밖의 소리: 카운터 · 정산 · 폐점 · 쪽 · 판의 열쇠와 차례", "fn": t6048_outside_duel},
@@ -607,6 +610,123 @@ func t6045_table() -> String:
 			_expect(errs, SoundKeys.slot_of(key) == int(found[key]), "[3] %s의 칸 %d (바이블 H%d)" % [key, SoundKeys.slot_of(key), found[key]])
 	for key in SoundKeys.KEYS:
 		_expect(errs, found.has(key), "[3] SoundKeys에 있고 바이블에 없는 열쇠: %s" % key)
+	return _result(errs)
+
+
+# ================================================================ T6130 · T6133 · T6134 (A05 C2)
+
+## 막을 쓰는 장 다섯(6135): c1 · c2는 1막, c3 · c4는 2막, c5는 3막.
+func _act_chapters() -> Array:
+	var out: Array = []
+	var acts: Array[int] = [1, 1, 2, 2, 3]
+	for i in acts.size():
+		var chapter := StoryChapter.new()
+		chapter.id = StringName("c%d" % (i + 1))
+		chapter.act = acts[i]
+		out.append(chapter)
+	return out
+
+
+func t6130_story_sting() -> String:
+	var errs: Array[String] = []
+	var chapters := _act_chapters()
+	var empty_cases: Array[Dictionary] = [{}, {"story_retry_day": 30}, {"story_ended": {}}]
+	for summary in empty_cases:
+		_expect(errs, SoundKeys.story_sting(chapters, summary) == &"", "[1] %s가 빈 큐가 아님" % [summary])
+	var open_cases := [["c1", &"sting_chapter"], ["c2", &"sting_chapter"], ["c3", &"sting_act"], ["c4", &"sting_chapter"], ["c5", &"sting_act"]]
+	for row in open_cases:
+		var got := SoundKeys.story_sting(chapters, {"story_opened": row[0]})
+		_expect(errs, got == row[1], "[2] 연 장 %s가 %s (기대 %s)" % [row[0], got, row[1]])
+	var ended_c2 := {"chapter": "c2", "end": "kept"}
+	_expect(errs, SoundKeys.story_sting(chapters, {"story_ended": ended_c2}) == &"sting_chapter", "[3] 끝난 장만이 sting_chapter가 아님")
+	_expect(errs, SoundKeys.story_sting(chapters, {"story_ended": ended_c2, "story_opened": "c3"}) == &"sting_act", "[3] 끝난 c2 + 연 c3가 sting_act가 아님")
+	_expect(errs, SoundKeys.story_sting(chapters, {"story_ended": {"chapter": "c3", "end": "kept"}, "story_opened": "c4"}) == &"sting_chapter", "[3] 끝난 c3 + 연 c4가 sting_chapter가 아님")
+	_expect(errs, SoundKeys.story_sting(chapters, {"story_opened": "x"}) == &"sting_chapter", "[4] 목록에 없는 장이 sting_chapter가 아님")
+	var none: Array = []
+	_expect(errs, SoundKeys.story_sting(none, {"story_opened": "c3"}) == &"sting_chapter", "[4] 빈 목록 + 연 c3가 sting_chapter가 아님")
+	var schedule: Resource = load(Session.SCHEDULE_PATH)
+	if schedule == null:
+		errs.append("[5] 일정을 못 읽음")
+	else:
+		var real: Array = schedule.chapters
+		var acts_seen := 0
+		for chapter in real:
+			var cue := SoundKeys.story_sting(real, {"story_opened": str((chapter as StoryChapter).id)})
+			_expect(errs, SoundKeys.STINGS.has(cue), "[5] 장 %s의 큐 %s가 STINGS 밖" % [(chapter as StoryChapter).id, cue])
+			if cue == &"sting_act":
+				acts_seen += 1
+		print("  INFO T6130 실제 일정 %d장 중 sting_act가 나는 장 %d" % [real.size(), acts_seen])
+	return _result(errs)
+
+
+func t6133_stage_ambience() -> String:
+	var errs: Array[String] = []
+	var dir := "res://data/stages/"
+	var names: Array[String] = []
+	for file in DirAccess.get_files_at(dir):
+		if file.get_extension() == "tres":
+			names.append(file)
+	_expect(errs, names.size() >= 3, "[1] 무대 파일이 셋보다 적음: %d" % names.size())
+	for file in names:
+		var stage := load(dir + file) as StageData
+		if stage == null:
+			errs.append("[3] %s를 무대로 못 읽음" % file)
+			continue
+		var base := StringName(file.get_basename())
+		var place := StageData.place_of(stage)
+		if stage.ambience != &"":
+			_expect(errs, SoundKeys.AMBIENCE_PLACES.has(stage.ambience), "[3] %s의 ambience %s가 자리 밖" % [file, stage.ambience])
+		else:
+			_expect(errs, place == base, "[1] %s의 자리 %s가 파일 이름이 아님" % [file, place])
+			if not SoundKeys.AMBIENCE_PLACES.has(place):
+				print("  INFO T6133 환경음 없는 무대 %s" % place)
+	var lent := StageData.new()
+	lent.ambience = &"court"
+	_expect(errs, StageData.place_of(lent) == &"court", "[2] ambience 칸이 자리가 아님")
+	_expect(errs, StageData.place_of(StageData.new()) == &"", "[2] 빈 무대가 빈 자리가 아님")
+	_expect(errs, StageData.place_of(null) == &"", "[2] null이 빈 자리가 아님")
+	return _result(errs)
+
+
+func t6134_closing_act() -> String:
+	var errs: Array[String] = []
+	var s := _hook_autoload()
+	if s == null:
+		return "자동 로드 Sound가 없음"
+	_save_buses()
+	var shut_day := _day_of([_fixed_commission("닫음", 0)])
+	shut_day.accept()
+	shut_day.finish_duel(_end_record(DT.EndReason.PLAYER_DEFEATED))
+	shut_day.proceed()
+	var closing := _spawn(Session.CLOSING_PATH, shut_day)
+	# _ready가 건 장부 소리를 먼저 다 흘려 아래 시간선에 섞이지 않게.
+	_timeline(s, s.history.size(), 1.6)
+	var chapters := _act_chapters()
+	var summary := {"story_opened": "c3", "rent": 60, "medical": 0, "profit": 10}
+	var mark: int = s.history.size()
+	closing.call("_play_sounds", summary, chapters)
+	var line := _timeline(s, mark, 1.6)
+	_expect(errs, _times_of(line, &"closing_chapter_page") == [0.0] and _times_of(line, &"sting_act") == [0.0], "[1] 쪽 · sting_act가 0초에 한 번씩이 아님: %s" % [line])
+	_expect(errs, _times_of(line, &"sting_chapter").is_empty(), "[1] 막인데 sting_chapter가 남: %s" % [line])
+	var ledger := _times_of(line, &"closing_ledger_line")
+	_expect(errs, ledger.size() == 2 and _near(ledger, 0, 0.6) and _near(ledger, 1, 0.9), "[1] 장부 줄이 0.6 · 0.9초가 아님: %s" % [line])
+	mark = s.history.size()
+	closing.call("_play_sounds", {"story_opened": "c4", "rent": 60, "medical": 0, "profit": 10}, chapters)
+	line = _timeline(s, mark, 1.6)
+	_expect(errs, _times_of(line, &"sting_chapter") == [0.0] and _times_of(line, &"sting_act").is_empty(), "[2] c4가 sting_chapter 하나가 아님: %s" % [line])
+	mark = s.history.size()
+	closing.call("_play_sounds", {"rent": 60, "medical": 0, "profit": 10}, chapters)
+	line = _timeline(s, mark, 1.6)
+	_expect(errs, _times_of(line, &"closing_chapter_page").is_empty() and _times_of(line, &"sting_chapter").is_empty() and _times_of(line, &"sting_act").is_empty(), "[3] 장 사건이 없는데 쪽 · 짧은 곡이 남: %s" % [line])
+	ledger = _times_of(line, &"closing_ledger_line")
+	_expect(errs, ledger.size() == 2 and _near(ledger, 0, 0.0) and _near(ledger, 1, 0.3), "[3] 장부 줄이 0초부터가 아님: %s" % [line])
+	mark = s.history.size()
+	closing.call("_play_sounds", {"story_opened": "x", "rent": 60, "medical": 0, "profit": 10})
+	line = _timeline(s, mark, 1.6)
+	_expect(errs, _times_of(line, &"sting_chapter") == [0.0], "[4] 인자 하나의 부름이 sting_chapter가 아님: %s" % [line])
+	closing.free()
+	_unhook_autoload()
+	_restore_buses()
 	return _result(errs)
 
 

@@ -96,6 +96,31 @@ const KEYS := {
 }
 
 
+## 6135: 화면이 막을 글로 보이는 것은 2막부터라(2185) 소리도 그때부터.
+const ACT_STING_FROM := 2
+
+
+## 6135: 폐점의 장 사건에 거는 짧은 곡. 새 막의 첫 장이 열리는 날만 막의 곡, 다른 장 사건은 장의 곡.
+static func story_sting(chapters: Array, summary: Dictionary) -> StringName:
+	var opened := str(summary.get("story_opened", ""))
+	var ended: Dictionary = summary.get("story_ended", {})
+	if opened != "":
+		for i in chapters.size():
+			var chapter := chapters[i] as StoryChapter
+			if chapter == null or str(chapter.id) != opened:
+				continue
+			var previous: StoryChapter = null
+			if i > 0:
+				previous = chapters[i - 1] as StoryChapter
+			var first_of_act: bool = previous == null or previous.act < chapter.act
+			if chapter.act >= ACT_STING_FROM and first_of_act:
+				return &"sting_act"
+			break
+	if opened != "" or not ended.is_empty():
+		return &"sting_chapter"
+	return &""
+
+
 static func bus_of(key: StringName) -> StringName:
 	var row: Array = KEYS.get(key, [])
 	return StringName(row[0]) if not row.is_empty() else &""
