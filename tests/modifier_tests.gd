@@ -183,9 +183,9 @@ func t508_forbid() -> String:
 	var zero_lines := thrust.explain(_record(not_thrusts, DT.EndReason.NONE, 7.0))
 	_expect(errs, zero_lines.size() == 1 and zero_lines[0] == "찌르지 않았다 — 감점 없음", "[explain 0] %s" % str(zero_lines))
 	var n_lines := thrust.explain(_record(thrusts, DT.EndReason.NONE, 7.0))
-	_expect(errs, n_lines.size() == 1 and n_lines[0] == "찌르기 6번 — -25 × 6", "[explain N] %s" % str(n_lines))
+	_expect(errs, n_lines.size() == 1 and n_lines[0] == "찌르기 6번 — -25 x 6", "[explain N] %s" % str(n_lines))
 	_expect(errs, retreat.explain(_record(not_back, DT.EndReason.NONE, 7.0))[0].contains("감점 없음"), "[explain 물러섬 0]")
-	_expect(errs, touched.explain(_record(hurt, DT.EndReason.NONE, 5.0))[0] == "맞음 2번 — -25 × 2", "[explain 맞음 N] %s" % str(touched.explain(_record(hurt, DT.EndReason.NONE, 5.0))))
+	_expect(errs, touched.explain(_record(hurt, DT.EndReason.NONE, 5.0))[0] == "맞음 2번 — -25 x 2", "[explain 맞음 N] %s" % str(touched.explain(_record(hurt, DT.EndReason.NONE, 5.0))))
 
 	# breach_note: 어긴 이벤트에만
 	_expect(errs, thrust.breach_note(thrusts[0] as Dictionary) == "찌르기 — -25", "[breach_note 찌르기] %s" % thrust.breach_note(thrusts[0] as Dictionary))

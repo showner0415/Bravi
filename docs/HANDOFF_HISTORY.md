@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 규칙 갈래 — R06 끝의 문단 (2026-12-09 옮김)
+
+**R06(작은 고침)이 끝나 공용 `stage6-content`에 들었다(2026-12-09, 가지 `R06-fixes`, 작업 폴더 `C:\godot\bravi-r02b`). 계획 `docs/plans/R06-fixes.md` v2(검토 — design 1회 APPROVE · tech 1회 REVISE(T1) → v2 APPROVE, 라운드 2), 커밋 계획 `1d2f70b` · C1 `c33582b` · C2a `1adebb5` · C2b `86b7a8f` · C3(문서). 보고서 `docs/reports/R06-fixes.md`, 결정 2216~2226, 새 테스트 T500~T506. 한 것: N1(속은 패턴의 헛침도 빈틈 0 — 06뿐) · 교전 피격 칸 `engage_hit_posture_loss`(기본 1) · 져 주기 정산 글 "막으려다 맞음"과 `.tres` 일곱의 값 열셋 · `tale_line.gd` 한 번 훑는 표(`build` 243 → 11.1ms) · 헛표시(영영 못 서는 이야기에 `tale_missed`를 적지 않고 지움 — 사슬 포함). 값 0 변경, 골든은 돌려보내는 손의 `tale_missed` 글자만(넷 다시 씀). 넘긴 것: R06a-5 · R04-3 → 판 R8 물음 후보, 046-3 → R07, BACKLOG R06-1~3. **믿는 바탕: C3 문서 트리의 `check.ps1 -Full` OK.** 번호 자리: 결정 R06이 2216~2226을 씀(2227~2240 빔), R08a부터 5000~5199, 테스트 T507~T529. 로드맵 `docs/plans/R08-quest-variety-roadmap.md` v3(차례 R08a → R08b → R08c → R08d → 판 R8(사용자가 직접) → R08e → R08f → R07, 스토리 갈래는 R08d가 공용에 든 뒤 096d2를 다시 열 수 있다 — 2208). **다음은 R08a(덧조건 틀 + 금지 둘 — 로드맵의 R08a 절이 범위의 원본: `commission.gd` · 새 조건 클래스 · `duel_hud.gd` 게이지 자리 · 시험 의뢰 `data/trials/` · 봇 통계 `score,` 줄과 걷기의 덧조건 채점 길(2211)). `/clear` 뒤 "계획 계속 진행해줘"면 R08a의 planner부터 — 가지는 `stage6-content`에서 `R08a-…`를 `C:\godot\bravi-r02b`에 낸다(그 나무의 `R08-quest-variety` 가지는 로드맵 커밋뿐이라 더 쓰지 않는다).** 앞 문단(판 R5c의 답 · 로드맵 R08 승인 · R05c 끝)은 `docs/HANDOFF_HISTORY.md` "1. 지난 문단" 머리.
+
 ### 규칙 갈래 — R06 앞까지의 문단 (2026-12-09 옮김)
 
 **2026-12-09: 판 R5c에 사용자가 답했다 — 여섯 모두 "가"(값 그대로, R06으로 넘긴다), `guild_matteo` 감점 55 그대로(결정 1980, 데이터 0줄). 사용자 지시 "퀘스트 다양화와 함께 규칙 갈래 쪽 먼저" — 메인 스토리 묶음은 096d2 앞에서 멈추고, 규칙 갈래가 R06(작은 고침)과 퀘스트 다양화(로드맵 `docs/plans/R08-quest-variety-roadmap.md` — 첫 묶음 R08a 덧조건 틀 + 금지 둘 · R08b 차례 맞히기 · R08c 시간 창 · R08d 버릇 끌어내기, 금지는 어길 때마다 감점 25, 기존 의뢰 여럿 바꿈, 시험은 연습 화면의 시험 의뢰, R07은 첫 묶음 뒤)를 먼저 한다. 작업 폴더 `C:\godot\bravi-r02b`, 가지 `R08-quest-variety`(공용 29fe2da에서). 아래는 R05c 끝의 문단.**

@@ -658,7 +658,7 @@ func on_event(ev: Dictionary) -> void:
 		for modifier in _commission.modifiers:
 			var breach: String = modifier.breach_note(ev) if modifier != null else ""
 			if breach != "":
-				text = "금지 어김 — " + breach
+				text = "금지 어김: " + breach
 				break
 	if text == "":
 		return

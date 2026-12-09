@@ -37,7 +37,7 @@ func explain(record: DuelRecord) -> Array[String]:
 	var names := NAMES[kind] as Array
 	if n == 0:
 		return ["%s — 감점 없음" % names[1]]
-	return ["%s %d번 — -%d × %d" % [names[2], n, penalty_per, n]]
+	return ["%s %d번 — -%d x %d" % [names[2], n, penalty_per, n]]
 
 
 func breach_note(ev: Dictionary) -> String:
