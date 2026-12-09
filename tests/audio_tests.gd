@@ -982,7 +982,7 @@ func _keys_since(s: Node, mark: int) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for i in range(mark, s.history.size()):
 		var key: StringName = s.history[i]["key"]
-		if key != &"":
+		if key != &"" and s.history[i].get("slot", &"") != &"voice":
 			out.append(key)
 	return out
 

@@ -663,7 +663,8 @@ const STORY_THRESHOLDS := {
 	"ch4": {"min_reputation": 30, "min_done": 5, "min_day": 13, "gap_days": 2},
 	"ch5": {"min_reputation": 32, "min_done": 6, "min_day": 13, "gap_days": 2},
 }
-const FLOW_USERS := "commission/counter.gd,economy/closing.gd,economy/settlement.gd,ui/text_flow.gd"
+## murmur.gd는 붙이지 않고 듣기만 한다(A04 6105).
+const FLOW_USERS := "commission/counter.gd,economy/closing.gd,economy/settlement.gd,murmur.gd,ui/text_flow.gd"
 
 
 func _gd_files(dir_path: String, out: Array[String]) -> void:

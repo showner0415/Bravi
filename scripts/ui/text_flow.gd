@@ -1,7 +1,7 @@
 class_name TextFlow
 extends Node
 ## 손님의 말을 한 자씩 흘리는 노드. Label의 자식으로 붙는다(계획 A06 C1, 결정 6070~6074).
-## 신호 넷만 낸다 — 소리는 A04가 받는다. Sound · SoundKeys를 쓰지 않는다(6073).
+## 신호 넷만 낸다 — 소리는 scripts/murmur.gd가 받는다(A04). Sound · SoundKeys를 쓰지 않는다(6073).
 ## RichTextLabel은 받지 않는다: BBCode를 쓰면 글자 세기를 get_parsed_text()로 해야 한다.
 
 const Ui := preload("res://scripts/day_ui.gd")
@@ -200,6 +200,15 @@ static func _chunk_cadence(chunk: String) -> StringName:
 
 func is_flowing() -> bool:
 	return _flowing
+
+
+## 웅얼거림이 음절의 때를 미리 짓는 읽기(6109). 즉시 · 다시 보는 글이면 빈 사전.
+func timeline() -> Dictionary:
+	return _plan
+
+
+func first_index() -> int:
+	return _start
 
 
 ## 붙들었던 흐름을 흐르게 한다(첫머리 글 판이 닫힌 때).
