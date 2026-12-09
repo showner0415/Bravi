@@ -11,75 +11,75 @@ assets/audio/sfx/duel_tell_shove.wav	sfx	E3\E3-E-duel_tell_shove.mp3	E3-E	-14			
 assets/audio/sfx/duel_feint.wav	sfx	E3\E3-x-duel_feint-A.mp3	10.3-A(6171)	-16						in
 assets/audio/sfx/duel_withdraw.wav	sfx	E3\E3-x-duel_withdraw-A.mp3	10.3-A(6181)	-14						in
 assets/audio/sfx/duel_step.wav	sfx	E3\E3-x-duel_step.mp3	10.3(6181)	-18						in
-assets/audio/sfx/duel_step_2.wav	sfx	A02b\duel_step-A-v2.mp3	10.3(6181)	-18						pending
-assets/audio/sfx/duel_step_3.wav	sfx	A02b\duel_step-A-v3.mp3	10.3(6181)	-18						pending
+assets/audio/sfx/duel_step_2.wav	sfx	A02b\duel_step-A-v2.mp3	10.3(6181)	-18						in
+assets/audio/sfx/duel_step_3.wav	sfx	A02b\duel_step-A-v3.mp3	10.3(6181)	-18						in
 assets/audio/sfx/duel_graze_dealt.wav	sfx	E4\E4-A-duel_graze_dealt.mp3	E4-A	-8						in
 assets/audio/sfx/duel_graze_taken.wav	sfx	E4\E4-A-duel_graze_taken.mp3	E4-A	-8						in
 assets/audio/sfx/duel_hit_dealt.wav	sfx	E4\E4-A-duel_hit_dealt.mp3	E4-A	-4						in
 assets/audio/sfx/duel_hit_taken.wav	sfx	E4\E4-A-duel_hit_taken.mp3	E4-A	-4						in
 assets/audio/sfx/counter_accept.wav	sfx	U1\U1-A-counter_accept.mp3	U1-A	-14						in
 assets/audio/sfx/ui_button.wav	sfx	U1\U1-A-ui_button.mp3	U1-A	-20						in
-assets/audio/sfx/ui_button_2.wav	sfx	A02b\ui_button-A-v2.mp3	U1-A	-20						pending
-assets/audio/sfx/ui_button_3.wav	sfx	A02b\ui_button-A-v3.mp3	U1-A	-20						pending
+assets/audio/sfx/ui_button_2.wav	sfx	A02b\ui_button-A-v2.mp3	U1-A	-20						in
+assets/audio/sfx/ui_button_3.wav	sfx	A02b\ui_button-A-v3.mp3	U1-A	-20						in
 assets/audio/sfx/ui_panel_open.wav	sfx	U1\U1-A-ui_panel_open.mp3	U1-A	-18						in
 assets/audio/sfx/counter_haggle_agreed.wav	sfx	U2\U2-A-counter_haggle_agreed.mp3	U2-A	-14						in
 assets/audio/sfx/settle_coin.wav	sfx	U2\U2-A-settle_coin.mp3	U2-A	-12						in
 assets/audio/sfx/settle_rep_up.wav	sfx	U2\U2-A-settle_rep_up.mp3	U2-A	-14						in
-assets/audio/sfx/duel_parry_chain.wav	sfx	A02b\duel_parry_chain-C.mp3	E2-C	-9						pending
-assets/audio/sfx/duel_dodge_open.wav	sfx	A02b\duel_dodge_open-C.mp3	E2-C	-9						pending
-assets/audio/sfx/duel_stagger.wav	sfx	A02b\duel_stagger-C.mp3	E2-C	-6						pending
-assets/audio/sfx/duel_my_blocked.wav	sfx	A02b\duel_my_blocked-B.mp3	E1-B	-10						pending
-assets/audio/sfx/duel_meet.wav	sfx	A02b\duel_meet-B.mp3	E1-B	-9						pending
-assets/audio/sfx/duel_hit_forbidden.wav	sfx	A02b\duel_hit_forbidden-A.mp3	E4-A	-6						pending
-assets/audio/sfx/duel_disarm.wav	sfx	A02b\duel_disarm-C.mp3	10.3	-6						pending
-assets/audio/sfx/duel_bitten.wav	sfx	A02b\duel_bitten-A.mp3	10.3	-11						pending
-assets/audio/sfx/duel_whiff.wav	sfx	A02b\duel_whiff-A.mp3	10.3	-14						pending
-assets/audio/sfx/duel_recover.wav	sfx	A02b\duel_recover-B.mp3	10.3	-12						pending
-assets/audio/sfx/duel_pushed_back.wav	sfx	A02b\duel_pushed_back-A.mp3	10.3	-9						pending
-assets/audio/sfx/duel_time_up.wav	sfx	A02b\duel_time_up-A.mp3	10.3	-10						pending
-assets/audio/sfx/duel_press.wav	sfx	A02b\duel_press-A.mp3	10.3	-18						pending
-assets/audio/sfx/duel_press_2.wav	sfx	A02b\duel_press-A-v2.mp3	10.3	-18						pending
-assets/audio/sfx/duel_press_3.wav	sfx	A02b\duel_press-A-v3.mp3	10.3	-18						pending
-assets/audio/sfx/duel_swing_thrust.wav	sfx	A02b\duel_swing_thrust-A.mp3	10.3	-16						pending
-assets/audio/sfx/duel_swing_thrust_2.wav	sfx	A02b\duel_swing_thrust-A-v2.mp3	10.3	-16						pending
-assets/audio/sfx/duel_swing_thrust_3.wav	sfx	A02b\duel_swing_thrust-A-v3.mp3	10.3	-16						pending
-assets/audio/sfx/duel_swing_cut.wav	sfx	A02b\duel_swing_cut-A.mp3	10.3	-16						pending
-assets/audio/sfx/duel_swing_cut_2.wav	sfx	A02b\duel_swing_cut-A-v2.mp3	10.3	-16						pending
-assets/audio/sfx/duel_swing_cut_3.wav	sfx	A02b\duel_swing_cut-A-v3.mp3	10.3	-16						pending
-assets/audio/sfx/duel_lunge.wav	sfx	A02b\duel_lunge-A.mp3	10.3	-13						pending
-assets/audio/sfx/duel_opp_swing.wav	sfx	A02b\duel_opp_swing-A.mp3	10.3	-16						pending
-assets/audio/sfx/duel_opp_swing_2.wav	sfx	A02b\duel_opp_swing-A-v2.mp3	10.3	-16						pending
-assets/audio/sfx/duel_opp_swing_3.wav	sfx	A02b\duel_opp_swing-A-v3.mp3	10.3	-16						pending
-assets/audio/sfx/duel_guard_up.wav	sfx	A02b\duel_guard_up-A.mp3	10.3	-16						pending
-assets/audio/sfx/duel_guard_up_2.wav	sfx	A02b\duel_guard_up-A-v2.mp3	10.3	-16						pending
-assets/audio/sfx/duel_guard_up_3.wav	sfx	A02b\duel_guard_up-A-v3.mp3	10.3	-16						pending
-assets/audio/sfx/duel_begin.wav	sfx	A02b\duel_begin-A.mp3	10.3	-14						pending
-assets/audio/sfx/counter_enter.wav	sfx	A02b\counter_enter-C.mp3	10.3-C(6191)	-14						pending
-assets/audio/sfx/counter_refuse.wav	sfx	A02b\counter_refuse-A.mp3	U1-A	-14						pending
-assets/audio/sfx/counter_haggle_refused.wav	sfx	A02b\counter_haggle_refused-A.mp3	U2-A	-14						pending
-assets/audio/sfx/settle_rep_down.wav	sfx	A02b\settle_rep_down-A.mp3	U2-A	-14						pending
-assets/audio/sfx/settle_star_up.wav	sfx	A02b\settle_star_up-A.mp3	U2-A	-12						pending
-assets/audio/sfx/settle_star_down.wav	sfx	A02b\settle_star_down-A.mp3	U2-A	-12						pending
-assets/audio/sfx/settle_injury.wav	sfx	A02b\settle_injury-A.mp3	10.3	-14						pending
-assets/audio/sfx/closing_ledger_line.wav	sfx	A02b\closing_ledger_line-A.mp3	U1-A	-16						pending
-assets/audio/sfx/closing_ledger_line_2.wav	sfx	A02b\closing_ledger_line-A-v2.mp3	U1-A	-16						pending
-assets/audio/sfx/closing_ledger_line_3.wav	sfx	A02b\closing_ledger_line-A-v3.mp3	U1-A	-16						pending
-assets/audio/sfx/closing_coin_out.wav	sfx	A02b\closing_coin_out-A.mp3	U2-A	-14						pending
-assets/audio/sfx/closing_chapter_page.wav	sfx	A02b\closing_chapter_page-A.mp3	U1-A	-12						pending
-assets/audio/sfx/closing_next_day.wav	sfx	A02b\closing_next_day-A.mp3	10.3	-14						pending
-assets/audio/sfx/shop_buy.wav	sfx	A02b\shop_buy-A.mp3	U2-A	-14						pending
-assets/audio/sfx/shop_new_item.wav	sfx	A02b\shop_new_item-A.mp3	10.3	-14						pending
-assets/audio/sfx/ui_panel_close.wav	sfx	A02b\ui_panel_close-A.mp3	U1-A	-18						pending
-assets/audio/sfx/ui_page.wav	sfx	A02b\ui_page-A.mp3	U1-A	-18						pending
-assets/audio/sfx/ui_page_2.wav	sfx	A02b\ui_page-A-v2.mp3	U1-A	-18						pending
+assets/audio/sfx/duel_parry_chain.wav	sfx	A02b\duel_parry_chain-C.mp3	E2-C	-9						in
+assets/audio/sfx/duel_dodge_open.wav	sfx	A02b\duel_dodge_open-C.mp3	E2-C	-9						in
+assets/audio/sfx/duel_stagger.wav	sfx	A02b\duel_stagger-C.mp3	E2-C	-6						in
+assets/audio/sfx/duel_my_blocked.wav	sfx	A02b\duel_my_blocked-B.mp3	E1-B	-10						in
+assets/audio/sfx/duel_meet.wav	sfx	A02b\duel_meet-B.mp3	E1-B	-9						in
+assets/audio/sfx/duel_hit_forbidden.wav	sfx	A02b\duel_hit_forbidden-A.mp3	E4-A	-6						in
+assets/audio/sfx/duel_disarm.wav	sfx	A02b\duel_disarm-C.mp3	10.3	-6						in
+assets/audio/sfx/duel_bitten.wav	sfx	A02b\duel_bitten-A.mp3	10.3	-11						in
+assets/audio/sfx/duel_whiff.wav	sfx	A02b\duel_whiff-A.mp3	10.3	-14						in
+assets/audio/sfx/duel_recover.wav	sfx	A02b\duel_recover-B.mp3	10.3	-12						in
+assets/audio/sfx/duel_pushed_back.wav	sfx	A02b\duel_pushed_back-A.mp3	10.3	-9						in
+assets/audio/sfx/duel_time_up.wav	sfx	A02b\duel_time_up-A.mp3	10.3	-10						in
+assets/audio/sfx/duel_press.wav	sfx	A02b\duel_press-A.mp3	10.3	-18						in
+assets/audio/sfx/duel_press_2.wav	sfx	A02b\duel_press-A-v2.mp3	10.3	-18						in
+assets/audio/sfx/duel_press_3.wav	sfx	A02b\duel_press-A-v3.mp3	10.3	-18						in
+assets/audio/sfx/duel_swing_thrust.wav	sfx	A02b\duel_swing_thrust-A.mp3	10.3	-16						in
+assets/audio/sfx/duel_swing_thrust_2.wav	sfx	A02b\duel_swing_thrust-A-v2.mp3	10.3	-16						in
+assets/audio/sfx/duel_swing_thrust_3.wav	sfx	A02b\duel_swing_thrust-A-v3.mp3	10.3	-16						in
+assets/audio/sfx/duel_swing_cut.wav	sfx	A02b\duel_swing_cut-A.mp3	10.3	-16						in
+assets/audio/sfx/duel_swing_cut_2.wav	sfx	A02b\duel_swing_cut-A-v2.mp3	10.3	-16						in
+assets/audio/sfx/duel_swing_cut_3.wav	sfx	A02b\duel_swing_cut-A-v3.mp3	10.3	-16						in
+assets/audio/sfx/duel_lunge.wav	sfx	A02b\duel_lunge-A.mp3	10.3	-13						in
+assets/audio/sfx/duel_opp_swing.wav	sfx	A02b\duel_opp_swing-A.mp3	10.3	-16						in
+assets/audio/sfx/duel_opp_swing_2.wav	sfx	A02b\duel_opp_swing-A-v2.mp3	10.3	-16						in
+assets/audio/sfx/duel_opp_swing_3.wav	sfx	A02b\duel_opp_swing-A-v3.mp3	10.3	-16						in
+assets/audio/sfx/duel_guard_up.wav	sfx	A02b\duel_guard_up-A.mp3	10.3	-16						in
+assets/audio/sfx/duel_guard_up_2.wav	sfx	A02b\duel_guard_up-A-v2.mp3	10.3	-16						in
+assets/audio/sfx/duel_guard_up_3.wav	sfx	A02b\duel_guard_up-A-v3.mp3	10.3	-16						in
+assets/audio/sfx/duel_begin.wav	sfx	A02b\duel_begin-A.mp3	10.3	-14						in
+assets/audio/sfx/counter_enter.wav	sfx	A02b\counter_enter-C.mp3	10.3-C(6191)	-14						in
+assets/audio/sfx/counter_refuse.wav	sfx	A02b\counter_refuse-A.mp3	U1-A	-14						in
+assets/audio/sfx/counter_haggle_refused.wav	sfx	A02b\counter_haggle_refused-A.mp3	U2-A	-14						in
+assets/audio/sfx/settle_rep_down.wav	sfx	A02b\settle_rep_down-A.mp3	U2-A	-14						in
+assets/audio/sfx/settle_star_up.wav	sfx	A02b\settle_star_up-A.mp3	U2-A	-12						in
+assets/audio/sfx/settle_star_down.wav	sfx	A02b\settle_star_down-A.mp3	U2-A	-12						in
+assets/audio/sfx/settle_injury.wav	sfx	A02b\settle_injury-A.mp3	10.3	-14						in
+assets/audio/sfx/closing_ledger_line.wav	sfx	A02b\closing_ledger_line-A.mp3	U1-A	-16						in
+assets/audio/sfx/closing_ledger_line_2.wav	sfx	A02b\closing_ledger_line-A-v2.mp3	U1-A	-16						in
+assets/audio/sfx/closing_ledger_line_3.wav	sfx	A02b\closing_ledger_line-A-v3.mp3	U1-A	-16						in
+assets/audio/sfx/closing_coin_out.wav	sfx	A02b\closing_coin_out-A.mp3	U2-A	-14						in
+assets/audio/sfx/closing_chapter_page.wav	sfx	A02b\closing_chapter_page-A.mp3	U1-A	-12						in
+assets/audio/sfx/closing_next_day.wav	sfx	A02b\closing_next_day-A.mp3	10.3	-14						in
+assets/audio/sfx/shop_buy.wav	sfx	A02b\shop_buy-A.mp3	U2-A	-14						in
+assets/audio/sfx/shop_new_item.wav	sfx	A02b\shop_new_item-A.mp3	10.3	-14						in
+assets/audio/sfx/ui_panel_close.wav	sfx	A02b\ui_panel_close-A.mp3	U1-A	-18						in
+assets/audio/sfx/ui_page.wav	sfx	A02b\ui_page-A.mp3	U1-A	-18						in
+assets/audio/sfx/ui_page_2.wav	sfx	A02b\ui_page-A-v2.mp3	U1-A	-18						in
 assets/audio/voice/mid/mid_01.wav	voice	V1\V1-E-01.mp3	V1-E	-12	90	15				in
 assets/audio/voice/mid/mid_02.wav	voice	V1\V1-E-02.mp3	V1-E	-12	90	15				in
 assets/audio/voice/mid/mid_03.wav	voice	V1\V1-E-03.mp3	V1-E	-12	90	15				in
 assets/audio/voice/mid/mid_04.wav	voice	V1\V1-E-04.mp3	V1-E	-12	90	15				in
-assets/audio/voice/mid/mid_05.wav	voice	A02b\V1-E-05.mp3	V1-E	-12	90	15				pending
-assets/audio/voice/mid/mid_06.wav	voice	A02b\V1-E-06.mp3	V1-E	-12	90	15				pending
-assets/audio/voice/mid/mid_07.wav	voice	A02b\V1-E-07.mp3	V1-E	-12	90	15				pending
-assets/audio/voice/mid/mid_08.wav	voice	A02b\V1-E-08.mp3	V1-E	-12	90	15				pending
+assets/audio/voice/mid/mid_05.wav	voice	A02b\V1-E-05.mp3	V1-E	-12	90	15				in
+assets/audio/voice/mid/mid_06.wav	voice	A02b\V1-E-06.mp3	V1-E	-12	90	15				in
+assets/audio/voice/mid/mid_07.wav	voice	A02b\V1-E-07.mp3	V1-E	-12	90	15				in
+assets/audio/voice/mid/mid_08.wav	voice	A02b\V1-E-08.mp3	V1-E	-12	90	15				in
 assets/audio/music/mus_title.ogg	loop	M1\M1-E.mp3	M1-E	-23						in
 assets/audio/music/mus_counter.ogg	loop	M1\M1-E.mp3	M1-E	-23						in
 assets/audio/music/mus_duel.ogg	loop	M3\M3-C.mp3	M3-C	-23						in

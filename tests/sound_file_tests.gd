@@ -10,7 +10,7 @@ const MID_COUNT := 8
 const KINDS: Array[String] = ["sfx", "voice", "loop", "sting", "amb"]
 const STATES: Array[String] = ["in", "pending"]
 ## C3에서 참으로: 표의 모든 줄이 in이어야 한다.
-const ALL_IN := false
+const ALL_IN := true
 const PEAK_TOLERANCE_DB := 0.3
 const LEAD_MAX_MS := 5.0
 const LONG_CLOSING: Array[String] = ["closing_chapter_page", "closing_next_day"]
