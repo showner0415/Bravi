@@ -71,6 +71,7 @@ var _warn: Label
 ## 화면 탭의 칸(다른 탭으로 옮기면 비운다: 지워진 노드를 처리기가 건드리지 않게).
 var _mode_buttons := {}
 var _size_buttons := {}
+var _text_buttons := {}
 var _display_now: Label
 
 
@@ -136,6 +137,7 @@ func _select_tab(index: int) -> void:
 	_value_labels.clear()
 	_mode_buttons.clear()
 	_size_buttons.clear()
+	_text_buttons.clear()
 	_display_now = null
 	for child in _body.get_children():
 		_body.remove_child(child)
@@ -402,6 +404,20 @@ func _build_display(body: VBoxContainer) -> void:
 		button.button_group = size_group
 		button.custom_minimum_size = Vector2(170, 42)
 		_size_buttons[dims] = button
+	# 6070: 글 흐름 줄은 화면 탭에 둔다(탭을 새로 만들지 않는다).
+	var text_row := HBoxContainer.new()
+	text_row.add_theme_constant_override("separation", 8)
+	body.add_child(text_row)
+	var text_label := Ui.add_label(text_row, "글 흐름", 24)
+	text_label.custom_minimum_size = Vector2(160, 0)
+	var text_group := ButtonGroup.new()
+	var text_names := {&"slow": "느리게", &"normal": "보통", &"fast": "빠르게", &"instant": "즉시"}
+	for speed: StringName in text_names:
+		var button := Ui.add_button(text_row, String(text_names[speed]), 18, "TextSpeed_%s" % String(speed))
+		button.toggle_mode = true
+		button.button_group = text_group
+		button.custom_minimum_size = Vector2(120, 42)
+		_text_buttons[speed] = button
 	_display_now = Ui.add_label(body, "", 18)
 	_display_now.name = "DisplayNow"
 	var hint := Ui.add_wrapped(body, DISPLAY_HINT, 16, Ui.DIM)
@@ -426,6 +442,9 @@ func _build_display(body: VBoxContainer) -> void:
 		(_mode_buttons[mode] as Button).pressed.connect(_on_display_mode.bind(mode))
 	for dims in _size_buttons:
 		(_size_buttons[dims] as Button).pressed.connect(_on_display_size.bind(dims))
+	_refresh_text_speed()
+	for speed in _text_buttons:
+		(_text_buttons[speed] as Button).pressed.connect(_on_text_speed.bind(speed))
 
 
 ## 마지막 글자의 받침으로 "으로"와 "로"를 고른다(크기 이름은 숫자로 끝난다: 1·8은 ㄹ 받침, 0·3·6·7은 받침).
@@ -445,9 +464,24 @@ func _on_display_size(dims: Vector2i) -> void:
 	_refresh_display()
 
 
+func _on_text_speed(speed: StringName) -> void:
+	_settings.set_text_speed(speed)
+	_settings.save()
+	_refresh_text_speed()
+
+
+func _refresh_text_speed() -> void:
+	for key in _text_buttons:
+		var button := _text_buttons[key] as Button
+		if is_instance_valid(button):
+			button.set_pressed_no_signal(key == _settings.text_speed)
+
+
 func _on_settings_changed(section: StringName, _key: StringName) -> void:
 	if section == &"display":
 		_refresh_display()
+	elif section == &"text":
+		_refresh_text_speed()
 
 
 ## 눌림과 "지금" 글만 다시 쓴다. 노드를 붙이거나 떼지 않는다(결정 527).

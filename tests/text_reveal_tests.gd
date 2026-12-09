@@ -30,6 +30,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6072", "name": "끝까지 보이기: 누름 · 붙들기 · 차례 · 기다리지 않는 다섯 · 입력을 먹지 않음", "fn": t6072_input},
 		{"id": "T6073", "name": "다시 보는 글의 기억 · 즉시 · 그룹", "fn": t6073_memory},
 		{"id": "T6074", "name": "설정 칸 text.speed: 읽고 쓰기 · 옛 파일 · detach", "fn": t6074_settings},
+		{"id": "T6077", "name": "설정 화면 글 흐름 줄: 버튼 넷 · 한 그룹 · 눌림 · 저장 · 다른 갈래 신호", "fn": t6077_screen},
 	]
 
 
@@ -585,4 +586,62 @@ func t6074_settings() -> String:
 	var auto := _tree.root.get_node_or_null(^"/root/Settings")
 	if auto != null:
 		_expect(errs, auto.text_speed == &"instant", "자동 로드 Settings가 instant가 아님(러너가 detach_for_run을 부름)")
+	return _result(errs)
+
+
+# ================================================================ T6077
+
+func _open_screen(settings: Node) -> SettingsScreen:
+	var parent := Control.new()
+	parent.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tree.root.add_child(parent)
+	_made.append(parent)
+	var screen := SettingsScreen.open(parent, settings)
+	_layout_now(screen)
+	return screen
+
+
+## 코드로 만든 컨테이너는 프레임 없이 자리를 잡지 않는다: 위에서부터 한 번 앉힌다(display_tests의 꼴).
+func _layout_now(node: Node) -> void:
+	if node is Container:
+		node.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	for child in node.get_children():
+		_layout_now(child)
+
+
+func _speed_on(screen: Node, speed: String) -> bool:
+	var button := screen.find_child("TextSpeed_" + speed, true, false) as Button
+	return button != null and button.button_pressed
+
+
+func t6077_screen() -> String:
+	var errs: Array[String] = []
+	_save_buses()
+	Store.erase(TEST_PATH)
+	var m := _make(TEST_PATH)
+	var screen := _open_screen(m)
+	var tab := screen.find_child("TabDisplay", true, false) as Button
+	if tab != null:
+		tab.pressed.emit()
+	_layout_now(screen)
+	var names := ["slow", "normal", "fast", "instant"]
+	var group: ButtonGroup = null
+	for speed in names:
+		var button := screen.find_child("TextSpeed_" + speed, true, false) as Button
+		_expect(errs, button != null, "TextSpeed_%s 없음" % speed)
+		if button == null:
+			return _result(errs)
+		if group == null:
+			group = button.button_group
+		_expect(errs, button.toggle_mode and button.button_group != null and button.button_group == group, "TextSpeed_%s가 한 그룹이 아님" % speed)
+	_expect(errs, screen.find_children("TextSpeed_*", "Button", true, false).size() == 4, "TextSpeed_ 버튼이 넷이 아님")
+	_expect(errs, _speed_on(screen, "normal") and not _speed_on(screen, "slow") and not _speed_on(screen, "fast") and not _speed_on(screen, "instant"), "처음 눌림이 normal 하나가 아님")
+	var fast := screen.find_child("TextSpeed_fast", true, false) as Button
+	fast.pressed.emit()
+	_expect(errs, m.text_speed == &"fast", "fast를 눌러도 text_speed가 안 바뀜")
+	_expect(errs, _speed_on(screen, "fast") and not _speed_on(screen, "normal"), "fast를 누른 뒤 눌림이 따라오지 않음")
+	var text: Dictionary = _read_json().get("text", {}) as Dictionary
+	_expect(errs, text.get("speed") == "fast", "파일에 text.speed fast가 없음")
+	m.set_text_speed(&"slow")
+	_expect(errs, _speed_on(screen, "slow") and not _speed_on(screen, "fast"), "다른 갈래 신호로 눌림이 바뀌지 않음")
 	return _result(errs)
