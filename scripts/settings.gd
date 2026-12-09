@@ -10,6 +10,8 @@ const SETTINGS_ENV := "BRAVI_SETTINGS_PATH"
 const VERSION := 1
 const SoundScript := preload("res://scripts/sound.gd")
 const DEFAULT_VOLUME := 100
+## 6070: 글 흐름 속도 칸 넷의 초당 글자 수(즉시 = 0). 처음 값은 normal.
+const TEXT_CPS := {&"slow": 30.0, &"normal": 40.0, &"fast": 80.0, &"instant": 0.0}
 const VOLUME_STEP := 5
 ## 음량 칸 넷(6046). 칸이 거는 버스: 음악은 환경음도 따른다.
 const CHANNELS: Array[StringName] = [&"master", &"music", &"sfx", &"voice"]
@@ -54,6 +56,9 @@ var _dirty := false
 var _write_controls := false
 ## 화면을 적을 까닭(_write_controls와 같은 까닭, 결정 526).
 var _write_display := false
+## 글 흐름 속도(6070). 읽은 파일에 text가 있었거나 바꿨을 때만 적는다.
+var text_speed: StringName = &"normal"
+var _write_text := false
 
 
 func _ready() -> void:
@@ -94,6 +99,12 @@ static func normalize(raw: Dictionary) -> Dictionary:
 	out["audio"] = audio
 	out["controls"] = clean_controls(raw.get("controls"))["codes"]
 	out["display"] = clean_display(raw.get("display"))["display"]
+	var text := {}
+	if raw.get("text") is Dictionary:
+		text = (raw["text"] as Dictionary).duplicate(true)
+	var speed: Variant = text.get("speed")
+	text["speed"] = String(speed) if speed is String and TEXT_CPS.has(StringName(speed)) else "normal"
+	out["text"] = text
 	return out
 
 
@@ -186,6 +197,8 @@ func _load() -> void:
 	display = {"mode": StringName(file_display["mode"]), "size": Vector2i(int(file_display["width"]), int(file_display["height"]))}
 	display_repaired = bool(shown["repaired"])
 	_write_display = raw.has("display")
+	text_speed = StringName(String((_data["text"] as Dictionary)["speed"]))
+	_write_text = raw.has("text")
 	_dirty = false
 
 
@@ -213,6 +226,21 @@ func set_muted(value: bool) -> void:
 	_dirty = true
 	apply_audio()
 	changed.emit(&"audio", &"muted")
+
+
+## 모르는 값은 아무것도 안 한다(6070).
+func set_text_speed(value: StringName) -> void:
+	if not TEXT_CPS.has(value) or value == text_speed:
+		return
+	text_speed = value
+	_dirty = true
+	_write_text = true
+	changed.emit(&"text", &"speed")
+
+
+## 초당 글자 수. 즉시는 0.0, 모르는 값은 보통(6070).
+static func chars_per_sec(speed: StringName) -> float:
+	return float(TEXT_CPS.get(speed, TEXT_CPS[&"normal"]))
 
 
 ## 진폭의 제곱 곡선(6046): 50 = -12 dB, 0 = -80 dB.
@@ -384,9 +412,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## 러너·찍기·스모크가 쓴다(결정 523·531): 쓰기를 끄고 조작·화면을 처음 값으로. 플레이어의 파일이 테스트의 키·창을 바꾸지 않게.
+## 6076: 글 흐름은 처음 값이 아니라 즉시(흐름 없음)로 둔다 — 찍기·스모크가 벽시계에 흔들리지 않게.
 ## _window_calls·_apply_count는 건드리지 않는다(되돌리면 확인 줄이 실패할 수 없게 된다).
 func detach_for_run() -> void:
 	path = ""
+	text_speed = &"instant"
 	controls = Controls.default_codes()
 	controls_repaired = false
 	apply_controls()
@@ -422,6 +452,12 @@ func save() -> bool:
 		out["display"] = shown
 	else:
 		out.erase("display")
+	if _write_text:
+		var spoken: Dictionary = out.get("text", {})
+		spoken["speed"] = String(text_speed)
+		out["text"] = spoken
+	else:
+		out.erase("text")
 	out["version"] = maxi(int(out.get("version", 1)), 1)
 	if not SaveStore.write(path, out):
 		return false
