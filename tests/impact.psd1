@@ -33,7 +33,7 @@
 	# Hand rules: only what the reverse index cannot see. Tests = test stems (or helper stems under tests/, which stand for every test that loads them).
 	Rules = @(
 		@{ Name = 'commissions'; Glob = @('data/commissions/*'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @('select-many', 'select-story', 'select-posture'); Sim = $false },
-		@{ Name = 'trials'; Glob = @('data/trials/*'); Tests = @('modifier_tests', 'practice_screen_tests', 'score_script_tests'); Steps = @(); Ui = @('select'); Sim = $false },
+		@{ Name = 'trials'; Glob = @('data/trials/*'); Tests = @('modifier_tests', 'practice_screen_tests', 'score_script_tests', 'sequence_tests'); Steps = @(); Ui = @('select'); Sim = $false },
 		@{ Name = 'schedule'; Glob = @('data/days/*', 'data/tales/*', 'data/story/*', 'data/day_schedule.tres'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @('counter-ch', 'closing-ch', 'title-ch', 'counter-story', 'closing-story', 'counter-tale', 'closing-tale', 'counter-week2'); Sim = $false },
 		@{ Name = 'clients'; Glob = @('assets/art/clients/*'); Tests = @(); Steps = @(); Ui = @('counter-'); Sim = $false },
 		@{ Name = 'stages'; Glob = @('data/stages/*', 'assets/art/stages/*'); Tests = @(); Steps = @('opponent'); Ui = @('duel-'); Sim = $false },
@@ -80,7 +80,7 @@
 		A = @('project_tests', 'core_tests', 'commission_tests', 'scene_tests', 'flow_tests', 'day_tests', 'part_tests', 'bind_tests', 'lunge_tests', 'reputation_tests', 'haggle_tests', 'save_tests', 'client_line_tests', 'safety_tests', 'tidy_tests', 'opponent_art_tests', 'curve_check_tests', 'stage_tests', 'hand_tests', 'manuscript_tests')
 		B = @('counter_art_tests', 'second_opponent_tests', 'third_opponent_tests', 'pattern_tests', 'pattern_cell_tests', 'opening_chance_tests', 'painted_ui_tests', 'settings_tests', 'pause_tests', 'controls_tests', 'display_tests', 'part_effect_tests', 'style_tests', 'practice_screen_tests', 'fourth_opponent_tests', 'state_hint_tests', 'mark_shape_tests', 'fifth_opponent_tests', 'spar_tests', 'feint_tests', 'eleventh_opponent_tests', 'long_frame_tests', 'character_tests', 'twelfth_opponent_tests', 'thirteenth_opponent_tests')
 		C = @('sixth_opponent_tests', 'withdraw_tests', 'seventh_opponent_tests', 'court_noble_tests', 'pair_tests', 'hold_tests', 'week_tests', 'stage6_tests', 'cover_tests', 'eighth_opponent_tests', 'hit_feel_tests', 'contact_tests', 'sound_tests', 'sequel_tests', 'sequel2_tests', 'swing_motion_tests', 'meet_tests', 'ninth_opponent_tests', 'injury_tests', 'ward_tests', 'boar_drive_tests', 'closing_tests', 'fourteenth_opponent_tests')
-		D = @('tale_tests', 'week2_frame_tests', 'measure_bot_tests', 'disarm_tests', 'habit_tests', 'story_tests', 'story_screen_tests', 'chapter_tests', 'tenth_opponent_tests', 'chain_tests', 'score_script_tests', 'modifier_tests')
+		D = @('tale_tests', 'week2_frame_tests', 'measure_bot_tests', 'disarm_tests', 'habit_tests', 'story_tests', 'story_screen_tests', 'chapter_tests', 'tenth_opponent_tests', 'chain_tests', 'score_script_tests', 'modifier_tests', 'sequence_tests')
 	}
 
 	# Files that hold the nine stats-layer tests (STATS_IDS in tests/run_tests.gd).

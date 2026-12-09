@@ -458,6 +458,8 @@ func _combo_key(c: Commission) -> String:
 		var script_path: String = condition.get_script().resource_path
 		if condition is TargetPartCondition:
 			script_path += ":%d" % (condition as TargetPartCondition).target_part
+		elif condition is SequenceCondition and not (condition as SequenceCondition).steps.is_empty():
+			script_path += ":%d" % (condition as SequenceCondition).steps[0].part
 		parts.append(script_path.get_file())
 	parts.sort()
 	var mods: Array[String] = []
