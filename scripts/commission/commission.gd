@@ -11,6 +11,8 @@ extends Resource
 @export var opponent_wears_hat := false
 ## 결투의 무대(결정 295). 비면 결투 씬의 기본 무대다. 표시만 하고 판정에 넘기지 않는다.
 @export var stage: StageData
+## 결투의 곡(계획 A07, 결정 6201). 비면 평소 곡(mus_duel). 예외 결투만 SoundKeys.DUEL_MUSIC_CHOICES의 하나.
+@export var duel_music: StringName = &""
 ## 카운터와 정산에 서는 의뢰인 그림(결정 347). 비면 색 도형이다.
 @export var client_portrait: Texture2D
 ## 상대의 자세 칸을 이 의뢰가 정한다(계획 043 결정 659). 0이면 상대 데이터 그대로다. 두 칸이 0이면 fit_opponent는 같은 객체를 돌려준다.

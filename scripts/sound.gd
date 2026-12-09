@@ -46,7 +46,7 @@ const SCENE_CUES := {
 	&"title": [&"mus_title", &""],
 	&"select": [&"mus_counter", &"counter"],
 	&"counter": [&"mus_counter", &"counter"],
-	&"duel": [&"mus_duel", AMB_FROM_PLACE],
+	&"duel": [&"mus_duel_frame", AMB_FROM_PLACE],
 	&"settlement": [&"", &"counter"],
 	&"closing": [&"mus_closing", &"counter"],
 }
@@ -387,11 +387,17 @@ func enter_scene(scene: StringName, place: StringName = &"") -> void:
 	_enter_layer(ambience, amb, false)
 
 
-## 반복 곡을 sec초에 걸쳐 잦아들게 한다(환경음은 그대로). 결투의 END가 부른다.
+## 반복 곡을 sec초에 걸쳐 잦아들게 한다(환경음은 그대로).
 func fade_music(sec: float) -> void:
 	for i in 2:
 		music.rate[i] = 1.0 / maxf(sec, 0.01)
 	music.active = -1
+
+
+## 6205: 장면 안에서 반복 곡만 바꾼다(환경음 · 짧은 곡 · 물러남은 그대로). 결투의 맞붙음 · 끝이 부른다.
+func set_music(cue: StringName, sec: float) -> void:
+	_sync_cache()
+	_enter_layer(music, cue, true, sec)
 
 
 ## 짧은 곡. 나는 동안 반복 곡이 물러난다. 파일이 없으면 거짓이고 물러나지 않는다.
@@ -611,16 +617,16 @@ func _loop_stream(cue: StringName, is_music: bool) -> AudioStream:
 
 # ---------------------------------------------------------------- 음악 · 환경음
 
-func _enter_layer(layer: Layer, cue: StringName, is_music: bool) -> void:
+func _enter_layer(layer: Layer, cue: StringName, is_music: bool, sec: float = CROSSFADE_SEC) -> void:
 	if cue == &"":
 		layer.cue = &""
-		_fade_layer(layer, CROSSFADE_SEC)
+		_fade_layer(layer, sec)
 		return
 	if cue == layer.cue and layer.active >= 0:
 		return
 	var stream := _loop_stream(cue, is_music)
 	layer.cue = cue
-	_fade_layer(layer, CROSSFADE_SEC)
+	_fade_layer(layer, sec)
 	if stream == null:
 		return
 	var idx := 1 - layer.last

@@ -1,5 +1,5 @@
 extends RefCounted
-## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047). T6131 · T6132(A05 C1, 6133 · 6134). T6130 · T6133 · T6134(A05 C2, 6132 · 6135).
+## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047). T6131 · T6132(A05 C1, 6133 · 6134). T6130 · T6133 · T6134(A05 C2, 6132 · 6135). T6170~T6172(A07 C2, 6201~6208).
 ## 헤드리스는 소리를 들을 수 없다: Sound.record의 history와 재생기 상태를 읽고, 파일은 stream_overrides의 무음 흉내로 건다.
 ## Sound는 새 인스턴스를 만들어 쓴다(자동 로드와 따로). overrides_only로 진짜 파일이 들어와도 "파일 없음"이 같다.
 
@@ -67,6 +67,9 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6047", "name": "결투 소리의 정직함(봇 14판): 열림 소리 · 때 · 끊김 · 판정 기록 그대로", "fn": t6047_honest},
 		{"id": "T6048", "name": "결투 밖의 소리: 카운터 · 정산 · 폐점 · 쪽 · 판의 열쇠와 차례", "fn": t6048_outside_duel},
 		{"id": "T6049", "name": "효과음 WAV 가져오기 설정(6056)", "fn": t6049_wav_import},
+		{"id": "T6170", "name": "장면 안의 곡 바꾸기 · 의뢰의 곡 칸 읽기(6201 · 6205 · 6206)", "fn": t6170_set_music},
+		{"id": "T6171", "name": "결투의 곡 때: 맞붙음 · 끝 · 다시 하기(6202~6204 · 6208)", "fn": t6171_duel_music_timing},
+		{"id": "T6172", "name": "맞붙음과 읽기의 시간(봇 14판, 6202 · 6203)", "fn": t6172_engage_time},
 	]
 
 
@@ -321,8 +324,8 @@ func t6043_music() -> String:
 		[&"title", &"", &"mus_title", &""],
 		[&"select", &"", &"mus_counter", &"counter"],
 		[&"counter", &"", &"mus_counter", &"counter"],
-		[&"duel", &"alley", &"mus_duel", &"alley"],
-		[&"duel", &"", &"mus_duel", &""],
+		[&"duel", &"alley", &"mus_duel_frame", &"alley"],
+		[&"duel", &"", &"mus_duel_frame", &""],
 		[&"settlement", &"", &"", &"counter"],
 		[&"closing", &"", &"mus_closing", &"counter"],
 	]
@@ -966,7 +969,7 @@ func _record_sig(core: DuelCore) -> String:
 
 
 ## 한 판을 돈다. s가 null이면 소리 없이(같은 시드 · 같은 봇), 아니면 DuelSounds를 붙여 틱마다 {time, events, entries}를 모은다.
-func _play_game(path: String, seed_value: int, s: Node) -> Dictionary:
+func _play_game(path: String, seed_value: int, s: Node, music: StringName = &"") -> Dictionary:
 	var core := _new_core(path, seed_value)
 	var sounds: DuelSounds = null
 	if s != null:
@@ -975,6 +978,8 @@ func _play_game(path: String, seed_value: int, s: Node) -> Dictionary:
 		sounds.sound = s
 		sounds.bind(core)
 		_made.append(sounds)
+		if music != &"":
+			sounds.begin(&"alley", music)
 		core.event.connect(_feed_sounds.bind({"sounds": sounds, "root": null}))
 	var bot := _a03_bot(core)
 	var ticks: Array[Dictionary] = []
@@ -986,7 +991,7 @@ func _play_game(path: String, seed_value: int, s: Node) -> Dictionary:
 		if sounds != null:
 			sounds.advance_to(core.time)
 			var new_events: Array = core.record.events.slice(ev_n)
-			ticks.append({"time": core.time, "events": new_events, "entries": s.history.slice(h_n)})
+			ticks.append({"time": core.time, "events": new_events, "entries": s.history.slice(h_n), "cue": s.music.cue})
 			ev_n = core.record.events.size()
 			h_n = s.history.size()
 			for ev: Dictionary in new_events:
@@ -1148,6 +1153,194 @@ func _capture_tell(ev: Dictionary, box: Dictionary) -> void:
 	var attack := ev.get("attack") as AttackData
 	if ev["type"] == DuelRecord.TELL_START and attack != null and not attack.feint and (box["ev"] as Dictionary).is_empty():
 		box["ev"] = ev
+
+
+# ================================================================ T6170 · T6171 · T6172 (A07)
+
+## 결투 열쇠 · 곡 · 환경음에 모두 무음 흉내를 건 Sound.
+func _duel_music_sound() -> Node:
+	var s := _music_sound()
+	var wav := _silent()
+	for key in SoundKeys.KEYS:
+		if String(key).begins_with("duel_"):
+			s.stream_overrides[SoundKeys.sfx_path(key)] = wav
+	return s
+
+
+func t6170_set_music() -> String:
+	var errs: Array[String] = []
+	var scene_cues: Array = SoundScript.SCENE_CUES[&"duel"]
+	_expect(errs, scene_cues[0] == SoundKeys.DUEL_FRAME_MUSIC, "[1] 장면 표의 결투 곡 %s (기대 %s)" % [scene_cues[0], SoundKeys.DUEL_FRAME_MUSIC])
+	var loops: Array[StringName] = [SoundKeys.DUEL_FRAME_MUSIC, SoundKeys.DUEL_MUSIC_DEFAULT]
+	loops.append_array(SoundKeys.DUEL_MUSIC_CHOICES)
+	for cue in loops:
+		_expect(errs, SoundKeys.MUSIC_LOOPS.has(cue), "[1] MUSIC_LOOPS에 %s 없음" % cue)
+
+	var s := _music_sound()
+	s.enter_scene(&"duel", &"alley")
+	s._process(1.0)
+	_expect(errs, s.music.cue == &"mus_duel_frame" and s.music.active >= 0, "[2] 결투에 들어선 곡 %s·active %d" % [s.music.cue, s.music.active])
+	s.music.dip_target = -10.0
+	var old: int = s.music.active
+	var amb_starts: int = s.ambience.starts
+	var history_size: int = s.history.size()
+	s.set_music(&"mus_duel_sly", 0.8)
+	var fresh: int = s.music.active
+	_expect(errs, s.music.cue == &"mus_duel_sly" and fresh >= 0 and fresh != old, "[2] set_music 뒤 곡 %s · 재생기 %d → %d" % [s.music.cue, old, fresh])
+	s._process(0.4)
+	_expect(errs, absf(float(s.music.level[old]) - 0.5) <= 0.01 and absf(float(s.music.level[fresh]) - 0.5) <= 0.01, "[2] 0.4초 뒤 옛 %.2f·새 %.2f (기대 0.5 · 0.5)" % [s.music.level[old], s.music.level[fresh]])
+	s._process(0.4)
+	_expect(errs, float(s.music.level[old]) <= 0.001 and absf(float(s.music.level[fresh]) - 1.0) <= 0.01 and not s.music.players[old].playing, "[2] 0.8초 뒤 옛 %.2f·새 %.2f (기대 0 · 1)" % [s.music.level[old], s.music.level[fresh]])
+	_expect(errs, s.ambience.cue == &"alley" and s.ambience.starts == amb_starts, "[2] 환경음이 달라짐 (%s · %d→%d)" % [s.ambience.cue, amb_starts, s.ambience.starts])
+	_expect(errs, absf(float(s.music.dip_target) + 10.0) <= 0.001, "[2] 물러남 목표가 달라짐: %.2f" % s.music.dip_target)
+	_expect(errs, s.history.size() == history_size, "[2] set_music이 history에 줄을 적음 (%d→%d)" % [history_size, s.history.size()])
+
+	var starts: int = s.music.starts
+	s.set_music(&"mus_duel_sly", 0.8)
+	_expect(errs, s.music.starts == starts, "[3] 같은 큐로 set_music했더니 새로 틂 (%d→%d)" % [starts, s.music.starts])
+
+	var bare := _sound()
+	bare.stream_overrides[SoundKeys.music_path(&"mus_duel_frame", "ogg")] = _silent()
+	bare.enter_scene(&"duel", &"alley")
+	bare._process(1.0)
+	var before: int = bare.music.active
+	bare.set_music(&"mus_duel", 0.8)
+	_expect(errs, bare.music.cue == &"mus_duel" and bare.music.active == -1, "[4] 파일 없는 곡: 큐 %s·active %d (기대 mus_duel · -1)" % [bare.music.cue, bare.music.active])
+	bare._process(0.8)
+	_expect(errs, before >= 0 and not bare.music.players[before].playing, "[4] 0.8초 뒤 앞 재생기가 멈추지 않음")
+
+	var plain := Commission.new()
+	var wrong := Commission.new()
+	wrong.duel_music = &"mus_duel"
+	var typo := Commission.new()
+	typo.duel_music = &"mus_typo"
+	var framed := Commission.new()
+	framed.duel_music = &"mus_duel_frame"
+	for c: Commission in [null, plain, wrong, typo, framed]:
+		_expect(errs, SoundKeys.duel_music_of(c) == &"mus_duel", "[5] 평소 곡이어야 할 의뢰가 %s" % SoundKeys.duel_music_of(c))
+	for cue in SoundKeys.DUEL_MUSIC_CHOICES:
+		var picked := Commission.new()
+		picked.duel_music = cue
+		_expect(errs, SoundKeys.duel_music_of(picked) == cue, "[5] %s를 적었는데 %s" % [cue, SoundKeys.duel_music_of(picked)])
+	_free_made()
+	_reset_ducks()
+	return _result(errs)
+
+
+func t6171_duel_music_timing() -> String:
+	var errs: Array[String] = []
+	var s := _duel_music_sound()
+	var core := _new_core("%sopponent_01.tres" % OPPONENT_DIR, 6171)
+	var ds := DuelSounds.new()
+	ds.sound = s
+	ds.bind(core)
+	_made.append(ds)
+	var far := {"type": DuelRecord.DISTANCE, "t": 1.0, "distance": DT.Distance.FAR, "by": "withdraw"}
+	var engage := {"type": DuelRecord.DISTANCE, "t": 2.0, "distance": DT.Distance.ENGAGE, "by": "opponent"}
+	var end := {"type": DuelRecord.END, "t": 9.0, "reason": -1}
+	var grave := &"mus_duel_grave"
+
+	ds.begin(&"alley", grave)
+	s._process(1.0)
+	_expect(errs, s.music.cue == &"mus_duel_frame", "[1] 판의 시작 곡 %s" % s.music.cue)
+	ds.on_event(far)
+	_expect(errs, s.music.cue == &"mus_duel_frame", "[1] 멀리에서 곡이 바뀜: %s" % s.music.cue)
+
+	var old: int = s.music.active
+	ds.on_event(engage)
+	var fresh: int = s.music.active
+	_expect(errs, s.music.cue == grave and fresh != old, "[2] 맞붙은 뒤 곡 %s" % s.music.cue)
+	s._process(0.8)
+	_expect(errs, absf(float(s.music.level[fresh]) - 1.0) <= 0.01 and not s.music.players[old].playing, "[2] 0.8초 뒤 새 %.2f · 앞 재생 %s" % [s.music.level[fresh], str(s.music.players[old].playing)])
+
+	var starts: int = s.music.starts
+	ds.on_event(far)
+	ds.on_event(engage)
+	_expect(errs, s.music.cue == grave and s.music.starts == starts, "[3] 한 판에 한 번이 아님: 곡 %s · starts %d→%d" % [s.music.cue, starts, s.music.starts])
+
+	var ended_from: int = s.music.active
+	ds.on_event(end)
+	_expect(errs, s.music.cue == &"mus_duel_frame", "[4] 끝난 뒤 곡 %s" % s.music.cue)
+	s._process(1.0)
+	var framed: int = s.music.active
+	_expect(errs, framed != ended_from and absf(float(s.music.level[ended_from]) - 0.5) <= 0.01 and absf(float(s.music.level[framed]) - 0.5) <= 0.01, "[4] 1초 뒤 옛 %.2f·새 %.2f (기대 0.5 · 0.5)" % [s.music.level[ended_from], s.music.level[framed]])
+	s._process(1.0)
+	_expect(errs, absf(float(s.music.level[framed]) - 1.0) <= 0.01 and not s.music.players[ended_from].playing, "[4] 2초 뒤 새 %.2f · 앞 재생 %s" % [s.music.level[framed], str(s.music.players[ended_from].playing)])
+
+	starts = s.music.starts
+	ds.begin(&"alley", grave)
+	_expect(errs, s.music.cue == &"mus_duel_frame" and s.music.starts == starts, "[5] 다시 하기에서 M1-D가 이어지지 않음 (starts %d→%d)" % [starts, s.music.starts])
+	ds.on_event(engage)
+	_expect(errs, s.music.cue == grave, "[5] 다시 하기 뒤 맞붙었는데 곡 %s" % s.music.cue)
+
+	starts = s.music.starts
+	ds.begin(&"alley", grave)
+	_expect(errs, s.music.cue == &"mus_duel_frame" and s.music.starts == starts + 1, "[6] 판 도중 다시 하기: 곡 %s · starts %d→%d (기대 frame · +1)" % [s.music.cue, starts, s.music.starts])
+
+	ds.begin(&"alley")
+	ds.on_event({"type": DuelRecord.TELL_START, "t": 3.0, "attack": null})
+	_expect(errs, s.music.cue == &"mus_duel", "[7] 곡 인자 없는 begin 뒤 TELL_START의 곡 %s (기대 mus_duel)" % s.music.cue)
+
+	var yes: Array[Dictionary] = [{"type": DuelRecord.TELL_START}, engage, {"type": DuelRecord.DISTANCE, "distance": DT.Distance.CLOSE}]
+	for ev in yes:
+		_expect(errs, DuelSounds.engages(ev), "[8] 맞붙음이어야 할 사건이 거짓: %s" % str(ev))
+	var no: Array[Dictionary] = [far, {"type": DuelRecord.ATTACK_START}, {"type": DuelRecord.STRIKE}, end]
+	for ev in no:
+		_expect(errs, not DuelSounds.engages(ev), "[8] 맞붙음이 아니어야 할 사건이 참: %s" % str(ev))
+	_free_made()
+	_reset_ducks()
+	return _result(errs)
+
+
+func t6172_engage_time() -> String:
+	var errs: Array[String] = []
+	var s := _duel_music_sound()
+	var gap_min := 1000.0
+	var engage_sum := 0.0
+	var engage_n := 0
+	for n in range(1, 15):
+		var path := "%sopponent_%02d.tres" % [OPPONENT_DIR, n]
+		var data := load(path) as OpponentData
+		_expect(errs, data.idle_time_min > DuelSounds.ENGAGE_FADE_SEC, "[판 %02d] idle_time_min %.2f가 ENGAGE_FADE_SEC %.2f 이하" % [n, data.idle_time_min, DuelSounds.ENGAGE_FADE_SEC])
+		var game := _play_game(path, 6172 + n, s, &"mus_duel_sly")
+		var ticks: Array = game["ticks"]
+		var engage_tick := -1
+		var engage_t := 0.0
+		var tell_t := -1.0
+		var end_tick := -1
+		for i in ticks.size():
+			for ev: Dictionary in ticks[i]["events"]:
+				if engage_tick < 0 and ev["type"] == DuelRecord.DISTANCE and int(ev.get("distance", DT.Distance.FAR)) != DT.Distance.FAR:
+					engage_tick = i
+					engage_t = float(ev["t"])
+				if tell_t < 0.0 and ev["type"] == DuelRecord.TELL_START:
+					tell_t = float(ev["t"])
+				if end_tick < 0 and ev["type"] == DuelRecord.END:
+					end_tick = i
+		if engage_tick < 0:
+			errs.append("[판 %02d] 맞붙은 틱이 없음" % n)
+			continue
+		var changes: Array[int] = []
+		var previous := &"mus_duel_frame"
+		var last_before_end := ticks.size() if end_tick < 0 else end_tick
+		for i in last_before_end:
+			var cue: StringName = ticks[i]["cue"]
+			if cue != previous:
+				changes.append(i)
+				previous = cue
+		_expect(errs, changes == [engage_tick], "[판 %02d] 곡이 바뀐 틱 %s (기대 맞붙은 틱 %d만)" % [n, str(changes), engage_tick])
+		_expect(errs, previous == &"mus_duel_sly", "[판 %02d] 맞붙은 뒤 곡 %s" % [n, previous])
+		_expect(errs, tell_t < 0.0 or tell_t - engage_t >= DuelSounds.ENGAGE_FADE_SEC, "[판 %02d] 맞붙은 뒤 첫 예비 동작까지 %.2f초 (기대 %.2f 이상)" % [n, tell_t - engage_t, DuelSounds.ENGAGE_FADE_SEC])
+		if end_tick >= 0:
+			_expect(errs, ticks[end_tick]["cue"] == &"mus_duel_frame", "[판 %02d] 끝난 틱의 곡 %s" % [n, ticks[end_tick]["cue"]])
+		engage_sum += engage_t
+		engage_n += 1
+		if tell_t >= 0.0:
+			gap_min = minf(gap_min, tell_t - engage_t)
+	print("  INFO T6172 %d판의 맞붙은 시각 평균 %.2f초 · 첫 예비 동작까지의 최소 간격 %.2f초" % [engage_n, engage_sum / maxf(float(engage_n), 1.0), gap_min])
+	_free_made()
+	_reset_ducks()
+	return _result(errs)
 
 
 # ================================================================ T6049

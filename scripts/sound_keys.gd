@@ -31,6 +31,10 @@ const BUS_ACTION := &"Action"
 const BUS_UI := &"Ui"
 
 const MUSIC_LOOPS: Array[StringName] = [&"mus_title", &"mus_counter", &"mus_duel", &"mus_closing", &"mus_duel_frame", &"mus_duel_grave", &"mus_duel_sly"]
+const DUEL_MUSIC_DEFAULT := &"mus_duel"
+const DUEL_FRAME_MUSIC := &"mus_duel_frame"
+## 6201: 의뢰의 `duel_music`에 적을 수 있는 곡. 비면 DUEL_MUSIC_DEFAULT
+const DUEL_MUSIC_CHOICES: Array[StringName] = [&"mus_duel_grave", &"mus_duel_sly"]
 const STINGS: Array[StringName] = [&"sting_settle_full", &"sting_settle_part", &"sting_settle_none", &"sting_chapter", &"sting_act"]
 const AMBIENCE_PLACES: Array[StringName] = [&"counter", &"alley", &"court", &"piazza"]
 
@@ -119,6 +123,12 @@ static func story_sting(chapters: Array, summary: Dictionary) -> StringName:
 	if opened != "" or not ended.is_empty():
 		return &"sting_chapter"
 	return &""
+
+
+static func duel_music_of(commission: Commission) -> StringName:
+	if commission == null or not DUEL_MUSIC_CHOICES.has(commission.duel_music):
+		return DUEL_MUSIC_DEFAULT
+	return commission.duel_music
 
 
 static func bus_of(key: StringName) -> StringName:
