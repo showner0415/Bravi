@@ -1,5 +1,5 @@
 extends Node
-## 자동 로드 Sound: 버스 · 효과음 재생 · 음악 · 환경음 · 숙임(계획 A03, 결정 6041~6045).
+## 자동 로드 Sound: 버스 · 효과음 재생 · 음악 · 환경음 · 숙임 · 짧은 곡(A05 6133 · 6134)(계획 A03, 결정 6041~6045).
 ## 소리 파일이 없으면 오류도 경고도 없이 조용하다(6042). 판정 코드는 이 노드를 읽지 않고 부르기만 한다(6040).
 ## 시간은 _process의 delta를 모은 _clock이다: 멈춤 아래에서도 가고(ALWAYS) 테스트가 _process로 걸을 수 있다.
 
@@ -23,6 +23,16 @@ const CROSSFADE_SEC := 1.0
 ## 짧은 곡 동안 반복 곡이 물러나는 깊이 · 걸리는 시간(7.1절 H6).
 const STING_DIP_DB := -10.0
 const STING_DIP_SEC := 0.3
+## 6133: 큐 → [반복 곡 dB, 환경음 dB]. 표에 없는 큐는 [STING_DIP_DB, 0]. 막은 곡이 거의 비켜 서고 환경음도 한 걸음 물러난다.
+const STING_DIPS := {
+	&"sting_act": [-24.0, -6.0],
+	&"sting_chapter": [-10.0, 0.0],
+	&"sting_settle_full": [-10.0, 0.0],
+	&"sting_settle_part": [-10.0, 0.0],
+	&"sting_settle_none": [-10.0, 0.0],
+}
+## 6134: 새 짧은 곡이 서거나 장면이 넘어갈 때 앞 짧은 곡이 잦아드는 시간(초).
+const STING_FADE_SEC := 0.5
 const MIN_DB := -80.0
 ## 목소리(6102 · 6103): 들리는 길이의 상한 · 닫는 페이드(초), 목소리 난수의 씨앗(효과음 _rng와 가른다).
 const VOICE_MAX_SEC := 0.15
@@ -69,7 +79,14 @@ var stream_overrides: Dictionary = {}
 var overrides_only := false
 var music := Layer.new()
 var ambience := Layer.new()
+## 지금 짧은 곡의 재생기(번갈아 쓰는 둘 중 하나, 6134).
 var sting_player: AudioStreamPlayer
+var _sting_players: Array[AudioStreamPlayer] = []
+var _sting_cur := 0
+## 재생기마다 세기(0~1) · 목표 · 속도(초당).
+var _sting_level: Array[float] = [0.0, 0.0]
+var _sting_target: Array[float] = [0.0, 0.0]
+var _sting_rate: Array[float] = [1.0, 1.0]
 
 var _clock := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -111,8 +128,11 @@ func _ready() -> void:
 		_voice_players.append(voice)
 	_make_layer(music, &"Music")
 	_make_layer(ambience, &"Ambience")
-	sting_player = _make_player(&"Music")
-	sting_player.finished.connect(_on_sting_finished)
+	for i in 2:
+		var sp := _make_player(&"Music")
+		sp.finished.connect(_on_sting_finished.bind(i))
+		_sting_players.append(sp)
+	sting_player = _sting_players[_sting_cur]
 
 
 func _exit_tree() -> void:
@@ -344,6 +364,9 @@ func enter_scene(scene: StringName, place: StringName = &"") -> void:
 	cancel_voice()
 	for slot in _slot_players.keys():
 		_close_slot(slot, false)
+	_fade_sting(_sting_cur)
+	music.dip_target = 0.0
+	ambience.dip_target = 0.0
 	var row: Array = SCENE_CUES.get(scene, [])
 	if row.is_empty():
 		return
@@ -368,10 +391,24 @@ func sting(cue: StringName) -> bool:
 	_note({"key": cue, "bus": &"Music", "path": _loop_path(cue, true) if stream != null else "", "pitch": 1.0, "slot": &"sting"})
 	if stream == null:
 		return false
+	_fade_sting(_sting_cur)
+	_sting_cur = 1 - _sting_cur
+	sting_player = _sting_players[_sting_cur]
+	# 아직 잦아드는 중인 재생기를 다시 잡을 수 있으니 세기와 페이드를 "지금"으로 되돌린다.
+	_sting_level[_sting_cur] = 1.0
+	_sting_target[_sting_cur] = 1.0
+	sting_player.volume_db = 0.0
 	sting_player.stream = stream
 	sting_player.play()
-	music.dip_target = STING_DIP_DB
+	var dips: Array = STING_DIPS.get(cue, [STING_DIP_DB, 0.0])
+	music.dip_target = float(dips[0])
+	ambience.dip_target = float(dips[1])
 	return true
+
+
+func _fade_sting(idx: int) -> void:
+	_sting_target[idx] = 0.0
+	_sting_rate[idx] = 1.0 / STING_FADE_SEC
 
 
 ## source 버스의 소리가 났을 때 숙임을 건다(6044). Voice는 play_voice가 부른다(A04).
@@ -393,6 +430,7 @@ func _process(delta: float) -> void:
 	_update_ducks()
 	_step_layer(music, delta)
 	_step_layer(ambience, delta)
+	_step_stings(delta)
 
 
 func _note(entry: Dictionary) -> void:
@@ -617,5 +655,24 @@ func _on_layer_finished(layer: Layer, idx: int) -> void:
 	player.play()
 
 
-func _on_sting_finished() -> void:
+## 잦아드는 재생기만 세기를 옮긴다(지금 재생기는 목표 1이라 그대로). Godot 4의 stop()은 finished를 내지 않으니 페이드 끝의 멈춤이 물러남을 풀지 않는다.
+func _step_stings(delta: float) -> void:
+	for i in 2:
+		if _sting_level[i] == _sting_target[i]:
+			continue
+		_sting_level[i] = move_toward(_sting_level[i], _sting_target[i], _sting_rate[i] * delta)
+		var player: AudioStreamPlayer = _sting_players[i]
+		if _sting_level[i] <= 0.0:
+			if player.playing:
+				player.stop()
+			player.volume_db = MIN_DB
+		else:
+			player.volume_db = linear_to_db(_sting_level[i])
+
+
+## 지금 재생기의 끝남만 물러남을 푼다(6134) — 잦아드는 옛 곡이 끝나도 새 곡의 물러남은 남는다.
+func _on_sting_finished(idx: int) -> void:
+	if idx != _sting_cur:
+		return
 	music.dip_target = 0.0
+	ambience.dip_target = 0.0

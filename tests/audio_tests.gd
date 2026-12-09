@@ -1,5 +1,5 @@
 extends RefCounted
-## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047).
+## T6041~T6045: 소리 재생기 · 버스 · 설정 칸 · 열쇠 표(계획 A03 C1, 결정 6041~6047). T6131 · T6132(A05 C1, 6133 · 6134).
 ## 헤드리스는 소리를 들을 수 없다: Sound.record의 history와 재생기 상태를 읽고, 파일은 stream_overrides의 무음 흉내로 건다.
 ## Sound는 새 인스턴스를 만들어 쓴다(자동 로드와 따로). overrides_only로 진짜 파일이 들어와도 "파일 없음"이 같다.
 
@@ -58,6 +58,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6043", "name": "음악 · 환경음 재생기", "fn": t6043_music},
 		{"id": "T6044", "name": "설정 칸이 버스 다섯에 걸림", "fn": t6044_channels},
 		{"id": "T6045", "name": "소리 열쇠 표가 바이블과 같음", "fn": t6045_table},
+		{"id": "T6131", "name": "짧은 곡의 물러남 표(막 · 장 · 정산) — 두 층 · 속도 · 파일 없음", "fn": t6131_sting_dips},
+		{"id": "T6132", "name": "짧은 곡 재생기 둘 · 장면 넘김의 잦아듦 · 끝남은 지금 재생기만", "fn": t6132_sting_players},
 		{"id": "T6046", "name": "결투 사건 → 열쇠 표 · 처리 목록 · 도달 · 예비 표지 겹침", "fn": t6046_duel_keys},
 		{"id": "T6047", "name": "결투 소리의 정직함(봇 14판): 열림 소리 · 때 · 끊김 · 판정 기록 그대로", "fn": t6047_honest},
 		{"id": "T6048", "name": "결투 밖의 소리: 카운터 · 정산 · 폐점 · 쪽 · 판의 열쇠와 차례", "fn": t6048_outside_duel},
@@ -396,6 +398,126 @@ func t6043_music() -> String:
 	_expect(errs, later.history.is_empty(), "[7] 0.4초에 이미 난 늦춘 소리")
 	later._process(0.2)
 	_expect(errs, later.history.size() == 1 and later.history[0]["key"] == &"ui_page" and later.delayed_count() == 0, "[7] 0.6초에 늦춘 소리가 안 남: %s" % str(later.history))
+	_free_made()
+	_reset_ducks()
+	return _result(errs)
+
+
+# ================================================================ T6131 · T6132 (A05)
+
+## 막의 장면 앞에 선 짧은 곡: 곡 · 환경음의 지금 재생기가 목표 dB에 닿았는지(6133).
+func _dips_of(s: Node) -> Array[float]:
+	var m: AudioStreamPlayer = s.music.players[s.music.active]
+	var a: AudioStreamPlayer = s.ambience.players[s.ambience.active]
+	return [m.volume_db, a.volume_db]
+
+
+func t6131_sting_dips() -> String:
+	var errs: Array[String] = []
+	var cases := [[&"sting_act", -24.0, -6.0], [&"sting_chapter", -10.0, 0.0], [&"sting_settle_part", -10.0, 0.0]]
+	for row in cases:
+		var s := _music_sound()
+		s.enter_scene(&"closing")
+		s._process(1.1)
+		_expect(errs, s.sting(row[0]), "[1] %s가 거짓" % row[0])
+		s._process(1.0)
+		var dips := _dips_of(s)
+		_expect(errs, absf(dips[0] - float(row[1])) <= 0.1, "[1] %s 곡 %.2f dB (기대 %.0f)" % [row[0], dips[0], row[1]])
+		_expect(errs, absf(dips[1] - float(row[2])) <= 0.1, "[1] %s 환경음 %.2f dB (기대 %.0f)" % [row[0], dips[1], row[2]])
+		s.sting_player.finished.emit()
+		s._process(1.0)
+		dips = _dips_of(s)
+		_expect(errs, absf(dips[0]) <= 0.1 and absf(dips[1]) <= 0.1, "[2] %s 끝난 뒤 곡 %.2f · 환경음 %.2f (기대 0 · 0)" % [row[0], dips[0], dips[1]])
+	# 속도는 지금과 같다(33 dB/초): 0.3초에 -10.
+	var fast := _music_sound()
+	fast.enter_scene(&"closing")
+	fast._process(1.1)
+	fast.sting(&"sting_act")
+	fast._process(0.3)
+	var at03 := _dips_of(fast)
+	_expect(errs, absf(at03[0] + 10.0) <= 0.2, "[3] 0.3초 뒤 곡 %.2f dB (기대 -10)" % at03[0])
+	# 파일 없음: 물러나지 않고 기록 한 줄.
+	var bare := _sound()
+	bare.stream_overrides[SoundKeys.music_path(&"mus_closing", "ogg")] = _silent()
+	bare.stream_overrides[SoundKeys.ambience_path(&"counter", "ogg")] = _silent()
+	bare.enter_scene(&"closing")
+	_expect(errs, not bare.sting(&"sting_act"), "[4] 파일 없는 막의 곡이 참")
+	_expect(errs, bare.music.dip_target == 0.0 and bare.ambience.dip_target == 0.0, "[4] 파일 없는데 물러남 %.1f · %.1f" % [bare.music.dip_target, bare.ambience.dip_target])
+	var last := _last(bare)
+	_expect(errs, last.get("key") == &"sting_act" and str(last.get("path", "x")) == "", "[4] 기록이 다름: %s" % str(last))
+	_free_made()
+	_reset_ducks()
+	return _result(errs)
+
+
+func t6132_sting_players() -> String:
+	var errs: Array[String] = []
+	# ① 장면 넘김은 울리던 짧은 곡을 0.5초에 잦아들게 하고 물러남을 푼다.
+	var s := _music_sound()
+	s.enter_scene(&"settlement")
+	_expect(errs, s.sting(&"sting_settle_full"), "[1] 정산의 짧은 곡이 거짓")
+	var a: AudioStreamPlayer = s.sting_player
+	s._process(0.3)
+	s.enter_scene(&"closing")
+	_expect(errs, s.music.dip_target == 0.0 and s.ambience.dip_target == 0.0, "[1] 넘긴 뒤 물러남 목표 %.1f · %.1f (기대 0)" % [s.music.dip_target, s.ambience.dip_target])
+	s._process(0.25)
+	_expect(errs, absf(db_to_linear(a.volume_db) - 0.5) <= 0.05, "[1] 0.25초 뒤 세기 %.2f (기대 0.5)" % db_to_linear(a.volume_db))
+	s._process(0.3)
+	_expect(errs, not a.playing or a.volume_db <= SoundScript.MIN_DB + 0.1, "[1] 0.55초 뒤에도 옛 짧은 곡이 울림 (%.1f dB)" % a.volume_db)
+	# ② 넘김 바로 뒤 짧은 곡은 다른 재생기에서 선다.
+	var s2 := _music_sound()
+	s2.enter_scene(&"settlement")
+	s2.sting(&"sting_settle_full")
+	var a2: AudioStreamPlayer = s2.sting_player
+	s2._process(0.3)
+	s2.enter_scene(&"closing")
+	_expect(errs, s2.sting(&"sting_chapter"), "[2] 장의 곡이 거짓")
+	var b2: AudioStreamPlayer = s2.sting_player
+	_expect(errs, b2 != a2 and absf(b2.volume_db) <= 0.1, "[2] 새 재생기 다름 %s · %.2f dB (기대 다름 · 0)" % [str(b2 != a2), b2.volume_db])
+	_expect(errs, s2.music.dip_target == -10.0, "[2] 곡 목표 %.1f (기대 -10)" % s2.music.dip_target)
+	# ③ 장면 넘김 없이 이어 건 짧은 곡: 앞 재생기의 끝남은 물러남을 풀지 않는다.
+	var s3 := _music_sound()
+	s3.enter_scene(&"closing")
+	s3._process(1.1)
+	var mark: int = s3.history.size()
+	s3.sting(&"sting_chapter")
+	var a3: AudioStreamPlayer = s3.sting_player
+	s3.sting(&"sting_act")
+	var b3: AudioStreamPlayer = s3.sting_player
+	_expect(errs, b3 != a3, "[3] 두 짧은 곡이 같은 재생기")
+	s3._process(1.0)
+	_expect(errs, not a3.playing or a3.volume_db <= SoundScript.MIN_DB + 0.1, "[3] 앞 재생기가 잦아들지 않음 (%.1f dB)" % a3.volume_db)
+	var carrier: AudioStreamPlayer = s3.music.players[s3.music.active]
+	var amb: AudioStreamPlayer = s3.ambience.players[s3.ambience.active]
+	a3.finished.emit()
+	s3._process(1.0)
+	_expect(errs, absf(carrier.volume_db + 24.0) <= 0.1 and absf(amb.volume_db + 6.0) <= 0.1, "[3] 앞 재생기가 끝나자 물러남이 풀림 %.2f · %.2f" % [carrier.volume_db, amb.volume_db])
+	b3.finished.emit()
+	s3._process(1.0)
+	_expect(errs, absf(carrier.volume_db) <= 0.1 and absf(amb.volume_db) <= 0.1, "[3] 지금 재생기가 끝났는데 물러남이 남음 %.2f · %.2f" % [carrier.volume_db, amb.volume_db])
+	# ④ 짧은 곡 줄은 부를 때마다 하나, 잦아듦은 줄을 남기지 않는다.
+	var sting_lines := 0
+	var extra_lines := 0
+	for i in range(mark, s3.history.size()):
+		var entry: Dictionary = s3.history[i]
+		if entry.get("slot") == &"sting":
+			sting_lines += 1
+		elif entry.get("key") == &"sting_chapter" or entry.get("key") == &"sting_act":
+			extra_lines += 1
+	_expect(errs, sting_lines == 2 and extra_lines == 0, "[4] 짧은 곡 줄 %d(기대 2) · 군더더기 %d" % [sting_lines, extra_lines])
+	# ⑤ 잦아드는 중인 재생기를 다시 잡으면 세기가 1로 돌아와 멈추지 않는다.
+	var s4 := _music_sound()
+	s4.enter_scene(&"closing")
+	s4._process(1.1)
+	s4.sting(&"sting_chapter")
+	var p1: AudioStreamPlayer = s4.sting_player
+	s4.enter_scene(&"closing")
+	s4._process(0.2)
+	s4.sting(&"sting_chapter")
+	s4.sting(&"sting_settle_part")
+	_expect(errs, s4.sting_player == p1, "[5] 준비: 같은 재생기를 다시 잡지 않음")
+	s4._process(0.1)
+	_expect(errs, absf(p1.volume_db) <= 0.1 and p1.playing, "[5] 다시 잡은 재생기 %.2f dB · playing %s (기대 0 · 참)" % [p1.volume_db, str(p1.playing)])
 	_free_made()
 	_reset_ducks()
 	return _result(errs)
