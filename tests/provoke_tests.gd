@@ -1,0 +1,327 @@
+extends RefCounted
+## T519: 끌어내기 셈(계획 R08d C1, 결정 5034~5038). 메모리의 ProvokeCondition과 손으로 지은 기록만 쓴다.
+## T521: 헛치게 함의 여유 — W3(결정 5042). 로드한 자원은 읽기만 하고, 코어에 넣는 상대는 사본이다.
+
+const Core := preload("res://tests/core_tests.gd")
+const ChainTests := preload("res://tests/chain_tests.gd")
+const DT := preload("res://scripts/duel/duel_types.gd")
+
+const R := DT.StrikeResult
+const AR := DT.AttackResult
+const PART := DT.Part
+
+const DELTA := 1.0 / 60.0
+const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
+const BRUNO_PATH := "res://data/opponents/opponent_02.tres"
+const RAPIER_PATH := "res://data/weapons/rapier.tres"
+const FLOOR_SLACK := 0.30
+const WIDE_SLACK := 0.5
+
+var _h := Core.new()
+var _core: DuelCore
+var _st: Dictionary = {}
+
+
+func list(_tree: SceneTree) -> Array:
+	return [
+		{"id": "T519", "name": "끌어내기 셈: 받아냄 · 패턴 · 점수 · 부위 판 · 끝 뒤 · 글 · 게이지 · 귀띔 · 덮지 않은 것 · 조합 열쇠", "fn": t519_provoke_math},
+		{"id": "T521", "name": "헛치게 함의 여유(W3): 세라피나의 여유 최솟값 · 단마다 넉넉한 공격 몫 · 코어에서 물러서 헛치게 하고 돌아오면 반응", "fn": t521_whiff_slack},
+	]
+
+
+func cleanup() -> void:
+	_core = null
+	_h.cleanup()
+	_h = null
+
+
+func _expect(errs: Array[String], cond: bool, msg: String) -> void:
+	if not cond:
+		errs.append(msg)
+
+
+func _result(errs: Array[String]) -> String:
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ 기록 도우미
+
+func _tell(t: float, habit := true) -> Dictionary:
+	return {"type": DuelRecord.TELL_START, "t": t, "is_habit": habit}
+
+
+func _strike(t: float, result: int, extra := {}) -> Dictionary:
+	var ev := {"type": DuelRecord.STRIKE, "t": t, "result": result}
+	ev.merge(extra, true)
+	return ev
+
+
+func _att(t: float, result: int, part: int) -> Dictionary:
+	return {"type": DuelRecord.ATTACK, "t": t, "result": result, "part": part}
+
+
+func _stagger(t: float) -> Dictionary:
+	return {"type": DuelRecord.STAGGER_START, "t": t, "end_time": t + 3.0}
+
+
+## 반응 n번을 막아 받아낸 기록 조각.
+func _got(n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append(_tell(1.0 + i))
+		out.append(_strike(1.5 + i, R.BLOCKED))
+	return out
+
+
+func _rec(events: Array) -> DuelRecord:
+	var rec := DuelRecord.new()
+	for ev: Dictionary in events:
+		rec.add(ev)
+	rec.elapsed = 30.0
+	rec.ended = true
+	rec.end_reason = DT.EndReason.CONDITION
+	return rec
+
+
+func _want_walk(errs: Array[String], label: String, cond: ProvokeCondition, events: Array, want: Dictionary) -> void:
+	var w: Dictionary = cond.walk(_rec(events))
+	for key: String in want:
+		_expect(errs, w[key] == want[key], "[%s] %s: %s (기대 %s)" % [label, key, str(w[key]), str(want[key])])
+
+
+func _score(cond: ProvokeCondition, events: Array) -> int:
+	return cond.evaluate(_rec(events))
+
+
+# ================================================================ T519
+
+func t519_provoke_math() -> String:
+	var errs: Array[String] = []
+	var p := ProvokeCondition.new()
+	var pl := ProvokeCondition.new()
+	pl.finish_part = PART.LEGS
+	var torso := _att(9.0, AR.HIT, PART.TORSO)
+	# ① 받아냄
+	_want_walk(errs, "①막힘", p, [_tell(1.0), _strike(2.0, R.BLOCKED)], {"received": 1, "drawn": 1})
+	_want_walk(errs, "①패리", p, [_tell(1.0), _strike(2.0, R.PARRIED)], {"received": 1})
+	_want_walk(errs, "①헛침", p, [_tell(1.0), _strike(2.0, R.WHIFF)], {"received": 0, "dodged": 1, "spoiled": 0})
+	var flee: Array = [_tell(1.0), _strike(2.0, R.WHIFF), _tell(3.0), _strike(4.0, R.WHIFF), torso]
+	_want_walk(errs, "①물러서기만", p, flee, {"received": 0, "dodged": 2})
+	_expect(errs, _score(p, flee) == 50, "[①] 물러서기만 점수 %d" % _score(p, flee))
+	_want_walk(errs, "①스침", p, [_tell(1.0), _strike(2.0, R.GRAZE)], {"received": 0, "spoiled": 1})
+	_want_walk(errs, "①맞음", p, [_tell(1.0), _strike(2.0, R.HIT)], {"received": 0, "spoiled": 1})
+	_want_walk(errs, "①밀려남", p, [_tell(1.0), _strike(2.0, R.BLOCKED, {"shove": true})], {"received": 0, "spoiled": 1})
+	# ② 패턴
+	_want_walk(errs, "②이어 막음", p, [_tell(1.0), _strike(2.0, R.BLOCKED, {"next_strike": 2.0}), _strike(3.0, R.BLOCKED)], {"received": 1})
+	_want_walk(errs, "②뒤가 스침", p, [_tell(1.0), _strike(2.0, R.BLOCKED, {"next_strike": 2.0}), _strike(3.0, R.GRAZE)], {"received": 0, "spoiled": 1})
+	_want_walk(errs, "②보통 공격", p, [_tell(1.0, false), _strike(2.0, R.BLOCKED)], {"drawn": 0, "received": 0})
+	_want_walk(errs, "②끊긴 반응", p, [_tell(1.0), _tell(2.0, false), _strike(3.0, R.BLOCKED)], {"drawn": 1, "received": 0})
+	_want_walk(errs, "②무너짐", p, [_tell(1.0), _stagger(1.5), _strike(2.0, R.BLOCKED)], {"received": 0})
+	# ③ 점수
+	var scores: Array[int] = [50, 75, 100, 100]
+	for n in 4:
+		var events: Array = _got(n)
+		events.append(torso)
+		_expect(errs, _score(p, events) == scores[n], "[③] 받아냄 %d: %d" % [n, _score(p, events)])
+	_expect(errs, _score(p, []) == 0, "[③] 유효타 없음")
+	var hat_only: Array = _got(2)
+	hat_only.append(_att(9.0, AR.HIT, PART.HAT))
+	_expect(errs, _score(p, hat_only) == 0 and p.check_end(_rec(hat_only)) == "", "[③] 모자 유효타는 끝내지 않음")
+	var head: Array = _got(2)
+	head.append(_att(9.0, AR.HIT, PART.HEAD))
+	_expect(errs, _score(p, head) == 100, "[③] 머리 유효타 %d" % _score(p, head))
+	var head_none: Array = [_att(9.0, AR.HIT, PART.HEAD)]
+	_expect(errs, _score(p, head_none) == 50 and p.check_end(_rec(head_none)) != "", "[③] 머리 유효타는 끝냄")
+	var p3 := ProvokeCondition.new()
+	p3.count = 3
+	var one_of_three: Array = _got(1)
+	one_of_three.append(torso)
+	_expect(errs, _score(p3, one_of_three) == 50, "[③] N 3 · 받아냄 1: %d" % _score(p3, one_of_three))
+	var p60 := ProvokeCondition.new()
+	p60.short_penalty = 60
+	_expect(errs, _score(p60, [torso]) == 0, "[③] 바닥")
+	# ④ 부위 판
+	var stray_run: Array = _got(2)
+	stray_run.append(torso)
+	stray_run.append(_att(10.0, AR.HIT, PART.LEGS))
+	_want_walk(errs, "④", pl, stray_run, {"strays": 1, "finished": true, "finish_part_hit": PART.LEGS})
+	_expect(errs, _score(pl, stray_run) == 70, "[④] 점수 %d" % _score(pl, stray_run))
+	var torso_only: Array = _got(2)
+	torso_only.append(torso)
+	_expect(errs, pl.check_end(_rec(torso_only)) == "", "[④] 다른 곳은 끝내지 않음")
+	# ⑤ 끝 뒤는 걷지 않음
+	var after_end: Array = [torso, _tell(10.0), _strike(11.0, R.BLOCKED)]
+	_want_walk(errs, "⑤", p, after_end, {"received": 0})
+	_expect(errs, _score(p, after_end) == 50, "[⑤] 점수")
+	# ⑥ describe
+	_expect(errs, p.describe() == "버릇 끌어내기 — 버릇의 반응을 2번 막거나 받아넘긴 뒤 유효타. 피하거나 밀려나면 세지 않고, 모자라면 하나에 -25.", "[⑥] P 글: %s" % p.describe())
+	_expect(errs, pl.describe() == "버릇 끌어내기 — 버릇의 반응을 2번 막거나 받아넘긴 뒤 다리에 유효타. 모자라면 하나에 -25, 다른 곳 유효타는 -30.", "[⑥] PL 글: %s" % pl.describe())
+	# ⑦ check_end · explain
+	_expect(errs, p.check_end(_rec(torso_only)) == "버릇을 받아낸 뒤 몸통에 유효타", "[⑦] 끝 글 a: %s" % p.check_end(_rec(torso_only)))
+	_expect(errs, " | ".join(p.explain(_rec(torso_only))) == "몸통에 유효타 — 100점에서 시작 | 버릇을 2번 받아냈다 — 감점 없음", "[⑦] 줄 a: %s" % " | ".join(p.explain(_rec(torso_only))))
+	var spoiled_run: Array = _got(1)
+	spoiled_run.append_array([_tell(5.0), _strike(6.0, R.HIT), _att(9.0, AR.HIT, PART.LEGS)])
+	_expect(errs, p.check_end(_rec(spoiled_run)) == "다리에 유효타 — 버릇 1/2", "[⑦] 끝 글 b: %s" % p.check_end(_rec(spoiled_run)))
+	_expect(errs, " | ".join(p.explain(_rec(spoiled_run))) == "다리에 유효타 — 100점에서 시작 | 버릇을 1/2번 받아냈다 — -25 x 1 | 받다가 맞거나 밀려난 반응 1 — 세지 않음", "[⑦] 줄 b: %s" % " | ".join(p.explain(_rec(spoiled_run))))
+	var dodged_run: Array = _got(1)
+	dodged_run.append_array([_tell(5.0), _strike(6.0, R.WHIFF), torso])
+	_expect(errs, " | ".join(p.explain(_rec(dodged_run))) == "몸통에 유효타 — 100점에서 시작 | 버릇을 1/2번 받아냈다 — -25 x 1 | 물러서 헛치게 한 반응 1 — 세지 않음", "[⑦] 줄 c: %s" % " | ".join(p.explain(_rec(dodged_run))))
+	_expect(errs, " | ".join(pl.explain(_rec(stray_run))) == "다리에 유효타 — 100점에서 시작 | 버릇을 2번 받아냈다 — 감점 없음 | 다른 곳 유효타 1회 — -30", "[⑦] 줄 PL: %s" % " | ".join(pl.explain(_rec(stray_run))))
+	_expect(errs, " | ".join(p.explain(_rec([]))) == "유효타를 넣지 못했다 — 0점", "[⑦] 끝냄 없음")
+	# ⑧ live_meter
+	var m1: Dictionary = p.live_meter(_rec(_got(1)))
+	_expect(errs, m1.get("label") == "버릇" and m1.get("value") == 50 and m1.get("text") == "버릇 받아냄 1/2", "[⑧] 하나: %s" % str(m1))
+	var m3: Dictionary = p.live_meter(_rec(_got(3)))
+	_expect(errs, m3.get("value") == 100 and m3.get("text") == "버릇 받아냄 2/2", "[⑧] 셋: %s" % str(m3))
+	# ⑨ stagger_hint
+	_expect(errs, p.stagger_hint(_rec(_got(1))) == "치지 마라 — 버릇 1/2", "[⑨] 하나: %s" % p.stagger_hint(_rec(_got(1))))
+	_expect(errs, p.stagger_hint(_rec(_got(2))) == "", "[⑨] 둘")
+	_expect(errs, p.stagger_hint(_rec([torso])) == "", "[⑨] 끝난 기록")
+	# ⑩ 덮지 않은 것
+	var any := _rec(_got(1))
+	_expect(errs, p.opening_hint(any, 0.7) == "" and p.attack_note(any) == "" and p.end_moment(any) == &"", "[⑩] 빈 귀띔")
+	_expect(errs, not p.spares_injury_duel() and p.penalty(any) == 0 and p.clock_mark(10.0) == "", "[⑩] 덧조건 함수")
+	# ⑪ 의뢰와 조합 열쇠
+	var conds: Array[CommissionCondition] = [p]
+	var plconds: Array[CommissionCondition] = [pl]
+	var c := Commission.new()
+	c.conditions = conds
+	c.opponent = load(BRUNO_PATH)
+	var cl := Commission.new()
+	cl.conditions = plconds
+	cl.opponent = load(BRUNO_PATH)
+	var run75: DuelRecord = _rec(_got(1) + [torso])
+	_expect(errs, c.evaluate(run75) == p.evaluate(run75), "[⑪] 의뢰 점수 %d / %d" % [c.evaluate(run75), p.evaluate(run75)])
+	var chain := ChainTests.new()
+	var key: String = chain._combo_key(c)
+	var key_l: String = chain._combo_key(cl)
+	_expect(errs, key != key_l, "[⑪] 열쇠가 같다: %s" % key)
+	_expect(errs, key.begins_with("provoke_condition.gd | ") and key_l.begins_with("provoke_condition.gd:5 | "), "[⑪] 열쇠 꼴: %s / %s" % [key, key_l])
+	return _result(errs)
+
+
+# ================================================================ T521 — W3
+
+## 비뛰어들기 뿌리와 그 변주를 모은다. 변주는 뿌리와 따로 센다(최솟값용).
+func _non_dive(attacks: Array[AttackData], with_variants: bool) -> Array[AttackData]:
+	var out: Array[AttackData] = []
+	for a in attacks:
+		if a == null or a.dive:
+			continue
+		out.append(a)
+		if with_variants:
+			for v in a.variants:
+				var va := v as AttackData
+				if va != null and not va.dive:
+					out.append(va)
+	return out
+
+
+func t521_whiff_slack() -> String:
+	var errs: Array[String] = []
+	var opp := load(SERAFINA_PATH) as OpponentData
+	var weapon := load(RAPIER_PATH) as WeaponData
+	var step_time: float = weapon.step_time
+	# ① 데이터
+	var min_slack := INF
+	var min_tier := 0
+	var min_name := ""
+	for i in opp.tier_count():
+		var tier := opp.at_tier(i)
+		for a in _non_dive(tier.attacks, true):
+			var slack: float = a.tell_time - step_time
+			if slack < min_slack:
+				min_slack = slack
+				min_tier = i + 1
+				min_name = a.attack_name
+		var roots := _non_dive(tier.attacks, false)
+		var wide := 0
+		var wide_weight := 0.0
+		var total_weight := 0.0
+		for a in roots:
+			total_weight += a.weight
+			if a.tell_time - step_time >= WIDE_SLACK:
+				wide += 1
+				wide_weight += a.weight
+		print("INFO T521 %d단 여유 0.5초 이상 %d/%d · 가중치 몫 %.0f%%" % [i + 1, wide, roots.size(), 100.0 * wide_weight / maxf(total_weight, 0.0001)])
+	print("INFO T521 세라피나 헛치게 함의 여유 최소 %.2f초 (%d단 %s)" % [min_slack, min_tier, min_name])
+	_expect(errs, min_slack >= FLOOR_SLACK - 0.0001, "[①] 여유 최소 %.3f초" % min_slack)
+	# ② ③ 코어
+	var shortest: AttackData = null
+	for a in _non_dive(opp.at_tier(0).attacks, false):
+		if shortest == null or a.tell_time < shortest.tell_time:
+			shortest = a
+	if shortest == null:
+		errs.append("[②] 1단에 비뛰어들기 공격이 없다")
+		return _result(errs)
+	var press_early := _slack_run(opp, shortest, step_time, -0.05)
+	_expect(errs, press_early.has("strike"), "[②] 첫 타격이 나오지 않았다")
+	if press_early.has("strike"):
+		_expect(errs, int(press_early["strike"].get("result", -1)) == R.WHIFF, "[②] 여유 안에서 눌렀는데 헛침이 아니다: %s" % str(press_early["strike"].get("result")))
+	_expect(errs, press_early.has("tell2"), "[②] 돌아온 뒤 다음 예비 동작이 없다")
+	if press_early.has("tell2"):
+		var t2: Dictionary = press_early["tell2"]
+		_expect(errs, bool(t2.get("is_habit", false)) and t2.get("habit", &"") == &"whiffed", "[②] 반응이 아니다: %s" % str(t2.get("habit")))
+	var press_late := _slack_run(opp, shortest, step_time, 0.05)
+	_expect(errs, press_late.has("strike"), "[③] 첫 타격이 나오지 않았다")
+	if press_late.has("strike"):
+		_expect(errs, int(press_late["strike"].get("result", -1)) != R.WHIFF, "[③] 여유 밖에서 눌렀는데 헛쳤다")
+	# ④ 예비 동작의 길이
+	if press_early.has("tell"):
+		var duration: float = float(press_early["tell"].get("duration", -1.0))
+		_expect(errs, absf(duration - shortest.tell_time) < 0.0001, "[④] 예비 동작 %.3f / 공격 %.3f" % [duration, shortest.tell_time])
+	else:
+		errs.append("[④] 첫 예비 동작이 없다")
+	return _result(errs)
+
+
+## 가장 짧은 비뛰어들기 공격 하나만 하는 세라피나 사본으로, 첫 타격 시각 + offset - step_time에 한 번 물러선다.
+## offset이 음이면 걸음이 타격 전에 끝나 헛치고, 그러면 돌아와 다음 예비 동작(반응)까지 본다.
+func _slack_run(opp: OpponentData, attack: AttackData, step_time: float, offset: float) -> Dictionary:
+	var copy := opp.duplicate() as OpponentData
+	var only: Array[AttackData] = [attack]
+	copy.attacks = only
+	copy.attack_bag_sets = 0
+	_core = _h._make_core(copy, 1, [], false)
+	_st = {"pressed": false, "returned": false, "press_after": offset - step_time}
+	var evs_hook := Callable(self, "_on_event")
+	_core.event.connect(evs_hook)
+	while not _core.ended and _core.time < 40.0 and not _slack_done():
+		_core.tick(DELTA)
+		_slack_update()
+	_unhook(_core)
+	var out := _st.duplicate()
+	_core = null
+	return out
+
+
+func _on_event(ev: Dictionary) -> void:
+	var type: StringName = ev.get("type", &"")
+	if type == DuelRecord.TELL_START:
+		if not _st.has("tell"):
+			_st["tell"] = ev
+			_st["strike_time"] = float(ev.get("strike_time", 0.0))
+		elif _st.has("strike") and not _st.has("tell2"):
+			_st["tell2"] = ev
+	elif type == DuelRecord.STRIKE and _st.has("tell") and not _st.has("strike"):
+		_st["strike"] = ev
+
+
+func _slack_update() -> void:
+	if _st.has("tell") and not _st["pressed"] and _core.time >= float(_st["strike_time"]) + float(_st["press_after"]):
+		_core.step(-1)
+		_st["pressed"] = true
+	if _st.has("strike") and not _st["returned"] and int(_st["strike"].get("result", -1)) == R.WHIFF:
+		_core.step(1)
+		_st["returned"] = true
+
+
+func _slack_done() -> bool:
+	if not _st.has("strike"):
+		return false
+	return _st.has("tell2") or int(_st["strike"].get("result", -1)) != R.WHIFF
+
+
+func _unhook(core: DuelCore) -> void:
+	for connection in core.event.get_connections():
+		core.event.disconnect(connection["callable"])
