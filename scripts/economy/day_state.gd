@@ -79,6 +79,8 @@ var _chapter_guests := PackedStringArray()
 ## 오늘 끝난 장 {"chapter", "end"}(없으면 빈 사전)과, 오늘 다시 청함이 정해진 장의 새 첫날(없으면 0). 폐점 카드가 읽는다(계획 065a 결정 1609). 하루의 변수이고 저장하지 않는다.
 var _story_ended: Dictionary = {}
 var _story_retry_day := 0
+## 끝까지 들은 사연 글 {글: true}. 저장하지 않고 날을 넘어 산다 — U01 결정 6006 · 6013(실행의 사전은 GameSession이 넘긴다).
+var heard_dialogues: Dictionary = {}
 
 ## 저장에서 읽는 플래그의 상한(결정 1590). 한 표시는 64자까지다.
 const FLAG_READ_LIMIT := 4096
@@ -273,6 +275,16 @@ func current_dialogue() -> String:
 	if chapter == null:
 		return commission.dialogue
 	return StoryText.compose_dialogue(commission.dialogue, StoryLine.paragraph(chapter, flags))
+
+
+## 끝까지 들은 사연 글을 적는다(빈 글은 안 적음). 키는 화면에 서는 글이다(U01 결정 6006).
+func mark_dialogue_heard(text: String) -> void:
+	if text != "":
+		heard_dialogues[text] = true
+
+
+func dialogue_heard(text: String) -> bool:
+	return text != "" and heard_dialogues.has(text)
 
 
 ## 지금 손님이 장의 이야기이면 {index(장의 자리, 0부터), is_key(열쇠인가), retry_today(다시 청한 첫날인가)}. 아니면 빈 사전.

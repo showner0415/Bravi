@@ -42,6 +42,10 @@ var _dirty := false
 var _write_controls := false
 ## 화면을 적을 까닭(_write_controls와 같은 까닭, 결정 526).
 var _write_display := false
+## 카운터 사연을 쪽으로 나누지 않고 한 번에 다 보인다(U01 결정 6007). 처음 값은 쪽으로 듣는다.
+var dialogue_all_at_once := false
+## 읽기를 적을 까닭(_write_display와 같은 까닭).
+var _write_reading := false
 
 
 func _ready() -> void:
@@ -79,6 +83,14 @@ static func normalize(raw: Dictionary) -> Dictionary:
 	out["audio"] = audio
 	out["controls"] = clean_controls(raw.get("controls"))["codes"]
 	out["display"] = clean_display(raw.get("display"))["display"]
+	out["reading"] = clean_reading(raw.get("reading"))
+	return out
+
+
+## 읽기 갈래: 모르는 칸은 남기고, dialogue_all_at_once가 bool이 아니면 false(칸이 없어도 false, 고친 것이 아니다).
+static func clean_reading(raw: Variant) -> Dictionary:
+	var out: Dictionary = (raw as Dictionary).duplicate(true) if raw is Dictionary else {}
+	out["dialogue_all_at_once"] = out.get("dialogue_all_at_once") is bool and bool(out["dialogue_all_at_once"])
 	return out
 
 
@@ -170,6 +182,8 @@ func _load() -> void:
 	display = {"mode": StringName(file_display["mode"]), "size": Vector2i(int(file_display["width"]), int(file_display["height"]))}
 	display_repaired = bool(shown["repaired"])
 	_write_display = raw.has("display")
+	dialogue_all_at_once = bool((_data["reading"] as Dictionary)["dialogue_all_at_once"])
+	_write_reading = raw.has("reading")
 	_dirty = false
 
 
@@ -287,6 +301,17 @@ func toggle_fullscreen() -> void:
 	set_display_mode(&"windowed" if display["mode"] == &"fullscreen" else &"fullscreen")
 
 
+## 바뀌면 true. 파일에 읽기 갈래가 적히기 시작한다(결정 6007).
+func set_dialogue_all_at_once(on: bool) -> bool:
+	if on == dialogue_all_at_once:
+		return false
+	dialogue_all_at_once = on
+	_dirty = true
+	_write_reading = true
+	changed.emit(&"reading", &"dialogue_all_at_once")
+	return true
+
+
 func _after_display_change(touched: Array) -> void:
 	_dirty = true
 	_write_display = true
@@ -362,6 +387,8 @@ func detach_for_run() -> void:
 	display = Display.default_display()
 	display_repaired = false
 	last_plan = Display.plan(display, Display.LOCKED_USABLE, Display.LOCKED_DECOR)
+	# 현재 씬이 아닌 카운터는 이 값으로 한 번에 보인다 — 실행의 값으로 놓는다(U01 결정 6008).
+	dialogue_all_at_once = true
 
 
 ## 바뀐 것이 없거나 쓰기가 꺼져 있으면(path가 빈 글) 적지 않고 false다.
@@ -388,6 +415,12 @@ func save() -> bool:
 		out["display"] = shown
 	else:
 		out.erase("display")
+	if _write_reading:
+		var read: Dictionary = out.get("reading", {})
+		read["dialogue_all_at_once"] = dialogue_all_at_once
+		out["reading"] = read
+	else:
+		out.erase("reading")
 	out["version"] = maxi(int(out.get("version", 1)), 1)
 	if not SaveStore.write(path, out):
 		return false

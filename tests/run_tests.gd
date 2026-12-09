@@ -41,6 +41,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/pause_tests.gd",
 	"res://tests/controls_tests.gd",
 	"res://tests/display_tests.gd",
+	"res://tests/counter_pages_tests.gd",
 	"res://tests/part_effect_tests.gd",
 	"res://tests/style_tests.gd",
 	"res://tests/practice_screen_tests.gd",

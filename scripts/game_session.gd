@@ -31,6 +31,8 @@ var save_path := ""
 ## 이 실행에서 마지막으로 적은 저장의 "다음에 열 날". 적은 적이 없거나 마지막 쓰기가 실패했으면 0.
 ## 폐점 화면이 읽는다.
 var saved_day := 0
+## 이 실행에서 끝까지 들은 사연 글(U01 결정 6013). 저장하지 않고, 새로 시작하면 비우고, 이어하기는 받는다.
+var _heard_dialogues: Dictionary = {}
 
 
 ## 경로만 정한다. 파일은 건드리지 않는다.
@@ -118,6 +120,8 @@ func start_day_play() -> void:
 	commission = null
 	practice_opponent = null
 	day = _new_day()
+	_heard_dialogues = {}
+	day.heard_dialogues = _heard_dialogues
 	save_game()
 
 
@@ -138,6 +142,7 @@ func continue_day_play() -> bool:
 		return false
 	commission = null
 	practice_opponent = null
+	loaded.heard_dialogues = _heard_dialogues
 	day = loaded
 	return true
 
