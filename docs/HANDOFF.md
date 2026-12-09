@@ -56,9 +56,11 @@
 
 > **규칙 갈래에게 — 2026-12-08: Q01이 고친 공용 파일**: `tests/run_tests.gd`(`STATS_IDS` · `--layer` · `FILE,` · `LAYER,` 줄 — 인자 없으면 출력 그대로, `TEST_FILES` 끝에 `score_script_tests.gd`), `tests/run_tests.ps1`(`-Layer`), `tests/ui_shots.gd` · `tests/run_ui_shots.ps1`(`--only` · `-Filter` · `PREREQ`), `tests/verify.ps1`(새 인자 다섯 — 69행 봇 단계 목록 · `$scripts` · `$extra` 그대로), `tests/part_counter_shots.gd`(끝내기 전 소리 멈춤 · 1초 · `Beeper` 캐시 비움 — 이것 없이는 `counter`가 12-02부터 FAIL), 새 `tests/check.ps1` · `tests/impact.psd1` · `tests/score_script_tests.gd`. **새 테스트 파일 · 새 상대 · 새 UI 장을 더하면 `tests/impact.psd1`에도 줄을 더하고, 테스트에서 `res://` 경로를 `%` · `+`로 지으면 표의 `hand` 줄에** — `check.ps1 -DryRun`이 표 검사로 막는다(종료 2). 결정 2490~2499 · 테스트 T490을 썼다.
 
-### 사운드 갈래 A — A05(환경음 · 장 · 막의 순간) 끝 — 다음은 A02(사용자 후보를 기다림) (2026-12-09)
+### 사운드 갈래 A — A02 1차 축 후보를 메인이 만들어 띄움 — 사용자 고르기를 기다림 (2026-12-09)
 
 **A05를 끝냈다(가지 `sound-A05`, 작업 트리 `C:\godot\bravi-sound`, A04 끝 `d188af5` 위 — 공용에는 합치지 않았다: A03 · A06 · A04 · A05를 A02의 1차 축 파일이 들어온 뒤 함께).** 계획 `docs/plans/A05-ambience-and-act-moments.md` v1(검토 1회 — design · tech APPROVE), 결정 6130~6150, 보고서 `docs/reports/A05-ambience-and-act-moments.md`. 짧은 곡의 물러남 표 `STING_DIPS` · 재생기 둘 · 장면 넘김(`sound.gd`), 막의 곡을 거는 때 `SoundKeys.story_sting`(2막 이상의 첫 장이 열리는 폐점 — 장의 데이터로 봄), 무대의 `StageData.ambience` 칸 · `place_of`, 바이블 11.6 · 11.2의 설명문 갈음. 새 테스트 T6130~T6134(`audio_tests`). 소리 파일 0개라 조용하다. 믿는 바탕은 C2 커밋 `7d8bb35`의 트리다(`check.ps1 -Full` OK — 빠른 360 · 통계 9 · UI 152 같음, diff 0). **다음은 A02**(사용자가 후보를 `C:\godot\bravi-sound-samples\<축>\`에 만들면 곧바로 — 듣기 판 HTML, 메인은 소리를 판정하지 않는다). 후보가 없으면 사운드 갈래에 남은 번호 계획은 없다 — A02 후보를 기다림. 사용자에게 남은 것: A04 Q1(음절 길이 띠 60~105 ms) · A02 후보 · Q5(WAV · 상업 이용 · 길이 · 반복) · A06 · A04 손맛 · A05 손맛(물러남의 깊이 · 환경음 낱소리가 신호처럼 들리지 않는가 — 보고서 4번). 합칠 때 겹치는 공용 파일: A01 · A03 · A06 · A04의 것(`HANDOFF_HISTORY.md` 머리의 앞 문단들) + A05 계획의 "다른 갈래에 알릴 파일" 절(`stage_data.gd` · `duel_scene.gd` · `closing.gd` · `sound.gd` · `sound_keys.gd` · `audio_tests.gd`). 스토리 갈래에 알릴 것: 2막 첫 장에 `act = 2`를 적으면 그 장이 열리는 폐점에 막의 곡이 난다 · 새 무대는 `amb_<무대 파일 이름>.ogg`(없으면 `ambience` 칸으로 다른 자리를 빌림) · 이름 있는 새 인물은 `data/voice_book.tres`에 한 줄(A04).
+
+**A02 진행(2026-12-09, 결정 6160~6164)**: 사용자 "니가 직접 소리 만드는 거까지" — 메인이 ElevenLabs CLI로 1차 축 후보를 만들었다(`C:\godot\bravi-sound-samples\` — M1 셋 · M3 둘 + 바탕 환경음 · E1 아홉 · E2 셋 · E3 아홉 · U1 여섯 · V1 A 열 · C 열 · B 목소리 설계 + 읽기, 기록 `생성기록.tsv`, 스크립트 `_도구\`). 듣기 판 `듣기판-1차.html`을 띄웠다. **다음은 사용자가 판의 "고른 것 복사"를 붙여 주면 굳히기(12절 5번) → 2차 축 후보 만들기.** 형식은 MP3 192(Creator 플랜) — 넣을 때 WAV · OGG로 바꾸는 도구(ffmpeg 없음)는 굳히기에서 정한다.
 
 ### 규칙 갈래(R05c 끝 — 공용에 들었다)
 
