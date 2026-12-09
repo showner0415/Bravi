@@ -14,7 +14,7 @@ const HAND := DT.Part.SWORD_HAND
 const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
-const ROW_COUNT := 42
+const ROW_COUNT := 46
 const KIND_COUNT := 6
 
 
@@ -169,6 +169,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	# 096c2의 놀라움 둘(결정 2576): 조건 칸이 draper_apron · spar(= masterpiece_3)와 같아 같은 사건을 경로만 바꿔 쓴다.
+	rows.append(_row(VARIANTS + "draper_belt.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_belt.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "dance_hall.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dance_hall.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))

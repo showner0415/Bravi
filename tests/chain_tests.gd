@@ -19,7 +19,8 @@ const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "fa
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
 const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72}
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
-const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"}}
+const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
+	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"}}  # 결정 2299 · 2576
 const ONE_OFF_FROM := 15
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
