@@ -16,6 +16,11 @@ const THRUST_TRIAL := "res://data/trials/r08a_no_thrust.tres"
 const OPPONENT_PATH := "res://data/opponents/opponent_02.tres"
 const TIME_FONT_SIZE := 20
 const TIME_WIDTH := 360.0
+const TRIAL_DIR := "res://data/trials"
+const COMMISSION_DIR := "res://data/commissions"
+const TIMED_ALLOW_WORDS: Array[String] = ["스치", "무너뜨"]
+const BEFORE_TRIAL := "res://data/trials/r08c_before_feast.tres"
+const AFTER_TRIAL := "res://data/trials/r08c_after_bell.tres"
 
 var _tree: SceneTree
 var _live: Array[Node] = []
@@ -25,7 +30,8 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T516", "name": "시간 창 셈: 대본 · 경계 · 끝 사유 · 바닥과 합 · 덮지 않은 것 · 글 · 종 글 · 기반의 빈 종 글 · 조합 열쇠", "fn": t516_timed_math},
-		{"id": "T518", "name": "결투 화면의 시간 줄: 종 글 · 종 울림 · 덧조건 없는 판은 옛 글 그대로 · 새 글의 글자와 폭", "fn": t518_duel_screen},
+		{"id": "T517", "name": "시간 창 데이터: 두 트리의 규칙(덧조건 칸 · 종 30~120 · 본 조건 넷) · 시험 쪽 빨리 늦게 · 사연의 말 규칙 · 의뢰 수", "fn": t517_timed_data},
+		{"id": "T518", "name": "결투 화면의 시간 줄: 종 글 · 종 울림 · 덧조건 없는 판은 옛 글 그대로 · 새 글의 글자와 폭 · 시험 의뢰의 조건 칸", "fn": t518_duel_screen},
 	]
 
 
@@ -161,6 +167,76 @@ func t518_duel_screen() -> String:
 	var old_width := font.get_string_size("남은 시간 150.0초 · 경과 150.0초", HORIZONTAL_ALIGNMENT_LEFT, -1, TIME_FONT_SIZE).x
 	print("INFO T518 옛 글의 폭 %dpx" % int(old_width))
 	_free_live()
+	# ⑤ 두 시험 의뢰로 띄운 판
+	for path: String in [BEFORE_TRIAL, AFTER_TRIAL]:
+		var d := _spawn(load(path).duplicate(true) as Commission)
+		d.call("advance", 1.0 / 60.0)
+		var d_hud := d.get_node("HUD")
+		var d_time: Label = d_hud.get("_time_label")
+		_expect(errs, d_time.text.contains("종까지 "), "[⑤ %s] 시간 줄: %s" % [path.get_file(), d_time.text])
+		var cond_label: Label = d_hud.get("_condition_label")
+		var lines := cond_label.get_line_count()
+		if lines > 0:
+			_expect(errs, lines <= cond_label.get_visible_line_count(), "[⑤ %s] 조건 칸 %d줄, 보이는 줄 %d" % [path.get_file(), lines, cond_label.get_visible_line_count()])
+		else:
+			# 헤드리스에서 줄 배치가 아직 없으면 폭으로 센다.
+			var lf: Font = cond_label.get_theme_default_font()
+			var fs := cond_label.get_theme_font_size("font_size")
+			var h := lf.get_multiline_string_size(cond_label.text, HORIZONTAL_ALIGNMENT_LEFT, cond_label.size.x, fs, -1, TextServer.BREAK_WORD_BOUND | TextServer.BREAK_MANDATORY).y
+			_expect(errs, h <= cond_label.size.y, "[⑤ %s] 조건 글 높이 %d, 칸 %d" % [path.get_file(), int(h), int(cond_label.size.y)])
+		_free_live()
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func t517_timed_data() -> String:
+	var errs: Array[String] = []
+	var real: Array[Commission] = CommissionLibrary.load_tree(COMMISSION_DIR)
+	var trials: Array[Commission] = CommissionLibrary.load_tree(TRIAL_DIR)
+	var timed_real := 0
+	var seen_kinds := {}
+	for tree: Array[Commission] in [trials, real]:
+		for c: Commission in tree:
+			var name := c.resource_path.get_file()
+			var count := 0
+			var bell: TimedCondition = null
+			for cond in c.conditions:
+				_expect(errs, not (cond is TimedCondition), "[① %s] 본 조건 칸에 시간 창이 든다" % name)
+			for mod in c.modifiers:
+				if mod is TimedCondition:
+					count += 1
+					bell = mod as TimedCondition
+			if count == 0:
+				continue
+			_expect(errs, count == 1, "[① %s] 시간 창이 %d개" % [name, count])
+			_expect(errs, bell.bell_sec >= 30 and bell.bell_sec <= 120, "[① %s] 종 %d초가 30~120 밖" % [name, bell.bell_sec])
+			_expect(errs, bell.miss_penalty > 0, "[① %s] 감점 %d" % [name, bell.miss_penalty])
+			for cond in c.conditions:
+				_expect(errs, cond is FirstBloodCondition or cond is TargetPartCondition or cond is DisarmCondition or cond is SequenceCondition, "[① %s] 본 조건이 허용 밖: %s" % [name, str(cond)])
+			if tree == real:
+				timed_real += 1
+			else:
+				seen_kinds[bell.kind] = true
+			# ③ 사연의 말 규칙
+			var paragraphs := c.dialogue.split("\n", false)
+			var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
+			_expect(errs, second.contains("종"), "[③ %s] 둘째 문단에 '종'이 없다" % name)
+			if bell.kind == TimedCondition.Kind.BEFORE:
+				_expect(errs, second.contains("전에"), "[③ %s] 둘째 문단에 '전에'가 없다" % name)
+			else:
+				_expect(errs, second.contains("뒤에"), "[③ %s] 둘째 문단에 '뒤에'가 없다" % name)
+				var allowed := false
+				for word in TIMED_ALLOW_WORDS:
+					if second.contains(word):
+						allowed = true
+				_expect(errs, allowed, "[③ %s] 늦게 판의 둘째 문단에 %s 가운데 하나가 없다" % [name, str(TIMED_ALLOW_WORDS)])
+			for i in c.dialogue.length():
+				var code := c.dialogue.unicode_at(i)
+				_expect(errs, code < 48 or code > 57, "[③ %s] 사연에 숫자가 있다" % name)
+	print("INFO T517 의뢰 트리의 시간 창 판 %d" % timed_real)
+	# ② 시험 쪽에 빨리 · 늦게가 하나씩 이상
+	_expect(errs, seen_kinds.has(TimedCondition.Kind.BEFORE) and seen_kinds.has(TimedCondition.Kind.AFTER), "[②] 시험 쪽에 빨리 · 늦게가 모두 서지 않는다: %s" % str(seen_kinds.keys()))
+	# ④ 의뢰 트리의 수
+	_expect(errs, real.size() == 124, "[④] 의뢰 트리의 수 %d, 기대 124" % real.size())
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

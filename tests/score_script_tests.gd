@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 61
-const KIND_COUNT := 8
+const ROW_COUNT := 65
+const KIND_COUNT := 9
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 스물하나 × (해냄 · 실수 · 차례 어김) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 여덟", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 스물셋 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 아홉", "fn": t490_score_scripts},
 	]
 
 
@@ -222,6 +222,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	rows.append(_row(TRIALS + "r08b_leg_torso.tres", "앞 단계 빠짐",
 		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	# R08c의 시간 창 판 둘(결정 5024 · 5025): 어김은 판을 끝낸 시각(elapsed = 마지막 t) 하나 — 빨리는 종 45초 넘기면 -30, 늦게는 종 60초 앞서면 -50.
+	rows.append(_row(TRIALS + "r08c_before_feast.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true, 20.0))
+	rows.append(_row(TRIALS + "r08c_before_feast.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 100.0))
+	rows.append(_row(TRIALS + "r08c_after_bell.tres", "창 안",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.LEGS)], win, 100, 100, true, 125.0))
+	rows.append(_row(TRIALS + "r08c_after_bell.tres", "일찍",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
 	return rows
 
 
@@ -306,6 +315,8 @@ func _kind(condition: CommissionCondition) -> String:
 		return "HOLD"
 	if condition is SequenceCondition:
 		return "SEQUENCE"
+	if condition is TimedCondition:
+		return "TIMED"
 	if condition is ForbidCondition:
 		return "FORBID"
 	return "OTHER"

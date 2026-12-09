@@ -724,11 +724,12 @@ func t511_trial_rows() -> String:
 				break
 	var screen := _open_real()
 	for i in trials.size():
+		# 고른 뒤에 찾는다 — pick_commission이 쪽을 넘겨 2쪽의 시험 줄도 찾게 한다(결정 5033).
+		screen.call("pick_commission", i)
 		var row := _find(screen, "CommissionPick%d" % i) as Button
 		if row == null or not row.text.begins_with(SelectScript.TRIAL_MARK):
 			errs.append("① CommissionPick%d가 시험 머리말로 시작하지 않는다" % i)
 		# ② 시험 줄을 고르면 카드의 조건 글에 덧조건 줄이 있다.
-		screen.call("pick_commission", i)
 		var cond := _text_of(screen, "CommissionCondition")
 		for modifier in trials[i].modifiers:
 			if modifier != null and cond.find(modifier.describe()) < 0:
