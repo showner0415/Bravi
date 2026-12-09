@@ -329,9 +329,9 @@ func _build(commission: Commission) -> void:
 	if DialoguePages.wants_pages(page_mode, Ui.is_current_scene(self), _settings_all_at_once(),
 			day.dialogue_heard(_dialogue_text), _page_ends.size()):
 		_start_pages(bubble, bubble_hold_from, self_hold_from, self_hold_to)
-	elif not day.dialogue_heard(_dialogue_text):
-		# 쪽으로 다 들은 사연은 다시 흐르지 않는다(결정 6006)
-		_flow_dialogue(0)
+	else:
+		# 쪽으로 다 들은 사연은 다시 흐르지 않는다(결정 6006 — 끝 자리에서 붙인다)
+		_flow_dialogue(_dialogue_text.length() if day.dialogue_heard(_dialogue_text) else 0)
 	if day.story_on():
 		_add_prologue()
 
@@ -482,20 +482,20 @@ func next_page() -> void:
 		return
 	shown_pages += 1
 	if shown_pages >= _page_ends.size():
-		var from := _shown_length(shown_pages - 1)
-		reveal_all()
-		_flow_dialogue(from)
+		reveal_all(_shown_length(shown_pages - 1))
 	else:
 		_show_page()
 
 
 ## 남은 쪽을 한 번에 편다. 쪽으로 듣는 중이 아니면 아무것도 안 한다. 끝까지 들은 사연으로 적는다(결정 6014).
-func reveal_all() -> void:
+func reveal_all(flow_from := -1) -> void:
 	if not is_paging():
 		return
 	shown_pages = _page_ends.size()
 	_drop_flow()
 	_dialogue.text = _dialogue_text
+	# 한 번에 펼치면 흐르지 않는다(끝 자리에서 붙여 곧 끝난다 — 노드의 꼴은 한 번에 보이는 길과 같게)
+	_flow_dialogue(flow_from if flow_from >= 0 else _dialogue_text.length())
 	for item in _held_back:
 		if is_instance_valid(item):
 			item.visible = true

@@ -469,7 +469,7 @@ func t604_reading_setting() -> String:
 	Store.write(TEST_SETTINGS_PATH, {"version": 1, "audio": {"volume": 50, "muted": false}})
 	var s := _make_settings(TEST_SETTINGS_PATH)
 	_expect(errs, not s.dialogue_all_at_once, "[나] 처음 값이 false(쪽으로 듣는다)가 아님")
-	s.set_volume(60)
+	s.set_channel(&"master", 60)
 	s.save()
 	_expect(errs, not Store.read(TEST_SETTINGS_PATH).has("reading"), "[나] 음량만 바꾼 파일에 reading이 적힘")
 	var seen: Array[String] = []
@@ -482,7 +482,7 @@ func t604_reading_setting() -> String:
 	var written := Store.read(TEST_SETTINGS_PATH)
 	var reading_section: Variant = written.get("reading")
 	_expect(errs, reading_section is Dictionary and (reading_section as Dictionary).get(key) == true, "[나] 파일의 reading이 %s" % str(reading_section))
-	_expect(errs, int((written.get("audio", {}) as Dictionary).get("volume", -1)) == 60, "[나] 음량이 함께 적히지 않음")
+	_expect(errs, int((written.get("audio", {}) as Dictionary).get("master", -1)) == 60, "[나] 음량이 함께 적히지 않음")
 	var back := _make_settings(TEST_SETTINGS_PATH)
 	_expect(errs, back.dialogue_all_at_once, "[나] 다시 읽은 값이 true가 아님")
 	_expect(errs, back.set_dialogue_all_at_once(false), "[나] 다시 읽은 설정을 false로 바꾸지 못함")
