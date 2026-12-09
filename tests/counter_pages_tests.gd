@@ -10,6 +10,8 @@ const Store := preload("res://scripts/save_store.gd")
 const TEST_SETTINGS_PATH := "user://bravi_test_settings_U01.json"
 const TEST_SAVE_PATH := "user://bravi_test_save_U01.json"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
+const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
+const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 ## 평균 넘김의 범위(결정 6012). 범위 밖이면 SOFT_MAX를 10씩 옮겨 다시 잰다.
 const PRESS_MEAN_MIN := 1.0
 const PRESS_MEAN_MAX := 2.0
@@ -31,6 +33,9 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T602", "name": "쪽 모드의 결정 · 맞장구 고르기 · 넘김 보호 시간", "fn": t602_mode_replies_guard},
 		{"id": "T603", "name": "들은 사연: 글 키 · 실행 수명 · restore와 세션", "fn": t603_heard_dialogues},
 		{"id": "T604", "name": "설정의 읽기 갈래: clean_reading · 쓰기 · 신호 · detach_for_run", "fn": t604_reading_setting},
+		{"id": "T605", "name": "카운터 쪽 넘김: 숨김 · 넘김 · 다 펼침 · 들음 · 입력 · 짝 · 설정 신호", "fn": t605_counter_flow},
+		{"id": "T606", "name": "카운터 쪽 넘김의 자리 · 넘침 · 글자", "fn": t606_counter_layout},
+		{"id": "T607", "name": "설정 화면의 읽기 탭", "fn": t607_reading_tab},
 	]
 
 
@@ -499,4 +504,362 @@ func t604_reading_setting() -> String:
 		print("T604: 자동 로드 Settings가 없어 [마]를 건너뜀")
 	else:
 		_expect(errs, bool(autoload.get("dialogue_all_at_once")), "[마] 러너의 자동 로드 Settings가 detach_for_run을 안 부름(값 거짓)")
+	return _result(errs)
+
+
+# ================================================================ T605~T607 도우미
+
+func _layout_now(node: Node) -> void:
+	if node is Container:
+		node.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	for child in node.get_children():
+		_layout_now(child)
+
+
+## 쪽이 셋이 되는 사연: 128자 문단(둘로 갈림) + 짧은 문단.
+func _three_page_text() -> String:
+	return _long_paragraph() + "\n" + "부탁은 이렇소. 조용히 끝내 주시오."
+
+
+## 진짜 의뢰의 복제에 글을 입힌다(로드한 자원은 고치지 않는다).
+func _memory_commission(client_name: String, dialogue: String, base_path := FEATHER_PATH) -> Commission:
+	var c := (load(base_path) as Commission).duplicate() as Commission
+	c.client_name = client_name
+	c.dialogue = dialogue
+	return c
+
+
+func _counter_day(list_of: Array) -> DayState:
+	var data := _day_data(list_of)
+	return DayState.new(_economy(), data, load(SessionScript.CATALOG_PATH) as UpgradeCatalog, null, load(SessionScript.REPUTATION_PATH) as ReputationRules)
+
+
+## 쪽이 서야 하는 칸은 이 도우미로 짓는다: 들음 표시를 먼저 비워 앞 칸의 표시가 새지 않게 한다(결정 6014).
+func _fresh_paged(day: DayState, mode := DialoguePages.Mode.PAGED) -> Control:
+	day.heard_dialogues.clear()
+	return _spawn_counter(day, mode)
+
+
+func _spawn_counter(day: DayState, mode: int) -> Control:
+	var screen := (load(SessionScript.COUNTER_PATH) as PackedScene).instantiate() as Control
+	screen.set("day", day)
+	screen.set("page_mode", mode)
+	_tree.root.add_child(screen)
+	_made.append(screen)
+	return screen
+
+
+func _drop(screen: Control) -> void:
+	_made.erase(screen)
+	if is_instance_valid(screen):
+		screen.free()
+
+
+## 이름이 자동으로 붙은 노드는 이름을 빼고 클래스 · 보임 · 글만 적는다. Page로 시작하는 쪽 노드는 뺀다.
+func _dump(screen: Control) -> Array[String]:
+	var out: Array[String] = []
+	for node in screen.find_children("*", "", true, false):
+		var node_name := String(node.name)
+		if node_name.begins_with("Page"):
+			continue
+		var visible_now := false
+		var text := ""
+		if node is CanvasItem:
+			visible_now = (node as CanvasItem).is_visible_in_tree()
+		if node is Label or node is Button:
+			text = String(node.get("text"))
+		out.append("%s|%s|%s|%s" % [node.get_class(), "" if node_name.begins_with("@") else node_name, visible_now, text])
+	return out
+
+
+func _has_page_nodes(screen: Control) -> bool:
+	return screen.find_child("PageNext", true, false) != null or screen.find_child("PageAll", true, false) != null or screen.find_child("PageMark", true, false) != null
+
+
+func _label_text(screen: Control, node_name: String) -> String:
+	var label := screen.find_child(node_name, true, false) as Label
+	return label.text if label != null else "(없음)"
+
+
+func _shown(screen: Control, node_name: String) -> bool:
+	var node := screen.find_child(node_name, true, false) as CanvasItem
+	return node != null and node.is_visible_in_tree()
+
+
+func _press_action(screen: Control, action: StringName) -> void:
+	var press := InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	screen.call("_unhandled_input", press)
+
+
+func _click(screen: Control, button: MouseButton) -> void:
+	var press := InputEventMouseButton.new()
+	press.button_index = button
+	press.pressed = true
+	screen.call("_on_bubble_input", press)
+
+
+## 이 글의 의뢰 트리(정렬) 가운데 쪽이 want개인 첫 것(want가 0이면 사연이 가장 긴 것 — ui_shots와 같은 고르기).
+func _pick_commission(want: int) -> Commission:
+	var paths := _tres_under("res://data/commissions")
+	paths.sort()
+	var best: Commission = null
+	var best_len := -1
+	for path in paths:
+		var c := load(path) as Commission
+		if c == null:
+			continue
+		if want > 0 and DialoguePages.page_ends(c.dialogue).size() == want:
+			return c
+		if want == 0 and c.dialogue.length() > best_len:
+			best_len = c.dialogue.length()
+			best = c
+	return best
+
+
+# ================================================================ T605
+
+func t605_counter_flow() -> String:
+	var errs: Array[String] = []
+	var text := _three_page_text()
+	var ends := DialoguePages.page_ends(text)
+	_expect(errs, ends.size() == 3, "[준비] 만든 사연이 3쪽이 아님: %d" % ends.size())
+	var main := _memory_commission("쪽 손님", text)
+	var other := _memory_commission("다음 손님", "다음 손님의 사연이오. 짧은 글이오.", USURER_PATH)
+	var day := _counter_day([main, other])
+
+	# ① 한 번에 보이는 길(FOLLOW는 현재 씬이 아니라 · ALL_AT_ONCE): 같은 꼴, 쪽 노드 없음, 표시 없음
+	var follow := _fresh_paged(day, DialoguePages.Mode.FOLLOW)
+	var follow_dump := _dump(follow)
+	_expect(errs, not _has_page_nodes(follow) and day.heard_dialogues.is_empty(), "[①] FOLLOW 카운터에 쪽 노드 · 표시가 있음")
+	var all_at_once := _fresh_paged(day, DialoguePages.Mode.ALL_AT_ONCE)
+	_expect(errs, _dump(all_at_once) == follow_dump, "[①] ALL_AT_ONCE의 자손이 FOLLOW와 다름")
+	_expect(errs, not _has_page_nodes(all_at_once) and day.heard_dialogues.is_empty(), "[①] ALL_AT_ONCE 카운터에 쪽 노드 · 표시가 있음")
+	_expect(errs, _label_text(follow, "Dialogue") == text and not bool(follow.call("is_paging")), "[①] 한 번에 보인 글이 원문이 아님")
+	_drop(follow)
+	_drop(all_at_once)
+
+	# ② PAGED: 첫 쪽
+	var screen := _fresh_paged(day)
+	_expect(errs, bool(screen.call("is_paging")) and int(screen.call("page_count")) == 3 and int(screen.get("shown_pages")) == 1, "[②] 쪽 상태가 1/3이 아님")
+	_expect(errs, _label_text(screen, "Dialogue") == DialoguePages.revealed(text, ends, 1), "[②] 첫 쪽 글이 revealed(1)이 아님")
+	for hidden in ["Proceed", "Decline", "PayLine"]:
+		_expect(errs, not _shown(screen, hidden), "[②] 쪽을 듣는 중인데 %s가 보임" % hidden)
+	var condition_text := "\n".join(main.describe())
+	var condition_hidden := false
+	for label in screen.find_children("*", "Label", true, false):
+		if (label as Label).text == condition_text and not (label as Label).is_visible_in_tree():
+			condition_hidden = true
+	_expect(errs, condition_hidden, "[②] 조건 글이 안 숨음")
+	_expect(errs, _shown(screen, "Quit") and _shown(screen, "Client") and _shown(screen, "Header"), "[②] Quit · Client · Header가 숨음")
+	_expect(errs, _label_text(screen, "PageMark") == "1/3", "[②] PageMark '%s'" % _label_text(screen, "PageMark"))
+	var next_button := screen.find_child("PageNext", true, false) as Button
+	var all_button := screen.find_child("PageAll", true, false) as Button
+	_expect(errs, next_button != null and all_button != null, "[②] PageNext · PageAll이 없음")
+	if next_button == null or all_button == null:
+		return _result(errs)
+	_expect(errs, DialoguePages.REPLIES.has(next_button.text), "[②] PageNext 글 '%s'가 REPLIES에 없음" % next_button.text)
+	_expect(errs, next_button.focus_mode == Control.FOCUS_NONE and all_button.focus_mode == Control.FOCUS_NONE, "[②] 쪽 버튼이 포커스를 받음")
+
+	# ③ 한 쪽 넘김: 듣다 만 사연은 표시를 남기지 않는다
+	var first_reply := next_button.text
+	screen.call("next_page")
+	_expect(errs, _label_text(screen, "PageMark") == "2/3" and _label_text(screen, "Dialogue") == DialoguePages.revealed(text, ends, 2), "[③] 2쪽의 표시 · 글이 다름")
+	_expect(errs, next_button.text != first_reply and DialoguePages.REPLIES.has(next_button.text), "[③] 맞장구가 바뀌지 않음")
+	_expect(errs, not day.dialogue_heard(text), "[③] 듣다 만 사연이 들은 글로 남음")
+	_drop(screen)
+	screen = _spawn_counter(day, DialoguePages.Mode.PAGED)
+	_expect(errs, _label_text(screen, "PageMark") == "1/3", "[③] 같은 하루로 다시 지으니 1/3부터가 아님")
+	screen.call("next_page")
+
+	# ④ 마지막 쪽: 원문 · 쪽 노드 없음 · 한 번에 보인 꼴과 같음 · 들음
+	screen.call("next_page")
+	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == text, "[④] 마지막 쪽에서 원문이 아니거나 쪽 상태가 남음")
+	_expect(errs, not _has_page_nodes(screen), "[④] 다 펼친 뒤에도 쪽 노드가 있음")
+	_expect(errs, _dump(screen) == follow_dump, "[④] 다 펼친 자손이 한 번에 보인 꼴과 다름")
+	_expect(errs, day.dialogue_heard(text) and int(screen.get("shown_pages")) == 3, "[④] 들음 · shown_pages가 아님")
+	_drop(screen)
+
+	# ⑤ 1쪽에서 바로 펼침
+	screen = _fresh_paged(day)
+	screen.call("reveal_all")
+	_expect(errs, _dump(screen) == follow_dump and not _has_page_nodes(screen) and day.dialogue_heard(text), "[⑤] reveal_all의 꼴 · 들음이 ④와 다름")
+	screen.call("reveal_all")
+	_expect(errs, _dump(screen) == follow_dump, "[⑤] 쪽이 없는 카운터의 reveal_all이 무언가를 바꿈")
+	_drop(screen)
+
+	# ⑥ 들은 사연: 같은 하루 · 다른 객체의 같은 글은 펼침, 글이 다르면 쪽
+	screen = _spawn_counter(day, DialoguePages.Mode.PAGED)
+	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == text, "[⑥] 들은 사연이 쪽으로 섬")
+	_drop(screen)
+	var twin := _memory_commission("쌍둥이", text)
+	var twin_day := _counter_day([twin, other])
+	twin_day.heard_dialogues = day.heard_dialogues
+	screen = _spawn_counter(twin_day, DialoguePages.Mode.PAGED)
+	_expect(errs, not bool(screen.call("is_paging")), "[⑥] 같은 글의 다른 의뢰 객체가 쪽으로 섬(글 키가 아님)")
+	_drop(screen)
+	var changed := _memory_commission("바뀐 손님", text.replace("부탁은", "부탁이"))
+	var changed_day := _counter_day([changed, other])
+	changed_day.heard_dialogues = day.heard_dialogues
+	screen = _spawn_counter(changed_day, DialoguePages.Mode.PAGED)
+	_expect(errs, bool(screen.call("is_paging")), "[⑥] 글이 다른 의뢰가 다 펼쳐짐")
+	_drop(screen)
+
+	# ⑦ 입력
+	screen = _fresh_paged(day)
+	_click(screen, MOUSE_BUTTON_RIGHT)
+	_expect(errs, int(screen.get("shown_pages")) == 1, "[⑦] 오른쪽 클릭이 넘김")
+	_click(screen, MOUSE_BUTTON_LEFT)
+	_expect(errs, int(screen.get("shown_pages")) == 2, "[⑦] 왼쪽 클릭이 한 쪽을 넘기지 못함")
+	_press_action(screen, &"ui_accept")
+	_expect(errs, int(screen.get("shown_pages")) == 2, "[⑦] 보호 시간 안의 두 번째가 넘김")
+	var echo := InputEventKey.new()
+	echo.keycode = KEY_ENTER
+	echo.pressed = true
+	echo.echo = true
+	screen.set("_last_page_msec", -100000)
+	screen.call("_unhandled_input", echo)
+	_expect(errs, int(screen.get("shown_pages")) == 2, "[⑦] 메아리가 넘김")
+	var pause_stand_in := Control.new()
+	pause_stand_in.name = "PauseMenu"
+	screen.add_child(pause_stand_in)
+	_press_action(screen, &"ui_accept")
+	_expect(errs, int(screen.get("shown_pages")) == 2, "[⑦] 멈춤 메뉴가 열린 동안 Space가 넘김")
+	screen.remove_child(pause_stand_in)
+	pause_stand_in.free()
+	_press_action(screen, &"ui_accept")
+	_expect(errs, int(screen.get("shown_pages")) == 3 and not bool(screen.call("is_paging")), "[⑦] 멈춤 메뉴를 닫은 뒤 Space가 넘기지 못함")
+	_drop(screen)
+
+	# ⑧ 짝 하루: 쪽 중엔 편 바꾸기가 숨는다
+	var partner := _memory_commission("짝 손님", "짝의 사연이오. 이쪽도 짧은 글이오.", USURER_PATH)
+	var pair_main := _memory_commission("목록 손님", text)
+	pair_main.partner = partner
+	var pair_day := _counter_day([pair_main])
+	screen = _fresh_paged(pair_day)
+	_expect(errs, screen.find_child("SwitchSide", true, false) != null and not _shown(screen, "SwitchSide"), "[⑧] 쪽 중에 SwitchSide가 보이거나 없음")
+	screen.call("reveal_all")
+	_expect(errs, _shown(screen, "SwitchSide"), "[⑧] 펼친 뒤에도 SwitchSide가 숨음")
+	_drop(screen)
+
+	# ⑨ 듣는 중에 설정으로 한 번에 보기로 바꾸면 펼친다
+	var autoload := _tree.root.get_node_or_null(^"Settings")
+	if autoload == null:
+		print("T605: 자동 로드 Settings가 없어 [⑨]를 건너뜀")
+	else:
+		autoload.set("dialogue_all_at_once", false)
+		screen = _fresh_paged(day)
+		_expect(errs, bool(screen.call("is_paging")), "[⑨] 설정이 거짓인데 쪽이 안 섬")
+		_expect(errs, bool(autoload.call("set_dialogue_all_at_once", true)), "[⑨] 설정을 참으로 바꾸지 못함")
+		_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == text, "[⑨] 설정을 바꿨는데 펼쳐지지 않음")
+		autoload.set("dialogue_all_at_once", true)
+		_drop(screen)
+	return _result(errs)
+
+
+# ================================================================ T606
+
+func t606_counter_layout() -> String:
+	var errs: Array[String] = []
+	var pages_commission := _pick_commission(3)
+	var longest := _pick_commission(0)
+	_expect(errs, pages_commission != null, "[자료] 쪽이 셋인 의뢰가 없음(찍기의 counter-pages-first)")
+	_expect(errs, longest != null and DialoguePages.page_ends(longest.dialogue).size() >= 2, "[자료] 가장 긴 사연이 쪽으로 나뉘지 않음")
+	if longest == null:
+		return _result(errs)
+	var other := _memory_commission("다음 손님", "다음 손님의 사연이오. 짧은 글이오.", USURER_PATH)
+	var day := _counter_day([longest, other])
+	var screen := _fresh_paged(day)
+	for _step in int(screen.call("page_count")) - 2:
+		screen.call("next_page")
+	_layout_now(screen)
+	_layout_now(screen)
+	var dialogue := screen.find_child("Dialogue", true, false) as Label
+	var next_button := screen.find_child("PageNext", true, false) as Button
+	var all_button := screen.find_child("PageAll", true, false) as Button
+	var mark := screen.find_child("PageMark", true, false) as Label
+	var proceed := screen.find_child("Proceed", true, false) as Control
+	if dialogue == null or next_button == null or all_button == null or mark == null or proceed == null:
+		errs.append("[자리] 노드가 없음")
+		return _result(errs)
+	var font := dialogue.get_theme_font("font")
+	var measured := font.get_multiline_string_size(dialogue.text, HORIZONTAL_ALIGNMENT_LEFT, 786.0, 20).y
+	var top := dialogue.get_global_rect().position.y
+	var bottom := maxf(dialogue.get_global_rect().end.y, top + measured)
+	var next_rect := next_button.get_global_rect()
+	_expect(errs, bottom + 8.0 <= next_rect.position.y, "[자리] 가장 긴 사연(%s)의 마지막 앞 쪽 글 바닥 %.0f가 PageNext 위 %.0f에 닿음" % [longest.client_name, bottom, next_rect.position.y])
+	var inner := Rect2(410 + 22, 70 + 16, 830 - 44, 440 - 32)
+	var rects := {"PageNext": next_rect, "PageAll": all_button.get_global_rect(), "PageMark": mark.get_global_rect()}
+	for key in rects:
+		_expect(errs, inner.encloses(rects[key]), "[자리] %s %s가 말풍선 안쪽 %s 밖" % [key, str(rects[key]), str(inner)])
+	_expect(errs, not next_rect.intersects(rects["PageAll"]) and not next_rect.intersects(rects["PageMark"]) and not rects["PageAll"].intersects(rects["PageMark"]), "[자리] 쪽 노드끼리 겹침")
+	_expect(errs, not next_rect.intersects(proceed.get_global_rect()), "[자리] PageNext가 Proceed와 겹침")
+	# 글: 폭 · 글꼴의 글자
+	var button_font := next_button.get_theme_font("font")
+	for reply in DialoguePages.REPLIES:
+		_expect(errs, button_font.get_string_size(reply, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x <= next_rect.size.x - 24.0, "[글] 맞장구 '%s'가 버튼 폭 − 24를 넘음" % reply)
+	var all_font := all_button.get_theme_font("font")
+	_expect(errs, all_font.get_string_size(all_button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x <= all_button.get_global_rect().size.x - 24.0, "[글] '다 듣는다'가 버튼 폭 − 24를 넘음")
+	var missing := {}
+	var new_texts: Array[String] = [all_button.text, "0123456789/"]
+	new_texts.append_array(DialoguePages.REPLIES)
+	for new_text in new_texts:
+		for i in new_text.length():
+			var code := new_text.unicode_at(i)
+			if code > 32 and not button_font.has_char(code):
+				missing[String.chr(code)] = true
+	_expect(errs, missing.is_empty(), "[글] 글꼴에 없는 글자: %s" % " ".join(PackedStringArray(missing.keys())))
+	_drop(screen)
+	return _result(errs)
+
+
+# ================================================================ T607
+
+func t607_reading_tab() -> String:
+	var errs: Array[String] = []
+	Store.erase(TEST_SETTINGS_PATH)
+	var settings := _make_settings(TEST_SETTINGS_PATH)
+	var parent := Control.new()
+	parent.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tree.root.add_child(parent)
+	_made.append(parent)
+	var screen := SettingsScreen.open(parent, settings)
+	_layout_now(screen)
+	var tab_row := screen.find_child("TabRow", true, false)
+	_expect(errs, tab_row != null and tab_row.get_child_count() == SettingsScreen.TABS.size() and SettingsScreen.TABS.size() == 4, "[탭] 탭 줄 버튼 수가 TABS(4)와 다름")
+	if tab_row != null and tab_row.get_child_count() >= 4:
+		_expect(errs, (tab_row.get_child(3) as Button).text == "읽기", "[탭] 넷째 탭이 '읽기'가 아님")
+	var tab := screen.find_child("TabReading", true, false) as Button
+	if tab == null:
+		errs.append("[탭] TabReading이 없음")
+		return _result(errs)
+	tab.pressed.emit()
+	_layout_now(screen)
+	var paged := screen.find_child("ReadingPaged", true, false) as Button
+	var all := screen.find_child("ReadingAllAtOnce", true, false) as Button
+	var hint := screen.find_child("ReadingHint", true, false) as Label
+	_expect(errs, paged != null and all != null and hint != null, "[본문] ReadingPaged · ReadingAllAtOnce · ReadingHint가 없음")
+	if paged == null or all == null or hint == null:
+		return _result(errs)
+	_expect(errs, not settings.dialogue_all_at_once and paged.button_pressed and not all.button_pressed, "[본문] 처음 값(쪽으로)의 눌림이 다름")
+	all.pressed.emit()
+	_expect(errs, settings.dialogue_all_at_once and all.button_pressed and not paged.button_pressed, "[본문] '한 번에 다 본다'를 눌러도 값 · 눌림이 안 옮겨감")
+	(tab_row.get_child(0) as Button).pressed.emit()
+	tab.pressed.emit()
+	_layout_now(screen)
+	paged = screen.find_child("ReadingPaged", true, false) as Button
+	all = screen.find_child("ReadingAllAtOnce", true, false) as Button
+	hint = screen.find_child("ReadingHint", true, false) as Label
+	_expect(errs, paged != null and all != null and all.button_pressed and not paged.button_pressed, "[본문] 탭을 바꿨다 돌아오니 눌림이 달라짐")
+	paged.pressed.emit()
+	_expect(errs, not settings.dialogue_all_at_once and paged.button_pressed and not all.button_pressed, "[본문] '쪽으로'를 눌러도 값 · 눌림이 안 옮겨감")
+	var panel_rect := Rect2(SettingsScreen.PANEL_RECT)
+	var inside := true
+	for node: Node in [paged, all, hint]:
+		if not panel_rect.encloses((node as Control).get_global_rect()):
+			inside = false
+	_expect(errs, inside, "[본문] 읽기 탭의 글 · 버튼이 판 %s 밖" % str(panel_rect))
+	# 닫기 버튼이 쥔 포커스를 뒤 테스트에 남기지 않는다.
+	_drop(parent)
 	return _result(errs)

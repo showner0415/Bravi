@@ -67,6 +67,12 @@ const PAIR_OPPONENT_TAIL := " — 고르지 않은 쪽이 직접 칼을 든다"
 const PARTNER_OFFSET := Vector2(-90, 24)
 const PARTNER_SCALE := 0.92
 const PARTNER_TINT := Color(0.62, 0.62, 0.66)
+# 사연을 쪽으로 나눠 듣는 길(계획 U01 결정 6002~6010). 자리는 말풍선(410,70,830,440) 안쪽이다.
+const PAGE_NEXT_RECT := Rect2(960, 438, 258, 52)
+const PAGE_ALL_RECT := Rect2(790, 444, 150, 44)
+const PAGE_MARK_POS := Vector2(432, 456)
+const PAGE_MARK := "%d/%d"
+const PAGE_ALL_TEXT := "다 듣는다"
 
 ## 하루 플레이의 상태. 비어 있으면 /root/GameSession의 것을 본다.
 var day: DayState
@@ -83,7 +89,20 @@ var _pay_line: Label
 var _switch_button: Button
 ## 화면이 열린 때(Time.get_ticks_msec()). 열린 직후의 누름을 삼키는 데 쓴다(Ui.swallow_arrival_press).
 var _opened_msec := 0
-
+## FOLLOW는 현재 씬이고 설정이 허락할 때만 쪽으로 듣는다(결정 6008). _ready 전에 넣은 값이 이긴다.
+var page_mode := DialoguePages.Mode.FOLLOW
+## 지금 보이는 쪽 수. 쪽으로 듣는 중이 아니면 0이다.
+var shown_pages := 0
+var _dialogue: Label
+var _dialogue_text := ""
+var _page_ends := PackedInt32Array()
+## 쪽을 듣는 동안 숨긴 노드(펼칠 때 그것만 되살린다, 결정 6003).
+var _held_back: Array[CanvasItem] = []
+var _page_next: Button
+var _page_all: Button
+var _page_mark: Label
+var _last_page_msec := -100000
+var _prologue: Node
 
 ## 손님의 haggle_min_stars를 HAGGLE_HINTS의 칸(0~3)으로 옮긴다.
 static func haggle_hint_index(min_stars: int) -> int:
@@ -194,6 +213,9 @@ func _build(commission: Commission) -> void:
 	Ui.add_panel_head(bubble, head_text)
 	var dialogue := Ui.add_wrapped(bubble, dialogue_text, 20)
 	dialogue.name = "Dialogue"
+	_dialogue = dialogue
+	_dialogue_text = dialogue_text
+	var bubble_hold_from := bubble.get_child_count()
 	Ui.add_wrapped(bubble, "\n".join(commission.describe()), 18, Ui.ACCENT)
 	# 견본처럼 조건은 사연 바로 아래에, 소문·흥정·상대·보수는 패널 바닥에 붙는다.
 	var gap := Control.new()
@@ -217,6 +239,7 @@ func _build(commission: Commission) -> void:
 	_pay_line = Ui.add_label(bubble, "", 18, Ui.DIM)
 	_pay_line.name = "PayLine"
 
+	var self_hold_from := get_child_count()
 	# 흥정의 버튼: 값을 올려 부를 수 있는 손님이거나, 이 손님에게 이미 흥정했을 때만 있다.
 	if day.can_haggle() or day.haggle_state() != DayState.Haggle.NONE:
 		_haggle_button = Ui.add_button(self, HAGGLE_BUTTON, 18, "Haggle")
@@ -258,6 +281,7 @@ func _build(commission: Commission) -> void:
 		accept_note.name = "AcceptNote"
 		accept_note.position = Vector2(910, 670)
 
+	var self_hold_to := get_child_count()
 	var quit := Ui.add_button(self, "오늘은 그만", 16, "Quit")
 	quit.position = Vector2(40, 650)
 	quit.size = Vector2(170, 42)
@@ -268,11 +292,16 @@ func _build(commission: Commission) -> void:
 	var quit_note := Ui.add_label(self, QUIT_NOTE % resume_day if resume_day > 0 else QUIT_NOTE_PLAIN, 14, Ui.ON_WOOD)
 	quit_note.name = "QuitNote"
 	quit_note.position = Vector2(40, 694)
+	# 쪽 노드는 첫머리 판보다 먼저 붙인다(판이 위에 덮이게). 한 번에 보이는 길은 새 노드도 표시도 남기지 않는다(결정 6014).
+	_page_ends = DialoguePages.page_ends(_dialogue_text)
+	if DialoguePages.wants_pages(page_mode, Ui.is_current_scene(self), _settings_all_at_once(),
+			day.dialogue_heard(_dialogue_text), _page_ends.size()):
+		_start_pages(bubble, bubble_hold_from, self_hold_from, self_hold_to)
 	if day.story_on():
 		_add_prologue()
 
 	# 버튼은 의뢰인이 다 들어오기를 기다리지 않는다. 다만 열린 뒤 Ui.ARRIVAL_GUARD_MSEC 동안은 누름을 삼킨다(_input).
-	# 어떤 버튼에도 포커스를 두지 않는다(정산에서 넘어온 Space가 사연을 읽기도 전에 대신 고르지 않게).
+	# 어떤 버튼에도 포커스를 두지 않는다(정산에서 넘어온 Space가 사연을 읽기도 전에 대신 고르지 않게). Space는 사연 넘김에만 쓴다(결정 6004).
 
 
 ## 머리 줄의 꼬리표. 이야기 손님이 아니거나 값이 꺼져 있으면 빈 글이라 머리가 그대로다.
@@ -312,12 +341,140 @@ func _add_prologue() -> void:
 	if day.day_number == 1:
 		sign_text = (day.schedule.chapters[0] as StoryChapter).prologue_sign
 	var panel := ProloguePanel.open(self, text, sign_text)
+	_prologue = panel
 	panel.dismissed.connect(_on_prologue_dismissed)
 
 
 func _on_prologue_dismissed() -> void:
 	if day != null:
 		day.mark_prologue_seen()
+	if is_paging():
+		_hold_presses()
+
+
+func is_paging() -> bool:
+	return _page_next != null
+
+
+func page_count() -> int:
+	return _page_ends.size()
+
+
+## 설정이 없거나 칸이 없으면(대역) 한 번에 보인다(결정 6008).
+func _settings_all_at_once() -> bool:
+	var settings := get_node_or_null(^"/root/Settings")
+	if settings == null:
+		return true
+	var value: Variant = settings.get("dialogue_all_at_once")
+	return value == null or bool(value)
+
+
+func _start_pages(bubble: VBoxContainer, bubble_from: int, self_from: int, self_to: int) -> void:
+	for i in range(bubble_from, bubble.get_child_count()):
+		_hold_back(bubble.get_child(i))
+	for i in range(self_from, self_to):
+		_hold_back(get_child(i))
+	_page_next = Ui.add_button(self, "", 20, "PageNext")
+	_page_next.position = PAGE_NEXT_RECT.position
+	_page_next.size = PAGE_NEXT_RECT.size
+	_page_next.focus_mode = Control.FOCUS_NONE
+	_page_next.pressed.connect(_on_page_press)
+	_page_all = Ui.add_button(self, PAGE_ALL_TEXT, 16, "PageAll")
+	_page_all.position = PAGE_ALL_RECT.position
+	_page_all.size = PAGE_ALL_RECT.size
+	_page_all.focus_mode = Control.FOCUS_NONE
+	_page_all.pressed.connect(reveal_all)
+	_page_mark = Ui.add_label(self, "", 16, Ui.DIM)
+	_page_mark.name = "PageMark"
+	_page_mark.position = PAGE_MARK_POS
+	var bubble_panel := bubble.get_parent().get_parent() as Control
+	bubble_panel.gui_input.connect(_on_bubble_input)
+	var settings := get_node_or_null(^"/root/Settings")
+	if settings != null and settings.has_signal("changed"):
+		settings.connect("changed", _on_settings_changed)
+	shown_pages = 1
+	_show_page()
+
+
+## 그때 보이던 것만 숨기고 담는다(펼칠 때 그것만 되살린다).
+func _hold_back(node: Node) -> void:
+	var item := node as CanvasItem
+	if item == null or not item.visible:
+		return
+	item.visible = false
+	_held_back.append(item)
+
+
+func _show_page() -> void:
+	_dialogue.text = DialoguePages.revealed(_dialogue_text, _page_ends, shown_pages)
+	_page_mark.text = PAGE_MARK % [shown_pages, _page_ends.size()]
+	_page_next.text = DialoguePages.reply_text(day.day_number + day.index * 3, shown_pages)
+
+
+## 보호 없이 한 쪽 넘긴다(테스트가 부른다). 마지막 쪽이 되면 다 펼친다.
+func next_page() -> void:
+	if not is_paging():
+		return
+	shown_pages += 1
+	if shown_pages >= _page_ends.size():
+		reveal_all()
+	else:
+		_show_page()
+
+
+## 남은 쪽을 한 번에 편다. 쪽으로 듣는 중이 아니면 아무것도 안 한다. 끝까지 들은 사연으로 적는다(결정 6014).
+func reveal_all() -> void:
+	if not is_paging():
+		return
+	shown_pages = _page_ends.size()
+	_dialogue.text = _dialogue_text
+	for item in _held_back:
+		if is_instance_valid(item):
+			item.visible = true
+	_held_back.clear()
+	for node: Node in [_page_next, _page_all, _page_mark]:
+		remove_child(node)
+		node.queue_free()
+	_page_next = null
+	_page_all = null
+	_page_mark = null
+	day.mark_dialogue_heard(_dialogue_text)
+	_hold_presses()
+
+
+## 앞 넘김에서 PAGE_GUARD_MSEC 안의 두 번째는 무시한다(빠른 두 번 누름 = 한 쪽, 결정 6004).
+func _on_page_press() -> void:
+	if not is_paging():
+		return
+	var now := Time.get_ticks_msec()
+	if DialoguePages.too_soon(_last_page_msec, now):
+		return
+	_last_page_msec = now
+	next_page()
+
+
+func _on_bubble_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		_on_page_press()
+
+
+## 듣는 중에 설정에서 한 번에 보기로 바꾸면 펼친다(결정 6010). 거짓으로 바꾼 것은 다음 손님부터다.
+func _on_settings_changed(section: StringName, key: StringName) -> void:
+	if is_paging() and section == &"reading" and key == &"dialogue_all_at_once" and _settings_all_at_once():
+		reveal_all()
+
+
+## 마지막 대답을 연달아 누른 손이 막 선 버튼에 닿지 않게 도착 보호를 다시 건다(결정 6009).
+func _hold_presses() -> void:
+	_opened_msec = Time.get_ticks_msec()
+
+
+## 키 넘김은 포커스가 없고 첫머리 판 · 멈춤 메뉴가 없을 때만이다(결정 6004).
+func _page_keys_open() -> bool:
+	if get_viewport().gui_get_focus_owner() != null or get_node_or_null(^"PauseMenu") != null:
+		return false
+	return _prologue == null or not is_instance_valid(_prologue) or _prologue.is_queued_for_deletion()
 
 
 ## 돌려보내기 아래의 한 줄: 닫힘 / 다시 올 날(한 번 더 · 앞으로 n번) / 마감 날의 끝(마감의 글이 이긴다). 아직 안 한 이야기가 아니면 노드를 만들지 않는다.
@@ -426,6 +583,10 @@ func _decline() -> void:
 
 ## Esc: 같은 멈춤 창을 "잠깐"으로 연다(계획 S02 Q3). 시간은 흐르지 않으니 멈출 것은 없다.
 func _unhandled_input(event: InputEvent) -> void:
+	if is_paging() and event.is_action_pressed(&"ui_accept") and _page_keys_open():
+		_on_page_press()
+		get_viewport().set_input_as_handled()
+		return
 	if day != null and event.is_action_pressed(&"ui_cancel"):
 		if PauseMenu.open_for_day(self, day, _quit) != null:
 			get_viewport().set_input_as_handled()

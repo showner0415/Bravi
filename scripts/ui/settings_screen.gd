@@ -7,11 +7,15 @@ const Ui := preload("res://scripts/day_ui.gd")
 
 ## [갈래 키, 탭 글, 몸을 짓는 메서드의 이름]. const에는 Callable을 담을 수 없어 이름을 담고 call()로 부른다.
 ## S03은 조작, S04는 화면 탭을 이 목록에 한 줄씩 더한다.
-const TABS: Array = [[&"audio", "소리", &"_build_audio"], [&"controls", "조작", &"_build_controls"], [&"display", "화면", &"_build_display"]]
+const TABS: Array = [[&"audio", "소리", &"_build_audio"], [&"controls", "조작", &"_build_controls"], [&"display", "화면", &"_build_display"], [&"reading", "읽기", &"_build_reading"]]
 const Controls := preload("res://scripts/controls.gd")
 const Display := preload("res://scripts/display.gd")
 const DISPLAY_HINT := "F11로도 바꾼다 · 그림은 늘 16:9이고 남는 곳은 검은 띠 · 이 모니터에 들어가지 않는 크기는 뺐다"
 const DISPLAY_REPAIRED_NOTE := "읽을 수 없는 화면 설정을 처음 값으로 돌렸다"
+const READING_LABEL := "손님의 사연"
+const READING_PAGED := "쪽으로 나눠 듣는다"
+const READING_ALL := "한 번에 다 본다"
+const READING_HINT := "쪽으로 들을 때: 대답 버튼 · 말풍선 · Space로 넘긴다 · '다 듣는다'는 남은 말을 한 번에 · 끝까지 들은 사연은 다시 와도 다 펼친다(게임을 끄면 잊는다)"
 const BIND_WAIT_TEXT := "누른다…"
 const BIND_WAIT_NOTE := "%s에 쓸 키나 마우스 버튼을 누른다 — 좌클릭은 이 칸이나 빈 곳에서. Esc나 다른 버튼은 취소"
 const CONTROLS_HINT := "조준은 마우스 위치 그대로다 · Esc·R·F1·F11·Space·Enter는 쓸 수 없다"
@@ -61,6 +65,8 @@ var _warn: Label
 var _mode_buttons := {}
 var _size_buttons := {}
 var _display_now: Label
+## 읽기 탭의 두 버튼(다른 탭으로 옮기면 비운다). 키는 dialogue_all_at_once 값이다.
+var _reading_buttons := {}
 
 
 static func open(parent: Control, settings: Node) -> SettingsScreen:
@@ -124,6 +130,7 @@ func _select_tab(index: int) -> void:
 	_mode_buttons.clear()
 	_size_buttons.clear()
 	_display_now = null
+	_reading_buttons.clear()
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
@@ -394,6 +401,42 @@ func _build_display(body: VBoxContainer) -> void:
 		(_size_buttons[dims] as Button).pressed.connect(_on_display_size.bind(dims))
 
 
+func _build_reading(body: VBoxContainer) -> void:
+	body.add_theme_constant_override("separation", 12)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	body.add_child(row)
+	var label := Ui.add_label(row, READING_LABEL, 24)
+	label.custom_minimum_size = Vector2(160, 0)
+	var group := ButtonGroup.new()
+	for all_at_once in [false, true]:
+		var button := Ui.add_button(row, READING_ALL if all_at_once else READING_PAGED, 20,
+			"ReadingAllAtOnce" if all_at_once else "ReadingPaged")
+		button.toggle_mode = true
+		button.button_group = group
+		button.custom_minimum_size = Vector2(200, 42)
+		_reading_buttons[all_at_once] = button
+	var hint := Ui.add_wrapped(body, READING_HINT, 16, Ui.DIM)
+	hint.name = "ReadingHint"
+	hint.custom_minimum_size = Vector2(CONTENT_WIDTH, 0)
+	# 처음 값은 신호 없이 넣고 신호는 그 뒤에 잇는다(결정 500).
+	_refresh_reading()
+	for all_at_once in _reading_buttons:
+		(_reading_buttons[all_at_once] as Button).pressed.connect(_on_reading.bind(all_at_once))
+
+
+func _on_reading(all_at_once: bool) -> void:
+	_settings.set_dialogue_all_at_once(all_at_once)
+	_settings.save()
+	_refresh_reading()
+
+
+func _refresh_reading() -> void:
+	var now: bool = _settings.dialogue_all_at_once
+	for key in _reading_buttons:
+		(_reading_buttons[key] as Button).set_pressed_no_signal(key == now)
+
+
 ## 마지막 글자의 받침으로 "으로"와 "로"를 고른다(크기 이름은 숫자로 끝난다: 1·8은 ㄹ 받침, 0·3·6·7은 받침).
 static func _with_ro(text: String) -> String:
 	return text + ("으로" if text.right(1) in ["0", "3", "6", "7"] else "로")
@@ -414,6 +457,8 @@ func _on_display_size(dims: Vector2i) -> void:
 func _on_settings_changed(section: StringName, _key: StringName) -> void:
 	if section == &"display":
 		_refresh_display()
+	elif section == &"reading":
+		_refresh_reading()
 
 
 ## 눌림과 "지금" 글만 다시 쓴다. 노드를 붙이거나 떼지 않는다(결정 527).
