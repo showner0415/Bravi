@@ -67,7 +67,9 @@ const PAIR_OPPONENT_TAIL := " — 고르지 않은 쪽이 직접 칼을 든다"
 const PARTNER_OFFSET := Vector2(-90, 24)
 const PARTNER_SCALE := 0.92
 const PARTNER_TINT := Color(0.62, 0.62, 0.66)
-# 사연을 쪽으로 나눠 듣는 길(계획 U01 결정 6002~6010). 자리는 말풍선(410,70,830,440) 안쪽이다.
+# 사연을 쪽으로 나눠 듣는 길(계획 U01 결정 6002~6010). 자리는 큰 판(BUBBLE_RECT) 기준이고 풍선 높이만큼 올린다(결정 6017).
+const BUBBLE_RECT := Rect2(410, 70, 830, 440)
+const SMALL_BUBBLE_HEIGHT := 270.0
 const PAGE_NEXT_RECT := Rect2(960, 438, 258, 52)
 const PAGE_ALL_RECT := Rect2(790, 444, 150, 44)
 const PAGE_MARK_POS := Vector2(432, 456)
@@ -101,6 +103,7 @@ var _held_back: Array[CanvasItem] = []
 var _page_next: Button
 var _page_all: Button
 var _page_mark: Label
+var _bubble_panel: Control
 var _last_page_msec := -100000
 var _prologue: Node
 
@@ -204,7 +207,7 @@ func _build(commission: Commission) -> void:
 	Ui.add_counter_front(self)
 
 	# 말풍선: 사연 전문, 조건, 상대, 보수.
-	var bubble := Ui.add_panel(self, Rect2(410, 70, 830, 440), 12)
+	var bubble := Ui.add_panel(self, BUBBLE_RECT, 12)
 	var head_text := commission.client_name + _tale_tag_text()
 	var dialogue_text := commission.dialogue
 	if day.story_on():
@@ -374,26 +377,46 @@ func _start_pages(bubble: VBoxContainer, bubble_from: int, self_from: int, self_
 		_hold_back(bubble.get_child(i))
 	for i in range(self_from, self_to):
 		_hold_back(get_child(i))
+	_bubble_panel = bubble.get_parent().get_parent() as Control
+	var height := _paged_bubble_height()
+	var lift := Vector2(0.0, height - BUBBLE_RECT.size.y)
 	_page_next = Ui.add_button(self, "", 20, "PageNext")
-	_page_next.position = PAGE_NEXT_RECT.position
+	_page_next.position = PAGE_NEXT_RECT.position + lift
 	_page_next.size = PAGE_NEXT_RECT.size
 	_page_next.focus_mode = Control.FOCUS_NONE
 	_page_next.pressed.connect(_on_page_press)
 	_page_all = Ui.add_button(self, PAGE_ALL_TEXT, 16, "PageAll")
-	_page_all.position = PAGE_ALL_RECT.position
+	_page_all.position = PAGE_ALL_RECT.position + lift
 	_page_all.size = PAGE_ALL_RECT.size
 	_page_all.focus_mode = Control.FOCUS_NONE
 	_page_all.pressed.connect(reveal_all)
 	_page_mark = Ui.add_label(self, "", 16, Ui.DIM)
 	_page_mark.name = "PageMark"
-	_page_mark.position = PAGE_MARK_POS
-	var bubble_panel := bubble.get_parent().get_parent() as Control
-	bubble_panel.gui_input.connect(_on_bubble_input)
+	_page_mark.position = PAGE_MARK_POS + lift
+	_bubble_panel.gui_input.connect(_on_bubble_input)
 	var settings := get_node_or_null(^"/root/Settings")
 	if settings != null and settings.has_signal("changed"):
 		settings.connect("changed", _on_settings_changed)
 	shown_pages = 1
+	# 글을 먼저 넣는다 — 줄바꿈 전의 라벨 폭(한 줄 전체)에 판이 넓어지지 않게.
 	_show_page()
+	_set_bubble_height(height)
+
+
+## 사연마다 한 번 고르는 풍선 높이(결정 6015). 넘기는 동안 다시 정하지 않는다.
+func _paged_bubble_height() -> float:
+	if DialoguePages.fits_small_bubble(_dialogue_text, _page_ends):
+		return SMALL_BUBBLE_HEIGHT
+	return BUBBLE_RECT.size.y
+
+
+## 최소 크기를 먼저 넣는다 — size가 옛 최소 높이에 막히지 않게(결정 6018).
+func _set_bubble_height(height: float) -> void:
+	var box := Vector2(BUBBLE_RECT.size.x, height)
+	_bubble_panel.custom_minimum_size = box
+	_bubble_panel.size = box
+	# 짓는 프레임에는 라벨의 최소 높이가 아직 옛 값일 수 있다 — 다음 프레임에 한 번 더 맞춘다.
+	_bubble_panel.set_deferred(&"size", box)
 
 
 ## 그때 보이던 것만 숨기고 담는다(펼칠 때 그것만 되살린다).
@@ -432,6 +455,8 @@ func reveal_all() -> void:
 		if is_instance_valid(item):
 			item.visible = true
 	_held_back.clear()
+	if _bubble_panel != null:
+		_set_bubble_height(BUBBLE_RECT.size.y)
 	for node: Node in [_page_next, _page_all, _page_mark]:
 		remove_child(node)
 		node.queue_free()

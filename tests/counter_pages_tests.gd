@@ -3,6 +3,7 @@ extends RefCounted
 ## 화면은 C2의 몫이다(T605~). 파일은 TEST_SETTINGS_PATH · TEST_SAVE_PATH만 쓰고 끝에 지운다.
 
 const Controls := preload("res://scripts/controls.gd")
+const Counter := preload("res://scripts/commission/counter.gd")
 const SessionScript := preload("res://scripts/game_session.gd")
 const SettingsScript := preload("res://scripts/settings.gd")
 const Store := preload("res://scripts/save_store.gd")
@@ -36,6 +37,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T605", "name": "카운터 쪽 넘김: 숨김 · 넘김 · 다 펼침 · 들음 · 입력 · 짝 · 설정 신호", "fn": t605_counter_flow},
 		{"id": "T606", "name": "카운터 쪽 넘김의 자리 · 넘침 · 글자", "fn": t606_counter_layout},
 		{"id": "T607", "name": "설정 화면의 읽기 탭", "fn": t607_reading_tab},
+		{"id": "T608", "name": "말풍선 크기 고르기(순수): 줄 수 어림 · 작은 풍선에 드는가", "fn": t608_bubble_choice},
+		{"id": "T609", "name": "말풍선 크기와 자리: 고정 · 펼침 · 데이터 훑기 · 재기", "fn": t609_bubble_size},
 	]
 
 
@@ -789,7 +792,7 @@ func t606_counter_layout() -> String:
 	var bottom := maxf(dialogue.get_global_rect().end.y, top + measured)
 	var next_rect := next_button.get_global_rect()
 	_expect(errs, bottom + 8.0 <= next_rect.position.y, "[자리] 가장 긴 사연(%s)의 마지막 앞 쪽 글 바닥 %.0f가 PageNext 위 %.0f에 닿음" % [longest.client_name, bottom, next_rect.position.y])
-	var inner := Rect2(410 + 22, 70 + 16, 830 - 44, 440 - 32)
+	var inner := (dialogue.get_parent().get_parent().get_parent() as Control).get_global_rect().grow_individual(-22, -16, -22, -16)
 	var rects := {"PageNext": next_rect, "PageAll": all_button.get_global_rect(), "PageMark": mark.get_global_rect()}
 	for key in rects:
 		_expect(errs, inner.encloses(rects[key]), "[자리] %s %s가 말풍선 안쪽 %s 밖" % [key, str(rects[key]), str(inner)])
@@ -811,6 +814,157 @@ func t606_counter_layout() -> String:
 				missing[String.chr(code)] = true
 	_expect(errs, missing.is_empty(), "[글] 글꼴에 없는 글자: %s" % " ".join(PackedStringArray(missing.keys())))
 	_drop(screen)
+	return _result(errs)
+
+
+# ================================================================ T608 · T609 (계획 U01b)
+
+func _long_bubble_text() -> String:
+	return _long_paragraph() + "\n" + _long_paragraph() + "\n" + "짧은 끝 문단이오."
+
+
+func t608_bubble_choice() -> String:
+	var errs: Array[String] = []
+	_expect(errs, DialoguePages.estimated_lines("가".repeat(38)) == 1, "[어림] 38자가 한 줄이 아님")
+	_expect(errs, DialoguePages.estimated_lines("가".repeat(39)) == 2, "[어림] 39자가 두 줄이 아님")
+	_expect(errs, DialoguePages.estimated_lines("가\n나") == 2, "[어림] 두 문단이 두 줄이 아님")
+	_expect(errs, DialoguePages.estimated_lines("") == 1, "[어림] 빈 글이 한 줄이 아님")
+	var one_page := PackedInt32Array([10])
+	_expect(errs, not DialoguePages.fits_small_bubble("가".repeat(10), one_page), "[고르기] 쪽 하나가 작은 풍선에 듦")
+	var three := _three_page_text()
+	_expect(errs, DialoguePages.page_ends(three).size() == 3, "[고르기] 셋 쪽 글이 쪽 셋이 아님")
+	_expect(errs, DialoguePages.fits_small_bubble(three, DialoguePages.page_ends(three)), "[고르기] 마지막 앞 쪽이 128자 한 문단인 글이 작은 풍선에 들지 않음")
+	var long_text := _long_bubble_text()
+	var long_ends := DialoguePages.page_ends(long_text)
+	_expect(errs, long_ends.size() == DialoguePages.MAX_PAGES, "[고르기] 긴 글이 쪽 %d(기대 %d)" % [long_ends.size(), DialoguePages.MAX_PAGES])
+	_expect(errs, not DialoguePages.fits_small_bubble(long_text, long_ends), "[고르기] 긴 글이 작은 풍선에 듦")
+	return _result(errs)
+
+
+func _bubble_rect(screen: Control) -> Rect2:
+	var dialogue := screen.find_child("Dialogue", true, false) as Control
+	return (dialogue.get_parent().get_parent().get_parent() as Control).get_global_rect()
+
+
+func _rect_same(a: Rect2, b: Rect2) -> bool:
+	return a.position.is_equal_approx(b.position) and a.size.is_equal_approx(b.size)
+
+
+func t609_bubble_size() -> String:
+	var errs: Array[String] = []
+	var small_box := Rect2(410, 70, 830, Counter.SMALL_BUBBLE_HEIGHT)
+	var big_box := Counter.BUBBLE_RECT
+	var lift := Vector2(0.0, Counter.SMALL_BUBBLE_HEIGHT - big_box.size.y)
+	var three_c := _memory_commission("처음 손님", _three_page_text())
+	# ① 작은 풍선과 쪽 노드의 자리
+	var screen := _fresh_paged(_counter_day([three_c]))
+	_layout_now(screen)
+	_layout_now(screen)
+	var dialogue := screen.find_child("Dialogue", true, false) as Label
+	var next_button := screen.find_child("PageNext", true, false) as Button
+	var all_button := screen.find_child("PageAll", true, false) as Button
+	var mark := screen.find_child("PageMark", true, false) as Label
+	var proceed := screen.find_child("Proceed", true, false) as Control
+	if dialogue == null or next_button == null or all_button == null or mark == null or proceed == null:
+		errs.append("[자리] 노드가 없음")
+		return _result(errs)
+	var first_box := _bubble_rect(screen)
+	_expect(errs, _rect_same(first_box, small_box), "[①] 첫 쪽의 판 %s (기대 %s)" % [str(first_box), str(small_box)])
+	var next_first := next_button.get_global_rect()
+	_expect(errs, next_first.position.is_equal_approx(Counter.PAGE_NEXT_RECT.position + lift), "[①] PageNext 자리 %s" % str(next_first.position))
+	_expect(errs, all_button.get_global_rect().position.is_equal_approx(Counter.PAGE_ALL_RECT.position + lift), "[①] PageAll 자리 %s" % str(all_button.get_global_rect().position))
+	_expect(errs, mark.get_global_rect().position.is_equal_approx(Counter.PAGE_MARK_POS + lift), "[①] PageMark 자리 %s" % str(mark.get_global_rect().position))
+	var inner := first_box.grow_individual(-22, -16, -22, -16)
+	for rect in [next_first, all_button.get_global_rect(), mark.get_global_rect()]:
+		_expect(errs, inner.encloses(rect as Rect2), "[①] 쪽 노드 %s가 풍선 안쪽 %s 밖" % [str(rect), str(inner)])
+	_expect(errs, proceed.get_global_rect().position.y - next_first.position.y >= 150.0, "[①] Proceed와 PageNext 간격 %.0f가 150 미만" % (proceed.get_global_rect().position.y - next_first.position.y))
+	# ② 한 쪽 넘겨도 그대로
+	screen.call("next_page")
+	_layout_now(screen)
+	_layout_now(screen)
+	_expect(errs, _rect_same(_bubble_rect(screen), small_box), "[②] 둘째 쪽의 판 %s" % str(_bubble_rect(screen)))
+	_expect(errs, next_button.get_global_rect().position.is_equal_approx(next_first.position), "[②] PageNext 자리가 움직임")
+	var middle_pos := dialogue.get_global_rect().position
+	# ③ 펼침 = 큰 판, 글은 그대로, 한 번에 보인 꼴과 같음
+	screen.call("next_page")
+	_layout_now(screen)
+	_layout_now(screen)
+	var open_box := _bubble_rect(screen)
+	_expect(errs, _rect_same(open_box, big_box), "[③] 펼친 판 %s (기대 %s)" % [str(open_box), str(big_box)])
+	var open_panel := dialogue.get_parent().get_parent().get_parent() as Control
+	_expect(errs, open_panel.custom_minimum_size.is_equal_approx(big_box.size), "[③] 펼친 판의 최소 크기 %s" % str(open_panel.custom_minimum_size))
+	_expect(errs, dialogue.get_global_rect().position.is_equal_approx(middle_pos), "[③] 펼칠 때 글이 움직임")
+	var plain := _spawn_counter(_counter_day([three_c]), DialoguePages.Mode.ALL_AT_ONCE)
+	_layout_now(plain)
+	_layout_now(plain)
+	var plain_dialogue := plain.find_child("Dialogue", true, false) as Control
+	_expect(errs, plain_dialogue != null and plain_dialogue.get_global_rect().position.is_equal_approx(dialogue.get_global_rect().position), "[③] 펼친 글 자리가 한 번에 보인 꼴과 다름")
+	_expect(errs, _rect_same(_bubble_rect(plain), open_box), "[③] 펼친 판이 한 번에 보인 판과 다름")
+	_drop(plain)
+	_drop(screen)
+	var quick := _fresh_paged(_counter_day([three_c]))
+	_layout_now(quick)
+	_layout_now(quick)
+	quick.call("reveal_all")
+	_layout_now(quick)
+	_layout_now(quick)
+	_expect(errs, _rect_same(_bubble_rect(quick), big_box), "[③] 1쪽에서 reveal_all 뒤 판 %s" % str(_bubble_rect(quick)))
+	_drop(quick)
+	# ④ ⑤ ⑥ 데이터 훑기와 재기
+	var scan := _fresh_paged(_counter_day([three_c]))
+	_layout_now(scan)
+	_layout_now(scan)
+	var label := scan.find_child("Dialogue", true, false) as Label
+	var font := label.get_theme_font("font")
+	var top := label.get_global_rect().position.y
+	var saved_text := label.text
+	var small_count := 0
+	var big_count := 0
+	var narrow := 1000000.0
+	var paged_total := 0
+	var failed := 0
+	for text in _all_dialogues():
+		var ends := DialoguePages.page_ends(text)
+		if ends.size() < 2:
+			continue
+		paged_total += 1
+		var shown := DialoguePages.revealed(text, ends, ends.size() - 1)
+		label.text = shown
+		var need := maxf(label.get_minimum_size().y, font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, 786.0, 20).y)
+		var height := big_box.size.y
+		if DialoguePages.fits_small_bubble(text, ends):
+			height = Counter.SMALL_BUBBLE_HEIGHT
+			small_count += 1
+		else:
+			big_count += 1
+		var room := (70.0 + height - 72.0) - (top + need + 8.0)
+		narrow = minf(narrow, room)
+		if room < 0.0:
+			failed += 1
+			if failed <= 5:
+				errs.append("[④] %s의 마지막 앞 쪽(%s…)이 %.0f 넘침" % [text.substr(0, 20).replace("\n", " "), "%d줄 어림" % DialoguePages.estimated_lines(shown), -room])
+	if failed > 5:
+		errs.append("[④] 넘친 글이 모두 %d" % failed)
+	label.text = "가\n가\n가\n가\n가"
+	var five := maxf(label.get_minimum_size().y, font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, 786.0, 20).y)
+	label.text = saved_text
+	var need_height := top - 70.0 + five + 80.0
+	print("bubblemetric,%d,%d" % [roundi(top - 70.0), roundi(five)])
+	print("bubblestat,%d,%d,%d" % [small_count, big_count, floori(narrow) if paged_total > 0 else 0])
+	_expect(errs, Counter.SMALL_BUBBLE_HEIGHT >= need_height and Counter.SMALL_BUBBLE_HEIGHT <= need_height + 20.0, "[⑤] SMALL_BUBBLE_HEIGHT %.0f가 필요 %.0f ~ %.0f 밖" % [Counter.SMALL_BUBBLE_HEIGHT, need_height, need_height + 20.0])
+	_expect(errs, paged_total > 0 and small_count * 10 >= paged_total * 7, "[⑥] 작은 풍선 %d / 쪽 사연 %d가 70%% 밑" % [small_count, paged_total])
+	_drop(scan)
+	# ⑦ 찍기의 첫 의뢰
+	var shot_c := _pick_commission(3)
+	_expect(errs, shot_c != null and DialoguePages.fits_small_bubble(shot_c.dialogue, DialoguePages.page_ends(shot_c.dialogue)), "[⑦] counter-pages-first의 의뢰가 작은 풍선이 아님")
+	# ⑧ 긴 글은 U01 꼴 그대로
+	var long_screen := _fresh_paged(_counter_day([_memory_commission("긴 손님", _long_bubble_text())]))
+	_layout_now(long_screen)
+	_layout_now(long_screen)
+	_expect(errs, _rect_same(_bubble_rect(long_screen), big_box), "[⑧] 긴 글의 판 %s" % str(_bubble_rect(long_screen)))
+	var long_next := long_screen.find_child("PageNext", true, false) as Control
+	_expect(errs, long_next != null and long_next.get_global_rect().position.is_equal_approx(Counter.PAGE_NEXT_RECT.position), "[⑧] 긴 글의 PageNext 자리가 U01 꼴이 아님")
+	_drop(long_screen)
 	return _result(errs)
 
 

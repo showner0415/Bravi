@@ -10,6 +10,10 @@ const MIN_PIECE := 25
 const MAX_PAGES := 4
 ## 앞 넘김 뒤 이 시간 안의 넘김은 무시한다(빠른 두 번 누름 = 한 쪽, 결정 6004).
 const PAGE_GUARD_MSEC := 200
+## 줄 수 어림의 한 줄 글자 수(너비 786 · 글자 20, 결정 6019). T609가 모든 사연으로 잰다.
+const CHARS_PER_LINE := 38
+## 마지막 앞 쪽의 어림이 이 줄 이하면 작은 풍선으로 듣는다(결정 6015).
+const SMALL_BUBBLE_LINES := 5
 ## 공용 맞장구(결정 6005). 앞 쪽의 내용을 짐작하지 않는 말만 둔다.
 const REPLIES: Array[String] = [
 	"그래서 어찌 되었소?",
@@ -68,6 +72,21 @@ static func revealed(text: String, ends: PackedInt32Array, count: int) -> String
 	if shown >= ends.size():
 		return text
 	return text.substr(0, ends[shown - 1]).strip_edges(false, true)
+
+
+## 글꼴 없이 셈하는 줄 수 어림(문단마다 올림, 빈 문단도 한 줄 — 결정 6019).
+static func estimated_lines(text: String) -> int:
+	var total := 0
+	for p in text.split("\n", true):
+		total += maxi(1, ceili(float(p.length()) / CHARS_PER_LINE))
+	return total
+
+
+## 쪽이 둘 이상이고 마지막 앞 쪽이 작은 풍선에 들면 true(결정 6015).
+static func fits_small_bubble(text: String, ends: PackedInt32Array) -> bool:
+	if ends.size() < 2:
+		return false
+	return estimated_lines(revealed(text, ends, ends.size() - 1)) <= SMALL_BUBBLE_LINES
 
 
 static func reply_text(base: int, page: int) -> String:
