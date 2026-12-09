@@ -29,12 +29,14 @@ const GRABBER_SIZE := 20
 const MUTE_TEXT := "소리를 끈다"
 const UNMUTE_TEXT := "소리를 켠다"
 const MUTED_NOTE := "소리를 끈 상태다 — 미리 듣기도 나지 않는다"
-## 음량 칸 넷(6046): [칸, 글, 미리 듣기 열쇠(빈 이름은 없음 — 음악은 장면 음악이 이미 난다, 목소리는 A04)].
+## 목소리 칸의 미리 듣기 표지(6108): 효과음 열쇠가 아니라 Sound.preview_voice()로 간다.
+const VOICE_PREVIEW := &"@voice"
+## 음량 칸 넷(6046): [칸, 글, 미리 듣기 열쇠(빈 이름은 없음 — 음악은 장면 음악이 이미 난다)].
 const VOLUME_ROWS: Array = [
 	[&"master", "전체", &"duel_block"],
 	[&"music", "음악", &""],
 	[&"sfx", "효과음", &"duel_block"],
-	[&"voice", "목소리", &""],
+	[&"voice", "목소리", VOICE_PREVIEW],
 ]
 const VOLUME_HINT := "음악 칸은 배경 소리도 함께 조절한다"
 const ROW_LABEL_WIDTH := 130.0
@@ -233,7 +235,11 @@ func _preview(now: int, channel: StringName) -> void:
 	preview_count += 1
 	# --script 실행에는 자동 로드가 없을 수 있어 노드로 찾는다.
 	var sound := get_node_or_null(^"/root/Sound")
-	if sound != null:
+	if sound == null:
+		return
+	if _preview_key(channel) == VOICE_PREVIEW:
+		sound.call(&"preview_voice")
+	else:
 		sound.call(&"play", _preview_key(channel), &"", false)
 
 

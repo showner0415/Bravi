@@ -7,6 +7,8 @@ extends RefCounted
 const SoundScript := preload("res://scripts/sound.gd")
 const MurmurScript := preload("res://scripts/murmur.gd")
 const TextFlowScript := preload("res://scripts/ui/text_flow.gd")
+const Session := preload("res://scripts/game_session.gd")
+const Store := preload("res://scripts/save_store.gd")
 const BOOK_PATH := "res://data/voice_book.tres"
 const STEP := 1.0 / 120.0
 const DELTA := 1.0 / 60.0
@@ -28,6 +30,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6101", "name": "목소리 재생: 높이 · 묶음 · 입 하나 · 상한 · 끊기 · 주인 · 난수 가름", "fn": t6101_play},
 		{"id": "T6102", "name": "음절의 시간표: 격자 · 쉼 · 억양 · 시작 · 데이터", "fn": t6102_schedule},
 		{"id": "T6103", "name": "흐름에 걸기: 목소리 · 건너뜀 · A06-2 · 즉시 · 차례 · 다시 보는 글", "fn": t6103_watch},
+		{"id": "T6104", "name": "화면에서 확인: 카운터 · 흥정 · 정산 · 폐점 · 떠남 · 결투 · 즉시의 두 날", "fn": t6104_screens},
+		{"id": "T6105", "name": "설정의 목소리 미리 듣기(6108)", "fn": t6105_preview},
 		{"id": "T6106", "name": "음절 WAV 가져오기 설정(6056)", "fn": t6106_wav_import},
 	]
 
@@ -44,6 +48,8 @@ func cleanup() -> void:
 			var effect := AudioServer.get_bus_effect(bus, 0) as AudioEffectAmplify
 			if effect != null:
 				effect.volume_db = 0.0
+	_unhook_sound()
+	_restore_buses()
 	_tree = null
 
 
@@ -651,4 +657,395 @@ func t6106_wav_import() -> String:
 		_expect(errs, compress != null and int(compress) == WAV_COMPRESS_OFF, "%s의 %s가 %s (기대 %d)" % [path, WAV_COMPRESS_KEY, str(compress), WAV_COMPRESS_OFF])
 		var loop: Variant = cfg.get_value("params", WAV_LOOP_KEY, null)
 		_expect(errs, loop != null and int(loop) == WAV_LOOP_OFF, "%s의 %s가 %s (기대 %d)" % [path, WAV_LOOP_KEY, str(loop), WAV_LOOP_OFF])
+	return _result(errs)
+
+
+# ================================================================ T6104 · T6105 (화면에서 확인 · 미리 듣기, C3)
+
+const DT := preload("res://scripts/duel/duel_types.gd")
+const SettingsScript := preload("res://scripts/settings.gd")
+const SCREEN_SETTINGS_PATH := "user://bravi_test_murmur_settings.json"
+const DUEL_SCENE_PATH := "res://scenes/duel/duel.tscn"
+const DUEL_OPPONENT_PATH := "res://data/opponents/opponent_01.tres"
+const NAME_POOL: Array[String] = ["가", "나", "다", "라", "마", "바", "사", "아"]
+## 소리 나는 글자 56자 — 즉시에서 넷(INSTANT_MANY_FROM 40 이상).
+const LONG_TALK := "가나다라마바사아자차카타파하 가나다라마바사아자차카타파하 가나다라마바사아자차카타파하 가나다라마바사아자차카타파하"
+
+var _hook: Node = null
+var _hook_saved: Array = []
+var _bus_saved: Array = []
+
+
+## 자동 로드 Sound를 기록 · 무음 흉내(효과음 · 음절)에 건다. 없으면 null. 되돌리기는 _unhook_sound.
+func _hook_sound() -> Node:
+	if _hook != null and is_instance_valid(_hook):
+		return _hook
+	var auto := _tree.root.get_node_or_null(^"Sound")
+	if auto == null:
+		return null
+	_hook_saved = [auto.record, auto.overrides_only, auto.stream_overrides]
+	var wav := _half_second()
+	var overrides := {}
+	for key in SoundKeys.KEYS:
+		overrides[SoundKeys.sfx_path(key)] = wav
+	for bank in FULL_BANKS:
+		for n in range(1, int(FULL_BANKS[bank]) + 1):
+			overrides[SoundKeys.voice_path(bank, n, "wav")] = wav
+	auto.record = true
+	auto.overrides_only = true
+	auto.stream_overrides = overrides
+	auto.enter_scene(&"none")
+	auto.history.clear()
+	_hook = auto
+	return auto
+
+
+func _unhook_sound() -> void:
+	if _hook != null and is_instance_valid(_hook) and not _hook_saved.is_empty():
+		_hook.cancel_voice()
+		_hook.enter_scene(&"none")
+		_hook.record = _hook_saved[0]
+		_hook.overrides_only = _hook_saved[1]
+		_hook.stream_overrides = _hook_saved[2]
+		_hook.history.clear()
+	_hook = null
+	_hook_saved = []
+
+
+func _save_buses() -> void:
+	_bus_saved.clear()
+	for i in AudioServer.bus_count:
+		_bus_saved.append([AudioServer.get_bus_volume_db(i), AudioServer.is_bus_mute(i)])
+
+
+func _restore_buses() -> void:
+	for i in mini(_bus_saved.size(), AudioServer.bus_count):
+		AudioServer.set_bus_volume_db(i, float(_bus_saved[i][0]))
+		AudioServer.set_bus_mute(i, bool(_bus_saved[i][1]))
+	_bus_saved.clear()
+
+
+## mark 뒤의 목소리 줄(끊김 줄 빼고).
+func _voice_since(s: Node, mark: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in range(mark, s.history.size()):
+		var line: Dictionary = s.history[i]
+		if line.get("slot", &"") == &"voice" and not line.get("stop", false):
+			out.append(line)
+	return out
+
+
+func _stops_since(s: Node, mark: int) -> int:
+	var count := 0
+	for i in range(mark, s.history.size()):
+		if s.history[i].get("slot", &"") == &"voice" and s.history[i].get("stop", false):
+			count += 1
+	return count
+
+
+func _guest(client_name: String, dialogue: String, decline: String) -> Commission:
+	var c := Commission.new()
+	c.client_name = client_name
+	c.dialogue = dialogue
+	c.decline_line = decline
+	c.success_line = "정산의 한마디다"
+	c.partial_line = "정산의 한마디다"
+	c.fail_line = "정산의 한마디다"
+	c.base_reward = 10
+	c.tip_max = 5
+	c.haggle_min_stars = 3
+	return c
+
+
+func _economy(haggle: bool) -> EconomyRules:
+	var rules := (load(Session.ECONOMY_PATH) as EconomyRules).duplicate() as EconomyRules
+	if haggle:
+		rules.haggle_bonus_percent = 30
+		rules.haggle_chance_met = PackedInt32Array([100])
+		rules.haggle_chance_short = PackedInt32Array([100])
+	return rules
+
+
+func _day_of(list_of: Array[Commission], rules: EconomyRules) -> DayState:
+	var data := DayData.new()
+	data.commissions = list_of
+	var day := DayState.new(rules, data, null, null, null)
+	day.day_number = 6
+	return day
+
+
+func _flows_in(node: Node) -> Array[TextFlow]:
+	var out: Array[TextFlow] = []
+	_collect(node, out)
+	return out
+
+
+func _collect(node: Node, out: Array[TextFlow]) -> void:
+	for child in node.get_children():
+		if child is TextFlow:
+			out.append(child)
+		_collect(child, out)
+
+
+func _quiet(screen: Node) -> void:
+	for flow in _flows_in(screen):
+		flow.set_process(false)
+
+
+## 화면을 열고 흐름의 엔진 프레임을 끈다(손으로만 걷는다).
+func _spawn_screen(path: String, day: DayState) -> Node:
+	var screen: Node = (load(path) as PackedScene).instantiate()
+	screen.set("day", day)
+	_tree.root.add_child(screen)
+	_made.append(screen)
+	_quiet(screen)
+	return screen
+
+
+## 화면의 흐름 → Murmur → Sound 차례로 frames걸음(dt초).
+func _step_screen(screen: Node, m: Node, s: Node, frames: int, dt := DELTA) -> void:
+	for i in frames:
+		for flow in _flows_in(screen):
+			if flow.is_inside_tree():
+				flow._process(dt)
+		m._process(dt)
+		s._process(dt)
+
+
+## 앞 시험이 남긴 즉시 이어 냄의 끝 · 늦춘 음절을 흘려보낸다.
+func _drain(m: Node, s: Node) -> void:
+	for i in 100:
+		m._process(0.1)
+		s._process(0.1)
+
+
+func _instant_count(text: String) -> int:
+	var voiced := 0
+	for i in text.length():
+		if TextFlowScript.is_voiced(text[i]):
+			voiced += 1
+	return mini(voiced, MurmurScript.INSTANT_FEW if voiced < MurmurScript.INSTANT_MANY_FROM else MurmurScript.INSTANT_MANY)
+
+
+func _timeup_record() -> DuelRecord:
+	var rec := DuelRecord.new()
+	rec.ended = true
+	rec.end_reason = DT.EndReason.TIME_UP
+	rec.elapsed = 90.0
+	return rec
+
+
+## 묶음이 서로 다른 두 이름(차례 단언을 묶음 열쇠로 가른다). 못 찾으면 빈 배열.
+func _two_names(m: Node) -> Array:
+	for i in NAME_POOL.size():
+		for j in range(i + 1, NAME_POOL.size()):
+			var va: Dictionary = m.call("_voice_of", StringName(NAME_POOL[i]))
+			var vb: Dictionary = m.call("_voice_of", StringName(NAME_POOL[j]))
+			if va["bank"] != vb["bank"]:
+				return [NAME_POOL[i], NAME_POOL[j], va, vb]
+	return []
+
+
+func _near(line: Dictionary, voice: Dictionary, tolerance: float) -> bool:
+	return line["key"] == voice["bank"] and absf(float(line["semitones"]) - float(voice["semitones"])) <= tolerance
+
+
+func t6104_screens() -> String:
+	var errs: Array[String] = []
+	var s := _hook_sound()
+	var m := _tree.root.get_node_or_null(^"Murmur")
+	var settings := _tree.root.get_node_or_null(^"Settings")
+	if s == null or m == null or settings == null:
+		print("  INFO T6104 자동 로드 Sound · Murmur · Settings 가운데 없는 것이 있어 건너뜀")
+		_unhook_sound()
+		return "OK"
+	var pair := _two_names(m)
+	if pair.is_empty():
+		_unhook_sound()
+		return "묶음이 다른 두 이름을 못 찾음"
+	var name_a: String = pair[0]
+	var name_b: String = pair[1]
+	var va: Dictionary = pair[2]
+	var vb: Dictionary = pair[3]
+
+	# [1][2] 카운터(돌려보낸 손님 뒤 의뢰인) · 흥정 — 보통 속도
+	settings.set_text_speed(&"normal")
+	TextFlowScript.forget()
+	var listed: Array[Commission] = [_guest(name_a, "첫 손님의 사연이다.", "다음에 오시오 돌려보냈소"), _guest(name_b, LONG_TALK, "")]
+	var day := _day_of(listed, _economy(true))
+	day.decline()
+	var counter := _spawn_screen(Session.COUNTER_PATH, day)
+	_drain(m, s)
+	var mark: int = s.history.size()
+	_step_screen(counter, m, s, 600)
+	var lines := _voice_since(s, mark)
+	_expect(errs, not lines.is_empty(), "[1] 카운터에서 목소리 줄 0")
+	var switches := 0
+	for i in lines.size():
+		var is_a := _near(lines[i], va, 3.0001)
+		var is_b := _near(lines[i], vb, 3.0001)
+		_expect(errs, is_a or is_b, "[1] %d째 줄이 두 사람의 어느 띠에도 안 듦: %s" % [i, str(lines[i])])
+		if i > 0 and lines[i]["key"] != lines[i - 1]["key"]:
+			switches += 1
+	_expect(errs, not lines.is_empty() and lines[0]["key"] == va["bank"] and lines[lines.size() - 1]["key"] == vb["bank"] and switches == 1,
+		"[1] 돌려보낸 손님 줄들 뒤에 의뢰인 줄들이 아님(바뀜 %d)" % switches)
+	counter.call("_on_haggle")
+	_quiet(counter)
+	_expect(errs, day.haggle_state() != DayState.Haggle.NONE, "[2] 흥정이 서지 않음(시험 준비)")
+	mark = s.history.size()
+	_step_screen(counter, m, s, 300)
+	lines = _voice_since(s, mark)
+	_expect(errs, not lines.is_empty(), "[2] 흥정 줄에서 목소리 줄 0")
+	for line in lines:
+		_expect(errs, _near(line, vb, 3.0001), "[2] 흥정 줄이 의뢰인의 목소리가 아님: %s" % str(line))
+
+	# [3] 정산 Reaction · 폐점 DeclinedLine
+	TextFlowScript.forget()
+	var settle_list: Array[Commission] = [_guest(name_a, "정산의 사연이다.", "돌려보냄")]
+	var settle_day := _day_of(settle_list, _economy(false))
+	settle_day.accept()
+	settle_day.finish_duel(_timeup_record())
+	var settlement := _spawn_screen(Session.SETTLEMENT_PATH, settle_day)
+	mark = s.history.size()
+	_step_screen(settlement, m, s, 600)
+	lines = _voice_since(s, mark)
+	_expect(errs, not lines.is_empty(), "[3] 정산에서 목소리 줄 0")
+	for line in lines:
+		_expect(errs, _near(line, va, 3.0001), "[3] 정산 줄이 말하는 이의 목소리가 아님: %s" % str(line))
+	var close_list: Array[Commission] = [_guest(name_b, "폐점의 사연이다.", "돌려보냈소")]
+	var close_day := _day_of(close_list, _economy(false))
+	close_day.decline()
+	var closing := _spawn_screen(Session.CLOSING_PATH, close_day)
+	mark = s.history.size()
+	_step_screen(closing, m, s, 600)
+	lines = _voice_since(s, mark)
+	_expect(errs, not lines.is_empty(), "[3] 폐점에서 목소리 줄 0")
+	for line in lines:
+		_expect(errs, _near(line, vb, 3.0001), "[3] 폐점 줄이 말하는 이의 목소리가 아님: %s" % str(line))
+
+	# [4] 흐르는 중 화면이 떠난다 — 씬 바꾸기 대신 카운터를 트리에서 뗀다(실행 줄)
+	TextFlowScript.forget()
+	var away_list: Array[Commission] = [_guest(name_a, LONG_TALK, "")]
+	var away := _spawn_screen(Session.COUNTER_PATH, _day_of(away_list, _economy(false)))
+	mark = s.history.size()
+	_step_screen(away, m, s, 20)
+	_expect(errs, not _voice_since(s, mark).is_empty(), "[4] 흐르는 중 목소리 줄 0")
+	var was_open: bool = s.voice_open()
+	away.get_parent().remove_child(away)
+	if was_open:
+		_expect(errs, _stops_since(s, mark) >= 1, "[4] 떠난 뒤 끊김 줄 0")
+	else:
+		print("  INFO T6104 [4] 헤드리스에서 음절이 이미 끝나 있어 끊김 줄 단언을 건너뜀")
+	var after_leave := _voice_since(s, mark).size()
+	m._process(DELTA)
+	for i in 60:
+		s._process(DELTA)
+	_expect(errs, _voice_since(s, mark).size() == after_leave, "[4] 떠난 뒤에도 목소리 줄이 늘어남")
+
+	# [5] 결투 장면 — 목소리 줄 0
+	var duel: Node = (load(DUEL_SCENE_PATH) as PackedScene).instantiate()
+	duel.set("practice_opponent", load(DUEL_OPPONENT_PATH))
+	duel.set("mouse_aim_enabled", false)
+	duel.set("rng_seed", 1)
+	_tree.root.add_child(duel)
+	_made.append(duel)
+	mark = s.history.size()
+	for i in 120:
+		duel.call("advance", 1.0 / 60.0)
+		m._process(DELTA)
+		s._process(DELTA)
+	_expect(errs, _voice_since(s, mark).is_empty(), "[5] 결투 장면에서 목소리 줄 %d" % _voice_since(s, mark).size())
+
+	# [6] 즉시(러너의 기본, 6076) — 두 날
+	settings.set_text_speed(&"instant")
+	# (가) last_declined 없음: 그 손님의 n줄만
+	TextFlowScript.forget()
+	var solo_list: Array[Commission] = [_guest(name_a, LONG_TALK, "")]
+	var solo := _spawn_screen(Session.COUNTER_PATH, _day_of(solo_list, _economy(false)))
+	_drain(m, s)
+	mark = s.history.size()
+	var solo_flows := _flows_in(solo)
+	_expect(errs, solo_flows.size() == 1, "[6 가] 흐름이 하나가 아님(%d)" % solo_flows.size())
+	var want_solo := _instant_count(String(solo_flows[0].get("_text"))) if not solo_flows.is_empty() else 0
+	_step_screen(solo, m, s, 1)
+	_drain(m, s)
+	lines = _voice_since(s, mark)
+	_expect(errs, want_solo == 4 and lines.size() == want_solo, "[6 가] 줄 %d (기대 4 = 계산 %d)" % [lines.size(), want_solo])
+	for line in lines:
+		_expect(errs, _near(line, va, 1.0001), "[6 가] 줄이 그 손님의 묶음 · 반음 ±1이 아님: %s" % str(line))
+	# (나) last_declined 있음: 돌려보낸 손님 n_A줄 뒤 그 손님 n_B줄(트리 차례)
+	TextFlowScript.forget()
+	var pair_list: Array[Commission] = [_guest(name_a, "첫 손님의 사연이다.", "다음에 오시오 돌려보냈소"), _guest(name_b, LONG_TALK, "")]
+	var pair_day := _day_of(pair_list, _economy(false))
+	pair_day.decline()
+	var both := _spawn_screen(Session.COUNTER_PATH, pair_day)
+	_drain(m, s)
+	mark = s.history.size()
+	var both_flows := _flows_in(both)
+	_expect(errs, both_flows.size() == 2 and both_flows[0].speaker == StringName(name_a) and both_flows[1].speaker == StringName(name_b), "[6 나] 흐름 둘의 차례가 돌려보낸 손님 · 의뢰인이 아님")
+	var n_a := _instant_count(String(both_flows[0].get("_text"))) if both_flows.size() == 2 else 0
+	var n_b := _instant_count(String(both_flows[1].get("_text"))) if both_flows.size() == 2 else 0
+	_step_screen(both, m, s, 1)
+	_drain(m, s)
+	lines = _voice_since(s, mark)
+	_expect(errs, n_a > 0 and n_b > 0 and lines.size() == n_a + n_b, "[6 나] 줄 %d (기대 %d + %d)" % [lines.size(), n_a, n_b])
+	for i in lines.size():
+		var voice := va if i < n_a else vb
+		_expect(errs, _near(lines[i], voice, 1.0001), "[6 나] %d째 줄이 %s의 묶음 · 반음이 아님: %s" % [i, "돌려보낸 손님" if i < n_a else "의뢰인", str(lines[i])])
+
+	settings.detach_for_run()
+	TextFlowScript.forget()
+	_unhook_sound()
+	return _result(errs)
+
+
+func t6105_preview() -> String:
+	var errs: Array[String] = []
+	var s := _hook_sound()
+	if s == null:
+		print("  INFO T6105 자동 로드 Sound가 없어 건너뜀")
+		return "OK"
+	_save_buses()
+	var st: Node = SettingsScript.new()
+	st.path = SCREEN_SETTINGS_PATH
+	_tree.root.add_child(st)
+	_made.append(st)
+	st.path = ""
+	var parent := Control.new()
+	_tree.root.add_child(parent)
+	_made.append(parent)
+	var music_duck: float = SoundScript.duck_db(&"Music")
+	var mark: int = s.history.size()
+	var screen := SettingsScreen.open(parent, st)
+	var voice_slider := screen.find_child("VolumeSlider_voice", true, false) as HSlider
+	_expect(errs, voice_slider != null, "목소리 슬라이더가 없음")
+	if voice_slider == null:
+		return _result(errs)
+	voice_slider.value = 35 if st.voice != 35 else 55
+	_expect(errs, screen.preview_count == 1, "목소리를 움직인 뒤 preview_count %d (기대 1)" % screen.preview_count)
+	var lines := _voice_since(s, mark)
+	_expect(errs, lines.size() == 1, "목소리 줄 %d (기대 1)" % lines.size())
+	if lines.size() == 1:
+		_expect(errs, lines[0]["key"] == &"mid" and absf(float(lines[0]["semitones"])) < 0.0001, "미리 듣기 줄이 mid 0반음이 아님: %s" % str(lines[0]))
+	_expect(errs, absf(SoundScript.duck_db(&"Music") - music_duck) < 0.0001, "미리 듣기가 Music을 숙임")
+	for channel in ["master", "sfx"]:
+		var other_parent := Control.new()
+		_tree.root.add_child(other_parent)
+		_made.append(other_parent)
+		var other := SettingsScreen.open(other_parent, st)
+		var slider := other.find_child("VolumeSlider_%s" % channel, true, false) as HSlider
+		if slider == null:
+			errs.append("%s 슬라이더가 없음" % channel)
+			continue
+		var target := 35 if st.get_channel(StringName(channel)) != 35 else 55
+		var before: int = s.history.size()
+		slider.value = target
+		var keys: Array[StringName] = []
+		for i in range(before, s.history.size()):
+			if s.history[i].get("slot", &"") != &"voice":
+				keys.append(s.history[i]["key"])
+		_expect(errs, other.preview_count == 1 and _voice_since(s, before).is_empty() and keys == [&"duel_block"], "%s 칸: preview_count %d · 목소리 줄 %d · 열쇠 %s (기대 1 · 0 · [duel_block])" % [channel, other.preview_count, _voice_since(s, before).size(), str(keys)])
+	_restore_buses()
+	Store.erase(SCREEN_SETTINGS_PATH)
+	_unhook_sound()
 	return _result(errs)

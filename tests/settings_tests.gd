@@ -343,7 +343,7 @@ func _check_screen(errs: Array[String]) -> void:
 	var audio := _section(Store.read(TEST_PATH), "audio")
 	_expect(errs, int(audio.get("master", -1)) == 70 and audio.get("muted") == true, "[8 다] 닫은 뒤 파일 %s (기대 70·참)" % str(audio))
 
-	# 라. 칸 넷: 슬라이더 · 값 글이 있고, 효과음은 미리 듣기를 세고 음악 · 목소리는 세지 않는다(6046).
+	# 라. 칸 넷: 슬라이더 · 값 글이 있고, 효과음 · 목소리는 미리 듣기를 세고 음악은 세지 않는다(6046 → A04 6108).
 	s.set_muted(false)
 	var rows := SettingsScreen.open(parent, s)
 	for channel in ["master", "music", "sfx", "voice"]:
@@ -352,8 +352,11 @@ func _check_screen(errs: Array[String]) -> void:
 	(rows.find_child("VolumeSlider_sfx", true, false) as HSlider).value = 45
 	_expect(errs, s.sfx == 45 and rows.preview_count == before + 1, "[8 라] 효과음 45에서 sfx %d·preview_count %d (기대 45·%d)" % [s.sfx, rows.preview_count, before + 1])
 	(rows.find_child("VolumeSlider_music", true, false) as HSlider).value = 25
-	(rows.find_child("VolumeSlider_voice", true, false) as HSlider).value = 25
-	_expect(errs, s.music == 25 and s.voice == 25 and rows.preview_count == before + 1, "[8 라] 음악·목소리에서 값 %d·%d, preview_count %d (기대 25·25·%d)" % [s.music, s.voice, rows.preview_count, before + 1])
+	_expect(errs, s.music == 25 and rows.preview_count == before + 1, "[8 라] 음악에서 값 %d, preview_count %d (기대 25·%d)" % [s.music, rows.preview_count, before + 1])
+	var voice_slider := rows.find_child("VolumeSlider_voice", true, false) as HSlider
+	voice_slider.value = 25
+	voice_slider.drag_ended.emit(true)
+	_expect(errs, s.voice == 25 and rows.preview_count == before + 2, "[8 라] 목소리에서 값 %d, preview_count %d (기대 25·%d)" % [s.voice, rows.preview_count, before + 2])
 	_expect(errs, (rows.find_child("VolumeValue_music", true, false) as Label).text == "25", "[8 라] 음악 값 글이 25가 아님")
 	(rows.find_child("SettingsClose", true, false) as Button).pressed.emit()
 
