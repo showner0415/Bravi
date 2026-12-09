@@ -16,6 +16,16 @@ const MAX_FILES := 4
 ## H3 · H5의 높이 흔들기(반음, 6043).
 const PITCH_SEMITONES := 0.4
 
+## 6103: 목소리 묶음 `<묶음>/<묶음>_01.wav`(9.5). 형식 차례는 SFX_EXTS.
+const VOICE_DIR := "res://assets/audio/voice/"
+const VOICE_BANKS: Array[StringName] = [&"low", &"mid", &"high", &"rough"]
+const VOICE_FALLBACK_BANK := &"mid"
+const VOICE_MAX_FILES := 12
+const VOICE_SEMITONE_MIN := -4
+const VOICE_SEMITONE_MAX := 4
+const VOICE_RATE_MIN := 8
+const VOICE_RATE_MAX := 14
+
 const BUS_SIGNAL := &"Signal"
 const BUS_ACTION := &"Action"
 const BUS_UI := &"Ui"
@@ -115,6 +125,11 @@ static func music_path(cue: StringName, ext: String = "ogg") -> String:
 ## 환경음의 파일. place는 `counter` 또는 무대 파일 이름(`alley` 따위).
 static func ambience_path(place: StringName, ext: String = "ogg") -> String:
 	return "%samb_%s.%s" % [AMBIENCE_DIR, place, ext]
+
+
+## 목소리 음절 파일. index는 1~VOICE_MAX_FILES.
+static func voice_path(bank: StringName, index: int = 1, ext: String = "wav") -> String:
+	return "%s%s/%s_%02d.%s" % [VOICE_DIR, bank, bank, index, ext]
 
 
 ## 화면 코드용 얇은 감싸개. `--script` 걷기에는 자동 로드 Sound가 없어 맨 이름을 못 쓰니 여기서 찾는다(없으면 조용히 넘어감).

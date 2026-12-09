@@ -24,6 +24,11 @@ const CROSSFADE_SEC := 1.0
 const STING_DIP_DB := -10.0
 const STING_DIP_SEC := 0.3
 const MIN_DB := -80.0
+## 목소리(6102 · 6103): 들리는 길이의 상한 · 닫는 페이드(초), 목소리 난수의 씨앗(효과음 _rng와 가른다).
+const VOICE_MAX_SEC := 0.15
+const VOICE_CUT_SEC := 0.03
+const VOICE_RNG_SEED := 6100
+const VOICE_NO_FADE := -1.0
 
 const AMB_FROM_PLACE := &"@place"
 ## 6045: 장면 → [반복 곡, 환경음 자리]. 빈 이름은 없음. 결투의 환경음 자리는 enter_scene의 place.
@@ -79,14 +84,31 @@ var _overrides_hash := 0
 var _delayed: Array[Dictionary] = []
 var _ducks: Array[Dictionary] = []
 var _duck_live := false
+var _voice_rng := RandomNumberGenerator.new()
+var _voice_players: Array[AudioStreamPlayer] = []
+## 지금 재생기의 번호 · 열림 표지 · 낸 시각 · 주인(6103). 밀려난 재생기는 표지를 건드리지 않는다.
+var _voice_cur := 0
+var _voice_open := false
+var _voice_started := 0.0
+var _voice_owner := 0
+## 재생기마다 페이드가 시작된 시각(VOICE_NO_FADE면 안 닫히는 중).
+var _voice_fade: Array[float] = [VOICE_NO_FADE, VOICE_NO_FADE]
+var _voice_cache := {}
+## 묶음 → 바로 앞에 낸 파일 번호들(앞 두 파일을 피한다).
+var _voice_recent := {}
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ensure_buses()
 	_rng.seed = RNG_SEED
+	_voice_rng.seed = VOICE_RNG_SEED
 	for i in POOL_SIZE:
 		_pool.append(_make_player(&"Sfx"))
+	for i in 2:
+		var voice := _make_player(&"Voice")
+		voice.finished.connect(_on_voice_finished.bind(i))
+		_voice_players.append(voice)
 	_make_layer(music, &"Music")
 	_make_layer(ambience, &"Ambience")
 	sting_player = _make_player(&"Music")
@@ -97,6 +119,7 @@ func _exit_tree() -> void:
 	_sfx_cache.clear()
 	_loop_cache.clear()
 	_last_file.clear()
+	_voice_cache.clear()
 
 
 ## 없는 버스만 짓는다(두 번 불러도 같다). Settings가 걸기 전에도 부른다.
@@ -184,6 +207,126 @@ func delayed_count() -> int:
 	return _delayed.size()
 
 
+# ---------------------------------------------------------------- 목소리(A04, 6102 · 6103)
+
+## 음절 하나. 입은 하나라 앞 음절이 열려 있으면 30 ms에 닫고 다른 재생기로 낸다(끊김 줄 없음).
+## 파일이 없어도 줄은 적는다(pitch · semitones는 실제로 걸 값). 묶음이 비면 mid의 파일을 대신 쓴다.
+func play_voice(bank: StringName, semitones: float, duck: bool = true, owner: int = 0) -> bool:
+	_sync_cache()
+	var used := bank
+	var files := _voice_files(used)
+	if files.is_empty() and bank != SoundKeys.VOICE_FALLBACK_BANK:
+		used = SoundKeys.VOICE_FALLBACK_BANK
+		files = _voice_files(used)
+	var pitch := pow(2.0, semitones / 12.0)
+	if files.is_empty():
+		_note({"key": bank, "bus": &"Voice", "path": "", "pitch": pitch, "slot": &"voice", "semitones": semitones})
+		return false
+	var index := _pick_voice(used, files.size())
+	if _voice_open:
+		_begin_voice_fade(_voice_cur, _clock)
+	_voice_cur = 1 - _voice_cur
+	var player := _voice_players[_voice_cur]
+	player.stop()
+	player.stream = files[index]["stream"]
+	player.pitch_scale = pitch
+	player.volume_db = 0.0
+	player.play()
+	_voice_fade[_voice_cur] = VOICE_NO_FADE
+	_voice_open = true
+	_voice_started = _clock
+	_voice_owner = owner
+	_note({"key": bank, "bus": &"Voice", "path": files[index]["path"], "pitch": pitch, "slot": &"voice", "semitones": semitones})
+	if duck and not get_tree().paused:
+		duck_from(&"Voice")
+	return true
+
+
+## sec초 뒤에 낸다(장면이 바뀌면 enter_scene이 지운다).
+func play_voice_after(sec: float, bank: StringName, semitones: float, owner: int = 0) -> void:
+	_delayed.append({"at": _clock + sec, "voice": true, "bank": bank, "semitones": semitones, "owner": owner})
+
+
+## 열린 음절을 30 ms에 닫고 끊김 줄을 적는다(안 열렸으면 아무것도 안 함).
+func stop_voice() -> void:
+	if not _voice_open:
+		return
+	_voice_open = false
+	_voice_owner = 0
+	_begin_voice_fade(_voice_cur, _clock)
+	_note({"key": &"", "slot": &"voice", "stop": true})
+
+
+## 늦춘 음절을 지우고 열린 음절을 그친다. owner가 0이 아니면 그 주인의 것만(6106).
+func cancel_voice(owner: int = 0) -> void:
+	var rest: Array[Dictionary] = []
+	for entry in _delayed:
+		var mine: bool = entry.get("voice", false) and (owner == 0 or int(entry["owner"]) == owner)
+		if not mine:
+			rest.append(entry)
+	_delayed = rest
+	if owner == 0 or (_voice_open and _voice_owner == owner):
+		stop_voice()
+
+
+## 설정의 목소리 미리 듣기(6108): mid 0반음 한 음절, 숙이지 않는다.
+func preview_voice() -> bool:
+	return play_voice(&"mid", 0.0, false)
+
+
+func voice_open() -> bool:
+	return _voice_open
+
+
+func _begin_voice_fade(idx: int, t0: float) -> void:
+	if _voice_fade[idx] == VOICE_NO_FADE:
+		_voice_fade[idx] = t0
+
+
+## 상한(0.15초)은 재생 위치가 아니라 시계로 잰다 — 헤드리스에서도 같게 돈다(6102).
+func _step_voice() -> void:
+	if _voice_open and _voice_fade[_voice_cur] == VOICE_NO_FADE and _clock >= _voice_started + VOICE_MAX_SEC - VOICE_CUT_SEC:
+		_begin_voice_fade(_voice_cur, _voice_started + VOICE_MAX_SEC - VOICE_CUT_SEC)
+	for i in 2:
+		if _voice_fade[i] == VOICE_NO_FADE:
+			continue
+		var elapsed := _clock - float(_voice_fade[i])
+		if elapsed >= VOICE_CUT_SEC - 0.000001:
+			_voice_players[i].stop()
+			_voice_players[i].volume_db = 0.0
+			_voice_fade[i] = VOICE_NO_FADE
+			if i == _voice_cur:
+				_voice_open = false
+				_voice_owner = 0
+		else:
+			_voice_players[i].volume_db = linear_to_db(maxf(1.0 - elapsed / VOICE_CUT_SEC, 0.0001))
+
+
+func _on_voice_finished(idx: int) -> void:
+	if idx == _voice_cur and _voice_fade[idx] == VOICE_NO_FADE:
+		_voice_open = false
+		_voice_owner = 0
+
+
+## 같은 묶음의 바로 앞 두 파일을 빼고(파일이 셋 미만이면 뺄 수 있는 만큼) 고른 칸.
+func _pick_voice(bank: StringName, count: int) -> int:
+	var recent: Array = _voice_recent.get(bank, [])
+	var banned: Array[int] = []
+	var take := mini(2, count - 1)
+	for k in take:
+		banned.append(int(recent[recent.size() - 1 - k]) if recent.size() > k else -1)
+	var choices: Array[int] = []
+	for i in count:
+		if not banned.has(i):
+			choices.append(i)
+	var index: int = choices[_voice_rng.randi_range(0, choices.size() - 1)] if choices.size() > 1 else choices[0]
+	recent.append(index)
+	if recent.size() > 2:
+		recent = recent.slice(recent.size() - 2)
+	_voice_recent[bank] = recent
+	return index
+
+
 ## 그 칸에 끊을 수 있는 소리가 있는가.
 func slot_open(slot: StringName) -> bool:
 	return _slot_open.has(slot)
@@ -198,6 +341,7 @@ func stop_slot(slot: StringName) -> void:
 func enter_scene(scene: StringName, place: StringName = &"") -> void:
 	_sync_cache()
 	_delayed.clear()
+	cancel_voice()
 	for slot in _slot_players.keys():
 		_close_slot(slot, false)
 	var row: Array = SCENE_CUES.get(scene, [])
@@ -230,7 +374,7 @@ func sting(cue: StringName) -> bool:
 	return true
 
 
-## source 버스의 소리가 났을 때 숙임을 건다(6044). Voice는 아직 부르는 곳이 없다(A04).
+## source 버스의 소리가 났을 때 숙임을 건다(6044). Voice는 play_voice가 부른다(A04).
 func duck_from(source: StringName) -> void:
 	if source == &"Signal":
 		_ducks.append({"bus": &"Music", "db": DUCK_SIGNAL_DB, "t0": _clock})
@@ -245,6 +389,7 @@ func duck_from(source: StringName) -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_fire_delayed()
+	_step_voice()
 	_update_ducks()
 	_step_layer(music, delta)
 	_step_layer(ambience, delta)
@@ -309,7 +454,10 @@ func _fire_delayed() -> void:
 			rest.append(entry)
 	_delayed = rest
 	for entry in due:
-		play(entry["key"])
+		if entry.get("voice", false):
+			play_voice(entry["bank"], entry["semitones"], true, entry["owner"])
+		else:
+			play(entry["key"])
 
 
 func _update_ducks() -> void:
@@ -347,6 +495,7 @@ func _sync_cache() -> void:
 		_overrides_hash = stamp
 		_sfx_cache.clear()
 		_loop_cache.clear()
+		_voice_cache.clear()
 
 
 func _exists(path: String) -> bool:
@@ -373,6 +522,23 @@ func _sfx_files(key: StringName) -> Array:
 					found.append({"path": path, "stream": stream})
 					break
 	_sfx_cache[key] = found
+	return found
+
+
+## [{path, stream}] — 번호 1~VOICE_MAX_FILES 가운데 있는 것만(빈 번호는 건너뜀), 번호마다 형식 차례의 첫 것.
+func _voice_files(bank: StringName) -> Array:
+	if _voice_cache.has(bank):
+		return _voice_cache[bank]
+	var found: Array = []
+	for n in range(1, SoundKeys.VOICE_MAX_FILES + 1):
+		for ext in SoundKeys.SFX_EXTS:
+			var path := SoundKeys.voice_path(bank, n, ext)
+			if _exists(path):
+				var stream := _load_stream(path)
+				if stream != null:
+					found.append({"path": path, "stream": stream})
+					break
+	_voice_cache[bank] = found
 	return found
 
 
