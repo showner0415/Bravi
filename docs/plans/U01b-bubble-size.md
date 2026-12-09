@@ -2,6 +2,7 @@
 
 - 계획 번호: U01b (U01의 덧계획 — UI 갈래)
 - 버전: v2 (2026-12-09)
+- 실행 끝(2026-12-10) — 굳은 값 `SMALL_BUBBLE_HEIGHT` 270 · `SMALL_BUBBLE_LINES` 5 · `CHARS_PER_LINE` 38, 보고서 `docs/reports/U01b-bubble-size.md`
 - v1 → v2에서 바뀐 것(tech 1회차 T1): `counter-pages-*` 장의 글 바닥 한계를 `70 + 높이`에서 `70 + 높이 − 16`(판 아래 여백 16 — `Ui.add_panel`, `scripts/day_ui.gd` 218~219)으로 — 높이 440이면 지금의 494와 같다(6020 · 1-11). 재는 절차 1에 `bubblemetric` · `bubblestat` 줄을 읽는 곳(로그 폴더의 `tests-<조각>.log`)을 적음.
 - 개발 단계: 6단계 뒤의 다듬기(CLAUDE.md 9장 — 끝난 단계의 화면을 고친다). 단계를 넘지 않는다.
 - 작업 나무: `C:\godot\bravi-u01`, 가지 `U01-counter-pages`(머리 `ee106bf`)
