@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_provoke"]
+script = ExtResource("3_provoke")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "노름꾼 가스파로요. 건너편 의뢰소 세라피나가 광장 내기판에 대리로 선다기에 판돈을 걸었소. 그 여자는 물러서는 손을 한 번 보면 다음엔 파고든다 하오.
+일부러 물러서서 그 여자가 파고들게 하고, 그 칼은 피하지 말고 두 번 받아내 주시오. 그걸 봐야 그 여자 편에 건 놈들이 판돈을 토하오. 그 전에 피를 보면 내 몫이 줄어드오."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_provoke")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "파고드는 칼을 다 받아내고 피를 봤소. 판돈은 내 쪽으로 왔소."
+decline_line = "알겠소. 판은 다음 장날로 미루겠소."
+fail_line = "오늘 판돈은 그 여자 편으로 넘어갔소."
+partial_line = "피는 봤는데 부탁한 그대로는 아니었소. 그만큼 깎겠소."

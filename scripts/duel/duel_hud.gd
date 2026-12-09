@@ -651,6 +651,19 @@ static func modifier_warning(commission: Commission, core: DuelCore, lunge: bool
 	return " · ".join(out)
 
 
+## 시간 줄의 글. 덧조건이 종 글을 내면 '경과' 자리에 그 글이 선다(R08c 결정 5026).
+static func time_text(commission: Commission, core: DuelCore) -> String:
+	var left := maxf(core.rules.time_limit - core.time, 0.0)
+	if commission != null:
+		for modifier in commission.modifiers:
+			if modifier == null:
+				continue
+			var mark := modifier.clock_mark(core.time)
+			if mark != "":
+				return "남은 시간 %.1f초 · %s" % [left, mark]
+	return "남은 시간 %.1f초 · 경과 %.1f초" % [left, core.time]
+
+
 func on_event(ev: Dictionary) -> void:
 	_note_posture_loss(ev)
 	var text := _describe(ev)
@@ -706,7 +719,7 @@ func refresh(core: DuelCore) -> void:
 	_bind_warning.visible = bind_warn and not _holding
 	_complacency_bar.visible = core.has_lunge()
 	_complacency_bar.set_values(core.complacency(), core.has_lunge() and core.brain.is_wary())
-	_time_label.text = "남은 시간 %.1f초 · 경과 %.1f초" % [maxf(core.rules.time_limit - core.time, 0.0), core.time]
+	_time_label.text = time_text(_commission, core)
 
 	# 런지가 나가는 때(멀리 + 방심)에는 방향 대신 "런지"를 적고, 부위는 런지가 노리는 부위(가운데 세로줄)다.
 	var lunge := core.is_lunge_now()

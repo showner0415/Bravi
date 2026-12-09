@@ -74,3 +74,8 @@ func warning_now(_direction: int, _distance: int) -> String:
 ## 덧조건만 쓴다. 물러섬을 막는 덧조건이면 참(상대 곁 귀띔이 막는 답만 권하게 — 결정 5010).
 func forbids_retreat() -> bool:
 	return false
+
+
+## 덧조건만 쓴다. 결투 화면 시간 줄의 '경과' 자리에 대신 설 글(R08c 결정 5026). 비면 '경과'가 그대로다.
+func clock_mark(_time: float) -> String:
+	return ""

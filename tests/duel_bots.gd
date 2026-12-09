@@ -243,7 +243,7 @@ func _on_event(ev: Dictionary) -> void:
 					follow_ups_done += 1
 					_pending_attack = cfg["follow_up"]["aim"]
 		DuelRecord.STAGGER_START:
-			if cfg.has("finisher"):
+			if cfg.has("finisher") and (not cfg.has("finish_gate") or bool((cfg["finish_gate"] as Callable).call())):
 				_pending_attack = cfg["finisher"]
 
 

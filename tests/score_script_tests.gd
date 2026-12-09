@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 61
-const KIND_COUNT := 8
+const ROW_COUNT := 72
+const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 스물하나 × (해냄 · 실수 · 차례 어김) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 여덟", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 스물여섯 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -222,6 +222,33 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	rows.append(_row(TRIALS + "r08b_leg_torso.tres", "앞 단계 빠짐",
 		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	# R08c의 시간 창 판 둘(결정 5024 · 5025): 어김은 판을 끝낸 시각(elapsed = 마지막 t) 하나 — 빨리는 종 45초 넘기면 -30, 늦게는 종 60초 앞서면 -50.
+	rows.append(_row(TRIALS + "r08c_before_feast.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true, 20.0))
+	rows.append(_row(TRIALS + "r08c_before_feast.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 100.0))
+	rows.append(_row(TRIALS + "r08c_after_bell.tres", "창 안",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.LEGS)], win, 100, 100, true, 125.0))
+	rows.append(_row(TRIALS + "r08c_after_bell.tres", "일찍",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
+	# R08d의 끌어내기 판 셋(결정 5035 · 5036): 받아낸 수가 3 또는 0이라 N 1~3 어디서나 띠 안에 선다 — 3이면 100, 0이면 100 - 25N(25~75). 헛침 · 밀려남은 받아냄이 아니다.
+	rows.append(_row(TRIALS + "r08d_hive_raise.tres", "해냄",
+		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.LEGS), _habit_tell(6.0), _strike(7.0, SR.BLOCKED, {"next_strike": 7.7}), _strike(7.7, SR.BLOCKED),
+		_attack(11.0, AR.GRAZE, PART.LEGS), _attack(13.0, AR.GRAZE, PART.LEGS), _habit_tell(14.0), _strike(15.0, SR.PARRIED),
+		_attack(19.0, AR.GRAZE, PART.LEGS), _attack(21.0, AR.GRAZE, PART.LEGS), _habit_tell(22.0), _strike(23.0, SR.BLOCKED), _attack(27.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r08d_hive_raise.tres", "일찍",
+		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.LEGS)], win, 25, 75, true))
+	rows.append(_row(TRIALS + "r08d_baker_shove.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.PARRIED),
+		_habit_tell(19.0), _strike(20.0, SR.BLOCKED), _attack(24.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r08d_baker_shove.tres", "밀려남",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _habit_tell(9.0), _strike(10.0, SR.BLOCKED, {"shove": true}), _attack(14.0, AR.HIT, PART.TORSO)], win, 25, 75, true))
+	rows.append(_row(TRIALS + "r08d_rival_dive.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.PARRIED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED), _attack(19.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r08d_rival_dive.tres", "물러서기만",
+		[_habit_tell(4.0), _strike(5.0, SR.WHIFF), _habit_tell(9.0), _strike(10.0, SR.WHIFF), _habit_tell(14.0), _strike(15.0, SR.WHIFF), _attack(19.0, AR.HIT, PART.TORSO)], win, 25, 75, true))
+	rows.append(_row(TRIALS + "r08d_rival_dive.tres", "맞음",
+		[_habit_tell(4.0), _strike(5.0, SR.GRAZE), _attack(9.0, AR.HIT, PART.TORSO)], win, 25, 75, true))
 	return rows
 
 
@@ -261,6 +288,10 @@ func _strike(t: float, result: int, extra := {}) -> Dictionary:
 	var ev := {"type": DuelRecord.STRIKE, "t": t, "result": result, "situation": -1, "recovery": 0.0}
 	ev.merge(extra, true)
 	return ev
+
+
+func _habit_tell(t: float) -> Dictionary:
+	return {"type": DuelRecord.TELL_START, "t": t, "is_habit": true, "attack": null, "strike_time": t + 1.0, "duration": 1.0, "height": -1, "heights": []}
 
 
 func _stagger(t: float) -> Dictionary:
@@ -306,6 +337,10 @@ func _kind(condition: CommissionCondition) -> String:
 		return "HOLD"
 	if condition is SequenceCondition:
 		return "SEQUENCE"
+	if condition is TimedCondition:
+		return "TIMED"
+	if condition is ProvokeCondition:
+		return "PROVOKE"
 	if condition is ForbidCondition:
 		return "FORBID"
 	return "OTHER"

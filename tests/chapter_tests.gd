@@ -581,6 +581,8 @@ func _combo_key(commission: Commission) -> String:
 			part = str(int((condition as TargetPartCondition).target_part))
 		elif condition is SequenceCondition and not (condition as SequenceCondition).steps.is_empty():
 			part = str(int((condition as SequenceCondition).steps[0].part))
+		elif condition is ProvokeCondition and (condition as ProvokeCondition).finish_part >= 0:
+			part = str((condition as ProvokeCondition).finish_part)
 	var who := commission.opponent.resource_path.get_file() if commission.opponent != null else "-"
 	var mods: Array[String] = []
 	for modifier in commission.modifiers:
