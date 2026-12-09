@@ -3,7 +3,7 @@
 > CLAUDE.md에서 옮긴 세부(2026-11-30, 토큰 줄이기). 이 파일이 원본이다 — 설계가 바뀌면 여기를 고치고, CLAUDE.md의 요약이 달라지면 그 줄도 고친다.
 
 
-- **현재 단계에서는 애셋을 만들지 않는다.** 모든 그래픽은 색 사각형·도형과 텍스트 라벨, 소리의 기준은 `docs/style/SOUND_BIBLE.md`다. 소리는 2026-12-09부터 처음부터 새로 짠다(결정 6001) — 옛 합성 소리 · 열쇠 표는 근거로 쓰지 않고 A03이 걷어 냈다. 소리 파일은 사용자가 ElevenLabs로 만들고, 없는 동안 게임은 조용하다. 무대의 환경음은 `assets/audio/ambience/amb_<무대 파일 이름>.ogg` — 제 파일이 없으면 `StageData.ambience`로 다른 자리를 빌린다(6132).
+- **현재 단계에서는 애셋을 만들지 않는다.** 모든 그래픽은 색 사각형·도형과 텍스트 라벨, 소리의 기준은 `docs/style/SOUND_BIBLE.md`다. 소리는 2026-12-09부터 처음부터 새로 짠다(결정 6001) — 옛 합성 소리 · 열쇠 표는 근거로 쓰지 않고 A03이 걷어 냈다. 소리 파일은 ElevenLabs로 만들어 `tools/sound/build_audio.ps1`(표 `audio_table.txt`)로 손질해 넣는다(94개, 계획 A02b — 원본 · 생성 기록은 저장소 밖 `C:\godot\bravi-sound-samples\`). 파일이 없는 열쇠가 있으면 게임은 조용하다. 무대의 환경음은 `assets/audio/ambience/amb_<무대 파일 이름>.ogg` — 제 파일이 없으면 `StageData.ambience`로 다른 자리를 빌린다(6132).
 - 상대는 처음부터 **파츠 분리 구조**(머리, 모자, 몸통, 팔, 손, 칼, 다리)로 만든다. 나중에 같은 파츠 이름으로 일러스트를 교체하고, 파츠 노드를 관절에서 돌려(컷아웃) 움직인다. 파츠를 굽혀야 할 때 Skeleton2D를 쓴다(결정 255).
 - 예비 동작은 애니메이션 없이도 읽히게 한다: 파츠 이동, 색 변화, 텍스트 표시로 먼저 검증한다.
 - 필요한 애셋은 생길 때마다 `assets/MANIFEST.md`에 기록한다 (파일명, 용도, 크기, 상태: placeholder / generated / final).
@@ -24,6 +24,7 @@ res://
   assets/        art/, audio/ (새 갈래 sfx · music · ambience · voice — SOUND_BIBLE 9.5절. 옛 파일은 A03이 걷어 냈다), fonts/ (글꼴 원본과 라이선스 글), ui/ (프로젝트 테마와 글꼴 변형), MANIFEST.md
   tests/         헤드리스 테스트와 확인 도구(fixtures/bastiano/ — 069의 시험용 의뢰, data/ 밖이라 의뢰 목록에 들지 않는다) (tests/verify.ps1 하나로 전부 돈다)
 play.ps1         게임 실행 (클래스 캐시 갱신 뒤 켠다)
+tools/sound/   소리 손질 도구(build_audio.ps1 · audio_table.txt · measured.txt — 계획 A02b)
 docs/            STYLE_BIBLE.md, DECISIONS.md, BACKLOG.md, plans/, style/ (samples/, prompts/, STYLE_SPEC.md, GENERATION.md, REFERENCES.md, basis/, tools/, 로컬만인 reference/·generated/)
 .claude/agents/  planner.md, design-reviewer.md, tech-reviewer.md, verifier.md, playtester.md
 ```
