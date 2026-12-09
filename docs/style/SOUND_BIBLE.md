@@ -43,6 +43,13 @@
 | ★M3 결투의 짜임 | C — 낮은 류트의 고르지 않은 홑음 + 부드러운 비올 드론(평소의 `mus_duel`). B(비올 드론) · D(비올의 끊긴 구절)는 예외 결투의 곡 | 2026-12-09 | 같은 도구 · 150초 | 4.3절 3 · 6(결투 바탕에 류트가 듦), 결투 곡은 판마다 고를 수 있음(C 기본 · B · D 예외 — 고르는 칸과 거는 코드는 다음 계획, 6169) | 2차 판 "M3: C — 일반적인 상황에선 C, B · D도 쓰일 수 있는 예외적인 전투를 만들면 좋겠음(새 상황을 만들기보다 의뢰 같은 데서 이런 상황에 들어가면 좋겠다 하는 부분을 찾고, 없으면 새로)" |
 | ★E3 신호 | E — 옷자락(모직 소매 · 망토), 밀치기는 구두 끌기 | 2026-12-09 | Sound Effects `eleven_text_to_sound_v3` · 0.5 / 1.0 / 0.7초 · 영향 0.5 · MP3 44.1 kHz 192 | H1의 음색은 천(+ 가죽 · 밑창) — 결투 음악의 류트 · 비올에 없는 음색(4.3절 3), E3 열쇠 다섯의 글자 E(10.3절, 6171) | 2차 판 "E3: E" |
 | ★V1 웅얼거림 | E — 깃펜 긁음 한 획(U1-A 서명과 같은 재질) | 2026-12-09 | 같은 도구 · 0.5초 · 같은 설명문으로 넷 | 8.1절 만드는 길(사람 목소리 대신 깃펜, 6172) | 2차 판 "V1: E" |
+| M4 정산의 짧은 곡 | A — 류트 한 구절(띠 셋: 오르는 D장조 · 열린 5도 · 풀리지 않은 D단조) | 2026-12-09 | Eleven Music `music_v2_5` · 5 / 4 / 4초 · 악기만 · MP3 44.1 kHz 192 | 4.2절 정산 줄(류트 홀로, 6176) | 3차 판 "M4: A" |
+| M6 장 · 막의 순간 | B — 류트 홀로, 긴 여운(막은 같은 구절을 한 옥타브 아래로) | 2026-12-09 | 같은 도구 · 8 / 13초 | 4.2절 장 · 막 줄(6178) | 3차 판 "M6: B" |
+| E4 살 · 옷 | A — 리넨 · 누빈 천 | 2026-12-09 | Sound Effects `eleven_text_to_sound_v3` · 0.5 / 0.8초 · 영향 0.5 · MP3 44.1 kHz 192 | 6절 "가죽 · 천" 줄(스침 · 유효타는 리넨 · 누빈 천), E4 열쇠 다섯의 글자 A(6179) | 3차 판 "E4: A" |
+| U2 동전 · 나무 · 류트 | A — 은화 두세 닢 · 손끝 두드림 · 류트 한 음 | 2026-12-09 | 같은 도구 · 1.0 / 0.5 / 0.7초 | 5절 "결투 밖" 줄(평판 · 별은 류트 음, 돈 · 흥정은 나무 · 은화), U2 열쇠의 글자 A(6180) | 3차 판 "U2: A" |
+| ★E3 나머지 | E 그대로(`duel_tell_dive` · `_charge`), 밀치기(끌기) · 걸음(디딤)이 갈림 | 2026-12-09 | 같은 도구 · 0.8 / 0.7초 | 10.3절 H1 E 줄(6181) | 3차 판 "E3-E: 통과" |
+| A1 환경음 | A — 낱소리 있음(자리 넷 모두). 넣을지 자체는 열림 | 2026-12-09 | 같은 도구 · 30초 반복 | 11.6절 A 줄, 시험 키 F8(임시, 6182) | 3차 판 "A1: A — 환경음은 넣는 게 나을지 아닐지 잘 모르겠어. 껐다 켰다 할 수 있게 키 하나만(나중에 없앨 거임)" |
+| M5 폐점 | 3차 A · B 모두 떨어짐 → 4차 후보 C · D · E(11.8절) | 2026-12-09 | — | — | 3차 판 "A는 너무 우울하고 B는 들을 게 없음. 좀 다운된 느낌은 좋은데 슬프거나 우울한 정도까지 가면 안 됨. 그나마 B 중반쯤이 괜찮음" |
 
 ## 3. 참고와 금지
 
@@ -780,6 +787,21 @@ M1의 동기를 잇고 싶으면 M1을 고른 뒤 설명문에 그 가락을 말
 - V1 2차에서 하나를 고르면 8절(말소리)의 "음절"을 그 소리로 읽고 8.1절 묶음의 만드는 길을 고친다 — 흐름 규칙(8.3)과 목소리 표의 높이 · 빠르기 칸(8.2, A04)은 그대로 쓴다. D(류트)를 고르면 카운터에서 류트가 말과 음악 둘 다를 맡으니 M2(영업)와 겹치지 않는지를 2차 축에서 본다.
 
 **2차 판 결과**(사용자 2026-12-09, 결정 6168~6172): M1 = E(메인 테마와 영업), M3 = C(평소) · B · D(예외 결투), E3 = E, V1 = E. 2절 표에 한 줄씩. M1-D는 결투의 앞뒤(칼을 들기 전 · 결과 패널) — 맞붙는 동안은 M3(6170 → 6173). 예외 결투는 기존 의뢰에서 골랐다(6174): B = `story/sheath_adele` · `story/hearing_anselmo` · `story/scar_nino` · `story/edict_anselmo` · `variants/sister_sword`, D = `throw_match` · `variants/throw_bet` · `variants/after_baker`(과 그 상태 사본) · `chains/carnival_1~3` · `variants/clara_mask`(과 사본). 곡을 고르는 칸과 거는 코드는 다음 계획(A07).
+
+**3차 판 결과**(사용자 2026-12-09, 결정 6176~6182): M4 = A, M6 = B(장 · 막 모두), E4 = A, U2 = A, E3-E 나머지 통과, A1 = A(넣을지는 F8로 켜고 끄며 정함). M5는 둘 다 떨어짐 → 11.8절. 2절 표에 한 줄씩.
+
+### 11.8 M5 4차 후보(2026-12-09 — 3차에서 둘 다 떨어짐)
+
+사용자 말: "A는 너무 우울, B는 들을 게 없음. 좀 다운된 느낌은 좋은데 슬프거나 우울한 데까지 가면 안 됨. 그나마 B 중반쯤." 그래서 셋 모두 "가라앉되 슬프지 않게"를 말로 막고 따라갈 가락을 준다. 판은 후보 폴더의 `듣기판-4차.html`(스크립트 `_도구\gen_round4.ps1`, 기록 `gen4.tsv`, 설정은 6161).
+
+| 후보 | 시험하는 것 | 설명문 |
+|---|---|---|
+| C | B를 잇되 가락을 줌 — 류트 홀로, D 도리아 약 66 BPM | `Instrumental only, no vocals. Evening after closing a small shop. A solo Renaissance lute plays a gentle, singable melody over slow broken chords in D dorian at about 66 BPM, unhurried and warm, with a calm, slightly wistful color but never sad, never lonely, never gloomy. The melody keeps moving so there is always something to follow. Dry, close recording. No percussion, no other instruments. About 120 seconds, ending on the home chord so it can loop.` |
+| D | 장조로 기울임 — 류트 + 비올의 부드러운 걷는 베이스, F장조(D단조의 나란한조) 약 70 BPM | `Instrumental only, no vocals. A relaxed evening loop: a Renaissance lute plays a mellow, flowing tune in F major at about 70 BPM, and a bass viol plays a soft, simple walking bass underneath. Quietly content, a little tired, like tidying the shop after a good day; mellow and settled, not melancholic, not gloomy, not bright or cheerful. Dry, close recording. No percussion. About 120 seconds, ending on the home chord so it can loop.` |
+| E | 메인 테마(M1-E 갈리아르드)의 느린 꼴 — D 도리아 약 76 BPM, 세 박 | `Instrumental only, no vocals. A slow, gentle Renaissance galliard in D dorian at about 76 BPM in a soft triple meter: a lute carries a calm, lyrical tune and a tenor viol hums long, warm notes beneath it. The day is done and the tension has eased; subdued and peaceful with a faint bittersweet touch, never sad, never dark. Dry, close recording. No percussion, no choir, no modern instruments. About 120 seconds, ending on the home chord so it can loop.` |
+
+- D는 으뜸음 D(4.4절)를 벗어나 나란한조로 간다 — 고르면 4.4절의 "한 으뜸음"을 "D와 그 나란한조"로 넓힌다. 폐점은 결투가 아니니 걷는 베이스가 4.3절 1과 부딪히지 않는다.
+- E는 M1-E의 가락을 받지 못한다(도구에 동기를 넘기는 길은 확인 필요, 11.2절 M6 아래) — 박자와 앙상블만 닮는다.
 
 ## 12. 고르는 절차
 

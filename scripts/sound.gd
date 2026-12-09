@@ -115,6 +115,16 @@ var _voice_cache := {}
 var _voice_recent := {}
 
 
+## 임시(사용자 2026-12-09, 결정 6182): F8로 환경음 켜고 끄기 — 넣을지 정할 때까지, 저장하지 않는다.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F8:
+		var idx := AudioServer.get_bus_index(&"Ambience")
+		if idx == -1:
+			return
+		AudioServer.set_bus_mute(idx, not AudioServer.is_bus_mute(idx))
+		get_viewport().set_input_as_handled()
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	ensure_buses()
