@@ -619,7 +619,7 @@ func t502_throw_real_duels() -> String:
 		var idle := 0
 		for line in lines:
 			if line.begins_with("공격 없이"):
-				idle = int(line.get_slice(" 버팀 ", 1))
+				idle = int(line.get_slice(" 버팀 ", 1).get_slice("번", 0))
 		print("  INFO T502 정석 손 %s 충족도 %d · 공격 없이 %d번" % [who, cond.evaluate(core.record), idle])
 	# ② 틀린 막기로 맞음
 	var cond_hand := ThrowUndetectedCondition.new()

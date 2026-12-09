@@ -49,6 +49,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T307", "name": "하루의 셈: 돌려보내면 이레 뒤 · 닫히지 않음 · 첫날의 표시 · 다친 날 · 값 0 · 저장 · 짝 자리 · 마감 날의 밀림", "fn": t307_day},
 		{"id": "T308", "name": "실제 일정 걷기: 제때는 지금의 줄 · 6일차 부상 · 날마다 부상 · 한 번씩 · 만날 때마다 돌려보냄 · 불변식 · 본보기", "fn": t308_walk},
 		{"id": "T309", "name": "화면: 머리의 꼬리표 셋과 없음 · TaleNote의 글과 자리 · 폐점의 ReturnLine · 꺼진 값 · R03의 글 그대로", "fn": t309_screens},
+		{"id": "T505", "name": "한 번 훑는 표(결정 2222): 이야기 id에 점이 없음 · 흩은 flags에서 표 길의 답이 공개 함수의 답과 같음", "fn": t505_table},
 	]
 
 
@@ -196,6 +197,53 @@ func t305_cells() -> String:
 	_check_flag_budget(errs)
 	_check_is_unfinished(errs)
 	_check_back_day_and_decline(errs)
+	return _ok(errs)
+
+
+func t505_table() -> String:
+	var errs: Array[String] = []
+	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var tales: Array = schedule.tales
+	for entry in tales:
+		var tale := entry as TaleData
+		_expect(errs, tale != null and not String(tale.id).contains("."), "[T505] 이야기 id에 점이 있음 — 표의 id 뽑기가 어긋남")
+	var id0 := String((tales[0] as TaleData).id)
+	var id1 := String((tales[1] as TaleData).id)
+	var sets: Array = [
+		[],
+		["tale_later.%s.9" % id0],
+		["tale_later.%s.9" % id0, "tale_later.%s.14.2" % id0],
+		["tale_later.%s.x" % id0, "tale_later.%s.9.y" % id1],
+		["tale_later.%sx.5" % id0, "tale_later.%s_z.7.3" % id1, "tale_later.%s" % id0, "tale_later.%s." % id1],
+		["tale_closed.%s" % id0, "tale_missed.%s" % id1],
+		["tale_missed.%s" % id0, "tale_later.%s.40.3" % id1, "tale_later.%s.-4.-2" % id0],
+	]
+	var chapters := {}
+	for entry in tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chapter != &"":
+			chapters[String(tale.chapter)] = true
+	var marks: Array = []
+	for chapter_id in chapters:
+		marks.append(StoryLine.open_flag(chapter_id, 5, ""))
+	var with_marks: Array = []
+	for one in sets:
+		with_marks.append(one)
+		with_marks.append(one + marks)
+	for raw in with_marks:
+		var flags := PackedStringArray(raw)
+		var t := TaleLine._table(flags)
+		for day in [1, 5, 12, 40, 200]:
+			for entry in tales:
+				var tale := entry as TaleData
+				var tag := "[T505 %s 날%d %s]" % [tale.id, day, String(",").join(flags)]
+				_expect(errs, TaleLine._t_back_day(t, tale.id) == TaleLine.back_day(flags, tale.id), tag + " back_day")
+				_expect(errs, TaleLine._t_declines(t, tale.id) == TaleLine.declines(flags, tale.id), tag + " declines")
+				_expect(errs, TaleLine._t_has_later(t, tale.id) == TaleLine._has_later_mark(flags, tale.id), tag + " has_later")
+				_expect(errs, TaleLine._t_first_day(tale, t) == TaleLine.first_day(tale, flags), tag + " first_day")
+				_expect(errs, TaleLine._t_unfinished(tale, t, day) == TaleLine.is_unfinished(tale, flags, day), tag + " is_unfinished")
+		if errs.size() > 12:
+			break
 	return _ok(errs)
 
 

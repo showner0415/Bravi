@@ -164,26 +164,30 @@ static func on_settle(flags: PackedStringArray, tale: TaleData) -> PackedStringA
 ## settled_ids는 오늘 맡아 정산한 이야기의 id다. 이미 돌려보냈거나 영영 설 수 없는 갈래(excluded_flags)면 적지 않는다.
 static func on_close(flags: PackedStringArray, tales: Array, settled_ids: Array, day: int) -> PackedStringArray:
 	var out := flags.duplicate()
+	var t := _table(flags)
+	var seen: Dictionary = t["set"]
 	for entry in tales:
 		var tale := entry as TaleData
-		if tale == null or tale.commission == null or first_day(tale, out) != day or leaves_end(tale):
+		if tale == null or tale.commission == null or _t_first_day(tale, t) != day or leaves_end(tale):
 			continue
-		if settled_ids.has(String(tale.id)) or _has_later_mark(out, tale.id) or is_closed(out, tale.id):
+		if settled_ids.has(String(tale.id)) or _t_has_later(t, tale.id) or seen.has(CLOSED_PREFIX + String(tale.id)):
 			continue
-		if _excluded_by(tale.commission, out):
+		if _t_excluded_by(tale.commission, t):
 			continue
 		var mark := MISSED_PREFIX + String(tale.id)
-		if not out.has(mark):
+		if not seen.has(mark):
 			out.append(mark)
+			seen[mark] = true
 	return out
 
 
 ## day(폐점하는 오늘)까지 처음 선 이야기 가운데 내일 아침에도 아직 안 한 것의 수. 다시 올 날을 기다리는 것도 센다.
 static func waiting(tales: Array, flags: PackedStringArray, day: int) -> int:
 	var count := 0
+	var t := _table(flags)
 	for entry in tales:
 		var tale := entry as TaleData
-		if tale != null and _stands_from(tale, flags, day) and is_unfinished(tale, flags, day + 1):
+		if tale != null and _t_stands_from(tale, t, day) and _t_unfinished(tale, t, day + 1):
 			count += 1
 	return count
 
@@ -193,11 +197,16 @@ static func waiting(tales: Array, flags: PackedStringArray, day: int) -> int:
 static func base_for(base: DayData, tales: Array, flags: PackedStringArray, day: int) -> DayData:
 	if base == null or tales.is_empty():
 		return base
+	return _base_for_t(base, tales, _table(flags), day)
+
+
+static func _base_for_t(base: DayData, tales: Array, t: Dictionary, day: int) -> DayData:
 	var kept: Array[Commission] = []
 	var dropped := false
+	var seen: Dictionary = t["set"]
 	for entry in base.commissions:
 		var tale := find(tales, entry)
-		if tale != null and (is_closed(flags, tale.id) or back_day(flags, tale.id) > day):
+		if tale != null and (seen.has(CLOSED_PREFIX + String(tale.id)) or _t_back_day(t, tale.id) > day):
 			dropped = true
 			continue
 		kept.append(entry)
@@ -216,19 +225,20 @@ static func build(base: DayData, tales: Array, flags: PackedStringArray, day: in
 	var out := {"data": base, "returned": PackedStringArray(), "chapter": PackedStringArray()}
 	if base == null or per_day <= 0 or tales.is_empty() or duels < 1:
 		return out
-	var filtered := base_for(base, tales, flags, day)
+	var t := _table(flags)
+	var filtered := _base_for_t(base, tales, t, day)
 	out["data"] = filtered
 	var line: Array[Commission] = []
 	line.append_array(filtered.commissions)
 	var returned := PackedStringArray()
-	var key := _chapter_key(tales, flags, day)
+	var key := _chapter_key(tales, t, day)
 	var share := 0 if key != null else per_day
 	var taken := 0
-	for tale in _candidates(tales, line, flags, day, duels):
+	for tale in _candidates(tales, line, t, day, duels):
 		var deadline := _is_deadline_day(tale, day)
 		if not deadline and taken >= share:
 			continue
-		if _place(line, tale, tales, flags, day, duels, deadline):
+		if _place(line, tale, tales, t, day, duels, deadline):
 			returned.append(String(tale.id))
 			if not deadline:
 				taken += 1
@@ -291,17 +301,121 @@ static func _excluded_by(commission: Commission, flags: PackedStringArray) -> bo
 	return false
 
 
+## 한 번 훑는 표(결정 2222): "set" 글자 집합 · "later" id별 [다시 올 날의 최대, 돌려보낸 횟수의 최대] · "chap" 장의 첫날 캐시(한 부름 안에서만) · "flags".
+## id 뽑기는 이야기 id에 점이 없다는 데 기댄다(T505). 꼬리 셈은 back_day · declines와 같다.
+static func _table(flags: PackedStringArray) -> Dictionary:
+	var seen := {}
+	var later := {}
+	for flag in flags:
+		seen[flag] = true
+		if not flag.begins_with(LATER_PREFIX):
+			continue
+		var rest := flag.substr(LATER_PREFIX.length())
+		var cut := rest.find(".")
+		if cut <= 0:
+			continue
+		var id := rest.substr(0, cut)
+		var parts := rest.substr(cut + 1).split(".")
+		var row: Array = later[id] if later.has(id) else [0, 0]
+		if parts[0].is_valid_int():
+			row[0] = maxi(row[0], parts[0].to_int())
+		var k := 1
+		if parts.size() > 1 and parts[1].is_valid_int():
+			k = maxi(parts[1].to_int(), 1)
+		row[1] = maxi(row[1], k)
+		later[id] = row
+	return {"set": seen, "later": later, "chap": {}, "flags": flags}
+
+
+static func _t_back_day(t: Dictionary, id: StringName) -> int:
+	var later: Dictionary = t["later"]
+	return int(later[String(id)][0]) if later.has(String(id)) else 0
+
+
+static func _t_declines(t: Dictionary, id: StringName) -> int:
+	var later: Dictionary = t["later"]
+	return int(later[String(id)][1]) if later.has(String(id)) else 0
+
+
+static func _t_has_later(t: Dictionary, id: StringName) -> bool:
+	var later: Dictionary = t["later"]
+	return later.has(String(id))
+
+
+static func _t_first_day(tale: TaleData, t: Dictionary) -> int:
+	if tale == null:
+		return 0
+	if tale.chapter == &"":
+		return tale.from_day
+	var cache: Dictionary = t["chap"]
+	if not cache.has(tale.chapter):
+		cache[tale.chapter] = StoryLine.chapter_first_day(t["flags"], tale.chapter)
+	var first: int = cache[tale.chapter]
+	return 0 if first <= 0 else first + maxi(tale.chapter_wait_days, 0)
+
+
+static func _t_stands_from(tale: TaleData, t: Dictionary, day: int) -> bool:
+	var first := _t_first_day(tale, t)
+	if tale.chapter != &"" and first <= 0:
+		return false
+	return day >= first
+
+
+static func _t_allowed_by(commission: Commission, t: Dictionary) -> bool:
+	var seen: Dictionary = t["set"]
+	for flag in commission.requires_flags:
+		if not seen.has(flag):
+			return false
+	for flag in commission.excluded_flags:
+		if seen.has(flag):
+			return false
+	return true
+
+
+static func _t_missing_end(commission: Commission, t: Dictionary) -> bool:
+	if commission == null:
+		return false
+	var seen: Dictionary = t["set"]
+	for flag in commission.sets_flags:
+		if flag != "" and not seen.has(flag):
+			return true
+	return false
+
+
+static func _t_excluded_by(commission: Commission, t: Dictionary) -> bool:
+	var seen: Dictionary = t["set"]
+	for flag in commission.excluded_flags:
+		if seen.has(flag):
+			return true
+	return false
+
+
+static func _t_unfinished(tale: TaleData, t: Dictionary, day: int) -> bool:
+	if tale == null or tale.commission == null:
+		return false
+	var seen: Dictionary = t["set"]
+	if seen.has(CLOSED_PREFIX + String(tale.id)):
+		return false
+	if not _t_stands_from(tale, t, day) or (tale.until_day > 0 and day > tale.until_day):
+		return false
+	if not _t_allowed_by(tale.commission, t):
+		return false
+	if leaves_end(tale):
+		return _t_missing_end(tale.commission, t) or _t_missing_end(tale.commission.partner, t)
+	return day == _t_first_day(tale, t) or seen.has(MISSED_PREFIX + String(tale.id)) or _t_has_later(t, tale.id)
+
+
 static func _is_deadline_day(tale: TaleData, day: int) -> bool:
 	return tale.until_day > 0 and tale.until_day == day
 
 
 ## 오늘이 첫날인 장의 열쇠(아직 안 한 것). 없으면 null.
-static func _chapter_key(tales: Array, flags: PackedStringArray, day: int) -> TaleData:
+static func _chapter_key(tales: Array, t: Dictionary, day: int) -> TaleData:
 	for entry in tales:
 		var tale := entry as TaleData
 		if tale == null or tale.chapter == &"" or tale.chapter_wait_days > 0 or tale.commission == null:
 			continue
-		if first_day(tale, flags) == day and is_unfinished(tale, flags, day):
+		if _t_first_day(tale, t) == day and _t_unfinished(tale, t, day):
 			return tale
 	return null
 
@@ -336,21 +450,21 @@ static func _still_in(returned: PackedStringArray, tales: Array, line: Array[Com
 
 
 ## 후보를 차례대로(2.3의 2 · 3): 처음 선 날이 지났고, 바탕의 앞 duels자리 안에 없고, 다시 올 날을 기다리는 중이 아닌 아직 안 한 이야기.
-static func _candidates(tales: Array, line: Array[Commission], flags: PackedStringArray, day: int, duels: int) -> Array[TaleData]:
+static func _candidates(tales: Array, line: Array[Commission], t: Dictionary, day: int, duels: int) -> Array[TaleData]:
 	var ranked: Array = []
 	for i in tales.size():
 		var tale := tales[i] as TaleData
 		if tale == null:
 			continue
-		var first := first_day(tale, flags)
+		var first := _t_first_day(tale, t)
 		var side := tale.chapter != &"" and tale.chapter_wait_days >= 1
 		# 곁 이야기는 첫날부터(1586의 5), 그 밖은 첫날 다음 날부터 다시 온다.
-		if (tale.chapter != &"" and first <= 0) or (day < first if side else day <= first) or not is_unfinished(tale, flags, day):
+		if (tale.chapter != &"" and first <= 0) or (day < first if side else day <= first) or not _t_unfinished(tale, t, day):
 			continue
 		var at := _index_of(line, tale.commission)
 		if at >= 0 and at < duels:
 			continue
-		var back := back_day(flags, tale.id)
+		var back := _t_back_day(t, tale.id)
 		if back > day:
 			continue
 		var closing := tale.until_day > 0
@@ -383,11 +497,11 @@ static func _index_of(line: Array[Commission], commission: Commission) -> int:
 
 
 ## 지키는 자리: 줄에 선 아직 안 한 이야기(2.3의 1).
-static func _is_keeper(entry: Commission, tales: Array, flags: PackedStringArray, day: int) -> bool:
+static func _is_keeper(entry: Commission, tales: Array, t: Dictionary, day: int) -> bool:
 	if entry == null:
 		return false
 	var tale := find(tales, entry)
-	return tale != null and is_unfinished(tale, flags, day)
+	return tale != null and _t_unfinished(tale, t, day)
 
 
 static func _shares_client(a: Commission, b: Commission) -> bool:
@@ -400,7 +514,7 @@ static func _shares_client(a: Commission, b: Commission) -> bool:
 
 
 ## 이야기 하나를 줄에 끼운다(2.3의 5). 못 끼우면 줄을 건드리지 않고 거짓이다.
-static func _place(line: Array[Commission], tale: TaleData, tales: Array, flags: PackedStringArray, day: int,
+static func _place(line: Array[Commission], tale: TaleData, tales: Array, t: Dictionary, day: int,
 		duels: int, deadline: bool) -> bool:
 	var cand := tale.commission
 	var own := _index_of(line, cand)
@@ -412,7 +526,7 @@ static func _place(line: Array[Commission], tale: TaleData, tales: Array, flags:
 		var entry := line[i]
 		if i == own or entry == null or not _shares_client(cand, entry):
 			continue
-		if i == 0 or _is_keeper(entry, tales, flags, day):
+		if i == 0 or _is_keeper(entry, tales, t, day):
 			return false
 		same_client.append(i)
 	var work: Array[Commission] = []
@@ -426,13 +540,13 @@ static func _place(line: Array[Commission], tale: TaleData, tales: Array, flags:
 	var front := false
 	if work.size() > 1:
 		if deadline:
-			if _is_keeper(work[1], tales, flags, day):
+			if _is_keeper(work[1], tales, t, day):
 				front = true
 			else:
 				slot = 1
 		else:
 			for s in range(1, mini(duels, work.size())):
-				if not _is_keeper(work[s], tales, flags, day):
+				if not _is_keeper(work[s], tales, t, day):
 					slot = s
 					break
 			if slot < 0:
