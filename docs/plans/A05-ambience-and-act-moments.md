@@ -193,3 +193,9 @@ A03 · A06 · A04와 함께 공용에 합칠 때 이 표를 HANDOFF의 스토리
 | B | `sting_act` | 류트 홀로, 같은 구절을 한 옥타브 아래로 되풀이 | `Short instrumental motif, about 13 seconds, a turning point between two acts of a long story, heavier and slower. A solo lute plays a slow, grave phrase in D minor, then repeats it an octave lower and lets a low D ring for a long time. No other instruments.` |
 
 표 밑 글에 한 줄 더: "장과 막은 같은 후보 글자로 짝지어 고른다(장 A면 막 A) — 막이 장의 동기를 낮고 길게 되풀이해 들려야 둘이 한 이야기의 소리로 묶인다. 막의 곡은 새 막의 첫 장이 열리는 폐점에서 난다(6135)."
+
+## 실행 기록
+
+- 커밋: 계획 v1 `78e0b7d`(검토 1회 — design · tech APPROVE) · C1 `9938229` · C2 `7d8bb35` · C3(문서).
+- 실행 차이 둘: C1 — T6132의 `var mark :=` 타입 추론 파싱 오류를 메인이 `int`로. C2 — T6134에 화면을 지은 뒤 `_ready`의 장부 소리를 먼저 흘리는 줄을 메인이 더함(첫 실행에서 시간선이 섞임). 검토 비차단은 `amb_court` B의 두레박 삭제(부록 A → 바이블 11.6)와 잦아드는 재생기를 다시 잡을 때 세기 · 페이드 되돌림(C1)으로 받았다.
+- 확인: C1 check.ps1 OK(빠른 357 · UI 152). C2 `check.ps1 -Full` OK — 빠른 355 + 5 = 360 · 통계 9 · 스모크 · 카운터 · storygold 42 · 100 · 상대 57 · 패턴 125 · UI 152 같음, diff 0 줄 빈 출력. INFO: 실제 일정 5장 중 `sting_act`가 나는 장 0. 결정 6130~6150, 보고서 `docs/reports/A05-ambience-and-act-moments.md`.

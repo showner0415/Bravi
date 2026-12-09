@@ -70,8 +70,8 @@
 | `mus_duel` 결투 | 결투(`duel.tscn`, 연습의 결투 포함) | 반복 또는 없음 | 150초 이상 | M3 | 4.3절의 규칙. "없음"(환경음만)도 후보다 |
 | `sting_settle_full` · `_part` · `_none` | 정산(`settlement.tscn`)에 들어설 때 한 번 | 짧은 곡 | 3~6초 | M4 | 충족도 띠: 전액 기준(80) 이상 / 그 아래 / 보수 없음. 승패가 아니다(결정 6007). 뒤에는 무음이나 `mus_counter`의 조용한 꼴 |
 | `mus_closing` 폐점 | 폐점의 장부 쪽과 가게 쪽(`closing.tscn`) | 반복 | 90~150초 | M5 | 저녁, 하루가 끝난 피로와 만족 |
-| `sting_chapter` 장의 순간 | 폐점에서 메인 스토리의 장이 열리거나 끝날 때 | 짧은 곡 | 6~10초 | M6 | `mus_title`의 동기를 잇는 것이 좋다(같은 동기를 여러 곡에 잇는 법은 확인 필요) |
-| `sting_act` 막의 순간 | 막 표시(1막 → 2막 → 3막) | 짧은 곡 | 10~15초 | M6 | `sting_chapter`보다 길고 무겁게 |
+| `sting_chapter` 장의 순간 | 폐점에서 메인 스토리의 장이 열리거나 끝날 때 | 짧은 곡 | 6~10초 | M6 | `mus_title`의 동기를 잇는 것이 좋다(같은 동기를 여러 곡에 잇는 법은 확인 필요). 2막 · 3막의 첫 장이 열리는 날은 `sting_act`가 대신(6135) |
+| `sting_act` 막의 순간 | 폐점에서 2막 · 3막의 첫 장이 열릴 때(카드의 머리가 'm막 1장'이 되는 날, 6135). 막의 끝 · 1장에는 두지 않는다 | 짧은 곡 | 10~15초 | M6 | `sting_chapter`보다 길고 무겁게 |
 | (나중) 엔딩 | 늘 해냄 엔딩(380~420일) 등 | — | — | — | 6단계 콘텐츠가 그 장면을 만들 때. 이 문서는 자리만 둔다 |
 
 - 결과 패널(`result_panel.tscn`)에는 곡을 두지 않는다. 결투가 끝나면 `mus_duel`이 잦아들고 정산에서 띠의 짧은 곡이 선다(결정 6007).
@@ -152,7 +152,7 @@
 | H3 내 행동 · 상대 바람 | 누름 · 휘두름 둘 · 런지 · 상대 바람 · 걸음 · 막기를 올림 · 판 시작 | 작고 짧다. 손맛의 층이지 신호가 아니다 |
 | H4 말소리 | 웅얼거림(8절) | 결투 중에는 없다. 날 때 H6이 조금 숙인다 |
 | H5 UI · 가게 | 카운터 · 정산 · 폐점 · 가게 · UI의 열쇠 | 말소리와 겹치면 말소리가 위 |
-| H6 음악 | 4.2절의 큐 | 짧은 곡(정산 · 장 · 막)이 반복 곡 위. 짧은 곡이 날 때 반복 곡이 물러난다 |
+| H6 음악 | 4.2절의 큐 | 짧은 곡(정산 · 장 · 막)이 반복 곡 위. 짧은 곡이 날 때 반복 곡이 물러난다(물러남 — 정산 · 장 −10 dB, 막 −24 dB와 환경음 −6 dB, 9.7) |
 | H7 환경음 | 카운터 · 무대 셋 | 늘 가장 아래 |
 
 ### 7.2 세기 위계(파일의 봉우리 — 출발값)
@@ -280,7 +280,7 @@
 |---|---|---|
 | 효과음 | `assets/audio/sfx/` | `<열쇠>.wav` — 10.1절의 열쇠와 같은 글자 |
 | 음악 · 짧은 곡 | `assets/audio/music/` | `mus_<큐>.ogg` · `sting_<큐>.ogg`(4.2절) |
-| 환경음 | `assets/audio/ambience/` | `amb_<자리>.ogg` (`counter`, 무대는 `data/stages/`의 파일 이름 — `alley` · `court` · `piazza`) |
+| 환경음 | `assets/audio/ambience/` | `amb_<자리>.ogg` (`counter`, 무대는 `data/stages/`의 파일 이름 — `alley` · `court` · `piazza`. 무대는 `StageData.ambience`(비면 무대 파일 이름 — 6132)) |
 | 웅얼거림 | `assets/audio/voice/<묶음>/` | `<묶음>_01.wav` … |
 
 - 이름은 영어 소문자와 밑줄, 장면의 머리말(`duel_` · `counter_` · `settle_` · `closing_` · `shop_` · `ui_`)로 시작한다. 열쇠 · 큐 · 묶음 이름은 한 번 정하면 바꾸지 않는다(코드가 그 글자로 찾는다).
@@ -318,6 +318,8 @@
 
 - 숙임(결정 6044, 값은 임시 — 파일이 들어온 뒤 귀로): `Signal`의 소리가 실제로 나면 `Music` · `Ambience`가 −6 dB, `Voice`가 나면 `Music`만 −4 dB(들어감 0.01초 · 머묾 0.15초 · 돌아옴 0.4초). 압축기의 사이드체인이 아니라 `Music` · `Ambience`의 0번 효과 `Duck`(Amplify)을 코드의 봉투로 움직인다. 파일이 없어 소리가 안 나면 숙이지 않고, 멈춤 · 설정 · 도움말 화면에서는 숙이지 않는다.
 - 설정의 음량 칸 넷(결정 6046): 전체(`Master`) · 음악(`Music`, `Ambience`도 따름) · 효과음(`Sfx`) · 목소리(`Voice`). 0~100, 5 단위, 처음 값 100, 곡선은 진폭의 제곱(50 = −12 dB). 음소거는 `Master`. 옛 `audio.volume` 칸은 읽지 않고 지운다(6047).
+- 짧은 곡의 물러남(6133): 큐마다 [반복 곡, 환경음] — 정산 셋 · 장 [−10, 0], 막 [−24, −6]. 끝나면 둘 다 0. 값은 임시.
+- 짧은 곡의 재생기 둘(6134): 새 짧은 곡이나 장면 넘김이 울리던 짧은 곡을 0.5초에 잦아들게 한다.
 
 ## 10. 소리 목록 — 게임에서 뽑은 순간
 
@@ -418,6 +420,11 @@
 | 흥정을 거는 순간 | 하루(흥정) | 결과가 곧 나니 결과의 소리(39 · 40)만 |
 | 저장 | 하루(저장) | 조용히 한다 — 장부를 덮음(50)이 그 자리다 |
 | 버튼에 올림(hover) | 화면들 | 그림의 재질(종이 띠)이 소리를 내지 않는다 |
+| 장을 다시 청함 | 이야기(다시 청함) | 글이 알린다. 실패의 연기나 작은 소식에 곡을 붙이면 장의 곡이 가벼워진다(6135) |
+| 첫머리의 글 | 이야기(첫머리) | 글이 알린다. 실패의 연기나 작은 소식에 곡을 붙이면 장의 곡이 가벼워진다(6135) |
+| 연계의 매듭 | 이야기(연계) | 글이 알린다. 실패의 연기나 작은 소식에 곡을 붙이면 장의 곡이 가벼워진다(6135) |
+| 도시 소식 | 이야기(소식) | 글이 알린다. 실패의 연기나 작은 소식에 곡을 붙이면 장의 곡이 가벼워진다(6135) |
+| 막의 끝 | 이야기(막) | 다음 막이 열리는 날에 막의 곡이 난다. 둘로 나누면 무거운 곡이 짧은 사이에 두 번(6135) |
 
 ### 10.3 열쇠마다의 설명문
 
@@ -660,10 +667,14 @@
 
 **M6 장 · 막의 순간**(`sting_chapter` · `sting_act`)
 
-| 후보 | 시험하는 것 | 설명문(장 — 막은 길이를 12~15초로, "the end of an act, heavier and slower"를 더한다) |
-|---|---|---|
-| A | 비올이 묻고 류트가 답함 | `Short instrumental motif, about 8 seconds. A tenor viol plays a slow four-note phrase in D minor, and a lute answers with the same four notes. Solemn and quiet, like opening an old book. No percussion.` |
-| B | 류트 홀로, 긴 여운 | `Short instrumental motif, about 8 seconds. A solo lute plays a slow, grave phrase in D minor ending on a long ringing low D. No other instruments.` |
+| 후보 | 큐 | 시험하는 것 | 설명문 |
+|---|---|---|---|
+| A | `sting_chapter` | 비올이 묻고 류트가 답함 | `Short instrumental motif, about 8 seconds. A tenor viol plays a slow four-note phrase in D minor, and a lute answers with the same four notes. Solemn and quiet, like opening an old book. No percussion.` |
+| B | `sting_chapter` | 류트 홀로, 긴 여운 | `Short instrumental motif, about 8 seconds. A solo lute plays a slow, grave phrase in D minor ending on a long ringing low D. No other instruments.` |
+| A | `sting_act` | 같은 물음과 답을 낮은 비올이 받쳐 길게 | `Short instrumental motif, about 13 seconds, a turning point between two acts of a long story, heavier and slower. A tenor viol plays a slow four-note phrase in D minor, a bass viol enters beneath it with a long low note, and a lute answers with the same four notes, ending on a long ringing low D. Solemn and quiet, like closing one old book and opening the next. No percussion.` |
+| B | `sting_act` | 류트 홀로, 같은 구절을 한 옥타브 아래로 되풀이 | `Short instrumental motif, about 13 seconds, a turning point between two acts of a long story, heavier and slower. A solo lute plays a slow, grave phrase in D minor, then repeats it an octave lower and lets a low D ring for a long time. No other instruments.` |
+
+장과 막은 같은 후보 글자로 짝지어 고른다(장 A면 막 A) — 막이 장의 동기를 낮고 길게 되풀이해 들려야 둘이 한 이야기의 소리로 묶인다. 막의 곡은 새 막의 첫 장이 열리는 폐점에서 난다(6135).
 
 M1의 동기를 잇고 싶으면 M1을 고른 뒤 설명문에 그 가락을 말로 적어 다시 만든다(도구가 오디오로 동기를 받는지는 확인 필요 — 받더라도 넣는 것은 우리 곡뿐, 3절).
 
@@ -702,14 +713,18 @@ M1의 동기를 잇고 싶으면 M1을 고른 뒤 설명문에 그 가락을 말
 
 ### 11.6 환경음 축 A1
 
-| 자리 | 설명문(+ 효과음 꼬리, `no voices.`는 `no clear speech.`로 바꾼다) |
-|---|---|
-| `amb_counter` | `Quiet interior ambience of a small wooden shop in an old stone city: faint street murmur through a closed door, an occasional distant cart wheel on cobblestones, a soft creak of wood. No music, no animals. About 60 seconds, seamless loop.` |
-| `amb_alley` 뒷골목 | `Back-alley ambience in an old stone city at dusk: soft wind between walls, a slow water drip, very distant muffled voices. No crowd, no music, no animals. About 60 seconds, seamless loop.` |
-| `amb_court` 안뜰 | `Enclosed stone courtyard at dusk: gentle wind in a single tree, a well chain creaking once, a far-off bell. No crowd, no music, no animals. About 60 seconds, seamless loop.` |
-| `amb_piazza` 광장 | `An empty town square in the evening: open wind, a distant church bell tolling once, faint footsteps far away. No crowd, no cheering, no music, no animals. About 60 seconds, seamless loop.` |
+머리 줄은 "설명문(+ 효과음 꼬리, `no voices.`는 `no clear speech.`로 바꾼다)".
 
-후보는 자리마다 하나(첫 판). 시험: 반복 이음이 들리는가, 구경꾼 · 환호로 들리는 것이 없는가(결정 190), 상대의 신호를 가리지 않는가. 무대의 때(낮 · 저녁 · 밤)는 `data/stages/`의 무대 그림을 따른다 — 다르면 설명문의 때를 고친다.
+| 자리 | A 낱소리 있음 | B 고요한 꼴 |
+|---|---|---|
+| `amb_counter` | `Quiet interior ambience of a small wooden shop in an old stone city: faint street murmur through a closed door, an occasional distant cart wheel on cobblestones, a soft creak of wood. No music, no animals. About 60 seconds, seamless loop.` | `Near-silent interior room tone of a small wooden shop: a very soft, steady hush, now and then a single faint creak of a floorboard or a shelf. No street sounds, no music, no animals. About 60 seconds, seamless loop.` |
+| `amb_alley` 뒷골목 | `Back-alley ambience in an old stone city at dusk: soft wind between plastered walls, an iron shop sign creaking softly on its bracket now and then, a slow water drip, very distant muffled voices. No crowd, no music, no animals. About 60 seconds, seamless loop.` | `Very quiet narrow alley at dusk: a low, steady breeze between close walls, and once or twice a faint creak of a hanging iron sign. No voices, no crowd, no music, no animals. About 60 seconds, seamless loop.` |
+| `amb_court` 안뜰 | `Enclosed stone courtyard at dusk: gentle wind in a single big tree, a well chain creaking once, a far-off bell. No crowd, no music, no animals. About 60 seconds, seamless loop.` | `Very quiet enclosed stone courtyard at dusk: leaves rustling faintly in a single tree, a soft steady breeze. No bells, no voices, no music, no animals. About 60 seconds, seamless loop.` |
+| `amb_piazza` 광장 | `An empty town square after sunset: open wind, a stone fountain trickling softly nearby, a distant church bell tolling once, faint footsteps far away. No crowd, no cheering, no music, no animals. About 60 seconds, seamless loop.` | `A quiet town square after sunset: only a stone fountain trickling steadily and a soft open breeze. No bells, no footsteps, no voices, no music, no animals. About 60 seconds, seamless loop.` |
+
+- 후보는 자리마다 둘: A는 그림에 보이는 물건의 낱소리를 하나씩 품고(뒷골목 쇠 간판 · 안뜰 우물과 나무 · 광장 분수 — 무대 그림 프롬프트의 5행, 세 무대 모두 해 질 녘), B는 낱소리를 거의 뺀 고요한 꼴이다(6136). `amb_court` B는 두레박(나무 부딪는 소리)을 뺀 잎 소리 · 바람뿐이다 — 어떤 E3에도 남는 안전판(계획 A05 검토 design 비차단 1).
+- 시험: ① 반복 이음이 들리는가. ② 구경꾼 · 환호로 들리는 것이 없는가(결정 190). ③ 상대의 신호를 가리지 않는가. ④ **결투의 낱소리(종 · 사슬 · 두레박 · 간판)가 E3로 고른 신호의 음색과 닮지 않았는가 — 닮으면 그 후보는 떨어진다**(결투 중 낱소리를 예비 동작의 소리로 잘못 들으면 원칙 4가 깨진다). 그래서 A1은 E3 · M3를 고른 뒤 그 위에서 듣는다 — M3-A(음악 없음)를 고르면 환경음이 결투의 유일한 바탕이다. ⑤ 낱소리는 60초에 한두 번, 반복 점 근처에 없는가.
+- 무대의 때가 그림과 다르면 설명문의 때를 고친다. 새 무대는 `amb_<무대 파일 이름>`(9.5), 제 파일 전에는 `StageData.ambience`로 빌린다(6132).
 
 ## 12. 고르는 절차
 
@@ -731,7 +746,7 @@ M1의 동기를 잇고 싶으면 M1을 고른 뒤 설명문에 그 가락을 말
 - **A02 고를 판**: 1차 축(★) 일곱(E1에 `duel_spike`, E3에 `duel_tell_shove`까지) → 2절 표 → 2차 축과 10.1의 나머지 열쇠 → 넣기.
 - **A03 거는 코드**(A02와 나란히): 코어 사건 · 화면의 순간 → 10.1의 열쇠, 9.7절의 버스와 숙임, 설정 화면의 음량 칸을 새 버스에 잇는 법, 음악 · 환경음 재생기(장면 넘김의 교차 페이드, 4.2절의 큐), 9.6절 3의 변주, 파일이 없으면 조용함(9.6절 4), `duel_disarm` B를 고르면 칼이 떨어지는 때, `duel_opp_swing`이 타격 상태에 들어서는 순간에 나는지(9.6절 2). 그리고 게임에 남은 옛 소리 체계를 걷어 내는 차례. → 계획 A03에서 섬(결정 6040~6061).
 - **A04 웅얼거림**(A03 · A06 뒤 — Voice 버스 · 숙임 · 재생 길과 글자 사건에 기댄다): 목소리 데이터(묶음 · 높이 · 빠르기)와 인물에 다는 칸, 높이를 `pitch_scale`로 걸 때의 길이(8.2절), 이름에서 고른 기본 목소리, A06의 글자 사건(`TextFlow`의 신호 넷 · 그룹 `text_flow` — 6073)에 음절을 거는 법(8.3절), 카운터 · 흥정 · 정산에 연결(8절). → 계획 A04에서 섬(결정 6100~).
-- **A05 환경음 · 장 · 막의 순간**: 무대 셋과 카운터의 환경음(11.6절), 장 · 막의 짧은 곡(M6).
+- **A05 환경음 · 장 · 막의 순간**: 무대 셋과 카운터의 환경음(11.6절), 장 · 막의 짧은 곡(M6). → 계획 A05에서 섬(결정 6130~).
 - **A06 글의 흘림**(소리 없이 선다 — A02 · A03과 나란히, A04 앞): 인물이 하는 말의 흐름 · 건너뛰기 · 다시 보는 글 · 속도 설정과 새 글자의 사건(8.4절) → 계획 A06에서 섬(결정 6070~).
 - 이 문서의 "확인 필요": ElevenLabs의 출력 형식(WAV) · 상업 이용 조건 · Sound Effects의 길이 범위와 반복 · Eleven Music의 길이 범위 · 템포와 조성을 지키는지 · 오디오로 동기를 받는지 · 뜻 없는 글을 읽히는 일, 카운터 방의 바닥이 그림에 보이는지. 확인하면 9절 · 6절과 이 줄을 고친다.
 
