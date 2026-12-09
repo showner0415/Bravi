@@ -4174,3 +4174,22 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 6061. (실행) `data/attacks/` 폴더는 없다(공격은 상대 파일의 하위 자원) — T6046 ④는 없으면 건너뛴다.
 - 6062. (실행) 화면 코드는 맨 이름 `Sound` 대신 `SoundKeys`의 정적 감싸개(`player` · `play` · `play_after` · `sting` · `enter_scene`)를 부른다 — `--script`로 도는 걷기에는 자동 로드가 없어 컴파일이 깨졌다.
 - 6063. (실행) `Sound.play`에 `duck := true` 인자(설정의 미리 듣기는 숙이지 않음), 칸이 울리는지는 내부 표시(`slot_open`), 늦춤 · 숙임의 시계는 `_process`의 delta. 음량 칸 글자 24(T75 아홉 단계). T6049는 계획의 커밋 표에 빠져 C5 앞에 더했다.
+
+## 계획 A06 — 글의 흘림: 인물의 말이 한 자씩 · 클릭 한 번에 끝까지 · 다시 보는 글은 즉시 · 속도 설정 · 새 글자의 사건 (2026-12-09)
+
+계획 `docs/plans/A06-text-flow.md` v2(검토 2회 — 1회차 design APPROVE · tech REVISE T1 → 2회차 tech APPROVE). 가지 `sound-A06`(A03 위 — 공용에는 A03과 함께). 원문은 계획의 "설계 결정" · "실행 중 결정".
+
+- 6070. **속도 설정을 둔다 — 설정 화면 탭의 "글 흐름" 줄, 칸 넷**: 느리게 30 · 보통 40(처음 값) · 빠르게 80자/초 · 즉시. 쉼도 속도에 비례. 저장 `text.speed`(읽은 파일에 있었거나 바꿨을 때만 적음, `version` 그대로, 옛 파일은 보통).
+- 6071. **다시 보는 글은 같은 하루(같은 `DayState`의 같은 날) · 같은 인물 · 같은 글만 기억** — 정적 사전 하나, 저장 파일에 닿지 않음, 날을 넘겨서는 다시 흐른다.
+- 6072. **공용 노드 `TextFlow`(`scripts/ui/text_flow.gd`)를 `Label`의 자식으로 붙인다** — 흐를 때만 `VC_CHARS_AFTER_SHAPING` · `visible_characters`, 시간표는 순수 함수 `plan`, 쉼은 문장부호 덩이의 가장 큰 것 한 번, 한 프레임 0.05초까지. 차례(`after`)는 앞 흐름이 살아서 흐르는 중일 때만 기다리고 매 프레임 상태를 본다(T1 — 신호를 기다리면 짝 손님 편 바꿈에서 0자로 멈춘다). 첫머리 판이 서면 붙들고 `dismissed`에 `resume`.
+- 6073. **새 글자의 사건 — 신호 넷**(`flow_started` · `char_shown(speaker, index, ch, voiced, resumed, cadence)` · `flow_finished(speaker, skipped)` · `shown_at_once`), 그룹 `text_flow`. A06은 내기만 하고 A04가 받는다. 다시 보는 글은 신호 0.
+- 6074. **좌클릭 · Enter/Space · Esc 누름이 그 화면의 흐름을 모두 끝내고, 입력은 삼키지 않는다** — 버튼의 일이 그대로 일어난다. 도착 누름 400 ms(`attach` · `resume` 때부터)는 거른다. 키 바꾸기 탭에 새 동작 없음.
+- 6075. **흘리지 않는 글은 "붙이는 곳의 목록"으로 지킨다** — `counter.gd`(사연 · 돌려보낸 말 · 흥정 대답) · `settlement.gd`(반응) · `closing.gd`(돌려보낸 말)뿐, `scripts/duel/` 0(T6075 두 겹). 돌려보낸 말은 앞머리를 바로 보이고 말만 흐른다.
+- 6076. **테스트 · 찍기 · 스모크는 즉시** — `detach_for_run()`이 `text_speed = &"instant"`. 즉시면 `Label`을 건드리지 않아 기록 · PNG · 스모크가 바탕과 같다.
+- 6077. **흐름은 데이터 · 판정 · 난수 · 저장에 닿지 않는다** — `day_state.gd` 등 diff 0, 골든 그대로.
+- 6085. (실행) 테스트 파일 이름 `tests/text_reveal_tests.gd`(`text_flow_tests`는 `flow_tests`와 contains로 겹쳐 check.ps1 표 검사가 막음).
+- 6086. (실행) `attach`의 끝 인자 `flow_cps`(테스트용), `after`는 `Variant`(풀려난 노드). `CPS_BY_SPEED`는 `Settings.TEXT_CPS`를 가리킨다(6087).
+- 6088. (실행) 쉼 덩이에 줄바꿈도 든다 — `"양반.\n\n부탁"`은 0.35 한 번.
+- 6089. (실행) 신호는 붙은 뒤 첫 `_process`에서 처음 난다. 붙든 · 기다리던 흐름을 클릭으로 끝내면 `flow_started` 없이 `flow_finished`만 — A04가 안다.
+- 6090. (실행) T6076 실측: 보통 최장 8.97초(spar 250자), 느리게 11.96초 — `PAUSE_SCALE` 1.0 그대로. 장의 끼운 사연 정보 줄은 뺌(BACKLOG A06-1).
+- 6091. (실행) T6075 소스 검사는 주석 줄을 뺀다, (나)는 비공개 `_after`를 본다, 메인이 [판] 단언을 고침(붙든 흐름은 `is_flowing()` 거짓). 6092 · 6093: 설정 눌림 갱신은 `_refresh_text_speed`, T6074 오류 줄 · T6072 (나)의 GUI 닿음은 단언하지 않음.

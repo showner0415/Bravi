@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 사운드 갈래 A — A03(거는 코드) 끝, 다음은 A06이던 문단(2026-12-09 → A06 끝으로 바뀜)
+
+**A03을 끝냈다(가지 `sound-A03`, 작업 트리 `C:\godot\bravi-sound`, A01 끝 `f1125ea` 위 — 공용에는 합치지 않았다: 사용자 Q1 답 (나), A02의 1차 축 파일이 들어온 뒤 함께).** 계획 `docs/plans/A03-sound-hookup.md` v2(검토 2회), 결정 6040~6063, 보고서 `docs/reports/A03-sound-hookup.md`. 자동 로드 `Sound` · `SoundKeys`(열쇠 56) · 설정 음량 칸 넷 · 결투 `DuelSounds`(판정 0줄) · 결투 밖 화면 · 버튼, 옛 합성 체계와 `assets/audio/elevenlabs/` 33을 걷음, 새 테스트 T6041~T6049. 믿는 바탕: C5 커밋의 트리(`check.ps1 -Full` OK — 빠른 340 + 통계 9 · UI 152). 소리 파일 0개라 이 가지의 게임은 조용하다. **다음은 A06 글의 흘림**(새 가지는 `sound-A03` 끝에서). **A02는 사용자가 후보를 `C:\godot\bravi-sound-samples\<축>\`에 만들면 곧바로**. A04 웅얼거림은 A06 뒤, A05는 그다음. 사용자에게 남은 것: A02 후보 · Q5(WAV · 상업 이용 · 길이 · 반복) · 파일이 들어온 뒤 귀로 고칠 임시 값(보고서 4번). 합칠 때 겹치는 공용 파일: A01의 것(`CLAUDE.md` 7 · 9장, DECISIONS · PROGRESS 끝, BACKLOG, `art-and-folders.md`) + A03 계획 "다른 갈래에 알릴 파일" 절(`duel_scene.gd` · `counter.gd` · `closing.gd` · `settlement.gd` · `project.godot` · `run_tests.gd` · `impact.psd1` 등).
+
 **(사운드 갈래 A, 2026-12-09) A01을 끝냈다(가지 `sound-A01`, 작업 트리 `C:\godot\bravi-sound`, 바탕 `694a9e1` — 아직 공용에 합치지 않았다). 기준은 `docs/style/SOUND_BIBLE.md`, 소리는 처음부터 새로 짠다(결정 6001).** 계획 `docs/plans/A01-sound-bible.md` v3, 결정 6000~6016, 보고서 `docs/reports/A01-sound-bible.md`. 다음은 A02 · A03 · A06(나란히), A04는 A03 · A06 뒤. 사용자에게 남은 것: Q5.
 
 **086b(우고의 그림)가 끝났다(2026-12-08, 가지 `story-086b` → `stage6-content`에 빨리 감기). 계획 `docs/plans/086b-ugo-art.md` v2.1, 커밋 C1 `730dabd` · C2 `1565eb5` · C3(문서), 보고서 `docs/reports/086b-ugo-art.md`, 결정 2471~2489 · 실행 줄. 생성 몫 5/5(F1b · P1b 칠 옮김 · A1a Try 2), 사용자 답 ⑭ⓔ "받음". V4 = 메인의 `tests/check.ps1 -Turn story-086b -Full -Budget 450`(PARTIAL 둘 → OK, 트리 505ae91): 테스트 340(빠른 331 + 통계 9) · 스모크 · 카운터 23 · storygold 42 · 100 · 상대 찍기 57 · 패턴 125 · UI 152 모두 바탕과 같음 — **이 트리가 다음 계획의 믿는 바탕**. 판 S-S 덧(S-S-8~)과 BACKLOG 086b-n은 막지 않는다. **다음은 086c(BACKLOG 086-1 — 연습의 막는 법 · 도움말에 밀치기 줄, 087이 우고를 일정에 세우기 전의 덧계획, 메인이 대신 고름) → 087(연계 ⑪ 순례자와 성유물 · ⑫ 역병 뒤의 의사 — 번호가 바뀌니 `/clear`).** 086c는 같은 번호의 덧계획이라 이 세션에서 잇는다(컨텍스트 200k 이상이면 끊는다). 086b C2 문단은 `docs/HANDOFF_HISTORY.md` "1. 지난 문단" 머리.**

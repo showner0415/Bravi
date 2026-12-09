@@ -191,4 +191,12 @@ A03과 함께 공용에 합칠 때 이 표를 HANDOFF의 스토리 · 규칙 갈
 
 ## 실행 중 결정 (6085~)
 
-- (실행 중에 더한다.)
+- 6085. 테스트 파일 이름은 `tests/text_reveal_tests.gd` — `text_flow_tests`는 기존 `flow_tests`와 러너의 contains 맞춤으로 겹쳐 check.ps1 표 검사(check 2)가 막았다.
+- 6086. `attach`의 끝 인자 `flow_cps := -1.0`(음수면 Settings, 0 이상이면 그 자수 — 테스트용, 화면 코드는 넘기지 않음). `after`는 `Variant`(풀려난 노드를 `TextFlow` 타입 인자로 넘기면 엔진이 인자 검사에서 막아 ⓔ를 시험할 수 없다).
+- 6087. `CPS_BY_SPEED`는 `Settings.TEXT_CPS`를 가리킨다(값은 한 곳). `text_flow.gd`가 `settings.gd`를 `preload`한다.
+- 6088. 쉼 덩이에 줄바꿈도 든다: `"양반.\n\n부탁"`은 0.2 + 0.35가 아니라 덩이의 가장 큰 쉼 0.35 한 번.
+- 6089. 신호는 붙은 뒤 첫 `_process`에서 처음 난다(`call_deferred` 없음, `shown_at_once`도). 붙든 · 기다리던 흐름을 클릭으로 끝내면 `flow_started` 없이 `flow_finished`만 난다 — A04는 이 짝이 어긋날 수 있음을 안다.
+- 6090. T6076 실측(2026-12-09): 40자/초 최장 spar 250자 8.97초 · washer_ledger 280자 8.88초 · boar_drive 265자 8.87초, 느리게 최장 11.96초, 그 밖 한마디 최장 2.11초 — `PAUSE_SCALE` 1.0 그대로. 장의 끼운 사연(`StoryText.compose_dialogue`) 정보 줄은 일정 조립이 필요해 넣지 않았다(BACKLOG A06-1).
+- 6091. T6075: (가) 소스 검사는 주석 줄을 뺀다(`text_flow.gd` 머리 주석에 "SoundKeys"가 든다), (나)는 흐름의 비공개 `_after`를 본다. 메인이 [판] 단언 한 줄을 고침(붙든 흐름은 `is_flowing()` 거짓 — 6072 v2 · 붙들기 줄과 맞춤).
+- 6092. 설정 화면의 눌림 갱신은 `_refresh_display`가 아니라 `_refresh_text_speed`(`_refresh_display`는 `DisplayNow`가 없으면 일찍 돌아간다). T6074 ③의 "오류 줄 0"은 단언하지 않는다(`push_error`를 가로챌 길이 없다).
+- 6093. T6072 (나)(`push_input`이 버튼에 닿는가)는 닿지 않으면 조용히 건너뛰는 꼴 — 헤드리스에서 닿았는지는 기록하지 않았다. (가) 소스 검사가 지킨다.
