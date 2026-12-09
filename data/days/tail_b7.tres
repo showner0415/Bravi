@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_head.tres" id="3_bet_head"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_pre_exam.tres" id="98_fbu_pre_exam"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_exam.tres" id="99_usurer_exam"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only.tres" id="5_legs_only"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s1_kept.tres" id="s1k_legs"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s1_failed.tres" id="s1f_legs"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="6_milliner_hold_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask.tres" id="11_clara_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_kept.tres" id="12_clara_mask_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_failed.tres" id="13_clara_mask_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s1_late.tres" id="102_match_late"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s1_kept.tres" id="9_throw_match_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s1_failed.tres" id="10_throw_match_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron.tres" id="8_draper_apron"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_kept.tres" id="90_apron_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_failed.tres" id="91_apron_failed"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_bet_head"), ExtResource("98_fbu_pre_exam"), ExtResource("99_usurer_exam"), ExtResource("5_legs_only"), ExtResource("s1k_legs"), ExtResource("s1f_legs"), ExtResource("6_milliner_hold_pre_mask"), ExtResource("11_clara_mask"), ExtResource("12_clara_mask_s1_kept"), ExtResource("13_clara_mask_s1_failed"), ExtResource("102_match_late"), ExtResource("9_throw_match_s1_kept"), ExtResource("10_throw_match_s1_failed"), ExtResource("8_draper_apron"), ExtResource("90_apron_kept"), ExtResource("91_apron_failed")])
+base_guests = 5

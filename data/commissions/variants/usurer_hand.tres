@@ -32,3 +32,4 @@ success_line = "손등을 싸매고 장부를 펴더군. 세는 다음 장날에
 decline_line = "내 돈이 싫다? 후회나 마시오."
 fail_line = "손이 멀쩡하더군. 장부 대신 칼을 또 들겠지. 한 푼도 없소."
 partial_line = "손에 긋긴 했는데 딴 데도 베었다지. 얼굴 장사에 흠이 갔소. 제하겠소."
+excluded_flags = PackedStringArray("knot.dojo")

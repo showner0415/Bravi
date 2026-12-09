@@ -172,6 +172,9 @@ func _ready() -> void:
 		["select-marzia", _select_marzia],
 		# 계획 086 C4: 열넷째 상대 우고의 연습 화면.
 		["select-ugo", _select_ugo],
+		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
+		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -446,6 +449,12 @@ func _settings_display() -> String:
 	_settings()
 	(_node.find_child("TabDisplay", true, false) as Button).pressed.emit()
 	return "설정 화면의 화면 탭(처음 값, 본보기 모니터의 크기 셋)"
+
+
+func _settings_reading() -> String:
+	_settings()
+	(_node.find_child("TabReading", true, false) as Button).pressed.emit()
+	return "설정 화면의 읽기 탭(러너 값이라 '한 번에 다 본다'가 눌림)"
 
 
 ## 막기를 좌클릭으로: 공격이 비고 알림·"없음"·경고가 함께 뜬 가장 긴 꼴. 화면의 _input에 직접 누름을 넣는다(버튼 밖의 자리).
@@ -828,6 +837,64 @@ func _counter_day() -> DayState:
 	var day := _new_day(commissions)
 	_screen(Session.COUNTER_PATH, day)
 	return day
+
+
+## 쪽으로 듣는 카운터(결정 6011). 찍기 셋은 끝까지 넘기지 않아 들음 표시를 남기지 않는다(결정 6014).
+func _screen_paged(day: DayState) -> void:
+	_node = (load(Session.COUNTER_PATH) as PackedScene).instantiate()
+	_node.set_meta("wear_screen", true)
+	_node.set("day", day)
+	_node.set("page_mode", DialoguePages.Mode.PAGED)
+	add_child(_node)
+
+
+## data/commissions 트리의 의뢰 경로(정렬) 가운데 쪽 수가 want인 첫 것, want가 0이면 사연이 가장 긴(같으면 앞) 것.
+func _pages_path(want: int) -> String:
+	var paths: Array[String] = []
+	var stack: Array[String] = ["res://data/commissions"]
+	while not stack.is_empty():
+		var dir_path: String = stack.pop_back()
+		for file_name in DirAccess.get_files_at(dir_path):
+			if file_name.ends_with(".tres"):
+				paths.append(dir_path.path_join(file_name))
+		for sub in DirAccess.get_directories_at(dir_path):
+			stack.append(dir_path.path_join(sub))
+	paths.sort()
+	var best := ""
+	var best_len := -1
+	for path in paths:
+		var commission := load(path) as Commission
+		if commission == null:
+			continue
+		if want > 0 and DialoguePages.page_ends(commission.dialogue).size() == want:
+			return path
+		if want == 0 and commission.dialogue.length() > best_len:
+			best_len = commission.dialogue.length()
+			best = path
+	return best
+
+
+func _paged_day(path: String) -> DayState:
+	var commissions: Array[Commission] = [load(path), load(USURER_PATH), load(POOR_PATH)]
+	return _new_day(commissions)
+
+
+func _counter_pages_first() -> String:
+	_screen_paged(_paged_day(_pages_path(3)))
+	return "카운터: 쪽이 셋인 사연의 1/3(대답 버튼 · 다 듣는다 · 쪽 표시)"
+
+
+func _counter_pages_mid() -> String:
+	_screen_paged(_paged_day(_pages_path(3)))
+	_node.call("next_page")
+	return "카운터: 같은 사연의 2/3"
+
+
+func _counter_pages_longest() -> String:
+	_screen_paged(_paged_day(_pages_path(0)))
+	for _step in int(_node.call("page_count")) - 2:
+		_node.call("next_page")
+	return "카운터: 가장 긴 사연의 마지막 앞 쪽(글이 대답 버튼에 닿지 않는가)"
 
 
 ## 대련(계획 043): 카운터에 선 사범의 말풍선 · 조건 글 · "상대:" 줄이 안에 다 서는지.

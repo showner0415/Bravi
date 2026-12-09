@@ -26,6 +26,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T118", "name": "연습 화면의 넘침: 상대 12명·의뢰 30개·긴 글에서도 1280x720 안", "fn": t118_overflow},
 		{"id": "T119", "name": "연습 화면의 키보드: 처음 포커스·포커스가 사라지지 않는 길·포커스 테두리·Esc", "fn": t119_keyboard_focus},
 		{"id": "T172", "name": "연습 카드의 자세 칸: posture_note의 글 · 바뀜, 화면의 글 · 색 · 툴팁, 스물여덟 의뢰의 머리 줄 폭, 카드 높이", "fn": t172_posture_note},
+		{"id": "T511", "name": "연습 목록의 시험 의뢰: 맨 앞 · 머리말 · 카드의 덧조건 줄 · use_sources는 안 읽음 · 뒤쪽은 진짜 의뢰 차례째", "fn": t511_trial_rows},
 	]
 
 
@@ -286,7 +287,8 @@ func _t117(errs: Array[String]) -> void:
 		var row := _find(real, "OpponentPick%d" % i) as Button
 		if row == null or not row.button_pressed or not row.text.begins_with(real_trials[i].display_name):
 			errs.append("[가] OpponentPick%d가 %s의 눌린 줄이 아니다" % [i, real_trials[i].display_name])
-	for i in real_all.size():
+	var real_practice: Array[Commission] = SelectScript.practice_commissions()
+	for i in real_practice.size():
 		real.call("pick_commission", i)
 		var row := _find(real, "CommissionPick%d" % i) as Button
 		if row == null or not row.button_pressed:
@@ -431,8 +433,8 @@ func _t117(errs: Array[String]) -> void:
 	# (바) 실제 데이터는 잘리지 않는다.
 	var shown := _open_real()
 	var story_color: Color = shown.get_theme_color(&"font_color", &"Label")
-	for i in real_all.size():
-		var commission := real_all[i]
+	for i in real_practice.size():
+		var commission := real_practice[i]
 		if SelectScript.story_lines(commission) > SelectScript.STORY_LINES:
 			errs.append("[바] %s의 사연이 %d줄 (한도 %d)" % [commission.client_name, SelectScript.story_lines(commission), SelectScript.STORY_LINES])
 		if SelectScript.condition_lines(commission) > SelectScript.COND_LINES:
@@ -700,6 +702,52 @@ func _t119(errs: Array[String]) -> void:
 		if not is_instance_valid(pick) or tier_screen.get_viewport().gui_get_focus_owner() != pick or _find(tier_screen, "StyleTierPick") != pick:
 			errs.append("단을 고른 뒤 같은 StyleTierPick 노드가 포커스를 갖고 있지 않다 (%s)" % _owner_name(tier_screen))
 	_close(tier_screen)
+
+
+# ================================================================ T511 연습 목록의 시험 의뢰(계획 R08a, 결정 5006)
+
+func t511_trial_rows() -> String:
+	var errs: Array[String] = []
+	_reset()
+	var trials: Array[Commission] = CommissionLibrary.load_tree(SelectScript.TRIAL_COMMISSION_DIR)
+	var real: Array[Commission] = CommissionLibrary.load_tree(COMMISSION_DIR)
+	var practice: Array[Commission] = SelectScript.practice_commissions()
+	if trials.is_empty():
+		errs.append("시험 의뢰가 없다")
+	# ④ 뒤쪽은 진짜 의뢰와 차례째 같다.
+	if practice.size() != trials.size() + real.size():
+		errs.append("practice_commissions 수 %d (기대 %d)" % [practice.size(), trials.size() + real.size()])
+	else:
+		for i in real.size():
+			if practice[trials.size() + i] != real[i]:
+				errs.append("④ 뒤쪽 %d번째가 진짜 의뢰의 차례와 다르다" % i)
+				break
+	var screen := _open_real()
+	for i in trials.size():
+		# 고른 뒤에 찾는다 — pick_commission이 쪽을 넘겨 2쪽의 시험 줄도 찾게 한다(결정 5033).
+		screen.call("pick_commission", i)
+		var row := _find(screen, "CommissionPick%d" % i) as Button
+		if row == null or not row.text.begins_with(SelectScript.TRIAL_MARK):
+			errs.append("① CommissionPick%d가 시험 머리말로 시작하지 않는다" % i)
+		# ② 시험 줄을 고르면 카드의 조건 글에 덧조건 줄이 있다.
+		var cond := _text_of(screen, "CommissionCondition")
+		for modifier in trials[i].modifiers:
+			if modifier != null and cond.find(modifier.describe()) < 0:
+				errs.append("② 카드의 조건 글에 덧조건 줄이 없다: %s" % trials[i].client_name)
+	var after := _find(screen, "CommissionPick%d" % trials.size()) as Button
+	if after != null and after.text.begins_with(SelectScript.TRIAL_MARK):
+		errs.append("① 시험 줄 뒤의 줄이 시험 머리말로 시작한다")
+	_close(screen)
+	# ③ use_sources 화면은 시험 폴더를 읽지 않는다.
+	var sourced := _open(_trio(), [], _comm_trio())
+	if _rows(sourced, "CommissionPick*").size() != _comm_trio().size():
+		errs.append("③ use_sources 화면의 줄 수가 commission_source와 다르다")
+	for row in _rows(sourced, "CommissionPick*"):
+		if (row as Button).text.begins_with(SelectScript.TRIAL_MARK):
+			errs.append("③ use_sources 화면에 시험 줄이 있다")
+			break
+	_close(sourced)
+	return _finish(errs)
 
 
 # ================================================================ T172 연습 카드의 자세 칸(계획 056, 결정 887)

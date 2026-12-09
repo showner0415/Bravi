@@ -10,16 +10,17 @@ const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
 ## T408의 표: 연계마다 판의 날(번호 차례). 연계 계획마다 줄을 더한다(계획 076 결정 2074 · 2075).
-const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52], "lace": [36, 42, 50, 56], "town_gown": [38, 43, 49, 54], "masterpiece": [46, 51, 58], "wedding": [55, 61, 66]}
+const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52], "lace": [36, 42, 50, 56], "town_gown": [38, 43, 49, 54], "masterpiece": [46, 51, 58], "wedding": [55, 61, 66], "relic": [62, 67, 73, 78], "physician": [64, 69, 74]}
 ## T429의 알려진 어김(결정 2285): 날 파일 이름 → 까닭 한 줄. 앞 셋의 어김은 데이터를 고치지 않고 INFO로 돌린다.
 const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shove 상대 07 굴리엘모"}
 ## T428 ③의 표(결정 2267): 연계 → 끝 판의 success_flags 값. 표에 없는 연계는 모든 판이 빔.
-const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept"}
+const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
-const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63}
+const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72}
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
-const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"}}
+const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
+	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"}}  # 결정 2299 · 2576
 const ONE_OFF_FROM := 15
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
@@ -457,8 +458,21 @@ func _combo_key(c: Commission) -> String:
 		var script_path: String = condition.get_script().resource_path
 		if condition is TargetPartCondition:
 			script_path += ":%d" % (condition as TargetPartCondition).target_part
+		elif condition is SequenceCondition and not (condition as SequenceCondition).steps.is_empty():
+			script_path += ":%d" % (condition as SequenceCondition).steps[0].part
+		elif condition is ProvokeCondition and (condition as ProvokeCondition).finish_part >= 0:
+			script_path += ":%d" % (condition as ProvokeCondition).finish_part
 		parts.append(script_path.get_file())
 	parts.sort()
+	var mods: Array[String] = []
+	for modifier in c.modifiers:
+		var mod_path: String = modifier.get_script().resource_path.get_file()
+		if modifier.get("kind") != null:
+			mod_path += ":%d" % int(modifier.get("kind"))
+		mods.append(mod_path)
+	mods.sort()
+	if not mods.is_empty():
+		parts.append("+" + "+".join(mods))
 	return "%s | %s" % [",".join(parts), c.opponent.resource_path.get_file() if c.opponent != null else "(없음)"]
 
 
@@ -474,9 +488,17 @@ func _unit_id(c: Commission) -> String:
 	return "mark:" + ",".join(marks)
 
 
-## same_duel인 되풀이 사본은 제 S0과 한 단위다(결정 2242).
+## same_duel인 되풀이 사본은 제 S0과 한 단위다(결정 2242). foe 사본(kept · failed)은 서로 한 단위다(결정 2535 — 대표는 정렬한 첫 이름).
 func _same_duel_base(file: String) -> String:
+	# 문 자리의 before와 tail_b*의 late_base는 같은 판 사본이라 제 S0과 한 단위다(결정 2563).
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		if String(slot["before"]).get_file() == file:
+			return String(slot["same_as"]).get_file()
 	for step: Dictionary in Tables.RECURRING_STEPS:
+		if step.has("late_base") and String(step["late_base"]).get_file() == file:
+			return String(step["base"]).get_file()
+		if step.has("foe") and [String(step["kept"]).get_file(), String(step["failed"]).get_file()].has(file):
+			return "step:" + String(step["base"]).get_file()
 		var copies: Array[String] = []
 		if step["same_duel_kept"]:
 			copies.append(String(step["kept"]).get_file())
@@ -587,6 +609,16 @@ func t404_combos() -> String:
 	var copy_stats := {}
 	var copy_errs := _combo_errors(copies, [], pair_ab, copy_stats)
 	_expect(errs, copy_errs.is_empty() and int(copy_stats.get("doubles", -1)) == 1, "[사본] 사본 둘이 한 단위로 세어지지 않는다 %s %s" % [str(copy_errs), str(copy_stats)])
+	# foe 사본(결정 2535): 표의 kept · failed가 한 단위(대표는 정렬한 첫 이름)로 같은 열쇠의 판 하나와 둘인 열쇠 하나로 센다.
+	var foe_copies: Array = [_cm("draper_apron_s1_kept.tres", "fb"), _cm("draper_apron_s1_failed.tres", "fb"), _cm("x.tres", "fb")]
+	var foe_stats := {}
+	var foe_errs := _combo_errors(foe_copies, [], [[["draper_apron_s1_failed.tres", "x.tres"], 1]], foe_stats)
+	_expect(errs, foe_errs.is_empty() and int(foe_stats.get("doubles", -1)) == 1, "[foe] 사본 둘이 한 단위로 세어지지 않는다 %s %s" % [str(foe_errs), str(foe_stats)])
+	# 문 자리 before(결정 2563): 같은 열쇠의 판 하나와 함께 둘인 열쇠 하나로 센다(셋이 아니다).
+	var door_copies: Array = [_cm("first_blood.tres", "fb"), _cm("first_blood_pre_gown.tres", "fb"), _cm("x.tres", "fb")]
+	var door_stats := {}
+	var door_errs := _combo_errors(door_copies, [], [[["first_blood.tres", "x.tres"], 1]], door_stats)
+	_expect(errs, door_errs.is_empty() and int(door_stats.get("doubles", -1)) == 1, "[문 자리] before 사본이 S0과 한 단위로 세어지지 않는다 %s %s" % [str(door_errs), str(door_stats)])
 	var unmarked: Array = [_cm("a.tres", "fb"), _cm("b.tres", "fb"), _cm("b2.tres", "fb")]
 	_expect(errs, _has_tag(_combo_errors(unmarked, [], pair_ab, {}), "[①]"), "[사본] 표시 없는 같은 열쇠 셋은 사본이 아니다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
@@ -959,7 +991,16 @@ func _gate_errors(id: String, commission: Commission, gate: String, chains: Dict
 	var out: Array[String] = []
 	var extras_empty := commission.sets_flags.is_empty() and commission.excluded_flags.is_empty() and commission.success_flags.is_empty() and commission.partner == null
 	if gate == "":
-		if not extras_empty or not commission.requires_flags.is_empty():
+		# 결정 2536: 사본 묶음의 갈림 표시(done_flag · kept_flag)만 문 없는 판에도 허용한다
+		var marks_only := true
+		for flag in commission.sets_flags + commission.success_flags:
+			var named := false
+			for step: Dictionary in Tables.RECURRING_STEPS:
+				if String(flag) == String(step["done_flag"]) or String(flag) == String(step["kept_flag"]):
+					named = true
+			marks_only = marks_only and named
+		var plain_empty: bool = commission.excluded_flags.is_empty() and commission.partner == null
+		if not (marks_only and plain_empty) or not commission.requires_flags.is_empty():
 			out.append("[②문] %s: 문 없는 판에 플래그 · 짝" % id)
 		return out
 	if commission.requires_flags.is_empty():
@@ -1142,6 +1183,8 @@ func t428_heads_faces_kept() -> String:
 	var tails: Array = []
 	for k in range(1, 8):
 		tails.append(load("res://data/days/tail_%d.tres" % k))
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_b%d.tres" % k))
 	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
 	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
@@ -1222,9 +1265,10 @@ func _t429_days(schedule: DaySchedule) -> Dictionary:
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
-	for k in range(1, 8):
-		var tail := load("res://data/days/tail_%d.tres" % k) as DayData
-		days[tail.resource_path.get_file().get_basename()] = tail
+	for prefix in ["tail_", "tail_b"]:
+		for k in range(1, 8):
+			var tail := load("res://data/days/%s%d.tres" % [prefix, k]) as DayData
+			days[tail.resource_path.get_file().get_basename()] = tail
 	return days
 
 

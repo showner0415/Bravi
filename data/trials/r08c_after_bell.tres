@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" uid="uid://y8xvt16f7uqf" path="res://scripts/commission/timed_condition.gd" id="4_timed"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/vittorio.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_after_bell"]
+script = ExtResource("4_timed")
+kind = 1
+bell_sec = 60
+miss_penalty = 50
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "대금업자 비토리오"
+dialogue = "대금업자 비토리오요. 아고스티노 늙은이가 빚을 갚겠다고 광장에서 공개 시합을 또 연다오. 그 늙은이는 막기만 하면 꾸짖듯 찌르니 막기를 다시 올리시오.
+구경꾼은 종이 울린 뒤에야 판돈을 거오. 종 전에 피를 보면 내기가 무효라 빚도 그대로요. 스치고 무너뜨리는 건 얼마든 좋으니, 피는 종이 울린 뒤에 보여 주시오."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_after_bell")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "종 뒤에 피를 봤소. 판돈이 다 걷혔으니 빚 한 귀퉁이는 갚았소."
+decline_line = "알겠소. 공개 시합은 다른 칼잡이를 찾아보겠소."
+fail_line = "오늘 판으로는 빚을 한 푼도 못 갚겠소."
+partial_line = "피는 봤는데 부탁한 그대로는 아니었소. 그만큼 깎겠소."

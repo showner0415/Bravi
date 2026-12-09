@@ -188,8 +188,8 @@ func resolve_strike(now: float, result: int, braced := false, shoved_off := fals
 			# 플레이어에게 닿은 공격 뒤에는 빈틈이 없고, 연속 막힘도 끊긴다.
 			recovery = 0.0
 			blocked_streak = 0
-	# 속은 패턴은 막아도 빈틈이 없다: 확률보다 앞이라 "안 열림"이 아니다(결정 671).
-	if feint_bitten and (result == R.BLOCKED or result == R.PARRIED) and recovery > 0.0:
+	# 속은 패턴은 막아도 헛쳐도 빈틈이 없다: 확률보다 앞이라 "안 열림"이 아니다(결정 671 · 2216).
+	if feint_bitten and (result == R.BLOCKED or result == R.PARRIED or result == R.WHIFF) and recovery > 0.0:
 		recovery = 0.0
 		last_bitten = true
 	# 헛친 뛰어들기도 확률을 굴린다(결정 451).

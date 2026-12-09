@@ -36,14 +36,15 @@ const SCHEDULE_PAIRS := [[7, 6], [8, 7], [14, 13], [15, 14], [98, 97], [99, 91],
 # 머리 없는 날 단언의 끝 일차: 076이 14 → 34로 밀었다(076c는 34 이상으로 둔다).
 # 080c가 44일차(라파엘레)에 머리를 세워 56으로 올렸다 — 결정 2288.
 # 085가 63일차(한 번뿐인 판)로 62~65를 끊어 66으로 올렸다 — 결정 2433.
-const HEADS_FILLED_END := 66
+# 087이 62~78일차에 머리 여덟을 놓아 78로 올렸다 — 결정 2508.
+const HEADS_FILLED_END := 78
 ## T409(076b 결정 2092): 꼬리 판의 폭을 지키는 표.
 const RECURRING_WIDE: Array[String] = ["draper_apron", "bet_head", "dance_shove", "sister_hat", "milliner_hold", "usurer_hand"]
 const TAIL_COUNT := 7
 const BASE_FACES: Array[String] = ["opponent_01", "opponent_02", "opponent_03"]
 
 const FROM_DAYS := {
-	1: [4, 5, 6, 7, 9, 11, 38], 2: [4, 5, 6, 7, 9, 11], 3: [7, 9, 11, 13, 15], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14],
+	1: [4, 5, 6, 7, 9, 11, 38], 2: [4, 5, 6, 7, 9, 11, 53], 3: [7, 9, 11, 13, 15, 33], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14],
 	6: [7, 9, 11, 13, 15], 7: [8, 10, 12, 14, 16], 8: [11, 15, 17, 19, 21], 9: [15, 19, 21],
 }
 ## T195 ②: 날마다 첫 판을 지는 걷기에서 14일차 폐점의 아직 안 한 이야기 수의 문턱(수를 보고 맞추지 않는다).
@@ -439,18 +440,25 @@ func t189_real_schedule() -> String:
 		errs.append("[③] data/days/를 열지 못함")
 		return _ok(errs)
 	var tails := 0
+	var tails_b := 0
 	for file in dir.get_files():
 		if file.get_extension() != "tres":
 			continue
 		_expect(errs, used.has(DAY_DIR + file), "[③ ㉰] %s가 일정에 한 번도 없다(고아)" % file)
 		if file.begins_with("tail_"):
-			tails += 1
+			# tail_b*는 TAIL_B_FROM~98일차, 그 밖의 tail_*는 15~TAIL_B_FROM-1일차 창에 선다(결정 2558).
+			var is_b := file.begins_with("tail_b")
+			if is_b:
+				tails_b += 1
+			else:
+				tails += 1
 			var seen_days := 0
-			for n in range(15, 99):
+			for n in range(Tables.TAIL_B_FROM if is_b else 15, 99 if is_b else Tables.TAIL_B_FROM):
 				if schedule.day_for(n).resource_path == DAY_DIR + file:
 					seen_days += 1
-			_expect(errs, seen_days >= 1, "[③ ㉱] %s가 15~98일차에 한 번도 서지 않는다" % file)
-	_expect(errs, tails == 7, "[③ ㉱] tail_*.tres가 %d (기대 7)" % tails)
+			_expect(errs, seen_days >= 1, "[③ ㉱] %s가 제 창에 한 번도 서지 않는다" % file)
+	_expect(errs, tails == 7, "[③ ㉱] tail_K.tres가 %d (기대 7)" % tails)
+	_expect(errs, tails_b == 7, "[③ ㉱] tail_bK.tres가 %d (기대 7)" % tails_b)
 	return _ok(errs)
 
 
@@ -701,8 +709,12 @@ func _flag_sets(day: int = -1) -> Array:
 		var kept: Array = [String(step["done_flag"]), String(step["kept_flag"])]
 		all.append(base[5] + done)
 		all.append(base[6] + done)
-		all.append(base[5] + kept)
-		all.append(base[6] + kept)
+		# 한 갈래 묶음(결정 2535)은 done = kept라 {done, kept} 갈래가 {done}과 같다.
+		if kept[0] != kept[1]:
+			all.append(base[5] + kept)
+			all.append(base[6] + kept)
+		else:
+			kept = done
 		# S0의 문(NEW_FACES의 gate, 결정 2267)이 선 줄: 문은 묶음 바깥의 조건이라 그 묶음이 서는 날부터 더한다.
 		var door: Array = _step_door(step)
 		if not door.is_empty():
@@ -718,6 +730,23 @@ func _flag_sets(day: int = -1) -> Array:
 		for flag in kept:
 			if not all_marks.has(flag):
 				all_marks.append(flag)
+	# 일정 밖 판의 문(결정 2560 · 2563): step_base가 RECURRING_STEPS에 없는 문 자리는 문 하나씩 · 셋 다.
+	var outside_doors: Array = []
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		if _is_recurring_base(String(slot["step_base"])):
+			continue
+		var gate := String(slot["gate"])
+		if day >= 0 and day < _door_day(gate):
+			continue
+		all.append(base[5] + [gate])
+		all.append(base[6] + [gate])
+		if not outside_doors.has(gate):
+			outside_doors.append(gate)
+		if not all_marks.has(gate):
+			all_marks.append(gate)
+	if outside_doors.size() > 1:
+		all.append(base[5] + outside_doors)
+		all.append(base[6] + outside_doors)
 	all.append(base[5] + all_marks)
 	all.append(base[6] + all_marks)
 	# 데이터가 쓰는 막 · 장 끝 표시의 갈래(계획 092 2188). 지금 데이터는 표시를 안 써서 더해지는 것이 없다.
@@ -747,6 +776,13 @@ func _step_door(step: Dictionary) -> Array:
 	return out
 
 
+func _is_recurring_base(path: String) -> bool:
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if String(step["base"]) == path:
+			return true
+	return false
+
+
 func _step_stands(step: Dictionary, day: int) -> bool:
 	if day < 0:
 		return true
@@ -771,6 +807,10 @@ func _flags_stand(flags: Array, day: int) -> bool:
 		for flag in _step_door(step):
 			if flags.has(flag) and day < _door_day(String(flag)):
 				return false
+	# 일정 밖 판의 문(결정 2560)은 RECURRING_STEPS에 없어 위 줄이 못 본다.
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		if flags.has(String(slot["gate"])) and day < _door_day(String(slot["gate"])):
+			return false
 	return true
 
 
@@ -1056,7 +1096,7 @@ func t194_week2_tales() -> String:
 		_expect(errs, not clients.has(head.client_name), "[데이터] 머리 일곱의 의뢰인 %s가 둘" % head.client_name)
 		clients[head.client_name] = true
 	# 플래그의 가능한 수 = 의뢰의 sets_flags 합집합 + 물건의 unlock_flag + 이야기 수(tale_later) + 끝 없는 이야기 수(tale_missed). 상한 64.
-	# on_close가 requires_flags를 보지 않아 앞 플래그가 영영 없는 가게에 남는 헛표시(return_hatter · return_baker · washer_hand)는 끝 없는 이야기의 tale_missed라 이 셈에 이미 든다.
+	# 결정 2223으로 앞 이야기가 다 닫힌 가게의 헛표시(return_hatter · return_baker · washer_hand)는 사라졌지만, 셈은 끝 없는 이야기 전부의 tale_missed를 그대로 잡는다(상한만 남는다).
 	var seen := {}
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		for flag in commission.sets_flags:
@@ -1385,10 +1425,10 @@ func t406_long_schedule() -> String:
 
 # ================================================================ T409
 
-func _tails() -> Array[DayData]:
+func _tails(prefix: String = "tail_") -> Array[DayData]:
 	var out: Array[DayData] = []
 	for k in range(1, TAIL_COUNT + 1):
-		out.append(load("res://data/days/tail_%d.tres" % k) as DayData)
+		out.append(load("res://data/days/%s%d.tres" % [prefix, k]) as DayData)
 	return out
 
 
@@ -1423,7 +1463,7 @@ func _day_with_list(base: DayData, list: Array[Commission]) -> DayData:
 
 
 ## 계획 076b 결정 2091 · 2092: 실제와 사본을 같은 함수로 본다.
-func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_faces: Dictionary = Tables.NEW_FACES) -> Array[String]:
+func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_faces: Dictionary = Tables.NEW_FACES, first_day: int = 15, last_day: int = 98) -> Array[String]:
 	var errs: Array[String] = []
 	if tails.size() != TAIL_COUNT:
 		errs.append("[T409 ①] 꼬리 판 %d (기대 %d)" % [tails.size(), TAIL_COUNT])
@@ -1458,7 +1498,7 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 			if _wide_stems(tail).has(stem):
 				count += 1
 		_expect(errs, count >= 2, "[T409 ②] %s가 꼬리 판 %d에만 선다 (기대 둘 이상)" % [stem, count])
-	for n in range(15, 99):
+	for n in range(first_day, last_day + 1):
 		var day := schedule.day_for(n)
 		var heads: Array[Commission] = []
 		var rest: Array[Commission] = []
@@ -1476,6 +1516,10 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 					_expect(errs, c.requires_flags.has(gate), "[T409 ④] %d일차의 %s가 문 %s를 요구하지 않는다" % [n, _stem(c), gate])
 					if n < _step_start(c):
 						continue
+				# 사본(kept · failed)은 done 표시를 요구하므로 done_from_day 전에는 어느 손에도 서지 않는다(결정 2540).
+				var copy_step := _step_of(c)
+				if not copy_step.is_empty() and c.resource_path != String(copy_step["base"]) and n < int(copy_step["done_from_day"]):
+					continue
 				# 늦은 단(LATE_TIERS)은 끝 단에서 뺀다 — 그 단이 서기 전 날은 한 단 아래도 끝 단이다.
 				var last_tier := _tier_of(c.opponent, 999)
 				if Tables.LATE_TIERS.has(face):
@@ -1493,7 +1537,12 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 				# 문 · 표시를 요구하는 판은 되풀이 묶음에 든 것만, 그 묶음의 done_from_day 이상인 날에 선다(결정 2267).
 				if not c.requires_flags.is_empty():
 					var step := _step_of(c)
-					if step.is_empty() or int(step["done_from_day"]) < 0 or n < int(step["done_from_day"]):
+					var door_slot := _door_slot_of(c)
+					if step.is_empty() and not door_slot.is_empty():
+						# 일정 밖 판(DOOR_SLOTS의 step_base, 결정 2560)은 그 문을 남기는 이야기의 from_day + 1부터 선다.
+						if n < _door_day(String(door_slot["gate"])):
+							continue
+					elif step.is_empty() or int(step["done_from_day"]) < 0 or n < int(step["done_from_day"]):
 						continue
 				var shares := false
 				for client in _client_names(c):
@@ -1504,6 +1553,14 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 		_expect(errs, not _first_three_throw(day.commissions), "[T409 ⑥] %d일차 목록의 앞 셋에 져 주기가 있다" % n)
 		_expect(errs, not _first_three_throw(rest), "[T409 ⑥] %d일차 머리를 뺀 줄의 앞 셋에 져 주기가 있다" % n)
 	return errs
+
+
+## c가 step_base인 문 자리 줄(없으면 빈 사전). RECURRING_STEPS에 든 step_base는 _step_of가 먼저 잡는다.
+func _door_slot_of(c: Commission) -> Dictionary:
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		if String(slot["step_base"]) == c.resource_path:
+			return slot
+	return {}
 
 
 ## c가 든 되풀이 묶음(S0 · kept · failed). 없으면 빈 사전.
@@ -1553,22 +1610,27 @@ func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 func t409_tail_breadth() -> String:
 	var schedule := _real_schedule()
 	var tails := _tails()
-	var errs := _tail_breadth_errors(schedule, tails)
-	var faces := {}
-	var stands := {}
-	for n in range(15, 99):
-		var line := schedule.day_for(n).commissions
-		for i in mini(3, line.size()):
-			if line[i].opponent != null:
-				var face := line[i].opponent.resource_path.get_file().get_basename()
-				faces[face] = int(faces.get(face, 0)) + 1
-	for stem in RECURRING_WIDE:
-		var count := 0
-		for tail in tails:
-			if _wide_stems(tail).has(stem):
-				count += 1
-		stands[stem] = count
-	print("  INFO T409 새 판이 선 꼬리 판 수 %s · 15~98일차 앞 셋의 상대별 수 %s" % [str(stands), str(faces)])
+	var tails_b := _tails("tail_b")
+	var head_last := Tables.TAIL_B_FROM - 1
+	# 두 세트(결정 2563): tail_1~7은 15~TAIL_B_FROM-1일차, tail_b1~7은 TAIL_B_FROM~98일차.
+	var errs := _tail_breadth_errors(schedule, tails, Tables.NEW_FACES, 15, head_last)
+	errs.append_array(_tail_breadth_errors(schedule, tails_b, Tables.NEW_FACES, Tables.TAIL_B_FROM, 98))
+	for set_info: Array in [[tails, 15, head_last], [tails_b, Tables.TAIL_B_FROM, 98]]:
+		var faces := {}
+		var stands := {}
+		for n in range(int(set_info[1]), int(set_info[2]) + 1):
+			var line := schedule.day_for(n).commissions
+			for i in mini(3, line.size()):
+				if line[i].opponent != null:
+					var face := line[i].opponent.resource_path.get_file().get_basename()
+					faces[face] = int(faces.get(face, 0)) + 1
+		for stem in RECURRING_WIDE:
+			var count := 0
+			for tail in set_info[0]:
+				if _wide_stems(tail).has(stem):
+					count += 1
+			stands[stem] = count
+		print("  INFO T409 새 판이 선 꼬리 판 수 %s · %d~%d일차 앞 셋의 상대별 수 %s" % [str(stands), int(set_info[1]), int(set_info[2]), str(faces)])
 	# 어김 단언(사본): 앞 셋 01 · 01 · 02 → ③, 같은 의뢰인 둘 → ①, 머리 날의 꼬리 순서 → ⑤, 앞 셋의 져 주기 → ⑥.
 	var first_blood := load("res://data/commissions/first_blood.tres") as Commission
 	var throw_match := load("res://data/commissions/throw_match.tres") as Commission
@@ -1580,26 +1642,30 @@ func t409_tail_breadth() -> String:
 	faces_list[1] = throw_match
 	faces_list[2] = legs_only
 	bad_faces[0] = _day_with_list(tails[0], faces_list)
-	_expect(errs, _has_err(_tail_breadth_errors(schedule, bad_faces), "[T409 ③]"), "[어김 ③] 앞 셋 01 · 01 · 02를 못 잡는다")
+	_expect(errs, _has_err(_tail_breadth_errors(schedule, bad_faces, Tables.NEW_FACES, 15, head_last), "[T409 ③]"), "[어김 ③] 앞 셋 01 · 01 · 02를 못 잡는다")
 	var bad_twin: Array[DayData] = tails.duplicate()
 	var twin_list: Array[Commission] = tails[1].commissions.duplicate()
 	twin_list[1] = twin_list[0]
 	bad_twin[1] = _day_with_list(tails[1], twin_list)
-	_expect(errs, _has_err(_tail_breadth_errors(schedule, bad_twin), "[T409 ①]"), "[어김 ①] 같은 의뢰인 둘을 못 잡는다")
+	_expect(errs, _has_err(_tail_breadth_errors(schedule, bad_twin, Tables.NEW_FACES, 15, head_last), "[T409 ①]"), "[어김 ①] 같은 의뢰인 둘을 못 잡는다")
 	var day_30 := schedule.day_for(30)
 	var swap_list: Array[Commission] = day_30.commissions.duplicate()
 	var swapped := swap_list[1]
 	swap_list[1] = swap_list[2]
 	swap_list[2] = swapped
 	var bad_order := _schedule_with_day(schedule, 30, _day_with_list(day_30, swap_list))
-	_expect(errs, _has_err(_tail_breadth_errors(bad_order, tails), "[T409 ⑤]"), "[어김 ⑤] 머리 날 꼬리의 차례 바뀜을 못 잡는다")
+	_expect(errs, _has_err(_tail_breadth_errors(bad_order, tails, Tables.NEW_FACES, 15, head_last), "[T409 ⑤]"), "[어김 ⑤] 머리 날 꼬리의 차례 바뀜을 못 잡는다")
 	var day_17 := schedule.day_for(17)
 	var throw_list: Array[Commission] = day_17.commissions.duplicate()
 	throw_list[1] = throw_bet
 	var bad_throw := _schedule_with_day(schedule, 17, _day_with_list(day_17, throw_list))
-	_expect(errs, _has_err(_tail_breadth_errors(bad_throw, tails), "[T409 ⑥]"), "[어김 ⑥] 앞 셋의 져 주기를 못 잡는다")
+	_expect(errs, _has_err(_tail_breadth_errors(bad_throw, tails, Tables.NEW_FACES, 15, head_last), "[T409 ⑥]"), "[어김 ⑥] 앞 셋의 져 주기를 못 잡는다")
 	var bad_gate := {"opponent_01": {"first_tale": "none", "gate": "knot.zzz", "decision": 0}}
-	_expect(errs, _has_err(_tail_breadth_errors(schedule, tails, bad_gate), "문 knot.zzz"), "[어김 ④] 새 얼굴의 문 없는 꼬리 판을 못 잡는다(NEW_FACES 갈래)")
+	_expect(errs, _has_err(_tail_breadth_errors(schedule, tails, bad_gate, 15, head_last), "문 knot.zzz"), "[어김 ④] 새 얼굴의 문 없는 꼬리 판을 못 잡는다(NEW_FACES 갈래)")
+	# 79일차 칸에 옛 tail_2를 둔 일정 사본: 둘째 세트의 ⑤가 잡는다(결정 2563).
+	var day_79 := schedule.day_for(Tables.TAIL_B_FROM)
+	var stale_day := _schedule_with_day(schedule, Tables.TAIL_B_FROM, tails[1])
+	_expect(errs, _has_err(_tail_breadth_errors(stale_day, tails_b, Tables.NEW_FACES, Tables.TAIL_B_FROM, 98), "[T409 ⑤]"), "[어김 ⑤b] 79일차에 tail_2가 선 일정을 못 잡는다(%s)" % day_79.resource_path)
 	return _ok(errs)
 
 

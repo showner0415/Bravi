@@ -636,9 +636,43 @@ func toggle_debug() -> void:
 	_debug_label.visible = not _debug_label.visible
 
 
+## 덧조건의 누르기 전 경고(결정 5003). 덧조건이 없거나 판이 끝났으면 빈 글.
+static func modifier_warning(commission: Commission, core: DuelCore, lunge: bool) -> String:
+	if commission == null or commission.modifiers.is_empty() or core.ended:
+		return ""
+	var direction: int = DT.Direction.CENTER if lunge else core.aim_direction
+	var out: Array[String] = []
+	for modifier in commission.modifiers:
+		if modifier == null:
+			continue
+		var text := modifier.warning_now(direction, core.distance)
+		if text != "":
+			out.append(text)
+	return " · ".join(out)
+
+
+## 시간 줄의 글. 덧조건이 종 글을 내면 '경과' 자리에 그 글이 선다(R08c 결정 5026).
+static func time_text(commission: Commission, core: DuelCore) -> String:
+	var left := maxf(core.rules.time_limit - core.time, 0.0)
+	if commission != null:
+		for modifier in commission.modifiers:
+			if modifier == null:
+				continue
+			var mark := modifier.clock_mark(core.time)
+			if mark != "":
+				return "남은 시간 %.1f초 · %s" % [left, mark]
+	return "남은 시간 %.1f초 · 경과 %.1f초" % [left, core.time]
+
+
 func on_event(ev: Dictionary) -> void:
 	_note_posture_loss(ev)
 	var text := _describe(ev)
+	if _commission != null and not _commission.modifiers.is_empty():
+		for modifier in _commission.modifiers:
+			var breach: String = modifier.breach_note(ev) if modifier != null else ""
+			if breach != "":
+				text = "금지 어김: " + breach
+				break
 	if text == "":
 		return
 	_log.append(text)
@@ -685,7 +719,7 @@ func refresh(core: DuelCore) -> void:
 	_bind_warning.visible = bind_warn and not _holding
 	_complacency_bar.visible = core.has_lunge()
 	_complacency_bar.set_values(core.complacency(), core.has_lunge() and core.brain.is_wary())
-	_time_label.text = "남은 시간 %.1f초 · 경과 %.1f초" % [maxf(core.rules.time_limit - core.time, 0.0), core.time]
+	_time_label.text = time_text(_commission, core)
 
 	# 런지가 나가는 때(멀리 + 방심)에는 방향 대신 "런지"를 적고, 부위는 런지가 노리는 부위(가운데 세로줄)다.
 	var lunge := core.is_lunge_now()
@@ -702,6 +736,9 @@ func refresh(core: DuelCore) -> void:
 		note = lunge_aim_note(core)
 	elif core.distance == DT.Distance.FAR:
 		note = "(멀리: 닿지 않음)"
+	var warn := modifier_warning(_commission, core, lunge)
+	if warn != "":
+		note = warn if note == "" else note + " · " + warn
 	if note != "":
 		aim += "\n" + note
 	_aim_panel.offset_top = AIM_PANEL_TOP - (AIM_PANEL_GROW if note != "" else 0.0)
@@ -817,7 +854,8 @@ func _describe(ev: Dictionary) -> String:
 						else "패리" if ev["result"] == DT.StrikeResult.PARRIED else "막음",
 					" (다음은 열린다)" if OpponentView._limit_reached(ev) else ""]
 			if ev.get("bitten", false):
-				return "%s — 속아서 틈이 없다" % ("패리" if ev["result"] == DT.StrikeResult.PARRIED else "막음")
+				return "%s — 속아서 틈이 없다" % ("헛침" if ev["result"] == DT.StrikeResult.WHIFF \
+						else "패리" if ev["result"] == DT.StrikeResult.PARRIED else "막음")
 			match ev["result"]:
 				DT.StrikeResult.BLOCKED:
 					if ev["braced"]:

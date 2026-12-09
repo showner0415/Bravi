@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마라"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "광장은 장날마다 자리가 없어 사범님 공개 시합이 자꾸 밀렸어요. 그래서 제 무도회장 안뜰을 내드렸어요. 사범님 도장 마루를 빌리겠다고 다투던 제가요. 그분은 막기만 하면 꾸짖듯 찔러요.
+구경꾼은 진짜 칼을 보러 오는데 제자들은 사범님을 봐줘요. 세 번 무너뜨리시되 베지는 마세요, 내일도 가르치셔야 하니까요. 박자는 제 제자들이 북으로 맞출게요. 마루가 놀면 빚도 안 줄잖아요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "세 번 무너지실 때마다 북이 맞았어요. 다음 시합도 제 마루에서 하신대요."
+decline_line = "그래요. 마루는 그래도 비워 둘게요. 상대는 사범님이 찾으시겠죠."
+fail_line = "시합이 흐트러졌어요. 마루는 그래도 계속 내드려요. 보수는 못 드려요."
+partial_line = "무너지긴 하셨는데 세 번이 안 됐어요. 북이 빈 만큼 덜게요."
+haggle_agree_line = "좋아요, 그 값에 해요. 대신 북 박자에 맞춰 주세요."
+haggle_refuse_line = "마루를 내준 것도 저예요. 처음 값으로 해요."
+requires_flags = PackedStringArray("knot.dojo")

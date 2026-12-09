@@ -8,7 +8,7 @@ const ECONOMY_PATH := "res://data/economy_rules.tres"
 ## 판 X1에서 "맞다"를 받은 의뢰인(결정 354). 의뢰 파일 -> 그림 파일. 없는 의뢰는 도형이다.
 const PORTRAITS := {
 	"feather_cut.tres": "clara.png", "first_blood_usurer.tres": "vittorio.png", "first_blood.tres": "emilio.png",
-	"throw_match.tres": "ines.png", "throw_bet.tres": "gasparo.png", "legs_only.tres": "orsola.png",
+	"throw_match.tres": "ines.png", "throw_bet.tres": "gasparo.png", "throw_bet_s1_kept.tres": "gasparo.png", "throw_bet_s1_failed.tres": "gasparo.png", "usurer_hand_s1_done.tres": "vittorio.png","legs_only.tres": "orsola.png", "legs_only_s1_kept.tres": "orsola.png", "legs_only_s1_failed.tres": "orsola.png", "first_blood_usurer_s1_kept.tres": "vittorio.png", "first_blood_usurer_s1_failed.tres": "vittorio.png",
 	"first_blood_poor.tres": "tomaso.png", "spar.tres": "agostino.png",
 	"pair_hatter.tres": "beatrice.png", "after_baker.tres": "beatrice.png", "pair_baker.tres": "guglielmo.png", "after_hatter.tres": "guglielmo.png",
 	"close_baker.tres": "guglielmo.png", "rival_milliner.tres": "clara.png", "dun_master.tres": "vittorio.png",
@@ -22,12 +22,15 @@ const PORTRAITS := {
 	"sheath_adele.tres": "adele.png", "hearing_anselmo.tres": "anselmo.png", "market_silvio.tres": "silvio.png",
 	"ledger_serafina.tres": "serafina.png", "amends_leandro.tres": "leandro.png",
 	"draper_apron.tres": "emilio.png", "bet_head.tres": "gasparo.png", "dance_shove.tres": "orsola.png",
+	"draper_apron_s1_kept.tres": "emilio.png", "draper_apron_s1_failed.tres": "emilio.png", "dance_shove_s1_done.tres": "orsola.png",
+	"draper_belt.tres": "emilio.png", "dance_hall.tres": "orsola.png",
 	"sister_hat.tres": "ines.png", "milliner_hold.tres": "clara.png", "milliner_hold_pre_mask.tres": "clara.png","usurer_hand.tres": "vittorio.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
 	"edict_anselmo.tres": "anselmo.png",
 	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",
 	"silvio_scale.tres": "silvio.png", "hive_hireling.tres": "cecilia.png",
 	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png",
+	"first_blood_pre_gown.tres": "emilio.png", "first_blood_usurer_pre_exam.tres": "vittorio.png", "bet_head_pre_hand.tres": "gasparo.png", "throw_match_s1_late.tres": "ines.png",
 	"throw_match_s1_kept.tres": "ines.png", "throw_match_s1_failed.tres": "ines.png", "sister_hat_s1_kept.tres": "ines.png", "sister_hat_s1_failed.tres": "ines.png",
 	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png",
 	"lace_2.tres": "clara.png", "lace_3.tres": "cornelia.png", "lace_4.tres": "beatrice.png",
@@ -37,13 +40,14 @@ const PORTRAITS := {
 	"lace_1.tres": "lorenzo.png",
 	"appeal_1.tres": "cecilia.png", "appeal_2.tres": "leandro.png", "appeal_3.tres": "cecilia.png",
 	"town_gown_1.tres": "sandro.png", "town_gown_2.tres": "ferruccio.png", "town_gown_3.tres": "sandro.png", "town_gown_4.tres": "sandro.png",
-	"draper_awning.tres": "emilio.png",
+	"draper_awning.tres": "emilio.png", "customs_dice.tres": "gasparo.png",
 	"masterpiece_1.tres": "lucia.png", "masterpiece_2.tres": "lucia.png", "masterpiece_3.tres": "lucia.png", "wedding_1.tres": "giovanna.png", "wedding_2.tres": "giovanna.png", "wedding_3.tres": "giovanna.png",
+	"relic_1.tres": "benedetto.png", "relic_2.tres": "benedetto.png", "relic_3.tres": "benedetto.png", "relic_4.tres": "benedetto.png", "physician_1.tres": "taddeo.png", "physician_2.tres": "taddeo.png", "physician_3.tres": "taddeo.png",
 }
-## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(085b가 다시 비웠다).
+## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
 const NO_PORTRAIT: Array[String] = []
-## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘.
-const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png"]
+## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘.
+const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
 const PORTRAIT_SIZE := Vector2i(450, 675)
 ## T176: 닫힌 틈의 바탕 회색(결정 970). 손대지 못한 그림은 여기에 — 단정에서 빼고 INFO만(057 2부에서 비었다).

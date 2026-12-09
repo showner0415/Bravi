@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/dance_hall.tres" id="104_dance_hall"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="96_fb_pre_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="97_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat.tres" id="5_sister_hat"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_kept.tres" id="9_sister_hat_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_failed.tres" id="10_sister_hat_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="6_first_blood_usurer"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s1_kept.tres" id="s1k_fbu"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s1_failed.tres" id="s1f_fbu"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="7_throw_bet"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s1_kept.tres" id="93_bet_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s1_failed.tres" id="94_bet_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="8_milliner_hold_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask.tres" id="11_clara_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_kept.tres" id="12_clara_mask_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_failed.tres" id="13_clara_mask_s1_failed"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("104_dance_hall"), ExtResource("96_fb_pre_gown"), ExtResource("97_draper_gown"), ExtResource("5_sister_hat"), ExtResource("9_sister_hat_s1_kept"), ExtResource("10_sister_hat_s1_failed"), ExtResource("6_first_blood_usurer"), ExtResource("s1k_fbu"), ExtResource("s1f_fbu"), ExtResource("7_throw_bet"), ExtResource("93_bet_kept"), ExtResource("94_bet_failed"), ExtResource("8_milliner_hold_pre_mask"), ExtResource("11_clara_mask"), ExtResource("12_clara_mask_s1_kept"), ExtResource("13_clara_mask_s1_failed")])
+base_guests = 5

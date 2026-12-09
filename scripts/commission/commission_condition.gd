@@ -54,3 +54,28 @@ func end_moment(_record: DuelRecord) -> StringName:
 ## 진 판이 그날의 결투를 줄이지 않는 조건인가(계획 R03 결정 1204 · 1205). 치료비는 따로다.
 func spares_injury_duel() -> bool:
 	return false
+
+
+## 덧조건만 쓴다 — 본 조건은 기본값. 이 판의 감점 합(R08a 결정 5001).
+func penalty(_record: DuelRecord) -> int:
+	return 0
+
+
+## 덧조건만 쓴다. 방금 난 이벤트가 이 덧조건을 어겼으면 띄울 글, 아니면 빈 글.
+func breach_note(_ev: Dictionary) -> String:
+	return ""
+
+
+## 덧조건만 쓴다. 지금 조준 방향 · 간격에서 누르거나 걸으면 어기는가 — 누르기 전의 경고. 비면 없다.
+func warning_now(_direction: int, _distance: int) -> String:
+	return ""
+
+
+## 덧조건만 쓴다. 물러섬을 막는 덧조건이면 참(상대 곁 귀띔이 막는 답만 권하게 — 결정 5010).
+func forbids_retreat() -> bool:
+	return false
+
+
+## 덧조건만 쓴다. 결투 화면 시간 줄의 '경과' 자리에 대신 설 글(R08c 결정 5026). 비면 '경과'가 그대로다.
+func clock_mark(_time: float) -> String:
+	return ""

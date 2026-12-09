@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"pilgrim_road"
+text = "순례철이라 성문 밖 여관 거리가 붐빈다고 한다. 길목의 늙은 길잡이 우고는 값 없이는 안 움직인다나."
+after_chapter = &"scar"
+wait_days = 9
+needs_end = ""
+requires_flags = PackedStringArray("chain.relic.1")
+excluded_flags = PackedStringArray()

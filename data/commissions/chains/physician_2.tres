@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/taddeo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "의사 타데오"
+dialogue = "타데오요. 역병은 작년 봄 순례길로 올라왔소. 순례철이 다시 왔으니 성문 밖 길목에 천막을 치고 들어오는 순례자를 보려 하오. 여관 주인들은 손님이 묶인다며 길잡이 우고를 길목에 세웠소. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤다 하오.
+그 칼 팔엔 오래된 화살 자국이 있소. 의사로서 하는 말이오, 몸통 말고는 스치지도 마시오. 조끼에 한 줄이면 천막 자리를 내준다 했소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "천막이 섰소. 길잡이가 제 팔을 한 번 보여 주고 갔소."
+decline_line = "그렇소. 천막은 접어 약방 처마에 걸어 두겠소."
+fail_line = "천막은 못 쳤소. 길가에 앉아 지나는 순례자 낯빛만 보겠소."
+partial_line = "천막은 섰는데 다른 데를 스쳤다 하오. 그 팔이었으면 큰일이오. 덜겠소."
+sets_flags = PackedStringArray("chain.physician.2")
+requires_flags = PackedStringArray("chain.physician.1")
+excluded_flags = PackedStringArray("chain.physician.2")

@@ -23,6 +23,7 @@ func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T134", "name": "이벤트 줄의 지킴: 골든의 줄을 도구와 같은 digest_row로 다시 셈해 견준다(데이터가 바뀐 줄은 건너뛰고, 모두 건너뛰면 실패)", "fn": t134_event_digest},
 		{"id": "T135", "name": "헛손질의 규칙: 판정 없이 넘어가고, 그 칸을 막고 있으면 속아서 그 패턴의 빈틈이 0, 속지 않으면 뿌리의 빈틈, 멀리 · 봐줌 · 요약 · 테두리", "fn": t135_feint_rules},
+		{"id": "T500", "name": "속은 패턴의 헛침: 헛손질을 막아 속은 뒤 진짜를 헛치게 하면 빈틈 0 · bitten(뛰어들기도 굴림 없이 0), 속지 않으면 뿌리의 헛친 빈틈, 화면 글", "fn": t500_bitten_whiff},
 	]
 
 
@@ -367,3 +368,67 @@ func _t135_summary(errs: Array[String]) -> void:
 	var routes: Dictionary = summary["routes"]
 	if not routes.has("속임 베기 왼상~>오중"):
 		errs.append("[카] 길 글 %s (기대 '속임 베기 왼상~>오중')" % str(routes.keys()))
+
+
+# ================================================================ T500 속은 패턴의 헛침 (결정 2216)
+
+## 헛 왼상 -> 오중인데 진짜의 예비 동작을 길게 짓는다(물러서는 걸음이 끝날 만큼). dive면 뿌리가 뛰어들기다.
+func _route_whiff(dive: bool) -> AttackData:
+	var root := _strike(DT.Direction.LEFT, 0.9, [DT.Height.HIGH], true, ROOT_RECOVERY)
+	root.dive = dive
+	var chain: Array[Resource] = [_strike(DT.Direction.RIGHT, 1.5, [DT.Height.MID], false)]
+	root.chain = chain
+	return root
+
+
+## 헛손질이 나가자마자 한 번 물러선다(진짜는 멀리에서 헛친다).
+func _retreat_after_feint(shot: Dictionary) -> Callable:
+	return func(core: DuelCore) -> void:
+		if shot.has("done") or _feints(core).is_empty() or core.distance == DT.Distance.FAR:
+			return
+		shot["done"] = true
+		# 막기를 쥔 채로는 걸음이 나가지 않는다(step은 READY에서만) — 먼저 막기를 뗀다.
+		core.set_guard(false)
+		core.step(-1)
+
+
+func t500_bitten_whiff() -> String:
+	var errs: Array[String] = []
+	var SR := DT.StrikeResult
+	var mult := _bartolo().whiff_recovery_multiplier
+	# ① 속고 물러나 헛치게 하면 빈틈 0, bitten, 상대는 곧바로 대기.
+	var bitten := _run(_route_whiff(false), _cfg(&"hold", true), _f._stop_strikes(1), 30.0, _retreat_after_feint({}))
+	var strikes := _strikes_of(bitten)
+	if strikes.size() != 1 or _feints(bitten).size() != 1 or _feints(bitten)[0]["bitten"] != true:
+		errs.append("[①] 타격 %d · 헛손질 %d · 속음 %s (기대 1 · 1 · 참)" % [strikes.size(), _feints(bitten).size(), str(_feints(bitten)[0]["bitten"]) if not _feints(bitten).is_empty() else "-"])
+		return ", ".join(errs)
+	_expect_strike(errs, "①·속고 헛침", strikes[0], SR.WHIFF, 0.0, true)
+	if bool(strikes[0].get("closed", false)):
+		errs.append("[①] 안 열림(closed)으로 났다")
+	if bitten.brain.state != DT.OpponentState.IDLE:
+		errs.append("[①] 상대의 상태 %d (기대 대기 %d)" % [bitten.brain.state, DT.OpponentState.IDLE])
+	# ④ 화면의 글
+	var hud := DuelHud.new()
+	var text := hud._describe(strikes[0])
+	hud.free()
+	if text != "헛침 — 속아서 틈이 없다":
+		errs.append("[④] 글 \"%s\" (기대 \"헛침 — 속아서 틈이 없다\")" % text)
+	# ② 속지 않고 물러나 헛치게 하면 지금처럼 뿌리의 헛친 빈틈.
+	var clean := _run(_route_whiff(false), _cfg(&"hold", false), _f._stop_strikes(1), 30.0, _retreat_after_feint({}))
+	strikes = _strikes_of(clean)
+	if strikes.size() != 1:
+		errs.append("[②] 타격 %d개" % strikes.size())
+	else:
+		_expect_strike(errs, "②·속지 않고 헛침", strikes[0], SR.WHIFF, ROOT_RECOVERY * mult, false)
+		if float(strikes[0]["recovery"]) <= 0.0:
+			errs.append("[②] 빈틈이 0이다")
+	# ③ 뛰어들기 뿌리: 속고 헛치면 굴림 없이 0(안 열림이 아니다).
+	var dived := _run(_route_whiff(true), _cfg(&"hold", true), _f._stop_strikes(1), 30.0, _retreat_after_feint({}))
+	strikes = _strikes_of(dived)
+	if strikes.size() != 1:
+		errs.append("[③] 타격 %d개" % strikes.size())
+	else:
+		_expect_strike(errs, "③·뛰어들기 속고 헛침", strikes[0], SR.WHIFF, 0.0, true)
+		if bool(strikes[0].get("closed", false)):
+			errs.append("[③] 안 열림(closed)으로 났다")
+	return "OK" if errs.is_empty() else ", ".join(errs)

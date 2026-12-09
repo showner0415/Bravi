@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/emilio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "포목상 에밀리오"
+dialogue = "베아트리체한테서 비단 값을 끝내 못 받았소. 외상 장부는 접고 이제 현금만 받는데, 세관이 영수증 없는 묵은 비단은 밀수라며 압류를 걸었고, 그 시비에 맞은편 의뢰소의 세라피나가 대리로 섰소. 그 여자는 물러서면 파고드오.
+몸통에 한 줄이면 족하오. 그 의뢰소와는 다음 장날에도 마주칠 테니 팔과 얼굴은 두시오. 다른 데를 베면 값을 깎겠소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 35
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "몸통에 한 줄 그었다 하오. 현금 장사라도 이제 숨은 쉬겠소."
+decline_line = "그렇소? 현금 장부나 다시 세어 보리다."
+fail_line = "한 줄도 못 그었다니, 압류도 그대로니 보수는 없소."
+partial_line = "몸통에 긋긴 했는데 딴 데도 건드렸다지. 그만큼 깎겠소."
+requires_flags = PackedStringArray("draper_silk_done")
+excluded_flags = PackedStringArray("draper_silk_kept")

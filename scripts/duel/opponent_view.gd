@@ -145,6 +145,8 @@ var _hop_start := -INF
 var _height_shift := 0.0
 var _dive_start := -INF
 var _dive_from_close := false
+## 물러섬 금지 덧조건이 있는 판: 뛰어들기 귀띔이 금지된 답을 권하지 않는다(결정 5010).
+var _no_retreat := false
 ## 움찔(계획 H02 결정 923): 보간하는 기준 자리와 따로 들고 더한다(보간에 섞이면 뭉개지고 돌아오지 않는다).
 const FLINCH_TIME := 0.18
 var _base_position := Vector2.ZERO
@@ -523,7 +525,7 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 			_ring_sweep = brain.is_sweep()
 			_ring_feint = atk.feint
 			_ring_withdraw = ring_withdraw_of(brain)
-			var tell_parts := tell_texts(core, _dive_from_close)
+			var tell_parts := tell_texts(core, _dive_from_close, _no_retreat)
 			text = tell_parts[0]
 			hint = tell_parts[1]
 			_ring_active = true
@@ -592,6 +594,10 @@ static func stagger_hint_of(core: DuelCore) -> String:
 	return ""
 
 
+func set_retreat_forbidden(on: bool) -> void:
+	_no_retreat = on
+
+
 ## 조건이 낸 글을 받아넘김 자리에 잠깐 띄운다(계획 R04 결정 1461). "속았다" · "맞받았다"와 같은 자리 · 같은 꼴이다.
 func show_note(text: String) -> void:
 	if text == "":
@@ -653,7 +659,7 @@ func _tick_flying_sword() -> void:
 
 ## 예비 동작의 글을 [첫 줄, 귀띔]으로 가른다. 상태 글자는 늘 한 줄이고 귀띔은 StateHint가 맡는다(결정 624·625).
 ## 귀띔이 둘 이상이면 " · "로 한 줄로 잇는다.
-static func tell_texts(core: DuelCore, dive_from_close: bool) -> PackedStringArray:
+static func tell_texts(core: DuelCore, dive_from_close: bool, no_retreat := false) -> PackedStringArray:
 	var brain := core.brain
 	var atk := brain.current_attack
 	var text := atk.attack_name + ("!!" if atk.is_big else "")
@@ -683,7 +689,7 @@ static func tell_texts(core: DuelCore, dive_from_close: bool) -> PackedStringArr
 	if brain.is_sweep():
 		hints.append("쥐고 끌어라")
 	if atk.dive:
-		hints.append("막아라" if dive_from_close else "멀리 물러서거나 막아라")
+		hints.append("막아라" if dive_from_close or no_retreat else "멀리 물러서거나 막아라")
 	# 표시된 공격은 예비 동작 내내, 지금의 막기가 버티기만 되는지 받아내는지 알려 준다.
 	if brain.step_index == 0 and atk.needs_raised_guard and core.player_state == DT.PlayerState.GUARD:
 		hints.append("막기를 뗐다 다시 올려라" if core.would_brace_now() else "받아낼 준비")

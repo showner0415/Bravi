@@ -32,6 +32,7 @@
 # -TimeLimit: seconds, 30..180 (plan 061): plays with that duel time limit instead of data/duel_rules.tres. Given, the stat/score/parts/hold/dist lines get ",limit=<as typed>" at the end of their tag; not given, lines are as before.
 # -Counter disarm / disarm_naive / disarm_low (plan R04): the disarm hands. disarm = strike the sword hand only when the opening came from a parry with 0.5 s or more to spare, disarm_naive = the hand on every parry opening, disarm_low = disarm + the leg row on openings that are not parries. A commission with a disarm condition also prints one "disarm," line.
 # plan R05b: the "habit," line (with -Habits) gains a grazed column for the GRAZED_PART trigger.
+# -Provoke on|<counter> (plan R08d decision 5043): until the main condition meter is full the bot does not finish a staggered opponent; a counter value also replaces -Counter until then. Not given, lines are as before.
 # -HabitDive block|retreat, -ShoveStep, -Habits (plan R05a): the retreat routes (late, tight) also back away from a habit reaction dive; the bot that steps back one step on a shove tell started in close range and blocks it; adds "habit," lines. Not given, lines are as before.
 # -Opponent may hold several paths separated by commas (split here, passed one --opponent= each).
 # The stat line ends with ",<label> <sum>" after the effects{...}: the label is the Korean word for "hit total" and the sum is total hits taken per duel (two decimals).
@@ -71,7 +72,8 @@ param(
 	[string]$TimeLimit = '',
 	[string]$HabitDive = '',
 	[switch]$ShoveStep,
-	[switch]$Habits
+	[switch]$Habits,
+	[string]$Provoke = ''
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -121,6 +123,7 @@ if ($TimeLimit) { $userArgs += " --time-limit=$TimeLimit" }
 if ($HabitDive) { $userArgs += " --habit-dive=$HabitDive" }
 if ($ShoveStep) { $userArgs += " --shove=step" }
 if ($Habits) { $userArgs += " --habits" }
+if ($Provoke) { $userArgs += " --provoke=$Provoke" }
 foreach ($opponentValue in $Opponent) {
 	foreach ($opponentPath in ($opponentValue -split ',')) {
 		if ($opponentPath) { $userArgs += " --opponent=$opponentPath" }
@@ -128,7 +131,7 @@ foreach ($opponentValue in $Opponent) {
 }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/duel_stats.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(stat|routes|score|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm|habit),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(stat|routes|score|modscore|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm|habit),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^DUEL STATS OK \d+$' })

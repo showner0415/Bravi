@@ -65,6 +65,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T23", "name": "섣부른 공격: 빈틈이 아닐 때 낸 공격은 상대 자세를 돌려줌", "fn": t23_rash_attack},
 		{"id": "T25", "name": "올려 막기: 표시된 공격은 들고만 있던 막기로는 버티기만", "fn": t25_raised_guard},
 		{"id": "T26", "name": "밀착 피격: 밀착에서 맞으면 자세가 더 깎임", "fn": _group_test.bind("T26")},
+		{"id": "T501", "name": "교전 피격 칸: 기본 1, 값 2면 교전에서 2칸(밀착은 제 값), 0은 1로 보고, 상대 데이터는 이 칸을 적지 않는다", "fn": t501_engage_hit_loss},
 		{"id": "T27", "name": "공격 가방: 묶음마다 같은 구성, 시드로 재현, 데이터는 그대로", "fn": t27_attack_bag},
 		{"id": "T177", "name": "조준 표: 사람 여덟은 상수, 표가 있으면 그 표", "fn": t177_aim_table},
 		{"id": "T178", "name": "멧돼지 표본의 표: 칼 쪽 부위가 없다", "fn": t178_boar_table},
@@ -97,6 +98,7 @@ func _copy_opponent() -> OpponentData:
 	o.stagger_time = base.stagger_time
 	o.stagger_recover_posture = base.stagger_recover_posture
 	o.rash_attack_posture_gain = base.rash_attack_posture_gain
+	o.engage_hit_posture_loss = base.engage_hit_posture_loss
 	o.close_hit_posture_loss = base.close_hit_posture_loss
 	o.idle_time_min = base.idle_time_min
 	o.idle_time_max = base.idle_time_max
@@ -211,6 +213,14 @@ func _real_with_habit(reset_on_touched: bool, count: int) -> OpponentData:
 func _make_close_hit_opp(loss: int) -> OpponentData:
 	var o := _make_opp("thrust")
 	o.close_hit_posture_loss = loss
+	return o
+
+
+## 찌르기만 하는 테스트용 상대에 교전 피격 값(과 밀착 값)을 직접 적은 것(결정 2217).
+func _make_engage_hit_opp(engage: int, close := 1) -> OpponentData:
+	var o := _make_opp("thrust")
+	o.engage_hit_posture_loss = engage
+	o.close_hit_posture_loss = close
 	return o
 
 
@@ -891,6 +901,28 @@ func _build_scenarios() -> void:
 	var none_all := func(_a: AttackData, _i: int) -> StringName: return &"none"
 	var wrong_all := func(_a: AttackData, _i: int) -> StringName: return &"wrong"
 
+	# ---------------- T501 교전 피격 칸 (결정 2217)
+	_add("501a 값 2, 교전에서 막지 않음", "T501",
+		func() -> OpponentData: return _make_engage_hit_opp(2),
+		func() -> Dictionary: return {"guard_fn": none_all},
+		_stop_at(DuelRecord.END),
+		func(r: Run, e: Array[String]) -> void:
+			_check_hit_sequence(r, e, 2, DT.Distance.ENGAGE))
+
+	_add("501b 값 2 · 밀착 1, 밀착에서는 밀착의 값", "T501",
+		func() -> OpponentData: return _make_engage_hit_opp(2, 1),
+		func() -> Dictionary: return {"guard_fn": none_all, "want_distance": DT.Distance.CLOSE},
+		_stop_at(DuelRecord.END),
+		func(r: Run, e: Array[String]) -> void:
+			_check_hit_sequence(r, e, 1, DT.Distance.CLOSE))
+
+	_add("501c 값 0은 1로 본다", "T501",
+		func() -> OpponentData: return _make_engage_hit_opp(0),
+		func() -> Dictionary: return {"guard_fn": none_all},
+		_stop_at(DuelRecord.END),
+		func(r: Run, e: Array[String]) -> void:
+			_check_hit_sequence(r, e, 1, DT.Distance.ENGAGE))
+
 	_add("26a 값 2, 밀착에서 막지 않음", "T26",
 		func() -> OpponentData: return _make_close_hit_opp(2),
 		func() -> Dictionary: return {"guard_fn": none_all, "want_distance": DT.Distance.CLOSE},
@@ -999,6 +1031,27 @@ func _t199_play(opp: OpponentData, seed_value: int, limit: float, cfg: Dictionar
 		core.tick(BASE_DELTA)
 		bot.update()
 	return core
+
+
+func t501_engage_hit_loss() -> String:
+	var errs: Array[String] = []
+	if OpponentData.new().engage_hit_posture_loss != 1:
+		errs.append("새 OpponentData의 기본값이 1이 아니다")
+	for path in _tres_files("res://data/opponents"):
+		if FileAccess.get_file_as_string(path).contains("engage_hit_posture_loss"):
+			errs.append("%s가 engage_hit_posture_loss를 적었다(기본값이 판을 정한다)" % path.get_file())
+	var grouped := _group_test("T501")
+	if grouped != "OK":
+		errs.append(grouped)
+	return _result(errs, " / ")
+
+
+func _tres_files(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	for name in DirAccess.get_files_at(dir_path):
+		if name.ends_with(".tres"):
+			out.append(dir_path.path_join(name))
+	return out
 
 
 func t10_delta_invariance() -> String:

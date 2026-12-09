@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="4_forbid"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/taddeo.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_no_thrust"]
+script = ExtResource("4_forbid")
+kind = 0
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "의사 타데오"
+dialogue = "견직 길드 시험관 마르치아가 회관 앞 약방 자리를 두고 칼로 묻겠다더군. 그 여자는 허리를 두 번 스치면 되묻는다오 — 맞힌 답도 한 번 더 의심하는 손이지.
+부탁은 하나요. 찌르지는 마시오. 찔린 상처는 속에서 곪소, 역병 한 해에 그런 상처는 다 봤소. 벤 상처라면 피 한 줄, 내가 꿰매겠소."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_no_thrust")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "벤 자리는 꿰맸소. 사흘이면 아물 거요."
+decline_line = "그럼 간판은 내가 들고 서 있겠소."
+fail_line = "오늘 일로는 약방 자리를 못 지키겠소."
+partial_line = "피는 봤소. 다만 부탁한 그대로는 아니었소."

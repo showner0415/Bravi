@@ -221,8 +221,21 @@ func _combo_key(commission: Commission) -> String:
 		var script_path: String = condition.get_script().resource_path
 		if condition is TargetPartCondition:
 			script_path += ":%d" % (condition as TargetPartCondition).target_part
+		elif condition is SequenceCondition and not (condition as SequenceCondition).steps.is_empty():
+			script_path += ":%d" % (condition as SequenceCondition).steps[0].part
+		elif condition is ProvokeCondition and (condition as ProvokeCondition).finish_part >= 0:
+			script_path += ":%d" % (condition as ProvokeCondition).finish_part
 		parts.append(script_path.get_file())
 	parts.sort()
+	var mods: Array[String] = []
+	for modifier in commission.modifiers:
+		var mod_path: String = modifier.get_script().resource_path.get_file()
+		if modifier.get("kind") != null:
+			mod_path += ":%d" % int(modifier.get("kind"))
+		mods.append(mod_path)
+	mods.sort()
+	if not mods.is_empty():
+		parts.append("+" + "+".join(mods))
 	return "%s | %s" % [",".join(parts), commission.opponent.resource_path.get_file() if commission.opponent != null else "(없음)"]
 
 

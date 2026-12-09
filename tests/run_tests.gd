@@ -41,6 +41,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/pause_tests.gd",
 	"res://tests/controls_tests.gd",
 	"res://tests/display_tests.gd",
+	"res://tests/counter_pages_tests.gd",
 	"res://tests/part_effect_tests.gd",
 	"res://tests/style_tests.gd",
 	"res://tests/practice_screen_tests.gd",
@@ -92,6 +93,10 @@ const TEST_FILES: Array[String] = [
 	"res://tests/text_reveal_tests.gd",
 	"res://tests/murmur_tests.gd",
 	"res://tests/sound_file_tests.gd",
+	"res://tests/modifier_tests.gd",
+	"res://tests/sequence_tests.gd",
+	"res://tests/timed_tests.gd",
+	"res://tests/provoke_tests.gd",
 ]
 
 ## 통계 층: 봇이 판을 여러 번 치르는 테스트(계획 Q01 D5). --layer=fast|stats가 있을 때만 가른다. 없으면 전부 돈다.

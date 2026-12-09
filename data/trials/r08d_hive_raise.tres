@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_provoke"]
+script = ExtResource("3_provoke")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "양봉가 체칠리아"
+dialogue = "퇴역병 브루노 양반이 또 제 벌통 언덕에서 담뱃대를 피웁니다. 이번엔 언덕 사람들 앞에서 자기 칼은 아무도 못 받는다고 큰소리를 쳤지요. 그 양반은 다리를 두 번 스치면 다리를 베고 위로 치켜 올립니다.
+다리를 일부러 스쳐서, 그 치켜 올리는 칼을 물러서 피하지 말고 두 번 받아내 주십시오. 그다음에 피 한 방울이면 됩니다. 그 전에 피를 보면 큰소리가 덜 꺾입니다."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_provoke")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "치켜 올리는 칼을 다 받아내고 피를 봤지요. 언덕이 조용해졌습니다."
+decline_line = "알겠습니다. 벌들에게는 제가 미안하다고 하지요."
+fail_line = "오늘도 언덕에서 담배 연기가 걷히지 않았습니다."
+partial_line = "피는 봤는데 부탁한 그대로는 아니었습니다. 그만큼 덜겠습니다."

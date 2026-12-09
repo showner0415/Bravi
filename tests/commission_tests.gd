@@ -40,6 +40,8 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T20", "name": "의뢰별 판 길이 (시드 %d개)" % Core.SIM_SEEDS, "fn": t20_lengths},
 		{"id": "T90", "name": "하루의 판 길이: 날마다의 확률 (시드 %d개)" % Core.SIM_SEEDS, "fn": t90_day_lengths},
 		{"id": "T92", "name": "패턴과 지기의 셈: 타격마다 막아낸 횟수, 높이가 틀린 막기", "fn": t92_throw_with_patterns},
+		{"id": "T502", "name": "져 주기의 실제 판: 바르톨로 · 베아트리체를 대본 손으로 돌려 충족도 = 100 - 의심도, 막아낸 수는 타격마다, 정산 글 \"막으려다 맞음\"", "fn": t502_throw_real_duels},
+		{"id": "T503", "name": "져 주기의 값은 파일에: 일곱 .tres의 조건에 열셋의 이름이 다 있고 값이 스크립트의 기본값과 같다", "fn": t503_throw_values_in_files},
 		{"id": "T41", "name": "첫 피: 손은 피, 머리 스침 감점은 꺼져 있다", "fn": t41_first_blood_parts},
 		{"id": "T44", "name": "유효타만 보는 조건과 일정의 비중", "fn": t44_hit_only},
 	]
@@ -529,6 +531,145 @@ func t18_throw() -> String:
 	cond.idle_period = 4.0
 	_expect(errs, cond.live_meter(record)["value"] == 45, "[18d] 새 의심 주기로 이전 사건을 다시 셈하지 않음")
 	_expect(errs, cond.live_meter(DuelRecord.new())["value"] == 0, "[18d] 새 판에 의심이 남음")
+	return _result(errs)
+
+
+# ================================================================ T502 · T503 (계획 R06 결정 2218 · 2219 · 2221)
+
+const THROW_REAL_PATHS := {
+	"바르톨로": "res://data/commissions/throw_match.tres",
+	"베아트리체": "res://data/commissions/variants/after_baker.tres",
+}
+const THROW_VALUE_NAMES := ["unguarded_suspicion", "wrong_guard_suspicion", "in_attack_suspicion", "idle_period", "idle_suspicion",
+	"far_allowance", "far_suspicion_per_second", "min_duration", "early_loss_suspicion", "min_blocks", "few_blocks_suspicion",
+	"min_touches", "few_touches_suspicion"]
+const THROW_HAND_SECONDS := 35.0
+
+
+## 막고 빈틈에만 받아치다가 THROW_HAND_SECONDS 뒤에 막기를 놓고 맞는 대본 손으로 의뢰 하나를 돌린 코어.
+func _throw_real_core(commission: Commission) -> DuelCore:
+	var holder := {}
+	var guard := func(_a: AttackData, _i: int) -> StringName:
+		var now: float = (holder["core"] as DuelCore).time
+		return &"hold" if now < THROW_HAND_SECONDS else &"none"
+	var counter := func(ev: Dictionary) -> Variant:
+		var now: float = (holder["core"] as DuelCore).time
+		return AIM_MID_THRUST if float(ev["recovery"]) > 0.0 and now < THROW_HAND_SECONDS else null
+	var core: DuelCore = _h.call("_make_core", commission.opponent, 1, commission.conditions, commission.opponent_wears_hat)
+	holder["core"] = core
+	var bot: RefCounted = Bot.new(core, {"guard_fn": guard, "counter_fn": counter})
+	while not core.ended and core.time < 200.0:
+		core.tick(Core.BASE_DELTA)
+		bot.call("update")
+	return core
+
+
+func _throw_cond_of(commission: Commission) -> ThrowUndetectedCondition:
+	for condition in commission.conditions:
+		if condition is ThrowUndetectedCondition:
+			return condition
+	return null
+
+
+func _throw_total(lines: Array[String]) -> int:
+	return int(lines[lines.size() - 1].get_slice("의심도 ", 1).get_slice(" — ", 0))
+
+
+## 손으로 만든 기록: 막기 넷 · 닿음 둘 · 35초에 마지막 맞음(상황 · 까닭이 인자) · 40초 패배.
+func _throw_hand_rec(situation: int, guard_miss: StringName) -> DuelRecord:
+	var rec := DuelRecord.new()
+	rec.add({"type": DuelRecord.DISTANCE, "t": 0.5, "distance": DT.Distance.ENGAGE})
+	for k in 2:
+		rec.add({"type": DuelRecord.ATTACK, "t": 5.0 + 5.0 * k, "result": DT.AttackResult.GRAZE, "part": DT.Part.TORSO,
+			"pressed_distance": DT.Distance.ENGAGE})
+	for k in 4:
+		rec.add({"type": DuelRecord.STRIKE, "t": 12.0 + 4.0 * k, "result": DT.StrikeResult.BLOCKED, "situation": DT.Situation.UNGUARDED})
+	rec.add({"type": DuelRecord.STRIKE, "t": 35.0, "result": DT.StrikeResult.HIT, "situation": situation, "guard_miss": guard_miss})
+	rec.ended = true
+	rec.end_reason = DT.EndReason.PLAYER_DEFEATED
+	rec.elapsed = 40.0
+	return rec
+
+
+func t502_throw_real_duels() -> String:
+	var errs: Array[String] = []
+	# ① 실제 판 둘
+	for who: String in THROW_REAL_PATHS:
+		var commission := load(THROW_REAL_PATHS[who]) as Commission
+		var cond := _throw_cond_of(commission)
+		if cond == null:
+			errs.append("[①·%s] 조건이 없다" % who)
+			continue
+		var core := _throw_real_core(commission)
+		_expect(errs, core.end_reason == DT.EndReason.PLAYER_DEFEATED, "[①·%s] 패배로 끝나지 않음 (사유 %d, %.1f초)" % [who, core.end_reason, core.record.elapsed])
+		if core.end_reason != DT.EndReason.PLAYER_DEFEATED:
+			continue
+		var blocks := 0
+		for ev in core.record.of_type(DuelRecord.STRIKE):
+			if ev["result"] == DT.StrikeResult.BLOCKED or ev["result"] == DT.StrikeResult.PARRIED:
+				blocks += 1
+		var lines := cond.explain(core.record)
+		var text := "\n".join(PackedStringArray(lines))
+		_expect(errs, cond.evaluate(core.record) == 100 - _throw_total(lines), "[①·%s] 충족도 %d (기대 100 - 의심도 %d)" % [who, cond.evaluate(core.record), _throw_total(lines)])
+		_expect(errs, core.record.elapsed > cond.min_duration and not text.contains("초도 안 되어"), "[①·%s] %.1f초인데 \"초도 안 되어\" 줄이 있다" % [who, core.record.elapsed])
+		if blocks < cond.min_blocks:
+			_expect(errs, text.contains("막아낸 횟수 %d회" % blocks), "[①·%s] 막아낸 횟수 줄이 %d회가 아니다: %s" % [who, blocks, text])
+		else:
+			_expect(errs, not text.contains("막아낸 횟수"), "[①·%s] 막아낸 %d회인데 부족 줄이 있다" % [who, blocks])
+		var idle := 0
+		for line in lines:
+			if line.begins_with("공격 없이"):
+				idle = int(line.get_slice(" 버팀 ", 1).get_slice("번", 0))
+		print("  INFO T502 정석 손 %s 충족도 %d · 공격 없이 %d번" % [who, cond.evaluate(core.record), idle])
+	# ② 틀린 막기로 맞음
+	var cond_hand := ThrowUndetectedCondition.new()
+	var wrong_text := "\n".join(PackedStringArray(cond_hand.explain(_throw_hand_rec(DT.Situation.WRONG_GUARD, &"height"))))
+	_expect(errs, wrong_text.contains("막으려다 맞음 1회 — 의심 +5"), "[②] 막으려다 맞음 줄이 없다: %s" % wrong_text)
+	_expect(errs, not wrong_text.contains("틀린 방향 막기"), "[②] 정산 글에 \"틀린 방향 막기\"가 남았다: %s" % wrong_text)
+	# ③ 나머지 두 줄은 글자가 그대로다(공격 중은 의심이 0이라 값을 올려야 줄이 선다)
+	var unguarded_text := "\n".join(PackedStringArray(cond_hand.explain(_throw_hand_rec(DT.Situation.UNGUARDED, &""))))
+	_expect(errs, unguarded_text.contains("무방비 상태로 맞음 1회"), "[③] 무방비 줄이 없다: %s" % unguarded_text)
+	var attack_cond := ThrowUndetectedCondition.new()
+	attack_cond.in_attack_suspicion = 7
+	var attack_text := "\n".join(PackedStringArray(attack_cond.explain(_throw_hand_rec(DT.Situation.IN_ATTACK, &""))))
+	_expect(errs, attack_text.contains("공격 중 상태로 맞음 1회 — 의심 +7"), "[③] 공격 중 줄이 없다: %s" % attack_text)
+	return _result(errs)
+
+
+func _tres_under(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	for name in DirAccess.get_files_at(dir_path):
+		if name.ends_with(".tres"):
+			out.append(dir_path.path_join(name))
+	for sub in DirAccess.get_directories_at(dir_path):
+		out.append_array(_tres_under(dir_path.path_join(sub)))
+	return out
+
+
+func t503_throw_values_in_files() -> String:
+	var errs: Array[String] = []
+	var defaults := ThrowUndetectedCondition.new()
+	var found := 0
+	for path in _tres_under("res://data"):
+		var text := FileAccess.get_file_as_string(path)
+		if not text.contains("throw_undetected_condition.gd"):
+			continue
+		found += 1
+		for value_name in THROW_VALUE_NAMES:
+			if not text.contains("\n%s = " % value_name):
+				errs.append("%s에 %s가 없다" % [path.get_file(), value_name])
+		var commission := load(path) as Commission
+		var cond := _throw_cond_of(commission) if commission != null else null
+		if cond == null:
+			errs.append("%s에서 조건을 읽지 못했다" % path.get_file())
+			continue
+		for value_name in THROW_VALUE_NAMES:
+			var got: Variant = cond.get(value_name)
+			var want: Variant = defaults.get(value_name)
+			if got != want:
+				errs.append("%s의 %s %s (기본값 %s)" % [path.get_file(), value_name, str(got), str(want)])
+	if found == 0:
+		errs.append("져 주기 조건을 싣는 파일이 하나도 없다")
 	return _result(errs)
 
 

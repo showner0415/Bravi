@@ -792,7 +792,7 @@ if (-not $needGodot) {
 				if ($script:failLines.Count -eq 0 -or -not ($script:failLines[$script:failLines.Count - 1] -like "${step}:*")) { $script:failLines.Add("${step}: $($r.Text)") }
 			}
 		}
-		$botKeep = '^(stat|score|parts|hold|disarm|meet|cover|feint|routes|habit|withdraw|dist|bandact|walkratio|reach|overlap|counter),'
+		$botKeep = '^(stat|score|modscore|parts|hold|disarm|meet|cover|feint|routes|habit|withdraw|dist|bandact|walkratio|reach|overlap|counter),'
 		# main batch
 		$simpleMissing = @($missing | Where-Object { $_.Kind -eq 'step' } | ForEach-Object { $_.Step })
 		$uiMiss = @($missing | Where-Object { $_.Kind -eq 'ui' } | ForEach-Object { $_.Shot })

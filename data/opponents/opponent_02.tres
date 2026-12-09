@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=77 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=83format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -824,6 +824,90 @@ script = ExtResource("6_tier")
 from_day = 11
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("pattern_sweep_t7"), SubResource("pattern_sweep_back_t7"), SubResource("attack_double_thrust"), SubResource("attack_thrust_slash")])
 
+[sub_resource type="Resource" id="sweep_return_top_mid"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "휩쓸기"
+direction = 1
+tell_time = 0.6
+tell_pose = SubResource("pose_sweep_rl_mid")
+hold_arm_deg = -15.6
+strike_pose = SubResource("pose_sweep_rl_mid")
+recover_arm_deg = -15.6
+pose_color = Color(0.62, 0.12, 0.5, 1)
+
+[sub_resource type="Resource" id="sweep_return_low_mid"]
+script = ExtResource("1_attack")
+heights = Array[int]([2])
+attack_name = "휩쓸기"
+direction = 1
+tell_time = 0.6
+tell_pose = SubResource("pose_sweep_rl_mid")
+hold_arm_deg = -15.6
+strike_pose = SubResource("pose_sweep_rl_mid")
+recover_arm_deg = -15.6
+pose_color = Color(0.62, 0.12, 0.5, 1)
+
+[sub_resource type="Resource" id="sweep_round"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "둘레 휩쓸기"
+direction = 0
+tell_time = 1.0
+recovery_time = 1.8
+weight = 1.0
+is_big = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.62, 0.12, 0.5, 1)
+chain = Array[Resource]([SubResource("sweep_lr_low_mid"), SubResource("sweep_lr_end"), SubResource("sweep_return_top_mid")])
+sweep = true
+signature = true
+
+[sub_resource type="Resource" id="sweep_round_up"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "둘레 휩쓸기"
+direction = 0
+tell_time = 1.0
+recovery_time = 1.8
+weight = 1.0
+is_big = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.62, 0.12, 0.5, 1)
+chain = Array[Resource]([SubResource("sweep_lr_top_mid"), SubResource("sweep_lr_end"), SubResource("sweep_return_low_mid")])
+sweep = true
+signature = true
+
+[sub_resource type="Resource" id="pattern_sweep_t8"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+variants = Array[Resource]([SubResource("pattern_sweep_down"), SubResource("pattern_sweep_low"), SubResource("sweep_bend"), SubResource("sweep_stair"), SubResource("sweep_vert"), SubResource("sweep_return"), SubResource("sweep_round"), SubResource("sweep_round_up")])
+attack_name = "휩쓸기"
+direction = 0
+tell_time = 1.0
+recovery_time = 1.6
+weight = 2.0
+is_big = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.62, 0.12, 0.5, 1)
+chain = Array[Resource]([SubResource("sweep_lr_mid"), SubResource("sweep_lr_end")])
+sweep = true
+signature = true
+
+[sub_resource type="Resource" id="tier_8"]
+script = ExtResource("6_tier")
+from_day = 53
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("pattern_sweep_t8"), SubResource("pattern_sweep_back_t7"), SubResource("attack_double_thrust"), SubResource("attack_thrust_slash")])
+
 [sub_resource type="Resource" id="raise_up"]
 script = ExtResource("1_attack")
 heights = Array[int]([0])
@@ -892,4 +976,4 @@ stagger_pose = SubResource("pose_stagger")
 complacent_pose = SubResource("pose_complacent")
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("pattern_sweep"), SubResource("pattern_sweep_back")])
 habits = Array[ExtResource("2_habit")]([SubResource("habit_raise")])
-tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6"), SubResource("tier_7")])
+tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6"), SubResource("tier_7"), SubResource("tier_8")])

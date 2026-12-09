@@ -7,6 +7,9 @@ extends CommissionCondition
 ## - 진행 중에 쌓이는 것(게이지의 value, 줄어들지 않는다): 맞을 때의 상황, 공격 없이 버틴 시간, 멀리에 머문 시간
 ## - 지는 순간에 확정되는 것(게이지의 pending, 조건을 채우면 사라진다): 너무 빨리 짐, 막아낸 횟수 부족, 닿은 횟수 부족
 
+## 정산 글의 맞은 상황(Situation 순서). 높이 · 떼었다 누른 막기를 가르는 글은 HUD · 요약이 guard_miss로 따로 쓴다(결정 2218).
+const TAKEN_LABELS := ["무방비 상태로 맞음", "막으려다 맞음", "공격 중 상태로 맞음"]
+
 @export_group("맞을 때의 상황")
 @export var unguarded_suspicion := 20
 @export var wrong_guard_suspicion := 5
@@ -153,7 +156,7 @@ func _tally(record: DuelRecord, with_details := false) -> Dictionary:
 		var points: int = history.taken[situation] * per_situation[situation]
 		if points > 0:
 			if with_details:
-				items.append(["%s 상태로 맞음 %d회" % [DuelTypes.SITUATION_NAMES[situation], history.taken[situation]], points])
+				items.append(["%s %d회" % [TAKEN_LABELS[situation], history.taken[situation]], points])
 			value += points
 	if idle_count > 0:
 		if with_details:

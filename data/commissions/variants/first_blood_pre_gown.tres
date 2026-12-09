@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/emilio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "포목상 에밀리오"
+dialogue = "바르톨로 그 작자가 장터 한복판에서 내 이름을 더럽혔소. 피 한 방울이면 족하오. 죽일 것까진 없고, 얼굴은 건드리지 마시오. 다음 장날에도 마주쳐야 하니. 공격이 자꾸 막히면 성질을 못 이기고 크게 휘두른다는 말도 있소.
+듣자 하니 그자는 찌르기는 금방 거둬들이지만 베고 나면 한참 허우적댄다 하오."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 30
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "깔끔하오. 얼굴은 멀쩡하고 내 체면은 섰으니 더 바랄 게 없소. 장날에 들르시오."
+decline_line = "…그렇소? 알겠소, 다른 칼을 찾아보리다."
+fail_line = "피 한 방울 못 보고 돌아왔소? 그자가 장터에서 또 떠들 것이오. 이래서는 값을 치를 수 없소."
+partial_line = "피는 봤소만, 얼굴은 건드리지 말랬잖소. 장날마다 그 흉터를 마주쳐야 하오. 값은 깎겠소."
+haggle_agree_line = "장사꾼에게 값을 올려 부르시는군. 좋소, 대신 한 치의 흠도 없어야 하오."
+haggle_refuse_line = "셈이 맞지 않소. 처음 값으로 하되, 얹어 주려던 덤은 줄이겠소."
+excluded_flags = PackedStringArray("knot.town_gown")

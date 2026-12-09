@@ -10,8 +10,8 @@ const STAGE_SIZES := {"alley.tres": Vector2i(1920, 1080), "court.tres": Vector2i
 ## 결정 295의 표: 의뢰 파일 -> 무대 파일.
 const ASSIGNED := {
 	"first_blood.tres": "piazza.tres", "feather_cut.tres": "alley.tres", "throw_match.tres": "court.tres",
-	"first_blood_usurer.tres": "piazza.tres", "throw_bet.tres": "alley.tres",
-	"first_blood_poor.tres": "alley.tres", "legs_only.tres": "court.tres",
+	"first_blood_usurer.tres": "piazza.tres", "throw_bet.tres": "alley.tres", "throw_bet_s1_kept.tres": "alley.tres", "throw_bet_s1_failed.tres": "alley.tres", "usurer_hand_s1_done.tres": "court.tres",
+	"first_blood_poor.tres": "alley.tres", "legs_only.tres": "court.tres", "legs_only_s1_kept.tres": "court.tres", "legs_only_s1_failed.tres": "court.tres", "first_blood_usurer_s1_kept.tres": "piazza.tres", "first_blood_usurer_s1_failed.tres": "piazza.tres",
 	"spar.tres": "court.tres", "court_beehive.tres": "court.tres", "noble_baker.tres": "alley.tres",
 	"pair_hatter.tres": "piazza.tres", "pair_baker.tres": "piazza.tres", "after_baker.tres": "piazza.tres", "after_hatter.tres": "alley.tres",
 	"close_baker.tres": "piazza.tres", "rival_milliner.tres": "alley.tres", "dun_master.tres": "court.tres",
@@ -28,6 +28,8 @@ const ASSIGNED := {
 	"sheath_adele.tres": "court.tres", "hearing_anselmo.tres": "piazza.tres", "market_silvio.tres": "alley.tres",
 	"ledger_serafina.tres": "alley.tres", "amends_leandro.tres": "piazza.tres",
 	"draper_apron.tres": "piazza.tres", "bet_head.tres": "piazza.tres", "dance_shove.tres": "court.tres",
+	"draper_apron_s1_kept.tres": "piazza.tres", "draper_apron_s1_failed.tres": "piazza.tres", "dance_shove_s1_done.tres": "court.tres",
+	"draper_belt.tres": "piazza.tres", "dance_hall.tres": "court.tres",
 	"sister_hat.tres": "alley.tres", "milliner_hold.tres": "alley.tres", "milliner_hold_pre_mask.tres": "alley.tres","usurer_hand.tres": "court.tres",
 	"scar_nino.tres": "alley.tres", "guild_matteo.tres": "piazza.tres",
 	"edict_anselmo.tres": "piazza.tres",
@@ -36,10 +38,13 @@ const ASSIGNED := {
 	"appeal_1.tres": "court.tres", "appeal_2.tres": "court.tres", "appeal_3.tres": "alley.tres",
 	"town_gown_1.tres": "alley.tres", "town_gown_2.tres": "court.tres", "town_gown_3.tres": "piazza.tres", "town_gown_4.tres": "court.tres",
 	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres",
+	"first_blood_pre_gown.tres": "piazza.tres", "first_blood_usurer_pre_exam.tres": "piazza.tres", "bet_head_pre_hand.tres": "piazza.tres", "throw_match_s1_late.tres": "court.tres",
 	"throw_match_s1_kept.tres": "court.tres", "throw_match_s1_failed.tres": "court.tres", "sister_hat_s1_kept.tres": "alley.tres", "sister_hat_s1_failed.tres": "alley.tres",
 	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres",
 	"masterpiece_1.tres": "court.tres", "masterpiece_2.tres": "alley.tres", "masterpiece_3.tres": "court.tres",
 	"wedding_1.tres": "court.tres", "wedding_2.tres": "alley.tres", "wedding_3.tres": "piazza.tres", "draper_awning.tres": "piazza.tres",
+	"relic_1.tres": "alley.tres", "relic_2.tres": "court.tres", "relic_3.tres": "piazza.tres", "relic_4.tres": "alley.tres",
+	"physician_1.tres": "court.tres", "physician_2.tres": "alley.tres", "physician_3.tres": "piazza.tres", "customs_dice.tres": "court.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

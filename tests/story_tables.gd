@@ -6,7 +6,7 @@ extends RefCounted
 const CROSSOVER := {
 	"dojo_1": {"who": ["opponent_03.tres"], "decision": 2079},
 	"dojo_2": {"who": ["무용 교사 오르솔라", "opponent_06.tres"], "decision": 2089},
-	"dojo_3": {"who": ["대금업자 비토리오"], "decision": 2079},
+	"dojo_3": {"who": ["대금업자 비토리오", "opponent_05.tres"], "decision": 2079},
 	"dojo_4": {"who": ["opponent_03.tres"], "decision": 2079},
 	"dyers_1": {"who": ["opponent_03.tres"], "decision": 2102},
 	"dyers_2": {"who": ["opponent_03.tres"], "decision": 2102},
@@ -27,12 +27,36 @@ const CROSSOVER := {
 	"town_gown_2": {"who": ["opponent_03.tres"], "decision": 2372},
 	"wedding_2": {"who": ["opponent_03.tres"], "decision": 2439},
 	"wedding_3": {"who": ["opponent_07.tres"], "decision": 2439},
+	"relic_3": {"who": ["opponent_11.tres"], "decision": 2514},
+	# 결정 2538: 되풀이 사본(에밀리오 · 오르솔라 S1)의 상대를 굴리엘모 쏠림을 풀려고 04 · 05로 옮겨서 생긴 겹침
+	"sheath_adele": {"who": ["opponent_05.tres"], "decision": 2538},
+	"ledger_serafina": {"who": ["opponent_04.tres"], "decision": 2538},
+	"dyers_3": {"who": ["opponent_04.tres"], "decision": 2538},
+	"appeal_1": {"who": ["opponent_04.tres"], "decision": 2538},
+	"appeal_3": {"who": ["opponent_04.tres"], "decision": 2538},
+	"town_gown_4": {"who": ["opponent_05.tres"], "decision": 2538},
+	"physician_3": {"who": ["opponent_05.tres"], "decision": 2538},
+	# 결정 2562: 일정 밖 판 셋이 tail_b*에 서서 12 · 13 · 14가 되풀이 상대가 됨
+	"appeal_2": {"who": ["opponent_12.tres"], "decision": 2562},
+	"town_gown_1": {"who": ["opponent_12.tres"], "decision": 2562},
+	"town_gown_3": {"who": ["opponent_12.tres"], "decision": 2562},
+	"physician_1": {"who": ["opponent_12.tres"], "decision": 2562},
+	"masterpiece_1": {"who": ["opponent_13.tres"], "decision": 2562},
+	"masterpiece_2": {"who": ["opponent_13.tres"], "decision": 2562},
+	"masterpiece_3": {"who": ["opponent_13.tres"], "decision": 2562},
+	"wedding_1": {"who": ["opponent_13.tres"], "decision": 2562},
+	"relic_1": {"who": ["opponent_14.tres"], "decision": 2562},
+	"relic_4": {"who": ["opponent_14.tres"], "decision": 2562},
+	"physician_2": {"who": ["opponent_14.tres"], "decision": 2562},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
 	[["carnival_3.tres", "clara_mask.tres"], 2266], [["fathers_sword_2.tres", "veteran_1.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266],
-	[["milliner_hold.tres", "milliner_hold_pre_mask.tres"], 2273], [["lace_2.tres", "rival_milliner.tres"], 2284],
-	[["masterpiece_3.tres", "usurer_exam.tres"], 2439], [["pair_hatter.tres", "wedding_3.tres"], 2439], [["first_blood_usurer.tres", "wedding_2.tres"], 2439]]
+	[["lace_2.tres", "rival_milliner.tres"], 2284],
+	[["masterpiece_3.tres", "usurer_exam.tres"], 2439], [["pair_hatter.tres", "wedding_3.tres"], 2439], [["first_blood_usurer.tres", "wedding_2.tres"], 2439],
+	[["dance_beat.tres", "physician_3.tres"], 2514], [["count_toll.tres", "customs_dice.tres"], 2514],
+	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
+	[["dance_hall.tres", "spar.tres"], 2571]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
 const CHARACTERS := {
@@ -52,19 +76,34 @@ const CHARACTER_KINDS := {
 	"adele": "main", "anselmo": "main", "nino": "main", "tomaso": "main", "nella": "main", "raffaele": "main",
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
-	"benedetto": "planned", "taddeo": "planned", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
+	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []
 
-## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다).
+## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. 결정 2535: failed가 ""이면 한 갈래(kept = done 사본 하나), foe가 있으면 사본의 상대만 foe. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다).
 const RECURRING_STEPS := [
 	{"base": "res://data/commissions/throw_match.tres", "kept": "res://data/commissions/variants/throw_match_s1_kept.tres", "failed": "res://data/commissions/variants/throw_match_s1_failed.tres",
-		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": false, "same_duel_failed": true, "done_from_day": 37, "decision": 2243},
+		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": false, "same_duel_failed": true, "done_from_day": 37, "decision": 2243,
+		"late_base": "res://data/commissions/variants/throw_match_s1_late.tres"},  # 096c 2561 — tail_b*에서 S0 자리를 잇는 같은 판 사본
 	{"base": "res://data/commissions/variants/sister_hat.tres", "kept": "res://data/commissions/variants/sister_hat_s1_kept.tres", "failed": "res://data/commissions/variants/sister_hat_s1_failed.tres",
 		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 37, "decision": 2243},
 	{"base": "res://data/commissions/variants/clara_mask.tres", "kept": "res://data/commissions/variants/clara_mask_s1_kept.tres", "failed": "res://data/commissions/variants/clara_mask_s1_failed.tres",
 		"done_flag": "clara_mask_done", "kept_flag": "clara_mask_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 34, "decision": 2244},  # 079b 2271 — 꼬리 6 · 7의 문 자리
+	{"base": "res://data/commissions/variants/draper_apron.tres", "kept": "res://data/commissions/variants/draper_apron_s1_kept.tres", "failed": "res://data/commissions/variants/draper_apron_s1_failed.tres",
+		"done_flag": "draper_silk_done", "kept_flag": "draper_silk_kept", "same_duel_kept": false, "same_duel_failed": false, "done_from_day": 19, "decision": 2536,
+		"foe": "res://data/opponents/opponent_04.tres"},
+	{"base": "res://data/commissions/variants/dance_shove.tres", "kept": "res://data/commissions/variants/dance_shove_s1_done.tres", "failed": "",
+		"done_flag": "knot.dojo", "kept_flag": "knot.dojo", "same_duel_kept": false, "same_duel_failed": false, "done_from_day": 32, "decision": 2537,
+		"foe": "res://data/opponents/opponent_05.tres"},
+	{"base": "res://data/commissions/variants/throw_bet.tres", "kept": "res://data/commissions/variants/throw_bet_s1_kept.tres", "failed": "res://data/commissions/variants/throw_bet_s1_failed.tres",
+		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 37, "decision": 2548},
+	{"base": "res://data/commissions/variants/usurer_hand.tres", "kept": "res://data/commissions/variants/usurer_hand_s1_done.tres", "failed": "",
+		"done_flag": "knot.dojo", "kept_flag": "knot.dojo", "same_duel_kept": true, "same_duel_failed": false, "done_from_day": 32, "decision": 2549},
+	{"base": "res://data/commissions/variants/legs_only.tres", "kept": "res://data/commissions/variants/legs_only_s1_kept.tres", "failed": "res://data/commissions/variants/legs_only_s1_failed.tres",
+		"done_flag": "knot.veteran", "kept_flag": "veteran_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 52, "decision": 2584},
+	{"base": "res://data/commissions/variants/first_blood_usurer.tres", "kept": "res://data/commissions/variants/first_blood_usurer_s1_kept.tres", "failed": "res://data/commissions/variants/first_blood_usurer_s1_failed.tres",
+		"done_flag": "knot.dojo", "kept_flag": "dojo_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 32, "decision": 2585},
 ]
 
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.
@@ -72,13 +111,23 @@ const NEW_FACES := {
 	"opponent_11": {"first_tale": "carnival_1", "gate": "knot.carnival", "decision": 2260},
 	"opponent_12": {"first_tale": "town_gown_1", "gate": "knot.town_gown", "decision": 2365},
 	"opponent_13": {"first_tale": "masterpiece_1", "gate": "knot.masterpiece", "decision": 2439},
+	"opponent_14": {"first_tale": "relic_1", "gate": "knot.relic", "decision": 2514},
 }
 
 ## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐.
 const DOOR_SLOTS := [
 	{"before": "res://data/commissions/variants/milliner_hold_pre_mask.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
 		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271},
+	{"before": "res://data/commissions/variants/first_blood_pre_gown.tres", "same_as": "res://data/commissions/first_blood.tres",
+		"step_base": "res://data/commissions/variants/draper_gown.tres", "gate": "knot.town_gown", "decision": 2560},
+	{"before": "res://data/commissions/variants/first_blood_usurer_pre_exam.tres", "same_as": "res://data/commissions/variants/first_blood_usurer.tres",
+		"step_base": "res://data/commissions/variants/usurer_exam.tres", "gate": "knot.masterpiece", "decision": 2560},
+	{"before": "res://data/commissions/variants/bet_head_pre_hand.tres", "same_as": "res://data/commissions/variants/bet_head.tres",
+		"step_base": "res://data/commissions/variants/bet_hand.tres", "gate": "knot.relic", "decision": 2560},
 ]
 
+## 막간 꼬리 tail_b*가 서는 첫날(결정 2558) — 그 앞 칸은 tail_*.
+const TAIL_B_FROM := 79
+
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
-const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}}
+const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}, "opponent_02": {"tier": 8, "from_day": 53, "after_tale": "veteran_4", "decision": 2581}, "opponent_03": {"tier": 7, "from_day": 33, "after_tale": "dojo_4", "decision": 2582}}

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" uid="uid://7kjmsboxuwl5" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Script" uid="uid://bhipl725v5v8b" path="res://scripts/commission/sequence_step.gd" id="4_step"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/guglielmo.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="step_arm"]
+script = ExtResource("4_step")
+part = 3
+
+[sub_resource type="Resource" id="step_head"]
+script = ExtResource("4_step")
+part = 0
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("4_step")]([SubResource("step_arm"), SubResource("step_head")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "제빵사 굴리엘모"
+dialogue = "모자 가게 베아트리체가 장 서는 날 아침에 또 간판을 제 굴뚝 앞으로 옮겼습죠. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벱죠.
+먼저 칼 든 팔을 스쳐 손을 무겁게 해 놓고, 그다음 머리에 한 줄 그어 주십쇼. 팔보다 먼저 머리엔 칼끝도 대지 마십쇼. 머리부터 그으면 동네에선 운이 좋았다고만 합죠."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "팔부터, 그다음 머리. 동네가 다 봤습죠. 간판은 내려갔습니다."
+decline_line = "그럽죠. 간판은 제가 사다리 놓고 돌려 달겠습죠."
+fail_line = "오늘 일로는 간판을 못 내리겠습죠."
+partial_line = "머리에 긋긴 했는데 부탁한 그대로는 아니었습죠. 그만큼 깎습죠."

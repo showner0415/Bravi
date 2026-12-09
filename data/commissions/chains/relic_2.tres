@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_09.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/benedetto.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 45
+early_hint = "아직입니다"
+ready_text = "이제 끝내 주세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "순례자 베네데토"
+dialogue = "베네데토입니다. 고개를 넘을 순례 무리를 기다리며 성벽 밖 구호소에 묵고 있습니다. 밤마다 멧돼지가 숲에서 내려와 텃밭을 뒤집고, 함을 둔 헛간 문까지 들이받습니다. 그 짐승은 세 번 막히면 엄니를 크게 휘두른답니다.
+수사님은 짐승에게도 먼저 칼을 대지 말라십니다. 가슴께를 먼저 찌르면 멈춘다지만, 다 받아 내기 전엔 칼을 대지 마십시오. 다 받아 낸 다음에 치면 숲으로 돌아간답니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 6
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "다 받아 내고 치니 숲으로 돌아갔습니다. 헛간 문이 조용합니다."
+decline_line = "알겠습니다. 헛간 문에 빗장을 하나 더 걸지요."
+fail_line = "짐승이 텃밭을 다 뒤집고 갔습니다. 함은 무사합니다."
+partial_line = "숲으로 돌아가긴 했는데 먼저 칼을 댔다고 수사님이 혀를 차십니다. 덜겠습니다."
+sets_flags = PackedStringArray("chain.relic.2")
+requires_flags = PackedStringArray("chain.relic.1")
+excluded_flags = PackedStringArray("chain.relic.2")
