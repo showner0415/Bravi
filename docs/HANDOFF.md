@@ -56,7 +56,7 @@
 
 > **규칙 갈래에게 — 2026-12-08: Q01이 고친 공용 파일**: `tests/run_tests.gd`(`STATS_IDS` · `--layer` · `FILE,` · `LAYER,` 줄 — 인자 없으면 출력 그대로, `TEST_FILES` 끝에 `score_script_tests.gd`), `tests/run_tests.ps1`(`-Layer`), `tests/ui_shots.gd` · `tests/run_ui_shots.ps1`(`--only` · `-Filter` · `PREREQ`), `tests/verify.ps1`(새 인자 다섯 — 69행 봇 단계 목록 · `$scripts` · `$extra` 그대로), `tests/part_counter_shots.gd`(끝내기 전 소리 멈춤 · 1초 · `Beeper` 캐시 비움 — 이것 없이는 `counter`가 12-02부터 FAIL), 새 `tests/check.ps1` · `tests/impact.psd1` · `tests/score_script_tests.gd`. **새 테스트 파일 · 새 상대 · 새 UI 장을 더하면 `tests/impact.psd1`에도 줄을 더하고, 테스트에서 `res://` 경로를 `%` · `+`로 지으면 표의 `hand` 줄에** — `check.ps1 -DryRun`이 표 검사로 막는다(종료 2). 결정 2490~2499 · 테스트 T490을 썼다.
 
-### 사운드 갈래 A — A02 3차 판까지 굳힘, M5만 4차 판(`듣기판-4차.html`)을 띄움 — 사용자 고르기를 기다림 (2026-12-09)
+### 사운드 갈래 A — A02 고를 판 끝(M5 = C로 모든 축이 굳음, 결정 6183) — 다음은 넣기(굳힌 글자로 나머지 열쇠를 만들어 손질 · 자리 · MANIFEST) · A07 (2026-12-09)
 
 **A02 3차 판 결과(결정 6176~6182)**: M4-A · M6-B · E4-A · U2-A · E3-E 나머지 통과 · A1-A(넣을지는 임시 키 F8 — `scripts/sound.gd` `_input`이 Ambience 버스를 끄고 켬, 정한 뒤 걷어 냄). M5는 둘 다 떨어져 4차 C · D · E(바이블 11.8절, `_도구\gen_round4.ps1`, 기록 `gen4.tsv`). 다음: M5 고름 → 굳힌 글자로 축의 나머지 열쇠를 만들어 넣기(12절 6) · A07(예외 결투 곡 칸).
 
