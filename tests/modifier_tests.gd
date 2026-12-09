@@ -293,7 +293,9 @@ func t510_trial_data() -> String:
 	for c in trials:
 		var name := c.resource_path.get_file()
 		_expect(errs, c.opponent != null and c.client_portrait != null, "[① %s] 상대 또는 그림이 없다" % name)
-		_expect(errs, not c.conditions.is_empty() and not c.modifiers.is_empty(), "[① %s] 본 조건 또는 덧조건이 없다" % name)
+		_expect(errs, not c.conditions.is_empty(), "[① %s] 본 조건이 없다" % name)
+		if name.begins_with("r08a_"):
+			_expect(errs, not c.modifiers.is_empty(), "[① %s] 덧조건이 없다" % name)
 		_expect(errs, c.resource_path.begins_with(TRIAL_DIR + "/") and not c.resource_path.begins_with(COMMISSION_DIR), "[⑥ %s] 경로가 시험 폴더가 아니다" % name)
 		_expect(errs, portraits.has(c.client_name), "[② %s] 같은 이름의 진짜 의뢰가 없다 (%s)" % [name, c.client_name])
 		if portraits.has(c.client_name) and c.client_portrait != null:

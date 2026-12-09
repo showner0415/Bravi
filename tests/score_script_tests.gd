@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 55
-const KIND_COUNT := 7
+const ROW_COUNT := 61
+const KIND_COUNT := 8
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 열아홉 × (해냄 · 실수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 일곱", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 스물하나 × (해냄 · 실수 · 차례 어김) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 여덟", "fn": t490_score_scripts},
 	]
 
 
@@ -209,6 +209,19 @@ func _rows() -> Array[Dictionary]:
 		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _dist(6.0, DT.Distance.FAR, "withdraw"), _dist(8.0, DT.Distance.ENGAGE), _attack(11.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
 	rows.append(_row(TRIALS + "r08a_no_retreat.tres", "실수",
 		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(7.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	# R08b의 차례 판 둘(결정 5014 · 5015): 몸통 스침은 공짜, 뒤 단계 부위의 스침은 어김 -25, 마지막만 맞히면 건너뜀 -50.
+	rows.append(_row(TRIALS + "r08b_arm_head.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r08b_arm_head.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, PART.HEAD), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 75, 75, true))
+	rows.append(_row(TRIALS + "r08b_arm_head.tres", "앞 단계 빠짐",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.HEAD)], win, 50, 50, true))
+	rows.append(_row(TRIALS + "r08b_leg_torso.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r08b_leg_torso.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(TRIALS + "r08b_leg_torso.tres", "앞 단계 빠짐",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
 	return rows
 
 
@@ -291,6 +304,8 @@ func _kind(condition: CommissionCondition) -> String:
 		return "SPAR"
 	if condition is HoldCondition:
 		return "HOLD"
+	if condition is SequenceCondition:
+		return "SEQUENCE"
 	if condition is ForbidCondition:
 		return "FORBID"
 	return "OTHER"
