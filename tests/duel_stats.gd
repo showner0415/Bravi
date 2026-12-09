@@ -17,6 +17,7 @@ extends SceneTree
 ## 흔들림(step-jitter): --step-jitter=<초> late·tight가 돌아오는 W의 시각에 여섯 칸 차례(난수 아님)로 더하는 어긋남. --retreat-on=all|pattern 물러설 공격(pattern은 걸음 있는 길·큰 공격만). --inout=E,L 들락날락의 들어감·나옴 게이지(기본 0.2,0.8).
 ## 져 주기(throw): --throw=ready|<초> 풀린 뒤에는 막지도 물러서지도 않고 타격 0.25초 앞에 가운데 중단을 눌러 공격 중에 맞는 봇. ready는 의뢰 게이지의 pending이 0이 된 뒤, 숫자는 그 초 뒤(결정 1345). 준 줄에는 ",throw=.."가 붙고 "throw," 줄이 선다.
 ## 버릇(계획 R05a): --habit-dive=block|retreat 물러서는 길(late·tight)이 버릇 반응의 뛰어들기에도 물러서는가(기본 block — 로렌초 뿌리는 늘 막는다), --shove=stay|step 밀치기의 예비 동작이 밀착이면 곧바로 한 칸 빠져 받는 손, --habits "habit," 줄(트리거별 반응 수 · 결과 · 반응 뒤 빈틈). 안 주면 줄이 옛 그대로다.
+## 끌어내기(계획 R08d 결정 5043): --provoke=on|<조준> 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않고, 조준 값이면 그때까지 받아치는 조준도 그것으로 바꾼다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",provoke=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
 ## 줄: "stat,<상대>,<9칸|가로만>,<counter>,..." 하나가 설정 하나. 판정이 아니라 견줄 수다(통과 기준은 줄이 다 나오는 것뿐).
 
@@ -56,6 +57,8 @@ var _finisher_arm := false
 var _finisher_head := false
 ## 받는 마디를 참는 봇(계획 048 결정 778): 조건의 게이지가 100이 되기 전에는 받아치지 않는다.
 var _patient := false
+## 끌어내기(계획 R08d 결정 5043): 비지 않으면 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않는다.
+var _provoke := ""
 ## 송곳 가림(계획 053 결정 837): last면 받아치는 조준이 막은 타격의 칸 그대로(counter를 덮는다), spike는 가림을 읽지 않을 확률.
 var _aim_last := false
 var _spike := 0.0
@@ -194,6 +197,12 @@ func _initialize() -> void:
 			_shove_step = arg.trim_prefix("--shove=") == "step"
 		elif arg == "--habits":
 			_habits_on = true
+		elif arg.begins_with("--provoke="):
+			_provoke = arg.trim_prefix("--provoke=")
+			if not _provoke in ["on", "same", "mid", "thrust", "arm", "low", "head", "hand"]:
+				print("stat,%s,모르는 끌어내기 조준" % _provoke)
+				quit(1)
+				return
 		elif arg.begins_with("--throw="):
 			_throw_arg = arg.trim_prefix("--throw=")
 		elif arg.begins_with("--time-limit="):
@@ -285,6 +294,8 @@ func _initialize() -> void:
 				guard_tag += ",chase=%.2f" % chase
 			if _patient:
 				guard_tag += ",patient"
+			if _provoke != "":
+				guard_tag += ",provoke=%s" % _provoke
 			if _aim_last:
 				guard_tag += ",aim=last"
 			if _spike > 0.0:
@@ -383,7 +394,11 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		var height := int(ev.get("height", -1))
 		if _aim_last:
 			return [atk.direction, height if height >= 0 else DT.Height.MID]
-		match counter:
+		var aim_counter := counter
+		# 끌어내기(결정 5043): 조건의 게이지가 찰 때까지만 이 조준으로 받아친다.
+		if _provoke != "" and _provoke != "on" and not _meter_full(core.record):
+			aim_counter = _provoke
+		match aim_counter:
 			"same":
 				return [atk.direction, height if height >= 0 else DT.Height.MID]
 			"arm":
@@ -403,6 +418,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		"guard_fn": guard, "step_fn": guard, "counter_fn": aim, "counter_delay": delay,
 		"finisher": [DT.Direction.CENTER, DT.Height.MID], "want_distance": DT.Distance.ENGAGE,
 	}
+	if _provoke != "":
+		cfg["finish_gate"] = func() -> bool: return _meter_full(core.record)
 	if not _finisher_on:
 		cfg.erase("finisher")
 	elif _finisher_low:

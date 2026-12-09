@@ -1,6 +1,7 @@
 extends RefCounted
 ## T519: 끌어내기 셈(계획 R08d C1, 결정 5034~5038). 메모리의 ProvokeCondition과 손으로 지은 기록만 쓴다.
 ## T521: 헛치게 함의 여유 — W3(결정 5042). 로드한 자원은 읽기만 하고, 코어에 넣는 상대는 사본이다.
+## T520: 끌어내기 데이터(결정 5039 · 5040). T522: 결투 화면의 게이지(결정 5037). 화면에 띄우는 의뢰는 사본이다.
 
 const Core := preload("res://tests/core_tests.gd")
 const ChainTests := preload("res://tests/chain_tests.gd")
@@ -16,20 +17,36 @@ const BRUNO_PATH := "res://data/opponents/opponent_02.tres"
 const RAPIER_PATH := "res://data/weapons/rapier.tres"
 const FLOOR_SLACK := 0.30
 const WIDE_SLACK := 0.5
+const TRIAL_DIR := "res://data/trials"
+const COMMISSION_DIR := "res://data/commissions"
+const DUEL_PATH := "res://scenes/duel/duel.tscn"
+const PROVOKE_TRIAL_TRIGGERS: Array[int] = [HabitData.Trigger.WHIFFED, HabitData.Trigger.CLOSE_TELLS, HabitData.Trigger.GRAZED_PART]
+const PROVOKE_COUNT_WORDS := {1: "한 번", 2: "두 번", 3: "세 번"}
+const PROVOKE_TRIALS: Array[String] = [
+	"res://data/trials/r08d_baker_shove.tres",
+	"res://data/trials/r08d_hive_raise.tres",
+	"res://data/trials/r08d_rival_dive.tres",
+]
 
 var _h := Core.new()
 var _core: DuelCore
 var _st: Dictionary = {}
+var _tree: SceneTree
+var _live: Array[Node] = []
 
 
-func list(_tree: SceneTree) -> Array:
+func list(tree: SceneTree) -> Array:
+	_tree = tree
 	return [
+		{"id": "T520", "name": "끌어내기 데이터: 두 트리의 규칙(본 조건 하나 · 칸 범위 · 연속 막힘 상대 금지) · 시험 쪽 트리거 셋 · 사연의 말 규칙 · 의뢰 수", "fn": t520_provoke_data},
+		{"id": "T522", "name": "결투 화면의 끌어내기: 시험 의뢰 셋의 조건 · 게이지 글 · 조건 칸의 줄 수", "fn": t522_duel_screen},
 		{"id": "T519", "name": "끌어내기 셈: 받아냄 · 패턴 · 점수 · 부위 판 · 끝 뒤 · 글 · 게이지 · 귀띔 · 덮지 않은 것 · 조합 열쇠", "fn": t519_provoke_math},
 		{"id": "T521", "name": "헛치게 함의 여유(W3): 세라피나의 여유 최솟값 · 단마다 넉넉한 공격 몫 · 코어에서 물러서 헛치게 하고 돌아오면 반응", "fn": t521_whiff_slack},
 	]
 
 
 func cleanup() -> void:
+	cleanup_live()
 	_core = null
 	_h.cleanup()
 	_h = null
@@ -198,6 +215,105 @@ func t519_provoke_math() -> String:
 	_expect(errs, key != key_l, "[⑪] 열쇠가 같다: %s" % key)
 	_expect(errs, key.begins_with("provoke_condition.gd | ") and key_l.begins_with("provoke_condition.gd:5 | "), "[⑪] 열쇠 꼴: %s / %s" % [key, key_l])
 	return _result(errs)
+
+
+# ================================================================ T520
+
+func t520_provoke_data() -> String:
+	var errs: Array[String] = []
+	var trial_triggers := {}
+	var provoke_real := 0
+	var trials: Array[Commission] = CommissionLibrary.load_tree(TRIAL_DIR)
+	var real: Array[Commission] = CommissionLibrary.load_tree(COMMISSION_DIR)
+	for tree: Array[Commission] in [trials, real]:
+		for c: Commission in tree:
+			var name := c.resource_path.get_file()
+			for mod in c.modifiers:
+				_expect(errs, not (mod is ProvokeCondition), "[① %s] 덧조건 칸에 끌어내기가 든다" % name)
+			var provoke: ProvokeCondition = null
+			var count := 0
+			for cond in c.conditions:
+				if cond is ProvokeCondition:
+					count += 1
+					provoke = cond as ProvokeCondition
+			if count == 0:
+				continue
+			_expect(errs, count == 1 and c.conditions.size() == 1, "[① %s] 본 조건이 끌어내기 하나가 아니다(끌어내기 %d, 전체 %d)" % [name, count, c.conditions.size()])
+			_expect(errs, provoke.count >= 1 and provoke.count <= 3, "[① %s] 받아낼 수 %d가 1~3 밖" % [name, provoke.count])
+			_expect(errs, provoke.short_penalty > 0, "[① %s] 모자람 감점 %d" % [name, provoke.short_penalty])
+			_expect(errs, provoke.hit_penalty > 0, "[① %s] 다른 곳 감점 %d" % [name, provoke.hit_penalty])
+			_expect(errs, provoke.finish_part == -1 or (provoke.finish_part >= 0 and provoke.finish_part <= 5), "[① %s] 끝낼 부위 %d" % [name, provoke.finish_part])
+			if provoke.finish_part == PART.HAT:
+				_expect(errs, c.opponent_wears_hat, "[① %s] 모자를 끝낼 부위로 골랐는데 상대가 모자를 안 쓴다" % name)
+			_expect(errs, c.opponent != null and c.opponent.habits.size() >= 1, "[① %s] 상대에게 버릇이 없다" % name)
+			if c.opponent != null:
+				for habit in c.opponent.habits:
+					_expect(errs, habit.trigger != HabitData.Trigger.BLOCKED_STREAK, "[① %s] 연속 막힘 버릇의 상대" % name)
+					if tree == trials:
+						trial_triggers[int(habit.trigger)] = true
+			if tree == real:
+				provoke_real += 1
+			# ③ 사연의 말 규칙
+			var paragraphs := c.dialogue.split("\n", false)
+			var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
+			var word: String = PROVOKE_COUNT_WORDS.get(provoke.count, "")
+			_expect(errs, word != "" and second.contains(word), "[③ %s] 둘째 문단에 '%s'이 없다" % [name, word])
+			_expect(errs, second.contains("받아내"), "[③ %s] 둘째 문단에 '받아내'가 없다" % name)
+			for i in c.dialogue.length():
+				var code := c.dialogue.unicode_at(i)
+				_expect(errs, code < 48 or code > 57, "[③ %s] 사연에 숫자가 있다" % name)
+	print("INFO T520 의뢰 트리의 끌어내기 판 %d" % provoke_real)
+	# ② 시험 쪽 트리거
+	for trigger: int in PROVOKE_TRIAL_TRIGGERS:
+		_expect(errs, trial_triggers.has(trigger), "[②] 시험 쪽 끌어내기 판의 상대가 트리거 %d를 덮지 않는다" % trigger)
+	# ④ 의뢰 트리의 수
+	_expect(errs, real.size() == 124, "[④] 의뢰 트리의 수 %d, 기대 124" % real.size())
+	return _result(errs)
+
+
+# ================================================================ T522
+
+func t522_duel_screen() -> String:
+	var errs: Array[String] = []
+	for path: String in PROVOKE_TRIALS:
+		var trial := (load(path) as Commission).duplicate(true) as Commission
+		var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+		duel.set("commission", trial)
+		duel.set("mouse_aim_enabled", false)
+		duel.set("rng_seed", 1)
+		_tree.root.add_child(duel)
+		_live.append(duel)
+		var name := path.get_file()
+		var core := duel.get("core") as DuelCore
+		# ① 조건
+		_expect(errs, core.conditions.size() == 1 and core.conditions[0] is ProvokeCondition, "[① %s] 코어의 조건이 끌어내기 하나가 아니다" % name)
+		duel.call("advance", 1.0 / 60.0)
+		var hud := duel.get_node("HUD")
+		# ② 게이지 글
+		var want := "버릇 받아냄 0/%d" % (trial.conditions[0] as ProvokeCondition).count
+		var meter: Control = hud.get("_meter")
+		_expect(errs, meter != null and meter.visible and str(meter.get("text")).contains(want), "[② %s] 게이지 글: %s (기대 %s)" % [name, str(meter.get("text")) if meter != null else "없음", want])
+		# ③ 조건 칸
+		var cond_label: Label = hud.get("_condition_label")
+		var lines := cond_label.get_line_count()
+		if lines > 0:
+			_expect(errs, lines <= cond_label.get_visible_line_count(), "[③ %s] 조건 칸 %d줄, 보이는 줄 %d" % [name, lines, cond_label.get_visible_line_count()])
+		else:
+			var lf: Font = cond_label.get_theme_default_font()
+			var fs := cond_label.get_theme_font_size("font_size")
+			var h := lf.get_multiline_string_size(cond_label.text, HORIZONTAL_ALIGNMENT_LEFT, cond_label.size.x, fs, -1, TextServer.BREAK_WORD_BOUND | TextServer.BREAK_MANDATORY).y
+			_expect(errs, h <= cond_label.size.y, "[③ %s] 조건 글 높이 %d, 칸 %d" % [name, int(h), int(cond_label.size.y)])
+		cleanup_live()
+	return _result(errs)
+
+
+func cleanup_live() -> void:
+	for node in _live:
+		if is_instance_valid(node):
+			if node.get_parent() != null:
+				node.get_parent().remove_child(node)
+			node.free()
+	_live.clear()
 
 
 # ================================================================ T521 — W3

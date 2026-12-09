@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/leandro.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_provoke"]
+script = ExtResource("3_provoke")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "젊은 백작 레안드로"
+dialogue = "자네 가게에 또 왔네. 그 제빵사 굴리엘모가 아직도 내 저택 앞에서 빵을 나눠 주네. 하인들은 그 사내 힘이 장사라며 겁을 먹었지. 붙어 서면 셋째에 밀치는 사내라네.
+그 밀치기를 두 번 받아내 보이게. 밀려나거나 달아나면 셈에 안 넣네, 한 칸만 빠져서 받게. 하인들이 보고 나면 피 한 방울로 끝내게. 그 전에 피를 보면 값을 깎겠네."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_provoke")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "밀치기를 다 받아내고 피를 봤군. 하인들이 이제 그 사내를 비웃네."
+decline_line = "흥, 다른 칼잡이는 얼마든 있네."
+fail_line = "그 사내가 오늘도 빵 바구니를 들고 문 앞에 서 있네."
+partial_line = "피는 봤네만 부탁한 그대로는 아니었지. 그만큼 깎겠네."
