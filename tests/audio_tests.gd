@@ -568,7 +568,7 @@ func t6044_channels() -> String:
 func t6045_table() -> String:
 	var errs: Array[String] = []
 	_expect(errs, SoundKeys.KEYS.size() == 56, "[1] 열쇠가 %d개 (기대 56)" % SoundKeys.KEYS.size())
-	_expect(errs, SoundKeys.MUSIC_LOOPS.size() == 4 and SoundKeys.STINGS.size() == 5 and SoundKeys.AMBIENCE_PLACES.size() == 4, "[1] 곡 %d · 짧은 곡 %d · 환경음 %d (기대 4 · 5 · 4)" % [SoundKeys.MUSIC_LOOPS.size(), SoundKeys.STINGS.size(), SoundKeys.AMBIENCE_PLACES.size()])
+	_expect(errs, SoundKeys.MUSIC_LOOPS.size() == 7 and SoundKeys.STINGS.size() == 5 and SoundKeys.AMBIENCE_PLACES.size() == 4, "[1] 곡 %d · 짧은 곡 %d · 환경음 %d (기대 7 · 5 · 4)" % [SoundKeys.MUSIC_LOOPS.size(), SoundKeys.STINGS.size(), SoundKeys.AMBIENCE_PLACES.size()])
 	_expect(errs, SoundKeys.sfx_path(&"duel_tell", "wav", 2).ends_with("/duel_tell_2.wav") and SoundKeys.sfx_path(&"duel_tell").ends_with("/duel_tell.wav"), "[1] sfx_path가 `<열쇠>`·`<열쇠>_2` 꼴이 아님")
 
 	# 이름 규칙(9.5절 머리말)과 버스 · 변주.

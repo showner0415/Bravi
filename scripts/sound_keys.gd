@@ -30,7 +30,7 @@ const BUS_SIGNAL := &"Signal"
 const BUS_ACTION := &"Action"
 const BUS_UI := &"Ui"
 
-const MUSIC_LOOPS: Array[StringName] = [&"mus_title", &"mus_counter", &"mus_duel", &"mus_closing"]
+const MUSIC_LOOPS: Array[StringName] = [&"mus_title", &"mus_counter", &"mus_duel", &"mus_closing", &"mus_duel_frame", &"mus_duel_grave", &"mus_duel_sly"]
 const STINGS: Array[StringName] = [&"sting_settle_full", &"sting_settle_part", &"sting_settle_none", &"sting_chapter", &"sting_act"]
 const AMBIENCE_PLACES: Array[StringName] = [&"counter", &"alley", &"court", &"piazza"]
 
