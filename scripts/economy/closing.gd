@@ -121,7 +121,12 @@ func _build(summary: Dictionary) -> void:
 	_result_page = _make_page("ResultPage")
 	_shop_page = _make_page("ShopPage")
 	# 마지막 손님을 돌려보내서 폐점에 왔으면 그 손님의 한마디.
-	Ui.add_declined_line(_result_page, day.last_declined, Rect2(420, 30, 828, 22))
+	var declined_label := Ui.add_declined_line(_result_page, day.last_declined, Rect2(420, 30, 828, 22))
+	if declined_label != null:
+		var declined_text := String(day.last_declined.get("line", ""))
+		# 6075: 인물의 말만 흐른다(앞머리는 처음부터 보인다)
+		TextFlow.attach(declined_label, StringName(String(day.last_declined.get("client_name", ""))),
+			"%d:%d" % [day.get_instance_id(), day.day_number], declined_label.text.length() - declined_text.length())
 	_build_book(summary)
 	_build_shop()
 

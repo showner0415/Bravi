@@ -81,6 +81,7 @@ var _haggle_button: Button
 var _haggle_line: Label
 var _pay_line: Label
 var _switch_button: Button
+var _dialogue_flow: TextFlow
 ## 화면이 열린 때(Time.get_ticks_msec()). 열린 직후의 누름을 삼키는 데 쓴다(Ui.swallow_arrival_press).
 var _opened_msec := 0
 
@@ -137,6 +138,12 @@ func _build(commission: Commission) -> void:
 	header.position = Vector2(32, 16)
 	# 방금 돌려보낸 손님의 한마디. 손님을 맡으면 사라진다.
 	var declined_line := Ui.add_declined_line(self, day.last_declined, Rect2(32, 42, 1216, 20))
+	var declined_flow: TextFlow = null
+	if declined_line != null:
+		var declined_text := String(day.last_declined.get("line", ""))
+		# 6075: 인물의 말만 흐른다(앞머리는 처음부터 보인다)
+		declined_flow = TextFlow.attach(declined_line, StringName(String(day.last_declined.get("client_name", ""))),
+			_flow_scope(), declined_line.text.length() - declined_text.length())
 	# 다친 것이 실제로 손님을 못 만나게 하는 자리에서만 말한다(계획 R03 결정 1208). 한마디가 있으면 그 자리는 한마디가 먼저다.
 	if declined_line == null and day.duels_lost() > 0 and shown_waiting >= shown_duels_left:
 		var injury_done := Ui.add_label(self, INJURY_DONE_NOTE % day.duels_lost(), 16, Ui.DIM)
@@ -203,6 +210,9 @@ func _build(commission: Commission) -> void:
 	Ui.add_panel_head(bubble, head_text)
 	var dialogue := Ui.add_wrapped(bubble, dialogue_text, 20)
 	dialogue.name = "Dialogue"
+	# 6075: 사연은 돌려보낸 말 뒤에 흐르고, 첫머리 판이 서면 판이 닫힐 때까지 붙든다
+	var hold_dialogue := day.story_on() and day.prologue_text() != ""
+	_dialogue_flow = TextFlow.attach(dialogue, StringName(commission.client_name), _flow_scope(), 0, declined_flow, hold_dialogue)
 	Ui.add_wrapped(bubble, "\n".join(commission.describe()), 18, Ui.ACCENT)
 	# 견본처럼 조건은 사연 바로 아래에, 소문·흥정·상대·보수는 패널 바닥에 붙는다.
 	var gap := Control.new()
@@ -325,6 +335,13 @@ func _add_prologue() -> void:
 		sign_text = (day.schedule.chapters[0] as StoryChapter).prologue_sign
 	var panel := ProloguePanel.open(self, text, sign_text)
 	panel.dismissed.connect(_on_prologue_dismissed)
+	if _dialogue_flow != null:
+		panel.dismissed.connect(_dialogue_flow.resume)  # 6075
+
+
+## 6071: 그날(같은 DayState의 같은 날) 안에서만 다시 보는 글을 기억한다.
+func _flow_scope() -> String:
+	return "%d:%d" % [day.get_instance_id(), day.day_number]
 
 
 func _on_prologue_dismissed() -> void:
@@ -411,6 +428,10 @@ func _on_haggle() -> void:
 	if day == null or not day.haggle():
 		return
 	_refresh_haggle()
+	var haggled := day.haggle_state()
+	if _haggle_line != null and (haggled == DayState.Haggle.AGREED or haggled == DayState.Haggle.REFUSED):
+		# 6075: 흥정 대답은 손님의 말이라 흐른다
+		TextFlow.attach(_haggle_line, StringName(day.current_commission().client_name), _flow_scope())
 	SoundKeys.play(&"counter_haggle_agreed" if day.haggle_state() == DayState.Haggle.AGREED else &"counter_haggle_refused")
 	# 어떤 버튼에도 포커스를 두지 않는다(카운터의 다른 버튼과 같다).
 	if _haggle_button != null:

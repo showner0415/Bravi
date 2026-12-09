@@ -4,6 +4,10 @@ extends RefCounted
 ## 설정은 새 Settings 인스턴스로 시험하고, 자동 로드의 값은 건드리지 않는다.
 
 const TextFlowScript := preload("res://scripts/ui/text_flow.gd")
+const Session := preload("res://scripts/game_session.gd")
+const DT := preload("res://scripts/duel/duel_types.gd")
+const Fixture := preload("res://tests/story_fixture.gd")
+const Old14 := preload("res://tests/old14.gd")
 const SettingsScript := preload("res://scripts/settings.gd")
 const Store := preload("res://scripts/save_store.gd")
 const TEST_PATH := "user://bravi_test_text_flow_settings.json"
@@ -30,6 +34,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6072", "name": "끝까지 보이기: 누름 · 붙들기 · 차례 · 기다리지 않는 다섯 · 입력을 먹지 않음", "fn": t6072_input},
 		{"id": "T6073", "name": "다시 보는 글의 기억 · 즉시 · 그룹", "fn": t6073_memory},
 		{"id": "T6074", "name": "설정 칸 text.speed: 읽고 쓰기 · 옛 파일 · detach", "fn": t6074_settings},
+		{"id": "T6075", "name": "붙이는 곳: 소스 검사 · 카운터 · 흥정 · 짝 손님 편 바꿈 · 첫머리 판 · 정산 · 폐점", "fn": t6075_screens},
+		{"id": "T6076", "name": "데이터의 사연 흐름 시간 ≤ 10초(40자/초)", "fn": t6076_data_time},
 		{"id": "T6077", "name": "설정 화면 글 흐름 줄: 버튼 넷 · 한 그룹 · 눌림 · 저장 · 다른 갈래 신호", "fn": t6077_screen},
 	]
 
@@ -645,3 +651,287 @@ func t6077_screen() -> String:
 	m.set_text_speed(&"slow")
 	_expect(errs, _speed_on(screen, "slow") and not _speed_on(screen, "fast"), "다른 갈래 신호로 눌림이 바뀌지 않음")
 	return _result(errs)
+
+
+# ================================================================ T6075
+
+## 장 문턱 표(story_screen_tests의 SCREEN_THRESHOLDS와 같은 값 — 서로 읽지 않는다).
+const STORY_THRESHOLDS := {
+	"ch1": {"min_reputation": 24, "min_done": 3, "min_day": 5, "gap_days": 0},
+	"ch2": {"min_reputation": 26, "min_done": 5, "min_day": 9, "gap_days": 2},
+	"ch3": {"min_reputation": 28, "min_done": 5, "min_day": 6, "gap_days": 2},
+	"ch4": {"min_reputation": 30, "min_done": 5, "min_day": 13, "gap_days": 2},
+	"ch5": {"min_reputation": 32, "min_done": 6, "min_day": 13, "gap_days": 2},
+}
+const FLOW_USERS := "commission/counter.gd,economy/closing.gd,economy/settlement.gd,ui/text_flow.gd"
+
+
+func _gd_files(dir_path: String, out: Array[String]) -> void:
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return
+	for sub in dir.get_directories():
+		_gd_files(dir_path.path_join(sub), out)
+	for file_name in dir.get_files():
+		if file_name.ends_with(".gd"):
+			out.append(dir_path.path_join(file_name))
+
+
+## 주석 줄을 뺀 코드.
+func _code_of(path: String) -> String:
+	var kept := PackedStringArray()
+	for line: String in FileAccess.get_file_as_string(path).split("\n"):
+		if not line.strip_edges().begins_with("#"):
+			kept.append(line)
+	return "\n".join(kept)
+
+
+func _flows(node: Node) -> Array[TextFlow]:
+	var out: Array[TextFlow] = []
+	_collect_flows(node, out)
+	return out
+
+
+func _collect_flows(node: Node, out: Array[TextFlow]) -> void:
+	for child in node.get_children():
+		if child is TextFlow:
+			out.append(child)
+		_collect_flows(child, out)
+
+
+## 붙은 Label의 이름이 label_name인 흐름 노드. 없으면 null.
+func _flow_of(screen: Node, label_name: String) -> TextFlow:
+	for flow in _flows(screen):
+		if String(flow.get_parent().name) == label_name:
+			return flow
+	return null
+
+
+func _guest(client_name: String, dialogue: String, decline: String, partner: Commission = null) -> Commission:
+	var c := Commission.new()
+	c.client_name = client_name
+	c.dialogue = dialogue
+	c.decline_line = decline
+	c.base_reward = 10
+	c.tip_max = 5
+	c.haggle_min_stars = 3
+	c.partner = partner
+	return c
+
+
+func _economy_rules(haggle: bool) -> EconomyRules:
+	var rules := (load(Session.ECONOMY_PATH) as EconomyRules).duplicate() as EconomyRules
+	if haggle:
+		rules.haggle_bonus_percent = 30
+		rules.haggle_chance_met = PackedInt32Array([100])
+		rules.haggle_chance_short = PackedInt32Array([100])
+	return rules
+
+
+func _day_of(list_of: Array[Commission], rules: EconomyRules) -> DayState:
+	var data := DayData.new()
+	data.commissions = list_of
+	var day := DayState.new(rules, data, null, null, null)
+	day.day_number = 6
+	return day
+
+
+## 화면을 열고 흐름 노드의 엔진 프레임을 끈다(손으로만 걷는다).
+func _spawn(path: String, day: DayState) -> Node:
+	var screen: Node = (load(path) as PackedScene).instantiate()
+	screen.set("day", day)
+	_tree.root.add_child(screen)
+	_made.append(screen)
+	_quiet(screen)
+	return screen
+
+
+func _quiet(screen: Node) -> void:
+	for flow in _flows(screen):
+		flow.set_process(false)
+
+
+func _timeup_record() -> DuelRecord:
+	var rec := DuelRecord.new()
+	rec.ended = true
+	rec.end_reason = DT.EndReason.TIME_UP
+	rec.elapsed = 90.0
+	return rec
+
+
+func t6075_screens() -> String:
+	var errs: Array[String] = []
+	TextFlowScript.forget()
+	_check_sources(errs)
+	var auto := _tree.root.get_node_or_null(^"/root/Settings")
+	if auto != null:
+		auto.set_text_speed(&"normal")
+	_check_counter_flows(errs)
+	_check_pair_switch_flows(errs)
+	_check_prologue_hold(errs)
+	_check_settlement_closing_flows(errs)
+	if auto != null:
+		auto.detach_for_run()
+	TextFlowScript.forget()
+	return _result(errs)
+
+
+func _check_sources(errs: Array[String]) -> void:
+	var files: Array[String] = []
+	_gd_files("res://scripts", files)
+	var users: Array[String] = []
+	for path in files:
+		var code := _code_of(path)
+		if code.contains("TextFlow"):
+			users.append(path.trim_prefix("res://scripts/"))
+		if path.begins_with("res://scripts/duel/") and code.contains("TextFlow"):
+			errs.append("[소스] scripts/duel 아래 %s가 TextFlow를 씀" % path)
+	users.sort()
+	_expect(errs, ",".join(users) == FLOW_USERS, "[소스] TextFlow를 쓰는 파일 %s (기대 %s)" % [",".join(users), FLOW_USERS])
+	var flow_code := _code_of(FLOW_PATH)
+	_expect(errs, not flow_code.contains("SoundKeys") and not flow_code.contains("Sound."), "[소스] text_flow.gd가 SoundKeys · Sound를 씀")
+
+
+func _check_counter_flows(errs: Array[String]) -> void:
+	var listed: Array[Commission] = [_guest("가", "첫 손님의 사연이다.", "다음에 오시오"), _guest("나", "둘째 손님의 사연이다, 들어 보시오.", "다음에 오시오"), _guest("다", "셋째.", "")]
+	var day := _day_of(listed, _economy_rules(true))
+	day.decline()
+	var screen := _spawn(Session.COUNTER_PATH, day)
+	_expect(errs, _flows(screen).size() == 2, "[카운터] 흐름 노드가 둘이 아님 (%d)" % _flows(screen).size())
+	var declined := _flow_of(screen, "DeclinedLine")
+	var talk := _flow_of(screen, "Dialogue")
+	if declined == null or talk == null:
+		errs.append("[카운터] DeclinedLine · Dialogue에 흐름이 없음")
+		return
+	_expect(errs, declined.speaker == &"가" and talk.speaker == &"나", "[카운터] 말하는 이가 돌려보낸 손님 · 지금 손님이 아님")
+	_expect(errs, talk._after == declined and talk.is_flowing(), "[카운터] Dialogue의 흐름이 DeclinedLine 뒤 차례가 아님")
+	var line := declined.get_parent() as Label
+	var prefix := line.text.length() - "다음에 오시오".length()
+	declined._process(DELTA)
+	_expect(errs, line.visible_characters >= prefix and line.visible_characters != 0, "[카운터] DeclinedLine의 앞머리가 처음부터 보이지 않음 (%d)" % line.visible_characters)
+	_expect(errs, _flow_of(screen, "HaggleLine") == null, "[카운터] 흥정 전에 HaggleLine에 흐름이 있음")
+	screen.call("_on_haggle")
+	_quiet(screen)
+	_expect(errs, day.haggle_state() != DayState.Haggle.NONE, "[카운터] 흥정이 서지 않음")
+	var haggle_flow := _flow_of(screen, "HaggleLine")
+	_expect(errs, haggle_flow != null and haggle_flow.speaker == &"나" and _flows(screen).size() == 3, "[카운터] 흥정 뒤 HaggleLine에 흐름이 하나 더 붙지 않음")
+
+
+func _check_pair_switch_flows(errs: Array[String]) -> void:
+	var q := _guest("짝", "짝의 사연이오, 들어 주시오.", "")
+	var p := _guest("목록", "목록의 사연이오, 들어 주시오.", "", q)
+	var listed: Array[Commission] = [_guest("앞", "앞 손님.", "돌려보냈소"), p, _guest("홀로", "홀로의 사연.", "")]
+	var day := _day_of(listed, _economy_rules(false))
+	day.decline()
+	var first := _spawn(Session.COUNTER_PATH, day)
+	for flow in _flows(first):
+		flow.finish()
+	first.free()
+	_expect(errs, day.switch_side(), "[짝] 편을 바꾸지 못함")
+	var second := _spawn(Session.COUNTER_PATH, day)
+	var d2 := _flow_of(second, "DeclinedLine")
+	var t2 := _flow_of(second, "Dialogue")
+	if d2 == null or t2 == null:
+		errs.append("[짝] 편을 바꾼 카운터에 흐름이 없음")
+		return
+	_reset_log()
+	_listen(d2)
+	_listen(t2)
+	d2._process(DELTA)
+	t2._process(DELTA)
+	_expect(errs, not d2.is_flowing(), "[짝] 다시 보는 DeclinedLine이 흐름")
+	_expect(errs, (t2.get_parent() as Label).visible_characters >= 1, "[짝] 새 Dialogue가 첫 _process에서 흐르기 시작하지 않음 (%d)" % (t2.get_parent() as Label).visible_characters)
+	_expect(errs, _started.size() == 1 and _started[0][0] == &"짝", "[짝] flow_started가 새 손님의 한 번이 아님")
+	var from_declined := 0
+	for row: Array in _chars:
+		if row[0] == &"앞":
+			from_declined += 1
+	_expect(errs, from_declined == 0 and _finished.is_empty() and _once.is_empty(), "[짝] 다시 보는 DeclinedLine이 신호를 냄")
+	second.free()
+	_expect(errs, day.switch_side(), "[짝] 처음 손님으로 돌아가지 못함")
+	var third := _spawn(Session.COUNTER_PATH, day)
+	_reset_log()
+	for flow in _flows(third):
+		_listen(flow)
+		flow._process(DELTA)
+		_expect(errs, not flow.is_flowing(), "[짝] 처음 손님으로 돌아온 카운터의 %s가 흐름" % flow.get_parent().name)
+	_expect(errs, _signal_total() == 0, "[짝] 돌아온 카운터가 신호를 냄")
+
+
+func _check_prologue_hold(errs: Array[String]) -> void:
+	TextFlowScript.forget()
+	var sched := Fixture.with_texts(Fixture.schedule(Old14.schedule(), STORY_THRESHOLDS))
+	var fresh := DayState.new(load(Session.ECONOMY_PATH) as EconomyRules, load(Session.DAY_PATH) as DayData,
+		load(Session.CATALOG_PATH) as UpgradeCatalog, sched, load(Session.REPUTATION_PATH) as ReputationRules)
+	_expect(errs, fresh.story_on() and fresh.prologue_text() != "", "[판] 새 가게 1일차에 첫머리 판이 서지 않음(시험 준비)")
+	var screen := _spawn(Session.COUNTER_PATH, fresh)
+	var talk := _flow_of(screen, "Dialogue")
+	if talk == null:
+		errs.append("[판] Dialogue에 흐름이 없음")
+		return
+	_reset_log()
+	_listen(talk)
+	for i in 30:
+		talk._process(DELTA)
+	_expect(errs, not talk.is_flowing() and _started.is_empty(), "[판] 판이 서 있는데 사연이 흐름")
+	var go := screen.find_child("PrologueGo", true, false) as Button
+	_expect(errs, go != null, "[판] PrologueGo가 없음")
+	if go == null:
+		return
+	go.pressed.emit()
+	talk._process(DELTA)
+	_expect(errs, _started.size() == 1, "[판] 판이 닫힌 뒤 사연이 흐르지 않음")
+
+
+func _check_settlement_closing_flows(errs: Array[String]) -> void:
+	var listed: Array[Commission] = [_guest("가", "정산의 사연이다.", "돌려보냄")]
+	var day := _day_of(listed, _economy_rules(false))
+	day.accept()
+	day.finish_duel(_timeup_record())
+	_expect(errs, day.phase == DayState.Phase.SETTLEMENT, "[정산] 정산 단계가 아님(시험 준비)")
+	var settlement := _spawn(Session.SETTLEMENT_PATH, day)
+	var flows := _flows(settlement)
+	_expect(errs, flows.size() == 1 and String(flows[0].get_parent().name) == "Reaction" and flows[0].speaker == &"가", "[정산] 흐름이 Reaction 하나가 아님 (%d)" % flows.size())
+	var other: Array[Commission] = [_guest("나", "폐점의 사연이다.", "돌려보냈소")]
+	var closing_day := _day_of(other, _economy_rules(false))
+	closing_day.decline()
+	_expect(errs, closing_day.phase == DayState.Phase.CLOSING, "[폐점] 폐점 단계가 아님(시험 준비)")
+	var closing := _spawn(Session.CLOSING_PATH, closing_day)
+	var closing_flows := _flows(closing)
+	_expect(errs, closing_flows.size() == 1 and String(closing_flows[0].get_parent().name) == "DeclinedLine" and closing_flows[0].speaker == &"나",
+		"[폐점] 흐름이 DeclinedLine 하나가 아님 (%d)" % closing_flows.size())
+
+
+# ================================================================ T6076
+
+func t6076_data_time() -> String:
+	var errs: Array[String] = []
+	var all := CommissionLibrary.load_tree("res://data/commissions")
+	_expect(errs, all.size() > 0, "의뢰가 하나도 로드되지 않음")
+	var fast_rows: Array = []
+	var slow_rows: Array = []
+	var other_rows: Array = []
+	for c in all:
+		var tag := c.resource_path.get_file()
+		if c.dialogue != "":
+			fast_rows.append([float(TextFlowScript.plan(c.dialogue, 40.0)["total"]), tag, c.dialogue.length()])
+			slow_rows.append([float(TextFlowScript.plan(c.dialogue, 30.0)["total"]), tag, c.dialogue.length()])
+		for line: String in [c.decline_line, c.haggle_agree_line, c.haggle_refuse_line, c.success_line, c.partial_line, c.fail_line]:
+			if line != "":
+				other_rows.append([float(TextFlowScript.plan(line, 40.0)["total"]), tag, line.length()])
+	fast_rows.sort_custom(_by_total_desc)
+	slow_rows.sort_custom(_by_total_desc)
+	other_rows.sort_custom(_by_total_desc)
+	for k in mini(3, fast_rows.size()):
+		print("T6076 40자/초 최장 %d: %s %d자 %.2f초" % [k + 1, fast_rows[k][1], fast_rows[k][2], fast_rows[k][0]])
+	for k in mini(3, slow_rows.size()):
+		print("T6076 느리게(30) 최장 %d: %s %d자 %.2f초" % [k + 1, slow_rows[k][1], slow_rows[k][2], slow_rows[k][0]])
+	if not other_rows.is_empty():
+		print("T6076 그 밖 한마디 최장: %s %d자 %.2f초" % [other_rows[0][1], other_rows[0][2], other_rows[0][0]])
+	if not fast_rows.is_empty():
+		_expect(errs, float(fast_rows[0][0]) <= 10.0, "가장 긴 사연 %s가 %.2f초(> 10초)" % [fast_rows[0][1], fast_rows[0][0]])
+	return _result(errs)
+
+
+func _by_total_desc(a: Array, b: Array) -> bool:
+	return float(a[0]) > float(b[0])

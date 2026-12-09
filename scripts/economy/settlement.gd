@@ -116,6 +116,8 @@ func _build(result: Dictionary) -> void:
 	var words := reaction_words(result, rules.tip_floor)
 	var reaction := Ui.add_wrapped(bubble, words, 20)
 	reaction.name = "Reaction"
+	# 6075: 인물의 말만 흐른다
+	TextFlow.attach(reaction, StringName(String(result["client_name"])), "%d:%d" % [day.get_instance_id(), day.day_number])
 
 	var ledger := Ui.add_panel(self, Rect2(410, 186, 830, 324), 6)
 	Ui.add_title(ledger, "충족도 %d" % result["score"], 34)
