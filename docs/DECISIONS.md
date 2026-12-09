@@ -4366,3 +4366,26 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 실행 ① 검토 D1(design 1회차 — B 판에서 뒤 단계 부위의 스침 감점을 사연이 말하지 않음)에 (가)를 메인이 대신 골랐다: 셈은 그대로 두고 사연 · 조건 글이 뒤 부위의 스침까지 금한다고 말한다(5018 · 5021).
 - 실행 ② UI 찍기의 `select` 견줌은 헤드리스의 `.h` 줄 견줌이라 "같음"으로 나왔다(계획은 한 장이 다를 것으로 적었다). 그림은 창 확인 P1이 보았다. T515 ④는 `get_line_count()`가 0이면 `get_multiline_string_size` 높이 견줌으로 넘어간다.
 - 실행 ③ 창 확인이 못 본 것(P2 뒷부분 · P3 · P4)은 BACKLOG R08b-4로. 판 R8에서 사용자가 함께 본다.
+
+## 계획 U01 — 카운터 사연을 쪽으로 나눠 듣기 (2026-12-09, UI 갈래 · 가지 `U01-counter-pages`, 작업 폴더 `C:\godot\bravi-u01`)
+
+사용자 지시 2026-12-09: "말이 한번에 다 나오니까 가독성이 떨어져. 일정량 나오고 내가 대답을 눌러야만 그 다음 대사가 나오도록" → "범위는 카운터만. 공용 맞장구 돌려쓰기. 이 세션에서 병렬로 진행". 아래는 모두 메인이 대신 고름. 검토 라운드 2(design D1 · tech T1 → v2).
+
+- 6001. 쪽 나눔은 순수 함수: `DialoguePages.page_ends(text)` — 문단(`"\n"`)마다 한 쪽, 문단이 `SOFT_MAX`자보다 길면 문장 경계에서 한 번만 더(두 조각 모두 `MIN_PIECE` 25자 이상, 문단 가운데에 가장 가까운 자리), 쪽은 `MAX_PAGES` 4까지. `revealed(text, ends, count)`는 마지막 쪽에서 원문 그대로.
+- 6002. 쪽은 이어 붙는다: 한 `Dialogue` Label의 글을 `revealed(1)`, `revealed(2)` …로 바꾼다(지난 쪽은 위에 남는다). 다 펼친 꼴 = 지금 카운터의 꼴.
+- 6003. 주문서는 마지막 쪽과 함께 선다(넘김 수 = 쪽 수 − 1). 숨기는 것은 이름이 아니라 자리(`Dialogue` 뒤의 말풍선 자식 · `Haggle` 앞 ~ `Quit` 앞의 self 자식)로 묶고, 그때 보이던 것만 되살린다. 흥정 · 짝 · 편 바꾸기 코드는 0줄.
+- 6004. 넘기는 길 셋: 대답 버튼 `PageNext` · 말풍선 왼쪽 클릭 · `ui_accept`(포커스 없음 · 첫머리 판 없음 · `PauseMenu` 없음일 때만). 빠른 두 번 누름은 `PAGE_GUARD_MSEC` 200ms 안이면 한 쪽. "다 듣는다" `PageAll` · 쪽 표시 `PageMark`. 두 버튼은 포커스를 받지 않는다.
+- 6005. 맞장구는 공용 여덟 문장(`REPLIES`, 하오체, 앞 쪽의 내용을 짐작하지 않는 말)을 `(day_number + index × 3 + page) % 8`로 돌려 쓴다. 전역 난수를 쓰지 않는다. 의뢰마다 덮는 칸은 BACKLOG U01-1.
+- 6006. 이미 들은 사연은 처음부터 다 펼친다. 키는 화면에 서는 사연 글(`current_dialogue()`)이고 `Commission` 객체가 아니다. `DayState.heard_dialogues`(저장 0줄) · `mark_dialogue_heard` · `dialogue_heard`. 글이 한 글자라도 다르면(S1 사본 · 갈래 문단이 다른 장) 쪽으로.
+- 6007. 설정 갈래 `reading`의 칸 `dialogue_all_at_once`(처음 값 false = 쪽으로). 설정 화면의 넷째 탭 "읽기"(`TabReading` · `ReadingPaged` · `ReadingAllAtOnce` · `ReadingHint`).
+- 6008. 모드의 결정 `wants_pages(mode, current_scene, all_at_once, heard, pages)` — 쪽이 하나뿐이거나 들었으면 거짓, `FOLLOW`(처음 값)는 현재 씬이고 설정이 켜졌을 때만 쪽으로. 테스트 · 찍기가 붙이는 카운터와 `detach_for_run()` 뒤의 러너는 지금 꼴 그대로(테스트 기존 11개 파일 0줄).
+- 6009. 누름 보호: 다 펼치는 순간 · 쪽 중에 첫머리 판이 닫힌 순간에 기존 `Ui.swallow_arrival_press`(400ms)를 다시 건다. 새 장치 없음.
+- 6010. 쪽 중에 설정에서 "한 번에 다 본다"로 바꾸면 그 자리에서 펼친다. 거짓으로 바꾼 것은 다음 손님부터.
+- 6011. 찍기: 기존 152장은 그대로, 새 장 넷(`counter-pages-first` · `counter-pages-mid` · `counter-pages-longest` · `settings-reading`)으로 156장.
+- 6012. 누름 수의 상한과 문턱: 한 손님 넘김 ≤ 3, 데이터 평균 넘김 1.0~2.0(T601). 실행 — `SOFT_MAX` 100은 `pagestat,0,26,173,27` 평균 2.004로 범위 밖이라 110으로 올려 `pagestat,0,35,179,12` 평균 1.898(사연 226개 — 한 쪽 0 · 두 쪽 35 · 세 쪽 179 · 네 쪽 12). 굳은 값은 110이다(계획 글의 100은 옛 값).
+- 6013. 들음의 수명은 이 실행 전체: `DayState.heard_dialogues`는 날을 넘어 살고, 세션(`GameSession._heard_dialogues`)이 새 DayState에 같은 사전을 넘긴다. 이어하기는 남고 새로 시작은 비운다. 게임을 끄면 잊는다(저장 0줄).
+- 6014. 표시를 남기는 때: 쪽으로 듣기 시작한 사연이 다 펼쳐질 때만(마지막 쪽 넘김 · "다 듣는다" · 설정으로 펼침). 한 번에 보인 카운터와 듣다 만 사연은 남기지 않는다.
+- 실행 ① C1: `reply_text(base, page)` — 계획의 `seed` 인자 이름이 전역 `seed()`를 가려 `base`로. `_paragraph_ends` · `_best_cut`의 인자 이름은 `begin` · `finish`. `dialogue_heard("")`는 늘 거짓.
+- 실행 ② C2: 찍기와 T606이 쓸 의뢰(쪽이 셋인 첫 의뢰 · 사연이 가장 긴 의뢰)는 상수로 박지 않고 `data/commissions`를 정렬해 실행 때 고른다. 새 찍기 장 넷은 `_plan` 맨 끝에 둔다. T606은 `await` 없이 레이아웃을 두 번 부른 뒤 잰다. T605 ⑦의 키 넘김은 `InputEventAction(ui_accept)`를 `_unhandled_input`에 직접 넣는다. T607은 끝에서 설정 화면을 해제한다.
+- 실행 ③ 첫 확인의 T607 실패는 테스트의 잘못(탭을 바꿨다 돌아온 뒤 안내 글 노드를 다시 찾지 않고 옛 노드의 자리를 쟀다)이라 테스트에 한 줄을 더해 고쳤다. 게임 코드는 그대로.
+- 실행 ④ 계획은 설정 화면 다섯 장이 바뀔 것이라 했으나 `check.ps1`의 UI 견줌은 기존 152장 모두 같음으로 나왔다. 견줌이 탭 줄을 재는지는 따져 보지 못했다(보고서 "확인 못 한 것").
