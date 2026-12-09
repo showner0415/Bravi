@@ -68,7 +68,9 @@
 
 > **규칙 갈래에게 — 2026-12-08: Q01이 고친 공용 파일**: `tests/run_tests.gd`(`STATS_IDS` · `--layer` · `FILE,` · `LAYER,` 줄 — 인자 없으면 출력 그대로, `TEST_FILES` 끝에 `score_script_tests.gd`), `tests/run_tests.ps1`(`-Layer`), `tests/ui_shots.gd` · `tests/run_ui_shots.ps1`(`--only` · `-Filter` · `PREREQ`), `tests/verify.ps1`(새 인자 다섯 — 69행 봇 단계 목록 · `$scripts` · `$extra` 그대로), `tests/part_counter_shots.gd`(끝내기 전 소리 멈춤 · 1초 · `Beeper` 캐시 비움 — 이것 없이는 `counter`가 12-02부터 FAIL), 새 `tests/check.ps1` · `tests/impact.psd1` · `tests/score_script_tests.gd`. **새 테스트 파일 · 새 상대 · 새 UI 장을 더하면 `tests/impact.psd1`에도 줄을 더하고, 테스트에서 `res://` 경로를 `%` · `+`로 지으면 표의 `hand` 줄에** — `check.ps1 -DryRun`이 표 검사로 막는다(종료 2). 결정 2490~2499 · 테스트 T490을 썼다.
 
-### 규칙 갈래(R05c 끝 — 공용에 들었다)
+### 규칙 갈래(R05c 끝 · 판 R5c 닫음 — 다음은 R06 · R08 퀘스트 다양화)
+
+**2026-12-09: 판 R5c에 사용자가 답했다 — 여섯 모두 "가"(값 그대로, R06으로 넘긴다), `guild_matteo` 감점 55 그대로(결정 1980, 데이터 0줄). 사용자 지시 "퀘스트 다양화와 함께 규칙 갈래 쪽 먼저" — 메인 스토리 묶음은 096d2 앞에서 멈추고, 규칙 갈래가 R06(작은 고침)과 퀘스트 다양화(로드맵 `docs/plans/R08-quest-variety-roadmap.md` — 첫 묶음 R08a 덧조건 틀 + 금지 둘 · R08b 차례 맞히기 · R08c 시간 창 · R08d 버릇 끌어내기, 금지는 어길 때마다 감점 25, 기존 의뢰 여럿 바꿈, 시험은 연습 화면의 시험 의뢰, R07은 첫 묶음 뒤)를 먼저 한다. 작업 폴더 `C:\godot\bravi-r02b`, 가지 `R08-quest-variety`(공용 29fe2da에서). 아래는 R05c 끝의 문단.**
 
 **R05c(세 상대의 제 버릇)를 끝내고 공용 `stage6-content`에 넣었다(2026-12-01). 판 R5c를 기다린다 — 사용자가 직접 해 보고 답한다, 메인은 대신 고르지 않는다(결정 1962). 답 전에는 R06을 시작하지 않는다.** 계획 `docs/plans/R05c-habits.md` v2, 결정 1950~1979, 보고서 `docs/reports/R05c-habits.md`, 판 `docs/HANDOFF_BOARDS.md` "판 R5c", 미룬 것 BACKLOG R05c-1~6. 커밋: C1 `8a3b0bb` · C2 `1afb5e2` · `f2fbf4d` · `f704631` · 손잡이 `308d156`(06 · 08 큰 베기 무게 1 → 2) · 합침 `041e939` · C3(문서). 지금 수: 테스트 297(조각 넷 81 · 57 · 60 · 99) · 골든 OK 40 · storygold SAME · UI 135 — 결과 `%TEMP%\bravi-R05c\after4\`(손잡이 뒤) · `merge\`(합친 나무). **판 R5c를 물을 때**: 묶음 K 장 `%TEMP%\bravi-R05c\after3\feelK` 여섯과 보고서 2번의 견줌의 표를 띄우고(`start`), 메인이 게임을 켜(`play.ps1`) 사용자가 직접 해 본 뒤 선택 창으로 묻는다. 답은 DECISIONS "계획 R05c" 끝(1980~)과 판 · 보고서 4번에 적고 커밋 C4(R5c-2 "나"면 꾸짖는 찌르기 색을 노랑으로 — 데이터 한 칸, 골든 05 네 줄의 data_sha 다시). 그다음 R06 → R07. worktree `C:\godot\bravi-r05b`(r05c-impl) · `%TEMP%\bravi-R05c\c2`(r05c-habits)는 더 쓰지 않는다(지우는 것은 사용자에게 묻고).
 
