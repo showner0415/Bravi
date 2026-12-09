@@ -14,13 +14,14 @@ const HAND := DT.Part.SWORD_HAND
 const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
-const ROW_COUNT := 50
-const KIND_COUNT := 6
+const TRIALS := "res://data/trials/"
+const ROW_COUNT := 55
+const KIND_COUNT := 7
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 열일곱 × (해냄 · 실수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 여섯", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 열아홉 × (해냄 · 실수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 일곱", "fn": t490_score_scripts},
 	]
 
 
@@ -41,6 +42,8 @@ func t490_score_scripts() -> String:
 			errs.append("[%s] 의뢰를 읽지 못했다" % label)
 			continue
 		for condition in commission.conditions:
+			kinds[_kind(condition)] = true
+		for condition in commission.modifiers:
 			kinds[_kind(condition)] = true
 		var events: Array = row["events"]
 		var score := commission.evaluate(_record(events, events.size(), int(row["reason"]), float(row["elapsed"])))
@@ -190,6 +193,22 @@ func _rows() -> Array[Dictionary]:
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
 	rows.append(_row(THROW_PATH, "실수",
 		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+	# R08a의 시험 의뢰 둘(결정 5007): 본 조건은 첫 피(몸 100), 덧조건이 한 번에 −25. 찌르기는 가운데 ATTACK이면 결과와 무관하게 센다.
+	var left := {"direction": DT.Direction.LEFT}
+	var right := {"direction": DT.Direction.RIGHT}
+	rows.append(_row(TRIALS + "r08a_no_thrust.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r08a_no_thrust.tres", "실수",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(7.0, AR.WHIFF, PART.TORSO, {"lunge": true}), _attack(10.0, AR.HIT, PART.TORSO, left)], win, 50, 50, true))
+	var floor_events: Array = []
+	for i in 5:
+		floor_events.append(_attack(3.0 + 2.0 * i, AR.GRAZE, PART.TORSO))
+	floor_events.append(_attack(15.0, AR.HIT, PART.TORSO, left))
+	rows.append(_row(TRIALS + "r08a_no_thrust.tres", "바닥", floor_events, win, 0, 0, true))
+	rows.append(_row(TRIALS + "r08a_no_retreat.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _dist(6.0, DT.Distance.FAR, "withdraw"), _dist(8.0, DT.Distance.ENGAGE), _attack(11.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r08a_no_retreat.tres", "실수",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(7.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
 	return rows
 
 
@@ -235,8 +254,8 @@ func _stagger(t: float) -> Dictionary:
 	return {"type": DuelRecord.STAGGER_START, "t": t, "end_time": t + 3.0}
 
 
-func _dist(t: float, distance: int) -> Dictionary:
-	return {"type": DuelRecord.DISTANCE, "t": t, "distance": distance, "by": "player"}
+func _dist(t: float, distance: int, by := "player") -> Dictionary:
+	return {"type": DuelRecord.DISTANCE, "t": t, "distance": distance, "by": by}
 
 
 ## 앞의 count개 이벤트로 지은 기록. 새 기록이라 조건이 붙이는 메타가 샐 데가 없다.
@@ -272,4 +291,6 @@ func _kind(condition: CommissionCondition) -> String:
 		return "SPAR"
 	if condition is HoldCondition:
 		return "HOLD"
+	if condition is ForbidCondition:
+		return "FORBID"
 	return "OTHER"

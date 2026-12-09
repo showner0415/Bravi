@@ -16,7 +16,7 @@ const NAMES := {
 
 
 func describe() -> String:
-	return "%s · 한 번에 −%d" % [(NAMES[kind] as Array)[0], penalty_per]
+	return "%s · 한 번에 -%d" % [(NAMES[kind] as Array)[0], penalty_per]
 
 
 ## 어긴 이벤트들(기록 차례). 런지 · 맞받음도 가운데 ATTACK이라 찌르기다.
@@ -37,23 +37,23 @@ func explain(record: DuelRecord) -> Array[String]:
 	var names := NAMES[kind] as Array
 	if n == 0:
 		return ["%s — 감점 없음" % names[1]]
-	return ["%s %d번 — −%d × %d" % [names[2], n, penalty_per, n]]
+	return ["%s %d번 — -%d × %d" % [names[2], n, penalty_per, n]]
 
 
 func breach_note(ev: Dictionary) -> String:
 	if not _is_breach(ev):
 		return ""
-	return "%s — −%d" % [(NAMES[kind] as Array)[2], penalty_per]
+	return "%s — -%d" % [(NAMES[kind] as Array)[2], penalty_per]
 
 
 func warning_now(direction: int, distance: int) -> String:
 	match kind:
 		Kind.THRUST:
 			if direction == DuelTypes.Direction.CENTER:
-				return "찌르기 금지 −%d" % penalty_per
+				return "찌르기 금지 -%d" % penalty_per
 		Kind.RETREAT:
 			if distance == DuelTypes.Distance.ENGAGE:
-				return "뒤로 물러서면 −%d" % penalty_per
+				return "뒤로 물러서면 -%d" % penalty_per
 	return ""
 
 

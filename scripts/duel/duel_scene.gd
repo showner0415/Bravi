@@ -166,6 +166,7 @@ func start_duel() -> void:
 	_pause_drift = 0.0
 	_swallowed_attacks = 0
 	_opponent_view.setup(opponent, weapon, has_hat)
+	_opponent_view.set_retreat_forbidden(commission != null and commission.forbids_retreat())
 	_sword_view.setup()
 	_hud.reset()
 	_hud.set_commission(commission)
@@ -455,7 +456,8 @@ func _on_core_event(ev: Dictionary) -> void:
 	EventLog.on_event(ev, core, "하루" if _day_mode else ("의뢰 연습" if commission != null else "자유 결투"),
 			{"pauses": _pause_count, "pause_drift": _pause_drift, "swallowed_attacks": _swallowed_attacks})
 	_opponent_view.on_event(ev)
-	if ev["type"] == DuelRecord.ATTACK:
+	var breached := _show_breach_note(ev)
+	if ev["type"] == DuelRecord.ATTACK and not breached:
 		_show_attack_note()
 	_sword_view.on_event(ev)
 	_hud.on_event(ev)
@@ -488,6 +490,23 @@ func _is_forbidden_hit(ev: Dictionary) -> bool:
 		return false
 	for condition in core.conditions:
 		if condition is SparCondition:
+			return true
+	return false
+
+
+## 덧조건을 어긴 순간의 글(결정 5004). 글이 섰으면 참 — 같은 ATTACK의 본 조건 글을 이긴다.
+func _show_breach_note(ev: Dictionary) -> bool:
+	if commission == null or commission.modifiers.is_empty():
+		return false
+	var type: StringName = ev["type"]
+	if type != DuelRecord.ATTACK and type != DuelRecord.DISTANCE and type != DuelRecord.STRIKE:
+		return false
+	for modifier in commission.modifiers:
+		if modifier == null:
+			continue
+		var note: String = modifier.breach_note(ev)
+		if note != "":
+			_opponent_view.show_note(note)
 			return true
 	return false
 

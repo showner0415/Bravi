@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="4_forbid"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/bruno.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_no_retreat"]
+script = ExtResource("4_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "퇴역병 브루노"
+dialogue = "다리 위에서 멋쟁이 로렌초가 우리 퇴역병들을 뒷걸음질 부대라 놀렸소. 그 친구는 칼이 세 번 스치면 성나서 뛰어든다오.
+피 한 줄이면 되오. 다만 멀리로 물러서지는 마시오 — 우리는 전열에서 한 발도 안 물러섰소. 붙었다가 한 칸 떨어지는 것까지는 괜찮소."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_no_retreat")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "한 발도 안 물러섰다지. 다리 위 사람들이 다 봤소."
+decline_line = "전열은 우리끼리 서지."
+fail_line = "다리는 그 친구 차지가 됐군."
+partial_line = "피는 봤소. 다리 위 사람들 말은 좀 갈리겠지만."

@@ -6,6 +6,8 @@ const Ui := preload("res://scripts/day_ui.gd")
 const Controls := preload("res://scripts/controls.gd")
 
 const COMMISSION_DIR := "res://data/commissions"
+const TRIAL_COMMISSION_DIR := "res://data/trials"
+const TRIAL_MARK := "시험 · "
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const TITLE_PATH := "res://scenes/ui/title.tscn"
 ## 연습의 줄을 만드는 상대들(결정 428). 이 폴더의 상대마다 목록에 한 줄이 선다.
@@ -75,6 +77,7 @@ var _trials: Array[OpponentData] = []
 var _spare: Array[AttackData] = []
 var _commissions: Array[Commission] = []
 var _commission_texts: Array[String] = []
+var _trial_commission_count := 0
 var _opponent_page := 0
 var _commission_page := 0
 var _lists := {}
@@ -154,14 +157,25 @@ func _load_data() -> void:
 	else:
 		_trials = load_trials()
 		_spare = load_spare_attacks()
-		_commissions = CommissionLibrary.load_tree(COMMISSION_DIR)
+		_commissions = practice_commissions()
+	_trial_commission_count = 0 if use_sources else CommissionLibrary.load_tree(TRIAL_COMMISSION_DIR).size()
 	var seen := {}
 	_commission_texts.clear()
-	for commission in _commissions:
+	for i in _commissions.size():
+		var commission: Commission = _commissions[i]
 		var text := "%s · %s" % [commission.client_name, commission.opponent.display_name if commission.opponent != null else "?"]
 		var times: int = seen.get(text, 0)
 		seen[text] = times + 1
-		_commission_texts.append(text if times == 0 else "%s (%d)" % [text, times + 1])
+		var shown := text if times == 0 else "%s (%d)" % [text, times + 1]
+		_commission_texts.append(TRIAL_MARK + shown if i < _trial_commission_count else shown)
+
+
+## 연습 화면의 의뢰 줄: 일정 밖 시험 의뢰가 맨 앞, 진짜 의뢰가 뒤(결정 5006).
+static func practice_commissions() -> Array[Commission]:
+	var out: Array[Commission] = []
+	out.append_array(CommissionLibrary.load_tree(TRIAL_COMMISSION_DIR))
+	out.append_array(CommissionLibrary.load_tree(COMMISSION_DIR))
+	return out
 
 
 # ---- 목록 ----

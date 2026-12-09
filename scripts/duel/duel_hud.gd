@@ -636,9 +636,30 @@ func toggle_debug() -> void:
 	_debug_label.visible = not _debug_label.visible
 
 
+## 덧조건의 누르기 전 경고(결정 5003). 덧조건이 없거나 판이 끝났으면 빈 글.
+static func modifier_warning(commission: Commission, core: DuelCore, lunge: bool) -> String:
+	if commission == null or commission.modifiers.is_empty() or core.ended:
+		return ""
+	var direction: int = DT.Direction.CENTER if lunge else core.aim_direction
+	var out: Array[String] = []
+	for modifier in commission.modifiers:
+		if modifier == null:
+			continue
+		var text := modifier.warning_now(direction, core.distance)
+		if text != "":
+			out.append(text)
+	return " · ".join(out)
+
+
 func on_event(ev: Dictionary) -> void:
 	_note_posture_loss(ev)
 	var text := _describe(ev)
+	if _commission != null and not _commission.modifiers.is_empty():
+		for modifier in _commission.modifiers:
+			var breach: String = modifier.breach_note(ev) if modifier != null else ""
+			if breach != "":
+				text = "금지 어김 — " + breach
+				break
 	if text == "":
 		return
 	_log.append(text)
@@ -702,6 +723,9 @@ func refresh(core: DuelCore) -> void:
 		note = lunge_aim_note(core)
 	elif core.distance == DT.Distance.FAR:
 		note = "(멀리: 닿지 않음)"
+	var warn := modifier_warning(_commission, core, lunge)
+	if warn != "":
+		note = warn if note == "" else note + " · " + warn
 	if note != "":
 		aim += "\n" + note
 	_aim_panel.offset_top = AIM_PANEL_TOP - (AIM_PANEL_GROW if note != "" else 0.0)
