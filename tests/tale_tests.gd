@@ -50,6 +50,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T308", "name": "실제 일정 걷기: 제때는 지금의 줄 · 6일차 부상 · 날마다 부상 · 한 번씩 · 만날 때마다 돌려보냄 · 불변식 · 본보기", "fn": t308_walk},
 		{"id": "T309", "name": "화면: 머리의 꼬리표 셋과 없음 · TaleNote의 글과 자리 · 폐점의 ReturnLine · 꺼진 값 · R03의 글 그대로", "fn": t309_screens},
 		{"id": "T505", "name": "한 번 훑는 표(결정 2222): 이야기 id에 점이 없음 · 흩은 flags에서 표 길의 답이 공개 함수의 답과 같음", "fn": t505_table},
+		{"id": "T506", "name": "헛표시(결정 2223): 앞 이야기가 닫히면 속편에 tale_missed 없음 · 열려 있으면 적힘 · 닫히면 지움 · success_flags도 같음 · 데이터는 앞 플래그를 이야기만 남김", "fn": t506_never_stands},
 	]
 
 
@@ -245,6 +246,88 @@ func t505_table() -> String:
 		if errs.size() > 12:
 			break
 	return _ok(errs)
+
+
+func t506_never_stands() -> String:
+	var errs: Array[String] = []
+	var mark := TaleLine.MISSED_PREFIX + "ts"
+	var closed_p := TaleLine.CLOSED_PREFIX + "tp"
+	var first := 5
+	# 앞 이야기 P가 f를 남기고(sets 또는 success) 속편 S가 f를 requires하는 끝 없는 이야기다.
+	for via_success in [false, true]:
+		var kind := "success" if via_success else "sets"
+		var p_commission := _fixed("앞이야기")
+		if via_success:
+			p_commission.success_flags = PackedStringArray(["f"])
+		else:
+			p_commission.sets_flags = PackedStringArray(["f"])
+		var p_tale := _tale("tp", p_commission, 2)
+		var s_tale := _tale("ts", _fixed("속편", [], ["f"]), first)
+		var tales: Array = [p_tale, s_tale]
+		# ① P가 닫힌 가게의 첫날 폐점 → 표시 없음 (⑥: success_flags도 같다)
+		var closed := TaleLine.on_close(PackedStringArray([closed_p]), tales, [], first)
+		_expect(errs, not closed.has(mark), "[T506 ①%s] P가 닫혔는데 S의 tale_missed가 적힘 %s" % [kind, str(closed)])
+		# ② P가 열린 가게 → 적힌다. P를 정산해 f가 생기면 d+2일 줄에 S가 다시 선다.
+		var open_flags := TaleLine.on_close(PackedStringArray(), tales, [], first)
+		_expect(errs, open_flags.has(mark), "[T506 ②%s] P가 열려 있는데 S의 tale_missed가 없음 %s" % [kind, str(open_flags)])
+		var settled := open_flags.duplicate()
+		settled.append("f")
+		var built := _build(_data_of(_regs(3)), tales, Array(settled), first + 2)
+		_expect(errs, (built["returned"] as PackedStringArray).has("ts"), "[T506 ②%s] f가 생긴 뒤 d+2일 줄에 S가 다시 서지 않음 %s" % [kind, str(built["returned"])])
+		# ③ ②의 가게가 P를 돌려보내 닫으면 그날 폐점이 S의 표시를 지운다(첫날이 지난 날이어도).
+		var after_decline := open_flags.duplicate()
+		after_decline.append(closed_p)
+		var cleared := TaleLine.on_close(after_decline, tales, [], first + 2)
+		_expect(errs, not cleared.has(mark) and cleared.has(closed_p), "[T506 ③%s] P를 닫은 날 폐점이 S의 표시를 못 지움(또는 다른 표시를 지움) %s" % [kind, str(cleared)])
+		# ④ f를 남기는 이야기가 목록에 없으면 지금처럼 적힌다.
+		var alone := TaleLine.on_close(PackedStringArray([closed_p]), [s_tale], [], first)
+		_expect(errs, alone.has(mark), "[T506 ④%s] 앞 이야기가 목록에 없는데 표시가 안 적힘 %s" % [kind, str(alone)])
+	# ⑤ excluded_flags에 걸리면 적히지 않는다.
+	var excluded := _tale("ts", _fixed("속편", [], [], ["x"]), first)
+	var blocked := TaleLine.on_close(PackedStringArray(["x"]), [excluded], [], first)
+	_expect(errs, not blocked.has(mark), "[T506 ⑤] excluded_flags에 걸렸는데 표시가 적힘 %s" % str(blocked))
+	# (마) 실제 데이터: 끝 없는 이야기의 앞 플래그 가운데 이야기가 남기는 것은 이야기 아닌 의뢰가 sets_flags · success_flags 어느 쪽으로도 남기지 않는다.
+	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var tale_paths := {}
+	for entry in schedule.tales:
+		var tale := entry as TaleData
+		if tale == null or tale.commission == null:
+			continue
+		tale_paths[tale.commission.resource_path] = true
+		if tale.commission.partner != null:
+			tale_paths[tale.commission.partner.resource_path] = true
+	var watched := {}
+	for entry in schedule.tales:
+		var tale := entry as TaleData
+		if tale == null or tale.commission == null or TaleLine.leaves_end(tale):
+			continue
+		for flag in tale.commission.requires_flags:
+			if flag == "" or TaleLine.UNWATCHED_FLAGS.has(flag):
+				continue
+			for other_entry in schedule.tales:
+				var other := other_entry as TaleData
+				if other != null and TaleLine._makes_flag(other, flag):
+					watched[flag] = true
+					break
+	_expect(errs, not watched.is_empty(), "[T506 (마)] 앞 플래그를 이야기가 남기는 끝 없는 이야기가 하나도 없음 — 이 칸이 아무것도 안 봄")
+	for path in _commission_files("res://data/commissions"):
+		var commission := load(path) as Commission
+		if commission == null or tale_paths.has(commission.resource_path):
+			continue
+		for flag in watched:
+			_expect(errs, not commission.sets_flags.has(flag) and not commission.success_flags.has(flag),
+				"[T506 (마)] 이야기 아닌 의뢰 %s가 이야기의 앞 플래그 %s를 남김 — 헛표시 거름(ⓑ)이 어긋남, UNWATCHED_FLAGS에 더하거나 데이터를 바꿀 것" % [path, flag])
+	return _ok(errs)
+
+
+func _commission_files(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	for name in DirAccess.get_files_at(dir_path):
+		if name.ends_with(".tres"):
+			out.append(dir_path.path_join(name))
+	for sub in DirAccess.get_directories_at(dir_path):
+		out.append_array(_commission_files(dir_path.path_join(sub)))
+	return out
 
 
 func _check_rule_cells(errs: Array[String]) -> void:
@@ -1548,12 +1631,12 @@ func _check_always(errs: Array[String], walked: Dictionary) -> void:
 					closed_on[String(event["id"])] = n
 	_expect(errs, declined >= 7, "[(마)] 돌려보낸 이야기 %d (기대 7 이상 — 설 수 있는 이야기를 거듭 돌려보냄)" % declined)
 	var flags := PackedStringArray(walked["flags"])
-	# 앞 플래그가 영영 생기지 않아 서지 못하는 이야기(return_* · washer_hand)의 tale_missed는 on_close가 requires_flags를 보지 않아 남는다 — 설 수 있는 이야기의 것만 센다(계획 059 T194).
+	# 결정 2223: 앞 이야기가 다 닫힌 가게에 장 밖 이야기의 tale_missed는 남지 않는다(이 걷기는 돌려보내기를 거듭한다).
 	var stray_missed: Array[String] = []
 	for tale in schedule.tales:
-		if tale.chapter == &"" and tale.commission != null and tale.commission.allowed_by(flags) and flags.has(TaleLine.MISSED_PREFIX + String(tale.id)):
+		if tale.chapter == &"" and flags.has(TaleLine.MISSED_PREFIX + String(tale.id)):
 			stray_missed.append(String(tale.id))
-	_expect(errs, _flags_with_prefix(flags, "tale_later.") == 0 and stray_missed.is_empty(), "[(마)] 끝의 flags에 tale_later가 남거나 설 수 있는 이야기의 tale_missed가 남음 %s (flags %s)" % [str(stray_missed), str(flags)])
+	_expect(errs, _flags_with_prefix(flags, "tale_later.") == 0 and stray_missed.is_empty(), "[(마)] 끝의 flags에 tale_later가 남거나 장 밖 이야기의 tale_missed가 남음 %s (flags %s)" % [str(stray_missed), str(flags)])
 	_expect(errs, (_remaining(walked) as PackedStringArray).is_empty(), "[(마)] 끝에 아직 안 한 이야기가 있다 %s (flags %s)" % [str(_remaining(walked)), str(flags)])
 	_expect(errs, closed_on.has("first_blood_poor"), "[(마)] 늘 돌려보내면 토마소도 닫혀야 한다 (닫힌 %s)" % str(closed_on.keys()))
 

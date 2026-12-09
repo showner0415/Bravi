@@ -9,6 +9,8 @@ const MISSED_PREFIX := "tale_missed."
 const CLOSED_PREFIX := "tale_closed."
 ## 마감이 없는 이야기를 차례에서 뒤로 보내는 값.
 const NO_DEADLINE_RANK := 1 << 30
+## on_close의 ⓑ가 보지 않을 앞 플래그의 이름(이야기 아닌 의뢰도 남기는 것 — 결정 2223). 지금 데이터에는 없다.
+const UNWATCHED_FLAGS := []
 
 
 ## 의뢰의 같음: 경로가 있으면 경로로, 없으면 객체로 견준다(결정 1252).
@@ -160,25 +162,37 @@ static func on_settle(flags: PackedStringArray, tale: TaleData) -> PackedStringA
 	return kept
 
 
-## 폐점에 들어설 때의 flags: 첫날에 정산하지 않은 끝 없는 이야기 전부에 못 했다는 표시를 적는다(결정 1224).
-## settled_ids는 오늘 맡아 정산한 이야기의 id다. 이미 돌려보냈거나 영영 설 수 없는 갈래(excluded_flags)면 적지 않는다.
+## 폐점에 들어설 때의 flags: 첫날에 정산하지 않은 끝 없는 이야기에 못 했다는 표시를 적는다(결정 1224). 영영 못 서는 이야기(_never_stands)는 적지 않고 옛 표시도 지운다(결정 2223).
+## settled_ids는 오늘 맡아 정산한 이야기의 id다.
 static func on_close(flags: PackedStringArray, tales: Array, settled_ids: Array, day: int) -> PackedStringArray:
 	var out := flags.duplicate()
 	var t := _table(flags)
 	var seen: Dictionary = t["set"]
+	var stale := {}
 	for entry in tales:
 		var tale := entry as TaleData
-		if tale == null or tale.commission == null or _t_first_day(tale, t) != day or leaves_end(tale):
+		if tale == null or tale.commission == null or leaves_end(tale):
+			continue
+		var mark := MISSED_PREFIX + String(tale.id)
+		if _never_stands(tale, tales, t, day):
+			if seen.has(mark):
+				stale[mark] = true
+				seen.erase(mark)
+			continue
+		if _t_first_day(tale, t) != day:
 			continue
 		if settled_ids.has(String(tale.id)) or _t_has_later(t, tale.id) or seen.has(CLOSED_PREFIX + String(tale.id)):
 			continue
-		if _t_excluded_by(tale.commission, t):
-			continue
-		var mark := MISSED_PREFIX + String(tale.id)
 		if not seen.has(mark):
 			out.append(mark)
 			seen[mark] = true
-	return out
+	if stale.is_empty():
+		return out
+	var kept := PackedStringArray()
+	for flag in out:
+		if not stale.has(flag):
+			kept.append(flag)
+	return kept
 
 
 ## day(폐점하는 오늘)까지 처음 선 이야기 가운데 내일 아침에도 아직 안 한 것의 수. 다시 올 날을 기다리는 것도 센다.
@@ -388,6 +402,50 @@ static func _t_excluded_by(commission: Commission, t: Dictionary) -> bool:
 		if seen.has(flag):
 			return true
 	return false
+
+
+## 영영 못 서는 이야기(결정 2223): ⓐ 막는 표시가 이미 있다 ⓑ 아직 없는 앞 플래그 f를 남기는 이야기가 tales에 있고 모두 끝났다.
+## f를 남기는 이야기가 tales에 없으면(장 · 연계 · 되풀이가 남김) 거짓이다. UNWATCHED_FLAGS의 f는 ⓑ가 보지 않는다.
+## 남길 이야기가 저도 영영 못 서면 끝난 것으로 친다(사슬 — washer_hand ← washer_ledger ← 토마소). depth는 돌림을 막는다.
+static func _never_stands(tale: TaleData, tales: Array, t: Dictionary, day: int, depth := 0) -> bool:
+	if _t_excluded_by(tale.commission, t):
+		return true
+	var seen: Dictionary = t["set"]
+	for flag in tale.commission.requires_flags:
+		if flag == "" or seen.has(flag) or UNWATCHED_FLAGS.has(flag):
+			continue
+		var makers := 0
+		var all_over := true
+		for entry in tales:
+			var other := entry as TaleData
+			if other == null or not _makes_flag(other, flag):
+				continue
+			makers += 1
+			if not _t_over(other, t, day) and (depth >= 4 or not _never_stands(other, tales, t, day, depth + 1)):
+				all_over = false
+				break
+		if makers > 0 and all_over:
+			return true
+	return false
+
+
+## 이야기의 의뢰나 짝이 이 플래그를 남기는가(sets_flags · success_flags — DayState가 남기는 두 길).
+static func _makes_flag(tale: TaleData, flag: String) -> bool:
+	if tale.commission == null:
+		return false
+	var commissions: Array[Commission] = [tale.commission, tale.commission.partner]
+	for commission in commissions:
+		if commission != null and (commission.sets_flags.has(flag) or commission.success_flags.has(flag)):
+			return true
+	return false
+
+
+## 이야기가 끝났는가: 닫힘 · 제 excluded_flags에 걸림 · 마감 날에 이르렀음.
+static func _t_over(tale: TaleData, t: Dictionary, day: int) -> bool:
+	var seen: Dictionary = t["set"]
+	if seen.has(CLOSED_PREFIX + String(tale.id)) or (tale.commission != null and _t_excluded_by(tale.commission, t)):
+		return true
+	return tale.until_day > 0 and day >= tale.until_day
 
 
 static func _t_unfinished(tale: TaleData, t: Dictionary, day: int) -> bool:

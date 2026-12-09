@@ -1096,7 +1096,7 @@ func t194_week2_tales() -> String:
 		_expect(errs, not clients.has(head.client_name), "[데이터] 머리 일곱의 의뢰인 %s가 둘" % head.client_name)
 		clients[head.client_name] = true
 	# 플래그의 가능한 수 = 의뢰의 sets_flags 합집합 + 물건의 unlock_flag + 이야기 수(tale_later) + 끝 없는 이야기 수(tale_missed). 상한 64.
-	# on_close가 requires_flags를 보지 않아 앞 플래그가 영영 없는 가게에 남는 헛표시(return_hatter · return_baker · washer_hand)는 끝 없는 이야기의 tale_missed라 이 셈에 이미 든다.
+	# 결정 2223으로 앞 이야기가 다 닫힌 가게의 헛표시(return_hatter · return_baker · washer_hand)는 사라졌지만, 셈은 끝 없는 이야기 전부의 tale_missed를 그대로 잡는다(상한만 남는다).
 	var seen := {}
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		for flag in commission.sets_flags:
