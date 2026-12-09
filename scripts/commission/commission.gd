@@ -17,6 +17,8 @@ extends Resource
 @export var opponent_posture_max := 0
 @export var opponent_recover_posture := 0
 @export var conditions: Array[CommissionCondition] = []
+## 본 조건에 얹는 감점 조건. 코어에 넘기지 않는다 — 판을 끝내지 않는다(D2).
+@export var modifiers: Array[CommissionCondition] = []
 @export var base_reward := 0
 @export var tip_max := 0
 ## 평판 변화. 맡은 의뢰의 정산 때 한 번 더해진다(ReputationRules.settle_items).
@@ -56,10 +58,13 @@ func describe() -> Array[String]:
 	for condition in conditions:
 		if condition != null:
 			lines.append(condition.describe())
+	for modifier in modifiers:
+		if modifier != null:
+			lines.append(modifier.describe())
 	return lines
 
 
-## 충족도 0~100. 조건이 여러 개면 평균이다. 종료된 record에 대해서만 의미가 있다.
+## 충족도 0~100. 조건이 여러 개면 평균이다. 덧조건이 있으면 그 감점을 뺀다(바닥 0, 본 조건 0이면 그대로 — 결정 5000). 종료된 record에 대해서만 의미가 있다.
 func evaluate(record: DuelRecord) -> int:
 	var total := 0
 	var count := 0
@@ -67,16 +72,34 @@ func evaluate(record: DuelRecord) -> int:
 		if condition != null:
 			total += condition.evaluate(record)
 			count += 1
-	return roundi(float(total) / count) if count > 0 else 0
+	var base := roundi(float(total) / count) if count > 0 else 0
+	if modifiers.is_empty() or base == 0:
+		return base
+	var cut := 0
+	for modifier in modifiers:
+		if modifier != null:
+			cut += modifier.penalty(record)
+	return maxi(base - cut, 0)
 
 
-## 결과 화면의 항목별 내역(모든 조건의 것을 이어 붙인다).
+## 결과 화면의 항목별 내역(모든 조건의 것을 이어 붙이고, 덧조건 줄이 뒤따른다).
 func explain(record: DuelRecord) -> Array[String]:
 	var lines: Array[String] = []
 	for condition in conditions:
 		if condition != null:
 			lines.append_array(condition.explain(record))
+	for modifier in modifiers:
+		if modifier != null:
+			lines.append_array(modifier.explain(record))
 	return lines
+
+
+## 덧조건 중 하나라도 물러섬을 막는가(결정 5010).
+func forbids_retreat() -> bool:
+	for modifier in modifiers:
+		if modifier != null and modifier.forbids_retreat():
+			return true
+	return false
 
 
 ## 함께 와서 맞서는 다른 쪽(계획 047). 목록에 서는 의뢰에만 적는다(서로 가리키면 .tres 불러오기가 돈다 — 결정 749).

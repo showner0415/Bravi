@@ -8,7 +8,7 @@ extends SceneTree
 ## 부위별 반격(effects): off 옛 규칙(효과를 벗긴다) / on 하루의 규칙(상대 데이터 그대로, 비었으면 data/part_effects.tres를 싣는다. 기본). nine이 참이면 가로만 줄을 건너뛴다(계획 R02b).
 ## 단(tier): --tier=1,3,last 화면의 "N단"(1부터, last 그 상대의 마지막 단). 줄의 상대 이름이 "opponent_01-t3"이 된다. 안 주면 줄이 옛 그대로다.
 ## 박자 봇(guard): --guard=hold|parry(안 주면 지금의 봇), parry는 모든 타격을 패리하려 하고 --jitter=<비율>이 누르는 때를 흔든다(어긋남 = 비율 x 기다린 시간 x -1~+1. 계획 042 결정 644). 준 줄에는 ",guard=..,jitter=.."가 붙는다.
-## 의뢰(commission): --commission=<res 경로> 그 의뢰의 조건·모자·fit_opponent로 돈다(상대를 안 주면 의뢰의 상대 하나). --finisher=off 무너진 상대를 치지 않는 봇(계획 043 결정 662), --finisher=low 무너진 상대의 다리를 끝내는 봇(계획 046 결정 741), --finisher=top 윗줄 칼 쪽 베기로 끝내는 봇(모자 또는 칼 든 손, 계획 047 결정 760). 준 줄에는 ",commission=..,finisher=.."가 붙고, --commission이면 설정마다 "score," 줄이 하나 더 나오고, 조건에 지정 부위(TargetPartCondition)가 있으면 "parts," 줄도 하나 더 나온다(내 스침·유효타를 부위별로, 계획 046).
+## 의뢰(commission): --commission=<res 경로> 그 의뢰의 조건·모자·fit_opponent로 돈다(상대를 안 주면 의뢰의 상대 하나). --finisher=off 무너진 상대를 치지 않는 봇(계획 043 결정 662), --finisher=low 무너진 상대의 다리를 끝내는 봇(계획 046 결정 741), --finisher=top 윗줄 칼 쪽 베기로 끝내는 봇(모자 또는 칼 든 손, 계획 047 결정 760). 준 줄에는 ",commission=..,finisher=.."가 붙고, --commission이면 설정마다 "score," 줄이 하나 더 나오고, 조건에 지정 부위(TargetPartCondition)가 있으면 "parts," 줄도 하나 더 나온다(내 스침·유효타를 부위별로, 계획 046). 의뢰에 덧조건(modifiers)이 있으면 "modscore," 줄이 score 줄 뒤에 하나 더 나온다(본 조건 평균 · 덧조건 감점, R08a).
 ## 헛손질(bite): --bite=<확률> 속는 봇 — 헛손질마다 그 확률로 그 칸을 막는다(안 주면 속지 않는다). 준 줄에는 ",bite=.."가 붙고, 헛손질이 있는 상대는 "feint," 줄이 하나 더 나온다(계획 044 결정 677).
 ## 받아 주기(patient): --patient 조건의 게이지가 100이 될 때까지 받아치지 않는 봇, --finisher=arm 칼 든 팔 중단 / head 가운데 위(계획 048 결정 778). patient를 준 줄에는 ",patient"가 붙고, 받아 주기 의뢰에는 "hold," 줄이 하나 더 선다.
 ## 따라붙기(chase): --chase=<확률> 상대가 치고 빠진 빈틈마다 그 확률로 막기를 떼고 걸어 들어가 친다(안 주면 늘 따라붙는다, 1과 같다). 준 줄에는 ",chase=.."가 붙고, 빠지는 상대는 "withdraw," 줄이 하나 더 나온다(계획 045 결정 708).
@@ -45,7 +45,9 @@ const SAFE_LENGTH := 1.00
 const SAFE_HITS := 0.50
 
 ## 의뢰를 줬을 때만 쓰인다. _play가 판마다 채우고 설정마다 비운다.
+## 본 조건만(덧조건은 _commission.evaluate가 셈한다 — R08a 결정 5008). 조건의 종류 찾기 · 그 조건만의 셈은 이쪽을 본다.
 var _conditions: Array[CommissionCondition] = []
+var _commission: Commission = null
 var _has_hat := false
 var _finisher_on := true
 var _finisher_low := false
@@ -69,6 +71,10 @@ var _hold_time_sum := 0.0
 var _hold_early_sum := 0
 var _scores: Array[int] = []
 var _topples: Array[int] = []
+## 덧조건이 있는 의뢰의 modscore 줄 몫: 본 조건 점수의 합, 감점의 합, 감점이 든 판 수. 설정마다 비운다.
+var _mod_base_sum := 0
+var _mod_cut_sum := 0
+var _mod_cut_runs := 0
 ## 헛손질이 낀 패턴의 수와 그 가운데 속은 수(계획 044 결정 677). 설정마다 비운다.
 var _feint_patterns := 0
 var _bitten_patterns := 0
@@ -204,6 +210,7 @@ func _initialize() -> void:
 			quit(1)
 			return
 		_conditions.assign(commission.conditions)
+		_commission = commission
 		_has_hat = commission.opponent_wears_hat
 		if paths.is_empty():
 			paths.append(commission.opponent.resource_path)
@@ -308,6 +315,9 @@ func _initialize() -> void:
 								var summaries: Array = []
 								_scores.clear()
 								_topples.clear()
+								_mod_base_sum = 0
+								_mod_cut_sum = 0
+								_mod_cut_runs = 0
 								_part_grazes.fill(0)
 								_part_hits.fill(0)
 								_off_target_runs = 0
@@ -328,6 +338,7 @@ func _initialize() -> void:
 								lines += 1
 								if commission != null:
 									_print_score(name_tag, variant[0], label, miss, comm_tag + tail_tag)
+									_print_modscore(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_parts(name_tag, variant[0], label, miss, comm_tag + tail_tag, counter)
 									_print_hold(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_disarm(name_tag, variant[0], label, comm_tag + tail_tag)
@@ -461,10 +472,17 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	if _throw_arg != "" and _throw_cond != null:
 		_tally_throw(core.record)
 	if not _conditions.is_empty():
-		var total := 0
-		for condition in _conditions:
-			total += condition.evaluate(core.record)
-		_scores.append(roundi(float(total) / _conditions.size()))
+		var score := _commission.evaluate(core.record)
+		_scores.append(score)
+		if not _commission.modifiers.is_empty():
+			var total := 0
+			for condition in _conditions:
+				total += condition.evaluate(core.record)
+			var base := roundi(float(total) / _conditions.size())
+			_mod_base_sum += base
+			_mod_cut_sum += base - score
+			if base > score:
+				_mod_cut_runs += 1
 		_topples.append(core.record.of_type(DuelRecord.STAGGER_START).size())
 	return Summary.summarize(core.record)
 
@@ -574,6 +592,15 @@ func _print(name: String, kind: String, opening: String, counter: String, delay:
 		print("cover,%s,%s,opening=%s%s | 판당 가림 %.2f · 걸림 %.2f · 비껴 닿음 %.2f | 닿은 몫 %.2f · 걸린 몫 %.2f" % [
 			name, kind, opening, guard_tag, int(cv["가림"]) / runs, int(cv["걸림"]) / runs, int(cv["비껴 닿음"]) / runs,
 			float(int(cv["비껴 닿음"])) / maxf(1.0, int(cv["가림"])), float(int(cv["걸림"])) / maxf(1.0, int(cv["가림"]))])
+
+
+## 덧조건이 있는 의뢰에만 한 줄(없으면 출력 0 — score 줄 옆의 다른 의뢰 출력이 그대로이게). 감점은 본 조건 점수 − 최종 점수다.
+func _print_modscore(name: String, kind: String, opening: String, miss: float, tag: String) -> void:
+	if _commission == null or _commission.modifiers.is_empty():
+		return
+	var n := maxi(_scores.size(), 1)
+	print("modscore,%s,%s,opening=%s%s,miss=%.2f | 판 %d · 본 조건 평균 %.1f · 덧조건 감점 판당 %.2f · 감점이 든 판 %d" % [
+		name, kind, opening, tag, miss, _scores.size(), float(_mod_base_sum) / n, float(_mod_cut_sum) / n, _mod_cut_runs])
 
 
 ## 의뢰의 충족도 갈림. 부분 점수는 100도 0도 아닌 판이다.
@@ -718,11 +745,8 @@ func _tally_disarm(core: DuelCore) -> void:
 	_dis["grazes"] += record.count_where(DuelRecord.ATTACK, "result", DT.AttackResult.GRAZE) - disarmed_grazes
 	# 스침 감점이 있는 의뢰에서만 해냄(충족도 > tip_floor)을 따로 센다 — score 줄은 그 수를 안 찍는다.
 	_dis["graze_penalty"] = cond.graze_penalty
-	var total := 0
-	for condition in _conditions:
-		total += condition.evaluate(record)
 	var tip_floor: int = (load("res://data/economy_rules.tres") as EconomyRules).tip_floor
-	if roundi(float(total) / _conditions.size()) > tip_floor:
+	if _commission.evaluate(record) > tip_floor:
 		_dis["over_floor"] = int(_dis.get("over_floor", 0)) + 1
 
 

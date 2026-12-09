@@ -223,6 +223,15 @@ func _combo_key(commission: Commission) -> String:
 			script_path += ":%d" % (condition as TargetPartCondition).target_part
 		parts.append(script_path.get_file())
 	parts.sort()
+	var mods: Array[String] = []
+	for modifier in commission.modifiers:
+		var mod_path: String = modifier.get_script().resource_path.get_file()
+		if modifier.get("kind") != null:
+			mod_path += ":%d" % int(modifier.get("kind"))
+		mods.append(mod_path)
+	mods.sort()
+	if not mods.is_empty():
+		parts.append("+" + "+".join(mods))
 	return "%s | %s" % [",".join(parts), commission.opponent.resource_path.get_file() if commission.opponent != null else "(없음)"]
 
 

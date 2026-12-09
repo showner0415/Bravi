@@ -128,7 +128,7 @@ foreach ($opponentValue in $Opponent) {
 }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/duel_stats.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(stat|routes|score|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm|habit),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(stat|routes|score|modscore|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm|habit),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^DUEL STATS OK \d+$' })
