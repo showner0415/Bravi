@@ -105,13 +105,13 @@
 - 장점이 곧 약점: 병사의 버팀. 밀려도 자리를 지키는 고집이 그를 버티게 하고, 같은 고집이 회관의 군모 · 벌통 언덕의 담뱃대처럼 남의 자리에 눌러앉게 한다. 〔비침〕
 - 바뀜의 궤적:
   - S0 1막: 첫 판 `data/commissions/variants/close_baker.tres` 뒤, 짝 판의 편에 따라 다른 얼굴로 다시 선다 — `sided_baker`면 `data/commissions/variants/return_baker.tres`(나눔 줄의 아이를 밀침), `sided_hatter`면 `data/commissions/variants/return_hatter.tres`(진열대에 침). 짝 판을 거절하면 다시 서는 판도 없다. 아버지 칼 연계의 첫 판(`chain.fathers_sword.1`)과 길드 회관 · 벌통 언덕의 이야기에서 상대로 선다. ④ 퇴역병 연계에서는 의뢰인이 되어 첫째 판(`data/commissions/chains/veteran_1.tres` — `chain.veteran.1`)과 셋째 판(`data/commissions/chains/veteran_3.tres` — `chain.veteran.3`)을 맡고, 연계의 끝은 `knot.veteran`(해냄이면 `veteran_kept`)이다. 〔판〕
-  - S1 막간: 늦은 단 하나 — 휩쓸기의 결이 바뀐다(T113 그대로). 단은 ④ 퇴역병 연계의 매듭(`knot.veteran`, 해냄이면 `veteran_kept`) 바로 뒤에 서고, 까닭 글은 그 매듭의 해냄 · 못 해냄 사본 양쪽에 적는다. 〔노트만 → 096〕
+  - S1 막간: 53일차에 늦은 단 하나(8단 둘레 휩쓸기 — 휩쓸던 칼이 한 바퀴를 돌아 처음 줄로). 까닭의 첫 귀띔은 52일차 매듭 `data/commissions/chains/veteran_4.tres`의 정산 한마디(해냄 · 부분 · 못 해냄 모두 '판 둘레를 돈 걸음대로 칼도 둥글게'), 오르솔라의 `data/commissions/variants/legs_only_s1_kept.tres`(`veteran_kept`) · `data/commissions/variants/legs_only_s1_failed.tres`(`knot.veteran`만)의 첫 문단이 잇는다. 매듭을 거절했거나 못 만난 손은 S0 그대로. 〔판〕
   - S2 2막: (방향) ④의 끝에서 광장의 질서를 맡은 그가 칙령의 2막에 결투를 말리는 쪽에 칼을 차고 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 판관의 판 둘레를 구경꾼에게서 지킨다. 처음으로 칼을 뽑지 않고 자리를 지킨다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 굴리엘모 빵집의 아침 줄에 서는 단골이 된다 — 군모 대신 빵 바구니. 〔노트만 → 3막〕
 - 한 번의 놀라움: 피 한 방울에 칼을 거두고 밀친 아이에게 빵값을 물어 준다 — `data/commissions/variants/return_baker.tres` 정산. 복선은 `data/commissions/variants/close_baker.tres` "지고도 실컷 휘둘렀다며 웃고 갔습죠"(지는 것보다 무시당하는 것을 못 견딘다). 그 놀라움이 `data/commissions/chains/veteran_1.tres`의 골목 법("피 한 방울이면 시비를 거두는")으로 되받아 돌아온다 — 이번엔 그가 칼을 뽑지 못해 대리를 산다. 〔판〕
-- 칼과 사연: 휩쓸기(포도주빛). 크게 쓸어 오는 칼은 진영에서 익힌 칼이고, 버릇 "다리를 두 번 스치면 다리를 베고 위로 치켜 올린다"는 남의 발은 밟아도 제 다리는 못 건드리게 하는 성미다. 사연은 `data/commissions/chains/veteran_3.tres`가 해산된 연대와 군적 문서로 칼과 군대를 처음 잇는다. 단은 4~11일차. 〔판〕
-- 나오는 판: `data/commissions/variants/close_baker.tres` · `data/commissions/variants/return_baker.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/variants/hive_pipe.tres` · `data/commissions/chains/veteran_1.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/chains/veteran_2.tres`(의뢰인은 오타비아 — 그녀의 판에 서는 사람) · 꼬리에서 상대로만: legs_only
+- 칼과 사연: 휩쓸기(포도주빛). 크게 쓸어 오는 칼은 진영에서 익힌 칼이고, 버릇 "다리를 두 번 스치면 다리를 베고 위로 치켜 올린다"는 남의 발은 밟아도 제 다리는 못 건드리게 하는 성미다. 사연은 `data/commissions/chains/veteran_3.tres`가 해산된 연대와 군적 문서로 칼과 군대를 처음 잇는다. 단은 4~11일차이고 53일차에 늦은 단 하나. 〔판〕
+- 나오는 판: `data/commissions/variants/close_baker.tres` · `data/commissions/variants/return_baker.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/variants/hive_pipe.tres` · `data/commissions/chains/veteran_1.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/chains/veteran_2.tres`(의뢰인은 오타비아 — 그녀의 판에 서는 사람) · 꼬리에서 상대로만: legs_only · `data/commissions/variants/legs_only_s1_kept.tres` · `data/commissions/variants/legs_only_s1_failed.tres`
 
 ## guglielmo
 - 이름: 굴리엘모 — 「제빵사 굴리엘모」 · 상대 「굴리엘모」(opponent_07)이자 의뢰인
@@ -169,7 +169,7 @@
   - S3 3막: (방향) 칙령의 날 제자들과 원을 그려 판의 자리를 지킨다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 무도회에서 칼 없는 결투를 춤으로 올리고, 아고스티노가 박을 친다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 도장이 다시 열린 뒤, 사범의 도장 마루를 빌리겠다고 다투던 그녀가 제 무도회장 마루를 사범의 공개 시합 자리로 내주고 제자들의 북으로 박을 맞춘다 — `data/commissions/variants/dance_hall.tres`(90일차, `knot.dojo`가 있는 손에서만, 해냄 · 못 해냄 모두 마루는 계속 내준다). 복선은 `data/commissions/chains/dojo_2.tres` '마루가 놀면 빚도 안 줄어요'(그녀는 마루를 소유가 아니라 쓰임으로 본다 — 이번엔 제 마루로 그 말을 되받는다). 〔판〕
-- 나오는 판: `data/commissions/variants/legs_only.tres` · `data/commissions/variants/dance_shove.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/variants/dance_booth.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres`
+- 나오는 판: `data/commissions/variants/legs_only.tres` · `data/commissions/variants/dance_shove.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/variants/dance_booth.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/legs_only_s1_kept.tres` · `data/commissions/variants/legs_only_s1_failed.tres`
 
 ## vittorio
 - 이름: 비토리오 — 「대금업자 비토리오」 · 되풀이 의뢰인(궂은일)
@@ -183,7 +183,7 @@
   - S3 3막: (방향) 칙령의 날 판관의 판에는 내기도 이자도 걸지 않는다 — 셈이 닿지 않는 판을 처음 인정한다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 이자를 낮춘 장부를 보이며 "돈이 급하면 언제든 오시오"를 다른 뜻으로 말한다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 도장을 빼앗으려던 대금업자가 건물 대신 광장의 공개 시합으로 빚을 덮자고 한다 — `data/commissions/chains/dojo_3.tres`. 복선은 `data/commissions/chains/dojo_2.tres` "비토리오는 대리끼리 칼로 정하래요"(그는 다툼을 판으로 셈하는 사람이다). 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_usurer.tres` · `data/commissions/variants/usurer_hand.tres` · `data/commissions/variants/dun_master.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/usurer_exam.tres` · `data/commissions/variants/usurer_hand_s1_done.tres` · `data/commissions/variants/first_blood_usurer_pre_exam.tres`
+- 나오는 판: `data/commissions/variants/first_blood_usurer.tres` · `data/commissions/variants/usurer_hand.tres` · `data/commissions/variants/dun_master.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/usurer_exam.tres` · `data/commissions/variants/usurer_hand_s1_done.tres` · `data/commissions/variants/first_blood_usurer_pre_exam.tres` · `data/commissions/variants/first_blood_usurer_s1_kept.tres` · `data/commissions/variants/first_blood_usurer_s1_failed.tres`
 
 ## lorenzo
 - 이름: 로렌초 — 상대 「로렌초」(opponent_03) · 되풀이 상대(빌려 쓰이는 칼) · ⑥에서 의뢰인
@@ -192,13 +192,13 @@
 - 장점이 곧 약점: 멋. 몸을 뺐다가 뛰어드는 대담함이 그를 팔리는 칼로 만들고, 같은 멋이 긁히면 못 참아 성나 뛰어들게 한다. 손님 이름을 입에 올리지 않는 멋(lace_1)과 한 판을 서고 나서야 말하는 멋(lace_3)이 같은 성질이다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 굴리엘모 · 넬라 · 코르넬리아의 판에서 상대로 서고, 꼬리에서는 비토리오를 사기꾼이라 부른 입으로 선다. 도장 연계에서 쫓겨났다가(`chain.dojo.1`) 끝 판의 입문 시험으로 `knot.dojo`가 선다. 염색장에는 건너편 의뢰소가 빌려 세운다(`chain.dyers.1` · `chain.dyers.2`). 도장 첫 판을 거절하면 연계가 닫혀 입문도 없다. 레이스 연계에서 의뢰인(`chain.lace.1`)으로, 다음엔 상대(`chain.lace.3`)로 선다 — 모자장이가 제 이름으로 사흘을 섰다는 말에 손님 이름을 대기로 한다. 첫 판을 거절하면 연계가 닫혀 그의 이름은 게시판에 걸린 채다. ⑧ 둘째 판(`chain.town_gown.2`)에서 도제들이 돈을 모아 건너편에서 빌려 세운 칼. ⑩ 둘째 판(`chain.wedding.2`)에서 신랑 큰아버지가 건너편에서 산 칼 — 문간에서 혼례를 물리라 하고, 첫 피에서 칼을 거둔다. 〔판〕
-  - S1 막간: 늦은 단 하나 — 뛰어든 뒤 한 걸음 빼고 받는 짝(배운 칼의 결, T113 그대로). 까닭은 단 뒤 첫 판 사연에: 입문 시험을 해냄이면 "사범 문하에서 물러서는 법을 배웠대요", 못 해냄 · 거절이면 "거울 앞에서 혼자 고친 칼"(해냄 플래그는 096이 더함). 〔노트만 → 096〕
+  - S1 막간: 33일차에 늦은 단 하나(7단 거두어 찌르기 — 뛰어들기를 막히면 칼을 가슴께로 거두었다가 한 박 뒤에 찌른다). 까닭의 첫 귀띔은 32일차 입문 시험 `data/commissions/chains/dojo_4.tres`의 정산 한마디(해냄 '칼 거두는 법부터 가르치마' / 부분 · 못 해냄 '혼자 익히겠다더군' — 해냄 표시 `dojo_kept`), 비토리오의 `data/commissions/variants/first_blood_usurer_s1_kept.tres`('사범한테 참는 법을 배웠다') · `data/commissions/variants/first_blood_usurer_s1_failed.tres`('거울 앞에서 혼자 고친 칼')의 첫 문단이 잇는다. 거절한 손은 `knot.dojo`가 없어 S0 그대로(096d 2585). 〔판〕
   - S2 2막: (방향) 칙령으로 빌려 쓰일 판이 줄자 루도비코의 옛 끝을 보는 판이 그를 부른다. `knot.dojo`가 있는 손에서는 거절하고, 없는 손에서는 루도비코 쪽 상대로 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 판관 앞 끝을 보지 않는 판의 상대를 자청하고 모자를 떨군 날처럼 웃으며 진다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 아고스티노 도장의 사범 대리로 입문자들의 모자를 떨군다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 쫓겨난 마루의 첫 입문자가 된다 — `data/commissions/chains/dojo_4.tres` "그 멋쟁이가 웃더군". 복선은 `data/commissions/chains/dojo_1.tres` "칼집을 챙겨 나갔다"(성나 뛰어들지 않고 물러난 판)와 `data/commissions/variants/first_blood_usurer.tres`(비토리오를 사기꾼이라 부른 바른 입). 〔판〕
-- 칼과 사연: 뛰어드는 찌르기(자홍). 몸을 뒤로 뺐다가 뛰어드는 과시가 멋의 칼이고, 버릇 "칼이 세 번 스치면 성나서 뛰어든다"는 멋이 긁히면 못 참는 성미다. 단은 7~15일차에 오르고 머문다. 〔판〕
-- 나오는 판: `data/commissions/variants/after_hatter.tres` · `data/commissions/variants/washer_ledger.tres` · `data/commissions/variants/customs_boots.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` · `data/commissions/chains/dyers_1.tres` · `data/commissions/chains/dyers_2.tres` · `data/commissions/chains/lace_1.tres`(의뢰인) · `data/commissions/chains/lace_3.tres` · `data/commissions/chains/town_gown_2.tres` · `data/commissions/chains/wedding_2.tres` · 꼬리에서 상대로만: first_blood_usurer
+- 칼과 사연: 뛰어드는 찌르기(자홍). 몸을 뒤로 뺐다가 뛰어드는 과시가 멋의 칼이고, 버릇 "칼이 세 번 스치면 성나서 뛰어든다"는 멋이 긁히면 못 참는 성미다. 단은 7~15일차에 오르고 머문다 — 33일차에 늦은 단 하나. 〔판〕
+- 나오는 판: `data/commissions/variants/after_hatter.tres` · `data/commissions/variants/washer_ledger.tres` · `data/commissions/variants/customs_boots.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` · `data/commissions/chains/dyers_1.tres` · `data/commissions/chains/dyers_2.tres` · `data/commissions/chains/lace_1.tres`(의뢰인) · `data/commissions/chains/lace_3.tres` · `data/commissions/chains/town_gown_2.tres` · `data/commissions/chains/wedding_2.tres` · 꼬리에서 상대로만: first_blood_usurer · `data/commissions/variants/first_blood_usurer_s1_kept.tres` · `data/commissions/variants/first_blood_usurer_s1_failed.tres`
 
 ## agostino
 - 이름: 아고스티노 — 「검술 사범 아고스티노」 · 의뢰인이자 상대(opponent_05)

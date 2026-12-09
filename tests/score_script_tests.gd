@@ -14,7 +14,7 @@ const HAND := DT.Part.SWORD_HAND
 const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
-const ROW_COUNT := 46
+const ROW_COUNT := 50
 const KIND_COUNT := 6
 
 
@@ -178,6 +178,13 @@ func _rows() -> Array[Dictionary]:
 		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "dance_hall.tres", "실수",
 		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	# 096d의 같은 판 사본(결정 2587): legs_only_s1_kept는 draper_awning의 사건 · 띠(다리 유효타 100 / 시간 다 됨 0)를, first_blood_usurer_s1_kept는 first_ok · first_bad(100 / 40)를 경로만 바꿔 쓴다.
+	rows.append(_row(VARIANTS + "legs_only_s1_kept.tres", "해냄",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "legs_only_s1_kept.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
+	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "실수", first_bad, win, 40, 40, true))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))

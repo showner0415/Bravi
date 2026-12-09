@@ -8,7 +8,7 @@ const ECONOMY_PATH := "res://data/economy_rules.tres"
 ## 판 X1에서 "맞다"를 받은 의뢰인(결정 354). 의뢰 파일 -> 그림 파일. 없는 의뢰는 도형이다.
 const PORTRAITS := {
 	"feather_cut.tres": "clara.png", "first_blood_usurer.tres": "vittorio.png", "first_blood.tres": "emilio.png",
-	"throw_match.tres": "ines.png", "throw_bet.tres": "gasparo.png", "throw_bet_s1_kept.tres": "gasparo.png", "throw_bet_s1_failed.tres": "gasparo.png", "usurer_hand_s1_done.tres": "vittorio.png","legs_only.tres": "orsola.png",
+	"throw_match.tres": "ines.png", "throw_bet.tres": "gasparo.png", "throw_bet_s1_kept.tres": "gasparo.png", "throw_bet_s1_failed.tres": "gasparo.png", "usurer_hand_s1_done.tres": "vittorio.png","legs_only.tres": "orsola.png", "legs_only_s1_kept.tres": "orsola.png", "legs_only_s1_failed.tres": "orsola.png", "first_blood_usurer_s1_kept.tres": "vittorio.png", "first_blood_usurer_s1_failed.tres": "vittorio.png",
 	"first_blood_poor.tres": "tomaso.png", "spar.tres": "agostino.png",
 	"pair_hatter.tres": "beatrice.png", "after_baker.tres": "beatrice.png", "pair_baker.tres": "guglielmo.png", "after_hatter.tres": "guglielmo.png",
 	"close_baker.tres": "guglielmo.png", "rival_milliner.tres": "clara.png", "dun_master.tres": "vittorio.png",

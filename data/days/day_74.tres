@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="DayData" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_kept.tres" id="90_apron_kept"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_failed.tres" id="91_apron_failed"]
 [ext_resource type="Resource" path="res://data/commissions/variants/legs_only.tres" id="5_legs_only"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s1_kept.tres" id="s1k_legs"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s1_failed.tres" id="s1f_legs"]
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="6_throw_bet"]
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s1_kept.tres" id="93_bet_kept"]
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s1_failed.tres" id="94_bet_failed"]
@@ -19,5 +21,5 @@
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("20_physician_3"), ExtResource("3_usurer_hand"), ExtResource("95_usurer_done"), ExtResource("4_draper_apron"), ExtResource("90_apron_kept"), ExtResource("91_apron_failed"), ExtResource("5_legs_only"), ExtResource("6_throw_bet"), ExtResource("93_bet_kept"), ExtResource("94_bet_failed"), ExtResource("7_feather_cut"), ExtResource("8_throw_match"), ExtResource("9_throw_match_s1_kept"), ExtResource("10_throw_match_s1_failed")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("20_physician_3"), ExtResource("3_usurer_hand"), ExtResource("95_usurer_done"), ExtResource("4_draper_apron"), ExtResource("90_apron_kept"), ExtResource("91_apron_failed"), ExtResource("5_legs_only"), ExtResource("s1k_legs"), ExtResource("s1f_legs"), ExtResource("6_throw_bet"), ExtResource("93_bet_kept"), ExtResource("94_bet_failed"), ExtResource("7_feather_cut"), ExtResource("8_throw_match"), ExtResource("9_throw_match_s1_kept"), ExtResource("10_throw_match_s1_failed")])
 base_guests = 5

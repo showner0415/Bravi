@@ -14,7 +14,7 @@ const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37]
 ## T429의 알려진 어김(결정 2285): 날 파일 이름 → 까닭 한 줄. 앞 셋의 어김은 데이터를 고치지 않고 INFO로 돌린다.
 const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shove 상대 07 굴리엘모"}
 ## T428 ③의 표(결정 2267): 연계 → 끝 판의 success_flags 값. 표에 없는 연계는 모든 판이 빔.
-const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept"}
+const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
 const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72}

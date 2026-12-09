@@ -35,8 +35,8 @@ const BIG_CUT_COLOR := Color(1, 0.5, 0.1)
 ## 단마다 정한 날(결정 583). 코드의 tier_for_day와 따로 손으로 적어 견준다.
 const FROM_DAYS := {
 	BARTOLO_PATH: [4, 5, 6, 7, 9, 11, 38],
-	BRUNO_PATH: [4, 5, 6, 7, 9, 11],
-	LORENZO_PATH: [7, 9, 11, 13, 15],
+	BRUNO_PATH: [4, 5, 6, 7, 9, 11, 53],
+	LORENZO_PATH: [7, 9, 11, 13, 15, 33],
 	SERAFINA_PATH: [7, 9, 11, 13, 15],
 	AGOSTINO_PATH: [6, 8, 10, 12, 14],
 	BEATRICE_PATH: [7, 9, 11, 13, 15],

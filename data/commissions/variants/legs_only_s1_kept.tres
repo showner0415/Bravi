@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_target_part")
+target_part = 5
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "광장 조장이 된 브루노가 이젠 제 무도회 앞 줄까지 지키겠다며 제자들 발을 또 밟았어요. 판 둘레를 돌던 걸음이 칼에도 붙어서, 휩쓸다가 둥글게 한 바퀴를 돌려요. 그 다리를 두 번 건드리면 다리를 베고 위로 치켜 올리는 건 그대로고요.
+조장이면 남의 박자부터 지켜야지요. 그 다리에 한 줄만 그어 주세요. 다른 곳은 건드리지 마시고, 둥글게 도는 칼은 떼지 말고 끝까지 따라가세요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "조장님이 절뚝이며 줄을 돌더래요. 오늘은 제자들 발이 무사했어요."
+decline_line = "그래요. 조장님 줄은 제가 비켜 갈게요."
+fail_line = "다리에 한 줄, 그것만 부탁드렸는데요. 박자를 통째로 놓치셨네요. 보수는 드릴 수 없어요."
+partial_line = "다리에 긋기는 하셨는데 다른 데까지 건드리셨네요. 군더더기가 많았어요. 보수는 깎을게요."
+haggle_agree_line = "좋아요, 그 값에 하죠. 대신 다리에만, 한 줄만이에요. 군더더기 없이요."
+haggle_refuse_line = "무도회를 한 번 열 값이네요. 처음 값으로 하죠. 덤은 줄일게요."
+requires_flags = PackedStringArray("veteran_kept")

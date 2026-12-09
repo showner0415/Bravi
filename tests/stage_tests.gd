@@ -11,7 +11,7 @@ const STAGE_SIZES := {"alley.tres": Vector2i(1920, 1080), "court.tres": Vector2i
 const ASSIGNED := {
 	"first_blood.tres": "piazza.tres", "feather_cut.tres": "alley.tres", "throw_match.tres": "court.tres",
 	"first_blood_usurer.tres": "piazza.tres", "throw_bet.tres": "alley.tres", "throw_bet_s1_kept.tres": "alley.tres", "throw_bet_s1_failed.tres": "alley.tres", "usurer_hand_s1_done.tres": "court.tres",
-	"first_blood_poor.tres": "alley.tres", "legs_only.tres": "court.tres",
+	"first_blood_poor.tres": "alley.tres", "legs_only.tres": "court.tres", "legs_only_s1_kept.tres": "court.tres", "legs_only_s1_failed.tres": "court.tres", "first_blood_usurer_s1_kept.tres": "piazza.tres", "first_blood_usurer_s1_failed.tres": "piazza.tres",
 	"spar.tres": "court.tres", "court_beehive.tres": "court.tres", "noble_baker.tres": "alley.tres",
 	"pair_hatter.tres": "piazza.tres", "pair_baker.tres": "piazza.tres", "after_baker.tres": "piazza.tres", "after_hatter.tres": "alley.tres",
 	"close_baker.tres": "piazza.tres", "rival_milliner.tres": "alley.tres", "dun_master.tres": "court.tres",

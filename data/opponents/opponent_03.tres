@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=48 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=54format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -456,6 +456,88 @@ script = ExtResource("6_tier")
 from_day = 15
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("attack_dive_h3_v6"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
 
+[sub_resource type="Resource" id="pose_draw_tell"]
+script = ExtResource("4_pose")
+arm_deg = 60.0
+sword_deg = 20.0
+
+[sub_resource type="Resource" id="step_dive_draw"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 1, 2])
+attack_name = "찌르기"
+direction = 1
+tell_time = 1.0
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+tell_pose = SubResource("pose_draw_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.45, 0.8, 1)
+
+[sub_resource type="Resource" id="attack_dive_draw"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 1, 2])
+attack_name = "거두어 찌르기"
+direction = 1
+tell_time = 1.2
+recovery_time = 2.0
+weight = 3.0
+is_big = false
+tell_pose = SubResource("pose_dive_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.45, 0.8, 1)
+chain = Array[Resource]([SubResource("step_dive_draw")])
+variants = Array[Resource]([])
+dive = true
+signature = true
+
+[sub_resource type="Resource" id="attack_dive_draw_copy"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 1, 2])
+attack_name = "거두어 찌르기"
+direction = 1
+tell_time = 1.2
+recovery_time = 2.0
+weight = 3.0
+is_big = false
+tell_pose = SubResource("pose_dive_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.45, 0.8, 1)
+chain = Array[Resource]([SubResource("step_dive_draw")])
+variants = Array[Resource]([])
+dive = true
+signature = true
+
+[sub_resource type="Resource" id="attack_dive_h3_v7"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 1, 2])
+attack_name = "뛰어드는 찌르기"
+direction = 1
+tell_time = 1.2
+recovery_time = 1.6
+weight = 3.0
+is_big = false
+tell_pose = SubResource("pose_dive_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.45, 0.8, 1)
+chain = Array[Resource]([])
+variants = Array[Resource]([SubResource("attack_dive_again_thrust"), SubResource("attack_dive_again_cut_left"), SubResource("attack_dive_again_cut_right"), SubResource("attack_dive_single_copy"), SubResource("attack_dive_draw"), SubResource("attack_dive_draw_copy")])
+dive = true
+signature = true
+
+[sub_resource type="Resource" id="tier_7"]
+script = ExtResource("6_tier")
+from_day = 33
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("attack_dive_h3_v7"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut")])
+
 [sub_resource type="Resource" id="attack_angry_dive"]
 script = ExtResource("1_attack")
 heights = Array[int]([0, 1, 2])
@@ -510,5 +592,5 @@ idle_pose = SubResource("pose_idle")
 stagger_pose = SubResource("pose_stagger")
 complacent_pose = SubResource("pose_complacent")
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("attack_big_cut"), SubResource("attack_dive")])
-tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6")])
+tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6"), SubResource("tier_7")])
 habits = Array[ExtResource("2_habit")]([SubResource("habit_angry")])
