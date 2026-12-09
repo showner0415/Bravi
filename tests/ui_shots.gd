@@ -1,4 +1,5 @@
 extends Node
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 필사본 UI 찍기(계획 033 작업 7). 견본 025와 짝이 되는 장(pair-*) 다섯을 먼저, 견본이 없는 장을 뒤에 찍는다.
 ## 실행: tests/run_ui_shots.ps1 (창, -- --shots=<폴더>). 폴더가 없거나 헤드리스면 저장하지 않고 돈다.
 ## 장마다 "state,<장>,<놓은 것>"과 "size,<장>,<w>x<h>"를 낸다. 화면은 이 씬 아래에 붙으므로 저장하지도 씬을 바꾸지도 않는다.
@@ -222,7 +223,7 @@ func _next() -> void:
 		_reset_select()
 		print("UI SHOTS OK %d" % _plan.size())
 		set_process(false)
-		get_tree().quit(0)
+		QuietExit.finish(get_tree(), 0)
 		return
 	var note: String = (_plan[_i][1] as Callable).call()
 	print("state,%s,%s" % [_plan[_i][0], note])

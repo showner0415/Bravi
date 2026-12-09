@@ -1,4 +1,5 @@
 extends Node2D
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 색 도형 리그 시험의 실행 도구(계획 058, 결정 982 · 983). 지금은 --measure=bartolo 갈래만 있다(작업 A6).
 ## 바르톨로를 실제 뷰에 놓고 상태 x 간격 x 모자마다 부위 상자의 중심과 줄 경계까지의 여유를 잰다(T3).
 ## 줄: bar,<상태>,<간격>,<모자>,<부위>,<cx>,<cy>,<줄>,<여유>,<w>,<h>. 끝 줄: BAR MEASURE OK <n>.
@@ -118,7 +119,7 @@ func _process(_delta: float) -> void:
 		return
 	if _write_art:
 		set_process(false)
-		get_tree().quit(_write_art_files())
+		QuietExit.finish(get_tree(), _write_art_files())
 		return
 	for key in ATTACK_KEYS:
 		if not _atks.has(key):
@@ -130,7 +131,7 @@ func _process(_delta: float) -> void:
 		set_process(false)
 		var count := _measure_bartolo()
 		print("BAR MEASURE OK %d" % count)
-		get_tree().quit(0)
+		QuietExit.finish(get_tree(), 0)
 		return
 	if not _checked:
 		_checked = true
@@ -150,7 +151,7 @@ func _process(_delta: float) -> void:
 		print("RIG CHECK OK")
 		if _shots_dir == "":
 			set_process(false)
-			get_tree().quit(0)
+			QuietExit.finish(get_tree(), 0)
 			return
 		_shots = _plan_shots()
 		_shot_wait = 5
@@ -652,7 +653,7 @@ func _step_shots() -> void:
 	if _shot_index >= _shots.size():
 		set_process(false)
 		print("RIG SHOTS OK %d" % _shots.size())
-		get_tree().quit(0)
+		QuietExit.finish(get_tree(), 0)
 		return
 	var shot := _shots[_shot_index]
 	var is_boar: bool = shot["who"] == "boar"

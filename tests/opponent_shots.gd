@@ -1,4 +1,5 @@
 extends Node2D
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 상대 그림 찍기(계획 029 작업 8, 결정 264). 상대 뷰만 띄우고 상태를 정해 장마다 PNG를 저장한다.
 ## 실행: tests/run_opponent_shots.ps1 (창으로 띄우고 -- --shots=<폴더>). 폴더가 없거나 헤드리스면 저장하지 않고 돌기만 한다.
 ## 재는 점은 "pt,<장 이름>,<점 이름>,<종류>,<x>,<y>[,<dx>,<dy>]"로 낸다. 앞머리 "pt,<장 이름>,"을 떼면
@@ -310,7 +311,7 @@ func _process(_delta: float) -> void:
 	if _index >= _shots.size():
 		set_process(false)
 		print("OPPONENT SHOTS OK %d" % _shots.size())
-		get_tree().quit(0)
+		QuietExit.finish(get_tree(), 0)
 		return
 	_put(_shots[_index])
 	# 두 프레임 그린 뒤에 찍는다.

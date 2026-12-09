@@ -1,4 +1,5 @@
 extends Node
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 부위별 반격 재현 찍기(계획 R02 작업 7, R02b 작업 6): 바르톨로의 왼쪽 베기 한 번을 막은 뒤 다섯 장면과, 판 P2의 장(타격 순간 · 하루 화면)을 실제 코어로 놓는다.
 ## 실행: tests/run_part_counter_shots.ps1 (-Shots <폴더>면 창을 열어 PNG도 남긴다). 장면마다 "누르기 직전"과 "판정 직후" 두 장.
 ## 줄: "counter,<장면>,<누른 때>,<판정>[,FAIL]"(판정이 기대와 다르면 FAIL), "overlap,<장>,<효과 글>,<노드>,<넓이>".
@@ -112,7 +113,8 @@ func _stop_sounds(root: Node) -> void:
 
 
 func _finish() -> void:
-	# 효과음 재생 객체를 오디오 서버가 놓을 시간(1초) — 종료 ERROR, Q01
+	# 자동 로드 Sound의 재생기까지 놓고 오디오 서버가 놓을 시간(1초)을 둔다 — 종료 ERROR, Q01 · A02b
+	QuietExit.hush(get_tree().root)
 	for _k in 3:
 		await get_tree().process_frame
 	await get_tree().create_timer(1.0).timeout

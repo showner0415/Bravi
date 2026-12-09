@@ -1152,7 +1152,7 @@ func _capture_tell(ev: Dictionary, box: Dictionary) -> void:
 
 # ================================================================ T6049
 
-## 파일로 확인 못 함 — 첫 파일이 들어오면 맞춘다(6056). Godot 4 ResourceImporterWAV: compress/mode 0 = Disabled(PCM 16비트), edit/loop_mode 1 = Disabled(0은 Detect From WAV라 파일의 반복 점을 따른다).
+## 첫 파일의 .import로 맞춤(A02b C2, `duel_block.wav.import`). Godot 4 ResourceImporterWAV: compress/mode 0 = Disabled(PCM 16비트), edit/loop_mode 1 = Disabled(0은 Detect From WAV라 파일의 반복 점을 따른다).
 const WAV_COMPRESS_KEY := "compress/mode"
 const WAV_COMPRESS_OFF := 0
 const WAV_LOOP_KEY := "edit/loop_mode"

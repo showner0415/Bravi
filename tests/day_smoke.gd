@@ -1,4 +1,5 @@
 extends Node
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 하루 통째 스모크. 씬으로 실행한다(tests/run_smoke.ps1). 실제 씬 전환과 오토로드 GameSession을 지난다(--script 러너에도 오토로드는 뜬다 — 2026-11-20 playtester 확인).
 ## 실행: powershell -ExecutionPolicy Bypass -File tests/run_smoke.ps1
 ##
@@ -58,7 +59,8 @@ class Driver extends Node:
 	## 결투 한 판을 빨리 흘릴 때의 tick 상한 — 제한 시간을 바꿔도 서게 규칙에서 센다(계획 061 결정 1370).
 	static func _max_ticks() -> int:
 		return int(((load(DUEL_RULES_PATH) as DuelRules).time_limit + 30.0) * 60.0)
-	const QUIT_DELAY_MSEC := 300
+	## 진짜 소리 파일이 든 뒤로 300으로 모자라 1000(A02b).
+	const QUIT_DELAY_MSEC := 1000
 
 	## 지나야 하는 씬과 그 씬에서 할 일. {"path", "kind", 그 밖의 인자}. plan()이 만든다.
 	var _steps: Array[Dictionary] = []
@@ -1476,4 +1478,5 @@ class Driver extends Node:
 		_story_cleanup()
 		_long_cleanup()
 		_exit_code = code
+		QuietExit.hush(get_tree().root)
 		_quit_at_msec = Time.get_ticks_msec() + QUIT_DELAY_MSEC

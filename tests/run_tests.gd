@@ -105,7 +105,8 @@ var _quit_at_msec := 0
 
 ## 테스트가 끝난 뒤 종료까지 기다리는 실제 시간(밀리초).
 ## 비프음 재생 객체는 오디오 스레드가 놓아 준다. 바로 끝내면 가끔 누수 경고가 찍힌다.
-const QUIT_DELAY_MSEC := 300
+## 진짜 소리 파일이 든 뒤로는 300으로 모자랐다(조각 B에서 자원 1개가 남음 — A02b C2, 선례는 part_counter_shots의 1초).
+const QUIT_DELAY_MSEC := 1000
 
 
 func _process(_delta: float) -> bool:
@@ -220,6 +221,14 @@ func _process(_delta: float) -> bool:
 		if suite.has_method("cleanup"):
 			suite.call("cleanup")
 	_suites.clear()
+	# 진짜 소리 파일이 든 뒤로 재생기가 스트림을 쥔 채 끝나 "resources still in use" ERROR — A02b C2
+	for n in root.find_children("*", "", true, false):
+		if n is AudioStreamPlayer or n is AudioStreamPlayer2D:
+			n.call("stop")
+			n.set("stream", null)
+	var snd: Node = root.get_node_or_null("Sound")
+	if snd != null:
+		snd.call("_exit_tree")
 
 	_finished = true
 	if failed == 0:
