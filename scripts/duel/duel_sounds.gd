@@ -17,6 +17,8 @@ const HANDLED: Array[StringName] = [
 const SLOT_MY := &"my_swing"
 const SLOT_OPP := &"opp_swing"
 const FADE_END_SEC := 2.0
+## 6203: 맞붙을 때 앞 곡 → 결투 곡. 첫 예비 동작(멀리를 벗어난 뒤 idle_time_min 이상) 전에 앞 곡이 빠진다 — T6172
+const ENGAGE_FADE_SEC := 0.8
 
 ## 소리를 내는 Sound. 비어 있으면 자동 로드를, 그것도 없으면 자식으로 하나 만든다(테스트가 미리 넣을 수 있다).
 var sound: Node = null
@@ -24,6 +26,8 @@ var core: DuelCore = null
 
 ## 예약: {key, at(코어 시각), slot, kind(&"opp" · &"my"), attack, start}.
 var _scheduled: Array[Dictionary] = []
+var _engage_cue: StringName = SoundKeys.DUEL_MUSIC_DEFAULT
+var _engaged := false
 
 
 ## 이 판의 코어에 붙는다. 뇌 · 무기 · 상대 데이터를 읽기만 한다.
@@ -33,7 +37,9 @@ func bind(p_core: DuelCore) -> void:
 
 
 ## 새 판의 시작(다시 하기 포함): 장면의 곡 · 환경음과 시작 소리.
-func begin(place: StringName) -> void:
+func begin(place: StringName, music: StringName = SoundKeys.DUEL_MUSIC_DEFAULT) -> void:
+	_engage_cue = music
+	_engaged = false
 	_snd().enter_scene(&"duel", place)
 	_snd().play(&"duel_begin")
 
@@ -78,6 +84,13 @@ static func key_of(ev: Dictionary, moment: StringName = &"", forbidden: bool = f
 		DuelRecord.END:
 			return &"duel_time_up" if ev.get("reason") == DT.EndReason.TIME_UP else &""
 	return &""
+
+
+## 6202: 맞붙는 사건 — 멀리를 벗어난 거리 변화, 또는 예비 동작의 시작(덧문).
+static func engages(ev: Dictionary) -> bool:
+	if ev["type"] == DuelRecord.TELL_START:
+		return true
+	return ev["type"] == DuelRecord.DISTANCE and int(ev.get("distance", DT.Distance.FAR)) != DT.Distance.FAR
 
 
 ## 예비 동작의 표지는 하나만 켜진다는 전제(T6046 ④) — 처음 맞는 줄을 쓴다.
@@ -157,12 +170,16 @@ func on_event(ev: Dictionary, moment: StringName = &"", forbidden: bool = false)
 				_snd().stop_slot(SLOT_OPP)
 		DuelRecord.SHOVE:
 			_cut_my_swing()
+	if not _engaged and engages(ev):
+		_engaged = true
+		_snd().set_music(_engage_cue, ENGAGE_FADE_SEC)
 	var key := key_of(ev, moment, forbidden)
 	if key != &"":
 		_snd().play(key)
 	if type == DuelRecord.END:
 		_scheduled.clear()
-		_snd().fade_music(FADE_END_SEC)
+		_engaged = true
+		_snd().set_music(SoundKeys.DUEL_FRAME_MUSIC, FADE_END_SEC)
 
 
 ## 코어 시각이 예약을 넘으면 낸다. 멈칫 · 멈춤 동안은 코어 시각이 흐르지 않아 기다린다.
