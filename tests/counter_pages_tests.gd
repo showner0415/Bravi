@@ -724,6 +724,7 @@ func t605_counter_flow() -> String:
 			end_condition_shown = true
 	_expect(errs, end_condition_shown, "[④] 끝 꼴에 조건 글이 안 보임")
 	_expect(errs, day.dialogue_heard(text) and int(screen.get("shown_pages")) == 3, "[④] 들음 · shown_pages가 아님")
+	_check_end_form_box(errs, screen, "[④]")
 	_drop(screen)
 
 	# ⑤ 1쪽에서 바로 펼침
@@ -937,6 +938,35 @@ func _rect_same(a: Rect2, b: Rect2) -> bool:
 	return a.position.is_equal_approx(b.position) and a.size.is_equal_approx(b.size)
 
 
+## 결정 7008: 끝 꼴의 판은 자리 · 폭이 그대로, 높이만 내용에 맞는다(큰 판 이하, 빈자리 40 이하, 줄끼리 겹침 없음).
+func _check_end_form_box(errs: Array[String], screen: Control, tag: String) -> void:
+	_layout_now(screen)
+	_layout_now(screen)
+	var box := _bubble_rect(screen)
+	var big := Counter.BUBBLE_RECT
+	_expect(errs, is_equal_approx(box.position.x, big.position.x) and is_equal_approx(box.position.y, big.position.y) and is_equal_approx(box.size.x, big.size.x), "%s 끝 꼴의 판 자리 · 폭 %s" % [tag, str(box)])
+	_expect(errs, box.size.y <= big.size.y + 0.01, "%s 끝 꼴의 판 높이 %.0f가 큰 판 %.0f 초과" % [tag, box.size.y, big.size.y])
+	var pay := screen.find_child("PayLine", true, false) as Control
+	if pay == null:
+		errs.append("%s PayLine이 없음" % tag)
+		return
+	var spare := box.end.y - pay.get_global_rect().end.y
+	_expect(errs, spare > 0.0 and spare <= 40.0, "%s 판 바닥과 PayLine 바닥의 차 %.1f (0 초과 40 이하)" % [tag, spare])
+	var lines: Array[Control] = []
+	var dlg := screen.find_child("Dialogue", true, false) as Control
+	for child in dlg.get_parent().get_children():
+		var line := child as Label
+		if line != null and line.is_visible_in_tree():
+			lines.append(line)
+	for line_name in ["Proceed", "Decline"]:
+		var node := screen.find_child(line_name, true, false) as Control
+		if node != null and node.is_visible_in_tree():
+			lines.append(node)
+	for i in lines.size():
+		for j in range(i + 1, lines.size()):
+			_expect(errs, not lines[i].get_global_rect().intersects(lines[j].get_global_rect()), "%s 끝 꼴의 %s와 %s가 겹침" % [tag, lines[i].name, lines[j].name])
+
+
 func t609_bubble_size() -> String:
 	var errs: Array[String] = []
 	var small_box := Rect2(410, 70, 830, Counter.SMALL_BUBBLE_HEIGHT)
@@ -977,9 +1007,10 @@ func t609_bubble_size() -> String:
 	_layout_now(screen)
 	_layout_now(screen)
 	var open_box := _bubble_rect(screen)
-	_expect(errs, _rect_same(open_box, big_box), "[③] 펼친 판 %s (기대 %s)" % [str(open_box), str(big_box)])
+	# 끝 꼴의 판은 내용 높이에 맞춘다(7008) — 큰 판은 한 번에 보이는 길만.
+	_check_end_form_box(errs, screen, "[③]")
 	var open_panel := dialogue.get_parent().get_parent().get_parent() as Control
-	_expect(errs, open_panel.custom_minimum_size.is_equal_approx(big_box.size), "[③] 펼친 판의 최소 크기 %s" % str(open_panel.custom_minimum_size))
+	_expect(errs, open_panel.custom_minimum_size.is_equal_approx(open_box.size), "[③] 끝 꼴 판의 최소 크기 %s" % str(open_panel.custom_minimum_size))
 	_expect(errs, dialogue.get_global_rect().position.is_equal_approx(middle_pos), "[③] 펼칠 때 글이 움직임")
 	_expect(errs, dialogue.text == DialoguePages.page_text(_three_page_text(), DialoguePages.page_ends(_three_page_text()), 3), "[③] 끝 꼴의 글이 마지막 쪽의 글이 아님")
 	var plain := _spawn_counter(_counter_day([three_c]), DialoguePages.Mode.ALL_AT_ONCE)
@@ -987,7 +1018,7 @@ func t609_bubble_size() -> String:
 	_layout_now(plain)
 	var plain_dialogue := plain.find_child("Dialogue", true, false) as Control
 	_expect(errs, plain_dialogue != null and plain_dialogue.get_global_rect().position.is_equal_approx(dialogue.get_global_rect().position), "[③] 펼친 글 자리가 한 번에 보인 꼴과 다름")
-	_expect(errs, _rect_same(_bubble_rect(plain), open_box), "[③] 펼친 판이 한 번에 보인 판과 다름")
+	_expect(errs, _rect_same(_bubble_rect(plain), big_box), "[③] 한 번에 보인 판 %s (기대 %s)" % [str(_bubble_rect(plain)), str(big_box)])
 	_drop(plain)
 	_drop(screen)
 	var quick := _fresh_paged(_counter_day([three_c]))
@@ -1106,7 +1137,8 @@ func t610_page_replay() -> String:
 	_layout_now(screen)
 	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 3), "[②] 다시 들은 끝 꼴의 글이 3쪽이 아님")
 	_expect(errs, _shown(screen, "PageReplay") and _shown(screen, "Proceed") and _shown(screen, "Decline"), "[②] 다시 들은 끝 꼴에 PageReplay · 주문서가 안 보임")
-	_expect(errs, _rect_same(_bubble_rect(screen), Counter.BUBBLE_RECT), "[②] 다시 들은 끝 꼴의 판 %s" % str(_bubble_rect(screen)))
+	_check_end_form_box(errs, screen, "[②]")
+	_expect(errs, _bubble_rect(screen).size.y < Counter.BUBBLE_RECT.size.y, "[②] 짧은 쪽 글의 끝 꼴 높이 %.0f가 큰 판보다 줄지 않음" % _bubble_rect(screen).size.y)
 
 	# ③ 다시 듣는 중 reveal_all = 원문 전체
 	screen.call("replay_pages")

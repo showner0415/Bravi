@@ -306,7 +306,7 @@ if (-not $Resolution) {
 		$gaps += [int]$cp[6]
 		if ($knownFit -contains "${name}:counterfit") { continue }
 		if ($name -like 'counter-pages-*') {
-			if ([int]$cp[2] -ne 830 -or [int]$cp[3] -lt 200 -or [int]$cp[3] -gt 440) { $reasons += "counterfit $name bubble $($cp[2])x$($cp[3]) (set 830x200..440)" }
+			if ([int]$cp[2] -ne 830 -or [int]$cp[3] -lt 120 -or [int]$cp[3] -gt 440) { $reasons += "counterfit $name bubble $($cp[2])x$($cp[3]) (set 830x200..440)" }
 			if ([int]$cp[4] -gt 70 + [int]$cp[3] - 16) { $reasons += "counterfit $name bubble text bottom $($cp[4]) (limit $(70 + [int]$cp[3] - 16))" }
 		} else {
 			if ([int]$cp[2] -ne 830 -or [int]$cp[3] -ne 440) { $reasons += "counterfit $name bubble $($cp[2])x$($cp[3]) (set 830x440)" }

@@ -70,6 +70,8 @@ const PARTNER_TINT := Color(0.62, 0.62, 0.66)
 # 사연을 쪽으로 나눠 듣는 길(계획 U01 결정 6002~6010). 자리는 큰 판(BUBBLE_RECT) 기준이고 풍선 높이만큼 올린다(결정 6017).
 const BUBBLE_RECT := Rect2(410, 70, 830, 440)
 const SMALL_BUBBLE_HEIGHT := 270.0
+const BUBBLE_INNER_MARGIN_X := 44.0
+const END_BUBBLE_PAD := 16.0
 const PAGE_NEXT_RECT := Rect2(960, 438, 258, 52)
 const PAGE_ALL_RECT := Rect2(790, 444, 150, 44)
 const PAGE_MARK_POS := Vector2(432, 456)
@@ -509,11 +511,30 @@ func _finish_pages() -> void:
 	_dialogue.text = DialoguePages.page_text(_dialogue_text, _page_ends, shown_pages)
 	_flow_dialogue(0)
 	_restore_held()
-	_set_bubble_height(BUBBLE_RECT.size.y)
+	_set_bubble_height(_end_bubble_height())
 	_free_page_nodes()
 	day.mark_dialogue_heard(_dialogue_text)
 	_hold_presses()
 	_add_page_replay()
+
+
+## 결정 7008: 끝 꼴의 판은 내용 높이에 맞춘다(사용자 2026-12-11). 숨겼던 자동 줄바꿈 라벨은 폭 0에서 잰 낡은 최소 높이를 가질 수 있어 폭을 넣고 다시 잰다.
+func _end_bubble_height() -> float:
+	if _bubble_panel == null or _dialogue == null:
+		return BUBBLE_RECT.size.y
+	var vbox := _dialogue.get_parent() as Control
+	if vbox == null:
+		return BUBBLE_RECT.size.y
+	# 판의 폭은 고정이다 — 아직 배치되지 않은 VBox의 폭은 믿지 않는다.
+	var inner_w: float = BUBBLE_RECT.size.x - BUBBLE_INNER_MARGIN_X
+	for child in vbox.get_children():
+		var label := child as Label
+		if label != null and label.visible and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			label.size.x = inner_w
+			label.update_minimum_size()
+	_bubble_panel.custom_minimum_size = Vector2(BUBBLE_RECT.size.x, 0.0)
+	var content_h: float = _bubble_panel.get_combined_minimum_size().y
+	return minf(content_h + END_BUBBLE_PAD, BUBBLE_RECT.size.y)
 
 
 ## 처음 듣기와 같은 길로 첫 쪽부터 다시 넘긴다(7003). 말풍선 클릭 · Space는 겸하지 않는다.
