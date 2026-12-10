@@ -1,4 +1,5 @@
 extends Node
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 패턴의 고리 찍기: 하루의 상대의 패턴마다, 길(바탕·변주)마다, 간격 셋에서 예비 동작의 한 순간을 놓는다.
 ## 게임 창에서 그 순간을 기다려 잡던 것을 대신한다. 실행: tests/run_pattern_shots.ps1 (-Shots <폴더>면 창을 열어 PNG도 남긴다).
 ## 장마다 "shot,<이름>,<놓은 것>"을 내고, 고리가 HUD의 판과 겹치면 "overlap,<이름>,<번호>,<노드>,<겹친 넓이>"를 낸다.
@@ -165,7 +166,7 @@ func _next() -> void:
 	if _i >= _plan.size():
 		print("PATTERN SHOTS OK %d" % _shot_count)
 		set_process(false)
-		get_tree().quit(0)
+		QuietExit.finish(get_tree(), 0)
 		return
 	var item: Dictionary = _plan[_i]
 	if item["line"] == null:

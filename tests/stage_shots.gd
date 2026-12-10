@@ -1,4 +1,5 @@
 extends Node
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 결투 무대의 HUD·1920 찍기(계획 031 작업 7b, 결정 300). 1일차 의뢰 셋마다 결투 씬을 붙여 간격 셋(멀리·교전·밀착)을 찍는다.
 ## 실행: tests/run_stage_shots.ps1 (창, -- --shots=<폴더>). 폴더가 없거나 헤드리스면 저장하지 않고 돈다.
 ## 장마다 "size,<장>,<w>x<h>"와 "scale,<장>,<상대 뷰의 scale.x>"를 낸다. 상대의 상태는 정하지 않는다(그것은 opponent_shots --stages).
@@ -47,7 +48,7 @@ func _next_duel() -> void:
 	if _ci >= _commissions.size():
 		print("STAGE SHOTS OK %d" % _count)
 		set_process(false)
-		get_tree().quit(0)
+		QuietExit.finish(get_tree(), 0)
 		return
 	_duel = (load(DUEL_PATH) as PackedScene).instantiate()
 	_duel.set("commission", _commissions[_ci])

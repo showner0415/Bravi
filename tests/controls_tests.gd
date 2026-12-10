@@ -21,8 +21,8 @@ var _tree: SceneTree
 var _d := Day.new()
 var _mouse_pos := Vector2.ZERO
 var _made: Array[Node] = []
-var _bus_db := 0.0
-var _bus_mute := false
+const AUDIO_BUSES: Array[String] = ["Master", "Music", "Ambience", "Sfx", "Voice"]
+var _bus_states := {}
 var _bus_saved := false
 var _click_live := true
 
@@ -63,20 +63,23 @@ func _erase_files() -> void:
 
 
 func _save_bus() -> void:
-	var bus := AudioServer.get_bus_index("Master")
-	if bus >= 0 and not _bus_saved:
-		_bus_db = AudioServer.get_bus_volume_db(bus)
-		_bus_mute = AudioServer.is_bus_mute(bus)
-		_bus_saved = true
+	if _bus_saved:
+		return
+	for bus_name in AUDIO_BUSES:
+		var bus := AudioServer.get_bus_index(bus_name)
+		if bus >= 0:
+			_bus_states[bus_name] = [AudioServer.get_bus_volume_db(bus), AudioServer.is_bus_mute(bus)]
+	_bus_saved = true
 
 
 func _restore_bus() -> void:
 	if not _bus_saved:
 		return
-	var bus := AudioServer.get_bus_index("Master")
-	if bus >= 0:
-		AudioServer.set_bus_volume_db(bus, _bus_db)
-		AudioServer.set_bus_mute(bus, _bus_mute)
+	for bus_name in _bus_states:
+		var bus := AudioServer.get_bus_index(bus_name)
+		if bus >= 0:
+			AudioServer.set_bus_volume_db(bus, float(_bus_states[bus_name][0]))
+			AudioServer.set_bus_mute(bus, bool(_bus_states[bus_name][1]))
 	_bus_saved = false
 
 
@@ -408,7 +411,7 @@ func _check_split(errs: Array[String]) -> void:
 func _check_write(errs: Array[String]) -> void:
 	Store.erase(TEST_PATH)
 	var s := _make()
-	s.set_volume(40)
+	s.set_channel(&"master", 40)
 	_expect(errs, s.save() and not Store.read(TEST_PATH).has("controls"), "[5] 음량만 바꾼 파일에 controls가 적힘")
 	_free_made()
 	Store.erase(TEST_PATH)
@@ -574,7 +577,7 @@ func _check_tab_clicks(errs: Array[String], s: Node, screen: SettingsScreen, cha
 	_pull_capture(screen)
 	_layout_now(screen)
 	_click_center(screen, "TabAudio")
-	_expect(errs, screen.get("_waiting") == &"" and screen.find_child("VolumeSlider", true, false) != null and s.controls["attack"] == "mouse:1",
+	_expect(errs, screen.get("_waiting") == &"" and screen.find_child("VolumeSlider_master", true, false) != null and s.controls["attack"] == "mouse:1",
 		"[2 나] TabAudio 위 좌클릭이 취소하고 탭을 바꾸지 않음")
 	_layout_now(screen)
 	_press(screen, "TabControls")

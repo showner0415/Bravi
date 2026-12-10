@@ -53,6 +53,8 @@ func is_showing() -> bool:
 
 
 func hide_result() -> void:
+	if _panel.visible:
+		SoundKeys.play(&"ui_panel_close")
 	_panel.visible = false
 	shown_score = -1
 
@@ -73,6 +75,8 @@ func show_result(core: DuelCore, commission: Commission) -> void:
 	lines.append("결투 시간 %.1f초" % record.elapsed)
 	_details.text = "\n".join(lines)
 	_footer.text = footer_text
+	if not _panel.visible:
+		SoundKeys.play(&"ui_panel_open")
 	_panel.visible = true
 
 

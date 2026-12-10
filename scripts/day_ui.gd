@@ -142,8 +142,20 @@ static func add_button(parent: Node, text: String, font_size: int, node_name := 
 		button.theme_type_variation = &"PrimaryButton"
 	if node_name != "":
 		button.name = node_name
+	hook_sound(button)
 	parent.add_child(button)
 	return button
+
+
+## 버튼 소리(6053): 메타 &"sound"가 없으면 ui_button, &""면 끔(결과 소리를 처리기가 냄). 메타는 누를 때 읽는다.
+static func hook_sound(button: BaseButton) -> void:
+	button.pressed.connect(_play_button_sound.bind(button))
+
+
+static func _play_button_sound(button: BaseButton) -> void:
+	var key: StringName = button.get_meta(&"sound", &"ui_button")
+	if key != &"":
+		SoundKeys.play(key)
 
 
 ## 제목 글꼴(송명)의 글. 화면 머리 줄과 큰 수가 쓴다(결정 320).

@@ -89,6 +89,7 @@ var _haggle_button: Button
 var _haggle_line: Label
 var _pay_line: Label
 var _switch_button: Button
+var _dialogue_flow: TextFlow
 ## 화면이 열린 때(Time.get_ticks_msec()). 열린 직후의 누름을 삼키는 데 쓴다(Ui.swallow_arrival_press).
 var _opened_msec := 0
 ## FOLLOW는 현재 씬이고 설정이 허락할 때만 쪽으로 듣는다(결정 6008). _ready 전에 넣은 값이 이긴다.
@@ -105,6 +106,11 @@ var _page_all: Button
 var _page_mark: Label
 var _bubble_panel: Control
 var _last_page_msec := -100000
+var _dialogue_speaker: StringName = &""
+var _flow_after: TextFlow
+var _flow_held := false
+## 글의 흐름을 끝낸 누름의 프레임 — 같은 누름이 쪽까지 넘기지 않게 한다.
+var _flow_skip_frame := -1
 var _prologue: Node
 
 ## 손님의 haggle_min_stars를 HAGGLE_HINTS의 칸(0~3)으로 옮긴다.
@@ -118,17 +124,26 @@ static func haggle_hint_index(min_stars: int) -> int:
 	return 3
 
 
+## 새 씬이 같은 손님을 다시 여는 길(편 바꿈)이라 정적이다.
+static var _side_switch_pending := false
+
+
 func _ready() -> void:
 	_opened_msec = Time.get_ticks_msec()
 	var session := get_node_or_null(^"/root/GameSession")
 	if day == null and session != null and session.get("day") is DayState:
 		day = session.get("day")
 	Ui.add_background(self)
+	SoundKeys.enter_scene(&"counter")
 	if day == null or day.phase != DayState.Phase.COUNTER or day.current_commission() == null:
 		# 잘못 열렸다(이 씬만 실행 등). _ready 안에서는 씬을 바꿀 수 없으므로 미룬다.
 		day = null
 		call_deferred("_return_to_title")
 		return
+	# 짝 손님은 편을 바꿔 다시 열려도 서는 소리는 한 번(부록 B).
+	if not _side_switch_pending:
+		SoundKeys.play(&"counter_enter")
+	_side_switch_pending = false
 	_build(day.current_commission())
 
 
@@ -150,6 +165,12 @@ func _build(commission: Commission) -> void:
 	header.position = Vector2(32, 16)
 	# 방금 돌려보낸 손님의 한마디. 손님을 맡으면 사라진다.
 	var declined_line := Ui.add_declined_line(self, day.last_declined, Rect2(32, 42, 1216, 20))
+	var declined_flow: TextFlow = null
+	if declined_line != null:
+		var declined_text := String(day.last_declined.get("line", ""))
+		# 6075: 인물의 말만 흐른다(앞머리는 처음부터 보인다)
+		declined_flow = TextFlow.attach(declined_line, StringName(String(day.last_declined.get("client_name", ""))),
+			_flow_scope(), declined_line.text.length() - declined_text.length())
 	# 다친 것이 실제로 손님을 못 만나게 하는 자리에서만 말한다(계획 R03 결정 1208). 한마디가 있으면 그 자리는 한마디가 먼저다.
 	if declined_line == null and day.duels_lost() > 0 and shown_waiting >= shown_duels_left:
 		var injury_done := Ui.add_label(self, INJURY_DONE_NOTE % day.duels_lost(), 16, Ui.DIM)
@@ -218,6 +239,11 @@ func _build(commission: Commission) -> void:
 	dialogue.name = "Dialogue"
 	_dialogue = dialogue
 	_dialogue_text = dialogue_text
+	_dialogue_speaker = StringName(commission.client_name)
+	_dialogue_flow = null
+	# 6075: 사연은 돌려보낸 말 뒤에 흐르고, 첫머리 판이 서면 판이 닫힐 때까지 붙든다(붙이는 것은 쪽을 정한 뒤 — _flow_dialogue)
+	_flow_after = declined_flow
+	_flow_held = day.story_on() and day.prologue_text() != ""
 	var bubble_hold_from := bubble.get_child_count()
 	Ui.add_wrapped(bubble, "\n".join(commission.describe()), 18, Ui.ACCENT)
 	# 견본처럼 조건은 사연 바로 아래에, 소문·흥정·상대·보수는 패널 바닥에 붙는다.
@@ -248,6 +274,7 @@ func _build(commission: Commission) -> void:
 		_haggle_button = Ui.add_button(self, HAGGLE_BUTTON, 18, "Haggle")
 		_haggle_button.position = Vector2(410, 600)
 		_haggle_button.size = Vector2(210, 56)
+		_haggle_button.set_meta(&"sound", &"")
 		_haggle_button.pressed.connect(_on_haggle)
 	# 버튼은 _refresh_haggle()보다 먼저 만든다: 흥정한 뒤 새로 연 카운터에서도 꺼진 채 서야 한다(결정 751).
 	if partner != null:
@@ -260,11 +287,13 @@ func _build(commission: Commission) -> void:
 	var proceed := Ui.add_button(self, PAIR_ACCEPT if partner != null else "맡는다", 28, "Proceed", true)
 	proceed.position = Vector2(900, 590)
 	proceed.size = Vector2(320, 76)
+	proceed.set_meta(&"sound", &"")
 	proceed.pressed.connect(_accept)
 
 	var decline := Ui.add_button(self, PAIR_DECLINE if partner != null else "돌려보낸다", 20, "Decline")
 	decline.position = Vector2(640, 600)
 	decline.size = Vector2(230, 56)
+	decline.set_meta(&"sound", &"")
 	decline.pressed.connect(_decline)
 	if shown_waiting < shown_duels_left:
 		# 대신 올 손님이 모자라다: 지금 돌려보내면 오늘 치를 수 있는 결투가 하나 준다.
@@ -300,6 +329,9 @@ func _build(commission: Commission) -> void:
 	if DialoguePages.wants_pages(page_mode, Ui.is_current_scene(self), _settings_all_at_once(),
 			day.dialogue_heard(_dialogue_text), _page_ends.size()):
 		_start_pages(bubble, bubble_hold_from, self_hold_from, self_hold_to)
+	else:
+		# 쪽으로 다 들은 사연은 다시 흐르지 않는다(결정 6006 — 끝 자리에서 붙인다)
+		_flow_dialogue(_dialogue_text.length() if day.dialogue_heard(_dialogue_text) else 0)
 	if day.story_on():
 		_add_prologue()
 
@@ -346,6 +378,13 @@ func _add_prologue() -> void:
 	var panel := ProloguePanel.open(self, text, sign_text)
 	_prologue = panel
 	panel.dismissed.connect(_on_prologue_dismissed)
+	if is_instance_valid(_dialogue_flow):
+		panel.dismissed.connect(_dialogue_flow.resume)  # 6075
+
+
+## 6071: 그날(같은 DayState의 같은 날) 안에서만 다시 보는 글을 기억한다.
+func _flow_scope() -> String:
+	return "%d:%d" % [day.get_instance_id(), day.day_number]
 
 
 func _on_prologue_dismissed() -> void:
@@ -429,7 +468,10 @@ func _hold_back(node: Node) -> void:
 
 
 func _show_page() -> void:
+	var from := _shown_length(shown_pages - 1)
+	_drop_flow()
 	_dialogue.text = DialoguePages.revealed(_dialogue_text, _page_ends, shown_pages)
+	_flow_dialogue(from)
 	_page_mark.text = PAGE_MARK % [shown_pages, _page_ends.size()]
 	_page_next.text = DialoguePages.reply_text(day.day_number + day.index * 3, shown_pages)
 
@@ -440,17 +482,20 @@ func next_page() -> void:
 		return
 	shown_pages += 1
 	if shown_pages >= _page_ends.size():
-		reveal_all()
+		reveal_all(_shown_length(shown_pages - 1))
 	else:
 		_show_page()
 
 
 ## 남은 쪽을 한 번에 편다. 쪽으로 듣는 중이 아니면 아무것도 안 한다. 끝까지 들은 사연으로 적는다(결정 6014).
-func reveal_all() -> void:
+func reveal_all(flow_from := -1) -> void:
 	if not is_paging():
 		return
 	shown_pages = _page_ends.size()
+	_drop_flow()
 	_dialogue.text = _dialogue_text
+	# 한 번에 펼치면 흐르지 않는다(끝 자리에서 붙여 곧 끝난다 — 노드의 꼴은 한 번에 보이는 길과 같게)
+	_flow_dialogue(flow_from if flow_from >= 0 else _dialogue_text.length())
 	for item in _held_back:
 		if is_instance_valid(item):
 			item.visible = true
@@ -467,9 +512,39 @@ func reveal_all() -> void:
 	_hold_presses()
 
 
+## 쪽마다 새로 보이는 글만 흐른다(앞 쪽은 처음부터 보인다). 돌려보낸 말 뒤 · 첫머리 판의 붙듦은 첫 글에만(6075).
+func _flow_dialogue(from: int) -> void:
+	var first := from <= 0
+	_dialogue_flow = TextFlow.attach(_dialogue, _dialogue_speaker, _flow_scope(), from,
+		_flow_after if first else null, _flow_held and first)
+	_dialogue_flow.flow_finished.connect(_on_flow_finished)
+
+
+## 글을 바꾸기 전에 뗀다 — 옛 글의 자수로 새 글을 가리지 않게.
+func _drop_flow() -> void:
+	if not is_instance_valid(_dialogue_flow):
+		return
+	_dialogue_flow.flow_finished.disconnect(_on_flow_finished)
+	_dialogue_flow.get_parent().remove_child(_dialogue_flow)
+	_dialogue_flow.queue_free()
+	_dialogue_flow = null
+
+
+func _on_flow_finished(_speaker: StringName, skipped: bool) -> void:
+	if skipped:
+		_flow_skip_frame = Engine.get_process_frames()
+
+
+func _shown_length(pages: int) -> int:
+	if pages <= 0:
+		return 0
+	return DialoguePages.revealed(_dialogue_text, _page_ends, pages).length()
+
 ## 앞 넘김에서 PAGE_GUARD_MSEC 안의 두 번째는 무시한다(빠른 두 번 누름 = 한 쪽, 결정 6004).
 func _on_page_press() -> void:
 	if not is_paging():
+		return
+	if _flow_skip_frame == Engine.get_process_frames():
 		return
 	var now := Time.get_ticks_msec()
 	if DialoguePages.too_soon(_last_page_msec, now):
@@ -581,7 +656,11 @@ func _on_haggle() -> void:
 	if day == null or not day.haggle():
 		return
 	_refresh_haggle()
-	Beeper.play_on(self, &"haggle_agreed" if day.haggle_state() == DayState.Haggle.AGREED else &"haggle_refused")
+	var haggled := day.haggle_state()
+	if _haggle_line != null and (haggled == DayState.Haggle.AGREED or haggled == DayState.Haggle.REFUSED):
+		# 6075: 흥정 대답은 손님의 말이라 흐른다
+		TextFlow.attach(_haggle_line, StringName(day.current_commission().client_name), _flow_scope())
+	SoundKeys.play(&"counter_haggle_agreed" if day.haggle_state() == DayState.Haggle.AGREED else &"counter_haggle_refused")
 	# 어떤 버튼에도 포커스를 두지 않는다(카운터의 다른 버튼과 같다).
 	if _haggle_button != null:
 		_haggle_button.release_focus()
@@ -591,18 +670,21 @@ func _on_haggle() -> void:
 func _on_switch_side() -> void:
 	if day == null or not day.switch_side():
 		return
+	_side_switch_pending = true
 	_go()
 
 
 func _accept() -> void:
 	if day == null or not day.accept():
 		return
+	SoundKeys.play(&"counter_accept")
 	_go()
 
 
 func _decline() -> void:
 	if day == null or not day.decline():
 		return
+	SoundKeys.play(&"counter_refuse")
 	_go()
 
 

@@ -206,31 +206,8 @@ func t210_values() -> String:
 	_expect(errs, HitFeel.moment_of({"type": DuelRecord.STRIKE, "braced": false}, plain) == &"", "result 없는 STRIKE는 비움")
 	_expect(errs, HitFeel.stop_msec(&"") == 0 and HitFeel.flinch(&"", {}) == Vector2.ZERO, "비운 순간은 0")
 
-	_check_tones(errs)
 	return _result(errs)
 
-
-func _check_tones(errs: Array[String]) -> void:
-	var beeper := Beeper.new()
-	_tree.root.add_child(beeper)
-	_made.append(beeper)
-	for key in [&"graze_dealt", &"graze_taken", &"hit_dealt", &"hit_taken", &"parry", &"dodge_open"]:
-		_expect(errs, SoundBank.has(key), "새 음 %s가 없다" % key)
-	_expect(errs, not SoundBank.has(&"graze") and not SoundBank.has(&"hit"), "옛 graze·hit 키가 남았다")
-	# 넣은 쪽과 맞은 쪽의 주파수 견줌은 T217이 맡는다(결정 939).
-	for key in [&"hit_dealt", &"hit_taken", &"parry"]:
-		var data: PackedByteArray = Beeper.stream_of(key).data
-		var peak := 0
-		for i in range(0, data.size(), 2):
-			peak = maxi(peak, absi(data.decode_s16(i)))
-		_expect(errs, peak <= 32767, "%s 샘플이 1.0을 넘었다" % key)
-	var plain_sound := {"type": DuelRecord.STRIKE, "result": DT.StrikeResult.BLOCKED, "closed": false}
-	beeper.on_event(plain_sound)
-	beeper.call("play", &"block")
-	var voiced := false
-	for player: AudioStreamPlayer in beeper.get("_players"):
-		voiced = voiced or player.stream != null
-	_expect(errs, voiced, "on_event(ev)·play(&\"block\")가 소리를 내지 않았다")
 
 
 # ================================================================ T211

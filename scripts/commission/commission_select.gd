@@ -85,6 +85,7 @@ var _lists := {}
 
 func _ready() -> void:
 	_load_data()
+	SoundKeys.enter_scene(&"select")
 	Ui.add_background(self)
 
 	var margin := MarginContainer.new()
@@ -311,6 +312,8 @@ func _pager_button(head: Control, node_name: String, text: String) -> Button:
 	button.name = node_name
 	button.text = text
 	button.add_theme_font_size_override("font_size", ROW_FONT)
+	button.set_meta(&"sound", &"ui_page")
+	Ui.hook_sound(button)
 	head.add_child(button)
 	return button
 
@@ -348,6 +351,7 @@ func _refill(prefix: String) -> void:
 		if color.a > 0.0:
 			button.icon = _dot(color)
 		button.set_meta("index", i)
+		Ui.hook_sound(button)
 		rows.add_child(button)
 		button.set_pressed_no_signal(i == picked)
 		button.pressed.connect(pick_opponent.bind(i) if prefix == OPPONENT else pick_commission.bind(i))
@@ -745,6 +749,7 @@ func _build_card() -> void:
 	button.custom_minimum_size = Vector2(START_WIDTH, 0)
 	button.size_flags_vertical = Control.SIZE_SHRINK_END
 	button.add_theme_font_size_override("font_size", 20)
+	Ui.hook_sound(button)
 	button.pressed.connect(_start.bind(commission))
 	row.add_child(button)
 
@@ -876,6 +881,7 @@ func _add_trial_button(row: Container, text: String, node_name: String, opponent
 	button.clip_text = true
 	button.custom_minimum_size = Vector2(DRILL_WIDTH, 0)
 	button.add_theme_font_size_override("font_size", 18)
+	Ui.hook_sound(button)
 	button.pressed.connect(_start_opponent.bind(opponent))
 	row.add_child(button)
 	return button
@@ -912,5 +918,6 @@ func _add_opening_row(row: HBoxContainer) -> void:
 		button.button_group = group
 		button.button_pressed = entry[0] == _opening_day
 		button.add_theme_font_size_override("font_size", 18)
+		Ui.hook_sound(button)
 		button.pressed.connect(func() -> void: _opening_day = entry[0])
 		row.add_child(button)

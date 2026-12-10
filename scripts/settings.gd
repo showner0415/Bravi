@@ -8,8 +8,19 @@ const Display := preload("res://scripts/display.gd")
 const SETTINGS_PATH := "user://bravi_settings.json"
 const SETTINGS_ENV := "BRAVI_SETTINGS_PATH"
 const VERSION := 1
+const SoundScript := preload("res://scripts/sound.gd")
 const DEFAULT_VOLUME := 100
+## 6070: 글 흐름 속도 칸 넷의 초당 글자 수(즉시 = 0). 처음 값은 normal.
+const TEXT_CPS := {&"slow": 30.0, &"normal": 40.0, &"fast": 80.0, &"instant": 0.0}
 const VOLUME_STEP := 5
+## 음량 칸 넷(6046). 칸이 거는 버스: 음악은 환경음도 따른다.
+const CHANNELS: Array[StringName] = [&"master", &"music", &"sfx", &"voice"]
+const CHANNEL_BUSES := {
+	&"master": [&"Master"],
+	&"music": [&"Music", &"Ambience"],
+	&"sfx": [&"Sfx"],
+	&"voice": [&"Voice"],
+}
 
 ## 값이 바뀔 때마다. 지금 듣는 곳은 설정 화면뿐이다(S03·S04가 같은 길을 쓴다).
 signal changed(section: StringName, key: StringName)
@@ -17,7 +28,10 @@ signal changed(section: StringName, key: StringName)
 ## 설정 파일의 경로. 처음엔 빈 글이고, _ready가 빈 글일 때만 채운다(밖에서 넣은 값은 그대로, 결정 500).
 ## _ready 뒤에 빈 글이면 save()는 적지 않는다(쓰기 꺼짐: 러너와 찍기가 이렇게 끈다).
 var path := ""
-var volume := DEFAULT_VOLUME
+var master := DEFAULT_VOLUME
+var music := DEFAULT_VOLUME
+var sfx := DEFAULT_VOLUME
+var voice := DEFAULT_VOLUME
 var muted := false
 ## 넷의 부호(결정 518). 빈 글은 없음.
 var controls: Dictionary = Controls.default_codes()
@@ -42,6 +56,9 @@ var _dirty := false
 var _write_controls := false
 ## 화면을 적을 까닭(_write_controls와 같은 까닭, 결정 526).
 var _write_display := false
+## 글 흐름 속도(6070). 읽은 파일에 text가 있었거나 바꿨을 때만 적는다.
+var text_speed: StringName = &"normal"
+var _write_text := false
 ## 카운터 사연을 쪽으로 나누지 않고 한 번에 다 보인다(U01 결정 6007). 처음 값은 쪽으로 듣는다.
 var dialogue_all_at_once := false
 ## 읽기를 적을 까닭(_write_display와 같은 까닭).
@@ -78,11 +95,20 @@ static func normalize(raw: Dictionary) -> Dictionary:
 	var audio := {}
 	if raw.get("audio") is Dictionary:
 		audio = (raw["audio"] as Dictionary).duplicate(true)
-	audio["volume"] = _clean_volume(audio.get("volume"))
+	# 6047: 옛 volume은 옛 곡선의 값이라 읽지 않고 지운다.
+	audio.erase("volume")
+	for channel in CHANNELS:
+		audio[String(channel)] = _clean_volume(audio.get(String(channel)))
 	audio["muted"] = audio.get("muted") is bool and bool(audio["muted"])
 	out["audio"] = audio
 	out["controls"] = clean_controls(raw.get("controls"))["codes"]
 	out["display"] = clean_display(raw.get("display"))["display"]
+	var text := {}
+	if raw.get("text") is Dictionary:
+		text = (raw["text"] as Dictionary).duplicate(true)
+	var speed: Variant = text.get("speed")
+	text["speed"] = String(speed) if speed is String and TEXT_CPS.has(StringName(speed)) else "normal"
+	out["text"] = text
 	out["reading"] = clean_reading(raw.get("reading"))
 	return out
 
@@ -169,7 +195,8 @@ static func _clean_volume(value: Variant) -> int:
 func _load() -> void:
 	var raw := SaveStore.read(path)
 	_data = normalize(raw)
-	volume = int((_data["audio"] as Dictionary)["volume"])
+	for channel in CHANNELS:
+		set(String(channel), int((_data["audio"] as Dictionary)[String(channel)]))
 	muted = bool((_data["audio"] as Dictionary)["muted"])
 	var cleaned := clean_controls(raw.get("controls"))
 	controls = {}
@@ -182,19 +209,28 @@ func _load() -> void:
 	display = {"mode": StringName(file_display["mode"]), "size": Vector2i(int(file_display["width"]), int(file_display["height"]))}
 	display_repaired = bool(shown["repaired"])
 	_write_display = raw.has("display")
+	text_speed = StringName(String((_data["text"] as Dictionary)["speed"]))
+	_write_text = raw.has("text")
 	dialogue_all_at_once = bool((_data["reading"] as Dictionary)["dialogue_all_at_once"])
 	_write_reading = raw.has("reading")
 	_dirty = false
 
 
-func set_volume(value: int) -> void:
-	var clean := _clean_volume(value)
-	if clean == volume:
+func get_channel(channel: StringName) -> int:
+	return int(get(String(channel))) if CHANNELS.has(channel) else 0
+
+
+## 칸(master · music · sfx · voice)의 값. 5 단위로 맞춘다. 모르는 칸은 아무것도 안 한다.
+func set_channel(channel: StringName, value: int) -> void:
+	if not CHANNELS.has(channel):
 		return
-	volume = clean
+	var clean := _clean_volume(value)
+	if clean == get_channel(channel):
+		return
+	set(String(channel), clean)
 	_dirty = true
 	apply_audio()
-	changed.emit(&"audio", &"volume")
+	changed.emit(&"audio", channel)
 
 
 func set_muted(value: bool) -> void:
@@ -206,13 +242,37 @@ func set_muted(value: bool) -> void:
 	changed.emit(&"audio", &"muted")
 
 
-## Master 버스에 건다(결정 501). 곡선은 진폭 그대로(50 = -6 dB).
-func apply_audio() -> void:
-	var bus := AudioServer.get_bus_index("Master")
-	if bus < 0:
+## 모르는 값은 아무것도 안 한다(6070).
+func set_text_speed(value: StringName) -> void:
+	if not TEXT_CPS.has(value) or value == text_speed:
 		return
-	AudioServer.set_bus_volume_db(bus, -80.0 if volume <= 0 else linear_to_db(volume / 100.0))
-	AudioServer.set_bus_mute(bus, muted)
+	text_speed = value
+	_dirty = true
+	_write_text = true
+	changed.emit(&"text", &"speed")
+
+
+## 초당 글자 수. 즉시는 0.0, 모르는 값은 보통(6070).
+static func chars_per_sec(speed: StringName) -> float:
+	return float(TEXT_CPS.get(speed, TEXT_CPS[&"normal"]))
+
+
+## 진폭의 제곱 곡선(6046): 50 = -12 dB, 0 = -80 dB.
+static func curve_db(value: int) -> float:
+	return -80.0 if value <= 0 else linear_to_db(pow(value / 100.0, 2.0))
+
+
+## 칸마다 버스에 건다(결정 501 → 6046). 음소거는 Master에만.
+func apply_audio() -> void:
+	SoundScript.ensure_buses()
+	for channel in CHANNELS:
+		for bus_name in CHANNEL_BUSES[channel]:
+			var bus := AudioServer.get_bus_index(bus_name)
+			if bus >= 0:
+				AudioServer.set_bus_volume_db(bus, curve_db(get_channel(channel)))
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus >= 0:
+		AudioServer.set_bus_mute(master_bus, muted)
 
 
 func apply_controls(changed: Array = Controls.ACTIONS) -> void:
@@ -377,9 +437,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## 러너·찍기·스모크가 쓴다(결정 523·531): 쓰기를 끄고 조작·화면을 처음 값으로. 플레이어의 파일이 테스트의 키·창을 바꾸지 않게.
+## 6076: 글 흐름은 처음 값이 아니라 즉시(흐름 없음)로 둔다 — 찍기·스모크가 벽시계에 흔들리지 않게.
 ## _window_calls·_apply_count는 건드리지 않는다(되돌리면 확인 줄이 실패할 수 없게 된다).
 func detach_for_run() -> void:
 	path = ""
+	text_speed = &"instant"
 	controls = Controls.default_codes()
 	controls_repaired = false
 	apply_controls()
@@ -397,7 +459,9 @@ func save() -> bool:
 		return false
 	var out := _data.duplicate(true)
 	var audio: Dictionary = out.get("audio", {})
-	audio["volume"] = volume
+	audio.erase("volume")
+	for channel in CHANNELS:
+		audio[String(channel)] = get_channel(channel)
 	audio["muted"] = muted
 	out["audio"] = audio
 	if _write_controls:
@@ -415,6 +479,12 @@ func save() -> bool:
 		out["display"] = shown
 	else:
 		out.erase("display")
+	if _write_text:
+		var spoken: Dictionary = out.get("text", {})
+		spoken["speed"] = String(text_speed)
+		out["text"] = spoken
+	else:
+		out.erase("text")
 	if _write_reading:
 		var read: Dictionary = out.get("reading", {})
 		read["dialogue_all_at_once"] = dialogue_all_at_once

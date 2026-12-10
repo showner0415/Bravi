@@ -37,6 +37,7 @@ var _settings_button: Button
 
 
 func _ready() -> void:
+	SoundKeys.enter_scene(&"title")
 	Ui.add_background(self)
 
 	var title := Ui.add_title(self, "명예 결투 대리 의뢰소", 54)
@@ -152,10 +153,12 @@ func _add_help_button(rect: Rect2) -> void:
 	_help_button = Ui.add_button(self, HELP_TEXT, 18, "Help")
 	_help_button.position = rect.position
 	_help_button.size = Vector2(third, rect.size.y)
+	_help_button.set_meta(&"sound", &"")
 	_help_button.pressed.connect(_show_help)
 	_settings_button = Ui.add_button(self, SETTINGS_TEXT, 18, "Settings")
 	_settings_button.position = rect.position + Vector2(third + BOTTOM_GAP, 0)
 	_settings_button.size = Vector2(third, rect.size.y)
+	_settings_button.set_meta(&"sound", &"")
 	_settings_button.pressed.connect(_show_settings)
 	var quit := Ui.add_button(self, QUIT_TEXT, 18, "QuitGame")
 	quit.position = rect.position + Vector2((third + BOTTOM_GAP) * 2.0, 0)

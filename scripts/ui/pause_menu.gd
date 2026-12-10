@@ -68,8 +68,10 @@ func _ready() -> void:
 	var column := Ui.add_panel(_root, PANEL_RECT, 14)
 	Ui.add_title(column, _title_text, 28)
 	_resume_button = _add_button(column, RESUME_TEXT, "PauseResume")
+	_resume_button.set_meta(&"sound", &"")
 	_resume_button.pressed.connect(_dismiss.bind(true))
 	_settings_button = _add_button(column, SETTINGS_TEXT, "PauseSettings")
+	_settings_button.set_meta(&"sound", &"")
 	_settings_button.pressed.connect(_open_settings)
 	_settings_button.disabled = get_node_or_null(^"/root/Settings") == null
 	if _exit_text != "":
@@ -79,6 +81,7 @@ func _ready() -> void:
 		var note := Ui.add_wrapped(column, _exit_note, 16, Ui.DIM)
 		note.name = "PauseExitNote"
 	_resume_button.grab_focus()
+	SoundKeys.play(&"ui_panel_open")
 
 
 func _add_button(column: Control, text: String, node_name: String) -> Button:
@@ -104,6 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 닫는다. Esc는 처리됨 표시를 닫기보다 먼저 한다: 같은 누름을 결투의 back이 다시 받아 또 멈추지 않게(결정 510).
 func _dismiss(from_button: bool) -> void:
+	SoundKeys.play(&"ui_panel_close")
 	if not from_button:
 		get_viewport().set_input_as_handled()
 	var parent := get_parent()

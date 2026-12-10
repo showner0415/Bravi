@@ -321,7 +321,7 @@ func _check_write(errs: Array[String]) -> void:
 	var save_before := FileAccess.get_file_as_bytes(TEST_SAVE_PATH)
 	var s := _make()
 	_expect(errs, s.window_locked, "[3] 새 인스턴스가 잠기지 않음")
-	s.set_volume(50)
+	s.set_channel(&"master", 50)
 	s.save()
 	_expect(errs, not Store.read(TEST_PATH).has("display"), "[3] 음량만 바꾼 파일에 display가 적힘")
 	var seen := _listen(s)

@@ -33,6 +33,19 @@ const GRABBER_SIZE := 20
 const MUTE_TEXT := "소리를 끈다"
 const UNMUTE_TEXT := "소리를 켠다"
 const MUTED_NOTE := "소리를 끈 상태다 — 미리 듣기도 나지 않는다"
+## 목소리 칸의 미리 듣기 표지(6108): 효과음 열쇠가 아니라 Sound.preview_voice()로 간다.
+const VOICE_PREVIEW := &"@voice"
+## 음량 칸 넷(6046): [칸, 글, 미리 듣기 열쇠(빈 이름은 없음 — 음악은 장면 음악이 이미 난다)].
+const VOLUME_ROWS: Array = [
+	[&"master", "전체", &"duel_block"],
+	[&"music", "음악", &""],
+	[&"sfx", "효과음", &"duel_block"],
+	[&"voice", "목소리", VOICE_PREVIEW],
+]
+const VOLUME_HINT := "음악 칸은 배경 소리도 함께 조절한다"
+const ROW_LABEL_WIDTH := 130.0
+const ROW_SLIDER_WIDTH := 330.0
+const ROW_VALUE_WIDTH := 60.0
 
 ## 닫을 때(닫기 버튼, Esc). 연 쪽이 초점을 되돌린다.
 signal closed
@@ -41,13 +54,13 @@ signal closed
 var preview_count := 0
 
 var _settings
-var _beeper: Beeper
 var _body: VBoxContainer
 var _tab_group := ButtonGroup.new()
 ## TABS 순서의 탭 버튼(ButtonGroup.get_buttons()는 순서를 보장하지 않는다).
 var _tabs: Array[Button] = []
-var _slider: HSlider
-var _volume_value: Label
+## 칸 → 슬라이더 · 값 글(소리 탭이 아닐 때는 비운다).
+var _sliders := {}
+var _value_labels := {}
 var _mute_button: Button
 var _muted_note: Label
 var _last_preview_msec := -100000
@@ -64,6 +77,7 @@ var _warn: Label
 ## 화면 탭의 칸(다른 탭으로 옮기면 비운다: 지워진 노드를 처리기가 건드리지 않게).
 var _mode_buttons := {}
 var _size_buttons := {}
+var _text_buttons := {}
 var _display_now: Label
 ## 읽기 탭의 두 버튼(다른 탭으로 옮기면 비운다). 키는 dialogue_all_at_once 값이다.
 var _reading_buttons := {}
@@ -84,9 +98,6 @@ func _ready() -> void:
 	# 아래 버튼의 클릭을 막는다(결정 314).
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	Ui.add_background(self)
-	_beeper = Beeper.new()
-	_beeper.name = "Beeper"
-	add_child(_beeper)
 
 	var column := Ui.add_panel(self, PANEL_RECT, 14)
 	Ui.add_title(column, TITLE_TEXT, 28)
@@ -98,6 +109,7 @@ func _ready() -> void:
 		var tab := Ui.add_button(tab_row, TABS[i][1], 20, "Tab" + String(TABS[i][0]).capitalize())
 		tab.toggle_mode = true
 		tab.button_group = _tab_group
+		tab.set_meta(&"sound", &"ui_page")
 		tab.custom_minimum_size = Vector2(140, 44)
 		tab.pressed.connect(_select_tab.bind(i))
 		_tabs.append(tab)
@@ -109,6 +121,7 @@ func _ready() -> void:
 	var close := Ui.add_button(self, CLOSE_TEXT, 20, "SettingsClose")
 	close.position = Vector2(540, 636)
 	close.size = Vector2(200, 54)
+	close.set_meta(&"sound", &"")
 	close.pressed.connect(_close)
 
 	# 탭 밖(F11)이나 창을 끌어서 바뀐 것을 글에 옮긴다. 처리기는 글과 눌림만 고친다(결정 527·529).
@@ -118,6 +131,7 @@ func _ready() -> void:
 	_select_tab(0)
 	# Space·Enter가 아래의 버튼을 누르지 않게 초점을 닫기 버튼에 둔다.
 	close.grab_focus()
+	SoundKeys.play(&"ui_panel_open")
 
 
 func _select_tab(index: int) -> void:
@@ -127,8 +141,11 @@ func _select_tab(index: int) -> void:
 	_waiting = &""
 	_eat_release = ""
 	_binds.clear()
+	_sliders.clear()
+	_value_labels.clear()
 	_mode_buttons.clear()
 	_size_buttons.clear()
+	_text_buttons.clear()
 	_display_now = null
 	_reading_buttons.clear()
 	for child in _body.get_children():
@@ -138,27 +155,34 @@ func _select_tab(index: int) -> void:
 
 
 func _build_audio(body: VBoxContainer) -> void:
-	body.add_theme_constant_override("separation", 16)
-	var row := HBoxContainer.new()
-	row.custom_minimum_size = Vector2(CONTENT_WIDTH, 0)
-	row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	body.add_child(row)
-	Ui.add_label(row, "음량", 24)
-	_volume_value = Ui.add_label(row, str(_settings.volume), 24)
-	_volume_value.name = "VolumeValue"
-	_volume_value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_volume_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	body.add_theme_constant_override("separation", 10)
+	for entry in VOLUME_ROWS:
+		var channel: StringName = entry[0]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		row.custom_minimum_size = Vector2(CONTENT_WIDTH, 36)
+		row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		body.add_child(row)
+		var title := Ui.add_label(row, String(entry[1]), 24)
+		title.custom_minimum_size = Vector2(ROW_LABEL_WIDTH, 0)
+		var slider := HSlider.new()
+		slider.name = "VolumeSlider_%s" % channel
+		slider.min_value = 0
+		slider.max_value = 100
+		slider.step = VOLUME_STEP
+		slider.custom_minimum_size = Vector2(ROW_SLIDER_WIDTH, 32)
+		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_style_slider(slider)
+		row.add_child(slider)
+		var value_label := Ui.add_label(row, str(_settings.get_channel(channel)), 24)
+		value_label.name = "VolumeValue_%s" % channel
+		value_label.custom_minimum_size = Vector2(ROW_VALUE_WIDTH, 0)
+		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_sliders[channel] = slider
+		_value_labels[channel] = value_label
 
-	_slider = HSlider.new()
-	_slider.name = "VolumeSlider"
-	_slider.min_value = 0
-	_slider.max_value = 100
-	_slider.step = VOLUME_STEP
-	_slider.custom_minimum_size = Vector2(CONTENT_WIDTH, 32)
-	_slider.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_style_slider(_slider)
-	body.add_child(_slider)
-
+	var hint := Ui.add_label(body, VOLUME_HINT, 16, Ui.DIM)
+	hint.name = "VolumeHint"
 	_mute_button = Ui.add_button(body, UNMUTE_TEXT if _settings.muted else MUTE_TEXT, 20, "MuteButton")
 	_mute_button.toggle_mode = true
 	_mute_button.custom_minimum_size = Vector2(280, 50)
@@ -169,28 +193,38 @@ func _build_audio(body: VBoxContainer) -> void:
 	_muted_note.visible = _settings.muted
 
 	# 처음 값은 신호 없이 넣고 신호는 그 뒤에 잇는다: 열기만 해서는 미리 듣기·저장이 생기지 않는다(결정 500).
-	_slider.set_value_no_signal(_settings.volume)
 	_mute_button.set_pressed_no_signal(_settings.muted)
-	_slider.value_changed.connect(_on_volume_changed)
-	_slider.drag_ended.connect(_on_drag_ended)
+	for entry in VOLUME_ROWS:
+		var channel: StringName = entry[0]
+		var slider: HSlider = _sliders[channel]
+		slider.set_value_no_signal(_settings.get_channel(channel))
+		slider.value_changed.connect(_on_volume_changed.bind(channel))
+		slider.drag_ended.connect(_on_drag_ended.bind(channel))
 	_mute_button.toggled.connect(_on_mute_toggled)
 
 
-func _on_volume_changed(value: float) -> void:
-	_settings.set_volume(int(value))
-	_volume_value.text = str(_settings.volume)
-	if _settings.muted:
+func _preview_key(channel: StringName) -> StringName:
+	for entry in VOLUME_ROWS:
+		if entry[0] == channel:
+			return entry[2]
+	return &""
+
+
+func _on_volume_changed(value: float, channel: StringName) -> void:
+	_settings.set_channel(channel, int(value))
+	(_value_labels[channel] as Label).text = str(_settings.get_channel(channel))
+	if _settings.muted or _preview_key(channel) == &"":
 		return
 	var now := Time.get_ticks_msec()
 	if now - _last_preview_msec < PREVIEW_GAP_MSEC:
 		_preview_pending = true
 		return
-	_preview(now)
+	_preview(now, channel)
 
 
-func _on_drag_ended(_value_changed: bool) -> void:
-	if _preview_pending and not _settings.muted:
-		_preview(Time.get_ticks_msec())
+func _on_drag_ended(_value_changed: bool, channel: StringName) -> void:
+	if _preview_pending and not _settings.muted and _preview_key(channel) != &"":
+		_preview(Time.get_ticks_msec(), channel)
 	_settings.save()
 
 
@@ -201,11 +235,19 @@ func _on_mute_toggled(on: bool) -> void:
 	_settings.save()
 
 
-func _preview(now: int) -> void:
+## 소리 파일이 없어도 센다. 숙이지 않는다(설정 아래의 곡이 미리 듣기에 눌리지 않게, 6044).
+func _preview(now: int, channel: StringName) -> void:
 	_last_preview_msec = now
 	_preview_pending = false
 	preview_count += 1
-	_beeper.play(&"block")
+	# --script 실행에는 자동 로드가 없을 수 있어 노드로 찾는다.
+	var sound := get_node_or_null(^"/root/Sound")
+	if sound == null:
+		return
+	if _preview_key(channel) == VOICE_PREVIEW:
+		sound.call(&"preview_voice")
+	else:
+		sound.call(&"play", _preview_key(channel), &"", false)
 
 
 func _build_controls(body: VBoxContainer) -> void:
@@ -375,6 +417,20 @@ func _build_display(body: VBoxContainer) -> void:
 		button.button_group = size_group
 		button.custom_minimum_size = Vector2(170, 42)
 		_size_buttons[dims] = button
+	# 6070: 글 흐름 줄은 화면 탭에 둔다(탭을 새로 만들지 않는다).
+	var text_row := HBoxContainer.new()
+	text_row.add_theme_constant_override("separation", 8)
+	body.add_child(text_row)
+	var text_label := Ui.add_label(text_row, "글 흐름", 24)
+	text_label.custom_minimum_size = Vector2(160, 0)
+	var text_group := ButtonGroup.new()
+	var text_names := {&"slow": "느리게", &"normal": "보통", &"fast": "빠르게", &"instant": "즉시"}
+	for speed: StringName in text_names:
+		var button := Ui.add_button(text_row, String(text_names[speed]), 18, "TextSpeed_%s" % String(speed))
+		button.toggle_mode = true
+		button.button_group = text_group
+		button.custom_minimum_size = Vector2(120, 42)
+		_text_buttons[speed] = button
 	_display_now = Ui.add_label(body, "", 18)
 	_display_now.name = "DisplayNow"
 	var hint := Ui.add_wrapped(body, DISPLAY_HINT, 16, Ui.DIM)
@@ -399,6 +455,9 @@ func _build_display(body: VBoxContainer) -> void:
 		(_mode_buttons[mode] as Button).pressed.connect(_on_display_mode.bind(mode))
 	for dims in _size_buttons:
 		(_size_buttons[dims] as Button).pressed.connect(_on_display_size.bind(dims))
+	_refresh_text_speed()
+	for speed in _text_buttons:
+		(_text_buttons[speed] as Button).pressed.connect(_on_text_speed.bind(speed))
 
 
 func _build_reading(body: VBoxContainer) -> void:
@@ -454,9 +513,24 @@ func _on_display_size(dims: Vector2i) -> void:
 	_refresh_display()
 
 
+func _on_text_speed(speed: StringName) -> void:
+	_settings.set_text_speed(speed)
+	_settings.save()
+	_refresh_text_speed()
+
+
+func _refresh_text_speed() -> void:
+	for key in _text_buttons:
+		var button := _text_buttons[key] as Button
+		if is_instance_valid(button):
+			button.set_pressed_no_signal(key == _settings.text_speed)
+
+
 func _on_settings_changed(section: StringName, _key: StringName) -> void:
 	if section == &"display":
 		_refresh_display()
+	elif section == &"text":
+		_refresh_text_speed()
 	elif section == &"reading":
 		_refresh_reading()
 
@@ -489,6 +563,7 @@ func _refresh_display() -> void:
 
 
 func _close() -> void:
+	SoundKeys.play(&"ui_panel_close")
 	_waiting = &""
 	if _settings.changed.is_connected(_on_settings_changed):
 		_settings.changed.disconnect(_on_settings_changed)

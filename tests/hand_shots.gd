@@ -1,4 +1,5 @@
 extends Node
+const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 내 손 그림 찍기(계획 032 작업 9). 클라라의 의뢰로 결투 씬을 붙이고, 판을 멈춘 채 내 칼의 상태를 손으로 놓아 열다섯 장을 찍는다.
 ## 실행: tests/run_hand_shots.ps1 (창, -- --shots=<폴더>). 폴더가 없거나 헤드리스면 저장하지 않고 돈다.
 ## 장마다 "hand,<장>,<x0>,<y0>,<x1>,<y1>"(HandArt의 화면 상자), "bind,<장>,<true|false>", "size,<장>,<w>x<h>"를 내고,
@@ -58,7 +59,7 @@ func _next() -> void:
 	if _i >= _plan.size():
 		print("HAND SHOTS OK %d" % _plan.size())
 		set_process(false)
-		get_tree().quit(0)
+		QuietExit.finish(get_tree(), 0)
 		return
 	var p: Array = _plan[_i]
 	var core: DuelCore = _duel.get("core")

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/duel/player_sword_view.tscn" id="3_sword"]
 [ext_resource type="Script" path="res://scripts/duel/duel_hud.gd" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_panel.tscn" id="5_result"]
-[ext_resource type="Script" path="res://scripts/duel/beeper.gd" id="6_beeper"]
+[ext_resource type="Script" path="res://scripts/duel/duel_sounds.gd" id="6_sounds"]
 
 [node name="Duel" type="Node2D"]
 script = ExtResource("1_scene")
@@ -41,5 +41,5 @@ script = ExtResource("4_hud")
 
 [node name="ResultPanel" parent="." instance=ExtResource("5_result")]
 
-[node name="Beeper" type="Node" parent="."]
-script = ExtResource("6_beeper")
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("6_sounds")

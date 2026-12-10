@@ -81,7 +81,7 @@ var _day_reported := false
 @onready var _sword_view: PlayerSwordView = $PlayerSwordView
 @onready var _hud: DuelHud = $HUD
 @onready var _result_panel: ResultPanel = $ResultPanel
-@onready var _beeper: Beeper = $Beeper
+@onready var _sounds: DuelSounds = $Sounds
 @onready var _stage: TextureRect = $Background/Stage
 
 
@@ -160,7 +160,8 @@ func start_duel() -> void:
 	_fx.clear()
 	_clear_shake()
 	_hit_root = null
-	_beeper.clear()
+	_sounds.bind(core)
+	_sounds.clear()
 	_clear_pause()
 	_pause_count = 0
 	_pause_drift = 0.0
@@ -176,6 +177,17 @@ func start_duel() -> void:
 	_result_panel.hide_result()
 	_apply_stage()
 	_update_views(0.0)
+	_sounds.begin(_stage_place())
+
+
+## 환경음 자리(결정 6045): _apply_stage와 같은 무대의 파일 이름(6132 — 무대의 ambience 칸). 무대가 없으면 없음.
+func _stage_place() -> StringName:
+	var stage: StageData = null
+	if commission != null:
+		stage = commission.stage
+	if stage == null and ResourceLoader.exists(DEFAULT_STAGE_PATH):
+		stage = load(DEFAULT_STAGE_PATH) as StageData
+	return StageData.place_of(stage)
 
 
 ## 무대는 표시만 한다: 코어에 넘기지 않는다(결정 294). 그림이 없으면 Background/Color가 바탕이다.
@@ -333,7 +345,7 @@ func advance(delta: float) -> void:
 	if mouse_aim_enabled:
 		_update_aim_from_mouse()
 	core.tick(delta)
-	_beeper.advance_to(core.time)
+	_sounds.advance_to(core.time)
 	if _engine_tick and core.ended and not _result_late and _stop_ticks_left > 0 and not _result_panel.is_showing():
 		_result_late = true
 		_result_delay_ticks = RESULT_DELAY_TICKS
@@ -479,7 +491,7 @@ func _on_core_event(ev: Dictionary) -> void:
 		var shove := HitFeel.flinch(moment, ev)
 		if shove != Vector2.ZERO:
 			_opponent_view.start_flinch(shove, ev.get("t", core.time))
-	_beeper.on_event(ev, moment, _is_forbidden_hit(ev))
+	_sounds.on_event(ev, moment, _is_forbidden_hit(ev))
 	if ev["type"] == DuelRecord.END:
 		_show_end_moment(ev)
 
@@ -532,6 +544,8 @@ func _show_end_moment(ev: Dictionary) -> void:
 	if moment != HitFeel.DISARM:
 		return
 	_opponent_view.start_disarm()
+	# 소리는 가름 앞에서(엔진 걸음이든 advance든 같은 장 — 결정 6051). 시계는 멈칫 동안 서니 파일이 그 길이를 안다.
+	_sounds.disarm()
 	if not _engine_tick:
 		return
 	var stop := HitFeel.stop_msec(moment, ev) * Engine.physics_ticks_per_second / 1000.0
@@ -541,7 +555,6 @@ func _show_end_moment(ev: Dictionary) -> void:
 		_shake_moment = moment
 		_shake_ev = ev
 		_apply_shake()
-	_beeper.play(moment)
 
 
 ## 멈칫의 한 tick의 떨림(결정 935): 맞은 쪽 그림만 좌우로 떨고 남은 tick과 함께 0으로 준다.
