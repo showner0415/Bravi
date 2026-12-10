@@ -22,6 +22,7 @@ opponent_posture_max = 7
 opponent_recover_posture = 3
 opponent_wears_hat = true
 stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_hat")])
 base_reward = 50

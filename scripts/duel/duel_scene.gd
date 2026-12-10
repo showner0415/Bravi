@@ -177,7 +177,7 @@ func start_duel() -> void:
 	_result_panel.hide_result()
 	_apply_stage()
 	_update_views(0.0)
-	_sounds.begin(_stage_place())
+	_sounds.begin(_stage_place(), SoundKeys.duel_music_of(commission))
 
 
 ## 환경음 자리(결정 6045): _apply_stage와 같은 무대의 파일 이름(6132 — 무대의 ambience 칸). 무대가 없으면 없음.

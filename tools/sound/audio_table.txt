@@ -84,6 +84,9 @@ assets/audio/music/mus_title.ogg	loop	M1\M1-E.mp3	M1-E	-23						in
 assets/audio/music/mus_counter.ogg	loop	M1\M1-E.mp3	M1-E	-23						in
 assets/audio/music/mus_duel.ogg	loop	M3\M3-C.mp3	M3-C	-23						in
 assets/audio/music/mus_closing.ogg	loop	M5\M5-C.mp3	M5-C	-23						in
+assets/audio/music/mus_duel_frame.ogg	loop	M1\M1-D.mp3	M1-D	-23						in
+assets/audio/music/mus_duel_grave.ogg	loop	M3\M3-B.mp3	M3-B	-23						in
+assets/audio/music/mus_duel_sly.ogg	loop	M3\M3-D.mp3	M3-D	-23						in
 assets/audio/music/sting_settle_full.ogg	sting	M4\M4-A-full.mp3	M4-A	-20						in
 assets/audio/music/sting_settle_part.ogg	sting	M4\M4-A-part.mp3	M4-A	-20						in
 assets/audio/music/sting_settle_none.ogg	sting	M4\M4-A-none.mp3	M4-A	-20						in
