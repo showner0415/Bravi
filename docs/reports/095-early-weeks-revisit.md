@@ -26,7 +26,7 @@
 - 작업 0: 0b 결정 2700대 0건 · 0d 공용에서 다섯 파일 · 노트 변경 0 · 0e `tests/`에 옛 문구 0건. W2: `data/`의 "은혜"는 `dyers_2`의 제 한마디뿐(되받음 아님).
 - 판정 2704(093-3): `boar_drive`의 날은 그대로 12~14일차 — 087 `relic_2`(67일차 · 4단)가 풀었고, 날을 늦추면 골든 · `boar_drive_tests`가 흔들린다. 닫음. 판정 2705: 8~14일차 바르톨로 7일 연속은 그대로, 손맛 판에서 묻는다(BACKLOG 080c-7). 2706: 093-1 닫음.
 - **확인 못 한 것**: 게임 창(playtester 안 돌림) · 손맛. 고른 UI 장 셋은 모두 바탕과 같았고, 바꾼 한마디 · 사연이 찍히는 장은 고름에 없었다 — 화면에서 넘치는지는 길이 테스트(T117 · T601 · `client_line_tests`)로만 보았다(BACKLOG 095-1).
-- `-Full`: FULL_TBD.
+- `-Full`: `check.ps1 -Turn story-095 -Full -Budget 450` → `CHECK: OK`(트리 437588d, C3 `8637012` — 빠른 층 A~D · 통계 층 ALL PASS, smoke · counter 23 · storygold 42 · 100(바탕과 같음) · opponent 57 · pattern 125 · UI 156장 OK, `fail: -`, 조각 여덟).
 
 ## 3. 설계 문서와 다르게 구현한 부분과 이유
 
