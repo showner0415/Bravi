@@ -1,6 +1,6 @@
 class_name DialoguePages
 extends RefCounted
-## 카운터 사연의 쪽 나눔과 넘기는 길의 순수한 셈(계획 U01 결정 6001 · 6005 · 6008). 상태가 없다.
+## 카운터 사연의 쪽 나눔과 넘기는 길의 순수한 셈(계획 U01 결정 6001 · 6005 · 6008 · U01c 7001). 상태가 없다.
 
 ## 문단이 이보다 길면 문장 경계에서 한 번 더 나눈다. 평균 넘김 1.0~2.0에 맞춘 값(결정 6012, T601이 잰다).
 const SOFT_MAX := 110
@@ -12,7 +12,7 @@ const MAX_PAGES := 4
 const PAGE_GUARD_MSEC := 200
 ## 줄 수 어림의 한 줄 글자 수(너비 786 · 글자 20, 결정 6019). T609가 모든 사연으로 잰다.
 const CHARS_PER_LINE := 38
-## 마지막 앞 쪽의 어림이 이 줄 이하면 작은 풍선으로 듣는다(결정 6015).
+## 앞 쪽들 각각의 어림이 이 줄 이하면 작은 풍선으로 듣는다(결정 6015 · 7005).
 const SMALL_BUBBLE_LINES := 5
 ## 공용 맞장구(결정 6005). 앞 쪽의 내용을 짐작하지 않는 말만 둔다.
 const REPLIES: Array[String] = [
@@ -66,12 +66,20 @@ static func page_ends(text: String) -> PackedInt32Array:
 	return ends
 
 
-## count쪽까지 보이는 글. 마지막 쪽이면 text 그대로다(다 펼친 꼴 = 지금 꼴, 결정 6002).
-static func revealed(text: String, ends: PackedInt32Array, count: int) -> String:
-	var shown := maxi(count, 1)
-	if shown >= ends.size():
+## page쪽(1부터)의 글만. 쪽이 하나면 text 그대로다(쪽마다 앞 글을 지운다, 결정 7001).
+static func page_text(text: String, ends: PackedInt32Array, page: int) -> String:
+	if ends.size() <= 1:
 		return text
-	return text.substr(0, ends[shown - 1]).strip_edges(false, true)
+	var shown := clampi(page, 1, ends.size())
+	var begin := 0 if shown == 1 else ends[shown - 2]
+	return _trim_gaps(text.substr(begin, ends[shown - 1] - begin))
+
+
+static func _trim_gaps(s: String) -> String:
+	var out := s.strip_edges()
+	while out.begins_with("　") or out.ends_with("　"):
+		out = out.trim_prefix("　").trim_suffix("　").strip_edges()
+	return out
 
 
 ## 글꼴 없이 셈하는 줄 수 어림(문단마다 올림, 빈 문단도 한 줄 — 결정 6019).
@@ -82,11 +90,14 @@ static func estimated_lines(text: String) -> int:
 	return total
 
 
-## 쪽이 둘 이상이고 마지막 앞 쪽이 작은 풍선에 들면 true(결정 6015).
+## 쪽이 둘 이상이고 앞 쪽들 각각이 작은 풍선에 들면 true(결정 6015 · 7005).
 static func fits_small_bubble(text: String, ends: PackedInt32Array) -> bool:
 	if ends.size() < 2:
 		return false
-	return estimated_lines(revealed(text, ends, ends.size() - 1)) <= SMALL_BUBBLE_LINES
+	for p in range(1, ends.size()):
+		if estimated_lines(page_text(text, ends, p)) > SMALL_BUBBLE_LINES:
+			return false
+	return true
 
 
 static func reply_text(base: int, page: int) -> String:

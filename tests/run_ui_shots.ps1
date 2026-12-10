@@ -16,7 +16,7 @@
 # Plan 082 C3 added one practice-screen shot: select-ferruccio (150 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 084 C4 added one practice-screen shot: select-marzia (151 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 086 C4 added one practice-screen shot: select-ugo (152 shots in all; not a story shot, so no storyfit/wearhit line).
-# Plan U01 C2 added four shots: counter-pages-first, -mid, -longest, settings-reading (156 shots in all; the counter-pages-* are judged by counterfit like every counter-* shot, but as the paged bubble: 830 x 200..440, text bottom <= 70 + height - 16 - U01b 6020).
+# Plan U01 C2 added four shots: counter-pages-first, -mid, -longest, settings-reading (156 shots in all; the counter-pages-* are judged by counterfit like every counter-* shot, but as the paged bubble: 830 x 200..440, text bottom <= 70 + height - 16 - U01b 6020). U01c added counter-pages-end (157).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -86,7 +86,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 156
+$count = 157
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }

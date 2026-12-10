@@ -75,6 +75,8 @@ const PAGE_ALL_RECT := Rect2(790, 444, 150, 44)
 const PAGE_MARK_POS := Vector2(432, 456)
 const PAGE_MARK := "%d/%d"
 const PAGE_ALL_TEXT := "다 듣는다"
+const PAGE_REPLAY_RECT := Rect2(1068, 86, 150, 28)
+const PAGE_REPLAY_TEXT := "처음부터 다시"
 
 ## 하루 플레이의 상태. 비어 있으면 /root/GameSession의 것을 본다.
 var day: DayState
@@ -101,6 +103,10 @@ var _dialogue_text := ""
 var _page_ends := PackedInt32Array()
 ## 쪽을 듣는 동안 숨긴 노드(펼칠 때 그것만 되살린다, 결정 6003).
 var _held_back: Array[CanvasItem] = []
+## 쪽 동안 숨길 후보(한 번 모음 — 다시 듣기가 같은 것을 다시 숨긴다, 결정 7003).
+var _page_hold: Array[CanvasItem] = []
+var _page_replay: Button
+var _flowed_once := false
 var _page_next: Button
 var _page_all: Button
 var _page_mark: Label
@@ -413,10 +419,24 @@ func _settings_all_at_once() -> bool:
 
 func _start_pages(bubble: VBoxContainer, bubble_from: int, self_from: int, self_to: int) -> void:
 	for i in range(bubble_from, bubble.get_child_count()):
-		_hold_back(bubble.get_child(i))
+		if bubble.get_child(i) is CanvasItem:
+			_page_hold.append(bubble.get_child(i))
 	for i in range(self_from, self_to):
-		_hold_back(get_child(i))
+		if get_child(i) is CanvasItem:
+			_page_hold.append(get_child(i))
 	_bubble_panel = bubble.get_parent().get_parent() as Control
+	_bubble_panel.gui_input.connect(_on_bubble_input)
+	var settings := get_node_or_null(^"/root/Settings")
+	if settings != null and settings.has_signal("changed"):
+		settings.connect("changed", _on_settings_changed)
+	_open_pages()
+
+
+## 첫 쪽 듣기. 처음 듣기와 다시 듣기가 같은 길이다(7003).
+func _open_pages() -> void:
+	for item in _page_hold:
+		if is_instance_valid(item):
+			_hold_back(item)
 	var height := _paged_bubble_height()
 	var lift := Vector2(0.0, height - BUBBLE_RECT.size.y)
 	_page_next = Ui.add_button(self, "", 20, "PageNext")
@@ -432,10 +452,6 @@ func _start_pages(bubble: VBoxContainer, bubble_from: int, self_from: int, self_
 	_page_mark = Ui.add_label(self, "", 16, Ui.DIM)
 	_page_mark.name = "PageMark"
 	_page_mark.position = PAGE_MARK_POS + lift
-	_bubble_panel.gui_input.connect(_on_bubble_input)
-	var settings := get_node_or_null(^"/root/Settings")
-	if settings != null and settings.has_signal("changed"):
-		settings.connect("changed", _on_settings_changed)
 	shown_pages = 1
 	# 글을 먼저 넣는다 — 줄바꿈 전의 라벨 폭(한 줄 전체)에 판이 넓어지지 않게.
 	_show_page()
@@ -468,55 +484,104 @@ func _hold_back(node: Node) -> void:
 
 
 func _show_page() -> void:
-	var from := _shown_length(shown_pages - 1)
 	_drop_flow()
-	_dialogue.text = DialoguePages.revealed(_dialogue_text, _page_ends, shown_pages)
-	_flow_dialogue(from)
+	_dialogue.text = DialoguePages.page_text(_dialogue_text, _page_ends, shown_pages)
+	_flow_dialogue(0)
 	_page_mark.text = PAGE_MARK % [shown_pages, _page_ends.size()]
 	_page_next.text = DialoguePages.reply_text(day.day_number + day.index * 3, shown_pages)
 
 
-## 보호 없이 한 쪽 넘긴다(테스트가 부른다). 마지막 쪽이 되면 다 펼친다.
+## 보호 없이 한 쪽 넘긴다(테스트가 부른다). 마지막 쪽이 되면 끝 꼴로 선다.
 func next_page() -> void:
 	if not is_paging():
 		return
 	shown_pages += 1
 	if shown_pages >= _page_ends.size():
-		reveal_all(_shown_length(shown_pages - 1))
+		_finish_pages()
 	else:
 		_show_page()
 
 
-## 남은 쪽을 한 번에 편다. 쪽으로 듣는 중이 아니면 아무것도 안 한다. 끝까지 들은 사연으로 적는다(결정 6014).
-func reveal_all(flow_from := -1) -> void:
-	if not is_paging():
+## 끝 꼴 = 마지막 쪽만 + 처음부터 다시(7002). 끝까지 들은 사연으로 적는다(결정 6014).
+func _finish_pages() -> void:
+	shown_pages = _page_ends.size()
+	_drop_flow()
+	_dialogue.text = DialoguePages.page_text(_dialogue_text, _page_ends, shown_pages)
+	_flow_dialogue(0)
+	_restore_held()
+	_set_bubble_height(BUBBLE_RECT.size.y)
+	_free_page_nodes()
+	day.mark_dialogue_heard(_dialogue_text)
+	_hold_presses()
+	_add_page_replay()
+
+
+## 처음 듣기와 같은 길로 첫 쪽부터 다시 넘긴다(7003). 말풍선 클릭 · Space는 겸하지 않는다.
+func replay_pages() -> void:
+	if is_paging() or _page_replay == null:
+		return
+	_free_page_replay()
+	_open_pages()
+
+
+## 남은 쪽을 원문 전체로 한 번에 편다(7004). 쪽으로 듣는 중도 끝 꼴도 아니면 아무것도 안 한다. 끝까지 들은 사연으로 적는다(결정 6014).
+func reveal_all() -> void:
+	if not is_paging() and _page_replay == null:
 		return
 	shown_pages = _page_ends.size()
 	_drop_flow()
 	_dialogue.text = _dialogue_text
 	# 한 번에 펼치면 흐르지 않는다(끝 자리에서 붙여 곧 끝난다 — 노드의 꼴은 한 번에 보이는 길과 같게)
-	_flow_dialogue(flow_from if flow_from >= 0 else _dialogue_text.length())
-	for item in _held_back:
-		if is_instance_valid(item):
-			item.visible = true
-	_held_back.clear()
+	_flow_dialogue(_dialogue_text.length())
+	_restore_held()
 	if _bubble_panel != null:
 		_set_bubble_height(BUBBLE_RECT.size.y)
-	for node: Node in [_page_next, _page_all, _page_mark]:
-		remove_child(node)
-		node.queue_free()
-	_page_next = null
-	_page_all = null
-	_page_mark = null
+	_free_page_nodes()
+	_free_page_replay()
 	day.mark_dialogue_heard(_dialogue_text)
 	_hold_presses()
 
 
-## 쪽마다 새로 보이는 글만 흐른다(앞 쪽은 처음부터 보인다). 돌려보낸 말 뒤 · 첫머리 판의 붙듦은 첫 글에만(6075).
+func _restore_held() -> void:
+	for item in _held_back:
+		if is_instance_valid(item):
+			item.visible = true
+	_held_back.clear()
+
+
+## remove_child 뒤 queue_free — 같은 프레임의 find_child가 옛 노드를 집지 않게.
+func _free_page_nodes() -> void:
+	for node: Node in [_page_next, _page_all, _page_mark]:
+		if node != null:
+			remove_child(node)
+			node.queue_free()
+	_page_next = null
+	_page_all = null
+	_page_mark = null
+
+
+func _add_page_replay() -> void:
+	_page_replay = Ui.add_button(self, PAGE_REPLAY_TEXT, 16, "PageReplay")
+	_page_replay.position = PAGE_REPLAY_RECT.position
+	_page_replay.size = PAGE_REPLAY_RECT.size
+	_page_replay.focus_mode = Control.FOCUS_NONE
+	_page_replay.pressed.connect(replay_pages)
+
+
+func _free_page_replay() -> void:
+	if _page_replay == null:
+		return
+	remove_child(_page_replay)
+	_page_replay.queue_free()
+	_page_replay = null
+
+
+## 쪽마다 그 쪽의 글을 처음부터 흐른다. 돌려보낸 말 뒤 · 첫머리 판의 붙듦은 이 카운터의 첫 흐름에만(6075 · 7006).
 func _flow_dialogue(from: int) -> void:
-	var first := from <= 0
+	var first := from <= 0 and not _flowed_once
 	_dialogue_flow = TextFlow.attach(_dialogue, _dialogue_speaker, _flow_scope(), from,
 		_flow_after if first else null, _flow_held and first)
+	_flowed_once = true
 	_dialogue_flow.flow_finished.connect(_on_flow_finished)
 
 
@@ -534,11 +599,6 @@ func _on_flow_finished(_speaker: StringName, skipped: bool) -> void:
 	if skipped:
 		_flow_skip_frame = Engine.get_process_frames()
 
-
-func _shown_length(pages: int) -> int:
-	if pages <= 0:
-		return 0
-	return DialoguePages.revealed(_dialogue_text, _page_ends, pages).length()
 
 ## 앞 넘김에서 PAGE_GUARD_MSEC 안의 두 번째는 무시한다(빠른 두 번 누름 = 한 쪽, 결정 6004).
 func _on_page_press() -> void:
@@ -559,9 +619,9 @@ func _on_bubble_input(event: InputEvent) -> void:
 		_on_page_press()
 
 
-## 듣는 중에 설정에서 한 번에 보기로 바꾸면 펼친다(결정 6010). 거짓으로 바꾼 것은 다음 손님부터다.
+## 듣는 중에 설정에서 한 번에 보기로 바꾸면 펼친다(결정 6010). 끝 꼴에서도(7004). 거짓으로 바꾼 것은 다음 손님부터다.
 func _on_settings_changed(section: StringName, key: StringName) -> void:
-	if is_paging() and section == &"reading" and key == &"dialogue_all_at_once" and _settings_all_at_once():
+	if (is_paging() or _page_replay != null) and section == &"reading" and key == &"dialogue_all_at_once" and _settings_all_at_once():
 		reveal_all()
 
 

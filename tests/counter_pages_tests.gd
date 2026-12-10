@@ -39,6 +39,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T607", "name": "설정 화면의 읽기 탭", "fn": t607_reading_tab},
 		{"id": "T608", "name": "말풍선 크기 고르기(순수): 줄 수 어림 · 작은 풍선에 드는가", "fn": t608_bubble_choice},
 		{"id": "T609", "name": "말풍선 크기와 자리: 고정 · 펼침 · 데이터 훑기 · 재기", "fn": t609_bubble_size},
+		{"id": "T610", "name": "쪽 글과 다시 듣기: 쪽 글 · 끝 꼴 · 처음부터 다시 · 설정 · 첫 흐름", "fn": t610_page_replay},
 	]
 
 
@@ -110,7 +111,7 @@ func _expected_cut(text: String) -> int:
 	return best
 
 
-## 모든 글에서 지킬 것: 1~MAX_PAGES쪽 · 끝 자리가 늘어나기만 함 · 마지막 끝 = 길이 · 쪽마다 비지 않음 · 다 펼치면 원문. 쪽 수를 돌려준다.
+## 모든 글에서 지킬 것: 1~MAX_PAGES쪽 · 끝 자리가 늘어나기만 함 · 마지막 끝 = 길이 · 쪽마다 비지 않음 · 쪽 글을 이으면 원문을 빠짐없이 덮음. 쪽 수를 돌려준다.
 func _check_text(errs: Array[String], label: String, text: String) -> int:
 	var ends := DialoguePages.page_ends(text)
 	if ends.is_empty() or ends.size() > DialoguePages.MAX_PAGES:
@@ -120,15 +121,25 @@ func _check_text(errs: Array[String], label: String, text: String) -> int:
 	if text.strip_edges() == "":
 		return ends.size()
 	var prev := 0
+	var cursor := 0
+	var joined := ""
 	for i in ends.size():
 		_expect(errs, ends[i] > prev, "%s: %d쪽의 끝 %d이 앞 쪽 %d 이하" % [label, i + 1, ends[i], prev])
 		prev = ends[i]
-		var shown := DialoguePages.revealed(text, ends, i + 1)
-		_expect(errs, shown.strip_edges() != "", "%s: %d쪽까지 보인 글이 빔" % [label, i + 1])
-		_expect(errs, text.begins_with(shown), "%s: %d쪽까지 보인 글이 원문의 앞부분이 아님" % [label, i + 1])
-	_expect(errs, DialoguePages.revealed(text, ends, ends.size()) == text, "%s: 다 펼친 글이 원문 그대로가 아님" % label)
-	_expect(errs, DialoguePages.revealed(text, ends, ends.size() + 3) == text, "%s: 쪽 수를 넘긴 count가 원문이 아님" % label)
+		var page := DialoguePages.page_text(text, ends, i + 1)
+		_expect(errs, page.strip_edges() != "", "%s: %d쪽의 글이 빔" % [label, i + 1])
+		var at := text.find(page, cursor)
+		_expect(errs, at >= cursor, "%s: %d쪽의 글이 앞 쪽 뒤의 원문에 없음" % [label, i + 1])
+		if at >= cursor:
+			cursor = at + page.length()
+		joined += page
+	_expect(errs, _squash(text) == _squash(joined), "%s: 쪽 글을 이은 것이 원문을 빠짐없이 덮지 않음" % label)
 	return ends.size()
+
+
+## 빈칸 · 전각 빈칸 · 줄바꿈 · 탭을 지운 글.
+func _squash(s: String) -> String:
+	return s.replace(" ", "").replace("　", "").replace("\n", "").replace("\t", "").replace("\r", "")
 
 
 ## 사연 글 전부: 의뢰 트리 · 시험 의뢰 · 이야기 손님 · 장의 열쇠에 갈래 · 다시 청함 문단을 붙인 글.
@@ -512,11 +523,37 @@ func t604_reading_setting() -> String:
 
 # ================================================================ T605~T607 도우미
 
+## 프레임이 안 도는 테스트에서는 자동 줄바꿈 라벨의 최소 높이가 폭 0일 때의 값으로 남는다 — 폭이 정해진 뒤 다시 재게 한다.
 func _layout_now(node: Node) -> void:
+	_sort_now(node)
+	_rewrap_labels(node)
+	_resettle_bubble(node)
+	_sort_now(node)
+
+
+## 게임에서는 _set_bubble_height의 set_deferred가 하는 일 — 낡은 최소 높이에 밀린 판을 제 크기로 되돌린다.
+func _resettle_bubble(node: Node) -> void:
+	var dialogue := node.find_child("Dialogue", true, false) as Control
+	if dialogue == null:
+		return
+	var panel := dialogue.get_parent().get_parent().get_parent() as Control
+	if panel != null and panel.custom_minimum_size.y > 0.0:
+		panel.size = panel.custom_minimum_size
+
+
+func _sort_now(node: Node) -> void:
 	if node is Container:
 		node.notification(Container.NOTIFICATION_SORT_CHILDREN)
 	for child in node.get_children():
-		_layout_now(child)
+		_sort_now(child)
+
+
+func _rewrap_labels(node: Node) -> void:
+	var label := node as Label
+	if label != null and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		label.update_minimum_size()
+	for child in node.get_children():
+		_rewrap_labels(child)
 
 
 ## 쪽이 셋이 되는 사연: 128자 문단(둘로 갈림) + 짧은 문단.
@@ -646,7 +683,7 @@ func t605_counter_flow() -> String:
 	# ② PAGED: 첫 쪽
 	var screen := _fresh_paged(day)
 	_expect(errs, bool(screen.call("is_paging")) and int(screen.call("page_count")) == 3 and int(screen.get("shown_pages")) == 1, "[②] 쪽 상태가 1/3이 아님")
-	_expect(errs, _label_text(screen, "Dialogue") == DialoguePages.revealed(text, ends, 1), "[②] 첫 쪽 글이 revealed(1)이 아님")
+	_expect(errs, _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 1), "[②] 첫 쪽 글이 page_text(1)이 아님")
 	for hidden in ["Proceed", "Decline", "PayLine"]:
 		_expect(errs, not _shown(screen, hidden), "[②] 쪽을 듣는 중인데 %s가 보임" % hidden)
 	var condition_text := "\n".join(main.describe())
@@ -668,7 +705,7 @@ func t605_counter_flow() -> String:
 	# ③ 한 쪽 넘김: 듣다 만 사연은 표시를 남기지 않는다
 	var first_reply := next_button.text
 	screen.call("next_page")
-	_expect(errs, _label_text(screen, "PageMark") == "2/3" and _label_text(screen, "Dialogue") == DialoguePages.revealed(text, ends, 2), "[③] 2쪽의 표시 · 글이 다름")
+	_expect(errs, _label_text(screen, "PageMark") == "2/3" and _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 2), "[③] 2쪽의 표시 · 글이 다름")
 	_expect(errs, next_button.text != first_reply and DialoguePages.REPLIES.has(next_button.text), "[③] 맞장구가 바뀌지 않음")
 	_expect(errs, not day.dialogue_heard(text), "[③] 듣다 만 사연이 들은 글로 남음")
 	_drop(screen)
@@ -676,11 +713,16 @@ func t605_counter_flow() -> String:
 	_expect(errs, _label_text(screen, "PageMark") == "1/3", "[③] 같은 하루로 다시 지으니 1/3부터가 아님")
 	screen.call("next_page")
 
-	# ④ 마지막 쪽: 원문 · 쪽 노드 없음 · 한 번에 보인 꼴과 같음 · 들음
+	# ④ 마지막 쪽(끝 꼴): 그 쪽의 글만 · 쪽 노드 없음 · 처음부터 다시 · 주문서 · 들음
 	screen.call("next_page")
-	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == text, "[④] 마지막 쪽에서 원문이 아니거나 쪽 상태가 남음")
-	_expect(errs, not _has_page_nodes(screen), "[④] 다 펼친 뒤에도 쪽 노드가 있음")
-	_expect(errs, _dump(screen) == follow_dump, "[④] 다 펼친 자손이 한 번에 보인 꼴과 다름")
+	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 3), "[④] 마지막 쪽에서 그 쪽의 글이 아니거나 쪽 상태가 남음")
+	_expect(errs, not _has_page_nodes(screen), "[④] 끝 꼴에도 쪽 노드가 있음")
+	_expect(errs, _shown(screen, "PageReplay") and _shown(screen, "Proceed") and _shown(screen, "Decline") and _shown(screen, "PayLine"), "[④] 끝 꼴에 처음부터 다시 · 맡는다 · 돌려보낸다 · 보수 줄이 안 보임")
+	var end_condition_shown := false
+	for label in screen.find_children("*", "Label", true, false):
+		if (label as Label).text == condition_text and (label as Label).is_visible_in_tree():
+			end_condition_shown = true
+	_expect(errs, end_condition_shown, "[④] 끝 꼴에 조건 글이 안 보임")
 	_expect(errs, day.dialogue_heard(text) and int(screen.get("shown_pages")) == 3, "[④] 들음 · shown_pages가 아님")
 	_drop(screen)
 
@@ -695,6 +737,7 @@ func t605_counter_flow() -> String:
 	# ⑥ 들은 사연: 같은 하루 · 다른 객체의 같은 글은 펼침, 글이 다르면 쪽
 	screen = _spawn_counter(day, DialoguePages.Mode.PAGED)
 	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == text, "[⑥] 들은 사연이 쪽으로 섬")
+	_expect(errs, screen.find_child("PageReplay", true, false) == null, "[⑥] 들은 사연에 처음부터 다시가 섬")
 	_drop(screen)
 	var twin := _memory_commission("쌍둥이", text)
 	var twin_day := _counter_day([twin, other])
@@ -813,6 +856,41 @@ func t606_counter_layout() -> String:
 			if code > 32 and not button_font.has_char(code):
 				missing[String.chr(code)] = true
 	_expect(errs, missing.is_empty(), "[글] 글꼴에 없는 글자: %s" % " ".join(PackedStringArray(missing.keys())))
+	# 끝 꼴: 처음부터 다시의 자리 · 글 · 머리 글과의 폭
+	screen.call("next_page")
+	_layout_now(screen)
+	_layout_now(screen)
+	var replay := screen.find_child("PageReplay", true, false) as Button
+	if replay == null:
+		errs.append("[끝 꼴] PageReplay가 없음")
+		_drop(screen)
+		return _result(errs)
+	var replay_rect := replay.get_global_rect()
+	var end_inner := (dialogue.get_parent().get_parent().get_parent() as Control).get_global_rect().grow_individual(-22, -16, -22, -16)
+	_expect(errs, end_inner.encloses(replay_rect), "[끝 꼴] PageReplay %s가 말풍선 안쪽 %s 밖" % [str(replay_rect), str(end_inner)])
+	_expect(errs, not replay_rect.intersects(dialogue.get_global_rect()), "[끝 꼴] PageReplay가 Dialogue와 겹침")
+	for other_name in ["Proceed", "Decline", "Haggle", "SwitchSide"]:
+		var other_node := screen.find_child(other_name, true, false) as Control
+		if other_node != null and other_node.is_visible_in_tree():
+			_expect(errs, not replay_rect.intersects(other_node.get_global_rect()), "[끝 꼴] PageReplay가 %s와 겹침" % other_name)
+	var replay_font := replay.get_theme_font("font")
+	_expect(errs, replay_font.get_string_size(replay.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x <= replay_rect.size.x - 24.0, "[끝 꼴] '%s'가 버튼 폭 − 24를 넘음" % replay.text)
+	for i in replay.text.length():
+		var code := replay.text.unicode_at(i)
+		_expect(errs, code <= 32 or replay_font.has_char(code), "[끝 꼴] 글꼴에 없는 글자: %s" % String.chr(code))
+	var longest_name := ""
+	for path in _tres_under("res://data/commissions"):
+		var c := load(path) as Commission
+		if c != null and c.client_name.length() > longest_name.length():
+			longest_name = c.client_name
+	var tale_tag_longest: String = Counter.TALE_TAG_PUT_OFF
+	for tag: String in [Counter.TALE_TAG_RETURNED, Counter.TALE_TAG_PUT_OFF, Counter.TALE_TAG_LAST_DAY]:
+		if tag.length() > tale_tag_longest.length():
+			tale_tag_longest = tag
+	var head_a := longest_name + StoryText.CHAPTER_TAG_FMT % "3막 10장" + StoryText.RETRY_TAG
+	var head_b := longest_name + tale_tag_longest
+	var head_w := maxf(replay_font.get_string_size(head_a, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x, replay_font.get_string_size(head_b, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x)
+	_expect(errs, head_w + 432.0 + 12.0 <= replay_rect.position.x, "[끝 꼴] 가장 긴 머리 글(%s)의 끝 %.0f가 PageReplay 왼쪽 %.0f에 닿음" % [longest_name, head_w + 432.0, replay_rect.position.x])
 	_drop(screen)
 	return _result(errs)
 
@@ -837,8 +915,17 @@ func t608_bubble_choice() -> String:
 	var long_text := _long_bubble_text()
 	var long_ends := DialoguePages.page_ends(long_text)
 	_expect(errs, long_ends.size() == DialoguePages.MAX_PAGES, "[고르기] 긴 글이 쪽 %d(기대 %d)" % [long_ends.size(), DialoguePages.MAX_PAGES])
-	_expect(errs, not DialoguePages.fits_small_bubble(long_text, long_ends), "[고르기] 긴 글이 작은 풍선에 듦")
+	_expect(errs, DialoguePages.fits_small_bubble(long_text, long_ends), "[고르기] 앞 쪽들이 다섯 줄 안인 글이 작은 풍선에 들지 않음")
+	var tall_text := _tall_page_text()
+	var tall_ends := DialoguePages.page_ends(tall_text)
+	_expect(errs, tall_ends.size() == 2, "[고르기] 긴 쪽 글이 쪽 %d(기대 2)" % tall_ends.size())
+	_expect(errs, not DialoguePages.fits_small_bubble(tall_text, tall_ends), "[고르기] 여섯 줄 어림의 쪽이 있는 글이 작은 풍선에 듦")
 	return _result(errs)
+
+
+## 문장 부호가 없어 잘리지 않는 200자 한 문단(어림 6줄) + 짧은 끝 문단 = 쪽 둘.
+func _tall_page_text() -> String:
+	return "가".repeat(200) + "\n" + "짧은 끝 문단이오."
 
 
 func _bubble_rect(screen: Control) -> Rect2:
@@ -894,6 +981,7 @@ func t609_bubble_size() -> String:
 	var open_panel := dialogue.get_parent().get_parent().get_parent() as Control
 	_expect(errs, open_panel.custom_minimum_size.is_equal_approx(big_box.size), "[③] 펼친 판의 최소 크기 %s" % str(open_panel.custom_minimum_size))
 	_expect(errs, dialogue.get_global_rect().position.is_equal_approx(middle_pos), "[③] 펼칠 때 글이 움직임")
+	_expect(errs, dialogue.text == DialoguePages.page_text(_three_page_text(), DialoguePages.page_ends(_three_page_text()), 3), "[③] 끝 꼴의 글이 마지막 쪽의 글이 아님")
 	var plain := _spawn_counter(_counter_day([three_c]), DialoguePages.Mode.ALL_AT_ONCE)
 	_layout_now(plain)
 	_layout_now(plain)
@@ -928,21 +1016,22 @@ func t609_bubble_size() -> String:
 		if ends.size() < 2:
 			continue
 		paged_total += 1
-		var shown := DialoguePages.revealed(text, ends, ends.size() - 1)
-		label.text = shown
-		var need := maxf(label.get_minimum_size().y, font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, 786.0, 20).y)
 		var height := big_box.size.y
 		if DialoguePages.fits_small_bubble(text, ends):
 			height = Counter.SMALL_BUBBLE_HEIGHT
 			small_count += 1
 		else:
 			big_count += 1
-		var room := (70.0 + height - 72.0) - (top + need + 8.0)
-		narrow = minf(narrow, room)
-		if room < 0.0:
-			failed += 1
-			if failed <= 5:
-				errs.append("[④] %s의 마지막 앞 쪽(%s…)이 %.0f 넘침" % [text.substr(0, 20).replace("\n", " "), "%d줄 어림" % DialoguePages.estimated_lines(shown), -room])
+		for page in range(1, ends.size()):
+			var shown := DialoguePages.page_text(text, ends, page)
+			label.text = shown
+			var need := maxf(label.get_minimum_size().y, font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, 786.0, 20).y)
+			var room := (70.0 + height - 72.0) - (top + need + 8.0)
+			narrow = minf(narrow, room)
+			if room < 0.0:
+				failed += 1
+				if failed <= 5:
+					errs.append("[④] %s의 %d쪽(%s…)이 %.0f 넘침" % [text.substr(0, 20).replace("\n", " "), page, "%d줄 어림" % DialoguePages.estimated_lines(shown), -room])
 	if failed > 5:
 		errs.append("[④] 넘친 글이 모두 %d" % failed)
 	label.text = "가\n가\n가\n가\n가"
@@ -957,14 +1046,137 @@ func t609_bubble_size() -> String:
 	# ⑦ 찍기의 첫 의뢰
 	var shot_c := _pick_commission(3)
 	_expect(errs, shot_c != null and DialoguePages.fits_small_bubble(shot_c.dialogue, DialoguePages.page_ends(shot_c.dialogue)), "[⑦] counter-pages-first의 의뢰가 작은 풍선이 아님")
-	# ⑧ 긴 글은 U01 꼴 그대로
-	var long_screen := _fresh_paged(_counter_day([_memory_commission("긴 손님", _long_bubble_text())]))
+	# ⑧ 긴 쪽이 있는 글은 U01 꼴 그대로
+	var long_screen := _fresh_paged(_counter_day([_memory_commission("긴 손님", _tall_page_text())]))
 	_layout_now(long_screen)
 	_layout_now(long_screen)
 	_expect(errs, _rect_same(_bubble_rect(long_screen), big_box), "[⑧] 긴 글의 판 %s" % str(_bubble_rect(long_screen)))
 	var long_next := long_screen.find_child("PageNext", true, false) as Control
 	_expect(errs, long_next != null and long_next.get_global_rect().position.is_equal_approx(Counter.PAGE_NEXT_RECT.position), "[⑧] 긴 글의 PageNext 자리가 U01 꼴이 아님")
 	_drop(long_screen)
+	return _result(errs)
+
+
+# ================================================================ T610 (계획 U01c)
+
+func t610_page_replay() -> String:
+	var errs: Array[String] = []
+	var text := _three_page_text()
+	var ends := DialoguePages.page_ends(text)
+	# ① 순수: 쪽 글
+	var one := PackedInt32Array([3])
+	_expect(errs, DialoguePages.page_text("가나다", one, 1) == "가나다" and DialoguePages.page_text("가나다", one, 0) == "가나다", "[①] 쪽 하나가 원문 그대로가 아님")
+	_expect(errs, DialoguePages.page_text(text, ends, 0) == DialoguePages.page_text(text, ends, 1), "[①] page 0이 1쪽이 아님")
+	_expect(errs, DialoguePages.page_text(text, ends, 9) == DialoguePages.page_text(text, ends, ends.size()), "[①] 쪽 수를 넘긴 page가 마지막 쪽이 아님")
+	var wide := _long_paragraph().replace(" ", "　")
+	var wide_ends := DialoguePages.page_ends(wide)
+	_expect(errs, wide_ends.size() == 2, "[①] 전각 빈칸 글이 쪽 %d(기대 2)" % wide_ends.size())
+	if wide_ends.size() == 2:
+		_expect(errs, not DialoguePages.page_text(wide, wide_ends, 2).begins_with("　") and not DialoguePages.page_text(wide, wide_ends, 1).ends_with("　"), "[①] 쪽 글이 전각 빈칸으로 시작하거나 끝남")
+	for i in ends.size():
+		var page := DialoguePages.page_text(text, ends, i + 1)
+		_expect(errs, not page.begins_with("\n") and not page.ends_with("\n"), "[①] %d쪽 글의 앞뒤에 줄바꿈이 있음" % (i + 1))
+
+	# ② 끝 꼴과 다시 듣기
+	var small_box := Rect2(410, 70, 830, Counter.SMALL_BUBBLE_HEIGHT)
+	var main := _memory_commission("쪽 손님", text)
+	var other := _memory_commission("다음 손님", "다음 손님의 사연이오. 짧은 글이오.", USURER_PATH)
+	var day := _counter_day([main, other])
+	var follow := _fresh_paged(day, DialoguePages.Mode.FOLLOW)
+	var follow_dump := _dump(follow)
+	_drop(follow)
+	var screen := _fresh_paged(day)
+	screen.call("next_page")
+	screen.call("next_page")
+	var replay := screen.find_child("PageReplay", true, false) as Button
+	_expect(errs, replay != null and replay.focus_mode == Control.FOCUS_NONE and replay.text == Counter.PAGE_REPLAY_TEXT, "[②] 끝 꼴의 PageReplay가 없거나 포커스를 받거나 글이 다름")
+	_expect(errs, _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 3), "[②] 끝 꼴의 글이 3쪽이 아님")
+	screen.call("replay_pages")
+	_layout_now(screen)
+	_layout_now(screen)
+	_expect(errs, bool(screen.call("is_paging")) and int(screen.get("shown_pages")) == 1, "[②] 다시 듣기가 1쪽으로 열리지 않음")
+	_expect(errs, _label_text(screen, "PageMark") == "1/3" and _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 1), "[②] 다시 듣기 1쪽의 표시 · 글이 다름")
+	for hidden in ["Proceed", "Decline", "PayLine"]:
+		_expect(errs, not _shown(screen, hidden), "[②] 다시 듣는 중인데 %s가 보임" % hidden)
+	_expect(errs, screen.find_child("PageReplay", true, false) == null, "[②] 다시 듣는 중에 PageReplay가 있음")
+	_expect(errs, _rect_same(_bubble_rect(screen), small_box), "[②] 다시 듣기의 판 %s" % str(_bubble_rect(screen)))
+	screen.call("next_page")
+	screen.call("next_page")
+	_layout_now(screen)
+	_layout_now(screen)
+	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 3), "[②] 다시 들은 끝 꼴의 글이 3쪽이 아님")
+	_expect(errs, _shown(screen, "PageReplay") and _shown(screen, "Proceed") and _shown(screen, "Decline"), "[②] 다시 들은 끝 꼴에 PageReplay · 주문서가 안 보임")
+	_expect(errs, _rect_same(_bubble_rect(screen), Counter.BUBBLE_RECT), "[②] 다시 들은 끝 꼴의 판 %s" % str(_bubble_rect(screen)))
+
+	# ③ 다시 듣는 중 reveal_all = 원문 전체
+	screen.call("replay_pages")
+	screen.call("reveal_all")
+	_expect(errs, _label_text(screen, "Dialogue") == text and screen.find_child("PageReplay", true, false) == null, "[③] 다시 듣는 중 reveal_all이 원문 · PageReplay 없음이 아님")
+	_expect(errs, _dump(screen) == follow_dump, "[③] 다시 듣다 펼친 자손이 한 번에 보인 꼴과 다름")
+	_drop(screen)
+
+	# ④ 엇길
+	screen = _fresh_paged(day)
+	var paging_dump := _dump(screen)
+	screen.call("replay_pages")
+	_expect(errs, _dump(screen) == paging_dump and bool(screen.call("is_paging")), "[④] 쪽 중의 replay_pages가 무언가를 바꿈")
+	_drop(screen)
+	var plain := _fresh_paged(day, DialoguePages.Mode.FOLLOW)
+	var plain_dump := _dump(plain)
+	plain.call("replay_pages")
+	_expect(errs, _dump(plain) == plain_dump and not bool(plain.call("is_paging")), "[④] 한 번에 보인 카운터의 replay_pages가 무언가를 바꿈")
+	_drop(plain)
+	screen = _fresh_paged(day)
+	screen.call("next_page")
+	screen.call("next_page")
+	_click(screen, MOUSE_BUTTON_LEFT)
+	screen.set("_last_page_msec", -100000)
+	_press_action(screen, &"ui_accept")
+	_expect(errs, not bool(screen.call("is_paging")) and _label_text(screen, "Dialogue") == DialoguePages.page_text(text, ends, 3), "[④] 끝 꼴의 풍선 클릭 · Space가 다시 듣기를 염")
+	_drop(screen)
+
+	# ⑤ 설정: 끝 꼴에서 한 번에 보기로 바꾸면 원문 전체
+	var autoload := _tree.root.get_node_or_null(^"Settings")
+	if autoload == null:
+		print("T610: 자동 로드 Settings가 없어 [⑤]를 건너뜀")
+	else:
+		autoload.set("dialogue_all_at_once", false)
+		screen = _fresh_paged(day)
+		screen.call("next_page")
+		screen.call("next_page")
+		_expect(errs, screen.find_child("PageReplay", true, false) != null, "[⑤] 끝 꼴이 안 섬")
+		_expect(errs, bool(autoload.call("set_dialogue_all_at_once", true)), "[⑤] 설정을 참으로 바꾸지 못함")
+		_expect(errs, _label_text(screen, "Dialogue") == text and screen.find_child("PageReplay", true, false) == null, "[⑤] 끝 꼴에서 설정을 바꿨는데 원문 전체가 아님")
+		autoload.set("dialogue_all_at_once", true)
+		_drop(screen)
+
+	# ⑥ 첫 흐름만 붙듦: 새 하루의 새 카운터, 둘째 쪽부터는 붙들리지 않는다
+	var fresh_day := _counter_day([_memory_commission("붙듦 손님", text + " 붙듦"), other])
+	# 러너의 글 속도는 즉시라 흐름이 시간표를 안 짠다 — 이 단언만 흐르는 속도로.
+	if autoload != null:
+		autoload.call("set_text_speed", &"normal")
+	screen = _fresh_paged(fresh_day)
+	screen.set("_flow_held", true)
+	var stand_in := TextFlow.new()
+	screen.set("_flow_after", stand_in)
+	screen.call("next_page")
+	var flow := screen.get("_dialogue_flow") as TextFlow
+	_expect(errs, flow != null and not flow.timeline().is_empty(), "[⑥] 둘째 쪽의 흐름이 없거나 타임라인이 빔")
+	if flow != null:
+		_expect(errs, not bool(flow.get("_held")) and flow.get("_after") == null, "[⑥] 둘째 쪽의 흐름이 첫머리 판 · 돌려보낸 말에 붙들림")
+	screen.call("next_page")
+	flow = screen.get("_dialogue_flow") as TextFlow
+	if flow != null:
+		_expect(errs, not bool(flow.get("_held")) and flow.get("_after") == null, "[⑥] 끝 꼴의 흐름이 붙들림")
+	screen.call("replay_pages")
+	flow = screen.get("_dialogue_flow") as TextFlow
+	if flow != null:
+		_expect(errs, not bool(flow.get("_held")) and flow.get("_after") == null, "[⑥] 다시 듣기 1쪽의 흐름이 붙들림")
+	_drop(screen)
+	stand_in.free()
+	if autoload != null:
+		autoload.call("detach_for_run")
+		TextFlow.forget()
 	return _result(errs)
 
 

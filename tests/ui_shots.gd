@@ -174,7 +174,7 @@ func _ready() -> void:
 		["select-ugo", _select_ugo],
 		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
-		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
+		["counter-pages-longest", _counter_pages_longest], ["counter-pages-end", _counter_pages_end], ["settings-reading", _settings_reading],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -894,7 +894,14 @@ func _counter_pages_longest() -> String:
 	_screen_paged(_paged_day(_pages_path(0)))
 	for _step in int(_node.call("page_count")) - 2:
 		_node.call("next_page")
-	return "카운터: 가장 긴 사연의 마지막 앞 쪽(글이 대답 버튼에 닿지 않는가)"
+	return "카운터: 가장 긴 사연의 마지막 앞 쪽(그 쪽만 — 글이 대답 버튼에 닿지 않는가)"
+
+
+func _counter_pages_end() -> String:
+	_screen_paged(_paged_day(_pages_path(3)))
+	_node.call("next_page")
+	_node.call("next_page")
+	return "카운터: 쪽이 셋인 사연을 끝까지 — 마지막 쪽만 · 처음부터 다시"
 
 
 ## 대련(계획 043): 카운터에 선 사범의 말풍선 · 조건 글 · "상대:" 줄이 안에 다 서는지.
