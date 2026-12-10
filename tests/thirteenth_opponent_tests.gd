@@ -23,11 +23,16 @@ const RULES_PATH := "res://data/duel_rules.tres"
 const STYLE_NAME := "문답"
 ## 고유 색(결정 2393): 오디빛.
 const SIG_COLOR := Color(0.42, 0.05, 0.3, 1.0)
-const FROM_DAYS: Array[int] = [49, 52, 55, 58]
+const FROM_DAYS: Array[int] = [49, 52, 55, 58, 59]
+## 결정 2608: 6단의 "열어 둔 물음" — 맞받을 길에 줄 수 있는 틈은 0.55 하나(맞받음 ≤ 0.55 · 빈틈은 0 또는 ≥ 0.55).
+const LATE_MEET_NAME := "열어 둔 물음"
+const LATE_MEET_GAP := 0.55
+const LATE_TIER_INDEX := 5
 ## 단마다의 공격 이름(결정 2394). 순서는 상관없다.
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
@@ -49,8 +54,8 @@ const MEET_AFTER := 0.3
 const OPEN_RECOVERY := 1.0
 const ROOT_WEIGHT := 2.0
 ## 단마다 맞받을 길 · 되물음의 수(결정 2393의 표).
-const WANT_MEETS: Array[int] = [1, 2, 2, 2, 2]
-const WANT_ASKS: Array[int] = [0, 0, 0, 2, 2]
+const WANT_MEETS: Array[int] = [1, 2, 2, 2, 2, 4]
+const WANT_ASKS: Array[int] = [0, 0, 0, 2, 2, 2]
 ## 코어의 t가 1/60초 단위라 T164와 같은 폭.
 const TIME_TOL := 0.04
 const DELTA := 1.0 / 60.0
@@ -127,16 +132,16 @@ func t434_thirteenth_opponent() -> String:
 	if Stage6.ART_PENDING.has("opponent_13.tres"):
 		errs.append("stage6_tests.gd ART_PENDING에 opponent_13.tres가 아직 있다(084b가 비웠다)")
 	# ④ 단 다섯 · 날.
-	if marz.tier_count() != 5 or marz.tiers.size() != FROM_DAYS.size():
-		errs.append("단 %d개 (기대 5)" % marz.tier_count())
+	if marz.tier_count() != 6 or marz.tiers.size() != FROM_DAYS.size():
+		errs.append("단 %d개 (기대 6)" % marz.tier_count())
 	else:
 		for i in FROM_DAYS.size():
 			if marz.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 날 %d (기대 %d)" % [i + 2, marz.tiers[i].from_day, FROM_DAYS[i]])
-	var day_tiers := [marz.tier_for_day(48), marz.tier_for_day(49), marz.tier_for_day(51), marz.tier_for_day(52), marz.tier_for_day(54), marz.tier_for_day(55), marz.tier_for_day(57), marz.tier_for_day(58), marz.tier_for_day(99)]
-	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4]:
-		errs.append("날이 단을 못 고른다 (48 · 49 · 51 · 52 · 54 · 55 · 57 · 58 · 99 → %s)" % str(day_tiers))
-	if marz.style_label(1) != "마르치아 · 문답" or marz.style_label(49) != "마르치아 · 문답 2단" or marz.style_label(99) != "마르치아 · 문답 5단":
+	var day_tiers := [marz.tier_for_day(48), marz.tier_for_day(49), marz.tier_for_day(51), marz.tier_for_day(52), marz.tier_for_day(54), marz.tier_for_day(55), marz.tier_for_day(57), marz.tier_for_day(58), marz.tier_for_day(59), marz.tier_for_day(99)]
+	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 5, 5]:
+		errs.append("날이 단을 못 고른다 (48 · 49 · 51 · 52 · 54 · 55 · 57 · 58 · 59 · 99 → %s)" % str(day_tiers))
+	if marz.style_label(1) != "마르치아 · 문답" or marz.style_label(49) != "마르치아 · 문답 2단" or marz.style_label(99) != "마르치아 · 문답 6단":
 		errs.append("style_label '%s' · '%s' · '%s'" % [marz.style_label(1), marz.style_label(49), marz.style_label(99)])
 	var lists := _s._tier_lists(marz)
 	if lists.size() != TIER_NAMES.size():
@@ -384,13 +389,17 @@ func _route_errors(route: AttackData, tier_index: int) -> Array[String]:
 	var ask_height := int(route.heights[0])
 	if absf(route.tell_time - ROOT_TELL) > 1e-4:
 		out.append("%s: 물음의 예비 %.2f (기대 %.2f)" % [where, route.tell_time, ROOT_TELL])
+	var late_named := route.attack_name == LATE_MEET_NAME
+	if late_named and tier_index != LATE_TIER_INDEX:
+		out.append("%s: '%s' 길이 6단 밖에 있다" % [where, LATE_MEET_NAME])
 	if route.meet_after > 0.0:
 		if absf(route.meet_after - MEET_AFTER) > 1e-4:
 			out.append("%s: meet_after %.2f (기대 %.2f)" % [where, route.meet_after, MEET_AFTER])
 		if ask_height != 1:
 			out.append("%s: 맞받을 길의 물음이 허리가 아니다" % where)
-		if absf(route.recovery_time) > 1e-4:
-			out.append("%s: 맞받을 길의 빈틈 %.2f (기대 0)" % [where, route.recovery_time])
+		var want_gap := LATE_MEET_GAP if late_named else 0.0
+		if absf(route.recovery_time - want_gap) > 1e-4:
+			out.append("%s: 맞받을 길의 빈틈 %.2f (기대 %.2f)" % [where, route.recovery_time, want_gap])
 		for s in strikes:
 			if int(s.direction) == 2 and s.heights.has(0):
 				out.append("%s: 맞받을 길에 오른 상단 (2,0)이 있다" % where)
@@ -469,6 +478,11 @@ func _check_bent(errs: Array[String], marz: OpponentData) -> void:
 	var same_steps: Array[Resource] = [meet_two.chain[0], same_step]
 	if _route_errors(_with_chain(meet_two, same_steps), 4).is_empty():
 		errs.append("[③] 둘째 채점을 같은 옆 줄로 바꾼 사본을 ①이 못 잡는다")
+	# 5단 맞받을 길에 6단의 이름만 단 사본(이름은 6단 밖에서 못 선다).
+	var renamed := meet_two.duplicate() as AttackData
+	renamed.attack_name = LATE_MEET_NAME
+	if _route_errors(renamed, 4).is_empty():
+		errs.append("[③] 5단 맞받을 길에 '%s' 이름만 단 사본을 ①이 못 잡는다" % LATE_MEET_NAME)
 
 
 func _find_root(attacks: Array) -> AttackData:
