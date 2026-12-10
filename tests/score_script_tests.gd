@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 74
+const ROW_COUNT := 78
 const KIND_COUNT := 10
 
 
@@ -191,6 +191,13 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "해냄", first_ok, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "실수", first_bad, win, 40, 40, true))
+	# 095b의 한 번뿐인 판 둘(결정 2719): porter_price는 dance_shove_s1_done(팔 · 유효타만, 다른 부위 유효타 -30), washer_bank는 first_ok · first_bad(첫 피)의 사건 · 띠를 경로만 바꿔 쓴다.
+	rows.append(_row(VARIANTS + "porter_price.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "porter_price.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "washer_bank.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "washer_bank.tres", "실수", first_bad, win, 40, 40, true))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))

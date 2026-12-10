@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"dyers_pact"
+text = "염색장 라파엘레와 세탁부 넬라가 약조를 맺었다고 한다. 아침 물은 빨래터가 먼저 쓴다나."
+after_chapter = &"scar"
+wait_days = 5
+needs_end = ""
+requires_flags = PackedStringArray("knot.dyers")
+excluded_flags = PackedStringArray()

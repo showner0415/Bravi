@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/tomaso.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "품팔이 토마소"
+dialogue = "순례철 끝물이라 성문 밖에서 짐을 지는 품을 팝니다. 길잡이 우고 영감님은 정한 값이면 누구 짐이든 성문까지 데려가시는데, 짐꾼 삯만은 늘 영감님이 정하셨지요. 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 베시는 분입니다.
+석 달 치 삯을 떼이고 도둑 소리까지 들은 뒤로, 처음 제 입으로 값을 불렀습니다. 짐 하나에 두 닢입니다. 영감님은 칼로 부른 값이면 듣겠다 하십니다. 칼 든 팔에 한 줄만, 깊게는 마시고요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 25
+tip_max = 10
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "영감님이 팔을 감싸 쥐고 제 값을 셈해 주셨습니다. 짐 하나에 두 닢입니다."
+decline_line = "…알겠습니다. 값은 내일 제 입으로 다시 불러 보겠습니다."
+fail_line = "팔은 멀쩡하시답니다. 그래도 제 입으로 값은 불렀습니다. 이 돈은 못 드립니다."
+partial_line = "팔에 줄은 갔는데 다른 데도 베셨더군요. 그만큼 덜어 주십시오."
+haggle_agree_line = "값 부르는 법을 배우는 중입니다. 좋습니다, 그 값으로 하지요."
+haggle_refuse_line = "저도 이제 제 값을 부릅니다. 처음 값으로 해 주십시오."
+requires_flags = PackedStringArray("knot.dyers")
