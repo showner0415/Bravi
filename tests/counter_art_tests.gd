@@ -24,7 +24,7 @@ const PORTRAITS := {
 	"draper_apron.tres": "emilio.png", "bet_head.tres": "gasparo.png", "dance_shove.tres": "orsola.png",
 	"draper_apron_s1_kept.tres": "emilio.png", "draper_apron_s1_failed.tres": "emilio.png", "dance_shove_s1_done.tres": "orsola.png",
 	"draper_belt.tres": "emilio.png", "dance_hall.tres": "orsola.png",
-	"sister_hat.tres": "ines.png", "milliner_hold.tres": "clara.png", "milliner_hold_pre_mask.tres": "clara.png","usurer_hand.tres": "vittorio.png",
+	"sister_hat.tres": "ines.png", "milliner_hold.tres": "clara.png", "milliner_hold_pre_mask.tres": "clara.png", "milliner_hold_s1_done.tres": "clara.png","usurer_hand.tres": "vittorio.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
 	"edict_anselmo.tres": "anselmo.png",
 	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",

@@ -159,7 +159,7 @@ func t78_second_opponent() -> String:
 			want = AGOSTINO_PATH
 		elif c.resource_path.get_file() in ["bet_falls.tres", "draper_apron.tres", "bet_head.tres", "bet_head_pre_hand.tres", "dance_shove.tres", "saffron_hand.tres", "veteran_1.tres", "veteran_4.tres", "wedding_3.tres"]:
 			want = GUGLIELMO_PATH
-		elif c.resource_path.get_file() in ["sister_hat.tres", "sister_hat_s1_kept.tres", "sister_hat_s1_failed.tres", "milliner_hold.tres", "milliner_hold_pre_mask.tres", "usurer_hand.tres", "usurer_hand_s1_done.tres", "draper_silk.tres", "easter_feud.tres"]:
+		elif c.resource_path.get_file() in ["sister_hat.tres", "sister_hat_s1_kept.tres", "sister_hat_s1_failed.tres", "milliner_hold.tres", "milliner_hold_pre_mask.tres", "milliner_hold_s1_done.tres", "usurer_hand.tres", "usurer_hand_s1_done.tres", "draper_silk.tres", "easter_feud.tres"]:
 			want = BEATRICE_PATH
 		elif c.resource_path.get_file() == "noble_ledger.tres":
 			want = SERAFINA_PATH
