@@ -26,14 +26,17 @@ const OFFBEAT_RECOVERY := 0.55
 const TIME_TOL := 0.04
 ## 고유 색(결정 640): 물빛.
 const SIG_COLOR := Color(0.5, 0.95, 1.0, 1.0)
-const SIG_WEIGHTS: Array[float] = [2.0, 2.0, 2.0, 3.0, 3.0, 4.0]
-const BAG_SIZES: Array[int] = [6, 6, 7, 8, 9, 10]
-const FROM_DAYS: Array[int] = [6, 8, 10, 12, 14]
+const SIG_WEIGHTS: Array[float] = [2.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0]
+const BAG_SIZES: Array[int] = [6, 6, 7, 8, 9, 10, 10]
+const FROM_DAYS: Array[int] = [6, 8, 10, 12, 14, 75]
 ## 찌르기의 가중치와 기본 베기(결정 641 · 645의 고치는 차례가 옮길 수 있다).
 const BASIC_WEIGHTS := {"찌르기": 1.0, "왼쪽 베기": 1.0, "오른쪽 베기": 1.0}
 ## 좌우 베기의 끝 빈틈(결정 645의 값 고침 둘째 — 바르톨로의 0.55보다 늦게 돌아온다. 찌르기는 바르톨로와 같다).
 const CUT_RECOVERY := 0.75
-## 길의 이름: 걸음의 간격 차례(S 짧은 박 0.6 · L 긴 박 1.3). 뿌리는 늘 짧·긴이다(결정 642의 표).
+## 길의 이름: 걸음의 간격 차례(S 짧은 박 0.6 · L 긴 박 1.3 · X 아주 긴 박 1.9(7단 늦은 단)). 뿌리는 늘 짧·긴이다(결정 642의 표).
+const HELD_BEAT := 1.9
+const LATE_NAME := "늘인 엇박"
+const LATE_TIER_INDEX := 6
 const ROUTE_HINTS := {
 	"SL": "하나, 둘 — 둘 반",
 	"LS": "하나 — 둘, 둘 반",
@@ -41,6 +44,8 @@ const ROUTE_HINTS := {
 	"SSL": "하나, 둘, 셋 — 셋 반",
 	"LSS": "하나 — 둘, 셋, 셋 반",
 	"SLS": "하나, 둘 — 셋, 셋 반",
+	"SX": "하나, 둘 — 쉬고 둘 반",
+	"XS": "하나 — 쉬고 둘, 둘 반",
 }
 const TIER_ROUTES := [
 	["SL", "LS"],
@@ -49,6 +54,7 @@ const TIER_ROUTES := [
 	["SL", "LS", "LL", "SSL", "LSS"],
 	["SL", "LS", "LL", "SSL", "LSS"],
 	["SL", "LS", "LL", "SSL", "LSS", "SLS"],
+	["SL", "LS", "LL", "SSL", "LSS", "SLS", "SX", "XS"],
 ]
 const BASE_NAMES := ["찌르기", "왼쪽 베기", "오른쪽 베기", "엇박 찌르기"]
 ## 큰 베기는 단발 셋 바로 뒤의 한 장이다(계획 R05c 결정 1954).
@@ -57,6 +63,7 @@ const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "엇박 찌르기", "겹찌르기", "찌르고 베기"],
 ]
@@ -102,6 +109,8 @@ func _beat_key(route: AttackData) -> String:
 			key += "S"
 		elif _near(atk.tell_time, LONG_BEAT):
 			key += "L"
+		elif _near(atk.tell_time, HELD_BEAT):
+			key += "X"
 		else:
 			key += "?"
 	return key
@@ -332,15 +341,41 @@ func _check_tiers(errs: Array[String], ago: OpponentData) -> void:
 		var roots: Array[AttackData] = _f._signature_roots(attacks)
 		if roots.size() == 1 and _beat_key(roots[0]) != "SL":
 			errs.append("%d단의 뿌리의 길 %s (기대 SL — 짧·긴)" % [k + 1, _beat_key(roots[0])])
+	# 어김 단언: 아주 긴 박이 7단 밖에 있거나 이름이 갈리면 _check_route가 잡는다.
+	var sx := _route_by_key(lists[LATE_TIER_INDEX], "SX")
+	var plain_sl := _route_by_key(lists[LATE_TIER_INDEX - 1], "SL")
+	if sx == null or plain_sl == null:
+		errs.append("[어김] 7단의 SX 길이나 6단의 SL 길이 없다")
+		return
+	var early_errs: Array[String] = []
+	_check_route(early_errs, LATE_TIER_INDEX - 1, "SX", sx, INF)
+	var early_found := false
+	for text in early_errs:
+		if text.contains("7단 밖"):
+			early_found = true
+	if not early_found:
+		errs.append("[어김] 7단 SX 길을 6단에 둔 것을 _check_route가 못 잡는다")
+	var renamed := plain_sl.duplicate() as AttackData
+	renamed.attack_name = LATE_NAME
+	var renamed_errs: Array[String] = []
+	_check_route(renamed_errs, LATE_TIER_INDEX - 1, "SL", renamed, INF)
+	var renamed_found := false
+	for text in renamed_errs:
+		if text.contains("이름"):
+			renamed_found = true
+	if not renamed_found:
+		errs.append("[어김] 6단 SL 길에 늦은 이름을 준 사본을 _check_route가 못 잡는다")
 
 
 func _check_route(errs: Array[String], k: int, key: String, route: AttackData, cuts_recovery: float) -> void:
 	var label := "%d단 길 %s" % [k + 1, key]
-	if key.contains("?") or not key.contains("L"):
-		errs.append("%s: 간격이 0.6 · 1.3 둘뿐이 아니거나 긴 박이 없다" % label)
+	if key.contains("?") or not (key.contains("L") or key.contains("X")):
+		errs.append("%s: 간격이 0.6 · 1.3 · 1.9뿐이 아니거나 긴 박이 없다" % label)
+	if key.contains("X") and k != LATE_TIER_INDEX:
+		errs.append("%s: 아주 긴 박이 7단 밖에 있다" % label)
 	if ROUTE_HINTS.has(key) and route.tell_hint != ROUTE_HINTS[key]:
 		errs.append("%s: 세는 말 '%s' (기대 '%s')" % [label, route.tell_hint, ROUTE_HINTS[key]])
-	if route.attack_name != STYLE_NAME or not route.signature or route.is_big or route.sweep or route.dive or route.needs_raised_guard or route.mark_shape != &"beat":
+	if route.attack_name != (LATE_NAME if key.contains("X") else STYLE_NAME) or not route.signature or route.is_big or route.sweep or route.dive or route.needs_raised_guard or route.mark_shape != &"beat":
 		errs.append("%s: 이름 '%s' · 고유 %s · 큰 공격 %s · 휩쓸기 %s · 뛰어들기 %s · 올려 막기 %s · 꼴 '%s'" % [
 			label, route.attack_name, route.signature, route.is_big, route.sweep, route.dive, route.needs_raised_guard, route.mark_shape])
 	if not _near(route.tell_time, ROOT_TELL):
@@ -457,13 +492,13 @@ func _expect_attack(errs: Array[String], label: String, ev: Dictionary, result: 
 		errs.append("%s 깎인 칸 %d (기대 %d)" % [label, int(ev["cells"]), want_cells])
 
 
-## (나)(라)(마) 6단의 모든 길: 타격 수, 앞 타격의 판정에서 그 걸음의 간격 뒤에 다음 타격, 다 막으면 그 길의 빈틈, 예비 동작이 시작된 틱에 높이가 모두 1.
+## (나)(라)(마) 끝 단의 모든 길: 타격 수, 앞 타격의 판정에서 그 걸음의 간격 뒤에 다음 타격, 다 막으면 그 길의 빈틈, 예비 동작이 시작된 틱에 높이가 모두 1.
 ## 3단 겹찌르기와 5단 찌르고 베기의 타격이 중단으로 판정된다.
 func _t127_routes(errs: Array[String], ago: OpponentData, lists: Array) -> void:
 	var SR := DT.StrikeResult
-	var roots: Array[AttackData] = _f._signature_roots(lists[5])
+	var roots: Array[AttackData] = _f._signature_roots(lists[lists.size() - 1])
 	if roots.size() != 1:
-		errs.append("[나] 6단의 고유 공격 %d개" % roots.size())
+		errs.append("[나] 끝 단의 고유 공격 %d개" % roots.size())
 		return
 	var routes: Array[AttackData] = _f._routes(roots[0])
 	for route in routes:
@@ -625,12 +660,12 @@ func t128_marks_and_practice() -> String:
 	return _ok(errs)
 
 
-## ① 모든 길(6단의 여섯)의 번호 고리: shape가 beat, 첫 wait 0 · 나머지는 그 걸음의 간격. 귀띔이 세는 말이다. 네 박의 넷째 고리는 첫 고리 + 108.
+## ① 모든 길(끝 단의 여덟)의 번호 고리: shape가 beat, 첫 wait 0 · 나머지는 그 걸음의 간격. 귀띔이 세는 말이다. 네 박의 넷째 고리는 첫 고리 + 108.
 func _marks_and_hints(errs: Array[String], ago: OpponentData) -> void:
 	var lists: Array = _f._tier_lists(ago)
-	var roots: Array[AttackData] = _f._signature_roots(lists[5])
+	var roots: Array[AttackData] = _f._signature_roots(lists[lists.size() - 1])
 	if roots.size() != 1:
-		errs.append("[①] 6단의 고유 공격 %d개" % roots.size())
+		errs.append("[①] 끝 단의 고유 공격 %d개" % roots.size())
 		return
 	var routes: Array[AttackData] = _f._routes(roots[0])
 	for route in routes:
@@ -657,7 +692,7 @@ func _marks_and_hints(errs: Array[String], ago: OpponentData) -> void:
 			errs.append("[①·%s] 판이 예비 동작까지 가지 않는다" % key)
 			continue
 		var parts: PackedStringArray = OpponentView.tell_texts(core, false)
-		var want_head := "%s (1/%d)" % [STYLE_NAME, strikes.size()]
+		var want_head := "%s (1/%d)" % [route.attack_name, strikes.size()]
 		if parts.size() != 2 or parts[1] != route.tell_hint or not parts[0].begins_with(want_head):
 			errs.append("[①·%s] 상태 글 %s (기대 첫 줄이 '%s'로 시작 · 귀띔 '%s')" % [key, str(parts), want_head, route.tell_hint])
 	var four := _route_by_key(lists[3], "SSL")
@@ -704,8 +739,8 @@ func _practice_checks(errs: Array[String]) -> void:
 	if not head_texts.has("아고스티노") or not head_texts.has(STYLE_NAME):
 		errs.append("[②] TrialHead의 글 %s에 '아고스티노'와 '엇박 찌르기'가 없다" % str(head_texts))
 	var pick := _select.find_child("StyleTierPick", true, false) as OptionButton
-	if pick == null or pick.item_count != 6:
-		errs.append("[②] StyleTierPick의 항목 %s (기대 6)" % ("없음" if pick == null else str(pick.item_count)))
+	if pick == null or pick.item_count != 7:
+		errs.append("[②] StyleTierPick의 항목 %s (기대 7)" % ("없음" if pick == null else str(pick.item_count)))
 	_check_drill_and_help(errs, "1단")
 	if pick != null:
 		pick.item_selected.emit(5)

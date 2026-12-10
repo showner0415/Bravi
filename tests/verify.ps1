@@ -190,12 +190,12 @@ $extra = @{
 	drive = @('-Commission', 'res://data/commissions/variants/boar_drive.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Finisher', 'top', '-Meet', 'mid')
 	drivewrong = @('-Commission', 'res://data/commissions/variants/boar_drive.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Finisher', 'top', '-Meet', 'start', '-MeetJitter', '0.25', '-Miss', '0.1', '-Delay', '0.25')
 	driveblock = @('-Commission', 'res://data/commissions/variants/boar_drive.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Finisher', 'top', '-Delay', '0.25')
-	# Plan 066 decision 1627: chapter 1 key commission (Adele's hold errand at Agostino tier 2, opening 3, -Patient: counters only when the block count is full). sheath = the patient bot, sheathwrong adds -Miss 0.1, sheathrash drops -Patient (early touches cost points), sheathbeat = the beat bot (-Guard parry -Jitter 0.15; numbers only), sheathtiers = tiers 1, 2, 3 and last (numbers only for last).
+	# Plan 066 decision 1627: chapter 1 key commission (Adele's hold errand at Agostino tier 2, opening 3, -Patient: counters only when the block count is full). sheath = the patient bot, sheathwrong adds -Miss 0.1, sheathrash drops -Patient (early touches cost points), sheathbeat = the beat bot (-Guard parry -Jitter 0.15; numbers only), sheathtiers = tiers 1, 2, 3 and 6 (numbers only for 6 — plan 096e2: tier 7 starts on day 75).
 	sheath = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient')
 	sheathwrong = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient', '-Miss', '0.1')
 	sheathrash = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2')
 	sheathbeat = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient', '-Guard', 'parry', '-Jitter', '0.15')
-	sheathtiers = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3,last', '-Patient')
+	sheathtiers = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3,6', '-Patient')
 	# Plan 068 decision 1728: chapter 2 key commission (hat, hits only, Cornelia tier 2; hearingblind = the bot that misses the spike cover, hearingnaive = no finisher, hits the staggered opponent where it aims, hearingtiers = tiers 1, 2, 3 and last) and the side commission (first blood, Beatrice tier 4; marketbite = the bot that bites on feints; markettiers = tiers 4, 5 and last). Numbers only for last.
 	hearing = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'top')
 	hearingwrong = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'top', '-Miss', '0.1')
@@ -347,7 +347,7 @@ $extra = @{
 	gown = @('-Commission', 'res://data/commissions/variants/draper_gown.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'top')
 	gownwrong = @('-Commission', 'res://data/commissions/variants/draper_gown.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'top', '-Miss', '0.1')
 	gownblind = @('-Commission', 'res://data/commissions/variants/draper_gown.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'top', '-Spike', '1')
-	# Plan 083 decision 2369: appeal_1..3 and town_gown_1..4 (data/commissions/chains/), opening 3. Tier is the day's tier (03/04/05 last, 12 by day); *wrong adds -Miss 0.1; appeal1rash drops -Patient; town2naive/town2low swap the disarm counter for disarm_naive/disarm_low.
+	# Plan 083 decision 2369: appeal_1..3 and town_gown_1..4 (data/commissions/chains/), opening 3. Tier is the day's tier (03/04 last, 05 tier 6, 12 by day); *wrong adds -Miss 0.1; appeal1rash drops -Patient; town2naive/town2low swap the disarm counter for disarm_naive/disarm_low.
 	appeal1 = @('-Commission', 'res://data/commissions/chains/appeal_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Patient')
 	appeal1wrong = @('-Commission', 'res://data/commissions/chains/appeal_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Patient', '-Miss', '0.1')
 	appeal1rash = @('-Commission', 'res://data/commissions/chains/appeal_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last')
@@ -363,8 +363,8 @@ $extra = @{
 	town2low = @('-Commission', 'res://data/commissions/chains/town_gown_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm_low', '-Finisher', 'off')
 	town3 = @('-Commission', 'res://data/commissions/chains/town_gown_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Finisher', 'low')
 	town3wrong = @('-Commission', 'res://data/commissions/chains/town_gown_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Finisher', 'low', '-Miss', '0.1')
-	town4 = @('-Commission', 'res://data/commissions/chains/town_gown_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Counter', 'arm', '-Finisher', 'arm')
-	town4wrong = @('-Commission', 'res://data/commissions/chains/town_gown_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Counter', 'arm', '-Finisher', 'arm', '-Miss', '0.1')
+	town4 = @('-Commission', 'res://data/commissions/chains/town_gown_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Counter', 'arm', '-Finisher', 'arm')
+	town4wrong = @('-Commission', 'res://data/commissions/chains/town_gown_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Counter', 'arm', '-Finisher', 'arm', '-Miss', '0.1')
 	# Plan 084 decision 2398: the thirteenth opponent Marzia (opponent_13, opening 3) and the recurring spar usurer_exam.tres. marz = tiers 1..5 with the meet-in-the-middle counter and habit lines; marzblock drops -Meet mid; marzclumsy = -Meet start with jitter; marzparry = marz + beat bot; exam* = the spar at the last tier (finisher off, meet mid); examwrong adds -Miss 0.1; examblock drops -Meet mid.
 	marz = @('-Opponent', 'res://data/opponents/opponent_13.tres', '-Opening', '3', '-Nine', '-Tier', '1,2,3,4,5', '-Runs', '40', '-Meet', 'mid', '-Habits')
 	marzblock = @('-Opponent', 'res://data/opponents/opponent_13.tres', '-Opening', '3', '-Nine', '-Tier', '1,2,3,4,5', '-Runs', '40', '-Habits')

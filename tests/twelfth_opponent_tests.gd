@@ -22,11 +22,18 @@ const RULES_PATH := "res://data/duel_rules.tres"
 const STYLE_NAME := "교본대로"
 ## 고유 색(결정 2331): 올리브빛.
 const SIG_COLOR := Color(0.4, 0.6, 0.15, 1.0)
-const FROM_DAYS: Array[int] = [41, 44, 47, 50]
+const FROM_DAYS: Array[int] = [41, 44, 47, 50, 55]
+## 6단 늦은 단(결정 2620): 셋째 앞에서 한 박을 더 쉰다. 걸음 둘 가운데 마지막 하나만 1.3이다.
+const LATE_NAME := "교본에 없는 박"
+const LATE_HINT := "하나, 둘 — 셋"
+const HELD_TELL := 1.3
+const LATE_TIER_INDEX := 5
+const WANT_LATE := 2
 ## 단마다의 공격 이름(결정 2332). 순서는 상관없다.
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
@@ -126,17 +133,17 @@ func t431_twelfth_opponent() -> String:
 		errs.append("몸이 제 그림(ferruccio_art.tres)이 아니다 (%s)" % ("없음" if ferr.art == null else ferr.art.resource_path))
 	if Stage6.ART_PENDING.has("opponent_12.tres"):
 		errs.append("stage6_tests.gd ART_PENDING에 opponent_12.tres가 아직 있다(082b가 비웠다)")
-	# ④ 단 다섯 · 날.
-	if ferr.tier_count() != 5 or ferr.tiers.size() != FROM_DAYS.size():
-		errs.append("단 %d개 (기대 5)" % ferr.tier_count())
+	# ④ 단 여섯 · 날.
+	if ferr.tier_count() != 6 or ferr.tiers.size() != FROM_DAYS.size():
+		errs.append("단 %d개 (기대 6)" % ferr.tier_count())
 	else:
 		for i in FROM_DAYS.size():
 			if ferr.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 날 %d (기대 %d)" % [i + 2, ferr.tiers[i].from_day, FROM_DAYS[i]])
-	var day_tiers := [ferr.tier_for_day(40), ferr.tier_for_day(41), ferr.tier_for_day(43), ferr.tier_for_day(44), ferr.tier_for_day(46), ferr.tier_for_day(47), ferr.tier_for_day(49), ferr.tier_for_day(50), ferr.tier_for_day(99)]
-	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4]:
-		errs.append("날이 단을 못 고른다 (40 · 41 · 43 · 44 · 46 · 47 · 49 · 50 · 99 → %s)" % str(day_tiers))
-	if ferr.style_label(1) != "페루초 · 교본대로" or ferr.style_label(41) != "페루초 · 교본대로 2단" or ferr.style_label(99) != "페루초 · 교본대로 5단":
+	var day_tiers := [ferr.tier_for_day(40), ferr.tier_for_day(41), ferr.tier_for_day(43), ferr.tier_for_day(44), ferr.tier_for_day(46), ferr.tier_for_day(47), ferr.tier_for_day(49), ferr.tier_for_day(50), ferr.tier_for_day(54), ferr.tier_for_day(55), ferr.tier_for_day(99)]
+	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]:
+		errs.append("날이 단을 못 고른다 (40 · 41 · 43 · 44 · 46 · 47 · 49 · 50 · 54 · 55 · 99 → %s)" % str(day_tiers))
+	if ferr.style_label(1) != "페루초 · 교본대로" or ferr.style_label(41) != "페루초 · 교본대로 2단" or ferr.style_label(99) != "페루초 · 교본대로 6단":
 		errs.append("style_label '%s' · '%s' · '%s'" % [ferr.style_label(1), ferr.style_label(41), ferr.style_label(99)])
 	var lists := _s._tier_lists(ferr)
 	if lists.size() != TIER_NAMES.size():
@@ -327,8 +334,16 @@ func t432_by_the_book() -> String:
 			errs.append("[② %d단] 고유 길이 없다" % (k + 1))
 			continue
 		sigs_all.append_array(sigs)
-		for text in _layer_errors(sigs, k == lists.size() - 1):
+		for text in _layer_errors(sigs, k >= 4):
 			errs.append("[② %d단] %s" % [k + 1, text])
+		var late_count := 0
+		for route in sigs:
+			if route.attack_name == LATE_NAME:
+				late_count += 1
+		if k != LATE_TIER_INDEX and late_count > 0:
+			errs.append("[⑥ %d단] '%s' 길이 %d단 밖에 있다" % [k + 1, LATE_NAME, LATE_TIER_INDEX + 1])
+		elif k == LATE_TIER_INDEX and late_count != WANT_LATE:
+			errs.append("[⑥ %d단] '%s' 길 %d개 (기대 %d)" % [k + 1, LATE_NAME, late_count, WANT_LATE])
 		for text in _shape_errors(sigs):
 			errs.append("[③ %d단] %s" % [k + 1, text])
 	for habit in ferr.habits:
@@ -343,14 +358,49 @@ func t432_by_the_book() -> String:
 		_measure_beats(errs, ferr, k)
 	# ⑤ 어김 단언(사본).
 	_check_bent(errs, ferr)
+	# ⑥ 늦은 박을 코어로 잰다(6단).
+	_check_late_core(errs, ferr, lists)
 	return _ok(errs)
+
+
+## ⑥ 6단의 늦은 길마다 쥔 손에 셋이 다 막히고, 타격 사이가 그 걸음의 예비이며, 끝 빈틈과 가림이 그 길의 것이다.
+func _check_late_core(errs: Array[String], ferr: OpponentData, lists: Array) -> void:
+	var found := 0
+	for route in _sig_routes(lists[LATE_TIER_INDEX]):
+		if route.attack_name != LATE_NAME:
+			continue
+		found += 1
+		var solo: AttackData = _f._solo(route)
+		var n := 1 + solo.chain.size()
+		var opp: OpponentData = _f._drill_opp(ferr, solo)
+		var core: DuelCore = _f._play(opp, {}, _f._stop_strikes(n), 30.0)
+		var strikes: Array[Dictionary] = core.record.of_type(DuelRecord.STRIKE)
+		var want_results: Array = []
+		for i in n:
+			want_results.append(DuelTypes.StrikeResult.BLOCKED)
+		if not _f._is(strikes, want_results):
+			errs.append("[⑥ 방향 %d] 결과 %s (기대 막힘 %d번)" % [int(route.direction), _f._result_text(strikes), n])
+			continue
+		for i in range(1, n):
+			var gap := float(strikes[i]["t"]) - float(strikes[i - 1]["t"])
+			var want_gap: float = (solo.chain[i - 1] as AttackData).tell_time
+			if absf(gap - want_gap) > TIME_TOL:
+				errs.append("[⑥ 방향 %d] %d번째와 %d번째 타격 사이 %.3f초 (기대 %.2f ± %.2f)" % [int(route.direction), i, i + 1, gap, want_gap, TIME_TOL])
+		var last: Dictionary = strikes[n - 1]
+		if absf(float(last["recovery"]) - ROOT_RECOVERY) > 0.01:
+			errs.append("[⑥ 방향 %d] 다 막은 마지막 빈틈 %.2f (기대 %.2f)" % [int(route.direction), float(last["recovery"]), ROOT_RECOVERY])
+		var want_cover := [int(_s._strike_list(route).back().direction)]
+		if not last.has("cover") or str(last["cover"]) != str(want_cover):
+			errs.append("[⑥ 방향 %d] 마지막 STRIKE의 cover %s (기대 %s)" % [int(route.direction), str(last.get("cover", "없음")), str(want_cover)])
+	if found != WANT_LATE:
+		errs.append("[⑥] 6단의 늦은 길 %d개 (기대 %d)" % [found, WANT_LATE])
 
 
 func _cell_height(strike: AttackData) -> int:
 	return int(strike.heights[0]) if strike.heights.size() == 1 else -1
 
 
-## ② 타격 1~3개는 한 줄에 높이가 한 칸씩 한 방향으로 가고, 4개면 앞 셋이 그 꼴이며 넷째는 이웃 줄 · 셋째와 같은 높이다. 넷째는 마지막 단에만 있다.
+## ② 타격 1~3개는 한 줄에 높이가 한 칸씩 한 방향으로 가고, 4개면 앞 셋이 그 꼴이며 넷째는 이웃 줄 · 셋째와 같은 높이다. 넷째는 5단부터 있다(is_last_tier는 그 뜻 — 6단이 서도 5단의 넷째 타격은 그대로).
 func _layer_errors(routes: Array[AttackData], is_last_tier: bool) -> Array[String]:
 	var out: Array[String] = []
 	for route in routes:
@@ -399,8 +449,9 @@ func _shape_errors(routes: Array[AttackData]) -> Array[String]:
 		var want_cover := [int(strikes.back().direction)]
 		if str(route.cover_columns) != str(want_cover):
 			out.append("방향 %d의 가림 %s (기대 %s)" % [int(route.direction), str(route.cover_columns), str(want_cover)])
-		if route.tell_hint != "":
-			out.append("방향 %d의 길에 tell_hint '%s'가 있다" % [int(route.direction), route.tell_hint])
+		var want_hint := LATE_HINT if route.attack_name == LATE_NAME else ""
+		if route.tell_hint != want_hint:
+			out.append("방향 %d의 길의 tell_hint '%s' (기대 '%s')" % [int(route.direction), route.tell_hint, want_hint])
 		if route.sweep or route.dive or route.withdraw or route.is_big or route.needs_raised_guard or route.mark_shape != &"" or route.meet_after > 0.0:
 			out.append("방향 %d의 길이 휩쓸기 · 뛰어들기 · 빠지기 · 큰 공격 · 고리의 꼴 · 맞받음을 갖는다" % int(route.direction))
 		for s in strikes:
@@ -414,10 +465,18 @@ func _shape_errors(routes: Array[AttackData]) -> Array[String]:
 func _beat_errors(heads: Array[AttackData], sigs: Array[AttackData], habit_roots: Array[AttackData]) -> Array[String]:
 	var out: Array[String] = []
 	for head in heads:
-		for step in head.chain:
-			var tell: float = (step as AttackData).tell_time
-			if absf(tell - STEP_TELL) > 1e-4:
+		var is_late := head.attack_name == LATE_NAME
+		var held_count := 0
+		for si in head.chain.size():
+			var tell: float = (head.chain[si] as AttackData).tell_time
+			if is_late and absf(tell - HELD_TELL) <= 1e-4:
+				held_count += 1
+				if si != head.chain.size() - 1:
+					out.append("%s의 늦은 박이 마지막 걸음이 아니다" % head.attack_name)
+			elif absf(tell - STEP_TELL) > 1e-4:
 				out.append("%s의 걸음 예비 %.2f (기대 %.2f)" % [head.attack_name, tell, STEP_TELL])
+		if is_late and held_count != 1:
+			out.append("%s의 늦은 박이 셋째 앞 하나가 아니다 (%d개)" % [head.attack_name, held_count])
 	for sig in sigs:
 		if absf(sig.tell_time - ROOT_TELL) > 1e-4:
 			out.append("고유 길의 예비 %.2f (기대 %.2f)" % [sig.tell_time, ROOT_TELL])
@@ -529,7 +588,7 @@ func _measure_beats(errs: Array[String], ferr: OpponentData, tier_index: int) ->
 func _check_bent(errs: Array[String], ferr: OpponentData) -> void:
 	var lists := _s._tier_lists(ferr)
 	var second := _sig_routes(lists[1])
-	var last_routes := _sig_routes(lists[lists.size() - 1])
+	var last_routes := _sig_routes(lists[4])
 	if second.size() < 2 or last_routes.size() < 2 or second[1].chain.size() < 2 or last_routes[1].chain.size() < 3:
 		errs.append("[⑤] 어김 단언의 바탕 길(2단의 세 층 · 5단의 넘김)이 모자란다")
 		return
@@ -573,6 +632,31 @@ func _check_bent(errs: Array[String], ferr: OpponentData) -> void:
 	var jumped_list: Array[AttackData] = [jumped]
 	if _layer_errors(jumped_list, true).is_empty():
 		errs.append("[⑤] 두 줄을 건너뛴 넘김의 사본을 ②가 못 잡는다")
+	# 늦은 길의 마지막 걸음을 0.65로 — ①, 귀띔을 비움 — ③.
+	var late_route: AttackData = null
+	for candidate in _sig_routes(lists[LATE_TIER_INDEX]):
+		if candidate.attack_name == LATE_NAME:
+			late_route = candidate
+			break
+	if late_route == null or late_route.chain.size() < 2:
+		errs.append("[⑤] 어김 단언의 바탕 길(6단의 늦은 박)이 없다")
+		return
+	var flat := late_route.duplicate() as AttackData
+	var flat_steps: Array[Resource] = []
+	for i in late_route.chain.size():
+		flat_steps.append(late_route.chain[i])
+	var short_step := (flat_steps.back() as AttackData).duplicate() as AttackData
+	short_step.tell_time = STEP_TELL
+	flat_steps[flat_steps.size() - 1] = short_step
+	flat.chain = flat_steps
+	var flat_list: Array[AttackData] = [flat]
+	if _beat_errors(flat_list, flat_list, none).is_empty():
+		errs.append("[⑤] 늦은 박을 0.65로 바꾼 사본을 ①이 못 잡는다")
+	var mute := late_route.duplicate() as AttackData
+	mute.tell_hint = ""
+	var mute_list: Array[AttackData] = [mute]
+	if _shape_errors(mute_list).is_empty():
+		errs.append("[⑤] 귀띔을 비운 늦은 길의 사본을 ③이 못 잡는다")
 
 
 # ================================================================ T433 그림 데이터
