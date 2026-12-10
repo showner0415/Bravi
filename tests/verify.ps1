@@ -196,12 +196,12 @@ $extra = @{
 	sheathrash = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2')
 	sheathbeat = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient', '-Guard', 'parry', '-Jitter', '0.15')
 	sheathtiers = @('-Commission', 'res://data/commissions/story/sheath_adele.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1,2,3,6', '-Patient')
-	# Plan 068 decision 1728: chapter 2 key commission (hat, hits only, Cornelia tier 2; hearingblind = the bot that misses the spike cover, hearingnaive = no finisher, hits the staggered opponent where it aims, hearingtiers = tiers 1, 2, 3 and last) and the side commission (first blood, Beatrice tier 4; marketbite = the bot that bites on feints; markettiers = tiers 4, 5 and last). Numbers only for last.
+	# Plan 068 decision 1728: chapter 2 key commission (hat, hits only, Cornelia tier 2; hearingblind = the bot that misses the spike cover, hearingnaive = no finisher, hits the staggered opponent where it aims, hearingtiers = tiers 5 and 6 (numbers only — plan 096e3: Cornelia tier 7 starts on day 51)) and the side commission (first blood, Beatrice tier 4; marketbite = the bot that bites on feints; markettiers = tiers 4, 5 and last). Numbers only for last.
 	hearing = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'top')
 	hearingwrong = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'top', '-Miss', '0.1')
 	hearingblind = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'top', '-Spike', '1')
 	hearingnaive = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6')
-	hearingtiers = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5,last', '-Finisher', 'top')
+	hearingtiers = @('-Commission', 'res://data/commissions/story/hearing_anselmo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5,6', '-Finisher', 'top')
 	market = @('-Commission', 'res://data/commissions/story/market_silvio.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6')
 	marketbite = @('-Commission', 'res://data/commissions/story/market_silvio.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Bite', '0.3')
 	markettiers = @('-Commission', 'res://data/commissions/story/market_silvio.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5,6')
@@ -214,7 +214,7 @@ $extra = @{
 	amendswrong = @('-Commission', 'res://data/commissions/story/amends_leandro.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Patient', '-Miss', '0.1')
 	amendsrash = @('-Commission', 'res://data/commissions/story/amends_leandro.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6')
 	amendstiers = @('-Commission', 'res://data/commissions/story/amends_leandro.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5,6', '-Patient')
-	# Plan 070: chapter 4 key commission scar_nino.tres (target part = sword hand vs Bastiano, tier 1, hand-reading bot that finishes on the top row; nino4wrong adds -Miss, nino4naive drops -Counter hand, nino4tiers = 1, 2, 3, nino4parry = a beat bot with jitter) and side commission guild_matteo.tres (hold vs Cornelia, tier 3, patient bot like amends; matteo4wrong adds -Miss, matteo4rash drops -Patient, matteo4tiers = 3, 4, 5, last).
+	# Plan 070: chapter 4 key commission scar_nino.tres (target part = sword hand vs Bastiano, tier 1, hand-reading bot that finishes on the top row; nino4wrong adds -Miss, nino4naive drops -Counter hand, nino4tiers = 1, 2, 3, nino4parry = a beat bot with jitter) and side commission guild_matteo.tres (hold vs Cornelia, tier 3, patient bot like amends; matteo4wrong adds -Miss, matteo4rash drops -Patient, matteo4tiers = 5 and 6 (plan 096e3)).
 	nino4 = @('-Commission', 'res://data/commissions/story/scar_nino.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '3', '-Counter', 'hand', '-Finisher', 'top')
 	nino4wrong = @('-Commission', 'res://data/commissions/story/scar_nino.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '3', '-Counter', 'hand', '-Finisher', 'top', '-Miss', '0.1')
 	nino4naive = @('-Commission', 'res://data/commissions/story/scar_nino.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '3', '-Finisher', 'top')
@@ -223,7 +223,7 @@ $extra = @{
 	matteo4 = @('-Commission', 'res://data/commissions/story/guild_matteo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Patient')
 	matteo4wrong = @('-Commission', 'res://data/commissions/story/guild_matteo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Patient', '-Miss', '0.1')
 	matteo4rash = @('-Commission', 'res://data/commissions/story/guild_matteo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6')
-	matteo4tiers = @('-Commission', 'res://data/commissions/story/guild_matteo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5,last', '-Patient')
+	matteo4tiers = @('-Commission', 'res://data/commissions/story/guild_matteo.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5,6', '-Patient')
 	# Plan 069 decision 1750: the tenth opponent Bastiano (borrowed hands) with the two test commissions under tests/fixtures/bastiano (not in data/). bastihand* = the sword-hand trial (self-set 7 x 3) at tier 1 with the hand-reading bot that finishes on the sword-side top row (-Counter hand -Finisher top; wrong adds -Miss 0.1; tiers = 1, 2, 3), bastidisarm* = the three-disarm trial at tier 2 with a beat bot (-Guard parry -Jitter 0.15; naive = -Counter disarm_naive hits every opened parry; tiers = 1, 2, 3). They print "stat,", "score,", "parts," (hand) and "disarm," (disarm) lines.
 	bastihand = @('-Commission', 'res://tests/fixtures/bastiano/hand_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Counter', 'hand', '-Finisher', 'top')
 	bastihandwrong = @('-Commission', 'res://tests/fixtures/bastiano/hand_trial.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Counter', 'hand', '-Finisher', 'top', '-Miss', '0.1')
