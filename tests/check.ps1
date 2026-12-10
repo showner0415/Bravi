@@ -8,14 +8,16 @@
 # 2. Maps each path with tests/impact.psd1 (Full / FullFast / Rules / Opponents / Ignore) and a reverse index of what the test files load by "res://" strings (D2b). A path no rule knows means everything.
 # 3. Checks the table (exit 2 on a violation): shards, test stems, UI fragments, opponents, STATS_IDS, built res:// paths.
 # 4. Runs only the units that have no OK record for this tree in C:\godot\.bravi-verify-cache (key: tree hash + Godot version + unit). One import per run (a second only when the first had errors).
+# 4b. After the import a load step (tests/load_check.gd) loads every .gd under scripts / scenes / tests; any load or analyzer error fails the run ("load:" line).
 # 5. Prints a summary of about 25 lines (full text: <LogDir>\summary.txt, step logs next to it).
 #
 # Args: -Base <rev> -Head <rev> (select from Base..Head, run on the working tree) -PathsFile <file> (one path per line instead of a diff) -Full -Sim (add the stats layer)
 #   -Bots <name,..|all> (verify bot steps) -Tests <fragments> -Ui <fragments> -Steps <steps> -Shots <dir> (steps open a window and save PNGs; those steps skip cache reads)
 #   -Long (storygold500 + storylong) -NoCache (ignore cached results, still write; compares with the earlier record of this tree) -DryRun -Turn <name> (waits for the test turn queue only when Godot is needed)
 #   -LogDir <dir> -Godot <path> -TablePath <file> (alternate impact table, for table-check tests)
-#   -Budget <sec> (default 0 = no limit; above 0 no new unit starts once that many seconds have passed since the run began, a running unit finishes; the first unit of a call always starts so every call makes progress)
+#   -Budget <sec> (default 0 = no limit; above 0 no new unit starts once that many seconds have passed since the run began (the wait for the turn is not counted), a running unit finishes; the first unit of a call always starts so every call makes progress)
 #   -UiBatch <n> (default 40; with -Budget the missing UI shots run n at a time, one unit group each)
+#   -TestJobs <n> (default 0 = auto = $DefaultTestJobs; test shards A..D and stats run side by side up to n processes; a new one starts only while free memory minus what the running ones will still use stays above one more job plus 1536 MB; -TestJobs 1 = one after another)
 #   check.ps1 -Turn <name> -Full -Budget 120   # run again until CHECK is not PARTIAL (records are kept per unit in the cache)
 # Exit: 0 pass, 1 fail, 2 table / argument error, 3 no turn, 4 partial (budget stopped, nothing failed; no trusted mark).
 param(
@@ -37,7 +39,8 @@ param(
 	[string]$Godot = '',
 	[string]$TablePath = '',
 	[int]$Budget = 0,
-	[int]$UiBatch = 40
+	[int]$UiBatch = 40,
+	[int]$TestJobs = 0
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -613,9 +616,17 @@ $budgetSkipped = New-Object System.Collections.Generic.List[string]
 $budgetStarts = 0
 $budgetDone = 0
 $budgetStopSec = 0
+# Q02 task 0 (2026-12-10): one test process peaks at 332..458 MB (console wrapper + main), so 500 MB each; min(4, (4700 - 1536) / 458) = 4 jobs
+$DefaultTestJobs = 4
+$TestJobMB = 500
+if ($env:BRAVI_CHECK_TEST_MEM_MB -match '^\d+$') { $TestJobMB = [int]$env:BRAVI_CHECK_TEST_MEM_MB }
+$tjItems = New-Object System.Collections.Generic.List[object]
+$turnWaitSec = 0
+$tjRan = $false; $tjWall = 0; $tjJobs = 1; $tjMaxRun = 0; $tjWaits = 0; $tjMinFree = 0
 function Test-BudgetStop([string[]]$ids) {
 	if ($Budget -gt 0 -and $script:budgetStarts -gt 0) {
-		$elapsed = ((Get-Date) - $started).TotalSeconds
+		# Q02: the budget clock starts when the turn is granted; counting the queue wait left one unit per call on busy days
+		$elapsed = ((Get-Date) - $started).TotalSeconds - $turnWaitSec
 		if ($elapsed -ge $Budget) {
 			if ($script:budgetSkipped.Count -eq 0) { $script:budgetStopSec = [int]$elapsed }
 			foreach ($sid in $ids) { $script:budgetSkipped.Add($sid) }
@@ -664,8 +675,11 @@ if (-not $needGodot) {
 		if ($Turn) {
 			$wt = 'C:\godot\bravi\tests\wait_turn.ps1'
 			if (-not (Test-Path -LiteralPath $wt)) { $wt = Join-Path $PSScriptRoot 'wait_turn.ps1' }
+			$swTurn = Get-Date
 			$tw = & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -MaxWaitSec 0
 			$turnTaken = $true
+			$turnWaitSec = [int]((Get-Date) - $swTurn).TotalSeconds
+			if ($turnWaitSec -ge 5) { Out-Line "turn: waited ${turnWaitSec}s" }
 			if ($LASTEXITCODE -ne 0) { Out-Line 'turn: not granted'; Finish 3 'FAIL (no turn)' }
 		}
 		# --- import (once; a second only when the first had errors)
@@ -691,14 +705,86 @@ if (-not $needGodot) {
 		}
 		Out-Line "import: $importText [${impSec}s]"
 
+		# --- load check: every .gd under scripts / scenes / tests must load (analyzer errors of unpicked scripts fail here)
+		$swLoad = Get-Date
+		$loadOut = cmd /c "`"$Godot`" --headless --path `"$root`" --script res://tests/load_check.gd 2>&1"
+		$loadExit = $LASTEXITCODE; $godotRuns++
+		$loadOut | Set-Content -Encoding UTF8 -Path (Join-Path $LogDir 'load.log')
+		$loadSec = [int]((Get-Date) - $swLoad).TotalSeconds
+		$loadFailLines = @($loadOut | Where-Object { $_ -match '^LOADFAIL,' })
+		$loadSumLines = @($loadOut | Where-Object { $_ -match '^LOADCHECK,\d+,\d+\s*$' })
+		$loadErr = @($loadOut | Where-Object { $_ -match $errorPattern -or $_ -match 'Parse Error' })
+		$loadCount = 0; $loadBad = 0
+		if ($loadSumLines.Count -eq 1) {
+			$loadParts = ([string]$loadSumLines[0]).Trim().Split(',')
+			$loadCount = [int]$loadParts[1]; $loadBad = [int]$loadParts[2]
+		}
+		if ($loadExit -ne 0 -or $loadSumLines.Count -ne 1 -or $loadBad -gt 0 -or $loadErr.Count -gt 0) {
+			@($loadFailLines + $loadErr) | Select-Object -First 10 | ForEach-Object { $failLines.Add("  $_") }
+			Out-Line "load: FAIL ($loadCount scripts) [${loadSec}s]"
+			Out-Line 'fail:'; foreach ($l in $failLines) { Out-Line $l }
+			Finish 1 'FAIL (load)'
+		}
+		Out-Line "load: OK ($loadCount scripts) [${loadSec}s]"
+
 		# --- tests: one process per shard and layer, only the units that are missing
-		function Invoke-TestRun([string]$label, [string]$layer, $stems, [bool]$allStems) {
-			$args2 = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'run_tests.ps1'), '-SkipImport', '-Godot', $Godot, '-Layer', $layer)
-			if (-not $allStems) { $args2 += @('-Only', (($stems | ForEach-Object { $_ + '.gd' }) -join ',')) }
-			$t0 = Get-Date
-			$out = & powershell @args2
+		# Q02 D1/D2: Start-Process with one argument string (PS 5.1 joins an array without quotes); the child writes UTF-8 because this script sets the console output code page (top of file)
+		function Start-TestJob([string]$label, [string]$layer, $stems, [bool]$allStems) {
+			$q = [string][char]34
+			$a = "-NoProfile -ExecutionPolicy Bypass -File $q$(Join-Path $PSScriptRoot 'run_tests.ps1')$q -SkipImport -Godot $q$Godot$q -Layer $layer"
+			if (-not $allStems) { $a += " -Only $q$((($stems | ForEach-Object { $_ + '.gd' }) -join ','))$q" }
+			$a += " -LogFile $q$(Join-Path $LogDir "godot-$label.log")$q"
+			$outF = Join-Path $LogDir "tests-$label.out"; $errF = Join-Path $LogDir "tests-$label.err"
+			$oldSave = $env:BRAVI_SAVE_PATH; $oldSet = $env:BRAVI_SETTINGS_PATH
+			$env:BRAVI_SAVE_PATH = "user://bravi_check_${label}_save.json"
+			$env:BRAVI_SETTINGS_PATH = "user://bravi_check_${label}_settings.json"
+			try {
+				$p = Start-Process -FilePath powershell -ArgumentList $a -NoNewWindow -PassThru -RedirectStandardOutput $outF -RedirectStandardError $errF
+				$null = $p.Handle
+			} finally {
+				if ($null -eq $oldSave) { Remove-Item Env:BRAVI_SAVE_PATH -ErrorAction SilentlyContinue } else { $env:BRAVI_SAVE_PATH = $oldSave }
+				if ($null -eq $oldSet) { Remove-Item Env:BRAVI_SETTINGS_PATH -ErrorAction SilentlyContinue } else { $env:BRAVI_SETTINGS_PATH = $oldSet }
+			}
+			$item = @{ Label = $label; Layer = $layer; Proc = $p; OutF = $outF; ErrF = $errF; T0 = (Get-Date); Secs = -1 }
+			$script:tjItems.Add($item)
+			return $item
+		}
+		# Godot*-named descendants (any depth) of the running jobs: sum over jobs of what each still has to grow to $TestJobMB
+		function Get-JobReserveMB($running) {
+			if (@($running).Count -eq 0) { return 0 }
+			$procs = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, WorkingSetSize -ErrorAction SilentlyContinue)
+			$kids = @{}
+			foreach ($pr in $procs) { $pp = [int]$pr.ParentProcessId; if (-not $kids.ContainsKey($pp)) { $kids[$pp] = New-Object System.Collections.Generic.List[object] }; $kids[$pp].Add($pr) }
+			$reserve = 0.0
+			foreach ($it in $running) {
+				$mb = 0.0; $stack = New-Object System.Collections.Generic.Stack[int]; $seen = @{}
+				$stack.Push([int]$it.Proc.Id)
+				while ($stack.Count -gt 0) {
+					$cur = $stack.Pop()
+					if ($seen.ContainsKey($cur)) { continue }
+					$seen[$cur] = $true
+					if ($kids.ContainsKey($cur)) {
+						foreach ($ch in $kids[$cur]) {
+							if ($ch.Name -like 'Godot*') { $mb += [double]$ch.WorkingSetSize / 1MB }
+							$stack.Push([int]$ch.ProcessId)
+						}
+					}
+				}
+				$reserve += [math]::Max(0.0, $TestJobMB - $mb)
+			}
+			return $reserve
+		}
+		function Get-FreeMB { return [double]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory) / 1024 }
+		function Update-TestJobs {
+			$n = 0
+			foreach ($it in $script:tjItems) {
+				if ($it.Proc.HasExited) { if ($it.Secs -lt 0) { $it.Secs = [int]((Get-Date) - $it.T0).TotalSeconds } } else { $n++ }
+			}
+			if ($n -gt $script:tjMaxRun) { $script:tjMaxRun = $n }
+			return $n
+		}
+		function Complete-TestRun([string]$label, [string]$layer, $out, [int]$secs) {
 			$script:godotRuns++
-			$secs = [int]((Get-Date) - $t0).TotalSeconds
 			$out | Set-Content -Encoding UTF8 -Path (Join-Path $LogDir "tests-$label.log")
 			$fileRows = New-Object System.Collections.Generic.List[object]; $rows = New-Object System.Collections.Generic.List[string]
 			$structural = @($out | Where-Object { $_ -match $errorPattern -or $_ -match '^FAIL \(' })
@@ -732,22 +818,64 @@ if (-not $needGodot) {
 			return $outcome
 		}
 		$testResultText = @{}
+		# jobs list (A..D, stats) -> memory gate -> start (budget checked at the start) -> wait for all -> complete in list order
+		$tjList = New-Object System.Collections.Generic.List[object]
 		foreach ($c in $chunkNames) {
 			$mine = @($missing | Where-Object { $_.Kind -eq 'test' -and $_.Layer -eq 'fast' -and $chunkOf[$_.Stem] -eq $c } | ForEach-Object { $_.Stem })
 			if ($mine.Count -eq 0) { continue }
-			if (Test-BudgetStop @($mine | ForEach-Object { "test.$_.fast" })) { continue }
-			$ranCount += $mine.Count
-			$o = Invoke-TestRun "$c-fast" 'fast' $mine $false
-			$testResultText["$c|fast"] = $o
-			if ($o.Fail -gt 0 -or $o.Structural) { $anyFail = $true }
+			$tjList.Add(@{ Label = "$c-fast"; Layer = 'fast'; Stems = $mine; AllStems = $false; Key = "$c|fast" })
 		}
 		$sm = @($missing | Where-Object { $_.Kind -eq 'test' -and $_.Layer -eq 'stats' } | ForEach-Object { $_.Stem })
-		if ($sm.Count -gt 0 -and -not (Test-BudgetStop @($sm | ForEach-Object { "test.$_.stats" }))) {
-			$ranCount += $sm.Count
-			$allSix = ($sm.Count -eq @($T.StatsFiles).Count)
-			$o = Invoke-TestRun 'stats' 'stats' $sm $allSix
-			$testResultText['stats|stats'] = $o
-			if ($o.Fail -gt 0 -or $o.Structural) { $anyFail = $true }
+		if ($sm.Count -gt 0) {
+			$tjList.Add(@{ Label = 'stats'; Layer = 'stats'; Stems = $sm; AllStems = ($sm.Count -eq @($T.StatsFiles).Count); Key = 'stats|stats' })
+		}
+		if ($tjList.Count -gt 0) {
+			$tjCap = $TestJobs; if ($tjCap -le 0) { $tjCap = $DefaultTestJobs }
+			$tjJobs = $tjCap; $tjRan = $true
+			$swTests = Get-Date
+			$tjMinFree = Get-FreeMB
+			$tjStarted = New-Object System.Collections.Generic.List[object]
+			foreach ($d in $tjList) {
+				$counted = $false; $lastCheck = Get-Date
+				while ($true) {
+					$nRun = Update-TestJobs
+					if ($nRun -eq 0) { break }
+					if ($nRun -lt $tjCap) {
+						$running = @($tjItems | Where-Object { -not $_.Proc.HasExited })
+						$free = Get-FreeMB; if ($free -lt $tjMinFree) { $tjMinFree = $free }
+						if (($free - (Get-JobReserveMB $running)) -ge ($TestJobMB + 1536)) { break }
+						if (-not $counted) { $counted = $true; $tjWaits++ }
+					}
+					$tw = Get-Date
+					while (((Get-Date) - $tw).TotalSeconds -lt 2) {
+						Start-Sleep -Milliseconds 200
+						$before = $nRun; $nRun = Update-TestJobs
+						if ($nRun -lt $before) { break }
+					}
+				}
+				if (Test-BudgetStop @($d.Stems | ForEach-Object { "test.$_.$($d.Layer)" })) { continue }
+				$ranCount += $d.Stems.Count
+				$d.Item = Start-TestJob $d.Label $d.Layer $d.Stems $d.AllStems
+				$tjStarted.Add($d)
+				$null = Update-TestJobs
+			}
+			$lastFreeAt = Get-Date
+			while ((Update-TestJobs) -gt 0) {
+				Start-Sleep -Milliseconds 200
+				if (((Get-Date) - $lastFreeAt).TotalSeconds -ge 2) {
+					$lastFreeAt = Get-Date
+					$free = Get-FreeMB; if ($free -lt $tjMinFree) { $tjMinFree = $free }
+				}
+			}
+			$tjWall = [int]((Get-Date) - $swTests).TotalSeconds
+			foreach ($d in $tjStarted) {
+				$lines = @(Get-Content -Encoding UTF8 -LiteralPath $d.Item.OutF -ErrorAction SilentlyContinue | ForEach-Object { $_.TrimStart([char]65279) })
+				$errLines = @(Get-Content -Encoding UTF8 -LiteralPath $d.Item.ErrF -ErrorAction SilentlyContinue | Where-Object { $_ -ne '' })
+				if ($errLines.Count -gt 0) { $lines += $errLines }
+				$o = Complete-TestRun $d.Label $d.Layer $lines $d.Item.Secs
+				$testResultText[$d.Key] = $o
+				if ($o.Fail -gt 0 -or $o.Structural) { $anyFail = $true }
+			}
 		}
 
 		# --- verify steps (one verify.ps1 per batch; check.ps1 has already imported)
@@ -884,6 +1012,7 @@ if (-not $needGodot) {
 			if (-not $okAllBots) { $anyFail = $true; foreach ($x in @($b.Out | Where-Object { $_ -match 'FAIL' } | Select-Object -First 8)) { $failLines.Add("bots: $x") } }
 		}
 	} finally {
+		foreach ($it in $tjItems) { if ($it.Proc -and -not $it.Proc.HasExited) { & taskkill /T /F /PID $it.Proc.Id | Out-Null } }
 		if ($turnTaken) { & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -Release | Out-Null }
 	}
 }
@@ -912,6 +1041,7 @@ foreach ($layer in @('fast', 'stats')) {
 		Out-Line ("${label}: $status $pass tests [${secs}s] ran $ranHere/$($us.Count) files$cmp")
 	}
 }
+if ($tjRan) { Out-Line ("tests wall: ${tjWall}s, jobs $tjJobs, max running $tjMaxRun, waits $tjWaits, min free $([int]$tjMinFree)MB") }
 foreach ($u in @($units | Where-Object { $_.Kind -eq 'step' })) {
 	$r = Get-Rec $u.Id
 	if (Test-Pending $u.Id) { Out-Line "$($u.Step): left (budget)"; continue }
