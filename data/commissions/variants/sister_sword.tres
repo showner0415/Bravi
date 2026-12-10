@@ -22,6 +22,7 @@ dialogue = "오라버니가 또 아버지 칼을 차고 나가요. 저 칼만 �
 오라버니는 베기를 받아넘기면 칼이 크게 튕겨요. 그때 바로 칼 쥔 쪽 위를 치세요. 찌르기를 받아넘긴 뒤엔 손을 쳐도 칼을 안 놓아요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
 base_reward = 35

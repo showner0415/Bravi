@@ -30,6 +30,7 @@ dialogue = "그날 뒤로 오라버니가 이를 갈며 결투장을 더 내고 
 마지막으로 한 번만 더 져 주세요. 봐준 티가 나면 더 날뛰어요. 몇 번은 막고 받아쳐 주시되, 이겨 버리시면 안 돼요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+duel_music = &"mus_duel_sly"
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_throw")])
 base_reward = 40

@@ -84,6 +84,9 @@ assets/audio/music/mus_title.ogg	97003	-5.68	n/a	-23.00	-5.70	0.03-100.03
 assets/audio/music/mus_counter.ogg	97003	-5.68	n/a	-23.00	-5.70	0.03-100.03
 assets/audio/music/mus_duel.ogg	147001	-2.20	n/a	-23.00	-2.20	0.03-150.03
 assets/audio/music/mus_closing.ogg	116747	-2.30	n/a	-23.00	-2.30	0.28-120.03
+assets/audio/music/mus_duel_frame.ogg	96309	-7.62	n/a	-23.00	-7.60	0.72-100.03
+assets/audio/music/mus_duel_grave.ogg	146946	-11.29	n/a	-23.00	-11.30	0.03-149.98
+assets/audio/music/mus_duel_sly.ogg	147003	-10.45	n/a	-23.00	-10.40	0.03-150.03
 assets/audio/music/sting_settle_full.ogg	4605	-3.20	n/a	-19.90	-3.20	0.02-4.62
 assets/audio/music/sting_settle_part.ogg	3704	-3.90	n/a	-20.00	-3.90	0.02-3.72
 assets/audio/music/sting_settle_none.ogg	3560	-6.03	n/a	-20.00	-6.00	0.03-3.59

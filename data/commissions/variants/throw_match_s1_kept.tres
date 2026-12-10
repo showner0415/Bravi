@@ -23,6 +23,7 @@ opponent = ExtResource("4_opponent")
 opponent_posture_max = 2
 opponent_recover_posture = 1
 stage = ExtResource("5_stage")
+duel_music = &"mus_duel_sly"
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
 base_reward = 40

@@ -30,6 +30,7 @@ dialogue = "오라버니는 한 번만 이기면 체면이 서서 이 무모한 
 오라버니는 찌르기는 금방 거둬들이지만 베고 나면 한참 허우적대요. 몇 번은 막고 받아쳐 주세요. 그렇다고 이겨 버리시면 안 돼요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+duel_music = &"mus_duel_sly"
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_throw")])
 base_reward = 40
