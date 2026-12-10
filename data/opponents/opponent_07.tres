@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=50 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=54format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -494,6 +494,63 @@ script = ExtResource("6_tier")
 from_day = 16
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t6"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut"), SubResource("attack_big_cut")])
 
+[sub_resource type="Resource" id="r_gate3"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "선 채 찍기"
+direction = 0
+tell_time = 0.9
+recovery_time = 1.3
+weight = 2.0
+is_big = false
+signature = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.6, 0.38, 0.12, 1)
+chain = Array[Resource]([SubResource("st_three_1"), SubResource("st_three_2")])
+
+[sub_resource type="Resource" id="r_gate4"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "선 채 찍기"
+direction = 2
+tell_time = 0.9
+recovery_time = 1.3
+weight = 2.0
+is_big = false
+signature = true
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(0.6, 0.38, 0.12, 1)
+chain = Array[Resource]([SubResource("st_four_1"), SubResource("st_four_2"), SubResource("st_four_3")])
+
+[sub_resource type="Resource" id="root_t7"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 2])
+attack_name = "치고 빠지기"
+direction = 0
+tell_time = 0.9
+recovery_time = 1.3
+weight = 2.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.6, 0.38, 0.12, 1)
+variants = Array[Resource]([SubResource("r_rev"), SubResource("r_two"), SubResource("r_stand"), SubResource("r_three"), SubResource("r_four"), SubResource("r_gate3"), SubResource("r_gate4")])
+
+[sub_resource type="Resource" id="tier_7"]
+script = ExtResource("6_tier")
+from_day = 67
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t7"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut"), SubResource("attack_big_cut")])
+
 [resource]
 script = ExtResource("3_opponent")
 part_effects = ExtResource("7_fx")
@@ -525,4 +582,4 @@ stagger_pose = SubResource("pose_stagger")
 complacent_pose = SubResource("pose_complacent")
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t1"), SubResource("attack_big_cut")])
 habits = Array[ExtResource("2_habit")]([SubResource("habit_close")])
-tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6")])
+tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6"), SubResource("tier_7")])

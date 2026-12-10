@@ -1116,7 +1116,7 @@ func t426_recurring() -> String:
 # ================================================================ T427
 
 ## 늦은 단(결정 2245, 계획 094): 앞 단과 고유 하나만 다르고, 날이 매듭 이야기 바로 뒤다. 순수 함수(입력 → 문제 목록)다.
-func late_tier_problems(prev: Array, now: Array, from_day: int, tale_from: int, other_days: Array, label: String) -> Array[String]:
+func late_tier_problems(prev: Array, now: Array, from_day: int, tale_from: int, other_days: Array, label: String, ladder_max: int = 16) -> Array[String]:
 	var out: Array[String] = []
 	if from_day != tale_from + 1:
 		out.append("[①] %s: from_day %d (기대 이야기의 from_day %d + 1)" % [label, from_day, tale_from])
@@ -1143,8 +1143,8 @@ func late_tier_problems(prev: Array, now: Array, from_day: int, tale_from: int, 
 	if changed != 1 or prev_sig.size() != now_sig.size():
 		out.append("[②] %s: 고유가 앞 단과 %d개 다르다(기대 하나)" % [label, changed])
 	for day in other_days:
-		if int(day) > 16:
-			out.append("[③] %s: 늦은 단이 아닌 단이 %d일차에 선다(1주차 사다리 ≤ 16)" % [label, int(day)])
+		if int(day) > ladder_max:
+			out.append("[③] %s: 늦은 단이 아닌 단이 %d일차에 선다(사다리 ≤ %d)" % [label, int(day), ladder_max])
 	return out
 
 
@@ -1172,7 +1172,7 @@ func t427_late_tiers() -> String:
 				other_days.append(opp.tiers[i].from_day)
 		var prev: Array = opp.tiers[index - 1].attacks
 		var now: Array = opp.tiers[index].attacks
-		errs.append_array(late_tier_problems(prev, now, opp.tiers[index].from_day, tale_from, other_days, id))
+		errs.append_array(late_tier_problems(prev, now, opp.tiers[index].from_day, tale_from, other_days, id, int(spec.get("ladder_max", 16))))
 		_expect(errs, opp.tiers[index].from_day == int(spec["from_day"]), "[①] %s: from_day %d (표 %d)" % [id, opp.tiers[index].from_day, int(spec["from_day"])])
 		if sample.is_empty():
 			sample = [prev, now, opp.tiers[index].from_day, tale_from, other_days]

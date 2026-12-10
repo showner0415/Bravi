@@ -33,3 +33,4 @@ success_line = "그 여자가 지쳐서 돌아갔어요. 구경하던 손님이 
 decline_line = "그래요. 오늘은 덧문을 내리고 기다릴게요."
 fail_line = "그 여자가 아직 칼을 들고 서 있어요. 구경꾼만 늘었네요. 보수는 못 드려요."
 partial_line = "먼저 칼이 닿았다고들 해요. 가게가 시비를 건 꼴이 됐으니 깎을게요."
+excluded_flags = PackedStringArray("knot.lace")

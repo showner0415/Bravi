@@ -104,6 +104,8 @@ const RECURRING_STEPS := [
 		"done_flag": "knot.veteran", "kept_flag": "veteran_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 52, "decision": 2584},
 	{"base": "res://data/commissions/variants/first_blood_usurer.tres", "kept": "res://data/commissions/variants/first_blood_usurer_s1_kept.tres", "failed": "res://data/commissions/variants/first_blood_usurer_s1_failed.tres",
 		"done_flag": "knot.dojo", "kept_flag": "dojo_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 32, "decision": 2585},
+	{"base": "res://data/commissions/variants/milliner_hold.tres", "kept": "res://data/commissions/variants/milliner_hold_s1_done.tres", "failed": "",
+		"done_flag": "knot.lace", "kept_flag": "knot.lace", "same_duel_kept": true, "same_duel_failed": false, "done_from_day": 56, "decision": 2598},
 ]
 
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.
@@ -130,4 +132,4 @@ const DOOR_SLOTS := [
 const TAIL_B_FROM := 79
 
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
-const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}, "opponent_02": {"tier": 8, "from_day": 53, "after_tale": "veteran_4", "decision": 2581}, "opponent_03": {"tier": 7, "from_day": 33, "after_tale": "dojo_4", "decision": 2582}}
+const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}, "opponent_02": {"tier": 8, "from_day": 53, "after_tale": "veteran_4", "decision": 2581}, "opponent_03": {"tier": 7, "from_day": 33, "after_tale": "dojo_4", "decision": 2582}, "opponent_06": {"tier": 7, "from_day": 57, "after_tale": "lace_4", "decision": 2595}, "opponent_07": {"tier": 7, "from_day": 67, "after_tale": "wedding_3", "decision": 2596}, "opponent_13": {"tier": 6, "from_day": 59, "after_tale": "masterpiece_3", "decision": 2608, "ladder_max": 58}, "opponent_14": {"tier": 6, "from_day": 79, "after_tale": "relic_4", "decision": 2609, "ladder_max": 74}}

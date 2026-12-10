@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 72
+const ROW_COUNT := 74
 const KIND_COUNT := 10
 
 
@@ -138,6 +138,9 @@ func _rows() -> Array[Dictionary]:
 		rows.append(_row(path, "실수", first_bad, win, 40, 40, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "실수", rash, win, 55, 55, true))
+	# 096d2의 한 갈래 사본(결정 2600): 조건 칸이 blocks_needed 6 · early_touch_penalty 55라 같은 사건을 경로만 바꿔 쓰고 실수 띠는 100 - 55 = 45.
+	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "실수", rash, win, 45, 45, true))
 	# 몸통 지정, 유효타만 본다(다른 부위 유효타 -30)
 	rows.append(_row(CHAINS + "relic_3.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))

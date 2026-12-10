@@ -29,11 +29,14 @@ const STYLE_NAME := "길목 지키기"
 ## 고유 색(결정 2459): 밤길빛.
 const SIG_COLOR := Color(0, 0.28, 0.34, 1.0)
 const BIG_CUT_COLOR := Color(1, 0.5, 0.1)
-const FROM_DAYS: Array[int] = [65, 68, 71, 74]
+const FROM_DAYS: Array[int] = [65, 68, 71, 74, 79]
+## 결정 2609: 6단의 "버텨 서기" — 빠지기 길에서 withdraw만 지운 짝(그 밖의 꼴은 빠지기 길과 같다).
+const STAND_NAME := "버텨 서기"
 ## 단마다의 공격 이름(결정 2462). 순서는 상관없다.
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "길목 지키기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "길목 지키기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "길목 지키기", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "길목 지키기", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "길목 지키기", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "길목 지키기", "겹찌르기"],
@@ -56,8 +59,9 @@ const WITHDRAW_RECOVERY := 1.3
 const ROOT_WEIGHT := 2.0
 const SHOVE_HINT := "밀친다 — 붙었으면 한 칸 빠져라"
 ## 단마다 길의 수 · 그 가운데 밀치기 길의 수(결정 2461 표).
-const WANT_LANES: Array[int] = [3, 6, 6, 8, 8]
-const WANT_SHOVES: Array[int] = [1, 2, 2, 4, 4]
+const WANT_LANES: Array[int] = [3, 6, 6, 8, 8, 10]
+const WANT_SHOVES: Array[int] = [1, 2, 2, 4, 4, 4]
+const WANT_STANDS: Array[int] = [0, 0, 0, 0, 0, 2]
 const REACTION_FLOOR := 0.5
 const MIN_GAP := 0.55
 const EPS := 1e-4
@@ -171,16 +175,16 @@ func t437_fourteenth_opponent() -> String:
 	if Stage6.ART_PENDING.has("opponent_14.tres"):
 		errs.append("stage6_tests.gd ART_PENDING에 opponent_14.tres가 있다(제 몸이다)")
 	# ④ 단 다섯 · 날.
-	if ugo.tier_count() != 5 or ugo.tiers.size() != FROM_DAYS.size():
-		errs.append("단 %d개 (기대 5)" % ugo.tier_count())
+	if ugo.tier_count() != 6 or ugo.tiers.size() != FROM_DAYS.size():
+		errs.append("단 %d개 (기대 6)" % ugo.tier_count())
 	else:
 		for i in FROM_DAYS.size():
 			if ugo.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 날 %d (기대 %d)" % [i + 2, ugo.tiers[i].from_day, FROM_DAYS[i]])
-	var day_tiers := [ugo.tier_for_day(64), ugo.tier_for_day(65), ugo.tier_for_day(67), ugo.tier_for_day(68), ugo.tier_for_day(70), ugo.tier_for_day(71), ugo.tier_for_day(73), ugo.tier_for_day(74), ugo.tier_for_day(99)]
-	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4]:
-		errs.append("날이 단을 못 고른다 (64 · 65 · 67 · 68 · 70 · 71 · 73 · 74 · 99 → %s)" % str(day_tiers))
-	if ugo.style_label(1) != "우고 · 길목 지키기" or ugo.style_label(65) != "우고 · 길목 지키기 2단" or ugo.style_label(99) != "우고 · 길목 지키기 5단":
+	var day_tiers := [ugo.tier_for_day(64), ugo.tier_for_day(65), ugo.tier_for_day(67), ugo.tier_for_day(68), ugo.tier_for_day(70), ugo.tier_for_day(71), ugo.tier_for_day(73), ugo.tier_for_day(74), ugo.tier_for_day(78), ugo.tier_for_day(79), ugo.tier_for_day(99)]
+	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]:
+		errs.append("날이 단을 못 고른다 (64 · 65 · 67 · 68 · 70 · 71 · 73 · 74 · 78 · 79 · 99 → %s)" % str(day_tiers))
+	if ugo.style_label(1) != "우고 · 길목 지키기" or ugo.style_label(65) != "우고 · 길목 지키기 2단" or ugo.style_label(99) != "우고 · 길목 지키기 6단":
 		errs.append("style_label '%s' · '%s' · '%s'" % [ugo.style_label(1), ugo.style_label(65), ugo.style_label(99)])
 	var lists := _s._tier_lists(ugo)
 	if lists.size() != TIER_NAMES.size():
@@ -469,11 +473,14 @@ func _tier_errors(attacks: Array, tier_index: int, ugo: OpponentData, weapon: We
 	if lanes.size() != WANT_LANES[tier_index]:
 		out.append("길 %d개 (기대 %d)" % [lanes.size(), WANT_LANES[tier_index]])
 	var shoves := 0
+	var stands := 0
 	var shove_dirs := {}
 	var tell_pose: Resource = null
 	var strike_pose: Resource = null
 	for lane: AttackData in lanes:
 		out.append_array(_lane_errors(lane, ugo, weapon))
+		if lane.attack_name == STAND_NAME:
+			stands += 1
 		if lane.shove:
 			shoves += 1
 			shove_dirs[int(lane.direction)] = true
@@ -484,6 +491,8 @@ func _tier_errors(attacks: Array, tier_index: int, ugo: OpponentData, weapon: We
 				out.append("밀치기 길의 포즈가 서로 다른 하위 자원이다")
 	if shoves != WANT_SHOVES[tier_index]:
 		out.append("밀치기 길 %d개 (기대 %d)" % [shoves, WANT_SHOVES[tier_index]])
+	if stands != WANT_STANDS[tier_index]:
+		out.append("버텨 서기 길 %d개 (기대 %d)" % [stands, WANT_STANDS[tier_index]])
 	if tier_index < 3 and (shove_dirs.size() != 1 or not shove_dirs.has(1)):
 		out.append("옆 줄 밀치기가 4단 앞에 있다 (밀치기의 방향 %s)" % str(shove_dirs.keys()))
 	if tier_index >= 3 and (shove_dirs.size() != 3):
@@ -496,7 +505,8 @@ func _lane_errors(lane: AttackData, opp: OpponentData, weapon: WeaponData) -> Ar
 	var out: Array[String] = []
 	var strikes := _s._strike_list(lane)
 	var where := "방향 %d · 높이 %s · 타격 %d개" % [int(lane.direction), str(lane.heights), strikes.size()]
-	if lane.attack_name != STYLE_NAME or not lane.signature:
+	var stand := lane.attack_name == STAND_NAME
+	if (lane.attack_name != STYLE_NAME and not stand) or not lane.signature:
 		out.append("%s: 이름 '%s' · signature %s" % [where, lane.attack_name, lane.signature])
 	if absf(lane.tell_time - LANE_TELL) > EPS:
 		out.append("%s: 예비 %.2f (기대 %.2f)" % [where, lane.tell_time, LANE_TELL])
@@ -534,7 +544,9 @@ func _lane_errors(lane: AttackData, opp: OpponentData, weapon: WeaponData) -> Ar
 		if lane.tell_hint != SHOVE_HINT:
 			out.append("%s: 밀치기의 귀띔 '%s'" % [where, lane.tell_hint])
 	else:
-		if not lane.withdraw:
+		if stand and lane.withdraw:
+			out.append("%s: 버텨 서기에 withdraw가 있다" % where)
+		elif not stand and not lane.withdraw:
 			out.append("%s: 밀치기도 빠지기도 아닌 길이다" % where)
 		if int(lane.direction) != 0 and int(lane.direction) != 2:
 			out.append("%s: 빠지기 길이 옆 줄에서 시작하지 않는다" % where)
@@ -605,6 +617,11 @@ func _check_bent(errs: Array[String], ugo: OpponentData, weapon: WeaponData) -> 
 	top.heights = top_heights
 	if not _has_text(_lane_errors(top, ugo, weapon), "(2,0)"):
 		errs.append("[③] 빠지기 길에 (2,0)을 넣은 사본을 ①이 못 잡는다")
+	# 5단 빠지기 길에서 withdraw만 지운 사본(이름 그대로 — 이름이 '버텨 서기'일 때만 서야 한다).
+	var unbent := two_step.duplicate() as AttackData
+	unbent.withdraw = false
+	if not _has_text(_lane_errors(unbent, ugo, weapon), "밀치기도 빠지기도 아닌"):
+		errs.append("[③] 빠지기 길에서 withdraw만 지운 사본을 ①이 못 잡는다")
 
 
 # ---------------------------------------------------------------- 봇 판

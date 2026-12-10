@@ -22,7 +22,7 @@ const STYLE_NAME := "속임 베기"
 const HINT := ""
 ## 고유 색(결정 673): 라임빛.
 const SIG_COLOR := Color(0.6, 1.0, 0.1, 1.0)
-const FROM_DAYS: Array[int] = [7, 9, 11, 13, 15]
+const FROM_DAYS: Array[int] = [7, 9, 11, 13, 15, 57]
 ## 뿌리와 변주의 값(결정 675 — 모든 단에서 같다). 결정 678의 값 고침(② 가중치 2 → 3, 끝의 빈틈 1.2 → 1.4)이 옮길 수 있다.
 const ROOT_TELL := 0.9
 const ROOT_RECOVERY := 1.2
@@ -31,7 +31,7 @@ const ROOT_WEIGHT := 2.0
 const THRUST_WEIGHT := 3.0
 const CUT_RECOVERY := 0.55
 ## 가방(결정 676): 찌르기 + 좌우 베기 둘 + 속임 + 3단의 겹찌르기 + 5단의 찌르고 베기. 위 가중치를 옮기면 함께 옮긴다. 큰 베기 무게 2 — 결정 1960.
-const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11]
+const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11, 11]
 ## 두 틱 + 여유: 타격 사이의 간격은 판정 틱에 얹힌다.
 const TIME_TOL := 0.04
 
@@ -46,7 +46,11 @@ const ROUTE_SPECS := {
 	"두 번 속임": [[0, [0], true, 0.9], [2, [0], true, 0.6], [1, [1, 2], false, 0.65]],
 	"왼쪽으로": [[2, [0], true, 0.9], [0, [1, 2], false, 0.65]],
 	"두 겹 속임": [[2, [1], true, 0.9], [0, [1], false, 0.65], [0, [0], true, 0.6], [2, [1], false, 0.65]],
+	"내민 베기": [[0, [0], false, 0.9], [2, [0], true, 0.6], [1, [1, 2], false, 0.65]],
+	"내민 베기 낮게": [[0, [0], false, 0.9], [1, [0], true, 0.6], [2, [2], false, 0.65]],
 }
+## 7단 길의 첫 타격(뿌리 자리의 변주)은 속임 베기가 아니라 "내민 베기"라는 이름이다(계획 096d2). 걸음의 이름은 그대로 속임 베기.
+const ROUTE_HEAD_NAMES := {"내민 베기": "내민 베기", "내민 베기 낮게": "내민 베기"}
 ## 단마다의 길(변주까지). 3단은 2단과, 5단은 4단과 같다.
 const TIER_ROUTES := [
 	["오른쪽으로", "같은 쪽 낮게"],
@@ -55,6 +59,7 @@ const TIER_ROUTES := [
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로"],
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로"],
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로", "두 겹 속임"],
+	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로", "두 겹 속임", "내민 베기", "내민 베기 낮게"],
 ]
 ## 큰 베기는 단발 셋 바로 뒤의 한 장이다(계획 R05c 결정 1954).
 const TIER_NAMES := [
@@ -62,6 +67,7 @@ const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
 ]
@@ -223,8 +229,8 @@ func t136_sixth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BEATRICE_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["dojo_2.tres", "lace_2.tres", "market_silvio.tres", "after_baker.tres", "draper_silk.tres", "easter_feud.tres", "milliner_hold.tres", "milliner_hold_pre_mask.tres", "pair_baker.tres", "rival_milliner.tres", "sister_hat.tres", "sister_hat_s1_failed.tres", "sister_hat_s1_kept.tres", "usurer_hand.tres", "usurer_hand_s1_done.tres"]:
-		errs.append("베아트리체를 거는 의뢰 %s (기대 dojo_2.tres · lace_2.tres · market_silvio.tres · after_baker.tres · draper_silk.tres · easter_feud.tres · milliner_hold.tres · milliner_hold_pre_mask.tres · pair_baker.tres · rival_milliner.tres · sister_hat.tres · sister_hat_s1_failed.tres · sister_hat_s1_kept.tres · usurer_hand.tres · usurer_hand_s1_done.tres, 계획 048 · 068 · 076 · 076b · 076c · 094 · 079b · 080 · 096b)" % str(users))
+	if users != ["dojo_2.tres", "lace_2.tres", "market_silvio.tres", "after_baker.tres", "draper_silk.tres", "easter_feud.tres", "milliner_hold.tres", "milliner_hold_pre_mask.tres", "milliner_hold_s1_done.tres", "pair_baker.tres", "rival_milliner.tres", "sister_hat.tres", "sister_hat_s1_failed.tres", "sister_hat_s1_kept.tres", "usurer_hand.tres", "usurer_hand_s1_done.tres"]:
+		errs.append("베아트리체를 거는 의뢰 %s (기대 dojo_2.tres · lace_2.tres · market_silvio.tres · after_baker.tres · draper_silk.tres · easter_feud.tres · milliner_hold.tres · milliner_hold_pre_mask.tres · milliner_hold_s1_done.tres · pair_baker.tres · rival_milliner.tres · sister_hat.tres · sister_hat_s1_failed.tres · sister_hat_s1_kept.tres · usurer_hand.tres · usurer_hand_s1_done.tres, 계획 048 · 068 · 076 · 076b · 076c · 094 · 079b · 080 · 096b)" % str(users))
 	return _ok(errs)
 
 
@@ -338,7 +344,8 @@ func _check_route(errs: Array[String], k: int, route: AttackData, colors: Array[
 	if route_name == "":
 		errs.append("%s: 표에 없는 길이다" % label)
 		return key
-	if route.attack_name != STYLE_NAME or route.is_big or route.sweep or route.dive or route.needs_raised_guard:
+	var head_name: String = ROUTE_HEAD_NAMES.get(route_name, STYLE_NAME)
+	if route.attack_name != head_name or route.is_big or route.sweep or route.dive or route.needs_raised_guard:
 		errs.append("%s: 이름 '%s' · 큰 공격 %s · 휩쓸기 %s · 뛰어들기 %s · 올려 막기 %s" % [label, route.attack_name, route.is_big, route.sweep, route.dive, route.needs_raised_guard])
 	if not _near(route.tell_time, ROOT_TELL) or not _near(route.recovery_time, ROOT_RECOVERY) or not is_equal_approx(route.weight, ROOT_WEIGHT):
 		errs.append("%s: 뿌리의 예비 %.2f · 빈틈 %.2f · 가중치 %.1f (기대 %.2f · %.2f · %.1f)" % [label, route.tell_time, route.recovery_time, route.weight, ROOT_TELL, ROOT_RECOVERY, ROOT_WEIGHT])
@@ -355,7 +362,7 @@ func _check_route(errs: Array[String], k: int, route: AttackData, colors: Array[
 		colors.append(strike.pose_color)
 		if not _near(strike.tell_time, float(row[3])):
 			errs.append("%s: %d번째 타격 앞의 간격 %.2f (기대 %.2f)" % [label, j + 1, strike.tell_time, float(row[3])])
-		if strike.attack_name != STYLE_NAME or not strike.signature or strike.is_big or strike.sweep or strike.dive or strike.needs_raised_guard:
+		if strike.attack_name != (head_name if j == 0 else STYLE_NAME) or not strike.signature or strike.is_big or strike.sweep or strike.dive or strike.needs_raised_guard:
 			errs.append("%s: %d번째 타격의 이름 '%s' · 고유 %s" % [label, j + 1, strike.attack_name, strike.signature])
 		if j > 0 and not _near(strike.recovery_time, 0.0):
 			errs.append("%s: %d번째 타격(걸음)의 빈틈 %.2f (기대 0)" % [label, j + 1, strike.recovery_time])
@@ -704,12 +711,14 @@ func _practice_checks(errs: Array[String]) -> void:
 	if not head_texts.has("베아트리체") or not head_texts.has(STYLE_NAME):
 		errs.append("[③] TrialHead의 글 %s에 '베아트리체'와 '속임 베기'가 없다" % str(head_texts))
 	var pick := _select.find_child("StyleTierPick", true, false) as OptionButton
-	if pick == null or pick.item_count != 6:
-		errs.append("[③] StyleTierPick의 항목 %s (기대 6)" % ("없음" if pick == null else str(pick.item_count)))
+	if pick == null or pick.item_count != 7:
+		errs.append("[③] StyleTierPick의 항목 %s (기대 7)" % ("없음" if pick == null else str(pick.item_count)))
 	_check_drill_and_help(errs, "1단")
 	if pick != null:
 		pick.item_selected.emit(5)
 		_check_drill_and_help(errs, "6단")
+		pick.item_selected.emit(6)
+		_check_drill_and_help(errs, "7단")
 
 
 func _check_drill_and_help(errs: Array[String], label: String) -> void:
