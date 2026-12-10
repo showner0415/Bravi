@@ -83,6 +83,8 @@ playtester에게는 창에서 볼 항목만 적어 보낸다(자동 확인을 �
 - **한 번 읽은 범위는 다시 읽지 않는다.** 필요한 줄 번호 · 값은 처음 읽을 때 머릿속(답의 메모)에 적어 둔다. 다시 필요하면 Grep으로 그 줄만 본다.
 - **고친 뒤 다시 읽어 확인하지 않는다.** 고침은 Edit · Write로만 한다 — 맞지 않으면 도구가 오류를 내니 성공은 성공이다. Bash의 `sed` · `awk`로 고치지 않는다(조용히 실패한 적이 있고 — 057, 파일이 바뀌었다며 다시 Read를 부른다). 넣은 것을 꼭 보아야 하면 `git diff -- <파일>` 한 번.
 - **30KB 넘는 파일**은 Grep으로 자리를 찾고 offset · limit으로 그 범위만 읽는다(CLAUDE.md 11장 "지시문").
+- **세션 폴더 밖의 파일은 고치기 전에 고칠 범위를 한 번 Read한다**(사용자 2026-12-11 "헛도는 호출" — 12-08~12-10의 "File has not been read yet" 156회가 모두 여기서 났다, 폴더 안은 0회). 세션이 시작한 폴더(보통 `C:\godot\bravi`) 안의 파일은 Read 없이 Edit가 되지만, 다른 작업 나무(`C:\godot\bravi-*`) · 스크래치패드 · 메모리 폴더의 파일은 Read한 적이 없으면 Edit · Write가 실패한다. Grep · `git diff` · `cat`으로 본 것은 Read로 치지 않는다. 그러니 그런 파일은 Grep으로 자리를 찾은 뒤 그 범위를 offset · limit으로 Read하고 나서 Edit한다(파일마다 한 번이면 된다 — 위의 "다시 읽지 않는다"와 어긋나지 않는다). 메인은 구현자 지시문에 작업 나무의 경로와 이 줄을 함께 적는다.
+- **Read 한 번은 25,000토큰까지다**(한글 문서로 60KB 안팎 — 넘으면 오류만 돌아온다, 12-08~12-10에 10회). 줄이 긴 문서는 limit을 줘도 넘는다: `docs/PROGRESS.md`(한 줄 평균 1.5KB) · `HANDOFF.md` · `HANDOFF_HISTORY.md` · `BACKLOG.md` · `DECISIONS.md` · `docs/story/characters.md` · `docs/style/SOUND_BIBLE.md` · 70KB 넘는 계획 파일(48개)은 통째로 읽지 않고, Grep으로 줄 번호를 찾아 limit 40줄 안팎으로 읽는다(코드는 400줄 안팎). `allow_large`는 쓰지 않는다. 끝에 덧붙이기만 할 때는 `Grep -n`으로 마지막 줄을 찾아 그 한 줄만 Read한다.
 
 ## 실행과 종료
 
