@@ -141,7 +141,7 @@
   - S4 엔딩 뒤: (방향) 건너편 클라라와 진열창 하나를 나눈다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 대리인을 사서 제 상대로 세우고 져 달라 한다(평판까지 깎이는 판) — `data/commissions/variants/after_baker.tres`. 복선은 `data/commissions/variants/pair_hatter.tres` 반쯤 해냄의 줄 "저까지 못된 이웃 소리를 듣잖아요?". 〔판〕
 - 칼과 사연: 속임 베기. 휘두르는 척을 섞는 칼은 남의 모자를 씌워 보이고 제 모자를 파는 손과 같다(클라라의 사연 "모자 고르듯 처음 내민 쪽을 덥석 막지 마세요"). 버릇 "소매를 두 번 스치면 챙 베기로 위를 두 번"은 모자 가게의 칼이다. 단은 5~15일차이고 57일차에 늦은 단 하나. 〔판〕
-- 나오는 판: `data/commissions/variants/after_baker.tres` · `data/commissions/variants/pair_hatter.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/chains/lace_2.tres` · `data/commissions/chains/lace_4.tres`(의뢰인) · `data/commissions/variants/draper_silk.tres` · `data/commissions/variants/easter_feud.tres` · `data/commissions/variants/pair_baker.tres` · 꼬리에서 상대로만: sister_hat · milliner_hold · `data/commissions/variants/milliner_hold_s1_done.tres` · usurer_hand
+- 나오는 판: `data/commissions/variants/after_baker.tres` · `data/commissions/variants/pair_hatter.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/chains/lace_2.tres` · `data/commissions/chains/lace_4.tres`(의뢰인) · `data/commissions/variants/draper_silk.tres` · `data/commissions/variants/easter_feud.tres` · `data/commissions/variants/pair_baker.tres` · `data/commissions/variants/silvio_band.tres` · 꼬리에서 상대로만: sister_hat · milliner_hold · `data/commissions/variants/milliner_hold_s1_done.tres` · usurer_hand
 
 ## emilio
 - 이름: 에밀리오 — 「포목상 에밀리오」 · 되풀이 의뢰인
@@ -248,17 +248,17 @@
 ## boar
 - 이름: 멧돼지 — 상대 「멧돼지」(opponent_09) · 칸은 마테오와의 사이로 쓴다(2169)
 - 겉의 바람: (몰이 의뢰가 말하는 짐승) 축제 마지막 날 광장에 풀려 앞발을 들고 달려드는 시험거리. 정수리 리본을 끊는 사람이 그해의 몰이꾼이다. 〔판〕
-- 속의 필요: (마테오가 그 짐승에게서 보는 것) 아버지가 저를 세우는 자리. 장부 넘기는 손뿐인 그에게 짐승은 비키지 않고 맞서야 멈추는 것 — 아버지의 기대 그 자체다. 〔비침〕
+- 속의 필요: (마테오가 그 짐승에게서 보는 것) 아버지가 저를 세우는 자리. 장부 넘기는 손뿐인 그에게 짐승은 비키지 않고 맞서야 멈추는 것 — 아버지의 기대 그 자체다. `data/commissions/variants/boar_ledger.tres` '장부를 들고 서 있던 제 앞에서 멈춰 섰어요. 비키지 않았을 뿐인데요' — 그 기대는 칼이 아니라 비키지 않은 몸 앞에서 멈춘다. 〔판〕
 - 장점이 곧 약점: 곧음. 곧게 달려드는 돌진이 광장을 떨게 하고, 같은 곧음이 가슴께를 먼저 찌르는 칼에 멈춰 선다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 몰이 판이 12~14일차에만 선다. 플래그는 없다. 해내면 "아버지가 저를 몰이꾼이라 부릅니다", 거절하면 "그럼 제가 직접 광장에 서야 합니까?"로 끝나고 남는 데이터가 없다. ⑪ 둘째 판 `data/commissions/chains/relic_2.tres`(67일차 — 순례 구호소 텃밭에 내려오는 숲의 짐승, 축제의 그 짐승인지는 말하지 않는다, 먼저 칼을 대지 않는 받아 주기)에서 다시 선다. 〔판〕
-  - S1 막간: 이듬해 축제에 다치지 않은 그 짐승이 다시 풀리고, 마테오가 몰이를 제 손으로 맡을지 묻는 판 하나. 095가 더함. 판은 boar_drive의 결과와 상관없이 모든 손에 서고(몰이 창은 누구에게나 왔다), 첫 문단만 boar_drive의 해냄 플래그(095가 더함)로 가른다. 있으면 "작년엔 대리인이 끊은 리본으로 몰이꾼이 됐습니다. 올해는 제 손으로요?", 없으면(못 해냄 · 거절 · 못 만남) "작년 리본은 아무도 끊지 못했습니다" — 거절한 손의 "제가 직접 광장에 서야 합니까?"는 서지 못한 채 끝난 것으로 읽는다. 이 판의 거절 = 플래그 없음, 마테오 S1과 같은 판이다. 〔노트만 → 095〕
+  - S1 막간: 길드가 축일에 광장 몰이를 한 번 더 열고 지난 축제의 그 짐승이 다시 풀린다 — 마테오가 이번 리본은 제 손으로 풀겠다며, 장부를 든 채 비키지 않을 테니 가슴께를 먼저 찔러 세워 달라 청한다(`data/commissions/variants/boar_ledger.tres`, 76일차 — 4단). 앞서 4장 첫날 + 6일 폐점에 소식 `data/story/news/boar_feast.tres`. 문 없음 · 한 글(095 2707) — boar_drive의 결과(리본을 누가 끊었는지)를 말하지 않는다. 이 판의 거절 = 플래그 없음, 마테오 S1과 같은 판이다. 〔판〕
   - S2 2막: (방향) 칙령이 결투를 막아도 축제의 몰이는 결투가 아니다 — 길드가 칼 없이 리본만 끊는 몰이를 놀이로 지킨다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 광장 축제가 열리고, 칼을 차지 않은 마테오가 그 앞에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 마테오가 길드장이 된 해, 몰이는 리본만 끊는 축제가 된다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 이듬해 광장에서 짐승이 장부를 든 마테오 앞에 멈춰 선다 — 칼이 아니라 비키지 않은 몸 앞에서. 복선은 `data/commissions/variants/boar_drive.tres` "비키지 말고 가슴께를 먼저 찌르면 멈춰 선다더군요"와 "돼지는 멀쩡하고요". 〔노트만 → 095〕
-- 칼과 사연: 돌진(밝힌 먹빛). 예비 동작 안에 가운데 중단을 맞받아 찌르면 그 길이 끊기는 칼이 "비키지 말고 가슴께를 먼저"라는 몰이의 말 그대로다. 조준 표(aim_table)는 윗줄 머리 · 가운데 몸통 · 아랫줄 다리뿐이라 칼 든 팔도 손도 없다 — 무장 해제도 손 의뢰도 걸 수 없는 짐승이고, 의뢰가 씌우면 정수리 리본이 몰이의 표다. 버릇 "연속 3회 막히면 크게 휘두른다"는 엄니다. 단(15~21일차)은 몰이 창 뒤라 몰이 판은 1단, ⑪ 둘째 판(67일차)은 4단이다. 〔판〕
-- 나오는 판: `data/commissions/variants/boar_drive.tres` · `data/commissions/chains/relic_2.tres`
+- 한 번의 놀라움: 이듬해 광장에서 짐승이 장부를 든 마테오 앞에 멈춰 선다 — 칼이 아니라 비키지 않은 몸 앞에서. 복선은 `data/commissions/variants/boar_drive.tres` "비키지 말고 가슴께를 먼저 찌르면 멈춰 선다더군요"와 "돼지는 멀쩡하고요". 판은 `data/commissions/variants/boar_ledger.tres` 첫 문단(엊그제 우리에서 풀린 짐승이 장부를 든 마테오 앞에 멈춤). 〔판〕
+- 칼과 사연: 돌진(밝힌 먹빛). 예비 동작 안에 가운데 중단을 맞받아 찌르면 그 길이 끊기는 칼이 "비키지 말고 가슴께를 먼저"라는 몰이의 말 그대로다. 조준 표(aim_table)는 윗줄 머리 · 가운데 몸통 · 아랫줄 다리뿐이라 칼 든 팔도 손도 없다 — 무장 해제도 손 의뢰도 걸 수 없는 짐승이고, 의뢰가 씌우면 정수리 리본이 몰이의 표다. 버릇 "연속 3회 막히면 크게 휘두른다"는 엄니다. 단(15~21일차)은 몰이 창 뒤라 몰이 판은 1단, ⑪ 둘째 판(67일차)과 축일 몰이 판(76일차, 몸통 — 가운데 중단을 맞받아 찌르는 바로 그 길)은 4단이다. 〔판〕
+- 나오는 판: `data/commissions/variants/boar_drive.tres` · `data/commissions/chains/relic_2.tres` · `data/commissions/variants/boar_ledger.tres` · 소식 `data/story/news/boar_feast.tres`
 
 ## tomaso
 - 이름: 토마소 — 「품팔이 토마소」 · 의뢰인
@@ -391,16 +391,16 @@
 ## matteo
 - 이름: 마테오 — 「길드장의 아들 마테오」 · 이야기 의뢰인(몰이 · 군모 · 4장 곁)
 - 겉의 바람: 아버지의 체면. 몰이꾼의 자리, 회관의 법, 조례를 고칠 아버지의 안이 웃음거리가 되지 않는 것. 〔판〕
-- 속의 필요: 장부 넘기는 손이 아니라 제 이름으로 서는 것. 거절의 줄이 "제가 직접 광장에 서야 합니까?"에서 "그럼 제가 서야겠죠. 장부 넘기는 손으로요."로 바뀌는 데서만 비친다. 〔비침〕
+- 속의 필요: 장부 넘기는 손이 아니라 제 이름으로 서는 것. 거절의 줄이 "제가 직접 광장에 서야 합니까?"에서 "그럼 제가 서야겠죠. 장부 넘기는 손으로요."로 바뀌는 데서만 비친다. `data/commissions/variants/boar_ledger.tres` '이번 리본은 제 손으로 풀겠다고 아버지께 말씀드렸어요' · 거절 '그럼 이번엔 제가 서 볼게요'. 〔판〕
 - 장점이 곧 약점: 반듯함. 장부대로 값을 맞추고 "깊은 칼자국은 하나도 안 됩니다" · "군모 말고 다른 데를 베면"으로 선을 긋는 반듯함이 판을 깨끗이 끝내게 하고, 같은 반듯함이 "장부가 허락하지 않아요"로 늘 대리인을 사게 한다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 몰이(12~14일차, × 멧돼지 리본) · 회관의 군모(22일차~, × 브루노) · 4장 곁 받아 주기(× 코르넬리아 — 니노가 이 가게를 일러 준다). 플래그는 없고 셋 다 거절해도 남는 데이터가 없다 — 거절의 줄만 그가 직접 서는 쪽으로 기운다. 〔판〕
-  - S1 막간: 095가 이듬해 몰이를 제 손으로 맡을지 묻는 판(멧돼지 S1과 같은 판 — 모든 손에 서고, 첫 문단만 boar_drive의 해냄 플래그(095가 더함)로 가른다)을 두고, 088이 길드 표결 뒤 아버지의 안에 제 이름을 적는 판 하나를 더한다. 088 판은 5장 끝 표시로 가른다 — story.end.edict.kept(공증인이 펜을 듦)면 고쳐진 조례의 장부에 증인으로 제 이름을, story.end.edict.failed · story.end.edict.declined(조례 그대로)면 아버지가 다시 낼 안에 첫 서명을 적는다. 두 판의 거절 = 플래그 없음, S0 그대로. 〔노트만 → 088〕
+  - S1 막간: 095c의 축일 몰이 판(`data/commissions/variants/boar_ledger.tres`, 76일차 — 멧돼지 S1과 같은 판, 문 없음 · 한 글)을 두고, 088이 길드 표결 뒤 아버지의 안에 제 이름을 적는 판 하나를 더한다. 088 판은 5장 끝 표시로 가른다 — story.end.edict.kept(공증인이 펜을 듦)면 고쳐진 조례의 장부에 증인으로 제 이름을, story.end.edict.failed · story.end.edict.declined(조례 그대로)면 아버지가 다시 낼 안에 첫 서명을 적는다. 두 판의 거절 = 플래그 없음, S0 그대로. 〔노트만 → 088〕
   - S2 2막: (방향) 칙령이 결투를 막아도 축제의 몰이는 결투가 아니라며, 칼 없이 리본만 끊는 몰이를 길드의 놀이로 지킨다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 광장 축제에, 칼을 차지 않고 장부를 든 채 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 길드장이 된 해, 대리인을 사지 않는 길드장으로 몰이를 리본만 끊는 축제로 만든다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 회관의 법을 지키려던 그가, 연회 자리의 브루노 군모만은 쓴 채 두자고 아버지에게 청한다 — 법을 고치는 아버지의 아들이 처음 예외를 청한다. 복선은 `data/commissions/variants/guild_hat.tres`의 "아저씨가 주워 들고 자리에 앉았어요"와 거절의 줄 "아버지께 다른 길을 여쭤 볼게요". 〔노트만 → 088〕
-- 나오는 판: `data/commissions/variants/boar_drive.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/story/guild_matteo.tres`
+- 나오는 판: `data/commissions/variants/boar_drive.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/boar_ledger.tres`
 
 ## leandro
 - 이름: 레안드로 — 「젊은 백작 레안드로」 · 궂은일 의뢰인 → 3장 곁 의뢰인
@@ -423,12 +423,12 @@
 - 장점이 곧 약점: 조심스러운 셈. "얼굴은 두시고요" · "깊게는 마십시오" · "완장만"으로 칼을 덜 쓰게 하는 셈이 판을 가볍게 하고, 같은 셈이 제 몸은 늘 판 밖에 두고 모든 다툼을 값으로만 돌린다("물감 값보다 비싸면 곤란합니다"). 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 세관 완장(8일차, × 코르넬리아) · 2장 곁 첫 피(× 베아트리체 — 옛 조례를 읊다 공청 소문에 첫 피로 물러선 맞수) · 사프란 손(31일차, × 굴리엘모) · 저울 판(40일차, × 아고스티노). 플래그는 없고, 거절하면 손해를 제 몫으로 지고("자물쇠 달린 상자") 남는 데이터가 없다. 〔판〕
-  - S1 막간: 095가 판 하나를 더한다 — 바랜 띠를 두고 베아트리체와 다시 마주 서는 판. 판은 market_silvio의 결과와 상관없이 모든 손에 서고, 첫 문단만 market_silvio의 해냄 플래그(095가 더함)로 가른다. 있으면 "장터에서 첫 피를 본 그 사람이", 없으면(못 해냄 · 거절) "조례를 읊으며 저를 장터에서 몰아세우던 그 사람이"로 연다 — 놀라움은 두 손 다에서 선다. 이 판의 거절 = 플래그 없음, S0 그대로. 〔노트만 → 095〕
+  - S1 막간: 베아트리체가 사프란 물감에 바랬다던 모자 띠를 제 돈으로 다시 물들이고, 거저 받는 모양은 못 하겠다는 그녀의 칼만 장터가 보는 앞에서 떨궈 달라 청한다(`data/commissions/variants/silvio_band.tres`, 83일차 — 베아트리체 7단). 문 없음 · 한 글(095 2707) — market_silvio의 결과를 말하지 않고 그 사연의 다툼(띠가 바랬다며 읊은 조례)만 되받는다. 못 해냄에도 띠를 제 가판에 걸고, 돌려보내도 이름 없이 그 가게 문 앞에 둔다. 이 판의 거절 = 플래그 없음. 〔판〕
   - S2 2막: (방향) 칙령이 대리 결투를 막으면 장터의 다툼은 다시 값과 법정으로만 간다 — 셈을 믿던 그가 값으로 끝나지 않는 다툼을 처음 들고 온다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 늘 판 밖에 있던 그가 제 이름으로 장터의 증인석에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 굴리엘모 · 베아트리체와 한 장터의 이웃으로, 빵의 사프란과 띠의 물감을 댄다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 바랜 띠를 제 값으로 다시 물들여 베아트리체에게 보낸다 — 셈하던 사람이 셈 밖의 값을 낸다. 복선은 `data/commissions/story/market_silvio.tres` "얼굴은 두시고요"(내일도 같은 장터에 설 상대)와 `data/commissions/variants/saffron_hand.tres` "반죽할 손이니 깊게는 마십시오". 〔노트만 → 095〕
-- 나오는 판: `data/commissions/variants/spice_armband.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/variants/saffron_hand.tres` · `data/commissions/variants/silvio_scale.tres`
+- 한 번의 놀라움: 바랜 띠를 제 값으로 다시 물들여 베아트리체에게 보낸다 — 셈하던 사람이 셈 밖의 값을 낸다. 복선은 `data/commissions/story/market_silvio.tres` "얼굴은 두시고요"(내일도 같은 장터에 설 상대)와 `data/commissions/variants/saffron_hand.tres` "반죽할 손이니 깊게는 마십시오". 판은 `data/commissions/variants/silvio_band.tres` 사연 '그 띠들을 제 돈으로 다시 물들였습니다. 셈에는 없는 값입니다', 복선의 되받음은 둘째 문단 '띠를 꿰맬 손이니 깊게는 마십시오' · 흥정 받음 '대신 깊게는 베지 마십시오'(saffron_hand '반죽할 손이니 깊게는 마십시오'). 〔판〕
+- 나오는 판: `data/commissions/variants/spice_armband.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/variants/saffron_hand.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/variants/silvio_band.tres`
 
 ## pippo
 - 이름: 피포 — 「가면 공방 주인 피포」 · 연계 의뢰인(③ 사육제의 가면)

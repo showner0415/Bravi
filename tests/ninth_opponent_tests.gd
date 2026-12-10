@@ -609,13 +609,13 @@ func _check_bag_and_labels(errs: Array[String], boar: OpponentData) -> void:
 	_expect(errs, boar.style_label(30) == "멧돼지 · 돌진 4단", "[⑦] style_label(30) '%s' (기대 마지막 단에 머문다)" % boar.style_label(30))
 
 
-## ⑥ opponent_09를 거는 의뢰는 chains/relic_2.tres와 variants/boar_drive.tres 둘뿐이다(058c · 087).
+## ⑥ opponent_09를 거는 의뢰는 chains/relic_2.tres와 variants/boar_drive.tres · boar_ledger.tres 셋뿐이다(058c · 087 · 095c).
 func _check_no_commission(errs: Array[String]) -> void:
 	var users: Array[String] = []
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BOAR_PATH:
 			users.append(commission.resource_path.get_file())
-	_expect(errs, users == ["relic_2.tres", "boar_drive.tres"], "[⑥] 멧돼지를 거는 의뢰 %s (기대 relic_2.tres · boar_drive.tres)" % str(users))
+	_expect(errs, users == ["relic_2.tres", "boar_drive.tres", "boar_ledger.tres"], "[⑥] 멧돼지를 거는 의뢰 %s (기대 relic_2.tres · boar_drive.tres · boar_ledger.tres)" % str(users))
 
 
 ## ⑧ 그림 데이터의 틀: 파츠 일곱이 차 있고 경로가 맞다. 머리 셋이 차 있고 손 · 칼 · 깃털 · 따로 그린 팔이 비었다. PNG 일곱의 이름이 MANIFEST에 있다. 관절 · 크기 · 자리는 T185가 본다(058c).
