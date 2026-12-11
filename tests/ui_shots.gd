@@ -1565,9 +1565,11 @@ func _closing_tale_full() -> String:
 		str((summary.get("declined", []) as Array).size()), str(summary.get("missed")), str(summary.get("tales_waiting"))]
 
 
-## 계획 090 C3: 가장 줄이 많은 장부에 견습 둘. 줄 끝에 견습이 맡을 수 있는 의뢰 가운데 의뢰인 이름이 가장 긴 둘을 세워(꼬리가 가장 길게 접힌다), 이름 순 → 경로 순으로 가른다.
+## 계획 090 C3: closing-tale-full의 하루 그대로(여섯 칸) 뒤에 칸 둘을 더 붙인다. 여덟 칸이면 하루 손님 수가 일곱(평판 별의 -1)이라 견습의 자리 4~6 가운데 SPAR(이야기)는 못 맡고
+## throw_match(가장 긴 이름) + 첫 붙인 칸 = 둘을 맡는다(둘째 붙인 칸은 손님 수 밖 채움). 붙인 칸은 맡을 수 있는 의뢰 가운데 의뢰인 이름이 가장 긴 것(이름 순 → 경로 순).
 func _closing_result_apprentice_full() -> String:
-	var base_paths := [POOR_PATH, "res://data/commissions/first_blood.tres", FEATHER_PATH, USURER_PATH, SPAR_PATH]
+	var throw_path := "res://data/commissions/throw_match.tres"
+	var base_paths := [POOR_PATH, "res://data/commissions/first_blood.tres", FEATHER_PATH, USURER_PATH, SPAR_PATH, throw_path]
 	var pool: Array[Commission] = []
 	for commission in CommissionLibrary.load_tree("res://data/commissions"):
 		if DayState.apprentice_takes(commission, []) and not base_paths.has(commission.resource_path):
