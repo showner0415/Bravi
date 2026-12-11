@@ -285,7 +285,7 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(CHAINS + "carnival_2.tres", "창 안",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true, 20.0))
 	rows.append(_row(CHAINS + "carnival_2.tres", "늦음",
-		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.SWORD_ARM, right)], win, 70, 70, true, 100.0))
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(45.0, AR.HIT, PART.SWORD_ARM, right)], win, 70, 70, true, 45.0))
 	rows.append(_row(CHAINS + "dojo_3.tres", "창 안",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
 	rows.append(_row(CHAINS + "dojo_3.tres", "일찍",
@@ -311,7 +311,7 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "hive_pipe.tres", "다른 곳",
 		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO), _attack(12.0, AR.HIT, HAND)], win, 70, 70, true))
-	# R08f의 끌어내기 판(결정 5063): 끝 부위는 갈음 전 지정 부위. bet_head는 N 2, after_hatter · dance_booth는 N 3.
+	# R08f의 끌어내기 판(결정 5063): 끝 부위는 갈음 전 지정 부위. 셋 모두 N 2(사용자 값 5116).
 	rows.append(_row(VARIANTS + "bet_head.tres", "해냄",
 		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.PARRIED),
 		_habit_tell(19.0), _strike(20.0, SR.BLOCKED), _attack(24.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
@@ -322,10 +322,10 @@ func _rows() -> Array[Dictionary]:
 		_attack(20.0, AR.HIT, HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "after_hatter.tres", "물러섬",
 		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _habit_tell(10.0), _strike(11.0, SR.WHIFF), _habit_tell(15.0), _strike(16.0, SR.WHIFF),
-		_attack(20.0, AR.HIT, HAND)], win, 25, 25, true))
+		_attack(20.0, AR.HIT, HAND)], win, 50, 50, true))
 	rows.append(_row(VARIANTS + "dance_booth.tres", "해냄",
-		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.PARRIED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
-		_attack(19.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.PARRIED),
+		_attack(14.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "dance_booth.tres", "다른 곳",
 		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
 		_attack(18.0, AR.HIT, PART.SWORD_ARM), _attack(22.0, AR.HIT, PART.TORSO)], win, 70, 70, true))

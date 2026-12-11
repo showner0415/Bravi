@@ -19,8 +19,8 @@ const PLANNED_SWAPS := {
 	"hive_pipe": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_HAND, true]]},
 	"bet_head": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"bet_head_pre_hand": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
-	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 3},
-	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 3},
+	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 2},
+	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 2},
 }
 ## C1 빈 배열, C2 넷, C3 여덟.
 const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth"]
