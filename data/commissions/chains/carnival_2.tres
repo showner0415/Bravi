@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/pippo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="7_timed"]
 
 [sub_resource type="Resource" id="condition_arm"]
 script = ExtResource("3_target_part")
@@ -13,11 +14,17 @@ target_part = 3
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_timed")
+kind = 0
+bell_sec = 50
+miss_penalty = 30
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "가면 공방 주인 피포"
 dialogue = "털어놓겠네. 로산나가 쓴 가면은 내 공방에서 나간 걸세. 그 아이는 십 년을 내 뒷방에서 남의 가면에 색만 칠하던 도제였지. 이번엔 조합 행렬이 지나는 골목을 막고 판을 벌이네. 그 아이는 가면을 스치면 가면을 고쳐 쓰고 위아래로 찌르네.
-사육제 법에는 칼 든 팔에 줄이 선 쪽이 길을 내준다고 되어 있네. 그 팔에 한 줄만 긋게. 다른 데를 베면 행렬이 판을 싸움으로 보네."
+사육제 법에는 칼 든 팔에 줄이 선 쪽이 길을 내준다고 되어 있네. 그 팔에 한 줄만 긋게. 다른 데를 베면 행렬이 판을 싸움으로 보네. 행렬은 성당 종이 울리면 그 골목에 닿네. 종이 울리기 전에 끝내 주게."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
@@ -25,14 +32,15 @@ stage = ExtResource("5_stage")
 duel_music = &"mus_duel_sly"
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 40
 tip_max = 20
 reputation_effect = {"accept": 0, "success": 2, "fail": -1}
 haggle_min_stars = 3
 success_line = "팔에 줄이 섰네. 행렬이 지나갔고, 그 아이는 웃더군."
 decline_line = "그런가. 행렬은 다른 골목으로 돌리겠네."
-fail_line = "그 아이 팔은 멀쩡하네. 행렬이 막혀 섰으니 값은 없네."
-partial_line = "팔에 줄은 섰는데 다른 데도 베었다더군. 그만큼은 덜겠네."
+fail_line = "행렬이 그 골목에서 막혀 섰네. 값은 없네."
+partial_line = "팔에 줄은 섰는데 다른 데도 베었거나 행렬이 먼저 닿았다더군. 덜겠네."
 sets_flags = PackedStringArray("chain.carnival.2")
 requires_flags = PackedStringArray("chain.carnival.1")
 excluded_flags = PackedStringArray("chain.carnival.2")

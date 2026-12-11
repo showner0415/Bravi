@@ -10,9 +10,22 @@ const COMMISSION_DIR := "res://data/commissions"
 const PART := DT.Part
 
 ## 파일 이름 → {"part": 본 조건 부위, "mod": "forbid" | "timed", "kind": 덧조건 kind}
-const R08E_FILES := {}
+const R08E_FILES := {
+	"boar_drive": {"part": PART.HAT, "mod": "forbid", "kind": 1},
+	"hive_hireling": {"part": PART.LEGS, "mod": "forbid", "kind": 1},
+	"guild_hat": {"part": PART.HAT, "mod": "timed", "kind": 0},
+	"carnival_2": {"part": PART.SWORD_ARM, "mod": "timed", "kind": 0},
+	"dojo_3": {"part": PART.TORSO, "mod": "timed", "kind": 1},
+	"veteran_2": {"part": PART.LEGS, "mod": "timed", "kind": 0},
+}
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
-const PRESERVED := {}
+const PRESERVED := {
+	"boar_drive": ["비키지 말고 가슴께를 먼저 찌르면 멈춰 선다더군요", "돼지는 멀쩡하고요"],
+	"hive_hireling": ["벌치기가 이 동네에 남으려면 이웃과 등지면 안 됩니다"],
+	"veteran_2": ["칼집에 손이 가면 시험은 끝이에요"],
+	"guild_hat": ["아저씨가 주워 들고 자리에 앉았어요"],
+	"carnival_2": ["십 년을 내 뒷방에서"],
+}
 
 var _tree: SceneTree
 

@@ -248,7 +248,9 @@ func t75_manuscript() -> String:
 	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	for commission in all:
 		var height := body.get_multiline_string_size("\n".join(commission.describe()), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
-		_expect(errs, height <= 74.0, "[글] %s의 HUD 조건 글 높이 %.0f (74 안이어야 함)" % [commission.client_name, height])
+		# 덧조건 판은 넷째 줄까지(76) — 조건 글은 y 50에서 시작하고 게이지가 128이라 78 아래면 겹치지 않는다(R08e)
+		var limit := 74.0 if commission.modifiers.is_empty() else 76.0
+		_expect(errs, height <= limit, "[글] %s의 HUD 조건 글 높이 %.0f (%.0f 안이어야 함)" % [commission.client_name, height, limit])
 	var longest_aim := ""
 	for direction: String in DT.DIRECTION_NAMES + ["런지"]:
 		for height_name: String in DT.HEIGHT_NAMES:
