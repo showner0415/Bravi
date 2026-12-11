@@ -7,6 +7,7 @@ const Session := preload("res://scripts/game_session.gd")
 const Ui := preload("res://scripts/day_ui.gd")
 const Closing := preload("res://scripts/economy/closing.gd")
 const Inj := preload("res://tests/injury_tests.gd")
+const App := preload("res://tests/apprentice_tests.gd")
 
 const CATALOG_PATH := "res://data/upgrade_catalog.tres"
 const UPGRADE_DIR := "res://data/upgrades"
@@ -20,6 +21,7 @@ const FORBIDDEN_WORDS: Array[String] = ["다치", "부상", "결투"]
 
 var _tree: SceneTree
 var _inj := Inj.new()
+var _app := App.new()
 
 
 func list(tree: SceneTree) -> Array:
@@ -32,12 +34,14 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T318", "name": "데이터: lock_note 칸 · 잠긴 글의 말 · 글 상수 · 저장 열쇠", "fn": t318_data},
 		{"id": "T319", "name": "실제 가게: 1일차 잠긴 줄, 다쳐서 열린 줄, 다음 날, 되돌린 가게, 다섯을 다 가진 날", "fn": t319_real},
 		{"id": "T445", "name": "가게의 갈래 탭: 탭 셋 · 사본 목록엔 없음 · 탭마다 그 줄만 · 열 때의 탭 · 하루치만 살 수 있는 밤의 앞 버튼 · 하루치의 샀다 · 값", "fn": t445_tabs},
+		{"id": "T448", "name": "장부 쪽의 견습 줄: H 없음은 그대로 · 맡은 일은 MissedLine 꼬리와 수입 · 임대료 줄 · 쉰 날의 한 줄 · 낮에 열린 견습 탭", "fn": t448_apprentice},
 	]
 
 
 func cleanup() -> void:
 	_inj.cleanup()
 	_inj = null
+	_app = null
 	_tree = null
 
 
@@ -817,6 +821,67 @@ func t445_tabs() -> String:
 	daily_screen.call("refresh_shop")
 	_expect(errs, _text(daily_screen, "Buy_t_daily").ends_with("값 15"), "⑤ 빠진 뒤의 줄 '%s'" % _text(daily_screen, "Buy_t_daily"))
 	daily_screen.free()
+	return _ok(errs)
+
+
+# ================================================================ T448
+
+## 장부 줄(LedgerXxx)의 이름 · 값 글.
+func _ledger(screen: Node, key: String, part: String) -> String:
+	var row := _node(screen, "Ledger" + key)
+	var label := row.find_child(part, true, false) if row != null else null
+	return String(label.get("text")) if label != null else "<없음>"
+
+
+func t448_apprentice() -> String:
+	var errs: Array[String] = []
+	# ① H 없는 폐점: 견습 줄 없음, 수입 · 임대료는 지금 글
+	var plain_day: DayState = _app.call("_day", 100, false)
+	_app.call("_play", plain_day, "ppp")
+	var plain := _spawn(plain_day)
+	_expect(errs, _node(plain, "ApprenticeLine") == null, "① H 없는데 ApprenticeLine이 섬")
+	_expect(errs, not _text(plain, "MissedLine").contains(Closing.APPRENTICE_HEAD), "① H 없는데 MissedLine에 견습 머리가 있음")
+	_expect(errs, _ledger(plain, "Income", "Name") == "수입" and _ledger(plain, "Rent", "Name") == "임대료", "① H 없는 장부 줄의 글이 지금과 다름")
+	plain.free()
+	# ② H 있음 · skill 100: 맡은 손님 c3 · c4, 몫 80 · 품삯 16
+	var day: DayState = _app.call("_day", 100, true)
+	_app.call("_play", day, "ppp")
+	var summary: Dictionary = day.closing_summary()
+	var screen := _spawn(day)
+	var missed_text := _text(screen, "MissedLine")
+	_expect(errs, _node(screen, "ApprenticeLine") == null, "② 맡은 손님이 있는데 ApprenticeLine이 섬")
+	_expect(errs, missed_text.contains(Closing.APPRENTICE_HEAD) and missed_text.contains("c3 해냄 +40") and missed_text.contains("c4 해냄 +40"), "② MissedLine이 견습의 일을 품지 않음: %s" % missed_text)
+	_expect(errs, _ledger(screen, "Income", "Name") == Closing.APPRENTICE_INCOME % 80, "② 수입 줄의 글 '%s'" % _ledger(screen, "Income", "Name"))
+	_expect(errs, _ledger(screen, "Income", "Value") == Closing.ledger_amount(int(summary["income"]) + 80, "+"), "② 수입 줄의 값 '%s'" % _ledger(screen, "Income", "Value"))
+	_expect(errs, _ledger(screen, "Rent", "Name") == Closing.APPRENTICE_RENT % 16, "② 임대료 줄의 글 '%s'" % _ledger(screen, "Rent", "Name"))
+	_expect(errs, _ledger(screen, "Rent", "Value") == Closing.ledger_amount(int(summary["rent"]) + 16, "-"), "② 임대료 줄의 값 '%s'" % _ledger(screen, "Rent", "Value"))
+	var profit := int(summary["profit"])
+	_expect(errs, _ledger(screen, "Profit", "Value") == "%s%d" % ["+" if profit >= 0 else "", profit], "② 손익 줄이 요약의 profit이 아님")
+	_expect(errs, _ledger(screen, "Money", "Value") == "%d → %d" % [summary["money_start"], summary["money_after"]], "② 소지금 줄이 요약과 다름")
+	screen.free()
+	# ③ 쉰 날: 손님 셋만 와서 견습이 맡을 줄 끝이 없다
+	var idle_day: DayState = _app.call("_day", 100, true, 7, _app.call("_six", 3))
+	_app.call("_play", idle_day, "ppp")
+	var idle := _spawn(idle_day)
+	_expect(errs, _text(idle, "ApprenticeLine") == Closing.APPRENTICE_IDLE, "③ 쉰 날의 ApprenticeLine '%s'" % _text(idle, "ApprenticeLine"))
+	_expect(errs, _ledger(idle, "Income", "Name") == "수입" and _ledger(idle, "Rent", "Name") == "임대료", "③ 쉰 날 장부 줄의 글이 지금과 다름")
+	idle.free()
+	# ④ 낮에 열린 견습 물건: 앞 버튼 '새 물건을 본다', 가게 쪽이 견습 탭으로 열림, Buy_h 끝이 '새로 들어왔다'
+	var open_day: DayState = _app.call("_day", 0, false)
+	open_day.flags.append("t.open")
+	_app.call("_play", open_day, "ppp")
+	var open_screen := _spawn(open_day)
+	_expect(errs, _text(open_screen, "ToShop") == Closing.TO_SHOP_NEW_TEXT, "④ 앞 버튼 글 '%s'" % _text(open_screen, "ToShop"))
+	open_screen.call("show_page", Closing.Page.SHOP)
+	var tab := _node(open_screen, "ShopTab_apprentice") as Button
+	_expect(errs, tab != null and tab.button_pressed, "④ 견습 탭이 눌려 열리지 않음")
+	_expect(errs, _text(open_screen, "Buy_h").ends_with(Closing.NEW_ITEM_TAIL), "④ Buy_h 글 '%s'" % _text(open_screen, "Buy_h"))
+	# ⑤ H를 사면 R이 잠긴 글에서 설명으로
+	_expect(errs, _text(open_screen, "Desc_r").begins_with(Closing.LOCKED_PREFIX), "⑤ 사기 전 Desc_r이 잠긴 글이 아님")
+	_press(open_screen, "Buy_h")
+	_expect(errs, not _text(open_screen, "Desc_r").begins_with(Closing.LOCKED_PREFIX), "⑤ 산 뒤에도 Desc_r이 잠긴 글")
+	_expect(errs, not (_node(open_screen, "Buy_r") as Button).disabled, "⑤ 산 뒤 Buy_r가 눌리지 않음")
+	open_screen.free()
 	return _ok(errs)
 
 

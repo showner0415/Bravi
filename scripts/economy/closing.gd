@@ -22,6 +22,14 @@ const TO_SHOP_NEW_TEXT := "새 물건을 본다"
 const TO_SHOP_BUY_TEXT := "가게를 본다"
 const TO_SHOP_LOOK_TEXT := "가게를 둘러본다"
 const TO_RESULT_TEXT := "장부를 다시 본다"
+## 견습의 줄(결정 2683). 맡은 손님은 "만나지 못한 손님"에 들어 있어 머리말이 그 뜻을 푼다. 072가 이 머리를 바꿀 수 있다.
+const APPRENTICE_HEAD := "그중 견습이 맡은 일 — "
+const APPRENTICE_DONE := "%s 해냄 +%d"
+const APPRENTICE_MISSED := "%s 놓침"
+const APPRENTICE_IDLE := "견습은 맡을 손님이 없어 쉬었다"
+const APPRENTICE_INCOME := "수입  (견습 +%d)"
+const APPRENTICE_RENT := "임대료 · 품삯  (%d)"
+const APPRENTICE_SHORT := "해냄 %d · 놓침 %d"
 
 ## 앞 버튼 칸(주 버튼)과 곁 버튼 칸. 쪽마다 같은 자리라 버튼이 튀지 않는다(결정 1263).
 const FRONT_RECT := Rect2(868, 622, 380, 76)
@@ -213,6 +221,7 @@ func _build_book(summary: Dictionary) -> void:
 		if result["injured"]:
 			line += " · 다침"
 		Ui.add_label(book, line, 20)
+	var apprentice: Dictionary = summary.get("apprentice", {})
 	var declined: Array = summary.get("declined", [])
 	if not declined.is_empty():
 		# 이름이 여럿이면 장부보다 길다. 줄바꿈되는 글자로 둔다.
@@ -224,20 +233,43 @@ func _build_book(summary: Dictionary) -> void:
 		var lost := int(summary.get("duels_lost", 0))
 		if lost > 0:
 			missed_text += " — 다쳐서 결투가 %d 줄었다" % lost
-		var missed_line := Ui.add_label(book, missed_text, 18, Ui.DIM)
-		missed_line.name = "MissedLine"
+		var app_jobs: Array = apprentice.get("jobs", [])
+		if app_jobs.is_empty():
+			var missed_line := Ui.add_label(book, missed_text, 18, Ui.DIM)
+			missed_line.name = "MissedLine"
+		else:
+			var parts: PackedStringArray = []
+			for job in app_jobs:
+				parts.append(APPRENTICE_DONE % [job["client_name"], int(job["pay"])] if job["done"] else APPRENTICE_MISSED % job["client_name"])
+			missed_text += " · " + APPRENTICE_HEAD + ", ".join(parts)
+			var wrapped_line := Ui.add_wrapped(book, missed_text, 18, Ui.DIM)
+			wrapped_line.name = "MissedLine"
 	# 다른 날 다시 올 이야기 손님의 수만 말한다(누구인지는 알리지 않는다 — 계획 R03b 3절 ⑤).
 	var returning := int(summary.get("tales_waiting", 0))
 	if returning > 0:
 		var return_line := Ui.add_label(book, RETURN_LINE % returning, 18, Ui.DIM)
 		return_line.name = "ReturnLine"
+	var app_jobs_on: bool = not apprentice.is_empty() and not (apprentice.get("jobs", []) as Array).is_empty()
+	if not apprentice.is_empty() and not app_jobs_on:
+		var idle_line := Ui.add_label(book, APPRENTICE_IDLE, 18, Ui.DIM)
+		idle_line.name = "ApprenticeLine"
 
+	# 견습이 있는 날은 위 줄이 늘 수 있어 빈 칸을 낸다(판 높이 584 안 — 계획 090 2683 ③).
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 10)
+	gap.custom_minimum_size = Vector2(0, 0 if not apprentice.is_empty() else 10)
 	book.add_child(gap)
 
-	Ui.add_ledger_row(book, "Income", "수입", ledger_amount(int(summary["income"]), "+"), 24)
-	Ui.add_ledger_row(book, "Rent", "임대료", ledger_amount(int(summary["rent"]), "-"), 24)
+	var income_name := "수입"
+	var income_sum := int(summary["income"])
+	var rent_name := "임대료"
+	var rent_sum := int(summary["rent"])
+	if app_jobs_on:
+		income_name = APPRENTICE_INCOME % int(apprentice["pay"])
+		income_sum += int(apprentice["pay"])
+		rent_name = APPRENTICE_RENT % int(apprentice["wage"])
+		rent_sum += int(apprentice["wage"])
+	Ui.add_ledger_row(book, "Income", income_name, ledger_amount(income_sum, "+"), 24)
+	Ui.add_ledger_row(book, "Rent", rent_name, ledger_amount(rent_sum, "-"), 24)
 	# 단가는 적지 않는다(결과마다 그때의 단가가 들어 있고, 날마다 달라질 수 있다).
 	Ui.add_ledger_row(book, "Medical", "치료비  (%d회)" % summary["injuries"], ledger_amount(int(summary["medical"]), "-"), 24)
 	shown_profit = int(summary["profit"])
