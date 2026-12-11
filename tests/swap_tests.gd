@@ -19,17 +19,15 @@ const PLANNED_SWAPS := {
 	"hive_pipe": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_HAND, true]]},
 	"bet_head": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"bet_head_pre_hand": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
-	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 2},
-	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 2},
-	"masterpiece_1": {"kind": "provoke", "finish": PART.TORSO, "count": 2},
+	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 3},
+	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 3},
 }
-## C1 빈 배열, C2 넷, C3 아홉.
-const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe"]
+## C1 빈 배열, C2 넷, C3 여덟.
+const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],
 	"dyers_2": ["한철은 거울 앞에서 나오지 않으실 겁니다"],
-	"masterpiece_1": ["제 스승이 베틀집 과부 마님인데"],
 	"draper_gown": ["교본 첫 장", "얼굴은 두시오", "나머지는 학위 날이라나"],
 	"hive_pipe": ["벌보다 제가 먼저 욕을 먹습니다"],
 	"bet_head": ["머리에 먼저 줄이 서느냐", "크게 흔들린 뒤에야 머리가 열리니"],
@@ -141,9 +139,11 @@ func t526_swap_data() -> String:
 		if str(row["kind"]) == "provoke":
 			var paragraphs := c.dialogue.split("\n")
 			var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
-			_expect(errs, second.contains("피하지 말고"), "[③ %s] 둘째 문단에 '피하지 말고'가 없다" % stem)
+			# 밀치기는 한 칸 빠져서 막는 것이 정답 손이라 "피하지 말고"를 쓰지 않는다(5065)
 			if stem == "bet_head" or stem == "bet_head_pre_hand":
 				_expect(errs, second.contains("한 칸만 빠져서"), "[③ %s] 둘째 문단에 '한 칸만 빠져서'가 없다(5065)" % stem)
+			else:
+				_expect(errs, second.contains("피하지 말고"), "[③ %s] 둘째 문단에 '피하지 말고'가 없다" % stem)
 		if PRESERVED.has(stem):
 			for quote: String in PRESERVED[stem]:
 				_expect(errs, c.dialogue.contains(quote) or c.success_line.contains(quote), "[③ %s] 인용한 글이 없다: %s" % [stem, quote])
