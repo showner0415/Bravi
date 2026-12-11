@@ -1,7 +1,7 @@
 # 계획 R09b — 져 주기의 "공격 없이" 셈
 
 - 계획 번호: R09b (로드맵 `docs/plans/R09-second-bundle-roadmap.md` v2의 첫 걸음 둘째)
-- 버전: **v1** (2026-12-11)
+- 버전: **v2** (2026-12-11) — v1 → v2: 1회차 검토 D1 · T1 대응(조건 글 · 도움말 글 고침과 그 테스트, 봇 걸음을 `check.ps1 -Bots`로, W1을 두 판에) — 끝의 "검토 대응 (v2)"
 - 개발 단계: CLAUDE.md 9장의 단계 밖 갈래(규칙 갈래 R). 어느 단계로도 넘어가지 않는다.
 - 작업 나무: `C:/godot/bravi-r02b`, 가지 `R09b-throw-idle`(머리 0884b3a). 아래 경로는 모두 이 폴더 기준.
 - 검토: 판정 · 조건 값 · 정산 글이 걸린다 — design · tech 둘 다.
@@ -41,8 +41,9 @@
 3. 지킬 것 넷이 테스트로 선다: ① 가만히 서서 맞는 손(㉰)과 막기를 놓고 맞는 손(㉯)은 여전히 의심받는다 ② 사용자의 손(㉮)이 손 기록 · 실제 판 둘(바르톨로 · 베아트리체)에서 80 이상 ③ 져 주기가 아닌 판은 한 줄도 다르게 돌지 않는다(고침이 조건 파일 안뿐 · 이벤트 골든 0줄 · T490의 다른 줄 그대로) ④ 원칙 2 — 사연의 "몇 번은 막고 받아쳐"는 `few_touches`(+15)로 남는다.
 4. 뜯어보기의 기록이 테스트에 남는다: T502가 의심 항목을 모두 INFO로 찍고(R07-2 · R06-3 닫음), T533 ①이 위 표의 손 기록을 항목까지 단언한다.
 5. 봇 걸음 넷을 `verify.ps1`에 이름으로 두고 고치기 전후를 잰다(R06a-5 닫음).
+6. **읽히는 글**(사용자는 판 R9에서 막기를 놓고 맞았다 — 그 손은 고친 뒤에도 0점): "막기를 놓고 맞으면 들킨다"가 판 앞(카운터 · 고르기 카드)과 판 중(결투 화면의 조건 글) 모두에 뜨는 조건 글 `describe()`와 도움말 `work` 쪽에 들어간다. 글이 카드 3줄 · 결투 화면 74px 안에 들고 T533 ④가 그 뜻을 지킨다.
 
-범위 밖: `few_touches`의 점수(사용자 결정 ②가 ㄷ일 때만 — 그때는 이 계획을 고친다), 의뢰 사연 · 한마디, `duel_core.gd` · 이벤트, 다른 조건, 통계 봇의 새 손(공격 0인 봇 모드는 만들지 않는다 — 공격 0인 손은 T533의 테스트 봇이 맡는다).
+범위 밖: `few_touches`의 점수(사용자 결정 ②가 ㄷ일 때만 — 그때는 이 계획을 고친다), 의뢰 사연 · 한마디(사연 일곱은 그대로 — "가만히 서서 맞으면"은 조건 글이 보탠다), 판 중 의심이 오른 까닭을 보여 주는 글(BACKLOG 줄로만 — C2), `duel_core.gd` · 이벤트, 다른 조건, 통계 봇의 새 손(공격 0인 봇 모드는 만들지 않는다 — 공격 0인 손은 T533의 테스트 봇이 맡는다).
 
 ## 설계 결정
 
@@ -80,7 +81,7 @@
 | 0-1 | `git -C C:/godot/bravi-r02b fetch` 뒤 `git -C C:/godot/bravi-r02b log --oneline 0884b3a..stage6-content -- scripts/commission/throw_undetected_condition.gd scripts/ui/help_book.gd data/commissions/throw_match.tres data/commissions/variants tests/commission_tests.gd tests/score_script_tests.gd tests/pair_tests.gd tests/duel_stats.gd tests/verify.ps1` — 새 커밋이 있으면 먼저 합치고 아래 줄 번호를 다시 본다 | 보고서 1번 |
 | 0-2 | 같은 경로로 스토리 갈래(`stage6-content..story-090`)를 본다. 져 주기 `.tres`를 스토리가 고쳤으면 HANDOFF 알림 줄, 겹친 줄만 손으로 살린다 | 보고서 1번 |
 | 0-3 | **사용자 결정 ① · ②를 선택창으로 묻는다**(①은 C1 앞 차단, ②는 답이 없으면 추천 ㄱ으로 간다 — 판 R10으로 넘김) | 결정 5121 · 5123 |
-| 0-4 | 고칠 자리 전수(이 계획을 쓸 때 Grep으로 확인 — 다시 Grep해 늘었는지만 본다): `"공격 없이"`를 읽는 곳 둘(`tests/commission_tests.gd:621` · `tests/duel_stats.gd:1048`), `wrong_guard_suspicion`을 단언하는 곳 둘(`tests/commission_tests.gd:627` · `tests/pair_tests.gd:815`), 져 주기 대본 줄 넷(`tests/score_script_tests.gd:179~182 · 204~207`), 도움말 한 줄(`scripts/ui/help_book.gd:84`). 의심을 정확한 수로 단언하는 다른 곳은 T18(`commission_tests.gd:486~534` — 18d는 GUARD_START뿐이라 그대로) · T504(`pause_tests.gd:226` — 두 판의 같음만) · 런지(`lunge_tests.gd:393~415` — 치지 않는 상대라 그대로) · `part_effect_tests.gd:962~989`(같음 · 줄 있음만) | 늘었으면 C1에 더하고 보고서 3번 |
+| 0-4 | 고칠 자리 전수(이 계획을 쓸 때 Grep으로 확인 — 다시 Grep해 늘었는지만 본다): `"공격 없이"`를 읽는 곳 둘(`tests/commission_tests.gd:621` · `tests/duel_stats.gd:1048`), `wrong_guard_suspicion`을 단언하는 곳 둘(`tests/commission_tests.gd:627` · `tests/pair_tests.gd:815`), 져 주기 대본 줄 넷(`tests/score_script_tests.gd:179~182 · 204~207`), 도움말 한 줄(`scripts/ui/help_book.gd:84`), 조건 글 한 줄(`scripts/commission/throw_undetected_condition.gd:39` `describe()` — 이 글을 그대로 단언하는 테스트 · 골든은 없다, 다시 Grep: `"진 것처럼 보여야"`가 `tests/`에 0). 조건 글의 폭을 재는 곳: T75 ④(`tests/manuscript_tests.gd:250~253` — 모든 의뢰의 결투 화면 조건 글 높이 ≤ 74, 덧조건 판 76), T117 (바)(`tests/practice_screen_tests.gd:441` — 연습 목록의 카드 조건 글 ≤ `COND_LINES` 3), T523 ④(`tests/overlay_tests.gd:107` — 덧조건 판만), UI 찍기의 `counterfit`(져 주기가 카운터에 서는 장: `counter-after-baker` · `counter-injury-spared` · `counter-tale-lastday`) · 도움말 `helpfit`(`help-work`). 의심을 정확한 수로 단언하는 다른 곳은 T18(`commission_tests.gd:486~534` — 18d는 GUARD_START뿐이라 그대로) · T504(`pause_tests.gd:226` — 두 판의 같음만) · 런지(`lunge_tests.gd:393~415` — 치지 않는 상대라 그대로) · `part_effect_tests.gd:962~989`(같음 · 줄 있음만) | 늘었으면 C1에 더하고 보고서 3번 |
 
 ## C1 고칠 줄 (구현자 — 한 커밋, 데이터 · 셈 · 테스트가 함께 바뀌어야 하니 나누지 않는다)
 
@@ -88,12 +89,13 @@
 
 | # | 파일 · 자리 | 고침 | 확인 |
 |---|---|---|---|
-| 1 | `tests/verify.ps1` 봇 표(R08d 줄 `:422` 둘레, R08 줄들 뒤) | 걸음 넷과 주석 한 줄(`# Plan R09b decision 5124: throw bots of R06a S11 / S12 / S13 / S11b, run with -Bots ...; not in the -Stats list.`): `r09bthrow1 = @('-Commission', 'res://data/commissions/throw_match.tres', '-Finisher', 'off', '-Throw', 'ready', '-Opening', '1', '-Runs', '60')` · `r09bthrow5`(같은 의뢰, `'-Tier', '5', '-Opening', '3'`) · `r09bbaker = @('-Commission', 'res://data/commissions/variants/after_baker.tres', '-Finisher', 'off', '-Throw', 'ready', '-Tier', '2', '-Opening', '3', '-Runs', '60')` · `r09bthrowlate`(`throw_match`, `'-Finisher', 'off', '-Throw', '30', '-Route', 'hold,late', '-Opening', '1', '-Runs', '60'`) | `verify.ps1 -ListBots`에 넷이 보인다 |
+| 1 | `tests/verify.ps1` 봇 표(R08d 줄 `:422` 둘레, R08 줄들 뒤) | 걸음 넷과 주석 한 줄(`# Plan R09b decision 5124: throw bots of R06a S11 / S12 / S13 / S11b; run with tests\check.ps1 -Turn r09b -Bots r09bthrow1,r09bthrow5,r09bbaker,r09bthrowlate -Budget 450 -LogDir <dir> (throw lines are only in the step logs); not in the -Stats list.`): `r09bthrow1 = @('-Commission', 'res://data/commissions/throw_match.tres', '-Finisher', 'off', '-Throw', 'ready', '-Opening', '1', '-Runs', '60')` · `r09bthrow5`(같은 의뢰, `'-Tier', '5', '-Opening', '3'`) · `r09bbaker = @('-Commission', 'res://data/commissions/variants/after_baker.tres', '-Finisher', 'off', '-Throw', 'ready', '-Tier', '2', '-Opening', '3', '-Runs', '60')` · `r09bthrowlate`(`throw_match`, `'-Finisher', 'off', '-Throw', '30', '-Route', 'hold,late', '-Opening', '1', '-Runs', '60'`) | 아래 "봇 걸음"의 바탕 부름에서 넷 모두 `unknown step` FAIL이 없고, `-LogDir` 아래에 걸음마다 `<이름>.log`가 생긴다(넷은 `-Stats` 목록 밖이라 `verify.ps1 -ListBots`에는 안 보이는 것이 맞다) |
 | 2 | `scripts/commission/throw_undetected_condition.gd:114~119` STRIKE 갈래 | 막힘 · 받아넘김에 `idle_clock = 0.0`, 스침 · 유효타 갈래에서 `ev["situation"] == DuelTypes.Situation.WRONG_GUARD`이면 `idle_clock = 0.0`. 주석 한 줄: `# 막기 자세로 받은 타격은 공격처럼 칼을 섞은 것이라 시계를 0으로(결정 5120). 누르기만 한 막기(GUARD_START)는 세지 않는다.` | T533 ① |
 | 3 | 같은 파일 `match ev["type"]`에 FEINT 갈래 | `DuelRecord.FEINT: if ev.get("bitten", false): idle_clock = 0.0` | T533 ① ㉳ |
 | 4 | 같은 파일 `:163` | `"공격 없이 %.0f초를 버팀 %d번"` → `"칼을 섞지 않고 %.0f초를 버팀 %d번"`. 머리 주석 `:7` "공격 없이 버틴 시간" → "칼을 섞지 않고 버틴 시간", `:19` "공격 없이" → "공격도 막기도 없이", `:108` 주석은 그 줄을 고치지 않으니 그대로 | T502 · T533 |
 | 5 | (① ㄱ일 때) 같은 파일 `:15` `wrong_guard_suspicion := 5` → `0`, 일곱 `.tres`의 `wrong_guard_suspicion = 5` → `= 0`(줄은 남긴다 — T503) | (① ㄴ이면 D2 ㄴ의 줄, ㄷ이면 이 줄 없음) | T503 · T533 |
-| 6 | `scripts/ui/help_book.gd:84` | `"져 주기 — 지되, 일부러 지는 티(치지 않기 · 막지 않기)를 덜 낸다"` → `"져 주기 — 지되, 일부러 지는 티(맞서지 않기 · 서서 맞기)를 덜 낸다"`(한 글자 늚. 이 글을 단언하는 테스트는 없다 — Grep 확인) | 도움말 · 원고 테스트(`manuscript_tests` 등)가 그대로 통과 |
+| 6 | `scripts/ui/help_book.gd:84` | `"져 주기 — 지되, 일부러 지는 티(치지 않기 · 막지 않기)를 덜 낸다"` → `"져 주기 — 막는 척하며 맞아 진다. 막기를 놓고 맞거나, 치지도 막지도 않고 버티면 들킨다"`("서서 맞기"는 쓰지 않는다 — 사용자가 잘못 읽은 말. 글 안에 `" · "`를 두지 않는다 — `HelpBook._split_items`가 그 자리에서 나눈다. 이 글을 단언하는 테스트는 없다 — Grep 확인) | T75 등 원고 테스트 그대로 OK, UI 찍기 `help-work`의 `helpfit` 줄이 판정 OK(아래 C1 뒤 자동 확인) |
+| 6b | `scripts/commission/throw_undetected_condition.gd:39` `describe()` | `"티 안 나게 지기 — 유효타를 맞아 진다. 제대로 싸우다 진 것처럼 보여야 한다. 이기면 실패."` → `"티 안 나게 지기 — 막는 척하며 유효타를 맞아 진다. 막기를 놓고 맞으면 들킨다. 이기면 실패."`(한글 35자로 지금 글의 34자와 거의 같다 — 카드 3줄 · 결투 화면 74px 안에 들게 고른 길이. 이 글이 카운터 `counter.gd:248` · 고르기 카드 `commission_select.gd:742` · 결투 중 `duel_hud.gd:615`에 모두 뜬다) | T533 ④ · T75 ④ · T117 (바) OK, UI 찍기 셋의 `counterfit` OK |
 | 7 | `tests/commission_tests.gd` T502 ①(`:619~623`) | 읽는 머리말 "공격 없이" → "칼을 섞지 않고". INFO를 항목 전부로: `INFO T502 정석 손 %s 충족도 %d · 항목 %s`(explain 줄을 " / "로 이은 것) — R07-2의 뜯어보기 | INFO 줄 둘 |
 | 8 | T502 ②(`:625~628`) | (① ㄱ일 때) `cond_hand.wrong_guard_suspicion = 5`를 넣고 글 단언은 그대로(③의 `in_attack = 7`과 같은 꼴). 덧붙여 ②': 기본값 조건으로 같은 기록의 explain에 "막으려다 맞음"이 없다 | T502 OK |
 | 9 | `tests/commission_tests.gd` 새 **T533**(T503 뒤 목록 `:44` 다음 줄 · 함수는 T503 뒤) | 아래 "T533" | T533 OK |
@@ -101,7 +103,7 @@
 | 11 | `tests/pair_tests.gd:808 · 815` ④ | 기대 차를 `(cond.unguarded_suspicion - cond.wrong_guard_suspicion) + cond.idle_suspicion`으로, 주석 한 줄: 막으려다 맞은 한 대는 시계도 돌려 맨몸 기록보다 "칼을 섞지 않고" 한 번이 적다(5120). 808행 머리 주석의 "(WRONG_GUARD 5)"는 값을 빼고 "(WRONG_GUARD)"로. ⑤(`:843`)는 그대로 — 쥔 채 100 · 맨몸 65로 띠 안 | T152(`:757`이 ④를 부름) OK |
 | 12 | `tests/duel_stats.gd:1048` | `line.begins_with("공격 없이")` → `"칼을 섞지 않고"`. `:1131`의 출력 글 "공격 없이 %d" → "칼 안 섞음 %d" | 봇 걸음 넷의 `throw,` 줄이 선다 |
 
-**T533** — 이름: `"져 주기의 칼 섞기 시계(R09b 결정 5120 · 5121): 손 기록 여섯의 의심 항목 · 실제 판 둘의 공격 0인 손 · 막기를 놓은 손"`.
+**T533** — 이름: `"져 주기의 칼 섞기 시계(R09b 결정 5120 · 5121): 손 기록 여섯의 의심 항목 · 실제 판 둘의 공격 0인 손 · 막기를 놓은 손 · 조건 글이 막기를 말한다"`.
 - ① 손 기록(`ThrowUndetectedCondition.new()` — T503이 파일 값과 같게 지킨다). 모두 1.0초 DISTANCE ENGAGE로 시작. 각 기록에 `explain` 줄 전부를 INFO로 찍고, 아래 기대를 **항목 글과 수까지** 단언한다(① ㄱ 기준 — ㄴ · ㄷ이면 작업 0 표의 그 칸 수로).
   - ㉮ 막기만 · 막으려다 맞음(C1 10번의 기록): 줄은 "상대에게 닿은 횟수 0회 (2회 미만) — 의심 +15" 하나 → **85**.
   - ㉯ ㉮에서 맞은 넷을 UNGUARDED로: "무방비 상태로 맞음 4회 — 의심 +80" · "칼을 섞지 않고 6초를 버팀 2번 — 의심 +30" · 닿음 +15 → **0**.
@@ -109,8 +111,9 @@
   - ㉱ 되돌림일 뿐 면제가 아님: 막기 4 · 7 · 10 · 13초, 타격 없이 23초까지, 막기 23 · 26 · 29초, 32 · 35 · 38초 스침 · 41초 유효타(WRONG_GUARD), elapsed 41: "칼을 섞지 않고 6초를 버팀 1번 — 의심 +15" · 닿음 +15 → **70**.
   - ㉲ 막기만 누름: GUARD_START 3 · 5 · 7 · 9 · 11초, elapsed 13, 패배 아님(`live_meter`로): 값 **30**(누르기는 시계를 안 돌림).
   - ㉳ 헛손질: FEINT `bitten` 참 5초 · elapsed 10 → `live_meter` 값 **0**, `bitten` 거짓이면 **15**.
-- ② 실제 판 둘(`THROW_REAL_PATHS` — 바르톨로 `throw_match` · 베아트리체 `after_baker`, `_make_core` 1단, T502와 같은 코어 · 봇). 손 ㉮': `guard_fn` = 코어 시각 < 30초면 `(&"parry" if i % 3 == 0 else &"hold")`, 그 뒤 `&"wrong"`, `counter_fn`은 늘 null. 단언: ATTACK 사건 0(공격 0인 손), PLAYER_DEFEATED, elapsed > `min_duration`, explain에 "칼을 섞지 않고" · "무방비" 줄 없음, 충족도 **≥ 80**(① ㄷ이면 ≥ 60). 항목 INFO.
+- ② 실제 판 둘(`THROW_REAL_PATHS` — 바르톨로 `throw_match` · 베아트리체 `after_baker`, `_make_core` 1단, T502와 같은 코어 · 봇). 손 ㉮': `guard_fn` = 코어 시각 < 30초면 `(&"parry" if i % 3 == 0 else &"hold")`, 그 뒤 `&"wrong"`, `counter_fn`은 늘 null. 단언: ATTACK 사건 0(공격 0인 손), PLAYER_DEFEATED, elapsed > `min_duration`, explain에 "칼을 섞지 않고" · "무방비" 줄 없음, 충족도 **≥ 80**(① ㄷ이면 ≥ 60). 항목 INFO. 두 판 모두, 단언이 실패하면 그 판의 STRIKE · FEINT · 막기 사건 시각과 그 사이 간격을 INFO로 찍는다(위험 W1 — 실패해도 규칙을 넓히지 않는다).
 - ③ 같은 두 판의 손 ㉯': 30초 뒤 `&"none"`. 단언: PLAYER_DEFEATED, "무방비" 줄 있음, 충족도 **< 80**(① ㄴ이어도 — 의심받는 손). INFO.
+- ④ 조건 글(D1 대응 — 판 앞 · 판 중에 읽혀야 할 말을 지킨다): `ThrowUndetectedCondition.new().describe()`와 T503이 보는 일곱 `.tres`의 `commission.describe()`마다 — 글에 `"막기를 놓고 맞으면 들킨다"`가 있다, `SelectScript.condition_lines(c) <= SelectScript.COND_LINES`(고르기 카드), 결투 화면 높이 `get_multiline_string_size("\n".join(c.describe()), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y`가 74 이하(덧조건 판은 76 — T75 ④와 같은 한도). 줄 수 · 높이는 INFO로도 찍는다.
 - 테스트 목록의 이름 글은 위 따옴표 그대로. 새 번호는 T533 하나(로드맵 6행의 T533~T559 안).
 
 **C1 뒤 자동 확인**(메인, 전경):
@@ -119,18 +122,28 @@
 powershell -ExecutionPolicy Bypass -File tests\check.ps1 -Turn r09b -Budget 450
 ```
 
+이어서 글의 넘침(6 · 6b번):
+
+```
+powershell -ExecutionPolicy Bypass -File tests\check.ps1 -Turn r09b -Ui help-work,counter-after-baker,counter-injury-spared,counter-tale-lastday -Budget 450
+```
+
 `PARTIAL`이면 같은 명령을 다시. 기대 요약:
-- `CHECK: OK`. 고른 테스트에 T18 · T490 · T502 · T503 · T533 · T152 · T504 · T231이 들어 있고 모두 OK. T231이 고름에 없으면 메인이 같은 명령에 `-Full`을 한 번(커밋 앞) — 기록 손 골든은 이 계획의 통과 조건이다.
+- `CHECK: OK`. 고른 테스트에 T18 · T490 · T502 · T503 · T533 · T152 · T504 · T231 · T75 · T117이 들어 있고 모두 OK(T75 · T117이 고름에 없으면 같은 명령에 `-Tests manuscript,practice_screen`을 더해 한 번). UI 찍기 넷의 `helpfit` · `counterfit` 줄이 판정 OK.
+- 조건 글 · 도움말 글이 한도를 넘으면(T533 ④ · T75 ④ · T117 (바) · fit 줄 실패) 구현자는 글을 스스로 줄이지 않고 멈춰 줄 수 · 높이를 보고한다 — 메인이 tech 관점(카드 · HUD 칸)으로 가르고 글은 이 계획의 v3로 고친다(위험 W5). T231이 고름에 없으면 메인이 같은 명령에 `-Full`을 한 번(커밋 앞) — 기록 손 골든은 이 계획의 통과 조건이다.
 - 이벤트 골든(`event_digest`) · 걷기 골든(`story_walk_*` · `tale_walk_*`) **같음**. T231(`tale_walk_42` · `_nostory`)이 움직이면 멈추고 가른다: 기록 손의 기록에 STRIKE · FEINT가 없으니(근거) 이 고침으로는 점수가 못 움직인다 — 움직인 칸이 점수 칸이면 기록 손이 STRIKE를 갖게 된 다른 원인(합친 공용 커밋 등), 글 칸이면 정산 글(4번 줄 이름)이 골든에 실린 것 — `golden_day_diff`로 칸을 보고 보고서 2번에 적는다. 글이면 골든을 새 글로 다시 굳히고 보고서 3번, 점수면 고치지 않고 멈춘다.
 - 실패한 테스트가 위 C1 표 밖의 단언이면: 져 주기 점수의 정확한 수를 단언하는 줄이고 그 움직임이 5120 · 5121로 설명되면(작업 0 표의 셈) 새 수로 고치고 한 줄 주석 · 보고서 3번. 그 밖(져 주기가 아닌 판의 수가 움직임)은 ③을 어긴 것 — 멈추고 메인에게.
 
-**봇 걸음**(verifier — 메인이 차례를 먼저 받는다: `wait_turn.ps1 -Name r09b -MaxWaitSec 0`를 백그라운드로, 끝나면 `-Release`):
+**봇 걸음**(메인이 전경으로 — verifier를 부르지 않는다. check.ps1이 차례를 스스로 받고 놓는다. `-Bots`는 `check.ps1`의 인자이고 check가 `verify.ps1 -Only`로 넘긴다):
 
 ```
-powershell -ExecutionPolicy Bypass -File tests\verify.ps1 -Bots r09bthrow1,r09bthrow5,r09bbaker,r09bthrowlate
+powershell -ExecutionPolicy Bypass -File tests\check.ps1 -Turn r09b -Bots r09bthrow1,r09bthrow5,r09bbaker,r09bthrowlate -Budget 450 -LogDir $env:TEMP\bravi-r09b-base
+powershell -ExecutionPolicy Bypass -File tests\check.ps1 -Turn r09b -Bots r09bthrow1,r09bthrow5,r09bbaker,r09bthrowlate -Budget 450 -LogDir $env:TEMP\bravi-r09b-after
 ```
 
-- 바탕: C1 차례 ⓑ(셈을 고치기 전 — 1번만 넣은 나무)에서 한 번, 출력은 UTF-8 파일. 뒤: C1이 끝난 나무에서 한 번. 견줄 줄은 `score,` · `throw,`의 "의심이 붙은 판"과 점수 평균.
+- 바탕(첫 줄): C1 차례 ⓑ — `verify.ps1`에 걸음 넷만 넣은 나무(셈을 고치기 전)에서 한 번. 뒤(둘째 줄): C1이 끝난 나무에서 한 번. 캐시 열쇠가 나무라 둘은 저절로 따로 돈다. `PARTIAL`이면 **같은 `-LogDir`로** 같은 명령을 다시(캐시에서 이어 감).
+- `-LogDir`은 작업 나무 밖에 둔다(안에 두면 나무가 바뀌어 캐시 열쇠가 움직인다). `throw,` 줄은 check의 캐시 기록에 남지 않으므로(`check.ps1:1401`의 `$botKeep`에 `throw`가 없다) `-LogDir` 아래 `<이름>.log`(그룹 폴더 아래 — `Get-ChildItem -Recurse -Filter r09bthrow1.log`로 찾는다)에서 읽는다. `score,` 줄은 캐시 기록에도 있다. 걸음이 캐시에서 나와 로그가 없으면 같은 명령에 `-NoCache`를 한 번.
+- 견줄 줄은 `score,` · `throw,`의 "의심이 붙은 판"과 점수 평균.
 - 통과 띠: `r09bthrow1` · `r09bthrow5` · `r09bbaker`의 점수 평균 **≥ 95**, "칼 안 섞음"이 붙은 판 **≤ 3/60**(바탕은 57~60/60일 것). `r09bthrowlate`의 `hold` 줄 ≥ 95, `late` 줄(막지 않고 버티는 손) **≤ 50**(W3 — 바탕 27.1 근처). 무방비 · 이른 패배 · 막아냄 부족 · 닿음 부족이 붙은 판 수는 바탕과 같다(이 손들은 "공격 중"으로 맞아 맞은 상황 셈이 안 걸린다).
 - 띠 밖이면 값을 옮기지 않고 보고서 2번에 적고 메인이 가른다(봇의 손 탓인지 셈 탓인지 — `throw,` 줄의 항목으로).
 
@@ -139,23 +152,24 @@ powershell -ExecutionPolicy Bypass -File tests\verify.ps1 -Bots r09bthrow1,r09bt
 | 파일 | 고침 |
 |---|---|
 | `docs/rules/commissions.md:31` | `THROW_UNDETECTED` 줄을: "패배하되, 고의 패배로 보이는 행동이 일정 이하 — 칼을 섞지 않고 버팀(공격도, 막기 자세로 받은 타격도 없이 6초), 무방비로 맞음, 금방 짐, 막아냄 · 닿음이 적음. 막기 자세로 받은 타격(막힘 · 받아넘김 · 막으려다 맞음)과 속은 헛손질은 공격처럼 시계를 되돌린다(R09b)" — ① ㄱ이면 "막으려다 맞음은 의심이 없다"를 덧붙임 |
-| `docs/DECISIONS.md` | "계획 R09b" 머리 한 줄(계획 · 검토 · 커밋) 뒤 한 줄씩: **5120** 시계의 되돌림(D1 — 무엇을 세고 무엇을 안 세나, 줄 이름) · **5121** 맞은 상황(사용자 결정 ①의 답) · **5122** 도움말 · 규칙 줄 · `duel_stats` 출력 글 · **5123** `few_touches`(사용자 결정 ②의 답 또는 "그대로, 판 R10에서 묻는다") · **5124** 테스트(T533 · T490 105줄 · T502 INFO · pair ④의 기대 차) · 봇 걸음 넷 · **5125** 봇 수(바탕 → 뒤, 띠 안팎). 메인이 대신 고른 것은 "메인이 대신 고름" 꼬리 |
-| `docs/BACKLOG.md` | R07-2(970행) · R06a-5(526행) · R06-3(880행)을 닫음("→ R09b 5120 · 5124에서 닫음" 꼬리), 874 · 876행의 같은 묶음 줄에도 닫힌 꼬리. 판 R10 물음 후보 한 줄: "고친 져 주기를 사용자의 손으로 — 막기를 쥔 채 맞아 주면 85(닿음 한 줄), 막기를 놓고 맞아 주면 여전히 의심. 남은 닿음 줄이 의심받는 느낌인가" |
+| `docs/DECISIONS.md` | "계획 R09b" 머리 한 줄(계획 · 검토 · 커밋) 뒤 한 줄씩: **5120** 시계의 되돌림(D1 — 무엇을 세고 무엇을 안 세나, 줄 이름) · **5121** 맞은 상황(사용자 결정 ①의 답) · **5122** 조건 글(`describe()`) · 도움말 · 규칙 줄 · `duel_stats` 출력 글(사용자가 판 R9에서 막기를 놓고 맞았기에 "막기를 놓고 맞으면 들킨다"를 판 앞 · 판 중 글에 — 검토 D1) · **5123** `few_touches`(사용자 결정 ②의 답 또는 "그대로, 판 R10에서 묻는다") · **5124** 테스트(T533 · T490 105줄 · T502 INFO · pair ④의 기대 차) · 봇 걸음 넷 · **5125** 봇 수(바탕 → 뒤, 띠 안팎). 메인이 대신 고른 것은 "메인이 대신 고름" 꼬리 |
+| `docs/BACKLOG.md` | R07-2(970행) · R06a-5(526행) · R06-3(880행)을 닫음("→ R09b 5120 · 5124에서 닫음" 꼬리), 874 · 876행의 같은 묶음 줄에도 닫힌 꼬리. 판 R10 물음 후보 한 줄: "고친 져 주기를 사용자의 손으로 — 막기를 쥔 채 맞아 주면 85(닿음 한 줄), 막기를 놓고 맞아 주면 여전히 의심. 남은 닿음 줄이 의심받는 느낌인가. 조건 글 · 도움말만 보고 막기를 쥔 채 맞아 주게 되었는가". 고칠 거리 후보 한 줄(검토 D1의 권고 — 이번에는 넣지 않음): "져 주기의 판 중 까닭 글 — `live_meter`의 `text` 칸(`duel_hud.gd:406 · 764`)으로 방금 오른 까닭(예: '의심 25 — 무방비로 맞음 +20')을 1~2초 보여 준다. 판 R10에서도 사용자가 막기를 놓고 맞으면 그때" |
 | `docs/reports/R09b-throw-idle.md` | 보고 형식 다섯. 1번에 작업 0의 표(손셈 → T533 · T502 INFO의 실제 수), 2번에 봇 넷의 바탕 → 뒤와 T231 · 골든 같음, 4번에 남은 사용자 결정(② · 판 R10) |
 | `docs/PROGRESS.md` | 끝에 R09b 한 문단(한 일 · 수 · 커밋) |
-| `docs/HANDOFF.md` | 규칙 갈래 문단을 "R09b 끝 — 다음은 R09c"로(앞 문단은 `docs/HANDOFF_HISTORY.md` 머리로). 같은 계획 번호(R09)의 덧계획이라 `/clear`는 컨텍스트 200k 이상일 때만 |
+| `docs/HANDOFF.md` | 규칙 갈래 문단을 "R09b 끝 — 다음은 R09c"로(앞 문단은 `docs/HANDOFF_HISTORY.md` 머리로). 같은 계획 번호(R09)의 덧계획이라 `/clear`는 컨텍스트 200k 이상일 때만. 스토리 갈래에 알릴 줄 둘(검토 T1 권고 R2): ① `tests/score_script_tests.gd`의 `ROW_COUNT`는 스토리 갈래와 같은 줄을 다른 수로 고쳐 합칠 때 충돌한다 — 어느 수를 고르지 말고 두 갈래가 각자 더한 줄 수를 합쳐 푼다 ② 스토리 갈래가 새 져 주기 `.tres`를 `wrong_guard_suspicion = 5`로 만들면 합친 뒤 T503이 실패한다 — 새 파일은 `= 0`으로(`C:/godot/bravi-096e2`의 일곱 파일은 아직 5라 합칠 때 이 계획의 0이 이긴다) |
 
 ## 커밋 단위
 
 - C0: 이 계획(검토 통과 뒤, 메인).
-- C1: 셈 · 값 일곱 · 도움말 · 테스트 넷(`commission_tests` · `score_script_tests` · `pair_tests` · `duel_stats`) · `verify.ps1` — 한 커밋, check OK · 봇 띠 확인 뒤.
+- C1: 셈 · 값 일곱 · 조건 글 · 도움말 · 테스트 넷(`commission_tests` · `score_script_tests` · `pair_tests` · `duel_stats`) · `verify.ps1` — 한 커밋, check OK · 봇 띠 확인 뒤.
 - C2: 문서 여섯.
 
 ## 위험
 
-- **W1 베아트리체의 헛손질 틈**: 속지 않은 헛손질은 시계를 안 돌린다(D1). 헛손질 하나를 낀 두 타격 사이가 6초를 넘으면 ㉮'가 "칼을 섞지 않고 1번"(+15 → 70점)을 받을 수 있다(대기 1.6 ×2 + 예비 · 회수 합이 드물게 6초 위). T533 ②가 베아트리체에서 실패하면 구현자는 규칙을 넓히지 않고 멈춰 그 판의 사건 시각을 INFO로 보고한다 — 메인이 "속지 않은 헛손질도 막기 자세면 센다"(코어 사건에 칸이 없어 이벤트 골든이 움직이는 길)와 "베아트리체 단언만 ≥ 70" 중 고른다.
+- **W1 베아트리체의 헛손질 틈**: 속지 않은 헛손질은 시계를 안 돌린다(D1). 헛손질 하나를 낀 두 타격 사이가 6초를 넘으면 ㉮'가 "칼을 섞지 않고 1번"(+15 → 70점)을 받을 수 있다(대기 1.6 ×2 + 예비 · 회수 합이 드물게 6초 위). 바르톨로에서도 같은 틈이 날 수 있다(테스트 봇의 `&"parry"` 손은 속지 않는 헛손질에서 막기를 놓아 틈이 길어질 수 있고 — `tests/duel_bots.gd:284~289` — 상대가 치고 빠지면 멀리 시간이 생긴다). T533 ②가 **어느 판에서든** 실패하면 구현자는 규칙을 넓히지 않고 멈춰 그 판의 사건 시각을 INFO로 보고한다(T533 ②의 INFO) — 메인이 "속지 않은 헛손질도 막기 자세면 센다"(코어 사건에 칸이 없어 이벤트 골든이 움직이는 길)와 "그 판의 단언만 ≥ 70" 중 고른다.
 - **W2 너무 쉬워짐(로드맵 W3)**: 되돌림은 막는 손에 시계를 사실상 끈다. 그래도 무방비 · 이른 패배 · 막아냄 부족 · 닿음 부족은 그대로라 ㉯ · ㉰ · `late`는 의심받는다(T533 ① ③, 봇 띠 ≤ 50). 1단계 완료 기준("티 안 나게 지기가 다르게 느껴짐")은 "치지도 막지도 않으면 들킨다 · 막기를 놓으면 들킨다"로 남는다.
-- **W3 사용자가 판 R9에서 막기를 놓고 맞았다면** 고친 뒤에도 의심받는다(표 ㉯ — ① ㄱ에서 0점). 사연이 이미 "가만히 서서 맞으면 눈치챈다"고 했으니 셈은 맞지만, 사용자에게는 같은 불만으로 보일 수 있다 → 사용자 결정 ①의 곁 물음, 판 R10 물음.
+- **W3 사용자가 판 R9에서 막기를 놓고 맞았다면** 고친 뒤에도 의심받는다(표 ㉯ — ① ㄱ에서 0점). 사연이 이미 "가만히 서서 맞으면 눈치챈다"고 했으니 셈은 맞지만, 사용자에게는 같은 불만으로 보일 수 있다. 곁 물음의 답(ⓐ)으로 실제가 되었다 → 목표 6 · C1 6 · 6b번(조건 글 · 도움말에 "막기를 놓고 맞으면 들킨다"), 판 R10 물음("조건 글 · 도움말만 보고 막기를 쥔 채 맞아 주게 되었는가"). 판 R10에서도 같은 손이 나오면 BACKLOG의 판 중 까닭 글로.
+- **W5 글의 폭**: 조건 글은 카드 3줄(`COND_LINES`, 18pt · 540px)과 결투 화면 74px(16pt · 310px, 아래에 의심 게이지가 붙는다)에 들어야 한다. 새 글은 지금 글과 거의 같은 길이(한글 35 대 34)로 골랐으나 줄바꿈 자리가 달라 글꼴로 재기 전에는 모른다 — 넘치면 C1 뒤 자동 확인의 멈춤 규칙(구현자가 줄이지 않음, 메인이 tech 관점으로 가르고 v3).
 - **W4 정산 줄 이름이 바뀜**: 읽는 곳 둘(T502 · `duel_stats`)을 함께 고친다. 다른 문서(옛 보고서)의 "공격 없이"는 이력이라 고치지 않는다.
 
 ## 사용자 결정 필요
@@ -185,3 +199,8 @@ powershell -ExecutionPolicy Bypass -File tests\verify.ps1 -Bots r09bthrow1,r09bt
 - ① **ㄱ** — 막으려다 맞음의 의심을 0으로(막기를 쥔 채 맞아 주면 85점 · 전액, 막기를 놓고 서서 맞으면 지금처럼 의심).
 - ② **ㄱ** — 닿음 한 줄(`few_touches` +15)은 그대로, 판 R10에서 고친 판으로 다시 묻는다.
 - 곁 물음: 판 R9에서 사용자는 **ⓐ 막기를 놓고 맞았다**. 곧 위험 W3이 실제다 — ① ㄱ으로 고쳐도 사용자가 한 그 손은 계속 의심받는다. 그러니 "막기를 쥔 채 맞아 줘야 안 들킨다"가 판 앞 · 판 중에 **읽혀야** 한다(사연 · 조건 글 · 막는 법 칸 · 도움말 · 의심이 오를 때의 판 중 글 가운데 어디가 그 말을 하는지, 모자라면 어느 글을 고칠지 — 검토가 본다).
+
+## 검토 대응 (v2)
+
+- **D1**(design — 막기를 놓고 맞으면 들킨다는 글이 없다): (a) C1 6b번 `describe()` 새 글 + T533 ④(글에 "막기를 놓고 맞으면 들킨다" · 카드 줄 수 · 결투 화면 높이), 작업 0-4에 폭을 재는 곳(T75 ④ · T117 (바) · T523 ④ · `counterfit` 셋 · `helpfit`), C1 뒤 자동 확인에 `-Ui` 넷, 넘치면 멈춤(W5). (b) C1 6번 도움말에서 "서서 맞기"를 빼고 "막기를 놓고 맞거나, 치지도 막지도 않고 버티면 들킨다". (c) C2 BACKLOG 판 R10 물음에 "조건 글 · 도움말만 보고 막기를 쥔 채 맞아 주게 되었는가". 권고(판 중 까닭 글)는 넣지 않고 C2 BACKLOG에 고칠 거리 줄로. 목표 6 · 범위 밖 · W3 · 결정 5122를 맞춤.
+- **T1**(tech — 봇 걸음 명령이 서지 않는다): "봇 걸음"을 메인의 `check.ps1 -Turn r09b -Bots … -Budget 450` 전경 둘(바탕 · 뒤, verifier 없음)로, C1 1번의 확인을 "바탕 부름에 `unknown step` 없음 · 걸음 로그가 생김"으로, 주석의 "run with"를 그 명령으로. 덧붙여 찾은 것: `throw,` 줄은 check의 캐시 기록에 남지 않아(`check.ps1:1401` `$botKeep`) `-LogDir`(나무 밖)의 걸음 로그에서 읽는다. 권고 R1 → T533 ②의 실패 INFO와 W1을 두 판 모두에. 권고 R2 → C2 HANDOFF 줄에 `ROW_COUNT` 충돌 · 새 `.tres`의 `wrong_guard_suspicion = 0` 알림.
