@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/emilio.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_target_part")
@@ -13,24 +14,30 @@ target_part = 2
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 0
+penalty_per = 25
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "포목상 에밀리오"
 dialogue = "모자 가게 베아트리체가 모자 안감으로 쓴다며 내 비단을 외상으로 가져갔소. 이제 와서는 좀이 슬었다며 값을 못 내겠다 하오. 좀은 그 가게 창고에서 슨 것이오. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베오.
-내 비단으로 지은 그 앞섶에 한 줄이면 족하오. 값을 치르기 전에는 새 옷을 못 짓겠지. 다른 데를 베면 값을 깎겠소."
+내 비단으로 지은 그 앞섶에 한 줄이면 족하오. 다만 찌르지는 마시오. 비단에 난 구멍은 기워도 티가 나오. 값을 치르기 전에는 새 옷을 못 짓겠지. 다른 데를 베면 값을 깎겠소."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 40
 tip_max = 20
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
 haggle_min_stars = 3
 success_line = "앞섶이 갈라졌다 하오. 비단 값은 내일 들고 오겠다더군."
 decline_line = "그렇소? 외상 장부는 내가 접어 두리다."
-fail_line = "앞섶이 멀쩡하더군. 값은 못 받았으니 나도 못 드리오."
-partial_line = "앞섶에 긋긴 했는데 딴 데도 베었다지. 그만큼 깎겠소."
+fail_line = "부탁한 대로는 안 됐다더군. 값은 못 받았으니 나도 못 드리오."
+partial_line = "앞섶에 긋긴 했는데 칼끝을 썼거나 딴 데를 베었다지. 그만큼 깎겠소."
 sets_flags = PackedStringArray("draper_silk_done")
 success_flags = PackedStringArray("draper_silk_kept")

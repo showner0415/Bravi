@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 84
+const ROW_COUNT := 88
 const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 서른둘 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 서른넷 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -258,6 +258,14 @@ func _rows() -> Array[Dictionary]:
 		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.LEGS, left)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "hive_hireling.tres", "물러섬",
 		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.LEGS)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "draper_silk.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_silk.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "saffron_hand.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM, left), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "saffron_hand.tres", "찌름",
+		[_attack(4.0, AR.WHIFF, PART.TORSO), _attack(6.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 50, 50, true))
 	rows.append(_row(VARIANTS + "guild_hat.tres", "창 안",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.HAT)], win, 100, 100, true, 20.0))
 	rows.append(_row(VARIANTS + "guild_hat.tres", "늦음",
