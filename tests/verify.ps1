@@ -54,7 +54,9 @@ param(
 	[string]$UiFilter = '',
 	[string]$OpponentPath = '',
 	[string]$PatternOnly = '',
-	[switch]$StatsOnly
+	[switch]$StatsOnly,
+	# Q02f D2: Godot log file for the ui step only (empty = unchanged)
+	[string]$GodotLogFile = ''
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -433,6 +435,7 @@ foreach ($step in $steps) {
 	$stepArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot $scripts[$step]), '-SkipImport', '-Godot', $Godot)
 	if ($Shots -and @('opponent', 'ui', 'pattern', 'counter', 'feel') -contains $step) { $stepArgs += @('-Shots', (Join-Path $Shots $step)) }
 	if ($step -eq 'ui' -and $UiFilter) { $stepArgs += @('-Filter', $UiFilter) }
+	if ($step -eq 'ui' -and $GodotLogFile) { $stepArgs += @('-LogFile', $GodotLogFile) }
 	if ($step -eq 'opponent' -and $OpponentPath) { $stepArgs += @('-Opponent', $OpponentPath) }
 	if ($step -eq 'pattern' -and $PatternOnly) { $stepArgs += @('-Only', $PatternOnly) }
 	if ($extra.ContainsKey($step)) { $stepArgs += $extra[$step] }
