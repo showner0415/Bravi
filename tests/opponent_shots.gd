@@ -41,7 +41,7 @@ const PAIR_THRUST_PTS := [
 ]
 const SIL_SHADER := preload("res://tests/silhouette.gdshader")
 const STAGE_DIR := "res://data/stages/"
-const STAGE_NAMES: Array[String] = ["alley", "court", "piazza"]
+const STAGE_NAMES: Array[String] = ["alley", "court", "piazza", "dock"]
 
 var _shots_dir := ""
 var _core: DuelCore
@@ -53,7 +53,7 @@ var _index := -1
 var _wait := 0
 ## --sil: 실루엣 28장(결정 270). 아니면 색 57장.
 var _sil := false
-## --stages: 결투 무대 셋 위의 상대 21장(계획 031 결정 300). 장마다 "ext,"로 보이는 그림의 화면 상자를 낸다.
+## --stages: 결투 무대 넷 위의 상대 28장(계획 031 결정 300). 장마다 "ext,"로 보이는 그림의 화면 상자를 낸다.
 var _stages := false
 ## --opponent=<res 경로>: 찍을 상대(계획 035 결정 364). 없으면 바르톨로다.
 var _opponent_path := States.OPPONENT_PATH
@@ -245,7 +245,7 @@ func _sil_plan() -> Array[Dictionary]:
 	return out
 
 
-## 계획 031 작업 7a의 21장: 무대 셋 × 일곱. 모자는 뒷골목만(클라라의 깃털 자르기가 뒷골목이다).
+## 계획 031 작업 7a의 21장(G03 뒤 28장): 무대 넷 × 일곱. 모자는 뒷골목만(클라라의 깃털 자르기가 뒷골목이다).
 func _stage_plan() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var big: AttackData = _atks["big"]

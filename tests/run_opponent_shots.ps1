@@ -51,11 +51,11 @@ if ($Sil -and $Stages) {
 	Write-Output "RESULT: FAIL (-Sil and -Stages cannot go together)"
 	exit 1
 }
-# -Stages: the opponent on the three duel stages, 21 shots (plan 031 decision 300).
+# -Stages: the opponent on the four duel stages, 28 shots (plan 031 decision 300).
 $silArg = if ($Sil) { '--sil' } elseif ($Stages) { '--stages' } else { '' }
 # Plan 035 decision 364: -Opponent res://data/opponents/opponent_02.tres shoots that opponent (empty = Bartolo).
 if ($Opponent) { $silArg = "$silArg --opponent=$Opponent" }
-$expected = if ($Sil) { 28 } elseif ($Stages) { 21 } else { 57 }
+$expected = if ($Sil) { 28 } elseif ($Stages) { 28 } else { 57 }
 if ($Shots) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
 	$out = cmd /c "`"$Godot`" --path `"$project`" res://tests/opponent_shots.tscn --quit-after 6000 -- `"--shots=$Shots`" $silArg 2>&1"

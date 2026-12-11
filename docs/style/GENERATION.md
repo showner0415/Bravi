@@ -1166,3 +1166,20 @@
 - 굳은 확인 23 PASS: 얼굴 높이 Fh 180 · 얼굴 폭 Fw 174 · 눈썹 들림 +0.012 Fh · 머리털 겹침 1.0000 · 단추 6 · 깃 물결 5 · 저고리 색 차 1.
 - 판 S-P2에서 사용자가 "넣는다"를 골랐다(2026-12-12). 그림은 `assets/art/clients/bartolo.png`(450×675, sha `4EDE3D19846B85891AE835771EC82F9391D827E7050A770FE7CBA8C8146B099F`).
 - 남은 생성 몫 1은 쓰지 않았다.
+
+### 계획 G03 (2026-12-12, 무대 부두. 몫: 생성 4장 상한, 쓴 장 2 · 남은 2(쓰지 않음). 최종 장은 고른 후보 b의 가운데 상자를 1920×1080으로 키운 것)
+
+호출은 둘이다(`gpt-6.2-sol` · `high` · read-only · `image_gen__imagegen` · transparent 1, 호출마다 `git status` 깨끗 · `~/.codex/config.toml` SHA-256 앞 16자 `bfcb1c048b693290` 앞뒤 같음). 프롬프트 `docs/style/prompts/G03-S1a-stage-dock.txt`, 입력 `docs/style/generated/in/G03-in-stage-dock.png`(스케치 견본 `docs/style/samples/G03-dock.html` — 로컬 굽기, 생성 아님).
+
+| # | 후보 | 시도 | 결과 · thread | 쓴 곳 |
+|---|---|---|---|---|
+| 1 | a | 1 | `generated/G03-S1a-stage-dock.png` 1536×1024 1465546B, 토큰 40763. thread `01a2665a-96e0-7ee2-a67b-8bad49ba3977` | 버림 |
+| 2 | b | 2 | `generated/G03-S1a-stage-dock-t2.png` 1536×1024 1442541B, 토큰 40700. thread `01a2665b-90b8-7c00-aad2-fec6ef31b9a2` | 고름 → `basis/stage-dock.png` |
+
+고른 장 b: 원본에 회색 띠가 없어(그림이 시트를 가득 채움) 상자 x 0 · y 80 · w 1536 · h 864(가운데) → `cutstage.ps1` 견줌 장 + `upstage.ps1 -Amount 1.0` → `assets/art/stages/dock.png` 1920×1080, SHA-256 `871A69C8A7ED37E81A2E36B132995184E475FC7F101EA92A00D6669A61FDBB1A`. 되줄여 견줌 평균 0.46 · 99번째 8 · 최대 37.
+
+판정 값(1280 장, 결정 7350): b — 조용한 구역 L 평균 0.056(창 0.033~0.067) · 95번째 0.066(≤0.092) · 밝은 가장자리 0.007%(≤0.803%) · 신호 구역 0화소(≤96) · H11 0 · K1 49,43,32 · K5 가장자리 0.0644 · 띠 0/0. H6 · H7은 lum.ps1이 줄을 따로 내지 않아 따로 못 쟀다(같은 구역의 값이 문턱 0.20 · 0.30보다 훨씬 낮음). 기존 세 무대의 바탕 값: 뒷골목 0.043 · 안뜰 0.057 · 광장 0.050, 광장 신호 구역 96화소(0.010%). 눈 판정 b: 부두로 읽힘 · 세 무대와 한 벌 · 넣지 않는 것 0 · 극장 아님 · 거울 아님 · 가운데 빔. 거슬림은 오른쪽 건물 모서리의 가는 빗금과 먼 물가의 뾰족한 탑 둘(약함). 게임에 세운 찍기 `run_opponent_shots.ps1 -Stages -Opponent opponent_08` 후보마다 `RESULT: OK (OPPONENT SHOTS OK 28, error lines 0, warning lines 0)`.
+
+버린 장 a: 조용한 구역 0.054 · 95번째 0.066 · 밝은 가장자리 0% · 신호 구역 3화소 · K1 50,43,32 · K5 0.0621 · 되줄여 0.46 · 8 · 29. 굳은 확인은 넘었으나 판에서 안 골라졌다(오른쪽 흰 건물이 크고 밝음 · 가운데 아래 계단 둘 · 질감 선이 촘촘).
+
+사용자 답(판 S-P, 2026-12-12, 선택창) 원문: "b (Recommended)" — 후보 b를 넣는다. 다시 그리기 0. 쓴 생성 2장 / 상한 4.

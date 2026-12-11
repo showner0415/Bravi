@@ -506,7 +506,7 @@ func _emit(line: String) -> void:
 func _darkest_stage() -> String:
 	var best := "court"
 	var best_lum := INF
-	for stage_name in ["alley", "court", "piazza"]:
+	for stage_name in ["alley", "court", "piazza", "dock"]:
 		var lum := _stage_luma("res://data/stages/%s.tres" % stage_name)
 		if lum >= 0.0 and lum < best_lum:
 			best_lum = lum

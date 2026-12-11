@@ -5,8 +5,8 @@ const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const STAGE_DIR := "res://data/stages/"
 const DEFAULT_STAGE := "alley.tres"
 const DAY1_PATH := "res://data/days/day_01.tres"
-## 결정 338: 셋 모두 1920×1080(1920 창에서 1:1).
-const STAGE_SIZES := {"alley.tres": Vector2i(1920, 1080), "court.tres": Vector2i(1920, 1080), "piazza.tres": Vector2i(1920, 1080)}
+## 결정 338 · 7345: 넷 모두 1920×1080(1920 창에서 1:1).
+const STAGE_SIZES := {"alley.tres": Vector2i(1920, 1080), "court.tres": Vector2i(1920, 1080), "piazza.tres": Vector2i(1920, 1080), "dock.tres": Vector2i(1920, 1080)}
 ## 결정 295의 표: 의뢰 파일 -> 무대 파일.
 const ASSIGNED := {
 	"first_blood.tres": "piazza.tres", "feather_cut.tres": "alley.tres", "throw_match.tres": "court.tres",
@@ -97,6 +97,9 @@ func t72_stages() -> String:
 			errs.append("%s: StageData·그림·이름 없음" % file)
 		elif Vector2i(stage.texture.get_size()) != STAGE_SIZES[file]:
 			errs.append("%s: 그림 크기 %s (기대 %s)" % [file, Vector2i(stage.texture.get_size()), STAGE_SIZES[file]])
+	for file: String in STAGE_SIZES:
+		if not ASSIGNED.values().has(file):
+			print("  INFO T72 어느 의뢰도 쓰지 않는 무대 %s" % file)
 	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	if all.size() != ASSIGNED.size():
 		errs.append("의뢰 %d개 (기대 %d)" % [all.size(), ASSIGNED.size()])
