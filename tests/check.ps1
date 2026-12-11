@@ -16,6 +16,8 @@
 #   -Long (storygold500 + storylong) -NoCache (ignore cached results, still write; compares with the earlier record of this tree) -DryRun -Turn <name> (waits for the test turn queue only when Godot is needed)
 #   -LogDir <dir> -Godot <path> -TablePath <file> (alternate impact table, for table-check tests)
 #   -Budget <sec> (default 0 = no limit; above 0 no new unit starts once that many seconds have passed since the run began (the wait for the turn is not counted), a running unit finishes; the first unit of a call always starts so every call makes progress)
+#   (Q02f D1) a diff of run_tests.gd / impact.psd1 / verify.ps1 that has the usual shape selects only what it names (why: tool-diff <n>, line "tool-diff: ..."); any other shape stays Full.
+#   (Q02f D3) with -Budget the effective budget is min(Budget, 570 - seconds from start to the turn) (env BRAVI_CHECK_FG_SEC replaces 570), so a foreground call ends before 600s.
 #   -UiBatch <n> (default 40; with -Budget the missing UI shots run n at a time, one unit group each)
 #   -TestJobs <n> (default 0 = auto = $DefaultTestJobs; test shards A..D and stats run side by side up to n processes; a new one starts only while free memory minus what the running ones will still use stays above one more job plus 1536 MB; -TestJobs 1 = one after another)
 #   check.ps1 -Turn <name> -Full -Budget 120   # run again until CHECK is not PARTIAL (records are kept per unit in the cache)
@@ -355,8 +357,101 @@ if ($usePaths) {
 	if (-not $fullAll) { $fullAll = $true; $fullWhy = 'no trusted base within 50 commits' }
 }
 
+# ---------------------------------------------------------------- tool diff narrowing (Q02f D1)
+# run_tests.gd / impact.psd1 / verify.ps1 are on the Full list, but an ordinary edit of them only needs the units it names; any other shape stays Full ($null).
+function Get-DiffBody([string]$p) {
+	$ga = @('diff', '-U0', '--no-color', '--no-renames', $baseCommit)
+	if ($Head) { $ga += $Head }
+	$ga += @('--', $p)
+	$body = New-Object System.Collections.Generic.List[string]
+	$inHunk = $false
+	foreach ($l in @(Invoke-Git $ga)) {
+		if ($l.StartsWith('@@')) { $inHunk = $true; continue }
+		if ($inHunk -and ($l.StartsWith('+') -or $l.StartsWith('-'))) { $body.Add($l) }
+	}
+	return @($body)
+}
+function Get-RuleKey($r) { return ((@($r.Keys | Sort-Object) | ForEach-Object { "$_=" + (@($r[$_]) -join ',') }) -join ';') }
+function Get-ToolNarrowOne([string]$p) {
+	$nr = @{ Stems = @(); Steps = @(); Ui = @(); Sim = $false; Opps = @(); Reason = '' }
+	if ($p -eq 'tests/run_tests.gd') {
+		$body = @(Get-DiffBody $p)
+		if ($body.Count -eq 0) { return $null }
+		$stems = @()
+		foreach ($l in $body) {
+			if ($l -notmatch '^\+\s*"res://tests/([a-z0-9_]+)\.gd",\s*$') { return $null }
+			if ($testStems -notcontains $Matches[1]) { return $null }
+			$stems += $Matches[1]
+		}
+		$nr.Stems = $stems
+		$nr.Reason = "run_tests.gd +$($stems.Count) stem"
+		return $nr
+	}
+	if ($p -eq 'tests/verify.ps1') {
+		if (@(Get-DiffBody $p).Count -eq 0) { return $null }
+		$nr.Steps = @('smoke', 'counter', 'storygold', 'storygold100', 'ui', 'opponent', 'pattern')
+		$nr.Reason = 'verify.ps1 -> steps+shots'
+		return $nr
+	}
+	if ($p -eq 'tests/impact.psd1') {
+		if (@(Get-DiffBody $p).Count -eq 0) { return $null }
+		$bt = @(& git -C $root show "${baseCommit}:$p" 2>$null)
+		if ($LASTEXITCODE -ne 0 -or $bt.Count -eq 0) { return $null }
+		$tmp = Join-Path ([IO.Path]::GetTempPath()) ('q02f_impact_' + [guid]::NewGuid().ToString('N') + '.psd1')
+		$B = $null
+		try {
+			Set-Content -LiteralPath $tmp -Encoding ASCII -Value $bt
+			$B = Import-PowerShellDataFile -LiteralPath $tmp
+		} catch { $B = $null }
+		finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } }
+		if (-not $B) { return $null }
+		if ((@($B.Keys | Sort-Object) -join '|') -ne (@($T.Keys | Sort-Object) -join '|')) { return $null }
+		foreach ($k in @('Full', 'FullFast', 'Ignore', 'StatsOpponents', 'OpponentShared', 'StatsFiles')) {
+			if ((@($B[$k]) -join '|') -ne (@($T[$k]) -join '|')) { return $null }
+		}
+		# chunks: a stem that left the table or moved is not narrowable; a new or moved-in stem runs its fast test
+		$baseChunkOf = @{}
+		foreach ($k in $B.TestChunks.Keys) { foreach ($s in $B.TestChunks[$k]) { $baseChunkOf[$s] = $k } }
+		foreach ($s in $baseChunkOf.Keys) { if (-not $chunkOf.ContainsKey($s)) { return $null } }
+		$nStem = @()
+		foreach ($s in @($chunkOf.Keys | Sort-Object)) { if ((-not $baseChunkOf.ContainsKey($s)) -or $baseChunkOf[$s] -ne $chunkOf[$s]) { $nStem += $s } }
+		# rules
+		$baseRules = @{}
+		foreach ($r in $B.Rules) { $baseRules[$r.Name] = Get-RuleKey $r }
+		$headNames = @($T.Rules | ForEach-Object { $_.Name })
+		foreach ($n in $baseRules.Keys) { if ($headNames -notcontains $n) { return $null } }
+		$ruleNames = @(); $tests = @(); $steps = @(); $uis = @(); $sim = $false
+		foreach ($r in $T.Rules) {
+			if ((-not $baseRules.ContainsKey($r.Name)) -or $baseRules[$r.Name] -ne (Get-RuleKey $r)) {
+				$ruleNames += $r.Name
+				$tests += @($r.Tests); $steps += @($r.Steps); $uis += @($r.Ui)
+				if ($r.Sim) { $sim = $true }
+			}
+		}
+		# opponents: only new keys are narrowable
+		$newOpps = @()
+		foreach ($o in $B.Opponents.Keys) {
+			if (-not $T.Opponents.ContainsKey($o)) { return $null }
+			if (("$($B.Opponents[$o].Art)|" + (@($B.Opponents[$o].Ui) -join ',')) -ne ("$($T.Opponents[$o].Art)|" + (@($T.Opponents[$o].Ui) -join ','))) { return $null }
+		}
+		foreach ($o in @($T.Opponents.Keys | Sort-Object)) { if (-not $B.Opponents.ContainsKey($o)) { $newOpps += $o } }
+		$nr.Stems = @($nStem + $tests)
+		$nr.Steps = $steps; $nr.Ui = $uis; $nr.Sim = $sim; $nr.Opps = $newOpps
+		$nr.Reason = "impact.psd1 chunks +$($nStem.Count) rules $($ruleNames.Count) ($($ruleNames -join ',')) opp +$($newOpps.Count)"
+		return $nr
+	}
+	return $null
+}
+$toolNarrow = @{}
+$toolReasons = New-Object System.Collections.Generic.List[string]
+if ($baseCommit -and -not $usePaths -and -not $Full) {
+	foreach ($tp in @('tests/run_tests.gd', 'tests/impact.psd1', 'tests/verify.ps1')) {
+		if ($changed -contains $tp) { $tn = Get-ToolNarrowOne $tp; if ($tn) { $toolNarrow[$tp] = $tn } }
+	}
+}
+
 # ---------------------------------------------------------------- selection
-$sel = @{ Full = $fullAll; FullFast = $false; Sim = [bool]$Sim; Tests = @{}; Steps = @{}; UiAll = $false; OppAll = $false; PatAll = $false; UiFrag = @{}; Opp = @{}; OppData = @{} }
+$sel =@{ Full = $fullAll; FullFast = $false; Sim = [bool]$Sim; Tests = @{}; Steps = @{}; UiAll = $false; OppAll = $false; PatAll = $false; UiFrag = @{}; Opp = @{}; OppData = @{} }
 $whyCount = @{}
 $fullPaths = New-Object System.Collections.Generic.List[string]
 $unknownPaths = New-Object System.Collections.Generic.List[string]
@@ -375,6 +470,21 @@ function Add-Step($s, [string]$name) {
 function Add-TestStems($s, $stems) { foreach ($x in @($stems)) { foreach ($r in (Resolve-Stem $x)) { $s.Tests["$r|fast"] = $true } } }
 
 foreach ($p in $changed) {
+	$tn = $toolNarrow[$p]
+	if ($tn) {
+		Add-TestStems $sel $tn.Stems
+		foreach ($st in @($tn.Steps)) { Add-Step $sel $st }
+		foreach ($u in @($tn.Ui)) { $sel.UiFrag[$u] = $true }
+		if ($tn.Sim) { $sel.Sim = $true }
+		foreach ($o in @($tn.Opps)) {
+			$sel.Opp[$o] = $true
+			Add-TestStems $sel (Get-IdxTests "data/opponents/$o.tres")
+			Add-TestStems $sel $T.OpponentShared
+			foreach ($u in @($T.Opponents[$o].Ui)) { $sel.UiFrag[$u] = $true }
+		}
+		$toolReasons.Add($tn.Reason); Add-Why 'tool-diff'
+		continue
+	}
 	$statsOppHit = $false
 	if ($p -match '^data/opponents/(opponent_\d+)\.tres$') { if (@($T.StatsOpponents) -contains $Matches[1]) { $statsOppHit = $true } }
 	if ($statsOppHit -or (Test-Glob $p $T.Full)) { $sel.Full = $true; $fullPaths.Add($p); Add-Why 'full'; continue }
@@ -562,6 +672,7 @@ if (-not $whyText) { $whyText = '-' }
 if ($Full) { $whyText = "-Full, $whyText" }
 if ($fullWhy) { $whyText = "$fullWhy, $whyText" }
 Out-Line "why: $whyText"
+if ($toolReasons.Count -gt 0) { Out-Line ('tool-diff: ' + ($toolReasons -join ' | ')) }
 if ($sel.Full -and -not $Full) {
 	$fp = @($fullPaths | Select-Object -First 3) + @($unknownPaths | Select-Object -First 3)
 	if ($fp.Count -gt 0) { Out-Line ('full because: ' + (($fp | Select-Object -First 3) -join ', ')) }
@@ -616,6 +727,7 @@ $budgetSkipped = New-Object System.Collections.Generic.List[string]
 $budgetStarts = 0
 $budgetDone = 0
 $budgetStopSec = 0
+$effBudget = $Budget
 # Q02 task 0 (2026-12-10): one test process peaks at 332..458 MB (console wrapper + main), so 500 MB each; min(4, (4700 - 1536) / 458) = 4 jobs
 $DefaultTestJobs = 4
 $TestJobMB = 500
@@ -627,7 +739,7 @@ function Test-BudgetStop([string[]]$ids) {
 	if ($Budget -gt 0 -and $script:budgetStarts -gt 0) {
 		# Q02: the budget clock starts when the turn is granted; counting the queue wait left one unit per call on busy days
 		$elapsed = ((Get-Date) - $started).TotalSeconds - $turnWaitSec
-		if ($elapsed -ge $Budget) {
+		if ($elapsed -ge $effBudget) {
 			if ($script:budgetSkipped.Count -eq 0) { $script:budgetStopSec = [int]$elapsed }
 			foreach ($sid in $ids) { $script:budgetSkipped.Add($sid) }
 			return $true
@@ -681,6 +793,14 @@ if (-not $needGodot) {
 			$turnWaitSec = [int]((Get-Date) - $swTurn).TotalSeconds
 			if ($turnWaitSec -ge 5) { Out-Line "turn: waited ${turnWaitSec}s" }
 			if ($LASTEXITCODE -ne 0) { Out-Line 'turn: not granted'; Finish 3 'FAIL (no turn)' }
+		}
+		# Q02f D3: a foreground call dies at 600s, so what the index and the queue wait used up comes off the budget (t counts from the start)
+		if ($Budget -gt 0) {
+			$fgLimit = 570
+			if ($env:BRAVI_CHECK_FG_SEC -match '^\d+$') { $fgLimit = [int]$env:BRAVI_CHECK_FG_SEC }
+			$turnAtSec = [int]((Get-Date) - $started).TotalSeconds
+			$effBudget = [math]::Max(0, [math]::Min($Budget, $fgLimit - $turnAtSec))
+			if ($effBudget -lt $Budget) { Out-Line "budget: effective ${effBudget}s of ${Budget}s (turn at ${turnAtSec}s)" }
 		}
 		# --- import (once; a second only when the first had errors)
 		$swImp = Get-Date
