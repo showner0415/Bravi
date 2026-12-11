@@ -25,6 +25,8 @@ enum Branch { GEAR, TRAINING, INTERIOR, APPRENTICE }
 @export var unlock_flag := ""
 ## 잠긴 동안 가게의 설명 자리에 서는 글. 조건을 곧이곧대로 적지 않는다(계획 R03d 결정 1271 · 1272).
 @export var lock_note := ""
+## 참이면 산 다음 날 하루만 일하고 다음 폐점에 들어설 때 가진 것에서 빠진다(계획 089 결정 2667).
+@export var daily := false
 
 
 ## 규칙 하나에 이 효과를 더한다. 그 속성이 없거나 숫자가 아니면 건너뛰고 경고를 남긴다.

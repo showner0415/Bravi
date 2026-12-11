@@ -11,6 +11,7 @@ extends RefCounted
 ## 단계에 맞지 않는 요청은 아무것도 바꾸지 않고 false를 돌려준다(오류를 찍지 않는다).
 ## 수입은 정산 때마다 소지금에 더하고, 지출(임대료 + 치료비)은 폐점에 들어설 때 한 번 뺀다.
 ## 업그레이드는 폐점에서 사고, 그 효과는 다음 날부터 난다(사는 때가 그날의 정산과 지출이 끝난 뒤다).
+## 하루치는 owned에 든 채 저장된다(2667).
 
 enum Phase { COUNTER, DUEL, SETTLEMENT, CLOSING }
 ## 지금 손님과의 흥정("값을 올려 부른다"). 한 손님에게 한 번뿐이고 되돌릴 수 없다.
@@ -515,10 +516,12 @@ func can_buy(upgrade: UpgradeData) -> bool:
 
 
 ## 지금 살 수 있는 것이 하나라도 있는가.
-func has_buyable() -> bool:
+func has_buyable(include_daily := true) -> bool:
 	if catalog == null:
 		return false
 	for upgrade in catalog.upgrades:
+		if not include_daily and upgrade.daily:
+			continue
 		if can_buy(upgrade):
 			return true
 	return false
@@ -825,6 +828,21 @@ func buy(upgrade: UpgradeData) -> bool:
 	return true
 
 
+## 하루치 물건은 다음 폐점에 들어설 때 가진 것에서 빠진다(결정 2667). 목록에 없는 id는 건드리지 않는다.
+func _expire_daily() -> void:
+	if catalog == null:
+		return
+	var kept: Array[StringName] = []
+	for id in owned:
+		var drop := false
+		for upgrade in catalog.upgrades:
+			if upgrade.id == id and upgrade.daily:
+				drop = true
+		if not drop:
+			kept.append(id)
+	owned = kept
+
+
 ## 폐점 뒤 다음 날을 연다. 소지금과 가진 업그레이드는 이어진다.
 func next_day() -> bool:
 	if phase != Phase.CLOSING:
@@ -925,6 +943,7 @@ func _enter_closing() -> void:
 		_summary["story_opened"] = story_opened
 		_summary["story_ended"] = _story_ended.duplicate()
 		_summary["story_retry_day"] = _story_retry_day
+	_expire_daily()
 	phase = Phase.CLOSING
 
 
