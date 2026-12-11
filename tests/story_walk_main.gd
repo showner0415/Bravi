@@ -214,6 +214,8 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.cameo_lines(hand, rows):
 				print(line)
+			for line in Walk.interlude_lines(hand, rows):
+				print(line)
 			for line in Walk.chain_lines(hand, rows, built.tales):
 				print(line)
 			for line in Walk.money_lines(hand, rows):

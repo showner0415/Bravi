@@ -49,6 +49,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T441", "name": "증인 줄 데이터(실제 일정, 088): cameo_problems가 빔 · 줄마다 이름 든 인물 · 2장 4줄 이상 · 5장 4줄 이상(declined 없음) · 1 · 3 · 4장 0줄", "fn": t523_cameo_data},
 		{"id": "T442", "name": "증인 줄의 표시(시험용 장, 088): 빈 cameos는 카드 같음 · 표시 있으면 끝 글 뒤에 줄 · ends 가름 · 처음 둘 · 앞 장 칸에만 · 끝난 날 아니면 없음 · 데이터 어김 여덟 · null 장", "fn": t524_cameo_rules},
 		{"id": "T449", "name": "막간의 틀(072 2689~2694): 막의 마지막 장 · 판 글 · 본 표시 · 칼집 · 카드 · 이름 — 칸 없으면 그대로", "fn": t449_interlude_frame},
+		{"id": "T450", "name": "실제 5장의 막간(072 2694~2696): 칸 · 한도 · 줄 다섯의 가름 · 숫자 · '1막' 없음", "fn": t450_interlude_data},
 	]
 
 
@@ -1139,4 +1140,52 @@ func t449_interlude_frame() -> String:
 	var mid := _int_day(_int_chapters(true), _int_flags("kept"))
 	mid.results.append({})
 	_expect(errs, mid.prologue_text() == "", "[⑦] 첫 카운터가 아닌데 prologue_text가 있다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T450
+
+func t450_interlude_data() -> String:
+	var errs: Array[String] = []
+	var sched := load(Session.SCHEDULE_PATH) as DaySchedule
+	var problems := Text.interlude_problems(sched.chapters, _data_flags(sched))
+	_expect(errs, problems.is_empty(), "[①] interlude_problems %s" % str(problems))
+	var holders: Array[StoryChapter] = []
+	for each in sched.chapters:
+		var one := each as StoryChapter
+		if one != null and (one.interlude_title != "" or not one.interlude_lines.is_empty()):
+			holders.append(one)
+	_expect(errs, holders.size() == 1 and str(holders[0].id) == "edict", "[②] 막간 칸을 가진 장이 edict 하나가 아니다 %d" % holders.size())
+	if holders.size() != 1:
+		return " / ".join(errs)
+	var edict := holders[0]
+	_expect(errs, Line.act_last(sched.chapters, 1) == edict and edict.unties_scabbard, "[②] 1막의 마지막 장이 edict가 아니거나 unties_scabbard가 거짓")
+	var want_lines := ["story.end.scar.kept", "story.end.scar.failed", "story.act.1", "knot.dojo", "knot.physician"]
+	var got_lines: Array[String] = []
+	for line in edict.interlude_lines:
+		got_lines.append(line.flag)
+	_expect(errs, got_lines == want_lines, "[②] 줄 다섯의 flag가 전문 차례가 아니다 %s" % str(got_lines))
+	var cases := [
+		["kept", ["story.end.scar.kept", "knot.dojo"], ["story.end.scar.kept", "knot.dojo"]],
+		["kept", ["story.end.scar.failed", "knot.dojo", "knot.physician"], ["knot.dojo", "knot.physician"]],
+		["failed", ["story.end.scar.failed", "knot.dojo", "knot.physician", "story.act.1"], ["story.end.scar.failed", "story.act.1"]],
+		["declined", ["story.end.scar.declined", "knot.dojo", "story.act.1"], ["story.act.1", "knot.dojo"]],
+	]
+	for row: Array in cases:
+		var got: Array[String] = []
+		for line in Text.interlude_lines_for(edict, str(row[0]), PackedStringArray(row[1])):
+			got.append(line.flag)
+		_expect(errs, got == row[2], "[③] %s %s의 줄 %s ≠ %s" % [str(row[0]), str(row[1]), str(got), str(row[2])])
+	var texts: Array[String] = [edict.interlude_title, edict.interlude_text_kept, edict.interlude_text_failed, edict.interlude_text_declined, edict.interlude_sign, edict.interlude_mood_kept, edict.interlude_mood_failed, edict.interlude_mood_declined]
+	for line in edict.interlude_lines:
+		texts.append(line.text)
+	for text in texts:
+		_expect(errs, text != "", "[④] 빈 글 칸이 있다")
+		_expect(errs, not text.contains("\"") and not text.contains("1막"), "[④] 큰따옴표나 '1막'이 든 글 %s" % text)
+		for i in text.length():
+			_expect(errs, not (text.unicode_at(i) >= 48 and text.unicode_at(i) <= 57), "[④] 아라비아 숫자가 든 글 %s" % text)
+			if text.unicode_at(i) >= 48 and text.unicode_at(i) <= 57:
+				break
+	_expect(errs, not Text.INTERLUDE_HEAD_FMT.contains("1막") and not Text.INTERLUDE_TITLE_FMT.contains("1막"), "[④] 머리 · 이름 꼴에 '1막'이 있다")
+	print("  INFO T450 막간 본문 %d · %d · %d자, 줄 %d" % [edict.interlude_text_kept.length(), edict.interlude_text_failed.length(), edict.interlude_text_declined.length(), edict.interlude_lines.size()])
 	return "OK" if errs.is_empty() else " / ".join(errs)

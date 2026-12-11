@@ -32,7 +32,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T258", "name": "실제 일정의 2장 → 3장: 2장 끝 폐점의 카드와 다음 날의 카드 · 10일차에 문이 열림(bent · base) · 11일차 열쇠 손님 · 13일차 곁 이야기 · 끝 셋 · 3장 뒤의 카드 · 날이 이른 폐점 · 궂은일 둘의 oath_bent", "fn": t258_chapter_two_to_three},
 		{"id": "T260", "name": "실제 일정의 3장 → 4장: 3장 끝 폐점의 카드 · 14일차에 문이 열림(page · base) · 14일차 열쇠 손님 · 16일차 곁 이야기 · 끝 셋 · 4장 뒤의 조용함 · 날이 이른 폐점 · 바스티아노는 4장 열쇠로만", "fn": t260_chapter_three_to_four},
 		{"id": "T261", "name": "5장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 다시 청함(둘 · 사흘 · 문단 둘) · 갈래 둘(letgo · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(무장 해제 × 바스티아노, 출혈 하나면 해냄이 아님) · 사연의 귀띔 · 조합", "fn": t261_chapter_five_data},
-		{"id": "T262", "name": "실제 일정의 4장 → 5장과 다시 청함: 4장 끝 폐점의 카드 · 16일차에 문이 열림(letgo · base) · 17일차 열쇠 손님 · 진 판의 다시 청함(20 · 23일차) · 날을 건너뛰지 않는 끝 넷 · 5장 뒤의 조용함 · 바스티아노 · 무장 해제는 4 · 5장 열쇠로만", "fn": t262_chapter_four_to_five},
+		{"id": "T262", "name": "실제 일정의 4장 → 5장과 다시 청함: 4장 끝 폐점의 카드 · 16일차에 문이 열림(letgo · base) · 17일차 열쇠 손님 · 진 판의 다시 청함(20 · 23일차) · 날을 건너뛰지 않는 끝 넷 · 5장 뒤의 막간 · 바스티아노 · 무장 해제는 4 · 5장 열쇠로만", "fn": t262_chapter_four_to_five},
 	]
 
 
@@ -1330,12 +1330,18 @@ func t262_chapter_four_to_five() -> String:
 					_expect(errs, int(days[i]) >= int(days[i - 1]) + key.decline_wait_days, "[⑤ %s] 다시 온 날이 뜸(%d일)보다 이르다 %s" % [tag, key.decline_wait_days, str(days)])
 		# ⑦
 		_expect(errs, StoryLine.finished(walked.flags, schedule.chapters) and StoryLine.ending(walked.flags, schedule.chapters) == end, "[⑦ %s] finished · ending이 %s가 아니다" % [tag, end])
-		# ⑥ 5장이 마지막 장이라 끝난 다음 날 카드가 비고 처음 화면의 이름이 빈 글이다(072가 엔딩을 넣으면 이 줄을 고친다 — BACKLOG 071-1)
-		if tag == "a":
-			var after := _make_day(schedule, walked.day_number + 1, 30, Array(walked.flags))
-			_to_closing(after)
-			_expect(errs, StoryText.closing_card(after.flags, schedule.chapters, after.day_number, after.reputation, after.closing_summary()).is_empty(), "[⑥] 5장이 끝난 다음 날 폐점에 카드가 선다")
-			_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == "", "[⑥] 5장이 끝난 다음 날 처음 화면에 장 이름이 남는다")
+		# ⑥ 5장이 끝난 다음 날: 막간(072 2689~2693)
+		var after := _make_day(schedule, walked.day_number + 1, 30, Array(walked.flags))
+		var body := StoryText.interlude_body(fifth, end)
+		_expect(errs, body != "" and after.prologue_text() == StoryText.interlude_text(fifth, end, after.flags) and after.prologue_text().begins_with(body), "[⑥ %s] 막간 판의 글이 막간 본문 + 줄이 아니다" % tag)
+		_expect(errs, after.interlude_sign() == fifth.interlude_sign, "[⑥ %s] 막간의 작은 글이 chapter_05의 interlude_sign이 아니다" % tag)
+		_expect(errs, after.interlude_untied() == (end == "kept"), "[⑥ %s] interlude_untied가 끝과 다르다" % tag)
+		_expect(errs, after.mark_prologue_seen() and after.flags.has("story.interlude.1") and after.prologue_text() == "", "[⑥ %s] 막간을 본 표시가 서지 않거나 글이 남는다" % tag)
+		_expect(errs, after.scabbard_untied() == (end == "kept"), "[⑥ %s] 본 뒤 scabbard_untied가 끝과 다르다" % tag)
+		_to_closing(after)
+		var after_card := StoryText.closing_card(after.flags, schedule.chapters, after.day_number, after.reputation, after.closing_summary())
+		_expect(errs, after_card == {"head": StoryText.INTERLUDE_HEAD_FMT % fifth.interlude_title, "mood": StoryText.interlude_mood(fifth, end)}, "[⑥ %s] 막간 폐점 카드가 head · mood 둘이 아니다 %s" % [tag, str(after_card)])
+		_expect(errs, StoryText.title_name(after.flags, schedule.chapters) == StoryText.INTERLUDE_TITLE_FMT % fifth.interlude_title, "[⑥ %s] 막간 처음 화면의 이름이 아니다" % tag)
 
 	# ⑧ 바스티아노(opponent_10)와 무장 해제는 기본 일정의 머리 셋에 없고 4 · 5장 열쇠로만 선다
 	var bastiano_tales: Array[String] = []

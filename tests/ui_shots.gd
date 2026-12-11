@@ -181,6 +181,10 @@ func _ready() -> void:
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
 		# 계획 088 C1b: 장 끝 글 뒤에 증인 줄 둘이 붙은 폐점(결정 2646~2647) — 앞 장 열을 건드리지 않게 목록 끝에 둔다.
 		["closing-ch2-cameo", _closing_ch2_cameo], ["closing-ch5-cameo", _closing_ch5_cameo],
+			# 계획 072 C2: 막간 판 · 벽 칼집 · 막간 카드 · 처음 화면(결정 2689~2693) — 목록 끝.
+			["counter-interlude-kept", _counter_interlude_kept], ["counter-interlude-failed", _counter_interlude_failed],
+			["counter-interlude-dismissed", _counter_interlude_dismissed], ["closing-interlude-kept", _closing_interlude_kept],
+			["title-interlude", _title_interlude],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -2457,6 +2461,86 @@ func _title_ch5() -> String:
 	return "처음 화면: 5장이 열린 저장 — 저장 정보 줄 끝 '%s'" % StoryText.title_name(day.flags, day.schedule.chapters)
 
 
+## 5장이 end로 끝난 다음 날(61일차) 아침. 판을 봤으면(seen) 막간 표시까지 더한다. STORY_SEEN이 있어 첫머리 판은 서지 않는다.
+func _ch5_after_day(end: String, scar_end: String, extra: Array, seen: bool) -> DayState:
+	var chapters: Array = _ch1_schedule().chapters
+	var flags_list: Array = _ch5_prior_flags(scar_end)
+	flags_list.append(StoryLine.done_flag(CH5_ID, CH5_FIRST_DAY, end, CH5_OPEN_DONE + 1))
+	for flag in extra:
+		if not flags_list.has(flag):
+			flags_list.append(flag)
+	if seen:
+		flags_list.append(StoryLine.interlude_flag(1))
+	var marked := StoryLine.with_marks(PackedStringArray(flags_list), chapters)
+	return _ch5_day(CH5_FIRST_DAY + 1, _story_flags(Array(marked), CH5_OPEN_DONE + 1))
+
+
+## 막간 판의 작은 글과 칼집 그림이 데이터 · day와 맞는지(없거나 다르면 러너가 FAIL로 잡는다).
+func _check_interlude_panel(shot: String, day: DayState, scabbard_path: String) -> void:
+	var slot := _node.find_child("ScabbardSlot", true, false) as TextureRect
+	if slot == null or slot.texture == null or slot.texture.resource_path != scabbard_path:
+		push_error("ui_shots: %s의 ScabbardSlot 그림이 %s가 아니다" % [shot, scabbard_path])
+	var sign_label := _node.find_child("PrologueSign", true, false) as Label
+	var chapter := StoryLine.find(day.schedule.chapters, StringName(CH5_ID))
+	if sign_label == null or chapter == null or sign_label.text != chapter.interlude_sign:
+		push_error("ui_shots: %s에 막간의 작은 글(PrologueSign)이 없거나 interlude_sign과 다르다" % shot)
+
+
+func _check_wall(shot: String, scabbard_path: String) -> void:
+	var wall := _node.find_child("ScabbardWall", true, false) as TextureRect
+	if wall == null or wall.texture == null or wall.texture.resource_path != scabbard_path:
+		push_error("ui_shots: %s의 ScabbardWall 그림이 %s가 아니다" % [shot, scabbard_path])
+
+
+func _counter_interlude_kept() -> String:
+	var day := _ch5_after_day("kept", "kept", ["knot.dojo"], false)
+	_screen(Session.COUNTER_PATH, day)
+	_check_interlude_panel("counter-interlude-kept", day, Ui.SCABBARD_UNTIED_PATH)
+	return "카운터: 5장이 해냄으로 끝난 다음 날 아침 — 막간 판(줄 L1 · L4), 끈 없는 칼집"
+
+
+func _counter_interlude_failed() -> String:
+	var day := _ch5_after_day("failed", "failed", ["knot.dojo", "knot.physician"], false)
+	_screen(Session.COUNTER_PATH, day)
+	_check_interlude_panel("counter-interlude-failed", day, Ui.SCABBARD_TIED_PATH)
+	return "카운터: 5장이 못 해냄으로 끝난 다음 날 아침 — 막간 판(줄 L2 · L3), 묶인 칼집"
+
+
+func _counter_interlude_dismissed() -> String:
+	var day := _ch5_after_day("kept", "kept", ["knot.dojo"], false)
+	_screen(Session.COUNTER_PATH, day)
+	var go := _node.find_child("PrologueGo", true, false) as Button
+	if go == null:
+		push_error("ui_shots: counter-interlude-dismissed에 PrologueGo가 없다")
+	else:
+		go.pressed.emit()
+	_check_wall("counter-interlude-dismissed", Ui.SCABBARD_UNTIED_PATH)
+	return "카운터: 막간 판을 닫은 뒤 — 벽의 칼집이 끈 없는 그림으로 바뀜"
+
+
+func _closing_interlude_kept() -> String:
+	var day := _ch5_after_day("kept", "kept", ["knot.dojo"], true)
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales, day.schedule.news)
+	if card.size() != 2 or not card.has("head") or not card.has("mood"):
+		push_error("ui_shots: closing-interlude-kept의 카드 열쇠가 head · mood뿐이 아니다 %s" % str(card.keys()))
+	_check_wall("closing-interlude-kept", Ui.SCABBARD_UNTIED_PATH)
+	return "폐점: 5장 뒤 막간의 날(61일차) — 카드 head · mood뿐, 끈 없는 벽 칼집"
+
+
+func _title_interlude() -> String:
+	var day := _ch5_after_day("kept", "kept", ["knot.dojo"], true)
+	var name_tail := StoryText.title_name(day.flags, day.schedule.chapters)
+	if name_tail != StoryText.INTERLUDE_TITLE_FMT % "칼집의 끈":
+		push_error("ui_shots: title-interlude의 이름 '%s'이 막간 이름이 아니다" % name_tail)
+	_node = (load(Session.TITLE_PATH) as PackedScene).instantiate()
+	_node.set_meta("wear_screen", true)
+	_node.set("saved", day)
+	add_child(_node)
+	return "처음 화면: 막간을 본 저장 — 저장 정보 줄 끝 '%s'" % name_tail
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -2491,7 +2575,7 @@ func _labels_right(root: Node) -> int:
 ## storyfit 줄(계획 065a 결정 1607, 판정은 러너). 글 판: storyfit,<장>,prologue,<판 왼끝>,<위>,<오른끝>,<바닥>,<글 바닥>,<버튼 위>,<칼집과 겹친 넓이>,<간판 바닥(없으면 0)>,<글 오른끝>.
 ## 폐점: storyfit,<장>,closing,<StoryPanel 왼끝>,<오른끝>,<바닥>,<글 바닥>,<BookPanel 오른끝>,<글 오른끝>. 처음 화면: storyfit,title-story,title,<SaveInfo 글 폭>,<글 바닥>,<NewGame 위>.
 func _story_lines(shot: String) -> void:
-	if shot == "counter-story-prologue" or shot == "counter-story-resume" or shot == "counter-ch1-prologue" or shot == "counter-ch1-resume":
+	if shot == "counter-story-prologue" or shot == "counter-story-resume" or shot == "counter-ch1-prologue" or shot == "counter-ch1-resume" or shot == "counter-interlude-kept" or shot == "counter-interlude-failed":
 		var panel := _node.find_child("ProloguePanel", true, false) as Control
 		var text := _node.find_child("PrologueText", true, false) as Control
 		var go := _node.find_child("PrologueGo", true, false) as Control
@@ -2503,14 +2587,16 @@ func _story_lines(shot: String) -> void:
 		var text_bottom := _text_bottom(text)
 		var overlap := int(slot.get_global_rect().intersection(Rect2(text.get_global_rect().position, Vector2(text.size.x, text_bottom - text.get_global_rect().position.y))).get_area())
 		var sign_bottom := 0
+		var sign_top := 0
 		var text_right := _text_right(text)
 		if sign_label != null:
+			sign_top = floori(sign_label.get_global_rect().position.y)
 			text_right = maxi(text_right, _text_right(sign_label))
 			sign_bottom = _text_bottom(sign_label)
 			overlap += int(slot.get_global_rect().intersection(Rect2(sign_label.get_global_rect().position, Vector2(sign_label.size.x, sign_bottom - sign_label.get_global_rect().position.y))).get_area())
 		var box := panel.get_global_rect()
-		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
-				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right])
+		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
+				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right, sign_top])
 	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control

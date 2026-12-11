@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StoryChapter" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
 [ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
@@ -56,6 +56,36 @@ flag = "knot.appeal"
 text = "양봉가 체칠리아가 공증인 탁자 곁에 꿀 한 단지를 두고 갔다."
 ends = PackedStringArray("kept", "failed")
 
+[sub_resource type="Resource" id="Resource_inter_l1"]
+script = ExtResource("3_cameo")
+flag = "story.end.scar.kept"
+text = "니노가 와서 펜을 쥐겠다 했다. 카운터 곁에서 사연을 받아 적겠다고."
+ends = PackedStringArray("kept")
+
+[sub_resource type="Resource" id="Resource_inter_l2"]
+script = ExtResource("3_cameo")
+flag = "story.end.scar.failed"
+text = "니노의 그날이 그의 손 탓이었는지 내 칼 탓이었는지, 끈은 답이 없다."
+ends = PackedStringArray("failed", "declined")
+
+[sub_resource type="Resource" id="Resource_inter_l3"]
+script = ExtResource("3_cameo")
+flag = "story.act.1"
+text = "광장 건너에서 바스티아노가 가게 문을 오래 보다 갔다."
+ends = PackedStringArray("failed", "declined")
+
+[sub_resource type="Resource" id="Resource_inter_l4"]
+script = ExtResource("3_cameo")
+flag = "knot.dojo"
+text = "아고스티노 사범이 칼 쥘 젊은이 하나를 보내겠다는 쪽지를 두고 갔다."
+ends = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_inter_l5"]
+script = ExtResource("3_cameo")
+flag = "knot.physician"
+text = "의사 타데오가 들러 붕대 한 꾸러미를 선반에 얹었다."
+ends = PackedStringArray()
+
 [resource]
 script = ExtResource("1_chapter")
 id = &"edict"
@@ -81,3 +111,16 @@ retry_text = "바스티아노는 칼을 거두지 않았다. 제 손으로 도�
 end_text_kept = "바스티아노의 칼이 끝내 광장 돌바닥에 떨어졌다. 그는 제 빈손을 오래 보다가 칼을 주워 칼집에 넣었다. 시의 공증인이 펜을 들었고, 곁에서 받아 적는 견습은 아델레였다."
 end_text_failed = "마지막 판도 조례가 바라던 대로 끝났다. 시의 공증인은 펜을 내려놓았다. 벽의 칼집은 오늘도 끈을 맨 채다."
 end_text_declined = "가게는 끝내 도전장을 돌려보냈다. 바스티아노는 광장에서 이 가게가 끝을 보는 칼을 피했다고 떠든다. 조례는 그대로 남았다."
+interlude_title = "칼집의 끈"
+interlude_text_kept = "조례가 고쳐진 다음 날 아침, 벽의 칼집에서 세 번 감은 끈을 풀었다. 칼집만 끈 없이 다시 걸었다.
+끝을 보지 않는 판이 이제 조례에도 적혔다. 손님은 내일도 온다."
+interlude_text_failed = "조례는 그대로 남았다. 광장의 공증인 탁자도 하룻밤 새 치워졌다.
+칼집의 끈을 한 번 더 감았다. 그래도 이 가게의 결투는 끝을 보지 않는다."
+interlude_text_declined = "끝을 보는 판은 끝내 받지 않았다. 조례는 그대로 남았다.
+칼집의 끈을 한 번 더 감았다. 그래도 이 가게의 결투는 끝을 보지 않는다."
+interlude_sign = "이야기는 다음 막에서 이어진다."
+interlude_mood_kept = "가게 문에 고친 조례의 사본이 붙어 있다."
+interlude_mood_failed = "길드 회관에서는 오늘도 옛 조례를 그대로 읽는다."
+interlude_mood_declined = "광장에서는 이 가게가 끝을 보는 칼을 피했다는 말이 아직 돈다."
+interlude_lines = Array[ExtResource("3_cameo")]([SubResource("Resource_inter_l1"), SubResource("Resource_inter_l2"), SubResource("Resource_inter_l3"), SubResource("Resource_inter_l4"), SubResource("Resource_inter_l5")])
+unties_scabbard = true

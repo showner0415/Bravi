@@ -412,6 +412,12 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 				for cam in StoryText.cameos_for(ended_chapter, str(ended_info.get("end", "")), day.flags):
 					cameo_flags.append(cam.flag)
 				row["cameo"] = {"chapter": str(ended_info.get("chapter", "")), "end": str(ended_info.get("end", "")), "flags": cameo_flags}
+				# 072 2699: 다음 아침 막간 판의 줄 — walk_line · digest_line은 이 칸을 읽지 않는다(골든).
+				if ended_chapter != null and StoryLine.interlude_now(day.flags, schedule.chapters) == ended_chapter:
+					var interlude_flags := PackedStringArray()
+					for line in StoryText.interlude_lines_for(ended_chapter, str(ended_info.get("end", "")), day.flags):
+						interlude_flags.append(line.flag)
+					row["interlude"] = {"end": str(ended_info.get("end", "")), "flags": interlude_flags}
 		rows.append(row)
 	return rows
 
@@ -1062,6 +1068,20 @@ static func cameo_lines(hand: String, rows: Array[Dictionary]) -> PackedStringAr
 		if not (info["flags"] as PackedStringArray).is_empty():
 			flags_text = "|".join(info["flags"] as PackedStringArray)
 		out.append("walkcameo,%s,%d,%s,%s,%s" % [hand, int(row["day"]), str(info["chapter"]), str(info["end"]), flags_text])
+	return out
+
+
+## walkinterlude,<손>,<날 + 1>,<끝>,<막간 줄 표시 |또는 ->: 막간이 선 장이 끝난 날의 다음 날 아침(plan 072 2699).
+static func interlude_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for row in rows:
+		if not row.has("interlude"):
+			continue
+		var info: Dictionary = row["interlude"]
+		var flags_text := "-"
+		if not (info["flags"] as PackedStringArray).is_empty():
+			flags_text = "|".join(info["flags"] as PackedStringArray)
+		out.append("walkinterlude,%s,%d,%s,%s" % [hand, int(row["day"]) + 1, str(info["end"]), flags_text])
 	return out
 
 
