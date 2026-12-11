@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 88
+const ROW_COUNT := 102
 const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 서른넷 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 마흔하나 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -282,6 +282,41 @@ func _rows() -> Array[Dictionary]:
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.LEGS)], win, 100, 100, true, 20.0))
 	rows.append(_row(CHAINS + "veteran_2.tres", "늦음",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.LEGS)], win, 70, 70, true, 100.0))
+	# R08f의 차례 판 넷(결정 5062): 앞 단계 스침 → 마지막 유효타, 어김 -25 · 건너뜀 -50 · 다른 곳 유효타 -30(R08b 줄과 같은 셈).
+	rows.append(_row(VARIANTS + "draper_gown.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_gown.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, HAND), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "dyers_2.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "dyers_2.tres", "앞 단계 빠짐",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.HEAD)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "easter_feud.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "easter_feud.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, PART.HEAD), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "hive_pipe.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "hive_pipe.tres", "다른 곳",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO), _attack(12.0, AR.HIT, HAND)], win, 70, 70, true))
+	# R08f의 끌어내기 판(결정 5063): 끝 부위는 갈음 전 지정 부위. bet_head는 N 2, after_hatter · dance_booth는 N 3.
+	rows.append(_row(VARIANTS + "bet_head.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.PARRIED),
+		_habit_tell(19.0), _strike(20.0, SR.BLOCKED), _attack(24.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "bet_head.tres", "밀려남",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _habit_tell(9.0), _strike(10.0, SR.BLOCKED, {"shove": true}), _attack(14.0, AR.HIT, PART.HEAD)], win, 25, 75, true))
+	rows.append(_row(VARIANTS + "after_hatter.tres", "해냄",
+		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _habit_tell(10.0), _strike(11.0, SR.BLOCKED), _habit_tell(15.0), _strike(16.0, SR.PARRIED),
+		_attack(20.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "after_hatter.tres", "물러섬",
+		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _habit_tell(10.0), _strike(11.0, SR.WHIFF), _habit_tell(15.0), _strike(16.0, SR.WHIFF),
+		_attack(20.0, AR.HIT, HAND)], win, 25, 25, true))
+	rows.append(_row(VARIANTS + "dance_booth.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.PARRIED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
+		_attack(19.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dance_booth.tres", "다른 곳",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
+		_attack(18.0, AR.HIT, PART.SWORD_ARM), _attack(22.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	return rows
 
 
