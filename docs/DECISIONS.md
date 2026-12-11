@@ -4770,3 +4770,15 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 실행 ② 계획이 놓친 단언 둘을 구현에서 더함: T198 ②(`stage6_tests.gd` `_w2_rep` — 사본 셋을 대표 하나로) · T167 ①(`counter_art_tests.gd` 표 `RENAMED` — `adele.png`의 두 직함).
 - 실행 ③ 걷기: 늘 해냄 `1-end` 72/180 = 40 그대로, 판 61 · 62(반반 82 · 83 · 거절 69 · 70 · 못 해냄 87 · 88), `walkqueue` 최대 2, 반반 `bandend` 81 OK, 소식 셋이 여섯 손 모두에 섬. 다름은 `1-98` made +2 · `walkgapwin,halfb` 8,79 → 8,91과 판 둘에서 따라오는 `walkfoe` · `walkmoney` · `walksum`(계획 목록 밖 — 받아들임). 골든 넷의 처음 다른 날 60.
 - 실행 ④ `check.ps1` OK · `-Long` OK(트리 a6bfe40), 눈 판정 `closing-ch5-kept` · `-cameo` OK. 창에서의 플레이는 못 봄.
+
+### 계획 088c — 메인 보강 ㄴ ③ 안셀모 · 니노 · 바스티아노 · 마테오 (2026-12-11, `docs/plans/088c-anselmo-nino-bastiano-matteo.md` v1.1)
+
+- 2660. **폭** — 소식 다섯(안셀모 1 · 니노 1 · 바스티아노 3) · 1막 끝 뒤 판 하나(마테오 — 사본 셋) · `guild_matteo` 한 문장 · BACKLOG 088-1 닫음. 늘 해냄 1~60일차의 결투 판 0이라 2650의 (가) · (나) 어느 답에도 그대로.
+- 2661. **마테오 판** — `matteo_signature_*` × 페루초 · 무장 해제 · piazza, 5장 끝 표시마다 사본(2653의 길). 글이 끝마다 다르다(해냄: 고쳐진 조례의 장부에 증인으로 제 이름 / 못 해냄 · 거절: 아버지가 다시 낼 안의 첫 서명) — 표 `ACT_END_TALES`의 줄에 고를 칸 `texts`(끝 → 글 묶음), T440 ④는 다른 묶음끼리 글 칸 `ACT_TEXT_KEYS`(`dialogue` · `success_line`)만 빼고 견준다. `texts` 없는 줄은 한 줄도 다르게 돌지 않는다.
+- 2662. **소식의 자리** — `nino_hears_name`(3장 뒤 wait 7, `needs_end` done) · `anselmo_abstain`(4장 뒤 5, 끝과 상관없이) · `bastiano_after_kept` · `_failed` · `_declined`(4장 뒤 6, 끝마다 하나). 안셀모 줄은 4장을 거절한 손에는 서지 않는다(받아들임).
+- 2663. **BACKLOG 093-5 — (ㄷ) 끝에 상관없는 글 하나**: `guild_matteo`의 끝 문장을 "아버지 장부를 적는 필경사 니노가 이 가게 이름 앞에서 펜을 멈추더군요. 까닭은 묻지 않았어요."로(그 판은 4장 끝 앞에 서서 끝 표시로 가를 수 없다).
+- 2664. **BACKLOG 088-1 — 받아들이고 닫는다**: 서지 않는 증인 줄 다섯은 글만 남기고 판 셈에 넣지 않는다(차례를 바꾸면 제로섬, `CAMEO_LIMIT`은 `scripts/`). 새 BACKLOG 줄 088-4 "증인 줄 돌려 뽑기".
+- 2665. **테스트 번호** — 새 id 없음(T440을 넓힘). 스토리 갈래의 다음 빈 번호는 T443.
+- 실행 ① 검토 1회: design APPROVE · tech APPROVE(제안 둘 받음 — 마테오 판을 군모 판 뒤로 · `load_steps` 207과 빠진 공백).
+- 실행 ② 걷기 여섯 손: `1-end` · `bandend` · `walkchap` · `walkcameo` · `walkgap` 그대로, `1-98` made +1(늘 해냄 88/294), `walkqueue` 최대 2 → 3(한도 3 안), 마테오 판 63일차(반반 84 · halfb 81 · 거절 71 · 못 해냄 89), 니노 소식 40 · 안셀모 51 · 바스티아노 52(늘 해냄). 새 소식 다섯 · 사본 셋이 모두 적어도 한 손에 섬. 골든 넷의 처음 다른 날 60.
+- 실행 ③ 차례표 이름은 계획의 `story088c` 대신 `story-096e2`(머리에 남은 죽은 표를 같은 이름으로 이어받음). `check.ps1` OK · `-Long` OK(트리 a972a56), 눈 판정 `counter-ch4-side` OK. 창에서의 플레이는 못 봄.
