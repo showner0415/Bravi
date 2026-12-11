@@ -29,9 +29,14 @@ param(
 	[int]$OwnerPid = 0,
 	[string]$Worktree = '',
 	[switch]$Shared,
-	[int]$KeptMin = 10
+	[int]$KeptMin = 10,
+	[int]$HeldMin = 60
 )
 
+# Q02h D2: without -OwnerPid the owner is this process ($PID). On TURN a self-owned ticket is rewritten as
+# "owner=0:0 ... kept=2 held=<min>" and "HELD <name> <min>min" is printed before the TURN line: the batch keeps
+# the turn while the (dead) waiting shell is gone. -HeldMin sets the minutes; without it the ticket's old held
+# is kept (default 60). Other waiters drop a kept=2 ticket after held minutes (only while no Godot test runs).
 # Ticket first line ends with "owner=<pid>:<start ticks> mode=<solo|shared> wt=<worktree> kept=<0|1>" (Q02g 7118);
 # a ticket without these fields is an old-style one and counts as solo.
 $queue = 'C:\godot\.bravi-test-queue'
@@ -68,16 +73,17 @@ function Get-OwnerTicks([int]$procId) {
 }
 
 function Read-Fields([string]$file) {
-	$f = @{ has = $false; ownerPid = 0; ownerTicks = [int64]0; mode = 'solo'; wt = ''; kept = 0 }
+	$f = @{ has = $false; ownerPid = 0; ownerTicks = [int64]0; mode = 'solo'; wt = ''; kept = 0; held = 0 }
 	try {
 		$line = (Get-Content -LiteralPath $file -TotalCount 1 -ErrorAction Stop)
-		if ($line -match 'owner=(\d+)(?::(\d+))? mode=(solo|shared) wt=(.*?) kept=([01])\s*$') {
+		if ($line -match 'owner=(\d+)(?::(\d+))? mode=(solo|shared) wt=(.*?) kept=([012])(?: held=(\d+))?\s*$') {
 			$f.has = $true
 			$f.ownerPid = [int]$Matches[1]
 			if ($Matches[2]) { $f.ownerTicks = [int64]$Matches[2] }
 			$f.mode = $Matches[3]
 			$f.wt = $Matches[4]
 			$f.kept = [int]$Matches[5]
+			if ($Matches[6]) { $f.held = [int]$Matches[6] }
 		}
 	} catch { }
 	return $f
@@ -92,8 +98,9 @@ function Test-OwnerDead($f) {
 }
 
 # Atomic write: a temp name that does not end in .ticket, then rename over the ticket.
-function Write-Ticket([string]$path, [string]$stamp, [string]$label, [int]$ownPid, [int64]$ownTicks, [string]$mode, [string]$wt, [int]$kept) {
+function Write-Ticket([string]$path, [string]$stamp, [string]$label, [int]$ownPid, [int64]$ownTicks, [string]$mode, [string]$wt, [int]$kept, [int]$held = 0) {
 	$text = ("{0} joined {1} from {2} owner={3}:{4} mode={5} wt={6} kept={7}" -f $label, (Get-Date -Format 's'), (Get-Location).Path, $ownPid, $ownTicks, $mode, $wt, $kept)
+	if ($held -gt 0) { $text += " held=$held" }
 	$tmp = "$path.tmp-$PID"
 	Set-Content -LiteralPath $tmp -Value $text -Encoding ascii
 	Move-Item -LiteralPath $tmp -Destination $path -Force
@@ -129,10 +136,20 @@ if ($Release) {
 
 $myMode = 'solo'
 if ($Shared) { $myMode = 'shared' }
-$myTicks = Get-OwnerTicks $OwnerPid
-$myPid = $OwnerPid
+$selfOwned = ($OwnerPid -eq 0)
+$ownerArg = $OwnerPid
+if ($selfOwned) { $ownerArg = $PID }
+$myTicks = Get-OwnerTicks $ownerArg
+$myPid = $ownerArg
 if ($myTicks -eq 0) { $myPid = 0 }
 $myWt = $Worktree.Trim().TrimEnd('\', '/')
+$heldVal = 60
+if ($PSBoundParameters.ContainsKey('HeldMin')) {
+	$heldVal = $HeldMin
+} elseif ($mine.Count -gt 0) {
+	$prev = Read-Fields $mine[0].FullName
+	if ($prev.held -gt 0) { $heldVal = $prev.held }
+}
 if ($mine.Count -eq 0) {
 	$stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmssfff')
 	$path = Join-Path $queue "$stamp-$safe.ticket"
@@ -161,6 +178,10 @@ while ($true) {
 		} elseif ($tf.has -and $tf.kept -eq 1 -and $t.LastWriteTime -lt (Get-Date).AddMinutes(-$KeptMin)) {
 			Remove-Item -LiteralPath $t.FullName -Force -ErrorAction SilentlyContinue
 			Write-Output "KEPT ticket expired: $($t.Name)"
+		} elseif ($tf.has -and $tf.kept -eq 2 -and $t.LastWriteTime -lt (Get-Date).AddMinutes(-$(if ($tf.held -gt 0) { $tf.held } else { 60 })) -and $procs.Count -eq 0) {
+			# Only while no Godot test runs: a long verifier batch must not lose its ticket mid-step.
+			Remove-Item -LiteralPath $t.FullName -Force -ErrorAction SilentlyContinue
+			Write-Output "HELD ticket expired: $($t.Name)"
 		} elseif ((-not $tf.has -or ($tf.ownerPid -eq 0 -and $tf.kept -eq 0)) -and $t.LastWriteTime -lt (Get-Date).AddMinutes(-$StaleMin) -and $procs.Count -eq 0) {
 			Remove-Item -LiteralPath $t.FullName -Force -ErrorAction SilentlyContinue
 			Write-Output "STALE ticket removed: $($t.Name)"
@@ -190,6 +211,10 @@ while ($true) {
 	if ($canGo) {
 		# Touch so a long batch is not mistaken for an abandoned ticket.
 		(Get-Item -LiteralPath $path).LastWriteTime = Get-Date
+		if ($selfOwned) {
+			Write-Ticket $path '' $safe 0 0 $myMode $myWt 2 $heldVal
+			Write-Output "HELD $safe ${heldVal}min"
+		}
 		if ($withNames.Count -gt 0) { Write-Output ("TURN $safe (shared with: {0})" -f ($withNames -join ', ')) } else { Write-Output "TURN $safe" }
 		exit 0
 	}

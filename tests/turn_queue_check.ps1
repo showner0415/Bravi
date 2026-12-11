@@ -31,9 +31,10 @@ function New-Case([string]$name, [string[]]$fakeProcs) {
 }
 
 # stamp sorts before any real ticket (those use the current time)
-function Add-Ticket([string]$q, [string]$name, [string]$ownerField, [string]$mode, [string]$wtv, [int]$kept, [int]$ageMin, [bool]$fields = $true) {
+function Add-Ticket([string]$q, [string]$name, [string]$ownerField, [string]$mode, [string]$wtv, [int]$kept, [int]$ageMin, [bool]$fields = $true, [int]$held = 0) {
 	$line = "$name joined 2020-01-01T00:00:00 from X:\old"
 	if ($fields) { $line += " owner=$ownerField mode=$mode wt=$wtv kept=$kept" }
+	if ($fields -and $held -gt 0) { $line += " held=$held" }
 	$path = Join-Path $q ("20200101000000{0}-{1}.ticket" -f ('{0:D3}' -f (Get-ChildItem -LiteralPath $q -Filter '*.ticket').Count), $name)
 	Set-Content -LiteralPath $path -Value $line -Encoding ascii
 	(Get-Item -LiteralPath $path).LastWriteTime = (Get-Date).AddMinutes(-$ageMin)
@@ -132,6 +133,48 @@ try {
 	$null = Add-Ticket $q 'A' '0:0' 'shared' 'C:\wtA' 0 0
 	$r = Invoke-Wait @('-Name', 'me', '-MaxWaitSec', '1', '-PollSec', '1', '-Worktree', 'C:\wtB', '-Shared')
 	Add-Result 'q10' ($r.Exit -eq 2) ("exit $($r.Exit)")
+
+	# q11: no -OwnerPid, empty line -> TURN and my ticket becomes owner=0:0 kept=2 held=60
+	$q = New-Case 'q11' @()
+	$r = Invoke-Wait @('-Name', 'me', '-MaxWaitSec', '1', '-PollSec', '1')
+	$txt = Get-MyTicketText $q 'me'
+	Add-Result 'q11' (($r.Exit -eq 0) -and ($r.Out -match 'HELD me 60min') -and ($r.Out -match 'TURN me') -and ($txt -match 'owner=0:0 ') -and ($txt -match 'kept=2 held=60\s*$')) ("exit $($r.Exit) :: $txt")
+
+	# q12: another session's kept=2 held=60 ticket, 5 minutes old, is ahead -> I wait
+	$q = New-Case 'q12' @()
+	$null = Add-Ticket $q 'held' '0:0' 'solo' '' 2 5 $true 60
+	$r = Invoke-Wait @('-Name', 'me', '-MaxWaitSec', '1', '-PollSec', '1')
+	Add-Result 'q12' (($r.Exit -eq 2) -and ($r.Out -match 'STILL WAITING')) ("exit $($r.Exit)")
+
+	# q13: the same ticket 61 minutes old (no Godot test runs) expires
+	$q = New-Case 'q13' @()
+	$null = Add-Ticket $q 'held' '0:0' 'solo' '' 2 61 $true 60
+	$r = Invoke-Wait @('-Name', 'me', '-MaxWaitSec', '1', '-PollSec', '1')
+	Add-Result 'q13' (($r.Out -match 'HELD ticket expired') -and ($r.Out -match 'TURN me')) ("exit $($r.Exit)")
+
+	# q14: held=120 at 61 minutes: the written value wins -> I wait
+	$q = New-Case 'q14' @()
+	$null = Add-Ticket $q 'held' '0:0' 'solo' '' 2 61 $true 120
+	$r = Invoke-Wait @('-Name', 'me', '-MaxWaitSec', '1', '-PollSec', '1')
+	Add-Result 'q14' (($r.Exit -eq 2) -and ($r.Out -notmatch 'HELD ticket expired')) ("exit $($r.Exit)")
+
+	# q15: a waiter without -OwnerPid owns its ticket by its own pid; when it dies another call removes the ticket
+	$q = New-Case 'q15' @()
+	$s = New-Standin
+	$null = Add-Ticket $q 'ahead' ("{0}:{1}" -f $s.Id, $s.StartTime.Ticks) 'solo' '' 0 0
+	$w = Start-Process -FilePath powershell -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Name waiter -MaxWaitSec 0 -PollSec 1' -f $wt) -PassThru -WindowStyle Hidden
+	$script:standins.Add($w)
+	$txt = ''
+	for ($i = 0; $i -lt 20; $i++) {
+		Start-Sleep -Milliseconds 500
+		$txt = Get-MyTicketText $q 'waiter'
+		if ($txt -match 'owner=') { break }
+	}
+	$ownerOk = ($txt -match ("owner={0}:" -f $w.Id))
+	try { $w.Kill() } catch { }
+	$w.WaitForExit()
+	$r = Invoke-Wait @('-Name', 'me', '-MaxWaitSec', '1', '-PollSec', '1')
+	Add-Result 'q15' ($ownerOk -and ($r.Out -match 'DEAD ticket removed') -and ($r.Out -notmatch 'TURN waiter')) ("owner=$ownerOk :: $txt")
 } catch {
 	Write-Output ("turnq,error,FAIL,{0}" -f $_.Exception.Message)
 	$results.Add(@{ Id = 'error'; Ok = $false })
