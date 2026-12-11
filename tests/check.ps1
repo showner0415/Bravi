@@ -621,7 +621,10 @@ function Write-Record([string]$treeHash, [string]$id, [bool]$ok, [int]$secs, $li
 	$tmp = "$f.$PID.tmp"
 	$head = 'STATUS FAIL'; if ($ok) { $head = 'STATUS OK' }
 	Set-Content -LiteralPath $tmp -Encoding UTF8 -Value (@($head, "SECS $secs") + @($lines))
-	Move-Item -LiteralPath $tmp -Destination $f -Force
+	for ($try = 0; $try -lt 3; $try++) {
+		try { Move-Item -LiteralPath $tmp -Destination $f -Force -ErrorAction Stop; return } catch { Start-Sleep -Milliseconds 100 }
+	}
+	Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue # Q02g D1: after 3 tries drop the record, the next call reruns it
 }
 function Compare-Count($a, $b) {
 	$sa = @{}; foreach ($x in @($a)) { $sa[$x] = 1 }
@@ -667,7 +670,7 @@ $baseText = 'none'
 if ($baseCommit) { $baseText = $baseCommit.Substring(0, 7) + " ($baseKind)" }
 if ($sel.Full -and -not $Full -and $unknownPaths.Count -eq 0 -and $fullPaths.Count -eq 0 -and $fullWhy) { $baseText = "none -> FULL" }
 $dry = ''; if ($DryRun) { $dry = ' [dry run]' }
-if ($LogDir -eq '') { $LogDir = Join-Path $env:TEMP ('bravi-check\' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
+if ($LogDir -eq '') { $LogDir = Join-Path $env:TEMP ('bravi-check\' + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$PID") }
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 Out-Line "check: tree $treeText base $baseText changed $($changed.Count) paths$dry"
 $whyText = @($whyCount.GetEnumerator() | Sort-Object { -$_.Value }, Name | Select-Object -First 6 | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ', '
@@ -790,6 +793,16 @@ if (-not $needGodot) {
 	Out-Line "import: FAIL (Godot not found: $Godot)"
 	Finish 1 'FAIL (godot)'
 } else {
+	# Q02g D1 (decision 7117): per-tree user:// folder via APPDATA (XDG_DATA_HOME does not work for Godot on Windows); off with BRAVI_CHECK_USERDATA=0 or -Shots
+	if ($env:BRAVI_CHECK_USERDATA -ne '0' -and -not $Shots) {
+		$udBase = 'C:\godot\.bravi-userdata\'
+		$udCur = "$env:APPDATA".TrimEnd('\')
+		if (-not ($udCur + '\').StartsWith($udBase, [System.StringComparison]::OrdinalIgnoreCase)) {
+			$env:APPDATA = $udBase + (Split-Path $root -Leaf)
+		}
+		New-Item -ItemType Directory -Force -Path $env:APPDATA | Out-Null
+		Out-Line "userdata: $env:APPDATA"
+	}
 	if (-not $env:BRAVI_SAVE_PATH) { $env:BRAVI_SAVE_PATH = 'user://bravi_playtest_save.json' }
 	if (-not $env:BRAVI_SETTINGS_PATH) { $env:BRAVI_SETTINGS_PATH = 'user://bravi_playtest_settings.json' }
 	$turnTaken = $false
