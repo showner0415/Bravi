@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 스토리 095 갈래 — 095b 끝의 문단 (2026-12-11 옮김)
+
+**095b(염색장 사람들 — 토마소 S1 80일차 · 넬라 S1 85일차 · 소식 둘)가 끝났다.** 가지 `story-095b`(= `story-095` + 공용 5ac201b + `story-096e` 55fae74 — 096e가 공용에 든 뒤에야 공용에 들 수 있다). 계획 `docs/plans/095b-dyers-folk.md` v1(`1e51242`), 보고서 `docs/reports/095b-dyers-folk.md`, 검토 design 1회 APPROVE · tech 1회 APPROVE(라운드 1), 결정 2710~2722. 새 의뢰 둘 `variants/porter_price`(품팔이 토마소 · 칼 든 팔 유효타만 × 14 우고, 골목) · `variants/washer_bank`(세탁부 넬라 · 첫 피 × 13 마르치아, 광장), 문은 둘 다 `knot.dyers`, 이야기 둘(80 · 85일차부터), 머리 날 파일 `day_80` · `day_85`, 소식 둘 `dyers_pact` · `washer_downstream`(`scar` + 5일, 배타), 노트 다섯. 새 테스트 0 · `scripts/` 0줄 · 상대 파일 0줄(표 · 명단 · T490 줄 · 의뢰 수 127만). 믿는 바탕: 걷기 `-Mode base -Hands always,half,halfb` V0 · V1 모두 `RESULT: OK`(`band` · `bandend` · `walkchain` · `walkknot` 다름 0, W2 안 걸림), 골든 넷 `golden_day_diff -MinDay 80` OK(처음 다른 날 80, 79일차까지 글자까지 같음, 새 이름은 두 의뢰뿐), 마지막 트리(문서까지)의 `check.ps1 -Turn story-095b -Budget 450 -Steps storygold500`: `CHECK: OK`(트리 `52726cb`). 커밋 C1 `6548863` · C3(문서). 못 본 것: 게임 창 · 손맛(80일차 팔 × 우고 6단과 발목 베기 · 85일차 첫 피 × 마르치아 6단), 사연 · 한마디의 화면 넘침(길이 테스트로만 — BACKLOG 095-1), 못 해냄 · 다친 손의 늦은 엔딩(W5 — 095c 뒤 `-Full -Long`). 다음은 095c.
+
 ### 스토리 095 갈래 — 095 끝의 문단 (2026-12-10 옮김)
 
 **095(1 · 2주차 이야기 다시 보기 — 첫 조각: 글만)가 끝났다.** 계획 `docs/plans/095-early-weeks-revisit.md` v2, 검토는 design 1회 REVISE(D1) → v2 APPROVE · tech 해당 없음, 커밋은 계획 `ad21279` · 알림 줄 `5ab70b1` · C1 `a49ce4a` · C3(문서), 보고서 `docs/reports/095-early-weeks-revisit.md`, 결정 2700~2708. 글 다섯 칸(`first_blood_poor` · `close_baker` · `bet_falls` · `proxy_challenge` · `fathers_sword_3`)과 노트 넷(`tomaso` · `guglielmo` · `gasparo` · `serafina`)만 바꿨고 골든 SAME. 믿는 바탕: C1 트리 `33bb29d`의 `check.ps1` OK(빠른 312개 · `storygold` 42 · `storygold100` 100 · UI 3장 모두 바탕과 같음), C3 뒤 `-Full`은 트리 437588d(C3 문서 뒤 — `check.ps1 -Full` OK). 못 본 것: 게임 창 · 손맛 · 바꾼 글의 화면 넘침(길이 테스트로만 — BACKLOG 095-1). **다음은 095b — 096d2가 공용 `stage6-content`에 든 뒤, 공용을 `story-095`로 받고(노트의 굴리엘모 절 · 자리 표가 겹치면 공용 줄 먼저 · 095 줄을 뒤에) planner부터. 096d2가 아직 안 들었으면 사용자에게 알리고 기다린다. 범위 뼈대는 계획 095 "덧계획 095b · 095c의 뼈대" 절, 결정 번호 2710~2724, 새 테스트 ID가 필요하면 T440~.**
