@@ -742,6 +742,11 @@ if ($env:BRAVI_CHECK_TEST_MEM_MB -match '^\d+$') { $TestJobMB = [int]$env:BRAVI_
 $DefaultUiJobs = 3
 $UiJobMB = 800
 if ($env:BRAVI_CHECK_UI_MEM_MB -match '^\d+$') { $UiJobMB = [int]$env:BRAVI_CHECK_UI_MEM_MB }
+# Q02g 7120 (work 0): machine-wide cap on test Godot trees, and what another worktree's tree is still expected to grow to
+$GodotCap = 6
+if ($env:BRAVI_CHECK_GODOT_CAP -match '^\d+$') { $GodotCap = [int]$env:BRAVI_CHECK_GODOT_CAP }
+$ForeignJobMB = 500
+$capWaits = 0; $capWaitCounted = $false
 $tjItems = New-Object System.Collections.Generic.List[object]
 $uiItems = New-Object System.Collections.Generic.List[object]
 $uiQueue = New-Object System.Collections.Generic.List[object]
@@ -810,13 +815,15 @@ if (-not $needGodot) {
 	if ($env:BRAVI_CHECK_FG_SEC -match '^\d+$') { $fgLimit = [int]$env:BRAVI_CHECK_FG_SEC }
 	try {
 		if ($Turn) {
-			$wt = 'C:\godot\bravi\tests\wait_turn.ps1'
-			if (-not (Test-Path -LiteralPath $wt)) { $wt = Join-Path $PSScriptRoot 'wait_turn.ps1' }
-			$swTurn = Get-Date
+			$wt = Join-Path $PSScriptRoot 'wait_turn.ps1'
+				# Q02g 7123: this worktree's own copy, so the new arguments work even when the session folder's copy is old
+				$wtArgs = @('-OwnerPid', $PID, '-Worktree', $root)
+				if (-not $Shots) { $wtArgs += '-Shared' }
+						$swTurn = Get-Date
 			# Q02f D3b: with -Budget the queue wait is capped (200s is left for the first group) so the call ends inside the foreground limit; the ticket stays
 			$twMax = 0
 			if ($Budget -gt 0) { $twMax = [math]::Max(1, [int]($fgLimit - ((Get-Date) - $started).TotalSeconds - 200)) }
-			$tw = & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -MaxWaitSec $twMax
+			$tw = & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -MaxWaitSec $twMax @wtArgs
 			$twExit = $LASTEXITCODE
 			$turnWaitSec = [int]((Get-Date) - $swTurn).TotalSeconds
 			if ($twExit -eq 2) {
@@ -826,6 +833,7 @@ if (-not $needGodot) {
 			}
 			$turnTaken = $true
 			if ($turnWaitSec -ge 5) { Out-Line "turn: waited ${turnWaitSec}s" }
+				foreach ($twl in @($tw)) { if ([string]$twl -match 'shared with: (.+?)\)') { Out-Line "turn: shared with $($Matches[1])" } }
 			if ($twExit -ne 0) { Out-Line 'turn: not granted'; Finish 3 'FAIL (no turn)' }
 		}
 		# Q02f D3: a foreground call dies at 600s, so what the index and the queue wait used up comes off the budget (t counts from the start)
@@ -900,6 +908,43 @@ if (-not $needGodot) {
 			$item = @{ Label = $label; Layer = $layer; Proc = $p; OutF = $outF; ErrF = $errF; T0 = (Get-Date); Secs = -1 }
 			$script:tjItems.Add($item)
 			return $item
+		}
+		# Q02g 7120: one CIM pass. Trees = test Godot trees on the machine (res://tests/ in the command line, parent not Godot-named, so the console wrapper and the engine count once); Foreign = what trees not under this process still grow to $ForeignJobMB
+		function Get-MachineGodot() {
+			$procs = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CommandLine, WorkingSetSize -ErrorAction SilentlyContinue)
+			$byPid = @{}; $kids = @{}
+			foreach ($pr in $procs) {
+				$byPid[[int]$pr.ProcessId] = $pr
+				$pp = [int]$pr.ParentProcessId
+				if (-not $kids.ContainsKey($pp)) { $kids[$pp] = New-Object System.Collections.Generic.List[object] }
+				$kids[$pp].Add($pr)
+			}
+			$mine = @{}; $stack = New-Object System.Collections.Generic.Stack[int]; $stack.Push([int]$PID)
+			while ($stack.Count -gt 0) {
+				$cur = $stack.Pop()
+				if ($mine.ContainsKey($cur)) { continue }
+				$mine[$cur] = $true
+				if ($kids.ContainsKey($cur)) { foreach ($ch in $kids[$cur]) { $stack.Push([int]$ch.ProcessId) } }
+			}
+			$trees = 0; $foreign = 0.0
+			foreach ($pr in $procs) {
+				if ($pr.Name -notlike '*odot*' -or [string]$pr.CommandLine -notmatch 'res://tests/') { continue }
+				$par = $byPid[[int]$pr.ParentProcessId]
+				if ($null -ne $par -and $par.Name -like '*odot*') { continue }
+				$trees++
+				if ($mine.ContainsKey([int]$pr.ProcessId)) { continue }
+				$mb = 0.0; $st = New-Object System.Collections.Generic.Stack[int]; $seen = @{}
+				$st.Push([int]$pr.ProcessId)
+				while ($st.Count -gt 0) {
+					$cur = $st.Pop()
+					if ($seen.ContainsKey($cur)) { continue }
+					$seen[$cur] = $true
+					if ($byPid.ContainsKey($cur) -and $byPid[$cur].Name -like '*odot*') { $mb += [double]$byPid[$cur].WorkingSetSize / 1MB }
+					if ($kids.ContainsKey($cur)) { foreach ($ch in $kids[$cur]) { $st.Push([int]$ch.ProcessId) } }
+				}
+				$foreign += [math]::Max(0.0, $ForeignJobMB - $mb)
+			}
+			return @{ Trees = $trees; Foreign = $foreign }
 		}
 		# Godot*-named descendants (any depth) of the running jobs: sum over jobs of what each still has to grow to $jobMB
 		function Get-JobReserveMB($running, [double]$jobMB) {
@@ -995,7 +1040,10 @@ if (-not $needGodot) {
 					if ($nRun -lt $tjCap) {
 						$running = @($tjItems | Where-Object { -not $_.Proc.HasExited })
 						$free = Get-FreeMB; if ($free -lt $tjMinFree) { $tjMinFree = $free }
-						if (($free - (Get-JobReserveMB $running $TestJobMB)) -ge ($TestJobMB + 1536)) { break }
+						$mg = Get-MachineGodot
+							if ($mg.Trees -ge $GodotCap) {
+								if (-not $capWaitCounted) { $capWaitCounted = $true; $capWaits++ }
+							} elseif (($free - (Get-JobReserveMB $running $TestJobMB) - $mg.Foreign) -ge ($TestJobMB + 1536)) { $capWaitCounted = $false; break }
 						if (-not $counted) { $counted = $true; $tjWaits++ }
 					}
 					$tw = Get-Date
@@ -1132,7 +1180,13 @@ if (-not $needGodot) {
 					if (-not ($force -and $nRun -eq 0)) {
 						$running = @($uiItems | Where-Object { -not $_.Proc.HasExited })
 						$free = Get-FreeMB; if ($free -lt $tjMinFree) { $script:tjMinFree = $free }
-						if (($free - (Get-JobReserveMB $running $UiJobMB)) -lt ($UiJobMB + 1536)) {
+						$mg = Get-MachineGodot
+							if ($mg.Trees -ge $GodotCap) {
+								if (-not $script:capWaitCounted) { $script:capWaitCounted = $true; $script:capWaits++ }
+								return
+							}
+							$script:capWaitCounted = $false
+							if (($free - (Get-JobReserveMB $running $UiJobMB) - $mg.Foreign) -lt ($UiJobMB + 1536)) {
 							if (-not $script:uiWaitCounted) { $script:uiWaitCounted = $true; $script:uiWaits++ }
 							return
 						}
@@ -1284,8 +1338,8 @@ foreach ($layer in @('fast', 'stats')) {
 		Out-Line ("${label}: $status $pass tests [${secs}s] ran $ranHere/$($us.Count) files$cmp")
 	}
 }
-if ($tjRan) { Out-Line ("tests wall: ${tjWall}s, jobs $tjJobs, max running $tjMaxRun, waits $tjWaits, min free $([int]$tjMinFree)MB") }
-if ($uiItems.Count -gt 0) { Out-Line ("ui wall: ${uiWall}s, jobs $uiCap, max running $uiMaxRun, waits $uiWaits") }
+if ($tjRan) { Out-Line ("tests wall: ${tjWall}s, jobs $tjJobs, max running $tjMaxRun, waits $tjWaits, min free $([int]$tjMinFree)MB" + $(if ($capWaits -gt 0) { ", cap waits $capWaits" } else { '' })) }
+if ($uiItems.Count -gt 0) { Out-Line ("ui wall: ${uiWall}s, jobs $uiCap, max running $uiMaxRun, waits $uiWaits" + $(if ($capWaits -gt 0) { ", cap waits $capWaits" } else { '' })) }
 foreach ($u in @($units | Where-Object { $_.Kind -eq 'step' })) {
 	$r = Get-Rec $u.Id
 	if (Test-Pending $u.Id) { Out-Line "$($u.Step): left (budget)"; continue }
