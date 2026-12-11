@@ -16,7 +16,7 @@
 
 ## 2. 직접 실행해서 확인한 것 / 못 한 것
 
-- 커밋마다 `tests\check.ps1` OK. 빠른 층 테스트 410(A 79 · B 98 · C 91 · D 142 — 089 끝 407. 계획의 기대 419는 통계 층 9를 더한 수) · UI 찍기 165장(+3: `closing-shop-tab-apprentice` · `closing-result-apprentice` · `closing-result-apprentice-full`) · 골든 `storygold` · `storygold100` SAME · 스모크 OK. `-Full`: C5 문서 트리의 `check.ps1 -Full` — (메인이 채움).
+- 커밋마다 `tests\check.ps1` OK. 빠른 층 테스트 410(A 79 · B 98 · C 91 · D 142 — 089 끝 407. 계획의 기대 419는 통계 층 9를 더한 수) · UI 찍기 165장(+3: `closing-shop-tab-apprentice` · `closing-result-apprentice` · `closing-result-apprentice-full`) · 골든 `storygold` · `storygold100` SAME · 스모크 OK. `-Full`: C5 문서 트리의 `check.ps1 -Full` — OK(트리 03200ab — 테스트 410 + 통계 층 9 · 스모크 · 골든 SAME · 찍기 57 · 125 · UI 165).
 - 장부 판 높이: `closing-result-apprentice-full` `book,540,584`(가장 줄 많은 폐점 + 견습 둘, 꼬리가 두 줄로 접힘 — 한도 584 · 내용 바닥 568), `closing-tale-full` 526 그대로. C3의 그 장은 견습이 한 건만 맡는 짧은 날(516)이어서 V1 눈 판정이 잡았고 C4b가 고침.
 - V1 눈 판정(새 sonnet 하위 에이전트, 다섯 장): 견습 탭 OK(탭 줄 겹침 없음 · 잠긴 수련 줄 읽힘), 장부 장들 겹침 · 잘림 없음. `closing-result-apprentice`는 쉰 날이 아니라 일한 날로 찍힌다(쉰 날은 T448 ③이 노드로), 물건을 다 가진 폐점 장(`closing-result-daily-only` 등)에도 견습 글이 함께 선다.
 - 걷기 V2(100일, 손 always · half · halfb, 안 사는 실행과 `-Shop lasting` — 출력 `C:\godot\bravi-090-gold\v2\base.txt` · `lasting.txt`, 오류 0). 기준은 재기 전에 정했다(2685).
