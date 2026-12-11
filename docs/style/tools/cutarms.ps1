@@ -17,10 +17,19 @@ public static class CutArms {
   }
   // 2번 주먹과 날밑의 경계(세로줄마다): 살갗이 끝나는 행 + 4 = 맞닿은 두 선의 가운데. 살갗이 없는 줄은 가까운 줄의 값, 주먹이 없는 줄은 -1
   static int[] split; static int splitX0;
+  // 소매 끝 검사: 값 파일의 Glove(r0,r1,g0,g1,b0,b1[,y0,y1]) 상자, 없으면(null) 살갗. 여섯 칸이면 Y를 보지 않는다(결정 7302)
+  static double[] glove;
+  public static void SetGlove(double[] box) { glove = box; }
+  static bool Cuff(int r, int g, int b) {
+    if (glove == null) return r >= 200 && g >= 140 && r - b >= 60;
+    if (!(r >= glove[0] && r <= glove[1] && g >= glove[2] && g <= glove[3] && b >= glove[4] && b <= glove[5])) return false;
+    if (glove.Length < 8) return true;
+    double y = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0; return y >= glove[6] && y <= glove[7];
+  }
   public static string SetSplit(string cutPath, int x0, int x1, int y0, int y1, int yTop) {
     int st, W, H; var c = Load(cutPath, out st, out W, out H); split = new int[x1 - x0 + 1]; splitX0 = x0; var has = new bool[split.Length];
     for (int x = x0; x <= x1; x++) { int last = -1; bool any = false;
-      for (int y = y0; y <= y1; y++) { int i = y * st + x * 4; if (c[i + 3] == 0) continue; if (y <= yTop) any = true; int r = c[i + 2], g = c[i + 1], b = c[i]; if (r >= 200 && g >= 140 && r - b >= 60) last = y; }
+      for (int y = y0; y <= y1; y++) { int i = y * st + x * 4; if (c[i + 3] == 0) continue; if (y <= yTop) any = true; int r = c[i + 2], g = c[i + 1], b = c[i]; if (Cuff(r, g, b)) last = y; }
       split[x - x0] = last >= 0 ? last + 4 : -1; has[x - x0] = any; }
     for (int k = 0; k < split.Length; k++) if (split[k] < 0 && has[k]) { for (int d = 1; d < split.Length; d++) { if (k - d >= 0 && split[k - d] >= 0 && has[k - d]) { split[k] = split[k - d]; break; } if (k + d < split.Length && split[k + d] >= 0 && has[k + d]) { split[k] = split[k + d]; break; } } }
     int mn = 9999, mx = -1; foreach (int v in split) if (v >= 0) { mn = Math.Min(mn, v); mx = Math.Max(mx, v); } return "split " + mn + ".." + mx;
@@ -98,6 +107,9 @@ $arms = if ($Layout) { (Import-PowerShellDataFile $Layout).Arms } else { @(
   @{ Kind = 'forward'; Name = 'ArmThrust'; File = 'arm_thrust'; Joint = @(1098, 250); Cuff = $row.thrustcuff; Sleeve = @(985, 188, 1215); Guard = @(1098, 500, 112, 58); Split = @(480, 440); Blade = @(1068, 540, 1132, 814); Box = @(985, 188, 1215, 814) }) }
 # 계획 035 결정 360: 팔 시트가 바르톨로와 다른 크기로 그려졌으면 -Layout의 K(파츠 단위/화소)가 배율을 덮는다. 없으면 위의 값이다.
 if ($Layout) { $lk = (Import-PowerShellDataFile $Layout).K; if ($lk) { $k = [double]$lk } }
+# Glove: 값 파일 맨 위 칸(r0,r1,g0,g1,b0,b1[,y0,y1]). 없으면 살갗 검사. 정적 값이 앞 실행에서 남지 않게 언제나 부른다.
+$gl = if ($Layout) { (Import-PowerShellDataFile $Layout).Glove } else { $null }
+[CutArms]::SetGlove($(if ($gl) { [double[]]$gl } else { $null }))
 $work = Join-Path $BraviWork '030-cut'; New-Item -ItemType Directory -Force -Path $work | Out-Null
 $sheetCut = Join-Path $work 'sheet-cut.png'
 if (Test-Path $sheetCut) { Remove-Item $sheetCut }
