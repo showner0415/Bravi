@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 80
+const ROW_COUNT := 82
 const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 스물아홉 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 서른 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -203,6 +203,9 @@ func _rows() -> Array[Dictionary]:
 	# 088c의 1막 끝 판(결정 2661): 조건 칸이 wedding_1 · relic_4(무장 해제 셋 · 여유 0.5 · 0/20/40)와 같아 같은 사건을 경로만 바꿔 쓴다. failed · declined 사본은 T440이 kept와 글 칸 밖이 같음을 본다.
 	rows.append(_row(VARIANTS + "matteo_signature_kept.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "matteo_signature_kept.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# 072의 막간 손님 판(결정 2698): 조건 칸이 first_blood_usurer_s1_kept(첫 피 기본값)와 같아 first_ok · first_bad(100 / 40)를 경로만 바꿔 쓴다. failed · declined 사본은 T440이 kept와 글 칸 밖이 같음을 본다.
+	rows.append(_row(VARIANTS + "anselmo_bastiano_kept.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "anselmo_bastiano_kept.tres", "실수", first_bad, win, 40, 40, true))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))

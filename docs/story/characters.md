@@ -213,7 +213,7 @@
   - S4 엔딩 뒤: (방향) 도장을 제자에게 넘기고, 다시 봐주지 않는 대련 상대를 사러 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 끝을 보는 판에 선 그가 첫 피에 칼을 내리고 고개를 숙인다 — `data/commissions/story/sheath_adele.tres` 정산. 복선은 `data/commissions/spar.tres` "무너진 늙은이를 치는 건 대련이 아니라 싸움이지". 〔판〕
 - 칼과 사연: 엇박 찌르기(물빛). 박자를 입으로 세며 한 줄로 찌르는 칼이 가르치는 손이고, 버릇 "막기만 하면 꾸짖듯 찌른다"는 싸움 중에도 고쳐 주려는 스승이다. 패리 뒤 내내 머리가 닿는 예외가 비토리오의 "반들반들한 머리" 판과 맞물린다. 늦은 단(75일차 7단 늘인 엇박)은 긴 박을 한 셈 더 센다 — 가르치는 박자가 길어진 스승이다. 〔판〕
-- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres`
+- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres` · `data/story/chapter_05.tres`
 
 ## cornelia
 - 이름: 코르넬리아 — 「세관 검사관 코르넬리아」 · 상대(opponent_08)이자 의뢰인
@@ -338,13 +338,13 @@
 - 장점이 곧 약점: 절차에 대한 믿음. 증인과 공증이 끝을 확인하는 조례가 그날 그의 손을 지켰고, 같은 믿음이 니노의 그날을 "조례대로 세웠을 뿐"인 판으로 여기게 한다. 그의 옳음 — 조례가 없으면 칼은 골목에서 절차 없이 끝을 본다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 3장 끝 줄이 그 이름을 니노에게 닿게 하고, 4장 첫 문단이 `story.end.ledger.kept`로 갈린다. 4장에서 손등에 줄을 받고(거절이면 "칼을 무서워한다"고 떠든다 — `story.end.scar.*`), 5장에서 도전장을 낸다. 바뀌기의 거부는 다시 쓴 도전장 둘과 거절의 끝 "끝을 보는 칼을 피했다"에, 칼집에 넣는 손은 해낸 끝에만 있다(`story.end.edict.*`). 〔판〕
-  - S1 막간: 072의 후일담 의뢰인 — 해낸 손에서는 고친 조례대로 첫 피의 판을 사러 오고, 못 해냄 · 거절의 손에서는 조례 쪽 결투사로 남아 이 가게를 지켜본다. 088c — 4장 끝 뒤 소식 하나(끝마다: 손등의 줄을 공증인에게 보이고 증서를 받음 / 멀쩡한 손을 들어 조례를 말하나 잔은 들지 않음 / 니노가 다시 오지 않았다는 말에 술집에서 일찍 일어남 — `data/story/news/bastiano_after_kept.tres` · `data/story/news/bastiano_after_failed.tres` · `data/story/news/bastiano_after_declined.tres`). 〔노트만 → 072〕
+  - S1 막간: 072 — 1막 끝 뒤 제 이름으로 첫 피의 결투장을 내고 이 가게와 선다(상대 — 의뢰인은 안셀모, 사본 셋). 못 해냄 · 거절의 손에서는 막간 판에서 광장 건너 가게 문을 보고(`data/story/chapter_05.tres`의 막간 줄), 해낸 손의 판은 C3. 088c — 4장 끝 뒤 소식 하나(끝마다: 손등의 줄을 공증인에게 보이고 증서를 받음 / 멀쩡한 손을 들어 조례를 말하나 잔은 들지 않음 / 니노가 다시 오지 않았다는 말에 술집에서 일찍 일어남 — `data/story/news/bastiano_after_kept.tres` · `data/story/news/bastiano_after_failed.tres` · `data/story/news/bastiano_after_declined.tres`). 〔판〕
   - S2 2막: (방향) 칙령이 조례째 칼을 막으려 하자 처음 위의 법과 맞선다 — 조례가 고쳐진 손에서는 고친 조례의 증인으로, 남은 손에서는 옛 판의 절차를 아는 사람으로 루도비코 곁에. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 판관이 칼을 드는 판의 증인으로 "끝"을 확인하지 않는 공증을 지킨다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 제 칼집에도 끈을 감고, 이 가게의 판에 증인으로 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 칼이 떨어지자 도전장을 다시 쓰지 않고 제 손으로 칼을 주워 칼집에 넣는다 — `data/story/chapter_05.tres` 해낸 끝. 복선은 `data/story/news/bastiano_tavern.tres`(그가 지키려던 것은 조례가 아니라 손)와 `data/story/chapter_04.tres` 해낸 끝의 "가는 줄 하나". 〔판〕
 - 칼과 사연: 빌린 손(쪽빛). 이 도시 칼잡이들의 고유 검술을 판정 값째 옮긴 사본 — 조례의 판을 곁에서 보며 모은 칼이라 제 결이 없고, 버릇도 바르톨로의 "세 번 막히면 큰 베기"다. 단(17 · 23일차)은 첫 판(46일차~)에 다 올라 있다. 〔판〕
-- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/bastiano_tavern.tres` · `data/story/news/bastiano_after_kept.tres` · `data/story/news/bastiano_after_failed.tres` · `data/story/news/bastiano_after_declined.tres` / 이름만 `data/story/chapter_03.tres`
+- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/bastiano_tavern.tres` · `data/story/news/bastiano_after_kept.tres` · `data/story/news/bastiano_after_failed.tres` · `data/story/news/bastiano_after_declined.tres` · `data/commissions/variants/anselmo_bastiano_kept.tres` · `data/commissions/variants/anselmo_bastiano_failed.tres` · `data/commissions/variants/anselmo_bastiano_declined.tres` / 이름만 `data/story/chapter_03.tres`
 
 ## adele
 - 이름: 아델레 — 「니노의 누이 아델레」 · 1장 열쇠 의뢰인
@@ -367,12 +367,12 @@
 - 장점이 곧 약점: 절차를 아는 신중함. 공청 · 공증 · 본보기로 조례 편이 물고 늘어질 틈을 막아 판을 피 없이 끝내게 하고, 같은 신중함이 칼 앞에는 늘 남 — 이 가게와 몰이꾼으로 내보낸 아들 — 을 세운다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 2장 모자 판 — 해내면 코르넬리아가 모자를 주워 쓰고, 못 해내면 공청을 미루고, 거절하면 조례가 그대로 읽힌다(`story.end.hearing.*`). 니노를 필경사로 들이고 한 표가 모자라 공증에 맡긴다(소식 둘). 5장 무장 해제 판의 첫 문단은 `story.end.scar.kept`면 니노의 "자기도 놓겠다"이고, 거절하면 조례가 남는다(`story.end.edict.*`). 〔판〕
-  - S1 막간: 072가 두 갈래로 받는다 — 조례를 고친 길드장 / 공증이 서지 않은 조례를 그대로 읽는 길드장. 088도 한 판. 〔노트만 → 072〕
+  - S1 막간: 072 — 막간의 폐점 형편 줄(고친 조례의 사본 / 옛 조례를 그대로 읽음)과 1막 끝 뒤 판 하나: 바스티아노의 첫 피 결투장을 이 가게에 맡긴다 — 해낸 손은 고친 조례의 첫 판, 못 해냄 · 거절 손은 '다음 안에 한 표가 모자라지 않게'(`data/commissions/variants/anselmo_bastiano_kept.tres` · `data/commissions/variants/anselmo_bastiano_failed.tres` · `data/commissions/variants/anselmo_bastiano_declined.tres`). 〔판〕
   - S2 2막: (방향) 칙령 앞에서 고친 조례를 판관에게 본보기로 내밀거나(고친 손), 조례째 칼을 빼앗길 처지에서 이 가게를 다시 찾는다(남은 손). 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 아들을 내보내지 않고 제가 광장의 증인석에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 길드장 자리를 마테오에게 넘기고, 길드 장부의 끝을 본 판 쪽을 덮는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 조례를 고칠 안의 표결에서 제 표를 넣지 않고 공증의 판에 맡긴다 — 길드장이 제 안에 표를 던지면 조례를 업신여긴 셈이라며. 복선은 `data/story/news/guild_vote.tres` "한 표가 모자라"와 `data/commissions/story/guild_matteo.tres` "먼저 칼을 대면 길드가 조례를 업신여긴 셈". 드러남은 `data/story/news/anselmo_abstain.tres`(4장 뒤 — `guild_vote` 이틀 뒤). 〔판〕
-- 나오는 판: `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_02.tres` · `data/story/chapter_05.tres` · `data/story/news/guild_vote.tres` · `data/story/news/anselmo_abstain.tres` / 이름만 `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/boar_drive.tres`
+- 나오는 판: `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_02.tres` · `data/story/chapter_05.tres` · `data/story/news/guild_vote.tres` · `data/story/news/anselmo_abstain.tres` · `data/commissions/variants/anselmo_bastiano_kept.tres` · `data/commissions/variants/anselmo_bastiano_failed.tres` · `data/commissions/variants/anselmo_bastiano_declined.tres` / 이름만 `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/boar_drive.tres`
 
 ## nino
 - 이름: 니노 — 「옛 결투사 니노」 · 4장 열쇠 의뢰인 · 서장 "그 칼의 마지막 판"의 상대
@@ -381,7 +381,7 @@
 - 장점이 곧 약점: 쥐는 힘. 망가진 손을 펜까지 다시 쥐게 한 끈기가, 같은 손으로 바스티아노의 이름을 놓지 못하게 한다 — 거절의 줄 "그 이름은 제가 조금 더 쥐고 있을게요". 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 1장에는 누이의 사연 속 "동생"뿐, 2장 뒤 길드 필경사가 되고(소식) 3장 끝 줄로 그 이름을 듣는다. 4장 첫 문단은 `story.end.ledger.kept`로 갈린다. 해내면 주인공을 놓아 주고 장부에 "첫 피까지"를 적으며 5장 첫 문단에서 "자기도 놓겠다"고 하고, 못 해내면 말없이 돌아가고, 거절하면 다시 오지 않는다(`story.end.scar.*`). 〔판〕
-  - S1 막간: 072가 견습을 청하게 한다(① 도장 `knot.dojo` · 090의 견습과 이음 — 청함의 플래그는 072가 더함). 090: 칼 쓰는 견습은 이름 없는 젊은 검사 — 니노의 청함은 펜 쪽으로(072). 못 해냄 · 거절의 손에서는 "묶인 채로"의 엔딩이 그의 빈자리를 받는다. 088c — 3장 끝 뒤 그 이름이 닿은 날 필경실에서 한 줄도 베끼지 못했다는 소식(`data/story/news/nino_hears_name.tres`). 〔노트만 → 072〕
+  - S1 막간: 072 — 1막 끝 다음 날 막간 판의 줄(4장 · 5장을 해낸 가게): 펜을 쥐겠다, 카운터 곁에서 사연을 받아 적겠다(`data/story/chapter_05.tres`의 막간 줄). 칼 쓰는 견습은 090의 이름 없는 젊은 검사 — 도장 연계를 맺은 가게에는 사범이 보낸다는 쪽지 줄. 못 해냄 · 거절의 손에서는 "묶인 채로"의 엔딩이 그의 빈자리를 받는다. 088c — 3장 끝 뒤 그 이름이 닿은 날 필경실에서 한 줄도 베끼지 못했다는 소식(`data/story/news/nino_hears_name.tres`). 〔판〕
   - S2 2막: (방향) 펜을 쥔 손으로 칙령의 조문을 베끼고 기록되는 판의 장부를 적는다 — 칼 든 손을 잃은 사람이 칼 없는 법을 가장 먼저 읽는다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 이긴 판의 상대에게서 놓여나지 못한 판관 이레네 앞에, 진 쪽에서 먼저 놓아 본 사람으로 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 그날의 칼이 연 가게의 카운터에서 사연을 받아 적는다. 〔노트만 → 3막〕
@@ -566,9 +566,9 @@
 - 장점이 곧 약점: 남는 고집. 떠나지 않는 고집이 역병 한 해를 버티게 했고, 같은 고집이 조항 앞에서도 길가에서도 물러서지 않아 칼을 부른다(못 해냄 "약은 계속 짓겠소" · "순례자 낯빛만 보겠소"). 〔판〕
 - 바뀜의 궤적:
   - S0 1막: `chain.physician.1`(`data/commissions/chains/physician_1.tres` 64일차) · `chain.physician.2`(`data/commissions/chains/physician_2.tres` 69일차) · `knot.physician`(`data/commissions/chains/physician_3.tres` 74일차). 어느 판이든 돌려보내면 연계가 닫히고 그는 혼자 약방 문에 선다. 〔판〕
-  - S1 막간: (방향) 원로와 함께 약방을 돌며 다음 역병의 채비를 적는다 — 1막 끝 장면의 증인 한 줄(`knot.physician`)이 그 첫 자리. 〔노트만 → 072〕
+  - S1 막간: 072 — 막간 판의 줄(`knot.physician`): 들러 붕대 한 꾸러미를 선반에 얹는다. 〔판〕
   - S2 2막: (방향) 칙령이 결투를 막을 때, 판이 피를 덜 흘리게 한다는 것을 상처를 꿰맨 의사로 증언한다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 판 곁에 붕대를 들고 서 있다가, 끝을 보는 판이 오면 먼저 막아선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 성문 밖 천막이 순례철마다 서는 자리가 된다(베네데토 · 우고의 길과 겹침). 〔노트만 → 3막〕
 - 한 번의 놀라움: 역병 때 떠난 원로에게 다음 역병엔 둘이 남자고 청한다 — 남은 사람이 떠난 사람을 탓하지 않는 단 한 번. `data/commissions/chains/physician_3.tres` 사연(해냄 "원로가 등불을" · 못 해냄 "청은 했소"). 복선 `data/commissions/chains/physician_1.tres` "역병 한 해에 볼 피는 다 봤소". 〔판〕
-- 나오는 판: `data/commissions/chains/physician_1.tres` · `data/commissions/chains/physician_2.tres` · `data/commissions/chains/physician_3.tres` · 소식 `data/story/news/physician_queue.tres`
+- 나오는 판: `data/commissions/chains/physician_1.tres` · `data/commissions/chains/physician_2.tres` · `data/commissions/chains/physician_3.tres` · `data/story/chapter_05.tres` · 소식 `data/story/news/physician_queue.tres`

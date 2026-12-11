@@ -46,6 +46,7 @@ const PORTRAITS := {
 	"notary_adele_kept.tres": "adele.png", "notary_adele_failed.tres": "adele.png", "notary_adele_declined.tres": "adele.png",
 	"redirect_serafina_kept.tres": "serafina.png", "redirect_serafina_failed.tres": "serafina.png", "redirect_serafina_declined.tres": "serafina.png",
 	"matteo_signature_kept.tres": "matteo.png", "matteo_signature_failed.tres": "matteo.png", "matteo_signature_declined.tres": "matteo.png",
+	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
 ## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654).
