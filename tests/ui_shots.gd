@@ -1580,6 +1580,8 @@ func _closing_result_apprentice_full() -> String:
 	paths.append(pool[1].resource_path)
 	var day := _tale_hand_day(paths, [["full_poor", POOR_PATH, 1, 0], ["full_spar", SPAR_PATH, 1, 0]], 1)
 	day.owned.append(&"apprentice_hire")
+	# 1일차는 restore를 안 거쳐 씨앗이 달리기마다 달랐다 — 견습의 굴림이 기록 줄에 실린다.
+	day.dice_seed = 7
 	day.decline()
 	_tale_to_closing(day, false)
 	_screen(Session.CLOSING_PATH, day)
