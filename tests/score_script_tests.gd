@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 88
+const ROW_COUNT := 96
 const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 서른넷 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 서른여덟 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -282,6 +282,23 @@ func _rows() -> Array[Dictionary]:
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.LEGS)], win, 100, 100, true, 20.0))
 	rows.append(_row(CHAINS + "veteran_2.tres", "늦음",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.LEGS)], win, 70, 70, true, 100.0))
+	# R08f의 차례 판 넷(결정 5062): 앞 단계 스침 → 마지막 유효타, 어김 -25 · 건너뜀 -50 · 다른 곳 유효타 -30(R08b 줄과 같은 셈).
+	rows.append(_row(VARIANTS + "draper_gown.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_gown.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, HAND), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "dyers_2.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "dyers_2.tres", "앞 단계 빠짐",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.HEAD)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "easter_feud.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "easter_feud.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, PART.HEAD), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "hive_pipe.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "hive_pipe.tres", "다른 곳",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO), _attack(12.0, AR.HIT, HAND)], win, 70, 70, true))
 	return rows
 
 

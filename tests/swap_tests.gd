@@ -24,7 +24,7 @@ const PLANNED_SWAPS := {
 	"masterpiece_1": {"kind": "provoke", "finish": PART.TORSO, "count": 2},
 }
 ## C1 빈 배열, C2 넷, C3 아홉.
-const R08F_SWAPPED: Array[String] = []
+const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],
