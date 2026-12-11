@@ -1183,3 +1183,16 @@
 버린 장 a: 조용한 구역 0.054 · 95번째 0.066 · 밝은 가장자리 0% · 신호 구역 3화소 · K1 50,43,32 · K5 0.0621 · 되줄여 0.46 · 8 · 29. 굳은 확인은 넘었으나 판에서 안 골라졌다(오른쪽 흰 건물이 크고 밝음 · 가운데 아래 계단 둘 · 질감 선이 촘촘).
 
 사용자 답(판 S-P, 2026-12-12, 선택창) 원문: "b (Recommended)" — 후보 b를 넣는다. 다시 그리기 0. 쓴 생성 2장 / 상한 4.
+
+### 계획 G05 (2026-12-12, 의뢰인 피포의 얼굴. 몫: 생성 3장 상한, 생성 2 · 쓴 장 1 · 버린 1. 최종 장은 생성 장의 얼굴 획만 옛 장에 얹은 것)
+
+호출은 둘이다(`run-codex.ps1 -Plan G05 -G pippo -Name face1|face2 -Images docs/style/basis/client-pippo.png`, 모델 `gpt-6.2-sol` · 추론 `high`). 프롬프트 `docs/style/prompts/G05-pippo-face1.txt` · `G05-pippo-face2.txt`, 입력 `docs/style/basis/client-pippo.png` sha256 `92DA15520C4B23EC88A9BCE41EAAD8CE5D8DDB8889BBC349E8340704BFC27A8C`.
+
+| # | 후보 | 결과 | 쓴 곳 |
+|---|---|---|---|
+| 1 | G1(face1) | `generated/G05-pippo-face1.png` sha256 `158EAC4FD812AD725DBD0480D8F3D32774873C4973EA07AA3C25EF141B5B96BB` | 버림(눈 판정 "멍함 · 무표정") |
+| 2 | G2(face2) | `generated/G05-pippo-face2.png` 1024×1536 sha256 `C8DA69F7F00592AD9F49EF259CA985FEC8583130ED653C46CC16FAFA6C62AC00` | 고름 → `basis/client-pippo-face.png`(복사) |
+
+최종: 옛 장 + `docs/style/tools/facetouch.ps1 -Src <옛 장> -Overlay docs/style/samples/G05-client-pippo-face.psd1`(선 색 `#332014`, 생성 장의 획만 `Stamp`, 허용 상자 `172,222,272,224;172,225,280,266;224,328,248,350`) → `assets/art/clients/pippo.png` 450×675, sha256 `7E7C24DC4BA5967762AB9C3A78D25E5A370A8A21E6DEE1A547ADA0D101F701BF`(옛 `D7115D62590416B005D84E15383663E52825840A612D84FE9E05AE03F4218291`). `-Verify`: 허용 상자 밖 바뀐 화소 0 · 안 5208 · 낯선 색 0 · `allow_hits` other 0 · protect 0, `ALIGN=OK`(scale 0.4393 · scale_rel 0.9996 · aspect_diff 0.0018).
+
+사용자 답(판 S-F, 2026-12-12, 선택창): G2 — 입이 보는 쪽 오른쪽으로 조금 비낀 것을 넣는다(결정 7366 · 7369). 쓴 생성 2장 / 상한 3(1장은 쓰지 않음).
