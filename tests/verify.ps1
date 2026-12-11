@@ -56,12 +56,14 @@ param(
 	[string]$PatternOnly = '',
 	[switch]$StatsOnly,
 	# Q02f D2: Godot log file for the ui step only (empty = unchanged)
-	[string]$GodotLogFile = ''
+	[string]$GodotLogFile = '',
+	# Q02g D5: print the bot step names that -Stats -StatsOnly would run, one per line, and exit 0 (no Godot)
+	[switch]$ListBots
 )
 
 . "$PSScriptRoot\godot_path.ps1"
 $Godot = Find-Godot $Godot
-if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
+if (-not $ListBots -and -not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 	Write-Output "VERIFY: FAIL (Godot not found: $Godot  -- pass -Godot <path> or set GODOT)"
 	exit 1
 }
@@ -70,14 +72,17 @@ if (-not $env:BRAVI_SETTINGS_PATH) { $env:BRAVI_SETTINGS_PATH = 'user://bravi_pl
 
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-if (-not $LogDir) { $LogDir = Join-Path $env:TEMP ("bravi-verify\" + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
-New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
-Write-Output "logs: $LogDir"
+if (-not $ListBots) {
+	if (-not $LogDir) { $LogDir = Join-Path $env:TEMP ("bravi-verify\" + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
+	New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+	Write-Output "logs: $LogDir"
+}
 
 $steps = @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold', 'storygold100')
-if ($Stats) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers', 'sera3', 'sera3wrong', 'sera3naive', 'sera3tiers', 'amends', 'amendswrong', 'amendsrash', 'amendstiers', 'nino4', 'nino4wrong', 'nino4naive', 'nino4tiers', 'nino4parry', 'matteo4', 'matteo4wrong', 'matteo4rash', 'matteo4tiers', 'bastihand','bastihandwrong', 'bastihandtiers', 'bastidisarm', 'bastinaive', 'bastidisarmtiers', 'edict5', 'edict5wrong', 'edict5naive', 'edict5low', 'edict5tiers', 'dojo1', 'dojo1wrong', 'dojo1naive', 'dojo2', 'dojo2wrong', 'dojo3', 'dojo3wrong', 'dojo4', 'dojo4wrong', 'father1', 'father1wrong', 'father2', 'father2wrong', 'father3', 'father3wrong', 'father3rash', 'father4', 'father4naive', 'wideapron', 'wideapronwrong', 'widehead', 'wideheadwrong', 'wideshove', 'wideshovewrong', 'widehat', 'widehatwrong', 'widehold', 'wideholdwrong', 'wideholdrash', 'widehand', 'widehandwrong', 'widehandnaive', 'dyers1', 'dyers1wrong', 'dyers2', 'dyers2wrong', 'dyers3', 'dyers3wrong', 'oncesilk', 'oncesilkwrong', 'oncehat', 'oncehatwrong', 'oncetoll', 'oncetollwrong', 'oncepipe', 'oncepipewrong', 'oncebooth', 'onceboothwrong','oncesaffron', 'oncesaffronwrong', 'oncefeud', 'oncefeudwrong', 'rosa', 'rosaparry', 'rosaread', 'rosahead', 'rosamask', 'rosamaskwrong', 'rosamaskread', 'ines1spar', 'ines1sparwrong', 'carn1', 'carn1wrong', 'carn1naive', 'carn2', 'carn2wrong', 'carn3', 'carn3wrong', 'carn3read', 'vet1', 'vet1wrong', 'vet2', 'vet2wrong', 'vet3', 'vet3wrong', 'vet4', 'vet4wrong', 'vet4naive', 'lace1', 'lace1wrong', 'lace2', 'lace2wrong', 'lace3', 'lace3wrong', 'lace4', 'lace4wrong', 'lace4naive', 'lace4low', 'pond', 'pondwrong', 'spicescale', 'spicescalewrong', 'apiary', 'apiarywrong', 'ferr', 'ferrblind', 'ferrparry', 'ferrhand', 'gown', 'gownwrong', 'gownblind', 'appeal1', 'appeal1wrong', 'appeal1rash', 'appeal2', 'appeal2wrong', 'appeal3', 'appeal3wrong', 'town1', 'town1wrong', 'town2', 'town2wrong', 'town2naive', 'town2low', 'town3', 'town3wrong', 'town4', 'town4wrong', 'marz', 'marzblock', 'marzclumsy', 'marzparry', 'exam', 'examwrong', 'examblock', 'ugo', 'ugostay', 'ugoclose', 'ugoshoved', 'ugobet', 'ugobetwrong', 'mast1', 'mast1wrong', 'mast2', 'mast2wrong', 'mast2rash', 'mast3', 'mast3wrong', 'wed1', 'wed1wrong', 'wed1naive', 'wed1low', 'wed2', 'wed2wrong', 'wed3', 'wed3wrong', 'awning', 'awningwrong', 'relic2', 'relic4', 'phys1') }
+if ($Stats -or $ListBots) { $steps += @('stats', 'reach', 'partstats', 'tierwrong', 'tierclean', 'spar', 'sparwrong', 'sparparry', 'court', 'courtwrong', 'courtnaive', 'noble', 'noblewrong', 'pairhat', 'pairhatwrong', 'pairspar', 'pairsparclean', 'afterhand', 'hold', 'holdwrong', 'holdrash', 'ledger', 'ledgerwrong', 'ledgerrash', 'ledgerdodge', 'sleeve', 'dunhead', 'challenge', 'challengewrong', 'challengearm', 'returnhat', 'returnhatwrong', 'returnbake', 'returnbakewrong', 'washhand', 'washhandwrong', 'washhandnaive', 'swarm', 'swarmblind', 'swarmwrong', 'spice', 'spicehint', 'spicenaive', 'spicewrong', 'boot', 'bootwrong', 'dance', 'dancehold', 'dancewrong', 'bet', 'betstay', 'betwrong', 'pen', 'penwrong', 'drive', 'drivewrong', 'driveblock', 'sheath', 'sheathwrong', 'sheathrash', 'sheathbeat', 'sheathtiers', 'hearing', 'hearingwrong', 'hearingblind', 'hearingnaive', 'hearingtiers', 'market', 'marketbite', 'markettiers', 'sera3', 'sera3wrong', 'sera3naive', 'sera3tiers', 'amends', 'amendswrong', 'amendsrash', 'amendstiers', 'nino4', 'nino4wrong', 'nino4naive', 'nino4tiers', 'nino4parry', 'matteo4', 'matteo4wrong', 'matteo4rash', 'matteo4tiers', 'bastihand','bastihandwrong', 'bastihandtiers', 'bastidisarm', 'bastinaive', 'bastidisarmtiers', 'edict5', 'edict5wrong', 'edict5naive', 'edict5low', 'edict5tiers', 'dojo1', 'dojo1wrong', 'dojo1naive', 'dojo2', 'dojo2wrong', 'dojo3', 'dojo3wrong', 'dojo4', 'dojo4wrong', 'father1', 'father1wrong', 'father2', 'father2wrong', 'father3', 'father3wrong', 'father3rash', 'father4', 'father4naive', 'wideapron', 'wideapronwrong', 'widehead', 'wideheadwrong', 'wideshove', 'wideshovewrong', 'widehat', 'widehatwrong', 'widehold', 'wideholdwrong', 'wideholdrash', 'widehand', 'widehandwrong', 'widehandnaive', 'dyers1', 'dyers1wrong', 'dyers2', 'dyers2wrong', 'dyers3', 'dyers3wrong', 'oncesilk', 'oncesilkwrong', 'oncehat', 'oncehatwrong', 'oncetoll', 'oncetollwrong', 'oncepipe', 'oncepipewrong', 'oncebooth', 'onceboothwrong','oncesaffron', 'oncesaffronwrong', 'oncefeud', 'oncefeudwrong', 'rosa', 'rosaparry', 'rosaread', 'rosahead', 'rosamask', 'rosamaskwrong', 'rosamaskread', 'ines1spar', 'ines1sparwrong', 'carn1', 'carn1wrong', 'carn1naive', 'carn2', 'carn2wrong', 'carn3', 'carn3wrong', 'carn3read', 'vet1', 'vet1wrong', 'vet2', 'vet2wrong', 'vet3', 'vet3wrong', 'vet4', 'vet4wrong', 'vet4naive', 'lace1', 'lace1wrong', 'lace2', 'lace2wrong', 'lace3', 'lace3wrong', 'lace4', 'lace4wrong', 'lace4naive', 'lace4low', 'pond', 'pondwrong', 'spicescale', 'spicescalewrong', 'apiary', 'apiarywrong', 'ferr', 'ferrblind', 'ferrparry', 'ferrhand', 'gown', 'gownwrong', 'gownblind', 'appeal1', 'appeal1wrong', 'appeal1rash', 'appeal2', 'appeal2wrong', 'appeal3', 'appeal3wrong', 'town1', 'town1wrong', 'town2', 'town2wrong', 'town2naive', 'town2low', 'town3', 'town3wrong', 'town4', 'town4wrong', 'marz', 'marzblock', 'marzclumsy', 'marzparry', 'exam', 'examwrong', 'examblock', 'ugo', 'ugostay', 'ugoclose', 'ugoshoved', 'ugobet', 'ugobetwrong', 'mast1', 'mast1wrong', 'mast2', 'mast2wrong', 'mast2rash', 'mast3', 'mast3wrong', 'wed1', 'wed1wrong', 'wed1naive', 'wed1low', 'wed2', 'wed2wrong', 'wed3', 'wed3wrong', 'awning', 'awningwrong', 'relic2', 'relic4', 'phys1') }
 if ($Long) { $steps += @('storygold500', 'storylong') }
-if ($StatsOnly -and $Stats) { $steps = @($steps | Where-Object { @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold', 'storygold100') -notcontains $_ }) }
+if (($StatsOnly -and $Stats) -or $ListBots) { $steps = @($steps | Where-Object { @('tests', 'smoke', 'opponent', 'ui', 'pattern', 'counter', 'storygold', 'storygold100') -notcontains $_ }) }
+if ($ListBots) { $steps | ForEach-Object { Write-Output $_ }; exit 0 }
 if ($Only) { $steps = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
@@ -435,7 +440,7 @@ foreach ($step in $steps) {
 	$stepArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot $scripts[$step]), '-SkipImport', '-Godot', $Godot)
 	if ($Shots -and @('opponent', 'ui', 'pattern', 'counter', 'feel') -contains $step) { $stepArgs += @('-Shots', (Join-Path $Shots $step)) }
 	if ($step -eq 'ui' -and $UiFilter) { $stepArgs += @('-Filter', $UiFilter) }
-	if ($step -eq 'ui' -and $GodotLogFile) { $stepArgs += @('-LogFile', $GodotLogFile) }
+	if ($GodotLogFile -and ($step -eq 'ui' -or $scripts[$step] -eq 'run_duel_stats.ps1')) { $stepArgs += @('-LogFile', $GodotLogFile) }
 	if ($step -eq 'opponent' -and $OpponentPath) { $stepArgs += @('-Opponent', $OpponentPath) }
 	if ($step -eq 'pattern' -and $PatternOnly) { $stepArgs += @('-Only', $PatternOnly) }
 	if ($extra.ContainsKey($step)) { $stepArgs += $extra[$step] }
