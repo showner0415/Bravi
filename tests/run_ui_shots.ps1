@@ -39,7 +39,9 @@ param(
 	[string]$Baseline = '',
 	[switch]$CompareOnly,
 	# Comma list of shot-name fragments (Q01): shoot only the shots whose name contains one (plus the shots they continue from). Judgments that name a shot run only for shots that ran.
-	[string[]]$Filter = @()
+	[string[]]$Filter = @(),
+	# Q02f D2: separate Godot log per parallel run (empty = the command is unchanged)
+	[string]$LogFile = ''
 )
 
 # Prints a hash line per PNG (Baseline = old, New = new) and returns the four counts.
@@ -106,15 +108,17 @@ if ($importExit -ne 0 -or $importErrors.Count -gt 0) {
 $resArg = if ($Resolution) { "--resolution $Resolution" } else { '' }
 $wantSize = if ($Resolution) { $Resolution } else { '1280x720' }
 $filterList = @($Filter | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+$logArg = ''
+if ($LogFile -ne '') { $logArg = " --log-file `"$LogFile`"" }
 $onlyArg = ''
 if ($filterList.Count -gt 0) { $onlyArg = " `"--only=$($filterList -join ',')`"" }
 if ($Shots) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
-	$out = cmd /c "`"$Godot`" --path `"$project`" $resArg res://tests/ui_shots.tscn --quit-after 20000 -- `"--shots=$Shots`"$onlyArg 2>&1"
+	$out = cmd /c "`"$Godot`" --path `"$project`"$logArg $resArg res://tests/ui_shots.tscn --quit-after 20000 -- `"--shots=$Shots`"$onlyArg 2>&1"
 } else {
 	$userArgs = ''
 	if ($onlyArg -ne '') { $userArgs = " --$onlyArg" }
-	$out = cmd /c "`"$Godot`" --headless --path `"$project`" res://tests/ui_shots.tscn --quit-after 20000$userArgs 2>&1"
+	$out = cmd /c "`"$Godot`" --headless --path `"$project`"$logArg res://tests/ui_shots.tscn --quit-after 20000$userArgs 2>&1"
 }
 $runExit = $LASTEXITCODE
 $out | ForEach-Object { Write-Output $_ }
