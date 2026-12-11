@@ -17,7 +17,9 @@ param(
 	# Comma list of file-name fragments: run only those test files (split a run when memory is short).
 	[string[]]$Only = @(),
 	# fast | stats: run only that layer (stats = the nine bot-heavy tests, STATS_IDS in run_tests.gd). Empty = everything.
-	[string]$Layer = ''
+	[string]$Layer = '',
+	# Godot --log-file target (parallel runs keep separate logs). Empty = Godot default, command unchanged.
+	[string]$LogFile = ''
 )
 
 if ($Layer -ne '' -and $Layer -ne 'fast' -and $Layer -ne 'stats') {
@@ -61,7 +63,9 @@ if ($onlyArg -ne '' -or $layerArg -ne '') {
 	if ($onlyArg -ne '') { $userArgs += " --only=`"$onlyArg`"" }
 	if ($layerArg -ne '') { $userArgs += " $layerArg" }
 }
-$out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/run_tests.gd --quit-after 6000$userArgs 2>&1"
+$logArg = ''
+if ($LogFile -ne '') { $logArg = " --log-file `"$LogFile`"" }
+$out = cmd /c "`"$Godot`" --headless --path `"$project`"$logArg --script res://tests/run_tests.gd --quit-after 6000$userArgs 2>&1"
 $testExit = $LASTEXITCODE
 $out | ForEach-Object { Write-Output $_ }
 

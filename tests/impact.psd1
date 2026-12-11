@@ -18,7 +18,7 @@
 		'scripts/ai/*', 'scripts/commission/commission.gd', 'scripts/commission/*_condition.gd',
 		'data/duel_rules*', 'data/attacks/*', 'data/part_effects.tres', 'data/opponents/*_part_effects.tres', 'data/weapons/*',
 		'project.godot',
-		'tests/run_tests.gd', 'tests/run_tests.ps1', 'tests/check.ps1', 'tests/impact.psd1', 'tests/verify.ps1', 'tests/godot_path.ps1',
+		'tests/run_tests.gd', 'tests/run_tests.ps1', 'tests/check.ps1', 'tests/impact.psd1', 'tests/verify.ps1', 'tests/godot_path.ps1', 'tests/load_check.gd',
 		'tests/duel_bots.gd', 'tests/duel_stats.gd', 'tests/run_duel_stats.ps1'
 	)
 
