@@ -4,10 +4,10 @@
 #   powershell -ExecutionPolicy Bypass -File tests/check.ps1 -Turn <session> -Full    # everything (tests both layers + the default verify steps)
 #   powershell -ExecutionPolicy Bypass -File tests/check.ps1 -DryRun [-Base <rev> [-Head <rev>]] [-PathsFile <file>]   # selection + table checks only, no Godot
 #
-# 1. Reads the changed paths (git diff against the base commit + untracked files). The base is -Base, else the nearest of HEAD..HEAD~49 whose tree a former run marked trusted (D3), else everything.
+# 1. Reads the changed paths (git diff against the base commit + untracked files). The base is -Base, else the nearest of HEAD..HEAD~49 whose tree or cache key a former run marked trusted (D3, Q02h D1b), else everything.
 # 2. Maps each path with tests/impact.psd1 (Full / FullFast / Rules / Opponents / Ignore) and a reverse index of what the test files load by "res://" strings (D2b). A path no rule knows means everything.
 # 3. Checks the table (exit 2 on a violation): shards, test stems, UI fragments, opponents, STATS_IDS, built res:// paths.
-# 4. Runs only the units that have no OK record for this tree in C:\godot\.bravi-verify-cache (key: tree hash + Godot version + unit). One import per run (a second only when the first had errors).
+# 4. Runs only the units that have no OK record for this tree in C:\godot\.bravi-verify-cache (key: cache key k1-... = tree minus doc-only paths (Q02h D1) + Godot version + unit). One import per run (a second only when the first had errors).
 # 4b. After the import a load step (tests/load_check.gd) loads every .gd under scripts / scenes / tests; any load or analyzer error fails the run ("load:" line).
 # 5. Prints a summary of about 25 lines (full text: <LogDir>\summary.txt, step logs next to it).
 #
@@ -17,7 +17,7 @@
 #   -LogDir <dir> -Godot <path> -TablePath <file> (alternate impact table, for table-check tests)
 #   -Budget <sec> (default 0 = no limit; above 0 no new unit starts once that many seconds have passed since the run began (the wait for the turn is not counted), a running unit finishes; the first unit of a call always starts so every call makes progress)
 #   (Q02f D1) a diff of run_tests.gd / impact.psd1 / verify.ps1 that has the usual shape selects only what it names (why: tool-diff <n>, line "tool-diff: ..."); any other shape stays Full.
-#   (Q02f D3) with -Budget the effective budget is min(Budget, 570 - seconds from start to the turn) (env BRAVI_CHECK_FG_SEC replaces 570), so a foreground call ends before 600s.
+#   (Q02f D3) with -Budget the effective budget is min(Budget, 510 - seconds from start to the turn) (env BRAVI_CHECK_FG_SEC replaces 510), so a foreground call ends before 600s.
 #   (Q02f D3b) with -Budget the wait for the turn is capped so the call returns inside the foreground limit; the ticket is kept and the next call resumes the wait.
 #   -UiBatch <n> (default 40; with -Budget the missing UI shots run n at a time, one unit group each)
 #   -TestJobs <n> (default 0 = auto = $DefaultTestJobs; test shards A..D and stats run side by side up to n processes; a new one starts only while free memory minus what the running ones will still use stays above one more job plus 1536 MB; -TestJobs 1 = one after another)
@@ -334,22 +334,78 @@ function Get-TreeHash {
 function Get-TreeDir([string]$tree) { return (Join-Path (Join-Path $cacheRoot $tree) $godotKey) }
 function Test-Trusted([string]$tree) { return (Test-Path -LiteralPath (Join-Path (Join-Path $cacheRoot $tree) "trusted-$godotKey.txt")) }
 
+# Q02h D1: the cache folder is named by a key = the tree minus the paths the selection ignores AND CacheKeyDrop lists (docs only edits keep the key). Keep the judgment in step with the selection loop (D1c checks it).
+function Test-Glob([string]$p, $globs) { foreach ($g in @($globs)) { if ($p -like $g) { return $true } }; return $false }
+$keyJudge = @{}
+function Test-KeyDrop([string]$raw) {
+	$p = ($raw.Trim() -replace '\\', '/') -replace '\.(uid|import)$', ''
+	if (-not $T.ContainsKey('CacheKeyDrop') -or -not (Test-Glob $p $T.CacheKeyDrop)) { return $false }
+	if ($keyJudge.ContainsKey($p)) { return $keyJudge[$p] }
+	$drop = $false
+	$statsOpp = $false
+	if ($p -match '^data/opponents/(opponent_\d+)\.tres$') { if (@($T.StatsOpponents) -contains $Matches[1]) { $statsOpp = $true } }
+	if ($statsOpp -or (Test-Glob $p $T.Full) -or (Test-Glob $p $T.FullFast)) { $drop = $false }
+	elseif (@(Get-IdxTests $p).Count -gt 0) { $drop = $false }
+	elseif ($p -match '^tests/([a-z0-9_]+)\.gd$' -and ($testStems -contains $Matches[1])) { $drop = $false }
+	else {
+		$ruleHit = $false
+		foreach ($r in $T.Rules) { if (Test-Glob $p $r.Glob) { $ruleHit = $true; break } }
+		$art = ''
+		if ($p -match '^data/opponents/([a-z0-9]+)_art\.tres$') { $art = $Matches[1] }
+		elseif ($p -match '^assets/art/opponents/([a-z0-9]+)/') { $art = $Matches[1] }
+		$oppHit = $false
+		if ($p -match '^data/opponents/(opponent_\d+)\.tres$') { if ($T.Opponents.ContainsKey($Matches[1])) { $oppHit = $true } }
+		elseif ($art) { foreach ($o in $oppNames) { if ($T.Opponents[$o].Art -eq $art) { $oppHit = $true } } }
+		$drop = (-not $ruleHit) -and (-not $oppHit) -and (Test-Glob $p $T.Ignore)
+	}
+	$keyJudge[$p] = $drop
+	return $drop
+}
+$keyMemo = @{}; $keyDrops = @{}
+function Get-CacheKey([string]$rawTree) {
+	if (-not $rawTree) { return '' }
+	if ($keyMemo.ContainsKey($rawTree)) { return $keyMemo[$rawTree] }
+	$keep = New-Object System.Collections.Generic.List[string]
+	$n = 0
+	foreach ($l in @(Invoke-Git @('ls-tree', '-r', '--full-tree', $rawTree))) {
+		$tab = $l.IndexOf("`t")
+		if ($tab -ge 0 -and (Test-KeyDrop $l.Substring($tab + 1))) { $n++; continue }
+		$keep.Add($l)
+	}
+	$sha = [Security.Cryptography.SHA1]::Create()
+	$bytes = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($keep -join "`n")))
+	$k = 'k1-' + ((($bytes | ForEach-Object { $_.ToString('x2') }) -join ''))
+	$keyMemo[$rawTree] = $k; $keyDrops[$rawTree] = $n
+	return $k
+}
+# D1b: a trusted mark under the old tree folder, or (for the 10 newest commits looked at) under the key folder
+function Test-TrustedTree([string]$rawTree, [ref]$n) {
+	if (Test-Trusted $rawTree) { return $true }
+	if ($keyMemo.ContainsKey($rawTree) -or $n.Value -lt 10) {
+		if (-not $keyMemo.ContainsKey($rawTree)) { $n.Value++ }
+		return (Test-Trusted (Get-CacheKey $rawTree))
+	}
+	return $false
+}
+
 $tree = ''; $treeDirty = $false
 $usePaths = [bool]$PathsFile
 if ($usePaths -and -not $DryRun) { Write-Output 'CHECK: FAIL (-PathsFile is for -DryRun only) exit 2'; exit 2 }
-if (-not $usePaths) { $th = Get-TreeHash; $tree = $th.Tree; $treeDirty = $th.Dirty }
-$baseCommit = ''; $baseKind = 'none'; $baseTree = ''
+$key = ''
+if (-not $usePaths) { $th = Get-TreeHash; $tree = $th.Tree; $treeDirty = $th.Dirty; $key = Get-CacheKey $tree }
+$baseCommit = ''; $baseKind = 'none'; $baseTree = ''; $baseKey = ''
 if ($Base) {
 	$bc = @(Invoke-Git @('rev-parse', "$Base^{commit}"))
 	if ($bc.Count -eq 0) { Write-Output "CHECK: FAIL (-Base not found: $Base) exit 2"; exit 2 }
 	$baseCommit = $bc[0]; $baseKind = 'explicit'
 } elseif (-not $usePaths) {
+	$keyLooks = 0
 	foreach ($row in (Invoke-Git @('log', '-50', '--format=%H %T'))) {
 		$parts = $row -split ' '
-		if (Test-Trusted $parts[1]) { $baseCommit = $parts[0]; $baseKind = 'trusted'; break }
+		if (Test-TrustedTree $parts[1] ([ref]$keyLooks)) { $baseCommit = $parts[0]; $baseKind = 'trusted'; break }
 	}
 }
-if ($baseCommit) { $baseTree = @(Invoke-Git @('rev-parse', "$baseCommit^{tree}"))[0] }
+if ($baseCommit) { $baseTree = @(Invoke-Git @('rev-parse', "$baseCommit^{tree}"))[0]; $baseKey = Get-CacheKey $baseTree }
 if ($Head -and -not $baseCommit) { Write-Output 'CHECK: FAIL (-Head needs -Base) exit 2'; exit 2 }
 
 $changed = @()
@@ -417,7 +473,7 @@ function Get-ToolNarrowOne([string]$p) {
 		finally { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } }
 		if (-not $B) { return $null }
 		if ((@($B.Keys | Sort-Object) -join '|') -ne (@($T.Keys | Sort-Object) -join '|')) { return $null }
-		foreach ($k in @('Full', 'FullFast', 'Ignore', 'StatsOpponents', 'OpponentShared', 'StatsFiles')) {
+		foreach ($k in @('Full', 'FullFast', 'Ignore', 'CacheKeyDrop', 'StatsOpponents', 'OpponentShared', 'StatsFiles')) {
 			if ((@($B[$k]) -join '|') -ne (@($T[$k]) -join '|')) { return $null }
 		}
 		# chunks: a stem that left the table or moved is not narrowable; a new or moved-in stem runs its fast test
@@ -469,7 +525,7 @@ $unknownPaths = New-Object System.Collections.Generic.List[string]
 $idxGroups = @{}
 $idxOrder = New-Object System.Collections.Generic.List[string]
 function Add-Why([string]$tag) { if ($whyCount.ContainsKey($tag)) { $whyCount[$tag]++ } else { $whyCount[$tag] = 1 } }
-function Test-Glob([string]$p, $globs) { foreach ($g in @($globs)) { if ($p -like $g) { return $true } }; return $false }
+$selIgnored = New-Object System.Collections.Generic.HashSet[string]
 function Add-Step($s, [string]$name) {
 	switch ($name) {
 		'ui' { $s.UiAll = $true }
@@ -549,8 +605,14 @@ foreach ($p in $changed) {
 		Add-Why $primary
 		continue
 	}
-	if (Test-Glob $p $T.Ignore) { Add-Why 'ignore'; continue }
+	if (Test-Glob $p $T.Ignore) { Add-Why 'ignore'; [void]$selIgnored.Add($p); continue }
 	$sel.Full = $true; $unknownPaths.Add($p); Add-Why 'unknown'
+}
+# Q02h D1c: the cache key drops only what this loop ignores
+if (-not $usePaths) {
+	foreach ($p in $changed) {
+		if ((Test-KeyDrop $p) -and -not $selIgnored.Contains($p)) { Write-Output "CHECK: FAIL (key/select mismatch: $p) exit 2"; exit 2 }
+	}
 }
 # manual additions
 foreach ($tn in (Split-List $Tests)) {
@@ -655,11 +717,11 @@ $cached = @{}
 foreach ($u in $units) {
 	$skip = $NoCache -or $bypass.ContainsKey($u.Kind) -or ($u.Kind -eq 'step' -and $bypass.ContainsKey("step:$($u.Step)"))
 	$rec = $null
-	if (-not $skip -and $tree) { $rec = Read-Record $tree $u.Id }
+	if (-not $skip -and $tree) { $rec = Read-Record $key $u.Id }
 	if ($rec -and $rec.Ok) { $cached[$u.Id] = $rec }
 }
 $prevRec = @{}
-if ($NoCache -and $tree) { foreach ($u in $units) { $r = Read-Record $tree $u.Id; if ($r) { $prevRec[$u.Id] = $r } } }
+if ($NoCache -and $tree) { foreach ($u in $units) { $r = Read-Record $key $u.Id; if ($r) { $prevRec[$u.Id] = $r } } }
 $missing = @($units | Where-Object { -not $cached.ContainsKey($_.Id) })
 
 # ---------------------------------------------------------------- summary head
@@ -680,13 +742,15 @@ function Format-Select {
 }
 $treeText = 'paths-file'
 if ($tree) { $treeText = $tree.Substring(0, 7); if ($treeDirty) { $treeText += ' (dirty)' } else { $treeText += ' (clean)' } }
+$keyText = ''
+if ($key) { $keyText = " key $($key.Substring(0, 10)) (drop $($keyDrops[$tree]))" }
 $baseText = 'none'
 if ($baseCommit) { $baseText = $baseCommit.Substring(0, 7) + " ($baseKind)" }
 if ($sel.Full -and -not $Full -and $unknownPaths.Count -eq 0 -and $fullPaths.Count -eq 0 -and $fullWhy) { $baseText = "none -> FULL" }
 $dry = ''; if ($DryRun) { $dry = ' [dry run]' }
 if ($LogDir -eq '') { $LogDir = Join-Path $env:TEMP ('bravi-check\' + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$PID") }
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
-Out-Line "check: tree $treeText base $baseText changed $($changed.Count) paths$dry"
+Out-Line "check: tree $treeText$keyText base $baseText changed $($changed.Count) paths$dry"
 $whyText = @($whyCount.GetEnumerator() | Sort-Object { -$_.Value }, Name | Select-Object -First 6 | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ', '
 if (-not $whyText) { $whyText = '-' }
 if ($Full) { $whyText = "-Full, $whyText" }
@@ -718,7 +782,7 @@ if ($units.Count -eq 0) {
 function Save-Summary {
 	Set-Content -LiteralPath (Join-Path $LogDir 'summary.txt') -Encoding UTF8 -Value @($summary)
 	if ($tree -and -not $DryRun) {
-		$dir = Get-TreeDir $tree
+		$dir = Get-TreeDir $key
 		New-Item -ItemType Directory -Force -Path $dir | Out-Null
 		Set-Content -LiteralPath (Join-Path $dir 'last-summary.txt') -Encoding UTF8 -Value @($summary)
 	}
@@ -788,7 +852,11 @@ function Test-BudgetStop([string[]]$ids) {
 
 function Get-RefRecord([string]$id) {
 	if ($prevRec.ContainsKey($id)) { return @{ Rec = $prevRec[$id]; Kind = 'prev' } }
-	if ($baseTree -and $baseTree -ne $tree) { $r = Read-Record $baseTree $id; if ($r) { return @{ Rec = $r; Kind = 'base' } } }
+	if ($baseKey -and $baseKey -ne $key) {
+		$r = Read-Record $baseKey $id
+		if (-not $r -and $baseTree -ne $tree) { $r = Read-Record $baseTree $id }
+		if ($r) { return @{ Rec = $r; Kind = 'base' } }
+	}
 	return $null
 }
 function Get-CompareText($ids) {
@@ -829,7 +897,7 @@ if (-not $needGodot) {
 	if (-not $env:BRAVI_SAVE_PATH) { $env:BRAVI_SAVE_PATH = 'user://bravi_playtest_save.json' }
 	if (-not $env:BRAVI_SETTINGS_PATH) { $env:BRAVI_SETTINGS_PATH = 'user://bravi_playtest_settings.json' }
 	$turnTaken = $false
-	$fgLimit = 570
+	$fgLimit = 510
 	if ($env:BRAVI_CHECK_FG_SEC -match '^\d+$') { $fgLimit = [int]$env:BRAVI_CHECK_FG_SEC }
 	try {
 		if ($Turn) {
@@ -1020,7 +1088,7 @@ if (-not $needGodot) {
 				$id = "test.$($fr.Stem).$layer"
 				$lines = @("FILE,$($fr.Stem),$($fr.N)") + $mine
 				$share = [int]($secs / [math]::Max(1, $fileRows.Count))
-				Write-Record $tree $id $unitOk $share $lines
+				Write-Record $key $id $unitOk $share $lines
 				$script:newRec[$id] = @{ Ok = $unitOk; Secs = $share; Lines = $lines }
 				foreach ($f in $fails) { if ($script:failLines.Count -lt 30) { $script:failLines.Add($f) } }
 				$outcome.Pass += @($mine | Where-Object { $_ -like 'PASS *' }).Count
@@ -1140,7 +1208,7 @@ if (-not $needGodot) {
 			$lines = @(($r.Text -replace '\s*\[\d+s\]$', ''))
 			$lines += @(Get-StepLines $dir $step | Where-Object { $_ -match $keep })
 			$lines += @(Get-PngLines $batchName $step)
-			Write-Record $tree $id $r.Ok $r.Secs $lines
+			Write-Record $key $id $r.Ok $r.Secs $lines
 			$script:newRec[$id] = @{ Ok = $r.Ok; Secs = $r.Secs; Lines = $lines }
 			if (-not $r.Ok) {
 				$script:anyFail = $true
@@ -1161,7 +1229,7 @@ if (-not $needGodot) {
 					$pngs = @{}; foreach ($pl in (Get-PngLines $grp.Name 'ui')) { $pngs[(($pl -split ',')[1] -replace '\.png$', '')] = $pl }
 					foreach ($sn in @($byShot.Keys)) {
 						$lines = @($byShot[$sn]); if ($pngs.ContainsKey($sn)) { $lines += $pngs[$sn] }
-						Write-Record $tree "ui.$sn.$mode" $true $r.Secs $lines
+						Write-Record $key "ui.$sn.$mode" $true $r.Secs $lines
 						$script:newRec["ui.$sn.$mode"] = @{ Ok = $true; Secs = $r.Secs; Lines = $lines }
 					}
 					foreach ($sn in $uiMiss) { if (-not $byShot.ContainsKey($sn)) { $script:anyFail = $true; $script:failLines.Add("ui: no lines for shot $sn") } }
@@ -1319,7 +1387,7 @@ if (-not $needGodot) {
 			$bl = New-Object System.Collections.Generic.List[string]
 			foreach ($k in @($b.Res.Keys | Sort-Object)) { $bl.Add("${k}: " + ($b.Res[$k].Text)) ; foreach ($x in @(Get-StepLines $b.Dir $k | Where-Object { $_ -match $botKeep })) { $bl.Add("${k}|$x") } }
 			Set-Content -LiteralPath (Join-Path $LogDir 'bots.txt') -Encoding UTF8 -Value @($bl)
-			Write-Record $tree 'bots.all' $okAllBots 0 @($bl)
+			Write-Record $key 'bots.all' $okAllBots 0 @($bl)
 			$newRec['bots.all'] = @{ Ok = $okAllBots; Secs = 0; Lines = @($bl) }
 			if (-not $okAllBots) { $anyFail = $true; foreach ($x in @($b.Out | Where-Object { $_ -match 'FAIL' } | Select-Object -First 8)) { $failLines.Add("bots: $x") } }
 		}
@@ -1428,12 +1496,12 @@ foreach ($u in @($units | Where-Object { $_.Kind -eq 'bot' -and -not $_.Expanded
 if ($compareLines.Count -gt 0) { Set-Content -LiteralPath (Join-Path $LogDir 'compare.txt') -Encoding UTF8 -Value @($compareLines) }
 if ($failLines.Count -eq 0) { Out-Line 'fail: -' }
 else { Out-Line 'fail:'; foreach ($l in @($failLines | Select-Object -First 10)) { Out-Line "  $l" } }
-$cdir = '-'; if ($tree) { $cdir = Get-TreeDir $tree }
+$cdir = '-'; if ($tree) { $cdir = Get-TreeDir $key }
 if ($needGodot) { Out-Line ("cache: $cdir (ran $ranCount, reused $reused) | godot runs $godotRuns") } else { Out-Line $hitLine }
 
 # trusted mark: everything passed on a tree selected from a diff against a base that is trusted (or on a -Full run)
-if (-not $anyFail -and $budgetSkipped.Count -eq 0 -and $tree -and -not $usePaths -and -not $Head -and ($sel.Full -or ($baseCommit -and (Test-Trusted $baseTree)))) {
-	$td = Join-Path $cacheRoot $tree
+if (-not $anyFail -and $budgetSkipped.Count -eq 0 -and $tree -and -not $usePaths -and -not $Head -and ($sel.Full -or ($baseCommit -and ((Test-Trusted $baseKey) -or (Test-Trusted $baseTree))))) {
+	$td = Join-Path $cacheRoot $key
 	New-Item -ItemType Directory -Force -Path $td | Out-Null
 	Set-Content -LiteralPath (Join-Path $td "trusted-$godotKey.txt") -Encoding UTF8 -Value @("trusted $(Get-Date -Format s) base $baseCommit")
 }

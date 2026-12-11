@@ -12,6 +12,9 @@
 		'tests/hand_shots.*', 'tests/run_hand_shots.ps1', 'tests/run_frame_probe.ps1', 'tests/long_frame_probe.*','tests/run_stage_shots.ps1', 'tests/run_event_digest.ps1'
 	)
 
+	# Q02h D1: paths that are left out of the cache key when selection would also ignore them (check.ps1 Test-KeyDrop); a doc-only change keeps the key and the records.
+	CacheKeyDrop = @('*.md', '*.txt', 'tests/wait_turn.ps1', 'tests/turn_queue_check.ps1')
+
 	Full = @(
 		'scripts/duel/duel_core.gd', 'scripts/duel/duel_record.gd', 'scripts/duel/duel_rules.gd', 'scripts/duel/duel_types.gd', 'scripts/duel/duel_summary.gd',
 		'scripts/duel/weapon_data.gd', 'scripts/duel/part_effect_data.gd', 'scripts/duel/pose_data.gd', 'scripts/duel/stage_data.gd',
