@@ -20,6 +20,7 @@
 #   (Q02f D3) with -Budget the effective budget is min(Budget, 570 - seconds from start to the turn) (env BRAVI_CHECK_FG_SEC replaces 570), so a foreground call ends before 600s.
 #   -UiBatch <n> (default 40; with -Budget the missing UI shots run n at a time, one unit group each)
 #   -TestJobs <n> (default 0 = auto = $DefaultTestJobs; test shards A..D and stats run side by side up to n processes; a new one starts only while free memory minus what the running ones will still use stays above one more job plus 1536 MB; -TestJobs 1 = one after another)
+#   -UiJobs <n> (Q02f D2; default 0 = auto = $DefaultUiJobs; with -Budget and no -Shots the UI shot groups run side by side up to n processes, overlapping the other steps, under the same free-memory gate; -UiJobs 1 = one after another)
 #   check.ps1 -Turn <name> -Full -Budget 120   # run again until CHECK is not PARTIAL (records are kept per unit in the cache)
 # Exit: 0 pass, 1 fail, 2 table / argument error, 3 no turn, 4 partial (budget stopped, nothing failed; no trusted mark).
 param(
@@ -42,7 +43,8 @@ param(
 	[string]$TablePath = '',
 	[int]$Budget = 0,
 	[int]$UiBatch = 40,
-	[int]$TestJobs = 0
+	[int]$TestJobs = 0,
+	[int]$UiJobs = 0
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -732,7 +734,14 @@ $effBudget = $Budget
 $DefaultTestJobs = 4
 $TestJobMB = 500
 if ($env:BRAVI_CHECK_TEST_MEM_MB -match '^\d+$') { $TestJobMB = [int]$env:BRAVI_CHECK_TEST_MEM_MB }
+# Q02f task 0 (2026-12-11): one UI shot Godot peaks at 683 MB (689 MB with descendants), 6.3 GB free, 6 cores: 800 MB each, 3 side by side plus the foreground step
+$DefaultUiJobs = 3
+$UiJobMB = 800
+if ($env:BRAVI_CHECK_UI_MEM_MB -match '^\d+$') { $UiJobMB = [int]$env:BRAVI_CHECK_UI_MEM_MB }
 $tjItems = New-Object System.Collections.Generic.List[object]
+$uiItems = New-Object System.Collections.Generic.List[object]
+$uiQueue = New-Object System.Collections.Generic.List[object]
+$uiParallel = $false; $uiCap = 1; $uiWall = 0; $uiMaxRun = 0; $uiWaits = 0; $uiWaitCounted = $false; $uiT0 = $null
 $turnWaitSec = 0
 $tjRan = $false; $tjWall = 0; $tjJobs = 1; $tjMaxRun = 0; $tjWaits = 0; $tjMinFree = 0
 function Test-BudgetStop([string[]]$ids) {
@@ -869,8 +878,8 @@ if (-not $needGodot) {
 			$script:tjItems.Add($item)
 			return $item
 		}
-		# Godot*-named descendants (any depth) of the running jobs: sum over jobs of what each still has to grow to $TestJobMB
-		function Get-JobReserveMB($running) {
+		# Godot*-named descendants (any depth) of the running jobs: sum over jobs of what each still has to grow to $jobMB
+		function Get-JobReserveMB($running, [double]$jobMB) {
 			if (@($running).Count -eq 0) { return 0 }
 			$procs = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, WorkingSetSize -ErrorAction SilentlyContinue)
 			$kids = @{}
@@ -890,7 +899,7 @@ if (-not $needGodot) {
 						}
 					}
 				}
-				$reserve += [math]::Max(0.0, $TestJobMB - $mb)
+				$reserve += [math]::Max(0.0, $jobMB - $mb)
 			}
 			return $reserve
 		}
@@ -963,7 +972,7 @@ if (-not $needGodot) {
 					if ($nRun -lt $tjCap) {
 						$running = @($tjItems | Where-Object { -not $_.Proc.HasExited })
 						$free = Get-FreeMB; if ($free -lt $tjMinFree) { $tjMinFree = $free }
-						if (($free - (Get-JobReserveMB $running)) -ge ($TestJobMB + 1536)) { break }
+						if (($free - (Get-JobReserveMB $running $TestJobMB)) -ge ($TestJobMB + 1536)) { break }
 						if (-not $counted) { $counted = $true; $tjWaits++ }
 					}
 					$tw = Get-Date
@@ -1040,7 +1049,88 @@ if (-not $needGodot) {
 				if ($script:failLines.Count -eq 0 -or -not ($script:failLines[$script:failLines.Count - 1] -like "${step}:*")) { $script:failLines.Add("${step}: $($r.Text)") }
 			}
 		}
-		$botKeep = '^(stat|score|modscore|parts|hold|disarm|meet|cover|feint|routes|habit|withdraw|dist|bandact|walkratio|reach|overlap|counter),'
+		# ui records of one group (shared by the one-after-another path and the side-by-side path, so the cache records are identical)
+			function Save-UiGroup($grp, $b) {
+				$uiMiss = @($grp.Ui)
+				$r = $b.Res['ui']
+				if ($r -and $r.Ok) {
+					$log = Get-StepLines $b.Dir 'ui'
+					$byShot = @{}
+					foreach ($l in $log) {
+						if ($l -match '^[a-z]+,([a-z0-9-]+),') { $sn = $Matches[1]; if ($uiNames -contains $sn) { if (-not $byShot.ContainsKey($sn)) { $byShot[$sn] = New-Object System.Collections.Generic.List[string] }; $byShot[$sn].Add($l) } }
+					}
+					$pngs = @{}; foreach ($pl in (Get-PngLines $grp.Name 'ui')) { $pngs[(($pl -split ',')[1] -replace '\.png$', '')] = $pl }
+					foreach ($sn in @($byShot.Keys)) {
+						$lines = @($byShot[$sn]); if ($pngs.ContainsKey($sn)) { $lines += $pngs[$sn] }
+						Write-Record $tree "ui.$sn.$mode" $true $r.Secs $lines
+						$script:newRec["ui.$sn.$mode"] = @{ Ok = $true; Secs = $r.Secs; Lines = $lines }
+					}
+					foreach ($sn in $uiMiss) { if (-not $byShot.ContainsKey($sn)) { $script:anyFail = $true; $script:failLines.Add("ui: no lines for shot $sn") } }
+				} else {
+					$script:anyFail = $true
+					foreach ($fl in @(Get-StepLines $b.Dir 'ui' | Where-Object { $_ -match 'FAIL|ERROR|Parse Error|leaked' -and $_ -notmatch '^RESULT:' } | Select-Object -First 8)) { $script:failLines.Add("ui: $fl") }
+					if ($r) { $script:failLines.Add("ui: $($r.Text)") }
+				}
+			}
+			# Q02f D2: UI shot groups as background verify.ps1 processes (same raw-file and env handling as Start-TestJob)
+			function Update-UiJobs {
+				$n = 0
+				foreach ($it in $script:uiItems) {
+					if ($it.Proc.HasExited) { if ($it.Secs -lt 0) { $it.Secs = [int]((Get-Date) - $it.T0).TotalSeconds } } else { $n++ }
+				}
+				if ($n -gt $script:uiMaxRun) { $script:uiMaxRun = $n }
+				return $n
+			}
+			function Start-UiJob($grp) {
+				$name = [string]$grp.Name
+				$dir = Join-Path $LogDir $name
+				New-Item -ItemType Directory -Force -Path $dir | Out-Null
+				$q = [string][char]34
+				$a = "-NoProfile -ExecutionPolicy Bypass -File $q$(Join-Path $PSScriptRoot 'verify.ps1')$q -SkipImport -Godot $q$Godot$q -LogDir $q$dir$q -Only ui -UiFilter $q$((@($grp.Ui)) -join ',')$q -GodotLogFile $q$(Join-Path $dir "godot-$name.log")$q"
+				$outF = Join-Path $dir 'verify-out.raw'; $errF = Join-Path $dir 'verify-err.raw'
+				$oldSave = $env:BRAVI_SAVE_PATH; $oldSet = $env:BRAVI_SETTINGS_PATH
+				$env:BRAVI_SAVE_PATH = "user://bravi_check_${name}_save.json"
+				$env:BRAVI_SETTINGS_PATH = "user://bravi_check_${name}_settings.json"
+				try {
+					$p = Start-Process -FilePath powershell -ArgumentList $a -NoNewWindow -PassThru -RedirectStandardOutput $outF -RedirectStandardError $errF
+					$null = $p.Handle
+				} finally {
+					if ($null -eq $oldSave) { Remove-Item Env:BRAVI_SAVE_PATH -ErrorAction SilentlyContinue } else { $env:BRAVI_SAVE_PATH = $oldSave }
+					if ($null -eq $oldSet) { Remove-Item Env:BRAVI_SETTINGS_PATH -ErrorAction SilentlyContinue } else { $env:BRAVI_SETTINGS_PATH = $oldSet }
+				}
+				if ($null -eq $script:uiT0) { $script:uiT0 = Get-Date }
+				$script:uiItems.Add(@{ Name = $name; Dir = $dir; Proc = $p; OutF = $outF; ErrF = $errF; T0 = (Get-Date); Secs = -1 })
+			}
+			# start queued UI groups while a slot and memory allow; $force (the final wait loop with nothing running) skips the memory gate so the loop always ends
+			function Start-PendingUi([bool]$force) {
+				while ($script:uiQueue.Count -gt 0) {
+					$nRun = Update-UiJobs
+					if ($nRun -ge $uiCap) { return }
+					if (-not ($force -and $nRun -eq 0)) {
+						$running = @($uiItems | Where-Object { -not $_.Proc.HasExited })
+						$free = Get-FreeMB; if ($free -lt $tjMinFree) { $script:tjMinFree = $free }
+						if (($free - (Get-JobReserveMB $running $UiJobMB)) -lt ($UiJobMB + 1536)) {
+							if (-not $script:uiWaitCounted) { $script:uiWaitCounted = $true; $script:uiWaits++ }
+							return
+						}
+					}
+					$g = $script:uiQueue[0]; $script:uiQueue.RemoveAt(0); $script:uiWaitCounted = $false
+					if (Test-BudgetStop @($g.Ui | ForEach-Object { "ui.$_.$mode" })) { continue }
+					Start-UiJob $g
+				}
+			}
+			function Read-VerifyJob($it) {
+				$out = @(Get-Content -Encoding UTF8 -LiteralPath $it.OutF -ErrorAction SilentlyContinue | ForEach-Object { $_.TrimStart([char]65279) })
+				$errLines = @(Get-Content -Encoding UTF8 -LiteralPath $it.ErrF -ErrorAction SilentlyContinue | Where-Object { $_ -ne '' })
+				if ($errLines.Count -gt 0) { $out += $errLines }
+				$out | Set-Content -Encoding UTF8 -Path (Join-Path $it.Dir 'verify-out.log')
+				$res = @{}
+				foreach ($l in $out) {
+					if ($l -match '^(\S+): (OK.*|FAIL.*) \[(\d+)s\]\s*$') { $res[$Matches[1]] = @{ Text = $Matches[2]; Secs = [int]$Matches[3]; Ok = ($Matches[2] -like 'OK*') }; $script:godotRuns++ }
+				}
+				return @{ Dir = $it.Dir; Res = $res; Out = $out }
+			}
+			$botKeep = '^(stat|score|modscore|parts|hold|disarm|meet|cover|feint|routes|habit|withdraw|dist|bandact|walkratio|reach|overlap|counter),'
 		# main batch
 		$simpleMissing = @($missing | Where-Object { $_.Kind -eq 'step' } | ForEach-Object { $_.Step })
 		$uiMiss = @($missing | Where-Object { $_.Kind -eq 'ui' } | ForEach-Object { $_.Shot })
@@ -1062,8 +1152,17 @@ if (-not $needGodot) {
 				$groups.Add(@{ Name = "main-ui$([int]($ui0 / $uiStep))"; Simple = @(); Ui = @($uiMiss[$ui0..$uiHi]); Opp = $false; Pat = $false; Bots = @() })
 			}
 		}
+		# Q02f D2: with a budget, headless, more than one UI slot and two or more UI groups, the UI groups run in the background beside the other steps
+		$uiCap = $UiJobs; if ($uiCap -le 0) { $uiCap = $DefaultUiJobs }
+		$uiGroupN = @($groups | Where-Object { @($_.Ui).Count -gt 0 }).Count
+		$uiParallel = ($Budget -gt 0) -and (-not $Shots) -and ($uiCap -gt 1) -and ($uiGroupN -ge 2)
+		if ($uiParallel) {
+			foreach ($g in $groups) { if (@($g.Ui).Count -gt 0) { $uiQueue.Add($g) } }
+			Start-PendingUi $false
+		}
 		foreach ($grp in $groups) {
 		$simpleMissing = @($grp.Simple); $uiMiss = @($grp.Ui); $oppAllMiss = [bool]$grp.Opp; $patAllMiss = [bool]$grp.Pat; $botMiss = @($grp.Bots)
+		if ($uiParallel) { if ($uiMiss.Count -gt 0) { continue }; Start-PendingUi $false }
 		$gIds = @($simpleMissing | ForEach-Object { "step.$_" }) + @($uiMiss | ForEach-Object { "ui.$_.$mode" }) + @($botMiss | ForEach-Object { "bot.$_" })
 		if ($oppAllMiss) { $gIds += "opponent.all.$mode" }
 		if ($patAllMiss) { $gIds += "pattern.all.$mode" }
@@ -1082,33 +1181,14 @@ if (-not $needGodot) {
 			if ($oppAllMiss) { Save-StepUnit "opponent.all.$mode" $b.Res['opponent'] $b.Dir 'opponent' $grp.Name '^(overlap),' }
 			if ($patAllMiss) { Save-StepUnit "pattern.all.$mode" $b.Res['pattern'] $b.Dir 'pattern' $grp.Name '^(overlap),' }
 			foreach ($bn in $botMiss) { Save-StepUnit "bot.$bn" $b.Res[$bn] $b.Dir $bn $grp.Name $botKeep }
-			if ($uiMiss.Count -gt 0) {
-				$r = $b.Res['ui']
-				if ($r -and $r.Ok) {
-					$log = Get-StepLines $b.Dir 'ui'
-					$byShot = @{}
-					foreach ($l in $log) {
-						if ($l -match '^[a-z]+,([a-z0-9-]+),') { $sn = $Matches[1]; if ($uiNames -contains $sn) { if (-not $byShot.ContainsKey($sn)) { $byShot[$sn] = New-Object System.Collections.Generic.List[string] }; $byShot[$sn].Add($l) } }
-					}
-					$pngs = @{}; foreach ($pl in (Get-PngLines $grp.Name 'ui')) { $pngs[(($pl -split ',')[1] -replace '\.png$', '')] = $pl }
-					foreach ($sn in @($byShot.Keys)) {
-						$lines = @($byShot[$sn]); if ($pngs.ContainsKey($sn)) { $lines += $pngs[$sn] }
-						Write-Record $tree "ui.$sn.$mode" $true $r.Secs $lines
-						$newRec["ui.$sn.$mode"] = @{ Ok = $true; Secs = $r.Secs; Lines = $lines }
-					}
-					foreach ($sn in $uiMiss) { if (-not $byShot.ContainsKey($sn)) { $anyFail = $true; $failLines.Add("ui: no lines for shot $sn") } }
-				} else {
-					$anyFail = $true
-					foreach ($fl in @(Get-StepLines $b.Dir 'ui' | Where-Object { $_ -match 'FAIL|ERROR|Parse Error|leaked' -and $_ -notmatch '^RESULT:' } | Select-Object -First 8)) { $failLines.Add("ui: $fl") }
-					if ($r) { $failLines.Add("ui: $($r.Text)") }
-				}
-			}
+			if ($uiMiss.Count -gt 0) { Save-UiGroup $grp $b }
 		}
 		}
 		# per-opponent batches
 		$oppMissing = @($missing | Where-Object { $_.Kind -eq 'opp' -and $_.Opp -ne 'all' } | ForEach-Object { $_.Opp })
 		$patMissing = @($missing | Where-Object { $_.Kind -eq 'pat' -and $_.Opp -ne 'all' } | ForEach-Object { $_.Opp })
 		foreach ($o in @(($oppMissing + $patMissing) | Select-Object -Unique | Sort-Object)) {
+			if ($uiParallel) { Start-PendingUi $false }
 			$oIds = @(); if ($oppMissing -contains $o) { $oIds += "opponent.$o.$mode" }; if ($patMissing -contains $o) { $oIds += "pattern.$o.$mode" }
 			if (Test-BudgetStop $oIds) { continue }
 			$only2 = @(); $op = ''; $po = ''
@@ -1119,6 +1199,7 @@ if (-not $needGodot) {
 			if ($oppMissing -contains $o) { Save-StepUnit "opponent.$o.$mode" $b.Res['opponent'] $b.Dir 'opponent' "opp-$o" '^(overlap),' }
 			if ($patMissing -contains $o) { Save-StepUnit "pattern.$o.$mode" $b.Res['pattern'] $b.Dir 'pattern' "opp-$o" '^(overlap),' }
 		}
+		if ($uiParallel) { Start-PendingUi $false }
 		# the whole bot set
 		if (@($missing | Where-Object { $_.Id -eq 'bots.all' }).Count -gt 0 -and -not (Test-BudgetStop @('bots.all'))) {
 			$b = Invoke-VerifyBatch 'bots' @() '' '' '' $true
@@ -1131,8 +1212,27 @@ if (-not $needGodot) {
 			$newRec['bots.all'] = @{ Ok = $okAllBots; Secs = 0; Lines = @($bl) }
 			if (-not $okAllBots) { $anyFail = $true; foreach ($x in @($b.Out | Where-Object { $_ -match 'FAIL' } | Select-Object -First 8)) { $failLines.Add("bots: $x") } }
 		}
+		# Q02f D2 loops 3 and 4: wait for the queued UI groups (nothing running = start one whatever the memory), then record them in group order
+		if ($uiParallel) {
+			while ($true) {
+				Start-PendingUi $true
+				$nUi = Update-UiJobs
+				if ($uiQueue.Count -eq 0 -and $nUi -eq 0) { break }
+				Start-Sleep -Milliseconds 200
+			}
+			if ($null -ne $uiT0) { $uiWall = [int]((Get-Date) - $uiT0).TotalSeconds }
+			foreach ($grp in $groups) {
+				if (@($grp.Ui).Count -eq 0) { continue }
+				$uit = @($uiItems | Where-Object { $_.Name -eq $grp.Name })
+				if ($uit.Count -eq 0) { continue }
+				$b = Read-VerifyJob $uit[0]
+				$ranCount += 1
+				Save-UiGroup $grp $b
+			}
+		}
 	} finally {
 		foreach ($it in $tjItems) { if ($it.Proc -and -not $it.Proc.HasExited) { & taskkill /T /F /PID $it.Proc.Id | Out-Null } }
+		foreach ($it in $uiItems) { if ($it.Proc -and -not $it.Proc.HasExited) { & taskkill /T /F /PID $it.Proc.Id | Out-Null } }
 		if ($turnTaken) { & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -Release | Out-Null }
 	}
 }
@@ -1162,6 +1262,7 @@ foreach ($layer in @('fast', 'stats')) {
 	}
 }
 if ($tjRan) { Out-Line ("tests wall: ${tjWall}s, jobs $tjJobs, max running $tjMaxRun, waits $tjWaits, min free $([int]$tjMinFree)MB") }
+if ($uiItems.Count -gt 0) { Out-Line ("ui wall: ${uiWall}s, jobs $uiCap, max running $uiMaxRun, waits $uiWaits") }
 foreach ($u in @($units | Where-Object { $_.Kind -eq 'step' })) {
 	$r = Get-Rec $u.Id
 	if (Test-Pending $u.Id) { Out-Line "$($u.Step): left (budget)"; continue }
