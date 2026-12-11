@@ -123,10 +123,12 @@ public static class BraviFaceTouch {
       double cw = fc[2] - fc[0] + 1, ch = fc[3] - fc[1] + 1, gw = fg[2] - fg[0] + 1, gh = fg[3] - fg[1] + 1;
       double sxr = cw / gw, syr = ch / gh, scale = (sxr + syr) / 2; double asp = Math.Abs((cw / ch) - (gw / gh)) / (gw / gh);
       double ccx = (fc[0] + fc[2] + 1) / 2, ccy = (fc[1] + fc[3] + 1) / 2, gcx = (fg[0] + fg[2] + 1) / 2, gcy = (fg[1] + fg[3] + 1) / 2;
-      bool warn = Math.Abs(scale - 1) > 0.15 || asp > 0.08;
+      double scaleRel = scale / ((double)W / GW);
+      bool warn = Math.Abs(scaleRel - 1) > 0.15 || asp > 0.08;
       info.AppendLine("face_cur=" + fc[0] + "," + fc[1] + "," + fc[2] + "," + fc[3]);
       info.AppendLine("face_gen=" + fg[0] + "," + fg[1] + "," + fg[2] + "," + fg[3]);
       info.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "scale={0:F4} scale_x={1:F4} scale_y={2:F4} aspect_diff={3:F4}", scale, sxr, syr, asp));
+      info.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "scale_rel={0:F4}", scaleRel));
       info.AppendLine(warn ? "ALIGN=WARN" : "ALIGN=OK");
       var sc = new Bitmap(W, H, PixelFormat.Format32bppArgb); sc.SetResolution(96, 96);
       using (var g = Graphics.FromImage(sc)) { g.Clear(Color.Transparent); g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.Half; g.SmoothingMode = SmoothingMode.None;
