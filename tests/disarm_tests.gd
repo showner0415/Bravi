@@ -13,6 +13,8 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
 const SISTER_PATH := "res://data/commissions/variants/sister_sword.tres"
 const COMMISSION_DIR := "res://data/commissions"
+const SelectScript := preload("res://scripts/commission/commission_select.gd")
+const BODY_FONT := "res://assets/fonts/NanumSquareRoundEB.ttf"
 const DELTA := 1.0 / 60.0
 const HAND := DT.Part.SWORD_HAND
 const SR := DT.StrikeResult
@@ -34,6 +36,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T337", "name": "무장 해제 의뢰 데이터: 이네스의 아버지 칼, 일정 밖, 손이 있는 상대에만 · 기회인 받아넘김이 있음", "fn": t337_data},
 		{"id": "T338", "name": "무장 해제의 화면 · 소리: 귀띔 · 손이 풀렸다 · 칼이 날아감 · 되돌림 · 소리 열쇠 · 멈칫 180 · 무너짐 귀띔 · 귀띔의 자리", "fn": t338_screen},
 		{"id": "T528", "name": "무장 해제 짧은 틈 감점 칸이 0이면 글자까지 같음: describe · evaluate · explain · attack_note 다섯 기록(R08g 결정 5074)", "fn": t528_zero_same},
+		{"id": "T529", "name": "짧은 틈 감점의 셈: 하나에 10 · 한도 25 · 못 끝낸 판 안 깎음 · 바닥 1 · 안 세는 틈 · 딱 0.5 · 판 중 글 · 결과 줄 · 주문 글 높이 · 스침 감점과 안 겹침(R08g)", "fn": t529_short_penalty},
+		{"id": "T531", "name": "짧은 틈의 판 중 글, 실제 결투 씬: 찌르기 받아넘김 뒤 손을 누르면 받아넘김 자리에 '짧은 틈 — -10', 칸 0이면 안 뜸(R08g 결정 5078)", "fn": t531_short_note_scene},
 	]
 
 
@@ -832,3 +836,137 @@ func _t528_row(errs: Array[String], tag: String, cond: DisarmCondition, events: 
 		if events[i]["type"] == DuelRecord.ATTACK:
 			got_notes.append(cond.attack_note(_record(events.slice(0, i + 1))))
 	_expect(errs, str(got_notes) == str(want_notes), "[%s attack_note] 실제 %s / 기대 %s" % [tag, str(got_notes), str(want_notes)])
+
+
+# ================================================================ T529 · T531 (R08g C2)
+
+func _c529(needed := 3) -> DisarmCondition:
+	var c := _cond(needed)
+	c.short_penalty = 10
+	c.partial_scores = PackedInt32Array([0, 20, 40])
+	return c
+
+
+## 짧은 틈(여유 0.30)에 손 스침 n번.
+func _t529_shorts(n: int, t0: float) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append_array(_gap(t0 + 3.0 * i, 1.00, AR.GRAZE))
+	return out
+
+
+## 기회(여유 0.70)에 손 스침 n번.
+func _t529_opens(n: int, t0: float) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append_array(_gap(t0 + 3.0 * i, 1.40, AR.GRAZE))
+	return out
+
+
+func _t529_score(errs: Array[String], tag: String, cond: DisarmCondition, events: Array, reason: DT.EndReason, want: int) -> void:
+	var got := cond.evaluate(_record(events, reason))
+	_expect(errs, got == want, "[%s] 점수 실제 %d / 기대 %d" % [tag, got, want])
+
+
+func t529_short_penalty() -> String:
+	var errs: Array[String] = []
+	var done := DT.EndReason.CONDITION
+	# ① 끝낸 판: 하나 90 · 둘 80 · 셋 75(한도) · 넷 75.
+	var want_by_count := [100, 90, 80, 75, 75]
+	for n in 5:
+		_t529_score(errs, "① 짧은 틈 %d" % n, _c529(), _t529_shorts(n, 1.0) + _t529_opens(3, 20.0), done, int(want_by_count[n]))
+	# ② 못 끝낸 판은 부분 점수 그대로(기회 하나 → 20).
+	_t529_score(errs, "② 못 끝냄", _c529(), _t529_shorts(2, 1.0) + _t529_opens(1, 20.0), DT.EndReason.TIME_UP, 20)
+	# ③ 출혈과 함께: 하나 + 셋 → 35, 둘 + 셋 → 1(바닥), 셋 → 0 그대로.
+	var hit := _ev_attack(0.5, AR.HIT, DT.Part.TORSO)
+	var tail: Array = _t529_shorts(3, 2.0) + _t529_opens(3, 20.0)
+	_t529_score(errs, "③ 출혈 1", _c529(), [hit] + tail, done, 35)
+	_t529_score(errs, "③ 출혈 2", _c529(), [hit, _ev_attack(0.6, AR.HIT, DT.Part.TORSO)] + tail, done, 1)
+	_t529_score(errs, "③ 출혈 3", _c529(), [hit, _ev_attack(0.6, AR.HIT, DT.Part.TORSO), _ev_attack(0.7, AR.HIT, DT.Part.TORSO)] + tail, done, 0)
+	# ④ 안 세는 틈: 늦음 · 헛침(누름만) · 다른 곳 · 밀치기로 취소된 짧은 틈.
+	var uncounted: Array = _gap(1.0, 1.40, AR.BLOCKED) + _gap(4.0, 1.40) + _gap(7.0, 1.00, AR.GRAZE, DT.Part.TORSO)
+	uncounted += [_ev_strike(10.0, SR.PARRIED, 1.00), _ev_press(10.1), {"type": DuelRecord.SHOVE, "t": 10.2, "cancelled_attack": true}]
+	var cond4 := _c529()
+	_t529_score(errs, "④ 안 세는 틈", cond4, uncounted + _t529_opens(3, 20.0), done, 100)
+	_expect(errs, cond4._short_presses(cond4.chances(_record(uncounted))) == 0, "[④] 안 세는 틈을 짧은 틈으로 셈 — %s" % str(_outcomes(cond4, _record(uncounted))))
+	# ⑤ 여유 딱 0.5는 기회다.
+	var edge := _record(_gap(1.0, 1.2, AR.GRAZE) + _gap(4.0, 1.2, AR.GRAZE) + _gap(7.0, 1.2, AR.GRAZE), done)
+	_expect(errs, str(_outcomes(_c529(), edge)) == str([&"disarm", &"disarm", &"disarm"]), "[⑤] 여유 0.5 갈래 %s" % str(_outcomes(_c529(), edge)))
+	_t529_score(errs, "⑤ 딱 0.5", _c529(), edge.events, done, 100)
+	# ⑥ attack_note: -10 · -10 · -5 · 짧은 틈 · 손이 풀렸다 둘 · 끝.
+	var e6: Array = _t529_shorts(4, 1.0) + _t529_opens(3, 20.0)
+	var got_notes: Array = []
+	for i in e6.size():
+		if e6[i]["type"] == DuelRecord.ATTACK:
+			got_notes.append(_c529().attack_note(_record(e6.slice(0, i + 1))))
+	var want_notes := ["짧은 틈 — -10", "짧은 틈 — -10", "짧은 틈 — -5", "짧은 틈", NOTE, NOTE, ""]
+	_expect(errs, str(got_notes) == str(want_notes), "[⑥ attack_note] 실제 %s / 기대 %s" % [str(got_notes), str(want_notes)])
+	var zero := _cond(3)
+	var zero_notes: Array = []
+	for i in e6.size():
+		if e6[i]["type"] == DuelRecord.ATTACK:
+			zero_notes.append(zero.attack_note(_record(e6.slice(0, i + 1))))
+	_expect(errs, str(zero_notes) == str(["", "", "", "", NOTE, NOTE, ""]), "[⑥ 칸 0] attack_note 실제 %s" % str(zero_notes))
+	# ⑦ explain: 줄과 (한도), 못 끝낸 판에는 줄이 없다.
+	var two := _c529().explain(_record(_t529_shorts(2, 1.0) + _t529_opens(3, 20.0), done))
+	_expect(errs, two.size() >= 2 and two[1] == "짧은 틈에 손 2번 — -20", "[⑦ 둘] 실제 %s" % str(two))
+	var four := _c529().explain(_record(_t529_shorts(4, 1.0) + _t529_opens(3, 30.0), done))
+	_expect(errs, four.size() >= 2 and four[1] == "짧은 틈에 손 4번 — -25(한도)", "[⑦ 넷] 실제 %s" % str(four))
+	for line in _c529().explain(_record(_t529_shorts(2, 1.0) + _t529_opens(1, 20.0), DT.EndReason.TIME_UP)):
+		_expect(errs, not line.begins_with("짧은 틈에 손"), "[⑦ 못 끝냄] 감점 줄이 섬 '%s'" % line)
+	# ⑧ describe: 칸 0은 지금 글, 칸 10은 구절이 붙고 HUD 칸(310px · 16pt · 74)과 연습 카드 줄 수 안에 든다.
+	_expect(errs, _cond(3).describe() == T528_DESCRIBE, "[⑧ 칸 0] describe 실제 '%s'" % _cond(3).describe())
+	var body := load(BODY_FONT) as Font
+	for needed in range(1, 7):
+		var text := _c529(needed).describe()
+		_expect(errs, text.contains("-10"), "[⑧ %d] 구절이 없다 '%s'" % [needed, text])
+		var height := body.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
+		var lines := SelectScript.text_lines(text, 16, 310.0)
+		_expect(errs, height <= 74.0, "[⑧ %d] HUD 조건 글 높이 %.0f (74 안이어야 함) '%s'" % [needed, height, text])
+		_expect(errs, lines <= SelectScript.COND_LINES, "[⑧ %d] 조건 글 %d줄 (한도 %d)" % [needed, lines, SelectScript.COND_LINES])
+	# ⑨ graze_penalty와 함께: 짧은 틈의 스침은 스침 감점에서 빠지고, 다른 곳의 스침만 센다(100 − 10 − 10).
+	var both := _c529()
+	both.graze_penalty = 10
+	var e9: Array = _gap(1.0, 1.00, AR.GRAZE) + _gap(4.0, 1.00, AR.GRAZE, DT.Part.TORSO) + _t529_opens(3, 20.0)
+	_t529_score(errs, "⑨ 둘 다", both, e9, done, 80)
+	var lines9 := both.explain(_record(e9, done))
+	_expect(errs, str(lines9).contains("무장 해제 밖의 스침 1회 — -10") and str(lines9).contains("짧은 틈에 손 1번 — -10"), "[⑨ explain] 실제 %s" % str(lines9))
+	return _result(errs)
+
+
+func _t531_run(penalty: int) -> Dictionary:
+	var thrust := _scene_opp(&"thrust")
+	var cond := _cond(2)
+	cond.short_penalty = penalty
+	var duel := _spawn(_scene_commission(thrust, cond), thrust)
+	var core: DuelCore = duel.get("core")
+	var view: OpponentView = duel.get("_opponent_view")
+	var bot := Bot.new(core, _scene_cfg(_guard_parry, thrust.sword_side, 0.0, true))
+	var out := {"found": false, "last": &"", "text": ""}
+	for i in 4000:
+		duel.call("advance", DELTA)
+		if not core.record.of_type(DuelRecord.ATTACK).is_empty():
+			var all := cond.chances(core.record)
+			out["found"] = true
+			out["last"] = all[all.size() - 1]["outcome"] if not all.is_empty() else &""
+			out["text"] = String(view.get("_deflect_text"))
+			break
+		if core.ended:
+			break
+		bot.update()
+	return out
+
+
+func t531_short_note_scene() -> String:
+	var errs: Array[String] = []
+	var on := _t531_run(10)
+	_expect(errs, on["found"], "[① 칸 10] 내 첫 공격이 판정되지 않았다")
+	if on["found"]:
+		_expect(errs, on["last"] == DisarmCondition.OUT_SHORT, "[① 칸 10] 마지막 기회의 갈래 '%s' (기대 short) — 거짓 통과를 막는 앞 단언" % str(on["last"]))
+		_expect(errs, on["text"] == "짧은 틈 — -10", "[① 칸 10] 받아넘김 자리 글 '%s' (기대 '짧은 틈 — -10')" % on["text"])
+	var off := _t531_run(0)
+	_expect(errs, off["found"], "[② 칸 0] 내 첫 공격이 판정되지 않았다")
+	if off["found"]:
+		_expect(errs, off["last"] == DisarmCondition.OUT_SHORT, "[② 칸 0] 마지막 기회의 갈래 '%s' (기대 short)" % str(off["last"]))
+		_expect(errs, off["text"] != "짧은 틈 — -10", "[② 칸 0] 칸이 0인데 글 '%s'가 뜸" % off["text"])
+	return _result(errs)
