@@ -1,5 +1,5 @@
 extends RefCounted
-## T422 · T423 · T424 · T425: 인물 노트(계획 093, 결정 2192~2194)의 이름 · 노트의 꼴 · 판의 셈(INFO) · 플래그 고아. T426: 되풀이 사본 묶음(계획 094, 결정 2242).
+## T422 · T423 · T424 · T425: 인물 노트(계획 093, 결정 2192~2194)의 이름 · 노트의 꼴 · 판의 셈(INFO, 증인 줄도 센다 — 088 2646) · 플래그 고아. T426: 되풀이 사본 묶음(계획 094, 결정 2242).
 ## 판정은 순수 함수(입력 → 문제 목록)이고, 테스트마다 실제 데이터에 문제 0과 글 안의 나쁜 표본이 잡힘을 함께 단언한다. 로드한 자원은 고치지 않는다.
 
 const Tables := preload("res://tests/story_tables.gd")
@@ -133,6 +133,19 @@ func _news_texts(sched: DaySchedule) -> Array:
 	for item in sched.news:
 		if item != null:
 			out.append(item.text)
+	return out
+
+
+## 장의 증인 줄(088 결정 2646). 판 셈이 소식과 같은 글 목록으로 센다.
+func _cameo_texts(sched: DaySchedule) -> Array:
+	var out: Array = []
+	for item in sched.chapters:
+		var chapter := item as StoryChapter
+		if chapter == null:
+			continue
+		for line in chapter.cameos:
+			if line != null:
+				out.append(line.text)
 	return out
 
 
@@ -565,7 +578,7 @@ func t424_counts() -> String:
 	if sched != null:
 		var parsed := _real_notes()
 		var sections: Dictionary = parsed["sections"]
-		var counts := count_games(_commission_entries(), _tale_entries(sched), _news_texts(sched), Tables.CHARACTERS)
+		var counts := count_games(_commission_entries(), _tale_entries(sched), _news_texts(sched) + _cameo_texts(sched), Tables.CHARACTERS)
 		var stages := {}
 		var note_paths := {}
 		for person_id: String in sections:

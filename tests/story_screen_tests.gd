@@ -8,6 +8,7 @@ const Line := preload("res://scripts/story/story_line.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Old14 := preload("res://tests/old14.gd")
 const Closing := preload("res://scripts/economy/closing.gd")
+const Tables := preload("res://tests/story_tables.gd")
 
 ## 장 문턱 표(story_tests의 TEST_THRESHOLDS와 같은 값 — 서로 읽지 않는다).
 const SCREEN_THRESHOLDS := {
@@ -45,6 +46,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T243", "name": "글의 한도(StoryText.text_problems): 실제 일정 · 시험용 장이 통과, 칸마다 한 글자 넘기면 잡힘, 문단 · 281자 사연 · 갈래와 두 문단, 끼운 사연의 줄 수", "fn": t243_text_limits},
 		{"id": "T411", "name": "도시 소식 데이터(실제 일정): news_problems가 빔 · 파일과 목록이 같은 집합(고아 0) · 기본 다시 청함 날수가 규칙 자원과 같음", "fn": t411_news_data},
 		{"id": "T412", "name": "도시 소식의 표시(시험용 장): 첫날 + wait 그날만 · 장 none · 열림 끝 다시 청함의 날 없음 · needs_end 다섯 · requires excluded · 같은 날 처음 · 마지막 장 뒤 없음 · 빈 목록 같음 · 폐점 씬의 칸 · 데이터 어김 일곱", "fn": t412_news_rules},
+		{"id": "T523", "name": "증인 줄 데이터(실제 일정, 088): cameo_problems가 빔 · 줄마다 이름 든 인물 · 2장 4줄 이상 · 5장 4줄 이상(declined 없음) · 1 · 3 · 4장 0줄", "fn": t523_cameo_data},
+		{"id": "T524", "name": "증인 줄의 표시(시험용 장, 088): 빈 cameos는 카드 같음 · 표시 있으면 끝 글 뒤에 줄 · ends 가름 · 처음 둘 · 앞 장 칸에만 · 끝난 날 아니면 없음 · 데이터 어김 여덟 · null 장", "fn": t524_cameo_rules},
 	]
 
 
@@ -825,4 +828,159 @@ func t412_news_rules() -> String:
 	for entry: Array in cases:
 		var found := Text.news_problems(entry[1], (entry[2] as DaySchedule).chapters, (entry[2] as DaySchedule).tales, flags_known)
 		_expect(errs, _has_problem(found, str(entry[3])), "[⑩] %s를 못 잡았다 %s" % [str(entry[0]), str(found)])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T523 · T524
+
+func _cam_letter(code: int) -> bool:
+	return (code >= 0xAC00 and code <= 0xD7A3) or (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
+
+
+## character_tests.has_word_head와 같은 셈: 이름 앞이 글자가 아니다.
+func _cam_names(text: String, person_name: String) -> bool:
+	var at := text.find(person_name, 0)
+	while at >= 0:
+		if at == 0 or not _cam_letter(text.unicode_at(at - 1)):
+			return true
+		at = text.find(person_name, at + 1)
+	return false
+
+
+func _cam_line(flag: String, text: String, ends := []) -> StoryCameo:
+	var line := StoryCameo.new()
+	line.flag = flag
+	line.text = text
+	line.ends = PackedStringArray(ends)
+	return line
+
+
+func _cam_chapter(id: String, lines: Array) -> StoryChapter:
+	var chapter := StoryChapter.new()
+	chapter.id = StringName(id)
+	chapter.title = "제목"
+	chapter.open_text = "열림 글 %s" % id
+	chapter.end_text_kept = "끝 글 %s 지킴" % id
+	chapter.end_text_failed = "끝 글 %s 못 지킴" % id
+	chapter.end_text_declined = "끝 글 %s 돌려보냄" % id
+	chapter.retry_text = "다시 청함 %s %%d" % id
+	for line in lines:
+		chapter.cameos.append(line as StoryCameo)
+	return chapter
+
+
+func t523_cameo_data() -> String:
+	var errs: Array[String] = []
+	var sched := load(Session.SCHEDULE_PATH) as DaySchedule
+	_expect(errs, sched != null, "[읽기] 일정을 못 읽었다")
+	if sched == null:
+		return " / ".join(errs)
+	var problems := Text.cameo_problems(sched.chapters, _data_flags(sched))
+	_expect(errs, problems.is_empty(), "[①] cameo_problems %s" % str(problems))
+	var per_chapter: Array[String] = []
+	for entry in sched.chapters:
+		var chapter := entry as StoryChapter
+		per_chapter.append(str(chapter.cameos.size()))
+		for line in chapter.cameos:
+			var named := false
+			for person_name: String in Tables.CHARACTERS:
+				if _cam_names(line.text, person_name):
+					named = true
+			_expect(errs, named, "[②] %s의 증인 줄에 이름 든 인물이 없다: %s" % [String(chapter.id), line.text])
+		match String(chapter.id):
+			"hearing":
+				_expect(errs, chapter.cameos.size() >= 4, "[③] hearing 증인 %d줄(기대 4 이상)" % chapter.cameos.size())
+			"edict":
+				_expect(errs, chapter.cameos.size() >= 4, "[③] edict 증인 %d줄(기대 4 이상)" % chapter.cameos.size())
+				for line in chapter.cameos:
+					_expect(errs, not line.ends.is_empty() and not line.ends.has("declined"), "[③] edict의 %s 줄 ends %s" % [line.flag, str(line.ends)])
+			_:
+				_expect(errs, chapter.cameos.is_empty(), "[④] %s는 088 범위 밖인데 증인 %d줄" % [String(chapter.id), chapter.cameos.size()])
+	print("  INFO T523 증인 줄 — 장마다 %s" % "/".join(per_chapter))
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func t524_cameo_rules() -> String:
+	var errs: Array[String] = []
+	var gap := Text.PARAGRAPH_GAP
+	var kept_only := _cam_line("f.k", "줄 하나", ["kept"])
+	var any_end := _cam_line("f.k", "줄 둘")
+	var chapter_a := _cam_chapter("ca", [kept_only, any_end, _cam_line("f.z", "줄 셋")])
+	var ended_flags := _flags([_done("ca", 5, "kept", 7), "f.k"])
+	var summary_kept := {"story_ended": {"chapter": "ca", "end": "kept"}}
+
+	# ① 빈 cameos(와 서지 않는 줄)의 카드는 그대로, body == end_text
+	var bare_chapter := _cam_chapter("ca", [])
+	var bare_card := Text.closing_card(ended_flags, [bare_chapter], 8, 24, summary_kept)
+	_expect(errs, str(bare_card.get("body", "")) == Text.end_text(bare_chapter, "kept") and bare_card.has("body"), "[①] 빈 cameos의 body가 end_text와 다르다")
+	var unmatched := Text.closing_card(_flags([_done("ca", 5, "kept", 7)]), [chapter_a], 8, 24, summary_kept)
+	var bare_plain := Text.closing_card(_flags([_done("ca", 5, "kept", 7)]), [bare_chapter], 8, 24, summary_kept)
+	_expect(errs, str(unmatched) == str(bare_plain), "[①] 맞는 줄이 없는 카드가 줄을 지운 사본과 다르다")
+	_expect(errs, str(Text.closing_card(ended_flags, [bare_chapter], 8, 24, summary_kept)) == str(bare_card), "[①] 같은 입력의 카드가 다르다")
+
+	# ② 표시가 있으면 끝 글 + 줄바꿈 + 글(ends가 kept인 줄 먼저), 없으면 end_text 그대로
+	var shown := Text.closing_card(ended_flags, [chapter_a], 8, 24, summary_kept)
+	var base_text := Text.end_text(chapter_a, "kept")
+	_expect(errs, str(shown.get("body", "")) == base_text + gap + "줄 하나" + gap + "줄 둘", "[②] 표시가 있는 body %s" % str(shown.get("body", "")))
+	_expect(errs, str(unmatched.get("body", "")) == base_text, "[②] 표시가 없는데 body가 end_text와 다르다")
+	_expect(errs, Text.end_text_with_cameos(chapter_a, "nope", ended_flags) == "", "[②] 모르는 끝의 글이 비지 않았다")
+
+	# ③ ends: kept 줄은 kept에만, 빈 ends는 끝 셋 모두
+	for end in ["kept", "failed", "declined"]:
+		var found := Text.cameos_for(chapter_a, end, ended_flags)
+		var texts: Array[String] = []
+		for line in found:
+			texts.append(line.text)
+		var want: Array[String] = ["줄 둘"]
+		if end == "kept":
+			want = ["줄 하나", "줄 둘"]
+		_expect(errs, texts == want, "[③] %s의 줄 %s" % [end, str(texts)])
+
+	# ④ 맞는 줄이 셋이면 목록 차례의 처음 둘
+	var triple := _cam_chapter("ca", [_cam_line("f.k", "가"), _cam_line("f.k", "나"), _cam_line("f.k", "다")])
+	var picked := Text.cameos_for(triple, "kept", ended_flags)
+	_expect(errs, picked.size() == Text.CAMEO_LIMIT and picked[0].text == "가" and picked[1].text == "나", "[④] 처음 둘이 아니다 %d" % picked.size())
+
+	# ⑤ 장 A가 끝나고 장 B가 같은 폐점에 열리면 증인 줄은 prior에만
+	var chapter_b := _cam_chapter("cb", [])
+	var both_flags := _flags([_done("ca", 5, "kept", 7), Line.open_flag("cb", 7, "base"), "f.k"])
+	var both := Text.closing_card(both_flags, [chapter_a, chapter_b], 8, 24, {"story_ended": {"chapter": "ca", "end": "kept"}, "story_opened": "cb"})
+	_expect(errs, str(both.get("prior", "")).contains("줄 하나"), "[⑤] prior에 증인 줄이 없다")
+	_expect(errs, str(both.get("body", "")) == chapter_b.open_text, "[⑤] body가 열림 글이 아니다")
+	_expect(errs, not str(both.get("body", "")).contains("줄 하나"), "[⑤] 열림 글에 증인 줄이 섰다")
+
+	# ⑥ 끝난 날이 아닌 폐점에는 증인 글이 카드 어디에도 없다
+	var open_flags := _flags([Line.open_flag("ca", 5, "base"), "f.k"])
+	var quiet: Array = [
+		["열림", Text.closing_card(open_flags, [chapter_a], 6, 24, {"story_opened": "ca"})],
+		["다시 청함", Text.closing_card(open_flags, [chapter_a], 9, 24, {"story_retry_day": 12})],
+		["기다림", Text.closing_card(open_flags, [chapter_a], 7, 24, {})],
+		["마지막 장 뒤", Text.closing_card(ended_flags, [chapter_a], 20, 24, {})],
+	]
+	for entry: Array in quiet:
+		_expect(errs, not str(entry[1]).contains("줄 하나") and not str(entry[1]).contains("줄 둘"), "[⑥] %s의 카드에 증인 글이 있다" % str(entry[0]))
+
+	# ⑦ cameo_problems가 어김을 하나씩 잡는다
+	var known := _flags(["f.k"])
+	var first := _cam_chapter("c1", [])
+	var bad_cases := [
+		["61자", _cam_chapter("c2", [_cam_line("f.k", "가".repeat(Text.CAMEO_MAX + 1))]), "글이"],
+		["두 문단", _cam_chapter("c2", [_cam_line("f.k", "가\n나")]), "문단"],
+		["빈 flag", _cam_chapter("c2", [_cam_line("", "가")]), "flag가 비었다"],
+		["모르는 flag", _cam_chapter("c2", [_cam_line("no.such", "가")]), "데이터가 남기지 않고"],
+		["같은 장의 끝 표시", _cam_chapter("c2", [_cam_line("story.end.c2.kept", "가")]), "앞 장의 끝 표시도 아니다"],
+		["뒤 장의 끝 표시", _cam_chapter("c2", [_cam_line("story.end.c3.kept", "가")]), "앞 장의 끝 표시도 아니다"],
+		["모르는 끝", _cam_chapter("c2", [_cam_line("f.k", "가", ["bogus"])]), "ends의 'bogus'"],
+		["ends 안의 겹침", _cam_chapter("c2", [_cam_line("f.k", "가", ["kept", "kept"])]), "겹친다"],
+		["같은 flag 두 줄의 겹침", _cam_chapter("c2", [_cam_line("f.k", "가", ["kept"]), _cam_line("f.k", "나")]), "끝이 겹친다"],
+	]
+	for entry: Array in bad_cases:
+		var found := Text.cameo_problems([first, entry[1]], known)
+		_expect(errs, _has_problem(found, str(entry[2])), "[⑦] %s를 못 잡았다 %s" % [str(entry[0]), str(found)])
+	var good := _cam_chapter("c2", [_cam_line("story.end.c1.kept", "가"), _cam_line("f.k", "나", ["kept"]), _cam_line("f.k", "다", ["failed"])])
+	_expect(errs, Text.cameo_problems([first, good], known).is_empty(), "[⑦] 바른 줄이 걸렸다 %s" % str(Text.cameo_problems([first, good], known)))
+
+	# ⑧ chapter가 null이면 빈 목록
+	_expect(errs, Text.cameos_for(null, "kept", ended_flags).is_empty(), "[⑧] null 장의 줄이 비지 않았다")
+	_expect(errs, Text.end_text_with_cameos(null, "kept", ended_flags) == "", "[⑧] null 장의 글이 비지 않았다")
 	return "OK" if errs.is_empty() else " / ".join(errs)

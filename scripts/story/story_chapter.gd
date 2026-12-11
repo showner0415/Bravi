@@ -43,5 +43,7 @@ extends Resource
 @export_multiline var end_text_declined := ""
 ## 다시 청함이 정해진 폐점의 글. %d는 다시 오는 날로 채운다.
 @export_multiline var retry_text := ""
+## 장이 끝난 폐점 카드의 장 끝 글 아래에 서는 증인 줄(결정 2643). 비면 카드가 지금과 같다.
+@export var cameos: Array[StoryCameo] = []
 ## 막(1부터). 목록에서 줄지 않고 한 번에 하나씩 오른다 — 결정 2183.
 @export var act := 1

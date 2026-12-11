@@ -338,6 +338,15 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 			# 077 2121: 게임과 같은 길(closing_card)로 소식을 읽는다. walk_line · digest_line은 이 칸을 읽지 않는다(골든).
 			var news_card := StoryText.closing_card(day.flags, schedule.chapters, n, day.reputation, day.closing_summary(), schedule.tales, schedule.news)
 			row["news"] = str(news_card.get("news", ""))
+			# 088 2648: 장이 끝난 날의 증인 줄 표시. walk_line · digest_line은 이 칸을 읽지 않는다(골든).
+			var ended_raw: Variant = day.closing_summary().get("story_ended", {})
+			if ended_raw is Dictionary and not (ended_raw as Dictionary).is_empty():
+				var ended_info: Dictionary = ended_raw
+				var ended_chapter := StoryLine.find(schedule.chapters, StringName(str(ended_info.get("chapter", ""))))
+				var cameo_flags := PackedStringArray()
+				for cam in StoryText.cameos_for(ended_chapter, str(ended_info.get("end", "")), day.flags):
+					cameo_flags.append(cam.flag)
+				row["cameo"] = {"chapter": str(ended_info.get("chapter", "")), "end": str(ended_info.get("end", "")), "flags": cameo_flags}
 		rows.append(row)
 	return rows
 
@@ -975,6 +984,21 @@ static func news_lines(hand: String, rows: Array[Dictionary], news: Array) -> Pa
 				break
 		out.append("walknews,%s,%d,%s" % [hand, int(row["day"]), found])
 	return out
+
+
+## walkcameo,<손>,<날>,<장 id>,<끝>,<증인 줄 표시 |또는 ->: 장이 끝난 날마다(plan 088 2648).
+static func cameo_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for row in rows:
+		if not row.has("cameo"):
+			continue
+		var info: Dictionary = row["cameo"]
+		var flags_text := "-"
+		if not (info["flags"] as PackedStringArray).is_empty():
+			flags_text = "|".join(info["flags"] as PackedStringArray)
+		out.append("walkcameo,%s,%d,%s,%s,%s" % [hand, int(row["day"]), str(info["chapter"]), str(info["end"]), flags_text])
+	return out
+
 
 ## walkchain,<손>,<연계>,<첫 판의 날>,<매듭의 날>: 일정의 연계마다(id 차례). 0은 없음.
 static func chain_lines(hand: String, rows: Array[Dictionary], tales: Array) -> PackedStringArray:

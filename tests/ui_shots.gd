@@ -175,6 +175,8 @@ func _ready() -> void:
 		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
+		# 계획 088 C1b: 장 끝 글 뒤에 증인 줄 둘이 붙은 폐점(결정 2646~2647) — 앞 장 열을 건드리지 않게 목록 끝에 둔다.
+		["closing-ch2-cameo", _closing_ch2_cameo], ["closing-ch5-cameo", _closing_ch5_cameo],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -2336,6 +2338,38 @@ func _closing_ch5_failed() -> String:
 func _closing_ch5_declined() -> String:
 	var day := _ch5_key_day(CH5_FIRST_DAY, "letgo", 0, -1, ["%s%s.%d.2" % [TaleLine.LATER_PREFIX, String(CH5_KEY_ID), CH5_FIRST_DAY]])
 	return "폐점: 5장이 돌려보냄(셋째)으로 끝난 날 (끝 %s)" % _ch5_closing_end(day, true)
+
+
+## 장 끝 폐점 카드가 끝 글 + 증인 글 둘을 StoryBody에 다 갖고 StoryPrior에는 안 갖는지 본다(찍은 뒤의 day로).
+func _check_cameo_card(day: DayState, shot: String, chapter_id: String, flags_wanted: Array, end: String, keys: Array) -> void:
+	var chapter := StoryLine.find(day.schedule.chapters, StringName(chapter_id))
+	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales, day.schedule.news)
+	var body := str(card.get("body", ""))
+	var prior := str(card.get("prior", ""))
+	for line in chapter.cameos:
+		if not flags_wanted.has(line.flag) or (not line.ends.is_empty() and not line.ends.has(end)):
+			continue
+		if not body.contains(line.text):
+			push_error("ui_shots: %s의 StoryBody에 증인 글 '%s'이 없다" % [shot, line.text])
+		if prior.contains(line.text):
+			push_error("ui_shots: %s의 StoryPrior에 증인 글 '%s'이 있다" % [shot, line.text])
+	for key in keys:
+		if not card.has(key):
+			push_error("ui_shots: %s의 카드에 %s 칸이 없다" % [shot, key])
+
+
+func _closing_ch2_cameo() -> String:
+	var day := _ch2_key_day(["sided_hatter", "dunned_master"])
+	var end := _ch2_closing_end(day, _ch2_hat_record(true), false)
+	_check_cameo_card(day, "closing-ch2-cameo", CH2_ID, ["sided_hatter", "dunned_master"], "kept", ["head", "mood", "progress"])
+	return "폐점: 2장이 해냄으로 끝난 날 + 증인 줄 둘(H3a · H6) (끝 %s)" % end
+
+
+func _closing_ch5_cameo() -> String:
+	var day := _ch5_key_day(CH5_FIRST_DAY, "letgo", 0, 100, ["veteran_kept", "town_gown_kept"])
+	var end := _ch5_closing_end(day, false)
+	_check_cameo_card(day, "closing-ch5-cameo", CH5_ID, ["veteran_kept", "town_gown_kept"], "kept", ["head"])  # 마지막 장이 끝난 카드에는 진행 칸이 없다
+	return "폐점: 5장이 해냄으로 끝난 날 + 증인 줄 둘(E1 · E2) (끝 %s)" % end
 
 
 func _title_ch5() -> String:

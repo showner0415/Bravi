@@ -35,6 +35,10 @@ const NEWS_ID_MAX := 24
 const NEWS_ENDS := ["", "done", "kept", "failed", "declined"]
 ## EconomyRules.tale_decline_wait_days의 값. 열쇠 이야기가 제 값을 안 두면 이 날수로 다시 온다(소식 검사가 피한다).
 const NEWS_DEFAULT_DECLINE_WAIT := 7
+## 장 끝 증인 줄(결정 2644).
+const CAMEO_MAX := 60
+const CAMEO_LIMIT := 2
+const CAMEO_ENDS := ["kept", "failed", "declined"]
 
 
 # ---------------------------------------------------------------- 짓기
@@ -100,6 +104,32 @@ static func end_text(chapter: StoryChapter, end: String) -> String:
 	return ""
 
 
+## 장 끝에 서는 증인 줄: 목록 차례로 표시가 있고 끝이 맞는 줄의 처음 CAMEO_LIMIT개.
+static func cameos_for(chapter: StoryChapter, end: String, flags: PackedStringArray) -> Array[StoryCameo]:
+	var out: Array[StoryCameo] = []
+	if chapter == null:
+		return out
+	for line in chapter.cameos:
+		if line == null or not flags.has(line.flag):
+			continue
+		if not line.ends.is_empty() and not line.ends.has(end):
+			continue
+		out.append(line)
+		if out.size() >= CAMEO_LIMIT:
+			break
+	return out
+
+
+## end_text 뒤에 증인 줄을 줄마다 붙인다. 장 끝 글이 비면 빈 글.
+static func end_text_with_cameos(chapter: StoryChapter, end: String, flags: PackedStringArray) -> String:
+	var text := end_text(chapter, end)
+	if text == "":
+		return ""
+	for line in cameos_for(chapter, end, flags):
+		text += PARAGRAPH_GAP + line.text
+	return text
+
+
 ## 폐점의 이야기 카드. 칸 여섯 {prior_head, prior, head, mood, body, progress} 가운데 선 것만 담는다. 카드가 없으면 빈 사전.
 ## summary는 closing_summary()다. story_opened · story_ended · story_retry_day 칸이 없어도 읽는다(장이 꺼진 하루).
 ## news가 맞는 날이면 칸 하나 "news"가 더해진다(결정 2117). news가 비면 카드는 한 글자도 다르지 않다.
@@ -123,7 +153,7 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 
 	if ended_chapter != null and current != null and ended_chapter != current:
 		card["prior_head"] = PRIOR_HEAD_FMT % [chapter_label(chapters, chapters.find(ended_chapter)), ended_chapter.title]
-		card["prior"] = end_text(ended_chapter, str(ended.get("end", "")))
+		card["prior"] = end_text_with_cameos(ended_chapter, str(ended.get("end", "")), flags)
 	card["head"] = CARD_HEAD if current == null else CARD_HEAD_FMT % [chapter_label(chapters, at), current.title]
 	if current != null and current.mood_text != "":
 		card["mood"] = current.mood_text
@@ -132,7 +162,7 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 	if opened_chapter != null:
 		body = opened_chapter.open_text
 	elif ended_chapter != null and ended_chapter == current:
-		body = end_text(ended_chapter, str(ended.get("end", "")))
+		body = end_text_with_cameos(ended_chapter, str(ended.get("end", "")), flags)
 	elif retry_day > 0 and current != null:
 		body = current.retry_text.replace("%d", str(retry_day))
 	elif current != null:
@@ -313,6 +343,71 @@ static func news_problems(news: Array, chapters: Array, tales: Array, all_flags:
 			if not _news_exclusive(x, y):
 				out.append("%s · %s: 같은 자리인데 배타적이지 않다" % [String(x.id), String(y.id)])
 	return out
+
+
+## 증인 줄 데이터가 2645의 ①~④ 안인지 본다. all_flags는 데이터가 남기는 표시 전부.
+static func cameo_problems(chapters: Array, all_flags: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for k in chapters.size():
+		var chapter := chapters[k] as StoryChapter
+		if chapter == null:
+			continue
+		var cid := String(chapter.id)
+		var earlier := PackedStringArray()
+		for j in k:
+			var before := chapters[j] as StoryChapter
+			if before != null:
+				earlier.append(String(before.id))
+		for i in chapter.cameos.size():
+			var line := chapter.cameos[i]
+			var tag := "%s 증인 %d번" % [cid, i]
+			if line == null:
+				out.append("%s이 비었다" % tag)
+				continue
+			# ①
+			if line.text.length() < 1 or line.text.length() > CAMEO_MAX:
+				out.append("%s: 글이 %d자다(1~%d)" % [tag, line.text.length(), CAMEO_MAX])
+			if _paragraph_count(line.text) > 1:
+				out.append("%s: 글의 문단이 둘 이상이다" % tag)
+			# ②
+			if line.flag == "":
+				out.append("%s: flag가 비었다" % tag)
+			elif not all_flags.has(line.flag) and not _cameo_end_flag_ok(line.flag, earlier):
+				out.append("%s: flag %s를 데이터가 남기지 않고 앞 장의 끝 표시도 아니다" % [tag, line.flag])
+			# ③
+			var seen := {}
+			for end in line.ends:
+				if not CAMEO_ENDS.has(end):
+					out.append("%s: ends의 '%s'를 모른다" % [tag, end])
+				if seen.has(end):
+					out.append("%s: ends의 '%s'가 겹친다" % [tag, end])
+				seen[end] = true
+		# ④
+		for a in chapter.cameos.size():
+			for b in range(a + 1, chapter.cameos.size()):
+				var x := chapter.cameos[a]
+				var y := chapter.cameos[b]
+				if x == null or y == null or x.flag != y.flag:
+					continue
+				if _cameo_ends_overlap(x.ends, y.ends):
+					out.append("%s: 증인 %d · %d번이 같은 flag의 끝이 겹친다" % [cid, a, b])
+	return out
+
+
+static func _cameo_end_flag_ok(flag: String, earlier: PackedStringArray) -> bool:
+	var parts := flag.split(".")
+	if parts.size() != 4 or parts[0] != "story" or parts[1] != "end":
+		return false
+	return earlier.has(parts[2]) and CAMEO_ENDS.has(parts[3])
+
+
+static func _cameo_ends_overlap(a: PackedStringArray, b: PackedStringArray) -> bool:
+	if a.is_empty() or b.is_empty():
+		return true
+	for end in a:
+		if b.has(end):
+			return true
+	return false
 
 
 static func _news_id_ok(id: String) -> bool:

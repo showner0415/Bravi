@@ -200,6 +200,8 @@ func _initialize() -> void:
 			print(Walk.queue_line(hand, rows))
 			for line in Walk.news_lines(hand, rows, built.news):
 				print(line)
+			for line in Walk.cameo_lines(hand, rows):
+				print(line)
 			for line in Walk.chain_lines(hand, rows, built.tales):
 				print(line)
 			for line in Walk.money_lines(hand, rows):

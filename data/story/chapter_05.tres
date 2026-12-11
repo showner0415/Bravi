@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="StoryChapter" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
 [ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
 
 [sub_resource type="Resource" id="Resource_letgo"]
 script = ExtResource("2_branch")
@@ -19,6 +20,42 @@ after_chapter = &""
 after_end = ""
 paragraph = "길드 안에도 이 판을 말리는 이가 많소. 끝을 보지 않는 칼이 정말 있는지 다들 지켜보오."
 
+[sub_resource type="Resource" id="Resource_cameo_e1"]
+script = ExtResource("3_cameo")
+flag = "veteran_kept"
+text = "광장 둘레의 줄은 퇴역병 브루노가 쳤다. 그는 끝까지 칼집에 손을 대지 않았다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_e2"]
+script = ExtResource("3_cameo")
+flag = "town_gown_kept"
+text = "도제 산드로와 장학생 페루초는 한 줄에 서서 어느 쪽에도 돈을 걸지 않았다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_e3"]
+script = ExtResource("3_cameo")
+flag = "dojo_kept"
+text = "아고스티노 사범이 새 문하생 로렌초를 맨 앞줄에 세워 두었다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_e4"]
+script = ExtResource("3_cameo")
+flag = "carnival_kept"
+text = "가면 공방 주인 피포가 가면 없이 와 분수 턱에 앉아 있었다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_e5"]
+script = ExtResource("3_cameo")
+flag = "sister_sword_kept"
+text = "바르톨로의 누이 이네스가 구경꾼 틈에서 두 손을 모으고 있었다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_e6"]
+script = ExtResource("3_cameo")
+flag = "knot.appeal"
+text = "양봉가 체칠리아가 공증인 탁자 곁에 꿀 한 단지를 두고 갔다."
+ends = PackedStringArray("kept", "failed")
+
 [resource]
 script = ExtResource("1_chapter")
 id = &"edict"
@@ -34,6 +71,7 @@ min_knots = 7
 requires_knots = Array[StringName]([&"appeal"])
 requires_flags = PackedStringArray()
 branches = Array[ExtResource("2_branch")]([SubResource("Resource_letgo"), SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_e1"), SubResource("Resource_cameo_e2"), SubResource("Resource_cameo_e3"), SubResource("Resource_cameo_e4"), SubResource("Resource_cameo_e5"), SubResource("Resource_cameo_e6")])
 retry_limit = 2
 retry_wait_days = 3
 retry_paragraphs = PackedStringArray("바스티아노가 도전장을 다시 냈소. 지난 판의 소문에 기세가 올랐더군. 공증인은 아직 자리를 지키오.", "마지막 도전장이라 하오. 이번에도 공증이 서지 않으면 조례는 그대로 가오.")

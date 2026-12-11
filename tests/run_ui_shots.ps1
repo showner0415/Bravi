@@ -17,6 +17,7 @@
 # Plan 084 C4 added one practice-screen shot: select-marzia (151 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 086 C4 added one practice-screen shot: select-ugo (152 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan U01 C2 added four shots: counter-pages-first, -mid, -longest, settings-reading (156 shots in all; the counter-pages-* are judged by counterfit like every counter-* shot, but as the paged bubble: 830 x 200..440, text bottom <= 70 + height - 16 - U01b 6020).
+# Plan 088 added two closing shots with cameo lines: closing-ch2-cameo, closing-ch5-cameo (158 shots in all).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -86,7 +87,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 156
+$count = 158
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -249,10 +250,10 @@ foreach ($r03d in $r03dShots) {
 # Plan 065a / 066: in the ten new story shots and the ten real chapter-1 shots (counter-ch1-*, closing-ch1-*, title-ch1) no worn-edge cut may touch a label or button (ProloguePanel and StoryPanel are big panels that can wear).
 $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story-key', 'counter-story-putoff', 'counter-story-side', 'title-story', 'closing-story-progress', 'closing-story-wait', 'closing-story-open', 'closing-story-end',
 	'counter-ch1-prologue', 'counter-ch1-resume', 'counter-ch1-key-long', 'counter-ch1-key-other', 'closing-ch1-progress', 'closing-ch1-open', 'closing-ch1-kept', 'closing-ch1-failed', 'closing-ch1-declined', 'title-ch1',
-	'counter-ch2-key', 'counter-ch2-side', 'closing-ch2-progress', 'closing-ch2-open', 'closing-ch2-kept', 'closing-ch2-failed', 'closing-ch2-declined', 'title-ch2',
+	'counter-ch2-key', 'counter-ch2-side', 'closing-ch2-progress', 'closing-ch2-open', 'closing-ch2-kept', 'closing-ch2-failed', 'closing-ch2-declined', 'title-ch2', 'closing-ch2-cameo',
 	'counter-ch3-key', 'counter-ch3-bent', 'counter-ch3-side', 'closing-ch3-progress', 'closing-ch3-open', 'closing-ch3-kept', 'closing-ch3-failed', 'closing-ch3-declined', 'title-ch3',
 	'counter-ch4-page', 'counter-ch4-base', 'counter-ch4-side', 'closing-ch4-progress', 'closing-ch4-open', 'closing-ch4-kept', 'closing-ch4-failed', 'closing-ch4-declined', 'title-ch4',
-	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5',
+	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5', 'closing-ch5-cameo',
 	'closing-story-knots', 'closing-story-news')
 $storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
@@ -327,13 +328,13 @@ if (-not $Resolution) {
 		'counter-ch1-prologue' = 'prologue'; 'counter-ch1-resume' = 'prologue'
 		'closing-ch1-progress' = 'closing'; 'closing-ch1-open' = 'closing'; 'closing-ch1-kept' = 'closing'; 'closing-ch1-failed' = 'closing'; 'closing-ch1-declined' = 'closing'
 		'title-ch1' = 'title'
-		'closing-ch2-progress' = 'closing'; 'closing-ch2-open' = 'closing'; 'closing-ch2-kept' = 'closing'; 'closing-ch2-failed' = 'closing'; 'closing-ch2-declined' = 'closing'
+		'closing-ch2-progress' = 'closing'; 'closing-ch2-open' = 'closing'; 'closing-ch2-kept' = 'closing'; 'closing-ch2-failed' = 'closing'; 'closing-ch2-declined' = 'closing'; 'closing-ch2-cameo' = 'closing'
 		'title-ch2' = 'title'
 		'closing-ch3-progress' = 'closing'; 'closing-ch3-open' = 'closing'; 'closing-ch3-kept' = 'closing'; 'closing-ch3-failed' = 'closing'; 'closing-ch3-declined' = 'closing'
 		'title-ch3' = 'title'
 		'closing-ch4-progress' = 'closing'; 'closing-ch4-open' = 'closing'; 'closing-ch4-kept' = 'closing'; 'closing-ch4-failed' = 'closing'; 'closing-ch4-declined' = 'closing'
 		'title-ch4' = 'title'
-		'closing-ch5-progress' = 'closing'; 'closing-ch5-open' = 'closing'; 'closing-ch5-retry' = 'closing'; 'closing-ch5-kept' = 'closing'; 'closing-ch5-failed' = 'closing'; 'closing-ch5-declined' = 'closing'
+		'closing-ch5-progress' = 'closing'; 'closing-ch5-open' = 'closing'; 'closing-ch5-retry' = 'closing'; 'closing-ch5-kept' = 'closing'; 'closing-ch5-failed' = 'closing'; 'closing-ch5-declined' = 'closing'; 'closing-ch5-cameo' = 'closing'
 		'title-ch5' = 'title'
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="StoryChapter" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
 [ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
 
 [sub_resource type="Resource" id="Resource_base"]
 script = ExtResource("2_branch")
@@ -10,6 +11,48 @@ requires_flags = PackedStringArray()
 after_chapter = &""
 after_end = ""
 paragraph = "우리 길드 사람들이 이 가게에 맡긴 판이 여럿이오. 하나같이 첫 피에서 멈췄더군. 공청에 그런 판 하나를 본보기로 세우고 싶소."
+
+[sub_resource type="Resource" id="Resource_cameo_h1"]
+script = ExtResource("3_cameo")
+flag = "tomaso_helped"
+text = "공청 맨 뒷줄에 품팔이 토마소가 모자를 벗어 쥐고 서 있었다."
+ends = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cameo_h3a"]
+script = ExtResource("3_cameo")
+flag = "sided_hatter"
+text = "모자 가게 베아트리체가 떨어진 원통 모자의 솔기를 오래 눈여겨보았다."
+ends = PackedStringArray("kept")
+
+[sub_resource type="Resource" id="Resource_cameo_h3b"]
+script = ExtResource("3_cameo")
+flag = "sided_hatter"
+text = "모자 가게 베아트리체가 공청이 끝나도록 원통 모자 쪽만 바라보고 있었다."
+ends = PackedStringArray("failed", "declined")
+
+[sub_resource type="Resource" id="Resource_cameo_h4"]
+script = ExtResource("3_cameo")
+flag = "sided_baker"
+text = "제빵사 굴리엘모는 빵 바구니를 낀 채 공청 문간에서 끝까지 서 있었다."
+ends = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cameo_h2"]
+script = ExtResource("3_cameo")
+flag = "washer_done"
+text = "세탁부 넬라가 빨래터 아낙들을 데리고 와 계단 끝에 앉아 있었다."
+ends = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cameo_h5"]
+script = ExtResource("3_cameo")
+flag = "sparred_master"
+text = "검술 사범 아고스티노가 팔짱을 낀 채 판을 끝까지 보고 갔다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_h6"]
+script = ExtResource("3_cameo")
+flag = "dunned_master"
+text = "대금업자 비토리오가 조례 읽는 소리를 들으며 장부에 무언가를 적었다."
+ends = PackedStringArray()
 
 [resource]
 script = ExtResource("1_chapter")
@@ -24,6 +67,7 @@ gap_days = 6
 latest_day = 34
 requires_flags = PackedStringArray()
 branches = Array[ExtResource("2_branch")]([SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_h1"), SubResource("Resource_cameo_h3a"), SubResource("Resource_cameo_h3b"), SubResource("Resource_cameo_h4"), SubResource("Resource_cameo_h2"), SubResource("Resource_cameo_h5"), SubResource("Resource_cameo_h6")])
 retry_limit = 0
 mood_text = "광장에서 조례 이야기가 줄었다."
 open_text = "문을 닫을 무렵, 놋쇠 배지를 단 늙은 사내가 간판의 '첫 피까지'를 손가락으로 짚어 보더니, 길드 봉인이 찍힌 쪽지를 문틈에 끼우고 갔다. 쪽지의 글씨는 또박또박했지만 획 끝마다 떨렸다."
