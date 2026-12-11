@@ -15,10 +15,8 @@ const OPPONENT_DIR := "res://data/opponents"
 const STRICT := true
 ## 073 때 이미 있는 모자람(id → 판 · 단계 모자람과 채울 계획). 채워지면 INFO 표가 낡음.
 const KNOWN_SHORT := {
-	"boar": {"games": 2, "stages": 0, "to": "073b"},
-	"raffaele": {"games": 2, "stages": 0, "to": "073b"},
+	"raffaele": {"games": 1, "stages": 0, "to": "097"},
 	"ottavia": {"games": 2, "stages": 0, "to": "073b"},
-	"tomaso": {"games": 1, "stages": 0, "to": "097"},
 	"clara": {"games": 0, "stages": 1, "to": "097"},
 	"emilio": {"games": 0, "stages": 1, "to": "097"},
 	"gasparo": {"games": 0, "stages": 1, "to": "097"},

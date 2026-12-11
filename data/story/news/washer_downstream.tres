@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"washer_downstream"
+text = "넬라네 빨래터는 아직 염색장과 물 다툼이 끝나지 않았다고 한다. 윗물은 여태 염색장 차지라나."
+after_chapter = &"ledger"
+wait_days = 10
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray("knot.dyers")

@@ -17,10 +17,11 @@ const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shov
 const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
-const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72}
+const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83}
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
 const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
-	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"}}  # 결정 2299 · 2576
+	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"},
+	"porter_price": {"day": 80, "gate": "knot.dyers"}, "washer_bank": {"day": 85, "gate": "knot.dyers"}}  # 결정 2299 · 2576 · 2719
 const ONE_OFF_FROM := 15
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).

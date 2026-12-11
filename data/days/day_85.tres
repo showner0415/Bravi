@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/washer_bank.tres" id="106_washer_bank"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand.tres" id="3_usurer_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand_s1_done.tres" id="95_usurer_done"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="96_fb_pre_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="97_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only.tres" id="5_legs_only"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s1_kept.tres" id="s1k_legs"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s1_failed.tres" id="s1f_legs"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat.tres" id="6_sister_hat"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_kept.tres" id="9_sister_hat_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_failed.tres" id="10_sister_hat_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="7_throw_bet"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s1_kept.tres" id="93_bet_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s1_failed.tres" id="94_bet_failed"]
+[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="8_feather_cut"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("106_washer_bank"), ExtResource("3_usurer_hand"), ExtResource("95_usurer_done"), ExtResource("5_legs_only"), ExtResource("s1k_legs"), ExtResource("s1f_legs"), ExtResource("96_fb_pre_gown"), ExtResource("97_draper_gown"),ExtResource("6_sister_hat"), ExtResource("9_sister_hat_s1_kept"), ExtResource("10_sister_hat_s1_failed"), ExtResource("7_throw_bet"), ExtResource("93_bet_kept"), ExtResource("94_bet_failed"), ExtResource("8_feather_cut")])
+base_guests = 5
