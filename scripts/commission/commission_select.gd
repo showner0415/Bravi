@@ -30,6 +30,7 @@ const DRILL_WIDTH := 200
 const GRID_GAP := 12
 const HELP_FONT := 16
 const HELP_LINES := 5
+const HELP_DIVE_HOLD := "뛰어드는 찌르기는 막아라 — 고른 의뢰가 물러섬 금지다(막으면 밀착으로 밀고 온다)"
 ## 막는 법 칸의 실제 폭(RIGHT_WIDTH) 이하.
 const HELP_WIDTH := 830
 const STORY_FONT := 16
@@ -433,6 +434,8 @@ func pick_commission(index: int) -> void:
 			if row is Button:
 				(row as Button).set_pressed_no_signal(int(row.get_meta("index")) == _picked_commission)
 	_build_card()
+	if not _trials.is_empty():
+		_build_pattern_help()
 	_ensure_focus(COMMISSION)
 
 
@@ -564,7 +567,7 @@ func _build_trial_grid() -> void:
 
 
 ## 막는 법: 지금 보이는 단의 공격(주인 없는 검술이면 그 공격들)에 있는 줄만 싣는다(결정 598).
-static func help_text(opponent: OpponentData, attacks: Array) -> String:
+static func help_text(opponent: OpponentData, attacks: Array, no_retreat := false) -> String:
 	var flat: Array[AttackData] = []
 	for atk: AttackData in attacks:
 		flat.append(atk)
@@ -611,7 +614,7 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 		withdraw_at = lines.size()
 		lines.append(DuelHud.HELP_WITHDRAW.trim_prefix(" · ") % Controls.help_name(&"step_forward"))
 	if has_dive:
-		lines.append(DuelHud.HELP_DIVE.trim_prefix(" · "))
+		lines.append(HELP_DIVE_HOLD if no_retreat else DuelHud.HELP_DIVE.trim_prefix(" · "))
 	# 막는 법은 HELP_LINES줄 한도다. 긴 맞받음 줄이 넘치게 하면 짧은 꼴을 쓴다(결정 1016).
 	if meet_at >= 0 and help_lines("\n".join(lines)) > HELP_LINES:
 		lines[meet_at] = DuelHud.HELP_MEET_SHORT
@@ -622,7 +625,10 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 			if habit == null or habit.response == null:
 				continue
 			habit_short.append("버릇 — %s" % habit.response.attack_name)
-			habit_long.append("버릇 — %s" % habit.description if habit.description != "" else habit_short[-1])
+			if no_retreat and habit.description.contains("물러서"):
+				habit_long.append(habit_short[-1])
+			else:
+				habit_long.append("버릇 — %s" % habit.description if habit.description != "" else habit_short[-1])
 	# 밀치기 줄이 선 상대만: 버릇 긴 꼴을 지키려 밀치기 → 빠지기 줄의 짧은 꼴 차례로 줄인다(결정 2502).
 	# 문단 사이 간격 때문에 여러 문단의 다섯째 줄은 칸에 들지 않아 한 줄 덜 잡는다(086c V2 · 위험 R2, BACKLOG 086c-2).
 	if shove_at >= 0:
@@ -650,11 +656,12 @@ static func help_text(opponent: OpponentData, attacks: Array) -> String:
 func _build_pattern_help() -> void:
 	var how := Label.new()
 	how.name = "PatternHelp"
+	var no_retreat := not _commissions.is_empty() and _picked_commission < _commissions.size() and _commissions[_picked_commission].forbids_retreat()
 	if _picked_opponent >= _trials.size():
-		how.text = help_text(_trials[0], _spare)
+		how.text = help_text(_trials[0], _spare, no_retreat)
 	else:
 		var opponent := _picked_tiered()
-		how.text = help_text(opponent, opponent.attacks)
+		how.text = help_text(opponent, opponent.attacks, no_retreat)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	how.max_lines_visible = HELP_LINES
