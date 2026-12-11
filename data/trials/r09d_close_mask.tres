@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/pippo.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_close_finish"]
+script = ExtResource("4_close")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "가면 공방 주인 피포"
+dialogue = "가면 공방 피포입니다. 로산나 그 여자가 제 공방 가면을 쓰고 광장에서 대리 결투를 선답니다. 가면을 건드리면 그 자리에서 고쳐 쓰고 찌르러 든다지요.
+피는 멀찍이서 말고 코앞에서 보여 주십시오. 구경꾼들이 가면 밑을 봐야 하니까요. 코앞에 붙은 채로 무너뜨려 끝내 주시면 됩니다. 떨어져서 끝내면 그만큼 덜겠습니다."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close_finish")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "코앞에서 피를 봤군요. 구경꾼들이 가면 밑을 다 봤습니다."
+decline_line = "알겠습니다. 가면은 제가 도로 거두지요."
+fail_line = "오늘은 광장에서 피를 못 봤군요."
+partial_line = "피는 봤는데 부탁한 그대로는 아니었습니다. 그만큼 덜겠습니다."

@@ -106,6 +106,11 @@ var _mode: StringName = &"hold"
 var _retreating := false
 ## 방금 고른 칸이 속지 않는 헛손질이라 그다음 진짜의 칸인가(패리를 누르지 않는다).
 var _skipping := false
+## 사람 반응 몫(R09d 결정 5141): can_attack(READY 또는 GUARD)이 거짓이었다가 참이 된 첫 tick의 시각, 마지막 무너짐 시작의 시각, 마무리를 건 뒤인가. cfg에 finish_react가 없으면 쓰이지 않는다.
+var _ready_since := 0.0
+var _was_can_attack := false
+var _stagger_at := 0.0
+var _finishing := false
 
 
 ## 첫 피를 내는 봇의 설정: 막고, 빈틈이 생기는 공격 뒤에 중단 찌르기, 무너지면 중단 찌르기.
@@ -138,6 +143,10 @@ func update() -> void:
 		core.set_guard(false)
 		core.set_guard(true)
 	var can_attack := core.player_state == DT.PlayerState.READY or core.player_state == DT.PlayerState.GUARD
+	if cfg.has("finish_react"):
+		if can_attack and not _was_can_attack:
+			_ready_since = core.time
+		_was_can_attack = can_attack
 	if _delayed_counter_at <= core.time and can_attack:
 		_delayed_counter_at = INF
 		if _delayed_chase and core.distance == DT.Distance.FAR:
@@ -167,6 +176,12 @@ func update() -> void:
 	var ready := core.player_state == DT.PlayerState.READY
 	var guarding := core.player_state == DT.PlayerState.GUARD
 	if not _pending_steps.is_empty():
+		if _finish_gate_closed():
+			return
+		if guarding and _finishing and cfg.has("close_finish"):
+			# 막기를 쥔 채로는 걸을 수 없다.
+			core.set_guard(false)
+			ready = core.player_state == DT.PlayerState.READY
 		if ready:
 			core.step(_pending_steps.pop_front())
 			if _guard_after_step:
@@ -201,9 +216,12 @@ func update() -> void:
 			# 물러서는 걸음 동안 간격은 아직 교전이다.
 			return
 	if _pending_attack != null:
+		if _finish_gate_closed():
+			return
 		if ready or guarding:
 			var aim: Array = _pending_attack
 			_pending_attack = null
+			_finishing = false
 			# 닫힌 빈틈에는 누르지 않는다(사람이라면 안 누른다. 결정 1343).
 			var closed := _return_attack and core.brain.state != DT.OpponentState.RECOVERY \
 					and core.brain.state != DT.OpponentState.STAGGER
@@ -244,7 +262,18 @@ func _on_event(ev: Dictionary) -> void:
 					_pending_attack = cfg["follow_up"]["aim"]
 		DuelRecord.STAGGER_START:
 			if cfg.has("finisher") and (not cfg.has("finish_gate") or bool((cfg["finish_gate"] as Callable).call())):
+				if cfg.has("close_finish") and core.distance != DT.Distance.CLOSE:
+					_pending_steps = [1]
 				_pending_attack = cfg["finisher"]
+				_stagger_at = core.time
+				_finishing = true
+
+
+## 사람 반응 몫: 문마다(회수 뒤 · 걸음 뒤) 한 번 기다린다 - 선입력이 없어서(R09d 결정 5141, design D1).
+func _finish_gate_closed() -> bool:
+	if not _finishing or not cfg.has("finish_react"):
+		return false
+	return core.time < maxf(_ready_since, _stagger_at) + float(cfg["finish_react"])
 
 
 func _on_tell(ev: Dictionary) -> void:
