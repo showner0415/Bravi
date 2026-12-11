@@ -73,7 +73,9 @@ param(
 	[string]$HabitDive = '',
 	[switch]$ShoveStep,
 	[switch]$Habits,
-	[string]$Provoke = ''
+	[string]$Provoke = '',
+	# Q02g D5: Godot --log-file target (parallel bot runs keep separate logs). Empty = Godot default, command unchanged.
+	[string]$LogFile = ''
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -129,7 +131,9 @@ foreach ($opponentValue in $Opponent) {
 		if ($opponentPath) { $userArgs += " --opponent=$opponentPath" }
 	}
 }
-$out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/duel_stats.gd -- $userArgs 2>&1"
+$logArg = ''
+if ($LogFile -ne '') { $logArg = " --log-file `"$LogFile`"" }
+$out = cmd /c "`"$Godot`" --headless --path `"$project`"$logArg --script res://tests/duel_stats.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
 $out | Where-Object { $_ -match '^(stat|routes|score|modscore|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm|habit),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 

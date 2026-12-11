@@ -25,16 +25,78 @@ param(
 	[switch]$Status,
 	[int]$MaxWaitSec = 540,
 	[int]$PollSec = 10,
-	[int]$StaleMin = 180
+	[int]$StaleMin = 180,
+	[int]$OwnerPid = 0,
+	[string]$Worktree = '',
+	[switch]$Shared,
+	[int]$KeptMin = 10
 )
 
+# Ticket first line ends with "owner=<pid>:<start ticks> mode=<solo|shared> wt=<worktree> kept=<0|1>" (Q02g 7118);
+# a ticket without these fields is an old-style one and counts as solo.
 $queue = 'C:\godot\.bravi-test-queue'
+if ($env:BRAVI_TURN_QUEUE) { $queue = $env:BRAVI_TURN_QUEUE }
 New-Item -ItemType Directory -Force -Path $queue | Out-Null
+$slots = 2
+if ($env:BRAVI_TURN_SLOTS -match '^\d+$') { $slots = [int]$env:BRAVI_TURN_SLOTS }
 
 function Get-TestProcs {
+	# Test only: BRAVI_TURN_FAKE_PROCS is a file with one "<pid> <worktree>" per line.
+	if ($env:BRAVI_TURN_FAKE_PROCS) {
+		$fake = @()
+		if (Test-Path -LiteralPath $env:BRAVI_TURN_FAKE_PROCS) {
+			foreach ($l in (Get-Content -LiteralPath $env:BRAVI_TURN_FAKE_PROCS)) {
+				if ($l -match '^\s*(\d+)\s+(.+?)\s*$') {
+					$fake += [pscustomobject]@{ ProcessId = [int]$Matches[1]; CommandLine = ('godot --path "{0}" res://tests/fake' -f $Matches[2]) }
+				}
+			}
+		}
+		return @($fake)
+	}
 	@(Get-CimInstance Win32_Process -Filter "Name LIKE '%odot%'" -Property ProcessId,CommandLine | Where-Object {
 		$_.CommandLine -match 'res://tests/'
 	})
+}
+
+function Normalize-Wt([string]$p) {
+	return $p.Trim().TrimEnd('\', '/').ToLowerInvariant()
+}
+
+function Get-OwnerTicks([int]$procId) {
+	if ($procId -le 0) { return 0 }
+	try { return [int64](([System.Diagnostics.Process]::GetProcessById($procId)).StartTime.Ticks) } catch { return 0 }
+}
+
+function Read-Fields([string]$file) {
+	$f = @{ has = $false; ownerPid = 0; ownerTicks = [int64]0; mode = 'solo'; wt = ''; kept = 0 }
+	try {
+		$line = (Get-Content -LiteralPath $file -TotalCount 1 -ErrorAction Stop)
+		if ($line -match 'owner=(\d+)(?::(\d+))? mode=(solo|shared) wt=(.*?) kept=([01])\s*$') {
+			$f.has = $true
+			$f.ownerPid = [int]$Matches[1]
+			if ($Matches[2]) { $f.ownerTicks = [int64]$Matches[2] }
+			$f.mode = $Matches[3]
+			$f.wt = $Matches[4]
+			$f.kept = [int]$Matches[5]
+		}
+	} catch { }
+	return $f
+}
+
+function Test-OwnerDead($f) {
+	if (-not $f.has -or $f.ownerPid -le 0) { return $false }
+	try {
+		$p = [System.Diagnostics.Process]::GetProcessById($f.ownerPid)
+	} catch { return $true }
+	try { return ([int64]$p.StartTime.Ticks -ne $f.ownerTicks) } catch { return $false }
+}
+
+# Atomic write: a temp name that does not end in .ticket, then rename over the ticket.
+function Write-Ticket([string]$path, [string]$stamp, [string]$label, [int]$ownPid, [int64]$ownTicks, [string]$mode, [string]$wt, [int]$kept) {
+	$text = ("{0} joined {1} from {2} owner={3}:{4} mode={5} wt={6} kept={7}" -f $label, (Get-Date -Format 's'), (Get-Location).Path, $ownPid, $ownTicks, $mode, $wt, $kept)
+	$tmp = "$path.tmp-$PID"
+	Set-Content -LiteralPath $tmp -Value $text -Encoding ascii
+	Move-Item -LiteralPath $tmp -Destination $path -Force
 }
 
 function Get-Tickets {
@@ -65,14 +127,22 @@ if ($Release) {
 	exit 0
 }
 
+$myMode = 'solo'
+if ($Shared) { $myMode = 'shared' }
+$myTicks = Get-OwnerTicks $OwnerPid
+$myPid = $OwnerPid
+if ($myTicks -eq 0) { $myPid = 0 }
+$myWt = $Worktree.Trim().TrimEnd('\', '/')
 if ($mine.Count -eq 0) {
 	$stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmssfff')
 	$path = Join-Path $queue "$stamp-$safe.ticket"
-	Set-Content -LiteralPath $path -Value ("{0} joined {1} from {2}" -f $safe, (Get-Date -Format 's'), (Get-Location).Path) -Encoding ascii
+	Write-Ticket $path $stamp $safe $myPid $myTicks $myMode $myWt 0
 	Write-Output "TICKET $stamp-$safe"
 } else {
 	$path = $mine[0].FullName
+	Write-Ticket $path '' $safe $myPid $myTicks $myMode $myWt 0
 }
+$myWtN = Normalize-Wt $myWt
 $deadline = (Get-Date).AddSeconds($MaxWaitSec)
 while ($true) {
 	# Keep a long wait from looking abandoned to other sessions.
@@ -83,21 +153,49 @@ while ($true) {
 	$foreign = $procs
 	# Abandoned tickets: old and no Godot test runs at all.
 	foreach ($t in Get-Tickets) {
-		if ($t.FullName -ne $path -and $t.LastWriteTime -lt (Get-Date).AddMinutes(-$StaleMin) -and $procs.Count -eq 0) {
-			Remove-Item -LiteralPath $t.FullName -Force
+		if ($t.FullName -eq $path) { continue }
+		$tf = Read-Fields $t.FullName
+		if (Test-OwnerDead $tf) {
+			Remove-Item -LiteralPath $t.FullName -Force -ErrorAction SilentlyContinue
+			Write-Output "DEAD ticket removed: $($t.Name)"
+		} elseif ($tf.has -and $tf.kept -eq 1 -and $t.LastWriteTime -lt (Get-Date).AddMinutes(-$KeptMin)) {
+			Remove-Item -LiteralPath $t.FullName -Force -ErrorAction SilentlyContinue
+			Write-Output "KEPT ticket expired: $($t.Name)"
+		} elseif ((-not $tf.has -or ($tf.ownerPid -eq 0 -and $tf.kept -eq 0)) -and $t.LastWriteTime -lt (Get-Date).AddMinutes(-$StaleMin) -and $procs.Count -eq 0) {
+			Remove-Item -LiteralPath $t.FullName -Force -ErrorAction SilentlyContinue
 			Write-Output "STALE ticket removed: $($t.Name)"
 		}
 	}
 	$tickets = Get-Tickets
 	$ahead = @($tickets | Where-Object { $_.Name -lt (Split-Path $path -Leaf) })
+	$canGo = $false
+	$withNames = @()
 	if ($ahead.Count -eq 0 -and $foreign.Count -eq 0) {
+		$canGo = $true
+	} elseif ($Shared -and $slots -gt 1) {
+		$allShared = $true
+		$count = 0
+		$sameWt = $false
+		foreach ($t in $ahead) {
+			$tf = Read-Fields $t.FullName
+			if (-not $tf.has -or $tf.mode -ne 'shared') { $allShared = $false }
+			if (-not ($tf.has -and $tf.kept -eq 1)) { $count++ }
+			if ($myWtN -ne '' -and $tf.has -and (Normalize-Wt $tf.wt) -eq $myWtN) { $sameWt = $true }
+			$withNames += (($t.Name -replace '^\d+-', '') -replace '\.ticket$', '')
+		}
+		$trees = @{}
+		foreach ($p in $procs) { $trees[(Normalize-Wt (Get-Worktree $p.CommandLine))] = 1 }
+		if ($allShared -and -not $sameWt -and $count -lt $slots -and $trees.Count -lt $slots -and -not ($myWtN -ne '' -and $trees.ContainsKey($myWtN))) { $canGo = $true }
+	}
+	if ($canGo) {
 		# Touch so a long batch is not mistaken for an abandoned ticket.
 		(Get-Item -LiteralPath $path).LastWriteTime = Get-Date
-		Write-Output "TURN $safe"
+		if ($withNames.Count -gt 0) { Write-Output ("TURN $safe (shared with: {0})" -f ($withNames -join ', ')) } else { Write-Output "TURN $safe" }
 		exit 0
 	}
 	if ($MaxWaitSec -gt 0 -and (Get-Date) -gt $deadline) {
-		(Get-Item -LiteralPath $path).LastWriteTime = Get-Date
+		# Leaving the wait: keep the place in line but let it expire if the caller never returns.
+		Write-Ticket $path '' $safe 0 0 $myMode $myWt 1
 		$names = ($ahead | ForEach-Object { $_.Name }) -join ', '
 		Write-Output "STILL WAITING $safe (ahead: $names; foreign Godot tests: $($foreign.Count))"
 		exit 2

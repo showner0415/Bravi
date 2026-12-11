@@ -109,6 +109,7 @@ var _finished := false
 var _suites: Array = []
 var _exit_code := 0
 var _quit_at_msec := 0
+var _hushed := false
 
 ## 테스트가 끝난 뒤 종료까지 기다리는 실제 시간(밀리초).
 ## 비프음 재생 객체는 오디오 스레드가 놓아 준다. 바로 끝내면 가끔 누수 경고가 찍힌다.
@@ -125,6 +126,12 @@ func _process(_delta: float) -> bool:
 			quit(1)
 			return true
 		if Time.get_ticks_msec() < _quit_at_msec:
+			return false
+		if not _hushed:
+			# 마지막 테스트의 화면이 미뤄 건 소리(폐점의 장부 줄 · 동전)는 테스트가 끝난 뒤의 프레임에야 울린다 — 다 울리기 시작한 뒤에 놓고 한 번 더 기다린다(save_tests만 돌 때 "resources still in use at exit", Q02g).
+			_hushed = true
+			preload("res://tests/quiet_exit.gd").hush(root)
+			_quit_at_msec = Time.get_ticks_msec() + QUIT_DELAY_MSEC
 			return false
 		quit(_exit_code)
 		return true
