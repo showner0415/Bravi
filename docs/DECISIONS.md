@@ -4756,3 +4756,17 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 실행 ④ V1 b(걷기 여섯 손, `walkcameo`를 뺀 줄 다름 0): 2장은 여섯 손 모두 `tomaso_helped|sided_hatter`(끝 kept · failed · declined), 5장은 always `veteran_kept|town_gown_kept` · half `carnival_kept|sister_sword_kept` · halfb `veteran_kept|town_gown_kept` · declinekey `-`(돌려보낸 끝) · fail · failhurt `knot.appeal`. 1 · 3 · 4장은 줄 0. 선 줄: H1 · H3a/H3b · E1 · E2 · E4 · E5 · E6. **어느 손에도 서지 않은 줄**: H4 굴리엘모(`sided_baker` — 걷기는 편을 바꾸지 않는다) · H2 넬라(`washer_done` — 셋째 자리라 앞 둘에 밀림) · H5 아고스티노(`sparred_master`) · H6 비토리오(`dunned_master`) · E3(`dojo_kept`). 이 이름들의 노트 경로는 되돌렸다(비토리오는 처음부터 더하지 않음).
 - 실행 ⑤ V1 c(sonnet 눈 판정, 세 장): 모두 통과 — 증인 줄이 판 안, 잘림 · 겹침 · 깨진 글자 없음, 판의 아래 절반 이상이 빔. 본 것: 증인 줄과 장 끝 글의 구분이 줄바꿈 하나뿐이라 이어지는 문단처럼 읽힌다(판 S-Q의 물음에 더함 — BACKLOG 088-3).
 - 실행 ⑥ 계획과 달라진 것: ① 작업 0 ⑤(HANDOFF 알림 줄의 앞 커밋)는 C2에 합침 ② 구현자가 지은 찍기 검사 `_check_cameo_card`가 `ends`를 보지 않아 H3b를 요구하고 5장 끝 카드에 진행 칸을 요구해 UI 한 묶음이 떨어짐 — 메인이 고침(끝에 맞는 줄만, 5장 끝 카드는 머리만 — 마지막 장이 끝난 카드에는 진행 칸이 없다) ③ T523 ④는 "hearing · edict가 아닌 장은 0줄"로 단언 ④ 첫 check에서 테스트 조각 D가 Godot 비정상 종료(exit -1073741819, T6074 뒤)로 한 번 떨어졌고 다시 돌리니 141개 ALL PASS — 재현 안 됨(BACKLOG 088-4) ⑤ 메인이 `-Shots`를 전체 check에 붙여 창 띄운 걸음이 한 번 통째로 돌았다(뒤에 `-Base HEAD -Head HEAD -Ui cameo,closing-ch5-kept -Shots`로 세 장만).
+
+### 계획 088b — 메인 보강 ㄴ ② 아델레 · 세라피나 (2026-12-11, `docs/plans/088b-adele-serafina.md` v1.1)
+
+- 2653. **가르는 길은 (ㄱ) 장 밖 이야기**(메인이 대신 고름) — 5장 끝 표시마다 사본 하나(의뢰 `requires_flags` 제 끝 · `excluded_flags` 나머지 둘), 날 목록 밖 · `from_day` 60 · 다시 온 이야기 길. 사본 셋의 글은 같다. (ㄴ)은 5장이 곁 이야기를 못 받고(`retry_limit`), (ㄷ)은 끝 셋을 묶는 표시가 없다. 사용자 결정 2650은 답이 없어 (가) 40% 그대로.
+- 2654. **아델레** — 소식 `adele_copyist`(1장 뒤 wait 6, `needs_end` done) · 5장 해낸 끝 글 한 구절("곁에서 받아 적는 견습은 아델레였다" — 놀라움의 자리, 증인 줄에는 두지 않음) · 판 `notary_adele_*`(아고스티노 × 다리 지정 · court, 의뢰인 이름 「공증인 견습 아델레」).
+- 2655. **세라피나** — 간판 소식 쌍 `serafina_sign_bent` · `_plain`(3장 뒤 wait 8, `story.oath_bent`로 가름 — 2651이 판에 두었던 고리를 소식으로 옮김) · 판 `redirect_serafina_*`(바르톨로 × 대련 · piazza, 해내면 "정정하겠습니다"). 대련 × 바르톨로 열쇠는 `throw_match_s1_kept`와 나눠 쓴다(`PAIRED`).
+- 2656. **세라피나 놀라움의 손님은 세라피나 자신**(메인이 대신 고름) — 끝을 보는 판을 사러 온 손님은 무대 밖(직함만인 손님은 사본 셋이라 T422에 걸린다).
+- 2657. **테스트의 틀** — 표 `Tables.ACT_END_TALES`와 T440(사본 셋 · 끝 표시 문 · 날 목록 밖 · 사본끼리 같음). T404 · T410 · T198 ②는 사본 셋을 한 단위로 본다.
+- 2658. **(나)로 옮기는 줄**은 계획에 적어만 둔다(사본 둘을 지우고 이야기의 `chapter` · `chapter_wait_days` · `requires_flags`만 바꿈).
+- 2659. **테스트 번호** — 스토리 갈래는 T440~T489. 088의 T523 · T524는 규칙 갈래의 같은 번호와 겹쳐 T441 · T442로 옮겼다(id 글만).
+- 실행 ① 검토 2회: 1회 design APPROVE · tech REVISE(T1 걷기 `1-98` 창은 받아들이는 다름 · T2 번호 옮김의 빠진 자리 넷) — 차단 둘 · 통과 조건이 구체적이라 메인이 계획의 그 절을 고침(v1.1, 결정 7110), 2회 tech APPROVE. design 비차단 제안으로 `adele_copyist`의 글을 흐림(51자).
+- 실행 ② 계획이 놓친 단언 둘을 구현에서 더함: T198 ②(`stage6_tests.gd` `_w2_rep` — 사본 셋을 대표 하나로) · T167 ①(`counter_art_tests.gd` 표 `RENAMED` — `adele.png`의 두 직함).
+- 실행 ③ 걷기: 늘 해냄 `1-end` 72/180 = 40 그대로, 판 61 · 62(반반 82 · 83 · 거절 69 · 70 · 못 해냄 87 · 88), `walkqueue` 최대 2, 반반 `bandend` 81 OK, 소식 셋이 여섯 손 모두에 섬. 다름은 `1-98` made +2 · `walkgapwin,halfb` 8,79 → 8,91과 판 둘에서 따라오는 `walkfoe` · `walkmoney` · `walksum`(계획 목록 밖 — 받아들임). 골든 넷의 처음 다른 날 60.
+- 실행 ④ `check.ps1` OK · `-Long` OK(트리 a6bfe40), 눈 판정 `closing-ch5-kept` · `-cameo` OK. 창에서의 플레이는 못 봄.
