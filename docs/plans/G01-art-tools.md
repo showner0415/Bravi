@@ -132,7 +132,7 @@
 G01은 그림을 그리지 않는다. 아래는 G02 계획이 이어받을 발판이다.
 
 - **본뜰 계획**: `docs/plans/080b-client-portraits.md`. 상대가 의뢰인이 된 브루노 · 로렌초의 줄을 본뜬다 — 같은 사람의 색을 전신 그림과 채널 차 ≤ 12로 견주고, 판에 전신 정면 타일을 둔다. 판의 꼴과 재기 순서는 가장 최근인 `docs/plans/087b-relic-physician-portraits.md`를 따른다. 087b의 작업 폴더 도구를 복사하면 BACKLOG 087b-1의 두 함정(눈썹 들림 부호 · `$Fb`/`$fb` 이름 겹침)을 먼저 고친다.
-- **얼굴 자**: G01의 새 키(안 A면 `Fh_e` · `rise_e`, 창 `ref_Fh_e` ±15%)를 쓴다. 옛 키도 같이 적는다.
+- **얼굴 자**: G01은 안 B로 갔다(결정 7305) — 새 키 `Fh_j` · `rise_j`(턱 잇기)와 옛 키 `Fh` · `rise`를 같이 적는다. 바르톨로의 콧수염 · 모자 여부는 `docs/story/characters.md`에 적혀 있지 않다 — 모자 · 앞머리가 얼굴 위 끝을 가리면 `-Hint top=`으로 덮는다.
 - **곁 세션(G02)이 하는 것**: S0 스케치 → 후보 a · b 생성(`run-codex.ps1`, 모델 `gpt-6.2-sol` · 추론 `high`) → 자르기 · 재기 · 판 → `docs/style/basis/client-bartolo.png` · `assets/art/clients/bartolo.png`(450×675) → `assets/MANIFEST.md` · `docs/style/GENERATION.md` 한 절 → 보고서. 겉모습은 `docs/story/characters.md`의 바르톨로와 상대 그림(`assets/art/opponents/bartolo/`)의 색을 따른다.
 - **뼈대 세션에 넘기는 것**: `fathers_sword_3`의 `client_name` · `client_portrait`(`res://assets/art/clients/bartolo.png`) · 사연 말씨, 076 계획의 까닭 표 · 그림 표 한 줄씩(이야기 id · 끝 표시 · 날은 그대로 — 076 70줄). 그림 빠짐을 세는 게임 테스트도 뼈대 쪽이다. 바르톨로가 제 상대인 판(받아 주기 × 바르톨로)의 의뢰인으로 서는 글이 맞는지도 뼈대 세션이 본다.
 - **차례**: 그림이 먼저 `assets/`에 들어가도 그것을 부르는 데이터가 없으니 게임은 바뀌지 않는다. 뼈대 세션이 받아서 두 칸을 바꾼다.

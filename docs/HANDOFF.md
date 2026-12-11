@@ -9,6 +9,8 @@
 
 ## 1. 바로 다음에 할 일
 
+> **그림 곁 갈래 G(2026-12-11 — 곁 세션, 작업 폴더 `C:\godot\bravi-arttools` · 가지 `tools-art`, story-090 11180bd에서 냄)**: G01(그림 도구 손질 — `cutarms` 셋을 하나로 · `clientmeasure` 턱 잇기와 `-Hint`) 끝, 보고서 `docs/reports/G01-art-tools.md`. **다음은 G02 — 바르톨로 의뢰인 그림(BACKLOG 076-1)**: 발판은 `docs/plans/G01-art-tools.md`의 끝 절 "다음 — 076-1 바르톨로 의뢰인 그림의 준비(G02)"다. planner에게 그 절 · 본뜰 계획 `080b-client-portraits.md`(브루노 · 로렌초 줄) · `087b-relic-physician-portraits.md`(판 꼴)를 넘겨 G02 계획을 쓰게 하고 tech-reviewer 하나로 검토한다. 곁 세션은 그림(`assets/art/clients/bartolo.png` · basis · MANIFEST · GENERATION)까지만 하고, `fathers_sword_3`의 `client_name` · `client_portrait` · 사연과 그림 빠짐 테스트는 뼈대 세션(`C:\godot\bravi-096e2`)에 넘긴다. 이미지를 돌리기 전에 장 수(S0 1 + 후보 2 = 3장, 많아야 5장)를 사용자에게 알리고, 판에서 a/b를 고르게 한다(사진은 `start`로). 결정 번호는 7320부터(G 갈래 몫 7300~7399), 확인은 `tests\check.ps1 -Turn arttools -Budget 450`. 이 가지는 공용에 안 들었고 push 안 했다 — 뼈대 세션이 받을 때 든다.
+
 > **두 갈래 모두에게(2026-11-30 토큰 줄이기)**: `CLAUDE.md`를 123KB → 16KB로 줄였다. 3 · 4 · 5 · 6 · 7 · 8 · 11장의 세부는 `docs/rules/`(`duel.md` · `commissions.md` · `day-and-reputation.md` · `art-and-folders.md` · `workflow.md`)가 원본이다. 새 규칙 · 수치 · 이력은 그 파일에 쓰고 `CLAUDE.md`에는 요약이 달라질 때만 한 줄. **R05c 가지가 `CLAUDE.md` 3장에 더한 줄은 병합 때 `docs/rules/duel.md`의 같은 자리로 옮기고, `CLAUDE.md`의 충돌은 공용 쪽(요약)을 따른다.**
 
 ### 메인 스토리 묶음(이 작업 트리 · `stage6-content`)
