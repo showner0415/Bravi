@@ -72,3 +72,5 @@ U01b(UI 갈래 덧계획 — 쪽으로 듣는 동안 말풍선을 글만큼 줄�
 
 
 계획 R07b 궂은일의 평판 셈(2026-12-11, 가지 `R07b-grim-rep`, 결정 5105~5107, 보고서 `docs/reports/R07b-grim-reputation.md`): 해냄 값이 음수인 궂은일 셋은 충족도 > 0이면 "궂은일을 해냈다" — 부탁하지 않은 부위를 더 베어 70점에 멈춰 평판 손해를 피하던 뒤틀림(046-3)을 닫았다. `reputation_rules.gd` 한 줄 · T532, 걷기 골든 · 화면 그대로.
+
+계획 R09 둘째 묶음 로드맵 · R09a 값 셋(2026-12-11, 가지 `R09-roadmap` → `R09a-values`, 결정 5109~5119, 계획 `docs/plans/R09-second-bundle-roadmap.md` v2 — design 1회 REVISE(D1) → v2 APPROVE · tech 1회 APPROVE, `docs/plans/R09a-values.md` v1 — 둘 다 1회 APPROVE, 보고서 `docs/reports/R09a-values.md`): 판 R9의 답(고침 다섯 · 둘째 묶음으로)과 판 R9-0의 답(새 조건 셋 — 밀착에서 끝내기 · 버릇 피하기(07 · 05 꼴만) · 관중 앞에서, 바꾸기 열 안팎, 져 주기는 셈을 고침)을 적고, 첫 걸음의 값 셋을 넣었다 — `carnival_2` 종 40초 · `after_hatter` · `dance_booth` 끌어내기 N 2. scripts 0줄, 골든 · UI 그대로. 다음은 R09b(져 주기의 "공격 없이" 셈).
