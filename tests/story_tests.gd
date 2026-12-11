@@ -745,7 +745,7 @@ const NEW_TALE_TEXT := 40
 const FLAG_BUDGET_MARGIN := 64
 
 
-## 최악 예산의 무리(결정 1573). chapter_marks는 장의 표시 다섯. 실제 일정에서 센 것 + 새 이야기 열 × 둘 · 장 표시 · story. 넷 · oath_bent.
+## 최악 예산의 무리(결정 1573). chapter_marks는 장의 표시 다섯. 실제 일정에서 센 것 + 새 이야기 열 × 둘 · 장 표시 · story. 다섯(tally · prologue · interlude 셋) · oath_bent.
 func _budget_group(schedule: DaySchedule, chapter_marks: PackedStringArray) -> PackedStringArray:
 	var out := PackedStringArray()
 	for tale in schedule.tales:
@@ -766,7 +766,7 @@ func _budget_group(schedule: DaySchedule, chapter_marks: PackedStringArray) -> P
 		out.append("tale_later.%s.9999.9" % id)
 		out.append("tale_missed.%s" % id)
 	out.append_array(chapter_marks)
-	out.append_array(PackedStringArray(["story.tally.9999", "story.prologue", "story.ending.kept", "story.apprentice_asked", "story.oath_bent"]))
+	out.append_array(PackedStringArray(["story.tally.9999", "story.prologue", "story.interlude.1", "story.interlude.2", "story.interlude.3", "story.oath_bent"]))
 	return out
 
 

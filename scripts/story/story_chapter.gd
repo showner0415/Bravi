@@ -47,3 +47,14 @@ extends Resource
 @export var cameos: Array[StoryCameo] = []
 ## 막(1부터). 목록에서 줄지 않고 한 번에 하나씩 오른다 — 결정 2183.
 @export var act := 1
+## 막의 마지막 장만 — 비면 막간이 서지 않는다(결정 2691).
+@export var interlude_title := ""
+@export_multiline var interlude_text_kept := ""
+@export_multiline var interlude_text_failed := ""
+@export_multiline var interlude_text_declined := ""
+@export var interlude_sign := ""
+@export var interlude_mood_kept := ""
+@export var interlude_mood_failed := ""
+@export var interlude_mood_declined := ""
+@export var interlude_lines: Array[StoryCameo] = []
+@export var unties_scabbard := false

@@ -248,9 +248,36 @@ func story_on() -> bool:
 	return _story_on()
 
 
+## 아직 보지 않은 막간의 장(결정 2689). 장이 꺼져 있으면 null.
+func interlude_chapter() -> StoryChapter:
+	if not _story_on():
+		return null
+	return StoryLine.interlude_pending(flags, schedule.chapters)
+
+
+func interlude_sign() -> String:
+	var chapter := interlude_chapter()
+	return "" if chapter == null else chapter.interlude_sign
+
+
+## 막간 판이 칼집을 푸는 판인가(그 장이 unties_scabbard이고 끝이 kept).
+func interlude_untied() -> bool:
+	var chapter := interlude_chapter()
+	return chapter != null and chapter.unties_scabbard and str(StoryLine.state(flags, chapter.id)["end"]) == StoryLine.END_KEPT
+
+
+## 벽의 칼집 끈이 풀렸는가(결정 2692).
+func scabbard_untied() -> bool:
+	return _story_on() and StoryLine.scabbard_untied(flags, schedule.chapters)
+
+
 ## 첫머리의 글 판에 올릴 글. 장이 켜져 있고 마지막 장이 안 끝났고 판을 본 표시가 없고 그날의 첫 카운터일 때만 있다(아니면 빈 글).
-## 1일차면 첫 장의 prologue_text, 아니면 이어 하던 가게의 prologue_resume_text다.
+## 1일차면 첫 장의 prologue_text, 아니면 이어 하던 가게의 prologue_resume_text다. 막간이 남았으면 막간 글(결정 2689).
 func prologue_text() -> String:
+	if _story_on() and phase == Phase.COUNTER and index == 0 and results.is_empty() and declined.is_empty():
+		var interlude := interlude_chapter()
+		if interlude != null:
+			return StoryText.interlude_text(interlude, str(StoryLine.state(flags, interlude.id)["end"]), flags)
 	if not _story_on() or StoryLine.finished(flags, schedule.chapters) or flags.has(StoryLine.PROLOGUE_FLAG):
 		return ""
 	if phase != Phase.COUNTER or index != 0 or not results.is_empty() or not declined.is_empty():
@@ -263,6 +290,10 @@ func prologue_text() -> String:
 
 ## 글 판을 봤다고 적는다. 장이 꺼져 있거나 이미 적혀 있으면 아무것도 하지 않고 false.
 func mark_prologue_seen() -> bool:
+	var interlude := interlude_chapter()
+	if interlude != null:
+		flags.append(StoryLine.interlude_flag(interlude.act))
+		return true
 	if not _story_on() or flags.has(StoryLine.PROLOGUE_FLAG):
 		return false
 	flags.append(StoryLine.PROLOGUE_FLAG)

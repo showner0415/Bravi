@@ -1,7 +1,7 @@
 class_name ProloguePanel
 extends Control
 ## 첫머리의 글 판(계획 065a 결정 1602): 카운터 위에 겹친 어두운 바탕과 종이 판 하나. 칼집 자리는 묶인 칼집 그림이다(계획 067. 그림이 없으면 코드로 그린 자리표시).
-## 버튼 하나("문을 연다")를 누르면 dismissed를 내고 스스로 떼어 낸다. 표시를 적는 일은 부른 쪽의 몫이다.
+## 막간 판도 같은 판이다(072 — 2689). 버튼 하나("문을 연다")를 누르면 dismissed를 내고 스스로 떼어 낸다. 표시를 적는 일은 부른 쪽의 몫이다.
 
 signal dismissed
 
@@ -20,6 +20,7 @@ const DIM_COLOR := Color(0, 0, 0, 0.55)
 
 var _text := ""
 var _sign := ""
+var _untied := false
 var _go: Button
 
 
@@ -28,6 +29,13 @@ static func open(parent: Control, text: String, sign_text: String) -> ProloguePa
 	var panel := ProloguePanel.new()
 	panel._text = text
 	panel._sign = sign_text
+	# add_child가 _ready를 돌려 칼집과 작은 글을 짓기 전에 정한다(072 v1.1 T2).
+	var day = parent.get("day")
+	if day != null:
+		if day.has_method("interlude_untied"):
+			panel._untied = day.interlude_untied()
+		if sign_text == "" and day.has_method("interlude_sign"):
+			panel._sign = day.interlude_sign()
 	# 붙이기 전에 앵커를 둔다: _ready 안에서 두면 바탕이 크기 0으로 그려진다(설정 · 도움말 덮개와 같다).
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(panel)
@@ -79,10 +87,11 @@ func _ready() -> void:
 
 ## 묶인 칼집 그림(계획 067). 그림 파일이 없으면 짙은 고동 도형 하나와 끈 세 겹으로 돌아간다.
 func _make_scabbard() -> Control:
-	if ResourceLoader.exists(Ui.SCABBARD_TIED_PATH):
+	var path: String = Ui.SCABBARD_UNTIED_PATH if _untied and ResourceLoader.exists(Ui.SCABBARD_UNTIED_PATH) else Ui.SCABBARD_TIED_PATH
+	if ResourceLoader.exists(path):
 		var art := TextureRect.new()
 		art.name = "ScabbardSlot"
-		art.texture = load(Ui.SCABBARD_TIED_PATH) as Texture2D
+		art.texture = load(path) as Texture2D
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.custom_minimum_size = SCABBARD_SIZE
@@ -114,6 +123,8 @@ func _add_block(parent: Control, rect: Rect2, color: Color) -> void:
 func _on_go() -> void:
 	dismissed.emit()
 	var host := get_parent()
+	if host is Control:
+		Ui.refresh_scabbard(host)
 	if host != null:
 		host.remove_child(self)
 	queue_free()

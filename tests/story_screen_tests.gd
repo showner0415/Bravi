@@ -48,6 +48,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T412", "name": "도시 소식의 표시(시험용 장): 첫날 + wait 그날만 · 장 none · 열림 끝 다시 청함의 날 없음 · needs_end 다섯 · requires excluded · 같은 날 처음 · 마지막 장 뒤 없음 · 빈 목록 같음 · 폐점 씬의 칸 · 데이터 어김 일곱", "fn": t412_news_rules},
 		{"id": "T441", "name": "증인 줄 데이터(실제 일정, 088): cameo_problems가 빔 · 줄마다 이름 든 인물 · 2장 4줄 이상 · 5장 4줄 이상(declined 없음) · 1 · 3 · 4장 0줄", "fn": t523_cameo_data},
 		{"id": "T442", "name": "증인 줄의 표시(시험용 장, 088): 빈 cameos는 카드 같음 · 표시 있으면 끝 글 뒤에 줄 · ends 가름 · 처음 둘 · 앞 장 칸에만 · 끝난 날 아니면 없음 · 데이터 어김 여덟 · null 장", "fn": t524_cameo_rules},
+		{"id": "T449", "name": "막간의 틀(072 2689~2694): 막의 마지막 장 · 판 글 · 본 표시 · 칼집 · 카드 · 이름 — 칸 없으면 그대로", "fn": t449_interlude_frame},
 	]
 
 
@@ -983,4 +984,159 @@ func t524_cameo_rules() -> String:
 	# ⑧ chapter가 null이면 빈 목록
 	_expect(errs, Text.cameos_for(null, "kept", ended_flags).is_empty(), "[⑧] null 장의 줄이 비지 않았다")
 	_expect(errs, Text.end_text_with_cameos(null, "kept", ended_flags) == "", "[⑧] null 장의 글이 비지 않았다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T449
+
+## 막 1의 c1 · c2(c2에 막간 칸 전부, unties가 참)와 막 2의 c3. with_interlude가 거짓이면 c2 칸도 비운다.
+func _int_chapters(with_interlude: bool, unties := true) -> Array:
+	var c1 := _cam_chapter("c1", [])
+	var c2 := _cam_chapter("c2", [])
+	var c3 := _cam_chapter("c3", [])
+	c3.act = 2
+	if with_interlude:
+		c2.interlude_title = "막간 제목"
+		c2.interlude_text_kept = "지킨 뒤 본문"
+		c2.interlude_text_failed = "못 지킨 뒤 본문"
+		c2.interlude_text_declined = "돌려보낸 뒤 본문"
+		c2.interlude_sign = "작은 글"
+		c2.interlude_mood_kept = "지킨 분위기"
+		c2.interlude_mood_failed = "못 지킨 분위기"
+		c2.interlude_mood_declined = "돌려보낸 분위기"
+		c2.unties_scabbard = unties
+	return [c1, c2, c3]
+
+
+func _int_flags(end: String, c3_state := "none") -> PackedStringArray:
+	var out := _flags([_done("c1", 1, "kept", 3), _done("c2", 4, end, 8)])
+	if c3_state == "open":
+		out.append(Line.open_flag("c3", 9, "base"))
+	return out
+
+
+func _int_day(chapters: Array, flags: PackedStringArray) -> DayState:
+	var plain := Commission.new()
+	plain.client_name = "R1"
+	var typed: Array[Commission] = [plain]
+	var data := DayData.new()
+	data.commissions = typed
+	var built := DaySchedule.new()
+	built.days.append(data)
+	built.chapters.append_array(chapters)
+	built.tales.append(TaleData.new())
+	return _day_at(built, 10, 10, flags)
+
+
+func t449_interlude_frame() -> String:
+	var errs: Array[String] = []
+	var gap := Text.PARAGRAPH_GAP
+
+	# ① 칸 없음
+	var bare := _int_chapters(false)
+	var done_flags := _int_flags("kept")
+	_expect(errs, Line.interlude_now(done_flags, bare) == null, "[①] 칸이 없는데 interlude_now가 섰다")
+	# 칸이 없으면 지금 길(다음 장을 기다리는 이름 · 카드) 그대로 — 막간 글이 끼지 않는다.
+	_expect(errs, not Text.title_name(done_flags, bare).contains("막간"), "[①] 칸이 없는데 막간 이름이 섰다 %s" % Text.title_name(done_flags, bare))
+	_expect(errs, not str(Text.closing_card(done_flags, bare, 12, 10, {}).get("head", "")).contains("막간"), "[①] 칸이 없는데 막간 카드가 섰다")
+	_expect(errs, not Line.scabbard_untied(done_flags + _flags([Line.interlude_flag(1)]), bare), "[①] 칸이 없는데 칼집이 풀렸다")
+
+	# ② 막간
+	var full := _int_chapters(true)
+	var c2 := full[1] as StoryChapter
+	_expect(errs, Line.interlude_now(done_flags, full) == c2, "[②] interlude_now가 c2가 아니다")
+	_expect(errs, Line.interlude_pending(done_flags, full) == c2, "[②] interlude_pending이 c2가 아니다")
+	var seen := done_flags + _flags([Line.interlude_flag(1)])
+	_expect(errs, Line.interlude_pending(seen, full) == null and Line.interlude_now(seen, full) == c2, "[②] 본 뒤 pending이 남았거나 now가 꺼졌다")
+	_expect(errs, Text.title_name(done_flags, full) == Text.INTERLUDE_TITLE_FMT % c2.interlude_title, "[②] 이름 %s" % Text.title_name(done_flags, full))
+	var expected_mood := {"kept": c2.interlude_mood_kept, "failed": c2.interlude_mood_failed, "declined": c2.interlude_mood_declined}
+	for end: String in expected_mood:
+		var flags_e := _int_flags(end)
+		var card := Text.closing_card(flags_e, full, 12, 10, {})
+		_expect(errs, str(card.get("head", "")) == Text.INTERLUDE_HEAD_FMT % c2.interlude_title, "[②] %s 카드의 머리 %s" % [end, str(card.get("head", ""))])
+		_expect(errs, str(card.get("mood", "")) == str(expected_mood[end]), "[②] %s 카드의 mood %s" % [end, str(card.get("mood", ""))])
+		_expect(errs, not card.has("body") and not card.has("prior"), "[②] %s 카드에 body · prior가 있다" % end)
+		var progress := Line.progress(flags_e, full, 12, 10)
+		_expect(errs, card.has("progress") == (not progress.is_empty()), "[②] %s 카드의 progress 칸이 진행과 다르다" % end)
+
+	# ③ 줄
+	var l1 := _cam_line("f.a", "줄 하나", ["kept"])
+	var l2 := _cam_line("f.a", "줄 둘")
+	var l3 := _cam_line("f.b", "줄 셋")
+	var l4 := _cam_line("f.z", "줄 넷")
+	c2.interlude_lines.append_array([l1, l2, l3, l4])
+	var line_flags := done_flags + _flags(["f.a", "f.b"])
+	var texts: Array[String] = []
+	for line in Text.interlude_lines_for(c2, "kept", line_flags):
+		texts.append(line.text)
+	_expect(errs, texts == ["줄 하나", "줄 둘"], "[③] kept 줄 %s" % str(texts))
+	texts.clear()
+	for line in Text.interlude_lines_for(c2, "failed", line_flags):
+		texts.append(line.text)
+	_expect(errs, texts == ["줄 둘", "줄 셋"], "[③] failed 줄 %s" % str(texts))
+	_expect(errs, Text.interlude_text(c2, "kept", line_flags) == c2.interlude_text_kept + gap + "줄 하나" + gap + "줄 둘", "[③] kept 판 글")
+	c2.interlude_text_failed = ""
+	_expect(errs, Text.interlude_text(c2, "failed", line_flags) == "", "[③] 본문이 빈 끝의 글이 비지 않았다")
+	c2.interlude_text_failed = "못 지킨 뒤 본문"
+	c2.interlude_lines.clear()
+
+	# ④ 칼집
+	_expect(errs, Line.scabbard_untied(seen, full), "[④] kept + 본 표시인데 칼집이 안 풀렸다")
+	_expect(errs, not Line.scabbard_untied(done_flags, full), "[④] 본 표시가 없는데 칼집이 풀렸다")
+	for end in ["failed", "declined"]:
+		_expect(errs, not Line.scabbard_untied(_int_flags(end) + _flags([Line.interlude_flag(1)]), full), "[④] %s인데 칼집이 풀렸다" % end)
+	var no_untie := _int_chapters(true, false)
+	_expect(errs, not Line.scabbard_untied(seen, no_untie), "[④] unties가 거짓인데 칼집이 풀렸다")
+
+	# ⑤ 2막이 열림
+	var open_flags := _int_flags("kept", "open")
+	_expect(errs, Line.interlude_now(open_flags, full) == null, "[⑤] c3이 열렸는데 interlude_now가 남았다")
+	_expect(errs, Text.title_name(open_flags, full) == Text.TITLE_FMT % [Text.chapter_label(full, 2), (full[2] as StoryChapter).title], "[⑤] 이름 %s" % Text.title_name(open_flags, full))
+
+	# ⑥ 데이터 어김
+	var known := _flags(["f.k"])
+	_expect(errs, Text.interlude_problems(full, known).is_empty(), "[⑥] 바른 막간이 걸렸다 %s" % str(Text.interlude_problems(full, known)))
+	var bad_cases: Array = []
+	var m1 := _int_chapters(true)
+	(m1[0] as StoryChapter).interlude_title = "마지막 아님"
+	bad_cases.append(["c1에 칸", m1, "마지막 장이 아니다"])
+	var m2 := _int_chapters(true)
+	(m2[1] as StoryChapter).interlude_mood_failed = ""
+	bad_cases.append(["mood 비움", m2, "interlude_mood_failed가 비었다"])
+	var m3 := _int_chapters(true)
+	(m3[1] as StoryChapter).interlude_text_kept = "가".repeat(Text.INTERLUDE_MAX + 1)
+	bad_cases.append(["본문 111자", m3, "interlude_text_kept이"])
+	var m4 := _int_chapters(true)
+	(m4[1] as StoryChapter).interlude_lines.append(_cam_line("f.k", "가".repeat(Text.INTERLUDE_LINE_MAX + 1)))
+	bad_cases.append(["줄 41자", m4, "글이"])
+	var m5 := _int_chapters(true)
+	(m5[1] as StoryChapter).interlude_lines.append(_cam_line("no.such", "가"))
+	bad_cases.append(["모르는 flag", m5, "데이터가 남기지 않고"])
+	var m6 := _int_chapters(true)
+	(m6[1] as StoryChapter).interlude_lines.append(_cam_line("story.act.2", "가"))
+	bad_cases.append(["막 2 표시", m6, "데이터가 남기지 않고"])
+	for entry: Array in bad_cases:
+		var found := Text.interlude_problems(entry[1], known)
+		_expect(errs, _has_problem(found, str(entry[2])), "[⑥] %s를 못 잡았다 %s" % [str(entry[0]), str(found)])
+	var m7 := _int_chapters(true)
+	(m7[1] as StoryChapter).interlude_lines.append(_cam_line("story.act.1", "가"))
+	_expect(errs, Text.interlude_problems(m7, known).is_empty(), "[⑥] story.act.1 줄이 걸렸다 %s" % str(Text.interlude_problems(m7, known)))
+
+	# ⑦ DayState
+	for end in ["kept", "failed"]:
+		var day := _int_day(_int_chapters(true), _int_flags(end))
+		var chapter := day.schedule.chapters[1] as StoryChapter
+		_expect(errs, day.prologue_text() == Text.interlude_text(chapter, end, day.flags), "[⑦] %s 첫 카운터의 prologue_text %s" % [end, day.prologue_text()])
+		_expect(errs, day.interlude_sign() == chapter.interlude_sign, "[⑦] %s의 interlude_sign" % end)
+		_expect(errs, day.interlude_untied() == (end == "kept"), "[⑦] %s의 interlude_untied" % end)
+		_expect(errs, not day.scabbard_untied(), "[⑦] 본 표시 전에 칼집이 풀렸다")
+		_expect(errs, day.mark_prologue_seen(), "[⑦] mark_prologue_seen이 false")
+		_expect(errs, day.flags.has("story.interlude.1") and day.prologue_text() == "", "[⑦] %s 본 뒤의 표시 · 글" % end)
+		_expect(errs, day.scabbard_untied() == (end == "kept"), "[⑦] %s 본 뒤의 scabbard_untied" % end)
+	var off := _int_day(_int_chapters(true), _int_flags("kept"))
+	off.schedule.tales.clear()
+	_expect(errs, off.prologue_text() == "" and off.interlude_sign() == "" and not off.interlude_untied() and not off.scabbard_untied(), "[⑦] 장이 꺼진 일정의 넷이 비지 않았다")
+	var mid := _int_day(_int_chapters(true), _int_flags("kept"))
+	mid.results.append({})
+	_expect(errs, mid.prologue_text() == "", "[⑦] 첫 카운터가 아닌데 prologue_text가 있다")
 	return "OK" if errs.is_empty() else " / ".join(errs)

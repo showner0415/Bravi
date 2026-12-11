@@ -39,9 +39,69 @@ const NEWS_DEFAULT_DECLINE_WAIT := 7
 const CAMEO_MAX := 60
 const CAMEO_LIMIT := 2
 const CAMEO_ENDS := ["kept", "failed", "declined"]
+## 막의 마지막 장 뒤 막간(결정 2689~2694).
+const INTERLUDE_HEAD_FMT := "막간 — 「%s」 뒤"
+const INTERLUDE_TITLE_FMT := " · 이야기 막간 — 「%s」 뒤"
+const INTERLUDE_MAX := 110
+const INTERLUDE_PARAGRAPHS := 3
+const INTERLUDE_LINE_MAX := 40
+const INTERLUDE_LINE_LIMIT := 2
 
 
 # ---------------------------------------------------------------- 짓기
+
+## 막간의 줄: cameos_for와 같은 규칙, 칸 interlude_lines · 한도 INTERLUDE_LINE_LIMIT.
+static func interlude_lines_for(chapter: StoryChapter, end: String, flags: PackedStringArray) -> Array[StoryCameo]:
+	var out: Array[StoryCameo] = []
+	if chapter == null:
+		return out
+	for line in chapter.interlude_lines:
+		if line == null or not flags.has(line.flag):
+			continue
+		if not line.ends.is_empty() and not line.ends.has(end):
+			continue
+		out.append(line)
+		if out.size() >= INTERLUDE_LINE_LIMIT:
+			break
+	return out
+
+
+## 막간 끝의 본문. 모르는 끝이면 빈 글.
+static func interlude_body(chapter: StoryChapter, end: String) -> String:
+	if chapter == null:
+		return ""
+	match end:
+		StoryLine.END_KEPT:
+			return chapter.interlude_text_kept
+		StoryLine.END_FAILED:
+			return chapter.interlude_text_failed
+		StoryLine.END_DECLINED:
+			return chapter.interlude_text_declined
+	return ""
+
+
+## 막간 판의 글: 본문 + 줄마다 한 문단. 본문이 비면 빈 글.
+static func interlude_text(chapter: StoryChapter, end: String, flags: PackedStringArray) -> String:
+	var text := interlude_body(chapter, end)
+	if text == "":
+		return ""
+	for line in interlude_lines_for(chapter, end, flags):
+		text += PARAGRAPH_GAP + line.text
+	return text
+
+
+static func interlude_mood(chapter: StoryChapter, end: String) -> String:
+	if chapter == null:
+		return ""
+	match end:
+		StoryLine.END_KEPT:
+			return chapter.interlude_mood_kept
+		StoryLine.END_FAILED:
+			return chapter.interlude_mood_failed
+		StoryLine.END_DECLINED:
+			return chapter.interlude_mood_declined
+	return ""
+
 
 ## 열쇠 의뢰의 사연에 갈래 문단을 둘째 문단으로 붙인다. 문단이 비면 사연 그대로.
 static func compose_dialogue(dialogue: String, paragraph: String) -> String:
@@ -82,7 +142,12 @@ static func current_index(flags: PackedStringArray, chapters: Array) -> int:
 
 ## 처음 화면의 저장 정보 줄 끝에 붙는 글. 지금 장이 없거나 마지막 장이 끝났으면 빈 글.
 static func title_name(flags: PackedStringArray, chapters: Array) -> String:
-	if chapters.is_empty() or StoryLine.finished(flags, chapters):
+	if chapters.is_empty():
+		return ""
+	var interlude := StoryLine.interlude_now(flags, chapters)
+	if interlude != null:
+		return INTERLUDE_TITLE_FMT % interlude.interlude_title
+	if StoryLine.finished(flags, chapters):
 		return ""
 	var at := current_index(flags, chapters)
 	if at < 0:
@@ -142,6 +207,10 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 	if raw_ended is Dictionary:
 		ended = raw_ended
 	var ended_chapter := StoryLine.find(chapters, StringName(str(ended.get("chapter", ""))))
+	if ended_chapter == null:
+		var interlude := StoryLine.interlude_now(flags, chapters)
+		if interlude != null:
+			return _interlude_card(interlude, flags, chapters, day, reputation, tales, news)
 	if StoryLine.finished(flags, chapters) and ended_chapter == null:
 		return card
 	var opened_chapter := StoryLine.find(chapters, StringName(str(summary.get("story_opened", ""))))
@@ -172,21 +241,40 @@ static func closing_card(flags: PackedStringArray, chapters: Array, day: int, re
 
 	var progress := StoryLine.progress(flags, chapters, day, reputation, tales)
 	if not progress.is_empty():
-		var knot_need := int(progress["knots_need"])
-		if bool(progress["all_but_day"]):
-			card["progress"] = (PROGRESS_DAY_KNOT_FMT if knot_need > 0 else PROGRESS_DAY_FMT) % int(progress["day_need"])
-		else:
-			var line: String = PROGRESS_FMT % [int(progress["reputation"]), int(progress["reputation_need"]),
-				int(progress["done"]), int(progress["done_need"])]
-			if knot_need > 0:
-				line += PROGRESS_KNOT_FMT % [int(progress["knots"]), knot_need]
-			card["progress"] = line
+		card["progress"] = _progress_line(progress)
 	if not news.is_empty():
 		var event := opened_chapter != null or ended_chapter != null or retry_day > 0
 		var found := news_for(flags, chapters, news, day, event)
 		if found != null:
 			card["news"] = found.text
 	return card
+
+
+## 막간이 선 날의 폐점 카드(결정 2690): {head, mood, progress, news}. body · prior는 없다.
+static func _interlude_card(interlude: StoryChapter, flags: PackedStringArray, chapters: Array, day: int, reputation: int, tales: Array, news: Array) -> Dictionary:
+	var card := {"head": INTERLUDE_HEAD_FMT % interlude.interlude_title}
+	var mood := interlude_mood(interlude, str(StoryLine.state(flags, interlude.id)["end"]))
+	if mood != "":
+		card["mood"] = mood
+	var progress := StoryLine.progress(flags, chapters, day, reputation, tales)
+	if not progress.is_empty():
+		card["progress"] = _progress_line(progress)
+	if not news.is_empty():
+		var found := news_for(flags, chapters, news, day, false)
+		if found != null:
+			card["news"] = found.text
+	return card
+
+
+static func _progress_line(progress: Dictionary) -> String:
+	var knot_need := int(progress["knots_need"])
+	if bool(progress["all_but_day"]):
+		return (PROGRESS_DAY_KNOT_FMT if knot_need > 0 else PROGRESS_DAY_FMT) % int(progress["day_need"])
+	var line: String = PROGRESS_FMT % [int(progress["reputation"]), int(progress["reputation_need"]),
+		int(progress["done"]), int(progress["done_need"])]
+	if knot_need > 0:
+		line += PROGRESS_KNOT_FMT % [int(progress["knots"]), knot_need]
+	return line
 
 
 ## 오늘 폐점에 설 도시 소식: 목록 차례로 처음 맞는 하나, 없으면 null(결정 2117). event는 장의 열림 · 끝 · 다시 청함이 있는 날이다.
@@ -392,6 +480,84 @@ static func cameo_problems(chapters: Array, all_flags: PackedStringArray) -> Pac
 				if _cameo_ends_overlap(x.ends, y.ends):
 					out.append("%s: 증인 %d · %d번이 같은 flag의 끝이 겹친다" % [cid, a, b])
 	return out
+
+
+## 막간 데이터가 2694의 규칙 안인지 본다.
+static func interlude_problems(chapters: Array, all_flags: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for k in chapters.size():
+		var chapter := chapters[k] as StoryChapter
+		if chapter == null:
+			continue
+		var has_any := chapter.interlude_title != "" or chapter.interlude_text_kept != "" or chapter.interlude_text_failed != "" \
+			or chapter.interlude_text_declined != "" or chapter.interlude_sign != "" or chapter.interlude_mood_kept != "" \
+			or chapter.interlude_mood_failed != "" or chapter.interlude_mood_declined != "" or not chapter.interlude_lines.is_empty() \
+			or chapter.unties_scabbard
+		if not has_any:
+			continue
+		var cid := String(chapter.id)
+		if StoryLine.act_last(chapters, chapter.act) != chapter:
+			out.append("%s.interlude_*가 막 %d의 마지막 장이 아니다" % [cid, chapter.act])
+		var texts := {"interlude_title": chapter.interlude_title, "interlude_text_kept": chapter.interlude_text_kept,
+			"interlude_text_failed": chapter.interlude_text_failed, "interlude_text_declined": chapter.interlude_text_declined,
+			"interlude_sign": chapter.interlude_sign, "interlude_mood_kept": chapter.interlude_mood_kept,
+			"interlude_mood_failed": chapter.interlude_mood_failed, "interlude_mood_declined": chapter.interlude_mood_declined}
+		for field in texts:
+			var value: String = texts[field]
+			if value == "":
+				out.append("%s.%s가 비었다" % [cid, field])
+				continue
+			if field == "interlude_title":
+				_check(out, cid, field, value, TITLE_MAX, 1)
+			elif field == "interlude_sign":
+				_check(out, cid, field, value, SIGN_MAX, 1)
+			elif String(field).begins_with("interlude_mood"):
+				_check(out, cid, field, value, MOOD_MAX, 1)
+			else:
+				_check(out, cid, field, value, INTERLUDE_MAX, INTERLUDE_PARAGRAPHS)
+		var earlier := PackedStringArray()
+		for j in k:
+			var before := chapters[j] as StoryChapter
+			if before != null:
+				earlier.append(String(before.id))
+		for i in chapter.interlude_lines.size():
+			var line := chapter.interlude_lines[i]
+			var tag := "%s 막간 줄 %d번" % [cid, i]
+			if line == null:
+				out.append("%s이 비었다" % tag)
+				continue
+			if line.text.length() < 1 or line.text.length() > INTERLUDE_LINE_MAX:
+				out.append("%s: 글이 %d자다(1~%d)" % [tag, line.text.length(), INTERLUDE_LINE_MAX])
+			if _paragraph_count(line.text) > 1:
+				out.append("%s: 글의 문단이 둘 이상이다" % tag)
+			if line.flag == "":
+				out.append("%s: flag가 비었다" % tag)
+			elif not all_flags.has(line.flag) and not _cameo_end_flag_ok(line.flag, earlier) and not _act_flag_ok(line.flag, chapter.act):
+				out.append("%s: flag %s를 데이터가 남기지 않고 앞 장의 끝 표시도 막 표시도 아니다" % [tag, line.flag])
+			var seen := {}
+			for end in line.ends:
+				if not CAMEO_ENDS.has(end):
+					out.append("%s: ends의 '%s'를 모른다" % [tag, end])
+				if seen.has(end):
+					out.append("%s: ends의 '%s'가 겹친다" % [tag, end])
+				seen[end] = true
+		for a in chapter.interlude_lines.size():
+			for b in range(a + 1, chapter.interlude_lines.size()):
+				var x := chapter.interlude_lines[a]
+				var y := chapter.interlude_lines[b]
+				if x == null or y == null or x.flag != y.flag:
+					continue
+				if _cameo_ends_overlap(x.ends, y.ends):
+					out.append("%s: 막간 줄 %d · %d번이 같은 flag의 끝이 겹친다" % [cid, a, b])
+	return out
+
+
+## story.act.<k>(1 ≤ k ≤ 장의 막)만 바른 표시다.
+static func _act_flag_ok(flag: String, act: int) -> bool:
+	var parts := flag.split(".")
+	if parts.size() != 3 or parts[0] != "story" or parts[1] != "act" or not parts[2].is_valid_int():
+		return false
+	return parts[2].to_int() >= 1 and parts[2].to_int() <= act
 
 
 static func _cameo_end_flag_ok(flag: String, earlier: PackedStringArray) -> bool:

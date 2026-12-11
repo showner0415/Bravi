@@ -21,6 +21,8 @@ const END_DECLINED := "declined"
 const TALE_CLOSED_PREFIX := "tale_closed."
 ## 첫머리의 글 판을 본 표시(계획 065a 결정 1602).
 const PROLOGUE_FLAG := "story.prologue"
+## 막간 판을 본 표시(결정 2689).
+const INTERLUDE_PREFIX := "story.interlude."
 const NONE := "none"
 const OPEN := "open"
 const DONE := "done"
@@ -249,6 +251,54 @@ static func on_decline(flags: PackedStringArray, chapters: Array, tale_id: Strin
 	if chapter == null or not flags.has(TALE_CLOSED_PREFIX + String(tale_id)):
 		return flags.duplicate()
 	return _closed(flags, String(chapter.id), chapter_first_day(flags, chapter.id), END_DECLINED)
+
+
+static func interlude_flag(act: int) -> String:
+	return "%s%d" % [INTERLUDE_PREFIX, act]
+
+
+## 목록에서 act가 같은 마지막 장. 없으면 null.
+static func act_last(chapters: Array, act: int) -> StoryChapter:
+	var found: StoryChapter = null
+	for entry in chapters:
+		var chapter := entry as StoryChapter
+		if chapter != null and chapter.act == act:
+			found = chapter
+	return found
+
+
+## 지금 서 있는 막간의 장(결정 2691): 열렸거나 끝난 가장 뒤 장이 끝났고, 그 막의 마지막 장이며, 막간 제목이 있다. 다음 막의 장이 열리면 null.
+static func interlude_now(flags: PackedStringArray, chapters: Array) -> StoryChapter:
+	var current: StoryChapter = null
+	for entry in chapters:
+		var chapter := entry as StoryChapter
+		if chapter != null and str(state(flags, chapter.id)["state"]) != NONE:
+			current = chapter
+	if current == null or str(state(flags, current.id)["state"]) != DONE:
+		return null
+	if current.interlude_title == "" or act_last(chapters, current.act) != current:
+		return null
+	return current
+
+
+## 막간이 서 있고 아직 판을 보지 않은 장.
+static func interlude_pending(flags: PackedStringArray, chapters: Array) -> StoryChapter:
+	var chapter := interlude_now(flags, chapters)
+	if chapter == null or flags.has(interlude_flag(chapter.act)):
+		return null
+	return chapter
+
+
+## 끈 풀린 칼집(결정 2692): 칼집을 푸는 장이 kept로 끝났고 그 막간 판을 봤다.
+static func scabbard_untied(flags: PackedStringArray, chapters: Array) -> bool:
+	for entry in chapters:
+		var chapter := entry as StoryChapter
+		if chapter == null or not chapter.unties_scabbard or chapter.interlude_title == "":
+			continue
+		var st := state(flags, chapter.id)
+		if str(st["state"]) == DONE and str(st["end"]) == END_KEPT and flags.has(interlude_flag(chapter.act)):
+			return true
+	return false
 
 
 ## 마지막 장이 끝났는가.
