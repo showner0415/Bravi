@@ -27,6 +27,10 @@ enum Branch { GEAR, TRAINING, INTERIOR, APPRENTICE }
 @export var lock_note := ""
 ## 참이면 산 다음 날 하루만 일하고 다음 폐점에 들어설 때 가진 것에서 빠진다(계획 089 결정 2667).
 @export var daily := false
+## 비지 않으면 이 표시 가운데 하나라도 flags에 있을 때 선다(계획 090 결정 2681).
+@export var unlock_any := PackedStringArray()
+## 비지 않으면 그 id의 물건을 가진 뒤에 선다(계획 090 결정 2681).
+@export var requires_owned: StringName = &""
 
 
 ## 규칙 하나에 이 효과를 더한다. 그 속성이 없거나 숫자가 아니면 건너뛰고 경고를 남긴다.

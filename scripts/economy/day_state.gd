@@ -9,7 +9,7 @@ extends RefCounted
 ## 부상은 그날 남은 결투를 줄인다(duels_lost, 계획 R03).
 ## 못 만난 이야기 손님은 다른 날 줄에 다시 선다(TaleLine, 계획 R03b). 표시는 flags의 tale_ 글이고 저장에 새 칸은 없다.
 ## 단계에 맞지 않는 요청은 아무것도 바꾸지 않고 false를 돌려준다(오류를 찍지 않는다).
-## 수입은 정산 때마다 소지금에 더하고, 지출(임대료 + 치료비)은 폐점에 들어설 때 한 번 뺀다.
+## 수입은 정산 때마다 소지금에 더하고, 지출(임대료 + 치료비)은 폐점에 들어설 때 한 번 뺀다. 견습의 몫과 품삯도 그때 한 번(2678).
 ## 업그레이드는 폐점에서 사고, 그 효과는 다음 날부터 난다(사는 때가 그날의 정산과 지출이 끝난 뒤다).
 ## 하루치는 owned에 든 채 저장된다(2667).
 
@@ -72,6 +72,8 @@ var _haggle_index := -1
 var _side := 0
 ## 이 폐점에서 처음 열린 업그레이드의 id(unlocked_today).
 var _unlocked_today: Array[StringName] = []
+## 아침에 이미 열려 있던 unlock_any 물건의 id. 하루의 변수이고 저장하지 않는다(계획 090 2681).
+var _open_morning_any: Array[StringName] = []
 ## 오늘 규칙이 줄에 끼운 이야기의 id와, 오늘 맡아 정산한 이야기의 id. 하루의 변수이고 저장하지 않는다(아침의 플래그와 날로 다시 지어진다).
 var _returned := PackedStringArray()
 var _settled_tales: Array[String] = []
@@ -475,7 +477,8 @@ func last_result() -> Dictionary:
 ## 폐점 요약. 폐점 단계에서만 채워져 있다.
 ## income, rent, injuries, medical, expenses, profit, money_start(그날 아침의 소지금), money_before, money_after,
 ## duels(오늘의 결투 수), duels_lost(부상이 가져간 결투 수), declined(돌려보낸 손님의 이름들), missed(만나지 못한 손님 수),
-## tales_waiting(다른 날 다시 올 이야기 손님 수 — 기다리는 것도 센다. 꺼져 있으면 0)
+## tales_waiting(다른 날 다시 올 이야기 손님 수 — 기다리는 것도 센다. 꺼져 있으면 0),
+## apprentice({jobs: [{client_name, done, pay}], pay, wage} — 견습 칸이 0이면 열쇠가 없다. profit은 이미 견습을 더한 값)
 func closing_summary() -> Dictionary:
 	return _summary
 
@@ -486,8 +489,20 @@ func owns(upgrade: UpgradeData) -> bool:
 
 
 ## 가게에 설 수 있는가: 잠금 표시가 비었거나 flags에 있다. 가진 것은 열림과 상관없이 일한다(결정 1261).
+## unlock_any는 하나라도 · requires_owned는 가진 뒤(결정 2681).
 func is_unlocked(upgrade: UpgradeData) -> bool:
-	return upgrade != null and (upgrade.unlock_flag == "" or flags.has(upgrade.unlock_flag))
+	if upgrade == null:
+		return false
+	if upgrade.unlock_flag != "" and not flags.has(upgrade.unlock_flag):
+		return false
+	if not upgrade.unlock_any.is_empty():
+		var any_open := false
+		for entry in upgrade.unlock_any:
+			if flags.has(entry):
+				any_open = true
+		if not any_open:
+			return false
+	return upgrade.requires_owned == &"" or owned.has(upgrade.requires_owned)
 
 
 ## 열려서 살 수 있는 후보. 목록의 순서이고 열린 것만이다(가게 화면은 잠긴 줄까지 목록 전부를 세운다 — 계획 R03d 결정 1274).
@@ -874,6 +889,11 @@ func _begin_day() -> void:
 	_haggle_index = -1
 	day_start_reputation = reputation
 	_guest_count = _guests_for(data)
+	_open_morning_any = []
+	if catalog != null:
+		for upgrade in catalog.upgrades:
+			if upgrade != null and not upgrade.unlock_any.is_empty() and is_unlocked(upgrade):
+				_open_morning_any.append(upgrade.id)
 	# 손님이 없거나 맡을 수 있는 결투가 없으면 곧바로 폐점이다.
 	if commission_count() == 0 or duels_left() <= 0:
 		_enter_closing()
@@ -897,7 +917,60 @@ func _mark_injury_lost() -> void:
 			_unlocked_today.append(upgrade.id)
 
 
-## 폐점에 들어선다. 지출을 한 번 빼고 요약을 만든다.
+## 견습이 맡을 수 있는 손님인가(계획 090 2677). 평판 · 표시를 움직이지 않는 일이라 짝 · 이야기 · 궂은일은 뺀다.
+static func apprentice_takes(commission: Commission, tales: Array) -> bool:
+	if commission == null or commission.partner != null or commission.base_reward <= 0:
+		return false
+	if TaleLine.find(tales, commission) != null:
+		return false
+	var on_success: int = int(commission.reputation_effect.get("success", 0))
+	return on_success >= 0
+
+
+## 견습의 주사위(0~99). 씨앗 · 날 · 줄의 자리가 같으면 같은 값이고 흥정 주사위의 씨앗과 겹치지 않는다(2678).
+func apprentice_roll(slot: int) -> int:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = dice_seed * 1000003 + day_number * 1009 + 600 + slot
+	return dice.randi_range(0, 99)
+
+
+## 견습의 하루: 줄 끝에서 돌아간 손님을 apprentice_jobs까지 맡는다. 칸이 0이면 빈 사전.
+## 평판 · 표시 · 결과 목록을 움직이지 않는다(줄이 갈리지 않게 — 2678).
+func _apprentice_day() -> Dictionary:
+	var rules_now := effective_rules()
+	if rules_now.apprentice_jobs <= 0:
+		return {}
+	var tales: Array = schedule.tales if _tales_on() else []
+	var jobs: Array = []
+	var pay := 0
+	var skill := clampi(rules_now.apprentice_skill, 0, 100)
+	var share := clampi(rules_now.apprentice_pay_percent, 0, 100)
+	if data != null:
+		for slot in range(results.size() + declined.size(), mini(commission_count(), data.commissions.size())):
+			if jobs.size() >= rules_now.apprentice_jobs:
+				break
+			var commission: Commission = data.commissions[slot]
+			if not apprentice_takes(commission, tales):
+				continue
+			var done := apprentice_roll(slot) < skill
+			var earned := round_div(commission.base_reward, share, 100) if done else 0
+			pay += earned
+			jobs.append({"client_name": commission.client_name, "done": done, "pay": earned})
+	return {"jobs": jobs, "pay": pay, "wage": maxi(rules_now.apprentice_wage, 0) * jobs.size()}
+
+
+## 이 폐점에서 새로 열린 unlock_any 물건을 기억한다(아침에 닫혀 있었고 부상 표시로 센 것이 아닌 것).
+func _note_opened_any() -> void:
+	if catalog == null:
+		return
+	for upgrade in catalog.upgrades:
+		if upgrade == null or upgrade.unlock_any.is_empty() or not is_unlocked(upgrade):
+			continue
+		if not _open_morning_any.has(upgrade.id) and not _unlocked_today.has(upgrade.id):
+			_unlocked_today.append(upgrade.id)
+
+
+## 폐점에 들어선다. 지출을 한 번 빼고 요약을 만든다. 견습의 몫과 품삯은 이때 한 번(2678).
 func _enter_closing() -> void:
 	_mark_injury_lost()
 	if _tales_on():
@@ -907,6 +980,7 @@ func _enter_closing() -> void:
 		var before := flags
 		flags = StoryLine.on_close(flags, schedule.chapters, day_number, reputation, schedule.tales)
 		story_opened = _opened_chapter(before, flags)
+	_note_opened_any()
 	var income := 0
 	var injuries := 0
 	var medical := 0
@@ -919,13 +993,16 @@ func _enter_closing() -> void:
 	var expenses := rent + medical
 	var before := money
 	money -= expenses
+	var apprentice := _apprentice_day()
+	var apprentice_net := int(apprentice["pay"]) - int(apprentice["wage"]) if not apprentice.is_empty() else 0
+	money += apprentice_net
 	_summary = {
 		"income": income,
 		"rent": rent,
 		"injuries": injuries,
 		"medical": medical,
 		"expenses": expenses,
-		"profit": income - expenses,
+		"profit": income - expenses + apprentice_net,
 		"money_start": before - income,
 		"money_before": before,
 		"money_after": money,
@@ -943,6 +1020,8 @@ func _enter_closing() -> void:
 		_summary["story_opened"] = story_opened
 		_summary["story_ended"] = _story_ended.duplicate()
 		_summary["story_retry_day"] = _story_retry_day
+	if not apprentice.is_empty():
+		_summary["apprentice"] = apprentice
 	_expire_daily()
 	phase = Phase.CLOSING
 

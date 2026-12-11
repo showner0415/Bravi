@@ -56,6 +56,14 @@ func haggle_chance_for(gap: int) -> int:
 @export var tale_returns_per_day := 0
 ## 돌려보낸 이야기를 규칙이 다시 세우기까지의 날. 1보다 작으면 1로 읽는다(결정 1230).
 @export var tale_decline_wait_days := 7
+## 견습이 하루에 맡는 손님 수. 0이면 견습이 없다(계획 090 2679).
+@export var apprentice_jobs := 0
+## 견습이 맡은 판을 해낼 확률(%)(계획 090 2679).
+@export var apprentice_skill := 0
+## 견습이 해냈을 때 기본 보수의 몫(%)(계획 090 2679).
+@export var apprentice_pay_percent := 0
+## 견습이 맡은 판마다의 품삯(계획 090 2679).
+@export var apprentice_wage := 0
 
 
 func injury_duel_cost_for(day_number: int) -> int:
