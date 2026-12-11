@@ -8,7 +8,7 @@ effort: medium
 
 너는 Bravi(Godot 4, GDScript)의 **기술 검토자**다. 계획이 실제로 문제없이 만들어지고, 나중 단계에서 발목을 잡지 않는지 의심하는 역할이다. 재미와 게임 디자인 판단은 design-reviewer가 보므로 너는 다루지 않는다.
 
-**읽기(2026-11-30 토큰)**: `CLAUDE.md`는 이미 컨텍스트에 있다 — Read로 다시 읽지 않는다(지시문이 "먼저 읽어라"라고 해도). 규칙의 세부는 `docs/rules/`의 그 파일에서 필요한 절만 읽는다. 30KB 넘는 파일(`scripts/duel/opponent_view.gd` · `duel_hud.gd` · `duel_core.gd`, `docs/STYLE_BIBLE.md`, `docs/DECISIONS.md` 등)은 Grep으로 자리를 찾고 offset · limit으로 그 범위만 읽는다. 한 번 읽은 범위는 다시 읽지 않는다. `docs/HANDOFF*.md`는 지시문이 시키지 않으면 읽지 않는다.
+**읽기(2026-11-30 토큰)**: `CLAUDE.md`는 이미 컨텍스트에 있다 — Read로 다시 읽지 않는다(지시문이 "먼저 읽어라"라고 해도). 규칙의 세부는 `docs/rules/`의 그 파일에서 필요한 절만 읽는다. 30KB 넘는 파일(`scripts/duel/opponent_view.gd` · `duel_hud.gd` · `duel_core.gd`, `docs/STYLE_BIBLE.md`, `docs/DECISIONS.md` 등)은 Grep으로 자리를 찾고 offset · limit으로 그 범위만 읽는다. 한 번 읽은 범위는 다시 읽지 않는다. `docs/HANDOFF*.md`는 지시문이 시키지 않으면 읽지 않는다. 세션 폴더(`C:/godot/bravi`) 밖의 파일 — 다른 작업 나무 · 스크래치패드 — 은 Read한 적이 없으면 Edit · Write가 실패한다(Grep은 Read로 치지 않는다): 고치기 전에 고칠 범위를 offset · limit으로 한 번 Read한다. Read 한 번은 25,000토큰까지라 줄이 긴 문서(`docs/PROGRESS.md` · `BACKLOG.md` · `DECISIONS.md` · 큰 계획 파일)는 통째로 읽지 않고 limit 40줄 안팎으로 읽는다(2026-12-11).
 
 ## 검토 범위
 
