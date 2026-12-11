@@ -1,0 +1,357 @@
+extends RefCounted
+## T540: 관중 앞에서 셈(계획 R09e C1, 결정 5144~5146) — 메모리의 FlourishCondition과 손으로 지은 기록만 쓴다.
+## T541: 데이터(5147 · 5148 · 5151). T542: 머리 스침 여유(5152). T543: 결투 화면(화면에 띄우는 의뢰는 사본).
+
+const DT := preload("res://scripts/duel/duel_types.gd")
+const ChainTests := preload("res://tests/chain_tests.gd")
+const ChapterTests := preload("res://tests/chapter_tests.gd")
+const SequelTests := preload("res://tests/sequel_tests.gd")
+
+const AR := DT.AttackResult
+const SR := DT.StrikeResult
+const PART := DT.Part
+
+const REACT := 0.25
+const HEAD_FLOOR := 0.20
+const COND_TEXT_LIMIT := 74.0
+const RULES_PATH := "res://data/duel_rules.tres"
+const RAPIER_PATH := "res://data/weapons/rapier.tres"
+const TRIAL_DIR := "res://data/trials"
+const COMMISSION_DIR := "res://data/commissions"
+const DUEL_PATH := "res://scenes/duel/duel.tscn"
+const CROWD_TRIALS: Array[String] = [
+	"res://data/trials/r09e_crowd_ball.tres",
+	"res://data/trials/r09e_crowd_guild.tres",
+]
+const COUNT_WORDS := {1: "한 번", 2: "두 번", 3: "세 번", 4: "네 번"}
+
+var _tree: SceneTree
+var _live: Array[Node] = []
+
+
+func list(tree: SceneTree) -> Array:
+	_tree = tree
+	return [
+		{"id": "T540", "name": "관중 앞에서 셈: 박수 셋 · 상한 · 박수 아닌 것 · 끝 뒤 · 키 없음 · 시각 · 글 · 게이지 · 귀띔 · 덮지 않은 것 · 의뢰 점수", "fn": t540_flourish_math},
+		{"id": "T541", "name": "관중 앞에서 데이터: 두 트리의 규칙 · 상대 규칙 · 시험 쪽 · 사연의 말 규칙 · 조합 열쇠", "fn": t541_flourish_data},
+		{"id": "T542", "name": "머리 스침 여유: 시험 상대 × 모든 단의 머리 열림 − (반응 + 예비)", "fn": t542_head_slack},
+		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
+	]
+
+
+func cleanup() -> void:
+	_free_live()
+
+
+func _free_live() -> void:
+	for node in _live:
+		if is_instance_valid(node):
+			if node.get_parent() != null:
+				node.get_parent().remove_child(node)
+			node.free()
+	_live.clear()
+
+
+func _expect(errs: Array[String], cond: bool, msg: String) -> void:
+	if not cond:
+		errs.append(msg)
+
+
+func _result(errs: Array[String]) -> String:
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ 기록 도우미
+
+func _p(t: float) -> Dictionary:
+	return {"type": DuelRecord.STRIKE, "t": t, "result": SR.PARRIED}
+
+
+func _b(t: float) -> Dictionary:
+	return {"type": DuelRecord.STRIKE, "t": t, "result": SR.BLOCKED}
+
+
+func _att(t: float, result: int, part: int, extra := {}) -> Dictionary:
+	var ev := {"type": DuelRecord.ATTACK, "t": t, "result": result, "part": part, "direction": DT.Direction.CENTER, "height": DT.Height.MID,
+		"distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false}
+	ev.merge(extra, true)
+	return ev
+
+
+func _h(t: float) -> Dictionary:
+	return _att(t, AR.GRAZE, PART.HEAD)
+
+
+func _lunge(t: float, result: int = AR.GRAZE, part: int = PART.TORSO) -> Dictionary:
+	return _att(t, result, part, {"lunge": true, "pressed_distance": DT.Distance.FAR})
+
+
+func _a(t: float, part: int = PART.TORSO) -> Dictionary:
+	return _att(t, AR.HIT, part)
+
+
+func _s(t: float) -> Dictionary:
+	return {"type": DuelRecord.STAGGER_START, "t": t, "end_time": t + 3.0}
+
+
+func _rec(events: Array, reason: int = DT.EndReason.NONE) -> DuelRecord:
+	var rec := DuelRecord.new()
+	for ev: Dictionary in events:
+		rec.add(ev)
+	rec.elapsed = float((events[events.size() - 1] as Dictionary)["t"]) + 1.0
+	if reason != DT.EndReason.NONE:
+		rec.ended = true
+		rec.end_reason = reason
+	return rec
+
+
+func _win(events: Array) -> DuelRecord:
+	return _rec(events, DT.EndReason.CONDITION)
+
+
+# ================================================================ T540
+
+func t540_flourish_math() -> String:
+	var errs: Array[String] = []
+	var fl := FlourishCondition.new()
+	# ① 셈
+	var full := _win([_p(4.0), _p(8.0), _h(12.0), _a(20.0)])
+	var w: Dictionary = fl.walk(full)
+	_expect(errs, int(w["claps"]) == 3 and w["kinds"] == [2, 1, 0] and int(w["over"]) == 0, "[①] 박수 셋 기록: %s" % str(w))
+	_expect(errs, fl.evaluate(full) == 100, "[①] 박수 3 점수 %d" % fl.evaluate(full))
+	_expect(errs, fl.evaluate(_win([_p(4.0), _a(8.0)])) == 50, "[①] 박수 1 점수")
+	_expect(errs, fl.evaluate(_win([_a(8.0)])) == 25, "[①] 박수 0 점수")
+	var four := _win([_p(4.0), _p(8.0), _p(12.0), _p(16.0), _a(20.0)])
+	w = fl.walk(four)
+	_expect(errs, int(w["claps"]) == 2 and int(w["over"]) == 2 and fl.evaluate(four) == 75, "[①] 같은 재주 되풀이: %s / %d" % [str(w), fl.evaluate(four)])
+	var mix := _win([_h(4.0), _h(8.0), _h(12.0), _lunge(16.0), _a(20.0)])
+	w = fl.walk(mix)
+	_expect(errs, w["kinds"] == [0, 2, 1] and int(w["over"]) == 1 and fl.evaluate(mix) == 100, "[①] 머리 셋 + 런지: %s / %d" % [str(w), fl.evaluate(mix)])
+	# ② 끝나지 않은 기록
+	var open := _rec([_p(4.0), _p(8.0), _h(12.0)])
+	_expect(errs, fl.evaluate(open) == 0 and fl.check_end(open) == "", "[②] 끝나지 않았는데 %d / '%s'" % [fl.evaluate(open), fl.check_end(open)])
+	# ③ 박수가 아닌 것
+	var not_claps := {
+		"막힘": [_b(4.0), _a(8.0)],
+		"머리 피함": [_att(4.0, AR.BLOCKED, PART.HEAD, {"dodged": true}), _a(8.0)],
+		"막힌 런지": [_lunge(4.0, AR.BLOCKED), _a(8.0)],
+		"몸통 스침": [_att(4.0, AR.GRAZE, PART.TORSO), _a(8.0)],
+		"모자 유효타": [_a(4.0, PART.HAT), _a(8.0)],
+		"무너진 머리": [_a(4.0, PART.HEAD)],
+		"맞받은 머리 스침": [_att(4.0, AR.GRAZE, PART.HEAD, {"meet": &"hit"}), _a(8.0)],
+	}
+	for key: String in not_claps.keys():
+		var nw: Dictionary = fl.walk(_win(not_claps[key]))
+		_expect(errs, int(nw["claps"]) == 0, "[③ %s] 박수가 셌다: %s" % [key, str(nw)])
+	_expect(errs, not bool(fl.walk(_rec([_a(4.0, PART.HAT)]))["finished"]), "[③] 모자 유효타가 판을 끝냈다")
+	_expect(errs, bool(fl.walk(_win([_a(4.0, PART.HEAD)]))["finished"]), "[③] 무너진 머리가 판을 안 끝냈다")
+	var lh: Dictionary = fl.walk(_win([_lunge(4.0, AR.GRAZE, PART.HEAD), _a(8.0)]))
+	_expect(errs, lh["kinds"] == [0, 0, 1], "[③] 런지로 머리를 스치면 런지 하나: %s" % str(lh["kinds"]))
+	# ④ 끝난 뒤는 안 센다
+	var after := _win([_a(4.0), _p(8.0), _h(12.0)])
+	_expect(errs, int(fl.walk(after)["claps"]) == 0 and fl.evaluate(after) == 25, "[④] 끝난 뒤를 셌다")
+	# ⑤ 키 없음
+	var bare_strike := {"type": DuelRecord.STRIKE, "t": 3.0}
+	var bare_head := {"type": DuelRecord.ATTACK, "t": 6.0, "result": AR.GRAZE, "part": PART.HEAD}
+	var bare := _win([bare_strike, bare_head, _a(9.0)])
+	_expect(errs, int(fl.walk(bare)["claps"]) == 1 and (fl.walk(bare)["kinds"] as Array)[1] == 1, "[⑤] 키 없는 이벤트: %s" % str(fl.walk(bare)))
+	# ⑥ reach_time
+	_expect(errs, is_equal_approx(fl.reach_time(_win([_p(4.0), _p(8.0), _h(12.0), _a(20.0)])), 12.0), "[⑥] 박수가 찬 시각")
+	_expect(errs, is_equal_approx(fl.reach_time(_win([_p(4.0), _a(8.0)])), -1.0), "[⑥] 안 찼는데 시각")
+	# ⑦ 글
+	var want := "관중 앞에서 — 박수 3번 뒤 유효타. 박수는 받아넘김 · 큰 칼질 뒤 머리 · 런지, 같은 재주는 2번까지. 모자라면 하나에 -25."
+	_expect(errs, fl.describe() == want, "[⑦] describe: %s" % fl.describe())
+	var body: Font = ThemeDB.get_project_theme().default_font
+	for spec in [[3, 2, 25], [4, 2, 25], [2, 1, 30]]:
+		var mem := FlourishCondition.new()
+		mem.claps_needed = spec[0]
+		mem.per_kind = spec[1]
+		mem.short_penalty = spec[2]
+		var height := body.get_multiline_string_size(mem.describe(), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
+		print("INFO T540 ⑦ %s 조건 글 높이 %.0f" % [str(spec), height])
+		_expect(errs, height <= COND_TEXT_LIMIT, "[⑦ %s] 조건 글 높이 %.0f (%.0f 안이어야 함)" % [str(spec), height, COND_TEXT_LIMIT])
+	_expect(errs, fl.check_end(full) == "박수 속에 몸통에 유효타", "[⑦] check_end 찬: %s" % fl.check_end(full))
+	var one := _win([_p(4.0), _a(8.0)])
+	_expect(errs, fl.check_end(one) == "몸통에 유효타 — 박수 1/3", "[⑦] check_end 모자람: %s" % fl.check_end(one))
+	_expect(errs, fl.explain(full) == ["몸통에 유효타 — 100점에서 시작", "박수 3번 — 감점 없음", "받은 박수: 받아넘김 2 · 머리 스침 1"], "[⑦] explain 찬: %s" % str(fl.explain(full)))
+	_expect(errs, fl.explain(four) == ["몸통에 유효타 — 100점에서 시작", "박수 2/3번 — -25 x 1", "받은 박수: 받아넘김 2", "같은 재주 되풀이 2번 — 박수 없음"], "[⑦] explain 되풀이: %s" % str(fl.explain(four)))
+	_expect(errs, fl.explain(open) == ["유효타를 넣지 못했다 — 0점"], "[⑦] explain 안 끝남: %s" % str(fl.explain(open)))
+	# ⑧ live_meter
+	var m0: Dictionary = fl.live_meter(_rec([_s(1.0)]))
+	_expect(errs, m0 == {"label": "박수", "value": 0, "pending": 0, "text": "박수 0/3"}, "[⑧] 빈 게이지: %s" % str(m0))
+	var m4: Dictionary = fl.live_meter(_rec([_p(1.0), _p(2.0), _h(3.0), _lunge(4.0)]))
+	_expect(errs, int(m4["value"]) == 100 and m4["text"] == "박수 3/3", "[⑧] 넷째는 min: %s" % str(m4))
+	# ⑨ stagger_hint
+	_expect(errs, fl.stagger_hint(_rec([_p(1.0), _s(2.0)])) == "치지 마라 — 박수 1/3", "[⑨] 귀띔 1/3")
+	_expect(errs, fl.stagger_hint(_rec([_p(1.0), _p(2.0), _h(3.0), _s(4.0)])) == "", "[⑨] 찬 뒤 귀띔")
+	_expect(errs, fl.stagger_hint(full) == "", "[⑨] 끝난 기록 귀띔")
+	# ⑩ attack_note
+	_expect(errs, fl.attack_note(_rec([_p(1.0), _h(2.0)])) == "박수 — 머리 스침 2/3", "[⑩] %s" % fl.attack_note(_rec([_p(1.0), _h(2.0)])))
+	_expect(errs, fl.attack_note(_rec([_h(1.0), _h(2.0), _h(3.0)])) == "같은 재주 — 박수 없음", "[⑩] 되풀이 글")
+	_expect(errs, fl.attack_note(_rec([_p(1.0), _p(2.0), _h(3.0), _lunge(4.0)])) == "박수 — 런지", "[⑩] 넘친 글")
+	_expect(errs, fl.attack_note(_rec([_p(1.0), _att(2.0, AR.GRAZE, PART.TORSO)])) == "", "[⑩] 박수 아닌 ATTACK")
+	_expect(errs, fl.attack_note(_rec([_p(1.0), _a(2.0)])) == "", "[⑩] 끝난 뒤 글")
+	# ⑪ 덮지 않은 것
+	_expect(errs, fl.opening_hint(open, 0.3) == "" and fl.end_moment(open) == &"" and not fl.spares_injury_duel(), "[⑪] 귀띔 · 끝 순간 · 부상")
+	_expect(errs, fl.penalty(open) == 0 and fl.breach_note({}) == "" and fl.warning_now(DT.Direction.CENTER, DT.Distance.ENGAGE) == "", "[⑪] 덧조건 함수")
+	_expect(errs, not fl.forbids_retreat() and not fl.avoids_habit() and fl.clock_mark(10.0) == "", "[⑪] 덧조건 함수 둘")
+	# ⑫ 의뢰 점수
+	var c := Commission.new()
+	var conds: Array[CommissionCondition] = [fl]
+	c.conditions = conds
+	_expect(errs, c.evaluate(four) == fl.evaluate(four) and c.evaluate(full) == fl.evaluate(full), "[⑫] 의뢰 점수 %d / %d" % [c.evaluate(four), fl.evaluate(four)])
+	return _result(errs)
+
+
+# ================================================================ T541
+
+func t541_flourish_data() -> String:
+	var errs: Array[String] = []
+	var trials: Array[Commission] = CommissionLibrary.load_tree(TRIAL_DIR)
+	var real: Array[Commission] = CommissionLibrary.load_tree(COMMISSION_DIR)
+	var trial_flourish: Array[Commission] = []
+	var real_count := 0
+	for tree: Array[Commission] in [trials, real]:
+		for c: Commission in tree:
+			var name := c.resource_path.get_file()
+			for mod in c.modifiers:
+				_expect(errs, not (mod is FlourishCondition), "[① %s] 덧조건 칸에 관중 앞에서가 든다" % name)
+			var fl: FlourishCondition = null
+			var count := 0
+			for cond in c.conditions:
+				if cond is FlourishCondition:
+					count += 1
+					fl = cond as FlourishCondition
+			if count == 0:
+				continue
+			if tree == trials:
+				trial_flourish.append(c)
+			else:
+				real_count += 1
+			_expect(errs, count == 1, "[① %s] 관중 앞에서가 %d개" % [name, count])
+			_expect(errs, c.modifiers.is_empty(), "[① %s] 덧조건이 있다" % name)
+			_expect(errs, fl.per_kind >= 1, "[① %s] per_kind %d" % [name, fl.per_kind])
+			_expect(errs, fl.claps_needed >= 1 and fl.claps_needed <= 2 * fl.per_kind, "[① %s] claps_needed %d (두 재주로 못 채움)" % [name, fl.claps_needed])
+			_expect(errs, fl.short_penalty > 0, "[① %s] short_penalty %d" % [name, fl.short_penalty])
+			_expect(errs, fl.short_penalty * fl.claps_needed < 100, "[① %s] 박수 0이 0점이 된다" % name)
+			# ② 상대
+			_expect(errs, c.opponent != null and c.opponent.complacent_time > 0.0, "[② %s] 상대가 방심하지 않는다" % name)
+			if c.opponent != null:
+				for t in c.opponent.tier_count():
+					var tiered := c.opponent.at_tier(t)
+					var big := false
+					for atk: AttackData in tiered.attacks:
+						big = big or (atk != null and atk.is_big)
+					for habit: HabitData in tiered.habits:
+						big = big or (habit != null and habit.response != null and habit.response.is_big)
+					_expect(errs, big, "[② %s] %d단에 큰 공격이 없다" % [name, t + 1])
+			# ④ 사연 말 규칙
+			var paragraphs := c.dialogue.split("\n", false)
+			var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
+			for word in ["구경", "박수", "받아넘기", "머리", "뛰어들"]:
+				_expect(errs, second.contains(word), "[④ %s] 둘째 문단에 '%s'이 없다" % [name, word])
+			var need: String = "박수를 %s" % COUNT_WORDS.get(fl.claps_needed, "?")
+			var each: String = "%s까지" % COUNT_WORDS.get(fl.per_kind, "?")
+			_expect(errs, second.contains(need), "[④ %s] 둘째 문단에 '%s'이 없다" % [name, need])
+			_expect(errs, second.contains(each), "[④ %s] 둘째 문단에 '%s'이 없다" % [name, each])
+			for i in c.dialogue.length():
+				var code := c.dialogue.unicode_at(i)
+				_expect(errs, code < 48 or code > 57, "[④ %s] 사연에 숫자가 있다" % name)
+	# ③ 시험 쪽
+	var opponents := {}
+	for c in trial_flourish:
+		opponents[c.opponent.resource_path] = true
+	_expect(errs, trial_flourish.size() >= 2 and opponents.size() == trial_flourish.size(), "[③] 시험 쪽 판 %d · 상대 %d" % [trial_flourish.size(), opponents.size()])
+	# ⑤ 의뢰 트리
+	print("INFO T541 ⑤ 의뢰 트리의 관중 앞에서 판 %d" % real_count)
+	# ⑥ 조합 열쇠(5151) - 본 조건의 스크립트 파일 이름이 열쇠라 새 클래스는 저절로 새 열쇠다
+	var guild := load(CROWD_TRIALS[1]) as Commission
+	var swapped := guild.duplicate(true) as Commission
+	var swapped_conds: Array[CommissionCondition] = [ProvokeCondition.new()]
+	swapped.conditions = swapped_conds
+	var chain := ChainTests.new()
+	var chapter := ChapterTests.new()
+	var sequel := SequelTests.new()
+	var keys: Array[Array] = [
+		[chain._combo_key(guild), chain._combo_key(swapped)],
+		[chapter._combo_key(guild), chapter._combo_key(swapped)],
+		[sequel._combo_key(guild), sequel._combo_key(swapped)],
+	]
+	for pair in keys:
+		_expect(errs, pair[0] != pair[1], "[⑥] 열쇠가 같다: %s" % pair[0])
+		_expect(errs, String(pair[0]).contains("flourish_condition.gd"), "[⑥] 열쇠에 관중 앞에서가 없다: %s" % pair[0])
+	return _result(errs)
+
+
+# ================================================================ T542
+
+func t542_head_slack() -> String:
+	var errs: Array[String] = []
+	var seen := {}
+	for path in CROWD_TRIALS:
+		var c := load(path) as Commission
+		var base := c.opponent
+		if base == null or seen.has(base.resource_path):
+			continue
+		seen[base.resource_path] = true
+		for tier in base.tier_count():
+			var opponent := base.at_tier(tier).duplicate() as OpponentData
+			var weapon := (load(RAPIER_PATH) as WeaponData).duplicate() as WeaponData
+			var core := DuelCore.new()
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 1
+			core.setup(load(RULES_PATH), weapon, opponent, rng, [], false)
+			core.distance = DT.Distance.ENGAGE
+			var windup := core.attack_windup(DT.Direction.CENTER, DT.Height.HIGH)
+			var fx := opponent.part_effects
+			if fx == null or not fx.head_big_only:
+				print("INFO T542 %s %d단 패리 뒤에도 머리가 열림" % [base.display_name, tier + 1])
+				continue
+			var slack := fx.head_exposed_time - (REACT + windup)
+			print("INFO T542 %s %d단 머리 여유 %.2f초 (W %.2f · 열림 %.2f)" % [base.display_name, tier + 1, slack, windup, fx.head_exposed_time])
+			_expect(errs, slack >= HEAD_FLOOR - 0.0001, "[%s %d단] 머리 여유 %.3f초 (기대 %.2f 이상)" % [base.display_name, tier + 1, slack, HEAD_FLOOR])
+	return _result(errs)
+
+
+# ================================================================ T543
+
+func t543_duel_screen() -> String:
+	var errs: Array[String] = []
+	for path in CROWD_TRIALS:
+		var c := (load(path) as Commission).duplicate(true) as Commission
+		var name := path.get_file()
+		var duel := _spawn(c)
+		duel.call("advance", 1.0 / 60.0)
+		var core := duel.get("core") as DuelCore
+		var hud := duel.get_node("HUD")
+		# ① 조건 칸
+		var cond_label: Label = hud.get("_condition_label")
+		var lines := cond_label.get_line_count()
+		if lines > 0:
+			_expect(errs, lines <= cond_label.get_visible_line_count(), "[① %s] 조건 칸 %d줄, 보이는 줄 %d" % [name, lines, cond_label.get_visible_line_count()])
+		else:
+			var lf: Font = cond_label.get_theme_default_font()
+			var fs := cond_label.get_theme_font_size("font_size")
+			var h := lf.get_multiline_string_size(cond_label.text, HORIZONTAL_ALIGNMENT_LEFT, cond_label.size.x, fs, -1, TextServer.BREAK_WORD_BOUND | TextServer.BREAK_MANDATORY).y
+			_expect(errs, h <= cond_label.size.y, "[① %s] 조건 글 높이 %d, 칸 %d" % [name, int(h), int(cond_label.size.y)])
+		# ② 게이지 글
+		var meter: Control = hud.get("_meter")
+		_expect(errs, meter != null and meter.visible and str(meter.get("text")).contains("박수 0/3"), "[② %s] 게이지 글: %s" % [name, str(meter.get("text")) if meter != null else "없음"])
+		# ③ 받아넘김 하나 뒤
+		core.record.add(_p(core.time))
+		duel.call("advance", 1.0 / 60.0)
+		_expect(errs, meter != null and str(meter.get("text")).contains("박수 1/3"), "[③ %s] 게이지 글: %s" % [name, str(meter.get("text")) if meter != null else "없음"])
+		# ④ 무너짐 귀띔
+		_expect(errs, OpponentView.stagger_hint_of(core) == "치지 마라 — 박수 1/3", "[④ %s] 귀띔 '%s'" % [name, OpponentView.stagger_hint_of(core)])
+		_free_live()
+	return _result(errs)
+
+
+func _spawn(commission: Commission) -> Node:
+	var duel: Node = (load(DUEL_PATH) as PackedScene).instantiate()
+	duel.set("commission", commission)
+	duel.set("mouse_aim_enabled", false)
+	duel.set("rng_seed", 1)
+	_tree.root.add_child(duel)
+	_live.append(duel)
+	return duel

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/flourish_condition.gd" id="3_flourish"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_flourish"]
+script = ExtResource("3_flourish")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "무용 교사 오르솔라예요. 무도회 안뜰에서 모자 가게 베아트리체와 대리 결투가 서요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베요.
+구경꾼이 안뜰을 빙 둘러설 거예요. 칼을 받아넘기거나, 큰 칼질 뒤에 머리를 스치거나, 멀리서 뛰어들어 찌르면 박수가 나와요. 같은 재주는 두 번까지만 쳐 줘요. 박수를 세 번 받은 뒤에 끝내 주세요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_flourish")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "박수 소리가 안뜰을 메웠어요. 다음 무도회는 제 차지예요."
+decline_line = "알겠어요. 무도회는 다음에 열죠."
+fail_line = "오늘 안뜰은 조용히 끝났어요."
+partial_line = "이기긴 했는데 박수가 모자랐어요. 그만큼 덜게요."
