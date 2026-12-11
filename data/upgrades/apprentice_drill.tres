@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"apprentice_drill"
+display_name = "견습의 수련"
+description = "견습을 가르친다 — 맡은 판을 해낼 때가 늘어난다"
+branch = 3
+price = 1000
+target = 0
+property = &"apprentice_skill"
+amount = 20.0
+lock_note = "견습을 들인 뒤에 가르칠 수 있다"
+requires_owned = &"apprentice_hire"

@@ -16,3 +16,6 @@ haggle_chance_short = PackedInt32Array(40, 15, 5)
 haggle_refuse_tip_cut_percent = 50
 injury_duel_cost_by_day = PackedInt32Array(1)
 tale_returns_per_day = 1
+apprentice_skill = 60
+apprentice_pay_percent = 80
+apprentice_wage = 8

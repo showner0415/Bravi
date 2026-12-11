@@ -130,7 +130,7 @@ func t444_catalog() -> String:
 	if catalog == null:
 		return "목록을 읽지 못함"
 	var economy_blocked: Array[String] = ["duels_per_day", "tip_floor", "full_pay_score", "haggle_full_pay_score", "haggle_bonus_percent",
-		"tale_returns_per_day", "tale_decline_wait_days", "starting_money", "injury_duel_cost_by_day"]
+		"tale_returns_per_day", "tale_decline_wait_days", "starting_money", "injury_duel_cost_by_day", "apprentice_pay_percent", "apprentice_wage"]
 	var duel_blocked: Array[String] = ["time_limit", "stage_day", "opening_day_scale", "opening_chance_floor", "opening_grace", "closed_counter_grace"]
 	var duel_ids: Array[String] = []
 	var rows_by_branch := {}
@@ -146,7 +146,9 @@ func t444_catalog() -> String:
 		_expect(errs, prop != "opening_chance_bonus" or label == "fencing_manual", "① [%s] 빈틈의 확률을 올리는 물건은 교본 하나(415)" % label)
 		if item.daily:
 			_expect(errs, item.target == UpgradeData.Target.ECONOMY and item.price <= rent, "② [%s] 하루치가 경제 대상이 아니거나 값 %d가 임대료 %d보다 큼" % [label, item.price, rent])
-		_expect(errs, [UpgradeData.Branch.GEAR, UpgradeData.Branch.TRAINING, UpgradeData.Branch.INTERIOR].has(item.branch), "③ [%s] 갈래 %d가 장비 · 훈련 · 가게가 아님(견습은 090)" % [label, item.branch])
+		_expect(errs, [UpgradeData.Branch.GEAR, UpgradeData.Branch.TRAINING, UpgradeData.Branch.INTERIOR, UpgradeData.Branch.APPRENTICE].has(item.branch), "③ [%s] 갈래 %d가 장비 · 훈련 · 가게 · 견습이 아님" % [label, item.branch])
+		_expect(errs, prop.begins_with("apprentice_") == (item.branch == UpgradeData.Branch.APPRENTICE) and not (item.branch == UpgradeData.Branch.APPRENTICE and item.daily),
+			"③ [%s] apprentice_ 속성과 견습 갈래가 맞지 않거나 견습 물건이 하루치임" % label)
 		rows_by_branch[item.branch] = int(rows_by_branch.get(item.branch, 0)) + 1
 	duel_ids.sort()
 	_expect(errs, duel_ids == ["fencing_manual", "padded_vest"], "① 판정에 닿는 물건 %s (기대 조끼 · 교본 둘뿐 — 2670)" % str(duel_ids))

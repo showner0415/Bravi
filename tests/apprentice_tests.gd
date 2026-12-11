@@ -3,6 +3,7 @@ extends RefCounted
 ## 사본 규칙 · 사본 목록 · 사본 하루로만 돌린다(data/를 읽지 않는다).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
+const HelpBook := preload("res://scripts/ui/help_book.gd")
 
 const H_ID := &"h"
 const R_ID := &"r"
@@ -15,11 +16,103 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T446", "name": "견습의 하루: 맡는 손님 · 몫과 품삯 · 줄이 안 갈림 · 저장 · 열림 · 기본값", "fn": t446_apprentice},
+		{"id": "T447", "name": "견습의 실제 데이터: 물건 둘 · 규칙 값 · 일정의 이야기 · 꼬리 날 · 도움말", "fn": t447_real_data},
 	]
 
 
 func cleanup() -> void:
 	_tree = null
+
+
+const REAL_CATALOG := "res://data/upgrade_catalog.tres"
+const REAL_ECONOMY := "res://data/economy_rules.tres"
+const REAL_SCHEDULE := "res://data/day_schedule.tres"
+const DAYS_DIR := "res://data/days"
+const LOCK_FORBIDDEN: Array[String] = ["다치", "부상", "결투", "1막", "5장"]
+
+
+## T447: 실제 데이터(읽기만 한다) — 견습 물건 둘 · 규칙 값 · 일정의 이야기 · 꼬리 날 · 도움말 줄(계획 090 3f).
+func t447_real_data() -> String:
+	var errs: Array[String] = []
+	var catalog := load(REAL_CATALOG) as UpgradeCatalog
+	var hire: UpgradeData = null
+	var drill: UpgradeData = null
+	var in_branch := 0
+	for item in catalog.upgrades:
+		if item.branch == UpgradeData.Branch.APPRENTICE:
+			in_branch += 1
+		if item.id == &"apprentice_hire":
+			hire = item
+		elif item.id == &"apprentice_drill":
+			drill = item
+	# ① 물건 둘
+	_expect(errs, in_branch == 2 and hire != null and drill != null, "① 견습 갈래의 물건이 둘이 아님(%d)" % in_branch)
+	if hire == null or drill == null:
+		return " / ".join(errs)
+	var want_marks := PackedStringArray()
+	for end in ["kept", "failed", "declined"]:
+		want_marks.append(StoryLine.end_flag("edict", end))
+	var got_marks := Array(hire.unlock_any)
+	got_marks.sort()
+	var want_sorted := Array(want_marks)
+	want_sorted.sort()
+	_expect(errs, hire.target == UpgradeData.Target.ECONOMY and hire.property == &"apprentice_jobs" and is_equal_approx(hire.amount, 2.0)
+		and hire.unlock_flag == "" and got_marks == want_sorted and hire.requires_owned == &"", "① 들이기의 꼴이 2680과 다름")
+	_expect(errs, drill.target == UpgradeData.Target.ECONOMY and drill.property == &"apprentice_skill"
+		and drill.requires_owned == &"apprentice_hire" and drill.unlock_any.is_empty() and drill.unlock_flag == "", "① 수련의 꼴이 2680과 다름")
+	var at_hire := catalog.upgrades.find(hire)
+	_expect(errs, catalog.upgrades.find(drill) == at_hire + 1 and catalog.upgrades.back().id == &"fencing_manual" and at_hire + 2 == catalog.upgrades.size() - 1,
+		"① 목록의 차례가 들이기 → 수련 → 교본(끝)이 아님")
+	for item in [hire, drill]:
+		_expect(errs, not item.daily and item.lock_note != "", "① [%s] 하루치이거나 lock_note가 빔" % item.id)
+		for word in LOCK_FORBIDDEN:
+			_expect(errs, not item.lock_note.contains(word), "① [%s] 잠긴 글에 '%s'가 있음" % [item.id, word])
+	# ② 실제 일정
+	var schedule := load(REAL_SCHEDULE) as DaySchedule
+	var has_edict := false
+	var tale_ids := {}
+	for tale in schedule.tales:
+		tale_ids[tale.id] = tale
+	for chapter in schedule.chapters:
+		has_edict = has_edict or chapter.id == &"edict"
+		var wanted: Array[StringName] = chapter.side_tales.duplicate()
+		wanted.append(chapter.key_tale)
+		for tale_id in wanted:
+			if tale_id == &"":
+				continue
+			var tale := tale_ids.get(tale_id) as TaleData
+			_expect(errs, tale != null, "② 장 %s의 이야기 %s가 일정의 이야기에 없음" % [chapter.id, tale_id])
+			if tale != null:
+				_expect(errs, not DayState.apprentice_takes(tale.commission, schedule.tales), "② 이야기 %s의 의뢰를 견습이 맡음" % tale_id)
+	_expect(errs, has_edict, "② 일정의 장에 id edict가 없음")
+	# ③ 규칙 값
+	var rules := load(REAL_ECONOMY) as EconomyRules
+	_expect(errs, rules.apprentice_jobs == 0, "③ apprentice_jobs가 0이 아님(%d)" % rules.apprentice_jobs)
+	_expect(errs, rules.apprentice_skill >= 1 and rules.apprentice_skill + int(drill.amount) <= 100, "③ apprentice_skill %d (수련 +%d 뒤 100 이하)" % [rules.apprentice_skill, int(drill.amount)])
+	_expect(errs, rules.apprentice_pay_percent >= 1 and rules.apprentice_pay_percent <= 100, "③ apprentice_pay_percent %d" % rules.apprentice_pay_percent)
+	_expect(errs, rules.apprentice_wage >= 0, "③ apprentice_wage %d" % rules.apprentice_wage)
+	# ④ 꼬리 날마다 견습이 맡을 수 있는 의뢰가 둘 이상
+	var tails := 0
+	for file_name in DirAccess.get_files_at(DAYS_DIR):
+		if not file_name.begins_with("tail_") or not file_name.ends_with(".tres"):
+			continue
+		tails += 1
+		var data := load("%s/%s" % [DAYS_DIR, file_name]) as DayData
+		var takes := 0
+		for commission in data.commissions:
+			if DayState.apprentice_takes(commission, schedule.tales):
+				takes += 1
+		_expect(errs, takes >= 2, "④ %s에 견습이 맡을 의뢰가 %d개(둘 이상이어야 함)" % [file_name, takes])
+	_expect(errs, tails >= 14, "④ 꼬리 날 파일 %d개(기대 14 이상)" % tails)
+	# ⑤ 도움말 가게 절의 견습 줄
+	var found_help := false
+	for page: Dictionary in HelpBook.default_pages():
+		for section: Dictionary in page["sections"]:
+			if str(section["head"]) == "가게":
+				for line in section["items"]:
+					found_help = found_help or str(line).contains("견습")
+	_expect(errs, found_help, "⑤ 도움말 가게 절에 견습 줄이 없음")
+	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
 func _expect(errs: Array[String], cond: bool, msg: String) -> void:

@@ -141,11 +141,11 @@ func _list_count() -> int:
 	return (load(CATALOG_PATH) as UpgradeCatalog).upgrades.size()
 
 
-## 잠김 없는 물건의 수.
+## 잠김 칸 셋(unlock_flag · unlock_any · requires_owned)이 모두 빈 물건의 수.
 func _open_count() -> int:
 	var count := 0
 	for item in (load(CATALOG_PATH) as UpgradeCatalog).upgrades:
-		if item.unlock_flag == "":
+		if item.unlock_flag == "" and item.unlock_any.is_empty() and item.requires_owned == &"":
 			count += 1
 	return count
 
@@ -224,7 +224,7 @@ func t310_data() -> String:
 	_expect(errs, (load(ECONOMY_PATH) as EconomyRules).injury_duel_wards == 0, "data/economy_rules.tres의 막는 수가 0이 아님(물건이 더한다)")
 	_expect(errs, UpgradeData.new().unlock_flag == "", "UpgradeData의 잠금 칸 기본이 빈 글이 아님")
 	var catalog := load(CATALOG_PATH) as UpgradeCatalog
-	_expect(errs, catalog.upgrades.size() == 11, "목록의 물건 %d개 (기대 11)" % catalog.upgrades.size())
+	_expect(errs, catalog.upgrades.size() == 13, "목록의 물건 %d개 (기대 13)" % catalog.upgrades.size())
 	var found: Array[UpgradeData] = []
 	for item in catalog.upgrades:
 		if item.property == WARD_PROPERTY:
@@ -242,13 +242,14 @@ func t310_data() -> String:
 		"목록의 끝이 검술 교본이 아님(결정 415 · 1241)")
 	# 물건 아홉: 잠금 없음, 값과 양(옛 넷은 결정 1240 그대로)
 	var want := {"medicine_box": [30, -10.0], "parlor_chair": [60, 30.0], "padded_vest": [90, 1.0], "fencing_manual": [120, 0.15],
-		"master_lessons": [600, 5.0], "rent_deal": [1500, -10.0], "signboard": [3500, 10.0], "fine_rapier": [9500, 20.0], "parlor_flowers": [15, 40.0]}
+		"master_lessons": [600, 5.0], "rent_deal": [1500, -10.0], "signboard": [3500, 10.0], "fine_rapier": [9500, 20.0], "parlor_flowers": [15, 40.0],
+		"apprentice_hire": [1500, 2.0], "apprentice_drill": [1000, 20.0]}
 	for item in catalog.upgrades:
 		if item.property == WARD_PROPERTY:
 			continue
 		var label := String(item.id)
 		_expect(errs, item.unlock_flag == "", "[%s] 잠금 칸이 비어 있지 않음" % label)
-		_expect(errs, want.has(label), "[%s] 알려진 아홉이 아님" % label)
+		_expect(errs, want.has(label), "[%s] 알려진 열하나가 아님" % label)
 		if want.has(label):
 			_expect(errs, item.price == int(want[label][0]) and is_equal_approx(item.amount, float(want[label][1])),
 				"[%s] 값 %d · 양 %s (기대 %s)" % [label, item.price, str(item.amount), str(want[label])])
@@ -661,8 +662,8 @@ func t313_real() -> String:
 		"① 1일차 첫 판의 cost %s · warded %s (기대 1 · 0)" % [str(day.last_result().get("duel_cost")), str(day.last_result().get("duel_warded"))])
 	# ② 그 1일차의 폐점: 표시가 서고 가게에 다섯
 	_to_closing(day, _calm())
-	_expect(errs, day.phase == P.CLOSING and day.flags.has(EVENT_FLAG) and day.shop_upgrades().size() == _list_count() and day.unlocked_today() == _marked_ids(),
-		"② 폐점 표시 %s · 가게의 물건 %d · 오늘 열린 %s (기대 참 · 목록 전부 · 표시로 잠긴 것)" % [str(day.flags.has(EVENT_FLAG)), day.shop_upgrades().size(), str(day.unlocked_today())])
+	_expect(errs, day.phase == P.CLOSING and day.flags.has(EVENT_FLAG) and day.shop_upgrades().size() == _open_count() + _marked_ids().size() and day.unlocked_today() == _marked_ids(),
+		"② 폐점 표시 %s · 가게의 물건 %d · 오늘 열린 %s (기대 참 · 잠김 없는 것 + 표시로 잠긴 것 · 표시로 잠긴 것)" % [str(day.flags.has(EVENT_FLAG)), day.shop_upgrades().size(), str(day.unlocked_today())])
 	_expect(errs, day.can_buy(ward) == (day.money >= ward.price), "② can_buy %s · 소지금 %d · 값 %d" % [str(day.can_buy(ward)), day.money, ward.price])
 	day.money = ward.price
 	_expect(errs, day.can_buy(ward), "② 소지금이 값이면 살 수 있어야 함")

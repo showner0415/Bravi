@@ -124,6 +124,8 @@ func _ready() -> void:
 		["closing-shop-done", _closing_shop_done], ["closing-shop-six", _closing_shop_six],
 		["closing-shop-tab-gear", _closing_shop_tab_gear], ["closing-shop-tab-training", _closing_shop_tab_training],
 		["closing-shop-tab-interior", _closing_shop_tab_interior], ["closing-result-daily-only", _closing_result_daily_only],
+		["closing-shop-tab-apprentice", _closing_shop_tab_apprentice], ["closing-result-apprentice", _closing_result_apprentice],
+		["closing-result-apprentice-full", _closing_result_apprentice_full],
 		["counter-tale-first", _counter_tale_first], ["closing-tale-waiting", _closing_tale_waiting], ["counter-tale-return", _counter_tale_return],
 		["counter-tale-putoff", _counter_tale_putoff], ["counter-tale-lastday", _counter_tale_lastday], ["closing-tale-full", _closing_tale_full],
 		["counter-tale-once", _counter_tale_once],
@@ -1381,9 +1383,11 @@ func _closing_shop_six() -> String:
 
 
 ## 계획 089 C2(결정 2668): 갈래 탭의 장 셋. 실제 목록 · 소지금 2000의 3일차이고 탭을 눌러 그 갈래의 줄을 찍는다.
-func _closing_shop_tab(key: String) -> String:
+func _closing_shop_tab(key: String, open_flag := "") -> String:
 	var day := _real_closing(false, [], 3)
 	day.money = 2000
+	if open_flag != "":
+		day.flags.append(open_flag)
 	_screen(Session.CLOSING_PATH, day)
 	_node.call("show_page", Closing.Page.SHOP)
 	(_node.find_child("ShopTab_%s" % key, true, false) as Button).pressed.emit()
@@ -1559,6 +1563,43 @@ func _closing_tale_full() -> String:
 	var summary := day.closing_summary()
 	return "폐점 장부 쪽: 결과 %s · 돌려보낸 손님 %s · 만나지 못한 손님 %s · 다시 올 손님 %s (가장 줄이 많은 폐점)" % [str(summary.get("duels")),
 		str((summary.get("declined", []) as Array).size()), str(summary.get("missed")), str(summary.get("tales_waiting"))]
+
+
+## 계획 090 C3: 가장 줄이 많은 장부에 견습 둘. 줄 끝에 견습이 맡을 수 있는 의뢰 가운데 의뢰인 이름이 가장 긴 둘을 세워(꼬리가 가장 길게 접힌다), 이름 순 → 경로 순으로 가른다.
+func _closing_result_apprentice_full() -> String:
+	var base_paths := [POOR_PATH, "res://data/commissions/first_blood.tres", FEATHER_PATH, USURER_PATH, SPAR_PATH]
+	var pool: Array[Commission] = []
+	for commission in CommissionLibrary.load_tree("res://data/commissions"):
+		if DayState.apprentice_takes(commission, []) and not base_paths.has(commission.resource_path):
+			pool.append(commission)
+	pool.sort_custom(_longer_client_first)
+	var paths := base_paths.duplicate()
+	paths.append(pool[0].resource_path)
+	paths.append(pool[1].resource_path)
+	var day := _tale_hand_day(paths, [["full_poor", POOR_PATH, 1, 0], ["full_spar", SPAR_PATH, 1, 0]], 1)
+	day.owned.append(&"apprentice_hire")
+	day.decline()
+	_tale_to_closing(day, false)
+	_screen(Session.CLOSING_PATH, day)
+	var summary := day.closing_summary()
+	return "폐점 장부 쪽: 가장 줄이 많은 폐점 + 견습이 맡은 손님 %s" % str((summary.get("apprentice", {}) as Dictionary).get("jobs", []))
+
+
+func _longer_client_first(a: Commission, b: Commission) -> bool:
+	if a.client_name.length() != b.client_name.length():
+		return a.client_name.length() > b.client_name.length()
+	return a.resource_path < b.resource_path
+
+
+## 계획 090 C3: 견습 탭과 쉰 날의 장부. 들이기만 열렸고(1막의 끝 표시) 수련은 잠긴 채다.
+func _closing_shop_tab_apprentice() -> String:
+	return _closing_shop_tab("apprentice", "story.end.edict.kept")
+
+
+func _closing_result_apprentice() -> String:
+	var day := _real_closing(false, ["apprentice_hire"], 3)
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점 장부 쪽: 견습을 둔 3일차 — 맡은 손님 %d (없으면 쉰 날 줄)" % (((day.closing_summary().get("apprentice", {}) as Dictionary).get("jobs", []) as Array).size())
 
 
 ## 계획 065a(결정 1607): 이야기의 새 장 열 열. 일정은 실제 일정 + 시험용 장 다섯 + 한도 끝까지 채운 자리표시 글이고, 하루의 상태는 flags를 손으로 적어 맞춘다.
@@ -2487,7 +2528,7 @@ func _story_lines(shot: String) -> void:
 
 ## book,<장>,<장부 글의 바닥 y>,<장부 판의 바닥 y> (계획 R03b 작업 5. 판은 글이 넘치면 자라므로 실제 프레임에서 잰다).
 func _book_lines(shot: String) -> void:
-	if shot != "closing-tale-full":
+	if shot != "closing-tale-full" and shot != "closing-result-apprentice-full":
 		return
 	var panel := _node.find_child("BookPanel", true, false) as Control
 	var text_bottom := 0

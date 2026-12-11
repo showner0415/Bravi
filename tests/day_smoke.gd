@@ -957,9 +957,9 @@ class Driver extends Node:
 		_shop = []
 		_fresh = 0
 		for upgrade in _upgrades:
-			if upgrade.unlock_flag == "":
+			if upgrade.unlock_flag == "" and upgrade.unlock_any.is_empty() and upgrade.requires_owned == &"":
 				_shop.append(upgrade)
-			elif _day1_bit:
+			elif upgrade.unlock_flag != "" and _day1_bit:
 				_shop.append(upgrade)
 				_fresh += 1
 		print("DAY SMOKE 1일차 가게: 줄 %d개 · 열린 것 %d개(새로 들어온 것 %d)" % [_upgrades.size(), _shop.size(), _fresh])

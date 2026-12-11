@@ -54,6 +54,7 @@
 		@{ Name = 'hand-audio-files'; Glob = @('assets/audio/*', 'tools/sound/*'); Tests = @('audio_tests', 'murmur_tests', 'sound_file_tests'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-character-notes'; Glob = @('data/commissions/*', 'data/days/*', 'data/tales/*', 'data/story/*', 'data/day_schedule.tres'); Tests = @('character_tests'); Steps = @(); Ui = @(); Sim = $false }
 		@{ Name = 'hand-upgrades'; Glob = @('data/upgrades/*'); Tests = @('shop_tests'); Steps = @(); Ui = @(); Sim = $false }
+		@{ Name = 'hand-apprentice'; Glob = @('data/days/*', 'data/upgrades/*'); Tests = @('apprentice_tests'); Steps = @(); Ui = @(); Sim = $false }
 	)
 
 	# Tests that run for every opponent but build the path themselves (the index cannot see it).

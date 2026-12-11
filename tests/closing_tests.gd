@@ -615,10 +615,10 @@ func t318_data() -> String:
 		if upgrade == null:
 			continue
 		found += 1
-		if upgrade.unlock_flag != "":
-			_expect(errs, upgrade.lock_note != "", "[%s] unlock_flag가 있는데 lock_note가 빔" % file_name)
+		if upgrade.unlock_flag != "" or not upgrade.unlock_any.is_empty() or upgrade.requires_owned != &"":
+			_expect(errs, upgrade.lock_note != "", "[%s] 잠김 칸이 있는데 lock_note가 빔" % file_name)
 		else:
-			_expect(errs, upgrade.lock_note == "", "[%s] unlock_flag가 없는데 lock_note가 있음" % file_name)
+			_expect(errs, upgrade.lock_note == "", "[%s] 잠김 칸이 없는데 lock_note가 있음" % file_name)
 		for word in FORBIDDEN_WORDS:
 			_expect(errs, not upgrade.lock_note.contains(word), "[%s] 잠긴 글에 '%s'가 있음(결정 1271)" % [file_name, word])
 	var listed := (load(CATALOG_PATH) as UpgradeCatalog).upgrades.size()
@@ -763,15 +763,14 @@ func t319_real() -> String:
 func t445_tabs() -> String:
 	var errs: Array[String] = []
 	var catalog := load(CATALOG_PATH) as UpgradeCatalog
-	# ① 실제 목록: 갈래 순서대로 탭 셋 · 글 / 갈래 하나인 사본 목록엔 탭 줄이 없다
+	# ① 실제 목록: 갈래 순서대로 탭 넷 · 글 / 갈래 하나인 사본 목록엔 탭 줄이 없다
 	var day := _real_day()
 	_inj.call("_to_closing", day, _inj.call("_calm"))
 	var screen := _spawn(day)
 	_expect(errs, _node(screen, "ShopTabs") != null, "① 실제 목록에 ShopTabs가 없음")
-	for branch_key in [UpgradeData.Branch.GEAR, UpgradeData.Branch.TRAINING, UpgradeData.Branch.INTERIOR]:
+	for branch_key in [UpgradeData.Branch.GEAR, UpgradeData.Branch.TRAINING, UpgradeData.Branch.INTERIOR, UpgradeData.Branch.APPRENTICE]:
 		var tab_info: Array = Closing.BRANCH_TABS[branch_key]
 		_expect(errs, _text(screen, "ShopTab_%s" % tab_info[0]) == tab_info[1], "① 탭 %s의 글 '%s'" % [tab_info[0], _text(screen, "ShopTab_%s" % tab_info[0])])
-	_expect(errs, _node(screen, "ShopTab_apprentice") == null, "① 물건 없는 갈래(견습)에 탭이 섬")
 	# ② 탭을 누르면 그 갈래의 줄만 보인다
 	screen.call("show_page", Closing.Page.SHOP)
 	for tab_node in screen.find_children("ShopTab_*", "Button", true, false):

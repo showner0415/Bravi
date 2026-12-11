@@ -211,15 +211,16 @@ foreach ($s02 in $s02Shots) {
 }
 
 # Plan R03c task 5 / R03d task 4: "shop,<shot>,<bottom y>,<buy buttons>,<disabled buy buttons>" for each shop-page shot (exactly one line per shot). Not judged with -Resolution.
-# ward: bottom <= 584, 5 buttons. locked: bottom <= 584, 5 buttons, at least 1 disabled. six: bottom <= 584, 6 buttons. done: bottom <= 584, 5 buttons, all disabled.
+# ward: bottom <= 584, 13 buttons. locked: bottom <= 584, 13 buttons, at least 1 disabled. six: bottom <= 584, 14 buttons. done: bottom <= 584, 13 buttons, 12+ disabled. tab-apprentice: the drill stays locked.
 $shopRules = @(
-	@{ name = 'closing-shop-ward'; buttons = 11; minOff = 0 },
-	@{ name = 'closing-shop-locked'; buttons = 11; minOff = 1 },
-	@{ name = 'closing-shop-six'; buttons = 12; minOff = 0 },
-	@{ name = 'closing-shop-done'; buttons = 11; minOff = 10 },  # 하루치 꽃은 폐점에 들어설 때 빠져 다시 살 수 있다(결정 2667)
-	@{ name = 'closing-shop-tab-gear'; buttons = 11; minOff = 0 },
-	@{ name = 'closing-shop-tab-training'; buttons = 11; minOff = 0 },
-	@{ name = 'closing-shop-tab-interior'; buttons = 11; minOff = 0 }
+	@{ name = 'closing-shop-ward'; buttons = 13; minOff = 0 },
+	@{ name = 'closing-shop-locked'; buttons = 13; minOff = 1 },
+	@{ name = 'closing-shop-six'; buttons = 14; minOff = 0 },
+	@{ name = 'closing-shop-done'; buttons = 13; minOff = 12 },  # 하루치 꽃은 폐점에 들어설 때 빠져 다시 살 수 있다(결정 2667)
+	@{ name = 'closing-shop-tab-gear'; buttons = 13; minOff = 0 },
+	@{ name = 'closing-shop-tab-training'; buttons = 13; minOff = 0 },
+	@{ name = 'closing-shop-tab-interior'; buttons = 13; minOff = 0 },
+	@{ name = 'closing-shop-tab-apprentice'; buttons = 13; minOff = 1 }
 )
 $shopRules = @($shopRules | Where-Object { Want $_.name })
 if (-not $Resolution) {
@@ -235,13 +236,15 @@ if (-not $Resolution) {
 
 # Plan R03b task 5: "book,<shot>,<text bottom y>,<book panel bottom y>" for closing-tale-full (exactly one line). In the longest closing (three results, a declined guest,
 # missed guests, returning guests) every label of the book panel stays above the panel bottom, and the panel has not grown past its set place (BOOK_RECT bottom 584). Not judged with -Resolution.
-if (-not $Resolution -and (Want 'closing-tale-full')) {
-	$bookLine = @($out | Where-Object { $_ -match '^book,closing-tale-full,' })
-	if ($bookLine.Count -ne 1) { $reasons += "book,closing-tale-full lines $($bookLine.Count), not 1" }
-	else {
-		$bk = $bookLine[0] -split ','
-		if ([int]$bk[2] -gt [int]$bk[3]) { $reasons += "closing-tale-full book text bottom $($bk[2]) > panel bottom $($bk[3])" }
-		if ([int]$bk[3] -gt 584) { $reasons += "closing-tale-full book panel bottom $($bk[3]) (limit 584)" }
+foreach ($bookShot in @('closing-tale-full', 'closing-result-apprentice-full')) {
+	if (-not $Resolution -and (Want $bookShot)) {
+		$bookLine = @($out | Where-Object { $_ -match "^book,$bookShot," })
+		if ($bookLine.Count -ne 1) { $reasons += "book,$bookShot lines $($bookLine.Count), not 1" }
+		else {
+			$bk = $bookLine[0] -split ','
+			if ([int]$bk[2] -gt [int]$bk[3]) { $reasons += "$bookShot book text bottom $($bk[2]) > panel bottom $($bk[3])" }
+			if ([int]$bk[3] -gt 584) { $reasons += "$bookShot book panel bottom $($bk[3]) (limit 584)" }
+		}
 	}
 }
 
