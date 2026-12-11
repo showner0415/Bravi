@@ -221,6 +221,8 @@ func _initialize() -> void:
 			if shop != "":
 				for line in Walk.shop_lines(hand, shop, rows):
 					print(line)
+				for line in Walk.apprentice_lines(hand, rows):
+					print(line)
 			var foe_out := Walk.foe_lines(hand, rows, end_summary)
 			for line in foe_out:
 				print(line)

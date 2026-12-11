@@ -11,6 +11,8 @@ const RECORD_HANDS: Array[String] = ["calm", "hurt", "decline"]
 ## base의 기본 손. frame · only5의 손은 따로 둬서 base의 기본 걷기가 바뀌지 않는다.
 const SCORE_HANDS: Array[String] = ["always", "half", "halfb", "fail", "failhurt"]
 const FRAME_HANDS: Array[String] = ["declinekey"]
+const APPRENTICE_HIRE_ID := "apprentice_hire"
+const APPRENTICE_DRILL_ID := "apprentice_drill"
 const OLD_SHOP_IDS: Array[String] = ["medicine_box", "injury_ward", "parlor_chair", "padded_vest", "fencing_manual"]
 const FIVE_HANDS: Array[String] = ["ch5lose", "ch5losedecline", "ch5worst"]
 ## 064 결정 1570의 목표 띠(장의 첫날 [하한, 상한]). 손 이름 → 띠 열쇠: halfb는 half와 같은 띠, 늘 거절은 declinekey.
@@ -359,6 +361,7 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 			if shop == "daily" and not buys.is_empty():
 				daily_total += 1
 		var shop_now := _shop_state(day) if shop != "" else {}
+		var closing_now: Dictionary = day.closing_summary() if shop != "" else {}
 		var saved := day.saved_state()
 		if saved.is_empty():
 			errs.append("[%s] %d일차 폐점의 저장이 비어 있다" % [hand, n])
@@ -389,6 +392,8 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 			row["owned_lasting"] = (shop_now["owned_ids"] as Array).size()
 			row["open_lasting"] = (shop_now["open_ids"] as Array).size()
 			row["daily_nights"] = daily_total
+			row["app"] = closing_now.get("apprentice", {})
+			row["profit"] = int(closing_now.get("profit", 0))
 		row["made"] = int(book["made"])
 		row["queue"] = TaleLine.waiting(schedule.tales, closed_flags, n)
 		row["knots"] = StoryLine.knots(closed_flags, schedule.tales, n)
@@ -1138,6 +1143,52 @@ static func shop_lines(hand: String, policy: String, rows: Array[Dictionary]) ->
 			if not upgrade.daily and not final_open.has(String(upgrade.id)):
 				locked += 1
 	out.append("walkshopend,%s,%s,%s,%d,%d,%s,%d" % [hand, policy, str(all_day) if all_day > 0 else "-", left, left_sum, str(first_new) if first_new > 0 else "-", locked])
+	return out
+
+
+## 090 2685 견습의 두 줄(-Shop일 때만): walkapp(들인 다음 날부터 7일마다 + 마지막 날) · walkappend.
+## walkappend 끝의 두 칸(정보): 일한 날의 profit 합(견습 몫 포함) · 일한 날의 순몫(몫-품삯) 합 — 견습 없는 하루 순이익 = (앞 - 뒤) / 일한 날.
+static func apprentice_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var open_day := 0
+	var hire_day := 0
+	var drill_day := 0
+	var worked := 0
+	var rested := 0
+	var jobs_sum := 0
+	var done_sum := 0
+	var pay_sum := 0
+	var wage_sum := 0
+	var profit_sum := 0
+	var last_day := int(rows[rows.size() - 1]["day"]) if not rows.is_empty() else 0
+	for row in rows:
+		var d := int(row["day"])
+		if open_day == 0 and (row["open_ids"] as Array).has(APPRENTICE_HIRE_ID):
+			open_day = d
+		if hire_day == 0 and (row["owned_ids"] as Array).has(APPRENTICE_HIRE_ID):
+			hire_day = d
+		if drill_day == 0 and (row["owned_ids"] as Array).has(APPRENTICE_DRILL_ID):
+			drill_day = d
+		var app: Dictionary = row["app"]
+		if not app.is_empty():
+			var jobs: Array = app.get("jobs", [])
+			worked += 1
+			if jobs.is_empty():
+				rested += 1
+			jobs_sum += jobs.size()
+			for job in jobs:
+				if bool((job as Dictionary).get("done", false)):
+					done_sum += 1
+			pay_sum += int(app.get("pay", 0))
+			wage_sum += int(app.get("wage", 0))
+			profit_sum += int(row["profit"])
+		if hire_day > 0 and d > hire_day and (d % 7 == 0 or d == last_day):
+			out.append("walkapp,%s,%d,%d,%d,%d,%d" % [hand, d, jobs_sum, done_sum, pay_sum, wage_sum])
+	var net_x10 := "-"
+	if worked > 0:
+		net_x10 = str(roundi(float(pay_sum - wage_sum) * 10.0 / worked))
+	out.append("walkappend,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d,%s,%d,%d" % [hand, str(open_day) if open_day > 0 else "-", str(hire_day) if hire_day > 0 else "-", str(drill_day) if drill_day > 0 else "-",
+		worked, rested, jobs_sum, done_sum, pay_sum, wage_sum, net_x10, profit_sum, pay_sum - wage_sum])
 	return out
 
 
