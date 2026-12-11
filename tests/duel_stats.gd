@@ -20,6 +20,7 @@ extends SceneTree
 ## 끌어내기(계획 R08d 결정 5043): --provoke=on|<조준> 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않고, 조준 값이면 그때까지 받아치는 조준도 그것으로 바꾼다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",provoke=.."가 붙는다.
 ## 밀착 마무리(계획 R09d 결정 5141): --close-finish 무너지면 밀착이 아닐 때 마무리 전에 W 한 번, --finish-react=<초> 마무리와 그 앞 걸음 앞에 문마다 사람 반응 몫을 기다린다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",closefinish" ",finishreact=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
+## 관중 앞에서(계획 R09e 결정 5150): --lunge=mid 또는 high 방심한 상대에게 런지(duel_bots의 lunge 손), --provoke=bighead 게이지가 찰 때까지 머리가 열린 빈틈에만 가운데 상단으로 받아친다. 관중 앞에서 의뢰는 "flourish," 줄이 하나 더 선다. 안 주면 줄이 옛 그대로다.
 ## 줄: "stat,<상대>,<9칸|가로만>,<counter>,..." 하나가 설정 하나. 판정이 아니라 견줄 수다(통과 기준은 줄이 다 나오는 것뿐).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -63,6 +64,12 @@ var _provoke := ""
 ## 밀착 마무리(계획 R09d 결정 5141): 무너진 상대 앞에서 먼저 한 걸음 붙기 · 사람 반응 몫(문마다 초).
 var _close_finish := false
 var _finish_react := 0.0
+## 관중 앞에서(계획 R09e 결정 5150): 런지 높이(Height 값, 음수면 안 쓴다)와 박수 판 합 넷.
+var _lunge_height := -1
+var _flo_reached := 0
+var _flo_time_sum := 0.0
+var _flo_kind_sum: Array[int] = [0, 0, 0]
+var _flo_over_sum := 0
 ## 송곳 가림(계획 053 결정 837): last면 받아치는 조준이 막은 타격의 칸 그대로(counter를 덮는다), spike는 가림을 읽지 않을 확률.
 var _aim_last := false
 var _spike := 0.0
@@ -203,10 +210,18 @@ func _initialize() -> void:
 			_habits_on = true
 		elif arg.begins_with("--provoke="):
 			_provoke = arg.trim_prefix("--provoke=")
-			if not _provoke in ["on", "same", "mid", "thrust", "arm", "low", "head", "hand"]:
+			if not _provoke in ["on", "same", "mid", "thrust", "arm", "low", "head", "hand", "bighead"]:
 				print("stat,%s,모르는 끌어내기 조준" % _provoke)
 				quit(1)
 				return
+		elif arg.begins_with("--lunge="):
+			var lunge_text := arg.trim_prefix("--lunge=")
+			if lunge_text == "mid":
+				_lunge_height = DT.Height.MID
+			elif lunge_text == "high":
+				_lunge_height = DT.Height.HIGH
+			else:
+				print("stat,%s,모르는 런지 높이" % lunge_text)
 		elif arg == "--close-finish":
 			_close_finish = true
 		elif arg.begins_with("--finish-react="):
@@ -309,6 +324,8 @@ func _initialize() -> void:
 				guard_tag += ",patient"
 			if _provoke != "":
 				guard_tag += ",provoke=%s" % _provoke
+			if _lunge_height >= 0:
+				guard_tag += ",lunge=%s" % ("high" if _lunge_height == DT.Height.HIGH else "mid")
 			if _close_finish:
 				guard_tag += ",closefinish"
 			if _finish_react > 0.0:
@@ -354,6 +371,10 @@ func _initialize() -> void:
 								_hold_reached = 0
 								_hold_time_sum = 0.0
 								_hold_early_sum = 0
+								_flo_reached = 0
+								_flo_time_sum = 0.0
+								_flo_kind_sum = [0, 0, 0]
+								_flo_over_sum = 0
 								_dis = {}
 								_acc = _new_acc()
 								_hab = _new_hab()
@@ -369,6 +390,7 @@ func _initialize() -> void:
 									_print_modscore(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_parts(name_tag, variant[0], label, miss, comm_tag + tail_tag, counter)
 									_print_hold(name_tag, variant[0], label, miss, comm_tag + tail_tag)
+									_print_flourish(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_disarm(name_tag, variant[0], label, comm_tag + tail_tag)
 								_print_route_lines(name_tag, variant[0], label, guard_tag + tail_tag, runs)
 								if _habits_on:
@@ -416,6 +438,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		if _provoke != "" and _provoke != "on" and not _meter_full(core.record):
 			aim_counter = _provoke
 		match aim_counter:
+			"bighead":
+				return [DT.Direction.CENTER, DT.Height.HIGH] if core.head_open_at(core.time) else null
 			"same":
 				return [atk.direction, height if height >= 0 else DT.Height.MID]
 			"arm":
@@ -437,6 +461,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	}
 	if _provoke != "":
 		cfg["finish_gate"] = func() -> bool: return _meter_full(core.record)
+	if _lunge_height >= 0:
+		cfg["lunge"] = {"height": _lunge_height}
 	if _close_finish:
 		cfg["close_finish"] = true
 	if _finish_react > 0.0:
@@ -502,6 +528,7 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	_tally_feints(core.record)
 	_tally_parts(core.record)
 	_tally_hold(core.record)
+	_tally_flourish(core.record)
 	_tally_disarm(core)
 	if _habits_on:
 		_tally_habits(core.record)
@@ -729,6 +756,35 @@ func _print_hold(name: String, kind: String, opening: String, miss: float, tag: 
 	var n := float(maxi(_scores.size(), 1))
 	print("hold,%s,%s,opening=%s%s,miss=%.2f | 판 %d · 받아냄을 채운 판 %d · 채운 시각 평균 %.1f초 · 먼저 댄 칼 판당 %.2f" % [
 		name, kind, opening, tag, miss, _scores.size(), _hold_reached, _hold_time_sum / maxf(float(_hold_reached), 1.0), _hold_early_sum / n])
+
+
+## 관중 앞에서 의뢰의 판 합(계획 R09e 결정 5150): 박수를 채운 판 · 채운 시각 · 재주별 박수 · 되풀이.
+func _tally_flourish(record: DuelRecord) -> void:
+	for condition in _conditions:
+		if condition is FlourishCondition:
+			var flourish := condition as FlourishCondition
+			var w := flourish.walk(record)
+			var at := flourish.reach_time(record)
+			if at >= 0.0:
+				_flo_reached += 1
+				_flo_time_sum += at
+			var kinds: Array = w["kinds"]
+			for i in mini(kinds.size(), 3):
+				_flo_kind_sum[i] += int(kinds[i])
+			_flo_over_sum += int(w["over"])
+
+
+## 관중 앞에서 의뢰에만 한 줄 더한다(다른 의뢰의 출력이 그대로이게).
+func _print_flourish(name: String, kind: String, opening: String, miss: float, tag: String) -> void:
+	var has_flourish := false
+	for condition in _conditions:
+		has_flourish = has_flourish or condition is FlourishCondition
+	if not has_flourish:
+		return
+	var n := float(maxi(_scores.size(), 1))
+	print("flourish,%s,%s,opening=%s%s,miss=%.2f | 판 %d · 박수를 채운 판 %d · 채운 시각 평균 %.1f초 · 판당 박수 받아넘김 %.2f · 머리 스침 %.2f · 런지 %.2f · 되풀이 %.2f" % [
+		name, kind, opening, tag, miss, _scores.size(), _flo_reached, _flo_time_sum / maxf(float(_flo_reached), 1.0),
+		_flo_kind_sum[0] / n, _flo_kind_sum[1] / n, _flo_kind_sum[2] / n, _flo_over_sum / n])
 
 
 # ================================================================ 계획 R04: 무장 해제 (결정 1463)
