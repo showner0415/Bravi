@@ -47,7 +47,7 @@
 - C1 트리(6ba1898): `check.ps1 -Steps storygold500` → `CHECK: OK`(빠른 층 346 ALL PASS · `storygold` 셋 OK · UI 73).
 - C2 트리(9843cc3): `check.ps1 -Steps storygold500` → `CHECK: OK`(빠른 층 · 통계 층 ALL PASS · 걸음 · 찍기 전부 · UI 170).
 - 저장 도구(V3): `tools/play-story-ch1.ps1 -Day 61 · 78 · 87 · 55 -NoPlay` → `RESULT: OK` 넷, `ACTEND` 늘 해냄 60 · 반반 77 · 못 해냄 86.
-- 마지막 확인(C3 트리): `check.ps1 -Full -Long` — 결과는 아래 "마지막 확인" 줄.
+- 마지막 확인(C3 트리 d2d714a): `check.ps1 -Full -Long` → `CHECK: OK`(빠른 층 · 통계 층 ALL PASS, `storylong` STORY WALK OK 3000, 찍기 · UI 170, `tests wall` 206초 — 073의 661초는 나란히 돌리기 전 값).
 - **확인 못 한 것**: 게임 창 · 손맛(70일차 받아 주기 × 페루초 6단), 사연 · 한마디의 화면 넘침(길이 테스트로만). 봇 단계는 더하지 않았다(새 의뢰는 대본 채점 줄).
 
 ## 3. 설계 문서와 다르게 구현한 부분과 이유
