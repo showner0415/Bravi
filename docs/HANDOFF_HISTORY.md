@@ -16,6 +16,10 @@
 
 ## 1. 지난 문단 (새것이 위)
 
+### 규칙 갈래 — R08d 끝의 문단 (2026-12-11 옮김)
+
+**R08d(버릇 끌어내기)가 끝났다(2026-12-10, 가지 `R08d-provoke`, 작업 폴더 `C:\godot\bravi-r02b` — 공용 `stage6-content`에 들었다). 계획 `docs/plans/R08d-provoke.md` v2(검토 — design 1회 REVISE(D1 — 세라피나 판이 물러서기만으로 100점) → v2 APPROVE, tech 1회 APPROVE, 라운드 2), 커밋 계획 `6be920c` · C1 `1e514e5` · C2 `ecbd022` · C3(문서). 보고서 `docs/reports/R08d-provoke.md`, 결정 5034~5046, 새 테스트 T519~T522(새 `tests/provoke_tests.gd`). 한 것: 새 본 조건 `ProvokeCondition`(`scripts/commission/provoke_condition.gd` — 버릇의 반응을 N번 막거나 받아넘겨 받아낸 뒤 유효타, 피한 반응 · 밀려난 반응은 안 셈, 모자란 하나에 -25, N 2, `finish_part`는 R08f가 부위 판을 갈음할 때) · 게이지 "버릇 받아냄 n/N" · 시험 의뢰 셋 `r08d_hive_raise` · `r08d_baker_shove` · `r08d_rival_dive`(연습 목록 맨 앞 시험 줄 아홉) · W3(T521 — 세라피나 헛치게 함의 여유 최소 0.35초) · 봇 `-Provoke` · 봇 걸음 여덟. 봇 수(60판): 모르는 손 100점 0/60 셋, 아는 손 60 · 50 · 55/60, 물러서기만 100점 0 — 띠 모두 안이라 N 2 그대로. 재기 `r08dnatural`: 로렌초 · 코르넬리아 · 마르치아는 모르고 쳐도 스친 부위 반응이 판당 약 둘 저절로 나온다 — R08f에 넘김. playtester는 P1과 시작 HUD만 통과(BACKLOG R08d-6). 믿는 바탕: C3 문서 트리의 `check.ps1 -Full` OK(트리 `be8ed30`).**
+
 ### 도구 갈래 — Q01 끝의 문단 (2026-12-11 옮김)
 
 **Q01을 끝냈다(가지 `tools-Q01`, 작업 나무 `C:\godot\bravi-q01` — `story-086b`에 빨리 감기로 합침). 이제 자동 확인은 메인이 `powershell -ExecutionPolicy Bypass -File tests\check.ps1 -Turn <세션 이름> -Budget 450`을 전경(timeout 600000)으로 돌려 요약만 읽는다** — `CHECK: PARTIAL`이면 같은 명령을 다시(캐시에서 이어 감), 백그라운드로 돌리지 않는다(메모리가 모자라면 꺼진다). 바뀐 파일로 고르고, 표가 모르는 경로면 전부, 같은 트리의 두 번째 부름은 Godot 0. verifier는 요약으로 안 되는 긴 견줌에만. 새 의뢰는 봇 단계 대신 `tests/score_script_tests.gd`(T490)에 대본 줄, 봇 단계는 `-Bots`로만. 계획 번호가 바뀌는 커밋 앞에 `-Full`(그 트리가 다음 계획의 믿는 바탕). 세부 `docs/rules/workflow.md` "확인의 고르기", 계획 `docs/plans/Q01-test-diet.md` v2.1, 결정 2490~2499, 보고서 `docs/reports/Q01-test-diet.md`, 미룬 것 BACKLOG Q01-1~8. 믿는 바탕: Q01 C2 `3ba5269`의 트리(`-Full` OK 340). **086b는 작업 12(V4)를 check.ps1로**(086b C2는 Q01 앞이라 처음 한 번은 고른 만큼 돈다).
