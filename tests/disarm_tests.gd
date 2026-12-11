@@ -33,6 +33,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T336", "name": "무장 해제, 실제 코어: 교전 베기는 닿음, 교전 · 밀착 찌르기는 짧은 틈, 둘째에 판이 끝남, 조건 없는 판과 같은 이벤트", "fn": t336_core},
 		{"id": "T337", "name": "무장 해제 의뢰 데이터: 이네스의 아버지 칼, 일정 밖, 손이 있는 상대에만 · 기회인 받아넘김이 있음", "fn": t337_data},
 		{"id": "T338", "name": "무장 해제의 화면 · 소리: 귀띔 · 손이 풀렸다 · 칼이 날아감 · 되돌림 · 소리 열쇠 · 멈칫 180 · 무너짐 귀띔 · 귀띔의 자리", "fn": t338_screen},
+		{"id": "T528", "name": "무장 해제 짧은 틈 감점 칸이 0이면 글자까지 같음: describe · evaluate · explain · attack_note 다섯 기록(R08g 결정 5074)", "fn": t528_zero_same},
 	]
 
 
@@ -715,6 +716,8 @@ func _check_values(errs: Array[String]) -> void:
 # ================================================================ ⑥의 걸음 (결정 6051)
 
 const SoundScript := preload("res://scripts/sound.gd")
+const T528_DESCRIBE := "무장 해제 — 받아넘긴 직후 칼 든 손을 쳐 칼을 3번 떨어뜨린다. 피를 보면(유효타) 감점."
+const T528_SHORT_LINE := "짧은 틈: 손까지 0.5초가 안 되는 받아넘김(찌르기 따위)은 칼이 떨어지지 않는다"
 
 
 ## 파일이 있는 길로 걸리게 duel_disarm에 무음 흉내를 건 새 Sound(자동 로드와 따로).
@@ -782,3 +785,50 @@ func _walk_disarm(engine: bool) -> Dictionary:
 					break
 		bot.update()
 	return out
+
+
+# ================================================================ T528 (R08g C1)
+
+## 짧은 틈 감점 칸(short_penalty)이 생기기 전과 뒤(칸 0)가 같은 글 · 같은 수를 내는지 못 박는다. 기대는 손으로 따진 값이라 어긋나면 실제 값이 찍힌다.
+func t528_zero_same() -> String:
+	var errs: Array[String] = []
+	var d := T528_DESCRIBE
+	var sl := T528_SHORT_LINE
+	var loosen := NOTE
+	# ① 기회 셋으로 끝.
+	var e1: Array = _gap(1.0, 1.40, AR.GRAZE) + _gap(4.0, 1.40, AR.GRAZE) + _gap(7.0, 1.40, AR.GRAZE)
+	_t528_row(errs, "①", _cond(3), e1, DT.EndReason.CONDITION, 100,
+			["칼을 쳐냈다 3/3", "받아넘긴 틈 3번 · 그 틈에 손 3번(닿음 3 · 늦음 0 · 짧은 틈 0)"], [loosen, loosen, ""], d)
+	# ② 짧은 틈 둘(여유 0.30 스침 · 여유 -0.20 막힘) + 기회 셋으로 끝.
+	var e2: Array = _gap(1.0, 1.00, AR.GRAZE) + _gap(3.0, 0.50, AR.BLOCKED) + _gap(5.0, 1.40, AR.GRAZE) + _gap(8.0, 1.40, AR.GRAZE) + _gap(11.0, 1.40, AR.GRAZE)
+	_t528_row(errs, "②", _cond(3), e2, DT.EndReason.CONDITION, 100,
+			["칼을 쳐냈다 3/3", "받아넘긴 틈 5번 · 그 틈에 손 5번(닿음 3 · 늦음 0 · 짧은 틈 2)", sl], ["", "", loosen, loosen, ""], d)
+	# ③ 짧은 틈 하나 + 기회 하나에서 시간 초과.
+	var e3: Array = _gap(1.0, 1.00, AR.GRAZE) + _gap(4.0, 1.40, AR.GRAZE)
+	_t528_row(errs, "③", _cond(3), e3, DT.EndReason.TIME_UP, 0,
+			["칼을 쳐내지 못했다 1/3 — 0점", "받아넘긴 틈 2번 · 그 틈에 손 2번(닿음 1 · 늦음 0 · 짧은 틈 1)", sl], ["", loosen], d)
+	# ④ 출혈 하나 + 짧은 틈 하나 + 기회 셋.
+	var e4: Array = [_ev_attack(0.5, AR.HIT, DT.Part.TORSO)] + _gap(2.0, 1.00, AR.GRAZE) + _gap(5.0, 1.40, AR.GRAZE) + _gap(8.0, 1.40, AR.GRAZE) + _gap(11.0, 1.40, AR.GRAZE)
+	_t528_row(errs, "④", _cond(3), e4, DT.EndReason.CONDITION, 60,
+			["칼을 쳐냈다 3/3", "피를 봤다 1번 — -40", "받아넘긴 틈 4번 · 그 틈에 손 4번(닿음 3 · 늦음 0 · 짧은 틈 1)", sl], ["", "", loosen, loosen, ""], d)
+	# ⑤ graze_penalty 10 사본: 짧은 틈의 스침이 '밖의 스침'으로 센다(칸 0에서 지금의 셈).
+	var strict := _cond(3)
+	strict.graze_penalty = 10
+	var e5: Array = _gap(1.0, 1.00, AR.GRAZE) + _gap(4.0, 1.40, AR.GRAZE) + _gap(7.0, 1.40, AR.GRAZE) + _gap(10.0, 1.40, AR.GRAZE)
+	_t528_row(errs, "⑤", strict, e5, DT.EndReason.CONDITION, 90,
+			["칼을 쳐냈다 3/3", "무장 해제 밖의 스침 1회 — -10", "받아넘긴 틈 4번 · 그 틈에 손 4번(닿음 3 · 늦음 0 · 짧은 틈 1)", sl], ["", loosen, loosen, ""], d)
+	return _result(errs)
+
+
+func _t528_row(errs: Array[String], tag: String, cond: DisarmCondition, events: Array, end_reason: DT.EndReason, want_score: int,
+		want_lines: Array, want_notes: Array, want_describe: String) -> void:
+	var rec := _record(events, end_reason)
+	_expect(errs, cond.describe() == want_describe, "[%s describe] 실제 '%s' / 기대 '%s'" % [tag, cond.describe(), want_describe])
+	_expect(errs, cond.evaluate(rec) == want_score, "[%s evaluate] 실제 %d / 기대 %d" % [tag, cond.evaluate(rec), want_score])
+	var got_lines := cond.explain(rec)
+	_expect(errs, str(got_lines) == str(want_lines), "[%s explain] 실제 %s / 기대 %s" % [tag, str(got_lines), str(want_lines)])
+	var got_notes: Array = []
+	for i in events.size():
+		if events[i]["type"] == DuelRecord.ATTACK:
+			got_notes.append(cond.attack_note(_record(events.slice(0, i + 1))))
+	_expect(errs, str(got_notes) == str(want_notes), "[%s attack_note] 실제 %s / 기대 %s" % [tag, str(got_notes), str(want_notes)])
