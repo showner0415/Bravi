@@ -54,7 +54,7 @@
   - S4 엔딩 뒤: (방향) 떼먹었던 삯을 갚으러 토마소 · 넬라를 찾는 의뢰인으로 카운터에 선다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 체면 때문에 싸우던 사람이 진 판에 웃는다 — `data/commissions/chains/fathers_sword_3.tres` 정산 "지고도 웃더군". 복선은 `data/commissions/throw_match.tres` "한 번만 이기면 … 그만둘 거예요"(그를 채우는 것은 이긴 판이 아니라 아버지 칼로 끝까지 낸 판이었다). 〔판〕
 - 칼과 사연: 이어 베기(청록). 한 번 들면 멈추지 않는 베기가 놓지 않는 성미와 같다. 버릇 "막히면 큰 베기"는 누이 · 토마소 · 넬라 · 클라라가 사연마다 "성질을 못 이기고"로 귀띔한다. 단은 4~11일차에 다 오르고 머물다가, 38일차에 늦은 단 하나(8단 끊어 베기 — 아버지 칼을 되찾은 뒤의 박)가 선다. 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/raffaele_pond.tres` · `data/commissions/variants/hive_hireling.tres` · `data/commissions/variants/draper_belt.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet · `data/story/chapter_05.tres`
+- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/raffaele_pond.tres` · `data/commissions/variants/hive_hireling.tres` · `data/commissions/variants/draper_belt.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet · `data/story/chapter_05.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres`
 
 ## ines
 - 이름: 이네스 — 「바르톨로의 누이 이네스」 · 되풀이 의뢰인
@@ -213,7 +213,7 @@
   - S4 엔딩 뒤: (방향) 도장을 제자에게 넘기고, 다시 봐주지 않는 대련 상대를 사러 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 끝을 보는 판에 선 그가 첫 피에 칼을 내리고 고개를 숙인다 — `data/commissions/story/sheath_adele.tres` 정산. 복선은 `data/commissions/spar.tres` "무너진 늙은이를 치는 건 대련이 아니라 싸움이지". 〔판〕
 - 칼과 사연: 엇박 찌르기(물빛). 박자를 입으로 세며 한 줄로 찌르는 칼이 가르치는 손이고, 버릇 "막기만 하면 꾸짖듯 찌른다"는 싸움 중에도 고쳐 주려는 스승이다. 패리 뒤 내내 머리가 닿는 예외가 비토리오의 "반들반들한 머리" 판과 맞물린다. 늦은 단(75일차 7단 늘인 엇박)은 긴 박을 한 셈 더 센다 — 가르치는 박자가 길어진 스승이다. 〔판〕
-- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres`
+- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres`
 
 ## cornelia
 - 이름: 코르넬리아 — 「세관 검사관 코르넬리아」 · 상대(opponent_08)이자 의뢰인
@@ -323,13 +323,13 @@
 - 장점이 곧 약점: 기록. 적는 손이 법정의 믿음을 사고 빵 장수 일을 거절하게 하지만, 같은 장부가 백작의 이름을 거리에 돌려 제 칼 든 손을 노리게 한다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 법정 대리 · 도전장 · 궂은일의 과녁(해내면 `story.oath_bent` — 3장 첫 문단 "장부끼리의 셈") · 염색장 끝 판(`knot.dyers` — 3장의 문). 3장 대련에 니노의 그날 쪽을 걸고, 해내면 찢어 두고 못 해내면 한 줄을 읽어 주며 거절해도 그 이름은 건너온다(`story.end.ledger.*`). ⑦ 항소에서 백작 댁 대리로 두 번(`chain.appeal.1` · `knot.appeal`) — 벌통을 적는 장부, 쪽문의 판. 〔판〕
-  - S1 막간: 088의 장 묶음 이야기 둘 — 건너편이 간판을 고치고 "정정하겠습니다"를 받는다(`story.end.ledger.*`로 가름). 〔노트만 → 088〕
+  - S1 막간: 088b — 3장 끝 뒤 간판 소식 둘(`story.oath_bent`로 가름 — '첫 피까지도 받음'을 새기고, 갈래면 '펜 쥔 손은 베지 않음'을 덧붙임) · 1막 끝 뒤 「건너편 의뢰소 세라피나」의 판(끝을 보는 판을 사러 온 손님을 이리로 보내고 바르톨로 × 대련으로 고쳐 적음, 해내면 '정정하겠습니다'). 〔판〕
   - S2 2막: (방향) 칙령 앞에서 처음 이 가게와 한편이 되고, 건너편 장부가 판관 앞에 "끝을 보지 않은 판"의 기록으로 놓인다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 판관의 칼이 떨어지는 판을 제 장부에 적는 증인. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 맞수로 남는다 — 건너편 간판도 첫 피까지가 되고, 두 가게가 같은 손님을 두고 다툰다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 끝을 보는 판을 청하러 온 손님을 이쪽 가게로 돌려보낸다 — 서장 간판 "그 너머는 건너편 가게로"의 거꾸로. 복선은 `data/story/news/cross_notice.tres`(붙었다 떨어진 쪽지)와 `data/commissions/variants/proxy_challenge.tres` "…정정하겠습니다". 〔노트만 → 088〕
+- 한 번의 놀라움: 끝을 보는 판을 청하러 온 손님을 이쪽 가게로 돌려보낸다 — 서장 간판 "그 너머는 건너편 가게로"의 거꾸로. 복선은 `data/story/news/cross_notice.tres`(붙었다 떨어진 쪽지)와 `data/commissions/variants/proxy_challenge.tres` "…정정하겠습니다". 드러남은 `data/commissions/variants/redirect_serafina_kept.tres`, 복선에 간판 소식 둘. 〔판〕
 - 칼과 사연: 층층 찌르기(장밋빛). 한 기둥에서 높이만 바꾸는 칼은 "숨길 것도 없지요" — 한 줄에 칸만 바꿔 적는 장부의 칼. 버릇 "물러서면 파고든다"는 "한 번만 봐 드립니다", 두 번째에는 셈을 받는다. 단은 7~15일차에 오르고 머문다. 〔판〕
-- 나오는 판: `data/commissions/story/ledger_serafina.tres` · `data/commissions/variants/proxy_challenge.tres` · `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/chains/dyers_3.tres` · `data/commissions/chains/appeal_1.tres` · `data/commissions/chains/appeal_3.tres` · `data/commissions/variants/draper_apron_s1_kept.tres` · `data/commissions/variants/draper_apron_s1_failed.tres` / 이름만 `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/washer_ledger.tres`
+- 나오는 판: `data/commissions/story/ledger_serafina.tres` · `data/commissions/variants/proxy_challenge.tres` · `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/chains/dyers_3.tres` · `data/commissions/chains/appeal_1.tres` · `data/commissions/chains/appeal_3.tres` · `data/commissions/variants/draper_apron_s1_kept.tres` · `data/commissions/variants/draper_apron_s1_failed.tres` / 이름만 `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/washer_ledger.tres`, 088b: `data/story/news/serafina_sign_bent.tres` · `data/story/news/serafina_sign_plain.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres`
 
 ## bastiano
 - 이름: 바스티아노 — 상대 「바스티아노」(opponent_10) · 4 · 5장의 맞수(신념형 — 074 2016)
@@ -353,12 +353,12 @@
 - 장점이 곧 약점: 적힌 것을 보는 눈. 판을 늘 "적혔어요"로 세는 셈이 그날의 칼에게 동생의 판을 맡길 만큼 그녀를 차분하게 하고, 같은 셈이 그날을 놓지 못하게 한다 — 해낸 끝에도 그녀는 용서가 아니라 확인을 말한다. 〔비침〕
 - 바뀜의 궤적:
   - S0 1막: 1장 열쇠(받아 주기 × 아고스티노). 첫 문단은 `dunned_master` / `sparred_master` / 없음으로 갈린다. 해내면 "이번엔 끝을 안 봤네요"와 이 판이 길드로 들어가 2장에 잇고, 못 해내면 확인만 남고, 거절하면 건너편 문을 두드려 그 판의 끝은 말해지지 않는다(`story.end.sheath.*`). 〔판〕
-  - S1 막간: 088의 장 묶음 이야기 둘 — 1장 첫날 뒤 니노의 소식과 가벼운 부탁, 4장 첫날 뒤 공증인 견습이 된 소식과 부탁 — 과 5장 사건 글(조례 개정을 받아 적음). `story.end.sheath.*`로 가른다. 〔노트만 → 088〕
+  - S1 막간: 088b — 1장 끝 뒤 서류 꾸러미를 안고 공증인 사무소 앞에 줄을 섰다는 소식(`data/story/news/adele_copyist.tres`) · 5장 해낸 끝 글의 '받아 적는 견습' · 1막 끝 뒤 「공증인 견습 아델레」의 판(아고스티노 × 다리 — 제 기록은 고치지 않는다, `story.end.edict.*`의 사본 셋). 〔판〕 / 088의 남은 몫 — 1장 첫날 뒤 니노의 소식과 가벼운 부탁, 4장 첫날 뒤 공증인 견습이 된 소식과 부탁, 5장 사건 글(조례 개정을 받아 적음, `story.end.sheath.*`로 가름). 〔노트만 → 088〕
   - S2 2막: (방향) 공증인 견습으로 칙령을 받아 적으며(2166 "1막의 실"), 끝을 보지 않은 판의 기록을 판관 앞에 낸다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 판관의 칼이 떨어진 판에 공증의 펜을 든다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 공증인이 되어, 벽의 칼집 끈을 풀거나 묶은 채 두는 날(072의 끝 모습)의 증인을 자청한다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 동생의 판을 대리인에게 맡겼던 사람이 판을 받아 적는 쪽 — 공증인 견습 — 이 되어 다시 온다. 복선은 `data/commissions/story/sheath_adele.tres`의 정산 줄("판은 우리가 진 걸로 적혔어요" · "먼저 찔렀다고 한 줄 적혔어요")과 `data/story/chapter_01.tres` 해낸 끝 "길드에도 이 판 이야기가 들어갔다". 〔노트만 → 088〕
-- 나오는 판: `data/commissions/story/sheath_adele.tres` · `data/story/chapter_01.tres`
+- 한 번의 놀라움: 동생의 판을 대리인에게 맡겼던 사람이 판을 받아 적는 쪽 — 공증인 견습 — 이 되어 다시 온다. 복선은 `data/commissions/story/sheath_adele.tres`의 정산 줄("판은 우리가 진 걸로 적혔어요" · "먼저 찔렀다고 한 줄 적혔어요")과 `data/story/chapter_01.tres` 해낸 끝 "길드에도 이 판 이야기가 들어갔다". 드러남은 `data/story/chapter_05.tres` 해낸 끝과 `data/commissions/variants/notary_adele_kept.tres`, 복선에 `data/story/news/adele_copyist.tres`. 〔판〕
+- 나오는 판: `data/commissions/story/sheath_adele.tres` · `data/story/chapter_01.tres` · `data/story/chapter_05.tres` · `data/story/news/adele_copyist.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres`
 
 ## anselmo
 - 이름: 안셀모 — 「길드장 안셀모」(모직 길드 — 결정 2362) · 2 · 5장 열쇠 의뢰인

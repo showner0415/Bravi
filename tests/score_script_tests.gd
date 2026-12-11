@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 74
+const ROW_COUNT := 78
 const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 스물여섯 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 스물여덟 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -191,6 +191,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "해냄", first_ok, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "실수", first_bad, win, 40, 40, true))
+	# 088b의 1막 끝 판 둘(결정 2654 · 2655): 조건 칸이 legs_only_s1_kept(다리 지정, 기본 벌점) · dance_hall(대련 셋 · 0/25/50 · 벰 0)과 같아 같은 사건을 경로만 바꿔 쓴다. failed · declined 사본은 T440이 kept와 같음을 본다.
+	rows.append(_row(VARIANTS + "notary_adele_kept.tres", "해냄",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "notary_adele_kept.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
+	rows.append(_row(VARIANTS + "redirect_serafina_kept.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "redirect_serafina_kept.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))

@@ -749,7 +749,7 @@ func _flag_sets(day: int = -1) -> Array:
 		all.append(base[6] + outside_doors)
 	all.append(base[5] + all_marks)
 	all.append(base[6] + all_marks)
-	# 데이터가 쓰는 막 · 장 끝 표시의 갈래(계획 092 2188). 지금 데이터는 표시를 안 써서 더해지는 것이 없다.
+	# 데이터가 쓰는 막 · 장 끝 표시의 갈래(계획 092 2188). 088b부터 5장 끝 표시 셋(1막 끝 사본의 문)이 갈래로 더해진다.
 	var marks := _story_mark_flags()
 	var top_act := 0
 	for mark in marks:

@@ -219,9 +219,26 @@ func _w2_key(c: Commission) -> String:
 	return "%s|%s|%s" % [kinds, part, who]
 
 
+## 1막 끝 사본 셋은 한 단위 — 결정 2657.
+func _w2_rep(file: String) -> String:
+	for row: Dictionary in Tables.ACT_END_TALES:
+		var tales: Dictionary = row["tales"]
+		var names: Array = []
+		for key: String in tales:
+			names.append("%s.tres" % str(tales[key]))
+		if names.has(file):
+			names.sort()
+			return String(names[0])
+	return file
+
+
 ## 같은 열쇠를 나눠 쓰기로 표에 적힌 쌍(결정 2041).
 func _w2_paired(a: Commission, b: Commission) -> bool:
-	var files: Array = [a.resource_path.get_file(), b.resource_path.get_file()]
+	var ra: String = _w2_rep(a.resource_path.get_file())
+	var rb: String = _w2_rep(b.resource_path.get_file())
+	if ra == rb:
+		return true
+	var files: Array = [ra, rb]
 	files.sort()
 	for row: Array in Tables.PAIRED:
 		if row[0] == files:

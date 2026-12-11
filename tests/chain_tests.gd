@@ -46,6 +46,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T404", "name": "조합 둘까지: 한 열쇠에 단위 둘 · 둘이면 짝 표에 있다 · 같은 연계의 단위는 열쇠가 다르다", "fn": t404_combos},
 		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(머리들 안) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
 		{"id": "T410", "name": "장 묶음 연계와 한 번뿐인 판: 표와 같은 장 · 기다림 4일 이상 · 끝 표시 · 장의 곁 · 문의 매듭 · 한 번뿐인 판은 플래그 없이(문 달린 판은 문 하나) 그날 머리 · 표 밖 없음", "fn": t410_chapter_chains_and_one_offs},
+		{"id": "T440", "name": "막 끝 이야기(2653 · 2657): 표의 사본 셋 · 끝 표시 문 · 날 목록 밖 · 다시 온 길 · 사본끼리 같음", "fn": t440_act_end_tales},
 		{"id": "T428", "name": "머리 둘(15일차부터) · 새 얼굴의 첫 판 · 결과 표시: 머리 둘 이하(뒤에 이야기 판 없음) · NEW_FACES의 문과 첫 판 앞의 상대 · 꼬리 판의 문 · 끝 판만 success_flags", "fn": t428_heads_faces_kept},
 		{"id": "T429", "name": "그날 줄의 앞 셋: 한 인물이 한 판의 의뢰인이면서 다른 판의 상대로 서지 않는다(15~98일차 날 파일 · 꼬리 일곱, 알려진 어김은 INFO)", "fn": t429_front_three},
 	]
@@ -506,6 +507,12 @@ func _same_duel_base(file: String) -> String:
 			copies.append(String(step["failed"]).get_file())
 		if copies.has(file):
 			return String(step["base"]).get_file()
+	# 1막 끝 사본 셋은 한 단위(결정 2657).
+	for row: Dictionary in Tables.ACT_END_TALES:
+		var act_tales: Dictionary = row["tales"]
+		for end_key: String in act_tales:
+			if String(act_tales[end_key]) + ".tres" == file:
+				return "act_end:" + String(act_tales["kept"]) + ".tres"
 	return file
 
 
@@ -940,13 +947,17 @@ func _once_errors(schedule: DaySchedule) -> Array[String]:
 	var out: Array[String] = []
 	var seen := {}
 	var chains := {}
+	var act_end_ids := {}
+	for row: Dictionary in Tables.ACT_END_TALES:
+		for end_key: String in (row["tales"] as Dictionary):
+			act_end_ids[String(row["tales"][end_key])] = true
 	for entry in schedule.tales:
 		var chain_tale := entry as TaleData
 		if chain_tale != null and chain_tale.chain != &"":
 			chains[String(chain_tale.chain)] = true
 	for entry in schedule.tales:
 		var tale := entry as TaleData
-		if tale == null or tale.chain != &"" or tale.chapter != &"" or tale.from_day < ONE_OFF_FROM:
+		if tale == null or tale.chain != &"" or tale.chapter != &"" or tale.from_day < ONE_OFF_FROM or act_end_ids.has(String(tale.id)):
 			continue
 		var id := String(tale.id)
 		seen[id] = true
@@ -1080,6 +1091,159 @@ func t410_chapter_chains_and_one_offs() -> String:
 	extra_tale.from_day = 20
 	extra.tales.append(extra_tale)
 	_expect(errs, _has_tag(_once_errors(extra), "[②]"), "[어김 ②] 표 밖의 한 번뿐인 판을 못 잡는다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T440
+
+const ACT_END_ENDS: Array[String] = ["kept", "failed", "declined"]
+
+
+## 자원 칸의 견줄 값: 파일 자원은 경로, 안의 sub_resource(경로에 "::")는 스크립트 경로와 저장 칸.
+func _act_value(value: Variant) -> Variant:
+	if value is Resource:
+		var res := value as Resource
+		if res.resource_path != "" and not "::" in res.resource_path:
+			return res.resource_path
+		return _act_props(res)
+	if value is Array:
+		var items: Array = []
+		for item: Variant in value:
+			items.append(_act_value(item))
+		return items
+	return value
+
+
+func _act_props(res: Resource) -> Dictionary:
+	var out := {}
+	for prop: Dictionary in res.get_property_list():
+		if (int(prop["usage"]) & PROPERTY_USAGE_STORAGE) == 0:
+			continue
+		var pname := String(prop["name"])
+		if pname == "script" or pname.begins_with("resource_"):
+			continue
+		out[pname] = _act_value(res.get(pname))
+	var script := res.get_script() as Script
+	out["__script"] = script.resource_path if script != null else ""
+	return out
+
+
+func _act_copy_diff(base: Commission, other: Commission) -> String:
+	var a := _act_props(base)
+	var b := _act_props(other)
+	for key: String in ["requires_flags", "excluded_flags"]:
+		a.erase(key)
+		b.erase(key)
+	for key: String in a:
+		if var_to_str(a[key]) != var_to_str(b.get(key)):
+			return key
+	return ""
+
+
+func _act_index(schedule: DaySchedule, id: String) -> int:
+	for i in schedule.tales.size():
+		if schedule.tales[i] != null and String(schedule.tales[i].id) == id:
+			return i
+	return -1
+
+
+## 결정 2653 · 2657. 어긴 줄은 "[①]"~"[⑤]"로 시작한다.
+func _act_end_errors(schedule: DaySchedule, rows: Array) -> Array[String]:
+	var out: Array[String] = []
+	var prev_last := -1
+	for row: Dictionary in rows:
+		var chapter_id := String(row["chapter"])
+		var chapter := _chapter_of(schedule, chapter_id)
+		var map: Dictionary = row["tales"]
+		var kept_tale := _tale_in(schedule, String(map.get("kept", "")))
+		var first_idx := 1 << 30
+		var last_idx := -1
+		for end: String in ACT_END_ENDS:
+			var id := String(map.get(end, ""))
+			var tale := _tale_in(schedule, id)
+			if tale == null:
+				out.append("[①] %s가 일정의 이야기에 없다" % id)
+				continue
+			var idx := _act_index(schedule, id)
+			first_idx = mini(first_idx, idx)
+			last_idx = maxi(last_idx, idx)
+			if tale.resource_path != "" and tale.resource_path.get_file().get_basename() != id:
+				out.append("[①] %s의 파일 이름이 id와 다르다(%s)" % [id, tale.resource_path])
+			if tale.chain != &"" or tale.chapter != &"":
+				out.append("[①] %s에 chain · chapter가 있다" % id)
+			if chapter == null:
+				out.append("[①] %s의 장 %s가 일정에 없다" % [id, chapter_id])
+			elif tale.from_day != int(row["from_day"]) or tale.from_day != chapter.min_day:
+				out.append("[①] %s의 from_day %d(표 %d · 장 min_day %d)" % [id, tale.from_day, int(row["from_day"]), chapter.min_day])
+			if tale.until_day != 0 or tale.decline_returns != 0 or tale.decline_wait_days != 0:
+				out.append("[①] %s의 until_day %d · decline_returns %d · decline_wait_days %d(기대 0 · 0 · 0)" % [id, tale.until_day, tale.decline_returns, tale.decline_wait_days])
+			var c := tale.commission
+			if c == null:
+				out.append("[②] %s의 의뢰가 없다" % id)
+				continue
+			if c.resource_path != "res://data/commissions/variants/%s.tres" % id:
+				out.append("[②] %s의 의뢰 경로 %s" % [id, c.resource_path])
+			var want_req := PackedStringArray([Line.end_flag(chapter_id, end)])
+			var want_exc := PackedStringArray()
+			for other: String in ACT_END_ENDS:
+				if other != end:
+					want_exc.append(Line.end_flag(chapter_id, other))
+			if c.requires_flags != want_req:
+				out.append("[②] %s의 requires_flags %s(기대 %s)" % [id, str(c.requires_flags), str(want_req)])
+			if c.excluded_flags != want_exc:
+				out.append("[②] %s의 excluded_flags %s(기대 %s)" % [id, str(c.excluded_flags), str(want_exc)])
+			if not c.sets_flags.is_empty() or not c.success_flags.is_empty() or c.partner != null:
+				out.append("[②] %s에 sets_flags · success_flags · partner가 있다" % id)
+			for day in schedule.days:
+				if day == null:
+					continue
+				for listed in day.commissions:
+					if TaleLine.same(listed, c):
+						out.append("[③] %s가 날 파일 %s에 들어 있다" % [id, str(day.resource_path)])
+			if kept_tale != null and kept_tale.commission != null and end != "kept":
+				var diff := _act_copy_diff(kept_tale.commission, c)
+				if diff != "":
+					out.append("[④] %s가 kept 사본과 %s 칸이 다르다" % [id, diff])
+		if last_idx >= 0:
+			if first_idx <= prev_last:
+				out.append("[⑤] %s 줄의 이야기가 앞 줄보다 앞서 있다" % String(row["person"]))
+			prev_last = last_idx
+	return out
+
+
+func t440_act_end_tales() -> String:
+	var errs: Array[String] = []
+	var live := _real_schedule()
+	var live_errs := _act_end_errors(live, Tables.ACT_END_TALES)
+	_expect(errs, live_errs.is_empty(), "[실제] %s" % str(live_errs))
+	var copies := 0
+	for row: Dictionary in Tables.ACT_END_TALES:
+		copies += (row["tales"] as Dictionary).size()
+	print("  INFO T440 막 끝 이야기 %d줄 · 사본 %d" % [Tables.ACT_END_TALES.size(), copies])
+	# 어김(복제는 duplicate()로 — 불러온 자원은 고치지 않는다)
+	var bad_text := _copy_schedule(live)
+	var text_tale := _tale_in(live, "notary_adele_kept").duplicate() as TaleData
+	var text_c := text_tale.commission.duplicate() as Commission
+	text_c.dialogue = text_c.dialogue + "x"
+	text_tale.commission = text_c
+	_swap_tale(bad_text, "notary_adele_kept", text_tale)
+	_expect(errs, _has_tag(_act_end_errors(bad_text, Tables.ACT_END_TALES), "[④]"), "[어김 ④] kept 사본의 dialogue 변경을 못 잡는다")
+	var bad_exc := _copy_schedule(live)
+	var exc_tale := _tale_in(live, "notary_adele_failed").duplicate() as TaleData
+	var exc_c := exc_tale.commission.duplicate() as Commission
+	exc_c.excluded_flags = PackedStringArray()
+	exc_tale.commission = exc_c
+	_swap_tale(bad_exc, "notary_adele_failed", exc_tale)
+	_expect(errs, _has_tag(_act_end_errors(bad_exc, Tables.ACT_END_TALES), "[②]"), "[어김 ②] failed 사본의 빈 excluded_flags를 못 잡는다")
+	var bad_sets := _copy_schedule(live)
+	var sets_tale := _tale_in(live, "redirect_serafina_kept").duplicate() as TaleData
+	var sets_c := sets_tale.commission.duplicate() as Commission
+	sets_c.sets_flags = PackedStringArray(["story.x"])
+	sets_tale.commission = sets_c
+	_swap_tale(bad_sets, "redirect_serafina_kept", sets_tale)
+	_expect(errs, _has_tag(_act_end_errors(bad_sets, Tables.ACT_END_TALES), "[②]"), "[어김 ②] kept 사본의 sets_flags를 못 잡는다")
+	var stray: Array = [{"person": "x", "chapter": "edict", "from_day": 60, "decision": 0, "tales": {"kept": "nope_kept", "failed": "nope_failed", "declined": "nope_declined"}}]
+	_expect(errs, _has_tag(_act_end_errors(live, stray), "[①]"), "[어김 ①] 일정에 없는 id의 줄을 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

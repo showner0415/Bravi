@@ -46,8 +46,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T243", "name": "글의 한도(StoryText.text_problems): 실제 일정 · 시험용 장이 통과, 칸마다 한 글자 넘기면 잡힘, 문단 · 281자 사연 · 갈래와 두 문단, 끼운 사연의 줄 수", "fn": t243_text_limits},
 		{"id": "T411", "name": "도시 소식 데이터(실제 일정): news_problems가 빔 · 파일과 목록이 같은 집합(고아 0) · 기본 다시 청함 날수가 규칙 자원과 같음", "fn": t411_news_data},
 		{"id": "T412", "name": "도시 소식의 표시(시험용 장): 첫날 + wait 그날만 · 장 none · 열림 끝 다시 청함의 날 없음 · needs_end 다섯 · requires excluded · 같은 날 처음 · 마지막 장 뒤 없음 · 빈 목록 같음 · 폐점 씬의 칸 · 데이터 어김 일곱", "fn": t412_news_rules},
-		{"id": "T523", "name": "증인 줄 데이터(실제 일정, 088): cameo_problems가 빔 · 줄마다 이름 든 인물 · 2장 4줄 이상 · 5장 4줄 이상(declined 없음) · 1 · 3 · 4장 0줄", "fn": t523_cameo_data},
-		{"id": "T524", "name": "증인 줄의 표시(시험용 장, 088): 빈 cameos는 카드 같음 · 표시 있으면 끝 글 뒤에 줄 · ends 가름 · 처음 둘 · 앞 장 칸에만 · 끝난 날 아니면 없음 · 데이터 어김 여덟 · null 장", "fn": t524_cameo_rules},
+		{"id": "T441", "name": "증인 줄 데이터(실제 일정, 088): cameo_problems가 빔 · 줄마다 이름 든 인물 · 2장 4줄 이상 · 5장 4줄 이상(declined 없음) · 1 · 3 · 4장 0줄", "fn": t523_cameo_data},
+		{"id": "T442", "name": "증인 줄의 표시(시험용 장, 088): 빈 cameos는 카드 같음 · 표시 있으면 끝 글 뒤에 줄 · ends 가름 · 처음 둘 · 앞 장 칸에만 · 끝난 날 아니면 없음 · 데이터 어김 여덟 · null 장", "fn": t524_cameo_rules},
 	]
 
 
@@ -831,7 +831,7 @@ func t412_news_rules() -> String:
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
-# ================================================================ T523 · T524
+# ================================================================ T441 · T442
 
 func _cam_letter(code: int) -> bool:
 	return (code >= 0xAC00 and code <= 0xD7A3) or (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122)
@@ -896,7 +896,7 @@ func t523_cameo_data() -> String:
 					_expect(errs, not line.ends.is_empty() and not line.ends.has("declined"), "[③] edict의 %s 줄 ends %s" % [line.flag, str(line.ends)])
 			_:
 				_expect(errs, chapter.cameos.is_empty(), "[④] %s는 088 범위 밖인데 증인 %d줄" % [String(chapter.id), chapter.cameos.size()])
-	print("  INFO T523 증인 줄 — 장마다 %s" % "/".join(per_chapter))
+	print("  INFO T441 증인 줄 — 장마다 %s" % "/".join(per_chapter))
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
