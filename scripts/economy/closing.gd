@@ -41,6 +41,15 @@ const BUY_BUTTON_SIZE := Vector2(BUY_BUTTON_WIDTH, 48)
 const DESC_FONT_SIZE := 18
 ## 판 안쪽 폭(1216 − 좌우 여백 44)에서 버튼과 간격을 뺀 설명 칸의 폭.
 const DESC_WIDTH := 1216.0 - 44.0 - BUY_BUTTON_WIDTH - 16.0
+## 한 탭의 줄 상한: 판 높이(500)에서 나온 값이다. T317이 탭마다 잰다(결정 2668).
+const SHOP_TAB_ROWS := 6
+## 갈래 → [탭 키, 탭 글]. 물건이 있는 갈래만 탭이 선다(결정 2668).
+const BRANCH_TABS := {
+	UpgradeData.Branch.GEAR: ["gear", "장비"],
+	UpgradeData.Branch.TRAINING: ["training", "훈련"],
+	UpgradeData.Branch.INTERIOR: ["interior", "가게"],
+	UpgradeData.Branch.APPRENTICE: ["apprentice", "견습"],
+}
 
 ## 하루 플레이의 상태. 비어 있으면 /root/GameSession의 것을 본다.
 var day: DayState
@@ -66,6 +75,12 @@ var _reputation_ledger: Label
 var _buy_buttons: Array[Button] = []
 var _buy_descs: Array[Label] = []
 var _buy_upgrades: Array[UpgradeData] = []
+## 갈래 → 그 갈래 줄의 VBox · 탭 버튼. 탭 버튼은 갈래가 둘 이상일 때만 있다.
+var _branch_rows: Dictionary = {}
+var _tab_buttons: Dictionary = {}
+## 지금 보이는 갈래와 이 폐점에서 사용자가 직접 고른 갈래(-1이면 안 골랐다).
+var _tab := -1
+var _tab_picked := -1
 ## 숨기기만 하고 지우지 않는다(같은 프레임에 지운 노드가 이름을 차지해 새 노드가 다른 이름을 받는다).
 var _saved_note: Label
 ## 화면이 열린 때(Time.get_ticks_msec()). 열린 직후의 누름을 삼키는 데 쓴다(Ui.swallow_arrival_press).
@@ -292,11 +307,41 @@ func _build_shop() -> void:
 				_buy_upgrades.append(upgrade)
 	if _buy_upgrades.is_empty():
 		Ui.add_label(shop, "살 것이 없다", 20)
+	var branches: Array[int] = []
+	for branch_key in BRANCH_TABS:
+		for upgrade in _buy_upgrades:
+			if upgrade.branch == branch_key:
+				branches.append(branch_key)
+				break
+	if branches.size() > 1:
+		var tabs := HBoxContainer.new()
+		tabs.name = "ShopTabs"
+		tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tabs.add_theme_constant_override("separation", 8)
+		head.add_child(tabs)
+		head.move_child(tabs, 1)
+		var group := ButtonGroup.new()
+		for branch_key in branches:
+			var tab := Ui.add_button(tabs, BRANCH_TABS[branch_key][1], 20, "ShopTab_%s" % BRANCH_TABS[branch_key][0])
+			tab.toggle_mode = true
+			tab.button_group = group
+			tab.pressed.connect(_on_tab_pressed.bind(branch_key))
+			_tab_buttons[branch_key] = tab
+	for branch_key in branches:
+		var rows := VBoxContainer.new()
+		rows.name = "ShopRows_%s" % BRANCH_TABS[branch_key][0]
+		rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rows.add_theme_constant_override("separation", SHOP_SEPARATION)
+		shop.add_child(rows)
+		_branch_rows[branch_key] = rows
+	if not branches.is_empty():
+		_tab = branches[0]
+		_apply_tab()
 	for upgrade in _buy_upgrades:
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_constant_override("separation", SHOP_ROW_GAP)
-		shop.add_child(row)
+		_branch_rows[upgrade.branch].add_child(row)
 		var button := Ui.add_button(row, "", 24, "Buy_%s" % upgrade.id)
 		button.custom_minimum_size = BUY_BUTTON_SIZE
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -318,12 +363,46 @@ func _build_shop() -> void:
 func show_page(p_page: Page) -> void:
 	page = p_page
 	_opened_msec = Time.get_ticks_msec()
+	if p_page == Page.SHOP and _tab_buttons.size() > 1:
+		_tab = _tab_for_open()
+		_apply_tab()
 	refresh_shop()
 	if p_page == Page.SHOP:
 		for button in _buy_buttons:
 			if button.text.ends_with(NEW_ITEM_TAIL):
 				SoundKeys.play(&"shop_new_item")
 				break
+
+
+func _on_tab_pressed(branch: int) -> void:
+	_tab = branch
+	_tab_picked = branch
+	_apply_tab()
+	refresh_shop()
+
+
+## 고른 갈래의 줄만 보이게 하고 탭 버튼의 눌림을 맞춘다.
+func _apply_tab() -> void:
+	for branch_key in _branch_rows:
+		_branch_rows[branch_key].visible = branch_key == _tab
+	for branch_key in _tab_buttons:
+		_tab_buttons[branch_key].set_pressed_no_signal(branch_key == _tab)
+
+
+## 가게 쪽을 열 때의 탭(결정 2668). 사용자가 직접 고른 탭이 있으면 그것을 먼저 둔다(갔다 와도 그대로).
+func _tab_for_open() -> int:
+	if _tab_picked >= 0:
+		return _tab_picked
+	for upgrade in _buy_upgrades:
+		if day.unlocked_today().has(upgrade.id):
+			return upgrade.branch
+	for upgrade in _buy_upgrades:
+		if not upgrade.daily and day.can_buy(upgrade):
+			return upgrade.branch
+	for upgrade in _buy_upgrades:
+		if day.can_buy(upgrade):
+			return upgrade.branch
+	return _branch_rows.keys()[0]
 
 
 ## 가게를 지금의 day에 맞춰 다시 그린다. 노드를 새로 만들지 않고 글과 disabled만 고친다.
@@ -385,7 +464,7 @@ func _hint_text(buyable: bool) -> String:
 func _front_shop_text() -> String:
 	if not day.unlocked_today().is_empty():
 		return TO_SHOP_NEW_TEXT
-	return TO_SHOP_BUY_TEXT if day.has_buyable() else ""
+	return TO_SHOP_BUY_TEXT if day.has_buyable(false) else ""
 
 
 ## 쪽과 앞 버튼 · 곁 버튼 칸의 배치. 버튼 노드는 하나씩이고 칸 · 꼴 · 글만 바뀐다.

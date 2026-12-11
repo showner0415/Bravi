@@ -31,6 +31,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T317", "name": "자리: 버튼 폭 · 설명 한 줄 · 판 높이 · 칸이 겹치지 않음 · 글자 크기", "fn": t317_layout},
 		{"id": "T318", "name": "데이터: lock_note 칸 · 잠긴 글의 말 · 글 상수 · 저장 열쇠", "fn": t318_data},
 		{"id": "T319", "name": "실제 가게: 1일차 잠긴 줄, 다쳐서 열린 줄, 다음 날, 되돌린 가게, 다섯을 다 가진 날", "fn": t319_real},
+		{"id": "T445", "name": "가게의 갈래 탭: 탭 셋 · 사본 목록엔 없음 · 탭마다 그 줄만 · 열 때의 탭 · 하루치만 살 수 있는 밤의 앞 버튼 · 하루치의 샀다 · 값", "fn": t445_tabs},
 	]
 
 
@@ -448,14 +449,32 @@ func t317_layout() -> String:
 	_inj.call("_to_closing", all_owned, _inj.call("_calm"))
 	states.append(_spawn(all_owned))
 	var six_items := real_items.duplicate()
-	six_items.append(_item(&"t_sixth", "", "", (real_items[0] as UpgradeData).description))
+	var sixth := _item(&"t_sixth", "", "", (real_items[0] as UpgradeData).description)
+	# 사본 한 줄은 가장 긴 탭의 갈래에 얹어 탭 높이의 최악을 잰다(결정 2668).
+	var branch_counts := {}
+	for item in real_items:
+		var item_branch: int = (item as UpgradeData).branch
+		branch_counts[item_branch] = int(branch_counts.get(item_branch, 0)) + 1
+	var longest_branch: int = sixth.branch
+	for branch_key in branch_counts:
+		if int(branch_counts[branch_key]) > int(branch_counts.get(longest_branch, 0)):
+			longest_branch = branch_key
+	sixth.branch = longest_branch as UpgradeData.Branch
+	six_items.append(sixth)
 	states.append(_spawn(_day(six_items, 999)))
 	for screen: Node in states:
 		var buttons := _buy_buttons(screen)
-		var rows_parent: Node = buttons[0].get_parent().get_parent() if not buttons.is_empty() else null
+		var parent_of_branch := {}
 		for button in buttons:
+			# 같은 탭의 줄은 같은 부모(결정 2668)
+			var button_branch := -1
+			for item in six_items:
+				if "Buy_%s" % String((item as UpgradeData).id) == String(button.name):
+					button_branch = (item as UpgradeData).branch
+			if not parent_of_branch.has(button_branch):
+				parent_of_branch[button_branch] = button.get_parent().get_parent()
 			_expect(errs, button.custom_minimum_size.x == Closing.BUY_BUTTON_WIDTH and (button.size_flags_horizontal & Control.SIZE_EXPAND) == 0
-				and button.get_index() == 0 and button.get_parent().get_parent() == rows_parent,
+				and button.get_index() == 0 and button.get_parent().get_parent() == parent_of_branch[button_branch],
 				"① %s의 폭 · 늘어남 · 줄의 첫 자리가 같지 않음" % button.name)
 			# 이 버튼에 올 수 있는 글 넷 가운데 가장 긴 것이 든다
 			var upgrade_name := String(button.name).trim_prefix("Buy_")
@@ -483,8 +502,16 @@ func t317_layout() -> String:
 		# ③ 가게 판의 안쪽 최소 높이(여백 포함)가 판 안에 든다
 		var panel := _node(screen, "ShopPanel")
 		var margin := panel.get_child(0) as Control if panel != null else null
-		_expect(errs, margin != null and margin.get_combined_minimum_size().y <= Closing.SHOP_RECT.size.y,
-			"③ 물건 %d개의 가게 판 최소 높이 %.0f가 %.0f보다 큼" % [buttons.size(), margin.get_combined_minimum_size().y if margin != null else -1.0, Closing.SHOP_RECT.size.y])
+		var tab_buttons := screen.find_children("ShopTab_*", "Button", true, false)
+		# 탭이 서면 탭마다 골라 잰다(보이는 갈래의 줄만 높이를 차지한다)
+		for pick in maxi(tab_buttons.size(), 1):
+			if not tab_buttons.is_empty():
+				(tab_buttons[pick] as Button).pressed.emit()
+			_expect(errs, margin != null and margin.get_combined_minimum_size().y <= Closing.SHOP_RECT.size.y,
+				"③ 물건 %d개의 가게 판 최소 높이 %.0f가 %.0f보다 큼(탭 %d)" % [buttons.size(), margin.get_combined_minimum_size().y if margin != null else -1.0, Closing.SHOP_RECT.size.y, pick])
+		var head := margin.get_child(0).get_child(0) as Control if margin != null else null
+		_expect(errs, head != null and head.get_combined_minimum_size().x <= Closing.SHOP_RECT.size.x - 44.0,
+			"③ 머리 줄의 최소 폭이 판 안쪽 폭보다 큼")
 	_expect(errs, Closing.SHOP_RECT.end.y <= 584.0 and Closing.BOOK_RECT.end.y <= 584.0, "③ 판의 바닥이 584를 넘음")
 	# ④ 쪽 · 상태마다 칸이 겹치지 않는다(실제 일: 평판 줄이 있다)
 	var rect_day := _real_day()
@@ -698,6 +725,72 @@ func t319_real() -> String:
 		_expect(errs, button.text.ends_with("샀다") and button.disabled, "⑤ [%s] 다 가진 날의 버튼 글 '%s'" % [button.name, button.text])
 	_expect(errs, _text(screen, "ShopHint") == Closing.SHOP_HINT_DONE, "⑤ 다 가진 날의 안내 '%s'" % _text(screen, "ShopHint"))
 	screen.free()
+	return _ok(errs)
+
+
+# ================================================================ T445
+
+func t445_tabs() -> String:
+	var errs: Array[String] = []
+	var catalog := load(CATALOG_PATH) as UpgradeCatalog
+	# ① 실제 목록: 갈래 순서대로 탭 셋 · 글 / 갈래 하나인 사본 목록엔 탭 줄이 없다
+	var day := _real_day()
+	_inj.call("_to_closing", day, _inj.call("_calm"))
+	var screen := _spawn(day)
+	_expect(errs, _node(screen, "ShopTabs") != null, "① 실제 목록에 ShopTabs가 없음")
+	for branch_key in [UpgradeData.Branch.GEAR, UpgradeData.Branch.TRAINING, UpgradeData.Branch.INTERIOR]:
+		var tab_info: Array = Closing.BRANCH_TABS[branch_key]
+		_expect(errs, _text(screen, "ShopTab_%s" % tab_info[0]) == tab_info[1], "① 탭 %s의 글 '%s'" % [tab_info[0], _text(screen, "ShopTab_%s" % tab_info[0])])
+	_expect(errs, _node(screen, "ShopTab_apprentice") == null, "① 물건 없는 갈래(견습)에 탭이 섬")
+	# ② 탭을 누르면 그 갈래의 줄만 보인다
+	screen.call("show_page", Closing.Page.SHOP)
+	for tab_node in screen.find_children("ShopTab_*", "Button", true, false):
+		(tab_node as Button).pressed.emit()
+		var picked_key := String(tab_node.name).trim_prefix("ShopTab_")
+		for item in catalog.upgrades:
+			var item_key: String = Closing.BRANCH_TABS[item.branch][0]
+			var button := _node(screen, "Buy_%s" % item.id)
+			_expect(errs, button != null and button.is_visible_in_tree() == (item_key == picked_key),
+				"② 탭 %s에서 Buy_%s의 보임이 갈래 %s와 다름" % [picked_key, item.id, item_key])
+	screen.free()
+	var plain := _spawn(_day([_item(&"p_a"), _item(&"p_b")], 999))
+	_expect(errs, _node(plain, "ShopTabs") == null and _node(plain, "ShopTab_interior") == null, "① 갈래 하나인 사본 목록에 탭이 섬")
+	plain.free()
+	# ③ 다친 날은 오늘 열린 첫 물건의 탭으로 열리고, 직접 고른 탭은 장부 쪽에 갔다 와도 그대로
+	var lost_day := _real_day()
+	_inj.call("_take", lost_day, _inj.call("_lost"))
+	_inj.call("_to_closing", lost_day, _inj.call("_calm"))
+	var lost_screen := _spawn(lost_day)
+	var fresh: Array = lost_day.unlocked_today()
+	_expect(errs, not fresh.is_empty(), "③ 다친 날에 오늘 열린 물건이 없음")
+	if not fresh.is_empty():
+		var fresh_key: String = Closing.BRANCH_TABS[_upgrade_of(catalog, String(fresh[0])).branch][0]
+		lost_screen.call("show_page", Closing.Page.SHOP)
+		_expect(errs, (_node(lost_screen, "ShopTab_%s" % fresh_key) as Button).button_pressed, "③ 열린 물건의 탭 %s로 열리지 않음" % fresh_key)
+		var other_key := "gear" if fresh_key != "gear" else "training"
+		(_node(lost_screen, "ShopTab_%s" % other_key) as Button).pressed.emit()
+		lost_screen.call("show_page", Closing.Page.RESULT)
+		lost_screen.call("show_page", Closing.Page.SHOP)
+		_expect(errs, (_node(lost_screen, "ShopTab_%s" % other_key) as Button).button_pressed, "③ 고른 탭 %s가 갔다 오자 바뀜" % other_key)
+	lost_screen.free()
+	# ④ 하루치만 살 수 있는 밤: 앞 버튼은 Proceed, 곁 버튼 '가게를 둘러본다'
+	var daily := _item(&"t_daily")
+	daily.price = 15
+	daily.daily = true
+	var lasting := _item(&"t_lasting")
+	lasting.price = 9000
+	var daily_day := _day([daily, lasting], 100)
+	var daily_screen := _spawn(daily_day)
+	_expect(errs, _shown(daily_screen, "Proceed") and _shown(daily_screen, "ToShop") and _text(daily_screen, "ToShop") == Closing.TO_SHOP_LOOK_TEXT,
+		"④ 하루치만 살 수 있는 밤의 앞 버튼이 Proceed + '가게를 둘러본다'가 아님")
+	# ⑤ 산 줄은 '샀다', 다음 폐점에 값으로 돌아온다(들어설 때의 빠짐은 T443이 지킨다)
+	daily_screen.call("show_page", Closing.Page.SHOP)
+	_press(daily_screen, "Buy_t_daily")
+	_expect(errs, _text(daily_screen, "Buy_t_daily").ends_with("샀다"), "⑤ 하루치를 산 줄 '%s'" % _text(daily_screen, "Buy_t_daily"))
+	daily_day.call("_expire_daily")
+	daily_screen.call("refresh_shop")
+	_expect(errs, _text(daily_screen, "Buy_t_daily").ends_with("값 15"), "⑤ 빠진 뒤의 줄 '%s'" % _text(daily_screen, "Buy_t_daily"))
+	daily_screen.free()
 	return _ok(errs)
 
 

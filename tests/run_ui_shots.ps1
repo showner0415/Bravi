@@ -216,7 +216,10 @@ $shopRules = @(
 	@{ name = 'closing-shop-ward'; buttons = 5; minOff = 0 },
 	@{ name = 'closing-shop-locked'; buttons = 5; minOff = 1 },
 	@{ name = 'closing-shop-six'; buttons = 6; minOff = 0 },
-	@{ name = 'closing-shop-done'; buttons = 5; minOff = 5 }
+	@{ name = 'closing-shop-done'; buttons = 5; minOff = 5 },
+	@{ name = 'closing-shop-tab-gear'; buttons = 5; minOff = 0 },
+	@{ name = 'closing-shop-tab-training'; buttons = 5; minOff = 0 },
+	@{ name = 'closing-shop-tab-interior'; buttons = 5; minOff = 0 }
 )
 $shopRules = @($shopRules | Where-Object { Want $_.name })
 if (-not $Resolution) {
@@ -243,7 +246,7 @@ if (-not $Resolution -and (Want 'closing-tale-full')) {
 }
 
 # Plan R03d task 4: in the eight closing shots no worn-edge cut may touch a label or button ("wearhit,<shot>,<n>").
-$r03dShots = @('pair-closing', 'closing-injury', 'closing-shop-ward', 'closing-result-new', 'closing-shop-locked', 'closing-result-done', 'closing-shop-done', 'closing-shop-six')
+$r03dShots = @('pair-closing', 'closing-injury', 'closing-shop-ward', 'closing-result-new', 'closing-shop-locked', 'closing-result-done', 'closing-shop-done', 'closing-shop-six', 'closing-shop-tab-gear', 'closing-shop-tab-training', 'closing-shop-tab-interior', 'closing-result-daily-only')
 $r03dShots = @($r03dShots | Where-Object { Want $_ })
 foreach ($r03d in $r03dShots) {
 	$hit = @($out | Where-Object { $_ -match "^wearhit,$r03d," })

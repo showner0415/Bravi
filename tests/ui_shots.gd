@@ -122,6 +122,8 @@ func _ready() -> void:
 		["counter-boar-drive", _counter_boar_drive],
 		["closing-result-new", _closing_result_new], ["closing-shop-locked", _closing_shop_locked], ["closing-result-done", _closing_result_done],
 		["closing-shop-done", _closing_shop_done], ["closing-shop-six", _closing_shop_six],
+		["closing-shop-tab-gear", _closing_shop_tab_gear], ["closing-shop-tab-training", _closing_shop_tab_training],
+		["closing-shop-tab-interior", _closing_shop_tab_interior], ["closing-result-daily-only", _closing_result_daily_only],
 		["counter-tale-first", _counter_tale_first], ["closing-tale-waiting", _closing_tale_waiting], ["counter-tale-return", _counter_tale_return],
 		["counter-tale-putoff", _counter_tale_putoff], ["counter-tale-lastday", _counter_tale_lastday], ["closing-tale-full", _closing_tale_full],
 		["counter-tale-once", _counter_tale_once],
@@ -1376,6 +1378,56 @@ func _closing_shop_six() -> String:
 	_screen(Session.CLOSING_PATH, day)
 	_node.call("show_page", Closing.Page.SHOP)
 	return "폐점 가게 쪽: 목록 여섯(실제 다섯 + 여섯째 사본) — 판의 바닥"
+
+
+## 계획 089 C2(결정 2668): 갈래 탭의 장 셋. 실제 목록 · 소지금 2000의 3일차이고 탭을 눌러 그 갈래의 줄을 찍는다.
+func _closing_shop_tab(key: String) -> String:
+	var day := _real_closing(false, [], 3)
+	day.money = 2000
+	_screen(Session.CLOSING_PATH, day)
+	_node.call("show_page", Closing.Page.SHOP)
+	(_node.find_child("ShopTab_%s" % key, true, false) as Button).pressed.emit()
+	return "폐점 가게 쪽: 실제 목록 · 소지금 2000의 3일차 — 탭 '%s'" % key
+
+
+func _closing_shop_tab_gear() -> String:
+	return _closing_shop_tab("gear")
+
+
+func _closing_shop_tab_training() -> String:
+	return _closing_shop_tab("training")
+
+
+func _closing_shop_tab_interior() -> String:
+	return _closing_shop_tab("interior")
+
+
+## 하루치만 살 수 있는 밤의 장부 쪽(결정 2669). C3 앞에는 실제 목록에 하루치가 없어 사본 목록(하루치 하나 + 못 사는 오래 가는 물건)이다.
+func _closing_result_daily_only() -> String:
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	var daily := catalog.upgrades[0].duplicate(true) as UpgradeData
+	daily.id = &"daily_demo"
+	daily.display_name = "하루치 물건"
+	daily.price = 15
+	daily.daily = true
+	var lasting := catalog.upgrades[0].duplicate(true) as UpgradeData
+	lasting.id = &"lasting_demo"
+	lasting.display_name = "비싼 물건"
+	lasting.price = 9000
+	var typed: Array[UpgradeData] = [daily, lasting]
+	var demo := UpgradeCatalog.new()
+	demo.upgrades = typed
+	var data := DayData.new()
+	var list_of: Array[Commission] = [_scored(FEATHER_PATH, 45, 25, 100), load("res://data/commissions/first_blood.tres")]
+	data.commissions = list_of
+	var day := DayState.new(load(Session.ECONOMY_PATH), data, demo, null, load(Session.REPUTATION_PATH))
+	for i in 2:
+		day.accept()
+		day.finish_duel(_d._record(DT.EndReason.CONDITION))
+		day.proceed()
+	day.money = 100
+	_screen(Session.CLOSING_PATH, day)
+	return "폐점 장부 쪽: 하루치만 살 수 있는 밤 — 앞 버튼 '다음 날을 연다', 곁 버튼 '가게를 둘러본다'"
 
 
 ## 계획 R03b: 이야기 손님의 화면 여섯. 실제 규칙 · 일정 · 목록이고 결투는 돌리지 않고 기록만 넣는다(마감 날과 가득 찬 폐점만 손으로 만든 일정).

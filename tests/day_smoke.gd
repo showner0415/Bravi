@@ -739,6 +739,12 @@ class Driver extends Node:
 		button.pressed.emit()
 		return true
 
+	## 물건이 든 갈래의 탭을 연다(결정 2668 — 갈래가 하나면 탭이 없어 아무것도 안 한다).
+	func _open_tab_of(scene: Node, upgrade: UpgradeData) -> void:
+		var tab := scene.find_child("ShopTab_%s" % Closing.BRANCH_TABS[upgrade.branch][0], true, false) as Button
+		if tab != null:
+			_press_visible(scene, tab.name)
+
 	func _press_visible_or_fail(scene: Node, button_name: String) -> void:
 		var button := _visible_button(scene, button_name)
 		if button == null:
@@ -913,6 +919,7 @@ class Driver extends Node:
 				scene.call("refresh_shop")
 				print("DAY SMOKE 지갑 채움: %d" % total)
 				if not _shop.is_empty():
+					_open_tab_of(scene, _shop[0])
 					if not _press_visible(scene, "Buy_%s" % _shop[0].id) or not day.owns(_shop[0]) \
 							or day.money != total - _shop[0].price:
 						_fail("폐점에서 %s 을(를) 사지 못함" % _shop[0].id)
@@ -922,6 +929,7 @@ class Driver extends Node:
 			3:
 				_shot("closing_one_bought")
 				for i in range(1, _shop.size()):
+					_open_tab_of(scene, _shop[i])
 					if not _press_visible(scene, "Buy_%s" % _shop[i].id) or not day.owns(_shop[i]):
 						_fail("폐점에서 %s 을(를) 사지 못함" % _shop[i].id)
 						return

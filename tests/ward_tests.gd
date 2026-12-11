@@ -578,8 +578,11 @@ func _check_closing_screens(errs: Array[String]) -> void:
 	for button in buttons:
 		names.append(String(button.name))
 	var want_names: Array[String] = []
-	for item in catalog.upgrades:
-		want_names.append("Buy_%s" % item.id)
+	# 탭의 VBox가 갈래마다 나뉘어 트리 차례는 갈래 차례 · 탭 안은 목록 차례다(결정 2668).
+	for branch_key in Closing.BRANCH_TABS:
+		for item in catalog.upgrades:
+			if item.branch == branch_key:
+				want_names.append("Buy_%s" % item.id)
 	_expect(errs, names == want_names, "열린 폐점의 버튼 차례 %s (기대 %s)" % [str(names), str(want_names)])
 	var ward_button := closing.find_child("Buy_%s" % ward.id, true, false) as Button
 	_expect(errs, ward_button != null and ward_button.text.ends_with(tail) and ward_button.text.contains("값 %d" % ward.price), "새 물건의 글 '%s'" % (ward_button.text if ward_button != null else "없음"))
