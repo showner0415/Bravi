@@ -50,7 +50,7 @@
 
 ## 2. 직접 실행해서 확인한 것 / 확인 못 한 것
 
-- 확인함: V0 걷기 넷 `RESULT: OK`. V1 `check.ps1` `CHECK: OK`(트리 bf61f44 — C1의 테스트 · 도구, 오타 고침 앞). 저장 도구 `-NoPlay`: 옛 꼴 열여섯 OK · `-Day 61` · `82` OK(`ACTEND` always 60 · half 81) · `-Day 61 -KnotFail` FAIL(기대대로). `-Day 87`은 첫 실행 FAIL(음수 돈 −5090 — 3번) → 고친 뒤 OK(`ACTEND` fail 86, 앞 셋 `draper_belt` × 바르톨로 · `notary_adele_failed` × 아고스티노 · `usurer_exam` × 마르치아). `-Full` · `-Long`의 결과는 HANDOFF 커밋의 줄에 적는다.
+- 확인함: V0 걷기 넷 `RESULT: OK`. V1 `check.ps1` `CHECK: OK`(트리 bf61f44 — C1의 테스트 · 도구, 오타 고침 앞). 저장 도구 `-NoPlay`: 옛 꼴 열여섯 OK · `-Day 61` · `82` OK(`ACTEND` always 60 · half 81) · `-Day 61 -KnotFail` FAIL(기대대로). `-Day 87`은 첫 실행 FAIL(음수 돈 −5090 — 3번) → 고친 뒤 OK(`ACTEND` fail 86, 앞 셋 `draper_belt` × 바르톨로 · `notary_adele_failed` × 아고스티노 · `usurer_exam` × 마르치아). **C2 문서 트리 3b84d7f에서 `check.ps1 -Full` `CHECK: OK`**(테스트 413 + 통계 층 9 ALL PASS · 스모크 · `storygold` · `storygold100` SAME · 찍기 57 · 125 · UI 170 same) **· `-Long` `CHECK: OK`**(`storygold500` · `storylong` 3000). 테스트 시간(2709): V1의 `tests wall: 214s`(나란히 4) — 661초 안.
 - 확인 못 함: 창에서의 플레이 전부(판 S-L-2가 그것이다).
 
 ## 3. 설계 문서와 다르게 구현한 부분과 이유
