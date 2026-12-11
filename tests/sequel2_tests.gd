@@ -457,7 +457,7 @@ func _check_items(errs: Array[String]) -> void:
 	# 경로 -> [해냄 합, 부분 합, 못 해냄 합]
 	var want := {
 		SWARM_PATH: [10, 0, -2], SPICE_PATH: [12, 2, -2], BOOTS_PATH: [12, 2, -2],
-		DANCE_PATH: [12, 2, -2], BET_PATH: [6, -2, -4], LEDGER_PATH: [-10, -4, -6],
+		DANCE_PATH: [12, 2, -2], BET_PATH: [6, -2, -4], LEDGER_PATH: [-10, -10, -6],  # R07b 결정 5105
 	}
 	for row: Array in _rows():
 		var path := String(row[0])

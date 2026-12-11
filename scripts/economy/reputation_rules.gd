@@ -98,7 +98,7 @@ static func scaled(value: int, percent: int) -> int:
 ## effect는 의뢰의 reputation_effect다(키가 없으면 0, 값은 정수로 읽는다).
 ## - 맡은 값(accept): 결과와 상관없이.
 ## - 이겼다(win): won이 참이고 충족도가 0보다 클 때. 0점인 판에는 붙지 않는다(해내지 못한 값을 지우지 않는다).
-## - 해냈다(success): 충족도가 팁 문턱을 넘었다. 흠 없이(100)면 덤이 붙는다(success가 0보다 클 때만).
+## - 해냈다(success): 충족도가 팁 문턱을 넘었다(success가 음수면 충족도 > 0). 흠 없이(100)면 덤이 붙는다(success가 0보다 클 때만).
 ## - 해내지 못했다(fail): 충족도 0.
 ## 다섯 항목 모두에 그날의 배율(scale_percent)을 곱한다. 0이 아닌 값의 크기는 1보다 작아지지 않는다.
 func settle_items(effect: Dictionary, score: int, tip_floor: int, won := false, scale_percent := 100) -> Array:
@@ -111,7 +111,8 @@ func settle_items(effect: Dictionary, score: int, tip_floor: int, won := false, 
 		items.append([ITEM_ACCEPT_GOOD if accept > 0 else ITEM_ACCEPT_BAD, scaled(accept, scale_percent)])
 	if won and score > 0 and win != 0:
 		items.append([ITEM_WIN, scaled(win, scale_percent)])
-	if score > tip_floor:
+	# 결정 5105: 해냄이 깎이는 궂은일은 지정 부위에 들면(충족도 > 0) 해낸 것 — 더 베어 문턱 아래로 피하는 길을 막는다
+	if score > (0 if success < 0 else tip_floor):
 		if success != 0:
 			# 결정 738: 해내는 것이 깎이는 의뢰의 항목은 "해냈다 -N"으로 읽히지 않게 이름을 가른다
 			items.append([ITEM_SUCCESS if success > 0 else ITEM_SUCCESS_BAD, scaled(success, scale_percent)])
