@@ -1,6 +1,7 @@
 # 090 — 견습 고용: 줄 밖 손님을 화면 밖에서 맡는 일손 · 견습 탭 · 장부 줄 · 걷기
 
 - 계획 번호 090, 버전 **v1.1**(2026-12-11)
+- **실행 끝(2026-12-11)** — 결정 2677~2688 · 보고서 `docs/reports/090-apprentice.md` · 커밋 C1 `0d85453` · C2 `68a2db5` · C3 `ef70df6` · C4 `8ff743f` · C4b `fec0789`. 구현 중 `APPRENTICE_HEAD` 글은 "그중 견습이 맡은 일 — "로 맞춤.
 - v1.1 고침(메인 — 결정 7110): tech T1(장부 판 넘침 — 남는 높이 약 42px에 두 줄 약 77px) → 2683의 배치를 줄 수가 늘지 않는 꼴로 바꿈(견습 글은 `MissedLine`의 꼬리, 견습의 돈은 `Income` · `Rent` 줄에 실음, 넘칠 때의 줄인 꼴은 수만 적는 꼬리), 2b · 2c(T448 ① ② ③)를 그 배치에 맞춤. 비차단 제안 셋을 받음: `apprentice_takes` ④는 `reputation_effect.get("success", 0) >= 0`, T447 ②는 `side_tales`도 봄, V2 보고에 half · halfb의 "견습 순몫 ÷ 플레이어 하루 순이익" 정보 줄(기준 아님)
 - 단계: 1~6단계 끝, 진행 중 ① 메인 스토리(로드맵 `docs/plans/074-story-expansion-roadmap.md` 2026 · 397행의 090 줄, `docs/plans/091-long-run-roadmap.md` 2178 · 333~339행). 단계를 넘지 않는다.
 - 번호: 결정 **2677~2688**(후보), 새 테스트 id **T446 · T447 · T448**
@@ -112,7 +113,7 @@
   - ② **맡은 손님이 없으면**(쉰 날) `ReturnLine` 뒤에 `ApprenticeLine`(18 · DIM) = `APPRENTICE_IDLE`("견습은 맡을 손님이 없어 쉬었다") 한 줄.
   - ③ 요약에 `apprentice`가 있으면 장부 줄 앞의 빈 칸 `gap`(235~237행)을 10 → 0으로(①의 접힘 · ②의 한 줄 몫을 낸다 — 최악 526 + 50 − 10 = 566 ≤ 568).
   - ④ **장부 줄은 더하지 않는다.** 맡은 손님이 있으면 `Income` 줄의 글을 `APPRENTICE_INCOME`("수입  (견습 +%d)" — 견습의 몫), 값을 `income + pay`로, `Rent` 줄의 글을 `APPRENTICE_RENT`("임대료 · 품삯  (%d)" — 품삯), 값을 `rent + wage`로 적는다(노드 이름 `Income` · `Rent` 그대로 — 줄을 더하면 눈으로 셈이 맞는다: 수입 − 임대료 · 품삯 − 치료비 = 손익). 쉰 날은 두 줄 다 지금 글. `Profit`은 요약의 `profit`(이미 견습을 더한 값)을 그대로 읽는다.
-- 상수(`closing.gd` 상수 9~24행 곁): `APPRENTICE_HEAD := "견습이 맡은 일 — "` · `APPRENTICE_DONE := "%s 해냄 +%d"` · `APPRENTICE_MISSED := "%s 놓침"` · `APPRENTICE_IDLE` · `APPRENTICE_INCOME := "수입  (견습 +%d)"` · `APPRENTICE_RENT := "임대료 · 품삯  (%d)"` · `APPRENTICE_SHORT := "해냄 %d · 놓침 %d"`.
+- 상수(`closing.gd` 상수 9~24행 곁): `APPRENTICE_HEAD := "그중 견습이 맡은 일 — "` · `APPRENTICE_DONE := "%s 해냄 +%d"` · `APPRENTICE_MISSED := "%s 놓침"` · `APPRENTICE_IDLE` · `APPRENTICE_INCOME := "수입  (견습 +%d)"` · `APPRENTICE_RENT := "임대료 · 품삯  (%d)"` · `APPRENTICE_SHORT := "해냄 %d · 놓침 %d"`.
 - 그래도 판이 넘칠 때(`closing-result-apprentice-full`의 `book,` 줄이 584를 넘으면): ①의 꼬리에서 손님 이름을 빼고 `APPRENTICE_HEAD` + `APPRENTICE_SHORT`로 줄인다(글이 짧아져 접힌 줄이 줄어든다 — 구현자가 바꾸고 보고, 이 계획 안의 갈래).
 - 소리: 새 소리 0. 장부 줄 소리(`_play_sounds` 118행 — rent · medical · profit)는 그대로.
 - 072의 자리: `APPRENTICE_HEAD`는 상수 하나 — 072가 `story.apprentice_asked`일 때 니노가 적는 줄로 바꿀 수 있는 자리(2684). 090은 그 갈래를 만들지 않는다.
