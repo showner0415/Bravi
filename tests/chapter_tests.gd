@@ -30,6 +30,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T257", "name": "3장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 갈래 둘 · 끝 글 셋 · 이야기 · 열쇠 의뢰(대련 × 세라피나) · 곁 의뢰(받아 주기 × 굴리엘모) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t257_chapter_three_data},
 		{"id": "T259", "name": "4장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 갈래 둘(page · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(칼 든 손 × 바스티아노) · 곁 의뢰(대련 × 로렌초) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t259_chapter_four_data},
 		{"id": "T258", "name": "실제 일정의 2장 → 3장: 2장 끝 폐점의 카드와 다음 날의 카드 · 10일차에 문이 열림(bent · base) · 11일차 열쇠 손님 · 13일차 곁 이야기 · 끝 셋 · 3장 뒤의 카드 · 날이 이른 폐점 · 궂은일 둘의 oath_bent", "fn": t258_chapter_two_to_three},
+			{"id": "T534", "name": "궂은일 반쯤의 맹세(R09c 5126 · 5127): 70점에 oath_bent · 해낸 일 수 그대로 · 3장 bent · 문턱 함수", "fn": t534_grim_oath},
 		{"id": "T260", "name": "실제 일정의 3장 → 4장: 3장 끝 폐점의 카드 · 14일차에 문이 열림(page · base) · 14일차 열쇠 손님 · 16일차 곁 이야기 · 끝 셋 · 4장 뒤의 조용함 · 날이 이른 폐점 · 바스티아노는 4장 열쇠로만", "fn": t260_chapter_three_to_four},
 		{"id": "T261", "name": "5장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 다시 청함(둘 · 사흘 · 문단 둘) · 갈래 둘(letgo · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(무장 해제 × 바스티아노, 출혈 하나면 해냄이 아님) · 사연의 귀띔 · 조합", "fn": t261_chapter_five_data},
 		{"id": "T262", "name": "실제 일정의 4장 → 5장과 다시 청함: 4장 끝 폐점의 카드 · 16일차에 문이 열림(letgo · base) · 17일차 열쇠 손님 · 진 판의 다시 청함(20 · 23일차) · 날을 건너뛰지 않는 끝 넷 · 5장 뒤의 조용함 · 바스티아노 · 무장 해제는 4 · 5장 열쇠로만", "fn": t262_chapter_four_to_five},
@@ -1559,7 +1560,7 @@ func t258_chapter_two_to_three() -> String:
 	var early_card := StoryText.closing_card(day9.flags, schedule.chapters, 9, day9.reputation, day9.closing_summary())
 	_expect(errs, str(early_card.get("progress", "")) == StoryText.PROGRESS_DAY_FMT % 11, "[⑦] 9일차 폐점 카드의 진행 줄이 날만 막는 꼴이 아니다 %s" % str(early_card))
 
-	# ⑧ 궂은일 둘: 해냄이면 flags에 story.oath_bent, 부분 · 못 해냄 · 돌려보냄이면 없다
+	# ⑧ 궂은일 둘: 해냄 · 부분이면 flags에 story.oath_bent, 못 해냄 · 돌려보냄이면 없다(R09c 5126)
 	for path in NOBLE_PATHS:
 		var noble := load(path) as Commission
 		if noble == null:
@@ -1568,6 +1569,111 @@ func t258_chapter_two_to_three() -> String:
 		var tag: String = str(path).get_file()
 		for kind in ["full", "partial", "failed"]:
 			var flags := _settle_flags(noble, _noble_record(noble, kind))
-			_expect(errs, flags.has(OATH_FLAG) == (kind == "full"), "[⑧ %s] %s: flags에 %s가 %s %s" % [tag, kind, OATH_FLAG, "없다" if kind == "full" else "있다", str(flags)])
+			_expect(errs, flags.has(OATH_FLAG) == (kind != "failed"), "[⑧ %s] %s: flags에 %s가 %s %s" % [tag, kind, OATH_FLAG, "없다" if kind != "failed" else "있다", str(flags)])
 		_expect(errs, not _settle_flags(noble, null).has(OATH_FLAG), "[⑧ %s] 돌려보냈는데 %s가 있다" % [tag, OATH_FLAG])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T534 (궂은일 반쯤의 맹세 — 계획 R09c)
+
+## 장이 도는 from_day의 하루에서 줄을 돌려보내며 noble이 설 때까지 가 kind 기록으로 정산한다. 못 만나면 found가 거짓이고 ids에 본 줄을 싣는다.
+func _noble_story_day(noble: Commission, tale: TaleData, kind: String) -> Dictionary:
+	var day := _make_day(_base_schedule, tale.from_day, 30, [])
+	var out := {"found": false, "ids": [], "before": 0, "after": 0, "flags": PackedStringArray(), "success": true, "grim_item": false}
+	var guard := 0
+	while day.phase == DayState.Phase.COUNTER and guard < 40:
+		guard += 1
+		var current := day.current_commission()
+		if current != null and current.resource_path == noble.resource_path:
+			out["before"] = StoryLine.tally(day.flags)
+			if day.accept():
+				day.finish_duel(_noble_record(noble, kind))
+				out["found"] = true
+			break
+		if current != null:
+			out["ids"].append(current.resource_path.get_file())
+		day.decline()
+	if bool(out["found"]):
+		var result := day.last_result()
+		out["after"] = StoryLine.tally(day.flags)
+		out["flags"] = day.flags
+		out["success"] = bool(result["success"])
+		for item: Array in result.get("reputation_items", []):
+			if item[0] == ReputationRules.ITEM_SUCCESS_BAD:
+				out["grim_item"] = true
+	return out
+
+
+func t534_grim_oath() -> String:
+	var errs: Array[String] = []
+	if _real_chapter() == null or _base_schedule.chapters.size() < 3:
+		return "실제 일정에 장 셋이 없다"
+	var third := _base_schedule.chapters[2] as StoryChapter
+	# ① 70점(부분)이면 oath_bent · 해낸 일 수 그대로 · success 거짓 · 평판 항목 "궂은일을 해냈다". 해냄은 +1, 못 해냄은 플래그도 수도 그대로
+	for path in NOBLE_PATHS:
+		var noble := load(path) as Commission
+		var tale := load(TALE_DIR + String(path).get_file()) as TaleData
+		if noble == null or tale == null:
+			errs.append("[①] %s의 의뢰 · 이야기를 읽지 못했다" % path)
+			continue
+		var tag: String = str(path).get_file()
+		var partial := _noble_story_day(noble, tale, "partial")
+		if not bool(partial["found"]):
+			print("INFO T534 %s: %d일차 줄에 안 섬 %s" % [tag, tale.from_day, str(partial["ids"])])
+			errs.append("[① %s] %d일차 줄에 서지 않았다" % [tag, tale.from_day])
+			continue
+		var partial_flags := PackedStringArray(partial["flags"])
+		_expect(errs, partial_flags.has(OATH_FLAG), "[① %s] 부분: %s가 없다 %s" % [tag, OATH_FLAG, str(partial_flags)])
+		_expect(errs, int(partial["after"]) == int(partial["before"]), "[① %s] 부분: 해낸 일 수가 %d → %d로 움직였다" % [tag, int(partial["before"]), int(partial["after"])])
+		_expect(errs, not bool(partial["success"]), "[① %s] 부분: result.success가 참이다" % tag)
+		_expect(errs, bool(partial["grim_item"]), "[① %s] 부분: 평판 항목에 궂은일을 해냈다가 없다" % tag)
+		var full := _noble_story_day(noble, tale, "full")
+		if bool(full["found"]):
+			_expect(errs, PackedStringArray(full["flags"]).has(OATH_FLAG) and int(full["after"]) == int(full["before"]) + 1, "[① %s] 해냄: 플래그 · 해낸 일 수 +1이 아니다" % tag)
+		else:
+			errs.append("[① %s] 해냄 판에서 줄에 서지 않았다" % tag)
+		var failed := _noble_story_day(noble, tale, "failed")
+		if bool(failed["found"]):
+			_expect(errs, not PackedStringArray(failed["flags"]).has(OATH_FLAG) and int(failed["after"]) == int(failed["before"]), "[① %s] 못 해냄: 플래그가 있거나 해낸 일 수가 움직였다" % tag)
+		else:
+			errs.append("[① %s] 못 해냄 판에서 줄에 서지 않았다" % tag)
+		# ② 70점의 flags로 3장이 bent, 플래그를 빼면 base(걷기 손에 70점이 없어 걷기 대신 이것으로 본다)
+		_expect(errs, StoryLine.pick_branch(third, partial_flags) == "bent", "[② %s] 70점의 flags로 3장 갈래가 bent가 아니다" % tag)
+		var without := PackedStringArray()
+		for flag in partial_flags:
+			if flag != OATH_FLAG:
+				without.append(flag)
+		_expect(errs, StoryLine.pick_branch(third, without) == "base", "[② %s] 플래그를 뺀 flags로 3장 갈래가 base가 아니다" % tag)
+	# ③ dun_master(해냄 −2, success_flags 없음): 1~70점이어도 dunned_master만 있고 oath_bent는 없다
+	var dun := load("res://data/commissions/variants/dun_master.tres") as Commission
+	var dun_cond := dun.conditions[0] as TargetPartCondition
+	var stray: int = DuelTypes.Part.HEAD if dun_cond.target_part != DuelTypes.Part.HEAD else DuelTypes.Part.TORSO
+	var dun_record := DuelRecord.new()
+	for i in int(ceil(30.0 / float(dun_cond.hit_penalty))):
+		dun_record.add(_attack_event(DuelTypes.AttackResult.HIT, stray, 1.0 + 0.1 * i))
+	dun_record.add(_attack_event(DuelTypes.AttackResult.HIT, dun_cond.target_part, 5.0))
+	dun_record.ended = true
+	dun_record.end_reason = DuelTypes.EndReason.CONDITION
+	dun_record.elapsed = 60.0
+	var dun_flags := _settle_flags(dun, dun_record)
+	_expect(errs, dun_flags.has("dunned_master") and not dun_flags.has(OATH_FLAG), "[③] dun_master 70점: dunned_master가 없거나 oath_bent가 있다 %s" % str(dun_flags))
+	# ④ 문턱 함수: 해냄 값이 음수인 셋만 0, 나머지는 모두 팁 문턱(70)
+	var grim: Array[String] = []
+	var kept_checked := 0
+	for commission in CommissionLibrary.load_tree("res://data/commissions"):
+		var floor_value := ReputationRules.success_floor(commission.reputation_effect, 70)
+		var negative := int(commission.reputation_effect.get("success", 0)) < 0
+		if negative:
+			grim.append(commission.resource_path.get_file())
+		_expect(errs, floor_value == (0 if negative else 70), "[④] %s의 문턱 %d" % [commission.resource_path.get_file(), floor_value])
+		# ⑤ 해냄 값 ≥ 0이고 success_flags가 있는 의뢰는 0점 판에서 그 플래그가 서지 않는다(70 문턱이 그대로라는 회귀 막이)
+		if not negative and not commission.success_flags.is_empty() and commission.resource_path.get_file() == "sister_sword.tres":
+			kept_checked += 1
+			var zero_flags := _settle_flags(commission, _spar_record(false))
+			for flag in commission.success_flags:
+				_expect(errs, not zero_flags.has(flag), "[⑤] %s: 0점 판에 %s가 섰다" % [commission.resource_path.get_file(), flag])
+	grim.sort()
+	print("INFO T534 해냄이 음수인 의뢰: %s" % ", ".join(grim))
+	_expect(errs, grim == ["dun_master.tres", "noble_baker.tres", "noble_ledger.tres"], "[④] 해냄이 음수인 의뢰가 셋이 아니다 %s" % str(grim))
+	_expect(errs, kept_checked == 1, "[⑤] sister_sword.tres를 못 골랐다")
 	return "OK" if errs.is_empty() else " / ".join(errs)

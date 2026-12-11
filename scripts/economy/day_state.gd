@@ -766,16 +766,17 @@ func finish_duel(record: DuelRecord) -> bool:
 		reputation = reputation_rules.clamp_value(reputation + ReputationRules.items_total(items))
 		result["reputation_after"] = reputation
 		result["reputation_items"] = items
-	# 의뢰의 해냄(플래그 · 셈)은 팁 문턱 그대로 — 평판만 궂은일이면 0 문턱이다(결정 1587 · 5105 · 5106).
+	# 해낸 일 수 · 장의 해냄은 팁 문턱, success_flags는 평판과 같은 문턱(궂은일 0 — 결정 5126 · 5127).
 	var success := int(result["score"]) > economy.tip_floor
 	result["success"] = success
 	for flag in commission.sets_flags:
 		if flag != "" and not flags.has(flag):
 			flags.append(flag)
-	if success:
+	if int(result["score"]) > ReputationRules.success_floor(commission.reputation_effect, economy.tip_floor):
 		for flag in commission.success_flags:
 			if flag != "" and not flags.has(flag):
 				flags.append(flag)
+	if success:
 		if _story_on():
 			flags = StoryLine.with_tally(flags, StoryLine.tally(flags) + 1)
 	var settled_tale := _current_tale()

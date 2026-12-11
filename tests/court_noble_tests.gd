@@ -554,7 +554,7 @@ func _check_grim_settle(errs: Array[String]) -> void:
 		_expect(errs, (part["items"] as Array).has([ReputationRules.ITEM_SUCCESS_BAD, want_item]), "[③ %s] 항목 %s에 [궂은일을 해냈다, %d]가 없다" % [label, str(part["items"]), want_item])
 		_expect(errs, part["reaction"] == commission.partial_line, "[③ %s] 한마디 '%s' (기대 partial_line)" % [label, part["reaction"]])
 		_expect(errs, String(part["text"]).contains(ReputationRules.ITEM_SUCCESS_BAD), "[③ %s] 정산 화면 글에 '궂은일을 해냈다'가 없다" % label)
-		_expect(errs, not bool(part["success"]), "[③ %s] success가 참이다(D2: 플래그 · 해낸 일 수는 팁 문턱 그대로)" % label)
+		_expect(errs, not bool(part["success"]), "[③ %s] success가 참이다(5127: 해낸 일 수는 팁 문턱 그대로)" % label)
 		var over := int(ceil(100.0 / float(cond.hit_penalty))) + 1
 		var over_attacks: Array = []
 		for i in over:

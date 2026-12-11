@@ -94,6 +94,11 @@ static func scaled(value: int, percent: int) -> int:
 	return signi(value) * maxi(1, (absi(value) * p * 2 + 100) / 200)
 
 
+## 해냄의 문턱(결정 5105 · 5126): 해냄 값이 음수인 궂은일은 0, 나머지는 팁 문턱. 평판과 맹세(success_flags)가 같은 함수를 쓴다.
+static func success_floor(effect: Dictionary, tip_floor: int) -> int:
+	return 0 if int(effect.get("success", 0)) < 0 else tip_floor
+
+
 ## 정산의 항목. [이름, 값]의 목록이고 값이 0인 항목은 내지 않는다(0인지는 배율을 곱하기 전의 값으로 본다).
 ## effect는 의뢰의 reputation_effect다(키가 없으면 0, 값은 정수로 읽는다).
 ## - 맡은 값(accept): 결과와 상관없이.
@@ -112,7 +117,7 @@ func settle_items(effect: Dictionary, score: int, tip_floor: int, won := false, 
 	if won and score > 0 and win != 0:
 		items.append([ITEM_WIN, scaled(win, scale_percent)])
 	# 결정 5105: 해냄이 깎이는 궂은일은 지정 부위에 들면(충족도 > 0) 해낸 것 — 더 베어 문턱 아래로 피하는 길을 막는다
-	if score > (0 if success < 0 else tip_floor):
+	if score > success_floor(effect, tip_floor):
 		if success != 0:
 			# 결정 738: 해내는 것이 깎이는 의뢰의 항목은 "해냈다 -N"으로 읽히지 않게 이름을 가른다
 			items.append([ITEM_SUCCESS if success > 0 else ITEM_SUCCESS_BAD, scaled(success, scale_percent)])
