@@ -177,7 +177,7 @@ func t78_second_opponent() -> String:
 			want = GUGLIELMO_PATH
 		elif c.resource_path.get_file() in ["clara_mask.tres", "clara_mask_s1_kept.tres", "clara_mask_s1_failed.tres", "carnival_1.tres", "carnival_2.tres", "carnival_3.tres", "veteran_2.tres", "draper_awning.tres", "relic_3.tres"]:
 			want = "res://data/opponents/opponent_11.tres"
-		elif c.resource_path.get_file() in ["draper_gown.tres", "appeal_2.tres", "town_gown_1.tres", "town_gown_3.tres", "physician_1.tres"]:
+		elif c.resource_path.get_file() in ["draper_gown.tres", "appeal_2.tres", "town_gown_1.tres", "town_gown_3.tres", "physician_1.tres", "matteo_signature_kept.tres", "matteo_signature_failed.tres", "matteo_signature_declined.tres"]:
 			want = "res://data/opponents/opponent_12.tres"
 		elif c.resource_path.get_file() in ["usurer_exam.tres", "masterpiece_1.tres", "masterpiece_2.tres", "masterpiece_3.tres", "wedding_1.tres"]:
 			want = "res://data/opponents/opponent_13.tres"

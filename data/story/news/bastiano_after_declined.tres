@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bastiano_after_declined"
+text = "바스티아노가 술집에서 떠들다 말고 일찍 일어났다고 한다. 니노가 다시 오지 않았다는 말을 듣고서라나."
+after_chapter = &"scar"
+wait_days = 6
+needs_end = "declined"
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

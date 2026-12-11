@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bastiano_after_failed"
+text = "바스티아노가 멀쩡한 손등을 들어 보이며 이번에도 조례가 손을 지켰다고 했다 한다. 잔은 들지 않았다나."
+after_chapter = &"scar"
+wait_days = 6
+needs_end = "failed"
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

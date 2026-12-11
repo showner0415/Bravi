@@ -338,13 +338,13 @@
 - 장점이 곧 약점: 절차에 대한 믿음. 증인과 공증이 끝을 확인하는 조례가 그날 그의 손을 지켰고, 같은 믿음이 니노의 그날을 "조례대로 세웠을 뿐"인 판으로 여기게 한다. 그의 옳음 — 조례가 없으면 칼은 골목에서 절차 없이 끝을 본다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 3장 끝 줄이 그 이름을 니노에게 닿게 하고, 4장 첫 문단이 `story.end.ledger.kept`로 갈린다. 4장에서 손등에 줄을 받고(거절이면 "칼을 무서워한다"고 떠든다 — `story.end.scar.*`), 5장에서 도전장을 낸다. 바뀌기의 거부는 다시 쓴 도전장 둘과 거절의 끝 "끝을 보는 칼을 피했다"에, 칼집에 넣는 손은 해낸 끝에만 있다(`story.end.edict.*`). 〔판〕
-  - S1 막간: 072의 후일담 의뢰인 — 해낸 손에서는 고친 조례대로 첫 피의 판을 사러 오고, 못 해냄 · 거절의 손에서는 조례 쪽 결투사로 남아 이 가게를 지켜본다. 088도 한 판. 〔노트만 → 072〕
+  - S1 막간: 072의 후일담 의뢰인 — 해낸 손에서는 고친 조례대로 첫 피의 판을 사러 오고, 못 해냄 · 거절의 손에서는 조례 쪽 결투사로 남아 이 가게를 지켜본다. 088c — 4장 끝 뒤 소식 하나(끝마다: 손등의 줄을 공증인에게 보이고 증서를 받음 / 멀쩡한 손을 들어 조례를 말하나 잔은 들지 않음 / 니노가 다시 오지 않았다는 말에 술집에서 일찍 일어남 — `data/story/news/bastiano_after_kept.tres` · `data/story/news/bastiano_after_failed.tres` · `data/story/news/bastiano_after_declined.tres`). 〔노트만 → 072〕
   - S2 2막: (방향) 칙령이 조례째 칼을 막으려 하자 처음 위의 법과 맞선다 — 조례가 고쳐진 손에서는 고친 조례의 증인으로, 남은 손에서는 옛 판의 절차를 아는 사람으로 루도비코 곁에. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 판관이 칼을 드는 판의 증인으로 "끝"을 확인하지 않는 공증을 지킨다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 제 칼집에도 끈을 감고, 이 가게의 판에 증인으로 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 칼이 떨어지자 도전장을 다시 쓰지 않고 제 손으로 칼을 주워 칼집에 넣는다 — `data/story/chapter_05.tres` 해낸 끝. 복선은 `data/story/news/bastiano_tavern.tres`(그가 지키려던 것은 조례가 아니라 손)와 `data/story/chapter_04.tres` 해낸 끝의 "가는 줄 하나". 〔판〕
 - 칼과 사연: 빌린 손(쪽빛). 이 도시 칼잡이들의 고유 검술을 판정 값째 옮긴 사본 — 조례의 판을 곁에서 보며 모은 칼이라 제 결이 없고, 버릇도 바르톨로의 "세 번 막히면 큰 베기"다. 단(17 · 23일차)은 첫 판(46일차~)에 다 올라 있다. 〔판〕
-- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/bastiano_tavern.tres` / 이름만 `data/story/chapter_03.tres`
+- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/bastiano_tavern.tres` · `data/story/news/bastiano_after_kept.tres` · `data/story/news/bastiano_after_failed.tres` · `data/story/news/bastiano_after_declined.tres` / 이름만 `data/story/chapter_03.tres`
 
 ## adele
 - 이름: 아델레 — 「니노의 누이 아델레」 · 1장 열쇠 의뢰인
@@ -371,8 +371,8 @@
   - S2 2막: (방향) 칙령 앞에서 고친 조례를 판관에게 본보기로 내밀거나(고친 손), 조례째 칼을 빼앗길 처지에서 이 가게를 다시 찾는다(남은 손). 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 아들을 내보내지 않고 제가 광장의 증인석에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 길드장 자리를 마테오에게 넘기고, 길드 장부의 끝을 본 판 쪽을 덮는다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 조례를 고칠 안의 표결에서 제 표를 넣지 않고 공증의 판에 맡긴다 — 길드장이 제 안에 표를 던지면 조례를 업신여긴 셈이라며. 복선은 `data/story/news/guild_vote.tres` "한 표가 모자라"와 `data/commissions/story/guild_matteo.tres` "먼저 칼을 대면 길드가 조례를 업신여긴 셈". 〔노트만 → 088〕
-- 나오는 판: `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_02.tres` · `data/story/chapter_05.tres` · `data/story/news/guild_vote.tres` / 이름만 `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/boar_drive.tres`
+- 한 번의 놀라움: 조례를 고칠 안의 표결에서 제 표를 넣지 않고 공증의 판에 맡긴다 — 길드장이 제 안에 표를 던지면 조례를 업신여긴 셈이라며. 복선은 `data/story/news/guild_vote.tres` "한 표가 모자라"와 `data/commissions/story/guild_matteo.tres` "먼저 칼을 대면 길드가 조례를 업신여긴 셈". 드러남은 `data/story/news/anselmo_abstain.tres`(4장 뒤 — `guild_vote` 이틀 뒤). 〔판〕
+- 나오는 판: `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/edict_anselmo.tres` · `data/story/chapter_02.tres` · `data/story/chapter_05.tres` · `data/story/news/guild_vote.tres` · `data/story/news/anselmo_abstain.tres` / 이름만 `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/boar_drive.tres`
 
 ## nino
 - 이름: 니노 — 「옛 결투사 니노」 · 4장 열쇠 의뢰인 · 서장 "그 칼의 마지막 판"의 상대
@@ -381,12 +381,12 @@
 - 장점이 곧 약점: 쥐는 힘. 망가진 손을 펜까지 다시 쥐게 한 끈기가, 같은 손으로 바스티아노의 이름을 놓지 못하게 한다 — 거절의 줄 "그 이름은 제가 조금 더 쥐고 있을게요". 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 1장에는 누이의 사연 속 "동생"뿐, 2장 뒤 길드 필경사가 되고(소식) 3장 끝 줄로 그 이름을 듣는다. 4장 첫 문단은 `story.end.ledger.kept`로 갈린다. 해내면 주인공을 놓아 주고 장부에 "첫 피까지"를 적으며 5장 첫 문단에서 "자기도 놓겠다"고 하고, 못 해내면 말없이 돌아가고, 거절하면 다시 오지 않는다(`story.end.scar.*`). 〔판〕
-  - S1 막간: 072가 견습을 청하게 한다(① 도장 `knot.dojo` · 090의 견습과 이음 — 청함의 플래그는 072가 더함). 못 해냄 · 거절의 손에서는 "묶인 채로"의 엔딩이 그의 빈자리를 받는다. 088도 한 판. 〔노트만 → 072〕
+  - S1 막간: 072가 견습을 청하게 한다(① 도장 `knot.dojo` · 090의 견습과 이음 — 청함의 플래그는 072가 더함). 못 해냄 · 거절의 손에서는 "묶인 채로"의 엔딩이 그의 빈자리를 받는다. 088c — 3장 끝 뒤 그 이름이 닿은 날 필경실에서 한 줄도 베끼지 못했다는 소식(`data/story/news/nino_hears_name.tres`). 〔노트만 → 072〕
   - S2 2막: (방향) 펜을 쥔 손으로 칙령의 조문을 베끼고 기록되는 판의 장부를 적는다 — 칼 든 손을 잃은 사람이 칼 없는 법을 가장 먼저 읽는다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, 이긴 판의 상대에게서 놓여나지 못한 판관 이레네 앞에, 진 쪽에서 먼저 놓아 본 사람으로 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 그날의 칼이 연 가게의 카운터에서 사연을 받아 적는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 줄을 청한 그가, 그 줄을 본 뒤 주인공을 놓아 준다 — `data/story/chapter_04.tres` 해낸 끝. 복선은 `data/commissions/story/scar_nino.tres` "끝을 보지 않고도 그가 꺾이는지 제 눈으로 볼 거예요"(바란 것은 벌이 아니라 증거). 〔판〕
-- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/nino_scribe.tres` · `data/story/news/nino_ledger.tres` / 이름만 `data/commissions/story/sheath_adele.tres` · `data/commissions/story/guild_matteo.tres`
+- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/nino_scribe.tres` · `data/story/news/nino_ledger.tres` · `data/story/news/nino_hears_name.tres` / 이름만 `data/commissions/story/sheath_adele.tres` · `data/commissions/story/guild_matteo.tres` · `data/story/news/bastiano_after_declined.tres`
 
 ## matteo
 - 이름: 마테오 — 「길드장의 아들 마테오」 · 이야기 의뢰인(몰이 · 군모 · 4장 곁)
@@ -395,12 +395,12 @@
 - 장점이 곧 약점: 반듯함. 장부대로 값을 맞추고 "깊은 칼자국은 하나도 안 됩니다" · "군모 말고 다른 데를 베면"으로 선을 긋는 반듯함이 판을 깨끗이 끝내게 하고, 같은 반듯함이 "장부가 허락하지 않아요"로 늘 대리인을 사게 한다. 〔판〕
 - 바뀜의 궤적:
   - S0 1막: 몰이(12~14일차, × 멧돼지 리본) · 회관의 군모(22일차~, × 브루노) · 4장 곁 받아 주기(× 코르넬리아 — 니노가 이 가게를 일러 준다). 플래그는 없고 셋 다 거절해도 남는 데이터가 없다 — 거절의 줄만 그가 직접 서는 쪽으로 기운다. 〔판〕
-  - S1 막간: 095가 이듬해 몰이를 제 손으로 맡을지 묻는 판(멧돼지 S1과 같은 판 — 모든 손에 서고, 첫 문단만 boar_drive의 해냄 플래그(095가 더함)로 가른다)을 두고, 088이 길드 표결 뒤 아버지의 안에 제 이름을 적는 판 하나를 더한다. 088 판은 5장 끝 표시로 가른다 — story.end.edict.kept(공증인이 펜을 듦)면 고쳐진 조례의 장부에 증인으로 제 이름을, story.end.edict.failed · story.end.edict.declined(조례 그대로)면 아버지가 다시 낼 안에 첫 서명을 적는다. 두 판의 거절 = 플래그 없음, S0 그대로. 〔노트만 → 088〕
+  - S1 막간: 095가 이듬해 몰이를 제 손으로 맡을지 묻는 판(멧돼지 S1과 같은 판 — 모든 손에 서고, 첫 문단만 boar_drive의 해냄 플래그(095가 더함)로 가른다)을 두고. 088c가 1막 끝 뒤 판 하나를 더한다 — 5장 끝 표시의 사본 셋(`data/commissions/variants/matteo_signature_kept.tres` · `data/commissions/variants/matteo_signature_failed.tres` · `data/commissions/variants/matteo_signature_declined.tres`): 해냄 손은 고쳐진 조례의 장부에 증인으로 적은 제 이름, 못 해냄 · 거절 손은 아버지가 다시 낼 안의 첫 서명 때문에 조례 편 원로들이 페루초를 대리로 세웠고, 그는 값을 길드 장부가 아니라 제 주머니에서 낸다(× 페루초 · 무장 해제). 거절 = 플래그 없음. 〔판〕 095의 이듬해 몰이 판은 〔노트만 → 095〕.
   - S2 2막: (방향) 칙령이 결투를 막아도 축제의 몰이는 결투가 아니라며, 칼 없이 리본만 끊는 몰이를 길드의 놀이로 지킨다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날 광장 축제에, 칼을 차지 않고 장부를 든 채 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 길드장이 된 해, 대리인을 사지 않는 길드장으로 몰이를 리본만 끊는 축제로 만든다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 회관의 법을 지키려던 그가, 연회 자리의 브루노 군모만은 쓴 채 두자고 아버지에게 청한다 — 법을 고치는 아버지의 아들이 처음 예외를 청한다. 복선은 `data/commissions/variants/guild_hat.tres`의 "아저씨가 주워 들고 자리에 앉았어요"와 거절의 줄 "아버지께 다른 길을 여쭤 볼게요". 〔노트만 → 088〕
-- 나오는 판: `data/commissions/variants/boar_drive.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/story/guild_matteo.tres`
+- 한 번의 놀라움: 회관의 법을 지키려던 그가, 연회 자리의 브루노 군모만은 쓴 채 두자고 아버지에게 청한다 — 법을 고치는 아버지의 아들이 처음 예외를 청한다. 복선은 `data/commissions/variants/guild_hat.tres`의 "아저씨가 주워 들고 자리에 앉았어요"와 거절의 줄 "아버지께 다른 길을 여쭤 볼게요". 드러남은 `data/commissions/variants/matteo_signature_kept.tres`의 둘째 문단(사본 셋 모두). 〔판〕
+- 나오는 판: `data/commissions/variants/boar_drive.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/matteo_signature_kept.tres` · `data/commissions/variants/matteo_signature_failed.tres` · `data/commissions/variants/matteo_signature_declined.tres`
 
 ## leandro
 - 이름: 레안드로 — 「젊은 백작 레안드로」 · 궂은일 의뢰인 → 3장 곁 의뢰인
@@ -471,7 +471,7 @@
   - S4 엔딩 뒤: (방향) 대학에서 판의 교본을 새로 쓰고, 그 첫 장에 우리 가게를 적는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 학위 날을 기다리지 않고 에밀리오의 남은 가운 값을 제 발로 치른다 — 학칙보다 셈을 먼저 지키는 단 한 번. 복선은 `data/commissions/variants/draper_gown.tres` 해냄 한마디 "나머지는 학위 날이라나"(그는 떼먹는 사람이 아니라 적힌 날을 지키는 사람이다)와 버릇 "교본 첫 장"(틀리면 처음부터 다시 한다). 〔노트만 → 096〕 096e2가 R08f 뒤로 미뤘다(`draper_gown`이 R08f 목록 — 096e2 2623).
 - 칼과 사연: 교본대로(올리브빛). 한 줄에서 높이를 차례로 치고 마지막에 친 줄을 닫는다. 고유 길과 버릇은 모든 단에서 박자가 한 박이고 예비가 두 박이다. 5단의 넘김은 세 층 뒤 이웃 줄로 한 장을 넘긴다. 버릇 "칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리께를 왼쪽 오른쪽으로 벤다"는 흐트러지면 처음부터 다시 하는 학생의 손이다. 1단은 첫 판 `town_gown_1`(38일차)부터이고, 단 다섯은 2단부터 41 · 44 · 47 · 50일차이고 55일차에 늦은 단 하나(교본에 없는 박 — 셋째 앞에서 한 박을 쉰다). 〔판〕
-- 나오는 판: 되풀이 판 `data/commissions/variants/draper_gown.tres`(79일차부터 막간 꼬리 tail_b1 · b6, 문 knot.town_gown — 096c) · ⑧ `data/commissions/chains/town_gown_1.tres` · `data/commissions/chains/town_gown_2.tres`(의뢰인) · `data/commissions/chains/town_gown_3.tres` · ⑦ `data/commissions/chains/appeal_2.tres` · ⑫ `data/commissions/chains/physician_1.tres` · `data/story/chapter_05.tres`
+- 나오는 판: 되풀이 판 `data/commissions/variants/draper_gown.tres`(79일차부터 막간 꼬리 tail_b1 · b6, 문 knot.town_gown — 096c) · ⑧ `data/commissions/chains/town_gown_1.tres` · `data/commissions/chains/town_gown_2.tres`(의뢰인) · `data/commissions/chains/town_gown_3.tres` · ⑦ `data/commissions/chains/appeal_2.tres` · ⑫ `data/commissions/chains/physician_1.tres` · `data/story/chapter_05.tres` · 1막 끝 뒤 `data/commissions/variants/matteo_signature_kept.tres` · `data/commissions/variants/matteo_signature_failed.tres` · `data/commissions/variants/matteo_signature_declined.tres`
 
 ## sandro
 - 이름: 산드로 — 「도제 우두머리 산드로」 · 연계 의뢰인(⑧ 학생 대 장인)

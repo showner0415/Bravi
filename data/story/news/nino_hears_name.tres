@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"nino_hears_name"
+text = "니노에게 그 이름이 닿았다고 한다. 그날 필경실에서 그는 한 줄도 베끼지 못했다나."
+after_chapter = &"ledger"
+wait_days = 7
+needs_end = "done"
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

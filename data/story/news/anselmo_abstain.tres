@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"anselmo_abstain"
+text = "모자란 한 표는 길드장 안셀모 자신의 표였다고 한다. 제 안에 손을 들면 조례를 업신여긴 셈이라나."
+after_chapter = &"scar"
+wait_days = 5
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

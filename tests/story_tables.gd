@@ -81,12 +81,15 @@ const CHARACTER_KINDS := {
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []
 
-## 1막 끝(5장 끝 표시)으로 서는 장 밖 이야기(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다.
+## 1막 끝(5장 끝 표시)으로 서는 장 밖 이야기(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661).
 const ACT_END_TALES := [
 	{"person": "adele", "chapter": "edict", "from_day": 60, "decision": 2654,
 		"tales": {"kept": "notary_adele_kept", "failed": "notary_adele_failed", "declined": "notary_adele_declined"}},
 	{"person": "serafina", "chapter": "edict", "from_day": 60, "decision": 2655,
 		"tales": {"kept": "redirect_serafina_kept", "failed": "redirect_serafina_failed", "declined": "redirect_serafina_declined"}},
+	{"person": "matteo", "chapter": "edict", "from_day": 60, "decision": 2661,
+		"tales": {"kept": "matteo_signature_kept", "failed": "matteo_signature_failed", "declined": "matteo_signature_declined"},
+		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
 ]
 
 ## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. 결정 2535: failed가 ""이면 한 갈래(kept = done 사본 하나), foe가 있으면 사본의 상대만 foe. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다).

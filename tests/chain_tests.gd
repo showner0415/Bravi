@@ -46,7 +46,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T404", "name": "조합 둘까지: 한 열쇠에 단위 둘 · 둘이면 짝 표에 있다 · 같은 연계의 단위는 열쇠가 다르다", "fn": t404_combos},
 		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(머리들 안) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
 		{"id": "T410", "name": "장 묶음 연계와 한 번뿐인 판: 표와 같은 장 · 기다림 4일 이상 · 끝 표시 · 장의 곁 · 문의 매듭 · 한 번뿐인 판은 플래그 없이(문 달린 판은 문 하나) 그날 머리 · 표 밖 없음", "fn": t410_chapter_chains_and_one_offs},
-		{"id": "T440", "name": "막 끝 이야기(2653 · 2657): 표의 사본 셋 · 끝 표시 문 · 날 목록 밖 · 다시 온 길 · 사본끼리 같음", "fn": t440_act_end_tales},
+		{"id": "T440", "name": "막 끝 이야기(2653 · 2657 · 2661): 표의 사본 셋 · 끝 표시 문 · 날 목록 밖 · 다시 온 길 · 사본끼리 같음(글 묶음은 글 칸만 다름)", "fn": t440_act_end_tales},
 		{"id": "T428", "name": "머리 둘(15일차부터) · 새 얼굴의 첫 판 · 결과 표시: 머리 둘 이하(뒤에 이야기 판 없음) · NEW_FACES의 문과 첫 판 앞의 상대 · 꼬리 판의 문 · 끝 판만 success_flags", "fn": t428_heads_faces_kept},
 		{"id": "T429", "name": "그날 줄의 앞 셋: 한 인물이 한 판의 의뢰인이면서 다른 판의 상대로 서지 않는다(15~98일차 날 파일 · 꼬리 일곱, 알려진 어김은 INFO)", "fn": t429_front_three},
 	]
@@ -1097,6 +1097,8 @@ func t410_chapter_chains_and_one_offs() -> String:
 # ================================================================ T440
 
 const ACT_END_ENDS: Array[String] = ["kept", "failed", "declined"]
+## 막 끝 사본의 글 묶음이 다르면 이 칸만 다를 수 있다(088c 2661).
+const ACT_TEXT_KEYS: Array[String] = ["dialogue", "success_line"]
 
 
 ## 자원 칸의 견줄 값: 파일 자원은 경로, 안의 sub_resource(경로에 "::")는 스크립트 경로와 저장 칸.
@@ -1128,10 +1130,12 @@ func _act_props(res: Resource) -> Dictionary:
 	return out
 
 
-func _act_copy_diff(base: Commission, other: Commission) -> String:
+func _act_copy_diff(base: Commission, other: Commission, skip: Array[String] = []) -> String:
 	var a := _act_props(base)
 	var b := _act_props(other)
-	for key: String in ["requires_flags", "excluded_flags"]:
+	var skipped: Array[String] = ["requires_flags", "excluded_flags"]
+	skipped.append_array(skip)
+	for key: String in skipped:
 		a.erase(key)
 		b.erase(key)
 	for key: String in a:
@@ -1156,6 +1160,16 @@ func _act_end_errors(schedule: DaySchedule, rows: Array) -> Array[String]:
 		var chapter := _chapter_of(schedule, chapter_id)
 		var map: Dictionary = row["tales"]
 		var kept_tale := _tale_in(schedule, String(map.get("kept", "")))
+		var texts: Dictionary = row.get("texts", {})
+		if not texts.is_empty():
+			var texts_ok := texts.size() == ACT_END_ENDS.size() and String(texts.get("kept", "")) == "kept"
+			for end: String in ACT_END_ENDS:
+				if not texts.has(end) or not String(texts[end]) in ACT_END_ENDS:
+					texts_ok = false
+				elif String(texts[String(texts[end])]) != String(texts[end]):
+					texts_ok = false
+			if not texts_ok:
+				out.append("[①] %s 줄의 texts %s가 틀렸다" % [row["person"], str(texts)])
 		var first_idx := 1 << 30
 		var last_idx := -1
 		for end: String in ACT_END_ENDS:
@@ -1201,9 +1215,19 @@ func _act_end_errors(schedule: DaySchedule, rows: Array) -> Array[String]:
 					if TaleLine.same(listed, c):
 						out.append("[③] %s가 날 파일 %s에 들어 있다" % [id, str(day.resource_path)])
 			if kept_tale != null and kept_tale.commission != null and end != "kept":
-				var diff := _act_copy_diff(kept_tale.commission, c)
+				var group := String(texts.get(end, "kept"))
+				var skip: Array[String] = []
+				if group != "kept":
+					skip = ACT_TEXT_KEYS.duplicate()
+				var diff := _act_copy_diff(kept_tale.commission, c, skip)
 				if diff != "":
 					out.append("[④] %s가 kept 사본과 %s 칸이 다르다" % [id, diff])
+				if group != "kept" and group != end:
+					var lead := _tale_in(schedule, String(map.get(group, "")))
+					if lead != null and lead.commission != null:
+						var same := _act_copy_diff(lead.commission, c)
+						if same != "":
+							out.append("[④] %s가 %s 사본과 %s 칸이 다르다" % [id, group, same])
 		if last_idx >= 0:
 			if first_idx <= prev_last:
 				out.append("[⑤] %s 줄의 이야기가 앞 줄보다 앞서 있다" % String(row["person"]))
@@ -1244,6 +1268,26 @@ func t440_act_end_tales() -> String:
 	_expect(errs, _has_tag(_act_end_errors(bad_sets, Tables.ACT_END_TALES), "[②]"), "[어김 ②] kept 사본의 sets_flags를 못 잡는다")
 	var stray: Array = [{"person": "x", "chapter": "edict", "from_day": 60, "decision": 0, "tales": {"kept": "nope_kept", "failed": "nope_failed", "declined": "nope_declined"}}]
 	_expect(errs, _has_tag(_act_end_errors(live, stray), "[①]"), "[어김 ①] 일정에 없는 id의 줄을 못 잡는다")
+	var bad_lead := _copy_schedule(live)
+	var lead_tale := _tale_in(live, "matteo_signature_declined").duplicate() as TaleData
+	var lead_c := lead_tale.commission.duplicate() as Commission
+	lead_c.dialogue = lead_c.dialogue + "x"
+	lead_tale.commission = lead_c
+	_swap_tale(bad_lead, "matteo_signature_declined", lead_tale)
+	_expect(errs, _has_tag(_act_end_errors(bad_lead, Tables.ACT_END_TALES), "[④]"), "[어김 ④] 같은 글 묶음의 dialogue 변경을 못 잡는다")
+	var bad_rest := _copy_schedule(live)
+	var rest_tale := _tale_in(live, "matteo_signature_failed").duplicate() as TaleData
+	var rest_c := rest_tale.commission.duplicate() as Commission
+	rest_c.base_reward = rest_c.base_reward + 1
+	rest_tale.commission = rest_c
+	_swap_tale(bad_rest, "matteo_signature_failed", rest_tale)
+	_expect(errs, _has_tag(_act_end_errors(bad_rest, Tables.ACT_END_TALES), "[④]"), "[어김 ④] 글 묶음이 달라도 보수 변경을 못 잡는다")
+	var bad_texts_row: Dictionary = {}
+	for row: Dictionary in Tables.ACT_END_TALES:
+		if String(row["person"]) == "matteo":
+			bad_texts_row = row.duplicate(true)
+	bad_texts_row["texts"] = {"kept": "kept", "failed": "declined", "declined": "failed"}
+	_expect(errs, _has_tag(_act_end_errors(live, [bad_texts_row]), "[①]"), "[어김 ①] 대표가 저 자신이 아닌 texts를 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

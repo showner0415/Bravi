@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bastiano_after_kept"
+text = "바스티아노가 손등의 줄을 시 공증인에게 보이고 증서를 받아 갔다고 한다. 조례대로 다친 손이라나."
+after_chapter = &"scar"
+wait_days = 6
+needs_end = "kept"
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()
