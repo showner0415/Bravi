@@ -99,7 +99,7 @@
 
 ## 11. 작업 흐름 (메인 에이전트가 지킬 것 — 세부는 `docs/rules/workflow.md`)
 
-메인은 직접 계획하지 않고 하위 에이전트(`.claude/agents/`)를 부른다: planner(계획, `docs/plans/`만 고침) · design-reviewer · tech-reviewer(검토, 고치지 않음) · verifier(Haiku, `tests/verify.ps1` 등 자동 확인) · playtester(Opus, 게임 창에서만 볼 것) · 메인(오케스트레이션, 실행, 보고). **계획 · 검토 · 확인을 돌리기 전에 메인은 `docs/rules/workflow.md`를 읽는다.** 예외 둘(사용자 2026-12-11): 코드 0줄의 규칙 · 문서 고침과 사용자가 짚은 한 파일의 작은 고침(판정 · 규칙 · 조건 · 일정 · 값이 안 걸림)은 계획 · 검토 없이 메인이 바로 하고, 차단 둘 이하에 통과 조건이 구체적인 수정은 새 planner 대신 메인이 계획 파일의 그 절을 고친다(재검토는 그대로) — 조건은 `docs/rules/workflow.md` "계획과 검토", 망설여지면 planner.
+메인은 직접 계획하지 않고 하위 에이전트(`.claude/agents/`)를 부른다: planner(계획, `docs/plans/`만 고침) · design-reviewer · tech-reviewer(검토, 고치지 않음) · implementer(Sonnet, 코드 · 데이터 · 테스트 고침 — Godot · 커밋 안 함) · verifier(Haiku, `tests/verify.ps1` 등 자동 확인) · playtester(Opus, 게임 창에서만 볼 것) · 메인(오케스트레이션, 실행, 보고). **계획 · 검토 · 확인을 돌리기 전에 메인은 `docs/rules/workflow.md`를 읽는다.** 예외 둘(사용자 2026-12-11): 코드 0줄의 규칙 · 문서 고침과 사용자가 짚은 한 파일의 작은 고침(판정 · 규칙 · 조건 · 일정 · 값이 안 걸림)은 계획 · 검토 없이 메인이 바로 하고, 차단 둘 이하에 통과 조건이 구체적인 수정은 새 planner 대신 메인이 계획 파일의 그 절을 고친다(재검토는 그대로) — 조건은 `docs/rules/workflow.md` "계획과 검토", 망설여지면 planner.
 
 - **모델**: playtester는 `claude-opus-5-5` · `high`, planner는 `claude-opus-5-5` · `high`, 두 검토자는 `claude-opus-5-5` · `medium` — 정의에 고정했으니 호출 인자의 모델과 effort는 생략한다. 지정 모델을 쓸 수 없으면 중단하고 보고한다.
 - **검토**: 두 검토자를 함께 부르되, 한 관점에만 걸리는 계획은 하나만(그림 · 도구 · 테스트만 → tech, 글만 → design, 판정 · 규칙 · 조건 · 검술 · 일정이 걸리면 둘 다, 망설여지면 둘 다). 같은 계획은 최대 2회 검토하고, 그 뒤 차단이 남으면 멈추고 사용자에게 넘긴다.
