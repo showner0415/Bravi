@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 109
+const ROW_COUNT := 113
 const KIND_COUNT := 11
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 마흔셋 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 마흔다섯 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -273,6 +273,16 @@ func _rows() -> Array[Dictionary]:
 		[_dist(2.0, DT.Distance.CLOSE), _attack(4.0, AR.GRAZE, PART.TORSO, close), _attack(6.0, AR.HIT, PART.LEGS, close)], win, 100, 100, true))
 	rows.append(_row(TRIALS + "r09d_close_legs.tres", "밀착 헛방",
 		[_dist(3.0, DT.Distance.CLOSE), _attack(5.0, AR.HIT, PART.TORSO, close), _dist(7.0, DT.Distance.ENGAGE, "bind"), _attack(10.0, AR.HIT, PART.LEGS)], win, 40, 40, true))
+	# R09d의 버릇 피하기 판 둘(결정 5134): 버릇의 예비 동작이 시작될 때마다 -25. 막힘 · 밀침은 어김이 아니다.
+	rows.append(_row(TRIALS + "r09d_avoid_scold.tres", "해냄",
+		[_strike(3.0, SR.BLOCKED), _strike(6.0, SR.BLOCKED), _attack(8.0, AR.GRAZE, PART.TORSO), _strike(11.0, SR.BLOCKED), _strike(14.0, SR.PARRIED), _attack(18.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r09d_avoid_scold.tres", "막기만",
+		[_strike(3.0, SR.BLOCKED), _strike(6.0, SR.BLOCKED), _strike(9.0, SR.BLOCKED), _habit_tell(11.0), _strike(12.0, SR.BLOCKED), _strike(15.0, SR.BLOCKED), _strike(18.0, SR.BLOCKED), _strike(21.0, SR.BLOCKED),
+		_habit_tell(23.0), _strike(24.0, SR.PARRIED), _attack(28.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(TRIALS + "r09d_avoid_shove.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r09d_avoid_shove.tres", "붙어 있음",
+		[_dist(2.0, DT.Distance.CLOSE), _habit_tell(8.0), _strike(9.0, SR.BLOCKED, {"shove": true}), _attack(14.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	# R08e의 진짜 판(결정 5054 · 5056): 본 조건은 유효타만 부위 그대로, 금지 -25 · 빨리 -30 · 늦게 -50. 상대가 민 멀리("withdraw")와 밀착 → 교전은 안 센다.
 	rows.append(_row(VARIANTS + "boar_drive.tres", "해냄",
 		[_dist(3.0, DT.Distance.ENGAGE), _dist(5.0, DT.Distance.FAR, "withdraw"), _dist(7.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))

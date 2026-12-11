@@ -104,6 +104,14 @@ func forbids_retreat() -> bool:
 	return false
 
 
+## 덧조건 중 하나라도 버릇을 부르지 말라는 것인가(R09d 결정 5137).
+func avoids_habit() -> bool:
+	for modifier in modifiers:
+		if modifier != null and modifier.avoids_habit():
+			return true
+	return false
+
+
 ## 함께 와서 맞서는 다른 쪽(계획 047). 목록에 서는 의뢰에만 적는다(서로 가리키면 .tres 불러오기가 돈다 — 결정 749).
 @export var partner: Commission
 ## 이 의뢰를 맡아 정산했을 때 남기는 플래그. 결과로 갈리지 않는다(결정 752).
@@ -112,7 +120,7 @@ func forbids_retreat() -> bool:
 @export var requires_flags := PackedStringArray()
 ## 이 플래그가 하나라도 있으면 목록에 서지 않는다.
 @export var excluded_flags := PackedStringArray()
-## 해냈을 때(충족도가 팁 문턱을 넘음)만 남기는 플래그(계획 065 결정 1587). sets_flags와 달리 결과로 갈린다.
+## 해냈을 때만 남기는 플래그(계획 065 결정 1587). 문턱은 팁 문턱, 해냄 값이 음수인 궂은일은 충족도 > 0(R09c 5126). sets_flags와 달리 결과로 갈린다.
 @export var success_flags := PackedStringArray()
 
 

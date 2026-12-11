@@ -30,6 +30,10 @@ const DRILL_WIDTH := 200
 const GRID_GAP := 12
 const HELP_FONT := 16
 const HELP_LINES := 5
+const HELP_AVOID := {
+	HabitData.Trigger.CLOSE_TELLS: "버릇 피하기 — 밀착 예비 동작은 %d번까지(교전으로 빠져도 셈은 남는다)",
+	HabitData.Trigger.BLOCKED_STREAK: "버릇 피하기 — 막기만 %d번 잇지 마라(쥐지 말고 다시 올려 빈틈에 스쳐라)",
+}
 const HELP_DIVE_HOLD := "뛰어드는 찌르기는 막아라 — 고른 의뢰가 물러섬 금지다(막으면 밀착으로 밀고 온다)"
 ## 막는 법 칸의 실제 폭(RIGHT_WIDTH) 이하.
 const HELP_WIDTH := 830
@@ -567,7 +571,7 @@ func _build_trial_grid() -> void:
 
 
 ## 막는 법: 지금 보이는 단의 공격(주인 없는 검술이면 그 공격들)에 있는 줄만 싣는다(결정 598).
-static func help_text(opponent: OpponentData, attacks: Array, no_retreat := false) -> String:
+static func help_text(opponent: OpponentData, attacks: Array, no_retreat := false, avoid_habit := false) -> String:
 	var flat: Array[AttackData] = []
 	for atk: AttackData in attacks:
 		flat.append(atk)
@@ -624,6 +628,10 @@ static func help_text(opponent: OpponentData, attacks: Array, no_retreat := fals
 		for habit: HabitData in opponent.habits:
 			if habit == null or habit.response == null:
 				continue
+			if avoid_habit and ForbidCondition.avoidable(habit):
+				habit_short.append("버릇 피하기 — %s" % habit.response.attack_name)
+				habit_long.append(HELP_AVOID[habit.trigger] % habit.count)
+				continue
 			habit_short.append("버릇 — %s" % habit.response.attack_name)
 			if no_retreat and habit.description.contains("물러서"):
 				habit_long.append(habit_short[-1])
@@ -657,11 +665,12 @@ func _build_pattern_help() -> void:
 	var how := Label.new()
 	how.name = "PatternHelp"
 	var no_retreat := not _commissions.is_empty() and _picked_commission < _commissions.size() and _commissions[_picked_commission].forbids_retreat()
+	var avoid := not _commissions.is_empty() and _picked_commission < _commissions.size() and _commissions[_picked_commission].avoids_habit()
 	if _picked_opponent >= _trials.size():
-		how.text = help_text(_trials[0], _spare, no_retreat)
+		how.text = help_text(_trials[0], _spare, no_retreat, avoid)
 	else:
 		var opponent := _picked_tiered()
-		how.text = help_text(opponent, opponent.attacks, no_retreat)
+		how.text = help_text(opponent, opponent.attacks, no_retreat, avoid)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	how.max_lines_visible = HELP_LINES

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="4_forbid"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/giovanna.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_avoid_habit"]
+script = ExtResource("4_forbid")
+kind = 3
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "신부 어머니 조반나"
+dialogue = "신부 어머니 조반나예요. 제빵사 굴리엘모가 혼례 행렬 앞을 막고 서서 시비를 건답니다. 그 사람은 붙어 서 있으면 셋째에 밀쳐 낸다지요.
+하객들 앞에서 신부 집 사람이 밀려나는 꼴은 못 봐요. 붙는 건 한두 번까지만, 그 밀치기는 한 번도 부르지 마세요. 그리고 피 한 방울로 끝내 주세요."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_avoid_habit")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "밀치기 한 번 없이 피를 봤네요. 행렬이 무사히 지나갔어요."
+decline_line = "알겠어요. 다른 칼잡이를 찾아보죠."
+fail_line = "오늘 행렬은 길을 돌아가야 했어요."
+partial_line = "피는 봤는데 부탁한 그대로는 아니었어요. 그만큼 덜게요."

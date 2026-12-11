@@ -76,6 +76,11 @@ func forbids_retreat() -> bool:
 	return false
 
 
+## 덧조건만 쓴다. 버릇을 부르지 말라는 덧조건이면 참(연습 화면의 막는 법이 피하는 법을 싣게 — R09d 결정 5137).
+func avoids_habit() -> bool:
+	return false
+
+
 ## 덧조건만 쓴다. 결투 화면 시간 줄의 '경과' 자리에 대신 설 글(R08c 결정 5026). 비면 '경과'가 그대로다.
 func clock_mark(_time: float) -> String:
 	return ""

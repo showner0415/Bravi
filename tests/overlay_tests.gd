@@ -37,7 +37,7 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T523", "name": "진짜 판의 덧조건 데이터: 파일 집합 · 본 조건 · 덧조건 값 · 사연의 말 · 조건 줄 수 · 인용한 글", "fn": t523_overlay_data},
-		{"id": "T525", "name": "걷기의 가짜 기록: 덧조건 여덟이 모두 감점 0", "fn": t525_walk_records},
+		{"id": "T525", "name": "걷기의 가짜 기록: 덧조건 아홉이 모두 감점 0", "fn": t525_walk_records},
 	]
 
 
@@ -134,7 +134,7 @@ func t525_walk_records() -> String:
 		for hit in [true, false]:
 			records.append(StoryWalk._record(reason, hit))
 	var mods: Array[CommissionCondition] = []
-	for kind in [ForbidCondition.Kind.THRUST, ForbidCondition.Kind.RETREAT, ForbidCondition.Kind.TOUCHED]:
+	for kind in [ForbidCondition.Kind.THRUST, ForbidCondition.Kind.RETREAT, ForbidCondition.Kind.TOUCHED, ForbidCondition.Kind.HABIT]:
 		var forbid := ForbidCondition.new()
 		forbid.kind = kind
 		forbid.penalty_per = 25
@@ -146,7 +146,7 @@ func t525_walk_records() -> String:
 			timed.bell_sec = bell
 			mods.append(timed)
 	mods.append(CloseFinishCondition.new())
-	_expect(errs, mods.size() == 8, "덧조건 수 %d (기대 8)" % mods.size())
+	_expect(errs, mods.size() == 9, "덧조건 수 %d (기대 9)" % mods.size())
 	for mod in mods:
 		for i in records.size():
 			var p: int = mod.penalty(records[i])

@@ -1,9 +1,9 @@
 class_name ForbidCondition
 extends CommissionCondition
-## 덧조건: 그 기술을 쓰지 않는다(R08a 결정 5002). 어길 때마다 penalty_per를 깎는다. 판을 끝내지 않고 점수는 penalty로만 낸다.
+## 덧조건: 그 기술을 쓰지 않는다(R08a 결정 5002). 어길 때마다 penalty_per를 깎는다. 판을 끝내지 않고 점수는 penalty로만 낸다. 버릇 피하기는 R09d 결정 5134.
 ## 이벤트 키는 모두 .get으로 읽는다 — 키가 빠진 이벤트는 어김이 아니다(결정 2211).
 
-enum Kind { THRUST, RETREAT, TOUCHED }
+enum Kind { THRUST, RETREAT, TOUCHED, HABIT }
 
 @export var kind: Kind = Kind.THRUST
 @export var penalty_per: int = 25
@@ -12,7 +12,17 @@ const NAMES := {
 	Kind.THRUST: ["찌르기 금지", "찌르지 않았다", "찌르기"],
 	Kind.RETREAT: ["멀리로 물러서기 금지", "멀리로 물러서지 않았다", "멀리로 물러섬"],
 	Kind.TOUCHED: ["맞기 금지", "맞지 않았다", "맞음"],
+	Kind.HABIT: ["버릇 피하기", "버릇을 부르지 않았다", "버릇을 부름"],
 }
+
+
+## 피하는 손이 있는 버릇만(R09d 결정 5135): 밀착 예비 동작 셈, 또는 스치면 끊기는 연속 막힘.
+static func avoidable(habit: HabitData) -> bool:
+	if habit == null:
+		return false
+	if habit.trigger == HabitData.Trigger.CLOSE_TELLS:
+		return true
+	return habit.trigger == HabitData.Trigger.BLOCKED_STREAK and habit.reset_on_touched
 
 
 func describe() -> String:
@@ -61,6 +71,10 @@ func forbids_retreat() -> bool:
 	return kind == Kind.RETREAT
 
 
+func avoids_habit() -> bool:
+	return kind == Kind.HABIT
+
+
 func _is_breach(ev: Dictionary) -> bool:
 	var type: StringName = ev.get("type", &"")
 	match kind:
@@ -70,4 +84,6 @@ func _is_breach(ev: Dictionary) -> bool:
 			return type == DuelRecord.DISTANCE and int(ev.get("distance", -1)) == DuelTypes.Distance.FAR and str(ev.get("by", "")) == "player"
 		Kind.TOUCHED:
 			return type == DuelRecord.STRIKE and (int(ev.get("posture_loss", 0)) > 0 or int(ev.get("result", -1)) == DuelTypes.StrikeResult.HIT)
+		Kind.HABIT:
+			return type == DuelRecord.TELL_START and bool(ev.get("is_habit", false))
 	return false
