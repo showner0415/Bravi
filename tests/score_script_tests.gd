@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 102
+const ROW_COUNT := 104
 const KIND_COUNT := 10
 
 
@@ -111,6 +111,12 @@ func _rows() -> Array[Dictionary]:
 	disarm_bad.append_array(_gap(12.0, 1.5, AR.GRAZE))
 	disarm_bad.append_array(_gap(19.0, 1.5, AR.BLOCKED))
 	rows.append(_row(CHAINS + "wedding_1.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# 짧은 틈(여유 0.3 < 0.5) 하나 + 열린 틈 셋: 칼을 다 쳐낸 판에서 -10(R08g)
+	var disarm_short: Array = []
+	disarm_short.append_array(_gap(2.0, 1.0, AR.GRAZE))
+	for t: float in [8.0, 15.0, 22.0]:
+		disarm_short.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(CHAINS + "wedding_1.tres", "짧은 틈", disarm_short, win, 90, 90, true))
 	# 첫 피(기본 값: 몸 부위 만점 100, 머리 40)
 	rows.append(_row(CHAINS + "wedding_2.tres", "해냄",
 		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
@@ -145,6 +151,12 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	var disarm_shorts: Array = []
+	for t: float in [2.0, 5.0, 8.0]:
+		disarm_shorts.append_array(_gap(t, 1.0, AR.GRAZE))
+	for t: float in [12.0, 19.0, 26.0]:
+		disarm_shorts.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(CHAINS + "relic_4.tres", "짧은 틈 셋", disarm_shorts, win, 75, 75, true))
 	rows.append(_row(CHAINS + "physician_1.tres", "해냄",
 		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "physician_1.tres", "실수",
