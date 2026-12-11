@@ -777,11 +777,13 @@ S-ST3 첫째 항목의 `Add only a little detail on the houses and objects near 
 
 - 안뜰: `Add only a little detail on the things near the left and right edges, such as the stones and the wooden frame of the well, the bucket and its rope, the planks, iron bands and studs of the gate and a few simple leaf shapes on the tree.`
 - 광장: `Add only a little detail on the things near the left and right edges, such as the rim and the column of the fountain, the rolled awning and the posts of the stall and the boards of the crates. The distant rooftops and the bell tower stay plain flat dark shapes.`
+- 부두(G03, 결정 7345 · 7348): `Add only a little detail on the things near the left and right edges, such as the planks and hoops of the crates and barrels, the tied necks of the sacks, the beam, rope and hook of the wooden cargo crane, the stone bollard with its coiled rope and the big plank door of the warehouse. The far harbor wall and the masts stay plain flat dark shapes. The water is one flat tone with no waves, no ripples and no reflections.`
 
 C-ST2의 `Edge walls parchment E9D8B4, beams wood brown 7A5232, shutters and barrels dark wood 4A3A2C.` 자리:
 
 - 안뜰: `Light walls near the edges parchment E9D8B4, the gate and the well frame dark wood 4A3A2C, iron bands 2E2620, tree leaves muted dark green 46503A.`
 - 광장: `Light stone near the edges parchment E9D8B4, the stall and the crates dark wood 4A3A2C, the distant rooftops and the bell tower very dark warm grey 2E2A28.`
+- 부두(G03): `Light walls and stone near the edges parchment E9D8B4, the crates, barrels and the door dark wood 4A3A2C, the crane beam wood brown 7A5232, the sacks A8895E, the far harbor wall and the masts very dark warm grey 2E2A28, the water the same muted dark blue grey as the sky 3E4A55.`
 
 `Composition:`의 첫 항목은 R2와 같이 `- Follow the attached layout sketch for the composition only.`다.
 

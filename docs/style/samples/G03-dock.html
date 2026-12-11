@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>G03 부두 무대 스케치</title>
+<style>
+/* 계획 G03 작업 1(결정 7346~7348): 022-mix.html의 무대 스케치와 같은 꼴(1280x720 좌표 + 1536x1024 굽기). 새 색 없음. */
+:root {
+  --ink: #3B2A1E; --ink-soft: #6B5440;
+  --parch-1: #E9D8B4; --parch-2: #D2B98C; --parch-3: #A8895E;
+  --wood: #7A5232;
+  --st-sky: #3E4A55; --st-ground: #4E4336; --st-wood: #4A3A2C; --st-sil: #2E2A28;
+  --in-bg: #D8D8D8;
+}
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1536px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D2B98C; }
+body.solo section { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo h2 { display: none; }
+body.solo svg.scene { width: 1280px; height: 720px; }
+body.solo svg.scene.sz-land { width: 1536px; height: 1024px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main>
+<section id="stage-dock"><h2>무대 · 부두</h2><svg class="scene" viewBox="0 0 1280 720" width="1280" height="720"></svg></section>
+<section id="in-stage"><h2>생성에 넣는 그림 · 무대 · 부두</h2><svg class="scene sz-land" viewBox="0 0 1536 1024" width="1536" height="1024"></svg></section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatchBg" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#6B5440" stroke-width="1.1"/>
+    </pattern>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="3" seed="2" result="big"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="5" result="fine"/>
+      <feColorMatrix in="big" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.45 -0.14" result="blot"/>
+      <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0.3 -0.08" result="grit"/>
+      <feMerge result="all"><feMergeNode in="SourceGraphic"/><feMergeNode in="blot"/><feMergeNode in="grit"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+<script>
+// 조용한 구역 = x 433~847 · y 62~683(1280 좌표). 이 안은 평평한 톤 덩이뿐(선 · 물결 없음).
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const paperBg = () => `<rect width="1280" height="720" fill="var(--parch-2)" filter="url(#paper)"/>`;
+function hatchRect(x, y, w, h, op = 0.5) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#hatchBg)" opacity="${op}"/>`; }
+function stones(x0, x1, y0, y1, seed, fill) {
+  const R = rng(seed); let s = "";
+  for (let y = y0, row = 0; y < y1; row++) {
+    const h = 24 + Math.round(R() * 10);
+    for (let x = x0 - (row % 2) * 22; x < x1;) {
+      const w = 38 + Math.round(R() * 34);
+      const xa = Math.max(x, x0), xb = Math.min(x + w, x1);
+      if (xb - xa > 8) s += `<path d="M${xa + 3},${y + 2} L${xb - 2},${y + 1 + R() * 3} L${xb - 3},${y + h - 2} L${xa + 2},${y + h - 1 - R() * 3} Z" fill="${fill}" stroke="var(--ink-soft)" stroke-width="1.4"/>`;
+      x += w;
+    }
+    y += h;
+  }
+  return s;
+}
+function crate(x, y, w, h) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M${x},${y} L${x + w},${y + h} M${x + w},${y} L${x},${y + h}" stroke="var(--ink-soft)" stroke-width="1.6"/>
+    <rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+    <path d="M${x},${y + h / 3} L${x + w},${y + h / 3} M${x},${y + 2 * h / 3} L${x + w},${y + 2 * h / 3}" stroke="var(--ink-soft)" stroke-width="1.2"/>`;
+}
+function barrel(cx, top, bot, w) {
+  const l = cx - w / 2, r = cx + w / 2, m = (top + bot) / 2;
+  return `<path d="M${l + 6},${top} Q${l - 6},${m} ${l + 6},${bot} L${r - 6},${bot} Q${r + 6},${m} ${r - 6},${top} Z" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="2.6"/>
+    <path d="M${l + 2},${top + (bot - top) * 0.22} L${r - 2},${top + (bot - top) * 0.22} M${l + 2},${top + (bot - top) * 0.78} L${r - 2},${top + (bot - top) * 0.78}" stroke="var(--ink)" stroke-width="5"/>
+    <path d="M${cx - w * 0.17},${top + 2} Q${cx - w * 0.25},${m} ${cx - w * 0.17},${bot - 2} M${cx + w * 0.17},${top + 2} Q${cx + w * 0.25},${m} ${cx + w * 0.17},${bot - 2}" stroke="var(--ink-soft)" stroke-width="1.4" fill="none"/>
+    <ellipse cx="${cx}" cy="${top}" rx="${w / 2 - 6}" ry="7" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="2"/>`;
+}
+function sack(x, y, w, h) {
+  return `<path d="M${x + 8},${y} Q${x - 4},${y + h * 0.5} ${x + 4},${y + h} L${x + w - 4},${y + h} Q${x + w + 4},${y + h * 0.5} ${x + w - 8},${y} Q${x + w / 2},${y - 10} ${x + 8},${y} Z" fill="var(--parch-3)" stroke="var(--ink)" stroke-width="2.4"/>
+    <path d="M${x + 8},${y + 4} Q${x + w / 2},${y + 14} ${x + w - 8},${y + 4}" stroke="var(--ink)" stroke-width="3.2" fill="none"/>${hatchRect(x + w * 0.55, y + 10, w * 0.38, h - 14, 0.55)}`;
+}
+
+function stageDock() {
+  let s = paperBg();
+  // 가운데의 큰 톤 덩이(선 없음): 밤하늘 · 먼 방파제 · 물(하늘과 같은 톤) · 부두 바닥. 좌우는 가장자리 장면이 덮는다
+  s += `<rect x="0" y="0" width="1280" height="720" fill="var(--st-sky)"/>`;
+  s += `<path d="M0,262 L130,258 L130,246 L300,246 L300,256 L560,258 L760,254 L860,250 L860,240 L1040,240 L1040,262 L1280,262 L1280,300 L0,300 Z" fill="var(--st-sil)"/>`;
+  s += `<path d="M0,470 L1280,462 L1280,720 L0,720 Z" fill="var(--st-ground)"/>`;
+  // 먼 배의 돛대: 조용한 구역 밖, 평평한 덩이(왼쪽 x < 410, 오른쪽 x > 870)
+  s += `<path d="M336,146 L344,146 L346,266 L332,266 Z" fill="var(--st-sil)"/><path d="M344,200 L384,262 L344,262 Z" fill="var(--st-sil)"/>`;
+  s += `<path d="M928,126 L936,126 L938,262 L924,262 Z" fill="var(--st-sil)"/><path d="M924,176 L890,262 L924,262 Z" fill="var(--st-sil)"/>`;
+
+  // 오른쪽 가장자리: 창고 회벽(지붕 처마 · 큰 널문), 아래쪽에 돌 계선주와 감은 밧줄
+  s += `<path d="M1010,150 L1280,150 L1280,720 L1002,720 Z" fill="var(--parch-1)"/>${hatchRect(1002, 150, 40, 570, 0.55)}
+    <path d="M1010,150 L1002,720" stroke="var(--ink)" stroke-width="4"/>
+    <path d="M996,108 L1280,100 L1280,150 L1010,158 Z" fill="var(--wood)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M1040,150 L1040,372 M1120,150 L1120,372 M1200,150 L1200,372" stroke="var(--ink-soft)" stroke-width="2"/>
+    <path d="M1040,228 L1280,228" stroke="var(--wood)" stroke-width="10"/><path d="M1040,228 L1280,228" stroke="var(--ink)" stroke-width="1.2"/>
+    <rect x="1086" y="322" width="150" height="318" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="3.4"/>
+    <path d="M1161,322 L1161,640" stroke="var(--ink)" stroke-width="3"/>
+    ${[1106, 1126, 1144, 1180, 1198, 1218].map(x => `<path d="M${x},326 L${x},636" stroke="var(--ink-soft)" stroke-width="1.2"/>`).join("")}
+    <path d="M1088,372 L1234,372 M1088,586 L1234,586" stroke="var(--ink)" stroke-width="9"/>
+    <circle cx="1146" cy="480" r="9" fill="none" stroke="var(--ink)" stroke-width="3.6"/><circle cx="1176" cy="480" r="9" fill="none" stroke="var(--ink)" stroke-width="3.6"/>
+    <path d="M1016,650 L1280,650" stroke="var(--ink)" stroke-width="2.4"/>`;
+  s += `<path d="M1030,600 L1060,596 L1066,690 L1024,694 Z" fill="var(--parch-1)" stroke="var(--ink)" stroke-width="3"/>${hatchRect(1048, 598, 18, 92, 0.55)}
+    <path d="M1020,596 Q1044,582 1070,596 Q1044,606 1020,596 Z" fill="var(--parch-2)" stroke="var(--ink)" stroke-width="2.6"/>
+    <ellipse cx="1044" cy="634" rx="26" ry="8" fill="none" stroke="var(--parch-3)" stroke-width="7"/><ellipse cx="1044" cy="634" rx="26" ry="8" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+    <ellipse cx="1044" cy="650" rx="26" ry="8" fill="none" stroke="var(--parch-3)" stroke-width="7"/><ellipse cx="1044" cy="650" rx="26" ry="8" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+  // 돌 가장자리: 오른쪽 아래 띠에만
+  s += stones(1072, 1280, 690, 720, 11, "var(--parch-1)");
+
+  // 왼쪽 가장자리: 짐 기중기(들보 · 밧줄 · 갈고리), 쌓은 상자 · 통 · 자루
+  s += `<path d="M44,60 L70,60 L72,600 L40,600 Z" fill="var(--wood)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M44,56 L268,76 L268,92 L44,100 Z" fill="var(--wood)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M70,210 L196,92 M70,150 L130,96" stroke="var(--wood)" stroke-width="11" fill="none"/><path d="M70,210 L196,92 M70,150 L130,96" stroke="var(--ink)" stroke-width="1.4" fill="none"/>
+    <path d="M252,92 L252,336" stroke="var(--ink)" stroke-width="3.2" fill="none"/><path d="M262,92 L262,336" stroke="var(--parch-3)" stroke-width="3" fill="none"/>
+    <rect x="240" y="86" width="30" height="20" rx="6" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="2.2"/>
+    <path d="M244,336 L270,336 L270,350 Q270,376 252,376 Q236,376 238,356 M238,356 L246,360" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M40,600 L76,600 L82,640 L34,640 Z" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="2.4"/>
+    <path d="M0,62 L44,56 L44,100 L0,98 Z" fill="var(--wood)" stroke="var(--ink)" stroke-width="3"/><rect x="2" y="100" width="34" height="40" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="2.4"/>
+    ${sack(218, 372, 62, 72)}`;
+  s += `<path d="M0,646 L286,646 L286,720 L0,720 Z" fill="var(--parch-1)"/>${hatchRect(250, 646, 36, 74, 0.55)}<path d="M0,646 L286,646" stroke="var(--ink)" stroke-width="3.4"/><path d="M286,646 L286,720" stroke="var(--ink)" stroke-width="3.4"/>`;
+  s += crate(6, 520, 150, 126) + crate(30, 410, 104, 110);
+  s += sack(168, 560, 62, 86) + sack(212, 590, 66, 56) + sack(176, 482, 58, 80);
+  s += barrel(300, 528, 646, 82);
+  s += stones(0, 286, 690, 720, 12, "var(--parch-3)") + stones(358, 425, 600, 720, 5, "var(--st-ground)") + stones(856, 996, 590, 720, 7, "var(--st-ground)");
+  return s;
+}
+function inStage() {
+  return `<rect width="1536" height="1024" fill="var(--in-bg)"/><g transform="translate(0,80) scale(1.2)">${stageDock()}</g>`;
+}
+
+const SCENES = { "stage-dock": stageDock, "in-stage": inStage };
+for (const [id, fn] of Object.entries(SCENES)) document.querySelector(`#${id} svg`).innerHTML = fn();
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
