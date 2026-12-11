@@ -15,6 +15,7 @@ param(
   [string]$Pal = '',
   [ValidateSet('', 'four', 'nobottom')][string]$CutMode = '',
   [string]$Pockets = '',
+  [string]$Hint = '',
   [switch]$Quiet
 )
 $ErrorActionPreference = 'Stop'
@@ -28,6 +29,7 @@ public static class BraviClientMeasure {
   static List<int[]> pal = new List<int[]>(); // r,g,b,class
   public static int FX0, FY0, FX1, FY1, FaceLabel; public static int[] FaceLab; public static bool HasFace;
   public static int[] EyeA, EyeB, Mouth; public static double EyeRow;
+  public static List<int[]> FaceBl = new List<int[]>(); public static int FacePick = -1; // G01 (decision 7304): read only by ChinJoin, never by the old rulers
   static CultureInfo IC = CultureInfo.InvariantCulture;
   public static string F(double v) { return v.ToString("0.###", IC); }
   public static void Load(string p) {
@@ -35,7 +37,7 @@ public static class BraviClientMeasure {
     W = b.Width; H = b.Height; var d = b.LockBits(new Rectangle(0, 0, W, H), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb); int st = d.Stride; var px = new byte[st * H]; Marshal.Copy(d.Scan0, px, 0, px.Length); b.UnlockBits(d); b.Dispose();
     A = new byte[W * H]; R = new byte[W * H]; G = new byte[W * H]; B = new byte[W * H];
     for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { int i = y * st + x * 4, k = y * W + x; B[k] = px[i]; G[k] = px[i + 1]; R[k] = px[i + 2]; A[k] = px[i + 3]; }
-    HasFace = false; EyeA = null; EyeB = null; Mouth = null; }
+    HasFace = false; EyeA = null; EyeB = null; Mouth = null; FaceBl = new List<int[]>(); FacePick = -1; }
   public static double Y(int k) { return (0.2126 * R[k] + 0.7152 * G[k] + 0.0722 * B[k]) / 255.0; }
   // palette: "name:RRGGBB/RRGGBB:role;..."  roles: skin body rep prop hair veil wig brim scarf other
   public static void Classify(string palette, int tol) {
@@ -66,7 +68,7 @@ public static class BraviClientMeasure {
     var m = RoleMask(skinRoles, true); int[] lab; var bl = Blobs(m, out lab); int maxN = 0; foreach (var b in bl) if (b[4] > maxN) maxN = b[4];
     int pick = -1; for (int i = 0; i < bl.Count; i++) { if (bl[i][4] * 4 < maxN) continue; if (pick < 0 || bl[i][1] < bl[pick][1]) pick = i; }
     if (pick < 0) { HasFace = false; return "face none"; }
-    FaceLab = lab; FaceLabel = pick; FX0 = bl[pick][0]; FY0 = bl[pick][1]; FX1 = bl[pick][2]; FY1 = bl[pick][3]; HasFace = true; int nn = bl[pick][4];
+    FaceBl = bl; FacePick = pick; FaceLab = lab; FaceLabel = pick; FX0 = bl[pick][0]; FY0 = bl[pick][1]; FX1 = bl[pick][2]; FY1 = bl[pick][3]; HasFace = true; int nn = bl[pick][4];
     // a face cut in two by a closed line across it (cornelia's spectacles): a skin blob at least 0.8 of the face width that starts within 12 px under it is the same face;
     // then the blobs inside the joined box (the skin inside the lenses). A neck is narrower than 0.8 of the face and stays out. The pieces are relabelled to the face.
     string merged = ""; bool again = true;
@@ -306,6 +308,28 @@ public static class BraviClientMeasure {
     while (q.Count > 0) { int k = q.Dequeue(), x = k % W, y = k / W; if (x > 0 && A[k - 1] == 0 && !o[k - 1]) { o[k - 1] = true; q.Enqueue(k - 1); } if (x < W - 1 && A[k + 1] == 0 && !o[k + 1]) { o[k + 1] = true; q.Enqueue(k + 1); }
       if (y > 0 && A[k - W] == 0 && !o[k - W]) { o[k - W] = true; q.Enqueue(k - W); } if (y < H - 1 && A[k + W] == 0 && !o[k + W]) { o[k + W] = true; q.Enqueue(k + W); } }
     int n = 0; for (int k = 0; k < W * H; k++) if (A[k] == 0 && !o[k]) n++; return n; }
+  // ---- G01 decision 7304: the chin join. A skin blob under the opened face box (a chin that a moustache / beard cuts off) is joined to the face when it is 0.08 - 0.25 Fh below Fb,
+  // at least 0.5 Fw wide, at most 0.4 Fh high, centred inside the face columns, and the rows between are opaque (90%) and mostly dark or hair (60%). Fb_j = the opened box bottom of both.
+  public static int[] CJBox; public static int CJFb;
+  static int[] OpenedBox(bool[] m, int k) { int r = k / 2; var er = new bool[W * H];
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { bool ok = true; for (int dy = -r; dy <= r && ok; dy++) for (int dx = -r; dx <= r; dx++) { int nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H || !m[ny * W + nx]) { ok = false; break; } } er[y * W + x] = ok; }
+    int x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { if (!er[y * W + x]) continue; int ax = Math.Max(0, x - r), bx = Math.Min(W - 1, x + r), ay = Math.Max(0, y - r), by = Math.Min(H - 1, y + r); if (ax < x0) x0 = ax; if (bx > x1) x1 = bx; if (ay < y0) y0 = ay; if (by > y1) y1 = by; }
+    return x1 < 0 ? null : new int[] { x0, y0, x1, y1 }; }
+  public static string ChinJoin() {
+    CJBox = null; CJFb = FY1; if (!HasFace || FacePick < 0) return "chin join: no face";
+    double fh = FH, fw = FW; int best = -1, bestGap = int.MaxValue;
+    for (int i = 0; i < FaceBl.Count; i++) { var b = FaceBl[i]; if (i == FacePick || b[4] < 0) continue;
+      int gap = b[1] - FY1; if (gap < 0.08 * fh || gap > 0.25 * fh) continue;
+      if (b[2] - b[0] + 1 < 0.5 * fw || b[3] - b[1] + 1 > 0.4 * fh) continue; double cx = (b[0] + b[2]) / 2.0; if (cx < FX0 || cx > FX1) continue;
+      int tot = 0, op = 0, dk = 0;
+      for (int y = FY1 + 1; y < b[1]; y++) for (int x = b[0]; x <= b[2]; x++) { tot++; int k = y * W + x; if (A[k] < 128) continue; op++; int c = Cls[k]; if (c == -2 || (c >= 0 && Roles[c] == "hair")) dk++; }
+      if (tot == 0 || op < 0.9 * tot || dk < 0.6 * op) continue; if (gap < bestGap) { bestGap = gap; best = i; } }
+    if (best < 0) return "chin join: none";
+    var m = new bool[W * H]; for (int k = 0; k < W * H; k++) m[k] = FaceLab[k] == FaceLabel || FaceLab[k] == best;
+    var ob = OpenedBox(m, 7); if (ob == null) return "chin join: none";
+    CJBox = new int[] { FaceBl[best][0], FaceBl[best][1], FaceBl[best][2], FaceBl[best][3] }; CJFb = Math.Max(FY1, ob[3]);
+    return string.Format("chin join: blob {0},{1}-{2},{3} Fb {4} -> {5}", CJBox[0], CJBox[1], CJBox[2], CJBox[3], FY1, CJFb); }
   public static string Frame() { int top = 0, lr = 0; for (int y = 0; y < 4; y++) for (int x = 0; x < W; x++) if (A[y * W + x] >= 128) top++;
     for (int y = 0; y < Math.Min(H, 450); y++) foreach (int x in new int[] { 0, 1, 2, 3, W - 4, W - 3, W - 2, W - 1 }) if (A[y * W + x] >= 128) lr++;
     int first = -1; for (int y = 0; y < H && first < 0; y++) for (int x = 0; x < W; x++) if (A[y * W + x] >= 128) { first = y; break; }
@@ -425,6 +449,18 @@ $Table = @{
   matteo    = @{ pal = 'skin:ECBF98/D0946A:skin;coat:8086B3/646990:rep;ribbon:E6D9BA/CEC09E:prop;badge:B38D42:body;hair:8F623F:hair'; prop = 'ribbon' }  # plan 058c board S5's measured palette (C1a)
 }
 $IC = [Globalization.CultureInfo]::InvariantCulture
+# G01 (decisions 7304 - 7305): the chin join and the face height without the eye row. Plan A (Fh_e on the eye row) failed its adoption on the 31 pictures - decision 7305 - so this is plan B.
+# New keys only, written after every old key; the old rulers never read them (decision 7303).
+function Get-NewKeys([string]$hintText, [double]$refOpenFh) {
+  # reads the statics of the picture just measured (Get-Measure was the last Load); -Hint 'chin=<row>;top=<row>' (450x675 rows) overrides only the new keys
+  $x = [ordered]@{}; $hv = @{}; foreach ($part in ($hintText -split ';')) { if ($part.Trim() -eq '') { continue }; $kv = $part.Split('=', 2); $hv[$kv[0].Trim().ToLowerInvariant()] = [double]$kv[1].Trim() }
+  $null = $M::ChinJoin(); $fbj = $M::CJFb; $ftj = $M::FY0; $topSy = $M::TopSY
+  $x.chin_join = if ($M::CJBox) { ($M::CJBox -join ',') } else { 'none' }
+  if ($hv.ContainsKey('chin')) { $fbj = $hv['chin'] }; if ($hv.ContainsKey('top')) { $ftj = $hv['top'] }
+  $fhj = $fbj - $ftj + 1; $x.Fb_j = $fbj; $x.Ft_j = $ftj; $x.Fh_j = $fhj; $x.Fh_j_ratio = R3 ($fhj / $refOpenFh)
+  $x.rise_j = if ($topSy -ge 0) { R3 (($ftj - $topSy) / [double]$fhj) } else { 'none' }
+  if ($hintText) { $x.hint = $hintText }
+  return $x }
 function R3([double]$v) { [Math]::Round($v, 3).ToString('0.###', $IC) }
 function Get-Face([string]$png, [string]$palette) {
   # face heights the way this tool takes them: literal (054) and opened (056)
@@ -486,5 +522,6 @@ $res = Get-Measure $src $opt $Pockets
 $head = [ordered]@{ name = $Name; image = $Img; kind = $kind; cut = $cutLine; measured = $src; measured_sha256 = (Get-FileHash $src -Algorithm SHA256).Hash; ref_Fh_lit = $refLit; ref_Fh = $refOpen }
 if ($res.Fh) { $head.Fh_ratio = R3 ($res.Fh / $refOpen); $head.Fh_ratio_lit = R3 ($res.Fh_lit / $refLit) }
 $rows = @(); foreach ($k in $head.Keys) { $rows += [pscustomobject]@{ name = $Name; key = $k; value = [string]$head[$k] } }; foreach ($k in $res.Keys) { $rows += [pscustomobject]@{ name = $Name; key = $k; value = [string]$res[$k] } }
+if ($M::HasFace) { $nk = Get-NewKeys $Hint $refOpen; foreach ($k in $nk.Keys) { $rows += [pscustomobject]@{ name = $Name; key = $k; value = [string]$nk[$k] } } }  # G01: new keys last (decision 7303)
 $rows | Export-Csv -Path $Out -NoTypeInformation -Encoding ascii
 if (-not $Quiet) { "clientmeasure,{0},Fh {1} ({2}) lit {3} ({4}),rise {5},flat {6},shoulder {7} Fw,arm {8} px,holes {9}/{10},d2 {11} px blobs {12},rep {13}" -f $Name, $res.Fh, $head.Fh_ratio, $res.Fh_lit, $head.Fh_ratio_lit, $res.rise, $res.flat, $res.sh_Fw, $res.arm_px, $res.holes, $res.holes_outside, $res.d2_px, $res.d2_blobs, $res.rep }
