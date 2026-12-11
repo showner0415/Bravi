@@ -36,6 +36,7 @@ func _initialize() -> void:
 	var old14 := false
 	var gates := ""
 	var long_walk := false
+	var shop := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			mode = arg.substr(7)
@@ -55,6 +56,8 @@ func _initialize() -> void:
 			long_walk = true
 		elif arg.begins_with("--gates="):
 			gates = arg.substr(8)
+		elif arg.begins_with("--shop="):
+			shop = arg.substr(7)
 	var golden_days := REAL_GOLDEN_DAYS
 	if old14:
 		golden_days = OLD14_GOLDEN_DAYS
@@ -103,6 +106,13 @@ func _initialize() -> void:
 	if records > 0 and scores > 0:
 		_fail("record and score hands in one run")
 		return
+	if shop != "":
+		if shop != "lasting" and shop != "daily":
+			_fail("--shop %s는 없다 (lasting · daily)" % shop)
+			return
+		if write_golden or check_golden or old14 or records > 0:
+			_fail("--shop은 -WriteGolden · -CheckGolden · -Old14 · 기록 손과 함께 못 쓴다")
+			return
 	var only_always := hands.size() == 1 and hands[0] == GOLDEN_HAND
 	if write_golden and scores > 0 and not (only_always and mode == "base" and not no_story):
 		_fail("a score hand writes a golden only with -Mode base -Hands always (no -NoStory)")
@@ -131,6 +141,8 @@ func _initialize() -> void:
 			_fail("--gates %s: %s" % [gates, "; ".join(PackedStringArray(gate_errs))])
 			return
 		print("INFO,gates,%s" % gates)
+	if shop != "":
+		print("INFO,shop,%s" % shop)
 	_walked_schedule = real
 	# base는 실제 일정(장이 켜졌으면 장의 칸도 걷는다), -NoStory는 장을 뺀 사본(옛 골든 · 장 밖의 셈).
 	var built: DaySchedule = real
@@ -146,7 +158,7 @@ func _initialize() -> void:
 	for hand in hands:
 		if scores > 0:
 			Walk.install_hand(hand, &"runner", built)
-		var rows := Walk.walk(hand, days, errs, built)
+		var rows := Walk.walk(hand, days, errs, built, shop)
 		walked += rows.size()
 		var done_total := 0
 		var fights := 0
@@ -206,6 +218,9 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.money_lines(hand, rows):
 				print(line)
+			if shop != "":
+				for line in Walk.shop_lines(hand, shop, rows):
+					print(line)
 			var foe_out := Walk.foe_lines(hand, rows, end_summary)
 			for line in foe_out:
 				print(line)

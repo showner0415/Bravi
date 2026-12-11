@@ -242,7 +242,7 @@ func t310_data() -> String:
 		"목록의 끝이 검술 교본이 아님(결정 415 · 1241)")
 	# 물건 아홉: 잠금 없음, 값과 양(옛 넷은 결정 1240 그대로)
 	var want := {"medicine_box": [30, -10.0], "parlor_chair": [60, 30.0], "padded_vest": [90, 1.0], "fencing_manual": [120, 0.15],
-		"master_lessons": [600, 5.0], "rent_deal": [1500, -10.0], "signboard": [3500, 10.0], "fine_rapier": [8500, 20.0], "parlor_flowers": [15, 40.0]}
+		"master_lessons": [600, 5.0], "rent_deal": [1500, -10.0], "signboard": [3500, 10.0], "fine_rapier": [9500, 20.0], "parlor_flowers": [15, 40.0]}
 	for item in catalog.upgrades:
 		if item.property == WARD_PROPERTY:
 			continue

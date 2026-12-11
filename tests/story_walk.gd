@@ -11,6 +11,7 @@ const RECORD_HANDS: Array[String] = ["calm", "hurt", "decline"]
 ## base의 기본 손. frame · only5의 손은 따로 둬서 base의 기본 걷기가 바뀌지 않는다.
 const SCORE_HANDS: Array[String] = ["always", "half", "halfb", "fail", "failhurt"]
 const FRAME_HANDS: Array[String] = ["declinekey"]
+const OLD_SHOP_IDS: Array[String] = ["medicine_box", "injury_ward", "parlor_chair", "padded_vest", "fencing_manual"]
 const FIVE_HANDS: Array[String] = ["ch5lose", "ch5losedecline", "ch5worst"]
 ## 064 결정 1570의 목표 띠(장의 첫날 [하한, 상한]). 손 이름 → 띠 열쇠: halfb는 half와 같은 띠, 늘 거절은 declinekey.
 const BANDS := {
@@ -127,8 +128,48 @@ static func _day(schedule: DaySchedule) -> DayState:
 		load(Session.CATALOG_PATH) as UpgradeCatalog, schedule, load(Session.REPUTATION_PATH) as ReputationRules)
 
 
-static func _morning(day_number: int, flags_value: Array, money: int, reputation: int) -> Dictionary:
-	return {"version": DayState.SAVE_VERSION, "day": day_number, "money": money, "owned": [], "reputation": reputation, "dice_seed": 7, "flags": flags_value}
+static func _morning(day_number: int, flags_value: Array, money: int, reputation: int, owned_value: Array = []) -> Dictionary:
+	return {"version": DayState.SAVE_VERSION, "day": day_number, "money": money, "owned": owned_value, "reputation": reputation, "dice_seed": 7, "flags": flags_value}
+
+
+## 089 2672 사는 손: 폐점에서 정책대로 산다. lasting = 열린 오래 가는 물건을 싼 것부터(같은 값은 목록 차례), daily = 하루치만. 산 줄 {id, price, money}.
+static func _shop(day: DayState, policy: String) -> Array[Dictionary]:
+	var bought: Array[Dictionary] = []
+	if day.catalog == null:
+		return bought
+	if policy == "daily":
+		for upgrade in day.catalog.upgrades:
+			if upgrade.daily and day.buy(upgrade):
+				bought.append({"id": String(upgrade.id), "price": upgrade.price, "money": day.money})
+		return bought
+	while true:
+		var pick: UpgradeData = null
+		for upgrade in day.catalog.upgrades:
+			if upgrade.daily or not day.can_buy(upgrade):
+				continue
+			if pick == null or upgrade.price < pick.price:
+				pick = upgrade
+		if pick == null or not day.buy(pick):
+			break
+		bought.append({"id": String(pick.id), "price": pick.price, "money": day.money})
+	return bought
+
+
+## 폐점 뒤의 오래 가는 물건 현황: owned_ids · open_ids(정렬한 id 글).
+static func _shop_state(day: DayState) -> Dictionary:
+	var owned_ids: Array[String] = []
+	var open_ids: Array[String] = []
+	if day.catalog != null:
+		for upgrade in day.catalog.upgrades:
+			if upgrade.daily:
+				continue
+			if day.owns(upgrade):
+				owned_ids.append(String(upgrade.id))
+			if day.is_unlocked(upgrade):
+				open_ids.append(String(upgrade.id))
+	owned_ids.sort()
+	open_ids.sort()
+	return {"owned_ids": owned_ids, "open_ids": open_ids}
 
 
 static func _record(reason: int, hit: bool) -> DuelRecord:
@@ -260,7 +301,7 @@ static func _play(day: DayState, hand: String, day_number: int, settled: int, bo
 ## 한 손으로 1일차부터 days_total일을 걷는다. 날마다 저장 → JSON → 새 DayState.restore로 다음 아침을 연다(표시의 왕복).
 ## 줄마다: day · morning_rep · stars · built(이름 배열) · front(앞 셋) · guests · fought · done_today · injured · duel_cost · flags(정렬) · money · reputation.
 ## built가 있으면 그 일정으로 걷고, 장이 든 일정이면(frame · only5 · 장을 켠 실제 일정) 줄마다 row["frame"]에 장의 칸을 더한다. 없으면 실제 일정 그대로다.
-static func walk(hand: String, days_total: int, errs: Array[String], built: DaySchedule = null) -> Array[Dictionary]:
+static func walk(hand: String, days_total: int, errs: Array[String], built: DaySchedule = null, shop := "") -> Array[Dictionary]:
 	# 장이 없는 일정(실제 일정이 꺼진 동안 · -NoStory)은 built여도 frame 칸 없이 걷는다 — 옛 줄 그대로.
 	var frame := built != null and not built.chapters.is_empty()
 	var schedule: DaySchedule = built
@@ -274,11 +315,15 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 	var rows: Array[Dictionary] = []
 	var flags_value: Array = []
 	var money := 999
+	if shop != "":
+		money = economy.starting_money
+	var owned_state: Array = []
+	var daily_total := 0
 	var reputation := 20
 	var settled := 0
 	for n in range(1, days_total + 1):
 		var day := _day(schedule)
-		var morning := _morning(n, flags_value, money, reputation)
+		var morning := _morning(n, flags_value, money, reputation, owned_state)
 		if not day.restore(morning):
 			errs.append("[%s] %d일차 아침의 저장을 읽지 못함" % [hand, n])
 			break
@@ -308,6 +353,12 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 				injured += 1
 			if int(result.get("duel_cost", 0)) > 0 and bool(result.get("duel_bites", false)):
 				cost += 1
+		var buys: Array[Dictionary] = []
+		if shop != "":
+			buys = _shop(day, shop)
+			if shop == "daily" and not buys.is_empty():
+				daily_total += 1
+		var shop_now := _shop_state(day) if shop != "" else {}
 		var saved := day.saved_state()
 		if saved.is_empty():
 			errs.append("[%s] %d일차 폐점의 저장이 비어 있다" % [hand, n])
@@ -320,6 +371,8 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 		flags_value = state.get("flags", [])
 		money = int(state.get("money", money))
 		reputation = int(state.get("reputation", reputation))
+		if shop != "":
+			owned_state = state.get("owned", [])
 		var sorted_flags: Array[String] = []
 		for flag in flags_value:
 			sorted_flags.append(str(flag))
@@ -329,6 +382,13 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 			"flags": sorted_flags, "money": money, "reputation": reputation}
 		# 075 칸: walk_line · digest_line은 읽지 않는다(골든). 새 머리 줄만 읽는다.
 		var closed_flags := PackedStringArray(sorted_flags)
+		if shop != "":
+			row["buys"] = buys
+			row["owned_ids"] = shop_now["owned_ids"]
+			row["open_ids"] = shop_now["open_ids"]
+			row["owned_lasting"] = (shop_now["owned_ids"] as Array).size()
+			row["open_lasting"] = (shop_now["open_ids"] as Array).size()
+			row["daily_nights"] = daily_total
 		row["made"] = int(book["made"])
 		row["queue"] = TaleLine.waiting(schedule.tales, closed_flags, n)
 		row["knots"] = StoryLine.knots(closed_flags, schedule.tales, n)
@@ -1031,6 +1091,53 @@ static func money_lines(hand: String, rows: Array[Dictionary]) -> PackedStringAr
 	for row in rows:
 		if int(row["day"]) % 7 == 0:
 			out.append("walkmoney,%s,%d,%d" % [hand, int(row["day"]), int(row["money"])])
+	return out
+
+
+## 089 2672 사는 손의 세 줄(-Shop일 때만): walkbuy · walkshop(7일마다 + 66일차) · walkshopend.
+static func shop_lines(hand: String, policy: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rows.is_empty():
+		return out
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	var first_new := 0
+	for row in rows:
+		var d := int(row["day"])
+		for buy in row["buys"] as Array:
+			out.append("walkbuy,%s,%d,%s,%d,%d" % [hand, d, str(buy["id"]), int(buy["price"]), int(buy["money"])])
+			if first_new == 0 and not OLD_SHOP_IDS.has(str(buy["id"])):
+				first_new = d
+		if d % 7 == 0 or d == 66:
+			out.append("walkshop,%s,%d,%d,%d,%d,%d" % [hand, d, int(row["money"]), int(row["owned_lasting"]), int(row["open_lasting"]), int(row["daily_nights"])])
+	# 1막 끝(66일차)에 열려 있던 것을 기준으로 다 산 날과 못 산 수를 센다.
+	var ref: Dictionary = rows[mini(65, rows.size() - 1)]
+	var target: Array = ref["open_ids"]
+	var all_day := 0
+	if not target.is_empty():
+		for row in rows:
+			var have: Array = row["owned_ids"]
+			var every := true
+			for id in target:
+				if not have.has(id):
+					every = false
+			if every:
+				all_day = int(row["day"])
+				break
+	var left := 0
+	var left_sum := 0
+	for id in target:
+		if not (ref["owned_ids"] as Array).has(id):
+			left += 1
+			var found: UpgradeData = catalog.find(StringName(id)) if catalog != null else null
+			if found != null:
+				left_sum += found.price
+	var final_open: Array = rows[rows.size() - 1]["open_ids"]
+	var locked := 0
+	if catalog != null:
+		for upgrade in catalog.upgrades:
+			if not upgrade.daily and not final_open.has(String(upgrade.id)):
+				locked += 1
+	out.append("walkshopend,%s,%s,%s,%d,%d,%s,%d" % [hand, policy, str(all_day) if all_day > 0 else "-", left, left_sum, str(first_new) if first_new > 0 else "-", locked])
 	return out
 
 

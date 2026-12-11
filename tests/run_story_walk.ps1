@@ -33,6 +33,8 @@ param(
 	[switch]$NoStory,
 	[switch]$CheckGolden,
 	[switch]$SkipImport,
+	[ValidateSet('', 'lasting', 'daily')]
+	[string]$Shop = '',
 	[string]$Godot
 )
 
@@ -68,12 +70,13 @@ if ($Long) { $userArgs += " --long" }
 if ($Hands) { $userArgs += " --hands=$Hands" }
 if ($Old14) { $userArgs += " --old14" }
 if ($Gates) { $userArgs += " --gates=$Gates" }
+if ($Shop) { $userArgs += " --shop=$Shop" }
 if ($WriteGolden) { $userArgs += " --write-golden" }
 if ($NoStory) { $userArgs += " --no-story" }
 if ($CheckGolden) { $userArgs += " --check-golden" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkshort|walkratio|walkgap|walkgapwin|walknews|walkcameo|walkqueue|walkchain|walkmoney|walkfoe|walkfoeweek|walkfoesum|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkshort|walkratio|walkgap|walkgapwin|walknews|walkcameo|walkqueue|walkchain|walkmoney|walkbuy|walkshop|walkshopend|walkfoe|walkfoeweek|walkfoesum|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })
