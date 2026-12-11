@@ -34,6 +34,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T145", "name": "법정 대리 의뢰: 데이터와 판돈, 가슴 높이로 고쳐 찌르는 봇과 막은 칸 그대로 받아치는 봇, 5일차 카운터, 정산의 세 구간", "fn": t145_court},
 		{"id": "T146", "name": "귀족의 궂은일: 데이터와 값, 다리만 끝내는 판, 해내는 것이 깎이는 평판, 5일차 카운터, 정산의 세 구간", "fn": t146_noble},
 		{"id": "T147", "name": "일정과 평판 항목의 이름: 다섯째 날, 법정이 오는 별, settle_items의 '궂은일을 해냈다'", "fn": t147_schedule_and_items},
+		{"id": "T532", "name": "궂은일의 평판 셈: 충족도 > 0이면 궂은일을 해냈다, 다른 의뢰는 옛 셈 그대로", "fn": t532_grim_reputation},
 	]
 
 
@@ -162,7 +163,8 @@ func _settle(commission_path: String, record: DuelRecord, day_number: int) -> Di
 	settlement.set("day", day)
 	_tree.root.add_child(settlement)
 	var reaction := settlement.find_child("Reaction", true, false) as Label
-	var out := {"score": int(result["score"]), "items": result.get("reputation_items", []), "reaction": reaction.text if reaction != null else "(없음)"}
+	var out := {"score": int(result["score"]), "items": result.get("reputation_items", []), "reaction": reaction.text if reaction != null else "(없음)",
+		"success": bool(result["success"]), "text": Ui.all_text(settlement)}
 	settlement.free()
 	return out
 
@@ -450,3 +452,129 @@ func _check_other_commissions(errs: Array[String]) -> void:
 			var items := rules.settle_items(c.reputation_effect, score, TIP_FLOOR, score > 0, SCALE_DAY5)
 			_expect(errs, not _names(items).has(ReputationRules.ITEM_SUCCESS_BAD), "[③] %s의 %d점에 '궂은일을 해냈다'가 붙었다" % [c.resource_path.get_file(), score])
 	_expect(errs, checked >= 9, "[③] success ≥ 0인 의뢰 %d개 (기대 9 이상)" % checked)
+
+
+# ================================================================ T532 궂은일의 평판 셈 (계획 R07b, 결정 5105)
+
+func t532_grim_reputation() -> String:
+	var errs: Array[String] = []
+	_check_grim_table(errs)
+	_check_old_items_kept(errs)
+	_check_grim_settle(errs)
+	_check_grim_tradeoff(errs)
+	return _ok(errs)
+
+
+## R07b 앞의 settle_items 본문 그대로(옛 셈의 사본) — 해냄이 0 이상인 의뢰가 한 글자도 안 달라졌는지 견주는 기준이다.
+func _old_items(effect: Dictionary, score: int, tip_floor: int, won: bool, scale_percent: int) -> Array:
+	var items: Array = []
+	var accept := int(effect.get("accept", 0))
+	var success := int(effect.get("success", 0))
+	var fail := int(effect.get("fail", 0))
+	var win := int(effect.get("win", 0))
+	var rules := load(REPUTATION_PATH) as ReputationRules
+	if accept != 0:
+		items.append([ReputationRules.ITEM_ACCEPT_GOOD if accept > 0 else ReputationRules.ITEM_ACCEPT_BAD, ReputationRules.scaled(accept, scale_percent)])
+	if won and score > 0 and win != 0:
+		items.append([ReputationRules.ITEM_WIN, ReputationRules.scaled(win, scale_percent)])
+	if score > tip_floor:
+		if success != 0:
+			items.append([ReputationRules.ITEM_SUCCESS if success > 0 else ReputationRules.ITEM_SUCCESS_BAD, ReputationRules.scaled(success, scale_percent)])
+		if score >= 100 and success > 0 and rules.perfect_bonus != 0:
+			items.append([ReputationRules.ITEM_PERFECT, ReputationRules.scaled(rules.perfect_bonus, scale_percent)])
+	elif score <= 0 and fail != 0:
+		items.append([ReputationRules.ITEM_FAIL, ReputationRules.scaled(fail, scale_percent)])
+	return items
+
+
+## ① settle_items 표: 해냄이 음수이면 충족도 1부터 '궂은일을 해냈다'.
+func _check_grim_table(errs: Array[String]) -> void:
+	var rules := load(REPUTATION_PATH) as ReputationRules
+	var effect := {"accept": -2, "success": -4, "fail": -1}
+	var done := [[ReputationRules.ITEM_ACCEPT_BAD, -2], [ReputationRules.ITEM_SUCCESS_BAD, -4]]
+	for score in [100, 70, 1]:
+		var items := rules.settle_items(effect, score, TIP_FLOOR)
+		_expect(errs, items == done, "[① %d점] 항목 %s (기대 %s)" % [score, str(items), str(done)])
+	var zero := rules.settle_items(effect, 0, TIP_FLOOR)
+	_expect(errs, zero == [[ReputationRules.ITEM_ACCEPT_BAD, -2], [ReputationRules.ITEM_FAIL, -1]], "[① 0점] 항목 %s" % str(zero))
+	var doubled := rules.settle_items(effect, 50, TIP_FLOOR, false, 200)
+	_expect(errs, doubled == [[ReputationRules.ITEM_ACCEPT_BAD, -4], [ReputationRules.ITEM_SUCCESS_BAD, -8]], "[① 배율 200의 50점] 항목 %s" % str(doubled))
+	var with_win := effect.duplicate()
+	with_win["win"] = 1
+	var won := rules.settle_items(with_win, 50, TIP_FLOOR, true)
+	_expect(errs, _names(won) == [ReputationRules.ITEM_ACCEPT_BAD, ReputationRules.ITEM_WIN, ReputationRules.ITEM_SUCCESS_BAD], "[① win 1 · 이김] 차례 %s" % str(_names(won)))
+	for score in [100, 70, 50, 1, 0]:
+		_expect(errs, not _names(rules.settle_items(effect, score, TIP_FLOOR, true, 200)).has(ReputationRules.ITEM_PERFECT), "[① %d점] '흠 없이'가 붙었다" % score)
+
+
+## ② success >= 0인 모든 의뢰는 충족도 · 이김 · 배율 어디서도 옛 셈과 같다.
+func _check_old_items_kept(errs: Array[String]) -> void:
+	var rules := load(REPUTATION_PATH) as ReputationRules
+	var checked := 0
+	var grim: Array[String] = []
+	for c in _all_commissions():
+		if int(c.reputation_effect.get("success", 0)) < 0:
+			grim.append(c.resource_path.get_file())
+			continue
+		checked += 1
+		for score in [0, 1, 50, 70, 71, 85, 99, 100]:
+			for won in [false, true]:
+				for scale in [100, 150, 200]:
+					var now := rules.settle_items(c.reputation_effect, score, TIP_FLOOR, won, scale)
+					var old := _old_items(c.reputation_effect, score, TIP_FLOOR, won, scale)
+					_expect(errs, now == old, "[② %s %d점 won %s 배율 %d] 항목 %s (옛 셈 %s)" % [c.resource_path.get_file(), score, str(won), scale, str(now), str(old)])
+	_expect(errs, checked >= 9, "[②] success ≥ 0인 의뢰 %d개 (기대 9 이상)" % checked)
+	print("INFO T532 해냄이 음수인 의뢰: %s" % ", ".join(grim))
+
+
+## ③ 실제 정산: 지정 부위 + 다른 곳 유효타로 70 이하가 되면 궂은일을 해냈다가 붙고, 넘치게 벤 0점은 빈 기록의 0점과 같다.
+func _check_grim_settle(errs: Array[String]) -> void:
+	var H := DT.AttackResult.HIT
+	var rows := [
+		["noble_baker", "res://data/commissions/variants/noble_baker.tres", 7],
+		["noble_ledger", "res://data/commissions/variants/noble_ledger.tres", 14],
+		["dun_master", "res://data/commissions/variants/dun_master.tres", 6],
+	]
+	for row: Array in rows:
+		var label := String(row[0])
+		var path := String(row[1])
+		var day_number := int(row[2])
+		var commission := load(path) as Commission
+		var cond := commission.conditions[0] as TargetPartCondition
+		var target := cond.target_part
+		var stray := DT.Part.TORSO
+		var want_item := ReputationRules.scaled(int(commission.reputation_effect["success"]), 200)
+		var few := int(ceil(30.0 / float(cond.hit_penalty)))
+		var attacks: Array = []
+		for i in few:
+			attacks.append([H, stray])
+		attacks.append([H, target])
+		var part := _settle(path, _rec(attacks, DT.EndReason.CONDITION), day_number)
+		_expect(errs, int(part["score"]) > 0 and int(part["score"]) <= TIP_FLOOR, "[③ %s] 충족도 %d (기대 1~70)" % [label, int(part["score"])])
+		_expect(errs, (part["items"] as Array).has([ReputationRules.ITEM_SUCCESS_BAD, want_item]), "[③ %s] 항목 %s에 [궂은일을 해냈다, %d]가 없다" % [label, str(part["items"]), want_item])
+		_expect(errs, part["reaction"] == commission.partial_line, "[③ %s] 한마디 '%s' (기대 partial_line)" % [label, part["reaction"]])
+		_expect(errs, String(part["text"]).contains(ReputationRules.ITEM_SUCCESS_BAD), "[③ %s] 정산 화면 글에 '궂은일을 해냈다'가 없다" % label)
+		_expect(errs, not bool(part["success"]), "[③ %s] success가 참이다(D2: 플래그 · 해낸 일 수는 팁 문턱 그대로)" % label)
+		var over := int(ceil(100.0 / float(cond.hit_penalty))) + 1
+		var over_attacks: Array = []
+		for i in over:
+			over_attacks.append([H, stray])
+		over_attacks.append([H, target])
+		var zero := _settle(path, _rec(over_attacks, DT.EndReason.CONDITION), day_number)
+		var empty := _settle(path, _rec([], DT.EndReason.TIME_UP), day_number)
+		_expect(errs, int(zero["score"]) == 0 and zero["items"] == empty["items"], "[③ %s] 넘치게 벤 0점: 충족도 %d · 항목 %s (빈 기록 %s)" % [label, int(zero["score"]), str(zero["items"]), str(empty["items"])])
+
+
+## ④ 70점과 100점의 평판은 같고 돈은 100점이 낫다(더 베는 유인이 없다).
+func _check_grim_tradeoff(errs: Array[String]) -> void:
+	var rules := load(REPUTATION_PATH) as ReputationRules
+	var economy := load(Session.ECONOMY_PATH) as EconomyRules
+	# 경로를 통째로 적는다 — 지어 붙이면 check.ps1의 역색인이 이 파일을 못 잇는다(표 검사 6)
+	for path in ["res://data/commissions/variants/noble_baker.tres", "res://data/commissions/variants/noble_ledger.tres", "res://data/commissions/variants/dun_master.tres"]:
+		var commission := load(path) as Commission
+		var rep_70 := ReputationRules.items_total(rules.settle_items(commission.reputation_effect, 70, TIP_FLOOR, false, SCALE_DAY5))
+		var rep_100 := ReputationRules.items_total(rules.settle_items(commission.reputation_effect, 100, TIP_FLOOR, false, SCALE_DAY5))
+		_expect(errs, rep_70 == rep_100, "[④ %s] 평판 합 70점 %d · 100점 %d (기대 같음)" % [path, rep_70, rep_100])
+		var pay_70 := DayState.payout(70, commission.base_reward, commission.tip_max, economy)
+		var pay_100 := DayState.payout(100, commission.base_reward, commission.tip_max, economy)
+		_expect(errs, int(pay_100["base"]) + int(pay_100["tip"]) > int(pay_70["base"]) + int(pay_70["tip"]), "[④ %s] 보수 100점 %s · 70점 %s (기대 100점이 많음)" % [path, str(pay_100), str(pay_70)])
