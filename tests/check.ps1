@@ -22,6 +22,7 @@
 #   -UiBatch <n> (default 40; with -Budget the missing UI shots run n at a time, one unit group each)
 #   -TestJobs <n> (default 0 = auto = $DefaultTestJobs; test shards A..D and stats run side by side up to n processes; a new one starts only while free memory minus what the running ones will still use stays above one more job plus 1536 MB; -TestJobs 1 = one after another)
 #   -UiJobs <n> (Q02f D2; default 0 = auto = $DefaultUiJobs; with -Budget and no -Shots the UI shot groups run side by side up to n processes, overlapping the other steps, under the same free-memory gate; -UiJobs 1 = one after another)
+#   (Q02i D1-D3) with -Budget > 0, no -Shots and -TestJobs != 1 the test pieces join the UI / bot groups in one background pool while the foreground steps run beside it (session cap BRAVI_CHECK_SESSION_CAP, default = the machine cap 6, half of it while another tree is on the machine; no test piece starts in the last BRAVI_CHECK_TEST_LATE_SEC = 90 s of the budget). BRAVI_CHECK_OVERLAP=0 = the old order (all tests, then the rest).
 #   check.ps1 -Turn <name> -Full -Budget 120   # run again until CHECK is not PARTIAL (records are kept per unit in the cache)
 # Exit: 0 pass, 1 fail, 2 table / argument error, 3 no turn, 4 partial (budget stopped, nothing failed; no trusted mark).
 param(
@@ -835,11 +836,21 @@ $uiQueue = New-Object System.Collections.Generic.List[object]
 $uiParallel = $false; $uiCap = 1; $uiWall = 0; $uiMaxRun = 0; $uiWaits = 0; $uiWaitCounted = $false; $uiT0 = $null
 $turnWaitSec = 0
 $tjRan = $false; $tjWall = 0; $tjJobs = 1; $tjMaxRun = 0; $tjWaits = 0; $tjMinFree = 0
-function Test-BudgetStop([string[]]$ids) {
+# Q02i (decisions 7130-7132): one pool for test pieces + UI / bot groups; the session cap defaults to the machine cap
+$SessionCap = $GodotCap
+if ($env:BRAVI_CHECK_SESSION_CAP -match '^\d+$') { $SessionCap = [int]$env:BRAVI_CHECK_SESSION_CAP }
+$TestLateSec = 90
+if ($env:BRAVI_CHECK_TEST_LATE_SEC -match '^\d+$') { $TestLateSec = [int]$env:BRAVI_CHECK_TEST_LATE_SEC }
+$overlap = $false; $tjCap = 1
+$tjQueue = New-Object System.Collections.Generic.List[object]
+$tjStarted = New-Object System.Collections.Generic.List[object]
+$shareWaits = 0; $shareWaitCounted = $false; $tjWaitCounted = $false
+$poolMaxRun = 0; $fgActive = $false; $gateAt = $null; $gateN = 0
+function Test-BudgetStop([string[]]$ids, [int]$lead = 0) {
 	if ($Budget -gt 0 -and $script:budgetStarts -gt 0) {
 		# Q02: the budget clock starts when the turn is granted; counting the queue wait left one unit per call on busy days
 		$elapsed = ((Get-Date) - $started).TotalSeconds - $turnWaitSec
-		if ($elapsed -ge $effBudget) {
+		if ($elapsed -ge ($effBudget - $lead)) {
 			if ($script:budgetSkipped.Count -eq 0) { $script:budgetStopSec = [int]$elapsed }
 			foreach ($sid in $ids) { $script:budgetSkipped.Add($sid) }
 			return $true
@@ -991,7 +1002,7 @@ if (-not $needGodot) {
 				if ($null -eq $oldSave) { Remove-Item Env:BRAVI_SAVE_PATH -ErrorAction SilentlyContinue } else { $env:BRAVI_SAVE_PATH = $oldSave }
 				if ($null -eq $oldSet) { Remove-Item Env:BRAVI_SETTINGS_PATH -ErrorAction SilentlyContinue } else { $env:BRAVI_SETTINGS_PATH = $oldSet }
 			}
-			$item = @{ Label = $label; Layer = $layer; Proc = $p; OutF = $outF; ErrF = $errF; T0 = (Get-Date); Secs = -1 }
+			$item = @{ Label = $label; Layer = $layer; Proc = $p; OutF = $outF; ErrF = $errF; T0 = (Get-Date); Secs = -1; Mb = $TestJobMB }
 			$script:tjItems.Add($item)
 			return $item
 		}
@@ -1012,13 +1023,14 @@ if (-not $needGodot) {
 				$mine[$cur] = $true
 				if ($kids.ContainsKey($cur)) { foreach ($ch in $kids[$cur]) { $stack.Push([int]$ch.ProcessId) } }
 			}
-			$trees = 0; $foreign = 0.0
+			$trees = 0; $foreign = 0.0; $foreignTrees = 0
 			foreach ($pr in $procs) {
 				if ($pr.Name -notlike '*odot*' -or [string]$pr.CommandLine -notmatch 'res://tests/') { continue }
 				$par = $byPid[[int]$pr.ParentProcessId]
 				if ($null -ne $par -and $par.Name -like '*odot*') { continue }
 				$trees++
 				if ($mine.ContainsKey([int]$pr.ProcessId)) { continue }
+					$foreignTrees++
 				$mb = 0.0; $st = New-Object System.Collections.Generic.Stack[int]; $seen = @{}
 				$st.Push([int]$pr.ProcessId)
 				while ($st.Count -gt 0) {
@@ -1030,7 +1042,7 @@ if (-not $needGodot) {
 				}
 				$foreign += [math]::Max(0.0, $ForeignJobMB - $mb)
 			}
-			return @{ Trees = $trees; Foreign = $foreign }
+			return @{ Trees = $trees; Foreign = $foreign; ForeignTrees = $foreignTrees }
 		}
 		# Godot*-named descendants (any depth) of the running jobs: sum over jobs of what each still has to grow to $jobMB
 		function Get-JobReserveMB($running, [double]$jobMB) {
@@ -1062,7 +1074,13 @@ if (-not $needGodot) {
 		function Update-TestJobs {
 			$n = 0
 			foreach ($it in $script:tjItems) {
-				if ($it.Proc.HasExited) { if ($it.Secs -lt 0) { $it.Secs = [int]((Get-Date) - $it.T0).TotalSeconds } } else { $n++ }
+				if ($it.Proc.HasExited) {
+					if ($it.Secs -lt 0) {
+						$it.Secs = [int]((Get-Date) - $it.T0).TotalSeconds
+						# pooled pieces end while a foreground step runs and nobody polls, so the exit time is the true length
+						if ($script:overlap) { try { $it.Secs = [int]($it.Proc.ExitTime - $it.T0).TotalSeconds } catch { } }
+					}
+				} else { $n++ }
 			}
 			if ($n -gt $script:tjMaxRun) { $script:tjMaxRun = $n }
 			return $n
@@ -1122,8 +1140,10 @@ if (-not $needGodot) {
 				$tjList.Add(@{ Label = 'stats'; Layer = 'stats'; Stems = $sm; AllStems = ($sm.Count -eq @($T.StatsFiles).Count); Key = 'stats|stats' })
 			}
 		}
-		if ($tjList.Count -gt 0) {
-			$tjCap = $TestJobs; if ($tjCap -le 0) { $tjCap = $DefaultTestJobs }
+		$tjCap = $TestJobs; if ($tjCap -le 0) { $tjCap = $DefaultTestJobs }
+		$overlap = ($tjList.Count -gt 0) -and ($Budget -gt 0) -and (-not $Shots) -and ($tjCap -gt 1) -and ($env:BRAVI_CHECK_OVERLAP -ne '0')
+		if ($overlap) { $tjJobs = $tjCap; $tjRan = $true }
+		if ($tjList.Count -gt 0 -and -not $overlap) {
 			$tjJobs = $tjCap; $tjRan = $true
 			$swTests = Get-Date
 			$tjMinFree = Get-FreeMB
@@ -1297,6 +1317,76 @@ if (-not $needGodot) {
 					Start-UiJob $g
 				}
 			}
+			# Q02i: record pooled test pieces as they end (so a killed call keeps them); their fail lines are kept apart and put first at the end (D4)
+			function Complete-FinishedTests {
+				foreach ($d in $script:tjStarted) {
+					if ($d.ContainsKey('Done') -or -not $d.Item.Proc.HasExited) { continue }
+					$d.Done = $true
+					$lines = @(Get-Content -Encoding UTF8 -LiteralPath $d.Item.OutF -ErrorAction SilentlyContinue | ForEach-Object { $_.TrimStart([char]65279) })
+					$errLines = @(Get-Content -Encoding UTF8 -LiteralPath $d.Item.ErrF -ErrorAction SilentlyContinue | Where-Object { $_ -ne '' })
+					if ($errLines.Count -gt 0) { $lines += $errLines }
+					$n0 = $script:failLines.Count
+					$o = Complete-TestRun $d.Label $d.Layer $lines $d.Item.Secs
+					$d.FailLines = @($script:failLines.GetRange($n0, $script:failLines.Count - $n0))
+					$script:failLines.RemoveRange($n0, $script:failLines.Count - $n0)
+					$script:testResultText[$d.Key] = $o
+					if ($o.Fail -gt 0 -or $o.Structural) { $script:anyFail = $true }
+				}
+			}
+			# Q02i D1/D2: start the head of the test queue or of the UI / bot queue while the session cap, the machine cap and memory allow; a pool of zero starts one without a gate
+			function Start-PendingBg([bool]$force) {
+				while ($true) {
+					$nT = Update-TestJobs; $nU = Update-UiJobs
+					Complete-FinishedTests
+					$head = ''
+					if ($script:tjQueue.Count -gt 0 -and $nT -lt $tjCap) { $head = 'test' }
+					elseif ($script:uiQueue.Count -gt 0 -and $nU -lt $uiCap) { $head = 'ui' }
+					if ($head -eq '') { return }
+					$nRun = $nT + $nU
+					if ($nRun -gt 0) {
+						# the gate costs CIM calls: re-ask at most every 2 s unless one of our jobs ended since the last no
+						if ($null -ne $script:gateAt -and ((Get-Date) - $script:gateAt).TotalSeconds -lt 2 -and $nRun -ge $script:gateN) { return }
+						$fgRes = 0; if ($script:fgActive) { $fgRes = 1 }
+						$mg = Get-MachineGodot
+						$quota = $SessionCap; if ($mg.ForeignTrees -gt 0) { $quota = [int][math]::Ceiling($SessionCap / 2.0) }
+						$headMB = $TestJobMB
+						if ($head -eq 'ui') { $headMB = $UiJobMB; if (@($script:uiQueue[0].Bots).Count -gt 0) { $headMB = $BotJobMB } }
+						$blocked = $false
+						if (($nRun + $fgRes) -ge $quota) {
+							$blocked = $true
+							if ($quota -lt $SessionCap -and ($nRun + $fgRes) -lt $SessionCap -and -not $script:shareWaitCounted) { $script:shareWaitCounted = $true; $script:shareWaits++ }
+						} elseif (($mg.Trees + $fgRes) -ge $GodotCap) {
+							$blocked = $true
+							if (-not $script:capWaitCounted) { $script:capWaitCounted = $true; $script:capWaits++ }
+						} else {
+							# PS 5.1 fails on "@(list) + @(list)" (Argument types do not match): collect with a loop
+							$running = @(); foreach ($ri in $script:tjItems) { if (-not $ri.Proc.HasExited) { $running += $ri } }; foreach ($ri in $script:uiItems) { if (-not $ri.Proc.HasExited) { $running += $ri } }
+							$free = Get-FreeMB; if ($script:tjMinFree -le 0 -or $free -lt $script:tjMinFree) { $script:tjMinFree = $free }
+							if (($free - (Get-JobReserveMB $running $UiJobMB) - $mg.Foreign) -lt ($headMB + 1536)) {
+								$blocked = $true
+								if ($head -eq 'test') { if (-not $script:tjWaitCounted) { $script:tjWaitCounted = $true; $script:tjWaits++ } }
+								elseif (-not $script:uiWaitCounted) { $script:uiWaitCounted = $true; $script:uiWaits++ }
+							}
+						}
+						if ($blocked) { $script:gateAt = Get-Date; $script:gateN = $nRun; return }
+						$script:gateAt = $null; $script:capWaitCounted = $false; $script:shareWaitCounted = $false
+					}
+					if ($head -eq 'test') {
+						$d = $script:tjQueue[0]; $script:tjQueue.RemoveAt(0); $script:tjWaitCounted = $false
+						if (Test-BudgetStop @($d.Stems | ForEach-Object { "test.$_.$($d.Layer)" }) $TestLateSec) { continue }
+						if ($script:tjStarted.Count -eq 0) { $script:tjMinFree = Get-FreeMB }
+						$script:ranCount += $d.Stems.Count
+						$d.Item = Start-TestJob $d.Label $d.Layer $d.Stems $d.AllStems
+						$script:tjStarted.Add($d)
+					} else {
+						$g = $script:uiQueue[0]; $script:uiQueue.RemoveAt(0); $script:uiWaitCounted = $false
+						if (Test-BudgetStop (@($g.Ui | ForEach-Object { "ui.$_.$mode" }) + @($g.Bots | ForEach-Object { "bot.$_" }))) { continue }
+						Start-UiJob $g
+					}
+					$cur = (Update-TestJobs) + (Update-UiJobs); if ($script:fgActive) { $cur++ }
+					if ($cur -gt $script:poolMaxRun) { $script:poolMaxRun = $cur }
+				}
+			}
 			function Read-VerifyJob($it) {
 				$out = @(Get-Content -Encoding UTF8 -LiteralPath $it.OutF -ErrorAction SilentlyContinue | ForEach-Object { $_.TrimStart([char]65279) })
 				$errLines = @(Get-Content -Encoding UTF8 -LiteralPath $it.ErrF -ErrorAction SilentlyContinue | Where-Object { $_ -ne '' })
@@ -1337,11 +1427,17 @@ if (-not $needGodot) {
 		if ($uiParallel) {
 			foreach ($g in $groups) { if (@($g.Ui).Count -gt 0) { $uiQueue.Add($g) } }
 			foreach ($g in $groups) { if (@($g.Bots).Count -gt 0) { $uiQueue.Add($g) } }
-			Start-PendingUi $false
+			if (-not $overlap) { Start-PendingUi $false }
+		}
+		if ($overlap) {
+			foreach ($d in $tjList) { $tjQueue.Add($d) }
+			$fgActive = $true
+			Start-PendingBg $false
 		}
 		foreach ($grp in $groups) {
 		$simpleMissing = @($grp.Simple); $uiMiss = @($grp.Ui); $oppAllMiss = [bool]$grp.Opp; $patAllMiss = [bool]$grp.Pat; $botMiss = @($grp.Bots)
-		if ($uiParallel) { if ($uiMiss.Count -gt 0 -or $botMiss.Count -gt 0) { continue }; Start-PendingUi $false }
+		if ($uiParallel) { if ($uiMiss.Count -gt 0 -or $botMiss.Count -gt 0) { continue } }
+		if ($overlap) { Start-PendingBg $false } elseif ($uiParallel) { Start-PendingUi $false }
 		$gIds = @($simpleMissing | ForEach-Object { "step.$_" }) + @($uiMiss | ForEach-Object { "ui.$_.$mode" }) + @($botMiss | ForEach-Object { "bot.$_" })
 		if ($oppAllMiss) { $gIds += "opponent.all.$mode" }
 		if ($patAllMiss) { $gIds += "pattern.all.$mode" }
@@ -1367,7 +1463,7 @@ if (-not $needGodot) {
 		$oppMissing = @($missing | Where-Object { $_.Kind -eq 'opp' -and $_.Opp -ne 'all' } | ForEach-Object { $_.Opp })
 		$patMissing = @($missing | Where-Object { $_.Kind -eq 'pat' -and $_.Opp -ne 'all' } | ForEach-Object { $_.Opp })
 		foreach ($o in @(($oppMissing + $patMissing) | Select-Object -Unique | Sort-Object)) {
-			if ($uiParallel) { Start-PendingUi $false }
+			if ($overlap) { Start-PendingBg $false } elseif ($uiParallel) { Start-PendingUi $false }
 			$oIds = @(); if ($oppMissing -contains $o) { $oIds += "opponent.$o.$mode" }; if ($patMissing -contains $o) { $oIds += "pattern.$o.$mode" }
 			if (Test-BudgetStop $oIds) { continue }
 			$only2 = @(); $op = ''; $po = ''
@@ -1378,7 +1474,7 @@ if (-not $needGodot) {
 			if ($oppMissing -contains $o) { Save-StepUnit "opponent.$o.$mode" $b.Res['opponent'] $b.Dir 'opponent' "opp-$o" '^(overlap),' }
 			if ($patMissing -contains $o) { Save-StepUnit "pattern.$o.$mode" $b.Res['pattern'] $b.Dir 'pattern' "opp-$o" '^(overlap),' }
 		}
-		if ($uiParallel) { Start-PendingUi $false }
+		if ($overlap) { Start-PendingBg $false } elseif ($uiParallel) { Start-PendingUi $false }
 		# the whole bot set
 		if (@($missing | Where-Object { $_.Id -eq 'bots.all' }).Count -gt 0 -and -not (Test-BudgetStop @('bots.all'))) {
 			$b = Invoke-VerifyBatch 'bots' @() '' '' '' $true
@@ -1392,12 +1488,30 @@ if (-not $needGodot) {
 			if (-not $okAllBots) { $anyFail = $true; foreach ($x in @($b.Out | Where-Object { $_ -match 'FAIL' } | Select-Object -First 8)) { $failLines.Add("bots: $x") } }
 		}
 		# Q02f D2 loops 3 and 4: wait for the queued UI groups (nothing running = start one whatever the memory), then record them in group order
-		if ($uiParallel) {
+		$fgActive = $false; $gateAt = $null
+		if ($overlap -or $uiParallel) {
 			while ($true) {
-				Start-PendingUi $true
+				if ($overlap) { Start-PendingBg $true } else { Start-PendingUi $true }
 				$nUi = Update-UiJobs
-				if ($uiQueue.Count -eq 0 -and $nUi -eq 0) { break }
+				if ($overlap) {
+					if ($tjQueue.Count -eq 0 -and $uiQueue.Count -eq 0 -and $nUi -eq 0 -and (Update-TestJobs) -eq 0) { break }
+				} elseif ($uiQueue.Count -eq 0 -and $nUi -eq 0) { break }
 				Start-Sleep -Milliseconds 200
+			}
+			if ($overlap) {
+				Complete-FinishedTests
+				if ($tjStarted.Count -gt 0) {
+					$tjFirst = $tjStarted[0].Item.T0; $tjLast = $tjFirst
+					foreach ($d in $tjStarted) {
+						if ($d.Item.T0 -lt $tjFirst) { $tjFirst = $d.Item.T0 }
+						$te = $d.Item.T0.AddSeconds([math]::Max(0, $d.Item.Secs)); if ($te -gt $tjLast) { $tjLast = $te }
+					}
+					$tjWall = [int]($tjLast - $tjFirst).TotalSeconds
+				}
+				# D4: fail lines in the old order (tests in list order, then steps / opponents / bots)
+				$restFail = @($failLines); $failLines.Clear()
+				foreach ($d in $tjStarted) { foreach ($fl in @($d.FailLines)) { $failLines.Add($fl) } }
+				foreach ($fl in $restFail) { $failLines.Add($fl) }
 			}
 			if ($null -ne $uiT0) { $uiWall = [int]((Get-Date) - $uiT0).TotalSeconds }
 				if ($null -ne $botT0) { $botWall = [int]((Get-Date) - $botT0).TotalSeconds }
@@ -1445,6 +1559,7 @@ foreach ($layer in @('fast', 'stats')) {
 if ($tjRan) { Out-Line ("tests wall: ${tjWall}s, jobs $tjJobs, max running $tjMaxRun, waits $tjWaits, min free $([int]$tjMinFree)MB" + $(if ($capWaits -gt 0) { ", cap waits $capWaits" } else { '' })) }
 if ($botWall -gt 0) { Out-Line ("bots wall: ${botWall}s, jobs $uiCap") }
 if (@($uiItems | Where-Object { -not $_.IsBot }).Count -gt 0) { Out-Line ("ui wall: ${uiWall}s, jobs $uiCap, max running $uiMaxRun, waits $uiWaits" + $(if ($capWaits -gt 0) { ", cap waits $capWaits" } else { '' })) }
+if ($overlap -and $poolMaxRun -gt 0) { Out-Line "pool: cap $SessionCap, max running $poolMaxRun, share waits $shareWaits" }
 foreach ($u in @($units | Where-Object { $_.Kind -eq 'step' })) {
 	$r = Get-Rec $u.Id
 	if (Test-Pending $u.Id) { Out-Line "$($u.Step): left (budget)"; continue }
