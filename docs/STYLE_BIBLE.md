@@ -47,6 +47,7 @@
 | [`stage-alley.png`](style/basis/stage-alley.png) | 무대 뒷골목(1536×1024) | 무대의 화풍: 짙고 조용한 가운데, 가장자리의 집과 물건, 바랜 색 | 2026-11-22 "둘 다 맞아" |
 | [`stage-court.png`](style/basis/stage-court.png) | 무대 안뜰(1536×1024) | 같은 화풍의 둘째 장소(돌우물과 나무 대문의 안뜰) | 2026-11-22 "맞다 — 올린다" |
 | [`stage-piazza.png`](style/basis/stage-piazza.png) | 무대 광장(1536×1024) | 같은 화풍의 셋째 장소(해 진 뒤의 광장, 멀리 지붕과 종탑의 실루엣) | 2026-11-22 "맞다 — 올린다" |
+| [`stage-dock.png`](style/basis/stage-dock.png) | 무대 부두(1536×1024, 가운데 864행) | 같은 화풍의 넷째 장소(해 진 뒤의 돌 부두 — 왼쪽 짐 더미와 기중기, 오른쪽 창고 벽, 가운데 평평한 물) | 2026-12-12 판 S-P "b"(G03) |
 | [`client-clara.png`](style/basis/client-clara.png) | 의뢰인 클라라(1024×1536) | 의뢰인의 화풍과 상반신 구도 | 2026-11-22 "둘 다 맞아" |
 | [`client-vittorio.png`](style/basis/client-vittorio.png) | 의뢰인 비토리오(1024×1536) | 다른 몸집·다른 성격의 의뢰인도 같은 화풍으로 | 2026-11-22 "맞다 — 올린다" |
 | [`client-emilio.png`](style/basis/client-emilio.png) · [`client-ines.png`](style/basis/client-ines.png) · [`client-gasparo.png`](style/basis/client-gasparo.png) · [`client-orsola.png`](style/basis/client-orsola.png) · [`client-tomaso.png`](style/basis/client-tomaso.png) · [`client-agostino.png`](style/basis/client-agostino.png) · [`client-beatrice.png`](style/basis/client-beatrice.png) · [`client-guglielmo.png`](style/basis/client-guglielmo.png) | 의뢰인 다섯(1024×1536, 계획 034)과 여섯째 아고스티노(계획 042)·일곱째 베아트리체(계획 044b — 같은 사람의 전신을 둘째 그림으로)·여덟째 굴리엘모(계획 045b — 같은 길) | 남은 의뢰인 다섯. 그 사람의 섞은 SVG 스케치를 넣어 같은 화풍으로(13.3 "의뢰인") | 2026-11-24 판 X1 다섯 모두 "맞다 — 올린다" |
@@ -72,6 +73,7 @@
 - `bartolo-front`: 모자가 61로 틀(53)보다 크다. 게임에서는 모자만 53으로 줄인다. 전신 그림은 자세의 기준이라 파츠로 자르지 않는다.
 - `bartolo-parts`: 팔이 틀보다 길게 나왔다(+28%). 세로 0.777로 맞춰 쓴다.
 - `stage-court`·`stage-piazza`: 위아래에 회색 띠가 있다. 0.84배로 맞춰 잘라 낸다.
+- `stage-dock`(G03): 회색 띠가 없다. 상자 x 0 · y 80 · w 1536 · h 864 그대로 잘라 1920×1080으로 올린다.
 
 ## 3. 참고와 금지
 
@@ -396,8 +398,8 @@
 | 비토리오 `client-vittorio` | 선 | `#3B2A1E` | `#3E2B1F` | 0.18 | — |
 | | 옷 / 그림자 | `#7E4A4A` / `#663B3B` | `#844E4B` / `#6A3D3C` | 0.35 / 0.28 | — |
 | | 털깃 · 살 | `#A8895E` · `#EBC49F` | `#B28B60` · `#EABE99` | 0.57 · 0.77 | — |
-| 무대 셋 `stage-*` | 선 | `#3B2A1E` | 뒷골목 `#3B291B` · 안뜰 `#32271B` · 광장 `#342C28` | — | — |
-| | 조용한 구역의 L | 짙되 검지 않게 | 뒷골목 0.043 · 안뜰 0.057 · 광장 0.050 | — | 평균 ≤ 0.20 ✓ |
+| 무대 넷 `stage-*` | 선 | `#3B2A1E` | 뒷골목 `#3B291B` · 안뜰 `#32271B` · 광장 `#342C28` · 부두 `#312B20`(G03) | — | — |
+| | 조용한 구역의 L | 짙되 검지 않게 | 뒷골목 0.043 · 안뜰 0.057 · 광장 0.050 · 부두 0.056 | — | 평균 ≤ 0.20 ✓ |
 
 - 그림은 준 값보다 저고리를 더 회색으로(S 27% → 16~18%), 칠을 조금 밝게, 살을 조금 더 붉게 낸다. 선은 준 값과 거의 같다.
 - 필터의 문턱(0.22·0.30)은 건드리지 않는다(4단계 셰이더의 값이다).
