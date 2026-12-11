@@ -21,7 +21,8 @@ const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_p
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
 const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"},
-	"porter_price": {"day": 80, "gate": "knot.dyers"}, "washer_bank": {"day": 85, "gate": "knot.dyers"}}  # 결정 2299 · 2576 · 2719
+	"porter_price": {"day": 80, "gate": "knot.dyers"}, "washer_bank": {"day": 85, "gate": "knot.dyers"},
+	"watch_gown": {"day": 70, "gate": "knot.veteran"}}  # 결정 2299 · 2576 · 2719 · 2748
 const ONE_OFF_FROM := 15
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).

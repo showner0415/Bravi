@@ -1,5 +1,5 @@
 extends SceneTree
-## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-Day 20|25|30|37|40|55|61|82|87 [-KnotFail(40 · 55만)]] [-NoPlay] [-Flags dunned_master,sparred_master].
+## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-Day 20|25|30|37|40|55|61|78|87 [-KnotFail(40 · 55만)]] [-NoPlay] [-Flags dunned_master,sparred_master].
 ## 따로 둔 파일 하나만 쓴다 — 받은 경로가 기본 저장이거나 플레이테스트 저장이면 쓰지 않고 FAIL이다. 설정 파일은 건드리지 않는다.
 
 const StorySave := preload("res://tests/story_save.gd")
@@ -76,7 +76,7 @@ func _initialize() -> void:
 	quit(0)
 
 
-## --day=N: 늘 해냄 손의 N일차 아침(61 · 82 · 87은 그날의 손 — 073 2706). 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
+## --day=N: 늘 해냄 손의 N일차 아침(61 · 78 · 87은 그날의 손 — 073 2706 · 073b 2749). 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
 func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> void:
 	if mixed:
 		_fail("-Day는 장 갈래(-Bent · -Base · -Retry · -Flags)와 함께 쓰지 않는다")

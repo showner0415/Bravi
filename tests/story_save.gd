@@ -157,10 +157,10 @@ static func day_path(day: int) -> String:
 	return "user://bravi_story_d%d_save.json" % day
 
 
-## 저장 도구가 받는 날(076c의 20 · 25 · 30, 094 2251의 37 · 40 · 55, 073 2706의 61 · 82 · 87).
-const SAVE_DAYS: Array[int] = [20, 25, 30, 37, 40, 55, 61, 82, 87]
+## 저장 도구가 받는 날(076c의 20 · 25 · 30, 094 2251의 37 · 40 · 55, 073 2706 · 073b 2749의 61 · 78 · 87).
+const SAVE_DAYS: Array[int] = [20, 25, 30, 37, 40, 55, 61, 78, 87]
 ## 073 2706: 1막이 닫힌 날 + 1의 아침 — 그 날의 손(날이 손을 정한다).
-const ACT_END_HANDS := {61: "always", 82: "half", 87: "fail"}
+const ACT_END_HANDS := {61: "always", 78: "half", 87: "fail"}
 
 
 ## 매듭을 못 해낸 손(-KnotFail)의 날 저장 파일(094 2251). 해낸 손의 파일과 따로다.
