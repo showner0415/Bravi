@@ -49,6 +49,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T440", "name": "막 끝 이야기(2653 · 2657 · 2661): 표의 사본 셋 · 끝 표시 문 · 날 목록 밖 · 다시 온 길 · 사본끼리 같음(글 묶음은 글 칸만 다름)", "fn": t440_act_end_tales},
 		{"id": "T428", "name": "머리 둘(15일차부터) · 새 얼굴의 첫 판 · 결과 표시: 머리 둘 이하(뒤에 이야기 판 없음) · NEW_FACES의 문과 첫 판 앞의 상대 · 꼬리 판의 문 · 끝 판만 success_flags", "fn": t428_heads_faces_kept},
 		{"id": "T429", "name": "그날 줄의 앞 셋: 한 인물이 한 판의 의뢰인이면서 다른 판의 상대로 서지 않는다(15~98일차 날 파일 · 꼬리 일곱, 알려진 어김은 INFO)", "fn": t429_front_three},
+		{"id": "T451", "name": "맹세(1563 · 2011): `story.oath_bent` 의뢰는 궂은일 꼴 · 연계마다 하나까지 · 열쇠에는 없음", "fn": t451_oath_bent},
 	]
 
 
@@ -1517,4 +1518,70 @@ func t429_front_three() -> String:
 	_expect(errs, not _person_clashes(moved, 0).is_empty(), "[어김] 전체 목록의 겹침을 못 센다")
 	var alone: Array = [_t429_commission("멋쟁이 로렌초", "03")]
 	_expect(errs, _person_clashes(alone, 3).is_empty(), "[허용] 같은 판 안의 둘을 겹침으로 센다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T451
+
+const OATH_FLAG := "story.oath_bent"
+
+
+func _t451_tres(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	for file in DirAccess.get_files_at(dir_path):
+		if file.ends_with(".tres"):
+			out.append(dir_path.path_join(file))
+	for sub in DirAccess.get_directories_at(dir_path):
+		out.append_array(_t451_tres(dir_path.path_join(sub)))
+	out.sort()
+	return out
+
+
+func _t451_is_oath(c: Commission) -> bool:
+	return c != null and c.success_flags.has(OATH_FLAG)
+
+
+func t451_oath_bent() -> String:
+	var errs: Array[String] = []
+	var script_counts := {}
+	var oath_paths: Array[String] = []
+	for path in _t451_tres(COMMISSION_DIR):
+		var c := load(path) as Commission
+		if c == null:
+			continue
+		for condition in c.conditions:
+			var script_name := (condition.get_script() as Script).resource_path.get_file()
+			script_counts[script_name] = int(script_counts.get(script_name, 0)) + 1
+		if _t451_is_oath(c):
+			oath_paths.append(path.trim_prefix(COMMISSION_DIR + "/").trim_suffix(".tres"))
+			_expect(errs, int(c.reputation_effect.get("success", 0)) < 0, "[①] %s: oath_bent인데 success 평판이 음수가 아니다" % path)
+	var per_chain := {}
+	var by_id := {}
+	for path in _t451_tres("res://data/tales"):
+		var tale := load(path) as TaleData
+		if tale == null:
+			continue
+		by_id[String(tale.id)] = tale
+		if tale.chain != &"" and _t451_is_oath(tale.commission):
+			per_chain[String(tale.chain)] = int(per_chain.get(String(tale.chain), 0)) + 1
+	for chain_id: String in per_chain:
+		_expect(errs, int(per_chain[chain_id]) <= 1, "[②] 연계 %s에 oath_bent 판이 %d개다" % [chain_id, int(per_chain[chain_id])])
+	var chapter_count := 0
+	for path in _t451_tres("res://data/story"):
+		if not path.get_file().begins_with("chapter_"):
+			continue
+		var chapter := load(path) as StoryChapter
+		if chapter == null or chapter.key_tale == &"":
+			continue
+		chapter_count += 1
+		var key_tale: TaleData = by_id.get(String(chapter.key_tale))
+		_expect(errs, key_tale != null, "[③] %s의 열쇠 이야기 %s를 못 찾았다" % [path, String(chapter.key_tale)])
+		if key_tale != null:
+			_expect(errs, not _t451_is_oath(key_tale.commission), "[③] 열쇠 의뢰 %s에 oath_bent가 있다" % String(chapter.key_tale))
+	_expect(errs, chapter_count > 0, "[③] 장 열쇠를 하나도 못 읽었다")
+	var script_names: Array = script_counts.keys()
+	script_names.sort()
+	for script_name: String in script_names:
+		print("  INFO T451 조건 %s %d" % [script_name, int(script_counts[script_name])])
+	print("  INFO T451 oath_bent %s" % str(oath_paths))
 	return "OK" if errs.is_empty() else " / ".join(errs)

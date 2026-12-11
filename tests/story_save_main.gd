@@ -1,5 +1,5 @@
 extends SceneTree
-## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-Day 20|25|30|37|40|55 [-KnotFail(40 · 55만)]] [-NoPlay] [-Flags dunned_master,sparred_master].
+## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-Day 20|25|30|37|40|55|61|82|87 [-KnotFail(40 · 55만)]] [-NoPlay] [-Flags dunned_master,sparred_master].
 ## 따로 둔 파일 하나만 쓴다 — 받은 경로가 기본 저장이거나 플레이테스트 저장이면 쓰지 않고 FAIL이다. 설정 파일은 건드리지 않는다.
 
 const StorySave := preload("res://tests/story_save.gd")
@@ -76,7 +76,7 @@ func _initialize() -> void:
 	quit(0)
 
 
-## --day=N: 늘 해냄 손의 N일차 아침. 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
+## --day=N: 늘 해냄 손의 N일차 아침(61 · 82 · 87은 그날의 손 — 073 2706). 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
 func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> void:
 	if mixed:
 		_fail("-Day는 장 갈래(-Bent · -Base · -Retry · -Flags)와 함께 쓰지 않는다")
@@ -99,9 +99,12 @@ func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> vo
 		_fail(refusal)
 		return
 	var built := load(Session.SCHEDULE_PATH) as DaySchedule
-	Walk.install_hand("always", &"runner", built)
+	# 073 2706: 1막이 닫힌 날의 아침은 사는 손(lasting)이 그날 손으로 걸어 돈 · 산 물건까지 받는다.
+	var act_end := StorySave.ACT_END_HANDS.has(day_n)
+	var hand: String = StorySave.ACT_END_HANDS[day_n] if act_end else "always"
+	Walk.install_hand(hand, &"runner", built)
 	var errs: Array[String] = []
-	var rows := Walk.walk("always", day_n - 1, errs, built)
+	var rows := Walk.walk(hand, day_n - 1, errs, built, "lasting" if act_end else "")
 	if not errs.is_empty():
 		_fail("걷기 오류: %s" % errs[0])
 		return
@@ -112,7 +115,15 @@ func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> vo
 	var morning_flags: Array = (last["flags"] as Array).duplicate()
 	if knot_fail:
 		morning_flags.erase("sister_sword_kept")
-	var morning: Dictionary = Walk._morning(day_n, morning_flags, int(last["money"]), int(last["reputation"]))
+	var owned_now: Array = last["owned_ids"] if act_end else []
+	if act_end:
+		var ending := Walk._end_day_of(Walk.chapter_summary(rows, built.chapters))
+		print("STORY SAVE ACTEND hand=%s ending=%d" % [hand, ending])
+		if ending + 1 != day_n:
+			_fail("1막이 닫힌 날 %d + 1이 저장 날 %d와 다르다 — SAVE_DAYS · ACT_END_HANDS를 고친다" % [ending, day_n])
+			return
+		# 음수 돈도 그대로 쓴다 — 게임의 정산에 돈의 바닥이 없다(day_state의 money -= expenses), 못 해냄 손의 빚이 그 저장의 실제 모습(073 2706)
+	var morning: Dictionary = Walk._morning(day_n, morning_flags, int(last["money"]), int(last["reputation"]), owned_now)
 	if not SaveStore.write(path, morning):
 		_fail("저장을 쓰지 못했다: %s" % path)
 		return

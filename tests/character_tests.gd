@@ -11,8 +11,27 @@ const COMMISSION_DIR := "res://data/commissions"
 const DAY_DIR := "res://data/days"
 const OPPONENT_DIR := "res://data/opponents"
 
-## 073이 true로 바꾸면 문턱 모자람이 실패가 된다(결정 2194). 그 전에는 INFO 줄만 찍는다.
-const STRICT := false
+## 문턱을 켠다(073 결정 2704): 표(KNOWN_SHORT) 밖의 모자람만 실패이고, 1막 사람(STRICT_IDS)만 본다.
+const STRICT := true
+## 073 때 이미 있는 모자람(id → 판 · 단계 모자람과 채울 계획). 채워지면 INFO 표가 낡음.
+const KNOWN_SHORT := {
+	"boar": {"games": 2, "stages": 0, "to": "073b"},
+	"raffaele": {"games": 2, "stages": 0, "to": "073b"},
+	"ottavia": {"games": 2, "stages": 0, "to": "073b"},
+	"tomaso": {"games": 1, "stages": 0, "to": "097"},
+	"clara": {"games": 0, "stages": 1, "to": "097"},
+	"emilio": {"games": 0, "stages": 1, "to": "097"},
+	"gasparo": {"games": 0, "stages": 1, "to": "097"},
+	"ines": {"games": 0, "stages": 1, "to": "097"},
+	"orsola": {"games": 0, "stages": 1, "to": "097"},
+	"vittorio": {"games": 0, "stages": 1, "to": "097"},
+}
+## 073 때의 1막 사람. 2 · 3막 사람은 그 막의 점검이 여기에 더한다.
+const STRICT_IDS: Array[String] = [
+	"adele", "agostino", "anselmo", "bartolo", "bastiano", "beatrice", "benedetto", "boar", "bruno", "cecilia", "clara", "cornelia",
+	"emilio", "ferruccio", "gasparo", "giovanna", "guglielmo", "ines", "leandro", "lorenzo", "lucia", "marzia", "matteo", "nella",
+	"nino", "orsola", "ottavia", "pippo", "raffaele", "rosanna", "sandro", "serafina", "silvio", "taddeo", "tomaso", "ugo", "vittorio",
+]
 ## 갈래 → 문턱: games = 판 수, stages = 단계 수(되풀이 의뢰인만). 예정은 셈 밖. guest의 1은 임시(지금 0명).
 const THRESHOLDS := {
 	"recurring_opponent": {"games": 4},
@@ -37,7 +56,7 @@ func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T422", "name": "인물 이름(2193): 의뢰인 끝 낱말과 상대 이름이 표에 있고 · 예정은 데이터에 안 서고 · 직함은 한 파일에만", "fn": t422_names},
 		{"id": "T423", "name": "인물 노트의 꼴(2192): 머리 = id · 칸 일곱(상대 여덟) · S0~S4 · 보임 표시 · 나오는 판의 경로", "fn": t423_notes},
-		{"id": "T424", "name": "판의 셈(2194, INFO): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
+		{"id": "T424", "name": "판의 셈(2194, 문턱 073 2704): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
 		{"id": "T425", "name": "플래그 고아 0(2192): 궤적의 백틱 플래그가 데이터에 있고 story.open · story.done은 안 쓴다", "fn": t425_flags},
 		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535) · late_base(2561), 어김 열둘", "fn": t426_recurring},
 		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
@@ -513,8 +532,9 @@ func stage_count(lines: Array, exists: Callable) -> int:
 
 
 ## INFO 줄과 모자람 합. stages = id → 단계 수, note_paths = id → 노트 `나오는 판`의 경로들.
-func game_report(counts: Dictionary, stages: Dictionary, kinds: Dictionary, note_paths: Dictionary) -> Dictionary:
+func game_report(counts: Dictionary, stages: Dictionary, kinds: Dictionary, note_paths: Dictionary, known_short: Dictionary = KNOWN_SHORT, strict_ids: Array[String] = STRICT_IDS) -> Dictionary:
 	var info: Array[String] = []
+	var problems: Array[String] = []
 	var short := 0
 	var ids: Array = kinds.keys()
 	ids.sort()
@@ -528,20 +548,35 @@ func game_report(counts: Dictionary, stages: Dictionary, kinds: Dictionary, note
 		var need: int = rule["games"]
 		var lack := maxi(0, need - games)
 		short += lack
+		var stage_lack := 0
 		var line := "INFO T424 %s %s 판 %d/%d 모자람 %d" % [person_id, kind, games, need, lack]
 		if rule.has("stages"):
 			var made := int(stages.get(person_id, 0))
 			var stage_need: int = rule["stages"]
 			line += " 단계 %d/%d" % [made, stage_need]
-			short += maxi(0, stage_need - made)
+			stage_lack = maxi(0, stage_need - made)
+			short += stage_lack
 		info.append(line)
+		if lack + stage_lack > 0 and not strict_ids.has(person_id):
+			info.append("INFO T424 막 점검 전 %s" % person_id)
+		elif strict_ids.has(person_id):
+			var allowed_games := 0
+			var allowed_stages := 0
+			if known_short.has(person_id):
+				var row: Dictionary = known_short[person_id]
+				allowed_games = int(row.get("games", 0))
+				allowed_stages = int(row.get("stages", 0))
+			if lack > allowed_games or stage_lack > allowed_stages:
+				problems.append("%s 표 밖 모자람 판 %d(표 %d) 단계 %d(표 %d)" % [person_id, lack, allowed_games, stage_lack, allowed_stages])
+			elif lack < allowed_games or stage_lack < allowed_stages:
+				info.append("INFO T424 표가 낡음 %s" % person_id)
 		var listed: Array = note_paths.get(person_id, [])
 		for path: String in found["paths"]:
 			if not listed.has(path.trim_prefix("res://")):
 				info.append("INFO T424 %s 노트에 없는 판 %s" % [person_id, path])
 		if games < MIN_GAMES:
 			info.append("INFO T424 %s 판 셋 미만 %d" % [person_id, games])
-	return {"info": info, "short": short}
+	return {"info": info, "short": short, "problems": problems}
 
 
 ## 보임 표시 〔노트만 → <계획>〕의 수를 계획별로.
@@ -597,7 +632,10 @@ func t424_counts() -> String:
 		for assign_line in assignment_lines(parsed):
 			print(assign_line)
 		if STRICT:
-			_expect(errs, int(report["short"]) == 0, "[①] 문턱 모자람 합 %d(STRICT)" % int(report["short"]))
+			var report_problems: Array[String] = report["problems"]
+			_expect(errs, report_problems.is_empty(), "[①] 표 밖 문턱 모자람(STRICT): %s" % str(report_problems))
+		for strict_id: String in STRICT_IDS:
+			_expect(errs, Tables.CHARACTERS.values().has(strict_id), "[①] STRICT_IDS의 %s가 CHARACTERS에 없다" % strict_id)
 
 	# 표본: 한 파일은 하나 · 짝의 상대도 셈 · tales 밖은 셈 밖 · 낱말 머리 · 단계 수 · 문턱 줄.
 	var names := {"가스파로": "gasparo", "우고": "ugo"}
@@ -623,13 +661,28 @@ func t424_counts() -> String:
 	var exists := func(p: String) -> bool: return p == "res://data/ok.tres"
 	_expect(errs, stage_count(stage_text, exists) == 2, "[표본] 단계 수가 2가 아니다(경로가 있고 파일이 있는 줄만)")
 	var kinds := {"gasparo": "recurring_client", "ugo": "planned"}
-	var report_sample := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]})
+	var strict_sample: Array[String] = ["gasparo"]
+	var report_sample := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {"gasparo": {"games": 2, "stages": 2}}, strict_sample)
 	var info: Array[String] = report_sample["info"]
 	_expect(errs, _has(info, "INFO T424 gasparo recurring_client 판 2/4 모자람 2 단계 1/3"), "[표본] 문턱 줄이 틀렸다: %s" % str(info))
 	_expect(errs, _has(info, "INFO T424 gasparo 노트에 없는 판 b.tres"), "[표본] 노트에 없는 판이 안 잡혔다")
 	_expect(errs, _has(info, "INFO T424 gasparo 판 셋 미만 2"), "[표본] 셋 미만이 안 잡혔다")
 	_expect(errs, not _has(info, "ugo"), "[표본] 예정이 셈에 들었다")
 	_expect(errs, int(report_sample["short"]) == 4, "[표본] 모자람 합이 4가 아니다: %s" % str(report_sample["short"]))
+	var sample_problems: Array[String] = report_sample["problems"]
+	_expect(errs, sample_problems.is_empty(), "[표본] 표의 수와 같은 모자람이 problem이 됐다: %s" % str(sample_problems))
+	var no_strict: Array[String] = []
+	var outside := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {}, strict_sample)
+	var outside_problems: Array[String] = outside["problems"]
+	_expect(errs, outside_problems.size() == 1, "[표본] 표 밖 모자람이 problem 1이 아니다: %s" % str(outside_problems))
+	var fewer := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {"gasparo": {"games": 3, "stages": 3}}, strict_sample)
+	var fewer_problems: Array[String] = fewer["problems"]
+	var fewer_info: Array[String] = fewer["info"]
+	_expect(errs, fewer_problems.is_empty() and _has(fewer_info, "INFO T424 표가 낡음 gasparo"), "[표본] 덜 모자란 표가 낡음 INFO로만 잡히지 않았다")
+	var before_act := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {}, no_strict)
+	var before_problems: Array[String] = before_act["problems"]
+	var before_info: Array[String] = before_act["info"]
+	_expect(errs, before_problems.is_empty() and _has(before_info, "INFO T424 막 점검 전 gasparo"), "[표본] STRICT_IDS 밖 모자람이 막 점검 전 INFO로만 잡히지 않았다")
 	var plans := assignment_lines(parse_notes(_sample_note("aa", false)))
 	_expect(errs, plans == ["INFO T424 배정 094 칸 2", "INFO T424 배정 097 칸 1", "INFO T424 배정 3막 칸 2"], "[표본] 배정 줄이 틀렸다: %s" % str(plans))
 	return _ok(errs)
