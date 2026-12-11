@@ -617,7 +617,8 @@ func t318_data() -> String:
 			_expect(errs, upgrade.lock_note == "", "[%s] unlock_flag가 없는데 lock_note가 있음" % file_name)
 		for word in FORBIDDEN_WORDS:
 			_expect(errs, not upgrade.lock_note.contains(word), "[%s] 잠긴 글에 '%s'가 있음(결정 1271)" % [file_name, word])
-	_expect(errs, found == 5, "물건 데이터 %d개 (기대 5)" % found)
+	var listed := (load(CATALOG_PATH) as UpgradeCatalog).upgrades.size()
+	_expect(errs, found == listed, "물건 데이터 %d개 (기대 목록의 %d개)" % [found, listed])
 	for word in FORBIDDEN_WORDS:
 		_expect(errs, not Closing.LOCKED_NOTE_COMMON.contains(word) and not Closing.LOCKED_PREFIX.contains(word), "공통 잠긴 글에 '%s'가 있음" % word)
 	_expect(errs, DayState.SAVE_VERSION == 1, "SAVE_VERSION %d (기대 1)" % DayState.SAVE_VERSION)
@@ -633,6 +634,15 @@ func t318_data() -> String:
 	return _ok(errs)
 
 
+## 부상 표시로 잠긴 물건의 id를 목록 차례로.
+func _marked_ids(catalog: UpgradeCatalog) -> Array:
+	var ids: Array = []
+	for item in catalog.upgrades:
+		if item.unlock_flag == EVENT_FLAG:
+			ids.append(item.id)
+	return ids
+
+
 # ================================================================ T319
 
 func t319_real() -> String:
@@ -642,6 +652,7 @@ func t319_real() -> String:
 	for item in catalog.upgrades:
 		if item.property == WARD_PROPERTY:
 			ward = item
+			break
 	if ward == null:
 		return "막는 물건이 목록에 없음"
 
@@ -651,7 +662,7 @@ func t319_real() -> String:
 	var calm := _spawn(calm_day)
 	_on_page(errs, calm, false, "① 열릴 때")
 	var buttons := _buy_buttons(calm)
-	_expect(errs, buttons.size() == 5, "① 줄 %d개 (기대 5)" % buttons.size())
+	_expect(errs, buttons.size() == catalog.upgrades.size(), "① 줄 %d개 (기대 목록 전부 %d)" % [buttons.size(), catalog.upgrades.size()])
 	var ward_button := _node(calm, "Buy_%s" % ward.id) as Button
 	_expect(errs, ward_button != null and ward_button.disabled and ward_button.text == "%s — 값 %d" % [ward.display_name, ward.price], "① 잠긴 붕대와 부목의 글 '%s'" % (ward_button.text if ward_button != null else "없음"))
 	_expect(errs, _text(calm, "Desc_%s" % ward.id) == Closing.LOCKED_PREFIX + ward.lock_note and ward.lock_note != "", "① 잠긴 글이 .tres의 값이 아님 '%s'" % _text(calm, "Desc_%s" % ward.id))
@@ -670,7 +681,7 @@ func t319_real() -> String:
 	_inj.call("_take", day, _inj.call("_lost"))
 	_inj.call("_to_closing", day, _inj.call("_calm"))
 	var screen := _spawn(day)
-	_expect(errs, day.unlocked_today() == [ward.id], "② 준비: 오늘 열린 %s (기대 새 물건)" % str(day.unlocked_today()))
+	_expect(errs, day.unlocked_today() == _marked_ids(catalog), "② 준비: 오늘 열린 %s (기대 표시로 잠긴 것)" % str(day.unlocked_today()))
 	_expect(errs, _text(screen, "ToShop") == Closing.TO_SHOP_NEW_TEXT and _shown(screen, "ToShop") and not _shown(screen, "Proceed"), "② 앞 버튼이 '새 물건을 본다'가 아님 '%s'" % _text(screen, "ToShop"))
 	_press(screen, "ToShop")
 	ward_button = _node(screen, "Buy_%s" % ward.id) as Button
@@ -711,7 +722,14 @@ func t319_real() -> String:
 	_expect(errs, _button_texts(screen) == next_texts, "④ 되돌린 가게(표시 있음)의 글이 ③과 다름")
 	screen.free()
 
-	# ⑤ 다섯을 다 가진 날: 장부 쪽에 Proceed와 "가게를 둘러본다", 가게 쪽은 전부 "샀다"
+	# ⑤ 다 가진 날: 하루치(꽃)는 폐점에 들어설 때 빠져 다시 살 수 있다(2667). 장부 쪽 앞 버튼은 하루치를 세지 않아(2669) Proceed와 "가게를 둘러본다"
+	var daily_item: UpgradeData = null
+	for item in catalog.upgrades:
+		if item.daily:
+			daily_item = item
+			break
+	if daily_item == null:
+		return "하루치 물건이 목록에 없음"
 	var ids: Array = []
 	for item in catalog.upgrades:
 		ids.append(String(item.id))
@@ -721,9 +739,17 @@ func t319_real() -> String:
 	screen = _spawn(full_day)
 	_expect(errs, _shown(screen, "Proceed") and _text(screen, "ToShop") == Closing.TO_SHOP_LOOK_TEXT and _shown(screen, "ToShop"), "⑤ 다 가진 날의 장부 쪽이 Proceed + '가게를 둘러본다'가 아님")
 	_press(screen, "ToShop")
+	var daily_name := "Buy_%s" % daily_item.id
 	for button in _buy_buttons(screen):
+		if button.name == daily_name:
+			continue
 		_expect(errs, button.text.ends_with("샀다") and button.disabled, "⑤ [%s] 다 가진 날의 버튼 글 '%s'" % [button.name, button.text])
-	_expect(errs, _text(screen, "ShopHint") == Closing.SHOP_HINT_DONE, "⑤ 다 가진 날의 안내 '%s'" % _text(screen, "ShopHint"))
+	var daily_button := _node(screen, daily_name) as Button
+	_expect(errs, daily_button != null and not daily_button.disabled and daily_button.text == "%s — 값 %d" % [daily_item.display_name, daily_item.price],
+		"⑤ 하루치의 버튼 '%s' (기대 값을 단 눌리는 줄)" % (daily_button.text if daily_button != null else "없음"))
+	_expect(errs, _text(screen, "ShopHint") == Closing.SHOP_HINT, "⑤ 하루치만 남은 날의 안내 '%s'" % _text(screen, "ShopHint"))
+	_expect(errs, _press(screen, daily_name) and _text(screen, daily_name).ends_with("샀다"), "⑤ 하루치를 사지 못함 '%s'" % _text(screen, daily_name))
+	_expect(errs, _text(screen, "ShopHint") == Closing.SHOP_HINT_DONE, "⑤ 하루치까지 산 날의 안내 '%s'" % _text(screen, "ShopHint"))
 	screen.free()
 	return _ok(errs)
 

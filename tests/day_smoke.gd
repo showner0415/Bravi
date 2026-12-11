@@ -859,11 +859,13 @@ class Driver extends Node:
 				# 열리면 장부 쪽만 보이고, 앞 버튼은 따로 센 값에서 정한 꼴이다(계획 R03d 결정 1263).
 				var cheapest := 0
 				for upgrade in _shop:
+					if upgrade.daily:
+						continue # 앞 버튼은 하루치를 세지 않는다(2669)
 					cheapest = upgrade.price if cheapest == 0 else mini(cheapest, upgrade.price)
 				if int(scene.get("page")) != Closing.Page.RESULT or not _page_visible(scene, "ResultPage") or _page_visible(scene, "ShopPage"):
 					_fail("폐점이 열렸는데 장부 쪽만 보이지 않음")
 					return
-				var front_shop := _fresh > 0 or (not _shop.is_empty() and day.money >= cheapest)
+				var front_shop := _fresh > 0 or (cheapest > 0 and day.money >= cheapest)
 				var want_front := Closing.TO_SHOP_NEW_TEXT if _fresh > 0 else Closing.TO_SHOP_BUY_TEXT
 				if front_shop:
 					var to_shop := _visible_button(scene, "ToShop")

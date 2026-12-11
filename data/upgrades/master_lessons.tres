@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"master_lessons"
+display_name = "사범의 지도"
+description = "사범이 손님에게 네 이름을 대 준다 — 기본 보수 +5%"
+branch = 1
+price = 600
+target = 0
+property = &"base_bonus_percent"
+amount = 5.0

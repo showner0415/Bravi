@@ -1253,7 +1253,7 @@ func _closing_shop_ward() -> String:
 	day.proceed()
 	_screen(Session.CLOSING_PATH, day)
 	_node.call("show_page", Closing.Page.SHOP)
-	return "폐점 가게 쪽: 새 1일차(소지금 100)에서 첫 피를 다쳐 지고 깃털 만점 — 소지금 %d, 가게에 다섯째 물건과 '새로 들어왔다'" % day.money
+	return "폐점 가게 쪽: 새 1일차(소지금 100)에서 첫 피를 다쳐 지고 깃털 만점 — 소지금 %d, 가게에 새 물건과 '새로 들어왔다'" % day.money
 
 
 ## 물건을 가진 실제 2일차의 아침. 첫 두 손님이 줄이지 않는 의뢰가 아닌 주사위를 고른다.
@@ -1339,20 +1339,20 @@ func _closing_shop_locked() -> String:
 	var day := _real_closing(false)
 	_screen(Session.CLOSING_PATH, day)
 	_node.call("show_page", Closing.Page.SHOP)
-	return "폐점 가게 쪽: 다치지 않은 실제 1일차(소지금 %d) — 물건 넷과 잠긴 붕대와 부목" % day.money
+	return "폐점 가게 쪽: 다치지 않은 실제 1일차(소지금 %d) — 잠긴 물건이 줄로 서 있다(붕대와 부목 · 낙법 수련)" % day.money
 
 
 func _closing_result_done() -> String:
 	var day := _real_closing(false, _all_upgrade_ids(), 3)
 	_screen(Session.CLOSING_PATH, day)
-	return "폐점 장부 쪽: 다섯을 다 가진 3일차 — '다음 날을 연다'와 곁의 '가게를 둘러본다'"
+	return "폐점 장부 쪽: 오래 가는 물건을 다 가진 3일차 — '다음 날을 연다'와 곁의 '가게를 둘러본다'"
 
 
 func _closing_shop_done() -> String:
 	var day := _real_closing(false, _all_upgrade_ids(), 3)
 	_screen(Session.CLOSING_PATH, day)
 	_node.call("show_page", Closing.Page.SHOP)
-	return "폐점 가게 쪽: 다섯을 다 가진 3일차 — 전부 '샀다'"
+	return "폐점 가게 쪽: 오래 가는 물건을 다 가진 3일차 — 하루치 말고는 '샀다'"
 
 
 ## 일곱째부터는 판 밖이라 여섯째까지의 여유를 눈으로 본다. 여섯째는 실제 첫 물건의 사본이고 소지금을 채워 살 수 있게 한다.
@@ -1377,7 +1377,7 @@ func _closing_shop_six() -> String:
 	day.money = 999
 	_screen(Session.CLOSING_PATH, day)
 	_node.call("show_page", Closing.Page.SHOP)
-	return "폐점 가게 쪽: 목록 여섯(실제 다섯 + 여섯째 사본) — 판의 바닥"
+	return "폐점 가게 쪽: 실제 목록 + 여섯째 사본 — 장비 탭의 판 바닥"
 
 
 ## 계획 089 C2(결정 2668): 갈래 탭의 장 셋. 실제 목록 · 소지금 2000의 3일차이고 탭을 눌러 그 갈래의 줄을 찍는다.
@@ -1402,30 +1402,9 @@ func _closing_shop_tab_interior() -> String:
 	return _closing_shop_tab("interior")
 
 
-## 하루치만 살 수 있는 밤의 장부 쪽(결정 2669). C3 앞에는 실제 목록에 하루치가 없어 사본 목록(하루치 하나 + 못 사는 오래 가는 물건)이다.
+## 하루치만 살 수 있는 밤의 장부 쪽(결정 2669). 실제 목록에서 오래 가는 물건을 다 가진 3일차 — 꽃은 폐점에 들어서며 빠져 있다.
 func _closing_result_daily_only() -> String:
-	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
-	var daily := catalog.upgrades[0].duplicate(true) as UpgradeData
-	daily.id = &"daily_demo"
-	daily.display_name = "하루치 물건"
-	daily.price = 15
-	daily.daily = true
-	var lasting := catalog.upgrades[0].duplicate(true) as UpgradeData
-	lasting.id = &"lasting_demo"
-	lasting.display_name = "비싼 물건"
-	lasting.price = 9000
-	var typed: Array[UpgradeData] = [daily, lasting]
-	var demo := UpgradeCatalog.new()
-	demo.upgrades = typed
-	var data := DayData.new()
-	var list_of: Array[Commission] = [_scored(FEATHER_PATH, 45, 25, 100), load("res://data/commissions/first_blood.tres")]
-	data.commissions = list_of
-	var day := DayState.new(load(Session.ECONOMY_PATH), data, demo, null, load(Session.REPUTATION_PATH))
-	for i in 2:
-		day.accept()
-		day.finish_duel(_d._record(DT.EndReason.CONDITION))
-		day.proceed()
-	day.money = 100
+	var day := _real_closing(false, _all_upgrade_ids(), 3)
 	_screen(Session.CLOSING_PATH, day)
 	return "폐점 장부 쪽: 하루치만 살 수 있는 밤 — 앞 버튼 '다음 날을 연다', 곁 버튼 '가게를 둘러본다'"
 

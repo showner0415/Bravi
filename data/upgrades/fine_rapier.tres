@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"fine_rapier"
+display_name = "명장의 칼"
+description = "손님이 칼을 보고 팁을 20% 더 얹는다"
+branch = 0
+price = 8500
+target = 0
+property = &"tip_bonus_percent"
+amount = 20.0

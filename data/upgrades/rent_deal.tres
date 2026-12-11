@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"rent_deal"
+display_name = "긴 임대 계약"
+description = "임대료가 날마다 10 줄어든다"
+branch = 2
+price = 1500
+target = 0
+property = &"rent"
+amount = -10.0

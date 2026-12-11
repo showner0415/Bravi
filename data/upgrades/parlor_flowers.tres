@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"parlor_flowers"
+display_name = "응접실 꽃"
+description = "내일 하루 팁이 40% 늘어난다 — 날마다 새로 산다"
+branch = 2
+price = 15
+target = 0
+property = &"tip_bonus_percent"
+amount = 40.0
+daily = true

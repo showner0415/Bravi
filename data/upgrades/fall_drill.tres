@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"fall_drill"
+display_name = "낙법 수련"
+description = "다쳐도 하루에 한 번 더 그날 결투가 줄지 않는다"
+branch = 1
+price = 400
+target = 0
+property = &"injury_duel_wards"
+amount = 1.0
+unlock_flag = "event.injury_duel_lost"
+lock_note = "몸으로 배울 때가 오면 사범이 부른다"

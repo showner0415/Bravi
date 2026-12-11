@@ -4,6 +4,11 @@ extends RefCounted
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 
+const Closing := preload("res://scripts/economy/closing.gd")
+const CATALOG_PATH := "res://data/upgrade_catalog.tres"
+const ECONOMY_PATH := "res://data/economy_rules.tres"
+const UPGRADE_DIR := "res://data/upgrades"
+
 const D_ID := &"d"
 const L_ID := &"l"
 
@@ -14,6 +19,7 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T443", "name": "하루치 물건: 폐점에 들어설 때 빠짐, 저장, 앞 버튼 셈", "fn": t443_daily},
+		{"id": "T444", "name": "실제 목록: 움직이면 안 되는 속성 0 · 판정 물건은 조끼 · 교본뿐 · 하루치는 임대료 이하 · 탭의 줄 상한 · 파일과 목록", "fn": t444_catalog},
 	]
 
 
@@ -115,6 +121,47 @@ func _tip_sum(day: DayState) -> int:
 
 func _owned_text(day: DayState) -> Array:
 	return day.saved_state().get("owned", [])
+
+
+## T444: 실제 목록이 물건이 움직이면 안 되는 속성을 안 움직이고, 판정에 닿는 물건은 조끼 · 교본뿐이며, 탭이 넘치지 않는다(결정 2670 · 2671).
+func t444_catalog() -> String:
+	var errs: Array[String] = []
+	var catalog := load(CATALOG_PATH) as UpgradeCatalog
+	if catalog == null:
+		return "목록을 읽지 못함"
+	var economy_blocked: Array[String] = ["duels_per_day", "tip_floor", "full_pay_score", "haggle_full_pay_score", "haggle_bonus_percent",
+		"tale_returns_per_day", "tale_decline_wait_days", "starting_money", "injury_duel_cost_by_day"]
+	var duel_blocked: Array[String] = ["time_limit", "stage_day", "opening_day_scale", "opening_chance_floor", "opening_grace", "closed_counter_grace"]
+	var duel_ids: Array[String] = []
+	var rows_by_branch := {}
+	var rent := (load(ECONOMY_PATH) as EconomyRules).rent
+	for item in catalog.upgrades:
+		var label := String(item.id)
+		var prop := String(item.property)
+		if item.target == UpgradeData.Target.ECONOMY:
+			_expect(errs, not economy_blocked.has(prop), "① [%s] 물건이 움직이면 안 되는 경제 속성 %s" % [label, prop])
+		else:
+			duel_ids.append(label)
+			_expect(errs, not duel_blocked.has(prop), "① [%s] 물건이 움직이면 안 되는 판정 속성 %s" % [label, prop])
+		_expect(errs, prop != "opening_chance_bonus" or label == "fencing_manual", "① [%s] 빈틈의 확률을 올리는 물건은 교본 하나(415)" % label)
+		if item.daily:
+			_expect(errs, item.target == UpgradeData.Target.ECONOMY and item.price <= rent, "② [%s] 하루치가 경제 대상이 아니거나 값 %d가 임대료 %d보다 큼" % [label, item.price, rent])
+		_expect(errs, [UpgradeData.Branch.GEAR, UpgradeData.Branch.TRAINING, UpgradeData.Branch.INTERIOR].has(item.branch), "③ [%s] 갈래 %d가 장비 · 훈련 · 가게가 아님(견습은 090)" % [label, item.branch])
+		rows_by_branch[item.branch] = int(rows_by_branch.get(item.branch, 0)) + 1
+	duel_ids.sort()
+	_expect(errs, duel_ids == ["fencing_manual", "padded_vest"], "① 판정에 닿는 물건 %s (기대 조끼 · 교본 둘뿐 — 2670)" % str(duel_ids))
+	for branch in rows_by_branch:
+		_expect(errs, int(rows_by_branch[branch]) <= Closing.SHOP_TAB_ROWS - 1, "③ 갈래 %d의 줄 %d개 (최대 %d)" % [branch, int(rows_by_branch[branch]), Closing.SHOP_TAB_ROWS - 1])
+	# ④ 파일과 목록이 하나씩 맞는다
+	var files := 0
+	for file_name in DirAccess.get_files_at(UPGRADE_DIR):
+		if not file_name.ends_with(".tres"):
+			continue
+		files += 1
+		var loaded := load("%s/%s" % [UPGRADE_DIR, file_name]) as UpgradeData
+		_expect(errs, loaded != null and catalog.upgrades.has(loaded), "④ %s 가 목록에 없음" % file_name)
+	_expect(errs, files == catalog.upgrades.size(), "④ 파일 %d개 · 목록 %d개" % [files, catalog.upgrades.size()])
+	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
 func t443_daily() -> String:

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradeCatalog" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="UpgradeCatalog" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/upgrade_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="2_upgrade"]
@@ -7,7 +7,13 @@
 [ext_resource type="Resource" path="res://data/upgrades/padded_vest.tres" id="5_vest"]
 [ext_resource type="Resource" path="res://data/upgrades/fencing_manual.tres" id="6_manual"]
 [ext_resource type="Resource" path="res://data/upgrades/injury_ward.tres" id="7_ward"]
+[ext_resource type="Resource" path="res://data/upgrades/master_lessons.tres" id="8_lessons"]
+[ext_resource type="Resource" path="res://data/upgrades/fall_drill.tres" id="9_drill"]
+[ext_resource type="Resource" path="res://data/upgrades/rent_deal.tres" id="10_rent"]
+[ext_resource type="Resource" path="res://data/upgrades/signboard.tres" id="11_sign"]
+[ext_resource type="Resource" path="res://data/upgrades/fine_rapier.tres" id="12_rapier"]
+[ext_resource type="Resource" path="res://data/upgrades/parlor_flowers.tres" id="13_flowers"]
 
 [resource]
 script = ExtResource("1_catalog")
-upgrades = Array[ExtResource("2_upgrade")]([ExtResource("3_medicine"), ExtResource("7_ward"), ExtResource("4_chair"), ExtResource("5_vest"), ExtResource("6_manual")])
+upgrades = Array[ExtResource("2_upgrade")]([ExtResource("3_medicine"), ExtResource("7_ward"), ExtResource("5_vest"), ExtResource("12_rapier"), ExtResource("9_drill"), ExtResource("8_lessons"), ExtResource("4_chair"), ExtResource("13_flowers"), ExtResource("10_rent"), ExtResource("11_sign"), ExtResource("6_manual")])

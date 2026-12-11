@@ -213,13 +213,13 @@ foreach ($s02 in $s02Shots) {
 # Plan R03c task 5 / R03d task 4: "shop,<shot>,<bottom y>,<buy buttons>,<disabled buy buttons>" for each shop-page shot (exactly one line per shot). Not judged with -Resolution.
 # ward: bottom <= 584, 5 buttons. locked: bottom <= 584, 5 buttons, at least 1 disabled. six: bottom <= 584, 6 buttons. done: bottom <= 584, 5 buttons, all disabled.
 $shopRules = @(
-	@{ name = 'closing-shop-ward'; buttons = 5; minOff = 0 },
-	@{ name = 'closing-shop-locked'; buttons = 5; minOff = 1 },
-	@{ name = 'closing-shop-six'; buttons = 6; minOff = 0 },
-	@{ name = 'closing-shop-done'; buttons = 5; minOff = 5 },
-	@{ name = 'closing-shop-tab-gear'; buttons = 5; minOff = 0 },
-	@{ name = 'closing-shop-tab-training'; buttons = 5; minOff = 0 },
-	@{ name = 'closing-shop-tab-interior'; buttons = 5; minOff = 0 }
+	@{ name = 'closing-shop-ward'; buttons = 11; minOff = 0 },
+	@{ name = 'closing-shop-locked'; buttons = 11; minOff = 1 },
+	@{ name = 'closing-shop-six'; buttons = 12; minOff = 0 },
+	@{ name = 'closing-shop-done'; buttons = 11; minOff = 10 },  # 하루치 꽃은 폐점에 들어설 때 빠져 다시 살 수 있다(결정 2667)
+	@{ name = 'closing-shop-tab-gear'; buttons = 11; minOff = 0 },
+	@{ name = 'closing-shop-tab-training'; buttons = 11; minOff = 0 },
+	@{ name = 'closing-shop-tab-interior'; buttons = 11; minOff = 0 }
 )
 $shopRules = @($shopRules | Where-Object { Want $_.name })
 if (-not $Resolution) {
