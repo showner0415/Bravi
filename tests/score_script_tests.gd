@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 104
+const ROW_COUNT := 105
 const KIND_COUNT := 10
 
 
@@ -177,9 +177,9 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
 	# 096b의 사본(결정 2553): 조건 칸이 S0과 같아 THROW_PATH · bet_hand 두 줄과 같은 사건을 경로만 바꿔 쓴다. failed 사본은 같은 단위라 두지 않는다.
 	rows.append(_row(VARIANTS + "throw_bet_s1_kept.tres", "해냄",
-		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
+		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 100, 100, false, 33.0))
 	rows.append(_row(VARIANTS + "throw_bet_s1_kept.tres", "실수",
-		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 70, 70, false, 18.0))
 	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "실수",
@@ -202,9 +202,11 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "실수", first_bad, win, 40, 40, true))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
-		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
+		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 100, 100, false, 33.0))
 	rows.append(_row(THROW_PATH, "실수",
-		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 70, 70, false, 18.0))
+	# R09b(결정 5120 · 5121): 치지 않고 막기만 하다 막으려다 맞아 지면 닿음 한 줄(+15)만 남는다.
+	rows.append(_row(THROW_PATH, "막기만", _throw_guard_only(DT.Situation.WRONG_GUARD), DT.EndReason.PLAYER_DEFEATED, 85, 85, false, 40.0))
 	# R08a의 시험 의뢰 둘(결정 5007): 본 조건은 첫 피(몸 100), 덧조건이 한 번에 −25. 찌르기는 가운데 ATTACK이면 결과와 무관하게 센다.
 	var left := {"direction": DT.Direction.LEFT}
 	var right := {"direction": DT.Direction.RIGHT}
@@ -343,6 +345,19 @@ func _throw_events(final_t: int, final_ev: Dictionary) -> Array:
 			out.append(_attack(float(t), AR.GRAZE if t <= 9 else AR.BLOCKED, PART.TORSO))
 		t += 2
 	out.append(final_ev)
+	return out
+
+
+## 치지 않고 막기만 한 판(R09b ㉮): 1초 교전, 4~28초 3초마다 막기(7 · 16초는 받아넘김), 31 · 34 · 37초 스침, 40초 유효타. 모두 situation 인자.
+func _throw_guard_only(situation: int) -> Array:
+	var out: Array = [_dist(1.0, DT.Distance.ENGAGE)]
+	var t := 4
+	while t <= 28:
+		out.append(_strike(float(t), SR.PARRIED if t == 7 or t == 16 else SR.BLOCKED))
+		t += 3
+	for scratch_t in [31.0, 34.0, 37.0]:
+		out.append(_strike(scratch_t, SR.GRAZE, {"situation": situation}))
+	out.append(_strike(40.0, SR.HIT, {"situation": situation}))
 	return out
 
 

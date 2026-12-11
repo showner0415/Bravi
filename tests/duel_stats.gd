@@ -1045,7 +1045,7 @@ func _tally_throw(record: DuelRecord) -> void:
 				cats[0] = 1
 			elif line.begins_with(ThrowUndetectedCondition.TAKEN_LABELS[1]):
 				cats[1] = 1
-			elif line.begins_with("공격 없이"):
+			elif line.begins_with("칼을 섞지 않고"):
 				cats[2] = 1
 			elif line.begins_with("멀리에"):
 				cats[3] = 1
@@ -1128,7 +1128,7 @@ func _print_throw(name: String, kind: String, opening: String, tag: String) -> v
 		if row["defeated"]:
 			defeated += 1
 			r_sum += int(row["r"])
-	print("throw,%s,%s,opening=%s%s | 판 %d · 풀림 %d · 풀린 시각 평균 %.1f초 · 풀릴 때 막아냄 평균 %.1f(최소 %d) · 풀릴 때 막아낸 예비 동작 평균 %.1f(최소 %d) | 막아냄 %d에 닿은 판 %d · 그 시각 평균 %.1f초 · 그때까지 예비 동작 평균 %.1f · 예비 동작 하나로 채운 판 %d | %d초에 막아냄 평균 %.1f(최소 %d) · 막아낸 예비 동작 평균 %.1f | 이겨 버림 %d · 지지 못함 %d | 의심이 붙은 판: 무방비 %d · 틀린 막기 %d · 공격 없이 %d · 멀리 %d · 이른 패배 %d · 막아냄 부족 %d · 닿음 부족 %d | 멀리 의심 판당 %.1f · 막아냄 부족을 뺀 점수 평균 %.1f" % [
+	print("throw,%s,%s,opening=%s%s | 판 %d · 풀림 %d · 풀린 시각 평균 %.1f초 · 풀릴 때 막아냄 평균 %.1f(최소 %d) · 풀릴 때 막아낸 예비 동작 평균 %.1f(최소 %d) | 막아냄 %d에 닿은 판 %d · 그 시각 평균 %.1f초 · 그때까지 예비 동작 평균 %.1f · 예비 동작 하나로 채운 판 %d | %d초에 막아냄 평균 %.1f(최소 %d) · 막아낸 예비 동작 평균 %.1f | 이겨 버림 %d · 지지 못함 %d | 의심이 붙은 판: 무방비 %d · 틀린 막기 %d · 칼 안 섞음 %d · 멀리 %d · 이른 패배 %d · 막아냄 부족 %d · 닿음 부족 %d | 멀리 의심 판당 %.1f · 막아냄 부족을 뺀 점수 평균 %.1f" % [
 		name, kind, opening, tag, rows.size(), on, on_t / maxf(on, 1.0),
 		float(on_blocks) / maxf(on, 1.0), on_blocks_min if on > 0 else 0, float(on_tells) / maxf(on, 1.0), on_tells_min if on > 0 else 0,
 		cond.min_blocks, reach, reach_t / maxf(reach, 1.0), float(reach_tells) / maxf(reach, 1.0), single,
