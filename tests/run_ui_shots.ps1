@@ -19,6 +19,7 @@
 # Plan U01 C2 added four shots: counter-pages-first, -mid, -longest, settings-reading (156 shots in all; the counter-pages-* are judged by counterfit like every counter-* shot, but as the paged bubble: 830 x 200..440, text bottom <= 70 + height - 16 - U01b 6020).
 # Plan 088 added two closing shots with cameo lines: closing-ch2-cameo, closing-ch5-cameo (158 shots in all).
 # Plan 072 C2 added five shots: counter-interlude-kept, -failed, -dismissed, closing-interlude-kept, title-interlude (163 shots in all; the first two are judged by storyfit as prologue shots, with a sign-top column).
+# Plan 100 C4 added one practice-screen shot: select-zanobi (164 shots in all; not a story shot, so no storyfit/wearhit line).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -90,7 +91,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 163
+$count = 164
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
