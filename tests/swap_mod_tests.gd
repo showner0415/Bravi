@@ -20,12 +20,18 @@ const R09F_FILES := {
 	"veteran_1": {"main": "first", "mods": [["close"], ["forbid", 3]]},
 	"dance_beat": {"main": "first", "mods": [["forbid", 3]]},
 	"dyers_1": {"main": "part", "part": 3, "mods": [["close"]]},
+	"raffaele_pond": {"main": "part", "part": 3, "mods": [["timed", 0]]},
+	"draper_belt": {"main": "part", "part": 2, "mods": [["forbid", 0]]},
+	"appeal_2": {"main": "part", "part": 2, "mods": [["forbid", 1]]},
 }
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue · success_line · partial_line 가운데 하나에 그대로 든다)
 const PRESERVED := {
 	"veteran_1": ["피 한 방울이면 시비를 거두는"],
 	"dance_beat": ["막기만 하면 꾸짖듯 찌르니 막기를 뗐다 다시 올리세요."],
 	"dyers_1": ["그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어들어요."],
+	"raffaele_pond": ["이번엔 결투장만 대신 받아 주시오."],
+	"draper_belt": ["새 칼띠 감은 내가 외상으로 대 주겠소. 장부에는 적어 두지만, 다음 장날에도 마주칠 사람이니."],
+	"appeal_2": ["양봉가 쪽 대리 값은 내가 치르겠소."],
 }
 
 var _tree: SceneTree

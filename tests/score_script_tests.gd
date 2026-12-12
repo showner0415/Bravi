@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 126
+const ROW_COUNT := 130
 const KIND_COUNT := 12
 
 
@@ -184,11 +184,7 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
-	# 096c2의 놀라움 둘(결정 2576): 조건 칸이 draper_apron · spar(= masterpiece_3)와 같아 같은 사건을 경로만 바꿔 쓴다.
-	rows.append(_row(VARIANTS + "draper_belt.tres", "해냄",
-		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
-	rows.append(_row(VARIANTS + "draper_belt.tres", "실수",
-		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# 096c2의 놀라움 둘(결정 2576): draper_belt는 R09f에서 찌르기 금지(5170)라 줄을 R09f 묶음으로 옮겼다(left · right 선언 뒤), dance_hall은 spar(= masterpiece_3)와 같은 칸이라 같은 사건을 경로만 바꿔 쓴다.
 	rows.append(_row(VARIANTS + "dance_hall.tres", "해냄",
 		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "dance_hall.tres", "실수",
@@ -299,6 +295,19 @@ func _rows() -> Array[Dictionary]:
 		[_strike(3.0, SR.BLOCKED), _strike(6.0, SR.BLOCKED), _attack(8.0, AR.GRAZE, PART.TORSO), _strike(11.0, SR.BLOCKED), _attack(14.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "dance_beat.tres", "막기만",
 		[_strike(3.0, SR.BLOCKED), _strike(6.0, SR.BLOCKED), _strike(9.0, SR.BLOCKED), _habit_tell(11.0), _strike(12.0, SR.BLOCKED), _attack(16.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# C4: 염색장 웅덩이(raffaele_pond)는 칼 든 팔 + 빨리, 포목상 띠(draper_belt)는 몸통 + 찌르기 금지, 항소(appeal_2)는 몸통 + 물러섬 금지.
+	rows.append(_row(VARIANTS + "raffaele_pond.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true, 20.0))
+	rows.append(_row(VARIANTS + "raffaele_pond.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.SWORD_ARM, right)], win, 70, 70, true, 125.0))
+	rows.append(_row(VARIANTS + "draper_belt.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_belt.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "appeal_2.tres", "해냄",
+		[_dist(3.0, DT.Distance.FAR, "withdraw"), _dist(5.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "appeal_2.tres", "물러섬",
+		[_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	# R09e의 관중 앞에서 판 둘(결정 5144): 받아넘김 · 머리 스침 · 런지 박수, 같은 재주는 한 번까지, 모자라면 -25. 머리 '피함'(BLOCKED · dodged)과 막힌 런지는 박수가 아니다.
 	var lunge_far := {"lunge": true, "pressed_distance": DT.Distance.FAR}
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "박수 참",
