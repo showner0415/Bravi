@@ -1,0 +1,212 @@
+extends RefCounted
+## T862 · T865(G08 C1 몫): 움직임의 문 · 설정 갈래 · 설정 화면의 줄 · 데이터 상한. 손님의 몸짓(T863 · T864 · T865 [데이터])은 C2가 더한다.
+## 시험 설정 파일은 TEST_PATH만 쓰고 끝에 지운다. force_unlocked · data_path · 자동 로드의 motion_on은 cleanup에서 되돌린다.
+
+const SettingsScript := preload("res://scripts/settings.gd")
+const Store := preload("res://scripts/save_store.gd")
+
+const TEST_PATH := "user://bravi_test_settings_G08.json"
+
+var _tree: SceneTree
+var _made: Array[Node] = []
+var _seen: Array[String] = []
+
+
+func list(tree: SceneTree) -> Array:
+	_tree = tree
+	return [
+		{"id": "T862", "name": "움직임의 문 · 설정: 잠김 · 멈춤 · 열림, detach_for_run, 설정 화면의 줄 · 눌림 · 신호, 탭이 안 넘침", "fn": t862_gate_setting_row},
+		{"id": "T865", "name": "움직임 데이터 상한 · 설정 갈래: 처음 값 · 모르는 칸 남김 · 바꿀 때만 적힘", "fn": t865_limits_settings},
+	]
+
+
+func cleanup() -> void:
+	AmbientMotion.force_unlocked = false
+	AmbientMotion.data_path = AmbientMotion.DATA_PATH
+	for node in _made:
+		if is_instance_valid(node):
+			node.free()
+	_made.clear()
+	Store.erase(TEST_PATH)
+	if _tree != null:
+		var autoload := _tree.root.get_node_or_null(^"Settings")
+		if autoload != null and autoload.has_method("detach_for_run"):
+			autoload.call("detach_for_run")
+	_tree = null
+
+
+func _expect(errs: Array[String], cond: bool, msg: String) -> void:
+	if not cond:
+		errs.append(msg)
+
+
+func _result(errs: Array[String]) -> String:
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func _make() -> Node:
+	var settings: Node = SettingsScript.new()
+	settings.path = TEST_PATH
+	_tree.root.add_child(settings)
+	_made.append(settings)
+	return settings
+
+
+func _on_changed(section: StringName, key: StringName) -> void:
+	_seen.append("%s:%s" % [section, key])
+
+
+## 코드로 만든 컨테이너는 한 프레임 안에 자리를 잡지 않는다: 위에서부터 한 번 앉힌다.
+func _layout_now(node: Node) -> void:
+	if node is Container:
+		node.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	for child in node.get_children():
+		_layout_now(child)
+
+
+func _open_screen(s: Node) -> SettingsScreen:
+	var parent := Control.new()
+	parent.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tree.root.add_child(parent)
+	_made.append(parent)
+	var screen := SettingsScreen.open(parent, s)
+	_layout_now(screen)
+	return screen
+
+
+func _btn(screen: Node, node_name: String) -> Button:
+	return screen.find_child(node_name, true, false) as Button
+
+
+func _free_made() -> void:
+	for node in _made:
+		if is_instance_valid(node):
+			node.free()
+	_made.clear()
+
+
+func t862_gate_setting_row() -> String:
+	var errs: Array[String] = []
+	Store.erase(TEST_PATH)
+	_check_gate(errs)
+	_free_made()
+	_check_detach(errs)
+	_free_made()
+	_check_row(errs)
+	_free_made()
+	Store.erase(TEST_PATH)
+	return _result(errs)
+
+
+func _check_gate(errs: Array[String]) -> void:
+	_expect(errs, not AmbientMotion.is_open(null), "[문] 설정이 null인데 열림")
+	var s := _make()
+	_expect(errs, bool(s.window_locked) and not AmbientMotion.is_open(s), "[문] 헤드리스(잠김)에서 열림")
+	s.window_locked = false
+	s.motion_on = false
+	_expect(errs, not AmbientMotion.is_open(s), "[문] 풀림 + 멈춤에서 열림")
+	s.motion_on = true
+	_expect(errs, AmbientMotion.is_open(s), "[문] 풀림 + 켬에서 안 열림")
+	s.window_locked = true
+	AmbientMotion.force_unlocked = true
+	_expect(errs, AmbientMotion.is_open(s), "[문] 잠김 + force_unlocked + 켬에서 안 열림")
+	s.motion_on = false
+	_expect(errs, not AmbientMotion.is_open(s), "[문] 잠김 + force_unlocked + 멈춤에서 열림")
+	AmbientMotion.force_unlocked = false
+	_expect(errs, not AmbientMotion.on(), "[문] 러너의 자동 로드로 on()이 참")
+
+
+func _check_detach(errs: Array[String]) -> void:
+	var s := _make()
+	s.motion_on = false
+	s.detach_for_run()
+	_expect(errs, bool(s.motion_on), "[설정] detach_for_run 뒤 motion_on이 거짓")
+
+
+func _check_row(errs: Array[String]) -> void:
+	Store.erase(TEST_PATH)
+	var s := _make()
+	var screen := _open_screen(s)
+	_btn(screen, "TabReading").pressed.emit()
+	_layout_now(screen)
+	var on_btn := _btn(screen, "MotionOn")
+	var off_btn := _btn(screen, "MotionOff")
+	_expect(errs, on_btn != null and off_btn != null, "[화면] MotionOn · MotionOff가 읽기 탭에 없음")
+	if on_btn == null or off_btn == null:
+		return
+	_expect(errs, on_btn.button_pressed and not off_btn.button_pressed, "[화면] 처음 눌림이 값(켬)과 다름")
+	_expect(errs, _bottom_fits(screen), "[넘침] 읽기 탭의 바닥이 590 − 16을 넘음")
+	_seen.clear()
+	s.changed.connect(_on_changed)
+	off_btn.pressed.emit()
+	_expect(errs, not bool(s.motion_on), "[화면] MotionOff를 눌러도 motion_on이 거짓이 아님")
+	_expect(errs, _seen == ["motion:on"], "[화면] 신호가 motion:on 한 번이 아님: %s" % str(_seen))
+	_expect(errs, off_btn.button_pressed and not on_btn.button_pressed, "[화면] 누른 뒤 눌림이 따라오지 않음")
+	s.changed.disconnect(_on_changed)
+
+
+## 잠긴 실행에서 TabBody의 보이는 마지막 자식 바닥 + 둘째 크기 줄(54) + 알림 한 줄(36) <= 590 − 16.
+func _bottom_fits(screen: Node) -> bool:
+	var body := screen.find_child("TabBody", true, false) as Control
+	if body == null:
+		return false
+	var bottom := 0.0
+	for child in body.get_children():
+		if child is Control and (child as Control).visible:
+			bottom = maxf(bottom, (child as Control).global_position.y + (child as Control).size.y)
+	return bottom + 54.0 + 36.0 <= 590.0 - 16.0
+
+
+func t865_limits_settings() -> String:
+	var errs: Array[String] = []
+	Store.erase(TEST_PATH)
+	_check_limits(errs)
+	_check_clean(errs)
+	_free_made()
+	_check_write(errs)
+	_free_made()
+	Store.erase(TEST_PATH)
+	return _result(errs)
+
+
+func _check_limits(errs: Array[String]) -> void:
+	var d := AmbientMotion.data()
+	_expect(errs, d != null, "[상한] data/ambient_motion.tres를 못 읽음")
+	if d == null:
+		return
+	_expect(errs, d.breath_period >= 2.5 and d.breath_period <= 6.0, "[상한] breath_period %s" % d.breath_period)
+	_expect(errs, d.breath_stretch <= 0.012, "[상한] breath_stretch %s" % d.breath_stretch)
+	_expect(errs, d.breath_head_px <= 3.0, "[상한] breath_head_px %s" % d.breath_head_px)
+	_expect(errs, d.breath_axis_y >= 0.80 and d.breath_axis_y <= 1.0, "[상한] breath_axis_y %s" % d.breath_axis_y)
+	_expect(errs, d.breath_chest_top_y < d.breath_axis_y - 0.2, "[상한] breath_chest_top_y %s" % d.breath_chest_top_y)
+	_expect(errs, d.settle_px <= 4.0, "[상한] settle_px %s" % d.settle_px)
+	_expect(errs, d.nod_deg <= 1.5, "[상한] nod_deg %s" % d.nod_deg)
+	_expect(errs, d.nod_every > d.nod_time, "[상한] nod_every %s <= nod_time %s" % [d.nod_every, d.nod_time])
+	_expect(errs, d.partner_delay >= 0.0 and d.partner_delay <= 1.0, "[상한] partner_delay %s" % d.partner_delay)
+	_expect(errs, AmbientMotion.breath(0.0, d.breath_period) == 0.0 and AmbientMotion.bump(0.0, d.settle_time) == 0.0, "[상한] 파형의 f(0)이 0이 아님")
+
+
+func _check_clean(errs: Array[String]) -> void:
+	for raw: Variant in [null, "켬", 3]:
+		_expect(errs, SettingsScript.clean_motion(raw) == {"on": true}, "[설정] clean_motion(%s)이 처음 값이 아님" % str(raw))
+	var kept: Dictionary = SettingsScript.clean_motion({"on": false, "later": 7})
+	_expect(errs, kept.get("on") == false and kept.get("later") == 7, "[설정] clean_motion이 모르는 칸을 지움: %s" % str(kept))
+
+
+func _check_write(errs: Array[String]) -> void:
+	Store.write(TEST_PATH, {"version": 1})
+	var s := _make()
+	s.set_dialogue_all_at_once(true)
+	s.save()
+	_expect(errs, not Store.read(TEST_PATH).has("motion"), "[설정] motion을 안 바꾼 파일에 motion이 적힘")
+	_free_made()
+	Store.write(TEST_PATH, {"version": 1, "motion": {"on": false, "later": 7}, "future": {"x": 1}})
+	var t := _make()
+	_expect(errs, not bool(t.motion_on), "[설정] 읽은 파일의 on=false가 안 들어옴")
+	_expect(errs, t.set_motion_on(true), "[설정] set_motion_on(true)가 바뀐 것으로 안 침")
+	t.save()
+	var back: Dictionary = Store.read(TEST_PATH)
+	var motion: Variant = back.get("motion")
+	_expect(errs, motion is Dictionary and (motion as Dictionary).get("on") == true and (motion as Dictionary).get("later") == 7, "[설정] 저장 뒤 motion이 on 참 · later 7이 아님: %s" % str(motion))
+	var future: Variant = back.get("future")
+	_expect(errs, future is Dictionary and (future as Dictionary).get("x") == 1, "[설정] 모르는 갈래 future가 지워짐")

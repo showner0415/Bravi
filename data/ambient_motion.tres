@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AmbientMotionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ambient_motion_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+breath_period = 4.2
+breath_stretch = 0.008
+breath_head_px = 3.0
+breath_axis_y = 0.93
+breath_chest_top_y = 0.32
+settle_time = 0.35
+settle_px = 4.0
+nod_time = 0.4
+nod_every = 1.8
+nod_deg = 1.5
+partner_delay = 0.5

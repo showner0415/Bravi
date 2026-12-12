@@ -63,6 +63,9 @@ var _write_text := false
 var dialogue_all_at_once := false
 ## 읽기를 적을 까닭(_write_display와 같은 까닭).
 var _write_reading := false
+## 인물 · 배경의 움직임(G08 7403). 처음 값은 켬이고 읽은 파일에 motion이 있었거나 바꿨을 때만 적는다.
+var motion_on := true
+var _write_motion := false
 
 
 func _ready() -> void:
@@ -110,6 +113,7 @@ static func normalize(raw: Dictionary) -> Dictionary:
 	text["speed"] = String(speed) if speed is String and TEXT_CPS.has(StringName(speed)) else "normal"
 	out["text"] = text
 	out["reading"] = clean_reading(raw.get("reading"))
+	out["motion"] = clean_motion(raw.get("motion"))
 	return out
 
 
@@ -117,6 +121,13 @@ static func normalize(raw: Dictionary) -> Dictionary:
 static func clean_reading(raw: Variant) -> Dictionary:
 	var out: Dictionary = (raw as Dictionary).duplicate(true) if raw is Dictionary else {}
 	out["dialogue_all_at_once"] = out.get("dialogue_all_at_once") is bool and bool(out["dialogue_all_at_once"])
+	return out
+
+
+## 움직임 갈래: 모르는 칸은 남기고, on이 bool이 아니면(없어도) 켬.
+static func clean_motion(raw: Variant) -> Dictionary:
+	var out: Dictionary = (raw as Dictionary).duplicate(true) if raw is Dictionary else {}
+	out["on"] = not (out.get("on") is bool) or bool(out["on"])
 	return out
 
 
@@ -213,6 +224,8 @@ func _load() -> void:
 	_write_text = raw.has("text")
 	dialogue_all_at_once = bool((_data["reading"] as Dictionary)["dialogue_all_at_once"])
 	_write_reading = raw.has("reading")
+	motion_on = bool((_data["motion"] as Dictionary)["on"])
+	_write_motion = raw.has("motion")
 	_dirty = false
 
 
@@ -372,6 +385,17 @@ func set_dialogue_all_at_once(on: bool) -> bool:
 	return true
 
 
+## 바뀌면 true. 파일에 움직임 갈래가 적히기 시작한다(G08 7403).
+func set_motion_on(on: bool) -> bool:
+	if on == motion_on:
+		return false
+	motion_on = on
+	_dirty = true
+	_write_motion = true
+	changed.emit(&"motion", &"on")
+	return true
+
+
 func _after_display_change(touched: Array) -> void:
 	_dirty = true
 	_write_display = true
@@ -451,6 +475,8 @@ func detach_for_run() -> void:
 	last_plan = Display.plan(display, Display.LOCKED_USABLE, Display.LOCKED_DECOR)
 	# 현재 씬이 아닌 카운터는 이 값으로 한 번에 보인다 — 실행의 값으로 놓는다(U01 결정 6008).
 	dialogue_all_at_once = true
+	# 플레이어 파일의 값이 찍기의 설정 장 버튼 눌림에 새지 않게(G08 7403).
+	motion_on = true
 
 
 ## 바뀐 것이 없거나 쓰기가 꺼져 있으면(path가 빈 글) 적지 않고 false다.
@@ -491,6 +517,12 @@ func save() -> bool:
 		out["reading"] = read
 	else:
 		out.erase("reading")
+	if _write_motion:
+		var moved: Dictionary = out.get("motion", {})
+		moved["on"] = motion_on
+		out["motion"] = moved
+	else:
+		out.erase("motion")
 	out["version"] = maxi(int(out.get("version", 1)), 1)
 	if not SaveStore.write(path, out):
 		return false

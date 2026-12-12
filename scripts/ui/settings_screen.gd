@@ -478,6 +478,7 @@ func _build_reading(body: VBoxContainer) -> void:
 	var hint := Ui.add_wrapped(body, READING_HINT, 16, Ui.DIM)
 	hint.name = "ReadingHint"
 	hint.custom_minimum_size = Vector2(CONTENT_WIDTH, 0)
+	body.add_child(MotionSettingRow.new(_settings))
 	# 처음 값은 신호 없이 넣고 신호는 그 뒤에 잇는다(결정 500).
 	_refresh_reading()
 	for all_at_once in _reading_buttons:
