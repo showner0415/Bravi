@@ -11,13 +11,19 @@
 #        Verdict: frame count as before, plus counter blinks >= 2 and counter-pair blinks = 0.
 # probe: window frame times, <Seconds> (default 10) with motion on, then as long with it off: two "probe," lines per scene (recorded only, no verdict).
 #        -First on|off picks which segment comes first (default on); off builds the counter with motion on, then switches it off for the first segment.
+# duel / duel-tell (G09 7433, tests/motion_reel_duel.tscn: opponent view only, no duel scene; -Scene all stays the two counter scenes):
+#   duel      phase: per opponent (-Opponents 01,02,... comma list, default 01..14) 5 pngs phase-duel-<NN>-<0..3|tell>.png and 5 lines "phase,duel-<NN>,...".
+#             reel : one file reel-duel.<Ext>, a line "reel,duel-<NN>,<frames>" per opponent (frames = Seconds * Fps +-1, file size > 0).
+#             probe: two "probe,duel,on|off," lines (recorded only).
+#   duel-tell reel only: three "cmp,duel-tell,<NN>,<attack>,<inside>,<after>,<breath tip max>" lines; after tell_in <= 0.01 px, inside <= breath tip max + 0.5 px.
 # Judges: exit code 0, no ERROR lines (a "resources still in use at exit" ERROR line is left to fail on purpose), the lines and files above.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
 param(
 	[string]$Godot,
 	[ValidateSet('phase', 'reel', 'probe')][string]$Mode = 'phase',
-	[ValidateSet('counter', 'counter-pair', 'all')][string]$Scene = 'all',
+	[ValidateSet('counter', 'counter-pair', 'duel', 'duel-tell', 'all')][string]$Scene = 'all',
+	[string]$Opponents = '',
 	[string]$Out,
 	[string]$Ext = 'avi',
 	[double]$Seconds = 0,
@@ -42,6 +48,13 @@ $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
 $scenes = if ($Scene -eq 'all') { @('counter', 'counter-pair') } else { @($Scene) }
 if ($Seconds -le 0) { $Seconds = if ($Mode -eq 'probe') { 10 } else { 8 } }
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
+$oppList = @()
+if ($Opponents) { $oppList = @($Opponents -split ',' | Where-Object { $_ -ne '' } | ForEach-Object { '{0:D2}' -f [int]$_ }) }
+if ($Scene -eq 'duel' -and $oppList.Count -eq 0) { $oppList = @(1..14 | ForEach-Object { '{0:D2}' -f $_ }) }
+if ($Scene -eq 'duel-tell' -and $Mode -ne 'reel') {
+	Write-Output 'RESULT: FAIL (duel-tell needs -Mode reel)'
+	exit 1
+}
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null
@@ -71,15 +84,63 @@ foreach ($name in $scenes) {
 		$movieArg = "--write-movie `"$moviePath`" --fixed-fps $Fps"
 	}
 	$phaseOut = if ($Mode -eq 'phase') { "`"--out=$Out`"" } else { '' }
+	$isDuel = $name -like 'duel*'
 	$quit = if ($Mode -eq 'reel') { $quitFrames } else { 200000 }
-	$run = cmd /c "`"$Godot`" --path `"$project`" $movieArg res://tests/motion_reel.tscn --quit-after $quit -- --mode=$Mode --scene=$name $phaseOut --seconds=$Seconds --fps=$Fps --first=$First 2>&1"
+	if ($isDuel) {
+		if ($name -eq 'duel-tell') { $quit = 200000 } elseif ($Mode -eq 'reel') { $quit = [int]([math]::Ceiling($Seconds * $Fps)) * $oppList.Count + 60 }
+		$oppArg = if ($name -eq 'duel') { "--opponents=$($oppList -join ',')" } else { '' }
+		$run = cmd /c "`"$Godot`" --path `"$project`" $movieArg res://tests/motion_reel_duel.tscn --quit-after $quit -- --mode=$Mode --scene=$name $phaseOut --seconds=$Seconds --fps=$Fps $oppArg 2>&1"
+	} else {
+		$run = cmd /c "`"$Godot`" --path `"$project`" $movieArg res://tests/motion_reel.tscn --quit-after $quit -- --mode=$Mode --scene=$name $phaseOut --seconds=$Seconds --fps=$Fps --first=$First 2>&1"
+	}
 	$runExit = $LASTEXITCODE
 	$run | ForEach-Object { Write-Output $_ }
 	$errors = @($run | Where-Object { $_ -match $errorPattern })
 	if ($runExit -ne 0) { $reasons += "$name exit code $runExit" }
 	if ($errors.Count -gt 0) { $reasons += "$name error lines $($errors.Count)" }
 
-	if ($Mode -eq 'phase') {
+	if ($name -eq 'duel-tell') {
+		$lines = @($run | Where-Object { $_ -match '^cmp,duel-tell,' })
+		if ($lines.Count -ne 3) { $reasons += "$name cmp lines $($lines.Count)" }
+		foreach ($l in $lines) {
+			$f = $l -split ','
+			$inside = [double]::Parse($f[4], [System.Globalization.CultureInfo]::InvariantCulture)
+			$after = [double]::Parse($f[5], [System.Globalization.CultureInfo]::InvariantCulture)
+			$breath = [double]::Parse($f[6], [System.Globalization.CultureInfo]::InvariantCulture)
+			if ($after -gt 0.01) { $reasons += "cmp $($f[2]) $($f[3]) after tell_in $after > 0.01" }
+			if ($inside -gt $breath + 0.5) { $reasons += "cmp $($f[2]) $($f[3]) inside tell_in $inside > breath $breath + 0.5" }
+		}
+		$file = Get-Item -LiteralPath $moviePath -ErrorAction SilentlyContinue
+		if ($null -eq $file -or $file.Length -le 0) { $reasons += "$name movie missing or empty" }
+		$summary += "$name cmp $($lines.Count)"
+	} elseif ($name -eq 'duel' -and $Mode -eq 'phase') {
+		foreach ($nn in $oppList) {
+			$lines = @($run | Where-Object { $_ -match "^phase,duel-$nn," })
+			$pngs = @(@(0..3) + @('tell') | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-duel-$nn-$_.png") })
+			if ($lines.Count -ne 5) { $reasons += "duel-$nn phase lines $($lines.Count)" }
+			if ($pngs.Count -ne 5) { $reasons += "duel-$nn phase pngs $($pngs.Count), not 5" }
+		}
+		$summary += "duel phase $($oppList.Count) opponents"
+	} elseif ($name -eq 'duel' -and $Mode -eq 'reel') {
+		$want = [int]([math]::Round($Seconds * $Fps))
+		foreach ($nn in $oppList) {
+			$lines = @($run | Where-Object { $_ -match "^reel,duel-$nn," })
+			if ($lines.Count -ne 1) {
+				$reasons += "duel-$nn reel lines $($lines.Count)"
+			} else {
+				$got = [int](($lines[0] -split ',')[2])
+				if ([math]::Abs($got - $want) -gt 1) { $reasons += "duel-$nn reel frames $got, not $want" }
+			}
+		}
+		if ($Ext -eq 'png') {
+			$frames = @(Get-ChildItem -LiteralPath (Split-Path -Parent $moviePath) -Filter '*.png' -ErrorAction SilentlyContinue)
+			if ($frames.Count -lt $want * $oppList.Count - 1) { $reasons += "duel png frames $($frames.Count)" }
+		} else {
+			$file = Get-Item -LiteralPath $moviePath -ErrorAction SilentlyContinue
+			if ($null -eq $file -or $file.Length -le 0) { $reasons += "duel movie missing or empty" }
+		}
+		$summary += "duel reel $($oppList.Count) opponents"
+	} elseif ($Mode -eq 'phase') {
 		$lines = @($run | Where-Object { $_ -match "^phase,$name," })
 		$pngs = @(@(0..3) + @('blink') | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-$name-$_.png") })
 		$wantPngs = if ($name -eq 'counter') { 5 } else { 4 }
