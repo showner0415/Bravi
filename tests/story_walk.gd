@@ -773,14 +773,14 @@ const GATE_SETS := {
 }
 
 
-## 098 2776 출발값: 장 id → [min_reputation, min_done, min_day, gap_days, latest_day](gates_schedule과 같은 칸 차례). 값은 작업 4가 고른다.
+## 098 2776: 장 id → [min_reputation, min_done, min_day, gap_days, latest_day](gates_schedule과 같은 칸 차례). 098 작업 4가 걷기로 고른 값(해낸 수 12 — 10과 장 첫날이 같음).
 const ACT2_GATES := {
-	"ch6": [20, 10, 80, 18, 115],
-	"ch7": [20, 10, 108, 22, 142],
-	"ch8": [20, 10, 136, 22, 172],
-	"ch9": [20, 10, 164, 22, 202],
-	"ch10": [20, 10, 192, 22, 232],
-	"ch11": [20, 10, 220, 22, 262],
+	"ch6": [20, 12, 80, 18, 115],
+	"ch7": [20, 12, 108, 22, 142],
+	"ch8": [20, 12, 136, 22, 172],
+	"ch9": [20, 12, 164, 22, 202],
+	"ch10": [20, 12, 192, 22, 232],
+	"ch11": [20, 12, 220, 22, 262],
 }
 ## 098 2775: act2leak에서 8~11장의 requires_knots에 넣는 판 없는 시험용 연계 id(수 = min_knots).
 const ACT2_LEAK_KNOTS := {"ch8": ["t2a"], "ch9": ["t2a", "t2b"], "ch10": ["t2a", "t2b", "t2c"], "ch11": ["t2a", "t2b", "t2c", "t2d"]}
