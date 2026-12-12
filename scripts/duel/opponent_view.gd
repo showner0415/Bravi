@@ -172,6 +172,7 @@ var _hit_clock0 := 0.0
 var _hit_return := 0.32
 var _hit_root_scale := 1.0
 var _hit_w := 0.0
+var _hit_moment: StringName = &""
 ## 상대 타격의 다가옴(결정 937): 지금 쫓는 타격의 시각과 휘두름 길이, 앞 타격의 시각(돌아가는 중).
 var _appr_end := -INF
 var _appr_swing := 0.1
@@ -261,6 +262,7 @@ func setup(opponent: OpponentData, weapon: WeaponData, has_hat := false) -> void
 	_hit_delta = null
 	_hit_armed = false
 	_hit_w = 0.0
+	_hit_moment = &""
 	_hit_root_scale = 1.0
 	_appr_end = -INF
 	_appr_prev_end = -INF
@@ -398,6 +400,7 @@ func _arm_hit(ev: Dictionary) -> void:
 			_hit_return = _feel.parried_return
 		_:
 			return
+	_hit_moment = moment
 	_hit_armed = true
 
 
@@ -549,6 +552,8 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 			if _art != null:
 				head_art = _art.head_dizzy
 
+	if _art != null:  # 맞은 머리(결정 7372) — 칸이 비면 그대로
+		head_art = _art.head_for_hit(head_art, _hit_moment, _hit_w)
 	# 피하기는 회수 중에 일어나지만 얼굴을 지켜 낸 것이라 미소 머리다(결정 260).
 	if _clock < _dodge_until and _art != null:
 		head_art = _art.head
@@ -562,7 +567,7 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 		_art_key = OpponentArmArt.ARM
 		shown_pose = OpponentMotion.add(_pose, _feel.parried_pose(_sword_side, DISARM_EMPTY_HAND * float(_feel.scale_by_art.get(_art_name, 1.0))), 1.0)
 	_apply_pose(shown_pose, _dodge_k)
-	_show_arm_art(_art_key)
+	_show_arm_art(_art.arm_key_for_hit(_art_key, _hit_moment, _hit_w, _disarmed) if _art != null else _art_key)
 	if _disarmed:
 		_sword.visible = false
 		_tick_flying_sword()
@@ -938,7 +943,7 @@ func _build_arm_groups(art: OpponentArt) -> void:
 	if art == null:
 		return
 	var at := _arm_sprite.get_index() + 1
-	for arm_art in art.arm_arts:
+	for arm_art in art.all_arm_arts():
 		var group := OpponentArmArt.build_group(arm_art, _new_material, OUTLINE_UNITS, OUTLINE_COLOR,
 				_part_extra, _outlines)
 		_arm.add_child(group)

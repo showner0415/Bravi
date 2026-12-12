@@ -48,7 +48,7 @@
 		@{ Name = 'hand-tail-days'; Glob = @('data/days/tail_*'); Tests = @('chain_tests', 'long_frame_tests', 'week2_frame_tests'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-opponents'; Glob = @('data/opponents/opponent_*.tres'); Tests = @('chain_tests', 'habit_tests'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-variants'; Glob = @('data/commissions/variants/*'); Tests = @('habit_tests'); Steps = @(); Ui = @(); Sim = $false },
-		@{ Name = 'hand-art-data'; Glob = @('data/opponents/*_art.tres'); Tests = @('ninth_opponent_tests'); Steps = @(); Ui = @(); Sim = $false },
+		@{ Name = 'hand-art-data'; Glob = @('data/opponents/*_art.tres'); Tests = @('ninth_opponent_tests', 'hit_art_tests'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-screens'; Glob = @('scenes/screen_*.tscn'); Tests = @('painted_ui_tests'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-tales'; Glob = @('data/tales/*'); Tests = @('old14'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-audio-files'; Glob = @('assets/audio/*', 'tools/sound/*'); Tests = @('audio_tests', 'murmur_tests', 'sound_file_tests'); Steps = @(); Ui = @(); Sim = $false },
@@ -83,7 +83,7 @@
 		A = @('project_tests', 'core_tests', 'commission_tests', 'scene_tests', 'flow_tests', 'day_tests', 'part_tests', 'bind_tests', 'lunge_tests', 'reputation_tests', 'haggle_tests', 'save_tests', 'client_line_tests', 'safety_tests', 'tidy_tests', 'opponent_art_tests', 'curve_check_tests', 'stage_tests', 'hand_tests', 'manuscript_tests')
 		B = @('counter_art_tests', 'second_opponent_tests', 'third_opponent_tests', 'pattern_tests', 'pattern_cell_tests', 'opening_chance_tests', 'painted_ui_tests', 'settings_tests', 'pause_tests', 'controls_tests', 'display_tests', 'part_effect_tests', 'style_tests', 'practice_screen_tests', 'fourth_opponent_tests', 'state_hint_tests', 'mark_shape_tests', 'fifth_opponent_tests', 'spar_tests', 'feint_tests', 'eleventh_opponent_tests', 'long_frame_tests', 'character_tests', 'twelfth_opponent_tests', 'thirteenth_opponent_tests', 'counter_pages_tests')
 		C = @('sixth_opponent_tests', 'withdraw_tests', 'seventh_opponent_tests', 'court_noble_tests', 'pair_tests', 'hold_tests', 'week_tests', 'stage6_tests', 'cover_tests', 'eighth_opponent_tests', 'hit_feel_tests', 'contact_tests', 'sequel_tests', 'sequel2_tests', 'swing_motion_tests', 'meet_tests', 'ninth_opponent_tests', 'injury_tests', 'ward_tests', 'boar_drive_tests', 'closing_tests', 'fourteenth_opponent_tests', 'shop_tests', 'apprentice_tests')
-		D = @('tale_tests', 'week2_frame_tests', 'measure_bot_tests', 'disarm_tests', 'habit_tests', 'story_tests', 'story_screen_tests', 'chapter_tests', 'tenth_opponent_tests', 'chain_tests', 'score_script_tests', 'audio_tests', 'text_reveal_tests', 'murmur_tests', 'sound_file_tests', 'modifier_tests', 'sequence_tests', 'timed_tests', 'provoke_tests')
+		D = @('tale_tests', 'week2_frame_tests', 'measure_bot_tests', 'disarm_tests', 'habit_tests', 'story_tests', 'story_screen_tests', 'chapter_tests', 'tenth_opponent_tests', 'chain_tests', 'score_script_tests', 'audio_tests', 'text_reveal_tests', 'murmur_tests', 'sound_file_tests', 'modifier_tests', 'sequence_tests', 'timed_tests', 'provoke_tests', 'hit_art_tests')
 	}
 
 	# Files that hold the nine stats-layer tests (STATS_IDS in tests/run_tests.gd).

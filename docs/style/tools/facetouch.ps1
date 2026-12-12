@@ -1,9 +1,9 @@
-# facetouch.ps1 - G05 (decision 7362): touch up only the face strokes (eyes, brows, mouth) of a 450x675 client picture.
+# facetouch.ps1 - G05 (decision 7362): touch up only the face strokes (eyes, brows, mouth) of a client picture or an opponent head.
 # Erase = for every pixel of the area, copy (never blend) the colour of the nearest skin-class pixel in the same row outside the area (tie -> left).
 # New strokes (Dots, Arcs) are drawn on a 4x transparent layer, reduced to coverage, and composited as bytes. Stamp fits a generated 1024x1536 picture onto the face of -Src.
 # final.png is a byte copy of -Src (32bppArgb LockBits); only pixels inside the allow boxes computed from the overlay are ever written. The boxes are printed in report.txt as allow=x0,y0,x1,y1;...
 # Overlay (.psd1) keys, all optional: EraseRects 'x0,y0,x1,y1;..' (inclusive) - EraseCircles 'cx,cy,r;..' - Dots 'cx,cy,r;..' - Arcs 'ax,ay,cx,cy,bx,by,width;..' (quadratic bezier a->b, control c)
-#   LineColor '#RRGGBB' (needed by Dots, Arcs, Stamp) - Stamp @{ Src='<repo-relative or absolute png>'; Rects='x0,y0,x1,y1;..'; FaceHint='x0,y0,x1,y1' (search window for the face skin blob, 450 space; default whole picture) }
+#   LineColor '#RRGGBB' (needed by Dots, Arcs, Stamp) - Stamp @{ Src='<repo-relative or absolute png>'; Rects='x0,y0,x1,y1;..'; FaceHint='x0,y0,x1,y1' (search window for the face skin blob, 450 space; default whole picture); Crop='x0,y0,x1,y1' (inclusive, in the generated picture; cut first, expected scale = W / cropped width) }
 # -Verify -Base -Img -Allow [-Line -Fill -Shade] [-Protect 'x0,y0,x1,y1;..'] prints key=value lines: outside_changed inside_changed foreign_color allow_hits=other:n,protect:m
 # The repository is never written: -Out must be outside it. ASCII only. Same input -> same bytes.
 param(
@@ -204,6 +204,14 @@ $gen = $null; $stRects = [int[]]@(); $hint = [int[]]@(0, 0, ($W - 1), ($H - 1))
 if ($ov.ContainsKey('Stamp')) {
   $st = $ov['Stamp']; $gen = [BraviFaceTouch]::LoadArgb((Resolve-Repo ([string]$st['Src']))); $stRects = Get-Ints ([string]$st['Rects'])
   if ($st.ContainsKey('FaceHint')) { $hint = Get-Ints ([string]$st['FaceHint']) }
+  if ($st.ContainsKey('Crop')) {
+    # G06 (decision 7375): cut the generated picture to this box first; expected scale then becomes W / cropped width.
+    $cr = Get-Ints ([string]$st['Crop'])
+    if ($cr.Length -ne 4 -or $cr[0] -lt 0 -or $cr[1] -lt 0 -or $cr[2] -ge $gen.Width -or $cr[3] -ge $gen.Height -or $cr[2] -le $cr[0] -or $cr[3] -le $cr[1]) { throw 'Stamp Crop must be x0,y0,x1,y1 inside the generated picture' }
+    $rect = New-Object System.Drawing.Rectangle($cr[0], $cr[1], ($cr[2] - $cr[0] + 1), ($cr[3] - $cr[1] + 1))
+    $cropped = $gen.Clone($rect, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb); $cropped.SetResolution(96, 96)
+    $gen.Dispose(); $gen = $cropped
+  }
 }
 $allowList = New-Object 'System.Collections.Generic.List[int[]]'; $info = New-Object System.Text.StringBuilder
 $o = [BraviFaceTouch]::Touch($px, $W, $H, $erRects, $erCirc, $dots, $arcs, $lineRgb, $gen, $stRects, $hint, $allowList, $info)

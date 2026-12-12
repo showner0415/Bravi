@@ -20,6 +20,14 @@ extends Resource
 ## 포즈의 arm_art가 이 가운데 하나를 가리키면 보통 팔 대신 그 묶음을 그린다(결정 268).
 @export var arm_arts: Array[ArmArt] = []
 
+@export_group("맞은 순간")
+## 비면 상태 머리 · 상태 팔 그대로(결정 7371). arm_knocked는 arm_arts에 넣지 않는다 — arm_arts 수를 세는 테스트가 있다.
+@export var head_hit: PartArt
+@export var arm_knocked: ArmArt
+
+## 이 무게(_hit_w) 아래에서는 맞은 그림을 걸지 않는다(결정 7371).
+const HIT_ART_MIN_W := 0.25
+
 @export_group("관절 자리 (파츠 단위)")
 ## 목: Torso 좌표에서 Head의 원점.
 @export var neck := Vector2(0, -200)
@@ -31,3 +39,25 @@ extends Resource
 @export var hand_at := Vector2(0, 105)
 ## Hand 좌표에서 Sword의 원점(쥔 점).
 @export var sword_at := Vector2(0, 15)
+
+
+## 맞은 머리: 스침 · 유효타를 준 순간의 무게가 문턱 이상일 때만(결정 7372).
+func head_for_hit(state_head: PartArt, moment: StringName, w: float) -> PartArt:
+	if head_hit != null and w >= HIT_ART_MIN_W and (moment == HitFeel.GRAZE_DEALT or moment == HitFeel.HIT_DEALT):
+		return head_hit
+	return state_head
+
+
+## 쳐내진 팔: 열린 패리뿐, 무장 해제 뒤에는 빈 손이 앞선다(결정 7372).
+func arm_key_for_hit(key: StringName, moment: StringName, w: float, disarmed: bool) -> StringName:
+	if arm_knocked != null and not disarmed and w >= HIT_ART_MIN_W and moment == HitFeel.PARRY_OPEN:
+		return arm_knocked.key
+	return key
+
+
+## 묶음을 만들 때 쓰는 팔 그림 전부(arm_arts + arm_knocked).
+func all_arm_arts() -> Array[ArmArt]:
+	var all: Array[ArmArt] = arm_arts.duplicate()
+	if arm_knocked != null:
+		all.append(arm_knocked)
+	return all

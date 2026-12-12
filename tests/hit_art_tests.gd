@@ -1,0 +1,242 @@
+extends RefCounted
+## T861: 맞은 순간의 그림(계획 G06 결정 7370~7373) — 스침·유효타의 맞은 머리, 열린 패리의 쳐내진 팔. 새 PNG 없이 메모리 그림으로 돈다.
+## 상대 뷰만 세워 코어의 값을 손으로 놓는다(contact_tests의 T215와 같은 꼴). 칸이 비면 옛 동작 그대로여야 한다.
+
+const States := preload("res://tests/opponent_states.gd")
+const DT := preload("res://scripts/duel/duel_types.gd")
+
+const OPP_VIEW_PATH := "res://scenes/duel/opponent_view.tscn"
+const OPPONENT_PATH := "res://data/opponents/opponent_01.tres"
+const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
+const WEAPON_PATH := "res://data/weapons/rapier.tres"
+const DELTA := 1.0 / 60.0
+const KNOCKED := &"armKnocked"
+
+var _tree: SceneTree
+var _made: Array[Node] = []
+
+
+func list(tree: SceneTree) -> Array:
+	_tree = tree
+	return [
+		{"id": "T861", "name": "맞은 순간의 그림: 스침·유효타의 맞은 머리(코어 0.2초 뒤·예비 동작·피하기에서는 상태 머리), 열린 패리의 쳐내진 팔(닫힌 패리·휩쓸기·무장 해제에서는 없음), 칸 없는 그림은 옛 동작, 읽기 층의 자리는 그대로", "fn": t861_hit_art},
+	]
+
+
+func cleanup() -> void:
+	for node in _made:
+		if is_instance_valid(node):
+			node.free()
+	_made.clear()
+	_tree = null
+
+
+func _expect(errs: Array[String], cond: bool, msg: String) -> void:
+	if not cond:
+		errs.append(msg)
+
+
+func _result(errs: Array[String]) -> String:
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func _spawn_view() -> OpponentView:
+	var view := (load(OPP_VIEW_PATH) as PackedScene).instantiate() as OpponentView
+	_tree.root.add_child(view)
+	view.anchor = Vector2(640.0, 446.4)
+	_made.append(view)
+	return view
+
+
+func _solid(color: Color) -> PartArt:
+	var image := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	image.fill(color)
+	var pa := PartArt.new()
+	pa.texture = ImageTexture.create_from_image(image)
+	pa.joint = Vector2(2.0, 3.0)
+	return pa
+
+
+## 바르톨로 그림 사본에 맞은 머리와 쳐내진 팔(armUp 사본, 열쇠만 바꿈)을 메모리로 채운다. 원본 자원은 안 고친다.
+func _filled_opponent() -> OpponentData:
+	var opp := (load(OPPONENT_PATH) as OpponentData).duplicate() as OpponentData
+	var art := opp.art.duplicate(true) as OpponentArt
+	art.head_hit = _solid(Color.RED)
+	var knocked := art.arm_arts[0].duplicate(true) as ArmArt
+	knocked.key = KNOCKED
+	art.arm_knocked = knocked
+	opp.art = art
+	return opp
+
+
+func _head_texture(view: OpponentView) -> Texture2D:
+	return (view.call("_art_of", DT.Part.HEAD) as Sprite2D).texture
+
+
+func _head_offset(view: OpponentView) -> Vector2:
+	return (view.call("_art_of", DT.Part.HEAD) as Sprite2D).offset
+
+
+## 보이는 팔 묶음의 열쇠들(보통 팔이면 비어 있다).
+func _shown_groups(view: OpponentView) -> Array:
+	var shown: Array = []
+	var groups: Dictionary = view.get("_arm_groups")
+	for key: StringName in groups:
+		if (groups[key] as Node2D).visible:
+			shown.append(key)
+	shown.sort()
+	return shown
+
+
+func _plain_arm_visible(view: OpponentView) -> bool:
+	return (view.get_node(^"Torso/Arm/Art") as Sprite2D).visible and (view.get_node(^"Torso/Arm/Hand") as Node2D).visible
+
+
+func _label_points(view: OpponentView) -> Array[Vector2]:
+	return [(view.get_node(^"StateLabel") as Control).global_position, (view.get_node(^"StateHint") as Control).global_position,
+			(view.get_node(^"Ring") as Node2D).global_position]
+
+
+func _thrust_of(opp: OpponentData) -> AttackData:
+	for atk in opp.attacks:
+		if atk.direction == DT.Direction.CENTER and not atk.is_big and not atk.dive and atk.chain.is_empty():
+			return atk
+	return null
+
+
+func _graze() -> Dictionary:
+	return {"type": DuelRecord.ATTACK, "result": DT.AttackResult.GRAZE, "part": DT.Part.TORSO, "direction": DT.Direction.LEFT, "cells": 1}
+
+
+func _parry(extra := {}) -> Dictionary:
+	var ev := {"type": DuelRecord.STRIKE, "result": DT.StrikeResult.PARRIED, "next_strike": -1.0, "braced": false, "closed": false}
+	ev.merge(extra, true)
+	return ev
+
+
+## 상태를 회수(빈틈)로 두고 첫 갱신을 그린다. 시각을 돌려준다.
+func _recovery(view: OpponentView, core: DuelCore, opp: OpponentData, weapon: WeaponData) -> float:
+	view.setup(opp, weapon, true)
+	var t := States.put(core, DT.OpponentState.RECOVERY, _thrust_of(opp), 0.5, DT.Distance.ENGAGE)
+	view.update_view(core, t, 0.0)
+	return t
+
+
+func _feed(view: OpponentView, core: DuelCore, ev: Dictionary, t: float) -> void:
+	ev["t"] = t - 0.9 * DELTA
+	view.on_event(ev)
+	view.update_view(core, t, 0.0)
+
+
+func t861_hit_art() -> String:
+	var errs: Array[String] = []
+	var weapon: WeaponData = load(WEAPON_PATH)
+	var opp := _filled_opponent()
+	var art := opp.art
+	var view := _spawn_view()
+	var core := States.make_core(false)
+	var state_head := art.head_oops
+	# 칸을 채웠어도 행 하나의 기준: 맞기 전 회수의 머리는 head_oops, 팔은 보통 팔 또는 포즈의 묶음.
+	var t := _recovery(view, core, opp, weapon)
+	var key_before: StringName = view.get("_art_key")
+	var groups_before := _shown_groups(view)
+	_expect(errs, _head_texture(view) == state_head.texture, "맞기 전 회수의 머리가 head_oops가 아님")
+	var labels := _label_points(view)
+
+	# ① 스침 → 맞은 머리, offset = -joint
+	_feed(view, core, _graze(), t)
+	_expect(errs, _head_texture(view) == art.head_hit.texture, "① 스침 직후 머리가 맞은 머리가 아님")
+	_expect(errs, _head_offset(view).is_equal_approx(-art.head_hit.joint), "① 맞은 머리의 offset이 -joint가 아님: %s" % _head_offset(view))
+	_expect(errs, _shown_groups(view) == groups_before, "① 스침이 팔 묶음을 바꿈")
+	var after := _label_points(view)
+	for i in labels.size():
+		_expect(errs, labels[i].distance_to(after[i]) <= 0.01, "①~⑩ 읽기 층 %d의 전역 자리가 움직임" % i)
+	# ② 코어 0.2초 뒤 → 상태 머리
+	view.update_view(core, t + 0.2, 0.0)
+	_expect(errs, _head_texture(view) == state_head.texture, "② 0.2초 뒤에 상태 머리로 돌아오지 않음")
+
+	# ③ 예비 동작 중에는 사건 직후에도 상태 머리
+	view.setup(opp, weapon, true)
+	var thrust := _thrust_of(opp)
+	var tell_t := States.put(core, DT.OpponentState.TELL, thrust, 0.5, DT.Distance.ENGAGE)
+	view.update_view(core, tell_t, 0.0)
+	var tell_head := _head_texture(view)
+	_feed(view, core, _graze(), tell_t)
+	_expect(errs, _head_texture(view) == tell_head, "③ 예비 동작 중 스침이 머리를 바꿈")
+
+	# ④ 유효타 → 맞은 머리, 끝난 판은 0.5초 뒤에도 그대로
+	t = _recovery(view, core, opp, weapon)
+	var hit := _graze()
+	hit["result"] = DT.AttackResult.HIT
+	_feed(view, core, hit, t)
+	_expect(errs, _head_texture(view) == art.head_hit.texture, "④ 유효타 직후 머리가 맞은 머리가 아님")
+	core.ended = true
+	view.update_view(core, t + 0.5, 1.0)
+	_expect(errs, _head_texture(view) == art.head_hit.texture, "④ 끝난 판 0.5초 뒤 머리가 맞은 머리가 아님")
+	core.ended = false
+
+	# ⑤ 피하기는 미소 머리가 앞선다
+	t = _recovery(view, core, opp, weapon)
+	var dodge := _graze()
+	dodge["dodged"] = true
+	_feed(view, core, dodge, t)
+	_expect(errs, _head_texture(view) == art.head.texture, "⑤ 피하기에서 미소 머리가 아님")
+
+	# ⑥ 열린 패리 → 쳐내진 팔만, 0.3초 뒤 상태 팔
+	t = _recovery(view, core, opp, weapon)
+	_feed(view, core, _parry({"attack": thrust}), t)
+	_expect(errs, _shown_groups(view) == [KNOCKED], "⑥ 열린 패리 직후 보이는 묶음 %s" % [_shown_groups(view)])
+	_expect(errs, not _plain_arm_visible(view), "⑥ 쳐내진 팔인데 보통 팔·손이 보임")
+	_expect(errs, view.get("_art_key") == key_before, "⑥ _art_key가 바뀜")
+	view.update_view(core, t + 0.3, 0.0)
+	_expect(errs, not _shown_groups(view).has(KNOCKED), "⑥ 0.3초 뒤에도 쳐내진 팔")
+	_expect(errs, _shown_groups(view) == groups_before, "⑥ 0.3초 뒤 팔이 상태 팔이 아님")
+
+	# ⑦ 닫힌·속은·버틴 패리와 휩쓸기를 읽어 연 끝은 쳐내진 팔 없음
+	var closed_cases := [["closed", {"closed": true}], ["bitten", {"bitten": true}], ["braced", {"braced": true}]]
+	for case: Array in closed_cases:
+		t = _recovery(view, core, opp, weapon)
+		var ev := _parry({"attack": thrust})
+		ev.merge(case[1], true)
+		_feed(view, core, ev, t)
+		_expect(errs, not _shown_groups(view).has(KNOCKED), "⑦ %s 패리에 쳐내진 팔이 보임" % case[0])
+	var sweep := AttackData.new()
+	sweep.sweep = true
+	sweep.chain.append(AttackData.new())
+	view.setup(opp, weapon, true)
+	view.on_event({"type": DuelRecord.TELL_START, "attack": sweep})
+	t = States.put(core, DT.OpponentState.RECOVERY, thrust, 0.5, DT.Distance.ENGAGE)
+	view.update_view(core, t, 0.0)
+	var open_end := _parry({"attack": thrust})
+	open_end["result"] = DT.StrikeResult.BLOCKED
+	_feed(view, core, open_end, t)
+	_expect(errs, not _shown_groups(view).has(KNOCKED), "⑦ 휩쓸기를 읽어 연 끝에 쳐내진 팔이 보임")
+
+	# ⑧ 열린 패리 → 무장 해제: 쳐내진 팔 숨김, 보통 팔 보임, 칼 숨김, 날아가는 칼
+	t = _recovery(view, core, opp, weapon)
+	_feed(view, core, _parry({"attack": thrust}), t)
+	view.start_disarm()
+	view.update_view(core, t, 0.0)
+	_expect(errs, not _shown_groups(view).has(KNOCKED), "⑧ 무장 해제 뒤에도 쳐내진 팔")
+	_expect(errs, _plain_arm_visible(view), "⑧ 무장 해제 뒤 보통 팔이 안 보임")
+	_expect(errs, not (view.get_node(^"Torso/Arm/Hand/Sword") as Node2D).visible, "⑧ 무장 해제 뒤 칼이 보임")
+	_expect(errs, view.flying_sword() != null, "⑧ 날아가는 칼이 없음")
+
+	# ⑨ 칸 없는 그림(바르톨로 원본 · 세라피나)은 같은 사건 열에서 상태 머리 · 상태 팔 그대로
+	for path: String in [OPPONENT_PATH, SERAFINA_PATH]:
+		var plain_opp := load(path) as OpponentData
+		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 그림에 맞은 순간 칸이 있음(시범 한 명)" % path)
+		var plain_view := _spawn_view()
+		var plain_core := States.make_core(false, path)
+		var plain_thrust := _thrust_of(plain_opp)
+		plain_view.setup(plain_opp, weapon, true)
+		var pt := States.put(plain_core, DT.OpponentState.IDLE, null, 0.0, DT.Distance.ENGAGE)
+		plain_view.update_view(plain_core, pt, 0.0)
+		var plain_head := _head_texture(plain_view)
+		var plain_groups := _shown_groups(plain_view)
+		var plain_arm := _plain_arm_visible(plain_view)
+		_feed(plain_view, plain_core, _graze(), pt)
+		_expect(errs, _head_texture(plain_view) == plain_head, "⑨ %s 스침이 머리를 바꿈" % path)
+		_feed(plain_view, plain_core, _parry({"attack": plain_thrust}), pt + 1.0)
+		_expect(errs, _shown_groups(plain_view) == plain_groups and _plain_arm_visible(plain_view) == plain_arm, "⑨ %s 열린 패리가 팔을 바꿈" % path)
+	return _result(errs)
