@@ -113,6 +113,7 @@ var _dodge_time := 0.3
 var _dodge_head_deg := -20.1
 ## 번쩍임용 시계(실제 시간). 결투가 끝나 코어 시계가 멈춰도 번쩍임은 사라진다.
 var _clock := 0.0
+var idle_motion: OpponentIdle
 var _touched_part := -1
 ## 칼 든 팔이 둔해진 동안(팔 파츠에 잿빛 물이 든다).
 var _arm_slowed := false
@@ -841,6 +842,9 @@ func _pose_for(core: DuelCore, display_time: float, complacent: bool) -> PoseDat
 			_art_key = OpponentArmArt.art_of(_hold_attack.strike_pose)
 			return _hold_pose(_hold_attack)
 		shift = maxf(_hold_end - start, 0.0)
+	# 숨은 대기 · 방심의 목표에만(G09 7428) — 예비 동작이 _blend_from으로 받아 tell_in 안에 거둔다.
+	if idle_motion != null and brain.state == DT.OpponentState.IDLE and AmbientMotion.on():
+		target = OpponentMotion.add(target, OpponentIdle.delta(idle_motion, _clock), 1.0)
 	# 돌아감은 빠르게(결정 236): 그때 화면의 포즈에서 return_time초.
 	var k := clampf((display_time - start - shift) / maxf(opp.return_time, 0.001), 0.0, 1.0)
 	# 섞는 동안은 나온 국면의 그림(결정 268), 끝나면 그 상태 포즈의 그림(결정 285). 거짓이면 섞는 동안도 그 상태의 그림(판 F의 갈래).

@@ -167,6 +167,7 @@ func start_duel() -> void:
 	_pause_drift = 0.0
 	_swallowed_attacks = 0
 	_opponent_view.setup(opponent, weapon, has_hat)
+	_opponent_view.idle_motion = OpponentIdle.for_duel(opponent.art)
 	_opponent_view.set_retreat_forbidden(commission != null and commission.forbids_retreat())
 	_sword_view.setup()
 	_hud.reset()

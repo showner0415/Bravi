@@ -53,3 +53,12 @@ extends Resource
 @export_group("짝")
 ## 주기의 비.
 @export var partner_delay := 0.5
+@export_group("상대 숨")
+## 초 — 상대 그림이 주기를 안 정하면 이 값.
+@export var opp_breath_period := 3.6
+## 파츠 단위.
+@export var opp_breath_shoulder_dy := 1.5
+## 도.
+@export var opp_breath_head_deg := 0.6
+@export var opp_breath_sword_deg := 0.5
+@export var opp_breath_arm_deg := 0.5

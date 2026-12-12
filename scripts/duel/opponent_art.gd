@@ -40,6 +40,12 @@ const HIT_ART_MIN_W := 0.25
 ## Hand 좌표에서 Sword의 원점(쥔 점).
 @export var sword_at := Vector2(0, 15)
 
+@export_group("대기 숨")
+## 0이면 ambient_motion.tres의 상대 주기(G09 7427).
+@export var idle_breath_period := 0.0
+## 0이면 숨 없음, 1을 넘지 않는다.
+@export var idle_breath_scale := 1.0
+
 
 ## 맞은 머리: 스침 · 유효타를 준 순간의 무게가 문턱 이상일 때만(결정 7372).
 func head_for_hit(state_head: PartArt, moment: StringName, w: float) -> PartArt:
