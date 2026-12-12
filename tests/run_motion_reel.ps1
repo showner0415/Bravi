@@ -102,7 +102,8 @@ foreach ($name in $scenes) {
 			} elseif ($Ext -eq 'avi') {
 				$bytes = [System.IO.File]::ReadAllBytes($moviePath)
 				$total = [int][System.BitConverter]::ToUInt32($bytes, 48)
-				if ([math]::Abs($total - $want) -gt 1) { $reasons += "$name avi dwTotalFrames $total, not $want" }
+				# The movie keeps recording while QuietExit winds down (about 1s of tail): allow up to 2s over.
+				if ($total -lt ($want - 1) -or $total -gt ($want + 2 * $Fps)) { $reasons += "$name avi dwTotalFrames $total, not $want..$($want + 2 * $Fps)" }
 			}
 		}
 		$summary += "$name reel"
