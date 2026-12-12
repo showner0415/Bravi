@@ -798,6 +798,7 @@ const ACT2_GATES := {
 const ACT2_LEAK_KNOTS := {"ch8": ["t2a"], "ch9": ["t2a", "t2b"], "ch10": ["t2a", "t2b", "t2c"], "ch11": ["t2a", "t2b", "t2c", "t2d"]}
 ## 80~115일차 창(walkactslot의 pre · free · busy를 센다).
 const ACT2_MARK_WINDOW := [80, 115]
+const ACT2_FOE_WINDOW := ["99-198", 99, 198]
 
 
 ## 098 2775: ACT2_GATES의 사본(Fixture.chapters 표 꼴)에 `chN=a/b/c/d/e`(N 6~11, 쉼표로 가름)를 덮어쓴다. 틀린 낱말은 errs.
@@ -996,6 +997,56 @@ static func foe_lines(hand: String, rows: Array[Dictionary], summary: Array[Dict
 		names.sort_custom(func(a, b): return int(counts[a]) > int(counts[b]) or (int(counts[a]) == int(counts[b]) and str(a) < str(b)))
 		for foe in names:
 			out.append("walkfoe,%s,%s,%s,%d" % [hand, label, str(foe), int(counts[foe])])
+	# 1막 창은 1막 끝까지라 2막 꼬리를 못 잰다(plan 102 2822): 99-198은 엔딩으로 자르지 않고, 마지막 날이 198 앞이면 줄 없음.
+	var w_from := int(ACT2_FOE_WINDOW[1])
+	var w_to := int(ACT2_FOE_WINDOW[2])
+	if w_to <= last_day:
+		var w_counts := {}
+		for row in rows:
+			var w_day := int(row["day"])
+			if w_day < w_from or w_day > w_to:
+				continue
+			for foe in _front_foes(str(row["front"])):
+				w_counts[foe] = int(w_counts.get(foe, 0)) + 1
+		var w_names: Array = w_counts.keys()
+		w_names.sort_custom(func(a, b): return int(w_counts[a]) > int(w_counts[b]) or (int(w_counts[a]) == int(w_counts[b]) and str(a) < str(b)))
+		for foe in w_names:
+			out.append("walkfoe,%s,%s,%s,%d" % [hand, str(ACT2_FOE_WINDOW[0]), str(foe), int(w_counts[foe])])
+	return out
+
+
+## walkfoeweek2,<손>,<상대>,<가장 많이 선 날 수>,<그 7일의 첫날>: from_day~to_day 안의 7일 미끄럼 창, 마지막 날이 to_day 앞이면 줄 없음(plan 102 2822).
+static func foe_week_window_lines(hand: String, rows: Array[Dictionary], from_day: int, to_day: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rows.is_empty() or int(rows[rows.size() - 1]["day"]) < to_day:
+		return out
+	var present := {}
+	for row in rows:
+		var day_n := int(row["day"])
+		if day_n < from_day or day_n > to_day:
+			continue
+		for foe in _front_foes(str(row["front"])):
+			if not present.has(foe):
+				var days: Array[int] = []
+				days.resize(to_day + 1)
+				days.fill(0)
+				present[foe] = days
+			var flags: Array[int] = present[foe]
+			flags[day_n] = 1
+	var names: Array = present.keys()
+	names.sort()
+	for foe in names:
+		var flags: Array[int] = present[foe]
+		var best := 0
+		var best_start := from_day
+		for start in range(from_day, maxi(from_day, to_day - 6) + 1):
+			var total := 0
+			for d in range(start, mini(start + 6, to_day) + 1):
+				total += flags[d]
+			if total > best:
+				best = total
+				best_start = start
+		out.append("walkfoeweek2,%s,%s,%d,%d" % [hand, str(foe), best, best_start])
 	return out
 
 

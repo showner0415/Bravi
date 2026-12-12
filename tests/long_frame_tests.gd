@@ -21,7 +21,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 꼬리 60바퀴 · day_for가 옛 식과 같은 객체 · 서로 다른 날 파일 수 그대로", "fn": t420_day_list},
 		{"id": "T421", "name": "걷기의 새 줄(2187)과 표시 모으기(2188): bandact_lines · ratio_lines(long) · story_mark_flags", "fn": t421_walk_lines},
 		{"id": "T452", "name": "2막 걷기의 길(098 2775): act2_schedule · 새는지 재기의 매듭 · act2_gates_table · actslot_lines", "fn": t452_act2_walk},
-		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum", "fn": t430_walk_foe_lines},
+		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum · 99-198 창 · walkfoeweek2", "fn": t430_walk_foe_lines},
 	]
 
 
@@ -320,6 +320,32 @@ func t430_walk_foe_lines() -> String:
 	_expect(errs, sum_diff == PackedStringArray(["walkfoesum,h,15-34,8,7,DIFF"]), "[④] DIFF 줄이 기대와 다르다: %s" % str(sum_diff))
 	var sum_end := Walk.foe_sum_lines("h", foe_end, Walk.ratio_lines("h", rows, ended))
 	_expect(errs, sum_end == PackedStringArray(["walkfoesum,h,1-end,9,9,SAME"]), "[④] 엔딩 창 합 줄이 기대와 다르다: %s" % str(sum_end))
+
+	# ⑤ 99-198 창(2822): 200일 줄에서 엔딩 60으로 잘리지 않고 찍힘, 199일의 x는 안 셈, 34일 줄에는 없음
+	var long_fronts := {60: "a/x/1", 100: "a/x/1", 101: "a/x/1", 103: "a/x/1", 104: "a/x/1", 105: "a/y/1|b/y/1", 120: "a/x/1", 121: "a/x/1", 122: "a/x/1", 123: "a/x/1", 124: "a/x/1", 199: "a/x/1"}
+	var long_rows: Array[Dictionary] = []
+	for day in range(1, 201):
+		long_rows.append({"day": day, "made": 0, "fought": 0, "front": long_fronts.get(day, "")})
+	var cut60: Array[Dictionary] = [{"end_day": 60}]
+	var want_win := PackedStringArray(["walkfoe,h,99-198,x,9", "walkfoe,h,99-198,y,2"])
+	for summary in [no_summary, cut60]:
+		var win_lines := PackedStringArray()
+		for line in Walk.foe_lines("h", long_rows, summary):
+			if line.contains(",99-198,"):
+				win_lines.append(line)
+		_expect(errs, win_lines == want_win, "[⑤] 99-198 창 줄이 기대와 다르다: %s" % str(win_lines))
+	for line in foe:
+		_expect(errs, not line.contains(",99-198,"), "[⑤] 34일 줄에 99-198 창이 찍혔다: %s" % line)
+
+	# ⑥ walkfoeweek2: x는 120~124 닷새를 처음 품는 창 118(99~105의 넷보다 큼), y는 하루로 99에서 시작, 198 앞에서 끝나는 줄은 0줄
+	var week2 := Walk.foe_week_window_lines("h", long_rows, 99, 198)
+	var want_week2 := PackedStringArray(["walkfoeweek2,h,x,5,118", "walkfoeweek2,h,y,1,99"])
+	_expect(errs, week2 == want_week2, "[⑥] walkfoeweek2 줄이 기대와 다르다: %s" % str(week2))
+	var short_rows: Array[Dictionary] = []
+	for row in long_rows:
+		if int(row["day"]) <= 150:
+			short_rows.append(row)
+	_expect(errs, Walk.foe_week_window_lines("h", short_rows, 99, 198).is_empty(), "[⑥] 198 앞에서 끝나는 줄에 walkfoeweek2가 찍혔다")
 	return _ok(errs)
 
 
