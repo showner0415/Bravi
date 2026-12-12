@@ -24,7 +24,7 @@
 ## 2. 확인한 것 / 못 한 것
 
 - `tests/check.ps1 -Turn r09f`: C1 OK(k1-aa836b7 — fast 426 · stats 9 · 골든 same · UI 156 same), C2 OK(k1-fe5e0b2 — fast 311 · 걸음 여섯 · UI 156 same), C3 OK(k1-b823218 — fast 355 · 골든 · UI same), C4 OK(k1-0a6fd1c — fast 355 · 걷기 골든 42 · 100 same · UI same).
-- **계획 끝의 `check.ps1 -Full -Long`은 아직 못 돌렸다**(2026-12-13 — 백그라운드로 넘어간 셸이 메모리 부족으로 꺼졌다. C1~C4는 C마다 check OK, C5의 `verify.ps1` 걸음 치우기는 아무 확인도 안 거쳤다). 다음 세션이 맨 먼저 돌린다.
+- 계획 끝의 `check.ps1 -Full -Long` OK(2026-12-13, 트리 40e2b58 · k1-aa6826b — fast 426 · stats 6 파일 · smoke · counter 23 · 골든 42 · 100 · 500 same · 걷기 3000 · 상대 57 · 패턴 125 · UI 156, fail 0 — C5의 `verify.ps1` 걸음 치우기도 이 확인을 거쳤다).
 - 봇(60판씩, `-Bots`):
 
 | 판 | 걸음(손) | 감점 판 | 패배 | 평균 판 길이 | 문 · 기대 |
