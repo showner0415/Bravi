@@ -160,7 +160,7 @@
 | **판 R10** (사용자 직접) | 연습 화면의 새 시험 의뢰 + 첫 걸음의 진짜 판 넷(`carnival_2` · `after_hatter` · `dance_booth` · 져 주기 한 판) | 물음: 새 종류마다 손맛 · 값, T15(열 종류가 서로 다른가), 첫 걸음이 풀렸나, 4절 목록을 그대로 갈지 |
 | **R09f 바꾸기 ㄱ — 덧조건만 얹음** [R9-0-2 가 · 나] | 4절의 A · B · 금지 · 시간 창 · 무결 판(`variants/raffaele_pond`(시간 창) · `draper_belt`(금지 · 찌르기) · `pair_hatter`(B) · `bet_hand`, `chains/dyers_1` · `appeal_2` 등 — 판 R10 뒤 작업 0이 고름, 둘째 B 판은 05 · 07의 판에서만 찾는다: 덧조건 칸 · 사연 둘째 문단 · 정산 한마디), T523 `R08E_FILES`의 짝 표, `tests/score_script_tests.gd`, 골든(확인만 — 5절), `docs/story/characters.md`의 그 판 줄 | R08 D8 그대로: 목록 밖 채점 · 이벤트 골든이 글자까지 같고 걷기 골든이 안 움직인다. T117 · `SETTLE_MAX` · `HAGGLE_MAX` · T349 ④ · T404 OK. 한 번뿐인 판에 남은 부위 · 유효타만 0. 같은 날에 바꾼 판이 둘 이상 서지 않는지(R08 W6). design · tech 둘 다 |
 | **R09g 바꾸기 ㄴ — 본 조건 갈음** [R9-0-2 가 · 나, C가 있을 때] | 4절의 C · 끌어내기 판(`chains/town_gown_3` · `relic_3` · `dojo_2`, `variants/customs_boots` 등), 부위 의뢰를 세는 단언(작업 0이 `is TargetPartCondition` · `target_part` Grep), `_condition_sig`(R08f-3 — 사본 묶음에 들 때만) | D8. 1절의 셈을 다시 세어 보고서에(덧조건 없는 부위 · 유효타만 파일 · 같은 판 · 한 번뿐인 판). 끌어내기 판은 봇 `habit,` 띠(5067). T231(기록 손)이 글자까지 같다 — 움직이면 빈 기록의 점수 때문인지 글 때문인지 가른다(5절). design · tech 둘 다 |
-| **R09h 점검** (맨 끝 — 판 R10 바로 뒤로 당겨도 됨) | 문서만 — `docs/rules/commissions.md` 조건 타입 절 · CLAUDE.md 4장 요약 줄의 제안(메인이 고침), BACKLOG의 R09 줄 거두기, 이 로드맵의 줄이 갈 곳에 닿았는지 | 남은 것은 `docs/BACKLOG.md`로. 끝 물음 "셋째 묶음 / 닫음 / 다음 손맛 판(판 R11 — 바꾼 판의 진짜 손맛)" |
+| **R09h 점검** (맨 끝 — 판 R10 바로 뒤로 당겨도 됨) | 문서만 — `docs/rules/commissions.md` 조건 타입 절 · CLAUDE.md 4장 요약 줄의 제안(메인이 고침), BACKLOG의 R09 줄 거두기, 이 로드맵의 줄이 갈 곳에 닿았는지 | 남은 것은 `docs/BACKLOG.md`로. 끝 물음 "셋째 묶음 / 닫음 / 다음 손맛 판(판 R11 — 바꾼 판의 진짜 손맛)". **끝(2026-12-13, 결정 5198~5204)** |
 
 ## 위험
 
