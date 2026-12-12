@@ -1,6 +1,6 @@
 class_name ClientMotion
 extends Node
-## G08 7406: 손님 그림의 숨 · 서기 · 까딱임. 손대는 것은 Portrait의 position.y · rotation · pivot_offset · material뿐이고(7393),
+## G08 7406: 손님 그림의 숨 · 서기 · 까딱임 · 깜빡임. 손대는 것은 Portrait의 position.y · rotation · pivot_offset · material · texture(깜빡임 동안만)뿐이고(7393),
 ## 시계는 이 노드의 _process 누적 하나다(7402). 문이 닫히면 아무것도 붙이지 않는다(7389).
 
 const Ui := preload("res://scripts/day_ui.gd")
@@ -15,6 +15,11 @@ var _home_pos := Vector2.ZERO
 var _home_rot := 0.0
 var _home_pivot := Vector2.ZERO
 var _home_material: Material
+var _home_texture: Texture2D
+var _blink_tex: Texture2D
+var _blink_rng: RandomNumberGenerator
+var _blink_next := 0.0
+var _blink_left := 0.0
 var _active := false
 var _frozen := false
 var _clock := 0.0
@@ -43,6 +48,8 @@ static func attach(client: Control, role: StringName) -> ClientMotion:
 	motion._home_rot = portrait.rotation
 	motion._home_pivot = portrait.pivot_offset
 	motion._home_material = portrait.material
+	motion._home_texture = portrait.texture
+	motion._find_blink()
 	motion._material = ShaderMaterial.new()
 	motion._material.shader = BREATH_SHADER
 	client.add_child(motion)
@@ -63,12 +70,23 @@ static func follow(client: Node, flow: Node) -> void:
 
 
 ## 녹화 도구만: 숨 시계를 t에 놓고 서기 · 까딱임은 0으로 더 흐르지 않게 한다.
-func freeze_at(t: float) -> void:
+func freeze_at(t: float, eyes_closed := false) -> void:
 	_frozen = true
 	_clock = t
 	_settle = -1.0
 	_nod = -1.0
+	_blink_left = 0.0
+	if _blink_tex != null:
+		_portrait.texture = _blink_tex if eyes_closed else _home_texture
 	_apply()
+
+
+func has_blink() -> bool:
+	return _blink_tex != null
+
+
+func is_blinking() -> bool:
+	return _blink_tex != null and is_instance_valid(_portrait) and _portrait.texture == _blink_tex
 
 
 func advance(delta: float) -> void:
@@ -84,6 +102,7 @@ func advance(delta: float) -> void:
 		_apply()
 		return
 	_clock += delta
+	_step_blink(delta)
 	if not is_instance_valid(_flow):
 		_speaking = false
 	if not _partner:
@@ -115,10 +134,43 @@ func _engage() -> void:
 func _rest() -> void:
 	_active = false
 	_nod = -1.0
+	_blink_left = 0.0
+	_portrait.texture = _home_texture
 	_portrait.position = _home_pos
 	_portrait.rotation = _home_rot
 	_portrait.pivot_offset = _home_pivot
 	_portrait.material = _home_material
+
+
+## 7417: 감은 눈 장은 그림 폴더의 blink/ 아래 같은 이름. 차례는 파일 이름으로 씨를 둔 정해진 차례(무작위 아님).
+func _find_blink() -> void:
+	if _home_texture == null or _home_texture.resource_path.is_empty():
+		return
+	var path := _home_texture.resource_path
+	var blink_path := path.get_base_dir() + "/blink/" + path.get_file()
+	if not ResourceLoader.exists(blink_path):
+		return
+	_blink_tex = load(blink_path) as Texture2D
+	if _blink_tex == null:
+		return
+	_blink_rng = RandomNumberGenerator.new()
+	_blink_rng.seed = path.get_file().hash()
+	_blink_next = _blink_rng.randf_range(_data.blink_first_min, _data.blink_first_max)
+
+
+func _step_blink(delta: float) -> void:
+	if _blink_tex == null:
+		return
+	_blink_next -= delta
+	if _blink_left > 0.0:
+		_blink_left -= delta
+		if _blink_left <= 0.0:
+			_blink_left = 0.0
+			_portrait.texture = _home_texture
+	if _blink_next <= 0.0 and _blink_left <= 0.0:
+		_blink_left = _data.blink_time
+		_blink_next += _blink_rng.randf_range(_data.blink_every_min, _data.blink_every_max)
+		_portrait.texture = _blink_tex
 
 
 func _step_settle(delta: float) -> void:

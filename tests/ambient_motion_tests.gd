@@ -15,6 +15,9 @@ const NEW_FILES := [
 ]
 const BANNED := ["TIME", "get_ticks", "create_tween", "set_loops", "Particles", "core.time"]
 const STEP := 1.0 / 60.0
+const BLINK_DIR := "res://assets/art/clients/blink/"
+## 감은 눈 장에서 원 그림과 달라도 되는 상자(x, y, 너비, 높이). 새 장은 C1의 allow 상자 합으로 줄을 더한다.
+const BLINK_BOXES := {"pippo.png": Rect2i(192, 247, 94, 16)}
 
 const TEST_PATH := "user://bravi_test_settings_G08.json"
 
@@ -30,6 +33,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T863", "name": "닫힌 문: f(0) = 0 · 잠김 · 멈춤에서 손님 노드 · 재질 · 자리가 그대로, 새 파일에 내장 시계 글자 0", "fn": t863_closed_door},
 		{"id": "T864", "name": "열린 문의 손님: 자리 고정 · 서기 · 숨 · 까딱임 · 도는 트윈 0 · 꺼짐과 켜짐 · 짝은 숨만", "fn": t864_open_client},
 		{"id": "T865", "name": "움직임 데이터 상한 · 설정 갈래: 처음 값 · 모르는 칸 남김 · 바꿀 때만 적힘 · 데이터가 없으면 안 붙음", "fn": t865_limits_settings},
+		{"id": "T866", "name": "깜빡임: 감은 눈 장이 원 그림과 알파 같고 바뀐 곳이 눈 상자 안 · 데이터 상한 · 정해진 차례 · 꺼짐 · 짝은 안 깜빡임 · 잠김에서 안 찾음", "fn": t866_blink},
 	]
 
 
@@ -434,3 +438,154 @@ func _check_write(errs: Array[String]) -> void:
 	_expect(errs, motion is Dictionary and (motion as Dictionary).get("on") == true and (motion as Dictionary).get("later") == 7, "[설정] 저장 뒤 motion이 on 참 · later 7이 아님: %s" % str(motion))
 	var future: Variant = back.get("future")
 	_expect(errs, future is Dictionary and (future as Dictionary).get("x") == 1, "[설정] 모르는 갈래 future가 지워짐")
+
+
+func t866_blink() -> String:
+	var errs: Array[String] = []
+	var settings := _settings_node()
+	if settings == null:
+		return "Settings가 없음"
+	_check_blink_art(errs)
+	_check_blink_limits(errs)
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", true)
+	_check_blink_run(errs, settings)
+	_free_made()
+	_check_blink_none(errs)
+	_free_made()
+	AmbientMotion.force_unlocked = false
+	_check_blink_locked(errs)
+	_free_made()
+	settings.set("motion_on", true)
+	return _result(errs)
+
+
+func _read_png(path: String) -> Image:
+	var img := Image.new()
+	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+func _check_blink_art(errs: Array[String]) -> void:
+	var names: Array[String] = []
+	for file: String in DirAccess.get_files_at(BLINK_DIR):
+		if file.ends_with(".png"):
+			names.append(file)
+	_expect(errs, not names.is_empty(), "[그림] %s에 PNG가 없음" % BLINK_DIR)
+	for file in names:
+		var box: Variant = BLINK_BOXES.get(file)
+		_expect(errs, box is Rect2i, "[그림] %s가 BLINK_BOXES에 없음" % file)
+		var shut := _read_png(BLINK_DIR + file)
+		var open := _read_png("res://assets/art/clients/" + file)
+		_expect(errs, shut != null and open != null, "[그림] %s 또는 원 그림을 못 읽음" % file)
+		if not box is Rect2i or shut == null or open == null:
+			continue
+		_expect(errs, shut.get_size() == open.get_size(), "[그림] %s 크기가 원 그림과 다름" % file)
+		if shut.get_size() != open.get_size():
+			continue
+		var outside := 0
+		var alpha := 0
+		for y in shut.get_height():
+			for x in shut.get_width():
+				var a := shut.get_pixel(x, y)
+				var b := open.get_pixel(x, y)
+				if not is_equal_approx(a.a, b.a):
+					alpha += 1
+				if a != b and not (box as Rect2i).has_point(Vector2i(x, y)):
+					outside += 1
+		_expect(errs, alpha == 0, "[그림] %s 알파가 다른 화소 %d" % [file, alpha])
+		_expect(errs, outside == 0, "[그림] %s 상자 밖에서 바뀐 화소 %d" % [file, outside])
+
+
+func _check_blink_limits(errs: Array[String]) -> void:
+	var d := AmbientMotion.data()
+	if d == null:
+		errs.append("[데이터] 움직임 데이터를 못 읽음")
+		return
+	_expect(errs, d.blink_time >= 0.08 and d.blink_time <= 0.20, "[데이터] blink_time %s" % d.blink_time)
+	_expect(errs, d.blink_first_min > 0.0 and d.blink_first_min <= d.blink_first_max, "[데이터] blink_first %s~%s" % [d.blink_first_min, d.blink_first_max])
+	_expect(errs, d.blink_every_min > d.blink_time and d.blink_every_min <= d.blink_every_max, "[데이터] blink_every %s~%s" % [d.blink_every_min, d.blink_every_max])
+	_expect(errs, d.blink_first_max + d.blink_every_max <= 7.8 + 0.0001, "[데이터] first_max + every_max = %s" % (d.blink_first_max + d.blink_every_max))
+
+
+## 7.8초 동안 감음의 시작 시각을 모으며 감은 동안만 텍스처가 감은 장인지 본다.
+func _blink_starts(errs: Array[String], motion: ClientMotion, client: Control, portrait: TextureRect, home: Texture2D) -> Array[float]:
+	var starts: Array[float] = []
+	var lens: Array[float] = []
+	var run := 0
+	var steps := int(7.8 / STEP)
+	for i in range(1, steps + 1):
+		motion.advance(STEP)
+		var shut := portrait.texture != home
+		_expect(errs, shut == motion.is_blinking(), "[깜빡임] is_blinking이 텍스처와 다름 (%d)" % i)
+		_expect(errs, client.position == Ui.CLIENT_POS, "[깜빡임] Client.position이 벗어남")
+		if shut:
+			if run == 0:
+				starts.append(i * STEP)
+			run += 1
+		elif run > 0:
+			lens.append(run * STEP)
+			run = 0
+	var d := AmbientMotion.data()
+	for length in lens:
+		_expect(errs, absf(length - d.blink_time) <= STEP * 1.01, "[깜빡임] 감은 길이 %s (기대 %s ±STEP)" % [length, d.blink_time])
+	return starts
+
+
+func _check_blink_run(errs: Array[String], settings: Node) -> void:
+	var d := AmbientMotion.data()
+	var counter := _counter(PIPPO_PATH)
+	var client := _finish_slide(counter)
+	var motion := client.get_node_or_null(^"Motion") as ClientMotion
+	var portrait := client.get_node_or_null(^"Portrait") as TextureRect
+	if d == null or motion == null or portrait == null:
+		errs.append("[깜빡임] 손님 · Motion이 없음")
+		return
+	_expect(errs, motion.has_blink(), "[깜빡임] has_blink가 거짓")
+	var home := portrait.texture
+	var starts := _blink_starts(errs, motion, client, portrait, home)
+	_expect(errs, starts.size() >= 2, "[깜빡임] 7.8초 동안 감음 %d번 (기대 둘 이상)" % starts.size())
+	if starts.size() >= 2:
+		_expect(errs, starts[0] >= d.blink_first_min - STEP and starts[0] <= d.blink_first_max + STEP, "[깜빡임] 첫 감음 %s" % starts[0])
+		for i in range(1, starts.size()):
+			var gap: float = starts[i] - starts[i - 1]
+			_expect(errs, gap >= d.blink_every_min - STEP and gap <= d.blink_every_max + STEP, "[깜빡임] 간격 %s" % gap)
+	_free_made()
+	var again := _counter(PIPPO_PATH)
+	var client2 := _finish_slide(again)
+	var motion2 := client2.get_node_or_null(^"Motion") as ClientMotion
+	var portrait2 := client2.get_node_or_null(^"Portrait") as TextureRect
+	if motion2 != null and portrait2 != null:
+		var starts2 := _blink_starts(errs, motion2, client2, portrait2, portrait2.texture)
+		_expect(errs, starts2 == starts, "[깜빡임] 같은 이름인데 차례가 다름: %s / %s" % [str(starts), str(starts2)])
+		for i in 600:
+			motion2.advance(STEP)
+			if motion2.is_blinking():
+				break
+		_expect(errs, motion2.is_blinking(), "[깜빡임] 감는 때를 못 만남")
+		settings.set("motion_on", false)
+		motion2.advance(STEP)
+		_expect(errs, portrait2.texture == home and portrait2.material == null and not motion2.is_blinking(), "[꺼짐] 감는 중에 껐는데 텍스처 · 재질이 처음 값이 아님")
+		settings.set("motion_on", true)
+
+
+func _check_blink_none(errs: Array[String]) -> void:
+	var counter := _counter(PAIR_PATH)
+	for node_name: String in ["Client", "Partner"]:
+		var who := counter.get_node(NodePath(node_name))
+		var motion := who.get_node_or_null(^"Motion") as ClientMotion
+		var portrait := who.get_node(^"Portrait") as TextureRect
+		if motion == null:
+			continue
+		var home := portrait.texture
+		_expect(errs, not motion.has_blink(), "[깜빡임] %s가 has_blink 참" % node_name)
+		for i in 480:
+			motion.advance(STEP)
+		_expect(errs, portrait.texture == home, "[깜빡임] %s의 텍스처가 바뀜" % node_name)
+
+
+func _check_blink_locked(errs: Array[String]) -> void:
+	var counter := _counter(PIPPO_PATH)
+	_check_untouched(errs, counter.get_node(^"Client"), load(PIPPO_PATH) as Commission, "[잠김] 피포")

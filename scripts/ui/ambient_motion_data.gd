@@ -19,6 +19,15 @@ extends Resource
 @export var nod_time := 0.4
 @export var nod_every := 1.8
 @export var nod_deg := 1.5
+@export_group("깜빡임")
+## 초 — 감은 눈 장이 떠 있는 시간.
+@export var blink_time := 0.12
+## 초 — 붙은 뒤 첫 감음까지의 창.
+@export var blink_first_min := 0.8
+@export var blink_first_max := 1.8
+## 초 — 감음과 감음 사이 간격의 창.
+@export var blink_every_min := 2.5
+@export var blink_every_max := 6.0
 @export_group("짝")
 ## 주기의 비.
 @export var partner_delay := 0.5

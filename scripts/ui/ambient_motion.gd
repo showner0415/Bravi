@@ -1,6 +1,6 @@
 class_name AmbientMotion
 extends RefCounted
-## G08 7401: 인물 · 배경의 움직임이 열렸는가와 파형. 상태 없는 static이고 시계는 두지 않는다(7402 — 시계는 ClientMotion의 누적뿐).
+## G08 7401: 인물 · 배경의 움직임이 열렸는가와 파형. 상태 없는 static이고 시계는 두지 않는다(7402 — 시계는 움직임 노드(ClientMotion · RoomMotion)의 누적뿐).
 
 const DATA_PATH := "res://data/ambient_motion.tres"
 
