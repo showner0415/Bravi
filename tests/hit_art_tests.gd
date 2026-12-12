@@ -11,6 +11,10 @@ const SERAFINA_PATH := "res://data/opponents/opponent_04.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 const KNOCKED := &"armKnocked"
+const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
+## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
+const FACE_MIN := Vector2i(57, 64)
+const FACE_MAX := Vector2i(168, 206)
 
 var _tree: SceneTree
 var _made: Array[Node] = []
@@ -19,6 +23,7 @@ var _made: Array[Node] = []
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
+		{"id": "T860", "name": "바르톨로의 맞은 머리 · 쳐내진 팔 그림 데이터: 머리는 head와 크기 · 관절 · 단위 · 알파가 같고 바뀐 화소는 얼굴 상자 안, 팔은 열쇠 · 층 · arm_arts 밖, 다른 상대는 칸 없음", "fn": t860_hit_art_data},
 		{"id": "T861", "name": "맞은 순간의 그림: 스침·유효타의 맞은 머리(코어 0.2초 뒤·예비 동작·피하기에서는 상태 머리), 열린 패리의 쳐내진 팔(닫힌 패리·휩쓸기·무장 해제에서는 없음), 칸 없는 그림은 옛 동작, 읽기 층의 자리는 그대로", "fn": t861_hit_art},
 	]
 
@@ -128,6 +133,64 @@ func _feed(view: OpponentView, core: DuelCore, ev: Dictionary, t: float) -> void
 	view.update_view(core, t, 0.0)
 
 
+## 가져오기 전의 PNG도 읽도록 파일에서 바로 연다.
+func _image_of(pa: PartArt) -> Image:
+	return Image.load_from_file(ProjectSettings.globalize_path(pa.texture.resource_path))
+
+
+func t860_hit_art_data() -> String:
+	var errs: Array[String] = []
+	var art := load(BARTOLO_ART_PATH) as OpponentArt
+	if art.head_hit != null:
+		var hit := art.head_hit
+		var head := art.head
+		_expect(errs, hit.joint == head.joint and hit.units_per_px == head.units_per_px, "head_hit의 관절 · 단위가 head와 다름")
+		var a := _image_of(head)
+		var b := _image_of(hit)
+		_expect(errs, a != null and b != null and a.get_size() == b.get_size(), "head_hit의 크기가 head와 다름")
+		if a != null and b != null and a.get_size() == b.get_size():
+			a.convert(Image.FORMAT_RGBA8)
+			b.convert(Image.FORMAT_RGBA8)
+			var lo := Vector2i(1 << 20, 1 << 20)
+			var hi := Vector2i(-1, -1)
+			var alpha_diff := 0
+			for y in a.get_height():
+				for x in a.get_width():
+					var ca := a.get_pixel(x, y)
+					var cb := b.get_pixel(x, y)
+					if not is_equal_approx(ca.a, cb.a):
+						alpha_diff += 1
+					if ca != cb:
+						lo = Vector2i(mini(lo.x, x), mini(lo.y, y))
+						hi = Vector2i(maxi(hi.x, x), maxi(hi.y, y))
+			_expect(errs, alpha_diff == 0, "head_hit의 알파가 head와 다른 화소 %d" % alpha_diff)
+			_expect(errs, hi.x < 0 or (lo.x >= FACE_MIN.x and lo.y >= FACE_MIN.y and hi.x <= FACE_MAX.x and hi.y <= FACE_MAX.y),
+					"바뀐 화소의 상자 %s~%s가 얼굴 상자 밖" % [lo, hi])
+	if art.arm_knocked != null:
+		var knocked := art.arm_knocked
+		_expect(errs, knocked.key == KNOCKED, "arm_knocked의 열쇠가 armKnocked가 아님")
+		_expect(errs, art.arm_arts.size() == 3, "arm_arts 수가 3이 아님: %d" % art.arm_arts.size())
+		for arm_art in art.arm_arts:
+			_expect(errs, arm_art != knocked and arm_art.key != KNOCKED, "arm_arts에 쳐내진 팔이 들어 있음")
+		var parts: Array = []
+		for layer in knocked.layers:
+			parts.append(layer.part)
+			if layer.part == DT.Part.SWORD_HAND:
+				_expect(errs, layer.outline.size() >= 3, "주먹 층에 outline이 없음")
+			if layer.part == -1:
+				_expect(errs, layer.tip.x >= 0.0, "칼 층에 tip이 없음")
+		_expect(errs, parts == [-1, 3, 4], "층의 part가 -1 · 3 · 4가 아님: %s" % [parts])
+	# 시범 한 명: 바르톨로 말고는 두 칸이 비어 있다.
+	var dir := DirAccess.open("res://data/opponents")
+	for file in dir.get_files():
+		if not file.begins_with("opponent_") or not file.ends_with(".tres") or file == OPPONENT_PATH.get_file():
+			continue
+		var other := load("res://data/opponents/" + file) as OpponentData
+		if other != null and other.art != null:
+			_expect(errs, other.art.head_hit == null and other.art.arm_knocked == null, "%s의 그림에 맞은 순간 칸이 있음(시범 한 명)" % file)
+	return _result(errs)
+
+
 func t861_hit_art() -> String:
 	var errs: Array[String] = []
 	var weapon: WeaponData = load(WEAPON_PATH)
@@ -225,6 +288,11 @@ func t861_hit_art() -> String:
 	# ⑨ 칸 없는 그림(바르톨로 원본 · 세라피나)은 같은 사건 열에서 상태 머리 · 상태 팔 그대로
 	for path: String in [OPPONENT_PATH, SERAFINA_PATH]:
 		var plain_opp := load(path) as OpponentData
+		if path == OPPONENT_PATH:  # 바르톨로는 칸을 가진다(C2) — 칸을 비운 사본으로 옛 동작을 잰다
+			plain_opp = plain_opp.duplicate() as OpponentData
+			plain_opp.art = plain_opp.art.duplicate() as OpponentArt
+			plain_opp.art.head_hit = null
+			plain_opp.art.arm_knocked = null
 		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 그림에 맞은 순간 칸이 있음(시범 한 명)" % path)
 		var plain_view := _spawn_view()
 		var plain_core := States.make_core(false, path)

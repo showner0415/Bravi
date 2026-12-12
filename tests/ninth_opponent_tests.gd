@@ -261,7 +261,7 @@ func _t184_arm_art(errs: Array[String]) -> void:
 ## 다른 여덟의 그림 데이터 파일 해시(058c 작업 11 시점). 멧돼지의 그림이 사람의 그림 데이터를 건드리지 않았다는 지킴이다.
 const OTHER_ART_SHA := {
 	"agostino": "a2df5366a6dfeb8ae8ee1da0e7a0f010b7e8ab042664d65832dd7e3b5e5f9273",
-	"bartolo": "e1b72f9fce33dc1d8a9f1ec219e3fcb259ad9722cf73cfa3dd8dbc0ca2794a9b",
+	"bartolo": "141cff054888df4642cfc195a4ea59704effdbcbe29971518ca7c9e8c80a2622",
 	"beatrice": "01014895480f5ecf2d14d6f9b3a5c059f00ce8181c3a92ee884cbd6ef6ee0169",
 	"bruno": "a6d29296d6f04b0a15f2853bc3a38c2fd0026a208050354cbb0740331a35339c",
 	"cornelia": "09a74e7bd1216579cfff31589ba5f7d6e3e8858b5254d3195cc4819206ac870f",

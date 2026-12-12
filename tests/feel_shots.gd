@@ -4,6 +4,7 @@ const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
 ## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
 ## 묶음 I(계획 R05a, 5장): I1 세라피나의 파고드는 찌르기 예비 동작 가운데 · I2 굴리엘모의 밀치기 예비 동작 가운데(밀착) · I3 밀쳐진 순간 뒤 0.2초 · I4 빠져서 받은 빈틈 · I5 굴리엘모의 큰 베기 예비 동작 가운데(밀착, I2와 실루엣을 견준다). 데이터(두 상대의 둘째 버릇)가 있어야 서므로 -Group I로만 돈다(기본 목록에 없다).
+## 묶음 M(계획 G06, 8장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤 — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
@@ -89,6 +90,11 @@ func _want_k() -> bool:
 	return _groups.has("K")
 
 
+## 묶음 M도 그룹을 안 주면 돌지 않는다(계획 G06 결정 7382 — 기본 186장 그대로).
+func _want_m() -> bool:
+	return _groups.has("M")
+
+
 func _want_g(sub: String) -> bool:
 	return _groups.is_empty() or _groups.has("G") or _groups.has(sub)
 
@@ -164,6 +170,11 @@ func _build_plan() -> void:
 				["K3-beatrice-brim", "opponent_06", "grazed_chain"], ["K4-beatrice-feint", "opponent_06", "own_feint"],
 				["K5-cornelia-slash", "opponent_08", "grazed_chain"], ["K6-cornelia-cover", "opponent_08", "own_cover"]]:
 			_plan.append({"group": "K", "kind": "k", "name": spec[0], "stem": spec[1], "which": spec[2]})
+	if _want_m():
+		for spec: Array in [["M1-bartolo-graze", "opponent_01", "graze"], ["M2-bartolo-graze-0.2s", "opponent_01", "graze_later"], ["M3-bartolo-hit", "opponent_01", "hit"],
+				["M4-bartolo-parry", "opponent_01", "parry"], ["M5-bartolo-parry-0.3s", "opponent_01", "parry_later"], ["M6-bartolo-parry-disarm", "opponent_01", "parry_disarm"],
+				["M7-serafina-graze", "opponent_04", "graze"], ["M8-serafina-parry", "opponent_04", "parry"]]:
+			_plan.append({"group": "M", "kind": "m", "name": spec[0], "stem": spec[1], "which": spec[2]})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -220,6 +231,9 @@ func _pose(item: Dictionary) -> void:
 		return
 	if item.get("kind") == "k":
 		_pose_k(item)
+		return
+	if item.get("kind") == "m":
+		_pose_m(item)
 		return
 	if item.has("kind"):
 		_pose_body(item)
@@ -1413,6 +1427,98 @@ func _pose_k(item: Dictionary) -> void:
 		hint_ok = hint_ok and String(m["hint"]).contains("다시 올려라")
 	item["ok"] = m["diff"] <= 0.01 and hint_ok
 	item["line"] = "name=%s,lean=%.1f,arm=%.1f,torso=%.1f/%.1f,label_diff=%.3f,hint=%s" % [m["title"], m["lean"], m["arm"], m["torso"].x, m["torso"].y, m["diff"], m["hint"]]
+
+
+# ================================================================ M: 맞은 순간의 그림 (계획 G06 결정 7382)
+
+const M_FIST_LIMIT := 0.3
+const M_KNOCKED := &"armKnocked"
+
+
+func _m_head_texture(opp: OpponentView) -> Texture2D:
+	return (opp.call("_art_of", DT.Part.HEAD) as Sprite2D).texture
+
+
+func _m_shown(opp: OpponentView) -> Array:
+	var shown: Array = []
+	var groups: Dictionary = opp.get("_arm_groups")
+	for key: StringName in groups:
+		if (groups[key] as Node2D).visible:
+			shown.append(key)
+	shown.sort()
+	return shown
+
+
+## 쳐내진 팔의 주먹 층 가운데와 _hand 노드의 화면 거리, 화면 주먹 폭. 숨은 묶음도 변환은 그대로 잰다.
+func _m_fist(opp: OpponentView, art: OpponentArt) -> Dictionary:
+	var groups: Dictionary = opp.get("_arm_groups")
+	var group := groups.get(M_KNOCKED) as Node2D
+	for i in art.arm_knocked.layers.size():
+		var layer: ArmLayer = art.arm_knocked.layers[i]
+		if layer.part != DT.Part.SWORD_HAND:
+			continue
+		var sprite := group.get_child(i) as Sprite2D
+		var size := sprite.texture.get_size()
+		var centre := sprite.to_global(sprite.offset + size * 0.5)
+		return {"d": centre.distance_to((opp.get_node(^"Torso/Arm/Hand") as Node2D).global_position), "w": size.x * sprite.get_global_transform().get_scale().x}
+	return {"d": 0.0, "w": 1.0}
+
+
+func _pose_m(item: Dictionary) -> void:
+	var core := _make_body_node(item["stem"])
+	var opp := _node.get("_opponent_view") as OpponentView
+	var art := core.opponent_data.art
+	var which: String = item["which"]
+	var atk := _find_attack(core.opponent_data, "thrust")
+	if atk == null:
+		atk = core.opponent_data.attacks[0]
+	var t := States.put(core, DT.OpponentState.RECOVERY, atk, 0.5, DT.Distance.ENGAGE)
+	_frame(core, t)
+	var state_head := _m_head_texture(opp)
+	var groups_before := _m_shown(opp)
+	var labels := _label_points(opp)
+	var ev: Dictionary
+	if which.begins_with("parry"):
+		ev = {"type": DuelRecord.STRIKE, "result": DT.StrikeResult.PARRIED, "next_strike": -1.0, "braced": false, "closed": false, "attack": atk}
+	else:
+		var result: int = DT.AttackResult.HIT if which == "hit" else DT.AttackResult.GRAZE
+		ev = {"type": DuelRecord.ATTACK, "result": result, "part": DT.Part.TORSO, "direction": DT.Direction.LEFT, "cells": 1, "dodged": false, "rash": false, "posture_gain": 0}
+	ev["t"] = t - 0.9 * DELTA
+	opp.on_event(ev)
+	_frame(core, t)
+	if which == "graze_later":
+		_frame(core, t + 0.2)
+	elif which == "parry_later":
+		_frame(core, t + 0.3)
+	elif which == "parry_disarm":
+		opp.start_disarm()
+		_frame(core, t)
+	var head := _m_head_texture(opp)
+	var shown := _m_shown(opp)
+	var has_head := art.head_hit != null
+	var has_arm := art.arm_knocked != null
+	var ok := true
+	var fist := {"d": 0.0, "w": 1.0}
+	if has_arm:
+		fist = _m_fist(opp, art)
+	match which:
+		"graze":
+			ok = (head == art.head_hit.texture if has_head else head == state_head) and shown == groups_before
+		"graze_later":
+			ok = head == state_head and shown == groups_before
+		"hit":
+			ok = head == art.head_hit.texture if has_head else head != null
+		"parry":
+			ok = head == state_head and (shown == [M_KNOCKED] if has_arm else shown == groups_before)
+			ok = ok and fist["d"] <= M_FIST_LIMIT * fist["w"]
+		"parry_later":
+			ok = head == state_head and shown == groups_before
+		"parry_disarm":
+			ok = not shown.has(M_KNOCKED) and opp.is_disarmed() and opp.flying_sword() != null
+			ok = ok and fist["d"] <= M_FIST_LIMIT * fist["w"]
+	var diff := _label_diff(labels, _label_points(opp))
+	item["ok"] = ok and diff <= 0.01
+	item["line"] = "head_hit=%d,head=%s,groups=%s,fist_d=%.2f,fist_w=%.1f,label_diff=%.3f" % [int(has_head and head == art.head_hit.texture), "state" if head == state_head else "other", shown, fist["d"], fist["w"], diff]
 
 
 func _pose_i(item: Dictionary) -> void:

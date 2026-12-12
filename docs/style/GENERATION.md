@@ -1196,3 +1196,19 @@
 최종: 옛 장 + `docs/style/tools/facetouch.ps1 -Src <옛 장> -Overlay docs/style/samples/G05-client-pippo-face.psd1`(선 색 `#332014`, 생성 장의 획만 `Stamp`, 허용 상자 `172,222,272,224;172,225,280,266;224,328,248,350`) → `assets/art/clients/pippo.png` 450×675, sha256 `7E7C24DC4BA5967762AB9C3A78D25E5A370A8A21E6DEE1A547ADA0D101F701BF`(옛 `D7115D62590416B005D84E15383663E52825840A612D84FE9E05AE03F4218291`). `-Verify`: 허용 상자 밖 바뀐 화소 0 · 안 5208 · 낯선 색 0 · `allow_hits` other 0 · protect 0, `ALIGN=OK`(scale 0.4393 · scale_rel 0.9996 · aspect_diff 0.0018).
 
 사용자 답(판 S-F, 2026-12-12, 선택창): G2 — 입이 보는 쪽 오른쪽으로 조금 비낀 것을 넣는다(결정 7366 · 7369). 쓴 생성 2장 / 상한 3(1장은 쓰지 않음).
+
+### 계획 G06 (2026-12-12, 바르톨로의 맞은 표정 · 쳐내진 팔. 몫: 생성 6장 상한, 생성 5 · 쓴 장 1 · 버린 4)
+
+호출은 다섯이다(`docs/style/tools/run-codex.ps1 -Plan G06 -G bartolo -Name face1|face2|arm1|arm2|arm3 -Images <절대 경로>`, 모델 `gpt-6.2-sol` · 추론 `high`). 프롬프트 `docs/style/prompts/G06-bartolo-<이름>.txt`. 입력: 얼굴은 `docs/style/basis/bartolo-parts.png` sha256 `BDEB1CDC8FF03FF8E88FE885D9D69EC5E6441E847EF5D33C7981453A8F5C701D`, 팔은 `docs/style/basis/bartolo-arms2.png` sha256 `F3C96390DF14CED256DC1118BFD486314C5C15F026E8997C3E5D6245AEB7EDF1`(arm3의 입력은 같은 시트로 기록 — 호출 기록으로 따로 확인하지 못함).
+
+| # | 후보 | 결과 | 쓴 곳 |
+|---|---|---|---|
+| 1 | face1 | `generated/G06-bartolo-face1.png` sha256 `686114F8DE88D99FEC1E0143A34A08EA1705BBC96075DD997EBA0099CC548C24` | 버림(판 S-G6-1 "지금처럼 각도만") |
+| 2 | face2 | `generated/G06-bartolo-face2.png` sha256 `DED5DAF918FDB4769ACB1DCCA8035632FE82FD8C7DFB7A83A321742C2F84ABC5` | 버림(같은 판) |
+| 3 | arm1 = K1 | `generated/G06-bartolo-arm1.png` sha256 `B1A9ADA643494CFFD88726DEE0D4B32C74043EBB928371BF9E1A52B81DA9B892` — 부탁 60° · 실측 약 28.5° | 씀 → `basis/bartolo-arms-knocked.png`(복사) |
+| 4 | arm2 = K2 | `generated/G06-bartolo-arm2.png` sha256 `6E901340FFE7C1EA6E202059D0E6FD8ECCED5AACB3443E0219532CFB80CF51F2` — 부탁 35° · 실측 약 24.9° | 버림(K1과 4°밖에 안 다름) |
+| 5 | arm3 = K3 | `generated/G06-bartolo-arm3.png` sha256 `EBC0330E27A3FC032EA7554E39FCC44CC555923E65FF6A6D9D3CDBB8AA081C21` — 부탁 약 75° · 실측 약 85° | 버림(판 "다시"의 1장. 'up' 규칙으로 주먹이 안 잘려 상자 자르기로 살렸으나 판 S-G6b에서 K1을 고름) |
+
+최종: `docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/bartolo-arms-knocked.png -Layout docs/style/tools/cutarms-G06-bartolo.psd1 -Out <폴더>`(단위 0.30, `rotation_deg` 178.05) → `assets/art/opponents/bartolo/arm_knocked_sword.png` `61C373E4F2A9848018BF71F7D63B02B13FCF691511B552660B1276F26B45A925` · `arm_knocked.png` `9D47A29B5F462178F536EE4F1356672515D0A7A65975AA45F796342189C40F5F` · `arm_knocked_fist.png` `DEEA398F575AB44836C0BC68BAB193BF2F94F4480BE93EC80ED83046FE863F3B`. 저장소 경로로 다시 잘라 세 장 모두 해시 같음.
+
+사용자 답: 판 S-G6-1 "지금처럼 각도만"(머리 그림 0), 판 S-G6-2 "다시" → 판 S-G6b "K1"(2026-12-12, 선택창, 결정 7381). 쓴 생성 1장 / 상한 6(얼굴 2 · 팔 3은 버림).

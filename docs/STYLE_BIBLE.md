@@ -182,7 +182,7 @@
 
 **이름·계층·원점**(결정 12. 바꾸면 리깅이 깨진다): `Legs` / `Torso` > `Head` > `Hat` / `Torso` > `Arm` > `Hand` > `Sword`, 원점은 관절 위치. 칼 팔은 보는 쪽 왼쪽이다.
 
-**기준 시트의 파츠 이름**(견본과 `basis/README.md`의 손질 값이 쓰는 이름): Head · HeadOops · HeadDizzy, Hat, Feather, Torso, Legs, Arm, Hand, Sword(`bartolo-parts`), ArmUp · ArmUpSword, ArmThrust · ArmThrustSword · ArmThrustBlade(`bartolo-arms`). 게임에서는 주먹을 소매에서 갈라 ArmUpFist · ArmThrustFist를 더한다(칼 든 손이 따로 조준·번쩍임을 받게, 결정 267). 계획 030c부터 따로 그린 팔은 `bartolo-arms2`에서 자르고 대기의 겨누는 팔 ArmAim · ArmAimFist · ArmAimSword · ArmAimBlade를 더한다(결정 283·288). 브루노(`bruno-parts`·`bruno-arms`, 계획 035)도 같은 이름이다.
+**기준 시트의 파츠 이름**(견본과 `basis/README.md`의 손질 값이 쓰는 이름): Head · HeadOops · HeadDizzy, Hat, Feather, Torso, Legs, Arm, Hand, Sword(`bartolo-parts`), ArmUp · ArmUpSword, ArmThrust · ArmThrustSword · ArmThrustBlade(`bartolo-arms`), ArmKnocked · ArmKnockedSword · ArmKnockedFist(`bartolo-arms-knocked`, 계획 G06). 게임에서는 주먹을 소매에서 갈라 ArmUpFist · ArmThrustFist를 더한다(칼 든 손이 따로 조준·번쩍임을 받게, 결정 267). 계획 030c부터 따로 그린 팔은 `bartolo-arms2`에서 자르고 대기의 겨누는 팔 ArmAim · ArmAimFist · ArmAimSword · ArmAimBlade를 더한다(결정 283·288). 브루노(`bruno-parts`·`bruno-arms`, 계획 035)도 같은 이름이다.
 
 **단위와 맞추기**(결정 188·214):
 
@@ -201,7 +201,7 @@
 
 **상태 색의 층**(결정 181·188): 상태 색은 칠에만 80%로 입히고 선은 그대로 둔다. 래스터 그림에서는 sRGB의 Y가 0.22 아래면 선, 0.30 위면 칠, 그 사이는 비례로 가려 칠에만 섞는다. 이 문턱을 바꾸지 않는다(4단계 셰이더의 값). **칼은 상태 색을 받지 않는다**: 칼이 든 팔 그림은 칼을 다른 다각형으로 잘라 색을 입히지 않는다(결정 241).
 
-**따로 그린 팔**: 큰 베기의 예비 동작과 찌르기의 타격·회수에만 쓴다(결정 220·240). 칼까지 그림에 들어 있어 그 동안은 Hand와 Sword의 그림을 감춘다. 바꿔 끼우는 때는 15절.
+**따로 그린 팔**: 큰 베기의 예비 동작과 찌르기의 타격·회수에만 쓴다(결정 220·240). 칼까지 그림에 들어 있어 그 동안은 Hand와 Sword의 그림을 감춘다. 바꿔 끼우는 때는 15절. 열린 패리 직후(약 0.225초)에는 쳐내진 팔 `ArmKnocked*`를 쓴다(계획 G06, 지금 바르톨로뿐).
 
 ## 6. 배경과 UI
 
