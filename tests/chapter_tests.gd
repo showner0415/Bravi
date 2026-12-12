@@ -30,7 +30,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T257", "name": "3장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 갈래 둘 · 끝 글 셋 · 이야기 · 열쇠 의뢰(대련 × 세라피나) · 곁 의뢰(받아 주기 × 굴리엘모) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t257_chapter_three_data},
 		{"id": "T259", "name": "4장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 갈래 둘(page · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(칼 든 손 × 바스티아노) · 곁 의뢰(대련 × 로렌초) · 사연의 귀띔 · 조합 · 곁의 먼저 만남", "fn": t259_chapter_four_data},
 		{"id": "T258", "name": "실제 일정의 2장 → 3장: 2장 끝 폐점의 카드와 다음 날의 카드 · 10일차에 문이 열림(bent · base) · 11일차 열쇠 손님 · 13일차 곁 이야기 · 끝 셋 · 3장 뒤의 카드 · 날이 이른 폐점 · 궂은일 둘의 oath_bent", "fn": t258_chapter_two_to_three},
-			{"id": "T534", "name": "궂은일 반쯤의 맹세(R09c 5126 · 5127): 70점에 oath_bent · 해낸 일 수 그대로 · 3장 bent · 문턱 함수", "fn": t534_grim_oath},
+			{"id": "T534", "name": "궂은일 반쯤(R09e2 5167): 70점엔 맹세도 해낸 일 수도 그대로 · 3장 base · 평판만 궂은일 0", "fn": t534_grim_oath},
 		{"id": "T260", "name": "실제 일정의 3장 → 4장: 3장 끝 폐점의 카드 · 14일차에 문이 열림(page · base) · 14일차 열쇠 손님 · 16일차 곁 이야기 · 끝 셋 · 4장 뒤의 조용함 · 날이 이른 폐점 · 바스티아노는 4장 열쇠로만", "fn": t260_chapter_three_to_four},
 		{"id": "T261", "name": "5장 데이터(장은 꺼진 채): 문턱(문턱은 T407) · 다시 청함(둘 · 사흘 · 문단 둘) · 갈래 둘(letgo · base) · 끝 글 셋 · 이야기 · 열쇠 의뢰(무장 해제 × 바스티아노, 출혈 하나면 해냄이 아님) · 사연의 귀띔 · 조합", "fn": t261_chapter_five_data},
 		{"id": "T262", "name": "실제 일정의 4장 → 5장과 다시 청함: 4장 끝 폐점의 카드 · 16일차에 문이 열림(letgo · base) · 17일차 열쇠 손님 · 진 판의 다시 청함(20 · 23일차) · 날을 건너뛰지 않는 끝 넷 · 5장 뒤의 조용함 · 바스티아노 · 무장 해제는 4 · 5장 열쇠로만", "fn": t262_chapter_four_to_five},
@@ -1560,7 +1560,7 @@ func t258_chapter_two_to_three() -> String:
 	var early_card := StoryText.closing_card(day9.flags, schedule.chapters, 9, day9.reputation, day9.closing_summary())
 	_expect(errs, str(early_card.get("progress", "")) == StoryText.PROGRESS_DAY_FMT % 11, "[⑦] 9일차 폐점 카드의 진행 줄이 날만 막는 꼴이 아니다 %s" % str(early_card))
 
-	# ⑧ 궂은일 둘: 해냄 · 부분이면 flags에 story.oath_bent, 못 해냄 · 돌려보냄이면 없다(R09c 5126)
+	# ⑧ 궂은일 둘: 해냄이면 flags에 story.oath_bent, 부분 · 못 해냄 · 돌려보냄이면 없다(R09e2 5167 — R09c 5126을 되돌림)
 	for path in NOBLE_PATHS:
 		var noble := load(path) as Commission
 		if noble == null:
@@ -1569,7 +1569,7 @@ func t258_chapter_two_to_three() -> String:
 		var tag: String = str(path).get_file()
 		for kind in ["full", "partial", "failed"]:
 			var flags := _settle_flags(noble, _noble_record(noble, kind))
-			_expect(errs, flags.has(OATH_FLAG) == (kind != "failed"), "[⑧ %s] %s: flags에 %s가 %s %s" % [tag, kind, OATH_FLAG, "없다" if kind != "failed" else "있다", str(flags)])
+			_expect(errs, flags.has(OATH_FLAG) == (kind == "full"), "[⑧ %s] %s: flags에 %s가 %s %s" % [tag, kind, OATH_FLAG, "없다" if kind == "full" else "있다", str(flags)])
 		_expect(errs, not _settle_flags(noble, null).has(OATH_FLAG), "[⑧ %s] 돌려보냈는데 %s가 있다" % [tag, OATH_FLAG])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
@@ -1599,7 +1599,7 @@ func _noble_story_day(noble: Commission, tale: TaleData, kind: String) -> Dictio
 		out["flags"] = day.flags
 		out["success"] = bool(result["success"])
 		for item: Array in result.get("reputation_items", []):
-			if item[0] == ReputationRules.ITEM_SUCCESS_BAD:
+			if item[0] == ReputationRules.ITEM_GRIM_PART:
 				out["grim_item"] = true
 	return out
 
@@ -1609,7 +1609,7 @@ func t534_grim_oath() -> String:
 	if _real_chapter() == null or _base_schedule.chapters.size() < 3:
 		return "실제 일정에 장 셋이 없다"
 	var third := _base_schedule.chapters[2] as StoryChapter
-	# ① 70점(부분)이면 oath_bent · 해낸 일 수 그대로 · success 거짓 · 평판 항목 "궂은일을 해냈다". 해냄은 +1, 못 해냄은 플래그도 수도 그대로
+	# ① 70점(부분)이면 플래그 없음 · 해낸 일 수 그대로 · success 거짓 · 평판 항목 "궂은일에 손을 댔다". 해냄은 플래그 · +1, 못 해냄은 둘 다 그대로
 	for path in NOBLE_PATHS:
 		var noble := load(path) as Commission
 		var tale := load(TALE_DIR + String(path).get_file()) as TaleData
@@ -1623,13 +1623,15 @@ func t534_grim_oath() -> String:
 			errs.append("[① %s] %d일차 줄에 서지 않았다" % [tag, tale.from_day])
 			continue
 		var partial_flags := PackedStringArray(partial["flags"])
-		_expect(errs, partial_flags.has(OATH_FLAG), "[① %s] 부분: %s가 없다 %s" % [tag, OATH_FLAG, str(partial_flags)])
+		_expect(errs, not partial_flags.has(OATH_FLAG), "[① %s] 부분: %s가 있다 %s" % [tag, OATH_FLAG, str(partial_flags)])
 		_expect(errs, int(partial["after"]) == int(partial["before"]), "[① %s] 부분: 해낸 일 수가 %d → %d로 움직였다" % [tag, int(partial["before"]), int(partial["after"])])
 		_expect(errs, not bool(partial["success"]), "[① %s] 부분: result.success가 참이다" % tag)
-		_expect(errs, bool(partial["grim_item"]), "[① %s] 부분: 평판 항목에 궂은일을 해냈다가 없다" % tag)
+		_expect(errs, bool(partial["grim_item"]), "[① %s] 부분: 평판 항목에 궂은일에 손을 댔다가 없다" % tag)
 		var full := _noble_story_day(noble, tale, "full")
+		var full_flags := PackedStringArray()
 		if bool(full["found"]):
-			_expect(errs, PackedStringArray(full["flags"]).has(OATH_FLAG) and int(full["after"]) == int(full["before"]) + 1, "[① %s] 해냄: 플래그 · 해낸 일 수 +1이 아니다" % tag)
+			full_flags = PackedStringArray(full["flags"])
+			_expect(errs, full_flags.has(OATH_FLAG) and int(full["after"]) == int(full["before"]) + 1, "[① %s] 해냄: 플래그 · 해낸 일 수 +1이 아니다" % tag)
 		else:
 			errs.append("[① %s] 해냄 판에서 줄에 서지 않았다" % tag)
 		var failed := _noble_story_day(noble, tale, "failed")
@@ -1637,13 +1639,14 @@ func t534_grim_oath() -> String:
 			_expect(errs, not PackedStringArray(failed["flags"]).has(OATH_FLAG) and int(failed["after"]) == int(failed["before"]), "[① %s] 못 해냄: 플래그가 있거나 해낸 일 수가 움직였다" % tag)
 		else:
 			errs.append("[① %s] 못 해냄 판에서 줄에 서지 않았다" % tag)
-		# ② 70점의 flags로 3장이 bent, 플래그를 빼면 base(걷기 손에 70점이 없어 걷기 대신 이것으로 본다)
-		_expect(errs, StoryLine.pick_branch(third, partial_flags) == "bent", "[② %s] 70점의 flags로 3장 갈래가 bent가 아니다" % tag)
-		var without := PackedStringArray()
-		for flag in partial_flags:
-			if flag != OATH_FLAG:
-				without.append(flag)
-		_expect(errs, StoryLine.pick_branch(third, without) == "base", "[② %s] 플래그를 뺀 flags로 3장 갈래가 base가 아니다" % tag)
+		# ⑥ 맹세와 해낸 일 수는 한 문턱이라 갈라질 수 없다
+		for row: Array in [[partial_flags, partial], [full_flags, full], [PackedStringArray(failed["flags"]), failed]]:
+			var row_out: Dictionary = row[1]
+			if bool(row_out["found"]):
+				_expect(errs, PackedStringArray(row[0]).has(OATH_FLAG) == (int(row_out["after"]) == int(row_out["before"]) + 1), "[⑥ %s] 맹세와 해낸 일 수가 갈라졌다" % tag)
+		# ② 해냄의 flags로 3장이 bent, 70점의 flags로는 base
+		_expect(errs, StoryLine.pick_branch(third, full_flags) == "bent", "[② %s] 해냄의 flags로 3장 갈래가 bent가 아니다" % tag)
+		_expect(errs, StoryLine.pick_branch(third, partial_flags) == "base", "[② %s] 70점의 flags로 3장 갈래가 base가 아니다" % tag)
 	# ③ dun_master(해냄 −2, success_flags 없음): 1~70점이어도 dunned_master만 있고 oath_bent는 없다
 	var dun := load("res://data/commissions/variants/dun_master.tres") as Commission
 	var dun_cond := dun.conditions[0] as TargetPartCondition

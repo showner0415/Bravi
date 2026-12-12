@@ -491,18 +491,20 @@ func _old_items(effect: Dictionary, score: int, tip_floor: int, won: bool, scale
 func _check_grim_table(errs: Array[String]) -> void:
 	var rules := load(REPUTATION_PATH) as ReputationRules
 	var effect := {"accept": -2, "success": -4, "fail": -1}
-	var done := [[ReputationRules.ITEM_ACCEPT_BAD, -2], [ReputationRules.ITEM_SUCCESS_BAD, -4]]
 	for score in [100, 70, 1]:
 		var items := rules.settle_items(effect, score, TIP_FLOOR)
+		var done := [[ReputationRules.ITEM_ACCEPT_BAD, -2], [ReputationRules.ITEM_SUCCESS_BAD if score > TIP_FLOOR else ReputationRules.ITEM_GRIM_PART, -4]]
 		_expect(errs, items == done, "[① %d점] 항목 %s (기대 %s)" % [score, str(items), str(done)])
+	var names7 := [ReputationRules.ITEM_ACCEPT_GOOD, ReputationRules.ITEM_ACCEPT_BAD, ReputationRules.ITEM_WIN, ReputationRules.ITEM_SUCCESS, ReputationRules.ITEM_SUCCESS_BAD, ReputationRules.ITEM_PERFECT, ReputationRules.ITEM_FAIL]
+	_expect(errs, not names7.has(ReputationRules.ITEM_GRIM_PART), "[①] ITEM_GRIM_PART가 다른 여섯 이름과 같다")
 	var zero := rules.settle_items(effect, 0, TIP_FLOOR)
 	_expect(errs, zero == [[ReputationRules.ITEM_ACCEPT_BAD, -2], [ReputationRules.ITEM_FAIL, -1]], "[① 0점] 항목 %s" % str(zero))
 	var doubled := rules.settle_items(effect, 50, TIP_FLOOR, false, 200)
-	_expect(errs, doubled == [[ReputationRules.ITEM_ACCEPT_BAD, -4], [ReputationRules.ITEM_SUCCESS_BAD, -8]], "[① 배율 200의 50점] 항목 %s" % str(doubled))
+	_expect(errs, doubled == [[ReputationRules.ITEM_ACCEPT_BAD, -4], [ReputationRules.ITEM_GRIM_PART, -8]], "[① 배율 200의 50점] 항목 %s" % str(doubled))
 	var with_win := effect.duplicate()
 	with_win["win"] = 1
 	var won := rules.settle_items(with_win, 50, TIP_FLOOR, true)
-	_expect(errs, _names(won) == [ReputationRules.ITEM_ACCEPT_BAD, ReputationRules.ITEM_WIN, ReputationRules.ITEM_SUCCESS_BAD], "[① win 1 · 이김] 차례 %s" % str(_names(won)))
+	_expect(errs, _names(won) == [ReputationRules.ITEM_ACCEPT_BAD, ReputationRules.ITEM_WIN, ReputationRules.ITEM_GRIM_PART], "[① win 1 · 이김] 차례 %s" % str(_names(won)))
 	for score in [100, 70, 50, 1, 0]:
 		_expect(errs, not _names(rules.settle_items(effect, score, TIP_FLOOR, true, 200)).has(ReputationRules.ITEM_PERFECT), "[① %d점] '흠 없이'가 붙었다" % score)
 
@@ -551,10 +553,10 @@ func _check_grim_settle(errs: Array[String]) -> void:
 		attacks.append([H, target])
 		var part := _settle(path, _rec(attacks, DT.EndReason.CONDITION), day_number)
 		_expect(errs, int(part["score"]) > 0 and int(part["score"]) <= TIP_FLOOR, "[③ %s] 충족도 %d (기대 1~70)" % [label, int(part["score"])])
-		_expect(errs, (part["items"] as Array).has([ReputationRules.ITEM_SUCCESS_BAD, want_item]), "[③ %s] 항목 %s에 [궂은일을 해냈다, %d]가 없다" % [label, str(part["items"]), want_item])
+		_expect(errs, (part["items"] as Array).has([ReputationRules.ITEM_GRIM_PART, want_item]), "[③ %s] 항목 %s에 [궂은일에 손을 댔다, %d]가 없다" % [label, str(part["items"]), want_item])
 		_expect(errs, part["reaction"] == commission.partial_line, "[③ %s] 한마디 '%s' (기대 partial_line)" % [label, part["reaction"]])
-		_expect(errs, String(part["text"]).contains(ReputationRules.ITEM_SUCCESS_BAD), "[③ %s] 정산 화면 글에 '궂은일을 해냈다'가 없다" % label)
-		_expect(errs, not bool(part["success"]), "[③ %s] success가 참이다(5127: 해낸 일 수는 팁 문턱 그대로)" % label)
+		_expect(errs, String(part["text"]).contains(ReputationRules.ITEM_GRIM_PART), "[③ %s] 정산 화면 글에 '궂은일에 손을 댔다'가 없다" % label)
+		_expect(errs, not bool(part["success"]), "[③ %s] success가 참이다(5167: 해낸 일 수 · 맹세는 팁 문턱)" % label)
 		var over := int(ceil(100.0 / float(cond.hit_penalty))) + 1
 		var over_attacks: Array = []
 		for i in over:
