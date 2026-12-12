@@ -187,6 +187,8 @@ func _ready() -> void:
 			["counter-interlude-kept", _counter_interlude_kept], ["counter-interlude-failed", _counter_interlude_failed],
 			["counter-interlude-dismissed", _counter_interlude_dismissed], ["closing-interlude-kept", _closing_interlude_kept],
 			["title-interlude", _title_interlude],
+			# 계획 101 C4: 실제 6장(circuit) — 2막 첫 장의 열쇠 카운터 · 폐점 둘(결정 2813). 목록 끝.
+			["counter-ch6-key", _counter_ch6_key], ["closing-ch6-open", _closing_ch6_open], ["closing-ch6-kept", _closing_ch6_kept],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -2321,6 +2323,7 @@ const CH4_DONE_AT := CH4_OPEN_DONE + 1
 const CH5_OPEN_DONE := CH4_DONE_AT + 24
 ## 점수를 끼운 일정의 사본(자원 캐시가 약한 참조라 쥐고 있어야 한다).
 var _ch5_scheds: Dictionary = {}
+var _ch6_scheds: Dictionary = {}
 
 
 ## 열쇠 의뢰의 점수를 고정해 돌려주는 조건 — R04의 값(U1 · U2)이 바뀌어도 진 판 · 해낸 판이 그대로이게 한다.
@@ -2340,13 +2343,18 @@ class Ch5FixedScore extends CommissionCondition:
 
 ## 실제 일정의 얕은 사본에서 5장 열쇠 이야기의 의뢰만 고정 점수 조건으로 바꾼다(실제 자원은 안 고친다. TaleLine.same이 객체로 견줘 이야기와 의뢰를 함께 사본한다).
 func _ch5_scored_schedule(score: int) -> DaySchedule:
-	if _ch5_scheds.has(score):
-		return _ch5_scheds[score] as DaySchedule
+	return _scored_schedule(score, CH5_KEY_ID, _ch5_scheds)
+
+
+## 장의 열쇠 이야기 id를 받아 같은 일을 한다(6장도 쓴다). cache는 점수별 사본을 쥔다.
+func _scored_schedule(score: int, key_id: StringName, cache: Dictionary) -> DaySchedule:
+	if cache.has(score):
+		return cache[score] as DaySchedule
 	var copy := _ch1_schedule().duplicate() as DaySchedule
 	var tales: Array[TaleData] = []
 	for entry in _ch1_schedule().tales:
 		var tale := entry as TaleData
-		if tale == null or tale.id != CH5_KEY_ID:
+		if tale == null or tale.id != key_id:
 			tales.append(tale)
 			continue
 		var tale_copy := tale.duplicate() as TaleData
@@ -2358,7 +2366,7 @@ func _ch5_scored_schedule(score: int) -> DaySchedule:
 		tale_copy.commission = commission_copy
 		tales.append(tale_copy)
 	copy.tales = tales
-	_ch5_scheds[score] = copy
+	cache[score] = copy
 	return copy
 
 
@@ -2581,6 +2589,63 @@ func _title_interlude() -> String:
 	return "처음 화면: 막간을 본 저장 — 저장 정보 줄 끝 '%s'" % name_tail
 
 
+# ---------------------------------------------------------------- 실제 6장(circuit)의 열(계획 101 결정 2813)
+
+const CH6_ID := "circuit"
+const CH6_KEY_ID := &"circuit_adele"
+const CH6_FIRST_DAY := 82
+## 5장이 60일차에 끝났을 때 해낸 수에 2막 문 해낸 수 12를 더한 값(6장 문 min_done 12).
+const CH6_OPEN_DONE := CH5_OPEN_DONE + 1 + 12
+
+
+## 5장이 해냄으로 끝났고 막간 판을 본 앞 장 표시(갈래 amended).
+func _ch6_prior_flags() -> Array:
+	var flags_list: Array = _ch5_prior_flags("kept")
+	flags_list.append(StoryLine.done_flag(CH5_ID, CH5_FIRST_DAY, "kept", CH5_OPEN_DONE + 1))
+	flags_list.append(StoryLine.interlude_flag(1))
+	return flags_list
+
+
+## 6장의 하루(해낸 수는 문이 찬 값). score를 주면 열쇠 의뢰를 그 점수의 고정 조건으로 바꾼 일정이다. opened면 열린 표시(amended)를 더한다.
+func _ch6_day(day_number: int, opened: bool, score := -1) -> DayState:
+	var flags_list: Array = _ch6_prior_flags()
+	if opened:
+		flags_list.append(StoryLine.open_flag(CH6_ID, CH6_FIRST_DAY, "amended"))
+	var marked := StoryLine.with_marks(PackedStringArray(flags_list), _ch1_schedule().chapters)
+	var sched: DaySchedule = _ch1_schedule() if score < 0 else _scored_schedule(score, CH6_KEY_ID, _ch6_scheds)
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), sched, load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 100, "owned": [],
+		"reputation": 40, "dice_seed": 7, "flags": _story_flags(Array(marked), CH6_OPEN_DONE)})
+	return day
+
+
+func _counter_ch6_key() -> String:
+	var day := _ch6_day(CH6_FIRST_DAY, true)
+	_story_go(day, _ch3_tale(CH6_KEY_ID).commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 6장 첫날(82일차) 열쇠 손님 아델레(amended 문단) — 꼬리표 이야기 2막 1장, 사연 %d자" % day.current_dialogue().length()
+
+
+func _closing_ch6_open() -> String:
+	var day := _ch6_day(CH6_FIRST_DAY - 1, false)
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened != CH6_ID:
+		push_error("ui_shots: closing-ch6-open이 6장이 열린 폐점이 아니다 (열림 '%s')" % opened)
+	return "폐점: 81일차 — 6장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch6_kept() -> String:
+	var day := _ch6_day(CH6_FIRST_DAY, true, 100)
+	_story_to_closing(day, 3, _ch4_hand_record(false), false)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 6장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return "폐점: 6장이 해냄으로 끝난 날 — 끝 글 + 이레네 증인 줄 (끝 %s)" % str(ended)
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -2637,7 +2702,7 @@ func _story_lines(shot: String) -> void:
 		var box := panel.get_global_rect()
 		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
 				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right, sign_top])
-	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-"):
+	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-") or shot.begins_with("closing-ch6-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
 		if story == null or book == null:

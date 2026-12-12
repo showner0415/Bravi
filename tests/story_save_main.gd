@@ -1,5 +1,5 @@
 extends SceneTree
-## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-Day 20|25|30|37|40|55|61|78|87 [-KnotFail(40 · 55만)]] [-NoPlay] [-Flags dunned_master,sparred_master].
+## 장을 빨리 만져 보는 저장 쓰기(계획 066 결정 1635 · 068 1731). 실행: tools/play-story-ch1.ps1 [-Chapter 1|2|3|4|5] [-Bent(3장만)] [-Base(4 · 5장만)] [-Retry(5장만)] [-Day 20|25|30|37|40|55|61|78|87|79|114 [-KnotFail(40 · 55만)]] [-NoPlay] [-Flags dunned_master,sparred_master].
 ## 따로 둔 파일 하나만 쓴다 — 받은 경로가 기본 저장이거나 플레이테스트 저장이면 쓰지 않고 FAIL이다. 설정 파일은 건드리지 않는다.
 
 const StorySave := preload("res://tests/story_save.gd")
@@ -40,7 +40,7 @@ func _initialize() -> void:
 	if knot_fail:
 		_fail("-KnotFail은 -Day 40 · 55와만 쓴다")
 		return
-	if StorySave.day_of(chapter) == 0:
+	if StorySave.day_of(chapter) == 0 or chapter > 5:
 		_fail("장 %d의 저장은 없다(1 · 2 · 3 · 4 · 5)" % chapter)
 		return
 	if bent and chapter != 3:
@@ -101,21 +101,37 @@ func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> vo
 	var built := load(Session.SCHEDULE_PATH) as DaySchedule
 	# 073 2706: 1막이 닫힌 날의 아침은 사는 손(lasting)이 그날 손으로 걸어 돈 · 산 물건까지 받는다.
 	var act_end := StorySave.ACT_END_HANDS.has(day_n)
-	var hand: String = StorySave.ACT_END_HANDS[day_n] if act_end else "always"
+	# 101 2812: 6장 열림의 저장 날은 하루 더(day_n + 1) 걸어 그 폐점에 6장이 열렸는지 본다.
+	var act_two := StorySave.ACT_TWO_HANDS.has(day_n)
+	var hand: String = "always"
+	if act_end:
+		hand = StorySave.ACT_END_HANDS[day_n]
+	elif act_two:
+		hand = StorySave.ACT_TWO_HANDS[day_n]
 	Walk.install_hand(hand, &"runner", built)
 	var errs: Array[String] = []
-	var rows := Walk.walk(hand, day_n - 1, errs, built, "lasting" if act_end else "")
+	var walk_days := day_n + 1 if act_two else day_n - 1
+	var rows := Walk.walk(hand, walk_days, errs, built, "lasting" if act_end or act_two else "")
 	if not errs.is_empty():
 		_fail("걷기 오류: %s" % errs[0])
 		return
-	if rows.size() != day_n - 1:
-		_fail("걸은 줄 수 %d, 기대 %d" % [rows.size(), day_n - 1])
+	if rows.size() != walk_days:
+		_fail("걸은 줄 수 %d, 기대 %d" % [rows.size(), walk_days])
 		return
-	var last: Dictionary = rows[rows.size() - 1]
+	var last: Dictionary = rows[day_n - 2]
 	var morning_flags: Array = (last["flags"] as Array).duplicate()
 	if knot_fail:
 		morning_flags.erase("sister_sword_kept")
-	var owned_now: Array = last["owned_ids"] if act_end else []
+	var owned_now: Array = last["owned_ids"] if act_end or act_two else []
+	if act_two:
+		var circuit_first := 0
+		for entry in Walk.chapter_summary(rows, built.chapters):
+			if String(entry["id"]) == "circuit":
+				circuit_first = int(entry["first"])
+		print("STORY SAVE ACTTWO hand=%s circuit_first=%d" % [hand, circuit_first])
+		if circuit_first != day_n + 1:
+			_fail("6장 첫날 %d이 저장 날 + 1과 다르다 — SAVE_DAYS · ACT_TWO_HANDS를 고친다" % circuit_first)
+			return
 	if act_end:
 		var ending := Walk._end_day_of(Walk.chapter_summary(rows, built.chapters))
 		print("STORY SAVE ACTEND hand=%s ending=%d" % [hand, ending])

@@ -20,6 +20,7 @@
 # Plan 088 added two closing shots with cameo lines: closing-ch2-cameo, closing-ch5-cameo (158 shots in all).
 # Plan 072 C2 added five shots: counter-interlude-kept, -failed, -dismissed, closing-interlude-kept, title-interlude (163 shots in all; the first two are judged by storyfit as prologue shots, with a sign-top column).
 # Plan 100 C4 added one practice-screen shot: select-zanobi (164 shots in all; not a story shot, so no storyfit/wearhit line).
+# Plan 101 C4 added three real chapter-6 shots: counter-ch6-key, closing-ch6-open, closing-ch6-kept (167 shots in all).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -91,7 +92,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 164
+$count = 167
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -266,6 +267,7 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch3-key', 'counter-ch3-bent', 'counter-ch3-side', 'closing-ch3-progress', 'closing-ch3-open', 'closing-ch3-kept', 'closing-ch3-failed', 'closing-ch3-declined', 'title-ch3',
 	'counter-ch4-page', 'counter-ch4-base', 'counter-ch4-side', 'closing-ch4-progress', 'closing-ch4-open', 'closing-ch4-kept', 'closing-ch4-failed', 'closing-ch4-declined', 'title-ch4',
 	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5', 'closing-ch5-cameo',
+	'counter-ch6-key', 'closing-ch6-open', 'closing-ch6-kept',
 	'closing-story-knots', 'closing-story-news')
 $storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
@@ -348,6 +350,7 @@ if (-not $Resolution) {
 		'title-ch4' = 'title'
 		'closing-ch5-progress' = 'closing'; 'closing-ch5-open' = 'closing'; 'closing-ch5-retry' = 'closing'; 'closing-ch5-kept' = 'closing'; 'closing-ch5-failed' = 'closing'; 'closing-ch5-declined' = 'closing'; 'closing-ch5-cameo' = 'closing'
 		'title-ch5' = 'title'
+		'closing-ch6-open' = 'closing'; 'closing-ch6-kept' = 'closing'
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'; 'counter-interlude-kept' = 'prologue'; 'counter-interlude-failed' = 'prologue'
 	}
