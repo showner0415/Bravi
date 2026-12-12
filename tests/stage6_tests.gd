@@ -216,7 +216,22 @@ func _w2_key(c: Commission) -> String:
 	var who := "—"
 	if c.opponent != null:
 		who = c.opponent.resource_path.get_file()
-	return "%s|%s|%s" % [kinds, part, who]
+	var key := "%s|%s|%s" % [kinds, part, who]
+	# 덧조건이 다른 판은 다른 조합이다 — T404 _combo_key와 같은 뜻(R09f 5176). 넷째 조각이라 T198 ③의 조각 0 · 2는 그대로.
+	var mod_names: Array[String] = []
+	for mod in c.modifiers:
+		if mod != null:
+			var mscript: Script = mod.get_script()
+			var suffix := ""
+			if mod is ForbidCondition:
+				suffix = ":%d" % int((mod as ForbidCondition).kind)
+			elif mod is TimedCondition:
+				suffix = ":%d" % int((mod as TimedCondition).kind)
+			mod_names.append(mscript.resource_path.get_file() + suffix)
+	if mod_names.is_empty():
+		return key
+	mod_names.sort()
+	return key + "|" + ",".join(mod_names)
 
 
 ## 같은 열쇠를 나눠 쓰기로 표에 적힌 쌍(결정 2041).

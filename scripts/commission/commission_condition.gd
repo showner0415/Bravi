@@ -10,6 +10,11 @@ func describe() -> String:
 	return ""
 
 
+## 덧조건 둘을 한 줄로 묶을 때만 쓰는 짧은 글(R09f 5171 K1).
+func short_describe() -> String:
+	return describe()
+
+
 ## 결투를 끝내야 하면 종료 사유 문구를, 계속이면 빈 문자열을 돌려준다.
 func check_end(_record: DuelRecord) -> String:
 	return ""

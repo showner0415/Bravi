@@ -29,6 +29,10 @@ func describe() -> String:
 	return "%s · 한 번에 -%d" % [(NAMES[kind] as Array)[0], penalty_per]
 
 
+func short_describe() -> String:
+	return "%s -%d씩" % [(NAMES[kind] as Array)[0], penalty_per]
+
+
 ## 어긴 이벤트들(기록 차례). 런지 · 맞받음도 가운데 ATTACK이라 찌르기다.
 func breaches(record: DuelRecord) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

@@ -35,7 +35,8 @@ extends RefCounted
 ##       가운데·height로 누른다. 물러나기 전에 막기를 누르고 있었으면 런지의 판정 직후 다시 누른다
 ##       (런지 뒤에 "새로 올린 막기"를 공짜로 얻지 않게). 게이지가 차기 전에는 아무것도 하지 않는다.
 ##       빈틈 없는 막기 뒤에도 치는 설정, follow_up, in_out과 함께 쓰지 않는다.
-##   in_out: {enter, leave} — 들어갔다 나오기. 엉킴 게이지가 enter 이하이고 간격이 교전이면 밀착으로 들어가고,
+##   in_out: {enter, leave, posture?} — 들어갔다 나오기. posture 칸이 있으면 상대 자세가 그 칸 이하일 때만 들어간다.
+##       엉킴 게이지가 enter 이하이고 간격이 교전이면 밀착으로 들어가고,
 ##       leave 이상이고 간격이 밀착이면 교전으로 나온다. 이동은 상대가 대기로 돌아간 직후에만 한다:
 ##       막은 타격에 빈틈이 없었던 순간, 또는 내 공격의 판정이 끝난 순간. 그때 막기를 풀고 이동한다.
 ##       다음 예비 동작이 시작되면 guard_fn대로 다시 막는다. follow_up과 함께 쓰지 않는다
@@ -554,7 +555,9 @@ func _in_out() -> void:
 	var gauge := core.bind_gauge()
 	var direction := 0
 	if core.distance == DT.Distance.ENGAGE and gauge <= float(io["enter"]):
-		direction = 1
+		# "posture" 칸이 있으면 상대 자세가 그 칸 이하로 깎인 뒤에야 붙는다(늦게 붙기 — R09f 5178).
+		if not io.has("posture") or core.brain.posture <= int(io["posture"]):
+			direction = 1
 	elif core.distance == DT.Distance.CLOSE and gauge >= float(io["leave"]):
 		direction = -1
 	if direction == 0:

@@ -748,7 +748,7 @@ func _build_card() -> void:
 	column.add_child(row)
 	var condition := Label.new()
 	condition.name = "CommissionCondition"
-	condition.text = "\n".join(commission.describe())
+	condition.text = "\n".join(commission.describe_compact())
 	condition.tooltip_text = condition.text
 	condition.mouse_filter = Control.MOUSE_FILTER_STOP
 	condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -811,7 +811,7 @@ static func story_lines(commission: Commission) -> int:
 
 
 static func condition_lines(commission: Commission) -> int:
-	return text_lines("\n".join(commission.describe()), COND_FONT, COND_WIDTH)
+	return text_lines("\n".join(commission.describe_compact()), COND_FONT, COND_WIDTH)
 
 
 static func help_lines(text: String) -> int:

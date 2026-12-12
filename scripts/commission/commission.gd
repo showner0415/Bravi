@@ -66,6 +66,22 @@ func describe() -> Array[String]:
 	return lines
 
 
+## 카드 · 카운터 · 결투 화면의 조건 글: 덧조건이 둘 이상이면 한 줄로 잇는다(R09f 5171 — 카드 3줄 한도, 결투 화면은 다섯 줄이 패널 바닥을 넘어 K2).
+func describe_compact() -> Array[String]:
+	var mod_texts: Array[String] = []
+	for modifier in modifiers:
+		if modifier != null:
+			mod_texts.append(modifier.short_describe())
+	if mod_texts.size() < 2:
+		return describe()
+	var lines: Array[String] = []
+	for condition in conditions:
+		if condition != null:
+			lines.append(condition.describe())
+	lines.append(" / ".join(mod_texts))
+	return lines
+
+
 ## 충족도 0~100. 조건이 여러 개면 평균이다. 덧조건이 있으면 그 감점을 뺀다(바닥 0, 본 조건 0이면 그대로 — 결정 5000). 종료된 record에 대해서만 의미가 있다.
 func evaluate(record: DuelRecord) -> int:
 	var total := 0

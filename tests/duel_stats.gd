@@ -18,6 +18,7 @@ extends SceneTree
 ## 져 주기(throw): --throw=ready|<초> 풀린 뒤에는 막지도 물러서지도 않고 타격 0.25초 앞에 가운데 중단을 눌러 공격 중에 맞는 봇. ready는 의뢰 게이지의 pending이 0이 된 뒤, 숫자는 그 초 뒤(결정 1345). 준 줄에는 ",throw=.."가 붙고 "throw," 줄이 선다.
 ## 버릇(계획 R05a): --habit-dive=block|retreat 물러서는 길(late·tight)이 버릇 반응의 뛰어들기에도 물러서는가(기본 block — 로렌초 뿌리는 늘 막는다), --shove=stay|step 밀치기의 예비 동작이 밀착이면 곧바로 한 칸 빠져 받는 손, --habits "habit," 줄(트리거별 반응 수 · 결과 · 반응 뒤 빈틈). 안 주면 줄이 옛 그대로다.
 ## 끌어내기(계획 R08d 결정 5043): --provoke=on|<조준> 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않고, 조준 값이면 그때까지 받아치는 조준도 그것으로 바꾼다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",provoke=.."가 붙는다.
+## 늦게 붙기(계획 R09f 결정 5178): --close-at=<자세 칸> 교전에서 상대 자세가 그 칸 이하일 때만 밀착으로 들어가 머문다(--route와 함께 못 씀). 준 줄에는 ",closeat=.."가 붙고 "dist," 줄이 선다.
 ## 밀착 마무리(계획 R09d 결정 5141): --close-finish 무너지면 밀착이 아닐 때 마무리 전에 W 한 번, --finish-react=<초> 마무리와 그 앞 걸음 앞에 문마다 사람 반응 몫을 기다린다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",closefinish" ",finishreact=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
 ## 관중 앞에서(계획 R09e 결정 5150): --lunge=mid 또는 high 방심한 상대에게 런지(duel_bots의 lunge 손), --provoke=bighead 게이지가 찰 때까지 머리가 열린 빈틈에만 가운데 상단으로 받아친다. 관중 앞에서 의뢰는 "flourish," 줄이 하나 더 선다. 안 주면 줄이 옛 그대로다.
@@ -64,6 +65,8 @@ var _provoke := ""
 ## 밀착 마무리(계획 R09d 결정 5141): 무너진 상대 앞에서 먼저 한 걸음 붙기 · 사람 반응 몫(문마다 초).
 var _close_finish := false
 var _finish_react := 0.0
+## 늦게 붙기(계획 R09f 결정 5178): 0보다 크면 교전에서 상대 자세가 이 칸 이하일 때만 밀착으로 들어가 머문다.
+var _close_at := 0
 ## 관중 앞에서(계획 R09e 결정 5150): 런지 높이(Height 값, 음수면 안 쓴다)와 박수 판 합 넷.
 var _lunge_height := -1
 var _flo_reached := 0
@@ -89,6 +92,8 @@ var _topples: Array[int] = []
 var _mod_base_sum := 0
 var _mod_cut_sum := 0
 var _mod_cut_runs := 0
+## 덧조건이 둘 이상일 때만: 덧조건마다 감점 > 0인 판 수(R09f 5178).
+var _mod_each_runs: Array[int] = []
 ## 헛손질이 낀 패턴의 수와 그 가운데 속은 수(계획 044 결정 677). 설정마다 비운다.
 var _feint_patterns := 0
 var _bitten_patterns := 0
@@ -231,6 +236,13 @@ func _initialize() -> void:
 				quit(1)
 				return
 			_finish_react = react_text.to_float()
+		elif arg.begins_with("--close-at="):
+			var at_text := arg.trim_prefix("--close-at=")
+			if not at_text.is_valid_int() or at_text.to_int() <= 0:
+				print("stat,%s,모르는 값" % at_text)
+				quit(1)
+				return
+			_close_at = at_text.to_int()
 		elif arg.begins_with("--throw="):
 			_throw_arg = arg.trim_prefix("--throw=")
 		elif arg.begins_with("--time-limit="):
@@ -259,6 +271,10 @@ func _initialize() -> void:
 	_patient = patient
 	if routes.is_empty():
 		routes = [""]
+	if _close_at > 0 and routes != PackedStringArray([""]):
+		push_error("--close-at과 --route는 둘 다 in_out을 써서 함께 줄 수 없다")
+		quit(1)
+		return
 	for route_token in routes:
 		if route_token != "" and not ROUTE_TOKENS.has(route_token):
 			print("stat,%s,모르는 길" % route_token)
@@ -330,6 +346,8 @@ func _initialize() -> void:
 				guard_tag += ",closefinish"
 			if _finish_react > 0.0:
 				guard_tag += ",finishreact=%.2f" % _finish_react
+			if _close_at > 0:
+				guard_tag += ",closeat=%d" % _close_at
 			if _aim_last:
 				guard_tag += ",aim=last"
 			if _spike > 0.0:
@@ -363,6 +381,7 @@ func _initialize() -> void:
 								_mod_base_sum = 0
 								_mod_cut_sum = 0
 								_mod_cut_runs = 0
+								_mod_each_runs.clear()
 								_part_grazes.fill(0)
 								_part_hits.fill(0)
 								_off_target_runs = 0
@@ -467,6 +486,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		cfg["close_finish"] = true
 	if _finish_react > 0.0:
 		cfg["finish_react"] = _finish_react
+	if _close_at > 0:
+		cfg["in_out"] = {"enter": 1.0, "leave": 2.0, "posture": _close_at}
 	if not _finisher_on:
 		cfg.erase("finisher")
 	elif _finisher_low:
@@ -532,7 +553,7 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	_tally_disarm(core)
 	if _habits_on:
 		_tally_habits(core.record)
-	if _route != "":
+	if _route != "" or _close_at > 0:
 		_tally_route(core.record)
 	if _throw_arg != "" and _throw_cond != null:
 		_tally_throw(core.record)
@@ -548,6 +569,13 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 			_mod_cut_sum += base - score
 			if base > score:
 				_mod_cut_runs += 1
+			if _commission.modifiers.size() >= 2:
+				if _mod_each_runs.is_empty():
+					_mod_each_runs.resize(_commission.modifiers.size())
+					_mod_each_runs.fill(0)
+				for i in _commission.modifiers.size():
+					if _commission.modifiers[i] != null and _commission.modifiers[i].penalty(core.record) > 0:
+						_mod_each_runs[i] += 1
 		_topples.append(core.record.of_type(DuelRecord.STAGGER_START).size())
 	return Summary.summarize(core.record)
 
@@ -664,8 +692,14 @@ func _print_modscore(name: String, kind: String, opening: String, miss: float, t
 	if _commission == null or _commission.modifiers.is_empty():
 		return
 	var n := maxi(_scores.size(), 1)
-	print("modscore,%s,%s,opening=%s%s,miss=%.2f | 판 %d · 본 조건 평균 %.1f · 덧조건 감점 판당 %.2f · 감점이 든 판 %d" % [
-		name, kind, opening, tag, miss, _scores.size(), float(_mod_base_sum) / n, float(_mod_cut_sum) / n, _mod_cut_runs])
+	var each := ""
+	if _commission.modifiers.size() >= 2:
+		var parts: Array[String] = []
+		for i in _commission.modifiers.size():
+			parts.append(str(_mod_each_runs[i]) if i < _mod_each_runs.size() else "0")
+		each = " · 덧조건별 감점 판 [%s]" % ", ".join(parts)
+	print("modscore,%s,%s,opening=%s%s,miss=%.2f | 판 %d · 본 조건 평균 %.1f · 덧조건 감점 판당 %.2f · 감점이 든 판 %d%s" % [
+		name, kind, opening, tag, miss, _scores.size(), float(_mod_base_sum) / n, float(_mod_cut_sum) / n, _mod_cut_runs, each])
 
 
 ## 의뢰의 충족도 갈림. 부분 점수는 100도 0도 아닌 판이다.
@@ -1146,7 +1180,7 @@ func _print_route_lines(name: String, kind: String, opening: String, tag: String
 			name, kind, opening, tag, _acc["step"] / n, _acc["whiff"] / n, _acc["chain"] / n, _acc["big"] / n, _acc["dive"] / n,
 			_acc["gap"] / n, _acc["reach"] / n, (_acc["gap"] - _acc["reach"]) / n, _acc["closed"] / n,
 			_acc["hit"] / n, _acc["early"] / n, (_acc["hit"] - _acc["early"]) / n, _acc["habit"] / n])
-	if _route != "":
+	if _route != "" or _close_at > 0:
 		var share := 100.0 * float(_acc["close_time"]) / maxf(float(_acc["elapsed"]), 0.001)
 		print("dist,%s,%s,opening=%s%s | 밀착 몫 %.0f%% · 판당 들어감 %.2f · 스스로 나옴 %.2f · 밀려남 %.2f · 뛰어들기가 붙임 %.2f · 빠지기가 뗌 %.2f | 밀착에서 맞음 %.2f(깎인 자세 %.2f) · 밀착에서 닿음 %.2f · 밀착에서 열린 패리 %.2f | 버릇 반응 %.2f" % [
 			name, kind, opening, tag, share, _acc["in"] / n, _acc["out"] / n, _acc["shove"] / n, _acc["dived"] / n, _acc["withdrew"] / n,

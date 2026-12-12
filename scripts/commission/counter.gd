@@ -245,7 +245,7 @@ func _build(commission: Commission) -> void:
 	_flow_after = declined_flow
 	_flow_held = day.story_on() and day.prologue_text() != ""
 	var bubble_hold_from := bubble.get_child_count()
-	Ui.add_wrapped(bubble, "\n".join(commission.describe()), 18, Ui.ACCENT)
+	Ui.add_wrapped(bubble, "\n".join(commission.describe_compact()), 18, Ui.ACCENT)
 	# 견본처럼 조건은 사연 바로 아래에, 소문·흥정·상대·보수는 패널 바닥에 붙는다.
 	var gap := Control.new()
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE

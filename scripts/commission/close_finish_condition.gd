@@ -10,6 +10,10 @@ func describe() -> String:
 	return "밀착에서 끝내기 · 밖이면 -%d" % miss_penalty
 
 
+func short_describe() -> String:
+	return "밀착에서 끝내기 -%d" % miss_penalty
+
+
 ## 판을 끝낸 공격의 간격. 조건으로 끝난 판이 아니거나 마지막 ATTACK이 없으면 -1.
 func finish_distance(record: DuelRecord) -> int:
 	if not record.ended or record.end_reason != DuelTypes.EndReason.CONDITION:

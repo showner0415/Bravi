@@ -612,7 +612,7 @@ func reset() -> void:
 ## 의뢰 조건을 상시 표시한다. null이면 자유 결투다.
 func set_commission(commission: Commission) -> void:
 	_commission = commission
-	_condition_label.text = "\n".join(commission.describe()) if commission != null else "자유 결투 (의뢰 없음)"
+	_condition_label.text = "\n".join(commission.describe_compact()) if commission != null else "자유 결투 (의뢰 없음)"
 	_meter.visible = false
 
 
