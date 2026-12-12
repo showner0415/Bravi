@@ -226,7 +226,8 @@ func _find_attack(opp: OpponentData, kind: String) -> AttackData:
 
 
 func _build_cases() -> bool:
-	for spec: Array in [[1, "thrust"], [1, "big"], [9, "name"]]:
+	# 바르톨로의 큰 베기는 모두 사슬이라 단발 큰 베기는 아고스티노에게서(G09 7436).
+	for spec: Array in [[1, "thrust"], [5, "big"], [9, "name"]]:
 		var opp := load(OPP_FMT % int(spec[0])) as OpponentData
 		var atk := _find_attack(opp, String(spec[1]))
 		if atk == null:

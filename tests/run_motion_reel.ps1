@@ -15,7 +15,7 @@
 #   duel      phase: per opponent (-Opponents 01,02,... comma list, default 01..14) 5 pngs phase-duel-<NN>-<0..3|tell>.png and 5 lines "phase,duel-<NN>,...".
 #             reel : one file reel-duel.<Ext>, a line "reel,duel-<NN>,<frames>" per opponent (frames = Seconds * Fps +-1, file size > 0).
 #             probe: two "probe,duel,on|off," lines (recorded only).
-#   duel-tell reel only: three "cmp,duel-tell,<NN>,<attack>,<inside>,<after>,<breath tip max>" lines; after tell_in <= 0.01 px, inside <= breath tip max + 0.5 px.
+#   duel-tell reel only: three "cmp,duel-tell,<NN>,<attack>,<inside>,<after>,<breath tip max>" lines; after tell_in <= 0.01 px, inside <= 5.0 px (the breath's absolute tip cap).
 # Judges: exit code 0, no ERROR lines (a "resources still in use at exit" ERROR line is left to fail on purpose), the lines and files above.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
@@ -108,7 +108,8 @@ foreach ($name in $scenes) {
 			$after = [double]::Parse($f[5], [System.Globalization.CultureInfo]::InvariantCulture)
 			$breath = [double]::Parse($f[6], [System.Globalization.CultureInfo]::InvariantCulture)
 			if ($after -gt 0.01) { $reasons += "cmp $($f[2]) $($f[3]) after tell_in $after > 0.01" }
-			if ($inside -gt $breath + 0.5) { $reasons += "cmp $($f[2]) $($f[3]) inside tell_in $inside > breath $breath + 0.5" }
+			# G09 7436: the same angle offset moves the tip further while the arm rises (measured 2.7 px), so the bound is the breath's absolute tip cap (7431), not the idle-pose tip max.
+			if ($inside -gt 5.0) { $reasons += "cmp $($f[2]) $($f[3]) inside tell_in $inside > 5.0 (breath tip max $breath)" }
 		}
 		$file = Get-Item -LiteralPath $moviePath -ErrorAction SilentlyContinue
 		if ($null -eq $file -or $file.Length -le 0) { $reasons += "$name movie missing or empty" }
