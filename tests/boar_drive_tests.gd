@@ -55,6 +55,14 @@ func _drive() -> Commission:
 	return load(DRIVE_PATH) as Commission
 
 
+## 덧조건(R08e 물러섬 금지)을 뺀 본 조건만의 사본 — 본 조건 채점을 보는 T187이 쓴다. 배열은 대입으로 갈아 끼워 원본 자원을 안 건드린다.
+func _drive_main() -> Commission:
+	var main := _drive().duplicate() as Commission
+	var none: Array[CommissionCondition] = []
+	main.modifiers = none
+	return main
+
+
 func _files_of(data: DayData) -> Array[String]:
 	var out: Array[String] = []
 	for c in data.commissions:
@@ -262,9 +270,10 @@ func t187_duels() -> String:
 		return "boar_drive.tres가 Commission으로 로드되지 않는다"
 	var before := _fingerprint(c)
 	_seen_parts = {}
-	_check_ribbon(errs, c)
-	_check_chest(errs, c)
-	_check_grazes(errs, c)
+	var main := _drive_main()
+	_check_ribbon(errs, c, main)
+	_check_chest(errs, c, main)
+	_check_grazes(errs, c, main)
 	_check_contrast(errs, c)
 	for part: int in _seen_parts:
 		_expect(errs, SHOWN_PARTS.has(part), "[⑤] 이 판에서 부위 %d를 쳤다(머리 · 모자 · 몸통 · 다리만 선다)" % part)
@@ -273,13 +282,13 @@ func t187_duels() -> String:
 
 
 ## ① 맞받고 윗줄 옆 베기로 끝내는 봇: 100점이고 마지막 유효타는 모자다.
-func _check_ribbon(errs: Array[String], c: Commission) -> void:
+func _check_ribbon(errs: Array[String], c: Commission, main: Commission) -> void:
 	var done := 0
 	for seed_value in SEEDS:
 		var core := _play(c, _cfg(true, _top(), _mid_counter), seed_value, HARD_STOP)
 		var hits := _parts_of(core, DT.AttackResult.HIT)
-		var score := c.evaluate(core.record)
-		print("  INFO T187 ① 씨앗 %d: %.1f초 끝 %d 점수 %d 유효타 %s" % [seed_value, core.time, core.record.end_reason, score, str(hits)])
+		var score := main.evaluate(core.record)
+		print("  INFO T187 ①씨앗 %d: %.1f초 끝 %d 점수 %d 유효타 %s" % [seed_value, core.time, core.record.end_reason, score, str(hits)])
 		if _by_condition(core):
 			_expect(errs, not hits.is_empty() and hits[hits.size() - 1] == DT.Part.HAT, "[① 씨앗 %d] 조건으로 끝났는데 마지막 유효타가 모자가 아니다 %s" % [seed_value, str(hits)])
 			if score == 100:
@@ -288,14 +297,14 @@ func _check_ribbon(errs: Array[String], c: Commission) -> void:
 
 
 ## ② 맞받고 가운데로 끝내는 봇: 몸통에 유효타가 들어가고 100점이 아니다. 몸통 뒤에 리본으로 끝낸 판은 감점만큼이다.
-func _check_chest(errs: Array[String], c: Commission) -> void:
+func _check_chest(errs: Array[String], c: Commission, main: Commission) -> void:
 	var penalty := (c.conditions[0] as TargetPartCondition).hit_penalty
 	var torso_runs := 0
 	for seed_value in SEEDS:
 		var core := _play(c, _cfg(true, _center_mid(), _mid_counter), seed_value, HARD_STOP, _top())
 		var hits := _parts_of(core, DT.AttackResult.HIT)
-		var score := c.evaluate(core.record)
-		print("  INFO T187 ② 씨앗 %d: %.1f초 끝 %d 점수 %d 유효타 %s" % [seed_value, core.time, core.record.end_reason, score, str(hits)])
+		var score := main.evaluate(core.record)
+		print("  INFO T187 ②씨앗 %d: %.1f초 끝 %d 점수 %d 유효타 %s" % [seed_value, core.time, core.record.end_reason, score, str(hits)])
 		if hits.is_empty() or hits[0] != DT.Part.TORSO:
 			continue
 		torso_runs += 1
@@ -310,7 +319,7 @@ func _check_chest(errs: Array[String], c: Commission) -> void:
 
 
 ## ③ 스침이 여러 부위에 남아도 리본으로 끝내면 100이다(유효타가 모자뿐인 판).
-func _check_grazes(errs: Array[String], c: Commission) -> void:
+func _check_grazes(errs: Array[String], c: Commission, main: Commission) -> void:
 	var done := 0
 	for seed_value in SEEDS:
 		var core := _play(c, _cfg(true, _top(), _cycle_counter), seed_value, HARD_STOP)
@@ -319,8 +328,8 @@ func _check_grazes(errs: Array[String], c: Commission) -> void:
 		var kinds: Dictionary = {}
 		for part in grazes:
 			kinds[part] = true
-		var score := c.evaluate(core.record)
-		print("  INFO T187 ③ 씨앗 %d: %.1f초 끝 %d 점수 %d 스침 부위 %d종 유효타 %s" % [seed_value, core.time, core.record.end_reason, score, kinds.size(), str(hits)])
+		var score := main.evaluate(core.record)
+		print("  INFO T187 ③씨앗 %d: %.1f초 끝 %d 점수 %d 스침 부위 %d종 유효타 %s" % [seed_value, core.time, core.record.end_reason, score, kinds.size(), str(hits)])
 		var only_hat := not hits.is_empty()
 		for part in hits:
 			only_hat = only_hat and part == DT.Part.HAT

@@ -171,6 +171,23 @@ func _rec(attacks: Array, end_reason: int) -> DuelRecord:
 	return rec
 
 
+## 끌어내기 기록: 버릇의 막은 반응 received번 뒤 attacks(내 ATTACK [결과, 부위])와 끝.
+func _provoke_rec(received: int, attacks: Array, end_reason: int) -> DuelRecord:
+	var rec := DuelRecord.new()
+	var t := 1.0
+	for i in received:
+		rec.add({"type": DuelRecord.TELL_START, "t": t, "is_habit": true, "attack": null, "strike_time": t + 1.0, "duration": 1.0, "height": -1, "heights": []})
+		rec.add({"type": DuelRecord.STRIKE, "t": t + 1.0, "result": DT.StrikeResult.BLOCKED, "situation": DT.Situation.UNGUARDED, "recovery": 0.0})
+		t += 2.0
+	for row: Array in attacks:
+		rec.add({"type": DuelRecord.ATTACK, "t": t, "result": row[0], "part": row[1]})
+		t += 1.0
+	rec.ended = true
+	rec.end_reason = end_reason
+	rec.elapsed = t + 5.0
+	return rec
+
+
 ## 티 안 나게 지기의 기록: 막기 넷 · 닿음 여섯 · 40초 뒤 패배. 마지막 맞음의 상황만 인자다.
 func _throw_rec(situation: int) -> DuelRecord:
 	var rec := DuelRecord.new()
@@ -599,10 +616,10 @@ func _check_four_data(errs: Array[String], hatter: Commission, baker: Commission
 	if baker.conditions.size() == 1 and baker.conditions[0] is SparCondition:
 		var spar_cond := baker.conditions[0] as SparCondition
 		_expect(errs, spar_cond.topples_needed == 3 and spar_cond.wound_score == 0, "[①] 대련 의뢰의 횟수 · 상처 점수가 표와 다름")
-	_expect(errs, after_hatter.conditions.size() == 1 and after_hatter.conditions[0] is TargetPartCondition, "[①] 칼 든 손 의뢰의 조건이 TargetPartCondition 하나가 아니다")
-	if after_hatter.conditions.size() == 1 and after_hatter.conditions[0] is TargetPartCondition:
-		var hand_cond := after_hatter.conditions[0] as TargetPartCondition
-		_expect(errs, hand_cond.target_part == DT.Part.SWORD_HAND and hand_cond.graze_penalty == 0 and hand_cond.hit_penalty == 30, "[①] 칼 든 손 의뢰의 지정 부위 · 감점이 표와 다름")
+	_expect(errs, after_hatter.conditions.size() == 1 and after_hatter.conditions[0] is ProvokeCondition, "[①] 칼 든 손 의뢰의 조건이 ProvokeCondition 하나가 아니다")
+	if after_hatter.conditions.size() == 1 and after_hatter.conditions[0] is ProvokeCondition:
+		var hand_cond := after_hatter.conditions[0] as ProvokeCondition
+		_expect(errs, hand_cond.finish_part == DT.Part.SWORD_HAND and hand_cond.short_penalty == 25 and hand_cond.hit_penalty == 30, "[①] 칼 든 손 의뢰의 끝 부위 · 감점이 표와 다름")
 	_expect(errs, after_baker.conditions.size() == 1 and after_baker.conditions[0] is ThrowUndetectedCondition, "[①] 지기 의뢰의 조건이 ThrowUndetectedCondition 하나가 아니다")
 	# 모자 · 무대 · 그림.
 	_expect(errs, hatter.opponent_wears_hat and not baker.opponent_wears_hat and not after_hatter.opponent_wears_hat and not after_baker.opponent_wears_hat, "[①] 모자는 모자 의뢰에만 씌운다")
@@ -775,6 +792,7 @@ func _check_spar_duel(errs: Array[String]) -> void:
 
 
 func _check_hand_duel(errs: Array[String]) -> void:
+	# 점수는 끌어내기 셈이라 보지 않는다 — 이 봇은 반응을 물러서 피한다(R08f 5071).
 	var after_hatter := load(AFTER_HATTER_PATH) as Commission
 	var lor := after_hatter.opponent.at_tier(1)
 	var top := [lor.sword_side, DT.Height.HIGH]
@@ -782,10 +800,9 @@ func _check_hand_duel(errs: Array[String]) -> void:
 	for seed_value in range(1, 6):
 		var r := _duel(after_hatter, lor, _cfg(top, false, true), seed_value)
 		print("  INFO 칼 든 손 씨앗 %d: %.1f초 끝 %d 점수 %d" % [seed_value, r["time"], r["reason"], r["score"]])
-		if int(r["reason"]) == DT.EndReason.CONDITION and int(r["score"]) == 100:
+		if int(r["reason"]) == DT.EndReason.CONDITION and (r["hits"] as Array) == [DT.Part.SWORD_HAND]:
 			done += 1
-			_expect(errs, (r["hits"] as Array).size() == 1 and int((r["hits"] as Array)[0]) == DT.Part.SWORD_HAND, "[③ 씨앗 %d] 유효타가 칼 든 손 하나가 아님 %s" % [seed_value, str(r["hits"])])
-	_expect(errs, done >= 1, "[③] 윗줄 봇이 씨앗 1~5에서 100점으로 끝낸 판이 없다")
+	_expect(errs, done >= 1, "[③] 윗줄 봇이 씨앗 1~5에서 칼 든 손으로 끝낸 판이 없다")
 
 
 ## ④ 틀린 칸을 쥐고 맞으면(WRONG_GUARD 5) 아무것도 안 쥐고 맞은(UNGUARDED 20) 기록보다 점수가 높다.
@@ -822,7 +839,7 @@ func _check_settle_sections(errs: Array[String]) -> void:
 	var rows: Array = [
 		[PAIR_HATTER_PATH, 6, _rec([[H, DT.Part.HAT]], DT.EndReason.CONDITION), _rec([[H, DT.Part.HAT], [H, DT.Part.TORSO]], DT.EndReason.CONDITION), _rec([], DT.EndReason.TIME_UP)],
 		[PAIR_BAKER_PATH, 6, _spar_rec(3), _spar_rec(1), _spar_rec(0)],
-		[AFTER_HATTER_PATH, 7, _rec([[H, DT.Part.SWORD_HAND]], DT.EndReason.CONDITION), _rec([[H, DT.Part.SWORD_HAND], [H, DT.Part.TORSO]], DT.EndReason.CONDITION), _rec([], DT.EndReason.TIME_UP)],
+		[AFTER_HATTER_PATH, 7, _provoke_rec(2, [[H, DT.Part.SWORD_HAND]], DT.EndReason.CONDITION), _provoke_rec(2, [[H, DT.Part.TORSO], [H, DT.Part.LEGS], [H, DT.Part.SWORD_HAND]], DT.EndReason.CONDITION), _rec([], DT.EndReason.TIME_UP)],
 		[AFTER_BAKER_PATH, 7, _throw_rec(DT.Situation.WRONG_GUARD), _throw_rec(DT.Situation.UNGUARDED), _rec([[G, DT.Part.TORSO]], DT.EndReason.TIME_UP)],
 	]
 	for row: Array in rows:

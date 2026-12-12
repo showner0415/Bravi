@@ -815,7 +815,7 @@ func finish_duel(record: DuelRecord) -> bool:
 		reputation = reputation_rules.clamp_value(reputation + ReputationRules.items_total(items))
 		result["reputation_after"] = reputation
 		result["reputation_items"] = items
-	# 평판의 "해냄"과 같은 셈이다(충족도 > tip_floor, 결정 1587).
+	# 의뢰의 해냄(플래그 · 셈)은 팁 문턱 그대로 — 평판만 궂은일이면 0 문턱이다(결정 1587 · 5105 · 5106).
 	var success := int(result["score"]) > economy.tip_floor
 	result["success"] = success
 	for flag in commission.sets_flags:

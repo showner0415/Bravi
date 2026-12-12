@@ -27,6 +27,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T119", "name": "연습 화면의 키보드: 처음 포커스·포커스가 사라지지 않는 길·포커스 테두리·Esc", "fn": t119_keyboard_focus},
 		{"id": "T172", "name": "연습 카드의 자세 칸: posture_note의 글 · 바뀜, 화면의 글 · 색 · 툴팁, 스물여덟 의뢰의 머리 줄 폭, 카드 높이", "fn": t172_posture_note},
 		{"id": "T511", "name": "연습 목록의 시험 의뢰: 맨 앞 · 머리말 · 카드의 덧조건 줄 · use_sources는 안 읽음 · 뒤쪽은 진짜 의뢰 차례째", "fn": t511_trial_rows},
+		{"id": "T524", "name": "연습 화면 막는 법과 물러섬 금지: 기본 그대로 · 뛰어들기 줄과 버릇 짧은 꼴 · 줄 수 한도 · 화면에서 의뢰를 고르면 바뀜", "fn": t524_no_retreat_help},
 	]
 
 
@@ -747,6 +748,69 @@ func t511_trial_rows() -> String:
 			errs.append("③ use_sources 화면에 시험 줄이 있다")
 			break
 	_close(sourced)
+	return _finish(errs)
+
+
+# ================================================================ T524 연습 화면 막는 법과 물러섬 금지(계획 R08e, 결정 5047)
+
+func t524_no_retreat_help() -> String:
+	var errs: Array[String] = []
+	_reset()
+	var op1 := load("res://data/opponents/opponent_01.tres") as OpponentData
+	var op3 := load("res://data/opponents/opponent_03.tres") as OpponentData
+	var op4 := load("res://data/opponents/opponent_04.tres") as OpponentData
+	# ① 기본 인자는 거짓과 같다.
+	for op: OpponentData in [op1, op3, op4]:
+		if SelectScript.help_text(op, op.attacks) != SelectScript.help_text(op, op.attacks, false):
+			errs.append("① %s: 기본 인자가 false와 다르다" % op.display_name)
+	# ② 물러섬 금지면 뛰어들기 줄과 "물러서" 버릇 긴 꼴이 바뀐다.
+	var dive := DuelHud.HELP_DIVE.trim_prefix(" · ")
+	var held3 := SelectScript.help_text(op3, op3.attacks, true)
+	if not held3.contains(SelectScript.HELP_DIVE_HOLD):
+		errs.append("② 03 · true: HELP_DIVE_HOLD가 없다")
+	if held3.contains(dive) or held3.contains("물러서거나 막아라"):
+		errs.append("② 03 · true: 물러서라는 글이 남았다")
+	var held4 := SelectScript.help_text(op4, op4.attacks, true)
+	if held4.contains("물러서서 헛치게 하는 걸"):
+		errs.append("② 04 · true: 물러서라는 버릇 글이 남았다")
+	if not held4.contains("버릇 — "):
+		errs.append("② 04 · true: 버릇 줄이 없다")
+	if SelectScript.help_text(op1, op1.attacks, true) != SelectScript.help_text(op1, op1.attacks, false):
+		errs.append("② 01 · true: 물러설 일이 없는 상대인데 글이 달라졌다")
+	# ③ 어느 상대 · 어느 단에서도 true의 줄 수가 한도 안이다.
+	for opponent in SelectScript.load_trials():
+		for t in opponent.tier_count():
+			var tiered := opponent.at_tier(t)
+			var lines := SelectScript.help_lines(SelectScript.help_text(tiered, tiered.attacks, true))
+			if lines > SelectScript.HELP_LINES:
+				errs.append("③ %s %d단 · true 막는 법이 %d줄 (한도 %d)" % [opponent.display_name, t + 1, lines, SelectScript.HELP_LINES])
+	# ④ 진짜 화면에서 의뢰를 고르면 막는 법 칸이 바뀐다.
+	var trials := SelectScript.load_trials()
+	var op_index := -1
+	for i in trials.size():
+		if trials[i].resource_path.get_file() == "opponent_03.tres":
+			op_index = i
+	var practice := SelectScript.practice_commissions()
+	var hold_index := -1
+	var thrust_index := -1
+	for i in practice.size():
+		var file := practice[i].resource_path.get_file()
+		if file == "r08a_no_retreat.tres":
+			hold_index = i
+		elif file == "r08a_no_thrust.tres":
+			thrust_index = i
+	if op_index < 0 or hold_index < 0 or thrust_index < 0:
+		errs.append("④ 상대 03 또는 시험 의뢰를 찾지 못했다 (%d · %d · %d)" % [op_index, hold_index, thrust_index])
+		return _finish(errs)
+	var screen := _open_real()
+	screen.call("pick_opponent", op_index)
+	screen.call("pick_commission", hold_index)
+	if not _text_of(screen, "PatternHelp").contains(SelectScript.HELP_DIVE_HOLD):
+		errs.append("④ r08a_no_retreat을 고른 뒤 막는 법 칸에 HELP_DIVE_HOLD가 없다")
+	screen.call("pick_commission", thrust_index)
+	if not _text_of(screen, "PatternHelp").contains(dive):
+		errs.append("④ r08a_no_thrust를 고른 뒤 막는 법 칸에 뛰어들기 줄이 없다")
+	_close(screen)
 	return _finish(errs)
 
 

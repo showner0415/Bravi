@@ -81,7 +81,7 @@ static func is_score_hand(hand: String) -> bool:
 	return SCORE_HANDS.has(hand) or FRAME_HANDS.has(hand) or FIVE_HANDS.has(hand)
 
 
-## 러너만 부른다(토큰 &"runner"). 일정의 날 · 짝 · 이야기의 모든 의뢰의 조건을 WalkScore 하나로 바꾸고 손을 정한다. 다시 부르면 손만 바뀐다.
+## 러너만 부른다(토큰 &"runner"). 일정의 날 · 짝 · 이야기의 모든 의뢰의 조건을 WalkScore 하나로 바꾸고 덧조건을 비우고 손을 정한다. 다시 부르면 손만 바뀐다.
 ## built가 있으면(frame · only5의 사본) 그 일정의 의뢰까지 바꾼다 — 사본의 날 · 이야기는 실제 일정의 같은 객체라 실제 의뢰도 든다.
 static func install_hand(hand: String, token: StringName, built: DaySchedule = null) -> int:
 	if token != &"runner":
@@ -100,6 +100,9 @@ static func install_hand(hand: String, token: StringName, built: DaySchedule = n
 			_installed[key] = score
 		var current: Array[CommissionCondition] = [_installed[key] as WalkScore]
 		commission.conditions = current
+		# 걷기는 덧조건 없는 점수다 — 손이 점수를 정한다(결정 2211 · R08e 5053)
+		var none: Array[CommissionCondition] = []
+		commission.modifiers = none
 	WalkScore.hand = hand
 	return _installed.size()
 
