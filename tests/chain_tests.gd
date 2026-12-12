@@ -1205,6 +1205,9 @@ func _act_end_errors(schedule: DaySchedule, rows: Array) -> Array[String]:
 			for other: String in ACT_END_ENDS:
 				if other != end:
 					want_exc.append(Line.end_flag(chapter_id, other))
+			var extra_exc: Array = row.get("extra_excluded", [])
+			for extra in extra_exc:
+				want_exc.append(str(extra))
 			if c.requires_flags != want_req:
 				out.append("[②] %s의 requires_flags %s(기대 %s)" % [id, str(c.requires_flags), str(want_req)])
 			if c.excluded_flags != want_exc:

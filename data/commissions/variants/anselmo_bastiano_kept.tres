@@ -30,4 +30,4 @@ partial_line = "얼굴은 두라 했소. 본보기 판에 흉이 남았으니 �
 haggle_agree_line = "값을 더 달라? 길드 장부에서 치르리다. 대신 흠 없이 끝내 주시오."
 haggle_refuse_line = "길드 장부가 허락하지 않소. 처음 값 그대로요."
 requires_flags = PackedStringArray("story.end.edict.kept")
-excluded_flags = PackedStringArray("story.end.edict.failed", "story.end.edict.declined")
+excluded_flags = PackedStringArray("story.end.edict.failed", "story.end.edict.declined", "story.act.2")
