@@ -54,6 +54,7 @@ var _pause_count := 0
 var _pause_time := 0.0
 var _pause_drift := 0.0
 var _swallowed_attacks := 0
+var _claps_heard := 0
 
 var _cover_marks: CoverMarks
 var _meet_marks: MeetMarks
@@ -162,6 +163,7 @@ func start_duel() -> void:
 	_hit_root = null
 	_sounds.bind(core)
 	_sounds.clear()
+	_claps_heard = 0
 	_clear_pause()
 	_pause_count = 0
 	_pause_drift = 0.0
@@ -492,8 +494,23 @@ func _on_core_event(ev: Dictionary) -> void:
 		if shove != Vector2.ZERO:
 			_opponent_view.start_flinch(shove, ev.get("t", core.time))
 	_sounds.on_event(ev, moment, _is_forbidden_hit(ev))
+	_clap_if_new(ev)
 	if ev["type"] == DuelRecord.END:
 		_show_end_moment(ev)
+
+
+## 관중 앞에서: 박수가 새로 섰으면 소리 한 번(결정 5164). 조건의 walk를 읽기만 한다 — 판정 0줄.
+func _clap_if_new(ev: Dictionary) -> void:
+	var type: StringName = ev["type"]
+	if type != DuelRecord.STRIKE and type != DuelRecord.ATTACK:
+		return
+	for condition in core.conditions:
+		if condition is FlourishCondition:
+			var claps := int((condition as FlourishCondition).walk(core.record)["claps"])
+			if claps > _claps_heard:
+				_claps_heard = claps
+				_sounds.clap()
+			return
 
 
 ## 조건이 방금 판정된 내 공격에 낼 글을 받아넘김 자리에 세운다(계획 R04 결정 1461). 조건에 없으면 아무것도 하지 않는다.

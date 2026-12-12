@@ -36,6 +36,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T541", "name": "관중 앞에서 데이터: 두 트리의 규칙 · 상대 규칙 · 시험 쪽 · 사연의 말 규칙 · 조합 열쇠", "fn": t541_flourish_data},
 		{"id": "T542", "name": "머리 스침 여유: 시험 상대 × 모든 단의 머리 열림 − (반응 + 예비)", "fn": t542_head_slack},
 		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
+		{"id": "T544", "name": "박수 소리(R09e2 5164): 새 박수마다 한 번 · 되풀이 · 찬 뒤 · 다른 조건 · 새 판", "fn": t544_clap_sound},
 	]
 
 
@@ -360,6 +361,77 @@ func t543_duel_screen() -> String:
 		# ④ 무너짐 귀띔
 		_expect(errs, OpponentView.stagger_hint_of(core) == "치지 마라 — 박수 1/3", "[④ %s] 귀띔 '%s'" % [name, OpponentView.stagger_hint_of(core)])
 		_free_live()
+	return _result(errs)
+
+
+# ================================================================ T544
+
+## 파일이 있는 길로 걸리게 박수 열쇠에 무음 흉내를 건 새 Sound(자동 로드와 따로). _live에 넣어 cleanup에서 지운다.
+func _clap_sound() -> Node:
+	var s: Node = preload("res://scripts/sound.gd").new()
+	s.record = true
+	s.overrides_only = true
+	_tree.root.add_child(s)
+	_live.append(s)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 8000
+	var data := PackedByteArray()
+	data.resize(1600)
+	wav.data = data
+	s.stream_overrides[SoundKeys.sfx_path(DuelSounds.CLAP_KEY)] = wav
+	return s
+
+
+func _claps_heard(s: Node) -> int:
+	var n := 0
+	for entry in s.history:
+		if entry["key"] == DuelSounds.CLAP_KEY:
+			n += 1
+	return n
+
+
+func _clap(duel: Node, ev: Dictionary) -> void:
+	(duel.get("core") as DuelCore).record.add(ev)
+	duel.call("_clap_if_new", ev)
+
+
+func t544_clap_sound() -> String:
+	var errs: Array[String] = []
+	var ball := (load(CROWD_TRIALS[0]) as Commission).duplicate(true) as Commission
+	var duel := _spawn(ball)
+	var s := _clap_sound()
+	(duel.get("_sounds") as DuelSounds).sound = s
+	duel.call("advance", 1.0 / 60.0)
+	_clap(duel, _p(1.0))
+	_expect(errs, _claps_heard(s) == 1, "[① 받아넘김] 박수 %d번 (기대 1)" % _claps_heard(s))
+	_clap(duel, _p(2.0))
+	_expect(errs, _claps_heard(s) == 1, "[② 되풀이] 박수 %d번 (기대 1)" % _claps_heard(s))
+	_clap(duel, _h(3.0))
+	_expect(errs, _claps_heard(s) == 2, "[③ 머리 스침] 박수 %d번 (기대 2)" % _claps_heard(s))
+	_clap(duel, _b(4.0))
+	_clap(duel, _att(4.5, AR.GRAZE, PART.TORSO))
+	_expect(errs, _claps_heard(s) == 2, "[④ 막힘 · 몸통 스침] 박수 %d번 (기대 2)" % _claps_heard(s))
+	_clap(duel, _lunge(5.0))
+	_expect(errs, _claps_heard(s) == 3, "[⑤ 런지] 박수 %d번 (기대 3)" % _claps_heard(s))
+	_clap(duel, _h(6.0))
+	_expect(errs, _claps_heard(s) == 3, "[⑥ 찬 뒤] 박수 %d번 (기대 3)" % _claps_heard(s))
+	# ⑦ 새 판: start_duel이 core를 새로 만든다
+	duel.call("start_duel")
+	duel.call("advance", 1.0 / 60.0)
+	var before := _claps_heard(s)
+	_clap(duel, _p(1.0))
+	_expect(errs, _claps_heard(s) == before + 1, "[⑦ 새 판] 박수 %d번 (기대 %d)" % [_claps_heard(s), before + 1])
+	_free_live()
+	# ⑧ 끌어내기 의뢰에는 박수가 없다
+	var dive := (load("res://data/trials/r08d_rival_dive.tres") as Commission).duplicate(true) as Commission
+	var duel2 := _spawn(dive)
+	var s2 := _clap_sound()
+	(duel2.get("_sounds") as DuelSounds).sound = s2
+	duel2.call("advance", 1.0 / 60.0)
+	_clap(duel2, _p(1.0))
+	_expect(errs, _claps_heard(s2) == 0, "[⑧ 다른 조건] 박수 %d번 (기대 0)" % _claps_heard(s2))
+	_free_live()
 	return _result(errs)
 
 
