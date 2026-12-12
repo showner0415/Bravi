@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 130
+const ROW_COUNT := 134
 const KIND_COUNT := 12
 
 
@@ -144,11 +144,6 @@ func _rows() -> Array[Dictionary]:
 		rows.append(_row(path, "실수", first_bad, win, 40, 40, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "실수", rash, win, 55, 55, true))
-	# 몸통 지정, 유효타만 본다(다른 부위 유효타 -30)
-	rows.append(_row(CHAINS + "relic_3.tres", "해냄",
-		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
-	rows.append(_row(CHAINS + "relic_3.tres", "실수",
-		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
 	var disarm_shorts: Array = []
@@ -322,6 +317,12 @@ func _rows() -> Array[Dictionary]:
 		[_attack(10.0, AR.BLOCKED, PART.HEAD, {"dodged": true}), _attack(22.0, AR.BLOCKED, PART.TORSO, lunge_far), _strike(25.0, SR.PARRIED), _attack(30.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
 	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "두 재주",
 		[_attack(10.0, AR.GRAZE, PART.HEAD), _attack(20.0, AR.GRAZE, PART.HEAD), _attack(30.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(40.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# R09g의 관중 앞에서 진짜 판 셋(결정 5188): 시험 의뢰와 같은 값.
+	for stem: String in ["town_gown_3", "relic_3", "dojo_2"]:
+		rows.append(_row(CHAINS + stem + ".tres", "박수 참",
+			[_strike(4.0, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+		rows.append(_row(CHAINS + stem + ".tres", "모자람",
+			[_strike(4.0, SR.PARRIED), _attack(12.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
 	# R08e의 진짜 판(결정 5054 · 5056): 본 조건은 유효타만 부위 그대로, 금지 -25 · 빨리 -30 · 늦게 -50. 상대가 민 멀리("withdraw")와 밀착 → 교전은 안 센다.
 	rows.append(_row(VARIANTS + "boar_drive.tres", "해냄",
 		[_dist(3.0, DT.Distance.ENGAGE), _dist(5.0, DT.Distance.FAR, "withdraw"), _dist(7.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))
