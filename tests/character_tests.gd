@@ -15,15 +15,17 @@ const OPPONENT_DIR := "res://data/opponents"
 const STRICT := true
 ## 073 때 이미 있는 모자람(id → 판 · 단계 모자람과 채울 계획). 채워지면 INFO 표가 낡음.
 const KNOWN_SHORT := {
-	"raffaele": {"games": 1, "stages": 0, "to": "097"},
-	"ottavia": {"games": 1, "stages": 0, "to": "097"},
-	"clara": {"games": 0, "stages": 1, "to": "097"},
-	"emilio": {"games": 0, "stages": 1, "to": "097"},
-	"gasparo": {"games": 0, "stages": 1, "to": "097"},
-	"ines": {"games": 0, "stages": 1, "to": "097"},
-	"orsola": {"games": 0, "stages": 1, "to": "097"},
-	"vittorio": {"games": 0, "stages": 1, "to": "097"},
+	"raffaele": {"games": 1, "stages": 0, "to": "116"},
+	"ottavia": {"games": 1, "stages": 0, "to": "107"},
+	"clara": {"games": 0, "stages": 1, "to": "102"},
+	"emilio": {"games": 0, "stages": 1, "to": "103"},
+	"gasparo": {"games": 0, "stages": 1, "to": "102"},
+	"ines": {"games": 0, "stages": 1, "to": "102"},
+	"orsola": {"games": 0, "stages": 1, "to": "103"},
+	"vittorio": {"games": 0, "stages": 1, "to": "103"},
 }
+## 의뢰인 · 상대로 서지 않고 소식 · 증인 줄로만 서는 사람(결정 2781) — 3막 로드맵이 세우면 뺀다.
+const NEWS_ONLY_IDS: Array[String] = ["irene"]
 ## 073 때의 1막 사람. 2 · 3막 사람은 그 막의 점검이 여기에 더한다.
 const STRICT_IDS: Array[String] = [
 	"adele", "agostino", "anselmo", "bartolo", "bastiano", "beatrice", "benedetto", "boar", "bruno", "cecilia", "clara", "cornelia",
@@ -300,7 +302,7 @@ func _ticks(line: String) -> Array[String]:
 # ================================================================ T422
 
 ## 의뢰 항목: {"path", "client"}. opp_names: 상대 display_name들.
-func name_problems(entries: Array, opp_names: Array, characters: Dictionary, kinds: Dictionary, unnamed: Array) -> Array[String]:
+func name_problems(entries: Array, opp_names: Array, characters: Dictionary, kinds: Dictionary, unnamed: Array, news_only: Array = []) -> Array[String]:
 	var out: Array[String] = []
 	var uses := {}
 	var title_uses := {}
@@ -334,7 +336,7 @@ func name_problems(entries: Array, opp_names: Array, characters: Dictionary, kin
 		if kinds[person_id] == "planned":
 			if count > 0:
 				out.append("[이름] 예정 %s가 데이터에 %d번 섰다(그 계획이 갈래를 바꿔야 한다)" % [person_id, count])
-		elif count == 0:
+		elif count == 0 and not news_only.has(person_id):
 			out.append("[이름] %s가 데이터에 한 번도 안 선다(갈래 %s)" % [person_id, kinds[person_id]])
 	for kind_id: String in kinds:
 		if not ids.has(kind_id):
@@ -347,8 +349,8 @@ func t422_names() -> String:
 	var entries := _commission_entries()
 	var opp_names := _opponent_names()
 	_expect(errs, entries.size() > 0 and opp_names.size() > 0, "[①] 의뢰 · 상대 파일을 못 읽었다")
-	var real := name_problems(entries, opp_names, Tables.CHARACTERS, Tables.CHARACTER_KINDS, Tables.UNNAMED)
-	_expect(errs, real.is_empty(), "[①] 실제 데이터: %s" % "; ".join(real))
+	var real := name_problems(entries, opp_names, Tables.CHARACTERS, Tables.CHARACTER_KINDS, Tables.UNNAMED, NEWS_ONLY_IDS)
+	_expect(errs, real.is_empty(), "[①] 실제 데이터:%s" % "; ".join(real))
 
 	# 나쁜 표본: 표에 없는 이름 · 두 번 쓰인 직함 · 데이터에 선 예정 id · 갈래에만 있는 id.
 	var characters := {"가나": "aa", "다라": "bb", "마바": "cc"}
@@ -366,6 +368,13 @@ func t422_names() -> String:
 	_expect(errs, _has(bad, "예정 cc"), "[표본] 데이터에 선 예정 id가 안 잡혔다")
 	_expect(errs, _has(bad, "'모르는상대'"), "[표본] 표에 없는 상대가 안 잡혔다")
 	_expect(errs, _has(bad, "zz"), "[표본] 갈래에만 있는 id가 안 잡혔다")
+	var kinds_news := {"aa": "main", "bb": "main", "cc": "planned", "ee": "main"}
+	var characters_news := {"가나": "aa", "다라": "bb", "마바": "cc", "이이": "ee"}
+	var entries_ok := [{"path": "a", "client": "노름꾼 가나", "opponent": ""}, {"path": "b", "client": "다라", "opponent": ""}]
+	var news_ok := name_problems(entries_ok, [], characters_news, kinds_news, [], ["ee"])
+	_expect(errs, news_ok.is_empty(), "[표본] 소식만 사람의 0번이 잡혔다: %s" % "; ".join(news_ok))
+	var news_bad := name_problems(entries_ok, [], characters_news, kinds_news, [])
+	_expect(errs, _has(news_bad, "ee가 데이터에 한 번도"), "[표본] 표 밖 main의 0번이 안 잡혔다")
 	return _ok(errs)
 
 
@@ -391,7 +400,9 @@ func note_problems(parsed: Dictionary, characters: Dictionary, kinds: Dictionary
 			for plan_label in ["이름", PLANNED_FIELD]:
 				if not fields.has(plan_label) or _value(fields[plan_label]).is_empty():
 					out.append("[노트] %s: 예정 칸 '%s'가 없거나 비었다" % [person_id, plan_label])
-			continue
+			# 099: 예정이어도 노트가 와서 겉의 바람 칸이 있으면 온 노트의 꼴 검사를 받는다.
+			if not fields.has("겉의 바람"):
+				continue
 		var labels: Array[String] = []
 		labels.append_array(BASE_FIELDS)
 		if opp_ids.has(person_id):
@@ -475,6 +486,12 @@ func t423_notes() -> String:
 	_expect(errs, _has(bad, "## zz 머리가 표"), "[표본] 표에 없는 머리가 안 잡혔다")
 	_expect(errs, _has(bad, "cc의 ## 머리가 없다"), "[표본] 빠진 머리가 안 잡혔다")
 	_expect(errs, not _has(bad, "qq"), "[표본] 펜스 안의 ## qq가 머리로 읽혔다")
+	# 온 예정 노트: 겉의 바람 칸이 있으면 온 노트의 꼴 검사를 받고, 두 줄 머리는 통과한다.
+	var came := _sample_note("cc", false, ["no_s3"]).replace("- 이름: 이름 — 「이름」 · 갈래", "- 이름: 이름 — 예정\n- 예정: 099")
+	var came_bad := note_problems(parse_notes(_sample_head() + came + "\n"), {"다": "cc"}, kinds, [], exists)
+	_expect(errs, _has(came_bad, "cc: 궤적 S3 줄이 없다"), "[표본] 온 예정 노트의 빈 S3이 안 잡혔다")
+	var two_line := note_problems(parse_notes(_sample_head() + _sample_planned("cc") + "\n"), {"다": "cc"}, kinds, [], exists)
+	_expect(errs, two_line.is_empty(), "[표본] 두 줄 예정 머리가 잡혔다: %s" % "; ".join(two_line))
 	return _ok(errs)
 
 
