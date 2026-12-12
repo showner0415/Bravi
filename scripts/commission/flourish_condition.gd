@@ -1,6 +1,6 @@
 class_name FlourishCondition
 extends CommissionCondition
-## 관중 앞에서(계획 R09e, 결정 5144~5146): 받아넘김 · 머리 스침 · 런지의 박수를 claps_needed번 받은 뒤 유효타로 끝낸다. 같은 재주는 per_kind번까지.
+## 관중 앞에서(계획 R09e, 결정 5144~5146): 받아넘김 · 머리 스침 · 런지의 박수를 claps_needed번 받은 뒤 유효타로 끝낸다. 같은 재주는 per_kind번까지(기본 한 번 — 결정 5161).
 ## 셈의 중심은 walk 하나다 — 기록의 기존 키만 읽는다(새 이벤트 · 키 0, 로드맵 E1).
 
 enum Clap { PARRY, HEAD, LUNGE }
@@ -8,12 +8,13 @@ enum Clap { PARRY, HEAD, LUNGE }
 const CLAP_NAMES := ["받아넘김", "머리 스침", "런지"]
 
 @export var claps_needed := 3
-@export var per_kind := 2
+@export var per_kind := 1
 @export var short_penalty := 25
 
 
 func describe() -> String:
-	return "관중 앞에서 — 박수 %d번 뒤 유효타. 박수는 받아넘김 · 큰 칼질 뒤 머리 · 런지, 같은 재주는 %d번까지. 모자라면 하나에 -%d." % [claps_needed, per_kind, short_penalty]
+	var each: String = "한 번만" if per_kind == 1 else "%d번까지" % per_kind
+	return "관중 앞에서 — 박수 %d번 뒤 유효타. 박수는 받아넘김 · 큰 칼질 뒤 머리 · 런지, 같은 재주는 %s. 모자라면 하나에 -%d." % [claps_needed, each, short_penalty]
 
 
 func check_end(record: DuelRecord) -> String:

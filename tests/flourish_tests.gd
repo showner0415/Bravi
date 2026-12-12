@@ -12,7 +12,7 @@ const SR := DT.StrikeResult
 const PART := DT.Part
 
 const REACT := 0.25
-const HEAD_FLOOR := 0.20
+const HEAD_FLOOR := 0.25 # 머리 스침이 100점에 꼭 든다 — 사용자가 할 만하다고 한 0.25를 바닥으로(5162)
 const COND_TEXT_LIMIT := 74.0
 const RULES_PATH := "res://data/duel_rules.tres"
 const RAPIER_PATH := "res://data/weapons/rapier.tres"
@@ -32,7 +32,7 @@ var _live: Array[Node] = []
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T540", "name": "관중 앞에서 셈: 박수 셋 · 상한 · 박수 아닌 것 · 끝 뒤 · 키 없음 · 시각 · 글 · 게이지 · 귀띔 · 덮지 않은 것 · 의뢰 점수", "fn": t540_flourish_math},
+		{"id": "T540", "name": "관중 앞에서 셈: 박수 셋 · 상한 · 박수 아닌 것 · 끝 뒤 · 키 없음 · 시각 · 글 · 게이지 · 귀띔 · 덮지 않은 것 · 의뢰 점수 · 기본 한 번까지", "fn": t540_flourish_math},
 		{"id": "T541", "name": "관중 앞에서 데이터: 두 트리의 규칙 · 상대 규칙 · 시험 쪽 · 사연의 말 규칙 · 조합 열쇠", "fn": t541_flourish_data},
 		{"id": "T542", "name": "머리 스침 여유: 시험 상대 × 모든 단의 머리 열림 − (반응 + 예비)", "fn": t542_head_slack},
 		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
@@ -114,6 +114,7 @@ func _win(events: Array) -> DuelRecord:
 func t540_flourish_math() -> String:
 	var errs: Array[String] = []
 	var fl := FlourishCondition.new()
+	fl.per_kind = 2 # ①~⑫는 상한의 셈을 두 번까지로 본다 — 기본값은 ⑬
 	# ① 셈
 	var full := _win([_p(4.0), _p(8.0), _h(12.0), _a(20.0)])
 	var w: Dictionary = fl.walk(full)
@@ -162,7 +163,7 @@ func t540_flourish_math() -> String:
 	var want := "관중 앞에서 — 박수 3번 뒤 유효타. 박수는 받아넘김 · 큰 칼질 뒤 머리 · 런지, 같은 재주는 2번까지. 모자라면 하나에 -25."
 	_expect(errs, fl.describe() == want, "[⑦] describe: %s" % fl.describe())
 	var body: Font = ThemeDB.get_project_theme().default_font
-	for spec in [[3, 2, 25], [4, 2, 25], [2, 1, 30]]:
+	for spec in [[3, 2, 25], [4, 2, 25], [2, 1, 30], [3, 1, 25]]:
 		var mem := FlourishCondition.new()
 		mem.claps_needed = spec[0]
 		mem.per_kind = spec[1]
@@ -200,6 +201,21 @@ func t540_flourish_math() -> String:
 	var conds: Array[CommissionCondition] = [fl]
 	c.conditions = conds
 	_expect(errs, c.evaluate(four) == fl.evaluate(four) and c.evaluate(full) == fl.evaluate(full), "[⑫] 의뢰 점수 %d / %d" % [c.evaluate(four), fl.evaluate(four)])
+	# ⑬ 기본값(5161)
+	var dflt := FlourishCondition.new()
+	_expect(errs, dflt.per_kind == 1, "[⑬] 기본 per_kind %d" % dflt.per_kind)
+	var dflt_want := "관중 앞에서 — 박수 3번 뒤 유효타. 박수는 받아넘김 · 큰 칼질 뒤 머리 · 런지, 같은 재주는 한 번만. 모자라면 하나에 -25."
+	_expect(errs, dflt.describe() == dflt_want, "[⑬] describe: %s" % dflt.describe())
+	var d_pp := _win([_p(4.0), _p(8.0), _h(12.0), _a(20.0)])
+	var dw: Dictionary = dflt.walk(d_pp)
+	_expect(errs, int(dw["claps"]) == 2 and int(dw["over"]) == 1 and dflt.evaluate(d_pp) == 75, "[⑬] 받아넘김 둘: %s / %d" % [str(dw), dflt.evaluate(d_pp)])
+	var d_all := _win([_p(4.0), _h(8.0), _lunge(12.0), _a(20.0)])
+	dw = dflt.walk(d_all)
+	_expect(errs, dw["kinds"] == [1, 1, 1] and dflt.evaluate(d_all) == 100, "[⑬] 셋 하나씩: %s / %d" % [str(dw), dflt.evaluate(d_all)])
+	var d_hh := _win([_h(4.0), _h(8.0), _a(12.0)])
+	_expect(errs, int(dflt.walk(d_hh)["claps"]) == 1 and dflt.evaluate(d_hh) == 50, "[⑬] 머리 둘: %d" % dflt.evaluate(d_hh))
+	_expect(errs, dflt.attack_note(_rec([_h(1.0), _h(2.0)])) == "같은 재주 — 박수 없음", "[⑬] 되풀이 글: %s" % dflt.attack_note(_rec([_h(1.0), _h(2.0)])))
+	_expect(errs, dflt.stagger_hint(_rec([_p(1.0), _h(2.0), _s(3.0)])) == "치지 마라 — 박수 2/3", "[⑬] 귀띔: %s" % dflt.stagger_hint(_rec([_p(1.0), _h(2.0), _s(3.0)])))
 	return _result(errs)
 
 
@@ -231,7 +247,7 @@ func t541_flourish_data() -> String:
 			_expect(errs, count == 1, "[① %s] 관중 앞에서가 %d개" % [name, count])
 			_expect(errs, c.modifiers.is_empty(), "[① %s] 덧조건이 있다" % name)
 			_expect(errs, fl.per_kind >= 1, "[① %s] per_kind %d" % [name, fl.per_kind])
-			_expect(errs, fl.claps_needed >= 1 and fl.claps_needed <= 2 * fl.per_kind, "[① %s] claps_needed %d (두 재주로 못 채움)" % [name, fl.claps_needed])
+			_expect(errs, fl.claps_needed >= 1 and fl.claps_needed <= FlourishCondition.CLAP_NAMES.size() * fl.per_kind, "[① %s] claps_needed %d (세 재주로 못 채움)" % [name, fl.claps_needed])
 			_expect(errs, fl.short_penalty > 0, "[① %s] short_penalty %d" % [name, fl.short_penalty])
 			_expect(errs, fl.short_penalty * fl.claps_needed < 100, "[① %s] 박수 0이 0점이 된다" % name)
 			# ② 상대

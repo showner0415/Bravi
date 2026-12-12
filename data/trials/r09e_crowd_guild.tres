@@ -14,7 +14,7 @@ script = ExtResource("3_flourish")
 script = ExtResource("1_commission")
 client_name = "견직 길드 도제 루치아"
 dialogue = "견직 길드 도제 루치아예요. 시험관 마르치아가 광장에서 공개 문답을 연대요. 그 시험관은 허리를 두 번 스치면 같은 자리로 되묻는대요.
-길드 사람들이 다 구경하러 나와요. 받아넘기는 솜씨, 큰 칼질 뒤에 머리를 스치는 칼, 멀리서 뛰어들어 찌르는 칼에 박수를 쳐요. 같은 재주는 두 번까지만요. 박수를 세 번 받고 나서 끝내 주세요."
+길드 사람들이 다 구경하러 나와요. 받아넘기는 솜씨, 큰 칼질 뒤에 머리를 스치는 칼, 멀리서 뛰어들어 찌르는 칼에 박수를 쳐요. 같은 재주는 한 번까지만요, 셋 다 보여 주세요. 박수를 세 번 받고 나서 끝내 주세요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")

@@ -283,20 +283,20 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(TRIALS + "r09d_avoid_shove.tres", "붙어 있음",
 		[_dist(2.0, DT.Distance.CLOSE), _habit_tell(8.0), _strike(9.0, SR.BLOCKED, {"shove": true}), _attack(14.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
-	# R09e의 관중 앞에서 판 둘(결정 5144): 받아넘김 · 머리 스침 · 런지 박수, 같은 재주는 두 번까지, 모자라면 -25. 머리 '피함'(BLOCKED · dodged)과 막힌 런지는 박수가 아니다.
+	# R09e의 관중 앞에서 판 둘(결정 5144): 받아넘김 · 머리 스침 · 런지 박수, 같은 재주는 한 번까지, 모자라면 -25. 머리 '피함'(BLOCKED · dodged)과 막힌 런지는 박수가 아니다.
 	var lunge_far := {"lunge": true, "pressed_distance": DT.Distance.FAR}
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "박수 참",
-		[_strike(4.0, SR.PARRIED), _strike(8.0, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(15.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+		[_strike(4.0, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(25.0, AR.GRAZE, PART.TORSO), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "모자람",
 		[_strike(4.0, SR.PARRIED), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(12.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "한 손만",
-		[_strike(4.0, SR.PARRIED), _strike(8.0, SR.PARRIED), _strike(12.0, SR.PARRIED), _strike(16.0, SR.PARRIED), _strike(20.0, SR.PARRIED), _attack(25.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+		[_strike(4.0, SR.PARRIED), _strike(8.0, SR.PARRIED), _strike(12.0, SR.PARRIED), _strike(16.0, SR.PARRIED), _strike(20.0, SR.PARRIED), _attack(25.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
 	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "박수 참",
-		[_attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.GRAZE, PART.HEAD), _attack(40.0, AR.GRAZE, PART.HEAD), _attack(50.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+		[_attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.GRAZE, PART.HEAD), _strike(35.0, SR.PARRIED), _attack(50.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
 	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "모자람",
 		[_attack(10.0, AR.BLOCKED, PART.HEAD, {"dodged": true}), _attack(22.0, AR.BLOCKED, PART.TORSO, lunge_far), _strike(25.0, SR.PARRIED), _attack(30.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
-	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "한 손만",
-		[_attack(10.0, AR.GRAZE, PART.HEAD), _attack(20.0, AR.GRAZE, PART.HEAD), _attack(30.0, AR.GRAZE, PART.HEAD), _attack(40.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "두 재주",
+		[_attack(10.0, AR.GRAZE, PART.HEAD), _attack(20.0, AR.GRAZE, PART.HEAD), _attack(30.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(40.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	# R08e의 진짜 판(결정 5054 · 5056): 본 조건은 유효타만 부위 그대로, 금지 -25 · 빨리 -30 · 늦게 -50. 상대가 민 멀리("withdraw")와 밀착 → 교전은 안 센다.
 	rows.append(_row(VARIANTS + "boar_drive.tres", "해냄",
 		[_dist(3.0, DT.Distance.ENGAGE), _dist(5.0, DT.Distance.FAR, "withdraw"), _dist(7.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))
