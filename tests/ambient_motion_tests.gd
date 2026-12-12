@@ -34,7 +34,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T863", "name": "닫힌 문: f(0) = 0 · 잠김 · 멈춤에서 손님 노드 · 재질 · 자리가 그대로, 새 파일에 내장 시계 글자 0", "fn": t863_closed_door},
 		{"id": "T864", "name": "열린 문의 손님: 자리 고정 · 서기 · 숨 · 까딱임 · 도는 트윈 0 · 꺼짐과 켜짐 · 짝은 숨만", "fn": t864_open_client},
 		{"id": "T865", "name": "움직임 데이터 상한 · 설정 갈래: 처음 값 · 모르는 칸 남김 · 바꿀 때만 적힘 · 데이터가 없으면 안 붙음", "fn": t865_limits_settings},
-		{"id": "T866", "name": "깜빡임: 감은 눈 장이 원 그림과 알파 같고 바뀐 곳이 눈 상자 안 · 데이터 상한 · 정해진 차례 · 꺼짐 · 짝은 안 깜빡임 · 잠김에서 안 찾음", "fn": t866_blink},
+		{"id": "T866", "name": "깜빡임: 감은 눈 장이 원 그림과 알파 같고 바뀐 곳이 눈 상자 안 · 데이터 상한 · 정해진 차례 · 꺼짐 · 짝은 장이 있을 때만 · 장 없는 손님은 안 깜빡임 · 잠김에서 안 찾음", "fn": t866_blink},
+		{"id": "T875", "name": "정산의 손님: 잠김 · 멈춤에서 안 붙음 · 열린 문에서 숨 · 깜빡임만, 자리 · 각 그대로", "fn": t875_settlement_client},
 		{"id": "T867", "name": "방의 빛과 먼지: 잠김 · 멈춤에서 안 붙음 · 층의 차례 · 재질 · 파형 f(0) = 0 · 꺼짐과 켜짐 · 데이터 상한 · 데이터 없음", "fn": t867_room_light},
 	]
 
@@ -462,6 +463,70 @@ func t866_blink() -> String:
 	return _result(errs)
 
 
+## 정산 화면(audio_tests의 _day_of · _settled 꼴). attach는 _build 때 한 번뿐이라 문을 바꾸면 화면을 다시 띄운다.
+func _settlement() -> Node:
+	var data := DayData.new()
+	data.commissions.assign([load(PIPPO_PATH) as Commission])
+	var day := DayState.new(EconomyRules.new(), data, null, null, null)
+	day.accept()
+	var record := DuelRecord.new()
+	record.ended = true
+	record.end_reason = DuelTypes.EndReason.OPPONENT_HIT
+	record.elapsed = 40.0
+	day.finish_duel(record)
+	var screen: Node = (load(Session.SETTLEMENT_PATH) as PackedScene).instantiate()
+	screen.set("day", day)
+	_tree.root.add_child(screen)
+	_made.append(screen)
+	return screen
+
+
+func t875_settlement_client() -> String:
+	var errs: Array[String] = []
+	var settings := _settings_node()
+	if settings == null:
+		return "Settings가 없음"
+	AmbientMotion.force_unlocked = false
+	var locked := _settlement()
+	var locked_client := locked.get_node(^"Client")
+	var locked_portrait := locked_client.get_node(^"Portrait") as TextureRect
+	_expect(errs, locked_client.get_node_or_null(^"Motion") == null, "[잠김] 정산 손님에 Motion이 붙음")
+	_expect(errs, locked_portrait.material == null, "[잠김] 정산 Portrait.material이 null이 아님")
+	var home_tex := locked_portrait.texture
+	_free_made()
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", true)
+	var screen := _settlement()
+	var client := screen.get_node(^"Client") as Control
+	var motion := client.get_node_or_null(^"Motion") as ClientMotion
+	var portrait := client.get_node(^"Portrait") as TextureRect
+	if motion == null:
+		errs.append("[숨] 정산 손님에 Motion이 없음")
+	else:
+		_expect(errs, motion.has_blink(), "[깜빡임] 정산 손님의 has_blink가 거짓")
+		var pos := portrait.position
+		var rot := portrait.rotation
+		var lifted := false
+		for i in int(4.2 / STEP):
+			motion.advance(STEP)
+			if portrait.position != pos or not is_equal_approx(portrait.rotation, rot):
+				errs.append("[자리] 정산 Portrait 자리 · 각이 움직임 (%d)" % i)
+				break
+			if client.position != Ui.CLIENT_POS:
+				errs.append("[자리] 정산 Client.position이 벗어남 (%d)" % i)
+				break
+			var lift := float((portrait.material as ShaderMaterial).get_shader_parameter(&"lift"))
+			lifted = lifted or not is_zero_approx(lift)
+		_expect(errs, lifted, "[숨] 한 주기 동안 lift가 늘 0")
+		settings.set("motion_on", false)
+		motion.advance(STEP)
+		_expect(errs, portrait.texture == home_tex and portrait.material == null, "[꺼짐] 정산 손님의 텍스처 · 재질이 처음 값이 아님")
+	_free_made()
+	AmbientMotion.force_unlocked = false
+	settings.set("motion_on", true)
+	return _result(errs)
+
+
 func _read_png(path: String) -> Image:
 	var img := Image.new()
 	if img.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
@@ -487,18 +552,19 @@ func _check_blink_art(errs: Array[String]) -> void:
 		_expect(errs, shut.get_size() == open.get_size(), "[그림] %s 크기가 원 그림과 다름" % file)
 		if shut.get_size() != open.get_size():
 			continue
-		var outside := 0
+		# 상자 밖은 두 사본을 지운 뒤 바이트 견줌(장마다 30만 화소 고리를 피한다), 알파는 상자 안만 화소로 본다.
+		var rect := box as Rect2i
+		var shut_cut := shut.duplicate() as Image
+		var open_cut := open.duplicate() as Image
+		shut_cut.fill_rect(rect, Color(0, 0, 0, 0))
+		open_cut.fill_rect(rect, Color(0, 0, 0, 0))
+		_expect(errs, shut_cut.get_data() == open_cut.get_data(), "[그림] %s 상자 밖에서 바뀜" % file)
 		var alpha := 0
-		for y in shut.get_height():
-			for x in shut.get_width():
-				var a := shut.get_pixel(x, y)
-				var b := open.get_pixel(x, y)
-				if not is_equal_approx(a.a, b.a):
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				if not is_equal_approx(shut.get_pixel(x, y).a, open.get_pixel(x, y).a):
 					alpha += 1
-				if a != b and not (box as Rect2i).has_point(Vector2i(x, y)):
-					outside += 1
 		_expect(errs, alpha == 0, "[그림] %s 알파가 다른 화소 %d" % [file, alpha])
-		_expect(errs, outside == 0, "[그림] %s 상자 밖에서 바뀐 화소 %d" % [file, outside])
 
 
 func _check_blink_limits(errs: Array[String]) -> void:
@@ -575,17 +641,59 @@ func _check_blink_run(errs: Array[String], settings: Node) -> void:
 
 func _check_blink_none(errs: Array[String]) -> void:
 	var counter := _counter(PAIR_PATH)
+	var all_starts: Array = []
 	for node_name: String in ["Client", "Partner"]:
 		var who := counter.get_node(NodePath(node_name))
 		var motion := who.get_node_or_null(^"Motion") as ClientMotion
 		var portrait := who.get_node(^"Portrait") as TextureRect
 		if motion == null:
+			errs.append("[깜빡임] %s에 Motion이 없음" % node_name)
 			continue
 		var home := portrait.texture
-		_expect(errs, not motion.has_blink(), "[깜빡임] %s가 has_blink 참" % node_name)
+		var path := home.resource_path
+		var want := not path.is_empty() and ResourceLoader.exists(path.get_base_dir() + "/blink/" + path.get_file())
+		_expect(errs, motion.has_blink() == want, "[깜빡임] %s의 has_blink %s (장 파일 있음 %s)" % [node_name, motion.has_blink(), want])
+		var starts: Array[float] = []
+		var was := false
 		for i in 480:
 			motion.advance(STEP)
-		_expect(errs, portrait.texture == home, "[깜빡임] %s의 텍스처가 바뀜" % node_name)
+			var now := portrait.texture != home
+			if now and not was:
+				starts.append(i * STEP)
+			was = now
+		if not want:
+			_expect(errs, portrait.texture == home and starts.is_empty(), "[깜빡임] 장 없는 %s의 텍스처가 바뀜" % node_name)
+		else:
+			all_starts.append(starts)
+	if all_starts.size() == 2:
+		_expect(errs, all_starts[0] != all_starts[1], "[깜빡임] 둘 다 장이 있는데 감음 차례가 같음(씨 = 이름)")
+	_check_blink_nameless(errs)
+	_check_blink_every_art(errs)
+
+
+## 경로 없는 그림은 장을 못 찾는다.
+func _check_blink_nameless(errs: Array[String]) -> void:
+	var tex := ImageTexture.create_from_image(Image.create(450, 675, false, Image.FORMAT_RGBA8))
+	var client := Ui.make_client("없음", tex)
+	var motion := ClientMotion.attach(client, &"client")
+	_expect(errs, motion != null and not motion.has_blink(), "[없음] 경로 없는 그림이 has_blink 참")
+	var portrait := client.get_node(^"Portrait") as TextureRect
+	if motion != null:
+		for i in 480:
+			motion.advance(STEP)
+	_expect(errs, portrait.texture == tex, "[없음] 텍스처가 바뀜")
+	client.free()
+
+
+## blink/의 장마다 원 그림을 단 손님이 장을 찾는다(맨 위 그림 모두에 장이 있다는 단언은 일부러 없음 — 7445).
+func _check_blink_every_art(errs: Array[String]) -> void:
+	for file: String in DirAccess.get_files_at(BLINK_DIR):
+		if not file.ends_with(".png"):
+			continue
+		var client := Ui.make_client(file, load("res://assets/art/clients/" + file) as Texture2D)
+		var motion := ClientMotion.attach(client, &"client")
+		_expect(errs, motion != null and motion.has_blink(), "[모두] %s가 has_blink 거짓" % file)
+		client.free()
 
 
 func _check_blink_locked(errs: Array[String]) -> void:

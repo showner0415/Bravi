@@ -11,6 +11,8 @@ var _portrait: TextureRect
 var _material: ShaderMaterial
 var _data: AmbientMotionData
 var _partner := false
+## 7444: 서기 · 까딱임을 건너뜀(짝과 정산의 손님). 정산은 이미 제자리라 서기가 곧바로 내려앉힌다.
+var _still := false
 var _home_pos := Vector2.ZERO
 var _home_rot := 0.0
 var _home_pivot := Vector2.ZERO
@@ -44,6 +46,7 @@ static func attach(client: Control, role: StringName) -> ClientMotion:
 	motion._portrait = portrait
 	motion._data = data
 	motion._partner = role == &"partner"
+	motion._still = role == &"partner" or role == &"breath_only"
 	motion._home_pos = portrait.position
 	motion._home_rot = portrait.rotation
 	motion._home_pivot = portrait.pivot_offset
@@ -105,7 +108,7 @@ func advance(delta: float) -> void:
 	_step_blink(delta)
 	if not is_instance_valid(_flow):
 		_speaking = false
-	if not _partner:
+	if not _still:
 		_step_settle(delta)
 		_step_nod(delta)
 	_apply()
@@ -195,7 +198,7 @@ func _apply() -> void:
 	_material.set_shader_parameter(&"lift", amount * AmbientMotion.breath(t, _data.breath_period))
 	_material.set_shader_parameter(&"axis_y", _data.breath_axis_y)
 	_material.set_shader_parameter(&"chest_top_y", _data.breath_chest_top_y)
-	if _partner:
+	if _still:
 		return
 	var drop := _data.settle_px * AmbientMotion.bump(_settle, _data.settle_time) if _settle >= 0.0 else 0.0
 	_portrait.position = Vector2(_home_pos.x, _home_pos.y + drop)

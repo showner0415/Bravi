@@ -109,6 +109,7 @@ func _build(result: Dictionary) -> void:
 	client.name = "Client"
 	client.position = Ui.CLIENT_POS
 	add_child(client)
+	ClientMotion.attach(client, &"breath_only")
 	Ui.add_counter_front(self)
 
 	var bubble := Ui.add_panel(self, Rect2(410, 70, 830, 96))
