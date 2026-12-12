@@ -247,7 +247,8 @@ func t75_manuscript() -> String:
 	# 4. 글이 상자에 든다(글꼴로 잰다. 화면의 배치는 한 프레임 안에 끝나지 않는다).
 	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
 	for commission in all:
-		var height := body.get_multiline_string_size("\n".join(commission.describe()), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
+		# 결투 화면은 묶은 줄을 그린다(R09f K2)
+		var height := body.get_multiline_string_size("\n".join(commission.describe_compact()), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
 		# 덧조건 판은 넷째 줄까지(76). 화면에서는 넷째 줄이 y 132쯤까지 내려와 게이지(y 128) 자리에 닿는다 — 게이지가 뜨는 본 조건에 덧조건을 얹으면 겹친다(BACKLOG R08e-5)
 		var limit := 74.0 if commission.modifiers.is_empty() else 76.0
 		_expect(errs, height <= limit, "[글] %s의 HUD 조건 글 높이 %.0f (%.0f 안이어야 함)" % [commission.client_name, height, limit])

@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 119
+const ROW_COUNT := 122
 const KIND_COUNT := 12
 
 
@@ -283,6 +283,13 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(TRIALS + "r09d_avoid_shove.tres", "붙어 있음",
 		[_dist(2.0, DT.Distance.CLOSE), _habit_tell(8.0), _strike(9.0, SR.BLOCKED, {"shove": true}), _attack(14.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# R09f의 덧조건 얹기(결정 5170~5177): 본 조건 그대로, A -30 · B · 금지 -25 · 빨리 -30.
+	rows.append(_row(CHAINS + "veteran_1.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(7.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "veteran_1.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(CHAINS + "veteran_1.tres", "붙어 밀침",
+		[_dist(2.0, DT.Distance.CLOSE), _habit_tell(8.0), _strike(9.0, SR.BLOCKED, {"shove": true}), _dist(9.5, DT.Distance.ENGAGE, "shove"), _dist(11.0, DT.Distance.CLOSE), _attack(12.0, AR.HIT, PART.TORSO, close)], win, 75, 75, true))
 	# R09e의 관중 앞에서 판 둘(결정 5144): 받아넘김 · 머리 스침 · 런지 박수, 같은 재주는 한 번까지, 모자라면 -25. 머리 '피함'(BLOCKED · dodged)과 막힌 런지는 박수가 아니다.
 	var lunge_far := {"lunge": true, "pressed_distance": DT.Distance.FAR}
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "박수 참",
