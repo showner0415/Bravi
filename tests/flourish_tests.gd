@@ -34,7 +34,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T540", "name": "관중 앞에서 셈: 박수 셋 · 상한 · 박수 아닌 것 · 끝 뒤 · 키 없음 · 시각 · 글 · 게이지 · 귀띔 · 덮지 않은 것 · 의뢰 점수 · 기본 한 번까지", "fn": t540_flourish_math},
 		{"id": "T541", "name": "관중 앞에서 데이터: 두 트리의 규칙 · 상대 규칙 · 시험 쪽 · 사연의 말 규칙 · 조합 열쇠", "fn": t541_flourish_data},
-		{"id": "T542", "name": "머리 스침 여유: 시험 상대 × 모든 단의 머리 열림 − (반응 + 예비)", "fn": t542_head_slack},
+		{"id": "T542", "name": "머리 스침 여유: 시험 상대 · 진짜 판 상대 × 모든 단의 머리 열림 − (반응 + 예비)", "fn": t542_head_slack},
 		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
 		{"id": "T544", "name": "박수 소리(R09e2 5164): 새 박수마다 한 번 · 되풀이 · 찬 뒤 · 다른 조건 · 새 판", "fn": t544_clap_sound},
 	]
@@ -305,8 +305,13 @@ func t541_flourish_data() -> String:
 func t542_head_slack() -> String:
 	var errs: Array[String] = []
 	var seen := {}
+	var boards: Array[Commission] = []
 	for path in CROWD_TRIALS:
-		var c := load(path) as Commission
+		boards.append(load(path) as Commission)
+	for real: Commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		if real.conditions.size() == 1 and real.conditions[0] is FlourishCondition:
+			boards.append(real)
+	for c: Commission in boards:
 		var base := c.opponent
 		if base == null or seen.has(base.resource_path):
 			continue

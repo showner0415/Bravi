@@ -474,6 +474,16 @@ $extra = @{
 	r09fbelt = @('-Commission', 'res://data/commissions/variants/draper_belt.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '8')
 	r09fappeal = @('-Commission', 'res://data/commissions/chains/appeal_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2')
 	r09fappeallate = @('-Commission', 'res://data/commissions/chains/appeal_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Route', 'late')
+	# Plan R09g decision 5194: real crowd boards (plain / all three feats) and the provoke board customs_boots (plain / wise / flee); run with -Bots ...; not in the -Stats list.
+	r09gtown = @('-Commission', 'res://data/commissions/chains/town_gown_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4')
+	r09gtownall = @('-Commission', 'res://data/commissions/chains/town_gown_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Guard', 'read', '-Jitter', '0.15', '-Lunge', 'mid', '-Provoke', 'bighead')
+	r09grelic = @('-Commission', 'res://data/commissions/chains/relic_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5')
+	r09grelicall = @('-Commission', 'res://data/commissions/chains/relic_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5', '-Guard', 'read', '-Jitter', '0.15', '-Lunge', 'mid', '-Provoke', 'bighead')
+	r09gdojo = @('-Commission', 'res://data/commissions/chains/dojo_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6')
+	r09gdojoall = @('-Commission', 'res://data/commissions/chains/dojo_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Guard', 'read', '-Jitter', '0.15', '-Lunge', 'mid', '-Provoke', 'bighead')
+	r09gboot = @('-Commission', 'res://data/commissions/variants/customs_boots.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Finisher', 'low', '-Habits')
+	r09gbootwise = @('-Commission', 'res://data/commissions/variants/customs_boots.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Finisher', 'low', '-Habits', '-Route', 'late', '-Provoke', 'on')
+	r09gbootflee = @('-Commission', 'res://data/commissions/variants/customs_boots.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Finisher', 'low', '-Habits', '-Route', 'late', '-HabitDive', 'retreat', '-Provoke', 'on')
 }
 $failed = @()
 foreach ($step in $steps) {
@@ -542,6 +552,8 @@ foreach ($step in $steps) {
 	if (@('r09dmask', 'r09dmaskclose', 'r09dmaskstep', 'r09dlegs', 'r09dlegsclose', 'r09dlegsstep') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r09dscold', 'r09dshove', 'r09dshoveclose') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|habit),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r09eball', 'r09eballwise', 'r09eballhead', 'r09eballparry', 'r09eguild', 'r09eguildwise', 'r09eguildhead', 'r09eguildparry', 'r09eballall', 'r09eguildall') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|flourish),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('r09gtown', 'r09gtownall', 'r09grelic', 'r09grelicall', 'r09gdojo', 'r09gdojoall') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|flourish),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('r09gboot', 'r09gbootwise', 'r09gbootflee') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|habit|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'r08dnatural') { $out | Where-Object { $_ -match '^(stat|habit),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r08barm', 'r08bleg') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|meet|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'relic2') { $out | Where-Object { $_ -match '^(stat|score|parts|habit),' } | ForEach-Object { Write-Output "  $_" } }
