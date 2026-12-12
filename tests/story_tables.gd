@@ -137,7 +137,7 @@ const NEW_FACES := {
 	"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_met", "decision": 2807},
 }
 
-## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐.
+## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821).
 const DOOR_SLOTS := [
 	{"before": "res://data/commissions/variants/milliner_hold_pre_mask.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
 		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271},
@@ -147,10 +147,19 @@ const DOOR_SLOTS := [
 		"step_base": "res://data/commissions/variants/usurer_exam.tres", "gate": "knot.masterpiece", "decision": 2560},
 	{"before": "res://data/commissions/variants/bet_head_pre_hand.tres", "same_as": "res://data/commissions/variants/bet_head.tres",
 		"step_base": "res://data/commissions/variants/bet_hand.tres", "gate": "knot.relic", "decision": 2560},
+	{"before": "res://data/commissions/variants/throw_match_pre_act2.tres", "same_as": "res://data/commissions/variants/throw_match_s1_late.tres",
+		"step_base": "res://data/commissions/variants/throw_match_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+	{"before": "res://data/commissions/variants/throw_bet_pre_act2.tres", "same_as": "res://data/commissions/variants/throw_bet.tres",
+		"step_base": "res://data/commissions/variants/throw_bet_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+	{"before": "res://data/commissions/variants/milliner_hold_pre_act2.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
+		"step_base": "res://data/commissions/variants/milliner_hold_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
 ]
 
 ## 막간 꼬리 tail_b*가 서는 첫날(결정 2558) — 그 앞 칸은 tail_*.
 const TAIL_B_FROM := 79
+
+## 2막 꼬리 tail_c*가 서는 첫날(결정 2816) — 그 앞 칸은 tail_b*.
+const TAIL_C_FROM := 99
 
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
 ## 1막에 늦은 단을 두지 않은 상대: opponent_11(결정 2635 — 2막 097이 정한다).

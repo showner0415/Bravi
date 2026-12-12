@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_hold")
+blocks_needed = 6
+early_touch_penalty = 55
+early_hint = "아직이에요"
+ready_text = "이제 끝내 주세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "모자 장인 클라라"
+dialogue = "칙령이 조합의 대리 겨룸까지 막는다는 말에, 건너편 베아트리체와의 진열창 겨룸을 이번엔 제가 먼저 법도대로 청했어요. 그 여자는 처음 내민 칼이 진짜일 때가 있대요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베요.
+끝을 보지 않는 겨룸도 법도예요. 그 여자 칼을 다 받아 주고 나서 가볍게 끝내 주세요. 먼저 칼을 대면 제가 법도를 어긴 꼴이 돼요. 그렇다고 지지는 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "그 여자가 지쳐 돌아갔어요. 끝까지 안 가도 겨룸은 끝난다고들 해요."
+decline_line = "그래요. 겨룸은 다음 장날로 미뤄 둘게요."
+fail_line = "그 여자가 아직 칼을 들고 서 있어요. 겨룸이 흐지부지됐네요. 보수는 못 드려요."
+partial_line = "먼저 칼이 닿았다고들 해요. 제가 법도를 어긴 꼴이 됐으니 깎을게요."
+requires_flags = PackedStringArray("story.act.2")

@@ -197,6 +197,9 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 	# 문 자리의 before는 same_as의 같은 판 사본이다(결정 2271 · 2563).
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		copies[String(slot["before"])] = true
+		# s2_same_duel의 S2도 같은 판 사본이다(결정 2821).
+		if bool(slot.get("s2_same_duel", false)):
+			copies[String(slot["step_base"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):

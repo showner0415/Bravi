@@ -17,10 +17,7 @@ const STRICT := true
 const KNOWN_SHORT := {
 	"raffaele": {"games": 1, "stages": 0, "to": "116"},
 	"ottavia": {"games": 1, "stages": 0, "to": "107"},
-	"clara": {"games": 0, "stages": 1, "to": "102"},
 	"emilio": {"games": 0, "stages": 1, "to": "103"},
-	"gasparo": {"games": 0, "stages": 1, "to": "102"},
-	"ines": {"games": 0, "stages": 1, "to": "102"},
 	"orsola": {"games": 0, "stages": 1, "to": "103"},
 	"vittorio": {"games": 0, "stages": 1, "to": "103"},
 }
@@ -1165,6 +1162,7 @@ func t426_recurring() -> String:
 		_expect(errs, _has(late_problems(s0_c, same_dialogue, "표본"), "[⑥]"), "[어김 ⑥ late] 사연이 S0과 같은 late_base를 못 잡는다")
 	# ⑧ 문 자리(결정 2271).
 	var door_sample: Array = []
+	var s2_sample: Array = []
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		var before := load(String(slot["before"])) as Commission
 		var same_as := load(String(slot["same_as"])) as Commission
@@ -1174,6 +1172,10 @@ func t426_recurring() -> String:
 			errs.append("[⑧] %s 문 자리의 파일을 못 읽었다" % slot_label)
 			continue
 		errs.append_array(door_problems(before, same_as, door_base, String(slot["gate"]), slot_label))
+		if bool(slot.get("s2_same_duel", false)):
+			errs.append_array(s2_same_duel_problems(same_as, door_base, String(slot["gate"]), String(slot["step_base"]).get_file()))
+			if s2_sample.is_empty():
+				s2_sample = [same_as, door_base, String(slot["gate"])]
 		var slot_from := -1
 		for step: Dictionary in Tables.RECURRING_STEPS:
 			if String(step["base"]) == String(slot["step_base"]):
@@ -1191,7 +1193,29 @@ func t426_recurring() -> String:
 	_expect(errs, _has(door_placement_problems(swapped, d_before, d_base, d_from), "[⑧ 다]"), "[어김 ⑧ 다] S0이 before 앞에 있는 목록을 못 잡는다")
 	var lone_tail: Array = [{"name": "꼬리 표본", "day": -1, "commissions": [d_before]}]
 	_expect(errs, _has(door_placement_problems(lone_tail, d_before, d_base, d_from), "[⑧ 다]"), "[어김 ⑧ 다] before만 있는 꼬리 판을 못 잡는다")
+	# 어김(결정 2821): 첫 문단이 same_as와 같은 S2.
+	if s2_sample.is_empty():
+		errs.append("[⑧ 표본] s2_same_duel 문 자리가 표에 없다")
+	else:
+		var s2_same_as: Commission = s2_sample[0]
+		var same_para := (s2_sample[1] as Commission).duplicate() as Commission
+		same_para.dialogue = s2_same_as.dialogue
+		_expect(errs, _has(s2_same_duel_problems(s2_same_as, same_para, String(s2_sample[2]), "표본"), "[⑧ 라]"), "[어김 ⑧ 라] 첫 문단이 같은 S2를 못 잡는다")
 	return _ok(errs)
+
+
+## ⑧ (라) (결정 2817 · 2821): s2_same_duel인 문 자리의 S2는 same_as와 같은 판이고 첫 문단만 다르며 requires_flags가 [문] 하나, excluded_flags는 빔.
+func s2_same_duel_problems(same_as: Commission, s2: Commission, gate: String, label: String) -> Array[String]:
+	var out: Array[String] = []
+	for problem in same_problems(same_as, s2, true, label):
+		out.append("[⑧ 라] " + problem)
+	if s2.dialogue.get_slice("\n", 0) == same_as.dialogue.get_slice("\n", 0):
+		out.append("[⑧ 라] %s: 사연의 첫 문단이 same_as와 같다" % label)
+	if s2.requires_flags != PackedStringArray([gate]) or not s2.excluded_flags.is_empty():
+		out.append("[⑧ 라] %s: requires_flags가 [%s] 하나가 아니거나 excluded_flags가 있다" % [label, gate])
+	for problem in line_problems(s2, label):
+		out.append("[⑧ 라] " + problem)
+	return out
 
 
 # ================================================================ T427

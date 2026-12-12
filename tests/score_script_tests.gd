@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 130
+const ROW_COUNT := 136
 const KIND_COUNT := 10
 
 
@@ -162,6 +162,9 @@ func _rows() -> Array[Dictionary]:
 	# 096d2의 한 갈래 사본(결정 2600): 조건 칸이 blocks_needed 6 · early_touch_penalty 55라 같은 사건을 경로만 바꿔 쓰고 실수 띠는 100 - 55 = 45.
 	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "실수", rash, win, 45, 45, true))
+	# 102의 같은 판 S2(결정 2817): milliner_hold_s2는 milliner_hold_s1_done의 사건 · 띠(100 / 45)를 경로만 바꿔 쓴다. before 셋은 글까지 same_as와 같아 줄이 없다.
+	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "실수", rash, win, 45, 45, true))
 	# 몸통 지정, 유효타만 본다(다른 부위 유효타 -30)
 	rows.append(_row(CHAINS + "relic_3.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
@@ -255,6 +258,12 @@ func _rows() -> Array[Dictionary]:
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
 	rows.append(_row(THROW_PATH, "실수",
 		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+	# 102의 같은 판 S2 둘(결정 2817): throw_match_s2 · throw_bet_s2는 THROW_PATH의 사건 · 띠(95 / 65)를 경로만 바꿔 쓴다.
+	for s2_name: String in ["throw_match_s2.tres", "throw_bet_s2.tres"]:
+		rows.append(_row(VARIANTS + s2_name, "해냄",
+			_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
+		rows.append(_row(VARIANTS + s2_name, "실수",
+			_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
 	# R08a의 시험 의뢰 둘(결정 5007): 본 조건은 첫 피(몸 100), 덧조건이 한 번에 −25. 찌르기는 가운데 ATTACK이면 결과와 무관하게 센다.
 	var left := {"direction": DT.Direction.LEFT}
 	var right := {"direction": DT.Direction.RIGHT}

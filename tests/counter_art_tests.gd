@@ -35,6 +35,7 @@ const PORTRAITS := {
 	"first_blood_pre_gown.tres": "emilio.png", "first_blood_usurer_pre_exam.tres": "vittorio.png", "bet_head_pre_hand.tres": "gasparo.png", "throw_match_s1_late.tres": "ines.png",
 	"throw_match_s1_kept.tres": "ines.png", "throw_match_s1_failed.tres": "ines.png", "sister_hat_s1_kept.tres": "ines.png", "sister_hat_s1_failed.tres": "ines.png",
 	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png",
+	"throw_match_pre_act2.tres": "ines.png", "throw_match_s2.tres": "ines.png", "throw_bet_pre_act2.tres": "gasparo.png", "throw_bet_s2.tres": "gasparo.png", "milliner_hold_pre_act2.tres": "clara.png", "milliner_hold_s2.tres": "clara.png",
 	"lace_2.tres": "clara.png", "lace_3.tres": "cornelia.png", "lace_4.tres": "beatrice.png",
 	"carnival_1.tres": "pippo.png", "carnival_2.tres": "pippo.png", "carnival_3.tres": "pippo.png",
 	"dyers_3.tres": "raffaele.png", "raffaele_pond.tres": "raffaele.png",

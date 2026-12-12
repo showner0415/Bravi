@@ -32,3 +32,4 @@ success_line = "몸통에 한 줄, 군더더기 없었어요. 그 사람은 칼�
 decline_line = "그래요… 새벽 박자는 제가 손뼉으로라도 지킬게요."
 fail_line = "몸통에 한 줄, 그것만 부탁드렸는데요. 새벽 연습은 그대로겠네요. 보수는 드릴 수 없어요."
 partial_line = "몸통에 긋기는 하셨는데 다른 데도 깊이 베셨네요. 군더더기가 많았어요. 보수는 깎을게요."
+requires_flags = PackedStringArray("zanobi_met")

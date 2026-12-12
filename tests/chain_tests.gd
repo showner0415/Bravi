@@ -496,8 +496,9 @@ func _unit_id(c: Commission) -> String:
 func _same_duel_base(file: String) -> String:
 	# 문 자리의 before와 tail_b*의 late_base는 같은 판 사본이라 제 S0과 한 단위다(결정 2563).
 	for slot: Dictionary in Tables.DOOR_SLOTS:
-		if String(slot["before"]).get_file() == file:
-			return String(slot["same_as"]).get_file()
+		# s2_same_duel의 S2도 same_as와 같은 판이다. same_as가 late_base이면 S0까지 가야 해서 한 번 더 거친다(결정 2821).
+		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file):
+			return _same_duel_base(String(slot["same_as"]).get_file())
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		if step.has("late_base") and String(step["late_base"]).get_file() == file:
 			return String(step["base"]).get_file()
@@ -1406,6 +1407,8 @@ func t428_heads_faces_kept() -> String:
 		tails.append(load("res://data/days/tail_%d.tres" % k))
 	for k in range(1, 8):
 		tails.append(load("res://data/days/tail_b%d.tres" % k))
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_c%d.tres" % k))
 	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
 	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
@@ -1488,7 +1491,7 @@ func _t429_days(schedule: DaySchedule) -> Dictionary:
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
-	for prefix in ["tail_", "tail_b"]:
+	for prefix in ["tail_", "tail_b", "tail_c"]:
 		for k in range(1, 8):
 			var tail := load("res://data/days/%s%d.tres" % [prefix, k]) as DayData
 			days[tail.resource_path.get_file().get_basename()] = tail

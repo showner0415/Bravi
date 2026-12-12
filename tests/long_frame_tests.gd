@@ -18,7 +18,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T417", "name": "늦게 찬 막 표시(2165): 표시 전엔 못 한 이야기로 적고 · 찬 뒤 다시 서고 · 마감 뒤엔 안 서고 · excluded 표시가 든 날은 적지 않는다", "fn": t417_late_act_mark},
 		{"id": "T418", "name": "화면의 막 이름: 1막은 옛 글 그대로 · 2막부터 'M막 K장'", "fn": t418_act_labels},
 		{"id": "T419", "name": "막의 규칙: act_problems", "fn": t419_act_rules},
-		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 꼬리 60바퀴 · day_for가 옛 식과 같은 객체 · 서로 다른 날 파일 수 그대로", "fn": t420_day_list},
+		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 92~98번째 tail_bK · 99~518번째 tail_cK(머리 날 파일은 건너뜀) · day_for가 1~98일차는 옛 식, 99일차부터는 새 식과 같은 객체 · 서로 다른 날 파일 = 1~98번째 + tail_c1~7 + 99번째 뒤 머리 날", "fn": t420_day_list},
 		{"id": "T421", "name": "걷기의 새 줄(2187)과 표시 모으기(2188): bandact_lines · ratio_lines(long) · story_mark_flags", "fn": t421_walk_lines},
 		{"id": "T452", "name": "2막 걷기의 길(098 2775): act2_schedule · 새는지 재기의 매듭 · act2_gates_table · actslot_lines", "fn": t452_act2_walk},
 		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum · 99-198 창 · walkfoeweek2", "fn": t430_walk_foe_lines},
@@ -255,10 +255,13 @@ func t420_day_list() -> String:
 		return _ok(errs)
 	for i in real.days.size():
 		_expect(errs, real.days[i] != null, "[①] %d번째 칸이 비었다" % (i + 1))
-	# ② 91번째부터 꼬리 일곱의 되풀이
-	for k in 427:
-		var want := "res://data/days/tail_b%d.tres" % (k % 7 + 1)
-		_expect(errs, real.days[91 + k].resource_path == want, "[②] %d번째 칸이 %s가 아니다(%s)" % [92 + k, want, real.days[91 + k].resource_path])
+	# ② 92~98번째는 tail_bK, 99~518번째는 머리 날 파일이 아니면 tail_cK(결정 2816)
+	for n in range(92, 519):
+		var got_path: String = real.days[n - 1].resource_path
+		if n >= Tables.TAIL_C_FROM and got_path.get_file().begins_with("day_"):
+			continue
+		var want := "res://data/days/%s%d.tres" % ["tail_c" if n >= Tables.TAIL_C_FROM else "tail_b", (n - 15) % 7 + 1]
+		_expect(errs, got_path == want, "[②] %d번째 칸이 %s가 아니다(%s)" % [n, want, got_path])
 	# ⑤ 15~98번째 칸 중 머리 날 파일이 아닌 칸은 TAIL_B_FROM 앞이면 tail_K, 그날부터는 tail_bK(결정 2558)
 	for n in range(15, 99):
 		var path: String = real.days[n - 1].resource_path
@@ -266,18 +269,29 @@ func t420_day_list() -> String:
 			continue
 		var want_tail := "res://data/days/%s%d.tres" % ["tail_b" if n >= Tables.TAIL_B_FROM else "tail_", (n - 15) % 7 + 1]
 		_expect(errs, path == want_tail, "[⑤] %d번째 칸이 %s가 아니다(%s)" % [n, want_tail, path])
-	# ③ 옛 식(날 98 · loop_from 92)과 같은 객체
-	for n in range(1, 1101):
-		var old_index := n - 1 if n <= 98 else 91 + posmod(n - 92, 7)
+	# ③ 1~98일차는 옛 식(날 98 · loop_from 92)과, 99일차부터는 새 식(99~518 = n번째, 그 뒤 = 512 + posmod(n − 512, 7)번째)과 같은 객체
+	for n in range(1, 99):
+		var old_index := n - 1
 		_expect(errs, real.day_for(n) == real.days[old_index], "[③] %d일차가 옛 식의 하루와 다른 객체다" % n)
-	# ④ 서로 다른 날 파일 수는 1~98번째의 것과 같다(꼬리 일곱 + 제 파일)
+	for n in range(99, 1101):
+		var new_index := n - 1 if n <= 518 else 511 + posmod(n - 512, 7)
+		_expect(errs, real.day_for(n) == real.days[new_index], "[③] %d일차가 새 식의 하루와 다른 객체다" % n)
+	# ④ 서로 다른 날 파일 = 1~98번째의 것 + tail_c1~7 + 99번째 뒤의 머리 날 파일(day_)
 	var used_all := {}
 	for day in real.days:
 		used_all[day.resource_path] = true
-	var used_old := {}
+	var used_want := {}
 	for i in 98:
-		used_old[real.days[i].resource_path] = true
-	_expect(errs, used_all.size() == used_old.size(), "[④] 서로 다른 날 파일 %d (기대 %d)" % [used_all.size(), used_old.size()])
+		used_want[real.days[i].resource_path] = true
+	for k in range(1, 8):
+		used_want["res://data/days/tail_c%d.tres" % k] = true
+	for i in range(98, real.days.size()):
+		var later: String = real.days[i].resource_path
+		if later.get_file().begins_with("day_"):
+			used_want[later] = true
+	_expect(errs, used_all.size() == used_want.size(), "[④] 서로 다른 날 파일 %d (기대 %d)" % [used_all.size(), used_want.size()])
+	for path in used_all:
+		_expect(errs, used_want.has(path), "[④] 기대 밖의 날 파일 %s" % path)
 	return _ok(errs)
 
 
