@@ -35,7 +35,7 @@
 ## 2. 확인한 것 / 못 한 것
 
 - `tests/check.ps1 -Turn r09g`: C1 OK(k1-4b27873 — UI 156 same), C2 OK(k1-fb1b013 — fast · 골든 42 · 100 same · UI 156 same), C3 OK(k1-7e250d4 — fast 357 · 골든 same · UI same), C4 OK(k1-1227b03 — fast 357 · 골든 same · UI 10).
-- 계획 끝의 `check.ps1 -Full -Long`: 메인이 돌리는 중 — 결과는 메인이 이 줄에 적는다.
+- 계획 끝의 `check.ps1 -Full -Long` OK(2026-12-13, 트리 2c111c4 · k1-1227b03 — fast 428 · stats 9 · smoke · counter 23 · 골든 42 · 100 · 500 · 걷기 3000 · 상대 57 · 패턴 125 · UI 156, fail 0). C4의 의뢰 선택 화면 장 일곱은 견줄 바탕이 없어(n/a) 눈 판정을 못 했다 — 카드 글 높이는 T545 ③ · T548 ⑤가 지킨다.
 - **1절의 셈**(T548 ⑥ INFO — 단언 없음):
 
 | 셈 | 규칙 | R09f 끝 | R09g 끝 |
