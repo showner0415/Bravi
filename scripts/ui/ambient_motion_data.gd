@@ -28,6 +28,28 @@ extends Resource
 ## 초 — 감음과 감음 사이 간격의 창.
 @export var blink_every_min := 2.5
 @export var blink_every_max := 6.0
+@export_group("방의 빛")
+## 화면 px — 왼쪽 벽 끝(작업 0c). 웅덩이 상자는 1280x720으로 잘린다.
+@export var room_light_center := Vector2(40, 450)
+@export var room_light_radius := 240.0
+@export var room_light_color := Color(1.0, 0.82, 0.55)
+## 알파의 상한 = 밝기 변화의 비.
+@export var room_light_amp := 0.03
+@export var room_light_hz_a := 0.7
+@export var room_light_hz_b := 1.7
+## a의 몫.
+@export var room_light_mix := 0.6
+@export_group("먼지")
+@export var dust_count := 28
+@export var dust_alpha := 0.25
+@export var dust_size_px := 2.0
+## 초당 오름(px).
+@export var dust_rise_px := 6.0
+@export var dust_sway_px := 10.0
+@export var dust_sway_hz := 0.15
+@export var dust_fade_in := 1.5
+## 벽이 밝은 크림색이라 빛 색 먼지는 안 보인다(작업 0c).
+@export var dust_color := Color(0.42, 0.31, 0.2)
 @export_group("짝")
 ## 주기의 비.
 @export var partner_delay := 0.5

@@ -306,6 +306,7 @@ static func add_room(parent: Control) -> void:
 	if ResourceLoader.exists(SCABBARD_TIED_PATH):
 		var scabbard := _add_art(parent, load(SCABBARD_TIED_PATH) as Texture2D, SCABBARD_WALL_RECT, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		scabbard.name = "ScabbardWall"
+	RoomMotion.attach(parent)
 
 
 ## 카운터 앞 띠: 방 그림의 F행 아래를 의뢰인 위에 얹는다(결정 352). 그림 파일이 없으면 코드의 나무 띠다.

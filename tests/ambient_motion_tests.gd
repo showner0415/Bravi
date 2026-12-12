@@ -12,6 +12,7 @@ const PAIR_PATH := "res://data/commissions/variants/pair_hatter.tres"
 const NEW_FILES := [
 	"res://scripts/ui/ambient_motion.gd", "res://scripts/ui/client_motion.gd",
 	"res://scripts/ui/motion_setting_row.gd", "res://scenes/ui/client_breath.gdshader",
+	"res://scripts/ui/room_motion.gd", "res://scenes/ui/room_light.gdshader",
 ]
 const BANNED := ["TIME", "get_ticks", "create_tween", "set_loops", "Particles", "core.time"]
 const STEP := 1.0 / 60.0
@@ -34,6 +35,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T864", "name": "열린 문의 손님: 자리 고정 · 서기 · 숨 · 까딱임 · 도는 트윈 0 · 꺼짐과 켜짐 · 짝은 숨만", "fn": t864_open_client},
 		{"id": "T865", "name": "움직임 데이터 상한 · 설정 갈래: 처음 값 · 모르는 칸 남김 · 바꿀 때만 적힘 · 데이터가 없으면 안 붙음", "fn": t865_limits_settings},
 		{"id": "T866", "name": "깜빡임: 감은 눈 장이 원 그림과 알파 같고 바뀐 곳이 눈 상자 안 · 데이터 상한 · 정해진 차례 · 꺼짐 · 짝은 안 깜빡임 · 잠김에서 안 찾음", "fn": t866_blink},
+		{"id": "T867", "name": "방의 빛과 먼지: 잠김 · 멈춤에서 안 붙음 · 층의 차례 · 재질 · 파형 f(0) = 0 · 꺼짐과 켜짐 · 데이터 상한 · 데이터 없음", "fn": t867_room_light},
 	]
 
 
@@ -589,3 +591,131 @@ func _check_blink_none(errs: Array[String]) -> void:
 func _check_blink_locked(errs: Array[String]) -> void:
 	var counter := _counter(PIPPO_PATH)
 	_check_untouched(errs, counter.get_node(^"Client"), load(PIPPO_PATH) as Commission, "[잠김] 피포")
+
+
+func t867_room_light() -> String:
+	var errs: Array[String] = []
+	var settings := _settings_node()
+	if settings == null:
+		return "Settings가 없음"
+	_check_room_closed(errs, settings)
+	_free_made()
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", true)
+	_check_room_order(errs)
+	_free_made()
+	_check_room_wave(errs)
+	_check_room_toggle(errs, settings)
+	_free_made()
+	_check_room_limits(errs)
+	AmbientMotion.data_path = "res://data/does_not_exist_G08.tres"
+	var host := _bare_room()
+	_expect(errs, host.get_node_or_null(^"RoomLight") == null, "[없음] 데이터가 없는데 RoomLight가 붙음")
+	AmbientMotion.data_path = AmbientMotion.DATA_PATH
+	AmbientMotion.force_unlocked = false
+	_free_made()
+	settings.set("motion_on", true)
+	return _result(errs)
+
+
+func _bare_room() -> Control:
+	var host := Control.new()
+	_tree.root.add_child(host)
+	_made.append(host)
+	Ui.add_room(host)
+	return host
+
+
+func _check_room_closed(errs: Array[String], settings: Node) -> void:
+	var host := _bare_room()
+	_expect(errs, host.get_node_or_null(^"RoomLight") == null, "[닫힘] 잠김에서 RoomLight가 붙음")
+	for child in host.get_children():
+		_expect(errs, child.name == &"Room" or child.name == &"ScabbardWall", "[닫힘] 잠김에서 모르는 자식 %s" % child.name)
+	var count := host.get_child_count()
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", false)
+	var host2 := _bare_room()
+	_expect(errs, host2.get_node_or_null(^"RoomLight") == null, "[닫힘] 멈춤에서 RoomLight가 붙음")
+	_expect(errs, host2.get_child_count() == count, "[닫힘] 멈춤의 자식 수 %d (기대 %d)" % [host2.get_child_count(), count])
+	AmbientMotion.force_unlocked = false
+	settings.set("motion_on", true)
+
+
+func _check_room_order(errs: Array[String]) -> void:
+	var counter := _counter(PIPPO_PATH)
+	var lights := counter.find_children("RoomLight", "", false, false)
+	_expect(errs, lights.size() == 1, "[차례] RoomLight가 %d개" % lights.size())
+	if lights.size() != 1:
+		return
+	var light := lights[0] as RoomMotion
+	_expect(errs, light != null, "[차례] RoomLight가 RoomMotion이 아님")
+	if light == null:
+		return
+	var room := counter.get_node(^"Room").get_index()
+	var client := counter.get_node(^"Client").get_index()
+	var front := counter.get_node(^"CounterFront").get_index()
+	_expect(errs, room < light.get_index() and light.get_index() < client and client < front, "[차례] Room %d < RoomLight %d < Client %d < CounterFront %d가 아님" % [room, light.get_index(), client, front])
+	_expect(errs, light.mouse_filter == Control.MOUSE_FILTER_IGNORE, "[차례] mouse_filter가 IGNORE가 아님")
+	_expect(errs, Rect2(0, 0, 1280, 720).encloses(Rect2(light.position, light.size)) and light.size.x > 0.0 and light.size.y > 0.0, "[차례] 자리 · 크기가 화면 밖: %s %s" % [light.position, light.size])
+	_expect(errs, light.material is ShaderMaterial, "[차례] material이 ShaderMaterial이 아님")
+	var other := _bare_room()
+	var light2 := other.get_node_or_null(^"RoomLight") as RoomMotion
+	_expect(errs, light2 != null, "[차례] 빈 Control의 add_room에 RoomLight가 없음")
+	if light2 != null:
+		_expect(errs, light2.material != light.material, "[차례] 두 층이 재질을 나눠 씀")
+		var last := other.get_child(other.get_child_count() - 1)
+		_expect(errs, last == light2, "[차례] add_room이 붙인 것의 마지막이 RoomLight가 아님")
+
+
+func _check_room_wave(errs: Array[String]) -> void:
+	_expect(errs, RoomMotion.flicker(0.0, 0.7, 1.7, 0.6) == 0.0, "[파형] flicker(0)이 0이 아님")
+	_expect(errs, RoomMotion.dust_env(0.0, 1.5) == 0.0, "[파형] dust_env(0)이 0이 아님")
+	var worst := 0.0
+	for i in range(0, int(10.0 / STEP) + 1):
+		worst = maxf(worst, absf(RoomMotion.flicker(i * STEP, 0.7, 1.7, 0.6)))
+	_expect(errs, worst <= 1.0 + 0.0001, "[파형] |flicker| 최대 %s" % worst)
+
+
+func _check_room_toggle(errs: Array[String], settings: Node) -> void:
+	var host := _bare_room()
+	var light := host.get_node_or_null(^"RoomLight") as RoomMotion
+	_expect(errs, light != null, "[켬과 꺼짐] RoomLight가 없음")
+	if light == null:
+		return
+	var mat := light.material as ShaderMaterial
+	for i in 60:
+		light.advance(STEP)
+	var t_on := float(mat.get_shader_parameter(&"t_now"))
+	_expect(errs, absf(t_on - 1.0) <= STEP * 1.5, "[켬과 꺼짐] 1초 뒤 t_now %s" % t_on)
+	settings.set("motion_on", false)
+	light.advance(STEP)
+	_expect(errs, not light.visible, "[켬과 꺼짐] 꺼도 보임")
+	for i in 30:
+		light.advance(STEP)
+	_expect(errs, float(mat.get_shader_parameter(&"t_now")) == t_on, "[켬과 꺼짐] 꺼진 동안 시계가 감")
+	settings.set("motion_on", true)
+	light.advance(STEP)
+	_expect(errs, light.visible, "[켬과 꺼짐] 켜도 안 보임")
+	_expect(errs, float(mat.get_shader_parameter(&"t_now")) > t_on, "[켬과 꺼짐] 켠 뒤 시계가 이어 가지 않음")
+
+
+func _check_room_limits(errs: Array[String]) -> void:
+	var d := AmbientMotion.data()
+	if d == null:
+		errs.append("[데이터] 움직임 데이터를 못 읽음")
+		return
+	var reach := Vector2(d.room_light_radius, d.room_light_radius)
+	_expect(errs, Rect2(0, 0, 1280, 720).intersects(Rect2(d.room_light_center - reach, reach * 2.0)), "[데이터] 웅덩이 상자가 화면과 안 겹침")
+	_expect(errs, d.room_light_radius >= 80.0 and d.room_light_radius <= 400.0, "[데이터] room_light_radius %s" % d.room_light_radius)
+	_expect(errs, d.room_light_color.a == 1.0, "[데이터] room_light_color가 불투명이 아님")
+	_expect(errs, d.dust_color.a == 1.0, "[데이터] dust_color가 불투명이 아님")
+	_expect(errs, d.room_light_amp > 0.0 and d.room_light_amp <= 0.04, "[데이터] room_light_amp %s" % d.room_light_amp)
+	_expect(errs, d.room_light_hz_a >= 0.5 and d.room_light_hz_a <= 2.0, "[데이터] room_light_hz_a %s" % d.room_light_hz_a)
+	_expect(errs, d.room_light_hz_b >= 0.5 and d.room_light_hz_b <= 2.0, "[데이터] room_light_hz_b %s" % d.room_light_hz_b)
+	_expect(errs, d.room_light_mix >= 0.0 and d.room_light_mix <= 1.0, "[데이터] room_light_mix %s" % d.room_light_mix)
+	_expect(errs, d.dust_count >= 0 and d.dust_count <= 40, "[데이터] dust_count %d" % d.dust_count)
+	_expect(errs, d.dust_alpha <= 0.35, "[데이터] dust_alpha %s" % d.dust_alpha)
+	_expect(errs, d.dust_size_px >= 1.0 and d.dust_size_px <= 3.0, "[데이터] dust_size_px %s" % d.dust_size_px)
+	_expect(errs, d.dust_rise_px <= 12.0, "[데이터] dust_rise_px %s" % d.dust_rise_px)
+	_expect(errs, d.dust_sway_px <= 16.0 and d.dust_sway_hz <= 0.5, "[데이터] dust_sway %s · %s" % [d.dust_sway_px, d.dust_sway_hz])
+	_expect(errs, d.dust_fade_in > 0.0, "[데이터] dust_fade_in %s" % d.dust_fade_in)
