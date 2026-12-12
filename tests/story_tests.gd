@@ -793,8 +793,11 @@ func _roundtrip(flags: PackedStringArray) -> PackedStringArray:
 func _same_set(a: PackedStringArray, b: PackedStringArray) -> bool:
 	if a.size() != b.size():
 		return false
+	var in_b := {}
+	for flag in b:
+		in_b[flag] = true
 	for flag in a:
-		if not b.has(flag):
+		if not in_b.has(flag):
 			return false
 	return true
 
@@ -808,6 +811,10 @@ func t236_flag_budget() -> String:
 	for i in 5:
 		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
 		marks.append("story.done.%s.9999.declined.9999" % id)
+	# 가장 긴 꼴의 장 끝 표시 다섯과 막 표시 — 무리의 장 끝 · 막 항이 최악이어도 천장 안
+	for i in 5:
+		marks.append("story.end.%s.declined" % ("e" + "x".repeat(LONG_ID - 2) + str(i)))
+	marks.append("story.act.3")
 	var group := _budget_group(schedule, marks)
 	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 5 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①이, 상한 다음 것의 버림은 ③이 지킨다(계획 068 1729 · 075 결정 2036).
 	var budget_ceiling: int = DayState.FLAG_READ_LIMIT - FLAG_BUDGET_MARGIN
@@ -838,7 +845,7 @@ func t236_flag_budget() -> String:
 	var cut := _roundtrip(over)
 	_expect(errs, cut.size() == DayState.FLAG_READ_LIMIT and not cut.has("pad.%d" % DayState.FLAG_READ_LIMIT), "[③] %d째는 버려진다(%d)" % [DayState.FLAG_READ_LIMIT + 1, cut.size()])
 
-	# ④ 실제 데이터에서 센 예산: 이야기 × 2 + 의뢰의 sets · success 표시 + 물건 표시 + 장 + story. 넷 + event. 하나 ≤ 상한의 절반(결정 2036)
+	# ④ 실제 데이터에서 센 예산: 이야기 × 2 + 의뢰의 sets · success 표시 + 물건 표시 + 장마다 open|done + end, 막마다 act + story. 넷 + event. 하나 ≤ 상한의 절반(결정 2036)
 	var seen := {}
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		for flag in commission.sets_flags:
@@ -850,7 +857,10 @@ func t236_flag_budget() -> String:
 	for upgrade in catalog.upgrades:
 		if upgrade != null and upgrade.unlock_flag != "":
 			unlocks += 1
-	var total: int = schedule.tales.size() * 2 + seen.size() + unlocks + schedule.chapters.size() + 4 + 1
+	var acts := {}
+	for chapter in schedule.chapters:
+		acts[maxi(chapter.act, 1)] = true
+	var total: int = schedule.tales.size() * 2 + seen.size() + unlocks + schedule.chapters.size() * 2 + acts.size() + 4 + 1
 	@warning_ignore("integer_division")
 	var half: int = DayState.FLAG_READ_LIMIT / 2
 	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), unlocks, schedule.chapters.size(), total])
