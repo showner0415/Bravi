@@ -117,6 +117,7 @@ func _step_phase(delta: float) -> void:
 	_k += 1
 	_hold = 0
 	if blink_shot:
+		_freeze(1)  # 감은 눈 장을 쥔 채 끝나면 "resources still in use at exit"가 난다
 		_finish(0)
 	elif _k < PHASE_STEPS:
 		_freeze(_k)
@@ -194,5 +195,7 @@ func _print_probe() -> void:
 
 func _finish(code: int) -> void:
 	_done = true
+	if is_instance_valid(_counter):
+		_counter.queue_free()  # QuietExit의 1초 기다림 동안 장면(재질 · 감은 눈 장)이 놓인다
 	AmbientMotion.force_unlocked = false
 	QuietExit.finish(get_tree(), code)
