@@ -215,6 +215,7 @@ func _build(commission: Commission) -> void:
 			if child is Label:
 				child.visible = false
 		add_child(behind)
+		ClientMotion.attach(behind, &"partner")
 	# 의뢰인은 카운터 뒤에 선다(카운터를 나중에 붙인다). 옆에서 한 번 미끄러져 들어온다.
 	var client := Ui.make_client(commission.client_name, commission.client_portrait)
 	client.name = "Client"
@@ -222,6 +223,7 @@ func _build(commission: Commission) -> void:
 	var start_x: float = -Ui.CLIENT_ART_RECT.end.x if commission.client_portrait != null else -Ui.CLIENT_SIZE.x
 	client.position = Vector2(start_x, Ui.CLIENT_POS.y)
 	add_child(client)
+	ClientMotion.attach(client, &"client")
 	var tween := create_tween()
 	tween.tween_property(client, "position", Ui.CLIENT_POS, SLIDE_TIME) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -518,6 +520,7 @@ func _flow_dialogue(from: int) -> void:
 	_dialogue_flow = TextFlow.attach(_dialogue, _dialogue_speaker, _flow_scope(), from,
 		_flow_after if first else null, _flow_held and first)
 	_dialogue_flow.flow_finished.connect(_on_flow_finished)
+	ClientMotion.follow(get_node_or_null(^"Client"), _dialogue_flow)
 
 
 ## 글을 바꾸기 전에 뗀다 — 옛 글의 자수로 새 글을 가리지 않게.

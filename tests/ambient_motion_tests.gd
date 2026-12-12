@@ -4,6 +4,17 @@ extends RefCounted
 
 const SettingsScript := preload("res://scripts/settings.gd")
 const Store := preload("res://scripts/save_store.gd")
+const Session := preload("res://scripts/game_session.gd")
+const Ui := preload("res://scripts/day_ui.gd")
+
+const PIPPO_PATH := "res://data/commissions/chains/carnival_1.tres"
+const PAIR_PATH := "res://data/commissions/variants/pair_hatter.tres"
+const NEW_FILES := [
+	"res://scripts/ui/ambient_motion.gd", "res://scripts/ui/client_motion.gd",
+	"res://scripts/ui/motion_setting_row.gd", "res://scenes/ui/client_breath.gdshader",
+]
+const BANNED := ["TIME", "get_ticks", "create_tween", "set_loops", "Particles", "core.time"]
+const STEP := 1.0 / 60.0
 
 const TEST_PATH := "user://bravi_test_settings_G08.json"
 
@@ -16,7 +27,9 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T862", "name": "움직임의 문 · 설정: 잠김 · 멈춤 · 열림, detach_for_run, 설정 화면의 줄 · 눌림 · 신호, 탭이 안 넘침", "fn": t862_gate_setting_row},
-		{"id": "T865", "name": "움직임 데이터 상한 · 설정 갈래: 처음 값 · 모르는 칸 남김 · 바꿀 때만 적힘", "fn": t865_limits_settings},
+		{"id": "T863", "name": "닫힌 문: f(0) = 0 · 잠김 · 멈춤에서 손님 노드 · 재질 · 자리가 그대로, 새 파일에 내장 시계 글자 0", "fn": t863_closed_door},
+		{"id": "T864", "name": "열린 문의 손님: 자리 고정 · 서기 · 숨 · 까딱임 · 도는 트윈 0 · 꺼짐과 켜짐 · 짝은 숨만", "fn": t864_open_client},
+		{"id": "T865", "name": "움직임 데이터 상한 · 설정 갈래: 처음 값 · 모르는 칸 남김 · 바꿀 때만 적힘 · 데이터가 없으면 안 붙음", "fn": t865_limits_settings},
 	]
 
 
@@ -157,9 +170,204 @@ func _bottom_fits(screen: Node) -> bool:
 	return bottom + 54.0 + 36.0 <= 590.0 - 16.0
 
 
+func _settings_node() -> Node:
+	return _tree.root.get_node_or_null(^"Settings")
+
+
+func _counter(path: String) -> Node:
+	var data := DayData.new()
+	var commissions: Array[Commission] = [load(path) as Commission]
+	data.commissions = commissions
+	var day := DayState.new(load(Session.ECONOMY_PATH), data, load(Session.CATALOG_PATH), null, load(Session.REPUTATION_PATH))
+	var counter: Node = (load(Session.COUNTER_PATH) as PackedScene).instantiate()
+	counter.set("day", day)
+	_tree.root.add_child(counter)
+	_made.append(counter)
+	return counter
+
+
+## 문이 닫힌 손님 하나가 Ui.make_client만 한 것과 같은가.
+func _check_untouched(errs: Array[String], who: Node, commission: Commission, label: String) -> void:
+	var base := Ui.make_client(commission.client_name, commission.client_portrait)
+	var portrait := who.get_node_or_null(^"Portrait") as TextureRect
+	_expect(errs, who.get_child_count() == base.get_child_count(), "[닫힘] %s 자식 수 %d (기대 %d)" % [label, who.get_child_count(), base.get_child_count()])
+	_expect(errs, who.get_node_or_null(^"Motion") == null, "[닫힘] %s에 Motion이 붙음" % label)
+	if portrait != null:
+		_expect(errs, portrait.material == null, "[닫힘] %s의 Portrait.material이 null이 아님" % label)
+		_expect(errs, portrait.position == Ui.CLIENT_ART_RECT.position and is_zero_approx(portrait.rotation), "[닫힘] %s의 Portrait 자리가 달라짐" % label)
+		_expect(errs, ClientMotion.attach(who as Control, &"client") == null, "[닫힘] %s에 attach가 null이 아님" % label)
+	base.free()
+
+
+func _check_closed_counters(errs: Array[String], mode: String) -> void:
+	for path: String in [PIPPO_PATH, PAIR_PATH]:
+		var commission := load(path) as Commission
+		var counter := _counter(path)
+		_check_untouched(errs, counter.get_node(^"Client"), commission, "%s %s Client" % [mode, path.get_file()])
+		if commission.partner != null:
+			_check_untouched(errs, counter.get_node(^"Partner"), commission.partner, "%s Partner" % mode)
+
+
+func t863_closed_door() -> String:
+	var errs: Array[String] = []
+	var d := AmbientMotion.data()
+	_expect(errs, AmbientMotion.breath(0.0, 4.2) == 0.0 and AmbientMotion.bump(0.0, 0.35) == 0.0, "[파형] f(0)이 0이 아님")
+	if d != null:
+		_expect(errs, AmbientMotion.breath(0.0 - d.partner_delay * d.breath_period, d.breath_period) == 0.0, "[파형] 짝의 지연 숨이 t = 0에서 0이 아님")
+	var settings := _settings_node()
+	_expect(errs, settings != null, "[닫힘] 자동 로드 Settings가 없음")
+	if settings == null:
+		return _result(errs)
+	_check_closed_counters(errs, "잠김")
+	_free_made()
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", false)
+	_check_closed_counters(errs, "멈춤")
+	_free_made()
+	AmbientMotion.force_unlocked = false
+	settings.set("motion_on", true)
+	for file: String in NEW_FILES:
+		var source := FileAccess.get_file_as_string(file)
+		_expect(errs, source != "", "[소스] %s를 못 읽음" % file)
+		for word: String in BANNED:
+			_expect(errs, not source.contains(word), "[소스] %s에 %s" % [file, word])
+	return _result(errs)
+
+
+func _portrait_dy(portrait: Control, home_y: float) -> float:
+	return portrait.position.y - home_y
+
+
+func t864_open_client() -> String:
+	var errs: Array[String] = []
+	var d := AmbientMotion.data()
+	var settings := _settings_node()
+	if d == null or settings == null:
+		return "움직임 데이터 또는 Settings가 없음"
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", true)
+	_check_open_client(errs, d, settings)
+	_free_made()
+	_check_open_partner(errs)
+	_free_made()
+	settings.set("motion_on", true)
+	return _result(errs)
+
+
+func _finish_slide(counter: Node) -> Control:
+	for tw: Tween in _tree.get_processed_tweens():
+		tw.custom_step(5.0)
+	var client := counter.get_node(^"Client") as Control
+	client.position = Ui.CLIENT_POS
+	return client
+
+
+func _check_open_client(errs: Array[String], d: AmbientMotionData, settings: Node) -> void:
+	var counter := _counter(PIPPO_PATH)
+	var client := _finish_slide(counter)
+	var motion := client.get_node_or_null(^"Motion") as ClientMotion
+	var portrait := client.get_node_or_null(^"Portrait") as TextureRect
+	_expect(errs, motion != null and portrait != null, "[열림] 손님에 Motion이 안 붙음")
+	if motion == null or portrait == null:
+		return
+	var home_y := Ui.CLIENT_ART_RECT.position.y
+	var home_pivot := Vector2.ZERO
+	var max_dy := 0.0
+	var late_dy := 0.0
+	var moved := true
+	var early_rot := 0.0
+	var lift_mid := 0.0
+	var steps := 360
+	var half := int(d.breath_period / 2.0 / STEP)
+	for i in range(1, steps + 1):
+		motion.advance(STEP)
+		moved = moved and client.position == Ui.CLIENT_POS
+		var t := i * STEP
+		if t <= d.settle_time:
+			max_dy = maxf(max_dy, _portrait_dy(portrait, home_y))
+		elif t > d.settle_time + 0.05:
+			late_dy = maxf(late_dy, absf(_portrait_dy(portrait, home_y)))
+		early_rot = maxf(early_rot, absf(portrait.rotation))
+		if i == half:
+			lift_mid = float((portrait.material as ShaderMaterial).get_shader_parameter(&"lift"))
+	_expect(errs, moved, "[열림] Client.position이 CLIENT_POS에서 벗어남")
+	_expect(errs, absf(max_dy - d.settle_px) <= 0.5, "[서기] 최대 오프셋 %s (기대 %s ±0.5)" % [max_dy, d.settle_px])
+	_expect(errs, late_dy < 0.001, "[서기] 끝난 뒤에도 오프셋 %s" % late_dy)
+	_expect(errs, early_rot == 0.0, "[까딱임] 흐름 전에 rotation이 움직임")
+	_expect(errs, lift_mid > 0.0, "[숨] 반 주기에서 lift가 0 이하")
+	# 카운터의 한 번짜리 트윈(미끄러짐 등)은 원래 있다 — 끝없이 도는 것만 센다(찍기의 _settled를 막는 것, 7388).
+	var endless := _tree.get_processed_tweens().filter(func(tw: Tween) -> bool: return tw.get_loops_left() == -1)
+	_expect(errs, endless.is_empty(), "[트윈] 끝없이 도는 트윈이 남음 %d" % endless.size())
+	_check_nod(errs, d, motion, portrait, counter)
+	_check_toggle(errs, motion, portrait, home_y, home_pivot, settings)
+
+
+func _check_nod(errs: Array[String], d: AmbientMotionData, motion: ClientMotion, portrait: Control, counter: Node) -> void:
+	var flow := counter.get("_dialogue_flow") as TextFlow
+	_expect(errs, flow != null, "[까딱임] 카운터의 _dialogue_flow가 없음")
+	if flow == null:
+		return
+	flow.flow_started.emit(&"client", "x")
+	var seen_first := false
+	var seen_again := false
+	var again_at := d.nod_every + d.nod_time / 2.0
+	var n := int(again_at / STEP) + 2
+	for i in range(1, n + 1):
+		motion.advance(STEP)
+		var t := i * STEP
+		if t <= d.nod_time and absf(portrait.rotation) > 0.0:
+			seen_first = true
+		if t >= again_at - STEP and t <= again_at + STEP and absf(portrait.rotation) > 0.0:
+			seen_again = true
+	_expect(errs, seen_first, "[까딱임] 흐름 시작 뒤 nod_time 안에 rotation이 그대로")
+	_expect(errs, seen_again, "[까딱임] nod_every 뒤 다시 까딱이지 않음")
+	flow.flow_finished.emit(&"client", false)
+	var quiet_from := int((d.nod_time + 0.05) / STEP)
+	var quiet_to := int(2.0 * d.nod_every / STEP)
+	var worst := 0.0
+	for i in range(1, quiet_from + quiet_to + 1):
+		motion.advance(STEP)
+		if i > quiet_from:
+			worst = maxf(worst, absf(portrait.rotation))
+	_expect(errs, worst == 0.0, "[까딱임] 흐름이 끝난 뒤에도 새 까딱임 %s" % worst)
+
+
+func _check_toggle(errs: Array[String], motion: ClientMotion, portrait: Control, home_y: float, home_pivot: Vector2, settings: Node) -> void:
+	settings.set("motion_on", false)
+	motion.advance(STEP)
+	_expect(errs, portrait.material == null, "[꺼짐] 재질이 안 떨어짐")
+	_expect(errs, portrait.position == Vector2(Ui.CLIENT_ART_RECT.position.x, home_y) and is_zero_approx(portrait.rotation) and portrait.pivot_offset == home_pivot, "[꺼짐] 쉼 자리로 안 돌아옴")
+	settings.set("motion_on", true)
+	motion.advance(STEP)
+	_expect(errs, portrait.material != null, "[켜짐] 재질이 안 돌아옴")
+
+
+func _check_open_partner(errs: Array[String]) -> void:
+	var counter := _counter(PAIR_PATH)
+	var partner := counter.get_node(^"Partner") as Control
+	var pos := partner.position
+	var sc := partner.scale
+	var tint := partner.modulate
+	var motion := partner.get_node_or_null(^"Motion") as ClientMotion
+	_expect(errs, motion != null, "[짝] Motion이 안 붙음")
+	if motion == null:
+		return
+	var portrait := partner.get_node(^"Portrait") as TextureRect
+	var flow := counter.get("_dialogue_flow") as TextFlow
+	if flow != null:
+		flow.flow_started.emit(&"client", "x")
+	var rot := 0.0
+	for i in 240:
+		motion.advance(STEP)
+		rot = maxf(rot, absf(portrait.rotation))
+	_expect(errs, partner.position == pos and partner.scale == sc and partner.modulate == tint, "[짝] position · scale · modulate가 달라짐")
+	_expect(errs, rot == 0.0 and portrait.material != null, "[짝] 까딱임이 있거나 재질이 없음")
+
+
 func t865_limits_settings() -> String:
 	var errs: Array[String] = []
 	Store.erase(TEST_PATH)
+	_check_missing_data(errs)
 	_check_limits(errs)
 	_check_clean(errs)
 	_free_made()
@@ -167,6 +375,22 @@ func t865_limits_settings() -> String:
 	_free_made()
 	Store.erase(TEST_PATH)
 	return _result(errs)
+
+
+func _check_missing_data(errs: Array[String]) -> void:
+	var settings := _settings_node()
+	if settings == null:
+		return
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", true)
+	AmbientMotion.data_path = "res://data/does_not_exist_G08.tres"
+	var counter := _counter(PIPPO_PATH)
+	var client := counter.get_node(^"Client")
+	_expect(errs, client.get_node_or_null(^"Motion") == null, "[데이터] 데이터가 없는데 Motion이 붙음")
+	_expect(errs, (client.get_node(^"Portrait") as TextureRect).material == null, "[데이터] 데이터가 없는데 재질이 붙음")
+	AmbientMotion.data_path = AmbientMotion.DATA_PATH
+	AmbientMotion.force_unlocked = false
+	_free_made()
 
 
 func _check_limits(errs: Array[String]) -> void:
