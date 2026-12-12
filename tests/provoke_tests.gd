@@ -257,7 +257,7 @@ func t545_trigger_note() -> String:
 			_expect(errs, paras.size() >= 2 and String(paras[0]).contains(String(PROVOKE_COUNT_WORDS.get(habit.count, "네 번"))), "[⑤ %s] 첫 문단에 버릇 수의 말이 없다" % stem)
 			_expect(errs, paras.size() >= 2 and String(paras[1]).contains("일부러"), "[⑤ %s] 둘째 문단에 '일부러'가 없다" % stem)
 	filled.sort()
-	_expect(errs, filled == ["after_hatter.tres", "dance_booth.tres"], "[②] trigger_note가 찬 판이 둘이 아니다 %s" % str(filled))
+	_expect(errs, filled == ["after_hatter.tres", "customs_boots.tres", "dance_booth.tres"], "[②] trigger_note가 찬 판이 둘이 아니다 %s" % str(filled))
 	# ④ 글자
 	var mem := ProvokeCondition.new()
 	mem.trigger_note = "상대를 어디든 3번 스치면"

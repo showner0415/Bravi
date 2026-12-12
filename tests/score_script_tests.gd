@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 134
+const ROW_COUNT := 136
 const KIND_COUNT := 12
 
 
@@ -385,6 +385,13 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "after_hatter.tres", "물러섬",
 		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _habit_tell(10.0), _strike(11.0, SR.WHIFF), _habit_tell(15.0), _strike(16.0, SR.WHIFF),
 		_attack(20.0, AR.HIT, HAND)], win, 50, 50, true))
+	# R09g의 끌어내기 진짜 판(결정 5189): 다리로 끝내고, 물러서 헛치게 한 반응은 안 센다.
+	rows.append(_row(VARIANTS + "customs_boots.tres", "해냄",
+		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _habit_tell(10.0), _strike(11.0, SR.BLOCKED), _habit_tell(15.0), _strike(16.0, SR.PARRIED),
+		_attack(20.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "customs_boots.tres", "물러섬",
+		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _habit_tell(10.0), _strike(11.0, SR.WHIFF), _habit_tell(15.0), _strike(16.0, SR.WHIFF),
+		_attack(20.0, AR.HIT, PART.LEGS)], win, 25, 25, true))
 	rows.append(_row(VARIANTS + "dance_booth.tres", "해냄",
 		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.PARRIED),
 		_attack(14.0, AR.HIT, PART.TORSO)], win, 100, 100, true))

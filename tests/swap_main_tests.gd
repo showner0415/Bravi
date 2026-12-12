@@ -18,16 +18,18 @@ const R09G_FILES := {
 	"town_gown_3": {"kind": "flourish", "opp": "opponent_12.tres"},
 	"relic_3": {"kind": "flourish", "opp": "opponent_11.tres"},
 	"dojo_2": {"kind": "flourish", "opp": "opponent_06.tres"},
+	"customs_boots": {"kind": "provoke", "opp": "opponent_03.tres", "finish": PART.LEGS, "count": 3, "note": "상대를 어디든 3번 스치면"},
 }
 ## 노트가 인용하는 글(dialogue · success_line · partial_line 가운데 하나에 그대로)
 const PRESERVED := {
 	"town_gown_3": ["방앗간 마을에 못 돌아갑니다"],
 	"relic_3": ["성인의 것인지는 저도 모릅니다", "함에 맡긴 기도가 진짜일 뿐이지요"],
 	"dojo_2": ["비토리오는 대리끼리 칼로 정하래요", "마루가 놀면 빚도 안 줄어요"],
+	"customs_boots": ["검사관은 혐의자에게 먼저 칼을 들 수 없소. 그래서 대리인을 사러 왔소"],
 }
 ## 옛 조건을 말하는 낱말 — 한마디 셋(해냄 · 반쯤 · 못 해냄)에 없어야 한다(5191)
 const STALE_WORDS := {
-	"town_gown_3": ["다리"], "dojo_2": ["다리", "절뚝"], "relic_3": ["다른 데"],
+	"town_gown_3": ["다리"], "dojo_2": ["다리", "절뚝"], "relic_3": ["다른 데"], "customs_boots": ["다른 데도", "멀쩡"],
 }
 
 var _tree: SceneTree
