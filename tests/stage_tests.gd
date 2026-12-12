@@ -51,6 +51,7 @@ const ASSIGNED := {
 	"redirect_serafina_kept.tres": "piazza.tres", "redirect_serafina_failed.tres": "piazza.tres", "redirect_serafina_declined.tres": "piazza.tres",
 	"matteo_signature_kept.tres": "piazza.tres", "matteo_signature_failed.tres": "piazza.tres", "matteo_signature_declined.tres": "piazza.tres",
 	"anselmo_bastiano_kept.tres": "piazza.tres", "anselmo_bastiano_failed.tres": "piazza.tres", "anselmo_bastiano_declined.tres": "piazza.tres",
+	"circuit_adele.tres": "piazza.tres", "circuit_prudenza.tres": "alley.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

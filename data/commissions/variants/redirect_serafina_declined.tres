@@ -34,4 +34,4 @@ decline_line = "그래요. 그 손님은 다른 데를 찾겠죠. 우리 가게�
 fail_line = "세 번을 못 채웠어요. 바르톨로가 다시 끝을 보자고 해요. 값은 못 드려요."
 partial_line = "무너뜨리긴 했는데 피를 봤어요. 그 줄은 반만 고쳐졌네요. 덜게요."
 requires_flags = PackedStringArray("story.end.edict.declined")
-excluded_flags = PackedStringArray("story.end.edict.kept", "story.end.edict.failed")
+excluded_flags = PackedStringArray("story.end.edict.kept", "story.end.edict.failed", "story.act.2")

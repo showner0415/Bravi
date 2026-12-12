@@ -38,4 +38,4 @@ partial_line = "칼은 떨어졌는데 피를 봤대요. 제 주머니 셈대로
 haggle_agree_line = "제 돈이라 조금만 얹을게요."
 haggle_refuse_line = "제 주머니가 허락하지 않아요. 처음 값으로 해 주세요."
 requires_flags = PackedStringArray("story.end.edict.failed")
-excluded_flags = PackedStringArray("story.end.edict.kept", "story.end.edict.declined")
+excluded_flags = PackedStringArray("story.end.edict.kept", "story.end.edict.declined", "story.act.2")

@@ -49,11 +49,12 @@ const PORTRAITS := {
 	"redirect_serafina_kept.tres": "serafina.png", "redirect_serafina_failed.tres": "serafina.png", "redirect_serafina_declined.tres": "serafina.png",
 	"matteo_signature_kept.tres": "matteo.png", "matteo_signature_failed.tres": "matteo.png", "matteo_signature_declined.tres": "matteo.png",
 	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
+	"circuit_adele.tres": "adele.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
 ## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654).
 const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"]}
-const NO_PORTRAIT: Array[String] = []
+const NO_PORTRAIT: Array[String] = ["circuit_prudenza.tres"]
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

@@ -293,14 +293,14 @@ func t233_resources() -> String:
 			_check_sample(errs, again, "왕복")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(out_path))
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
-	_expect(errs, schedule != null and schedule.chapters.size() == 5 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict", "[실제] 일정의 chapters가 실제 장 다섯(sheath · hearing · ledger · scar · edict)이 아니다")
+	_expect(errs, schedule != null and schedule.chapters.size() == 6 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict" and schedule.chapters[5].id == &"circuit", "[실제] 일정의 chapters가 실제 장 여섯(sheath · hearing · ledger · scar · edict · circuit)이 아니다")
 	if schedule != null:
-		# 장의 이야기 열넷: 열쇠 다섯(대기 0)과 곁 아홉 — 곁 여섯은 장 묶음 연계 ⑤ · ⑦(계획 076c · 083)
-		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing", "appeal_1": &"ledger", "appeal_2": &"ledger", "appeal_3": &"ledger"}
-		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3", "appeal_1", "appeal_2", "appeal_3"]
+		# 장의 이야기 열여섯: 열쇠 여섯(대기 0)과 곁 열 — 곁 여섯은 장 묶음 연계 ⑤ · ⑦(계획 076c · 083)
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing", "appeal_1": &"ledger", "appeal_2": &"ledger", "appeal_3": &"ledger", "circuit_adele": &"circuit", "circuit_prudenza": &"circuit"}
+		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3", "appeal_1", "appeal_2", "appeal_3", "circuit_prudenza"]
 		for tale in schedule.tales:
 			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
-			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro · scar_nino · guild_matteo · edict_anselmo · dyers_1 · dyers_2 · dyers_3 · appeal_1 · appeal_2 · appeal_3 열넷)" % String(tale.id))
+			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro · scar_nino · guild_matteo · edict_anselmo · dyers_1 · dyers_2 · dyers_3 · appeal_1 · appeal_2 · appeal_3 · circuit_adele · circuit_prudenza 열여섯)" % String(tale.id))
 	# 궂은일 둘(noble_baker · noble_ledger)만 해냄에 story.oath_bent를 적고 나머지는 비어 있다(계획 068b 1820)
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		var file := commission.resource_path.get_file()
@@ -1169,6 +1169,10 @@ func _chain_flags_only(tale: TaleData) -> bool:
 		if tale.chain != &"":
 			var id := String(tale.chain)
 			ok = text == "knot.%s" % id or (text.begins_with("chain.%s." % id) and text.substr(("chain.%s." % id).length()).is_valid_int())
+		# 결정 2807: 새 얼굴의 첫 판이 장의 곁이면 그 줄의 문 표시 하나도 받는다
+		for face: Dictionary in Tables.NEW_FACES.values():
+			if String(face["first_tale"]) == String(tale.id) and text == String(face["gate"]):
+				ok = true
 		if not ok:
 			return false
 	return true
@@ -1231,6 +1235,17 @@ func t239_chapter_tale_rules() -> String:
 			if message.begins_with("③"):
 				flagged = true
 		_expect(errs, flagged == case[1], "[어김] 장 묶음 판의 표시 %s의 ③ 판정이 %s다" % [case[0], str(flagged)])
+	# 결정 2807: NEW_FACES의 첫 판 이야기만 제 문 표시를 받는다 — 같은 표시를 다른 이야기가 가지면 ③
+	for face_case in [["circuit_prudenza", "zanobi_met", false], ["key1", "zanobi_met", true], ["circuit_prudenza", "knot.x", true]]:
+		var faced := _story_schedule(TEST_THRESHOLDS)
+		var head := _tale_in(faced.tales, "key1")
+		head.id = StringName(face_case[0])
+		head.commission.sets_flags = PackedStringArray([face_case[1]])
+		var flagged := false
+		for message in _rule_errors(faced):
+			if message.begins_with("③"):
+				flagged = true
+		_expect(errs, flagged == face_case[2], "[어김] 첫 얼굴 이야기 %s의 표시 %s의 ③ 판정이 %s다" % [face_case[0], face_case[1], str(flagged)])
 	for rule in ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"]:
 		var caught := false
 		for message in _rule_errors(_broken(rule)):
@@ -1247,11 +1262,12 @@ const REAL_GATES := {
 	"ledger": [20, 24, 33, 6, 50, 2],
 	"scar": [20, 24, 46, 6, 66, 3],
 	"edict": [20, 24, 60, 6, 80, 7],  # 080 결정 2279: 5장 매듭 5 → 083 결정 2363: 7(appeal 더함)
+	"circuit": [20, 12, 80, 18, 115, 0],  # 계획 101: 2막 첫 장 — requires_knots 빔(2776)
 }
 ## 결정 2103: 장마다 꼭 맺어야 할 연계(076c — 3장은 강 위의 염색장)
 const REAL_REQUIRES := {"ledger": ["dyers"], "edict": ["appeal"]}  # edict 줄은 083 결정 2373
-const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8}
-const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict"]
+const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8, "circuit": 0}
+const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict", "circuit"]
 # 1막의 손으로 짠 창의 끝 — 날 목록의 길이가 아니다(092 2182)
 const ACT1_WINDOW_END := 98
 
@@ -1260,7 +1276,7 @@ func t407_real_gates() -> String:
 	var errs: Array[String] = []
 	var real := load(Session.SCHEDULE_PATH) as DaySchedule
 	if real == null or real.chapters.size() != REAL_ORDER.size():
-		return "실제 일정의 장이 다섯이 아니다"
+		return "실제 일정의 장이 여섯이 아니다"
 	var prev_min := 0
 	var prev_late := 0
 	for i in REAL_ORDER.size():
@@ -1281,7 +1297,10 @@ func t407_real_gates() -> String:
 		_expect(errs, chapter.min_day > prev_min and chapter.latest_day > prev_late, "[④] %s의 min_day · latest_day가 앞 장보다 크지 않다" % id)
 		prev_min = chapter.min_day
 		prev_late = chapter.latest_day
-	var edict := real.chapters[REAL_ORDER.size() - 1] as StoryChapter
+	var edict := Line.find(real.chapters, &"edict")
+	_expect(errs, edict != null, "[④] edict 장을 id로 못 찾았다")
+	if edict == null:
+		return " / ".join(errs)
 	_expect(errs, edict.min_day >= 60, "[④] edict의 min_day %d가 60 미만이다" % edict.min_day)
 	_expect(errs, edict.latest_day + Walk.CH5_SPAN_LIMIT <= ACT1_WINDOW_END, "[④] edict의 latest_day %d + %d가 %d를 넘는다" % [edict.latest_day, Walk.CH5_SPAN_LIMIT, ACT1_WINDOW_END])
 	var met := _first_met_errors(real)

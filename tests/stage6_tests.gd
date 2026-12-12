@@ -216,7 +216,22 @@ func _w2_key(c: Commission) -> String:
 	var who := "—"
 	if c.opponent != null:
 		who = c.opponent.resource_path.get_file()
-	return "%s|%s|%s" % [kinds, part, who]
+	var key := "%s|%s|%s" % [kinds, part, who]
+	# 덧조건이 다른 판은 다른 조합이다 — T404 _combo_key와 같은 뜻(R09f 5176). 넷째 조각이라 T198 ③의 조각 0 · 2는 그대로.
+	var mod_names: Array[String] = []
+	for mod in c.modifiers:
+		if mod != null:
+			var mscript: Script = mod.get_script()
+			var suffix := ""
+			if mod is ForbidCondition:
+				suffix = ":%d" % int((mod as ForbidCondition).kind)
+			elif mod is TimedCondition:
+				suffix = ":%d" % int((mod as TimedCondition).kind)
+			mod_names.append(mscript.resource_path.get_file() + suffix)
+	if mod_names.is_empty():
+		return key
+	mod_names.sort()
+	return key + "|" + ",".join(mod_names)
 
 
 ## 1막 끝 사본 셋은 한 단위 — 결정 2657.
@@ -412,7 +427,12 @@ func _w2_flags(errs: Array[String], old_list: Array[Commission], fresh: Array[Co
 	var added := {}
 	for c in fresh:
 		for f in c.sets_flags:
-			if not known.has(f) and not f.begins_with("chain.") and not f.begins_with("knot."):
+			# 새 얼굴의 문 표시(NEW_FACES gate)는 knot.처럼 연계 표시의 몫이라 세지 않는다(결정 2807)
+			var face_gate := false
+			for face: Dictionary in Tables.NEW_FACES.values():
+				if String(face["gate"]) == String(f):
+					face_gate = true
+			if not known.has(f) and not face_gate and not f.begins_with("chain.") and not f.begins_with("knot."):
 				added[f] = true
 	_expect(errs, added.size() <= 2, "[T198 ⑪] 새 플래그 %d (기대 2 이하: %s)" % [added.size(), str(added.keys())])
 	return added.size()

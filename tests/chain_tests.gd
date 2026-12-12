@@ -1337,16 +1337,23 @@ func _face_errors(schedule: DaySchedule, tails: Array, faces: Dictionary) -> Arr
 			out.append("[②] %s의 첫 판 %s가 일정에 없다" % [key, String(row.get("first_tale", ""))])
 			continue
 		var chain_id := String(first.chain)
-		var gate_from := -1
-		for entry in schedule.tales:
-			var tale := entry as TaleData
-			if tale != null and tale.chain == first.chain and tale.commission != null and tale.commission.sets_flags.has(gate):
-				gate_from = tale.from_day
-		var is_end := gate == "knot." + chain_id or gate.begins_with("chain.%s." % chain_id)
-		if not is_end or gate_from < 0:
-			out.append("[②] %s의 문 %s가 연계 %s의 끝 표시가 아니다" % [key, gate, chain_id])
-		elif gate_from < first.from_day:
-			out.append("[②] %s의 문 %s를 남기는 판의 날 %d가 첫 판의 날 %d보다 앞이다" % [key, gate, gate_from, first.from_day])
+		var is_side := first.chapter != &""
+		if is_side:
+			# 결정 2807: 첫 판이 장의 곁이면 문은 그 의뢰의 sets_flags의 유일한 값(연계의 끝 표시가 아니다)
+			var side_flags := first.commission.sets_flags if first.commission != null else PackedStringArray()
+			if side_flags != PackedStringArray([gate]):
+				out.append("[②] %s의 문 %s가 장 곁 %s의 sets_flags %s의 유일한 값이 아니다" % [key, gate, String(first.id), str(side_flags)])
+		else:
+			var gate_from := -1
+			for entry in schedule.tales:
+				var tale := entry as TaleData
+				if tale != null and tale.chain == first.chain and tale.commission != null and tale.commission.sets_flags.has(gate):
+					gate_from = tale.from_day
+			var is_end := gate == "knot." + chain_id or gate.begins_with("chain.%s." % chain_id)
+			if not is_end or gate_from < 0:
+				out.append("[②] %s의 문 %s가 연계 %s의 끝 표시가 아니다" % [key, gate, chain_id])
+			elif gate_from < first.from_day:
+				out.append("[②] %s의 문 %s를 남기는 판의 날 %d가 첫 판의 날 %d보다 앞이다" % [key, gate, gate_from, first.from_day])
 		var file := key + ".tres"
 		for n in range(1, 99):
 			var day := schedule.day_for(n)
@@ -1361,7 +1368,7 @@ func _face_errors(schedule: DaySchedule, tails: Array, faces: Dictionary) -> Arr
 					if _opp_file(side_c) != file:
 						continue
 					var is_first := listed != null and listed.id == first.id
-					var after_ok := n > first.from_day and (listed != null or side_c.requires_flags.has(gate))
+					var after_ok := side_c.requires_flags.has(gate) if is_side else (n > first.from_day and (listed != null or side_c.requires_flags.has(gate)))
 					if not is_first and not after_ok:
 						out.append("[②] %d일차에 %s가 첫 판 %s(%d일차)의 문 없이 선다" % [n, file, String(first.id), first.from_day])
 		for tail in tails:
@@ -1430,6 +1437,8 @@ func t428_heads_faces_kept() -> String:
 	_expect(errs, _has_tag(_face_errors(live, [bad_tail], Tables.NEW_FACES), "[②]"), "[어김 ②] 문 없는 로산나 판을 꼬리에 두어도 못 잡는다")
 	var bad_gate := {"opponent_11": {"first_tale": "carnival_1", "gate": "chain.dojo.1", "decision": 0}}
 	_expect(errs, _has_tag(_face_errors(live, tails, bad_gate), "[②]"), "[어김 ②] 다른 연계의 표시를 문으로 둔 표를 못 잡는다")
+	var bad_side_gate := {"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_other", "decision": 0}}
+	_expect(errs, _has_tag(_face_errors(live, tails, bad_side_gate), "[②]"), "[어김 ②] 장 곁의 표시와 다른 문을 둔 표를 못 잡는다")
 	var bad_kept := _copy_schedule(live)
 	var kept_tale := _tale_in(live, "carnival_1").duplicate() as TaleData
 	var kept_commission := kept_tale.commission.duplicate() as Commission

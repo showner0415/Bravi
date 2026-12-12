@@ -889,7 +889,17 @@ func t523_cameo_data() -> String:
 				if _cam_names(line.text, person_name):
 					named = true
 			_expect(errs, named, "[②] %s의 증인 줄에 이름 든 인물이 없다: %s" % [String(chapter.id), line.text])
+		if chapter.act >= 2:
+			# 2막 장의 증인 줄은 끝마다 둘 이하(계획 101 2806) — 끝이 빈 줄은 모든 끝에 센다
+			for end_id in ["kept", "failed", "declined"]:
+				var shown := 0
+				for line in chapter.cameos:
+					if line.ends.is_empty() or line.ends.has(end_id):
+						shown += 1
+				_expect(errs, shown <= 2, "[③] %s(2막)의 %s 끝에 증인 %d줄(둘까지)" % [String(chapter.id), end_id, shown])
 		match String(chapter.id):
+			"circuit":
+				_expect(errs, chapter.cameos.size() == 2, "[③] circuit 증인 %d줄(기대 2)" % chapter.cameos.size())
 			"hearing":
 				_expect(errs, chapter.cameos.size() >= 4, "[③] hearing 증인 %d줄(기대 4 이상)" % chapter.cameos.size())
 			"edict":

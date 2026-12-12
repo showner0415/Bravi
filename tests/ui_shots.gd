@@ -2563,8 +2563,8 @@ func _closing_interlude_kept() -> String:
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
 	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales, day.schedule.news)
-	if card.size() != 2 or not card.has("head") or not card.has("mood"):
-		push_error("ui_shots: closing-interlude-kept의 카드 열쇠가 head · mood뿐이 아니다 %s" % str(card.keys()))
+	if card.size() != 3 or not card.has("head") or not card.has("mood") or not card.has("progress"):
+		push_error("ui_shots: closing-interlude-kept의 카드 열쇠가 head · mood · progress뿐이 아니다 %s" % str(card.keys()))
 	_check_wall("closing-interlude-kept", Ui.SCABBARD_UNTIED_PATH)
 	return "폐점: 5장 뒤 막간의 날(61일차) — 카드 head · mood뿐, 끈 없는 벽 칼집"
 

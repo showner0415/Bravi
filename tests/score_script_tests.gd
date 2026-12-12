@@ -13,9 +13,10 @@ const HAND := DT.Part.SWORD_HAND
 
 const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
+const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 126
+const ROW_COUNT := 130
 const KIND_COUNT := 10
 
 
@@ -141,6 +142,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "dance_dawn.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# 101의 6장 의뢰 둘(결정 2805 · 2807): circuit_adele는 relic_3의 몸통 지정(유효타만, 다른 부위 유효타 -30)과 같은 사건 · 띠, circuit_prudenza는 다리 지정에 스침 -10 · 유효타 -30.
+	rows.append(_row(STORY + "circuit_adele.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(STORY + "circuit_adele.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(STORY + "circuit_prudenza.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(STORY + "circuit_prudenza.tres", "실수",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 90, 90, true))
 	# 087의 새 의뢰 여덟: 조건 칸이 본뜬 의뢰와 같아 같은 대본을 경로만 바꿔 쓴다(결정 2515). 띠도 본뜬 줄과 같다.
 	var first_ok: Array = [_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)]
 	var first_bad: Array = [_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)]

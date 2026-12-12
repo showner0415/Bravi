@@ -176,15 +176,20 @@ func t417_late_act_mark() -> String:
 func t418_act_labels() -> String:
 	var errs: Array[String] = []
 	var real: Array = _real_chapters()
-	_expect(errs, real.size() == 5, "[①] 실제 장이 다섯이 아니다")
+	_expect(errs, real.size() == 6, "[①] 실제 장이 여섯이 아니다")
 
-	# ① 실제 장: 옛 글 그대로(목록이 있든 없든).
+	# ① 실제 장: 1막(act <= 1)의 앞 다섯은 옛 글 그대로(목록이 있든 없든), 2막의 첫 장(circuit)은 "2막 1장".
 	for i in real.size():
+		if (real[i] as StoryChapter).act > 1:
+			continue
 		var want := " · 이야기 %d장" % (i + 1)
 		_expect(errs, StoryText.chapter_tag(i, real) == want and StoryText.chapter_tag(i) == want, "[①] chapter_tag(%d)가 옛 글이 아니다" % i)
+	_expect(errs, StoryText.chapter_tag(5, real) == " · 이야기 2막 1장", "[①] circuit의 chapter_tag %s" % StoryText.chapter_tag(5, real))
 
-	# ② 실제 장으로 지은 글이 손으로 짠 옛 글과 글자까지 같다.
+	# ② 실제 장(1막)으로 지은 글이 손으로 짠 옛 글과 글자까지 같다.
 	for i in real.size():
+		if (real[i] as StoryChapter).act > 1:
+			continue
 		var chapter := real[i] as StoryChapter
 		var n := i + 1
 		var title := chapter.title
@@ -199,7 +204,7 @@ func t418_act_labels() -> String:
 		back_flags.append("tale_later.%s.14" % chapter.key_tale)
 		var back_card := StoryText.closing_card(back_flags, real, 12, 0, {})
 		_expect(errs, str(back_card.get("body", "")) == "%d장의 손님이 14일차에 다시 온다" % n, "[②] 기다림 ②(다시 옴) %d: %s" % [n, str(back_card.get("body", ""))])
-		if i + 1 < real.size():
+		if i + 1 < real.size() and (real[i + 1] as StoryChapter).act <= 1:
 			var next_chapter := real[i + 1] as StoryChapter
 			var prior_flags := PackedStringArray([StoryLine.done_flag(String(chapter.id), 10, "kept", 3), StoryLine.open_flag(String(next_chapter.id), 20, "base")])
 			var prior_card := StoryText.closing_card(prior_flags, real, 19, 0, {"story_ended": {"chapter": String(chapter.id), "end": "kept"}})
@@ -225,7 +230,8 @@ func t419_act_rules() -> String:
 	var real: Array = _real_chapters()
 	_expect(errs, StoryLine.act_problems(real).is_empty(), "[①] 실제 일정 act_problems가 비지 않다 %s" % str(StoryLine.act_problems(real)))
 	for entry in real:
-		_expect(errs, (entry as StoryChapter).act == 1, "[①] 실제 장 %s의 act가 1이 아니다" % (entry as StoryChapter).id)
+		var want_act := 2 if String((entry as StoryChapter).id) == "circuit" else 1
+		_expect(errs, (entry as StoryChapter).act == want_act, "[①] 실제 장 %s의 act가 %d이 아니다" % [(entry as StoryChapter).id, want_act])
 	_expect(errs, StoryLine.act_problems(_fixture([1, 1, 1, 2, 2] as Array[int]).chapters).is_empty(), "[②] 맞는 막 표가 문제로 나온다")
 	var bad := {
 		"첫 장 2": [2, 2, 2, 2, 2] as Array[int],

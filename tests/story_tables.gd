@@ -36,6 +36,8 @@ const CROSSOVER := {
 	"appeal_3": {"who": ["opponent_04.tres"], "decision": 2538},
 	"town_gown_4": {"who": ["opponent_05.tres"], "decision": 2538},
 	"physician_3": {"who": ["opponent_05.tres"], "decision": 2538},
+	# 결정 2805: 6장은 1막 1장의 둘(아델레의 동생 · 아고스티노)이 판관 앞에서 다시 서는 판
+	"circuit_adele": {"who": ["opponent_05.tres"], "decision": 2805},
 	# 결정 2562: 일정 밖 판 셋이 tail_b*에 서서 12 · 13 · 14가 되풀이 상대가 됨
 	"appeal_2": {"who": ["opponent_12.tres"], "decision": 2562},
 	"town_gown_1": {"who": ["opponent_12.tres"], "decision": 2562},
@@ -79,7 +81,7 @@ const CHARACTER_KINDS := {
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
-	"zanobi": "recurring_opponent", "diamante": "planned", "lamberto": "planned", "vincenza": "planned", "prudenza": "planned", "pasqua": "planned",
+	"zanobi": "recurring_opponent", "diamante": "planned", "lamberto": "planned", "vincenza": "planned", "prudenza": "main", "pasqua": "planned",
 	"modesto": "planned", "concetta": "planned", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
@@ -88,11 +90,11 @@ const UNNAMED: Array[String] = []
 ## 1막 끝(5장 끝 표시)으로 서는 장 밖 이야기(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
 const ACT_END_TALES := [
 	{"person": "adele", "chapter": "edict", "from_day": 60, "decision": 2654,
-		"tales": {"kept": "notary_adele_kept", "failed": "notary_adele_failed", "declined": "notary_adele_declined"}},
+		"tales": {"kept": "notary_adele_kept", "failed": "notary_adele_failed", "declined": "notary_adele_declined"}, "extra_excluded": ["story.act.2"]},
 	{"person": "serafina", "chapter": "edict", "from_day": 60, "decision": 2655,
-		"tales": {"kept": "redirect_serafina_kept", "failed": "redirect_serafina_failed", "declined": "redirect_serafina_declined"}},
+		"tales": {"kept": "redirect_serafina_kept", "failed": "redirect_serafina_failed", "declined": "redirect_serafina_declined"}, "extra_excluded": ["story.act.2"]},
 	{"person": "matteo", "chapter": "edict", "from_day": 60, "decision": 2661,
-		"tales": {"kept": "matteo_signature_kept", "failed": "matteo_signature_failed", "declined": "matteo_signature_declined"},
+		"tales": {"kept": "matteo_signature_kept", "failed": "matteo_signature_failed", "declined": "matteo_signature_declined"}, "extra_excluded": ["story.act.2"],
 		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
 	{"person": "anselmo", "chapter": "edict", "from_day": 60, "decision": 2698,
 		"tales": {"kept": "anselmo_bastiano_kept", "failed": "anselmo_bastiano_failed", "declined": "anselmo_bastiano_declined"}, "extra_excluded": ["story.act.2"],
@@ -132,6 +134,7 @@ const NEW_FACES := {
 	"opponent_12": {"first_tale": "town_gown_1", "gate": "knot.town_gown", "decision": 2365},
 	"opponent_13": {"first_tale": "masterpiece_1", "gate": "knot.masterpiece", "decision": 2439},
 	"opponent_14": {"first_tale": "relic_1", "gate": "knot.relic", "decision": 2514},
+	"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_met", "decision": 2807},
 }
 
 ## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐.
