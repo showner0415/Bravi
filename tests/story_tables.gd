@@ -54,7 +54,7 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["carnival_3.tres", "clara_mask.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266],
 	[["lace_2.tres", "rival_milliner.tres"], 2284],
 	[["masterpiece_3.tres", "usurer_exam.tres"], 2439], [["pair_hatter.tres", "wedding_3.tres"], 2439], [["first_blood_usurer.tres", "wedding_2.tres"], 2439],
-	[["dance_beat.tres", "physician_3.tres"], 2514], [["count_toll.tres", "customs_dice.tres"], 2514],
+	[["count_toll.tres", "customs_dice.tres"], 2514],
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
 	[["dance_hall.tres", "spar.tres"], 2571]]
 

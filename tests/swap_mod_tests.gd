@@ -18,10 +18,14 @@ const BOTTOM_LIMIT := 156.0
 ## 줄기 이름 → {"main": "part" | "first", "part": 부위(part일 때), "mods": [["close"] | ["forbid", kind] | ["timed", kind], ...]}
 const R09F_FILES := {
 	"veteran_1": {"main": "first", "mods": [["close"], ["forbid", 3]]},
+	"dance_beat": {"main": "first", "mods": [["forbid", 3]]},
+	"dyers_1": {"main": "part", "part": 3, "mods": [["close"]]},
 }
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue · success_line · partial_line 가운데 하나에 그대로 든다)
 const PRESERVED := {
 	"veteran_1": ["피 한 방울이면 시비를 거두는"],
+	"dance_beat": ["막기만 하면 꾸짖듯 찌르니 막기를 뗐다 다시 올리세요."],
+	"dyers_1": ["그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어들어요."],
 }
 
 var _tree: SceneTree
