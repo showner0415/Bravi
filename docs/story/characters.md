@@ -164,13 +164,13 @@
 - 속의 필요: 춤이 칼과 같은 무게의 기예로 인정받는 것. 사범과 박자로 겨루고 그가 "제자들 박자를 다시 보겠대요"에 가장 기뻐한다. 〔판〕
 - 장점이 곧 약점: 정확함. 군더더기 없는 박자를 요구하는 눈이 제자를 키우고, 같은 빠른 셈이 빚진 사범의 마루를 무도회장으로 빌리게 한다("마루가 놀면 빚도 안 줄어요"). `data/commissions/variants/dance_hall.tres`에서 같은 셈이 '마루가 놀면 빚도 안 줄잖아요'로 사범의 빚을 돕는다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 꼬리의 `data/commissions/variants/legs_only.tres`(브루노) · `data/commissions/variants/dance_shove.tres`(굴리엘모), 이야기 `data/commissions/variants/dance_beat.tres`(아고스티노) · `data/commissions/variants/dance_booth.tres`(코르넬리아), 도장 연계 둘째 판 `data/commissions/chains/dojo_2.tres`(`chain.dojo.1` 뒤 → `chain.dojo.2`). 연계 판을 거절하면 연계가 닫혀 `knot.dojo`가 서지 않고, 나머지 판의 거절은 남는 플래그가 없다. 〔판〕
+  - S0 1막: 꼬리의 `data/commissions/variants/legs_only.tres`(브루노) · `data/commissions/variants/dance_shove.tres`(굴리엘모), 이야기 `data/commissions/variants/dance_beat.tres`(아고스티노) · `data/commissions/variants/dance_booth.tres`(코르넬리아), 도장 연계 둘째 판 `data/commissions/chains/dojo_2.tres`(`chain.dojo.1` 뒤 → `chain.dojo.2`). 연계 판을 거절하면 연계가 닫혀 `knot.dojo`가 서지 않고, 나머지 판의 거절은 남는 플래그가 없다. 되풀이 판 `data/commissions/variants/dance_dawn.tres`(자노비 — 100, 일정 밖 · 연습 화면에서만, 문 자리는 2막 계획). 〔판〕
   - S1 막간: 갈림은 `knot.dojo`(한 갈래 — 32일차부터). 있으면 `data/commissions/variants/dance_shove_s1_done.tres`(다시 문을 연 도장에 마루 대신 제자의 발 수업을 청하고, 사범 아고스티노의 칼 든 팔에 한 줄 — 상대 05), 없으면(도장 연계를 돌려보내 닫힌 손) S0 `data/commissions/variants/dance_shove.tres`가 그대로 돈다 — S0의 사연이 굴리엘모의 빵 수레 이야기라 사범 이야기를 이미 피한다. 79일차 뒤 한 번뿐인 판 `data/commissions/variants/dance_hall.tres`(90일차 — 놀라움). 〔판〕
   - S2 2막: (방향) 칙령의 2막에 대련을 춤의 박자로 보여 주는 광장 판을 짠다 — 끝을 보지 않는 칼을 구경꾼에게 가르치는 사람. 〔노트만 → 103〕
   - S3 3막: (방향) 칙령의 날 제자들과 원을 그려 판의 자리를 지킨다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 무도회에서 칼 없는 결투를 춤으로 올리고, 아고스티노가 박을 친다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 도장이 다시 열린 뒤, 사범의 도장 마루를 빌리겠다고 다투던 그녀가 제 무도회장 마루를 사범의 공개 시합 자리로 내주고 제자들의 북으로 박을 맞춘다 — `data/commissions/variants/dance_hall.tres`(90일차, `knot.dojo`가 있는 손에서만, 해냄 · 못 해냄 모두 마루는 계속 내준다). 복선은 `data/commissions/chains/dojo_2.tres` '마루가 놀면 빚도 안 줄어요'(그녀는 마루를 소유가 아니라 쓰임으로 본다 — 이번엔 제 마루로 그 말을 되받는다). 〔판〕
-- 나오는 판: `data/commissions/variants/legs_only.tres` · `data/commissions/variants/dance_shove.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/variants/dance_booth.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/legs_only_s1_kept.tres` · `data/commissions/variants/legs_only_s1_failed.tres`
+- 나오는 판: `data/commissions/variants/legs_only.tres` · `data/commissions/variants/dance_shove.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/variants/dance_booth.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/legs_only_s1_kept.tres` · `data/commissions/variants/legs_only_s1_failed.tres` · `data/commissions/variants/dance_dawn.tres`
 
 ## vittorio
 - 이름: 비토리오 — 「대금업자 비토리오」 · 되풀이 의뢰인(궂은일)
@@ -587,7 +587,7 @@
   - S4 엔딩 뒤: (방향) 옛 결투장 터에서 람베르토의 자리를 이어, 끝을 보지 않는 판의 입회인이 된다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 11장 다시 청함의 둘째 판 앞에서, 끝까지를 고집하던 그가 제 도전장의 "끝까지"에 줄을 긋고 처음 "첫 피까지"를 묻는다. 복선은 6장 곁 누이의 의뢰 "판관 앞에 서기 전에 다리에 줄 하나"(101이 세움) — 그 줄을 받고도 이름이 꺾이지 않았던 날. 〔노트만 → 121〕
 - 칼과 사연: 끝 보기(제비꽃빛). 같은 예비 1.6초에서 칼끝을 뒤로 크게 끌고 어깨를 다 연 단발(다 연 어깨 — 막기를 뗐다 다시 올려야 받아낸다)과, 들어오면 끝까지 몰아쳐 늘 가운데 찌르기로 끝나는 이어 찌르기가 갈린다. 4단부터 다 연 어깨의 가운데가 높이를 고른다. 버릇 "두 번 물러서 헛치게 하면 곧장 다시 든다"는 아버지가 진 판에서 내준 한 걸음을 다시는 내주지 않으려는 손이다. 1단은 6장 곁(101 — 82일차 가정)부터, 2단부터 96 · 110 · 124 · 138일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_15.tres`(연습 화면 — 1단부터) · 판의 글은 101부터
+- 나오는 판: 상대 파일 `data/opponents/opponent_15.tres`(연습 화면 — 1단부터) · `data/commissions/variants/dance_dawn.tres`(일정 밖 · 연습 화면) · 판의 글은 101부터
 
 ## diamante
 - 이름: 디아만테 — 상대 「디아만테」(opponent_16 — 104가 세움) · 법정 대리 투사(다툼의 한쪽이 판마다 사는 칼, 법정의 사람이 아니다) · 말씨는 사무적인 "-습니다", 무엇이든 수로 말한다("세 합에 한 걸음입니다")

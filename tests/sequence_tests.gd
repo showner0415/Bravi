@@ -190,7 +190,7 @@ func t514_sequence_data() -> String:
 		firsts[p] = true
 	_expect(errs, firsts.size() == trial_firsts.size(), "[②] 시험의 첫 단계 부위가 겹친다: %s" % str(trial_firsts))
 	# ④ 시험 의뢰가 의뢰 트리에 새지 않는다
-	_expect(errs, all_real.size() == 142, "[④] 의뢰 트리의 수 %d, 기대 142" % all_real.size())
+	_expect(errs, all_real.size() == 143, "[④] 의뢰 트리의 수 %d, 기대 143" % all_real.size())
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

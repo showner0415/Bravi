@@ -321,7 +321,7 @@ chain = Array[Resource]([SubResource("s01"), SubResource("s21"), SubResource("s1
 
 [sub_resource type="Resource" id="hab_step"]
 script = ExtResource("1_attack")
-heights = Array[int]([1])
+heights = Array[int]([0])
 attack_name = "다시 들기"
 direction = 1
 tell_time = 0.7
@@ -337,7 +337,7 @@ pose_color = Color(1, 0.9, 0.25, 1)
 [sub_resource type="Resource" id="hab_again"]
 script = ExtResource("1_attack")
 tell_hint = "다시 든다"
-heights = Array[int]([1])
+heights = Array[int]([0])
 attack_name = "다시 들기"
 direction = 1
 tell_time = 1.0
@@ -356,7 +356,7 @@ script = ExtResource("2_habit")
 trigger = 1
 count = 2
 response = SubResource("hab_again")
-description = "물러서 두 번 헛치게 하면 물러서지 않고 곧장 다시 들어 가운데를 두 번 찌른다 — 가운데 허리를 두 번 막아라"
+description = "물러서 두 번 헛치게 하면 물러서지 않고 곧장 다시 들어 가운데 위를 두 번 찌른다 — 가운데 상단을 두 번 막아라"
 
 [sub_resource type="Resource" id="z1_root"]
 script = ExtResource("1_attack")
