@@ -20,6 +20,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T419", "name": "막의 규칙: act_problems", "fn": t419_act_rules},
 		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 꼬리 60바퀴 · day_for가 옛 식과 같은 객체 · 서로 다른 날 파일 수 그대로", "fn": t420_day_list},
 		{"id": "T421", "name": "걷기의 새 줄(2187)과 표시 모으기(2188): bandact_lines · ratio_lines(long) · story_mark_flags", "fn": t421_walk_lines},
+		{"id": "T452", "name": "2막 걷기의 길(098 2775): act2_schedule · 새는지 재기의 매듭 · act2_gates_table · actslot_lines", "fn": t452_act2_walk},
 		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum", "fn": t430_walk_foe_lines},
 	]
 
@@ -382,8 +383,91 @@ func t421_walk_lines() -> String:
 	var all_marks := Fixture.story_mark_flags(commissions, [tale], [item])
 	_expect(errs, all_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.ch1.kept", "story.end.x.failed"]), "[③] 이야기 · 소식의 표시가 모이지 않았다: %s" % str(all_marks))
 
-	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋뿐.
+	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋 + 098 2758의 막간 손님 판 `story.act.2`.
 	var real := load(SCHEDULE_PATH) as DaySchedule
 	var real_marks := Fixture.story_mark_flags(CommissionLibrary.load_tree("res://data/commissions/"), real.tales, real.news)
-	_expect(errs, real_marks == PackedStringArray(["story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 5장 끝 표시 셋이 아니다: %s" % str(real_marks))
+	_expect(errs, real_marks == PackedStringArray(["story.act.2", "story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 5장 끝 표시 셋이 아니다: %s" % str(real_marks))
+	return _ok(errs)
+
+
+# ================================================================ T452
+
+func _act2_row(day: int, states: String, returned: Array) -> Dictionary:
+	return {"day": day, "frame": {"states": states, "returned": returned}}
+
+
+func t452_act2_walk() -> String:
+	var errs: Array[String] = []
+	var real := load(SCHEDULE_PATH) as DaySchedule
+	var real_chapters := real.chapters.size()
+	var real_tales := real.tales.size()
+	var no_errs: Array[String] = []
+
+	# ① 실제 다섯 장(같은 객체) 뒤에 시험용 여섯, 문 칸은 ACT2_GATES.
+	var built := Walk.act2_schedule(real, false, "", no_errs)
+	_expect(errs, no_errs.is_empty(), "[①] 빈 명세에 오류가 났다: %s" % str(no_errs))
+	_expect(errs, built.chapters.size() == real_chapters + 6, "[①] 장이 %d이 아니다(%d)" % [real_chapters + 6, built.chapters.size()])
+	for i in real_chapters:
+		_expect(errs, built.chapters[i] == real.chapters[i], "[①] 실제 장 %d이 같은 객체가 아니다" % i)
+	for i in 6:
+		var chapter: StoryChapter = built.chapters[real_chapters + i]
+		var gate: Array = Walk.ACT2_GATES[String(chapter.id)]
+		_expect(errs, chapter.act == 2, "[①] %s의 막이 2가 아니다" % chapter.id)
+		_expect(errs, [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days, chapter.latest_day] == gate, "[①] %s의 문 칸이 ACT2_GATES와 다르다" % chapter.id)
+		_expect(errs, chapter.requires_knots.is_empty() and chapter.min_knots == 0, "[①] %s에 매듭이 있다(새는지 재기가 아니다)" % chapter.id)
+	_expect(errs, StoryLine.act_problems(built.chapters).is_empty(), "[①] act_problems: %s" % str(StoryLine.act_problems(built.chapters)))
+	_expect(errs, real.chapters.size() == real_chapters and real.tales.size() == real_tales, "[①] 받은 일정의 장 · 이야기 수가 바뀌었다")
+
+	# ② leak 사본: 8~11장만 판 없는 연계 id를 요구한다.
+	var leak := Walk.act2_schedule(real, true, "", no_errs)
+	for i in 6:
+		var chapter: StoryChapter = leak.chapters[real_chapters + i]
+		var want: Array = Walk.ACT2_LEAK_KNOTS.get(String(chapter.id), [])
+		var got: Array = []
+		for need in chapter.requires_knots:
+			got.append(String(need))
+		_expect(errs, got == want and chapter.min_knots == want.size(), "[②] %s의 매듭이 표와 다르다: %s" % [chapter.id, str(got)])
+	for entry in leak.tales:
+		var tale := entry as TaleData
+		if tale != null:
+			_expect(errs, not ["t2a", "t2b", "t2c", "t2d"].has(String(tale.chain)), "[②] 이야기 %s가 시험용 연계 id를 가졌다" % tale.id)
+
+	# ③ 실제 일정의 연계 id만으로는 9장의 매듭이 차지 않고, t2a · t2b를 더하면 찬다.
+	var chain_ids := PackedStringArray()
+	for entry in real.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chain != &"" and not chain_ids.has(String(tale.chain)):
+			chain_ids.append(String(tale.chain))
+	var ninth: StoryChapter = leak.chapters[real_chapters + 3]
+	var before: Vector2i = StoryLine._knots_toward(ninth, chain_ids)
+	_expect(errs, before.x == 0, "[③] 실제 연계 id가 9장의 매듭으로 샌다: %d" % before.x)
+	chain_ids.append("t2a")
+	chain_ids.append("t2b")
+	var after: Vector2i = StoryLine._knots_toward(ninth, chain_ids)
+	_expect(errs, after.x == after.y and after.y == 2, "[③] t2a · t2b를 더해도 9장의 매듭이 차지 않는다: %s" % str(after))
+
+	# ④ 덮어쓰기: 6장만 바뀌고, 틀린 낱말은 errs.
+	var bad_errs: Array[String] = []
+	var table := Walk.act2_gates_table("ch6=20/8/80/18/115", bad_errs)
+	_expect(errs, bad_errs.is_empty() and int((table["ch6"] as Dictionary)["min_done"]) == 8, "[④] ch6 덮어쓰기가 안 들었다")
+	var plain := Walk.act2_gates_table("", bad_errs)
+	for id in plain:
+		if id != "ch6":
+			_expect(errs, table[id] == plain[id], "[④] %s가 같이 바뀌었다" % id)
+	var wrong_a: Array[String] = []
+	Walk.act2_gates_table("ch5=1/2/3/4/5", wrong_a)
+	_expect(errs, wrong_a.size() == 1, "[④] ch5가 오류가 아니다")
+	var wrong_b: Array[String] = []
+	Walk.act2_gates_table("ch6=1/2/3", wrong_b)
+	_expect(errs, wrong_b.size() == 1, "[④] 칸이 모자란 ch6이 오류가 아니다")
+
+	# ⑤ walkactslot: D = 90, 95 · 100일차에 다시 온 이야기.
+	var slot_chapters: Array = [_chapter_of("a", 1), _chapter_of("b", 2)]
+	var slot_rows: Array[Dictionary] = []
+	for day in range(80, 121):
+		var returned: Array = ["x"] if day == 95 or day == 100 else []
+		slot_rows.append(_act2_row(day, "dn" if day < 90 else "do", returned))
+	_expect(errs, Walk.actslot_lines("x", slot_rows, slot_chapters) == PackedStringArray(["walkactslot,x,90,10,24,2"]), "[⑤] 줄이 기대와 다르다: %s" % str(Walk.actslot_lines("x", slot_rows, slot_chapters)))
+	var shut_rows: Array[Dictionary] = [_act2_row(80, "dn", [])]
+	_expect(errs, Walk.actslot_lines("x", shut_rows, slot_chapters) == PackedStringArray(["walkactslot,x,0,-,-,-"]), "[⑤] 안 열린 장의 줄이 기대와 다르다")
 	return _ok(errs)

@@ -15,6 +15,10 @@ const KEY_WAIT := 2
 const SIDE_WAIT := 2
 const RETRY_LIMIT := 2
 const RETRY_WAIT := 3
+## 098 2775: 2막 시험용 장 여섯. 곁 표는 2756의 "+N"(장마다 곁 이야기의 chapter_wait_days), 11장만 다시 청함 2 · 사흘.
+const ACT2_CHAPTER_IDS: Array[StringName] = [&"ch6", &"ch7", &"ch8", &"ch9", &"ch10", &"ch11"]
+const ACT2_SIDE_WAITS := {"ch6": [2], "ch7": [2, 5], "ch8": [2], "ch9": [3], "ch10": [2], "ch11": []}
+const ACT2_RETRY := {"limit": 2, "wait": 3}
 
 
 class FixedScore extends CommissionCondition:
@@ -104,6 +108,70 @@ static func schedule(base: DaySchedule, thresholds: Dictionary) -> DaySchedule:
 	var chapter_list := chapters(thresholds)
 	built.chapters.append_array(chapter_list)
 	built.tales.append_array(tales(chapter_list))
+	return built
+
+
+## 098 2775: 2막 시험용 장 여섯(새 자원, act = 2). gates는 chapters()의 표 꼴, knots는 {장 id: 연계 id 목록} — 있는 장만 requires_knots와 min_knots를 가진다.
+static func act2_chapters(gates: Dictionary, knots: Dictionary) -> Array[StoryChapter]:
+	var out: Array[StoryChapter] = []
+	for i in ACT2_CHAPTER_IDS.size():
+		var id := ACT2_CHAPTER_IDS[i]
+		var row: Dictionary = gates.get(String(id), {})
+		var chapter := StoryChapter.new()
+		chapter.id = id
+		chapter.act = 2
+		chapter.title = "시험 %d장" % (i + 6)
+		chapter.key_tale = StringName("key%d" % (i + 6))
+		var waits: Array = ACT2_SIDE_WAITS.get(String(id), [])
+		for k in waits.size():
+			chapter.side_tales.append(StringName("side%d_%d" % [i + 6, k + 1]))
+		chapter.min_reputation = int(row.get("min_reputation", 0))
+		chapter.min_done = int(row.get("min_done", 0))
+		chapter.min_day = int(row.get("min_day", 0))
+		chapter.gap_days = int(row.get("gap_days", 0))
+		chapter.latest_day = int(row.get("latest_day", 0))
+		var needs: Array[StringName] = []
+		for need in knots.get(String(id), []):
+			needs.append(StringName(String(need)))
+		chapter.requires_knots = needs
+		chapter.min_knots = needs.size()
+		if i == ACT2_CHAPTER_IDS.size() - 1:
+			chapter.retry_limit = int(ACT2_RETRY["limit"])
+			chapter.retry_wait_days = int(ACT2_RETRY["wait"])
+			chapter.retry_paragraphs = PackedStringArray(["한 번 졌다", "두 번 졌다"])
+		out.append(chapter)
+	return out
+
+
+## 098 2775: 2막 장의 이야기 — 장마다 열쇠 하나(이름만 있는 상대), 곁은 표의 칸마다 하나.
+static func act2_tales(chapter_list: Array[StoryChapter]) -> Array[TaleData]:
+	var out: Array[TaleData] = []
+	for i in chapter_list.size():
+		var chapter := chapter_list[i]
+		var key := _tale(chapter.key_tale, chapter.id, "의뢰인 %d" % (i + 6), OpponentData.new())
+		key.decline_returns = KEY_RETURNS
+		key.decline_wait_days = KEY_WAIT
+		out.append(key)
+		var waits: Array = ACT2_SIDE_WAITS.get(String(chapter.id), [])
+		for k in chapter.side_tales.size():
+			var side := _tale(chapter.side_tales[k], chapter.id, "곁 손님 %d" % (i + 6), null)
+			side.chapter_wait_days = int(waits[k])
+			side.decline_returns = 0
+			out.append(side)
+	return out
+
+
+## 098 2775: 받은 일정(실제 일정) 뒤에 2막 시험용 장 여섯을 붙인 새 일정. days · news는 같은 객체, 장 · 이야기는 새 목록(받은 것은 고치지 않는다).
+static func with_act2(base: DaySchedule, gates: Dictionary, knots: Dictionary) -> DaySchedule:
+	var built := DaySchedule.new()
+	built.days = base.days
+	built.loop_from = base.loop_from
+	built.news = base.news
+	built.tales.append_array(base.tales)
+	built.chapters.append_array(base.chapters)
+	var added := act2_chapters(gates, knots)
+	built.chapters.append_array(added)
+	built.tales.append_array(act2_tales(added))
 	return built
 
 

@@ -773,6 +773,87 @@ const GATE_SETS := {
 }
 
 
+## 098 2776 출발값: 장 id → [min_reputation, min_done, min_day, gap_days, latest_day](gates_schedule과 같은 칸 차례). 값은 작업 4가 고른다.
+const ACT2_GATES := {
+	"ch6": [20, 10, 80, 18, 115],
+	"ch7": [20, 10, 108, 22, 142],
+	"ch8": [20, 10, 136, 22, 172],
+	"ch9": [20, 10, 164, 22, 202],
+	"ch10": [20, 10, 192, 22, 232],
+	"ch11": [20, 10, 220, 22, 262],
+}
+## 098 2775: act2leak에서 8~11장의 requires_knots에 넣는 판 없는 시험용 연계 id(수 = min_knots).
+const ACT2_LEAK_KNOTS := {"ch8": ["t2a"], "ch9": ["t2a", "t2b"], "ch10": ["t2a", "t2b", "t2c"], "ch11": ["t2a", "t2b", "t2c", "t2d"]}
+## 80~115일차 창(walkactslot의 pre · free · busy를 센다).
+const ACT2_MARK_WINDOW := [80, 115]
+
+
+## 098 2775: ACT2_GATES의 사본(Fixture.chapters 표 꼴)에 `chN=a/b/c/d/e`(N 6~11, 쉼표로 가름)를 덮어쓴다. 틀린 낱말은 errs.
+static func act2_gates_table(spec: String, errs: Array[String]) -> Dictionary:
+	var table := {}
+	for id in ACT2_GATES:
+		table[id] = (ACT2_GATES[id] as Array).duplicate()
+	for word in spec.split(",", false):
+		var token := word.strip_edges()
+		var halves := token.split("=")
+		var name := halves[0]
+		var parts := halves[1].split("/") if halves.size() == 2 else PackedStringArray()
+		var ok := name.begins_with("ch") and name.substr(2).is_valid_int() and parts.size() == 5 and table.has(name)
+		for part in parts:
+			if not part.is_valid_int():
+				ok = false
+		if not ok:
+			errs.append("틀린 2막 문 덮어쓰기 %s (chN=a/b/c/d/e, N 6~11)" % token)
+			continue
+		for i in 5:
+			(table[name] as Array)[i] = int(parts[i])
+	var out := {}
+	for id in table:
+		var gate: Array = table[id]
+		out[id] = {"min_reputation": int(gate[0]), "min_done": int(gate[1]), "min_day": int(gate[2]), "gap_days": int(gate[3]), "latest_day": int(gate[4])}
+	return out
+
+
+## 098 2775: 실제 일정 + 시험용 2막 장 여섯. leak이면 8~11장이 판 없는 연계 id를 요구한다. 받은 일정은 고치지 않는다.
+static func act2_schedule(base: DaySchedule, leak: bool, spec: String, errs: Array[String]) -> DaySchedule:
+	var table := act2_gates_table(spec, errs)
+	return Fixture.with_act2(base, table, ACT2_LEAK_KNOTS if leak else {})
+
+
+## walkactslot,<손>,<2막 첫 장 첫날 D>,<pre>,<free>,<busy>: pre = 창 80~D-1의 날 수, free · busy = D~115에서 다시 온 이야기가 빈 · 선 날 수. 그 장이 안 열렸으면 D = 0과 칸 셋은 -.
+static func actslot_lines(hand: String, rows: Array[Dictionary], chapters: Array) -> PackedStringArray:
+	var first_day := 0
+	for i in chapters.size():
+		var chapter := chapters[i] as StoryChapter
+		if chapter == null or chapter.act != 2:
+			continue
+		for row in rows:
+			if not row.has("frame"):
+				continue
+			var states: String = (row["frame"] as Dictionary)["states"]
+			if states[i] != "n":
+				first_day = int(row["day"])
+				break
+		break
+	if first_day == 0:
+		return PackedStringArray(["walkactslot,%s,0,-,-,-" % hand])
+	var pre := maxi(0, mini(first_day - 1, int(ACT2_MARK_WINDOW[1])) - int(ACT2_MARK_WINDOW[0]) + 1)
+	var free := 0
+	var busy := 0
+	for row in rows:
+		if not row.has("frame"):
+			continue
+		var day_n := int(row["day"])
+		if day_n < first_day or day_n > int(ACT2_MARK_WINDOW[1]):
+			continue
+		var returned: Array = (row["frame"] as Dictionary)["returned"]
+		if returned.is_empty():
+			free += 1
+		else:
+			busy += 1
+	return PackedStringArray(["walkactslot,%s,%d,%d,%d,%d" % [hand, first_day, pre, free, busy]])
+
+
 ## 명세: 쉼표로 가른 낱말. `=` 없는 낱말은 프리셋(먼저), `chN=a/b/c/d/e`는 N장(1~5) 덮어쓰기(뒤). 장은 duplicate 사본, days · tales는 같은 객체.
 static func gates_schedule(base: DaySchedule, spec: String, errs: Array[String]) -> DaySchedule:
 	var table: Array = []
