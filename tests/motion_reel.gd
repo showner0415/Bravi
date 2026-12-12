@@ -1,7 +1,7 @@
 extends Node
 const QuietExit := preload("res://tests/quiet_exit.gd")
 ## G08 7409: 움직임의 녹화 도구. 모드 셋 — phase(숨 위상 고정 장 넷), reel(--write-movie로 녹화), probe(창의 프레임 시간, 켬 · 멈춤 각 구간).
-## 실행: tests/run_motion_reel.ps1. 인자(-- 뒤): --mode=phase|reel|probe --scene=counter|counter-pair --out=<폴더> --seconds=<n> --fps=<n>.
+## 실행: tests/run_motion_reel.ps1. 인자(-- 뒤): --mode=phase|reel|probe --scene=counter|counter-pair --out=<폴더> --seconds=<n> --fps=<n> --first=on|off (probe의 처음 구간).
 ## 설정은 칸에 직접 넣고 저장하지 않으며(7397), 끝에 force_unlocked를 되돌린다.
 
 const Session := preload("res://scripts/game_session.gd")
@@ -34,6 +34,11 @@ var _seg_sum := 0.0
 var _seg_max := 0.0
 var _seg_proc := 0.0
 var _done := false
+var _first_on := true
+var _segs_done := 0
+var _probe_started := false
+var _was_blinking := false
+var _blinks := 0
 
 
 func _ready() -> void:
@@ -48,6 +53,8 @@ func _ready() -> void:
 			_seconds = float(arg.trim_prefix("--seconds="))
 		elif arg.begins_with("--fps="):
 			_fps = int(arg.trim_prefix("--fps="))
+		elif arg.begins_with("--first="):
+			_first_on = arg.trim_prefix("--first=") != "off"
 	if _seconds < 0.0:
 		_seconds = 10.0 if _mode == "probe" else 8.0
 	if not SCENES.has(_scene) or not ["phase", "reel", "probe"].has(_mode):
@@ -100,36 +107,58 @@ func _step_phase(delta: float) -> void:
 	_hold += 1
 	if _hold < 2:
 		return
-	var t := _k * _data.breath_period / float(PHASE_STEPS)
-	var file := "phase-%s-%d.png" % [_scene, _k]
+	var blink_shot := _k >= PHASE_STEPS
+	var t := (0.25 if blink_shot else float(_k) / float(PHASE_STEPS)) * _data.breath_period
+	var tag := "blink" if blink_shot else str(_k)
+	var file := "phase-%s-%s.png" % [_scene, tag]
 	if _out != "" and DisplayServer.get_name() != "headless":
 		get_viewport().get_texture().get_image().save_png(_out.path_join(file))
-	print("phase,%s,%d,%s,%s" % [_scene, _k, str(snappedf(t, 0.001)), file])
+	print("phase,%s,%s,%s,%s" % [_scene, tag, str(snappedf(t, 0.001)), file])
 	_k += 1
 	_hold = 0
-	if _k >= PHASE_STEPS:
+	if blink_shot:
 		_finish(0)
-	else:
+	elif _k < PHASE_STEPS:
 		_freeze(_k)
+	else:
+		var motion := _counter.get_node_or_null(^"Client/Motion") as ClientMotion
+		if motion != null and motion.has_blink():
+			_freeze(1, true)
+		else:
+			print("phase,%s,blink,none" % _scene)
+			_finish(0)
 
 
-func _freeze(k: int) -> void:
+func _freeze(k: int, eyes_closed := false) -> void:
 	var t := k * _data.breath_period / float(PHASE_STEPS)
 	for who: String in ["Client", "Partner"]:
 		var motion := _counter.get_node_or_null(NodePath("%s/Motion" % who)) as ClientMotion
 		if motion != null:
-			motion.freeze_at(t)
+			motion.freeze_at(t, eyes_closed and who == "Client")
+	var light := _counter.get_node_or_null(^"RoomLight") as RoomMotion
+	if light != null:
+		light.freeze_at(t)
 
 
 func _step_reel(delta: float) -> void:
 	_frames += 1
 	_elapsed += delta
+	var motion := _counter.get_node_or_null(^"Client/Motion") as ClientMotion
+	var now := motion != null and motion.is_blinking()
+	if now and not _was_blinking:
+		_blinks += 1
+	_was_blinking = now
 	if _elapsed >= _seconds - 0.0001:
-		print("reel,%s,%d" % [_scene, _frames])
+		print("reel,%s,%d,%d" % [_scene, _frames, _blinks])
 		_finish(0)
 
 
 func _step_probe(delta: float) -> void:
+	if not _probe_started:
+		_probe_started = true
+		_seg_on = _first_on
+		if not _first_on:
+			_set_motion(false)
 	_elapsed += delta
 	_seg_frames += 1
 	_seg_sum += delta * 1000.0
@@ -138,18 +167,24 @@ func _step_probe(delta: float) -> void:
 	if _elapsed < _seconds:
 		return
 	_print_probe()
-	if not _seg_on:
+	_segs_done += 1
+	if _segs_done >= 2:
 		_finish(0)
 		return
-	_seg_on = false
+	_seg_on = not _seg_on
 	_elapsed = 0.0
 	_seg_frames = 0
 	_seg_sum = 0.0
 	_seg_max = 0.0
 	_seg_proc = 0.0
+	_set_motion(_seg_on)
+
+
+## off로 시작할 때도 카운터는 켠 채 만들어졌다 — 꺼진 채 열면 노드가 안 붙는다(7406).
+func _set_motion(on: bool) -> void:
 	var settings := get_tree().root.get_node_or_null(^"Settings")
 	if settings != null:
-		settings.set("motion_on", false)
+		settings.set("motion_on", on)
 
 
 func _print_probe() -> void:

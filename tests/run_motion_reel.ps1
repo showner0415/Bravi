@@ -4,9 +4,13 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_motion_reel.ps1 -Mode reel  -Scene all -Out "$env:TEMP\bravi-G08\reel"
 #   powershell -ExecutionPolicy Bypass -File tests/run_motion_reel.ps1 -Mode probe -Scene counter -Out "$env:TEMP\bravi-G08\probe"
 #
-# phase: four fixed breath phases per scene -> <Out>\phase-<scene>-<k>.png (k = 0..3), lines "phase,<scene>,<k>,<t>,<file>".
-# reel : --write-movie of <Seconds> (default 8) at <Fps>: <Out>\reel-<scene>.<Ext> (png: <Out>\reel-<scene>\frame*.png plus reel-<scene>.html), line "reel,<scene>,<frames>".
+# phase: four fixed breath phases per scene -> <Out>\phase-<scene>-<k>.png (k = 0..3), lines "phase,<scene>,<k>,<t>,<file>",
+#        then one eyes-closed shot phase-<scene>-blink.png (line "phase,<scene>,blink,<t>,<file>") or, with no blink art, the line "phase,<scene>,blink,none".
+#        Verdict: counter 5 pngs, counter-pair 4 pngs, 5 lines each.
+# reel : --write-movie of <Seconds> (default 8) at <Fps>: <Out>\reel-<scene>.<Ext> (png: <Out>\reel-<scene>\frame*.png plus reel-<scene>.html), line "reel,<scene>,<frames>,<blinks>".
+#        Verdict: frame count as before, plus counter blinks >= 2 and counter-pair blinks = 0.
 # probe: window frame times, <Seconds> (default 10) with motion on, then as long with it off: two "probe," lines per scene (recorded only, no verdict).
+#        -First on|off picks which segment comes first (default on); off builds the counter with motion on, then switches it off for the first segment.
 # Judges: exit code 0, no ERROR lines (a "resources still in use at exit" ERROR line is left to fail on purpose), the lines and files above.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
@@ -17,7 +21,8 @@ param(
 	[string]$Out,
 	[string]$Ext = 'avi',
 	[double]$Seconds = 0,
-	[int]$Fps = 30
+	[int]$Fps = 30,
+	[ValidateSet('on', 'off')][string]$First = 'on'
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -67,7 +72,7 @@ foreach ($name in $scenes) {
 	}
 	$phaseOut = if ($Mode -eq 'phase') { "`"--out=$Out`"" } else { '' }
 	$quit = if ($Mode -eq 'reel') { $quitFrames } else { 200000 }
-	$run = cmd /c "`"$Godot`" --path `"$project`" $movieArg res://tests/motion_reel.tscn --quit-after $quit -- --mode=$Mode --scene=$name $phaseOut --seconds=$Seconds --fps=$Fps 2>&1"
+	$run = cmd /c "`"$Godot`" --path `"$project`" $movieArg res://tests/motion_reel.tscn --quit-after $quit -- --mode=$Mode --scene=$name $phaseOut --seconds=$Seconds --fps=$Fps --first=$First 2>&1"
 	$runExit = $LASTEXITCODE
 	$run | ForEach-Object { Write-Output $_ }
 	$errors = @($run | Where-Object { $_ -match $errorPattern })
@@ -76,9 +81,10 @@ foreach ($name in $scenes) {
 
 	if ($Mode -eq 'phase') {
 		$lines = @($run | Where-Object { $_ -match "^phase,$name," })
-		$pngs = @(0..3 | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-$name-$_.png") })
-		if ($lines.Count -ne 4) { $reasons += "$name phase lines $($lines.Count)" }
-		if ($pngs.Count -ne 4) { $reasons += "$name phase pngs $($pngs.Count)" }
+		$pngs = @(@(0..3) + @('blink') | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-$name-$_.png") })
+		$wantPngs = if ($name -eq 'counter') { 5 } else { 4 }
+		if ($lines.Count -ne 5) { $reasons += "$name phase lines $($lines.Count)" }
+		if ($pngs.Count -ne $wantPngs) { $reasons += "$name phase pngs $($pngs.Count), not $wantPngs" }
 		$summary += "$name phase $($lines.Count)/$($pngs.Count)"
 	} elseif ($Mode -eq 'reel') {
 		$lines = @($run | Where-Object { $_ -match "^reel,$name," })
@@ -88,6 +94,9 @@ foreach ($name in $scenes) {
 		} else {
 			$got = [int](($lines[0] -split ',')[2])
 			if ([math]::Abs($got - $want) -gt 1) { $reasons += "$name reel frames $got, not $want" }
+			$blinks = [int](($lines[0] -split ',')[3])
+			if ($name -eq 'counter' -and $blinks -lt 2) { $reasons += "$name reel blinks $blinks, want >= 2" }
+			if ($name -eq 'counter-pair' -and $blinks -ne 0) { $reasons += "$name reel blinks $blinks, want 0" }
 		}
 		if ($Ext -eq 'png') {
 			$frames = @(Get-ChildItem -LiteralPath (Split-Path -Parent $moviePath) -Filter '*.png' -ErrorAction SilentlyContinue)
