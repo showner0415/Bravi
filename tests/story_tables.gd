@@ -79,7 +79,7 @@ const CHARACTER_KINDS := {
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
-	"zanobi": "planned", "diamante": "planned", "lamberto": "planned", "vincenza": "planned", "prudenza": "planned", "pasqua": "planned",
+	"zanobi": "recurring_opponent", "diamante": "planned", "lamberto": "planned", "vincenza": "planned", "prudenza": "planned", "pasqua": "planned",
 	"modesto": "planned", "concetta": "planned", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.

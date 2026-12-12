@@ -87,7 +87,12 @@ func _ready() -> void:
 		if atk.dive:
 			_atks["dive"] = atk
 		elif atk.chain.is_empty():
-			_atks[_key_of(atk)] = atk
+			# 큰 베기 없는 상대(자노비 — 결정 2793 · 2802)는 올려 막기 단발이 "big" 칸을 맡고 찌르기 칸을 덮지 않는다.
+			if atk.needs_raised_guard and not atk.is_big:
+				if not _atks.has("big"):
+					_atks["big"] = atk
+			else:
+				_atks[_key_of(atk)] = atk
 	for habit in _opp.habits:
 		# 버릇 반응이 가방의 단발이 맡은 열쇠를 덮지 않는다: 성난 뛰어들기 · 치켜 올리기 · 밀치기가 찌르기 · 베기 장을 바꾸지 않게(계획 R05b).
 		if habit.response != null and not _atks.has(_key_of(habit.response)):
