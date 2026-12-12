@@ -9,6 +9,7 @@
 
 [sub_resource type="Resource" id="condition_provoke"]
 script = ExtResource("3_provoke")
+trigger_note = "물러서서 1번 헛치게 하면"
 
 [resource]
 script = ExtResource("1_commission")
