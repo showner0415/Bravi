@@ -161,7 +161,7 @@ static func act2_tales(chapter_list: Array[StoryChapter]) -> Array[TaleData]:
 	return out
 
 
-## 098 2775: 받은 일정(실제 일정) 뒤에 2막 시험용 장 여섯을 붙인 새 일정. days · news는 같은 객체, 장 · 이야기는 새 목록(받은 것은 고치지 않는다).
+## 098 2775 · 2811: 받은 일정(실제 일정) 뒤에 2막 시험용 장 여섯(실제 2막 장의 수만큼 앞에서 뺀 나머지)을 붙인 새 일정. days · news는 같은 객체, 장 · 이야기는 새 목록(받은 것은 고치지 않는다).
 static func with_act2(base: DaySchedule, gates: Dictionary, knots: Dictionary) -> DaySchedule:
 	var built := DaySchedule.new()
 	built.days = base.days
@@ -169,7 +169,15 @@ static func with_act2(base: DaySchedule, gates: Dictionary, knots: Dictionary) -
 	built.news = base.news
 	built.tales.append_array(base.tales)
 	built.chapters.append_array(base.chapters)
-	var added := act2_chapters(gates, knots)
+	# 2811: 실제 2막 장이 k개면 시험용 ch6~ 가운데 앞의 k개를 뺀다(실제 장이 갈음).
+	var real_act2 := 0
+	for chapter in base.chapters:
+		if int(chapter.act) >= 2:
+			real_act2 += 1
+	var added: Array[StoryChapter] = []
+	var all_added := act2_chapters(gates, knots)
+	for i in range(mini(real_act2, all_added.size()), all_added.size()):
+		added.append(all_added[i])
 	built.chapters.append_array(added)
 	built.tales.append_array(act2_tales(added))
 	return built

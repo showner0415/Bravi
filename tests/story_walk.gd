@@ -22,7 +22,7 @@ const BANDS := {
 	"declinekey": {"ch1": [5, 7], "ch2": [20, 26], "ch3": [33, 40], "ch4": [46, 54], "ch5": [60, 68]},
 	"fail": {"ch1": [1, 16], "ch2": [1, 34], "ch3": [1, 50], "ch4": [1, 66], "ch5": [1, 80]},
 }
-## 엔딩(5장이 끝난 날)이 이 날 안이어야 한다. 아래 한도는 bandend 줄이 쓴다(계획 075 결정 2038).
+## 엔딩(막 1의 마지막 장이 끝난 날)이 이 날 안이어야 한다. 아래 한도는 bandend 줄이 쓴다(계획 075 결정 2038).
 const END_LIMITS := {"always": 66, "half": 85, "declinekey": 72, "fail": 100}
 const END_LOWER := 60
 ## 막의 목표 띠(계획 092 2187 — 임시, 막 로드맵이 고친다). 열쇠는 band_key(), 막 → {first: 첫 장의 첫날, end: 마지막 장이 끝난 날}. 1막 끝은 END_LOWER · END_LIMITS를 쓴다.
@@ -224,16 +224,28 @@ static func _fight(hand: String, settled: int, first_today: bool, key_chapter :=
 	return {"score": score, "record": _record(reason, score > 0)}
 
 
-## 걷는 일정의 마지막 장 id(장이 없으면 빈 글 — 1860: 시험용 일정은 ch5, 실제 일정은 edict).
+## 걷는 일정의 막 1의 마지막 장 id(장이 없으면 빈 글 — 1860: 시험용 일정은 ch5, 실제 일정은 edict, 2810: 2막 장은 건너뛴다).
 static func _last_chapter(schedule: DaySchedule) -> String:
-	if schedule == null or schedule.chapters.is_empty():
+	if schedule == null:
 		return ""
-	return String(schedule.chapters[schedule.chapters.size() - 1].id)
+	for i in range(schedule.chapters.size() - 1, -1, -1):
+		if int(schedule.chapters[i].act) <= 1:
+			return String(schedule.chapters[i].id)
+	return ""
 
 
-## 요약(장 순서대로 선다)의 마지막 장 id, 없으면 빈 글.
+## 요약(장 순서대로 선다)에서 막 1의 마지막 장 줄의 위치, 없으면 -1.
+static func _last_index(summary: Array[Dictionary]) -> int:
+	for i in range(summary.size() - 1, -1, -1):
+		if int(summary[i].get("act", 1)) <= 1:
+			return i
+	return -1
+
+
+## 요약의 막 1의 마지막 장 id, 없으면 빈 글.
 static func _last_of(summary: Array[Dictionary]) -> String:
-	return "" if summary.is_empty() else str(summary[summary.size() - 1]["id"])
+	var i := _last_index(summary)
+	return "" if i < 0 else str(summary[i]["id"])
 
 
 ## 열쇠 이야기면 장의 id, 아니면 빈 글.
@@ -657,7 +669,7 @@ static func chapter_summary(rows: Array[Dictionary], chapters: Array[StoryChapte
 		var st := StoryLine.state(final_flags, chapters[i].id)
 		var end_text := str(st["end"]) if str(st["state"]) == StoryLine.DONE else str(st["state"])
 		var lost := max_losses + (1 if end_text == StoryLine.END_FAILED else 0)
-		out.append({"id": id, "first": first, "end": end_text, "end_day": end_day, "stood": stood, "lost": lost, "all_but": all_but})
+		out.append({"id": id, "act": int(chapters[i].act), "first": first, "end": end_text, "end_day": end_day, "stood": stood, "lost": lost, "all_but": all_but})
 	return out
 
 
@@ -1322,15 +1334,14 @@ static func band_verdict(day: int, lo: int, hi: int) -> String:
 	return "OK"
 
 
-## 엔딩 줄은 장이 있는 걷기에만 선다(마지막 장이 끝 — 1860).
+## 엔딩 줄은 장이 있는 걷기에만 선다(막 1의 마지막 장이 끝 — 1860 · 2810).
 static func _has_last(summary: Array[Dictionary]) -> bool:
-	return not summary.is_empty()
+	return _last_index(summary) >= 0
 
 
 static func _end_day_of(summary: Array[Dictionary]) -> int:
-	if summary.is_empty():
-		return 0
-	return int(summary[summary.size() - 1]["end_day"])
+	var i := _last_index(summary)
+	return 0 if i < 0 else int(summary[i]["end_day"])
 
 
 ## band,<손>,<장>,<첫날>,<띠>,OK|EARLY|LATE|NEVER 와 엔딩 줄 band,<손>,end,<끝난 날>,<=<한도>,OK|LATE|NEVER. 띠가 없는 손은 줄이 없다.

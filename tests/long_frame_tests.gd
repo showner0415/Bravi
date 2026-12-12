@@ -402,14 +402,20 @@ func t452_act2_walk() -> String:
 	var real_chapters := real.chapters.size()
 	var real_tales := real.tales.size()
 	var no_errs: Array[String] = []
+	# 2811: 실제 2막 장이 k개면 시험용 ch6~ 앞의 k개는 붙지 않는다.
+	var k := 0
+	for real_chapter in real.chapters:
+		if int(real_chapter.act) >= 2:
+			k += 1
+	var extra := maxi(0, 6 - k)
 
-	# ① 실제 다섯 장(같은 객체) 뒤에 시험용 여섯, 문 칸은 ACT2_GATES.
+	# ① 실제 장(같은 객체) 뒤에 시험용 여섯 − k, 문 칸은 ACT2_GATES.
 	var built := Walk.act2_schedule(real, false, "", no_errs)
 	_expect(errs, no_errs.is_empty(), "[①] 빈 명세에 오류가 났다: %s" % str(no_errs))
-	_expect(errs, built.chapters.size() == real_chapters + 6, "[①] 장이 %d이 아니다(%d)" % [real_chapters + 6, built.chapters.size()])
+	_expect(errs, built.chapters.size() == real_chapters + extra, "[①] 장이 %d이 아니다(%d)" % [real_chapters + extra, built.chapters.size()])
 	for i in real_chapters:
 		_expect(errs, built.chapters[i] == real.chapters[i], "[①] 실제 장 %d이 같은 객체가 아니다" % i)
-	for i in 6:
+	for i in extra:
 		var chapter: StoryChapter = built.chapters[real_chapters + i]
 		var gate: Array = Walk.ACT2_GATES[String(chapter.id)]
 		_expect(errs, chapter.act == 2, "[①] %s의 막이 2가 아니다" % chapter.id)
@@ -420,7 +426,7 @@ func t452_act2_walk() -> String:
 
 	# ② leak 사본: 8~11장만 판 없는 연계 id를 요구한다.
 	var leak := Walk.act2_schedule(real, true, "", no_errs)
-	for i in 6:
+	for i in extra:
 		var chapter: StoryChapter = leak.chapters[real_chapters + i]
 		var want: Array = Walk.ACT2_LEAK_KNOTS.get(String(chapter.id), [])
 		var got: Array = []
@@ -438,13 +444,14 @@ func t452_act2_walk() -> String:
 		var tale := entry as TaleData
 		if tale != null and tale.chain != &"" and not chain_ids.has(String(tale.chain)):
 			chain_ids.append(String(tale.chain))
-	var ninth: StoryChapter = leak.chapters[real_chapters + 3]
-	var before: Vector2i = StoryLine._knots_toward(ninth, chain_ids)
-	_expect(errs, before.x == 0, "[③] 실제 연계 id가 9장의 매듭으로 샌다: %d" % before.x)
-	chain_ids.append("t2a")
-	chain_ids.append("t2b")
-	var after: Vector2i = StoryLine._knots_toward(ninth, chain_ids)
-	_expect(errs, after.x == after.y and after.y == 2, "[③] t2a · t2b를 더해도 9장의 매듭이 차지 않는다: %s" % str(after))
+	if k <= 3:
+		var ninth: StoryChapter = leak.chapters[real_chapters + 3 - k]
+		var before: Vector2i = StoryLine._knots_toward(ninth, chain_ids)
+		_expect(errs, before.x == 0, "[③] 실제 연계 id가 9장의 매듭으로 샌다: %d" % before.x)
+		chain_ids.append("t2a")
+		chain_ids.append("t2b")
+		var after: Vector2i = StoryLine._knots_toward(ninth, chain_ids)
+		_expect(errs, after.x == after.y and after.y == 2, "[③] t2a · t2b를 더해도 9장의 매듭이 차지 않는다: %s" % str(after))
 
 	# ④ 덮어쓰기: 6장만 바뀌고, 틀린 낱말은 errs.
 	var bad_errs: Array[String] = []
