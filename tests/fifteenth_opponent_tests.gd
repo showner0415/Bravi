@@ -49,7 +49,7 @@ const LANE_TELL := 1.6
 const R_RECOVERY := 1.4
 const K_RECOVERY := 1.2
 const STEP_TELL := 0.6
-const ROOT_WEIGHT := 2.0
+const ROOT_WEIGHT := 3.0  # 사다리 한 걸음(계획 100 C3 — 3~5단의 시간 초과 17~22%)
 ## 단마다 길의 수 · 그 가운데 R의 수 · 뿌리의 높이.
 const WANT_LANES: Array[int] = [4, 7, 7, 7, 7]
 const WANT_RS: Array[int] = [2, 3, 3, 3, 3]
