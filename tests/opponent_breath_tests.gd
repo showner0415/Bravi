@@ -237,7 +237,56 @@ func t869_data_limits() -> String:
 	_expect(errs, absf(data.opp_breath_head_deg) <= 1.0, "[데이터] 고개 %.2f" % data.opp_breath_head_deg)
 	_expect(errs, absf(data.opp_breath_sword_deg) <= 1.5, "[데이터] 칼 %.2f" % data.opp_breath_sword_deg)
 	_expect(errs, absf(data.opp_breath_arm_deg) <= 1.0, "[데이터] 팔 %.2f" % data.opp_breath_arm_deg)
+	_art_slots(errs)
+	_screen_limits(errs, data)
 	return _result(errs)
+
+
+## [그림 칸]: 열넷의 주기가 7427 상한 안이고 서로 다르며 배율은 0~1.
+func _art_slots(errs: Array[String]) -> void:
+	var seen: Array[float] = []
+	for n in range(1, COUNT + 1):
+		var opp := load(_opp_path(n)) as OpponentData
+		var art: OpponentArt = opp.art if opp != null else null
+		if art == null:
+			errs.append("%02d [그림 칸] 그림 자원 없음" % n)
+			continue
+		var p := art.idle_breath_period
+		_expect(errs, p >= 3.2 and p <= 4.0, "%02d [그림 칸] 주기 %.2f가 3.2~4.0 밖" % [n, p])
+		_expect(errs, art.idle_breath_scale >= 0.0 and art.idle_breath_scale <= 1.0, "%02d [그림 칸] 배율 %.2f가 0~1 밖" % [n, art.idle_breath_scale])
+		_expect(errs, not seen.has(p), "%02d [그림 칸] 주기 %.2f가 다른 상대와 같음" % [n, p])
+		seen.append(p)
+
+
+## [화면] 7431: 열넷 × 세 간격의 절대 상한, 교전의 비의 상한(예비 동작 첫 움직임 · 방심 차이의 1/4).
+func _screen_limits(errs: Array[String], data: AmbientMotionData) -> void:
+	_open_door()
+	var view := _spawn_view()
+	var names: Array[String] = ["칼끝", "손", "머리"]
+	var caps: Array[float] = [5.0, 3.0, 3.0]
+	var dist_scale: Array[float] = OpponentView.DISTANCE_SCALE
+	for n in range(1, COUNT + 1):
+		var core := States.make_core(false, _opp_path(n))
+		var opp := core.opponent_data
+		var idle := OpponentIdle.make(opp.art, data)
+		if idle == null:
+			errs.append("%02d [화면] 숨 값이 안 만들어짐" % n)
+			continue
+		var engage_max := 0.0
+		for d in range(3):
+			var reach := BreathMeasure.breath_reach(view, core, opp, idle, d)
+			for k in 3:
+				var cap := caps[k] * dist_scale[d] / dist_scale[1]
+				_expect(errs, reach[k] <= cap, "%02d [화면] 간격 %d %s %.2fpx > 절대 상한 %.2f" % [n, d, names[k], reach[k], cap])
+			if d == DT.Distance.ENGAGE:
+				engage_max = maxf(reach[0], maxf(reach[1], reach[2]))
+		var tell := BreathMeasure.tell_reach(view, core, opp)
+		var tell_px: float = tell["px"]
+		var atk := tell["attack"] as AttackData
+		var atk_name := atk.attack_name if atk != null else "없음"
+		_expect(errs, engage_max <= tell_px * 0.25, "%02d [화면] 교전 숨 %.2fpx > 예비 동작 첫 움직임(%s) %.2fpx의 1/4 = %.2f" % [n, engage_max, atk_name, tell_px, tell_px * 0.25])
+		var comp := BreathMeasure.complacent_reach(view, core, opp)
+		_expect(errs, engage_max <= comp * 0.25, "%02d [화면] 교전 숨 %.2fpx > 대기 → 방심 차이 %.2fpx의 1/4 = %.2f" % [n, engage_max, comp, comp * 0.25])
 
 
 ## 글 · 고리 · 표시 · 색의 한 줄 요약. 숨이 포즈만 바꾸는지 견주는 데 쓴다.

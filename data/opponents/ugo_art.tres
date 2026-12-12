@@ -204,3 +204,4 @@ neck = Vector2(0, -204)
 shoulder = Vector2(-64, -164)
 hat_at = Vector2(0, -93)
 sword_at = Vector2(0, 19)
+idle_breath_period = 3.95

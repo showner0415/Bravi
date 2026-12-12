@@ -202,3 +202,4 @@ sword = SubResource("part_sword")
 arm_arts = Array[ExtResource("14_arm_art")]([SubResource("arm_up"), SubResource("arm_thrust"), SubResource("arm_aim")])
 shoulder = Vector2(-83, -180)
 sword_at = Vector2(0, 19)
+idle_breath_period = 4.0

@@ -260,14 +260,14 @@ func _t184_arm_art(errs: Array[String]) -> void:
 
 ## 다른 여덟의 그림 데이터 파일 해시(058c 작업 11 시점). 멧돼지의 그림이 사람의 그림 데이터를 건드리지 않았다는 지킴이다.
 const OTHER_ART_SHA := {
-	"agostino": "a2df5366a6dfeb8ae8ee1da0e7a0f010b7e8ab042664d65832dd7e3b5e5f9273",
-	"bartolo": "141cff054888df4642cfc195a4ea59704effdbcbe29971518ca7c9e8c80a2622",
-	"beatrice": "01014895480f5ecf2d14d6f9b3a5c059f00ce8181c3a92ee884cbd6ef6ee0169",
-	"bruno": "a6d29296d6f04b0a15f2853bc3a38c2fd0026a208050354cbb0740331a35339c",
-	"cornelia": "09a74e7bd1216579cfff31589ba5f7d6e3e8858b5254d3195cc4819206ac870f",
-	"guglielmo": "3965b3ed4ae85e1f3d95507eaf7b120e4d26cfd84ef8a26f4c43b68b3c2ab1e5",
-	"lorenzo": "ad75a45714f9ba6a83d0f7120a436a9000ddb3e00cd1a6e9cffe8680b1fd4ccb",
-	"serafina": "548db41df0f811e1e3b626f16293e260609fadd2cda4e894824c7ba7b63d058b",
+	"agostino": "23cf55865135d46073ebf9bba2269626e8a1aff35ebe0266a3efbfcdb7eed9d6",
+	"bartolo": "8dbcff861948d1e1aa4a57611adfc1271b2bc279f1d930740c28a4348f826f58",
+	"beatrice": "d04fcad56dcd3fc37832b00a2ac8df805330637fe1654a5114b2e95927ce6cfb",
+	"bruno": "2eb61d0c024e22178884de192e18851e94b9f33790065e5f87df3f8ff49efcb2",
+	"cornelia": "9ce6b056d7094299226e08b7f50068ef4d85dffe9e9c51fd349de40994a05c2a",
+	"guglielmo": "8d81a9aea565dfc41c58d89d6577f7498b94064c06040d8cc0907a4c71aeee42",
+	"lorenzo": "873094b9e238b045ac685ce4d5b77c57b45cbd0b71ed283b708684bbe8e927eb",
+	"serafina": "c5a310bc2ed603be56f018ee558b1add3dd3a8848a62067805c092fccc2a12d6",
 }
 ## 식으로 센 상자 중심(뿌리 단위, 위가 음수). 058c 작업 4(measure-S2-P1a의 formula 줄)가 잰 값이고 ±2단위가 허용이다.
 const BOX_CENTERS := {"head": Vector2(0.0, -270.9), "hat": Vector2(0.0, -341.3), "torso": Vector2(0.0, -150.0), "legs": Vector2(0.0, 70.0)}

@@ -397,7 +397,9 @@ func _attack_event(result: int, part: int, dodged: bool) -> Dictionary:
 func _print_points(shot_name: String, pts: Array) -> void:
 	var to_image := get_viewport().get_final_transform()
 	for pt: Array in pts:
-		var node := _view.get_node(pt[2] as NodePath) as Node2D
+		var node := _view.get_node_or_null(pt[2] as NodePath) as Node2D
+		if node == null and String(pt[2]).begins_with("Torso/Arm/arm"):
+			continue # 멧돼지처럼 따로 그린 팔이 없는 그림 — G09 C2에서 드러남
 		var at: Vector2 = to_image * node.get_global_transform_with_canvas() * (pt[3] as Vector2)
 		var line := "pt,%s,%s,%s,%d,%d" % [shot_name, pt[0], pt[1], roundi(at.x), roundi(at.y)]
 		if pt.size() > 4:

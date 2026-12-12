@@ -65,3 +65,4 @@ arm = SubResource("part_arm")
 neck = Vector2(0, -330)
 hat_at = Vector2(0, -11)
 shoulder = Vector2(-68, -20)
+idle_breath_period = 3.2

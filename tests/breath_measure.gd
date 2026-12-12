@@ -39,6 +39,21 @@ static func breath_reach(view: OpponentView, core: DuelCore, opp: OpponentData, 
 	return best
 
 
+## 숨 없는 대기에서 방심으로 간 세 점의 가장 먼 거리(교전).
+static func complacent_reach(view: OpponentView, core: DuelCore, opp: OpponentData) -> float:
+	var weapon := load(WEAPON_PATH) as WeaponData
+	view.setup(opp, weapon, false)
+	view.idle_motion = null
+	var t := States.put(core, DT.OpponentState.IDLE, null, 0.0, DT.Distance.ENGAGE)
+	view.update_view(core, t, 0.0)
+	var base := points(view, opp.art)
+	t = States.put(core, States.COMPLACENT, null, 0.0, DT.Distance.ENGAGE)
+	view.update_view(core, t, 0.0)
+	var best: Array[float] = [0.0, 0.0, 0.0]
+	_far(base, points(view, opp.art), best)
+	return maxf(best[0], maxf(best[1], best[2]))
+
+
 ## 기본 attacks와 단마다의 attacks에서 같은 자원은 한 번만.
 static func roots(opp: OpponentData) -> Array[AttackData]:
 	var out: Array[AttackData] = []
