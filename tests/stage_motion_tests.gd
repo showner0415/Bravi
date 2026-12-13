@@ -17,6 +17,12 @@ const MASK_SIZE := Vector2i(640, 360)
 const CALM_COLS := Vector2i(196, 444)
 const BOUND_MAX := 12.0
 const BOUND_MEAN := 7.65
+const PROP_FILES := ["res://scripts/duel/stage_props.gd", "res://scripts/duel/stage_prop_data.gd"]
+const PROP_DIR := "res://assets/art/stages/props/"
+const BASE_FMT := "res://assets/art/stages/%s_base.png"
+const VIEW_W := 1280.0
+const QUIET_X := Vector2(433.0, 847.0)
+const MOVE_MAX := 6.0
 
 var _tree: SceneTree
 var _made: Array[Node] = []
@@ -28,6 +34,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T871", "name": "무대 층의 데이터와 세기: 파일 · 상한 · 가운데 띠 · 세기 위 한계 · 파형 · 금지 글자", "fn": t871_data_and_bound},
 		{"id": "T872", "name": "무대 층의 자리 · 문 · 시계: 닫힘 · Background 안의 자리 · 무대 바꿈 · 시계 · 재질", "fn": t872_place_door_clock},
+		{"id": "T873", "name": "무대 물체: 파일 · 쉼 합성 · 이동 상한 · 가운데 상자 · 층의 자리와 문 · 글자", "fn": t873_stage_props},
 	]
 
 
@@ -411,3 +418,286 @@ func _check_clock(errs: Array[String], duel: Node, bg: Node, settings: Node, rec
 	duel.set("_stage_air", b)
 	_expect(errs, b != null and b.material != mat, "[재질] 두 번 붙인 층이 재질을 나눠 씀")
 	_expect(errs, bg.find_children("StageAir", "", false, false).size() == 1, "[재질] 다시 붙인 뒤 StageAir가 하나가 아님")
+
+
+## G12 7471 T873. ①~④는 data/stage_motion/의 실제 파일 가운데 props가 있는 것만(없으면 0번), ⑤는 메모리 fixture, ⑥은 글자.
+func t873_stage_props() -> String:
+	var errs: Array[String] = []
+	var settings: Node = _settings_node()
+	if settings == null:
+		return "Settings가 없음"
+	_was_motion_on = bool(settings.get("motion_on"))
+	for file: String in DirAccess.get_files_at(DATA_DIR):
+		if not file.ends_with(".tres"):
+			continue
+		var d := load(DATA_DIR + file) as StageMotionData
+		if d != null and not d.props.is_empty():
+			_check_prop_data(errs, file.get_basename(), d)
+	var alley := load(DATA_DIR + "alley.tres") as StageMotionData
+	if alley == null or alley.props.is_empty() or alley.base == null:
+		errs.append("alley.tres에 물체 · base가 없음")
+	_check_props_banned(errs)
+	_check_props_closed(errs, settings)
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", true)
+	_check_props_open(errs, settings)
+	_free_duels()
+	AmbientMotion.force_unlocked = false
+	settings.set("motion_on", _was_motion_on)
+	return _result(errs)
+
+
+func _rgba(tex: Texture2D) -> Image:
+	var img: Image = tex.get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+func _flat_tex(w: int, h: int, c: Color) -> ImageTexture:
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(c)
+	return ImageTexture.create_from_image(img)
+
+
+## 가져온 텍스처의 get_image로 견준다(가져오기 설정이 어긋나면 여기서 잡힌다).
+func _check_prop_data(errs: Array[String], stage_name: String, d: StageMotionData) -> void:
+	var tag := "[물체 %s]" % stage_name
+	var stage := load(STAGE_DIR + stage_name + ".tres") as StageData
+	if stage == null or stage.texture == null:
+		errs.append("%s 무대 파일이나 그림이 없음" % tag)
+		return
+	if d.base == null or d.base.resource_path != BASE_FMT % stage_name:
+		errs.append("%s base가 없거나 %s가 아님" % [tag, BASE_FMT % stage_name])
+		return
+	if d.base.get_size() != stage.texture.get_size():
+		errs.append("%s base 크기가 무대 그림과 다름" % tag)
+		return
+	_expect(errs, d.props.size() <= 4, "%s 물체가 4개 넘음" % tag)
+	var orig := _rgba(stage.texture)
+	var base := _rgba(d.base)
+	var w := base.get_width()
+	var h := base.get_height()
+	var bd := base.get_data()
+	var od := orig.get_data()
+	var solid := PackedByteArray()
+	solid.resize(w * h)
+	var s := VIEW_W / float(w)
+	var solid_bad := 0
+	for p in d.props:
+		var pt := "%s %s" % [tag, "" if p.texture == null else p.texture.resource_path.get_file()]
+		if p.texture == null or not p.texture.resource_path.begins_with(PROP_DIR):
+			errs.append("%s 장이 없거나 %s 밖" % [pt, PROP_DIR])
+			continue
+		var pimg := _rgba(p.texture)
+		var pw := pimg.get_width()
+		var ph := pimg.get_height()
+		var ox := p.origin_px.x
+		var oy := p.origin_px.y
+		_expect(errs, ox % 3 == 0 and oy % 3 == 0 and pw % 3 == 0 and ph % 3 == 0, "%s origin · 크기가 3의 배수가 아님" % pt)
+		if ox < 0 or oy < 0 or ox + pw > w or oy + ph > h:
+			errs.append("%s 장이 그림 밖" % pt)
+			continue
+		_expect(errs, Rect2(Vector2(ox, oy), Vector2(pw, ph)).grow(20.0).has_point(p.pivot_px), "%s 축이 장 상자 ± 20px 밖" % pt)
+		_expect(errs, p.hz_a <= 1.0 and p.hz_b <= 1.0 and p.hz_a > 0.0 and p.hz_b > 0.0, "%s 박자가 (0, 1] 밖" % pt)
+		_expect(errs, p.mix >= 0.0 and p.mix <= 1.0, "%s mix가 0~1 밖" % pt)
+		_expect(errs, p.swing_deg >= 0.0, "%s swing_deg가 음수" % pt)
+		var pd := pimg.get_data()
+		var bad_alpha := 0
+		var rgb_bad := 0
+		var reach2 := 0.0
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for y in ph:
+			for x in pw:
+				var pi := (y * pw + x) * 4
+				var oi := ((oy + y) * w + ox + x) * 4
+				var a: int = pd[pi + 3]
+				if a != 0 and a != 255:
+					bad_alpha += 1
+				if pd[pi] != od[oi] or pd[pi + 1] != od[oi + 1] or pd[pi + 2] != od[oi + 2]:
+					rgb_bad += 1
+					if a == 255:
+						solid_bad += 1
+				if a == 255:
+					solid[oi >> 2] = 1
+				if a > 0:
+					var q := Vector2(ox + x, oy + y)
+					reach2 = maxf(reach2, (q + Vector2(0.5, 0.5) - p.pivot_px).length_squared())
+					lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+					hi = Vector2(maxf(hi.x, q.x + 1.0), maxf(hi.y, q.y + 1.0))
+		_expect(errs, bad_alpha == 0, "%s 알파가 0/255 아닌 화소 %d" % [pt, bad_alpha])
+		_expect(errs, rgb_bad == 0, "%s 장 안 RGB가 원과 다른 화소 %d" % [pt, rgb_bad])
+		if hi.x < lo.x:
+			errs.append("%s 알파 > 0 화소가 없음" % pt)
+			continue
+		var move := 2.0 * sqrt(reach2) * sin(deg_to_rad(p.swing_deg) / 2.0) * s
+		_expect(errs, move <= MOVE_MAX + 1e-6, "%s 이동 %.2f px > %.0f" % [pt, move, MOVE_MAX])
+		var xs := _rotated_x_range(lo, hi, p.pivot_px, p.swing_deg)
+		_expect(errs, _outside_quiet(xs.x * s, xs.y * s), "%s 회전 상자 화면 x %.0f~%.0f가 조용한 상자에 걸침" % [pt, xs.x * s, xs.y * s])
+	var stray := 0
+	var min_dx := w
+	var max_dx := -1
+	for i in w * h:
+		var j := i * 4
+		if bd[j] != od[j] or bd[j + 1] != od[j + 1] or bd[j + 2] != od[j + 2]:
+			var x := i % w
+			min_dx = mini(min_dx, x)
+			max_dx = maxi(max_dx, x)
+			if solid[i] == 0:
+				stray += 1
+	_expect(errs, stray == 0, "%s 바탕과 원이 다른데 어떤 장의 알파 255 밖인 화소 %d" % [tag, stray])
+	_expect(errs, stray + solid_bad == 0, "%s 쉼 합성 차 %d화소" % [tag, stray + solid_bad])
+	if max_dx >= 0:
+		_expect(errs, _outside_quiet(float(min_dx) * s, float(max_dx + 1) * s), "%s 바탕이 원과 다른 화소의 화면 x %.0f~%.0f가 조용한 상자에 걸침" % [tag, float(min_dx) * s, float(max_dx + 1) * s])
+
+
+## 상자 lo~hi를 축 둘레로 ±swing 사이에서 돌렸을 때의 x 범위(원 px).
+func _rotated_x_range(lo: Vector2, hi: Vector2, pivot: Vector2, swing_deg: float) -> Vector2:
+	var x_min := INF
+	var x_max := -INF
+	for k in 9:
+		var ang := deg_to_rad(lerpf(-swing_deg, swing_deg, float(k) / 8.0))
+		for c in [lo, Vector2(hi.x, lo.y), Vector2(lo.x, hi.y), hi]:
+			var q: Vector2 = pivot + (c - pivot).rotated(ang)
+			x_min = minf(x_min, q.x)
+			x_max = maxf(x_max, q.x)
+	return Vector2(x_min, x_max)
+
+
+func _outside_quiet(x0: float, x1: float) -> bool:
+	return x1 <= QUIET_X.x or x0 >= QUIET_X.y
+
+
+func _check_props_banned(errs: Array[String]) -> void:
+	for path in PROP_FILES:
+		var text: String = FileAccess.get_file_as_string(path)
+		_expect(errs, text != "", "[글자] %s를 못 읽음" % path)
+		for word in Ambient.BANNED:
+			_expect(errs, not text.contains(word), "[글자] %s에 %s" % [path, word])
+	var props_text: String = FileAccess.get_file_as_string("res://scripts/duel/stage_props.gd")
+	_expect(errs, not props_text.contains("func _process"), "[글자] stage_props.gd에 _process")
+
+
+func _make_props_data() -> StageMotionData:
+	var d := StageMotionData.new()
+	d.base = _flat_tex(30, 30, Color(0.5, 0.5, 0.5))
+	var p := StagePropData.new()
+	p.texture = _flat_tex(9, 6, Color.WHITE)
+	p.origin_px = Vector2i(3, 6)
+	p.pivot_px = Vector2(6.0, 9.0)
+	p.swing_deg = 3.0
+	d.props.append(p)
+	return d
+
+
+func _props_count(bg: Node) -> int:
+	return bg.find_children("StageProps", "", false, false).size()
+
+
+func _check_props_closed(errs: Array[String], settings: Node) -> void:
+	var cases: Array = [[false, true, "잠김"], [true, false, "잠김을 풀고 움직임 멈춤"]]
+	for c in cases:
+		AmbientMotion.force_unlocked = c[0]
+		settings.set("motion_on", c[1])
+		var duel: Node = _spawn_duel()
+		var rect: TextureRect = duel.get("_stage") as TextureRect
+		var orig := _flat_tex(30, 30, Color(0.3, 0.3, 0.3))
+		rect.texture = orig
+		var got: StageProps = StageProps.attach(rect, StageData.new(), _make_props_data())
+		_expect(errs, got == null, "[물체 닫힘] %s에서 층이 붙음" % c[2])
+		_expect(errs, duel.get("_stage_props") == null, "[물체 닫힘] %s에서 _stage_props가 있음" % c[2])
+		_expect(errs, _props_count(rect.get_parent()) == 0, "[물체 닫힘] %s에서 StageProps가 있음" % c[2])
+		_expect(errs, rect.texture == orig, "[물체 닫힘] %s에서 무대 그림이 바뀜" % c[2])
+		_free_duels()
+	AmbientMotion.force_unlocked = false
+	settings.set("motion_on", _was_motion_on)
+
+
+func _check_props_open(errs: Array[String], settings: Node) -> void:
+	var duel: Node = _spawn_duel()
+	var rect: TextureRect = duel.get("_stage") as TextureRect
+	var bg: Node = rect.get_parent()
+	var orig := _flat_tex(30, 30, Color(0.3, 0.3, 0.3))
+	rect.texture = orig
+	var data := _make_props_data()
+	var layer: StageProps = StageProps.attach(rect, StageData.new(), data)
+	duel.set("_stage_props", layer)
+	if layer == null:
+		errs.append("[물체 자리] 문을 열었는데 층이 안 붙음")
+		return
+	var air: StageMotion = StageMotion.attach(rect, StageData.new(), _make_data())
+	_expect(errs, air != null, "[물체 자리] StageAir가 안 붙음")
+	_expect(errs, _props_count(bg) == 1, "[물체 자리] StageProps가 하나가 아님")
+	_expect(errs, layer.get_parent() == bg, "[물체 자리] 부모가 Background가 아님")
+	_expect(errs, bg.get_child(bg.get_child_count() - 1) == layer, "[물체 자리] StageAir 뒤에 붙인 뒤 StageProps가 Background의 마지막 자식이 아님")
+	_expect(errs, layer.mouse_filter == Control.MOUSE_FILTER_IGNORE, "[물체 자리] mouse_filter가 IGNORE가 아님")
+	_expect(errs, rect.texture == data.base, "[물체 자리] 바탕이 base로 안 걸림")
+	var s := float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)) / 30.0
+	var child := layer.get_child(0) as TextureRect
+	_expect(errs, child != null and layer.get_child_count() == 1, "[물체 자리] 물체 자식이 하나가 아님")
+	if child == null:
+		return
+	_expect(errs, child.position.is_equal_approx(Vector2(3.0, 6.0) * s), "[물체 자리] 자리 %s" % child.position)
+	_expect(errs, child.size.is_equal_approx(Vector2(9.0, 6.0) * s), "[물체 자리] 크기 %s" % child.size)
+	_expect(errs, child.pivot_offset.is_equal_approx(Vector2(3.0, 3.0) * s), "[물체 자리] pivot_offset %s" % child.pivot_offset)
+	_expect(errs, child.rotation == 0.0, "[물체 자리] 처음 회전이 0이 아님")
+	# 무대 바꿈: 경로 없는 무대면 층 0 · 원 그림.
+	var c := Commission.new()
+	c.stage = StageData.new()
+	duel.set("commission", c)
+	duel.call("_apply_stage")
+	_expect(errs, _props_count(bg) == 0, "[물체 바꿈] 무대를 바꿨는데 StageProps가 남음")
+	_expect(errs, duel.get("_stage_props") == null, "[물체 바꿈] _stage_props가 null이 아님")
+	_expect(errs, rect.texture == c.stage.texture, "[물체 바꿈] 무대 그림이 원 그림이 아님")
+	_check_props_clock(errs, settings, duel, rect, bg, orig, data)
+
+
+func _check_props_clock(errs: Array[String], settings: Node, duel: Node, rect: TextureRect, bg: Node, orig: Texture2D, data: StageMotionData) -> void:
+	rect.texture = orig
+	var layer: StageProps = StageProps.attach(rect, StageData.new(), data)
+	duel.set("_stage_props", layer)
+	if layer == null:
+		errs.append("[물체 시계] 층이 안 붙음")
+		return
+	var child := layer.get_child(0) as TextureRect
+	var p: StagePropData = data.props[0]
+	var acc := 0.0
+	for i in 60:
+		duel.call("_update_views", STEP)
+		acc += STEP
+	var want := deg_to_rad(StageProps.angle_at(acc, p, data.fade_in))
+	_expect(errs, absf(child.rotation - want) <= 1e-4, "[물체 시계] 1초 뒤 회전 %s, 식 %s" % [child.rotation, want])
+	_expect(errs, absf(want) > 1e-3 and absf(rad_to_deg(child.rotation)) <= p.swing_deg + 1e-6, "[물체 시계] 회전이 0이거나 swing_deg 위")
+	var rot_on := child.rotation
+	duel.set("paused", true)
+	for i in 30:
+		duel.call("_process", STEP)
+	_expect(errs, child.rotation == rot_on, "[물체 시계] 멈춤에서 회전이 감")
+	duel.set("paused", false)
+	settings.set("motion_on", false)
+	layer.advance(STEP)
+	_expect(errs, not layer.visible, "[물체 문] 움직임을 꺼도 보임")
+	_expect(errs, rect.texture == orig, "[물체 문] 움직임을 껐는데 원 그림이 안 걸림")
+	for i in 30:
+		layer.advance(STEP)
+	_expect(errs, child.rotation == rot_on, "[물체 문] 꺼진 동안 회전이 감")
+	settings.set("motion_on", true)
+	layer.advance(STEP)
+	_expect(errs, layer.visible and rect.texture == data.base, "[물체 문] 켠 뒤 보이지 않거나 바탕이 안 걸림")
+	_expect(errs, absf(child.rotation - rot_on) > 1e-7, "[물체 문] 켠 뒤 시계가 이어 가지 않음")
+	layer.freeze_at(5.0)
+	var want5 := deg_to_rad(StageProps.angle_at(5.0, p, data.fade_in))
+	_expect(errs, absf(child.rotation - want5) <= 1e-6, "[물체 시계] freeze_at(5) 회전이 식과 다름")
+	layer.advance(STEP)
+	_expect(errs, absf(child.rotation - want5) <= 1e-6, "[물체 시계] 얼린 뒤 회전이 감")
+	_expect(errs, StageProps.angle_at(0.0, p, data.fade_in) == 0.0, "[물체 시계] t = 0의 각이 0이 아님")
+	var again: StageProps = StageProps.attach(rect, StageData.new(), data)
+	duel.set("_stage_props", again)
+	_expect(errs, again != null and _props_count(bg) == 1, "[물체 재질] 다시 붙인 뒤 StageProps가 하나가 아님")
+	_expect(errs, rect.texture == data.base, "[물체 재질] 다시 붙인 뒤 바탕이 base가 아님")
+	AmbientMotion.force_unlocked = false
+	var none: StageProps = StageProps.attach(rect, StageData.new(), data)
+	duel.set("_stage_props", null)
+	_expect(errs, none == null and _props_count(bg) == 0, "[물체 문] 문이 닫혔는데 층이 붙음")
+	_expect(errs, rect.texture == orig, "[물체 문] 문이 닫혔는데 원 그림이 안 걸림")
+	AmbientMotion.force_unlocked = true
