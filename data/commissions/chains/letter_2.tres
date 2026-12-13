@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" uid="uid://y8xvt16f7uqf" path="res://scripts/commission/timed_condition.gd" id="4_timed"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_before_bell"]
+script = ExtResource("4_timed")
+kind = 0
+bell_sec = 55
+miss_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "자노비의 누이 프루덴차"
+dialogue = "프루덴차입니다. 동생이 옛 판의 칼로 로렌초를 부르려 합니다. 그 사람이 답하기 전에, 같은 칼과 첫 피에서 끝나는 판을 장터에 먼저 세우고 싶습니다. 로렌초는 세 번 스치면 성나서 뛰어든다고 합니다.
+장이 파하는 종이 울리기 전에 끝내 주세요. 구경꾼이 흩어지면 보일 사람이 없습니다. 첫 피면 끝나는 판도 이름이 선다는 걸 동생이 봐야 합니다."
+opponent = ExtResource("5_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("6_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_before_bell")])
+base_reward = 45
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "종 전에 첫 피가 났습니다. 동생이 구경꾼 줄 끝에서 끝까지 보고 갔답니다."
+decline_line = "알겠습니다. 로렌초 답은 동생이 먼저 듣겠군요."
+fail_line = "장터엔 칼부림 이야기만 남았습니다. 값은 드릴 수 없습니다."
+partial_line = "첫 피는 났는데 종이 먼저 울렸습니다. 반쯤 흩어진 뒤라 덜겠습니다."
+haggle_agree_line = "셈해 보니 되겠습니다."
+haggle_refuse_line = "그 값은 제 장부에 안 맞습니다."
+sets_flags = PackedStringArray("chain.letter.2")
+requires_flags = PackedStringArray("chain.letter.1")
+excluded_flags = PackedStringArray("chain.letter.2")

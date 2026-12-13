@@ -1,5 +1,6 @@
 extends RefCounted
 ## T523: 진짜 판의 덧조건 데이터(계획 R08e, 결정 5054 · 5056~5058). R08E_FILES는 C2 · C3가 채운다(C1은 빈 표).
+## 106이 첫 피 · 스침도 본 조건의 줄 넷을 더함(2867 — 갈래 칸 main · graze).
 ## T525: 걷기의 가짜 기록과 덧조건(결정 5053). 메모리 객체만 쓰고 로드한 자원은 읽기만 한다 — install_hand는 부르지 않는다.
 
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -9,8 +10,12 @@ const StoryWalk := preload("res://tests/story_walk.gd")
 const COMMISSION_DIR := "res://data/commissions"
 const PART := DT.Part
 
-## 파일 이름 → {"part": 본 조건 부위, "mod": "forbid" | "timed", "kind": 덧조건 kind}
+## 파일 이름 → {"part": 본 조건 부위, "mod": "forbid" | "timed", "kind": 덧조건 kind} + 106의 갈래 칸 "main"(기본 "part" · "first_blood"는 부위 · 감점 칸을 건너뜀) · "graze"(기본 0)
 const R08E_FILES := {
+	"letter_1": {"main": "first_blood", "mod": "forbid", "kind": 0},
+	"inn_2": {"main": "first_blood", "mod": "timed", "kind": 1},
+	"letter_2": {"main": "first_blood", "mod": "timed", "kind": 0},
+	"letter_4": {"part": PART.LEGS, "graze": 10, "mod": "forbid", "kind": 1},
 	"boar_drive": {"part": PART.HAT, "mod": "forbid", "kind": 1},
 	"hive_hireling": {"part": PART.LEGS, "mod": "forbid", "kind": 1},
 	"draper_silk": {"part": PART.TORSO, "mod": "forbid", "kind": 0},
@@ -71,10 +76,14 @@ func t523_overlay_data() -> String:
 		var c: Commission = by_name[stem]
 		var row: Dictionary = R08E_FILES[stem]
 		# ② 본 조건 · 덧조건
-		_expect(errs, c.conditions.size() == 1 and c.conditions[0] is TargetPartCondition, "[② %s] 본 조건이 부위 하나가 아니다" % stem)
-		if c.conditions.size() == 1 and c.conditions[0] is TargetPartCondition:
+		var first_main := str(row.get("main", "part")) == "first_blood"
+		if first_main:
+			_expect(errs, c.conditions.size() == 1 and c.conditions[0] is FirstBloodCondition, "[② %s] 본 조건이 첫 피 하나가 아니다" % stem)
+		else:
+			_expect(errs, c.conditions.size() == 1 and c.conditions[0] is TargetPartCondition, "[② %s] 본 조건이 부위 하나가 아니다" % stem)
+		if not first_main and c.conditions.size() == 1 and c.conditions[0] is TargetPartCondition:
 			var tp := c.conditions[0] as TargetPartCondition
-			_expect(errs, tp.graze_penalty == 0, "[② %s] graze_penalty %d (기대 0)" % [stem, tp.graze_penalty])
+			_expect(errs, tp.graze_penalty == int(row.get("graze", 0)), "[② %s] graze_penalty %d (기대 %d)" % [stem, tp.graze_penalty, int(row.get("graze", 0))])
 			_expect(errs, tp.hit_penalty == 30, "[② %s] hit_penalty %d (기대 30)" % [stem, tp.hit_penalty])
 			_expect(errs, int(tp.target_part) == int(row["part"]), "[② %s] target_part %d (기대 %d)" % [stem, int(tp.target_part), int(row["part"])])
 		_expect(errs, c.modifiers.size() == 1, "[② %s] 덧조건 수 %d (기대 1)" % [stem, c.modifiers.size()])

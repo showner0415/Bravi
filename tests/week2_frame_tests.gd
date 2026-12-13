@@ -1685,6 +1685,9 @@ func _door_slot_of(c: Commission) -> Dictionary:
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		if String(slot["step_base"]) == c.resource_path:
 			return slot
+		# 계획 106 — 갈림 사본도 문 자리의 판이다(같은 줄의 step_base와 같은 날에 선다)
+		if slot.has("s2_end_split") and String(slot["s2_end_split"]["path"]) == c.resource_path:
+			return slot
 	return {}
 
 

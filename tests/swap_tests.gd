@@ -17,13 +17,14 @@ const PLANNED_SWAPS := {
 	"dyers_2": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.HEAD, true]]},
 	"easter_feud": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.HEAD, true]]},
 	"hive_pipe": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_HAND, true]]},
+	"dandy_refusal": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.TORSO, true]]},
 	"bet_head": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"bet_head_pre_hand": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 3},
 	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 3},
 }
-## C1 빈 배열, C2 넷, C3 여덟.
-const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth"]
+## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉.
+const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],

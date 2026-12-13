@@ -16,13 +16,13 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 150
+const ROW_COUNT := 170
 const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 쉰아홉 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 예순아홉 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -412,6 +412,53 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "dance_booth.tres", "다른 곳",
 		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
 		_attack(18.0, AR.HIT, PART.SWORD_ARM), _attack(22.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# 106의 연계 ㉡ · ㉠ 일곱과 한 번뿐인 판 셋(결정 2856~2858): 같은 조건의 앞 줄을 경로만 바꿔 쓴다. 실수의 감점은 본뜬 줄과 같은 셈.
+	# inn_1(몸통 · 스침도) · letter_3(칼 든 팔 · 스침도): physician_2 줄 — 다른 부위 스침 -10 둘 · 다른 부위 유효타 -30.
+	rows.append(_row(CHAINS + "inn_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "inn_1.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "letter_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "letter_3.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_ARM)], win, 50, 50, true))
+	# inn_2(첫 피 + 종 뒤): wedding_2 첫 피 + r08c_after_bell 줄 — 종(60초) 앞에서 끝내면 -50. 해냄은 125초에 끝.
+	rows.append(_row(CHAINS + "inn_2.tres", "해냄",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
+	rows.append(_row(CHAINS + "inn_2.tres", "일찍",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
+	# letter_2(첫 피 + 종 전): r08c_before_feast 줄 — 종(55초) 뒤에 끝내면 -30.
+	rows.append(_row(CHAINS + "letter_2.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 20.0))
+	rows.append(_row(CHAINS + "letter_2.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 100.0))
+	# letter_1(첫 피 + 찌르기 금지): draper_silk 줄 — 가운데 열 공격은 막혀도 센다 -25.
+	rows.append(_row(CHAINS + "letter_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "letter_1.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	# inn_3(무장 해제 셋): relic_4 줄.
+	rows.append(_row(CHAINS + "inn_3.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(CHAINS + "inn_3.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# letter_4(다리 · 스침도 + 멀리로 물러섬 금지): hive_hireling 줄 — 물러섬 -25(스침 없는 대본이라 스침도 감점 없음).
+	rows.append(_row(CHAINS + "letter_4.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.LEGS, left)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "letter_4.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.LEGS)], win, 75, 75, true))
+	# dandy_refusal(차례 칼 든 팔 → 몸통): draper_gown 줄 — 마지막 단계 부위를 먼저 스치면 어김 -25.
+	rows.append(_row(VARIANTS + "dandy_refusal.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dandy_refusal.tres", "몸통 먼저",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# porter_stage(다리 · 유효타만) · draper_customs(머리 · 유효타만): relic_3 줄 — 다른 부위 유효타 -30.
+	rows.append(_row(VARIANTS + "porter_stage.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "porter_stage.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "draper_customs.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_customs.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
 	return rows
 
 

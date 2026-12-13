@@ -939,7 +939,9 @@ func late_placement_problems(lists: Array, base: Commission, late: Commission) -
 	var out: Array[String] = []
 	for entry: Dictionary in lists:
 		var cs: Array = entry["commissions"]
-		var is_b := String(entry["name"]).begins_with("tail_b")
+		# 계획 106 — 막간 창(79~98일차)의 머리 날 파일은 tail_b*를 그대로 실어 막간 목록과 같다
+		var day_n := int(entry["day"])
+		var is_b := String(entry["name"]).begins_with("tail_b") or (day_n >= Tables.TAIL_B_FROM and day_n < Tables.TAIL_C_FROM)
 		if cs.has(late) and not is_b:
 			out.append("[⑤ 라] %s: tail_b*가 아닌 목록에 late_base가 서 있다" % entry["name"])
 		if is_b and cs.has(base):
@@ -1151,7 +1153,11 @@ func t426_recurring() -> String:
 			elif entry["name"] == "tail_b2.tres":
 				copy_cs.append(s0_c)
 			bad_lists.append({"name": entry["name"], "day": entry["day"], "commissions": copy_cs})
+		bad_lists.append({"name": "day_100.tres", "day": 100, "commissions": [late_base_c]})
+		var ok_window := late_placement_problems([{"name": "day_88.tres", "day": 88, "commissions": [late_base_c]}], s0_c, late_base_c)
+		_expect(errs, ok_window.is_empty(), "[어김 ⑤ 라] 막간 창(88일차) 머리 날의 late_base를 잘못 잡는다")
 		var bad_late := late_placement_problems(bad_lists, s0_c, late_base_c)
+		_expect(errs, _has(bad_late, "day_100.tres"), "[어김 ⑤ 라] 막간 창 밖(100일차) 머리 날에 선 late_base를 못 잡는다")
 		_expect(errs, _has(bad_late, "tail_1.tres"), "[어김 ⑤ 라] tail_1에 선 late_base를 못 잡는다")
 		_expect(errs, _has(bad_late, "tail_b2.tres"), "[어김 ⑤ 라] tail_b2에 선 S0을 못 잡는다")
 		var same_dialogue := late_base_c.duplicate() as Commission

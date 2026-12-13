@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "자노비의 누이 프루덴차"
+dialogue = "프루덴차입니다. 아버지가 진 판의 판값이 공증 장부에 아직 빚으로 남았습니다. 장부는 제가 맡아 왔고요. 맞은편 집은 칙령 전에 그 줄을 판으로 받겠답니다. 대리는 법학부 학생 페루초입니다. 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다고 합니다.
+칼 든 팔에 줄 하나면 그 빚 줄을 반으로 줄이기로 했습니다. 다른 데는 스치지도 마세요. 의뢰서엔 이번에도 동생 이름을 썼습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "팔에 줄 하나로 빚 줄이 반이 됐습니다. 장부엔 제 글씨로 고쳐 적었습니다."
+decline_line = "알겠습니다. 빚 줄은 장부에 그대로 두지요."
+fail_line = "빚 줄은 그대로입니다. 맞은편 집은 칙령 날을 기다리겠답니다. 값은 드릴 수 없습니다."
+partial_line = "줄은 났는데 다른 데도 스쳤습니다. 학생이 교본대로 따지는군요. 덜겠습니다."
+haggle_agree_line = "셈해 보니 되겠습니다."
+haggle_refuse_line = "그 값은 제 장부에 안 맞습니다."
+sets_flags = PackedStringArray("chain.letter.3")
+requires_flags = PackedStringArray("chain.letter.2")
+excluded_flags = PackedStringArray("chain.letter.3")

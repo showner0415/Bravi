@@ -52,6 +52,12 @@ const CROSSOVER := {
 	"relic_1": {"who": ["opponent_14.tres"], "decision": 2562},
 	"relic_4": {"who": ["opponent_14.tres"], "decision": 2562},
 	"physician_2": {"who": ["opponent_14.tres"], "decision": 2562},
+	# 결정 2856 · 2857: 106의 연계 ㉡ · ㉠ 가운데 되풀이 상대(13 · 11 · 01 · 03 · 12)가 선 판
+	"inn_2": {"who": ["opponent_13.tres"], "decision": 2856},
+	"inn_3": {"who": ["opponent_11.tres"], "decision": 2856},
+	"letter_1": {"who": ["opponent_01.tres"], "decision": 2857},
+	"letter_2": {"who": ["opponent_03.tres"], "decision": 2857},
+	"letter_3": {"who": ["opponent_12.tres"], "decision": 2857},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -83,7 +89,7 @@ const CHARACTER_KINDS := {
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
-	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "planned", "vincenza": "planned", "prudenza": "main", "pasqua": "planned",
+	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "planned", "vincenza": "planned", "prudenza": "main", "pasqua": "main",
 	"modesto": "planned", "concetta": "planned", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.

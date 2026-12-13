@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="6_forbid"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("6_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "프루덴차"
+dialogue = "프루덴차입니다. 이번 의뢰서엔 제 이름을 썼습니다. 판관께 낼 집안 청원서에 누구 이름이 오를지, 동생과 판 하나로 정하기로 했습니다. 동생은 두 번 물러서 헛치게 하면 물러서지 않고 곧장 다시 든다고 합니다.
+칼끝을 뒤로 크게 끌고 어깨를 다 열면, 막기를 뗐다 다시 올려 받으세요. 다리에 줄 하나, 다른 데는 스치지도 마세요. 멀리 물러서지도 마세요. 아버지가 그날 내준 한 걸음을 오늘은 우리가 안 내줍니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "다리에 줄 하나. 동생이 그 줄을 보고 웃었습니다. 청원서엔 동생 이름 곁에 제 이름도 오릅니다. 판관 앞엔 그래도 제 칼로 서겠답니다."
+decline_line = "알겠습니다. 의뢰서는 서랍에 넣어 두겠습니다. 제 이름이 적힌 채로요."
+fail_line = "청원서엔 동생 이름만 오릅니다. 그래도 이 의뢰서엔 제 이름이 남았군요. 값은 드릴 수 없습니다."
+partial_line = "줄은 났는데 셈이 덜 맞습니다. 덜겠습니다. 청원서엔 제 이름도 함께 오릅니다."
+haggle_agree_line = "제 이름으로 셈하겠습니다."
+haggle_refuse_line = "그 값은 제 장부에 안 맞습니다."
+sets_flags = PackedStringArray("knot.letter")
+requires_flags = PackedStringArray("chain.letter.3")
+excluded_flags = PackedStringArray("knot.letter")
+success_flags = PackedStringArray("letter_kept")
