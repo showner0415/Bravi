@@ -16,14 +16,19 @@
 #             reel : one file reel-duel.<Ext>, a line "reel,duel-<NN>,<frames>" per opponent (frames = Seconds * Fps +-1, file size > 0).
 #             probe: two "probe,duel,on|off," lines (recorded only).
 #   duel-tell reel only: three "cmp,duel-tell,<NN>,<attack>,<inside>,<after>,<breath tip max>" lines; after tell_in <= 0.01 px, inside <= 5.0 px (the breath's absolute tip cap).
+# stage (G11 7457, tests/motion_reel_stage.tscn: stage backdrop air layer only; -Stages alley,court,piazza,dock comma list, default all four; -Scene all stays the two counter scenes):
+#   phase: per stage 11 pngs phase-stage-<stage>-<closed|0|k1..k8|bright>.png and 11 lines "phase,stage-<stage>,..."
+#   reel : one file reel-stage.<Ext> (idle 3 s, thrust tell, side tell), a line "reel,stage-<stage>,<frames>" per stage (frames = Seconds * Fps +-1, file size > 0)
+#   probe: two "probe,stage-<stage>,on|off," lines per stage (recorded only; -First on|off)
 # Judges: exit code 0, no ERROR lines (a "resources still in use at exit" ERROR line is left to fail on purpose), the lines and files above.
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
 param(
 	[string]$Godot,
 	[ValidateSet('phase', 'reel', 'probe')][string]$Mode = 'phase',
-	[ValidateSet('counter', 'counter-pair', 'duel', 'duel-tell', 'all')][string]$Scene = 'all',
+	[ValidateSet('counter', 'counter-pair', 'duel', 'duel-tell', 'stage', 'all')][string]$Scene = 'all',
 	[string]$Opponents = '',
+	[string]$Stages = 'alley,court,piazza,dock',
 	[string]$Out,
 	[string]$Ext = 'avi',
 	[double]$Seconds = 0,
@@ -52,6 +57,7 @@ if ($Seconds -le 0) { $Seconds = if ($Mode -eq 'probe') { 10 } else { 8 } }
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 $oppList = @()
 if ($Opponents) { $oppList = @($Opponents -split ',' | Where-Object { $_ -ne '' } | ForEach-Object { '{0:D2}' -f [int]$_ }) }
+$stageList = @($Stages -split ',' | Where-Object { $_ -ne '' })
 if ($Scene -eq 'duel' -and $oppList.Count -eq 0) { $oppList = @(1..14 | ForEach-Object { '{0:D2}' -f $_ }) }
 if ($Scene -eq 'duel-tell' -and $Mode -ne 'reel') {
 	Write-Output 'RESULT: FAIL (duel-tell needs -Mode reel)'
@@ -88,7 +94,10 @@ foreach ($name in $scenes) {
 	$phaseOut = if ($Mode -eq 'phase') { "`"--out=$Out`"" } else { '' }
 	$isDuel = $name -like 'duel*'
 	$quit = if ($Mode -eq 'reel') { $quitFrames } else { 200000 }
-	if ($isDuel) {
+	if ($name -eq 'stage') {
+		if ($Mode -eq 'reel') { $quit = [int]([math]::Ceiling($Seconds * $Fps)) * $stageList.Count + 60 }
+		$run = cmd /c "`"$Godot`" --path `"$project`" $movieArg res://tests/motion_reel_stage.tscn --quit-after $quit -- --mode=$Mode $phaseOut --stages=$($stageList -join ',') --seconds=$Seconds --fps=$Fps --first=$First 2>&1"
+	} elseif ($isDuel) {
 		if ($name -eq 'duel-tell') { $quit = 200000 } elseif ($Mode -eq 'reel') { $quit = [int]([math]::Ceiling($Seconds * $Fps)) * $oppList.Count + 60 }
 		$oppArg = if ($name -eq 'duel') { "--opponents=$($oppList -join ',')" } else { '' }
 		$run = cmd /c "`"$Godot`" --path `"$project`" $movieArg res://tests/motion_reel_duel.tscn --quit-after $quit -- --mode=$Mode --scene=$name $phaseOut --seconds=$Seconds --fps=$Fps $oppArg 2>&1"
@@ -143,6 +152,37 @@ foreach ($name in $scenes) {
 			if ($null -eq $file -or $file.Length -le 0) { $reasons += "duel movie missing or empty" }
 		}
 		$summary += "duel reel $($oppList.Count) opponents"
+	} elseif ($name -eq 'stage') {
+		$want = [int]([math]::Round($Seconds * $Fps))
+		foreach ($sn in $stageList) {
+			if ($Mode -eq 'phase') {
+				$lines = @($run | Where-Object { $_ -match "^phase,stage-$sn," })
+				$pngs = @(@('closed', '0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'bright') | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-stage-$sn-$_.png") })
+				if ($lines.Count -ne 11) { $reasons += "stage-$sn phase lines $($lines.Count)" }
+				if ($pngs.Count -ne 11) { $reasons += "stage-$sn phase pngs $($pngs.Count), not 11" }
+			} elseif ($Mode -eq 'reel') {
+				$lines = @($run | Where-Object { $_ -match "^reel,stage-$sn," })
+				if ($lines.Count -ne 1) {
+					$reasons += "stage-$sn reel lines $($lines.Count)"
+				} else {
+					$got = [int](($lines[0] -split ',')[2])
+					if ([math]::Abs($got - $want) -gt 1) { $reasons += "stage-$sn reel frames $got, not $want" }
+				}
+			} else {
+				$lines = @($run | Where-Object { $_ -match "^probe,stage-$sn," })
+				if ($lines.Count -ne 2) { $reasons += "stage-$sn probe lines $($lines.Count)" }
+			}
+		}
+		if ($Mode -eq 'reel') {
+			if ($Ext -eq 'png') {
+				$frames = @(Get-ChildItem -LiteralPath (Split-Path -Parent $moviePath) -Filter '*.png' -ErrorAction SilentlyContinue)
+				if ($frames.Count -lt $want * $stageList.Count - 1) { $reasons += "stage png frames $($frames.Count)" }
+			} else {
+				$file = Get-Item -LiteralPath $moviePath -ErrorAction SilentlyContinue
+				if ($null -eq $file -or $file.Length -le 0) { $reasons += "stage movie missing or empty" }
+			}
+		}
+		$summary += "stage $Mode $($stageList.Count) stages"
 	} elseif ($Mode -eq 'phase') {
 		$lines = @($run | Where-Object { $_ -match "^phase,$name," })
 		$pngs = @(@(0..3) + @('blink') | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-$name-$_.png") })
