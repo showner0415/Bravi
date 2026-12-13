@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"gate_escort"
+text = "성문 밖 길잡이 우고가 순례 상단의 호위로 붙었다고 한다. 짐꾼 삯은 이제 상단 장부대로라나."
+after_chapter = &"circuit"
+wait_days = 16
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

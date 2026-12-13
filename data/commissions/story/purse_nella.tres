@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 35
+early_hint = "아직이에요"
+ready_text = "이제 쳐요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세탁부 넬라"
+dialogue = "세탁부 넬라예요. 칙령 초안이 붙자 견직 길드가 빨래터 자리 다툼을 법정으로 가져간대요. 우린 법정 갈 돈이 없어서 아낙들 삯을 모아 법정 안뜰의 판 하나를 얻었어요. 길드는 법정 대리 투사 디아만테를 샀고요. 그 여자 칼을 여덟 합 다 받아 준 다음에 이겨 주세요. 먼저 치면 길드가 그것부터 적어요. 그 여자는 칼이 세 합 내리 막히면 한 걸음 물러서며 낮게 벤대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 45
+tip_max = 20
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "다 받아 주고 이기셨어요. 그 여자가 판값 낸 쪽까지 적으래요. 아낙들 삯이에요."
+decline_line = "알겠어요. 아낙들하고 길드 회관 앞에라도 서 볼게요."
+fail_line = "빨래터 자리가 길드 명부에 올랐대요. 모은 삯은 아낙들한테 돌려줘야겠어요. 드릴 돈이 없어요."
+partial_line = "이기긴 했는데 먼저 쳤다고 한 줄 적혔대요. 길드가 그걸 들고 다녀요. 좀 깎을게요."
+haggle_agree_line = "아낙들한테 한 번 더 걷어 볼게요. 그 대신 다 받아 준 다음이에요."
+haggle_refuse_line = "법정 갈 돈이 없어서 온 거예요. 처음 값으로 해 주세요."
+sets_flags = PackedStringArray("diamante_met")

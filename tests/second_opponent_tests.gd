@@ -181,11 +181,11 @@ func t78_second_opponent() -> String:
 			want = "res://data/opponents/opponent_12.tres"
 		elif c.resource_path.get_file() in ["usurer_exam.tres", "masterpiece_1.tres", "masterpiece_2.tres", "masterpiece_3.tres", "wedding_1.tres", "washer_bank.tres"]:
 			want = "res://data/opponents/opponent_13.tres"
-		elif c.resource_path.get_file() in ["bet_hand.tres", "relic_1.tres", "relic_4.tres", "physician_2.tres", "porter_price.tres"]:
+		elif c.resource_path.get_file() in ["bet_hand.tres", "relic_1.tres", "relic_4.tres", "physician_2.tres", "porter_price.tres", "purse_tomaso.tres"]:
 			want = "res://data/opponents/opponent_14.tres"
 		elif c.resource_path.get_file() in ["dance_dawn.tres", "circuit_prudenza.tres"]:
 			want = "res://data/opponents/opponent_15.tres"
-		elif c.resource_path.get_file() == "draper_proxy.tres":
+		elif c.resource_path.get_file() in ["draper_proxy.tres", "purse_nella.tres"]:
 			want = "res://data/opponents/opponent_16.tres"
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:

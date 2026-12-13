@@ -900,6 +900,8 @@ func t523_cameo_data() -> String:
 		match String(chapter.id):
 			"circuit":
 				_expect(errs, chapter.cameos.size() == 2, "[③] circuit 증인 %d줄(기대 2)" % chapter.cameos.size())
+			"purse":
+				_expect(errs, chapter.cameos.size() == 2, "[③] purse 증인 %d줄(기대 2)" % chapter.cameos.size())
 			"hearing":
 				_expect(errs, chapter.cameos.size() >= 4, "[③] hearing 증인 %d줄(기대 4 이상)" % chapter.cameos.size())
 			"edict":
