@@ -39,7 +39,8 @@ P4 probe,stage-dock,on,600,16.667,16.667,17.418
 ```
   (줄 = `probe,장면,켬/멈춤,프레임 수,평균 ms,가장 긴 ms,TIME_PROCESS 평균 ms`)
 - **check027**: C2 앞 `V5 checked 820 lines · heads 0 fences 0`, `V7 checked 91 paths · missing-count 0`, `V8 sections ok True · sub13 ok True`, `V9 missing-count 0`. 뒤: `V5 checked 830 lines`(더한 열 줄)만 다르고 나머지 줄은 글자까지 같다(머리 0 · 빠진 경로 0 · 절 번호 그대로).
-- **확인 못 한 것**: 창에서의 체감(판 S-G13 — 사용자). `-Full`은 C3에서(7494c).
+- **`-Full`**: `check.ps1 -Full` OK — 트리 86acd22(fast 426 · stats 9 ALL PASS, smoke · counter 23 · storygold 42 · storygold100 · 상대 57 · 패턴 125 · UI 165, 부름 둘 — 7494c). `-Full`은 바탕과의 견줌 칸이 n/a라 찍기 SAME은 게임 코드 0줄로 갈음했다.
+- **확인 못 한 것**: 창에서의 체감(판 S-G13 — 사용자).
 
 ## 3. 계획과 다르게 한 것
 
