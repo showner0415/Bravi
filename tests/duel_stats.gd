@@ -73,6 +73,8 @@ var _flo_reached := 0
 var _flo_time_sum := 0.0
 var _flo_kind_sum: Array[int] = [0, 0, 0]
 var _flo_over_sum := 0
+var _flo_all_sum: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+var _flo_off_sum := 0
 ## 송곳 가림(계획 053 결정 837): last면 받아치는 조준이 막은 타격의 칸 그대로(counter를 덮는다), spike는 가림을 읽지 않을 확률.
 var _aim_last := false
 var _spike := 0.0
@@ -394,6 +396,8 @@ func _initialize() -> void:
 								_flo_time_sum = 0.0
 								_flo_kind_sum = [0, 0, 0]
 								_flo_over_sum = 0
+								_flo_all_sum = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+								_flo_off_sum = 0
 								_dis = {}
 								_acc = _new_acc()
 								_hab = _new_hab()
@@ -806,19 +810,32 @@ func _tally_flourish(record: DuelRecord) -> void:
 			for i in mini(kinds.size(), 3):
 				_flo_kind_sum[i] += int(kinds[i])
 			_flo_over_sum += int(w["over"])
+			var kinds_all: Array = w["kinds_all"]
+			for i in mini(kinds_all.size(), _flo_all_sum.size()):
+				_flo_all_sum[i] += int(kinds_all[i])
+			_flo_off_sum += int(w["off"])
 
 
 ## 관중 앞에서 의뢰에만 한 줄 더한다(다른 의뢰의 출력이 그대로이게).
 func _print_flourish(name: String, kind: String, opening: String, miss: float, tag: String) -> void:
-	var has_flourish := false
+	var flourish: FlourishCondition = null
 	for condition in _conditions:
-		has_flourish = has_flourish or condition is FlourishCondition
-	if not has_flourish:
+		if condition is FlourishCondition:
+			flourish = condition as FlourishCondition
+	if flourish == null:
 		return
 	var n := float(maxi(_scores.size(), 1))
-	print("flourish,%s,%s,opening=%s%s,miss=%.2f | 판 %d · 박수를 채운 판 %d · 채운 시각 평균 %.1f초 · 판당 박수 받아넘김 %.2f · 머리 스침 %.2f · 런지 %.2f · 되풀이 %.2f" % [
+	var recipe_tail := ""
+	# recipe가 찬 의뢰에만 재주별 박수와 안 치는 재주를 붙인다(빈 판의 줄은 옛 글자 그대로)
+	if not flourish.recipe.is_empty():
+		for key in flourish.recipe:
+			var k: int = FlourishCondition.KEYS.find(key)
+			if k >= 0:
+				recipe_tail += " · %s %.2f" % [flourish.clap_name(k), _flo_all_sum[k] / n]
+		recipe_tail += " · 안 치는 재주 %.2f" % (_flo_off_sum / n)
+	print("flourish,%s,%s,opening=%s%s,miss=%.2f | 판 %d · 박수를 채운 판 %d · 채운 시각 평균 %.1f초 · 판당 박수 받아넘김 %.2f · 머리 스침 %.2f · 런지 %.2f · 되풀이 %.2f%s" % [
 		name, kind, opening, tag, miss, _scores.size(), _flo_reached, _flo_time_sum / maxf(float(_flo_reached), 1.0),
-		_flo_kind_sum[0] / n, _flo_kind_sum[1] / n, _flo_kind_sum[2] / n, _flo_over_sum / n])
+		_flo_kind_sum[0] / n, _flo_kind_sum[1] / n, _flo_kind_sum[2] / n, _flo_over_sum / n, recipe_tail])
 
 
 # ================================================================ 계획 R04: 무장 해제 (결정 1463)

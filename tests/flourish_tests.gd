@@ -37,6 +37,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T542", "name": "머리 스침 여유: 시험 상대 · 진짜 판 상대 × 모든 단의 머리 열림 − (반응 + 예비)", "fn": t542_head_slack},
 		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
 		{"id": "T544", "name": "박수 소리(R09e2 5164): 새 박수마다 한 번 · 되풀이 · 찬 뒤 · 다른 조건 · 새 판", "fn": t544_clap_sound},
+		{"id": "T550", "name": "관중 앞에서 새 재주 여섯의 셈(R09i 5212~5214): 빈 판 불변 · 재주마다 하나 · 가름 차례 · off · 키 꼴 · 상한", "fn": t550_recipe_math},
 	]
 
 
@@ -248,7 +249,7 @@ func t541_flourish_data() -> String:
 			_expect(errs, count == 1, "[① %s] 관중 앞에서가 %d개" % [name, count])
 			_expect(errs, c.modifiers.is_empty(), "[① %s] 덧조건이 있다" % name)
 			_expect(errs, fl.per_kind >= 1, "[① %s] per_kind %d" % [name, fl.per_kind])
-			_expect(errs, fl.claps_needed >= 1 and fl.claps_needed <= FlourishCondition.CLAP_NAMES.size() * fl.per_kind, "[① %s] claps_needed %d (세 재주로 못 채움)" % [name, fl.claps_needed])
+			_expect(errs, fl.claps_needed >= 1 and fl.claps_needed <= fl.capacity(), "[① %s] claps_needed %d (세 재주로 못 채움)" % [name, fl.claps_needed])
 			_expect(errs, fl.short_penalty > 0, "[① %s] short_penalty %d" % [name, fl.short_penalty])
 			_expect(errs, fl.short_penalty * fl.claps_needed < 100, "[① %s] 박수 0이 0점이 된다" % name)
 			# ② 상대
@@ -437,6 +438,155 @@ func t544_clap_sound() -> String:
 	_clap(duel2, _p(1.0))
 	_expect(errs, _claps_heard(s2) == 0, "[⑧ 다른 조건] 박수 %d번 (기대 0)" % _claps_heard(s2))
 	_free_live()
+	return _result(errs)
+
+
+# ================================================================ T550
+
+const CL := FlourishCondition.Clap
+
+
+func _mk(recipe: Dictionary, part: int = -1, labels: Dictionary = {}, needed: int = 3) -> FlourishCondition:
+	var fl := FlourishCondition.new()
+	fl.claps_needed = needed
+	fl.clap_part = part
+	for key in recipe:
+		fl.recipe[key] = int(recipe[key])
+	for key in labels:
+		fl.labels[key] = str(labels[key])
+	return fl
+
+
+func _sweep_attack(sweep: bool = true) -> AttackData:
+	var a := AttackData.new()
+	a.sweep = sweep
+	if sweep:
+		a.chain = [AttackData.new(), AttackData.new()]
+	return a
+
+
+func _tell(t: float, habit: bool = false, atk: Variant = null) -> Dictionary:
+	return {"type": DuelRecord.TELL_START, "t": t, "attack": atk, "is_habit": habit}
+
+
+func _strike(t: float, result: int, next_strike: float = -1.0, extra: Dictionary = {}) -> Dictionary:
+	var ev := {"type": DuelRecord.STRIKE, "t": t, "result": result, "next_strike": next_strike}
+	ev.merge(extra, true)
+	return ev
+
+
+func _feint(t: float, bitten: bool = false) -> Dictionary:
+	return {"type": DuelRecord.FEINT, "t": t, "bitten": bitten, "next_strike": t + 0.6}
+
+
+func _sweep_events(t: float, broken: bool) -> Array:
+	var second := _strike(t + 1.2, SR.GRAZE if broken else SR.BLOCKED, t + 1.8, {"guard_miss": &"regrip"} if broken else {})
+	return [_tell(t, false, _sweep_attack()), _strike(t + 0.6, SR.BLOCKED, t + 1.2), second, _strike(t + 1.8, SR.BLOCKED)]
+
+
+func _all_arr(fl: FlourishCondition, events: Array) -> Array:
+	return fl.walk(_rec(events))["kinds_all"]
+
+
+func t550_recipe_math() -> String:
+	var errs: Array[String] = []
+	var meet_torso := _att(1.0, AR.GRAZE, PART.TORSO, {"meet": &"hit"})
+	# ① 빈 판 불변 — 새 사건은 박수도 off도 아니고, 반응 · 헛손질 뒤 받아넘김은 받아넘김이다
+	var base: Array = [meet_torso, _att(2.0, AR.GRAZE, PART.SWORD_HAND)]
+	base.append_array(_sweep_events(3.0, false))
+	base.append_array([_p(8.0), _h(12.0), _lunge(22.0), _a(30.0)])
+	var empty := FlourishCondition.new()
+	var w: Dictionary = empty.walk(_win(base))
+	_expect(errs, int(w["claps"]) == 3 and w["kinds"] == [1, 1, 1] and int(w["over"]) == 0 and int(w["off"]) == 0, "[① 빈 판] %s" % str(w))
+	_expect(errs, empty.evaluate(_win(base)) == 100, "[① 빈 판] 점수")
+	var react: Array = [_tell(1.0, true), _strike(2.0, SR.PARRIED), _a(5.0)]
+	_expect(errs, empty.walk(_win(react))["kinds"] == [1, 0, 0], "[① 빈 판] 반응의 받아넘김은 받아넘김")
+	var feint_then: Array = [_tell(1.0), _feint(1.5), _strike(2.0, SR.PARRIED), _a(5.0)]
+	_expect(errs, empty.walk(_win(feint_then))["kinds"] == [1, 0, 0], "[① 빈 판] 헛손질 뒤 받아넘김은 받아넘김")
+	_expect(errs, empty.attack_note(_rec([_att(1.0, AR.GRAZE, PART.SWORD_HAND)])) == "", "[① 빈 판] 손 스침은 글 없음")
+	# ② 명시한 기본 셋은 빈 판과 점수가 같다 — 맞받은 몸통 스침과 휩쓸기는 off
+	var basic := _mk({"parry": 1, "head": 1, "lunge": 1})
+	var wb: Dictionary = basic.walk(_win(base))
+	_expect(errs, int(wb["claps"]) == 3 and basic.evaluate(_win(base)) == 100 and int(wb["off"]) == 2, "[②] %s" % str(wb))
+	# ③ 재주마다 하나씩
+	var six := _mk({"meet": 1, "habit": 1, "feint": 1, "part": 1, "sweep": 1, "cover": 1}, PART.SWORD_HAND, {}, 6)
+	var ev6: Array = [meet_torso]
+	ev6.append_array([_tell(2.0, true), _strike(2.6, SR.BLOCKED, 3.0), _strike(3.0, SR.BLOCKED)])
+	ev6.append_array([_tell(4.0), _feint(4.5), _strike(5.0, SR.PARRIED)])
+	ev6.append_array([_att(8.0, AR.GRAZE, PART.SWORD_HAND)])
+	ev6.append_array(_sweep_events(9.0, false))
+	ev6.append_array([_strike(13.0, SR.BLOCKED, -1.0, {"cover": [0]}), _att(13.5, AR.GRAZE, PART.TORSO), _a(20.0)])
+	var w6: Dictionary = six.walk(_win(ev6))
+	_expect(errs, w6["kinds_all"] == [0, 0, 0, 1, 1, 1, 1, 1, 1] and int(w6["claps"]) == 6 and int(w6["off"]) == 0 and int(w6["over"]) == 0, "[③ 여섯] %s" % str(w6))
+	_expect(errs, six.evaluate(_win(ev6)) == 100, "[③ 여섯] 점수")
+	var neg_shove: Array = [_tell(1.0, true), _strike(2.0, SR.BLOCKED, -1.0, {"shove": true})]
+	_expect(errs, _all_arr(six, neg_shove)[CL.HABIT] == 0, "[③ 버릇] 밀침은 안 셈")
+	var neg_whiff: Array = [_tell(1.0, true), _strike(2.0, SR.WHIFF)]
+	_expect(errs, _all_arr(six, neg_whiff)[CL.HABIT] == 0, "[③ 버릇] 헛침은 안 셈")
+	var neg_mid: Array = [_tell(1.0, true), _strike(2.0, SR.PARRIED, 2.6)]
+	_expect(errs, _all_arr(six, neg_mid)[CL.HABIT] == 0, "[③ 버릇] 중간 타격은 안 셈")
+	var neg_stag: Array = [_tell(1.0, true), _s(1.5), _strike(2.0, SR.PARRIED)]
+	_expect(errs, _all_arr(six, neg_stag)[CL.HABIT] == 0, "[③ 버릇] 무너짐이 끊음")
+	var neg_bitten: Array = [_tell(1.0), _feint(1.5, true), _strike(2.0, SR.PARRIED, -1.0, {"bitten": true})]
+	_expect(errs, _all_arr(six, neg_bitten)[CL.FEINT] == 0, "[③ 헛손질] bitten은 안 셈")
+	var neg_old_feint: Array = [_tell(1.0), _feint(1.5), _tell(3.0), _strike(4.0, SR.PARRIED)]
+	_expect(errs, _all_arr(six, neg_old_feint)[CL.FEINT] == 0, "[③ 헛손질] 앞 패턴의 헛손질은 안 셈")
+	_expect(errs, _all_arr(six, _sweep_events(1.0, true))[CL.SWEEP] == 0, "[③ 휩쓸기] 뚫리면 안 셈")
+	var sweep_stag: Array = [_tell(1.0, false, _sweep_attack()), _strike(1.6, SR.BLOCKED, 2.2), _s(2.0), _strike(2.2, SR.BLOCKED), _strike(2.8, SR.BLOCKED)]
+	_expect(errs, _all_arr(six, sweep_stag)[CL.SWEEP] == 0, "[③ 휩쓸기] 무너짐이 끊음")
+	var sweep_habit: Array = _sweep_events(1.0, false)
+	sweep_habit[0] = _tell(1.0, true, _sweep_attack())
+	_expect(errs, _all_arr(six, sweep_habit)[CL.SWEEP] == 0, "[③ 휩쓸기] 버릇의 휩쓸기는 안 셈")
+	var sweep_plain: Array = _sweep_events(1.0, false)
+	sweep_plain[0] = _tell(1.0, false, _sweep_attack(false))
+	_expect(errs, _all_arr(six, sweep_plain)[CL.SWEEP] == 0, "[③ 휩쓸기] sweep 거짓인 길은 안 셈")
+	var cover_tell: Array = [_strike(1.0, SR.BLOCKED, -1.0, {"cover": [0]}), _tell(2.0), _att(2.5, AR.GRAZE, PART.TORSO)]
+	_expect(errs, _all_arr(six, cover_tell)[CL.COVER] == 0, "[③ 빈 줄] 사이에 예비 동작이면 안 셈")
+	var cover_none: Array = [_strike(1.0, SR.BLOCKED), _att(2.5, AR.GRAZE, PART.TORSO)]
+	_expect(errs, _all_arr(six, cover_none)[CL.COVER] == 0, "[③ 빈 줄] cover 없는 빈틈은 안 셈")
+	# ④ 가름 차례
+	var rp := _mk({"habit": 1, "parry": 1})
+	var react2: Array = [_tell(1.0, true), _strike(2.0, SR.PARRIED), _tell(3.0, true), _strike(4.0, SR.PARRIED), _tell(5.0, true), _strike(6.0, SR.PARRIED)]
+	var a2: Array = _all_arr(rp, react2)
+	_expect(errs, a2[CL.HABIT] == 1 and a2[CL.PARRY] == 1 and int(rp.walk(_rec(react2))["over"]) == 1, "[④] 버릇 칸 → 받아넘김 칸 → 되풀이")
+	var only_parry := _mk({"parry": 1})
+	_expect(errs, _all_arr(only_parry, [_tell(1.0, true), _strike(2.0, SR.PARRIED)])[CL.PARRY] == 1, "[④] 버릇 칸 없음 → 받아넘김")
+	var feint_only := _mk({"feint": 1})
+	_expect(errs, int(feint_only.walk(_rec([_p(2.0)]))["off"]) == 1, "[④] 헛손질 없는 받아넘김은 off")
+	var head_only := _mk({"head": 1})
+	var wm: Dictionary = head_only.walk(_rec([_att(1.0, AR.GRAZE, PART.HEAD, {"meet": &"hit"})]))
+	_expect(errs, int(wm["claps"]) == 0 and int(wm["off"]) == 1, "[④] 맞받은 머리 스침은 머리가 아님 %s" % str(wm))
+	var lunge_head := _mk({"lunge": 1, "head": 1})
+	_expect(errs, _all_arr(lunge_head, [_lunge(1.0, AR.GRAZE, PART.HEAD)])[CL.LUNGE] == 1, "[④] 런지로 머리 스침은 런지")
+	var hand_cover := _mk({"part": 1, "cover": 1}, PART.SWORD_HAND)
+	var hc: Array = [_strike(1.0, SR.BLOCKED, -1.0, {"cover": [0]}), _att(2.0, AR.GRAZE, PART.SWORD_HAND), _att(3.0, AR.GRAZE, PART.SWORD_HAND), _att(4.0, AR.GRAZE, PART.SWORD_HAND)]
+	var whc: Dictionary = hand_cover.walk(_rec(hc))
+	_expect(errs, whc["kinds_all"][CL.PART] == 1 and whc["kinds_all"][CL.COVER] == 1 and int(whc["over"]) == 1, "[④] 손 → 빈 줄 → 되풀이 %s" % str(whc))
+	# ⑤ off 글 · labels
+	var lg := _mk({"parry": 1, "lunge": 1})
+	_expect(errs, lg.attack_note(_rec([_h(5.0)])) == "머리 스침엔 박수 없음", "[⑤] off 글 '%s'" % lg.attack_note(_rec([_h(5.0)])))
+	var off_rec := _win([_h(5.0), _a(9.0)])
+	_expect(errs, "이 관중이 안 치는 재주: 머리 스침 1" in lg.explain(off_rec), "[⑤] off 줄 %s" % str(lg.explain(off_rec)))
+	_expect(errs, int(lg.live_meter(off_rec)["value"]) == 0 and lg.stagger_hint(_rec([_h(5.0)])) == "치지 마라 — 박수 0/3", "[⑤] off는 게이지를 안 움직임")
+	var lb := _mk({"habit": 1, "parry": 1}, -1, {"habit": "가면 찌름 받아냄"})
+	var lb_rec := _win([_tell(1.0, true), _strike(2.0, SR.PARRIED), _a(5.0)])
+	_expect(errs, "받은 박수: 가면 찌름 받아냄 1" in lb.explain(lb_rec), "[⑤] labels %s" % str(lb.explain(lb_rec)))
+	# ⑤-2 키 꼴
+	for fl in [empty, six, lb]:
+		var wk: Dictionary = fl.walk(_win(base))
+		var ka: Array = wk["kinds_all"]
+		_expect(errs, (wk["kinds"] as Array).size() == 3 and ka.size() == FlourishCondition.CLAP_NAMES.size() and ka.size() == CL.size(), "[⑤-2] 키 꼴")
+		_expect(errs, ka.slice(0, 3) == wk["kinds"], "[⑤-2] kinds_all 앞 세 칸")
+	var null_tell: Array = [_tell(1.0, false, null), _strike(2.0, SR.BLOCKED), _a(3.0)]
+	_expect(errs, int(six.walk(_win(null_tell))["claps"]) == 0, "[⑤-2] attack: null은 건너뜀")
+	# ⑥ 상한 · 글
+	var cap2 := FlourishCondition.new()
+	cap2.per_kind = 2
+	_expect(errs, cap2.capacity() == 6 and six.capacity() == 6 and basic.capacity() == 3, "[⑥] capacity")
+	var mixed := _mk({"part": 2, "cover": 1, "lunge": 1}, PART.SWORD_HAND)
+	_expect(errs, mixed.describe() == "관중 앞에서 — 박수 3번 뒤 유효타. 박수는 칼 든 손 스침 2번 · 송곳 빈 줄 스침 1번 · 런지 1번. 모자라면 하나에 -25.", "[⑥] 상한 2 글 '%s'" % mixed.describe())
+	var ones := _mk({"part": 1, "cover": 1, "lunge": 1}, PART.SWORD_HAND)
+	_expect(errs, ones.describe() == "관중 앞에서 — 박수 3번 뒤 유효타. 박수는 칼 든 손 스침 · 송곳 빈 줄 스침 · 런지 한 번씩. 모자라면 하나에 -25.", "[⑥] 한 번씩 글 '%s'" % ones.describe())
 	return _result(errs)
 
 
