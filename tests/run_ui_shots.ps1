@@ -22,6 +22,7 @@
 # Plan 100 C4 added one practice-screen shot: select-zanobi (164 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 101 C4 added three real chapter-6 shots: counter-ch6-key, closing-ch6-open, closing-ch6-kept (167 shots in all).
 # Plan 104 C4 added one practice-screen shot: select-diamante (168 shots in all; not a story shot, so no storyfit/wearhit line).
+# Plan 105 C4 added three real chapter-7 shots: counter-ch7-key, closing-ch7-open, closing-ch7-kept (171 shots in all).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -93,7 +94,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 168
+$count = 171
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -269,6 +270,7 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch4-page', 'counter-ch4-base', 'counter-ch4-side', 'closing-ch4-progress', 'closing-ch4-open', 'closing-ch4-kept', 'closing-ch4-failed', 'closing-ch4-declined', 'title-ch4',
 	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5', 'closing-ch5-cameo',
 	'counter-ch6-key', 'closing-ch6-open', 'closing-ch6-kept',
+	'counter-ch7-key', 'closing-ch7-open', 'closing-ch7-kept',
 	'closing-story-knots', 'closing-story-news')
 $storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
@@ -352,6 +354,7 @@ if (-not $Resolution) {
 		'closing-ch5-progress' = 'closing'; 'closing-ch5-open' = 'closing'; 'closing-ch5-retry' = 'closing'; 'closing-ch5-kept' = 'closing'; 'closing-ch5-failed' = 'closing'; 'closing-ch5-declined' = 'closing'; 'closing-ch5-cameo' = 'closing'
 		'title-ch5' = 'title'
 		'closing-ch6-open' = 'closing'; 'closing-ch6-kept' = 'closing'
+		'closing-ch7-open' = 'closing'; 'closing-ch7-kept' = 'closing'
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'; 'counter-interlude-kept' = 'prologue'; 'counter-interlude-failed' = 'prologue'
 	}
