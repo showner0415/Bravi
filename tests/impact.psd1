@@ -37,7 +37,7 @@
 		@{ Name = 'schedule'; Glob = @('data/days/*', 'data/tales/*', 'data/story/*', 'data/day_schedule.tres'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @('counter-ch', 'closing-ch', 'title-ch', 'counter-story', 'closing-story', 'counter-tale', 'closing-tale', 'counter-week2'); Sim = $false },
 		@{ Name = 'clients'; Glob = @('assets/art/clients/*'); Tests = @(); Steps = @(); Ui = @('counter-'); Sim = $false },
 		@{ Name = 'stages'; Glob = @('data/stages/*', 'assets/art/stages/*'); Tests = @(); Steps = @('opponent'); Ui = @('duel-'); Sim = $false },
-		@{ Name = 'hand-stage-motion'; Glob = @('data/stage_motion/*', 'assets/art/stages/air/*'); Tests = @('stage_motion_tests'); Steps = @('opponent'); Ui = @('duel-'); Sim = $false },
+		@{ Name = 'hand-stage-motion'; Glob = @('data/stage_motion/*', 'assets/art/stages/air/*', 'assets/art/stages/props/*', 'assets/art/stages/*_base.png'); Tests = @('stage_motion_tests'); Steps = @('opponent'); Ui = @('duel-'); Sim = $false },
 		@{ Name = 'golden-walk'; Glob = @('tests/golden/story_walk_*', 'tests/golden/tale_walk_*', 'tests/story_walk*.gd', 'tests/run_story_walk.ps1'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @(); Sim = $false },
 		@{ Name = 'test-helpers'; Glob = @('tests/opponent_states.gd', 'tests/quiet_exit.gd'); Tests = @(); Steps = @('ui', 'opponent', 'pattern', 'counter', 'smoke'); Ui = @(); Sim = $false },
 		@{ Name = 'run-ui'; Glob = @('tests/ui_shots.*', 'tests/run_ui_shots.ps1'); Tests = @(); Steps = @('ui'); Ui = @(); Sim = $false },

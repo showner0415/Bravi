@@ -1,7 +1,7 @@
 extends Node
 const QuietExit := preload("res://tests/quiet_exit.gd")
 ## G11 7457: 무대 층(StageMotion)의 녹화 도구. duel.tscn의 바탕(CanvasLayer -2 → Color → Stage)만 옮겨 세우고 붙이는 길은 게임과 같은 StageMotion.attach.
-## 모드 phase(무대마다 장 11: closed · 0 · k1~k8 · bright) · reel(상대 01: 대기 3초 → 찌르기 → 옆 베기 예비 동작) · probe(reel의 장면으로 켬 · 멈춤 프레임 시간).
+## 모드 phase(무대마다 장 13: closed · 0 · k1~k8 · bright · swing- · swing+, G12 7472: 물체 층도 붙이고 freeze_at) · reel(상대 01: 대기 3초 → 찌르기 → 옆 베기 예비 동작) · probe(reel의 장면으로 켬 · 멈춤 프레임 시간).
 ## 실행: tests/run_motion_reel.ps1 -Scene stage. 인자(-- 뒤): --mode= --stages= --out= --seconds= --fps= --first=on|off.
 ## 설정은 칸에 직접 넣고 저장하지 않으며, 끝에 되돌린다.
 
@@ -15,7 +15,7 @@ const STAGE_FMT := "res://data/stages/%s.tres"
 const ANCHOR := Vector2(640.0, 446.4)
 const IDLE_SECONDS := 3.0
 const TELL_GAP := 0.5
-const SHOT_TAGS: Array[String] = ["closed", "0", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "bright"]
+const SHOT_TAGS: Array[String] = ["closed", "0", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "bright", "swing-", "swing+"]
 
 var _mode := "phase"
 var _out := ""
@@ -28,6 +28,7 @@ var _saved_motion: Variant = null
 var _bg: CanvasLayer
 var _rect: TextureRect
 var _air: StageMotion
+var _props: StageProps
 var _view: OpponentView
 var _core: DuelCore
 var _opp: OpponentData
@@ -126,7 +127,8 @@ func _run_phase() -> void:
 		# 문을 닫은 장이 먼저: 잠김이면 attach가 아무것도 안 붙이고 null.
 		AmbientMotion.force_unlocked = false
 		_air = StageMotion.attach(_rect, stage)
-		if _air != null:
+		_props = StageProps.attach(_rect, stage)
+		if _air != null or _props != null:
 			print("ERROR: motion_reel_stage: attach with the door closed gave a layer (%s)" % stage_name)
 			_finish(1)
 			return
@@ -138,12 +140,16 @@ func _run_phase() -> void:
 			print("ERROR: motion_reel_stage: no layers for stage %s" % stage_name)
 			_finish(1)
 			return
+		_props = StageProps.attach(_rect, stage)
 		for tag in SHOT_TAGS:
 			if tag == "closed":
 				continue
 			var t := _phase_time(tag, d)
 			_air.freeze_at(t)
 			_air.advance(0.0)
+			if _props != null:
+				_props.freeze_at(t)
+				_props.advance(0.0)
 			await _draw_frames()
 			_save_shot(stage_name, tag, t)
 	_finish(0)
@@ -160,6 +166,18 @@ func _phase_time(tag: String, d: StageMotionData) -> float:
 			var t := d.fade_in + float(i) / 60.0
 			var v := StageMotion.light_wave(t, d.light_hz_a, d.light_hz_b, d.light_mix)
 			if v > best_v:
+				best_v = v
+				best_t = t
+		return best_t
+	if tag == "swing-" or tag == "swing+":
+		if d.props.is_empty():
+			return d.fade_in
+		var best_t := d.fade_in
+		var best_v := 0.0
+		for i in int(20.0 * 60.0) + 1:
+			var t := d.fade_in + float(i) / 60.0
+			var v := StageProps.angle_at(t, d.props[0], d.fade_in)
+			if (tag == "swing-" and v < best_v) or (tag == "swing+" and v > best_v):
 				best_v = v
 				best_t = t
 		return best_t
@@ -187,6 +205,7 @@ func _begin_stage() -> bool:
 		return false
 	_rect.texture = stage.texture
 	_air = StageMotion.attach(_rect, stage)
+	_props = StageProps.attach(_rect, stage)
 	if _air == null:
 		print("ERROR: motion_reel_stage: no layers for stage %s" % stage_name)
 		return false
@@ -224,6 +243,7 @@ func _find_attack(opp: OpponentData, kind: String) -> AttackData:
 ## 시각 t의 장면: 대기 3초 → 찌르기 예비 동작 → 잠깐 대기 → 옆 베기 예비 동작 → 그 끝에서 붙듦.
 func _apply_timeline(t: float, dt: float) -> void:
 	_air.advance(dt)
+	if _props != null: _props.advance(dt)
 	var end_a := IDLE_SECONDS + _atk_a.tell_time
 	var start_b := end_a + TELL_GAP
 	var end_b := start_b + _atk_b.tell_time

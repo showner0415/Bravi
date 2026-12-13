@@ -84,6 +84,7 @@ var _day_reported := false
 @onready var _sounds: DuelSounds = $Sounds
 @onready var _stage: TextureRect = $Background/Stage
 var _stage_air: StageMotion
+var _stage_props: StageProps
 
 
 func _ready() -> void:
@@ -201,6 +202,7 @@ func _apply_stage() -> void:
 		stage = load(DEFAULT_STAGE_PATH) as StageData
 	_stage.texture = stage.texture if stage != null else null
 	_stage_air = StageMotion.attach(_stage, stage)
+	_stage_props = StageProps.attach(_stage, stage)
 
 
 func _physics_process(delta: float) -> void:
@@ -452,6 +454,7 @@ func _update_views(delta: float) -> void:
 	_opponent_view.update_view(core, _display_time, delta)
 	if _stage_air != null:
 		_stage_air.advance(delta)
+	if _stage_props != null: _stage_props.advance(delta)
 	# 접촉점은 맞은 포즈·움찔 전의 자리여야 해서 예비 동안만, 판이 끝나기 전까지만 넘긴다(계획 H03 결정 930).
 	if core.player_state == DT.PlayerState.WINDUP and not core.ended:
 		_sword_view.set_contact(_opponent_view.contact_point(core.attack_part), _opponent_view.contact_rect(core.attack_part))

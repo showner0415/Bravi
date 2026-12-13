@@ -17,7 +17,7 @@
 #             probe: two "probe,duel,on|off," lines (recorded only).
 #   duel-tell reel only: three "cmp,duel-tell,<NN>,<attack>,<inside>,<after>,<breath tip max>" lines; after tell_in <= 0.01 px, inside <= 5.0 px (the breath's absolute tip cap).
 # stage (G11 7457, tests/motion_reel_stage.tscn: stage backdrop air layer only; -Stages alley,court,piazza,dock comma list, default all four; -Scene all stays the two counter scenes):
-#   phase: per stage 11 pngs phase-stage-<stage>-<closed|0|k1..k8|bright>.png and 11 lines "phase,stage-<stage>,..."
+#   phase: per stage 13 pngs phase-stage-<stage>-<closed|0|k1..k8|bright|swing-|swing+>.png and 13 lines "phase,stage-<stage>,..."
 #   reel : one file reel-stage.<Ext> (idle 3 s, thrust tell, side tell), a line "reel,stage-<stage>,<frames>" per stage (frames = Seconds * Fps +-1, file size > 0)
 #   probe: two "probe,stage-<stage>,on|off," lines per stage (recorded only; -First on|off)
 # Judges: exit code 0, no ERROR lines (a "resources still in use at exit" ERROR line is left to fail on purpose), the lines and files above.
@@ -157,9 +157,9 @@ foreach ($name in $scenes) {
 		foreach ($sn in $stageList) {
 			if ($Mode -eq 'phase') {
 				$lines = @($run | Where-Object { $_ -match "^phase,stage-$sn," })
-				$pngs = @(@('closed', '0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'bright') | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-stage-$sn-$_.png") })
-				if ($lines.Count -ne 11) { $reasons += "stage-$sn phase lines $($lines.Count)" }
-				if ($pngs.Count -ne 11) { $reasons += "stage-$sn phase pngs $($pngs.Count), not 11" }
+				$pngs = @(@('closed', '0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'bright', 'swing-', 'swing+') | Where-Object { Test-Path -LiteralPath (Join-Path $Out "phase-stage-$sn-$_.png") })
+				if ($lines.Count -ne 13) { $reasons += "stage-$sn phase lines $($lines.Count)" }
+				if ($pngs.Count -ne 13) { $reasons += "stage-$sn phase pngs $($pngs.Count), not 13" }
 			} elseif ($Mode -eq 'reel') {
 				$lines = @($run | Where-Object { $_ -match "^reel,stage-$sn," })
 				if ($lines.Count -ne 1) {

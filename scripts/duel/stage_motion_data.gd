@@ -48,3 +48,7 @@ extends Resource
 @export var mist_wave_px := 320.0
 ## 초당 가로 흐름(px).
 @export var mist_drift_px := 20.0
+@export_group("물체")
+## 물체를 오려 낸 바탕(원 해상도). props가 비면 안 쓴다.
+@export var base: Texture2D
+@export var props: Array[StagePropData] = []
