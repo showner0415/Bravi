@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
+
+[sub_resource type="Resource" id="Resource_amended"]
+script = ExtResource("2_branch")
+id = &"amended"
+requires_flags = PackedStringArray()
+after_chapter = &"edict"
+after_end = "kept"
+paragraph = "고친 조례 사본에 이 가게 이름이 적혀 있지요. 판관은 그 한 줄을 보고 왔대요. 위에서는 대리 결투까지 칙령으로 묶으려 한대요."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "조례는 옛 그대로예요. 판관은 그 장부를 보고 왔대요. 위에서는 칼이라면 대리든 아니든 칙령으로 막으려 한대요."
+
+[sub_resource type="Resource" id="Resource_cameo_w1"]
+script = ExtResource("3_cameo")
+flag = "story.end.edict.kept"
+text = "판관 이레네는 고친 조례의 사본을 장부 맨 앞에 끼워 두었다."
+ends = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cameo_w2"]
+script = ExtResource("3_cameo")
+flag = "story.end.edict.failed"
+text = "판관 이레네는 옛 조례의 장부를 덮지 않은 채 광장을 떠났다."
+ends = PackedStringArray()
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"circuit"
+title = "지켜보는 사람"
+key_tale = &"circuit_adele"
+side_tales = Array[StringName]([&"circuit_prudenza"])
+min_reputation = 20
+min_done = 12
+min_day = 80
+gap_days = 18
+latest_day = 115
+min_knots = 0
+requires_knots = Array[StringName]([])
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_amended"), SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_w1"), SubResource("Resource_cameo_w2")])
+retry_limit = 0
+mood_text = "광장 공증인 탁자 곁에 판관의 의자가 놓였다."
+open_text = "문을 닫을 무렵, 판관의 인장이 찍힌 쪽지가 문틈에 꽂혀 있었다. 칙령을 붙이기 전에 이 도시의 판을 보겠다는 말뿐이었다."
+end_text_kept = "아고스티노 사범이 몸통의 한 줄에 칼을 내렸다. 판관 이레네는 판이 끝날 때까지 의자에서 일어나지 않았고, 아델레의 장부 곁에 한 줄을 적었다."
+end_text_failed = "한 줄은 끝내 나지 않았다. 판관 이레네는 그 판도 그대로 적었다. 광장에서는 칙령이 대리 결투까지 묶으리라는 말이 돈다."
+end_text_declined = "가게는 판관 앞의 판을 돌려보냈다. 아델레는 다른 칼을 세웠고, 판관은 이 가게의 이름 칸을 비워 두었다고 한다."
+act = 2

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/throw_undetected_condition.gd" id="3_throw"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_throw"]
+script = ExtResource("3_throw")
+unguarded_suspicion = 20
+wrong_guard_suspicion = 5
+in_attack_suspicion = 0
+idle_period = 6.0
+idle_suspicion = 15
+far_allowance = 8.0
+far_suspicion_per_second = 5.0
+min_duration = 30.0
+early_loss_suspicion = 30
+min_blocks = 4
+few_blocks_suspicion = 20
+min_touches = 2
+few_touches_suspicion = 15
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "오라버니가 결투장을 하도 내고 다니더니, 이어 베다가 막혀도 한 박을 더 이어요. 한 번 끊겼다고 끝난 줄 알면 안 돼요. 막히면 성질을 못 이기고 크게 휘두르는 건 그대로고요.
+한 번만 이기면 그만둘 거라고 저는 아직 믿어요. 져 주세요. 봐준 티가 나면 더 날뛰니, 몇 번은 막고 받아쳐 주시되 이겨 버리시면 안 돼요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_throw")])
+base_reward = 40
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 3, "fail": -1}
+haggle_min_stars = 4
+success_line = "오라버니가 온 동네에 자랑하고 다녀요. 제 힘으로 이긴 줄 알아요. 아프셨을 텐데, 고맙습니다."
+decline_line = "…그렇지요. 져 달라는 부탁이 쉬울 리 없지요. 폐를 끼쳤어요."
+fail_line = "오라버니는 내일도 칼을 차고 나가겠지요. 부탁드린 건 이게 아니에요. 보수는 못 드려요."
+partial_line = "지기는 지셨는데 오라버니가 고개를 갸웃해요. 봐준 게 아니냐고요. 보수는 다 드릴 수가 없어요."
+haggle_agree_line = "알겠어요, 그 값에 해요. 대신 오라버니가 조금도 눈치채면 안 돼요."
+haggle_refuse_line = "죄송해요, 그 값은 어렵겠어요. 처음 값으로 해요. 덤도 줄여야겠어요."
+
+excluded_flags = PackedStringArray("story.act.2")

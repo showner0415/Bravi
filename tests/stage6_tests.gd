@@ -9,8 +9,8 @@ const COMMISSION_DIR := "res://data/commissions"
 const OPPONENT_DIR := "res://data/opponents/"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 ## 039가 셈한 앞의 다섯 검술. 이 밖의 이름이 새 검술이다.
-## 빌린 몸인 상대(결정 842). 새 상대가 빌린 몸으로 들어오면 여기에 적는다 — 078b · 082b · 084b · 086b가 비웠다.
-const ART_PENDING := []
+## 빌린 몸인 상대(결정 842). 새 상대가 빌린 몸으로 들어오면 여기에 적는다 — 078b · 082b · 084b · 086b가 비웠다. 100b가 자노비를 비운다. 104b가 디아만테를 비운다.
+const ART_PENDING := ["opponent_15.tres", "opponent_16.tres"]
 const OLD_STYLES := ["이어 베기", "휩쓸기", "뛰어드는 찌르기", "층층 찌르기", "엇박 찌르기"]
 const NEW_FRAMES := ["pair_hatter", "court_beehive", "noble_baker", "spar"]
 ## 1주차의 열여덟(T198). 데이터에 주차 칸이 없어 목록으로 가른다(결정 1332) — 3주차를 더할 때 이 목록은 그대로다.
@@ -197,6 +197,12 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 	# 문 자리의 before는 same_as의 같은 판 사본이다(결정 2271 · 2563).
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		copies[String(slot["before"])] = true
+		# s2_same_duel의 S2도 같은 판 사본이다(결정 2821).
+		if bool(slot.get("s2_same_duel", false)):
+			copies[String(slot["step_base"])] = true
+		# s2_end_split의 둘째 S2도 같은 판 사본이다(결정 2827).
+		if slot.has("s2_end_split"):
+			copies[String(slot["s2_end_split"]["path"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):
@@ -216,7 +222,22 @@ func _w2_key(c: Commission) -> String:
 	var who := "—"
 	if c.opponent != null:
 		who = c.opponent.resource_path.get_file()
-	return "%s|%s|%s" % [kinds, part, who]
+	var key := "%s|%s|%s" % [kinds, part, who]
+	# 덧조건이 다른 판은 다른 조합이다 — T404 _combo_key와 같은 뜻(R09f 5176). 넷째 조각이라 T198 ③의 조각 0 · 2는 그대로.
+	var mod_names: Array[String] = []
+	for mod in c.modifiers:
+		if mod != null:
+			var mscript: Script = mod.get_script()
+			var suffix := ""
+			if mod is ForbidCondition:
+				suffix = ":%d" % int((mod as ForbidCondition).kind)
+			elif mod is TimedCondition:
+				suffix = ":%d" % int((mod as TimedCondition).kind)
+			mod_names.append(mscript.resource_path.get_file() + suffix)
+	if mod_names.is_empty():
+		return key
+	mod_names.sort()
+	return key + "|" + ",".join(mod_names)
 
 
 ## 1막 끝 사본 셋은 한 단위 — 결정 2657.
@@ -412,7 +433,12 @@ func _w2_flags(errs: Array[String], old_list: Array[Commission], fresh: Array[Co
 	var added := {}
 	for c in fresh:
 		for f in c.sets_flags:
-			if not known.has(f) and not f.begins_with("chain.") and not f.begins_with("knot."):
+			# 새 얼굴의 문 표시(NEW_FACES gate)는 knot.처럼 연계 표시의 몫이라 세지 않는다(결정 2807)
+			var face_gate := false
+			for face: Dictionary in Tables.NEW_FACES.values():
+				if String(face["gate"]) == String(f):
+					face_gate = true
+			if not known.has(f) and not face_gate and not f.begins_with("chain.") and not f.begins_with("knot."):
 				added[f] = true
 	_expect(errs, added.size() <= 2, "[T198 ⑪] 새 플래그 %d (기대 2 이하: %s)" % [added.size(), str(added.keys())])
 	return added.size()

@@ -31,4 +31,4 @@ decline_line = "알겠어요. 그 결투장도 제가 받아 적어 둘게요."
 fail_line = "다리에 줄은 없었어요. 기록은 그대로인데 판은 사범님 쪽으로 적혔어요. 드릴 게 없어요."
 partial_line = "끝은 났는데 다른 데를 베셨대요. 그것도 그대로 적혔어요. 덜게요."
 requires_flags = PackedStringArray("story.end.edict.declined")
-excluded_flags = PackedStringArray("story.end.edict.kept", "story.end.edict.failed")
+excluded_flags = PackedStringArray("story.end.edict.kept", "story.end.edict.failed", "story.act.2")

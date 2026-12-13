@@ -383,6 +383,9 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		# 읽는 손(계획 078 결정 2130): 휩쓸기는 쥐고 이어 베기는 박마다 패리한다.
 		if guard_mode == "read":
 			return &"hold" if core.brain.is_sweep() else &"parry"
+		# 쥐고만 있는 손(계획 100 결정 2797): hold와 같은 난수 차례에서 올려 막기 예비에도 막기를 떼지 않는다.
+		if guard_mode == "keep":
+			return &"wrong_height" if hand.randf() < miss else &"keep"
 		return &"wrong_height" if hand.randf() < miss else &"hold"
 	var aim := func(ev: Dictionary) -> Variant:
 		if float(ev["recovery"]) <= 0.0:

@@ -11,8 +11,21 @@ const COMMISSION_DIR := "res://data/commissions"
 const DAY_DIR := "res://data/days"
 const OPPONENT_DIR := "res://data/opponents"
 
-## 073이 true로 바꾸면 문턱 모자람이 실패가 된다(결정 2194). 그 전에는 INFO 줄만 찍는다.
-const STRICT := false
+## 문턱을 켠다(073 결정 2704): 표(KNOWN_SHORT) 밖의 모자람만 실패이고, 1막 사람(STRICT_IDS)만 본다.
+const STRICT := true
+## 073 때 이미 있는 모자람(id → 판 · 단계 모자람과 채울 계획). 채워지면 INFO 표가 낡음.
+const KNOWN_SHORT := {
+	"raffaele": {"games": 1, "stages": 0, "to": "116"},
+	"ottavia": {"games": 1, "stages": 0, "to": "107"},
+}
+## 의뢰인 · 상대로 서지 않고 소식 · 증인 줄로만 서는 사람(결정 2781) — 3막 로드맵이 세우면 뺀다.
+const NEWS_ONLY_IDS: Array[String] = ["irene"]
+## 073 때의 1막 사람. 2 · 3막 사람은 그 막의 점검이 여기에 더한다.
+const STRICT_IDS: Array[String] = [
+	"adele", "agostino", "anselmo", "bartolo", "bastiano", "beatrice", "benedetto", "boar", "bruno", "cecilia", "clara", "cornelia",
+	"emilio", "ferruccio", "gasparo", "giovanna", "guglielmo", "ines", "leandro", "lorenzo", "lucia", "marzia", "matteo", "nella",
+	"nino", "orsola", "ottavia", "pippo", "raffaele", "rosanna", "sandro", "serafina", "silvio", "taddeo", "tomaso", "ugo", "vittorio",
+]
 ## 갈래 → 문턱: games = 판 수, stages = 단계 수(되풀이 의뢰인만). 예정은 셈 밖. guest의 1은 임시(지금 0명).
 const THRESHOLDS := {
 	"recurring_opponent": {"games": 4},
@@ -37,7 +50,7 @@ func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T422", "name": "인물 이름(2193): 의뢰인 끝 낱말과 상대 이름이 표에 있고 · 예정은 데이터에 안 서고 · 직함은 한 파일에만", "fn": t422_names},
 		{"id": "T423", "name": "인물 노트의 꼴(2192): 머리 = id · 칸 일곱(상대 여덟) · S0~S4 · 보임 표시 · 나오는 판의 경로", "fn": t423_notes},
-		{"id": "T424", "name": "판의 셈(2194, INFO): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
+		{"id": "T424", "name": "판의 셈(2194, 문턱 073 2704): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
 		{"id": "T425", "name": "플래그 고아 0(2192): 궤적의 백틱 플래그가 데이터에 있고 story.open · story.done은 안 쓴다", "fn": t425_flags},
 		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535) · late_base(2561), 어김 열둘", "fn": t426_recurring},
 		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
@@ -283,7 +296,7 @@ func _ticks(line: String) -> Array[String]:
 # ================================================================ T422
 
 ## 의뢰 항목: {"path", "client"}. opp_names: 상대 display_name들.
-func name_problems(entries: Array, opp_names: Array, characters: Dictionary, kinds: Dictionary, unnamed: Array) -> Array[String]:
+func name_problems(entries: Array, opp_names: Array, characters: Dictionary, kinds: Dictionary, unnamed: Array, news_only: Array = []) -> Array[String]:
 	var out: Array[String] = []
 	var uses := {}
 	var title_uses := {}
@@ -317,7 +330,7 @@ func name_problems(entries: Array, opp_names: Array, characters: Dictionary, kin
 		if kinds[person_id] == "planned":
 			if count > 0:
 				out.append("[이름] 예정 %s가 데이터에 %d번 섰다(그 계획이 갈래를 바꿔야 한다)" % [person_id, count])
-		elif count == 0:
+		elif count == 0 and not news_only.has(person_id):
 			out.append("[이름] %s가 데이터에 한 번도 안 선다(갈래 %s)" % [person_id, kinds[person_id]])
 	for kind_id: String in kinds:
 		if not ids.has(kind_id):
@@ -330,8 +343,8 @@ func t422_names() -> String:
 	var entries := _commission_entries()
 	var opp_names := _opponent_names()
 	_expect(errs, entries.size() > 0 and opp_names.size() > 0, "[①] 의뢰 · 상대 파일을 못 읽었다")
-	var real := name_problems(entries, opp_names, Tables.CHARACTERS, Tables.CHARACTER_KINDS, Tables.UNNAMED)
-	_expect(errs, real.is_empty(), "[①] 실제 데이터: %s" % "; ".join(real))
+	var real := name_problems(entries, opp_names, Tables.CHARACTERS, Tables.CHARACTER_KINDS, Tables.UNNAMED, NEWS_ONLY_IDS)
+	_expect(errs, real.is_empty(), "[①] 실제 데이터:%s" % "; ".join(real))
 
 	# 나쁜 표본: 표에 없는 이름 · 두 번 쓰인 직함 · 데이터에 선 예정 id · 갈래에만 있는 id.
 	var characters := {"가나": "aa", "다라": "bb", "마바": "cc"}
@@ -349,6 +362,13 @@ func t422_names() -> String:
 	_expect(errs, _has(bad, "예정 cc"), "[표본] 데이터에 선 예정 id가 안 잡혔다")
 	_expect(errs, _has(bad, "'모르는상대'"), "[표본] 표에 없는 상대가 안 잡혔다")
 	_expect(errs, _has(bad, "zz"), "[표본] 갈래에만 있는 id가 안 잡혔다")
+	var kinds_news := {"aa": "main", "bb": "main", "cc": "planned", "ee": "main"}
+	var characters_news := {"가나": "aa", "다라": "bb", "마바": "cc", "이이": "ee"}
+	var entries_ok := [{"path": "a", "client": "노름꾼 가나", "opponent": ""}, {"path": "b", "client": "다라", "opponent": ""}]
+	var news_ok := name_problems(entries_ok, [], characters_news, kinds_news, [], ["ee"])
+	_expect(errs, news_ok.is_empty(), "[표본] 소식만 사람의 0번이 잡혔다: %s" % "; ".join(news_ok))
+	var news_bad := name_problems(entries_ok, [], characters_news, kinds_news, [])
+	_expect(errs, _has(news_bad, "ee가 데이터에 한 번도"), "[표본] 표 밖 main의 0번이 안 잡혔다")
 	return _ok(errs)
 
 
@@ -374,7 +394,9 @@ func note_problems(parsed: Dictionary, characters: Dictionary, kinds: Dictionary
 			for plan_label in ["이름", PLANNED_FIELD]:
 				if not fields.has(plan_label) or _value(fields[plan_label]).is_empty():
 					out.append("[노트] %s: 예정 칸 '%s'가 없거나 비었다" % [person_id, plan_label])
-			continue
+			# 099: 예정이어도 노트가 와서 겉의 바람 칸이 있으면 온 노트의 꼴 검사를 받는다.
+			if not fields.has("겉의 바람"):
+				continue
 		var labels: Array[String] = []
 		labels.append_array(BASE_FIELDS)
 		if opp_ids.has(person_id):
@@ -458,6 +480,12 @@ func t423_notes() -> String:
 	_expect(errs, _has(bad, "## zz 머리가 표"), "[표본] 표에 없는 머리가 안 잡혔다")
 	_expect(errs, _has(bad, "cc의 ## 머리가 없다"), "[표본] 빠진 머리가 안 잡혔다")
 	_expect(errs, not _has(bad, "qq"), "[표본] 펜스 안의 ## qq가 머리로 읽혔다")
+	# 온 예정 노트: 겉의 바람 칸이 있으면 온 노트의 꼴 검사를 받고, 두 줄 머리는 통과한다.
+	var came := _sample_note("cc", false, ["no_s3"]).replace("- 이름: 이름 — 「이름」 · 갈래", "- 이름: 이름 — 예정\n- 예정: 099")
+	var came_bad := note_problems(parse_notes(_sample_head() + came + "\n"), {"다": "cc"}, kinds, [], exists)
+	_expect(errs, _has(came_bad, "cc: 궤적 S3 줄이 없다"), "[표본] 온 예정 노트의 빈 S3이 안 잡혔다")
+	var two_line := note_problems(parse_notes(_sample_head() + _sample_planned("cc") + "\n"), {"다": "cc"}, kinds, [], exists)
+	_expect(errs, two_line.is_empty(), "[표본] 두 줄 예정 머리가 잡혔다: %s" % "; ".join(two_line))
 	return _ok(errs)
 
 
@@ -513,8 +541,9 @@ func stage_count(lines: Array, exists: Callable) -> int:
 
 
 ## INFO 줄과 모자람 합. stages = id → 단계 수, note_paths = id → 노트 `나오는 판`의 경로들.
-func game_report(counts: Dictionary, stages: Dictionary, kinds: Dictionary, note_paths: Dictionary) -> Dictionary:
+func game_report(counts: Dictionary, stages: Dictionary, kinds: Dictionary, note_paths: Dictionary, known_short: Dictionary = KNOWN_SHORT, strict_ids: Array[String] = STRICT_IDS) -> Dictionary:
 	var info: Array[String] = []
+	var problems: Array[String] = []
 	var short := 0
 	var ids: Array = kinds.keys()
 	ids.sort()
@@ -528,20 +557,35 @@ func game_report(counts: Dictionary, stages: Dictionary, kinds: Dictionary, note
 		var need: int = rule["games"]
 		var lack := maxi(0, need - games)
 		short += lack
+		var stage_lack := 0
 		var line := "INFO T424 %s %s 판 %d/%d 모자람 %d" % [person_id, kind, games, need, lack]
 		if rule.has("stages"):
 			var made := int(stages.get(person_id, 0))
 			var stage_need: int = rule["stages"]
 			line += " 단계 %d/%d" % [made, stage_need]
-			short += maxi(0, stage_need - made)
+			stage_lack = maxi(0, stage_need - made)
+			short += stage_lack
 		info.append(line)
+		if lack + stage_lack > 0 and not strict_ids.has(person_id):
+			info.append("INFO T424 막 점검 전 %s" % person_id)
+		elif strict_ids.has(person_id):
+			var allowed_games := 0
+			var allowed_stages := 0
+			if known_short.has(person_id):
+				var row: Dictionary = known_short[person_id]
+				allowed_games = int(row.get("games", 0))
+				allowed_stages = int(row.get("stages", 0))
+			if lack > allowed_games or stage_lack > allowed_stages:
+				problems.append("%s 표 밖 모자람 판 %d(표 %d) 단계 %d(표 %d)" % [person_id, lack, allowed_games, stage_lack, allowed_stages])
+			elif lack < allowed_games or stage_lack < allowed_stages:
+				info.append("INFO T424 표가 낡음 %s" % person_id)
 		var listed: Array = note_paths.get(person_id, [])
 		for path: String in found["paths"]:
 			if not listed.has(path.trim_prefix("res://")):
 				info.append("INFO T424 %s 노트에 없는 판 %s" % [person_id, path])
 		if games < MIN_GAMES:
 			info.append("INFO T424 %s 판 셋 미만 %d" % [person_id, games])
-	return {"info": info, "short": short}
+	return {"info": info, "short": short, "problems": problems}
 
 
 ## 보임 표시 〔노트만 → <계획>〕의 수를 계획별로.
@@ -597,7 +641,10 @@ func t424_counts() -> String:
 		for assign_line in assignment_lines(parsed):
 			print(assign_line)
 		if STRICT:
-			_expect(errs, int(report["short"]) == 0, "[①] 문턱 모자람 합 %d(STRICT)" % int(report["short"]))
+			var report_problems: Array[String] = report["problems"]
+			_expect(errs, report_problems.is_empty(), "[①] 표 밖 문턱 모자람(STRICT): %s" % str(report_problems))
+		for strict_id: String in STRICT_IDS:
+			_expect(errs, Tables.CHARACTERS.values().has(strict_id), "[①] STRICT_IDS의 %s가 CHARACTERS에 없다" % strict_id)
 
 	# 표본: 한 파일은 하나 · 짝의 상대도 셈 · tales 밖은 셈 밖 · 낱말 머리 · 단계 수 · 문턱 줄.
 	var names := {"가스파로": "gasparo", "우고": "ugo"}
@@ -623,13 +670,28 @@ func t424_counts() -> String:
 	var exists := func(p: String) -> bool: return p == "res://data/ok.tres"
 	_expect(errs, stage_count(stage_text, exists) == 2, "[표본] 단계 수가 2가 아니다(경로가 있고 파일이 있는 줄만)")
 	var kinds := {"gasparo": "recurring_client", "ugo": "planned"}
-	var report_sample := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]})
+	var strict_sample: Array[String] = ["gasparo"]
+	var report_sample := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {"gasparo": {"games": 2, "stages": 2}}, strict_sample)
 	var info: Array[String] = report_sample["info"]
 	_expect(errs, _has(info, "INFO T424 gasparo recurring_client 판 2/4 모자람 2 단계 1/3"), "[표본] 문턱 줄이 틀렸다: %s" % str(info))
 	_expect(errs, _has(info, "INFO T424 gasparo 노트에 없는 판 b.tres"), "[표본] 노트에 없는 판이 안 잡혔다")
 	_expect(errs, _has(info, "INFO T424 gasparo 판 셋 미만 2"), "[표본] 셋 미만이 안 잡혔다")
 	_expect(errs, not _has(info, "ugo"), "[표본] 예정이 셈에 들었다")
 	_expect(errs, int(report_sample["short"]) == 4, "[표본] 모자람 합이 4가 아니다: %s" % str(report_sample["short"]))
+	var sample_problems: Array[String] = report_sample["problems"]
+	_expect(errs, sample_problems.is_empty(), "[표본] 표의 수와 같은 모자람이 problem이 됐다: %s" % str(sample_problems))
+	var no_strict: Array[String] = []
+	var outside := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {}, strict_sample)
+	var outside_problems: Array[String] = outside["problems"]
+	_expect(errs, outside_problems.size() == 1, "[표본] 표 밖 모자람이 problem 1이 아니다: %s" % str(outside_problems))
+	var fewer := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {"gasparo": {"games": 3, "stages": 3}}, strict_sample)
+	var fewer_problems: Array[String] = fewer["problems"]
+	var fewer_info: Array[String] = fewer["info"]
+	_expect(errs, fewer_problems.is_empty() and _has(fewer_info, "INFO T424 표가 낡음 gasparo"), "[표본] 덜 모자란 표가 낡음 INFO로만 잡히지 않았다")
+	var before_act := game_report(sample, {"gasparo": 1}, kinds, {"gasparo": ["a.tres"]}, {}, no_strict)
+	var before_problems: Array[String] = before_act["problems"]
+	var before_info: Array[String] = before_act["info"]
+	_expect(errs, before_problems.is_empty() and _has(before_info, "INFO T424 막 점검 전 gasparo"), "[표본] STRICT_IDS 밖 모자람이 막 점검 전 INFO로만 잡히지 않았다")
 	var plans := assignment_lines(parse_notes(_sample_note("aa", false)))
 	_expect(errs, plans == ["INFO T424 배정 094 칸 2", "INFO T424 배정 097 칸 1", "INFO T424 배정 3막 칸 2"], "[표본] 배정 줄이 틀렸다: %s" % str(plans))
 	return _ok(errs)
@@ -1097,6 +1159,8 @@ func t426_recurring() -> String:
 		_expect(errs, _has(late_problems(s0_c, same_dialogue, "표본"), "[⑥]"), "[어김 ⑥ late] 사연이 S0과 같은 late_base를 못 잡는다")
 	# ⑧ 문 자리(결정 2271).
 	var door_sample: Array = []
+	var s2_sample: Array = []
+	var split_sample: Array = []
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		var before := load(String(slot["before"])) as Commission
 		var same_as := load(String(slot["same_as"])) as Commission
@@ -1106,6 +1170,23 @@ func t426_recurring() -> String:
 			errs.append("[⑧] %s 문 자리의 파일을 못 읽었다" % slot_label)
 			continue
 		errs.append_array(door_problems(before, same_as, door_base, String(slot["gate"]), slot_label))
+		if bool(slot.get("s2_same_duel", false)):
+			var split_info: Dictionary = slot.get("s2_end_split", {})
+			var s2_excluded := PackedStringArray()
+			if not split_info.is_empty():
+				s2_excluded = PackedStringArray([String(split_info["flag"])])
+			errs.append_array(s2_same_duel_problems(same_as, door_base, String(slot["gate"]), String(slot["step_base"]).get_file(), s2_excluded))
+			if s2_sample.is_empty():
+				s2_sample = [same_as, door_base, String(slot["gate"])]
+			if not split_info.is_empty():
+				var split_c := load(String(split_info["path"])) as Commission
+				if split_c == null:
+					errs.append("[⑧ 마] %s 갈림 사본의 파일을 못 읽었다" % slot_label)
+				else:
+					errs.append_array(s2_split_problems(same_as, door_base, split_c, String(slot["gate"]), String(split_info["flag"]), String(split_info["path"]).get_file(), sched))
+					errs.append_array(s2_split_placement_problems(lists, door_base, split_c))
+					if split_sample.is_empty():
+						split_sample = [same_as, door_base, split_c, String(slot["gate"]), String(split_info["flag"])]
 		var slot_from := -1
 		for step: Dictionary in Tables.RECURRING_STEPS:
 			if String(step["base"]) == String(slot["step_base"]):
@@ -1123,7 +1204,98 @@ func t426_recurring() -> String:
 	_expect(errs, _has(door_placement_problems(swapped, d_before, d_base, d_from), "[⑧ 다]"), "[어김 ⑧ 다] S0이 before 앞에 있는 목록을 못 잡는다")
 	var lone_tail: Array = [{"name": "꼬리 표본", "day": -1, "commissions": [d_before]}]
 	_expect(errs, _has(door_placement_problems(lone_tail, d_before, d_base, d_from), "[⑧ 다]"), "[어김 ⑧ 다] before만 있는 꼬리 판을 못 잡는다")
+	# 어김(결정 2821): 첫 문단이 same_as와 같은 S2.
+	if s2_sample.is_empty():
+		errs.append("[⑧ 표본] s2_same_duel 문 자리가 표에 없다")
+	else:
+		var s2_same_as: Commission = s2_sample[0]
+		var same_para := (s2_sample[1] as Commission).duplicate() as Commission
+		same_para.dialogue = s2_same_as.dialogue
+		_expect(errs, _has(s2_same_duel_problems(s2_same_as, same_para, String(s2_sample[2]), "표본"), "[⑧ 라]"), "[어김 ⑧ 라] 첫 문단이 같은 S2를 못 잡는다")
+	# 어김(결정 2827): 갈림 사본의 requires가 [flag] 하나 · 사연이 s2와 같음 · 목록에서 s2 앞에 섬.
+	if split_sample.is_empty():
+		errs.append("[⑧ 표본] s2_end_split 문 자리가 표에 없다")
+	else:
+		var sp_same_as: Commission = split_sample[0]
+		var sp_s2: Commission = split_sample[1]
+		var sp_split: Commission = split_sample[2]
+		var sp_gate := String(split_sample[3])
+		var sp_flag := String(split_sample[4])
+		var flag_only := sp_split.duplicate() as Commission
+		flag_only.requires_flags = PackedStringArray([sp_flag])
+		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, flag_only, sp_gate, sp_flag, "표본", sched), "[⑧ 마]"), "[어김 ⑧ 마] requires가 [flag] 하나인 갈림 사본을 못 잡는다")
+		var same_text := sp_split.duplicate() as Commission
+		same_text.dialogue = sp_s2.dialogue
+		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, same_text, sp_gate, sp_flag, "표본", sched), "[⑧ 마]"), "[어김 ⑧ 마] 사연이 s2와 같은 갈림 사본을 못 잡는다")
+		var reversed_lists: Array = []
+		for entry: Dictionary in lists:
+			var rcs: Array = (entry["commissions"] as Array).duplicate()
+			var at_s2 := rcs.find(sp_s2)
+			var at_split := rcs.find(sp_split)
+			if at_s2 >= 0 and at_split >= 0:
+				rcs[at_s2] = sp_split
+				rcs[at_split] = sp_s2
+				reversed_lists.append({"name": entry["name"], "day": entry["day"], "commissions": rcs})
+		if reversed_lists.is_empty():
+			errs.append("[⑧ 표본] s2와 갈림 사본이 함께 선 날 목록이 없다")
+		else:
+			_expect(errs, _has(s2_split_placement_problems(reversed_lists, sp_s2, sp_split), "[⑧ 마]"), "[어김 ⑧ 마] 갈림 사본이 s2 앞에 선 목록을 못 잡는다")
 	return _ok(errs)
+
+
+## ⑧ (마) (결정 2827): 장 끝 표시로 갈리는 둘째 S2 — s2와 같은 판 · 첫 문단이 same_as와도 s2와도 다름, requires [문, flag] · excluded 빔, flag는 실제 일정 장의 끝 표시이고 그 장의 막이 문의 막.
+func s2_split_problems(same_as: Commission, s2: Commission, split: Commission, gate: String, flag: String, label: String, sched: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	for problem in same_problems(same_as, split, true, label):
+		out.append("[⑧ 마] " + problem)
+	var para := split.dialogue.get_slice("\n", 0)
+	if para == same_as.dialogue.get_slice("\n", 0) or para == s2.dialogue.get_slice("\n", 0):
+		out.append("[⑧ 마] %s: 사연의 첫 문단이 same_as나 s2와 같다" % label)
+	if split.requires_flags != PackedStringArray([gate, flag]) or not split.excluded_flags.is_empty():
+		out.append("[⑧ 마] %s: requires_flags가 [%s, %s]가 아니거나 excluded_flags가 있다" % [label, gate, flag])
+	for problem in line_problems(split, label):
+		out.append("[⑧ 마] " + problem)
+	if not flag.begins_with(StoryLine.END_PREFIX):
+		out.append("[⑧ 마] %s: %s가 장 끝 표시가 아니다" % [label, flag])
+	else:
+		var chapter_id := flag.get_slice(".", 2)
+		var found := false
+		for chapter in sched.chapters:
+			if chapter != null and String(chapter.id) == chapter_id:
+				found = true
+				if chapter.act != gate.get_slice(".", 2).to_int():
+					out.append("[⑧ 마] %s: 장 %s의 막 %d가 문 %s의 막과 다르다" % [label, chapter_id, chapter.act, gate])
+		if not found:
+			out.append("[⑧ 마] %s: 장 %s가 실제 일정에 없다" % [label, chapter_id])
+	return out
+
+
+## ⑧ (마) 놓임: s2가 있는 목록에서는 split이 바로 뒤, split이 있는 목록에서는 s2가 바로 앞.
+func s2_split_placement_problems(lists: Array, s2: Commission, split: Commission) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Dictionary in lists:
+		var cs: Array = entry["commissions"]
+		var at_s2 := cs.find(s2)
+		var at_split := cs.find(split)
+		if at_s2 >= 0 and at_split != at_s2 + 1:
+			out.append("[⑧ 마] %s: s2 뒤에 갈림 사본이 바로 없다" % entry["name"])
+		if at_split >= 0 and (at_s2 < 0 or at_split != at_s2 + 1):
+			out.append("[⑧ 마] %s: 갈림 사본 바로 앞에 s2가 없다" % entry["name"])
+	return out
+
+
+## ⑧ (라) (결정 2817 · 2821): s2_same_duel인 문 자리의 S2는 same_as와 같은 판이고 첫 문단만 다르며 requires_flags가 [문] 하나, excluded_flags는 `excluded`(기본 빔 — 갈림 줄은 [flag], 2827).
+func s2_same_duel_problems(same_as: Commission, s2: Commission, gate: String, label: String, excluded: PackedStringArray = PackedStringArray()) -> Array[String]:
+	var out: Array[String] = []
+	for problem in same_problems(same_as, s2, true, label):
+		out.append("[⑧ 라] " + problem)
+	if s2.dialogue.get_slice("\n", 0) == same_as.dialogue.get_slice("\n", 0):
+		out.append("[⑧ 라] %s: 사연의 첫 문단이 same_as와 같다" % label)
+	if s2.requires_flags != PackedStringArray([gate]) or s2.excluded_flags != excluded:
+		out.append("[⑧ 라] %s: requires_flags가 [%s] 하나가 아니거나 excluded_flags가 기대와 다르다" % [label, gate])
+	for problem in line_problems(s2, label):
+		out.append("[⑧ 라] " + problem)
+	return out
 
 
 # ================================================================ T427

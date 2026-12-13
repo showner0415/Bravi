@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/throw_undetected_condition.gd" id="3_throw"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_throw"]
+script = ExtResource("3_throw")
+unguarded_suspicion = 20
+wrong_guard_suspicion = 5
+in_attack_suspicion = 0
+idle_period = 6.0
+idle_suspicion = 15
+far_allowance = 8.0
+far_suspicion_per_second = 5.0
+min_duration = 30.0
+early_loss_suspicion = 30
+min_blocks = 4
+few_blocks_suspicion = 20
+min_touches = 2
+few_touches_suspicion = 15
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "칙령이 오면 결투로 빚 갚을 길이 막힌다고, 오라버니가 자노비라는 귀족의 끝을 보는 판에 이름을 넣겠대요. 제가 붙들어 약속을 받았어요. 오라버니는 이어 베다 막혀도 한 박을 더 잇고, 막히면 성질을 못 이기고 크게 휘둘러요.
+우리 같은 집 다툼은 법정에 낼 돈이 없어요. 끝을 안 보는 판이라도 남아야 해요. 이 판에서 한 번 이기면 그 판엔 안 간대요. 이제 오라버니한테 숨기는 건 없어요. 져 주세요. 구경꾼 앞이라 봐준 티가 나면 오라버니가 웃음거리가 돼요. 몇 번은 막고 받아쳐 주시고요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_throw")])
+base_reward = 40
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 3, "fail": -1}
+haggle_min_stars = 4
+success_line = "오라버니가 이긴 판 얘기만 해요. 그 판엔 안 간대요. 이젠 제 얘기도 해 볼까 봐요."
+decline_line = "…그렇지요. 오라버니는 제가 어떻게든 붙들어 볼게요."
+fail_line = "오라버니가 그 판에 이름을 넣으러 간대요. 부탁드린 건 이게 아니에요. 보수는 못 드려요."
+partial_line = "지기는 지셨는데 구경꾼들이 수군대요. 오라버니가 그 판에서 제대로 이기겠대요. 보수는 덜게요."
+haggle_agree_line = "그 값에 해요. 대신 구경꾼 눈에 티가 나면 안 돼요."
+haggle_refuse_line = "그 값은 어려워요. 처음 값으로 해요. 덤도 줄여야겠어요."
+
+requires_flags = PackedStringArray("story.act.2")

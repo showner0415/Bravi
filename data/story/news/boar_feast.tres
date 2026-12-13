@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"boar_feast"
+text = "길드가 축일에 광장 몰이를 한 번 더 연다고 한다. 지난 축제의 그 멧돼지를 다시 푼다나."
+after_chapter = &"ledger"
+wait_days = 9
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

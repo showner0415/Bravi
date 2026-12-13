@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "다른 도시의 옛 결투장을 돌다 왔다는 젊은 귀족 자노비가 새벽마다 제 마당에서 옛 판의 절차를 연습해요. 제자들 박자가 다 흐트러졌어요. 그 사람은 두 번 물러서 헛치게 하면 물러서지 않고 곧장 다시 든대요.
+칼끝을 뒤로 크게 끌고 어깨를 다 연 뒤에야 들어오니, 들고만 있던 막기로는 틈이 안 나요. 뗐다가 다시 올려 받으세요. 크게 흔들린 뒤에 몸통에 깔끔한 한 줄만 그어 주세요. 다른 데를 깊이 베면 군더더기니 깎을게요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "몸통에 한 줄, 군더더기 없었어요. 그 사람은 칼을 거두고 제자들에게 마당을 비켜 주더군요. 박자가 돌아왔어요."
+decline_line = "그래요… 새벽 박자는 제가 손뼉으로라도 지킬게요."
+fail_line = "몸통에 한 줄, 그것만 부탁드렸는데요. 새벽 연습은 그대로겠네요. 보수는 드릴 수 없어요."
+partial_line = "몸통에 긋기는 하셨는데 다른 데도 깊이 베셨네요. 군더더기가 많았어요. 보수는 깎을게요."
+requires_flags = PackedStringArray("zanobi_met")

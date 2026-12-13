@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/throw_undetected_condition.gd" id="3_throw"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_throw"]
+script = ExtResource("3_throw")
+unguarded_suspicion = 20
+wrong_guard_suspicion = 5
+in_attack_suspicion = 0
+idle_period = 6.0
+idle_suspicion = 15
+far_allowance = 8.0
+far_suspicion_per_second = 5.0
+min_duration = 30.0
+early_loss_suspicion = 30
+min_blocks = 4
+few_blocks_suspicion = 20
+min_touches = 2
+few_touches_suspicion = 15
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "칙령 소문에 광장 판이 말랐소. 남은 판돈은 죄다 바르톨로 그 녀석이 진다에 몰렸소. 지면 빚에 몰려 자노비라는 귀족의 끝을 보는 판에 이름을 넣을 거요. 그자는 베다 끊고 칼을 고쳐 쥐어 한 박을 더 잇고, 막히면 성질을 못 이기고 크게 휘두르오.
+나는 처음으로 한 푼도 안 걸었소. 그 녀석이 이기면 판 몫으로 빚이 덜어지오. 몰린 판을 뒤집는 짜고 치기요, 알고 하는 부탁이오. 져 주시오. 티가 나면 판이 엎어지니 몇 번은 막고 받아쳐 주시오."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_sly"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_throw")])
+base_reward = 65
+tip_max = 35
+reputation_effect = {"accept": -6, "success": 0, "fail": -2}
+haggle_min_stars = 2
+success_line = "판이 뒤집혀 다들 이를 가오. 그 녀석은 빚을 덜었고, 나는 한 푼도 못 벌었소. 개운하구려."
+decline_line = "허, 제 몫 없는 부탁은 칼잡이도 마다하는군."
+fail_line = "판대로 그 녀석이 졌소. 빚에 몰려 그 판에 이름을 넣으러 갔소. 몫은 없소."
+partial_line = "지긴 졌는데 연기가 서툴렀소. 판에서 수군대오. 당신 몫도 그만큼 깎이오."
+haggle_agree_line = "좋소, 그 값에 하지. 내 주머니에서 나가는 돈이오."
+haggle_refuse_line = "허, 내 몫도 없는 판이오. 처음 값이오. 덤은 줄어들 줄 아시오."
+requires_flags = PackedStringArray("story.act.2")

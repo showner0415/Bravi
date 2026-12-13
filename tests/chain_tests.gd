@@ -17,10 +17,12 @@ const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shov
 const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
-const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72}
+const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83}
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
 const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
-	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"}}  # 결정 2299 · 2576
+	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"},
+	"porter_price": {"day": 80, "gate": "knot.dyers"}, "washer_bank": {"day": 85, "gate": "knot.dyers"},
+	"watch_gown": {"day": 70, "gate": "knot.veteran"}}  # 결정 2299 · 2576 · 2719 · 2748
 const ONE_OFF_FROM := 15
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
@@ -49,6 +51,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T440", "name": "막 끝 이야기(2653 · 2657 · 2661): 표의 사본 셋 · 끝 표시 문 · 날 목록 밖 · 다시 온 길 · 사본끼리 같음(글 묶음은 글 칸만 다름)", "fn": t440_act_end_tales},
 		{"id": "T428", "name": "머리 둘(15일차부터) · 새 얼굴의 첫 판 · 결과 표시: 머리 둘 이하(뒤에 이야기 판 없음) · NEW_FACES의 문과 첫 판 앞의 상대 · 꼬리 판의 문 · 끝 판만 success_flags", "fn": t428_heads_faces_kept},
 		{"id": "T429", "name": "그날 줄의 앞 셋: 한 인물이 한 판의 의뢰인이면서 다른 판의 상대로 서지 않는다(15~98일차 날 파일 · 꼬리 일곱, 알려진 어김은 INFO)", "fn": t429_front_three},
+		{"id": "T451", "name": "맹세(1563 · 2011): `story.oath_bent` 의뢰는 궂은일 꼴 · 연계마다 하나까지 · 열쇠에는 없음", "fn": t451_oath_bent},
 	]
 
 
@@ -493,8 +496,11 @@ func _unit_id(c: Commission) -> String:
 func _same_duel_base(file: String) -> String:
 	# 문 자리의 before와 tail_b*의 late_base는 같은 판 사본이라 제 S0과 한 단위다(결정 2563).
 	for slot: Dictionary in Tables.DOOR_SLOTS:
-		if String(slot["before"]).get_file() == file:
-			return String(slot["same_as"]).get_file()
+		# s2_same_duel의 S2도 same_as와 같은 판이다. same_as가 late_base이면 S0까지 가야 해서 한 번 더 거친다(결정 2821).
+		# s2_end_split의 둘째 S2도 같은 판이다(결정 2827).
+		var split_file := String(slot["s2_end_split"]["path"]).get_file() if slot.has("s2_end_split") else ""
+		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file) or (split_file != "" and split_file == file):
+			return _same_duel_base(String(slot["same_as"]).get_file())
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		if step.has("late_base") and String(step["late_base"]).get_file() == file:
 			return String(step["base"]).get_file()
@@ -1202,6 +1208,9 @@ func _act_end_errors(schedule: DaySchedule, rows: Array) -> Array[String]:
 			for other: String in ACT_END_ENDS:
 				if other != end:
 					want_exc.append(Line.end_flag(chapter_id, other))
+			var extra_exc: Array = row.get("extra_excluded", [])
+			for extra in extra_exc:
+				want_exc.append(str(extra))
 			if c.requires_flags != want_req:
 				out.append("[②] %s의 requires_flags %s(기대 %s)" % [id, str(c.requires_flags), str(want_req)])
 			if c.excluded_flags != want_exc:
@@ -1331,16 +1340,23 @@ func _face_errors(schedule: DaySchedule, tails: Array, faces: Dictionary) -> Arr
 			out.append("[②] %s의 첫 판 %s가 일정에 없다" % [key, String(row.get("first_tale", ""))])
 			continue
 		var chain_id := String(first.chain)
-		var gate_from := -1
-		for entry in schedule.tales:
-			var tale := entry as TaleData
-			if tale != null and tale.chain == first.chain and tale.commission != null and tale.commission.sets_flags.has(gate):
-				gate_from = tale.from_day
-		var is_end := gate == "knot." + chain_id or gate.begins_with("chain.%s." % chain_id)
-		if not is_end or gate_from < 0:
-			out.append("[②] %s의 문 %s가 연계 %s의 끝 표시가 아니다" % [key, gate, chain_id])
-		elif gate_from < first.from_day:
-			out.append("[②] %s의 문 %s를 남기는 판의 날 %d가 첫 판의 날 %d보다 앞이다" % [key, gate, gate_from, first.from_day])
+		var is_side := first.chapter != &""
+		if is_side:
+			# 결정 2807: 첫 판이 장의 곁이면 문은 그 의뢰의 sets_flags의 유일한 값(연계의 끝 표시가 아니다)
+			var side_flags := first.commission.sets_flags if first.commission != null else PackedStringArray()
+			if side_flags != PackedStringArray([gate]):
+				out.append("[②] %s의 문 %s가 장 곁 %s의 sets_flags %s의 유일한 값이 아니다" % [key, gate, String(first.id), str(side_flags)])
+		else:
+			var gate_from := -1
+			for entry in schedule.tales:
+				var tale := entry as TaleData
+				if tale != null and tale.chain == first.chain and tale.commission != null and tale.commission.sets_flags.has(gate):
+					gate_from = tale.from_day
+			var is_end := gate == "knot." + chain_id or gate.begins_with("chain.%s." % chain_id)
+			if not is_end or gate_from < 0:
+				out.append("[②] %s의 문 %s가 연계 %s의 끝 표시가 아니다" % [key, gate, chain_id])
+			elif gate_from < first.from_day:
+				out.append("[②] %s의 문 %s를 남기는 판의 날 %d가 첫 판의 날 %d보다 앞이다" % [key, gate, gate_from, first.from_day])
 		var file := key + ".tres"
 		for n in range(1, 99):
 			var day := schedule.day_for(n)
@@ -1355,7 +1371,7 @@ func _face_errors(schedule: DaySchedule, tails: Array, faces: Dictionary) -> Arr
 					if _opp_file(side_c) != file:
 						continue
 					var is_first := listed != null and listed.id == first.id
-					var after_ok := n > first.from_day and (listed != null or side_c.requires_flags.has(gate))
+					var after_ok := side_c.requires_flags.has(gate) if is_side else (n > first.from_day and (listed != null or side_c.requires_flags.has(gate)))
 					if not is_first and not after_ok:
 						out.append("[②] %d일차에 %s가 첫 판 %s(%d일차)의 문 없이 선다" % [n, file, String(first.id), first.from_day])
 		for tail in tails:
@@ -1393,6 +1409,8 @@ func t428_heads_faces_kept() -> String:
 		tails.append(load("res://data/days/tail_%d.tres" % k))
 	for k in range(1, 8):
 		tails.append(load("res://data/days/tail_b%d.tres" % k))
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_c%d.tres" % k))
 	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
 	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
@@ -1424,6 +1442,8 @@ func t428_heads_faces_kept() -> String:
 	_expect(errs, _has_tag(_face_errors(live, [bad_tail], Tables.NEW_FACES), "[②]"), "[어김 ②] 문 없는 로산나 판을 꼬리에 두어도 못 잡는다")
 	var bad_gate := {"opponent_11": {"first_tale": "carnival_1", "gate": "chain.dojo.1", "decision": 0}}
 	_expect(errs, _has_tag(_face_errors(live, tails, bad_gate), "[②]"), "[어김 ②] 다른 연계의 표시를 문으로 둔 표를 못 잡는다")
+	var bad_side_gate := {"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_other", "decision": 0}}
+	_expect(errs, _has_tag(_face_errors(live, tails, bad_side_gate), "[②]"), "[어김 ②] 장 곁의 표시와 다른 문을 둔 표를 못 잡는다")
 	var bad_kept := _copy_schedule(live)
 	var kept_tale := _tale_in(live, "carnival_1").duplicate() as TaleData
 	var kept_commission := kept_tale.commission.duplicate() as Commission
@@ -1473,7 +1493,7 @@ func _t429_days(schedule: DaySchedule) -> Dictionary:
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
-	for prefix in ["tail_", "tail_b"]:
+	for prefix in ["tail_", "tail_b", "tail_c"]:
 		for k in range(1, 8):
 			var tail := load("res://data/days/%s%d.tres" % [prefix, k]) as DayData
 			days[tail.resource_path.get_file().get_basename()] = tail
@@ -1517,4 +1537,70 @@ func t429_front_three() -> String:
 	_expect(errs, not _person_clashes(moved, 0).is_empty(), "[어김] 전체 목록의 겹침을 못 센다")
 	var alone: Array = [_t429_commission("멋쟁이 로렌초", "03")]
 	_expect(errs, _person_clashes(alone, 3).is_empty(), "[허용] 같은 판 안의 둘을 겹침으로 센다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T451
+
+const OATH_FLAG := "story.oath_bent"
+
+
+func _t451_tres(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	for file in DirAccess.get_files_at(dir_path):
+		if file.ends_with(".tres"):
+			out.append(dir_path.path_join(file))
+	for sub in DirAccess.get_directories_at(dir_path):
+		out.append_array(_t451_tres(dir_path.path_join(sub)))
+	out.sort()
+	return out
+
+
+func _t451_is_oath(c: Commission) -> bool:
+	return c != null and c.success_flags.has(OATH_FLAG)
+
+
+func t451_oath_bent() -> String:
+	var errs: Array[String] = []
+	var script_counts := {}
+	var oath_paths: Array[String] = []
+	for path in _t451_tres(COMMISSION_DIR):
+		var c := load(path) as Commission
+		if c == null:
+			continue
+		for condition in c.conditions:
+			var script_name := (condition.get_script() as Script).resource_path.get_file()
+			script_counts[script_name] = int(script_counts.get(script_name, 0)) + 1
+		if _t451_is_oath(c):
+			oath_paths.append(path.trim_prefix(COMMISSION_DIR + "/").trim_suffix(".tres"))
+			_expect(errs, int(c.reputation_effect.get("success", 0)) < 0, "[①] %s: oath_bent인데 success 평판이 음수가 아니다" % path)
+	var per_chain := {}
+	var by_id := {}
+	for path in _t451_tres("res://data/tales"):
+		var tale := load(path) as TaleData
+		if tale == null:
+			continue
+		by_id[String(tale.id)] = tale
+		if tale.chain != &"" and _t451_is_oath(tale.commission):
+			per_chain[String(tale.chain)] = int(per_chain.get(String(tale.chain), 0)) + 1
+	for chain_id: String in per_chain:
+		_expect(errs, int(per_chain[chain_id]) <= 1, "[②] 연계 %s에 oath_bent 판이 %d개다" % [chain_id, int(per_chain[chain_id])])
+	var chapter_count := 0
+	for path in _t451_tres("res://data/story"):
+		if not path.get_file().begins_with("chapter_"):
+			continue
+		var chapter := load(path) as StoryChapter
+		if chapter == null or chapter.key_tale == &"":
+			continue
+		chapter_count += 1
+		var key_tale: TaleData = by_id.get(String(chapter.key_tale))
+		_expect(errs, key_tale != null, "[③] %s의 열쇠 이야기 %s를 못 찾았다" % [path, String(chapter.key_tale)])
+		if key_tale != null:
+			_expect(errs, not _t451_is_oath(key_tale.commission), "[③] 열쇠 의뢰 %s에 oath_bent가 있다" % String(chapter.key_tale))
+	_expect(errs, chapter_count > 0, "[③] 장 열쇠를 하나도 못 읽었다")
+	var script_names: Array = script_counts.keys()
+	script_names.sort()
+	for script_name: String in script_names:
+		print("  INFO T451 조건 %s %d" % [script_name, int(script_counts[script_name])])
+	print("  INFO T451 oath_bent %s" % str(oath_paths))
 	return "OK" if errs.is_empty() else " / ".join(errs)

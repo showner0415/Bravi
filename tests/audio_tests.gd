@@ -70,7 +70,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T6170", "name": "장면 안의 곡 바꾸기 · 의뢰의 곡 칸 읽기(6201 · 6205 · 6206)", "fn": t6170_set_music},
 		{"id": "T6171", "name": "결투의 곡 때: 맞붙음 · 끝 · 다시 하기(6202~6204 · 6208)", "fn": t6171_duel_music_timing},
 		{"id": "T6172", "name": "맞붙음과 읽기의 시간(봇 14판, 6202 · 6203)", "fn": t6172_engage_time},
-		{"id": "T6173", "name": "의뢰의 곡 칸: 예외 열여섯 · 나머지 빈 칸 · 곡 파일(6201 · 6209)", "fn": t6173_commission_music_slots},
+		{"id": "T6173", "name": "의뢰의 곡 칸: 예외 열아홉 · 나머지 빈 칸 · 곡 파일(6201 · 6209)", "fn": t6173_commission_music_slots},
 	]
 
 
@@ -1352,11 +1352,16 @@ func t6173_commission_music_slots() -> String:
 		"res://data/commissions/story/hearing_anselmo.tres",
 		"res://data/commissions/story/scar_nino.tres",
 		"res://data/commissions/story/edict_anselmo.tres",
+		"res://data/commissions/story/circuit_adele.tres",
+		"res://data/commissions/story/purse_nella.tres",
 		"res://data/commissions/variants/sister_sword.tres",
 	]
 	var sly: Array[String] = [
 		"res://data/commissions/throw_match.tres",
 		"res://data/commissions/variants/throw_bet.tres",
+		# 102 2817: 같은 판 사본이라 곡도 같다.
+		"res://data/commissions/variants/throw_bet_pre_act2.tres",
+		"res://data/commissions/variants/throw_bet_s2.tres",
 		"res://data/commissions/variants/after_baker.tres",
 		"res://data/commissions/variants/throw_match_s1_kept.tres",
 		"res://data/commissions/variants/throw_match_s1_failed.tres",

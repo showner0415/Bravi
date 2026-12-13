@@ -1441,8 +1441,9 @@ class Driver extends Node:
 			&"lg_first":
 				if not _lg_check_counter(day, n + 1):
 					return
-				if n == 98 and _schedule.day_for(99) != _schedule.day_for(92):
-					_fail("긴 일정 다리: 99일차가 92일차의 하루와 같은 객체가 아님")
+				# 102 2816: 99일차부터 tail_c라 한 주 뒤(106)와 견준다.
+				if n == 98 and _schedule.day_for(99) != _schedule.day_for(106):
+					_fail("긴 일정 다리: 99일차가 106일차의 하루와 같은 객체가 아님")
 					return
 				print("DAY SMOKE 긴 일정 %d일차: 손님 %d · 다음 날 %d일차 손님 %d" % [n, _today_guests, n + 1, day.commission_count()])
 				_press_or_fail(scene, "Quit")

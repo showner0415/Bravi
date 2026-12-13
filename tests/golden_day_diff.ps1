@@ -1,10 +1,12 @@
 # Plan 079 decision 2268: day-keyed golden compare (does not run Godot). ASCII only, PowerShell 5.1.
 # story_walk_*: lines starting with walk, or digest, are keyed by (kind, hand = col 2, day = col 3). tale_walk_*: lines whose col 2 is an integer are keyed by (hand = col 1, day = col 2).
+# -SkipFrame: story walk, lines are compared without the frame columns (col 10 on); digest, lines stay byte for byte.
 # Other lines (summaries) are compared as a multiset and only counted. Prints one golddays line per file and a final RESULT line.
 param(
 	[Parameter(Mandatory = $true)][string]$Before,
 	[Parameter(Mandatory = $true)][string]$After,
-	[int]$MinDay = 18
+	[int]$MinDay = 18,
+	[switch]$SkipFrame
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,6 +35,9 @@ function Read-Golden([string]$path, [bool]$isStory) {
 			}
 		}
 		if ($key -ne '') {
+			if ($SkipFrame -and $isStory -and $cols[0] -ceq 'walk' -and $cols.Count -gt 9) {
+				$line = [string]::Join(',', $cols[0..8])
+			}
 			$keyed[$key] = $line
 			$days[$key] = $day
 		} else {

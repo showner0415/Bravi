@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"circuit_draft"
+text = "판관 이레네가 광장 게시판에 칙령 초안을 붙이게 했다고 한다. 사사로운 다툼은 법정으로 가져오라나."
+after_chapter = &"circuit"
+wait_days = 5
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

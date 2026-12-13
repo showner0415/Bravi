@@ -30,6 +30,8 @@ const ASSIGNED := {
 	"draper_apron.tres": "piazza.tres", "bet_head.tres": "piazza.tres", "dance_shove.tres": "court.tres",
 	"draper_apron_s1_kept.tres": "piazza.tres", "draper_apron_s1_failed.tres": "piazza.tres", "dance_shove_s1_done.tres": "court.tres",
 	"draper_belt.tres": "piazza.tres", "dance_hall.tres": "court.tres",
+	"porter_price.tres": "alley.tres", "washer_bank.tres": "piazza.tres",
+	"boar_ledger.tres": "piazza.tres", "silvio_band.tres": "piazza.tres", "watch_gown.tres": "piazza.tres",
 	"sister_hat.tres": "alley.tres", "milliner_hold.tres": "alley.tres", "milliner_hold_pre_mask.tres": "alley.tres", "milliner_hold_s1_done.tres": "alley.tres","usurer_hand.tres": "court.tres",
 	"scar_nino.tres": "alley.tres", "guild_matteo.tres": "piazza.tres",
 	"edict_anselmo.tres": "piazza.tres",
@@ -37,10 +39,12 @@ const ASSIGNED := {
 	"raffaele_pond.tres": "alley.tres", "silvio_scale.tres": "piazza.tres", "hive_hireling.tres": "court.tres",
 	"appeal_1.tres": "court.tres", "appeal_2.tres": "court.tres", "appeal_3.tres": "alley.tres",
 	"town_gown_1.tres": "alley.tres", "town_gown_2.tres": "court.tres", "town_gown_3.tres": "piazza.tres", "town_gown_4.tres": "court.tres",
-	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres",
+	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres", "dance_dawn.tres": "court.tres", "draper_proxy.tres": "piazza.tres",
 	"first_blood_pre_gown.tres": "piazza.tres", "first_blood_usurer_pre_exam.tres": "piazza.tres", "bet_head_pre_hand.tres": "piazza.tres", "throw_match_s1_late.tres": "court.tres",
 	"throw_match_s1_kept.tres": "court.tres", "throw_match_s1_failed.tres": "court.tres", "sister_hat_s1_kept.tres": "alley.tres", "sister_hat_s1_failed.tres": "alley.tres",
 	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres",
+	"throw_match_pre_act2.tres": "court.tres", "throw_match_s2.tres": "court.tres", "throw_bet_pre_act2.tres": "alley.tres", "throw_bet_s2.tres": "alley.tres", "milliner_hold_pre_act2.tres": "alley.tres", "milliner_hold_s2.tres": "alley.tres",
+	"draper_apron_pre_act2.tres": "piazza.tres", "draper_apron_s2.tres": "piazza.tres", "legs_only_pre_act2.tres": "court.tres", "legs_only_s2.tres": "court.tres", "legs_only_s2_kept.tres": "court.tres", "first_blood_usurer_pre_act2.tres": "piazza.tres", "first_blood_usurer_s2.tres": "piazza.tres",
 	"masterpiece_1.tres": "court.tres", "masterpiece_2.tres": "alley.tres", "masterpiece_3.tres": "court.tres",
 	"wedding_1.tres": "court.tres", "wedding_2.tres": "alley.tres", "wedding_3.tres": "piazza.tres", "draper_awning.tres": "piazza.tres",
 	"relic_1.tres": "alley.tres", "relic_2.tres": "court.tres", "relic_3.tres": "piazza.tres", "relic_4.tres": "alley.tres",
@@ -48,6 +52,9 @@ const ASSIGNED := {
 	"notary_adele_kept.tres": "court.tres", "notary_adele_failed.tres": "court.tres", "notary_adele_declined.tres": "court.tres",
 	"redirect_serafina_kept.tres": "piazza.tres", "redirect_serafina_failed.tres": "piazza.tres", "redirect_serafina_declined.tres": "piazza.tres",
 	"matteo_signature_kept.tres": "piazza.tres", "matteo_signature_failed.tres": "piazza.tres", "matteo_signature_declined.tres": "piazza.tres",
+	"anselmo_bastiano_kept.tres": "piazza.tres", "anselmo_bastiano_failed.tres": "piazza.tres", "anselmo_bastiano_declined.tres": "piazza.tres",
+	"circuit_adele.tres": "piazza.tres", "circuit_prudenza.tres": "alley.tres",
+	"purse_nella.tres": "court.tres", "purse_tomaso.tres": "alley.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

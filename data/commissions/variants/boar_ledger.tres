@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_09.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "길드장의 아들 마테오예요. 길드가 축일에 광장 몰이를 한 번 더 연대요. 지난 축제의 그 멧돼지로요. 엊그제 우리에서 그 짐승이 풀렸는데, 장부를 들고 서 있던 제 앞에서 멈춰 섰어요. 비키지 않았을 뿐인데요. 세 번 막히면 엄니를 크게 휘두르는 짐승이에요.
+이번 리본은 제 손으로 풀겠다고 아버지께 말씀드렸어요. 저는 장부를 든 채 비키지 않을 테니, 가슴께를 먼저 찔러 세워 주세요. 머리나 다리를 베면 길드가 값을 깎아요. 축일이 끝나면 숲으로 돌려보낼 짐승이거든요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 55
+tip_max = 25
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "가슴께에 한 번, 짐승이 제 앞에서 멈춰 섰어요. 리본은 제 손으로 풀었습니다."
+decline_line = "그럼 이번엔 제가 서 볼게요. 장부를 든 채로요."
+fail_line = "짐승이 멈추지 않았어요. 그래도 저는 비키지 않았습니다. 값은 못 드려요."
+partial_line = "멈춰 서긴 했는데 다른 데도 베셨다면서요? 길드가 값을 깎았어요."
+haggle_agree_line = "축일 돈이니 얹어 드리죠. 대신 머리랑 다리는 베지 마세요."
+haggle_refuse_line = "길드 장부는 이제 제가 봐요. 처음 값으로 하죠."

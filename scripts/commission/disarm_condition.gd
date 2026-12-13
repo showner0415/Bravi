@@ -25,10 +25,18 @@ const MARGIN_EPS := 0.0001
 @export var hint := "받아넘겼다 — 칼 든 손"
 @export var loosen_text := "손이 풀렸다"
 @export var stagger_text := "치지 마라 — 피를 본다"
+## 짧은 틈에 손을 친 판정 하나마다 깎는 점수. 0이면 셈 · 글 모두 지금 그대로(결정 5074).
+@export var short_penalty := 0
+## 짧은 틈 감점의 한 판 한도 — 100 − tip_floor보다 작게(결정 5075).
+@export var short_penalty_max := 25
+@export var short_label := "짧은 틈"
 
 
 func describe() -> String:
-	return "무장 해제 — 받아넘긴 직후 칼 든 손을 쳐 칼을 %d번 떨어뜨린다. 피를 보면(유효타) 감점." % disarms_needed
+	var text := "무장 해제 — 받아넘긴 직후 칼 든 손을 쳐 칼을 %d번 떨어뜨린다. 피를 보면(유효타) 감점." % disarms_needed
+	if short_penalty > 0:
+		text += " 짧은 틈(귀띔 없는 받아넘김)에 손을 치면 -%d." % short_penalty
+	return text
 
 
 func check_end(record: DuelRecord) -> String:
@@ -44,7 +52,10 @@ func evaluate(record: DuelRecord) -> int:
 		var lost := hit_penalty * _hits(record)
 		if graze_penalty > 0:
 			lost += graze_penalty * _other_grazes(record, all)
-		return maxi(100 - lost, 0)
+		var score := maxi(100 - lost, 0)
+		if short_penalty > 0 and score > 0:
+			score = maxi(score - _short_lost(_short_presses(all)), 1)
+		return score
 	if partial_scores.is_empty():
 		return 0
 	return partial_scores[mini(count, partial_scores.size() - 1)]
@@ -62,6 +73,10 @@ func explain(record: DuelRecord) -> Array[String]:
 	var hits := _hits(record)
 	if hits > 0:
 		lines.append("피를 봤다 %d번 — -%d" % [hits, hit_penalty * hits])
+	var shorts := _short_presses(all)
+	if short_penalty > 0 and count >= disarms_needed and shorts > 0:
+		var capped := short_penalty * shorts > short_penalty_max
+		lines.append("짧은 틈에 손 %d번 — -%d%s" % [shorts, _short_lost(shorts), "(한도)" if capped else ""])
 	var grazes := _other_grazes(record, all) if graze_penalty > 0 else 0
 	if graze_penalty > 0 and grazes > 0:
 		lines.append("무장 해제 밖의 스침 %d회 — -%d" % [grazes, grazes * graze_penalty])
@@ -122,13 +137,22 @@ func attack_note(record: DuelRecord) -> String:
 		return ""
 	var up_to := 0
 	var is_disarm := false
+	var shorts := 0
+	var is_short := false
 	for chance in chances(record):
 		if chance["outcome"] == OUT_DISARM and int(chance["ev_index"]) <= last:
 			up_to += 1
 			if int(chance["ev_index"]) == last:
 				is_disarm = true
+		elif chance["outcome"] == OUT_SHORT and int(chance["ev_index"]) >= 0 and int(chance["ev_index"]) <= last:
+			shorts += 1
+			if int(chance["ev_index"]) == last:
+				is_short = true
 	if is_disarm and up_to < disarms_needed:
 		return loosen_text
+	if is_short and short_penalty > 0:
+		var added := _short_lost(shorts) - _short_lost(shorts - 1)
+		return "%s — -%d" % [short_label, added] if added > 0 else short_label
 	return ""
 
 
@@ -235,11 +259,26 @@ func _hits(record: DuelRecord) -> int:
 	return record.count_where(DuelRecord.ATTACK, "result", DuelTypes.AttackResult.HIT)
 
 
+## 짧은 틈에 손을 눌러 판정까지 간 수(밀치기로 취소된 누름은 ATTACK이 없어 세지 않는다 — 결정 5077).
+func _short_presses(all: Array[Dictionary]) -> int:
+	var n := 0
+	for chance in all:
+		if chance["outcome"] == OUT_SHORT and int(chance["ev_index"]) >= 0:
+			n += 1
+	return n
+
+
+func _short_lost(n: int) -> int:
+	return mini(short_penalty * n, short_penalty_max)
+
+
 ## 무장 해제로 센 공격이 아닌 스침의 수.
 func _other_grazes(record: DuelRecord, all: Array[Dictionary]) -> int:
 	var disarmed := {}
 	for chance in all:
 		if chance["outcome"] == OUT_DISARM:
+			disarmed[int(chance["ev_index"])] = true
+		elif short_penalty > 0 and chance["outcome"] == OUT_SHORT and int(chance["ev_index"]) >= 0:
 			disarmed[int(chance["ev_index"])] = true
 	var n := 0
 	for i in record.events.size():

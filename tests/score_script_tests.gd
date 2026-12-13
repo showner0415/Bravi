@@ -13,15 +13,16 @@ const HAND := DT.Part.SWORD_HAND
 
 const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
+const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 80
+const ROW_COUNT := 150
 const KIND_COUNT := 10
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 스물아홉 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 쉰아홉 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -111,6 +112,12 @@ func _rows() -> Array[Dictionary]:
 	disarm_bad.append_array(_gap(12.0, 1.5, AR.GRAZE))
 	disarm_bad.append_array(_gap(19.0, 1.5, AR.BLOCKED))
 	rows.append(_row(CHAINS + "wedding_1.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# 짧은 틈(여유 0.3 < 0.5) 하나 + 열린 틈 셋: 칼을 다 쳐낸 판에서 -10(R08g)
+	var disarm_short: Array = []
+	disarm_short.append_array(_gap(2.0, 1.0, AR.GRAZE))
+	for t: float in [8.0, 15.0, 22.0]:
+		disarm_short.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(CHAINS + "wedding_1.tres", "짧은 틈", disarm_short, win, 90, 90, true))
 	# 첫 피(기본 값: 몸 부위 만점 100, 머리 40)
 	rows.append(_row(CHAINS + "wedding_2.tres", "해냄",
 		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
@@ -130,6 +137,32 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "bet_hand.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	# 100의 새 의뢰(결정 2795): 몸통 지정(유효타만 본다)
+	rows.append(_row(VARIANTS + "dance_dawn.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dance_dawn.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# 104의 새 의뢰(결정 2837): 다리 지정(유효타만 본다)
+	rows.append(_row(VARIANTS + "draper_proxy.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_proxy.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	# 101의 6장 의뢰 둘(결정 2805 · 2807): circuit_adele는 relic_3의 몸통 지정(유효타만, 다른 부위 유효타 -30)과 같은 사건 · 띠, circuit_prudenza는 다리 지정에 스침 -10 · 유효타 -30.
+	rows.append(_row(STORY + "circuit_adele.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(STORY + "circuit_adele.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(STORY + "circuit_prudenza.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(STORY + "circuit_prudenza.tres", "실수",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 90, 90, true))
+	# 105의 7장 의뢰 둘(결정 2846 · 2848): purse_nella는 washer_ledger의 받아 주기(8합 · 먼저 댄 칼 35), purse_tomaso는 physician_1의 대련(세 번 · 무너진 상대를 치면 실패)과 같은 칸이라 같은 대본 · 띠.
+	rows.append(_row(STORY + "purse_nella.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(STORY + "purse_nella.tres", "실수", rash, win, 65, 65, true))
+	rows.append(_row(STORY + "purse_tomaso.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(STORY + "purse_tomaso.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
 	# 087의 새 의뢰 여덟: 조건 칸이 본뜬 의뢰와 같아 같은 대본을 경로만 바꿔 쓴다(결정 2515). 띠도 본뜬 줄과 같다.
 	var first_ok: Array = [_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)]
 	var first_bad: Array = [_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)]
@@ -141,6 +174,9 @@ func _rows() -> Array[Dictionary]:
 	# 096d2의 한 갈래 사본(결정 2600): 조건 칸이 blocks_needed 6 · early_touch_penalty 55라 같은 사건을 경로만 바꿔 쓰고 실수 띠는 100 - 55 = 45.
 	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "실수", rash, win, 45, 45, true))
+	# 102의 같은 판 S2(결정 2817): milliner_hold_s2는 milliner_hold_s1_done의 사건 · 띠(100 / 45)를 경로만 바꿔 쓴다. before 셋은 글까지 same_as와 같아 줄이 없다.
+	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "실수", rash, win, 45, 45, true))
 	# 몸통 지정, 유효타만 본다(다른 부위 유효타 -30)
 	rows.append(_row(CHAINS + "relic_3.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
@@ -148,6 +184,12 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	var disarm_shorts: Array = []
+	for t: float in [2.0, 5.0, 8.0]:
+		disarm_shorts.append_array(_gap(t, 1.0, AR.GRAZE))
+	for t: float in [12.0, 19.0, 26.0]:
+		disarm_shorts.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(CHAINS + "relic_4.tres", "짧은 틈 셋", disarm_shorts, win, 75, 75, true))
 	rows.append(_row(CHAINS + "physician_1.tres", "해냄",
 		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "physician_1.tres", "실수",
@@ -191,6 +233,18 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "해냄", first_ok, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s1_kept.tres", "실수", first_bad, win, 40, 40, true))
+	# 103의 같은 판 S2(결정 2826 · 2827): 조건 칸이 S1 사본과 같아 draper_apron_s1_kept · legs_only_s1_kept · first_blood_usurer_s1_kept의 사건 · 띠를 경로만 바꿔 쓴다. before 셋은 S0과 글까지 같아 두지 않는다.
+	rows.append(_row(VARIANTS + "draper_apron_s2.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_apron_s2.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	for legs_copy in ["legs_only_s2.tres", "legs_only_s2_kept.tres"]:
+		rows.append(_row(VARIANTS + legs_copy, "해냄",
+			[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+		rows.append(_row(VARIANTS + legs_copy, "실수",
+			[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
+	rows.append(_row(VARIANTS + "first_blood_usurer_s2.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "first_blood_usurer_s2.tres", "실수", first_bad, win, 40, 40, true))
 	# 088b의 1막 끝 판 둘(결정 2654 · 2655): 조건 칸이 legs_only_s1_kept(다리 지정, 기본 벌점) · dance_hall(대련 셋 · 0/25/50 · 벰 0)과 같아 같은 사건을 경로만 바꿔 쓴다. failed · declined 사본은 T440이 kept와 같음을 본다.
 	rows.append(_row(VARIANTS + "notary_adele_kept.tres", "해냄",
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
@@ -203,11 +257,37 @@ func _rows() -> Array[Dictionary]:
 	# 088c의 1막 끝 판(결정 2661): 조건 칸이 wedding_1 · relic_4(무장 해제 셋 · 여유 0.5 · 0/20/40)와 같아 같은 사건을 경로만 바꿔 쓴다. failed · declined 사본은 T440이 kept와 글 칸 밖이 같음을 본다.
 	rows.append(_row(VARIANTS + "matteo_signature_kept.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "matteo_signature_kept.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# 072의 막간 손님 판(결정 2698): 조건 칸이 first_blood_usurer_s1_kept(첫 피 기본값)와 같아 first_ok · first_bad(100 / 40)를 경로만 바꿔 쓴다. failed · declined 사본은 T440이 kept와 글 칸 밖이 같음을 본다.
+	rows.append(_row(VARIANTS + "anselmo_bastiano_kept.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "anselmo_bastiano_kept.tres", "실수", first_bad, win, 40, 40, true))
+	# 095b의 한 번뿐인 판 둘(결정 2719): porter_price는 dance_shove_s1_done(팔 · 유효타만, 다른 부위 유효타 -30), washer_bank는 first_ok · first_bad(첫 피)의 사건 · 띠를 경로만 바꿔 쓴다.
+	rows.append(_row(VARIANTS + "porter_price.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "porter_price.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "washer_bank.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "washer_bank.tres", "실수", first_bad, win, 40, 40, true))
+	# 095c의 한 번뿐인 판 둘(결정 2734): boar_ledger는 relic_3(몸통 · 유효타만, 다른 부위 유효타 -30)의, silvio_band는 wedding_1 · relic_4(무장 해제 셋)의 사건 · 띠를 경로만 바꿔 쓴다.
+	rows.append(_row(VARIANTS + "boar_ledger.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "boar_ledger.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "silvio_band.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "silvio_band.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# 073b의 판(결정 2748): 조건 칸이 masterpiece_2와 같아(받아냄 8 · -45) 같은 사건 · 띠를 경로만 바꿔 쓴다.
+	rows.append(_row(VARIANTS + "watch_gown.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "watch_gown.tres", "실수", rash, win, 55, 55, true))
 	# 티 안 나게 지기: 지고(PLAYER_DEFEATED) 30초 넘게 싸웠고 막기 4 · 닿음 2 이상이면 맞은 상황의 의심만 남는다
 	rows.append(_row(THROW_PATH, "해냄",
 		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
 	rows.append(_row(THROW_PATH, "실수",
 		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+	# 102의 같은 판 S2 둘(결정 2817): throw_match_s2 · throw_bet_s2는 THROW_PATH의 사건 · 띠(95 / 65)를 경로만 바꿔 쓴다.
+	for s2_name: String in ["throw_match_s2.tres", "throw_bet_s2.tres"]:
+		rows.append(_row(VARIANTS + s2_name, "해냄",
+			_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
+		rows.append(_row(VARIANTS + s2_name, "실수",
+			_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
 	# R08a의 시험 의뢰 둘(결정 5007): 본 조건은 첫 피(몸 100), 덧조건이 한 번에 −25. 찌르기는 가운데 ATTACK이면 결과와 무관하게 센다.
 	var left := {"direction": DT.Direction.LEFT}
 	var right := {"direction": DT.Direction.RIGHT}
@@ -264,6 +344,74 @@ func _rows() -> Array[Dictionary]:
 		[_habit_tell(4.0), _strike(5.0, SR.WHIFF), _habit_tell(9.0), _strike(10.0, SR.WHIFF), _habit_tell(14.0), _strike(15.0, SR.WHIFF), _attack(19.0, AR.HIT, PART.TORSO)], win, 25, 75, true))
 	rows.append(_row(TRIALS + "r08d_rival_dive.tres", "맞음",
 		[_habit_tell(4.0), _strike(5.0, SR.GRAZE), _attack(9.0, AR.HIT, PART.TORSO)], win, 25, 75, true))
+	# R08e의 진짜 판(결정 5054 · 5056): 본 조건은 유효타만 부위 그대로, 금지 -25 · 빨리 -30 · 늦게 -50. 상대가 민 멀리("withdraw")와 밀착 → 교전은 안 센다.
+	rows.append(_row(VARIANTS + "boar_drive.tres", "해냄",
+		[_dist(3.0, DT.Distance.ENGAGE), _dist(5.0, DT.Distance.FAR, "withdraw"), _dist(7.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "boar_drive.tres", "물러섬",
+		[_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _dist(7.0, DT.Distance.FAR), _dist(8.0, DT.Distance.ENGAGE), _attack(11.0, AR.HIT, PART.HAT)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "hive_hireling.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.LEGS, left)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "hive_hireling.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.LEGS)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "draper_silk.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_silk.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "saffron_hand.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM, left), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "saffron_hand.tres", "찌름",
+		[_attack(4.0, AR.WHIFF, PART.TORSO), _attack(6.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "guild_hat.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.HAT)], win, 100, 100, true, 20.0))
+	rows.append(_row(VARIANTS + "guild_hat.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.HAT)], win, 70, 70, true, 100.0))
+	rows.append(_row(CHAINS + "carnival_2.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true, 20.0))
+	rows.append(_row(CHAINS + "carnival_2.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.SWORD_ARM, right)], win, 70, 70, true, 100.0))
+	rows.append(_row(CHAINS + "dojo_3.tres", "창 안",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
+	rows.append(_row(CHAINS + "dojo_3.tres", "일찍",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
+	rows.append(_row(CHAINS + "veteran_2.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.LEGS)], win, 100, 100, true, 20.0))
+	rows.append(_row(CHAINS + "veteran_2.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.LEGS)], win, 70, 70, true, 100.0))
+	# R08f의 차례 판 넷(결정 5062): 앞 단계 스침 → 마지막 유효타, 어김 -25 · 건너뜀 -50 · 다른 곳 유효타 -30(R08b 줄과 같은 셈).
+	rows.append(_row(VARIANTS + "draper_gown.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_gown.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, HAND), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "dyers_2.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "dyers_2.tres", "앞 단계 빠짐",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.HEAD)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "easter_feud.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "easter_feud.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, PART.HEAD), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "hive_pipe.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "hive_pipe.tres", "다른 곳",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO), _attack(12.0, AR.HIT, HAND)], win, 70, 70, true))
+	# R08f의 끌어내기 판(결정 5063): 끝 부위는 갈음 전 지정 부위. bet_head는 N 2, after_hatter · dance_booth는 N 3.
+	rows.append(_row(VARIANTS + "bet_head.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.PARRIED),
+		_habit_tell(19.0), _strike(20.0, SR.BLOCKED), _attack(24.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "bet_head.tres", "밀려남",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _habit_tell(9.0), _strike(10.0, SR.BLOCKED, {"shove": true}), _attack(14.0, AR.HIT, PART.HEAD)], win, 25, 75, true))
+	rows.append(_row(VARIANTS + "after_hatter.tres", "해냄",
+		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _habit_tell(10.0), _strike(11.0, SR.BLOCKED), _habit_tell(15.0), _strike(16.0, SR.PARRIED),
+		_attack(20.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "after_hatter.tres", "물러섬",
+		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _habit_tell(10.0), _strike(11.0, SR.WHIFF), _habit_tell(15.0), _strike(16.0, SR.WHIFF),
+		_attack(20.0, AR.HIT, HAND)], win, 25, 25, true))
+	rows.append(_row(VARIANTS + "dance_booth.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.PARRIED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
+		_attack(19.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dance_booth.tres", "다른 곳",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
+		_attack(18.0, AR.HIT, PART.SWORD_ARM), _attack(22.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	return rows
 
 

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
+
+[sub_resource type="Resource" id="Resource_watched"]
+script = ExtResource("2_branch")
+id = &"watched"
+requires_flags = PackedStringArray()
+after_chapter = &"circuit"
+after_end = "kept"
+paragraph = "판관이 지난번 광장 판을 장부 첫 줄에 적었대요. 이 가게 판이라면 안뜰에서도 적겠대요."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "판관은 법정 안뜰 의자에도 앉는대요. 이긴 쪽도 진 쪽도, 판값 낸 쪽까지 다 적는대요."
+
+[sub_resource type="Resource" id="Resource_cameo_w1"]
+script = ExtResource("3_cameo")
+flag = "story.end.circuit.kept"
+text = "판관 이레네는 끝을 보지 않은 판만 장부에 따로 베껴 두었다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_w2"]
+script = ExtResource("3_cameo")
+flag = "knot.town_gown"
+text = "법학부 학생 페루초는 법정 편 자리에서 합을 끝까지 세었다."
+ends = PackedStringArray("kept", "failed")
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"purse"
+title = "법정에 못 가는 사람들"
+key_tale = &"purse_nella"
+side_tales = Array[StringName]([&"purse_tomaso"])
+min_reputation = 20
+min_done = 12
+min_day = 108
+gap_days = 22
+latest_day = 142
+min_knots = 0
+requires_knots = Array[StringName]([])
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_watched"), SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_w1"), SubResource("Resource_cameo_w2")])
+retry_limit = 0
+mood_text = "법정 안뜰 기록인 탁자에 판값 장부가 펼쳐졌다."
+open_text = "문을 닫을 무렵, 세탁부 넬라가 빨래 삯을 모은 주머니를 두고 갔다. 법정 안뜰의 판을 맡아 달라는 말뿐이었다."
+end_text_kept = "디아만테는 받아 준 합을 다 세고, 진 쪽 줄에 제 이름을 먼저 댔다. 판값은 장부에 적습니다, 누가 냈는지까지. 판관 이레네가 그 장부를 베껴 갔다."
+end_text_failed = "빨래터 자리는 길드 명부에 올랐다. 디아만테는 판값은 장부에 적습니다, 누가 냈는지까지, 하고 칼을 거두었다. 판관 이레네는 그 판도 적었다."
+end_text_declined = "가게는 법정 안뜰의 판을 돌려보냈다. 넬라와 아낙들은 길드 회관 앞에 섰고, 판관은 그 이름들도 적어 갔다고 한다."
+act = 2

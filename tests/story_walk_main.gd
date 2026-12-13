@@ -2,6 +2,7 @@ extends SceneTree
 ## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base|frame|only5 [-WriteGolden] [-Hands always,half,...] [-Days 100] [-Old14] [-Gates draft,ch2=20/24/20/6/34].
 ## -Old14는 옛 14일 일정(tests/old14.gd)을 바탕으로 걷는다(골든 N = 42), 아니면 실제 일정(골든 N = 100). 골든 경로는 tale_walk_N · tale_walk_N_nostory · story_walk_N이다.
 ## frame은 실제 일정 + 시험용 장 다섯(WALK_THRESHOLDS), only5는 실제 일정 + 조건 없는 5장 하나다. 둘 다 점수 손만 걷고 walkchap · band 줄과 walksum의 장 칸을 더한다.
+## act2 · act2leak(계획 098 2775)는 실제 일정 + 실제 1막 뒤에 시험용 장 여섯(6~11장)을 붙인다. -Long과만 돌고 walkactslot 줄을 더한다(-Act2Gates로 문 표를 덮어씀). 두 모드의 ch5= · bandend · band,<손>,end는 11장이라 읽지 않는다.
 ## 기록 손(calm · hurt · decline)과 점수 손(always · half · halfb · fail · failhurt · declinekey · ch5lose · ch5losedecline · ch5worst)은 한 실행에 섞지 않는다 — 섞으면 걷지 않고 FAIL이다.
 ## -WriteGolden은 손 없이 주면 기록 손만 걷고 install_hand를 부르지 않는다. 점수 손의 실행만 install_hand(러너 토큰)를 부른다.
 ## 점수 손의 줄 골든(계획 068 1730): -Mode base -Hands always -WriteGolden이 story_walk_42.txt에 쓰고 -CheckGolden이 같은 실행의 줄을 견준다.
@@ -37,6 +38,7 @@ func _initialize() -> void:
 	var gates := ""
 	var long_walk := false
 	var shop := ""
+	var act2_gates := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			mode = arg.substr(7)
@@ -58,6 +60,8 @@ func _initialize() -> void:
 			gates = arg.substr(8)
 		elif arg.begins_with("--shop="):
 			shop = arg.substr(7)
+		elif arg.begins_with("--act2-gates="):
+			act2_gates = arg.substr(13)
 	var golden_days := REAL_GOLDEN_DAYS
 	if old14:
 		golden_days = OLD14_GOLDEN_DAYS
@@ -69,8 +73,18 @@ func _initialize() -> void:
 	var golden_path := GOLDEN_FMT % golden_days
 	var nostory_golden_path := NOSTORY_GOLDEN_FMT % golden_days
 	var story_golden_path := STORY_GOLDEN_FMT % golden_days
-	if mode != "base" and mode != "frame" and mode != "only5":
-		_fail("mode %s는 없다 (base · frame · only5)" % mode)
+	if mode != "base" and mode != "frame" and mode != "only5" and mode != "act2" and mode != "act2leak":
+		_fail("mode %s는 없다 (base · frame · only5 · act2 · act2leak)" % mode)
+		return
+	var act2_mode := mode == "act2" or mode == "act2leak"
+	if act2_mode and not long_walk:
+		_fail("act2 · act2leak는 -Long과만 돈다(2막은 100일 안에 안 끝난다)")
+		return
+	if act2_mode and old14:
+		_fail("act2 · act2leak는 -Old14와 함께 못 쓴다")
+		return
+	if act2_gates != "" and not act2_mode:
+		_fail("--act2-gates는 -Mode act2 · act2leak에서만 쓴다")
 		return
 	if mode != "base" and write_golden:
 		_fail("-WriteGolden은 base만 쓴다")
@@ -85,7 +99,7 @@ func _initialize() -> void:
 	if hands.is_empty():
 		if write_golden:
 			hands = PackedStringArray(Walk.RECORD_HANDS)
-		elif mode == "frame":
+		elif mode == "frame" or act2_mode:
 			hands = PackedStringArray(Walk.SCORE_HANDS)
 			hands.append_array(PackedStringArray(Walk.FRAME_HANDS))
 		elif mode == "only5":
@@ -150,6 +164,14 @@ func _initialize() -> void:
 		built = Walk.frame_schedule(real)
 	elif mode == "only5":
 		built = Walk.only5_schedule(real)
+	elif act2_mode:
+		var act2_errs: Array[String] = []
+		built = Walk.act2_schedule(real, mode == "act2leak", act2_gates, act2_errs)
+		if not act2_errs.is_empty():
+			_fail("--act2-gates %s: %s" % [act2_gates, "; ".join(PackedStringArray(act2_errs))])
+			return
+		if act2_gates != "":
+			print("INFO,act2gates,%s" % act2_gates)
 	elif no_story:
 		built = Fixture.without_story(real)
 	var summaries := {}
@@ -202,6 +224,9 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.via_lines(hand, rows):
 				print(line)
+			if act2_mode:
+				for line in Walk.actslot_lines(hand, rows, built.chapters):
+					print(line)
 			for line in Walk.short_lines(hand, rows):
 				print(line)
 			for line in Walk.ratio_lines(hand, rows, end_summary, long_walk):
@@ -213,6 +238,8 @@ func _initialize() -> void:
 			for line in Walk.news_lines(hand, rows, built.news):
 				print(line)
 			for line in Walk.cameo_lines(hand, rows):
+				print(line)
+			for line in Walk.interlude_lines(hand, rows):
 				print(line)
 			for line in Walk.chain_lines(hand, rows, built.tales):
 				print(line)
@@ -227,6 +254,8 @@ func _initialize() -> void:
 			for line in foe_out:
 				print(line)
 			for line in Walk.foe_week_lines(hand, rows, end_summary):
+				print(line)
+			for line in Walk.foe_week_window_lines(hand, rows, 99, 198):
 				print(line)
 			for line in Walk.foe_sum_lines(hand, foe_out, Walk.ratio_lines(hand, rows, end_summary)):
 				print(line)

@@ -36,6 +36,10 @@ const CROSSOVER := {
 	"appeal_3": {"who": ["opponent_04.tres"], "decision": 2538},
 	"town_gown_4": {"who": ["opponent_05.tres"], "decision": 2538},
 	"physician_3": {"who": ["opponent_05.tres"], "decision": 2538},
+	# 결정 2805: 6장은 1막 1장의 둘(아델레의 동생 · 아고스티노)이 판관 앞에서 다시 서는 판
+	"circuit_adele": {"who": ["opponent_05.tres"], "decision": 2805},
+	# 결정 2848: 7장 곁 토마소의 상대는 연계 ⑪의 우고(14)
+	"purse_tomaso": {"who": ["opponent_14.tres"], "decision": 2848},
 	# 결정 2562: 일정 밖 판 셋이 tail_b*에 서서 12 · 13 · 14가 되풀이 상대가 됨
 	"appeal_2": {"who": ["opponent_12.tres"], "decision": 2562},
 	"town_gown_1": {"who": ["opponent_12.tres"], "decision": 2562},
@@ -58,7 +62,7 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
 	[["dance_hall.tres", "spar.tres"], 2571], [["redirect_serafina_declined.tres", "throw_match_s1_kept.tres"], 2655]]
 
-## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
+## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTERS := {
 	"바르톨로": "bartolo", "브루노": "bruno", "로렌초": "lorenzo", "베아트리체": "beatrice", "굴리엘모": "guglielmo",
 	"에밀리오": "emilio", "클라라": "clara", "이네스": "ines", "비토리오": "vittorio", "오르솔라": "orsola", "가스파로": "gasparo",
@@ -67,8 +71,10 @@ const CHARACTERS := {
 	"체칠리아": "cecilia", "레안드로": "leandro", "실비오": "silvio", "마테오": "matteo",
 	"피포": "pippo", "오타비아": "ottavia", "산드로": "sandro", "루치아": "lucia", "조반나": "giovanna",
 	"베네데토": "benedetto", "타데오": "taddeo", "페루초": "ferruccio", "마르치아": "marzia", "우고": "ugo",
+	"자노비": "zanobi", "디아만테": "diamante", "람베르토": "lamberto", "빈첸차": "vincenza", "프루덴차": "prudenza", "파스콰": "pasqua",
+	"모데스토": "modesto", "콘체타": "concetta", "노프리": "nofri", "카탈도": "cataldo", "도메니코": "domenico", "리차르다": "ricciarda", "이레네": "irene",
 }
-## id → 갈래(결정 2193): recurring_opponent · recurring_client · main · guest · planned. 예정 인물이 데이터에 서면 그 계획이 갈래를 바꾼다.
+## id → 갈래(결정 2193): recurring_opponent · recurring_client · main · guest · planned. 예정 인물이 데이터에 서면 그 계획이 갈래를 바꾼다. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTER_KINDS := {
 	"bartolo": "recurring_opponent", "bruno": "recurring_opponent", "lorenzo": "recurring_opponent", "beatrice": "recurring_opponent", "guglielmo": "recurring_opponent",
 	"emilio": "recurring_client", "clara": "recurring_client", "ines": "recurring_client", "vittorio": "recurring_client", "orsola": "recurring_client", "gasparo": "recurring_client",
@@ -77,18 +83,23 @@ const CHARACTER_KINDS := {
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
+	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "planned", "vincenza": "planned", "prudenza": "main", "pasqua": "planned",
+	"modesto": "planned", "concetta": "planned", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []
 
-## 1막 끝(5장 끝 표시)으로 서는 장 밖 이야기(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661).
+## 1막 끝(5장 끝 표시)으로 서는 장 밖 이야기(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
 const ACT_END_TALES := [
 	{"person": "adele", "chapter": "edict", "from_day": 60, "decision": 2654,
-		"tales": {"kept": "notary_adele_kept", "failed": "notary_adele_failed", "declined": "notary_adele_declined"}},
+		"tales": {"kept": "notary_adele_kept", "failed": "notary_adele_failed", "declined": "notary_adele_declined"}, "extra_excluded": ["story.act.2"]},
 	{"person": "serafina", "chapter": "edict", "from_day": 60, "decision": 2655,
-		"tales": {"kept": "redirect_serafina_kept", "failed": "redirect_serafina_failed", "declined": "redirect_serafina_declined"}},
+		"tales": {"kept": "redirect_serafina_kept", "failed": "redirect_serafina_failed", "declined": "redirect_serafina_declined"}, "extra_excluded": ["story.act.2"]},
 	{"person": "matteo", "chapter": "edict", "from_day": 60, "decision": 2661,
-		"tales": {"kept": "matteo_signature_kept", "failed": "matteo_signature_failed", "declined": "matteo_signature_declined"},
+		"tales": {"kept": "matteo_signature_kept", "failed": "matteo_signature_failed", "declined": "matteo_signature_declined"}, "extra_excluded": ["story.act.2"],
+		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
+	{"person": "anselmo", "chapter": "edict", "from_day": 60, "decision": 2698,
+		"tales": {"kept": "anselmo_bastiano_kept", "failed": "anselmo_bastiano_failed", "declined": "anselmo_bastiano_declined"}, "extra_excluded": ["story.act.2"],
 		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
 ]
 
@@ -125,9 +136,11 @@ const NEW_FACES := {
 	"opponent_12": {"first_tale": "town_gown_1", "gate": "knot.town_gown", "decision": 2365},
 	"opponent_13": {"first_tale": "masterpiece_1", "gate": "knot.masterpiece", "decision": 2439},
 	"opponent_14": {"first_tale": "relic_1", "gate": "knot.relic", "decision": 2514},
+	"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_met", "decision": 2807},
+	"opponent_16": {"first_tale": "purse_nella", "gate": "diamante_met", "decision": 2849},
 }
 
-## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐.
+## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827).
 const DOOR_SLOTS := [
 	{"before": "res://data/commissions/variants/milliner_hold_pre_mask.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
 		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271},
@@ -137,10 +150,26 @@ const DOOR_SLOTS := [
 		"step_base": "res://data/commissions/variants/usurer_exam.tres", "gate": "knot.masterpiece", "decision": 2560},
 	{"before": "res://data/commissions/variants/bet_head_pre_hand.tres", "same_as": "res://data/commissions/variants/bet_head.tres",
 		"step_base": "res://data/commissions/variants/bet_hand.tres", "gate": "knot.relic", "decision": 2560},
+	{"before": "res://data/commissions/variants/throw_match_pre_act2.tres", "same_as": "res://data/commissions/variants/throw_match_s1_late.tres",
+		"step_base": "res://data/commissions/variants/throw_match_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+	{"before": "res://data/commissions/variants/throw_bet_pre_act2.tres", "same_as": "res://data/commissions/variants/throw_bet.tres",
+		"step_base": "res://data/commissions/variants/throw_bet_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+	{"before": "res://data/commissions/variants/milliner_hold_pre_act2.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
+		"step_base": "res://data/commissions/variants/milliner_hold_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+	{"before": "res://data/commissions/variants/draper_apron_pre_act2.tres", "same_as": "res://data/commissions/variants/draper_apron.tres",
+		"step_base": "res://data/commissions/variants/draper_apron_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2826},
+	{"before": "res://data/commissions/variants/legs_only_pre_act2.tres", "same_as": "res://data/commissions/variants/legs_only.tres",
+		"step_base": "res://data/commissions/variants/legs_only_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2827,
+		"s2_end_split": {"flag": "story.end.circuit.kept", "path": "res://data/commissions/variants/legs_only_s2_kept.tres"}},
+	{"before": "res://data/commissions/variants/first_blood_usurer_pre_act2.tres", "same_as": "res://data/commissions/variants/first_blood_usurer.tres",
+		"step_base": "res://data/commissions/variants/first_blood_usurer_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2826},
 ]
 
 ## 막간 꼬리 tail_b*가 서는 첫날(결정 2558) — 그 앞 칸은 tail_*.
 const TAIL_B_FROM := 79
+
+## 2막 꼬리 tail_c*가 서는 첫날(결정 2816) — 그 앞 칸은 tail_b*.
+const TAIL_C_FROM := 99
 
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
 ## 1막에 늦은 단을 두지 않은 상대: opponent_11(결정 2635 — 2막 097이 정한다).

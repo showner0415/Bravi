@@ -32,7 +32,7 @@ const CLIENT_ART_NAME_RECT := Rect2(-40, -76, 300, 28)
 ## 카운터 배경 그림 둘(결정 352). 파일이 없으면 코드 그림(들보, 나무 띠)으로 돌아간다.
 const COUNTER_ROOM_PATH := "res://assets/art/counter/room.png"
 const COUNTER_FRONT_PATH := "res://assets/art/counter/front.png"
-## 벽의 칼집 둘(계획 067 결정 1705). 묶인 것이 벽에 걸리고 끈 없는 것은 072가 엔딩 뒤에 쓴다.
+## 벽의 칼집 둘(계획 067 결정 1705). 끈 없는 것은 막간 판을 본 해냄의 가게(072 — 2692).
 const SCABBARD_TIED_PATH := "res://assets/art/counter/scabbard_tied.png"
 const SCABBARD_UNTIED_PATH := "res://assets/art/counter/scabbard_untied.png"
 ## 선반 셋째 · 넷째를 덮은 왼쪽 벽 띠 안의 자리(여백 4px 포함 그림이라 그림은 이보다 조금 작게 그려진다).
@@ -304,9 +304,24 @@ static func add_room(parent: Control) -> void:
 	var room := _add_art(parent, load(COUNTER_ROOM_PATH) as Texture2D, Rect2(0, 0, 1280, 720), TextureRect.STRETCH_SCALE)
 	room.name = "Room"
 	if ResourceLoader.exists(SCABBARD_TIED_PATH):
-		var scabbard := _add_art(parent, load(SCABBARD_TIED_PATH) as Texture2D, SCABBARD_WALL_RECT, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+		var scabbard := _add_art(parent, load(_scabbard_path(parent)) as Texture2D, SCABBARD_WALL_RECT, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		scabbard.name = "ScabbardWall"
 	RoomMotion.attach(parent)
+
+
+## 부르는 화면의 day를 읽는다 — 카운터 · 폐점 · 정산 파일을 0줄로(결정 2689). 묶인 그림이 없으면 벽 칼집도 없다.
+static func _scabbard_path(parent: Control) -> String:
+	var day = parent.get("day")
+	if day != null and day.has_method("scabbard_untied") and day.scabbard_untied() and ResourceLoader.exists(SCABBARD_UNTIED_PATH):
+		return SCABBARD_UNTIED_PATH
+	return SCABBARD_TIED_PATH
+
+
+## 벽 칼집의 그림을 지금 day에 맞춰 바꾼다(막간 판을 닫은 직후).
+static func refresh_scabbard(parent: Control) -> void:
+	var wall := parent.get_node_or_null("ScabbardWall") as TextureRect
+	if wall != null and ResourceLoader.exists(_scabbard_path(parent)):
+		wall.texture = load(_scabbard_path(parent)) as Texture2D
 
 
 ## 카운터 앞 띠: 방 그림의 F행 아래를 의뢰인 위에 얹는다(결정 352). 그림 파일이 없으면 코드의 나무 띠다.

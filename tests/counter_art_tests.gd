@@ -24,15 +24,19 @@ const PORTRAITS := {
 	"draper_apron.tres": "emilio.png", "bet_head.tres": "gasparo.png", "dance_shove.tres": "orsola.png",
 	"draper_apron_s1_kept.tres": "emilio.png", "draper_apron_s1_failed.tres": "emilio.png", "dance_shove_s1_done.tres": "orsola.png",
 	"draper_belt.tres": "emilio.png", "dance_hall.tres": "orsola.png",
+	"porter_price.tres": "tomaso.png", "washer_bank.tres": "nella.png",
+	"boar_ledger.tres": "matteo.png", "silvio_band.tres": "silvio.png", "watch_gown.tres": "ottavia.png",
 	"sister_hat.tres": "ines.png", "milliner_hold.tres": "clara.png", "milliner_hold_pre_mask.tres": "clara.png", "milliner_hold_s1_done.tres": "clara.png","usurer_hand.tres": "vittorio.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
 	"edict_anselmo.tres": "anselmo.png",
 	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",
 	"silvio_scale.tres": "silvio.png", "hive_hireling.tres": "cecilia.png",
-	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png",
+	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png",
 	"first_blood_pre_gown.tres": "emilio.png", "first_blood_usurer_pre_exam.tres": "vittorio.png", "bet_head_pre_hand.tres": "gasparo.png", "throw_match_s1_late.tres": "ines.png",
 	"throw_match_s1_kept.tres": "ines.png", "throw_match_s1_failed.tres": "ines.png", "sister_hat_s1_kept.tres": "ines.png", "sister_hat_s1_failed.tres": "ines.png",
 	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png",
+	"throw_match_pre_act2.tres": "ines.png", "throw_match_s2.tres": "ines.png", "throw_bet_pre_act2.tres": "gasparo.png", "throw_bet_s2.tres": "gasparo.png", "milliner_hold_pre_act2.tres": "clara.png", "milliner_hold_s2.tres": "clara.png",
+	"draper_apron_pre_act2.tres": "emilio.png", "draper_apron_s2.tres": "emilio.png", "legs_only_pre_act2.tres": "orsola.png", "legs_only_s2.tres": "orsola.png", "legs_only_s2_kept.tres": "orsola.png", "first_blood_usurer_pre_act2.tres": "vittorio.png", "first_blood_usurer_s2.tres": "vittorio.png",
 	"lace_2.tres": "clara.png", "lace_3.tres": "cornelia.png", "lace_4.tres": "beatrice.png",
 	"carnival_1.tres": "pippo.png", "carnival_2.tres": "pippo.png", "carnival_3.tres": "pippo.png",
 	"dyers_3.tres": "raffaele.png", "raffaele_pond.tres": "raffaele.png",
@@ -46,11 +50,13 @@ const PORTRAITS := {
 	"notary_adele_kept.tres": "adele.png", "notary_adele_failed.tres": "adele.png", "notary_adele_declined.tres": "adele.png",
 	"redirect_serafina_kept.tres": "serafina.png", "redirect_serafina_failed.tres": "serafina.png", "redirect_serafina_declined.tres": "serafina.png",
 	"matteo_signature_kept.tres": "matteo.png", "matteo_signature_failed.tres": "matteo.png", "matteo_signature_declined.tres": "matteo.png",
+	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
+	"circuit_adele.tres": "adele.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
 ## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654).
 const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"]}
-const NO_PORTRAIT: Array[String] = []
+const NO_PORTRAIT: Array[String] = ["circuit_prudenza.tres"]
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

@@ -27,6 +27,8 @@ const ROSANNA_PATH := "res://data/opponents/opponent_11.tres"
 const FERRUCCIO_PATH := "res://data/opponents/opponent_12.tres"
 const MARZIA_PATH := "res://data/opponents/opponent_13.tres"
 const UGO_PATH := "res://data/opponents/opponent_14.tres"
+const ZANOBI_PATH := "res://data/opponents/opponent_15.tres"
+const DIAMANTE_PATH := "res://data/opponents/opponent_16.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
 const RULES_PATH := "res://data/duel_rules.tres"
@@ -496,9 +498,9 @@ func t91_day_patterns() -> String:
 		errs.append("도움말 화면에 이어 베기나 높이의 글이 없음")
 	if not (load(LEGS_ONLY_PATH) as Commission).dialogue.contains("휩쓸"):
 		errs.append("오르솔라의 사연에 휩쓸기의 귀띔이 없음")
-	# 6. 연습의 줄: 상대 열(하루의 둘과 셋째, 넷째 세라피나, 다섯째 아고스티노, 여섯째 베아트리체, 일곱째 굴리엘모, 여덟째 코르넬리아, 아홉째 멧돼지, 열째 바스티아노 — 계획 069, 열한째 로산나 — 계획 078, 열두째 페루초, 열셋째 마르치아, 열넷째 우고 — 계획 086), 그림 데이터는 섞이지 않는다.
+	# 6. 연습의 줄: 상대 열(하루의 둘과 셋째, 넷째 세라피나, 다섯째 아고스티노, 여섯째 베아트리체, 일곱째 굴리엘모, 여덟째 코르넬리아, 아홉째 멧돼지, 열째 바스티아노 — 계획 069, 열한째 로산나 — 계획 078, 열두째 페루초, 열셋째 마르치아, 열넷째 우고 — 계획 086, 열다섯째 자노비 — 계획 100, 열여섯째 디아만테 — 계획 104), 그림 데이터는 섞이지 않는다.
 	var trials := Select.load_trials()
-	if trials.size() != 14 or trials[13].resource_path != UGO_PATH or trials[12].resource_path != MARZIA_PATH or trials[11].resource_path != FERRUCCIO_PATH or trials[10].resource_path != ROSANNA_PATH or trials[9].resource_path != BASTIANO_PATH or trials[0].resource_path != DAY_PATHS[0] or trials[1].resource_path != DAY_PATHS[1] \
+	if trials.size() != 16 or trials[15].resource_path != DIAMANTE_PATH or trials[14].resource_path != ZANOBI_PATH or trials[13].resource_path != UGO_PATH or trials[12].resource_path != MARZIA_PATH or trials[11].resource_path != FERRUCCIO_PATH or trials[10].resource_path != ROSANNA_PATH or trials[9].resource_path != BASTIANO_PATH or trials[0].resource_path != DAY_PATHS[0] or trials[1].resource_path != DAY_PATHS[1] \
 			or trials[2].resource_path != LORENZO_PATH or trials[3].resource_path != SERAFINA_PATH \
 			or trials[4].resource_path != AGOSTINO_PATH or trials[5].resource_path != BEATRICE_PATH or trials[6].resource_path != GUGLIELMO_PATH or trials[7].resource_path != CORNELIA_PATH or trials[8].resource_path != BOAR_PATH:
 		errs.append("연습의 상대 %d명" % trials.size())
