@@ -146,10 +146,14 @@ func _lum_of(img: Image) -> PackedFloat32Array:
 
 func t871_data_and_bound() -> String:
 	var errs: Array[String] = []
+	var started: int = Time.get_ticks_msec()
+	for key in ["alley", "court", "piazza", "dock"]:
+		_expect(errs, ResourceLoader.exists("%s%s.tres" % [DATA_DIR, key]), "[파일] %s.tres가 없음" % key)
 	_check_files(errs)
 	_check_synthetic_window(errs)
 	_check_wave(errs)
 	_check_banned(errs)
+	print("T871 total ms,%d" % (Time.get_ticks_msec() - started))
 	return _result(errs)
 
 
@@ -217,7 +221,7 @@ func _check_bound(errs: Array[String], key: String, d: StageMotionData) -> void:
 	var started: int = Time.get_ticks_msec()
 	var r: Dictionary = _bound(_lum_of(src), src.get_width(), src.get_height(), mask_img.get_data(), mw, mh, d)
 	var at: Vector2i = r["at"]
-	print("stage_motion bound %s: max=%.2f mean=%.3f at=%d,%d (%d ms)" % [key, r["max"], r["mean"], at.x, at.y, Time.get_ticks_msec() - started])
+	print("T871 bound,%s,%.2f,%.3f,at=%d,%d,%d ms" % [key, r["max"], r["mean"], at.x, at.y, Time.get_ticks_msec() - started])
 	_expect(errs, float(r["max"]) <= BOUND_MAX, "[세기] %s: max %.2f > %.1f (가림 장 %d,%d)" % [key, r["max"], BOUND_MAX, at.x, at.y])
 	_expect(errs, float(r["mean"]) <= BOUND_MEAN, "[세기] %s: mean %.3f > %.2f" % [key, r["mean"], BOUND_MEAN])
 
@@ -365,6 +369,16 @@ func _check_swap(errs: Array[String], duel: Node, bg: Node) -> void:
 	duel.call("_apply_stage")
 	_expect(errs, bg.find_children("StageAir", "", false, false).size() == 0, "[바꿈] 경로 없는 무대로 바꿨는데 StageAir가 남음")
 	_expect(errs, duel.get("_stage_air") == null, "[바꿈] _stage_air가 null이 아님")
+	var real := Commission.new()
+	real.stage = load("res://data/stages/court.tres") as StageData
+	duel.set("commission", real)
+	duel.call("_apply_stage")
+	duel.call("_apply_stage")
+	_expect(errs, bg.find_children("StageAir", "", false, false).size() == 1, "[court] _apply_stage 두 번 뒤 StageAir가 하나가 아님")
+	var air: StageMotion = duel.get("_stage_air") as StageMotion
+	var air_mat: ShaderMaterial = null if air == null else air.material as ShaderMaterial
+	var air_mask: Texture2D = null if air_mat == null else air_mat.get_shader_parameter(&"mask") as Texture2D
+	_expect(errs, air_mask != null and air_mask.resource_path == MASK_DIR + "court.png", "[court] 재질의 mask 경로가 court.png가 아님")
 
 
 func _check_clock(errs: Array[String], duel: Node, bg: Node, settings: Node, rect: TextureRect) -> void:

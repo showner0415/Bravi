@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageMotionData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/duel/stage_motion_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/art/stages/air/piazza.png" id="2_mask"]
+
+[resource]
+script = ExtResource("1_data")
+mask = ExtResource("2_mask")
+light_amp = 0.035
+dust_count = 14
+dust_box = Rect2(1048, 20, 226, 250)
+dust_alpha = 0.015
+glint_count = 12
+glint_box = Rect2(10, 476, 270, 40)
+glint_alpha = 0.055
