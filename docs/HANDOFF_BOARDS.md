@@ -611,3 +611,8 @@
 - **볼 것**: 견줌 장 `C:\Users\shown\AppData\Local\Temp\claude\s\014005539456\scratchpad\S-G12.html`(스크래치패드 — 지워졌으면 `%TEMP%\bravi-G12\V2\crop4x-*.png` · `W1\prev\`) + 녹화 `%TEMP%\bravi-G12\reel\reel-stage.avi` + `play.ps1` 연습의 골목 판. 설정 읽기 탭의 "움직임"이 켜져 있어야 한다. 벽걸이 등은 뺐다(BACKLOG G12-1).
 - **물음(기본값은 모두 가)**: ① 원 그림과 이어 보이는가 — 가 그렇다 / 나 티 난다(다시 — 생성 상한 2 안에서) ② 흔들림 — 가 이대로 / 나 작게(`swing_deg` 반) / 다 크게(이동 6px까지).
 - **답이 없으면** 기본값으로 G12b에 이어 간다. "작게" · "크게"는 `data/stage_motion/alley.tres`의 값만 고치는 작은 고침(메인, check 한 번), ①이 "나"면 결정 7473의 고침 생성을 상한 안에서.
+
+### 판 S-G12b — 무대 셋의 물체(계획 G12b, 2026-12-13 — **열림**)
+- **볼 것**: 견줌 장 `C:\Users\shown\AppData\Local\Temp\claude\s\014005539456\scratchpad\S-G12b.html`(스크래치패드 — 지워졌으면 `%TEMP%\bravi-G12b\V2\<무대>-*.png`) + 녹화 `%TEMP%\bravi-G12b\reel-court|piazza|dock\reel-stage.avi` + `play.ps1`(법정 · 광장은 그 무대의 판, 부두는 부르는 의뢰가 없어 녹화로만). 설정 읽기 탭의 "움직임"이 켜져 있어야 한다. 물체: court 두레박과 밧줄(1.2도) · piazza 벽걸이 등(2.3도) · dock 밧줄과 자루(0.38도), 모두 이동 약 2.3px.
+- **물음(무대마다, 기본값은 모두 가)**: ① 원 그림과 이어 보이는가 — 가 그렇다 / 나 티 난다(다시 — 생성 상한 6 안에서, 결정 7483) ② 흔들림 — 가 이대로 / 나 작게(`swing_deg` 반) / 다 크게(상한 6px까지). 화면 크기의 정지 장에서는 흔들림이 눈에 안 띈다(BACKLOG G12b-2).
+- **답이 없으면** 기본값으로 닫고 G13으로. "작게" · "크게"는 각 무대 `.tres`의 `swing_deg`만 고치는 작은 고침(메인, check 한 번).
