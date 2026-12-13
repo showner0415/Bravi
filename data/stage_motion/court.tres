@@ -1,11 +1,26 @@
-[gd_resource type="Resource" script_class="StageMotionData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="StageMotionData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/duel/stage_motion_data.gd" id="1_data"]
 [ext_resource type="Texture2D" path="res://assets/art/stages/air/court.png" id="2_mask"]
+[ext_resource type="Texture2D" path="res://assets/art/stages/court_base.png" id="3_base"]
+[ext_resource type="Script" path="res://scripts/duel/stage_prop_data.gd" id="4_prop"]
+[ext_resource type="Texture2D" path="res://assets/art/stages/props/court-well_bucket.png" id="5_bucket"]
+
+[sub_resource type="Resource" id="Resource_bucket"]
+script = ExtResource("4_prop")
+texture = ExtResource("5_bucket")
+origin_px = Vector2i(201, 516)
+pivot_px = Vector2(250, 520)
+swing_deg = 1.2
+hz_a = 0.4
+hz_b = 0.65
+mix = 0.4
 
 [resource]
 script = ExtResource("1_data")
 mask = ExtResource("2_mask")
+base = ExtResource("3_base")
+props = Array[ExtResource("4_prop")]([SubResource("Resource_bucket")])
 light_amp = 0.035
 dust_count = 16
 dust_box = Rect2(1060, 100, 200, 520)

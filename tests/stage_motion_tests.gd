@@ -433,9 +433,11 @@ func t873_stage_props() -> String:
 		var d := load(DATA_DIR + file) as StageMotionData
 		if d != null and not d.props.is_empty():
 			_check_prop_data(errs, file.get_basename(), d)
-	var alley := load(DATA_DIR + "alley.tres") as StageMotionData
-	if alley == null or alley.props.is_empty() or alley.base == null:
-		errs.append("alley.tres에 물체 · base가 없음")
+	# 붙인 무대 표(7484): 물체 없음으로 닫은 무대는 이번에 없다 — 생기면 props 빔 · base null 갈래를 여기에 더한다
+	for stage: String in ["alley", "court", "piazza", "dock"]:
+		var sd := load(DATA_DIR + stage + ".tres") as StageMotionData
+		if sd == null or sd.props.is_empty() or sd.base == null:
+			errs.append(stage + ".tres에 물체 · base가 없음")
 	_check_props_banned(errs)
 	_check_props_closed(errs, settings)
 	AmbientMotion.force_unlocked = true
