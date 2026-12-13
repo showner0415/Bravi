@@ -186,7 +186,8 @@ func t860_hit_art_data() -> String:
 		if not file.begins_with("opponent_") or not file.ends_with(".tres") or file == OPPONENT_PATH.get_file():
 			continue
 		var other := load("res://data/opponents/" + file) as OpponentData
-		if other != null and other.art != null:
+		# 바르톨로의 몸을 빌린 상대(15 자노비 — 100b가 제 몸을 주기 전)는 같은 그림 자원이라 뺀다
+		if other != null and other.art != null and other.art != art:
 			_expect(errs, other.art.head_hit == null and other.art.arm_knocked == null, "%s의 그림에 맞은 순간 칸이 있음(시범 한 명)" % file)
 	return _result(errs)
 
