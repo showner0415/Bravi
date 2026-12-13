@@ -45,6 +45,8 @@ extends Resource
 ## 한 줄로 쓴다(줄바꿈되지 않는 자리다). 까닭(가게의 이름, 별)은 말하지 않는다.
 @export var haggle_agree_line := ""
 @export var haggle_refuse_line := ""
+## 의뢰인이 카운터에서 내미는 덤 주문(R10b 5238). 비면 옛 길 그대로다.
+@export var extra_order: ExtraOrder
 
 
 ## 의뢰의 칸으로 상대의 자세를 맞춘다. 칸이 비면 받은 상대 그 객체다.
@@ -157,3 +159,17 @@ func spares_injury_duel() -> bool:
 		if condition != null and condition.spares_injury_duel():
 			return true
 	return false
+
+
+## 맡은 덤 주문의 사본 — 로드한 자원은 고치지 않는다, 덤 주문이 없으면 같은 객체(R10b 5238).
+func with_extra_order() -> Commission:
+	if extra_order == null or extra_order.modifier == null:
+		return self
+	var copy: Commission = duplicate(false)
+	var mods: Array[CommissionCondition] = []
+	mods.append_array(modifiers)
+	mods.append(extra_order.modifier)
+	copy.modifiers = mods
+	copy.tip_max = tip_max + maxi(extra_order.tip_bonus, 0)
+	copy.extra_order = null
+	return copy

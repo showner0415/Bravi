@@ -162,6 +162,9 @@ func t553_pair_rules() -> String:
 			if metered and not c.modifiers.is_empty():
 				n += 1
 			errs.append_array(_judge(c, metered, c.resource_path.get_file()))
+			if c.extra_order != null:
+				var with_extra := c.with_extra_order()
+				errs.append_array(_judge(with_extra, DuelHud.has_meter(with_extra), c.resource_path.get_file() + " + 덤 주문"))
 		print("INFO T553 ② %s 게이지 + 덧조건 판 %d" % [tree_path, n])
 	# ③: 표 자체
 	var keys: Array = PAIRS.keys()
@@ -377,9 +380,11 @@ func t554_layout() -> String:
 	# ③ C2: 시험 셋(진짜 의뢰는 trial 폴더의 r10a_ 판)
 	for tc: Commission in CommissionLibrary.load_tree(TRIAL_DIR):
 		var tname := tc.resource_path.get_file()
-		if not tname.begins_with("r10a_"):
+		var is_extra_trial := tname.begins_with("r10b_") and DuelHud.has_meter(tc)
+		if not tname.begins_with("r10a_") and not is_extra_trial:
 			continue
-		var duel_t := _spawn(tc.duplicate(true) as Commission)
+		var shown_tc := tc.with_extra_order() if is_extra_trial else tc
+		var duel_t := _spawn(shown_tc.duplicate(true) as Commission)
 		duel_t.call("advance", 1.0 / 60.0)
 		var hud_t: Node = duel_t.get_node("HUD")
 		var meter_t: Control = hud_t.get("_meter")

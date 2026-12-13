@@ -255,6 +255,12 @@ func t75_manuscript() -> String:
 		# 덧조건 판은 넷째 줄까지(76). 게이지 판의 덧조건은 T554(R10a 5227)가 보니 위에서 건너뛴다
 		var limit := 74.0 if commission.modifiers.is_empty() else 76.0
 		_expect(errs, height <= limit, "[글] %s의 HUD 조건 글 높이 %.0f (%.0f 안이어야 함)" % [commission.client_name, height, limit])
+		# 덤 주문 사본도 같은 셈 — 지금 data/commissions의 덤 주문 판 0, R10d가 판을 붙일 때 서는 문(R10b 5238)
+		if commission.extra_order != null:
+			var extra_copy := commission.with_extra_order()
+			if not (DuelHud.has_meter(extra_copy) and not extra_copy.modifiers.is_empty()):
+				var extra_height := body.get_multiline_string_size("\n".join(extra_copy.describe_compact()), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
+				_expect(errs, extra_height <= 76.0, "[글] 덤 주문 사본 · %s의 HUD 조건 글 높이 %.0f (76 안이어야 함)" % [commission.client_name, extra_height])
 	var longest_aim := ""
 	for direction: String in DT.DIRECTION_NAMES + ["런지"]:
 		for height_name: String in DT.HEIGHT_NAMES:

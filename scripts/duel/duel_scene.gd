@@ -93,7 +93,8 @@ func _ready() -> void:
 		day = session.get("day")
 	_day_mode = day != null and day.phase == DayState.Phase.DUEL
 	if _day_mode:
-		commission = day.current_commission()
+		# 맡은 덤 주문은 사본으로 — HUD · 덧말 · 어김 글 · 결과판이 그 덧조건을 본다(R10b 5239).
+		commission = day.duel_commission()
 		_hud.day_mode = true
 		_result_panel.footer_text = DAY_FOOTER
 		practice_opponent = null
