@@ -39,7 +39,7 @@ const ASSIGNED := {
 	"raffaele_pond.tres": "alley.tres", "silvio_scale.tres": "piazza.tres", "hive_hireling.tres": "court.tres",
 	"appeal_1.tres": "court.tres", "appeal_2.tres": "court.tres", "appeal_3.tres": "alley.tres",
 	"town_gown_1.tres": "alley.tres", "town_gown_2.tres": "court.tres", "town_gown_3.tres": "piazza.tres", "town_gown_4.tres": "court.tres",
-	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres", "dance_dawn.tres": "court.tres",
+	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres", "dance_dawn.tres": "court.tres", "draper_proxy.tres": "piazza.tres",
 	"first_blood_pre_gown.tres": "piazza.tres", "first_blood_usurer_pre_exam.tres": "piazza.tres", "bet_head_pre_hand.tres": "piazza.tres", "throw_match_s1_late.tres": "court.tres",
 	"throw_match_s1_kept.tres": "court.tres", "throw_match_s1_failed.tres": "court.tres", "sister_hat_s1_kept.tres": "alley.tres", "sister_hat_s1_failed.tres": "alley.tres",
 	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres",

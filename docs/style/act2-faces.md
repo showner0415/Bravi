@@ -81,7 +81,7 @@
   - `arm_art` 열쇠: `armAim` · `armUp` · `armThrust`.
   - 예비 동작의 과장: 칼끝이 박마다 첫 자리로 돌아온다 — 예비 포즈는 첫째 고리의 칸을 크게 겨누고, 셋째 타격은 그 자리로 되돌아오는 장(그림 없이도 포즈로 읽힘 — 원칙 4). 한 걸음(버릇)은 왼 아래로 낮게 걷으며 몸이 한 칸 물러서는 장.
   - 고유 색: 진달래빛 `Color(1.0, 0.1, 0.85)`(옷의 한 색 짙은 겨자와 따로다).
-- **쓰는 파일**: `data/opponents/opponent_16.tres`
+- **쓰는 파일**: `data/opponents/opponent_16.tres` · `data/commissions/variants/draper_proxy.tres`(의뢰인 에밀리오 — 그림 있음)
 
 ## lamberto
 - **이름**: 람베르토 · `lamberto` · 상대 17(109가 세움)
