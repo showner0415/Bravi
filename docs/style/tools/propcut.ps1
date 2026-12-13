@@ -9,6 +9,8 @@ param(
 # -Patch <png> -PatchAt x,y : copy the patch picture's pixels (top-left at x,y in stage px) into the base, only where a mask covers
 # spec (.psd1): Props = @( @{ Name; Box = x,y,w,h; Bg = '#rrggbb' or 'r,g,b' list; Tol; Keep = boxes; Dilate; Pivot = x,y; Donor = dx; SwingDeg; MinPx } ); SwingDeg may also sit at top level
 # Donor dx: same row, the wall pixel at x+dx*m is copied (m=1..8, then x-dx*m); a source inside any mask is skipped.
+# prop keys Clone = dx,dy (masked pixel <- source (x+dx,y+dy); a source inside any mask or off the picture keeps the Donor fill) ; Patch = '<png>' + PatchAt = x,y (patch picture over this prop's masked pixels; a relative path is from the work-tree root, missing file = FAIL no patch). Order: Donor -> Clone -> Patch, in memory, so -Verify re-derives it from the spec alone.
+# the -Patch CLI above does NOT agree with -Verify (it edits the written base) - put Patch in the spec instead.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 if (-not ('PropCut' -as [type])) {
@@ -98,6 +100,23 @@ public static class PropCut {
     }
     return o;
   }
+  // Clone: a masked pixel of prop k takes the source picture's (x+dx, y+dy); a source outside the picture or inside any mask leaves the row fill as is
+  public static void CloneFill(byte[] bs, byte[] src, int[] owner, int[] cdx, int[] cdy, bool[] has, int w, int h) {
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+      int k = owner[y * w + x]; if (k < 0 || !has[k]) continue;
+      int sx = x + cdx[k], sy = y + cdy[k]; if (sx < 0 || sx >= w || sy < 0 || sy >= h || owner[sy * w + sx] >= 0) continue;
+      int i = (y * w + x) * 4, j = (sy * w + sx) * 4; bs[i] = src[j]; bs[i + 1] = src[j + 1]; bs[i + 2] = src[j + 2]; bs[i + 3] = 255;
+    }
+  }
+  // Patch: copy the patch picture (top-left at ax,ay) over the base, only where prop k owns the pixel
+  public static int PatchApply(byte[] bs, int[] owner, int k, byte[] pp, int pw, int ph, int ax, int ay, int w, int h) {
+    int n = 0;
+    for (int y = 0; y < ph; y++) for (int x = 0; x < pw; x++) {
+      int tx = ax + x, ty = ay + y; if (tx < 0 || tx >= w || ty < 0 || ty >= h || owner[ty * w + tx] != k) continue;
+      int i = (y * pw + x) * 4, j = (ty * w + tx) * 4; bs[j] = pp[i]; bs[j + 1] = pp[i + 1]; bs[j + 2] = pp[i + 2]; bs[j + 3] = 255; n++;
+    }
+    return n;
+  }
   public static byte[] PropPng(byte[] src, int[] owner, int idx, int[] crop, int w) {
     var o = new byte[crop[2] * crop[3] * 4];
     for (int y = 0; y < crop[3]; y++) for (int x = 0; x < crop[2]; x++) {
@@ -186,6 +205,7 @@ $topDeg = 3.0; if ($data.ContainsKey('SwingDeg')) { $topDeg = [double]$data.Swin
 $props = New-Object 'System.Collections.Generic.List[object]'
 $masks = New-Object 'System.Collections.Generic.List[bool[]]'
 $donors = New-Object 'System.Collections.Generic.List[int]'
+$extras = New-Object 'System.Collections.Generic.List[object]'
 foreach ($e in @($data.Props)) {
   $bg = New-Object 'System.Collections.Generic.List[int[]]'; foreach ($c in @($e.Bg)) { $bg.Add((Parse-Color $c)) }
   $keep = if ($e.ContainsKey('Keep')) { Parse-Boxes $e.Keep } else { Parse-Boxes @() }
@@ -197,6 +217,13 @@ foreach ($e in @($data.Props)) {
   if ($Deg -gt 0) { $sw = $Deg }
   $m = $P::Mask($srcPx, $W, $H, [int[]]@($e.Box | ForEach-Object { [int]$_ }), $bg.ToArray(), $tol, $keep.ToArray(), $dil, $minpx)
   $masks.Add($m); $donors.Add($don)
+  $cl = $null; if ($e.ContainsKey('Clone')) { $cl = [int[]]@(([string]($e.Clone -join ',')).Split(',') | ForEach-Object { [int]$_.Trim() }) }
+  $pt = $null; $pa = @(0, 0)
+  if ($e.ContainsKey('Patch')) {
+    $pt = [string]$e.Patch; if (-not [System.IO.Path]::IsPathRooted($pt)) { $pt = Join-Path $root $pt }
+    if ($e.ContainsKey('PatchAt')) { $pa = [int[]]@(([string]($e.PatchAt -join ',')).Split(',') | ForEach-Object { [int]$_.Trim() }) }
+  }
+  $extras.Add([pscustomobject]@{ Clone = $cl; Patch = $pt; PatchAt = $pa })
   $props.Add([pscustomobject]@{ Name = [string]$e.Name; Pivot = [double[]]@($e.Pivot | ForEach-Object { [double]$_ }); Deg = $sw })
 }
 $owner = $P::Owner($masks, $W, $H)
@@ -213,6 +240,16 @@ if ($CheckRest) {
 $baseFile = Join-Path $OutDir "${Stem}_base.png"
 $propDir = Join-Path $OutDir 'props'
 $basePx = $P::Fill($srcPx, $owner, $donors.ToArray(), $W, $H)
+$fillTag = @('row') * $props.Count
+$hasClone = New-Object 'bool[]' $props.Count; $cdx = New-Object 'int[]' $props.Count; $cdy = New-Object 'int[]' $props.Count
+for ($k = 0; $k -lt $props.Count; $k++) { if ($extras[$k].Clone) { $hasClone[$k] = $true; $cdx[$k] = $extras[$k].Clone[0]; $cdy[$k] = $extras[$k].Clone[1]; $fillTag[$k] = 'clone' } }
+if ($hasClone -contains $true) { $P::CloneFill($basePx, $srcPx, $owner, $cdx, $cdy, $hasClone, $W, $H) }
+for ($k = 0; $k -lt $props.Count; $k++) {
+  if (-not $extras[$k].Patch) { continue }
+  if (-not (Test-Path -LiteralPath $extras[$k].Patch)) { "FAIL no patch " + $extras[$k].Patch; exit 1 }
+  $pw = 0; $ph = 0; $pp = $P::Load($extras[$k].Patch, [ref]$pw, [ref]$ph)
+  [void]$P::PatchApply($basePx, $owner, $k, $pp, $pw, $ph, $extras[$k].PatchAt[0], $extras[$k].PatchAt[1], $W, $H); $fillTag[$k] = 'patch'
+}
 
 if ($Patch) {
   $at = @($PatchAt.Split(',') | ForEach-Object { [int]$_ }); $pw = 0; $ph = 0; $pp = $P::Load($Patch, [ref]$pw, [ref]$ph)
@@ -258,7 +295,7 @@ for ($k = 0; $k -lt $props.Count; $k++) {
   $mv = 2 * $reach * [Math]::Sin($deg * [Math]::PI / 180 / 2) * (2.0 / 3.0)
   $mpx = $P::Count($masks[$k]); $own = 0; foreach ($q in $owner) { if ($q -eq $k) { $own++ } }
   $rdOne = $P::Diff($srcPx, $restPx)
-  $line = "prop=$nm crop=" + ($cr -join ',') + " pivot=" + ($pv[0]) + ',' + ($pv[1]) + " mask_px=$mpx reach_px=" + (Fmt $reach 'F1') + " fill_px=$own seam_dY=" + (Fmt ($P::SeamDY($basePx, $owner, $k, $W, $H))) + " rest_diff=$rdOne move_px@" + (Fmt $deg 'G') + "=" + (Fmt $mv 'F2')
+  $line = "prop=$nm crop=" + ($cr -join ',') + " pivot=" + ($pv[0]) + ',' + ($pv[1]) + " mask_px=$mpx reach_px=" + (Fmt $reach 'F1') + " fill_px=$own seam_dY=" + (Fmt ($P::SeamDY($basePx, $owner, $k, $W, $H))) + " rest_diff=$rdOne move_px@" + (Fmt $deg 'G') + "=" + (Fmt $mv 'F2') + " fill=" + $fillTag[$k]
   $line
 }
 
