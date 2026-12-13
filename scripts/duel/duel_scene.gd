@@ -528,7 +528,8 @@ func _show_breach_note(ev: Dictionary) -> bool:
 	if commission == null or commission.modifiers.is_empty():
 		return false
 	var type: StringName = ev["type"]
-	if type != DuelRecord.ATTACK and type != DuelRecord.DISTANCE and type != DuelRecord.STRIKE:
+	# 맞음(STRIKE) 어김은 받아넘김 자리에 세우지 않는다 — 다음 타격을 읽는 때라 최근 사건 줄로만(R10a 5233, 5134와 같은 쪽).
+	if type != DuelRecord.ATTACK and type != DuelRecord.DISTANCE:
 		return false
 	for modifier in commission.modifiers:
 		if modifier == null:

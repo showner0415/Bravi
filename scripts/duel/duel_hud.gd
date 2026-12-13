@@ -53,6 +53,9 @@ const HEAD_DODGE_BIG := "머리를 피했다 — 큰 공격 뒤 잠깐만 닿는
 const HEAD_DODGE_PARRY := "머리를 피했다 — 패리했거나 큰 공격 뒤에만 닿는다"
 ## 효과 글(결정 906): 오른쪽 위 판(아래 끝 64)과 상태 글자 줄(y 62부터 한 줄) 아래.
 const EFFECT_RECT := Rect2(-380, 110, 360, 56)
+const METER_GAP := 4.0
+const COND_LINES_MAX := 5
+const TOP_LEFT_BOTTOM_MAX := 200.0
 ## 엉킴 게이지가 이 값 이상이고 간격이 밀착이면 경고를 낸다(게이지의 색, 가운데 글자, 내 칼의 경고 표시).
 const BIND_WARN_RATIO := 0.8
 const BIND_WARN_TEXT := "칼이 엉킨다!"
@@ -522,6 +525,9 @@ var _debug_label: Label
 var day_mode := false
 var _log: Array[String] = []
 var _commission: Commission
+var _top_left_panel: Panel
+var _layout_moved := false
+var _layout_pending := false
 
 
 func _ready() -> void:
@@ -533,7 +539,7 @@ func _ready() -> void:
 	_back_root = _make_root(back)
 
 	# 패널 다섯: 견본 duelHud의 자리(결정 316). 위 가운데만 양옆과 겹치지 않게 좁혔다.
-	_add_panel("PanelTopLeft", Vector2(0.0, 0.0), Rect2(10, 6, 330, 150))
+	_top_left_panel = _add_panel("PanelTopLeft", Vector2(0.0, 0.0), Rect2(10, 6, 330, 150))
 	_add_panel("PanelTop", Vector2(0.5, 0.0), Rect2(-294, 4, 548, 56))
 	_add_panel("PanelTopRight", Vector2(1.0, 0.0), Rect2(-380, 6, 372, 58))
 	_add_panel("PanelBottomLeft", Vector2(0.0, 1.0), Rect2(10, -164, 340, 58))
@@ -614,6 +620,24 @@ func set_commission(commission: Commission) -> void:
 	_commission = commission
 	_condition_label.text = "\n".join(commission.describe_compact()) if commission != null else "자유 결투 (의뢰 없음)"
 	_meter.visible = false
+	var moved := commission != null and not commission.modifiers.is_empty() and has_meter(commission)
+	if moved:
+		_apply_cond_layout()
+		_layout_pending = true
+	elif _layout_moved:
+		_place(_meter, Vector2.ZERO, Rect2(20, 128, 310, 18))
+		_place(_top_left_panel, Vector2.ZERO, Rect2(10, 6, 330, 150))
+		_layout_moved = false
+		_layout_pending = false
+
+
+func _apply_cond_layout() -> void:
+	var m := label_lines(_condition_label)
+	var lay := cond_layout(50.0 + m.x * m.y, true)
+	var meter_y: float = lay["meter_y"]
+	_place(_meter, Vector2.ZERO, Rect2(20, meter_y, 310, 18))
+	_place(_top_left_panel, Vector2.ZERO, Rect2(10, 6, 330, float(lay["panel_h"])))
+	_layout_moved = true
 
 
 ## 돌아오기 대기를 켜고 끈다(결정 509). 켜면 엉킴 경고 글을 바로 숨기고 끄면 다음 refresh가 되돌린다.
@@ -703,6 +727,9 @@ static func flash_progress(flash: Dictionary, core: DuelCore) -> float:
 
 
 func refresh(core: DuelCore) -> void:
+	if _layout_pending:
+		_layout_pending = false
+		_apply_cond_layout()
 	var opp := core.opponent_data
 	_head_big_only = head_big_only(opp)
 	_opponent_label.text = "%s — 자세 %d/%d" % [opp.display_name, core.brain.posture, opp.posture_max]
@@ -969,6 +996,37 @@ static func _make_root(layer: CanvasLayer) -> Control:
 	root.anchor_bottom = 1.0
 	layer.add_child(root)
 	return root
+
+
+## 덧조건이 선 게이지 판만 게이지와 위 왼쪽 패널을 조건 글 밑으로 내린다 — 다른 판은 옛 자리 그대로(R10a 5227, R08e-5).
+static func has_meter(commission: Commission) -> bool:
+	if commission == null:
+		return false
+	for c in commission.conditions:
+		if c != null and not c.live_meter(DuelRecord.new()).is_empty():
+			return true
+	return false
+
+
+static func cond_layout(text_bottom: float, moved: bool) -> Dictionary:
+	if not moved:
+		return {"meter_y": 128.0, "panel_h": 150.0}
+	var meter_y := maxf(128.0, ceilf(text_bottom + METER_GAP))
+	return {"meter_y": meter_y, "panel_h": meter_y + 22.0}
+
+
+## 라벨이 아직 안 쟀을 때만 글꼴로 대신 잰다 — 같은 줄바꿈 플래그(R10a 5227).
+static func label_lines(label: Label) -> Vector2:
+	if label.is_inside_tree() and label.get_line_count() > 0:
+		return Vector2(label.get_line_count(), label.get_line_height() + label.get_theme_constant("line_spacing"))
+	var font: Font = label.get_theme_font("font")
+	var fsize: int = label.get_theme_font_size("font_size")
+	var width: float = label.size.x if label.size.x > 0.0 else 310.0
+	var flags: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var h: float = font.get_height(fsize)
+	var total: float = font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, fsize, -1, flags).y
+	var lines: float = maxf(1.0, ceilf(total / h - 0.01))
+	return Vector2(lines, h + label.get_theme_constant("line_spacing"))
 
 
 ## anchor 지점을 기준으로 한 고정 크기 사각형에 놓는다.

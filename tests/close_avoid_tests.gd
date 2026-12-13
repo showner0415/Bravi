@@ -6,6 +6,7 @@ extends RefCounted
 const DT := preload("res://scripts/duel/duel_types.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const Session := preload("res://scripts/game_session.gd")
+const MeterMod := preload("res://tests/meter_mod_tests.gd")
 
 const AR := DT.AttackResult
 const PART := DT.Part
@@ -215,10 +216,12 @@ func t537_modifier_data() -> String:
 		for c: Commission in tree:
 			var name := c.resource_path.get_file()
 			var mine := 0
+			var a_mod: CommissionCondition = null
 			for cond in c.conditions:
 				_expect(errs, not (cond is CloseFinishCondition), "[① %s] 본 조건 칸에 밀착에서 끝내기가 든다" % name)
 			for mod in c.modifiers:
 				if mod is CloseFinishCondition:
+					a_mod = mod
 					mine += 1
 					_expect(errs, (mod as CloseFinishCondition).miss_penalty > 0, "[① %s] miss_penalty %d" % [name, (mod as CloseFinishCondition).miss_penalty])
 			if mine == 0:
@@ -226,9 +229,10 @@ func t537_modifier_data() -> String:
 			a_count += 1
 			_expect(errs, mine == 1, "[① %s] 밀착에서 끝내기가 %d개" % [name, mine])
 			for cond in c.conditions:
-				var ok := cond is FirstBloodCondition or cond is TargetPartCondition
+				var plain: bool = cond is FirstBloodCondition or cond is TargetPartCondition
+				var ok: bool = plain or MeterMod.pair_ok(cond, a_mod)
 				_expect(errs, ok, "[① %s] 본 조건이 첫 피 · 부위가 아니다" % name)
-				if tree_path == TRIAL_DIR:
+				if tree_path == TRIAL_DIR and plain:
 					trial_kinds["FIRST_BLOOD" if cond is FirstBloodCondition else "TARGET_PART"] = true
 			if tree_path == TRIAL_DIR:
 				trial_a += 1
