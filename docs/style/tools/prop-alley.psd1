@@ -1,6 +1,6 @@
 # G12 W1: alley boot shop sign. Rod at y415..427 stays in wall (outside Box).
 @{
-  SwingDeg = 3
+  SwingDeg = 1.5
   Props = @(
     @{
       Name   = 'boot_sign'
