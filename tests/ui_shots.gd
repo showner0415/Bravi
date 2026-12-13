@@ -178,6 +178,7 @@ func _ready() -> void:
 		["select-ugo", _select_ugo],
 		# 계획 100 C4: 열다섯째 상대 자노비의 연습 화면.
 		["select-zanobi", _select_zanobi],
+		["select-diamante", _select_diamante],
 		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
@@ -700,6 +701,34 @@ func _select_zanobi() -> String:
 		if not has_habit:
 			push_error("ui_shots: select-zanobi 막는 법에 버릇 줄이 없다")
 	return "연습 선택: 자노비 1단, 상대 셋째 쪽(막는 법 5줄 이하 · 이어 치기 줄 · 버릇 줄 · 밀치기 줄 없음)"
+
+
+## 계획 104 C4: 디아만테(열여섯째, 연습 화면 넷째 쪽 첫째 줄)를 1단으로 고른 화면. 막는 법이 5줄 이하이고 버릇 줄이 서야 한다. 쪽은 상대 경로로 찾아 pick_opponent에 목록 번호를 준다.
+func _select_diamante() -> String:
+	var trials := Select.load_trials()
+	var index := -1
+	for i in trials.size():
+		if trials[i].resource_path == "res://data/opponents/opponent_16.tres":
+			index = i
+	if index < 0:
+		push_error("ui_shots: select-diamante 상대 목록에 opponent_16이 없다")
+		index = 0
+	_practice_screen(trials, Select.load_spare_attacks(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
+	_node.call("pick_opponent", index)
+	var help := _node.find_child("PatternHelp", true, false) as Label
+	if help == null:
+		push_error("ui_shots: select-diamante 막는 법 칸(PatternHelp)이 없다")
+	else:
+		var rows := help.text.split("\n")
+		var has_habit := false
+		for row in rows:
+			if row.begins_with("버릇 —"):
+				has_habit = true
+		if rows.size() > 5:
+			push_error("ui_shots: select-diamante 막는 법이 %d줄이다 (5줄 이하여야 한다)" % rows.size())
+		if not has_habit:
+			push_error("ui_shots: select-diamante 막는 법에 버릇 줄이 없다")
+	return "연습 선택: 디아만테 1단, 상대 넷째 쪽 첫째 줄(막는 법 5줄 이하 · 버릇 줄)"
 
 
 func _select_many() -> String:
