@@ -1463,7 +1463,20 @@ func t456_act2_tail_week() -> String:
 		return _ok(errs)
 	var rules := _reputation()
 	var duels := _economy().duels_per_day
+	# 막 문이 선 갈래마다 장 끝 표시 갈림 줄의 flag를 더한 갈래를 하나 더 본다(결정 2828, _flag_sets는 T192 · T406이 같이 써서 안 고침).
+	var flag_lists: Array = []
 	for flag_value: Array in _flag_sets(105):
+		flag_lists.append(flag_value)
+		if not flag_value.has(StoryLine.act_flag(2)):
+			continue
+		for slot: Dictionary in Tables.DOOR_SLOTS:
+			var split_info: Dictionary = slot.get("s2_end_split", {})
+			if split_info.is_empty() or flag_value.has(String(split_info["flag"])):
+				continue
+			var extended: Array = flag_value.duplicate()
+			extended.append(String(split_info["flag"]))
+			flag_lists.append(extended)
+	for flag_value: Array in flag_lists:
 		var base_flags := PackedStringArray(flag_value)
 		for n in range(Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 7):
 			if not _flags_stand(flag_value, n):
@@ -1481,6 +1494,13 @@ func t456_act2_tail_week() -> String:
 	# 거른 목록은 before를 이미 빼니(excluded) 거르지 않은 목록으로 본다.
 	var both_errs := _act_line_errors(both_list, Tables.TAIL_C_FROM, PackedStringArray([StoryLine.act_flag(2)]))
 	_expect(errs, not both_errs.is_empty(), "[어김 ②] 막 문 before와 S2가 함께 선 목록을 못 잡는다")
+	# 어김 표본 ③ ④(결정 2828): 갈림 사본이 막 · 장 끝 표시 없이 서거나 둘 다 선 갈래에 step_base가 섬. 거르지 않은 목록으로 본다(거른 목록은 이미 빠져 표본이 안 잡힌다).
+	var split_pair: Array[Commission] = [load(VARIANT_DIR + "legs_only_s2.tres") as Commission, load(VARIANT_DIR + "legs_only_s2_kept.tres") as Commission]
+	var split_both := _act_line_errors(split_pair, Tables.TAIL_C_FROM, PackedStringArray([StoryLine.act_flag(1), StoryLine.act_flag(2), "story.end.circuit.kept"]))
+	_expect(errs, not split_both.is_empty(), "[어김 ③] 문과 장 끝 표시가 선 갈래에 step_base가 선 목록을 못 잡는다")
+	var split_alone: Array[Commission] = [load(VARIANT_DIR + "legs_only_s2_kept.tres") as Commission]
+	var split_alone_errs := _act_line_errors(split_alone, Tables.TAIL_C_FROM, PackedStringArray([StoryLine.act_flag(1), StoryLine.act_flag(2)]))
+	_expect(errs, not split_alone_errs.is_empty(), "[어김 ④] 장 끝 표시가 없는 갈래에 갈림 사본이 선 목록을 못 잡는다")
 	return _ok(errs)
 
 
@@ -1497,10 +1517,18 @@ func _act_line_errors(line: Array[Commission], n: int, flags: PackedStringArray)
 			continue
 		for c in line:
 			var path := c.resource_path
+			var split_info: Dictionary = slot.get("s2_end_split", {})
+			var both_stand := flags.has(gate) and (split_info.is_empty() or flags.has(String(split_info["flag"])))
 			if flags.has(gate):
 				_expect(errs, path != String(slot["before"]), "[T456] %d일차 · 플래그 %s에 문이 섰는데 before %s가 선다" % [n, str(flags), path.get_file()])
 			else:
 				_expect(errs, path != String(slot["step_base"]), "[T456] %d일차 · 플래그 %s에 문이 없는데 %s가 선다" % [n, str(flags), path.get_file()])
+			# 갈림 줄(결정 2827): 문과 장 끝 표시가 둘 다 서면 step_base가 0, 둘 중 하나라도 없으면 갈림 사본이 0.
+			if not split_info.is_empty():
+				if both_stand:
+					_expect(errs, path != String(slot["step_base"]), "[T456] %d일차 · 플래그 %s에 문과 장 끝 표시가 섰는데 %s가 선다" % [n, str(flags), path.get_file()])
+				else:
+					_expect(errs, path != String(split_info["path"]), "[T456] %d일차 · 플래그 %s에 문이나 장 끝 표시가 없는데 %s가 선다" % [n, str(flags), path.get_file()])
 	return errs
 
 
@@ -1681,6 +1709,8 @@ func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 		for c in list:
 			if c.resource_path == String(slot["before"]):
 				copies[String(slot["step_base"])] = true
+				if slot.has("s2_end_split"):
+					copies[String(slot["s2_end_split"]["path"])] = true
 	var out: Array[Commission] = []
 	for c in list:
 		if not copies.has(c.resource_path):

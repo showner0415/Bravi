@@ -56,8 +56,8 @@
 		@{ Name = 'hand-tales'; Glob = @('data/tales/*'); Tests = @('old14'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-audio-files'; Glob = @('assets/audio/*', 'tools/sound/*'); Tests = @('audio_tests', 'murmur_tests', 'sound_file_tests'); Steps = @(); Ui = @(); Sim = $false },
 		@{ Name = 'hand-character-notes'; Glob = @('data/commissions/*', 'data/days/*', 'data/tales/*', 'data/story/*', 'data/day_schedule.tres'); Tests = @('character_tests'); Steps = @(); Ui = @(); Sim = $false }
-		# 102 (decision 2816~2821): tail_c* days and the S2 / before copies feed T456 and the 500-day golden (days 99+); the 100-day goldens already follow the schedule rule.
-		@{ Name = 'hand-act2-tails'; Glob = @('data/days/tail_c*', 'data/day_schedule.tres', 'data/commissions/variants/*_s2.tres', 'data/commissions/variants/*_pre_act2.tres'); Tests = @('week2_frame_tests', 'long_frame_tests', 'chain_tests', 'character_tests', 'stage6_tests'); Steps = @('storygold500'); Ui = @(); Sim = $false }
+		# 103 (decision 2827): the *_s2_*.tres glob catches the end-split copy. 102 (decision 2816~2821): tail_c* days and the S2 / before copies feed T456 and the 500-day golden (days 99+); the 100-day goldens already follow the schedule rule.
+		@{ Name = 'hand-act2-tails'; Glob = @('data/days/tail_c*', 'data/day_schedule.tres', 'data/commissions/variants/*_s2.tres', 'data/commissions/variants/*_s2_*.tres', 'data/commissions/variants/*_pre_act2.tres'); Tests = @('week2_frame_tests', 'long_frame_tests', 'chain_tests', 'character_tests', 'stage6_tests'); Steps = @('storygold500'); Ui = @(); Sim = $false }
 		@{ Name = 'hand-upgrades'; Glob = @('data/upgrades/*'); Tests = @('shop_tests'); Steps = @(); Ui = @(); Sim = $false }
 		@{ Name = 'hand-apprentice'; Glob = @('data/days/*', 'data/upgrades/*'); Tests = @('apprentice_tests'); Steps = @(); Ui = @(); Sim = $false }
 	)

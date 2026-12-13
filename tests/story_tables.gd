@@ -137,7 +137,7 @@ const NEW_FACES := {
 	"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_met", "decision": 2807},
 }
 
-## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821).
+## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827).
 const DOOR_SLOTS := [
 	{"before": "res://data/commissions/variants/milliner_hold_pre_mask.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
 		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271},
@@ -153,6 +153,13 @@ const DOOR_SLOTS := [
 		"step_base": "res://data/commissions/variants/throw_bet_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
 	{"before": "res://data/commissions/variants/milliner_hold_pre_act2.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
 		"step_base": "res://data/commissions/variants/milliner_hold_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+	{"before": "res://data/commissions/variants/draper_apron_pre_act2.tres", "same_as": "res://data/commissions/variants/draper_apron.tres",
+		"step_base": "res://data/commissions/variants/draper_apron_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2826},
+	{"before": "res://data/commissions/variants/legs_only_pre_act2.tres", "same_as": "res://data/commissions/variants/legs_only.tres",
+		"step_base": "res://data/commissions/variants/legs_only_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2827,
+		"s2_end_split": {"flag": "story.end.circuit.kept", "path": "res://data/commissions/variants/legs_only_s2_kept.tres"}},
+	{"before": "res://data/commissions/variants/first_blood_usurer_pre_act2.tres", "same_as": "res://data/commissions/variants/first_blood_usurer.tres",
+		"step_base": "res://data/commissions/variants/first_blood_usurer_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2826},
 ]
 
 ## 막간 꼬리 tail_b*가 서는 첫날(결정 2558) — 그 앞 칸은 tail_*.

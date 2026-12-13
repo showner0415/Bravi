@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_target_part")
+target_part = 5
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무용 교사 오르솔라"
+dialogue = "이 가게가 사범님께 그은 그 한 줄을 판관이 적었대요. 한데 칙령 소문에 브루노가 광장에서 칼 든 사람은 다 물리겠다며 둘레를 돌아요. 그 걸음이 칼에도 붙어서 휩쓸다가 둥글게 한 바퀴를 돌려요. 그 다리를 두 번 건드리면 다리를 베고 위로 치켜 올리고요.
+판관이 적어 둔 그 한 줄을 제자들 북에 맞춰 광장에서 다시 보여 줄 거예요. 막아서는 그 다리에 한 줄만 그어 주세요. 다른 곳은 건드리지 마시고, 둥글게 도는 칼은 떼지 말고 따라가세요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "판관 앞 그 한 줄처럼 끝났어요. 제자들이 북을 치며 따라 걸었어요."
+decline_line = "그래요. 북은 다음 장날까지 쳐 둘게요."
+fail_line = "한 줄이 안 나니 그냥 싸움판이 됐어요. 판관이 적은 판이 무색해요. 보수는 못 드려요."
+partial_line = "끝나긴 했는데 군더더기가 많았어요. 판관 앞 그 한 줄엔 못 미쳤어요. 깎을게요."
+haggle_agree_line = "좋아요, 그 값에 하죠. 대신 다리에만 한 줄, 박자 맞춰서요."
+haggle_refuse_line = "광장 판 한 번 벌일 값이네요. 처음 값으로 하죠. 덤은 줄일게요."
+requires_flags = PackedStringArray("story.act.2", "story.end.circuit.kept")

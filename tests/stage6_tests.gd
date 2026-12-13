@@ -200,6 +200,9 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 		# s2_same_duel의 S2도 같은 판 사본이다(결정 2821).
 		if bool(slot.get("s2_same_duel", false)):
 			copies[String(slot["step_base"])] = true
+		# s2_end_split의 둘째 S2도 같은 판 사본이다(결정 2827).
+		if slot.has("s2_end_split"):
+			copies[String(slot["s2_end_split"]["path"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):

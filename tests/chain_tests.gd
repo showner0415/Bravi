@@ -497,7 +497,9 @@ func _same_duel_base(file: String) -> String:
 	# 문 자리의 before와 tail_b*의 late_base는 같은 판 사본이라 제 S0과 한 단위다(결정 2563).
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		# s2_same_duel의 S2도 same_as와 같은 판이다. same_as가 late_base이면 S0까지 가야 해서 한 번 더 거친다(결정 2821).
-		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file):
+		# s2_end_split의 둘째 S2도 같은 판이다(결정 2827).
+		var split_file := String(slot["s2_end_split"]["path"]).get_file() if slot.has("s2_end_split") else ""
+		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file) or (split_file != "" and split_file == file):
 			return _same_duel_base(String(slot["same_as"]).get_file())
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		if step.has("late_base") and String(step["late_base"]).get_file() == file:

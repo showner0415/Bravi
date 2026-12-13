@@ -17,9 +17,6 @@ const STRICT := true
 const KNOWN_SHORT := {
 	"raffaele": {"games": 1, "stages": 0, "to": "116"},
 	"ottavia": {"games": 1, "stages": 0, "to": "107"},
-	"emilio": {"games": 0, "stages": 1, "to": "103"},
-	"orsola": {"games": 0, "stages": 1, "to": "103"},
-	"vittorio": {"games": 0, "stages": 1, "to": "103"},
 }
 ## 의뢰인 · 상대로 서지 않고 소식 · 증인 줄로만 서는 사람(결정 2781) — 3막 로드맵이 세우면 뺀다.
 const NEWS_ONLY_IDS: Array[String] = ["irene"]
@@ -1163,6 +1160,7 @@ func t426_recurring() -> String:
 	# ⑧ 문 자리(결정 2271).
 	var door_sample: Array = []
 	var s2_sample: Array = []
+	var split_sample: Array = []
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		var before := load(String(slot["before"])) as Commission
 		var same_as := load(String(slot["same_as"])) as Commission
@@ -1173,9 +1171,22 @@ func t426_recurring() -> String:
 			continue
 		errs.append_array(door_problems(before, same_as, door_base, String(slot["gate"]), slot_label))
 		if bool(slot.get("s2_same_duel", false)):
-			errs.append_array(s2_same_duel_problems(same_as, door_base, String(slot["gate"]), String(slot["step_base"]).get_file()))
+			var split_info: Dictionary = slot.get("s2_end_split", {})
+			var s2_excluded := PackedStringArray()
+			if not split_info.is_empty():
+				s2_excluded = PackedStringArray([String(split_info["flag"])])
+			errs.append_array(s2_same_duel_problems(same_as, door_base, String(slot["gate"]), String(slot["step_base"]).get_file(), s2_excluded))
 			if s2_sample.is_empty():
 				s2_sample = [same_as, door_base, String(slot["gate"])]
+			if not split_info.is_empty():
+				var split_c := load(String(split_info["path"])) as Commission
+				if split_c == null:
+					errs.append("[⑧ 마] %s 갈림 사본의 파일을 못 읽었다" % slot_label)
+				else:
+					errs.append_array(s2_split_problems(same_as, door_base, split_c, String(slot["gate"]), String(split_info["flag"]), String(split_info["path"]).get_file(), sched))
+					errs.append_array(s2_split_placement_problems(lists, door_base, split_c))
+					if split_sample.is_empty():
+						split_sample = [same_as, door_base, split_c, String(slot["gate"]), String(split_info["flag"])]
 		var slot_from := -1
 		for step: Dictionary in Tables.RECURRING_STEPS:
 			if String(step["base"]) == String(slot["step_base"]):
@@ -1201,18 +1212,87 @@ func t426_recurring() -> String:
 		var same_para := (s2_sample[1] as Commission).duplicate() as Commission
 		same_para.dialogue = s2_same_as.dialogue
 		_expect(errs, _has(s2_same_duel_problems(s2_same_as, same_para, String(s2_sample[2]), "표본"), "[⑧ 라]"), "[어김 ⑧ 라] 첫 문단이 같은 S2를 못 잡는다")
+	# 어김(결정 2827): 갈림 사본의 requires가 [flag] 하나 · 사연이 s2와 같음 · 목록에서 s2 앞에 섬.
+	if split_sample.is_empty():
+		errs.append("[⑧ 표본] s2_end_split 문 자리가 표에 없다")
+	else:
+		var sp_same_as: Commission = split_sample[0]
+		var sp_s2: Commission = split_sample[1]
+		var sp_split: Commission = split_sample[2]
+		var sp_gate := String(split_sample[3])
+		var sp_flag := String(split_sample[4])
+		var flag_only := sp_split.duplicate() as Commission
+		flag_only.requires_flags = PackedStringArray([sp_flag])
+		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, flag_only, sp_gate, sp_flag, "표본", sched), "[⑧ 마]"), "[어김 ⑧ 마] requires가 [flag] 하나인 갈림 사본을 못 잡는다")
+		var same_text := sp_split.duplicate() as Commission
+		same_text.dialogue = sp_s2.dialogue
+		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, same_text, sp_gate, sp_flag, "표본", sched), "[⑧ 마]"), "[어김 ⑧ 마] 사연이 s2와 같은 갈림 사본을 못 잡는다")
+		var reversed_lists: Array = []
+		for entry: Dictionary in lists:
+			var rcs: Array = (entry["commissions"] as Array).duplicate()
+			var at_s2 := rcs.find(sp_s2)
+			var at_split := rcs.find(sp_split)
+			if at_s2 >= 0 and at_split >= 0:
+				rcs[at_s2] = sp_split
+				rcs[at_split] = sp_s2
+				reversed_lists.append({"name": entry["name"], "day": entry["day"], "commissions": rcs})
+		if reversed_lists.is_empty():
+			errs.append("[⑧ 표본] s2와 갈림 사본이 함께 선 날 목록이 없다")
+		else:
+			_expect(errs, _has(s2_split_placement_problems(reversed_lists, sp_s2, sp_split), "[⑧ 마]"), "[어김 ⑧ 마] 갈림 사본이 s2 앞에 선 목록을 못 잡는다")
 	return _ok(errs)
 
 
-## ⑧ (라) (결정 2817 · 2821): s2_same_duel인 문 자리의 S2는 same_as와 같은 판이고 첫 문단만 다르며 requires_flags가 [문] 하나, excluded_flags는 빔.
-func s2_same_duel_problems(same_as: Commission, s2: Commission, gate: String, label: String) -> Array[String]:
+## ⑧ (마) (결정 2827): 장 끝 표시로 갈리는 둘째 S2 — s2와 같은 판 · 첫 문단이 same_as와도 s2와도 다름, requires [문, flag] · excluded 빔, flag는 실제 일정 장의 끝 표시이고 그 장의 막이 문의 막.
+func s2_split_problems(same_as: Commission, s2: Commission, split: Commission, gate: String, flag: String, label: String, sched: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	for problem in same_problems(same_as, split, true, label):
+		out.append("[⑧ 마] " + problem)
+	var para := split.dialogue.get_slice("\n", 0)
+	if para == same_as.dialogue.get_slice("\n", 0) or para == s2.dialogue.get_slice("\n", 0):
+		out.append("[⑧ 마] %s: 사연의 첫 문단이 same_as나 s2와 같다" % label)
+	if split.requires_flags != PackedStringArray([gate, flag]) or not split.excluded_flags.is_empty():
+		out.append("[⑧ 마] %s: requires_flags가 [%s, %s]가 아니거나 excluded_flags가 있다" % [label, gate, flag])
+	for problem in line_problems(split, label):
+		out.append("[⑧ 마] " + problem)
+	if not flag.begins_with(StoryLine.END_PREFIX):
+		out.append("[⑧ 마] %s: %s가 장 끝 표시가 아니다" % [label, flag])
+	else:
+		var chapter_id := flag.get_slice(".", 2)
+		var found := false
+		for chapter in sched.chapters:
+			if chapter != null and String(chapter.id) == chapter_id:
+				found = true
+				if chapter.act != gate.get_slice(".", 2).to_int():
+					out.append("[⑧ 마] %s: 장 %s의 막 %d가 문 %s의 막과 다르다" % [label, chapter_id, chapter.act, gate])
+		if not found:
+			out.append("[⑧ 마] %s: 장 %s가 실제 일정에 없다" % [label, chapter_id])
+	return out
+
+
+## ⑧ (마) 놓임: s2가 있는 목록에서는 split이 바로 뒤, split이 있는 목록에서는 s2가 바로 앞.
+func s2_split_placement_problems(lists: Array, s2: Commission, split: Commission) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Dictionary in lists:
+		var cs: Array = entry["commissions"]
+		var at_s2 := cs.find(s2)
+		var at_split := cs.find(split)
+		if at_s2 >= 0 and at_split != at_s2 + 1:
+			out.append("[⑧ 마] %s: s2 뒤에 갈림 사본이 바로 없다" % entry["name"])
+		if at_split >= 0 and (at_s2 < 0 or at_split != at_s2 + 1):
+			out.append("[⑧ 마] %s: 갈림 사본 바로 앞에 s2가 없다" % entry["name"])
+	return out
+
+
+## ⑧ (라) (결정 2817 · 2821): s2_same_duel인 문 자리의 S2는 same_as와 같은 판이고 첫 문단만 다르며 requires_flags가 [문] 하나, excluded_flags는 `excluded`(기본 빔 — 갈림 줄은 [flag], 2827).
+func s2_same_duel_problems(same_as: Commission, s2: Commission, gate: String, label: String, excluded: PackedStringArray = PackedStringArray()) -> Array[String]:
 	var out: Array[String] = []
 	for problem in same_problems(same_as, s2, true, label):
 		out.append("[⑧ 라] " + problem)
 	if s2.dialogue.get_slice("\n", 0) == same_as.dialogue.get_slice("\n", 0):
 		out.append("[⑧ 라] %s: 사연의 첫 문단이 same_as와 같다" % label)
-	if s2.requires_flags != PackedStringArray([gate]) or not s2.excluded_flags.is_empty():
-		out.append("[⑧ 라] %s: requires_flags가 [%s] 하나가 아니거나 excluded_flags가 있다" % [label, gate])
+	if s2.requires_flags != PackedStringArray([gate]) or s2.excluded_flags != excluded:
+		out.append("[⑧ 라] %s: requires_flags가 [%s] 하나가 아니거나 excluded_flags가 기대와 다르다" % [label, gate])
 	for problem in line_problems(s2, label):
 		out.append("[⑧ 라] " + problem)
 	return out
