@@ -38,6 +38,7 @@ const SWARM_CUSTOMS_PATH := "res://data/commissions/variants/swarm_customs.tres"
 const SPICE_ARMBAND_PATH := "res://data/commissions/variants/spice_armband.tres"
 const CUSTOMS_BOOTS_PATH := "res://data/commissions/variants/customs_boots.tres"
 const R10A_HOLD_PATH := "res://data/trials/r10a_hold_untouched.tres"
+const R10B_HOLD_PATH := "res://data/trials/r10b_hold_no_thrust.tres"
 const DANCE_BEAT_PATH := "res://data/commissions/variants/dance_beat.tres"
 const BET_FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 const NOBLE_LEDGER_PATH := "res://data/commissions/variants/noble_ledger.tres"
@@ -178,6 +179,8 @@ func _ready() -> void:
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
 		# 계획 R10a C2: 게이지 판의 덧조건 — 게이지와 패널이 조건 글 밑으로 내려간 결투 화면(결정 5227). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["duel-hold-untouched", _duel_hold_untouched],
+		# 계획 R10b C2: 덤 주문 — 카운터(맡기 전 · 맡은 뒤)와 정산(놓침). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["counter-extra", _counter_extra], ["counter-extra-taken", _counter_extra_taken], ["settle-extra", _settle_extra],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1110,6 +1113,38 @@ func _duel_hold_ledger() -> String:
 func _duel_hold_untouched() -> String:
 	_hold_screen(4, R10A_HOLD_PATH)
 	return "받아 주기 + 맞음 금지의 결투 · 받아냄 4/6 · 조건 넷째 줄 밑의 게이지"
+
+
+func _extra_day() -> DayState:
+	var commissions: Array[Commission] = [load(R10B_HOLD_PATH), load(USURER_PATH), load(POOR_PATH)]
+	return _new_day(commissions)
+
+
+func _counter_extra() -> String:
+	_screen(Session.COUNTER_PATH, _extra_day())
+	return "카운터: 덤 주문 — 맡기 전(코르넬리아 · 받아 주기 + 찌르기 금지)"
+
+
+func _counter_extra_taken() -> String:
+	var day := _extra_day()
+	day.take_extra()
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 덤 주문 — 맡은 뒤(코르넬리아 · 받아 주기 + 찌르기 금지)"
+
+
+## 막힘 여덟 + 20초 가운데 찌르기 유효타(몸통): 본 조건 100에서 찌르기 감점 25 → 75점 · 덤 주문 놓침.
+func _settle_extra() -> String:
+	var day := _extra_day()
+	day.take_extra()
+	day.accept()
+	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
+	for i in 8:
+		record.add({"type": DuelRecord.STRIKE, "t": 3.0 + 2.0 * i, "result": DT.StrikeResult.BLOCKED, "situation": -1, "recovery": 0.0})
+	record.add({"type": DuelRecord.ATTACK, "t": 20.0, "result": DT.AttackResult.HIT, "part": DT.Part.TORSO, "direction": DT.Direction.CENTER,
+		"height": DT.Height.MID, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
+	day.finish_duel(record)
+	_screen(Session.SETTLEMENT_PATH, day)
+	return "정산: 덤 주문을 놓침 — 75점, 팁 최대 30"
 
 
 ## 계획 056: 속편과 재대결의 카운터 넷과 연습 카드의 자세 칸. 일정은 쓰지 않는다(날 번호와 플래그를 직접 준다).

@@ -36,7 +36,7 @@
 	# Hand rules: only what the reverse index cannot see. Tests = test stems (or helper stems under tests/, which stand for every test that loads them).
 	Rules = @(
 		@{ Name = 'commissions'; Glob = @('data/commissions/*'); Tests = @('overlay_tests', 'swap_tests', 'swap_mod_tests', 'swap_main_tests', 'score_script_tests', 'timed_tests', 'meter_mod_tests', 'extra_order_tests'); Steps = @('storygold', 'storygold100'); Ui = @('select-many', 'select-story', 'select-posture'); Sim = $false },
-		@{ Name = 'trials'; Glob = @('data/trials/*'); Tests = @('modifier_tests', 'practice_screen_tests', 'score_script_tests', 'sequence_tests', 'timed_tests', 'provoke_tests', 'close_avoid_tests', 'flourish_tests', 'meter_mod_tests', 'extra_order_tests'); Steps = @(); Ui = @('select', 'duel-hold-untouched'); Sim = $false },
+		@{ Name = 'trials'; Glob = @('data/trials/*'); Tests = @('modifier_tests', 'practice_screen_tests', 'score_script_tests', 'sequence_tests', 'timed_tests', 'provoke_tests', 'close_avoid_tests', 'flourish_tests', 'meter_mod_tests', 'extra_order_tests'); Steps = @(); Ui = @('select', 'duel-hold-untouched', 'counter-extra', 'counter-extra-taken', 'settle-extra'); Sim = $false },
 		@{ Name = 'schedule'; Glob = @('data/days/*', 'data/tales/*', 'data/story/*', 'data/day_schedule.tres'); Tests = @(); Steps = @('storygold', 'storygold100'); Ui = @('counter-ch', 'closing-ch', 'title-ch', 'counter-story', 'closing-story', 'counter-tale', 'closing-tale', 'counter-week2'); Sim = $false },
 		@{ Name = 'clients'; Glob = @('assets/art/clients/*'); Tests = @(); Steps = @(); Ui = @('counter-'); Sim = $false },
 		@{ Name = 'stages'; Glob = @('data/stages/*', 'assets/art/stages/*'); Tests = @(); Steps = @('opponent'); Ui = @('duel-'); Sim = $false },

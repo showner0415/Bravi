@@ -13,11 +13,21 @@ const Pages := preload("res://tests/counter_pages_tests.gd")
 const Plain := preload("res://tests/plain_opponent.gd")
 const CounterScript := preload("res://scripts/commission/counter.gd")
 const SettlementScript := preload("res://scripts/economy/settlement.gd")
+const SelectScript := preload("res://scripts/commission/commission_select.gd")
 
 const COMMISSION_DIR := "res://data/commissions"
 const TRIAL_DIR := "res://data/trials"
 const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
 const ECONOMY_PATH := "res://data/economy_rules.tres"
+const R10B_BLOOD := "res://data/trials/r10b_blood_stand.tres"
+const R10B_HOLD := "res://data/trials/r10b_hold_no_thrust.tres"
+## 시험 둘의 돈 표(T556 ⑩, 판 R13 ④의 표): 줄 = [안 맡음 100점 · 맡음 100점 · 맡고 한 번 어김 75점 · 맡고 두 번 어김 50점]의 정산 합(보수 + 팁).
+## 평판 덧붙임 0 · 업그레이드 없음 기준. 값은 규칙에서 손셈한 것 — 값을 고치면 판 R13 표도 고친다.
+const MONEY := {
+	"blood": {"plain": [45, 53, 46, 19], "haggle": [54, 62, 33, 20]},
+	"hold": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
+}
+const MONEY_SCORES: Array[int] = [100, 100, 75, 50]
 
 const ASK := "할 수 있다면 찌르지 말아 주십시오."
 const DONE := "찌르지 않으셨군요."
@@ -173,6 +183,8 @@ func t556_frame() -> String:
 	_check_memory(errs)
 	_check_haggle_and_pair(errs)
 	_check_save_and_scene(errs)
+	_check_trial_copy(errs)
+	_check_money(errs)
 	return _result(errs)
 
 
@@ -390,6 +402,7 @@ func t557_data_rules() -> String:
 	no_word.extra_order.ask_line = "할 수 있다면 조심해 주십시오."
 	_expect(errs, not _extra_problems(no_word).is_empty(), "[음] 종류의 낱말이 빠진 ask_line이 통과함")
 	_expect(errs, not _extra_problems(good, true).is_empty(), "[음] 누군가의 짝인 판의 덤이 통과함")
+	_check_trial_pairs(errs)
 	return _result(errs)
 
 
@@ -461,6 +474,8 @@ func t558_screens() -> String:
 	_check_counter(errs)
 	_check_paged(errs)
 	_check_settlement(errs)
+	_check_bubble(errs)
+	_check_card(errs)
 	return _result(errs)
 
 
@@ -551,3 +566,193 @@ func _check_settlement(errs: Array[String]) -> void:
 	var want_name := "팁  (흥정 거절 -50%% · 덤 주문 +%d)" % int(both_result.get("extra_tip", 0))
 	_expect(errs, int(both_result.get("extra_tip", 0)) > 0 and Ui.all_text(both_screen).contains(want_name), "[③] 놓침 + 거절의 팁 이름이 '%s'가 아님" % want_name)
 	both_screen.free()
+
+
+## ② 시험 둘을 넣은 하루의 카운터: 말풍선 판이 제 칸(BUBBLE_RECT)보다 커지지 않는다 — 맡기 전 · 맡은 뒤.
+func _check_bubble(errs: Array[String]) -> void:
+	for path: String in [R10B_BLOOD, R10B_HOLD]:
+		var list_of: Array[Commission] = [load(path) as Commission]
+		var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of))
+		var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
+		# 맡기 전의 두 줄 글은 글꼴로 잰다 — 헤드리스에서는 줄바꿈 라벨의 높이가 폭이 서기 전 값으로 남는다(counter_pages_tests 933행의 길).
+		var untaken := screen.find_child("ExtraLine", true, false) as Label
+		var untaken_text := untaken.text if untaken != null else ""
+		# 맡기 전에도 한 번 배치해 둔다 — 그래야 맡은 뒤의 한 줄 글이 제 높이로 선다.
+		_pages._layout_now(screen)
+		_pages._layout_now(screen)
+		for taken in [true]:
+			_d._press(screen, "ExtraOrder")
+			_pages._layout_now(screen)
+			_pages._layout_now(screen)
+			var dialogue := screen.find_child("Dialogue", true, false) as Control
+			if dialogue == null:
+				errs.append("[② %s] Dialogue 노드가 없음" % path.get_file())
+				break
+			# 찍기 러너의 counterfit과 같은 길: 판의 높이와 글 바닥을 잰다(줄바꿈 라벨의 최소 크기는 폭이 서기 전 값이라 못 쓴다).
+			var walk: Node = dialogue
+			while walk != null and not (walk is PanelContainer):
+				walk = walk.get_parent()
+			var bubble := walk as Control
+			if bubble == null:
+				errs.append("[② %s] 말풍선 판이 없음" % path.get_file())
+				break
+			var tall := bubble.size.y
+			var text_bottom := 0.0
+			for label in bubble.find_children("*", "Label", true, false):
+				if (label as Label).is_visible_in_tree():
+					text_bottom = maxf(text_bottom, (label as Label).get_global_rect().end.y)
+			var panel_bottom := bubble.get_global_rect().end.y
+			print("INFO T558 ② %s 말풍선 %.0f / %.0f · 글 바닥 %.0f / %.0f (%s)" % [path.get_file(), tall, CounterScript.BUBBLE_RECT.size.y, text_bottom, panel_bottom, "맡은 뒤" if taken else "맡기 전"])
+			_expect(errs, tall <= CounterScript.BUBBLE_RECT.size.y, "[②] %s 말풍선 높이 %.0f가 %.0f보다 큼(%s)" % [path.get_file(), tall, CounterScript.BUBBLE_RECT.size.y, str(taken)])
+			_expect(errs, text_bottom <= panel_bottom, "[②] %s 글 바닥 %.0f가 판 바닥 %.0f를 넘음(%s)" % [path.get_file(), text_bottom, panel_bottom, str(taken)])
+			# 맡기 전: 한 줄에서 늘어나는 높이가 덤 줄 밑의 빈자리 안이어야 한다.
+			var extra := bubble.find_child("ExtraLine", true, false) as Label
+			var below := bubble.find_child("HaggleLine", true, false) as Control
+			if below == null or not below.is_visible_in_tree():
+				below = bubble.find_child("PayLine", true, false) as Control
+			if extra == null or below == null or untaken_text == "":
+				errs.append("[② %s] 덤 줄 · 그 밑 줄을 못 찾음" % path.get_file())
+				break
+			var font: Font = extra.get_theme_font("font")
+			var need := font.get_multiline_string_size(untaken_text, HORIZONTAL_ALIGNMENT_LEFT, extra.size.x, extra.get_theme_font_size("font_size")).y
+			var room := below.get_global_rect().position.y - extra.get_global_rect().end.y
+			print("INFO T558 ② %s 맡기 전 덤 글 높이 %.0f(한 줄 %.0f) · 빈자리 %.0f" % [path.get_file(), need, extra.size.y, room])
+			_expect(errs, need - extra.size.y <= room, "[②] %s 맡기 전 덤 글이 %.0f 늘어 빈자리 %.0f를 넘음" % [path.get_file(), need - extra.size.y, room])
+		screen.free()
+
+
+## 시작 단추의 pressed에 묶인 Commission. 없으면 null.
+func _bound_commission(button: Button) -> Commission:
+	for connection in button.pressed.get_connections():
+		var args: Array = (connection["callable"] as Callable).get_bound_arguments()
+		if not args.is_empty() and args[0] is Commission:
+			return args[0] as Commission
+	return null
+
+
+## ④ 연습 카드: 덤 판만 둘째 단추 · 세로 상자, 덤 없는 판은 옛 노드 나무.
+func _check_card(errs: Array[String]) -> void:
+	var no_trials: Array[OpponentData] = []
+	var no_spare: Array[AttackData] = []
+	var sources: Array[Commission] = [load(R10B_HOLD) as Commission, load(FIRST_BLOOD_PATH) as Commission]
+	var select: Node = (load(Session.SELECT_PATH) as PackedScene).instantiate()
+	select.set("trial_source", no_trials)
+	select.set("spare_source", no_spare)
+	select.set("commission_source", sources)
+	select.set("use_sources", true)
+	_tree.root.add_child(select)
+	select.call("pick_commission", 0)
+	var extra_button := select.find_child("CommissionStartExtra", true, false) as Button
+	var bound: Commission = _bound_commission(extra_button) if extra_button != null else null
+	_expect(errs, extra_button != null and extra_button.tooltip_text.contains(sources[0].extra_order.ask_line), "[④] 덤 판 카드에 CommissionStartExtra가 없거나 도움말에 ask_line이 없음")
+	_expect(errs, bound != null and bound.modifiers.size() == 1, "[④] 둘째 단추가 modifiers 1인 사본을 못 넘김")
+	var margin := select.find_child("ScreenMargin", true, false) as Control
+	var tall := margin.get_combined_minimum_size().y if margin != null else -1.0
+	print("INFO T558 ④ 덤 판 카드 ScreenMargin 높이 %.0f / 720" % tall)
+	_expect(errs, tall > 0.0 and tall <= 720.0, "[④] 덤 판 카드의 ScreenMargin 최소 높이 %.0f" % tall)
+	select.call("pick_commission", 1)
+	var start := select.find_child("CommissionStart", true, false) as Button
+	_expect(errs, select.find_child("CommissionStartExtra", true, false) == null and select.find_child("CommissionStarts", true, false) == null, "[④] 덤 없는 카드에 덤 노드가 있음")
+	_expect(errs, start != null and start.get_parent() is HBoxContainer, "[④] 덤 없는 카드의 CommissionStart 부모가 HBoxContainer가 아님")
+	select.get_parent().remove_child(select)
+	select.free()
+	SelectScript._opening_day = 1
+	SelectScript._style_tier = 0
+	SelectScript._picked_opponent = 0
+	SelectScript._picked_commission = 0
+
+
+# ================================================================ C2: 시험 둘
+
+## T556 ① C2: 시험 `.tres`로 사본을 만든 뒤 다시 load해도 원본이 그대로(캐시의 같은 객체).
+func _check_trial_copy(errs: Array[String]) -> void:
+	for path: String in [R10B_BLOOD, R10B_HOLD]:
+		var source := load(path) as Commission
+		var mods := source.modifiers.size()
+		var tip := source.tip_max
+		var extra := source.extra_order
+		var copy := source.with_extra_order()
+		_expect(errs, not is_same(copy, source) and copy.modifiers.size() == mods + 1 and copy.tip_max == tip + extra.tip_bonus, "[① %s] 사본의 modifiers · tip_max가 맞지 않음" % path.get_file())
+		var again := load(path) as Commission
+		_expect(errs, is_same(again, source) and again.modifiers.size() == mods and again.tip_max == tip and is_same(again.extra_order, extra), "[① %s] 사본을 만든 뒤 원본이 바뀜" % path.get_file())
+
+
+## T557 ⑤: 시험 r10b_ 판이 둘이고 짝이 정해진 그대로.
+func _check_trial_pairs(errs: Array[String]) -> void:
+	var pairs: Array[String] = []
+	for c: Commission in CommissionLibrary.load_tree(TRIAL_DIR):
+		if not c.resource_path.get_file().begins_with("r10b_"):
+			continue
+		if c.extra_order == null:
+			errs.append("[⑤ %s] extra_order가 비었다" % c.resource_path.get_file())
+			continue
+		for cond in c.conditions:
+			var key := Meter.cond_key(cond)
+			if key == "" and cond is FirstBloodCondition:
+				key = "FIRST_BLOOD"
+			pairs.append(key + "+" + Meter.mod_key(c.extra_order.modifier))
+	pairs.sort()
+	_expect(errs, pairs == ["FIRST_BLOOD+RETREAT", "HOLD+THRUST"], "[⑤] 시험 r10b_ 판의 짝이 %s" % str(pairs))
+
+
+func _ev_attack(t: float, result: int, direction: int) -> Dictionary:
+	return {"type": DuelRecord.ATTACK, "t": t, "result": result, "part": DT.Part.TORSO, "direction": direction, "height": DT.Height.MID,
+		"distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false}
+
+
+func _ev_block(t: float) -> Dictionary:
+	return {"type": DuelRecord.STRIKE, "t": t, "result": DT.StrikeResult.BLOCKED, "situation": -1, "recovery": 0.0}
+
+
+func _ev_distance(t: float, distance: int) -> Dictionary:
+	return {"type": DuelRecord.DISTANCE, "t": t, "distance": distance, "by": "player"}
+
+
+## 돈 표의 줄(0 안 맡음 · 1 깨끗 · 2 한 번 어김 · 3 두 번 어김)에 맞는 기록. 줄 0은 어긴 길을 걷지만 안 맡았으니 100점이다.
+func _money_record(trial: String, line: int) -> DuelRecord:
+	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
+	if trial == "blood":
+		var retreats: int = [1, 0, 1, 2][line]
+		for i in retreats:
+			record.add(_ev_distance(3.0 + 4.0 * i, DT.Distance.FAR))
+			record.add(_ev_distance(5.0 + 4.0 * i, DT.Distance.ENGAGE))
+		record.add(_ev_attack(12.0, DT.AttackResult.HIT, DT.Direction.LEFT))
+		return record
+	for i in 8:
+		record.add(_ev_block(3.0 + 2.0 * i))
+	if line == 3:
+		record.add(_ev_attack(19.0, DT.AttackResult.GRAZE, DT.Direction.CENTER))
+	record.add(_ev_attack(20.0, DT.AttackResult.HIT, DT.Direction.LEFT if line == 1 else DT.Direction.CENTER))
+	return record
+
+
+## 시험 하나 · 줄 하나를 진짜 경제 규칙의 하루로 끝내고 정산 합을 돌려준다(점수가 안 맞으면 -1).
+func _money(errs: Array[String], trial: String, haggle: bool, line: int) -> int:
+	var source := load(R10B_BLOOD if trial == "blood" else R10B_HOLD) as Commission
+	var list_of: Array[Commission] = [source]
+	var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of))
+	if haggle:
+		day.haggle(0)
+		_expect(errs, day.haggle_state() == DayState.Haggle.AGREED, "[⑩ %s] 흥정이 받아들여지지 않음" % trial)
+	if line > 0:
+		day.take_extra()
+	day.accept()
+	day.finish_duel(_money_record(trial, line))
+	var result := day.last_result()
+	if int(result["score"]) != MONEY_SCORES[line]:
+		errs.append("[⑩ %s %s 줄%d] 점수 %s (기대 %d)" % [trial, "흥정" if haggle else "그냥", line, str(result["score"]), MONEY_SCORES[line]])
+		return -1
+	return int(result["total"])
+
+
+## ⑩ 돈 표: 시험 둘 × 흥정 둘 × 줄 넷의 정산 합을 상수 표 MONEY와 견준다.
+func _check_money(errs: Array[String]) -> void:
+	for trial: String in MONEY:
+		for key: String in ["plain", "haggle"]:
+			var want: Array = (MONEY[trial] as Dictionary)[key]
+			var got: Array[int] = []
+			for line in 4:
+				got.append(_money(errs, trial, key == "haggle", line))
+			print("INFO T556 ⑩ %s %s 합 %s (표 %s)" % [trial, key, str(got), str(want)])
+			for line in 4:
+				_expect(errs, got[line] == int(want[line]), "[⑩ %s %s 줄%d] 정산 합 %d (표 %d)" % [trial, key, line, got[line], int(want[line])])

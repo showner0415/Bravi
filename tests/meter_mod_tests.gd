@@ -17,6 +17,7 @@ const TRIAL_DIR := "res://data/trials"
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const BAKER_PATH := "res://data/commissions/variants/close_baker.tres"
 const THRUST_TRIAL := "res://data/trials/r08a_no_thrust.tres"
+const R10B_HOLD := "res://data/trials/r10b_hold_no_thrust.tres"
 
 const COLS: Array[String] = ["THRUST", "RETREAT", "TOUCHED", "HABIT", "BEFORE", "AFTER", "CLOSE"]
 const ROWS: Array[String] = ["HOLD", "SEQUENCE", "PROVOKE", "SPAR", "DISARM", "THROW_UNDETECTED", "FLOURISH"]
@@ -399,7 +400,7 @@ func t554_layout() -> String:
 		cleanup_live()
 	# 옛 자리 그대로: 덧조건 없음 · 게이지 없음 · 자유 결투
 	var thrust_copy := (load(THRUST_TRIAL) as Commission).duplicate(true) as Commission
-	var olds := {"덧조건 없음": _plain_baker(), "게이지 없음": thrust_copy, "자유 결투": null}
+	var olds := {"덧조건 없음": _plain_baker(), "게이지 없음": thrust_copy, "덤 안 맡음": (load(R10B_HOLD) as Commission).duplicate(true), "자유 결투": null}
 	for tag: String in olds:
 		var duel_o := _spawn(olds[tag] as Commission)
 		duel_o.call("advance", 1.0 / 60.0)

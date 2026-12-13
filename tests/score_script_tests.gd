@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 147
+const ROW_COUNT := 154
 const KIND_COUNT := 12
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 쉰 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 쉰둘 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -41,6 +41,12 @@ func t490_score_scripts() -> String:
 		if commission == null:
 			errs.append("[%s] 의뢰를 읽지 못했다" % label)
 			continue
+		if bool(row.get("extra", false)):
+			if commission.extra_order == null:
+				errs.append("[%s] 덤 주문 칸이 없다" % label)
+				continue
+			commission = commission.with_extra_order()
+			label += " · 덤"
 		for condition in commission.conditions:
 			kinds[_kind(condition)] = true
 		for condition in commission.modifiers:
@@ -73,6 +79,13 @@ func _row(path: String, script: String, events: Array, reason: int, lo: int, hi:
 	var last_t: float = (events[events.size() - 1] as Dictionary)["t"]
 	return {"path": path, "script": script, "events": events, "reason": reason, "lo": lo, "hi": hi, "ends": ends,
 		"elapsed": elapsed if elapsed >= 0.0 else last_t + 1.0}
+
+
+## 덤 주문을 맡은 사본으로 채점하는 줄(R10b).
+func _row_x(path: String, script: String, events: Array, reason: int, lo: int, hi: int, ends: bool) -> Dictionary:
+	var row := _row(path, script, events, reason, lo, hi, ends)
+	row["extra"] = true
+	return row
 
 
 func _rows() -> Array[Dictionary]:
@@ -435,6 +448,24 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
 	rows.append(_row(TRIALS + "r10a_seq_close.tres", "차례 어김 + 교전",
 		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 45, 45, true))
+	# R10b 덤 주문(5247): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 사본의 셈.
+	var back_once: Array = [_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)]
+	var back_twice: Array = [_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _dist(7.0, DT.Distance.FAR), _dist(9.0, DT.Distance.ENGAGE),
+		_attack(12.0, AR.HIT, PART.TORSO)]
+	rows.append(_row(TRIALS + "r10b_blood_stand.tres", "물러섰다 붙어 피(덤 안 맡음)", back_once, win, 100, 100, true))
+	rows.append(_row_x(TRIALS + "r10b_blood_stand.tres", "버텨서 피", [_attack(5.0, AR.HIT, PART.TORSO, {"direction": DT.Direction.LEFT})], win, 100, 100, true))
+	rows.append(_row_x(TRIALS + "r10b_blood_stand.tres", "한 번 물러섬", back_once, win, 75, 75, true))
+	rows.append(_row_x(TRIALS + "r10b_blood_stand.tres", "두 번 물러섬", back_twice, win, 50, 50, true))
+	var held_x: Array = []
+	for i in 8:
+		held_x.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	var held_thrust: Array = held_x.duplicate()
+	held_thrust.append(_attack(20.0, AR.HIT, PART.TORSO))
+	var held_slash: Array = held_x.duplicate()
+	held_slash.append(_attack(20.0, AR.HIT, PART.TORSO, {"direction": DT.Direction.LEFT}))
+	rows.append(_row(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄(덤 안 맡음)", held_thrust, win, 100, 100, true))
+	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 베어 끝냄", held_slash, win, 100, 100, true))
+	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄", held_thrust, win, 75, 75, true))
 	return rows
 
 
