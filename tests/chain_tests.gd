@@ -24,6 +24,10 @@ const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"porter_price": {"day": 80, "gate": "knot.dyers"}, "washer_bank": {"day": 85, "gate": "knot.dyers"},
 	"watch_gown": {"day": 70, "gate": "knot.veteran"}}  # 결정 2299 · 2576 · 2719 · 2748
 const ONE_OFF_FROM := 15
+## 2막 연계(키 = 연계 id, 값은 결정 번호 — 106 2862): 80 <= 날 < 240에 서고 첫 판은 story.act.2가 문. 이 묶음(C1)에서는 빈 표.
+const ACT2_CHAINS := {}
+## 머리 날 검사(T428 · T429 · _head_errors)의 끝 날. 106의 2막 연계 창(106~135)까지.
+const HEAD_CHECK_END := 135
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
 const THRESHOLDS := {
@@ -665,7 +669,7 @@ func _head_count(schedule: DaySchedule, day: DayData) -> int:
 
 
 ## 결정 2074 · 2075의 규칙 ①~④와 표. 어긴 줄은 "[①]"처럼 번호로 시작하고 표는 "[표]"다. chain이 있고 chapter가 빈 이야기만 본다.
-func _chain_errors(schedule: DaySchedule, table: Dictionary) -> Array[String]:
+func _chain_errors(schedule: DaySchedule, table: Dictionary, act2: Dictionary = ACT2_CHAINS) -> Array[String]:
 	var out: Array[String] = []
 	var by_chain := {}
 	for entry in schedule.tales:
@@ -698,7 +702,10 @@ func _chain_errors(schedule: DaySchedule, table: Dictionary) -> Array[String]:
 			var tale: TaleData = by_n[n]
 			var label := String(tale.id)
 			days.append(tale.from_day)
-			if tale.from_day >= 92:
+			if act2.has(chain_id):
+				if tale.from_day < 80 or tale.from_day >= 240:
+					out.append("[①] %s의 from_day %d가 2막 창(80~239)이 아니다" % [label, tale.from_day])
+			elif tale.from_day >= 92:
 				out.append("[①] %s의 from_day %d가 92일차 앞이 아니다" % [label, tale.from_day])
 			if n >= 2:
 				var prev: TaleData = by_n[n - 1]
@@ -715,6 +722,8 @@ func _chain_errors(schedule: DaySchedule, table: Dictionary) -> Array[String]:
 				out.append("[②] %s의 sets_flags %s(기대 [%s])" % [label, str(commission.sets_flags), mark])
 			if not _only_flag(commission.excluded_flags, mark):
 				out.append("[②] %s의 excluded_flags %s(기대 [%s])" % [label, str(commission.excluded_flags), mark])
+			if act2.has(chain_id) and n == 1 and not _only_flag(commission.requires_flags, "story.act.2"):
+				out.append("[①막] %s의 requires_flags %s(기대 [story.act.2])" % [label, str(commission.requires_flags)])
 			if n >= 2 and not _only_flag(commission.requires_flags, "chain.%s.%d" % [chain_id, n - 1]):
 				out.append("[②] %s의 requires_flags %s(기대 [chain.%s.%d])" % [label, str(commission.requires_flags), chain_id, n - 1])
 			var day := schedule.day_for(tale.from_day)
@@ -757,21 +766,24 @@ func _chain_fixture(o: Dictionary) -> DaySchedule:
 	var first := _cm("a_first.tres", "fb", ["chain.a.1"])
 	first.client_name = "의뢰인 가"
 	first.excluded_flags = PackedStringArray(["chain.a.1"])
+	var first_day := int(o.get("first_day", 5))
+	var first_requires: Array = o.get("first_requires", [])
+	first.requires_flags = PackedStringArray(first_requires)
 	var last := _cm("a_last.tres", "fb", ["knot.a"])
 	last.client_name = "의뢰인 나"
 	last.requires_flags = PackedStringArray(["chain.a.1"])
 	last.excluded_flags = PackedStringArray(["knot.a"])
 	var day2 := int(o.get("d2", 10))
 	var tale1 := _chain_tale_of("a_1", "a", first)
-	tale1.from_day = 5
+	tale1.from_day = first_day
 	var tale2 := _chain_tale_of(String(o.get("id2", "a_2")), "a", last)
 	tale2.from_day = day2
 	var filler := _cm("filler.tres", "spar")
 	filler.client_name = String(o.get("filler_name", "다른 손님"))
 	var schedule := DaySchedule.new()
-	for i in 20:
+	for i in maxi(20, day2 + 1):
 		var day := DayData.new()
-		if i == 4:
+		if i == first_day - 1:
 			day.commissions.append(first)
 		elif i == day2 - 1:
 			if bool(o.get("head", true)):
@@ -787,7 +799,7 @@ func _chain_fixture(o: Dictionary) -> DaySchedule:
 
 
 func _chain_fixture_errors(o: Dictionary) -> Array[String]:
-	return _chain_errors(_chain_fixture(o), {"a": [5, int(o.get("d2", 10))]})
+	return _chain_errors(_chain_fixture(o), {"a": [int(o.get("first_day", 5)), int(o.get("d2", 10))]})
 
 
 func t408_chain_days() -> String:
@@ -808,6 +820,11 @@ func t408_chain_days() -> String:
 	_expect(errs, _has_tag(_chain_fixture_errors({"head": false}), "[③]"), "[어김 ③] 머리가 아닌 판을 못 잡는다")
 	_expect(errs, _has_tag(_chain_fixture_errors({"filler_name": "의뢰인 나"}), "[③]"), "[어김 ③] 같은 날 같은 의뢰인을 못 잡는다")
 	_expect(errs, _has_tag(_chain_errors(_chain_fixture({}), {"a": [5, 11]}), "[표]"), "[어김 표] 표와 다른 날을 못 잡는다")
+	# 2막 표의 연계(2862 · 2막 창 80~239 · 첫 판 문 story.act.2): 시험용 표를 셋째 인자로 넘겨 ACT2_CHAINS가 빈 때에도 돈다
+	var act2_ok := {"first_day": 88, "d2": 95, "first_requires": ["story.act.2"]}
+	_expect(errs, _chain_errors(_chain_fixture(act2_ok), {"a": [88, 95]}, {"a": 0}).is_empty(), "[어김 ①막] 2막 표의 연계가 88 · 95일차에서 떨어진다")
+	_expect(errs, _has_tag(_chain_errors(_chain_fixture({"d2": 95}), {"a": [5, 95]}, {}), "[①]"), "[어김 ①막] 1막 연계가 95일차인데 못 잡는다")
+	_expect(errs, _has_tag(_chain_errors(_chain_fixture({"first_day": 88, "d2": 95}), {"a": [88, 95]}, {"a": 0}), "[①막]"), "[어김 ①막] 2막 연계의 첫 판 문이 빈 것을 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
@@ -1316,7 +1333,7 @@ func _swap_day(schedule: DaySchedule, old_day: DayData, new_day: DayData) -> voi
 ## ① 15~98일차의 모든 날 파일: 머리(목록 앞에서 이어지는 이야기 판)가 둘 이하이고 머리 뒤에 이야기 판이 다시 없다(결정 2259). 손으로 짠 1~14일차는 이야기 판이 줄 가운데에도 서서 이 규칙 밖이다.
 func _head_errors(schedule: DaySchedule) -> Array[String]:
 	var out: Array[String] = []
-	for n in range(ONE_OFF_FROM, 99):
+	for n in range(ONE_OFF_FROM, HEAD_CHECK_END + 1):
 		var day := schedule.day_for(n)
 		if day == null:
 			continue
@@ -1330,6 +1347,7 @@ func _head_errors(schedule: DaySchedule) -> Array[String]:
 
 
 ## ② 새 얼굴(Tables.NEW_FACES, 결정 2260 · 2267): 문은 첫 판과 같은 연계의 끝 표시이고, 그 상대는 첫 판 앞에 서지 않으며, 꼬리 판은 날과 상관없이 문을 요구한다.
+## 날 범위(1~98)는 그대로다 — 99일차 뒤 연계 판의 새 얼굴은 첫 얼굴 날 뒤에 두고 문을 달지 않는다(106 2861).
 func _face_errors(schedule: DaySchedule, tails: Array, faces: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for key: String in faces:
@@ -1416,7 +1434,7 @@ func t428_heads_faces_kept() -> String:
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
 	# INFO: 연계마다 판 · 날, 머리 둘인 날, 새 얼굴의 문과 그 문이 서는 첫 날
 	var two_heads: Array = []
-	for n in range(ONE_OFF_FROM, 99):
+	for n in range(ONE_OFF_FROM, HEAD_CHECK_END + 1):
 		if _head_count(live, live.day_for(n)) == 2:
 			two_heads.append(n)
 	for chain_id: String in CHAIN_DAYS:
@@ -1489,7 +1507,7 @@ func _person_clashes(commissions: Array, limit: int) -> Array[String]:
 ## 15~98일차의 날 파일과 꼬리 일곱을 파일 이름(확장자 없이)으로 모은다.
 func _t429_days(schedule: DaySchedule) -> Dictionary:
 	var days := {}
-	for n in range(ONE_OFF_FROM, 99):
+	for n in range(ONE_OFF_FROM, HEAD_CHECK_END + 1):
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
