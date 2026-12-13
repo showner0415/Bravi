@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 136
+const ROW_COUNT := 139
 const KIND_COUNT := 12
 
 
@@ -311,18 +311,33 @@ func _rows() -> Array[Dictionary]:
 		[_strike(4.0, SR.PARRIED), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(12.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "한 손만",
 		[_strike(4.0, SR.PARRIED), _strike(8.0, SR.PARRIED), _strike(12.0, SR.PARRIED), _strike(16.0, SR.PARRIED), _strike(20.0, SR.PARRIED), _attack(25.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	# R09i(결정 5215~5219): 판마다 재주가 다르다. 옛 셋("받아넘김 · 머리 · 런지")은 그 판의 가름대로 off가 되어 50점이다.
+	rows.append(_row(CHAINS + "town_gown_3.tres", "박수 참",
+		[_strike_cover(6.0, [0]), _attack(6.5, AR.GRAZE, PART.TORSO), _attack(12.0, AR.GRAZE, HAND), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "town_gown_3.tres", "옛 셋",
+		[_strike(4.0, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "town_gown_3.tres", "가린 판의 손",
+		[_strike_cover(6.0, [0]), _attack(6.5, AR.GRAZE, HAND), _strike_cover(10.0, [0]), _attack(10.5, AR.GRAZE, HAND), _attack(20.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "relic_3.tres", "박수 참",
+		[_tell(3.0, true, 2), _strike(4.0, SR.BLOCKED, {"next_strike": 4.6}), _strike(4.6, SR.BLOCKED, {"next_strike": 5.2}), _strike(5.2, SR.BLOCKED),
+		_attack(6.0, AR.GRAZE, PART.HEAD), _habit_tell(7.0), _strike(8.0, SR.BLOCKED, {"next_strike": 8.6}), _strike(8.6, SR.BLOCKED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "relic_3.tres", "옛 셋",
+		[_strike(4.0, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "relic_3.tres", "뚫린 휩쓸기",
+		[_tell(3.0, true, 2), _strike(4.0, SR.BLOCKED, {"next_strike": 4.6}), _strike(4.6, SR.GRAZE, {"next_strike": 5.2, "guard_miss": &"regrip"}), _strike(5.2, SR.BLOCKED),
+		_attack(8.0, AR.GRAZE, PART.HEAD), _habit_tell(9.0), _strike(10.5, SR.PARRIED), _attack(20.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "dojo_2.tres", "박수 참",
+		[_tell(3.0), _feint(3.8), _strike(4.5, SR.PARRIED), _attack(5.0, AR.GRAZE, PART.SWORD_ARM), _habit_tell(7.0), _strike(8.0, SR.BLOCKED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "dojo_2.tres", "옛 셋",
+		[_tell(3.0), _strike(4.5, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "dojo_2.tres", "속은 칼",
+		[_tell(3.0), _feint(3.8, true), _strike(4.5, SR.PARRIED, {"bitten": true}), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _habit_tell(8.0), _strike(9.0, SR.BLOCKED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(30.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "박수 참",
-		[_attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.GRAZE, PART.HEAD), _strike(35.0, SR.PARRIED), _attack(50.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
-	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "모자람",
-		[_attack(10.0, AR.BLOCKED, PART.HEAD, {"dodged": true}), _attack(22.0, AR.BLOCKED, PART.TORSO, lunge_far), _strike(25.0, SR.PARRIED), _attack(30.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
-	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "두 재주",
-		[_attack(10.0, AR.GRAZE, PART.HEAD), _attack(20.0, AR.GRAZE, PART.HEAD), _attack(30.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(40.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
-	# R09g의 관중 앞에서 진짜 판 셋(결정 5188): 시험 의뢰와 같은 값.
-	for stem: String in ["town_gown_3", "relic_3", "dojo_2"]:
-		rows.append(_row(CHAINS + stem + ".tres", "박수 참",
-			[_strike(4.0, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
-		rows.append(_row(CHAINS + stem + ".tres", "모자람",
-			[_strike(4.0, SR.PARRIED), _attack(12.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+		[_strike(4.0, SR.PARRIED), _attack(10.0, AR.GRAZE, PART.TORSO, {"meet": &"hit"}), _habit_tell(14.0), _strike(15.0, SR.BLOCKED, {"next_strike": 15.6}), _strike(15.6, SR.BLOCKED, {"next_strike": 16.2}), _strike(16.2, SR.BLOCKED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "옛 셋",
+		[_strike(4.0, SR.PARRIED), _attack(12.0, AR.GRAZE, PART.HEAD), _attack(22.0, AR.GRAZE, PART.TORSO, lunge_far), _attack(30.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(TRIALS + "r09e_crowd_guild.tres", "맞받은 머리",
+		[_attack(10.0, AR.GRAZE, PART.HEAD, {"meet": &"hit"}), _attack(14.0, AR.GRAZE, PART.HEAD), _strike(16.0, SR.PARRIED), _attack(20.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	# R08e의 진짜 판(결정 5054 · 5056): 본 조건은 유효타만 부위 그대로, 금지 -25 · 빨리 -30 · 늦게 -50. 상대가 민 멀리("withdraw")와 밀착 → 교전은 안 센다.
 	rows.append(_row(VARIANTS + "boar_drive.tres", "해냄",
 		[_dist(3.0, DT.Distance.ENGAGE), _dist(5.0, DT.Distance.FAR, "withdraw"), _dist(7.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))
@@ -454,6 +469,24 @@ func _strike(t: float, result: int, extra := {}) -> Dictionary:
 
 func _habit_tell(t: float) -> Dictionary:
 	return {"type": DuelRecord.TELL_START, "t": t, "is_habit": true, "attack": null, "strike_time": t + 1.0, "duration": 1.0, "height": -1, "heights": []}
+
+
+## 예비 동작 시작. attack은 sweep · chain만 가진 작은 AttackData(is_habit 거짓).
+func _tell(t: float, sweep := false, chain := 0) -> Dictionary:
+	var atk := AttackData.new()
+	atk.sweep = sweep
+	for i in chain:
+		atk.chain.append(AttackData.new())
+	return {"type": DuelRecord.TELL_START, "t": t, "is_habit": false, "attack": atk, "strike_time": t + 0.6, "duration": 0.6, "height": -1, "heights": []}
+
+
+func _feint(t: float, bitten := false) -> Dictionary:
+	return {"type": DuelRecord.FEINT, "t": t, "bitten": bitten, "next_strike": t + 0.6}
+
+
+## 송곳이 가린 줄(cols)이 붙은 막힘.
+func _strike_cover(t: float, cols: Array) -> Dictionary:
+	return _strike(t, SR.BLOCKED, {"cover": cols})
 
 
 func _stagger(t: float) -> Dictionary:

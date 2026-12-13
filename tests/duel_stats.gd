@@ -217,7 +217,7 @@ func _initialize() -> void:
 			_habits_on = true
 		elif arg.begins_with("--provoke="):
 			_provoke = arg.trim_prefix("--provoke=")
-			if not _provoke in ["on", "same", "mid", "thrust", "arm", "low", "head", "hand", "bighead"]:
+			if not _provoke in ["on", "same", "mid", "thrust", "arm", "low", "head", "hand", "bighead", "recipe"]:
 				print("stat,%s,모르는 끌어내기 조준" % _provoke)
 				quit(1)
 				return
@@ -458,7 +458,13 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 			return [atk.direction, height if height >= 0 else DT.Height.MID]
 		var aim_counter := counter
 		# 끌어내기(결정 5043): 조건의 게이지가 찰 때까지만 이 조준으로 받아친다.
-		if _provoke != "" and _provoke != "on" and not _meter_full(core.record):
+		if _provoke == "recipe":
+			# R09i 5219: 아직 안 찬 그 판의 재주를 노린다(머리가 열린 빈틈이면 머리, 아니면 부위). recipe가 비면 on과 같다.
+			if not _meter_full(core.record):
+				var picked := _recipe_aim(core)
+				if picked != "on":
+					aim_counter = picked
+		elif _provoke != "" and _provoke != "on" and not _meter_full(core.record):
 			aim_counter = _provoke
 		match aim_counter:
 			"bighead":
@@ -770,6 +776,48 @@ func _meter_full(record: DuelRecord) -> bool:
 		if not meter.is_empty():
 			return int(meter["value"]) >= 100
 	return true
+
+
+## --provoke=recipe의 조준 값: 머리가 안 찼고 열린 빈틈이면 "bighead", 아니면 부위가 안 찼으면 그 부위의 값, 둘 다 아니면 "on"(바꾸지 않음).
+func _recipe_aim(core: DuelCore) -> String:
+	for condition in _conditions:
+		if not condition is FlourishCondition:
+			continue
+		var fl := condition as FlourishCondition
+		if fl.recipe.is_empty():
+			return "on"
+		var kinds_all: Array = fl.walk(core.record)["kinds_all"]
+		var head_k: int = FlourishCondition.Clap.HEAD
+		var part_k: int = FlourishCondition.Clap.PART
+		# R09i 대안(베아트리체 챙 베기): 버릇 받아냄이 안 찼으면 머리 빈틈은 bighead, 그 밖엔 버릇이 터지는 부위(스친 부위 트리거)를 스친다. part가 있는 recipe는 아래 그대로.
+		if fl.recipe.has("habit") and not fl.recipe.has("part") and int(kinds_all[FlourishCondition.Clap.HABIT]) < int(fl.recipe["habit"]) \
+				and not (fl.recipe.has("head") and int(kinds_all[head_k]) < int(fl.recipe["head"]) and core.head_open_at(core.time)) \
+				and core.opponent_data != null:
+			for habit: HabitData in core.opponent_data.habits:
+				if habit != null and habit.trigger == HabitData.Trigger.GRAZED_PART:
+					match habit.part:
+						DT.Part.SWORD_ARM:
+							return "arm"
+						DT.Part.SWORD_HAND:
+							return "hand"
+						DT.Part.LEGS:
+							return "low"
+						DT.Part.TORSO:
+							return "mid"
+		if fl.recipe.has("head") and int(kinds_all[head_k]) < int(fl.recipe["head"]) and core.head_open_at(core.time):
+			return "bighead"
+		if fl.recipe.has("part") and int(kinds_all[part_k]) < int(fl.recipe["part"]):
+			match fl.clap_part:
+				DT.Part.SWORD_ARM:
+					return "arm"
+				DT.Part.SWORD_HAND:
+					return "hand"
+				DT.Part.LEGS:
+					return "low"
+				DT.Part.TORSO:
+					return "mid"
+		return "on"
+	return "on"
 
 
 ## 받아 주기 의뢰의 판 합: 채운 판 수, 채운 시각, 먼저 댄 칼(계획 048).

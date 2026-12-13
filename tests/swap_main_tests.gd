@@ -15,9 +15,9 @@ const DUEL_PATH := "res://scenes/duel/duel.tscn"
 
 ## 줄기 이름 → {"kind": "flourish" | "provoke", "opp": 상대 파일 이름, (provoke만) "finish": 부위, "count": N, "note": trigger_note}
 const R09G_FILES := {
-	"town_gown_3": {"kind": "flourish", "opp": "opponent_12.tres"},
-	"relic_3": {"kind": "flourish", "opp": "opponent_11.tres"},
-	"dojo_2": {"kind": "flourish", "opp": "opponent_06.tres"},
+	"town_gown_3": {"kind": "flourish", "opp": "opponent_12.tres", "recipe": {"part": 1, "cover": 1, "lunge": 1}, "clap_part": PART.SWORD_HAND, "labels": {}},
+	"relic_3": {"kind": "flourish", "opp": "opponent_11.tres", "recipe": {"sweep": 1, "head": 1, "habit": 1}, "clap_part": -1, "labels": {"habit": "가면 찌름 받아냄"}},
+	"dojo_2": {"kind": "flourish", "opp": "opponent_06.tres", "recipe": {"feint": 1, "habit": 1, "head": 1}, "clap_part": -1, "labels": {"habit": "챙 베기 받아냄"}},
 	"customs_boots": {"kind": "provoke", "opp": "opponent_03.tres", "finish": PART.LEGS, "count": 3, "note": "상대를 어디든 3번 스치면"},
 }
 ## 노트가 인용하는 글(dialogue · success_line · partial_line 가운데 하나에 그대로)
@@ -101,6 +101,15 @@ func t548_swap_main_data() -> String:
 				_expect(errs, fc != null, "[① %s] 본 조건이 관중 앞에서가 아니다" % stem)
 				if fc != null:
 					_expect(errs, fc.claps_needed == 3 and fc.per_kind == 1 and fc.short_penalty == 25, "[① %s] 관중 앞에서 값이 표와 다르다" % stem)
+					var want_recipe: Dictionary = row["recipe"]
+					var want_labels: Dictionary = row["labels"]
+					_expect(errs, fc.recipe.keys() == want_recipe.keys(), "[① %s] recipe 열쇠 %s" % [stem, str(fc.recipe.keys())])
+					for key in want_recipe:
+						_expect(errs, int(fc.recipe.get(key, 0)) == int(want_recipe[key]), "[① %s] recipe %s 상한" % [stem, key])
+					_expect(errs, fc.clap_part == int(row["clap_part"]), "[① %s] clap_part %d" % [stem, fc.clap_part])
+					_expect(errs, fc.labels.size() == want_labels.size(), "[① %s] labels %s" % [stem, str(fc.labels)])
+					for key in want_labels:
+						_expect(errs, str(fc.labels.get(key, "")) == str(want_labels[key]), "[① %s] labels %s" % [stem, key])
 			else:
 				var pc := c.conditions[0] as ProvokeCondition
 				_expect(errs, pc != null, "[① %s] 본 조건이 끌어내기가 아니다" % stem)

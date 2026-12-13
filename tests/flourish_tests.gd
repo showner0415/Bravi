@@ -38,6 +38,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
 		{"id": "T544", "name": "박수 소리(R09e2 5164): 새 박수마다 한 번 · 되풀이 · 찬 뒤 · 다른 조건 · 새 판", "fn": t544_clap_sound},
 		{"id": "T550", "name": "관중 앞에서 새 재주 여섯의 셈(R09i 5212~5214): 빈 판 불변 · 재주마다 하나 · 가름 차례 · off · 키 꼴 · 상한", "fn": t550_recipe_math},
+			{"id": "T551", "name": "관중 앞에서 판마다 재주의 데이터(R09i 5215 · 5216): 규칙 · 위주 규칙 · 상대가 할 수 있나 · 말 규칙 · 판 넷의 값 · 빈 판", "fn": t551_recipe_data},
+			{"id": "T552", "name": "결투 화면의 판마다 재주(R09i): 조건 칸 · 게이지 · 그 판만의 재주 뒤 · 없는 재주의 off 글 · 박수 소리", "fn": t552_recipe_screen},
 	]
 
 
@@ -252,6 +254,9 @@ func t541_flourish_data() -> String:
 			_expect(errs, fl.claps_needed >= 1 and fl.claps_needed <= fl.capacity(), "[① %s] claps_needed %d (세 재주로 못 채움)" % [name, fl.claps_needed])
 			_expect(errs, fl.short_penalty > 0, "[① %s] short_penalty %d" % [name, fl.short_penalty])
 			_expect(errs, fl.short_penalty * fl.claps_needed < 100, "[① %s] 박수 0이 0점이 된다" % name)
+			# ② ④는 recipe가 빈 판만(옛 셋) — 찬 판은 T551이 본다
+			if not fl.recipe.is_empty():
+				continue
 			# ② 상대
 			_expect(errs, c.opponent != null and c.opponent.complacent_time > 0.0, "[② %s] 상대가 방심하지 않는다" % name)
 			if c.opponent != null:
@@ -587,6 +592,250 @@ func t550_recipe_math() -> String:
 	_expect(errs, mixed.describe() == "관중 앞에서 — 박수 3번 뒤 유효타. 박수는 칼 든 손 스침 2번 · 송곳 빈 줄 스침 1번 · 런지 1번. 모자라면 하나에 -25.", "[⑥] 상한 2 글 '%s'" % mixed.describe())
 	var ones := _mk({"part": 1, "cover": 1, "lunge": 1}, PART.SWORD_HAND)
 	_expect(errs, ones.describe() == "관중 앞에서 — 박수 3번 뒤 유효타. 박수는 칼 든 손 스침 · 송곳 빈 줄 스침 · 런지 한 번씩. 모자라면 하나에 -25.", "[⑥] 한 번씩 글 '%s'" % ones.describe())
+	return _result(errs)
+
+
+# ================================================================ T551
+
+## 판 표(계획 R09i)의 값. part는 DuelTypes.Part의 값(3 칼 든 팔 · 4 칼 든 손). 열쇠 차례가 글의 차례다.
+const R09I_RECIPES := {
+	"res://data/commissions/chains/town_gown_3.tres": {"recipe": {"part": 1, "cover": 1, "lunge": 1}, "part": 4, "labels": {}},
+	"res://data/commissions/chains/relic_3.tres": {"recipe": {"sweep": 1, "head": 1, "habit": 1}, "part": -1, "labels": {"habit": "가면 찌름 받아냄"}},
+	"res://data/commissions/chains/dojo_2.tres": {"recipe": {"feint": 1, "habit": 1, "head": 1}, "part": -1, "labels": {"habit": "챙 베기 받아냄"}},
+	"res://data/trials/r09e_crowd_guild.tres": {"recipe": {"meet": 1, "habit": 1, "parry": 1}, "part": -1, "labels": {"habit": "되묻기 받아냄"}},
+}
+const COMMON_KEYS: Array[String] = ["parry", "head", "lunge"]
+const KIND_WORDS := {"parry": "받아넘기", "head": "머리", "lunge": "뛰어들", "meet": "맞받아", "habit": "받아내", "feint": "헛손질", "sweep": "휩쓸", "cover": "빈 줄"}
+const PART_WORDS := {2: "허리", 3: "소매", 4: "손", 5: "다리"}
+
+
+func _flourish_of(c: Commission) -> FlourishCondition:
+	for cond in c.conditions:
+		if cond is FlourishCondition:
+			return cond as FlourishCondition
+	return null
+
+
+## 그 단에서 길(뿌리 · 변주)이 그 재주를 낼 수 있나.
+func _roots_can(tiered: OpponentData, key: String) -> bool:
+	var roots: Array[AttackData] = []
+	for atk: AttackData in tiered.attacks:
+		if atk == null:
+			continue
+		roots.append(atk)
+		for v in atk.variants:
+			if v is AttackData:
+				roots.append(v as AttackData)
+	for root in roots:
+		match key:
+			"head":
+				if root.is_big:
+					return true
+			"meet":
+				if root.meet_after > 0.0:
+					return true
+			"sweep":
+				if root.sweep:
+					return true
+			"cover":
+				if not root.cover_columns.is_empty():
+					return true
+			"feint":
+				if root.feint:
+					return true
+				for step in root.chain:
+					if step is AttackData and (step as AttackData).feint:
+						return true
+	if key == "head":
+		for habit: HabitData in tiered.habits:
+			if habit != null and habit.response != null and habit.response.is_big:
+				return true
+	return false
+
+
+func _tier_can(c: Commission, tiered: OpponentData, key: String, cap: int) -> bool:
+	match key:
+		"parry":
+			return true
+		"lunge":
+			return tiered.complacent_time > 0.0 and cap <= tiered.complacent_limit
+		"habit":
+			return not tiered.habits.is_empty()
+		"part":
+			return true
+	return _roots_can(tiered, key)
+
+
+func _check_recipe(errs: Array[String], c: Commission, fl: FlourishCondition) -> void:
+	var name := c.resource_path.get_file()
+	var common := 0
+	var own := 0
+	for key: String in fl.recipe:
+		var cap: int = int(fl.recipe[key])
+		_expect(errs, FlourishCondition.KEYS.has(key), "[① %s] 모르는 재주 '%s'" % [name, key])
+		_expect(errs, cap >= 1, "[① %s] %s 상한 %d" % [name, key, cap])
+		if COMMON_KEYS.has(key):
+			common += cap
+		else:
+			own += cap
+	_expect(errs, fl.claps_needed >= 1 and fl.claps_needed <= fl.capacity(), "[① %s] claps_needed %d · capacity %d" % [name, fl.claps_needed, fl.capacity()])
+	_expect(errs, fl.per_kind == 1, "[① %s] recipe가 찬 판의 per_kind %d" % [name, fl.per_kind])
+	if fl.recipe.has("part"):
+		_expect(errs, [PART.TORSO, PART.SWORD_ARM, PART.SWORD_HAND, PART.LEGS].has(fl.clap_part), "[① %s] clap_part %d" % [name, fl.clap_part])
+		_expect(errs, not (fl.clap_part == PART.SWORD_HAND and c.opponent_wears_hat), "[⑤ %s] 모자 쓴 상대에 칼 든 손 스침" % name)
+	else:
+		_expect(errs, fl.clap_part == -1, "[① %s] part 없는데 clap_part %d" % [name, fl.clap_part])
+	for key: String in fl.labels:
+		_expect(errs, fl.recipe.has(key), "[① %s] labels '%s'가 recipe에 없다" % [name, key])
+		var n: int = String(fl.labels[key]).length()
+		_expect(errs, n >= 1 and n <= 10, "[① %s] labels '%s' %d자" % [name, key, n])
+	_expect(errs, common <= 1 and own >= 2, "[② %s] 위주 규칙: 공통 %d · 그 판만 %d" % [name, common, own])
+	# ③ 상대가 그 재주를 할 수 있나(모든 단)
+	if c.opponent != null:
+		for t in c.opponent.tier_count():
+			var tiered := c.opponent.at_tier(t)
+			for key: String in fl.recipe:
+				_expect(errs, _tier_can(c, tiered, key, int(fl.recipe[key])), "[③ %s] %d단에서 '%s'를 못 한다" % [name, t + 1, key])
+	# ④ 말 규칙
+	var paragraphs := c.dialogue.split("\n", false)
+	var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
+	for word in ["구경", "박수", "박수를 %s" % COUNT_WORDS.get(fl.claps_needed, "?")]:
+		_expect(errs, second.contains(word), "[④ %s] 둘째 문단에 '%s'이 없다" % [name, word])
+	var all_one := true
+	for key: String in fl.recipe:
+		var cap: int = int(fl.recipe[key])
+		all_one = all_one and cap == 1
+		var word: String = PART_WORDS.get(fl.clap_part, "?") if key == "part" else KIND_WORDS.get(key, "?")
+		_expect(errs, second.contains(word), "[④ %s] 둘째 문단에 '%s'(%s)이 없다" % [name, word, key])
+		if cap >= 2:
+			_expect(errs, second.contains(COUNT_WORDS.get(cap, "?")), "[④ %s] 둘째 문단에 상한 %d의 수가 없다" % [name, cap])
+	if all_one:
+		_expect(errs, second.contains("한 번까지"), "[④ %s] 둘째 문단에 '한 번까지'가 없다" % name)
+	for key in ["head", "lunge"]:
+		if not fl.recipe.has(key):
+			_expect(errs, not second.contains(KIND_WORDS[key]), "[④ %s] recipe에 없는 %s의 말 '%s'이 둘째 문단에 있다" % [name, key, KIND_WORDS[key]])
+	for i in c.dialogue.length():
+		var code := c.dialogue.unicode_at(i)
+		_expect(errs, code < 48 or code > 57, "[④ %s] 사연에 숫자가 있다" % name)
+
+
+func t551_recipe_data() -> String:
+	var errs: Array[String] = []
+	var boards: Array[Commission] = []
+	boards.append_array(CommissionLibrary.load_tree(TRIAL_DIR))
+	boards.append_array(CommissionLibrary.load_tree(COMMISSION_DIR))
+	var filled := {}
+	var blank_trial := 0
+	for c: Commission in boards:
+		var fl := _flourish_of(c)
+		if fl == null:
+			continue
+		if fl.recipe.is_empty():
+			if c.resource_path.begins_with(TRIAL_DIR):
+				blank_trial += 1
+			continue
+		filled[c.resource_path] = true
+		_check_recipe(errs, c, fl)
+	# ⑤ 판 넷의 값(판 표)
+	for path: String in R09I_RECIPES:
+		var want: Dictionary = R09I_RECIPES[path]
+		var fl := _flourish_of(load(path) as Commission)
+		_expect(errs, fl != null, "[⑤ %s] 관중 앞에서가 없다" % path.get_file())
+		if fl == null:
+			continue
+		var want_recipe: Dictionary = want["recipe"]
+		var got_keys: Array = fl.recipe.keys()
+		_expect(errs, got_keys == want_recipe.keys(), "[⑤ %s] recipe 열쇠 %s (기대 %s)" % [path.get_file(), str(got_keys), str(want_recipe.keys())])
+		for key in want_recipe:
+			_expect(errs, int(fl.recipe.get(key, 0)) == int(want_recipe[key]), "[⑤ %s] %s 상한" % [path.get_file(), key])
+		_expect(errs, fl.clap_part == int(want["part"]), "[⑤ %s] clap_part %d" % [path.get_file(), fl.clap_part])
+		var want_labels: Dictionary = want["labels"]
+		_expect(errs, fl.labels.size() == want_labels.size(), "[⑤ %s] labels %s" % [path.get_file(), str(fl.labels)])
+		for key in want_labels:
+			_expect(errs, str(fl.labels.get(key, "")) == str(want_labels[key]), "[⑤ %s] labels %s" % [path.get_file(), key])
+		_expect(errs, fl.claps_needed == 3 and fl.per_kind == 1 and fl.short_penalty == 25, "[⑤ %s] 기본값이 바뀜" % path.get_file())
+		_expect(errs, filled.has(path), "[⑤ %s] 규칙 순회에 안 걸렸다" % path.get_file())
+	_expect(errs, filled.size() == R09I_RECIPES.size(), "[⑤] recipe가 찬 판 %d (기대 %d)" % [filled.size(), R09I_RECIPES.size()])
+	# ⑥ 연습 ball은 기본 셋의 판으로 남는다
+	var ball := _flourish_of(load(CROWD_TRIALS[0]) as Commission)
+	_expect(errs, ball != null and ball.recipe.is_empty() and ball.labels.is_empty() and ball.clap_part == -1, "[⑥] ball의 recipe가 비어 있지 않다")
+	_expect(errs, blank_trial >= 1, "[⑥] 시험 쪽에 빈 판이 없다")
+	return _result(errs)
+
+
+# ================================================================ T552
+
+func _own_events(file: String, t: float) -> Array:
+	match file:
+		"town_gown_3.tres":
+			return [_att(t, AR.GRAZE, PART.SWORD_HAND)]
+		"relic_3.tres":
+			return _sweep_events(t, false)
+		"dojo_2.tres":
+			return [_tell(t), _feint(t + 0.2), _strike(t + 0.4, SR.PARRIED)]
+	return [_att(t, AR.GRAZE, PART.TORSO, {"meet": &"hit"})]
+
+
+## 그 판에 없는 공통 재주(머리 · 런지)의 공격과 그 off 글.
+func _off_event(file: String, t: float) -> Dictionary:
+	if file == "relic_3.tres" or file == "dojo_2.tres":
+		return _lunge(t)
+	return _h(t)
+
+
+func t552_recipe_screen() -> String:
+	var errs: Array[String] = []
+	for path: String in R09I_RECIPES:
+		var file := path.get_file()
+		var c := (load(path) as Commission).duplicate(true) as Commission
+		var duel := _spawn(c)
+		duel.call("advance", 1.0 / 60.0)
+		var core := duel.get("core") as DuelCore
+		var hud := duel.get_node("HUD")
+		# ① 조건 칸
+		var cond_label: Label = hud.get("_condition_label")
+		var lines := cond_label.get_line_count()
+		if lines > 0:
+			_expect(errs, lines <= cond_label.get_visible_line_count(), "[① %s] 조건 칸 %d줄, 보이는 줄 %d" % [file, lines, cond_label.get_visible_line_count()])
+		else:
+			var lf: Font = cond_label.get_theme_default_font()
+			var fs := cond_label.get_theme_font_size("font_size")
+			var h := lf.get_multiline_string_size(cond_label.text, HORIZONTAL_ALIGNMENT_LEFT, cond_label.size.x, fs, -1, TextServer.BREAK_WORD_BOUND | TextServer.BREAK_MANDATORY).y
+			_expect(errs, h <= cond_label.size.y, "[① %s] 조건 글 높이 %d, 칸 %d" % [file, int(h), int(cond_label.size.y)])
+		# ② 게이지 글
+		var meter: Control = hud.get("_meter")
+		_expect(errs, meter != null and meter.visible and str(meter.get("text")).contains("박수 0/3"), "[② %s] 게이지 글: %s" % [file, str(meter.get("text")) if meter != null else "없음"])
+		# ③ 그 판만의 재주 하나 뒤
+		for ev in _own_events(file, core.time):
+			core.record.add(ev)
+		duel.call("advance", 1.0 / 60.0)
+		_expect(errs, meter != null and str(meter.get("text")).contains("박수 1/3"), "[③ %s] 게이지 글: %s" % [file, str(meter.get("text")) if meter != null else "없음"])
+		var fl := _flourish_of(c)
+		if file == "town_gown_3.tres" or file == "r09e_crowd_guild.tres":
+			_expect(errs, fl.attack_note(core.record).begins_with("박수 — "), "[③ %s] 공격 글 '%s'" % [file, fl.attack_note(core.record)])
+		_free_live()
+		# ④ 그 판에 없는 공통 재주 — off 글, 게이지는 그대로
+		var c2 := (load(path) as Commission).duplicate(true) as Commission
+		var duel2 := _spawn(c2)
+		duel2.call("advance", 1.0 / 60.0)
+		var core2 := duel2.get("core") as DuelCore
+		core2.record.add(_off_event(file, core2.time))
+		duel2.call("advance", 1.0 / 60.0)
+		var meter2: Control = duel2.get_node("HUD").get("_meter")
+		var want_note: String = "런지엔 박수 없음" if (file == "relic_3.tres" or file == "dojo_2.tres") else "머리 스침엔 박수 없음"
+		var got_note: String = _flourish_of(c2).attack_note(core2.record)
+		_expect(errs, got_note == want_note, "[④ %s] 공격 글 '%s' (기대 '%s')" % [file, got_note, want_note])
+		_expect(errs, meter2 != null and str(meter2.get("text")).contains("박수 0/3"), "[④ %s] 게이지 글: %s" % [file, str(meter2.get("text")) if meter2 != null else "없음"])
+		_free_live()
+	# ⑤ 박수 소리 — 새 재주의 박수에도 한 번
+	var guild := (load(CROWD_TRIALS[1]) as Commission).duplicate(true) as Commission
+	var duel3 := _spawn(guild)
+	var s := _clap_sound()
+	(duel3.get("_sounds") as DuelSounds).sound = s
+	duel3.call("advance", 1.0 / 60.0)
+	_clap(duel3, _att(1.0, AR.GRAZE, PART.TORSO, {"meet": &"hit"}))
+	_expect(errs, _claps_heard(s) == 1, "[⑤ 맞받아 찌름] 박수 %d번 (기대 1)" % _claps_heard(s))
+	_free_live()
 	return _result(errs)
 
 

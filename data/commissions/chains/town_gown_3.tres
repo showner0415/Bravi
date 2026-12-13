@@ -9,12 +9,14 @@
 
 [sub_resource type="Resource" id="condition_flourish"]
 script = ExtResource("3_flourish")
+recipe = Dictionary[String, int]({"part": 1, "cover": 1, "lunge": 1})
+clap_part = 4
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "도제 우두머리 산드로"
 dialogue = "산드로입니다. 요즘 다툼마다 판이 서니, 우리 애들과 학생들이 한 달에 광장 판 한 번으로 묶자고 저희끼리 정했습니다. 참사회도 학장도 눈감아 준다나요. 학생들은 또 페루초를 세웠습니다. 그 녀석은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아갑니다.
-다들 구경합니다. 받아넘기기, 큰 칼질 뒤 머리 스치기, 뛰어들어 찌르기에 박수가 나오고 같은 재주는 한 번까지요. 박수를 세 번 받고 끝내 주십시오. 피는 한 줄로 족합니다. 장터에서 창피를 당하면 그 녀석, 방앗간 마을에 못 돌아갑니다."
+다들 구경합니다. 칼 든 손 스치기, 가린 줄 피해 빈 줄 스치기, 뛰어들기에 박수가 나오고 같은 재주는 한 번까지요. 박수를 세 번 받고 끝내 주십시오. 피는 한 줄로 족합니다. 장터에서 창피를 당하면 그 녀석, 방앗간 마을에 못 돌아갑니다."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

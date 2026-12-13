@@ -9,12 +9,14 @@
 
 [sub_resource type="Resource" id="condition_flourish"]
 script = ExtResource("3_flourish")
+recipe = Dictionary[String, int]({"sweep": 1, "head": 1, "habit": 1})
+labels = Dictionary[String, String]({"habit": "가면 찌름 받아냄"})
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "순례자 베네데토"
 dialogue = "베네데토입니다. 가면 놀이패가 광장에서 성인 이야기를 놀이로 올린답니다. 제 함을 행렬 맨 앞에 세우겠다기에 마다했더니, 로산나라는 가면이 칼로 정하자더군요. 그 여자는 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른답니다.
-함 속이 성인의 것인지는 저도 모릅니다. 마을 사람들이 함에 맡긴 기도가 진짜일 뿐이지요. 구경꾼의 박수를 받으면 함은 그냥 두겠답니다. 받아넘기기, 큰 칼질 뒤 머리 스치기, 뛰어들어 찌르기에 박수가 나오고 같은 재주는 한 번까지요. 박수를 세 번 받고 끝내 주십시오."
+함 속이 성인의 것인지는 저도 모릅니다. 함에 맡긴 기도가 진짜일 뿐이지요. 구경꾼의 박수를 받으면 함은 그냥 두겠답니다. 휩쓸기 끝까지 막기, 큰 칼질 뒤 머리 스치기, 그 찌름 받아내기에 박수가 나오고 같은 재주는 한 번까지요. 박수를 세 번 받고 끝내 주십시오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
