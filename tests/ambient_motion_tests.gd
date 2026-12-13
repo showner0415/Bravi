@@ -42,6 +42,26 @@ const BLINK_BOXES := {
 
 const TEST_PATH := "user://bravi_test_settings_G08.json"
 
+const PlainOpp := preload("res://tests/plain_opponent.gd")
+const BreathM := preload("res://tests/breath_measure.gd")
+const DUEL_SCENE_PATH := "res://scenes/duel/duel.tscn"
+## G13 7486 T874의 주인 표(이름, 종류). 소스 훑기의 두 집합도 같은 표다.
+const T874_OWNERS := [
+	["카운터 손님", "client"], ["짝", "client"], ["정산 손님", "client"],
+	["방(카운터)", "room"], ["방(정산)", "room"],
+	["상대", "foe"], ["무대 층", "air"], ["물체", "props"],
+]
+const T874_ON_FILES := [
+	"res://scripts/ui/client_motion.gd", "res://scripts/ui/room_motion.gd",
+	"res://scripts/duel/stage_motion.gd", "res://scripts/duel/stage_props.gd",
+	"res://scripts/duel/opponent_idle.gd", "res://scripts/duel/opponent_view.gd",
+]
+const T874_ATTACH_FILES := [
+	"res://scripts/commission/counter.gd", "res://scripts/economy/settlement.gd",
+	"res://scripts/day_ui.gd", "res://scripts/duel/duel_scene.gd",
+]
+const T874_ATTACH_WORDS := ["ClientMotion.attach", "RoomMotion.attach", "StageMotion.attach", "StageProps.attach", "OpponentIdle.for_duel"]
+
 var _tree: SceneTree
 var _made: Array[Node] = []
 var _seen: Array[String] = []
@@ -57,6 +77,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T866", "name": "깜빡임: 감은 눈 장이 원 그림과 알파 같고 바뀐 곳이 눈 상자 안 · 데이터 상한 · 정해진 차례 · 꺼짐 · 짝은 장이 있을 때만 · 장 없는 손님은 안 깜빡임 · 잠김에서 안 찾음", "fn": t866_blink},
 		{"id": "T875", "name": "정산의 손님: 잠김 · 멈춤에서 안 붙음 · 열린 문에서 숨 · 깜빡임만, 자리 · 각 그대로", "fn": t875_settlement_client},
 		{"id": "T867", "name": "방의 빛과 먼지: 잠김 · 멈춤에서 안 붙음 · 층의 차례 · 재질 · 파형 f(0) = 0 · 꺼짐과 켜짐 · 데이터 상한 · 데이터 없음", "fn": t867_room_light},
+		{"id": "T874", "name": "움직임 칸 하나가 모든 주인을 함께 멈춤: 카운터 손님 · 짝 · 방, 정산 손님 · 방, 상대 · 무대 층 · 물체, 소스의 주인 표", "fn": t874_all_owners_stop},
 	]
 
 
@@ -847,3 +868,225 @@ func _check_room_limits(errs: Array[String]) -> void:
 	_expect(errs, d.dust_rise_px <= 12.0, "[데이터] dust_rise_px %s" % d.dust_rise_px)
 	_expect(errs, d.dust_sway_px <= 16.0 and d.dust_sway_hz <= 0.5, "[데이터] dust_sway %s · %s" % [d.dust_sway_px, d.dust_sway_hz])
 	_expect(errs, d.dust_fade_in > 0.0, "[데이터] dust_fade_in %s" % d.dust_fade_in)
+
+
+func t874_all_owners_stop() -> String:
+	var errs: Array[String] = []
+	var settings := _settings_node()
+	if settings == null:
+		return "Settings가 없음"
+	var was_on: bool = bool(settings.get("motion_on"))
+	var started: int = Time.get_ticks_msec()
+	AmbientMotion.force_unlocked = true
+	settings.set("motion_on", true)
+	_t874_run(errs, settings)
+	_t874_scan(errs)
+	_free_made()
+	AmbientMotion.force_unlocked = false
+	settings.set("motion_on", was_on)
+	print("T874 total ms,%d" % (Time.get_ticks_msec() - started))
+	return _result(errs)
+
+
+func _t874_run(errs: Array[String], settings: Node) -> void:
+	var counter := _counter(PAIR_PATH)
+	_finish_slide(counter)
+	var settle := _settlement()
+	var duel := _t874_duel()
+	var owners: Array[Dictionary] = []
+	for row: Array in T874_OWNERS:
+		var node: Node = _t874_node(str(row[0]), counter, settle, duel)
+		if node == null:
+			errs.append("[주인 없음] %s" % row[0])
+			continue
+		owners.append({"name": row[0], "kind": row[1], "node": node})
+	if owners.size() != T874_OWNERS.size():
+		return
+	# _process를 끈 결투는 _display_time이 0에 머물러 숨이 안 나온다: 돌아감(return_time)이 끝난 시각을 먼저 세운다.
+	var core := duel.get("core") as DuelCore
+	duel.set("_display_time", core.opponent_data.return_time + 5.0)
+	duel.call("_update_views", 0.0)
+	var art: OpponentArt = core.opponent_data.art
+	for own: Dictionary in owners:
+		if own["kind"] == "foe":
+			own["art"] = art
+			own["base"] = BreathM.points(own["node"] as OpponentView, art)
+	var moved := {}
+	for i in 180:
+		_t874_step(owners, duel)
+		for own: Dictionary in owners:
+			if _t874_moved(own, duel):
+				moved[own["name"]] = true
+	for own: Dictionary in owners:
+		_expect(errs, moved.has(own["name"]), "[함께] %s 켬에서 움직임 없음" % own["name"])
+	var screen := _open_screen(settings)
+	_btn(screen, "TabReading").pressed.emit()
+	_layout_now(screen)
+	var off_btn := _btn(screen, "MotionOff")
+	if off_btn == null:
+		errs.append("[칸] MotionOff가 읽기 탭에 없음")
+		return
+	off_btn.pressed.emit()
+	_expect(errs, not bool(settings.get("motion_on")), "[칸] MotionOff를 눌러도 motion_on이 거짓이 아님")
+	for i in 30:
+		_t874_step(owners, duel)
+	var held: Array = []
+	for own: Dictionary in owners:
+		held.append(_t874_snap(own, duel))
+	var bad := {}
+	for i in 120:
+		_t874_step(owners, duel)
+		for k in owners.size():
+			var who: Dictionary = owners[k]
+			if bad.has(who["name"]):
+				continue
+			var tol: float = 0.01 if who["kind"] == "foe" else 0.000001
+			var snap: Array = _t874_snap(who, duel)
+			if not _t874_same(held[k], snap, tol):
+				bad[who["name"]] = true
+				errs.append("[함께] %s 멈춘 뒤에도 움직임 (걸음 %d)" % [who["name"], i])
+			elif not _t874_rest(who, snap):
+				bad[who["name"]] = true
+				errs.append("[함께] %s 쉼으로 안 돌아옴" % who["name"])
+
+
+func _t874_duel() -> Node:
+	var duel: Node = (load(DUEL_SCENE_PATH) as PackedScene).instantiate()
+	duel.set("practice_opponent", PlainOpp.of(load(DuelScene.DEFAULT_OPPONENT_PATH) as OpponentData))
+	duel.set("mouse_aim_enabled", false)
+	duel.set("rng_seed", 1)
+	_tree.root.add_child(duel)
+	duel.set_process(false)
+	duel.set_physics_process(false)
+	_made.append(duel)
+	return duel
+
+
+func _t874_node(who: String, counter: Node, settle: Node, duel: Node) -> Node:
+	match who:
+		"카운터 손님":
+			return counter.get_node_or_null(^"Client/Motion")
+		"짝":
+			return counter.get_node_or_null(^"Partner/Motion")
+		"정산 손님":
+			return settle.get_node_or_null(^"Client/Motion")
+		"방(카운터)":
+			return counter.find_child("RoomLight", true, false)
+		"방(정산)":
+			return settle.find_child("RoomLight", true, false)
+		"상대":
+			return duel.get("_opponent_view") as Node
+		"무대 층":
+			return duel.get("_stage_air") as Node
+		"물체":
+			return duel.get("_stage_props") as Node
+	return null
+
+
+func _t874_step(owners: Array[Dictionary], duel: Node) -> void:
+	for own: Dictionary in owners:
+		var kind: String = own["kind"]
+		if kind == "client" or kind == "room":
+			(own["node"] as Node).call("advance", STEP)
+	duel.call("_update_views", STEP)
+
+
+func _t874_snap(own: Dictionary, duel: Node) -> Array:
+	var node: Node = own["node"]
+	match str(own["kind"]):
+		"client":
+			var portrait := node.get("_portrait") as TextureRect
+			return [portrait.position, portrait.rotation, portrait.material, portrait.texture]
+		"foe":
+			return Array(BreathM.points(node as OpponentView, own["art"]))
+		"props":
+			var rect := duel.get("_stage") as TextureRect
+			var rots: Array = []
+			for child in node.get_children():
+				rots.append((child as Control).rotation)
+			return [(node as Control).visible, rect.texture, rots]
+	var mat := (node as Control).material as ShaderMaterial
+	return [(node as Control).visible, float(mat.get_shader_parameter(&"t_now"))]
+
+
+func _t874_moved(own: Dictionary, duel: Node) -> bool:
+	var node: Node = own["node"]
+	match str(own["kind"]):
+		"client":
+			var lift_mat := (node.get("_portrait") as TextureRect).material as ShaderMaterial
+			return lift_mat != null and not is_zero_approx(float(lift_mat.get_shader_parameter(&"lift")))
+		"foe":
+			var now := BreathM.points(node as OpponentView, own["art"])
+			var base: Array = own["base"]
+			for k in now.size():
+				if (base[k] as Vector2).distance_to(now[k]) > 0.05:
+					return true
+			return false
+		"props":
+			for child in node.get_children():
+				if not is_zero_approx((child as Control).rotation):
+					return true
+			return false
+	var mat := (node as Control).material as ShaderMaterial
+	return (node as Control).visible and float(mat.get_shader_parameter(&"t_now")) > 0.0
+
+
+func _t874_rest(own: Dictionary, snap: Array) -> bool:
+	var node: Node = own["node"]
+	match str(own["kind"]):
+		"client":
+			return _t874_same(snap, [node.get("_home_pos"), node.get("_home_rot"), node.get("_home_material"), node.get("_home_texture")], 0.000001)
+		"foe":
+			return _t874_same(snap, own["base"], 0.01)
+		"props":
+			var alley := load("res://data/stages/alley.tres") as StageData
+			return snap[0] == false and snap[1] == alley.texture
+	return snap[0] == false
+
+
+func _t874_same(a: Variant, b: Variant, tol: float) -> bool:
+	if a is Array and b is Array:
+		var xs: Array = a
+		var ys: Array = b
+		if xs.size() != ys.size():
+			return false
+		for i in xs.size():
+			if not _t874_same(xs[i], ys[i], tol):
+				return false
+		return true
+	if a is Vector2 and b is Vector2:
+		return (a as Vector2).distance_to(b as Vector2) <= tol
+	if a is float and b is float:
+		return absf(float(a) - float(b)) <= tol
+	return a == b
+
+
+func _t874_scan(errs: Array[String]) -> void:
+	var on_files: Array[String] = []
+	var attach_files: Array[String] = []
+	_t874_walk("res://scripts", on_files, attach_files)
+	_t874_diff(errs, on_files, T874_ON_FILES, "문을 읽는 파일")
+	_t874_diff(errs, attach_files, T874_ATTACH_FILES, "붙이는 파일")
+
+
+func _t874_walk(dir: String, on_files: Array[String], attach_files: Array[String]) -> void:
+	for sub in DirAccess.get_directories_at(dir):
+		_t874_walk(dir + "/" + sub, on_files, attach_files)
+	for file in DirAccess.get_files_at(dir):
+		if not file.ends_with(".gd"):
+			continue
+		var path: String = dir + "/" + file
+		var text: String = FileAccess.get_file_as_string(path)
+		if text.contains("AmbientMotion.on()"):
+			on_files.append(path)
+		for word: String in T874_ATTACH_WORDS:
+			if text.contains(word):
+				attach_files.append(path)
+				break
+
+
+func _t874_diff(errs: Array[String], found: Array[String], expected: Array, label: String) -> void:
+	for path in found:
+		_expect(errs, expected.has(path), "[표] 남음 %s (%s)" % [path, label])
+	for path: String in expected:
+		_expect(errs, found.has(path), "[표] 빠짐 %s (%s)" % [path, label])
