@@ -2,7 +2,7 @@
 
 가지 `story-103`(작업 폴더 `C:\godot\bravi-096e2`, `story-102` 45d9cc2에서 냄 — 공용에 안 듦 · push 안 함). 계획 `docs/plans/103-act2-s2-second.md` v1.1, 결정 2825~2830, 새 테스트 함수 없음(T457은 비워 둠).
 검토 2회: v1 design APPROVE · tech REVISE(T1 — T421 ④ `long_frame_tests.gd`의 막 · 장 끝 표시 배열 단언이 빠짐) → v1.1(메인이 직접 고침 — 권고 셋도 받음: split 놓임 어김 표본 · `legs_only_s2_kept` 첫 문장 "이 가게가 사범님께 그은 그 한 줄을 판관이 적었대요." · 알림 ⑤의 단 귀띔 구절) tech APPROVE, design 이전 승인 유지. 최종 판정: 통과.
-커밋: 계획 `6dffbb4` · C1 `4355655` · C2 `<C2>`(문서 — 이 커밋).
+커밋: 계획 `6dffbb4` · C1 `4355655` · C2 `cfbc270`(문서 — 이 커밋).
 
 ## 1. 한 일
 
