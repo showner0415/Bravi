@@ -18,7 +18,27 @@ const BANNED := ["TIME", "get_ticks", "create_tween", "set_loops", "Particles", 
 const STEP := 1.0 / 60.0
 const BLINK_DIR := "res://assets/art/clients/blink/"
 ## 감은 눈 장에서 원 그림과 달라도 되는 상자(x, y, 너비, 높이). 새 장은 C1의 allow 상자 합으로 줄을 더한다.
-const BLINK_BOXES := {"pippo.png": Rect2i(192, 247, 94, 16)}
+const BLINK_BOXES := {
+	"adele.png": Rect2i(160, 261, 99, 18),
+	"anselmo.png": Rect2i(178, 262, 93, 18),
+	"bartolo.png": Rect2i(175, 96, 102, 34),
+	"bruno.png": Rect2i(176, 215, 97, 19),
+	"clara.png": Rect2i(161, 221, 127, 22),
+	"emilio.png": Rect2i(158, 222, 133, 23),
+	"ferruccio.png": Rect2i(180, 222, 85, 19),
+	"giovanna.png": Rect2i(151, 224, 115, 22),
+	"guglielmo.png": Rect2i(170, 196, 111, 21),
+	"ines.png": Rect2i(159, 221, 132, 32),
+	"leandro.png": Rect2i(168, 232, 114, 22),
+	"lucia.png": Rect2i(166, 186, 119, 29),
+	"matteo.png": Rect2i(175, 223, 94, 20),
+	"nella.png": Rect2i(199, 227, 120, 22),
+	"orsola.png": Rect2i(165, 212, 119, 20),
+	"ottavia.png": Rect2i(172, 173, 105, 26),
+	"pippo.png": Rect2i(192, 247, 94, 16),
+	"sandro.png": Rect2i(190, 196, 102, 21),
+	"silvio.png": Rect2i(176, 213, 100, 20),
+}
 
 const TEST_PATH := "user://bravi_test_settings_G08.json"
 
