@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 139
+const ROW_COUNT := 147
 const KIND_COUNT := 12
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 마흔일곱 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 쉰 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -413,6 +413,28 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "dance_booth.tres", "다른 곳",
 		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
 		_attack(18.0, AR.HIT, PART.SWORD_ARM), _attack(22.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# R10a의 게이지 판 덧조건(5228): 본 조건 셈 − 덧조건 감점(맞음 금지는 잰 뒤 25로 굳힘 — 5229).
+	var untouched: Array = []
+	for i in 6:
+		untouched.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	untouched.append(_attack(16.0, AR.HIT, PART.TORSO))
+	rows.append(_row(TRIALS + "r10a_hold_untouched.tres", "해냄", untouched, win, 100, 100, true))
+	rows.append(_row(TRIALS + "r10a_hold_untouched.tres", "한 번 맞음",
+		[_strike(3.0, SR.BLOCKED), _strike(5.0, SR.BLOCKED), _strike(7.0, SR.BLOCKED), _strike(9.0, SR.GRAZE, {"posture_loss": 1}),
+		_strike(11.0, SR.BLOCKED), _strike(13.0, SR.BLOCKED), _strike(15.0, SR.BLOCKED), _attack(18.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(TRIALS + "r10a_hold_untouched.tres", "먼저 대고 맞음",
+		[_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO), _strike(6.0, SR.BLOCKED), _strike(8.0, SR.BLOCKED), _strike(10.0, SR.GRAZE, {"posture_loss": 1}),
+		_strike(12.0, SR.BLOCKED), _strike(14.0, SR.BLOCKED), _strike(16.0, SR.BLOCKED), _attack(20.0, AR.HIT, PART.TORSO)], win, 40, 40, true))
+	rows.append(_row(TRIALS + "r10a_spar_bell.tres", "창 안",
+		[_attack(2.0, AR.GRAZE, PART.TORSO), _stagger(5.0), _stagger(12.0), _stagger(19.0)], win, 100, 100, true, 20.0))
+	rows.append(_row(TRIALS + "r10a_spar_bell.tres", "늦음",
+		[_stagger(40.0), _stagger(80.0), _stagger(124.0)], win, 70, 70, true, 125.0))
+	rows.append(_row(TRIALS + "r10a_seq_close.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.LEGS, close)], win, 100, 100, true))
+	rows.append(_row(TRIALS + "r10a_seq_close.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	rows.append(_row(TRIALS + "r10a_seq_close.tres", "차례 어김 + 교전",
+		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 45, 45, true))
 	return rows
 
 

@@ -193,6 +193,31 @@ func t553_pair_rules() -> String:
 	_expect(errs, not got_two.is_empty() and got_two[0].begins_with("[①"), "[④ 둘] ①의 실패 글이 안 난다: %s" % str(got_two))
 	var ok_pair := _judge(_mem(HoldCondition.new(), [_forbid(ForbidCondition.Kind.TOUCHED)]), true, "받아 주기 + 맞음")
 	_expect(errs, ok_pair.is_empty(), "[④] ○ 짝에서 글이 났다: %s" % str(ok_pair))
+	# ⑤: 맞음 금지 판의 말 규칙(5231)
+	for tree_path: String in [COMMISSION_DIR, TRIAL_DIR]:
+		for c: Commission in CommissionLibrary.load_tree(tree_path):
+			var touched := false
+			for mod in c.modifiers:
+				if mod is ForbidCondition and int((mod as ForbidCondition).kind) == ForbidCondition.Kind.TOUCHED:
+					touched = true
+			if not touched:
+				continue
+			var paras := c.dialogue.split("\n")
+			_expect(errs, paras.size() >= 2 and paras[1].contains("맞지"), "[⑤ %s] 둘째 문단에 '맞지'가 없다" % c.resource_path.get_file())
+			for i in c.dialogue.length():
+				if c.dialogue[i] >= "0" and c.dialogue[i] <= "9":
+					errs.append("[⑤ %s] 사연에 숫자 %s" % [c.resource_path.get_file(), c.dialogue[i]])
+					break
+	# ⑥: 시험 셋
+	var r10a: Array[String] = []
+	for c: Commission in CommissionLibrary.load_tree(TRIAL_DIR):
+		if not c.resource_path.get_file().begins_with("r10a_"):
+			continue
+		for cond in c.conditions:
+			for mod in c.modifiers:
+				r10a.append(cond_key(cond) + "+" + mod_key(mod))
+	r10a.sort()
+	_expect(errs, r10a == ["HOLD+TOUCHED", "SEQUENCE+CLOSE", "SPAR+BEFORE"], "[⑥] 시험 r10a_ 판의 짝이 %s" % str(r10a))
 	return _result(errs)
 
 
@@ -349,6 +374,24 @@ func t554_layout() -> String:
 	duel.call("advance", 1.0 / 60.0)
 	_expect(errs, _old_rects(hud) and not bool(hud.get("_layout_moved")), "[④] 덧조건 없는 판으로 바꿔도 옛 자리로 안 돌아온다")
 	cleanup_live()
+	# ③ C2: 시험 셋(진짜 의뢰는 trial 폴더의 r10a_ 판)
+	for tc: Commission in CommissionLibrary.load_tree(TRIAL_DIR):
+		var tname := tc.resource_path.get_file()
+		if not tname.begins_with("r10a_"):
+			continue
+		var duel_t := _spawn(tc.duplicate(true) as Commission)
+		duel_t.call("advance", 1.0 / 60.0)
+		var hud_t: Node = duel_t.get_node("HUD")
+		var meter_t: Control = hud_t.get("_meter")
+		var panel_t: Control = hud_t.get("_top_left_panel")
+		var m_t := _measure(hud_t.get("_condition_label") as Label)
+		var bottom_t := 50.0 + m_t.x * m_t.y
+		_expect(errs, meter_t.visible, "[③ %s] 게이지가 안 보인다" % tname)
+		_expect(errs, bottom_t + DuelHud.METER_GAP <= meter_t.position.y, "[③ %s] 글 바닥 %.1f + 틈이 게이지 y %.1f에 닿는다" % [tname, bottom_t, meter_t.position.y])
+		_expect(errs, meter_t.position.y + meter_t.size.y <= panel_t.position.y + panel_t.size.y, "[③ %s] 게이지가 패널 밖" % tname)
+		_expect(errs, is_equal_approx(panel_t.size.y, meter_t.position.y + 22.0), "[③ %s] 패널 높이 %.1f != 게이지 y + 22" % [tname, panel_t.size.y])
+		_expect(errs, panel_t.position.y + panel_t.size.y <= DuelHud.TOP_LEFT_BOTTOM_MAX, "[③ %s] 패널 바닥 %.1f > 200" % [tname, panel_t.position.y + panel_t.size.y])
+		cleanup_live()
 	# 옛 자리 그대로: 덧조건 없음 · 게이지 없음 · 자유 결투
 	var thrust_copy := (load(THRUST_TRIAL) as Commission).duplicate(true) as Commission
 	var olds := {"덧조건 없음": _plain_baker(), "게이지 없음": thrust_copy, "자유 결투": null}

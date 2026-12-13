@@ -37,6 +37,7 @@ const WASHER_HAND_PATH := "res://data/commissions/variants/washer_hand.tres"
 const SWARM_CUSTOMS_PATH := "res://data/commissions/variants/swarm_customs.tres"
 const SPICE_ARMBAND_PATH := "res://data/commissions/variants/spice_armband.tres"
 const CUSTOMS_BOOTS_PATH := "res://data/commissions/variants/customs_boots.tres"
+const R10A_HOLD_PATH := "res://data/trials/r10a_hold_untouched.tres"
 const DANCE_BEAT_PATH := "res://data/commissions/variants/dance_beat.tres"
 const BET_FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 const NOBLE_LEDGER_PATH := "res://data/commissions/variants/noble_ledger.tres"
@@ -175,6 +176,8 @@ func _ready() -> void:
 		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
+		# 계획 R10a C2: 게이지 판의 덧조건 — 게이지와 패널이 조건 글 밑으로 내려간 결투 화면(결정 5227). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["duel-hold-untouched", _duel_hold_untouched],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1102,6 +1105,11 @@ func _counter_washer_ledger() -> String:
 func _duel_hold_ledger() -> String:
 	_hold_screen(9, WASHER_LEDGER_PATH)
 	return "넬라의 결투 · 받아냄 9/10 · 아직이에요가 막대 곁의 자리에 잘리지 않는다"
+
+
+func _duel_hold_untouched() -> String:
+	_hold_screen(4, R10A_HOLD_PATH)
+	return "받아 주기 + 맞음 금지의 결투 · 받아냄 4/6 · 조건 넷째 줄 밑의 게이지"
 
 
 ## 계획 056: 속편과 재대결의 카운터 넷과 연습 카드의 자세 칸. 일정은 쓰지 않는다(날 번호와 플래그를 직접 준다).
