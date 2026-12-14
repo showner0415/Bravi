@@ -96,6 +96,9 @@
 | `zanobi-front.png` | 결투 상대 열다섯째 자노비 전신(F1b 원본 — 끝 보기, 망토). 계획 100b | 1024×1536 | `prompts/100b-F1b-zanobi-front.txt` | `in/100b-in-front`(스케치), `basis/bartolo-front.png`(화풍) | — | 2026-12-14 판 S1 받음 — 메인이 판정(F1a는 돌려보냄) |
 | `zanobi-parts.png` | 자노비 파츠 시트 P1b 원본(머리 셋, 모자와 깃털, 몸통, 팔, 주먹, 다리, 칼). 자른 조각은 `tools/recolor-zanobi.ps1`로 몸통 · 팔 칸의 소매 D 칠을 명세 hex에 옮긴 사본에서 나왔다(이 파일은 옮기기 전 원본). 계획 100b | 1536×1024 | `prompts/100b-P1b-zanobi-parts.txt` | `basis/zanobi-front.png`, `in/100b-in-parts` | — | 2026-12-14 판 S2 받음 — 메인이 판정(P1a는 돌려보냄) |
 | `zanobi-arms.png` | 자노비의 따로 그린 칼 팔 셋(든 팔, 런지, 겨누기). A1a 원본, 소매 D 칠은 `tools/recolor-zanobi.ps1`로 옮긴 사본에서 잘랐다. 계획 100b | 1536×1024 | `prompts/100b-A1a-zanobi-arms.txt` | `basis/zanobi-parts.png`(P1b), `in/100b-in-arms-f85` | — | 2026-12-14 판 S3 칠 옮김으로 받음 |
+| `diamante-front.png` | 결투 상대 열여섯째 디아만테 전신(F1b 원본 — 합 세기). 계획 104b | 1024×1536 | `prompts/104b-F1b-diamante-front.txt` | `in/104b-in-front`(스케치), `basis/bartolo-front.png`(화풍) | — | 2026-12-14 판 S1 받음 — F1a는 돌려보냄 |
+| `diamante-parts.png` | 디아만테 파츠 시트 P1a 원본(머리 셋, 모자와 깃털, 몸통, 팔, 주먹, 다리, 칼). 값 파일의 조각 배율만으로 잘랐다(칠 옮김 0). 계획 104b | 1536×1024 | `prompts/104b-P1a-diamante-parts.txt` | `basis/diamante-front.png`, `in/104b-in-parts` | — | 2026-12-14 판 S2 받음 |
+| `diamante-arms.png` | 디아만테의 따로 그린 칼 팔 셋(든 팔, 런지, 겨누기). A1a 둘째 시도(`-Try 2`, 생성 원본 `generated/104b-A1a-diamante-arms-t2.png`)를 그대로 잘랐다. 계획 104b | 1536×1024 | `prompts/104b-A1a-diamante-arms.txt` | `basis/diamante-parts.png`(P1a), `in/104b-in-arms-f85` | — | 2026-12-14 판 S3 받음 |
 계획 057(결정 970c): 이네스 · 가스파로 · 베아트리체 · 코르넬리아 · 레안드로의 게임 그림(`assets/art/clients/`)은 닫힌 틈의 바탕 회색을 지워 다시 줄였다. 이 폴더의 원본은 그대로다.
 
 ## 손질 값 (견본 `samples/024-widen.html`에서 쓴 것)

@@ -1130,6 +1130,17 @@
 | P1b | `prompts/100b-P1b-zanobi-parts.txt`(P1a + Change:), 입력 같음 | 1536×1024 | 받음(메인 — 그린 그대로, 값 파일만: 몸통 가로 0.9 · 다리 0.5427 · 모자 0.405, 칠 옮김 D `#AB6278` → `#A6657C` · 그림자 `#904E61` → `#8C5266`, ⑭′ⓒ는 S4로 미룸) — 4 / 5 |
 | A1a | `prompts/100b-A1a-zanobi-arms.txt`, `accepted/zanobi-parts.png`(P1b), `in/100b-in-arms-f85` | 1536×1024 | 칠 옮김으로 받음(소매 D `#AB667D` → `#A6657C` · 그림자 `#935468` → `#8C5266`, 팔 가로 배율 0.5841 → 0.7947) — 5 / 5, 남은 0 |
 
+### 계획 104b (2026-12-14, 상대 열여섯째 디아만테의 그림. 몫: 5장 — 쓴 5 · 남은 0, 막힌 호출 1. 모두 `gpt-6.2-sol` · `high` · read-only, 호출 전후 `git status` 0줄. thread · 초는 기록이 남지 않아 비움)
+
+| 호출 | 프롬프트 · 입력 | 크기 | 판의 결과 |
+|---|---|---|---|
+| F1a | `prompts/104b-F1a-diamante-front.txt`, `in/104b-in-front`(스케치), `basis/bartolo-front.png` | 1024×1536 | 판 S1 돌려보냄(찌푸린 V자 눈썹 · 사내로 읽힘 · 땋은 관이 빵 꼴 · 몸통 짧음) — 쓴 몫 1 / 5 |
+| F1b | `prompts/104b-F1b-diamante-front.txt`(F1a + Change:), 입력 같음 | 1024×1536 | 받음(전신의 본) — 2 / 5 |
+| P1a | `prompts/104b-P1a-diamante-parts.txt`, F1b, `in/104b-in-parts` | 1536×1024 | 받음(몸과 머리 — 값 파일의 조각 배율만, 칠 옮김 0) — 3 / 5 |
+| A1a 첫 호출 | `prompts/104b-A1a-diamante-arms.txt`, P1a, `in/104b-in-arms-f85` | — | 생성 도구의 폭력 거름에 막힘 — 그림 없음, 장으로 안 셈(바이블 13.8) |
+| A1a `-Try 2` | 같은 프롬프트 · 입력 | 1536×1024 | 받음(`generated/104b-A1a-diamante-arms-t2.png` → `basis/diamante-arms.png`) — 4 / 5 |
+| P1b | `prompts/104b-P1b-diamante-parts.txt`(P1a + Change:), P1a + F1b | 1536×1024 | 안 받음(머리의 나이를 고치려 했으나 주름 선이 많아 쉰 살 사내로 읽혔다 — 머리는 P1a 그대로) — 5 / 5, 남은 0 |
+
 ### 계획 085b (2026-12-08, 의뢰인 둘 — 루치아 · 조반나. 몫: 4장(사람마다 1장 + 다시 그리기 2), 쓴 장 3 · 남은 1. 호출 표는 `%TEMP%\bravi-085b\gen-log.md`에서 옮겼다)
 
 호출은 셋이다(`gpt-6.2-sol` · `high` · read-only, 호출마다 git · Codex 설정 해시를 앞뒤로 견줌 — 셋 모두 같았다).
