@@ -162,7 +162,7 @@
   - 소품: 편지 · 작은 장부
   - 견줄 상대: 자노비 · 조반나
   - 피할 것: 한 색의 피할 이웃은 조반나. 참고 이미지 · 다른 작품의 인물 금지
-- **쓰는 파일**(106 끝, 결정 2864 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/story/circuit_prudenza.tres` · `data/commissions/chains/letter_1.tres` · `letter_2.tres` · `letter_3.tres` · `letter_4.tres`(의뢰인 이름 칸은 앞 셋 "자노비의 누이 프루덴차", 끝 판만 "프루덴차" — 같은 그림). 106b가 채워 `PORTRAITS`로 옮긴다
+- **쓰는 파일**(106 끝, 결정 2864 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/story/circuit_prudenza.tres` · `data/commissions/chains/letter_1.tres` · `letter_2.tres` · `letter_3.tres` · `letter_4.tres`(의뢰인 이름 칸은 앞 셋 "자노비의 누이 프루덴차", 끝 판만 "프루덴차" — 같은 그림). 106b가 채워 `PORTRAITS`로 옮긴다 — **106b 끝**(결정 8058, 그림 `prudenza.png`)
 
 ## pasqua
 - **이름**: 파스콰 · `pasqua`
@@ -185,7 +185,7 @@
   - 소품: 열쇠 꾸러미 · 촛대
   - 견줄 상대: 넬라 · 오르솔라
   - 피할 것: 한 색의 피할 이웃은 굴리엘모. 참고 이미지 · 다른 작품의 인물 금지
-- **쓰는 파일**(106 끝, 결정 2864 — `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/inn_1.tres` · `inn_2.tres` · `inn_3.tres`. 106b가 채워 `PORTRAITS`로 옮긴다
+- **쓰는 파일**(106 끝, 결정 2864 — `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/inn_1.tres` · `inn_2.tres` · `inn_3.tres`. 106b가 채워 `PORTRAITS`로 옮긴다 — **106b 끝**(결정 8058, 그림 `pasqua.png`)
 
 ## modesto
 - **이름**: 모데스토 · `modesto`
