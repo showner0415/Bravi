@@ -54,6 +54,8 @@ func _initialize() -> void:
 				var row := digest_row(path, tier, bot)
 				lines.append(str(row["line"]))
 				print("digest,%s" % row["line"])
+				if int(row["buffer_used"]) > 0:
+					print("INFO buffer %s %s %s used=%d" % [path, tier, bot, int(row["buffer_used"])])
 	if write:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(GOLDEN_PATH.get_base_dir()))
 		var file := FileAccess.open(GOLDEN_PATH, FileAccess.WRITE)
@@ -141,8 +143,11 @@ static func check_stripped(golden: PackedStringArray) -> Dictionary:
 
 ## 한 줄: tier는 "1" 또는 "last", bot은 "first_blood" 또는 "parry". strip이면 부위별 반격을 벗겨 셈한다(결정 907).
 ## 돌려줌: line(골든의 한 줄), data_sha, digest, events. 상대 · 규칙 · 칼은 캐시를 쓰지 않고 읽는다(T134가 한 프로세스에서 메모리를 고친 자원을 보지 않게).
-static func digest_row(path: String, tier: String, bot: String, strip := false) -> Dictionary:
+static func digest_row(path: String, tier: String, bot: String, strip := false, buffer_off := false) -> Dictionary:
 	var rules: DuelRules = ResourceLoader.load(RULES_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as DuelRules
+	if buffer_off:
+		rules = rules.duplicate() as DuelRules
+		rules.input_buffer_time = 0.0
 	var weapon: WeaponData = ResourceLoader.load(WEAPON_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as WeaponData
 	var base: OpponentData = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as OpponentData
 	var data_ctx := HashingContext.new()
@@ -161,20 +166,23 @@ static func digest_row(path: String, tier: String, bot: String, strip := false) 
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	var count := 0
+	var buffer_used := 0
 	for seed_value in range(1, SEEDS + 1):
 		ctx.update(("seed %d\n" % seed_value).to_utf8_buffer())
-		var record := _play(rules, weapon, opponent, seed_value, bot)
+		var counts: Dictionary = {}
+		var record := _play(rules, weapon, opponent, seed_value, bot, counts)
+		buffer_used += int(counts["used"])
 		for ev in record.events:
 			ctx.update((event_text(ev) + "\n").to_utf8_buffer())
 			count += 1
 	var digest := ctx.finish().hex_encode()
 	return {
 		"line": "%s,%s,%s,%s,%s,%d" % [path, tier, bot, data_sha, digest, count],
-		"data_sha": data_sha, "digest": digest, "events": count,
+		"data_sha": data_sha, "digest": digest, "events": count, "buffer_used": buffer_used,
 	}
 
 
-static func _play(rules: DuelRules, weapon: WeaponData, opponent: OpponentData, seed_value: int, bot: String) -> DuelRecord:
+static func _play(rules: DuelRules, weapon: WeaponData, opponent: OpponentData, seed_value: int, bot: String, counts_out: Dictionary = {}) -> DuelRecord:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	# 박자 봇의 흔들림은 판의 난수와 따로 뽑는다(통계 도구와 같다).
@@ -194,6 +202,7 @@ static func _play(rules: DuelRules, weapon: WeaponData, opponent: OpponentData, 
 	while not core.ended and core.time < LIMIT:
 		core.tick(DELTA)
 		driver.update()
+	counts_out["used"] = int(core.input_buffer_counts["used"])
 	return core.record
 
 

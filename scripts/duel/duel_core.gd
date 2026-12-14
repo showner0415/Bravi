@@ -112,6 +112,20 @@ var _queue: Array[Dictionary] = []
 var _in_tick := false
 var _flushing := false
 
+# --- 선입력 칸(회수 · 걸음 중의 누름 하나 — 결정 5320). 기록에는 안 실리고 봇 · 시험만 읽는다.
+const BUF_NONE := 0
+const BUF_ATTACK := 1
+const BUF_STEP := 2
+var _buffer_kind: int = BUF_NONE
+var _buffer_dir := 0
+var _buffer_at := 0.0
+## READY가 되어 쏠 차례인가(그 시각의 전이를 다 다룬 뒤에 쏜다 — 결정 5323).
+var _buffer_armed := false
+var input_buffer_counts: Dictionary = {
+	"kept": 0, "used": 0, "replaced": 0, "expired": 0,
+	"tell": 0, "guard": 0, "ended": 0, "refused": 0,
+}
+
 
 func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 		rng: RandomNumberGenerator, p_conditions: Array[CommissionCondition] = [],
@@ -126,6 +140,10 @@ func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 	brain.opening_chance = rules.opening_chance_for(opponent_data.opening_chance, rules.stage_day)
 	brain.parry_opening_bonus = rules.parry_opening_bonus
 	player_posture = rules.player_posture_max
+	for k in input_buffer_counts:
+		input_buffer_counts[k] = 0
+	_buffer_kind = BUF_NONE
+	_buffer_armed = false
 	withdrew_at = -INF
 	covered_at = -INF
 	covered_dirs = []
@@ -325,6 +343,7 @@ func press_attack() -> void:
 	if ended:
 		return
 	if player_state != PlS.READY and player_state != PlS.GUARD:
+		_buffer_offer(BUF_ATTACK, 0)
 		return
 	if player_state == PlS.GUARD:
 		_leave_guard(time)
@@ -357,6 +376,7 @@ func set_guard(held: bool) -> void:
 		return
 	guard_held = held
 	if held:
+		_buffer_clear("guard")
 		# 쿨다운 안의 누름은 받지 않는다. 쿨다운이 끝났을 때 아직 누르고 있으면
 		# tick이 GUARD로 넣되 "새로 누름"으로 치지 않는다.
 		if player_state == PlS.READY and time >= guard_cooldown_end:
@@ -370,7 +390,13 @@ func set_guard(held: bool) -> void:
 
 ## 간격 이동. direction은 +1(전진) 또는 -1(후퇴).
 func step(direction: int) -> void:
-	if ended or player_state != PlS.READY:
+	if ended:
+		return
+	if player_state != PlS.READY:
+		if player_state == PlS.GUARD:
+			input_buffer_counts["refused"] += 1
+		else:
+			_buffer_offer(BUF_STEP, signi(direction))
 		return
 	var target := distance + signi(direction)
 	if target < Dist.FAR or target > Dist.CLOSE:
@@ -413,6 +439,7 @@ func tick(delta: float) -> void:
 		_refresh_bind()
 		# 조건은 전이마다 묻는다. 종료 시각이 tick 경계가 아니라 그 전이의 시각이 되게 한다.
 		_check_conditions()
+		_buffer_try_fire(target)
 	if not ended:
 		time = target
 	record.elapsed = time
@@ -469,6 +496,8 @@ func _on_opponent_state_end() -> void:
 				if brain.pattern_slowed:
 					tell["slowed"] = true
 					tell["slow_left"] = brain.slow_tells_left
+				# 예비 동작이 보이기 전에 한 누름은 그 답이 아니다(결정 5322).
+				_buffer_clear("tell")
 				_emit(DuelRecord.TELL_START, tell)
 		OpS.TELL:
 			_resolve_strike()
@@ -739,6 +768,55 @@ func _to_ready() -> void:
 	player_state_end = INF
 	if guard_held and time >= guard_cooldown_end:
 		_enter_guard(time, false)
+		return
+	# 쏘기는 이 시각의 남은 전이를 다 다룬 뒤 tick 반복의 끝에서 한다(결정 5323).
+	_buffer_armed = _buffer_kind != BUF_NONE
+
+
+## 맡은 입력을 READY 시각의 새 누름과 똑같이 쏜다. 상한을 넘었으면 버린다(결정 5321 ⓓ).
+func _buffer_try_fire(target: float) -> void:
+	if not _buffer_armed or ended:
+		return
+	var next := _next_event(target)
+	if next[0] != _Ev.NONE and next[1] <= time:
+		return
+	var kind: int = _buffer_kind
+	var dir: int = _buffer_dir
+	var at: float = _buffer_at
+	_buffer_armed = false
+	_buffer_kind = BUF_NONE
+	if time - at > rules.input_buffer_time:
+		input_buffer_counts["expired"] += 1
+		return
+	input_buffer_counts["used"] += 1
+	if kind == BUF_ATTACK:
+		press_attack()
+	else:
+		step(dir)
+
+
+func has_buffered_input() -> bool:
+	return _buffer_kind != BUF_NONE
+
+
+func _buffer_offer(kind: int, dir: int) -> void:
+	if rules.input_buffer_time <= 0.0 or guard_held:
+		input_buffer_counts["refused"] += 1
+		return
+	if _buffer_kind != BUF_NONE:
+		input_buffer_counts["replaced"] += 1
+	_buffer_kind = kind
+	_buffer_dir = dir
+	_buffer_at = time
+	input_buffer_counts["kept"] += 1
+
+
+func _buffer_clear(reason: String) -> void:
+	if _buffer_kind == BUF_NONE:
+		return
+	input_buffer_counts[reason] += 1
+	_buffer_kind = BUF_NONE
+	_buffer_armed = false
 
 
 func _enter_guard(now: float, fresh: bool) -> void:
@@ -845,6 +923,7 @@ func _check_conditions() -> void:
 func _end(reason: int, detail: String) -> void:
 	if ended:
 		return
+	_buffer_clear("ended")
 	ended = true
 	end_reason = reason
 	record.ended = true

@@ -11,3 +11,4 @@ opening_day_scale = Array[float]([1.0, 0.9, 0.8])
 opening_chance_floor = 0.4
 parry_opening_bonus = 0.25
 closed_counter_grace = 0.6
+input_buffer_time = 0.3

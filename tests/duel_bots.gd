@@ -61,6 +61,8 @@ extends RefCounted
 ##   throw_fn(ev: Dictionary) -> Variant — TELL_START와 PATTERN_STEP마다 부른다. 코어 시각이 오면 그 타격은 막지도 물러서지도 않고 그 시각에 가운데 중단을 눌러 공격 중에 맞는다.
 ##       null이면 그 타격은 guard_fn대로 한다. 칸이 없으면 부르지도 않는다(계획 R06a 결정 1345).
 ##   shove_step: bool — 밀치기(attack.shove)의 예비 동작이 밀착에서 시작하면 막기를 풀고 곧바로 S로 한 칸 빠진 뒤 다시 막아 그 타격을 받는다. 없으면 부르지도 않는다(계획 R05a 결정 1493).
+##   early_press: float — 기다리는 걸음 · 공격을 회수 · 걸음이 끝나기 이 초 전부터 하나씩 미리 누른다(선입력 칸 — 결정 5325). 코어가 맡았을 때만 꺼내고
+##       안 쓰이고 비면 머리에 되살린다. 마무리 문은 무너짐 + finish_react 하나뿐이고, shove_step의 막기는 그 걸음의 STEP_START 뒤에 쥔다. 없으면 부르지도 않는다.
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 
@@ -112,6 +114,14 @@ var _ready_since := 0.0
 var _was_can_attack := false
 var _stagger_at := 0.0
 var _finishing := false
+## early_press(결정 5325): 코어가 맡은 미리 누름의 꼴 · 쓰였는가 · 이 상태에서 이미 시도했는가. cfg에 early_press가 없으면 쓰이지 않는다.
+var _early_held := false
+var _early_is_step := false
+var _early_step := 0
+var _early_aim: Array = []
+var _early_finishing := false
+var _early_started := false
+var _early_tried_start := -INF
 
 
 ## 첫 피를 내는 봇의 설정: 막고, 빈틈이 생기는 공격 뒤에 중단 찌르기, 무너지면 중단 찌르기.
@@ -136,6 +146,8 @@ func _init(p_core: DuelCore, p_cfg: Dictionary = {}) -> void:
 func update() -> void:
 	if core.ended:
 		return
+	if _early_held:
+		_early_resolve()
 	if _parry_press_at <= core.time:
 		_parry_press_at = INF
 		core.set_guard(true)
@@ -176,6 +188,8 @@ func update() -> void:
 	# 이동은 READY에서만, 공격은 READY와 GUARD에서 받아들여진다.
 	var ready := core.player_state == DT.PlayerState.READY
 	var guarding := core.player_state == DT.PlayerState.GUARD
+	if cfg.has("early_press") and _early_press():
+		return
 	if not _pending_steps.is_empty():
 		if _finish_gate_closed():
 			return
@@ -261,6 +275,13 @@ func _on_event(ev: Dictionary) -> void:
 				if limit < 0 or follow_ups_done < limit:
 					follow_ups_done += 1
 					_pending_attack = cfg["follow_up"]["aim"]
+		DuelRecord.STEP_START, DuelRecord.ATTACK_START:
+			if _early_held:
+				_early_started = true
+				if _guard_after_step and ev["type"] == DuelRecord.STEP_START:
+					# 맡은 걸음이 나간 뒤에 막기를 쥔다(먼저 쥐면 맡은 것이 버려진다 — 결정 5321 ⓐ).
+					_guard_after_step = false
+					core.set_guard(true)
 		DuelRecord.STAGGER_START:
 			if cfg.has("finisher") and (not cfg.has("finish_gate") or bool((cfg["finish_gate"] as Callable).call())):
 				if cfg.has("close_finish") and core.distance != DT.Distance.CLOSE:
@@ -274,7 +295,66 @@ func _on_event(ev: Dictionary) -> void:
 func _finish_gate_closed() -> bool:
 	if not _finishing or not cfg.has("finish_react"):
 		return false
-	return core.time < maxf(_ready_since, _stagger_at) + float(cfg["finish_react"])
+	# early_press 길은 사람이 회수 중에 미리 누르므로 READY 뒤의 반응을 더 기다리지 않는다(문 하나).
+	var base_at: float = _stagger_at if cfg.has("early_press") else maxf(_ready_since, _stagger_at)
+	return core.time < base_at + float(cfg["finish_react"])
+
+
+## 미리 누를 때다: 회수 · 걸음의 끝 early_press초 안, 칸이 비었고 이 상태에서 아직 안 눌렀을 때 하나만 누른다. 눌렀으면(맡았든 아니든) 참.
+func _early_press() -> bool:
+	var st: int = core.player_state
+	if st != DT.PlayerState.RECOVER and st != DT.PlayerState.STEPPING:
+		return false
+	if _early_held or core.has_buffered_input() or core.player_state_start == _early_tried_start:
+		return false
+	if core.player_state_end - core.time > float(cfg["early_press"]):
+		return false
+	if _finish_gate_closed():
+		return false
+	if not _pending_steps.is_empty():
+		_early_tried_start = core.player_state_start
+		var dir: int = _pending_steps[0]
+		core.set_guard(false)
+		core.step(dir)
+		if core.has_buffered_input():
+			_pending_steps.pop_front()
+			_early_begin(true, dir, [], false)
+		return true
+	if _pending_attack == null or _lunge_armed or _return_at < INF or _return_attack:
+		return false
+	_early_tried_start = core.player_state_start
+	var aim: Array = _pending_attack
+	core.set_guard(false)
+	core.set_aim(aim[0], aim[1])
+	core.press_attack()
+	if core.has_buffered_input():
+		_early_begin(false, 0, aim, _finishing)
+		_pending_attack = null
+		_finishing = false
+	return true
+
+
+func _early_begin(is_step: bool, dir: int, aim: Array, finishing: bool) -> void:
+	_early_held = true
+	_early_started = false
+	_early_is_step = is_step
+	_early_step = dir
+	_early_aim = aim
+	_early_finishing = finishing
+
+
+## 칸이 비었는데 걸음 · 공격이 안 나갔으면(예비 동작의 시작 · 막기 · 상한 · 대상 검사에 걸림) 꺼낸 것을 머리에 되살려 옛 READY 길이 누르게 한다.
+func _early_resolve() -> void:
+	if core.has_buffered_input():
+		return
+	_early_held = false
+	if _early_started:
+		return
+	if _early_is_step:
+		_pending_steps.insert(0, _early_step)
+	elif _pending_attack == null:
+		_pending_attack = _early_aim
+		_finishing = _early_finishing
 
 
 func _on_tell(ev: Dictionary) -> void:
