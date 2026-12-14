@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_head"]
+script = ExtResource("3_target_part")
+target_part = 0
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "광장 노점상 콘체타"
+dialogue = "콘체타예요. 소금 장수랑 생선 장수가 도랑 하나로 석 달을 다퉜어요. 제가 장날 광장에서 한 판으로 끝내자고 꼬드겼어요. 생선 장수 쪽 판값은 제가 대요. 소금 장수는 건너편 의뢰소 세라피나를 샀대요. 그 여자는 물러서는 손을 한 번 보면 다음엔 파고든대요.
+구경꾼 눈에 잘 보이게 머리에 한 대로 끝내 주세요. 다른 데는 베지 마세요. 남의 다툼 판값까지 대는 제가 우습지요. 판이 서야 장이 서니 어쩌겠어요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_head")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "도랑 시비는 끝났어요. 구경꾼이 머리 한 대에 소리를 지르고는 밤을 사 갔어요. 그게 칼값인지 밤값인지 모르겠어요."
+decline_line = "알겠어요. 그 둘은 도랑 앞에서 또 다투겠지요."
+fail_line = "도랑 시비는 소금 장수 쪽으로 끝났어요. 구경꾼은 그래도 몰렸고요. 값은 못 드려요."
+partial_line = "머리에 한 대는 났는데 다른 데도 베였대요. 덜게요."
+haggle_agree_line = "남의 판값인데 뭐, 조금 더 얹지요."
+haggle_refuse_line = "남의 다툼에 그 값까지는 못 대요."
+sets_flags = PackedStringArray("chain.marketday.3")
+requires_flags = PackedStringArray("chain.marketday.2")
+excluded_flags = PackedStringArray("chain.marketday.3")

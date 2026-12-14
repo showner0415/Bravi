@@ -58,6 +58,13 @@ const CROSSOVER := {
 	"letter_1": {"who": ["opponent_01.tres"], "decision": 2857},
 	"letter_2": {"who": ["opponent_03.tres"], "decision": 2857},
 	"letter_3": {"who": ["opponent_12.tres"], "decision": 2857},
+	# 결정 2913 · 2914: 111의 연계 ㉢ · ㉣ 가운데 되풀이 상대(13 · 12 · 05 · 01 · 11 · 04)가 선 판(08 · 16은 되풀이 의뢰에 없다)
+	"leaflet_1": {"who": ["opponent_13.tres"], "decision": 2913},
+	"leaflet_2": {"who": ["opponent_12.tres"], "decision": 2913},
+	"leaflet_3": {"who": ["opponent_05.tres"], "decision": 2913},
+	"marketday_1": {"who": ["opponent_01.tres"], "decision": 2914},
+	"marketday_2": {"who": ["opponent_11.tres"], "decision": 2914},
+	"marketday_3": {"who": ["opponent_04.tres"], "decision": 2914},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -90,7 +97,7 @@ const CHARACTER_KINDS := {
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
 	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "planned", "prudenza": "main", "pasqua": "main",
-	"modesto": "planned", "concetta": "planned", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
+	"modesto": "main", "concetta": "main", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []

@@ -19,13 +19,14 @@ const PLANNED_SWAPS := {
 	"hive_pipe": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_HAND, true]]},
 	"dandy_refusal": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.TORSO, true]]},
 	"hatter_stairs": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_ARM, true]]},
+	"leaflet_2": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.TORSO, true]]},
 	"bet_head": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"bet_head_pre_hand": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 3},
 	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 3},
 }
-## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열.
-const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs"]
+## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나.
+const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],

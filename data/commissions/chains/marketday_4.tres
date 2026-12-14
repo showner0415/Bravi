@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="4_timed"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_before_bell"]
+script = ExtResource("4_timed")
+kind = 0
+bell_sec = 70
+miss_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "광장 노점상 콘체타"
+dialogue = "콘체타예요. 관리 코르넬리아가 판 자리 둘레 좌판은 조례대로 걷으래요. 옛 장터 법도로는 좌판 시비는 장 서기 전에 한 판이면 끝나요. 그 사람은 제복을 세 번 스치면 검사필 빗금부터 긋는대요.
+이번엔 구경꾼 없는 새벽 판으로 해 주세요. 장 여는 종이 울리기 전에 첫 피로 끝내 주세요. 칼 구경 없이도 장이 서는지 제 좌판으로 세어 볼래요."
+opponent = ExtResource("5_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("6_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_before_bell")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "좌판은 그 자리 그대로예요. 종 치고 온 사람들이 칼 구경 없이도 밤을 사 갔어요. 세어 보니 여느 장날 반은 돼요. 반이면 장이지요."
+decline_line = "알겠어요. 그 장날은 빈 채로 지나가겠지요."
+fail_line = "좌판은 걷었어요. 그래도 종 치고 온 사람들이 걷는 좌판에서 밤을 사 갔어요. 세어 보니 여느 장날 반은 돼요. 값은 못 드려요."
+partial_line = "피는 봤는데 종이 먼저 울렸어요. 구경꾼이 몇 모였지요. 덜게요."
+haggle_agree_line = "새벽 판이니 밤 한 봉지 값 더 얹지요."
+haggle_refuse_line = "마른 장에 그 값은 못 대요."
+sets_flags = PackedStringArray("knot.marketday")
+requires_flags = PackedStringArray("chain.marketday.3")
+excluded_flags = PackedStringArray("knot.marketday")
+success_flags = PackedStringArray("marketday_kept")

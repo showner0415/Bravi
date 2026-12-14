@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+partial_scores = PackedInt32Array(0, 20, 40)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "인쇄공 모데스토"
+dialogue = "모데스토요. 고친 낱장 끝에 이번엔 내 이름을 짜 넣었소. 그 이름을 보고 산드로 몰래 도제 몇이 돈을 모아 대리 투사 디아만테를 샀소. 인쇄기를 법정에 세우겠다 하오. 그 여자의 칼을 세 합 내리 막아 내면 한 걸음 물러서며 낮게 벤다 하오.
+법정 말고 내 마당에서 한 판으로 하자 했소. 활자 앞에서 피는 안 되오, 칼만 떨궈 주시오. 이름 걸고 찍었으니 이번엔 내가 지고 가겠소."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "칼이 떨어지자 도제들이 고친 낱장을 받아 갔소. 내 이름 찍힌 걸로. 길목마다 내 손으로 붙이고 오겠소."
+decline_line = "알겠소. 고친 낱장은 법정 일 끝날 때까지 활자째 묶여 있겠지."
+fail_line = "인쇄기는 법정에 서게 됐소. 그래도 고친 낱장은 내 이름째 다 찍었소. 길목마다 내 손으로 붙이고 오겠소. 값은 못 주오."
+partial_line = "칼은 떨궜는데 피를 봤다 하오. 덜겠소. 고친 낱장은 길목마다 내 손으로 붙이겠소."
+haggle_agree_line = "내 이름 건 판이니 더 얹으리다."
+haggle_refuse_line = "인쇄기 값이 걸린 판이라 그건 못 하오."
+sets_flags = PackedStringArray("knot.leaflet")
+requires_flags = PackedStringArray("chain.leaflet.3")
+excluded_flags = PackedStringArray("knot.leaflet")
+success_flags = PackedStringArray("leaflet_kept")
