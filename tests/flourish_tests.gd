@@ -569,9 +569,9 @@ func t550_recipe_math() -> String:
 	_expect(errs, whc["kinds_all"][CL.PART] == 1 and whc["kinds_all"][CL.COVER] == 1 and int(whc["over"]) == 1, "[④] 손 → 빈 줄 → 되풀이 %s" % str(whc))
 	# ⑤ off 글 · labels
 	var lg := _mk({"parry": 1, "lunge": 1})
-	_expect(errs, lg.attack_note(_rec([_h(5.0)])) == "머리 스침엔 박수 없음", "[⑤] off 글 '%s'" % lg.attack_note(_rec([_h(5.0)])))
+	_expect(errs, lg.attack_note(_rec([_h(5.0)])) == "박수 없음", "[⑤] off 글 '%s'" % lg.attack_note(_rec([_h(5.0)])))
 	var off_rec := _win([_h(5.0), _a(9.0)])
-	_expect(errs, "이 관중이 안 치는 재주: 머리 스침 1" in lg.explain(off_rec), "[⑤] off 줄 %s" % str(lg.explain(off_rec)))
+	_expect(errs, "박수 없음: 머리 스침 1" in lg.explain(off_rec), "[⑤] off 줄 %s" % str(lg.explain(off_rec)))
 	_expect(errs, int(lg.live_meter(off_rec)["value"]) == 0 and lg.stagger_hint(_rec([_h(5.0)])) == "치지 마라 — 박수 0/3", "[⑤] off는 게이지를 안 움직임")
 	var lb := _mk({"habit": 1, "parry": 1}, -1, {"habit": "가면 찌름 받아냄"})
 	var lb_rec := _win([_tell(1.0, true), _strike(2.0, SR.PARRIED), _a(5.0)])
@@ -822,7 +822,7 @@ func t552_recipe_screen() -> String:
 		core2.record.add(_off_event(file, core2.time))
 		duel2.call("advance", 1.0 / 60.0)
 		var meter2: Control = duel2.get_node("HUD").get("_meter")
-		var want_note: String = "런지엔 박수 없음" if (file == "relic_3.tres" or file == "dojo_2.tres") else "머리 스침엔 박수 없음"
+		var want_note: String = "박수 없음"
 		var got_note: String = _flourish_of(c2).attack_note(core2.record)
 		_expect(errs, got_note == want_note, "[④ %s] 공격 글 '%s' (기대 '%s')" % [file, got_note, want_note])
 		_expect(errs, meter2 != null and str(meter2.get("text")).contains("박수 0/3"), "[④ %s] 게이지 글: %s" % [file, str(meter2.get("text")) if meter2 != null else "없음"])

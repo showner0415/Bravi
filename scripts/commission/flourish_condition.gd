@@ -77,7 +77,7 @@ func clap_name(kind: int) -> String:
 	return _base_name(kind)
 
 
-## labels를 안 보는 기본 이름("안 치는 재주" 줄).
+## labels를 안 보는 기본 이름(결과 줄 "박수 없음: …").
 func _base_name(kind: int) -> String:
 	if kind == Clap.PART:
 		return _part_name()
@@ -143,7 +143,7 @@ func explain(record: DuelRecord) -> Array[String]:
 		for k in off_kinds.size():
 			if int(off_kinds[k]) > 0:
 				off_names.append("%s %d" % [_base_name(k), int(off_kinds[k])])
-		lines.append("이 관중이 안 치는 재주: %s" % " · ".join(off_names))
+		lines.append("박수 없음: %s" % " · ".join(off_names))
 	return lines
 
 
@@ -170,7 +170,7 @@ func attack_note(record: DuelRecord) -> String:
 	if kind < 0:
 		return ""
 	if w["last_off"]:
-		return "%s엔 박수 없음" % clap_name(kind)
+		return "박수 없음"
 	if not w["last_counted"]:
 		return "같은 재주 — 박수 없음"
 	if int(w["claps"]) > claps_needed:
