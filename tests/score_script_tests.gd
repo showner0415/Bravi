@@ -442,7 +442,7 @@ func _rows() -> Array[Dictionary]:
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
 	rows.append(_row(CHAINS + "inn_2.tres", "일찍",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
-	# letter_2(첫 피 + 종 전): r08c_before_feast 줄 — 종(55초) 뒤에 끝내면 -30.
+	# letter_2(첫 피 + 종 전): r08c_before_feast 줄 — 종(65초 — 113 2957: 7단 봇 L 60.2초를 5초 단위로 올림) 뒤에 끝내면 -30.
 	rows.append(_row(CHAINS + "letter_2.tres", "창 안",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 20.0))
 	rows.append(_row(CHAINS + "letter_2.tres", "늦음",
