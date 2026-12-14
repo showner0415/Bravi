@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 0
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "모자 장인 클라라"
+dialogue = "칙령 뒤로 로산나의 계단 판을 두고 놀이냐 결투냐 말이 많아요. 여관 판 뒤로 놀이를 새로 짰는지, 요즘은 칼을 낮게 들고 시작하는 길도 있대요. 그 여자는 가면을 스치면 고쳐 쓰고 위아래로 찔러요.
+이번엔 판관께 보여도 될 놀이로 끝내 주세요. 가면은 그 여자가 무너진 뒤에야 벗겨지니 서두르지 마세요. 다른 데를 베면 구경꾼이 야유해요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_sly"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "가면이 계단에 굴렀대요. 놀이로 끝났다고들 해요."
+decline_line = "그래요. 계단 판은 오늘도 그냥 둘게요."
+fail_line = "가면이 그대로예요. 놀이냐 결투냐 말만 늘었네요. 보수는 못 드려요."
+partial_line = "가면 말고 딴 데도 베었대요. 결투 같았다니 깎을게요."
+
+requires_flags = PackedStringArray("knot.carnival", "knot.inn")

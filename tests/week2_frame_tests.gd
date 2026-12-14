@@ -746,6 +746,21 @@ func _flag_sets(day: int = -1) -> Array:
 			for flag in door:
 				if not all_marks.has(flag):
 					all_marks.append(flag)
+			# 늦은 문(결정 2943): 그 문 자리의 step_base가 이 묶음이면 늦은 문이 설 수 있는 날부터 갈래를 더한다.
+			for slot: Dictionary in Tables.DOOR_SLOTS:
+				if String(slot["step_base"]) != String(step["base"]) or not slot.has("late_gate"):
+					continue
+				var late_gate := String(slot["late_gate"])
+				if day >= 0 and day < _door_day(late_gate):
+					continue
+				all.append(base[5] + door + [late_gate])
+				all.append(base[6] + door + [late_gate])
+				all.append(base[5] + door + [late_gate] + done)
+				all.append(base[6] + door + [late_gate] + done)
+				all.append(base[5] + door + [late_gate] + kept)
+				all.append(base[6] + door + [late_gate] + kept)
+				if not all_marks.has(late_gate):
+					all_marks.append(late_gate)
 		for flag in kept:
 			if not all_marks.has(flag):
 				all_marks.append(flag)
@@ -836,6 +851,8 @@ func _flags_stand(flags: Array, day: int) -> bool:
 	# 일정 밖 판의 문(결정 2560)은 RECURRING_STEPS에 없어 위 줄이 못 본다.
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		if flags.has(String(slot["gate"])) and day < _door_day(String(slot["gate"])):
+			return false
+		if slot.has("late_gate") and flags.has(String(slot["late_gate"])) and day < _door_day(String(slot["late_gate"])):
 			return false
 	return true
 
@@ -1671,7 +1688,7 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 					var door_slot := _door_slot_of(c)
 					if step.is_empty() and not door_slot.is_empty():
 						# 일정 밖 판(DOOR_SLOTS의 step_base, 결정 2560)은 그 문을 남기는 이야기의 from_day + 1부터 선다.
-						if n < _door_day(String(door_slot["gate"])):
+						if n < _door_day(_door_gate_of(c, door_slot)):
 							continue
 					elif step.is_empty() or int(step["done_from_day"]) < 0 or n < int(step["done_from_day"]):
 						continue
@@ -1694,7 +1711,21 @@ func _door_slot_of(c: Commission) -> Dictionary:
 		# 계획 106 — 갈림 사본도 문 자리의 판이다(같은 줄의 step_base와 같은 날에 선다)
 		if slot.has("s2_end_split") and String(slot["s2_end_split"]["path"]) == c.resource_path:
 			return slot
+		# 결정 2942 · 2943 — 막 사본 · 늦은 사본도 문 자리의 판이다(제 문이 서는 날부터).
+		if slot.has("act_copy") and String(slot["act_copy"]) == c.resource_path:
+			return slot
+		if slot.has("late_copy") and String(slot["late_copy"]) == c.resource_path:
+			return slot
 	return {}
+
+
+## 문 자리의 판 c가 서려면 필요한 문: 막 사본은 act_gate, 늦은 사본은 late_gate, 나머지는 gate.
+func _door_gate_of(c: Commission, slot: Dictionary) -> String:
+	if slot.has("act_copy") and String(slot["act_copy"]) == c.resource_path:
+		return String(slot["act_gate"])
+	if slot.has("late_copy") and String(slot["late_copy"]) == c.resource_path:
+		return String(slot["late_gate"])
+	return String(slot["gate"])
 
 
 ## c가 든 되풀이 묶음(S0 · kept · failed). 없으면 빈 사전.
@@ -1736,6 +1767,10 @@ func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 				copies[String(slot["step_base"])] = true
 				if slot.has("s2_end_split"):
 					copies[String(slot["s2_end_split"]["path"])] = true
+				if slot.has("act_copy"):
+					copies[String(slot["act_copy"])] = true
+				if slot.has("late_copy"):
+					copies[String(slot["late_copy"])] = true
 	var out: Array[Commission] = []
 	for c in list:
 		if not copies.has(c.resource_path):

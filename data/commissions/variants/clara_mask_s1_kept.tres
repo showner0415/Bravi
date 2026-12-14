@@ -34,3 +34,4 @@ decline_line = "그래요. 오늘은 앞문만 열어 두고 볼게요."
 fail_line = "가면이 그대로예요. 그래도 앞문은 열어 둘게요. 보수는 못 드려요."
 partial_line = "가면 말고 딴 데도 베었다고들 해요. 구경꾼이 야유했으니 깎을게요."
 requires_flags = PackedStringArray("clara_mask_kept", "knot.carnival")
+excluded_flags = PackedStringArray("knot.inn")

@@ -42,7 +42,7 @@ const ASSIGNED := {
 	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres", "dance_dawn.tres": "court.tres", "draper_proxy.tres": "piazza.tres", "bet_witness.tres": "alley.tres",
 	"first_blood_pre_gown.tres": "piazza.tres", "first_blood_usurer_pre_exam.tres": "piazza.tres", "bet_head_pre_hand.tres": "piazza.tres", "throw_match_s1_late.tres": "court.tres",
 	"throw_match_s1_kept.tres": "court.tres", "throw_match_s1_failed.tres": "court.tres", "sister_hat_s1_kept.tres": "alley.tres", "sister_hat_s1_failed.tres": "alley.tres",
-	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres",
+	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres", "clara_mask_s2.tres": "piazza.tres", "milliner_hold_s2_pre_mask.tres": "alley.tres", "first_blood_usurer_s2_pre_exam.tres": "piazza.tres",
 	"throw_match_pre_act2.tres": "court.tres", "throw_match_s2.tres": "court.tres", "throw_bet_pre_act2.tres": "alley.tres", "throw_bet_s2.tres": "alley.tres", "milliner_hold_pre_act2.tres": "alley.tres", "milliner_hold_s2.tres": "alley.tres",
 	"draper_apron_pre_act2.tres": "piazza.tres", "draper_apron_s2.tres": "piazza.tres", "legs_only_pre_act2.tres": "court.tres", "legs_only_s2.tres": "court.tres", "legs_only_s2_kept.tres": "court.tres", "first_blood_usurer_pre_act2.tres": "piazza.tres", "first_blood_usurer_s2.tres": "piazza.tres",
 	"masterpiece_1.tres": "court.tres", "masterpiece_2.tres": "alley.tres", "masterpiece_3.tres": "court.tres",

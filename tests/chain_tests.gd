@@ -504,6 +504,11 @@ func _same_duel_base(file: String) -> String:
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		# s2_same_duel의 S2도 same_as와 같은 판이다. same_as가 late_base이면 S0까지 가야 해서 한 번 더 거친다(결정 2821).
 		# s2_end_split의 둘째 S2도 같은 판이다(결정 2827).
+		# 막 사본은 act_same_as와, 늦은 사본은 step_base와 같은 판이다(결정 2942 · 2943).
+		if slot.has("act_copy") and String(slot["act_copy"]).get_file() == file:
+			return _same_duel_base(String(slot["act_same_as"]).get_file())
+		if slot.has("late_copy") and String(slot["late_copy"]).get_file() == file:
+			return _same_duel_base(String(slot["step_base"]).get_file())
 		var split_file := String(slot["s2_end_split"]["path"]).get_file() if slot.has("s2_end_split") else ""
 		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file) or (split_file != "" and split_file == file):
 			return _same_duel_base(String(slot["same_as"]).get_file())

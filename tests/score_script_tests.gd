@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 206
+const ROW_COUNT := 208
 const KIND_COUNT := 10
 
 
@@ -186,9 +186,12 @@ func _rows() -> Array[Dictionary]:
 	# 096d2의 한 갈래 사본(결정 2600): 조건 칸이 blocks_needed 6 · early_touch_penalty 55라 같은 사건을 경로만 바꿔 쓰고 실수 띠는 100 - 55 = 45.
 	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "milliner_hold_s1_done.tres", "실수", rash, win, 45, 45, true))
-	# 102의 같은 판 S2(결정 2817): milliner_hold_s2는 milliner_hold_s1_done의 사건 · 띠(100 / 45)를 경로만 바꿔 쓴다. before 셋은 글까지 same_as와 같아 줄이 없다.
+	# 102의 같은 판 S2(결정 2817): milliner_hold_s2는 milliner_hold_s1_done의 사건 · 띠(100 / 45)를 경로만 바꿔 쓴다. before 셋과 112b의 막 사본 둘(milliner_hold_s2_pre_mask · first_blood_usurer_s2_pre_exam)은 글까지 same_as와 같아 줄이 없다.
 	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "실수", rash, win, 45, 45, true))
+	# 112b 2943의 clara_mask_s2(머리 지정 · hit_penalty 30 · graze_penalty 0): 해냄은 머리 유효타 한 번, 실수는 몸통 유효타 뒤 머리.
+	rows.append(_row(VARIANTS + "clara_mask_s2.tres", "해냄", [_attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "clara_mask_s2.tres", "실수", [_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
 	# 몸통 지정, 유효타만 본다(다른 부위 유효타 -30)
 	rows.append(_row(CHAINS + "relic_3.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))

@@ -34,5 +34,5 @@ decline_line = "그래요. 오늘도 덧문을 내리고 뒷문으로 받을게�
 fail_line = "가면이 아직 그 여자 얼굴에 있어요. 덧문을 하루 더 내려야겠네요. 보수는 못 드려요."
 partial_line = "가면 말고 딴 데도 베었다고들 해요. 구경꾼이 야유했으니 깎을게요."
 requires_flags = PackedStringArray("clara_mask_done", "knot.carnival")
-excluded_flags = PackedStringArray("clara_mask_kept")
+excluded_flags = PackedStringArray("clara_mask_kept", "knot.inn")
 success_flags = PackedStringArray("clara_mask_kept")

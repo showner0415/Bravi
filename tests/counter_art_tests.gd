@@ -34,7 +34,7 @@ const PORTRAITS := {
 	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png", "bet_witness.tres": "gasparo.png",
 	"first_blood_pre_gown.tres": "emilio.png", "first_blood_usurer_pre_exam.tres": "vittorio.png", "bet_head_pre_hand.tres": "gasparo.png", "throw_match_s1_late.tres": "ines.png",
 	"throw_match_s1_kept.tres": "ines.png", "throw_match_s1_failed.tres": "ines.png", "sister_hat_s1_kept.tres": "ines.png", "sister_hat_s1_failed.tres": "ines.png",
-	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png",
+	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png", "clara_mask_s2.tres": "clara.png", "milliner_hold_s2_pre_mask.tres": "clara.png", "first_blood_usurer_s2_pre_exam.tres": "vittorio.png",
 	"throw_match_pre_act2.tres": "ines.png", "throw_match_s2.tres": "ines.png", "throw_bet_pre_act2.tres": "gasparo.png", "throw_bet_s2.tres": "gasparo.png", "milliner_hold_pre_act2.tres": "clara.png", "milliner_hold_s2.tres": "clara.png",
 	"draper_apron_pre_act2.tres": "emilio.png", "draper_apron_s2.tres": "emilio.png", "legs_only_pre_act2.tres": "orsola.png", "legs_only_s2.tres": "orsola.png", "legs_only_s2_kept.tres": "orsola.png", "first_blood_usurer_pre_act2.tres": "vittorio.png", "first_blood_usurer_s2.tres": "vittorio.png",
 	"lace_2.tres": "clara.png", "lace_3.tres": "cornelia.png", "lace_4.tres": "beatrice.png",
