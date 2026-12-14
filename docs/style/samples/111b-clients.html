@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의뢰인 둘 견본 (모데스토 · 콘체타)</title>
+<style>
+/* 계획 111b 결정 8119 · 8120 · 8121 · 8122 · 8123: 087b · 106b 견본의 손 — 선 5.2, 층을 뒤에서 앞으로, 의뢰인은 220×390 틀 — 으로 새 의뢰인 둘(인쇄공 모데스토 · 광장 노점상 콘체타)을 한 장씩 그렸다(후보 a · b 없음).
+   칼 · 피 · 글자 · 배지 · 문장 · 십자 · 모자 · 수염은 없고, 소품(낱장 · 잉크 공 · 장바구니와 레몬 · 든 손)은 얼굴 상자 밖이다. 붉은 자국 · 붉은 과일 없음(잉크 자국은 짙은 잿빛).
+   색(시안 그대로): 모데스토 앞치마 #AC767E(그림자 #93646B) · 셔츠 #B4C2CF(#9AA8B5) · 잉크 #3C3B40 · 머리털 #6A5B4D · 낱장 #E9D8B4 · 잉크 공 가죽 #4A3826 · 손잡이 #B08B5E.
+                    콘체타 앞치마 #CFD088(#B5B677) · 드레스 + 머릿수건 #6D5472(#5B4560) · 레몬 #D2C460(#B3A64E) · 잎 #46503A · 바구니 #7A6449(#5E4C39) · 머리털 #3A2A22.
+   표정: 살핌(모데스토) · 너스레(콘체타) — 눈 · 입 줄은 faceLines 옆의 주석.
+   인자: ?key=1 (재기의 부류 확인: 부류마다 한 색, 선은 그대로. 각 section의 data-map에 부류=색을 적는다) */
+:root { --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2; --in-bg: #D8D8D8; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+.line > .heavy { stroke-width: calc(var(--lw) * 1.9); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, c) => `<path d="${d}" style="--base: var(--${c})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const cap = (ax, ay, bx, by, wa, wb) => { const dx = bx - ax, dy = by - ay, n = Math.hypot(dx, dy), px = -dy / n, py = dx / n, ra = wa / 2, rb = wb / 2; const q = (x, y, r, s) => `${(x + px * r * s).toFixed(1)},${(y + py * r * s).toFixed(1)}`;
+  return `M${q(ax, ay, ra, 1)} L${q(bx, by, rb, 1)} A${rb},${rb} 0 0 0 ${q(bx, by, rb, -1)} L${q(ax, ay, ra, -1)} A${ra},${ra} 0 0 0 ${q(ax, ay, ra, 1)} Z`; };
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+const seg = (ax, ay, bx, by, wa, wb) => { const dx = bx - ax, dy = by - ay, n = Math.hypot(dx, dy), px = -dy / n, py = dx / n;
+  const p = (x, y, w, s) => `${(x + px * w / 2 * s).toFixed(1)},${(y + py * w / 2 * s).toFixed(1)}`;
+  return `M${p(ax, ay, wa, 1)} L${p(bx, by, wb, 1)} L${p(bx, by, wb, -1)} L${p(ax, ay, wa, -1)} Z`; };
+
+// 부류마다 [칠, 그림자]. key 굽기는 부류마다 순수한 한 색(그림자도 같은 색). 목(neck)은 살과 같은 칠이되 얼굴 덩이와 갈라 재려고 따로 둔다.
+const PAL = {
+  modesto: { skin: ["#EBC49F", "#C98E66"], neck: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#6A5B4D", "#5B4D40"], shirt: ["#B4C2CF", "#9AA8B5"], apron: ["#AC767E", "#93646B"],
+             ink: ["#3C3B40", "#3C3B40"], sheet: ["#E9D8B4", "#D6C49E"], leather: ["#4A3826", "#4A3826"], wood: ["#B08B5E", "#957349"] },
+  concetta: { skin: ["#EBC49F", "#C98E66"], neck: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#3A2A22", "#2F221B"], dress: ["#6D5472", "#5B4560"], apron: ["#CFD088", "#B5B677"],
+              lemon: ["#D2C460", "#B3A64E"], leaf: ["#46503A", "#46503A"], basket: ["#7A6449", "#5E4C39"] },
+};
+const KEYC = ["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FF8000", "#8000FF", "#00FF80", "#FF0080", "#80FF00", "#0080FF",
+              "#800000", "#008000", "#000080", "#808000", "#800080", "#008080", "#FF8080", "#80FF80", "#8080FF", "#FFFF80", "#FF80FF", "#80FFFF"];
+function palVars(who) {
+  const o = PAL[who]; let s = "", i = 0, map = [];
+  for (const k in o) { if (KEY) { const c = KEYC[i++]; s += `--${k}:${c};--${k}-sh:${c};`; map.push(`${k}=${c.slice(1)}`); } else s += `--${k}:${o[k][0]};--${k}-sh:${o[k][1] || o[k][0]};`; }
+  return [s, map.join(",")];
+}
+const NOSE = "M108,150 Q102,166 106,171 Q110,174 116,170";
+
+// ---------------------------------------------------------------- 모데스토(인쇄공, 먼저 찍는 손): 서른다섯 안팎의 마른 남자, 둥글게 굽은 어깨, 갸름한 얼굴, 수염 없음.
+// 짧은 잿빛 밤색 머리(귀 위로 짧게 친, 조금 흐트러짐 — 머리에 쓴 것 없음). 연한 청회색 리넨 셔츠를 팔꿈치 위까지 걷어 두 팔뚝이 맨살, 그 위에 가슴받이가 달린 두꺼운 범포 앞치마(바랜 꼭두서니 장밋빛, 허리에서 묶음),
+// 가슴받이와 아랫단에 작은 짙은 잿빛 잉크 자국 셋(붉은 자국 없음).
+// 소품: 보는 쪽 왼손이 낱장 한 장(밝은 종이, 한 모서리 조금 말림)을 가슴 높이에 들어 앞면을 제 쪽으로 돌렸다 — 보는 쪽에는 무늬 없는 뒷면만. 보는 쪽 오른손이 허리 높이에서 잉크 공을 가죽 면이 아래로 가게 쥔다
+// (둥글고 바닥이 평평한 짙은 가죽 덩이, 위에 짧은 나무 손잡이 — 큰 도장 꼴). 낱장은 턱 아래 · 얼굴 상자 밖, 잉크 공은 허리 · 카운터 윗선 위.
+// 표정 살핌: 눈에서 높이 든 수평의 곧은 막대 둘(양 끝 높이 같음) / 눈 자리 아래쪽에 붙은 둥근 점 둘(낱장을 내려다봄) / 보는 쪽 오른쪽으로 몰린 다문 짧은 곧은 선.
+function modesto() {
+  const L = 72, R = 148;
+  const face = `M${L},152 Q${L},100 110,100 Q${R},100 ${R},152 Q${R},208 110,208 Q${L},208 ${L},152 Z`;
+  const shade = `M140,114 Q${R},130 ${R},152 Q${R},206 118,208 Q138,190 140,114 Z`;
+  const earL = `M${L + 4},142 Q${L - 8},142 ${L - 8},153 Q${L - 8},164 ${L + 4},164 Z`, earR = `M${R - 4},142 Q${R + 8},142 ${R + 8},153 Q${R + 8},164 ${R - 4},164 Z`;
+  const hair = `M${L - 2},146 Q${L - 8},96 96,92 Q100,84 106,92 Q116,88 120,94 Q124,84 132,92 Q${R + 8},96 ${R + 2},146 Q${R},126 ${R - 6},114 Q130,104 110,104 Q90,104 ${L + 6},114 Q${L},126 ${L - 2},146 Z`;
+  
+  const neck = "M98,200 L122,200 L124,234 L96,234 Z", neckSh = "M112,200 L122,200 L124,234 L114,234 Z";
+  // 어깨: 둥글게 굽어 목 쪽으로 가파르게 흘러내린다.
+  const shirt = "M92,224 Q74,224 66,252 L60,392 L160,392 L154,252 Q148,224 128,224 Q110,218 92,224 Z", shirtSh = "M154,252 Q148,224 128,224 Q154,240 154,296 L156,392 L160,392 Z";
+  const apron = "M92,250 L128,250 Q132,288 150,320 Q166,350 168,392 L52,392 Q54,350 70,320 Q88,288 92,250 Z", apronSh = "M138,296 Q152,320 160,340 Q168,360 168,392 L154,392 Q154,356 144,330 Q140,318 138,296 Z";
+  const strapL = seg(96, 254, 102, 228, 9, 9), strapR = seg(124, 254, 118, 228, 9, 9);
+  // 팔: 어깨 → (걷어 올린 소매 단) → 맨 팔뚝. 보는 쪽 왼팔은 팔꿈치에서 올려 낱장을 쥐고, 오른팔은 아래로 내려 잉크 공을 쥔다.
+  const slL = cap(70, 256, 57, 292, 30, 27), cufL = seg(55, 292, 54, 302, 28, 28), bareUL = cap(54, 300, 50, 326, 19, 17), bareFL = cap(50, 326, 70, 302, 17, 15);
+  const slR = cap(150, 256, 164, 292, 30, 27), cufR = seg(165, 292, 166, 302, 28, 28), bareUR = cap(166, 300, 172, 314, 19, 17), bareFR = cap(172, 314, 160, 326, 17, 15);
+  // 낱장(뒷면만, 한 모서리 — 오른쪽 위 — 가 조금 말려 위로 들림)
+  const sheet = "M62,246 L98,243 L107,238 L108,296 L64,300 Z", sheetSh = "M98,243 L107,238 L106,248 Z";
+  const handL = "M70,292 Q68,312 84,314 Q100,312 98,294 Q84,288 70,292 Z";
+  // 잉크 공: 손잡이(나무) + 가죽 덩이(바닥이 평평한 둥근 덩이, 가죽 면이 아래)
+  const knob = "M155,320 L173,320 L173,342 L155,342 Z", knobSh = "M168,320 L173,320 L173,342 L168,342 Z";
+  const pad = "M124,366 Q118,342 164,338 Q210,342 204,366 Z", padSh = "M190,346 Q206,354 204,366 L190,366 Q194,356 190,346 Z";
+  const handR = "M142,302 Q140,324 160,326 Q182,324 180,304 Q160,298 142,302 Z";
+  const smudge = (x, y, rx, ry) => `M${x - rx},${y} Q${x},${y - ry} ${x + rx},${y} Q${x},${y + ry} ${x - rx},${y} Z`;
+  const ink = smudge(104, 278, 5, 3.5) + smudge(118, 296, 4, 3) + smudge(90, 372, 6, 3.5);
+  const tips = "M76,311 Q78,317 81,311 Z M84,313 Q87,319 90,313 Z M149,321 Q152,327 155,321 Z M159,323 Q162,329 165,323 Z";
+  const brows = `${l("M80,130 L102,130", "thin")}${l("M118,130 L140,130", "thin")}`;
+  const eyes = `${dot(88, 171, 4.6)}${dot(128, 171, 4.6)}`;
+  const mouth = l("M122,191 L144,190");
+  const faceLines = `${brows}${eyes}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(neck, "neck") + f(neckSh, "neck-sh"), l("M98,200 L96,230 M122,200 L124,230", "thin"))}
+  ${layer(f(shirt, "shirt") + f(shirtSh, "shirt-sh"), l(shirt))}
+  ${layer(f(apron, "apron") + f(apronSh, "apron-sh") + f(strapL, "apron") + f(strapR, "apron"), l(apron) + l(strapL, "thin") + l(strapR, "thin") + l("M66,334 L154,334", "thin"))}
+  ${layer(f(ink, "ink"), "")}
+  ${layer(f(slR, "shirt") + f(cufR, "shirt-sh"), l(slR) + l(cufR, "thin"))}
+  ${layer(f(bareUR, "skin") + f(bareFR, "skin"), l(bareUR, "thin") + l(bareFR, "thin"))}
+  ${layer(f(slL, "shirt") + f(cufL, "shirt-sh"), l(slL) + l(cufL, "thin"))}
+  ${layer(f(bareUL, "skin") + f(bareFL, "skin"), l(bareUL, "thin") + l(bareFL, "thin"))}
+  ${layer(f(sheet, "sheet") + f(sheetSh, "sheet-sh"), l(sheet) + l("M98,243 L106,248", "thin"))}
+  ${layer(f(handL, "hand"), l(handL) + l("M76,300 L76,310 M84,300 L84,312 M92,300 L92,310", "thin"))}
+  ${layer(f(knob, "wood") + f(knobSh, "wood-sh"), l(knob, "thin"))}
+  ${layer(f(pad, "leather") + f(padSh, "leather-sh"), l(pad) + l("M128,358 Q164,362 200,358", "thin"))}
+  ${layer(f(handR, "hand"), l(handR) + l("M150,312 L150,322 M160,311 L160,324 M170,312 L170,322", "thin"))}
+  ${layer(f(tips, "ink"), "")}
+  <g transform="translate(-2,5) rotate(-6 110 205)">
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(shade, "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(hair, "hair"), l(hair))}
+  <g class="line">${faceLines}</g>
+  </g>
+</g>`;
+}
+
+// ---------------------------------------------------------------- 콘체타(광장 노점상, 손님 끄는 솜씨): 마흔다섯 안팎의 통통하고 작은 여자, 둥근 어깨, 둥글고 볼이 도톰한 얼굴, 수염 없음.
+// 짙은 자두빛 머릿수건이 정수리와 뒷머리를 덮고 이마 위 높은 곳에서 묶여 짧은 끝 둘이 위로 솟는다(앞으로 늘어진 끝 없음). 수건 가장자리 아래 관자놀이에 짙은 밤색 머리털이 조금 보이고, 수건은 눈썹 위에서 끝나 귀와 얼굴 전체가 보인다.
+// 소매 긴 무늬 없는 짙은 자두빛 드레스(수건과 한 칠, 손목에서 소매를 조금 밀어 올림), 그 위에 가슴부터 허리 아래까지 덮는 넓은 연한 레몬빛 앞치마(주머니 · 얼룩 · 무늬 없음).
+// 소품: 보는 쪽 오른팔 굽이에 둥글고 얕은 엮은 장바구니를 걸어 허리 높이에 끼고 그 안에 작은 레몬 셋과 짙은 잎 둘. 보는 쪽 왼손은 어깨 옆으로 들어 손바닥을 위로 펴고 손님을 부른다(얼굴 상자 밖 · 틀 안).
+// 표정 너스레: 조금 든 굵고 짧은 둥근 호 둘(양 끝 높이 같음) / 둥근 점 둘과 각 점 바깥 끝의 짧은 웃음 주름 선 하나씩(양쪽 대칭) / 말을 거는 중에 연 넓은 반달(위가 곧고 아래가 둥글다, 두 눈 사이 폭, 안은 선 색).
+function concetta() {
+  const L = 52, R = 168;
+  const face = `M${L},158 Q${L},102 110,102 Q${R},102 ${R},158 Q${R},216 110,216 Q${L},216 ${L},158 Z`;
+  const shade = `M158,118 Q${R},134 ${R},158 Q${R},214 118,216 Q156,196 158,118 Z`;
+  const earL = `M${L + 4},146 Q${L - 8},146 ${L - 8},158 Q${L - 8},170 ${L + 4},170 Z`, earR = `M${R - 4},146 Q${R + 8},146 ${R + 8},158 Q${R + 8},170 ${R - 4},170 Z`;
+  const neck = "M90,204 L130,204 L134,236 L86,236 Z", neckSh = "M114,204 L130,204 L134,236 L116,236 Z";
+  const dress = "M84,228 Q38,234 24,278 L12,392 L208,392 L196,278 Q184,234 136,228 Q110,224 84,228 Z", dressSh = "M196,278 Q184,234 136,228 Q184,248 190,300 L192,392 L208,392 Z";
+  const apron = "M78,252 L142,252 Q148,292 176,322 Q194,352 196,392 L24,392 Q26,352 44,322 Q72,292 78,252 Z", apronSh = "M150,300 Q172,322 180,340 Q190,360 192,392 L176,392 Q176,354 164,326 Q156,314 150,300 Z";
+  const strapL = seg(82, 254, 92, 228, 10, 10), strapR = seg(138, 254, 128, 228, 10, 10);
+  // 머릿수건: 아랫 가장자리는 눈썹(y 126) 위에서 끝나고, 옆은 귀 위에서 끝난다. 이마 위 앞쪽 높은 곳의 매듭과 위로 솟은 짧은 끝 둘.
+  const kerchief = `M${L - 4},146 Q${L - 12},92 94,80 Q110,74 126,80 Q${R + 12},92 ${R + 4},146 Q${R},128 ${R - 12},120 Q134,110 110,110 Q86,110 ${L + 12},120 Q${L + 4},128 ${L - 4},146 Z`;
+  const kerSh = `M${R + 4},146 Q${R + 12},92 126,80 Q152,86 150,104 Q${R + 4},116 ${R + 4},146 Z`;
+  const knot = "M98,84 Q96,68 110,66 Q124,68 122,84 Q120,94 110,94 Q100,94 98,84 Z";
+  const endA = "M102,72 Q92,56 84,48 Q100,50 108,66 Z", endB = "M118,72 Q128,56 136,48 Q120,50 112,66 Z";
+  // 수건 아래로 보이는 관자놀이의 머리털(좁은 두 조각 — 모자로 읽히지 않게)
+  const hairL = `M${L + 3},148 Q${L + 1},130 ${L + 8},120 Q${L + 14},120 ${L + 14},126 Q${L + 9},134 ${L + 10},148 Z`, hairR = `M${R - 3},148 Q${R - 1},130 ${R - 8},120 Q${R - 14},120 ${R - 14},126 Q${R - 9},134 ${R - 10},148 Z`;
+  const brows = `${l("M78,145 Q88,138 98,145", "thick")}${l("M122,145 Q132,138 142,145", "thick")}`;
+  const eyes = `${dot(90,158,4.4)}${dot(130,158,4.4)}${l("M76,152 Q72,160 77,168", "thin")}${l("M144,152 Q148,160 143,168", "thin")}`;
+  const mouth = l("M97,189 L123,189 Q123,200 110,200 Q97,200 97,189 Z", "ink");
+  const faceLines = `${brows}${eyes}${mouth}`;
+  // 든 손(보는 쪽 왼쪽): 어깨 옆으로 팔꿈치를 낮게 벌려 손바닥을 위로 펴고, 소매는 손목에서 밀어 올렸다.
+  const upL = cap(46, 268, 24, 298, 38, 32), foL = cap(24, 298, 27, 268, 30, 25), wrL = cap(27, 268, 28, 250, 17, 15);
+  const palm = "M12,264 Q5,252 4,242 Q3,234 9,234 Q14,234 15,240 Q14,222 20,220 Q26,218 27,226 Q28,216 34,217 Q40,218 39,228 Q42,224 45,228 Q47,234 42,246 Q39,258 37,264 Z";
+  // 장바구니(보는 쪽 오른팔 굽이): 팔뚝이 손잡이 고리를 지나고 레몬 셋이 테 위로 얼굴을 내민다.
+  const upR = cap(182, 266, 194, 316, 40, 36), foR = cap(194, 316, 162, 330, 34, 30), wrR = cap(164, 329, 152, 334, 21, 18);
+  const leafA = "M156,334 Q150,316 160,310 Q170,316 170,334 Z", leafB = "M176,330 Q176,312 188,308 Q196,316 190,334 Z";
+  const lemonA = "M146,338 Q146,324 158,324 Q170,324 170,338 Q170,344 158,344 Q146,344 146,338 Z", lemonB = "M166,334 Q166,320 177,320 Q188,320 188,334 Q188,342 177,342 Q166,342 166,334 Z", lemonC = "M180,340 Q180,326 191,326 Q202,326 202,340 Q202,346 191,346 Q180,346 180,340 Z";
+  const lemonSh = "M152,338 Q160,342 170,338 L170,344 Q158,348 146,344 Z M172,334 Q180,340 188,334 L188,342 Q177,346 166,342 Z M185,342 Q192,346 202,340 L202,346 Q191,350 180,346 Z";
+  const basket = "M142,346 Q142,342 172,342 Q202,342 202,346 Q204,378 172,382 Q140,378 142,346 Z", basketSh = "M186,344 Q202,344 202,350 Q203,376 180,382 Q192,364 186,344 Z";
+  const handR = "M140,328 Q138,348 154,350 Q168,348 166,332 Z";
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(neck, "neck") + f(neckSh, "neck-sh"), l("M90,204 L86,230 M130,204 L134,230", "thin"))}
+  ${layer(f(dress, "dress") + f(dressSh, "dress-sh"), l(dress))}
+  ${layer(f(apron, "apron") + f(apronSh, "apron-sh") + f(strapL, "apron") + f(strapR, "apron"), l(apron) + l(strapL, "thin") + l(strapR, "thin"))}
+  ${layer("", l("M158,336 Q158,310 178,308 Q200,310 202,338", "heavy"))}
+  ${layer(f(upR, "dress") + f(foR, "dress-sh"), l(upR) + l(foR))}
+  ${layer(f(wrR, "hand"), l(wrR, "thin"))}
+  ${layer(f(leafA, "leaf") + f(leafB, "leaf"), l(leafA, "thin") + l(leafB, "thin"))}
+  ${layer(f(lemonA, "lemon") + f(lemonB, "lemon") + f(lemonC, "lemon") + f(lemonSh, "lemon-sh"), l(lemonA, "thin") + l(lemonB, "thin") + l(lemonC, "thin"))}
+  ${layer(f(basket, "basket") + f(basketSh, "basket-sh"), l(basket) + l("M148,356 Q172,362 198,356 M146,368 Q172,374 198,368 M156,344 L160,378 M172,344 L172,382 M188,344 L184,378", "thin"))}
+  ${layer(f(handR, "hand"), l(handR) + l("M148,338 L148,348 M156,337 L156,350", "thin"))}
+  ${layer(f(upL, "dress") + f(foL, "dress-sh"), l(upL) + l(foL) + l("M12,284 L36,288", "thin"))}
+  ${layer(f(wrL, "hand"), l(wrL, "thin"))}
+  <g transform="translate(-3,-6)">${layer(f(palm, "hand"), l(palm) + l("M21,232 L21,246 M28,232 L28,248 M34,234 L34,248", "thin"))}</g>
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(shade, "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(hairL, "hair") + f(hairR, "hair"), l(hairL, "thin") + l(hairR, "thin"))}
+  ${layer(f(endA, "dress") + f(endB, "dress") + f(knot, "dress"), l(endA, "thin") + l(endB, "thin") + l(knot, "thin"))}
+  ${layer(f(kerchief, "dress") + f(kerSh, "dress-sh"), l(kerchief) + l("M100,92 Q74,98 62,124 M120,92 Q146,98 158,124", "thin"))}
+  <g class="line">${faceLines}</g>
+</g>`;
+}
+
+// 생성에 넣는 그림(087b · 106b의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4). 아래 중심(110,392)에서 사람마다 한 치수(가로, 세로)로 키운다.
+const FN = { modesto, concetta };
+const SC = { modesto: [1.15, 1.15], concetta: [1.1, 1.1] }, SH = { modesto: 0, concetta: 0 };
+for (const who of Object.keys(FN)) {
+  const id = `in-client-${who}`, [vars, map] = palVars(who);
+  const body = `<rect width="1024" height="1536" fill="var(--in-bg)"/><g style="${vars}" transform="translate(116,90) scale(3.6) translate(-120,-164)"><g transform="translate(${230 + SH[who]},556) scale(${SC[who][0]},${SC[who][1]}) translate(-230,-556)">${FN[who]()}</g></g>`;
+  document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="${id}" data-map="${map}"><h2>${id}</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${body}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
