@@ -26,6 +26,25 @@ const FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 const REAL_EXTRA := {"bet_falls.tres": "SPAR+BEFORE"}
 ## bet_falls 덤의 종(초) — 작업 0-3의 봇 평균을 5초 단위로 올림(5283).
 const FALLS_BELL := 50
+const WASHER_PATH := "res://data/commissions/variants/washer_ledger.tres"
+const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
+const POOR_PATH := "res://data/commissions/variants/first_blood_poor.tres"
+# T562: 말풍선 한도(BUBBLE_RECT 높이 440 · 글 바닥 494), 안쪽 글 폭 = 말풍선 폭 − 좌우 여백 44.
+const BUBBLE_TALL_MAX := 440.0
+const BUBBLE_BOTTOM_MAX := 494.0
+const BUBBLE_TEXT_WIDTH := 786.0
+# 찍기의 카드 꼴 날(ui_shots.gd) — 판 파일 이름으로 찾는다(duplicate(true) 사본은 resource_path가 빈다). 없으면 1일차 · 빈 플래그.
+const CARD_DAYS := {
+	"washer_ledger.tres": [6, ["tomaso_helped", "sparred_master"]],
+	"bet_falls.tres": [13, []],
+}
+# T562 ⑤a 반증: R10d 때의 두 줄 글과 그때 counterfit이 잰 수(5285 — counter-washer-ledger 830x459 · 글 바닥 513).
+const R10D_OFFER := "덤 주문 — %s\n맡으면 %s, 팁 최대 +%d"
+const R10D_ASK := "할 수 있다면 다 받은 뒤에도 찌르지는 말아 주세요."
+const R10D_DONE := "세라피나가 장부를 뒤져도 찌른 데가 없대요."
+const R10D_MISSED := "세라피나가 찌른 자리에 밑줄을 그었대요."
+const R10D_TALL := 459.0
+const R10D_BOTTOM := 513.0
 const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH}
 ## 시험 둘의 돈 표(T556 ⑩, 판 R13 ④의 표): 줄 = [안 맡음 100점 · 맡음 100점 · 맡고 한 번 어김 75점 · 맡고 두 번 어김 50점]의 정산 합(보수 + 팁).
 ## 평판 덧붙임 0 · 업그레이드 없음 기준. 값은 규칙에서 손셈한 것 — 값을 고치면 판 R13 표도 고친다.
@@ -58,7 +77,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T556", "name": "덤 주문의 틀: 사본 · 맡음의 기억 · 정산 열쇠 · 흥정과 함께 · 짝 자리 · 저장 · 결투 화면", "fn": t556_frame},
 		{"id": "T557", "name": "덤 주문의 데이터 규칙: 두 트리 · 음의 경우", "fn": t557_data_rules},
 		{"id": "T558", "name": "덤 주문의 화면: 카운터 글과 단추 · 정산 줄과 팁 이름", "fn": t558_screens},
-		{"id": "T561", "name": "진짜 판의 덤 주문: 판 · 짝 · 값 · 종 · 한 번 놓쳐도 해냄 구간 · 돈 표의 짝 · 정산 줄 길이", "fn": t561_real_extra},
+		{"id": "T562", "name": "덤 판의 카운터 말풍선: 높이 · 글 바닥 · 덤 한 줄 (R10d의 두 줄 꼴 반증)", "fn": t562_bubble},
+		{"id": "T561","name": "진짜 판의 덤 주문: 판 · 짝 · 값 · 종 · 한 번 놓쳐도 해냄 구간 · 돈 표의 짝 · 정산 줄 길이", "fn": t561_real_extra},
 	]
 
 
@@ -484,7 +504,6 @@ func t558_screens() -> String:
 	_check_counter(errs)
 	_check_paged(errs)
 	_check_settlement(errs)
-	_check_bubble(errs)
 	_check_card(errs)
 	_check_real_card(errs, FALLS_PATH)
 	return _result(errs)
@@ -504,16 +523,29 @@ func _check_counter(errs: Array[String]) -> void:
 	var day := _day_of(list_of)
 	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
 	var line: String = _d._label_text(screen, "ExtraLine")
-	_expect(errs, line.begins_with("덤 주문 — ") and line.contains(ASK) and line.contains("팁 최대 +10"), "[①] ExtraLine '%s'" % line)
+	_expect(errs, line == "덤 주문 — " + ASK and not line.contains("\n"), "[①] ExtraLine '%s' (기대 '덤 주문 — %s' 한 줄)" % [line, ASK])
 	var button := screen.find_child("ExtraOrder", true, false) as Button
 	_expect(errs, button != null and not button.disabled, "[①] ExtraOrder 단추가 없거나 꺼져 있음")
+	var want_help: String = CounterScript.EXTRA_HELP % [list_of[0].extra_order.modifier.describe(), day.extra_tip_gain()]
+	_expect(errs, button != null and button.tooltip_text == want_help and button.tooltip_text.contains("팁 최대 +10"), "[①] 단추 도움말 '%s' (기대 '%s')" % [button.tooltip_text if button != null else "(없음)", want_help])
 	_d._press(screen, "ExtraOrder")
 	_expect(errs, day.extra_taken(), "[①] 단추를 눌러도 덤을 못 맡음")
 	_expect(errs, button != null and button.disabled and button.text == CounterScript.EXTRA_BUTTON_TAKEN, "[①] 맡은 뒤 단추 글 '%s'" % (button.text if button != null else ""))
 	_expect(errs, _d._label_text(screen, "ExtraLine").begins_with("맡은 덤 주문 — "), "[①] 맡은 뒤 ExtraLine '%s'" % _d._label_text(screen, "ExtraLine"))
+	_expect(errs, button != null and button.tooltip_text == "", "[①] 맡은 뒤 단추 도움말 '%s'가 비어 있지 않음" % (button.tooltip_text if button != null else ""))
 	var taken_rules := day.settle_rules()
 	_expect(errs, _d._label_text(screen, "PayLine").contains("팁 최대 %d" % DayState.boosted_tip_max(35, taken_rules)), "[①] 맡은 뒤 PayLine '%s'" % _d._label_text(screen, "PayLine"))
 	screen.free()
+	# 흥정을 거절당한 하루: 도움말의 +n은 그때의 오르는 팁 최대를 따르고 말풍선 줄에는 팁이 없다.
+	var refused_list: Array[Commission] = [_client("을", 100)]
+	var refused_day := _haggle_day(refused_list)
+	refused_day.haggle(99)
+	var refused_screen: Node = _d._spawn_screen(Session.COUNTER_PATH, refused_day)
+	var refused_button := refused_screen.find_child("ExtraOrder", true, false) as Button
+	var refused_gain: int = refused_day.extra_tip_gain()
+	_expect(errs, refused_button != null and refused_button.tooltip_text.ends_with("팁 최대 +%d" % refused_gain), "[①] 흥정 거절 뒤 단추 도움말 '%s'의 +n이 %d가 아님" % [refused_button.tooltip_text if refused_button != null else "(없음)", refused_gain])
+	_expect(errs, not _d._label_text(refused_screen, "ExtraLine").contains("팁"), "[①] 흥정 거절 뒤 ExtraLine '%s'에 팁이 있음" % _d._label_text(refused_screen, "ExtraLine"))
+	refused_screen.free()
 
 
 ## ① 쪽으로 듣는 길: 덤 노드는 마지막 쪽 전에 숨어 있다.
@@ -580,63 +612,6 @@ func _check_settlement(errs: Array[String]) -> void:
 	var want_name := "팁  (흥정 거절 -50%% · 덤 주문 +%d)" % int(both_result.get("extra_tip", 0))
 	_expect(errs, int(both_result.get("extra_tip", 0)) > 0 and Ui.all_text(both_screen).contains(want_name), "[③] 놓침 + 거절의 팁 이름이 '%s'가 아님" % want_name)
 	both_screen.free()
-
-
-## ② 시험 둘을 넣은 하루의 카운터: 말풍선 판이 제 칸(BUBBLE_RECT)보다 커지지 않는다 — 맡기 전 · 맡은 뒤.
-func _check_bubble(errs: Array[String]) -> void:
-	for entry: Array in [[R10B_BLOOD, 0, []], [R10B_HOLD, 0, []], [FALLS_PATH, 13, []]]:
-		var path: String = entry[0]
-		var list_of: Array[Commission] = [load(path) as Commission]
-		var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of))
-		if int(entry[1]) > 0:
-			day.day_number = int(entry[1])
-			day.flags = PackedStringArray(entry[2] as Array)
-		var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
-		# 맡기 전의 두 줄 글은 글꼴로 잰다 — 헤드리스에서는 줄바꿈 라벨의 높이가 폭이 서기 전 값으로 남는다(counter_pages_tests 933행의 길).
-		var untaken := screen.find_child("ExtraLine", true, false) as Label
-		var untaken_text := untaken.text if untaken != null else ""
-		# 맡기 전에도 한 번 배치해 둔다 — 그래야 맡은 뒤의 한 줄 글이 제 높이로 선다.
-		_pages._layout_now(screen)
-		_pages._layout_now(screen)
-		for taken in [true]:
-			_d._press(screen, "ExtraOrder")
-			_pages._layout_now(screen)
-			_pages._layout_now(screen)
-			var dialogue := screen.find_child("Dialogue", true, false) as Control
-			if dialogue == null:
-				errs.append("[② %s] Dialogue 노드가 없음" % path.get_file())
-				break
-			# 찍기 러너의 counterfit과 같은 길: 판의 높이와 글 바닥을 잰다(줄바꿈 라벨의 최소 크기는 폭이 서기 전 값이라 못 쓴다).
-			var walk: Node = dialogue
-			while walk != null and not (walk is PanelContainer):
-				walk = walk.get_parent()
-			var bubble := walk as Control
-			if bubble == null:
-				errs.append("[② %s] 말풍선 판이 없음" % path.get_file())
-				break
-			var tall := bubble.size.y
-			var text_bottom := 0.0
-			for label in bubble.find_children("*", "Label", true, false):
-				if (label as Label).is_visible_in_tree():
-					text_bottom = maxf(text_bottom, (label as Label).get_global_rect().end.y)
-			var panel_bottom := bubble.get_global_rect().end.y
-			print("INFO T558 ② %s 말풍선 %.0f / %.0f · 글 바닥 %.0f / %.0f (%s)" % [path.get_file(), tall, CounterScript.BUBBLE_RECT.size.y, text_bottom, panel_bottom, "맡은 뒤" if taken else "맡기 전"])
-			_expect(errs, tall <= CounterScript.BUBBLE_RECT.size.y, "[②] %s 말풍선 높이 %.0f가 %.0f보다 큼(%s)" % [path.get_file(), tall, CounterScript.BUBBLE_RECT.size.y, str(taken)])
-			_expect(errs, text_bottom <= panel_bottom, "[②] %s 글 바닥 %.0f가 판 바닥 %.0f를 넘음(%s)" % [path.get_file(), text_bottom, panel_bottom, str(taken)])
-			# 맡기 전: 한 줄에서 늘어나는 높이가 덤 줄 밑의 빈자리 안이어야 한다.
-			var extra := bubble.find_child("ExtraLine", true, false) as Label
-			var below := bubble.find_child("HaggleLine", true, false) as Control
-			if below == null or not below.is_visible_in_tree():
-				below = bubble.find_child("PayLine", true, false) as Control
-			if extra == null or below == null or untaken_text == "":
-				errs.append("[② %s] 덤 줄 · 그 밑 줄을 못 찾음" % path.get_file())
-				break
-			var font: Font = extra.get_theme_font("font")
-			var need := font.get_multiline_string_size(untaken_text, HORIZONTAL_ALIGNMENT_LEFT, extra.size.x, extra.get_theme_font_size("font_size")).y
-			var room := below.get_global_rect().position.y - extra.get_global_rect().end.y
-			print("INFO T558 ② %s 맡기 전 덤 글 높이 %.0f(한 줄 %.0f) · 빈자리 %.0f" % [path.get_file(), need, extra.size.y, room])
-			_expect(errs, need - extra.size.y <= room, "[②] %s 맡기 전 덤 글이 %.0f 늘어 빈자리 %.0f를 넘음" % [path.get_file(), need - extra.size.y, room])
-		screen.free()
 
 
 ## 시작 단추의 pressed에 묶인 Commission. 없으면 null.
@@ -875,3 +850,160 @@ func _check_money(errs: Array[String]) -> void:
 			print("INFO T556 ⑩ %s %s 합 %s (표 %s)" % [trial, key, str(got), str(want)])
 			for line in 4:
 				_expect(errs, got[line] == int(want[line]), "[⑩ %s %s 줄%d] 정산 합 %d (표 %d)" % [trial, key, line, got[line], int(want[line])])
+
+
+# ================================================================ T562 말풍선 규칙
+
+## 덤 판마다 카드 꼴의 카운터 말풍선을 글꼴로 세어 한도 안인지 본다(5306). 반증 ⑤a가 R10d의 두 줄 꼴을 실패로 잡는지 가른다.
+func t562_bubble() -> String:
+	var errs: Array[String] = []
+	var seen := 0
+	for dir_path: String in [COMMISSION_DIR, TRIAL_DIR]:
+		for c: Commission in CommissionLibrary.load_tree(dir_path):
+			if c.extra_order == null:
+				continue
+			seen += 1
+			_check_bubble_card(errs, c)
+	_expect(errs, seen >= 3, "[③] 덤 판이 %d개뿐 — 시험 둘 + bet_falls가 서야 함(판을 못 찾음)" % seen)
+	var washer := load(WASHER_PATH) as Commission
+	if washer == null or washer.extra_order == null:
+		print("INFO T562 ② 넬라 덤 없음 — 건너뜀")
+	else:
+		print("INFO T562 ② 넬라 덤 있음 — 진짜 하루 꼴(6 · 7일차)은 C2에서 켠다")
+	_check_refutation(errs)
+	return _result(errs)
+
+
+## 판 하나를 찍기와 같은 하루(경제 · 카탈로그 · 평판 규칙, 뒤에 고리대금 · 가난한 손님)의 첫 손님으로 세운다.
+func _card_day(c: Commission, day_number: int, flags: Array) -> DayState:
+	var list_of: Array[Commission] = [c, load(USURER_PATH) as Commission, load(POOR_PATH) as Commission]
+	var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of), load(Session.CATALOG_PATH) as UpgradeCatalog, null, load(Session.REPUTATION_PATH) as ReputationRules)
+	day.day_number = day_number
+	day.flags = PackedStringArray(flags)
+	return day
+
+
+func _check_bubble_card(errs: Array[String], c: Commission) -> void:
+	var file := c.resource_path.get_file()
+	var card: Array = CARD_DAYS.get(file, [1, []])
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, _card_day(c, int(card[0]), card[1] as Array))
+	if bool(screen.call("is_paging")):
+		errs.append("[① %s] 쪽으로 듣는 중이라 덤 줄이 숨음 — 사연이 쪽으로 갈림" % file)
+		screen.free()
+		return
+	var before := _bubble_need(screen)
+	_d._press(screen, "ExtraOrder")
+	var after := _bubble_need(screen)
+	_expect_bubble(errs, "① %s 맡기 전" % file, before)
+	_expect_bubble(errs, "① %s 맡은 뒤" % file, after)
+	if not before.is_empty() and not after.is_empty():
+		var worst := maxf(float(before["tall"]), float(after["tall"]))
+		print("INFO T562 ① %s 맡기 전 %.0f/%.0f · 맡은 뒤 %.0f/%.0f · 여유 %.0f" % [file, float(before["tall"]), float(before["bottom"]), float(after["tall"]), float(after["bottom"]), BUBBLE_TALL_MAX - worst])
+	screen.free()
+
+
+## 한도(높이 440 · 글 바닥 494)와 덤 한 줄을 본다.
+func _expect_bubble(errs: Array[String], tag: String, need: Dictionary) -> void:
+	if need.is_empty():
+		errs.append("[%s] 말풍선 상자를 못 찾음" % tag)
+		return
+	_expect(errs, float(need["tall"]) <= BUBBLE_TALL_MAX, "[%s] 말풍선 필요 높이 %.0f가 %.0f보다 큼" % [tag, float(need["tall"]), BUBBLE_TALL_MAX])
+	_expect(errs, float(need["bottom"]) <= BUBBLE_BOTTOM_MAX, "[%s] 글 바닥 %.0f가 %.0f보다 큼" % [tag, float(need["bottom"]), BUBBLE_BOTTOM_MAX])
+	_expect(errs, int(need["extra_lines"]) == 1, "[%s] 덤 글이 %d줄(한 줄이어야 함)" % [tag, int(need["extra_lines"])])
+
+
+## 말풍선 상자의 보이는 자식 높이 합으로 필요 높이(tall)와 글 바닥(bottom)을 센다. 헤드리스에서는 줄바꿈 라벨의 높이가 폭이 서기 전 값이라 글꼴로 센다(counter_pages_tests 933행의 길).
+func _bubble_need(screen: Node) -> Dictionary:
+	_pages._layout_now(screen)
+	_pages._layout_now(screen)
+	var dialogue := screen.find_child("Dialogue", true, false) as Control
+	if dialogue == null:
+		return {}
+	var box := dialogue.get_parent() as BoxContainer
+	var panel: Node = box
+	while panel != null and not (panel is PanelContainer):
+		panel = panel.get_parent()
+	if box == null or panel == null:
+		return {}
+	var shown := 0
+	var height := 0.0
+	for child in box.get_children():
+		var control := child as Control
+		if control == null or not control.visible:
+			continue
+		shown += 1
+		var label := control as Label
+		if label != null and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			height += _wrapped_height(label, BUBBLE_TEXT_WIDTH)
+		else:
+			height += control.get_combined_minimum_size().y
+	if shown > 1:
+		height += float(box.get_theme_constant("separation")) * float(shown - 1)
+	var extra_lines := 0
+	var extra := box.find_child("ExtraLine", true, false) as Label
+	if extra != null and extra.visible:
+		extra_lines = _line_count(extra, BUBBLE_TEXT_WIDTH)
+	# 상자 둘레는 크기 차로 재지 않는다 — 헤드리스의 box.size.y는 줄바꿈 전의 묵은 값이라 맡기 전 꼴에서 음수가 났다.
+	var pad := 0.0
+	var margin := box.get_parent() as MarginContainer
+	if margin != null:
+		pad += float(margin.get_theme_constant("margin_top") + margin.get_theme_constant("margin_bottom"))
+	var panel_style := (panel as Control).get_theme_stylebox("panel")
+	if panel_style != null:
+		pad += panel_style.get_minimum_size().y
+	return {
+		"tall": height + pad,
+		"bottom": box.get_global_rect().position.y + height,
+		"extra_lines": extra_lines,
+	}
+
+
+func _line_count(label: Label, width: float) -> int:
+	var paragraph := TextParagraph.new()
+	paragraph.add_string(label.text, label.get_theme_font("font"), label.get_theme_font_size("font_size"))
+	paragraph.width = width
+	return maxi(paragraph.get_line_count(), 1)
+
+
+## 줄 수 × 글꼴 줄 높이 + 줄 사이 + 바탕 여백. 라벨이 스스로 아는 최소 높이보다 작게 세지 않는다.
+func _wrapped_height(label: Label, width: float) -> float:
+	var lines := _line_count(label, width)
+	var font := label.get_theme_font("font")
+	var size := label.get_theme_font_size("font_size")
+	var counted := float(lines) * font.get_height(size) + float(lines - 1) * float(label.get_theme_constant("line_spacing"))
+	var style := label.get_theme_stylebox("normal")
+	if style != null:
+		counted += style.get_minimum_size().y
+	return maxf(label.get_minimum_size().y, counted)
+
+
+## ⑤a 반증: 넬라의 카드 꼴 사본에 R10d의 두 줄 덤 글을 얹으면 규칙이 실패를 내고 그 수가 counterfit의 459 · 513 근처여야 한다.
+func _check_refutation(errs: Array[String]) -> void:
+	var washer := (load(WASHER_PATH) as Commission).duplicate(true) as Commission
+	var extra := ExtraOrder.new()
+	extra.modifier = _forbid(ForbidCondition.Kind.THRUST)
+	extra.tip_bonus = 10
+	extra.ask_line = R10D_ASK
+	extra.done_line = R10D_DONE
+	extra.missed_line = R10D_MISSED
+	washer.extra_order = extra
+	var card: Array = CARD_DAYS["washer_ledger.tres"]
+	var day := _card_day(washer, int(card[0]), card[1] as Array)
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
+	var line := screen.find_child("ExtraLine", true, false) as Label
+	if line == null:
+		errs.append("[⑤a] 사본의 카운터에 ExtraLine이 없음")
+		screen.free()
+		return
+	line.text = R10D_OFFER % [extra.ask_line, extra.modifier.describe(), day.extra_tip_gain()]
+	var need := _bubble_need(screen)
+	screen.free()
+	if need.is_empty():
+		errs.append("[⑤a] 말풍선 상자를 못 찾음")
+		return
+	var tall := float(need["tall"])
+	var bottom := float(need["bottom"])
+	print("INFO T562 ⑤a 셈 %.0f/%.0f · 기준 %.0f/%.0f" % [tall, bottom, R10D_TALL, R10D_BOTTOM])
+	_expect(errs, tall > BUBBLE_TALL_MAX or bottom > BUBBLE_BOTTOM_MAX, "[⑤a] 규칙이 R10d의 두 줄 꼴을 못 잡음(%.0f/%.0f)" % [tall, bottom])
+	_expect(errs, absf(tall - R10D_TALL) <= 6.0, "[⑤a] 셈 높이 %.0f가 기준 %.0f에서 6보다 멀다" % [tall, R10D_TALL])
+	_expect(errs, absf(bottom - R10D_BOTTOM) <= 6.0, "[⑤a] 셈 글 바닥 %.0f가 기준 %.0f에서 6보다 멀다" % [bottom, R10D_BOTTOM])

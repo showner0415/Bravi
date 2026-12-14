@@ -54,8 +54,9 @@ const PAY_LINE := "기본 보수 %d · 팁 최대 %d"
 const PAY_TAIL_OFFER := " (받아 주면 기본 보수 %d, 대신 100점이어야 팁까지 다 받는다)"
 const PAY_TAIL_AGREED := " · 100점이어야 다 받는다"
 const PAY_TAIL_REFUSED := " · 거절당해 팁이 깎였다"
-# 덤 주문(R10b 5244): 말풍선의 한 줄과 맡는 단추. 의뢰인이 내미는 한 줄 · 덧조건 글 · 오르는 팁 최대.
-const EXTRA_OFFER := "덤 주문 — %s\n맡으면 %s, 팁 최대 +%d"
+# 덤 주문(R10b 5244 · R11a 5305): 말풍선은 의뢰인이 내미는 한 줄뿐, 덧조건 글 · 오르는 팁 최대는 단추 도움말 — 사연이 긴 판의 말풍선이 넘치지 않게.
+const EXTRA_OFFER := "덤 주문 — %s"
+const EXTRA_HELP := "맡으면 %s, 팁 최대 +%d"
 const EXTRA_TAKEN := "맡은 덤 주문 — %s, 팁 최대 +%d"
 const EXTRA_BUTTON := "덤 주문도 맡는다"
 const EXTRA_BUTTON_TAKEN := "덤 주문을 맡았다"
@@ -669,7 +670,7 @@ func _refresh_haggle() -> void:
 	_refresh_extra()
 
 
-## 덤 주문의 단추와 말풍선 한 줄을 지금 상태로 채운다. 덤 주문이 없는 손님이면 곧 돌아간다.
+## 덤 주문의 단추(도움말 포함)와 말풍선 한 줄을 지금 상태로 채운다. 덤 주문이 없는 손님이면 곧 돌아간다.
 func _refresh_extra() -> void:
 	var extra := day.offered_extra()
 	if extra == null:
@@ -680,10 +681,14 @@ func _refresh_extra() -> void:
 			_extra_button.disabled = true
 			_extra_button.text = EXTRA_BUTTON_TAKEN
 			_extra_button.theme_type_variation = &"HaggledButton"
+			_extra_button.tooltip_text = ""
 		if _extra_line != null:
 			_extra_line.text = EXTRA_TAKEN % [extra.modifier.describe(), gain]
-	elif _extra_line != null:
-		_extra_line.text = EXTRA_OFFER % [extra.ask_line, extra.modifier.describe(), gain]
+	else:
+		if _extra_line != null:
+			_extra_line.text = EXTRA_OFFER % extra.ask_line
+		if _extra_button != null:
+			_extra_button.tooltip_text = EXTRA_HELP % [extra.modifier.describe(), gain]
 
 
 ## 덤 주문을 맡는다. 되돌릴 수 없어 단추는 다시 눌리지 않는다.
