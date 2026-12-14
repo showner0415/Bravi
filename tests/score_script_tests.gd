@@ -681,13 +681,16 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "dance_masque.tres", "실수",
 		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)],
 		win, 50, 50, true))
-	# giovanna_chest(칼 든 팔 · 유효타만 + 멀리로 물러섬 금지): letter_4 줄 — 물러섬 -25. usurer_tavern(무장 해제 셋): inn_3 줄. hatter_apprentice(첫 피): wedding_2 줄.
+	# giovanna_chest(칼 든 팔 · 유효타만 + 멀리로 물러섬 금지): letter_4 줄 — 물러섬 -25. usurer_tavern(칼 든 손 · 스침도 — 무장 해제의 대체, 113c 2985): tomaso_oven 꼴. hatter_apprentice(첫 피): wedding_2 줄.
 	rows.append(_row(VARIANTS + "giovanna_chest.tres", "해냄",
 		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.SWORD_ARM, left)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "giovanna_chest.tres", "물러섬",
 		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 75, 75, true))
-	rows.append(_row(VARIANTS + "usurer_tavern.tres", "해냄", disarm_ok, win, 100, 100, true))
-	rows.append(_row(VARIANTS + "usurer_tavern.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	rows.append(_row(VARIANTS + "usurer_tavern.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "usurer_tavern.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)],
+		win, 50, 50, true))
 	rows.append(_row(VARIANTS + "hatter_apprentice.tres", "해냄",
 		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "hatter_apprentice.tres", "실수",
