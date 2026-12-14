@@ -144,6 +144,7 @@ const NEW_FACES := {
 	"opponent_14": {"first_tale": "relic_1", "gate": "knot.relic", "decision": 2514},
 	"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_met", "decision": 2807},
 	"opponent_16": {"first_tale": "purse_nella", "gate": "diamante_met", "decision": 2849},
+	"opponent_17": {"first_tale": "league_leandro", "gate": "lamberto_met", "decision": 2907},
 }
 
 ## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827).

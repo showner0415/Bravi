@@ -51,7 +51,7 @@ const PORTRAITS := {
 	"redirect_serafina_kept.tres": "serafina.png", "redirect_serafina_failed.tres": "serafina.png", "redirect_serafina_declined.tres": "serafina.png",
 	"matteo_signature_kept.tres": "matteo.png", "matteo_signature_failed.tres": "matteo.png", "matteo_signature_declined.tres": "matteo.png",
 	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
-	"circuit_adele.tres": "adele.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png",
+	"circuit_adele.tres": "adele.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png", "league_serafina.tres": "serafina.png", "league_leandro.tres": "leandro.png",
 	"dandy_refusal.tres": "lorenzo.png", "porter_stage.tres": "tomaso.png", "draper_customs.tres": "emilio.png",
 	"hatter_stairs.tres": "clara.png", "usurer_brow.tres": "vittorio.png", "gambler_hand.tres": "gasparo.png", "pippo_law.tres": "pippo.png",
 	"hive_verdict.tres": "cecilia.png", "boar_ribbon.tres": "matteo.png", "watch_ring.tres": "ottavia.png",

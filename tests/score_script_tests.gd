@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 186
+const ROW_COUNT := 190
 const KIND_COUNT := 10
 
 
@@ -174,6 +174,13 @@ func _rows() -> Array[Dictionary]:
 	for path: String in [CHAINS + "relic_1.tres", CHAINS + "physician_3.tres", VARIANTS + "customs_dice.tres"]:
 		rows.append(_row(path, "해냄", first_ok, win, 100, 100, true))
 		rows.append(_row(path, "실수", first_bad, win, 40, 40, true))
+	# 110의 8장 의뢰 둘(결정 2904 · 2906): league_serafina는 bet_witness의 칼 든 팔 지정(유효타만, 다른 부위 유효타 -30), league_leandro는 first_ok · first_bad(첫 피 — 몸 100, 머리 40)와 같은 사건 · 띠.
+	rows.append(_row(STORY + "league_serafina.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(STORY + "league_serafina.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
+	rows.append(_row(STORY + "league_leandro.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(STORY + "league_leandro.tres", "실수", first_bad, win, 40, 40, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "실수", rash, win, 55, 55, true))
 	# 096d2의 한 갈래 사본(결정 2600): 조건 칸이 blocks_needed 6 · early_touch_penalty 55라 같은 사건을 경로만 바꿔 쓰고 실수 띠는 100 - 55 = 45.

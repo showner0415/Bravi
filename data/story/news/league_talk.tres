@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"league_talk"
+text = "건너편 의뢰소 세라피나가 의뢰소들을 돌며 장부를 맞춰 보자 했다고 한다. 판관 앞에 같이 서자나."
+after_chapter = &"purse"
+wait_days = 6
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

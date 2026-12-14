@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_17.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/leandro.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "젊은 백작 레안드로"
+dialogue = "젊은 백작 레안드로일세. 자노비라는 젊은이가 옛 결투장 터의 람베르토 노인에게 끝을 보는 판의 절차를 배운다네. 남의 다리를 사려던 나라서 그 길을 알지. 노인에게 첫 피까지의 판을 청했더니 옛 절차대로 받겠다더군. 얼굴은 두게. 노인은 두 번 스치면 위에서 크게 받아친다네.
+첫 칼은 늘 아래일세. 막고 나서 보게, 친 자리는 지키고 한 줄은 비워 두거나 치고 물러선다네. 물러서면 따라붙게. 절차를 다 읊다가 마지막 줄 앞에서, 그다음은 늙은이가 잊었소, 하더군."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 50
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "첫 피에서 노인이 칼을 거두고 결판이라 하더군. 자노비가 그 절차를 끝까지 보았네. 약속한 값일세."
+decline_line = "그런가. 자노비에게는 내 입으로 다시 말해 보겠네."
+fail_line = "노인은 피 한 방울 내주지 않았네. 자노비는 스승의 절차가 옳다고 더 믿겠지. 값은 못 주겠네."
+partial_line = "피는 났네만 얼굴이었네. 노인이 그건 절차에 없다더군. 덜 주겠네."
+haggle_agree_line = "값이야 얼마든 주지. 그 대신 첫 피에서 멈추게."
+haggle_refuse_line = "값은 이미 넉넉히 쳤네. 그 값으로 하게."
+sets_flags = PackedStringArray("lamberto_met")

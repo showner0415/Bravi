@@ -54,7 +54,7 @@ const ASSIGNED := {
 	"matteo_signature_kept.tres": "piazza.tres", "matteo_signature_failed.tres": "piazza.tres", "matteo_signature_declined.tres": "piazza.tres",
 	"anselmo_bastiano_kept.tres": "piazza.tres", "anselmo_bastiano_failed.tres": "piazza.tres", "anselmo_bastiano_declined.tres": "piazza.tres",
 	"circuit_adele.tres": "piazza.tres", "circuit_prudenza.tres": "alley.tres",
-	"purse_nella.tres": "court.tres", "purse_tomaso.tres": "alley.tres",
+	"purse_nella.tres": "court.tres", "purse_tomaso.tres": "alley.tres", "league_serafina.tres": "piazza.tres", "league_leandro.tres": "court.tres",
 	"inn_1.tres": "court.tres", "inn_2.tres": "alley.tres", "inn_3.tres": "court.tres",
 	"letter_1.tres": "alley.tres", "letter_2.tres": "piazza.tres", "letter_3.tres": "court.tres", "letter_4.tres": "alley.tres",
 	"dandy_refusal.tres": "piazza.tres", "porter_stage.tres": "court.tres", "draper_customs.tres": "piazza.tres",
