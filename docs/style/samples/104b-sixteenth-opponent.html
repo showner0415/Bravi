@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상대 열여섯째</title>
+<style>
+:root {
+  --ink: #3B2A1E; --ink-soft: #6B5440; --ink-soft-sh: #5F4B3A;
+  --parch-1: #E9D8B4; --parch-2: #D2B98C; --parch-3: #A8895E;
+  --red: #A5533F; --green: #6F7F4F; --blue: #5C6F7E; --ochre: #C08A3E; --wood: #7A5232;
+  --st-shade: #3A3027; --st-sky: #3E4A55; --st-ground: #4E4336; --st-wall: #5E4C39;
+  --st-wall-2: #54473A; --st-wall-3: #4A3F34; --st-timber: #5A4632; --st-wood: #4A3A2C;
+  --st-iron: #2E2620; --st-leaf: #46503A; --st-sil: #2E2A28; --st-emblem: #7A6449;
+  --line: #3B2A1E; --lw: 5.2;
+  --c-skin: #EBC49F; --c-skin-sh: #C98E66;
+  --c-feather: #E9D8B4; --c-steel: #CFC8BA; --c-hair: #3B2A1E;
+  --in-bg: #D8D8D8;
+}
+/* 계획 104b 작업 1(결정 8030~8039): 100b-fifteenth-opponent.html에서 틀(선 · 칠의 규칙, 파츠 단위, 해시로 한 장만 굽기)을 옮기고 이 사람의 파츠를 새로 그렸다(100b 것은 고치지 않는다).
+   스케치(생성 0장): 가운데 가르마로 빗어 두 갈래 땋음을 정수리 위로 귀에서 귀로 감은 관 · 표정 "셈", 누빈 조끼(D)에 낮은 어깨 두둑 · 좁은 띠(E) · 목에 건 작은 납 표찰(L),
+   같은 천의 소매(D) · 맨손 주먹, 부푼 반바지와 긴 양말(S) · 낮은 신(T). 머리는 값 파일의 배율 없이 1.0으로 그린다.
+   인자: ?hat=1 · ?pose=idle|big|hit|thrust|cutl|cutr|open|strike · ?sil=1 · ?face=oops|dizzy · ?lean=<몸통 각> · ?color=alt(D′) · ?legs=straight(곧은 바지 + 무릎 장화) · ?hair=bun(쪽머리) · ?nonote=1 · ?tint=a|y|o|b|p|w */
+.who-di { --di-vest: #968650; --di-vest-sh: #7E7043; --di-hose: #8A9E92; --di-hose-sh: #75877C; --di-belt: #5E4A3A; --di-belt-sh: #4E3D30;
+  --di-hair: #6B4E3D; --di-hair-sh: #5C4234; --di-lead: #7E8288; --di-lead-sh: #6A6E74; --di-t: #5A4636; --di-t-sh: #4A392C; --di-cap: #6B5440; --di-cap-sh: #5F4B3A; }
+.who-di.alt { --di-vest: #857847; --di-vest-sh: #6F643B; }
+.who-di.alts { --di-hose: #93A398; --di-hose-sh: #7C8C82; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .eye-w { fill: var(--parch-1); }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .brow { stroke-width: 6; stroke-linecap: butt; }
+.line > .mouth { stroke-width: 3.4; }
+.line > .gl { stroke-width: 2.6; stroke-linecap: butt; }
+.seam > * { fill: none; stroke: var(--base); stroke-width: 4.2; stroke-linecap: round; }
+.sil .fill > *, .sil .line > *, .sil .seam > * { fill: #2E2A28 !important; stroke: #2E2A28 !important; }
+.ui { font-family: "Batang", "BatangChe", "Gungsuh", serif; fill: var(--ink); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 2400px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D2B98C; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: var(--w); height: var(--h); }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatchBg" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#6B5440" stroke-width="1.1"/>
+    </pattern>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="3" seed="2" result="big"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="5" result="fine"/>
+      <feColorMatrix in="big" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.45 -0.14" result="blot"/>
+      <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0.3 -0.08" result="grit"/>
+      <feMerge result="all"><feMergeNode in="SourceGraphic"/><feMergeNode in="blot"/><feMergeNode in="grit"/></feMerge>
+      <feComposite in="all" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <!-- 상태 색 80% 얹기(053b의 셈): 결과 = 0.2 x 원색 + 0.8 x 상태 색. a = 진달래빛 예비 (1, 0.1, 0.85), y = 찌르기 노랑 (1, 0.9, 0.25), o = 베기 주황 (1, 0.75, 0.2), b = 빈틈 파랑 (0.3, 0.5, 0.95), p = 무너짐 보라 (0.65, 0.35, 0.85), w = 닿음 흰색 -->
+    <filter id="tint-a" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2 0 0 0 0.8  0 0.2 0 0 0.08  0 0 0.2 0 0.68  0 0 0 1 0"/></filter>
+    <filter id="tint-y" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2 0 0 0 0.8  0 0.2 0 0 0.72  0 0 0.2 0 0.2  0 0 0 1 0"/></filter>
+    <filter id="tint-o" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2 0 0 0 0.8  0 0.2 0 0 0.6  0 0 0.2 0 0.16  0 0 0 1 0"/></filter>
+    <filter id="tint-b" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2 0 0 0 0.24  0 0.2 0 0 0.4  0 0 0.2 0 0.76  0 0 0 1 0"/></filter>
+    <filter id="tint-p" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2 0 0 0 0.52  0 0.2 0 0 0.28  0 0 0.2 0 0.68  0 0 0 1 0"/></filter>
+    <filter id="tint-w" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2 0 0 0 0.8  0 0.2 0 0 0.8  0 0 0.2 0 0.8  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+<script>
+"use strict";
+const P = {
+  fist: "M-13,-2 L13,-2 Q17,12 14,24 Q0,30 -14,24 Q-17,12 -13,-2 Z",
+  blade: "M-4.5,-24 L-4.5,-174 L0,-192 L4.5,-174 L4.5,-24 Z",
+  guard: "M-27,-25 Q-31,-20 -27,-15 L27,-15 Q31,-20 27,-25 Z",
+  grip: "M-4,-15 L4,-15 L4,4 L-4,4 Z",
+};
+const sh = (cls, d, base) => `<path class="${cls}" d="${d}" style="--base: var(${base})"/>`;
+const f = (d, base) => `<path d="${d}" style="--base: var(${base})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const Q = new URLSearchParams(location.search);
+const PART = {
+  Sword: () => `<g class="fill">${f(P.blade, "--c-steel")}${f(P.grip, "--di-t")}${f(P.guard, "--c-steel")}<circle cx="0" cy="8" r="5" style="--base: var(--c-steel)"/></g>
+    <g class="line">${l(P.blade)}${l("M0,-30 L0,-168", "thin")}${l(P.guard)}${l("M-24,-18 Q-28,8 0,10", "thin")}<circle cx="0" cy="8" r="5"/></g>`,
+};
+
+// 무대 스케치(상태 색 확인용이라 단순하다): 법정 — 판석 바닥, 나무 판벽, 가운데 낮은 난간
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const paperBg = () => `<rect width="1280" height="720" fill="var(--parch-2)" filter="url(#paper)"/>`;
+function hatchRect(x, y, w, h, op = 0.5) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#hatchBg)" opacity="${op}"/>`; }
+function stageCourt() {
+  let s = paperBg();
+  s += `<rect x="0" y="0" width="1280" height="500" fill="var(--st-wall)"/>`;
+  for (let i = 0; i < 8; i++) { const x = 40 + i * 160; s += `<rect x="${x}" y="120" width="120" height="300" fill="var(--st-wall-2)" stroke="var(--ink)" stroke-width="3"/>${hatchRect(x, 120, 120, 300, 0.3)}`; }
+  s += `<rect x="0" y="420" width="1280" height="80" fill="var(--st-wood)" stroke="var(--ink)" stroke-width="3"/>`;
+  s += `<path d="M0,500 L1280,500 L1280,720 L0,720 Z" fill="var(--st-ground)"/>`;
+  const R = rng(7); for (let i = 0; i < 20; i++) { const x = 30 + R() * 1200, y = 520 + R() * 180; s += `<path d="M${x},${y} l${30 + R() * 30},${R() * 4}" stroke="var(--ink-soft)" stroke-width="2" fill="none"/>`; }
+  s += `<path d="M0,500 L1280,500" stroke="var(--ink)" stroke-width="3" fill="none"/>`;
+  return s;
+}
+function stageMid() { return `<rect x="0" y="0" width="1280" height="720" fill="#8A8478"/>`; }
+
+// 파츠 시트의 배치(관절 자리는 그 칸의 원점 — cutparts-sketch.psd1이 이 값으로 자른다). 1536x1024 그림에서 화소 = (x × 1.2, 80 + y × 1.2), 파츠는 0.8배
+const SHEET = [
+  { part: "Head", face: "count", x: 90, y: 240, label: "Head · 셈" },
+  { part: "Head", face: "oops", x: 220, y: 240, label: "Head · 당황" },
+  { part: "Head", face: "dizzy", x: 350, y: 240, label: "Head · 어지러움" },
+  { part: "Hat", x: 500, y: 250, label: "Hat" },
+  { part: "Feather", x: 560, y: 320, label: "Feather" },
+  { part: "Torso", x: 170, y: 560, label: "Torso(조끼 · 어깨 두둑 · 띠 · 표찰)" },
+  { part: "Legs", x: 400, y: 420, label: "Legs = 반바지 · 무릎 띠 · 양말 · 신" },
+  { part: "Arm", x: 510, y: 440, label: "Arm" },
+  { part: "Hand", x: 590, y: 460, label: "Hand" },
+  { part: "Sword", x: 740, y: 620, label: "Sword" },
+];
+
+const NECK = +(Q.get("neck") || 200);
+// shX·shY 칼 팔의 어깨 관절, arm 칼 팔의 길이(소매 + 주먹의 목), hatAt 의뢰 모자의 원점(머리 지역). 칼 없는 팔은 등 뒤라 그리지 않는다.
+const DI = { shX: 66, shY: -166, arm: 98, s: 11, hatAt: -110 };
+const ALT = Q.get("color") === "alt", STRAIGHT = Q.get("legs") === "straight", BUN = Q.get("hair") === "bun", NONOTE = Q.get("nonote") === "1";
+const layer = (fill, line) => `<g class="fill">${fill}</g><g class="line">${line}</g>`;
+const capG = (inner, tilt, cx, cy) => `<g transform="translate(${cx},${cy}) rotate(${tilt})">${inner}</g>`;
+const mir = d => d.replace(/(-?\d+(\.\d+)?),(-?\d+(\.\d+)?)/g, (_, x, __, y) => `${-x},${y}`);
+const seam = (d, base) => `<g class="seam" style="--base: var(${base})"><path d="${d}"/></g>`;
+
+// 얼굴: "셈"(8034 — 수평의 곧은 막대 눈썹 둘, 바깥 끝이 아주 조금 내려감 · 점 눈 · 작은 가로 타원 입)
+const DI_FACES = {
+  count: `${l("M-24,-59.4 L-7,-61.4", "brow")}${l("M7,-61.4 L24,-59.4", "brow")}<circle class="ink" cx="-12" cy="-50" r="3.1"/><circle class="ink" cx="12" cy="-50" r="3.1"/><ellipse class="ink" cx="0" cy="-20" rx="6" ry="2.7"/>`,
+  oops: `${l("M-25,-70 Q-16,-77 -7,-72", "brow")}${l("M7,-72 Q16,-77 25,-70", "brow")}<circle class="eye-w thin" cx="-12" cy="-50" r="5.4"/><circle class="eye-w thin" cx="12" cy="-50" r="5.4"/><circle class="ink" cx="-12" cy="-49.6" r="2.6"/><circle class="ink" cx="12" cy="-49.6" r="2.6"/><ellipse class="ink" cx="0" cy="-19" rx="4.6" ry="5.6"/>`,
+  dizzy: `${l("M-24,-63 L-7,-68", "brow")}${l("M7,-66 L24,-61", "brow")}${l("M-16,-55 L-8,-46 M-8,-55 L-16,-46")}${l("M8,-55 L16,-46 M16,-55 L8,-46")}${l("M-10,-20 q2.5,-3.6 5,0 q2.5,3.6 5,0 q2.5,-3.6 5,0 q2.5,3.6 5,0")}`,
+};
+// 머리: 가운데 가르마로 빗은 머리(W, 이마 · 귀가 드러난다), 넓은 턱의 얼굴(살), 귀 둘, 정수리 위 땋은 관(둥근 마디 넷 — 마디 사이는 그림자 색, 닫힌 구멍 없음)
+const DI_FACE = "M-30,-84 L30,-84 L31,-44 Q31,-12 15,-1 L-15,-1 Q-31,-12 -31,-44 Z";
+const DI_FACE_SH = "M20,-84 L30,-84 L31,-44 Q31,-12 15,-1 L9,-1 Q21,-10 21,-44 Z";
+const DI_EAR_L = "M-30,-58 Q-39,-58 -39,-48 Q-39,-39 -30,-40 Z", DI_EAR_R = "M30,-58 Q39,-58 39,-48 Q39,-39 30,-40 Z";
+const DI_NOSE = "M-3,-46 Q-5,-37 -3.5,-32 Q0,-30 3.5,-32 Q5,-37 3,-46 Z";
+const DI_HAIR = "M-31,-52 Q-36,-72 -30,-88 Q-20,-101 0,-102 Q20,-101 30,-88 Q36,-72 31,-52 L29,-60 Q29,-76 23,-82 Q12,-87 3,-85 L0,-81 L-3,-85 Q-12,-87 -23,-82 Q-29,-76 -29,-60 Z";
+const DI_HAIR_SH = "M30,-88 Q36,-72 31,-52 L29,-60 Q29,-76 23,-82 Q27,-85 24,-95 Z";
+const CROWN = [[-27, -103], [-9, -103], [9, -103], [27, -103]];
+const crownLine = () => CROWN.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="11" style="stroke-width:${2 * 5.2}"/>`).join("");
+const crownFill = () => CROWN.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="12" ry="11" style="--base: var(--di-hair)"/>`).join("");
+const crownDiv = () => seam("M-18,-112 Q-16,-103 -18,-95 M0,-114 Q2,-103 0,-94 M18,-112 Q16,-103 18,-95", "--di-hair-sh");
+const BUN_FILL = `<ellipse cx="0" cy="-103" rx="26" ry="14" style="--base: var(--di-hair)"/><ellipse cx="0" cy="-110" rx="16" ry="11" style="--base: var(--di-hair)"/>`;
+const BUN_LINE = `<ellipse cx="0" cy="-103" rx="26" ry="14" style="stroke-width:${2 * 5.2}"/><ellipse cx="0" cy="-110" rx="16" ry="11" style="stroke-width:${2 * 5.2}"/>`;
+
+const DI_P = {
+  // 다리 파츠: 부푼 반바지(S, 위 −20 ~ 무릎 띠 아래 +128), 같은 색의 양말 두 종아리(S), 낮은 짙은 신(T). 두 다리 사이는 선 하나.
+  Legs: () => {
+    const side = sg => {
+      const m = p => sg > 0 ? p : mir(p);
+      if (STRAIGHT) { // 대안 (나): 곧은 바지와 무릎 장화
+        return { hose: m("M0,-20 L58,-20 L60,70 L56,128 L20,128 L16,60 L6,40 L0,36 Z"), hoseSh: m("M44,-20 L58,-20 L60,70 L56,128 L42,128 Q46,60 44,-20 Z"),
+          band: m("M17,100 L57,100 L57,110 L17,110 Z"), sock: m("M17,110 L57,110 L55,190 L21,190 Z"), sockSh: m("M44,110 L57,110 L55,190 L40,190 Z"),
+          shoe: m("M18,150 L56,150 L55,200 Q60,210 56,212 L16,212 Q12,207 17,201 Z"), shoeSh: m("M44,150 L56,150 L55,200 Q60,210 56,212 L38,212 Q44,190 44,150 Z") };
+      }
+      return { hose: m("M0,-20 L58,-20 Q75,0 80,34 Q82,64 76,92 Q71,108 62,118 L60,128 L18,128 Q20,108 14,90 Q8,74 0,70 Z"), hoseSh: m("M58,-20 Q75,0 80,34 Q82,64 76,92 Q71,108 62,118 L60,128 L44,128 Q56,100 62,70 Q66,30 58,-20 Z"),
+        band: m("M17,117 L62,117 L62,128 L17,128 Z"), sock: m("M22,128 L58,128 Q56,150 52,170 L50,190 L24,190 Q20,160 22,128 Z"), sockSh: m("M46,128 L58,128 Q56,150 52,170 L50,190 L40,190 Q48,160 46,128 Z"),
+        shoe: m("M20,186 L52,186 L55,200 Q60,210 56,212 L16,212 Q12,207 17,201 Z"), shoeSh: m("M40,186 L52,186 L55,200 Q60,210 56,212 L34,212 Q40,200 40,186 Z") };
+    };
+    const A = side(1), B = side(-1);
+    const one = s => f(s.shoe, "--di-t") + sh("sh", s.shoeSh, "--di-t-sh") + f(s.sock, "--di-hose") + sh("sh", s.sockSh, "--di-hose-sh") + f(s.hose, "--di-hose") + sh("sh", s.hoseSh, "--di-hose-sh") + f(s.band, "--di-hose-sh");
+    const lines = s => l(s.shoe) + l(s.sock) + l(s.hose) + l(s.band, "thin");
+    return layer(one(A) + one(B), lines(A) + lines(B));
+  },
+  // 몸통 파츠: 몸에 맞게 누빈 조끼 D(앞 여밈 한 줄 · 넓은 세로 골 넷 — 솔기는 그림자 색 · 낮은 어깨 두둑 · 자락이 +18) · 좁은 짙은 띠 E와 작은 네모 고리쇠(L) · 목에 건 작은 납 표찰(L)
+  Torso: () => {
+    const half = [[22, -189], [40, -188], [58, -186], [72, -183], [80, -178], [85, -168], [86, -150], [84, -132], [79, -112], [70, -90], [61, -68], [56, -48], [55, -28], [55, -4], [57, 6], [59, 16], [40, 18], [20, 19.5], [0, 20]];
+    const right = half.map(([x, y]) => `${x},${y}`);
+    const leftRev = half.slice(0, -1).reverse().map(([x, y]) => `${-x},${y}`);
+    const vest = "M" + right.join(" L") + " L" + leftRev.join(" L") + " Q-20,-168 0,-167 Q20,-168 22,-189 Z";
+    const vestSh = "M70,-183 L81,-176 L85,-166 L86,-150 L84,-132 L79,-112 L70,-90 L61,-68 L56,-48 L55,-28 L55,-4 L57,6 L59,16 L46,17.5 Q52,-40 56,-100 Q64,-150 62,-184 Z";
+    const skin = "M-12,-208 L12,-208 L13,-192 L24,-189 L22,-172 Q10,-163 0,-163 Q-10,-163 -22,-172 L-24,-189 L-13,-192 Z";
+    const belt = "M-55.5,-16 L55.5,-16 L55.5,-4 L-55.5,-4 Z", beltSh = "M30,-16 L55.5,-16 L55.5,-4 L30,-4 Z";
+    const buckle = "M-6,-15 L6,-15 L6,-5 L-6,-5 Z";
+    const tag = "M-11,-163 L11,-163 L11,-137 L-11,-137 Z", tagSh = "M4,-163 L11,-163 L11,-137 L4,-137 Z";
+    const seams = seam("M41,-182 Q44,-100 38,-18 M-41,-182 Q-44,-100 -38,-18 M39,-4 Q39,8 38,18 M-39,-4 Q-39,8 -38,18", "--di-vest-sh") + seam("M71,-181 Q75,-162 67,-142 M-71,-181 Q-75,-162 -67,-142", "--di-vest-sh");
+    const body = `<g class="fill">${f(skin, "--c-skin")}${f(vest, "--di-vest")}${sh("sh", vestSh, "--di-vest-sh")}</g>`
+      + `<g class="line">${l(skin, "thin")}${l(vest)}${l("M0,-137 L0,19", "thin")}</g>` + seams
+      + `<g class="fill">${f(belt, "--di-belt")}${sh("sh", beltSh, "--di-belt-sh")}${f(buckle, "--di-lead")}</g><g class="line">${l(belt)}${l(buckle, "thin")}</g>`;
+    const note = NONOTE ? "" : `<g class="fill">${f(tag, "--di-lead")}${sh("sh", tagSh, "--di-lead-sh")}</g><g class="line">${l("M-11,-188 L-6,-163", "thin")}${l("M11,-188 L6,-163", "thin")}${l(tag, "thin")}</g>`;
+    return body + note;
+  },
+  Head: fc => ""
+    + layer(f(DI_EAR_L, "--c-skin") + f(DI_EAR_R, "--c-skin") + f(DI_FACE, "--c-skin") + sh("sh", DI_FACE_SH, "--c-skin-sh") + f(DI_NOSE, "--c-skin-sh"), l(DI_EAR_L, "thin") + l(DI_EAR_R, "thin") + l(DI_FACE))
+    + layer(f(DI_HAIR, "--di-hair") + sh("sh", DI_HAIR_SH, "--di-hair-sh"), l(DI_HAIR))
+    + (BUN ? `<g class="line">${BUN_LINE}</g><g class="fill">${BUN_FILL}</g>` : `<g class="line">${crownLine()}</g><g class="fill">${crownFill()}</g>${crownDiv()}`)
+    + `<g class="line">${DI_FACES[fc || "count"]}</g>`,
+  // 의뢰의 모자: 챙 없는 작고 납작한 짙은 모자(--ink-soft), 땋은 관 위에 낮게, 깃털 없이. 원점은 머리 지역 (0, hatAt) = 아래 변의 가운데
+  Hat: () => {
+    const crown = "M-42,2 Q-46,-12 -30,-19 Q-6,-24 18,-22 Q42,-19 43,-6 Q44,2 38,4 Q0,8 -42,2 Z", crownSh = "M18,-22 Q42,-19 43,-6 Q44,2 38,4 Q14,6 2,6 Q28,-6 18,-22 Z";
+    return capG(`<g class="fill"><path d="${crown}" style="--base: var(--di-cap)"/><path class="sh" d="${crownSh}" style="--base: var(--di-cap-sh)"/></g>
+      <g class="line"><path d="${crown}"/></g>`, -4, 0, 0);
+  },
+  Feather: () => layer(f("M-8,0 Q10,-10 34,-10 Q18,4 -6,6 Z", "--c-feather") + sh("sh", "M-6,6 Q18,4 34,-10 Q22,-2 -5,3 Z", "--parch-2"), l("M-8,0 Q10,-10 34,-10 Q18,4 -6,6 Z") + l("M-4,3 Q12,-4 30,-9", "thin")),
+  // 칼 든 팔: 몸에 맞는 같은 천의 소매 D(누빔 없음, 손목에서 같은 색의 좁은 밑단)
+  Arm: () => {
+    const s = DI.s, sleeve = `M${-s},2 Q${-s},-11 0,-11 Q${s},-11 ${s},2 L${s - 1},96 L${1 - s},96 Z`;
+    const hem = `M${-s + 0.5},84 L${s - 0.5},84 L${s - 0.5},96 L${-s + 0.5},96 Z`;
+    return layer(f(sleeve, "--di-vest") + sh("sh", `M3,-10.6 Q${s},-9 ${s},2 L${s - 1},96 L3,96 Z`, "--di-vest-sh") + f(hem, "--di-vest-sh"),
+      l(sleeve) + l(`M${-s + 0.5},84 L${s - 0.5},84`, "thin"));
+  },
+  // 손: 맨손 주먹(살), 손가락 몇 줄
+  Hand: () => {
+    const fist = P.fist, fistSh = "M5,-2 L13,-2 Q17,12 14,24 Q8,27 4,27 Q9,12 5,-2 Z";
+    return layer(f(fist, "--c-skin") + sh("sh", fistSh, "--c-skin-sh"), l(fist) + l("M-8,8 L-8,15 M0,8 L0,16 M8,8 L8,15", "gl"));
+  },
+  Sword: PART.Sword,
+};
+const whoCls = () => `who-di${ALT ? " alt" : ""}${Q.get("hose") === "alt" ? " alts" : ""}`;
+
+// 리그(바이블 5절): 다리는 기울지 않고 몸통이 그 위에 그려진다. 목 (0, -NECK), 어깨 (-shX, shY), 손 (0, arm), 모자의 원점 hatAt.
+// 칼의 각은 게임이 쓰는 대로 지역각 = 화면각(sword_deg) - 팔 각 - 몸 기울기로 받는다(opponent_view.gd 874).
+function oppG(o) {
+  const sx = o.sx || 0, sy = o.sy || 0, lean = o.lean || 0, sword = o.swordLocal !== undefined ? o.swordLocal : (o.swordDeg - o.armDeg - lean);
+  const tint = o.tint ? ` filter="url(#tint-${o.tint})"` : "";
+  return `<g class="opp ${whoCls()}${o.sil ? " sil" : ""}" transform="translate(${o.x},${o.y}) scale(${o.s})"${tint}>
+  <g>${DI_P.Legs()}</g>
+  <g transform="rotate(${lean})">${DI_P.Torso()}
+    <g transform="translate(0,${-NECK}) rotate(${o.head || 0})">${DI_P.Head(o.face)}
+      <g transform="translate(0,${DI.hatAt})"${o.hat ? "" : ` style="display:none"`}>${DI_P.Hat()}<g transform="translate(22,-14) rotate(-8)">${DI_P.Feather()}</g></g>
+    </g>
+    <g transform="translate(${-DI.shX + sx},${DI.shY + sy}) rotate(${o.armDeg})">${DI_P.Arm()}
+      <g transform="translate(0,${DI.arm})">${DI_P.Hand()}
+        <g transform="translate(0,15) rotate(${sword})">${DI_P.Sword()}</g>
+      </g>
+    </g>
+  </g>
+</g>`;
+}
+// 포즈(opponent_16.tres의 빌린 값 — 바르톨로의 것, 8039): 칼 각 swordDeg는 화면각이다.
+const IDLE = { armDeg: 23, swordDeg: -21 };
+const OPEN = { armDeg: 152, lean: -4, swordDeg: -45 };
+const CUTL = { armDeg: 110, swordDeg: -75 };
+const CUTR = { armDeg: -88, swordDeg: 45 };
+const THR = { armDeg: 85, swordDeg: 95 };
+const STRIKE = { armDeg: -50, swordDeg: 180 };
+const HIT = { armDeg: 23, lean: 9, swordDeg: -21 };
+const SIL = Q.get("sil") === "1", HAT = Q.get("hat") === "1", PQ = Q.get("pose"), TINT = Q.get("tint");
+const POSE = { idle: IDLE, big: OPEN, open: OPEN, hit: HIT, thrust: THR, cutl: CUTL, cutr: CUTR, strike: STRIKE }[PQ] || IDLE, LEAN = Q.get("lean");
+const STAGE = stageCourt();
+const cell = (x, w, inner, vb) => `<svg x="${x}" y="40" width="${w}" height="660" viewBox="${vb || "400 0 480 660"}" overflow="hidden">${inner}</svg>`;
+const capT = (x, w, t) => `<rect x="${x}" y="0" width="${w}" height="40" fill="var(--parch-1)"/><text class="ui" x="${x + 12}" y="27" font-size="17">${t}</text>` + (x > 0 ? `<path d="M${x},0 L${x},700" stroke="var(--ink)" stroke-width="3"/>` : "");
+const HL = y => `<path d="M0,${y} L1280,${y}" stroke="#66E0FF" stroke-width="2.5" stroke-dasharray="12 7" fill="none"/>`;
+// 판 S0의 그만의 줄: 큰 베기 예비(진달래빛 80%) · 맞은 포즈 · 모자 쓴 장과 상태 글자 상자 · 조준의 줄 · 밀착
+function s0Main() {
+  const box = `<rect x="433" y="62" width="414" height="80" fill="none" stroke="#FFFF66" stroke-width="3" stroke-dasharray="10 6"/>`;
+  const bg = SIL ? `<rect x="0" width="1280" height="720" fill="var(--in-bg)"/>` : STAGE, at = { x: 640, y: 446.4, s: 0.85, sil: SIL };
+  return capT(0, 480, "교전 · 큰 베기 예비(팔 152, 몸 −4°) 진달래빛 80%") + cell(0, 480, bg + oppG(Object.assign({ tint: "a" }, at, OPEN)))
+    + capT(480, 480, "교전 · 맞은 포즈(몸통 9°)") + cell(480, 480, bg + oppG(Object.assign({}, at, HIT)))
+    + capT(960, 480, "교전 · 의뢰의 모자 · 노란 점선 = 상태 글자 상자") + cell(960, 480, bg + oppG(Object.assign({ hat: true }, at, IDLE)) + box + HL(240))
+    + capT(1440, 480, "교전 · 하늘색 점선 = 조준의 줄 y 240 · 480") + cell(1440, 480, bg + oppG(Object.assign({}, at, IDLE)) + HL(240) + HL(480))
+    + capT(1920, 480, "밀착 x1.1 · 점선 = 화면 아래 끝 y 720") + cell(1920, 480, bg + oppG(Object.assign({}, at, IDLE, { y: 476.4, s: 1.1 })) + HL(718), "400 60 480 660");
+}
+function poses() {
+  const bg = SIL ? `<rect x="0" width="1280" height="720" fill="var(--in-bg)"/>` : STAGE, at = { x: 640, y: 446.4, s: 0.85, sil: SIL };
+  const defs = [["대기", IDLE, null], ["찌르기 예비 · 노랑", THR, "y"], ["왼 베기 예비 · 주황", CUTL, "o"], ["오른 베기 예비 · 주황", CUTR, "o"], ["큰 베기 예비 · 진달래", OPEN, "a"], ["찌르기 strike", STRIKE, null], ["오른 베기 strike", { armDeg: -51.9, swordDeg: 120 }, null]];
+  let s = ""; const w = 342;
+  defs.forEach((d, i) => { const x = i * w; s += capT(x, w, d[0]) + cell(x, w, bg + oppG(Object.assign({}, at, d[1], d[2] ? { tint: d[2] } : {})), "468 0 344 660"); });
+  return s;
+}
+// 예비 넷의 한 벌 + 상태 색(진달래 · 노랑 · 주황 · 빈틈 파랑 · 무너짐 보라 · 닿음 흰색)
+function tints() {
+  const bg = STAGE, at = { x: 640, y: 446.4, s: 0.85 }, w = 342;
+  const defs = [["진달래 예비", "a"], ["노랑 예비", "y"], ["주황 예비", "o"], ["빈틈 파랑", "b"], ["무너짐 보라", "p"], ["닿음 흰색", "w"], ["대기", null]];
+  let s = "";
+  defs.forEach((d, i) => { const x = i * w; s += capT(x, w, d[0]) + cell(x, w, bg + oppG(Object.assign({}, at, IDLE, d[1] ? { tint: d[1] } : {})), "468 0 344 660"); });
+  return s;
+}
+// 대안은 쪽 인자로 따로 굽는다(?color=alt · ?legs=straight · ?hair=bun) — 아래는 한 장에 네 칸으로 나란히 두는 이름 붙은 구역
+function altRow(which) {
+  const bg = STAGE, at = { x: 640, y: 446.4, s: 0.85 }, vb = "340 0 600 660";
+  return capT(0, 600, which) + cell(0, 600, bg + oppG(Object.assign({}, at, IDLE)), vb)
+    + capT(600, 600, which + " · 모자") + cell(600, 600, bg + oppG(Object.assign({}, at, IDLE, { hat: true })), vb)
+    + capT(1200, 600, which + " · 큰 베기 예비 진달래") + cell(1200, 600, bg + oppG(Object.assign({ tint: "a" }, at, OPEN)), vb)
+    + capT(1800, 600, which + " · 한 색 실루엣 ×0.55") + cell(1800, 600, `<rect x="0" width="1280" height="720" fill="var(--in-bg)"/>` + oppG({ x: 640, y: 506, s: 0.55, armDeg: 23, swordDeg: -21, sil: true }), vb);
+}
+// 머리 셋 · 모자 · 몸통 위쪽의 큰 그림(눈 판정용)
+function heads() {
+  const defs = [["셈", "count"], ["당황", "oops"], ["어지러움", "dizzy"]];
+  let s = `<rect width="2400" height="700" fill="var(--parch-2)"/>`;
+  defs.forEach((d, i) => { s += capT(i * 480, 480, "머리 · " + d[0]) + `<svg x="${i * 480}" y="40" width="480" height="660" viewBox="-75 -140 150 206"><g class="${whoCls()}"><g>${DI_P.Head(d[1])}</g></g></svg>`; });
+  s += capT(1440, 480, "머리 + 의뢰의 모자") + `<svg x="1440" y="40" width="480" height="660" viewBox="-75 -150 150 206"><g class="${whoCls()}">${DI_P.Head("count")}<g transform="translate(0,${DI.hatAt})">${DI_P.Hat()}<g transform="translate(22,-14) rotate(-8)">${DI_P.Feather()}</g></g></g></svg>`;
+  s += capT(1920, 480, "몸통 · 표찰 · 띠") + `<svg x="1920" y="40" width="480" height="660" viewBox="-150 -230 300 275"><g class="${whoCls()}">${DI_P.Torso()}</g></svg>`;
+  return s;
+}
+// 색 줄: 큰 면 · 작은 면의 칠과 그림자, 그리고 대안 D′ · S′
+function swatches() {
+  const sets = [["D 조끼 · 소매", "#968650", "#7E7043"], ["S 반바지 · 양말", "#8A9E92", "#75877C"], ["E 띠", "#5E4A3A", "#4E3D30"], ["W 머리털", "#6B4E3D", "#5C4234"], ["L 표찰", "#7E8288", "#6A6E74"], ["T 신", "#5A4636", "#4A392C"], ["대안 D′", "#857847", "#6F643B"], ["대안 S′", "#93A398", "#7C8C82"], ["살", "#EBC49F", "#C98E66"], ["칼날", "#CFC8BA", "#B3AC9E"]];
+  let s = `<rect width="2400" height="300" fill="var(--parch-2)"/>`;
+  sets.forEach((c, i) => { const x = 10 + i * 238; s += `<rect x="${x}" y="30" width="108" height="150" fill="${c[1]}" stroke="#3B2A1E" stroke-width="3"/><rect x="${x + 110}" y="30" width="108" height="150" fill="${c[2]}" stroke="#3B2A1E" stroke-width="3"/><text class="ui" x="${x}" y="210" font-size="19">${c[0]}</text><text class="ui" x="${x}" y="240" font-size="15">${c[1]} / ${c[2]}</text>`; });
+  return s;
+}
+// 생성에 넣는 그림. 바탕 #D8D8D8 한 색, 글자·띠 없음(바이블 13.8). 크기 2.3(바르톨로 전신과 같다). 의뢰의 모자 없이. 골반은 (552, 900)
+function inFront() {
+  const pose = Object.assign({}, POSE); if (LEAN !== null) { pose.lean = +LEAN; } if (Q.get("shoulder") !== null) pose.sy = +Q.get("shoulder"); if (Q.get("hd") !== null) pose.head = +Q.get("hd");
+  return `<rect width="1024" height="1536" fill="var(--in-bg)"/>${oppG(Object.assign({ x: 552, y: 900, s: 2.3, hat: HAT, sil: SIL, tint: TINT, face: Q.get("face") || "count" }, pose))}`;
+}
+function inParts() {
+  let s = "";
+  for (const it of SHEET) {
+    const body = it.part === "Head" ? DI_P.Head(it.face) : DI_P[it.part]();
+    s += `<g class="${whoCls()}" transform="translate(${it.x},${it.y}) scale(0.8)">${body}</g>`;
+  }
+  return `<rect width="1536" height="1024" fill="var(--in-bg)"/><g transform="translate(0,${(1024 - 720 * 1.2) / 2}) scale(1.2)">${s}</g>`;
+}
+
+const SECTIONS = [["in-front", 1024, 1536, inFront], ["s0-main", 2400, 700, s0Main], ["s0-poses", 2394, 700, poses], ["s0-tints", 2394, 700, tints], ["s0-alt-row", 2400, 700, () => altRow(Q.get("label") || "기본")], ["s0-heads", 2400, 700, heads], ["s0-swatch", 2400, 300, swatches], ["in-parts", 1536, 1024, inParts]];
+const main = document.getElementById("main");
+for (const [id, w, h, fn] of SECTIONS) {
+  main.insertAdjacentHTML("beforeend", `<section id="${id}"><h2>${id}</h2><svg class="scene" style="--w:${w}px;--h:${h}px" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${fn()}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
