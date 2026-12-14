@@ -122,7 +122,7 @@
 - 바뀜의 궤적:
   - S0 1막: 짝 판에서 편이 갈린다(`sided_baker` / `sided_hatter`). `sided_baker`면 `data/commissions/variants/return_baker.tres`로 다시 오고, `sided_hatter`면 `data/commissions/variants/after_hatter.tres`로 맞수의 일을 들고 온다(`baker_helped`). 둘 다 돌려보내면 남는 플래그가 없다. 레안드로의 `data/commissions/variants/noble_baker.tres`를 해내면 `story.oath_bent`(3장 갈래 글)이고, 3장 곁 이야기 `data/commissions/story/amends_leandro.tres`에서 그 레안드로를 받아 준다. ⑩ 끝 판(`knot.wedding`)에서 맏이의 혼례 아침, 문 앞 겨루기의 신랑 아버지 — 해냄이든 못 해냄이든 문을 연다(`data/commissions/chains/wedding_3.tres`). 신랑 큰아버지는 그의 형이다(이름 없음). 〔판〕
   - S1 막간: 67일차에 늦은 단 하나(7단 선 채 찍기 — 세 번 · 네 번 찍고도 물러서지 않는다, 꺾쇠가 없다). 까닭의 첫 귀띔은 66일차 매듭 `data/commissions/chains/wedding_3.tres`의 정산 한마디(해냄 · 부분 · 못 해냄 모두 '문 앞에선 치고도 선 채 버티겠답니다'). 이어 주는 사본은 아직 없다 — 그의 되풀이 판 `data/commissions/variants/bet_head.tres` · `data/commissions/variants/dance_shove.tres`가 규칙 갈래 R08f의 몫이라 그 뒤로(BACKLOG 096d2-1). 레안드로 판의 `story.oath_bent` 갈림은 이 단의 까닭으로 쓰지 않는다(096d2 2597). 99일차부터 2막 손에게는 에밀리오 S2(`data/commissions/variants/draper_apron_s2.tres`)의 첫 문단이 귀띔한다(103 — 67~98일차는 그대로). 〔판〕
-  - S2 2막: (방향) 의뢰소들이 한편이 되는 2막에, 광장 판마다 빵을 나르는 이웃으로 끝을 보지 않는 판의 증인이 된다. 〔노트만 → 110〕
+  - S2 2막: (방향) 의뢰소들이 한편이 되는 2막에, 광장 판마다 빵을 나르는 이웃으로 끝을 보지 않는 판의 증인이 된다. 110의 8장 증인 줄은 디아만테 · 프루덴차가 맡아 서지 않았다(2905) — 9장의 증인 줄로. 〔노트만 → 115〕
   - S3 3막: (방향) 칙령의 날 셈이 끝난 레안드로와 나란히 구경꾼 줄에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 새벽 나눔 줄에 브루노 · 레안드로가 함께 선다 — 그가 갚아 준 셈들이 한 줄에 모인다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 맞수 베아트리체의 모자를 구긴 손을 제 빵값으로 갚아 준다("값은 제가 치릅죠, 이웃이니까") — `data/commissions/variants/after_hatter.tres`. 복선은 `data/commissions/variants/pair_baker.tres` "내일도 마주 보고 장사할 이웃입죠". 〔판〕
@@ -325,12 +325,12 @@
 - 바뀜의 궤적:
   - S0 1막: 법정 대리 · 도전장 · 궂은일의 과녁(해내면 `story.oath_bent` — 3장 첫 문단 "장부끼리의 셈") · 염색장 끝 판(`knot.dyers` — 3장의 문). 3장 대련에 니노의 그날 쪽을 걸고, 해내면 찢어 두고 못 해내면 한 줄을 읽어 주며 거절해도 그 이름은 건너온다(`story.end.ledger.*`). ⑦ 항소에서 백작 댁 대리로 두 번(`chain.appeal.1` · `knot.appeal`) — 벌통을 적는 장부, 쪽문의 판. 〔판〕
   - S1 막간: 088b — 3장 끝 뒤 간판 소식 둘(`story.oath_bent`로 가름 — '첫 피까지도 받음'을 새기고, 갈래면 '펜 쥔 손은 베지 않음'을 덧붙임) · 1막 끝 뒤 「건너편 의뢰소 세라피나」의 판(끝을 보는 판을 사러 온 손님을 이리로 보내고 바르톨로 × 대련으로 고쳐 적음, 해내면 '정정하겠습니다'). 〔판〕
-  - S2 2막: (방향) 칙령 앞에서 처음 이 가게와 한편이 되고, 건너편 장부의 "끝을 보지 않은 판"을 걸고 8장 열쇠 판을 이 가게에 맡긴다. 〔노트만 → 110〕
+  - S2 2막: (방향) 칙령 앞에서 처음 이 가게와 한편이 되고, 건너편 장부의 "끝을 보지 않은 판"을 걸고 8장 열쇠 판을 이 가게에 맡긴다. 110(끝)이 세웠다 — 8장 열쇠 `data/commissions/story/league_serafina.tres`(본보기 날의 판 — 칼 든 팔 유효타만 × 자노비, 늘 해냄 136일차. "걸 것은 우리 장부의 끝을 보지 않은 판들이에요"), `data/story/chapter_08.tres`의 열림 글(장부 한 권과 쪽지) · 해낸 끝 글("두 가게의 이름을 한 줄에 적었다"), 7장 뒤 소식 `data/story/news/league_talk.tres`(의뢰소들을 돌며 장부를 맞춰 보자 함). 사연 둘째 문단은 `story.oath_bent`로 갈린다. 〔판〕
   - S3 3막: (방향) 칙령의 날, 판관의 칼이 떨어지는 판을 제 장부에 적는 증인. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 맞수로 남는다 — 건너편 간판도 첫 피까지가 되고, 두 가게가 같은 손님을 두고 다툰다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 끝을 보는 판을 청하러 온 손님을 이쪽 가게로 돌려보낸다 — 서장 간판 "그 너머는 건너편 가게로"의 거꾸로. 복선은 `data/story/news/cross_notice.tres`(붙었다 떨어진 쪽지)와 `data/commissions/variants/proxy_challenge.tres` "…정정하겠습니다". 드러남은 `data/commissions/variants/redirect_serafina_kept.tres`, 복선에 간판 소식 둘. 〔판〕
 - 칼과 사연: 층층 찌르기(장밋빛). 한 기둥에서 높이만 바꾸는 칼은 "숨길 것도 없지요" — 한 줄에 칸만 바꿔 적는 장부의 칼. 버릇 "물러서면 파고든다"는 "한 번만 봐 드립니다", 두 번째에는 셈을 받는다. 단은 7~15일차에 오르고 머문다. 〔판〕
-- 나오는 판: `data/commissions/story/ledger_serafina.tres` · `data/commissions/variants/proxy_challenge.tres` · `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/chains/dyers_3.tres` · `data/commissions/chains/appeal_1.tres` · `data/commissions/chains/appeal_3.tres` · `data/commissions/variants/draper_apron_s1_kept.tres` · `data/commissions/variants/draper_apron_s1_failed.tres` / 이름만 `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/washer_ledger.tres`, 088b: `data/story/news/serafina_sign_bent.tres` · `data/story/news/serafina_sign_plain.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres`
+- 나오는 판: `data/commissions/story/ledger_serafina.tres` · `data/commissions/variants/proxy_challenge.tres` · `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/chains/dyers_3.tres` · `data/commissions/chains/appeal_1.tres` · `data/commissions/chains/appeal_3.tres` · `data/commissions/variants/draper_apron_s1_kept.tres` · `data/commissions/variants/draper_apron_s1_failed.tres` / 이름만 `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/washer_ledger.tres`, 088b: `data/story/news/serafina_sign_bent.tres` · `data/story/news/serafina_sign_plain.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres`, 110: `data/commissions/story/league_serafina.tres`(8장 열쇠) · `data/story/news/league_talk.tres` · `data/story/chapter_08.tres`(열림 글 · 끝 글)
 
 ## bastiano
 - 이름: 바스티아노 — 상대 「바스티아노」(opponent_10) · 4 · 5장의 맞수(신념형 — 074 2016)
@@ -411,11 +411,11 @@
 - 바뀜의 궤적:
   - S0 1막: 법정 판의 원고(이름만) → 궂은일 둘(굴리엘모의 다리 · 세라피나의 손 — 해내면 `story.oath_bent`, 3장 첫 문단 "백작 댁 일") → 첫 피면 족한 세관 판 → 3장 곁에서 굴리엘모의 결투를 다 받아 주는 판. 궂은일을 돌려보내면 "칼은 또 있네"로 끝나고 남는 플래그가 없다. 〔판〕
   - S1 막간: `data/commissions/chains/appeal_2.tres` — 집사가 세운 학생 검객에 맞서 양봉가 쪽 대리 값을 제가 치른다('내 이름으로 남의 겨울을 빼앗았다는 말은 듣지 않겠소'). 갈림은 `story.oath_bent`로 가른 소식 둘(`data/story/news/appeal_count_bent.tres` · `data/story/news/appeal_count_plain.tres`). 〔판〕
-  - S2 2막: (방향) 끝을 보는 판을 되살리려는 자노비를 같은 젊은 귀족으로 알아보고, 다리를 사려던 제 옛 판을 들어 제 입으로 말린다. 〔노트만 → 110〕
+  - S2 2막: (방향) 끝을 보는 판을 되살리려는 자노비를 같은 젊은 귀족으로 알아보고, 다리를 사려던 제 옛 판을 들어 제 입으로 말린다. 110(끝)이 8장 곁 `data/commissions/story/league_leandro.tres`로 세웠다 — "남의 다리를 사려던 나라서 그 길을 알지"라며 자노비의 스승 람베르토에게 첫 피까지의 판을 청하고, 못 해내면 "자노비에게는 내 입으로 다시 말해 보겠네"(늘 해냄 138일차). 〔판〕
   - S3 3막: (방향) 칙령의 날, 판의 값을 백작 가의 돈이 아니라 제 이름으로 증언한다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 저택 앞 새벽 빵 줄을 그대로 두고, 체칠리아의 언덕과 이은 정원을 연다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 다리를 사려던 제빵사가 결투를 청하자 피하지도 되갚지도 않고 다 받아 준 뒤 가볍게 끝내 달라 한다 — "그 값이면 차라리 내가 맞겠네"(`data/commissions/story/amends_leandro.tres`). 복선은 `data/commissions/variants/count_toll.tres` "관리를 크게 다치게 하면 내 이름이 온 거리에 오르내릴 테니"(돈이 덮지 못하는 소문을 배운 손). 〔판〕
-- 나오는 판: `data/commissions/story/amends_leandro.tres` · `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/variants/count_toll.tres` · `data/commissions/chains/appeal_2.tres` · 소식 `data/story/news/appeal_count_bent.tres` · `data/story/news/appeal_count_plain.tres` / 이름만 `data/commissions/variants/court_beehive.tres`
+- 나오는 판: `data/commissions/story/amends_leandro.tres` · `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/variants/count_toll.tres` · `data/commissions/chains/appeal_2.tres` · 소식 `data/story/news/appeal_count_bent.tres` · `data/story/news/appeal_count_plain.tres` · 8장 곁 `data/commissions/story/league_leandro.tres` / 이름만 `data/commissions/variants/court_beehive.tres`
 
 ## silvio
 - 이름: 실비오 — 「향신료 상인 실비오」 · 이야기 의뢰인(2장 곁 포함)
@@ -582,16 +582,16 @@
 - 바뀜의 궤적:
   - S0 1막: 1막에 서지 않는다 — 다른 도시의 옛 결투장을 돌며 끝을 보는 판의 절차를 배웠다. 〔판〕
   - S1 막간: 1막에 서지 않는다 — 5장의 조례 소식(고쳐졌든 남았든)과 칙령 소문을 듣고 이 도시로 돌아온다. 〔비침〕
-  - S2 2막: (방향) 6장 곁 `data/commissions/story/circuit_prudenza.tres`에서 누이의 의뢰로 다리에 스침을 받고(101 끝 — 첫 얼굴, 표시 `zanobi_met`), 8장 열쇠에서 칼 든 팔, 9장의 옛 절차 판에는 람베르토 · 바스티아노가 곁에 서고, 11장에는 제 도전장을 들고 의뢰인으로 한 번 카운터에 서서 무장 해제를 청한다. 레안드로 · 바르톨로 · 로렌초 · 가스파로가 그 길목마다 한쪽에 선다(갈림은 각 장 계획이 정한다). 나머지는 110 · 115 · 121. 〔노트만 → 110〕
+  - S2 2막: (방향) 6장 곁 `data/commissions/story/circuit_prudenza.tres`에서 누이의 의뢰로 다리에 스침을 받고(101 끝 — 첫 얼굴, 표시 `zanobi_met`), 8장 열쇠 `data/commissions/story/league_serafina.tres`에서 칼 든 팔에 한 줄을 받고(110 끝 — 본보기 날에 낸 도전장, 늘 해냄 136일차 4단 · 138일차부터 5단. 받는 줄이 다리 → 다리 → 칼 든 팔로 올라간다 — 2904. 8장 곁 `data/commissions/story/league_leandro.tres`에서는 스승의 첫 피 판을 지켜보는 사람으로 말에만 선다), 9장의 옛 절차 판에는 람베르토 · 바스티아노가 곁에 서고, 11장에는 제 도전장을 들고 의뢰인으로 한 번 카운터에 서서 무장 해제를 청한다. 레안드로 · 바르톨로 · 로렌초 · 가스파로가 그 길목마다 한쪽에 선다(갈림은 각 장 계획이 정한다). 6장 곁 · 8장 열쇠는 〔판〕, 나머지(9장 · 11장)는 115 · 121. 〔노트만 → 115〕
   - S3 3막: (방향) 칙령의 날, 판관 이레네 앞에서 아버지의 이름을 "첫 피까지"의 판으로 공증 장부에 다시 적게 한다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 옛 결투장 터에서 람베르토의 자리를 이어, 끝을 보지 않는 판의 입회인이 된다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 11장 다시 청함의 둘째 판 앞에서, 끝까지를 고집하던 그가 제 도전장의 "끝까지"에 줄을 긋고 처음 "첫 피까지"를 묻는다. 복선은 6장 곁 누이의 의뢰 `data/commissions/story/circuit_prudenza.tres` 사연의 "판관 앞에 서기 전에 동생 다리에 줄 하나" — 그 줄을 받고도 이름이 꺾이지 않았던 날. 〔노트만 → 121〕
 - 칼과 사연: 끝 보기(제비꽃빛). 같은 예비 1.6초에서 칼끝을 뒤로 크게 끌고 어깨를 다 연 단발(다 연 어깨 — 막기를 뗐다 다시 올려야 받아낸다)과, 들어오면 끝까지 몰아쳐 늘 가운데 찌르기로 끝나는 이어 찌르기가 갈린다. 4단부터 다 연 어깨의 가운데가 높이를 고른다. 버릇 "두 번 물러서 헛치게 하면 곧장 다시 든다"는 아버지가 진 판에서 내준 한 걸음을 다시는 내주지 않으려는 손이다. 1단은 6장 곁(늘 해냄 손 82일차 — 101의 걷기 값이 가정과 같아 단의 날은 그대로, 2814. 늦은 손은 그날의 단으로 처음 만난다)부터, 2단부터 96 · 110 · 124 · 138일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_15.tres`(연습 화면 — 1단부터) · `data/commissions/variants/dance_dawn.tres`(일정 밖 · 연습 화면) · `data/commissions/story/circuit_prudenza.tres`(6장 곁 — 첫 얼굴) · ㉠ 끝 판 `data/commissions/chains/letter_4.tres`(124일차)
+- 나오는 판: 상대 파일 `data/opponents/opponent_15.tres`(연습 화면 — 1단부터) · `data/commissions/variants/dance_dawn.tres`(일정 밖 · 연습 화면) · `data/commissions/story/circuit_prudenza.tres`(6장 곁 — 첫 얼굴) · ㉠ 끝 판 `data/commissions/chains/letter_4.tres`(124일차) · 8장 열쇠 `data/commissions/story/league_serafina.tres`(136일차 — 칼 든 팔) · `data/story/chapter_08.tres`(끝 글 · 증인 줄) · 이름만 `data/commissions/story/league_leandro.tres` · `data/story/news/yard_gate.tres`("젊은 귀족 하나")
 
 ## diamante
 - 이름: 디아만테 — 상대 「디아만테」(opponent_16) · 법정 대리 투사(다툼의 한쪽이 판마다 사는 칼, 법정의 사람이 아니다) · 말씨는 사무적인 "-습니다", 무엇이든 수로 말한다("세 합에 한 걸음입니다")
-- 겉의 바람: 절차와 기록이 있는 법정 결투가 골목의 결투보다 옳다는 것을 판마다 보이는 것. 판값과 합의 수와 물러선 걸음을 다 적게 하고, 적힌 대로만 친다. 법을 배우는 페루초가 그 박에서 제 교본을 보고, 칙령을 베끼는 니노의 장부에 그녀의 판이 가장 먼저 적힌다. 세라피나가 끝을 적어 왔다면, 그녀는 합을 센다. 7장에서는 "받아 준 합을 다 세고" 판값은 장부에 적는 사람으로 서고(`data/story/chapter_07.tres` 끝 글 · 열쇠 `data/commissions/story/purse_nella.tres`의 "먼저 치면 길드가 그것부터 적어요"), 페루초는 증인 줄에서 합을 끝까지 센다. 니노의 장부에 가장 먼저 적히는 것은 7장 글에 서지 않았다. 〔판〕
+- 겉의 바람: 절차와 기록이 있는 법정 결투가 골목의 결투보다 옳다는 것을 판마다 보이는 것. 판값과 합의 수와 물러선 걸음을 다 적게 하고, 적힌 대로만 친다. 법을 배우는 페루초가 그 박에서 제 교본을 보고, 칙령을 베끼는 니노의 장부에 그녀의 판이 가장 먼저 적힌다. 세라피나가 끝을 적어 왔다면, 그녀는 합을 센다. 7장에서는 "받아 준 합을 다 세고" 판값은 장부에 적는 사람으로 서고(`data/story/chapter_07.tres` 끝 글 · 열쇠 `data/commissions/story/purse_nella.tres`의 "먼저 치면 길드가 그것부터 적어요"), 페루초는 증인 줄에서 합을 끝까지 센다. 니노의 장부에 가장 먼저 적히는 것은 7장 글에 서지 않았다. "세라피나가 끝을 적어 왔다면, 그녀는 합을 센다"는 8장 `data/story/chapter_08.tres`의 증인 줄(110 끝 — 7장을 해낸 손에게만: "본보기 날의 합을 제 장부에도 세어 두었다")이 보인다. 〔판〕
 - 속의 필요: 진 쪽의 이름이 지워지지 않는 판. 골목의 판은 이긴 쪽의 말로만 남고 진 쪽은 이름째 잊힌다 — 법정은 적어도 끝을 적는다. 그래서 지는 판에서도 기록인 앞에 제 이름을 먼저 댄다. 그녀의 옳음이 이것이다. 7장 해낸 끝 글에서 "진 쪽 줄에 제 이름을 먼저 댔다". 〔판〕
 - 장점이 곧 약점: 정확함. 정한 박(셋 겨루고 한 번 물러섬)을 어기지 않는 칼이 공정하고, 같은 정확함이 "판값은 판값입니다"로 누가 왜 그 판을 샀는지에는 눈을 감게 한다 — 넬라의 빨래터 다툼에서 법정에 갈 돈이 있는 쪽의 칼로 서는 까닭. 7장 열쇠는 그녀를 "길드가 산" 칼로, 정한 박(세 합에 한 걸음)을 지키는 칼로 보이되, 누가 왜 샀는지에 눈을 감는 면은 아직 말로 나오지 않는다. 〔비침〕
 - 바뀜의 궤적:
@@ -602,22 +602,22 @@
   - S4 엔딩 뒤: (방향) 법정을 떠나 골목의 판도 맡는 떠돌이 투사가 된다 — 판값을 받기 전에 누가 왜 내는지부터 묻는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 10장 열쇠에서 판을 산 쪽이 부당했음을 알자 이미 받은 판값을 돌려주고, 기록의 진 쪽 줄 곁에 제 이름을 적어 남긴다 — 수로만 말하던 사람이 셈을 거꾸로 돌리는 단 한 번. 복선은 7장 끝 글 둘의 한마디 "판값은 장부에 적습니다, 누가 냈는지까지"(`data/story/chapter_07.tres` — 105가 세움, 해냄 · 못 해냄 모두). 놀라움 자리는 118. 〔노트만 → 118〕
 - 칼과 사연: 합 세기(진달래빛). 예비 두 박(1.4초)에 박 0.7로 늘 셋을 치고, 둘째는 늘 다른 줄, 셋째는 첫째의 자리로 돌아온다 — 박은 판 내내 같아 셀 것이 없고 읽을 것은 자리뿐이다. 4단부터 돌아오는 셋째의, 5단부터 둘째의 높이를 고른다. 버릇 "제 칼이 세 합 내리 막히면 한 걸음 물러서며 낮게 벤다 — 그사이 상대가 한 대라도 맞으면 셈은 처음부터"는 기록인에게 합을 세게 하는 자리다. 1단은 7장 열쇠(105 — 108일차 가정)부터, 2단부터 129 · 150 · 171 · 192일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_16.tres`(연습 화면 — 1단부터) · `data/commissions/variants/draper_proxy.tres`(일정 밖 · 연습 화면) · 7장 열쇠 `data/commissions/story/purse_nella.tres` · `data/story/chapter_07.tres`(끝 글) · 판의 글은 118부터 더한다
+- 나오는 판: 상대 파일 `data/opponents/opponent_16.tres`(연습 화면 — 1단부터) · `data/commissions/variants/draper_proxy.tres`(일정 밖 · 연습 화면) · 7장 열쇠 `data/commissions/story/purse_nella.tres` · `data/story/chapter_07.tres`(끝 글) · `data/story/chapter_08.tres`(증인 줄) · 판의 글은 118부터 더한다
 
 ## lamberto
 - 이름: 람베르토 — 상대 「람베르토」(opponent_17) · 옛 결투장의 노검객, 끝을 본 판의 마지막 입회인 · 말씨는 느리고, 이제는 쓰지 않는 옛 낱말(입회 · 결판)을 섞는다
-- 겉의 바람: 찾아온 자노비에게 옛 결투장의 절차를 처음부터 가르치는 것 — 도전장의 꼴, 입회인의 자리, 합을 세는 법. 바스티아노가 아는 것이 조례의 절차라면 그가 아는 것은 조례보다 오래된 절차다. 광장에서 브루노가 결투를 말리는 쪽에 칼을 차고 서는 동안, 그는 아무도 오지 않는 결투장 터를 지킨다 — 자리를 지키는 두 늙은 병사의 다른 쪽. 〔노트만 → 110〕
-- 속의 필요: 끝을 본 판의 무게를 다음 사람에게 넘기지 않는 것. 그는 그 판을 끝까지 지켜본 마지막 입회인이고, 그날 끝을 확인하는 줄을 제 입으로 읽었다. 절차를 가르치는 것은 그 줄만은 누구도 다시 읽지 않게 하려는 것이다 — 판관 이레네와 같은 무게를 지고 다른 쪽으로 내려놓는 사람(3막의 거울). 〔노트만 → 110〕
-- 장점이 곧 약점: 기억. 절차를 한 줄도 빠짐없이 아는 기억이 그를 스승으로 세우고, 같은 기억이 닫혀 있던 그 판의 문을 여는 열쇠가 된다 — 그가 가르치지 않으면 자노비의 도전장은 꼴을 갖추지 못한다. 그의 옳음 — 절차 없는 칼은 골목에서 끝을 본다. 〔노트만 → 110〕
+- 겉의 바람: 찾아온 자노비에게 옛 결투장의 절차를 처음부터 가르치는 것 — 도전장의 꼴, 입회인의 자리, 합을 세는 법. 바스티아노가 아는 것이 조례의 절차라면 그가 아는 것은 조례보다 오래된 절차다. 광장에서 브루노가 결투를 말리는 쪽에 칼을 차고 서는 동안, 그는 아무도 오지 않는 결투장 터를 지킨다 — 자리를 지키는 두 늙은 병사의 다른 쪽. 8장 곁 `data/commissions/story/league_leandro.tres`의 사연이 "자노비라는 젊은이가 옛 결투장 터의 람베르토 노인에게 끝을 보는 판의 절차를 배운다네"로, 7장 뒤 소식 `data/story/news/yard_gate.tres`가 문을 다시 연 노인으로 세운다(110 끝). 브루노와의 짝은 아직 글에 없다. 〔판〕
+- 속의 필요: 끝을 본 판의 무게를 다음 사람에게 넘기지 않는 것. 그는 그 판을 끝까지 지켜본 마지막 입회인이고, 그날 끝을 확인하는 줄을 제 입으로 읽었다. 절차를 가르치는 것은 그 줄만은 누구도 다시 읽지 않게 하려는 것이다 — 판관 이레네와 같은 무게를 지고 다른 쪽으로 내려놓는 사람(3막의 거울). 8장 곁 사연 둘째 문단의 "절차를 다 읊다가 마지막 줄 앞에서, 그다음은 늙은이가 잊었소"로만 비친다 — 그 줄의 뜻은 풀지 않는다(115). 〔비침〕
+- 장점이 곧 약점: 기억. 절차를 한 줄도 빠짐없이 아는 기억이 그를 스승으로 세우고, 같은 기억이 닫혀 있던 그 판의 문을 여는 열쇠가 된다 — 그가 가르치지 않으면 자노비의 도전장은 꼴을 갖추지 못한다. 그의 옳음 — 절차 없는 칼은 골목에서 끝을 본다. 8장 곁 사연의 "절차를 배운다네"와 소식 `data/story/news/yard_gate.tres`의 "젊은 귀족 하나가 드나든다나"로만 비친다. 〔비침〕
 - 바뀜의 궤적:
-  - S0 1막: 1막에 서지 않는다 — 문 닫힌 옛 결투장 터를 혼자 지키며 입회인 명부를 간수했다. 〔노트만 → 110〕
-  - S1 막간: 1막에 서지 않는다 — 막간에 자노비가 터로 찾아와 절차를 묻고, 그는 처음 한 번 문을 닫는다. 〔노트만 → 110〕
-  - S2 2막: (방향) 8장 곁에서 레안드로의 의뢰에 상대로 선다 — 자노비를 말리려는 젊은 백작이 그 스승에게 첫 피의 판을 청하고, 그는 옛 절차대로 받는다. 9장 곁에서는 의뢰인으로 카운터에 서고, 9장의 옛 절차 판에 바스티아노와 함께 선다. 〔노트만 → 110〕
+  - S0 1막: 1막에 서지 않는다 — 문 닫힌 옛 결투장 터를 혼자 지키며 입회인 명부를 간수했다. 소식 `data/story/news/yard_gate.tres`의 "옛 결투장 터를 지키던"으로만 비친다(명부는 아직 글에 없다). 〔비침〕
+  - S1 막간: 1막에 서지 않는다 — 막간에 자노비가 터로 찾아와 절차를 묻고, 그는 처음 한 번 문을 닫는다. 110의 글에는 서지 않았다(소식은 문을 "다시 열었다"만 말한다) — 9장의 글로. 〔노트만 → 115〕
+  - S2 2막: (방향) 8장 곁에서 레안드로의 의뢰에 상대로 선다 — 자노비를 말리려는 젊은 백작이 그 스승에게 첫 피의 판을 청하고, 그는 옛 절차대로 받는다. 9장 곁에서는 의뢰인으로 카운터에 서고, 9장의 옛 절차 판에 바스티아노와 함께 선다. 8장 곁 `data/commissions/story/league_leandro.tres`(110 끝 — 첫 얼굴 늘 해냄 138일차 1단, 정산하면 표시 `lamberto_met`. 해내면 "첫 피에서 노인이 칼을 거두고 결판이라 하더군")는 〔판〕, 9장은 〔노트만 → 115〕
   - S3 3막: (방향) 칙령의 날, 판관 이레네의 판에 마지막 입회인으로 서서, 끝을 확인하는 줄을 읽지 않고 명부를 덮는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 입회인 명부를 자노비에게 넘기고, 결투장 터의 문을 끝을 보지 않는 판에만 연다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 9장 곁의 의뢰로, 제가 가르친 절차를 그대로 맡기되 마지막 줄(끝을 봄)만 빼고 판을 청한다 — 한 줄도 빼지 않던 사람이 제 손으로 지우는 단 한 줄. 복선은 8장 곁에서 레안드로에게 절차를 읊다가 마지막 줄 앞에서 멈추는 한마디 "그다음은 늙은이가 잊었소"(110이 세움). 〔노트만 → 115〕
-- 칼과 사연: 자리 잡기(푸른 쇳빛). 예비 1.8초 · 박 0.8로 늘 먼저 들고, 첫 칼은 늘 아래다. 길은 둘 — 친 두 줄을 지키고 한 줄을 비우는 지킨 자리(비운 줄로 받아친다)와 한 줄에서 치고 물러서는 옮긴 자리(따라붙는다). 막기는 쉽고 읽을 것은 막은 뒤다. 4단부터 둘째의 높이를, 5단부터 지킨 자리에 셋째를 둔다. 버릇 "두 번 닿으면 위에서 크게 받아친다 — 쥔 막기를 뗐다 다시 올려라"는 합을 주고받는 옛 결투장의 예법이다. 1단은 8장 곁(110 — 136일차 가정)부터, 2단부터 164 · 192 · 220 · 248일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_17.tres`(연습 화면 — 1단부터) · `data/commissions/variants/bet_witness.tres`(일정 밖 · 연습 화면) · 판의 글은 110부터
+- 한 번의 놀라움: 9장 곁의 의뢰로, 제가 가르친 절차를 그대로 맡기되 마지막 줄(끝을 봄)만 빼고 판을 청한다 — 한 줄도 빼지 않던 사람이 제 손으로 지우는 단 한 줄. 복선은 8장 곁에서 레안드로에게 절차를 읊다가 마지막 줄 앞에서 멈추는 한마디 "그다음은 늙은이가 잊었소"(110이 세움 — `data/commissions/story/league_leandro.tres` 사연 둘째 문단, 레안드로의 입으로 전해진다). 〔노트만 → 115〕
+- 칼과 사연: 자리 잡기(푸른 쇳빛). 예비 1.8초 · 박 0.8로 늘 먼저 들고, 첫 칼은 늘 아래다. 길은 둘 — 친 두 줄을 지키고 한 줄을 비우는 지킨 자리(비운 줄로 받아친다)와 한 줄에서 치고 물러서는 옮긴 자리(따라붙는다). 막기는 쉽고 읽을 것은 막은 뒤다. 4단부터 둘째의 높이를, 5단부터 지킨 자리에 셋째를 둔다. 버릇 "두 번 닿으면 위에서 크게 받아친다 — 쥔 막기를 뗐다 다시 올려라"는 합을 주고받는 옛 결투장의 예법이다. 1단은 8장 곁(110 — 늘 해냄 손 138일차. 109의 가정 136 안팎과 맞아 단의 날은 그대로, 2907. 못 해내는 손은 174일차에 2단으로 처음 만난다)부터, 2단부터 164 · 192 · 220 · 248일차. 〔판〕
+- 나오는 판: 상대 파일 `data/opponents/opponent_17.tres`(연습 화면 — 1단부터) · `data/commissions/variants/bet_witness.tres`(일정 밖 · 연습 화면 — 그를 만난 표시가 문, 꼬리 자리는 113) · 8장 곁 `data/commissions/story/league_leandro.tres`(첫 얼굴) · 소식 `data/story/news/yard_gate.tres` · 판의 글은 115가 잇는다
 
 ## vincenza
 - 이름: 빈첸차 — 상대 「빈첸차」(opponent_18 — 114가 세움) · 항구 의뢰소 주인(끝을 보는 판도 받던 셋째 가게) · 말씨는 반말이 섞인 거친 항구 말, 셈은 배삯과 물때로 한다
@@ -643,11 +643,11 @@
 - 바뀜의 궤적:
   - S0 1막: 1막에 서지 않는다 — 다른 도시들에서 칙령의 초안을 모았다. 〔노트만 → 3막〕
   - S1 막간: 1막에 서지 않는다 — 5장의 조례 소식을 듣고 막간에 이 도시로 순회해 온다. 〔비침〕
-  - S2 2막: (방향) 장마다 끝 글 · 증인 줄 · 소식으로만 선다(101 끝 — `data/story/chapter_06.tres`의 끝 글 셋과 증인 줄 둘이 처음, 증인 줄의 표시는 5장 끝 표시. 첫 소식 `data/story/news/circuit_draft.tres`(칙령 초안 — 6장 뒤)는 105 끝 — 2808. 7장 열림 글 · 증인 줄 `data/story/chapter_07.tres`("끝을 보지 않은 판만 장부에 따로 베껴 두었다")가 이었고, 그 뒤 110 · 115 · 118 · 121이 한 줄씩). 자노비의 판, 디아만테의 기록, 람베르토의 명부가 그녀의 장부에서 만난다. 〔판〕
+  - S2 2막: (방향) 장마다 끝 글 · 증인 줄 · 소식으로만 선다(101 끝 — `data/story/chapter_06.tres`의 끝 글 셋과 증인 줄 둘이 처음, 증인 줄의 표시는 5장 끝 표시. 첫 소식 `data/story/news/circuit_draft.tres`(칙령 초안 — 6장 뒤)는 105 끝 — 2808. 7장 열림 글 · 증인 줄 `data/story/chapter_07.tres`("끝을 보지 않은 판만 장부에 따로 베껴 두었다")가 이었고, 110 끝 — 8장 `data/story/chapter_08.tres`의 끝 글 셋(해내면 "판관 이레네가 그 줄을 베껴 갔다", 못 해내면 "끝을 보자는 말까지 그대로 적었다")과 형편 줄의 "판관석"이 이었다. 그 뒤 115 · 118 · 121이 한 줄씩). 자노비의 판, 디아만테의 기록, 람베르토의 명부가 그녀의 장부에서 만난다. 〔판〕
   - S3 3막: (방향) 칙령의 날, 제 칼을 들고 판에 선다 — 칼이 떨어지되 꺾이지 않는 판(가스파로 · 세라피나 · 바스티아노의 3막 줄과 같은 판)이고, 니노가 진 쪽에서 먼저 놓아 본 사람으로 그 앞에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 그 판을 제 장부에 처음 적고, 제 칼집에 끈을 감은 채 다음 도시로 순회를 떠난다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 칙령의 날, 사적인 결투를 끝내러 온 판관이 스스로 칼을 들고 카운터에 서서 판을 청한다 — 모두를 적던 손이 처음 제 칼을 적게 하는 판. 복선은 연계 ㉡에서 파스콰가 흘리는 말 "판관 나리가 밤마다 칼을 닦아요"(106이 `data/commissions/chains/inn_2.tres`에 세움). 〔노트만 → 3막〕
-- 나오는 판: `data/story/chapter_06.tres`(열림 글 · 끝 글 셋 · 증인 줄 둘) · `data/commissions/story/circuit_adele.tres`(사연의 "순회 판관 이레네") · `data/story/news/circuit_draft.tres` · `data/story/chapter_07.tres`(열림 글 · 증인 줄) · `data/commissions/chains/inn_2.tres`(복선)
+- 나오는 판: `data/story/chapter_06.tres`(열림 글 · 끝 글 셋 · 증인 줄 둘) · `data/commissions/story/circuit_adele.tres`(사연의 "순회 판관 이레네") · `data/story/news/circuit_draft.tres` · `data/story/chapter_07.tres`(열림 글 · 증인 줄) · `data/commissions/chains/inn_2.tres`(복선) · `data/story/chapter_08.tres`(끝 글 셋)
 
 ## prudenza
 - 이름: 프루덴차 — 「자노비의 누이 프루덴차」 · 6장 곁 의뢰인 · 연계 의뢰인(㉠ 누이의 편지)
@@ -657,11 +657,11 @@
 - 바뀜의 궤적:
   - S0 1막: 1막에 서지 않는다 — 아버지가 진 판의 뒤처리와 집안 빚을 갚느라 성 안의 셈집을 돌았다. ㉠의 첫 판 `data/commissions/chains/letter_1.tres`(105일차)가 빚 장부의 한 줄 — 빚에 몰린 바르톨로의 빚을 사는 판으로 보인다. 〔판〕
   - S1 막간: 1막에 서지 않는다 — 다른 도시를 돌던 자노비가 5장 조례 고침과 칙령 소문에 돌아오자, 그가 쓴 도전장을 편지로 먼저 받아 서랍에 넣어 둔다. 같은 첫 판 `data/commissions/chains/letter_1.tres`의 사연이 서랍의 편지를 말한다. 〔판〕
-  - S2 2막: (방향) 6장 곁 `data/commissions/story/circuit_prudenza.tres`에서 자노비의 다리에 스침 하나를 맡기고(101 끝 — 장 첫날 + 2, 늘 해냄 82일차), ㉠에서는 동생이 옛 판에 부르려던 칼 로렌초를 상대로 판을 맡겨 동생보다 먼저 첫 피에서 끝나는 판을 거리에 보인다. 끝 판이 8장의 매듭이고, 돌려보내면 ㉠이 닫혀 편지는 서랍에 남는다. 106(끝)이 ㉠ 넷을 세웠다 — 105일차 바르톨로(첫 피 + 찌르기 금지) `data/commissions/chains/letter_1.tres` · 114일차 로렌초(첫 피 · 종 전) `data/commissions/chains/letter_2.tres` · 119일차 페루초(칼 든 팔) `data/commissions/chains/letter_3.tres` · 124일차 자노비(다리 + 물러섬 금지) `data/commissions/chains/letter_4.tres`, 해냄 표시 `letter_kept`. 11장 증인 후보 줄은 121로(해냄 표시로 갈린다). 〔판〕
+  - S2 2막: (방향) 6장 곁 `data/commissions/story/circuit_prudenza.tres`에서 자노비의 다리에 스침 하나를 맡기고(101 끝 — 장 첫날 + 2, 늘 해냄 82일차), ㉠에서는 동생이 옛 판에 부르려던 칼 로렌초를 상대로 판을 맡겨 동생보다 먼저 첫 피에서 끝나는 판을 거리에 보인다. 끝 판이 8장의 매듭이고, 돌려보내면 ㉠이 닫혀 편지는 서랍에 남는다. 106(끝)이 ㉠ 넷을 세웠다 — 105일차 바르톨로(첫 피 + 찌르기 금지) `data/commissions/chains/letter_1.tres` · 114일차 로렌초(첫 피 · 종 전) `data/commissions/chains/letter_2.tres` · 119일차 페루초(칼 든 팔) `data/commissions/chains/letter_3.tres` · 124일차 자노비(다리 + 물러섬 금지) `data/commissions/chains/letter_4.tres`, 해냄 표시 `letter_kept`. 8장 `data/story/chapter_08.tres`의 증인 줄(110 끝 — ㉠을 해낸 손에게만: "광장 끝에서 동생의 칼 든 팔만 보았다"). 11장 증인 후보 줄은 121로(해냄 표시로 갈린다). 〔판〕
   - S3 3막: (방향) 칙령의 날, 아버지의 판에서 남은 마지막 빚을 제 이름으로 갚고 집안 장부를 닫는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 집안 문패에 동생 이름 곁에 제 이름을 새겨 단다. 〔노트만 → 3막〕
 - 한 번의 놀라움: ㉠의 끝 판에서 동생 대신 제 이름을 의뢰서에 쓰고 집안의 판을 청한다 — 말리기만 하던 누이가 처음 제 이름을 건다. 복선은 `data/commissions/story/circuit_prudenza.tres` 사연 끝의 "의뢰서 이름 칸에는 동생 이름을 썼습니다. 먼저 쓴 이름은 지웠고요"(101이 세움). 106이 `data/commissions/chains/letter_4.tres`에서 풀었다 — 의뢰인 이름 칸이 "자노비의 누이 프루덴차"에서 "프루덴차"로 바뀌고, 해냄 · 못 해냄 모두 "의뢰서엔 제 이름이 남았다"로 닫는다. 〔판〕
-- 나오는 판: `data/commissions/story/circuit_prudenza.tres` · `data/commissions/chains/letter_1.tres` · `data/commissions/chains/letter_2.tres` · `data/commissions/chains/letter_3.tres` · `data/commissions/chains/letter_4.tres`
+- 나오는 판: `data/commissions/story/circuit_prudenza.tres` · `data/commissions/chains/letter_1.tres` · `data/commissions/chains/letter_2.tres` · `data/commissions/chains/letter_3.tres` · `data/commissions/chains/letter_4.tres` · `data/story/chapter_08.tres`(증인 줄)
 
 ## pasqua
 - 이름: 파스콰 — 「여관 안주인 파스콰」 · 연계 의뢰인(㉡ 판관의 여관)
