@@ -1275,3 +1275,11 @@
 - 콘체타: 칠 옮김 드레스 · 머릿수건 `71526D` → `6D5472`(121457px) · 그림자 `61445D` → `5B4560`(39004px), 옮긴 뒤 드레스 `6D5472`(290° · Y 0.359). 굳은 확인 25 PASS · 2 FAIL — 둘 다 걸린 채 받음: `no-red`(어두운 선 가장자리 297화소 — V ≥ 0.40의 붉은 화소 0 · 붉은 덩이 0 · 눈에 붉은 것 없음) · `basket-lemon`(바구니 윗끝이 턱 + 1.0 Fh보다 5화소 위 — 눈에 어색하지 않음). 게임 그림 `assets/art/clients/concetta.png` sha `51A54A0F2DC5DA3B589A80925D650799877B3C9C1A8BEFE9C6BC0AEFCA0A13C1`.
 - 모데스토: 칠 옮김 앞치마 `BA797C` → `AA747C` · 그림자 `9C6265` → `93646B`(옮긴 뒤 앞치마 `AA747C` · 351.1° · Y 0.502). **입 손질**(생성 0장): 막대가 마이크 · 물고 있는 막대로 읽혀 상자 (221, 296, 40, 16)를 살빛으로 덮고 다문 선을 그림(스크립트 `%TEMP%\bravi-111b\s1b\mouth-modesto-2.ps1`). 굳은 확인 17 PASS · 4 FAIL — 모두 걸린 채 받음: `brow-lift`(0.0301 / −0.0339 Fh — 머리 기울기) · `sheet-chest`(턱 + 0.185 Fh — 얼굴과 겹침 0) · `sheet-blank`(58화소 — 종이를 쥔 손가락 선, 글자 없음) · `counter-line`(잉크 공 가운데 y 614 > 590 — 카운터 합성에서 공이 거의 다 보임). 게임 그림 `assets/art/clients/modesto.png`(입 손질본 `modesto-450-m3.png`) sha `05AAD513E122524281A7C43586975034DE460EAFE053832A56FBE46B512134FF`.
 - 재기 출력: `%TEMP%\bravi-111b\measure-S1a.txt` · `measure-S1b.txt`. 기존 의뢰인 서른다섯 · 짝 전신 일곱의 해시는 작업 0 ③(`hashes-now.txt` 42줄)과 같았다.
+
+### 계획 106b2 (2026-12-15, 파스콰의 머릿수건 · 열쇠 다시 그림. 호출 1 / 상한 2)
+
+호출은 하나다(`gpt-6.2-sol` · `high` · `read-only`, 한 장 길). 첫 시도를 받았다.
+
+- 입력: 프롬프트 `docs/style/prompts/106b2-pasqua.txt`, 기준 그림 `docs/style/basis/client-pasqua.png`. thread `01a27612-6b09-7a80-80c6-c1dd8060a641`. 결과 1024×1536 `docs/style/generated/106b2-pasqua.png`(= `basis/client-pasqua-106b2.png`) sha256 `d054a47e1f7490e5a67b83b1c28a8ca8a6b30fac0fa19b17ff8552255549c830`.
+- 붙이기: 원천 `basis/client-pasqua-106b2-cut.png`(배경 지움 · 칠 맞춤 5부류, 최대 채널 차 7)를 명세 `docs/style/samples/106b2-client-pasqua-paste.psd1`의 `Paste` 둘로 옛 그림에 붙임 — 머릿수건 Map `0.4389,0,0`, 열쇠 Map `0.4389,1,-4`. 영역 밖 바뀐 화소 0 · 보호 영역 0 · 알파 바뀜은 영역 안뿐 · 다시 돌려 같음. 게임 그림 sha256 `19d83d6b1d376d61762d39c37aada3df7c332d6a233b6615ffbca3135435e4cf`.
+- 배운 것: 기준 그림을 주고 `Change:` 두 줄만 바꾸라 하면 크기 · 자리가 Map 1px 안으로 맞는다(Map 하나로 붙음). 열쇠는 새 그림이 카운터 윗선을 2px 넘어 dy로 5px 올렸고(몸 아래 끝 y 622 · 바깥선 628), 올리자 원천 아래쪽의 카운터 선이 드러나 붙임 영역 아래를 y 649로 줄였다. 옛 106b 호출 기록 폴더 `pasqua-1`과 이름이 겹쳐 새 호출은 비껴 썼다. PowerShell로 문서에 덧붙일 때 백틱 뒤의 `0` · `b`가 제어 문자로 풀린다 — 문서는 Edit로 쓴다.
