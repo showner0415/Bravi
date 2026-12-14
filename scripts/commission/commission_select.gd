@@ -640,6 +640,9 @@ static func help_text(opponent: OpponentData, attacks: Array, no_retreat := fals
 			with_habit.append_array(habit_long)
 			if withdraw_at >= 0 and help_lines("\n".join(with_habit)) > HELP_LINES - 1:
 				lines[withdraw_at] = DuelHud.HELP_WITHDRAW_SHORT % Controls.help_name(&"step_forward")
+	# 밀치기 줄이 없는 상대는 버릇을 붙이기 전의 바탕이 한도를 넘을 때만 빠지기 줄을 짧은 꼴로 쓴다(결정 2903 — 가림과 빠지기가 함께 서는 람베르토).
+	elif withdraw_at >= 0 and help_lines("\n".join(lines)) > HELP_LINES:
+		lines[withdraw_at] = DuelHud.HELP_WITHDRAW_SHORT % Controls.help_name(&"step_forward")
 	# 버릇 줄은 한도 안에 들 때만 선다(긴 꼴 → 짧은 꼴 → 뺌). 상대마다 버릇이 제 것이라 모든 트리거에 선다(결정 1492 · 1660).
 	if not habit_long.is_empty():
 		var with_long: Array[String] = lines.duplicate()
