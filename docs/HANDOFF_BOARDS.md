@@ -973,7 +973,7 @@
 
 ### 판 S-L-5 — 2막 중간(계획 113, 2026-12-15 — 사용자가 직접 치르는 판. **막지 않는다** — 답이 오기 전에도 113a로 가고, 답은 뒤 계획의 몫(113b · 113c · d · 116 · 117 · 120)을 고친다. 결정 2962)
 
-- **저장**(`tools\play-story-ch1.ps1 -Day N` — 모두 `STORY SAVE OK`, 사는 손의 걷기 그대로 돈 · 산 물건까지):
+- **저장**(`tools\play-story-ch1.ps1 -Day N` — 모두 `STORY SAVE OK`, 사는 손의 걷기 그대로 돈 · 산 물건까지) — **113b 뒤에는 다시 만들어 쓴다**: 139일차부터 꼬리가 `tail_d1~7`이라 150 · 164 · 165일차 저장은 아래 `tail_c` 앞 셋이 아니라 `tail_d`를 보고, 물음 ②(꼬리가 지루한가)는 둘째 세트를 두고 묻는 것이 된다.
   - `-Day 126`(늘 해냄 · 줄 6) 앞 셋: `bet_head`(07 굴리엘모 7단) · `usurer_exam`(13 마르치아 6단) · `legs_only_s2_kept`(02 브루노 8단), 줄 6에 `clara_mask_s2` · `throw_match_s2` · `draper_apron_s2`가 더 선다. **`clara_mask_s2`는 넷째 손님이라 앞 셋에 안 든다 — 앞 판 하나를 돌려보내거나 다음 날로 넘기면 선다.** 130까지 이어 치르면 바르톨로 9단 · 로렌초 8단 꼬리 판(112 · 112b 볼 거리).
   - `-Day 136`(늘 해냄 · 8장 첫날 아침 · 줄 7 — `STORY SAVE ACTSHOP hand=always league_first=136`): `league_serafina`(15 자노비 4단 — 열쇠) · `milliner_hold_s2`(06 베아트리체 7단) · `first_blood_usurer_s2`(03 로렌초 8단). 138 곁 `league_leandro` × 람베르토 첫 얼굴을 이어 치름.
   - `-Day 150`(늘 해냄 · 줄 7): `marketday_2`(11 로산나 6단) · `milliner_hold_s2` · `first_blood_usurer_s2`. 154 `leaflet_2` 차례 · 159 `marketday_3`을 이어 치름.

@@ -587,7 +587,7 @@
   - S4 엔딩 뒤: (방향) 옛 결투장 터에서 람베르토의 자리를 이어, 끝을 보지 않는 판의 입회인이 된다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 11장 다시 청함의 둘째 판 앞에서, 끝까지를 고집하던 그가 제 도전장의 "끝까지"에 줄을 긋고 처음 "첫 피까지"를 묻는다. 복선은 6장 곁 누이의 의뢰 `data/commissions/story/circuit_prudenza.tres` 사연의 "판관 앞에 서기 전에 동생 다리에 줄 하나" — 그 줄을 받고도 이름이 꺾이지 않았던 날. 〔노트만 → 121〕
 - 칼과 사연: 끝 보기(제비꽃빛). 같은 예비 1.6초에서 칼끝을 뒤로 크게 끌고 어깨를 다 연 단발(다 연 어깨 — 막기를 뗐다 다시 올려야 받아낸다)과, 들어오면 끝까지 몰아쳐 늘 가운데 찌르기로 끝나는 이어 찌르기가 갈린다. 4단부터 다 연 어깨의 가운데가 높이를 고른다. 버릇 "두 번 물러서 헛치게 하면 곧장 다시 든다"는 아버지가 진 판에서 내준 한 걸음을 다시는 내주지 않으려는 손이다. 1단은 6장 곁(늘 해냄 손 82일차 — 101의 걷기 값이 가정과 같아 단의 날은 그대로, 2814. 늦은 손은 그날의 단으로 처음 만난다)부터, 2단부터 96 · 110 · 124 · 138일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_15.tres`(연습 화면 — 1단부터) · `data/commissions/variants/dance_dawn.tres`(일정 밖 · 연습 화면) · `data/commissions/story/circuit_prudenza.tres`(6장 곁 — 첫 얼굴) · ㉠ 끝 판 `data/commissions/chains/letter_4.tres`(124일차) · 8장 열쇠 `data/commissions/story/league_serafina.tres`(136일차 — 칼 든 팔) · `data/story/chapter_08.tres`(끝 글 · 증인 줄) · 이름만 `data/commissions/story/league_leandro.tres` · `data/story/news/yard_gate.tres`("젊은 귀족 하나")
+- 나오는 판: 상대 파일 `data/opponents/opponent_15.tres`(연습 화면 — 1단부터) · `data/commissions/variants/dance_dawn.tres`(139일차부터 둘째 꼬리 세트 첫 파일의 맨 앞(113b) · 연습 화면) · `data/commissions/story/circuit_prudenza.tres`(6장 곁 — 첫 얼굴) · ㉠ 끝 판 `data/commissions/chains/letter_4.tres`(124일차) · 8장 열쇠 `data/commissions/story/league_serafina.tres`(136일차 — 칼 든 팔) · `data/story/chapter_08.tres`(끝 글 · 증인 줄) · 이름만 `data/commissions/story/league_leandro.tres` · `data/story/news/yard_gate.tres`("젊은 귀족 하나")
 
 ## diamante
 - 이름: 디아만테 — 상대 「디아만테」(opponent_16) · 법정 대리 투사(다툼의 한쪽이 판마다 사는 칼, 법정의 사람이 아니다) · 말씨는 사무적인 "-습니다", 무엇이든 수로 말한다("세 합에 한 걸음입니다")
@@ -602,7 +602,7 @@
   - S4 엔딩 뒤: (방향) 법정을 떠나 골목의 판도 맡는 떠돌이 투사가 된다 — 판값을 받기 전에 누가 왜 내는지부터 묻는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 10장 열쇠에서 판을 산 쪽이 부당했음을 알자 이미 받은 판값을 돌려주고, 기록의 진 쪽 줄 곁에 제 이름을 적어 남긴다 — 수로만 말하던 사람이 셈을 거꾸로 돌리는 단 한 번. 복선은 7장 끝 글 둘의 한마디 "판값은 장부에 적습니다, 누가 냈는지까지"(`data/story/chapter_07.tres` — 105가 세움, 해냄 · 못 해냄 모두). 놀라움 자리는 118. 〔노트만 → 118〕
 - 칼과 사연: 합 세기(진달래빛). 예비 두 박(1.4초)에 박 0.7로 늘 셋을 치고, 둘째는 늘 다른 줄, 셋째는 첫째의 자리로 돌아온다 — 박은 판 내내 같아 셀 것이 없고 읽을 것은 자리뿐이다. 4단부터 돌아오는 셋째의, 5단부터 둘째의 높이를 고른다. 버릇 "제 칼이 세 합 내리 막히면 한 걸음 물러서며 낮게 벤다 — 그사이 상대가 한 대라도 맞으면 셈은 처음부터"는 기록인에게 합을 세게 하는 자리다. 1단은 7장 열쇠(105 — 108일차 가정)부터, 2단부터 129 · 150 · 171 · 192일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_16.tres`(연습 화면 — 1단부터) · `data/commissions/variants/draper_proxy.tres`(일정 밖 · 연습 화면) · 7장 열쇠 `data/commissions/story/purse_nella.tres` · `data/story/chapter_07.tres`(끝 글) · `data/story/chapter_08.tres`(증인 줄) · `data/commissions/chains/leaflet_4.tres` · 판의 글은 118부터 더한다
+- 나오는 판: 상대 파일 `data/opponents/opponent_16.tres`(연습 화면 — 1단부터) · `data/commissions/variants/draper_proxy.tres`(일정 밖 · 연습 화면 · 꼬리 자리는 113b-1로 미룸) · 7장 열쇠 `data/commissions/story/purse_nella.tres` · `data/story/chapter_07.tres`(끝 글) · `data/story/chapter_08.tres`(증인 줄) · `data/commissions/chains/leaflet_4.tres` · 판의 글은 118부터 더한다
 
 ## lamberto
 - 이름: 람베르토 — 상대 「람베르토」(opponent_17) · 옛 결투장의 노검객, 끝을 본 판의 마지막 입회인 · 말씨는 느리고, 이제는 쓰지 않는 옛 낱말(입회 · 결판)을 섞는다
@@ -617,7 +617,7 @@
   - S4 엔딩 뒤: (방향) 입회인 명부를 자노비에게 넘기고, 결투장 터의 문을 끝을 보지 않는 판에만 연다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 9장 곁의 의뢰로, 제가 가르친 절차를 그대로 맡기되 마지막 줄(끝을 봄)만 빼고 판을 청한다 — 한 줄도 빼지 않던 사람이 제 손으로 지우는 단 한 줄. 복선은 8장 곁에서 레안드로에게 절차를 읊다가 마지막 줄 앞에서 멈추는 한마디 "그다음은 늙은이가 잊었소"(110이 세움 — `data/commissions/story/league_leandro.tres` 사연 둘째 문단, 레안드로의 입으로 전해진다). 〔노트만 → 115〕
 - 칼과 사연: 자리 잡기(푸른 쇳빛). 예비 1.8초 · 박 0.8로 늘 먼저 들고, 첫 칼은 늘 아래다. 길은 둘 — 친 두 줄을 지키고 한 줄을 비우는 지킨 자리(비운 줄로 받아친다)와 한 줄에서 치고 물러서는 옮긴 자리(따라붙는다). 막기는 쉽고 읽을 것은 막은 뒤다. 4단부터 둘째의 높이를, 5단부터 지킨 자리에 셋째를 둔다. 버릇 "두 번 닿으면 위에서 크게 받아친다 — 쥔 막기를 뗐다 다시 올려라"는 합을 주고받는 옛 결투장의 예법이다. 1단은 8장 곁(110 — 늘 해냄 손 138일차. 109의 가정 136 안팎과 맞아 단의 날은 그대로, 2907. 못 해내는 손은 174일차에 2단으로 처음 만난다)부터, 2단부터 164 · 192 · 220 · 248일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_17.tres`(연습 화면 — 1단부터) · `data/commissions/variants/bet_witness.tres`(일정 밖 · 연습 화면 — 그를 만난 표시가 문, 꼬리 자리는 113) · 8장 곁 `data/commissions/story/league_leandro.tres`(첫 얼굴) · 소식 `data/story/news/yard_gate.tres` · 판의 글은 115가 잇는다
+- 나오는 판: 상대 파일 `data/opponents/opponent_17.tres`(연습 화면 — 1단부터) · `data/commissions/variants/bet_witness.tres`(일정 밖 · 연습 화면 — 그를 만난 표시가 문, 꼬리 자리는 113b-1로 미룸) · 8장 곁 `data/commissions/story/league_leandro.tres`(첫 얼굴) · 소식 `data/story/news/yard_gate.tres` · 판의 글은 115가 잇는다
 
 ## vincenza
 - 이름: 빈첸차 — 상대 「빈첸차」(opponent_18 — 114가 세움) · 항구 의뢰소 주인(끝을 보는 판도 받던 셋째 가게) · 말씨는 반말이 섞인 거친 항구 말, 셈은 배삯과 물때로 한다
