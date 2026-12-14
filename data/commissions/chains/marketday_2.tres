@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/silvio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "향신료 상인 실비오"
+dialogue = "향신료 상인 실비오입니다. 장날 좌판 자리를 두고 군밤 파는 콘체타 씨와 값을 셈했는데, 셈이 끝나지 않습니다. 값으로 안 끝나는 다툼은 저도 처음입니다. 그쪽은 가면 놀이패의 로산나를 세웠습니다. 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른다더군요.
+칼 든 손등에 한 대만 넣어 주십시오. 다른 데는 베지 마십시오. 얼굴은 두시고요. 콘체타 씨는 맞은편에서, 저는 이쪽에서 같은 판을 보겠습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "자리는 제 몫이 됐습니다. 콘체타 씨가 맞은편에서 군밤 한 봉지를 던져 주더군요. 그건 셈하지 않겠습니다."
+decline_line = "알겠습니다. 셈이 끝나지 않으니 그 장날엔 둘 다 좌판을 못 펴겠군요."
+fail_line = "자리는 콘체타 씨 몫이 됐습니다. 맞은편에서 보니 그쪽 좌판에 사람이 많더군요. 값은 못 드립니다."
+partial_line = "손등에 한 대는 들어갔는데 다른 데도 베였답니다. 덜겠습니다."
+haggle_agree_line = "후추 한 봉 값을 더 얹겠습니다."
+haggle_refuse_line = "그 값이면 셈이 맞지 않습니다."
+sets_flags = PackedStringArray("chain.marketday.2")
+requires_flags = PackedStringArray("chain.marketday.1")
+excluded_flags = PackedStringArray("chain.marketday.2")

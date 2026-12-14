@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 190
+const ROW_COUNT := 206
 const KIND_COUNT := 10
 
 
@@ -489,6 +489,39 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "pippo_law.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
+	# 111의 판 여덟(결정 2917): 같은 조건의 앞 줄을 경로와 부위만 바꿔 쓴다. marketday_1(다리) · leaflet_1(칼 든 팔) · leaflet_3(칼 든 손) 스침도: inn_1 · letter_3 줄.
+	rows.append(_row(CHAINS + "marketday_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "marketday_1.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "leaflet_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "leaflet_1.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_ARM)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "leaflet_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "leaflet_3.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)], win, 50, 50, true))
+	# marketday_2(칼 든 손) · marketday_3(머리) 유효타만: gambler_hand · draper_customs 줄 — 다른 부위 유효타 -30.
+	rows.append(_row(CHAINS + "marketday_2.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "marketday_2.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	rows.append(_row(CHAINS + "marketday_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "marketday_3.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
+	# leaflet_2(차례 다리 → 몸통): dandy_refusal 줄. marketday_4(첫 피 + 종 전, 종 70초 — 5054: 끝 단 봇 L 67.8초를 5초 단위로 올림): letter_2 줄. leaflet_4(무장 해제): inn_3 줄.
+	rows.append(_row(CHAINS + "leaflet_2.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "leaflet_2.tres", "몸통 먼저",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "marketday_4.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 20.0))
+	rows.append(_row(CHAINS + "marketday_4.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 100.0))
+	rows.append(_row(CHAINS + "leaflet_4.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(CHAINS + "leaflet_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
 	# hive_verdict(몸통 · 유효타만 + 종 뒤): dojo_3 줄 — 종(60초) 앞에서 끝내면 -50. 해냄은 125초에 끝.
 	rows.append(_row(VARIANTS + "hive_verdict.tres", "창 안",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))

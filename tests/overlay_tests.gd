@@ -15,6 +15,7 @@ const R08E_FILES := {
 	"letter_1": {"main": "first_blood", "mod": "forbid", "kind": 0},
 	"inn_2": {"main": "first_blood", "mod": "timed", "kind": 1},
 	"letter_2": {"main": "first_blood", "mod": "timed", "kind": 0},
+	"marketday_4": {"main": "first_blood", "mod": "timed", "kind": 0},
 	"letter_4": {"part": PART.LEGS, "graze": 10, "mod": "forbid", "kind": 1},
 	"boar_drive": {"part": PART.HAT, "mod": "forbid", "kind": 1},
 	"hive_hireling": {"part": PART.LEGS, "mod": "forbid", "kind": 1},

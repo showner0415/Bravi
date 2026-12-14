@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/sandro.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 5
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 2
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "도제 우두머리 산드로"
+dialogue = "산드로입니다. 인쇄소 낱장 한 줄에 우리 애들이 칙령에 맞선 패로 났습니다. 학생들이 그 낱장을 들고 대학 앞 길을 다시 비우라 합니다. 학생 쪽 칼은 법학부 페루초고요. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간답니다.
+조례가 고쳐진 뒤 도제와 학생이 다툼을 적기로 한 장부가 있습니다. 첫 서명이 제 이름입니다. 장부 차례대로 먼저 다리에 한 줄, 그다음 몸통에 한 대입니다. 몸통은 먼저 스쳐도 흠입니다. 판값은 길드 말고 제 이름으로 냅니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "장부 차례대로 끝났습니다. 학생들이 그 장부 끝에 제 이름을 적고 갔습니다. 길은 반씩 씁니다."
+decline_line = "알겠습니다. 애들한테는 길을 돌아가라 하지요."
+fail_line = "길은 학생들 몫이 됐습니다. 장부는 그래도 덮지 않겠습니다. 값은 못 드립니다."
+partial_line = "몸통에 긋긴 했는데 장부 차례대로는 아니었답니다. 덜겠습니다."
+haggle_agree_line = "제 이름으로 내는 판값이니 조금 더 얹겠습니다."
+haggle_refuse_line = "도제 품삯으로는 그 값이 안 나옵니다."
+sets_flags = PackedStringArray("chain.leaflet.2")
+requires_flags = PackedStringArray("chain.leaflet.1")
+excluded_flags = PackedStringArray("chain.leaflet.2")

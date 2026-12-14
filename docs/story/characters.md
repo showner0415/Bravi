@@ -55,7 +55,7 @@
   - S4 엔딩 뒤: (방향) 떼먹었던 삯을 갚으러 토마소 · 넬라를 찾는 의뢰인으로 카운터에 선다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 체면 때문에 싸우던 사람이 진 판에 웃는다 — `data/commissions/chains/fathers_sword_3.tres` 정산 "지고도 웃더군". 복선은 `data/commissions/throw_match.tres` "한 번만 이기면 … 그만둘 거예요"(그를 채우는 것은 이긴 판이 아니라 아버지 칼로 끝까지 낸 판이었다). 〔판〕
 - 칼과 사연: 이어 베기(청록). 한 번 들면 멈추지 않는 베기가 놓지 않는 성미와 같다. 버릇 "막히면 큰 베기"는 누이 · 토마소 · 넬라 · 클라라가 사연마다 "성질을 못 이기고"로 귀띔한다. 단은 4~11일차에 다 오르고 머물다가, 38일차에 늦은 단 하나(8단 끊어 베기 — 아버지 칼을 되찾은 뒤의 박)가 선다. 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/raffaele_pond.tres` · `data/commissions/variants/hive_hireling.tres` · `data/commissions/variants/draper_belt.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet · `data/commissions/variants/throw_match_s2.tres` · `data/commissions/variants/throw_bet_s2.tres` · `data/commissions/variants/throw_match_pre_act2.tres` · `data/commissions/variants/throw_bet_pre_act2.tres` · `data/story/chapter_05.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres` · `data/commissions/chains/letter_1.tres` · `data/commissions/variants/dandy_refusal.tres` · `data/commissions/variants/usurer_brow.tres`
+- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/variants/washer_hand.tres` · `data/commissions/chains/fathers_sword_3.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/raffaele_pond.tres` · `data/commissions/variants/hive_hireling.tres` · `data/commissions/variants/draper_belt.tres` · 꼬리에서 상대로만: throw_match · feather_cut · first_blood · throw_bet · `data/commissions/variants/throw_match_s2.tres` · `data/commissions/variants/throw_bet_s2.tres` · `data/commissions/variants/throw_match_pre_act2.tres` · `data/commissions/variants/throw_bet_pre_act2.tres` · `data/story/chapter_05.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres` · `data/commissions/chains/letter_1.tres` · `data/commissions/variants/dandy_refusal.tres` · `data/commissions/variants/usurer_brow.tres` · ㉣ `data/commissions/chains/marketday_1.tres`
 
 ## ines
 - 이름: 이네스 — 「바르톨로의 누이 이네스」 · 되풀이 의뢰인
@@ -214,7 +214,7 @@
   - S4 엔딩 뒤: (방향) 도장을 제자에게 넘기고, 다시 봐주지 않는 대련 상대를 사러 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 끝을 보는 판에 선 그가 첫 피에 칼을 내리고 고개를 숙인다 — `data/commissions/story/sheath_adele.tres` 정산. 복선은 `data/commissions/spar.tres` "무너진 늙은이를 치는 건 대련이 아니라 싸움이지". 〔판〕
 - 칼과 사연: 엇박 찌르기(물빛). 박자를 입으로 세며 한 줄로 찌르는 칼이 가르치는 손이고, 버릇 "막기만 하면 꾸짖듯 찌른다"는 싸움 중에도 고쳐 주려는 스승이다. 패리 뒤 내내 머리가 닿는 예외가 비토리오의 "반들반들한 머리" 판과 맞물린다. 늦은 단(75일차 7단 늘인 엇박)은 긴 박을 한 셈 더 센다 — 가르치는 박자가 길어진 스승이다. 〔판〕
-- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres` · `data/story/chapter_05.tres` · `data/commissions/story/circuit_adele.tres` · `data/story/chapter_06.tres` · `data/commissions/variants/watch_ring.tres`
+- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres` · `data/story/chapter_05.tres` · `data/commissions/story/circuit_adele.tres` · `data/story/chapter_06.tres` · `data/commissions/variants/watch_ring.tres` · ㉢ `data/commissions/chains/leaflet_3.tres`
 
 ## cornelia
 - 이름: 코르넬리아 — 「세관 검사관 코르넬리아」 · 상대(opponent_08)이자 의뢰인
@@ -229,7 +229,7 @@
   - S4 엔딩 뒤: (방향) 항구의 이의를 대리인 판으로 가리는 규정을 제 손으로 써서 의뢰하러 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 조례 편의 검사관이 떨어진 모자를 손수 주워 쓰며 "글자는 고칠 수 있겠지만"이라 한다 — `data/story/chapter_02.tres` 해낸 끝. 복선은 `data/commissions/variants/customs_boots.tres` "검사관은 혐의자에게 먼저 칼을 들 수 없소. 그래서 대리인을 사러 왔소"(글자 안에서 길을 찾는 사람). 〔판〕
 - 칼과 사연: 송곳 가림(녹청). 열린 빈틈도 가린 줄로 치면 송곳에 걸려 닫힌다 — 틈이 있어도 절차로 막는 검사관이다. 버릇 "몸통(제복)을 세 번 스치면 검사필 빗금을 긋는다"는 제복에 닿은 것을 직무로 되받는 손이다. 단은 11~21일차이고, 51일차에 늦은 단 하나(봉인 가림 — 검사를 마친 줄을 봉하고 마지막 줄을 비운다. 백작에게도 품팔이에게도 같은 글자다). 〔판〕
-- 나오는 판: 의뢰인 `data/commissions/variants/customs_boots.tres` / 상대 `data/commissions/variants/spice_armband.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/variants/swarm_customs.tres` · `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/count_toll.tres` · `data/commissions/variants/dance_booth.tres` · `data/commissions/chains/lace_1.tres` · `data/commissions/chains/lace_4.tres` · `data/commissions/variants/customs_dice.tres` · `data/commissions/chains/inn_1.tres` · `data/commissions/variants/draper_customs.tres` / 의뢰인 `data/commissions/chains/lace_3.tres`
+- 나오는 판: 의뢰인 `data/commissions/variants/customs_boots.tres` / 상대 `data/commissions/variants/spice_armband.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/variants/swarm_customs.tres` · `data/commissions/story/hearing_anselmo.tres` · `data/commissions/story/guild_matteo.tres` · `data/commissions/variants/count_toll.tres` · `data/commissions/variants/dance_booth.tres` · `data/commissions/chains/lace_1.tres` · `data/commissions/chains/lace_4.tres` · `data/commissions/variants/customs_dice.tres` · `data/commissions/chains/inn_1.tres` · `data/commissions/variants/draper_customs.tres` / 의뢰인 `data/commissions/chains/lace_3.tres` / 상대 `data/commissions/chains/marketday_4.tres`
 
 ## rosanna
 - 이름: 로산나 — 상대 「로산나」(opponent_11) · 사육제의 가면 결투사(연계 ③ · ④ · ⑪의 상대)
@@ -244,7 +244,7 @@
   - S4 엔딩 뒤: (방향) 사육제마다 가면 없는 놀이 결투판을 열고 우리 가게에 심판을 의뢰한다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 사육제 끝 판에서 가면이 벗겨진 뒤 고쳐 쓰지 않고 맨얼굴로 구경꾼에게 절한다 — `data/commissions/chains/carnival_3.tres` 해냄 한마디. 스치기만 해도 가면부터 고쳐 쓰던 버릇을 거스르는 단 한 번. 복선은 `data/commissions/chains/carnival_2.tres` "십 년을 내 뒷방에서 남의 가면에 색만 칠하던 도제"(가면은 그녀가 숨은 곳이 아니라 처음 맡은 자리였다)와 `data/commissions/variants/clara_mask.tres` "맨얼굴이 드러나면 구경꾼도 흩어질 거예요"(계단 구경꾼에 대한 클라라의 바람 — 맨얼굴은 그 판보다 앞선 끝 판에서 처음 나온다). 〔판〕
 - 칼과 사연: 가면 놀이(라일락빛). 같은 예비 · 같은 첫 칸에서 휩쓸기와 이어 베기가 갈리는 칼이 고르는 사람의 놀이이고, 버릇 "가면(머리)을 스치면 고쳐 쓰고 가운데를 위아래로 찌른다"는 얼굴이 드러날 뻔하면 그것부터 지키는 손이다. 1단은 첫 판 18일차부터이고, 단 다섯(2단부터 25 · 28 · 31 · 34일차)은 사육제 창 뒤에 선다. 1막에 늦은 단은 없다(096e3 2635). 〔판〕
-- 나오는 판: `data/commissions/chains/carnival_1.tres` · `data/commissions/chains/carnival_2.tres` · `data/commissions/chains/carnival_3.tres` · `data/commissions/chains/veteran_2.tres` · 되풀이 판 `data/commissions/variants/clara_mask.tres`(꼬리 6 · 7의 문 자리, 34일차부터 — 079b) · `data/commissions/variants/draper_awning.tres` · ⑪ `data/commissions/chains/relic_3.tres` · ㉡ `data/commissions/chains/inn_3.tres` · `data/commissions/variants/porter_stage.tres`
+- 나오는 판: `data/commissions/chains/carnival_1.tres` · `data/commissions/chains/carnival_2.tres` · `data/commissions/chains/carnival_3.tres` · `data/commissions/chains/veteran_2.tres` · 되풀이 판 `data/commissions/variants/clara_mask.tres`(꼬리 6 · 7의 문 자리, 34일차부터 — 079b) · `data/commissions/variants/draper_awning.tres` · ⑪ `data/commissions/chains/relic_3.tres` · ㉡ `data/commissions/chains/inn_3.tres` · `data/commissions/variants/porter_stage.tres` · ㉣ `data/commissions/chains/marketday_2.tres`
 
 ## boar
 - 이름: 멧돼지 — 상대 「멧돼지」(opponent_09) · 칸은 마테오와의 사이로 쓴다(2169)
@@ -330,7 +330,7 @@
   - S4 엔딩 뒤: (방향) 맞수로 남는다 — 건너편 간판도 첫 피까지가 되고, 두 가게가 같은 손님을 두고 다툰다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 끝을 보는 판을 청하러 온 손님을 이쪽 가게로 돌려보낸다 — 서장 간판 "그 너머는 건너편 가게로"의 거꾸로. 복선은 `data/story/news/cross_notice.tres`(붙었다 떨어진 쪽지)와 `data/commissions/variants/proxy_challenge.tres` "…정정하겠습니다". 드러남은 `data/commissions/variants/redirect_serafina_kept.tres`, 복선에 간판 소식 둘. 〔판〕
 - 칼과 사연: 층층 찌르기(장밋빛). 한 기둥에서 높이만 바꾸는 칼은 "숨길 것도 없지요" — 한 줄에 칸만 바꿔 적는 장부의 칼. 버릇 "물러서면 파고든다"는 "한 번만 봐 드립니다", 두 번째에는 셈을 받는다. 단은 7~15일차에 오르고 머문다. 〔판〕
-- 나오는 판: `data/commissions/story/ledger_serafina.tres` · `data/commissions/variants/proxy_challenge.tres` · `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/chains/dyers_3.tres` · `data/commissions/chains/appeal_1.tres` · `data/commissions/chains/appeal_3.tres` · `data/commissions/variants/draper_apron_s1_kept.tres` · `data/commissions/variants/draper_apron_s1_failed.tres` / 이름만 `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/washer_ledger.tres`, 088b: `data/story/news/serafina_sign_bent.tres` · `data/story/news/serafina_sign_plain.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres`, 110: `data/commissions/story/league_serafina.tres`(8장 열쇠) · `data/story/news/league_talk.tres` · `data/story/chapter_08.tres`(열림 글 · 끝 글)
+- 나오는 판: `data/commissions/story/ledger_serafina.tres` · `data/commissions/variants/proxy_challenge.tres` · `data/commissions/variants/court_beehive.tres` · `data/commissions/variants/noble_ledger.tres` · `data/commissions/chains/dyers_3.tres` · `data/commissions/chains/appeal_1.tres` · `data/commissions/chains/appeal_3.tres` · `data/commissions/variants/draper_apron_s1_kept.tres` · `data/commissions/variants/draper_apron_s1_failed.tres` / 이름만 `data/commissions/variants/noble_baker.tres` · `data/commissions/variants/washer_ledger.tres`, 088b: `data/story/news/serafina_sign_bent.tres` · `data/story/news/serafina_sign_plain.tres` · `data/commissions/variants/redirect_serafina_kept.tres` · `data/commissions/variants/redirect_serafina_failed.tres` · `data/commissions/variants/redirect_serafina_declined.tres`, 110: `data/commissions/story/league_serafina.tres`(8장 열쇠) · `data/story/news/league_talk.tres` · `data/story/chapter_08.tres`(열림 글 · 끝 글), 111: `data/commissions/chains/marketday_3.tres`
 
 ## bastiano
 - 이름: 바스티아노 — 상대 「바스티아노」(opponent_10) · 4 · 5장의 맞수(신념형 — 074 2016)
@@ -425,11 +425,11 @@
 - 바뀜의 궤적:
   - S0 1막: 세관 완장(8일차, × 코르넬리아) · 2장 곁 첫 피(× 베아트리체 — 옛 조례를 읊다 공청 소문에 첫 피로 물러선 맞수) · 사프란 손(31일차, × 굴리엘모) · 저울 판(40일차, × 아고스티노). 플래그는 없고, 거절하면 손해를 제 몫으로 지고("자물쇠 달린 상자") 남는 데이터가 없다. 〔판〕
   - S1 막간: 베아트리체가 사프란 물감에 바랬다던 모자 띠를 제 돈으로 다시 물들이고, 거저 받는 모양은 못 하겠다는 그녀의 칼만 장터가 보는 앞에서 떨궈 달라 청한다(`data/commissions/variants/silvio_band.tres`, 83일차 — 베아트리체 7단). 문 없음 · 한 글(095 2707) — market_silvio의 결과를 말하지 않고 그 사연의 다툼(띠가 바랬다며 읊은 조례)만 되받는다. 못 해냄에도 띠를 제 가판에 걸고, 돌려보내도 이름 없이 그 가게 문 앞에 둔다. 이 판의 거절 = 플래그 없음. 〔판〕
-  - S2 2막: (방향) 칙령이 대리 결투를 막으면 장터의 다툼은 다시 값과 법정으로만 간다 — 셈을 믿던 그가 값으로 끝나지 않는 다툼을 처음 들고 온다. 〔노트만 → 111〕
+  - S2 2막: 칙령 소문에 장터의 다툼이 값과 법정으로만 가려 하자 — 셈을 믿던 그가 값으로 끝나지 않는 다툼을 처음 들고 온다(`data/commissions/chains/marketday_2.tres` — 150일차, 사연 "값으로 안 끝나는 다툼은 저도 처음입니다"). 〔판〕
   - S3 3막: (방향) 칙령의 날, 늘 판 밖에 있던 그가 제 이름으로 장터의 증인석에 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 굴리엘모 · 베아트리체와 한 장터의 이웃으로, 빵의 사프란과 띠의 물감을 댄다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 바랜 띠를 제 값으로 다시 물들여 베아트리체에게 보낸다 — 셈하던 사람이 셈 밖의 값을 낸다. 복선은 `data/commissions/story/market_silvio.tres` "얼굴은 두시고요"(내일도 같은 장터에 설 상대)와 `data/commissions/variants/saffron_hand.tres` "반죽할 손이니 깊게는 마십시오". 판은 `data/commissions/variants/silvio_band.tres` 사연 '그 띠들을 제 돈으로 다시 물들였습니다. 셈에는 없는 값입니다', 복선의 되받음은 둘째 문단 '띠를 꿰맬 손이니 깊게는 마십시오' · 흥정 받음 '대신 깊게는 베지 마십시오'(saffron_hand '반죽할 손이니 깊게는 마십시오'). 〔판〕
-- 나오는 판: `data/commissions/variants/spice_armband.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/variants/saffron_hand.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/variants/silvio_band.tres`
+- 나오는 판: `data/commissions/variants/spice_armband.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/variants/saffron_hand.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/variants/silvio_band.tres` · ㉣ `data/commissions/chains/marketday_2.tres`
 
 ## pippo
 - 이름: 피포 — 「가면 공방 주인 피포」 · 연계 의뢰인(③ 사육제의 가면)
@@ -472,7 +472,7 @@
   - S4 엔딩 뒤: (방향) 대학에서 판의 교본을 새로 쓰고, 그 첫 장에 우리 가게를 적는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 학위 날을 기다리지 않고 에밀리오의 남은 가운 값을 제 발로 치른다 — 학칙보다 셈을 먼저 지키는 단 한 번. 복선은 `data/commissions/variants/draper_gown.tres` 해냄 한마디 "나머지는 학위 날이라나"(그는 떼먹는 사람이 아니라 적힌 날을 지키는 사람이다)와 버릇 "교본 첫 장"(틀리면 처음부터 다시 한다). 〔노트만 → 096〕 096e2가 R08f 뒤로 미뤘다(`draper_gown`이 R08f 목록 — 096e2 2623).
 - 칼과 사연: 교본대로(올리브빛). 한 줄에서 높이를 차례로 치고 마지막에 친 줄을 닫는다. 고유 길과 버릇은 모든 단에서 박자가 한 박이고 예비가 두 박이다. 5단의 넘김은 세 층 뒤 이웃 줄로 한 장을 넘긴다. 버릇 "칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리께를 왼쪽 오른쪽으로 벤다"는 흐트러지면 처음부터 다시 하는 학생의 손이다. 1단은 첫 판 `town_gown_1`(38일차)부터이고, 단 다섯은 2단부터 41 · 44 · 47 · 50일차이고 55일차에 늦은 단 하나(교본에 없는 박 — 셋째 앞에서 한 박을 쉰다). 〔판〕
-- 나오는 판: 되풀이 판 `data/commissions/variants/draper_gown.tres`(79일차부터 막간 꼬리 tail_b1 · b6, 문 knot.town_gown — 096c) · ⑧ `data/commissions/chains/town_gown_1.tres` · `data/commissions/chains/town_gown_2.tres`(의뢰인) · `data/commissions/chains/town_gown_3.tres` · ⑦ `data/commissions/chains/appeal_2.tres` · ⑫ `data/commissions/chains/physician_1.tres` · `data/story/chapter_05.tres` · 1막 끝 뒤 `data/commissions/variants/matteo_signature_kept.tres` · `data/commissions/variants/matteo_signature_failed.tres` · `data/commissions/variants/matteo_signature_declined.tres` · 70일차 `data/commissions/variants/watch_gown.tres`(오타비아 의뢰, 문 knot.veteran) · 7장 증인 줄 `data/story/chapter_07.tres` · ㉠ `data/commissions/chains/letter_3.tres` · `data/commissions/variants/gambler_hand.tres` · `data/commissions/variants/pippo_law.tres`
+- 나오는 판: 되풀이 판 `data/commissions/variants/draper_gown.tres`(79일차부터 막간 꼬리 tail_b1 · b6, 문 knot.town_gown — 096c) · ⑧ `data/commissions/chains/town_gown_1.tres` · `data/commissions/chains/town_gown_2.tres`(의뢰인) · `data/commissions/chains/town_gown_3.tres` · ⑦ `data/commissions/chains/appeal_2.tres` · ⑫ `data/commissions/chains/physician_1.tres` · `data/story/chapter_05.tres` · ㉢ `data/commissions/chains/leaflet_2.tres` · 1막 끝 뒤 `data/commissions/variants/matteo_signature_kept.tres` · `data/commissions/variants/matteo_signature_failed.tres` · `data/commissions/variants/matteo_signature_declined.tres` · 70일차 `data/commissions/variants/watch_gown.tres`(오타비아 의뢰, 문 knot.veteran) · 7장 증인 줄 `data/story/chapter_07.tres` · ㉠ `data/commissions/chains/letter_3.tres` · `data/commissions/variants/gambler_hand.tres` · `data/commissions/variants/pippo_law.tres`
 
 ## sandro
 - 이름: 산드로 — 「도제 우두머리 산드로」 · 연계 의뢰인(⑧ 학생 대 장인)
@@ -481,12 +481,12 @@
 - 장점이 곧 약점: 앞장서는 의리. "우리 애들" 몫을 제가 지는 고집이 도제를 묶고, 같은 고집이 다툼을 판마다 키운다(칼을 못 차 대리를 산다). 〔판〕
 - 바뀜의 궤적:
   - S0 1막: `data/commissions/chains/town_gown_1.tres` → `chain.town_gown.1`, `data/commissions/chains/town_gown_3.tres` → `chain.town_gown.3`, `data/commissions/chains/town_gown_4.tres` → `knot.town_gown`(해냄이면 `town_gown_kept`). 어느 판이든 돌려보내면 연계가 닫혀 도제들은 길을 돌아간다. 〔판〕
-  - S1 막간: (방향) 도제와 학생이 다툼을 적는 장부(길드의 장부가 아니다 — 2362에 맞춤)의 첫 서명인이 된다. 〔노트만 → 111〕
-  - S2 2막: (방향) 칙령 앞에서 도제들의 판 값을 길드가 아니라 제 이름으로 낸다. 〔노트만 → 111〕
+  - S1 막간: 도제와 학생이 다툼을 적는 장부(길드의 장부가 아니다 — 2362에 맞춤)의 첫 서명인이 된다 — `data/commissions/chains/leaflet_2.tres` 사연 "첫 서명이 제 이름입니다". 〔판〕
+  - S2 2막: 칙령 앞에서 도제들의 판값을 길드가 아니라 제 이름으로 낸다 — 같은 판 사연 "판값은 길드 말고 제 이름으로 냅니다". 〔판〕
   - S3 3막: (방향) 칙령의 날, 도제와 학생을 한 줄에 세워 구경꾼 줄이 판으로 번지지 않게 한다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 방앗간 마을의 길을 도제와 학생이 함께 닦는 의뢰인으로 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 학생의 장학 자리를 제 돈으로, 녀석 몰래 지킨다 — `data/commissions/chains/town_gown_4.tres` 사연. 복선은 `data/commissions/chains/town_gown_1.tres` "어릴 적부터 책에 적힌 대로만"과 `data/commissions/chains/town_gown_3.tres` "방앗간 마을에 못 돌아갑니다". 〔판〕
-- 나오는 판: `data/commissions/chains/town_gown_1.tres` · `data/commissions/chains/town_gown_3.tres` · `data/commissions/chains/town_gown_4.tres` · 소식 `data/story/news/town_gown_table.tres` · `data/story/chapter_05.tres`
+- 나오는 판: `data/commissions/chains/town_gown_1.tres` · `data/commissions/chains/town_gown_3.tres` · `data/commissions/chains/town_gown_4.tres` · 소식 `data/story/news/town_gown_table.tres` · `data/story/chapter_05.tres` · ㉢ `data/commissions/chains/leaflet_2.tres`
 
 ## marzia
 - 이름: 마르치아 — 상대 「마르치아」(opponent_13) · 견직 길드의 시험관(연계 ⑨ 셋 · ⑩ 첫 판의 상대)
@@ -501,7 +501,7 @@
   - S4 엔딩 뒤: (방향) 시험관의 잣대를 루치아에게 넘기고 제 베틀로 돌아간다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 제가 낙제를 준 걸작을 제 이름으로 길드에 다시 재 달라고 청한다 — 제 채점이 틀렸을 수 있다고 처음 인정하는 단 한 번. 복선은 `data/commissions/variants/usurer_exam.tres` 해냄 한마디 "비단 한 필은 재 보겠다더군"(그녀는 규칙보다 잣대를 믿는다)과 버릇 "되묻기"(맞힌 답도 한 번 더 의심한다). `data/commissions/chains/masterpiece_3.tres` 사연(해냄 · 못 해냄 모두 "청은 거두지 않았다"). 〔판〕
 - 칼과 사연: 문답(오디빛). 물음은 늘 가운데 줄에서 오고, 허리로 묻고 과녁 틀이 서면 찔러 답하고 위 · 아래로 묻거나 틀 없이 되물으면(4단부터) 막고 채점까지 받은 뒤 친다. 답하지 않은 물음에는 틈이 없다. 버릇 "허리를 두 번 스치면 되묻는다"는 맞힌 응시자를 한 번 더 시험하는 손이다. 1단은 첫 판 `data/commissions/chains/masterpiece_1.tres`(46일차)부터이고, 단 다섯은 2단부터 49 · 52 · 55 · 58일차이고 59일차에 늦은 단 하나. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_13.tres`(연습 화면 — 1단부터) · 되풀이 판 `data/commissions/variants/usurer_exam.tres`(79일차부터 막간 꼬리 tail_b3 · b7, 문 knot.masterpiece — 096c) · `data/commissions/chains/masterpiece_1.tres` · `data/commissions/chains/masterpiece_2.tres` · `data/commissions/chains/masterpiece_3.tres` · `data/commissions/chains/wedding_1.tres` · `data/commissions/variants/washer_bank.tres`(85일차, 문 knot.dyers — 095b) · ㉡ `data/commissions/chains/inn_2.tres`(100일차) · `data/commissions/variants/hatter_stairs.tres`
+- 나오는 판: 상대 파일 `data/opponents/opponent_13.tres`(연습 화면 — 1단부터) · 되풀이 판 `data/commissions/variants/usurer_exam.tres`(79일차부터 막간 꼬리 tail_b3 · b7, 문 knot.masterpiece — 096c) · `data/commissions/chains/masterpiece_1.tres` · `data/commissions/chains/masterpiece_2.tres` · `data/commissions/chains/masterpiece_3.tres` · `data/commissions/chains/wedding_1.tres` · `data/commissions/variants/washer_bank.tres`(85일차, 문 knot.dyers — 095b) · ㉡ `data/commissions/chains/inn_2.tres`(100일차) · `data/commissions/variants/hatter_stairs.tres` · ㉢ `data/commissions/chains/leaflet_1.tres`
 
 ## lucia
 - 이름: 루치아 — 「견직 길드 도제 루치아」 · 연계 의뢰인(⑨ 장인 시험)
@@ -602,7 +602,7 @@
   - S4 엔딩 뒤: (방향) 법정을 떠나 골목의 판도 맡는 떠돌이 투사가 된다 — 판값을 받기 전에 누가 왜 내는지부터 묻는다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 10장 열쇠에서 판을 산 쪽이 부당했음을 알자 이미 받은 판값을 돌려주고, 기록의 진 쪽 줄 곁에 제 이름을 적어 남긴다 — 수로만 말하던 사람이 셈을 거꾸로 돌리는 단 한 번. 복선은 7장 끝 글 둘의 한마디 "판값은 장부에 적습니다, 누가 냈는지까지"(`data/story/chapter_07.tres` — 105가 세움, 해냄 · 못 해냄 모두). 놀라움 자리는 118. 〔노트만 → 118〕
 - 칼과 사연: 합 세기(진달래빛). 예비 두 박(1.4초)에 박 0.7로 늘 셋을 치고, 둘째는 늘 다른 줄, 셋째는 첫째의 자리로 돌아온다 — 박은 판 내내 같아 셀 것이 없고 읽을 것은 자리뿐이다. 4단부터 돌아오는 셋째의, 5단부터 둘째의 높이를 고른다. 버릇 "제 칼이 세 합 내리 막히면 한 걸음 물러서며 낮게 벤다 — 그사이 상대가 한 대라도 맞으면 셈은 처음부터"는 기록인에게 합을 세게 하는 자리다. 1단은 7장 열쇠(105 — 108일차 가정)부터, 2단부터 129 · 150 · 171 · 192일차. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_16.tres`(연습 화면 — 1단부터) · `data/commissions/variants/draper_proxy.tres`(일정 밖 · 연습 화면) · 7장 열쇠 `data/commissions/story/purse_nella.tres` · `data/story/chapter_07.tres`(끝 글) · `data/story/chapter_08.tres`(증인 줄) · 판의 글은 118부터 더한다
+- 나오는 판: 상대 파일 `data/opponents/opponent_16.tres`(연습 화면 — 1단부터) · `data/commissions/variants/draper_proxy.tres`(일정 밖 · 연습 화면) · 7장 열쇠 `data/commissions/story/purse_nella.tres` · `data/story/chapter_07.tres`(끝 글) · `data/story/chapter_08.tres`(증인 줄) · `data/commissions/chains/leaflet_4.tres` · 판의 글은 118부터 더한다
 
 ## lamberto
 - 이름: 람베르토 — 상대 「람베르토」(opponent_17) · 옛 결투장의 노검객, 끝을 본 판의 마지막 입회인 · 말씨는 느리고, 이제는 쓰지 않는 옛 낱말(입회 · 결판)을 섞는다
@@ -679,33 +679,31 @@
 
 ## modesto
 - 이름: 모데스토 — 「인쇄공 모데스토」 · 연계 의뢰인(㉢ 인쇄소의 낱장)
-- 예정: 111
-- 겉의 바람: 칙령 초안과 결투 낱장을 남보다 먼저 찍어 거리에 내는 것 — 니노가 베낀 조문이 필경실을 나서기 무섭게 그의 판 위에 오른다. 〔노트만 → 111〕
-- 속의 필요: 찍은 글이 사람을 다치게 하지 않는 것. 젊어서 서둘러 찍은 낱장 하나가 두 집 사이에 결투를 불렀고, 그 뒤로 그는 낱장 끝에 제 이름을 넣지 않는다. 〔노트만 → 111〕
-- 장점이 곧 약점: 빠름. 먼저 찍는 손이 "기록되는 판"을 거리에 가장 먼저 알리고, 같은 손이 틀린 낱장도 가장 먼저 퍼뜨린다 — 고칠 틈은 늘 찍은 뒤에야 온다. 〔노트만 → 111〕
+- 겉의 바람: 칙령 초안과 결투 낱장을 남보다 먼저 찍어 거리에 내는 것 — 니노가 베낀 조문이 필경실을 나서기 무섭게 그의 판 위에 오른다. 첫 판 사연이 "필경실에서 나온 칙령 초안을 이 도시에서 맨 먼저 찍은 게 나요"로 말한다. 〔판〕
+- 속의 필요: 찍은 글이 사람을 다치게 하지 않는 것. 젊어서 서둘러 찍은 낱장 하나가 두 집 사이에 결투를 불렀고, 그 뒤로 그는 낱장 끝에 제 이름을 넣지 않는다. 셋째 판 사연이 "젊어서도 서둘러 찍은 낱장 하나가 두 집에 칼을 뽑게 했소"로 드러낸다. 〔판〕
+- 장점이 곧 약점: 빠름. 먼저 찍는 손이 "기록되는 판"을 거리에 가장 먼저 알리고, 같은 손이 틀린 낱장도 가장 먼저 퍼뜨린다 — 고칠 틈은 늘 찍은 뒤에야 온다. 셋째 판 사연 "고칠 틈은 늘 찍은 뒤에야 오는구려". 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 1막에 서지 않는다 — 장부 · 계약서 같은 길드 일감만 찍으며 결투 낱장에는 손대지 않았다. 〔노트만 → 111〕
-  - S1 막간: 1막에 서지 않는다 — 5장 조례 고침이 거리에 붙자 다시 결투 낱장을 찍기 시작하고, 칙령 소문에 일감이 곱으로 는다. 〔노트만 → 111〕
-  - S2 2막: (방향) 125일차부터 ㉢ — 그가 찍은 낱장이 산드로의 도제들을 칙령에 맞선 패로 잘못 적어 다툼이 서고, 니노가 제 사본과 견주어 틀린 줄을 짚는 판이 있다. 돌려보내면 ㉢이 닫히고(111이 더함) 틀린 낱장은 고쳐지지 않은 채 벽에 남는다. 〔노트만 → 111〕
+  - S0 1막: 1막에 서지 않는다 — 장부 · 계약서 같은 길드 일감만 찍으며 결투 낱장에는 손대지 않았다(첫 판 해냄 한마디가 "조례 고친 뒤로" 일감이 곱이라 해 그 전을 비친다). 〔판〕
+  - S1 막간: 5장 조례 고침이 거리에 붙자 다시 결투 낱장을 찍기 시작하고, 칙령 소문에 일감이 곱으로 는다 — 첫 판 해냄 한마디 "조례 고친 뒤로 결투 낱장 일감이 곱이라". 〔판〕
+  - S2 2막: 145일차부터 ㉢ — 그가 찍은 낱장이 산드로의 도제들을 칙령에 맞선 패로 잘못 적어 다툼이 서고(`data/commissions/chains/leaflet_1.tres`), 니노가 제 사본과 견주어 틀린 줄을 짚는다(`data/commissions/chains/leaflet_3.tres`). 돌려보내면 ㉢이 닫히고 틀린 낱장은 고쳐지지 않은 채 벽에 남는다. 〔판〕
   - S3 3막: (방향) 칙령의 날, 아침 낱장을 미리 찍어 두지 않고 판이 끝난 것을 제 눈으로 본 뒤에야 활자를 짠다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 니노가 적는 판의 장부를 해마다 한 권으로 묶어 찍는다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 늘 이름 없이 찍던 그가 고친 낱장 끝에 처음 제 이름을 찍고, 산드로의 도제들이 지나는 길목마다 제 손으로 붙이고 다닌다 — 숨던 손이 틀린 것을 제 이름으로 진다. 복선은 111이 ㉢ 첫 판 사연에 두는 "찍은 놈 이름은 어디에도 없소, 그게 장사요". 〔노트만 → 111〕
-- 나오는 판: 없음 — 111이 처음 세움
+- 한 번의 놀라움: 늘 이름 없이 찍던 그가 고친 낱장 끝에 처음 제 이름을 찍고, 산드로의 도제들이 지나는 길목마다 제 손으로 붙이고 다닌다 — 숨던 손이 틀린 것을 제 이름으로 진다(`data/commissions/chains/leaflet_4.tres`, 해냄 · 못 해냄 · 부분 모두 "길목마다 내 손으로 붙이고 오겠소"). 복선은 `data/commissions/chains/leaflet_1.tres` 사연의 "찍은 놈 이름은 어디에도 없소, 그게 장사요". 〔판〕
+- 나오는 판: `data/commissions/chains/leaflet_1.tres` · `data/commissions/chains/leaflet_3.tres` · `data/commissions/chains/leaflet_4.tres`
 
 ## concetta
 - 이름: 콘체타 — 「광장 노점상 콘체타」 · 연계 의뢰인(㉣ 마른 장날)
-- 예정: 111
-- 겉의 바람: 결투 날이 곧 장날이던 광장에서, 칙령 소문에 말라 버린 장을 다시 세우는 것 — 베아트리체가 끝을 보지 않는 판을 광장에 팔기 시작하자 그 판 둘레에 누구보다 먼저 좌판을 편다. 〔노트만 → 111〕
-- 속의 필요: 장이 결투 없이도 서는 것. 칼 구경에 몰린 사람들이 좌판은 보지도 않고 지나가는 것을 여러 해 보아 왔다. 〔노트만 → 111〕
-- 장점이 곧 약점: 손님 끄는 솜씨. 구경거리로 사람을 모으는 너스레가 마른 장에 사람을 다시 부르고, 같은 솜씨가 그녀를 판을 부르는 쪽에 세운다 — 판이 서야 장이 서는 셈에 그녀도 묶여 있다. 〔노트만 → 111〕
+- 겉의 바람: 결투 날이 곧 장날이던 광장에서, 칙령 소문에 말라 버린 장을 다시 세우는 것 — 베아트리체가 끝을 보지 않는 판을 광장에 팔기 시작하자 그 판 둘레에 누구보다 먼저 좌판을 편다. 〔노트만 → 112〕
+- 속의 필요: 장이 결투 없이도 서는 것. 칼 구경에 몰린 사람들이 좌판은 보지도 않고 지나가는 것을 여러 해 보아 왔다. 첫 판 사연 "사람들이 칼만 보고 좌판은 안 본다니까요". 〔판〕
+- 장점이 곧 약점: 손님 끄는 솜씨. 구경거리로 사람을 모으는 너스레가 마른 장에 사람을 다시 부르고, 같은 솜씨가 그녀를 판을 부르는 쪽에 세운다 — 판이 서야 장이 서는 셈에 그녀도 묶여 있다. 셋째 판 사연 "남의 다툼 판값까지 대는 제가 우습지요. 판이 서야 장이 서니". 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 1막에 서지 않는다 — 1막의 결투 날마다 광장 귀퉁이에서 구운 밤과 끈을 팔았고, 판에는 이름이 오르지 않았다. 〔노트만 → 111〕
-  - S1 막간: 1막에 서지 않는다 — 5장 조례 고침 뒤 광장의 판이 줄자 장날이 비고, 좌판 자리를 내놓을지를 셈한다. 〔노트만 → 111〕
-  - S2 2막: (방향) 125일차부터 ㉣ — 장을 다시 세우려 판을 맡기고, 한 판에서는 좌판 자리를 두고 실비오와 다투다 값으로 끝나지 않자 둘이 같은 판을 맞은편에서 지켜본다. 돌려보내면 ㉣이 닫히고(111이 더함) 그 장날은 빈 채 지나간다. 〔노트만 → 111〕
+  - S0 1막: 1막에 서지 않는다 — 1막의 결투 날마다 광장 귀퉁이에서 구운 밤과 끈을 팔았고, 판에는 이름이 오르지 않았다 — 첫 판 사연 "광장 귀퉁이에서 군밤이랑 끈 파는 콘체타예요". 〔판〕
+  - S1 막간: 5장 조례 고침 뒤 광장의 판이 줄자 장날이 비고, 좌판 자리를 내놓을지를 셈한다 — 첫 판 사연 "좌판 자리를 내놓을까 셈하던 참이에요". 〔판〕
+  - S2 2막: 140일차부터 ㉣ — 외상을 판으로 갚자는 바르톨로를 세우고(`data/commissions/chains/marketday_1.tres`), 좌판 자리를 두고 실비오와 다투다 값으로 끝나지 않자 둘이 같은 판을 맞은편에서 지켜본다(`data/commissions/chains/marketday_2.tres` — 실비오의 사연 끝 "콘체타 씨는 맞은편에서, 저는 이쪽에서 같은 판을 보겠습니다"). 돌려보내면 ㉣이 닫히고 그 장날은 빈 채 지나간다. 〔판〕
   - S3 3막: (방향) 칙령의 날 광장 대신 판이 없는 뒷골목에 좌판을 펴고, 구경꾼보다 장꾼이 먼저 오는지 센다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 결투 날이 아닌 장날이 광장 달력에 처음 적힌다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 구경꾼을 불러 장을 세우던 그녀가 ㉣의 끝 판을 "구경꾼 없는 새벽 판"으로 청하고, 그날 장이 판의 구경 없이도 서는지를 제 노점으로 잰다 — 제 솜씨를 스스로 내려놓는 쪽이라 뜻밖이고, 결투 없이도 서는 장이라는 속과는 맞는다. 복선은 111이 ㉣ 첫 판에 두는 푸념 "사람들이 칼만 보고 좌판은 안 본다". 〔노트만 → 111〕
-- 나오는 판: 없음 — 111이 처음 세움
+- 한 번의 놀라움: 구경꾼을 불러 장을 세우던 그녀가 ㉣의 끝 판을 "구경꾼 없는 새벽 판"으로 청하고, 그날 장이 판의 구경 없이도 서는지를 제 노점으로 잰다 — 제 솜씨를 스스로 내려놓는 쪽이라 뜻밖이고, 결투 없이도 서는 장이라는 속과는 맞는다. 복선은 `data/commissions/chains/marketday_1.tres`의 푸념 "사람들이 칼만 보고 좌판은 안 본다니까요". 판은 `data/commissions/chains/marketday_4.tres`(종 전 첫 피, 종 70초 — 해냄 · 못 해냄 모두 "종 치고 온 사람들이 … 여느 장날 반은 돼요"). 〔판〕
+- 나오는 판: `data/commissions/chains/marketday_1.tres` · `data/commissions/chains/marketday_2.tres` · `data/commissions/chains/marketday_3.tres` · `data/commissions/chains/marketday_4.tres`
 
 ## nofri
 - 이름: 노프리 — 「포도밭 소작인 노프리」 · 연계 의뢰인(㉤ 포도밭의 물길)

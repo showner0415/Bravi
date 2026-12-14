@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "인쇄공 모데스토"
+dialogue = "인쇄공 모데스토요. 필경실에서 나온 칙령 초안을 이 도시에서 맨 먼저 찍은 게 나요. 그 낱장 뒷장에 산드로네 도제들이 칙령에 맞선 패라는 줄이 났소. 길드가 시험관 마르치아를 보내 그 활자 판을 내놓으라 하오. 그 여자는 허리를 두 번 스치면 되묻는다 하오.
+길드 법도로는 마당에서 칼 든 팔에 한 줄이면 진 쪽이 물러난다 하오. 팔 말고는 스치지도 마시오. 그 줄 누가 썼냐 묻거든 모른다 하시오. 찍은 놈 이름은 어디에도 없소, 그게 장사요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 45
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "활자 판은 내 마당에 그대로요. 조례 고친 뒤로 결투 낱장 일감이 곱이라, 오늘 밤도 돌리오."
+decline_line = "알겠소. 활자 판은 길드에 내주지. 찍힌 줄은 벽에 그대로 남겠지만."
+fail_line = "활자 판은 길드로 갔소. 그 줄은 벌써 벽마다 붙었고. 값은 못 주오."
+partial_line = "팔에 줄은 났는데 다른 데도 스쳤다 하오. 덜겠소."
+haggle_agree_line = "낱장 한 묶음 값 더 얹으리다."
+haggle_refuse_line = "인쇄소 셈에 그 값은 없소."
+sets_flags = PackedStringArray("chain.leaflet.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.leaflet.1")

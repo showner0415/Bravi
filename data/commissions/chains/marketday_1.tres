@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "광장 노점상 콘체타"
+dialogue = "광장 귀퉁이에서 군밤이랑 끈 파는 콘체타예요. 칙령 소문에 판이 줄더니 장날이 말라서, 좌판 자리를 내놓을까 셈하던 참이에요. 밤 외상이 한 해 치 밀린 바르톨로가 장날 광장에서 한 판으로 갚겠대요. 그 사람은 공격이 막히면 성을 못 참고 크게 휘두른대요.
+다리에 한 줄만 내 주세요, 다른 데는 스치지도 말고요. 다음 장날에도 밤 지러 와야 할 사람이니까요. 사람들이 칼만 보고 좌판은 안 본다니까요. 그래도 칼 보러 와야 장이 서지요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "다리에 줄 하나, 외상은 판으로 셈했어요. 구경꾼이 밤도 몇 봉지 사 갔고요."
+decline_line = "알겠어요. 외상은 장부에 그대로 두지요."
+fail_line = "외상은 장부에 그대로예요. 구경꾼은 칼만 보고 갔고요. 값은 못 드려요."
+partial_line = "다리에 줄은 났는데 다른 데도 스쳤대요. 덜게요."
+haggle_agree_line = "군밤 한 봉지 값 더 얹지요, 뭐."
+haggle_refuse_line = "밤 한 섬 값이 그거예요, 못 대요."
+sets_flags = PackedStringArray("chain.marketday.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.marketday.1")

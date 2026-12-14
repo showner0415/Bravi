@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_cond")
+target_part = 4
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "인쇄공 모데스토"
+dialogue = "모데스토요. 필경사 니노한테 내 낱장을 들고 가 그쪽 사본과 견줘 봤소. 도제들 줄은 초안 어디에도 없더이다. 술집에서 들은 말을 내 손이 먼저 찍은 거요. 그 낱장이 대학 문에 붙었는데, 학칙대로 시험관 사범과 한 판을 해야 뗀다 하오. 아고스티노 사범은 막기만 하면 꾸짖듯 찔러 온다 하오.
+칼 든 손등에 한 줄이면 사범이 낱장을 내준다 하오. 손 말고는 스치지도 마시오. 젊어서도 서둘러 찍은 낱장 하나가 두 집에 칼을 뽑게 했소. 고칠 틈은 늘 찍은 뒤에야 오는구려."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "낱장을 떼어 왔소. 대학 문엔 이제 빈 못 자국뿐이오. 고친 낱장을 짜러 가겠소."
+decline_line = "알겠소. 틀린 줄은 대학 문에 그대로 남겠지."
+fail_line = "낱장은 대학 문에 그대로요. 사범이 학칙대로라 하더이다. 값은 못 주오."
+partial_line = "손등에 줄은 났는데 다른 데도 스쳤다 하오. 덜겠소."
+haggle_agree_line = "고칠 값이니 더 얹으리다."
+haggle_refuse_line = "활자 값도 못 건졌는데 그건 안 되오."
+sets_flags = PackedStringArray("chain.leaflet.3")
+requires_flags = PackedStringArray("chain.leaflet.2")
+excluded_flags = PackedStringArray("chain.leaflet.3")
