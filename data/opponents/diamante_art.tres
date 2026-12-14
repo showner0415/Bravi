@@ -1,0 +1,208 @@
+[gd_resource type="Resource" script_class="OpponentArt" load_steps=50 format=3]
+
+[ext_resource type="Script" path="res://scripts/duel/part_art.gd" id="1_part"]
+[ext_resource type="Script" path="res://scripts/duel/opponent_art.gd" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/legs.png" id="3_legs"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/torso.png" id="4_torso"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/head.png" id="5_head"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/head_oops.png" id="6_head_oops"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/head_dizzy.png" id="7_head_dizzy"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/hat.png" id="8_hat"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/feather.png" id="9_feather"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm.png" id="10_arm"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/hand.png" id="11_hand"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/sword.png" id="12_sword"]
+[ext_resource type="Script" path="res://scripts/duel/arm_layer.gd" id="13_layer"]
+[ext_resource type="Script" path="res://scripts/duel/arm_art.gd" id="14_arm_art"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_up_sword.png" id="15_up_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_up.png" id="16_up"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_up_fist.png" id="17_up_fist"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_thrust.png" id="18_thrust"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_thrust_fist.png" id="19_thrust_fist"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_thrust_sword.png" id="20_thrust_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_thrust_blade.png" id="21_thrust_blade"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_aim.png" id="22_aim"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_aim_fist.png" id="23_aim_fist"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_aim_sword.png" id="24_aim_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_aim_blade.png" id="25_aim_blade"]
+
+[sub_resource type="Resource" id="part_legs"]
+script = ExtResource("1_part")
+texture = ExtResource("3_legs")
+joint = Vector2(163, 54)
+units_per_px = Vector2(0.553, 0.553)
+
+[sub_resource type="Resource" id="part_torso"]
+script = ExtResource("1_part")
+texture = ExtResource("4_torso")
+joint = Vector2(162, 377.6)
+units_per_px = Vector2(0.57, 0.57)
+
+[sub_resource type="Resource" id="part_head"]
+script = ExtResource("1_part")
+texture = ExtResource("5_head")
+joint = Vector2(106.5, 250)
+units_per_px = Vector2(0.4808, 0.4808)
+
+[sub_resource type="Resource" id="part_head_oops"]
+script = ExtResource("1_part")
+texture = ExtResource("6_head_oops")
+joint = Vector2(106.5, 250)
+units_per_px = Vector2(0.4808, 0.4808)
+
+[sub_resource type="Resource" id="part_head_dizzy"]
+script = ExtResource("1_part")
+texture = ExtResource("7_head_dizzy")
+joint = Vector2(106.5, 250)
+units_per_px = Vector2(0.4808, 0.4808)
+
+[sub_resource type="Resource" id="part_hat"]
+script = ExtResource("1_part")
+texture = ExtResource("8_hat")
+joint = Vector2(99.5, 80)
+units_per_px = Vector2(0.45, 0.45)
+
+[sub_resource type="Resource" id="part_feather"]
+script = ExtResource("1_part")
+texture = ExtResource("9_feather")
+joint = Vector2(13, 88)
+units_per_px = Vector2(0.27, 0.27)
+
+[sub_resource type="Resource" id="part_arm"]
+script = ExtResource("1_part")
+texture = ExtResource("10_arm")
+joint = Vector2(44.5, 16)
+units_per_px = Vector2(0.389, 0.32)
+
+[sub_resource type="Resource" id="part_hand"]
+script = ExtResource("1_part")
+texture = ExtResource("11_hand")
+joint = Vector2(44, 15)
+units_per_px = Vector2(0.46, 0.46)
+outline = PackedVector2Array(24, 4, 69, 4, 78, 7, 83, 13, 85, 20, 83, 45, 78, 52, 72, 55, 70, 74, 67, 81, 57, 88, 27, 89, 15, 84, 10, 77, 9, 67, 5, 60, 4, 33, 7, 28, 6, 20, 13, 8)
+
+[sub_resource type="Resource" id="part_sword"]
+script = ExtResource("1_part")
+texture = ExtResource("12_sword")
+joint = Vector2(70, 458)
+units_per_px = Vector2(0.44, 0.44)
+tip = Vector2(70.9, 5.6)
+
+[sub_resource type="Resource" id="layer_up_sword"]
+script = ExtResource("13_layer")
+texture = ExtResource("15_up_sword")
+joint = Vector2(77, 917.2)
+units_per_px = Vector2(0.295, 0.295)
+tip = Vector2(74.7, 7.7)
+part = -1
+
+[sub_resource type="Resource" id="layer_up"]
+script = ExtResource("13_layer")
+texture = ExtResource("16_up")
+joint = Vector2(50, 234.2)
+units_per_px = Vector2(0.295, 0.295)
+part = 3
+
+[sub_resource type="Resource" id="layer_up_fist"]
+script = ExtResource("13_layer")
+texture = ExtResource("17_up_fist")
+joint = Vector2(77, 356.2)
+units_per_px = Vector2(0.295, 0.295)
+outline = PackedVector2Array(13, 0, 147, 0, 135, 6, 141, 22, 141, 43, 137, 59, 133, 64, 130, 83, 123, 94, 123, 125, 32, 125, 32, 98, 28, 93, 27, 78, 23, 72, 24, 53, 21, 47, 21, 36, 24, 30, 23, 12, 26, 5)
+part = 4
+
+[sub_resource type="Resource" id="layer_thrust"]
+script = ExtResource("13_layer")
+texture = ExtResource("18_thrust")
+joint = Vector2(74.5, 81)
+units_per_px = Vector2(0.295, 0.295)
+part = 3
+
+[sub_resource type="Resource" id="layer_thrust_fist"]
+script = ExtResource("13_layer")
+texture = ExtResource("19_thrust_fist")
+joint = Vector2(74.5, -68)
+units_per_px = Vector2(0.295, 0.295)
+outline = PackedVector2Array(16, 0, 134, 0, 134, 9, 139, 11, 148, 21, 154, 41, 153, 65, 150, 76, 145, 84, 142, 112, 139, 113, 135, 110, 131, 112, 121, 107, 120, 103, 112, 100, 103, 101, 82, 97, 38, 99, 35, 102, 22, 106, 21, 103, 17, 103, 10, 107, 10, 101, 7, 99, 4, 91, 6, 69, 3, 66, 1, 54, 6, 39, 6, 16, 10, 8, 16, 3)
+part = 4
+
+[sub_resource type="Resource" id="layer_thrust_sword"]
+script = ExtResource("13_layer")
+texture = ExtResource("20_thrust_sword")
+joint = Vector2(143.5, -161.5)
+units_per_px = Vector2(0.295, 0.295)
+part = -1
+
+[sub_resource type="Resource" id="layer_thrust_blade"]
+script = ExtResource("13_layer")
+texture = ExtResource("21_thrust_blade")
+joint = Vector2(-110.5, -268)
+units_per_px = Vector2(0.295, 0.295)
+tip = Vector2(70.4, 25.9)
+part = -1
+
+[sub_resource type="Resource" id="layer_aim"]
+script = ExtResource("13_layer")
+texture = ExtResource("22_aim")
+joint = Vector2(67.5, 81)
+units_per_px = Vector2(0.295, 0.295)
+part = 3
+
+[sub_resource type="Resource" id="layer_aim_fist"]
+script = ExtResource("13_layer")
+texture = ExtResource("23_aim_fist")
+joint = Vector2(67.5, -140)
+units_per_px = Vector2(0.295, 0.295)
+outline = PackedVector2Array(14, 0, 118, 0, 118, 4, 127, 12, 131, 20, 133, 43, 130, 58, 125, 66, 123, 84, 115, 98, 115, 104, 117, 105, 129, 96, 133, 96, 117, 122, 107, 113, 104, 116, 104, 111, 103, 115, 99, 113, 94, 109, 94, 104, 84, 100, 84, 98, 76, 100, 63, 94, 48, 91, 20, 93, 20, 88, 10, 91, 11, 81, 5, 70, 7, 54, 4, 49, 3, 40, 7, 30, 6, 13)
+part = 4
+
+[sub_resource type="Resource" id="layer_aim_sword"]
+script = ExtResource("13_layer")
+texture = ExtResource("24_aim_sword")
+joint = Vector2(90.8, -225.4)
+units_per_px = Vector2(0.295, 0.295)
+part = -1
+
+[sub_resource type="Resource" id="layer_aim_blade"]
+script = ExtResource("13_layer")
+texture = ExtResource("25_aim_blade")
+joint = Vector2(-36.5, -181)
+units_per_px = Vector2(0.295, 0.295)
+tip = Vector2(108.6, 11.3)
+part = -1
+
+[sub_resource type="Resource" id="arm_up"]
+script = ExtResource("14_arm_art")
+key = &"armUp"
+rotation_deg = 180.0
+layers = Array[ExtResource("13_layer")]([SubResource("layer_up_sword"), SubResource("layer_up"), SubResource("layer_up_fist")])
+
+[sub_resource type="Resource" id="arm_thrust"]
+script = ExtResource("14_arm_art")
+key = &"armThrust"
+layers = Array[ExtResource("13_layer")]([SubResource("layer_thrust"), SubResource("layer_thrust_fist"), SubResource("layer_thrust_sword"), SubResource("layer_thrust_blade")])
+
+[sub_resource type="Resource" id="arm_aim"]
+script = ExtResource("14_arm_art")
+key = &"armAim"
+layers = Array[ExtResource("13_layer")]([SubResource("layer_aim"), SubResource("layer_aim_fist"), SubResource("layer_aim_sword"), SubResource("layer_aim_blade")])
+
+[resource]
+script = ExtResource("2_art")
+legs = SubResource("part_legs")
+torso = SubResource("part_torso")
+head = SubResource("part_head")
+head_oops = SubResource("part_head_oops")
+head_dizzy = SubResource("part_head_dizzy")
+hat = SubResource("part_hat")
+feather = SubResource("part_feather")
+arm = SubResource("part_arm")
+hand = SubResource("part_hand")
+sword = SubResource("part_sword")
+arm_arts = Array[ExtResource("14_arm_art")]([SubResource("arm_up"), SubResource("arm_thrust"), SubResource("arm_aim")])
+neck = Vector2(0, -200)
+shoulder = Vector2(-66, -166)
+hat_at = Vector2(0, -104)
+hand_at = Vector2(0, 98)
+sword_at = Vector2(0, 19)
+idle_breath_period = 3.85

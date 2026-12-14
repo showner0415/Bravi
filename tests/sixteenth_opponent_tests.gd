@@ -1,6 +1,6 @@
 extends RefCounted
 ## T457 · T458: 열여섯째 상대 디아만테(계획 104, 결정 2831~2842). 데이터의 틀 · 합 세기의 꼴.
-## 몸은 코르넬리아의 것을 빌린다(104b가 제 몸으로 바꾼다). 로드한 자원은 고치지 않는다(사본만).
+## 몸은 제 몸이다(104b — T801이 그림 데이터를 본다). 로드한 자원은 고치지 않는다(사본만).
 ## 봇 단계 · 연습 화면 장은 이 파일 밖이다(C3 · C4).
 
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
@@ -21,6 +21,7 @@ const ROSANNA_PATH := "res://data/opponents/opponent_11.tres"
 const FERRUCCIO_PATH := "res://data/opponents/opponent_12.tres"
 const MARZIA_PATH := "res://data/opponents/opponent_13.tres"
 const CORNELIA_ART_PATH := "res://data/opponents/cornelia_art.tres"
+const DIAMANTE_ART_PATH := "res://data/opponents/diamante_art.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const RULES_PATH := "res://data/duel_rules.tres"
 const STYLE_NAME := "합 세기"
@@ -89,8 +90,9 @@ var _tells := 0
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T457", "name": "열여섯째 상대: 이름 · 갈래 · 빌린 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t457_sixteenth_opponent},
+		{"id": "T457", "name": "열여섯째 상대: 이름 · 갈래 · 제 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t457_sixteenth_opponent},
 		{"id": "T458", "name": "합 세기의 꼴: 늘 셋 · 예비 1.4 · 박 0.7 · 둘째는 다른 줄 · 셋째는 첫째의 줄로 · 1~3단 같은 칸 · 4단 셋째 높이 · 5단 둘째 높이 · 빈틈 1.0 · 예비 시작에 다 보임 · 쥐면 막힘 · 받아넘기면 크게 열림 · 고른 뽑힘 · 세 합이면 한 걸음 · 맞으면 셈이 처음부터", "fn": t458_counting_swords},
+		{"id": "T801", "name": "디아만테의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 숨 칸", "fn": t801_diamante_art},
 	]
 
 
@@ -152,13 +154,13 @@ func t457_sixteenth_opponent() -> String:
 	var dia := _load_opponent(DIAMANTE_PATH)
 	if dia == null or bartolo == null:
 		return "opponent_16.tres나 opponent_01.tres가 로드되지 않는다"
-	# ① 이름 · 갈래 · 빌린 몸(104b가 제 몸으로 바꾼다).
+	# ① 이름 · 갈래 · 제 몸(104b).
 	if dia.display_name != "디아만테" or dia.style_name != STYLE_NAME:
 		errs.append("이름 '%s' · 갈래 '%s'" % [dia.display_name, dia.style_name])
-	if dia.art == null or dia.art.resource_path != CORNELIA_ART_PATH:
-		errs.append("몸이 코르넬리아의 몸(cornelia_art.tres)이 아니다 (%s)" % ("없음" if dia.art == null else dia.art.resource_path))
-	if not Stage6.ART_PENDING.has("opponent_16.tres"):
-		errs.append("stage6_tests.gd ART_PENDING에 opponent_16.tres가 없다(빌린 몸이다 — 104b가 뒤집는다)")
+	if dia.art == null or dia.art.resource_path != DIAMANTE_ART_PATH:
+		errs.append("몸이 제 몸(diamante_art.tres)이 아니다 (%s)" % ("없음" if dia.art == null else dia.art.resource_path))
+	if Stage6.ART_PENDING.has("opponent_16.tres"):
+		errs.append("stage6_tests.gd ART_PENDING에 opponent_16.tres가 남아 있다(104b가 비웠다)")
 	# ② 단 다섯 · 날.
 	if dia.tier_count() != 5 or dia.tiers.size() != FROM_DAYS.size():
 		errs.append("단 %d개 (기대 5)" % dia.tier_count())
@@ -799,3 +801,257 @@ func _check_habit_strike(errs: Array[String], label: String, tag: String, ev: Di
 		return
 	if absf(float(ev["recovery"]) - HABIT_RECOVERY) > TIME_TOL:
 		_add(errs, "[② %s %s] t %.2f 한 걸음의 회수 %.2f (기대 %.2f)" % [label, tag, float(ev["t"]), float(ev["recovery"]), HABIT_RECOVERY])
+
+
+# ================================================================ T801 그림 데이터
+
+const DIA_ART_DIR := "res://assets/art/opponents/diamante/"
+const DIA_ART_SIZES := {
+	"head": Vector2i(214, 245), "head_oops": Vector2i(214, 245), "head_dizzy": Vector2i(214, 245), "hat": Vector2i(200, 87),
+	"feather": Vector2i(208, 97), "torso": Vector2i(325, 429), "legs": Vector2i(327, 443), "arm": Vector2i(90, 372),
+	"hand": Vector2i(89, 93), "sword": Vector2i(141, 497), "arm_up_sword": Vector2i(160, 561), "arm_up": Vector2i(102, 282),
+	"arm_up_fist": Vector2i(160, 125), "arm_thrust": Vector2i(161, 152), "arm_thrust_fist": Vector2i(161, 233),
+	"arm_thrust_sword": Vector2i(277, 277), "arm_thrust_blade": Vector2i(79, 57), "arm_aim": Vector2i(143, 224),
+	"arm_aim_fist": Vector2i(143, 177), "arm_aim_sword": Vector2i(183, 183), "arm_aim_blade": Vector2i(119, 130),
+}
+const DIA_SWORD_AT := Vector2(0, 19)
+const DIA_TIP_NEAR := 6.0
+const DIA_MIN_NECK_Y := -206.0
+const DIA_MAX_NECK_Y := -194.0
+const DIA_MIN_BARE_TOP := 315.0
+const DIA_MAX_BARE_TOP := 327.0
+const DIA_MIN_HEAD_MID := 252.0
+const DIA_MAX_HAT_TOP := 355.0
+const DIA_MIN_FOOT := 208.0
+const DIA_MAX_FOOT := 220.0
+const DIA_MIN_HEIGHT := 534.2
+const DIA_MAX_HEIGHT := 536.5
+const DIA_MIN_SMALLER := 7
+const DIA_MIN_LARGER := 7
+const DIA_MIN_LEGS_JOINT_Y := 12.0
+const DIA_TORSO_WIDTH_MIN := 177.3
+const DIA_TORSO_BOTTOM_MAX := 32.0
+const DIA_LEGS_WIDTH_MIN := 172.8
+const DIA_TORSO_ASYM_MAX := 12.0
+const DIA_BREATH_PERIOD := 3.85
+
+
+func t801_diamante_art() -> String:
+	var errs: Array[String] = []
+	var bartolo := _load_opponent(BARTOLO_PATH)
+	var dia := _load_opponent(DIAMANTE_PATH)
+	var cornelia_art := load(CORNELIA_ART_PATH) as OpponentArt
+	if dia == null or dia.art == null or bartolo == null or bartolo.art == null or cornelia_art == null:
+		return "opponent_16.tres나 그 그림이 없음"
+	var art: OpponentArt = dia.art
+	if art.resource_path != DIAMANTE_ART_PATH:
+		errs.append("그림 데이터 %s (기대 %s)" % [art.resource_path, DIAMANTE_ART_PATH])
+	if art == cornelia_art or art.resource_path == CORNELIA_ART_PATH:
+		errs.append("코르넬리아의 그림을 빌려 쓴다")
+	_dia_check_files(errs, art, cornelia_art)
+	_dia_check_arms(errs, art, cornelia_art, dia)
+	_dia_check_body(errs, art, bartolo.art)
+	_dia_check_g(errs, art)
+	return _ok(errs)
+
+
+func _dia_check_files(errs: Array[String], art: OpponentArt, cornelia_art: OpponentArt) -> void:
+	for part_name: String in Fourth.ART_PARTS:
+		var part := art.get(part_name) as PartArt
+		if part == null or part.texture == null or not part.texture.resource_path.begins_with(DIA_ART_DIR):
+			errs.append("그림 %s: 없거나 디아만테의 폴더가 아님" % part_name)
+		elif part.units_per_px.x <= 0.0 or part.units_per_px.y <= 0.0:
+			errs.append("그림 %s: units_per_px %s" % [part_name, part.units_per_px])
+	for file: String in DIA_ART_SIZES:
+		var tex := load(DIA_ART_DIR + file + ".png") as Texture2D
+		if tex == null or Vector2i(tex.get_size()) != DIA_ART_SIZES[file]:
+			errs.append("%s.png의 크기 %s (기대 %s)" % [file, Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO, DIA_ART_SIZES[file]])
+	if art.arm_arts.size() != cornelia_art.arm_arts.size():
+		errs.append("따로 그린 팔 %d개 (코르넬리아 %d개)" % [art.arm_arts.size(), cornelia_art.arm_arts.size()])
+
+
+func _dia_check_arms(errs: Array[String], art: OpponentArt, cornelia_art: OpponentArt, dia: OpponentData) -> void:
+	_dia_check_tip(errs, "칼", art.sword)
+	if not art.sword_at.is_equal_approx(DIA_SWORD_AT):
+		errs.append("sword_at %s (기대 %s — 결정 286)" % [art.sword_at, DIA_SWORD_AT])
+	for i in mini(art.arm_arts.size(), cornelia_art.arm_arts.size()):
+		var mine: ArmArt = art.arm_arts[i]
+		var hers: ArmArt = cornelia_art.arm_arts[i]
+		if mine.key != hers.key or not is_equal_approx(mine.rotation_deg, hers.rotation_deg) or mine.layers.size() != hers.layers.size():
+			errs.append("팔 %s: 키·회전·층 수가 코르넬리아(%s)와 다름" % [mine.key, hers.key])
+			continue
+		for k in mine.layers.size():
+			var layer: ArmLayer = mine.layers[k]
+			if layer.part != hers.layers[k].part or layer.texture == null or not layer.texture.resource_path.begins_with(DIA_ART_DIR):
+				errs.append("팔 %s 층 %d: part·그림이 어긋남" % [mine.key, k])
+			elif (layer.part == 4) != (layer.outline.size() >= 6):
+				errs.append("팔 %s 층 %d: 주먹의 윤곽선이 없거나 주먹이 아닌데 있음" % [mine.key, k])
+			else:
+				_dia_outline_inside(errs, "팔 %s 층 %d" % [mine.key, k], layer.outline, layer.texture)
+		# 칼끝이 있는 층: 들어올린 팔은 칼 층(첫째), 찌르기 · 조준은 날 층(끝)이다.
+		var tip_layer: ArmLayer = mine.layers[0] if mine.key == &"armUp" else mine.layers[mine.layers.size() - 1]
+		_dia_check_tip(errs, "팔 %s" % mine.key, tip_layer, mine.key == &"armAim")
+	if art.hand == null or art.hand.outline.size() < 6:
+		errs.append("손의 윤곽선이 없음")
+	else:
+		_dia_outline_inside(errs, "손", art.hand.outline, art.hand.texture)
+	var have: Array[StringName] = [&"Arm"]
+	for arm_art in art.arm_arts:
+		have.append(arm_art.key)
+	var poses: Array[PoseData] = [dia.idle_pose, dia.stagger_pose, dia.complacent_pose]
+	var all_attacks: Array[AttackData] = []
+	_dia_gather(dia.attacks, all_attacks)
+	for tier in dia.tiers:
+		_dia_gather(tier.attacks, all_attacks)
+	for habit in dia.habits:
+		if habit.response != null:
+			_dia_gather([habit.response], all_attacks)
+	for atk in all_attacks:
+		poses.append(atk.tell_pose)
+		poses.append(atk.strike_pose)
+	for pose in poses:
+		if pose != null and not have.has(pose.arm_art):
+			errs.append("포즈의 팔 그림 열쇠 %s가 그의 그림에 없음" % pose.arm_art)
+
+
+## T221의 법: tip이 비지 않고, 불투명 화소이고, 가장 먼 불투명 화소의 TIP_NEAR 안이다(조준 팔은 무게중심에서 잰다 — 100b 8022 ②).
+func _dia_check_tip(errs: Array[String], label: String, part: PartArt, from_centroid: bool = false) -> void:
+	if part == null or part.texture == null or part.tip.x < 0.0 or part.tip.y < 0.0:
+		errs.append("%s: tip이 비었다" % label)
+		return
+	var img := Image.load_from_file(ProjectSettings.globalize_path(part.texture.resource_path))
+	if img == null:
+		errs.append("%s: 원본 PNG를 읽지 못했다" % label)
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var data := img.get_data()
+	var px := Vector2i(int(part.tip.x), int(part.tip.y))
+	if px.x >= w or px.y >= img.get_height() or data[(px.y * w + px.x) * 4 + 3] < 128:
+		errs.append("%s: tip %s이 불투명 화소가 아니다" % [label, str(part.tip)])
+		return
+	var origin: Vector2 = part.joint
+	if from_centroid:
+		var sum := Vector2.ZERO
+		var count := 0
+		for y in img.get_height():
+			for x in w:
+				if data[(y * w + x) * 4 + 3] >= 128:
+					sum += Vector2(x + 0.5, y + 0.5)
+					count += 1
+		if count > 0:
+			origin = sum / float(count)
+	var best := -1.0
+	var far := Vector2.ZERO
+	for y in img.get_height():
+		for x in w:
+			if data[(y * w + x) * 4 + 3] >= 128:
+				var at := Vector2(x + 0.5, y + 0.5)
+				var d := at.distance_squared_to(origin)
+				if d > best:
+					best = d
+					far = at
+	if part.tip.distance_to(far) > DIA_TIP_NEAR:
+		errs.append("%s: tip %s이 가장 먼 화소 %s에서 %.1f화소" % [label, str(part.tip), str(far), part.tip.distance_to(far)])
+
+
+func _dia_gather(list: Array, out: Array[AttackData]) -> void:
+	for item in list:
+		var atk := item as AttackData
+		if atk == null:
+			continue
+		out.append(atk)
+		_dia_gather(atk.chain, out)
+		_dia_gather(atk.variants, out)
+
+
+func _dia_outline_inside(errs: Array[String], label: String, outline: PackedVector2Array, tex: Texture2D) -> void:
+	if tex == null:
+		return
+	var size := Vector2(tex.get_size())
+	for p in outline:
+		if p.x < 0.0 or p.y < 0.0 or p.x > size.x or p.y > size.y:
+			errs.append("%s: 윤곽선의 점 %s가 그림 %s 밖" % [label, p, size])
+			return
+
+
+func _dia_check_body(errs: Array[String], art: OpponentArt, bartolo_art: OpponentArt) -> void:
+	if art.neck.y < DIA_MIN_NECK_Y or art.neck.y > DIA_MAX_NECK_Y:
+		errs.append("neck.y %.1f (기대 %.0f~%.0f)" % [art.neck.y, DIA_MIN_NECK_Y, DIA_MAX_NECK_Y])
+	if art.legs == null or art.legs.texture == null or art.torso == null or art.torso.texture == null or art.hat == null or art.head == null:
+		errs.append("다리·몸통·모자·머리 그림 가운데 빈 것이 있다")
+		return
+	var hat_top: float = _f._hat_top(art)
+	var hat_limit: float = minf(_f._hat_top(bartolo_art), DIA_MAX_HAT_TOP)
+	var foot: float = _f._foot_tip(art)
+	var joint_y: float = art.legs.joint.y * art.legs.units_per_px.y
+	var legs_width: float = float(art.legs.texture.get_width()) * art.legs.units_per_px.x
+	var torso_width: float = _f._torso_width(art)
+	var torso_left: float = art.torso.joint.x * art.torso.units_per_px.x
+	var asym: float = torso_width - 2.0 * torso_left
+	var torso_bottom: float = (float(art.torso.texture.get_height()) - art.torso.joint.y) * art.torso.units_per_px.y
+	if hat_top > hat_limit + 0.01:
+		errs.append("모자 쓴 꼭대기 %.2f (바르톨로의 값 %.2f와 %.0f 이하여야 한다)" % [hat_top, _f._hat_top(bartolo_art), DIA_MAX_HAT_TOP])
+	for head_part: PartArt in [art.head, art.head_oops, art.head_dizzy]:
+		if head_part == null:
+			errs.append("머리 셋 가운데 빈 것이 있다")
+			continue
+		var top: float = _f._bare_top(art, head_part)
+		var mid: float = top - head_part.joint.y * head_part.units_per_px.y / 2.0
+		if top < DIA_MIN_BARE_TOP - 0.01 or top > DIA_MAX_BARE_TOP + 0.01:
+			errs.append("모자 없는 꼭대기 %.2f (기대 %.0f~%.0f)" % [top, DIA_MIN_BARE_TOP, DIA_MAX_BARE_TOP])
+		if mid < DIA_MIN_HEAD_MID - 0.01:
+			errs.append("머리 가운데의 자 %.2f (%.0f 이상이어야 한다)" % [mid, DIA_MIN_HEAD_MID])
+	if foot < DIA_MIN_FOOT - 0.01 or foot > DIA_MAX_FOOT + 0.01:
+		errs.append("발끝 %.2f (기대 %.0f~%.0f)" % [foot, DIA_MIN_FOOT, DIA_MAX_FOOT])
+	if joint_y < DIA_MIN_LEGS_JOINT_Y:
+		errs.append("다리 관절의 높이 %.2f (%.0f 이상이어야 윗선이 옷자락 뒤에 숨는다)" % [joint_y, DIA_MIN_LEGS_JOINT_Y])
+	if torso_width < DIA_TORSO_WIDTH_MIN - 0.01:
+		errs.append("몸통 상자의 폭 %.2f (%.1f 이상이어야 한다 — 넓은 어깨)" % [torso_width, DIA_TORSO_WIDTH_MIN])
+	if absf(asym) > DIA_TORSO_ASYM_MAX:
+		errs.append("몸통 상자의 반폭 차 %.2f (|값| %.0f 이하여야 한다 — 망토 없음)" % [asym, DIA_TORSO_ASYM_MAX])
+	if torso_bottom > DIA_TORSO_BOTTOM_MAX + 0.01:
+		errs.append("몸통 상자의 아래 변 %.2f (%.1f 이하여야 한다)" % [torso_bottom, DIA_TORSO_BOTTOM_MAX])
+	if legs_width < DIA_LEGS_WIDTH_MIN - 0.01:
+		errs.append("다리 그림의 폭 %.2f (%.1f 이상이어야 한다 — 부푼 반바지)" % [legs_width, DIA_LEGS_WIDTH_MIN])
+	# 키 = 모자 없는 꼭대기 + 발끝. 사람(조준 표가 빈 상대)의 차례에서 같은 그림은 한 번만 센다.
+	var mine: float = _f._bare_top(art, art.head) + foot
+	var smaller := 0
+	var larger := 0
+	var counted_arts := {}
+	for file in DirAccess.get_files_at("res://data/opponents"):
+		if not (file.begins_with("opponent_") and file.ends_with(".tres")):
+			continue
+		var opp := load("res://data/opponents/" + file) as OpponentData
+		if opp == null or opp.art == null or opp.art == art or opp.art.head == null or opp.art.legs == null or opp.art.torso == null:
+			continue
+		if not opp.aim_table.is_empty():
+			continue
+		var height: float = _f._bare_top(opp.art, opp.art.head) + _f._foot_tip(opp.art)
+		if counted_arts.has(opp.art.resource_path):
+			continue
+		counted_arts[opp.art.resource_path] = true
+		if height < mine:
+			smaller += 1
+		elif height > mine:
+			larger += 1
+		print("INFO T801: %s 키 %.1f" % [file.get_basename(), height])
+	print("INFO T801: 디아만테 키 %.1f (작은 사람 %d · 큰 사람 %d) · 모자 쓴 꼭대기 %.1f · 발끝 %.1f · 다리 관절 %.1f · 다리 폭 %.1f · 몸통 폭 %.1f · 반폭 차 %.1f · 몸통 아래 %.1f" % [mine, smaller, larger, hat_top, foot, joint_y, legs_width, torso_width, asym, torso_bottom])
+	if mine < DIA_MIN_HEIGHT - 0.01 or mine > DIA_MAX_HEIGHT + 0.01:
+		errs.append("키 %.2f (기대 %.1f~%.1f)" % [mine, DIA_MIN_HEIGHT, DIA_MAX_HEIGHT])
+	if smaller < DIA_MIN_SMALLER:
+		errs.append("키 %.2f보다 작은 사람 %d명 (%d명 이상이어야 한다)" % [mine, smaller, DIA_MIN_SMALLER])
+	if larger < DIA_MIN_LARGER:
+		errs.append("키 %.2f보다 큰 사람 %d명 (%d명 이상이어야 한다)" % [mine, larger, DIA_MIN_LARGER])
+
+
+## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리 · 맞은 팔 그림은 비워 둔다(상태 그림 그대로).
+func _dia_check_g(errs: Array[String], art: OpponentArt) -> void:
+	if not is_equal_approx(art.idle_breath_period, DIA_BREATH_PERIOD):
+		errs.append("idle_breath_period %.2f (기대 %.2f)" % [art.idle_breath_period, DIA_BREATH_PERIOD])
+	if not is_equal_approx(art.idle_breath_scale, 1.0):
+		errs.append("idle_breath_scale %.2f (기대 1)" % art.idle_breath_scale)
+	if art.head_hit != null:
+		errs.append("head_hit이 비어 있지 않다")
+	if art.arm_knocked != null:
+		errs.append("arm_knocked가 비어 있지 않다")
