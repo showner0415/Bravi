@@ -76,7 +76,7 @@ func _initialize() -> void:
 	quit(0)
 
 
-## --day=N: 늘 해냄 손의 N일차 아침(61 · 78 · 87은 그날의 손 — 073 2706 · 073b 2749). 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
+## --day=N: 늘 해냄 손의 N일차 아침(61 · 78 · 87은 그날의 손 — 073 2706 · 073b 2749, 98 · 108 · 117은 108 2888). 플래그를 조립하지 않고 100일 골든과 같은 걷기의 마지막 줄을 받는다(plan 076c 2109).
 func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> void:
 	if mixed:
 		_fail("-Day는 장 갈래(-Bent · -Base · -Retry · -Flags)와 함께 쓰지 않는다")
@@ -108,10 +108,16 @@ func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> vo
 		hand = StorySave.ACT_END_HANDS[day_n]
 	elif act_two:
 		hand = StorySave.ACT_TWO_HANDS[day_n]
+	# 108 2888: 가게의 저장 날(98 · 108 · 117)도 사는 손으로 걷는다. 장 id가 있으면 그 장의 첫날이 저장 날과 같은지 본다.
+	var shop_day := StorySave.SHOP_SAVE_HANDS.has(day_n)
+	var shop_chapter := ""
+	if shop_day:
+		hand = StorySave.SHOP_SAVE_HANDS[day_n][0]
+		shop_chapter = StorySave.SHOP_SAVE_HANDS[day_n][1]
 	Walk.install_hand(hand, &"runner", built)
 	var errs: Array[String] = []
-	var walk_days := day_n + 1 if act_two else day_n - 1
-	var rows := Walk.walk(hand, walk_days, errs, built, "lasting" if act_end or act_two else "")
+	var walk_days := day_n + 1 if act_two else (day_n if shop_chapter != "" else day_n - 1)
+	var rows := Walk.walk(hand, walk_days, errs, built, "lasting" if act_end or act_two or shop_day else "")
 	if not errs.is_empty():
 		_fail("걷기 오류: %s" % errs[0])
 		return
@@ -122,7 +128,16 @@ func _write_day(day_n: int, path: String, mixed: bool, knot_fail := false) -> vo
 	var morning_flags: Array = (last["flags"] as Array).duplicate()
 	if knot_fail:
 		morning_flags.erase("sister_sword_kept")
-	var owned_now: Array = last["owned_ids"] if act_end or act_two else []
+	var owned_now: Array = last["owned_ids"] if act_end or act_two or shop_day else []
+	if shop_chapter != "":
+		var chapter_first := 0
+		for entry in Walk.chapter_summary(rows, built.chapters):
+			if String(entry["id"]) == shop_chapter:
+				chapter_first = int(entry["first"])
+		print("STORY SAVE ACTSHOP hand=%s %s_first=%d" % [hand, shop_chapter, chapter_first])
+		if chapter_first != day_n:
+			_fail("%s장 첫날 %d이 저장 날 %d와 다르다 — SAVE_DAYS · SHOP_SAVE_HANDS를 고친다" % [shop_chapter, chapter_first, day_n])
+			return
 	if act_two:
 		var circuit_first := 0
 		for entry in Walk.chapter_summary(rows, built.chapters):
