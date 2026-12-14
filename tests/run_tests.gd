@@ -102,6 +102,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/overlay_tests.gd",
 	"res://tests/swap_tests.gd",
 	"res://tests/swap_mod_tests.gd",
+	"res://tests/pool_mod_tests.gd",
 	"res://tests/swap_main_tests.gd",
 	"res://tests/meter_mod_tests.gd",
 	"res://tests/extra_order_tests.gd",

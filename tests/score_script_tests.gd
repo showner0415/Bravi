@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 154
+const ROW_COUNT := 160
 const KIND_COUNT := 12
 
 
@@ -316,6 +316,19 @@ func _rows() -> Array[Dictionary]:
 		[_dist(3.0, DT.Distance.FAR, "withdraw"), _dist(5.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "appeal_2.tres", "물러섬",
 		[_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# R10c ㄱ(결정 5256~5258): 아버지 칼 첫 판은 칼 든 팔 + 빨리, 군적 이의는 칼 든 손 + 늦게(-50), 레이스 둘째 판은 칼 든 팔 + 찌르기 금지.
+	rows.append(_row(CHAINS + "fathers_sword_1.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true, 20.0))
+	rows.append(_row(CHAINS + "fathers_sword_1.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.SWORD_ARM, right)], win, 70, 70, true, 125.0))
+	rows.append(_row(CHAINS + "veteran_3.tres", "창 안",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.SWORD_HAND, right)], win, 100, 100, true, 125.0))
+	rows.append(_row(CHAINS + "veteran_3.tres", "일찍",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_HAND, right)], win, 50, 50, true, 20.0))
+	rows.append(_row(CHAINS + "lace_2.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "lace_2.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 75, 75, true))
 	# R09e의 관중 앞에서 판 둘(결정 5144): 받아넘김 · 머리 스침 · 런지 박수, 같은 재주는 한 번까지, 모자라면 -25. 머리 '피함'(BLOCKED · dodged)과 막힌 런지는 박수가 아니다.
 	var lunge_far := {"lunge": true, "pressed_distance": DT.Distance.FAR}
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "박수 참",

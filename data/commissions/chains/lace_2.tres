@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
 
 [sub_resource type="Resource" id="condition_arm"]
 script = ExtResource("3_target_part")
@@ -13,25 +14,30 @@ target_part = 3
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 0
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "모자 장인 클라라"
 dialogue = "세관 게시판에 주인 없는 레이스가 걸렸어요. 건너편 베아트리체 진열창의 새 모자에 같은 레이스가 달렸고요. 이번 달 조합 당번이 저라서 제가 따져야 해요. 진 쪽은 옛 법도대로 소매 갈라진 옷으로 사흘을 가게 앞에 서요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벨 거예요.
-소매만 갈라 주세요. 살갗은 안 돼요, 제가 곤란해져요. 당번만 아니었으면 모른 척했을 거예요."
+소매만 갈라 주세요. 살갗은 안 돼요, 제가 곤란해져요. 찌르면 소매 대신 살갗이 뚫려요, 꼭 베어서 갈라 주세요. 당번만 아니었으면 모른 척했을 거예요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 40
 tip_max = 20
 reputation_effect = {"accept": 0, "success": 2, "fail": -1}
 haggle_min_stars = 3
 success_line = "이겼어요. 그런데 법도대로면 칼은 제가 들었어야 해요. 사흘은 제가 서요."
 decline_line = "그래요… 레이스 일은 모른 척할게요."
-fail_line = "그 여자 소매가 멀쩡해요. 사흘은 제가 서야겠네요. 보수는 없어요."
-partial_line = "소매는 갈랐는데 살갗에 상처가 났대요. 법도를 어겼으니 사흘은 제가 서요. 깎을게요."
+fail_line = "이래서는 법도대로가 아니에요. 사흘은 제가 서야겠네요. 보수는 없어요."
+partial_line = "소매는 갈랐는데 살갗에 상처가 났거나 찌르셨대요. 법도를 어겼으니 사흘은 제가 서요. 깎을게요."
 sets_flags = PackedStringArray("chain.lace.2")
 requires_flags = PackedStringArray("chain.lace.1")
 excluded_flags = PackedStringArray("chain.lace.2")
