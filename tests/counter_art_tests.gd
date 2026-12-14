@@ -31,7 +31,7 @@ const PORTRAITS := {
 	"edict_anselmo.tres": "anselmo.png",
 	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",
 	"silvio_scale.tres": "silvio.png", "hive_hireling.tres": "cecilia.png",
-	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png",
+	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png", "bet_witness.tres": "gasparo.png",
 	"first_blood_pre_gown.tres": "emilio.png", "first_blood_usurer_pre_exam.tres": "vittorio.png", "bet_head_pre_hand.tres": "gasparo.png", "throw_match_s1_late.tres": "ines.png",
 	"throw_match_s1_kept.tres": "ines.png", "throw_match_s1_failed.tres": "ines.png", "sister_hat_s1_kept.tres": "ines.png", "sister_hat_s1_failed.tres": "ines.png",
 	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png",
