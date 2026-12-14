@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 160
+const ROW_COUNT := 164
 const KIND_COUNT := 12
 
 
@@ -329,6 +329,19 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "lace_2.tres", "찌름",
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 75, 75, true))
+	# R10c ㄴ(결정 5268 · 5270): 장인 시험 둘째 판은 받아 주기 8 + 맞음 금지(-25), 도장 첫 판은 대련 + 빨리(-30).
+	rows.append(_row(CHAINS + "masterpiece_2.tres", "한 번 맞음",
+		[_strike(3.0, SR.BLOCKED), _strike(5.0, SR.BLOCKED), _strike(7.0, SR.BLOCKED), _strike(9.0, SR.GRAZE, {"posture_loss": 1}),
+		_strike(11.0, SR.BLOCKED), _strike(13.0, SR.BLOCKED), _strike(15.0, SR.BLOCKED), _strike(17.0, SR.BLOCKED), _strike(19.0, SR.BLOCKED),
+		_attack(22.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "masterpiece_2.tres", "먼저 대고 맞음",
+		[_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO), _strike(6.0, SR.BLOCKED), _strike(8.0, SR.BLOCKED), _strike(10.0, SR.GRAZE, {"posture_loss": 1}),
+		_strike(12.0, SR.BLOCKED), _strike(14.0, SR.BLOCKED), _strike(16.0, SR.BLOCKED), _strike(18.0, SR.BLOCKED), _strike(20.0, SR.BLOCKED),
+		_attack(23.0, AR.HIT, PART.TORSO)], win, 30, 30, true))
+	rows.append(_row(CHAINS + "dojo_1.tres", "창 안",
+		[_attack(2.0, AR.GRAZE, PART.TORSO), _stagger(5.0), _stagger(12.0), _stagger(19.0)], win, 100, 100, true, 20.0))
+	rows.append(_row(CHAINS + "dojo_1.tres", "늦음",
+		[_stagger(40.0), _stagger(80.0), _stagger(124.0)], win, 70, 70, true, 125.0))
 	# R09e의 관중 앞에서 판 둘(결정 5144): 받아넘김 · 머리 스침 · 런지 박수, 같은 재주는 한 번까지, 모자라면 -25. 머리 '피함'(BLOCKED · dodged)과 막힌 런지는 박수가 아니다.
 	var lunge_far := {"lunge": true, "pressed_distance": DT.Distance.FAR}
 	rows.append(_row(TRIALS + "r09e_crowd_ball.tres", "박수 참",

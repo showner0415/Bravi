@@ -582,7 +582,8 @@ foreach ($step in $steps) {
 	if (@('r08barm', 'r08bleg') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|meet|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'relic2') { $out | Where-Object { $_ -match '^(stat|score|parts|habit),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('wed1', 'wed1wrong', 'wed1naive', 'wed1low', 'relic4') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts|meet|disarm),' } | ForEach-Object { Write-Output "  $_" } }
-	if (@('mast2', 'mast2wrong', 'mast2rash') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|hold|parts),' } | ForEach-Object { Write-Output "  $_" } }
+	# Plan R10c-2 decision 5274: masterpiece_2 carries a no-touch ban, so its modscore lines are shown too.
+	if (@('mast2', 'mast2wrong', 'mast2rash') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|hold|parts),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('wed2', 'wed2wrong', 'wed3', 'wed3wrong', 'awning', 'awningwrong') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'storylong') { $out | Where-Object { $_ -match '^(bandact|walkratio),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'reach') { $out | Where-Object { $_ -match '^reach,' } | ForEach-Object { Write-Output "  $_" } }
