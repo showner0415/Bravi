@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 271
+const ROW_COUNT := 285
 const KIND_COUNT := 12
 
 
@@ -663,6 +663,35 @@ func _rows() -> Array[Dictionary]:
 		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "watch_ring.tres", "물러섬",
 		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# 113c의 한 번뿐인 판 일곱(2983): 같은 조건의 앞 줄을 경로만 바꿔 쓴다. ines_mill(받아 주기 여덟): purse_nella 줄. draper_tent(첫 피 + 밀착에서 끝내기): veteran_1 줄에서 버릇 사건을 뺀 꼴.
+	rows.append(_row(VARIANTS + "ines_mill.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "ines_mill.tres", "실수", rash, win, 65, 65, true))
+	rows.append(_row(VARIANTS + "draper_tent.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(7.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_tent.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# tomaso_oven(칼 든 손 · 스침도) · dance_masque(몸통 · 스침도): physician_2 줄 — 다른 부위 스침 -10 둘 · 다른 부위 유효타 -30.
+	rows.append(_row(VARIANTS + "tomaso_oven.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "tomaso_oven.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)],
+		win, 50, 50, true))
+	rows.append(_row(VARIANTS + "dance_masque.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dance_masque.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)],
+		win, 50, 50, true))
+	# giovanna_chest(칼 든 팔 · 유효타만 + 멀리로 물러섬 금지): letter_4 줄 — 물러섬 -25. usurer_tavern(무장 해제 셋): inn_3 줄. hatter_apprentice(첫 피): wedding_2 줄.
+	rows.append(_row(VARIANTS + "giovanna_chest.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.SWORD_ARM, left)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "giovanna_chest.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "usurer_tavern.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "usurer_tavern.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	rows.append(_row(VARIANTS + "hatter_apprentice.tres", "해냄",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "hatter_apprentice.tres", "실수",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
 	# R10a의 게이지 판 덧조건(5228): 본 조건 셈 − 덧조건 감점(맞음 금지는 잰 뒤 25로 굳힘 — 5229).
 	var untouched: Array = []
 	for i in 6:

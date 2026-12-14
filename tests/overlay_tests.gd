@@ -30,6 +30,7 @@ const R08E_FILES := {
 	"boar_ribbon": {"part": PART.HAT, "graze": 10, "mod": "forbid", "kind": 0},
 	"hive_verdict": {"part": PART.TORSO, "mod": "timed", "kind": 1},
 	"watch_ring": {"main": "first_blood", "mod": "forbid", "kind": 1},
+	"giovanna_chest": {"part": PART.SWORD_ARM, "mod": "forbid", "kind": 1},  # 113c가 한 줄(2983)
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {

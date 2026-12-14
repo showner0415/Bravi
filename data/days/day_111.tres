@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_tavern.tres" id="200_head"]
+[ext_resource type="Resource" path="res://data/commissions/variants/dance_shove.tres" id="3_dance_shove"]
+[ext_resource type="Resource" path="res://data/commissions/variants/dance_shove_s1_done.tres" id="92_dance_done"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="96_fb_pre_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="97_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat.tres" id="5_sister_hat"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_kept.tres" id="9_sister_hat_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_failed.tres" id="10_sister_hat_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_pre_act2.tres" id="103_bet_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s2.tres" id="104_bet_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_act2.tres" id="105_mh_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s2.tres" id="106_mh_s2"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("200_head"), ExtResource("3_dance_shove"), ExtResource("92_dance_done"), ExtResource("96_fb_pre_gown"), ExtResource("97_draper_gown"), ExtResource("5_sister_hat"), ExtResource("9_sister_hat_s1_kept"), ExtResource("10_sister_hat_s1_failed"), ExtResource("103_bet_pre_act2"), ExtResource("104_bet_s2"), ExtResource("105_mh_pre_act2"), ExtResource("106_mh_s2")])
+base_guests = 5

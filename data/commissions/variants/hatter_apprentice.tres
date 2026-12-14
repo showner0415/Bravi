@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "모자 장인 클라라"
+dialogue = "모자 장인 클라라예요. 제 도제가 자노비라는 젊은 귀족의 아버지가 진 판을 입에 올렸다가 그 이름을 걸고 끝을 보는 결투장을 받았어요. 그 사람은 두 번 물러서 헛치게 하면 곧장 다시 든대요.
+칙령 앞 마지막 판이라 해도 도제 대신 서는 대리의 판은 조합 법도로 첫 피까지래요. 도제 목숨은 못 걸어요. 첫 피만 내 주세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "법도대로 첫 피에서 판이 멈췄어요. 자노비는 말없이 갔고 도제는 내일도 나와요."
+decline_line = "그래요. 도제는 며칠 가게에 숨길게요."
+fail_line = "도제가 결투장을 떠안았어요. 값은 못 드려요."
+partial_line = "피는 났는데 깔끔하지 않았대요. 덜게요."
+haggle_agree_line = "모자 두 개 값을 더 얹을게요."
+haggle_refuse_line = "가게 살림에 그 값은 어려워요."

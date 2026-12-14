@@ -1314,6 +1314,15 @@ func t407_real_gates() -> String:
 				errs.append("[③] 곁 이야기 %s를 일정에서 못 찾았다" % String(side_id))
 				continue
 			var seen := _first_seen(real, _opp_path(side.commission))
+			# 곁이 그 상대의 첫 얼굴(NEW_FACES first_tale)이면 먼저 만남을 묻지 않고, 문 없는 판이 가장 늦은 곁 뒤에 서는지 본다(113c 2988)
+			var face := _opp_path(side.commission).get_file().get_basename()
+			var first_face: bool = String((Tables.NEW_FACES.get(face, {}) as Dictionary).get("first_tale", "")) == String(side_id)
+			var late_side: int = chapter.latest_day + side.chapter_wait_days
+			if first_face:
+				if seen > 0:
+					_expect(errs, seen > late_side,"[③] 첫 얼굴 곁 %s의 상대가 문 없는 판으로 %d일차에 서는데 가장 늦은 손의 곁 %d일차보다 이르다" % [String(side_id), seen, late_side])
+				print("  INFO T407 ③ 첫 얼굴 곁 %s · 문 없는 판 처음 %d일차 · 가장 늦은 곁 %d일차" % [String(side_id), seen, late_side])
+				continue
 			if seen > 0:
 				_expect(errs, seen + 1 <= chapter.min_day + side.chapter_wait_days, "[③] 곁 %s의 상대가 처음 서는 날 %d + 1이 장 %s의 첫날 %d보다 늦다" % [String(side_id), seen, String(chapter.id), chapter.min_day + side.chapter_wait_days])
 	return "OK" if errs.is_empty() else " / ".join(errs)

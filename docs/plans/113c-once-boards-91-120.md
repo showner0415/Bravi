@@ -1,11 +1,12 @@
 # 계획 113c — 한 번뿐인 판 묶음 ㄱ(창 91-120일차, 판 일곱)
 
-- 계획 번호: 113c · 버전 **v2.1** · 2026-12-15
+- 계획 번호: 113c · 버전 **v3** · 2026-12-15
+- **v3 고침**(실행 중 수정 — C1의 check가 계획이 못 본 불변식 셋에 걸림, 검토 상한을 다 써서 테스트가 기계로 판정하는 것만으로 풂): ① T189 ③ ㉰ ㉱(`week2_frame_tests.gd` 437~477행 — `data/days/`의 모든 파일이 일정에 서고 꼬리 파일은 제 창에 한 번 이상): `tail_b1`은 창 79~98에서 92일차뿐, `tail_c6`은 창 99~138에서 104 · 111 · 118뿐이었다 → **`ines_mill` 92 → 91(b7)**, **`dance_masque` 104 → 102(c4)**. ② T420 ④(`long_frame_tests.gd` 281~295행 — `tail_c1~7`이 모두 일정에)는 ①과 같은 뿌리라 함께 풀린다. ③ T407 ③(`story_tests.gd` 1310~1318행 — 곁 이야기의 상대가 처음 서는 날 + 1 ≤ 장 첫날): 15 자노비는 문 없는 판이 없어 건너뛰어 왔는데 `hatter_apprentice`(118, 문 없음)가 서서 걸렸다 → 단언 한 갈래를 고친다(2988). 고친 자리: 근거 "꼬리", 목표와 범위 표 · 2 · 8, 2979(날 · 까닭 · 꼬리 맞춤 표), 2980 "날이 갈수록", 2986, **2988(새)**, 작업 0 ④~⑦, C1a · C1b, **"C1 v3 고침 작업"(새)**, C1 확인, C2 골든, W 표, C3, 완료 기준, R1 · R2 · R3, 규칙 갈래에 알릴 파일, 넘기는 것. 판 일곱의 조건 · 사연 · 의뢰인 · 상대 · 무대 · 보수는 그대로다.
 - **v2.1 고침**(검토 2회차 — design APPROVE · tech REVISE T2 남음, 메인이 통과 조건대로 반영 · 셋째 검토 없음): 작업 0 ⑦과 W 표 (가)에 빈 날 셈의 규칙(`front` 앞 셋에 `tales`의 의뢰가 없는 날 — 날 줄에 `made` 없음)을 적었다.
 - **v2 고침**(검토 1회차 차단 넷): **D1** — "글의 초안" `hatter_apprentice` 사연 두 문단 · 해냄(결투장의 까닭을 아버지가 진 판에, 첫 피에서 멈춤을 조합 법도에). **D2** — `usurer_tavern` 첫 문단(칼 든 사람을 다 물리는 2막의 브루노, 대체 문단도 같은 첫 문단), `draper_tent` 첫 문단(산 칼이 아니라 제 자리라며 눌러앉는 1막의 브루노 — 두 판이 겹치지 않게), "넘기는 것" 117 줄. **T1** — `draper_tent` 둘째 문단에 "무너뜨린 뒤", 2984 · "조건이 선 구절" · R4 · C1 확인에 T537 ④. **T2** — 작업 0 ⑦에 88-135 빈 날 세기, W 표 `walkgap2` 줄의 판정을 갈래 (가) (나)로. 비차단 — "글의 초안"에 `client_name` 일곱(글자 그대로 · 꼬리 파일과 같음 확인), 작업 0 ③ · C1b에 `T530_FILES`(`disarm_tests.gd` 978행)와 `.tres` 목록 표 셋.
 - 개발 단계: 6단계 뒤의 메인 스토리 묶음(진행 중 ①, 2막 뼈대)이고 9장의 새 단계가 아니다. 로드맵 097 차례표 307행(113c 줄), 결정 2953 · 2954 · 2960 · 2963의 몫. 그림 0장. 메인이 대신 고르는 묶음이라 고름은 결정 번호로 적는다.
 - 작업 나무: `C:\godot\bravi-096e2`, 가지 `story-113`(HEAD 7f8210d — 113b 끝). 모든 경로는 그 나무 아래다. 차례표 이름 `story113c`.
-- 번호: 결정 **2979~2987**. 새 테스트는 없다(T468은 비워 둔다).
+- 번호: 결정 **2979~2988**. 새 테스트는 없다(T468은 비워 둔다). v3 — 있는 테스트 T407 ③의 한 갈래를 고친다(2988).
 - `scripts/`는 **0줄**이다. 본 조건 · 덧조건은 이 가지에 다 있다(113a가 공용 567e5be를 받음 — 받아 주기 · 무장 해제 · 첫 피 · 부위, 밀착에서 끝내기 `CloseFinishCondition`, 금지 `ForbidCondition` kind 1).
 
 ## 사용자 결정 필요(모두 막지 않음 — 기본값으로 가고 보고서 4번에 알림으로)
@@ -22,7 +23,8 @@
 - **113 보고서**(`docs/reports/113-act2-midpoint-check.md` 표 ① · ⑤): 늘 해냄 91-120 **11/90 = 12% · 빈 날 3(111)**, 반반 14/90 16% · **8(106)**, 반반b 13/90 14% · 8(106), 못 해냄 11/90 · 11(104), 열쇠 거절 10/90 · 4(106). 연계 창 88-135의 반반 · 반반b 빈 날 8(106). N = 18 − 11 = **7**.
 - **로드맵 097** 307행(113c 줄 — 판 7 · 반반 빈 날 하루 끊기 · 조건 2954 · 2960 · 통과 줄).
 - **이미 선 날**(작성 때 `data/tales` `from_day` · `data/days` Glob · 105 보고서 22~28행 · 113b 보고서 48행): 91~120일차의 머리 날은 93 `hatter_stairs` · 95 `porter_stage` · 98 `usurer_brow` · 100 `inn_2` · 103 `gambler_hand` · 105 `letter_1` · 114 `letter_2` · 116 `pippo_law` · 119 `letter_3`. 장 날(열쇠 · 곁): 6장은 always 80 · 82, declinekey 82 · 84, half **95 · 97**, halfb **98 · 100**, fail · failhurt **115 · 117**이고, 7장은 always · declinekey **108 · 110**, half **117 · 119**, halfb **120** · 122, fail 142 · 144이다.
-- **꼬리**: d일차의 꼬리는 `((d − 15) mod 7) + 1`이고 98일차까지 `tail_b*`, 99~138일차는 `tail_c*`이다(`tail_d`는 139부터). 이 계획의 날은 92 b1 · 96 b5 · 101 c3 · 104 c6 · 107 c2 · 111 c6 · 118 c6이다. 꼬리 목록(작성 때 `data/days/tail_b1` · `b5` · `c2` · `c3` · `c6`의 `commissions` 줄)과 그 의뢰의 상대는 2979 표에 적었다.
+- **꼬리**: d일차의 꼬리는 `((d − 15) mod 7) + 1`이고 98일차까지 `tail_b*`, 99~138일차는 `tail_c*`이다(`tail_d`는 139부터). 이 계획의 날은 **91 b7** · 96 b5 · 101 c3 · **102 c4** · 107 c2 · 111 c6 · 118 c6이다(v3). 꼬리 목록(작성 때 `data/days/tail_b5` · `c2` · `c3` · `c6`, v3에서 `tail_b7` · `tail_c4`의 `commissions` 줄)과 그 의뢰의 상대는 2979 표에 적었다.
+- **꼬리 창 불변식**(v3 — T189 ③ ㉰ ㉱ · T420 ④): `data/days/`의 파일은 모두 일정에 서고, 꼬리 파일은 제 창(`tail_b*` `TAIL_B_FROM` 79~98, `tail_c*` 99~138 — `tests/story_tables.gd` 189 · 192 · 195행)에 한 번 이상 선다. 머리 날이 꼬리 칸을 차지하므로 꼬리마다 창 안의 마지막 자리는 머리 날이 될 수 없다. 이 계획 뒤의 남은 자리는 `tail_b1` 92뿐 · `tail_b7` 84 · `tail_c1` 99 · 106 · 113 · 120 · 127 · 134 · `tail_c2` **135뿐** · `tail_c3` 108 · 115 · 122 · 129 · 136 · `tail_c4` 109 · 123 · 137 · `tail_c5` 110 · 117 · 131 · 138 · `tail_c6` **104뿐** · `tail_c7` 112 · 126이다.
 - **날 목록 규칙**(107 2875를 그대로 지킴): 날 파일은 머리 하나와 그날 꼬리 차례 그대로에서 머리 의뢰인의 줄을 모두 뺀 것이다(T409 ⑤). 앞 셋에 같은 상대가 없고(T406 ③), 머리와 꼬리 첫 판의 틀이 다르다(T406 ④ `_class_key` — 첫 조건 스크립트 + 부위). 목록 그대로의 줄과 머리를 뺀 줄 모두 앞 셋에 져 주기가 없다(T409 ⑥ — `week2_frame_tests.gd` 1771 · 1772행). 걸러진 갈래까지 보는 검사는 T406(15~98) · T456(99~105) · T460(106~135)이다.
 - **판의 열쇠**(T404 `_combo_key` — `tests/chain_tests.gd` 465~486행: 조건 스크립트 + 부위(차례는 첫 단계 부위) + 덧조건 스크립트:kind + 상대 파일). 작성 때 `data/commissions` Grep으로 일곱 열쇠가 모두 빈 것을 봤다. `hold` × 14 — 받아 주기는 01 · 02 · 03 · 04 · 05 · 06 · 07 · 08 · 09 · 12 · 13 · 16뿐이다. `first_blood + close_finish` × 02 — 02의 판은 `return_baker`(첫 피) · `return_hatter`(대련) · `close_baker`(받아 주기) · `hive_pipe`(차례 5) · `legs_only*`(부위 5) · `guild_hat`(1 + 종) · `fathers_sword_1`(3 + 종)이다. `target_part:4` × 07 — 07의 부위 열쇠는 1 · 1 · 2 · 3 · 5, 4 + 금지(`saffron_hand`)뿐이다. `target_part:2` × 11 — 11은 0 · 0 · 4 · 5, 3 + 종, 5 + 종이다. `target_part:3 + forbid:1` × 08 — 08의 부위는 0 · 1 · 2 · 3 · 5, 4 + 종이고 금지 판은 0이다. `disarm` × 02 — 무장 해제 판에 02는 없다. `first_blood` × 15 — 15의 판은 `letter_4`(5 + 금지) · `circuit_prudenza`(5) · `league_serafina`(3) · `dance_dawn`(2)뿐이다.
 - **덧조건 표의 셈**(T559 ⑥ — 같은 상대 같은 종류 둘까지, `tests/pool_mod_tests.gd` 148~175행 · `_mod_class` 68행): 02 밀착 0 → 1, 08 금지 0 → 1. 미룸 표 `STORY_TRIPLES`(03 × 시간 창 · 01 × 금지)와 T546 ⑥ `STORY_PLAIN_ONCE` 일곱은 건드리지 않는다. 새 판 가운데 덧조건 없는 부위 · 유효타만은 0이다(T546 ⑥ — `swap_mod_tests.gd` 125~150행).
@@ -36,10 +38,10 @@
 
 | 날(꼬리) | 판 | 의뢰인 | 상대(그날 단) | 본 조건 | 덧조건 | 무대 | 문 | 보수 띠 |
 |---|---|---|---|---|---|---|---|---|
-| 92(b1) | `ines_mill` | 바르톨로의 누이 이네스 | 14 우고(끝 단) | 받아 주기 8 | — | 뒷골목 `alley` | 없음 | 50 · 25 |
+| 91(b7) | `ines_mill` | 바르톨로의 누이 이네스 | 14 우고(끝 단) | 받아 주기 8 | — | 뒷골목 `alley` | 없음 | 50 · 25 |
 | 96(b5) | `draper_tent` | 포목상 에밀리오 | 02 브루노(끝 단) | 첫 피 | 밀착에서 끝내기 30 | 광장 `piazza` | 없음 | 50 · 25 |
 | 101(c3) | `tomaso_oven` | 품팔이 토마소 | 07 굴리엘모(끝 단) | 칼 든 손 · 스침도 | — | 뒷골목 | 없음 | 45 · 25 |
-| 104(c6) | `dance_masque` | 무용 교사 오르솔라 | 11 로산나(5단) | 몸통 · 스침도 | — | 광장 | 없음 | 50 · 25 |
+| 102(c4) | `dance_masque` | 무용 교사 오르솔라 | 11 로산나(5단) | 몸통 · 스침도 | — | 광장 | 없음 | 50 · 25 |
 | 107(c2) | `giovanna_chest` | 신부 어머니 조반나 | 08 코르넬리아(끝 단) | 칼 든 팔 · 유효타만 | 멀리로 물러섬 금지 25 | 안뜰 `court` | 없음 | 50 · 25 |
 | 111(c6) | `usurer_tavern` | 대금업자 비토리오 | 02 브루노(끝 단) | 무장 해제 셋 | — | 뒷골목 | 없음 | 55 · 30 |
 | 118(c6) | `hatter_apprentice` | 모자 장인 클라라 | 15 자노비(3단) | 첫 피 | — | 광장 | 없음 | 50 · 25 |
@@ -47,28 +49,28 @@
 이번 작업으로 확인할 결과:
 
 1. **창 91-120의 비율**: 늘 해냄 `walkratio2,always,91-120`이 **18/90 = 20%**(바탕 11/90)이고, 반반이 **21/90 = 23%**(바탕 14/90)다. 일곱이 모두 문 없는 고정 날이라 늘 해냄 손은 일곱을 다 본다. 나머지 넷 손은 보고만 한다.
-2. **빈 날**: 반반 · 반반b `walkgap2,<손>,88-135`가 **4 이하**(바탕 8 — 106~113이 106 · 108~110 · 112~113으로 끊긴다. 가려진 빈 날 때문에 W 표의 갈래 (가)가 서면 "106~113 구간 3 이하"로 읽는다 — v2 T2)이고, 늘 해냄 · 열쇠 거절은 4 이하를 그대로 지킨다. 125-175 창은 113d의 몫이라 보고만 한다.
+2. **빈 날**: 반반 · 반반b `walkgap2,<손>,88-135`가 **4 이하**(바탕 8 — 106~113이 106 · 108~110 · 112~113으로 끊긴다. v3 — 날을 옮겨도 가장 긴 빈 날은 108~110의 3 그대로다(2979 ②). 가려진 빈 날 때문에 W 표의 갈래 (가)가 서면 "106~113 구간 3 이하"로 읽는다 — v2 T2)이고, 늘 해냄 · 열쇠 거절은 4 이하를 그대로 지킨다. 125-175 창은 113d의 몫이라 보고만 한다.
 3. **띠 · 매듭 그대로**: 손 여섯의 6장 · 7장 첫날 · 곁 첫날이 바탕(V0) ±2일 안에 있고, `walkknot` · `bandact` · `bandend` · `ending=` · `ch5=`가 V0과 같다.
 4. **조건 몫**(2954 검산 — 2980): 덧조건 없는 유효타만 0/7 · 머리 유효타만 0, 받아 주기 1, 113a 종류 1(밀착에서 끝내기), 06 0, 같은 열쇠 0(T404 `INFO` 둘인 열쇠 수가 바탕과 같다).
 5. **사연만으로 조건이 읽힌다**: 일곱 사연의 둘째 문단이 본 조건 · 부위 · 스침/유효타 · 덧조건 · 수를 모두 말한다("글의 초안"의 "조건이 선 구절" 줄). 테스트로는 T117 · T349 · T523 ③ · T546 ② · T601이 통과한다.
-6. **검사**: T410(한 번뿐인 판 +7 — 표 `ONE_OFFS`), T404, T490(대본 열넷 — `ROW_COUNT` 271 → 285), T523(`R08E_FILES` 열여섯 → 열일곱), T546(`R09F_FILES` 여섯 → 일곱), T559 ⑥, T337 ③(새 무장 해제 판의 상대에 기회인 받아넘김이 있음), T406 · T409 · T456 · T460(머리 날 파일), T117 · T349 · T422~T425 · T601이 ALL PASS다. 새 테스트는 없다.
+6. **검사**: T410(한 번뿐인 판 +7 — 표 `ONE_OFFS`), T404, T490(대본 열넷 — `ROW_COUNT` 271 → 285), T523(`R08E_FILES` 열여섯 → 열일곱), T546(`R09F_FILES` 여섯 → 일곱), T559 ⑥, T337 ③(새 무장 해제 판의 상대에 기회인 받아넘김이 있음), T406 · T409 · T456 · T460(머리 날 파일), T189 ③ · T420 ④(꼬리 창 불변식 — v3), T407 ③(2988 — v3), T117 · T349 · T422~T425 · T601이 ALL PASS다. 새 테스트는 없다.
 7. **봇 셋**(2985): `ines_mill` · `draper_tent` · `usurer_tavern`이 띠 안이거나 사다리 · 대체로 띠 안이다.
-8. **골든**: 걷기 골든 넷(`story_walk_100` · `tale_walk_100` · `tale_walk_100_nostory` · `story_walk_500`)을 다시 쓰고, `golden_day_diff -MinDay 92 -SkipFrame`에서 92일차 앞의 다름이 0이다. 이벤트 · 결투 골든은 손대지 않는다. UI의 수(요약 189 · `$count` 179)도 그대로다.
+8. **골든**: 걷기 골든 넷(`story_walk_100` · `tale_walk_100` · `tale_walk_100_nostory` · `story_walk_500`)을 다시 쓰고, `golden_day_diff -MinDay 91 -SkipFrame`에서 91일차 앞의 다름이 0이다(v3 — 첫 날이 91). 이벤트 · 결투 골든은 손대지 않는다. UI의 수(요약 189 · `$count` 179)도 그대로다.
 
 **범위 밖**: 창 121-150과 연계 창 125-175의 빈 날(113d), 연계 · 장 · 상대 파일과 단의 날, 그림(일곱 모두 있는 그림), 목소리 줄, 경제 파일, `scripts/`, 미룸 표 둘(113a-4)이다. 봇 단계는 `verify.ps1`에 더하지 않는다 — C2의 봇 셋은 한 번 재는 것이다.
 
 ## 설계 결정
 
 ### 2979. 날 일곱과 꼬리 맞춤(**메인이 대신 고름**)
-- **날**: 92 · 96 · 101 · 104 · 107 · 111 · 118. 고른 까닭은 다섯이다. ① 이미 선 머리 날(근거)과 손 여섯의 장 날(95 · 97 · 98 · 100 · 108 · 110 · 115 · 117 · 119 · 120)을 모두 피한다. ② 반반 · 반반b의 빈 날 106~113을 107 · 111 둘로 끊는다(남는 빈 날 106 · 108~110 · 112~113 — 최대 3, 2953의 "하루"보다 하나 더 둬서 여유를 둔다). ③ 늘 해냄 손의 빈 날이 1~2로 고르게 남는다(91 · 94 · 97 · 99 · 102 · 106 · 109 · 112~113 · 115 · 117 · 120). ④ 칙령을 말하는 판(118)은 116일차 뒤에 있다. ⑤ 15 자노비는 모든 손이 6장 곁 `circuit_prudenza`(늦어도 fail 117일차)를 지난 118일차에 둔다.
+- **날**(v3): **91** · 96 · 101 · **102** · 107 · 111 · 118. 고른 까닭은 여섯이다. ⓪(v3) 꼬리 창 불변식(근거 "꼬리 창 불변식"): 머리 날은 그 꼬리의 창 안 마지막 자리가 아니어야 한다. v2.1의 92(`tail_b1`의 창 79~98 유일한 자리)와 104 · 111 · 118(`tail_c6`의 창 99~138 남은 자리 전부)이 여기에 걸렸다. 그래서 `ines_mill`은 바로 앞 날 91(`tail_b7` — 84에 한 자리가 남는다)로, `dance_masque`는 102(`tail_c4` — 109 · 123 · 137이 남는다)로 옮겼다(**메인이 대신 고름**). 102를 고른 까닭은 셋이다. 그날 꼬리의 첫 판(`usurer_hand` 부위 4 × 06)과 틀 · 상대가 맞는다. 사용자 2026-12-15의 "날이 갈수록 어렵게"(2980) 차례 — 스침도 둘이 유효타만 + 금지(107)보다 앞에 선다 — 를 지킨다(109로 옮기면 빈 날은 2로 줄지만 이 차례가 깨진다). 손 여섯 모두 102와 104 사이에 장 날이 없어 사연의 때(막)도 같다. 91도 92와 같은 까닭으로 막이 같다. ① 이미 선 머리 날(근거)과 손 여섯의 장 날(95 · 97 · 98 · 100 · 108 · 110 · 115 · 117 · 119 · 120)을 모두 피한다. 91 · 102에 `from_day`가 선 이야기는 0이다(v3 작성 때 Grep). ② 반반 · 반반b의 빈 날 106~113을 107 · 111 둘로 끊는다(남는 빈 날 106 · 108~110 · 112~113 — 최대 3, 2953의 "하루"보다 하나 더 둬서 여유를 둔다). v3 셈: 메인이 센 v2.1 판 뒤의 빈 날에서 91 · 102를 빼고 92 · 104를 더하면 반반 `88 89 92 94 99 104 106 108 109 110 112 113 115 120 122 123 126 127 129 131 134 135` · 반반b `88 89 92 94 97 104 106 108 109 110 112 113 115 117 123 126 127 129 131 134 135`가 되고, 두 손 모두 가장 긴 빈 날은 3(108~110)이다. ③ 늘 해냄 손의 빈 날이 1~2로 고르게 남는다(v3: 92 · 94 · 97 · 99 · 104 · 106 · 109 · 112~113 · 115 · 117 · 120). ④ 칙령을 말하는 판(118)은 116일차 뒤에 있다. ⑤ 15 자노비는 모든 손이 6장 곁 `circuit_prudenza`(늦어도 fail 117일차)를 지난 118일차에 둔다.
 - **꼬리 맞춤**(작성 때 꼬리 파일의 `commissions` 줄과 그 의뢰의 상대 · 조건을 읽은 값이다. 문 자리 묶음은 한 칸으로 셌다. 작업 0 ⑤가 날 파일을 쓰기 전에 다시 대 본다):
 
 | 날 · 꼬리 | 뺄 줄(머리 의뢰인 — T409 ⑤) | 뺀 뒤 꼬리 앞 둘의 상대 · 첫 칸의 틀 | 머리 상대 · 틀 | ③ ④ |
 |---|---|---|---|---|
-| 92 · b1 | 이네스의 `sister_hat` · `_s1_kept` · `_s1_failed` | `usurer_hand`(06) · `legs_only` 묶음(02) · 부위 4 | 14 · 받아 주기 | 맞음 |
+| 91 · b7(v3) | 이네스의 `throw_match_s1_late` · `throw_match_s1_kept` · `throw_match_s1_failed`(꼬리의 열셋~열다섯째 — 앞 셋 밖) | `bet_head`(07, 끌어내기) · `first_blood_usurer_pre_exam`(03) / `usurer_exam`(13, 문) / `first_blood_usurer_s2_pre_exam`(03) 묶음 · 끌어내기 | 14 · 받아 주기 | 맞음(앞 셋 14 · 07 · 03/13, 틀 받아 주기 ≠ 끌어내기, 목록 그대로 · 머리를 뺀 줄 모두 앞 셋에 져 주기 없음) |
 | 96 · b5 | 에밀리오의 `first_blood`(꼬리 끝) | `bet_head_pre_hand`(07) / `bet_hand`(14) 묶음 · `feather_cut`(01) · 끌어내기 / 부위 4 | 02 · 첫 피 | 맞음 |
 | 101 · c3 | 없음(토마소는 꼬리에 없다) | `milliner_hold` 묶음(06) · `first_blood_usurer` 묶음(03) · 받아 주기 | 07 · 부위 4 | 맞음 |
-| 104 · c6 | 오르솔라의 `dance_shove` · `dance_done` | `first_blood_pre_gown`(01) / `draper_gown`(12) 묶음 · `sister_hat`(06) · 첫 피 / 차례 | 11 · 부위 2 | 맞음 |
+| 102 · c4(v3) | 오르솔라의 `legs_only_pre_act2` · `legs_only_s2` · `legs_only_s2_kept` | `usurer_hand` / `usurer_hand_s1_done`(06) 묶음 · `draper_apron`(07) / `_s1_kept` · `_s1_failed`(04) 묶음 · 부위 4 | 11 · 부위 2 | 맞음(앞 셋 11 · 06 · 07/04, 틀 부위 2 ≠ 부위 4, 앞 셋에 져 주기 없음 — 같은 꼬리의 116일차 `day_116`이 이미 통과한 꼴) |
 | 107 · c2 | 없음(조반나는 꼬리에 없다) | `draper_apron` 2막 묶음(07) · `usurer_hand`(06) · 부위 2 | 08 · 부위 3 | 맞음 |
 | 111 · c6 | 비토리오의 `first_blood_usurer_pre_act2` · `first_blood_usurer_s2` | `dance_shove` 묶음(07) · `first_blood_pre_gown` / `draper_gown` 묶음(01 / 12) · 부위 3 | 02 · 무장 해제 | 맞음 |
 | 118 · c6 | 클라라의 `milliner_hold_pre_act2` · `milliner_hold_s2` | `dance_shove` 묶음(07) · `first_blood_pre_gown` / `draper_gown` 묶음(01 / 12) · 부위 3 | 15 · 첫 피 | 맞음 |
@@ -82,7 +84,7 @@
 - **2954 ③ ④**: 받아 주기(= 버티기, 048) 하나 — BACKLOG 107-5(창 88~135의 받아 주기 머리 판 0)를 닫는다. 져 주기는 0이다(2981).
 - **2954 ⑤ 상대**: 02 둘(96 · 111 — 15일 떨어짐, 조건이 첫 피 + 밀착 / 무장 해제로 다름), 07 하나, 15 하나에 2막 손으로 짠 판이 적은 08 코르넬리아(빈도 표 2~3) · 11 로산나(2) · 14 우고(14)를 하나씩 둔다. 06은 0이다. 10 · 16 · 17을 안 쓴 까닭은 사용자 결정 ③에 있다.
 - **같은 꼴 피하기**: `tomaso_oven`(× 07 칼 든 손)은 1막 `saffron_hand`(× 07 칼 든 손 + 찌르기 금지)와 과녁이 같다. 열쇠가 다르고(덧조건 없음 · 스침도), 1막 판보다 한 칸 어려운 꼴(다른 데는 스치지도)이라 받아들인다 — 판 S-L-5 (ㄴ)로 묻는다.
-- **날이 갈수록**: 앞 둘(92 · 96)은 한 가지만 지키면 되는 판이고(받아 주기의 참음 · 밀착에서 끝내기), 가운데 둘(101 · 104)은 스침도로 칼끝을 가리게 한다(1막의 같은 과녁은 유효타만이었다). 뒤 셋(107 · 111 · 118)은 유효타만에 금지를 얹거나, 기회 셋을 채우는 무장 해제이거나, 3단으로 오른 2막의 맞수다. 모든 상대가 그날의 끝 단(로산나 5단 · 자노비 3단은 그날의 단)이다.
+- **날이 갈수록**: 앞 둘(91 · 96 — v3)은 한 가지만 지키면 되는 판이고(받아 주기의 참음 · 밀착에서 끝내기), 가운데 둘(101 · 102 — v3)은 스침도로 칼끝을 가리게 한다(1막의 같은 과녁은 유효타만이었다). 뒤 셋(107 · 111 · 118)은 유효타만에 금지를 얹거나, 기회 셋을 채우는 무장 해제이거나, 3단으로 오른 2막의 맞수다. 모든 상대가 그날의 끝 단(로산나 5단 · 자노비 3단은 그날의 단)이다.
 
 ### 2981. 져 주기 0(**메인이 대신 고름** — 사용자 결정 ①)
 - 한 번뿐인 판은 그날 목록의 첫째이고(T410), T409 ⑥은 15일차~꼬리 끝(`TAIL_D_FROM − 1`)의 모든 날 목록 앞 셋에서 져 주기를 막는다. 그래서 2954 ③의 져 주기 반쪽은 이 묶음과 113d에서 설 수 없다. 받아들이고 BACKLOG 113c-1에 길 둘을 적는다. (가) T409 ⑥에서 한 번뿐인 판 머리를 빼고, 걷기 손의 평판 · 장 첫날을 다시 잰다(테스트 고침 · 덧계획). (나) 3막 로드맵이 져 주기를 연계 판(목록 첫째가 아닌 자리)으로 세운다.
@@ -109,13 +111,20 @@
 - **ⓘ `usurer_tavern`**(무장 해제 × 브루노): `bastidisarm` 걸음(243행 — `-Opening 3 -Nine -Runs 60 -Guard parry -Jitter 0.15 -Counter disarm`)에서 `-Tier`만 `last`로 바꾼 줄과, `-Counter disarm_naive`로 바꾼 줄(`bastinaive`의 꼴 — 244행을 Grep). 띠는 069의 것이다. 읽는 손은 판 길이(중앙값, 없으면 평균) 60~120초 · 시간 초과 ≤ 5/60 · 해냄 ≥ 36/60이고, 모르는 손의 해냄은 읽는 손보다 적어야 한다. 밖이거나 T337 ③(1단의 기회인 받아넘김)이 떨어지면 **대체**한다. 본 조건을 칼 든 팔 · 스침도(`target_part 3` · `graze_penalty 10` — 열쇠 `target_part:3` × 02는 덧조건 없이는 빔)로 바꾸고, "글의 초안"의 대체 둘째 문단 · 한마디로 바꾸고, T490 두 줄을 `physician_2` 꼴로 바꾼 뒤 check를 다시 돈다. 이것은 사다리가 아니라 한 번의 대체이고, 보고서 4번에 알린다.
 
 ### 2986. 문 · 골든 · 커밋(**메인이 대신 고름**)
-- **문 0**: 일곱 모두 문 없는 고정 날이다(`ONE_OFFS` — 2960 "둘까지" 안). `walksum`의 `delayed` · `deferred`는 V0과 같아야 한다.
-- **골든 범위**: 92일차부터 걷기 골든 넷이 바뀐다(100일 골든 셋은 92 · 96일차, `story_walk_500`은 92일차부터). 이벤트 · 결투 골든은 0이다. `golden_day_diff -MinDay 92 -SkipFrame`으로 92일차 앞의 다름이 0인지 본다.
+- **문 0**: 일곱 모두 문 없는 고정 날이다(`ONE_OFFS` — 2960 "둘까지" 안). `walksum`의 `delayed` · `deferred`는 V0과 같아야 한다. v3에서도 문을 달지 않는다(2988 ㉠을 고르지 않은 까닭).
+- **골든 범위**(v3): 91일차부터 걷기 골든 넷이 바뀐다(100일 골든 셋 · `story_walk_500` 모두 91일차부터 — 92일차는 바탕의 `tail_b1`로 되돌아간다). 이벤트 · 결투 골든은 0이다. `golden_day_diff -MinDay 91 -SkipFrame`으로 91일차 앞의 다름이 0인지 본다.
 - **커밋 셋**(지시대로): **C1** 데이터 + 테스트(+ `impact.psd1`) → **C2** 봇 셋 · 사다리 / 대체 · 골든 → **C3** 문서. C1의 check는 걷기 골든 단계만 DIFF여야 커밋한다(골든은 C2가 쓴다).
 
 ### 2987. 113d에 넘기는 몫(**메인이 대신 고름**)
 - 113d(창 121-150, 판 여섯 · 반반 빈 날 134~138 하루)는 새 종류를 **하나까지** 쓴다(2980). 받아 주기는 이미 섰으니 있어도 되고 없어도 된다. 져 주기는 2981대로 0이다. 16 · 17은 113d 창에서도 못 해내는 손의 첫 얼굴(142 · 174)보다 앞서니 쓰지 않는다. 15는 써도 된다.
 - 113c의 C2 `walkgap2,<손>,125-175` 값을 113d 작업 0의 바탕으로 넘긴다.
+- (v3) 113d의 날은 근거 "꼬리 창 불변식"의 남은 자리를 지킨다: `tail_c2`의 135, `tail_c6`의 104는 머리 날이 될 수 없고, `tail_c7`(112 · 126) · `tail_c4`(109 · 123 · 137)는 한 자리 이상 남긴다. 15 자노비의 문 없는 판은 2988의 단언대로 117일차 뒤에만 선다.
+
+### 2988. T407 ③ — 곁이 첫 얼굴인 상대(v3, **메인이 대신 고름**)
+- **까닭**: T407 ③(`tests/story_tests.gd` 1310~1318행)은 "곁 이야기의 상대가 일정에서 처음 서는 날 + 1 ≤ 장 첫날(`min_day + chapter_wait_days`)"을 본다(`_first_seen` 883~902행 — 첫 바퀴 · 문 없는 판 · 앞 셋, 없으면 0으로 건너뜀). 15 자노비는 `NEW_FACES`(`tests/story_tables.gd` 155행)의 `first_tale`이 바로 6장의 곁 `circuit_prudenza`인 상대다. 그의 첫 얼굴은 곁 이야기 자신이고, 되풀이 판은 모두 문(`zanobi_met`)이 달려 있어 이제까지는 0으로 건너뛰어 왔다. `hatter_apprentice`는 그 곁을 모든 손이 지난 뒤(2979 ⑤)에 서는 문 없는 판이라, 단언이 묻는 "곁의 상대를 먼저 만난다"는 이 상대에게는 거꾸로 서야 맞다.
+- **고름 ㉢**: 곁 이야기가 그 상대의 `NEW_FACES` `first_tale`과 같으면 "먼저 만난다"를 묻지 않는다. 대신 "문 없는 판이 서면 그날은 가장 늦은 손이 곁을 만나는 날(`latest_day + chapter_wait_days`)보다 뒤"를 묻는다. circuit은 `latest_day` 115 + `chapter_wait_days` 2 = 117이고(`data/story/chapter_06.tres` 45행 · `data/tales/circuit_prudenza.tres` 14행), 118 > 117이라 선다. 16 · 17(`purse_nella` · `league_leandro`)은 문 없는 판이 없어(0) 지금과 같이 건너뛴다. 15를 상대로 쓰는 다른 곁 이야기가 있으면 그것은 `first_tale`이 아니라서 옛 단언을 그대로 받는다(지금 check에서 걸린 곁은 `circuit_prudenza` 하나다).
+- **고르지 않은 것**: ㉠ `hatter_apprentice`에 문을 다는 길은 T410 `_gate_errors`(`tests/chain_tests.gd` 1047~1053행)가 한 번뿐인 판의 문을 `knot.<연계>`로만 받아서 `zanobi_met`이 걸린다(테스트 고침이 둘이 된다). 또 곁을 거절한 손에는 판이 서지 않아 R1의 여유 0이 깨질 수 있고, `walksum` `delayed`도 흔들린다. ㉡ 상대를 바꾸는 길은 D1의 고친 사연 · 2980 검산 · 열쇠 · T490 두 줄을 다시 짓는 새 설계라 검토 없이 할 수 없다.
+- **되돌리기**: 테스트 한 갈래(약 10줄)라 쉽다. `chapter_tests.gd` ⑥(689~697행)은 같은 꼴이지만 `Old14.schedule()`(옛 14일 일정, 633행)을 보아 이 판과 무관하다 — 고치지 않는다.
 
 ## 글의 초안
 
@@ -214,10 +223,10 @@
 | ① | `git status`가 깨끗하고 가지가 `story-113`(7f8210d)인지 보고, `git branch -a --list "*113c*"`에 다른 진행분이 없는지 본다. 바탕 커밋 `<B>`를 적는다 | `<B>` |
 | ② | Grep(`docs/` 밖)으로 결정 2979~2987과 새 id 일곱(`ines_mill` · `draper_tent` · `tomaso_oven` · `dance_masque` · `giovanna_chest` · `usurer_tavern` · `hatter_apprentice`)이 0인지 본다. 일곱 열쇠(근거 "판의 열쇠")가 비었는지 `data/commissions` Grep으로 다시 본다(작성 때 빔 확인 — 다시 Grep만 하고 대안을 고르지 않는다) | 모두 0 · 빔. 하나라도 차면(그 사이 데이터가 바뀐 때만) 멈추고 메인에게 |
 | ③ | 고칠 테스트의 닫힌 목록을 Grep(`tests/`)으로 만든다: `ONE_OFFS` · `PORTRAITS` · `R08E_FILES` · `R09F_FILES` · `ROW_COUNT` · `== 192`(의뢰 트리 수 — 107은 `provoke_tests.gd` · `sequence_tests.gd` · `timed_tests.gd`), 하드코딩 날(`day_93` · `day_98` — `impact.psd1` `hand-act2-link-window` 62행, `character_tests.gd` `late_placement_problems`), 상대 · 무대 · 조건마다 의뢰를 세는 표(`"spice_armband"`(08) · `"return_baker"`(02) · `"saffron_hand"`(07) · `"porter_stage"`(11) · `"porter_price"`(14) · `"league_serafina"`(15) · `"inn_3"`(무장 해제) · `"purse_nella"`(받아 주기) · `"physician_2"`(스침도) · `"dyers_1"`(밀착) — 줄이 의뢰 목록 표이면 목록에 든다). v2에서 더함: `tests/disarm_tests.gd` 978행 `T530_FILES`(무장 해제 의뢰 집합을 `==`로 견줌 — `usurer_tavern.tres`를 더하고, 2985 ⓘ의 대체가 서면 뺀다), `tests/second_opponent_tests.gd` · `tests/stage_tests.gd` · `tests/counter_art_tests.gd`의 `.tres` 목록 표. Grep은 따옴표 없는 줄기 이름으로 한다(`inn_3` · `purse_nella` · `physician_2` · `dyers_1` · `wedding_2` · `first_blood` · `feather_cut` 등 — `"inn_3"`만으로 찾으면 `"inn_3.tres"` 꼴을 놓친다) | C1에서 고칠 줄의 닫힌 목록 |
-| ④ | UI: 지금 check 로그의 `INFO T523 ⑦ select-story` 줄을 적어 둔다. `tests/ui_shots.gd`에서 실제 일정으로 92~118일차를 지나는 장(폐점 장부 · 다시 올 손님 수)을 Grep해 바뀔 장을 센다(한 번뿐인 판은 다시 오지 않아 0일 것) | C1 · C2의 UI DIFF 기대 |
-| ⑤ | 날 파일의 꼬리를 2979 표와 대 본다: `data/days/tail_b1` · `tail_b5` · `tail_c2` · `tail_c3` · `tail_c6`의 `commissions` 줄과 앞 두 칸의 상대 · 조건, 뺄 줄의 의뢰인 이름 | 표와 같음. 다르면 멈추고 메인에게(날을 옮기지 않는다) |
-| ⑥ | `data/day_schedule.tres`: `days` 배열에서 92 · 96 · 101 · 104 · 107 · 111 · 118일차 자리(0부터 센 91 · 95 · 100 · 103 · 106 · 110 · 117)의 지금 참조(꼬리 파일이어야 함), `tales` 배열의 끝, `load_steps`(304) | C1의 자리 |
-| ⑦ | **V0**: `<B>`에서 확인 한 줄을 돈다(캐시). `storylong` 로그에서 손 여섯의 `walkratio2`(91-120 · 121-150) · `walkgap2`(88-135 · 125-175) · `walkchap` · `walksum` · `walkqueue` · `walkfoeweek2` · `walkfoe,<손>,99-198` · `walkknot` · `bandact` · `bandend` · `ending=` · `ch5=` 줄을 스크래치패드 `v0_113c.txt`에 옮긴다. 113 보고서 표 ① · ②의 값(늘 해냄 11/90 · 반반 14/90 · 반반 88-135 빈 날 8)과 같아야 한다. **v2 — 가려진 빈 날 세기(T2)**: `walkgap2`는 가장 긴 빈 날만 적어서(`tests/story_walk.gd` 1093행 `run > best`) 같은 길이 이하의 뒤 구간이 가려진다. 그래서 같은 로그의 `walk,half,` · `walk,halfb,` 날 줄에서 88~135일차의 빈 날을 손으로 늘어놓고(**v2.1 — 셈의 규칙**: 날 줄에는 `made`가 찍히지 않는다. 날마다 `front` 칸의 앞 셋 줄기 가운데 `data/day_schedule.tres` `tales`에 든 의뢰가 하나도 없는 날이 빈 날이다 — 반반 · 반반b는 거절하지 않으니(`_declines_now` 267~279행) 앞 셋이 그날 치른 판이다. `done_today` 칸은 되풀이 손님까지 센 해낸 수라 `made`로 읽지 않는다), 새 판 일곱의 날(92 · 96 · 101 · 104 · 107 · 111 · 118)을 채운 것으로 친 뒤 **106~113 밖의 가장 긴 빈 날**과 그 자리를 손마다 `v0_113c.txt`에 적는다 | V0 · 갈래 (가) (나)의 고름 |
+| ④ | UI: 지금 check 로그의 `INFO T523 ⑦ select-story` 줄을 적어 둔다. `tests/ui_shots.gd`에서 실제 일정으로 91~118일차(v3)를 지나는 장(폐점 장부 · 다시 올 손님 수)을 Grep해 바뀔 장을 센다(한 번뿐인 판은 다시 오지 않아 0일 것) | C1 · C2의 UI DIFF 기대 |
+| ⑤ | 날 파일의 꼬리를 2979 표와 대 본다: `data/days/tail_b7` · `tail_b5` · `tail_c2` · `tail_c3` · `tail_c4` · `tail_c6`(v3 — `tail_b7` · `tail_c4`는 v3 작성 때 planner가 읽어 2979 표에 적었다)의 `commissions` 줄과 앞 두 칸의 상대 · 조건, 뺄 줄의 의뢰인 이름 | 표와 같음. 다르면 멈추고 메인에게(날을 옮기지 않는다) |
+| ⑥ | `data/day_schedule.tres`: `days` 배열에서 91 · 96 · 101 · 102 · 107 · 111 · 118일차 자리(0부터 센 90 · 95 · 100 · 101 · 106 · 110 · 117 — v3)의 지금 참조(꼬리 파일이어야 함), `tales` 배열의 끝, `load_steps`(304) | C1의 자리 |
+| ⑦ | **V0**: `<B>`에서 확인 한 줄을 돈다(캐시). `storylong` 로그에서 손 여섯의 `walkratio2`(91-120 · 121-150) · `walkgap2`(88-135 · 125-175) · `walkchap` · `walksum` · `walkqueue` · `walkfoeweek2` · `walkfoe,<손>,99-198` · `walkknot` · `bandact` · `bandend` · `ending=` · `ch5=` 줄을 스크래치패드 `v0_113c.txt`에 옮긴다. 113 보고서 표 ① · ②의 값(늘 해냄 11/90 · 반반 14/90 · 반반 88-135 빈 날 8)과 같아야 한다. **v2 — 가려진 빈 날 세기(T2)**: `walkgap2`는 가장 긴 빈 날만 적어서(`tests/story_walk.gd` 1093행 `run > best`) 같은 길이 이하의 뒤 구간이 가려진다. 그래서 같은 로그의 `walk,half,` · `walk,halfb,` 날 줄에서 88~135일차의 빈 날을 손으로 늘어놓고(**v2.1 — 셈의 규칙**: 날 줄에는 `made`가 찍히지 않는다. 날마다 `front` 칸의 앞 셋 줄기 가운데 `data/day_schedule.tres` `tales`에 든 의뢰가 하나도 없는 날이 빈 날이다 — 반반 · 반반b는 거절하지 않으니(`_declines_now` 267~279행) 앞 셋이 그날 치른 판이다. `done_today` 칸은 되풀이 손님까지 센 해낸 수라 `made`로 읽지 않는다), 새 판 일곱의 날(91 · 96 · 101 · 102 · 107 · 111 · 118 — v3)을 채운 것으로 친 뒤 **106~113 밖의 가장 긴 빈 날**과 그 자리를 손마다 `v0_113c.txt`에 적는다 | V0 · 갈래 (가) (나)의 고름 |
 
 ### C1 — 데이터 + 테스트(구현자 A · 구현자 B)
 
@@ -225,14 +234,15 @@
 |---|---|---|---|
 | C1a | 구현자 A | `data/commissions/variants/` 일곱(새) | "글의 초안" 값 표의 본 파일 꼴. 상대 `data/opponents/opponent_<NN>.tres`, 무대 `data/stages/<무대>.tres`(판 표), 그림 ext_resource는 그림 본의 8행, 플래그 칸 넷은 비움, 자세 최대 7 · 회복 3. 본 파일이 `story/` · `chains/`에 있어도 새 파일은 `variants/`에 둔다(T410 — 한 번뿐인 판은 `variants/`) |
 | C1a | 구현자 A | `data/tales/` 일곱(새) | `data/tales/usurer_brow.tres`의 꼴. `chain` · `chapter`는 비우고 `from_day` = 판 표의 날, `until_day 0` · `decline_returns 0` · `decline_wait_days 0` |
-| C1a | 구현자 A | `data/days/day_92.tres` · `day_96` · `day_101` · `day_104` · `day_107` · `day_111` · `day_118`(새) | 머리(그날 판) 하나 + 그날 꼬리(b1 · b5 · c3 · c6 · c2 · c6 · c6)의 `commissions` 차례 그대로에서 2979 표의 "뺄 줄"을 뺀 목록. `base_guests`와 다른 칸은 꼬리 그대로. 본은 `data/days/day_116.tres`(c4 꼬리 + `pippo_law`) |
+| C1a | 구현자 A | `data/days/day_91.tres` · `day_96` · `day_101` · `day_102` · `day_107` · `day_111` · `day_118`(새 — v3) | 머리(그날 판) 하나 + 그날 꼬리(b7 · b5 · c3 · c4 · c2 · c6 · c6 — v3)의 `commissions` 차례 그대로에서 2979 표의 "뺄 줄"을 뺀 목록. `base_guests`와 다른 칸은 꼬리 그대로. 본은 `data/days/day_116.tres`(c4 꼬리 + `pippo_law`) |
 | C1a | 구현자 A | `data/day_schedule.tres` | `days`의 일곱 자리를 새 날 파일로 바꾸고, `tales` 끝에 일곱 줄을 날 차례로 더한다. `load_steps` 304 → 318(날 7 + 이야기 7 — 실제로 더한 ext_resource 수와 맞춘다) |
-| C1b | 구현자 B(새로) | `tests/chain_tests.gd` | `ONE_OFFS`에 일곱(`ines_mill: 92` · `draper_tent: 96` · `tomaso_oven: 101` · `dance_masque: 104` · `giovanna_chest: 107` · `usurer_tavern: 111` · `hatter_apprentice: 118` — 표의 꼴 그대로), 표 끝 주석에 "113c(2979)" |
+| C1b | 구현자 B(새로) | `tests/chain_tests.gd` | `ONE_OFFS`에 일곱(`ines_mill: 91` · `draper_tent: 96` · `tomaso_oven: 101` · `dance_masque: 102` · `giovanna_chest: 107` · `usurer_tavern: 111` · `hatter_apprentice: 118` — 표의 꼴 그대로), 표 끝 주석에 "113c(2979)" |
 | C1b | 구현자 B | `tests/overlay_tests.gd` · `tests/swap_mod_tests.gd` | `R08E_FILES`에 `"giovanna_chest": {"part": PART.SWORD_ARM, "mod": "forbid", "kind": 1}`, 3행 아래에 "113c가 한 줄(2983)". `R09F_FILES`에 `"draper_tent": {"main": "first", "mods": [["close"]]}`. `PRESERVED` · 미룸 표 둘은 손대지 않는다 |
 | C1b | 구현자 B | `tests/counter_art_tests.gd` | `PORTRAITS`에 일곱(`NO_PORTRAIT`는 그대로) |
 | C1b | 구현자 B | `tests/disarm_tests.gd` | 978행 `T530_FILES`에 `"usurer_tavern.tres"`(v2). 2985 ⓘ의 대체가 서면 그 줄을 뺀다 |
 | C1b | 구현자 B | `tests/score_script_tests.gd` | T490 열네 줄(아래) · `ROW_COUNT` 271 → 285. `KIND_COUNT` 12는 그대로여야 한다(새 조건 타입 0) — 떨어지면 보고 |
-| C1b | 구현자 B | 작업 0 ③의 나머지 | 의뢰 트리 수 192 → 199, `tests/impact.psd1` `hand-act2-link-window`의 Glob에 `'data/days/day_92*'` · `'data/days/day_96*'`(101~118은 `day_1*`가 덮음), 상대 · 무대 · 조건 목록 표에 그 꼴로 |
+| C1b | 구현자 B | 작업 0 ③의 나머지 | 의뢰 트리 수 192 → 199, `tests/impact.psd1` `hand-act2-link-window`의 Glob에 `'data/days/day_91*'` · `'data/days/day_96*'`(v3 — 101~118은 `day_1*`가 덮음), 상대 · 무대 · 조건 목록 표에 그 꼴로 |
+| C1b | 구현자 B | `tests/story_tests.gd` | (v3 — 2988) `t407_real_gates`의 ③ 곁 고리(1310~1318행)를 "C1 v3 고침 작업" ⑦대로 고친다 |
 
 - **T490 열네 줄**(판마다 해냄 · 실수, 같은 조건의 앞 줄을 본뜬다 — `tests/score_script_tests.gd`):
   - `ines_mill`: `purse_nella` 줄(178 · 179행 — 해냄 `held` 100, 실수 `rash` 65).
@@ -242,7 +252,7 @@
   - `usurer_tavern`: `inn_3` 줄(579 · 580행 — 해냄 100, 실수 20).
   - `hatter_apprentice`: 첫 피 판의 앞 줄(`wedding_2` 또는 `league_leandro`를 Grep)을 그대로 쓴다.
   - 기대 값과 다르면 고치지 말고 보고한다. 대체(2985 ⓘ)가 서면 `usurer_tavern` 두 줄을 `physician_2` 꼴(칼 든 팔)로 바꾸고 `T530_FILES`에서 `usurer_tavern.tres`를 뺀다.
-- **확인**: 확인 한 줄을 돈다. 기대는 다음과 같다. 걷기 골든 단계만 DIFF이고(92일차부터 — C2가 쓴다) tests는 ALL PASS다(T410 · T404 · T490 · T523 · T546 ②(`draper_tent`의 "코앞" · "무너뜨린 뒤") · T537 ④(같은 두 낱말이 둘째 문단에 — `close_avoid_tests.gd` 242 · 243행) · T530(`T530_FILES`) · T559 · T337 · T406 · T409 · T456 · T460 · T117 · T349 · T422~T425 · T601 포함). UI는 189 · DIFF 0(작업 0 ④가 센 장이 있으면 그 장만)이다. INFO는 `INFO T410` 한 번뿐인 판 +7, `INFO T404` 둘인 열쇠 수 바탕과 같음, `INFO T546 ⑦` 한 번뿐인 판 일곱(미룸 표 그대로)이다. `git diff --stat <B> -- scripts/`는 빈다.
+- **확인**: 확인 한 줄을 돈다. 기대는 다음과 같다. 걷기 골든 단계만 DIFF이고(91일차부터 — C2가 쓴다) tests는 ALL PASS다(v3 — T189 ③ · T420 ④ · T407 ③을 더해 본다. T410 · T404 · T490 · T523 · T546 ②(`draper_tent`의 "코앞" · "무너뜨린 뒤") · T537 ④(같은 두 낱말이 둘째 문단에 — `close_avoid_tests.gd` 242 · 243행) · T530(`T530_FILES`) · T559 · T337 · T406 · T409 · T456 · T460 · T117 · T349 · T422~T425 · T601 포함). UI는 189 · DIFF 0(작업 0 ④가 센 장이 있으면 그 장만)이다. INFO는 `INFO T410` 한 번뿐인 판 +7, `INFO T404` 둘인 열쇠 수 바탕과 같음, `INFO T546 ⑦` 한 번뿐인 판 일곱(미룸 표 그대로)이다. `git diff --stat <B> -- scripts/`는 빈다.
   - T404 `[②]`(짝 표)가 뜨면 작업 0 ②가 놓친 열쇠다 — 멈추고 메인에게 넘긴다(대체를 이 자리에서 고르지 않는다).
   - T406 · T409 · T456 · T460이 새 날에서 떨어지면 멈추고 메인에게 넘긴다(날을 옮기지 않는다 — R3).
   - T337 ③이 `usurer_tavern`에서 떨어지면 C2를 기다리지 않고 2985 ⓘ의 대체로 간다.
@@ -250,10 +260,27 @@
   - T117 · T601이 넘치면 메인이 첫 문단을 줄인다(R4).
 - 위가 맞으면 커밋 C1("113c C1: 한 번뿐인 판 일곱 · 표 — 골든은 C2").
 
+### C1 v3 고침 작업(구현자 — 커밋 안 된 C1 구현 위에서, 새로 부름)
+
+작업 나무 `C:\godot\bravi-096e2`에 C1의 구현이 커밋 안 된 채 있다. 아래 여덟만 고친다. 의뢰 일곱(`data/commissions/variants/`)의 내용, 이야기 다섯(`draper_tent` · `tomaso_oven` · `giovanna_chest` · `usurer_tavern` · `hatter_apprentice`), 날 파일 다섯(`day_96` · `day_101` · `day_107` · `day_111` · `day_118`), 그 밖의 테스트 표(`PORTRAITS` · `R08E_FILES` · `R09F_FILES` · `T530_FILES` · T490 줄 · 의뢰 트리 수 · 상대 · 무대 목록 표)는 날을 담지 않으니 손대지 않는다. 고치기 전에 고칠 범위를 offset · limit으로 한 번 Read하고, 고친 뒤 다시 Read하지 않는다.
+
+| # | 파일 | 할 일 | 확인 |
+|---|---|---|---|
+| ① | `data/days/day_92.tres` | 지운다(`git rm`이 아니라 파일 지우기 — 커밋 안 된 새 파일이다) | Glob `data/days/day_92*` 0 |
+| ② | `data/days/day_91.tres`(새) | `day_116.tres`의 꼴. `commissions`는 `ines_mill`(머리) 다음에 `data/days/tail_b7.tres`의 차례 그대로에서 이네스의 셋(`throw_match_s1_late` · `throw_match_s1_kept` · `throw_match_s1_failed`)을 뺀 열다섯이다: `bet_head` · `first_blood_usurer_pre_exam` · `usurer_exam` · `first_blood_usurer_s2_pre_exam` · `legs_only` · `legs_only_s1_kept` · `legs_only_s1_failed` · `milliner_hold_pre_mask` · `clara_mask` · `clara_mask_s1_kept` · `clara_mask_s1_failed` · `milliner_hold_s2_pre_mask` · `draper_apron` · `draper_apron_s1_kept` · `draper_apron_s1_failed`. `base_guests = 5`(`tail_b7` 그대로). 1행은 `[gd_resource type="Resource" script_class="DayData" load_steps=N format=3]`이고 N은 ext_resource 수 + 1(스크립트 둘 + 의뢰 열여섯 = 18 → 19). `tail_b7` 1행의 `load_steps=21format=3`(띄어쓰기 빠짐)은 베끼지 않고, `tail_b7`도 고치지 않는다 | 의뢰 열여섯, 머리가 첫째 |
+| ③ | `data/days/day_104.tres` | 지운다 | Glob `data/days/day_104*` 0 |
+| ④ | `data/days/day_102.tres`(새) | 같은 꼴. `commissions`는 `dance_masque`(머리) 다음에 `data/days/tail_c4.tres`의 차례 그대로에서 오르솔라의 셋(`legs_only_pre_act2` · `legs_only_s2` · `legs_only_s2_kept`)을 뺀 열이다: `usurer_hand` · `usurer_hand_s1_done` · `draper_apron` · `draper_apron_s1_kept` · `draper_apron_s1_failed` · `throw_bet_pre_act2` · `throw_bet_s2` · `feather_cut`(`data/commissions/feather_cut.tres` — `variants/`가 아님) · `throw_match_pre_act2` · `throw_match_s2`. `base_guests = 5`. N = 스크립트 둘 + 의뢰 열하나 = 13 → 14 | 의뢰 열하나, 머리가 첫째 |
+| ⑤ | `data/day_schedule.tres` | ext_resource 두 줄만 바꾼다: `path="res://data/days/day_92.tres" id="d_day92"` → `day_91.tres` · `d_day91`, `day_104.tres` · `d_day104` → `day_102.tres` · `d_day102`. `days` 배열(324행의 긴 줄 — `tb_7` · `tc_4`는 같은 줄의 다른 날에도 있으니 앞뒤를 붙인 글로 고친다)의 네 칸을 바꾼다: `ExtResource("d_day90"), ExtResource("tb_7"), ExtResource("d_day92")` → `ExtResource("d_day90"), ExtResource("d_day91"), ExtResource("tb_1")`(90 · 91번째 칸 — 91 · 92일차), `ExtResource("d_day101"), ExtResource("tc_4"), ExtResource("d_day103"), ExtResource("d_day104")` → `ExtResource("d_day101"), ExtResource("d_day102"), ExtResource("d_day103"), ExtResource("tc_6")`(101 · 103번째 칸 — 102 · 104일차). `tb_1` · `tb_7` · `tc_4` · `tc_6`은 58 · 64 · 68 · 70행에 있는 id다. `tales` 배열의 차례는 날 차례 그대로라(102 < 107) 손대지 않는다. ext_resource 수가 같으니 `load_steps` 318은 그대로다 | 아래 ⑧의 Grep |
+| ⑥ | `data/tales/ines_mill.tres` · `data/tales/dance_masque.tres` | `from_day` 92 → 91, 104 → 102 | — |
+| ⑦ | `tests/story_tests.gd` | 2988. `t407_real_gates`의 1310~1318행 고리에서 `var seen := _first_seen(...)` 다음을 이렇게 바꾼다: `var face := _opp_path(side.commission).get_file().get_basename()` · `var first_face := String((Tables.NEW_FACES.get(face, {}) as Dictionary).get("first_tale", "")) == String(side_id)`. `first_face`이면 `seen > 0`일 때만 `seen > chapter.latest_day + side.chapter_wait_days`를 단언하고(실패 글 "[③] 첫 얼굴 곁 %s의 상대가 문 없는 판으로 %d일차에 서는데 가장 늦은 손의 곁 %d일차보다 이르다"), 통과든 실패든 `print("  INFO T407 ③ 첫 얼굴 곁 %s · 문 없는 판 처음 %d일차 · 가장 늦은 곁 %d일차" % [...])`를 찍은 뒤 `continue`한다. 아니면 옛 단언(1317 · 1318행) 그대로다. 그 줄 위에 한 줄 주석 "# 곁이 그 상대의 첫 얼굴(NEW_FACES first_tale)이면 먼저 만남을 묻지 않고, 문 없는 판이 가장 늦은 곁 뒤에 서는지 본다(113c 2988)". `Tables`는 12행에 이미 있다. `_first_seen` · `_first_met_errors` · T237 · `chapter_tests.gd`는 고치지 않는다 | check 로그에 `INFO T407 ③ 첫 얼굴 곁 circuit_prudenza · 문 없는 판 처음 118일차 · 가장 늦은 곁 117일차` 한 줄, T407 PASS |
+| ⑧ | `tests/chain_tests.gd` · `tests/impact.psd1` | `ONE_OFFS`의 `"ines_mill": 92` → `91`, `"dance_masque": 104` → `102`. `impact.psd1` 62행 Glob의 `'data/days/day_92*'` → `'data/days/day_91*'`(`day_102`는 `day_1*`가 덮는다) | Grep(`docs/` 밖) `day_92` · `day_104` · `d_day92` · `d_day104` 0, `ines_mill` · `dance_masque`의 날 92 · 104가 0 |
+
+- **확인**: 메인이 확인 한 줄을 돈다. 기대는 위 C1 "확인"과 같고, 특히 T189 · T420 · T407이 PASS다. T409 ⑤만 91 · 102일차에서 떨어지면(실패 글이 "목록 … (기대 …)"를 찍는다 — 문 · 되풀이 사본을 그날 세우는 규칙은 테스트의 `_step_of` · `_door_slot_of`가 정한다) 메인이 그 날 파일의 `commissions`를 실패 글의 기대 목록 그대로 고치고 다시 돈다 — 기계가 정한 목록이라 새 판단이 아니다. T406 · T456 · T460이 떨어지거나 T409 ⑤를 맞춘 뒤 다른 단언이 떨어지면(2979 표의 셈이 틀린 때) 멈추고 메인에게 넘긴다 — 날을 더 옮기지 않는다.
+
 ### C2 — 봇 셋 · 골든(verifier, 한 차례 안에서 한 번에 하나)
 
 - **봇 셋**(2985): ⓖ `ines_mill` → ⓗ `draper_tent` 두 줄 → ⓘ `usurer_tavern` 두 줄. 명령은 `C:\godot\bravi-096e2\tests\run_duel_stats.ps1 -Commission res://data/commissions/variants/<id>.tres` + 2985의 인자이고, `stat,` · `score,` · `modscore,` · `disarm,` 줄을 스크래치패드 `gold113c\bots.txt`(UTF-8)에 받는다. 사다리(ⓖ)나 대체(ⓘ)가 서면 메인이 데이터 · T490 줄을 고치고 그 줄만 다시 잰 뒤 확인 한 줄을 다시 돈다.
-- **골든 다시 쓰기**: ⓐ `tests/golden/` 폴더 전체를 스크래치패드 `gold113c\before\`에 베낀다. ⓑ `tests\run_story_walk.ps1 -Mode base -WriteGolden` ⓒ `-Mode base -NoStory -WriteGolden` ⓓ `-Mode base -Hands always -WriteGolden` ⓔ `-Mode base -Long -Hands always -WriteGolden`(107 C2의 차례 — 113b가 다른 꼴을 썼으면 그 보고서의 꼴) ⓕ `tests\golden_day_diff.ps1 -Before <스크래치패드>\gold113c\before -After C:\godot\bravi-096e2\tests\golden -MinDay 92 -SkipFrame`에서 `golddays` 줄과 `RESULT`를 받는다. 기대는 모두 92일차 앞의 다름 0이다. 92일차 앞이 다르면 멈추고 메인이 까닭을 찾는다(일정 자리 — 작업 0 ⑥).
+- **골든 다시 쓰기**: ⓐ `tests/golden/` 폴더 전체를 스크래치패드 `gold113c\before\`에 베낀다. ⓑ `tests\run_story_walk.ps1 -Mode base -WriteGolden` ⓒ `-Mode base -NoStory -WriteGolden` ⓓ `-Mode base -Hands always -WriteGolden` ⓔ `-Mode base -Long -Hands always -WriteGolden`(107 C2의 차례 — 113b가 다른 꼴을 썼으면 그 보고서의 꼴) ⓕ `tests\golden_day_diff.ps1 -Before <스크래치패드>\gold113c\before -After C:\godot\bravi-096e2\tests\golden -MinDay 91 -SkipFrame`에서 `golddays` 줄과 `RESULT`를 받는다(v3). 기대는 모두 91일차 앞의 다름 0이다. 91일차 앞이 다르면 멈추고 메인이 까닭을 찾는다(일정 자리 — 작업 0 ⑥).
 - **확인**: 확인 한 줄을 돌려 `CHECK: OK`를 본다. 기대는 tests ALL PASS, 걷기 골든 넷 SAME(새 골든), 다른 골든 SAME, UI 189 OK, `git diff --stat <B> -- scripts/` 빔이다. 커밋 C2(골든 · 봇 결과로 고친 값).
 - **W — 걷기 읽기**(메인, C2 확인의 `storylong` 로그에서 — 다시 돌리지 않는다):
 
@@ -261,7 +288,7 @@
 |---|---|
 | `walkratio2,always,91-120` · `half` | **≥ 20%**(기대 18/90 · 21/90 — V0 11 · 14). 늘 해냄이 17/90 이하면 멈추고 `walk,` 날 줄에서 일곱 가운데 안 선 판을 찾는다(R1) |
 | `walkratio2` 나머지 넷 · 121-150 창 | V0과 견준 늚을 보고만 |
-| `walkgap2,half,88-135` · `halfb` | 작업 0 ⑦의 셈으로 고른 갈래(v2 — T2). **(기본)** 106~113 밖의 가장 긴 빈 날이 두 손 모두 4 이하이면 **≤ 4**(기대 3 — V0 8). **(가)** 4를 넘는 빈 날이 121~135 안(113d의 창)에만 있으면 판정을 "`walk,` 날 줄로 센 106~113 구간이 3 이하"로 바꾸고(C2의 `storylong` 날 줄을 작업 0 ⑦의 v2.1 규칙 — `front` 앞 셋에 `tales`의 의뢰가 없는 날 — 으로 센다), 창 전체 ≤ 4는 113d의 C2에서 함께 본다(2987에 그 수와 자리를 넘김). **(나)** 4를 넘는 빈 날이 88~120 안(이 계획의 창)에 있으면 C1 전에 멈추고 메인에게 넘긴다 — 날을 이 자리에서 다시 고르지 않는다(판 일곱의 날을 바꾸는 것은 계획 수정). 고른 갈래는 C1 앞에 메인이 보고서 초안에 적는다 |
+| `walkgap2,half,88-135` · `halfb` | 작업 0 ⑦의 셈으로 고른 갈래(v2 — T2). **(기본)** 106~113 밖의 가장 긴 빈 날이 두 손 모두 4 이하이면 **≤ 4**(기대 3 — V0 8. v3 — 91 · 102로 옮긴 뒤의 셈은 2979 ②, 108~110의 3 그대로). **(가)** 4를 넘는 빈 날이 121~135 안(113d의 창)에만 있으면 판정을 "`walk,` 날 줄로 센 106~113 구간이 3 이하"로 바꾸고(C2의 `storylong` 날 줄을 작업 0 ⑦의 v2.1 규칙 — `front` 앞 셋에 `tales`의 의뢰가 없는 날 — 으로 센다), 창 전체 ≤ 4는 113d의 C2에서 함께 본다(2987에 그 수와 자리를 넘김). **(나)** 4를 넘는 빈 날이 88~120 안(이 계획의 창)에 있으면 C1 전에 멈추고 메인에게 넘긴다 — 날을 이 자리에서 다시 고르지 않는다(판 일곱의 날을 바꾸는 것은 계획 수정). 고른 갈래는 C1 앞에 메인이 보고서 초안에 적는다 |
 | `walkgap2,always,88-135` · `declinekey` | ≤ 4(V0 3 · 4) |
 | `walkgap2` 125-175 · fail · failhurt | 보고만(113d 바탕) |
 | `walkchap` · `walksum`의 6장 · 7장 첫날 · 곁 첫날 | V0 ±2일(R2). 밖이면 멈추고 메인에게 |
@@ -272,10 +299,10 @@
 
 ### C3 — 문서(메인)
 
-- `docs/DECISIONS.md` 2979~2987 한 줄씩(실행 줄: W 표의 값 · 봇 셋의 수 · 사다리 / 대체 여부 · 2980의 2막 몫 38판 셈).
-- `docs/rules/commissions.md`: 한 번뿐인 판 단락 끝에 "**계획 113c(결정 2979~2987)**: 창 91-120의 한 번뿐인 판 일곱 — 92 `ines_mill`(이네스 × 우고 받아 주기 여덟) · 96 `draper_tent`(에밀리오 × 브루노 첫 피 + 밀착에서 끝내기) · 101 `tomaso_oven`(토마소 × 굴리엘모 칼 든 손 스침도) · 104 `dance_masque`(오르솔라 × 로산나 몸통 스침도) · 107 `giovanna_chest`(조반나 × 코르넬리아 칼 든 팔 유효타만 + 물러섬 금지) · 111 `usurer_tavern`(비토리오 × 브루노 무장 해제 셋 — 대체가 섰으면 그 꼴) · 118 `hatter_apprentice`(클라라 × 자노비 첫 피). 한 번뿐인 판은 목록 첫째라 져 주기를 세울 수 없다(T409 ⑥ — 2981)."를 더한다. 덧조건 단락의 `R08E_FILES` 수(열여섯 → 열일곱, 113c `giovanna_chest`)와 R09f 단락의 진짜 판 목록(`draper_tent` — 밀착)을 고치고, DISARM 줄의 무장 해제 판 목록에 `variants/usurer_tavern`(대체가 서지 않았을 때)을 더한다.
+- `docs/DECISIONS.md` 2979~2988 한 줄씩(v3 — 2988은 T407 ③ 고침)(실행 줄: W 표의 값 · 봇 셋의 수 · 사다리 / 대체 여부 · 2980의 2막 몫 38판 셈).
+- `docs/rules/commissions.md`: 한 번뿐인 판 단락 끝에 "**계획 113c(결정 2979~2987)**: 창 91-120의 한 번뿐인 판 일곱 — 91 `ines_mill`(이네스 × 우고 받아 주기 여덟) · 96 `draper_tent`(에밀리오 × 브루노 첫 피 + 밀착에서 끝내기) · 101 `tomaso_oven`(토마소 × 굴리엘모 칼 든 손 스침도) · 102 `dance_masque`(오르솔라 × 로산나 몸통 스침도) · 107 `giovanna_chest`(조반나 × 코르넬리아 칼 든 팔 유효타만 + 물러섬 금지) · 111 `usurer_tavern`(비토리오 × 브루노 무장 해제 셋 — 대체가 섰으면 그 꼴) · 118 `hatter_apprentice`(클라라 × 자노비 첫 피). 한 번뿐인 판은 목록 첫째라 져 주기를 세울 수 없다(T409 ⑥ — 2981). 머리 날은 그 꼬리의 창 안 마지막 자리일 수 없다(T189 ③ ㉱ — 2979 ⓪)."를 더한다. 덧조건 단락의 `R08E_FILES` 수(열여섯 → 열일곱, 113c `giovanna_chest`)와 R09f 단락의 진짜 판 목록(`draper_tent` — 밀착)을 고치고, DISARM 줄의 무장 해제 판 목록에 `variants/usurer_tavern`(대체가 서지 않았을 때)을 더한다.
 - `docs/story/characters.md`: 의뢰인 일곱(`## ines` · `## emilio` · `## tomaso` · `## orsola` · `## giovanna` · `## vittorio` · `## clara`)과 상대 여섯(`## ugo` · `## bruno` · `## guglielmo` · `## rosanna` · `## cornelia` · `## zanobi`)의 "나오는 판" 줄에 새 판 경로(C1에서 당겼으면 그대로). 수는 C2 check의 `INFO T424`를 따른다.
-- `docs/BACKLOG.md`: 107-5를 닫음(받아 주기 머리 판 — `ines_mill` 92일차), 113c-1(져 주기 한 번뿐인 판 — 2981의 길 둘), 113c-2(ⓖ가 사다리 끝에서도 밖일 때만), 113c-3(ⓗ의 수 — 밀착을 모르는 손의 감점 몫), 113c-4(대체가 섰으면 무장 해제 × 02의 봇 수).
+- `docs/BACKLOG.md`: 107-5를 닫음(받아 주기 머리 판 — `ines_mill` 91일차), 113c-1(져 주기 한 번뿐인 판 — 2981의 길 둘), 113c-2(ⓖ가 사다리 끝에서도 밖일 때만), 113c-3(ⓗ의 수 — 밀착을 모르는 손의 감점 몫), 113c-4(대체가 섰으면 무장 해제 × 02의 봇 수).
 - `docs/plans/097-act2-roadmap.md` 307행 113c 줄에 "**끝**(…)" 한 구절(판 일곱 · 날 · `walkratio2` · `walkgap2` · 져 주기 0).
 - `docs/HANDOFF_BOARDS.md` 판 S-L-5 절에 덧물음 둘: (ㄱ) 91~120일차에 "되풀이 손님만 오는 날"이 줄었는가, `ines_mill`(받아 주기 여덟 × 우고의 밀치기)과 `draper_tent`(코앞에서 끝내기)가 맛인가 답답한가(ⓖ ⓗ의 평균 초를 곁들임). (ㄴ) `tomaso_oven`이 1막 `saffron_hand`(같은 굴리엘모의 칼 든 손)의 되풀이로 느껴지는가, 사연 둘째 문단만 읽고 조건을 다 찾았는가(사용자 2026-12-15 요구의 손 확인).
 - `docs/PROGRESS.md` 끝 · 보고서 `docs/reports/113c-once-boards-91-120.md`(check 요약 · 골든 날 견줌 · W 표 · 봇 셋 · 사용자 결정 ①~④ · "규칙 갈래에 알릴 파일" · "넘기는 것").
@@ -284,13 +311,14 @@
 
 ## 완료 기준
 
-- 목표와 범위 1~8이 모두 확인된다. 끝의 `check.ps1 -Full -Long`이 `CHECK: OK`이다(tests ALL PASS · 걷기 골든 넷 SAME · 다른 골든 SAME · UI 189 DIFF 0 — `$count` 179 그대로). W 표의 판정이 맞는다(늘 해냄 · 반반 `walkratio2,91-120` ≥ 20%, 반반 · 반반b `walkgap2,88-135` ≤ 4(갈래 (가)면 106~113 구간 3 이하), 손 여섯 장 첫날 V0 ±2, 매듭 줄 V0과 같음, `walkfoeweek2` ≤ 6). 봇 셋이 띠 안이거나 사다리 · 대체로 띠 안이다. `golden_day_diff -MinDay 92 -SkipFrame`에서 92일차 앞의 다름이 0이고, `git diff --stat <B> -- scripts/`는 빈다.
+- 목표와 범위 1~8이 모두 확인된다. 끝의 `check.ps1 -Full -Long`이 `CHECK: OK`이다(tests ALL PASS · 걷기 골든 넷 SAME · 다른 골든 SAME · UI 189 DIFF 0 — `$count` 179 그대로). W 표의 판정이 맞는다(늘 해냄 · 반반 `walkratio2,91-120` ≥ 20%, 반반 · 반반b `walkgap2,88-135` ≤ 4(갈래 (가)면 106~113 구간 3 이하), 손 여섯 장 첫날 V0 ±2, 매듭 줄 V0과 같음, `walkfoeweek2` ≤ 6). 봇 셋이 띠 안이거나 사다리 · 대체로 띠 안이다. `golden_day_diff -MinDay 91 -SkipFrame`에서 91일차 앞의 다름이 0이고, `git diff --stat <B> -- scripts/`는 빈다. T189 · T420 · T407이 PASS이고 check 로그에 `INFO T407 ③ 첫 얼굴 곁` 줄이 있다(v3).
 
 ## 위험
 
-- **R1 — 늘 해냄 비율의 여유가 0이다**: 18/90은 꼭 20%다. 일곱이 모두 문 없는 고정 날이라 늘 해냄 손에는 다 서야 하지만, 머리 날 파일이 꼬리를 빼는 동안 어느 판이 걸러지면(T409 ⑤의 갈림) 17/90이 된다. 그러면 멈추고 그 날의 `walk,` 줄을 본다. 고칠 길은 (가) 그 날 파일의 목록 고침, (나) 113d가 판 하나를 창 91-120의 빈 날(99 · 102 · 109 · 113 가운데 꼬리 맞춤이 되는 날)로 가져옴이다. 날을 그 자리에서 옮기지 않는다.
-- **R2 — 장 첫날이 움직인다**: 머리 일곱이 꼬리의 셋째 판을 밀어 걷기 손의 해냄 · 실패가 바뀌면, 해낸 수 문(2막 문 12)과 7장 첫날이 하루 당겨지거나 밀릴 수 있다. ±2 안이면 받아들이고 보고한다. 밖이면 멈추고 메인이 그 손의 장 전날 줄을 본다(107 R1과 같은 길).
-- **R3 — 날 목록 검사**: 2979 표는 문 자리 묶음을 한 칸으로 셌다. T406 · T456 · T460은 갈래마다(걸러진 줄까지) 보므로, 문이 갈린 갈래에서 앞 셋이 달라질 수 있다(예: 96일차 b5의 첫 묶음은 07 · 14로 갈린다 — 머리 02와는 둘 다 다르다). 떨어지면 멈추고 메인에게 넘긴다. 날을 옮기지 않는다.
+- **R1 — 늘 해냄 비율의 여유가 0이다**: 18/90은 꼭 20%다. 일곱이 모두 문 없는 고정 날이라 늘 해냄 손에는 다 서야 하지만, 머리 날 파일이 꼬리를 빼는 동안 어느 판이 걸러지면(T409 ⑤의 갈림) 17/90이 된다. 그러면 멈추고 그 날의 `walk,` 줄을 본다. 고칠 길은 (가) 그 날 파일의 목록 고침, (나) 113d가 판 하나를 창 91-120의 빈 날(v3: 99 · 106 · 109 · 113 가운데 꼬리 맞춤이 되는 날 — 92(`tail_b1`) · 104(`tail_c6`)는 꼬리의 마지막 자리라 쓸 수 없다)로 가져옴이다. 날을 그 자리에서 옮기지 않는다.
+- **R2 — 장 첫날이 움직인다**: 머리 일곱이 꼬리의 셋째 판을 밀어 걷기 손의 해냄 · 실패가 바뀌면, 해낸 수 문(2막 문 12)과 7장 첫날이 하루 당겨지거나 밀릴 수 있다. ±2 안이면 받아들이고 보고한다. 밖이면 멈추고 메인이 그 손의 장 전날 줄을 본다(107 R1과 같은 길). v3 — `dance_masque`가 104에서 102로 당겨져 늘 해냄 손의 7장 첫날(108) 앞 해낸 수는 바뀌지 않는다(둘 다 108 앞). 장 날이 ±2로 움직여 107 · 111의 머리 날과 겹치면 `walkqueue`의 미룸으로 보인다 — `delayed` · `deferred`가 V0과 다르면 멈춘다(W 표).
+- **R3 — 날 목록 검사**: 2979 표는 문 자리 묶음을 한 칸으로 셌다. T406 · T456 · T460은 갈래마다(걸러진 줄까지) 보므로, 문이 갈린 갈래에서 앞 셋이 달라질 수 있다(예: 96일차 b5의 첫 묶음은 07 · 14로 갈린다 — 머리 02와는 둘 다 다르다). 떨어지면 멈추고 메인에게 넘긴다. 날을 옮기지 않는다. v3의 두 날(91 b7 · 102 c4)은 planner가 꼬리 파일과 앞 셋의 의뢰 파일(상대 · 첫 조건 스크립트 · `target_part` · 의뢰인)을 읽어 2979 표에 적었다. 102의 꼬리(`tail_c4`)는 116일차 `day_116`이 이미 같은 꼴로 통과한다.
+- **R3b — 같은 꼴의 다른 불변식**(v3에서 훑음): `week2_frame_tests.gd`(T189 ② `SCHEDULE_PAIRS` — 머리 날 짝은 건너뜀, ⑦ 92~98일차 연계 판 금지 — 한 번뿐인 판은 연계가 아님, T409 `_tail_breadth_errors` — 날마다 ⑤ ⑥, 꼬리마다 자리 수는 보지 않음), `long_frame_tests.gd`(T420 ② ⑤ — 머리 날이 아닌 칸은 그날 꼬리, 92 · 104가 꼬리로 되돌아가 맞음), `chain_tests.gd`(T410 `ONE_OFFS` 날 · 715행 "92일차 앞"은 연계만), `chapter_tests.gd`(⑥ · 774 · 868행의 곁 단언은 옛 14일 일정), `story_tests.gd`(T237 `_first_met_errors` — 장의 열쇠 상대만, 지금 PASS)를 Grep으로 봤고 새 날에 걸릴 것은 위의 셋뿐이었다. 그래도 새로 걸리면 멈추고 메인에게 넘긴다.
 - **R4 — 글 길이 · 말 규칙**: 일곱 사연은 문단마다 110자 안으로 썼다(어림 56~88자). T601이 평균을 넘기면 첫 문단의 다툼 구절을 줄인다. 둘째 문단의 조건 구절("조건이 선 구절")은 줄이지 않는다. T349 ④(귀띔 낱말) · T523 ③("물러서") · T546 ②("코앞" · "무너뜨린 뒤" · 숫자 없음) · T537 ④(둘째 문단에 "코앞" · "무너뜨린 뒤")는 초안이 맞춘다(v2 — T1). 첫 문단을 줄일 때 귀띔 낱말("옛 상처" · "다리" · "붙" · "고쳐 쓰" · "빗금" · "다시 든")은 남긴다.
 - **R5 — 새 짝 셋의 손맛**: 받아 주기 × 우고(밀착에서 막으면 밀려남), 밀착 × 브루노(다리를 스치면 버릇), 무장 해제 × 브루노(휩쓸기에서 받아넘김의 손 여유)는 처음 짓는 짝이다. 2985의 봇 셋 · 사다리 · 대체로 길이를 지키고, 맛은 판 S-L-5 (ㄱ)로 묻는다.
 - **R6 — 사연이 조건을 다 말하는가**: 훑는 도구(규칙 갈래 R11r)가 이 가지에 없어서 손으로 지킨다. design 검토가 "글의 초안"의 조건 구절 줄을 사연과 대 보고, 메인이 C1 diff에서 일곱 사연의 둘째 문단을 그 줄과 다시 대 본다. R11r이 이 가지에 들어오면 그 도구가 일곱을 다시 훑는다(넘기는 것).
@@ -299,14 +327,14 @@
 
 규칙 갈래(작업 폴더 `bravi-r02b`)가 이 가지를 받을 때(또는 이 가지가 공용을 받을 때) 부딪칠 곳이다. C3 보고서와 HANDOFF에 이 목록을 적는다.
 
-- **골든**: `tests/golden/story_walk_100.txt` · `tale_walk_100.txt` · `tale_walk_100_nostory.txt` · `story_walk_500.txt`(모두 92일차부터 — 다시 쓰는 걸음은 C2의 ⓑ~ⓔ).
-- **표 · 테스트**: `tests/score_script_tests.gd`(T490 열넷 · `ROW_COUNT` 285 — 합칠 때 수를 더한다), 의뢰 트리 199(작업 0 ③의 파일), `tests/overlay_tests.gd`(`R08E_FILES` 열일곱), `tests/swap_mod_tests.gd`(`R09F_FILES` 일곱 — 규칙 갈래가 이 표에 줄을 더했으면 손으로 합침), `tests/chain_tests.gd`(`ONE_OFFS` +7), `tests/counter_art_tests.gd`(`PORTRAITS` +7), `tests/impact.psd1`(`hand-act2-link-window` Glob 둘), 작업 0 ③이 고친 목록 표.
-- **데이터**: `data/day_schedule.tres`(날 일곱 자리 · 이야기 일곱 · `load_steps` 318 — 손으로 합침), 새 날 파일 일곱(`data/days/day_92 … day_118`), 새 의뢰 일곱(`data/commissions/variants/`), 새 이야기 일곱(`data/tales/`).
+- **골든**: `tests/golden/story_walk_100.txt` · `tale_walk_100.txt` · `tale_walk_100_nostory.txt` · `story_walk_500.txt`(모두 91일차부터 — 다시 쓰는 걸음은 C2의 ⓑ~ⓔ).
+- **표 · 테스트**: `tests/score_script_tests.gd`(T490 열넷 · `ROW_COUNT` 285 — 합칠 때 수를 더한다), 의뢰 트리 199(작업 0 ③의 파일), `tests/overlay_tests.gd`(`R08E_FILES` 열일곱), `tests/swap_mod_tests.gd`(`R09F_FILES` 일곱 — 규칙 갈래가 이 표에 줄을 더했으면 손으로 합침), `tests/chain_tests.gd`(`ONE_OFFS` +7), `tests/counter_art_tests.gd`(`PORTRAITS` +7), `tests/impact.psd1`(`hand-act2-link-window` Glob 둘 — `day_91*` · `day_96*`), `tests/story_tests.gd`(T407 ③ 한 갈래 — 2988), 작업 0 ③이 고친 목록 표.
+- **데이터**: `data/day_schedule.tres`(날 일곱 자리 · 이야기 일곱 · `load_steps` 318 — 손으로 합침), 새 날 파일 일곱(`data/days/day_91` · `96` · `101` · `102` · `107` · `111` · `118`), 새 의뢰 일곱(`data/commissions/variants/`), 새 이야기 일곱(`data/tales/`).
 - **조합 · 덧조건**: 이 계획이 쓴 덧조건은 밀착에서 끝내기 × 02(첫 피 위) · 멀리로 물러섬 금지 × 08(칼 든 팔 유효타만 위)이다(T559 ⑥ — 02 밀착 1 · 08 금지 1). 본 조건은 받아 주기 × 14 · 칼 든 손 스침도 × 07 · 몸통 스침도 × 11 · 무장 해제 × 02 · 첫 피 × 15다. 새 조건 타입 · `scripts/`는 0줄이다. 규칙 갈래의 R11r(사연 훑기)이 들어오면 일곱 사연을 그 도구로 다시 훑는다.
 - **R11r에 넘길 말**: 이 계획의 "조건이 선 구절"은 받아 주기 · 무장 해제의 수를 우리말로 적었다(사용자 결정 ④). 훑는 도구가 수를 요구하지 않는 꼴이면 이 일곱은 넘침이 아니다.
 
 ## 넘기는 것
 
-- **113d**(창 121-150): 2987 — 새 종류는 하나까지, 져 주기 0, 16 · 17은 쓰지 않음, C2의 `walkgap2` 125-175 값을 바탕으로.
+- **113d**(창 121-150): 2987 — 새 종류는 하나까지, 져 주기 0, 16 · 17은 쓰지 않음, C2의 `walkgap2` 125-175 값을 바탕으로. v3 — 머리 날은 근거 "꼬리 창 불변식"의 남은 자리를 지킨다(`tail_c2` 135 · `tail_c6` 104는 쓸 수 없음, `tail_c7` 112 · 126과 `tail_c4` 109 · 123 · 137은 한 자리 이상 남김). 15의 문 없는 판은 2988의 단언대로 117일차 뒤.
 - **115 · 116 · 117 · 119**: 이 계획은 S2가 그 계획의 몫인 사람을 의뢰인으로 세우지 않았다(2982). 117(인물을 잇는 판 ㄴ)이 브루노 S2를 지을 때 두 판과 어긋나지 않게 한다(v2 — D2): `draper_tent`(96)는 제 자리라며 눌러앉는 1막의 그, `usurer_tavern`(111)은 `legs_only_s2`와 같은 "칼 든 사람은 다 물리겠다"는 그이고, 둘 다 누가 산 칼이 아니다. 111은 그가 칙령의 판에서 말리는 쪽에 끝내 서는지를 말하지 않으니 그 결말은 117의 몫이다. **121**: `hatter_apprentice`(118)는 자노비의 첫 피를 조합 법도(대리의 판)로 두었고 그가 "첫 피까지"를 고르거나 묻지 않았다 — 11장의 한 번의 놀라움은 그대로 121의 몫이다.
 - **3막 로드맵**: 져 주기를 한 번뿐인 판으로 세우지 못하는 틀(BACKLOG 113c-1)을 연계 판 쪽에서 풀지.

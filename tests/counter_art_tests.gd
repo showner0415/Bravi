@@ -56,6 +56,8 @@ const PORTRAITS := {
 	"hatter_stairs.tres": "clara.png", "usurer_brow.tres": "vittorio.png", "gambler_hand.tres": "gasparo.png", "pippo_law.tres": "pippo.png",
 	"hive_verdict.tres": "cecilia.png", "boar_ribbon.tres": "matteo.png", "watch_ring.tres": "ottavia.png",
 		"leaflet_2.tres": "sandro.png", "marketday_2.tres": "silvio.png",
+	"ines_mill.tres": "ines.png", "draper_tent.tres": "emilio.png", "tomaso_oven.tres": "tomaso.png", "dance_masque.tres": "orsola.png",
+	"giovanna_chest.tres": "giovanna.png", "usurer_tavern.tres": "vittorio.png", "hatter_apprentice.tres": "clara.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
 ## 106이 프루덴차 · 파스콰의 일곱(inn_1~3 · letter_1~4)을 더함(결정 2864 — 106b가 그림을 그리면 PORTRAITS로).
