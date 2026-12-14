@@ -24,7 +24,7 @@ steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("st
 [resource]
 script = ExtResource("1_commission")
 client_name = "멋쟁이 로렌초"
-dialogue = "로렌초요. 자노비가 끝을 보는 옛 판의 칼로 나를 불렀소. 칼 거두는 법을 익히는 중이라 거절했지. 그랬더니 바르톨로가 술집마다 멋쟁이가 칼집을 닫았다고 떠드오. 그자는 공격이 막히면 성질을 못 이기고 크게 휘두르오.
+dialogue = "로렌초요. 자노비가 끝을 보는 옛 판의 칼로 나를 불렀소. 칼 거두는 법을 익히는 중이라 거절했지. 그랬더니 바르톨로가 술집마다 멋쟁이가 칼집을 닫았다고 떠드오. 요즘은 칼을 고쳐 쥐고도 안 놓는다더군. 그자는 공격이 막히면 성질을 못 이기고 크게 휘두르오.
 내 칼로 서면 자노비가 또 부를 테니, 이번엔 내 돈으로 대리를 사겠소. 칼 든 팔을 먼저 스치고, 그다음 몸통이오. 몸통은 먼저 스쳐도 흠이오. 거두는 칼에도 차례가 있다는 걸 보여 주시오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7

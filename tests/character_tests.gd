@@ -1342,9 +1342,11 @@ func t427_late_tiers() -> String:
 	var errs: Array[String] = []
 	var sched := load(SCHEDULE_PATH) as DaySchedule
 	var sample: Array = []
+	var act2_sample: Array = []
 	for id: String in Tables.LATE_TIERS:
 		var spec: Dictionary = Tables.LATE_TIERS[id]
-		var opp := load(OPPONENT_DIR.path_join(id + ".tres")) as OpponentData
+		var opp_id: String = String(spec.get("opponent", id))
+		var opp := load(OPPONENT_DIR.path_join(opp_id + ".tres")) as OpponentData
 		if opp == null or sched == null:
 			errs.append("[①] %s: 상대나 일정을 못 읽었다" % id)
 			continue
@@ -1356,9 +1358,17 @@ func t427_late_tiers() -> String:
 		for tale in sched.tales:
 			if tale != null and String(tale.id) == String(spec["after_tale"]):
 				tale_from = tale.from_day
+		# 같은 상대의 다른 늦은 단은 사다리가 아니니 ③에서 뺀다(결정 2925).
+		var skip: Array = [index]
+		var other_late_day := -1
+		for other_id: String in Tables.LATE_TIERS:
+			var other_spec: Dictionary = Tables.LATE_TIERS[other_id]
+			if other_id != id and String(other_spec.get("opponent", other_id)) == opp_id:
+				skip.append(int(other_spec["tier"]) - 2)
+				other_late_day = int(other_spec["from_day"])
 		var other_days: Array = []
 		for i in opp.tiers.size():
-			if i != index:
+			if not skip.has(i):
 				other_days.append(opp.tiers[i].from_day)
 		var prev: Array = opp.tiers[index - 1].attacks
 		var now: Array = opp.tiers[index].attacks
@@ -1366,6 +1376,10 @@ func t427_late_tiers() -> String:
 		_expect(errs, opp.tiers[index].from_day == int(spec["from_day"]), "[①] %s: from_day %d (표 %d)" % [id, opp.tiers[index].from_day, int(spec["from_day"])])
 		if sample.is_empty():
 			sample = [prev, now, opp.tiers[index].from_day, tale_from, other_days]
+		if id == "opponent_01_act2" and other_late_day > 0:
+			var bad_days: Array = other_days.duplicate()
+			bad_days.append(other_late_day)
+			act2_sample = [prev, now, opp.tiers[index].from_day, tale_from, bad_days]
 	if sample.is_empty():
 		errs.append("[표본] 늦은 단 표가 비었다")
 		return _ok(errs)
@@ -1376,4 +1390,9 @@ func t427_late_tiers() -> String:
 	bad_base[0] = s_now[1]
 	_expect(errs, _has(late_tier_problems(s_prev, bad_base, int(sample[2]), int(sample[3]), sample[4], "표본"), "[②]"), "[어김 ②] 기본까지 바뀐 늦은 단을 못 잡는다")
 	_expect(errs, _has(late_tier_problems(s_prev, s_now, int(sample[3]) + 2, int(sample[3]), sample[4], "표본"), "[①]"), "[어김 ①] from_day가 어긋난 늦은 단을 못 잡는다")
+	# 둘째 늦은 단 줄에 1막 늦은 단의 날이 other_days로 들면 ③이 잡아야 한다(빼는 갈래가 일하는지, 결정 2925).
+	if act2_sample.is_empty():
+		errs.append("[표본] 둘째 늦은 단 줄(opponent_01_act2)이 없다")
+	else:
+		_expect(errs, _has(late_tier_problems(act2_sample[0], act2_sample[1], int(act2_sample[2]), int(act2_sample[3]), act2_sample[4], "표본2"), "[③]"), "[어김 ③] 1막 늦은 단의 날을 사다리로 센 것을 못 잡는다")
 	return _ok(errs)

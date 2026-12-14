@@ -44,7 +44,7 @@ const TAIL_COUNT := 7
 const BASE_FACES: Array[String] = ["opponent_01", "opponent_02", "opponent_03"]
 
 const FROM_DAYS := {
-	1: [4, 5, 6, 7, 9, 11, 38], 2: [4, 5, 6, 7, 9, 11, 53], 3: [7, 9, 11, 13, 15, 33], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14, 75],
+	1: [4, 5, 6, 7, 9, 11, 38, 106], 2: [4, 5, 6, 7, 9, 11, 53], 3: [7, 9, 11, 13, 15, 33, 115], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14, 75],
 	6: [7, 9, 11, 13, 15, 57], 7: [8, 10, 12, 14, 16, 67], 8: [11, 15, 17, 19, 21, 51], 9: [15, 19, 21],
 }
 ## T195 ②: 날마다 첫 판을 지는 걷기에서 14일차 폐점의 아직 안 한 이야기 수의 문턱(수를 보고 맞추지 않는다).
@@ -1650,10 +1650,11 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 				var copy_step := _step_of(c)
 				if not copy_step.is_empty() and c.resource_path != String(copy_step["base"]) and n < int(copy_step["done_from_day"]):
 					continue
-				# 늦은 단(LATE_TIERS)은 끝 단에서 뺀다 — 그 단이 서기 전 날은 한 단 아래도 끝 단이다.
+				# 늦은 단(LATE_TIERS)은 끝 단에서 뺀다 — 그 단이 서기 전 날은 한 단 아래도 끝 단이다. 늦은 단이 둘이면 둘을 뺀다(결정 2925).
 				var last_tier := _tier_of(c.opponent, 999)
-				if Tables.LATE_TIERS.has(face):
-					last_tier -= 1
+				for late_id: String in Tables.LATE_TIERS:
+					if String(Tables.LATE_TIERS[late_id].get("opponent", late_id)) == face:
+						last_tier -= 1
 				_expect(errs, _tier_of(c.opponent, n) >= last_tier, "[T409 ④] %d일차의 %s가 끝 단이 아니다(%d단)" % [n, _stem(c), _tier_of(c.opponent, n)])
 		var tail_k := (n - 15) % 7
 		if day.resource_path != tails[tail_k].resource_path:
