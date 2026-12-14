@@ -43,7 +43,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T90", "name": "하루의 판 길이: 날마다의 확률 (시드 %d개)" % Core.SIM_SEEDS, "fn": t90_day_lengths},
 		{"id": "T92", "name": "패턴과 지기의 셈: 타격마다 막아낸 횟수, 높이가 틀린 막기", "fn": t92_throw_with_patterns},
 		{"id": "T502", "name": "져 주기의 실제 판: 바르톨로 · 베아트리체를 대본 손으로 돌려 충족도 = 100 - 의심도, 막아낸 수는 타격마다, 정산 글 \"막으려다 맞음\"", "fn": t502_throw_real_duels},
-		{"id": "T503", "name": "져 주기의 값은 파일에: 일곱 .tres의 조건에 열셋의 이름이 다 있고 값이 스크립트의 기본값과 같다", "fn": t503_throw_values_in_files},
+		{"id": "T503", "name": "져 주기의 값은 파일에: 열하나 .tres의 조건에 열셋의 이름이 다 있고 값이 스크립트의 기본값과 같다", "fn": t503_throw_values_in_files},
 		{"id": "T533", "name": "져 주기의 칼 섞기 시계(R09b 결정 5120 · 5121): 손 기록 여섯의 의심 항목 · 실제 판 둘의 공격 0인 손 · 막기를 놓은 손 · 조건 글이 막기를 말한다", "fn": t533_throw_idle_clock},
 		{"id": "T41", "name": "첫 피: 손은 피, 머리 스침 감점은 꺼져 있다", "fn": t41_first_blood_parts},
 		{"id": "T44", "name": "유효타만 보는 조건과 일정의 비중", "fn": t44_hit_only},
@@ -829,7 +829,7 @@ func t533_throw_idle_clock() -> String:
 		_expect(errs, text.contains("막기를 놓고 맞으면 들킨다"), "[④ %s] 조건 글에 \"막기를 놓고 맞으면 들킨다\"가 없다" % tag)
 		_expect(errs, card_lines <= SelectScript.COND_LINES, "[④ %s] 조건 글 %d줄 (한도 %d)" % [tag, card_lines, SelectScript.COND_LINES])
 		_expect(errs, height <= limit, "[④ %s] HUD 조건 글 높이 %.0f (%.0f 안이어야 함)" % [tag, height, limit])
-	_expect(errs, seen == 7, "[④] 져 주기 조건을 싣는 의뢰 %d개 (기대 7)" % seen)
+	_expect(errs, seen == 11, "[④] 져 주기 조건을 싣는 의뢰 %d개 (기대 11)" % seen)
 	return _result(errs)
 
 

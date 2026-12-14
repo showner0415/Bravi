@@ -22,7 +22,7 @@ const KIND_COUNT := 12
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 예순아홉 × (해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -303,12 +303,12 @@ func _rows() -> Array[Dictionary]:
 		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 70, 70, false, 18.0))
 	# R09b(결정 5120 · 5121): 치지 않고 막기만 하다 막으려다 맞아 지면 닿음 한 줄(+15)만 남는다.
 	rows.append(_row(THROW_PATH, "막기만", _throw_guard_only(DT.Situation.WRONG_GUARD), DT.EndReason.PLAYER_DEFEATED, 85, 85, false, 40.0))
-	# 102의 같은 판 S2 둘(결정 2817): throw_match_s2 · throw_bet_s2는 THROW_PATH의 사건 · 띠(95 / 65)를 경로만 바꿔 쓴다.
+	# 102의 같은 판 S2 둘(결정 2817): throw_match_s2 · throw_bet_s2는 THROW_PATH의 사건 · 띠(100 / 70)를 경로만 바꿔 쓴다(결정 5121로 wrong_guard_suspicion 0).
 	for s2_name: String in ["throw_match_s2.tres", "throw_bet_s2.tres"]:
 		rows.append(_row(VARIANTS + s2_name, "해냄",
-			_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 95, 95, false, 33.0))
+			_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 100, 100, false, 33.0))
 		rows.append(_row(VARIANTS + s2_name, "실수",
-			_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 65, 65, false, 18.0))
+			_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 70, 70, false, 18.0))
 	# R08a의 시험 의뢰 둘(결정 5007): 본 조건은 첫 피(몸 100), 덧조건이 한 번에 −25. 찌르기는 가운데 ATTACK이면 결과와 무관하게 센다.
 	var left := {"direction": DT.Direction.LEFT}
 	var right := {"direction": DT.Direction.RIGHT}

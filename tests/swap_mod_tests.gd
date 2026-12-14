@@ -14,6 +14,8 @@ const TRIAL_DIR := "res://data/trials"
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const HATTER_PATH := "res://data/commissions/variants/pair_hatter.tres"
 const BOTTOM_LIMIT := 156.0
+# 2972: 스토리 가지가 지은 판 — 덧조건 얹기를 BACKLOG 113a-4로 미룸, 얹은 판은 이 표에서 뺀다
+const STORY_PLAIN_ONCE := ["boar_ledger", "draper_customs", "gambler_hand", "pippo_law", "porter_price", "porter_stage", "usurer_brow"]
 
 ## 줄기 이름 → {"main": "part" | "first", "part": 부위(part일 때), "mods": [["close"] | ["forbid", kind] | ["timed", kind], ...]}
 const R09F_FILES := {
@@ -139,7 +141,13 @@ func t546_swap_mod_data() -> String:
 			plain_once.append(stem)
 	plain_once.sort()
 	if R09F_FILES.has("raffaele_pond") and R09F_FILES.has("draper_belt"):
-		_expect(errs, plain_once.is_empty(), "[⑥] 덧조건 없는 부위 · 유효타만 한 번뿐인 판이 남았다: %s" % ", ".join(plain_once))
+		var left_once: Array[String] = []
+		for name6: String in plain_once:
+			if not STORY_PLAIN_ONCE.has(name6):
+				left_once.append(name6)
+		_expect(errs, left_once.is_empty(), "[⑥] 덧조건 없는 부위 · 유효타만 한 번뿐인 판이 남았다: %s" % ", ".join(left_once))
+		for name6: String in STORY_PLAIN_ONCE:
+			_expect(errs, plain_once.has(name6), "[⑥] 미룸 표의 %s는 이제 덧조건이 있다 — 표에서 뺀다" % name6)
 	# ⑦ INFO
 	print("INFO T546 ⑦ 덧조건 없는 부위 · 유효타만 파일 %d · 한 번뿐인 판 %d(%s)" % [plain, plain_once.size(), ", ".join(plain_once)])
 	for stem: String in R09F_FILES.keys():

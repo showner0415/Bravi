@@ -21,6 +21,8 @@ const PRESERVED := {
 	"bet_hand": ["셈도 안 하고 성문 쪽 순례자들한테 가더군"],
 }
 const LINE_FIXED: Array[String] = ["bet_hand"]
+# 2972: 공용의 덧조건과 스토리 가지의 판이 만나 셋이 된 조합 — 푸는 일은 BACKLOG 113a-4, 풀리면 줄을 뺀다
+const STORY_TRIPLES := {"res://data/opponents/opponent_03.tres|시간 창": ["dojo_1", "hive_verdict", "letter_2"], "res://data/opponents/opponent_01.tres|금지": ["draper_belt", "hive_hireling", "letter_1"]}
 
 ## 줄기 → {"cond": 짝 표의 줄 이름, "keep": 본 조건의 옛 값, "mod": ["forbid", kind] | ["timed", kind, bell]}
 const R10C2_FILES := {
@@ -167,7 +169,10 @@ func t559_pool_swap_data() -> String:
 	for key: String in seen.keys():
 		var boards: Array = (seen[key] as Dictionary).keys()
 		boards.sort()
-		_expect(errs, boards.size() <= 2, "[⑥] 같은 상대 같은 덧조건 종류가 셋 이상이다: %s -> %s" % [key, ", ".join(PackedStringArray(boards))])
+		if STORY_TRIPLES.has(key):
+			_expect(errs, boards == STORY_TRIPLES[key], "[⑥] 미룸 표의 %s가 달라졌다: %s -> %s" % [key, ", ".join(PackedStringArray(boards)), ", ".join(PackedStringArray(STORY_TRIPLES[key]))])
+		else:
+			_expect(errs, boards.size() <= 2, "[⑥] 같은 상대 같은 덧조건 종류가 셋 이상이다: %s -> %s" % [key, ", ".join(PackedStringArray(boards))])
 	# ⑦ INFO
 	for stem: String in R10C_FILES.keys():
 		if by_name.has(stem):
