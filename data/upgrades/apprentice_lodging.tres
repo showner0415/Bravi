@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"apprentice_lodging"
+display_name = "견습 숙소"
+description = "견습들에게 방을 내준다 — 맡은 판마다 품삯이 2 준다"
+branch = 3
+price = 1500
+target = 0
+property = &"apprentice_wage"
+amount = -2.0
+lock_note = "견습이 둘이 되면 방을 내줄 수 있다"
+requires_owned = &"apprentice_second"
+unlock_any = PackedStringArray("story.act.2")

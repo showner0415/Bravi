@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"shop_deed"
+display_name = "가게 건물"
+description = "세 든 집을 사들인다 — 임대료가 날마다 50 줄어든다"
+branch = 2
+price = 40000
+target = 0
+property = &"rent"
+amount = -50.0
+lock_note = "집주인이 팔 마음을 먹으면 살 수 있다"
+unlock_any = PackedStringArray("story.act.2")

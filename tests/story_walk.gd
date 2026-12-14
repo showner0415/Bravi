@@ -13,6 +13,8 @@ const SCORE_HANDS: Array[String] = ["always", "half", "halfb", "fail", "failhurt
 const FRAME_HANDS: Array[String] = ["declinekey"]
 const APPRENTICE_HIRE_ID := "apprentice_hire"
 const APPRENTICE_DRILL_ID := "apprentice_drill"
+const APPRENTICE_SECOND_ID := "apprentice_second"
+const APPRENTICE_LODGING_ID := "apprentice_lodging"
 const OLD_SHOP_IDS: Array[String] = ["medicine_box", "injury_ward", "parlor_chair", "padded_vest", "fencing_manual"]
 const FIVE_HANDS: Array[String] = ["ch5lose", "ch5losedecline", "ch5worst"]
 ## 064 결정 1570의 목표 띠(장의 첫날 [하한, 상한]). 손 이름 → 띠 열쇠: halfb는 half와 같은 띠, 늘 거절은 declinekey.
@@ -137,10 +139,16 @@ static func _morning(day_number: int, flags_value: Array, money: int, reputation
 	return {"version": DayState.SAVE_VERSION, "day": day_number, "money": money, "owned": owned_value, "reputation": reputation, "dice_seed": 7, "flags": flags_value}
 
 
-## 089 2672 사는 손: 폐점에서 정책대로 산다. lasting = 열린 오래 가는 물건을 싼 것부터(같은 값은 목록 차례), daily = 하루치만. 산 줄 {id, price, money}.
+## 089 2672 사는 손: 폐점에서 정책대로 산다. lasting = 열린 오래 가는 물건을 싼 것부터(같은 값은 목록 차례), daily = 하루치만, daily:<id> = 그 하루치 하나만(108). 산 줄 {id, price, money}.
 static func _shop(day: DayState, policy: String) -> Array[Dictionary]:
 	var bought: Array[Dictionary] = []
 	if day.catalog == null:
+		return bought
+	if policy.begins_with("daily:"):
+		var want := policy.substr(6)
+		for upgrade in day.catalog.upgrades:
+			if upgrade.daily and String(upgrade.id) == want and day.buy(upgrade):
+				bought.append({"id": String(upgrade.id), "price": upgrade.price, "money": day.money})
 		return bought
 	if policy == "daily":
 		for upgrade in day.catalog.upgrades:
@@ -1400,6 +1408,113 @@ static func apprentice_lines(hand: String, rows: Array[Dictionary]) -> PackedStr
 	return out
 
 
+## 108 2886 견습 둘째 · 숙소 뒤의 한 줄(-Shop일 때만): walkapp2 = 둘째 들인 날 · 숙소 날 · (둘째 뒤) 일한 날 · 맡음 · 셋을 맡은 날 · 몫 · 품삯 · 하루 순몫×10.
+static func apprentice_second_line(hand: String, rows: Array[Dictionary]) -> String:
+	var second_day := 0
+	var lodging_day := 0
+	var worked := 0
+	var jobs_sum := 0
+	var three := 0
+	var pay_sum := 0
+	var wage_sum := 0
+	for row in rows:
+		var d := int(row["day"])
+		if second_day > 0 and d > second_day:
+			var app: Dictionary = row["app"]
+			if not app.is_empty():
+				var jobs: Array = app.get("jobs", [])
+				worked += 1
+				jobs_sum += jobs.size()
+				if jobs.size() >= 3:
+					three += 1
+				pay_sum += int(app.get("pay", 0))
+				wage_sum += int(app.get("wage", 0))
+		if second_day == 0 and (row["owned_ids"] as Array).has(APPRENTICE_SECOND_ID):
+			second_day = d
+		if lodging_day == 0 and (row["owned_ids"] as Array).has(APPRENTICE_LODGING_ID):
+			lodging_day = d
+	var net_x10 := "-"
+	if worked > 0:
+		net_x10 = str(roundi(float(pay_sum - wage_sum) * 10.0 / worked))
+	return "walkapp2,%s,%s,%s,%d,%d,%d,%d,%d,%s" % [hand, str(second_day) if second_day > 0 else "-", str(lodging_day) if lodging_day > 0 else "-",
+		worked, jobs_sum, three, pay_sum, wage_sum, net_x10]
+
+
+## 108 2886 2막 물건: unlock_any나 unlock_flag에 2막 문 깃발이 든 물건의 id(목록 차례).
+static func act2_item_ids(catalog: UpgradeCatalog) -> Array[String]:
+	var out: Array[String] = []
+	if catalog == null:
+		return out
+	var flag := StoryLine.act_flag(2)
+	for upgrade in catalog.upgrades:
+		if upgrade.unlock_flag == flag or upgrade.unlock_any.has(flag):
+			out.append(String(upgrade.id))
+	return out
+
+
+## 108 2886 새 줄(-Shop일 때만) walkshopact: 2막 열린 날 · 2막 끝 날 · 끝 날에 못 산 수 · 값 합 · 처음 산 날 · 가장 비싼 것 말고 다 산 날 · 다 산 날 · 끝 날의 소지금. catalog가 null이면 실제 목록.
+static func shop_act_line(hand: String, policy: String, rows: Array[Dictionary], act2_end: int, catalog: UpgradeCatalog = null) -> String:
+	if catalog == null:
+		catalog = load(Session.CATALOG_PATH) as UpgradeCatalog
+	var ids := act2_item_ids(catalog)
+	var lasting: Array[String] = []
+	var priciest := ""
+	var top_price := -1
+	for id in ids:
+		var found: UpgradeData = catalog.find(StringName(id))
+		if found == null or found.daily:
+			continue
+		lasting.append(id)
+		if found.price > top_price:
+			top_price = found.price
+			priciest = id
+	var open_day := 0
+	var first_buy := 0
+	var rest_day := 0
+	var all_day := 0
+	var end_row: Dictionary = {}
+	var act_flag := StoryLine.act_flag(2)
+	for row in rows:
+		var d := int(row["day"])
+		if open_day == 0 and (row["flags"] as Array).has(act_flag):
+			open_day = d
+		var have: Array = row["owned_ids"]
+		if not lasting.is_empty():
+			var every := true
+			var rest_every := true
+			var any := false
+			for id in lasting:
+				if have.has(id):
+					any = true
+				else:
+					every = false
+					if id != priciest:
+						rest_every = false
+			if first_buy == 0 and any:
+				first_buy = d
+			if rest_day == 0 and rest_every and lasting.size() > 1:
+				rest_day = d
+			if all_day == 0 and every:
+				all_day = d
+		if act2_end > 0 and d == act2_end:
+			end_row = row
+	var left := "-"
+	var left_sum := "-"
+	var money_end := "-"
+	if not end_row.is_empty():
+		var n := 0
+		var total := 0
+		for id in lasting:
+			if (end_row["open_ids"] as Array).has(id) and not (end_row["owned_ids"] as Array).has(id):
+				n += 1
+				total += (catalog.find(StringName(id)) as UpgradeData).price
+		left = str(n)
+		left_sum = str(total)
+		money_end = str(int(end_row["money"]))
+	return "walkshopact,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s" % [hand, policy, str(open_day) if open_day > 0 else "-", str(act2_end) if act2_end > 0 else "-", left, left_sum,
+		str(first_buy) if first_buy > 0 else "-", str(rest_day) if rest_day > 0 else "-", str(all_day) if all_day > 0 else "-", money_end]
+
+
 static func band_key(hand: String) -> String:
 	if hand == "half" or hand == "halfb":
 		return "half"
@@ -1434,6 +1549,15 @@ static func _has_last(summary: Array[Dictionary]) -> bool:
 static func _end_day_of(summary: Array[Dictionary]) -> int:
 	var i := _last_index(summary)
 	return 0 if i < 0 else int(summary[i]["end_day"])
+
+
+## 108 v2: act가 같은 마지막 장의 끝난 날(없거나 안 끝났으면 0). _end_day_of는 막을 가리지 않는 기존 뜻 그대로.
+static func _act_end_day_of(summary: Array[Dictionary], act: int) -> int:
+	var found := 0
+	for i in summary.size():
+		if int(summary[i].get("act", 1)) == act:
+			found = int(summary[i]["end_day"])
+	return found
 
 
 ## band,<손>,<장>,<첫날>,<띠>,OK|EARLY|LATE|NEVER 와 엔딩 줄 band,<손>,end,<끝난 날>,<=<한도>,OK|LATE|NEVER. 띠가 없는 손은 줄이 없다.

@@ -121,8 +121,8 @@ func _initialize() -> void:
 		_fail("record and score hands in one run")
 		return
 	if shop != "":
-		if shop != "lasting" and shop != "daily":
-			_fail("--shop %s는 없다 (lasting · daily)" % shop)
+		if not _shop_ok(shop):
+			_fail("--shop %s는 없다 (lasting · daily · daily:<하루치 id>)" % shop)
 			return
 		if write_golden or check_golden or old14 or records > 0:
 			_fail("--shop은 -WriteGolden · -CheckGolden · -Old14 · 기록 손과 함께 못 쓴다")
@@ -250,6 +250,9 @@ func _initialize() -> void:
 					print(line)
 				for line in Walk.apprentice_lines(hand, rows):
 					print(line)
+				print(Walk.apprentice_second_line(hand, rows))
+				if not end_summary.is_empty():
+					print(Walk.shop_act_line(hand, shop, rows, Walk._act_end_day_of(end_summary, 2) if act2_mode else 0))
 			var foe_out := Walk.foe_lines(hand, rows, end_summary)
 			for line in foe_out:
 				print(line)
@@ -334,6 +337,20 @@ func _print_firstseen() -> void:
 		var opponent := load(Walk.OPPONENT_DIR + file) as OpponentData
 		if opponent != null:
 			print("firstseen,%s,%s,%d" % [file.get_basename(), opponent.display_name, Walk.first_head_day(schedule, opponent)])
+
+
+func _shop_ok(policy: String) -> bool:
+	if policy == "lasting" or policy == "daily":
+		return true
+	if not policy.begins_with("daily:"):
+		return false
+	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
+	if catalog == null:
+		return false
+	for upgrade in catalog.upgrades:
+		if upgrade.daily and "daily:" + String(upgrade.id) == policy:
+			return true
+	return false
 
 
 func _fail(reason: String) -> void:

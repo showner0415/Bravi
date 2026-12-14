@@ -224,7 +224,7 @@ func t310_data() -> String:
 	_expect(errs, (load(ECONOMY_PATH) as EconomyRules).injury_duel_wards == 0, "data/economy_rules.tres의 막는 수가 0이 아님(물건이 더한다)")
 	_expect(errs, UpgradeData.new().unlock_flag == "", "UpgradeData의 잠금 칸 기본이 빈 글이 아님")
 	var catalog := load(CATALOG_PATH) as UpgradeCatalog
-	_expect(errs, catalog.upgrades.size() == 13, "목록의 물건 %d개 (기대 13)" % catalog.upgrades.size())
+	_expect(errs, catalog.upgrades.size() == 17, "목록의 물건 %d개 (기대 17)" % catalog.upgrades.size())
 	var found: Array[UpgradeData] = []
 	for item in catalog.upgrades:
 		if item.property == WARD_PROPERTY:
@@ -240,16 +240,17 @@ func t310_data() -> String:
 		_expect(errs, DayState.INJURY_LOST_FLAG == EVENT_FLAG, "DayState의 표시 상수가 %s" % DayState.INJURY_LOST_FLAG)
 	_expect(errs, found.size() == 2 and not found.has(catalog.upgrades.back()) and catalog.upgrades.back().resource_path.ends_with("fencing_manual.tres"),
 		"목록의 끝이 검술 교본이 아님(결정 415 · 1241)")
-	# 물건 아홉: 잠금 없음, 값과 양(옛 넷은 결정 1240 그대로)
+	# 부상 표시 밖의 물건 열다섯(108이 2막 물건 넷을 더함): 부상 잠금 없음, 값과 양(옛 넷은 결정 1240 그대로)
 	var want := {"medicine_box": [30, -10.0], "parlor_chair": [60, 30.0], "padded_vest": [90, 1.0], "fencing_manual": [120, 0.15],
 		"master_lessons": [600, 5.0], "rent_deal": [1500, -10.0], "signboard": [3500, 10.0], "fine_rapier": [9500, 20.0], "parlor_flowers": [15, 40.0],
-		"apprentice_hire": [1500, 2.0], "apprentice_drill": [1000, 20.0]}
+		"apprentice_hire": [1500, 2.0], "apprentice_drill": [1000, 20.0],
+		"court_record": [15, 20.0], "shop_deed": [40000, -50.0], "apprentice_second": [2000, 1.0], "apprentice_lodging": [1500, -2.0]}
 	for item in catalog.upgrades:
 		if item.property == WARD_PROPERTY:
 			continue
 		var label := String(item.id)
 		_expect(errs, item.unlock_flag == "", "[%s] 잠금 칸이 비어 있지 않음" % label)
-		_expect(errs, want.has(label), "[%s] 알려진 열하나가 아님" % label)
+		_expect(errs, want.has(label), "[%s] 알려진 열다섯이 아님" % label)
 		if want.has(label):
 			_expect(errs, item.price == int(want[label][0]) and is_equal_approx(item.amount, float(want[label][1])),
 				"[%s] 값 %d · 양 %s (기대 %s)" % [label, item.price, str(item.amount), str(want[label])])

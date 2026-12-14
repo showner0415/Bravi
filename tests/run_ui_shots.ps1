@@ -216,16 +216,19 @@ foreach ($s02 in $s02Shots) {
 }
 
 # Plan R03c task 5 / R03d task 4: "shop,<shot>,<bottom y>,<buy buttons>,<disabled buy buttons>" for each shop-page shot (exactly one line per shot). Not judged with -Resolution.
-# ward: bottom <= 584, 13 buttons. locked: bottom <= 584, 13 buttons, at least 1 disabled. six: bottom <= 584, 14 buttons. done: bottom <= 584, 13 buttons, 12+ disabled. tab-apprentice: the drill stays locked.
+# ward: bottom <= 584, 17 buttons. locked: bottom <= 584, 17 buttons, at least 5 disabled. six: bottom <= 584, 18 buttons. done: bottom <= 584, 17 buttons, 16+ disabled. tab-apprentice: the drill stays locked.
+# Plan 108 (4 act-2 items, locked without the act-2 flag): +4 buttons and +4 disabled over the old values. act2-gear / act2-apprentice: 17 buttons, 3+ disabled.
 $shopRules = @(
-	@{ name = 'closing-shop-ward'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-locked'; buttons = 13; minOff = 1 },
-	@{ name = 'closing-shop-six'; buttons = 14; minOff = 0 },
-	@{ name = 'closing-shop-done'; buttons = 13; minOff = 12 },  # 하루치 꽃은 폐점에 들어설 때 빠져 다시 살 수 있다(결정 2667)
-	@{ name = 'closing-shop-tab-gear'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-tab-training'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-tab-interior'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-tab-apprentice'; buttons = 13; minOff = 1 }
+	@{ name = 'closing-shop-ward'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-locked'; buttons = 17; minOff = 5 },
+	@{ name = 'closing-shop-six'; buttons = 18; minOff = 4 },
+	@{ name = 'closing-shop-done'; buttons = 17; minOff = 16 },  # 하루치 꽃은 폐점에 들어설 때 빠져 다시 살 수 있다(결정 2667)
+	@{ name = 'closing-shop-tab-gear'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-tab-training'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-tab-interior'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-tab-apprentice'; buttons = 17; minOff = 5 },
+	@{ name = 'closing-shop-act2-gear'; buttons = 17; minOff = 3 },
+	@{ name = 'closing-shop-act2-apprentice'; buttons = 17; minOff = 3 }
 )
 $shopRules = @($shopRules | Where-Object { Want $_.name })
 if (-not $Resolution) {
@@ -241,7 +244,7 @@ if (-not $Resolution) {
 
 # Plan R03b task 5: "book,<shot>,<text bottom y>,<book panel bottom y>" for closing-tale-full (exactly one line). In the longest closing (three results, a declined guest,
 # missed guests, returning guests) every label of the book panel stays above the panel bottom, and the panel has not grown past its set place (BOOK_RECT bottom 584). Not judged with -Resolution.
-foreach ($bookShot in @('closing-tale-full', 'closing-result-apprentice-full')) {
+foreach ($bookShot in @('closing-tale-full', 'closing-result-apprentice-full', 'closing-result-apprentice-pair')) {
 	if (-not $Resolution -and (Want $bookShot)) {
 		$bookLine = @($out | Where-Object { $_ -match "^book,$bookShot," })
 		if ($bookLine.Count -ne 1) { $reasons += "book,$bookShot lines $($bookLine.Count), not 1" }
