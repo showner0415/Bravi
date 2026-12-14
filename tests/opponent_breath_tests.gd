@@ -12,7 +12,7 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const IDLE_SRC := "res://scripts/duel/opponent_idle.gd"
 const VIEW_SRC := "res://scripts/duel/opponent_view.gd"
 const BANNED := ["TIME", "get_ticks", "create_tween", "set_loops", "Particles", "brain", "DuelCore"]
-const COUNT := 16
+const COUNT := 17
 const EPS := 1e-4
 
 var _tree: SceneTree
