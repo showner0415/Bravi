@@ -162,10 +162,11 @@ func spares_injury_duel() -> bool:
 
 
 ## 맡은 덤 주문의 사본 — 로드한 자원은 고치지 않는다, 덤 주문이 없으면 같은 객체(R10b 5238).
-func with_extra_order() -> Commission:
+## 제 클래스 이름을 이 함수의 타입에 쓰면 --script로 도는 봇이 끝날 때 스크립트가 샌다(R10c-3) — Resource로 둔다.
+func with_extra_order() -> Resource:
 	if extra_order == null or extra_order.modifier == null:
 		return self
-	var copy: Commission = duplicate(false)
+	var copy := duplicate(false)
 	var mods: Array[CommissionCondition] = []
 	mods.append_array(modifiers)
 	mods.append(extra_order.modifier)
