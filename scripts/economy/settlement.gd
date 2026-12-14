@@ -24,8 +24,8 @@ const EXTRA_DONE := "덤 주문을 해냈다 — %s"
 const EXTRA_MISSED := "덤 주문을 놓쳤다 — %s"
 const EXTRA_DONE_WORDS := "덤으로 부탁드린 것까지 들어주셨군요."
 const EXTRA_MISSED_WORDS := "덤으로 부탁드린 것은 어긋났네요."
-# 평판 줄과 단추 사이의 빈자리 — 덤 주문을 맡은 판만(R10b 5244).
-const EXTRA_LINE_RECT := Rect2(432, 548, 808, 28)
+# 평판 줄과 단추 사이 — 덤 주문을 맡은 판만(R10b 5244). 카운터 앞판(어두운 나무) 위라 양피지 판을 깐다.
+const EXTRA_NOTE_RECT := Rect2(410, 546, 830, 38)
 
 ## 하루 플레이의 상태. 비어 있으면 /root/GameSession의 것을 본다.
 var day: DayState
@@ -190,10 +190,14 @@ func _build(result: Dictionary) -> void:
 		var extra_words := String(result.get("extra_line", ""))
 		if extra_words == "":
 			extra_words = EXTRA_MISSED_WORDS if missed_extra else EXTRA_DONE_WORDS
-		var extra_label := Ui.add_label(self, extra_format % extra_words, 18, Ui.ACCENT if missed_extra else Color.WHITE)
+		var extra_note := Ui.add_panel(self, EXTRA_NOTE_RECT, 0)
+		extra_note.get_parent().get_parent().name = "ExtraOrderNote"
+		# 기본 여백(위아래 16)이면 18pt 한 줄이 38 높이에 안 들어간다
+		for side: String in ["top", "bottom"]:
+			extra_note.get_parent().add_theme_constant_override("margin_" + side, 6)
+		var extra_label := Ui.add_label(extra_note, extra_format % extra_words, 18, Ui.ACCENT if missed_extra else Ui.INK)
 		extra_label.name = "ExtraOrderLine"
-		extra_label.position = EXTRA_LINE_RECT.position
-		extra_label.size = EXTRA_LINE_RECT.size
+		extra_label.custom_minimum_size.y = 24
 		# 6075: 의뢰인의 말이라 접두 뒤부터 흐른다
 		TextFlow.attach(extra_label, StringName(String(result["client_name"])), "%d:%d" % [day.get_instance_id(), day.day_number], extra_format.find("%s"))
 

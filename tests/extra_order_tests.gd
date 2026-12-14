@@ -532,7 +532,7 @@ func _check_settlement(errs: Array[String]) -> void:
 	plain_day.haggle(99)
 	_fight(plain_day, _clean_record())
 	var plain_screen: Node = _d._spawn_screen(Session.SETTLEMENT_PATH, plain_day)
-	_expect(errs, Ui.all_text(plain_screen).contains("팁  (흥정 거절 -50%)") and not _d._has_node(plain_screen, "ExtraOrderLine"), "[③] 덤 칸이 빈 정산의 팁 이름이 옛 글이 아님")
+	_expect(errs, Ui.all_text(plain_screen).contains("팁  (흥정 거절 -50%)") and not _d._has_node(plain_screen, "ExtraOrderLine") and not _d._has_node(plain_screen, "ExtraOrderNote"),"[③] 덤 칸이 빈 정산의 팁 이름이 옛 글이 아님")
 	plain_screen.free()
 	# 해냄 · 놓침 · 없음 · 공통 문구
 	var cases := [
@@ -553,8 +553,11 @@ func _check_settlement(errs: Array[String]) -> void:
 			_expect(errs, label == null, "[③] 0점 판에 ExtraOrderLine이 있음")
 		else:
 			_expect(errs, label != null and label.text == case["want"], "[③] ExtraOrderLine '%s' (기대 '%s')" % [label.text if label != null else "(없음)", case["want"]])
-			if label != null:
-				_expect(errs, label.position.y >= 542.0 and label.position.y + label.size.y <= 590.0, "[③] ExtraOrderLine의 자리 y %.0f · 높이 %.0f가 평판 줄과 단추 사이가 아님" % [label.position.y, label.size.y])
+			var note := screen.find_child("ExtraOrderNote", true, false) as Control
+			_expect(errs, note != null and label != null and note.is_ancestor_of(label), "[③] ExtraOrderNote가 없거나 ExtraOrderLine의 조상이 아님")
+			if note != null:
+				var nr := note.get_global_rect()
+				_expect(errs, nr.position.y >= 542.0 and nr.end.y <= 590.0 and nr.position.x >= 410.0 and nr.end.x <= 1240.0, "[③] ExtraOrderNote의 자리 %s가 평판 줄 아래 · 단추 위 · x 410~1240 안이 아님" % str(nr))
 		screen.free()
 	# 놓침 + 거절: 팁 이름의 조각 둘
 	var both := _client("갑", 100)
