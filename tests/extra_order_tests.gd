@@ -185,6 +185,7 @@ func t556_frame() -> String:
 	_check_save_and_scene(errs)
 	_check_trial_copy(errs)
 	_check_money(errs)
+	_check_timed_done(errs)
 	return _result(errs)
 
 
@@ -746,6 +747,37 @@ func _money(errs: Array[String], trial: String, haggle: bool, line: int) -> int:
 		errs.append("[⑩ %s %s 줄%d] 점수 %s (기대 %d)" % [trial, "흥정" if haggle else "그냥", line, str(result["score"]), MONEY_SCORES[line]])
 		return -1
 	return int(result["total"])
+
+
+## ⑪ 시간 창 덤의 해냄 가름(R10d 5280): 조건으로 끝난 판만 해냄, 시간이 다 된 판은 "none", 금지 덤은 옛 그대로.
+func _check_timed_done(errs: Array[String]) -> void:
+	var bell := TimedCondition.new()
+	bell.kind = TimedCondition.Kind.BEFORE
+	bell.bell_sec = 30
+	bell.miss_penalty = 25
+	var timed_a := _client("종", 100)
+	timed_a.extra_order.modifier = bell
+	var record_a: DuelRecord = _d._record(DT.EndReason.CONDITION, 20.0)
+	var result_a := _fight(_day_of([timed_a]), record_a, true)
+	_expect(errs, str(result_a.get("extra_state")) == "done" and int(result_a["score"]) == 100,
+		"[⑪ 가] 종 전에 조건으로 끝났는데 %s · 점수 %s" % [str(result_a.get("extra_state")), str(result_a.get("score"))])
+	var timed_b := _client("종", 100)
+	timed_b.extra_order.modifier = bell
+	var record_b: DuelRecord = _d._record(DT.EndReason.CONDITION, 40.0)
+	var result_b := _fight(_day_of([timed_b]), record_b, true)
+	_expect(errs, str(result_b.get("extra_state")) == "missed" and int(result_b["score"]) == 75 and str(result_b.get("extra_line")) == MISSED,
+		"[⑪ 나] 종 뒤 40초: %s · 점수 %s" % [str(result_b.get("extra_state")), str(result_b.get("score"))])
+	var timed_c := _client("종", 50)
+	timed_c.extra_order.modifier = bell
+	var record_c: DuelRecord = _d._record(DT.EndReason.TIME_UP, 150.0)
+	var result_c := _fight(_day_of([timed_c]), record_c, true)
+	_expect(errs, str(result_c.get("extra_state")) == "none" and int(result_c["score"]) == 50,
+		"[⑪ 다] 시간이 다 된 판: %s · 점수 %s" % [str(result_c.get("extra_state")), str(result_c.get("score"))])
+	var forbid_d := _client("금지", 50)
+	var record_d: DuelRecord = _d._record(DT.EndReason.TIME_UP, 150.0)
+	var result_d := _fight(_day_of([forbid_d]), record_d, true)
+	_expect(errs, str(result_d.get("extra_state")) == "done",
+		"[⑪ 라] 금지 덤은 시간이 다 된 판도 옛 그대로 done이어야 함: %s" % str(result_d.get("extra_state")))
 
 
 ## ⑩ 돈 표: 시험 둘 × 흥정 둘 × 줄 넷의 정산 합을 상수 표 MONEY와 견준다.

@@ -79,6 +79,8 @@ param(
 	[switch]$ShoveStep,
 	[switch]$Habits,
 	[string]$Provoke = '',
+	# Plan R10d decision 5282: run on the extra-order copy (with_extra_order); empty = command unchanged.
+	[switch]$Extra,
 	[switch]$CloseFinish,
 	[double]$FinishReact = 0,
 	[int]$CloseAt = 0,
@@ -135,6 +137,7 @@ if ($HabitDive) { $userArgs += " --habit-dive=$HabitDive" }
 if ($ShoveStep) { $userArgs += " --shove=step" }
 if ($Habits) { $userArgs += " --habits" }
 if ($Provoke) { $userArgs += " --provoke=$Provoke" }
+if ($Extra) { $userArgs += " --extra" }
 if ($CloseFinish) { $userArgs += " --close-finish" }
 if ($FinishReact -gt 0) { $userArgs += " --finish-react=$($FinishReact.ToString($inv))" }
 if ($CloseAt -gt 0) { $userArgs += " --close-at=$CloseAt" }

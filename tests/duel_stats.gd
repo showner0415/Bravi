@@ -22,6 +22,7 @@ extends SceneTree
 ## 밀착 마무리(계획 R09d 결정 5141): --close-finish 무너지면 밀착이 아닐 때 마무리 전에 W 한 번, --finish-react=<초> 마무리와 그 앞 걸음 앞에 문마다 사람 반응 몫을 기다린다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",closefinish" ",finishreact=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
 ## 관중 앞에서(계획 R09e 결정 5150): --lunge=mid 또는 high 방심한 상대에게 런지(duel_bots의 lunge 손), --provoke=bighead 게이지가 찰 때까지 머리가 열린 빈틈에만 가운데 상단으로 받아친다. 관중 앞에서 의뢰는 "flourish," 줄이 하나 더 선다. 안 주면 줄이 옛 그대로다.
+## 덤 주문(계획 R10d 결정 5282): --extra 의뢰의 덤 주문을 맡은 사본(with_extra_order)으로 돈다 — 덤의 덧조건이 "modscore," 줄로 선다. 준 줄에는 ",extra"가 붙는다. 덤 칸이 없는 의뢰면 "stat,<경로>,덤 주문 없음"을 찍고 끝낸다. 안 주면 줄이 옛 그대로다.
 ## 줄: "stat,<상대>,<9칸|가로만>,<counter>,..." 하나가 설정 하나. 판정이 아니라 견줄 수다(통과 기준은 줄이 다 나오는 것뿐).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -146,6 +147,7 @@ func _initialize() -> void:
 	# 안 주면 줄 꼴이 옛 그대로다(계획 043).
 	var commission_path := ""
 	var finisher_arg := ""
+	var extra_arg := false
 	# 안 주면(-1) 줄 꼴이 옛 그대로다(계획 044 결정 677).
 	var bite := -1.0
 	# 안 주면(-1) 줄 꼴이 옛 그대로다(계획 045 결정 708).
@@ -186,6 +188,8 @@ func _initialize() -> void:
 			chase = float(arg.trim_prefix("--chase="))
 		elif arg.begins_with("--finisher="):
 			finisher_arg = arg.trim_prefix("--finisher=")
+		elif arg == "--extra":
+			extra_arg = true
 		elif arg == "--patient":
 			patient = true
 		elif arg.begins_with("--aim="):
@@ -260,6 +264,12 @@ func _initialize() -> void:
 			print("stat,%s,읽지 못함" % commission_path)
 			quit(1)
 			return
+		if extra_arg:
+			if commission.extra_order == null or commission.extra_order.modifier == null:
+				print("stat,%s,덤 주문 없음" % commission_path)
+				quit(1)
+				return
+			commission = commission.with_extra_order()
 		_conditions.assign(commission.conditions)
 		_commission = commission
 		_has_hat = commission.opponent_wears_hat
@@ -333,6 +343,8 @@ func _initialize() -> void:
 			var comm_tag := ""
 			if commission_path != "" or finisher_arg != "":
 				comm_tag = ",commission=%s,finisher=%s" % [commission_path.get_file().get_basename() if commission_path != "" else "none", "low" if _finisher_low else ("top" if _finisher_top else ("arm" if _finisher_arm else ("head" if _finisher_head else ("on" if _finisher_on else "off"))))]
+				if extra_arg:
+					comm_tag += ",extra"
 				guard_tag += comm_tag
 			if bite >= 0.0:
 				guard_tag += ",bite=%.2f" % bite
