@@ -1247,3 +1247,7 @@
 - 프루덴차: 닫힌 틈 둘(d2)을 `cutpocket.ps1`로 지움 → `fitclient.ps1` 450×675. 칠 옮김 드레스 `72474E` → `6C4653`(24199px) · 그림자 `5D3D3E` → `5A3A45`(14958px), 옮긴 뒤 대표 색 `6B4552`(339.5° · Y 0.306). 굳은 확인 18 PASS · 0 FAIL. 게임 그림 `assets/art/clients/prudenza.png` sha `8BF37D5084D942A9136E8FB03E3B888A87509E8BF01D59C54F09C0DB2FEA19EF`.
 - 파스콰: 칠 옮김 드레스 `425B47` → `3E5947`(86119px) · 그림자 `364D3B` → `33493A`(44121px), 옮긴 뒤 드레스 `3D5947`(141.4° · Y 0.321) · 리넨 `B2C6AA`. 450 축소에서 생긴 알파 0 고립 화소 하나(170,347)를 이웃 값으로 덮음. 굳은 확인 22 PASS · 2 FAIL — 둘 다 자의 한계로 넘김(메인의 판단, BACKLOG 106b): `no-prop-face` 107px(머릿수건이 살 덩이 외접 상자의 윗 모서리에 걸림, 눈썹 윗줄 아래 0px) · `keys-waist`(손이 쥔 고리 윗부분이 허리선보다 16px 위, 열쇠 덩이 윗끝은 선 아래). 게임 그림 `assets/art/clients/pasqua.png` sha `F40A51C0C5860022C49A3B459DEB73C59898AE8F7CC9261C716BA4FF8E492AF4`.
 - 재기 출력: `%TEMP%\bravi-106b\measure-S1a.txt` · `measure-S1b.txt`. 기존 의뢰인 서른둘 · `basis/zanobi-front.png` · `basis/marzia-front.png`의 해시는 작업 0 ③(`hashes-now.txt`)과 같았다.
+
+### 계획 101b (2026-12-14, 공증인 견습 아델레 — 토시 · 서류 꾸러미 · 잉크병 끈. 몫: 상한 3, **쓴 장 0** · 남은 3(쓰지 않음) — 손 그림 길)
+
+호출 0회. 판 S0 넷째 판의 A안(`clientprops.ps1`로 칠과 도형을 얹은 손 그림)이 눈 확인 ⓔ(화풍)를 넘어 생성 길(작업 4)은 열지 않았다. 새 그림 `assets/art/clients/adele_notary.png` = `adele.png` + `docs/style/tools/clientprops.ps1 -Spec docs/style/samples/101b-client-adele-notary.psd1`(토시 칠 `#6E7588` / `#5C6273`, 판 S0 첫~셋째 판의 옅은 칠 `#B8C0B0` · `#B8C0C8`은 "팔에 낀 판"으로 떨어졌고 먹빛 남색 `#4F566B`는 "너무 어둡다"로 버림). 감은 눈 장은 `blink-adele.psd1` 그대로.

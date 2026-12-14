@@ -20,6 +20,7 @@ const BLINK_DIR := "res://assets/art/clients/blink/"
 ## 감은 눈 장에서 원 그림과 달라도 되는 상자(x, y, 너비, 높이). 새 장은 C1의 allow 상자 합으로 줄을 더한다.
 const BLINK_BOXES := {
 	"adele.png": Rect2i(160, 261, 99, 18),
+	"adele_notary.png": Rect2i(160, 261, 99, 18),
 	"anselmo.png": Rect2i(178, 262, 93, 18),
 	"bartolo.png": Rect2i(175, 96, 102, 34),
 	"bruno.png": Rect2i(176, 215, 97, 19),

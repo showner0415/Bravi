@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
-[ext_resource type="Texture2D" path="res://assets/art/clients/adele.png" id="6_portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/adele_notary.png" id="6_portrait"]
 
 [sub_resource type="Resource" id="condition_torso"]
 script = ExtResource("3_cond")

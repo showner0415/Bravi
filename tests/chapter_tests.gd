@@ -1296,7 +1296,7 @@ func t455_chapter_six_data() -> String:
 		var cond := kc.conditions[0] as TargetPartCondition
 		_expect(errs, cond.target_part == DuelTypes.Part.TORSO and cond.graze_penalty == 0, "[③] 열쇠 조건이 몸통 유효타만이 아니다")
 	_expect(errs, _opp_file(kc) == "opponent_05.tres" and kc.stage != null and kc.stage.resource_path.get_file() == "piazza.tres", "[③] 열쇠 의뢰의 상대 · 무대가 05 · 광장이 아니다")
-	_expect(errs, kc.client_portrait != null and kc.client_portrait.resource_path.get_file() == "adele.png", "[③] 열쇠 의뢰의 그림이 adele.png가 아니다")
+	_expect(errs, kc.client_portrait != null and kc.client_portrait.resource_path.get_file() == "adele_notary.png", "[③] 열쇠 의뢰의 그림이 adele_notary.png가 아니다")
 	_expect(errs, kc.client_name == notary.client_name, "[③] 열쇠 의뢰인이 notary_adele_kept와 같은 글이 아니다")
 	_expect(errs, kc.sets_flags.is_empty() and kc.requires_flags.is_empty() and kc.excluded_flags.is_empty() and kc.success_flags.is_empty() and kc.partner == null, "[③] 열쇠 의뢰에 플래그 · 짝이 있다")
 	_expect(errs, sc.conditions.size() == 1 and sc.conditions[0] is TargetPartCondition, "[③] 곁 의뢰의 조건이 TargetPartCondition 하나가 아니다")

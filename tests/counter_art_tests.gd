@@ -47,11 +47,11 @@ const PORTRAITS := {
 	"draper_awning.tres": "emilio.png", "customs_dice.tres": "gasparo.png",
 	"masterpiece_1.tres": "lucia.png", "masterpiece_2.tres": "lucia.png", "masterpiece_3.tres": "lucia.png", "wedding_1.tres": "giovanna.png", "wedding_2.tres": "giovanna.png", "wedding_3.tres": "giovanna.png",
 	"relic_1.tres": "benedetto.png", "relic_2.tres": "benedetto.png", "relic_3.tres": "benedetto.png", "relic_4.tres": "benedetto.png", "physician_1.tres": "taddeo.png", "physician_2.tres": "taddeo.png", "physician_3.tres": "taddeo.png",
-	"notary_adele_kept.tres": "adele.png", "notary_adele_failed.tres": "adele.png", "notary_adele_declined.tres": "adele.png",
+	"notary_adele_kept.tres": "adele_notary.png", "notary_adele_failed.tres": "adele_notary.png", "notary_adele_declined.tres": "adele_notary.png",
 	"redirect_serafina_kept.tres": "serafina.png", "redirect_serafina_failed.tres": "serafina.png", "redirect_serafina_declined.tres": "serafina.png",
 	"matteo_signature_kept.tres": "matteo.png", "matteo_signature_failed.tres": "matteo.png", "matteo_signature_declined.tres": "matteo.png",
 	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
-	"circuit_adele.tres": "adele.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png",
+	"circuit_adele.tres": "adele_notary.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png",
 	"dandy_refusal.tres": "lorenzo.png", "porter_stage.tres": "tomaso.png", "draper_customs.tres": "emilio.png",
 	"circuit_prudenza.tres": "prudenza.png", "letter_1.tres": "prudenza.png", "letter_2.tres": "prudenza.png", "letter_3.tres": "prudenza.png", "letter_4.tres": "prudenza.png", "inn_1.tres": "pasqua.png", "inn_2.tres": "pasqua.png", "inn_3.tres": "pasqua.png",
 }
@@ -60,8 +60,8 @@ const PORTRAITS := {
 ## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654).
 const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"], "prudenza.png": ["자노비의 누이 프루덴차", "프루덴차"]}
 const NO_PORTRAIT: Array[String] = []
-## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘, 106b의 둘.
-const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png", "prudenza.png", "pasqua.png"]
+## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘, 106b의 둘, 101b의 하나(아델레의 바뀜 그림 — 토시 · 서류 꾸러미 · 잉크병만 얹음).
+const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png", "prudenza.png", "pasqua.png", "adele_notary.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
 const PORTRAIT_SIZE := Vector2i(450, 675)
 ## T176: 닫힌 틈의 바탕 회색(결정 970). 손대지 못한 그림은 여기에 — 단정에서 빼고 INFO만(057 2부에서 비었다).
