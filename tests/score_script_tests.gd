@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 171
+const ROW_COUNT := 175
 const KIND_COUNT := 12
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 쉰넷 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 쉰다섯 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -474,6 +474,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
 	rows.append(_row(TRIALS + "r10a_seq_close.tres", "차례 어김 + 교전",
 		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 45, 45, true))
+	# R11b(5312): 레이스 첫 판은 차례(칼 든 팔 → 다리) + 밀착 -30.
+	rows.append(_row(CHAINS + "lace_1.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _dist(6.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.LEGS, close)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "lace_1.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	rows.append(_row(CHAINS + "lace_1.tres", "건너뜀 + 밀착",
+		[_dist(6.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.LEGS, close)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "lace_1.tres", "차례 어김 + 밀착",
+		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.SWORD_ARM), _dist(6.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.LEGS, close)], win, 75, 75, true))
 	# R10b 덤 주문(5247): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 사본의 셈.
 	var back_once: Array = [_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)]
 	var back_twice: Array = [_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _dist(7.0, DT.Distance.FAR), _dist(9.0, DT.Distance.ENGAGE),

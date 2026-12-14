@@ -43,6 +43,7 @@ const DANCE_BEAT_PATH := "res://data/commissions/variants/dance_beat.tres"
 const BET_FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 const NOBLE_LEDGER_PATH := "res://data/commissions/variants/noble_ledger.tres"
 const BOAR_DRIVE_PATH := "res://data/commissions/variants/boar_drive.tres"
+const LACE_1_PATH := "res://data/commissions/chains/lace_1.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 ## 트윈 · 의뢰인 자리가 안 끝나도 이 시간이 지나면 찍고 settle 줄을 낸다(계획 062 D2, 결정 1441).
@@ -181,6 +182,7 @@ func _ready() -> void:
 		["duel-hold-untouched", _duel_hold_untouched],
 		# 계획 R10b C2: 덤 주문 — 카운터(맡기 전 · 맡은 뒤)와 정산(놓침). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-extra", _counter_extra], ["counter-extra-taken", _counter_extra_taken], ["settle-extra", _settle_extra],
+		["counter-lace-seq", _counter_lace_seq],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1222,6 +1224,10 @@ func _counter_noble_ledger() -> String:
 
 func _counter_boar_drive() -> String:
 	return _counter_sequel(BOAR_DRIVE_PATH, 12, [], "카운터: 12일차 — 멧돼지 몰이(058c, 의뢰인 그림 없음 — 색 도형, 모자, 멧돼지 7 · 3)")
+
+
+func _counter_lace_seq() -> String:
+	return _counter_sequel(LACE_1_PATH, 36, [], "카운터: 36일차 — 멋쟁이 로렌초의 레이스(차례 + 밀착에서 끝내기, 코르넬리아 6단)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.

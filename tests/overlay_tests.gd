@@ -64,7 +64,7 @@ func t523_overlay_data() -> String:
 			with_mods[stem] = true
 	# ① 덧조건이 있는 판의 파일 집합 == 표의 열쇠 집합
 	for stem: String in with_mods.keys():
-		_expect(errs, R08E_FILES.has(stem) or SwapMods.R09F_FILES.has(stem) or PoolSwap.R10C_FILES.has(stem) or PoolSwap.R10C2_FILES.has(stem), "[① %s] 표에 없는데 덧조건이 있다" % stem)
+		_expect(errs, R08E_FILES.has(stem) or SwapMods.R09F_FILES.has(stem) or PoolSwap.R10C_FILES.has(stem) or PoolSwap.R10C2_FILES.has(stem) or PoolSwap.R11B_FILES.has(stem), "[① %s] 표에 없는데 덧조건이 있다" % stem)
 	for stem: String in R08E_FILES.keys():
 		_expect(errs, with_mods.has(stem), "[① %s] 표에 있는데 덧조건이 없다" % stem)
 	for stem: String in R08E_FILES.keys():
