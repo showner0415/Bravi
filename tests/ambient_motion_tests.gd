@@ -35,7 +35,9 @@ const BLINK_BOXES := {
 	"nella.png": Rect2i(199, 227, 120, 22),
 	"orsola.png": Rect2i(165, 212, 119, 20),
 	"ottavia.png": Rect2i(172, 173, 105, 26),
+	"pasqua.png": Rect2i(171, 232, 108, 20),
 	"pippo.png": Rect2i(192, 247, 94, 16),
+	"prudenza.png": Rect2i(160, 218, 88, 21),
 	"sandro.png": Rect2i(190, 196, 102, 21),
 	"silvio.png": Rect2i(176, 213, 100, 20),
 }

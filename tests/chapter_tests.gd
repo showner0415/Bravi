@@ -1304,7 +1304,7 @@ func t455_chapter_six_data() -> String:
 		var side_cond := sc.conditions[0] as TargetPartCondition
 		_expect(errs, side_cond.target_part == DuelTypes.Part.LEGS and side_cond.graze_penalty > 0, "[③] 곁 조건이 다리 스침도가 아니다")
 	_expect(errs, _opp_file(sc) == "opponent_15.tres" and sc.stage != null and sc.stage.resource_path.get_file() == "alley.tres", "[③] 곁 의뢰의 상대 · 무대가 15 · 골목이 아니다")
-	_expect(errs, sc.client_portrait == null, "[③] 곁 의뢰에 그림이 있다")
+	_expect(errs, sc.client_portrait != null and sc.client_portrait.resource_path.get_file() == "prudenza.png", "[③] 곁 의뢰의 그림이 prudenza.png가 아니다")
 	_expect(errs, sc.sets_flags == PackedStringArray(["zanobi_met"]) and sc.requires_flags.is_empty() and sc.excluded_flags.is_empty() and sc.success_flags.is_empty() and sc.partner == null, "[③] 곁 의뢰의 플래그가 zanobi_met 하나가 아니거나 짝이 있다")
 	# ④ 사연의 귀띔
 	var key_text := kc.dialogue

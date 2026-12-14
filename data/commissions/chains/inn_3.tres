@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/pasqua.png" id="6_portrait"]
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
@@ -22,6 +23,7 @@ dialogue = "파스콰예요. 이번 판값은 제 돈이에요. 가면 놀이패
 칼만 떨궈 주세요. 그 칼은 문간 선반에 얹고, 판관 방 이야기는 이제 제 입으로 다시 안 해요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
 base_reward = 55
 tip_max = 30

@@ -1233,3 +1233,17 @@
 최종: `docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/bartolo-arms-knocked.png -Layout docs/style/tools/cutarms-G06-bartolo.psd1 -Out <폴더>`(단위 0.30, `rotation_deg` 178.05) → `assets/art/opponents/bartolo/arm_knocked_sword.png` `61C373E4F2A9848018BF71F7D63B02B13FCF691511B552660B1276F26B45A925` · `arm_knocked.png` `9D47A29B5F462178F536EE4F1356672515D0A7A65975AA45F796342189C40F5F` · `arm_knocked_fist.png` `DEEA398F575AB44836C0BC68BAB193BF2F94F4480BE93EC80ED83046FE863F3B`. 저장소 경로로 다시 잘라 세 장 모두 해시 같음.
 
 사용자 답: 판 S-G6-1 "지금처럼 각도만"(머리 그림 0), 판 S-G6-2 "다시" → 판 S-G6b "K1"(2026-12-12, 선택창, 결정 7381). 쓴 생성 1장 / 상한 6(얼굴 2 · 팔 3은 버림).
+
+### 계획 106b (2026-12-14, 의뢰인 둘 — 프루덴차 · 파스콰. 몫: 상한 4(사람마다 1장 + 다시 그리기 2), 쓴 장 2 · 남은 2(쓰지 않음). 호출 표는 `%TEMP%\bravi-106b\gen-log.md`에서 옮겼다)
+
+호출은 둘이다(`gpt-6.2-sol` · `high` · read-only, 한 장 길). 둘 모두 첫 시도를 받았고 다시 그리기 · 버림 없음.
+
+| # | 사람 | 시도 | 입력 · thread | 결과 |
+|---|---|---|---|---|
+| 1 | prudenza | 1 | 프롬프트 `docs/style/prompts/106b-prudenza.txt`, 스케치 `docs/style/generated/in/106b-in-client-prudenza.png`. thread `01a27343-5946-7993-aea0-f3cff15eab88`, 약 75초 | 1024×1536, `docs/style/generated/106b-prudenza.png` sha `310A697D…3D76`(생성 1 / 상한 4) → 받음 |
+| 2 | pasqua | 1 | 프롬프트 `docs/style/prompts/106b-pasqua.txt`, 스케치 `docs/style/generated/in/106b-in-client-pasqua.png`. thread `01a27344-9b50-7273-938f-9d594858beb5` | 1024×1536, `docs/style/generated/106b-pasqua.png` sha `F7053374…565F`(생성 2 / 상한 4) → 받음 |
+
+손질의 기록(칠 옮김은 `recolor-106b.ps1` — `recolor-zanobi.ps1`을 복사해 색 값만 바꿈, 테두리 · 살 · 머리털 · 소품은 그대로, 생성 0장):
+- 프루덴차: 닫힌 틈 둘(d2)을 `cutpocket.ps1`로 지움 → `fitclient.ps1` 450×675. 칠 옮김 드레스 `72474E` → `6C4653`(24199px) · 그림자 `5D3D3E` → `5A3A45`(14958px), 옮긴 뒤 대표 색 `6B4552`(339.5° · Y 0.306). 굳은 확인 18 PASS · 0 FAIL. 게임 그림 `assets/art/clients/prudenza.png` sha `8BF37D5084D942A9136E8FB03E3B888A87509E8BF01D59C54F09C0DB2FEA19EF`.
+- 파스콰: 칠 옮김 드레스 `425B47` → `3E5947`(86119px) · 그림자 `364D3B` → `33493A`(44121px), 옮긴 뒤 드레스 `3D5947`(141.4° · Y 0.321) · 리넨 `B2C6AA`. 450 축소에서 생긴 알파 0 고립 화소 하나(170,347)를 이웃 값으로 덮음. 굳은 확인 22 PASS · 2 FAIL — 둘 다 자의 한계로 넘김(메인의 판단, BACKLOG 106b): `no-prop-face` 107px(머릿수건이 살 덩이 외접 상자의 윗 모서리에 걸림, 눈썹 윗줄 아래 0px) · `keys-waist`(손이 쥔 고리 윗부분이 허리선보다 16px 위, 열쇠 덩이 윗끝은 선 아래). 게임 그림 `assets/art/clients/pasqua.png` sha `F40A51C0C5860022C49A3B459DEB73C59898AE8F7CC9261C716BA4FF8E492AF4`.
+- 재기 출력: `%TEMP%\bravi-106b\measure-S1a.txt` · `measure-S1b.txt`. 기존 의뢰인 서른둘 · `basis/zanobi-front.png` · `basis/marzia-front.png`의 해시는 작업 0 ③(`hashes-now.txt`)과 같았다.
