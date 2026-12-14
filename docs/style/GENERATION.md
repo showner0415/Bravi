@@ -1261,3 +1261,17 @@
 ### 계획 101b (2026-12-14, 공증인 견습 아델레 — 토시 · 서류 꾸러미 · 잉크병 끈. 몫: 상한 3, **쓴 장 0** · 남은 3(쓰지 않음) — 손 그림 길)
 
 호출 0회. 판 S0 넷째 판의 A안(`clientprops.ps1`로 칠과 도형을 얹은 손 그림)이 눈 확인 ⓔ(화풍)를 넘어 생성 길(작업 4)은 열지 않았다. 새 그림 `assets/art/clients/adele_notary.png` = `adele.png` + `docs/style/tools/clientprops.ps1 -Spec docs/style/samples/101b-client-adele-notary.psd1`(토시 칠 `#6E7588` / `#5C6273`, 판 S0 첫~셋째 판의 옅은 칠 `#B8C0B0` · `#B8C0C8`은 "팔에 낀 판"으로 떨어졌고 먹빛 남색 `#4F566B`는 "너무 어둡다"로 버림). 감은 눈 장은 `blink-adele.psd1` 그대로.
+
+### 계획 111b (2026-12-15, 의뢰인 둘 — 모데스토 · 콘체타. 몫: 상한 4(사람마다 1장 + 다시 그리기 2), 쓴 장 2 · 남은 2(쓰지 않음), 다시 그리기 0. 호출 표는 `%TEMP%\bravi-111b\gen-log.md`에서 옮겼다)
+
+호출은 둘이다(`gpt-6.2-sol` · `high` · read-only, 한 장 길). 둘 모두 첫 시도를 받았다.
+
+| # | 사람 | 시도 | 입력 · thread | 결과 |
+|---|---|---|---|---|
+| 1 | concetta | 1 | 프롬프트 `docs/style/prompts/111b-concetta.txt`, 스케치 `docs/style/generated/in/111b-in-client-concetta.png`. thread `01a27591-1fdd-74d3-9707-4744a24e83da` | 1024×1536, `docs/style/generated/111b-concetta.png` sha `38187B41…F11B`(생성 1 / 상한 4) → 받음 |
+| 2 | modesto | 1 | 프롬프트 `docs/style/prompts/111b-modesto.txt`, 스케치 `docs/style/generated/in/111b-in-client-modesto.png`. thread `01a27592-602e-7ab1-82d6-42e04b5b8483` | 1024×1536, `docs/style/generated/111b-modesto.png` sha `F446FEBC…C90F`(생성 2 / 상한 4) → 받음 |
+
+손질의 기록(칠 옮김은 `recolor-111b.ps1` — 106b의 것을 복사해 색 값만 바꿈, 테두리 · 살 · 머리털 · 소품은 그대로, 생성 0장). 판 S0는 눈 조건부 → 스케치를 고침 → 통과, 판 S1a는 통과, 판 S1b는 조건부(입) → 손질:
+- 콘체타: 칠 옮김 드레스 · 머릿수건 `71526D` → `6D5472`(121457px) · 그림자 `61445D` → `5B4560`(39004px), 옮긴 뒤 드레스 `6D5472`(290° · Y 0.359). 굳은 확인 25 PASS · 2 FAIL — 둘 다 걸린 채 받음: `no-red`(어두운 선 가장자리 297화소 — V ≥ 0.40의 붉은 화소 0 · 붉은 덩이 0 · 눈에 붉은 것 없음) · `basket-lemon`(바구니 윗끝이 턱 + 1.0 Fh보다 5화소 위 — 눈에 어색하지 않음). 게임 그림 `assets/art/clients/concetta.png` sha `51A54A0F2DC5DA3B589A80925D650799877B3C9C1A8BEFE9C6BC0AEFCA0A13C1`.
+- 모데스토: 칠 옮김 앞치마 `BA797C` → `AA747C` · 그림자 `9C6265` → `93646B`(옮긴 뒤 앞치마 `AA747C` · 351.1° · Y 0.502). **입 손질**(생성 0장): 막대가 마이크 · 물고 있는 막대로 읽혀 상자 (221, 296, 40, 16)를 살빛으로 덮고 다문 선을 그림(스크립트 `%TEMP%\bravi-111b\s1b\mouth-modesto-2.ps1`). 굳은 확인 17 PASS · 4 FAIL — 모두 걸린 채 받음: `brow-lift`(0.0301 / −0.0339 Fh — 머리 기울기) · `sheet-chest`(턱 + 0.185 Fh — 얼굴과 겹침 0) · `sheet-blank`(58화소 — 종이를 쥔 손가락 선, 글자 없음) · `counter-line`(잉크 공 가운데 y 614 > 590 — 카운터 합성에서 공이 거의 다 보임). 게임 그림 `assets/art/clients/modesto.png`(입 손질본 `modesto-450-m3.png`) sha `05AAD513E122524281A7C43586975034DE460EAFE053832A56FBE46B512134FF`.
+- 재기 출력: `%TEMP%\bravi-111b\measure-S1a.txt` · `measure-S1b.txt`. 기존 의뢰인 서른다섯 · 짝 전신 일곱의 해시는 작업 0 ③(`hashes-now.txt` 42줄)과 같았다.

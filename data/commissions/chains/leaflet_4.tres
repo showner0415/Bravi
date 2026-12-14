@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/modesto.png" id="6_portrait"]
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
@@ -22,6 +23,7 @@ dialogue = "모데스토요. 고친 낱장 끝에 이번엔 내 이름을 짜 �
 법정 말고 내 마당에서 한 판으로 하자 했소. 활자 앞에서 피는 안 되오, 칼만 떨궈 주시오. 이름 걸고 찍었으니 이번엔 내가 지고 가겠소."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
 base_reward = 55
 tip_max = 30
