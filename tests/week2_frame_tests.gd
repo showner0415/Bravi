@@ -71,6 +71,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T409", "name": "꼬리 판의 폭: 일곱이 의뢰인 여섯을 하나씩, 새 판 여섯이 꼬리 판 둘 이상, 앞 셋에 01 · 02 · 03 밖의 얼굴, 되풀이 판은 끝 단, 머리 날 파일 = 머리 + 그날 꼬리 − 머리 의뢰인, 앞 셋에 져 주기 없음", "fn": t409_tail_breadth},
 		{"id": "T456", "name": "99~105일차(tail_c 첫 주)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t456_act2_tail_week},
 		{"id": "T460", "name": "106~135일차(2막 연계 창)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t460_act2_link_window},
+		{"id": "T466", "name": "136~175일차(2막 연계 창 ㉢ ㉣)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t466_act2_link_window_b},
 	]
 
 
@@ -1520,6 +1521,10 @@ func t460_act2_link_window() -> String:
 	return _ok(_act2_days_errors(106, 135))
 
 
+func t466_act2_link_window_b() -> String:
+	return _ok(_act2_days_errors(136, 175))
+
+
 ## 막 문 자리: story.act.2가 없는 갈래의 목록에 step_base 0, 있는 갈래의 목록에 before 0.
 func _act_copy_errors(schedule: DaySchedule, n: int, flags: PackedStringArray) -> Array[String]:
 	return _act_line_errors(schedule.day_for(n).for_flags(flags).commissions, n, flags)
@@ -1749,7 +1754,8 @@ func t409_tail_breadth() -> String:
 	var tails_c := _tails("tail_c")
 	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6))
 	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, 106, 135))
-	for set_info: Array in [[tails, 15, head_last], [tails_b, Tables.TAIL_B_FROM, 98], [tails_c, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6], [tails_c, 106, 135]]:
+	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, 136, 175))
+	for set_info: Array in [[tails, 15, head_last], [tails_b, Tables.TAIL_B_FROM, 98], [tails_c, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6], [tails_c, 106, 135], [tails_c, 136, 175]]:
 		var faces := {}
 		var stands := {}
 		for n in range(int(set_info[1]), int(set_info[2]) + 1):

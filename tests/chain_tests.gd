@@ -29,7 +29,7 @@ const ONE_OFF_FROM := 15
 ## 2막 연계(키 = 연계 id, 값은 결정 번호 — 106 2862): 80 <= 날 < 240에 서고 첫 판은 story.act.2가 문. 이 묶음(C1)에서는 빈 표.
 const ACT2_CHAINS := {"inn": 2861, "letter": 2861}
 ## 머리 날 검사(T428 · T429 · _head_errors)의 끝 날. 106의 2막 연계 창(106~135)까지.
-const HEAD_CHECK_END := 135
+const HEAD_CHECK_END := 175
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
 const THRESHOLDS := {

@@ -690,7 +690,7 @@ static func chapter_lines(hand: String, summary: Array[Dictionary]) -> PackedStr
 
 ## 계획 075 결정 2037의 새 머리 줄(점수 손만). 모두 walk_line · digest_line 밖이라 골든에 들지 않는다.
 ## 2막 연계 창(plan 106 2863) — 111 · 116 · 119가 창을 더한다.
-const ACT2_CHAIN_WINDOWS := [["88-135", 88, 135]]
+const ACT2_CHAIN_WINDOWS := [["88-135", 88, 135], ["125-175", 125, 175]]
 const RATIO_WINDOWS :=[["1-end", 1, 0], ["1-98", 1, 98], ["15-34", 15, 34], ["35-54", 35, 54], ["55-74", 55, 74], ["75-end", 75, 0]]
 const RATIO_MIN_DAYS := 10
 
