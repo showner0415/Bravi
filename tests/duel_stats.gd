@@ -66,6 +66,14 @@ var _provoke := ""
 ## 밀착 마무리(계획 R09d 결정 5141): 무너진 상대 앞에서 먼저 한 걸음 붙기 · 사람 반응 몫(문마다 초).
 var _close_finish := false
 var _finish_react := 0.0
+## 선입력(계획 R11x 결정 5325): --early 미리 누르는 초 · --no-buffer 규칙 사본의 선입력 시간을 0으로 · --add-close 의뢰 사본에 밀착 마무리 문을 더함. 하나도 없으면 줄이 옛 그대로.
+var _early := 0.0
+var _no_buffer := false
+var _add_close := false
+var _buf_counts: Dictionary = {}
+var _buf_attacks := 0
+var _buf_rash := 0
+var _buf_runs := 0
 ## 늦게 붙기(계획 R09f 결정 5178): 0보다 크면 교전에서 상대 자세가 이 칸 이하일 때만 밀착으로 들어가 머문다.
 var _close_at := 0
 ## 관중 앞에서(계획 R09e 결정 5150): 런지 높이(Height 값, 음수면 안 쓴다)와 박수 판 합 넷.
@@ -242,6 +250,17 @@ func _initialize() -> void:
 				quit(1)
 				return
 			_finish_react = react_text.to_float()
+		elif arg.begins_with("--early="):
+			var early_text := arg.trim_prefix("--early=")
+			if not early_text.is_valid_float() or early_text.to_float() <= 0.0:
+				print("stat,%s,모르는 값" % early_text)
+				quit(1)
+				return
+			_early = early_text.to_float()
+		elif arg == "--no-buffer":
+			_no_buffer = true
+		elif arg == "--add-close":
+			_add_close = true
 		elif arg.begins_with("--close-at="):
 			var at_text := arg.trim_prefix("--close-at=")
 			if not at_text.is_valid_int() or at_text.to_int() <= 0:
@@ -270,6 +289,15 @@ func _initialize() -> void:
 				quit(1)
 				return
 			commission = commission.with_extra_order()
+		if _add_close:
+			var closed := commission.duplicate(false) as Commission
+			var closed_mods: Array[CommissionCondition] = []
+			closed_mods.append_array(commission.modifiers)
+			var close_cond := CloseFinishCondition.new()
+			close_cond.miss_penalty = 30
+			closed_mods.append(close_cond)
+			closed.modifiers = closed_mods
+			commission = closed
 		_conditions.assign(commission.conditions)
 		_commission = commission
 		_has_hat = commission.opponent_wears_hat
@@ -304,6 +332,10 @@ func _initialize() -> void:
 			return
 		_limit_rules = (load(RULES_PATH) as DuelRules).duplicate() as DuelRules
 		_limit_rules.time_limit = float(_limit_text)
+	if _no_buffer:
+		if _limit_rules == null:
+			_limit_rules = (load(RULES_PATH) as DuelRules).duplicate() as DuelRules
+		_limit_rules.input_buffer_time = 0.0
 	if _throw_arg != "":
 		for condition in _conditions:
 			if condition is ThrowUndetectedCondition:
@@ -360,6 +392,12 @@ func _initialize() -> void:
 				guard_tag += ",closefinish"
 			if _finish_react > 0.0:
 				guard_tag += ",finishreact=%.2f" % _finish_react
+			if _early > 0.0:
+				guard_tag += ",early=%.2f" % _early
+			if _no_buffer:
+				guard_tag += ",nobuffer"
+			if _add_close:
+				guard_tag += ",addclose"
 			if _close_at > 0:
 				guard_tag += ",closeat=%d" % _close_at
 			if _aim_last:
@@ -410,6 +448,10 @@ func _initialize() -> void:
 								_flo_over_sum = 0
 								_flo_all_sum = [0, 0, 0, 0, 0, 0, 0, 0, 0]
 								_flo_off_sum = 0
+								_buf_counts = {}
+								_buf_attacks = 0
+								_buf_rash = 0
+								_buf_runs = 0
 								_dis = {}
 								_acc = _new_acc()
 								_hab = _new_hab()
@@ -419,6 +461,8 @@ func _initialize() -> void:
 								var merged := Summary.merge(summaries)
 								var tail_tag := _route_tag(route) + _throw_tag() + ("" if _limit_text == "" else ",limit=%s" % _limit_text)
 								_print(name_tag, variant[0], label, counter, delay, miss, merged, "새" if effect == "on" else "옛", guard_tag + tail_tag)
+								if _early > 0.0 or _no_buffer:
+									_print_buffer(name_tag, variant[0], label, guard_tag + tail_tag)
 								lines += 1
 								if commission != null:
 									_print_score(name_tag, variant[0], label, miss, comm_tag + tail_tag)
@@ -508,6 +552,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		cfg["close_finish"] = true
 	if _finish_react > 0.0:
 		cfg["finish_react"] = _finish_react
+	if _early > 0.0:
+		cfg["early_press"] = _early
 	if _close_at > 0:
 		cfg["in_out"] = {"enter": 1.0, "leave": 2.0, "posture": _close_at}
 	if not _finisher_on:
@@ -568,6 +614,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	while not core.ended and core.time < HARD_STOP:
 		core.tick(DELTA)
 		bot.update()
+	if _early > 0.0 or _no_buffer:
+		_tally_buffer(core)
 	_tally_feints(core.record)
 	_tally_parts(core.record)
 	_tally_hold(core.record)
@@ -600,6 +648,29 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 						_mod_each_runs[i] += 1
 		_topples.append(core.record.of_type(DuelRecord.STAGGER_START).size())
 	return Summary.summarize(core.record)
+
+
+## 선입력 줄 몫(결정 5325): 코어의 셈과 공격 시작 · 섣부른 공격 수를 판마다 더한다.
+func _tally_buffer(core: DuelCore) -> void:
+	_buf_runs += 1
+	for key: String in core.input_buffer_counts:
+		_buf_counts[key] = int(_buf_counts.get(key, 0)) + int(core.input_buffer_counts[key])
+	for ev in core.record.events:
+		if ev["type"] == DuelRecord.ATTACK_START:
+			_buf_attacks += 1
+			if ev.get("rash", false):
+				_buf_rash += 1
+
+
+func _print_buffer(name: String, kind: String, opening: String, tag: String) -> void:
+	var keys := ["kept", "used", "replaced", "expired", "tell", "guard", "ended", "refused"]
+	var cells: PackedStringArray = []
+	for key: String in keys:
+		cells.append("%s %d" % [key, int(_buf_counts.get(key, 0))])
+	var dropped := int(_buf_counts.get("expired", 0)) + int(_buf_counts.get("tell", 0)) + int(_buf_counts.get("guard", 0)) + int(_buf_counts.get("refused", 0))
+	print("buffer,%s,%s,opening=%s%s | %s | 공격 시작 %d · 섣부름 %d · 공격당 섣부름 %.3f · 판당 버려짐 %.2f" % [
+		name, kind, opening, tag, " · ".join(cells), _buf_attacks, _buf_rash,
+		float(_buf_rash) / maxf(1.0, _buf_attacks), float(dropped) / maxf(1.0, _buf_runs)])
 
 
 ## 지정 부위 의뢰에서 내 ATTACK의 부위별 스침·유효타를 센다. 지정 부위 밖 스침이 난 판은 따로 센다(계획 046 결정 741).

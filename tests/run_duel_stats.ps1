@@ -83,6 +83,10 @@ param(
 	[switch]$Extra,
 	[switch]$CloseFinish,
 	[double]$FinishReact = 0,
+	# Plan R11x decision 5325: -Early <sec> presses ahead of the recovery end; -NoBuffer zeroes input_buffer_time on a rules copy; -AddClose adds a CloseFinishCondition to a commission copy.
+	[double]$Early = 0,
+	[switch]$NoBuffer,
+	[switch]$AddClose,
 	[int]$CloseAt = 0,
 	[string]$Lunge = '',
 	# Q02g D5: Godot --log-file target (parallel bot runs keep separate logs). Empty = Godot default, command unchanged.
@@ -141,6 +145,9 @@ if ($Extra) { $userArgs += " --extra" }
 if ($CloseFinish) { $userArgs += " --close-finish" }
 if ($FinishReact -gt 0) { $userArgs += " --finish-react=$($FinishReact.ToString($inv))" }
 if ($CloseAt -gt 0) { $userArgs += " --close-at=$CloseAt" }
+if ($Early -gt 0) { $userArgs += " --early=$($Early.ToString($inv))" }
+if ($NoBuffer) { $userArgs += " --no-buffer" }
+if ($AddClose) { $userArgs += " --add-close" }
 if ($Lunge) { $userArgs += " --lunge=$Lunge" }
 foreach ($opponentValue in $Opponent) {
 	foreach ($opponentPath in ($opponentValue -split ',')) {
