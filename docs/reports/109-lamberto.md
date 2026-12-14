@@ -21,7 +21,7 @@
 
 - C1 `CHECK: OK`(k1-cfa5507 — tests fast 434 PASS · smoke · counter · storygold · storygold100 · opponent 57 · pattern 154 · UI 181 바탕과 같음).
 - C2 · C3 `check.ps1 -Bots lam,lamblind,lamstay,lamkeep` `CHECK: OK`(k1-cbac9b7 — tests 436 PASS, T463 · T464 포함 · 나머지 같음 · UI 181 바탕과 같음 · storygold SAME — 되풀이 판이 일정에 새지 않음).
-- C4(연습 화면 장 `select-lamberto` — 검사: 막는 법 5줄 안 · 가림 줄 · 빠지기 짧은 줄): check OK k1-2e3ed9d(UI 182장 — 기존 181 바탕과 같음 · 새 장 하나, 장 수 171 → 172), 눈 판정(sonnet) 통과 — 막는 법 넷 문단이 잘림 · 겹침 없이 서고 버릇 줄 없음(흠 하나: 의뢰 카드의 조건 글이 단추 옆에서 "괜찮 / 고"로 갈림 — 기존 꼴). 계획 끝의 `check.ps1 -Full -Long`: 〔FULL〕
+- C4(연습 화면 장 `select-lamberto` — 검사: 막는 법 5줄 안 · 가림 줄 · 빠지기 짧은 줄): check OK k1-2e3ed9d(UI 182장 — 기존 181 바탕과 같음 · 새 장 하나, 장 수 171 → 172), 눈 판정(sonnet) 통과 — 막는 법 넷 문단이 잘림 · 겹침 없이 서고 버릇 줄 없음(흠 하나: 의뢰 카드의 조건 글이 단추 옆에서 "괜찮 / 고"로 갈림 — 기존 꼴). 계획 끝의 `check.ps1 -Full -Long`: OK(k1-2e3ed9d — fast 436 · stats 9 · 걸음(storygold · 100 · 500 · storylong 3000) · 찍기 · UI 182)
 - 이벤트 골든 64 → 68줄(기존 줄 글자 그대로, 붙인 뒤 다시 돌려 `EVENT DIGEST OK 68 skipped 0` — BACKLOG 104-6을 되풀이하지 않음).
 - 막는 법의 줄 수(기계로 잼): INFO `help-lines opponent_17 t1~t5 base=6 with=6 habit=none` → 갈 길 ③(결정 2903) 뒤 5줄. 기존 상대의 막는 법 글은 그대로(UI 181장 바탕과 같음).
 - C2의 수: T490 `ROW_COUNT` 184 → 186, 의뢰 트리의 수 178 → 179, 명단 T78 · `PORTRAITS` · `ASSIGNED`. C1의 명단: `stage6_tests` `ART_PENDING` · `pattern_cell_tests` `LAMBERTO_PATH` · T91 연습 상대 17 · `event_digest.gd` · `habit_tests` `HINT_WORDS` · `story_tables` lamberto `recurring_opponent` · `impact.psd1`.
