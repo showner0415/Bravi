@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "긴말 안 하겠소. 주사위 판에서 진 법학부 학생 페루초가 판돈은 교본에 없는 셈이라며 돈 대신 칼을 내밀었소. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다 하오.
+칼 든 손에 한 줄이면 되오. 주사위 쥘 손이 한동안 아프게. 판돈은 셈대로 깨끗이 걷겠소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": -6, "success": 0, "fail": -2}
+haggle_min_stars = 2
+success_line = "하! 손에 한 줄이오. 판돈은 셈대로 걷었소. 약속한 몫이오."
+decline_line = "허, 칼잡이가 여기뿐인 줄 아시오?"
+fail_line = "판돈은 교본 속으로 날아갔소. 당신 몫은 없소."
+partial_line = "손엔 줄이 났는데 다른 데도 깊었소. 덜겠소."
+haggle_agree_line = "한 판 더 건 셈 치지."
+haggle_refuse_line = "그 값이면 주사위를 다시 굴리겠소."

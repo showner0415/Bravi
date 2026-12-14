@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 170
+const ROW_COUNT := 184
 const KIND_COUNT := 10
 
 
@@ -459,6 +459,39 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "draper_customs.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
+	# 107의 판 일곱(결정 2872 · 2874 · 2876): 같은 조건의 앞 줄을 경로만 바꿔 쓴다. hatter_stairs(차례 다리 → 칼 든 팔): dandy_refusal 줄 — 마지막 단계 부위를 먼저 스치면 어김 -25.
+	rows.append(_row(VARIANTS + "hatter_stairs.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "hatter_stairs.tres", "팔 먼저",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.SWORD_ARM)], win, 75, 75, true))
+	# usurer_brow · pippo_law(머리 · 유효타만): draper_customs 줄. gambler_hand(칼 든 손 · 유효타만): porter_stage 줄.
+	rows.append(_row(VARIANTS + "usurer_brow.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "usurer_brow.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "gambler_hand.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "gambler_hand.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "pippo_law.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "pippo_law.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
+	# hive_verdict(몸통 · 유효타만 + 종 뒤): dojo_3 줄 — 종(60초) 앞에서 끝내면 -50. 해냄은 125초에 끝.
+	rows.append(_row(VARIANTS + "hive_verdict.tres", "창 안",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
+	rows.append(_row(VARIANTS + "hive_verdict.tres", "일찍",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
+	# boar_ribbon(모자 · 스침도 + 찌르기 금지): boar_drive의 리본 대본 + draper_silk 줄의 금지 셈 — 막힌 가운데 열 공격도 센다 -25.
+	rows.append(_row(VARIANTS + "boar_ribbon.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HAT, left), _attack(9.0, AR.HIT, PART.HAT, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "boar_ribbon.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.HAT), _attack(9.0, AR.HIT, PART.HAT, left)], win, 75, 75, true))
+	# watch_ring(첫 피 + 멀리로 물러섬 금지): letter_4 줄 — 물러섬 -25.
+	rows.append(_row(VARIANTS + "watch_ring.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "watch_ring.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	return rows
 
 

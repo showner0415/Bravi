@@ -1,6 +1,6 @@
 extends RefCounted
 ## T523: 진짜 판의 덧조건 데이터(계획 R08e, 결정 5054 · 5056~5058). R08E_FILES는 C2 · C3가 채운다(C1은 빈 표).
-## 106이 첫 피 · 스침도 본 조건의 줄 넷을 더함(2867 — 갈래 칸 main · graze).
+## 106이 첫 피 · 스침도 본 조건의 줄 넷을 더함(2867 — 갈래 칸 main · graze). 107이 세 줄(2877).
 ## T525: 걷기의 가짜 기록과 덧조건(결정 5053). 메모리 객체만 쓰고 로드한 자원은 읽기만 한다 — install_hand는 부르지 않는다.
 
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -24,6 +24,9 @@ const R08E_FILES := {
 	"carnival_2": {"part": PART.SWORD_ARM, "mod": "timed", "kind": 0},
 	"dojo_3": {"part": PART.TORSO, "mod": "timed", "kind": 1},
 	"veteran_2": {"part": PART.LEGS, "mod": "timed", "kind": 0},
+	"boar_ribbon": {"part": PART.HAT, "graze": 10, "mod": "forbid", "kind": 0},
+	"hive_verdict": {"part": PART.TORSO, "mod": "timed", "kind": 1},
+	"watch_ring": {"main": "first_blood", "mod": "forbid", "kind": 1},
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {

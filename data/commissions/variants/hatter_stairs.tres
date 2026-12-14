@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" uid="uid://7kjmsboxuwl5" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+[ext_resource type="Script" uid="uid://bhipl725v5v8b" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 5
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 3
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "모자 장인 클라라"
+dialogue = "모자 장인 클라라예요. 견직 길드가 제 모자 리본 비단이 길드 밖 물건이라며 시험관 마르치아를 가게 앞 계단에 세웠어요. 리본을 다 뜯어 길드 잣대로 재겠대요. 그 사람은 허리를 두 번 스치면 되묻는대요.
+먼저 계단 딛는 다리를 스쳐 물러나게 하고, 그다음 잣대 든 팔에 한 줄 내 주세요. 팔은 먼저 스쳐도 안 돼요. 계단은 모자 손님이 오르는 길이에요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "계단에서 물러나더니 잣대가 떨어졌어요. 리본은 제 가게 선반에 그대로예요."
+decline_line = "그래요. 리본은 오늘 안쪽 선반에 숨길게요."
+fail_line = "리본을 다 뜯어 갔어요. 보수는 못 드려요."
+partial_line = "팔에 한 줄은 났는데 부탁한 대로는 아니었대요. 덜게요."
+haggle_agree_line = "모자 하나 값 더 얹을게요."
+haggle_refuse_line = "가게 살림에 그 값은 어려워요."

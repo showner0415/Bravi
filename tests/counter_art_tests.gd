@@ -53,6 +53,8 @@ const PORTRAITS := {
 	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
 	"circuit_adele.tres": "adele.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png",
 	"dandy_refusal.tres": "lorenzo.png", "porter_stage.tres": "tomaso.png", "draper_customs.tres": "emilio.png",
+	"hatter_stairs.tres": "clara.png", "usurer_brow.tres": "vittorio.png", "gambler_hand.tres": "gasparo.png", "pippo_law.tres": "pippo.png",
+	"hive_verdict.tres": "cecilia.png", "boar_ribbon.tres": "matteo.png", "watch_ring.tres": "ottavia.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
 ## 106이 프루덴차 · 파스콰의 일곱(inn_1~3 · letter_1~4)을 더함(결정 2864 — 106b가 그림을 그리면 PORTRAITS로).
