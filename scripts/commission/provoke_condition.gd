@@ -7,9 +7,15 @@ extends CommissionCondition
 @export var short_penalty := 25
 @export var finish_part := -1
 @export var hit_penalty := 30
+## 버릇의 발동 조건을 조건 글에 싣는 말(결정 5165). 비우면 옛 글. 그 상대 버릇의 트리거 · 수와 맞아야 한다(T545).
+@export var trigger_note := ""
 
 
 func describe() -> String:
+	if trigger_note != "":
+		if finish_part < 0:
+			return "버릇 끌어내기 — %s 나오는 반응을 %d번 막거나 받아넘긴 뒤 유효타. 모자라면 -%d씩, 피하면 안 셈." % [trigger_note, count, short_penalty]
+		return "버릇 끌어내기 — %s 나오는 반응을 %d번 막거나 받아넘긴 뒤 %s에 유효타. 모자라면 -%d씩, 다른 곳 -%d." % [trigger_note, count, DuelTypes.PART_NAMES[finish_part], short_penalty, hit_penalty]
 	if finish_part < 0:
 		return "버릇 끌어내기 — 버릇의 반응을 %d번 막거나 받아넘긴 뒤 유효타. 피하거나 밀려나면 세지 않고, 모자라면 하나에 -%d." % [count, short_penalty]
 	return "버릇 끌어내기 — 버릇의 반응을 %d번 막거나 받아넘긴 뒤 %s에 유효타. 모자라면 하나에 -%d, 다른 곳 유효타는 -%d." % [count, DuelTypes.PART_NAMES[finish_part], short_penalty, hit_penalty]

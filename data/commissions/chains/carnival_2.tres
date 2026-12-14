@@ -17,7 +17,7 @@ hit_penalty = 30
 [sub_resource type="Resource" id="modifier_x"]
 script = ExtResource("7_timed")
 kind = 0
-bell_sec = 50
+bell_sec = 40
 miss_penalty = 30
 
 [resource]

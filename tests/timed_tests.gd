@@ -4,6 +4,7 @@ extends RefCounted
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 const ChainTests := preload("res://tests/chain_tests.gd")
+const MeterMod := preload("res://tests/meter_mod_tests.gd")
 
 const AR := DT.AttackResult
 const PART := DT.Part
@@ -211,7 +212,7 @@ func t517_timed_data() -> String:
 			_expect(errs, bell.bell_sec >= 30 and bell.bell_sec <= 120, "[① %s] 종 %d초가 30~120 밖" % [name, bell.bell_sec])
 			_expect(errs, bell.miss_penalty > 0, "[① %s] 감점 %d" % [name, bell.miss_penalty])
 			for cond in c.conditions:
-				_expect(errs, cond is FirstBloodCondition or cond is TargetPartCondition or cond is DisarmCondition or cond is SequenceCondition, "[① %s] 본 조건이 허용 밖: %s" % [name, str(cond)])
+				_expect(errs, cond is FirstBloodCondition or cond is TargetPartCondition or MeterMod.pair_ok(cond, bell), "[① %s] 본 조건이 허용 밖: %s" % [name, str(cond)])
 			if tree == real:
 				timed_real += 1
 			else:

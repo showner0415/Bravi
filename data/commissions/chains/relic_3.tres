@@ -2,28 +2,27 @@
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
-[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Script" path="res://scripts/commission/flourish_condition.gd" id="3_flourish"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/benedetto.png" id="6_portrait"]
 
-[sub_resource type="Resource" id="condition_torso"]
-script = ExtResource("3_target_part")
-target_part = 2
-graze_penalty = 0
-hit_penalty = 30
+[sub_resource type="Resource" id="condition_flourish"]
+script = ExtResource("3_flourish")
+recipe = Dictionary[String, int]({"sweep": 1, "head": 1, "habit": 1})
+labels = Dictionary[String, String]({"habit": "가면 찌름 받아냄"})
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "순례자 베네데토"
 dialogue = "베네데토입니다. 가면 놀이패가 광장에서 성인 이야기를 놀이로 올린답니다. 제 함을 행렬 맨 앞에 세우겠다기에 마다했더니, 로산나라는 가면이 칼로 정하자더군요. 그 여자는 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른답니다.
-함 속이 정말 성인의 것인지는 저도 모릅니다. 마을 사람들이 함에 맡긴 기도가 진짜일 뿐이지요. 몸통에 한 줄이면 함은 손대지 않겠답니다. 몸통 말고는 베지 마십시오. 가면은 놀이패의 얼굴이랍니다."
+함 속이 성인의 것인지는 저도 모릅니다. 함에 맡긴 기도가 진짜일 뿐이지요. 구경꾼의 박수를 받으면 함은 그냥 두겠답니다. 휩쓸기 끝까지 막기, 큰 칼질 뒤 머리 스치기, 그 찌름 받아내기에 박수가 나오고 같은 재주는 한 번까지요. 박수를 세 번 받고 끝내 주십시오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
-conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_flourish")])
 base_reward = 45
 tip_max = 25
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
@@ -31,7 +30,7 @@ haggle_min_stars = 3
 success_line = "놀이패가 나무로 깎은 함을 앞세운답니다. 가면이 웃더군요."
 decline_line = "알겠습니다. 놀이는 구호소 담 너머로 보지요."
 fail_line = "함이 행렬 맨 앞에 섰습니다. 제가 곁에서 지고 걸었지요."
-partial_line = "함은 지켰는데 다른 데를 베었답니다. 놀이패에 흠을 냈군요. 덜겠습니다."
+partial_line = "함은 지켰는데 박수가 모자랐답니다. 그만큼 덜겠습니다."
 sets_flags = PackedStringArray("chain.relic.3")
 requires_flags = PackedStringArray("chain.relic.2")
 excluded_flags = PackedStringArray("chain.relic.3")

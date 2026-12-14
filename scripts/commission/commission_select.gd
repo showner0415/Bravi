@@ -30,6 +30,10 @@ const DRILL_WIDTH := 200
 const GRID_GAP := 12
 const HELP_FONT := 16
 const HELP_LINES := 5
+const HELP_AVOID := {
+	HabitData.Trigger.CLOSE_TELLS: "버릇 피하기 — 밀착 예비 동작은 %d번까지(교전으로 빠져도 셈은 남는다)",
+	HabitData.Trigger.BLOCKED_STREAK: "버릇 피하기 — 막기만 %d번 잇지 마라(쥐지 말고 다시 올려 빈틈에 스쳐라)",
+}
 const HELP_DIVE_HOLD := "뛰어드는 찌르기는 막아라 — 고른 의뢰가 물러섬 금지다(막으면 밀착으로 밀고 온다)"
 ## 막는 법 칸의 실제 폭(RIGHT_WIDTH) 이하.
 const HELP_WIDTH := 830
@@ -567,7 +571,7 @@ func _build_trial_grid() -> void:
 
 
 ## 막는 법: 지금 보이는 단의 공격(주인 없는 검술이면 그 공격들)에 있는 줄만 싣는다(결정 598).
-static func help_text(opponent: OpponentData, attacks: Array, no_retreat := false) -> String:
+static func help_text(opponent: OpponentData, attacks: Array, no_retreat := false, avoid_habit := false) -> String:
 	var flat: Array[AttackData] = []
 	for atk: AttackData in attacks:
 		flat.append(atk)
@@ -624,6 +628,10 @@ static func help_text(opponent: OpponentData, attacks: Array, no_retreat := fals
 		for habit: HabitData in opponent.habits:
 			if habit == null or habit.response == null:
 				continue
+			if avoid_habit and ForbidCondition.avoidable(habit):
+				habit_short.append("버릇 피하기 — %s" % habit.response.attack_name)
+				habit_long.append(HELP_AVOID[habit.trigger] % habit.count)
+				continue
 			habit_short.append("버릇 — %s" % habit.response.attack_name)
 			if no_retreat and habit.description.contains("물러서"):
 				habit_long.append(habit_short[-1])
@@ -660,11 +668,12 @@ func _build_pattern_help() -> void:
 	var how := Label.new()
 	how.name = "PatternHelp"
 	var no_retreat := not _commissions.is_empty() and _picked_commission < _commissions.size() and _commissions[_picked_commission].forbids_retreat()
+	var avoid := not _commissions.is_empty() and _picked_commission < _commissions.size() and _commissions[_picked_commission].avoids_habit()
 	if _picked_opponent >= _trials.size():
-		how.text = help_text(_trials[0], _spare, no_retreat)
+		how.text = help_text(_trials[0], _spare, no_retreat, avoid)
 	else:
 		var opponent := _picked_tiered()
-		how.text = help_text(opponent, opponent.attacks, no_retreat)
+		how.text = help_text(opponent, opponent.attacks, no_retreat, avoid)
 	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	how.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	how.max_lines_visible = HELP_LINES
@@ -742,7 +751,7 @@ func _build_card() -> void:
 	column.add_child(row)
 	var condition := Label.new()
 	condition.name = "CommissionCondition"
-	condition.text = "\n".join(commission.describe())
+	condition.text = "\n".join(commission.describe_compact())
 	condition.tooltip_text = condition.text
 	condition.mouse_filter = Control.MOUSE_FILTER_STOP
 	condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -761,7 +770,30 @@ func _build_card() -> void:
 	button.add_theme_font_size_override("font_size", 20)
 	Ui.hook_sound(button)
 	button.pressed.connect(_start.bind(commission))
-	row.add_child(button)
+	var holder: Container = row
+	if commission.extra_order != null:
+		# 덤 주문 카드만 시작 단추 자리를 세로 상자로 — 덤 없는 카드의 노드 나무는 그대로다(R10b 5244).
+		var starts := VBoxContainer.new()
+		starts.name = "CommissionStarts"
+		starts.add_theme_constant_override("separation", 6)
+		starts.size_flags_vertical = Control.SIZE_SHRINK_END
+		row.add_child(starts)
+		holder = starts
+	holder.add_child(button)
+	if commission.extra_order != null:
+		var extra_button := Button.new()
+		extra_button.name = "CommissionStartExtra"
+		extra_button.text = "덤 주문까지 맡는다"
+		extra_button.custom_minimum_size = Vector2(START_WIDTH, 0)
+		extra_button.add_theme_font_size_override("font_size", 16)
+		var extra := commission.extra_order
+		var extra_help := extra.ask_line
+		if extra.modifier != null:
+			extra_help = "%s\n%s · 팁 최대 +%d" % [extra.ask_line, extra.modifier.describe(), extra.tip_bonus]
+		extra_button.tooltip_text = extra_help
+		Ui.hook_sound(extra_button)
+		extra_button.pressed.connect(_start.bind(commission.with_extra_order()))
+		holder.add_child(extra_button)
 
 
 ## 카드의 자세 칸: 그 판에서 실제로 쓰이는 값(fit_opponent — 결투와 같은 함수). 상대가 없으면 빈 사전.
@@ -805,7 +837,7 @@ static func story_lines(commission: Commission) -> int:
 
 
 static func condition_lines(commission: Commission) -> int:
-	return text_lines("\n".join(commission.describe()), COND_FONT, COND_WIDTH)
+	return text_lines("\n".join(commission.describe_compact()), COND_FONT, COND_WIDTH)
 
 
 static func help_lines(text: String) -> int:

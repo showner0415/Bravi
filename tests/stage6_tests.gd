@@ -224,6 +224,9 @@ func _w2_key(c: Commission) -> String:
 		kinds += script.resource_path.get_file() + "+"
 		if cond is TargetPartCondition:
 			part = str(int((cond as TargetPartCondition).target_part))
+		elif cond is ProvokeCondition and (cond as ProvokeCondition).finish_part >= 0:
+			# 끌어내기의 끝 부위도 조합을 가른다 — T404 _combo_key와 같은 뜻(R09g 5193)
+			part = str(int((cond as ProvokeCondition).finish_part))
 		# 차례 판은 첫 단계의 부위로 가른다 — T404 _combo_key와 같은 뜻(111 2922).
 		elif cond is SequenceCondition and not (cond as SequenceCondition).steps.is_empty():
 			part = "s%d" % int((cond as SequenceCondition).steps[0].part)

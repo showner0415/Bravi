@@ -805,14 +805,16 @@ func _check_hand_duel(errs: Array[String]) -> void:
 	_expect(errs, done >= 1, "[③] 윗줄 봇이 씨앗 1~5에서 칼 든 손으로 끝낸 판이 없다")
 
 
-## ④ 틀린 칸을 쥐고 맞으면(WRONG_GUARD 5) 아무것도 안 쥐고 맞은(UNGUARDED 20) 기록보다 점수가 높다.
+## ④ 틀린 칸을 쥐고 맞으면(WRONG_GUARD) 아무것도 안 쥐고 맞은(UNGUARDED 20) 기록보다 점수가 높다.
 func _check_throw_record(errs: Array[String]) -> void:
 	var cond := (load(AFTER_BAKER_PATH) as Commission).conditions[0] as ThrowUndetectedCondition
 	var guarded := cond.evaluate(_throw_rec(DT.Situation.WRONG_GUARD))
 	var bare := cond.evaluate(_throw_rec(DT.Situation.UNGUARDED))
 	_expect(errs, guarded > bare, "[④] 쥔 채 맞은 기록 %d점이 맨몸으로 맞은 기록 %d점보다 높지 않다" % [guarded, bare])
 	_expect(errs, guarded > 0 and bare > 0, "[④] 두 기록이 0점이다 (%d · %d)" % [guarded, bare])
-	_expect(errs, guarded - bare == cond.unguarded_suspicion - cond.wrong_guard_suspicion, "[④] 두 기록의 차 %d (기대 %d)" % [guarded - bare, cond.unguarded_suspicion - cond.wrong_guard_suspicion])
+	# 막으려다 맞은 한 대는 시계도 돌려 맨몸 기록보다 "칼을 섞지 않고" 한 번이 적다(R09b 결정 5120).
+	var want := (cond.unguarded_suspicion - cond.wrong_guard_suspicion) + cond.idle_suspicion
+	_expect(errs, guarded - bare == want, "[④] 두 기록의 차 %d (기대 %d)" % [guarded - bare, want])
 
 
 ## 한 의뢰를 6 · 7일차의 평판 규칙으로 정산한다. 점수 · 항목 · 정산 화면의 한마디.

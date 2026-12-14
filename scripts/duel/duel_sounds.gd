@@ -49,6 +49,14 @@ func disarm() -> void:
 	_snd().play(&"duel_disarm")
 
 
+## 관중 앞에서의 박수(결정 5164). 임시로 평판이 오르는 류트 한 음 — 사운드 갈래가 박수의 열쇠를 지으면 이 상수만 바꾼다(바이블 9.6절 5의 예외).
+const CLAP_KEY := &"settle_rep_up"
+
+
+func clap() -> void:
+	_snd().play(CLAP_KEY)
+
+
 ## 남은 예약을 지우고 휘두름 칸을 멈춘다(새 판).
 func clear() -> void:
 	_scheduled.clear()

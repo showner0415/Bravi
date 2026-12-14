@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/flourish_condition.gd" id="3_flourish"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/lucia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_flourish"]
+script = ExtResource("3_flourish")
+recipe = Dictionary[String, int]({"meet": 1, "habit": 1, "parry": 1})
+labels = Dictionary[String, String]({"habit": "되묻기 받아냄"})
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "견직 길드 도제 루치아"
+dialogue = "견직 길드 도제 루치아예요. 시험관 마르치아가 광장에서 공개 문답을 연대요. 그 시험관은 허리를 두 번 스치면 같은 자리로 되묻는대요.
+길드 사람들이 다 구경하러 나와요. 물음에 맞받아 찔러 답하는 칼, 되묻는 칼을 끝까지 받아내는 솜씨, 받아넘기는 솜씨에 박수를 쳐요. 같은 재주는 한 번까지만요, 셋 다 보여 주세요. 박수를 세 번 받고 나서 끝내 주세요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_flourish")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "광장이 박수로 떠나갔어요. 이제 명부가 저를 모른 척 못 해요."
+decline_line = "알겠어요. 문답은 다음에 받죠."
+fail_line = "오늘 광장은 조용히 흩어졌어요."
+partial_line = "이기긴 했는데 박수가 모자랐어요. 그만큼 덜게요."

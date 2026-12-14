@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="4_forbid"]
+[ext_resource type="Script" path="res://scripts/commission/extra_order.gd" id="5_extra"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="6_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="7_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cornelia.png" id="8_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 35
+early_hint = "아직이오"
+ready_text = "이제 치시오"
+
+[sub_resource type="Resource" id="extra_modifier"]
+script = ExtResource("4_forbid")
+kind = 0
+penalty_per = 25
+
+[sub_resource type="Resource" id="extra_order"]
+script = ExtResource("5_extra")
+modifier = SubResource("extra_modifier")
+tip_bonus = 10
+ask_line = "할 수 있다면 끝낼 때도 찌르지 말고 베어 주시오."
+done_line = "벤 자리라 서류엔 칼부림으로만 적겠소. 깔끔하오."
+missed_line = "찌른 자리는 서류에 흉기로 남소. 번거롭게 됐소."
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세관 검사관 코르넬리아"
+dialogue = "세관의 코르넬리아요. 멋쟁이 로렌초가 또 짐 검사를 마다하고 칼을 뽑았소. 그자는 칼이 세 번 스치면 성나서 뛰어드오.
+항구 법에 검사관 쪽은 먼저 칼을 댈 수 없소. 그자의 칼을 여러 번 받아 준 다음에 이기시오. 다 받기 전에 먼저 대면 법을 어긴 것이 되오."
+opponent = ExtResource("6_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("7_stage")
+client_portrait = ExtResource("8_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 2
+success_line = "그자 짐에서 신고 안 한 레이스가 나왔소. 규정대로 수당이오."
+decline_line = "알겠소. 짐 검사는 다음 배에서 하겠소."
+fail_line = "법대로 되지 않았소. 수당은 없소."
+partial_line = "받기는 받았는데 부탁한 그대로는 아니었소. 그만큼 덜겠소."
+extra_order = SubResource("extra_order")

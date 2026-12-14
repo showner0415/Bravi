@@ -1,11 +1,12 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
-[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
-[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
-[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="7_portrait"]
 
 [sub_resource type="Resource" id="condition_arm"]
 script = ExtResource("3_target_part")
@@ -13,24 +14,28 @@ target_part = 3
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="modifier_close"]
+script = ExtResource("4_close")
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "세탁부 넬라"
 dialogue = "강 위 염색장이 또 찌꺼기를 흘려서 빨래터 천이 죄다 물들었어요. 길드는 이번에도 염색장 편이라 또 대리인끼리 겨뤄요. 염색장 쪽은 건너편 의뢰소에서 멋쟁이 로렌초를 빌려 세웠고요. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어들어요.
-다리 위에서 아낙들한테 칼끝을 흔들던 그 팔에 한 줄만 그어 주세요. 다른 데는 베지 마요. 빨래 삯을 모은 돈이라 많진 않아요."
-opponent = ExtResource("4_opponent")
+다리 위에서 아낙들 코앞에 칼끝을 흔들던 그 팔이에요. 무너뜨린 뒤 한 걸음 붙어, 그자 코앞에서 그 팔에 한 줄만 그어 주세요. 다른 데는 베지 마요. 빨래 삯을 모은 돈이라 많진 않아요."
+opponent = ExtResource("5_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
-stage = ExtResource("5_stage")
-client_portrait = ExtResource("6_portrait")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close")])
 base_reward = 35
 tip_max = 20
 reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
 haggle_min_stars = 2
 success_line = "팔을 감싸 쥐고 다리를 건너갔대요. 염색장이 찌꺼기 통을 덮었어요."
 decline_line = "그래요. 빨래는 강 아래로 내려가서 헹굴게요."
-fail_line = "팔은 멀쩡하대요. 이래서는 삯을 못 드려요."
-partial_line = "팔은 그었는데 다른 데도 베셨대요. 그만큼은 덜어 낼게요."
+fail_line = "이래서는 빨래터 체면이 안 서요. 삯을 못 드려요."
+partial_line = "팔은 그었는데 다른 데도 베었거나 코앞이 아니었대요. 그만큼은 덜어 낼게요."
 sets_flags = PackedStringArray("chain.dyers.1")
 excluded_flags = PackedStringArray("chain.dyers.1")

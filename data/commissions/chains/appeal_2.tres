@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/leandro.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
 
 [sub_resource type="Resource" id="condition_torso"]
 script = ExtResource("3_target_part")
@@ -13,17 +14,22 @@ target_part = 2
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "젊은 백작 레안드로"
 dialogue = "젊은 백작 레안드로요. 벌통 언덕 항소가 내 이름으로 걸려 있소. 집사가 대학 법학부의 학생 검객을 대리로 세웠더군. 법정의 대리는 학칙이 허락한다니, 법정을 아는 칼이라나. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리께를 좌우로 벤다 하오.
-양봉가 쪽 대리 값은 내가 치르겠소. 언덕이 누구 것이 되든, 내 이름으로 남의 겨울을 빼앗았다는 말은 듣지 않겠소. 법정 판은 가슴의 표만 치오."
+양봉가 쪽 대리 값은 내가 치르겠소. 언덕이 누구 것이 되든, 내 이름으로 남의 겨울을 빼앗았다는 말은 듣지 않겠소. 법정 판은 가슴의 표만 치오. 판관 앞에서 멀리 물러서면 비겁하다 적히니 버티시오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 45
 tip_max = 25
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
@@ -31,7 +37,7 @@ haggle_min_stars = 2
 success_line = "판결이 언덕을 양봉가에게 줬소. 집사에겐 내가 말하지."
 decline_line = "알겠소. 집사의 학생이 서겠군."
 fail_line = "언덕은 백작 댁 것이 됐소. 쓸 데도 없는 땅이오. 양봉가에겐 내가 따로 말하겠소."
-partial_line = "가슴의 표는 섰는데 피를 봤다더군. 법정이 벌금을 매겼소. 덜겠소."
+partial_line = "가슴의 표는 섰는데 피를 봤거나 물러섰다더군. 법정이 벌금을 매겼소. 덜겠소."
 sets_flags = PackedStringArray("chain.appeal.2")
 requires_flags = PackedStringArray("chain.appeal.1")
 excluded_flags = PackedStringArray("chain.appeal.2")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/raffaele.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="7_timed"]
 
 [sub_resource type="Resource" id="condition_arm"]
 script = ExtResource("3_target_part")
@@ -13,23 +14,29 @@ target_part = 3
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_timed")
+kind = 0
+bell_sec = 50
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "염색 장인 라파엘레"
 dialogue = "강 위 염색장의 라파엘레요. 웅덩이를 파 찌꺼기를 가라앉히고, 퍼낸 흙은 둑으로 쌓았소. 그 둑에 걸려 넘어진 바르톨로라는 자가 결투장을 냈소. 흙을 치우든 칼로 답하든 하라더군. 그자는 공격이 막히면 성질을 못 이기고 크게 휘두르오.
-예전 같으면 칼을 빌려 그자를 강가에서 쫓았을 거요. 이번엔 결투장만 대신 받아 주시오. 칼 든 팔에 한 줄이면 사흘은 칼을 못 들 테니, 그동안 둑은 내 손으로 다시 쌓겠소."
+예전 같으면 칼을 빌려 그자를 강가에서 쫓았을 거요. 이번엔 결투장만 대신 받아 주시오. 막힐수록 칼이 커지는 자요, 저녁 종이 울리기 전에 끝내 주시오. 칼 든 팔에 한 줄이면 사흘은 칼을 못 들 테니, 그동안 둑은 내 손으로 다시 쌓겠소."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 40
 tip_max = 20
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
 haggle_min_stars = 3
 success_line = "그 팔이 아무는 사흘 동안 둑을 다시 쌓았소. 이번엔 걸려 넘어질 데가 없소."
 decline_line = "알겠소. 둑은 내 손으로 낮추겠소."
-fail_line = "팔은 멀쩡하오. 흙더미는 그자 말대로 치우겠소. 값은 못 치르오."
-partial_line = "팔은 그었는데 다른 데도 베셨소. 둑 쌓을 품삯에서 덜겠소."
+fail_line = "이래서는 둑을 지킨 게 아니오. 흙더미는 그자 말대로 치우겠소. 값은 못 치르오."
+partial_line = "팔은 그었는데 다른 데도 베었거나 종이 먼저 울렸소. 둑 쌓을 품삯에서 덜겠소."
 requires_flags = PackedStringArray("knot.dyers")

@@ -54,6 +54,13 @@ const PAY_LINE := "기본 보수 %d · 팁 최대 %d"
 const PAY_TAIL_OFFER := " (받아 주면 기본 보수 %d, 대신 100점이어야 팁까지 다 받는다)"
 const PAY_TAIL_AGREED := " · 100점이어야 다 받는다"
 const PAY_TAIL_REFUSED := " · 거절당해 팁이 깎였다"
+# 덤 주문(R10b 5244): 말풍선의 한 줄과 맡는 단추. 의뢰인이 내미는 한 줄 · 덧조건 글 · 오르는 팁 최대.
+const EXTRA_OFFER := "덤 주문 — %s\n맡으면 %s, 팁 최대 +%d"
+const EXTRA_TAKEN := "맡은 덤 주문 — %s, 팁 최대 +%d"
+const EXTRA_BUTTON := "덤 주문도 맡는다"
+const EXTRA_BUTTON_TAKEN := "덤 주문을 맡았다"
+# 편 바꾸기 단추 자리 — 짝 손님에는 덤 주문이 없다(5241).
+const EXTRA_BUTTON_RECT := Rect2(40, 588, 330, 50)
 # "오늘은 그만" 아래의 한 줄.
 ## %d는 돌아올 날(결정 511). 세션이 없거나 적힌 날이 없으면 QUIT_NOTE_PLAIN이다.
 const QUIT_NOTE := "오늘 한 일은 남지 않는다 — 이어서 하면 %d일차 아침부터다"
@@ -89,6 +96,8 @@ var _haggle_button: Button
 var _haggle_line: Label
 var _pay_line: Label
 var _switch_button: Button
+var _extra_button: Button
+var _extra_line: Label
 var _dialogue_flow: TextFlow
 ## 화면이 열린 때(Time.get_ticks_msec()). 열린 직후의 누름을 삼키는 데 쓴다(Ui.swallow_arrival_press).
 var _opened_msec := 0
@@ -245,7 +254,10 @@ func _build(commission: Commission) -> void:
 	_flow_after = declined_flow
 	_flow_held = day.story_on() and day.prologue_text() != ""
 	var bubble_hold_from := bubble.get_child_count()
-	Ui.add_wrapped(bubble, "\n".join(commission.describe()), 18, Ui.ACCENT)
+	Ui.add_wrapped(bubble, "\n".join(commission.describe_compact()), 18, Ui.ACCENT)
+	if day.offered_extra() != null:
+		_extra_line = Ui.add_wrapped(bubble, "", 18, Color.WHITE)
+		_extra_line.name = "ExtraLine"
 	# 견본처럼 조건은 사연 바로 아래에, 소문·흥정·상대·보수는 패널 바닥에 붙는다.
 	var gap := Control.new()
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -282,6 +294,11 @@ func _build(commission: Commission) -> void:
 		_switch_button.position = Vector2(40, 588)
 		_switch_button.size = Vector2(330, 50)
 		_switch_button.pressed.connect(_on_switch_side)
+	if day.offered_extra() != null:
+		_extra_button = Ui.add_button(self, EXTRA_BUTTON, 18, "ExtraOrder")
+		_extra_button.position = EXTRA_BUTTON_RECT.position
+		_extra_button.size = EXTRA_BUTTON_RECT.size
+		_extra_button.pressed.connect(_on_take_extra)
 	_refresh_haggle()
 
 	var proceed := Ui.add_button(self, PAIR_ACCEPT if partner != null else "맡는다", 28, "Proceed", true)
@@ -633,14 +650,14 @@ func _refresh_haggle() -> void:
 			# 흥정 전: 거절당했을 때의 팁 최대를 미리 보여 준다. 받아 줄 확률은 보여 주지 않는다.
 			var refused_rules := day.haggle_refused_rules()
 			if refused_rules.haggle_refuse_tip_cut_percent > 0:
-				hint_text += HAGGLE_CUT % DayState.boosted_tip_max(commission.tip_max, refused_rules)
+				hint_text += HAGGLE_CUT % DayState.boosted_tip_max(day.duel_commission().tip_max, refused_rules)
 		_haggle_line.text = hint_text
 	if _pay_line != null:
 		# 둘 다 오늘 실제로 받을 수 있는 최대다(정산과 같은 규칙). 기본 보수에는 오늘의 평판(별)과 받아 준 흥정의
 		# 덧붙임이, 팁 최대에는 가진 업그레이드의 덧붙임이 들어 있다.
 		var today_rules := day.settle_rules()
 		var pay_text := PAY_LINE % [DayState.boosted_base_max(commission.base_reward, today_rules),
-			DayState.boosted_tip_max(commission.tip_max, today_rules)]
+			DayState.boosted_tip_max(day.duel_commission().tip_max, today_rules)]
 		if day.can_haggle():
 			# 흥정 전: 받아 줬을 때의 기본 보수와 조건을 미리 보여 준다(받아 주면 되돌릴 수 없다).
 			pay_text += PAY_TAIL_OFFER % DayState.boosted_base_max(commission.base_reward, day.haggle_preview_rules())
@@ -649,6 +666,33 @@ func _refresh_haggle() -> void:
 		elif state == DayState.Haggle.REFUSED and today_rules.haggle_refuse_tip_cut_percent > 0:
 			pay_text += PAY_TAIL_REFUSED
 		_pay_line.text = pay_text
+	_refresh_extra()
+
+
+## 덤 주문의 단추와 말풍선 한 줄을 지금 상태로 채운다. 덤 주문이 없는 손님이면 곧 돌아간다.
+func _refresh_extra() -> void:
+	var extra := day.offered_extra()
+	if extra == null:
+		return
+	var gain := day.extra_tip_gain()
+	if day.extra_taken():
+		if _extra_button != null:
+			_extra_button.disabled = true
+			_extra_button.text = EXTRA_BUTTON_TAKEN
+			_extra_button.theme_type_variation = &"HaggledButton"
+		if _extra_line != null:
+			_extra_line.text = EXTRA_TAKEN % [extra.modifier.describe(), gain]
+	elif _extra_line != null:
+		_extra_line.text = EXTRA_OFFER % [extra.ask_line, extra.modifier.describe(), gain]
+
+
+## 덤 주문을 맡는다. 되돌릴 수 없어 단추는 다시 눌리지 않는다.
+func _on_take_extra() -> void:
+	if day == null or not day.take_extra():
+		return
+	_refresh_haggle()
+	if _extra_button != null:
+		_extra_button.release_focus()
 
 
 ## 값을 올려 부른다. 손님이 받아 주거나 거절한다(확률에 따른 무작위). 어느 쪽이든 버튼은 다시 눌리지 않는다.
