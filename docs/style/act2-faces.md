@@ -350,7 +350,7 @@
   - S1 막간: 088b — 1장 끝 뒤 서류 꾸러미를 안고 공증인 사무소 앞에 줄을 섰다는 소식(`data/story/news/adele_copyist.tres`) · 5장 해낸 끝 글의 '받아 적는 견습' · 1막 끝 뒤 「공증인 견습 아델레」의 판(아고스티노 × 다리 — 제 기록은 고치지 않는다, `story.end.edict.*`의 사본 셋).
   - S2 2막: (방향) 공증인 견습으로 칙령을 받아 적으며(2166 "1막의 실"), 끝을 보지 않은 판의 기록을 판관 앞에 낸다 — 6장 열쇠 `data/commissions/story/circuit_adele.tres`(101 끝). 판
   - 한 번의 놀라움: 동생의 판을 대리인에게 맡겼던 사람이 판을 받아 적는 쪽 — 공증인 견습 — 이 되어 다시 온다.
-- **쓰는 파일**: 6장 열쇠 `data/commissions/story/circuit_adele.tres`의 `client_portrait` 칸(101 끝 — 지금은 1막 그림 `adele.png`)과 `PORTRAITS` 줄 — **101b는 시작 가능**(11장 증인 후보는 121)
+- **쓰는 파일**: 6장 열쇠 `data/commissions/story/circuit_adele.tres`의 `client_portrait` 칸(101 끝 — 지금은 1막 그림 `adele.png`)과 `PORTRAITS` 줄 — **101b는 시작 가능**(11장 증인 후보는 121) — **101b 끝**(결정 8073, 그림 `adele_notary.png` — `circuit_adele` · `notary_adele_*` 셋)
 
 ## nino
 - **이름**: 니노 · `nino`
