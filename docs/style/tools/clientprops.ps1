@@ -1,6 +1,7 @@
 # clientprops.ps1 - plan 101b (decision 8079): add props / recolor to a client picture (450x675) writing only inside a zone.
 # final.png starts as a byte copy of -Src (32bppArgb LockBits). Without Paste: output alpha == source alpha for EVERY pixel; compositing touches RGB only; pixels with alpha 0 are never written. Only Paste may change alpha.
 # Write mask = Zone minus Protect (computed before any write; pixels outside it keep their source bytes by construction). Zone and Protect overlapping is an error.
+# Move (plan 111b2 decision 8165, one hashtable or an array) @{ Poly='x,y;..'; Dx=0; Dy=-12 }: inside Poly AND Zone minus Protect copy the SOURCE pixel (x-Dx,y-Dy) RGBA bytes, no interpolation; all Moves read the untouched source; off-image sources skipped; report adds move_px. Order Move -> Paste -> Recolor -> Shapes. No Move key = byte-identical output.
 # Order: Recolor -> Shapes. Shapes are drawn on a 4x transparent layer, reduced to coverage, composited as bytes (same scheme as facetouch.ps1 Arcs); the Behind mask hides them.
 # Spec (.psd1) keys: Zone 'x0,y0,x1,y1;..' (inclusive, required) - Protect 'x0,y0,x1,y1;..' - LineColor '#RRGGBB' (default colour of Line shapes)
 #   Recolor (one hashtable or an array of them, applied in order) @{ Poly='x,y;x,y;..'; From='hex,hex'; To='hex,hex'; Thr=0.08; Thr2=0.105 }  (colour-delta shift as recolor-zanobi.ps1, only pixels whose centre is inside Poly)
@@ -30,6 +31,7 @@ using System; using System.Drawing; using System.Drawing.Drawing2D; using System
 public class BraviCpRecolor { public double[] Poly; public int[] From; public int[] To; public double Thr = 0.08; public double Thr2 = 0.105; }
 public class BraviCpBehind { public double[] Poly; public int[] Cls; public int Tol = 12; public double Grow = 0; }
 public class BraviCpPaste { public string File; public double[] Map; public double[] Poly; }
+public class BraviCpMove { public double[] Poly; public int Dx; public int Dy; }
 public class BraviCpShape { public string Kind; public double[] Pts; public double[] Fill; public double[] Line; public double Width; }
 public static class BraviClientProps {
   public static Bitmap LoadArgb(string p) {
@@ -92,17 +94,22 @@ public static class BraviClientProps {
       touched[k] = true; } }
   static PointF[] Pts(double[] p, int S) { var r = new PointF[p.Length / 2]; for (int i = 0; i < r.Length; i++) r[i] = new PointF((float)(p[i * 2] * S), (float)(p[i * 2 + 1] * S)); return r; }
   // returns final bytes; info gets report lines (zone, recolor_px, shape_px, written_box)
-  public static byte[] Run(byte[] src, int W, int H, int[] zone, int[] prot, List<BraviCpRecolor> rcs, List<BraviCpBehind> bhs, List<BraviCpShape> shapes, List<BraviCpPaste> pastes, StringBuilder info) {
+  public static byte[] Run(byte[] src, int W, int H, int[] zone, int[] prot, List<BraviCpRecolor> rcs, List<BraviCpBehind> bhs, List<BraviCpShape> shapes, List<BraviCpPaste> pastes, List<BraviCpMove> moves, StringBuilder info) {
     var zm = RectMask(zone, W, H); var pm = RectMask(prot, W, H); var wm = new bool[W * H];
     for (int k = 0; k < W * H; k++) { if (zm[k] && pm[k]) throw new Exception("Zone and Protect overlap at " + (k % W) + "," + (k / W)); wm[k] = zm[k] && src[k * 4 + 3] > 0; }
-    var o = (byte[])src.Clone(); int recPx = 0; long pastePx = 0;
+    var o = (byte[])src.Clone(); int recPx = 0; long pastePx = 0, movePx = 0;
+    foreach (var mv in moves) {
+      var inMv = PolyMask(mv.Poly, W, H);
+      for (int k = 0; k < W * H; k++) { if (!inMv[k] || !zm[k] || pm[k]) continue;
+        int sx = (k % W) - mv.Dx, sy = (k / W) - mv.Dy; if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
+        int i = k * 4, j = (sy * W + sx) * 4; o[i] = src[j]; o[i + 1] = src[j + 1]; o[i + 2] = src[j + 2]; o[i + 3] = src[j + 3]; movePx++; } }
     foreach (var ps in pastes) {
       if (ps.Map.Length != 3) throw new Exception("Paste Map must be s,dx,dy");
       var lay = PasteLayer(ps.File, ps.Map[0], ps.Map[1], ps.Map[2], W, H); var inPs = PolyMask(ps.Poly, W, H);
       for (int k = 0; k < W * H; k++) { if (!inPs[k] || !zm[k] || pm[k]) continue; int i = k * 4;
         if (o[i] != lay[i] || o[i + 1] != lay[i + 1] || o[i + 2] != lay[i + 2] || o[i + 3] != lay[i + 3]) pastePx++;
         o[i] = lay[i]; o[i + 1] = lay[i + 1]; o[i + 2] = lay[i + 2]; o[i + 3] = lay[i + 3]; } }
-    if (pastes.Count > 0) for (int k = 0; k < W * H; k++) wm[k] = zm[k] && o[k * 4 + 3] > 0;
+    if (pastes.Count > 0 || moves.Count > 0) for (int k = 0; k < W * H; k++) wm[k] = zm[k] && o[k * 4 + 3] > 0;
     foreach (var rc in rcs) {
       var rcPoly = rc.Poly; var rcFrom = rc.From; var rcTo = rc.To; double thr = rc.Thr, thr2 = rc.Thr2;
       if (rcFrom.Length == 0 || rcFrom.Length != rcTo.Length) throw new Exception("Recolor From / To must be equal-length colour lists");
@@ -146,7 +153,9 @@ public static class BraviClientProps {
     info.AppendLine("recolor_px=" + recPx);
     info.AppendLine("shape_px=" + shapePx);
     info.AppendLine("written_box=" + (bx1 < 0 ? "none" : bx0 + "," + by0 + "," + bx1 + "," + by1));
-    if (pastes.Count > 0) { info.AppendLine("paste_px=" + pastePx); info.AppendLine("alpha_changed_in_zone=" + AlphaMetrics(src, o, W, H, zone)[0]); }
+    if (moves.Count > 0) info.AppendLine("move_px=" + movePx);
+    if (pastes.Count > 0) info.AppendLine("paste_px=" + pastePx);
+    if (pastes.Count > 0 || moves.Count > 0) info.AppendLine("alpha_changed_in_zone=" + AlphaMetrics(src, o, W, H, zone)[0]);
     return o; }
   // counts: outside_zone (changed pixel not in Zone), protect (changed pixel in Protect), alpha (alpha differs)
   public static long[] Metrics(byte[] a, byte[] b, int W, int H, int[] zone, int[] prot) {
@@ -182,7 +191,7 @@ function Test-Keys($h, [string[]]$allowed, [string]$what) { foreach ($k in $h.Ke
 
 function Read-Spec([string]$path) {
   $ov = Import-PowerShellDataFile -Path (Resolve-Repo $path)
-  Test-Keys $ov @('Zone', 'Protect', 'Paste', 'Recolor', 'Behind', 'Shapes', 'LineColor') 'Spec'
+  Test-Keys $ov @('Zone', 'Protect', 'Move', 'Paste', 'Recolor', 'Behind', 'Shapes', 'LineColor') 'Spec'
   $zone = Get-Ints ([string]$ov['Zone']); if ($zone.Length -lt 4) { throw 'Spec needs Zone' }
   $prot = Get-Ints ([string]$ov['Protect'])
   $line = Get-Rgb ([string]$ov['LineColor'])
@@ -222,6 +231,17 @@ function Read-Spec([string]$path) {
     }
   }
   $s['Pss'] = $pss
+  $mvs = New-Object 'System.Collections.Generic.List[BraviCpMove]'
+  if ($ov.ContainsKey('Move')) {
+    $ml = $ov['Move']; if ($ml -is [hashtable]) { $ml = @($ml) }
+    foreach ($m0 in $ml) {
+      Test-Keys $m0 @('Poly', 'Dx', 'Dy') 'Move'
+      $o = New-Object BraviCpMove; $o.Poly = Get-Nums ([string]$m0['Poly'])
+      if ($m0.ContainsKey('Dx')) { $o.Dx = [int]$m0['Dx'] }; if ($m0.ContainsKey('Dy')) { $o.Dy = [int]$m0['Dy'] }
+      $mvs.Add($o)
+    }
+  }
+  $s['Mvs'] = $mvs
   $s['Rcs'] = $rcs; $s['Bhs'] = $bhs
   if ($ov.ContainsKey('Shapes')) {
     $list = $ov['Shapes']; if ($list -is [hashtable]) { $list = @($list) }
@@ -238,7 +258,7 @@ function Read-Spec([string]$path) {
   return $s
 }
 function Invoke-Spec([byte[]]$px, [int]$W, [int]$H, $s, $info) {
-  return [BraviClientProps]::Run($px, $W, $H, $s.Zone, $s.Protect, $s.Rcs, $s.Bhs, $s.Shapes, $s.Pss, $info)
+  return [BraviClientProps]::Run($px, $W, $H, $s.Zone, $s.Protect, $s.Rcs, $s.Bhs, $s.Shapes, $s.Pss, $s.Mvs, $info)
 }
 
 if ($Verify) {
