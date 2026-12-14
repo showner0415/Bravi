@@ -209,7 +209,7 @@
   - 소품: 가죽 잉크 공 · 낱장
   - 견줄 상대: 니노 · 산드로
   - 피할 것: 한 색의 피할 이웃은 니노 — 118b(니노의 바뀜 그림)와 겹치지 않게. 참고 이미지 · 다른 작품의 인물 금지
-- **쓰는 파일**: 111이 채움
+- **쓰는 파일**(111 끝, 결정 2920 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/leaflet_1.tres` · `leaflet_3.tres` · `leaflet_4.tres`. 111b가 채워 `PORTRAITS`로 옮긴다
 
 ## concetta
 - **이름**: 콘체타 · `concetta`
@@ -232,7 +232,7 @@
   - 소품: 장바구니
   - 견줄 상대: 넬라 · 클라라
   - 피할 것: 한 색의 피할 이웃은 클라라. 참고 이미지 · 다른 작품의 인물 금지
-- **쓰는 파일**: 111이 채움
+- **쓰는 파일**(111 끝, 결정 2920 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/marketday_1.tres` · `marketday_3.tres` · `marketday_4.tres`. 111b가 채워 `PORTRAITS`로 옮긴다
 
 ## nofri
 - **이름**: 노프리 · `nofri`
