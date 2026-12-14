@@ -428,7 +428,7 @@
   - `tests/habit_tests.gd`(`HINT_WORDS` · `_opponent_number`), `tests/pattern_cell_tests.gd`(상대 수), `tests/stage6_tests.gd`(`ART_PENDING`), `tests/story_tables.gd`(`CHARACTER_KINDS` 한 칸), `tests/second_opponent_tests.gd`(T78 표), `tests/counter_art_tests.gd`(`PORTRAITS`), `tests/stage_tests.gd`(`ASSIGNED`), `tests/score_script_tests.gd`(T490 두 줄 · `ROW_COUNT`), `tests/provoke_tests.gd` · `tests/sequence_tests.gd` · `tests/timed_tests.gd`(의뢰 트리의 수 — 규칙 갈래의 줄과 합칠 때 수를 더한다).
   - `tests/run_tests.gd`(한 줄), `tests/impact.psd1`(`Opponents` 한 줄 · `TestChunks` 한 이름), `tests/ui_shots.gd` · `tests/run_ui_shots.ps1`(목록 끝 한 장).
   - `docs/story/characters.md` · `characters-audit.md` · `docs/style/act2-faces.md`, `docs/rules/duel.md`(C5), `docs/BACKLOG.md`(109-N).
-- **게임 코드(`scripts/`) · 다른 상대 · 다른 의뢰 · 날 · 이야기 데이터는 0줄이다.**
+- **게임 코드(`scripts/`) · 다른 상대 · 다른 의뢰 · 날 · 이야기 데이터는 0줄이다.** — 실행에서 달라짐(결정 2903, 작업 0 ⑦의 갈 길 ③): `scripts/commission/commission_select.gd` `help_text`에 `elif` 한 갈래(+3줄 — 밀치기 줄이 없는 상대는 버릇 전의 바탕이 `HELP_LINES`를 넘을 때만 빠지기 줄을 `HELP_WITHDRAW_SHORT` 꼴로), `tests/fourteenth_opponent_tests.gd` T491 ③("긴 꼴로는 한도를 넘는 상대만 짧은 꼴"), `tests/practice_screen_tests.gd` [바]의 INFO `help-lines`. 기존 상대의 막는 법 글은 그대로다.
 - **규칙 갈래가 알아 둘 것**:
   - **한 상대의 고유 검술에 가림 길과 빠지는 길이 함께 선다**(처음). 막는 법 `help_text`의 가림 줄 · 빠지기 줄이 한 상대에 함께 서고, 빠지기의 짧은 꼴은 밀치기 줄이 선 상대만 쓴다(`commission_select.gd` 632~642). 막는 법의 줄 차례 · 한도를 바꾸면 `select-lamberto`(C4의 `push_error`)가 걸린다.
   - **스친 부위 · 어느 부위든 · 셈 2**의 올려 막기 버릇(가운데 위). `on_grazed`의 셈(부위 −1 · 쌓임 · 무너짐에 남음)을 바꾸면 T464 ② (라)와 띠 ②가 바뀐다. 덧조건 "버릇을 부름 금지"를 그의 판에 얹으면 "두 번 넘게 스치지 마라"가 되어 반격 자체를 막는다 — 그의 판에는 어울리지 않는다(2막 계획이 고를 때 참고).

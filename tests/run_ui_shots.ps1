@@ -23,6 +23,7 @@
 # Plan 101 C4 added three real chapter-6 shots: counter-ch6-key, closing-ch6-open, closing-ch6-kept (167 shots in all).
 # Plan 104 C4 added one practice-screen shot: select-diamante (168 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 105 C4 added three real chapter-7 shots: counter-ch7-key, closing-ch7-open, closing-ch7-kept (171 shots in all).
+# Plan 109 C4 added one practice-screen shot: select-lamberto (172 shots in all; not a story shot, so no storyfit/wearhit line).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -94,7 +95,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 171
+$count = 172
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
