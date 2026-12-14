@@ -20,7 +20,7 @@ penalty_per = 25
 script = ExtResource("1_commission")
 client_name = "퇴역병 브루노"
 dialogue = "다리 위에서 멋쟁이 로렌초가 우리 퇴역병들을 뒷걸음질 부대라 놀렸소. 그 친구는 칼이 세 번 스치면 성나서 뛰어든다오.
-피 한 줄이면 되오. 다만 멀리로 물러서지는 마시오 — 우리는 전열에서 한 발도 안 물러섰소. 붙었다가 한 칸 떨어지는 것까지는 괜찮소."
+머리는 빼고 피 한 줄이면 되오. 다만 멀리로 물러서지는 마시오 — 우리는 전열에서 한 발도 안 물러섰소. 붙었다가 한 칸 떨어지는 것까지는 괜찮소."
 opponent = ExtResource("5_opponent")
 stage = ExtResource("6_stage")
 client_portrait = ExtResource("7_portrait")

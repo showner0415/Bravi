@@ -21,7 +21,7 @@ miss_penalty = 50
 script = ExtResource("1_commission")
 client_name = "대금업자 비토리오"
 dialogue = "대금업자 비토리오요. 아고스티노 늙은이가 빚을 갚겠다고 광장에서 공개 시합을 또 연다오. 그 늙은이는 막기만 하면 꾸짖듯 찌르니 막기를 다시 올리시오.
-구경꾼은 종이 울린 뒤에야 판돈을 거오. 종 전에 피를 보면 내기가 무효라 빚도 그대로요. 스치고 무너뜨리는 건 얼마든 좋으니, 피는 종이 울린 뒤에 보여 주시오."
+구경꾼은 종이 울린 뒤에야 판돈을 거오. 종 전에 피를 보면 내기가 무효라 빚도 그대로요. 스치고 무너뜨리는 건 얼마든 좋으니, 피는 종이 울린 뒤에 보여 주시오. 머리는 치지 마시오."
 opponent = ExtResource("5_opponent")
 stage = ExtResource("6_stage")
 client_portrait = ExtResource("7_portrait")
