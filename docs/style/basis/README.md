@@ -93,6 +93,9 @@
 | `ugo-front.png` | 결투 상대 열넷째 우고 전신(F1b 원본 — 길잡이 우고, 망토, 물병). 계획 086b | 1024×1536 | `prompts/086b-F1b-ugo-front.txt` | `in/086b-in-front`(스케치), `basis/bartolo-front.png`(화풍) | `01a25440-36d5-7913-a028-69375368adca` | 2026-12-08 판 S1 받음 — 메인이 대신 판정 — 판 S-S 덧에서 사용자가 본다 |
 | `ugo-parts.png` | 우고 파츠 시트 P1b 원본(머리 셋, 모자와 깃털, 몸통, 팔, 주먹, 다리, 칼). 자른 조각은 `tools/recolor-ugo.ps1`로 몸통 칸의 조끼 V · 망토 C 칠을 명세 hex에 옮긴 사본에서 나왔다(이 파일은 옮기기 전 원본). 계획 086b | 1536×1024 | `prompts/086b-P1b-ugo-parts.txt` | `basis/ugo-front.png`, `in/086b-in-parts` | `01a25459-7077-71d3-aaef-622b7aee34c0` | 2026-12-08 판 S2 받음 — 메인이 대신 판정 — 판 S-S 덧에서 사용자가 본다 |
 | `ugo-arms.png` | 우고의 따로 그린 칼 팔 셋(든 팔, 런지, 겨누기 — 짙은 가죽 장갑 주먹). A1a 둘째 시도 원본(첫 호출은 거름에 막힘). 계획 086b | 1536×1024 | `prompts/086b-A1a-ugo-arms.txt` | `basis/ugo-parts.png`(색 옮긴 사본), `in/086b-in-arms-f85` | `01a25476-5200-7690-aeb2-53a4bdcbff86` | 2026-12-08 판 S3 받음 — 메인이 대신 판정 — 판 S-S 덧에서 사용자가 본다 |
+| `zanobi-front.png` | 결투 상대 열다섯째 자노비 전신(F1b 원본 — 끝 보기, 망토). 계획 100b | 1024×1536 | `prompts/100b-F1b-zanobi-front.txt` | `in/100b-in-front`(스케치), `basis/bartolo-front.png`(화풍) | — | 2026-12-14 판 S1 받음 — 메인이 판정(F1a는 돌려보냄) |
+| `zanobi-parts.png` | 자노비 파츠 시트 P1b 원본(머리 셋, 모자와 깃털, 몸통, 팔, 주먹, 다리, 칼). 자른 조각은 `tools/recolor-zanobi.ps1`로 몸통 · 팔 칸의 소매 D 칠을 명세 hex에 옮긴 사본에서 나왔다(이 파일은 옮기기 전 원본). 계획 100b | 1536×1024 | `prompts/100b-P1b-zanobi-parts.txt` | `basis/zanobi-front.png`, `in/100b-in-parts` | — | 2026-12-14 판 S2 받음 — 메인이 판정(P1a는 돌려보냄) |
+| `zanobi-arms.png` | 자노비의 따로 그린 칼 팔 셋(든 팔, 런지, 겨누기). A1a 원본, 소매 D 칠은 `tools/recolor-zanobi.ps1`로 옮긴 사본에서 잘랐다. 계획 100b | 1536×1024 | `prompts/100b-A1a-zanobi-arms.txt` | `basis/zanobi-parts.png`(P1b), `in/100b-in-arms-f85` | — | 2026-12-14 판 S3 칠 옮김으로 받음 |
 계획 057(결정 970c): 이네스 · 가스파로 · 베아트리체 · 코르넬리아 · 레안드로의 게임 그림(`assets/art/clients/`)은 닫힌 틈의 바탕 회색을 지워 다시 줄였다. 이 폴더의 원본은 그대로다.
 
 ## 손질 값 (견본 `samples/024-widen.html`에서 쓴 것)
