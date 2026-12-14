@@ -457,7 +457,8 @@ func t227_condition_label() -> String:
 				labelled.append(commission.resource_path.get_file())
 	var want_labelled: Array[String] = []
 	want_labelled.append("boar_drive.tres")
-	_expect(errs, labelled == want_labelled, "[④] target_label이 빈 것이 아닌 의뢰가 %s (기대 boar_drive.tres 하나)" % str(labelled))
+	want_labelled.append("boar_ribbon.tres")  # 107(2872) — 같은 리본
+	_expect(errs, labelled == want_labelled, "[④] target_label이 빈 것이 아닌 의뢰가 %s (기대 boar_drive.tres · boar_ribbon.tres)" % str(labelled))
 	var drive_cond := _drive().conditions[0] as TargetPartCondition
 	_expect(errs, drive_cond != null and drive_cond.target_part == DT.Part.HAT and drive_cond.target_label == "리본", "[④] 몰이 조건이 모자 · '리본'이 아니다")
 	return _ok(errs)

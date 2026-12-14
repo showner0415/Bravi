@@ -18,6 +18,7 @@
 #   ... -Mode base -Long -Hands always -WriteGolden                   # plan 092: -Long = --days=500 --long (500-day walk, bandact lines, 30-day ratio windows); golden tests/golden/story_walk_500.txt; -Mode base -Hands always only
 #   ... -Mode act2 -Long                                              # plan 098: real schedule + 6 test act-2 chapters (ch6..ch11), adds walkactslot lines; -Long only
 #   ... -Mode act2leak -Long -Hands always,half                       # plan 098: same, chapters 8..11 also require test knots t2a..t2d (leak check); -Act2Gates 'ch6=20/10/80/18/115' overrides gates
+#   ... -Mode act2 -Long -Shop daily:court_record                     # plan 108: -Shop lasting|daily|daily:<id> (one daily item only); adds walkshopact / walkapp2 lines
 #
 # Walks the real schedule day by day (no duels; the hand decides the result). Record hands and score hands never run in one process:
 # mixing them (or -WriteGolden with a score hand) ends with "RESULT: FAIL (record and score hands in one run)".
@@ -36,7 +37,7 @@ param(
 	[switch]$NoStory,
 	[switch]$CheckGolden,
 	[switch]$SkipImport,
-	[ValidateSet('', 'lasting', 'daily')]
+	[ValidatePattern('^(|lasting|daily|daily:[a-z0-9_]+)$')]
 	[string]$Shop = '',
 	[string]$Godot
 )
@@ -80,7 +81,7 @@ if ($NoStory) { $userArgs += " --no-story" }
 if ($CheckGolden) { $userArgs += " --check-golden" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkactslot|walkshort|walkratio|walkratio2|walkgap|walkgap2|walkgapwin|walknews|walkcameo|walkinterlude|walkqueue|walkchain|walkmoney|walkbuy|walkshop|walkshopend|walkapp|walkappend|walkfoe|walkfoeweek|walkfoeweek2|walkfoesum|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkactslot|walkshort|walkratio|walkratio2|walkgap|walkgap2|walkgapwin|walknews|walkcameo|walkinterlude|walkqueue|walkchain|walkmoney|walkbuy|walkshop|walkshopend|walkshopact|walkapp|walkapp2|walkappend|walkfoe|walkfoeweek|walkfoeweek2|walkfoesum|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })

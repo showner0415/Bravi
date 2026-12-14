@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ottavia.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "야경대장 오타비아"
+dialogue = "오타비아예요. 칙령 초안이 붙은 뒤로 야경대는 광장의 결투를 말리라는 명을 받았어요. 저는 대리인 판을 시민의 일로 장부에 적어 두었어요. 오늘 판의 한쪽은 사범 아고스티노를 샀어요. 그 사범은 막기만 하면 꾸짖듯 찔러 와요.
+판 둘레엔 브루노가 선 줄을 둘러요. 판을 막는 줄이 아니라 지키는 줄이에요. 첫 피에서 끝내 주시고, 줄 쪽으로는 물러서지 마세요. 물러서면 우리가 판을 막은 걸로 적혀요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피, 줄 안에서 끝났어요. 장부엔 시민의 일로, 브루노의 줄은 판을 지킨 줄로 적었어요."
+decline_line = "알겠어요. 오늘 판은 규정대로 말릴게요."
+fail_line = "줄이 판을 막은 걸로 적혔어요. 값은 못 드려요."
+partial_line = "첫 피는 났는데 줄 쪽으로 물러선 걸음이 있었어요. 덜게요."
+haggle_agree_line = "규정에 맞게 적어 둘게요."
+haggle_refuse_line = "야경대 살림에 그 값은 못 대요."
+requires_flags = PackedStringArray("knot.veteran")

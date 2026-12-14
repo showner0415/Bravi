@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"court_record"
+display_name = "판 기록지"
+description = "판을 적어 남기니 손님이 더 낸다 — 내일 하루 기본 보수가 20% 늘어난다"
+branch = 0
+price = 15
+target = 0
+property = &"base_bonus_percent"
+amount = 20.0
+daily = true
+lock_note = "판을 적어 두는 일이 흔해지면 들어온다"
+unlock_any = PackedStringArray("story.act.2")

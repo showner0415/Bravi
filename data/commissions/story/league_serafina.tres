@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/serafina.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "건너편 의뢰소 세라피나"
+dialogue = "건너편 의뢰소의 세라피나입니다. 의뢰소들이 처음 한편이 되어 판관 앞에 끝을 보지 않는 판의 본보기 날을 열어요. 자노비가 그날에 끝을 보자는 도전장을 냈고요. 걸 것은 우리 장부의 끝을 보지 않은 판들이에요. 크게 흔들린 뒤 칼 든 팔에 깔끔한 한 줄이면 돼요. 다른 데를 깊이 베면 그것도 적혀요. 어깨를 다 열면 막기를 뗐다 다시 올리세요. 두 번 헛치게 하면 곧장 다시 든대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "칼 든 팔에 한 줄, 거기서 멈추셨군요. 자노비가 칼을 내렸어요. 이 판은 두 가게 이름으로 적겠어요."
+decline_line = "알겠어요. 본보기 날에는 제 칼로 서지요."
+fail_line = "한 줄은 끝내 나지 않았어요. 자노비의 도전장이 그날의 마지막 줄이 됐어요. 값은 없습니다."
+partial_line = "팔에 한 줄은 났는데 다른 데도 깊이 베셨어요. 판관이 그 자리도 적었어요. 덜 드려요."

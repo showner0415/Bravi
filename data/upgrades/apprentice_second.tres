@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/upgrade_data.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = &"apprentice_second"
+display_name = "둘째 견습"
+description = "한 사람을 더 들인다 — 돌아간 손님 하나의 판을 더 맡는다"
+branch = 3
+price = 2000
+target = 0
+property = &"apprentice_jobs"
+amount = 1.0
+lock_note = "견습이 자리를 잡고 일이 늘면 한 사람을 더 들인다"
+requires_owned = &"apprentice_drill"
+unlock_any = PackedStringArray("story.act.2")

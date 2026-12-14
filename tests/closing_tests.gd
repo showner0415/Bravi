@@ -726,33 +726,42 @@ func t319_real() -> String:
 	_expect(errs, _button_texts(screen) == next_texts, "④ 되돌린 가게(표시 있음)의 글이 ③과 다름")
 	screen.free()
 
-	# ⑤ 다 가진 날: 하루치(꽃)는 폐점에 들어설 때 빠져 다시 살 수 있다(2667). 장부 쪽 앞 버튼은 하루치를 세지 않아(2669) Proceed와 "가게를 둘러본다"
-	var daily_item: UpgradeData = null
+	# ⑤ 다 가진 날: 하루치(꽃 · 판 기록지)는 폐점에 들어설 때 빠져 다시 살 수 있다(2667). 장부 쪽 앞 버튼은 하루치를 세지 않아(2669) Proceed와 "가게를 둘러본다"
+	var daily_items: Array[UpgradeData] = []
 	for item in catalog.upgrades:
 		if item.daily:
-			daily_item = item
-			break
-	if daily_item == null:
+			daily_items.append(item)
+	if daily_items.is_empty():
 		return "하루치 물건이 목록에 없음"
 	var ids: Array = []
 	for item in catalog.upgrades:
 		ids.append(String(item.id))
 	var full_day := _real_day()
-	_expect(errs, full_day.restore({"version": DayState.SAVE_VERSION, "day": 3, "money": 999, "owned": ids, "reputation": 20, "dice_seed": 7, "flags": [EVENT_FLAG]}), "⑤ 준비: 저장을 되돌리지 못함")
+	# 108 2881 — 2막 하루치(판 기록지)도 열린 가게에서 본다
+	_expect(errs, full_day.restore({"version": DayState.SAVE_VERSION, "day": 3, "money": 999, "owned": ids, "reputation": 20, "dice_seed": 7, "flags": [EVENT_FLAG, StoryLine.act_flag(2)]}), "⑤ 준비: 저장을 되돌리지 못함")
 	_inj.call("_to_closing", full_day, _inj.call("_calm"))
 	screen = _spawn(full_day)
 	_expect(errs, _shown(screen, "Proceed") and _text(screen, "ToShop") == Closing.TO_SHOP_LOOK_TEXT and _shown(screen, "ToShop"), "⑤ 다 가진 날의 장부 쪽이 Proceed + '가게를 둘러본다'가 아님")
 	_press(screen, "ToShop")
-	var daily_name := "Buy_%s" % daily_item.id
+	var daily_names: Array[String] = []
+	for daily_item in daily_items:
+		daily_names.append("Buy_%s" % daily_item.id)
 	for button in _buy_buttons(screen):
-		if button.name == daily_name:
+		if daily_names.has(String(button.name)):
 			continue
 		_expect(errs, button.text.ends_with("샀다") and button.disabled, "⑤ [%s] 다 가진 날의 버튼 글 '%s'" % [button.name, button.text])
-	var daily_button := _node(screen, daily_name) as Button
-	_expect(errs, daily_button != null and not daily_button.disabled and daily_button.text == "%s — 값 %d" % [daily_item.display_name, daily_item.price],
-		"⑤ 하루치의 버튼 '%s' (기대 값을 단 눌리는 줄)" % (daily_button.text if daily_button != null else "없음"))
-	_expect(errs, _text(screen, "ShopHint") == Closing.SHOP_HINT, "⑤ 하루치만 남은 날의 안내 '%s'" % _text(screen, "ShopHint"))
-	_expect(errs, _press(screen, daily_name) and _text(screen, daily_name).ends_with("샀다"), "⑤ 하루치를 사지 못함 '%s'" % _text(screen, daily_name))
+	for daily_item in daily_items:
+		var daily_button := _node(screen, "Buy_%s" % daily_item.id) as Button
+		_expect(errs, daily_button != null and not daily_button.disabled and daily_button.text == "%s — 값 %d" % [daily_item.display_name, daily_item.price],
+			"⑤ 하루치의 버튼 '%s' (기대 값을 단 눌리는 줄)" % (daily_button.text if daily_button != null else "없음"))
+	for i in daily_names.size():
+		_expect(errs, _text(screen, "ShopHint") == Closing.SHOP_HINT, "⑤ 하루치가 남은 날의 안내 '%s'" % _text(screen, "ShopHint"))
+		# 하루치 둘은 탭이 다르다(장비 · 가게) — 그 줄이 보이는 탭으로 넘긴다
+		for tab_node in screen.find_children("ShopTab_*", "Button", true, false):
+			if (_node(screen, daily_names[i]) as Button).is_visible_in_tree():
+				break
+			(tab_node as Button).pressed.emit()
+		_expect(errs, _press(screen, daily_names[i]) and _text(screen, daily_names[i]).ends_with("샀다"), "⑤ 하루치를 사지 못함 '%s'" % _text(screen, daily_names[i]))
 	_expect(errs, _text(screen, "ShopHint") == Closing.SHOP_HINT_DONE, "⑤ 하루치까지 산 날의 안내 '%s'" % _text(screen, "ShopHint"))
 	screen.free()
 	return _ok(errs)

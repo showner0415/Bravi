@@ -403,7 +403,10 @@ func t491_shove_help() -> String:
 				# 긴 빠지기 줄이 짧은 꼴의 머리를 품으니 줄 전체가 같은 것만 센다.
 				for row in rows:
 					if row == withdraw_short:
-						_add(errs, "[③ %s] 우고가 아닌데 빠지기 줄이 짧은 꼴이다" % label)
+						# 긴 꼴로는 한도를 넘는 상대만 짧은 꼴을 쓴다(결정 2903 — 람베르토).
+						var long_row: String = DuelHud.HELP_WITHDRAW.trim_prefix(" · ") % fwd_key
+						if SelectScript.help_lines(practice.replace(withdraw_short, long_row)) <= SelectScript.HELP_LINES:
+							_add(errs, "[③ %s] 우고가 아닌데 빠지기 줄이 짧은 꼴이다" % label)
 			# ④ 결투 도움말
 			var duel_text := DuelHud.help_text(at, false, false, weapon)
 			if duel_text.contains(shove_long) != is_ugo:

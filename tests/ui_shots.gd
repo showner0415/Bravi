@@ -126,6 +126,8 @@ func _ready() -> void:
 		["closing-shop-tab-interior", _closing_shop_tab_interior], ["closing-result-daily-only", _closing_result_daily_only],
 		["closing-shop-tab-apprentice", _closing_shop_tab_apprentice], ["closing-result-apprentice", _closing_result_apprentice],
 		["closing-result-apprentice-full", _closing_result_apprentice_full],
+		["closing-shop-act2-gear", _closing_shop_act2_gear], ["closing-shop-act2-apprentice", _closing_shop_act2_apprentice],
+		["closing-result-apprentice-pair", _closing_result_apprentice_pair],
 		["counter-tale-first", _counter_tale_first], ["closing-tale-waiting", _closing_tale_waiting], ["counter-tale-return", _counter_tale_return],
 		["counter-tale-putoff", _counter_tale_putoff], ["counter-tale-lastday", _counter_tale_lastday], ["closing-tale-full", _closing_tale_full],
 		["counter-tale-once", _counter_tale_once],
@@ -179,6 +181,7 @@ func _ready() -> void:
 		# 계획 100 C4: 열다섯째 상대 자노비의 연습 화면.
 		["select-zanobi", _select_zanobi],
 		["select-diamante", _select_diamante],
+		["select-lamberto", _select_lamberto],
 		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
@@ -192,6 +195,8 @@ func _ready() -> void:
 			["counter-ch6-key", _counter_ch6_key], ["closing-ch6-open", _closing_ch6_open], ["closing-ch6-kept", _closing_ch6_kept],
 			# 계획 105 C4: 실제 7장(purse) — 2막 둘째 장의 열쇠 카운터 · 폐점 둘(결정 2853). 목록 끝.
 			["counter-ch7-key", _counter_ch7_key], ["closing-ch7-open", _closing_ch7_open], ["closing-ch7-kept", _closing_ch7_kept],
+			# 계획 110 C4: 실제 8장(league) — 2막 셋째 장(결정 2910).
+			["counter-ch8-key", _counter_ch8_key], ["closing-ch8-open", _closing_ch8_open], ["closing-ch8-kept", _closing_ch8_kept],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -731,6 +736,41 @@ func _select_diamante() -> String:
 		if not has_habit:
 			push_error("ui_shots: select-diamante 막는 법에 버릇 줄이 없다")
 	return "연습 선택: 디아만테 1단, 상대 넷째 쪽 첫째 줄(막는 법 5줄 이하 · 버릇 줄)"
+
+
+## 계획 109 C4: 람베르토(열일곱째)를 1단으로 고른 화면. 막는 법이 5줄 이하이고 가림 줄 · 빠지기 짧은 줄이 서야 한다(버릇 줄은 서지 않는다 — 바탕 6줄, 갈 길 ③).
+func _select_lamberto() -> String:
+	var trials := Select.load_trials()
+	var index := -1
+	for i in trials.size():
+		if trials[i].resource_path == "res://data/opponents/opponent_17.tres":
+			index = i
+	if index < 0:
+		push_error("ui_shots: select-lamberto 상대 목록에 opponent_17이 없다")
+		index = 0
+	_practice_screen(trials, Select.load_spare_attacks(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
+	_node.call("pick_opponent", index)
+	var help := _node.find_child("PatternHelp", true, false) as Label
+	if help == null:
+		push_error("ui_shots: select-lamberto 막는 법 칸(PatternHelp)이 없다")
+	else:
+		var rows := help.text.split("\n")
+		var cover_text: String = DuelHud.HELP_COVER.trim_prefix(" · ")
+		var withdraw_head: String = DuelHud.HELP_WITHDRAW_SHORT.split("%s")[0]
+		var has_cover := false
+		var has_withdraw := false
+		for row in rows:
+			if row.contains(cover_text):
+				has_cover = true
+			if row.contains(withdraw_head):
+				has_withdraw = true
+		if rows.size() > 5:
+			push_error("ui_shots: select-lamberto 막는 법이 %d줄이다 (5줄 이하여야 한다)" % rows.size())
+		if not has_cover:
+			push_error("ui_shots: select-lamberto 막는 법에 가림 줄이 없다")
+		if not has_withdraw:
+			push_error("ui_shots: select-lamberto 막는 법에 빠지기 짧은 줄이 없다")
+	return "연습 선택: 람베르토 1단(막는 법 5줄 이하 · 가림 줄 · 빠지기 줄)"
 
 
 func _select_many() -> String:
@@ -1471,6 +1511,21 @@ func _closing_shop_tab(key: String, open_flag := "") -> String:
 	return "폐점 가게 쪽: 실제 목록 · 소지금 2000의 3일차 — 탭 '%s'" % key
 
 
+## 계획 108 2h: 2막 표시가 선 가게 쪽. 가진 것 0(gear) / 들이기 · 수련을 가진 3일차(apprentice) — 둘째 열림 · 숙소 잠김.
+func _closing_shop_act2_gear() -> String:
+	return _closing_shop_tab("gear", "story.act.2")
+
+
+func _closing_shop_act2_apprentice() -> String:
+	var day := _real_closing(false, ["apprentice_hire", "apprentice_drill"], 3)
+	day.money = 2500
+	day.flags.append("story.act.2")
+	_screen(Session.CLOSING_PATH, day)
+	_node.call("show_page", Closing.Page.SHOP)
+	(_node.find_child("ShopTab_apprentice", true, false) as Button).pressed.emit()
+	return "폐점 가게 쪽: 들이기 · 수련을 가진 3일차 + 2막 표시 — 견습 탭(둘째 열림 · 숙소 잠김)"
+
+
 func _closing_shop_tab_gear() -> String:
 	return _closing_shop_tab("gear")
 
@@ -1664,6 +1719,30 @@ func _closing_result_apprentice_full() -> String:
 	_screen(Session.CLOSING_PATH, day)
 	var summary := day.closing_summary()
 	return "폐점 장부 쪽: 가장 줄이 많은 폐점 + 견습이 맡은 손님 %s" % str((summary.get("apprentice", {}) as Dictionary).get("jobs", []))
+
+
+## 계획 108 2h: apprentice-full의 하루에 붙인 칸 하나(pool[2])를 더하고 들이기 · 둘째를 가져 셋을 맡는 장부(손님 수 여덟 → 자리 4~7 가운데 SPAR 빼고 셋).
+func _closing_result_apprentice_pair() -> String:
+	var throw_path := "res://data/commissions/throw_match.tres"
+	var base_paths := [POOR_PATH, "res://data/commissions/first_blood.tres", FEATHER_PATH, USURER_PATH, SPAR_PATH, throw_path]
+	var pool: Array[Commission] = []
+	for commission in CommissionLibrary.load_tree("res://data/commissions"):
+		if DayState.apprentice_takes(commission, []) and not base_paths.has(commission.resource_path):
+			pool.append(commission)
+	pool.sort_custom(_longer_client_first)
+	var paths := base_paths.duplicate()
+	paths.append(pool[0].resource_path)
+	paths.append(pool[1].resource_path)
+	paths.append(pool[2].resource_path)
+	var day := _tale_hand_day(paths, [["full_poor", POOR_PATH, 1, 0], ["full_spar", SPAR_PATH, 1, 0]], 1)
+	day.owned.append(&"apprentice_hire")
+	day.owned.append(&"apprentice_second")
+	day.dice_seed = 7
+	day.decline()
+	_tale_to_closing(day, false)
+	_screen(Session.CLOSING_PATH, day)
+	var summary := day.closing_summary()
+	return "폐점 장부 쪽: 가장 줄이 많은 폐점 + 견습 둘이 맡은 손님 %s" % str((summary.get("apprentice", {}) as Dictionary).get("jobs", []))
 
 
 func _longer_client_first(a: Commission, b: Commission) -> bool:
@@ -2356,6 +2435,7 @@ const CH5_OPEN_DONE := CH4_DONE_AT + 24
 var _ch5_scheds: Dictionary = {}
 var _ch6_scheds: Dictionary = {}
 var _ch7_scheds: Dictionary = {}
+var _ch8_scheds: Dictionary = {}
 
 
 ## 열쇠 의뢰의 점수를 고정해 돌려주는 조건 — R04의 값(U1 · U2)이 바뀌어도 진 판 · 해낸 판이 그대로이게 한다.
@@ -2737,6 +2817,67 @@ func _closing_ch7_kept() -> String:
 	return "폐점: 7장이 해냄으로 끝난 날 — 끝 글 + 증인 줄 둘 (끝 %s)" % str(ended)
 
 
+# ---------------------------------------------------------------- 실제 8장(league)의 열(계획 110 결정 2910)
+
+const CH8_ID := "league"
+const CH8_KEY_ID := &"league_serafina"
+const CH8_FIRST_DAY := 136
+## 7장이 끝났을 때 해낸 수에 8장 문 해낸 수 12를 더한 값.
+const CH8_OPEN_DONE := CH7_OPEN_DONE + 1 + 12
+
+
+## 7장이 해냄으로 끝난 앞 장 표시 — 8장 증인 줄 둘(story.end.purse.kept · letter_kept)과 갈래 bent의 서약 표시.
+func _ch8_prior_flags() -> Array:
+	var flags_list: Array = _ch7_prior_flags()
+	flags_list.append(StoryLine.open_flag(CH7_ID, CH7_FIRST_DAY, "watched"))
+	flags_list.append(StoryLine.done_flag(CH7_ID, CH7_FIRST_DAY, "kept", CH7_OPEN_DONE + 1))
+	flags_list.append("story.end.purse.kept")
+	flags_list.append("knot.letter")
+	flags_list.append("letter_kept")
+	flags_list.append("story.oath_bent")
+	return flags_list
+
+
+## 8장의 하루. 갈래 bent는 서약이 bent인 저장에서 선다. score를 주면 열쇠 의뢰를 그 점수의 고정 조건으로 바꾼 일정이다.
+func _ch8_day(day_number: int, opened: bool, score := -1) -> DayState:
+	var flags_list: Array = _ch8_prior_flags()
+	if opened:
+		flags_list.append(StoryLine.open_flag(CH8_ID, CH8_FIRST_DAY, "bent"))
+	var marked := StoryLine.with_marks(PackedStringArray(flags_list), _ch1_schedule().chapters)
+	var sched: DaySchedule = _ch1_schedule() if score < 0 else _scored_schedule(score, CH8_KEY_ID, _ch8_scheds)
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), sched, load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 100, "owned": [],
+		"reputation": 40, "dice_seed": 7, "flags": _story_flags(Array(marked), CH8_OPEN_DONE)})
+	return day
+
+
+func _counter_ch8_key() -> String:
+	var day := _ch8_day(CH8_FIRST_DAY, true)
+	_story_go(day, _ch3_tale(CH8_KEY_ID).commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 8장 첫날(136일차) 열쇠 손님 세라피나(bent 문단) — 꼬리표 이야기 2막 3장, 사연 %d자" % day.current_dialogue().length()
+
+
+func _closing_ch8_open() -> String:
+	var day := _ch8_day(CH8_FIRST_DAY - 1, false)
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened != CH8_ID:
+		push_error("ui_shots: closing-ch8-open이 8장이 열린 폐점이 아니다 (열림 '%s')" % opened)
+	return "폐점: 135일차 — 8장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch8_kept() -> String:
+	var day := _ch8_day(CH8_FIRST_DAY, true, 100)
+	_story_to_closing(day, 3, _ch4_hand_record(false), false)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 8장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return "폐점: 8장이 해냄으로 끝난 날 — 끝 글 + 증인 줄 둘 (끝 %s)" % str(ended)
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -2793,7 +2934,7 @@ func _story_lines(shot: String) -> void:
 		var box := panel.get_global_rect()
 		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
 				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right, sign_top])
-	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-") or shot.begins_with("closing-ch6-") or shot.begins_with("closing-ch7-"):
+	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-") or shot.begins_with("closing-ch6-") or shot.begins_with("closing-ch7-") or shot.begins_with("closing-ch8-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
 		if story == null or book == null:
@@ -2814,7 +2955,7 @@ func _story_lines(shot: String) -> void:
 
 ## book,<장>,<장부 글의 바닥 y>,<장부 판의 바닥 y> (계획 R03b 작업 5. 판은 글이 넘치면 자라므로 실제 프레임에서 잰다).
 func _book_lines(shot: String) -> void:
-	if shot != "closing-tale-full" and shot != "closing-result-apprentice-full":
+	if shot != "closing-tale-full" and shot != "closing-result-apprentice-full" and shot != "closing-result-apprentice-pair":
 		return
 	var panel := _node.find_child("BookPanel", true, false) as Control
 	var text_bottom := 0

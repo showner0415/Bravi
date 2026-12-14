@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/pippo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_head"]
+script = ExtResource("3_target_part")
+target_part = 0
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "가면 공방 주인 피포"
+dialogue = "피포일세. 칙령 초안이 가면 결투를 놀이냐 결투냐 묻는다네. 법학부 학생들이 가면 쓴 판도 결투라는 본보기를 만들겠다며, 페루초에게 가면을 씌워 공방 앞에 판을 세웠네. 가면 속에서도 교본을 외는 학생이라, 칼 든 손을 두 번 스치면 첫 장으로 돌아간다네.
+사육제 판의 법대로 해 주게. 가면이 떨어지면 놀이는 끝나는 걸세. 머리에 한 줄로 가면 끈만 끊고, 다른 데는 베지 말게. 그 법을 이번엔 내 의뢰서에 내 손으로 적었네."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_head")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "가면이 떨어졌네. 앳된 얼굴이더군. 이번엔 얼굴부터 봤네."
+decline_line = "그런가. 그 법은 공방 벽에 걸어 두기만 하겠네."
+fail_line = "가면이 그대로일세. 학생들은 그게 결투의 본보기라 하겠지. 값은 없네."
+partial_line = "가면은 떨어졌는데 다른 데도 베였다네. 셈대로 덜지."
+haggle_agree_line = "가면 하나 값을 더 얹지."
+haggle_refuse_line = "그 값이면 가면을 열 개는 칠하네."

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"yard_gate"
+text = "옛 결투장 터를 지키던 람베르토 노인이 문을 다시 열었다고 한다. 젊은 귀족 하나가 드나든다나."
+after_chapter = &"purse"
+wait_days = 18
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

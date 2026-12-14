@@ -39,7 +39,7 @@ const ASSIGNED := {
 	"raffaele_pond.tres": "alley.tres", "silvio_scale.tres": "piazza.tres", "hive_hireling.tres": "court.tres",
 	"appeal_1.tres": "court.tres", "appeal_2.tres": "court.tres", "appeal_3.tres": "alley.tres",
 	"town_gown_1.tres": "alley.tres", "town_gown_2.tres": "court.tres", "town_gown_3.tres": "piazza.tres", "town_gown_4.tres": "court.tres",
-	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres", "dance_dawn.tres": "court.tres", "draper_proxy.tres": "piazza.tres",
+	"clara_mask.tres": "piazza.tres", "draper_gown.tres": "court.tres", "usurer_exam.tres": "piazza.tres", "bet_hand.tres": "alley.tres", "dance_dawn.tres": "court.tres", "draper_proxy.tres": "piazza.tres", "bet_witness.tres": "alley.tres",
 	"first_blood_pre_gown.tres": "piazza.tres", "first_blood_usurer_pre_exam.tres": "piazza.tres", "bet_head_pre_hand.tres": "piazza.tres", "throw_match_s1_late.tres": "court.tres",
 	"throw_match_s1_kept.tres": "court.tres", "throw_match_s1_failed.tres": "court.tres", "sister_hat_s1_kept.tres": "alley.tres", "sister_hat_s1_failed.tres": "alley.tres",
 	"clara_mask_s1_kept.tres": "piazza.tres", "clara_mask_s1_failed.tres": "piazza.tres",
@@ -54,10 +54,12 @@ const ASSIGNED := {
 	"matteo_signature_kept.tres": "piazza.tres", "matteo_signature_failed.tres": "piazza.tres", "matteo_signature_declined.tres": "piazza.tres",
 	"anselmo_bastiano_kept.tres": "piazza.tres", "anselmo_bastiano_failed.tres": "piazza.tres", "anselmo_bastiano_declined.tres": "piazza.tres",
 	"circuit_adele.tres": "piazza.tres", "circuit_prudenza.tres": "alley.tres",
-	"purse_nella.tres": "court.tres", "purse_tomaso.tres": "alley.tres",
+	"purse_nella.tres": "court.tres", "purse_tomaso.tres": "alley.tres", "league_serafina.tres": "piazza.tres", "league_leandro.tres": "court.tres",
 	"inn_1.tres": "court.tres", "inn_2.tres": "alley.tres", "inn_3.tres": "court.tres",
 	"letter_1.tres": "alley.tres", "letter_2.tres": "piazza.tres", "letter_3.tres": "court.tres", "letter_4.tres": "alley.tres",
 	"dandy_refusal.tres": "piazza.tres", "porter_stage.tres": "court.tres", "draper_customs.tres": "piazza.tres",
+	"hatter_stairs.tres": "alley.tres", "usurer_brow.tres": "court.tres", "gambler_hand.tres": "alley.tres", "pippo_law.tres": "piazza.tres",
+	"hive_verdict.tres": "court.tres", "boar_ribbon.tres": "piazza.tres", "watch_ring.tres": "piazza.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

@@ -11,10 +11,10 @@ const MONEY := 100
 const DICE_SEED := 7
 const PROLOGUE_FLAG := "story.prologue"
 ## 장의 id와 첫날(min_day) — 아침은 첫날 − 1. 데이터(data/story/chapter_0*.tres)의 문 칸과 같아야 한다(T407이 지킨다).
-const CHAPTER_IDS: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict", "circuit", "purse"]
-const MIN_DAYS: Array[int] = [5, 20, 33, 46, 60, 80, 108]
+const CHAPTER_IDS: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict", "circuit", "purse", "league"]
+const MIN_DAYS: Array[int] = [5, 20, 33, 46, 60, 80, 108, 136]
 ## 장마다 문의 해낸 수(min_done) — 데이터의 문 칸과 같아야 한다(T407). 076c 2107: 2장이 28이 되어 장마다 다르다.
-const MIN_DONES: Array[int] = [9, 28, 24, 24, 24, 12, 12]
+const MIN_DONES: Array[int] = [9, 28, 24, 24, 24, 12, 12, 12]
 ## 그 장을 해낸 날에 더해지는 해낸 수.
 const KEPT_EXTRA := 3
 const CHAPTER_TWO_PATH := "user://bravi_story_ch2_save.json"
@@ -158,11 +158,13 @@ static func day_path(day: int) -> String:
 
 
 ## 저장 도구가 받는 날(076c의 20 · 25 · 30, 094 2251의 37 · 40 · 55, 073 2706 · 073b 2749의 61 · 78 · 87).
-const SAVE_DAYS: Array[int] = [20, 25, 30, 37, 40, 55, 61, 78, 87, 79, 114]
+const SAVE_DAYS: Array[int] = [20, 25, 30, 37, 40, 55, 61, 78, 87, 79, 114, 98, 108, 117]
 ## 073 2706: 1막이 닫힌 날 + 1의 아침 — 그 날의 손(날이 손을 정한다).
 const ACT_END_HANDS := {61: "always", 78: "half", 87: "fail"}
 ## 101 2812: 6장이 열리는 폐점의 날(첫날 − 1) 아침 — 그 날의 손. 기대 값이며 C4 걷기의 실제 첫날 − 1로 굳힌다.
 const ACT_TWO_HANDS := {79: "always", 114: "fail"}
+## 108 2888 — 사는 손으로 걷고, 장 id(둘째 칸)가 있으면 그 장의 첫날 = 저장 날.
+const SHOP_SAVE_HANDS := {98: ["always", ""], 108: ["always", "purse"], 117: ["half", "purse"]}
 
 
 ## 매듭을 못 해낸 손(-KnotFail)의 날 저장 파일(094 2251). 해낸 손의 파일과 따로다.

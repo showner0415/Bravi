@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="7_timed"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_timed")
+kind = 1
+bell_sec = 60
+miss_penalty = 50
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "양봉가 체칠리아"
+dialogue = "양봉가 체칠리아입니다. 칙령 초안이 붙은 뒤로 판관 나리가 항소까지 갔던 언덕 일을 들으러 저를 부르셨습니다. 그 판의 값을 말씀드렸습니다. 피 냄새가 벌을 사납게 하고, 사나운 벌은 이웃을 쏜다고요. 이번엔 과수원 집이 꽃 일로 로렌초를 빌렸습니다. 그 사람은 세 번 스치면 성나서 뛰어든답니다.
+몸통에 한 줄, 다른 데는 베지 마세요. 제 말이 끝나는 저녁 종이 울린 뒤에 무너뜨려 끝내 주세요. 이번엔 제가 먼저 물러서지 않겠습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "종 뒤에 한 줄, 거기서 끝났습니다. 과수원 집과는 꽃 필 때 벌통 자리를 같이 정하기로 했습니다."
+decline_line = "알겠습니다. 이번에도 덮개를 하나 더 치지요."
+fail_line = "부탁대로 되지 않았답니다. 판관 나리 장부에 또 벌 이야기가 오르겠지요. 드릴 게 없습니다."
+partial_line = "한 줄은 났는데 셈이 덜 맞았답니다. 셈대로 덜겠습니다."
+haggle_agree_line = "꿀 한 단지 값을 더 얹지요."
+haggle_refuse_line = "벌통 살림에 그 값은 못 댑니다."
+requires_flags = PackedStringArray("knot.appeal")

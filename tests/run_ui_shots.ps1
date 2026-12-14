@@ -23,6 +23,8 @@
 # Plan 101 C4 added three real chapter-6 shots: counter-ch6-key, closing-ch6-open, closing-ch6-kept (167 shots in all).
 # Plan 104 C4 added one practice-screen shot: select-diamante (168 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 105 C4 added three real chapter-7 shots: counter-ch7-key, closing-ch7-open, closing-ch7-kept (171 shots in all).
+# Plan 109 C4 added one practice-screen shot: select-lamberto (172 shots in all; not a story shot, so no storyfit/wearhit line).
+# Plan 110 C4 added three real chapter-8 shots: counter-ch8-key, closing-ch8-open, closing-ch8-kept (175 shots in all).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -94,7 +96,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 171
+$count = 175
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -216,16 +218,19 @@ foreach ($s02 in $s02Shots) {
 }
 
 # Plan R03c task 5 / R03d task 4: "shop,<shot>,<bottom y>,<buy buttons>,<disabled buy buttons>" for each shop-page shot (exactly one line per shot). Not judged with -Resolution.
-# ward: bottom <= 584, 13 buttons. locked: bottom <= 584, 13 buttons, at least 1 disabled. six: bottom <= 584, 14 buttons. done: bottom <= 584, 13 buttons, 12+ disabled. tab-apprentice: the drill stays locked.
+# ward: bottom <= 584, 17 buttons. locked: bottom <= 584, 17 buttons, at least 5 disabled. six: bottom <= 584, 18 buttons. done: bottom <= 584, 17 buttons, 16+ disabled. tab-apprentice: the drill stays locked.
+# Plan 108 (4 act-2 items, locked without the act-2 flag): +4 buttons and +4 disabled over the old values. act2-gear / act2-apprentice: 17 buttons, 3+ disabled.
 $shopRules = @(
-	@{ name = 'closing-shop-ward'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-locked'; buttons = 13; minOff = 1 },
-	@{ name = 'closing-shop-six'; buttons = 14; minOff = 0 },
-	@{ name = 'closing-shop-done'; buttons = 13; minOff = 12 },  # 하루치 꽃은 폐점에 들어설 때 빠져 다시 살 수 있다(결정 2667)
-	@{ name = 'closing-shop-tab-gear'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-tab-training'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-tab-interior'; buttons = 13; minOff = 0 },
-	@{ name = 'closing-shop-tab-apprentice'; buttons = 13; minOff = 1 }
+	@{ name = 'closing-shop-ward'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-locked'; buttons = 17; minOff = 5 },
+	@{ name = 'closing-shop-six'; buttons = 18; minOff = 4 },
+	@{ name = 'closing-shop-done'; buttons = 17; minOff = 16 },  # 하루치 꽃은 폐점에 들어설 때 빠져 다시 살 수 있다(결정 2667)
+	@{ name = 'closing-shop-tab-gear'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-tab-training'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-tab-interior'; buttons = 17; minOff = 4 },
+	@{ name = 'closing-shop-tab-apprentice'; buttons = 17; minOff = 5 },
+	@{ name = 'closing-shop-act2-gear'; buttons = 17; minOff = 3 },
+	@{ name = 'closing-shop-act2-apprentice'; buttons = 17; minOff = 3 }
 )
 $shopRules = @($shopRules | Where-Object { Want $_.name })
 if (-not $Resolution) {
@@ -241,7 +246,7 @@ if (-not $Resolution) {
 
 # Plan R03b task 5: "book,<shot>,<text bottom y>,<book panel bottom y>" for closing-tale-full (exactly one line). In the longest closing (three results, a declined guest,
 # missed guests, returning guests) every label of the book panel stays above the panel bottom, and the panel has not grown past its set place (BOOK_RECT bottom 584). Not judged with -Resolution.
-foreach ($bookShot in @('closing-tale-full', 'closing-result-apprentice-full')) {
+foreach ($bookShot in @('closing-tale-full', 'closing-result-apprentice-full', 'closing-result-apprentice-pair')) {
 	if (-not $Resolution -and (Want $bookShot)) {
 		$bookLine = @($out | Where-Object { $_ -match "^book,$bookShot," })
 		if ($bookLine.Count -ne 1) { $reasons += "book,$bookShot lines $($bookLine.Count), not 1" }
@@ -271,6 +276,7 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch5-letgo', 'counter-ch5-base', 'counter-ch5-retry1', 'counter-ch5-retry2', 'closing-ch5-progress', 'closing-ch5-open', 'closing-ch5-retry', 'closing-ch5-kept', 'closing-ch5-failed', 'closing-ch5-declined', 'title-ch5', 'closing-ch5-cameo',
 	'counter-ch6-key', 'closing-ch6-open', 'closing-ch6-kept',
 	'counter-ch7-key', 'closing-ch7-open', 'closing-ch7-kept',
+	'counter-ch8-key', 'closing-ch8-open', 'closing-ch8-kept',
 	'closing-story-knots', 'closing-story-news')
 $storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
@@ -355,6 +361,7 @@ if (-not $Resolution) {
 		'title-ch5' = 'title'
 		'closing-ch6-open' = 'closing'; 'closing-ch6-kept' = 'closing'
 		'closing-ch7-open' = 'closing'; 'closing-ch7-kept' = 'closing'
+		'closing-ch8-open' = 'closing'; 'closing-ch8-kept' = 'closing'
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'; 'counter-interlude-kept' = 'prologue'; 'counter-interlude-failed' = 'prologue'
 	}

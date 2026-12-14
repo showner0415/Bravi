@@ -15,11 +15,12 @@
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 40|55 -KnotFail                    # plan 094 decision 2251: same morning without sister_sword_kept (the knot failed; user://bravi_story_d<N>_fail_save.json); not with -Day 37 or without -Day
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 61|78|87                          # plan 073 2706: the morning after act 1 closed for that day's hand (61 always, 78 half, 87 fail; 073b 2749), walked with -Shop lasting
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 79|114                            # plan 101 2812: the morning of the day chapter 6 opens at closing (79 always, 114 fail; walked one day further to check chapter 6 starts the next day), walked with -Shop lasting
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 98|108|117                         # plan 108 2888: shop saves (98 always, 108 always, 117 half; 108 and 117 check chapter 7 purse opens that day), walked with -Shop lasting
 #   -Day also prints "STORY SAVE LINE <day> guests=<that day's guest count> <id>|<id>|..." (the whole line of that day, built the way the game builds it).
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -NoPlay                               # write only, no window
 #
 # Writes ONLY user://bravi_story_ch1_save.json (-Chapter 1, day 4), user://bravi_story_ch2_save.json (-Chapter 2, day 19) or user://bravi_story_ch3_save.json (-Chapter 3, day 32) user://bravi_story_ch4_save.json (-Chapter 4, day 45) or user://bravi_story_ch5_save.json (-Chapter 5, day 59): separate files.
-# -Day writes ONLY user://bravi_story_d20_save.json, _d25_, _d30_, _d37_, _d40_, _d55_, _d61_, _d78_, _d79_, _d87_ or _d114_ (and _d40_fail_ / _d55_fail_ with -KnotFail; separate files); the story save prints a "STORY SAVE FRONT" line with that day's first three guests.
+# -Day writes ONLY user://bravi_story_d20_save.json, _d25_, _d30_, _d37_, _d40_, _d55_, _d61_, _d78_, _d79_, _d87_, _d98_, _d108_, _d114_ or _d117_ (and _d40_fail_ / _d55_fail_ with -KnotFail; separate files); the story save prints a "STORY SAVE FRONT" line with that day's first three guests.
 # A path that is another chapter's file (or another day's) is refused too.
 # The real save (user://bravi_save.json) and the playtest save (user://bravi_playtest_save.json) are refused by tests/story_save_main.gd, and the settings file is never touched.
 # The game is started with BRAVI_SAVE_PATH pointing at that file; the variable is put back afterwards (like tools/start-playtest.ps1).
@@ -29,7 +30,7 @@ param(
 	[string[]]$Flags = @(),
 	[ValidateSet(1, 2, 3, 4, 5)]
 	[int]$Chapter = 1,
-	[ValidateSet(20, 25, 30, 37, 40, 55, 61, 78, 79, 87, 114)]
+	[ValidateSet(20, 25, 30, 37, 40, 55, 61, 78, 79, 87, 98, 108, 114, 117)]
 	[int]$Day = 0,
 	[switch]$KnotFail,
 	[switch]$Bent,

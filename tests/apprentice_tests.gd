@@ -46,7 +46,7 @@ func t447_real_data() -> String:
 		elif item.id == &"apprentice_drill":
 			drill = item
 	# ① 물건 둘
-	_expect(errs, in_branch == 2 and hire != null and drill != null, "① 견습 갈래의 물건이 둘이 아님(%d)" % in_branch)
+	_expect(errs, in_branch == 4 and hire != null and drill != null, "① 견습 갈래의 물건이 넷(들이기 · 수련 · 둘째 · 숙소)이 아님(%d)" % in_branch)
 	if hire == null or drill == null:
 		return " / ".join(errs)
 	var want_marks := PackedStringArray()
@@ -61,8 +61,9 @@ func t447_real_data() -> String:
 	_expect(errs, drill.target == UpgradeData.Target.ECONOMY and drill.property == &"apprentice_skill"
 		and drill.requires_owned == &"apprentice_hire" and drill.unlock_any.is_empty() and drill.unlock_flag == "", "① 수련의 꼴이 2680과 다름")
 	var at_hire := catalog.upgrades.find(hire)
-	_expect(errs, catalog.upgrades.find(drill) == at_hire + 1 and catalog.upgrades.back().id == &"fencing_manual" and at_hire + 2 == catalog.upgrades.size() - 1,
-		"① 목록의 차례가 들이기 → 수련 → 교본(끝)이 아님")
+	_expect(errs, catalog.upgrades.find(drill) == at_hire + 1 and catalog.upgrades.back().id == &"fencing_manual" and at_hire + 4 == catalog.upgrades.size() - 1
+			and catalog.upgrades[at_hire + 2].id == &"apprentice_second" and catalog.upgrades[at_hire + 3].id == &"apprentice_lodging",
+		"① 목록의 차례가 들이기 → 수련 → 둘째 → 숙소 → 교본(끝)이 아님")
 	for item in [hire, drill]:
 		_expect(errs, not item.daily and item.lock_note != "", "① [%s] 하루치이거나 lock_note가 빔" % item.id)
 		for word in LOCK_FORBIDDEN:

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
+
+[sub_resource type="Resource" id="Resource_bent"]
+script = ExtResource("2_branch")
+id = &"bent"
+requires_flags = PackedStringArray("story.oath_bent")
+after_chapter = &""
+after_end = ""
+paragraph = "백작 댁 일을 해 준 가게라는 것도 제 장부에 있어요. 그래도 이 판은 여기 맡겨요."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "건너편과 이 가게가 같은 편에 서는 건 처음이에요. 장부에도 처음 적는 줄이고요."
+
+[sub_resource type="Resource" id="Resource_cameo_w1"]
+script = ExtResource("3_cameo")
+flag = "story.end.purse.kept"
+text = "법정 대리 투사 디아만테는 본보기 날의 합을 제 장부에도 세어 두었다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_w2"]
+script = ExtResource("3_cameo")
+flag = "letter_kept"
+text = "자노비의 누이 프루덴차는 광장 끝에서 동생의 칼 든 팔만 보았다."
+ends = PackedStringArray("kept", "failed")
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"league"
+title = "건너편과 한편"
+key_tale = &"league_serafina"
+side_tales = Array[StringName]([&"league_leandro"])
+min_reputation = 20
+min_done = 12
+min_day = 136
+gap_days = 22
+latest_day = 172
+min_knots = 1
+requires_knots = Array[StringName]([&"letter"])
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_bent"), SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_w1"), SubResource("Resource_cameo_w2")])
+retry_limit = 0
+mood_text = "광장 판관석 곁에 두 의뢰소의 장부가 나란히 펼쳐졌다."
+open_text = "문을 닫을 무렵, 건너편 의뢰소 세라피나가 장부 한 권을 두고 갔다. 본보기 날의 판을 맡아 달라는 쪽지가 끼워져 있었다."
+end_text_kept = "자노비의 칼 든 팔에 한 줄이 났고, 그는 칼을 내려 그 줄을 오래 보았다. 세라피나는 두 가게의 이름을 한 줄에 적었다. 판관 이레네가 그 줄을 베껴 갔다."
+end_text_failed = "본보기 날은 자노비의 도전장으로 끝났다. 세라피나는 장부의 그 쪽을 접어 두었다. 판관 이레네는 끝을 보자는 말까지 그대로 적었다."
+end_text_declined = "가게는 본보기 날의 판을 돌려보냈다. 세라피나는 제 칼로 광장에 섰고, 판관은 건너편의 이름만 적어 갔다고 한다."
+act = 2

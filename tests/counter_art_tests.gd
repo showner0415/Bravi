@@ -51,9 +51,11 @@ const PORTRAITS := {
 	"redirect_serafina_kept.tres": "serafina.png", "redirect_serafina_failed.tres": "serafina.png", "redirect_serafina_declined.tres": "serafina.png",
 	"matteo_signature_kept.tres": "matteo.png", "matteo_signature_failed.tres": "matteo.png", "matteo_signature_declined.tres": "matteo.png",
 	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
-	"circuit_adele.tres": "adele_notary.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png",
+	"circuit_adele.tres": "adele_notary.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png", "league_serafina.tres": "serafina.png", "league_leandro.tres": "leandro.png",
 	"dandy_refusal.tres": "lorenzo.png", "porter_stage.tres": "tomaso.png", "draper_customs.tres": "emilio.png",
 	"circuit_prudenza.tres": "prudenza.png", "letter_1.tres": "prudenza.png", "letter_2.tres": "prudenza.png", "letter_3.tres": "prudenza.png", "letter_4.tres": "prudenza.png", "inn_1.tres": "pasqua.png", "inn_2.tres": "pasqua.png", "inn_3.tres": "pasqua.png",
+	"hatter_stairs.tres": "clara.png", "usurer_brow.tres": "vittorio.png", "gambler_hand.tres": "gasparo.png", "pippo_law.tres": "pippo.png",
+	"hive_verdict.tres": "cecilia.png", "boar_ribbon.tres": "matteo.png", "watch_ring.tres": "ottavia.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(106b가 다시 비웠다).
 ## 106이 프루덴차 · 파스콰의 여덟(circuit_prudenza · inn_1~3 · letter_1~4)을 더했고 106b가 그림을 넣어 PORTRAITS로 옮겼다(결정 2864 · 8058).

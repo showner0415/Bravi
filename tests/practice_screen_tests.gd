@@ -461,6 +461,21 @@ func _t117(errs: Array[String]) -> void:
 			var lines := SelectScript.help_lines(SelectScript.help_text(tiered, tiered.attacks))
 			if lines > SelectScript.HELP_LINES:
 				errs.append("[바] %s %d단의 막는 법이 %d줄 (한도 %d)" % [opponent.display_name, t + 1, lines, SelectScript.HELP_LINES])
+			# 109 작업 0 ⑦: 버릇 없는 바탕이 5줄 이상이거나 버릇 줄이 빠진 상대 · 단만 찍는다(단언은 그대로).
+			var bare := tiered.duplicate() as OpponentData
+			var no_habits: Array[HabitData] = []
+			bare.habits = no_habits
+			var base_lines := SelectScript.help_lines(SelectScript.help_text(bare, tiered.attacks))
+			var habit_kind := "none"
+			var help_full := SelectScript.help_text(tiered, tiered.attacks)
+			for habit: HabitData in tiered.habits:
+				if habit != null and habit.response != null:
+					if habit.description != "" and help_full.contains("버릇 — %s" % habit.description):
+						habit_kind = "long"
+					elif help_full.contains("버릇 — %s" % habit.response.attack_name):
+						habit_kind = "short"
+			if base_lines >= 5 or (not tiered.habits.is_empty() and habit_kind == "none"):
+				print("  INFO help-lines %s t%d base=%d with=%d habit=%s" % [opponent.resource_path.get_file().get_basename(), t + 1, base_lines, lines, habit_kind])
 	if SelectScript.help_lines(SelectScript.help_text(trios[0], spare_test)) > SelectScript.HELP_LINES:
 		errs.append("[바] 주인 없는 검술의 막는 법이 %d줄을 넘는다" % SelectScript.HELP_LINES)
 

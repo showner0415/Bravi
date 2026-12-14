@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"pippo_sign"
+text = "가면 공방 문에 도제를 구한다는 쪽지가 붙었다고 한다. 뒷방이 비었다나."
+after_chapter = &"circuit"
+wait_days = 11
+needs_end = ""
+requires_flags = PackedStringArray("knot.carnival")
+excluded_flags = PackedStringArray("carnival_kept")
