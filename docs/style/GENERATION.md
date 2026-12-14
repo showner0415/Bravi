@@ -1141,6 +1141,16 @@
 | A1a `-Try 2` | 같은 프롬프트 · 입력 | 1536×1024 | 받음(`generated/104b-A1a-diamante-arms-t2.png` → `basis/diamante-arms.png`) — 4 / 5 |
 | P1b | `prompts/104b-P1b-diamante-parts.txt`(P1a + Change:), P1a + F1b | 1536×1024 | 안 받음(머리의 나이를 고치려 했으나 주름 선이 많아 쉰 살 사내로 읽혔다 — 머리는 P1a 그대로) — 5 / 5, 남은 0 |
 
+### 계획 109b (2026-12-14, 상대 열일곱째 람베르토의 그림. 몫: 상한 5장 — 쓴 4 · 남은 1(쓰지 않음), 꺼진 호출 1(그림 0 · 안 셈), 칠 옮김 0. thread · 초는 기록이 남지 않아 비움(호출 설정은 이 절에서 확인하지 않았다). 이 절은 `%TEMP%\bravi-style\109b\gen-log.md`에서 옮겼다)
+
+| 호출 | 프롬프트 · 입력 | 크기 | 판의 결과 |
+|---|---|---|---|
+| F1a Try 1 | `prompts/109b-F1a-lamberto-front.txt`, `in/109b-in-front`(스케치), `basis/bartolo-front.png` | — | 프로세스가 메모리 부족으로 11초에 꺼짐 — 그림 0, 장으로 안 셈 |
+| F1a Try 2 | 같은 프롬프트 · 입력 | 1024×1536 | 판 S1 걸림(굽은 몸 · 깃 · 수도사 인상) — 쓴 몫 1 / 5 |
+| F1b | `prompts/109b-F1b-lamberto-front.txt`(F1a + Change:), 입력 같음 | 1024×1536 | 받음(전신의 본 — 꼴 · 표정 · 나이, `generated/109b-F1b-lamberto-front.png` → `basis/lamberto-front.png`) — 2 / 5 |
+| P1a | `prompts/109b-P1a-lamberto-parts.txt`, F1b, `in/109b-in-parts` | 1536×1024 | 받음(몸과 머리 — 값 파일의 조각 배율만, 칠 옮김 0 → `basis/lamberto-parts.png`) — 3 / 5 |
+| A1a Try 1 | `prompts/109b-A1a-lamberto-arms.txt`, P1a, `in/109b-in-arms-f85` | 1536×1024 | 판 S3 올림(`generated/109b-A1a-lamberto-arms.png` → `basis/lamberto-arms.png` — 값 파일만으로 잘랐다: 살 상자 · 긴 타원 날밑, K 0.295, 어깨 관절 (−58, −164), 평범한 팔 ux 0.39. 날밑 비와 따로 그린 날 길이의 두 읽기가 사용자 몫) — 4 / 5, 남은 1 |
+
 ### 계획 085b (2026-12-08, 의뢰인 둘 — 루치아 · 조반나. 몫: 4장(사람마다 1장 + 다시 그리기 2), 쓴 장 3 · 남은 1. 호출 표는 `%TEMP%\bravi-085b\gen-log.md`에서 옮겼다)
 
 호출은 셋이다(`gpt-6.2-sol` · `high` · read-only, 호출마다 git · Codex 설정 해시를 앞뒤로 견줌 — 셋 모두 같았다).

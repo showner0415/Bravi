@@ -101,6 +101,9 @@
 | `diamante-front.png` | 결투 상대 열여섯째 디아만테 전신(F1b 원본 — 합 세기). 계획 104b | 1024×1536 | `prompts/104b-F1b-diamante-front.txt` | `in/104b-in-front`(스케치), `basis/bartolo-front.png`(화풍) | — | 2026-12-14 판 S1 받음 — F1a는 돌려보냄 |
 | `diamante-parts.png` | 디아만테 파츠 시트 P1a 원본(머리 셋, 모자와 깃털, 몸통, 팔, 주먹, 다리, 칼). 값 파일의 조각 배율만으로 잘랐다(칠 옮김 0). 계획 104b | 1536×1024 | `prompts/104b-P1a-diamante-parts.txt` | `basis/diamante-front.png`, `in/104b-in-parts` | — | 2026-12-14 판 S2 받음 |
 | `diamante-arms.png` | 디아만테의 따로 그린 칼 팔 셋(든 팔, 런지, 겨누기). A1a 둘째 시도(`-Try 2`, 생성 원본 `generated/104b-A1a-diamante-arms-t2.png`)를 그대로 잘랐다. 계획 104b | 1536×1024 | `prompts/104b-A1a-diamante-arms.txt` | `basis/diamante-parts.png`(P1a), `in/104b-in-arms-f85` | — | 2026-12-14 판 S3 받음 |
+| `lamberto-front.png` | 결투 상대 열일곱째 람베르토 전신(F1b 원본 — 자리 잡기, 굽은 몸의 입회인). 계획 109b | 1024×1536 | `prompts/109b-F1b-lamberto-front.txt` | `in/109b-in-front`(스케치), `basis/bartolo-front.png`(화풍) | — | 판 S1 받음 — F1a(꺼짐 1 · 걸림 1)는 안 올림 |
+| `lamberto-parts.png` | 람베르토 파츠 시트 P1a 원본(머리 셋, 모자와 깃털, 몸통, 팔, 주먹, 다리, 칼). 값 파일의 조각 배율만으로 잘랐다(칠 옮김 0). 계획 109b | 1536×1024 | `prompts/109b-P1a-lamberto-parts.txt` | `basis/lamberto-front.png`, `in/109b-in-parts` | — | 판 S2 받음 |
+| `lamberto-arms.png` | 람베르토의 따로 그린 칼 팔 셋(든 팔, 런지, 겨누기 — 맨손의 주먹, 곧은 십자 날밑). A1a 첫 시도(생성 원본 `generated/109b-A1a-lamberto-arms.png`)를 그대로 잘랐다. 계획 109b | 1536×1024 | `prompts/109b-A1a-lamberto-arms.txt` | `basis/lamberto-parts.png`(P1a), `in/109b-in-arms-f85` | — | 판 S3 올림(사용자 판정 전 — 날밑 비 · 날 길이 두 읽기가 열려 있다) |
 계획 057(결정 970c): 이네스 · 가스파로 · 베아트리체 · 코르넬리아 · 레안드로의 게임 그림(`assets/art/clients/`)은 닫힌 틈의 바탕 회색을 지워 다시 줄였다. 이 폴더의 원본은 그대로다.
 
 ## 손질 값 (견본 `samples/024-widen.html`에서 쓴 것)
