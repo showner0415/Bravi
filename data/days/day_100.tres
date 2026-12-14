@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/chains/inn_2.tres" id="200_head"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_pre_act2.tres" id="110_apron_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s2.tres" id="111_apron_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand.tres" id="4_usurer_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand_s1_done.tres" id="95_usurer_done"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_pre_act2.tres" id="107_legs_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2.tres" id="108_legs_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2_kept.tres" id="109_legs_s2_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_head_pre_hand.tres" id="100_bet_pre_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_hand.tres" id="101_bet_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_pre_act2.tres" id="103_match_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s2.tres" id="104_match_s2"]
+[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="8_feather_cut"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("200_head"), ExtResource("110_apron_pre_act2"), ExtResource("111_apron_s2"), ExtResource("4_usurer_hand"), ExtResource("95_usurer_done"), ExtResource("107_legs_pre_act2"), ExtResource("108_legs_s2"), ExtResource("109_legs_s2_kept"), ExtResource("100_bet_pre_hand"), ExtResource("101_bet_hand"), ExtResource("103_match_pre_act2"), ExtResource("104_match_s2"), ExtResource("8_feather_cut")])
+base_guests = 5

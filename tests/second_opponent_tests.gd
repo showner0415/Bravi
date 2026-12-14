@@ -141,7 +141,7 @@ func t78_second_opponent() -> String:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres", "guild_hat.tres", "hive_pipe.tres", "legs_only_s1_kept.tres", "legs_only_s1_failed.tres", "legs_only_pre_act2.tres", "legs_only_s2.tres", "legs_only_s2_kept.tres"]:
 			want = BRUNO_PATH
-		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres", "hearing_anselmo.tres", "count_toll.tres", "dance_booth.tres", "customs_dice.tres"]:
+		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres", "hearing_anselmo.tres", "count_toll.tres", "dance_booth.tres", "customs_dice.tres", "inn_1.tres", "draper_customs.tres"]:
 			want = CORNELIA_PATH
 		elif c.resource_path.get_file() == "market_silvio.tres":
 			want = BEATRICE_PATH
@@ -165,7 +165,7 @@ func t78_second_opponent() -> String:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() in ["boar_drive.tres", "relic_2.tres", "boar_ledger.tres"]:
 			want = BOAR_PATH
-		elif c.resource_path.get_file() in ["dojo_1.tres", "dojo_4.tres", "dyers_1.tres", "dyers_2.tres", "lace_3.tres", "town_gown_2.tres", "wedding_2.tres", "first_blood_usurer_pre_exam.tres", "first_blood_usurer_s1_kept.tres", "first_blood_usurer_s1_failed.tres", "first_blood_usurer_pre_act2.tres", "first_blood_usurer_s2.tres"]:
+		elif c.resource_path.get_file() in ["dojo_1.tres", "dojo_4.tres", "dyers_1.tres", "dyers_2.tres", "lace_3.tres", "town_gown_2.tres", "wedding_2.tres", "first_blood_usurer_pre_exam.tres", "first_blood_usurer_s1_kept.tres", "first_blood_usurer_s1_failed.tres", "first_blood_usurer_pre_act2.tres", "first_blood_usurer_s2.tres", "letter_2.tres"]:
 			want = LORENZO_PATH
 		elif c.resource_path.get_file() in ["dojo_2.tres", "lace_2.tres"]:
 			want = BEATRICE_PATH
@@ -175,15 +175,15 @@ func t78_second_opponent() -> String:
 			want = BRUNO_PATH
 		elif c.resource_path.get_file() == "fathers_sword_2.tres":
 			want = GUGLIELMO_PATH
-		elif c.resource_path.get_file() in ["clara_mask.tres", "clara_mask_s1_kept.tres", "clara_mask_s1_failed.tres", "carnival_1.tres", "carnival_2.tres", "carnival_3.tres", "veteran_2.tres", "draper_awning.tres", "relic_3.tres"]:
+		elif c.resource_path.get_file() in ["clara_mask.tres", "clara_mask_s1_kept.tres", "clara_mask_s1_failed.tres", "carnival_1.tres", "carnival_2.tres", "carnival_3.tres", "veteran_2.tres", "draper_awning.tres", "relic_3.tres", "inn_3.tres", "porter_stage.tres"]:
 			want = "res://data/opponents/opponent_11.tres"
-		elif c.resource_path.get_file() in ["draper_gown.tres", "appeal_2.tres", "town_gown_1.tres", "town_gown_3.tres", "physician_1.tres", "watch_gown.tres", "matteo_signature_kept.tres", "matteo_signature_failed.tres", "matteo_signature_declined.tres"]:
+		elif c.resource_path.get_file() in ["draper_gown.tres", "appeal_2.tres", "town_gown_1.tres", "town_gown_3.tres", "physician_1.tres", "watch_gown.tres", "matteo_signature_kept.tres", "matteo_signature_failed.tres", "matteo_signature_declined.tres", "letter_3.tres"]:
 			want = "res://data/opponents/opponent_12.tres"
-		elif c.resource_path.get_file() in ["usurer_exam.tres", "masterpiece_1.tres", "masterpiece_2.tres", "masterpiece_3.tres", "wedding_1.tres", "washer_bank.tres"]:
+		elif c.resource_path.get_file() in ["usurer_exam.tres", "masterpiece_1.tres", "masterpiece_2.tres", "masterpiece_3.tres", "wedding_1.tres", "washer_bank.tres", "inn_2.tres"]:
 			want = "res://data/opponents/opponent_13.tres"
 		elif c.resource_path.get_file() in ["bet_hand.tres", "relic_1.tres", "relic_4.tres", "physician_2.tres", "porter_price.tres", "purse_tomaso.tres"]:
 			want = "res://data/opponents/opponent_14.tres"
-		elif c.resource_path.get_file() in ["dance_dawn.tres", "circuit_prudenza.tres"]:
+		elif c.resource_path.get_file() in ["dance_dawn.tres", "circuit_prudenza.tres", "letter_4.tres"]:
 			want = "res://data/opponents/opponent_15.tres"
 		elif c.resource_path.get_file() in ["draper_proxy.tres", "purse_nella.tres"]:
 			want = "res://data/opponents/opponent_16.tres"

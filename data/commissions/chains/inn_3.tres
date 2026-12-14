@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+partial_scores = PackedInt32Array(0, 20, 40)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "여관 안주인 파스콰"
+dialogue = "파스콰예요. 이번 판값은 제 돈이에요. 가면 놀이패의 로산나가 밤마다 칼 닦는 판관을 가면 놀이로 올리겠다며 여관에 눌러앉았어요. 그 말, 제 입에서 나갔어요. 그 사람은 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른대요.
+칼만 떨궈 주세요. 그 칼은 문간 선반에 얹고, 판관 방 이야기는 이제 제 입으로 다시 안 해요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "칼은 선반에 올라갔어요. 문간 선반 위에, 판관 방 이야기는 묻지도 옮기지도 말라고 적어 걸었어요."
+decline_line = "알겠어요. 말은 손님이 옮기겠지요."
+fail_line = "칼은 못 떨궜어요. 그래도 문간 선반 위에, 판관 방 이야기는 묻지도 옮기지도 말라고 적어 걸었어요. 값은 못 드려요."
+partial_line = "칼은 떨궜는데 피를 봤어요. 덜게요. 선반 위 글은 그대로 걸었어요."
+haggle_agree_line = "제 돈이니 제가 셈하지요."
+haggle_refuse_line = "그 값이면 제 입을 한 번 더 열어야 해요."
+sets_flags = PackedStringArray("knot.inn")
+requires_flags = PackedStringArray("chain.inn.2")
+excluded_flags = PackedStringArray("knot.inn")
+success_flags = PackedStringArray("inn_kept")

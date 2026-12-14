@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_cond")
+target_part = 2
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "여관 안주인 파스콰"
+dialogue = "성문 곁 여관 안주인 파스콰예요. 순회 판관 이레네 나리가 저희 이층 끝방에 묵으세요. 문간 선반에 칼을 맡기라 했더니 관리 코르넬리아가 관리의 칼은 조례대로 허리에서 안 뗀다며 버텨요. 그 사람은 제복을 세 번 스치면 검사필 빗금을 긋는대요.
+옛 여관 법도로는 마당에서 외투에 한 줄이면 진 쪽이 따른대요. 몸통에 한 줄, 다른 데는 스치지도 마세요. 말은 손님이 옮기지요, 저는 들은 대로 전할 뿐이에요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 45
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "칼이 선반에 올라갔어요. 판관 나리도 이층에서 다 보셨대요. 손님이 그러더라고요."
+decline_line = "알겠어요. 칼 시비는 제가 밥으로 달래 볼게요."
+fail_line = "칼은 허리에 그대로고, 마당은 구경꾼 말로 시끄러워요. 값은 못 드려요."
+partial_line = "한 줄은 났는데 다른 데도 스쳤대요. 덜게요."
+haggle_agree_line = "밥 한 끼 값 더 얹지요, 뭐."
+haggle_refuse_line = "여관 살림에 그 값은 못 대요."
+sets_flags = PackedStringArray("chain.inn.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.inn.1")

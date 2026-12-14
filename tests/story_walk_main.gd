@@ -257,6 +257,8 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.foe_week_window_lines(hand, rows, 99, 198):
 				print(line)
+			for line in Walk.act2_window_lines(hand, rows):
+				print(line)
 			for line in Walk.foe_sum_lines(hand, foe_out, Walk.ratio_lines(hand, rows, end_summary)):
 				print(line)
 	if summaries.has("half") and summaries.has("halfb"):

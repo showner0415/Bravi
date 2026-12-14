@@ -18,10 +18,10 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T417", "name": "늦게 찬 막 표시(2165): 표시 전엔 못 한 이야기로 적고 · 찬 뒤 다시 서고 · 마감 뒤엔 안 서고 · excluded 표시가 든 날은 적지 않는다", "fn": t417_late_act_mark},
 		{"id": "T418", "name": "화면의 막 이름: 1막은 옛 글 그대로 · 2막부터 'M막 K장'", "fn": t418_act_labels},
 		{"id": "T419", "name": "막의 규칙: act_problems", "fn": t419_act_rules},
-		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 92~98번째 tail_bK · 99~518번째 tail_cK(머리 날 파일은 건너뜀) · day_for가 1~98일차는 옛 식, 99일차부터는 새 식과 같은 객체 · 서로 다른 날 파일 = 1~98번째 + tail_c1~7 + 99번째 뒤 머리 날", "fn": t420_day_list},
+		{"id": "T420", "name": "날 목록(2182): 518칸 · loop_from 512 · 92~98번째 tail_bK · 99~518번째 tail_cK(둘 다 머리 날 파일은 건너뜀) · day_for가 1~98일차는 옛 식, 99일차부터는 새 식과 같은 객체 · 서로 다른 날 파일 = 1~98번째 + tail_c1~7 + 99번째 뒤 머리 날", "fn": t420_day_list},
 		{"id": "T421", "name": "걷기의 새 줄(2187)과 표시 모으기(2188): bandact_lines · ratio_lines(long) · story_mark_flags", "fn": t421_walk_lines},
 		{"id": "T452", "name": "2막 걷기의 길(098 2775): act2_schedule · 새는지 재기의 매듭 · act2_gates_table · actslot_lines", "fn": t452_act2_walk},
-		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum · 99-198 창 · walkfoeweek2", "fn": t430_walk_foe_lines},
+		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum · 99-198 창 · walkfoeweek2 · walkratio2 · walkgap2", "fn": t430_walk_foe_lines},
 	]
 
 
@@ -256,10 +256,10 @@ func t420_day_list() -> String:
 		return _ok(errs)
 	for i in real.days.size():
 		_expect(errs, real.days[i] != null, "[①] %d번째 칸이 비었다" % (i + 1))
-	# ② 92~98번째는 tail_bK, 99~518번째는 머리 날 파일이 아니면 tail_cK(결정 2816)
+	# ② 92~518번째는 머리 날 파일이 아니면 92~98번째 tail_bK · 99번째부터 tail_cK(결정 2816 · 2862 — 95일차 머리 날 파일이 서 옛 되풀이 기대가 없다)
 	for n in range(92, 519):
 		var got_path: String = real.days[n - 1].resource_path
-		if n >= Tables.TAIL_C_FROM and got_path.get_file().begins_with("day_"):
+		if got_path.get_file().begins_with("day_"):
 			continue
 		var want := "res://data/days/%s%d.tres" % ["tail_c" if n >= Tables.TAIL_C_FROM else "tail_b", (n - 15) % 7 + 1]
 		_expect(errs, got_path == want, "[②] %d번째 칸이 %s가 아니다(%s)" % [n, want, got_path])
@@ -361,6 +361,17 @@ func t430_walk_foe_lines() -> String:
 		if int(row["day"]) <= 150:
 			short_rows.append(row)
 	_expect(errs, Walk.foe_week_window_lines("h", short_rows, 99, 198).is_empty(), "[⑥] 198 앞에서 끝나는 줄에 walkfoeweek2가 찍혔다")
+	# ⑦ walkratio2 · walkgap2(106 2863): 창 88-135 안에서 93~96일차만 못 짠 날 — 44/48 = 92, 최대 연속 4(93부터), 135 앞에서 끝나는 줄은 0줄
+	var act2_rows: Array[Dictionary] = []
+	for act2_day in range(80, 141):
+		act2_rows.append({"day": act2_day, "made": 0 if act2_day >= 93 and act2_day <= 96 else 1, "fought": 1, "front": ""})
+	var want_act2 := PackedStringArray(["walkratio2,h,88-135,44,48,92", "walkgap2,h,88-135,4,93"])
+	_expect(errs, Walk.act2_window_lines("h", act2_rows) == want_act2, "[⑦] walkratio2 · walkgap2 줄이 기대와 다르다: %s" % str(Walk.act2_window_lines("h", act2_rows)))
+	var act2_short: Array[Dictionary] = []
+	for row in act2_rows:
+		if int(row["day"]) <= 130:
+			act2_short.append(row)
+	_expect(errs, Walk.act2_window_lines("h", act2_short).is_empty(), "[⑦] 135 앞에서 끝나는 줄에 walkratio2 · walkgap2가 찍혔다")
 	return _ok(errs)
 
 

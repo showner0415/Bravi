@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="6_forbid"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("6_forbid")
+kind = 0
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "자노비의 누이 프루덴차"
+dialogue = "프루덴차입니다. 동생이 쓴 도전장이 제 서랍에 편지로 먼저 왔습니다. 판관 앞에 끝을 보는 판을 세우겠다고 동생이 칼을 모읍니다. 빚에 몰린 바르톨로가 거기 이름을 넣으려 한답니다. 그 사람은 공격이 막히면 성질을 못 이기고 크게 휘두른다고 합니다.
+그 사람 빚 한 줄은 제가 사겠습니다. 판으로만 약조하는 사람이라니, 첫 피 하나로 끝내 주세요. 찌르지는 마세요. 찌른 상처는 약값이 빚보다 더 나옵니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 45
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "첫 피 하나, 거기서 멈췄습니다. 빚 한 줄은 제가 샀고요. 동생 판에 설지는 그 사람이 정한답니다."
+decline_line = "알겠습니다. 편지는 서랍에 그냥 두겠습니다."
+fail_line = "첫 피 하나를 부탁드렸는데요. 그 사람은 빚 문서를 쥐고 동생한테 갔습니다. 값은 드릴 수 없습니다."
+partial_line = "피는 봤는데 찌른 자리가 있었습니다. 약값만큼 셈대로 덜겠습니다."
+haggle_agree_line = "셈해 보니 되겠습니다."
+haggle_refuse_line = "그 값은 제 장부에 안 맞습니다."
+sets_flags = PackedStringArray("chain.letter.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.letter.1")
