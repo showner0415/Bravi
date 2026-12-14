@@ -65,6 +65,10 @@ const CROSSOVER := {
 	"marketday_1": {"who": ["opponent_01.tres"], "decision": 2914},
 	"marketday_2": {"who": ["opponent_11.tres"], "decision": 2914},
 	"marketday_3": {"who": ["opponent_04.tres"], "decision": 2914},
+	# 결정 2978: 113b가 dance_dawn을 tail_d1에 세워 15(자노비)가 되풀이 상대가 됨(2562와 같은 꼴)
+	"circuit_prudenza": {"who": ["opponent_15.tres"], "decision": 2978},
+	"league_serafina": {"who": ["opponent_15.tres"], "decision": 2978},
+	"letter_4": {"who": ["opponent_15.tres"], "decision": 2978},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -186,6 +190,9 @@ const TAIL_B_FROM := 79
 
 ## 2막 꼬리 tail_c*가 서는 첫날(결정 2816) — 그 앞 칸은 tail_b*.
 const TAIL_C_FROM := 99
+
+## 2막 둘째 꼬리 tail_d*가 서는 첫날(결정 2973) — 그 앞 칸은 tail_c*.
+const TAIL_D_FROM := 139
 
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
 ## opponent_11은 1막에 늦은 단이 없고 2막 122일차에 첫 늦은 단(키는 상대 그대로 — 결정 2939). 한 상대의 둘째 늦은 단은 키 `<상대>_act2`와 `opponent` 칸(결정 2925).

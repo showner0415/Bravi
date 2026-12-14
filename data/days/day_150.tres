@@ -3,20 +3,20 @@
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
 [ext_resource type="Resource" path="res://data/commissions/chains/marketday_2.tres" id="300_head"]
-[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_act2.tres" id="103_mh_pre_act2"]
-[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s2.tres" id="104_mh_s2"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_pre_act2.tres" id="112_fbu_pre_act2"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s2.tres" id="113_fbu_s2"]
-[ext_resource type="Resource" path="res://data/commissions/variants/dance_shove.tres" id="5_dance_shove"]
-[ext_resource type="Resource" path="res://data/commissions/variants/dance_shove_s1_done.tres" id="92_dance_done"]
-[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_pre_act2.tres" id="105_bet_pre_act2"]
-[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s2.tres" id="106_bet_s2"]
-[ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="7_first_blood"]
-[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat.tres" id="8_sister_hat"]
-[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_kept.tres" id="9_sister_hat_s1_kept"]
-[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_failed.tres" id="10_sister_hat_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_head_pre_hand.tres" id="4_bet_head_pre_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_hand.tres" id="5_bet_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat.tres" id="6_sister_hat"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_kept.tres" id="7_sister_hat_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_s1_failed.tres" id="8_sister_hat_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/dance_shove.tres" id="9_dance_shove"]
+[ext_resource type="Resource" path="res://data/commissions/variants/dance_shove_s1_done.tres" id="10_dance_shove_s1_done"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_pre_act2.tres" id="11_first_blood_usurer_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s2.tres" id="12_first_blood_usurer_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_act2.tres" id="13_milliner_hold_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s2.tres" id="14_milliner_hold_s2"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("300_head"), ExtResource("103_mh_pre_act2"), ExtResource("104_mh_s2"), ExtResource("112_fbu_pre_act2"), ExtResource("113_fbu_s2"), ExtResource("5_dance_shove"), ExtResource("92_dance_done"), ExtResource("105_bet_pre_act2"), ExtResource("106_bet_s2"), ExtResource("7_first_blood"), ExtResource("8_sister_hat"), ExtResource("9_sister_hat_s1_kept"), ExtResource("10_sister_hat_s1_failed")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("300_head"), ExtResource("3_first_blood"), ExtResource("4_bet_head_pre_hand"), ExtResource("5_bet_hand"), ExtResource("6_sister_hat"), ExtResource("7_sister_hat_s1_kept"), ExtResource("8_sister_hat_s1_failed"), ExtResource("9_dance_shove"), ExtResource("10_dance_shove_s1_done"), ExtResource("11_first_blood_usurer_pre_act2"), ExtResource("12_first_blood_usurer_s2"), ExtResource("13_milliner_hold_pre_act2"), ExtResource("14_milliner_hold_s2")])
 base_guests = 5

@@ -1436,6 +1436,8 @@ func t428_heads_faces_kept() -> String:
 		tails.append(load("res://data/days/tail_b%d.tres" % k))
 	for k in range(1, 8):
 		tails.append(load("res://data/days/tail_c%d.tres" % k))
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_d%d.tres" % k))
 	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
 	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
@@ -1518,7 +1520,7 @@ func _t429_days(schedule: DaySchedule) -> Dictionary:
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
-	for prefix in ["tail_", "tail_b", "tail_c"]:
+	for prefix in ["tail_", "tail_b", "tail_c", "tail_d"]:
 		for k in range(1, 8):
 			var tail := load("res://data/days/%s%d.tres" % [prefix, k]) as DayData
 			days[tail.resource_path.get_file().get_basename()] = tail
