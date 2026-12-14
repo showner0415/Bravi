@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 164
+const ROW_COUNT := 167
 const KIND_COUNT := 12
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 쉰둘 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 쉰셋 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -82,8 +82,8 @@ func _row(path: String, script: String, events: Array, reason: int, lo: int, hi:
 
 
 ## 덤 주문을 맡은 사본으로 채점하는 줄(R10b).
-func _row_x(path: String, script: String, events: Array, reason: int, lo: int, hi: int, ends: bool) -> Dictionary:
-	var row := _row(path, script, events, reason, lo, hi, ends)
+func _row_x(path: String, script: String, events: Array, reason: int, lo: int, hi: int, ends: bool, elapsed := -1.0) -> Dictionary:
+	var row := _row(path, script, events, reason, lo, hi, ends, elapsed)
 	row["extra"] = true
 	return row
 
@@ -492,6 +492,11 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄(덤 안 맡음)", held_thrust, win, 100, 100, true))
 	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 베어 끝냄", held_slash, win, 100, 100, true))
 	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄", held_thrust, win, 75, 75, true))
+	# R10d 진짜 판의 덤 주문(5278): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 가스파로는 종 앞뒤.
+	var late3: Array = [_stagger(40.0), _stagger(80.0), _stagger(124.0)]
+	rows.append(_row(VARIANTS + "bet_falls.tres", "종 뒤 세 번(덤 안 맡음)", late3, win, 100, 100, true, 125.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 전 세 번", [_stagger(5.0), _stagger(12.0), _stagger(19.0)], win, 100, 100, true, 20.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 뒤 세 번", late3, win, 75, 75, true, 125.0))
 	return rows
 
 

@@ -1,6 +1,6 @@
 extends RefCounted
 ## T556: 덤 주문의 틀 — 사본 · 맡음 · 정산의 셈(메모리 판, R10b 5238~5245).
-## T557: 덤 주문의 데이터 규칙(두 트리 — 5242) · T558: 카운터 · 정산 화면(5244).
+## T557: 덤 주문의 데이터 규칙(두 트리 — 5242) · T558: 카운터 · 정산 화면(5244) · T561: 진짜 판의 덤 주문(R10d — 5278~5283).
 ## 통과 조건은 테스트가 직접 만든 경제 규칙 · 고정 점수 의뢰 · 덤 주문으로 본다. 로드한 자원은 고치지 않는다.
 
 const Day := preload("res://tests/day_tests.gd")
@@ -21,9 +21,17 @@ const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
 const ECONOMY_PATH := "res://data/economy_rules.tres"
 const R10B_BLOOD := "res://data/trials/r10b_blood_stand.tres"
 const R10B_HOLD := "res://data/trials/r10b_hold_no_thrust.tres"
+const FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
+## R10d(5278): 덤 주문이 붙은 진짜 판과 짝. 판을 더하거나 빼면 이 표와 T490 · 판 R14를 함께 고친다.
+const REAL_EXTRA := {"bet_falls.tres": "SPAR+BEFORE"}
+## bet_falls 덤의 종(초) — 작업 0-3의 봇 평균을 5초 단위로 올림(5283).
+const FALLS_BELL := 50
+const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH}
 ## 시험 둘의 돈 표(T556 ⑩, 판 R13 ④의 표): 줄 = [안 맡음 100점 · 맡음 100점 · 맡고 한 번 어김 75점 · 맡고 두 번 어김 50점]의 정산 합(보수 + 팁).
 ## 평판 덧붙임 0 · 업그레이드 없음 기준. 값은 규칙에서 손셈한 것 — 값을 고치면 판 R13 표도 고친다.
+## falls의 넷째 줄은 둘만 넘어뜨리고 시간이 다 된 판(50점 — 종 덤은 조건으로 끝난 판만 깎는다).
 const MONEY := {
+	"falls": {"plain": [100, 115, 102, 44], "haggle": [121, 136, 76, 46]},
 	"blood": {"plain": [45, 53, 46, 19], "haggle": [54, 62, 33, 20]},
 	"hold": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
 }
@@ -50,6 +58,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T556", "name": "덤 주문의 틀: 사본 · 맡음의 기억 · 정산 열쇠 · 흥정과 함께 · 짝 자리 · 저장 · 결투 화면", "fn": t556_frame},
 		{"id": "T557", "name": "덤 주문의 데이터 규칙: 두 트리 · 음의 경우", "fn": t557_data_rules},
 		{"id": "T558", "name": "덤 주문의 화면: 카운터 글과 단추 · 정산 줄과 팁 이름", "fn": t558_screens},
+		{"id": "T561", "name": "진짜 판의 덤 주문: 판 · 짝 · 값 · 종 · 한 번 놓쳐도 해냄 구간 · 돈 표의 짝 · 정산 줄 길이", "fn": t561_real_extra},
 	]
 
 
@@ -477,6 +486,7 @@ func t558_screens() -> String:
 	_check_settlement(errs)
 	_check_bubble(errs)
 	_check_card(errs)
+	_check_real_card(errs, FALLS_PATH)
 	return _result(errs)
 
 
@@ -574,9 +584,13 @@ func _check_settlement(errs: Array[String]) -> void:
 
 ## ② 시험 둘을 넣은 하루의 카운터: 말풍선 판이 제 칸(BUBBLE_RECT)보다 커지지 않는다 — 맡기 전 · 맡은 뒤.
 func _check_bubble(errs: Array[String]) -> void:
-	for path: String in [R10B_BLOOD, R10B_HOLD]:
+	for entry: Array in [[R10B_BLOOD, 0, []], [R10B_HOLD, 0, []], [FALLS_PATH, 13, []]]:
+		var path: String = entry[0]
 		var list_of: Array[Commission] = [load(path) as Commission]
 		var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of))
+		if int(entry[1]) > 0:
+			day.day_number = int(entry[1])
+			day.flags = PackedStringArray(entry[2] as Array)
 		var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
 		# 맡기 전의 두 줄 글은 글꼴로 잰다 — 헤드리스에서는 줄바꿈 라벨의 높이가 폭이 서기 전 값으로 남는다(counter_pages_tests 933행의 길).
 		var untaken := screen.find_child("ExtraLine", true, false) as Label
@@ -666,11 +680,39 @@ func _check_card(errs: Array[String]) -> void:
 	SelectScript._picked_commission = 0
 
 
+## ④ 진짜 판의 연습 카드: 덤 단추 · 도움말의 ask_line · 사본의 덧조건 하나 · 카드 높이.
+func _check_real_card(errs: Array[String], path: String) -> void:
+	var no_trials: Array[OpponentData] = []
+	var no_spare: Array[AttackData] = []
+	var sources: Array[Commission] = [load(path) as Commission]
+	var select: Node = (load(Session.SELECT_PATH) as PackedScene).instantiate()
+	select.set("trial_source", no_trials)
+	select.set("spare_source", no_spare)
+	select.set("commission_source", sources)
+	select.set("use_sources", true)
+	_tree.root.add_child(select)
+	select.call("pick_commission", 0)
+	var extra_button := select.find_child("CommissionStartExtra", true, false) as Button
+	var bound: Commission = _bound_commission(extra_button) if extra_button != null else null
+	_expect(errs, extra_button != null and extra_button.tooltip_text.contains(sources[0].extra_order.ask_line), "[④ %s] 카드에 CommissionStartExtra가 없거나 도움말에 ask_line이 없음" % path.get_file())
+	_expect(errs, bound != null and bound.modifiers.size() == 1, "[④ %s] 둘째 단추가 modifiers 1인 사본을 못 넘김" % path.get_file())
+	var margin := select.find_child("ScreenMargin", true, false) as Control
+	var tall := margin.get_combined_minimum_size().y if margin != null else -1.0
+	print("INFO T558 ④ %s 카드 ScreenMargin 높이 %.0f / 720" % [path.get_file(), tall])
+	_expect(errs, tall > 0.0 and tall <= 720.0, "[④ %s] 카드의 ScreenMargin 최소 높이 %.0f" % [path.get_file(), tall])
+	select.get_parent().remove_child(select)
+	select.free()
+	SelectScript._opening_day = 1
+	SelectScript._style_tier = 0
+	SelectScript._picked_opponent = 0
+	SelectScript._picked_commission = 0
+
+
 # ================================================================ C2: 시험 둘
 
 ## T556 ① C2: 시험 `.tres`로 사본을 만든 뒤 다시 load해도 원본이 그대로(캐시의 같은 객체).
 func _check_trial_copy(errs: Array[String]) -> void:
-	for path: String in [R10B_BLOOD, R10B_HOLD]:
+	for path: String in [R10B_BLOOD, R10B_HOLD, FALLS_PATH]:
 		var source := load(path) as Commission
 		var mods := source.modifiers.size()
 		var tip := source.tip_max
@@ -714,6 +756,14 @@ func _ev_distance(t: float, distance: int) -> Dictionary:
 
 ## 돈 표의 줄(0 안 맡음 · 1 깨끗 · 2 한 번 어김 · 3 두 번 어김)에 맞는 기록. 줄 0은 어긴 길을 걷지만 안 맡았으니 100점이다.
 func _money_record(trial: String, line: int) -> DuelRecord:
+	if trial == "falls":
+		var times: Array = [[40.0, 80.0, 124.0], [5.0, 12.0, 19.0], [40.0, 80.0, 124.0], [40.0, 80.0]][line]
+		var fell: DuelRecord = _d._record(DT.EndReason.TIME_UP if line == 3 else DT.EndReason.CONDITION, times[times.size() - 1] + 1.0)
+		if line == 3:
+			fell.elapsed = 150.0
+		for t in times:
+			fell.add({"type": DuelRecord.STAGGER_START, "t": t, "end_time": t + 3.0})
+		return fell
 	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
 	if trial == "blood":
 		var retreats: int = [1, 0, 1, 2][line]
@@ -732,7 +782,7 @@ func _money_record(trial: String, line: int) -> DuelRecord:
 
 ## 시험 하나 · 줄 하나를 진짜 경제 규칙의 하루로 끝내고 정산 합을 돌려준다(점수가 안 맞으면 -1).
 func _money(errs: Array[String], trial: String, haggle: bool, line: int) -> int:
-	var source := load(R10B_BLOOD if trial == "blood" else R10B_HOLD) as Commission
+	var source := load(MONEY_PATHS[trial]) as Commission
 	var list_of: Array[Commission] = [source]
 	var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of))
 	if haggle:
@@ -778,6 +828,40 @@ func _check_timed_done(errs: Array[String]) -> void:
 	var result_d := _fight(_day_of([forbid_d]), record_d, true)
 	_expect(errs, str(result_d.get("extra_state")) == "done",
 		"[⑪ 라] 금지 덤은 시간이 다 된 판도 옛 그대로 done이어야 함: %s" % str(result_d.get("extra_state")))
+
+
+## T561 진짜 판의 덤 주문(R10d 5278~5283): 판 · 짝 · 값 · 종 · 해냄 구간 · 돈 표의 짝 · 정산 줄 길이.
+func t561_real_extra() -> String:
+	var errs: Array[String] = []
+	var found: Dictionary = {}
+	for c: Commission in CommissionLibrary.load_tree(COMMISSION_DIR):
+		if c.extra_order != null:
+			found[c.resource_path.get_file()] = c
+	var names: Array = found.keys()
+	names.sort()
+	var want_names: Array = REAL_EXTRA.keys()
+	want_names.sort()
+	_expect(errs, names == want_names, "[①] 덤 주문이 붙은 진짜 판 %s (기대 %s)" % [str(names), str(want_names)])
+	var tip_floor: int = (load(ECONOMY_PATH) as EconomyRules).tip_floor
+	for file: String in names:
+		var c: Commission = found[file]
+		var extra: ExtraOrder = c.extra_order
+		var pair := Meter.cond_key(c.conditions[0]) + "+" + Meter.mod_key(extra.modifier)
+		_expect(errs, pair == str(REAL_EXTRA.get(file, "")), "[② %s] 짝 %s" % [file, pair])
+		var penalty := _penalty_value(extra.modifier)
+		_expect(errs, penalty == 25, "[③ %s] 덤 감점 %d (기대 25)" % [file, penalty])
+		_expect(errs, extra.tip_bonus == ceili(c.tip_max / 2.0), "[③ %s] 팁 몫 %d (기대 %d)" % [file, extra.tip_bonus, ceili(c.tip_max / 2.0)])
+		if extra.modifier is TimedCondition:
+			var bell := extra.modifier as TimedCondition
+			_expect(errs, bell.kind == TimedCondition.Kind.BEFORE and bell.bell_sec == FALLS_BELL and bell.bell_sec >= 30 and bell.bell_sec <= 120,
+				"[③ %s] 종 %s · 종류 %d (기대 전에 %d)" % [file, str(bell.bell_sec), bell.kind, FALLS_BELL])
+		_expect(errs, penalty < 100 - tip_floor, "[④ %s] 덤 한 번 감점 %d가 팁 문턱 여유 %d 이상" % [file, penalty, 100 - tip_floor])
+		_expect(errs, c.modifiers.is_empty() and c.partner == null,"[⑥ %s] modifiers가 비지 않았거나 partner가 있음" % file)
+		var done_len := (SettlementScript.EXTRA_DONE % extra.done_line).length()
+		var missed_len := (SettlementScript.EXTRA_MISSED % extra.missed_line).length()
+		_expect(errs, done_len <= ClientLine.SETTLE_MAX and missed_len <= ClientLine.SETTLE_MAX, "[⑦ %s] 정산 줄 %d · %d자 (상한 %d)" % [file, done_len, missed_len, ClientLine.SETTLE_MAX])
+		print("INFO T561 진짜 덤 판 %s · 짝 %s · 종 %s" % [file, pair, str(extra.modifier.get("bell_sec")) if extra.modifier is TimedCondition else "-"])
+	return _result(errs)
 
 
 ## ⑩ 돈 표: 시험 둘 × 흥정 둘 × 줄 넷의 정산 합을 상수 표 MONEY와 견준다.

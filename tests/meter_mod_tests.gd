@@ -324,6 +324,7 @@ func t554_layout() -> String:
 	all_trees.append_array(CommissionLibrary.load_tree(COMMISSION_DIR))
 	all_trees.append_array(CommissionLibrary.load_tree(TRIAL_DIR))
 	var real_n := 0
+	var extra_n := 0
 	for c: Commission in all_trees:
 		if DuelHud.has_meter(c) and not c.modifiers.is_empty():
 			real_n += 1
@@ -331,7 +332,11 @@ func t554_layout() -> String:
 			_check_case(errs, rr, "진짜 " + c.resource_path.get_file())
 			# ⑤ 카드
 			_expect(errs, SelectScript.condition_lines(c) <= SelectScript.COND_LINES, "[⑤ %s] 카드 조건 %d줄" % [c.resource_path.get_file(), SelectScript.condition_lines(c)])
+		elif DuelHud.has_meter(c) and c.modifiers.is_empty() and c.extra_order != null:
+			extra_n += 1
+			_check_case(errs, _measure_case(duel_a, c.with_extra_order().duplicate(true) as Commission), "진짜 덤 " + c.resource_path.get_file())
 	print("INFO T554 ② 진짜 게이지 + 덧조건 판 %d" % real_n)
+	print("INFO T554 ② 게이지 + 덤 사본 %d" % extra_n)
 	for key: String in ROWS:
 		var open: Array = PAIRS[key]
 		if open.is_empty():
