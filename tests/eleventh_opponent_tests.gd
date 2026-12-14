@@ -22,13 +22,14 @@ const STYLE_NAME := "가면 놀이"
 const HINT_CHAIN := "박마다 받아라"
 ## 고유 색(결정 2124): 라일락빛.
 const SIG_COLOR := Color(0.88, 0.62, 1.0, 1.0)
-const FROM_DAYS: Array[int] = [25, 28, 31, 34]
+const FROM_DAYS: Array[int] = [25, 28, 31, 34, 122]
 ## 단마다의 공격 이름(결정 2126). 순서는 상관없다.
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "가면 놀이"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "가면 놀이"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "가면 놀이", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "가면 놀이", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "가면 놀이", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "가면 놀이", "겹찌르기", "찌르고 베기"],
 ]
 ## 1단 고유 길의 줄(style_tests.gd `_row`의 꼴 — 결정 2125의 표).
@@ -42,8 +43,9 @@ const MIN_HUE_GAP := 0.06
 const MIN_OWN_DIST := 0.25
 ## T414 ⑤: 고유 예비 동작의 수와 길마다의 바닥 비율(길 수 분의 1의 절반).
 const TELL_COUNT := 40
+const TELL_COUNT_SIX := 120
 const TELL_SEEDS := 8
-const TELL_TIERS: Array[int] = [0, 1, 3]
+const TELL_TIERS: Array[int] = [0, 1, 3, 5]
 const DELTA := 1.0 / 60.0
 
 var _tree: SceneTree
@@ -56,7 +58,7 @@ var _habit_t: HabitT = HabitT.new()
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T413", "name": "열한째 상대: 이름 · 갈래 · 제 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 버릇 하나 · T113 · T114", "fn": t413_eleventh_opponent},
+		{"id": "T413", "name": "열한째 상대: 이름 · 갈래 · 제 몸 · 판정 값이 바르톨로와 같다 · 단 여섯(6단은 2막 늦은 단 — 112b) · 버릇 하나 · T113 · T114", "fn": t413_eleventh_opponent},
 		{"id": "T414", "name": "가면 놀이의 꼴: 같은 예비 · 쌍의 같은 첫 칸 · 휩쓸기와 이어 베기 · 귀띔 · 예비 시작에 다 정해짐", "fn": t414_mask_play},
 		{"id": "T415", "name": "로산나의 그림 데이터: 스물한 장의 크기와 폴더, 팔 셋의 키 · 회전 · 층 · 윤곽선 · 칼끝, sword_at, 포즈의 팔 열쇠, 몸의 식(목 · 꼭대기 · 머리 가운데 · 모자 쓴 꼭대기 · 발끝 · 키와 순위), 다리 관절, 몸통 그림의 폭과 골반 아래", "fn": t415_rosanna_art},
 	]
@@ -118,17 +120,17 @@ func t413_eleventh_opponent() -> String:
 		errs.append("몸이 로산나의 그림 데이터가 아니다 (%s)" % ("없음" if rosa.art == null else rosa.art.resource_path))
 	if Stage6.ART_PENDING.has("opponent_11.tres"):
 		errs.append("stage6_tests.gd ART_PENDING에 opponent_11.tres가 아직 있다(078b가 비웠다)")
-	# ④ 단 다섯 · 날.
-	if rosa.tier_count() != 5 or rosa.tiers.size() != FROM_DAYS.size():
-		errs.append("단 %d개 (기대 5)" % rosa.tier_count())
+	# ④ 단 여섯 · 날.
+	if rosa.tier_count() != 6 or rosa.tiers.size() != FROM_DAYS.size():
+		errs.append("단 %d개 (기대 6)" % rosa.tier_count())
 	else:
 		for i in FROM_DAYS.size():
 			if rosa.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 날 %d (기대 %d)" % [i + 2, rosa.tiers[i].from_day, FROM_DAYS[i]])
-	var day_tiers := [rosa.tier_for_day(24), rosa.tier_for_day(25), rosa.tier_for_day(27), rosa.tier_for_day(28), rosa.tier_for_day(30), rosa.tier_for_day(31), rosa.tier_for_day(33), rosa.tier_for_day(34), rosa.tier_for_day(99)]
-	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4]:
-		errs.append("날이 단을 못 고른다 (24 · 25 · 27 · 28 · 30 · 31 · 33 · 34 · 99 → %s)" % str(day_tiers))
-	if rosa.style_label(1) != "로산나 · 가면 놀이" or rosa.style_label(25) != "로산나 · 가면 놀이 2단" or rosa.style_label(99) != "로산나 · 가면 놀이 5단":
+	var day_tiers := [rosa.tier_for_day(24), rosa.tier_for_day(25), rosa.tier_for_day(27), rosa.tier_for_day(28), rosa.tier_for_day(30), rosa.tier_for_day(31), rosa.tier_for_day(33), rosa.tier_for_day(34), rosa.tier_for_day(99), rosa.tier_for_day(121), rosa.tier_for_day(122)]
+	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5]:
+		errs.append("날이 단을 못 고른다 (24 · 25 · 27 · 28 · 30 · 31 · 33 · 34 · 99 · 121 · 122 → %s)" % str(day_tiers))
+	if rosa.style_label(1) != "로산나 · 가면 놀이" or rosa.style_label(25) != "로산나 · 가면 놀이 2단" or rosa.style_label(99) != "로산나 · 가면 놀이 5단" or rosa.style_label(122) != "로산나 · 가면 놀이 6단":
 		errs.append("style_label '%s' · '%s' · '%s'" % [rosa.style_label(1), rosa.style_label(25), rosa.style_label(99)])
 	var lists := _s._tier_lists(rosa)
 	if lists.size() != TIER_NAMES.size():
@@ -434,6 +436,9 @@ func _hint_errors(routes: Array[AttackData]) -> Array[String]:
 ## ⑤ 그 단의 고유 뿌리 하나를 되풀이하는 상대로 고유 예비 마흔 번을 돌려 길마다 센다(시드를 바꿔 가며 이어 채운다).
 func _measure_tells(errs: Array[String], rosa: OpponentData, tier_index: int) -> void:
 	var label := "%d단" % (tier_index + 1)
+	# 6단은 길 여섯이라 40으로는 바닥 밑 확률이 크다(결정 2939 덧) — 바닥 비율은 그대로, 수만 120.
+	var want := TELL_COUNT_SIX if tier_index == 5 else TELL_COUNT
+	var seeds := TELL_SEEDS * 3 if tier_index == 5 else TELL_SEEDS
 	var tiered := rosa.at_tier(tier_index)
 	var root: AttackData = null
 	for atk in tiered.attacks:
@@ -456,8 +461,8 @@ func _measure_tells(errs: Array[String], rosa: OpponentData, tier_index: int) ->
 		counts.append(0)
 	var seen := 0
 	var mismatched := 0
-	for seed_value in range(1, TELL_SEEDS + 1):
-		if seen >= TELL_COUNT:
+	for seed_value in range(1, seeds + 1):
+		if seen >= want:
 			break
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_value
@@ -467,10 +472,10 @@ func _measure_tells(errs: Array[String], rosa: OpponentData, tier_index: int) ->
 		var bot := Bot.new(core, {})
 		core.step(1)
 		var known := 0
-		while not core.ended and core.time < rules.time_limit + 10.0 and seen < TELL_COUNT:
+		while not core.ended and core.time < rules.time_limit + 10.0 and seen < want:
 			core.tick(DELTA)
 			var tells: Array = core.record.of_type(DuelRecord.TELL_START)
-			while known < tells.size() and seen < TELL_COUNT:
+			while known < tells.size() and seen < want:
 				var ev: Dictionary = tells[known]
 				known += 1
 				var atk := ev["attack"] as AttackData
@@ -489,9 +494,9 @@ func _measure_tells(errs: Array[String], rosa: OpponentData, tier_index: int) ->
 					mismatched += 1
 					errs.append("[⑤ %s] 뽑힌 높이 %d개 (타격 %d개)" % [label, picked_heights.size(), 1 + atk.chain.size()])
 			bot.update()
-	if seen < TELL_COUNT:
-		errs.append("[⑤ %s] 고유 예비 %d번만 났다 (기대 %d)" % [label, seen, TELL_COUNT])
-	var floor_count := float(TELL_COUNT) * 0.5 / float(routes.size())
+	if seen < want:
+		errs.append("[⑤ %s] 고유 예비 %d번만 났다 (기대 %d)" % [label, seen, want])
+	var floor_count := float(want) * 0.5 / float(routes.size())
 	for i in routes.size():
 		if float(counts[i]) < floor_count:
 			errs.append("[⑤ %s] 길 %d(%s)가 %d번 (바닥 %.1f)" % [label, i, "휩쓸기" if routes[i].sweep else "이어 베기", counts[i], floor_count])

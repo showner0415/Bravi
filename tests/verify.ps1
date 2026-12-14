@@ -303,14 +303,14 @@ $extra = @{
 	oncesaffronwrong = @('-Commission', 'res://data/commissions/variants/saffron_hand.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Counter', 'hand', '-Finisher', 'top', '-Miss', '0.1')
 	oncefeud = @('-Commission', 'res://data/commissions/variants/easter_feud.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'head')
 	oncefeudwrong = @('-Commission', 'res://data/commissions/variants/easter_feud.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'head', '-Miss', '0.1')
-	# Plan 078 decision 2130: the eleventh opponent Rosanna (opponent_11, opening 3). rosa = tiers 1..5 hold bot (routes lines), rosaparry = the beat bot, rosaread = the reading hand (-Guard read: holds a sweep, parries every beat of a chain), rosahead = head counter with habit lines at tiers 1 and 5; rosamask* = the recurring commission clara_mask.tres at the last tier (head finisher; wrong adds -Miss 0.1; read adds -Guard read).
+	# Plan 078 decision 2130: the eleventh opponent Rosanna (opponent_11, opening 3). rosa = tiers 1..5 hold bot (routes lines), rosaparry = the beat bot, rosaread = the reading hand (-Guard read: holds a sweep, parries every beat of a chain), rosahead = head counter with habit lines at tiers 1 and 5; rosamask* = the recurring commission clara_mask.tres at tier 5 = Rosanna's 5th (plan 112b: tier 6 starts on day 122) (head finisher; wrong adds -Miss 0.1; read adds -Guard read).
 	rosa = @('-Opponent', 'res://data/opponents/opponent_11.tres', '-Opening', '3', '-Nine', '-Tier', '1,2,3,4,5', '-Runs', '40')
 	rosaparry = @('-Opponent', 'res://data/opponents/opponent_11.tres', '-Opening', '3', '-Nine', '-Tier', '1,2,3,4,5', '-Runs', '40', '-Guard', 'parry', '-Jitter', '0.15')
 	rosaread = @('-Opponent', 'res://data/opponents/opponent_11.tres', '-Opening', '3', '-Nine', '-Tier', '1,2,3,4,5', '-Runs', '40', '-Guard', 'read', '-Jitter', '0.15')
 	rosahead = @('-Opponent', 'res://data/opponents/opponent_11.tres', '-Opening', '3', '-Nine', '-Tier', '1,5', '-Runs', '40', '-Counter', 'head', '-Habits')
-	rosamask = @('-Commission', 'res://data/commissions/variants/clara_mask.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'head')
-	rosamaskwrong = @('-Commission', 'res://data/commissions/variants/clara_mask.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'head', '-Miss', '0.1')
-	rosamaskread = @('-Commission', 'res://data/commissions/variants/clara_mask.tres', '-Opening', '3', '-Nine', '-Tier', 'last', '-Runs', '60', '-Finisher', 'head', '-Guard', 'read', '-Jitter', '0.15')
+	rosamask = @('-Commission', 'res://data/commissions/variants/clara_mask.tres', '-Opening', '3', '-Nine', '-Tier', '5', '-Runs', '60', '-Finisher', 'head')
+	rosamaskwrong = @('-Commission', 'res://data/commissions/variants/clara_mask.tres', '-Opening', '3', '-Nine', '-Tier', '5', '-Runs', '60', '-Finisher', 'head', '-Miss', '0.1')
+	rosamaskread = @('-Commission', 'res://data/commissions/variants/clara_mask.tres', '-Opening', '3', '-Nine', '-Tier', '5', '-Runs', '60', '-Finisher', 'head', '-Guard', 'read', '-Jitter', '0.15')
 	# Plan 094 decision 2249: Ines's sister S1 copy throw_match_s1_kept.tres (same spar duel as throw_match) at tier 8 = Bartolo's 8th (plan 112: tier 9 starts on day 106) (opening 3); wrong adds -Miss 0.1.
 	ines1spar = @('-Commission', 'res://data/commissions/variants/throw_match_s1_kept.tres', '-Opening', '3', '-Nine', '-Finisher', 'off', '-Runs', '60', '-Tier', '8')
 	ines1sparwrong = @('-Commission', 'res://data/commissions/variants/throw_match_s1_kept.tres', '-Opening', '3', '-Nine', '-Finisher', 'off', '-Runs', '60', '-Tier', '8', '-Miss', '0.1')
@@ -413,7 +413,7 @@ $extra = @{
 	league8 = @('-Commission', 'res://data/commissions/story/league_serafina.tres', '-Opening', '3', '-Nine', '-Runs', '40', '-Habits', '-Tier', '4,5', '-Finisher', 'arm')
 	league8keep = @('-Commission', 'res://data/commissions/story/league_serafina.tres', '-Opening', '3', '-Nine', '-Runs', '40', '-Habits', '-Tier', '4,5', '-Finisher', 'arm', '-Guard', 'keep')
 	league8side = @('-Commission', 'res://data/commissions/story/league_leandro.tres', '-Opening', '3', '-Nine', '-Runs', '40', '-Habits', '-Tier', '1,2', '-Chase', '1')
-	# Plan 085 decision 2436: masterpiece and wedding chains (Marzia with -Meet mid except the hold) and the one-off draper_awning, opening 3. Tier is the day's tier (13: 46=1, 51=2, 55=4, 58=5; 03/07/11 last, except wed2* at tier 7 = Lorenzo's 7th (plan 112)); *wrong adds -Miss 0.1; mast2rash drops -Patient; wed1naive/wed1low swap the disarm counter for disarm_naive/disarm_low.
+	# Plan 085 decision 2436: masterpiece and wedding chains (Marzia with -Meet mid except the hold) and the one-off draper_awning, opening 3. Tier is the day's tier (13: 46=1, 51=2, 55=4, 58=5; 03/07 last, 11 at tier 5 for awning* (plan 112b), except wed2* at tier 7 = Lorenzo's 7th (plan 112)); *wrong adds -Miss 0.1; mast2rash drops -Patient; wed1naive/wed1low swap the disarm counter for disarm_naive/disarm_low.
 	mast1 = @('-Commission', 'res://data/commissions/chains/masterpiece_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Meet', 'mid', '-Counter', 'thrust')
 	mast1wrong = @('-Commission', 'res://data/commissions/chains/masterpiece_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Meet', 'mid', '-Counter', 'thrust', '-Miss', '0.1')
 	mast2 = @('-Commission', 'res://data/commissions/chains/masterpiece_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Patient')
@@ -429,8 +429,8 @@ $extra = @{
 	wed2wrong = @('-Commission', 'res://data/commissions/chains/wedding_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '7', '-Miss', '0.1')
 	wed3 = @('-Commission', 'res://data/commissions/chains/wedding_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'top')
 	wed3wrong = @('-Commission', 'res://data/commissions/chains/wedding_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'top', '-Miss', '0.1')
-	awning = @('-Commission', 'res://data/commissions/variants/draper_awning.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last')
-	awningwrong = @('-Commission', 'res://data/commissions/variants/draper_awning.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Miss', '0.1')
+	awning = @('-Commission', 'res://data/commissions/variants/draper_awning.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5')
+	awningwrong = @('-Commission', 'res://data/commissions/variants/draper_awning.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5', '-Miss', '0.1')
 	# Plan 087 decision 2516: relic/physician chains, opening 3 (relic2 patient + habits, relic4 parry + disarm counter like wed1).
 	relic2 = @('-Commission', 'res://data/commissions/chains/relic_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Patient', '-Habits')
 	relic4 = @('-Commission', 'res://data/commissions/chains/relic_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm', '-Finisher', 'off')

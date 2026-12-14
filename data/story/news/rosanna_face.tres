@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"rosanna_face"
+text = "피포 공방 뒷마당에서 로산나가 맨얼굴로 낮은 칼을 익힌다고 한다. 판에서는 여전히 가면이라나."
+after_chapter = &"purse"
+wait_days = 15
+needs_end = ""
+requires_flags = PackedStringArray("knot.carnival", "carnival_kept")
+excluded_flags = PackedStringArray()

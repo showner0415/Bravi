@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"rosanna_mask"
+text = "가면 놀이패의 로산나가 가면을 새로 맞췄다고 한다. 놀이도 새로 짰다나."
+after_chapter = &"purse"
+wait_days = 15
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray("carnival_kept")
