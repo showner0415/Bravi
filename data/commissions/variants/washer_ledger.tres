@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+[ext_resource type="Script" path="res://scripts/commission/extra_order.gd" id="8_extra"]
 
 [sub_resource type="Resource" id="condition_hold"]
 script = ExtResource("3_hold")
@@ -13,6 +15,19 @@ blocks_needed = 8
 early_touch_penalty = 35
 early_hint = "아직이에요"
 ready_text = "이제 쳐요"
+
+[sub_resource type="Resource" id="extra_modifier"]
+script = ExtResource("7_forbid")
+kind = 0
+penalty_per = 25
+
+[sub_resource type="Resource" id="extra_order"]
+script = ExtResource("8_extra")
+modifier = SubResource("extra_modifier")
+tip_bonus = 10
+ask_line = "할 수 있다면 다 받은 뒤에도 찌르지는 말아 주세요."
+done_line = "세라피나가 장부를 뒤져도 찌른 데가 없대요."
+missed_line = "세라피나가 찌른 자리에 밑줄을 그었대요."
 
 [resource]
 script = ExtResource("1_commission")
@@ -25,6 +40,7 @@ opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+extra_order = SubResource("extra_order")
 base_reward = 40
 tip_max = 20
 reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}

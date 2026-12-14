@@ -15,13 +15,13 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 167
+const ROW_COUNT := 171
 const KIND_COUNT := 12
 
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 쉰셋 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰 쉰넷 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
 	]
 
 
@@ -497,6 +497,14 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "bet_falls.tres", "종 뒤 세 번(덤 안 맡음)", late3, win, 100, 100, true, 125.0))
 	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 전 세 번", [_stagger(5.0), _stagger(12.0), _stagger(19.0)], win, 100, 100, true, 20.0))
 	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 뒤 세 번", late3, win, 75, 75, true, 125.0))
+	# R11a 넬라 판의 덤(5307): 위 시험 받아 주기 대본이 진짜 판에서 맡음 · 안 맡음으로 갈린다.
+	var held_twice: Array = held_x.duplicate()
+	held_twice.append(_attack(19.0, AR.GRAZE, PART.TORSO))
+	held_twice.append(_attack(20.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "washer_ledger.tres", "받고 찔러 끝냄(덤 안 맡음)", held_thrust, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 베어 끝냄", held_slash, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 찔러 끝냄", held_thrust, win, 75, 75, true))
+	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 헛찌르고 찔러 끝냄", held_twice, win, 50, 50, true))
 	return rows
 
 

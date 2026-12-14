@@ -113,7 +113,7 @@ func _ready() -> void:
 		["counter-after-hatter", _counter_after_hatter], ["counter-after-baker", _counter_after_baker], ["duel-close-hat", _duel_close_hat],
 		["counter-close-baker", _counter_close_baker], ["counter-rival-milliner", _counter_rival_milliner], ["counter-dun-master", _counter_dun_master],
 		["duel-hold-early", _duel_hold_early], ["duel-hold-full", _duel_hold_full],
-		["counter-washer-ledger", _counter_washer_ledger], ["duel-hold-ledger", _duel_hold_ledger],
+		["counter-washer-ledger", _counter_washer_ledger], ["counter-washer-taken", _counter_washer_taken], ["duel-hold-ledger", _duel_hold_ledger],
 		["counter-proxy-challenge", _counter_proxy_challenge], ["counter-return-hatter", _counter_return_hatter], ["counter-return-baker", _counter_return_baker],
 		["counter-washer-hand", _counter_washer_hand], ["select-posture", _select_posture],
 		["counter-swarm-customs", _counter_swarm_customs], ["counter-spice-armband", _counter_spice_armband], ["counter-customs-boots", _counter_customs_boots],
@@ -1103,6 +1103,16 @@ func _counter_washer_ledger() -> String:
 	day.flags = PackedStringArray(["tomaso_helped", "sparred_master"])
 	_screen(Session.COUNTER_PATH, day)
 	return "카운터: 6일차 셋째 손님 — 세탁부 넬라의 받아 주기(로렌초 1단)"
+
+
+func _counter_washer_taken() -> String:
+	var commissions: Array[Commission] = [load(WASHER_LEDGER_PATH), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.day_number = 6
+	day.flags = PackedStringArray(["tomaso_helped", "sparred_master"])
+	day.take_extra()
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 6일차 넬라 — 덤 주문을 맡은 뒤(받아 주기 + 찌르기 금지)"
 
 
 func _duel_hold_ledger() -> String:

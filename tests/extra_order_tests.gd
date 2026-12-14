@@ -22,8 +22,8 @@ const ECONOMY_PATH := "res://data/economy_rules.tres"
 const R10B_BLOOD := "res://data/trials/r10b_blood_stand.tres"
 const R10B_HOLD := "res://data/trials/r10b_hold_no_thrust.tres"
 const FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
-## R10d(5278): 덤 주문이 붙은 진짜 판과 짝. 판을 더하거나 빼면 이 표와 T490 · 판 R14를 함께 고친다.
-const REAL_EXTRA := {"bet_falls.tres": "SPAR+BEFORE"}
+## R10d(5278): 덤 주문이 붙은 진짜 판과 짝. 판을 더하거나 빼면 이 표와 T490 · T562 · 판 R14를 함께 고친다.
+const REAL_EXTRA := {"bet_falls.tres": "SPAR+BEFORE", "washer_ledger.tres": "HOLD+THRUST"}
 ## bet_falls 덤의 종(초) — 작업 0-3의 봇 평균을 5초 단위로 올림(5283).
 const FALLS_BELL := 50
 const WASHER_PATH := "res://data/commissions/variants/washer_ledger.tres"
@@ -45,7 +45,7 @@ const R10D_DONE := "세라피나가 장부를 뒤져도 찌른 데가 없대요.
 const R10D_MISSED := "세라피나가 찌른 자리에 밑줄을 그었대요."
 const R10D_TALL := 459.0
 const R10D_BOTTOM := 513.0
-const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH}
+const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH, "washer": WASHER_PATH}
 ## 시험 둘의 돈 표(T556 ⑩, 판 R13 ④의 표): 줄 = [안 맡음 100점 · 맡음 100점 · 맡고 한 번 어김 75점 · 맡고 두 번 어김 50점]의 정산 합(보수 + 팁).
 ## 평판 덧붙임 0 · 업그레이드 없음 기준. 값은 규칙에서 손셈한 것 — 값을 고치면 판 R13 표도 고친다.
 ## falls의 넷째 줄은 둘만 넘어뜨리고 시간이 다 된 판(50점 — 종 덤은 조건으로 끝난 판만 깎는다).
@@ -53,6 +53,7 @@ const MONEY := {
 	"falls": {"plain": [100, 115, 102, 44], "haggle": [121, 136, 76, 46]},
 	"blood": {"plain": [45, 53, 46, 19], "haggle": [54, 62, 33, 20]},
 	"hold": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
+	"washer": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
 }
 const MONEY_SCORES: Array[int] = [100, 100, 75, 50]
 
@@ -506,6 +507,7 @@ func t558_screens() -> String:
 	_check_settlement(errs)
 	_check_card(errs)
 	_check_real_card(errs, FALLS_PATH)
+	_check_real_card(errs, WASHER_PATH)
 	return _result(errs)
 
 
@@ -687,7 +689,7 @@ func _check_real_card(errs: Array[String], path: String) -> void:
 
 ## T556 ① C2: 시험 `.tres`로 사본을 만든 뒤 다시 load해도 원본이 그대로(캐시의 같은 객체).
 func _check_trial_copy(errs: Array[String]) -> void:
-	for path: String in [R10B_BLOOD, R10B_HOLD, FALLS_PATH]:
+	for path: String in [R10B_BLOOD, R10B_HOLD, FALLS_PATH, WASHER_PATH]:
 		var source := load(path) as Commission
 		var mods := source.modifiers.size()
 		var tip := source.tip_max
@@ -869,9 +871,48 @@ func t562_bubble() -> String:
 	if washer == null or washer.extra_order == null:
 		print("INFO T562 ② 넬라 덤 없음 — 건너뜀")
 	else:
-		print("INFO T562 ② 넬라 덤 있음 — 진짜 하루 꼴(6 · 7일차)은 C2에서 켠다")
+		for real: Array in REAL_DAYS:
+			_check_bubble_real(errs, int(real[0]), real[1] as Array, int(real[2]))
+		_check_refutation_real(errs)
 	_check_refutation(errs)
 	return _result(errs)
+
+
+# T562 ②: 진짜 하루 꼴 — 넬라가 서는 날(6일차 셋째 · 7일차 둘째)과 그 날의 플래그 · 앞서 치를 손님 수(ui_shots의 counter-tale-first · -return과 같다).
+const REAL_DAYS := [
+	[6, ["tomaso_helped", "sparred_master"], 2],
+	[7, ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master"], 1],
+]
+
+
+## 진짜 일정 · 평판 규칙의 하루 아침에서 before명을 치르고 다음 손님의 카운터에 선 DayState(ui_shots의 _tale_morning · _tale_meet).
+func _real_day(day_number: int, flags_value: Array, before: int) -> DayState:
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), load(Session.SCHEDULE_PATH), load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 999, "owned": [],
+		"reputation": 20, "dice_seed": 7, "flags": flags_value + ["story.prologue"]})
+	for step in before:
+		day.accept()
+		day.finish_duel(_d._record(DT.EndReason.CONDITION))
+		day.proceed()
+	return day
+
+
+func _check_bubble_real(errs: Array[String], day_number: int, flags_value: Array, before: int) -> void:
+	var day := _real_day(day_number, flags_value, before)
+	var tag := "② %d일차" % day_number
+	var current := day.current_commission()
+	if current == null or current.resource_path.get_file() != "washer_ledger.tres":
+		errs.append("[%s] 선 손님이 넬라가 아님(%s) — 일정이 바뀜, 찍기의 counter-tale-first · -return도 함께 볼 것" % [tag, current.client_name if current != null else "없음"])
+		return
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
+	var first := _bubble_need(screen)
+	_d._press(screen, "ExtraOrder")
+	var after := _bubble_need(screen)
+	_expect_bubble(errs, "%s 맡기 전" % tag, first)
+	_expect_bubble(errs, "%s 맡은 뒤" % tag, after)
+	if not first.is_empty() and not after.is_empty():
+		print("INFO T562 ② %d일차 맡기 전 %.0f/%.0f · 맡은 뒤 %.0f/%.0f · 여유 %.0f" % [day_number, float(first["tall"]), float(first["bottom"]), float(after["tall"]), float(after["bottom"]), BUBBLE_TALL_MAX - maxf(float(first["tall"]), float(after["tall"]))])
+	screen.free()
 
 
 ## 판 하나를 찍기와 같은 하루(경제 · 카탈로그 · 평판 규칙, 뒤에 고리대금 · 가난한 손님)의 첫 손님으로 세운다.
@@ -1007,3 +1048,31 @@ func _check_refutation(errs: Array[String]) -> void:
 	_expect(errs, tall > BUBBLE_TALL_MAX or bottom > BUBBLE_BOTTOM_MAX, "[⑤a] 규칙이 R10d의 두 줄 꼴을 못 잡음(%.0f/%.0f)" % [tall, bottom])
 	_expect(errs, absf(tall - R10D_TALL) <= 6.0, "[⑤a] 셈 높이 %.0f가 기준 %.0f에서 6보다 멀다" % [tall, R10D_TALL])
 	_expect(errs, absf(bottom - R10D_BOTTOM) <= 6.0, "[⑤a] 셈 글 바닥 %.0f가 기준 %.0f에서 6보다 멀다" % [bottom, R10D_BOTTOM])
+
+
+## ⑤b 반증: 진짜 하루 6일차 꼴(counter-tale-first)에 R10d의 두 줄 글을 얹으면 같은 기준 수(459 · 513 — 그때 counterfit이 잰 두 장이 같았다, 5285)에 닿는다.
+func _check_refutation_real(errs: Array[String]) -> void:
+	var real: Array = REAL_DAYS[0]
+	var day := _real_day(int(real[0]), real[1] as Array, int(real[2]))
+	var current := day.current_commission()
+	if current == null or current.extra_order == null:
+		errs.append("[⑤b] 진짜 6일차 셋째 손님에 덤이 없음")
+		return
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
+	var line := screen.find_child("ExtraLine", true, false) as Label
+	if line == null:
+		errs.append("[⑤b] 진짜 하루의 카운터에 ExtraLine이 없음")
+		screen.free()
+		return
+	line.text = R10D_OFFER % [current.extra_order.ask_line, current.extra_order.modifier.describe(), day.extra_tip_gain()]
+	var need := _bubble_need(screen)
+	screen.free()
+	if need.is_empty():
+		errs.append("[⑤b] 말풍선 상자를 못 찾음")
+		return
+	var tall := float(need["tall"])
+	var bottom := float(need["bottom"])
+	print("INFO T562 ⑤b 셈 %.0f/%.0f · 기준 %.0f/%.0f" % [tall, bottom, R10D_TALL, R10D_BOTTOM])
+	_expect(errs, tall > BUBBLE_TALL_MAX or bottom > BUBBLE_BOTTOM_MAX, "[⑤b] 규칙이 R10d의 두 줄 꼴을 못 잡음(%.0f/%.0f)" % [tall, bottom])
+	_expect(errs, absf(tall - R10D_TALL) <= 6.0, "[⑤b] 셈 높이 %.0f가 기준 %.0f에서 6보다 멀다" % [tall, R10D_TALL])
+	_expect(errs, absf(bottom - R10D_BOTTOM) <= 6.0, "[⑤b] 셈 글 바닥 %.0f가 기준 %.0f에서 6보다 멀다" % [bottom, R10D_BOTTOM])
