@@ -12,7 +12,7 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const IDLE_SRC := "res://scripts/duel/opponent_idle.gd"
 const VIEW_SRC := "res://scripts/duel/opponent_view.gd"
 const BANNED := ["TIME", "get_ticks", "create_tween", "set_loops", "Particles", "brain", "DuelCore"]
-const COUNT := 14
+const COUNT := 15
 const EPS := 1e-4
 
 var _tree: SceneTree
@@ -242,7 +242,7 @@ func t869_data_limits() -> String:
 	return _result(errs)
 
 
-## [그림 칸]: 열넷의 주기가 7427 상한 안이고 서로 다르며 배율은 0~1.
+## [그림 칸]: COUNT의 주기가 7427 상한 안이고 서로 다르며 배율은 0~1.
 func _art_slots(errs: Array[String]) -> void:
 	var seen: Array[float] = []
 	for n in range(1, COUNT + 1):
@@ -258,7 +258,7 @@ func _art_slots(errs: Array[String]) -> void:
 		seen.append(p)
 
 
-## [화면] 7431: 열넷 × 세 간격의 절대 상한, 교전의 비의 상한(예비 동작 첫 움직임 · 방심 차이의 1/4).
+## [화면] 7431: COUNT × 세 간격의 절대 상한, 교전의 비의 상한(예비 동작 첫 움직임 · 방심 차이의 1/4).
 func _screen_limits(errs: Array[String], data: AmbientMotionData) -> void:
 	_open_door()
 	var view := _spawn_view()

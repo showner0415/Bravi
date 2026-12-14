@@ -82,7 +82,7 @@
 		opponent_12 = @{ Art = 'ferruccio'; Ui = @('select-ferruccio') }
 		opponent_13 = @{ Art = 'marzia'; Ui = @('select-marzia') }
 		opponent_14 = @{ Art = 'ugo'; Ui = @('select-ugo') }
-		opponent_15 = @{ Art = 'bartolo'; Ui = @('select-zanobi') }
+		opponent_15 = @{ Art = 'zanobi'; Ui = @('select-zanobi') }
 		opponent_16 = @{ Art = 'cornelia'; Ui = @('select-diamante') }
 	}
 
