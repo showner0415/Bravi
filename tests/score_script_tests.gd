@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 285
+const ROW_COUNT := 297
 const KIND_COUNT := 12
 
 
@@ -695,6 +695,29 @@ func _rows() -> Array[Dictionary]:
 		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "hatter_apprentice.tres", "실수",
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	# 113d의 한 번뿐인 판 여섯(2989): 같은 조건의 앞 줄을 경로만 바꿔 쓴다. adele_pass(첫 피): hatter_apprentice 줄. pippo_smoke(몸통 유효타만 + 밀착에서 끝내기): dyers_1 줄의 끝 부위만 몸통. gambler_tent(무장 해제 셋): inn_3 줄.
+	rows.append(_row(VARIANTS + "adele_pass.tres", "해냄",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "adele_pass.tres", "실수",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	rows.append(_row(VARIANTS + "pippo_smoke.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(7.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "pippo_smoke.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "gambler_tent.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "gambler_tent.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# orsola_moot(다리 · 스침도): physician_2 줄에서 노림 부위만 다리. hive_boar(받아 주기 여덟): relic_2 줄. dojo_zanobi(대련 셋): purse_tomaso 줄.
+	rows.append(_row(VARIANTS + "orsola_moot.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "orsola_moot.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)],
+		win, 50, 50, true))
+	rows.append(_row(VARIANTS + "hive_boar.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "hive_boar.tres", "실수", rash, win, 55, 55, true))
+	rows.append(_row(VARIANTS + "dojo_zanobi.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dojo_zanobi.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
 	# R10a의 게이지 판 덧조건(5228): 본 조건 셈 − 덧조건 감점(맞음 금지는 잰 뒤 25로 굳힘 — 5229).
 	var untouched: Array = []
 	for i in 6:

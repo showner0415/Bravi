@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/adele.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "공증인 견습 아델레"
+dialogue = "공증인 견습 아델레예요. 길잡이 우고 영감님이 순례자 명부에 제 이름이 삯꾼으로 적혔다며 공증소에 결투장을 냈어요. 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 베는 분이에요.
+스승님 대신 제가 맡은 명부예요. 종이 앞에서 피를 길게 볼 순 없으니 첫 피만 내 주세요. 판이 끝나면 길잡이로 고쳐 적어 드릴 거예요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에서 판이 멈췄어요. 명부에는 길잡이 우고라고 고쳐 적었어요."
+decline_line = "그럼 스승님께 넘길게요. 제 첫 명부였는데."
+fail_line = "판이 엉망이 됐어요. 명부도 저도 체면이 없네요. 값은 못 드려요."
+partial_line = "첫 피는 났는데 깔끔하지 않았어요. 덜게요."
+haggle_agree_line = "견습 삯을 털어 조금 더 얹을게요."
+haggle_refuse_line = "견습 주머니로는 거기까지예요."

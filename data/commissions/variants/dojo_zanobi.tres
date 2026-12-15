@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/agostino.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마라"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "검술 사범 아고스티노"
+dialogue = "검술 사범 아고스티노다. 자노비라는 젊은 귀족이 내 도장에 끝을 보는 결투장을 들고 왔다. 내 법으로 받겠다 했지만 그쪽은 끝까지를 고집한다. 두 번 물러서 헛치게 하면 곧장 다시 든다더군.
+그쪽이 어떻게 덤비든 너는 대련으로 서라. 스치기만으로 그 자세를 세 번 무너뜨려라. 피는 안 된다. 무너진 뒤에는 칼을 대지 마라. 내 도장 이름이 걸렸다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 2
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "세 번, 깨끗했다. 젊은이는 끝내 칼을 거두지 않았다만, 판은 내 법으로 끝났다."
+decline_line = "그럼 내가 직접 서마. 늙은 다리로라도."
+fail_line = "피를 봤구나. 도장 이름에 값을 매길 수는 없다."
+partial_line = "세 번이라 했는데 모자랐다. 모자란 만큼 덜어 내마."
+haggle_agree_line = "제자 셋 수업료를 얹으마."
+haggle_refuse_line = "도장 살림에 그 값은 없다."

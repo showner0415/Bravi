@@ -259,8 +259,8 @@ func t141_seventh_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == GUGLIELMO_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["fathers_sword_2.tres", "veteran_1.tres", "veteran_4.tres", "wedding_3.tres", "amends_leandro.tres", "bet_falls.tres", "bet_head.tres", "bet_head_pre_hand.tres", "dance_shove.tres", "draper_apron.tres", "draper_apron_pre_act2.tres", "draper_apron_s2.tres", "noble_baker.tres", "pair_hatter.tres", "saffron_hand.tres", "tomaso_oven.tres"]:
-		errs.append("굴리엘모를 거는 의뢰 %s (기대 fathers_sword_2.tres · veteran_1.tres · veteran_4.tres · wedding_3.tres · amends_leandro.tres · bet_falls.tres · bet_head.tres · bet_head_pre_hand.tres · dance_shove.tres · draper_apron.tres · draper_apron_pre_act2.tres · draper_apron_s2.tres · noble_baker.tres · pair_hatter.tres · saffron_hand.tres · tomaso_oven.tres, 계획 057 · 068b · 076 · 076b · 076c · 079 · 085 · 096c · 103 · 113c)" % str(users))
+	if users != ["fathers_sword_2.tres", "veteran_1.tres", "veteran_4.tres", "wedding_3.tres", "amends_leandro.tres", "bet_falls.tres", "bet_head.tres", "bet_head_pre_hand.tres", "dance_shove.tres", "draper_apron.tres", "draper_apron_pre_act2.tres", "draper_apron_s2.tres", "noble_baker.tres", "pair_hatter.tres", "pippo_smoke.tres", "saffron_hand.tres", "tomaso_oven.tres"]:
+		errs.append("굴리엘모를 거는 의뢰 %s (기대 fathers_sword_2.tres · veteran_1.tres · veteran_4.tres · wedding_3.tres · amends_leandro.tres · bet_falls.tres · bet_head.tres · bet_head_pre_hand.tres · dance_shove.tres · draper_apron.tres · draper_apron_pre_act2.tres · draper_apron_s2.tres · noble_baker.tres · pair_hatter.tres · pippo_smoke.tres · saffron_hand.tres · tomaso_oven.tres, 계획 057 · 068b · 076 · 076b · 076c · 079 · 085 · 096c · 103 · 113c · 113d)" % str(users))
 	# ⑦ 갈래 글: 처음 서는 날 앞뒤와 단이 오르는 날, 마지막 단 뒤.
 	if gul.style_label(7) != "굴리엘모 · 치고 빠지기":
 		errs.append("style_label(7) '%s' (기대 '굴리엘모 · 치고 빠지기')" % gul.style_label(7))

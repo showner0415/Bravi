@@ -26,6 +26,7 @@ const R09F_FILES := {
 	"draper_belt": {"main": "part", "part": 2, "mods": [["forbid", 0]]},
 	"appeal_2": {"main": "part", "part": 2, "mods": [["forbid", 1]]},
 	"draper_tent": {"main": "first", "mods": [["close"]]},
+	"pippo_smoke": {"main": "part", "part": 2, "mods": [["close"]]},
 }
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue · success_line · partial_line 가운데 하나에 그대로 든다)
 const PRESERVED := {

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/pippo.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_close"]
+script = ExtResource("4_close")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "가면 공방 주인 피포"
+dialogue = "피포일세. 옆 빵집 굴리엘모의 화덕 연기가 말리던 가면 칠을 다 그을렸네. 굴뚝을 돌려 달랬더니 칼을 뽑더군. 그 양반은 붙어 있으면 셋째에 밀친다네.
+자세를 무너뜨린 뒤 코앞에 바짝 붙어서 몸통, 앞치마에 한 줄만 그어 주게. 다른 데는 베지 말게. 스친 것은 셈에 안 넣네. 그래야 내 얼굴을 볼 걸세."
+opponent = ExtResource("5_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "코앞에서 앞치마에 한 줄. 그 양반이 처음으로 내 가면을 들여다보더군. 굴뚝을 돌리겠다네."
+decline_line = "그럼 창을 닫고 칠하겠네. 숨이 좀 막히겠지만."
+fail_line = "연기는 그대로일세. 칠은 다시 하고, 값은 못 주겠네."
+partial_line = "한 줄은 났는데 자리가 멀었네. 조금 덜겠네."
+haggle_agree_line = "가면 하나 값을 얹겠네."
+haggle_refuse_line = "칠 값이 밀려서 더는 못 내네."
