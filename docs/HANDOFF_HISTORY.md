@@ -2,6 +2,10 @@
 
 `docs/HANDOFF.md`에서 옮긴 지난 기록이다(2026-11-30, 토큰을 줄이려고 — 사용자 지시). 이어 받을 때 통째로 읽지 않는다. 지난 계획의 커밋 · 작업 폴더 · 까닭이 필요할 때만 Grep으로 찾는다. 새로 끝난 문단은 HANDOFF 1번에서 이 파일의 "1. 지난 문단" 머리(가장 위)로 옮긴다.
 
+## 규칙 갈래 R11r2 끝 문단(2026-12-15 옮김)
+
+**R11r2 끝(2026-12-15, 가지 `R11r2-difficulty-path` — R11r 끝 `2929058` 위, 결정 5335~5344, 계획 `docs/plans/R11r2-difficulty-path.md` v2 — 검토 2회, 보고서 `docs/reports/R11r2-difficulty-path.md`).** 커밋: C1 `1d367f6` · C2 `eef11d7` · C3(문서). push 안 함 · 공용(`main`)에 안 듦. **한 일**: ① 13일차 `bet_falls`의 덤을 종 전에 → 맞음 금지(`ForbidCondition` TOUCHED 25 · 팁 +15 그대로, 5336) — 봇 아는 손 감점 판 0 · 모르는 손 47. ② 난이도의 길은 **규칙만 섰다**(5335): 잣대 q = 종 / L, 띠 넷(1~60 · 61~150 · 151~250 · 251~), 종 전에 천장 1.10 · 0.95 · 0.85 · 0.75 · 종 뒤에 바닥 1.25 · 1.35 · 1.45 · 1.55 · 대련 + 종의 몫 9 · 12 · 15 · 18(5340), 새 시험 T573 `tests/difficulty_path_tests.gd` + 길이 표 `PATH_LEN`(걸음 `r11r2len*` 여덟), 1막 판의 값 0줄. ③ 덤의 틀 표(`docs/rules/commissions.md` 덤 단락 — R11c가 쓴다, 5343). **확인**: C1 OK `k1-f66b7f1`, C2 OK `k1-c69b758`, `-Full -Long`은 C3 커밋 글에. **열린 사용자 결정 U1**(보고서 4번 · BACKLOG R11r2-U1): 1막 안에서 길을 보일지 — 가(이대로) / 나(61~98일차 판에 새로, R11r3) / 다(41 · 44일차 종 당김, R11r3). 답이 나 · 다면 R11c의 판 고름과 겹치니 R11c planner에게 함께 넘긴다.
+
 ## 규칙 갈래 R11r 끝 문단(2026-12-15 옮김)
 
 **R11r 끝(2026-12-15, 가지 `R11r-board-fixes` — R11x 끝 `3bb4274` 위, 결정 5328~5334, 계획 `docs/plans/R11r-board-fixes.md` v1.1 — 검토 2회: design REVISE(D1 짧은 낱말의 거짓 통과) · tech APPROVE → 메인이 통과 조건대로 고침 → design APPROVE, 보고서 `docs/reports/R11r-board-fixes.md`).** 커밋: 계획 `44fec95` · C1 · C2 `d230683` · C3(문서). push 안 함 · 공용(`main`)에 안 듦. **한 일**: 판 R14의 고침을 둘로 나눔(5328) — R11r은 글(5297 사연만으로 조건을)만. 새 시험 T572(`tests/story_words_tests.gd` — 조건 · 덧조건마다 사연의 귀띔 문장 밖에 있어야 할 낱말 표, 면제 목록 `STORY_PENDING` 쉰 — 스토리 갈래의 판만, 반증 일곱), 사연 고침 스물아홉(규칙 갈래가 바꾼 판 스물 · 시험 판 아홉 — `dialogue` 줄만), 규칙 `docs/rules/commissions.md` 사연 줄. 값 · 조건 · 골든 0줄. **확인**: C1 check OK `k1-5e439e8`, C2 OK `k1-406150e`, `-Full` OK 같은 열쇠 — 이 트리가 **믿는 바탕**. `-Long` · `-Bots`는 안 돌림(값 0줄). R11x의 선입력 문단은 `docs/HANDOFF_HISTORY.md` 머리에.
