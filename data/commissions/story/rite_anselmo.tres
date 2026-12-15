@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_10.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/anselmo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "치지 마시오"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장 안셀모"
+dialogue = "길드장 안셀모요. 칙령이 조례째 칼을 거두려는 참에, 자노비가 옛 절차대로 끝을 보는 도전장을 냈소. 판관 앞에서 절차가 끝을 보지 않고도 선다는 걸 보이시오. 절차를 아는 바스티아노와 대련이오. 스치기만으로 세 번 무너뜨리되, 무너진 그를 치면 판이 깨지오. 그 사람은 공격이 세 번 막히면 크게 휘두르오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 2
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 55
+tip_max = 25
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "세 번 주저앉고 세 번 일어났소. 판관이 절차의 끝 칸에 결판이라고만 적었소. 약조한 값이오."
+decline_line = "알겠소. 길드는 다른 칼을 세우지 않겠소."
+fail_line = "대련이 깨졌거나 그가 끝내 버텼소. 판관이 칙령 초안을 다시 펼쳤다오. 드릴 것이 없구려."
+partial_line = "무너지긴 했소만 세 번은 못 됐소. 모자란 만큼 덜어 드리리다."

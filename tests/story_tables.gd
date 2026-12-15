@@ -69,6 +69,7 @@ const CROSSOVER := {
 	"circuit_prudenza": {"who": ["opponent_15.tres"], "decision": 2978},
 	"league_serafina": {"who": ["opponent_15.tres"], "decision": 2978},
 	"letter_4": {"who": ["opponent_15.tres"], "decision": 2978},
+	"rite_lamberto": {"who": ["opponent_15.tres"], "decision": 3013},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],

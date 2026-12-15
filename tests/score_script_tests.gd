@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 299
+const ROW_COUNT := 303
 const KIND_COUNT := 12
 
 
@@ -199,6 +199,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
 	rows.append(_row(STORY + "league_leandro.tres", "해냄", first_ok, win, 100, 100, true))
 	rows.append(_row(STORY + "league_leandro.tres", "실수", first_bad, win, 40, 40, true))
+	# 115의 9장 의뢰 둘(결정 3011 · 3013): rite_anselmo는 purse_tomaso의 대련(세 번 · 무너진 상대를 치면 실패)과 같은 칸, rite_lamberto는 hatter_stairs의 차례(다리 스침 → 칼 든 팔 유효타)와 같은 단계라 같은 대본 · 띠.
+	rows.append(_row(STORY + "rite_anselmo.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(STORY + "rite_anselmo.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	rows.append(_row(STORY + "rite_lamberto.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(STORY + "rite_lamberto.tres", "팔 먼저",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.SWORD_ARM)], win, 75, 75, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "실수", rash, win, 55, 55, true))
 	# 096d2의 한 갈래 사본(결정 2600): 조건 칸이 blocks_needed 6 · early_touch_penalty 55라 같은 사건을 경로만 바꿔 쓰고 실수 띠는 100 - 55 = 45.

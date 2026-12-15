@@ -1355,6 +1355,7 @@ func t6173_commission_music_slots() -> String:
 		"res://data/commissions/story/circuit_adele.tres",
 		"res://data/commissions/story/purse_nella.tres",
 		"res://data/commissions/story/league_serafina.tres",
+		"res://data/commissions/story/rite_anselmo.tres",
 		"res://data/commissions/variants/sister_sword.tres",
 	]
 	var sly: Array[String] = [

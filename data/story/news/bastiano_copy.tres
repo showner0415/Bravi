@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bastiano_copy"
+text = "바스티아노가 고친 조례 사본을 들고 판관석 앞에 섰다고 한다. 칼을 거두는 칙령엔 증인으로 못 서겠다나."
+after_chapter = &"league"
+wait_days = 18
+needs_end = ""
+requires_flags = PackedStringArray("story.end.edict.kept")
+excluded_flags = PackedStringArray()

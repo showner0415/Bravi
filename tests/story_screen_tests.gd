@@ -695,12 +695,36 @@ func _data_flags(sched: DaySchedule) -> PackedStringArray:
 	return out
 
 
+## 소식의 표시 검사용: 장의 끝 표시는 어느 의뢰도 남기지 않고 StoryLine.with_marks가 실행 중에 달기 때문에 따로 더한다.
+func _news_flags(sched: DaySchedule) -> PackedStringArray:
+	var out: PackedStringArray = _data_flags(sched)
+	for entry in sched.chapters:
+		var chapter := entry as StoryChapter
+		if chapter == null:
+			continue
+		for end_name: String in [StoryLine.END_KEPT, StoryLine.END_FAILED, StoryLine.END_DECLINED]:
+			out.append(StoryLine.end_flag(String(chapter.id), end_name))
+	return out
+
+
 func t411_news_data() -> String:
 	var errs: Array[String] = []
 	var sched := load(Session.SCHEDULE_PATH) as DaySchedule
 	_expect(errs, sched.news.size() >= 6, "[목록] 소식이 %d줄(기대 6 이상)" % sched.news.size())
-	var problems := Text.news_problems(sched.news, sched.chapters, sched.tales, _data_flags(sched))
+	var problems := Text.news_problems(sched.news, sched.chapters, sched.tales, _news_flags(sched))
 	_expect(errs, problems.is_empty(), "[데이터] news_problems %s" % str(problems))
+	# _news_flags가 느슨해진 몫: 끝 표시를 묻는 소식은 after_chapter와 같거나 앞 장의 끝만 물을 수 있다
+	var chapter_pos := {}
+	for k in sched.chapters.size():
+		chapter_pos[String((sched.chapters[k] as StoryChapter).id)] = k
+	for line in sched.news:
+		var after_pos: int = chapter_pos.get(String(line.after_chapter), -1)
+		for flag: String in Array(line.requires_flags) + Array(line.excluded_flags):
+			if not flag.begins_with(StoryLine.END_PREFIX):
+				continue
+			var mark_chapter: String = flag.substr(StoryLine.END_PREFIX.length()).get_slice(".", 0)
+			var mark_pos: int = chapter_pos.get(mark_chapter, -1)
+			_expect(errs, mark_pos >= 0 and mark_pos <= after_pos, "[끝 표시] %s — %s가 after_chapter보다 뒤 장" % [String(line.id), flag])
 	# ⑧ 고아: 파일 목록과 일정의 목록이 같은 집합
 	var stems := {}
 	for file_name in DirAccess.get_files_at(NEWS_DIR):
@@ -904,6 +928,8 @@ func t523_cameo_data() -> String:
 				_expect(errs, chapter.cameos.size() == 2, "[③] purse 증인 %d줄(기대 2)" % chapter.cameos.size())
 			"league":
 				_expect(errs, chapter.cameos.size() == 2, "[③] league 증인 %d줄(기대 2)" % chapter.cameos.size())
+			"rite":
+				_expect(errs, chapter.cameos.size() == 2, "[③] rite 증인 %d줄(기대 2)" % chapter.cameos.size())
 			"hearing":
 				_expect(errs, chapter.cameos.size() >= 4, "[③] hearing 증인 %d줄(기대 4 이상)" % chapter.cameos.size())
 			"edict":
