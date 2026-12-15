@@ -5018,3 +5018,4 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 5364. **(R11d — 스토리 갈래 알림)** HANDOFF의 R11 알림 블록 여섯을 한 블록으로 모았다(옛 블록은 그대로 아래에).
 - 5365. **(R11d — 판 R15의 UI 장)** 카운터 장 여덟을 `docs/reports/boards/R15/main-ui0/ui/`에 남겼다(`check.ps1 -Base HEAD -Head HEAD -Ui counter-washer,counter-lace-seq,counter-phys,counter-relic-extra,counter-dice-extra -Shots` — OK, 54초): `counter-washer-ledger` · `counter-washer-taken` · `counter-washer-hand` · `counter-lace-seq` · `counter-phys-bell` · `counter-phys3-bell` · `counter-relic-extra` · `counter-dice-extra`. PNG만 커밋한다.
 - 5366. **(R11d — 끝 물음)** "판 R15 먼저 / 다섯째 묶음 / 닫음"을 선택창으로 묻는다 — 사용자 몫. 답은 5367.
+- 5367. **(R11d — 끝 물음의 답)** **다섯째 묶음으로**(사용자 2026-12-15, 선택창). 판 R15는 미루고 다섯째 묶음의 첫 판으로 합친다(사용자가 해 보면 그때 묻는다 — 대신 고르지 않음). 다음은 `/clear` 뒤 R12(다섯째 묶음 로드맵 — 가지 `R12-roadmap`을 `R11d-audit`에서, planner부터 → 범위를 선택창으로 → 검토, 입력 BACKLOG R11d-1 · 판 R15의 물음). 판 번호는 R16부터.
