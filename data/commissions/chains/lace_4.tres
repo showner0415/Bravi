@@ -20,7 +20,7 @@ partial_scores = PackedInt32Array(0, 20, 40)
 script = ExtResource("1_commission")
 client_name = "모자 가게 베아트리체"
 dialogue = "베아트리체예요. 검사관이 언덕 위 저택 창고에 봉인을 붙이러 가요. 같은 글자로 제 진열창에도요. 레이스는 저택 집사가 들고 와 모자를 주문했는데, 창에 건 건 제 솜씨를 자랑하고 싶어서였어요. 검사관은 검사한 줄에 송곳을 대기도 한대요. 그 여자는 제복을 세 번 스치면 검사필 빗금을 그어요.
-이의는 대리인 판으로 받는대요. 검사관이 칼을 놓치면 제 가게 봉인은 벌금으로 바꿔 준대요. 저택 봉인은 그대로고요. 피는 안 돼요, 관리를 다치게 하면 봉인이 둘이 돼요."
+이의는 대리인 판으로 받는대요. 검사관의 칼을 받아넘겨 세 번 놓치게 하면 제 가게 봉인은 벌금으로 바꿔 준대요. 저택 봉인은 그대로고요. 피는 안 돼요, 관리를 다치게 하면 봉인이 둘이 돼요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")

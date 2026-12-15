@@ -1398,7 +1398,7 @@ if (-not $needGodot) {
 				}
 				return @{ Dir = $it.Dir; Res = $res; Out = $out }
 			}
-			$botKeep = '^(stat|score|modscore|parts|hold|disarm|meet|cover|feint|routes|habit|withdraw|dist|bandact|walkratio|reach|overlap|counter),'
+			$botKeep = '^(stat|score|modscore|parts|hold|disarm|meet|cover|feint|routes|habit|withdraw|dist|bandact|walkratio|reach|overlap|counter|buffer),'
 		# main batch
 		$simpleMissing = @($missing | Where-Object { $_.Kind -eq 'step' } | ForEach-Object { $_.Step })
 		$uiMiss = @($missing | Where-Object { $_.Kind -eq 'ui' } | ForEach-Object { $_.Shot })

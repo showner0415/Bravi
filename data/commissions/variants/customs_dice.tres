@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,9 +6,23 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="7_close"]
+[ext_resource type="Script" path="res://scripts/commission/extra_order.gd" id="8_extra"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="extra_modifier"]
+script = ExtResource("7_close")
+miss_penalty = 35
+
+[sub_resource type="Resource" id="extra_order"]
+script = ExtResource("8_extra")
+modifier = SubResource("extra_modifier")
+tip_bonus = 17
+ask_line = "할 수 있다면 코앞에서 끝내 주시오. 곁판이 걸렸소."
+done_line = "코앞에서 끝났소. 곁판도 내 차지요."
+missed_line = "한 걸음 떨어져 끝나는 바람에 곁판은 날렸소."
 
 [resource]
 script = ExtResource("1_commission")
@@ -21,6 +35,7 @@ opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+extra_order = SubResource("extra_order")
 base_reward = 50
 tip_max = 25
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}

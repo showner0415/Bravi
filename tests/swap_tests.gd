@@ -5,6 +5,7 @@ extends RefCounted
 const DT := preload("res://scripts/duel/duel_types.gd")
 const ChainTests := preload("res://tests/chain_tests.gd")
 const SwapMain := preload("res://tests/swap_main_tests.gd")
+const PoolSwap := preload("res://tests/pool_mod_tests.gd")
 
 const PART := DT.Part
 
@@ -105,7 +106,7 @@ func t526_swap_data() -> String:
 			if _is_swap_cond(cond):
 				with_swap[stem] = true
 	for stem: String in with_swap.keys():
-		_expect(errs, R08F_SWAPPED.has(stem) or SwapMain.R09G_FILES.has(stem), "[① %s] 표에 없는데 차례 · 끌어내기 조건이 있다" % stem)
+		_expect(errs, R08F_SWAPPED.has(stem) or SwapMain.R09G_FILES.has(stem) or PoolSwap.R11B_FILES.has(stem), "[① %s] 표에 없는데 차례 · 끌어내기 조건이 있다" % stem)
 	for stem in R08F_SWAPPED:
 		_expect(errs, with_swap.has(stem), "[① %s] 표에 있는데 차례 · 끌어내기 조건이 없다" % stem)
 	for stem in R08F_SWAPPED:

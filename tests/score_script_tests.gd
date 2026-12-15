@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 303
+const ROW_COUNT := 321
 const KIND_COUNT := 12
 
 
@@ -231,6 +231,11 @@ func _rows() -> Array[Dictionary]:
 		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "physician_1.tres", "실수",
 		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	# R11r3: 종 95 · 40(결정 5345) — 해냄은 종 안, 늦음은 종을 넘겨 끝내면 -30.
+	rows.append(_row(CHAINS + "physician_1.tres", "늦음",
+		[_stagger(75.0), _stagger(85.0), _stagger(110.0)], win, 70, 70, true, 111.0))
+	rows.append(_row(CHAINS + "physician_3.tres", "늦음",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(55.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 55.0))
 	rows.append(_row(CHAINS + "physician_2.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "physician_2.tres", "실수",
@@ -754,6 +759,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
 	rows.append(_row(TRIALS + "r10a_seq_close.tres", "차례 어김 + 교전",
 		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 45, 45, true))
+	# R11b(5312): 레이스 첫 판은 차례(칼 든 팔 → 다리) + 밀착 -30.
+	rows.append(_row(CHAINS + "lace_1.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _dist(6.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.LEGS, close)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "lace_1.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	rows.append(_row(CHAINS + "lace_1.tres", "건너뜀 + 밀착",
+		[_dist(6.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.LEGS, close)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "lace_1.tres", "차례 어김 + 밀착",
+		[_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.SWORD_ARM), _dist(6.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.LEGS, close)], win, 75, 75, true))
 	# R10b 덤 주문(5247): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 사본의 셈.
 	var back_once: Array = [_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)]
 	var back_twice: Array = [_dist(3.0, DT.Distance.FAR), _dist(5.0, DT.Distance.ENGAGE), _dist(7.0, DT.Distance.FAR), _dist(9.0, DT.Distance.ENGAGE),
@@ -772,11 +786,34 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄(덤 안 맡음)", held_thrust, win, 100, 100, true))
 	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 베어 끝냄", held_slash, win, 100, 100, true))
 	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄", held_thrust, win, 75, 75, true))
-	# R10d 진짜 판의 덤 주문(5278): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 가스파로는 종 앞뒤.
-	var late3: Array = [_stagger(40.0), _stagger(80.0), _stagger(124.0)]
-	rows.append(_row(VARIANTS + "bet_falls.tres", "종 뒤 세 번(덤 안 맡음)", late3, win, 100, 100, true, 125.0))
-	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 전 세 번", [_stagger(5.0), _stagger(12.0), _stagger(19.0)], win, 100, 100, true, 20.0))
-	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 뒤 세 번", late3, win, 75, 75, true, 125.0))
+	# R10d 진짜 판의 덤 주문(5278 · R11r2 5336): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 가스파로는 맞음 금지.
+	var hit1: Array = [_stagger(40.0), _strike(60.0, SR.GRAZE, {"posture_loss": 1}), _stagger(80.0), _stagger(124.0)]
+	var hit2: Array = [_stagger(40.0), _strike(50.0, SR.GRAZE, {"posture_loss": 1}), _stagger(80.0), _strike(100.0, SR.GRAZE, {"posture_loss": 1}), _stagger(124.0)]
+	rows.append(_row(VARIANTS + "bet_falls.tres", "한 번 맞고 세 번(덤 안 맡음)", hit1, win, 100, 100, true, 125.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "안 맞고 세 번", [_stagger(40.0), _stagger(80.0), _stagger(124.0)], win, 100, 100, true, 125.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "한 번 맞고 세 번", hit1, win, 75, 75, true, 125.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "두 번 맞고 세 번", hit2, win, 50, 50, true, 125.0))
+	# R11a 넬라 판의 덤(5307): 위 시험 받아 주기 대본이 진짜 판에서 맡음 · 안 맡음으로 갈린다.
+	var held_twice: Array = held_x.duplicate()
+	held_twice.append(_attack(19.0, AR.GRAZE, PART.TORSO))
+	held_twice.append(_attack(20.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "washer_ledger.tres", "받고 찔러 끝냄(덤 안 맡음)", held_thrust, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 베어 끝냄", held_slash, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 찔러 끝냄", held_thrust, win, 75, 75, true))
+	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 헛찌르고 찔러 끝냄", held_twice, win, 50, 50, true))
+	# R11c 덤 두 판(5353): 베네데토는 맞음 금지 -30 · 가스파로는 밀착에서 끝내기 -35(밀착 줄은 끝낸 ATTACK에 간격을 싣는다).
+	var relic_clean: Array = [_attack(10.0, AR.HIT, PART.TORSO)]
+	var relic_hit1: Array = [_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _attack(10.0, AR.HIT, PART.TORSO)]
+	var relic_hit2: Array = [_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _strike(7.0, SR.GRAZE, {"posture_loss": 1}), _attack(10.0, AR.HIT, PART.TORSO)]
+	rows.append(_row(CHAINS + "relic_1.tres", "한 번 맞고 첫 피(덤 안 맡음)", relic_hit1, win, 100, 100, true))
+	rows.append(_row_x(CHAINS + "relic_1.tres", "안 맞고 첫 피", relic_clean, win, 100, 100, true))
+	rows.append(_row_x(CHAINS + "relic_1.tres", "한 번 맞고 첫 피", relic_hit1, win, 70, 70, true))
+	rows.append(_row_x(CHAINS + "relic_1.tres", "두 번 맞고 첫 피", relic_hit2, win, 40, 40, true))
+	var dice_engage: Array = [_attack(6.0, AR.HIT, PART.TORSO)]
+	var dice_close: Array = [_dist(3.0, DT.Distance.CLOSE), _attack(6.0, AR.HIT, PART.TORSO, close)]
+	rows.append(_row(VARIANTS + "customs_dice.tres", "교전에서 첫 피(덤 안 맡음)", dice_engage, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "customs_dice.tres", "밀착에서 첫 피", dice_close, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "customs_dice.tres", "교전에서 첫 피", dice_engage, win, 65, 65, true))
 	return rows
 
 

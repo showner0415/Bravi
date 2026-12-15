@@ -20,7 +20,7 @@ penalty_per = 25
 script = ExtResource("1_commission")
 client_name = "도제 우두머리 산드로"
 dialogue = "도제 우두머리 산드로입니다. 아고스티노 선생이 안뜰에서 우리 도제들을 붙잡고 또 훈계를 늘어놓습니다. 그 양반은 막기만 하고 받아치지 않으면 꾸짖듯 찔러 오지요.
-도제들 앞에서 그 꾸중을 또 보이면 기가 죽습니다. 막기만 잇지 말고 사이사이 스쳐서, 그 찌르기는 한 번도 부르지 말아 주십시오. 그러고 피 한 방울이면 됩니다."
+도제들 앞에서 그 꾸중을 또 보이면 기가 죽습니다. 막기만 잇지 말고 사이사이 스쳐서, 그 찌르기는 한 번도 부르지 말아 주십시오. 그러고 머리는 빼고 피 한 방울이면 됩니다."
 opponent = ExtResource("5_opponent")
 stage = ExtResource("6_stage")
 client_portrait = ExtResource("7_portrait")

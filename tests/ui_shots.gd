@@ -43,6 +43,11 @@ const DANCE_BEAT_PATH := "res://data/commissions/variants/dance_beat.tres"
 const BET_FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 const NOBLE_LEDGER_PATH := "res://data/commissions/variants/noble_ledger.tres"
 const BOAR_DRIVE_PATH := "res://data/commissions/variants/boar_drive.tres"
+const LACE_1_PATH := "res://data/commissions/chains/lace_1.tres"
+const PHYSICIAN_1_PATH := "res://data/commissions/chains/physician_1.tres"
+const PHYSICIAN_3_PATH := "res://data/commissions/chains/physician_3.tres"
+const RELIC_1_PATH := "res://data/commissions/chains/relic_1.tres"
+const CUSTOMS_DICE_PATH := "res://data/commissions/variants/customs_dice.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 ## 트윈 · 의뢰인 자리가 안 끝나도 이 시간이 지나면 찍고 settle 줄을 낸다(계획 062 D2, 결정 1441).
@@ -113,7 +118,7 @@ func _ready() -> void:
 		["counter-after-hatter", _counter_after_hatter], ["counter-after-baker", _counter_after_baker], ["duel-close-hat", _duel_close_hat],
 		["counter-close-baker", _counter_close_baker], ["counter-rival-milliner", _counter_rival_milliner], ["counter-dun-master", _counter_dun_master],
 		["duel-hold-early", _duel_hold_early], ["duel-hold-full", _duel_hold_full],
-		["counter-washer-ledger", _counter_washer_ledger], ["duel-hold-ledger", _duel_hold_ledger],
+		["counter-washer-ledger", _counter_washer_ledger], ["counter-washer-taken", _counter_washer_taken], ["duel-hold-ledger", _duel_hold_ledger],
 		["counter-proxy-challenge", _counter_proxy_challenge], ["counter-return-hatter", _counter_return_hatter], ["counter-return-baker", _counter_return_baker],
 		["counter-washer-hand", _counter_washer_hand], ["select-posture", _select_posture],
 		["counter-swarm-customs", _counter_swarm_customs], ["counter-spice-armband", _counter_spice_armband], ["counter-customs-boots", _counter_customs_boots],
@@ -206,6 +211,9 @@ func _ready() -> void:
 			["counter-ch8-key", _counter_ch8_key], ["closing-ch8-open", _closing_ch8_open], ["closing-ch8-kept", _closing_ch8_kept],
 			# 계획 115 C2: 실제 9장(rite) — 2막 넷째 장(결정 3018).
 			["counter-ch9-key", _counter_ch9_key], ["closing-ch9-open", _closing_ch9_open], ["closing-ch9-kept", _closing_ch9_kept],
+		["counter-lace-seq", _counter_lace_seq],
+		["counter-phys-bell", _counter_phys_bell], ["counter-phys3-bell", _counter_phys3_bell],
+		["counter-relic-extra", _counter_relic_extra], ["counter-dice-extra", _counter_dice_extra],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1264,6 +1272,16 @@ func _counter_washer_ledger() -> String:
 	return "카운터: 6일차 셋째 손님 — 세탁부 넬라의 받아 주기(로렌초 1단)"
 
 
+func _counter_washer_taken() -> String:
+	var commissions: Array[Commission] = [load(WASHER_LEDGER_PATH), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.day_number = 6
+	day.flags = PackedStringArray(["tomaso_helped", "sparred_master"])
+	day.take_extra()
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 6일차 넬라 — 덤 주문을 맡은 뒤(받아 주기 + 찌르기 금지)"
+
+
 func _duel_hold_ledger() -> String:
 	_hold_screen(9, WASHER_LEDGER_PATH)
 	return "넬라의 결투 · 받아냄 9/10 · 아직이에요가 막대 곁의 자리에 잘리지 않는다"
@@ -1371,6 +1389,26 @@ func _counter_noble_ledger() -> String:
 
 func _counter_boar_drive() -> String:
 	return _counter_sequel(BOAR_DRIVE_PATH, 12, [], "카운터: 12일차 — 멧돼지 몰이(058c, 의뢰인 그림 없음 — 색 도형, 모자, 멧돼지 7 · 3)")
+
+
+func _counter_lace_seq() -> String:
+	return _counter_sequel(LACE_1_PATH, 36, [], "카운터: 36일차 — 멋쟁이 로렌초의 레이스(차례 + 밀착에서 끝내기, 코르넬리아 6단)")
+
+
+func _counter_phys_bell() -> String:
+	return _counter_sequel(PHYSICIAN_1_PATH, 64, [], "카운터: 64일차 — 의사 타데오의 대련(자세 칸 4 · 종 전에 끝내기, 페루초 5단)")
+
+
+func _counter_phys3_bell() -> String:
+	return _counter_sequel(PHYSICIAN_3_PATH, 74, [], "카운터: 74일차 — 의사 타데오의 마지막 판(첫 피 + 종 전에 끝내기, 사범 6단)")
+
+
+func _counter_relic_extra() -> String:
+	return _counter_sequel(RELIC_1_PATH, 62, [], "카운터: 62일차 — 베네데토의 덤 주문(맞지 않기, 띠 2)")
+
+
+func _counter_dice_extra() -> String:
+	return _counter_sequel(CUSTOMS_DICE_PATH, 72, [], "카운터: 72일차 — 가스파로의 덤 주문(코앞에서 끝내기, 띠 2)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.

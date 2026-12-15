@@ -33,7 +33,7 @@ missed_line = "찌른 자리는 서류에 흉기로 남소. 번거롭게 됐소.
 script = ExtResource("1_commission")
 client_name = "세관 검사관 코르넬리아"
 dialogue = "세관의 코르넬리아요. 멋쟁이 로렌초가 또 짐 검사를 마다하고 칼을 뽑았소. 그자는 칼이 세 번 스치면 성나서 뛰어드오.
-항구 법에 검사관 쪽은 먼저 칼을 댈 수 없소. 그자의 칼을 여러 번 받아 준 다음에 이기시오. 다 받기 전에 먼저 대면 법을 어긴 것이 되오."
+항구 법에 검사관 쪽은 먼저 칼을 댈 수 없소. 그자의 칼을 여덟 번 받아 준 다음에 이기시오. 다 받기 전에 먼저 대면 법을 어긴 것이 되오."
 opponent = ExtResource("6_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

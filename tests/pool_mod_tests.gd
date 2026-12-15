@@ -2,6 +2,8 @@ extends RefCounted
 ## T559: 풀 판 바꾸기 ㄱ의 데이터(계획 R10c, 결정 5256~5261). 로드한 자원은 읽기만 한다.
 ## T560: 게이지 판 바꾸기 ㄴ의 데이터(계획 R10c ㄴ, 결정 5268 · 5270 · 5271). 짝 표는 meter_mod_tests.gd의 PAIRS를 그대로 본다.
 
+## T563: 차례 + 밀착 진짜 판의 데이터(계획 R11b, 결정 5312 · 5313). 로드한 자원은 읽기만 한다.
+
 const DT := preload("res://scripts/duel/duel_types.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const ClientLines := preload("res://tests/client_line_tests.gd")
@@ -34,6 +36,11 @@ const PRESERVED_C2 := {
 	"dojo_1": ["빚쟁이와 칼싸움한 늙은이가 된다", "칼집을 챙겨 나갔다"],
 }
 
+## 줄기 → {"steps": [[부위, 유효타 필요], ...], "miss": 밀착 덧조건 감점}
+const R11B_FILES := {"lace_1": {"steps": [[3, false], [5, true]], "miss": 30}}
+const LACE1_FIRST := "멋쟁이 로렌초요. 검사관이 기어이 내 장화 밑창에서 레이스를 꺼냈소. 주인이 안 나서니 운반인이 밀수꾼이라며 세관 게시판에 내 이름을 걸었소. 건너편 의뢰소는 벌금을 물어 주고 나를 또 빌려 쓰겠다더군. 그 검사관은 제복을 세 번 스치면 검사필 빗금을 긋소."
+const R11B_KEEP := {"lace_1": ["이번엔 내 돈으로 대리를 사겠소", "손님 이름을 입에 올리지 않소", "제복을 세 번 스치면 검사필 빗금을 긋소", "칼 든 팔을 스치", "다리를 베", "코앞"]}
+
 var _tree: SceneTree
 
 
@@ -42,6 +49,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T559", "name": "풀 판 바꾸기 ㄱ의 데이터: 본 조건 · 덧조건 값 · 사연의 말 · 인용한 글 · 카드 줄 수 · 한마디 길이 · 같은 상대 같은 덧조건 종류 둘까지", "fn": t559_pool_swap_data},
 		{"id": "T560", "name": "게이지 판 바꾸기 ㄴ의 데이터: 본 조건 값 그대로 · 덧조건 하나 · 짝 표 ○ · 덤 주문 없음 · 사연의 말 · 인용한 글 · 카드 줄 수 · 한마디 길이", "fn": t560_meter_swap_data},
+		{"id": "T563", "name": "차례 + 밀착 진짜 판의 데이터: 단계 · 감점 · 덧조건 하나 · 덤 없음 · 첫 문단 그대로 · 둘째 문단 110자 · 노트 인용 · 한마디 · 카드 줄 수", "fn": t563_seq_close_data},
 	]
 
 
@@ -248,4 +256,62 @@ func t560_meter_swap_data() -> String:
 			print("INFO T560 ⑥ %s 결투 화면 %d줄 · 카운터 %d줄" % [stem,
 				SelectScript.text_lines("\n".join(c6.describe()), 16, 310.0),
 				SelectScript.text_lines("\n".join(c6.describe_compact()), 18, 790.0)])
+	return _result(errs)
+
+
+func t563_seq_close_data() -> String:
+	var errs: Array[String] = []
+	var all := CommissionLibrary.load_tree(COMMISSION_DIR)
+	var by_name := _by_stem(all)
+	for stem: String in R11B_FILES.keys():
+		if not by_name.has(stem):
+			errs.append("[%s] 판이 없다" % stem)
+			continue
+		var c: Commission = by_name[stem]
+		var row: Dictionary = R11B_FILES[stem]
+		# ① 본 조건 하나 = 차례, 덧조건 하나 = 밀착, 덤 없음
+		_expect(errs, c.conditions.size() == 1, "[① %s] 본 조건 수 %d" % [stem, c.conditions.size()])
+		if c.conditions.size() == 1:
+			var sq := c.conditions[0] as SequenceCondition
+			_expect(errs, sq != null, "[① %s] 본 조건이 차례가 아니다" % stem)
+			if sq != null:
+				var want_steps: Array = row["steps"]
+				_expect(errs, sq.steps.size() == want_steps.size(), "[① %s] 단계 수 %d" % [stem, sq.steps.size()])
+				if sq.steps.size() == want_steps.size():
+					for i in want_steps.size():
+						var w: Array = want_steps[i]
+						_expect(errs, int(sq.steps[i].part) == int(w[0]) and sq.steps[i].need_hit == bool(w[1]), "[① %s] 단계 %d가 표와 다르다" % [stem, i])
+				_expect(errs, sq.order_penalty == 25 and sq.skip_penalty == 50 and sq.hit_penalty == 30, "[① %s] 감점이 25 · 50 · 30이 아니다" % stem)
+		_expect(errs, c.modifiers.size() == 1, "[① %s] 덧조건 수 %d (기대 1)" % [stem, c.modifiers.size()])
+		if c.modifiers.size() == 1:
+			var cf := c.modifiers[0] as CloseFinishCondition
+			_expect(errs, cf != null and cf.miss_penalty == int(row["miss"]), "[① %s] 덧조건이 밀착 -%d가 아니다" % [stem, int(row["miss"])])
+		_expect(errs, c.extra_order == null, "[① %s] 덤 주문이 있다" % stem)
+		# ② 사연
+		var text := c.dialogue
+		_expect(errs, text.length() <= 280 and text.count("\n") == 1, "[② %s] 사연이 280자 · 문단 둘 밖이다 (%d자)" % [stem, text.length()])
+		for ch in text:
+			if ch >= "0" and ch <= "9":
+				errs.append("[② %s] 사연에 숫자가 있다" % stem)
+				break
+		var paras := text.split("\n")
+		if paras.size() == 2:
+			_expect(errs, paras[0] == LACE1_FIRST, "[② %s] 첫 문단이 옛 글과 다르다" % stem)
+			_expect(errs, paras[1].length() <= DialoguePages.SOFT_MAX, "[② %s] 둘째 문단 %d자 (상한 %d)" % [stem, paras[1].length(), DialoguePages.SOFT_MAX])
+			print("INFO T563 ② %s 문단 길이 %d · %d" % [stem, paras[0].length(), paras[1].length()])
+			# ③ 사연에 있어야 할 말 — 조건 셋은 둘째 문단에
+			for quote: String in R11B_KEEP[stem]:
+				var where := String(paras[1]) if ["칼 든 팔을 스치", "다리를 베", "코앞"].has(quote) else text
+				_expect(errs, where.contains(quote), "[③ %s] 있어야 할 말이 없다: %s" % [stem, quote])
+		# ④ 한마디 넷
+		for line in [c.success_line, c.fail_line, c.partial_line, c.decline_line]:
+			_expect(errs, String(line).length() <= ClientLines.SETTLE_MAX, "[④ %s] 한마디 %d자 (상한 %d)" % [stem, String(line).length(), ClientLines.SETTLE_MAX])
+		_expect(errs, c.partial_line.contains("부탁한 대로는 아니었"), "[④ %s] 반쯤 줄에 '부탁한 대로는 아니었'이 없다" % stem)
+		_expect(errs, not c.fail_line.contains("멀쩡"), "[④ %s] 못 해냄 줄에 '멀쩡'이 있다" % stem)
+		# ⑤ 카드 줄 수
+		_expect(errs, SelectScript.condition_lines(c) <= SelectScript.COND_LINES, "[⑤ %s] 카드 조건 %d줄" % [stem, SelectScript.condition_lines(c)])
+		# ⑥ INFO
+		print("INFO T563 ⑥ %s 결투 화면 %d줄 · 카운터 %d줄" % [stem,
+			SelectScript.text_lines("\n".join(c.describe()), 16, 310.0),
+			SelectScript.text_lines("\n".join(c.describe_compact()), 18, 790.0)])
 	return _result(errs)
