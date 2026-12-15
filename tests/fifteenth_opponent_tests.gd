@@ -94,7 +94,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T453", "name": "열다섯째 상대: 이름 · 갈래 · 제 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기 없음 · 버릇 하나 · T113 · T114", "fn": t453_fifteenth_opponent},
 		{"id": "T454", "name": "끝 보기의 꼴: 다 연 어깨는 단발 · 올려 막기 · 한 포즈 · 빈틈 1.4 · 끝까지 찌르기는 사슬 · 걸음 0.6 · 가운데로 끝 · 빈틈 1.2 · 뿌리는 가운데 R · 예비 시작에 다 보임 · 쥐면 버티기 · 다시 올리면 열림 · 받아넘기면 크게 열림 · 고른 뽑힘 · 두 번 헛치면 다시 들기", "fn": t454_end_seeing},
-		{"id": "T800", "name": "자노비의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 숨 칸", "fn": t800_zanobi_art},
+		{"id": "T800", "name": "자노비의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 숨 칸 · 칼띠의 줄", "fn": t800_zanobi_art},
 	]
 
 
@@ -791,6 +791,12 @@ const ZAN_MIN_LEGS_JOINT_Y := 12.0
 const ZAN_TORSO_BOTTOM_MAX := 31.1
 const ZAN_LEGS_WIDTH_MAX := 93.1
 const ZAN_BREATH_PERIOD := 3.35
+# 100b2 결정 8194 — cutparts로 몸통을 다시 자르면 옛 띠(가운데 393)가 돌아온다. 새 띠 가운데 366 + 4.
+const ZAN_BELT_ROW_MAX := 370
+# y 344 위만 센다: 망토 밑단의 갈색 띠가 같은 칠이라 걸린다.
+const ZAN_BELT_MIN_Y := 344
+const ZAN_BELT_PIXELS_MIN := 200
+const ZAN_BELT_COLORS: Array = [[0x6E, 0x54, 0x40], [0x5C, 0x45, 0x35]]
 
 
 func t800_zanobi_art() -> String:
@@ -1006,6 +1012,32 @@ func _zan_check_body(errs: Array[String], art: OpponentArt, bartolo_art: Opponen
 		errs.append("키 %.2f보다 작은 사람 %d명 (%d명 이상이어야 한다)" % [mine, smaller, ZAN_MIN_SMALLER])
 	if larger < ZAN_MIN_LARGER:
 		errs.append("키 %.2f보다 큰 사람 %d명 (%d명 이상이어야 한다)" % [mine, larger, ZAN_MIN_LARGER])
+	var zb_img := Image.load_from_file(ProjectSettings.globalize_path(ZAN_ART_DIR + "torso.png"))
+	if zb_img == null:
+		errs.append("칼띠: torso.png를 읽지 못했다")
+	else:
+		zb_img.convert(Image.FORMAT_RGBA8)
+		var zb_w := zb_img.get_width()
+		var zb_data := zb_img.get_data()
+		var zb_rows: Array[int] = []
+		for zb_y in range(ZAN_BELT_MIN_Y, zb_img.get_height()):
+			for zb_x in zb_w:
+				var zb_i := (zb_y * zb_w + zb_x) * 4
+				if zb_data[zb_i + 3] < 128:
+					continue
+				var zb_hit := false
+				for zb_base: Array in ZAN_BELT_COLORS:
+					if absi(zb_data[zb_i] - int(zb_base[0])) <= 18 and absi(zb_data[zb_i + 1] - int(zb_base[1])) <= 18 and absi(zb_data[zb_i + 2] - int(zb_base[2])) <= 18:
+						zb_hit = true
+				if zb_hit:
+					zb_rows.append(zb_y)
+		zb_rows.sort()
+		var zb_mid: int = zb_rows[zb_rows.size() >> 1] if zb_rows.size() > 0 else -1
+		print("INFO T800: 칼띠 화소 %d · 줄 가운데 %d" % [zb_rows.size(), zb_mid])
+		if zb_rows.size() < ZAN_BELT_PIXELS_MIN:
+			errs.append("칼띠 화소 %d (%d 이상이어야 한다)" % [zb_rows.size(), ZAN_BELT_PIXELS_MIN])
+		elif zb_mid > ZAN_BELT_ROW_MAX:
+			errs.append("칼띠 줄 가운데 %d (%d 이하여야 한다 — 옛 띠는 393)" % [zb_mid, ZAN_BELT_ROW_MAX])
 
 
 ## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리 · 맞은 팔 그림은 비워 둔다(상태 그림 그대로).
