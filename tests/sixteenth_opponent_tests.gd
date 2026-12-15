@@ -92,7 +92,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T457", "name": "열여섯째 상대: 이름 · 갈래 · 제 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t457_sixteenth_opponent},
 		{"id": "T458", "name": "합 세기의 꼴: 늘 셋 · 예비 1.4 · 박 0.7 · 둘째는 다른 줄 · 셋째는 첫째의 줄로 · 1~3단 같은 칸 · 4단 셋째 높이 · 5단 둘째 높이 · 빈틈 1.0 · 예비 시작에 다 보임 · 쥐면 막힘 · 받아넘기면 크게 열림 · 고른 뽑힘 · 세 합이면 한 걸음 · 맞으면 셈이 처음부터", "fn": t458_counting_swords},
-		{"id": "T801", "name": "디아만테의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 숨 칸", "fn": t801_diamante_art},
+		{"id": "T801", "name": "디아만테의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 숨 칸 · 표찰의 크기", "fn": t801_diamante_art},
 	]
 
 
@@ -814,6 +814,13 @@ const DIA_ART_SIZES := {
 	"arm_thrust_sword": Vector2i(277, 277), "arm_thrust_blade": Vector2i(79, 57), "arm_aim": Vector2i(143, 224),
 	"arm_aim_fist": Vector2i(143, 177), "arm_aim_sword": Vector2i(183, 183), "arm_aim_blade": Vector2i(119, 130),
 }
+# 표찰(104b2 8201 · 8207): 몸통을 다시 자르면 작은 옛 표찰(칠 덩이 27x32px)이 소리 없이 돌아온다. 새 표찰은 33x43px(칠 + 오른쪽 그림자 띠), 하한은 넣은 값 - 2.
+const DIA_TAG_ZONE := Rect2i(130, 80, 70, 60)
+const DIA_TAG_COLORS: Array[Color] = [Color8(0x83, 0x84, 0x85), Color8(0x75, 0x76, 0x78)]
+const DIA_TAG_TOLERANCE := 18
+const DIA_TAG_MIN_W := 31
+const DIA_TAG_MIN_H := 41
+const DIA_TAG_PIXELS_MIN := 950
 const DIA_SWORD_AT := Vector2(0, 19)
 const DIA_TIP_NEAR := 6.0
 const DIA_MIN_NECK_Y := -206.0
@@ -866,6 +873,7 @@ func _dia_check_files(errs: Array[String], art: OpponentArt, cornelia_art: Oppon
 		var tex := load(DIA_ART_DIR + file + ".png") as Texture2D
 		if tex == null or Vector2i(tex.get_size()) != DIA_ART_SIZES[file]:
 			errs.append("%s.png의 크기 %s (기대 %s)" % [file, Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO, DIA_ART_SIZES[file]])
+	_dia_check_tag(errs, DIA_ART_DIR + "torso.png")
 	if art.arm_arts.size() != cornelia_art.arm_arts.size():
 		errs.append("따로 그린 팔 %d개 (코르넬리아 %d개)" % [art.arm_arts.size(), cornelia_art.arm_arts.size()])
 
@@ -912,6 +920,54 @@ func _dia_check_arms(errs: Array[String], art: OpponentArt, cornelia_art: Oppone
 	for pose in poses:
 		if pose != null and not have.has(pose.arm_art):
 			errs.append("포즈의 팔 그림 열쇠 %s가 그의 그림에 없음" % pose.arm_art)
+
+
+## 표찰의 칠 덩이(DIA_TAG_ZONE 안, 칠 + 그림자 띠 두 색과 채널 차 18 안인 화소의 가장 큰 4방향 덩이)의 상자 폭 · 높이 · 화소 수를 잰다. 옛 장 경로를 넣으면 FAIL이 나는지 볼 수 있다.
+func _dia_check_tag(errs: Array[String], path: String) -> void:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null:
+		errs.append("표찰: %s를 읽지 못했다" % path)
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var zone := DIA_TAG_ZONE.intersection(Rect2i(0, 0, img.get_width(), img.get_height()))
+	var tol := float(DIA_TAG_TOLERANCE) / 255.0 + 0.0001
+	var seen := {}
+	var best_pixels := 0
+	var best_box := Rect2i()
+	for y in range(zone.position.y, zone.end.y):
+		for x in range(zone.position.x, zone.end.x):
+			var start := Vector2i(x, y)
+			if seen.has(start) or not _dia_tag_pixel(img, x, y, tol):
+				continue
+			var stack: Array[Vector2i] = [start]
+			seen[start] = true
+			var count := 0
+			var box := Rect2i(start, Vector2i.ONE)
+			while not stack.is_empty():
+				var p: Vector2i = stack.pop_back()
+				count += 1
+				box = box.expand(p).expand(p + Vector2i.ONE)
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q: Vector2i = p + d
+					if zone.has_point(q) and not seen.has(q) and _dia_tag_pixel(img, q.x, q.y, tol):
+						seen[q] = true
+						stack.append(q)
+			if count > best_pixels:
+				best_pixels = count
+				best_box = box
+	print("INFO T801: 표찰 %s 상자 %dx%d at %s · 화소 %d" % [path.get_file(), best_box.size.x, best_box.size.y, best_box.position, best_pixels])
+	if best_box.size.x < DIA_TAG_MIN_W or best_box.size.y < DIA_TAG_MIN_H or best_pixels < DIA_TAG_PIXELS_MIN:
+		errs.append("표찰의 칠 덩이 %dx%d 화소 %d (하한 %dx%d · %d) — 몸통을 다시 자르면 작은 옛 표찰이 돌아온다" % [best_box.size.x, best_box.size.y, best_pixels, DIA_TAG_MIN_W, DIA_TAG_MIN_H, DIA_TAG_PIXELS_MIN])
+
+
+func _dia_tag_pixel(img: Image, x: int, y: int, tol: float) -> bool:
+	var c := img.get_pixel(x, y)
+	if c.a < 0.99:
+		return false
+	for fill in DIA_TAG_COLORS:
+		if absf(c.r - fill.r) <= tol and absf(c.g - fill.g) <= tol and absf(c.b - fill.b) <= tol:
+			return true
+	return false
 
 
 ## T221의 법: tip이 비지 않고, 불투명 화소이고, 가장 먼 불투명 화소의 TIP_NEAR 안이다(조준 팔은 무게중심에서 잰다 — 100b 8022 ②).
