@@ -86,7 +86,7 @@
 		opponent_15 = @{ Art = 'bartolo'; Ui = @('select-zanobi') }
 		opponent_16 = @{ Art = 'cornelia'; Ui = @('select-diamante') }
 		opponent_17 = @{ Art = 'bruno'; Ui = @('select-lamberto') }
-		opponent_18 = @{ Art = 'marzia'; Ui = @() }
+		opponent_18 = @{ Art = 'marzia'; Ui = @('select-vincenza') }
 	}
 
 	# The four test shards, re-balanced by Q02g work 0 (q02g-times.csv per-file sums, biggest first onto the lightest shard, ~114 s each by test time; the first full run measured A 132 s, C 63-84 s, D 138 s (per-file load time is not in the csv), so five files moved from A and D to C). A new test file goes to the lightest shard.
