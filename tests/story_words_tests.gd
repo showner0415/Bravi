@@ -15,13 +15,14 @@ const CommissionTests := preload("res://tests/commission_tests.gd")
 
 const SCAN_ONLY := false
 ## 스토리 갈래가 글을 고치면 한 줄씩 빼는 B 판의 줄기(결정 5331). A · data/trials의 줄기는 들 수 없다.
+## town_gown_1: R12a — 사연의 머리 말이 '우두머리'뿐, 스토리 갈래가 글을 고치면 뺀다.
 const STORY_PENDING: Array[String] = [
 	"amends_leandro", "appeal_1", "appeal_3", "carnival_1", "carnival_3", "clara_mask_s1_failed", "clara_mask_s1_kept", "close_baker",
 	"count_toll", "court_beehive", "dance_hall", "dojo_4", "dun_master", "dyers_3", "edict_anselmo", "fathers_sword_2", "fathers_sword_3",
 	"feather_cut", "guild_matteo", "lace_3", "ledger_serafina", "legs_only", "legs_only_s1_failed", "legs_only_s1_kept", "milliner_hold",
 	"milliner_hold_pre_mask", "noble_baker", "noble_ledger", "pair_baker", "pair_hatter", "physician_2", "relic_2", "rival_milliner",
 	"sheath_adele", "sister_hat", "sister_hat_s1_failed", "sister_hat_s1_kept", "spar", "spice_armband", "throw_bet", "throw_bet_s1_failed",
-	"throw_bet_s1_kept", "throw_match_s1_failed", "throw_match_s1_kept", "throw_match_s1_late", "town_gown_4", "usurer_hand", "washer_hand",
+	"throw_bet_s1_kept", "throw_match_s1_failed", "throw_match_s1_kept", "throw_match_s1_late", "town_gown_1", "town_gown_4", "usurer_hand", "washer_hand",
 	"wedding_2", "wedding_3",
 ]
 
@@ -42,6 +43,7 @@ const PART_WORDS := {
 	4: ["칼 든 손", "손을", "손에서", "손목", "손등"],
 	5: ["다리를", "다리에", "다리만", "정강이", "무릎"],
 }
+const PART_FALSE: Array[String] = ["우두머리", "첫머리", "뱃머리", "말머리", "머리말", "책머리", "사다리", "돌다리", "다리를 건너", "다리를 막", "손을 내밀", "손을 잡", "손을 씻", "손을 떼", "손을 빌", "일손", "빈손"]
 const BLOOD_WORDS := ["피가", "피를", "피는", "피도", "피 한", "첫 피", "피만"]
 const ELSEWHERE := ["다른 데", "다른 곳", "딴 데"]
 const NO_FIRST_HIT := ["먼저 칼", "칼을 대지", "전엔 칼", "치지 마"]
@@ -60,7 +62,7 @@ const MASTERPIECE2_OLD := "루치아예요. 걸작은 아직 길드 문턱을 �
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T572", "name": "사연의 낱말: 조건 · 덧조건을 귀띔 문장 밖에서 말하는가 · 면제 목록 · 반증 일곱", "fn": t572_story_words},
+		{"id": "T572", "name": "사연의 낱말: 조건 · 덧조건을 귀띔 문장 밖에서 말하는가 · 면제 목록 · 반증 열", "fn": t572_story_words},
 	]
 
 
@@ -73,8 +75,16 @@ func _result(errs: Array[String]) -> String:
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
-func _group(label: String, words: Array, is_count := false) -> Dictionary:
-	return {"label": label, "words": words, "count": is_count}
+func _group(label: String, words: Array, is_count := false, is_part := false) -> Dictionary:
+	return {"label": label, "words": words, "count": is_count, "part": is_part}
+
+
+## 부위 낱말을 품었지만 부위가 아닌 말("우두머리" · "사다리")을 부위 묶음의 글에서만 지운다.
+func _strip_false(text: String) -> String:
+	var out := text
+	for word: String in PART_FALSE:
+		out = out.replace(word, "#")
+	return out
 
 
 func _count_group(n: int) -> Dictionary:
@@ -96,12 +106,12 @@ func _cond_groups(cond: CommissionCondition) -> Array:
 	var out: Array = []
 	if cond is FirstBloodCondition:
 		out.append(_group("피", BLOOD_WORDS))
-		out.append(_group("머리 말", PART_WORDS[0]))
+		out.append(_group("머리 말", PART_WORDS[0], false, true))
 		if (cond as FirstBloodCondition).risky_graze_penalty > 0:
 			out.append(_group("스침 금함", SeqTests.SEQ_GRAZE_BAN_WORDS))
 	elif cond is TargetPartCondition:
 		var tp := cond as TargetPartCondition
-		out.append(_group("부위", _part_words(int(tp.target_part), tp.target_label)))
+		out.append(_group("부위", _part_words(int(tp.target_part), tp.target_label), false, true))
 		out.append(_group("다른 곳 말", ELSEWHERE))
 		if tp.graze_penalty > 0:
 			out.append(_group("스침 금함", SeqTests.SEQ_GRAZE_BAN_WORDS + ["스치기만"]))
@@ -125,7 +135,7 @@ func _cond_groups(cond: CommissionCondition) -> Array:
 	elif cond is SequenceCondition:
 		var steps := (cond as SequenceCondition).steps
 		for i in steps.size():
-			out.append(_group("부위 %d단계" % (i + 1), _part_words(int(steps[i].part))))
+			out.append(_group("부위 %d단계" % (i + 1), _part_words(int(steps[i].part)), false, true))
 		out.append(_group("먼저", ["먼저"]))
 		out.append(_group("그다음", ["그다음"]))
 	elif cond is ProvokeCondition:
@@ -133,7 +143,7 @@ func _cond_groups(cond: CommissionCondition) -> Array:
 		out.append(_count_group(pv.count))
 		out.append(_group("받아내", ["받아내"]))
 		if pv.finish_part >= 0:
-			out.append(_group("부위", _part_words(pv.finish_part)))
+			out.append(_group("부위", _part_words(pv.finish_part), false, true))
 	elif cond is FlourishCondition:
 		out.append(_group("박수", ["박수"]))
 		out.append(_count_group((cond as FlourishCondition).claps_needed))
@@ -200,8 +210,13 @@ func _missing(c: Commission, texts: Array, n: int) -> Array[String]:
 		var body := _outside_hint(text, n)
 		# "한 번도"는 수가 아니다 — 수 묶음은 지우고 본다.
 		var count_body := body.replace("한 번도", "")
+		var part_body := _strip_false(body)
 		for group: Dictionary in groups:
-			var hay := count_body if bool(group["count"]) else body
+			var hay := body
+			if bool(group["count"]):
+				hay = count_body
+			elif bool(group["part"]):
+				hay = part_body
 			var found := false
 			for word: String in group["words"]:
 				if hay.contains(word):
@@ -336,4 +351,16 @@ func t572_story_words() -> String:
 	# (g) 종 전에 판에서 "종일 … 전에"는 종 말이 아니다(D1)
 	var all_day := dojo.dialogue.replace("저녁 종 전에", "종일 일하기 전에")
 	_expect(errs, all_day != dojo.dialogue and _any_begins(_missing(dojo, [all_day], dojo_n), "종"), "④ (g) '종일 … 전에'가 종 말로 샌다")
+	# (h)(i)(j) 부위 낱말을 품은 거짓 말("우두머리" · "다리를 건너" · "손을 내밀")은 부위 말이 아니다(R12a)
+	var scold := by_stem.get("r09d_avoid_scold") as Commission
+	var noble_baker := by_stem.get("noble_baker") as Commission
+	if scold == null or noble_baker == null:
+		errs.append("④ (h)(i)의 바탕 판이 없다")
+		return _result(errs)
+	var no_head := scold.dialogue.replace("그러고 머리는 빼고 ", "그러고 ")
+	_expect(errs, no_head != scold.dialogue and _any_begins(_missing(scold, [no_head], habit._opponent_number(scold.opponent)), "머리 말"), "④ (h) r09d_avoid_scold의 '우두머리'가 머리 말로 샌다")
+	var fake_leg := "다리를 건너 오세요. 다른 데는 건드리지 마세요."
+	_expect(errs, _any_begins(_missing(noble_baker, [fake_leg], habit._opponent_number(noble_baker.opponent)), "부위"), "④ (i) noble_baker의 '다리를 건너'가 부위로 샌다")
+	var fake_hand2 := "그 손님이 손을 내밀어 빌었어요. 다른 데는 건드리지 마세요."
+	_expect(errs, _any_begins(_missing(saffron, [fake_hand2], habit._opponent_number(saffron.opponent)), "부위"), "④ (j) saffron_hand의 '손을 내밀'이 부위로 샌다")
 	return _result(errs)

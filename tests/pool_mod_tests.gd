@@ -45,7 +45,7 @@ var _tree: SceneTree
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T559", "name": "풀 판 바꾸기 ㄱ의 데이터: 본 조건 · 덧조건 값 · 사연의 말 · 인용한 글 · 카드 줄 수 · 한마디 길이 · 같은 상대 같은 덧조건 종류 둘까지", "fn": t559_pool_swap_data},
+		{"id": "T559", "name": "풀 판 바꾸기 ㄱ의 데이터: 본 조건 · 덧조건 값 · 사연의 말 · 인용한 글 · 카드 줄 수 · 한마디 길이 · 같은 상대 같은 종류(덤 포함 · 금지 · 시간 창은 kind까지) 둘까지 · 반증 둘", "fn": t559_pool_swap_data},
 		{"id": "T560", "name": "게이지 판 바꾸기 ㄴ의 데이터: 본 조건 값 그대로 · 덧조건 하나 · 짝 표 ○ · 덤 주문 없음 · 사연의 말 · 인용한 글 · 카드 줄 수 · 한마디 길이", "fn": t560_meter_swap_data},
 		{"id": "T563", "name": "차례 + 밀착 진짜 판의 데이터: 단계 · 감점 · 덧조건 하나 · 덤 없음 · 첫 문단 그대로 · 둘째 문단 110자 · 노트 인용 · 한마디 · 카드 줄 수", "fn": t563_seq_close_data},
 	]
@@ -71,14 +71,65 @@ func _result(errs: Array[String]) -> String:
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
+## 결정 5377 — T575 ⑤도 이 함수로 센다. 금지는 무엇을 금하느냐, 시간 창은 종 전 · 뒤가 따로다.
 func _mod_class(m: CommissionCondition) -> String:
 	if m is ForbidCondition:
-		return "금지"
+		return "금지:%d" % int((m as ForbidCondition).kind)
 	if m is TimedCondition:
-		return "시간 창"
+		return "시간 창:%d" % int((m as TimedCondition).kind)
 	if m is CloseFinishCondition:
 		return "밀착"
 	return ""
+
+
+func _board_of(stem: String) -> String:
+	var cut := stem.length()
+	for marker in ["_s1_", "_pre_"]:
+		var at := stem.find(marker)
+		if at >= 0:
+			cut = mini(cut, at)
+	return stem.substr(0, cut)
+
+
+## 판의 덧조건과 덤의 덧조건이 가진 종류 열쇠 집합. 로드한 자원은 읽기만 한다.
+func _kind_keys(c: Commission) -> Dictionary:
+	var keys := {}
+	var mods: Array[CommissionCondition] = []
+	mods.append_array(c.modifiers)
+	if c.extra_order != null and c.extra_order.modifier != null:
+		mods.append(c.extra_order.modifier)
+	for m in mods:
+		var cls := _mod_class(m)
+		if cls != "":
+			keys[cls] = true
+	return keys
+
+
+## rows의 원소는 [board, opp, keys]. "opp|열쇠" -> 판 이름 정렬 목록.
+func _kind_boards(rows: Array) -> Dictionary:
+	var seen := {}
+	for row in rows:
+		for cls: String in (row[2] as Dictionary).keys():
+			var key := "%s|%s" % [row[1], cls]
+			if not seen.has(key):
+				seen[key] = {}
+			(seen[key] as Dictionary)[row[0]] = true
+	var out := {}
+	for key: String in seen.keys():
+		var boards: Array = (seen[key] as Dictionary).keys()
+		boards.sort()
+		out[key] = boards
+	return out
+
+
+func _kind_overflow(rows: Array) -> Array[String]:
+	var out: Array[String] = []
+	var by_key := _kind_boards(rows)
+	for key: String in by_key.keys():
+		var boards: Array = by_key[key]
+		if boards.size() >= 3:
+			out.append("%s -> %s" % [key, ", ".join(PackedStringArray(boards))])
+	return out
 
 
 func t559_pool_swap_data() -> String:
@@ -151,31 +202,39 @@ func t559_pool_swap_data() -> String:
 		var c5: Commission = by_name[stem]
 		for line in [c5.success_line, c5.fail_line, c5.partial_line, c5.decline_line]:
 			_expect(errs, String(line).length() <= ClientLines.SETTLE_MAX, "[⑤ %s] 한마디 %d자 (상한 %d)" % [stem, String(line).length(), ClientLines.SETTLE_MAX])
-	# ⑥ 같은 상대 같은 덧조건 종류 둘까지(판 이름은 _s1_ · _pre_ 뒤를 자른 것마다 한 번)
-	var seen := {}
+	# ⑥ 같은 상대 같은 종류(덧조건 · 덤) 둘까지(판 이름은 _s1_ · _pre_ 뒤를 자른 것마다 한 번)
+	var rows: Array = []
 	for c6 in all:
-		var stem6 := c6.resource_path.get_file().get_basename()
-		var cut := stem6.length()
-		for marker in ["_s1_", "_pre_"]:
-			var at := stem6.find(marker)
-			if at >= 0:
-				cut = mini(cut, at)
-		var board := stem6.substr(0, cut)
 		var opp := c6.opponent.resource_path if c6.opponent != null else ""
-		var classes := {}
-		for m6 in c6.modifiers:
-			var cls := _mod_class(m6)
-			if cls != "":
-				classes[cls] = true
-		for cls: String in classes.keys():
-			var key := "%s|%s" % [opp, cls]
-			if not seen.has(key):
-				seen[key] = {}
-			(seen[key] as Dictionary)[board] = true
-	for key: String in seen.keys():
-		var boards: Array = (seen[key] as Dictionary).keys()
-		boards.sort()
-		_expect(errs, boards.size() <= 2, "[⑥] 같은 상대 같은 덧조건 종류가 셋 이상이다: %s -> %s" % [key, ", ".join(PackedStringArray(boards))])
+		rows.append([_board_of(c6.resource_path.get_file().get_basename()), opp, _kind_keys(c6)])
+	for line in _kind_overflow(rows):
+		errs.append("[⑥] 같은 상대 같은 종류(덧조건 · 덤)가 셋 이상이다: %s" % line)
+	var filled := _kind_boards(rows)
+	for key: String in filled.keys():
+		var fb: Array = filled[key]
+		if fb.size() == 2:
+			print("INFO T559 ⑥ 찬 자리 %s -> %s" % [key, ", ".join(PackedStringArray(fb))])
+	# ⑥ 반증 — 새로 지은 객체만
+	var fake_rows: Array = []
+	for i in 3:
+		var fake := Commission.new()
+		var thrust := ForbidCondition.new()
+		thrust.kind = ForbidCondition.Kind.THRUST
+		if i < 2:
+			var mods: Array[CommissionCondition] = [thrust]
+			fake.modifiers = mods
+		else:
+			fake.extra_order = ExtraOrder.new()
+			fake.extra_order.modifier = thrust
+		fake_rows.append(["fake_%d" % i, "fake_opp", _kind_keys(fake)])
+	_expect(errs, not _kind_overflow(fake_rows).is_empty(), "[⑥ 반증 ⓐ] 덤까지 세면 셋인 자리를 못 잡는다")
+	var touched := ForbidCondition.new()
+	touched.kind = ForbidCondition.Kind.TOUCHED
+	var fake_c2 := Commission.new()
+	fake_c2.extra_order = ExtraOrder.new()
+	fake_c2.extra_order.modifier = touched
+	fake_rows[2] = ["fake_2", "fake_opp", _kind_keys(fake_c2)]
+	_expect(errs, _kind_overflow(fake_rows).is_empty(), "[⑥ 반증 ⓑ] kind가 다른데도 같은 종류로 센다")
 	# ⑦ INFO
 	for stem: String in R10C_FILES.keys():
 		if by_name.has(stem):
