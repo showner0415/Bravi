@@ -19,12 +19,10 @@ const PATH_LEN := {
 	"letter_2": [60.2, 7, "r116alenletter2"],
 	"marketday_4": [64.7, 7, "r116alenmarket4"],
 	"inn_2": [79.6, 6, "r116aleninn2"],
-	"hive_verdict": [65.3, 8, "r116alenhive"],
+	"hive_verdict": [45.5, 8, "r116alenhive"],  # 116a2 자세 칸 5 · 3으로 다시 잼(3032)
 }
-## 계획 116a 결정 3022 (라) — 종류 · 자세 칸 · 날을 바꿔야 풀리는 판, 116a2가 비운다.
-const STORY_PATH_PENDING := {
-	"hive_verdict": "종 뒤 60 · 띠 2 — L이 길어 띠가 허락하는 종이 없다(116a2)",
-}
+## 계획 116a 결정 3022 (라) — 종류 · 자세 칸 · 날을 바꿔야 풀리는 판. 116a2가 비움(3034 — 틀은 남김).
+const STORY_PATH_PENDING := {}
 ## T574(계획 R11r3, 결정 5345) — 1막 뒤쪽(61~98일차)에 시간 창을 새로 얹은 판. 줄기 → 본 조건 · 지킬 칸 · 자세 칸 · 종.
 const R11R3_FILES := {
 	"physician_1": {"cond": "SPAR", "keep": {"topples_needed": 3, "wound_score": 0}, "posture": [4, 3], "bell": 95},

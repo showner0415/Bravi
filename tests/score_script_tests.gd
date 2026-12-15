@@ -667,7 +667,7 @@ func _rows() -> Array[Dictionary]:
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 100.0))
 	rows.append(_row(CHAINS + "leaflet_4.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(CHAINS + "leaflet_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
-	# hive_verdict(몸통 · 유효타만 + 종 뒤): dojo_3 줄 — 종(60초) 앞에서 끝내면 -50. 해냄은 125초에 끝.
+	# hive_verdict(몸통 · 유효타만 + 종 뒤): dojo_3 줄 — 종(65초 — 116a2 3032) 앞에서 끝내면 -50. 해냄은 125초에 끝.
 	rows.append(_row(VARIANTS + "hive_verdict.tres", "창 안",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
 	rows.append(_row(VARIANTS + "hive_verdict.tres", "일찍",
