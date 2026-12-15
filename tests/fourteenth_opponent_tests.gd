@@ -16,6 +16,7 @@ const HelpBook := preload("res://scripts/ui/help_book.gd")
 const Controls := preload("res://scripts/controls.gd")
 
 const UGO_PATH := "res://data/opponents/opponent_14.tres"
+const VINCENZA_PATH := "res://data/opponents/opponent_18.tres"
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
 const BASTIANO_PATH := "res://data/opponents/opponent_10.tres"
 const ROSANNA_PATH := "res://data/opponents/opponent_11.tres"
@@ -105,7 +106,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T437", "name": "열넷째 상대: 이름 · 갈래 · 제 몸(086b) · 판정 값이 바르톨로와 같다 · 단 다섯 · 버릇 하나 · T113 · T114", "fn": t437_fourteenth_opponent},
 		{"id": "T439", "name": "우고의 그림 데이터: 제 폴더 · 애셋 크기 · 팔 열쇠 · tip · 윤곽선 · 몸의 식(키 · 순위 · 망토 비대칭 · 몸통 아래 · 다리 폭) · 숙인 포즈", "fn": t439_ugo_art},
 		{"id": "T438", "name": "길목 지키기의 꼴: 밀치기 길은 단발 · 숙인 포즈 · 귀띔 · 밀착에서 빠질 여유 · 빈틈 1.0 · 빠지기 길은 옆 줄에서 시작 · 빈틈 1.3 · 4단부터 옆 줄 밀치기 · 예비 시작에 다 보임 · 밀착의 밀치기는 밀어내고 틈 0 · 한 칸 빠져 받으면 열림 · 빠지기는 한 칸 물러남 · 고른 뽑힘 · 팔 세 번이면 발목 베기", "fn": t438_lanes},
-		{"id": "T491", "name": "막는 법 · 도움말의 밀치기 줄(계획 086c): has_shove는 우고뿐 · 연습 5줄 안에 밀치기 줄 다음 빠지기 줄 · 버릇 줄 · 우고 밖은 그대로 · 도움말의 긴 꼴과 책의 길 · 글 제약", "fn": t491_shove_help},
+		{"id": "T491", "name": "막는 법 · 도움말의 밀치기 줄(계획 086c): has_shove는 우고 · 빈첸차(계획 114)뿐 · 연습 5줄 안에 밀치기 줄 다음 빠지기 줄 · 버릇 줄 · 우고 밖은 그대로 · 도움말의 긴 꼴과 책의 길 · 글 제약", "fn": t491_shove_help},
 	]
 
 
@@ -356,12 +357,13 @@ func t491_shove_help() -> String:
 		if opp == null:
 			continue
 		var is_ugo := path == UGO_PATH
+		var is_vin := path == VINCENZA_PATH
 		for tier in opp.tier_count():
 			var at := opp.at_tier(tier)
 			var label := "%s %d단" % [file, tier + 1]
 			# ① has_shove
-			if DuelHud.has_shove(at.attacks) != is_ugo:
-				_add(errs, "[① %s] has_shove가 %s" % [label, str(not is_ugo)])
+			if DuelHud.has_shove(at.attacks) != (is_ugo or is_vin):
+				_add(errs, "[① %s] has_shove가 %s" % [label, str(not (is_ugo or is_vin))])
 			var practice := SelectScript.help_text(at, at.attacks)
 			var rows := practice.split("\n")
 			if is_ugo:
@@ -398,8 +400,10 @@ func t491_shove_help() -> String:
 				print("  INFO T491 %d단 줄 %d · 밀치기 %s · 빠지기 %s · 버릇 %s" % [tier + 1, SelectScript.help_lines(practice), "긴" if shove_is_long else "짧은", "짧은" if withdraw_is_short else "긴", "긴" if habit_is_long else "짧은"])
 			else:
 				# ③
-				if practice.contains("몸을 숙이면 밀치기다"):
-					_add(errs, "[③ %s] 우고가 아닌데 밀치기 줄이 있다" % label)
+				if is_vin:
+					_vincenza_help_info(errs, label, tier, practice, shove_long, shove_short)
+				elif practice.contains("몸을 숙이면 밀치기다"):
+					_add(errs, "[③ %s] 우고 · 빈첸차가 아닌데 밀치기 줄이 있다" % label)
 				# 긴 빠지기 줄이 짧은 꼴의 머리를 품으니 줄 전체가 같은 것만 센다.
 				for row in rows:
 					if row == withdraw_short:
@@ -409,8 +413,8 @@ func t491_shove_help() -> String:
 							_add(errs, "[③ %s] 우고가 아닌데 빠지기 줄이 짧은 꼴이다" % label)
 			# ④ 결투 도움말
 			var duel_text := DuelHud.help_text(at, false, false, weapon)
-			if duel_text.contains(shove_long) != is_ugo:
-				_add(errs, "[④ %s] 결투 도움말의 밀치기 긴 꼴이 %s" % [label, "없다" if is_ugo else "있다"])
+			if duel_text.contains(shove_long) != (is_ugo or is_vin):
+				_add(errs, "[④ %s] 결투 도움말의 밀치기 긴 꼴이 %s" % [label, "없다" if (is_ugo or is_vin) else "있다"])
 	# ④ 책의 길과 글 제약
 	var ugo := _load_opponent(UGO_PATH)
 	for tier in [0, ugo.tier_count() - 1]:
@@ -434,6 +438,25 @@ func t491_shove_help() -> String:
 		if form.count("%") != 1 or form.count("%s") != 1:
 			_add(errs, "[④ 글] %% 자리가 하나가 아니다: %s" % form.left(12))
 	return _ok(errs)
+
+
+## 빈첸차(계획 114)는 밀치기와 뛰어들기가 함께 서니 밀치기 줄 하나 · 5줄 안만 단언하고 줄 꼴은 INFO로 센다.
+func _vincenza_help_info(errs: Array[String], label: String, tier: int, practice: String, shove_long: String, shove_short: String) -> void:
+	var lines: int = SelectScript.help_lines(practice)
+	var shove_rows := 0
+	var shove_is_long := false
+	var habit_kind := "없음"
+	for row: String in practice.split("\n"):
+		if row == shove_long.trim_prefix(" · ") or row == shove_short:
+			shove_rows += 1
+			shove_is_long = row != shove_short
+		if row.begins_with("버릇 —"):
+			habit_kind = "긴" if row.length() > "버릇 — ".length() + 12 else "짧은"
+	if lines > SelectScript.HELP_LINES:
+		_add(errs, "[③ %s] 빈첸차 연습 막는 법이 %d줄" % [label, lines])
+	if shove_rows != 1:
+		_add(errs, "[③ %s] 빈첸차 밀치기 줄이 %d개" % [label, shove_rows])
+	print("  INFO T491 vincenza t%d 줄 %d · 밀치기 %s · 버릇 %s" % [tier + 1, lines, "긴" if shove_is_long else "짧은", habit_kind])
 
 
 # ================================================================ T438 길목 지키기의 꼴
