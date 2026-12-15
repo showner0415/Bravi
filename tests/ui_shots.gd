@@ -48,7 +48,7 @@ const PHYSICIAN_1_PATH := "res://data/commissions/chains/physician_1.tres"
 const PHYSICIAN_3_PATH := "res://data/commissions/chains/physician_3.tres"
 const RELIC_1_PATH := "res://data/commissions/chains/relic_1.tres"
 const CUSTOMS_DICE_PATH := "res://data/commissions/variants/customs_dice.tres"
-const R12B_DIVE := "res://data/trials/r12b_sig_dive.tres"
+const R12B_BEAT := "res://data/trials/r12b_sig_beat.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 ## 트윈 · 의뢰인 자리가 안 끝나도 이 시간이 지나면 찍고 settle 줄을 낸다(계획 062 D2, 결정 1441).
@@ -190,7 +190,7 @@ func _ready() -> void:
 		["counter-lace-seq", _counter_lace_seq],
 		["counter-phys-bell", _counter_phys_bell], ["counter-phys3-bell", _counter_phys3_bell],
 		["counter-relic-extra", _counter_relic_extra], ["counter-dice-extra", _counter_dice_extra],
-		# 계획 R12b C2: 장기 뒤에 끝내기 — 카운터(로렌초 판, 장기 이름이 가장 길다)와 장기 밖의 무너짐 덧말. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		# 계획 R12b C2: 장기 뒤에 끝내기 — 카운터(아고스티노 판, 장기 이름이 가장 길다)와 장기 밖의 무너짐 덧말. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-sig-trial", _counter_sig_trial], ["duel-sig-out", _duel_sig_out],
 	]
 	var only := _only_tokens()
@@ -1137,20 +1137,20 @@ func _duel_hold_untouched() -> String:
 
 
 func _counter_sig_trial() -> String:
-	var commissions: Array[Commission] = [load(R12B_DIVE), load(USURER_PATH), load(POOR_PATH)]
+	var commissions: Array[Commission] = [load(R12B_BEAT), load(USURER_PATH), load(POOR_PATH)]
 	_screen(Session.COUNTER_PATH, _new_day(commissions))
-	return "카운터: 장기 뒤에 끝내기 시험 판(브루노 · 로렌초, 장기 이름이 가장 길다)"
+	return "카운터: 장기 뒤에 끝내기 시험 판(오르솔라 · 아고스티노, 장기 이름이 가장 길다)"
 
 
 ## 버릇 반응에서 무너진 채 열려 있는 기록 — 조준 패널에 "장기 밖의 무너짐" 덧말이 서야 한다(결정 5383).
 func _duel_sig_out() -> String:
-	var core := _duel(R12B_DIVE)
+	var core := _duel(R12B_BEAT)
 	var now := States.put(core, DT.OpponentState.STAGGER, null, 0.0, DT.Distance.ENGAGE)
 	core.record.add({"type": DuelRecord.TELL_START, "t": now - 1.0, "is_habit": true, "attack": null})
 	core.record.add({"type": DuelRecord.STAGGER_START, "t": now, "end_time": core.brain.state_end})
 	_node.set("_display_time", now)
 	_node.call("_update_views", 0.0)
-	return "로렌초 시험 판 · 성난 뛰어들기에서 무너뜨림 · 덧말 '장기 밖의 무너짐'"
+	return "아고스티노 시험 판 · 꾸짖는 찌르기에서 무너뜨림 · 덧말 '장기 밖의 무너짐'"
 
 
 func _extra_day() -> DayState:

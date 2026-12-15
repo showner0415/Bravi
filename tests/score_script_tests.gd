@@ -536,7 +536,7 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row_x(VARIANTS + "customs_dice.tres", "교전에서 첫 피", dice_engage, win, 65, 65, true))
 	# R12b 장기 뒤에 끝내기 시험 판 셋(5380~5382): 같은 마무리가 장기의 빈틈 안이면 100, 밖이면 70(감점 30). 마지막 이벤트의 유효타에서 첫 피가 선다.
 	var sig_baker := TRIALS + "r12b_sig_baker.tres"
-	var sig_dive := TRIALS + "r12b_sig_dive.tres"
+	var sig_beat := TRIALS + "r12b_sig_beat.tres"
 	var sig_cover := TRIALS + "r12b_sig_cover.tres"
 	rows.append(_row(sig_baker, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true))
 	rows.append(_row(sig_baker, "기본 검술에서", _sig_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.55)], 4.5), win, 70, 70, true))
@@ -557,8 +557,8 @@ func _rows() -> Array[Dictionary]:
 	sig_missed.append(_sig_gap(10.0, SR.BLOCKED, 0.55))
 	sig_missed.append_array(_sig_finish([], 10.5))
 	rows.append(_row(sig_baker, "장기 무너짐을 놓치고 밖에서", sig_missed, win, 70, 70, true))
-	rows.append(_row(sig_dive, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.6)], 4.5), win, 100, 100, true))
-	rows.append(_row(sig_dive, "성난 뛰어들기에서", _sig_finish([_habit_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.6)], 4.5), win, 70, 70, true))
+	rows.append(_row(sig_beat, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 0.55)], 4.5), win, 100, 100, true))
+	rows.append(_row(sig_beat, "꾸짖는 찌르기에서", _sig_finish([_habit_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.6)], 4.5), win, 70, 70, true))
 	rows.append(_row(sig_cover, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.0)], 4.5), win, 100, 100, true))
 	rows.append(_row(sig_cover, "기본 검술에서", _sig_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.55)], 4.5), win, 70, 70, true))
 	return rows

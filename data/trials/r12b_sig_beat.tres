@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
 [ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
 [ext_resource type="Script" path="res://scripts/commission/signature_finish_condition.gd" id="4_sig"]
-[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="5_opponent"]
-[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
-[ext_resource type="Texture2D" path="res://assets/art/clients/bruno.png" id="7_portrait"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="7_portrait"]
 
 [sub_resource type="Resource" id="condition_first_blood"]
 script = ExtResource("3_cond")
@@ -14,13 +14,13 @@ script = ExtResource("3_cond")
 [sub_resource type="Resource" id="modifier_signature_finish"]
 script = ExtResource("4_sig")
 miss_penalty = 30
-style_note = "뛰어드는 찌르기"
+style_note = "엇박 찌르기"
 
 [resource]
 script = ExtResource("1_commission")
-client_name = "퇴역병 브루노"
-dialogue = "퇴역병 브루노요. 멋쟁이 로렌초가 다리 위에서 또 우리 전우회 깃발을 비웃었소. 그 친구는 칼이 세 번 스치면 성나서 뛰어든다오.
-그 친구 장기는 자홍빛으로 뛰어드는 찌르기요. 성나서 뛰어들 땐 노란빛이니 속지 마시오. 자홍빛 뛰어들기 뒤의 긴 빈틈에서 무너뜨리고, 피는 머리 빼고 한 줄. 딴 데서 끝내면 덜 드리겠소."
+client_name = "무용 교사 오르솔라"
+dialogue = "무용 교사 오르솔라예요. 검술 사범 아고스티노가 또 제 제자들 발을 박자 없는 발장난이라 했어요. 그분은 막기만 하면 꾸짖듯 찔러요.
+그분 장기는 엇박 찌르기예요. 박이 다 끝난 짧은 빈틈에서 무너뜨려 주세요. 피는 머리 말고 한 방울이면 돼요. 다른 데서 무너뜨려 끝내면 덜 드릴게요."
 opponent = ExtResource("5_opponent")
 stage = ExtResource("6_stage")
 client_portrait = ExtResource("7_portrait")
@@ -30,7 +30,7 @@ base_reward = 45
 tip_max = 25
 reputation_effect = {"accept": 0, "success": 0, "fail": 0}
 haggle_min_stars = 3
-success_line = "자홍빛 뛰어들기 뒤에서 끝내셨구려. 전우회가 깃발을 다시 걸었소."
-decline_line = "알겠소. 전우회끼리 다시 궁리하리다."
-fail_line = "다리 위 깃발이 아직 처져 있소."
-partial_line = "피는 봤소만 부탁한 자리는 아니었소. 그만큼 덜겠소."
+success_line = "엇박이 끝난 자리에서 끝내셨네요. 사범님이 박자 얘기를 거두셨어요."
+decline_line = "그래요. 박자 싸움은 제가 춤으로 하죠."
+fail_line = "오늘도 발장난 소리를 들었어요."
+partial_line = "피는 봤는데 부탁한 빈틈은 아니었어요. 그만큼 덜게요."

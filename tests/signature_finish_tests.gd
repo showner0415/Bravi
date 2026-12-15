@@ -18,9 +18,9 @@ const OPPONENT_DIR := "res://data/opponents/"
 const SIG_SHARE_MIN := 0.2
 ## 변주의 signature가 뿌리와 다른 (상대 파일 이름|뿌리 이름) -> 까닭 한 줄. 지금 데이터가 걸리면 데이터를 고치지 않고 여기에 뺀다.
 const SIG_VARIANT_EXEMPT := {}
-const SIG_TRIALS := {"r12b_sig_baker": "opponent_07", "r12b_sig_dive": "opponent_03", "r12b_sig_cover": "opponent_08"}
+const SIG_TRIALS := {"r12b_sig_baker": "opponent_07", "r12b_sig_beat": "opponent_05", "r12b_sig_cover": "opponent_08"}
 # 장기와 버릇 반응이 같은 동작이라 색 낱말로만 가른다(W4)
-const SIG_COLOR_WORDS := {"opponent_03": ["자홍"]}
+const SIG_COLOR_WORDS := {}
 
 var _tree: SceneTree
 var _live: Array[Node] = []
@@ -497,16 +497,17 @@ func t581_signature_trials() -> String:
 				_expect(errs, second.contains(w), "[%s] 둘째 문단에 색 낱말 '%s'가 없다" % [stem, w])
 		for line: String in [c.dialogue, c.success_line, c.partial_line, c.fail_line, c.decline_line]:
 			_expect(errs, not line.contains("제 색"), "[%s] 글에 개발 용어 '제 색'이 있다" % stem)
-	# 03: 장기 뿌리와 버릇 반응의 색이 달라야 사연(자홍 대 노란빛)이 참이다
-	var o03 := load("%sopponent_03.tres" % OPPONENT_DIR) as OpponentData
-	var sig_colors: Array[Color] = []
-	for atk in o03.attacks:
-		if atk.signature:
-			sig_colors.append(atk.pose_color)
-	_expect(errs, not sig_colors.is_empty(), "[03] 1단에 장기 뿌리가 없다")
-	for habit in o03.habits:
-		if habit.response == null:
-			continue
-		for col in sig_colors:
-			_expect(errs, not habit.response.pose_color.is_equal_approx(col), "[03] 버릇 반응의 색이 장기와 같다 — 사연이 거짓이 된다")
+	# 색 낱말로 가르는 상대: 장기 뿌리와 버릇 반응의 색이 달라야 사연이 참이다
+	for opp_key: String in SIG_COLOR_WORDS:
+		var o := load("%s%s.tres" % [OPPONENT_DIR, opp_key]) as OpponentData
+		var sig_colors: Array[Color] = []
+		for atk in o.attacks:
+			if atk.signature:
+				sig_colors.append(atk.pose_color)
+		_expect(errs, not sig_colors.is_empty(), "[%s] 1단에 장기 뿌리가 없다" % opp_key)
+		for habit in o.habits:
+			if habit.response == null:
+				continue
+			for col in sig_colors:
+				_expect(errs, not habit.response.pose_color.is_equal_approx(col), "[%s] 버릇 반응의 색이 장기와 같다 — 사연이 거짓이 된다" % opp_key)
 	return _result(errs)

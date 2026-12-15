@@ -55,7 +55,7 @@ const FAKE_BLOCK_WORDS := ["막는 척", "막다가", "막으며"]
 const BEFORE_WORDS := ["종이 울리기 전", "종 전", "종이 치기 전", "종 치기 전"]
 const AFTER_WORDS := ["종이 울린 뒤", "종이 울리고", "종 뒤", "종이 친 뒤", "종 친 뒤"]
 ## 장기의 이름 낱말(R12b) — 03은 "뛰어드"만이면 버릇 귀띔("성나서 뛰어든다")으로 거짓 통과한다
-const SIG_WORDS := {"opponent_07": ["치고 빠지", "치고 물러"], "opponent_03": ["뛰어드는 찌르기"], "opponent_08": ["송곳"]}
+const SIG_WORDS := {"opponent_07": ["치고 빠지", "치고 물러"], "opponent_03": ["뛰어드는 찌르기"], "opponent_05": ["엇박"], "opponent_08": ["송곳"]}
 const FORBID_WORDS := {0: ["찌르"], 1: ["물러서"], 2: ["맞지"], 3: ["부르지"]}
 
 ## 반증 (a)의 옛 사연: 계획 R11r 작성 때 masterpiece_2의 글(받아 주기 수 "여덟"이 없다).
