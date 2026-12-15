@@ -33,11 +33,13 @@ sword_deg = -120.0
 script = ExtResource("4_pose")
 arm_deg = -88.0
 sword_deg = 45.0
+shoulder = Vector2(9, 0)
 
 [sub_resource type="Resource" id="pose_cut_right_strike"]
 script = ExtResource("4_pose")
 arm_deg = -51.9
 sword_deg = 120.0
+shoulder = Vector2(9, 0)
 
 [sub_resource type="Resource" id="pose_open_tell"]
 script = ExtResource("4_pose")
