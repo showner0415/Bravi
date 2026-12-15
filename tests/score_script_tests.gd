@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 176
+const ROW_COUNT := 178
 const KIND_COUNT := 12
 
 
@@ -169,6 +169,11 @@ func _rows() -> Array[Dictionary]:
 		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "physician_1.tres", "실수",
 		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	# R11r3: 종 95 · 40(결정 5345) — 해냄은 종 안, 늦음은 종을 넘겨 끝내면 -30.
+	rows.append(_row(CHAINS + "physician_1.tres", "늦음",
+		[_stagger(75.0), _stagger(85.0), _stagger(110.0)], win, 70, 70, true, 111.0))
+	rows.append(_row(CHAINS + "physician_3.tres", "늦음",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(55.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 55.0))
 	rows.append(_row(CHAINS + "physician_2.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "physician_2.tres", "실수",
