@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
-[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="7_timed"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
 [ext_resource type="Script" path="res://scripts/commission/extra_order.gd" id="8_extra"]
 
 [sub_resource type="Resource" id="condition_spar"]
@@ -17,18 +17,17 @@ wound_score = 0
 hold_hint = "손대지 마시오"
 
 [sub_resource type="Resource" id="extra_modifier"]
-script = ExtResource("7_timed")
-kind = 0
-bell_sec = 50
-miss_penalty = 25
+script = ExtResource("7_forbid")
+kind = 2
+penalty_per = 25
 
 [sub_resource type="Resource" id="extra_order"]
 script = ExtResource("8_extra")
 modifier = SubResource("extra_modifier")
 tip_bonus = 15
-ask_line = "할 수 있다면 종 전에 끝내 주시오. 곁판이 있소."
-done_line = "종 전에 끝났소. 곁판까지 내가 쓸었소."
-missed_line = "종이 먼저 울려 곁판은 날렸소."
+ask_line = "할 수 있다면 한 대도 맞지 마시오. 곁판이 있소."
+done_line = "한 대도 안 맞았소. 곁판까지 내가 쓸었소."
+missed_line = "한 대 맞는 바람에 곁판은 날렸소."
 
 [resource]
 script = ExtResource("1_commission")

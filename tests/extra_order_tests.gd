@@ -23,9 +23,7 @@ const R10B_BLOOD := "res://data/trials/r10b_blood_stand.tres"
 const R10B_HOLD := "res://data/trials/r10b_hold_no_thrust.tres"
 const FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 ## R10d(5278): 덤 주문이 붙은 진짜 판과 짝. 판을 더하거나 빼면 이 표와 T490 · T562 · 판 R14를 함께 고친다.
-const REAL_EXTRA := {"bet_falls.tres": "SPAR+BEFORE", "washer_ledger.tres": "HOLD+THRUST"}
-## bet_falls 덤의 종(초) — 작업 0-3의 봇 평균을 5초 단위로 올림(5283).
-const FALLS_BELL := 50
+const REAL_EXTRA := {"bet_falls.tres": "SPAR+TOUCHED", "washer_ledger.tres": "HOLD+THRUST"}
 const WASHER_PATH := "res://data/commissions/variants/washer_ledger.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const POOR_PATH := "res://data/commissions/variants/first_blood_poor.tres"
@@ -48,7 +46,7 @@ const R10D_BOTTOM := 513.0
 const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH, "washer": WASHER_PATH}
 ## 시험 둘의 돈 표(T556 ⑩, 판 R13 ④의 표): 줄 = [안 맡음 100점 · 맡음 100점 · 맡고 한 번 어김 75점 · 맡고 두 번 어김 50점]의 정산 합(보수 + 팁).
 ## 평판 덧붙임 0 · 업그레이드 없음 기준. 값은 규칙에서 손셈한 것 — 값을 고치면 판 R13 표도 고친다.
-## falls의 넷째 줄은 둘만 넘어뜨리고 시간이 다 된 판(50점 — 종 덤은 조건으로 끝난 판만 깎는다).
+## falls는 세 번 넘어뜨리고 줄마다 맞은 횟수만 다르다(R11r2 5336 — 맞음 금지 덤, 점수 사다리가 같아 표는 그대로).
 const MONEY := {
 	"falls": {"plain": [100, 115, 102, 44], "haggle": [121, 136, 76, 46]},
 	"blood": {"plain": [45, 53, 46, 19], "haggle": [54, 62, 33, 20]},
@@ -734,12 +732,13 @@ func _ev_distance(t: float, distance: int) -> Dictionary:
 ## 돈 표의 줄(0 안 맡음 · 1 깨끗 · 2 한 번 어김 · 3 두 번 어김)에 맞는 기록. 줄 0은 어긴 길을 걷지만 안 맡았으니 100점이다.
 func _money_record(trial: String, line: int) -> DuelRecord:
 	if trial == "falls":
-		var times: Array = [[40.0, 80.0, 124.0], [5.0, 12.0, 19.0], [40.0, 80.0, 124.0], [40.0, 80.0]][line]
-		var fell: DuelRecord = _d._record(DT.EndReason.TIME_UP if line == 3 else DT.EndReason.CONDITION, times[times.size() - 1] + 1.0)
-		if line == 3:
-			fell.elapsed = 150.0
+		var times: Array = [40.0, 80.0, 124.0]
+		var fell: DuelRecord = _d._record(DT.EndReason.CONDITION, 125.0)
 		for t in times:
 			fell.add({"type": DuelRecord.STAGGER_START, "t": t, "end_time": t + 3.0})
+		var touches: int = [1, 0, 1, 2][line]
+		for i in touches:
+			fell.add({"type": DuelRecord.STRIKE, "t": 50.0 + 20.0 * i, "result": DT.StrikeResult.GRAZE, "situation": -1, "recovery": 0.0, "posture_loss": 1})
 		return fell
 	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
 	if trial == "blood":
@@ -830,8 +829,8 @@ func t561_real_extra() -> String:
 		_expect(errs, extra.tip_bonus == ceili(c.tip_max / 2.0), "[③ %s] 팁 몫 %d (기대 %d)" % [file, extra.tip_bonus, ceili(c.tip_max / 2.0)])
 		if extra.modifier is TimedCondition:
 			var bell := extra.modifier as TimedCondition
-			_expect(errs, bell.kind == TimedCondition.Kind.BEFORE and bell.bell_sec == FALLS_BELL and bell.bell_sec >= 30 and bell.bell_sec <= 120,
-				"[③ %s] 종 %s · 종류 %d (기대 전에 %d)" % [file, str(bell.bell_sec), bell.kind, FALLS_BELL])
+			_expect(errs, bell.kind == TimedCondition.Kind.BEFORE and bell.bell_sec >= 30 and bell.bell_sec <= 120,
+				"[③ %s] 종 %s · 종류 %d (기대 전에, 30~120초)" % [file, str(bell.bell_sec), bell.kind])
 		_expect(errs, penalty < 100 - tip_floor, "[④ %s] 덤 한 번 감점 %d가 팁 문턱 여유 %d 이상" % [file, penalty, 100 - tip_floor])
 		_expect(errs, c.modifiers.is_empty() and c.partner == null,"[⑥ %s] modifiers가 비지 않았거나 partner가 있음" % file)
 		var done_len := (SettlementScript.EXTRA_DONE % extra.done_line).length()

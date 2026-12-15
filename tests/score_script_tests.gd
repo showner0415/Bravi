@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 175
+const ROW_COUNT := 176
 const KIND_COUNT := 12
 
 
@@ -501,11 +501,13 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄(덤 안 맡음)", held_thrust, win, 100, 100, true))
 	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 베어 끝냄", held_slash, win, 100, 100, true))
 	rows.append(_row_x(TRIALS + "r10b_hold_no_thrust.tres", "받고 찔러 끝냄", held_thrust, win, 75, 75, true))
-	# R10d 진짜 판의 덤 주문(5278): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 가스파로는 종 앞뒤.
-	var late3: Array = [_stagger(40.0), _stagger(80.0), _stagger(124.0)]
-	rows.append(_row(VARIANTS + "bet_falls.tres", "종 뒤 세 번(덤 안 맡음)", late3, win, 100, 100, true, 125.0))
-	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 전 세 번", [_stagger(5.0), _stagger(12.0), _stagger(19.0)], win, 100, 100, true, 20.0))
-	rows.append(_row_x(VARIANTS + "bet_falls.tres", "종 뒤 세 번", late3, win, 75, 75, true, 125.0))
+	# R10d 진짜 판의 덤 주문(5278 · R11r2 5336): 같은 대본이 맡음 · 안 맡음으로 갈린다 — 가스파로는 맞음 금지.
+	var hit1: Array = [_stagger(40.0), _strike(60.0, SR.GRAZE, {"posture_loss": 1}), _stagger(80.0), _stagger(124.0)]
+	var hit2: Array = [_stagger(40.0), _strike(50.0, SR.GRAZE, {"posture_loss": 1}), _stagger(80.0), _strike(100.0, SR.GRAZE, {"posture_loss": 1}), _stagger(124.0)]
+	rows.append(_row(VARIANTS + "bet_falls.tres", "한 번 맞고 세 번(덤 안 맡음)", hit1, win, 100, 100, true, 125.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "안 맞고 세 번", [_stagger(40.0), _stagger(80.0), _stagger(124.0)], win, 100, 100, true, 125.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "한 번 맞고 세 번", hit1, win, 75, 75, true, 125.0))
+	rows.append(_row_x(VARIANTS + "bet_falls.tres", "두 번 맞고 세 번", hit2, win, 50, 50, true, 125.0))
 	# R11a 넬라 판의 덤(5307): 위 시험 받아 주기 대본이 진짜 판에서 맡음 · 안 맡음으로 갈린다.
 	var held_twice: Array = held_x.duplicate()
 	held_twice.append(_attack(19.0, AR.GRAZE, PART.TORSO))
