@@ -46,6 +46,8 @@ const BOAR_DRIVE_PATH := "res://data/commissions/variants/boar_drive.tres"
 const LACE_1_PATH := "res://data/commissions/chains/lace_1.tres"
 const PHYSICIAN_1_PATH := "res://data/commissions/chains/physician_1.tres"
 const PHYSICIAN_3_PATH := "res://data/commissions/chains/physician_3.tres"
+const RELIC_1_PATH := "res://data/commissions/chains/relic_1.tres"
+const CUSTOMS_DICE_PATH := "res://data/commissions/variants/customs_dice.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 ## 트윈 · 의뢰인 자리가 안 끝나도 이 시간이 지나면 찍고 settle 줄을 낸다(계획 062 D2, 결정 1441).
@@ -186,6 +188,7 @@ func _ready() -> void:
 		["counter-extra", _counter_extra], ["counter-extra-taken", _counter_extra_taken], ["settle-extra", _settle_extra],
 		["counter-lace-seq", _counter_lace_seq],
 		["counter-phys-bell", _counter_phys_bell], ["counter-phys3-bell", _counter_phys3_bell],
+		["counter-relic-extra", _counter_relic_extra], ["counter-dice-extra", _counter_dice_extra],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1239,6 +1242,14 @@ func _counter_phys_bell() -> String:
 
 func _counter_phys3_bell() -> String:
 	return _counter_sequel(PHYSICIAN_3_PATH, 74, [], "카운터: 74일차 — 의사 타데오의 마지막 판(첫 피 + 종 전에 끝내기, 사범 6단)")
+
+
+func _counter_relic_extra() -> String:
+	return _counter_sequel(RELIC_1_PATH, 62, [], "카운터: 62일차 — 베네데토의 덤 주문(맞지 않기, 띠 2)")
+
+
+func _counter_dice_extra() -> String:
+	return _counter_sequel(CUSTOMS_DICE_PATH, 72, [], "카운터: 72일차 — 가스파로의 덤 주문(코앞에서 끝내기, 띠 2)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.

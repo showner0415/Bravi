@@ -810,11 +810,16 @@ func finish_duel(record: DuelRecord) -> bool:
 	if extra_taken():
 		var extra := offered_extra()
 		result["extra_tip"] = extra_tip_gain()
-		var missed: bool = extra.modifier.penalty(record) > 0
+		var extra_cut: int = extra.modifier.penalty(record)
+		var missed: bool = extra_cut > 0
 		# 시간 창 · 밀착 덤은 조건으로 끝난 판에서만 가린다 — 시간이 다 된 판은 해냄이 아니다(R10d 5280).
 		var settled_by_condition: bool = extra.modifier is ForbidCondition or record.end_reason == DuelTypes.EndReason.CONDITION
 		result["extra_state"] = "missed" if missed else ("done" if int(result["score"]) > 0 and settled_by_condition else "none")
 		result["extra_line"] = extra.missed_line if missed else extra.done_line
+		# 덤만으로 팁 구간에서 내려온 판은 의뢰인의 반쯤 줄(본 조건 실수를 말함)을 비워 공통 문구로 — 5242 ⑥ · 5352.
+		var score_now: int = int(result["score"])
+		if missed and score_now > 0 and score_now <= economy.tip_floor and score_now + extra_cut > economy.tip_floor:
+			result["partial_line"] = ""
 	if has_reputation():
 		# 평판은 맡은 의뢰의 정산 때 한 번 움직인다. 이 판의 돈은 이 평판과 상관없다(기본 보수의 비율은 오늘을 시작할 때의 별이다).
 		var items := reputation_rules.settle_items(commission.reputation_effect, int(result["score"]), economy.tip_floor,

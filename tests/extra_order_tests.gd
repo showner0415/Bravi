@@ -78,6 +78,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T558", "name": "덤 주문의 화면: 카운터 글과 단추 · 정산 줄과 팁 이름", "fn": t558_screens},
 		{"id": "T562", "name": "덤 판의 카운터 말풍선: 높이 · 글 바닥 · 덤 한 줄 (R10d의 두 줄 꼴 반증)", "fn": t562_bubble},
 		{"id": "T561","name": "진짜 판의 덤 주문: 판 · 짝 · 값 · 종 · 한 번 놓쳐도 해냄 구간 · 돈 표의 짝 · 정산 줄 길이", "fn": t561_real_extra},
+		{"id": "T576", "name": "덤만으로 반쯤: 덤으로 팁 구간에서 내려온 판은 공통 문구 · 본 조건도 깎인 판과 안 맡은 판은 의뢰인의 줄 그대로 (R11c D2)", "fn": t576_extra_only_partial},
 	]
 
 
@@ -1075,3 +1076,55 @@ func _check_refutation_real(errs: Array[String]) -> void:
 	_expect(errs, tall > BUBBLE_TALL_MAX or bottom > BUBBLE_BOTTOM_MAX, "[⑤b] 규칙이 R10d의 두 줄 꼴을 못 잡음(%.0f/%.0f)" % [tall, bottom])
 	_expect(errs, absf(tall - R10D_TALL) <= 6.0, "[⑤b] 셈 높이 %.0f가 기준 %.0f에서 6보다 멀다" % [tall, R10D_TALL])
 	_expect(errs, absf(bottom - R10D_BOTTOM) <= 6.0, "[⑤b] 셈 글 바닥 %.0f가 기준 %.0f에서 6보다 멀다" % [bottom, R10D_BOTTOM])
+
+
+
+# ================================================================ T576 덤만으로 반쯤 (R11c D2)
+
+const OWN_PARTIAL := "의뢰인의 반쯤 줄"
+
+
+## 기본 점수 base_score · 덤 감점 cut · 어긴 횟수 hits · 맡음 여부로 한 판을 돌린 결과.
+func _partial_case(base_score: int, cut: int, hits: int, take: bool) -> Dictionary:
+	var commission := _client("갑", base_score)
+	commission.partial_line = OWN_PARTIAL
+	(commission.extra_order.modifier as ForbidCondition).penalty_per = cut
+	var guests: Array[Commission] = [commission]
+	var day := _day_of(guests)
+	var record := _clean_record()
+	for i in hits:
+		record.add({"type": DuelRecord.ATTACK, "t": 1.0 + i, "part": DT.Part.TORSO, "direction": DT.Direction.CENTER,
+			"height": DT.Height.MID, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
+	var result := _fight(day, record, take)
+	result["_floor"] = day.settle_rules().tip_floor
+	return result
+
+
+func _partial_words(result: Dictionary) -> String:
+	return SettlementScript.reaction_words(result, int(result["_floor"]))
+
+
+func t576_extra_only_partial() -> String:
+	var errs: Array[String] = []
+	# ① 덤만으로 팁 문턱(70)으로 내려옴: 100 - 30 = 70
+	var only := _partial_case(100, 30, 1, true)
+	_expect(errs, int(only["score"]) == 70 and str(only["partial_line"]) == "" and _partial_words(only) == SettlementScript.REACTION_PARTIAL,
+		"[①] score %s · partial_line '%s' · 반응 '%s'" % [str(only["score"]), str(only["partial_line"]), _partial_words(only)])
+	# ② 본 조건도 깎인 판(65 - 30 = 35, 덤이 없어도 65): 의뢰인의 줄 그대로
+	var both := _partial_case(65, 30, 1, true)
+	_expect(errs, int(both["score"]) == 35 and str(both["partial_line"]) == OWN_PARTIAL and _partial_words(both) == OWN_PARTIAL,
+		"[②] score %s · partial_line '%s'" % [str(both["score"]), str(both["partial_line"])])
+	# ③ 안 맡은 판 · 덤을 지킨 판
+	var untaken := _partial_case(70, 30, 1, false)
+	var kept := _partial_case(70, 30, 0, true)
+	_expect(errs, str(untaken["partial_line"]) == OWN_PARTIAL and str(kept["partial_line"]) == OWN_PARTIAL,
+		"[③] 안 맡은 '%s' · 지킨 '%s'" % [str(untaken["partial_line"]), str(kept["partial_line"])])
+	# ④ 띠 1 꼴(금지 25)을 두 번 어김: 100 - 50 = 50
+	var twice := _partial_case(100, 25, 2, true)
+	_expect(errs, int(twice["score"]) == 50 and str(twice["partial_line"]) == "" and _partial_words(twice) == SettlementScript.REACTION_PARTIAL,
+		"[④] score %s · partial_line '%s'" % [str(twice["score"]), str(twice["partial_line"])])
+	# ⑤ 반증: D2가 없던 셈(결과 사전의 줄을 그대로 둠)은 ①에서 의뢰인의 줄을 낸다
+	var before: Dictionary = only.duplicate()
+	before["partial_line"] = OWN_PARTIAL
+	_expect(errs, _partial_words(before) == OWN_PARTIAL and _partial_words(before) != _partial_words(only), "[⑤] D2 없는 셈이 ①과 같은 반응을 냄")
+	return _result(errs)
