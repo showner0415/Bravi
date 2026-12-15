@@ -1283,3 +1283,13 @@
 - 입력: 프롬프트 `docs/style/prompts/106b2-pasqua.txt`, 기준 그림 `docs/style/basis/client-pasqua.png`. thread `01a27612-6b09-7a80-80c6-c1dd8060a641`. 결과 1024×1536 `docs/style/generated/106b2-pasqua.png`(= `basis/client-pasqua-106b2.png`) sha256 `d054a47e1f7490e5a67b83b1c28a8ca8a6b30fac0fa19b17ff8552255549c830`.
 - 붙이기: 원천 `basis/client-pasqua-106b2-cut.png`(배경 지움 · 칠 맞춤 5부류, 최대 채널 차 7)를 명세 `docs/style/samples/106b2-client-pasqua-paste.psd1`의 `Paste` 둘로 옛 그림에 붙임 — 머릿수건 Map `0.4389,0,0`, 열쇠 Map `0.4389,1,-4`. 영역 밖 바뀐 화소 0 · 보호 영역 0 · 알파 바뀜은 영역 안뿐 · 다시 돌려 같음. 게임 그림 sha256 `19d83d6b1d376d61762d39c37aada3df7c332d6a233b6615ffbca3135435e4cf`.
 - 배운 것: 기준 그림을 주고 `Change:` 두 줄만 바꾸라 하면 크기 · 자리가 Map 1px 안으로 맞는다(Map 하나로 붙음). 열쇠는 새 그림이 카운터 윗선을 2px 넘어 dy로 5px 올렸고(몸 아래 끝 y 622 · 바깥선 628), 올리자 원천 아래쪽의 카운터 선이 드러나 붙임 영역 아래를 y 649로 줄였다. 옛 106b 호출 기록 폴더 `pasqua-1`과 이름이 겹쳐 새 호출은 비껴 썼다. PowerShell로 문서에 덧붙일 때 백틱 뒤의 `0` · `b`가 제어 문자로 풀린다 — 문서는 Edit로 쓴다.
+
+### 계획 111b2 (2026-12-15, 모데스토의 굽은 어깨 다시 그림. 호출 3 / 상한 2 → 사용자가 3으로 올림)
+
+호출은 셋이다(모두 `gpt-6.2-sol` · `high` · `read-only`, 한 장 길, 기준 그림 `docs/style/basis/client-modesto.png` sha256 `f446febc3bc1656c6e025d2c45d52467e9548d9b9f73d9ec5fb2c2424cddc90f`). 셋째 장을 받았다.
+
+- 첫 장: 프롬프트 `docs/style/prompts/111b2-modesto.txt`, thread `01a276ff-2f09-7e02-9648-7402cf6db97b`, 결과 `docs/style/generated/111b2-modesto.png` sha256 `28ecfa153e3b951c90521e835a89ea0571ee2292651747ab2cd3c7b20fff1f42`. 버림 — 어깨 폭 1.146 · 가슴 +43px로 몸이 넓어짐.
+- 둘째 장: `docs/style/prompts/111b2-modesto-2.txt`, thread `01a27718-3c05-7552-bcf2-1ee66b4bbff6`, 결과 `docs/style/generated/111b2-modesto-2-t2.png` sha256 `479387fe48f7cb638de5b7c35ab155996e275daa858634bcc36c784351fc306a`. 버림 — 마른 몸은 그대로이나 솟음이 약함(H 12.8, 눈 "약함").
+- 셋째 장: `docs/style/prompts/111b2-modesto-3.txt`, thread `01a27748-7416-7312-b3dc-a4fc430247fa`, 결과 `docs/style/generated/111b2-modesto-3-t3.png`(= `basis/client-modesto-111b2.png`) sha256 `090f211747fc6ee798a85b852c21dc0c85a5761e23aef5b5d6ae2a95799e2bd2`. 사용자가 "셋째 장 전체"를 고름 — NH 8.33 통과 · 어깨 폭 1.058 통과 · 가슴 +20px · 오른쪽 혹이 머리 뒤로 솟음은 걸린 채 받음.
+- 붙이기: 원천 `basis/client-modesto-111b2-cut.png`(배경 지움 · 칠 맞춤, 111b 450 입력의 중앙값)를 명세 `docs/style/samples/111b2-client-modesto.psd1`의 `Paste`(Map `0.4395,0,0`)로 111b 게임 그림(`basis/client-modesto-111b-450.png`)에 붙임. 눈 · 눈썹은 `Move`(d = 12, 사용자), 앞치마는 `Recolor` b(`B3888F` · `9A757B`), 이음 손질은 Zone 더하기와 Shape 하나. 영역 밖 바뀐 화소 0 · 보호 영역 0 · 알파 바뀜은 영역 안뿐 · 다시 돌려 같음. 게임 그림 sha256 `8f501cdbb17c9b2673ce7a08623dccaa76f76765159583cd7ce46becfc0c669e`.
+- 배운 것: ① `Paste`는 s=1에서도 보간해 번진다 — 제자리 옮김은 `Move`로 한다. ② "굽은 어깨"는 생성이 몸을 넓히거나(첫 장) 거의 안 바꾸거나(둘째 장) 한쪽만 혹으로 올린다(셋째 장) — `Change:` 한 줄로는 좌우 고른 솟음이 안 나왔다. ③ 감싸개 `gen.ps1`의 호출 폴더 `%TEMP%\bravi-style\codex\<name>-<n>`이 앞 계획의 같은 이름과 부딪힌다 — 계획 이름을 폴더에 넣을 것.
