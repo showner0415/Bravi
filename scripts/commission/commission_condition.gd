@@ -76,6 +76,11 @@ func warning_now(_direction: int, _distance: int) -> String:
 	return ""
 
 
+## 덧조건만 쓴다. 기록으로만 아는 경고(지금 열린 무너짐 등 — R12b 결정 5383). 비면 없다.
+func finish_warning(_record: DuelRecord) -> String:
+	return ""
+
+
 ## 덧조건만 쓴다. 물러섬을 막는 덧조건이면 참(상대 곁 귀띔이 막는 답만 권하게 — 결정 5010).
 func forbids_retreat() -> bool:
 	return false

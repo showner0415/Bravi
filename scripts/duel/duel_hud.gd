@@ -670,6 +670,8 @@ static func modifier_warning(commission: Commission, core: DuelCore, lunge: bool
 		if modifier == null:
 			continue
 		var text := modifier.warning_now(direction, core.distance)
+		if text == "":
+			text = modifier.finish_warning(core.record)
 		if text != "":
 			out.append(text)
 	return " · ".join(out)

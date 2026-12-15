@@ -54,6 +54,8 @@ const NOTICE_WORDS := ["티가", "티 나", "티 안", "들키", "눈치"]
 const FAKE_BLOCK_WORDS := ["막는 척", "막다가", "막으며"]
 const BEFORE_WORDS := ["종이 울리기 전", "종 전", "종이 치기 전", "종 치기 전"]
 const AFTER_WORDS := ["종이 울린 뒤", "종이 울리고", "종 뒤", "종이 친 뒤", "종 친 뒤"]
+## 장기의 이름 낱말(R12b) — 03은 "뛰어드"만이면 버릇 귀띔("성나서 뛰어든다")으로 거짓 통과한다
+const SIG_WORDS := {"opponent_07": ["치고 빠지", "치고 물러"], "opponent_03": ["뛰어드는 찌르기"], "opponent_08": ["송곳"]}
 const FORBID_WORDS := {0: ["찌르"], 1: ["물러서"], 2: ["맞지"], 3: ["부르지"]}
 
 ## 반증 (a)의 옛 사연: 계획 R11r 작성 때 masterpiece_2의 글(받아 주기 수 "여덟"이 없다).
@@ -102,7 +104,7 @@ func _part_words(part: int, label := "") -> Array:
 
 
 ## 조건 하나의 낱말 묶음들. 표에 없는 클래스는 words가 빈 묶음(늘 빠짐)으로 실패시킨다.
-func _cond_groups(cond: CommissionCondition) -> Array:
+func _cond_groups(cond: CommissionCondition, opp: OpponentData = null) -> Array:
 	var out: Array = []
 	if cond is FirstBloodCondition:
 		out.append(_group("피", BLOOD_WORDS))
@@ -157,6 +159,10 @@ func _cond_groups(cond: CommissionCondition) -> Array:
 			out.append(_group("종 뒤", AFTER_WORDS))
 	elif cond is CloseFinishCondition:
 		out.append(_group("코앞", ["코앞"]))
+	elif cond is SignatureFinishCondition:
+		out.append(_group("장기", ["장기"]))
+		var opp_key: String = opp.resource_path.get_file().get_basename() if opp != null else ""
+		out.append(_group("장기 말", SIG_WORDS.get(opp_key, [])))
 	else:
 		out.append(_group("표에 줄이 없음(%s)" % (cond.get_script() as Script).get_global_name() if cond != null else "표에 줄이 없음(null)", []))
 	return out
@@ -203,9 +209,9 @@ func _missing(c: Commission, texts: Array, n: int) -> Array[String]:
 		return out
 	var groups: Array = []
 	for cond: CommissionCondition in c.conditions:
-		groups.append_array(_cond_groups(cond))
+		groups.append_array(_cond_groups(cond, c.opponent))
 	for mod: CommissionCondition in c.modifiers:
-		groups.append_array(_cond_groups(mod))
+		groups.append_array(_cond_groups(mod, c.opponent))
 	for text in texts:
 		var body := _outside_hint(text, n)
 		# "한 번도"는 수가 아니다 — 수 묶음은 지우고 본다.

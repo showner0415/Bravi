@@ -79,6 +79,8 @@ func _mod_class(m: CommissionCondition) -> String:
 		return "시간 창:%d" % int((m as TimedCondition).kind)
 	if m is CloseFinishCondition:
 		return "밀착"
+	if m is SignatureFinishCondition:
+		return "장기"
 	return ""
 
 

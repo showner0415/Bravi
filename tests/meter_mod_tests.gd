@@ -98,6 +98,8 @@ static func mod_key(m: CommissionCondition) -> String:
 		return "BEFORE" if (m as TimedCondition).kind == TimedCondition.Kind.BEFORE else "AFTER"
 	if m is CloseFinishCondition:
 		return "CLOSE"
+	if m is SignatureFinishCondition:
+		return "SIGNATURE"
 	return ""
 
 

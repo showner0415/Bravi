@@ -593,8 +593,9 @@ func _habit_tell(t: float) -> Dictionary:
 
 
 ## 예비 동작 시작. attack은 sweep · chain만 가진 작은 AttackData(is_habit 거짓).
-func _tell(t: float, sweep := false, chain := 0) -> Dictionary:
+func _tell(t: float, sweep := false, chain := 0, signature := false) -> Dictionary:
 	var atk := AttackData.new()
+	atk.signature = signature
 	atk.sweep = sweep
 	for i in chain:
 		atk.chain.append(AttackData.new())
@@ -663,4 +664,6 @@ func _kind(condition: CommissionCondition) -> String:
 		return "FLOURISH"
 	if condition is ForbidCondition:
 		return "FORBID"
+	if condition is SignatureFinishCondition:
+		return "SIGNATURE_FINISH"
 	return "OTHER"
