@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 297
+const ROW_COUNT := 299
 const KIND_COUNT := 12
 
 
@@ -165,6 +165,11 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "bet_witness.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
+	# 114의 새 의뢰(결정 3005): 몸통 지정(유효타만 본다)
+	rows.append(_row(VARIANTS + "usurer_wharf.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "usurer_wharf.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	# 101의 6장 의뢰 둘(결정 2805 · 2807): circuit_adele는 relic_3의 몸통 지정(유효타만, 다른 부위 유효타 -30)과 같은 사건 · 띠, circuit_prudenza는 다리 지정에 스침 -10 · 유효타 -30.
 	rows.append(_row(STORY + "circuit_adele.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))

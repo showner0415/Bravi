@@ -141,7 +141,7 @@
   - `arm_art` 열쇠: `armAim` · `armUp` · `armThrust`
   - 예비 동작의 과장: 두 몸이 갈려야 한다 — 들이받기는 몸을 뒤로 감았다 가운데로 뛰어드는 몸, 밀어내기는 어깨를 크게 낮추고 앞발을 끌어 붙여 들이미는 몸. 닻 내리기(버릇)는 왼 위로 크게 들어올림
   - 고유 색: 해초빛 `Color(0.15, 0.45, 0.0)`(옷의 한 색 녹슨 주황과 따로다)
-- **쓰는 파일**: 114가 채움
+- **쓰는 파일**: `data/opponents/opponent_18.tres` · `data/commissions/variants/usurer_wharf.tres`(의뢰인 비토리오 — 그림 있음). 의뢰인으로 서는 판은 116이 짓는다
 
 ## prudenza
 - **이름**: 프루덴차 · `prudenza`
