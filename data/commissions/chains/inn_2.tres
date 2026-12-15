@@ -12,15 +12,15 @@ script = ExtResource("3_cond")
 
 [sub_resource type="Resource" id="modifier_after_bell"]
 script = ExtResource("4_timed")
-kind = 1
-bell_sec = 60
-miss_penalty = 50
+kind = 0
+bell_sec = 70
+miss_penalty = 30
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "여관 안주인 파스콰"
 dialogue = "파스콰예요. 혼수 비단 시비로 두 집이 판관 나리를 찾아와 묵어요. 저녁상에서 딸을 시집보낸 조반나 부인이, 혼삿길 시비는 첫 피면 끝난다는 옛말로 제 딸 혼사도 치렀다고 했어요. 두 집이 그 말에 판으로 끝내기로 했대요. 신랑 집 칼은 길드 시험관 마르치아예요. 허리를 두 번 스치면 되묻는대요.
-저녁 종이 울린 뒤에 첫 피로 끝내 주세요. 밥상 앞에서는 스치기만 하세요. 판관 나리는 밤마다 끝방에서 칼을 닦으시는 분이라, 그 말도 다 들으셨대요."
+저녁상을 차리는 종이 울리기 전에 첫 피로 끝내 주세요. 혼삿길이니 얼굴은 피해 주세요. 판관 나리는 밤마다 끝방에서 칼을 닦으시는 분이라, 그 말도 다 들으셨대요."
 opponent = ExtResource("5_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
@@ -31,10 +31,10 @@ base_reward = 45
 tip_max = 25
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
 haggle_min_stars = 2
-success_line = "종 뒤에 첫 피, 거기서 끝났어요. 조반나 부인은 사돈네 새벽 빵 줄에 딸네 비단을 걸어 뒀다며 웃었어요."
+success_line = "종 전에 첫 피, 거기서 끝났어요. 조반나 부인은 사돈네 새벽 빵 줄에 딸네 비단을 걸어 뒀다며 웃었어요."
 decline_line = "알겠어요. 혼수 시비는 판관 나리 장부로 가겠네요."
 fail_line = "밥상 앞에서 칼이 섰어요. 두 집은 판관 나리 방문을 두드렸대요. 값은 못 드려요."
-partial_line = "첫 피는 났는데 종이 울리기 전이었대요. 덜게요."
+partial_line = "첫 피는 났는데 종이 울린 뒤였대요. 덜게요."
 haggle_agree_line = "밥 한 끼 값 더 얹지요, 뭐."
 haggle_refuse_line = "여관 살림에 그 값은 못 대요."
 sets_flags = PackedStringArray("chain.inn.2")

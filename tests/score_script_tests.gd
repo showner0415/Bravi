@@ -579,11 +579,11 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "letter_3.tres", "실수",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_ARM)], win, 50, 50, true))
-	# inn_2(첫 피 + 종 뒤): wedding_2 첫 피 + r08c_after_bell 줄 — 종(60초) 앞에서 끝내면 -50. 해냄은 125초에 끝.
-	rows.append(_row(CHAINS + "inn_2.tres", "해냄",
-		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
-	rows.append(_row(CHAINS + "inn_2.tres", "일찍",
-		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
+	# inn_2(첫 피 + 종 전, 종 70초 — 116a2 3031: 6단 봇 L 79.6초, 띠 2 천장 q 0.95 안): letter_2 줄 — 종 뒤에 끝내면 -30.
+	rows.append(_row(CHAINS + "inn_2.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 20.0))
+	rows.append(_row(CHAINS + "inn_2.tres", "늦음",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 100.0))
 	# letter_2(첫 피 + 종 전): r08c_before_feast 줄 — 종(55초 — 116a 3023: 7단 봇 L 60.2초, 띠 2 천장 q 0.95 안) 뒤에 끝내면 -30.
 	rows.append(_row(CHAINS + "letter_2.tres", "창 안",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 20.0))

@@ -15,7 +15,7 @@ target_part = 5
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
 dialogue = "칙령 소문이 돌자 브루노가 광장에서 칼 든 사람은 다 물리겠다며 둘레를 돌아요. 그 걸음이 칼에도 붙어서 휩쓸다가 둥글게 한 바퀴를 돌려요. 그 다리를 두 번 건드리면 다리를 베고 위로 치켜 올리고요.
-칙령이 오기 전에 제자들 북에 맞춰 끝을 보지 않는 칼을 광장에서 한 번은 보여 줄 거예요. 막아서는 그 다리에 한 줄만 그어 주세요. 다른 곳은 건드리지 마시고, 둥글게 도는 칼은 떼지 말고 따라가세요."
+칙령이 오기 전에 제자들 북에 맞춰 끝을 보지 않는 칼을 광장에서 한 번은 보여 줄 거예요. 막아서는 그 다리에 한 줄만 그어 주세요. 다른 곳은 스치지도 마시고, 둥글게 도는 칼은 떼지 말고 따라가세요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")

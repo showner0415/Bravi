@@ -20,7 +20,7 @@ partial_scores = PackedInt32Array(0, 20, 40)
 script = ExtResource("1_commission")
 client_name = "향신료 상인 실비오"
 dialogue = "향신료 상인 실비오입니다. 모자 가게 베아트리체가 제 사프란 물감에 띠가 바랬다며 장터에서 조례를 읊은 일이 있었지요. 그 띠들을 제 돈으로 다시 물들였습니다. 셈에는 없는 값입니다. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벱니다. 요즘은 처음 내민 칼도 더러 진짜입니다.
-그런데 거저 받는 모양은 못 하겠답니다. 장터가 보는 앞에서 칼을 떨궈야 받겠다는군요. 칼만 떨궈 주십시오. 빈손이어야 띠를 쥐여 드리지요. 띠를 꿰맬 손이니 깊게는 마십시오."
+그런데 거저 받는 모양은 못 하겠답니다. 장터가 보는 앞에서 칼을 떨궈야 받겠다는군요. 받아넘긴 틈에 칼만 세 번 떨어뜨려 주십시오. 빈손이어야 띠를 쥐여 드리지요. 띠를 꿰맬 손이니 피는 내지 마십시오."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")

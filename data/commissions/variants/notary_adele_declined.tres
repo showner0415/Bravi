@@ -15,7 +15,7 @@ target_part = 5
 script = ExtResource("1_commission")
 client_name = "공증인 견습 아델레"
 dialogue = "공증인 사무소 견습 아델레예요. 도장 대련을 받아 적은 제 기록에 아고스티노 사범님이 결투장을 내셨어요. '사범이 먼저 물러섬', 본 대로 적었을 뿐인데요. 그분은 막기만 하면 꾸짖듯 찔러 온대요.
-적힌 건 고치지 않아요. 그렇다고 칼로 끝까지 갈 일도 아니고요. 손은 건드리지 마세요. 다리에 한 줄이면 판이 끝나요. 그 판도 제가 받아 적을 거예요."
+적힌 건 고치지 않아요. 그렇다고 칼로 끝까지 갈 일도 아니고요. 다리에 한 줄이면 판이 끝나요. 손이며 다른 데는 스치지도 마세요. 그 판도 제가 받아 적을 거예요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

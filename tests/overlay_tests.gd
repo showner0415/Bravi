@@ -16,7 +16,7 @@ const PART := DT.Part
 ## 파일 이름 → {"part": 본 조건 부위, "mod": "forbid" | "timed", "kind": 덧조건 kind} + 106의 갈래 칸 "main"(기본 "part" · "first_blood"는 부위 · 감점 칸을 건너뜀) · "graze"(기본 0)
 const R08E_FILES := {
 	"letter_1": {"main": "first_blood", "mod": "forbid", "kind": 0},
-	"inn_2": {"main": "first_blood", "mod": "timed", "kind": 1},
+	"inn_2": {"main": "first_blood", "mod": "timed", "kind": 0},
 	"letter_2": {"main": "first_blood", "mod": "timed", "kind": 0},
 	"marketday_4": {"main": "first_blood", "mod": "timed", "kind": 0},
 	"letter_4": {"part": PART.LEGS, "graze": 10, "mod": "forbid", "kind": 1},

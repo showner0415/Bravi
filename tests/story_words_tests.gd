@@ -25,15 +25,8 @@ const STORY_PENDING: Array[String] = [
 	"wedding_2", "wedding_3",
 ]
 ## 계획 116a 결정 3024 — 스토리 가지에만 있던 판 가운데 사연이 조건 말을 다 못 싣는 것, 116a2가 글을 고치며 비운다(공용 STORY_PENDING 쉰 개와 섞지 않는다 — 끝을 따로 센다).
-const STORY_BRANCH_PENDING: Array[String] = [
-	"inn_2", "inn_3", "leaflet_1", "leaflet_3", "leaflet_4", "letter_1", "letter_2", "marketday_4", "purse_nella", "adele_pass",
-	"anselmo_bastiano_declined", "anselmo_bastiano_failed", "boar_ledger", "boar_ribbon", "clara_mask_s2", "dance_masque", "draper_tent",
-	"gambler_hand", "gambler_tent", "hatter_apprentice", "legs_only_pre_act2", "legs_only_s2", "legs_only_s2_kept",
-	"matteo_signature_declined", "matteo_signature_failed", "matteo_signature_kept", "milliner_hold_pre_act2", "milliner_hold_s1_done",
-	"milliner_hold_s2", "milliner_hold_s2_pre_mask", "notary_adele_declined", "notary_adele_failed", "notary_adele_kept", "porter_price",
-	"redirect_serafina_declined", "redirect_serafina_failed", "redirect_serafina_kept", "silvio_band", "throw_bet_pre_act2", "throw_bet_s2",
-	"throw_match_pre_act2", "throw_match_s2", "washer_bank", "watch_gown", "watch_ring",
-]
+# 116a2가 마흔하나를 비움(3034). 남은 넷은 T426 ⑧ 가가 원본(STORY_PENDING의 1막 판)과 글자까지 같게 묶는 문 사본 — 원본이 고쳐질 때 함께(3035).
+const STORY_BRANCH_PENDING: Array[String] = ["legs_only_pre_act2", "milliner_hold_pre_act2", "throw_bet_pre_act2", "throw_match_pre_act2"]
 
 const COMMISSION_DIR := "res://data/commissions"
 const TRIAL_DIR := "res://data/trials"

@@ -20,7 +20,7 @@ miss_penalty = 30
 script = ExtResource("1_commission")
 client_name = "광장 노점상 콘체타"
 dialogue = "콘체타예요. 관리 코르넬리아가 판 자리 둘레 좌판은 조례대로 걷으래요. 옛 장터 법도로는 좌판 시비는 장 서기 전에 한 판이면 끝나요. 그 사람은 제복을 세 번 스치면 검사필 빗금부터 긋는대요.
-이번엔 구경꾼 없는 새벽 판으로 해 주세요. 장 여는 종이 울리기 전에 첫 피로 끝내 주세요. 칼 구경 없이도 장이 서는지 제 좌판으로 세어 볼래요."
+이번엔 구경꾼 없는 새벽 판으로 해 주세요. 장 여는 종이 울리기 전에 첫 피로 끝내 주시고, 얼굴은 피해 주세요. 칼 구경 없이도 장이 서는지 제 좌판으로 세어 볼래요."
 opponent = ExtResource("5_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
