@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/signature_finish_condition.gd" id="4_sig"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_signature_finish"]
+script = ExtResource("4_sig")
+miss_penalty = 30
+style_note = "송곳 가림"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "노름꾼 가스파로요. 세관 검사관 코르넬리아가 내 주사위 자루를 또 묶었소. 그 여자는 제복을 세 번 스치면 검사필 빗금을 긋는다 하오.
+그 여자 장기는 송곳 가림이오. 막고 나면 송곳이 가리는 줄을 피해, 그 빈틈에서 무너뜨리시오. 머리는 빼고 피 한 방울이면 되오. 딴 데서 끝내면 판돈을 덜 주겠소."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_signature_finish")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "송곳을 피해 끝냈구려. 자루 끈이 풀렸소."
+decline_line = "판은 다음에 벌이지."
+fail_line = "자루는 아직 세관 창고에 있소."
+partial_line = "피는 봤소만 부탁한 빈틈은 아니었소. 판돈을 덜겠소."

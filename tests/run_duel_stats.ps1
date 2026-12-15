@@ -34,6 +34,7 @@
 # plan R05b: the "habit," line (with -Habits) gains a grazed column for the GRAZED_PART trigger.
 # -Provoke on|<counter> (plan R08d decision 5043): until the main condition meter is full the bot does not finish a staggered opponent; a counter value also replaces -Counter until then. Not given, lines are as before.
 # -CloseFinish (plan R09d decision 5141): when the opponent staggers, step in to close before the finisher.
+# -SigFinish (plan R12b decision 5387): the knowing hand - never press a graze that would topple the opponent outside its signature pattern.
 # -FinishReact <sec> (plan R09d decision 5141): human reaction per gate before the finisher and its step. Not given, lines are as before.
 # -CloseAt <n> (plan R09f decision 5178): step in to close only when the opponent's posture is n or less, then stay.
 # -Lunge mid or high (plan R09e decision 5150): the bot steps back and lunges once the opponent is complacent (the duel_bots lunge hand). Not given, lines are as before.
@@ -82,6 +83,7 @@ param(
 	# Plan R10d decision 5282: run on the extra-order copy (with_extra_order); empty = command unchanged.
 	[switch]$Extra,
 	[switch]$CloseFinish,
+	[switch]$SigFinish,
 	[double]$FinishReact = 0,
 	# Plan R11x decision 5325: -Early <sec> presses ahead of the recovery end; -NoBuffer zeroes input_buffer_time on a rules copy; -AddClose adds a CloseFinishCondition to a commission copy.
 	[double]$Early = 0,
@@ -143,6 +145,7 @@ if ($Habits) { $userArgs += " --habits" }
 if ($Provoke) { $userArgs += " --provoke=$Provoke" }
 if ($Extra) { $userArgs += " --extra" }
 if ($CloseFinish) { $userArgs += " --close-finish" }
+if ($SigFinish) { $userArgs += " --sig-finish" }
 if ($FinishReact -gt 0) { $userArgs += " --finish-react=$($FinishReact.ToString($inv))" }
 if ($CloseAt -gt 0) { $userArgs += " --close-at=$CloseAt" }
 if ($Early -gt 0) { $userArgs += " --early=$($Early.ToString($inv))" }

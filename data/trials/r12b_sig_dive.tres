@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/signature_finish_condition.gd" id="4_sig"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/bruno.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_signature_finish"]
+script = ExtResource("4_sig")
+miss_penalty = 30
+style_note = "뛰어드는 찌르기"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "퇴역병 브루노"
+dialogue = "퇴역병 브루노요. 멋쟁이 로렌초가 다리 위에서 또 우리 전우회 깃발을 비웃었소. 그 친구는 칼이 세 번 스치면 성나서 뛰어든다오.
+그 친구 장기는 자홍빛으로 뛰어드는 찌르기요. 성나서 뛰어들 땐 노란빛이니 속지 마시오. 자홍빛 뛰어들기 뒤의 긴 빈틈에서 무너뜨리고, 피는 머리 빼고 한 줄. 딴 데서 끝내면 덜 드리겠소."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_signature_finish")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "자홍빛 뛰어들기 뒤에서 끝내셨구려. 전우회가 깃발을 다시 걸었소."
+decline_line = "알겠소. 전우회끼리 다시 궁리하리다."
+fail_line = "다리 위 깃발이 아직 처져 있소."
+partial_line = "피는 봤소만 부탁한 자리는 아니었소. 그만큼 덜겠소."

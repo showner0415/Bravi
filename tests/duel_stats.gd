@@ -19,6 +19,7 @@ extends SceneTree
 ## 버릇(계획 R05a): --habit-dive=block|retreat 물러서는 길(late·tight)이 버릇 반응의 뛰어들기에도 물러서는가(기본 block — 로렌초 뿌리는 늘 막는다), --shove=stay|step 밀치기의 예비 동작이 밀착이면 곧바로 한 칸 빠져 받는 손, --habits "habit," 줄(트리거별 반응 수 · 결과 · 반응 뒤 빈틈). 안 주면 줄이 옛 그대로다.
 ## 끌어내기(계획 R08d 결정 5043): --provoke=on|<조준> 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않고, 조준 값이면 그때까지 받아치는 조준도 그것으로 바꾼다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",provoke=.."가 붙는다.
 ## 늦게 붙기(계획 R09f 결정 5178): --close-at=<자세 칸> 교전에서 상대 자세가 그 칸 이하일 때만 밀착으로 들어가 머문다(--route와 함께 못 씀). 준 줄에는 ",closeat=.."가 붙고 "dist," 줄이 선다.
+## 아는 손(계획 R12b 결정 5387): --sig-finish 무너뜨리는 스침은 장기 패턴 안에서만 넣는다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",sigfinish"가 붙는다.
 ## 밀착 마무리(계획 R09d 결정 5141): --close-finish 무너지면 밀착이 아닐 때 마무리 전에 W 한 번, --finish-react=<초> 마무리와 그 앞 걸음 앞에 문마다 사람 반응 몫을 기다린다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",closefinish" ",finishreact=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
 ## 관중 앞에서(계획 R09e 결정 5150): --lunge=mid 또는 high 방심한 상대에게 런지(duel_bots의 lunge 손), --provoke=bighead 게이지가 찰 때까지 머리가 열린 빈틈에만 가운데 상단으로 받아친다. 관중 앞에서 의뢰는 "flourish," 줄이 하나 더 선다. 안 주면 줄이 옛 그대로다.
@@ -65,6 +66,7 @@ var _patient := false
 var _provoke := ""
 ## 밀착 마무리(계획 R09d 결정 5141): 무너진 상대 앞에서 먼저 한 걸음 붙기 · 사람 반응 몫(문마다 초).
 var _close_finish := false
+var _sig_finish := false
 var _finish_react := 0.0
 ## 선입력(계획 R11x 결정 5325): --early 미리 누르는 초 · --no-buffer 규칙 사본의 선입력 시간을 0으로 · --add-close 의뢰 사본에 밀착 마무리 문을 더함. 하나도 없으면 줄이 옛 그대로.
 var _early := 0.0
@@ -243,6 +245,8 @@ func _initialize() -> void:
 				print("stat,%s,모르는 런지 높이" % lunge_text)
 		elif arg == "--close-finish":
 			_close_finish = true
+		elif arg == "--sig-finish":
+			_sig_finish = true
 		elif arg.begins_with("--finish-react="):
 			var react_text := arg.trim_prefix("--finish-react=")
 			if not react_text.is_valid_float() or react_text.to_float() <= 0.0:
@@ -390,6 +394,8 @@ func _initialize() -> void:
 				guard_tag += ",lunge=%s" % ("high" if _lunge_height == DT.Height.HIGH else "mid")
 			if _close_finish:
 				guard_tag += ",closefinish"
+			if _sig_finish:
+				guard_tag += ",sigfinish"
 			if _finish_react > 0.0:
 				guard_tag += ",finishreact=%.2f" % _finish_react
 			if _early > 0.0:
@@ -550,6 +556,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		cfg["lunge"] = {"height": _lunge_height}
 	if _close_finish:
 		cfg["close_finish"] = true
+	if _sig_finish:
+		cfg["signature_finish"] = true
 	if _finish_react > 0.0:
 		cfg["finish_react"] = _finish_react
 	if _early > 0.0:

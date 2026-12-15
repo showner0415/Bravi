@@ -117,6 +117,7 @@ $scripts = @{
 	challenge = 'run_duel_stats.ps1'; challengewrong = 'run_duel_stats.ps1'; challengearm = 'run_duel_stats.ps1'; returnhat = 'run_duel_stats.ps1'; returnhatwrong = 'run_duel_stats.ps1'; returnbake = 'run_duel_stats.ps1'; returnbakewrong = 'run_duel_stats.ps1'; washhand = 'run_duel_stats.ps1'; washhandwrong = 'run_duel_stats.ps1'; washhandnaive = 'run_duel_stats.ps1'
 	swarm = 'run_duel_stats.ps1'; swarmblind = 'run_duel_stats.ps1'; swarmwrong = 'run_duel_stats.ps1'; spice = 'run_duel_stats.ps1'; spicehint = 'run_duel_stats.ps1'; spicenaive = 'run_duel_stats.ps1'; spicewrong = 'run_duel_stats.ps1'; boot = 'run_duel_stats.ps1'; bootwrong = 'run_duel_stats.ps1'; dance = 'run_duel_stats.ps1'; dancehold = 'run_duel_stats.ps1'; dancewrong = 'run_duel_stats.ps1'; bet = 'run_duel_stats.ps1'; betstay = 'run_duel_stats.ps1'; betwrong = 'run_duel_stats.ps1'; pen = 'run_duel_stats.ps1'; penwrong = 'run_duel_stats.ps1'
 	drive = 'run_duel_stats.ps1'; drivewrong = 'run_duel_stats.ps1'; driveblock = 'run_duel_stats.ps1'
+	r12bbaker = 'run_duel_stats.ps1'; r12bbakersig = 'run_duel_stats.ps1'; r12bdive = 'run_duel_stats.ps1'; r12bdivesig = 'run_duel_stats.ps1'; r12bcover = 'run_duel_stats.ps1'; r12bcoversig = 'run_duel_stats.ps1'
 	sheath = 'run_duel_stats.ps1'; sheathwrong = 'run_duel_stats.ps1'; sheathrash = 'run_duel_stats.ps1'; sheathbeat = 'run_duel_stats.ps1'; sheathtiers = 'run_duel_stats.ps1'
 	hearing = 'run_duel_stats.ps1'; hearingwrong = 'run_duel_stats.ps1'; hearingblind = 'run_duel_stats.ps1'; hearingnaive = 'run_duel_stats.ps1'; hearingtiers = 'run_duel_stats.ps1'; market = 'run_duel_stats.ps1'; marketbite = 'run_duel_stats.ps1'; markettiers = 'run_duel_stats.ps1'
 	sera3 = 'run_duel_stats.ps1'; sera3wrong = 'run_duel_stats.ps1'; sera3naive = 'run_duel_stats.ps1'; sera3tiers = 'run_duel_stats.ps1'; amends = 'run_duel_stats.ps1'; amendswrong = 'run_duel_stats.ps1'; amendsrash = 'run_duel_stats.ps1'; amendstiers = 'run_duel_stats.ps1'
@@ -513,6 +514,13 @@ $extra = @{
 	# Plan R11b decision 5315: lace_1 as sequence + close finish. r11blace = lace1 (the unknowing hand: mid counter, finishes at engage), r11blacestep = arm counter + step in on the stagger (the taught hand).
 	r11blace = @('-Commission', 'res://data/commissions/chains/lace_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'low')
 	r11blacestep = @('-Commission', 'res://data/commissions/chains/lace_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'low', '-Counter', 'arm', '-CloseFinish', '-FinishReact', '0.25')
+	# Plan R12b decision 5387: signature-finish trials - plain bot (the unknowing hand) and the knowing hand (-SigFinish: the toppling graze only inside the signature pattern) with a 0.25 s human reaction; run with -Bots ...; not in the -Stats list.
+	r12bbaker = @('-Commission', 'res://data/trials/r12b_sig_baker.tres', '-Opening', '3', '-Nine', '-Runs', '60')
+	r12bbakersig = @('-Commission', 'res://data/trials/r12b_sig_baker.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-SigFinish', '-FinishReact', '0.25')
+	r12bdive = @('-Commission', 'res://data/trials/r12b_sig_dive.tres', '-Opening', '3', '-Nine', '-Runs', '60')
+	r12bdivesig = @('-Commission', 'res://data/trials/r12b_sig_dive.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-SigFinish', '-FinishReact', '0.25')
+	r12bcover = @('-Commission', 'res://data/trials/r12b_sig_cover.tres', '-Opening', '3', '-Nine', '-Runs', '60')
+	r12bcoversig = @('-Commission', 'res://data/trials/r12b_sig_cover.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-SigFinish', '-FinishReact', '0.25')
 }
 # Plan R11x decision 5325 (C2): old hands + the early-press slot. 0 = -NoBuffer (no buffer), plain = -Early 0.2, off = -Early 0.2 -NoBuffer (the press is dropped). Built after the literal because a hashtable literal cannot read its own keys.
 $extra['r11xlace0'] = $extra['r11blace'] + @('-NoBuffer')
@@ -621,7 +629,7 @@ foreach ($step in $steps) {
 	if (@('r11r2lendojo1', 'r11r2lenfather1', 'r11r2lenguild', 'r11r2lencarn2', 'r11r2lendojo3', 'r11r2lenvet2', 'r11r2lenpond', 'r11r2lenvet3', 'r11r3lenphys1', 'r11r3lenphys3') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r11xlace0', 'r11xlace', 'r11xlaceoff', 'r11xwash0', 'r11xwash', 'r11xwashoff', 'r11xlacestep', 'r11xbet', 'r11r2betwrong', 'r11xchat','r11xchatbuf', 'r11xchand', 'r11xchandbuf', 'r11xcdyers2', 'r11xcdyers2buf', 'r11xceaster', 'r11xceasterbuf', 'r11xchive', 'r11xchivebuf', 'r11xcgown', 'r11xcgownbuf') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|buffer|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r11crelic', 'r11crelicwrong', 'r11cdice', 'r11cdicewrong') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|buffer|dist),' } | ForEach-Object { Write-Output "  $_" } }
-	if (@('r11blace', 'r11blacestep') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|dist|cover),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('r11blace', 'r11blacestep', 'r12bbaker', 'r12bbakersig', 'r12bdive', 'r12bdivesig', 'r12bcover', 'r12bcoversig') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|dist|cover),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r09gboot', 'r09gbootwise', 'r09gbootflee') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|habit|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'r08dnatural') { $out | Where-Object { $_ -match '^(stat|habit),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r08barm', 'r08bleg') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|meet|dist),' } | ForEach-Object { Write-Output "  $_" } }

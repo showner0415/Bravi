@@ -61,6 +61,7 @@ extends RefCounted
 ##   throw_fn(ev: Dictionary) -> Variant — TELL_START와 PATTERN_STEP마다 부른다. 코어 시각이 오면 그 타격은 막지도 물러서지도 않고 그 시각에 가운데 중단을 눌러 공격 중에 맞는다.
 ##       null이면 그 타격은 guard_fn대로 한다. 칸이 없으면 부르지도 않는다(계획 R06a 결정 1345).
 ##   shove_step: bool — 밀치기(attack.shove)의 예비 동작이 밀착에서 시작하면 막기를 풀고 곧바로 S로 한 칸 빠진 뒤 다시 막아 그 타격을 받는다. 없으면 부르지도 않는다(계획 R05a 결정 1493).
+##   signature_finish: bool — 아는 손(결정 5387): 받아치기 · 헛친 뒤 치기 · 런지의 스침이 상대를 무너뜨리는데 지금 패턴이 장기(버릇 아님)가 아니면 누르지 않는다. 없으면 부르지도 않는다.
 ##   early_press: float — 기다리는 걸음 · 공격을 회수 · 걸음이 끝나기 이 초 전부터 하나씩 미리 누른다(선입력 칸 — 결정 5325). 코어가 맡았을 때만 꺼내고
 ##       안 쓰이고 비면 머리에 되살린다. 마무리 문은 무너짐 + finish_react 하나뿐이고, shove_step의 막기는 그 걸음의 STEP_START 뒤에 쥔다. 없으면 부르지도 않는다.
 
@@ -101,6 +102,7 @@ var _pending_steps: Array[int] = []
 var _guard_after_step := false
 var _pending_attack: Variant = null
 ## 선공 쓰기: 물러나는 중인가(멀리에 닿으면 런지를 누른다), 물러나기 전에 막기를 누르고 있었는가.
+var _sig_now := false
 var _lunge_armed := false
 var _lunge_regrip := false
 ## 지금 패턴의 예비 동작에서 고른 모드. 걸음이 이어받는다.
@@ -208,7 +210,7 @@ func update() -> void:
 			return
 		# 물러나는 걸음이 끝났다. 런지가 나가는 때면 누른다(상대가 먼저 다가왔으면 누르지 않는다).
 		_lunge_armed = false
-		if core.is_lunge_now():
+		if core.is_lunge_now() and not _spares_topple([DT.Direction.CENTER, int(cfg["lunge"].get("height", DT.Height.MID))], true):
 			_attack([DT.Direction.CENTER, int(cfg["lunge"].get("height", DT.Height.MID))])
 		elif _lunge_regrip:
 			_lunge_regrip = false
@@ -358,6 +360,7 @@ func _early_resolve() -> void:
 
 
 func _on_tell(ev: Dictionary) -> void:
+	_sig_now = not bool(ev.get("is_habit", false)) and ev.get("attack") is AttackData and (ev["attack"] as AttackData).signature
 	tells_seen += 1
 	var atk: AttackData = ev["attack"]
 	if cfg.has("return_fn"):
@@ -569,6 +572,8 @@ func _on_strike(ev: Dictionary) -> void:
 		if aim == null:
 			return
 		aim = _read_cover(ev, aim)
+		if _spares_topple(aim):
+			return
 		# 치고 빠진 빈틈이면 따라붙을지 정한다(빠지는 일이 없으면 늘 거짓이라 아래가 전과 같다).
 		var chasing := core.withdrew_at == float(ev["t"]) and core.distance == DT.Distance.FAR
 		if chasing and cfg.has("chase_fn") and not bool(cfg["chase_fn"].call(ev)):
@@ -596,6 +601,8 @@ func _on_strike(ev: Dictionary) -> void:
 		if aim == null:
 			return
 		aim = _read_cover(ev, aim)
+		if _spares_topple(aim):
+			return
 		_pending_steps = []
 		if _return_route:
 			# 돌아오는 W는 update가 누른다(tight는 이미 걷는 중이다). 한 걸음을 더 예약하면 밀착으로 넘어간다(결정 1343).
@@ -605,6 +612,18 @@ func _on_strike(ev: Dictionary) -> void:
 		if core.distance == DT.Distance.FAR:
 			_pending_steps = [1]
 		_pending_attack = aim
+
+
+## 아는 손(결정 5387): 그 스침이 상대를 무너뜨리는데 지금 패턴이 장기가 아니면 누르지 않는다. 런지(ignore_sig)는 대기 중이라 장기 표지를 보지 않는다(5381).
+## 열쇠가 없으면 처음 줄에서 거짓이다(난수 · 차례 0).
+func _spares_topple(aim: Array, ignore_sig := false) -> bool:
+	if not cfg.has("signature_finish"):
+		return false
+	if _sig_now and not ignore_sig:
+		return false
+	var opp := core.opponent_data
+	var part := DuelCore.aim_part(int(aim[0]), int(aim[1]), opp.sword_side, core.opponent_has_hat, opp.aim_table)
+	return core.brain.posture <= opp.graze_cells(part)
 
 
 ## 송곳 가림 읽기: 받아칠 조준을 정한 직후(즉시·늦춤·헛침·따라붙기가 모두 여기서 정해 간다) 한 번 부른다.

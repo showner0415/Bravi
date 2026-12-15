@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/signature_finish_condition.gd" id="4_sig"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/leandro.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_signature_finish"]
+script = ExtResource("4_sig")
+miss_penalty = 30
+style_note = "치고 빠지기"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "젊은 백작 레안드로"
+dialogue = "또 왔네. 제빵사 굴리엘모가 내 저택 앞 골목에 빵 수레를 세워 두고 비키질 않네. 붙어 서 있으면 셋째에 밀쳐 내는 사내라네.
+그 사내 장기는 치고 빠지기라지. 한 번 치고 물러설 때 따라붙어, 그 빈틈에서 무너뜨리게. 피는 머리 말고 한 방울이면 되네. 다른 데서 무너뜨려 끝내면 덜 주겠네."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_signature_finish")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "물러설 때 따라붙어 끝냈군. 그 사내가 수레를 끌고 갔네."
+decline_line = "흥, 다른 칼잡이는 얼마든 있네."
+fail_line = "수레가 오늘도 골목을 막고 있네."
+partial_line = "피는 봤네만 부탁한 빈틈은 아니었지. 그만큼 덜겠네."

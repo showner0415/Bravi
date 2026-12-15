@@ -18,6 +18,9 @@ const OPPONENT_DIR := "res://data/opponents/"
 const SIG_SHARE_MIN := 0.2
 ## 변주의 signature가 뿌리와 다른 (상대 파일 이름|뿌리 이름) -> 까닭 한 줄. 지금 데이터가 걸리면 데이터를 고치지 않고 여기에 뺀다.
 const SIG_VARIANT_EXEMPT := {}
+const SIG_TRIALS := {"r12b_sig_baker": "opponent_07", "r12b_sig_dive": "opponent_03", "r12b_sig_cover": "opponent_08"}
+# 장기와 버릇 반응이 같은 동작이라 색 낱말로만 가른다(W4)
+const SIG_COLOR_WORDS := {"opponent_03": ["자홍"]}
 
 var _tree: SceneTree
 var _live: Array[Node] = []
@@ -30,6 +33,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T578", "name": "장기 뒤에 끝내기 데이터 규칙: 이 덧조건을 가진 판마다 짜임 · 이름 · 장기 몫", "fn": t578_signature_data},
 		{"id": "T579", "name": "변주의 장기 표지: 모든 상대 · 단의 뿌리와 변주의 signature가 같다", "fn": t579_variant_signature},
 		{"id": "T580", "name": "장기 뒤에 끝내기 반증: 같은 규칙 함수가 나쁜 사본을 잡는다 · 몫 셈은 회수 있는 길만", "fn": t580_signature_counterexamples},
+		{"id": "T581", "name": "장기 뒤에 끝내기 시험 판 셋: 짜임 · 사연의 길이와 낱말 · 03의 색이 사연을 받친다", "fn": t581_signature_trials},
 	]
 
 
@@ -451,4 +455,58 @@ func t580_signature_counterexamples() -> String:
 	var share13_all := _share(dup13, 0)
 	_expect(errs, share13 > 0.0, "[몫 셈] 마르치아 1단 몫이 0이다")
 	_expect(errs, share13 < share13_all, "[몫 셈] q의 회수를 뺀 몫 %.3f이 q가 회수 있다고 친 사본 %.3f보다 작지 않다" % [share13, share13_all])
+	return _result(errs)
+
+
+# ================================================================ T581
+
+func t581_signature_trials() -> String:
+	var errs: Array[String] = []
+	var words_src := load("res://tests/story_words_tests.gd") as GDScript
+	var sig_words: Dictionary = words_src.get_script_constant_map()["SIG_WORDS"]
+	var rx := RegEx.new()
+	rx.compile("[0-9]")
+	for stem: String in SIG_TRIALS:
+		var c := load("%s/%s.tres" % [TRIAL_DIR, stem]) as Commission
+		if c == null:
+			errs.append("[%s] 판이 없다" % stem)
+			continue
+		var opp_key: String = SIG_TRIALS[stem]
+		_expect(errs, c.opponent != null and c.opponent.resource_path.get_file().get_basename() == opp_key, "[%s] 상대가 %s가 아니다" % [stem, opp_key])
+		_expect(errs, c.conditions.size() == 1 and c.conditions[0] is FirstBloodCondition, "[%s] 본 조건이 첫 피 하나가 아니다" % stem)
+		_expect(errs, c.modifiers.size() == 1 and c.modifiers[0] is SignatureFinishCondition, "[%s] 덧조건이 이 덧조건 하나가 아니다" % stem)
+		if c.modifiers.size() == 1 and c.modifiers[0] is SignatureFinishCondition:
+			_expect(errs, (c.modifiers[0] as SignatureFinishCondition).miss_penalty == 30, "[%s] 감점이 30이 아니다" % stem)
+		_expect(errs, c.opponent_posture_max == 0, "[%s] 자세 칸이 0이 아니다" % stem)
+		var paras := c.dialogue.split("\n")
+		_expect(errs, paras.size() == 2, "[%s] 사연 문단이 둘이 아니다(%d)" % [stem, paras.size()])
+		_expect(errs, c.dialogue.length() <= 280, "[%s] 사연 %d자 > 280" % [stem, c.dialogue.length()])
+		for p in paras:
+			_expect(errs, p.length() <= 110, "[%s] 문단 %d자 > 110" % [stem, p.length()])
+		_expect(errs, rx.search(c.dialogue) == null, "[%s] 사연에 숫자가 있다" % stem)
+		if paras.size() == 2:
+			var second: String = paras[1]
+			_expect(errs, second.contains("장기"), "[%s] 둘째 문단에 '장기'가 없다" % stem)
+			_expect(errs, second.contains("빈틈"), "[%s] 둘째 문단에 '빈틈'이 없다" % stem)
+			var hit := false
+			for w: String in sig_words.get(opp_key, []):
+				if second.contains(w):
+					hit = true
+			_expect(errs, hit, "[%s] 둘째 문단에 장기 말이 없다" % stem)
+			for w: String in SIG_COLOR_WORDS.get(opp_key, []):
+				_expect(errs, second.contains(w), "[%s] 둘째 문단에 색 낱말 '%s'가 없다" % [stem, w])
+		for line: String in [c.dialogue, c.success_line, c.partial_line, c.fail_line, c.decline_line]:
+			_expect(errs, not line.contains("제 색"), "[%s] 글에 개발 용어 '제 색'이 있다" % stem)
+	# 03: 장기 뿌리와 버릇 반응의 색이 달라야 사연(자홍 대 노란빛)이 참이다
+	var o03 := load("%sopponent_03.tres" % OPPONENT_DIR) as OpponentData
+	var sig_colors: Array[Color] = []
+	for atk in o03.attacks:
+		if atk.signature:
+			sig_colors.append(atk.pose_color)
+	_expect(errs, not sig_colors.is_empty(), "[03] 1단에 장기 뿌리가 없다")
+	for habit in o03.habits:
+		if habit.response == null:
+			continue
+		for col in sig_colors:
+			_expect(errs, not habit.response.pose_color.is_equal_approx(col), "[03] 버릇 반응의 색이 장기와 같다 — 사연이 거짓이 된다")
 	return _result(errs)

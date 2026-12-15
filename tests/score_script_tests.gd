@@ -15,8 +15,8 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 185
-const KIND_COUNT := 12
+const ROW_COUNT := 197
+const KIND_COUNT := 13
 
 
 func list(_tree: SceneTree) -> Array:
@@ -534,6 +534,33 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "customs_dice.tres", "교전에서 첫 피(덤 안 맡음)", dice_engage, win, 100, 100, true))
 	rows.append(_row_x(VARIANTS + "customs_dice.tres", "밀착에서 첫 피", dice_close, win, 100, 100, true))
 	rows.append(_row_x(VARIANTS + "customs_dice.tres", "교전에서 첫 피", dice_engage, win, 65, 65, true))
+	# R12b 장기 뒤에 끝내기 시험 판 셋(5380~5382): 같은 마무리가 장기의 빈틈 안이면 100, 밖이면 70(감점 30). 마지막 이벤트의 유효타에서 첫 피가 선다.
+	var sig_baker := TRIALS + "r12b_sig_baker.tres"
+	var sig_dive := TRIALS + "r12b_sig_dive.tres"
+	var sig_cover := TRIALS + "r12b_sig_cover.tres"
+	rows.append(_row(sig_baker, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true))
+	rows.append(_row(sig_baker, "기본 검술에서", _sig_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.55)], 4.5), win, 70, 70, true))
+	rows.append(_row(sig_baker, "버릇 반응에서", _sig_finish([_habit_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.6)], 4.5), win, 70, 70, true))
+	rows.append(_row(sig_baker, "장기를 받아넘겨", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.PARRIED, 2.15)], 4.5), win, 100, 100, true))
+	var sig_lunge: Array = [_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.3)]
+	sig_lunge.append_array(_sig_finish([], 9.0, {"lunge": true, "pressed_distance": DT.Distance.FAR}))
+	rows.append(_row(sig_baker, "장기 뒤 대기 중 런지", sig_lunge, win, 70, 70, true))
+	var sig_meet: Array = [_tell(3.0, false, 0, true)]
+	sig_meet.append_array(_sig_finish([], 3.5, {"meet": &"hit"}))
+	rows.append(_row(sig_baker, "장기 예비를 맞받아", sig_meet, win, 100, 100, true))
+	var sig_last: Array = [_tell(2.0), _sig_gap(2.5, SR.BLOCKED, 0.55), _attack(3.0, AR.GRAZE, PART.TORSO), _tell(6.0, false, 0, true), _sig_gap(7.0, SR.BLOCKED, 1.3)]
+	sig_last.append_array(_sig_finish([], 7.5))
+	rows.append(_row(sig_baker, "스침은 밖 · 마지막만 장기", sig_last, win, 100, 100, true))
+	var sig_missed: Array = [_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.3), _attack(4.5, AR.GRAZE, PART.TORSO), _stagger(4.5)]
+	sig_missed.append({"type": DuelRecord.STAGGER_END, "t": 7.5})
+	sig_missed.append(_tell(9.0))
+	sig_missed.append(_sig_gap(10.0, SR.BLOCKED, 0.55))
+	sig_missed.append_array(_sig_finish([], 10.5))
+	rows.append(_row(sig_baker, "장기 무너짐을 놓치고 밖에서", sig_missed, win, 70, 70, true))
+	rows.append(_row(sig_dive, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.6)], 4.5), win, 100, 100, true))
+	rows.append(_row(sig_dive, "성난 뛰어들기에서", _sig_finish([_habit_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.6)], 4.5), win, 70, 70, true))
+	rows.append(_row(sig_cover, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.0)], 4.5), win, 100, 100, true))
+	rows.append(_row(sig_cover, "기본 검술에서", _sig_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.55)], 4.5), win, 70, 70, true))
 	return rows
 
 
@@ -609,6 +636,20 @@ func _feint(t: float, bitten := false) -> Dictionary:
 ## 송곳이 가린 줄(cols)이 붙은 막힘.
 func _strike_cover(t: float, cols: Array) -> Dictionary:
 	return _strike(t, SR.BLOCKED, {"cover": cols})
+
+
+## 그 패턴의 마지막 타격(next_strike 없음)과 회수(recovery초, 끝 t+recovery).
+func _sig_gap(t: float, result: int, recovery: float) -> Dictionary:
+	return _strike(t, result, {"recovery": recovery, "recovery_end": t + recovery})
+
+
+## mid 뒤에 t에 스침으로 무너뜨리고(extra는 스침에) 0.7초 뒤 머리 아닌 유효타로 끝내는 줄기.
+func _sig_finish(mid: Array, t: float, extra := {}) -> Array:
+	var out: Array = mid.duplicate()
+	out.append(_attack(t, AR.GRAZE, PART.TORSO, extra))
+	out.append(_stagger(t))
+	out.append(_attack(t + 0.7, AR.HIT, PART.TORSO))
+	return out
 
 
 func _stagger(t: float) -> Dictionary:
