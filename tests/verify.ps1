@@ -575,6 +575,8 @@ $extra['r116alenletter2'] = @('-Commission', 'res://data/commissions/chains/lett
 $extra['r116alenmarket4'] = @('-Commission', 'res://data/commissions/chains/marketday_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '7', '-Early', '0.2')
 $extra['r116aleninn2'] = @('-Commission', 'res://data/commissions/chains/inn_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Early', '0.2')
 $extra['r116alenhive'] = @('-Commission', 'res://data/commissions/variants/hive_verdict.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '8', '-Early', '0.2')
+$extra['r116lenvine3'] = @('-Commission', 'res://data/commissions/chains/vineyard_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '2', '-Early', '0.2')
+$extra['r116lenferry4'] = @('-Commission', 'res://data/commissions/chains/ferry_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '3', '-Early', '0.2')
 $extra['r11r3lenphys3'] = @('-Commission', 'res://data/commissions/chains/physician_3.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Early', '0.2')
 # Plan R11c decision 5354: the two new extra boards, the taught hand and the unknowing hand (-Miss 0.1; dice: no close finish).
 $extra['r11crelic'] = @('-Commission', 'res://data/commissions/chains/relic_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '1', '-Extra', '-Early', '0.2')
@@ -676,7 +678,7 @@ foreach ($step in $steps) {
 	if (@('r10ahold', 'r10aholdwrong', 'r10aspar', 'r10asparwrong', 'r10aseq', 'r10aseqstep') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|hold|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('vet3', 'lace2', 'r10clace2') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|parts),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('betx', 'washx', 'washxarm') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|hold),' } | ForEach-Object { Write-Output "  $_" } }
-	if (@('r11r2lendojo1', 'r11r2lenfather1', 'r11r2lenguild', 'r11r2lencarn2', 'r11r2lendojo3', 'r11r2lenvet2', 'r11r2lenpond', 'r11r2lenvet3', 'r11r3lenphys1', 'r11r3lenphys3', 'r116alenletter2', 'r116alenmarket4', 'r116aleninn2', 'r116alenhive') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('r11r2lendojo1', 'r11r2lenfather1', 'r11r2lenguild', 'r11r2lencarn2', 'r11r2lendojo3', 'r11r2lenvet2', 'r11r2lenpond', 'r11r2lenvet3', 'r11r3lenphys1', 'r11r3lenphys3', 'r116alenletter2', 'r116alenmarket4', 'r116aleninn2', 'r116alenhive', 'r116lenvine3', 'r116lenferry4') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r11xlace0', 'r11xlace', 'r11xlaceoff', 'r11xwash0', 'r11xwash', 'r11xwashoff', 'r11xlacestep', 'r11xbet', 'r11r2betwrong', 'r11xchat','r11xchatbuf', 'r11xchand', 'r11xchandbuf', 'r11xcdyers2', 'r11xcdyers2buf', 'r11xceaster', 'r11xceasterbuf', 'r11xchive', 'r11xchivebuf', 'r11xcgown', 'r11xcgownbuf') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|buffer|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r11crelic', 'r11crelicwrong', 'r11cdice', 'r11cdicewrong') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|buffer|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r11blace', 'r11blacestep') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|dist|cover),' } | ForEach-Object { Write-Output "  $_" } }
