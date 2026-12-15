@@ -5008,3 +5008,13 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 5357. **(R11c — 덤과 5297)** 두 판의 사연은 0줄이다. 덤은 맡기 전에는 조건이 아니고, 맡을 때의 조건은 의뢰인이 카운터에서 하는 말(`ask_line`, T557 ⑤가 종류 낱말을 강제)에 다 있다. T572는 덤을 보지 않고 넓히지도 않는다. 까닭은 사연에 이미 있다(`relic_1` 첫 문단의 "함", `customs_dice` 둘째 문단의 "판돈 셈").
 - 5358. **(R11c2에 남긴 판)** `lace_3`(50 · 03은 금지만) · `rival_milliner`(5 · 06) — 스토리 갈래가 사연을 고쳐 `STORY_PENDING`에서 뺀 뒤, `draper_awning`(63 · 11) — 62일차와의 잇달음을 판 R15가 본 뒤. 07 굴리엘모의 금지가 덧조건 + 덤으로 셋(`veteran_1` · `saffron_hand` · `bet_falls`)인 것은 R11c 앞의 일(BACKLOG R11c-3). 이야기 손님이 다시 서면 6 · 13일차 덤 판과 같은 날 둘이 설 수 있다(드묾, 안 막음).
 - 5359. **(R11c — 확인 · 닫음)** C1 OK `k1-6f589da`(tests 전부 PASS · 걷기 골든 42 · 100 same · UI same 164 + 새 2), C2 OK `k1-b430b49`(tests 전부 PASS · 골든 same · UI same). 말풍선 여유(T562 ① 글꼴 셈): `relic_1` 38 · `customs_dice` 64(문턱 24 = 스토리 가지가 더한 문장 25자 몫). 카운터 장 둘 PNG 눈 판정 통과. `-Full -Long`은 묶음의 끝 R11d가 돈다. 창 · 손맛 확인 안 함(판 R15). 계획과 다르게: 미리 재기(`counterfit` 다섯째 칸)는 장마다 494로 같게 찍혀 못 가렸고 T562 ① 여유를 문으로 썼다(BACKLOG R11c-5).
+
+### 계획 R11d — 넷째 묶음 점검(2026-12-15, `docs/plans/R11d-audit.md` v1.1 — 검토 design 2회: REVISE(D1 · D2) → APPROVE, 문서만 · 코드 0줄)
+
+- 5360. **(R11d — 점검표)** 로드맵 R11의 줄을 모두 닫았다: 덧계획 · 판 13(끝 9 · 뺌 2 · 이 계획 2) · 후보 22(끝 6 · 미룸 10 · 뺌 5 · 이 계획 1) · E 8 끝 · W 8(닫음 6 · 판 R15로 1 · 미룸 1). 묶음의 폭 = 바꾼 진짜 판 일곱 + 사연 고침 스물아홉 + 선입력. 작업 0의 G1~G11 재확인: 계획과 다른 값 없음(결정 5360~이 두 나무에서 비어 있음, 여섯 표의 수 · 자세 칸 · 날 · 값 · 연습 쪽 · 줄 · UI 장 이름 · 도구 날 모두 같음, 스토리 나무는 2735bb5 이후 이 판 파일을 안 고침).
+- 5361. **(R11d — 규칙 문서)** `docs/rules/commissions.md` 여섯(D1 덧조건 표 여섯 · D2 `lace_1` 차례 · D3 `physician_1` 4 · 3 · D4 팁 몫 띠 2 · D5 놓친 덤의 평판 · D6 덤의 틀 머리)과 CLAUDE.md 둘(4장 난이도의 길 구절 · 9장 ② 줄)을 맞췄다. `duel.md` · `day-and-reputation.md`는 어긋남 0.
+- 5362. **(R11d — BACKLOG 거두기, 메인이 대신 고름)** 닫음 스물둘(R10b-2는 "뺌" — 버릇 피하기를 쓸 상대가 05 · 07뿐이고 07은 밀착과 묶여야 해 "맡아도 덧조건 하나"와 어긋남), 판 R15로 아홉(R11c-1의 표시 포함), 다섯째 묶음 후보 다섯(→ R11d-1), 열린 채 덧붙임 셋. R08g-1은 판 R15에 안 싣는다(로드맵 76행 위임). 새 줄 R11d-1 · R11d-2. 절 머리 둘.
+- 5363. **(R11d — 판 R15)** `docs/HANDOFF_BOARDS.md`에 판 R15를 지었다 — 판 일곱 · 선입력 · 덤 하나 · 물음 열다섯(R15-10은 선택지 넷, R15-11은 "덤의 수") · 판마다 진짜 하루로 가는 길과 품 · UI 장 여덟의 경로. 판 R14는 닫혀 합치지 않는다. 사용자가 직접 해 보고 답한다(메인은 대신 고르지 않는다).
+- 5364. **(R11d — 스토리 갈래 알림)** HANDOFF의 R11 알림 블록 여섯을 한 블록으로 모았다(옛 블록은 그대로 아래에).
+- 5365. **(R11d — 판 R15의 UI 장)** 카운터 장 여덟을 `docs/reports/boards/R15/main-ui0/ui/`에 남겼다(`check.ps1 -Base HEAD -Head HEAD -Ui counter-washer,counter-lace-seq,counter-phys,counter-relic-extra,counter-dice-extra -Shots` — OK, 54초): `counter-washer-ledger` · `counter-washer-taken` · `counter-washer-hand` · `counter-lace-seq` · `counter-phys-bell` · `counter-phys3-bell` · `counter-relic-extra` · `counter-dice-extra`. PNG만 커밋한다.
+- 5366. **(R11d — 끝 물음)** "판 R15 먼저 / 다섯째 묶음 / 닫음"을 선택창으로 묻는다 — 사용자 몫. 답은 5367.
