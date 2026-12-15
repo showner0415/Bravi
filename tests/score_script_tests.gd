@@ -584,7 +584,7 @@ func _rows() -> Array[Dictionary]:
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))
 	rows.append(_row(CHAINS + "inn_2.tres", "일찍",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
-	# letter_2(첫 피 + 종 전): r08c_before_feast 줄 — 종(65초 — 113 2957: 7단 봇 L 60.2초를 5초 단위로 올림) 뒤에 끝내면 -30.
+	# letter_2(첫 피 + 종 전): r08c_before_feast 줄 — 종(55초 — 116a 3023: 7단 봇 L 60.2초, 띠 2 천장 q 0.95 안) 뒤에 끝내면 -30.
 	rows.append(_row(CHAINS + "letter_2.tres", "창 안",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 20.0))
 	rows.append(_row(CHAINS + "letter_2.tres", "늦음",
@@ -656,7 +656,7 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "marketday_3.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
-	# leaflet_2(차례 다리 → 몸통): dandy_refusal 줄. marketday_4(첫 피 + 종 전, 종 70초 — 5054: 끝 단 봇 L 67.8초를 5초 단위로 올림): letter_2 줄. leaflet_4(무장 해제): inn_3 줄.
+	# leaflet_2(차례 다리 → 몸통): dandy_refusal 줄. marketday_4(첫 피 + 종 전, 종 50초 — 116a 3023: 끝 단 봇 L 64.7초, 띠 3 천장 q 0.85 안): letter_2 줄. leaflet_4(무장 해제): inn_3 줄.
 	rows.append(_row(CHAINS + "leaflet_2.tres", "해냄",
 		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "leaflet_2.tres", "몸통 먼저",

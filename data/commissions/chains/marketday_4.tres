@@ -13,7 +13,7 @@ script = ExtResource("3_cond")
 [sub_resource type="Resource" id="modifier_before_bell"]
 script = ExtResource("4_timed")
 kind = 0
-bell_sec = 70
+bell_sec = 50
 miss_penalty = 30
 
 [resource]

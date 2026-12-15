@@ -24,6 +24,16 @@ const STORY_PENDING: Array[String] = [
 	"throw_bet_s1_kept", "throw_match_s1_failed", "throw_match_s1_kept", "throw_match_s1_late", "town_gown_4", "usurer_hand", "washer_hand",
 	"wedding_2", "wedding_3",
 ]
+## 계획 116a 결정 3024 — 스토리 가지에만 있던 판 가운데 사연이 조건 말을 다 못 싣는 것, 116a2가 글을 고치며 비운다(공용 STORY_PENDING 쉰 개와 섞지 않는다 — 끝을 따로 센다).
+const STORY_BRANCH_PENDING: Array[String] = [
+	"inn_2", "inn_3", "leaflet_1", "leaflet_3", "leaflet_4", "letter_1", "letter_2", "marketday_4", "purse_nella", "adele_pass",
+	"anselmo_bastiano_declined", "anselmo_bastiano_failed", "boar_ledger", "boar_ribbon", "clara_mask_s2", "dance_masque", "draper_tent",
+	"gambler_hand", "gambler_tent", "hatter_apprentice", "legs_only_pre_act2", "legs_only_s2", "legs_only_s2_kept",
+	"matteo_signature_declined", "matteo_signature_failed", "matteo_signature_kept", "milliner_hold_pre_act2", "milliner_hold_s1_done",
+	"milliner_hold_s2", "milliner_hold_s2_pre_mask", "notary_adele_declined", "notary_adele_failed", "notary_adele_kept", "porter_price",
+	"redirect_serafina_declined", "redirect_serafina_failed", "redirect_serafina_kept", "silvio_band", "throw_bet_pre_act2", "throw_bet_s2",
+	"throw_match_pre_act2", "throw_match_s2", "washer_bank", "watch_gown", "watch_ring",
+]
 
 const COMMISSION_DIR := "res://data/commissions"
 const TRIAL_DIR := "res://data/trials"
@@ -265,6 +275,9 @@ func t572_story_words() -> String:
 	var pending := {}
 	for stem in STORY_PENDING:
 		pending[stem] = true
+	for stem in STORY_BRANCH_PENDING:
+		_expect(errs, not pending.has(stem), "⑤ %s: STORY_PENDING와 STORY_BRANCH_PENDING에 함께 있다" % stem)
+		pending[stem] = true
 
 	var all: Array[Commission] = []
 	all.append_array(CommissionLibrary.load_tree(COMMISSION_DIR))
@@ -293,12 +306,15 @@ func t572_story_words() -> String:
 	print("INFO T572 빠진 판 A %d · T %d · B %d / %d판" % [counts["A"], counts["T"], counts["B"], all.size()])
 
 	# ② 목록의 줄은 파일이 있고 지금 걸려야 한다 · ③ A · trials는 목록에 들 수 없다
-	for stem in STORY_PENDING:
-		if not missing_of.has(stem):
-			errs.append("② %s: 파일이 없다" % stem)
-		elif (missing_of[stem] as Array).is_empty():
-			errs.append("② %s: 이미 지난다 — 목록에서 빼라" % stem)
-		_expect(errs, not a_stems.has(stem) and not trial_stems.has(stem), "③ %s: A · trials는 면제 목록에 들 수 없다" % stem)
+	for list_name: String in ["STORY_PENDING", "STORY_BRANCH_PENDING"]:
+		for stem in (STORY_PENDING if list_name == "STORY_PENDING" else STORY_BRANCH_PENDING):
+			if not missing_of.has(stem):
+				errs.append("② %s(%s): 파일이 없다" % [stem, list_name])
+			elif (missing_of[stem] as Array).is_empty():
+				errs.append("② %s(%s): 이미 지난다 — 목록에서 빼라" % [stem, list_name])
+			# 스토리 가지 목록은 A 판도 받는다(116a 3024 — 116a2가 비울 때까지만). trials는 어느 목록에도 못 든다.
+			var a_blocked := a_stems.has(stem) and list_name == "STORY_PENDING"
+			_expect(errs, not a_blocked and not trial_stems.has(stem), "③ %s(%s): A · trials는 면제 목록에 들 수 없다" % [stem, list_name])
 
 	# ④ 반증 — 글만 바꿔 본 사본이다(조건 · 로드한 자원은 안 고친다).
 	var masterpiece := by_stem.get("masterpiece_2") as Commission

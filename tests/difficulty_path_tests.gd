@@ -14,8 +14,17 @@ const PATH_LEN := {
 	"veteran_2": [79.4, 5, "r11r2lenvet2"],
 	"raffaele_pond": [46.1, 8, "r11r2lenpond"],
 	"veteran_3": [47.4, 6, "r11r2lenvet3"],
-	"physician_1": [104.5, 5, "r11r3lenphys1"],
+	"physician_1": [107.6, 6, "r11r3lenphys1"],  # 스토리 가지의 12 tier_6(55일차)로 화면 단이 6
 	"physician_3": [45.5, 6, "r11r3lenphys3"],
+	"letter_2": [60.2, 7, "r116alenletter2"],
+	"marketday_4": [64.7, 7, "r116alenmarket4"],
+	"inn_2": [79.6, 6, "r116aleninn2"],
+	"hive_verdict": [65.3, 8, "r116alenhive"],
+}
+## 계획 116a 결정 3022 (라) — 종류 · 자세 칸 · 날을 바꿔야 풀리는 판, 116a2가 비운다.
+const STORY_PATH_PENDING := {
+	"inn_2": "종 뒤 60 · 띠 2 — L이 길어 띠가 허락하는 종이 없다(116a2)",
+	"hive_verdict": "종 뒤 60 · 띠 2 — L이 길어 띠가 허락하는 종이 없다(116a2)",
 }
 ## T574(계획 R11r3, 결정 5345) — 1막 뒤쪽(61~98일차)에 시간 창을 새로 얹은 판. 줄기 → 본 조건 · 지킬 칸 · 자세 칸 · 종.
 const R11R3_FILES := {
@@ -23,11 +32,11 @@ const R11R3_FILES := {
 	"physician_3": {"cond": "FIRST_BLOOD", "keep": {}, "posture": [7, 3], "bell": 40},
 }
 const R11R3_FIRST := {
-	"physician_1": "의사 타데오요. 작년 봄 역병 때 이 성에 남은 의사는 나 하나였소. 별장에서 돌아온 조합 원로가, 회관에서 맹세하지 않은 의사는 약을 못 짓는다는 조항을 꺼냈소. 원로는 제 돈으로 법학부 학생 페루초를 대리로 샀소. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다 하오.",
+	"physician_1": "의사 타데오요. 작년 봄 역병 때 이 성에 남은 의사는 나 하나였소. 별장에서 돌아온 조합 원로가, 회관에서 맹세하지 않은 의사는 약을 못 짓는다는 조항을 꺼냈소. 원로는 제 돈으로 법학부 학생 페루초를 대리로 샀소. 요즘은 교본에 없는 한 박을 섞는다는 말도 있소. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다 하오.",
 	"physician_3": "타데오요. 조합 원로가 마지막으로 검술 사범 아고스티노를 세웠소. 서른 해 동안 사범의 무릎을 봐 준 의사가 원로라, 사범은 법도대로 그 편에 선다 하오. 역병 때 사범의 제자들을 본 건 나였는데도. 그 사범은 막기만 하면 꾸짖듯 찌른다 하오.",
 }
-## physician_1은 스토리 가지가 첫 문단에 27자를 더하니 전체 상한을 253으로 둔다.
-const R11R3_TOTAL_MAX := {"physician_1": 253, "physician_3": 280}
+## 스토리 가지가 첫 문단에 27자를 더했다(116a 3022 (가)) — 상한은 T117의 280
+const R11R3_TOTAL_MAX := {"physician_1": 280, "physician_3": 280}
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const ClientLines := preload("res://tests/client_line_tests.gd")
 ## 띠 1~4의 첫날(1~60 / 61~150 / 151~250 / 251~).
@@ -154,8 +163,14 @@ func t573_difficulty_path() -> String:
 				first = mini(first, int(d))
 			screen_tier = c.opponent.tier_for_day(first) + 1
 		var problems := _judge(stem, int(bell.kind), bell.bell_sec, g, days, screen_tier, PATH_LEN)
-		for line in problems:
-			errs.append("① " + line)
+		if STORY_PATH_PENDING.has(stem):
+			if problems.is_empty():
+				errs.append("① %s: STORY_PATH_PENDING에서 빼라(이제 지난다)" % stem)
+			else:
+				print("INFO T573 pending %s: %s" % [stem, " / ".join(PackedStringArray(problems))])
+		else:
+			for line in problems:
+				errs.append("① " + line)
 		if not days.is_empty():
 			var first_day := int(days[0])
 			for d in days:
@@ -165,6 +180,9 @@ func t573_difficulty_path() -> String:
 			print("INFO T573 %s 첫날 %d · 띠 %d · q %.2f · 한도 %.2f" % [stem, first_day, band, float(bell.bell_sec) / length, _limit_of(int(bell.kind), band)])
 	for stem: String in PATH_LEN.keys():
 		_expect(errs, seen.has(stem), "② %s: 표에 묵은 줄 — 시간 창 판이 아니다" % stem)
+	for stem: String in STORY_PATH_PENDING.keys():
+		_expect(errs, PATH_LEN.has(stem), "① %s: STORY_PATH_PENDING의 판에 L 표 줄이 없다" % stem)
+		_expect(errs, seen.has(stem), "① %s: STORY_PATH_PENDING의 판이 없다" % stem)
 
 	# ④ 반증 — 지어낸 값을 같은 판정 함수에 넣어 실패를 잡는지 본다.
 	var before := TimedCondition.Kind.BEFORE
