@@ -2,6 +2,10 @@
 
 `docs/HANDOFF.md`에서 옮긴 지난 기록이다(2026-11-30, 토큰을 줄이려고 — 사용자 지시). 이어 받을 때 통째로 읽지 않는다. 지난 계획의 커밋 · 작업 폴더 · 까닭이 필요할 때만 Grep으로 찾는다. 새로 끝난 문단은 HANDOFF 1번에서 이 파일의 "1. 지난 문단" 머리(가장 위)로 옮긴다.
 
+## 규칙 갈래 R11r3 끝 문단(2026-12-15 옮김)
+
+**R11r3 끝(2026-12-15, 가지 `R11r2-difficulty-path` — R11r2 끝 `59fd13e` 위, 결정 5346~5350, 계획 `docs/plans/R11r3-act1-late-path.md` v1.1 — 검토 2회, 보고서 `docs/reports/R11r3-act1-late-path.md`).** 커밋: 계획 `94ff891` · C1 `421d145` · C2 `fb87778` · C3(문서). push 안 함 · 공용(`main`)에 안 듦. **한 일**: U1의 답(5345)대로 1막 뒤쪽 판 둘에 띠 2의 "종 전에"를 새로 — 64일차 `physician_1`(대련 × 12, 종 95초 -30, 자세 칸 3 → 4 · 되찾는 칸 2 → 3으로 몫 12, L 104.5 · q 0.909) · 74일차 `physician_3`(첫 피 × 05, 종 40초 -30, L 45.5 · q 0.879). 계획 v1의 72일차 `customs_dice`는 `story-113`의 `marketday_4`(08의 시간 창 판)와 겹쳐 뺐다(T559 ⑥). 새 시험 T574(`R11R3_FILES`) · T573 `PATH_LEN` 두 줄 · T490 178줄 · 걸음 `r11r3lenphys1` · `r11r3lenphys3` · UI 장 둘 `counter-phys-bell` · `counter-phys3-bell`(164). **확인**: C1 OK `k1-e0a298d`, C2 · `-Full -Long` OK `k1-db6d05a`. **판 R15의 물음**: BACKLOG R11r3-1(`physician_1`이 길지 않은가 — 봇 평균 104.5초 · 시간 초과 3 / 60).
+
 ## 규칙 갈래 R11r2 끝 문단(2026-12-15 옮김)
 
 **R11r2 끝(2026-12-15, 가지 `R11r2-difficulty-path` — R11r 끝 `2929058` 위, 결정 5335~5344, 계획 `docs/plans/R11r2-difficulty-path.md` v2 — 검토 2회, 보고서 `docs/reports/R11r2-difficulty-path.md`).** 커밋: C1 `1d367f6` · C2 `eef11d7` · C3(문서). push 안 함 · 공용(`main`)에 안 듦. **한 일**: ① 13일차 `bet_falls`의 덤을 종 전에 → 맞음 금지(`ForbidCondition` TOUCHED 25 · 팁 +15 그대로, 5336) — 봇 아는 손 감점 판 0 · 모르는 손 47. ② 난이도의 길은 **규칙만 섰다**(5335): 잣대 q = 종 / L, 띠 넷(1~60 · 61~150 · 151~250 · 251~), 종 전에 천장 1.10 · 0.95 · 0.85 · 0.75 · 종 뒤에 바닥 1.25 · 1.35 · 1.45 · 1.55 · 대련 + 종의 몫 9 · 12 · 15 · 18(5340), 새 시험 T573 `tests/difficulty_path_tests.gd` + 길이 표 `PATH_LEN`(걸음 `r11r2len*` 여덟), 1막 판의 값 0줄. ③ 덤의 틀 표(`docs/rules/commissions.md` 덤 단락 — R11c가 쓴다, 5343). **확인**: C1 OK `k1-f66b7f1`, C2 OK `k1-c69b758`, `-Full -Long`은 C3 커밋 글에. **열린 사용자 결정 U1**(보고서 4번 · BACKLOG R11r2-U1): 1막 안에서 길을 보일지 — 가(이대로) / 나(61~98일차 판에 새로, R11r3) / 다(41 · 44일차 종 당김, R11r3). 답이 나 · 다면 R11c의 판 고름과 겹치니 R11c planner에게 함께 넘긴다.
