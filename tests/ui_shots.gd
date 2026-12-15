@@ -204,6 +204,8 @@ func _ready() -> void:
 			["counter-ch7-key", _counter_ch7_key], ["closing-ch7-open", _closing_ch7_open], ["closing-ch7-kept", _closing_ch7_kept],
 			# 계획 110 C4: 실제 8장(league) — 2막 셋째 장(결정 2910).
 			["counter-ch8-key", _counter_ch8_key], ["closing-ch8-open", _closing_ch8_open], ["closing-ch8-kept", _closing_ch8_kept],
+			# 계획 115 C2: 실제 9장(rite) — 2막 넷째 장(결정 3018).
+			["counter-ch9-key", _counter_ch9_key], ["closing-ch9-open", _closing_ch9_open], ["closing-ch9-kept", _closing_ch9_kept],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -2513,6 +2515,7 @@ var _ch5_scheds: Dictionary = {}
 var _ch6_scheds: Dictionary = {}
 var _ch7_scheds: Dictionary = {}
 var _ch8_scheds: Dictionary = {}
+var _ch9_scheds: Dictionary = {}
 
 
 ## 열쇠 의뢰의 점수를 고정해 돌려주는 조건 — R04의 값(U1 · U2)이 바뀌어도 진 판 · 해낸 판이 그대로이게 한다.
@@ -2955,6 +2958,68 @@ func _closing_ch8_kept() -> String:
 	return "폐점: 8장이 해냄으로 끝난 날 — 끝 글 + 증인 줄 둘 (끝 %s)" % str(ended)
 
 
+# ---------------------------------------------------------------- 실제 9장(rite)의 열(계획 115 결정 3018)
+
+const CH9_ID := "rite"
+const CH9_KEY_ID := &"rite_anselmo"
+const CH9_FIRST_DAY := 164
+## 8장이 끝났을 때 해낸 수에 9장 문 해낸 수 12를 더한 값.
+const CH9_OPEN_DONE := CH8_OPEN_DONE + 1 + 12
+
+
+## 8장이 해냄으로 끝난 앞 장 표시 — 9장 문(knot.inn · 편지 줄)과 증인 줄 둘(knot.wedding · lamberto_met).
+func _ch9_prior_flags() -> Array:
+	var flags_list: Array = _ch8_prior_flags()
+	flags_list.append(StoryLine.open_flag(CH8_ID, CH8_FIRST_DAY, "bent"))
+	flags_list.append(StoryLine.done_flag(CH8_ID, CH8_FIRST_DAY, "kept", CH8_OPEN_DONE + 1))
+	flags_list.append("story.end.league.kept")
+	flags_list.append("knot.inn")
+	flags_list.append("inn_kept")
+	flags_list.append("knot.wedding")
+	flags_list.append("lamberto_met")
+	return flags_list
+
+
+## 9장의 하루. 갈래는 base(앞 장 edict 끝 표시가 없는 저장)로 선다. score를 주면 열쇠 의뢰를 그 점수의 고정 조건으로 바꾼 일정이다.
+func _ch9_day(day_number: int, opened: bool, score := -1) -> DayState:
+	var flags_list: Array = _ch9_prior_flags()
+	if opened:
+		flags_list.append(StoryLine.open_flag(CH9_ID, CH9_FIRST_DAY, "base"))
+	var marked := StoryLine.with_marks(PackedStringArray(flags_list), _ch1_schedule().chapters)
+	var sched: DaySchedule = _ch1_schedule() if score < 0 else _scored_schedule(score, CH9_KEY_ID, _ch9_scheds)
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), sched, load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 100, "owned": [],
+		"reputation": 40, "dice_seed": 7, "flags": _story_flags(Array(marked), CH9_OPEN_DONE)})
+	return day
+
+
+func _counter_ch9_key() -> String:
+	var day := _ch9_day(CH9_FIRST_DAY, true)
+	_story_go(day, _ch3_tale(CH9_KEY_ID).commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 9장 첫날(164일차) 열쇠 손님 안셀모(base 문단) — 꼬리표 이야기 2막 4장, 사연 %d자" % day.current_dialogue().length()
+
+
+func _closing_ch9_open() -> String:
+	var day := _ch9_day(CH9_FIRST_DAY - 1, false)
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened != CH9_ID:
+		push_error("ui_shots: closing-ch9-open이 9장이 열린 폐점이 아니다 (열림 '%s')" % opened)
+	return "폐점: 163일차 — 9장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch9_kept() -> String:
+	var day := _ch9_day(CH9_FIRST_DAY, true, 100)
+	_story_to_closing(day, 3, _ch4_hand_record(false), false)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 9장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return "폐점: 9장이 해냄으로 끝난 날 — 끝 글 + 증인 줄 둘 (끝 %s)" % str(ended)
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -3011,7 +3076,7 @@ func _story_lines(shot: String) -> void:
 		var box := panel.get_global_rect()
 		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
 				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right, sign_top])
-	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-") or shot.begins_with("closing-ch6-") or shot.begins_with("closing-ch7-") or shot.begins_with("closing-ch8-"):
+	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-") or shot.begins_with("closing-ch6-") or shot.begins_with("closing-ch7-") or shot.begins_with("closing-ch8-") or shot.begins_with("closing-ch9-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
 		if story == null or book == null:
