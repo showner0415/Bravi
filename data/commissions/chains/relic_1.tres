@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,9 +6,24 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/benedetto.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+[ext_resource type="Script" path="res://scripts/commission/extra_order.gd" id="8_extra"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="extra_modifier"]
+script = ExtResource("7_forbid")
+kind = 2
+penalty_per = 30
+
+[sub_resource type="Resource" id="extra_order"]
+script = ExtResource("8_extra")
+modifier = SubResource("extra_modifier")
+tip_bonus = 17
+ask_line = "할 수 있다면 한 대도 맞지 마십시오. 함 앞입니다."
+done_line = "한 대도 안 맞으셨군요. 함 앞이 깨끗합니다."
+missed_line = "함 앞에서 칼을 맞으셨군요. 마음이 무겁습니다."
 
 [resource]
 script = ExtResource("1_commission")
@@ -21,6 +36,7 @@ opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+extra_order = SubResource("extra_order")
 base_reward = 45
 tip_max = 25
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}

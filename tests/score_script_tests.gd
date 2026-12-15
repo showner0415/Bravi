@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 178
+const ROW_COUNT := 185
 const KIND_COUNT := 12
 
 
@@ -521,6 +521,19 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 베어 끝냄", held_slash, win, 100, 100, true))
 	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 찔러 끝냄", held_thrust, win, 75, 75, true))
 	rows.append(_row_x(VARIANTS + "washer_ledger.tres", "받고 헛찌르고 찔러 끝냄", held_twice, win, 50, 50, true))
+	# R11c 덤 두 판(5353): 베네데토는 맞음 금지 -30 · 가스파로는 밀착에서 끝내기 -35(밀착 줄은 끝낸 ATTACK에 간격을 싣는다).
+	var relic_clean: Array = [_attack(10.0, AR.HIT, PART.TORSO)]
+	var relic_hit1: Array = [_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _attack(10.0, AR.HIT, PART.TORSO)]
+	var relic_hit2: Array = [_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _strike(7.0, SR.GRAZE, {"posture_loss": 1}), _attack(10.0, AR.HIT, PART.TORSO)]
+	rows.append(_row(CHAINS + "relic_1.tres", "한 번 맞고 첫 피(덤 안 맡음)", relic_hit1, win, 100, 100, true))
+	rows.append(_row_x(CHAINS + "relic_1.tres", "안 맞고 첫 피", relic_clean, win, 100, 100, true))
+	rows.append(_row_x(CHAINS + "relic_1.tres", "한 번 맞고 첫 피", relic_hit1, win, 70, 70, true))
+	rows.append(_row_x(CHAINS + "relic_1.tres", "두 번 맞고 첫 피", relic_hit2, win, 40, 40, true))
+	var dice_engage: Array = [_attack(6.0, AR.HIT, PART.TORSO)]
+	var dice_close: Array = [_dist(3.0, DT.Distance.CLOSE), _attack(6.0, AR.HIT, PART.TORSO, close)]
+	rows.append(_row(VARIANTS + "customs_dice.tres", "교전에서 첫 피(덤 안 맡음)", dice_engage, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "customs_dice.tres", "밀착에서 첫 피", dice_close, win, 100, 100, true))
+	rows.append(_row_x(VARIANTS + "customs_dice.tres", "교전에서 첫 피", dice_engage, win, 65, 65, true))
 	return rows
 
 

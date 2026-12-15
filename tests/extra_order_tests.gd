@@ -14,6 +14,8 @@ const Plain := preload("res://tests/plain_opponent.gd")
 const CounterScript := preload("res://scripts/commission/counter.gd")
 const SettlementScript := preload("res://scripts/economy/settlement.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
+const PathTests := preload("res://tests/difficulty_path_tests.gd")
+const PoolModTests := preload("res://tests/pool_mod_tests.gd")
 
 const COMMISSION_DIR := "res://data/commissions"
 const TRIAL_DIR := "res://data/trials"
@@ -23,7 +25,18 @@ const R10B_BLOOD := "res://data/trials/r10b_blood_stand.tres"
 const R10B_HOLD := "res://data/trials/r10b_hold_no_thrust.tres"
 const FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
 ## R10d(5278): 덤 주문이 붙은 진짜 판과 짝. 판을 더하거나 빼면 이 표와 T490 · T562 · 판 R14를 함께 고친다.
-const REAL_EXTRA := {"bet_falls.tres": "SPAR+TOUCHED", "washer_ledger.tres": "HOLD+THRUST"}
+## R11c(5353): 띠 2의 두 판 relic_1 · customs_dice — 값은 T575가 첫날의 띠로 본다.
+const REAL_EXTRA := {
+	"bet_falls.tres": "SPAR+TOUCHED", "washer_ledger.tres": "HOLD+THRUST",
+	"relic_1.tres": "FIRST_BLOOD+TOUCHED", "customs_dice.tres": "FIRST_BLOOD+CLOSE",
+}
+## R11c가 더한 판 줄기. 같은 상대 · 같은 종류의 덧조건 + 덤 판은 나무 전체에서 둘 이하(T575 ⑤).
+const R11C_FILES: Array[String] = ["relic_1", "customs_dice"]
+## 시간 창 덤 판의 줄기 → [그날 단의 봇 평균 판 길이 L, 화면 단, 걸음](T573의 PATH_LEN 꼴). 지금 시간 창 덤은 없다.
+const EXTRA_LEN := {}
+const RELIC_PATH := "res://data/commissions/chains/relic_1.tres"
+const DICE_PATH := "res://data/commissions/variants/customs_dice.tres"
+const MONEY_FILES := {"bet_falls.tres": "falls", "washer_ledger.tres": "washer", "relic_1.tres": "relic", "customs_dice.tres": "dice"}
 const WASHER_PATH := "res://data/commissions/variants/washer_ledger.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const POOR_PATH := "res://data/commissions/variants/first_blood_poor.tres"
@@ -35,6 +48,8 @@ const BUBBLE_TEXT_WIDTH := 786.0
 const CARD_DAYS := {
 	"washer_ledger.tres": [6, ["tomaso_helped", "sparred_master"]],
 	"bet_falls.tres": [13, []],
+	"relic_1.tres": [62, []],
+	"customs_dice.tres": [72, []],
 }
 # T562 ⑤a 반증: R10d 때의 두 줄 글과 그때 counterfit이 잰 수(5285 — counter-washer-ledger 830x459 · 글 바닥 513).
 const R10D_OFFER := "덤 주문 — %s\n맡으면 %s, 팁 최대 +%d"
@@ -43,7 +58,7 @@ const R10D_DONE := "세라피나가 장부를 뒤져도 찌른 데가 없대요.
 const R10D_MISSED := "세라피나가 찌른 자리에 밑줄을 그었대요."
 const R10D_TALL := 459.0
 const R10D_BOTTOM := 513.0
-const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH, "washer": WASHER_PATH}
+const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH, "washer": WASHER_PATH, "relic": RELIC_PATH, "dice": DICE_PATH}
 ## 시험 둘의 돈 표(T556 ⑩, 판 R13 ④의 표): 줄 = [안 맡음 100점 · 맡음 100점 · 맡고 한 번 어김 75점 · 맡고 두 번 어김 50점]의 정산 합(보수 + 팁).
 ## 평판 덧붙임 0 · 업그레이드 없음 기준. 값은 규칙에서 손셈한 것 — 값을 고치면 판 R13 표도 고친다.
 ## falls는 세 번 넘어뜨리고 줄마다 맞은 횟수만 다르다(R11r2 5336 — 맞음 금지 덤, 점수 사다리가 같아 표는 그대로).
@@ -52,8 +67,13 @@ const MONEY := {
 	"blood": {"plain": [45, 53, 46, 19], "haggle": [54, 62, 33, 20]},
 	"hold": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
 	"washer": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
+	# R11c 손셈(규칙: 전액 기준 80 · 팁 문턱 70 · 흥정 +30%에 전액 100): relic 보수 45 · 팁 25(+17), dice 보수 50 · 팁 25(+17). dice는 밀착 덤이라 줄이 셋이다.
+	"relic": {"plain": [70, 87, 65, 23], "haggle": [84, 101, 41, 23]},
+	"dice": {"plain": [75, 92, 56], "haggle": [90, 107, 42]},
 }
 const MONEY_SCORES: Array[int] = [100, 100, 75, 50]
+## 점수 사다리가 MONEY_SCORES와 다른 시험. 맞음 금지 -30은 70 · 40, 밀착 덤 -35는 한 번뿐이라 65.
+const MONEY_LADDER := {"relic": [100, 100, 70, 40], "dice": [100, 100, 65]}
 
 const ASK := "할 수 있다면 찌르지 말아 주십시오."
 const DONE := "찌르지 않으셨군요."
@@ -78,6 +98,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T558", "name": "덤 주문의 화면: 카운터 글과 단추 · 정산 줄과 팁 이름", "fn": t558_screens},
 		{"id": "T562", "name": "덤 판의 카운터 말풍선: 높이 · 글 바닥 · 덤 한 줄 (R10d의 두 줄 꼴 반증)", "fn": t562_bubble},
 		{"id": "T561","name": "진짜 판의 덤 주문: 판 · 짝 · 값 · 종 · 한 번 놓쳐도 해냄 구간 · 돈 표의 짝 · 정산 줄 길이", "fn": t561_real_extra},
+		{"id": "T575", "name": "덤의 띠: 진짜 판의 감점 · 팁 몫 · 돈 표의 부호가 첫날의 띠를 따름 · 같은 상대 같은 종류 둘 이하 · 반증 (R11c D6)", "fn": t575_extra_band},
 		{"id": "T576", "name": "덤만으로 반쯤: 덤으로 팁 구간에서 내려온 판은 공통 문구 · 본 조건도 깎인 판과 안 맡은 판은 의뢰인의 줄 그대로 (R11c D2)", "fn": t576_extra_only_partial},
 	]
 
@@ -507,6 +528,8 @@ func t558_screens() -> String:
 	_check_card(errs)
 	_check_real_card(errs, FALLS_PATH)
 	_check_real_card(errs, WASHER_PATH)
+	_check_real_card(errs, RELIC_PATH)
+	_check_real_card(errs, DICE_PATH)
 	return _result(errs)
 
 
@@ -742,6 +765,19 @@ func _money_record(trial: String, line: int) -> DuelRecord:
 			fell.add({"type": DuelRecord.STRIKE, "t": 50.0 + 20.0 * i, "result": DT.StrikeResult.GRAZE, "situation": -1, "recovery": 0.0, "posture_loss": 1})
 		return fell
 	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
+	if trial == "relic":
+		var relic_touches: int = [1, 0, 1, 2][line]
+		for i in relic_touches:
+			record.add({"type": DuelRecord.STRIKE, "t": 3.0 + 4.0 * i, "result": DT.StrikeResult.GRAZE, "situation": -1, "recovery": 0.0, "posture_loss": 1})
+		record.add(_ev_attack(20.0, DT.AttackResult.HIT, DT.Direction.LEFT))
+		return record
+	if trial == "dice":
+		var finish := _ev_attack(12.0, DT.AttackResult.HIT, DT.Direction.LEFT)
+		if line == 1:
+			finish["distance"] = DT.Distance.CLOSE
+			finish["pressed_distance"] = DT.Distance.CLOSE
+		record.add(finish)
+		return record
 	if trial == "blood":
 		var retreats: int = [1, 0, 1, 2][line]
 		for i in retreats:
@@ -770,8 +806,9 @@ func _money(errs: Array[String], trial: String, haggle: bool, line: int) -> int:
 	day.accept()
 	day.finish_duel(_money_record(trial, line))
 	var result := day.last_result()
-	if int(result["score"]) != MONEY_SCORES[line]:
-		errs.append("[⑩ %s %s 줄%d] 점수 %s (기대 %d)" % [trial, "흥정" if haggle else "그냥", line, str(result["score"]), MONEY_SCORES[line]])
+	var ladder: Array = MONEY_LADDER.get(trial, MONEY_SCORES)
+	if int(result["score"]) != int(ladder[line]):
+		errs.append("[⑩ %s %s 줄%d] 점수 %s (기대 %d)" % [trial, "흥정" if haggle else "그냥", line, str(result["score"]), int(ladder[line])])
 		return -1
 	return int(result["total"])
 
@@ -823,21 +860,135 @@ func t561_real_extra() -> String:
 	for file: String in names:
 		var c: Commission = found[file]
 		var extra: ExtraOrder = c.extra_order
-		var pair := Meter.cond_key(c.conditions[0]) + "+" + Meter.mod_key(extra.modifier)
+		var pair := _cond_key(c.conditions[0]) + "+" + Meter.mod_key(extra.modifier)
 		_expect(errs, pair == str(REAL_EXTRA.get(file, "")), "[② %s] 짝 %s" % [file, pair])
 		var penalty := _penalty_value(extra.modifier)
-		_expect(errs, penalty == 25, "[③ %s] 덤 감점 %d (기대 25)" % [file, penalty])
-		_expect(errs, extra.tip_bonus == ceili(c.tip_max / 2.0), "[③ %s] 팁 몫 %d (기대 %d)" % [file, extra.tip_bonus, ceili(c.tip_max / 2.0)])
+		# 감점 · 팁 몫의 값은 띠 1만 여기서 고정하고 띠 2의 판은 T575가 첫날의 띠로 본다(R11c D6).
+		var banded := R11C_FILES.has(file.get_basename())
+		if not banded:
+			_expect(errs, penalty == 25, "[③ %s] 덤 감점 %d (기대 25)" % [file, penalty])
+			_expect(errs, extra.tip_bonus == ceili(c.tip_max / 2.0), "[③ %s] 팁 몫 %d (기대 %d)" % [file, extra.tip_bonus, ceili(c.tip_max / 2.0)])
 		if extra.modifier is TimedCondition:
 			var bell := extra.modifier as TimedCondition
 			_expect(errs, bell.kind == TimedCondition.Kind.BEFORE and bell.bell_sec >= 30 and bell.bell_sec <= 120,
 				"[③ %s] 종 %s · 종류 %d (기대 전에, 30~120초)" % [file, str(bell.bell_sec), bell.kind])
-		_expect(errs, penalty < 100 - tip_floor, "[④ %s] 덤 한 번 감점 %d가 팁 문턱 여유 %d 이상" % [file, penalty, 100 - tip_floor])
+		_expect(errs, banded or penalty < 100 - tip_floor, "[④ %s] 덤 한 번 감점 %d가 팁 문턱 여유 %d 이상" % [file, penalty, 100 - tip_floor])
 		_expect(errs, c.modifiers.is_empty() and c.partner == null,"[⑥ %s] modifiers가 비지 않았거나 partner가 있음" % file)
 		var done_len := (SettlementScript.EXTRA_DONE % extra.done_line).length()
 		var missed_len := (SettlementScript.EXTRA_MISSED % extra.missed_line).length()
 		_expect(errs, done_len <= ClientLine.SETTLE_MAX and missed_len <= ClientLine.SETTLE_MAX, "[⑦ %s] 정산 줄 %d · %d자 (상한 %d)" % [file, done_len, missed_len, ClientLine.SETTLE_MAX])
 		print("INFO T561 진짜 덤 판 %s · 짝 %s · 종 %s" % [file, pair, str(extra.modifier.get("bell_sec")) if extra.modifier is TimedCondition else "-"])
+	return _result(errs)
+
+
+## Meter.cond_key가 게이지 없는 본 조건에 주는 빈 글을 메운다.
+func _cond_key(c: CommissionCondition) -> String:
+	var key := Meter.cond_key(c)
+	if key != "":
+		return key
+	if c is FirstBloodCondition:
+		return "FIRST_BLOOD"
+	if c is TargetPartCondition:
+		return "TARGET_PART"
+	return ""
+
+
+## 덤의 띠 하나의 판정 — 오류 줄들(빈 목록이 통과). plain은 MONEY[키]["plain"](줄 0 안 맡음 · 1 맡음 100점 · 2 한 번 어김).
+func _band_judge(band: int, penalty: int, tip_bonus: int, tip_max: int, plain: Array) -> Array[String]:
+	var out: Array[String] = []
+	var low: int = [25, 30, 35, 35][band - 1]
+	var high: int = [25, 35, 40, 40][band - 1]
+	if penalty < low or penalty > high:
+		out.append("감점 %d가 띠 %d의 범위 %d~%d 밖" % [penalty, band, low, high])
+	var want_tip: int = tip_max
+	if band == 1:
+		want_tip = ceili(tip_max / 2.0)
+	elif band == 2:
+		want_tip = ceili(tip_max * 2 / 3.0)
+	if tip_bonus != want_tip:
+		out.append("팁 몫 %d (띠 %d의 기대 %d)" % [tip_bonus, band, want_tip])
+	if plain.size() < 3:
+		out.append("돈 표의 줄이 %d개뿐" % plain.size())
+		return out
+	var untaken: float = float(plain[0])
+	var taken: float = float(plain[1])
+	var missed: float = float(plain[2])
+	if band == 1 and missed < untaken:
+		out.append("띠 1인데 한 번 어김 %d가 안 맡음 %d보다 낮음" % [int(missed), int(untaken)])
+	elif band == 2 and (missed >= untaken or taken < untaken * 1.15):
+		out.append("띠 2의 부호가 깨짐 — 한 번 어김 %d · 안 맡음 %d · 맡음 %d (어김 < 안 맡음, 맡음 ≥ 안 맡음 × 1.15)" % [int(missed), int(untaken), int(taken)])
+	elif band >= 3 and missed > untaken * 0.85:
+		out.append("띠 %d인데 한 번 어김 %d가 안 맡음 %d의 0.85배를 넘음" % [band, int(missed), int(untaken)])
+	return out
+
+
+## T575 덤의 띠(R11c D3 · D6, 5353 · 5355): 진짜 판의 덤 값이 그 판 첫날의 띠를 따르는가.
+func t575_extra_band() -> String:
+	var errs: Array[String] = []
+	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var path_tests := PathTests.new()
+	var pool_mod := PoolModTests.new()
+	var all := CommissionLibrary.load_tree(COMMISSION_DIR)
+	var seen := 0
+	for c: Commission in all:
+		var file := c.resource_path.get_file()
+		if c.extra_order == null or not REAL_EXTRA.has(file):
+			continue
+		seen += 1
+		var stem := file.get_basename()
+		var days: Array = path_tests._days_of(c, schedule)
+		if days.is_empty():
+			errs.append("[① %s] 첫날을 못 찾음" % file)
+			continue
+		var first := int(days[0])
+		var bands := {}
+		for d in days:
+			first = mini(first, int(d))
+			bands[path_tests._band(int(d))] = true
+		_expect(errs, bands.size() == 1, "[① %s] 두 띠에 걸쳐 섬 %s" % [file, str(bands.keys())])
+		var band: int = path_tests._band(first)
+		var key: String = MONEY_FILES.get(file, "")
+		var plain: Array = []
+		if MONEY.has(key):
+			plain = (MONEY[key] as Dictionary)["plain"]
+		else:
+			errs.append("[③ %s] MONEY_FILES · MONEY에 줄이 없음" % file)
+		for line in _band_judge(band, _penalty_value(c.extra_order.modifier), c.extra_order.tip_bonus, c.tip_max, plain):
+			errs.append("[①②③ %s] %s" % [file, line])
+		if c.extra_order.modifier is TimedCondition:
+			var bell := (c.extra_order.modifier as TimedCondition).bell_sec
+			if not EXTRA_LEN.has(stem):
+				errs.append("[④ %s] EXTRA_LEN에 줄이 없음" % file)
+			else:
+				var length: float = float((EXTRA_LEN[stem] as Array)[0])
+				if band == 1:
+					_expect(errs, bell == int(ceilf(length / 5.0)) * 5, "[④ %s] 띠 1 종 %d (기대 %d)" % [file, bell, int(ceilf(length / 5.0)) * 5])
+				else:
+					var q := float(bell) / length
+					var ceil_q: float = PathTests.BEFORE_CEIL[band - 1] - 0.10
+					_expect(errs, q >= 0.70 - PathTests.EPS and q <= ceil_q + PathTests.EPS, "[④ %s] q %.2f가 0.70~%.2f 밖" % [file, q, ceil_q])
+		if R11C_FILES.has(stem):
+			var kind := pool_mod._mod_class(c.extra_order.modifier)
+			var same := 0
+			for other: Commission in all:
+				if other.opponent == null or c.opponent == null or other.opponent.resource_path != c.opponent.resource_path:
+					continue
+				var counted := other.extra_order != null and other.extra_order.modifier != null and pool_mod._mod_class(other.extra_order.modifier) == kind
+				for m: CommissionCondition in other.modifiers:
+					if pool_mod._mod_class(m) == kind:
+						counted = true
+				if counted:
+					same += 1
+			_expect(errs, same <= 2, "[⑤ %s] 같은 상대 · 같은 종류(%s)의 덧조건 + 덤 판이 %d (상한 2)" % [file, kind, same])
+		print("INFO T575 %s 첫날 %d · 띠 %d · 감점 %d · 팁 몫 %d · 돈 표 %s" % [file, first, band, _penalty_value(c.extra_order.modifier), c.extra_order.tip_bonus, str(plain)])
+	_expect(errs, seen == REAL_EXTRA.size(), "[①] 덤 판 %d (기대 %d)" % [seen, REAL_EXTRA.size()])
+	# ⑥ 반증 — 지어낸 값이 실패하는지
+	var good_two: Array = [70, 87, 65, 23]
+	_expect(errs, not _band_judge(2, 25, 17, 25, good_two).is_empty(), "[⑥ ⓐ] 띠 2에 감점 25가 통과함")
+	_expect(errs, not _band_judge(1, 25, 17, 25, [100, 115, 102, 44]).is_empty(), "[⑥ ⓑ] 띠 1에 팁 2/3이 통과함")
+	_expect(errs, not _band_judge(2, 30, 17, 25, [70, 87, 70, 23]).is_empty(), "[⑥ ⓒ] 띠 2에 한 번 어김 ≥ 안 맡음이 통과함")
+	_expect(errs, not _band_judge(3, 35, 25, 25, [100, 120, 90, 40]).is_empty(), "[⑥ ⓓ] 띠 3에 한 번 어김 = 안 맡음 × 0.9가 통과함")
+	_expect(errs, _band_judge(2, 30, 17, 25, good_two).is_empty(), "[⑥ 통제] 띠 2의 올바른 값이 실패함")
 	return _result(errs)
 
 
@@ -847,10 +998,10 @@ func _check_money(errs: Array[String]) -> void:
 		for key: String in ["plain", "haggle"]:
 			var want: Array = (MONEY[trial] as Dictionary)[key]
 			var got: Array[int] = []
-			for line in 4:
+			for line in want.size():
 				got.append(_money(errs, trial, key == "haggle", line))
 			print("INFO T556 ⑩ %s %s 합 %s (표 %s)" % [trial, key, str(got), str(want)])
-			for line in 4:
+			for line in want.size():
 				_expect(errs, got[line] == int(want[line]), "[⑩ %s %s 줄%d] 정산 합 %d (표 %d)" % [trial, key, line, got[line], int(want[line])])
 
 
