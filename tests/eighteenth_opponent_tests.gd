@@ -1,6 +1,6 @@
 extends RefCounted
 ## T468 · T469: 열여덟째 상대 빈첸차(계획 114, 결정 2999~3010). 데이터의 틀 · 뱃전 밀기의 꼴.
-## 몸은 마르치아의 것을 빌린다(114b가 제 몸으로 바꾼다). 로드한 자원은 고치지 않는다(사본만).
+## T803: 빈첸차의 그림 데이터(계획 114b). 몸은 제 몸이다(114b). 로드한 자원은 고치지 않는다(사본만).
 ## 봇 단계 · 연습 화면 장은 이 파일 밖이다(C2).
 
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
@@ -24,6 +24,7 @@ const ROSANNA_PATH := "res://data/opponents/opponent_11.tres"
 const FERRUCCIO_PATH := "res://data/opponents/opponent_12.tres"
 const MARZIA_PATH := "res://data/opponents/opponent_13.tres"
 const MARZIA_ART_PATH := "res://data/opponents/marzia_art.tres"
+const VINCENZA_ART_PATH := "res://data/opponents/vincenza_art.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const RULES_PATH := "res://data/duel_rules.tres"
 const STYLE_NAME := "뱃전 밀기"
@@ -112,8 +113,9 @@ var _habits := 0
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T468", "name": "열여덟째 상대: 이름 · 갈래 · 빌린 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t468_eighteenth_opponent},
+		{"id": "T468", "name": "열여덟째 상대: 이름 · 갈래 · 제 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t468_eighteenth_opponent},
 		{"id": "T469", "name": "뱃전 밀기의 꼴: 예비 1.3 · 걸음 0.7 · 들이받기는 가운데에서 · 밀어내기는 단발 · 단마다의 길 · 예비 시작에 다 보임 · 막은 들이받기는 밀착으로 · 밀착의 밀어내기는 밀어내고 틈 0 · 한 칸 빠져 받으면 열림 · 밀착의 들이받기에 빠지면 맞음 · 붙어 셋이면 닻 내리기 · 쥐면 버팀", "fn": t469_anchor_shove},
+		{"id": "T803", "name": "빈첸차의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 넓은 디딤 · 숨 칸 · 날밑", "fn": t803_vincenza_art},
 	]
 
 
@@ -175,13 +177,13 @@ func t468_eighteenth_opponent() -> String:
 	var vin := _load_opponent(VINCENZA_PATH)
 	if vin == null or bartolo == null:
 		return "opponent_18.tres나 opponent_01.tres가 로드되지 않는다"
-	# ① 이름 · 갈래 · 빌린 몸(114b가 제 몸으로 바꾼다).
+	# ① 이름 · 갈래 · 제 몸(114b).
 	if vin.display_name != "빈첸차" or vin.style_name != STYLE_NAME:
 		errs.append("이름 '%s' · 갈래 '%s'" % [vin.display_name, vin.style_name])
-	if vin.art == null or vin.art.resource_path != MARZIA_ART_PATH:
-		errs.append("몸이 마르치아의 몸(marzia_art.tres)이 아니다 (%s)" % ("없음" if vin.art == null else vin.art.resource_path))
-	if not Stage6.ART_PENDING.has("opponent_18.tres"):
-		errs.append("stage6_tests.gd ART_PENDING에 opponent_18.tres가 없다(빌린 몸이다 — 114b가 뒤집는다)")
+	if vin.art == null or vin.art.resource_path != VINCENZA_ART_PATH or vin.art.resource_path == MARZIA_ART_PATH:
+		errs.append("몸이 vincenza_art.tres가 아니거나 마르치아의 몸이다 (%s)" % ("없음" if vin.art == null else vin.art.resource_path))
+	if Stage6.ART_PENDING.has("opponent_18.tres"):
+		errs.append("stage6_tests.gd ART_PENDING에 opponent_18.tres가 남아 있다(제 몸이다 — 114b)")
 	# ② 단 다섯 · 날.
 	if vin.tier_count() != 5 or vin.tiers.size() != FROM_DAYS.size():
 		errs.append("단 %d개 (기대 5)" % vin.tier_count())
@@ -966,3 +968,291 @@ func _check_habit_strike(errs: Array[String], label: String, mode: String, ev: D
 		_add(errs, "[② %s 바] t %.2f 다시 올려 막은 닻 내리기의 회수 %.2f (기대 %.2f)" % [label, float(ev["t"]), float(ev["recovery"]), HABIT_RECOVERY])
 	else:
 		st["hold"] += 1
+
+
+# ================================================================ T803 그림 데이터
+
+const VIN_ART_DIR := "res://assets/art/opponents/vincenza/"
+const VIN_ART_SIZES := {
+	"head": Vector2i(254, 308), "head_oops": Vector2i(254, 308), "head_dizzy": Vector2i(254, 308), "hat": Vector2i(212, 78),
+	"feather": Vector2i(160, 75), "torso": Vector2i(339, 365), "legs": Vector2i(492, 505), "arm": Vector2i(148, 407),
+	"hand": Vector2i(102, 109), "sword": Vector2i(124, 432), "arm_up_sword": Vector2i(163, 444), "arm_up": Vector2i(149, 393),
+	"arm_up_fist": Vector2i(144, 91), "arm_thrust": Vector2i(166, 196), "arm_thrust_fist": Vector2i(166, 132),
+	"arm_thrust_sword": Vector2i(237, 117), "arm_thrust_blade": Vector2i(68, 51), "arm_aim": Vector2i(163, 328),
+	"arm_aim_fist": Vector2i(163, 111), "arm_aim_sword": Vector2i(201, 57), "arm_aim_blade": Vector2i(99, 151),
+}
+const VIN_SWORD_AT := Vector2(0, 23)
+const VIN_TIP_NEAR := 6.0
+const VIN_GUARD_MIN_WIDTH := 100
+const VIN_GUARD_REACH_MAX := 23.7
+const VIN_MIN_NECK_Y := -212.0
+const VIN_MAX_NECK_Y := -200.0
+const VIN_MIN_BARE_TOP := 328.0
+const VIN_MAX_BARE_TOP := 340.0
+const VIN_MIN_HEAD_MID := 252.0
+const VIN_MAX_HAT_TOP := 355.0
+const VIN_MIN_FOOT := 212.0
+const VIN_MAX_FOOT := 222.0
+const VIN_MIN_HEIGHT := 550.5
+const VIN_MAX_HEIGHT := 553.5
+const VIN_MIN_SMALLER := 14
+const VIN_MIN_LARGER := 2
+const VIN_MIN_LEGS_JOINT_Y := 12.0
+## 판 S2의 잰 상자 값에서 잡은 문턱: 몸통 폭 − 8, 몸통 아래 변 가장 낮은 칠 + 5, 다리 폭 − 8(넓은 디딤 — 람베르토의 "≤"와 반대 방향).
+const VIN_TORSO_WIDTH_MIN := 202.2
+const VIN_TORSO_BOTTOM_MAX := 6.43
+const VIN_LEGS_WIDTH_MIN := 262.6
+const VIN_TORSO_ASYM_MAX := 12.0
+const VIN_BREATH_PERIOD := 3.975
+
+
+func t803_vincenza_art() -> String:
+	var errs: Array[String] = []
+	var bartolo := _load_opponent(BARTOLO_PATH)
+	var vin := _load_opponent(VINCENZA_PATH)
+	var marzia_art := load(MARZIA_ART_PATH) as OpponentArt
+	if vin == null or vin.art == null or bartolo == null or bartolo.art == null or marzia_art == null:
+		return "opponent_18.tres나 그 그림이 없음"
+	var art: OpponentArt = vin.art
+	if art.resource_path != VINCENZA_ART_PATH:
+		errs.append("그림 데이터 %s (기대 %s)" % [art.resource_path, VINCENZA_ART_PATH])
+	if art == marzia_art or art.resource_path == MARZIA_ART_PATH:
+		errs.append("마르치아의 그림을 빌려 쓴다")
+	_vin_check_files(errs, art, marzia_art)
+	_vin_check_arms(errs, art, marzia_art, vin)
+	_vin_check_body(errs, art, bartolo.art)
+	_vin_check_g(errs, art)
+	return _ok(errs)
+
+
+func _vin_check_files(errs: Array[String], art: OpponentArt, marzia_art: OpponentArt) -> void:
+	for part_name: String in Fourth.ART_PARTS:
+		var part := art.get(part_name) as PartArt
+		if part == null or part.texture == null or not part.texture.resource_path.begins_with(VIN_ART_DIR):
+			errs.append("그림 %s: 없거나 빈첸차의 폴더가 아님" % part_name)
+		elif part.units_per_px.x <= 0.0 or part.units_per_px.y <= 0.0:
+			errs.append("그림 %s: units_per_px %s" % [part_name, part.units_per_px])
+	for file: String in VIN_ART_SIZES:
+		var tex := load(VIN_ART_DIR + file + ".png") as Texture2D
+		if tex == null or Vector2i(tex.get_size()) != VIN_ART_SIZES[file]:
+			errs.append("%s.png의 크기 %s (기대 %s)" % [file, Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO, VIN_ART_SIZES[file]])
+	if art.arm_arts.size() != marzia_art.arm_arts.size():
+		errs.append("따로 그린 팔 %d개 (마르치아 %d개)" % [art.arm_arts.size(), marzia_art.arm_arts.size()])
+
+
+func _vin_check_arms(errs: Array[String], art: OpponentArt, marzia_art: OpponentArt, vin: OpponentData) -> void:
+	_vin_check_tip(errs, "칼", art.sword)
+	_vin_check_guard(errs, art.sword)
+	if not art.sword_at.is_equal_approx(VIN_SWORD_AT):
+		errs.append("sword_at %s (기대 %s — 판 S3에서 굳힌 값)" % [art.sword_at, VIN_SWORD_AT])
+	for i in mini(art.arm_arts.size(), marzia_art.arm_arts.size()):
+		var mine: ArmArt = art.arm_arts[i]
+		var his: ArmArt = marzia_art.arm_arts[i]
+		if mine.key != his.key or not is_equal_approx(mine.rotation_deg, his.rotation_deg) or mine.layers.size() != his.layers.size():
+			errs.append("팔 %s: 키·회전·층 수가 마르치아(%s)와 다름" % [mine.key, his.key])
+			continue
+		for k in mine.layers.size():
+			var layer: ArmLayer = mine.layers[k]
+			if layer.part != his.layers[k].part or layer.texture == null or not layer.texture.resource_path.begins_with(VIN_ART_DIR):
+				errs.append("팔 %s 층 %d: part·그림이 어긋남" % [mine.key, k])
+			elif (layer.part == 4) != (layer.outline.size() >= 6):
+				errs.append("팔 %s 층 %d: 주먹의 윤곽선이 없거나 주먹이 아닌데 있음" % [mine.key, k])
+			else:
+				_vin_outline_inside(errs, "팔 %s 층 %d" % [mine.key, k], layer.outline, layer.texture)
+		# 칼끝이 있는 층: 들어올린 팔은 칼 층(첫째), 찌르기 · 조준은 날 층(끝)이다.
+		var tip_layer: ArmLayer = mine.layers[0] if mine.key == &"armUp" else mine.layers[mine.layers.size() - 1]
+		_vin_check_tip(errs, "팔 %s" % mine.key, tip_layer, mine.key == &"armAim")
+	if art.hand == null or art.hand.outline.size() < 6:
+		errs.append("손의 윤곽선이 없음")
+	else:
+		_vin_outline_inside(errs, "손", art.hand.outline, art.hand.texture)
+	var have: Array[StringName] = [&"Arm"]
+	for arm_art in art.arm_arts:
+		have.append(arm_art.key)
+	var poses: Array[PoseData] = [vin.idle_pose, vin.stagger_pose, vin.complacent_pose]
+	var all_attacks: Array[AttackData] = []
+	_vin_gather(vin.attacks, all_attacks)
+	for tier in vin.tiers:
+		_vin_gather(tier.attacks, all_attacks)
+	for habit in vin.habits:
+		if habit.response != null:
+			_vin_gather([habit.response], all_attacks)
+	for atk in all_attacks:
+		poses.append(atk.tell_pose)
+		poses.append(atk.strike_pose)
+	for pose in poses:
+		if pose != null and not have.has(pose.arm_art):
+			errs.append("포즈의 팔 그림 열쇠 %s가 그녀의 그림에 없음" % pose.arm_art)
+
+
+## 날밑이 주먹에서 뜨는 옛 자르기로 돌아가는 것을 잡는다(람베르토 T802와 같은 법).
+func _vin_check_guard(errs: Array[String], part: PartArt) -> void:
+	if part == null or part.texture == null:
+		return
+	var img := Image.load_from_file(ProjectSettings.globalize_path(part.texture.resource_path))
+	if img == null:
+		errs.append("칼 날밑: 원본 PNG를 읽지 못했다")
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var data := img.get_data()
+	var g := -1
+	for y in mini(int(part.joint.y), img.get_height()):
+		var opaque := 0
+		for x in w:
+			if data[(y * w + x) * 4 + 3] >= 128:
+				opaque += 1
+		if opaque >= VIN_GUARD_MIN_WIDTH:
+			g = y
+	if g < 0:
+		errs.append("칼 날밑: 관절 위에 폭 %d 이상의 행이 없다" % VIN_GUARD_MIN_WIDTH)
+		return
+	var reach: float = (part.joint.y - float(g)) * part.units_per_px.y
+	if reach > VIN_GUARD_REACH_MAX:
+		errs.append("칼 날밑이 주먹에서 뜸: 맨 아랫줄 g=%d · 관절까지 %.2f (최대 %.1f)" % [g, reach, VIN_GUARD_REACH_MAX])
+
+
+## T221의 법: tip이 비지 않고, 불투명 화소이고, 가장 먼 불투명 화소의 TIP_NEAR 안이다(조준 팔은 무게중심에서 잰다 — 100b 8022 ②).
+func _vin_check_tip(errs: Array[String], label: String, part: PartArt, from_centroid: bool = false) -> void:
+	if part == null or part.texture == null or part.tip.x < 0.0 or part.tip.y < 0.0:
+		errs.append("%s: tip이 비었다" % label)
+		return
+	var img := Image.load_from_file(ProjectSettings.globalize_path(part.texture.resource_path))
+	if img == null:
+		errs.append("%s: 원본 PNG를 읽지 못했다" % label)
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var data := img.get_data()
+	var px := Vector2i(int(part.tip.x), int(part.tip.y))
+	if px.x >= w or px.y >= img.get_height() or data[(px.y * w + px.x) * 4 + 3] < 128:
+		errs.append("%s: tip %s이 불투명 화소가 아니다" % [label, str(part.tip)])
+		return
+	var origin: Vector2 = part.joint
+	if from_centroid:
+		var sum := Vector2.ZERO
+		var count := 0
+		for y in img.get_height():
+			for x in w:
+				if data[(y * w + x) * 4 + 3] >= 128:
+					sum += Vector2(x + 0.5, y + 0.5)
+					count += 1
+		if count > 0:
+			origin = sum / float(count)
+	var best := -1.0
+	var far := Vector2.ZERO
+	for y in img.get_height():
+		for x in w:
+			if data[(y * w + x) * 4 + 3] >= 128:
+				var at := Vector2(x + 0.5, y + 0.5)
+				var d := at.distance_squared_to(origin)
+				if d > best:
+					best = d
+					far = at
+	if part.tip.distance_to(far) > VIN_TIP_NEAR:
+		errs.append("%s: tip %s이 가장 먼 화소 %s에서 %.1f화소" % [label, str(part.tip), str(far), part.tip.distance_to(far)])
+
+
+func _vin_gather(list: Array, out: Array[AttackData]) -> void:
+	for item in list:
+		var atk := item as AttackData
+		if atk == null:
+			continue
+		out.append(atk)
+		_vin_gather(atk.chain, out)
+		_vin_gather(atk.variants, out)
+
+
+func _vin_outline_inside(errs: Array[String], label: String, outline: PackedVector2Array, tex: Texture2D) -> void:
+	if tex == null:
+		return
+	var size := Vector2(tex.get_size())
+	for p in outline:
+		if p.x < 0.0 or p.y < 0.0 or p.x > size.x or p.y > size.y:
+			errs.append("%s: 윤곽선의 점 %s가 그림 %s 밖" % [label, p, size])
+			return
+
+
+func _vin_check_body(errs: Array[String], art: OpponentArt, bartolo_art: OpponentArt) -> void:
+	if art.neck.y < VIN_MIN_NECK_Y or art.neck.y > VIN_MAX_NECK_Y:
+		errs.append("neck.y %.1f (기대 %.0f~%.0f)" % [art.neck.y, VIN_MIN_NECK_Y, VIN_MAX_NECK_Y])
+	if art.legs == null or art.legs.texture == null or art.torso == null or art.torso.texture == null or art.hat == null or art.head == null:
+		errs.append("다리·몸통·모자·머리 그림 가운데 빈 것이 있다")
+		return
+	var hat_top: float = _f._hat_top(art)
+	var hat_limit: float = minf(_f._hat_top(bartolo_art), VIN_MAX_HAT_TOP)
+	var foot: float = _f._foot_tip(art)
+	var joint_y: float = art.legs.joint.y * art.legs.units_per_px.y
+	var legs_width: float = float(art.legs.texture.get_width()) * art.legs.units_per_px.x
+	var torso_width: float = _f._torso_width(art)
+	var torso_left: float = art.torso.joint.x * art.torso.units_per_px.x
+	var asym: float = torso_width - 2.0 * torso_left
+	var torso_bottom: float = (float(art.torso.texture.get_height()) - art.torso.joint.y) * art.torso.units_per_px.y
+	if hat_top > hat_limit + 0.01:
+		errs.append("모자 쓴 꼭대기 %.2f (바르톨로의 값 %.2f와 %.0f 이하여야 한다)" % [hat_top, _f._hat_top(bartolo_art), VIN_MAX_HAT_TOP])
+	for head_part: PartArt in [art.head, art.head_oops, art.head_dizzy]:
+		if head_part == null:
+			errs.append("머리 셋 가운데 빈 것이 있다")
+			continue
+		var top: float = _f._bare_top(art, head_part)
+		var mid: float = top - head_part.joint.y * head_part.units_per_px.y / 2.0
+		if top < VIN_MIN_BARE_TOP - 0.01 or top > VIN_MAX_BARE_TOP + 0.01:
+			errs.append("모자 없는 꼭대기 %.2f (기대 %.0f~%.0f)" % [top, VIN_MIN_BARE_TOP, VIN_MAX_BARE_TOP])
+		if mid < VIN_MIN_HEAD_MID - 0.01:
+			errs.append("머리 가운데의 자 %.2f (%.0f 이상이어야 한다)" % [mid, VIN_MIN_HEAD_MID])
+	if foot < VIN_MIN_FOOT - 0.01 or foot > VIN_MAX_FOOT + 0.01:
+		errs.append("발끝 %.2f (기대 %.0f~%.0f)" % [foot, VIN_MIN_FOOT, VIN_MAX_FOOT])
+	# ④ 다리 관절 · 몸통 상자 · 넓은 디딤(문턱은 상자 식의 값 — 칠이 아니다).
+	if joint_y < VIN_MIN_LEGS_JOINT_Y:
+		errs.append("다리 관절의 높이 %.2f (%.0f 이상이어야 윗선이 옷자락 뒤에 숨는다)" % [joint_y, VIN_MIN_LEGS_JOINT_Y])
+	if torso_width < VIN_TORSO_WIDTH_MIN - 0.01:
+		errs.append("몸통 상자의 폭 %.2f (%.1f 이상이어야 한다)" % [torso_width, VIN_TORSO_WIDTH_MIN])
+	if absf(asym) > VIN_TORSO_ASYM_MAX:
+		errs.append("몸통 상자의 반폭 차 %.2f (|값| %.0f 이하여야 한다)" % [asym, VIN_TORSO_ASYM_MAX])
+	if torso_bottom > VIN_TORSO_BOTTOM_MAX + 0.01:
+		errs.append("몸통 상자의 아래 변 %.2f (%.2f 이하여야 한다)" % [torso_bottom, VIN_TORSO_BOTTOM_MAX])
+	if legs_width < VIN_LEGS_WIDTH_MIN - 0.01:
+		errs.append("다리 그림의 폭 %.2f (%.1f 이상이어야 한다 — 넓은 디딤)" % [legs_width, VIN_LEGS_WIDTH_MIN])
+	# 키 = 모자 없는 꼭대기 + 발끝. 사람(조준 표가 빈 상대)의 차례에서 같은 그림은 한 번만 센다.
+	var mine: float = _f._bare_top(art, art.head) + foot
+	var smaller := 0
+	var larger := 0
+	var counted_arts := {}
+	for file in DirAccess.get_files_at("res://data/opponents"):
+		if not (file.begins_with("opponent_") and file.ends_with(".tres")):
+			continue
+		var opp := load("res://data/opponents/" + file) as OpponentData
+		if opp == null or opp.art == null or opp.art == art or opp.art.head == null or opp.art.legs == null or opp.art.torso == null:
+			continue
+		if not opp.aim_table.is_empty():
+			continue
+		var height: float = _f._bare_top(opp.art, opp.art.head) + _f._foot_tip(opp.art)
+		if counted_arts.has(opp.art.resource_path):
+			continue
+		counted_arts[opp.art.resource_path] = true
+		if height < mine:
+			smaller += 1
+		elif height > mine:
+			larger += 1
+		print("INFO T803: %s 키 %.1f" % [file.get_basename(), height])
+		if is_equal_approx(opp.art.idle_breath_period, VIN_BREATH_PERIOD):
+			print("INFO T803: %s의 숨 주기도 %.3f" % [file.get_basename(), VIN_BREATH_PERIOD])
+	print("INFO T803: 빈첸차 키 %.1f (작은 사람 %d · 큰 사람 %d) · 모자 쓴 꼭대기 %.1f · 발끝 %.1f · 다리 관절 %.1f · 다리 폭 %.1f · 몸통 폭 %.1f · 반폭 차 %.1f · 몸통 아래 %.1f" % [mine, smaller, larger, hat_top, foot, joint_y, legs_width, torso_width, asym, torso_bottom])
+	if mine < VIN_MIN_HEIGHT - 0.01 or mine > VIN_MAX_HEIGHT + 0.01:
+		errs.append("키 %.2f (기대 %.1f~%.1f)" % [mine, VIN_MIN_HEIGHT, VIN_MAX_HEIGHT])
+	if smaller < VIN_MIN_SMALLER:
+		errs.append("키 %.2f보다 작은 사람 %d명 (%d명 이상이어야 한다)" % [mine, smaller, VIN_MIN_SMALLER])
+	if larger < VIN_MIN_LARGER:
+		errs.append("키 %.2f보다 큰 사람 %d명 (%d명 이상이어야 한다)" % [mine, larger, VIN_MIN_LARGER])
+
+
+## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리 · 맞은 팔 그림은 비워 둔다(상태 그림 그대로).
+func _vin_check_g(errs: Array[String], art: OpponentArt) -> void:
+	if not is_equal_approx(art.idle_breath_period, VIN_BREATH_PERIOD):
+		errs.append("idle_breath_period %.3f (기대 %.3f)" % [art.idle_breath_period, VIN_BREATH_PERIOD])
+	if not is_equal_approx(art.idle_breath_scale, 1.0):
+		errs.append("idle_breath_scale %.2f (기대 1)" % art.idle_breath_scale)
+	if art.head_hit != null:
+		errs.append("head_hit이 비어 있지 않다")
+	if art.arm_knocked != null:
+		errs.append("arm_knocked가 비어 있지 않다")
