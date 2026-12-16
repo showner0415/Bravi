@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bruno_apart"
+text = "브루노가 옛 결투장 터 문 앞에서 칼로 싸움을 말린다고 한다. 가운데서 양쪽으로 떼어 놓는다나."
+after_chapter = &"rite"
+wait_days = 25
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

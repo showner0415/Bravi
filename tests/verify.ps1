@@ -462,7 +462,7 @@ $extra = @{
 	r08bleg = @('-Commission', 'res://data/trials/r08b_leg_torso.tres', '-Opening', '3', '-Nine', '-Runs', '60')
 	# Plan R08c decisions 5031 / 5032: the bot does not know the bell; read "modscore," and "score," as the floor (run with -Bots r08cfast,r08cfastlast,r08cslow,r08athrustarm; not in the -Stats list).
 	r08cfast = @('-Commission', 'res://data/trials/r08c_before_feast.tres', '-Opening', '3', '-Nine', '-Runs', '60')
-	r08cfastlast = @('-Commission', 'res://data/trials/r08c_before_feast.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last')
+	r08cfastlast = @('-Commission', 'res://data/trials/r08c_before_feast.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '8')
 	r08cslow = @('-Commission', 'res://data/trials/r08c_after_bell.tres', '-Opening', '3', '-Nine', '-Runs', '60')
 	r08athrustarm = @('-Commission', 'res://data/trials/r08a_no_thrust.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Counter', 'arm')
 	# Plan R08d decision 5044: provoke trials - plain bot (does not know the habit) and the bot that steps on the trigger and waits (-Provoke); r08ddiveflee is the bot that also backs away from the reaction (dodges never count); r08dnatural measures natural draws for R08f (run with -Bots ...; not in the -Stats list).
