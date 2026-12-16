@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 388
+const ROW_COUNT := 404
 const KIND_COUNT := 12
 
 
@@ -957,7 +957,7 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "tomaso_yardgate.tres", "실수",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
 	# widow_2 · adele_record(대련 셋): masterpiece_3 줄. lastsheath_2(받아 주기 여덟 · 먼저 댄 칼 -35): sandro_gauntlet 줄. widow_4(첫 피 + 멀리로 물러섬 금지): watch_ring 줄.
-	for spar_path: String in [CHAINS + "widow_2.tres", VARIANTS + "adele_record.tres"]:
+	for spar_path: String in [CHAINS + "widow_2.tres", VARIANTS + "adele_record.tres", VARIANTS + "cataldo_line.tres"]:
 		rows.append(_row(spar_path, "해냄",
 			[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 		rows.append(_row(spar_path, "실수",
@@ -968,6 +968,40 @@ func _rows() -> Array[Dictionary]:
 		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
 	rows.append(_row(CHAINS + "widow_4.tres", "물러섬",
 		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# 119c의 판 여덟(3096): 같은 조건의 앞 줄을 본뜬다(cataldo_line은 위 대련 줄에). cecilia_drill은 nella_pipe 줄에서 막기 사건만 여섯, taddeo_tent는 physician_2 줄, anselmo_measure는 그 줄의 노림 부위만 칼 든 손.
+	var held6: Array = []
+	for i in 6:
+		held6.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	held6.append(_attack(18.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "cecilia_drill.tres", "해냄", held6, win, 100, 100, true))
+	var rash6: Array = [_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO)]
+	for i in 5:
+		rash6.append(_strike(6.0 + 2.0 * i, SR.BLOCKED))
+	rash6.append(_attack(19.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "cecilia_drill.tres", "실수", rash6, win, 65, 65, true))
+	rows.append(_row(VARIANTS + "taddeo_tent.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "taddeo_tent.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	# pippo_cap(모자 · 스침도, 덧조건 없음): feather_cut 계열 줄이 이 파일에 없어 ottavia_bread 줄의 부위만 모자로.
+	rows.append(_row(VARIANTS + "pippo_cap.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HAT), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "pippo_cap.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.HAT)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "ottavia_seal.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "ottavia_seal.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "giovanna_inlaw.tres", "해냄", disarm_one, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "giovanna_inlaw.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
+	rows.append(_row(VARIANTS + "nofri_harvest.tres", "해냄",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "nofri_harvest.tres", "실수",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	rows.append(_row(VARIANTS + "anselmo_measure.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "anselmo_measure.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)], win, 50, 50, true))
 	return rows
 
 

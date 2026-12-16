@@ -12,7 +12,7 @@ const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const Session := preload("res://scripts/game_session.gd")
 
 const BASTIANO_PATH := "res://data/opponents/opponent_10.tres"
-const BASTIANO_ONE_OFFS := ["lucia_remeasure.tres"]  # 117(3062) — 문 달린 한 번뿐인 판은 이야기로 친다
+const BASTIANO_ONE_OFFS := ["lucia_remeasure.tres", "cecilia_drill.tres"]  # 117(3062) · 119c — 문 달린 한 번뿐인 판은 이야기로 친다
 const BARTOLO_PATH := "res://data/opponents/opponent_01.tres"
 const BASTIANO_ART_PATH := "res://data/opponents/bastiano_art.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
@@ -136,8 +136,8 @@ func t252_tenth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BASTIANO_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["edict_anselmo.tres", "rite_anselmo.tres", "scar_nino.tres", "anselmo_bastiano_declined.tres", "anselmo_bastiano_failed.tres", "anselmo_bastiano_kept.tres", "lucia_remeasure.tres"]:
-		errs.append("바스티아노를 거는 의뢰는 story/scar_nino.tres · story/edict_anselmo.tres 둘과 variants/anselmo_bastiano 셋 · variants/lucia_remeasure이고 기본 일정(머리 셋)에는 없다 %s (계획 071 · 072 · 117)" % str(users))
+	if users != ["edict_anselmo.tres", "rite_anselmo.tres", "scar_nino.tres", "anselmo_bastiano_declined.tres", "anselmo_bastiano_failed.tres", "anselmo_bastiano_kept.tres", "cecilia_drill.tres", "lucia_remeasure.tres"]:
+		errs.append("바스티아노를 거는 의뢰는 story/scar_nino.tres · story/edict_anselmo.tres 둘과 variants/anselmo_bastiano 셋 · variants/lucia_remeasure · cecilia_drill이고 기본 일정(머리 셋)에는 없다 %s (계획 071 · 072 · 117 · 119c)" % str(users))
 	var base_schedule := load(Session.SCHEDULE_PATH) as DaySchedule
 	for day_data in base_schedule.days:
 		if day_data == null:

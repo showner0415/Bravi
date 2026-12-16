@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "포도밭 소작인 노프리"
+dialogue = "노프리입니다. 포도 거두는 날 밭머리에서 가면 쓴 로산나가 내기 판을 벌여 일꾼 품삯이 판돈으로 들어갑니다. 비켜 달랬더니 판으로 가리자 합니다. 그 사람은 가면을 스치면 고쳐 쓰고 찌른답니다.
+일꾼들 앞이니 가면 쓴 얼굴은 두고 첫 피만 내 주십시오. 피 한 방울이면 판을 접는다고 일꾼들이 지켜보겠답니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에 판이 접혔습니다. 품삯은 일꾼들 손으로 돌아갔고, 로산나는 가면을 고쳐 쓰고 갔습니다."
+decline_line = "그럼 품삯을 해 진 뒤에 치르겠습니다. 참는 거라면 제가 잘합니다."
+fail_line = "품삯이 판돈으로 다 들어갔습니다. 내년 일꾼 볼 낯이 없습니다. 값은 못 드리겠습니다."
+partial_line = "첫 피는 났는데 깔끔하지 않았습니다. 조금 덜겠습니다."
+haggle_agree_line = "포도 한 바구니 값을 더 얹겠습니다."
+haggle_refuse_line = "소작 살림으론 거기까지입니다."
