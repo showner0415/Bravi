@@ -1324,3 +1324,19 @@
 | A1b | `prompts/114b-A1b-vincenza-arms.txt`(A1a + `Change:` 한 줄), 입력 같음 | 1536×1024 | 받음(2026-12-16, 메인 판정) — 위로 든 팔의 징 띠 위 44줄을 0장 손질로 잘라 냄, `basis/vincenza-arms.png`. 첫 호출은 메모리 부족으로 꺼져 그림 0 · 장으로 안 셈 — 5 / 6, 남은 1 |
 
 - 0장 손질: ① 칠 옮김(`recolor-vincenza.ps1` — D · S · V · L · W 평면색을 명세 hex로) ② 칼 조각의 칼자루 14줄(400~413행) 걸러 잇기 ③ 위로 든 팔의 위 44줄(징 박힌 손목 띠) 자르기 ④ 위로 든 팔의 칼 조각을 A1a의 것으로 바꿔 끼우는 시험 — 칼끝은 화면 위(큰 베기 예비 때 머리 위, 720 안)에 들었으나 날밑 이음이 주먹과 좌 4 · 우 5px 어긋나고 색이 달라(위 칼 끝 줄 평균 (87,67,50) 대 A1b 주먹 윗줄 (108,77,51)) 안 씀 — A1b 그대로.
+
+### 계획 116b (2026-12-16, 의뢰인 둘 — 노프리 · 카탈도. 몫: 상한 4, 쓴 장 4(노프리 1 + 카탈도 3), 남은 0)
+
+호출은 하나씩 `gpt-6.2-sol` · `high` · `read-only`, 입력 스케치 하나. 호출마다 전후 `git status` 같음 · codex config sha 같음 · 옛 그림 같음. 기록 원본: `%TEMP%\bravi-116b\gen-*-record.txt`.
+
+| # | 사람 | 시도 | 입력 · thread | 결과 |
+|---|---|---|---|---|
+| 1 | nofri | 1 | 프롬프트 `docs/style/prompts/116b-nofri.txt`, 스케치 `docs/style/generated/in/116b-in-client-nofri.png`. thread `01a27e67-fb58-7ca3-9b49-a7ebcf0c6f4c` | 1024×1536, `docs/style/generated/116b-nofri.png` sha `3910D634…F5AA`(생성 1 / 상한 4) → 받음(판 S1) |
+| 2 | cataldo | 1 | 프롬프트 `docs/style/prompts/116b-cataldo.txt`, 같은 스케치 `116b-in-client-cataldo.png`. thread `01a27e69-3a77-7d13-b64d-f000d948b409` | `docs/style/generated/116b-cataldo.png` sha `17262334…1E66`(생성 2 / 상한 4) → 버림 — 주머니가 낮아 카운터 윗선 FAIL |
+| 3 | cataldo | 2 | `docs/style/prompts/116b-cataldo-2.txt`. thread `01a27e6e-6ad8-7a70-9cec-4a4cb675023d` | `docs/style/generated/116b-cataldo-2-t2.png` sha `D92EE691…3855`(생성 3 / 상한 4) → 버림 — 구멍 1 · 주머니 여전히 낮음 |
+| 4 | cataldo | 3 | `docs/style/prompts/116b-cataldo-3.txt`. thread `01a27e72-e9e3-72a3-9f8f-5bbb77836868` | `docs/style/generated/116b-cataldo-3-t3.png` sha `E62E33F4…B99B`(생성 4 / 상한 4) → 받음(판 S1c — 주머니 가운데 y 562, 팔이 몸에 붙음, 허리띠 갈비 아래) |
+
+손질의 기록(칠 옮김은 `recolor-111b.ps1`의 사본 — 색 값만 바꿈, 테두리 · 살 · 머리털 · 소품은 그대로, 생성 0장):
+- 노프리: 바탕 지우기(네 가장자리) → `fitclient.ps1` 450×675 → 칠 옮김 조끼 `936355` → `8C6257`(22078px) · 그림자 `805246` → `77534A`(5500px) — 판 116b-S0 ①의 (가), 색 규칙 예외(결정 8274). 옮긴 뒤 조끼 `8C6257` · 12.5° · Y 0.416. 게임 그림 `assets/art/clients/nofri.png` sha `A17C979C…5141`.
+- 카탈도: 같은 길, 칠 옮김 웃옷 `4D6B66` → `50736F` · 그림자 `405954` → `43605D`(약 61k px) — 옮기기 전 Y 0.393이 창(0.415~0.433) 밖이었고 옮긴 뒤 173.1° · Y 0.421 통과(판 S1c). 게임 그림 `assets/art/clients/cataldo.png` sha `5A6A0C62…4648`.
+- 감은 눈 장: 판정 W1 · W2 모두 붙임. 덮개 `docs/style/tools/blink-nofri.psd1`(선 `#2F1E12` · 굵기 6, 기울기 따라) · `blink-cataldo.psd1`(선 `#2A190F` · 굵기 6, 수평), `-Verify` outside_changed 0 · foreign_color 0 · allow_hits other 0 · protect 0.

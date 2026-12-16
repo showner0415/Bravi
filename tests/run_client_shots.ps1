@@ -3,9 +3,9 @@
 #   powershell -ExecutionPolicy Bypass -File tests/run_client_shots.ps1 -Shots "$env:TEMP\bravi-034-clients"
 #   powershell -ExecutionPolicy Bypass -File tests/run_client_shots.ps1 -Shots "$env:TEMP\bravi-034-clients-1600" -Resolution 1600x900
 #
-# Runs tests/client_shots.tscn: one counter shot per commission, after the client has slid in (31 shots -plan 054 added three, plan 056 one, plan 057 two, plan 058c one, plan 067 one, plan 080b five, plan 083b two, plan 085b two, plan 087b two, plan 106b two, plan 101b one, plan 111b two).
-# Judges the run: exit code 0, one "CLIENT SHOTS OK 31" line, no ERROR lines, thirty-one "size," lines all equal to the
-# resolution (1280x720 without -Resolution), and thirty-one "portrait," boxes within 2 px of (80, 120) 300x450 (decision 346).
+# Runs tests/client_shots.tscn: one counter shot per commission, after the client has slid in (33 shots -plan 054 added three, plan 056 one, plan 057 two, plan 058c one, plan 067 one, plan 080b five, plan 083b two, plan 085b two, plan 087b two, plan 106b two, plan 101b one, plan 111b two, plan 116b two).
+# Judges the run: exit code 0, one "CLIENT SHOTS OK 33" line, no ERROR lines, thirty-three "size," lines all equal to the
+# resolution (1280x720 without -Resolution), and thirty-three "portrait," boxes within 2 px of (80, 120) 300x450 (decision 346).
 #
 # Godot path: -Godot argument, else the GODOT environment variable, else the candidates in tests/godot_path.ps1.
 param(
@@ -24,7 +24,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 31
+$count = 33
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null
