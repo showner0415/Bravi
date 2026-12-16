@@ -62,15 +62,17 @@ const PORTRAITS := {
 	"ottavia_bread.tres": "ottavia.png", "giovanna_silk.tres": "giovanna.png", "leandro_tally.tres": "leandro.png", "nella_pipe.tres": "nella.png", "matteo_yard.tres": "matteo.png",
 	"sandro_gauntlet.tres": "sandro.png", "bruno_yard_kept.tres": "bruno.png", "bruno_yard_failed.tres": "bruno.png", "bruno_yard_declined.tres": "bruno.png",
 	"raffaele_sluice.tres": "raffaele.png", "silvio_pepper.tres": "silvio.png", "lucia_remeasure.tres": "lucia.png", "beatrice_show.tres": "beatrice.png",
+	"draft_nino.tres": "nino.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
 ## 106이 프루덴차 · 파스콰의 일곱(inn_1~3 · letter_1~4)을 더함(결정 2864 — 106b가 그림을 그리면 PORTRAITS로).
 ## 111이 모데스토 · 콘체타의 여섯(leaflet_1 · 3 · 4, marketday_1 · 3 · 4)을 더함(결정 2920 — 111b가 그림을 그리면 PORTRAITS로).
 ## 116이 노프리 · 카탈도의 여섯(vineyard_1 · 3 · 4, ferry_1 · 2 · 4)을 더함(결정 3044 — 116b가 그림을 그리면 PORTRAITS로).
 ## 117이 모데스토의 한 판(modesto_playbill)을 더함(결정 3063 — 111b가 모데스토 그림을 그리면 PORTRAITS로).
-## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654).
-const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"]}
-const NO_PORTRAIT: Array[String] = ["circuit_prudenza.tres", "inn_1.tres", "inn_2.tres", "inn_3.tres", "letter_1.tres", "letter_2.tres", "letter_3.tres", "letter_4.tres", "leaflet_1.tres", "leaflet_3.tres", "leaflet_4.tres", "marketday_1.tres", "marketday_3.tres", "marketday_4.tres", "rite_lamberto.tres", "vineyard_1.tres", "vineyard_3.tres", "vineyard_4.tres", "ferry_1.tres", "ferry_2.tres", "ferry_4.tres", "pasqua_shelf.tres", "modesto_playbill.tres"]
+## 118이 한 판의 의뢰인 부두 짐꾼(draft_oddone)을 그림 없이 더함(결정 3070).
+## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654 · 118 결정 3068 — 니노는 2막에 필경사로 선다).
+const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"], "nino.png": ["옛 결투사 니노", "필경사 니노"]}
+const NO_PORTRAIT: Array[String] = ["circuit_prudenza.tres", "inn_1.tres", "inn_2.tres", "inn_3.tres", "letter_1.tres", "letter_2.tres", "letter_3.tres", "letter_4.tres", "leaflet_1.tres", "leaflet_3.tres", "leaflet_4.tres", "marketday_1.tres", "marketday_3.tres", "marketday_4.tres", "rite_lamberto.tres", "vineyard_1.tres", "vineyard_3.tres", "vineyard_4.tres", "ferry_1.tres", "ferry_2.tres", "ferry_4.tres", "pasqua_shelf.tres", "modesto_playbill.tres", "draft_oddone.tres"]
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

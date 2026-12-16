@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
+
+[sub_resource type="Resource" id="Resource_settled"]
+script = ExtResource("2_branch")
+id = &"settled"
+requires_flags = PackedStringArray()
+after_chapter = &"rite"
+after_end = "kept"
+paragraph = "옛 절차의 끝 칸에도 결판이 적혔으니, 이 판까지 서면 판관도 그 한 줄을 못 지울 거예요."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "옛 절차의 판엔 결판이 적히지 않았어요. 이 판마저 서지 않으면 그 한 줄은 초안에서 빠져요."
+
+[sub_resource type="Resource" id="Resource_cameo_d1"]
+script = ExtResource("3_cameo")
+flag = "story.end.purse.kept"
+text = "세탁부 넬라는 법정 뒤 계단에 앉아 디아만테의 합을 손가락으로 셌다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_d2"]
+script = ExtResource("3_cameo")
+flag = "leaflet_kept"
+text = "인쇄공 모데스토는 법정 문간에 서서 판이 끝날 때까지 낱장에 찍을 글을 골랐다."
+ends = PackedStringArray("kept", "failed")
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"draft"
+title = "칙령의 초안"
+key_tale = &"draft_nino"
+side_tales = Array[StringName]([&"draft_oddone"])
+min_reputation = 20
+min_done = 12
+min_day = 192
+gap_days = 22
+latest_day = 232
+min_knots = 3
+requires_knots = Array[StringName]([&"letter", &"inn", &"leaflet"])
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_settled"), SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_d1"), SubResource("Resource_cameo_d2")])
+retry_limit = 0
+mood_text = "법정 판관석 곁에 필경사의 책상이 하나 더 놓였다."
+open_text = "문을 닫을 무렵, 필경실의 니노가 베끼던 초안 한 장을 들고 왔다. 예외 한 줄에만 먹이 덜 말라 있었다."
+end_text_kept = "디아만테는 다리에 한 줄을 받고 칼을 내렸다. 판을 산 쪽의 셈이 니노의 장부와 어긋나자 판값을 돌려주고 진 쪽 줄 곁에 제 이름을 적었다. 판관 이레네는 예외 한 줄을 지우지 않았다."
+end_text_failed = "판은 디아만테의 셈대로 끝났다. 그런데 판을 산 쪽의 셈이 니노의 장부와 어긋나자, 그녀는 판값을 돌려주고 진 쪽 줄 곁에 제 이름을 적었다. 판관은 예외 한 줄 곁에 점 하나를 찍어 두었다."
+end_text_declined = "가게는 니노의 청을 돌려보냈다. 본보기 판은 서지 않았고, 판관 이레네는 초안의 예외 한 줄을 괄호로 묶어 두었다고 한다."
+act = 2

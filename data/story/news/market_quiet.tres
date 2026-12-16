@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"market_quiet"
+text = "광장 장날이 칼 구경 없이도 섰다고 한다. 노점상 콘체타의 좌판 앞 줄이 제일 길었다나."
+after_chapter = &"rite"
+wait_days = 16
+needs_end = ""
+requires_flags = PackedStringArray("marketday_kept")
+excluded_flags = PackedStringArray()

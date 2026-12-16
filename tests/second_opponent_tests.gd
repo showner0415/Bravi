@@ -185,11 +185,11 @@ func t78_second_opponent() -> String:
 			want = "res://data/opponents/opponent_14.tres"
 		elif c.resource_path.get_file() in ["dance_dawn.tres", "circuit_prudenza.tres", "letter_4.tres", "league_serafina.tres", "rite_lamberto.tres", "hatter_apprentice.tres", "dojo_zanobi.tres", "pasqua_shelf.tres", "sandro_gauntlet.tres"]:
 			want = "res://data/opponents/opponent_15.tres"
-		elif c.resource_path.get_file() in ["draper_proxy.tres", "purse_nella.tres", "leaflet_4.tres", "vineyard_1.tres", "vineyard_4.tres", "leandro_tally.tres"]:
+		elif c.resource_path.get_file() in ["draper_proxy.tres", "purse_nella.tres", "leaflet_4.tres", "vineyard_1.tres", "vineyard_4.tres", "leandro_tally.tres", "draft_nino.tres"]:
 			want = "res://data/opponents/opponent_16.tres"
 		elif c.resource_path.get_file() in ["bet_witness.tres", "league_leandro.tres", "vineyard_3.tres", "matteo_yard.tres", "bruno_yard_kept.tres", "bruno_yard_failed.tres", "bruno_yard_declined.tres"]:
 			want = "res://data/opponents/opponent_17.tres"
-		elif c.resource_path.get_file() in ["usurer_wharf.tres", "ferry_1.tres", "ferry_4.tres"]:
+		elif c.resource_path.get_file() in ["usurer_wharf.tres", "ferry_1.tres", "ferry_4.tres", "draft_oddone.tres"]:
 			want = "res://data/opponents/opponent_18.tres"
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:

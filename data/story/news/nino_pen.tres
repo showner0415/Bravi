@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"nino_pen"
+text = "필경사 니노가 초안을 베끼다 한 줄 앞에서 펜을 멈췄다고 한다. 끝을 보지 않는 판의 예외 줄이라나."
+after_chapter = &"rite"
+wait_days = 8
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nino.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 2
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 5
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "필경사 니노"
+dialogue = "니노예요. 칙령 초안을 베끼는 중이에요. 끝을 보지 않는 판의 예외 한 줄을, 판관이 본보기 판으로 본대요. 본보기는 갚은 빚을 또 청받은 사람의 다툼이고, 맞은편은 디아만테를 샀어요. 청받은 쪽 칼값은 제가 내요. 먼저 몸통에 칼끝 한 번, 그다음 다리에 한 줄이 결판이에요. 다리를 먼저 스쳐도, 다른 데를 깊이 베도 흠이에요. 그 여자는 칼이 세 합 내리 막히면 한 걸음 물러서며 낮게 벤대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 55
+tip_max = 25
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "몸통에 칼끝, 그다음 다리에 한 줄. 본보기 그대로예요. 디아만테가 장부를 보더니 판값을 돌려줬어요. 약조한 값이에요."
+decline_line = "알겠어요. 그 한 줄은 제 펜으로만 쥐고 있을게요."
+fail_line = "결판이 서지 않았어요. 그런데 디아만테가 장부를 보더니 판값을 돌려줬어요. 드릴 값은 없어요."
+partial_line = "결판은 났는데 차례가 어긋났어요. 장부엔 그것까지 적혀요. 덜어 드릴게요."

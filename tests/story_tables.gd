@@ -111,8 +111,9 @@ const CHARACTER_KINDS := {
 	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "recurring_opponent", "prudenza": "main", "pasqua": "main",
 	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
-## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
-const UNNAMED: Array[String] = []
+## 직함만 있는 client_name 전체 문자열(결정 2193). 항목은 의뢰 파일 하나에만 쓰인다.
+## 118의 10장 곁 의뢰인은 한 판뿐이라 이름을 주지 않는다(결정 3070 — 이름 있는 사람은 노트와 궤적을 진다).
+const UNNAMED: Array[String] = ["부두 짐꾼"]
 
 ## 장 끝 표시로 서는 장 밖 이야기(1막 끝 넷 + 2막 9장 브루노 — 117 결정 3061, from_day는 장 min_day 이상)(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
 const ACT_END_TALES := [

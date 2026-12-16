@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 363
+const ROW_COUNT := 368
 const KIND_COUNT := 12
 
 
@@ -208,6 +208,15 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
 	rows.append(_row(STORY + "rite_lamberto.tres", "팔 먼저",
 		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.SWORD_ARM)], win, 75, 75, true))
+	# 118의 10장 의뢰 둘(결정 3068 · 3070): draft_nino는 rite_lamberto의 차례를 몸통 스침 → 다리 유효타로(뒤 단계를 먼저 스치면 -25 · 다른 곳 유효타 -30), draft_oddone은 purse_nella의 받아 주기(먼저 댄 칼 35)와 같은 대본 — 받아냄 여섯도 여덟 대본이 채운다.
+	rows.append(_row(STORY + "draft_nino.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(STORY + "draft_nino.tres", "다리 먼저",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.GRAZE, PART.TORSO), _attack(12.0, AR.HIT, PART.LEGS)], win, 75, 75, true))
+	rows.append(_row(STORY + "draft_nino.tres", "다른 데 깊이",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	rows.append(_row(STORY + "draft_oddone.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(STORY + "draft_oddone.tres", "실수", rash, win, 65, 65, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_2.tres", "실수", rash, win, 55, 55, true))
 	# 096d2의 한 갈래 사본(결정 2600): 조건 칸이 blocks_needed 6 · early_touch_penalty 55라 같은 사건을 경로만 바꿔 쓰고 실수 띠는 100 - 55 = 45.
