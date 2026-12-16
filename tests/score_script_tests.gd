@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 337
+const ROW_COUNT := 349
 const KIND_COUNT := 12
 
 
@@ -770,6 +770,37 @@ func _rows() -> Array[Dictionary]:
 		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "dojo_zanobi.tres", "실수",
 		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	# 116c의 한 번뿐인 판 여섯(3049): 같은 조건의 앞 줄을 경로만(부위만) 바꿔 쓴다. nella_pipe(받아 주기 열 · 먼저 댐 -35)는 막기 열 번짜리 새 배열, leandro_tally는 giovanna_chest 줄의 끝 부위만 몸통.
+	rows.append(_row(VARIANTS + "ottavia_bread.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "ottavia_bread.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_ARM)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "pasqua_shelf.tres", "해냄",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "pasqua_shelf.tres", "실수",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	rows.append(_row(VARIANTS + "giovanna_silk.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "giovanna_silk.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "leandro_tally.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "leandro_tally.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	var held10: Array = []
+	for i in 10:
+		held10.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	held10.append(_attack(24.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "nella_pipe.tres", "해냄", held10, win, 100, 100, true))
+	var rash10: Array = [_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO)]
+	for i in 9:
+		rash10.append(_strike(6.0 + 2.0 * i, SR.BLOCKED))
+	rash10.append(_attack(25.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "nella_pipe.tres", "실수", rash10, win, 65, 65, true))
+	rows.append(_row(VARIANTS + "matteo_yard.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "matteo_yard.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
 	# R10a의 게이지 판 덧조건(5228): 본 조건 셈 − 덧조건 감점(맞음 금지는 잰 뒤 25로 굳힘 — 5229).
 	var untouched: Array = []
 	for i in 6:

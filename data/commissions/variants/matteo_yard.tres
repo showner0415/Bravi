@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_17.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "마테오예요. 축제 몰이 행렬은 늘 옛 결투장 터를 가로질러 갔는데, 람베르토 노인이 터를 밟으려면 옛 절차대로 한 판 겨루고 가래요. 두 번 닿으면 위에서 크게 받아친대요.
+노인 말로는 허리에 한 줄이면 결판이래요. 스치기만 해도 돼요. 다른 데는 스치지도 마세요. 판값은 길드 장부 말고 제 주머니에서 내요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "허리에 한 줄 나자 노인이 결판이라며 길을 열었어요. 행렬은 리본만 달고 지나갔어요."
+decline_line = "그럼 행렬을 돌릴게요. 장부엔 길이 하나 줄었다고 적고요."
+fail_line = "행렬이 길을 돌아갔어요. 아버지 볼 낯이 없네요. 값은 못 드려요."
+partial_line = "결판은 났는데 다른 데도 스쳤어요. 조금 덜게요."
+haggle_agree_line = "제 몫에서 조금 더 낼게요."
+haggle_refuse_line = "제 주머니로는 거기까지예요."

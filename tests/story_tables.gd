@@ -82,7 +82,8 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
 	[["dance_hall.tres", "spar.tres"], 2571], [["redirect_serafina_declined.tres", "throw_match_s1_kept.tres"], 2655],
 	[["adele_pass.tres", "relic_1.tres"], 2990], [["hive_boar.tres", "relic_2.tres"], 2990], [["gambler_tent.tres", "wedding_1.tres"], 2990],
-	[["ferry_3.tres", "swarm_customs.tres"], 3043]]
+	[["ferry_3.tres", "swarm_customs.tres"], 3043],
+	[["hatter_apprentice.tres", "pasqua_shelf.tres"], 3052], [["close_baker.tres", "nella_pipe.tres"], 3052], [["dance_shove.tres", "ottavia_bread.tres"], 3052]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTERS := {

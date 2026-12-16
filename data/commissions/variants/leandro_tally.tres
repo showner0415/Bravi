@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/leandro.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "젊은 백작 레안드로"
+dialogue = "레안드로일세. 창고 터를 두고 다투던 곡물상이 법정 대리 투사 디아만테를 샀다네. 예전의 나처럼 돈으로 칼을 산 게지. 제 칼이 세 합 내리 막히면 한 걸음 물러서며 낮게 벤다더군.
+그 여자는 물러선 걸음까지 기록에 적네. 내 이름 걸린 판에서 멀리 물러서지는 말게. 자세를 무너뜨린 뒤 몸통에 한 줄만, 다른 데는 베지 말게. 스친 건 셈에 안 넣네."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+requires_flags = PackedStringArray("knot.leaflet")
+success_line = "기록엔 몸통에 한 줄, 물러선 걸음 없음이라 적혔네. 창고 터는 반씩 쓰기로 했네."
+decline_line = "그럼 이번엔 내가 서지. 맞는 건 익숙하니까."
+fail_line = "기록엔 내 대리가 진 판으로 적혔네. 값은 줄 수 없네."
+partial_line = "이기긴 했는데 기록에 군말이 붙었네. 조금 덜겠네."
+haggle_agree_line = "넉넉히 얹지. 빚은 넉넉히 갚는 법이니."
+haggle_refuse_line = "이번 판값은 내 주머니에서 나가니 거기까지일세."
