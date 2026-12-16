@@ -70,6 +70,9 @@ const CROSSOVER := {
 	"league_serafina": {"who": ["opponent_15.tres"], "decision": 2978},
 	"letter_4": {"who": ["opponent_15.tres"], "decision": 2978},
 	"rite_lamberto": {"who": ["opponent_15.tres"], "decision": 3013},
+	# 결정 3037 · 3038: 116의 연계 ㉤ · ㉥ 가운데 되풀이 상대(03 · 11)가 선 판(16 · 17 · 18 · 08은 되풀이 의뢰에 없다)
+	"vineyard_2": {"who": ["opponent_03.tres"], "decision": 3037},
+	"ferry_2": {"who": ["opponent_11.tres"], "decision": 3038},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -78,7 +81,8 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["count_toll.tres", "customs_dice.tres"], 2514],
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
 	[["dance_hall.tres", "spar.tres"], 2571], [["redirect_serafina_declined.tres", "throw_match_s1_kept.tres"], 2655],
-	[["adele_pass.tres", "relic_1.tres"], 2990], [["hive_boar.tres", "relic_2.tres"], 2990], [["gambler_tent.tres", "wedding_1.tres"], 2990]]
+	[["adele_pass.tres", "relic_1.tres"], 2990], [["hive_boar.tres", "relic_2.tres"], 2990], [["gambler_tent.tres", "wedding_1.tres"], 2990],
+	[["ferry_3.tres", "swarm_customs.tres"], 3043]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTERS := {
@@ -102,7 +106,7 @@ const CHARACTER_KINDS := {
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
 	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "recurring_opponent", "prudenza": "main", "pasqua": "main",
-	"modesto": "main", "concetta": "main", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
+	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []
@@ -157,6 +161,7 @@ const NEW_FACES := {
 	"opponent_15": {"first_tale": "circuit_prudenza", "gate": "zanobi_met", "decision": 2807},
 	"opponent_16": {"first_tale": "purse_nella", "gate": "diamante_met", "decision": 2849},
 	"opponent_17": {"first_tale": "league_leandro", "gate": "lamberto_met", "decision": 2907},
+	"opponent_18": {"first_tale": "ferry_1", "gate": "chain.ferry.1", "decision": 3038},
 }
 
 ## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827). `act_gate`(막 문)가 있으면 before의 excluded는 [gate, act_gate]이고 막 문만 선 손에게 `act_copy`(`act_same_as`와 같은 판 · 같은 글, requires [act_gate] · excluded [gate])가 선다. `late_gate`(늦은 문)가 있으면 step_base 묶음(S0 · kept · failed)의 excluded에 late_gate가 들고 문과 늦은 문이 선 손에게 `late_copy`(step_base와 같은 판, 첫 문단이 다름, requires [gate, late_gate])가 선다. 둘 다 그 문 자리 묶음의 맨 끝(결정 2942 · 2943).

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="4_timed"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_18.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_cond")
+target_part = 2
+graze_penalty = 10
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_before_bell"]
+script = ExtResource("4_timed")
+kind = 0
+bell_sec = 40
+miss_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "뱃사공 카탈도"
+dialogue = "카탈도요. 순례 행렬이 건너는 오늘은 삯 통을 엎어 두었소. 영주든 순례자든 큰 배 사람이든 오늘은 아무도 삯을 안 내오. 같은 삯을 지키다 보니 이렇게 되더이다. 삯 셈은 오늘 판으로 끝내기로 했소. 큰 배 쪽은 빈첸차를 다시 세웠소. 그 여자는 붙어서 세 번 버티면 왼 위에서 크게 내리찍는다 하오.
+큰 배가 뜨는 종이 울리기 전에 끝내야 하오. 몸통에 한 줄만 내 주시오. 다른 데는 스치지도 마시오."
+opponent = ExtResource("5_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("6_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_before_bell")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "종 전에 끝났소. 삯은 같은 삯 그대로요. 빈첸차가 간판에서 끝까지라는 말을 긁어 지우더니, 첫 피 간판에도 뱃사람이 오나 보자 하더이다. 첫 피 판 하나는 이리 보내겠다고."
+decline_line = "알겠소. 삯은 큰 배 쪽 셈대로 오르겠지."
+fail_line = "삯은 큰 배 쪽 셈대로 오르오. 그래도 빈첸차가 간판에서 끝까지라는 말을 긁어 지우더군. 첫 피만 받아도 손님이 오는지 보겠다고. 첫 피 판은 이 가게로 보내겠다 하더이다. 값은 못 주오."
+partial_line = "몸통에 줄은 났는데 부탁한 대로는 아니었다 하오. 덜겠소. 빈첸차는 간판의 끝까지를 지웠소. 첫 피로도 손님이 오나 보겠다더이다."
+haggle_agree_line = "오늘 삯 통은 엎었지만 내 주머니는 있소. 조금 더 얹으리다."
+haggle_refuse_line = "오늘은 삯을 안 받는 날이오. 그 값은 없소."
+sets_flags = PackedStringArray("knot.ferry")
+requires_flags = PackedStringArray("chain.ferry.3")
+excluded_flags = PackedStringArray("knot.ferry")
+success_flags = PackedStringArray("ferry_kept")

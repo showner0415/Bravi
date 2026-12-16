@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 321
+const ROW_COUNT := 337
 const KIND_COUNT := 12
 
 
@@ -667,6 +667,39 @@ func _rows() -> Array[Dictionary]:
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 100.0))
 	rows.append(_row(CHAINS + "leaflet_4.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(CHAINS + "leaflet_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	# 116의 판 여덟(㉤ 포도밭 · ㉥ 나루): 같은 조건의 앞 줄을 경로만 바꿔 쓴다. 종은 vineyard_3 80초(종 뒤, -50) · ferry_4 40초(종 전, -30).
+	rows.append(_row(CHAINS + "vineyard_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "vineyard_1.tres", "다른 데",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 90, 90, true))
+	rows.append(_row(CHAINS + "ferry_1.tres", "첫 피",
+		[_attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "ferry_1.tres", "머리",
+		[_attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	rows.append(_row(CHAINS + "vineyard_2.tres", "해냄",
+		[_attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "vineyard_2.tres", "다른 데",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.LEGS)], win, 90, 90, true))
+	rows.append(_row(CHAINS + "ferry_2.tres", "해냄",
+		[_attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "ferry_2.tres", "다른 데",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 90, 90, true))
+	rows.append(_row(CHAINS + "vineyard_3.tres", "창 안",
+		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(85.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 85.0))
+	rows.append(_row(CHAINS + "vineyard_3.tres", "일찍",
+		[_attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
+	rows.append(_row(CHAINS + "ferry_3.tres", "세 번",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "ferry_3.tres", "피",
+		[_stagger(5.0), _stagger(12.0), _attack(13.0, AR.HIT, PART.TORSO)], win, 0, 0, true))
+	rows.append(_row(CHAINS + "vineyard_4.tres", "첫 피",
+		[_attack(10.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "vineyard_4.tres", "머리",
+		[_attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	rows.append(_row(CHAINS + "ferry_4.tres", "창 안",
+		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 30.0))
+	rows.append(_row(CHAINS + "ferry_4.tres", "늦음",
+		[_attack(50.0, AR.HIT, PART.TORSO)], win, 70, 70, true, 50.0))
 	# hive_verdict(몸통 · 유효타만 + 종 뒤): dojo_3 줄 — 종(65초 — 116a2 3032) 앞에서 끝내면 -50. 해냄은 125초에 끝.
 	rows.append(_row(VARIANTS + "hive_verdict.tres", "창 안",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(125.0, AR.HIT, PART.TORSO)], win, 100, 100, true, 125.0))

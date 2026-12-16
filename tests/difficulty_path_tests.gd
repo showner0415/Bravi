@@ -20,6 +20,8 @@ const PATH_LEN := {
 	"marketday_4": [64.7, 7, "r116alenmarket4"],
 	"inn_2": [79.6, 6, "r116aleninn2"],
 	"hive_verdict": [45.5, 8, "r116alenhive"],  # 116a2 자세 칸 5 · 3으로 다시 잼(3032)
+	"vineyard_3": [53.2, 2, "r116lenvine3"],
+	"ferry_4": [52.9, 3, "r116lenferry4"],
 }
 ## 계획 116a 결정 3022 (라) — 종류 · 자세 칸 · 날을 바꿔야 풀리는 판. 116a2가 비움(3034 — 틀은 남김).
 const STORY_PATH_PENDING := {}

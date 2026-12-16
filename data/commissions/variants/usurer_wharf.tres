@@ -32,3 +32,4 @@ success_line = "몸통에 한 줄, 길목이 열렸소. 짐꾼들 빚은 이제 
 decline_line = "그렇소? 빚은 다음 장날에 받으러 가겠소."
 fail_line = "몸통은 멀쩡하더군. 길목은 아직 막혀 있소. 한 푼도 없소."
 partial_line = "몸통에 긋긴 했는데 딴 데도 깊이 베었다지. 부두 인심이 사나워졌소. 제하겠소."
+requires_flags = PackedStringArray("chain.ferry.1")
