@@ -1490,9 +1490,16 @@ func t427_late_tiers() -> String:
 			errs.append("[①] %s: %d단이 tiers에 없다" % [id, int(spec["tier"])])
 			continue
 		var tale_from := -1
-		for tale in sched.tales:
-			if tale != null and String(tale.id) == String(spec["after_tale"]):
-				tale_from = tale.from_day
+		if spec.has("after_chapter"):
+			var chapter := load(String(spec["after_chapter"])) as StoryChapter
+			if chapter == null:
+				errs.append("[①] %s: 장을 못 읽었다" % id)
+				continue
+			tale_from = chapter.min_day
+		else:
+			for tale in sched.tales:
+				if tale != null and String(tale.id) == String(spec["after_tale"]):
+					tale_from = tale.from_day
 		# 같은 상대의 다른 늦은 단은 사다리가 아니니 ③에서 뺀다(결정 2925).
 		var skip: Array = [index]
 		var other_late_day := -1

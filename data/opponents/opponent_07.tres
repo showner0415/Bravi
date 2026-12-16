@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=54format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=60format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -546,6 +546,95 @@ recover_arm_deg = 10.8
 pose_color = Color(0.6, 0.38, 0.12, 1)
 variants = Array[Resource]([SubResource("r_rev"), SubResource("r_two"), SubResource("r_stand"), SubResource("r_three"), SubResource("r_four"), SubResource("r_gate3"), SubResource("r_gate4")])
 
+[sub_resource type="Resource" id="st_line_l"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "치고 빠지기"
+direction = 0
+tell_time = 0.6
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+signature = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.6, 0.38, 0.12, 1)
+
+[sub_resource type="Resource" id="st_line_r"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "치고 빠지기"
+direction = 2
+tell_time = 0.6
+recovery_time = 0.0
+weight = 1.0
+is_big = false
+signature = true
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(0.6, 0.38, 0.12, 1)
+
+[sub_resource type="Resource" id="r_line_l"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "한 줄 찍기"
+direction = 0
+tell_time = 0.9
+recovery_time = 1.3
+weight = 2.0
+is_big = false
+signature = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.6, 0.38, 0.12, 1)
+chain = Array[Resource]([SubResource("st_four_1"), SubResource("st_line_l")])
+
+[sub_resource type="Resource" id="r_line_r"]
+script = ExtResource("1_attack")
+heights = Array[int]([0])
+attack_name = "한 줄 찍기"
+direction = 2
+tell_time = 0.9
+recovery_time = 1.3
+weight = 2.0
+is_big = false
+signature = true
+tell_pose = SubResource("pose_cut_right_tell")
+hold_arm_deg = -96.0
+strike_pose = SubResource("pose_cut_right_strike")
+recover_arm_deg = -41.9
+pose_color = Color(0.6, 0.38, 0.12, 1)
+chain = Array[Resource]([SubResource("st_three_1"), SubResource("st_line_r")])
+
+[sub_resource type="Resource" id="root_t8"]
+script = ExtResource("1_attack")
+heights = Array[int]([0, 2])
+attack_name = "치고 빠지기"
+direction = 0
+tell_time = 0.9
+recovery_time = 1.3
+weight = 2.0
+is_big = false
+signature = true
+withdraw = true
+tell_pose = SubResource("pose_cut_left_tell")
+hold_arm_deg = 118.0
+strike_pose = SubResource("pose_cut_left_strike")
+recover_arm_deg = 10.8
+pose_color = Color(0.6, 0.38, 0.12, 1)
+variants = Array[Resource]([SubResource("r_rev"), SubResource("r_two"), SubResource("r_stand"), SubResource("r_three"), SubResource("r_four"), SubResource("r_gate3"), SubResource("r_gate4"), SubResource("r_line_l"), SubResource("r_line_r")])
+
+[sub_resource type="Resource" id="tier_8"]
+script = ExtResource("6_tier")
+from_day = 165
+attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t8"), SubResource("attack_pair_thrust"), SubResource("attack_thrust_cut"), SubResource("attack_big_cut")])
+
 [sub_resource type="Resource" id="tier_7"]
 script = ExtResource("6_tier")
 from_day = 67
@@ -582,4 +671,4 @@ stagger_pose = SubResource("pose_stagger")
 complacent_pose = SubResource("pose_complacent")
 attacks = Array[ExtResource("1_attack")]([SubResource("attack_thrust"), SubResource("attack_cut_left"), SubResource("attack_cut_right"), SubResource("root_t1"), SubResource("attack_big_cut")])
 habits = Array[ExtResource("2_habit")]([SubResource("habit_close")])
-tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6"), SubResource("tier_7")])
+tiers = Array[ExtResource("6_tier")]([SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5"), SubResource("tier_6"), SubResource("tier_7"), SubResource("tier_8")])

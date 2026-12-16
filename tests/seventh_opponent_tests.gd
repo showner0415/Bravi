@@ -23,7 +23,7 @@ const COMMISSION_DIR := "res://data/commissions"
 const STYLE_NAME := "치고 빠지기"
 ## 고유 색(결정 704): 빵 껍질빛.
 const SIG_COLOR := Color(0.6, 0.38, 0.12, 1.0)
-const FROM_DAYS: Array[int] = [8, 10, 12, 14, 16, 67]
+const FROM_DAYS: Array[int] = [8, 10, 12, 14, 16, 67, 165]
 ## 뿌리의 값(결정 706 — 모든 길과 단에서 같다). 결정 709의 값 고침(치고 빠지기의 가중치 2 → 3)이 옮길 수 있다.
 const ROOT_TELL := 0.9
 const ROOT_WEIGHT := 2.0
@@ -33,7 +33,7 @@ const TIME_TOL := 0.04
 const THRUST_WEIGHT := 3.0
 const CUT_RECOVERY := 0.55
 ## 가방(결정 707 · R05b): 찌르기 + 좌우 베기 둘 + 치고 빠지기 + 큰 베기 + 3단의 겹찌르기 + 5단의 찌르고 베기. 위 가중치를 옮기면 함께 옮긴다.
-const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11, 11]
+const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11, 11, 11]
 ## 길 끝의 빈틈: 빠지는 길 1.3(결정 709 ②가 1.5로 옮길 수 있다 — 이 상수 하나), 서는 길 0.55.
 const WITHDRAW_RECOVERY := 1.3
 const STAND_RECOVERY := 0.55
@@ -52,9 +52,12 @@ const ROUTE_SPECS := {
 	## 7단(계획 096d2): 세 번 · 네 번 찍기와 같은 타격이되 물러나지 않고 선 채 — 길 끝의 빈틈은 1.3.
 	"선 채 세 번": [false, WITHDRAW_RECOVERY, [[0, [0], 0.9], [2, [2], 0.55], [1, [1, 2], 0.6]]],
 	"선 채 네 번": [false, WITHDRAW_RECOVERY, [[2, [0], 0.9], [0, [2], 0.55], [2, [2], 0.6], [1, [0, 2], 0.55]]],
+	## 8단(계획 120 3109): 한 기둥 안에서 위 · 아래 · 가운데로 찍고 선 채 닫는다 — 길 끝의 빈틈은 1.3.
+	"한 줄 왼쪽": [false, WITHDRAW_RECOVERY, [[0, [0], 0.9], [0, [2], 0.55], [0, [1], 0.6]]],
+	"한 줄 오른쪽": [false, WITHDRAW_RECOVERY, [[2, [0], 0.9], [2, [2], 0.55], [2, [1], 0.6]]],
 }
-## 7단 길의 이름은 "치고 빠지기"가 아니라 "선 채 찍기"다(뿌리 자리의 변주 — 걸음의 이름은 그대로).
-const ROUTE_HEAD_NAMES := {"선 채 세 번": "선 채 찍기", "선 채 네 번": "선 채 찍기"}
+## 7단 길의 이름은 "치고 빠지기"가 아니라 "선 채 찍기"다(뿌리 자리의 변주 — 걸음의 이름은 그대로). 8단 길은 "한 줄 찍기".
+const ROUTE_HEAD_NAMES := {"선 채 세 번": "선 채 찍기", "선 채 네 번": "선 채 찍기", "한 줄 왼쪽": "한 줄 찍기", "한 줄 오른쪽": "한 줄 찍기"}
 ## 단마다의 길(변주까지). 3단은 2단과, 5단은 4단과 같다.
 const TIER_ROUTES := [
 	["한 번 찍기", "반대로 찍기"],
@@ -64,12 +67,14 @@ const TIER_ROUTES := [
 	["한 번 찍기", "반대로 찍기", "두 번 찍기", "서서 받기", "세 번 찍기"],
 	["한 번 찍기", "반대로 찍기", "두 번 찍기", "서서 받기", "세 번 찍기", "네 번 찍기"],
 	["한 번 찍기", "반대로 찍기", "두 번 찍기", "서서 받기", "세 번 찍기", "네 번 찍기", "선 채 세 번", "선 채 네 번"],
+	["한 번 찍기", "반대로 찍기", "두 번 찍기", "서서 받기", "세 번 찍기", "네 번 찍기", "선 채 세 번", "선 채 네 번", "한 줄 왼쪽", "한 줄 오른쪽"],
 ]
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "큰 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "큰 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "큰 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "큰 베기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기", "큰 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기", "큰 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기", "큰 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "치고 빠지기", "겹찌르기", "찌르고 베기", "큰 베기"],
@@ -271,7 +276,9 @@ func t141_seventh_opponent() -> String:
 	if gul.style_label(20) != "굴리엘모 · 치고 빠지기 6단":
 		errs.append("style_label(20) '%s' (기대 6단 — 7단은 67일차부터)" % gul.style_label(20))
 	if gul.style_label(70) != "굴리엘모 · 치고 빠지기 7단":
-		errs.append("style_label(70) '%s' (기대 마지막 단 7단에 머문다)" % gul.style_label(70))
+		errs.append("style_label(70) '%s' (기대 7단 — 8단은 165일차부터)" % gul.style_label(70))
+	if gul.style_label(200) != "굴리엘모 · 치고 빠지기 8단":
+		errs.append("style_label(200) '%s' (기대 마지막 단 8단에 머문다)" % gul.style_label(200))
 	return _ok(errs)
 
 
@@ -718,8 +725,8 @@ func _practice_checks(errs: Array[String]) -> void:
 	if not head_texts.has("굴리엘모") or not head_texts.has(STYLE_NAME):
 		errs.append("[③] TrialHead의 글 %s에 '굴리엘모'와 '치고 빠지기'가 없다" % str(head_texts))
 	var pick := _select.find_child("StyleTierPick", true, false) as OptionButton
-	if pick == null or pick.item_count != 7:
-		errs.append("[③] StyleTierPick의 항목 %s (기대 7)" % ("없음" if pick == null else str(pick.item_count)))
+	if pick == null or pick.item_count != 8:
+		errs.append("[③] StyleTierPick의 항목 %s (기대 8)" % ("없음" if pick == null else str(pick.item_count)))
 	_check_drill_and_help(errs, "1단", false)
 	if pick != null:
 		pick.item_selected.emit(5)

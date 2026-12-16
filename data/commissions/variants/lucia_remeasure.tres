@@ -24,7 +24,7 @@ steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("st
 [resource]
 script = ExtResource("1_commission")
 client_name = "견직 길드 도제 루치아"
-dialogue = "루치아예요. 칙령 일로 밀리던 다시 재는 날이 왔어요. 흠은 제가 먼저 말했어요, 씨실 한 올이 모자란 건 맞다고요. 길드 편엔 바스티아노 씨가 서는데, 공격이 세 번 막히면 크게 휘두른대요.
+dialogue = "루치아예요. 칙령 일로 밀리던 다시 재는 날이 왔어요. 흠은 제가 먼저 말했어요, 씨실 한 올이 모자란 건 맞다고요. 길드 편엔 바스티아노 씨가 서는데, 공격이 세 번 막히면 크게 휘두른대요. 요즘은 치고 빠지다가도 선 채로 찍는대요.
 길드는 옛 법대로 판 하나를 거친 뒤에 잰대요. 먼저 칼 든 팔을 스쳐 폭을 짚고, 그다음 무너뜨린 뒤 몸통에 한 줄로 길이를 재 주세요. 몸통은 차례 전엔 칼끝도 대지 마세요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7

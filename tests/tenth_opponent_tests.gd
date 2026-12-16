@@ -21,20 +21,21 @@ const COMMISSION_DIR := "res://data/commissions"
 const STYLE_NAME := "빌린 손"
 ## 고유 색(결정 1742): 쪽빛.
 const SIG_COLOR := Color(0.22, 0.14, 0.58, 1.0)
-const FROM_DAYS: Array[int] = [17, 23]
+const FROM_DAYS: Array[int] = [17, 23, 165]
 ## 단마다의 공격 이름(결정 1744). 순서는 상관없다.
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "휩쓸기", "치고 빠지기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "이어 베기", "세 번 베기", "층층 찌르기", "엇박 찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "이어 베기", "세 번 베기", "층층 찌르기", "엇박 찌르기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "이어 베기", "세 번 베기", "층층 찌르기", "치고 빠지기", "겹찌르기"],
 ]
 ## 고유 공격 이름 -> 주인 상대의 파일(결정 1744).
 const OWNER_FILES := {
 	"휩쓸기": "opponent_02.tres", "치고 빠지기": "opponent_07.tres", "이어 베기": "opponent_01.tres",
 	"세 번 베기": "opponent_01.tres", "층층 찌르기": "opponent_04.tres", "엇박 찌르기": "opponent_05.tres",
 }
-## 그 이름의 길 수(뿌리 + 변주).
-const ROUTE_COUNTS := {"휩쓸기": 3, "치고 빠지기": 2, "이어 베기": 2, "세 번 베기": 2, "층층 찌르기": 3, "엇박 찌르기": 2}
+## 그 이름의 길 수(뿌리 + 변주). 같은 이름의 뿌리가 1단 · 4단에 둘이라 "치고 빠지기"는 둘이다(결정 3110).
+const ROUTE_COUNTS := {"휩쓸기": [3], "치고 빠지기": [2, 8], "이어 베기": [2], "세 번 베기": [2], "층층 찌르기": [3], "엇박 찌르기": [2]}
 ## 고유 색의 문턱 — tests/style_tests.gd t114_style_colors 덩어리 안에만 있어 같은 값으로 옮겼다(742 · 745 · 753 · 777행).
 const MIN_STATE_DIST := 0.35
 const MIN_HUE_GAP := 0.06
@@ -56,10 +57,10 @@ var _select: Node = null
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T252", "name": "열째 상대: 이름 · 제 몸 · 단 셋, 판정 값이 바르톨로와 같다, 버릇 하나, T113의 한계, 쪽빛, 단마다의 공격 이름, 하루에는 서지 않는다", "fn": t252_tenth_opponent},
+		{"id": "T252", "name": "열째 상대: 이름 · 제 몸 · 단 넷, 판정 값이 바르톨로와 같다, 버릇 하나, T113의 한계, 쪽빛, 단마다의 공격 이름, 하루에는 서지 않는다", "fn": t252_tenth_opponent},
 		{"id": "T253", "name": "빌린 손의 주인: 고유 공격마다 주인이 하나, 판정 값이 주인의 것과 같다(가중치 · 색 · 포즈 빼고), 방향 있는 빌림, 시험 사본", "fn": t253_borrowed_owners},
 		{"id": "T254", "name": "길 표와 비율: route · ratio 줄, 바닥 0.5의 손에 닿음 비율, 눈금 맞춤(받아넘긴 빈틈 열), 갈래 · 바닥의 표본, 시험용 의뢰 둘, 가중치 · 장 수", "fn": t254_route_table},
-		{"id": "T255", "name": "연습 화면: 둘째 쪽 다섯째 줄, 단 고르기 셋, 패턴 버튼, 막는 법의 줄(4줄 안), 자유 결투의 상대와 제 몸", "fn": t255_practice},
+		{"id": "T255", "name": "연습 화면: 둘째 쪽 다섯째 줄, 단 고르기 넷, 패턴 버튼, 막는 법의 줄(4줄 안), 자유 결투의 상대와 제 몸", "fn": t255_practice},
 		{"id": "T256", "name": "바스티아노의 그림 데이터: 스물한 장의 크기와 폴더, 팔 셋의 키 · 회전 · 층 · 윤곽선 · 칼끝, 포즈의 팔 열쇠, 몸의 식(목 · 꼭대기 · 머리 가운데 · 모자 쓴 꼭대기 · 발끝 · 키와 순위), 다리 관절, 망토 끝(몸통 그림의 골반 아래)", "fn": t256_bastiano_art},
 	]
 
@@ -122,16 +123,16 @@ func t252_tenth_opponent() -> String:
 		errs.append("이름 '%s' · 갈래 '%s'" % [bast.display_name, bast.style_name])
 	if bast.art == null or bast.art.resource_path != BASTIANO_ART_PATH:
 		errs.append("몸이 그의 그림 데이터가 아니다 (%s)" % ("없음" if bast.art == null else bast.art.resource_path))
-	if bast.tier_count() != 3 or bast.tiers.size() != FROM_DAYS.size():
-		errs.append("단 %d개 (기대 3)" % bast.tier_count())
+	if bast.tier_count() != 4 or bast.tiers.size() != FROM_DAYS.size():
+		errs.append("단 %d개 (기대 4)" % bast.tier_count())
 	else:
 		for i in FROM_DAYS.size():
 			if bast.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 날 %d (기대 %d)" % [i + 2, bast.tiers[i].from_day, FROM_DAYS[i]])
-	if bast.tier_for_day(16) != 0 or bast.tier_for_day(17) != 1 or bast.tier_for_day(22) != 1 or bast.tier_for_day(23) != 2:
-		errs.append("날이 단을 못 고른다 (16 → %d · 17 → %d · 22 → %d · 23 → %d)" % [bast.tier_for_day(16), bast.tier_for_day(17), bast.tier_for_day(22), bast.tier_for_day(23)])
-	if bast.style_label(1) != "바스티아노 · 빌린 손" or bast.style_label(17) != "바스티아노 · 빌린 손 2단" or bast.style_label(99) != "바스티아노 · 빌린 손 3단":
-		errs.append("style_label '%s' · '%s' · '%s'" % [bast.style_label(1), bast.style_label(17), bast.style_label(99)])
+	if bast.tier_for_day(16) != 0 or bast.tier_for_day(17) != 1 or bast.tier_for_day(22) != 1 or bast.tier_for_day(23) != 2 or bast.tier_for_day(164) != 2 or bast.tier_for_day(165) != 3:
+		errs.append("날이 단을 못 고른다 (16 → %d · 17 → %d · 22 → %d · 23 → %d · 164 → %d · 165 → %d)" % [bast.tier_for_day(16), bast.tier_for_day(17), bast.tier_for_day(22), bast.tier_for_day(23), bast.tier_for_day(164), bast.tier_for_day(165)])
+	if bast.style_label(1) != "바스티아노 · 빌린 손" or bast.style_label(17) != "바스티아노 · 빌린 손 2단" or bast.style_label(99) != "바스티아노 · 빌린 손 3단" or bast.style_label(165) != "바스티아노 · 빌린 손 4단":
+		errs.append("style_label '%s' · '%s' · '%s' · '%s'" % [bast.style_label(1), bast.style_label(17), bast.style_label(99), bast.style_label(165)])
 	var users: Array[String] = []
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BASTIANO_PATH:
@@ -330,8 +331,8 @@ func t253_borrowed_owners() -> String:
 		if not diffs.is_empty():
 			errs.append("[②] '%s'가 주인 %s의 길과 다르다: %s" % [atk.attack_name, owner_path.get_file(), "; ".join(PackedStringArray(diffs.slice(0, 3)))])
 		var routes := _s._routes(atk).size()
-		if ROUTE_COUNTS.has(atk.attack_name) and routes != int(ROUTE_COUNTS[atk.attack_name]):
-			errs.append("[②] '%s'의 길 %d개 (기대 %d)" % [atk.attack_name, routes, int(ROUTE_COUNTS[atk.attack_name])])
+		if ROUTE_COUNTS.has(atk.attack_name) and not (ROUTE_COUNTS[atk.attack_name] as Array).has(routes):
+			errs.append("[②] '%s'의 길 %d개 (기대 %s)" % [atk.attack_name, routes, str(ROUTE_COUNTS[atk.attack_name])])
 		for route in _s._routes(atk):
 			if not route.signature:
 				errs.append("[②] '%s'의 길 하나가 signature가 아니다" % atk.attack_name)
@@ -659,8 +660,8 @@ func t255_practice() -> String:
 		errs.append("[①] TrialHead의 글 %s에 '바스티아노'와 '빌린 손'이 없다" % str(head_texts))
 	# ② 단 고르기 셋 · 자유 결투 · 단마다 패턴 버튼 = 그 단의 고유 공격 수 · ③ 막는 법.
 	var pick := _select.find_child("StyleTierPick", true, false) as OptionButton
-	if pick == null or pick.item_count != 3:
-		errs.append("[②] StyleTierPick의 항목 %s (기대 3)" % ("없음" if pick == null else str(pick.item_count)))
+	if pick == null or pick.item_count != 4:
+		errs.append("[②] StyleTierPick의 항목 %s (기대 4)" % ("없음" if pick == null else str(pick.item_count)))
 	for k in bast.tier_count():
 		if pick != null:
 			pick.item_selected.emit(k)
@@ -721,9 +722,9 @@ func _check_tier_screen(errs: Array[String], bast: OpponentData, k: int) -> void
 		"송곳": _f._help_has(text, DuelHud.HELP_COVER),
 		"헛손질": _f._help_has(text, DuelHud.HELP_FEINT),
 	}
-	# 1단은 휩쓸기 · 빠지기, 2 · 3단은 이어 치기 · 엇박이 서고 높이는 늘 선다. 그 밖의 줄(뛰어들기 · 송곳 · 헛손질)은 이 단에 없다.
+	# 1단은 휩쓸기 · 빠지기, 2 · 3단은 이어 치기 · 엇박, 4단은 이어 치기 · 빠지기(엇박이 빠진다 — 결정 3110)이고 높이는 늘 선다. 그 밖의 줄(뛰어들기 · 송곳 · 헛손질)은 이 단에 없다.
 	var want := {
-		"높이": true, "휩쓸기": k == 0, "빠지기": k == 0, "이어 치기": k > 0, "엇박": k > 0,
+		"높이": true, "휩쓸기": k == 0, "빠지기": k == 0 or k == 3, "이어 치기": k > 0, "엇박": k == 1 or k == 2,
 		"뛰어들기": false, "송곳": false, "헛손질": false,
 	}
 	for key: String in want:
