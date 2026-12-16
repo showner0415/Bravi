@@ -17,7 +17,7 @@ hit_penalty = 30
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
 dialogue = "무용 교사 오르솔라예요. 제 가면 무도회 마당에 로산나가 가면 결투를 걸어 왔어요. 그 사람은 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찔러요.
-몸통 옷자락에 한 줄만 내 주세요. 가면이며 팔다리는 스치지도 마세요. 무도회에서 얼굴을 건드리면 흉이에요."
+몸통 옷자락에 한 줄만 내 주세요. 가면이며 팔다리며 다른 데는 스치지도 마세요. 무도회에서 얼굴을 건드리면 흉이에요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

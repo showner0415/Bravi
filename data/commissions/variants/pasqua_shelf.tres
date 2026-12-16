@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "여관 안주인 파스콰"
+dialogue = "여관 안주인 파스콰예요. 자노비라는 젊은 귀족이 저녁마다 칼을 찬 채 식당에 앉아요. 선반에 맡기라 해도 안 들어요. 두 번 물러서 헛치게 하면 곧장 칼을 다시 든대요.
+손님들이 밥을 못 넘겨요. 마당에 판을 열 테니 첫 피만 내 주세요. 얼굴은 두고요. 손님이 누구든 제 발로 걸어 나가야 여관 이름이 서요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에 판이 멈췄어요. 칼은 끝내 안 맡기더니 방값을 치르고 제 발로 나갔어요."
+decline_line = "그럼 오늘 밤도 제가 선반 앞을 지켜야겠네요."
+fail_line = "마당이 엉망이 됐어요. 손님 둘이 짐을 쌌고요. 값은 못 드려요."
+partial_line = "첫 피는 났는데 깔끔하지 않았어요. 조금 덜게요."
+haggle_agree_line = "방값 받은 데서 조금 더 얹을게요."
+haggle_refuse_line = "여관 살림으론 거기까지예요."

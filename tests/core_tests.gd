@@ -1189,6 +1189,9 @@ func t12_player_states() -> String:
 	var opp := _make_opp("thrust")
 	opp.approach_delay = 1000.0
 	var core := _make_core(opp, 1)
+	# 이 표는 READY 밖 누름의 버림을 본다 — 선입력을 끈 사본으로(R11x 1-3, 켜진 꼴은 T564~).
+	core.rules = core.rules.duplicate() as DuelRules
+	core.rules.input_buffer_time = 0.0
 	var w := core.weapon
 	var d := BASE_DELTA
 

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 10
+early_touch_penalty = 35
+early_hint = "아직입죠"
+ready_text = "이제 치십쇼"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세탁부 넬라"
+dialogue = "넬라예요. 브루노 아저씨가 빨래 줄 밑에 의자를 놓고 눌러앉아 담뱃대를 물어요. 천마다 재가 앉아 비켜 달랬더니 칼을 뽑았어요. 다리를 두 번 스치면 다리를 베고 위로 치켜 올린대요.
+아저씨는 실컷 휘둘러야 물러나는 분이래요. 열 번 다 받아 준 다음에 이겨 주세요. 그 전엔 칼을 대지 마요. 판값은 아낙들 빨래 삯이에요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "열 번 다 받아 주니까 아저씨가 웃으면서 의자를 들고 갔어요. 담뱃대는 강가에서 문대요."
+decline_line = "그럼 아낙들이랑 줄을 옮길게요. 해 드는 자리는 거기뿐인데."
+fail_line = "천에 재가 그대로예요. 아낙들 볼 낯이 없네요. 값은 못 드려요."
+partial_line = "이기긴 했는데 먼저 칼이 닿았어요. 아저씨가 투덜대며 갔어요. 조금 덜게요."
+haggle_agree_line = "아낙들한테 더 걷어 볼게요."
+haggle_refuse_line = "빨래 삯으로는 거기까지예요."

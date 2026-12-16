@@ -72,6 +72,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T456", "name": "99~105일차(tail_c 첫 주)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t456_act2_tail_week},
 		{"id": "T460", "name": "106~135일차(2막 연계 창)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t460_act2_link_window},
 		{"id": "T466", "name": "136~175일차(2막 연계 창 ㉢ ㉣)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t466_act2_link_window_b},
+		{"id": "T471", "name": "176~210일차(2막 연계 창 ㉤ ㉥)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t471_act2_link_window_c},
 		{"id": "T467", "name": "2막 둘째 꼬리의 한 바퀴(139~145일차): zanobi_met이 선 갈래마다 T406 꼴 · dance_dawn이 선 날과 빠진 날 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋(상대별 파일 수)", "fn": t467_tail_d_first_week},
 	]
 
@@ -1556,6 +1557,10 @@ func t460_act2_link_window() -> String:
 
 func t466_act2_link_window_b() -> String:
 	return _ok(_act2_days_errors(136, 175))
+
+
+func t471_act2_link_window_c() -> String:
+	return _ok(_act2_days_errors(176, 210))
 
 
 func t467_tail_d_first_week() -> String:

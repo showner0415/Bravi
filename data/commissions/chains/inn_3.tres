@@ -20,7 +20,7 @@ partial_scores = PackedInt32Array(0, 20, 40)
 script = ExtResource("1_commission")
 client_name = "여관 안주인 파스콰"
 dialogue = "파스콰예요. 이번 판값은 제 돈이에요. 가면 놀이패의 로산나가 밤마다 칼 닦는 판관을 가면 놀이로 올리겠다며 여관에 눌러앉았어요. 그 말, 제 입에서 나갔어요. 그 사람은 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른대요.
-칼만 떨궈 주세요. 그 칼은 문간 선반에 얹고, 판관 방 이야기는 이제 제 입으로 다시 안 해요."
+받아넘긴 틈에 칼만 세 번 떨어뜨려 주세요. 피는 내지 마시고요. 그 칼은 문간 선반에 얹고, 판관 방 이야기는 이제 제 입으로 다시 안 해요."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")

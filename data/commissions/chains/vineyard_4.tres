@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "포도밭 소작인 노프리"
+dialogue = "노프리입니다. 땅 주인 나리가 마지막으로 디아만테를 다시 샀습니다. 이 판이 끝나면 물길 일은 끝난 걸로 친답니다. 세 합이 내리 막히면 그 여자가 한 걸음 물러서며 낮게 벤다는 건 지난번에 봤습니다.
+첫 피로 끝내 주십시오. 얼굴은 두시고요. 판이 끝나면 땅 주인 앞에서 제 몫을 제 입으로 말하겠습니다. 몇 해를 참았으니 이번엔 말이 먼저 나갈 겁니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피가 나자 땅 주인 앞에서 처음 말했습니다. 제 몫은 물길 반이라고요. 다 열 수 있는 날에 반을 남겼습니다. 비는 두 밭에 다 오니까요."
+decline_line = "알겠습니다. 물길은 땅 주인 셈대로 두지요. 올해도 참겠습니다."
+fail_line = "물길은 땅 주인 쪽으로 넘어갔습니다. 그래도 처음 말했습니다. 반은 윗밭 몫, 반은 제 몫이라고요. 땅 주인이 한참 듣더군요. 값은 못 드립니다."
+partial_line = "피는 났는데 부탁한 대로는 아니었답니다. 덜겠습니다. 그래도 제 몫은 물길 반이라고 말했습니다."
+haggle_agree_line = "포도 첫물 한 통 값을 더 얹겠습니다."
+haggle_refuse_line = "남은 게 물길뿐입니다."
+sets_flags = PackedStringArray("knot.vineyard")
+requires_flags = PackedStringArray("chain.vineyard.3")
+excluded_flags = PackedStringArray("knot.vineyard")
+success_flags = PackedStringArray("vineyard_kept")

@@ -5,6 +5,7 @@ extends RefCounted
 const DT := preload("res://scripts/duel/duel_types.gd")
 const ChainTests := preload("res://tests/chain_tests.gd")
 const SwapMain := preload("res://tests/swap_main_tests.gd")
+const PoolSwap := preload("res://tests/pool_mod_tests.gd")
 
 const PART := DT.Part
 
@@ -21,13 +22,14 @@ const PLANNED_SWAPS := {
 	"dandy_refusal": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.TORSO, true]]},
 	"hatter_stairs": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_ARM, true]]},
 	"leaflet_2": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.TORSO, true]]},
+	"rite_lamberto": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_ARM, true]]},
 	"bet_head": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"bet_head_pre_hand": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 2},
 	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 2},
 }
-## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나.
-const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2"]
+## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘.
+const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],
@@ -104,7 +106,7 @@ func t526_swap_data() -> String:
 			if _is_swap_cond(cond):
 				with_swap[stem] = true
 	for stem: String in with_swap.keys():
-		_expect(errs, R08F_SWAPPED.has(stem) or SwapMain.R09G_FILES.has(stem), "[① %s] 표에 없는데 차례 · 끌어내기 조건이 있다" % stem)
+		_expect(errs, R08F_SWAPPED.has(stem) or SwapMain.R09G_FILES.has(stem) or PoolSwap.R11B_FILES.has(stem), "[① %s] 표에 없는데 차례 · 끌어내기 조건이 있다" % stem)
 	for stem in R08F_SWAPPED:
 		_expect(errs, with_swap.has(stem), "[① %s] 표에 있는데 차례 · 끌어내기 조건이 없다" % stem)
 	for stem in R08F_SWAPPED:

@@ -51,23 +51,25 @@ const PORTRAITS := {
 	"redirect_serafina_kept.tres": "serafina.png", "redirect_serafina_failed.tres": "serafina.png", "redirect_serafina_declined.tres": "serafina.png",
 	"matteo_signature_kept.tres": "matteo.png", "matteo_signature_failed.tres": "matteo.png", "matteo_signature_declined.tres": "matteo.png",
 	"anselmo_bastiano_kept.tres": "anselmo.png", "anselmo_bastiano_failed.tres": "anselmo.png", "anselmo_bastiano_declined.tres": "anselmo.png",
-	"circuit_adele.tres": "adele_notary.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png", "league_serafina.tres": "serafina.png", "league_leandro.tres": "leandro.png",
+	"circuit_adele.tres": "adele_notary.png", "purse_nella.tres": "nella.png", "purse_tomaso.tres": "tomaso.png", "league_serafina.tres": "serafina.png", "league_leandro.tres": "leandro.png", "rite_anselmo.tres": "anselmo.png",
 	"dandy_refusal.tres": "lorenzo.png", "porter_stage.tres": "tomaso.png", "draper_customs.tres": "emilio.png",
 	"circuit_prudenza.tres": "prudenza.png", "letter_1.tres": "prudenza.png", "letter_2.tres": "prudenza.png", "letter_3.tres": "prudenza.png", "letter_4.tres": "prudenza.png", "inn_1.tres": "pasqua.png", "inn_2.tres": "pasqua.png", "inn_3.tres": "pasqua.png",
 	"hatter_stairs.tres": "clara.png", "usurer_brow.tres": "vittorio.png", "gambler_hand.tres": "gasparo.png", "pippo_law.tres": "pippo.png",
 	"hive_verdict.tres": "cecilia.png", "boar_ribbon.tres": "matteo.png", "watch_ring.tres": "ottavia.png",
-		"leaflet_2.tres": "sandro.png", "marketday_2.tres": "silvio.png",
+		"leaflet_2.tres": "sandro.png", "marketday_2.tres": "silvio.png", "vineyard_2.tres": "raffaele.png", "ferry_3.tres": "benedetto.png",
 	"leaflet_1.tres": "modesto.png", "leaflet_3.tres": "modesto.png", "leaflet_4.tres": "modesto.png", "marketday_1.tres": "concetta.png", "marketday_3.tres": "concetta.png", "marketday_4.tres": "concetta.png",
 	"ines_mill.tres": "ines.png", "draper_tent.tres": "emilio.png", "tomaso_oven.tres": "tomaso.png", "dance_masque.tres": "orsola.png",
 	"giovanna_chest.tres": "giovanna.png", "usurer_tavern.tres": "vittorio.png", "hatter_apprentice.tres": "clara.png",
 	"adele_pass.tres": "adele_notary.png", "pippo_smoke.tres": "pippo.png", "gambler_tent.tres": "gasparo.png", "orsola_moot.tres": "orsola.png", "hive_boar.tres": "cecilia.png", "dojo_zanobi.tres": "agostino.png",
+	"ottavia_bread.tres": "ottavia.png", "giovanna_silk.tres": "giovanna.png", "leandro_tally.tres": "leandro.png", "nella_pipe.tres": "nella.png", "matteo_yard.tres": "matteo.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(111b가 다시 비웠다).
 ## 106이 프루덴차 · 파스콰의 여덟(circuit_prudenza · inn_1~3 · letter_1~4)을 더했고 106b가 그림을 넣어 PORTRAITS로 옮겼다(결정 2864 · 8058).
 ## 111이 모데스토 · 콘체타의 여섯(leaflet_1 · 3 · 4, marketday_1 · 3 · 4)을 더했고 111b가 그림을 넣어 PORTRAITS로 옮겼다(결정 2920 · 8118).
+## 116이 노프리 · 카탈도의 여섯(vineyard_1 · 3 · 4, ferry_1 · 2 · 4)을 더함(결정 3044 — 116b가 그림을 그리면 PORTRAITS로).
 ## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654).
 const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"], "prudenza.png": ["자노비의 누이 프루덴차", "프루덴차"]}
-const NO_PORTRAIT: Array[String] = []
+const NO_PORTRAIT: Array[String] = ["rite_lamberto.tres", "vineyard_1.tres", "vineyard_3.tres", "vineyard_4.tres", "ferry_1.tres", "ferry_2.tres", "ferry_4.tres", "pasqua_shelf.tres"]
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘, 106b의 둘, 101b의 하나(아델레의 바뀜 그림 — 토시 · 서류 꾸러미 · 잉크병만 얹음), 111b의 둘.
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png", "prudenza.png", "pasqua.png", "adele_notary.png", "modesto.png", "concetta.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

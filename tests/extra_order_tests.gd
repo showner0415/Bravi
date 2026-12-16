@@ -14,6 +14,8 @@ const Plain := preload("res://tests/plain_opponent.gd")
 const CounterScript := preload("res://scripts/commission/counter.gd")
 const SettlementScript := preload("res://scripts/economy/settlement.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
+const PathTests := preload("res://tests/difficulty_path_tests.gd")
+const PoolModTests := preload("res://tests/pool_mod_tests.gd")
 
 const COMMISSION_DIR := "res://data/commissions"
 const TRIAL_DIR := "res://data/trials"
@@ -22,20 +24,56 @@ const ECONOMY_PATH := "res://data/economy_rules.tres"
 const R10B_BLOOD := "res://data/trials/r10b_blood_stand.tres"
 const R10B_HOLD := "res://data/trials/r10b_hold_no_thrust.tres"
 const FALLS_PATH := "res://data/commissions/variants/bet_falls.tres"
-## R10d(5278): 덤 주문이 붙은 진짜 판과 짝. 판을 더하거나 빼면 이 표와 T490 · 판 R14를 함께 고친다.
-const REAL_EXTRA := {"bet_falls.tres": "SPAR+BEFORE"}
-## bet_falls 덤의 종(초) — 작업 0-3의 봇 평균을 5초 단위로 올림(5283).
-const FALLS_BELL := 50
-const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH}
+## R10d(5278): 덤 주문이 붙은 진짜 판과 짝. 판을 더하거나 빼면 이 표와 T490 · T562 · 판 R14를 함께 고친다.
+## R11c(5353): 띠 2의 두 판 relic_1 · customs_dice — 값은 T575가 첫날의 띠로 본다.
+const REAL_EXTRA := {
+	"bet_falls.tres": "SPAR+TOUCHED", "washer_ledger.tres": "HOLD+THRUST",
+	"relic_1.tres": "FIRST_BLOOD+TOUCHED", "customs_dice.tres": "FIRST_BLOOD+CLOSE",
+}
+## R11c가 더한 판 줄기. 같은 상대 · 같은 종류의 덧조건 + 덤 판은 나무 전체에서 둘 이하(T575 ⑤).
+const R11C_FILES: Array[String] = ["relic_1", "customs_dice"]
+## 시간 창 덤 판의 줄기 → [그날 단의 봇 평균 판 길이 L, 화면 단, 걸음](T573의 PATH_LEN 꼴). 지금 시간 창 덤은 없다.
+const EXTRA_LEN := {}
+const RELIC_PATH := "res://data/commissions/chains/relic_1.tres"
+const DICE_PATH := "res://data/commissions/variants/customs_dice.tres"
+const MONEY_FILES := {"bet_falls.tres": "falls", "washer_ledger.tres": "washer", "relic_1.tres": "relic", "customs_dice.tres": "dice"}
+const WASHER_PATH := "res://data/commissions/variants/washer_ledger.tres"
+const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
+const POOR_PATH := "res://data/commissions/variants/first_blood_poor.tres"
+# T562: 말풍선 한도(BUBBLE_RECT 높이 440 · 글 바닥 494), 안쪽 글 폭 = 말풍선 폭 − 좌우 여백 44.
+const BUBBLE_TALL_MAX := 440.0
+const BUBBLE_BOTTOM_MAX := 494.0
+const BUBBLE_TEXT_WIDTH := 786.0
+# 찍기의 카드 꼴 날(ui_shots.gd) — 판 파일 이름으로 찾는다(duplicate(true) 사본은 resource_path가 빈다). 없으면 1일차 · 빈 플래그.
+const CARD_DAYS := {
+	"washer_ledger.tres": [6, ["tomaso_helped", "sparred_master"]],
+	"bet_falls.tres": [13, []],
+	"relic_1.tres": [62, []],
+	"customs_dice.tres": [72, []],
+}
+# T562 ⑤a 반증: R10d 때의 두 줄 글과 그때 counterfit이 잰 수(5285 — counter-washer-ledger 830x459 · 글 바닥 513).
+const R10D_OFFER := "덤 주문 — %s\n맡으면 %s, 팁 최대 +%d"
+const R10D_ASK := "할 수 있다면 다 받은 뒤에도 찌르지는 말아 주세요."
+const R10D_DONE := "세라피나가 장부를 뒤져도 찌른 데가 없대요."
+const R10D_MISSED := "세라피나가 찌른 자리에 밑줄을 그었대요."
+const R10D_TALL := 459.0
+const R10D_BOTTOM := 513.0
+const MONEY_PATHS := {"blood": R10B_BLOOD, "hold": R10B_HOLD, "falls": FALLS_PATH, "washer": WASHER_PATH, "relic": RELIC_PATH, "dice": DICE_PATH}
 ## 시험 둘의 돈 표(T556 ⑩, 판 R13 ④의 표): 줄 = [안 맡음 100점 · 맡음 100점 · 맡고 한 번 어김 75점 · 맡고 두 번 어김 50점]의 정산 합(보수 + 팁).
 ## 평판 덧붙임 0 · 업그레이드 없음 기준. 값은 규칙에서 손셈한 것 — 값을 고치면 판 R13 표도 고친다.
-## falls의 넷째 줄은 둘만 넘어뜨리고 시간이 다 된 판(50점 — 종 덤은 조건으로 끝난 판만 깎는다).
+## falls는 세 번 넘어뜨리고 줄마다 맞은 횟수만 다르다(R11r2 5336 — 맞음 금지 덤, 점수 사다리가 같아 표는 그대로).
 const MONEY := {
 	"falls": {"plain": [100, 115, 102, 44], "haggle": [121, 136, 76, 46]},
 	"blood": {"plain": [45, 53, 46, 19], "haggle": [54, 62, 33, 20]},
 	"hold": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
+	"washer": {"plain": [60, 70, 62, 25], "haggle": [72, 82, 44, 26]},
+	# R11c 손셈(규칙: 전액 기준 80 · 팁 문턱 70 · 흥정 +30%에 전액 100): relic 보수 45 · 팁 25(+17), dice 보수 50 · 팁 25(+17). dice는 밀착 덤이라 줄이 셋이다.
+	"relic": {"plain": [70, 87, 65, 23], "haggle": [84, 101, 41, 23]},
+	"dice": {"plain": [75, 92, 56], "haggle": [90, 107, 42]},
 }
 const MONEY_SCORES: Array[int] = [100, 100, 75, 50]
+## 점수 사다리가 MONEY_SCORES와 다른 시험. 맞음 금지 -30은 70 · 40, 밀착 덤 -35는 한 번뿐이라 65.
+const MONEY_LADDER := {"relic": [100, 100, 70, 40], "dice": [100, 100, 65]}
 
 const ASK := "할 수 있다면 찌르지 말아 주십시오."
 const DONE := "찌르지 않으셨군요."
@@ -58,7 +96,10 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T556", "name": "덤 주문의 틀: 사본 · 맡음의 기억 · 정산 열쇠 · 흥정과 함께 · 짝 자리 · 저장 · 결투 화면", "fn": t556_frame},
 		{"id": "T557", "name": "덤 주문의 데이터 규칙: 두 트리 · 음의 경우", "fn": t557_data_rules},
 		{"id": "T558", "name": "덤 주문의 화면: 카운터 글과 단추 · 정산 줄과 팁 이름", "fn": t558_screens},
-		{"id": "T561", "name": "진짜 판의 덤 주문: 판 · 짝 · 값 · 종 · 한 번 놓쳐도 해냄 구간 · 돈 표의 짝 · 정산 줄 길이", "fn": t561_real_extra},
+		{"id": "T562", "name": "덤 판의 카운터 말풍선: 높이 · 글 바닥 · 덤 한 줄 (R10d의 두 줄 꼴 반증)", "fn": t562_bubble},
+		{"id": "T561","name": "진짜 판의 덤 주문: 판 · 짝 · 값 · 종 · 한 번 놓쳐도 해냄 구간 · 돈 표의 짝 · 정산 줄 길이", "fn": t561_real_extra},
+		{"id": "T575", "name": "덤의 띠: 진짜 판의 감점 · 팁 몫 · 돈 표의 부호가 첫날의 띠를 따름 · 같은 상대 같은 종류 둘 이하 · 반증 (R11c D6)", "fn": t575_extra_band},
+		{"id": "T576", "name": "덤만으로 반쯤: 덤으로 팁 구간에서 내려온 판은 공통 문구 · 본 조건도 깎인 판과 안 맡은 판은 의뢰인의 줄 그대로 (R11c D2)", "fn": t576_extra_only_partial},
 	]
 
 
@@ -484,9 +525,11 @@ func t558_screens() -> String:
 	_check_counter(errs)
 	_check_paged(errs)
 	_check_settlement(errs)
-	_check_bubble(errs)
 	_check_card(errs)
 	_check_real_card(errs, FALLS_PATH)
+	_check_real_card(errs, WASHER_PATH)
+	_check_real_card(errs, RELIC_PATH)
+	_check_real_card(errs, DICE_PATH)
 	return _result(errs)
 
 
@@ -504,16 +547,29 @@ func _check_counter(errs: Array[String]) -> void:
 	var day := _day_of(list_of)
 	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
 	var line: String = _d._label_text(screen, "ExtraLine")
-	_expect(errs, line.begins_with("덤 주문 — ") and line.contains(ASK) and line.contains("팁 최대 +10"), "[①] ExtraLine '%s'" % line)
+	_expect(errs, line == "덤 주문 — " + ASK and not line.contains("\n"), "[①] ExtraLine '%s' (기대 '덤 주문 — %s' 한 줄)" % [line, ASK])
 	var button := screen.find_child("ExtraOrder", true, false) as Button
 	_expect(errs, button != null and not button.disabled, "[①] ExtraOrder 단추가 없거나 꺼져 있음")
+	var want_help: String = CounterScript.EXTRA_HELP % [list_of[0].extra_order.modifier.describe(), day.extra_tip_gain()]
+	_expect(errs, button != null and button.tooltip_text == want_help and button.tooltip_text.contains("팁 최대 +10"), "[①] 단추 도움말 '%s' (기대 '%s')" % [button.tooltip_text if button != null else "(없음)", want_help])
 	_d._press(screen, "ExtraOrder")
 	_expect(errs, day.extra_taken(), "[①] 단추를 눌러도 덤을 못 맡음")
 	_expect(errs, button != null and button.disabled and button.text == CounterScript.EXTRA_BUTTON_TAKEN, "[①] 맡은 뒤 단추 글 '%s'" % (button.text if button != null else ""))
 	_expect(errs, _d._label_text(screen, "ExtraLine").begins_with("맡은 덤 주문 — "), "[①] 맡은 뒤 ExtraLine '%s'" % _d._label_text(screen, "ExtraLine"))
+	_expect(errs, button != null and button.tooltip_text == "", "[①] 맡은 뒤 단추 도움말 '%s'가 비어 있지 않음" % (button.tooltip_text if button != null else ""))
 	var taken_rules := day.settle_rules()
 	_expect(errs, _d._label_text(screen, "PayLine").contains("팁 최대 %d" % DayState.boosted_tip_max(35, taken_rules)), "[①] 맡은 뒤 PayLine '%s'" % _d._label_text(screen, "PayLine"))
 	screen.free()
+	# 흥정을 거절당한 하루: 도움말의 +n은 그때의 오르는 팁 최대를 따르고 말풍선 줄에는 팁이 없다.
+	var refused_list: Array[Commission] = [_client("을", 100)]
+	var refused_day := _haggle_day(refused_list)
+	refused_day.haggle(99)
+	var refused_screen: Node = _d._spawn_screen(Session.COUNTER_PATH, refused_day)
+	var refused_button := refused_screen.find_child("ExtraOrder", true, false) as Button
+	var refused_gain: int = refused_day.extra_tip_gain()
+	_expect(errs, refused_button != null and refused_button.tooltip_text.ends_with("팁 최대 +%d" % refused_gain), "[①] 흥정 거절 뒤 단추 도움말 '%s'의 +n이 %d가 아님" % [refused_button.tooltip_text if refused_button != null else "(없음)", refused_gain])
+	_expect(errs, not _d._label_text(refused_screen, "ExtraLine").contains("팁"), "[①] 흥정 거절 뒤 ExtraLine '%s'에 팁이 있음" % _d._label_text(refused_screen, "ExtraLine"))
+	refused_screen.free()
 
 
 ## ① 쪽으로 듣는 길: 덤 노드는 마지막 쪽 전에 숨어 있다.
@@ -580,63 +636,6 @@ func _check_settlement(errs: Array[String]) -> void:
 	var want_name := "팁  (흥정 거절 -50%% · 덤 주문 +%d)" % int(both_result.get("extra_tip", 0))
 	_expect(errs, int(both_result.get("extra_tip", 0)) > 0 and Ui.all_text(both_screen).contains(want_name), "[③] 놓침 + 거절의 팁 이름이 '%s'가 아님" % want_name)
 	both_screen.free()
-
-
-## ② 시험 둘을 넣은 하루의 카운터: 말풍선 판이 제 칸(BUBBLE_RECT)보다 커지지 않는다 — 맡기 전 · 맡은 뒤.
-func _check_bubble(errs: Array[String]) -> void:
-	for entry: Array in [[R10B_BLOOD, 0, []], [R10B_HOLD, 0, []], [FALLS_PATH, 13, []]]:
-		var path: String = entry[0]
-		var list_of: Array[Commission] = [load(path) as Commission]
-		var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of))
-		if int(entry[1]) > 0:
-			day.day_number = int(entry[1])
-			day.flags = PackedStringArray(entry[2] as Array)
-		var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
-		# 맡기 전의 두 줄 글은 글꼴로 잰다 — 헤드리스에서는 줄바꿈 라벨의 높이가 폭이 서기 전 값으로 남는다(counter_pages_tests 933행의 길).
-		var untaken := screen.find_child("ExtraLine", true, false) as Label
-		var untaken_text := untaken.text if untaken != null else ""
-		# 맡기 전에도 한 번 배치해 둔다 — 그래야 맡은 뒤의 한 줄 글이 제 높이로 선다.
-		_pages._layout_now(screen)
-		_pages._layout_now(screen)
-		for taken in [true]:
-			_d._press(screen, "ExtraOrder")
-			_pages._layout_now(screen)
-			_pages._layout_now(screen)
-			var dialogue := screen.find_child("Dialogue", true, false) as Control
-			if dialogue == null:
-				errs.append("[② %s] Dialogue 노드가 없음" % path.get_file())
-				break
-			# 찍기 러너의 counterfit과 같은 길: 판의 높이와 글 바닥을 잰다(줄바꿈 라벨의 최소 크기는 폭이 서기 전 값이라 못 쓴다).
-			var walk: Node = dialogue
-			while walk != null and not (walk is PanelContainer):
-				walk = walk.get_parent()
-			var bubble := walk as Control
-			if bubble == null:
-				errs.append("[② %s] 말풍선 판이 없음" % path.get_file())
-				break
-			var tall := bubble.size.y
-			var text_bottom := 0.0
-			for label in bubble.find_children("*", "Label", true, false):
-				if (label as Label).is_visible_in_tree():
-					text_bottom = maxf(text_bottom, (label as Label).get_global_rect().end.y)
-			var panel_bottom := bubble.get_global_rect().end.y
-			print("INFO T558 ② %s 말풍선 %.0f / %.0f · 글 바닥 %.0f / %.0f (%s)" % [path.get_file(), tall, CounterScript.BUBBLE_RECT.size.y, text_bottom, panel_bottom, "맡은 뒤" if taken else "맡기 전"])
-			_expect(errs, tall <= CounterScript.BUBBLE_RECT.size.y, "[②] %s 말풍선 높이 %.0f가 %.0f보다 큼(%s)" % [path.get_file(), tall, CounterScript.BUBBLE_RECT.size.y, str(taken)])
-			_expect(errs, text_bottom <= panel_bottom, "[②] %s 글 바닥 %.0f가 판 바닥 %.0f를 넘음(%s)" % [path.get_file(), text_bottom, panel_bottom, str(taken)])
-			# 맡기 전: 한 줄에서 늘어나는 높이가 덤 줄 밑의 빈자리 안이어야 한다.
-			var extra := bubble.find_child("ExtraLine", true, false) as Label
-			var below := bubble.find_child("HaggleLine", true, false) as Control
-			if below == null or not below.is_visible_in_tree():
-				below = bubble.find_child("PayLine", true, false) as Control
-			if extra == null or below == null or untaken_text == "":
-				errs.append("[② %s] 덤 줄 · 그 밑 줄을 못 찾음" % path.get_file())
-				break
-			var font: Font = extra.get_theme_font("font")
-			var need := font.get_multiline_string_size(untaken_text, HORIZONTAL_ALIGNMENT_LEFT, extra.size.x, extra.get_theme_font_size("font_size")).y
-			var room := below.get_global_rect().position.y - extra.get_global_rect().end.y
-			print("INFO T558 ② %s 맡기 전 덤 글 높이 %.0f(한 줄 %.0f) · 빈자리 %.0f" % [path.get_file(), need, extra.size.y, room])
-			_expect(errs, need - extra.size.y <= room, "[②] %s 맡기 전 덤 글이 %.0f 늘어 빈자리 %.0f를 넘음" % [path.get_file(), need - extra.size.y, room])
-		screen.free()
 
 
 ## 시작 단추의 pressed에 묶인 Commission. 없으면 null.
@@ -712,7 +711,7 @@ func _check_real_card(errs: Array[String], path: String) -> void:
 
 ## T556 ① C2: 시험 `.tres`로 사본을 만든 뒤 다시 load해도 원본이 그대로(캐시의 같은 객체).
 func _check_trial_copy(errs: Array[String]) -> void:
-	for path: String in [R10B_BLOOD, R10B_HOLD, FALLS_PATH]:
+	for path: String in [R10B_BLOOD, R10B_HOLD, FALLS_PATH, WASHER_PATH]:
 		var source := load(path) as Commission
 		var mods := source.modifiers.size()
 		var tip := source.tip_max
@@ -757,14 +756,28 @@ func _ev_distance(t: float, distance: int) -> Dictionary:
 ## 돈 표의 줄(0 안 맡음 · 1 깨끗 · 2 한 번 어김 · 3 두 번 어김)에 맞는 기록. 줄 0은 어긴 길을 걷지만 안 맡았으니 100점이다.
 func _money_record(trial: String, line: int) -> DuelRecord:
 	if trial == "falls":
-		var times: Array = [[40.0, 80.0, 124.0], [5.0, 12.0, 19.0], [40.0, 80.0, 124.0], [40.0, 80.0]][line]
-		var fell: DuelRecord = _d._record(DT.EndReason.TIME_UP if line == 3 else DT.EndReason.CONDITION, times[times.size() - 1] + 1.0)
-		if line == 3:
-			fell.elapsed = 150.0
+		var times: Array = [40.0, 80.0, 124.0]
+		var fell: DuelRecord = _d._record(DT.EndReason.CONDITION, 125.0)
 		for t in times:
 			fell.add({"type": DuelRecord.STAGGER_START, "t": t, "end_time": t + 3.0})
+		var touches: int = [1, 0, 1, 2][line]
+		for i in touches:
+			fell.add({"type": DuelRecord.STRIKE, "t": 50.0 + 20.0 * i, "result": DT.StrikeResult.GRAZE, "situation": -1, "recovery": 0.0, "posture_loss": 1})
 		return fell
 	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
+	if trial == "relic":
+		var relic_touches: int = [1, 0, 1, 2][line]
+		for i in relic_touches:
+			record.add({"type": DuelRecord.STRIKE, "t": 3.0 + 4.0 * i, "result": DT.StrikeResult.GRAZE, "situation": -1, "recovery": 0.0, "posture_loss": 1})
+		record.add(_ev_attack(20.0, DT.AttackResult.HIT, DT.Direction.LEFT))
+		return record
+	if trial == "dice":
+		var finish := _ev_attack(12.0, DT.AttackResult.HIT, DT.Direction.LEFT)
+		if line == 1:
+			finish["distance"] = DT.Distance.CLOSE
+			finish["pressed_distance"] = DT.Distance.CLOSE
+		record.add(finish)
+		return record
 	if trial == "blood":
 		var retreats: int = [1, 0, 1, 2][line]
 		for i in retreats:
@@ -793,8 +806,9 @@ func _money(errs: Array[String], trial: String, haggle: bool, line: int) -> int:
 	day.accept()
 	day.finish_duel(_money_record(trial, line))
 	var result := day.last_result()
-	if int(result["score"]) != MONEY_SCORES[line]:
-		errs.append("[⑩ %s %s 줄%d] 점수 %s (기대 %d)" % [trial, "흥정" if haggle else "그냥", line, str(result["score"]), MONEY_SCORES[line]])
+	var ladder: Array = MONEY_LADDER.get(trial, MONEY_SCORES)
+	if int(result["score"]) != int(ladder[line]):
+		errs.append("[⑩ %s %s 줄%d] 점수 %s (기대 %d)" % [trial, "흥정" if haggle else "그냥", line, str(result["score"]), int(ladder[line])])
 		return -1
 	return int(result["total"])
 
@@ -846,21 +860,135 @@ func t561_real_extra() -> String:
 	for file: String in names:
 		var c: Commission = found[file]
 		var extra: ExtraOrder = c.extra_order
-		var pair := Meter.cond_key(c.conditions[0]) + "+" + Meter.mod_key(extra.modifier)
+		var pair := _cond_key(c.conditions[0]) + "+" + Meter.mod_key(extra.modifier)
 		_expect(errs, pair == str(REAL_EXTRA.get(file, "")), "[② %s] 짝 %s" % [file, pair])
 		var penalty := _penalty_value(extra.modifier)
-		_expect(errs, penalty == 25, "[③ %s] 덤 감점 %d (기대 25)" % [file, penalty])
-		_expect(errs, extra.tip_bonus == ceili(c.tip_max / 2.0), "[③ %s] 팁 몫 %d (기대 %d)" % [file, extra.tip_bonus, ceili(c.tip_max / 2.0)])
+		# 감점 · 팁 몫의 값은 띠 1만 여기서 고정하고 띠 2의 판은 T575가 첫날의 띠로 본다(R11c D6).
+		var banded := R11C_FILES.has(file.get_basename())
+		if not banded:
+			_expect(errs, penalty == 25, "[③ %s] 덤 감점 %d (기대 25)" % [file, penalty])
+			_expect(errs, extra.tip_bonus == ceili(c.tip_max / 2.0), "[③ %s] 팁 몫 %d (기대 %d)" % [file, extra.tip_bonus, ceili(c.tip_max / 2.0)])
 		if extra.modifier is TimedCondition:
 			var bell := extra.modifier as TimedCondition
-			_expect(errs, bell.kind == TimedCondition.Kind.BEFORE and bell.bell_sec == FALLS_BELL and bell.bell_sec >= 30 and bell.bell_sec <= 120,
-				"[③ %s] 종 %s · 종류 %d (기대 전에 %d)" % [file, str(bell.bell_sec), bell.kind, FALLS_BELL])
-		_expect(errs, penalty < 100 - tip_floor, "[④ %s] 덤 한 번 감점 %d가 팁 문턱 여유 %d 이상" % [file, penalty, 100 - tip_floor])
+			_expect(errs, bell.kind == TimedCondition.Kind.BEFORE and bell.bell_sec >= 30 and bell.bell_sec <= 120,
+				"[③ %s] 종 %s · 종류 %d (기대 전에, 30~120초)" % [file, str(bell.bell_sec), bell.kind])
+		_expect(errs, banded or penalty < 100 - tip_floor, "[④ %s] 덤 한 번 감점 %d가 팁 문턱 여유 %d 이상" % [file, penalty, 100 - tip_floor])
 		_expect(errs, c.modifiers.is_empty() and c.partner == null,"[⑥ %s] modifiers가 비지 않았거나 partner가 있음" % file)
 		var done_len := (SettlementScript.EXTRA_DONE % extra.done_line).length()
 		var missed_len := (SettlementScript.EXTRA_MISSED % extra.missed_line).length()
 		_expect(errs, done_len <= ClientLine.SETTLE_MAX and missed_len <= ClientLine.SETTLE_MAX, "[⑦ %s] 정산 줄 %d · %d자 (상한 %d)" % [file, done_len, missed_len, ClientLine.SETTLE_MAX])
 		print("INFO T561 진짜 덤 판 %s · 짝 %s · 종 %s" % [file, pair, str(extra.modifier.get("bell_sec")) if extra.modifier is TimedCondition else "-"])
+	return _result(errs)
+
+
+## Meter.cond_key가 게이지 없는 본 조건에 주는 빈 글을 메운다.
+func _cond_key(c: CommissionCondition) -> String:
+	var key := Meter.cond_key(c)
+	if key != "":
+		return key
+	if c is FirstBloodCondition:
+		return "FIRST_BLOOD"
+	if c is TargetPartCondition:
+		return "TARGET_PART"
+	return ""
+
+
+## 덤의 띠 하나의 판정 — 오류 줄들(빈 목록이 통과). plain은 MONEY[키]["plain"](줄 0 안 맡음 · 1 맡음 100점 · 2 한 번 어김).
+func _band_judge(band: int, penalty: int, tip_bonus: int, tip_max: int, plain: Array) -> Array[String]:
+	var out: Array[String] = []
+	var low: int = [25, 30, 35, 35][band - 1]
+	var high: int = [25, 35, 40, 40][band - 1]
+	if penalty < low or penalty > high:
+		out.append("감점 %d가 띠 %d의 범위 %d~%d 밖" % [penalty, band, low, high])
+	var want_tip: int = tip_max
+	if band == 1:
+		want_tip = ceili(tip_max / 2.0)
+	elif band == 2:
+		want_tip = ceili(tip_max * 2 / 3.0)
+	if tip_bonus != want_tip:
+		out.append("팁 몫 %d (띠 %d의 기대 %d)" % [tip_bonus, band, want_tip])
+	if plain.size() < 3:
+		out.append("돈 표의 줄이 %d개뿐" % plain.size())
+		return out
+	var untaken: float = float(plain[0])
+	var taken: float = float(plain[1])
+	var missed: float = float(plain[2])
+	if band == 1 and missed < untaken:
+		out.append("띠 1인데 한 번 어김 %d가 안 맡음 %d보다 낮음" % [int(missed), int(untaken)])
+	elif band == 2 and (missed >= untaken or taken < untaken * 1.15):
+		out.append("띠 2의 부호가 깨짐 — 한 번 어김 %d · 안 맡음 %d · 맡음 %d (어김 < 안 맡음, 맡음 ≥ 안 맡음 × 1.15)" % [int(missed), int(untaken), int(taken)])
+	elif band >= 3 and missed > untaken * 0.85:
+		out.append("띠 %d인데 한 번 어김 %d가 안 맡음 %d의 0.85배를 넘음" % [band, int(missed), int(untaken)])
+	return out
+
+
+## T575 덤의 띠(R11c D3 · D6, 5353 · 5355): 진짜 판의 덤 값이 그 판 첫날의 띠를 따르는가.
+func t575_extra_band() -> String:
+	var errs: Array[String] = []
+	var schedule := load(Session.SCHEDULE_PATH) as DaySchedule
+	var path_tests := PathTests.new()
+	var pool_mod := PoolModTests.new()
+	var all := CommissionLibrary.load_tree(COMMISSION_DIR)
+	var seen := 0
+	for c: Commission in all:
+		var file := c.resource_path.get_file()
+		if c.extra_order == null or not REAL_EXTRA.has(file):
+			continue
+		seen += 1
+		var stem := file.get_basename()
+		var days: Array = path_tests._days_of(c, schedule)
+		if days.is_empty():
+			errs.append("[① %s] 첫날을 못 찾음" % file)
+			continue
+		var first := int(days[0])
+		var bands := {}
+		for d in days:
+			first = mini(first, int(d))
+			bands[path_tests._band(int(d))] = true
+		_expect(errs, bands.size() == 1, "[① %s] 두 띠에 걸쳐 섬 %s" % [file, str(bands.keys())])
+		var band: int = path_tests._band(first)
+		var key: String = MONEY_FILES.get(file, "")
+		var plain: Array = []
+		if MONEY.has(key):
+			plain = (MONEY[key] as Dictionary)["plain"]
+		else:
+			errs.append("[③ %s] MONEY_FILES · MONEY에 줄이 없음" % file)
+		for line in _band_judge(band, _penalty_value(c.extra_order.modifier), c.extra_order.tip_bonus, c.tip_max, plain):
+			errs.append("[①②③ %s] %s" % [file, line])
+		if c.extra_order.modifier is TimedCondition:
+			var bell := (c.extra_order.modifier as TimedCondition).bell_sec
+			if not EXTRA_LEN.has(stem):
+				errs.append("[④ %s] EXTRA_LEN에 줄이 없음" % file)
+			else:
+				var length: float = float((EXTRA_LEN[stem] as Array)[0])
+				if band == 1:
+					_expect(errs, bell == int(ceilf(length / 5.0)) * 5, "[④ %s] 띠 1 종 %d (기대 %d)" % [file, bell, int(ceilf(length / 5.0)) * 5])
+				else:
+					var q := float(bell) / length
+					var ceil_q: float = PathTests.BEFORE_CEIL[band - 1] - 0.10
+					_expect(errs, q >= 0.70 - PathTests.EPS and q <= ceil_q + PathTests.EPS, "[④ %s] q %.2f가 0.70~%.2f 밖" % [file, q, ceil_q])
+		if R11C_FILES.has(stem):
+			var kind := pool_mod._mod_class(c.extra_order.modifier)
+			var same := 0
+			for other: Commission in all:
+				if other.opponent == null or c.opponent == null or other.opponent.resource_path != c.opponent.resource_path:
+					continue
+				var counted := other.extra_order != null and other.extra_order.modifier != null and pool_mod._mod_class(other.extra_order.modifier) == kind
+				for m: CommissionCondition in other.modifiers:
+					if pool_mod._mod_class(m) == kind:
+						counted = true
+				if counted:
+					same += 1
+			_expect(errs, same <= 2, "[⑤ %s] 같은 상대 · 같은 종류(%s)의 덧조건 + 덤 판이 %d (상한 2)" % [file, kind, same])
+		print("INFO T575 %s 첫날 %d · 띠 %d · 감점 %d · 팁 몫 %d · 돈 표 %s" % [file, first, band, _penalty_value(c.extra_order.modifier), c.extra_order.tip_bonus, str(plain)])
+	_expect(errs, seen == REAL_EXTRA.size(), "[①] 덤 판 %d (기대 %d)" % [seen, REAL_EXTRA.size()])
+	# ⑥ 반증 — 지어낸 값이 실패하는지
+	var good_two: Array = [70, 87, 65, 23]
+	_expect(errs, not _band_judge(2, 25, 17, 25, good_two).is_empty(), "[⑥ ⓐ] 띠 2에 감점 25가 통과함")
+	_expect(errs, not _band_judge(1, 25, 17, 25, [100, 115, 102, 44]).is_empty(), "[⑥ ⓑ] 띠 1에 팁 2/3이 통과함")
+	_expect(errs, not _band_judge(2, 30, 17, 25, [70, 87, 70, 23]).is_empty(), "[⑥ ⓒ] 띠 2에 한 번 어김 ≥ 안 맡음이 통과함")
+	_expect(errs, not _band_judge(3, 35, 25, 25, [100, 120, 90, 40]).is_empty(), "[⑥ ⓓ] 띠 3에 한 번 어김 = 안 맡음 × 0.9가 통과함")
+	_expect(errs, _band_judge(2, 30, 17, 25, good_two).is_empty(), "[⑥ 통제] 띠 2의 올바른 값이 실패함")
 	return _result(errs)
 
 
@@ -870,8 +998,284 @@ func _check_money(errs: Array[String]) -> void:
 		for key: String in ["plain", "haggle"]:
 			var want: Array = (MONEY[trial] as Dictionary)[key]
 			var got: Array[int] = []
-			for line in 4:
+			for line in want.size():
 				got.append(_money(errs, trial, key == "haggle", line))
 			print("INFO T556 ⑩ %s %s 합 %s (표 %s)" % [trial, key, str(got), str(want)])
-			for line in 4:
+			for line in want.size():
 				_expect(errs, got[line] == int(want[line]), "[⑩ %s %s 줄%d] 정산 합 %d (표 %d)" % [trial, key, line, got[line], int(want[line])])
+
+
+# ================================================================ T562 말풍선 규칙
+
+## 덤 판마다 카드 꼴의 카운터 말풍선을 글꼴로 세어 한도 안인지 본다(5306). 반증 ⑤a가 R10d의 두 줄 꼴을 실패로 잡는지 가른다.
+func t562_bubble() -> String:
+	var errs: Array[String] = []
+	var seen := 0
+	for dir_path: String in [COMMISSION_DIR, TRIAL_DIR]:
+		for c: Commission in CommissionLibrary.load_tree(dir_path):
+			if c.extra_order == null:
+				continue
+			seen += 1
+			_check_bubble_card(errs, c)
+	_expect(errs, seen >= 3, "[③] 덤 판이 %d개뿐 — 시험 둘 + bet_falls가 서야 함(판을 못 찾음)" % seen)
+	var washer := load(WASHER_PATH) as Commission
+	if washer == null or washer.extra_order == null:
+		print("INFO T562 ② 넬라 덤 없음 — 건너뜀")
+	else:
+		for real: Array in REAL_DAYS:
+			_check_bubble_real(errs, int(real[0]), real[1] as Array, int(real[2]))
+		_check_refutation_real(errs)
+	_check_refutation(errs)
+	return _result(errs)
+
+
+# T562 ②: 진짜 하루 꼴 — 넬라가 서는 날(6일차 셋째 · 7일차 둘째)과 그 날의 플래그 · 앞서 치를 손님 수(ui_shots의 counter-tale-first · -return과 같다).
+const REAL_DAYS := [
+	[6, ["tomaso_helped", "sparred_master"], 2],
+	[7, ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master"], 1],
+]
+
+
+## 진짜 일정 · 평판 규칙의 하루 아침에서 before명을 치르고 다음 손님의 카운터에 선 DayState(ui_shots의 _tale_morning · _tale_meet).
+func _real_day(day_number: int, flags_value: Array, before: int) -> DayState:
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), load(Session.SCHEDULE_PATH), load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 999, "owned": [],
+		"reputation": 20, "dice_seed": 7, "flags": flags_value + ["story.prologue"]})
+	for step in before:
+		day.accept()
+		day.finish_duel(_d._record(DT.EndReason.CONDITION))
+		day.proceed()
+	return day
+
+
+func _check_bubble_real(errs: Array[String], day_number: int, flags_value: Array, before: int) -> void:
+	var day := _real_day(day_number, flags_value, before)
+	var tag := "② %d일차" % day_number
+	var current := day.current_commission()
+	if current == null or current.resource_path.get_file() != "washer_ledger.tres":
+		errs.append("[%s] 선 손님이 넬라가 아님(%s) — 일정이 바뀜, 찍기의 counter-tale-first · -return도 함께 볼 것" % [tag, current.client_name if current != null else "없음"])
+		return
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
+	var first := _bubble_need(screen)
+	_d._press(screen, "ExtraOrder")
+	var after := _bubble_need(screen)
+	_expect_bubble(errs, "%s 맡기 전" % tag, first)
+	_expect_bubble(errs, "%s 맡은 뒤" % tag, after)
+	if not first.is_empty() and not after.is_empty():
+		print("INFO T562 ② %d일차 맡기 전 %.0f/%.0f · 맡은 뒤 %.0f/%.0f · 여유 %.0f" % [day_number, float(first["tall"]), float(first["bottom"]), float(after["tall"]), float(after["bottom"]), BUBBLE_TALL_MAX - maxf(float(first["tall"]), float(after["tall"]))])
+	screen.free()
+
+
+## 판 하나를 찍기와 같은 하루(경제 · 카탈로그 · 평판 규칙, 뒤에 고리대금 · 가난한 손님)의 첫 손님으로 세운다.
+func _card_day(c: Commission, day_number: int, flags: Array) -> DayState:
+	var list_of: Array[Commission] = [c, load(USURER_PATH) as Commission, load(POOR_PATH) as Commission]
+	var day := DayState.new(load(ECONOMY_PATH) as EconomyRules, _data_of(list_of), load(Session.CATALOG_PATH) as UpgradeCatalog, null, load(Session.REPUTATION_PATH) as ReputationRules)
+	day.day_number = day_number
+	day.flags = PackedStringArray(flags)
+	return day
+
+
+func _check_bubble_card(errs: Array[String], c: Commission) -> void:
+	var file := c.resource_path.get_file()
+	var card: Array = CARD_DAYS.get(file, [1, []])
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, _card_day(c, int(card[0]), card[1] as Array))
+	if bool(screen.call("is_paging")):
+		errs.append("[① %s] 쪽으로 듣는 중이라 덤 줄이 숨음 — 사연이 쪽으로 갈림" % file)
+		screen.free()
+		return
+	var before := _bubble_need(screen)
+	_d._press(screen, "ExtraOrder")
+	var after := _bubble_need(screen)
+	_expect_bubble(errs, "① %s 맡기 전" % file, before)
+	_expect_bubble(errs, "① %s 맡은 뒤" % file, after)
+	if not before.is_empty() and not after.is_empty():
+		var worst := maxf(float(before["tall"]), float(after["tall"]))
+		print("INFO T562 ① %s 맡기 전 %.0f/%.0f · 맡은 뒤 %.0f/%.0f · 여유 %.0f" % [file, float(before["tall"]), float(before["bottom"]), float(after["tall"]), float(after["bottom"]), BUBBLE_TALL_MAX - worst])
+	screen.free()
+
+
+## 한도(높이 440 · 글 바닥 494)와 덤 한 줄을 본다.
+func _expect_bubble(errs: Array[String], tag: String, need: Dictionary) -> void:
+	if need.is_empty():
+		errs.append("[%s] 말풍선 상자를 못 찾음" % tag)
+		return
+	_expect(errs, float(need["tall"]) <= BUBBLE_TALL_MAX, "[%s] 말풍선 필요 높이 %.0f가 %.0f보다 큼" % [tag, float(need["tall"]), BUBBLE_TALL_MAX])
+	_expect(errs, float(need["bottom"]) <= BUBBLE_BOTTOM_MAX, "[%s] 글 바닥 %.0f가 %.0f보다 큼" % [tag, float(need["bottom"]), BUBBLE_BOTTOM_MAX])
+	_expect(errs, int(need["extra_lines"]) == 1, "[%s] 덤 글이 %d줄(한 줄이어야 함)" % [tag, int(need["extra_lines"])])
+
+
+## 말풍선 상자의 보이는 자식 높이 합으로 필요 높이(tall)와 글 바닥(bottom)을 센다. 헤드리스에서는 줄바꿈 라벨의 높이가 폭이 서기 전 값이라 글꼴로 센다(counter_pages_tests 933행의 길).
+func _bubble_need(screen: Node) -> Dictionary:
+	_pages._layout_now(screen)
+	_pages._layout_now(screen)
+	var dialogue := screen.find_child("Dialogue", true, false) as Control
+	if dialogue == null:
+		return {}
+	var box := dialogue.get_parent() as BoxContainer
+	var panel: Node = box
+	while panel != null and not (panel is PanelContainer):
+		panel = panel.get_parent()
+	if box == null or panel == null:
+		return {}
+	var shown := 0
+	var height := 0.0
+	for child in box.get_children():
+		var control := child as Control
+		if control == null or not control.visible:
+			continue
+		shown += 1
+		var label := control as Label
+		if label != null and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			height += _wrapped_height(label, BUBBLE_TEXT_WIDTH)
+		else:
+			height += control.get_combined_minimum_size().y
+	if shown > 1:
+		height += float(box.get_theme_constant("separation")) * float(shown - 1)
+	var extra_lines := 0
+	var extra := box.find_child("ExtraLine", true, false) as Label
+	if extra != null and extra.visible:
+		extra_lines = _line_count(extra, BUBBLE_TEXT_WIDTH)
+	# 상자 둘레는 크기 차로 재지 않는다 — 헤드리스의 box.size.y는 줄바꿈 전의 묵은 값이라 맡기 전 꼴에서 음수가 났다.
+	var pad := 0.0
+	var margin := box.get_parent() as MarginContainer
+	if margin != null:
+		pad += float(margin.get_theme_constant("margin_top") + margin.get_theme_constant("margin_bottom"))
+	var panel_style := (panel as Control).get_theme_stylebox("panel")
+	if panel_style != null:
+		pad += panel_style.get_minimum_size().y
+	return {
+		"tall": height + pad,
+		"bottom": box.get_global_rect().position.y + height,
+		"extra_lines": extra_lines,
+	}
+
+
+func _line_count(label: Label, width: float) -> int:
+	var paragraph := TextParagraph.new()
+	paragraph.add_string(label.text, label.get_theme_font("font"), label.get_theme_font_size("font_size"))
+	paragraph.width = width
+	return maxi(paragraph.get_line_count(), 1)
+
+
+## 줄 수 × 글꼴 줄 높이 + 줄 사이 + 바탕 여백. 라벨이 스스로 아는 최소 높이보다 작게 세지 않는다.
+func _wrapped_height(label: Label, width: float) -> float:
+	var lines := _line_count(label, width)
+	var font := label.get_theme_font("font")
+	var size := label.get_theme_font_size("font_size")
+	var counted := float(lines) * font.get_height(size) + float(lines - 1) * float(label.get_theme_constant("line_spacing"))
+	var style := label.get_theme_stylebox("normal")
+	if style != null:
+		counted += style.get_minimum_size().y
+	return maxf(label.get_minimum_size().y, counted)
+
+
+## ⑤a 반증: 넬라의 카드 꼴 사본에 R10d의 두 줄 덤 글을 얹으면 규칙이 실패를 내고 그 수가 counterfit의 459 · 513 근처여야 한다.
+func _check_refutation(errs: Array[String]) -> void:
+	var washer := (load(WASHER_PATH) as Commission).duplicate(true) as Commission
+	var extra := ExtraOrder.new()
+	extra.modifier = _forbid(ForbidCondition.Kind.THRUST)
+	extra.tip_bonus = 10
+	extra.ask_line = R10D_ASK
+	extra.done_line = R10D_DONE
+	extra.missed_line = R10D_MISSED
+	washer.extra_order = extra
+	var card: Array = CARD_DAYS["washer_ledger.tres"]
+	var day := _card_day(washer, int(card[0]), card[1] as Array)
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
+	var line := screen.find_child("ExtraLine", true, false) as Label
+	if line == null:
+		errs.append("[⑤a] 사본의 카운터에 ExtraLine이 없음")
+		screen.free()
+		return
+	line.text = R10D_OFFER % [extra.ask_line, extra.modifier.describe(), day.extra_tip_gain()]
+	var need := _bubble_need(screen)
+	screen.free()
+	if need.is_empty():
+		errs.append("[⑤a] 말풍선 상자를 못 찾음")
+		return
+	var tall := float(need["tall"])
+	var bottom := float(need["bottom"])
+	print("INFO T562 ⑤a 셈 %.0f/%.0f · 기준 %.0f/%.0f" % [tall, bottom, R10D_TALL, R10D_BOTTOM])
+	_expect(errs, tall > BUBBLE_TALL_MAX or bottom > BUBBLE_BOTTOM_MAX, "[⑤a] 규칙이 R10d의 두 줄 꼴을 못 잡음(%.0f/%.0f)" % [tall, bottom])
+	_expect(errs, absf(tall - R10D_TALL) <= 6.0, "[⑤a] 셈 높이 %.0f가 기준 %.0f에서 6보다 멀다" % [tall, R10D_TALL])
+	_expect(errs, absf(bottom - R10D_BOTTOM) <= 6.0, "[⑤a] 셈 글 바닥 %.0f가 기준 %.0f에서 6보다 멀다" % [bottom, R10D_BOTTOM])
+
+
+## ⑤b 반증: 진짜 하루 6일차 꼴(counter-tale-first)에 R10d의 두 줄 글을 얹으면 같은 기준 수(459 · 513 — 그때 counterfit이 잰 두 장이 같았다, 5285)에 닿는다.
+func _check_refutation_real(errs: Array[String]) -> void:
+	var real: Array = REAL_DAYS[0]
+	var day := _real_day(int(real[0]), real[1] as Array, int(real[2]))
+	var current := day.current_commission()
+	if current == null or current.extra_order == null:
+		errs.append("[⑤b] 진짜 6일차 셋째 손님에 덤이 없음")
+		return
+	var screen: Node = _d._spawn_screen(Session.COUNTER_PATH, day)
+	var line := screen.find_child("ExtraLine", true, false) as Label
+	if line == null:
+		errs.append("[⑤b] 진짜 하루의 카운터에 ExtraLine이 없음")
+		screen.free()
+		return
+	line.text = R10D_OFFER % [current.extra_order.ask_line, current.extra_order.modifier.describe(), day.extra_tip_gain()]
+	var need := _bubble_need(screen)
+	screen.free()
+	if need.is_empty():
+		errs.append("[⑤b] 말풍선 상자를 못 찾음")
+		return
+	var tall := float(need["tall"])
+	var bottom := float(need["bottom"])
+	print("INFO T562 ⑤b 셈 %.0f/%.0f · 기준 %.0f/%.0f" % [tall, bottom, R10D_TALL, R10D_BOTTOM])
+	_expect(errs, tall > BUBBLE_TALL_MAX or bottom > BUBBLE_BOTTOM_MAX, "[⑤b] 규칙이 R10d의 두 줄 꼴을 못 잡음(%.0f/%.0f)" % [tall, bottom])
+	_expect(errs, absf(tall - R10D_TALL) <= 6.0, "[⑤b] 셈 높이 %.0f가 기준 %.0f에서 6보다 멀다" % [tall, R10D_TALL])
+	_expect(errs, absf(bottom - R10D_BOTTOM) <= 6.0, "[⑤b] 셈 글 바닥 %.0f가 기준 %.0f에서 6보다 멀다" % [bottom, R10D_BOTTOM])
+
+
+
+# ================================================================ T576 덤만으로 반쯤 (R11c D2)
+
+const OWN_PARTIAL := "의뢰인의 반쯤 줄"
+
+
+## 기본 점수 base_score · 덤 감점 cut · 어긴 횟수 hits · 맡음 여부로 한 판을 돌린 결과.
+func _partial_case(base_score: int, cut: int, hits: int, take: bool) -> Dictionary:
+	var commission := _client("갑", base_score)
+	commission.partial_line = OWN_PARTIAL
+	(commission.extra_order.modifier as ForbidCondition).penalty_per = cut
+	var guests: Array[Commission] = [commission]
+	var day := _day_of(guests)
+	var record := _clean_record()
+	for i in hits:
+		record.add({"type": DuelRecord.ATTACK, "t": 1.0 + i, "part": DT.Part.TORSO, "direction": DT.Direction.CENTER,
+			"height": DT.Height.MID, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
+	var result := _fight(day, record, take)
+	result["_floor"] = day.settle_rules().tip_floor
+	return result
+
+
+func _partial_words(result: Dictionary) -> String:
+	return SettlementScript.reaction_words(result, int(result["_floor"]))
+
+
+func t576_extra_only_partial() -> String:
+	var errs: Array[String] = []
+	# ① 덤만으로 팁 문턱(70)으로 내려옴: 100 - 30 = 70
+	var only := _partial_case(100, 30, 1, true)
+	_expect(errs, int(only["score"]) == 70 and str(only["partial_line"]) == "" and _partial_words(only) == SettlementScript.REACTION_PARTIAL,
+		"[①] score %s · partial_line '%s' · 반응 '%s'" % [str(only["score"]), str(only["partial_line"]), _partial_words(only)])
+	# ② 본 조건도 깎인 판(65 - 30 = 35, 덤이 없어도 65): 의뢰인의 줄 그대로
+	var both := _partial_case(65, 30, 1, true)
+	_expect(errs, int(both["score"]) == 35 and str(both["partial_line"]) == OWN_PARTIAL and _partial_words(both) == OWN_PARTIAL,
+		"[②] score %s · partial_line '%s'" % [str(both["score"]), str(both["partial_line"])])
+	# ③ 안 맡은 판 · 덤을 지킨 판
+	var untaken := _partial_case(70, 30, 1, false)
+	var kept := _partial_case(70, 30, 0, true)
+	_expect(errs, str(untaken["partial_line"]) == OWN_PARTIAL and str(kept["partial_line"]) == OWN_PARTIAL,
+		"[③] 안 맡은 '%s' · 지킨 '%s'" % [str(untaken["partial_line"]), str(kept["partial_line"])])
+	# ④ 띠 1 꼴(금지 25)을 두 번 어김: 100 - 50 = 50
+	var twice := _partial_case(100, 25, 2, true)
+	_expect(errs, int(twice["score"]) == 50 and str(twice["partial_line"]) == "" and _partial_words(twice) == SettlementScript.REACTION_PARTIAL,
+		"[④] score %s · partial_line '%s'" % [str(twice["score"]), str(twice["partial_line"])])
+	# ⑤ 반증: D2가 없던 셈(결과 사전의 줄을 그대로 둠)은 ①에서 의뢰인의 줄을 낸다
+	var before: Dictionary = only.duplicate()
+	before["partial_line"] = OWN_PARTIAL
+	_expect(errs, _partial_words(before) == OWN_PARTIAL and _partial_words(before) != _partial_words(only), "[⑤] D2 없는 셈이 ①과 같은 반응을 냄")
+	return _result(errs)

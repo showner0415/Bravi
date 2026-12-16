@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+[ext_resource type="Script" path="res://scripts/commission/extra_order.gd" id="8_extra"]
 
 [sub_resource type="Resource" id="condition_hold"]
 script = ExtResource("3_hold")
@@ -14,17 +16,31 @@ early_touch_penalty = 35
 early_hint = "아직이에요"
 ready_text = "이제 쳐요"
 
+[sub_resource type="Resource" id="extra_modifier"]
+script = ExtResource("7_forbid")
+kind = 0
+penalty_per = 25
+
+[sub_resource type="Resource" id="extra_order"]
+script = ExtResource("8_extra")
+modifier = SubResource("extra_modifier")
+tip_bonus = 10
+ask_line = "할 수 있다면 다 받은 뒤에도 찌르지는 말아 주세요."
+done_line = "세라피나가 장부를 뒤져도 찌른 데가 없대요."
+missed_line = "세라피나가 찌른 자리에 밑줄을 그었대요."
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "세탁부 넬라"
-dialogue = "토마소 아저씨가 여긴 품삯 떼인 사람 일도 받는다길래 따라왔거든요. 강 위 염색장이 찌꺼기를 흘려 빨래터 천이 죄다 얼룩이에요. 길드도 그쪽 편이라 대리인끼리 겨룬대요. 염색장 쪽은 건너편 의뢰소가 멋쟁이 로렌초를 빌려 세웠고, 세라피나가 곁에서 장부를 든대요. 피하거나 먼저 찌르면 비겁하다고 적어 뒤집는대요. 세 번 스치면 성나 뛰어든대요.
-그 멋쟁이는 몸을 움츠렸다가 뛰어들어요. 이번엔 물러서지 말고 막아서 받아 주세요. 붙으면 엉키기 전에 한 걸음 빼고요. 실컷 받아 준 다음에 이기면 돼요."
+dialogue = "토마소 아저씨가 여긴 품삯 떼인 사람 일도 받는다길래 따라왔거든요. 강 위 염색장이 찌꺼기를 흘려 빨래터 천이 얼룩이에요. 길드도 그쪽 편이라 대리인끼리 겨룬대요. 염색장 쪽은 건너편 의뢰소가 멋쟁이 로렌초를 빌려 세웠고, 세라피나가 곁에서 장부를 든대요. 피하거나 먼저 칼 대면 비겁하다고 적어 뒤집는대요. 세 번 스치면 성나 뛰어든대요.
+그 멋쟁이는 몸을 움츠렸다가 뛰어들어요. 물러서지 말고 막아서 여덟 번 받아 주세요. 붙으면 엉키기 전에 한 걸음 빼고요. 실컷 받아 준 다음에 이기면 돼요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+extra_order = SubResource("extra_order")
 base_reward = 40
 tip_max = 20
 reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}

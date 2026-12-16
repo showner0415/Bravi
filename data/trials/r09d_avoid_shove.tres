@@ -20,7 +20,7 @@ penalty_per = 25
 script = ExtResource("1_commission")
 client_name = "신부 어머니 조반나"
 dialogue = "신부 어머니 조반나예요. 제빵사 굴리엘모가 혼례 행렬 앞을 막고 서서 시비를 건답니다. 그 사람은 붙어 서 있으면 셋째에 밀쳐 낸다지요.
-하객들 앞에서 신부 집 사람이 밀려나는 꼴은 못 봐요. 붙는 건 한두 번까지만, 그 밀치기는 한 번도 부르지 마세요. 그리고 피 한 방울로 끝내 주세요."
+하객들 앞에서 신부 집 사람이 밀려나는 꼴은 못 봐요. 붙는 건 한두 번까지만, 그 밀치기는 한 번도 부르지 마세요. 그리고 머리는 빼고 피 한 방울로 끝내 주세요."
 opponent = ExtResource("5_opponent")
 stage = ExtResource("6_stage")
 client_portrait = ExtResource("7_portrait")

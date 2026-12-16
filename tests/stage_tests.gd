@@ -55,6 +55,7 @@ const ASSIGNED := {
 	"anselmo_bastiano_kept.tres": "piazza.tres", "anselmo_bastiano_failed.tres": "piazza.tres", "anselmo_bastiano_declined.tres": "piazza.tres",
 	"circuit_adele.tres": "piazza.tres", "circuit_prudenza.tres": "alley.tres",
 	"purse_nella.tres": "court.tres", "purse_tomaso.tres": "alley.tres", "league_serafina.tres": "piazza.tres", "league_leandro.tres": "court.tres",
+	"rite_anselmo.tres": "piazza.tres", "rite_lamberto.tres": "court.tres",
 	"inn_1.tres": "court.tres", "inn_2.tres": "alley.tres", "inn_3.tres": "court.tres",
 	"letter_1.tres": "alley.tres", "letter_2.tres": "piazza.tres", "letter_3.tres": "court.tres", "letter_4.tres": "alley.tres",
 	"dandy_refusal.tres": "piazza.tres", "porter_stage.tres": "court.tres", "draper_customs.tres": "piazza.tres",
@@ -62,9 +63,12 @@ const ASSIGNED := {
 	"hive_verdict.tres": "court.tres", "boar_ribbon.tres": "piazza.tres", "watch_ring.tres": "piazza.tres",
 	"leaflet_1.tres": "court.tres", "leaflet_2.tres": "alley.tres", "leaflet_3.tres": "court.tres", "leaflet_4.tres": "court.tres",
 	"marketday_1.tres": "piazza.tres", "marketday_2.tres": "piazza.tres", "marketday_3.tres": "piazza.tres", "marketday_4.tres": "piazza.tres",
+	"vineyard_1.tres": "court.tres", "vineyard_2.tres": "alley.tres", "vineyard_3.tres": "court.tres", "vineyard_4.tres": "court.tres",
+	"ferry_1.tres": "alley.tres", "ferry_2.tres": "piazza.tres", "ferry_3.tres": "alley.tres", "ferry_4.tres": "piazza.tres",
 	"ines_mill.tres": "alley.tres", "draper_tent.tres": "piazza.tres", "tomaso_oven.tres": "alley.tres", "dance_masque.tres": "piazza.tres",
 	"giovanna_chest.tres": "court.tres", "usurer_tavern.tres": "alley.tres", "hatter_apprentice.tres": "piazza.tres",
 	"adele_pass.tres": "alley.tres", "pippo_smoke.tres": "alley.tres", "gambler_tent.tres": "piazza.tres", "orsola_moot.tres": "court.tres", "hive_boar.tres": "court.tres", "dojo_zanobi.tres": "piazza.tres",
+	"ottavia_bread.tres": "piazza.tres", "pasqua_shelf.tres": "court.tres", "giovanna_silk.tres": "alley.tres", "leandro_tally.tres": "piazza.tres", "nella_pipe.tres": "alley.tres", "matteo_yard.tres": "court.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

@@ -17,7 +17,7 @@ hit_penalty = 30
 [sub_resource type="Resource" id="modifier_x"]
 script = ExtResource("7_timed")
 kind = 1
-bell_sec = 60
+bell_sec = 65
 miss_penalty = 50
 
 [resource]
@@ -26,7 +26,7 @@ client_name = "양봉가 체칠리아"
 dialogue = "양봉가 체칠리아입니다. 칙령 초안이 붙은 뒤로 판관 나리가 항소까지 갔던 언덕 일을 들으러 저를 부르셨습니다. 그 판의 값을 말씀드렸습니다. 피 냄새가 벌을 사납게 하고, 사나운 벌은 이웃을 쏜다고요. 이번엔 과수원 집이 꽃 일로 로렌초를 빌렸습니다. 요즘은 칼을 한 번 더 거두었다 찌른다는 말도 있습니다. 그 사람은 세 번 스치면 성나서 뛰어든답니다.
 몸통에 한 줄, 다른 데는 베지 마세요. 제 말이 끝나는 저녁 종이 울린 뒤에 무너뜨려 끝내 주세요. 이번엔 제가 먼저 물러서지 않겠습니다."
 opponent = ExtResource("4_opponent")
-opponent_posture_max = 7
+opponent_posture_max = 5
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")

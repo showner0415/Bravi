@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ottavia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "야경대장 오타비아"
+dialogue = "야경대장 오타비아예요. 굴리엘모 씨의 새벽 빵 줄이 광장 길을 다 막아서 골목으로 돌려 달랬더니 칼을 들었어요. 야경대는 먼저 칼을 못 들어요. 그분은 붙어 있으면 셋째에 밀친대요.
+줄 선 사람들 앞이니 칼 든 팔에 한 줄만 내 주세요. 스치기만 해도 돼요. 다른 데는 스치지도 마시고요. 칼만 내리면 줄은 제가 옮겨요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "팔에 한 줄 나자 칼을 내리고 줄을 골목으로 돌렸어요. 빵은 야경대에도 한 덩이 왔고요."
+decline_line = "그럼 해 뜨기 전에 대원들을 줄 옆에 세워 두지요. 규정대로요."
+fail_line = "광장 길은 막힌 채예요. 야경대 일지에 적을 말이 없네요. 값은 못 드려요."
+partial_line = "팔에 줄은 났는데 다른 데도 스쳤어요. 조금 덜게요."
+haggle_agree_line = "야경대 비용에서 조금 더 내지요."
+haggle_refuse_line = "규정에 적힌 비용은 거기까지예요."

@@ -14,14 +14,14 @@ script = ExtResource("3_cond")
 [sub_resource type="Resource" id="modifier_before_bell"]
 script = ExtResource("4_timed")
 kind = 0
-bell_sec = 65
+bell_sec = 55
 miss_penalty = 30
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "자노비의 누이 프루덴차"
 dialogue = "프루덴차입니다. 동생이 옛 판의 칼로 로렌초를 부르려 합니다. 그 사람이 답하기 전에, 같은 칼과 첫 피에서 끝나는 판을 장터에 먼저 세우고 싶습니다. 로렌초는 세 번 스치면 성나서 뛰어든다고 합니다.
-장이 파하는 종이 울리기 전에 끝내 주세요. 구경꾼이 흩어지면 보일 사람이 없습니다. 첫 피면 끝나는 판도 이름이 선다는 걸 동생이 봐야 합니다."
+장이 파하는 종이 울리기 전에 끝내 주시고, 얼굴은 피해 주세요. 구경꾼이 흩어지면 보일 사람이 없습니다. 첫 피면 끝나는 판도 이름이 선다는 걸 동생이 봐야 합니다."
 opponent = ExtResource("5_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

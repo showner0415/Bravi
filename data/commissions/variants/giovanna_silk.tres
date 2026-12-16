@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/giovanna.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "신부 어머니 조반나"
+dialogue = "신부 어머니 조반나예요. 사돈댁 빵 줄 곁에 딸이 집 베틀로 짠 비단을 걸었더니, 견직 길드 시험관 마르치아가 길드 표 없는 비단은 걷으라 해요. 허리를 두 번 스치면 되묻는 사람이에요.
+옛말에 장터 시비는 발을 물리면 끝난다 했지요. 다리에 한 줄만 내 주세요. 스치기만 해도 되고, 다른 데는 스치지도 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "다리에 한 줄 나자 시험관이 발을 물렸어요. 비단은 그 자리에 걸려 있어요."
+decline_line = "그럼 비단은 집 안에 걸어 두지요. 옛말도 문밖에선 힘이 없네요."
+fail_line = "비단을 걷었어요. 딸 볼 낯이 없네요. 값은 못 드려요."
+partial_line = "한 줄은 났는데 다른 데도 스쳤어요. 조금 덜게요."
+haggle_agree_line = "혼례 치르고 남은 몫에서 조금 더 얹지요."
+haggle_refuse_line = "베틀 집 살림으론 거기까지예요."

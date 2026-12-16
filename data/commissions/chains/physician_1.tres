@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/taddeo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="7_timed"]
 
 [sub_resource type="Resource" id="condition_spar"]
 script = ExtResource("3_spar")
@@ -14,17 +15,24 @@ partial_scores = PackedInt32Array(0, 25, 50)
 wound_score = 0
 hold_hint = "치지 마라"
 
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_timed")
+kind = 0
+bell_sec = 95
+miss_penalty = 30
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "의사 타데오"
 dialogue = "의사 타데오요. 작년 봄 역병 때 이 성에 남은 의사는 나 하나였소. 별장에서 돌아온 조합 원로가, 회관에서 맹세하지 않은 의사는 약을 못 짓는다는 조항을 꺼냈소. 원로는 제 돈으로 법학부 학생 페루초를 대리로 샀소. 요즘은 교본에 없는 한 박을 섞는다는 말도 있소. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다 하오.
-피는 보지 마시오. 역병 한 해에 볼 피는 다 봤소. 세 번 무너뜨리면 조항은 회관 서랍으로 돌아간다 했소."
+피는 보지 마시오. 역병 한 해에 볼 피는 다 봤소. 세 번 무너뜨리면 조항은 회관 서랍으로 돌아간다 했소. 회관 종이 울리기 전에 끝내 주시오."
 opponent = ExtResource("4_opponent")
-opponent_posture_max = 3
-opponent_recover_posture = 2
+opponent_posture_max = 4
+opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 45
 tip_max = 25
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
@@ -32,6 +40,6 @@ haggle_min_stars = 3
 success_line = "학생이 세 번 무너지고는 교본을 덮었소. 약방 문은 열어 두겠소."
 decline_line = "그렇소. 약방 문엔 내가 직접 서 있겠소."
 fail_line = "학생이 서 있었소. 조항은 회관 문에 붙었지만 약은 계속 짓겠소."
-partial_line = "무너지긴 했는데 세 번이 안 됐소. 모자란 만큼 덜겠소."
+partial_line = "세 번이 안 됐거나 종이 먼저 울렸소. 모자란 만큼 덜겠소."
 sets_flags = PackedStringArray("chain.physician.1")
 excluded_flags = PackedStringArray("chain.physician.1")

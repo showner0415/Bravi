@@ -8,6 +8,7 @@ const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const StoryWalk := preload("res://tests/story_walk.gd")
 const SwapMods := preload("res://tests/swap_mod_tests.gd")
 const PoolSwap := preload("res://tests/pool_mod_tests.gd")
+const DifficultyPath := preload("res://tests/difficulty_path_tests.gd")
 
 const COMMISSION_DIR := "res://data/commissions"
 const PART := DT.Part
@@ -15,7 +16,7 @@ const PART := DT.Part
 ## 파일 이름 → {"part": 본 조건 부위, "mod": "forbid" | "timed", "kind": 덧조건 kind} + 106의 갈래 칸 "main"(기본 "part" · "first_blood"는 부위 · 감점 칸을 건너뜀) · "graze"(기본 0)
 const R08E_FILES := {
 	"letter_1": {"main": "first_blood", "mod": "forbid", "kind": 0},
-	"inn_2": {"main": "first_blood", "mod": "timed", "kind": 1},
+	"inn_2": {"main": "first_blood", "mod": "timed", "kind": 0},
 	"letter_2": {"main": "first_blood", "mod": "timed", "kind": 0},
 	"marketday_4": {"main": "first_blood", "mod": "timed", "kind": 0},
 	"letter_4": {"part": PART.LEGS, "graze": 10, "mod": "forbid", "kind": 1},
@@ -31,6 +32,9 @@ const R08E_FILES := {
 	"hive_verdict": {"part": PART.TORSO, "mod": "timed", "kind": 1},
 	"watch_ring": {"main": "first_blood", "mod": "forbid", "kind": 1},
 	"giovanna_chest": {"part": PART.SWORD_ARM, "mod": "forbid", "kind": 1},  # 113c가 한 줄(2983)
+	"leandro_tally": {"part": PART.TORSO, "mod": "forbid", "kind": 1},  # 116c(3052)
+	"vineyard_3": {"main": "first_blood", "mod": "timed", "kind": 1},  # 116(3041)
+	"ferry_4": {"part": PART.TORSO, "graze": 10, "mod": "timed", "kind": 0},  # 116(3041)
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
@@ -74,7 +78,7 @@ func t523_overlay_data() -> String:
 			with_mods[stem] = true
 	# ① 덧조건이 있는 판의 파일 집합 == 표의 열쇠 집합
 	for stem: String in with_mods.keys():
-		_expect(errs, R08E_FILES.has(stem) or SwapMods.R09F_FILES.has(stem) or PoolSwap.R10C_FILES.has(stem) or PoolSwap.R10C2_FILES.has(stem), "[① %s] 표에 없는데 덧조건이 있다" % stem)
+		_expect(errs, R08E_FILES.has(stem) or SwapMods.R09F_FILES.has(stem) or PoolSwap.R10C_FILES.has(stem) or PoolSwap.R10C2_FILES.has(stem) or PoolSwap.R11B_FILES.has(stem) or DifficultyPath.R11R3_FILES.has(stem), "[① %s] 표에 없는데 덧조건이 있다" % stem)
 	for stem: String in R08E_FILES.keys():
 		_expect(errs, with_mods.has(stem), "[① %s] 표에 있는데 덧조건이 없다" % stem)
 	for stem: String in R08E_FILES.keys():

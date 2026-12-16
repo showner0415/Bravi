@@ -24,7 +24,7 @@ penalty_per = 25
 script = ExtResource("1_commission")
 client_name = "길드장의 아들 마테오"
 dialogue = "마테오예요. 칙령 초안이 결투를 법정으로 가져오라는데, 길드는 축제 몰이는 결투가 아니라 놀이라고 정했어요. 그걸 보이려고 올해 몰이에선 아무도 짐승 몸에 칼을 대지 않기로 했어요. 그 멧돼지가 또 나와요. 세 번 막히면 엄니를 크게 휘두르는 짐승이에요.
-이번엔 리본만 끊어 주세요. 리본 말고는 스치지도 마시고, 가슴께를 찌르지도 마세요. 받아넘긴 틈이면 리본까지 닿는대요."
+이번엔 리본만 끊어 주세요. 리본 말고 다른 데는 스치지도 마시고, 가슴께를 찌르지도 마세요. 받아넘긴 틈이면 리본까지 닿는대요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 5
 opponent_recover_posture = 3

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_18.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "뱃사공 카탈도"
+dialogue = "강 아래 나루의 뱃사공 카탈도요. 큰 배 쪽이 항구 의뢰소에 판을 맡겨 나루 삯을 올리겠다 하오. 영주가 타든 순례자가 타든 삯은 같소. 의뢰소 주인 빈첸차는 간판의 끝까지 받음을 새로 칠했더이다. 그 여자는 몸을 감아 들이받거나 어깨를 낮춰 미는데, 붙어서 세 번 버티면 왼 위에서 크게 내리찍는다 하오.
+첫 피까지만 하자 했더니 그 여자가 웃더이다. 첫 피 값은 남의 간판 값이지, 하고. 그래도 판은 첫 피로 끝내 주시오. 얼굴은 두시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "첫 피에 판이 끝났소. 삯은 그대로요. 그 여자는 피 묻은 소매를 하고도 큰 배 손님들 삯은 따로 셈하자고 버티더군. 지고도 제 손님 편부터 드는 여자요."
+decline_line = "알겠소. 삯은 큰 배 쪽 셈대로 오르겠지."
+fail_line = "이번 철 삯은 큰 배 쪽 셈대로 오르오. 나루 사람들은 그래도 내 배를 타겠다 하오. 값은 못 주오."
+partial_line = "피는 봤는데 부탁한 대로는 아니었다 하오. 덜겠소."
+haggle_agree_line = "삯 열 번 값을 더 얹으리다."
+haggle_refuse_line = "삯 통에 그만큼은 없소."
+sets_flags = PackedStringArray("chain.ferry.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.ferry.1")

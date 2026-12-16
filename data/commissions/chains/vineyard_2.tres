@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/raffaele.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "염색 장인 라파엘레"
+dialogue = "염색 장인 라파엘레요. 노프리네 포도 찌끼로 보랏물을 들이는데, 그 사람 물꼬 다툼에 방앗간 집까지 끼어들었소. 칙령이 오면 길드도 강 다툼을 가릴 길이 없소. 나는 칼 없이 웅덩이를 파고 아침 물은 빨래터가 먼저라는 약조로 셈을 끝냈소. 방앗간 집은 멋쟁이 로렌초를 빌렸소. 그 사람은 세 번 스치면 성나서 뛰어든다 하오.
+다리에 한 줄이면 방앗간 집이 약조 자리에 앉겠다 했소. 다른 데는 스치지도 마시오. 판값은 내가 대도 약조는 노프리 입으로 하게 할 거요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "방앗간 집이 약조 자리에 앉았소. 노프리가 처음으로 제 몫을 입에 올리려다 삼키더군. 다음엔 말할 거요."
+decline_line = "알겠소. 그럼 노프리는 올해도 물꼬 앞에서 참겠지."
+fail_line = "방앗간 집은 약조 없이 물을 먼저 쓰겠다 하오. 웅덩이 셈도 칼이 먼저 서야 서는 모양이오. 값은 못 주오."
+partial_line = "다리에 줄은 났는데 다른 데도 스쳤다 하오. 덜겠소."
+haggle_agree_line = "보랏물 한 통 값 더 얹으리다."
+haggle_refuse_line = "웅덩이 판 품삯도 아직 못 건졌소."
+sets_flags = PackedStringArray("chain.vineyard.2")
+requires_flags = PackedStringArray("chain.vineyard.1")
+excluded_flags = PackedStringArray("chain.vineyard.2")

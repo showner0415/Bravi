@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,21 +6,29 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/taddeo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="7_timed"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_timed")
+kind = 0
+bell_sec = 40
+miss_penalty = 30
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "의사 타데오"
 dialogue = "타데오요. 조합 원로가 마지막으로 검술 사범 아고스티노를 세웠소. 서른 해 동안 사범의 무릎을 봐 준 의사가 원로라, 사범은 법도대로 그 편에 선다 하오. 역병 때 사범의 제자들을 본 건 나였는데도. 그 사범은 막기만 하면 꾸짖듯 찌른다 하오.
-회관 앞 법도로는 첫 피면 끝이오. 얼굴은 두시오, 그 피는 내가 꿰매겠소. 이기든 지든 원로께 청할 것이 있소. 다음 역병엔 둘이 남읍시다. 나도 갈 별장이 없어 남았을 뿐이오."
+회관 앞 법도로는 첫 피면 끝이오. 얼굴은 두시오. 종이 울리기 전에 끝내 주시오. 원로께 청할 게 있소. 다음 역병엔 둘이 남읍시다. 나도 갈 별장이 없어 남았을 뿐이오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 50
 tip_max = 30
 reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
@@ -28,7 +36,7 @@ haggle_min_stars = 3
 success_line = "첫 피에 사범이 칼을 내렸소. 원로가 등불을 들었소. 사범은 박 하나를 더 길게 세겠다 하오."
 decline_line = "그렇소. 회관 앞엔 나 혼자 서 있겠소."
 fail_line = "우리 쪽이 먼저 피를 봤소. 원로가 꿰매 주더군. 청은 했소. 박 하나를 더 길게 세겠다 하오."
-partial_line = "첫 피는 냈는데 얼굴이었소. 얼굴을 꿰맸소. 덜겠소. 사범은 박 하나를 더 길게 세겠다 하오."
+partial_line = "첫 피는 냈소만 얼굴이었거나 종이 먼저였소. 덜겠소. 사범은 박 하나를 더 길게 세겠다 하오."
 sets_flags = PackedStringArray("knot.physician")
 requires_flags = PackedStringArray("chain.physician.2")
 excluded_flags = PackedStringArray("knot.physician")

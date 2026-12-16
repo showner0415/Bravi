@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/benedetto.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "피는 안 됩니다"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "순례자 베네데토"
+dialogue = "순례자 베네데토입니다. 큰 성지에서 축복받은 함을 지고 돌아갑니다. 칙령 초안이 사사로운 호위를 막아, 우고 씨는 행렬이 성을 지나는 동안 칼을 항구 의뢰소에 맡기고 맨손으로 앞장섭니다. 카탈도 씨 나루를 건너려는데 세관의 코르넬리아 검사관이 함을 열어 보이라 합니다. 그 여자는 제복을 세 번 스치면 검사필 빗금부터 긋는답니다.
+함 앞에서 피는 안 됩니다. 스치기만으로 세 번 무너뜨려 주십시오. 판관 나리가 이 나루 다툼을 적는다니, 저는 그 판의 증인으로 서겠습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "함은 닫힌 채 세관을 지났습니다. 검사관이 빗금 대신 서명만 하더군요. 행렬은 나루터에서 배를 기다립니다. 판관 나리 앞에서 그대로 말하겠습니다."
+decline_line = "알겠습니다. 함은 세관에서 열겠지요. 카탈도 씨 나루 삯도 큰 배 쪽 셈대로 가겠지요."
+fail_line = "함을 세관 탁자에서 열었습니다. 안을 본 검사관이 말없이 닫아 주더군요. 행렬은 나루터에서 배를 기다립니다. 값은 못 드립니다."
+partial_line = "부탁한 대로 다 되지는 않았답니다. 덜겠습니다."
+haggle_agree_line = "마을 사람들이 맡긴 촛값에서 조금 더 얹겠습니다."
+haggle_refuse_line = "순례길 노자가 그뿐입니다."
+sets_flags = PackedStringArray("chain.ferry.3")
+requires_flags = PackedStringArray("chain.ferry.2")
+excluded_flags = PackedStringArray("chain.ferry.3")

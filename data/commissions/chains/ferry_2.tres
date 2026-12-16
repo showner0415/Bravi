@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "뱃사공 카탈도"
+dialogue = "카탈도요. 가면 놀이패 열둘이 한 배에 탈 테니 삯을 반만 받으라 하오. 반 걸음만 물러서면 될 일인데, 같은 삯은 같은 삯이오. 놀이패는 나루터에서 로산나의 판으로 가리자 하오. 요즘은 놀이를 새로 짜서 칼을 낮게 들고 시작한다던데, 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른다 하오.
+칼 든 팔에 한 줄만 내 주시오. 다른 데는 스치지도 마시오. 놀이패도 내일 배를 타야 하니."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "팔에 줄 하나, 놀이패도 제 삯을 냈소. 로산나가 배에서 가면을 벗고 노를 젓더군. 같은 삯이면 같은 배요."
+decline_line = "알겠소. 반 삯 한 번이면 나루 삯이 무너지오. 큰 배 쪽 셈대로 가겠지."
+fail_line = "놀이패는 반 삯에 건넜소. 다음 날부터 다들 반 삯을 부르오. 값은 못 주오."
+partial_line = "팔에 줄은 났는데 다른 데도 스쳤다 하오. 덜겠소."
+haggle_agree_line = "놀이패 열둘 삯만큼 얹으리다."
+haggle_refuse_line = "삯 통이 그걸 못 버티오."
+sets_flags = PackedStringArray("chain.ferry.2")
+requires_flags = PackedStringArray("chain.ferry.1")
+excluded_flags = PackedStringArray("chain.ferry.2")

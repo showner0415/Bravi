@@ -176,7 +176,7 @@ func t417_late_act_mark() -> String:
 func t418_act_labels() -> String:
 	var errs: Array[String] = []
 	var real: Array = _real_chapters()
-	_expect(errs, real.size() == 8, "[①] 실제 장이 여덟이 아니다")
+	_expect(errs, real.size() == 9, "[①] 실제 장이 아홉이 아니다")
 
 	# ① 실제 장: 1막(act <= 1)의 앞 다섯은 옛 글 그대로(목록이 있든 없든), 2막의 첫 장(circuit)은 "2막 1장".
 	for i in real.size():
@@ -187,6 +187,7 @@ func t418_act_labels() -> String:
 	_expect(errs, StoryText.chapter_tag(5, real) == " · 이야기 2막 1장", "[①] circuit의 chapter_tag %s" % StoryText.chapter_tag(5, real))
 	_expect(errs, StoryText.chapter_tag(6, real) == " · 이야기 2막 2장", "[①] purse의 chapter_tag %s" % StoryText.chapter_tag(6, real))
 	_expect(errs, StoryText.chapter_tag(7, real) == " · 이야기 2막 3장", "[①] league의 chapter_tag %s" % StoryText.chapter_tag(7, real))
+	_expect(errs, StoryText.chapter_tag(8, real) == " · 이야기 2막 4장", "[①] rite의 chapter_tag %s" % StoryText.chapter_tag(8, real))
 
 	# ② 실제 장(1막)으로 지은 글이 손으로 짠 옛 글과 글자까지 같다.
 	for i in real.size():
@@ -232,7 +233,7 @@ func t419_act_rules() -> String:
 	var real: Array = _real_chapters()
 	_expect(errs, StoryLine.act_problems(real).is_empty(), "[①] 실제 일정 act_problems가 비지 않다 %s" % str(StoryLine.act_problems(real)))
 	for entry in real:
-		var want_act := 2 if String((entry as StoryChapter).id) in ["circuit", "purse", "league"] else 1
+		var want_act := 2 if String((entry as StoryChapter).id) in ["circuit", "purse", "league", "rite"] else 1
 		_expect(errs, (entry as StoryChapter).act == want_act, "[①] 실제 장 %s의 act가 %d이 아니다" % [(entry as StoryChapter).id, want_act])
 	_expect(errs, StoryLine.act_problems(_fixture([1, 1, 1, 2, 2] as Array[int]).chapters).is_empty(), "[②] 맞는 막 표가 문제로 나온다")
 	var bad := {

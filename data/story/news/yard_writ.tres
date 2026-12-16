@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"yard_writ"
+text = "자노비가 옛 결투장의 절차대로 도전장을 다시 썼다고 한다. 입회인은 람베르토 노인이라나."
+after_chapter = &"league"
+wait_days = 8
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

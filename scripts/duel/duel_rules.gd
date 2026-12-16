@@ -21,6 +21,8 @@ extends Resource
 @export var parry_opening_bonus := 0.25
 ## 안 열린 막기 뒤 이 시간 안에 누른 공격은 섣부른 공격이 아니다(열렸는지 보고 누르는 반응 싸움이 되지 않게. 결정 402).
 @export var closed_counter_grace := 0.6
+## 회수 · 걸음 중의 W · S · 좌클릭을 맡는 상한 초. 0이면 끔(결정 5319).
+@export var input_buffer_time := 0.0
 ## 이 판의 날. 0이면 날이 없다(연습). .tres에 적지 않고 DayState가 사본에 싣는다(결정 406).
 @export var stage_day := 0
 

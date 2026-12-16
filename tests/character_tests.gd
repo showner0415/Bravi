@@ -14,9 +14,7 @@ const OPPONENT_DIR := "res://data/opponents"
 ## 문턱을 켠다(073 결정 2704): 표(KNOWN_SHORT) 밖의 모자람만 실패이고, 1막 사람(STRICT_IDS)만 본다.
 const STRICT := true
 ## 073 때 이미 있는 모자람(id → 판 · 단계 모자람과 채울 계획). 채워지면 INFO 표가 낡음.
-const KNOWN_SHORT := {
-	"raffaele": {"games": 1, "stages": 0, "to": "116"},
-}
+const KNOWN_SHORT := {}
 ## 의뢰인 · 상대로 서지 않고 소식 · 증인 줄로만 서는 사람(결정 2781) — 3막 로드맵이 세우면 뺀다.
 const NEWS_ONLY_IDS: Array[String] = ["irene"]
 ## 073 때의 1막 사람. 2 · 3막 사람은 그 막의 점검이 여기에 더한다.

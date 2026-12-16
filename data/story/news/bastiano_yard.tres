@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bastiano_yard"
+text = "바스티아노가 옛 결투장 터에 드나든다고 한다. 자노비에게 조례의 절차를 일러 준다나."
+after_chapter = &"league"
+wait_days = 18
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray("story.end.edict.kept")

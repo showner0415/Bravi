@@ -14,7 +14,7 @@ script = ExtResource("3_cond")
 script = ExtResource("1_commission")
 client_name = "공증인 견습 아델레"
 dialogue = "공증인 견습 아델레예요. 길잡이 우고 영감님이 순례자 명부에 제 이름이 삯꾼으로 적혔다며 공증소에 결투장을 냈어요. 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 베는 분이에요.
-스승님 대신 제가 맡은 명부예요. 종이 앞에서 피를 길게 볼 순 없으니 첫 피만 내 주세요. 판이 끝나면 길잡이로 고쳐 적어 드릴 거예요."
+스승님 대신 제가 맡은 명부예요. 종이 앞에서 피를 길게 볼 순 없으니 첫 피만 내 주시고, 얼굴은 피해 주세요. 판이 끝나면 길잡이로 고쳐 적어 드릴 거예요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
