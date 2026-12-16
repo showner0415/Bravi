@@ -8,7 +8,8 @@
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
-disarms_needed = 1
+disarms_needed = 3
+partial_scores = PackedInt32Array(0, 20, 40)
 min_margin = 0.5
 hit_penalty = 40
 graze_penalty = 0
@@ -18,7 +19,7 @@ short_penalty = 10
 script = ExtResource("1_commission")
 client_name = "칼집 장인 도메니코"
 dialogue = "도메니코요. 마지막 칼집이 다 됐소. 큰 배 칼 장수가 칼과 한 벌로 바다 건너에 팔겠다며 장작값을 부르더니, 항구 의뢰소에 판을 맡겼소. 빈첸차는 붙어서 세 번 버티면 왼 위에서 크게 내리찍는다 하오.
-칼을 뽑으려는 손은 끈부터 풀어야 하오. 받아넘긴 다음 손을 쳐서 그 칼을 한 번만 떨어뜨려 주시오. 피는 내지 마시오. 칼이 떨어지면 칼 장수는 판을 거둔다 했소."
+칼을 뽑으려는 손은 끈부터 풀어야 하오. 받아넘긴 다음 손을 쳐서 그 칼을 세 번 떨어뜨려 주시오. 피는 내지 마시오. 칼이 떨어지면 칼 장수는 판을 거둔다 했소."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

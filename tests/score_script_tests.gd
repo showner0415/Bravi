@@ -927,10 +927,14 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "customs_dice.tres", "교전에서 첫 피(덤 안 맡음)", dice_engage, win, 100, 100, true))
 	rows.append(_row_x(VARIANTS + "customs_dice.tres", "밀착에서 첫 피", dice_close, win, 100, 100, true))
 	rows.append(_row_x(VARIANTS + "customs_dice.tres", "교전에서 첫 피", dice_engage, win, 65, 65, true))
-	# 119의 판 열(3086): 같은 조건의 앞 줄을 경로만(부위만) 바꿔 쓴다. 무장 해제 한 번(widow_1 · lastsheath_3)은 gambler_tent 줄의 틈 하나, 피를 먼저 보면 유효타 -40.
+	# 119의 판 열(3086): 같은 조건의 앞 줄을 경로만(부위만) 바꿔 쓴다. 무장 해제 세 번(widow_1 · lastsheath_3 — 한 번 · 두 번은 읽는 봇 평균 10~22초라 원칙 1의 바닥 아래였다)은 gambler_tent 줄의 틈 셋, 피를 먼저 보면 유효타 -40.
 	var disarm_one: Array = _gap(5.0, 1.5, AR.GRAZE)
+	disarm_one.append_array(_gap(11.0, 1.5, AR.GRAZE))
+	disarm_one.append_array(_gap(17.0, 1.5, AR.GRAZE))
 	var disarm_one_hit: Array = [_attack(4.0, AR.HIT, PART.TORSO)]
 	disarm_one_hit.append_array(_gap(9.0, 1.5, AR.GRAZE))
+	disarm_one_hit.append_array(_gap(15.0, 1.5, AR.GRAZE))
+	disarm_one_hit.append_array(_gap(21.0, 1.5, AR.GRAZE))
 	rows.append(_row(CHAINS + "widow_1.tres", "해냄", disarm_one, win, 100, 100, true))
 	rows.append(_row(CHAINS + "widow_1.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
 	rows.append(_row(CHAINS + "lastsheath_3.tres", "해냄", disarm_one, win, 100, 100, true))
