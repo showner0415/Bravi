@@ -51,7 +51,7 @@
 
 - C1 `check -Long` 첫 판은 T407 · T404 · T198 · T227 · T252 다섯이 떨어졌고, 3105 · 3106과 `PAIRED` 글자 차례로 고쳐 ALL PASS.
 - C2 `check.ps1 -Long` OK `k1-0094677`(tests ALL PASS · 걷기 골든 넷 same · UI 97 same).
-- `-Full -Long`: `OK k1-0094677`
+- `-Full -Long`: `OK k1-4e01023`
 - **걷기(W, `check -Long` `k1-0094677`)**:
 
 | 줄 | 119 뒤 | 119c 뒤 |
