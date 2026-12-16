@@ -273,7 +273,7 @@
   - S3 3막: (방향) 칙령의 날, 품팔이들의 증인으로 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 바르톨로가 밀린 삯을 들고 오면 "도둑" 소리를 거두게 하는 것으로 셈을 끝낸다(바르톨로 S4와 짝). 〔노트만 → 3막〕
 - 한 번의 놀라움: 얼굴은 건드리지 말라던 사람이 "나리" 머리에 한 줄을 청한다 — `data/commissions/chains/dyers_2.tres` "한철은 거울 앞에서 나오지 않으실 겁니다". 복선은 `data/commissions/variants/first_blood_poor.tres` "나리는 베고 나면 한참 허우적댑니다"(곁에서 오래 본 눈). 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/chains/dyers_2.tres` · `data/story/chapter_02.tres` · `data/commissions/variants/porter_price.tres` · `data/commissions/story/purse_tomaso.tres` · `data/story/chapter_07.tres` · 소식 `data/story/news/gate_escort.tres` · `data/commissions/variants/porter_stage.tres`(95일차 — 의뢰인) · `data/commissions/variants/tomaso_oven.tres`(101일차 — 의뢰인)
+- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/chains/dyers_2.tres` · `data/story/chapter_02.tres` · `data/commissions/variants/porter_price.tres` · `data/commissions/story/purse_tomaso.tres` · `data/story/chapter_07.tres` · 소식 `data/story/news/gate_escort.tres` · `data/commissions/variants/porter_stage.tres`(95일차 — 의뢰인) · `data/commissions/variants/tomaso_oven.tres`(101일차 — 의뢰인) · `data/commissions/variants/tomaso_yardgate.tres`(227일차 — 의뢰인)
 
 ## nella
 - 이름: 넬라 — 「세탁부 넬라」 · 의뢰인
@@ -359,7 +359,7 @@
   - S3 3막: (방향) 칙령의 날, 판관의 칼이 떨어진 판에 공증의 펜을 든다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 최종 엔딩의 증인 — 공증인이 되어 칙령의 날 뒤 마지막 판의 기록을 맡는다(칼집 끈의 끝 모습은 072가 막간으로 당겼다). 〔노트만 → 3막〕
 - 한 번의 놀라움: 동생의 판을 대리인에게 맡겼던 사람이 판을 받아 적는 쪽 — 공증인 견습 — 이 되어 다시 온다. 복선은 `data/commissions/story/sheath_adele.tres`의 정산 줄("판은 우리가 진 걸로 적혔어요" · "먼저 찔렀다고 한 줄 적혔어요")과 `data/story/chapter_01.tres` 해낸 끝 "길드에도 이 판 이야기가 들어갔다". 드러남은 `data/story/chapter_05.tres` 해낸 끝과 `data/commissions/variants/notary_adele_kept.tres`, 복선에 `data/story/news/adele_copyist.tres`. 〔판〕
-- 나오는 판: `data/commissions/story/sheath_adele.tres` · `data/story/chapter_01.tres` · `data/story/chapter_05.tres` · `data/story/news/adele_copyist.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres` · `data/commissions/story/circuit_adele.tres` · `data/story/chapter_06.tres` · `data/commissions/variants/adele_pass.tres`(126일차 — 의뢰인)
+- 나오는 판: `data/commissions/story/sheath_adele.tres` · `data/story/chapter_01.tres` · `data/story/chapter_05.tres` · `data/story/news/adele_copyist.tres` · `data/commissions/variants/notary_adele_kept.tres` · `data/commissions/variants/notary_adele_failed.tres` · `data/commissions/variants/notary_adele_declined.tres` · `data/commissions/story/circuit_adele.tres` · `data/story/chapter_06.tres` · `data/commissions/variants/adele_pass.tres`(126일차 — 의뢰인) · `data/commissions/variants/adele_record.tres`(210일차 — 의뢰인)
 
 ## anselmo
 - 이름: 안셀모 — 「길드장 안셀모」(모직 길드 — 결정 2362) · 2 · 5 · 9장 열쇠 의뢰인
@@ -496,12 +496,12 @@
 - 바뀜의 궤적:
   - S0 1막: 되풀이 판 `data/commissions/variants/usurer_exam.tres`(비토리오의 저당 잡힌 비단 — 79일차부터 막간 꼬리 tail_b3 · b7, 문은 `knot.masterpiece` — 096c). ⑨에서 루치아의 시험관(`chain.masterpiece.1` — 46일차 첫 얼굴 · `chain.masterpiece.2` · `knot.masterpiece`), ⑩ 첫 판(`chain.wedding.1`)에서 길드 밖 혼수 비단에 표를 찍지 않는 시험관. ⑨의 어느 판이든 돌려보낸 손에게는 `knot.masterpiece`가 서지 않아 비토리오의 시험 판도 서지 않는다(096c가 문 자리를 넣음). 〔판〕
   - S1 막간: ⑨의 결과를 겪은 뒤 물음 하나를 바꾼다 — 늦은 단 하나(2171의 꼴). 59일차에 늦은 단 하나(6단 열어 둔 물음 — 허리로 묻는 맞받을 길 가운데 둘이, 답하지 않고 채점까지 받은 응시자에게도 짧은 틈을 남긴다. 과녁 틀은 그대로라 답하는 손은 지금과 같다). 까닭의 첫 귀띔은 58일차 매듭 `data/commissions/chains/masterpiece_3.tres`의 정산 한마디(해냄 · 부분 · 못 해냄 모두 "대답 못 해도 틈을 남기는 물음을 섞겠대요" — 제 잣대가 틀렸을지 모른다고 처음 인정한 판), 비토리오의 `data/commissions/variants/usurer_exam.tres`(문 `knot.masterpiece` — 79일차부터의 꼬리) 첫 문단이 잇는다. 매듭을 거절했거나 못 만난 손에게는 그 판이 서지 않는다(096e 2610). 〔판〕
-  - S2 2막: (방향) 칙령이 시험장 밖의 다툼까지 법정으로 보내려 하자, 물음과 채점이 정해진 칼집 장인 시험의 상대로 서서, 정해진 판이 다툼을 닫는 것을 보인다. 〔노트만 → 119〕
+  - S2 2막: 칙령이 시험장 밖의 다툼까지 법정으로 보내려 할 때, 물음이 정해진 시험의 상대로 선다 — 201일차 ㉦ `data/commissions/chains/lastsheath_2.tres`에서 견직 길드가 보낸 시험관으로 칼집 장인 도메니코의 끈 비단에 길드 표를 줄지를 물음 여덟으로 가린다(받아 주기 여덟). 해냄 한마디 "물음이 정해진 판이라 따질 것도 없더군"이 정해진 판이 다툼을 닫는 것을 보이고, 못 해냄 한마디도 "시험관은 잣대대로 했다 하더이다"로 같은 쪽을 말한다. 〔판〕
   - S3 3막: (방향) 칙령의 날 판의 채점관 자리에 서서, 이긴 쪽이 아니라 약속을 지킨 쪽을 적는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 시험관의 잣대를 루치아에게 넘기고 제 베틀로 돌아간다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 제가 낙제를 준 걸작을 제 이름으로 길드에 다시 재 달라고 청한다 — 제 채점이 틀렸을 수 있다고 처음 인정하는 단 한 번. 복선은 `data/commissions/variants/usurer_exam.tres` 해냄 한마디 "비단 한 필은 재 보겠다더군"(그녀는 규칙보다 잣대를 믿는다)과 버릇 "되묻기"(맞힌 답도 한 번 더 의심한다). `data/commissions/chains/masterpiece_3.tres` 사연(해냄 · 못 해냄 모두 "청은 거두지 않았다"). 〔판〕
 - 칼과 사연: 문답(오디빛). 물음은 늘 가운데 줄에서 오고, 허리로 묻고 과녁 틀이 서면 찔러 답하고 위 · 아래로 묻거나 틀 없이 되물으면(4단부터) 막고 채점까지 받은 뒤 친다. 답하지 않은 물음에는 틈이 없다. 버릇 "허리를 두 번 스치면 되묻는다"는 맞힌 응시자를 한 번 더 시험하는 손이다. 1단은 첫 판 `data/commissions/chains/masterpiece_1.tres`(46일차)부터이고, 단 다섯은 2단부터 49 · 52 · 55 · 58일차이고 59일차에 늦은 단 하나. 〔판〕
-- 나오는 판: 상대 파일 `data/opponents/opponent_13.tres`(연습 화면 — 1단부터) · 되풀이 판 `data/commissions/variants/usurer_exam.tres`(79일차부터 막간 꼬리 tail_b3 · b7, 문 knot.masterpiece — 096c) · `data/commissions/chains/masterpiece_1.tres` · `data/commissions/chains/masterpiece_2.tres` · `data/commissions/chains/masterpiece_3.tres` · `data/commissions/chains/wedding_1.tres` · `data/commissions/variants/washer_bank.tres`(85일차, 문 knot.dyers — 095b) · ㉡ `data/commissions/chains/inn_2.tres`(100일차) · `data/commissions/variants/hatter_stairs.tres` · ㉢ `data/commissions/chains/leaflet_1.tres` · `data/commissions/variants/gambler_tent.tres` · `data/commissions/variants/giovanna_silk.tres`
+- 나오는 판: 상대 파일 `data/opponents/opponent_13.tres`(연습 화면 — 1단부터) · 되풀이 판 `data/commissions/variants/usurer_exam.tres`(79일차부터 막간 꼬리 tail_b3 · b7, 문 knot.masterpiece — 096c) · `data/commissions/chains/masterpiece_1.tres` · `data/commissions/chains/masterpiece_2.tres` · `data/commissions/chains/masterpiece_3.tres` · `data/commissions/chains/wedding_1.tres` · `data/commissions/variants/washer_bank.tres`(85일차, 문 knot.dyers — 095b) · ㉡ `data/commissions/chains/inn_2.tres`(100일차) · `data/commissions/variants/hatter_stairs.tres` · ㉢ `data/commissions/chains/leaflet_1.tres` · `data/commissions/variants/gambler_tent.tres` · `data/commissions/variants/giovanna_silk.tres` · ㉦ `data/commissions/chains/lastsheath_2.tres`(201일차 — 상대, 길드의 시험관)
 
 ## lucia
 - 이름: 루치아 — 「견직 길드 도제 루치아」 · 연계 의뢰인(⑨ 장인 시험)
@@ -511,11 +511,11 @@
 - 바뀜의 궤적:
   - S0 1막: `chain.masterpiece.1`(`data/commissions/chains/masterpiece_1.tres` 46일차) · `chain.masterpiece.2`(`data/commissions/chains/masterpiece_2.tres` 51일차) · `knot.masterpiece`(`data/commissions/chains/masterpiece_3.tres` 58일차). 어느 판이든 돌려보내면 연계가 닫혀 걸작은 마님 베틀에 걸린 채다. 〔판〕
   - S1 막간: (방향) 다시 잰 날 뒤 — 장인이 되든 한 해를 더 짜든 마님의 베틀을 제 이름으로 잇는다(117 — `data/commissions/variants/lucia_remeasure.tres`의 해냄 · 부분 · 못 해냄 한마디가 가름, 3060). 〔판〕
-  - S2 2막: (방향) 칙령이 길드 조항까지 다시 적을 때 과부의 도제 조항을 고치는 청에 제 이름을 건다. 〔노트만 → 119〕
+  - S2 2막: 칙령이 길드 조항까지 다시 적을 때 과부의 도제 조항을 고치는 청에 제 이름을 건다 — 206일차 ㉧ `data/commissions/chains/widow_3.tres`의 의뢰인으로 서서 "청을 제 이름으로 올렸어요. 제 스승도 베틀집 과부 마님이었거든요"라 말하고 리차르다 도제의 이름도 함께 올린다. 못 해냄 한마디가 "그래도 이름은 안 지울 거예요"로 건 이름을 지킨다. 다시 잰 날(`data/commissions/variants/lucia_remeasure.tres`)의 끝은 말하지 않는다. 〔판〕
   - S3 3막: (방향) 칙령의 날 시험장의 물음과 채점을 판관 앞에 옮겨 적는다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 마르치아의 잣대를 물려받는다(마르치아 S4와 짝). 〔노트만 → 3막〕
 - 한 번의 놀라움: 다시 재는 날, 제 걸작의 흠을 먼저 짚는다 — 이긴 시험보다 맞는 잣대를 바란다(마르치아의 놀라움과 짝) — 199일차 `data/commissions/variants/lucia_remeasure.tres`(문 `knot.masterpiece`). 〔판〕
-- 나오는 판: `data/commissions/chains/masterpiece_1.tres` · `data/commissions/chains/masterpiece_2.tres` · `data/commissions/chains/masterpiece_3.tres` · 소식 `data/story/news/masterpiece_clause.tres` · `data/commissions/variants/lucia_remeasure.tres`
+- 나오는 판: `data/commissions/chains/masterpiece_1.tres` · `data/commissions/chains/masterpiece_2.tres` · `data/commissions/chains/masterpiece_3.tres` · 소식 `data/story/news/masterpiece_clause.tres` · `data/commissions/variants/lucia_remeasure.tres` · ㉧ `data/commissions/chains/widow_3.tres`(206일차 — 의뢰인)
 
 ## giovanna
 - 이름: 조반나 — 「신부 어머니 조반나」 · 연계 의뢰인(⑩ 혼사의 명예)
@@ -568,11 +568,11 @@
 - 바뀜의 궤적:
   - S0 1막: `chain.physician.1`(`data/commissions/chains/physician_1.tres` 64일차) · `chain.physician.2`(`data/commissions/chains/physician_2.tres` 69일차) · `knot.physician`(`data/commissions/chains/physician_3.tres` 74일차). 어느 판이든 돌려보내면 연계가 닫히고 그는 혼자 약방 문에 선다. 〔판〕
   - S1 막간: 072 — 막간 판의 줄(`knot.physician`): 들러 붕대 한 꾸러미를 선반에 얹는다. 〔판〕
-  - S2 2막: (방향) 칙령이 결투를 막을 때, 판이 피를 덜 흘리게 한다는 것을 상처를 꿰맨 의사로 증언한다. 〔노트만 → 119〕
+  - S2 2막: 칙령이 결투를 막을 때, 판이 피를 덜 흘리게 한다는 것을 상처를 꿰맨 의사로 증언한다 — 198일차 ㉧ `data/commissions/chains/widow_2.tres`의 사연이 "타데오 선생이 판관 나리 앞에서, 일찍 멈춘 판은 붕대 한 꾸러미로 끝난다고 말하겠대요"로 옮기고, 해냄 한마디에서는 꾸러미를 풀지도 않고 들고 가며 못 해냄 한마디에서는 선반에 얹고 간다(이름으로만 선다 — 의뢰인은 리차르다). 〔판〕
   - S3 3막: (방향) 칙령의 날 판 곁에 붕대를 들고 서 있다가, 끝을 보는 판이 오면 먼저 막아선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 성문 밖 천막이 순례철마다 서는 자리가 된다(베네데토 · 우고의 길과 겹침). 〔노트만 → 3막〕
 - 한 번의 놀라움: 역병 때 떠난 원로에게 다음 역병엔 둘이 남자고 청한다 — 남은 사람이 떠난 사람을 탓하지 않는 단 한 번. `data/commissions/chains/physician_3.tres` 사연(해냄 "원로가 등불을" · 못 해냄 "청은 했소"). 복선 `data/commissions/chains/physician_1.tres` "역병 한 해에 볼 피는 다 봤소". 〔판〕
-- 나오는 판: `data/commissions/chains/physician_1.tres` · `data/commissions/chains/physician_2.tres` · `data/commissions/chains/physician_3.tres` · `data/story/chapter_05.tres` · 소식 `data/story/news/physician_queue.tres`
+- 나오는 판: `data/commissions/chains/physician_1.tres` · `data/commissions/chains/physician_2.tres` · `data/commissions/chains/physician_3.tres` · `data/story/chapter_05.tres` · 소식 `data/story/news/physician_queue.tres` · 이름으로만 ㉧ `data/commissions/chains/widow_2.tres`(198일차 — 사연 · 한마디의 증언)
 
 ## zanobi
 - 이름: 자노비 — 상대 「자노비」(opponent_15) · 젊은 귀족 결투사, 2막의 맞수 · 말씨는 반듯한 하오체에 짧은 문장, 아버지 이야기에서만 말이 길어진다
@@ -702,7 +702,7 @@
   - S3 3막: (방향) 칙령의 날 광장 대신 판이 없는 뒷골목에 좌판을 펴고, 구경꾼보다 장꾼이 먼저 오는지 센다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 결투 날이 아닌 장날이 광장 달력에 처음 적힌다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 구경꾼을 불러 장을 세우던 그녀가 ㉣의 끝 판을 "구경꾼 없는 새벽 판"으로 청하고, 그날 장이 판의 구경 없이도 서는지를 제 노점으로 잰다 — 제 솜씨를 스스로 내려놓는 쪽이라 뜻밖이고, 결투 없이도 서는 장이라는 속과는 맞는다. 복선은 `data/commissions/chains/marketday_1.tres`의 푸념 "사람들이 칼만 보고 좌판은 안 본다니까요". 판은 `data/commissions/chains/marketday_4.tres`(종 전 첫 피, 종 70초 — 해냄 · 못 해냄 모두 "종 치고 온 사람들이 … 여느 장날 반은 돼요"). 〔판〕
-- 나오는 판: `data/commissions/chains/marketday_1.tres` · `data/commissions/chains/marketday_2.tres` · `data/commissions/chains/marketday_3.tres` · `data/commissions/chains/marketday_4.tres` · 이름으로만 `data/commissions/variants/beatrice_show.tres`
+- 나오는 판: `data/commissions/chains/marketday_1.tres` · `data/commissions/chains/marketday_2.tres` · `data/commissions/chains/marketday_3.tres` · `data/commissions/chains/marketday_4.tres` · 이름으로만 `data/commissions/variants/beatrice_show.tres` · `data/commissions/variants/concetta_stall.tres`(197일차 — 의뢰인)
 
 ## nofri
 - 이름: 노프리 — 「포도밭 소작인 노프리」 · 연계 의뢰인(㉤ 포도밭의 물길)
@@ -734,30 +734,28 @@
 
 ## domenico
 - 이름: 도메니코 — 「칼집 장인 도메니코」 · 연계 의뢰인(㉦ 마지막 칼집)
-- 예정: 119
-- 겉의 바람: 칙령이 오기 전에 공방의 마지막 칼집을 제값에 파는 것 — 칙령 뒤에는 칼집을 사러 올 손님이 없다고 셈한다. 〔노트만 → 119〕
-- 속의 필요: 칼집이 칼을 묶어 두는 물건으로 남는 것. 칼을 뽑기 전에 한 번 풀어야 하는 끈 매듭을 그는 칼집의 몸이라 부른다 — 이 가게의 칼집 끈과 맞물리는 실이다(119가 판의 글로 잇는다). 〔노트만 → 119〕
-- 장점이 곧 약점: 고집. 칼집을 칼보다 귀하게 여기는 고집이 한 땀도 줄이지 않는 칼집을 짓고, 같은 고집이 그를 칙령 반대 쪽에 세운다 — 칼이 없으면 칼집도 없다는 셈에서 한 발도 나오지 않는다. 〔노트만 → 119〕
+- 겉의 바람: 칙령이 오기 전에 공방의 마지막 칼집을 제값에 파는 것 — 칙령 뒤에는 칼집을 사러 올 손님이 없다고 셈한다. 첫 판 사연이 "칙령 소문에 주문이 끊겨, 마지막 하나를 걸작으로 짓는 중이오"로, 둘째 판 사연이 "칼집에 제값을 받으려면 끈 비단에 길드 표가 있어야 하오"로 말한다(`data/commissions/chains/lastsheath_1.tres` · `data/commissions/chains/lastsheath_2.tres`). 〔판〕
+- 속의 필요: 칼집이 칼을 묶어 두는 물건으로 남는 것. 칼을 뽑기 전에 한 번 풀어야 하는 끈 매듭을 그는 칼집의 몸이라 부른다 — 이 가게의 칼집 끈과 맞물리는 실이다. 둘째 판 사연이 "매듭은 칼을 뽑기 전에 한 번 풀어야 하는 칼집의 몸이오. 이 가게 간판의 칼집 끈도 그렇게 매었더군"으로 드러낸다(`data/commissions/chains/lastsheath_2.tres`). 〔판〕
+- 장점이 곧 약점: 고집. 칼집을 칼보다 귀하게 여기는 고집이 한 땀도 줄이지 않는 칼집을 짓고, 같은 고집이 그를 칙령 반대 쪽에 세운다 — 칼이 없으면 칼집도 없다는 셈에서 한 발도 나오지 않는다. 첫 판의 두 끝 한마디가 모두 "한 땀도 줄이지 않"는다고 말한다(끈으로 적혀도, 칼값 세를 물어도 — `data/commissions/chains/lastsheath_1.tres`). 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 1막에 서지 않는다 — 성 안 공방에서 칼집만 지었고, 칼집마다 끈 매듭을 손님 손에 맞춰 따로 지었다. 〔노트만 → 119〕
-  - S1 막간: 1막에 서지 않는다 — 칙령 소문에 칼집 주문이 끊기자 마지막 하나를 걸작으로 짓기 시작한다. 〔노트만 → 119〕
-  - S2 2막: (방향) 185일차부터 ㉦ — 마지막 칼집의 제값을 두고 판을 맡기고, 한 판에서는 마르치아가 칼집 끈의 비단을 길드의 잣대로 재는 시험관으로 상대에 선다. 돌려보내면 ㉦이 닫히고(119가 더함) 마지막 칼집은 공방 벽에 걸린 채다. 〔노트만 → 119〕
+  - S0 1막: 1막에 서지 않는다 — 성 안 공방에서 칼집만 지었고, 칼집마다 끈 매듭을 손님 손에 맞춰 따로 지었다. 첫 판 사연의 "성 안에서 칼집만 짓는 도메니코요"와 해냄 한마디의 "매듭을 세 번 고쳐 지었소"(`data/commissions/chains/lastsheath_1.tres`). 〔판〕
+  - S1 막간: 1막에 서지 않는다 — 칙령 소문에 칼집 주문이 끊기자 마지막 하나를 걸작으로 짓기 시작한다(`data/commissions/chains/lastsheath_1.tres` 사연). 〔판〕
+  - S2 2막: 190일차부터 ㉦ — 끈 비단을 "칼붙이"로 적은 세관(코르넬리아, 190일차 `data/commissions/chains/lastsheath_1.tres`), 길드 표를 두고 물음 여덟을 묻는 시험관(마르치아, 201일차 `data/commissions/chains/lastsheath_2.tres`), 칼과 한 벌로 사 가려는 큰 배 칼 장수가 판을 맡긴 항구 의뢰소(빈첸차, 208일차 `data/commissions/chains/lastsheath_3.tres` — 끝 판 `knot.lastsheath` · 해냄 `lastsheath_kept`)와 판을 선다. 돌려보내면 ㉦이 닫히고 마지막 칼집은 공방 벽에 걸린 채다(거절 한마디 "마지막 칼집은 공방 벽에 걸어 두겠소"). 〔판〕
   - S3 3막: (방향) 칙령의 날, 칼을 내려놓는 사람들의 빈 칼집에 값 없이 끈을 매어 준다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 이 가게의 칼집 끈을 새로 꼬아 카운터에 두고 간다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 마지막 칼집을 칼 없이, 끈을 매어 닫은 빈 칼집으로 판다 — 제값은 그대로 받고, 칼을 넣어 달라는 손님은 돌려보낸다. 칼보다 칼집을 귀하게 여기던 고집이 칼 없는 칼집에 값을 매긴다. 복선은 119가 ㉦ 첫 판 사연에 두는 "칼집은 칼을 넣으려고 짓는 게 아니오, 묶어 두려고 짓는 거요". 〔노트만 → 119〕
-- 나오는 판: 없음 — 119가 처음 세움
+- 한 번의 놀라움: 마지막 칼집을 칼 없이, 끈을 매어 닫은 빈 칼집으로 판다 — 제값은 그대로 받고, 칼을 넣어 달라는 손님은 돌려보낸다. 칼보다 칼집을 귀하게 여기던 고집이 칼 없는 칼집에 값을 매긴다. 끝 판 `data/commissions/chains/lastsheath_3.tres`의 해냄 · 못 해냄 · 반쯤 한마디가 모두 빈 칼집을 제값에 판 것을 말한다. 복선은 `data/commissions/chains/lastsheath_1.tres` 사연의 "칼집은 칼을 넣으려고 짓는 게 아니오, 묶어 두려고 짓는 거요"와 끝 판 사연의 "칼을 뽑으려는 손은 끈부터 풀어야 하오". 〔판〕
+- 나오는 판: `data/commissions/chains/lastsheath_1.tres` · `data/commissions/chains/lastsheath_2.tres` · `data/commissions/chains/lastsheath_3.tres`
 
 ## ricciarda
 - 이름: 리차르다 — 「과부 리차르다」 · 연계 의뢰인(㉧ 과부의 첫 피)
-- 예정: 119
-- 겉의 바람: 칙령이 어서 오는 것. 남편을 끝을 본 판에 잃었으니 이 성에서 칼이 다툼을 가리는 날이 끝나기를 바란다 — 칙령 찬성 쪽의 옳음이 그녀의 입으로 선다. 〔노트만 → 119〕
-- 속의 필요: 남편의 판을 누군가 끝까지 기억하는 것. 사람들은 그 판을 이긴 쪽의 이야기로만 옮기고, 남편이 왜 그 판에 섰는지는 아무도 묻지 않는다. 〔노트만 → 119〕
-- 장점이 곧 약점: 단호함. 칼을 끊으려는 단호함이 남편의 통 공방과 도제를 홀로 지켜 왔고, 같은 단호함이 끝을 보지 않는 판까지 한데 막으려 한다 — 첫 피도 판이라며. 〔노트만 → 119〕
+- 겉의 바람: 칙령이 어서 오는 것. 남편을 끝을 본 판에 잃었으니 이 성에서 칼이 다툼을 가리는 날이 끝나기를 바란다 — 칙령 찬성 쪽의 옳음이 그녀의 입으로 선다. 첫 판 사연이 "칙령이 어서 붙었으면 해요"로 말하고, 끝 판의 해냄 한마디도 "칙령은 여전히 바라요"로 그대로 둔다(`data/commissions/chains/widow_1.tres` · `data/commissions/chains/widow_4.tres`). 〔판〕
+- 속의 필요: 남편의 판을 누군가 끝까지 기억하는 것. 사람들은 그 판을 이긴 쪽의 이야기로만 옮기고, 남편이 왜 그 판에 섰는지는 아무도 묻지 않는다. 둘째 판의 해냄 한마디가 "남편 판이 왜 섰는지는 아무도 안 묻네요"로 비추고(`data/commissions/chains/widow_2.tres`), 끝 판 사연이 "남편 판은 첫 피에서 멈추지 못했어요"로 드러낸다(`data/commissions/chains/widow_4.tres`). 〔판〕
+- 장점이 곧 약점: 단호함. 칼을 끊으려는 단호함이 남편의 통 공방과 도제를 홀로 지켜 왔고, 같은 단호함이 끝을 보지 않는 판까지 한데 막으려 한다 — 첫 피도 판이라며. 첫 판은 판 자체를 없애 달라는 청이고("피는 한 방울도 안 돼요" — `data/commissions/chains/widow_1.tres`), 둘째 판 사연이 "그래도 저는 붕대도 싫어요"로 약점을 말한다(`data/commissions/chains/widow_2.tres`). 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 1막에 서지 않는다 — 1막 앞에 남편을 끝을 본 판에 잃었고, 그 뒤 통 공방을 제 이름으로 이어 왔다. 〔노트만 → 119〕
-  - S1 막간: 1막에 서지 않는다 — 5장 조례 고침 소식에도 공방 문에 "칼 든 손님 사절"을 걸어 둔 채 칙령 초안이 붙을 날만 센다. 〔노트만 → 119〕
-  - S2 2막: (방향) 185일차부터 ㉧ — 첫 판에서는 결투장을 받아 온 제 도제의 칼을 떨궈 판 자체를 없애 달라 맡기고, 한 판에서는 루치아가 제 이름을 건 과부의 도제 조항 청에 도제의 이름을 올리며, 타데오가 첫 피에서 멈춘 판은 붕대 한 꾸러미로 끝난다고 그녀 앞에서 말한다. 돌려보내면 ㉧이 닫히고(119가 더함) 공방 문의 글은 그대로다. 11장 증인 후보. 〔노트만 → 119〕
+  - S0 1막: 1막에 서지 않는다 — 1막 앞에 남편을 끝을 본 판에 잃었고, 그 뒤 통 공방을 제 이름으로 이어 왔다. 첫 판 사연의 "남편은 끝을 본 판에서 갔고"(`data/commissions/chains/widow_1.tres`). 〔판〕
+  - S1 막간: 1막에 서지 않는다 — 공방 문에 "칼 든 손님 사절"을 걸어 둔 채 칙령이 붙을 날을 기다린다(`data/commissions/chains/widow_1.tres` 사연 "공방 문에 칼 든 손님 사절이라 써 붙였어요" — 5장 조례 고침 소식은 판의 글이 말하지 않는다). 〔판〕
+  - S2 2막: 185일차부터 ㉧ — 첫 판에서는 학생들의 결투장을 받아 온 제 도제 대신 서서 상대(페루초)의 칼을 떨궈 판 자체를 없애 달라 맡기고(185일차 `data/commissions/chains/widow_1.tres`), 둘째 판에서는 도제를 넘기라는 통 길드와 피 없는 대련을 서며 타데오가 일찍 멈춘 판은 붕대 한 꾸러미로 끝난다고 판관 앞에서 말하고(198일차 `data/commissions/chains/widow_2.tres` — 상대는 가면 쓴 로산나), 셋째 판에서는 루치아가 제 이름을 건 과부의 도제 조항 청에 그녀 도제의 이름을 올린다(206일차 `data/commissions/chains/widow_3.tres` — 의뢰인은 루치아, 리차르다는 한마디로만). 끝 판은 211일차 `data/commissions/chains/widow_4.tres`(`knot.widow` · 해냄 `widow_kept`). 돌려보내면 ㉧이 닫히고 공방 문의 글은 그대로다(거절 한마디 "공방 문의 글은 그대로예요"). 11장 증인 후보(121이 고른다). 〔판〕
   - S3 3막: (방향) 칙령의 날 광장 대신 남편의 판이 섰던 자리에 도제를 데려가, 그 판이 왜 섰는지를 처음부터 끝까지 들려준다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 통 공방 간판에 남편과 도제의 이름을 나란히 다시 건다. 〔노트만 → 3막〕
-- 한 번의 놀라움: 칙령을 바라는 그녀가 제 손으로 첫 피 의뢰를 청한다 — 남편의 판을 술자리 안줏거리로 삼는 젊은 칼잡이를 상대로, 끝을 보지 않고 멈추는 판을 제 눈으로 끝까지 지켜본다. 판을 막던 단호함이 판이 멈추는 자리를 보려는 쪽으로 돈다. 복선은 119가 ㉧ 첫 판 사연에 두는 "첫 피는 판의 끝이 아니라 시작이었어요". 〔노트만 → 119〕
-- 나오는 판: 없음 — 119가 처음 세움
+- 한 번의 놀라움: 칙령을 바라는 그녀가 제 손으로 첫 피 의뢰를 청한다 — 남편의 판을 술자리 안줏거리로 삼는 젊은 칼잡이를 상대로, 끝을 보지 않고 멈추는 판을 제 눈으로 끝까지 지켜본다. 판을 막던 단호함이 판이 멈추는 자리를 보려는 쪽으로 돈다. 끝 판 `data/commissions/chains/widow_4.tres`(상대 자노비 — "이번엔 제 돈으로 판을 청할 거예요, 첫 피로요")의 해냄 · 못 해냄 · 반쯤 한마디가 모두 멈추는 판을 끝까지 본 것을 말한다. 복선은 `data/commissions/chains/widow_1.tres` 사연의 "첫 피는 판의 끝이 아니라 시작이었어요". 〔판〕
+- 나오는 판: `data/commissions/chains/widow_1.tres` · `data/commissions/chains/widow_2.tres` · `data/commissions/chains/widow_3.tres`(의뢰인은 루치아) · `data/commissions/chains/widow_4.tres`
