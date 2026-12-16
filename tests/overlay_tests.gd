@@ -36,6 +36,7 @@ const R08E_FILES := {
 	"vineyard_3": {"main": "first_blood", "mod": "timed", "kind": 1},  # 116(3041)
 	"ferry_4": {"part": PART.TORSO, "graze": 10, "mod": "timed", "kind": 0},  # 116(3041)
 	"raffaele_sluice": {"part": PART.SWORD_HAND, "graze": 10, "mod": "forbid", "kind": 0},  # 117(3063)
+	"widow_4": {"main": "first_blood", "mod": "forbid", "kind": 1},  # 119(3082)
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {

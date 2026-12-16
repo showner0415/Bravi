@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 1
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "통 공방 과부 리차르다"
+dialogue = "통 공방을 하는 리차르다예요. 남편은 끝을 본 판에서 갔고, 그 뒤로 공방 문에 칼 든 손님 사절이라 써 붙였어요. 칙령이 어서 붙었으면 해요. 그런데 도제 녀석이 술집에서 학생들의 결투장을 받아 왔어요. 학생 쪽 칼은 페루초라는데, 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리께를 벤대요.
+첫 피는 판의 끝이 아니라 시작이었어요. 피는 한 방울도 안 돼요. 도제 대신 서서, 받아넘긴 다음 손을 쳐 그 학생 칼을 한 번만 떨어뜨려 주세요. 칼이 떨어지면 판은 없던 걸로 친대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "판은 없던 걸로 적혔어요. 도제 녀석은 분해하지만 손가락 열 개가 다 붙어 있어요. 공방 문의 글은 그대로 둘 거예요."
+decline_line = "알겠어요. 도제는 제가 말려 볼게요. 공방 문의 글은 그대로예요."
+fail_line = "판이 섰고, 끝났어요. 도제는 다친 데 없이 돌아왔지만 결투장은 장부에 남았대요. 값은 못 드려요."
+partial_line = "칼은 떨어졌는데 피를 봤대요. 덜겠어요."
+haggle_agree_line = "통 하나 값을 더 얹을게요."
+haggle_refuse_line = "남편이 남긴 공방이에요. 그 이상은 없어요."
+sets_flags = PackedStringArray("chain.widow.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.widow.1")

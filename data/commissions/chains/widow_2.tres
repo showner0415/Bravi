@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "피는 안 돼요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "통 공방 과부 리차르다"
+dialogue = "리차르다예요. 통 길드 어른들이 과부의 도제는 도제로 안 친다며 제 도제를 다른 장인에게 넘기래요. 판으로 가리자고 가면 쓴 로산나에게 판을 맡겼대요. 그 사람은 가면을 스치면 가면을 고쳐 쓰고 가운데를 위아래로 찌른대요.
+피는 안 돼요. 스치기만으로 세 번 무너뜨려 주세요. 타데오 선생이 판관 나리 앞에서, 일찍 멈춘 판은 붕대 한 꾸러미로 끝난다고 말하겠대요. 그래도 저는 붕대도 싫어요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "세 번 다 무너졌는데 피는 한 방울도 없었어요. 타데오 선생이 꾸러미를 풀지도 않고 들고 갔어요. 도제는 제 공방에 남아요. 남편 판이 왜 섰는지는 아무도 안 묻네요."
+decline_line = "알겠어요. 도제는 길드 셈대로 가겠죠. 공방 문의 글은 그대로예요."
+fail_line = "도제를 넘기라는 말이 장부에 올랐어요. 타데오 선생이 붕대 꾸러미를 선반에 얹고 갔어요. 값은 못 드려요."
+partial_line = "무너뜨리긴 했는데 부탁한 대로는 아니었대요. 덜게요."
+haggle_agree_line = "통 테 한 묶음 값 더 얹을게요."
+haggle_refuse_line = "남은 건 공방 하나예요."
+sets_flags = PackedStringArray("chain.widow.2")
+requires_flags = PackedStringArray("chain.widow.1")
+excluded_flags = PackedStringArray("chain.widow.2")

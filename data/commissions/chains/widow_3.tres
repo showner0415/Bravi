@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/lucia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "견직 길드 도제 루치아"
+dialogue = "견직 길드 도제 루치아예요. 칙령이 길드 조항까지 다시 적는대서, 과부의 도제 조항을 고치자는 청을 제 이름으로 올렸어요. 제 스승도 베틀집 과부 마님이었거든요. 통 공방 리차르다 마님의 도제 이름도 같이 올렸어요. 길드 어른들은 법정 대리 투사 디아만테를 샀대요. 세 합이 내리 막히면 한 걸음 물러서며 낮게 벤대요.
+칼 든 팔에 한 줄이면 청을 판관 나리께 올려 준대요. 스치기만 해도 돼요. 다른 데는 스치지도 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "청이 판관 나리 책상에 올랐어요. 리차르다 마님은 제 이름 옆 도제 이름을 한참 보시더라고요."
+decline_line = "알겠어요. 청은 다음 철에 다시 올려 볼게요."
+fail_line = "청은 길드 문턱에서 멈췄어요. 그래도 이름은 안 지울 거예요. 값은 못 드려요."
+partial_line = "팔에 줄은 났는데 다른 데도 스쳤대요. 덜게요."
+haggle_agree_line = "비단 한 자 값 더 얹을게요."
+haggle_refuse_line = "도제 삯이 그뿐이에요."
+sets_flags = PackedStringArray("chain.widow.3")
+requires_flags = PackedStringArray("chain.widow.2")
+excluded_flags = PackedStringArray("chain.widow.3")

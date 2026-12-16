@@ -73,6 +73,11 @@ const CROSSOVER := {
 	# 결정 3037 · 3038: 116의 연계 ㉤ · ㉥ 가운데 되풀이 상대(03 · 11)가 선 판(16 · 17 · 18 · 08은 되풀이 의뢰에 없다)
 	"vineyard_2": {"who": ["opponent_03.tres"], "decision": 3037},
 	"ferry_2": {"who": ["opponent_11.tres"], "decision": 3038},
+	# 결정 3078 · 3079: 119의 연계 ㉦ · ㉧ 가운데 되풀이 상대(13 · 12 · 11 · 15)가 선 판(08 · 16 · 18은 되풀이 의뢰에 없다)
+	"lastsheath_2": {"who": ["opponent_13.tres"], "decision": 3078},
+	"widow_1": {"who": ["opponent_12.tres"], "decision": 3079},
+	"widow_2": {"who": ["opponent_11.tres"], "decision": 3079},
+	"widow_4": {"who": ["opponent_15.tres"], "decision": 3079},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -85,7 +90,8 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["ferry_3.tres", "swarm_customs.tres"], 3043],
 	[["hatter_apprentice.tres", "pasqua_shelf.tres"], 3052], [["close_baker.tres", "nella_pipe.tres"], 3052], [["dance_shove.tres", "ottavia_bread.tres"], 3052],
 	[["ferry_2.tres", "modesto_playbill.tres"], 3063],
-	[["silvio_pepper.tres", "sister_sword.tres"], 3063]]
+	[["silvio_pepper.tres", "sister_sword.tres"], 3063],
+	[["matteo_signature_declined.tres", "widow_1.tres"], 3084], [["carnival_1.tres", "widow_2.tres"], 3084]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTERS := {
@@ -109,7 +115,7 @@ const CHARACTER_KINDS := {
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
 	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "recurring_opponent", "prudenza": "main", "pasqua": "main",
-	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "planned", "ricciarda": "planned", "irene": "main",
+	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "main", "ricciarda": "main", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 항목은 의뢰 파일 하나에만 쓰인다.
 ## 118의 10장 곁 의뢰인은 한 판뿐이라 이름을 주지 않는다(결정 3070 — 이름 있는 사람은 노트와 궤적을 진다).

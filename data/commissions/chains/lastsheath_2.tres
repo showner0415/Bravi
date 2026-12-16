@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_13.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 35
+early_hint = "아직이오"
+ready_text = "이제 치시오"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "칼집 장인 도메니코"
+dialogue = "도메니코요. 칼집에 제값을 받으려면 끈 비단에 길드 표가 있어야 하오. 길드는 시험관 마르치아를 보냈소. 물음은 늘 가운데서 오고, 허리를 두 번 스치면 같은 자리로 되묻는다 하오. 매듭은 칼을 뽑기 전에 한 번 풀어야 하는 칼집의 몸이오. 이 가게 간판의 칼집 끈도 그렇게 매었더군.
+시험은 물음 여덟 번을 다 받아 내는 것이오. 다 받기 전엔 칼을 대지 마시오. 받은 다음에 치시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "물음 여덟이 끝나자 시험관이 잣대를 끈에 대 보고 표를 찍었소. 물음이 정해진 판이라 따질 것도 없더군."
+decline_line = "알겠소. 표 없는 칼집은 공방 벽에 걸어 두겠소."
+fail_line = "표는 못 받았소. 시험관은 잣대대로 했다 하더이다. 끈은 그대로 쓰겠소. 값은 못 주오."
+partial_line = "물음은 다 받았는데 부탁한 대로는 아니었다 하오. 덜겠소."
+haggle_agree_line = "매듭 하나 값을 더 얹으리다."
+haggle_refuse_line = "표도 없는 칼집에 더 걸 돈은 없소."
+sets_flags = PackedStringArray("chain.lastsheath.2")
+requires_flags = PackedStringArray("chain.lastsheath.1")
+excluded_flags = PackedStringArray("chain.lastsheath.2")

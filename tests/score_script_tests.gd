@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 368
+const ROW_COUNT := 388
 const KIND_COUNT := 12
 
 
@@ -927,6 +927,43 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "customs_dice.tres", "교전에서 첫 피(덤 안 맡음)", dice_engage, win, 100, 100, true))
 	rows.append(_row_x(VARIANTS + "customs_dice.tres", "밀착에서 첫 피", dice_close, win, 100, 100, true))
 	rows.append(_row_x(VARIANTS + "customs_dice.tres", "교전에서 첫 피", dice_engage, win, 65, 65, true))
+	# 119의 판 열(3086): 같은 조건의 앞 줄을 경로만(부위만) 바꿔 쓴다. 무장 해제 한 번(widow_1 · lastsheath_3)은 gambler_tent 줄의 틈 하나, 피를 먼저 보면 유효타 -40.
+	var disarm_one: Array = _gap(5.0, 1.5, AR.GRAZE)
+	var disarm_one_hit: Array = [_attack(4.0, AR.HIT, PART.TORSO)]
+	disarm_one_hit.append_array(_gap(9.0, 1.5, AR.GRAZE))
+	rows.append(_row(CHAINS + "widow_1.tres", "해냄", disarm_one, win, 100, 100, true))
+	rows.append(_row(CHAINS + "widow_1.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
+	rows.append(_row(CHAINS + "lastsheath_3.tres", "해냄", disarm_one, win, 100, 100, true))
+	rows.append(_row(CHAINS + "lastsheath_3.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
+	# lastsheath_1(다리 · 스침도) · tomaso_yardgate(다리 · 스침도): marketday_1 줄. concetta_stall(몸통 · 스침도): masterpiece_1 줄. widow_3(칼 든 팔 · 스침도): leaflet_1 줄.
+	rows.append(_row(CHAINS + "lastsheath_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "lastsheath_1.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "concetta_stall.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "concetta_stall.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "widow_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "widow_3.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_ARM)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "tomaso_yardgate.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "tomaso_yardgate.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+	# widow_2 · adele_record(대련 셋): masterpiece_3 줄. lastsheath_2(받아 주기 여덟 · 먼저 댄 칼 -35): sandro_gauntlet 줄. widow_4(첫 피 + 멀리로 물러섬 금지): watch_ring 줄.
+	for spar_path: String in [CHAINS + "widow_2.tres", VARIANTS + "adele_record.tres"]:
+		rows.append(_row(spar_path, "해냄",
+			[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+		rows.append(_row(spar_path, "실수",
+			[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	rows.append(_row(CHAINS + "lastsheath_2.tres", "해냄", held8, win, 100, 100, true))
+	rows.append(_row(CHAINS + "lastsheath_2.tres", "실수", rash8, win, 65, 65, true))
+	rows.append(_row(CHAINS + "widow_4.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "widow_4.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	return rows
 
 

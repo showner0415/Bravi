@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "통 공방 과부 리차르다"
+dialogue = "리차르다예요. 자노비라는 젊은 귀족이 술집마다 제 남편 판을 끝까지 간 판의 본보기로 떠든대요. 이번엔 제 돈으로 판을 청할 거예요, 첫 피로요. 그 사람은 물러서서 두 번 헛치게 하면 곧장 칼을 다시 든대요.
+남편 판은 첫 피에서 멈추지 못했어요. 이번엔 멈추는 걸 제 눈으로 끝까지 볼 거예요. 첫 피 하나면 돼요, 얼굴은 두고요. 멀리 물러서지는 마세요. 그 사람도 한 걸음을 안 내주니까요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에서 멈췄어요. 칼을 거두는 데까지 다 봤어요. 칙령은 여전히 바라요. 그래도 멈추는 판이 있다는 건 이제 알아요."
+decline_line = "알겠어요. 칙령이나 기다리죠. 공방 문의 글은 그대로예요."
+fail_line = "부탁대로는 못 됐어요. 그래도 입회인이 판을 약속대로 거기서 멈췄어요. 끝까지 봤어요. 멈추는 판도 있네요. 값은 못 드려요."
+partial_line = "피는 났는데 부탁한 대로는 아니었대요. 덜게요. 그래도 멈추는 건 봤어요."
+haggle_agree_line = "남편이 남긴 통 하나 값을 얹을게요."
+haggle_refuse_line = "이 판값은 제 돈이에요. 그뿐이에요."
+sets_flags = PackedStringArray("knot.widow")
+requires_flags = PackedStringArray("chain.widow.3")
+excluded_flags = PackedStringArray("knot.widow")
+success_flags = PackedStringArray("widow_kept")
