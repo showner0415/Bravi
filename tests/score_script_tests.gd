@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 349
+const ROW_COUNT := 363
 const KIND_COUNT := 12
 
 
@@ -801,6 +801,46 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "matteo_yard.tres", "실수",
 		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	# 117의 한 번뿐인 판 여섯과 브루노 사본(3063): 같은 조건의 앞 줄을 경로만 바꿔 쓴다. 브루노는 kept 하나만(failed · declined는 같은 칸).
+	# bruno_yard_kept: customs_boots 줄 — 받아낸 반응 둘(끝 부위 어디든), 물러서 헛치게 하면 안 센다 -25 x 2.
+	rows.append(_row(VARIANTS + "bruno_yard_kept.tres", "해냄",
+		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _habit_tell(10.0), _strike(11.0, SR.PARRIED), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "bruno_yard_kept.tres", "물러섬",
+		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _habit_tell(10.0), _strike(11.0, SR.WHIFF), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	# beatrice_show: 재주 셋(버릇 받아냄 · 몸통 스침 · 받아넘김) 한 번씩, 하나 모자라면 -25.
+	rows.append(_row(VARIANTS + "beatrice_show.tres", "박수 참",
+		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _attack(10.0, AR.GRAZE, PART.TORSO), _tell(13.0), _strike(14.0, SR.PARRIED), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "beatrice_show.tres", "박수 둘",
+		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# lucia_remeasure: rite_lamberto 줄 — 칼 든 팔 스침 → 몸통 유효타, 뒤 단계(몸통)를 먼저 스치면 -25.
+	rows.append(_row(VARIANTS + "lucia_remeasure.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "lucia_remeasure.tres", "몸통 먼저",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# sandro_gauntlet: nella_pipe 줄 — 막기 여덟(먼저 댄 칼 -35)이라 사건 수만 열 → 여덟.
+	var held8: Array = []
+	for i in 8:
+		held8.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	held8.append(_attack(20.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "sandro_gauntlet.tres", "해냄", held8, win, 100, 100, true))
+	var rash8: Array = [_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO)]
+	for i in 7:
+		rash8.append(_strike(6.0 + 2.0 * i, SR.BLOCKED))
+	rash8.append(_attack(21.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "sandro_gauntlet.tres", "실수", rash8, win, 65, 65, true))
+	# modesto_playbill: ottavia_bread 줄(칼 든 팔 · 스침도, 값 그대로).
+	rows.append(_row(VARIANTS + "modesto_playbill.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "modesto_playbill.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_ARM)], win, 50, 50, true))
+	# raffaele_sluice: ottavia_bread 줄의 부위를 칼 든 손으로 + letter_1 줄의 찌르기 금지(가운데 열 공격은 막혀도 센다 -25).
+	rows.append(_row(VARIANTS + "raffaele_sluice.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND, left), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "raffaele_sluice.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND, left)], win, 75, 75, true))
+	# silvio_pepper(무장 해제 셋, 3063 실행 중 고침): inn_3 줄.
+	rows.append(_row(VARIANTS + "silvio_pepper.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "silvio_pepper.tres", "실수", disarm_bad, timeout, 20, 20, false))
 	# R10a의 게이지 판 덧조건(5228): 본 조건 셈 − 덧조건 감점(맞음 금지는 잰 뒤 25로 굳힘 — 5229).
 	var untouched: Array = []
 	for i in 6:

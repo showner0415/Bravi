@@ -603,6 +603,7 @@ const R09I_RECIPES := {
 	"res://data/commissions/chains/relic_3.tres": {"recipe": {"sweep": 1, "head": 1, "habit": 1}, "part": -1, "labels": {"habit": "가면 찌름 받아냄"}},
 	"res://data/commissions/chains/dojo_2.tres": {"recipe": {"feint": 1, "habit": 1, "head": 1}, "part": -1, "labels": {"habit": "챙 베기 받아냄"}},
 	"res://data/trials/r09e_crowd_guild.tres": {"recipe": {"meet": 1, "habit": 1, "parry": 1}, "part": -1, "labels": {"habit": "되묻기 받아냄"}},
+	"res://data/commissions/variants/beatrice_show.tres": {"recipe": {"habit": 1, "part": 1, "parry": 1}, "part": 2, "labels": {"habit": "셋째 밀치기 받아냄"}},  # 117(3063)
 }
 const COMMON_KEYS: Array[String] = ["parry", "head", "lunge"]
 const KIND_WORDS := {"parry": "받아넘기", "head": "머리", "lunge": "뛰어들", "meet": "맞받아", "habit": "받아내", "feint": "헛손질", "sweep": "휩쓸", "cover": "빈 줄"}
@@ -773,6 +774,8 @@ func _own_events(file: String, t: float) -> Array:
 			return _sweep_events(t, false)
 		"dojo_2.tres":
 			return [_tell(t), _feint(t + 0.2), _strike(t + 0.4, SR.PARRIED)]
+		"beatrice_show.tres":
+			return [_att(t, AR.GRAZE, PART.TORSO)]  # 117(3063) — 재주는 허리 스침, 맞받아 찌름 표시가 붙으면 다른 재주로 센다
 	return [_att(t, AR.GRAZE, PART.TORSO, {"meet": &"hit"})]
 
 
