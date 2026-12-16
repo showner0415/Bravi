@@ -1,4 +1,5 @@
 ﻿# Plan 109b board S2 (P1a): Lamberto's parts sheet P1a (docs/style/generated/109b-P1a-lamberto-parts.png, = docs/style/basis/lamberto-parts.png). Cut OUTSIDE the repository: run docs\style\tools\cutparts.ps1 -Layout <this> -Sheet <sheet> -Out <dir>.
+# Re-cutting sword.png needs samples\109b3-lamberto-sword-guard.psd1 run on it again, or the old guard spot returns (T802 catches it).
 # Box = the opaque blob bounding box + 3 (heads share one box). K = 0.5 units/px base; torso x 0.504 / y 0.67 (shoulders S 114.5, collar top -243 hidden behind the head, hem +98), pelvis row 778.
 # Scales (units per px = K x mult): head 0.445, hat 0.43, feather 0.32, torso x 0.504 / y 0.67, legs 0.49, arm 0.30, hand 0.50, sword 0.49. Neck -199 (T166 formula). Plain arm drawn at ux 0.39 in lamberto_art.tres (8037 plain-arm width multiplier, board S3 A-4).
 @{

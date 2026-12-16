@@ -91,7 +91,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T463", "name": "열일곱째 상대: 이름 · 갈래 · 제 몸(109b) · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t463_seventeenth_opponent},
 		{"id": "T464", "name": "자리 잡기의 꼴: 예비 1.8 · 박 0.8 · 첫 칼은 늘 아래 · G는 친 두 줄을 가림 · W는 한 줄에서 빠짐 · 단마다의 길 · 예비 시작에 다 보임 · 비운 줄은 닿고 막은 칸은 걸림 · 빠지면 멀리 · 두 번 스치면 받아치기 · 쥐면 버팀", "fn": t464_holding_ground},
-		{"id": "T802", "name": "람베르토의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 가는 정강이 · 숨 칸", "fn": t802_lamberto_art},
+		{"id": "T802", "name": "람베르토의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 가는 정강이 · 숨 칸 · 날밑", "fn": t802_lamberto_art},
 	]
 
 
@@ -863,6 +863,8 @@ const LAM_ART_SIZES := {
 }
 const LAM_SWORD_AT := Vector2(0, 19)
 const LAM_TIP_NEAR := 6.0
+const LAM_GUARD_MIN_WIDTH := 80
+const LAM_GUARD_REACH_MAX := 21.6
 const LAM_MIN_NECK_Y := -200.0
 const LAM_MAX_NECK_Y := -188.0
 const LAM_MIN_BARE_TOP := 300.0
@@ -921,6 +923,7 @@ func _lam_check_files(errs: Array[String], art: OpponentArt, bruno_art: Opponent
 
 func _lam_check_arms(errs: Array[String], art: OpponentArt, bruno_art: OpponentArt, lam: OpponentData) -> void:
 	_lam_check_tip(errs, "칼", art.sword)
+	_lam_check_guard(errs, art.sword)
 	if not art.sword_at.is_equal_approx(LAM_SWORD_AT):
 		errs.append("sword_at %s (기대 %s — 결정 286)" % [art.sword_at, LAM_SWORD_AT])
 	for i in mini(art.arm_arts.size(), bruno_art.arm_arts.size()):
@@ -961,6 +964,33 @@ func _lam_check_arms(errs: Array[String], art: OpponentArt, bruno_art: OpponentA
 	for pose in poses:
 		if pose != null and not have.has(pose.arm_art):
 			errs.append("포즈의 팔 그림 열쇠 %s가 그의 그림에 없음" % pose.arm_art)
+
+
+## 다시 자르면 날밑이 옛 자리(주먹에서 뜸)로 돌아오는 것을 잡는다(계획 109b3 · 결정 8220).
+func _lam_check_guard(errs: Array[String], part: PartArt) -> void:
+	if part == null or part.texture == null:
+		return
+	var img := Image.load_from_file(ProjectSettings.globalize_path(part.texture.resource_path))
+	if img == null:
+		errs.append("칼 날밑: 원본 PNG를 읽지 못했다")
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var data := img.get_data()
+	var g := -1
+	for y in mini(int(part.joint.y), img.get_height()):
+		var opaque := 0
+		for x in w:
+			if data[(y * w + x) * 4 + 3] >= 128:
+				opaque += 1
+		if opaque >= LAM_GUARD_MIN_WIDTH:
+			g = y
+	if g < 0:
+		errs.append("칼 날밑: 관절 위에 폭 %d 이상의 행이 없다" % LAM_GUARD_MIN_WIDTH)
+		return
+	var reach: float = (part.joint.y - float(g)) * part.units_per_px.y
+	if reach > LAM_GUARD_REACH_MAX:
+		errs.append("칼 날밑이 주먹에서 뜸: 맨 아랫줄 g=%d · 관절까지 %.2f (최대 %.1f)" % [g, reach, LAM_GUARD_REACH_MAX])
 
 
 ## T221의 법: tip이 비지 않고, 불투명 화소이고, 가장 먼 불투명 화소의 TIP_NEAR 안이다(조준 팔은 무게중심에서 잰다 — 100b 8022 ②).
