@@ -256,7 +256,7 @@
   - 소품: 삽 · 물길 막는 판자
   - 견줄 상대: 토마소
   - 피할 것: 한 색의 피할 이웃은 토마소. 참고 이미지 · 다른 작품의 인물 금지
-- **쓰는 파일**(116 끝, 결정 3044 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/vineyard_1.tres` · `vineyard_3.tres` · `vineyard_4.tres`. 116b가 채워 `PORTRAITS`로 옮긴다
+- **쓰는 파일**(116 끝, 결정 3044 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/vineyard_1.tres` · `vineyard_3.tres` · `vineyard_4.tres`. 116b가 채워 `PORTRAITS`로 옮긴다 — **116b 끝**(결정 8258, 그림 `nofri.png`)
 
 ## cataldo
 - **이름**: 카탈도 · `cataldo`
@@ -279,7 +279,7 @@
   - 소품: 삿대 · 삯 주머니
   - 견줄 상대: 빈첸차(한 판에 섬 — 실루엣 꼭 갈림)
   - 피할 것: 한 색의 피할 이웃은 바르톨로 · 타데오. 참고 이미지 · 다른 작품의 인물 금지
-- **쓰는 파일**(116 끝, 결정 3044 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/ferry_1.tres` · `ferry_2.tres` · `ferry_4.tres`. 116b가 채워 `PORTRAITS`로 옮긴다
+- **쓰는 파일**(116 끝, 결정 3044 — 모두 `client_portrait`가 비어 있고 `NO_PORTRAIT`에 든다): `data/commissions/chains/ferry_1.tres` · `ferry_2.tres` · `ferry_4.tres`. 116b가 채워 `PORTRAITS`로 옮긴다 — **116b 끝**(결정 8258, 그림 `cataldo.png`)
 
 ## domenico
 - **이름**: 도메니코 · `domenico`
