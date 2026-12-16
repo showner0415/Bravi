@@ -6,6 +6,8 @@ const Plain := preload("res://tests/plain_opponent.gd")
 const Core := preload("res://tests/core_tests.gd")
 const Bot := preload("res://tests/duel_bots.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
+const SelectScript := preload("res://scripts/commission/commission_select.gd")
+const BODY_FONT := "res://assets/fonts/NanumSquareRoundEB.ttf"
 
 const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
 const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
@@ -41,7 +43,8 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T90", "name": "하루의 판 길이: 날마다의 확률 (시드 %d개)" % Core.SIM_SEEDS, "fn": t90_day_lengths},
 		{"id": "T92", "name": "패턴과 지기의 셈: 타격마다 막아낸 횟수, 높이가 틀린 막기", "fn": t92_throw_with_patterns},
 		{"id": "T502", "name": "져 주기의 실제 판: 바르톨로 · 베아트리체를 대본 손으로 돌려 충족도 = 100 - 의심도, 막아낸 수는 타격마다, 정산 글 \"막으려다 맞음\"", "fn": t502_throw_real_duels},
-		{"id": "T503", "name": "져 주기의 값은 파일에: 일곱 .tres의 조건에 열셋의 이름이 다 있고 값이 스크립트의 기본값과 같다", "fn": t503_throw_values_in_files},
+		{"id": "T503", "name": "져 주기의 값은 파일에: 열하나 .tres의 조건에 열셋의 이름이 다 있고 값이 스크립트의 기본값과 같다", "fn": t503_throw_values_in_files},
+		{"id": "T533", "name": "져 주기의 칼 섞기 시계(R09b 결정 5120 · 5121): 손 기록 여섯의 의심 항목 · 실제 판 둘의 공격 0인 손 · 막기를 놓은 손 · 조건 글이 막기를 말한다", "fn": t533_throw_idle_clock},
 		{"id": "T41", "name": "첫 피: 손은 피, 머리 스침 감점은 꺼져 있다", "fn": t41_first_blood_parts},
 		{"id": "T44", "name": "유효타만 보는 조건과 일정의 비중", "fn": t44_hit_only},
 	]
@@ -616,15 +619,14 @@ func t502_throw_real_duels() -> String:
 			_expect(errs, text.contains("막아낸 횟수 %d회" % blocks), "[①·%s] 막아낸 횟수 줄이 %d회가 아니다: %s" % [who, blocks, text])
 		else:
 			_expect(errs, not text.contains("막아낸 횟수"), "[①·%s] 막아낸 %d회인데 부족 줄이 있다" % [who, blocks])
-		var idle := 0
-		for line in lines:
-			if line.begins_with("공격 없이"):
-				idle = int(line.get_slice(" 버팀 ", 1).get_slice("번", 0))
-		print("  INFO T502 정석 손 %s 충족도 %d · 공격 없이 %d번" % [who, cond.evaluate(core.record), idle])
-	# ② 틀린 막기로 맞음
+		print("  INFO T502 정석 손 %s 충족도 %d · 항목 %s" % [who, cond.evaluate(core.record), " / ".join(PackedStringArray(lines))])
+	# ② 틀린 막기로 맞음(값 5를 명시 — 기본값은 R09b 결정 5121로 0)
 	var cond_hand := ThrowUndetectedCondition.new()
+	cond_hand.wrong_guard_suspicion = 5
 	var wrong_text := "\n".join(PackedStringArray(cond_hand.explain(_throw_hand_rec(DT.Situation.WRONG_GUARD, &"height"))))
 	_expect(errs, wrong_text.contains("막으려다 맞음 1회 — 의심 +5"), "[②] 막으려다 맞음 줄이 없다: %s" % wrong_text)
+	var default_text := "\n".join(PackedStringArray(ThrowUndetectedCondition.new().explain(_throw_hand_rec(DT.Situation.WRONG_GUARD, &"height"))))
+	_expect(errs, not default_text.contains("막으려다 맞음"), "[②'] 기본값 조건에 막으려다 맞음 줄이 있다: %s" % default_text)
 	_expect(errs, not wrong_text.contains("틀린 방향 막기"), "[②] 정산 글에 \"틀린 방향 막기\"가 남았다: %s" % wrong_text)
 	# ③ 나머지 두 줄은 글자가 그대로다(공격 중은 의심이 0이라 값을 올려야 줄이 선다)
 	var unguarded_text := "\n".join(PackedStringArray(cond_hand.explain(_throw_hand_rec(DT.Situation.UNGUARDED, &""))))
@@ -670,6 +672,164 @@ func t503_throw_values_in_files() -> String:
 				errs.append("%s의 %s %s (기본값 %s)" % [path.get_file(), value_name, str(got), str(want)])
 	if found == 0:
 		errs.append("져 주기 조건을 싣는 파일이 하나도 없다")
+	return _result(errs)
+
+
+# ================================================================ T533 (계획 R09b 결정 5120 · 5121)
+
+## 1초 교전으로 시작하는 손 기록. events는 시각 순서.
+func _t533_rec(events: Array, elapsed: float, defeated: bool) -> DuelRecord:
+	var rec := DuelRecord.new()
+	rec.add({"type": DuelRecord.DISTANCE, "t": 1.0, "distance": DT.Distance.ENGAGE})
+	for ev: Dictionary in events:
+		rec.add(ev)
+	rec.elapsed = elapsed
+	if defeated:
+		rec.ended = true
+		rec.end_reason = DT.EndReason.PLAYER_DEFEATED
+	return rec
+
+
+func _t533_strike(t: float, result: int, situation: int) -> Dictionary:
+	return {"type": DuelRecord.STRIKE, "t": t, "result": result, "situation": situation}
+
+
+## ㉮ 막기만 · 막으려다 맞음: 4~28초 3초마다 막기 9(7 · 16초는 받아넘김), 31 · 34 · 37초 스침, 40초 유효타.
+func _t533_guard_only(situation: int) -> Array:
+	var out: Array = []
+	var t := 4
+	while t <= 28:
+		out.append(_t533_strike(float(t), DT.StrikeResult.PARRIED if t == 7 or t == 16 else DT.StrikeResult.BLOCKED, DT.Situation.UNGUARDED))
+		t += 3
+	for scratch_t: float in [31.0, 34.0, 37.0]:
+		out.append(_t533_strike(scratch_t, DT.StrikeResult.GRAZE, situation))
+	out.append(_t533_strike(40.0, DT.StrikeResult.HIT, situation))
+	return out
+
+
+func _t533_guard(_attack: AttackData, tells_seen: int, holder: Dictionary, later: StringName) -> StringName:
+	var now: float = (holder["core"] as DuelCore).time
+	if now >= 30.0:
+		return later
+	return &"parry" if tells_seen % 3 == 0 else &"hold"
+
+
+## 공격 0인 손: 30초까지 막기(셋에 하나 패리), 그 뒤 later(&"wrong" · &"none").
+func _t533_core(commission: Commission, later: StringName) -> DuelCore:
+	var holder := {}
+	var core: DuelCore = _h.call("_make_core", commission.opponent, 1, commission.conditions, commission.opponent_wears_hat)
+	holder["core"] = core
+	var bot: RefCounted = Bot.new(core, {"guard_fn": _t533_guard.bind(holder, later)})
+	while not core.ended and core.time < 200.0:
+		core.tick(Core.BASE_DELTA)
+		bot.call("update")
+	return core
+
+
+## 실패한 판의 사건 시각 · 간격(위험 W1 — 규칙을 넓히지 않고 보고한다).
+func _t533_dump(who: String, core: DuelCore) -> void:
+	var parts: PackedStringArray = []
+	var last := 0.0
+	var widest := 0.0
+	for ev: Dictionary in core.record.events:
+		var kind: StringName = ev["type"]
+		if kind == DuelRecord.STRIKE or kind == DuelRecord.FEINT or kind == DuelRecord.ATTACK or kind == DuelRecord.GUARD_START:
+			var t: float = ev["t"]
+			widest = maxf(widest, t - last)
+			last = t
+			parts.append("%s@%.1f" % [kind, t])
+	print("  INFO T533 %s 사건 %s · 가장 긴 간격 %.1f초 · 끝 %.1f초" % [who, " ".join(parts), widest, core.record.elapsed])
+
+
+func t533_throw_idle_clock() -> String:
+	var errs: Array[String] = []
+	var cond := ThrowUndetectedCondition.new()
+	const SR := DT.StrikeResult
+	const SIT := DT.Situation
+	# ① 손 기록 여섯
+	var guard_only := _t533_rec(_t533_guard_only(SIT.WRONG_GUARD), 40.0, true)
+	var lines_a := cond.explain(guard_only)
+	print("  INFO T533 ㉮ 막기만 %d · 항목 %s" % [cond.evaluate(guard_only), " / ".join(PackedStringArray(lines_a))])
+	_expect(errs, cond.evaluate(guard_only) == 85 and lines_a.size() == 2 and lines_a[0] == "상대에게 닿은 횟수 0회 (2회 미만) — 의심 +15",
+		"[①㉮] 막기만 %d점 (기대 85) 줄 %s" % [cond.evaluate(guard_only), str(lines_a)])
+	var bare := _t533_rec(_t533_guard_only(SIT.UNGUARDED), 40.0, true)
+	var lines_b := cond.explain(bare)
+	print("  INFO T533 ㉯ 막기를 놓고 맞음 %d · 항목 %s" % [cond.evaluate(bare), " / ".join(PackedStringArray(lines_b))])
+	_expect(errs, cond.evaluate(bare) == 0 and lines_b.size() >= 4 and lines_b[0] == "무방비 상태로 맞음 4회 — 의심 +80"
+		and lines_b[1] == "칼을 섞지 않고 6초를 버팀 2번 — 의심 +30" and lines_b[2] == "상대에게 닿은 횟수 0회 (2회 미만) — 의심 +15",
+		"[①㉯] 막기를 놓고 맞음 %d점 (기대 0) 줄 %s" % [cond.evaluate(bare), str(lines_b)])
+	var standing := _t533_rec([_t533_strike(4.0, SR.GRAZE, SIT.UNGUARDED), _t533_strike(7.0, SR.GRAZE, SIT.UNGUARDED),
+		_t533_strike(10.0, SR.GRAZE, SIT.UNGUARDED), _t533_strike(13.0, SR.HIT, SIT.UNGUARDED)], 13.0, true)
+	var text_c := "\n".join(PackedStringArray(cond.explain(standing)))
+	print("  INFO T533 ㉰ 가만히 서서 맞음 %d · 항목 %s" % [cond.evaluate(standing), text_c.replace("\n", " / ")])
+	var want_c: Array[String] = ["무방비 상태로 맞음 4회 — 의심 +80", "칼을 섞지 않고 6초를 버팀 2번 — 의심 +30", "30초도 안 되어 짐 — 의심 +30",
+		"막아낸 횟수 0회 (4회 미만) — 의심 +20", "상대에게 닿은 횟수 0회 (2회 미만) — 의심 +15"]
+	for want_line in want_c:
+		_expect(errs, text_c.contains(want_line), "[①㉰] 줄이 없다: %s (%s)" % [want_line, text_c])
+	_expect(errs, cond.evaluate(standing) == 0, "[①㉰] 가만히 서서 맞음 %d점 (기대 0)" % cond.evaluate(standing))
+	var gap_events: Array = []
+	for t: float in [4.0, 7.0, 10.0, 13.0, 23.0, 26.0, 29.0]:
+		gap_events.append(_t533_strike(t, SR.BLOCKED, SIT.UNGUARDED))
+	for t: float in [32.0, 35.0, 38.0]:
+		gap_events.append(_t533_strike(t, SR.GRAZE, SIT.WRONG_GUARD))
+	gap_events.append(_t533_strike(41.0, SR.HIT, SIT.WRONG_GUARD))
+	var gap := _t533_rec(gap_events, 41.0, true)
+	var lines_e := cond.explain(gap)
+	print("  INFO T533 ㉱ 되돌림일 뿐 %d · 항목 %s" % [cond.evaluate(gap), " / ".join(PackedStringArray(lines_e))])
+	_expect(errs, cond.evaluate(gap) == 70 and lines_e.size() == 3 and lines_e[0] == "칼을 섞지 않고 6초를 버팀 1번 — 의심 +15"
+		and lines_e[1] == "상대에게 닿은 횟수 0회 (2회 미만) — 의심 +15", "[①㉱] 타격 없는 10초 %d점 (기대 70) 줄 %s" % [cond.evaluate(gap), str(lines_e)])
+	var pressed_events: Array = []
+	for t: float in [3.0, 5.0, 7.0, 9.0, 11.0]:
+		pressed_events.append({"type": DuelRecord.GUARD_START, "t": t})
+	var pressed := _t533_rec(pressed_events, 13.0, false)
+	_expect(errs, int(cond.live_meter(pressed)["value"]) == 30, "[①㉲] 막기만 누름 의심 %d (기대 30 — 누르기는 시계를 안 돌린다)" % int(cond.live_meter(pressed)["value"]))
+	var bitten := _t533_rec([{"type": DuelRecord.FEINT, "t": 5.0, "bitten": true}], 10.0, false)
+	var unbitten := _t533_rec([{"type": DuelRecord.FEINT, "t": 5.0, "bitten": false}], 10.0, false)
+	_expect(errs, int(cond.live_meter(bitten)["value"]) == 0, "[①㉳] 속은 헛손질 의심 %d (기대 0)" % int(cond.live_meter(bitten)["value"]))
+	_expect(errs, int(cond.live_meter(unbitten)["value"]) == 15, "[①㉳] 속지 않은 헛손질 의심 %d (기대 15)" % int(cond.live_meter(unbitten)["value"]))
+	# ② ③ 실제 판 둘
+	for who: String in THROW_REAL_PATHS:
+		var commission := load(THROW_REAL_PATHS[who]) as Commission
+		var real_cond := _throw_cond_of(commission)
+		var core := _t533_core(commission, &"wrong")
+		var rec := core.record
+		var text := "\n".join(PackedStringArray(real_cond.explain(rec)))
+		var score := real_cond.evaluate(rec)
+		print("  INFO T533 ②㉮' %s 충족도 %d · 항목 %s" % [who, score, text.replace("\n", " / ")])
+		var attacks := rec.of_type(DuelRecord.ATTACK).size()
+		var ok := core.end_reason == DT.EndReason.PLAYER_DEFEATED and attacks == 0 and rec.elapsed > real_cond.min_duration \
+			and not text.contains("칼을 섞지 않고") and not text.contains("무방비") and score >= 80
+		_expect(errs, ok, "[②·%s] 공격 0인 막기 손: 끝 %d · 공격 %d · %.1f초 · %d점 (기대 패배 · 0 · 30초 넘김 · 80 이상, 칼을 섞지 않고 · 무방비 줄 없음): %s" % [
+			who, core.end_reason, attacks, rec.elapsed, score, text.replace("\n", " / ")])
+		if not ok:
+			_t533_dump(who, core)
+		var core_bare := _t533_core(commission, &"none")
+		var text_bare := "\n".join(PackedStringArray(real_cond.explain(core_bare.record)))
+		var score_bare := real_cond.evaluate(core_bare.record)
+		print("  INFO T533 ③㉯' %s 충족도 %d · 항목 %s" % [who, score_bare, text_bare.replace("\n", " / ")])
+		_expect(errs, core_bare.end_reason == DT.EndReason.PLAYER_DEFEATED and text_bare.contains("무방비") and score_bare < 80,
+			"[③·%s] 막기를 놓은 손: 끝 %d · %d점 (기대 패배 · 무방비 줄 · 80 미만): %s" % [who, core_bare.end_reason, score_bare, text_bare.replace("\n", " / ")])
+	# ④ 조건 글
+	var body := load(BODY_FONT) as Font
+	_expect(errs, cond.describe().contains("막기를 놓고 맞으면 들킨다"), "[④] 기본 조건 글에 \"막기를 놓고 맞으면 들킨다\"가 없다")
+	var seen := 0
+	for path in _tres_under("res://data"):
+		if not FileAccess.get_file_as_string(path).contains("throw_undetected_condition.gd"):
+			continue
+		var commission := load(path) as Commission
+		if commission == null:
+			continue
+		seen += 1
+		var tag := path.get_file()
+		var text := "\n".join(commission.describe())
+		var card_lines := SelectScript.condition_lines(commission)
+		var height := body.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
+		var limit := 74.0 if commission.modifiers.is_empty() else 76.0
+		print("  INFO T533 ④ %s 카드 %d줄 · 결투 화면 높이 %.0f" % [tag, card_lines, height])
+		_expect(errs, text.contains("막기를 놓고 맞으면 들킨다"), "[④ %s] 조건 글에 \"막기를 놓고 맞으면 들킨다\"가 없다" % tag)
+		_expect(errs, card_lines <= SelectScript.COND_LINES, "[④ %s] 조건 글 %d줄 (한도 %d)" % [tag, card_lines, SelectScript.COND_LINES])
+		_expect(errs, height <= limit, "[④ %s] HUD 조건 글 높이 %.0f (%.0f 안이어야 함)" % [tag, height, limit])
+	_expect(errs, seen == 11, "[④] 져 주기 조건을 싣는 의뢰 %d개 (기대 11)" % seen)
 	return _result(errs)
 
 

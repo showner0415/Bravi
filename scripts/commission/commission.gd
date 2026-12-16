@@ -45,6 +45,8 @@ extends Resource
 ## 한 줄로 쓴다(줄바꿈되지 않는 자리다). 까닭(가게의 이름, 별)은 말하지 않는다.
 @export var haggle_agree_line := ""
 @export var haggle_refuse_line := ""
+## 의뢰인이 카운터에서 내미는 덤 주문(R10b 5238). 비면 옛 길 그대로다.
+@export var extra_order: ExtraOrder
 
 
 ## 의뢰의 칸으로 상대의 자세를 맞춘다. 칸이 비면 받은 상대 그 객체다.
@@ -63,6 +65,22 @@ func describe() -> Array[String]:
 	for modifier in modifiers:
 		if modifier != null:
 			lines.append(modifier.describe())
+	return lines
+
+
+## 카드 · 카운터 · 결투 화면의 조건 글: 덧조건이 둘 이상이면 한 줄로 잇는다(R09f 5171 — 카드 3줄 한도, 결투 화면은 다섯 줄이 패널 바닥을 넘어 K2).
+func describe_compact() -> Array[String]:
+	var mod_texts: Array[String] = []
+	for modifier in modifiers:
+		if modifier != null:
+			mod_texts.append(modifier.short_describe())
+	if mod_texts.size() < 2:
+		return describe()
+	var lines: Array[String] = []
+	for condition in conditions:
+		if condition != null:
+			lines.append(condition.describe())
+	lines.append(" / ".join(mod_texts))
 	return lines
 
 
@@ -104,6 +122,14 @@ func forbids_retreat() -> bool:
 	return false
 
 
+## 덧조건 중 하나라도 버릇을 부르지 말라는 것인가(R09d 결정 5137).
+func avoids_habit() -> bool:
+	for modifier in modifiers:
+		if modifier != null and modifier.avoids_habit():
+			return true
+	return false
+
+
 ## 함께 와서 맞서는 다른 쪽(계획 047). 목록에 서는 의뢰에만 적는다(서로 가리키면 .tres 불러오기가 돈다 — 결정 749).
 @export var partner: Commission
 ## 이 의뢰를 맡아 정산했을 때 남기는 플래그. 결과로 갈리지 않는다(결정 752).
@@ -112,7 +138,7 @@ func forbids_retreat() -> bool:
 @export var requires_flags := PackedStringArray()
 ## 이 플래그가 하나라도 있으면 목록에 서지 않는다.
 @export var excluded_flags := PackedStringArray()
-## 해냈을 때(충족도가 팁 문턱을 넘음)만 남기는 플래그(계획 065 결정 1587). sets_flags와 달리 결과로 갈린다.
+## 해냈을 때만 남기는 플래그(계획 065 결정 1587). 문턱은 팁 문턱, 해냄 값이 음수인 궂은일은 충족도 > 0(R09c 5126). sets_flags와 달리 결과로 갈린다.
 @export var success_flags := PackedStringArray()
 
 
@@ -133,3 +159,18 @@ func spares_injury_duel() -> bool:
 		if condition != null and condition.spares_injury_duel():
 			return true
 	return false
+
+
+## 맡은 덤 주문의 사본 — 로드한 자원은 고치지 않는다, 덤 주문이 없으면 같은 객체(R10b 5238).
+## 제 클래스 이름을 이 함수의 타입에 쓰면 --script로 도는 봇이 끝날 때 스크립트가 샌다(R10c-3) — Resource로 둔다.
+func with_extra_order() -> Resource:
+	if extra_order == null or extra_order.modifier == null:
+		return self
+	var copy := duplicate(false)
+	var mods: Array[CommissionCondition] = []
+	mods.append_array(modifiers)
+	mods.append(extra_order.modifier)
+	copy.modifiers = mods
+	copy.tip_max = tip_max + maxi(extra_order.tip_bonus, 0)
+	copy.extra_order = null
+	return copy

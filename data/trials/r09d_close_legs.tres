@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ottavia.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 0
+
+[sub_resource type="Resource" id="modifier_close_finish"]
+script = ExtResource("4_close")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "야경대장 오타비아"
+dialogue = "야경대장 오타비아요. 바르톨로라는 사내가 밤마다 골목에서 순찰대원들에게 칼을 들이대오. 그 사내는 칼이 막히면 크게 휘둘러 온다 하오.
+다리를 베어 주시오. 순찰대원들이 코앞에서 보도록, 무너뜨린 뒤 한 걸음 붙어 낮게 베야 하오. 떨어져서 벤 피는 소문이 안 나오. 다른 데를 베면 그만큼 깎겠소."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close_finish")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "코앞에서 다리를 베었군. 골목이 조용해지겠소."
+decline_line = "알겠소. 순찰을 늘리겠소."
+fail_line = "오늘 밤도 골목이 시끄럽겠소."
+partial_line = "다리는 벴소만 부탁한 그대로는 아니었소. 그만큼 깎겠소."

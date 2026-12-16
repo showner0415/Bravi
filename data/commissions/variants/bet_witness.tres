@@ -16,7 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "노름꾼 가스파로"
-dialogue = "옛 결투장 터에 아직 칼을 찬 늙은이가 하나 있소. 예전엔 판마다 입회를 서던 람베르토라는 양반이오. 발부터 옮기고 한참 뒤에야 치는 느린 칼인데, 그 양반을 두 번 스치면 위에서 크게 받아친다 하오.
+dialogue = "옛 결투장 터에 아직 칼을 찬 늙은이가 있소. 예전엔 판마다 입회를 서던 람베르토라는 양반이오. 발부터 옮기고 한참 뒤에야 치는 느린 칼인데, 그 양반을 두 번 스치면 위에서 크게 받아친다 하오.
 그 칼 든 팔에 깔끔한 한 줄이면 내 판이 맞소. 딴 데를 깊이 베면 배당이 틀어지니 깎겠소."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7

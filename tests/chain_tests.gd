@@ -17,7 +17,7 @@ const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shov
 const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept", "inn": "inn_kept", "letter": "letter_kept", "leaflet": "leaflet_kept", "marketday": "marketday_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
-const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83, "porter_stage": 95, "draper_customs": 132, "hatter_stairs": 93, "usurer_brow": 98, "gambler_hand": 103, "pippo_law": 116, "boar_ribbon": 130}
+const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83, "porter_stage": 95, "draper_customs": 132, "hatter_stairs": 93, "usurer_brow": 98, "gambler_hand": 103, "pippo_law": 116, "boar_ribbon": 130, "ines_mill": 91, "draper_tent": 96, "tomaso_oven": 101, "dance_masque": 102, "giovanna_chest": 107, "usurer_tavern": 111, "hatter_apprentice": 118, "adele_pass": 126, "pippo_smoke": 129, "gambler_tent": 131, "orsola_moot": 137, "hive_boar": 143, "dojo_zanobi": 149}  # 113c(2979) · 113d(2989)
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
 const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"},
@@ -504,6 +504,11 @@ func _same_duel_base(file: String) -> String:
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		# s2_same_duel의 S2도 same_as와 같은 판이다. same_as가 late_base이면 S0까지 가야 해서 한 번 더 거친다(결정 2821).
 		# s2_end_split의 둘째 S2도 같은 판이다(결정 2827).
+		# 막 사본은 act_same_as와, 늦은 사본은 step_base와 같은 판이다(결정 2942 · 2943).
+		if slot.has("act_copy") and String(slot["act_copy"]).get_file() == file:
+			return _same_duel_base(String(slot["act_same_as"]).get_file())
+		if slot.has("late_copy") and String(slot["late_copy"]).get_file() == file:
+			return _same_duel_base(String(slot["step_base"]).get_file())
 		var split_file := String(slot["s2_end_split"]["path"]).get_file() if slot.has("s2_end_split") else ""
 		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file) or (split_file != "" and split_file == file):
 			return _same_duel_base(String(slot["same_as"]).get_file())
@@ -1431,6 +1436,8 @@ func t428_heads_faces_kept() -> String:
 		tails.append(load("res://data/days/tail_b%d.tres" % k))
 	for k in range(1, 8):
 		tails.append(load("res://data/days/tail_c%d.tres" % k))
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_d%d.tres" % k))
 	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
 	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
@@ -1513,7 +1520,7 @@ func _t429_days(schedule: DaySchedule) -> Dictionary:
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
-	for prefix in ["tail_", "tail_b", "tail_c"]:
+	for prefix in ["tail_", "tail_b", "tail_c", "tail_d"]:
 		for k in range(1, 8):
 			var tail := load("res://data/days/%s%d.tres" % [prefix, k]) as DayData
 			days[tail.resource_path.get_file().get_basename()] = tail

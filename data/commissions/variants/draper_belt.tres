@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/emilio.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_target_part")
@@ -13,25 +14,30 @@ target_part = 2
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 0
+
 [resource]
 script = ExtResource("1_commission")
 client_name = "포목상 에밀리오"
 dialogue = "장터에서 내 이름을 더럽혔던 그 바르톨로가 아버지 칼을 찾았다더니, 들떠서 내 가게 앞에 결투장을 내밀었소. 칼집을 맨 띠가 낡아 걸을 때마다 덜렁대더군. 그자는 공격이 막히면 성질을 못 이기고 크게 휘두르오.
-그 띠가 걸린 허리에 한 줄만 그어 주시오. 다른 데를 베면 값을 깎겠소. 새 칼띠 감은 내가 외상으로 대 주겠소. 장부에는 적어 두지만, 다음 장날에도 마주칠 사람이니."
+그 띠가 걸린 허리에 한 줄만 그어 주시오. 찌르지는 마시오, 띠는 베어야 끊기오. 다른 데를 베면 값을 깎겠소. 새 칼띠 감은 내가 외상으로 대 주겠소. 장부에는 적어 두지만, 다음 장날에도 마주칠 사람이니."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
 base_reward = 35
 tip_max = 15
 reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
 haggle_min_stars = 3
 success_line = "띠가 끊겼다 하오. 새 칼띠 감은 외상 장부에 적었소. 값은 다음 장날에 받겠소."
 decline_line = "그렇소? 결투장은 접어 두라 하리다. 칼띠 감은 그래도 외상으로 대 주고."
-fail_line = "띠는 멀쩡하더군. 그래도 칼띠 감은 외상으로 대 주었소. 보수는 없소."
-partial_line = "허리에 긋긴 했는데 딴 데도 건드렸다지. 칼띠 감은 대 주었소. 보수는 깎겠소."
+fail_line = "이래서는 셈이 안 맞소. 그래도 칼띠 감은 외상으로 대 주었소. 보수는 없소."
+partial_line = "허리에 긋긴 했는데 딴 데도 건드렸거나 찔렀다지. 칼띠 감은 대 주었소. 보수는 깎겠소."
 haggle_agree_line = "외상 장부까지 펴 놓은 사람한테 값을 올리시는군. 좋소."
 haggle_refuse_line = "셈이 맞지 않소. 처음 값으로 하오."
 requires_flags = PackedStringArray("knot.fathers_sword")

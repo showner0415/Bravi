@@ -615,7 +615,7 @@ func _check_no_commission(errs: Array[String]) -> void:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == BOAR_PATH:
 			users.append(commission.resource_path.get_file())
-	_expect(errs, users == ["relic_2.tres", "boar_drive.tres", "boar_ledger.tres", "boar_ribbon.tres"], "[⑥] 멧돼지를 거는 의뢰 %s (기대 relic_2.tres · boar_drive.tres · boar_ledger.tres · boar_ribbon.tres)" % str(users))
+	_expect(errs, users == ["relic_2.tres", "boar_drive.tres", "boar_ledger.tres", "boar_ribbon.tres", "hive_boar.tres"], "[⑥] 멧돼지를 거는 의뢰 %s (기대 relic_2.tres · boar_drive.tres · boar_ledger.tres · boar_ribbon.tres · hive_boar.tres)" % str(users))
 
 
 ## ⑧ 그림 데이터의 틀: 파츠 일곱이 차 있고 경로가 맞다. 머리 셋이 차 있고 손 · 칼 · 깃털 · 따로 그린 팔이 비었다. PNG 일곱의 이름이 MANIFEST에 있다. 관절 · 크기 · 자리는 T185가 본다(058c).

@@ -22,6 +22,7 @@ const COMMISSION_DIR := "res://data/commissions"
 const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const PROVOKE_TRIAL_TRIGGERS: Array[int] = [HabitData.Trigger.WHIFFED, HabitData.Trigger.CLOSE_TELLS, HabitData.Trigger.GRAZED_PART]
 const PROVOKE_COUNT_WORDS := {1: "한 번", 2: "두 번", 3: "세 번"}
+const ORDINALS := {2: "둘째", 3: "셋째", 4: "넷째"}
 const PROVOKE_TRIALS: Array[String] = [
 	"res://data/trials/r08d_baker_shove.tres",
 	"res://data/trials/r08d_hive_raise.tres",
@@ -38,6 +39,7 @@ var _live: Array[Node] = []
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
+		{"id": "T545", "name": "끌어내기의 발동 조건 글(R09e2 5165 · 5166): 칸이 버릇과 맞음 · 찬 판 · 글 높이 · 글자 · 사연 말 · 모두 찬다", "fn": t545_trigger_note},
 		{"id": "T520", "name": "끌어내기 데이터: 두 트리의 규칙(본 조건 하나 · 칸 범위 · 연속 막힘 상대 금지) · 시험 쪽 트리거 셋 · 사연의 말 규칙 · 의뢰 수", "fn": t520_provoke_data},
 		{"id": "T522", "name": "결투 화면의 끌어내기: 시험 의뢰 셋의 조건 · 게이지 글 · 조건 칸의 줄 수", "fn": t522_duel_screen},
 		{"id": "T519", "name": "끌어내기 셈: 받아냄 · 패턴 · 점수 · 부위 판 · 끝 뒤 · 글 · 게이지 · 귀띔 · 덮지 않은 것 · 조합 열쇠", "fn": t519_provoke_math},
@@ -219,6 +221,64 @@ func t519_provoke_math() -> String:
 
 # ================================================================ T520
 
+## T545: 끌어내기의 발동 조건 글(R09e2 5165 · 5166). 글의 꼴은 꼴 B(구현자 어림 — 높이는 ③이 잰다, 넘으면 꼴 C로).
+func t545_trigger_note() -> String:
+	var errs: Array[String] = []
+	var filled: Array[String] = []
+	var empty: Array[String] = []
+	var trees: Array[Commission] = CommissionLibrary.load_tree(COMMISSION_DIR)
+	trees.append_array(CommissionLibrary.load_tree(TRIAL_DIR))
+	var body: Font = ThemeDB.get_project_theme().default_font
+	for c in trees:
+		for cond in c.conditions:
+			var pc := cond as ProvokeCondition
+			if pc == null:
+				continue
+			var stem := c.resource_path.get_file()
+			if pc.trigger_note == "":
+				print("INFO T545 ② 빈 판 %s" % stem)
+				empty.append(stem)
+				continue
+			filled.append(stem)
+			var habit: HabitData = c.opponent.habits[0] if c.opponent != null and not c.opponent.habits.is_empty() else null
+			if habit == null:
+				errs.append("[① %s] 상대에 버릇이 없다" % stem)
+				continue
+			var note := pc.trigger_note
+			_expect(errs, note.contains("%d번" % habit.count), "[① %s] 칸 '%s'에 '%d번'이 없다" % [stem, note, habit.count])
+			if habit.trigger == HabitData.Trigger.GRAZED_PART:
+				var want := "어디든" if habit.part < 0 else String(DuelTypes.PART_NAMES[habit.part])
+				_expect(errs, note.contains("스치") and note.contains(want), "[① %s] 스친 부위 버릇인데 칸 '%s'에 '스치' · '%s'가 없다" % [stem, note, want])
+			elif habit.trigger == HabitData.Trigger.WHIFFED:
+				_expect(errs, note.contains("헛치") or note.contains("물러"), "[① %s] 헛치게 함 버릇인데 칸 '%s'에 말이 없다" % [stem, note])
+			elif habit.trigger == HabitData.Trigger.CLOSE_TELLS:
+				_expect(errs, note.contains("붙"), "[① %s] 붙어 있음 버릇인데 칸 '%s'에 '붙'이 없다" % [stem, note])
+			var height := body.get_multiline_string_size(pc.describe(), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
+			print("INFO T545 ③ %s 조건 글 높이 %.0f" % [stem, height])
+			_expect(errs, height <= 57.5, "[③ %s] 조건 글 높이 %.0f (57.5 안이어야 함 — 넘으면 꼴 C로)" % [stem, height])
+			var paras := c.dialogue.split("\n")
+			# 붙어 있음은 귀띔이 처음부터 '셋째에 밀친다'였다 — 첫 문단을 안 건드린다(R09g 5192)
+			var first_word: String = String(ORDINALS.get(habit.count + 1, "?")) if habit.trigger == HabitData.Trigger.CLOSE_TELLS else String(PROVOKE_COUNT_WORDS.get(habit.count, "네 번"))
+			_expect(errs, paras.size() >= 2 and String(paras[0]).contains(first_word), "[⑤ %s] 첫 문단에 버릇 수의 말이 없다" % stem)
+			_expect(errs, paras.size() >= 2 and String(paras[1]).contains("일부러"), "[⑤ %s] 둘째 문단에 '일부러'가 없다" % stem)
+	filled.sort()
+	print("INFO T545 ② 찬 판 %s" % str(filled))
+	print("INFO T545 ② 찬 판 %s" % str(filled))
+	_expect(errs, empty.is_empty(), "[②] 칸이 빈 끌어내기 판 %s — 끌어내기 판은 모두 발동 조건을 말한다(R09g 5192)" % str(empty))
+	# ④ 글자
+	var mem := ProvokeCondition.new()
+	mem.trigger_note = "상대를 어디든 3번 스치면"
+	mem.finish_part = DuelTypes.Part.SWORD_HAND
+	_expect(errs, mem.describe() == "버릇 끌어내기 — 상대를 어디든 3번 스치면 나오는 반응을 2번 막거나 받아넘긴 뒤 %s에 유효타. 모자라면 -25씩, 다른 곳 -30." % DuelTypes.PART_NAMES[DuelTypes.Part.SWORD_HAND], "[④] finish_part 글 %s" % mem.describe())
+	mem.finish_part = -1
+	_expect(errs, mem.describe() == "버릇 끌어내기 — 상대를 어디든 3번 스치면 나오는 반응을 2번 막거나 받아넘긴 뒤 유효타. 모자라면 -25씩, 피하면 안 셈.", "[④] 끝 부위 −1의 글 %s" % mem.describe())
+	mem.trigger_note = ""
+	_expect(errs, mem.describe() == "버릇 끌어내기 — 버릇의 반응을 2번 막거나 받아넘긴 뒤 유효타. 피하거나 밀려나면 세지 않고, 모자라면 하나에 -25.", "[④] 빈 칸의 옛 글(−1) %s" % mem.describe())
+	mem.finish_part = DuelTypes.Part.SWORD_HAND
+	_expect(errs, mem.describe() == "버릇 끌어내기 — 버릇의 반응을 2번 막거나 받아넘긴 뒤 %s에 유효타. 모자라면 하나에 -25, 다른 곳 유효타는 -30." % DuelTypes.PART_NAMES[DuelTypes.Part.SWORD_HAND], "[④] 빈 칸의 옛 글 %s" % mem.describe())
+	return _result(errs)
+
+
 func t520_provoke_data() -> String:
 	var errs: Array[String] = []
 	var trial_triggers := {}
@@ -267,7 +327,7 @@ func t520_provoke_data() -> String:
 	for trigger: int in PROVOKE_TRIAL_TRIGGERS:
 		_expect(errs, trial_triggers.has(trigger), "[②] 시험 쪽 끌어내기 판의 상대가 트리거 %d를 덮지 않는다" % trigger)
 	# ④ 의뢰 트리의 수
-	_expect(errs, real.size() == 189, "[④] 의뢰 트리의 수 %d, 기대 189" % real.size())
+	_expect(errs, real.size() == 206, "[④] 의뢰 트리의 수 %d, 기대 206" % real.size())
 	return _result(errs)
 
 

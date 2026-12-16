@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_09.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 8
+early_touch_penalty = 45
+early_hint = "아직입니다"
+ready_text = "이제 끝내 주세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "양봉가 체칠리아"
+dialogue = "양봉가 체칠리아입니다. 숲 가 벌통을 그 멧돼지가 또 엎었습니다. 사람들이 몰아 안뜰에 가둬 두었습니다. 세 번 막히면 엄니를 크게 휘두르는 짐승입니다.
+벌이 놀라지 않게 해 주십시오. 여덟 번 막거나 받아넘겨 다 받아 낸 다음에 이겨 주십시오. 그 전에 먼저 칼을 대면 안 됩니다. 저는 벌통 곁에 서 있겠습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "여덟 번을 다 받아 주셨군요. 벌들이 한 마리도 날지 않았습니다."
+decline_line = "그럼 벌통을 옮기겠습니다. 한 철을 잃겠지만요."
+fail_line = "벌통이 또 넘어갔습니다. 꿀도 값도 없습니다."
+partial_line = "이기긴 했는데 서둘렀습니다. 벌이 좀 놀랐습니다. 덜겠습니다."
+haggle_agree_line = "꿀 한 항아리 값을 얹겠습니다."
+haggle_refuse_line = "꽃이 늦어 꿀이 적습니다."

@@ -44,7 +44,7 @@ const TAIL_COUNT := 7
 const BASE_FACES: Array[String] = ["opponent_01", "opponent_02", "opponent_03"]
 
 const FROM_DAYS := {
-	1: [4, 5, 6, 7, 9, 11, 38], 2: [4, 5, 6, 7, 9, 11, 53], 3: [7, 9, 11, 13, 15, 33], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14, 75],
+	1: [4, 5, 6, 7, 9, 11, 38, 106], 2: [4, 5, 6, 7, 9, 11, 53], 3: [7, 9, 11, 13, 15, 33, 115], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14, 75],
 	6: [7, 9, 11, 13, 15, 57], 7: [8, 10, 12, 14, 16, 67], 8: [11, 15, 17, 19, 21, 51], 9: [15, 19, 21],
 }
 ## T195 ②: 날마다 첫 판을 지는 걷기에서 14일차 폐점의 아직 안 한 이야기 수의 문턱(수를 보고 맞추지 않는다).
@@ -72,6 +72,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T456", "name": "99~105일차(tail_c 첫 주)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t456_act2_tail_week},
 		{"id": "T460", "name": "106~135일차(2막 연계 창)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t460_act2_link_window},
 		{"id": "T466", "name": "136~175일차(2막 연계 창 ㉢ ㉣)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t466_act2_link_window_b},
+		{"id": "T467", "name": "2막 둘째 꼬리의 한 바퀴(139~145일차): zanobi_met이 선 갈래마다 T406 꼴 · dance_dawn이 선 날과 빠진 날 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋(상대별 파일 수)", "fn": t467_tail_d_first_week},
 	]
 
 
@@ -447,23 +448,27 @@ func t189_real_schedule() -> String:
 	var tails := 0
 	var tails_b := 0
 	var tails_c := 0
+	var tails_d := 0
 	for file in dir.get_files():
 		if file.get_extension() != "tres":
 			continue
 		_expect(errs, used.has(DAY_DIR + file), "[③ ㉰] %s가 일정에 한 번도 없다(고아)" % file)
 		if file.begins_with("tail_"):
-			# tail_c*는 TAIL_C_FROM~518일차(100 · 105일차에 머리가 서 2막 연계 창 때문에 넓힘 — 2862), tail_b*는 TAIL_B_FROM~98일차, 그 밖의 tail_*는 15~TAIL_B_FROM-1일차 창에 선다(결정 2558 · 2816).
+			# tail_d*는 TAIL_D_FROM~518일차(2973), tail_c*는 TAIL_C_FROM~TAIL_D_FROM-1일차(c1~c7이 모두 서는 창 — 100 · 105일차에 머리가 서 2막 연계 창 때문에 넓힘 — 2862), tail_b*는 TAIL_B_FROM~98일차, 그 밖의 tail_*는 15~TAIL_B_FROM-1일차 창에 선다(결정 2558 · 2816).
+			var is_d := file.begins_with("tail_d")
 			var is_c := file.begins_with("tail_c")
 			var is_b := file.begins_with("tail_b")
-			if is_c:
+			if is_d:
+				tails_d += 1
+			elif is_c:
 				tails_c += 1
 			elif is_b:
 				tails_b += 1
 			else:
 				tails += 1
 			var seen_days := 0
-			var win_from := Tables.TAIL_C_FROM if is_c else (Tables.TAIL_B_FROM if is_b else 15)
-			var win_to := 519 if is_c else (99 if is_b else Tables.TAIL_B_FROM)
+			var win_from := Tables.TAIL_D_FROM if is_d else (Tables.TAIL_C_FROM if is_c else (Tables.TAIL_B_FROM if is_b else 15))
+			var win_to := 519 if is_d else (Tables.TAIL_D_FROM if is_c else (99 if is_b else Tables.TAIL_B_FROM))
 			for n in range(win_from, win_to):
 				if schedule.day_for(n).resource_path == DAY_DIR + file:
 					seen_days += 1
@@ -471,6 +476,7 @@ func t189_real_schedule() -> String:
 	_expect(errs, tails == 7, "[③ ㉱] tail_K.tres가 %d (기대 7)" % tails)
 	_expect(errs, tails_b == 7, "[③ ㉱] tail_bK.tres가 %d (기대 7)" % tails_b)
 	_expect(errs, tails_c == 7, "[③ ㉱] tail_cK.tres가 %d (기대 7)" % tails_c)
+	_expect(errs, tails_d == 7, "[③ ㉱] tail_dK.tres가 %d (기대 7)" % tails_d)
 	return _ok(errs)
 
 
@@ -746,6 +752,21 @@ func _flag_sets(day: int = -1) -> Array:
 			for flag in door:
 				if not all_marks.has(flag):
 					all_marks.append(flag)
+			# 늦은 문(결정 2943): 그 문 자리의 step_base가 이 묶음이면 늦은 문이 설 수 있는 날부터 갈래를 더한다.
+			for slot: Dictionary in Tables.DOOR_SLOTS:
+				if String(slot["step_base"]) != String(step["base"]) or not slot.has("late_gate"):
+					continue
+				var late_gate := String(slot["late_gate"])
+				if day >= 0 and day < _door_day(late_gate):
+					continue
+				all.append(base[5] + door + [late_gate])
+				all.append(base[6] + door + [late_gate])
+				all.append(base[5] + door + [late_gate] + done)
+				all.append(base[6] + door + [late_gate] + done)
+				all.append(base[5] + door + [late_gate] + kept)
+				all.append(base[6] + door + [late_gate] + kept)
+				if not all_marks.has(late_gate):
+					all_marks.append(late_gate)
 		for flag in kept:
 			if not all_marks.has(flag):
 				all_marks.append(flag)
@@ -836,6 +857,8 @@ func _flags_stand(flags: Array, day: int) -> bool:
 	# 일정 밖 판의 문(결정 2560)은 RECURRING_STEPS에 없어 위 줄이 못 본다.
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		if flags.has(String(slot["gate"])) and day < _door_day(String(slot["gate"])):
+			return false
+		if slot.has("late_gate") and flags.has(String(slot["late_gate"])) and day < _door_day(String(slot["late_gate"])):
 			return false
 	return true
 
@@ -1458,7 +1481,7 @@ func _long_day_errors(errs: Array[String], schedule: DaySchedule, n: int, base_f
 
 ## T456: 99~105일차(tail_c 첫 주)의 갈래마다 T406 ①~⑤ + 막 문의 실제 사본 단언(결정 2821).
 ## T456 · T460의 몸: from_day~to_day일차의 날 목록 검사(T406 ①~⑤ 꼴 + 막 문 자리). 일정이 to_day보다 짧으면 한 줄로 끝.
-func _act2_days_errors(from_day: int, to_day: int) -> Array[String]:
+func _act2_days_errors(from_day: int, to_day: int, extra_flags: PackedStringArray = PackedStringArray()) -> Array[String]:
 	var errs: Array[String] = []
 	var schedule := _real_schedule()
 	if schedule.days.size() < to_day:
@@ -1479,6 +1502,16 @@ func _act2_days_errors(from_day: int, to_day: int) -> Array[String]:
 			var extended: Array = flag_value.duplicate()
 			extended.append(String(split_info["flag"]))
 			flag_lists.append(extended)
+	# extra_flags가 있으면 그 표시를 더한 갈래만 본다(바탕 갈래는 T456 · T460 · T466이 본다 — T467).
+	if not extra_flags.is_empty():
+		var extra_lists: Array = []
+		for flag_value: Array in flag_lists:
+			var with_extra: Array = flag_value.duplicate()
+			for extra: String in extra_flags:
+				if not with_extra.has(extra):
+					with_extra.append(extra)
+			extra_lists.append(with_extra)
+		flag_lists = extra_lists
 	for flag_value: Array in flag_lists:
 		var base_flags := PackedStringArray(flag_value)
 		for n in range(from_day, to_day + 1):
@@ -1523,6 +1556,60 @@ func t460_act2_link_window() -> String:
 
 func t466_act2_link_window_b() -> String:
 	return _ok(_act2_days_errors(136, 175))
+
+
+func t467_tail_d_first_week() -> String:
+	var schedule := _real_schedule()
+	if schedule.days.size() < Tables.TAIL_D_FROM + 6:
+		var short_errs: Array[String] = []
+		return _ok(short_errs)
+	var errs: Array[String] = []
+	var rules := _reputation()
+	var duels := _economy().duels_per_day
+	# ① zanobi_met이 선 갈래마다 T406 꼴(오르솔라의 dance_dawn이 서는 갈래는 T456 · T460 · T466이 안 본다).
+	errs.append_array(_act2_days_errors(Tables.TAIL_D_FROM, Tables.TAIL_D_FROM + 6, PackedStringArray(["zanobi_met"])))
+	var open_flags := PackedStringArray(["story.act.2", "zanobi_met", "knot.town_gown", "knot.relic", "knot.masterpiece", "knot.carnival", "knot.inn"])
+	var closed_flags := PackedStringArray(["story.act.2", "knot.town_gown", "knot.relic", "knot.masterpiece", "knot.carnival", "knot.inn"])
+	# ② 141일차(tail_d1): 문이 열리면 맨 앞이 dance_dawn, 없으면 목록에 dance_dawn이 없고 맨 앞이 bet_head.
+	var day_141 := schedule.day_for(141)
+	var with_door := _stems(day_141.for_flags(open_flags))
+	_expect(errs, with_door.size() > 0 and with_door[0] == "dance_dawn", "[T467 ②] 141일차 zanobi_met 갈래의 맨 앞이 %s (기대 dance_dawn)" % str(with_door))
+	var without_door := _stems(day_141.for_flags(closed_flags))
+	_expect(errs, not without_door.has("dance_dawn"), "[T467 ②] 141일차 zanobi_met 없는 갈래에 dance_dawn이 선다")
+	_expect(errs, without_door.size() > 0 and without_door[0] == "bet_head", "[T467 ②] 141일차 zanobi_met 없는 갈래의 맨 앞이 %s (기대 bet_head)" % str(without_door))
+	# ③ 어김 표본: dance_dawn을 draper_apron_pre_act2 바로 앞(넷째)으로 옮기면 몸통 틀이 이웃한다.
+	var moved: Array[Commission] = []
+	for commission in day_141.commissions:
+		moved.append(commission)
+	var dawn: Commission = moved.pop_front()
+	var apron_at := 0
+	for i in moved.size():
+		if _stem(moved[i]) == "draper_apron_pre_act2":
+			apron_at = i
+			break
+	moved.insert(apron_at, dawn)
+	var moved_errs: Array[String] = []
+	_long_day_errors(moved_errs, _schedule_with_day(schedule, 141, _day_with_list(day_141, moved)), 141, open_flags, rules, duels)
+	_expect(errs, _has_err(moved_errs, "[④]"), "[T467 ③] dance_dawn을 몸통 판 앞으로 옮긴 목록의 이웃한 같은 틀을 못 잡는다")
+	# ④ 문이 다 열린 갈래의 보는 앞 셋: 파일마다 거른 목록이 6칸, 상대별 파일 수 ≤ 3, 06 = 2, 15 = 1(결정 2974 검산 ⑦).
+	var seen_files := {}
+	for k in range(1, 8):
+		var tail := load("res://data/days/tail_d%d.tres" % k) as DayData
+		var kept := tail.for_flags(open_flags).commissions
+		if kept.size() != 6:
+			errs.append("[T467 ④] tail_d%d 거른 목록 %d칸" % [k, kept.size()])
+			return _ok(errs)
+		var in_file := {}
+		for i in 3:
+			if kept[i].opponent != null:
+				in_file[kept[i].opponent.resource_path.get_file().get_basename()] = true
+		for opponent_name: String in in_file:
+			seen_files[opponent_name] = int(seen_files.get(opponent_name, 0)) + 1
+	for opponent_name: String in seen_files:
+		_expect(errs, int(seen_files[opponent_name]) <= 3, "[T467 ④] %s가 보는 앞 셋에 %d개 파일에 선다 (기대 3 이하)" % [opponent_name, int(seen_files[opponent_name])])
+	_expect(errs, int(seen_files.get("opponent_06", 0)) == 2, "[T467 ④] opponent_06이 %d개 파일 (기대 2)" % int(seen_files.get("opponent_06", 0)))
+	_expect(errs, int(seen_files.get("opponent_15", 0)) == 1, "[T467 ④] opponent_15가 %d개 파일 (기대 1)" % int(seen_files.get("opponent_15", 0)))
+	return _ok(errs)
 
 
 ## 막 문 자리: story.act.2가 없는 갈래의 목록에 step_base 0, 있는 갈래의 목록에 before 0.
@@ -1650,10 +1737,11 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 				var copy_step := _step_of(c)
 				if not copy_step.is_empty() and c.resource_path != String(copy_step["base"]) and n < int(copy_step["done_from_day"]):
 					continue
-				# 늦은 단(LATE_TIERS)은 끝 단에서 뺀다 — 그 단이 서기 전 날은 한 단 아래도 끝 단이다.
+				# 늦은 단(LATE_TIERS)은 끝 단에서 뺀다 — 그 단이 서기 전 날은 한 단 아래도 끝 단이다. 늦은 단이 둘이면 둘을 뺀다(결정 2925).
 				var last_tier := _tier_of(c.opponent, 999)
-				if Tables.LATE_TIERS.has(face):
-					last_tier -= 1
+				for late_id: String in Tables.LATE_TIERS:
+					if String(Tables.LATE_TIERS[late_id].get("opponent", late_id)) == face:
+						last_tier -= 1
 				_expect(errs, _tier_of(c.opponent, n) >= last_tier, "[T409 ④] %d일차의 %s가 끝 단이 아니다(%d단)" % [n, _stem(c), _tier_of(c.opponent, n)])
 		var tail_k := (n - 15) % 7
 		if day.resource_path != tails[tail_k].resource_path:
@@ -1670,7 +1758,7 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 					var door_slot := _door_slot_of(c)
 					if step.is_empty() and not door_slot.is_empty():
 						# 일정 밖 판(DOOR_SLOTS의 step_base, 결정 2560)은 그 문을 남기는 이야기의 from_day + 1부터 선다.
-						if n < _door_day(String(door_slot["gate"])):
+						if n < _door_day(_door_gate_of(c, door_slot)):
 							continue
 					elif step.is_empty() or int(step["done_from_day"]) < 0 or n < int(step["done_from_day"]):
 						continue
@@ -1693,7 +1781,21 @@ func _door_slot_of(c: Commission) -> Dictionary:
 		# 계획 106 — 갈림 사본도 문 자리의 판이다(같은 줄의 step_base와 같은 날에 선다)
 		if slot.has("s2_end_split") and String(slot["s2_end_split"]["path"]) == c.resource_path:
 			return slot
+		# 결정 2942 · 2943 — 막 사본 · 늦은 사본도 문 자리의 판이다(제 문이 서는 날부터).
+		if slot.has("act_copy") and String(slot["act_copy"]) == c.resource_path:
+			return slot
+		if slot.has("late_copy") and String(slot["late_copy"]) == c.resource_path:
+			return slot
 	return {}
+
+
+## 문 자리의 판 c가 서려면 필요한 문: 막 사본은 act_gate, 늦은 사본은 late_gate, 나머지는 gate.
+func _door_gate_of(c: Commission, slot: Dictionary) -> String:
+	if slot.has("act_copy") and String(slot["act_copy"]) == c.resource_path:
+		return String(slot["act_gate"])
+	if slot.has("late_copy") and String(slot["late_copy"]) == c.resource_path:
+		return String(slot["late_gate"])
+	return String(slot["gate"])
 
 
 ## c가 든 되풀이 묶음(S0 · kept · failed). 없으면 빈 사전.
@@ -1735,6 +1837,10 @@ func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 				copies[String(slot["step_base"])] = true
 				if slot.has("s2_end_split"):
 					copies[String(slot["s2_end_split"]["path"])] = true
+				if slot.has("act_copy"):
+					copies[String(slot["act_copy"])] = true
+				if slot.has("late_copy"):
+					copies[String(slot["late_copy"])] = true
 	var out: Array[Commission] = []
 	for c in list:
 		if not copies.has(c.resource_path):
@@ -1754,8 +1860,11 @@ func t409_tail_breadth() -> String:
 	var tails_c := _tails("tail_c")
 	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6))
 	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, 106, 135))
-	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, 136, 175))
-	for set_info: Array in [[tails, 15, head_last], [tails_b, Tables.TAIL_B_FROM, 98], [tails_c, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6], [tails_c, 106, 135], [tails_c, 136, 175]]:
+	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, 136, Tables.TAIL_D_FROM - 1))
+	# 넷째 세트(2973): tail_d1~7은 TAIL_D_FROM~245일차(2막 끝 ~243까지 — 116 · 119의 머리 날도 이 창이 본다).
+	var tails_d := _tails("tail_d")
+	errs.append_array(_tail_breadth_errors(schedule, tails_d, Tables.NEW_FACES, Tables.TAIL_D_FROM, 245))
+	for set_info: Array in [[tails, 15, head_last], [tails_b, Tables.TAIL_B_FROM, 98], [tails_c, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6], [tails_c, 106, 135], [tails_c, 136, Tables.TAIL_D_FROM - 1], [tails_d, Tables.TAIL_D_FROM, 245]]:
 		var faces := {}
 		var stands := {}
 		for n in range(int(set_info[1]), int(set_info[2]) + 1):

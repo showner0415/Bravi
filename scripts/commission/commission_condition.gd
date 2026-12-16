@@ -10,6 +10,11 @@ func describe() -> String:
 	return ""
 
 
+## 덧조건 둘을 한 줄로 묶을 때만 쓰는 짧은 글(R09f 5171 K1).
+func short_describe() -> String:
+	return describe()
+
+
 ## 결투를 끝내야 하면 종료 사유 문구를, 계속이면 빈 문자열을 돌려준다.
 func check_end(_record: DuelRecord) -> String:
 	return ""
@@ -73,6 +78,11 @@ func warning_now(_direction: int, _distance: int) -> String:
 
 ## 덧조건만 쓴다. 물러섬을 막는 덧조건이면 참(상대 곁 귀띔이 막는 답만 권하게 — 결정 5010).
 func forbids_retreat() -> bool:
+	return false
+
+
+## 덧조건만 쓴다. 버릇을 부르지 말라는 덧조건이면 참(연습 화면의 막는 법이 피하는 법을 싣게 — R09d 결정 5137).
+func avoids_habit() -> bool:
 	return false
 
 

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/emilio.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_close"]
+script = ExtResource("4_close")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "포목상 에밀리오"
+dialogue = "포목상 에밀리오요. 장날 천막 줄 사이에 브루노가 제 자리라며 눌러앉아 비키질 않소. 따졌더니 칼을 뽑았소. 그 사람은 다리를 두 번 스치면 다리를 베고 위로 치켜 올리오.
+첫 피 한 방울이면 끝나는 판이오. 천막 사이가 좁으니 한 칼 거리에서 말고 자세를 무너뜨린 뒤 코앞에 바짝 붙어서 첫 피를 내 주시오."
+opponent = ExtResource("5_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "코앞에서 첫 피가 났소. 천막 줄은 우리 쪽으로 다시 맸소."
+decline_line = "그럼 천막을 반 칸 접겠소."
+fail_line = "천막 줄을 내줬소. 보수는 못 드리겠소."
+partial_line = "첫 피는 났는데 한 칼 거리에서였소. 구경꾼 말이 갈리니 덜겠소."
+haggle_agree_line = "천 한 필 값을 더 얹으리다."
+haggle_refuse_line = "장날 셈으로는 그 값이 안 나오오."

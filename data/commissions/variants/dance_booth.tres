@@ -9,16 +9,16 @@
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_provoke")
-count = 3
 short_penalty = 25
 finish_part = 2
 hit_penalty = 30
+trigger_note = "상대 몸통을 3번 스치면"
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
-dialogue = "장날마다 제자들이 춤추던 광장 한가운데에 세관이 검사 천막을 쳤어요. 코르넬리아 검사관은 항구 법이라며 천막을 안 걷어요. 이의는 대리인끼리 가리래요. 그 여자는 제복을 세 번 스치면 검사필 빗금을 그어요.
-그 빗금을 물러서 피하지 말고 세 번 받아내 주세요. 검사가 끝났으니 천막을 걷으라고 우길 수 있게요. 그다음 제복 가슴께에 한 줄이면 돼요. 관리 팔다리를 베면 천막이 하나 더 늘 거예요."
+dialogue = "장날마다 제자들이 춤추던 광장 한가운데에 세관이 검사 천막을 쳤어요. 코르넬리아 검사관은 항구 법이라며 천막을 안 걷어요. 이의는 대리인끼리 가리래요. 그 여자는 제복 몸통을 칼에 세 번 스치면 검사필 빗금을 그어요. 몸통 말고 스친 건 안 세고, 한 번 긋고 나면 다시 세 번이에요.
+일부러 몸통을 스쳐서, 그 빗금을 물러서 피하지 말고 두 번 받아내 주세요. 검사가 끝났으니 천막을 걷으라고 우길 수 있게요. 그다음 제복 가슴께에 한 줄이면 돼요. 관리 팔다리를 베면 천막이 하나 더 늘 거예요."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3

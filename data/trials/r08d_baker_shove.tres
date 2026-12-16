@@ -9,12 +9,13 @@
 
 [sub_resource type="Resource" id="condition_provoke"]
 script = ExtResource("3_provoke")
+trigger_note = "붙은 채 상대가 2번 치면"
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "젊은 백작 레안드로"
 dialogue = "자네 가게에 또 왔네. 그 제빵사 굴리엘모가 아직도 내 저택 앞에서 빵을 나눠 주네. 하인들은 그 사내 힘이 장사라며 겁을 먹었지. 붙어 서면 셋째에 밀치는 사내라네.
-그 밀치기를 두 번 받아내 보이게. 밀려나거나 달아나면 셈에 안 넣네, 한 칸만 빠져서 받게. 하인들이 보고 나면 피 한 방울로 끝내게. 그 전에 피를 보면 값을 깎겠네."
+일부러 붙어서 그 밀치기를 두 번 받아내 보이게. 밀려나거나 달아나면 셈에 안 넣네, 한 칸만 빠져서 받게. 하인들이 보고 나면 피 한 방울로 끝내게. 그 전에 피를 보면 값을 깎겠네."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")

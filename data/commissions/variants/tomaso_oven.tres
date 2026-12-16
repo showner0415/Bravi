@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/tomaso.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "품팔이 토마소"
+dialogue = "품팔이 토마소입니다. 굴리엘모 아저씨 빵집이 밀가루 짐 삯을 석 달째 미룹니다. 그분은 붙어 있으면 셋째에 밀치십니다.
+밀대 쥐는 칼 든 손에만 한 줄 내 주십시오. 다른 데는 스치지도 마십시오. 짐꾼들이 아침마다 그 빵을 사 먹습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "손등에 줄 하나. 아저씨가 삯 장부를 펴셨습니다. 내일 빵은 우리가 삽니다."
+decline_line = "알겠습니다. 짐꾼들과 다시 말해 보겠습니다."
+fail_line = "삯은 또 미뤄졌습니다. 보수는 드릴 수가 없습니다."
+partial_line = "손에 줄은 났는데 다른 데를 스치거나 벴답니다. 덜겠습니다."
+haggle_agree_line = "짐꾼들이 하루 삯을 더 모으겠답니다."
+haggle_refuse_line = "품팔이 주머니로는 그 값이 안 됩니다."

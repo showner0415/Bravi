@@ -691,6 +691,8 @@ static func chapter_lines(hand: String, summary: Array[Dictionary]) -> PackedStr
 ## 계획 075 결정 2037의 새 머리 줄(점수 손만). 모두 walk_line · digest_line 밖이라 골든에 들지 않는다.
 ## 2막 연계 창(plan 106 2863) — 111 · 116 · 119가 창을 더한다.
 const ACT2_CHAIN_WINDOWS := [["88-135", 88, 135], ["125-175", 125, 175]]
+# 113 2952: 30일 창(1막 -Long 창의 다음 칸) — 골든 밖
+const ACT2_RATIO_WINDOWS := [["91-120", 91, 120], ["121-150", 121, 150], ["151-180", 151, 180], ["181-210", 181, 210], ["211-240", 211, 240]]
 const RATIO_WINDOWS :=[["1-end", 1, 0], ["1-98", 1, 98], ["15-34", 15, 34], ["35-54", 35, 54], ["55-74", 55, 74], ["75-end", 75, 0]]
 const RATIO_MIN_DAYS := 10
 
@@ -1061,12 +1063,12 @@ static func foe_week_window_lines(hand: String, rows: Array[Dictionary], from_da
 
 
 ## walkratio2,<손>,<창>,<손으로 짠 결투>,<결투>,<%> · walkgap2,<손>,<창>,<최대 연속>,<시작 날>: 막 끝으로 자르지 않는 창(plan 106 2863). 마지막 줄의 날이 창 끝 앞이면 그 창은 줄 없음.
-static func act2_window_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+static func act2_window_lines(hand: String, rows: Array[Dictionary], windows: Array = ACT2_CHAIN_WINDOWS) -> PackedStringArray:
 	var out := PackedStringArray()
 	if rows.is_empty():
 		return out
 	var last_day := int(rows[rows.size() - 1]["day"])
-	for window in ACT2_CHAIN_WINDOWS:
+	for window in windows:
 		var label := str(window[0])
 		var from_day := int(window[1])
 		var to_day := int(window[2])

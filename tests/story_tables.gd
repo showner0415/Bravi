@@ -65,15 +65,19 @@ const CROSSOVER := {
 	"marketday_1": {"who": ["opponent_01.tres"], "decision": 2914},
 	"marketday_2": {"who": ["opponent_11.tres"], "decision": 2914},
 	"marketday_3": {"who": ["opponent_04.tres"], "decision": 2914},
+	# 결정 2978: 113b가 dance_dawn을 tail_d1에 세워 15(자노비)가 되풀이 상대가 됨(2562와 같은 꼴)
+	"circuit_prudenza": {"who": ["opponent_15.tres"], "decision": 2978},
+	"league_serafina": {"who": ["opponent_15.tres"], "decision": 2978},
+	"letter_4": {"who": ["opponent_15.tres"], "decision": 2978},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
-	[["carnival_3.tres", "clara_mask.tres"], 2266], [["fathers_sword_2.tres", "veteran_1.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266],
-	[["lace_2.tres", "rival_milliner.tres"], 2284],
+	[["carnival_3.tres", "clara_mask.tres"], 2266], [["bet_falls.tres", "veteran_4.tres"], 2266],
 	[["masterpiece_3.tres", "usurer_exam.tres"], 2439], [["pair_hatter.tres", "wedding_3.tres"], 2439], [["first_blood_usurer.tres", "wedding_2.tres"], 2439],
-	[["dance_beat.tres", "physician_3.tres"], 2514], [["count_toll.tres", "customs_dice.tres"], 2514],
+	[["count_toll.tres", "customs_dice.tres"], 2514],
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
-	[["dance_hall.tres", "spar.tres"], 2571], [["redirect_serafina_declined.tres", "throw_match_s1_kept.tres"], 2655]]
+	[["dance_hall.tres", "spar.tres"], 2571], [["redirect_serafina_declined.tres", "throw_match_s1_kept.tres"], 2655],
+	[["adele_pass.tres", "relic_1.tres"], 2990], [["hive_boar.tres", "relic_2.tres"], 2990], [["gambler_tent.tres", "wedding_1.tres"], 2990]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTERS := {
@@ -96,7 +100,7 @@ const CHARACTER_KINDS := {
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
-	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "planned", "prudenza": "main", "pasqua": "main",
+	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "recurring_opponent", "prudenza": "main", "pasqua": "main",
 	"modesto": "main", "concetta": "main", "nofri": "planned", "cataldo": "planned", "domenico": "planned", "ricciarda": "planned", "irene": "main",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
@@ -154,14 +158,17 @@ const NEW_FACES := {
 	"opponent_17": {"first_tale": "league_leandro", "gate": "lamberto_met", "decision": 2907},
 }
 
-## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827).
+## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827). `act_gate`(막 문)가 있으면 before의 excluded는 [gate, act_gate]이고 막 문만 선 손에게 `act_copy`(`act_same_as`와 같은 판 · 같은 글, requires [act_gate] · excluded [gate])가 선다. `late_gate`(늦은 문)가 있으면 step_base 묶음(S0 · kept · failed)의 excluded에 late_gate가 들고 문과 늦은 문이 선 손에게 `late_copy`(step_base와 같은 판, 첫 문단이 다름, requires [gate, late_gate])가 선다. 둘 다 그 문 자리 묶음의 맨 끝(결정 2942 · 2943).
 const DOOR_SLOTS := [
 	{"before": "res://data/commissions/variants/milliner_hold_pre_mask.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
-		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271},
+		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271,
+		"act_gate": "story.act.2", "act_copy": "res://data/commissions/variants/milliner_hold_s2_pre_mask.tres", "act_same_as": "res://data/commissions/variants/milliner_hold_s2.tres",
+		"late_gate": "knot.inn", "late_copy": "res://data/commissions/variants/clara_mask_s2.tres"},
 	{"before": "res://data/commissions/variants/first_blood_pre_gown.tres", "same_as": "res://data/commissions/first_blood.tres",
 		"step_base": "res://data/commissions/variants/draper_gown.tres", "gate": "knot.town_gown", "decision": 2560},
 	{"before": "res://data/commissions/variants/first_blood_usurer_pre_exam.tres", "same_as": "res://data/commissions/variants/first_blood_usurer.tres",
-		"step_base": "res://data/commissions/variants/usurer_exam.tres", "gate": "knot.masterpiece", "decision": 2560},
+		"step_base": "res://data/commissions/variants/usurer_exam.tres", "gate": "knot.masterpiece", "decision": 2560,
+			"act_gate": "story.act.2", "act_copy": "res://data/commissions/variants/first_blood_usurer_s2_pre_exam.tres", "act_same_as": "res://data/commissions/variants/first_blood_usurer_s2.tres"},
 	{"before": "res://data/commissions/variants/bet_head_pre_hand.tres", "same_as": "res://data/commissions/variants/bet_head.tres",
 		"step_base": "res://data/commissions/variants/bet_hand.tres", "gate": "knot.relic", "decision": 2560},
 	{"before": "res://data/commissions/variants/throw_match_pre_act2.tres", "same_as": "res://data/commissions/variants/throw_match_s1_late.tres",
@@ -185,6 +192,9 @@ const TAIL_B_FROM := 79
 ## 2막 꼬리 tail_c*가 서는 첫날(결정 2816) — 그 앞 칸은 tail_b*.
 const TAIL_C_FROM := 99
 
+## 2막 둘째 꼬리 tail_d*가 서는 첫날(결정 2973) — 그 앞 칸은 tail_c*.
+const TAIL_D_FROM := 139
+
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
-## 1막에 늦은 단을 두지 않은 상대: opponent_11(결정 2635 — 2막 097이 정한다).
-const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}, "opponent_02": {"tier": 8, "from_day": 53, "after_tale": "veteran_4", "decision": 2581}, "opponent_03": {"tier": 7, "from_day": 33, "after_tale": "dojo_4", "decision": 2582}, "opponent_05": {"tier": 7, "from_day": 75, "after_tale": "physician_3", "decision": 2621}, "opponent_06": {"tier": 7, "from_day": 57, "after_tale": "lace_4", "decision": 2595}, "opponent_07": {"tier": 7, "from_day": 67, "after_tale": "wedding_3", "decision": 2596}, "opponent_08": {"tier": 7, "from_day": 51, "after_tale": "lace_3", "decision": 2633, "ladder_max": 21}, "opponent_12": {"tier": 6, "from_day": 55, "after_tale": "town_gown_4", "decision": 2620, "ladder_max": 50}, "opponent_13": {"tier": 6, "from_day": 59, "after_tale": "masterpiece_3", "decision": 2608, "ladder_max": 58}, "opponent_14": {"tier": 6, "from_day": 79, "after_tale": "relic_4", "decision": 2609, "ladder_max": 74}}
+## opponent_11은 1막에 늦은 단이 없고 2막 122일차에 첫 늦은 단(키는 상대 그대로 — 결정 2939). 한 상대의 둘째 늦은 단은 키 `<상대>_act2`와 `opponent` 칸(결정 2925).
+const LATE_TIERS := {"opponent_01": {"tier": 8, "from_day": 38, "after_tale": "fathers_sword_4", "decision": 2245}, "opponent_02": {"tier": 8, "from_day": 53, "after_tale": "veteran_4", "decision": 2581}, "opponent_03": {"tier": 7, "from_day": 33, "after_tale": "dojo_4", "decision": 2582}, "opponent_05": {"tier": 7, "from_day": 75, "after_tale": "physician_3", "decision": 2621}, "opponent_06": {"tier": 7, "from_day": 57, "after_tale": "lace_4", "decision": 2595}, "opponent_07": {"tier": 7, "from_day": 67, "after_tale": "wedding_3", "decision": 2596}, "opponent_08": {"tier": 7, "from_day": 51, "after_tale": "lace_3", "decision": 2633, "ladder_max": 21}, "opponent_12": {"tier": 6, "from_day": 55, "after_tale": "town_gown_4", "decision": 2620, "ladder_max": 50}, "opponent_13": {"tier": 6, "from_day": 59, "after_tale": "masterpiece_3", "decision": 2608, "ladder_max": 58}, "opponent_14": {"tier": 6, "from_day": 79, "after_tale": "relic_4", "decision": 2609, "ladder_max": 74}, "opponent_01_act2": {"opponent": "opponent_01", "tier": 9, "from_day": 106, "after_tale": "letter_1", "decision": 2926}, "opponent_03_act2": {"opponent": "opponent_03", "tier": 8, "from_day": 115, "after_tale": "letter_2", "decision": 2927}, "opponent_11": {"tier": 6, "from_day": 122, "after_tale": "inn_3", "decision": 2938, "ladder_max": 34}}

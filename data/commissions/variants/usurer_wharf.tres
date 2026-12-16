@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_18.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/vittorio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "대금업자 비토리오"
+dialogue = "부두 짐꾼들이 진 빚을 받으러 가면 항구 의뢰소의 칼, 빈첸차가 길목에 서 있소. 몸을 감아 들이받거나 어깨를 낮춰 미는데, 붙어서 세 번 버티면 왼 위에서 크게 내리찍으니 조심하시오.
+몸통에 깔끔한 한 줄이면 내 장부가 맞소. 딴 데를 깊이 베면 셈이 틀어지니 깎겠소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 20
+reputation_effect = {"accept": -4, "success": 0, "fail": -1, "win": 1}
+haggle_min_stars = 5
+success_line = "몸통에 한 줄, 길목이 열렸소. 짐꾼들 빚은 이제 받을 수 있겠소."
+decline_line = "그렇소? 빚은 다음 장날에 받으러 가겠소."
+fail_line = "몸통은 멀쩡하더군. 길목은 아직 막혀 있소. 한 푼도 없소."
+partial_line = "몸통에 긋긴 했는데 딴 데도 깊이 베었다지. 부두 인심이 사나워졌소. 제하겠소."

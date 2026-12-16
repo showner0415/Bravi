@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="4_forbid"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/sandro.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_avoid_habit"]
+script = ExtResource("4_forbid")
+kind = 3
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "도제 우두머리 산드로"
+dialogue = "도제 우두머리 산드로입니다. 아고스티노 선생이 안뜰에서 우리 도제들을 붙잡고 또 훈계를 늘어놓습니다. 그 양반은 막기만 하고 받아치지 않으면 꾸짖듯 찔러 오지요.
+도제들 앞에서 그 꾸중을 또 보이면 기가 죽습니다. 막기만 잇지 말고 사이사이 스쳐서, 그 찌르기는 한 번도 부르지 말아 주십시오. 그러고 피 한 방울이면 됩니다."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_avoid_habit")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "꾸중 한 번 없이 피를 봤군요. 도제들 어깨가 펴졌습니다."
+decline_line = "알겠습니다. 훈계는 오늘도 듣지요."
+fail_line = "오늘도 도제들은 고개를 숙이고 돌아갔습니다."
+partial_line = "피는 봤는데 부탁한 그대로는 아니었습니다. 그만큼 덜겠습니다."

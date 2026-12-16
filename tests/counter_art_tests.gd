@@ -31,10 +31,10 @@ const PORTRAITS := {
 	"edict_anselmo.tres": "anselmo.png",
 	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",
 	"silvio_scale.tres": "silvio.png", "hive_hireling.tres": "cecilia.png",
-	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png", "bet_witness.tres": "gasparo.png",
+	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png", "bet_witness.tres": "gasparo.png", "usurer_wharf.tres": "vittorio.png",
 	"first_blood_pre_gown.tres": "emilio.png", "first_blood_usurer_pre_exam.tres": "vittorio.png", "bet_head_pre_hand.tres": "gasparo.png", "throw_match_s1_late.tres": "ines.png",
 	"throw_match_s1_kept.tres": "ines.png", "throw_match_s1_failed.tres": "ines.png", "sister_hat_s1_kept.tres": "ines.png", "sister_hat_s1_failed.tres": "ines.png",
-	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png",
+	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png", "clara_mask_s2.tres": "clara.png", "milliner_hold_s2_pre_mask.tres": "clara.png", "first_blood_usurer_s2_pre_exam.tres": "vittorio.png",
 	"throw_match_pre_act2.tres": "ines.png", "throw_match_s2.tres": "ines.png", "throw_bet_pre_act2.tres": "gasparo.png", "throw_bet_s2.tres": "gasparo.png", "milliner_hold_pre_act2.tres": "clara.png", "milliner_hold_s2.tres": "clara.png",
 	"draper_apron_pre_act2.tres": "emilio.png", "draper_apron_s2.tres": "emilio.png", "legs_only_pre_act2.tres": "orsola.png", "legs_only_s2.tres": "orsola.png", "legs_only_s2_kept.tres": "orsola.png", "first_blood_usurer_pre_act2.tres": "vittorio.png", "first_blood_usurer_s2.tres": "vittorio.png",
 	"lace_2.tres": "clara.png", "lace_3.tres": "cornelia.png", "lace_4.tres": "beatrice.png",
@@ -58,6 +58,9 @@ const PORTRAITS := {
 	"hive_verdict.tres": "cecilia.png", "boar_ribbon.tres": "matteo.png", "watch_ring.tres": "ottavia.png",
 		"leaflet_2.tres": "sandro.png", "marketday_2.tres": "silvio.png",
 	"leaflet_1.tres": "modesto.png", "leaflet_3.tres": "modesto.png", "leaflet_4.tres": "modesto.png", "marketday_1.tres": "concetta.png", "marketday_3.tres": "concetta.png", "marketday_4.tres": "concetta.png",
+	"ines_mill.tres": "ines.png", "draper_tent.tres": "emilio.png", "tomaso_oven.tres": "tomaso.png", "dance_masque.tres": "orsola.png",
+	"giovanna_chest.tres": "giovanna.png", "usurer_tavern.tres": "vittorio.png", "hatter_apprentice.tres": "clara.png",
+	"adele_pass.tres": "adele_notary.png", "pippo_smoke.tres": "pippo.png", "gambler_tent.tres": "gasparo.png", "orsola_moot.tres": "orsola.png", "hive_boar.tres": "cecilia.png", "dojo_zanobi.tres": "agostino.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(111b가 다시 비웠다).
 ## 106이 프루덴차 · 파스콰의 여덟(circuit_prudenza · inn_1~3 · letter_1~4)을 더했고 106b가 그림을 넣어 PORTRAITS로 옮겼다(결정 2864 · 8058).

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="4_forbid"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ottavia.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 6
+early_touch_penalty = 35
+early_hint = "아직이오"
+ready_text = "이제 치시오"
+
+[sub_resource type="Resource" id="modifier_untouched"]
+script = ExtResource("4_forbid")
+kind = 2
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "야경대장 오타비아"
+dialogue = "야경대장 오타비아요. 퇴역병 브루노가 새로 든 순찰대원들 앞에서 칼 받는 시범을 서 달라 하오. 그 노인은 다리를 두 번 스치면 다리를 베고 위로 치켜 올린다오.
+노인의 칼을 여러 번 받아 준 다음에 이기시오. 대원들이 보고 배우게 한 번도 맞지 말고 깨끗이 받아야 하오. 다 받기 전에 먼저 칼을 대도 안 되오."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_untouched")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 2
+success_line = "대원들이 노인의 칼이 어디로 오는지 눈에 새겼소. 시범은 잘 끝났소."
+decline_line = "알겠소. 시범은 대원들끼리 돌려 가며 서 보겠소."
+fail_line = "오늘은 대원들이 배울 것을 못 보았소. 다음 순찰에 다시 하겠소."
+partial_line = "받기는 받았는데 먼저 칼을 댔거나 맞았소. 그만큼 덜겠소."

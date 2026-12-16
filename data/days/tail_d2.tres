@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="3_first_blood_pre_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="4_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_pre_act2.tres" id="5_legs_only_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2.tres" id="6_legs_only_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2_kept.tres" id="7_legs_only_s2_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand.tres" id="8_usurer_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand_s1_done.tres" id="9_usurer_hand_s1_done"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_pre_act2.tres" id="10_throw_bet_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s2.tres" id="11_throw_bet_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_act2.tres" id="12_milliner_hold_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s2.tres" id="13_milliner_hold_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_pre_act2.tres" id="14_throw_match_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s2.tres" id="15_throw_match_s2"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_first_blood_pre_gown"), ExtResource("4_draper_gown"), ExtResource("5_legs_only_pre_act2"), ExtResource("6_legs_only_s2"), ExtResource("7_legs_only_s2_kept"), ExtResource("8_usurer_hand"), ExtResource("9_usurer_hand_s1_done"), ExtResource("10_throw_bet_pre_act2"), ExtResource("11_throw_bet_s2"), ExtResource("12_milliner_hold_pre_act2"), ExtResource("13_milliner_hold_s2"), ExtResource("14_throw_match_pre_act2"), ExtResource("15_throw_match_s2")])
+base_guests = 5

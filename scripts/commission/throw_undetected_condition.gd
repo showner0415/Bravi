@@ -4,7 +4,7 @@ extends CommissionCondition
 ## 이기거나 시간 초과면 0점이다.
 ##
 ## 의심도는 두 부분이다.
-## - 진행 중에 쌓이는 것(게이지의 value, 줄어들지 않는다): 맞을 때의 상황, 공격 없이 버틴 시간, 멀리에 머문 시간
+## - 진행 중에 쌓이는 것(게이지의 value, 줄어들지 않는다): 맞을 때의 상황, 칼을 섞지 않고 버틴 시간, 멀리에 머문 시간
 ## - 지는 순간에 확정되는 것(게이지의 pending, 조건을 채우면 사라진다): 너무 빨리 짐, 막아낸 횟수 부족, 닿은 횟수 부족
 
 ## 정산 글의 맞은 상황(Situation 순서). 높이 · 떼었다 누른 막기를 가르는 글은 HUD · 요약이 guard_miss로 따로 쓴다(결정 2218).
@@ -12,11 +12,11 @@ const TAKEN_LABELS := ["무방비 상태로 맞음", "막으려다 맞음", "공
 
 @export_group("맞을 때의 상황")
 @export var unguarded_suspicion := 20
-@export var wrong_guard_suspicion := 5
+@export var wrong_guard_suspicion := 0
 @export var in_attack_suspicion := 0
 
 @export_group("소극적인 태도")
-## 교전·밀착에서 공격 없이 이 시간(초)이 찰 때마다 의심이 오른다.
+## 교전·밀착에서 공격도 막기도 없이 이 시간(초)이 찰 때마다 의심이 오른다.
 @export var idle_period := 6.0
 @export var idle_suspicion := 15
 ## 멀리에 머문 누적 시간이 이 시간(초)을 넘으면 초당 의심이 오른다.
@@ -36,7 +36,7 @@ const TAKEN_LABELS := ["무방비 상태로 맞음", "막으려다 맞음", "공
 
 
 func describe() -> String:
-	return "티 안 나게 지기 — 유효타를 맞아 진다. 제대로 싸우다 진 것처럼 보여야 한다. 이기면 실패."
+	return "티 안 나게 지기 — 막는 척하며 유효타를 맞아 진다. 막기를 놓고 맞으면 들킨다. 이기면 실패."
 
 
 func check_end(record: DuelRecord) -> String:
@@ -112,11 +112,18 @@ class SuspicionHistory:
 				if ev["result"] == DuelTypes.AttackResult.GRAZE or ev["result"] == DuelTypes.AttackResult.HIT:
 					touches += 1
 			DuelRecord.STRIKE:
+				# 막기 자세로 받은 타격은 공격처럼 칼을 섞은 것이라 시계를 0으로(결정 5120). 누르기만 한 막기(GUARD_START)는 세지 않는다.
 				match ev["result"]:
 					DuelTypes.StrikeResult.BLOCKED, DuelTypes.StrikeResult.PARRIED:
 						blocks += 1
+						idle_clock = 0.0
 					DuelTypes.StrikeResult.GRAZE, DuelTypes.StrikeResult.HIT:
 						taken[ev["situation"]] += 1
+						if ev["situation"] == DuelTypes.Situation.WRONG_GUARD:
+							idle_clock = 0.0
+			DuelRecord.FEINT:
+				if ev.get("bitten", false):
+					idle_clock = 0.0
 		processed += 1
 
 
@@ -160,7 +167,7 @@ func _tally(record: DuelRecord, with_details := false) -> Dictionary:
 			value += points
 	if idle_count > 0:
 		if with_details:
-			items.append(["공격 없이 %.0f초를 버팀 %d번" % [idle_period, idle_count], idle_count * idle_suspicion])
+			items.append(["칼을 섞지 않고 %.0f초를 버팀 %d번" % [idle_period, idle_count], idle_count * idle_suspicion])
 		value += idle_count * idle_suspicion
 	var far_points := int(floor(maxf(far_time - far_allowance, 0.0) * far_suspicion_per_second))
 	if far_points > 0:

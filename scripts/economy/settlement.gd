@@ -19,6 +19,13 @@ const FULL_PAY_MET_BASE_ONLY := "기준치 %d 이상 — 기본 보수를 전부
 const FULL_PAY_MISSED := "기준치 %d에 못 미쳐 깎였다"
 # 흥정을 받아 준 판의 한 줄. 기준치 줄의 자리에 나온다(%d는 흥정한 판의 전액 기준치다).
 const HAGGLE_NOTE := "흥정한 값 — %d점이어야 팁까지 전부 받는다"
+# 덤 주문을 맡은 판의 한 줄(R10b 5245). %s는 의뢰인의 한 줄이고 없으면 공통 문구다.
+const EXTRA_DONE := "덤 주문을 해냈다 — %s"
+const EXTRA_MISSED := "덤 주문을 놓쳤다 — %s"
+const EXTRA_DONE_WORDS := "덤으로 부탁드린 것까지 들어주셨군요."
+const EXTRA_MISSED_WORDS := "덤으로 부탁드린 것은 어긋났네요."
+# 평판 줄과 단추 사이 — 덤 주문을 맡은 판만(R10b 5244). 카운터 앞판(어두운 나무) 위라 양피지 판을 깐다.
+const EXTRA_NOTE_RECT := Rect2(410, 546, 830, 38)
 
 ## 하루 플레이의 상태. 비어 있으면 /root/GameSession의 것을 본다.
 var day: DayState
@@ -149,8 +156,14 @@ func _build(result: Dictionary) -> void:
 	# 흥정을 거절당한 판이면 팁의 감점을 뒤에 붙인다. 최대(tip_max)는 이미 깎인 값이다.
 	var tip_name := "팁"
 	var tip_cut := int(result.get("haggle_tip_cut_percent", 0))
+	var tip_parts: Array[String] = []
 	if tip_cut > 0:
-		tip_name += "  (흥정 거절 %+d%%)" % [-tip_cut]
+		tip_parts.append("흥정 거절 %+d%%" % [-tip_cut])
+	var extra_tip := int(result.get("extra_tip", 0))
+	if extra_tip > 0:
+		tip_parts.append("덤 주문 +%d" % extra_tip)
+	if not tip_parts.is_empty():
+		tip_name += "  (%s)" % " · ".join(PackedStringArray(tip_parts))
 	Ui.add_ledger_row(ledger, "Tip", tip_name, "%d / %d" % [result["tip"], result["tip_max"]], 24)
 	shown_total = int(result["total"])
 	Ui.add_ledger_row(ledger, "Total", "받은 돈", "%d" % shown_total, 28, true)
@@ -171,6 +184,23 @@ func _build(result: Dictionary) -> void:
 		line.name = "ReputationLine"
 		line.position = Vector2(432, 514)
 		line.size = Vector2(808, 28)
+	var extra_state := String(result.get("extra_state", ""))
+	if extra_state == "done" or extra_state == "missed":
+		var missed_extra := extra_state == "missed"
+		var extra_format := EXTRA_MISSED if missed_extra else EXTRA_DONE
+		var extra_words := String(result.get("extra_line", ""))
+		if extra_words == "":
+			extra_words = EXTRA_MISSED_WORDS if missed_extra else EXTRA_DONE_WORDS
+		var extra_note := Ui.add_panel(self, EXTRA_NOTE_RECT, 0)
+		extra_note.get_parent().get_parent().name = "ExtraOrderNote"
+		# 기본 여백(위아래 16)이면 18pt 한 줄이 38 높이에 안 들어간다
+		for side: String in ["top", "bottom"]:
+			extra_note.get_parent().add_theme_constant_override("margin_" + side, 6)
+		var extra_label := Ui.add_label(extra_note, extra_format % extra_words, 18, Ui.ACCENT if missed_extra else Ui.INK)
+		extra_label.name = "ExtraOrderLine"
+		extra_label.custom_minimum_size.y = 24
+		# 6075: 의뢰인의 말이라 접두 뒤부터 흐른다
+		TextFlow.attach(extra_label, StringName(String(result["client_name"])), "%d:%d" % [day.get_instance_id(), day.day_number], extra_format.find("%s"))
 
 	var proceed := Ui.add_button(self, "다음 의뢰인" if day.has_next_commission() else "가게를 닫는다", 28, "Proceed", true)
 	proceed.position = Vector2(900, 590)

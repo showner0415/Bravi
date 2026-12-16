@@ -68,6 +68,9 @@ var day_start_reputation := 0
 ## 흥정의 결과와, 그 흥정을 한 손님의 순번. 순번이 지금 손님과 다르면 흥정은 없는 것이다(haggle_state).
 var _haggle: int = Haggle.NONE
 var _haggle_index := -1
+## 덤 주문을 맡은 손님의 순번 · 편. 다르면 맡지 않은 것(R10b 5239 — 흥정 꼴, 저장 안 함).
+var _extra_index := -1
+var _extra_side := -1
 ## 짝이 있는 손님 자리에서 지금 말하는 쪽: 0이면 목록의 의뢰, 1이면 그 짝(결정 750).
 var _side := 0
 ## 이 폐점에서 처음 열린 업그레이드의 id(unlocked_today).
@@ -792,11 +795,56 @@ func haggle(roll := -1) -> bool:
 	return true
 
 
+## 지금 손님이 내미는 덤 주문. 손님이 없거나 짝 자리거나 덧조건이 비면 null이다(R10b 5241).
+func offered_extra() -> ExtraOrder:
+	var commission := current_commission()
+	if commission == null or commission.extra_order == null or commission.extra_order.modifier == null:
+		return null
+	if partner_commission() != null:
+		return null
+	return commission.extra_order
+
+
+## 카운터에서 덤 주문을 맡을 수 있는가: 내밀었고 아직 안 맡았다.
+func can_take_extra() -> bool:
+	return phase == Phase.COUNTER and offered_extra() != null and not extra_taken()
+
+
+## 덤 주문을 맡는다. 못 맡으면 아무것도 바꾸지 않고 false이고, 맡으면 되돌릴 수 없다(R10b 5239).
+func take_extra() -> bool:
+	if not can_take_extra():
+		return false
+	_extra_index = index
+	_extra_side = _side
+	return true
+
+
+## 지금 손님의 덤 주문을 맡았는가. 순번 · 편이 다르면 맡지 않은 것이다.
+func extra_taken() -> bool:
+	return offered_extra() != null and _extra_index == index and _extra_side == _side
+
+
+## 결투에 넘길 의뢰: 덤 주문을 맡았으면 덧조건이 얹힌 사본, 아니면 current_commission() 그 객체.
+func duel_commission() -> Commission:
+	if extra_taken():
+		return current_commission().with_extra_order()
+	return current_commission()
+
+
+## 덤 주문이 올리는 팁 최대(덧붙임 포함). 안 내밀면 0 — 카운터 글 · 정산 열쇠 · 실제 정산이 한 셈이다.
+func extra_tip_gain() -> int:
+	if offered_extra() == null:
+		return 0
+	var economy := settle_rules()
+	var commission := current_commission()
+	return boosted_tip_max(commission.with_extra_order().tip_max, economy) - boosted_tip_max(commission.tip_max, economy)
+
+
 ## 결투가 끝났다. 기록을 정산해 결과 목록에 넣고 수입을 소지금에 더한다 → 정산.
 func finish_duel(record: DuelRecord) -> bool:
 	if phase != Phase.DUEL or record == null:
 		return false
-	var commission := current_commission()
+	var commission := duel_commission()
 	# 오늘의 평판(별)이 기본 보수의 비율을 바꾼다. 그날을 시작할 때의 별로 정해져 있다.
 	var economy := settle_rules()
 	var result := settle(commission, record, economy)
@@ -807,6 +855,15 @@ func finish_duel(record: DuelRecord) -> bool:
 	result["haggle_percent"] = economy.haggle_bonus_percent if haggle_state() == Haggle.AGREED else 0
 	# 흥정을 거절당한 판이면 팁의 감점(%)을 싣는다. 아니면 0이다.
 	result["haggle_tip_cut_percent"] = economy.haggle_refuse_tip_cut_percent if haggle_state() == Haggle.REFUSED else 0
+	# 덤 주문을 맡은 판만 — 안 맡은 판의 결과 사전은 글자까지 그대로(R10b 5245).
+	if extra_taken():
+		var extra := offered_extra()
+		result["extra_tip"] = extra_tip_gain()
+		var missed: bool = extra.modifier.penalty(record) > 0
+		# 시간 창 · 밀착 덤은 조건으로 끝난 판에서만 가린다 — 시간이 다 된 판은 해냄이 아니다(R10d 5280).
+		var settled_by_condition: bool = extra.modifier is ForbidCondition or record.end_reason == DuelTypes.EndReason.CONDITION
+		result["extra_state"] = "missed" if missed else ("done" if int(result["score"]) > 0 and settled_by_condition else "none")
+		result["extra_line"] = extra.missed_line if missed else extra.done_line
 	if has_reputation():
 		# 평판은 맡은 의뢰의 정산 때 한 번 움직인다. 이 판의 돈은 이 평판과 상관없다(기본 보수의 비율은 오늘을 시작할 때의 별이다).
 		var items := reputation_rules.settle_items(commission.reputation_effect, int(result["score"]), economy.tip_floor,
@@ -815,7 +872,7 @@ func finish_duel(record: DuelRecord) -> bool:
 		reputation = reputation_rules.clamp_value(reputation + ReputationRules.items_total(items))
 		result["reputation_after"] = reputation
 		result["reputation_items"] = items
-	# 의뢰의 해냄(플래그 · 셈)은 팁 문턱 그대로 — 평판만 궂은일이면 0 문턱이다(결정 1587 · 5105 · 5106).
+	# 해낸 일 수 · success_flags · 장의 해냄은 한 문턱(팁 문턱 — 진행 카드가 안 오르면 맹세도 안 굽는다, 결정 5167). 평판만 궂은일 0(5105).
 	var success := int(result["score"]) > economy.tip_floor
 	result["success"] = success
 	for flag in commission.sets_flags:
@@ -918,6 +975,8 @@ func _begin_day() -> void:
 	_unlocked_today = []
 	_haggle = Haggle.NONE
 	_haggle_index = -1
+	_extra_index = -1
+	_extra_side = -1
 	day_start_reputation = reputation
 	_guest_count = _guests_for(data)
 	_open_morning_any = []

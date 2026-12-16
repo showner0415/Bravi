@@ -5,6 +5,7 @@ extends RefCounted
 
 const Bot := preload("res://tests/duel_bots.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
+const SwapMain := preload("res://tests/swap_main_tests.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Settlement := preload("res://scripts/economy/settlement.gd")
 
@@ -164,11 +165,16 @@ func _check_rows(errs: Array[String]) -> void:
 	var bet := _commission(BET_PATH).conditions[0] as SparCondition
 	_expect(errs, bet != null and bet.topples_needed == 3 and bet.partial_scores == PackedInt32Array([0, 25, 50]) and bet.wound_score == 0 and bet.hold_hint == "손대지 마시오",
 		"[① 내기] 대련의 칸이 표와 다르다")
-	for row: Array in [[SPICE_PATH, DT.Part.SWORD_ARM, 10, 30], [BOOTS_PATH, DT.Part.LEGS, 0, 30], [LEDGER_PATH, DT.Part.SWORD_HAND, 0, 30]]:
+	for row: Array in [[SPICE_PATH, DT.Part.SWORD_ARM, 10, 30], [LEDGER_PATH, DT.Part.SWORD_HAND, 0, 30]]:
 		var cond := _commission(String(row[0])).conditions[0] as TargetPartCondition
 		var tag := String(row[0]).get_file()
 		_expect(errs, cond != null and cond.target_part == int(row[1]) and cond.graze_penalty == int(row[2]) and cond.hit_penalty == int(row[3]),
 			"[① %s] 지정 부위 · 감점이 표와 다르다" % tag)
+	var boots_cond := _commission(BOOTS_PATH).conditions[0] as ProvokeCondition
+	var boots_row: Dictionary = SwapMain.R09G_FILES["customs_boots"]
+	_expect(errs, _commission(BOOTS_PATH).conditions.size() == 1 and boots_cond != null and boots_cond.finish_part == DT.Part.LEGS and boots_cond.count == int(boots_row["count"])
+		and boots_cond.short_penalty == 25 and boots_cond.hit_penalty == 30,
+		"[① customs_boots.tres] 끌어내기 칸이 표와 다르다 — R09g 5189")
 	var dance := _commission(DANCE_PATH).conditions[0] as FirstBloodCondition
 	_expect(errs, dance != null and dance.risky_graze_penalty == 0, "[① 박자] 첫 피 기본값이 아니다(머리 스침 감점을 켜지 않는다 — DECISIONS 260)")
 
@@ -321,16 +327,16 @@ func _check_spice(errs: Array[String]) -> void:
 	_expect(errs, torso_runs >= 1, "[② M] 따르는 봇이 씨앗 1~10에서 몸통을 스친 판이 없다")
 
 
-## ③ K: 다리 끝내기 봇은 100점인 판이 있고, 가운데 끝내기 봇은 씨앗 1~3 모두 100점이 아니다(다리만이 끝낸다).
+## ③ K: 다리 끝내기 봇은 다리 유효타로 끝낸 판이 있고(끌어내기 — 점수는 안 봄, R09g 5193), 가운데 끝내기 봇은 씨앗 1~3 모두 100점이 아니다.
 func _check_boots(errs: Array[String]) -> void:
 	var c := _commission(BOOTS_PATH)
 	var done := 0
 	for seed_value in range(1, 6):
 		var legs := _duel(c, TIER_BOOTS, _cfg("mid", [DT.Direction.CENTER, DT.Height.LOW], c.opponent), seed_value)
 		print("  INFO T174 장화 씨앗 %d: 다리 봇 %.1f초 끝 %d 점수 %d" % [seed_value, legs["time"], legs["reason"], legs["score"]])
-		if int(legs["reason"]) == DT.EndReason.CONDITION and int(legs["score"]) == 100:
+		if int(legs["reason"]) == DT.EndReason.CONDITION:
 			done += 1
-	_expect(errs, done >= 1, "[③ K] 다리 봇이 씨앗 1~5에서 100점으로 끝낸 판이 없다")
+	_expect(errs, done >= 1, "[③ K] 다리 봇이 씨앗 1~5에서 다리 유효타로 끝낸 판이 없다")
 	for seed_value in range(1, 4):
 		var chest := _duel(c, TIER_BOOTS, _cfg("mid", _center_mid(), c.opponent), seed_value)
 		_expect(errs, int(chest["score"]) != 100, "[③ K 씨앗 %d] 가운데 끝내기 봇이 100점이다" % seed_value)
@@ -409,6 +415,23 @@ func _rec(attacks: Array, end_reason: int, topples := 0) -> DuelRecord:
 	return rec
 
 
+## 끌어내기 기록: 버릇의 막은 반응 received번 뒤 attacks와 끝(pair_tests `_provoke_rec`의 꼴).
+func _boots_rec(received: int, attacks: Array, end_reason: int) -> DuelRecord:
+	var rec := DuelRecord.new()
+	var t := 1.0
+	for i in received:
+		rec.add({"type": DuelRecord.TELL_START, "t": t, "is_habit": true, "attack": null, "strike_time": t + 1.0, "duration": 1.0, "height": -1, "heights": []})
+		rec.add({"type": DuelRecord.STRIKE, "t": t + 1.0, "result": DT.StrikeResult.BLOCKED, "situation": DT.Situation.UNGUARDED, "recovery": 0.0})
+		t += 2.0
+	for row: Array in attacks:
+		rec.add({"type": DuelRecord.ATTACK, "t": t, "result": row[0], "part": row[1]})
+		t += 1.0
+	rec.ended = true
+	rec.end_reason = end_reason
+	rec.elapsed = t + 5.0
+	return rec
+
+
 func _day(path: String, day_number: int) -> DayState:
 	var day := DayState.new(_economy(), _day_data([_commission(path)]), load(Session.CATALOG_PATH), null, _reputation())
 	day.day_number = day_number
@@ -429,10 +452,11 @@ func _rows() -> Array:
 	var H := DT.AttackResult.HIT
 	var cond := DT.EndReason.CONDITION
 	var up := DT.EndReason.TIME_UP
+	var boots_n: int = int(SwapMain.R09G_FILES["customs_boots"]["count"])
 	return [
 		[SWARM_PATH, 8, _rec([], cond, 3), 100, _rec([], up, 2), 50, _rec([[H, DT.Part.TORSO]], cond, 1)],
 		[SPICE_PATH, 9, _rec([[H, DT.Part.SWORD_ARM]], cond), 100, _rec([[H, DT.Part.SWORD_ARM], [H, DT.Part.TORSO]], cond), 70, _rec([], up)],
-		[BOOTS_PATH, 11, _rec([[H, DT.Part.LEGS]], cond), 100, _rec([[H, DT.Part.LEGS], [H, DT.Part.TORSO]], cond), 70, _rec([], up)],
+		[BOOTS_PATH, 11, _boots_rec(boots_n, [[H, DT.Part.LEGS]], cond), 100, _boots_rec(boots_n, [[H, DT.Part.TORSO], [H, DT.Part.LEGS]], cond), 70, _rec([], up)],
 		[DANCE_PATH, 12, _rec([[H, DT.Part.TORSO]], cond), 100, _rec([[H, DT.Part.HEAD]], cond), 40, _rec([], up)],
 		[BET_PATH, 13, _rec([], cond, 3), 100, _rec([], up, 2), 50, _rec([[H, DT.Part.TORSO]], cond, 1)],
 		[LEDGER_PATH, 14, _rec([[H, DT.Part.SWORD_HAND]], cond), 100, _rec([[H, DT.Part.SWORD_HAND], [H, DT.Part.TORSO]], cond), 70, _rec([], up)],

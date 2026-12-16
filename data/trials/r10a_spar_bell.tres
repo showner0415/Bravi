@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="4_timed"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "건드리지 마시오"
+
+[sub_resource type="Resource" id="modifier_before_bell"]
+script = ExtResource("4_timed")
+kind = 0
+bell_sec = 50
+miss_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+dialogue = "노름꾼 가스파로요. 골목 내기판에서 우고 어른과 대련 한 판에 판돈이 걸렸소. 그 어른은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤다 하오.
+다치게 하지 말고 스치기만 해서 세 번 넘어뜨리시오. 내기는 종이 울리기 전에 끝나야 내 몫이오. 종 뒤에 넘어뜨리면 판돈이 깎이오."
+opponent = ExtResource("5_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 1
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_before_bell")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 2
+success_line = "종 전에 세 번 다 넘어갔소. 판돈은 그대로 내 몫이오."
+decline_line = "알겠소. 내기판은 다른 대리인을 찾아 열겠소."
+fail_line = "오늘은 판돈이 다 날아갔소. 다음 판을 기다리겠소."
+partial_line = "넘어뜨리기는 했는데 수가 모자라거나 종이 먼저 울렸소. 판돈이 그만큼 깎였소."

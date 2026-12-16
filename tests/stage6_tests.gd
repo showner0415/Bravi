@@ -9,8 +9,8 @@ const COMMISSION_DIR := "res://data/commissions"
 const OPPONENT_DIR := "res://data/opponents/"
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 ## 039가 셈한 앞의 다섯 검술. 이 밖의 이름이 새 검술이다.
-## 빌린 몸인 상대(결정 842). 새 상대가 빌린 몸으로 들어오면 여기에 적는다 — 078b · 082b · 084b · 086b가 비웠다. 100b가 자노비를, 104b가 디아만테를 비웠다. 109b가 람베르토를 비웠다.
-const ART_PENDING := []
+## 빌린 몸인 상대(결정 842). 새 상대가 빌린 몸으로 들어오면 여기에 적는다 — 078b · 082b · 084b · 086b가 비웠다. 100b가 자노비를, 104b가 디아만테를 비웠다. 109b가 람베르토를 비웠다. 114가 빈첸차를 빌린 몸(마르치아)으로 세웠다 — 114b가 비운다.
+const ART_PENDING := ["opponent_18.tres"]
 const OLD_STYLES := ["이어 베기", "휩쓸기", "뛰어드는 찌르기", "층층 찌르기", "엇박 찌르기"]
 const NEW_FRAMES := ["pair_hatter", "court_beehive", "noble_baker", "spar"]
 ## 1주차의 열여덟(T198). 데이터에 주차 칸이 없어 목록으로 가른다(결정 1332) — 3주차를 더할 때 이 목록은 그대로다.
@@ -203,6 +203,11 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 		# s2_end_split의 둘째 S2도 같은 판 사본이다(결정 2827).
 		if slot.has("s2_end_split"):
 			copies[String(slot["s2_end_split"]["path"])] = true
+		# 막 사본 · 늦은 사본도 같은 판 사본이다(결정 2942 · 2943).
+		if slot.has("act_copy"):
+			copies[String(slot["act_copy"])] = true
+		if slot.has("late_copy"):
+			copies[String(slot["late_copy"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):
@@ -219,6 +224,9 @@ func _w2_key(c: Commission) -> String:
 		kinds += script.resource_path.get_file() + "+"
 		if cond is TargetPartCondition:
 			part = str(int((cond as TargetPartCondition).target_part))
+		elif cond is ProvokeCondition and (cond as ProvokeCondition).finish_part >= 0:
+			# 끌어내기의 끝 부위도 조합을 가른다 — T404 _combo_key와 같은 뜻(R09g 5193)
+			part = str(int((cond as ProvokeCondition).finish_part))
 		# 차례 판은 첫 단계의 부위로 가른다 — T404 _combo_key와 같은 뜻(111 2922).
 		elif cond is SequenceCondition and not (cond as SequenceCondition).steps.is_empty():
 			part = "s%d" % int((cond as SequenceCondition).steps[0].part)

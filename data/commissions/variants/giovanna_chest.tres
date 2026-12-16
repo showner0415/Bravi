@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/giovanna.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "신부 어머니 조반나"
+dialogue = "조반나입니다. 조카 혼수 궤짝을 세관 검사관 코르넬리아가 성문에서 붙잡고 봉인을 뜯겠답니다. 그 사람은 제복을 세 번 스치면 검사필 빗금을 긋습니다.
+봉인 뜯으려는 칼 든 팔에 한 줄이면 됩니다. 다른 데는 베지 마세요. 혼삿길이니 한 발도 멀리 물러서지 마시고요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "팔에 줄 하나, 봉인은 그대로 성문을 넘었습니다. 혼례에 오시지요."
+decline_line = "알겠습니다. 궤짝은 세관에 맡겨 두지요."
+fail_line = "봉인을 뜯겼습니다. 보수는 못 드립니다."
+partial_line = "팔에 줄은 났는데 물러서셨거나 다른 데를 베셨답니다. 덜겠습니다."
+haggle_agree_line = "혼숫감 한 필 값을 더 드리지요."
+haggle_refuse_line = "혼사 앞이라 그 값은 무리입니다."

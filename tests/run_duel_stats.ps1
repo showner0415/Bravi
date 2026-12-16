@@ -33,6 +33,11 @@
 # -Counter disarm / disarm_naive / disarm_low (plan R04): the disarm hands. disarm = strike the sword hand only when the opening came from a parry with 0.5 s or more to spare, disarm_naive = the hand on every parry opening, disarm_low = disarm + the leg row on openings that are not parries. A commission with a disarm condition also prints one "disarm," line.
 # plan R05b: the "habit," line (with -Habits) gains a grazed column for the GRAZED_PART trigger.
 # -Provoke on|<counter> (plan R08d decision 5043): until the main condition meter is full the bot does not finish a staggered opponent; a counter value also replaces -Counter until then. Not given, lines are as before.
+# -CloseFinish (plan R09d decision 5141): when the opponent staggers, step in to close before the finisher.
+# -FinishReact <sec> (plan R09d decision 5141): human reaction per gate before the finisher and its step. Not given, lines are as before.
+# -CloseAt <n> (plan R09f decision 5178): step in to close only when the opponent's posture is n or less, then stay.
+# -Lunge mid or high (plan R09e decision 5150): the bot steps back and lunges once the opponent is complacent (the duel_bots lunge hand). Not given, lines are as before.
+# -Provoke bighead (plan R09e decision 5150): until the main condition meter is full, counter only openings where the head is open, at the centre high cell. A flourish commission also prints one "flourish," line.
 # -HabitDive block|retreat, -ShoveStep, -Habits (plan R05a): the retreat routes (late, tight) also back away from a habit reaction dive; the bot that steps back one step on a shove tell started in close range and blocks it; adds "habit," lines. Not given, lines are as before.
 # -Opponent may hold several paths separated by commas (split here, passed one --opponent= each).
 # The stat line ends with ",<label> <sum>" after the effects{...}: the label is the Korean word for "hit total" and the sum is total hits taken per duel (two decimals).
@@ -74,6 +79,12 @@ param(
 	[switch]$ShoveStep,
 	[switch]$Habits,
 	[string]$Provoke = '',
+	# Plan R10d decision 5282: run on the extra-order copy (with_extra_order); empty = command unchanged.
+	[switch]$Extra,
+	[switch]$CloseFinish,
+	[double]$FinishReact = 0,
+	[int]$CloseAt = 0,
+	[string]$Lunge = '',
 	# Q02g D5: Godot --log-file target (parallel bot runs keep separate logs). Empty = Godot default, command unchanged.
 	[string]$LogFile = ''
 )
@@ -126,6 +137,11 @@ if ($HabitDive) { $userArgs += " --habit-dive=$HabitDive" }
 if ($ShoveStep) { $userArgs += " --shove=step" }
 if ($Habits) { $userArgs += " --habits" }
 if ($Provoke) { $userArgs += " --provoke=$Provoke" }
+if ($Extra) { $userArgs += " --extra" }
+if ($CloseFinish) { $userArgs += " --close-finish" }
+if ($FinishReact -gt 0) { $userArgs += " --finish-react=$($FinishReact.ToString($inv))" }
+if ($CloseAt -gt 0) { $userArgs += " --close-at=$CloseAt" }
+if ($Lunge) { $userArgs += " --lunge=$Lunge" }
 foreach ($opponentValue in $Opponent) {
 	foreach ($opponentPath in ($opponentValue -split ',')) {
 		if ($opponentPath) { $userArgs += " --opponent=$opponentPath" }
