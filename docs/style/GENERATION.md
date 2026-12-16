@@ -1311,3 +1311,16 @@
 | 장 | 프롬프트 · 입력 | 크기 | 결과 |
 |---|---|---|---|
 | T1a | `prompts/109b3-T1a-lamberto-torso.txt`(C2g 59c68c6, Style · Colors · Background는 109b P1a와 글자까지 같음), 기준 입력은 시트의 몸통 칸 2배 · `gpt-6.2-sol` · `high` · read-only · 73초 | 1024×1536 | 안 받음 — 평평한 윗면 없는 둥근 돔(폭 1.000 · 대칭 IoU 0.994)이나 머리 옆 윗선이 옛 장과 같아 ⓗ1 4px(0.069), 블라인드 "옛 장과 거의 같다". 원본 `generated/109b3-T1a-lamberto-torso.png`. 1 / 1 |
+
+
+### 계획 114b (2026-12-16, 상대 열여덟째 빈첸차의 제 몸 그림. 몫: 상한 6장 — 쓴 5 · 남은 1(쓰지 않음), 꺼진 호출 1(그림 0 · 안 셈). 모델 `gpt-6.2-sol` · 추론 `high`, read-only. 이 절은 `%TEMP%\bravi-style\114b\gen-log.md`에서 옮겼다. thread · 초는 기록이 남지 않아 비움)
+
+| 호출 | 프롬프트 · 입력 | 크기 | 판의 결과 |
+|---|---|---|---|
+| F1a | `prompts/114b-F1a-vincenza-front.txt`, `in/114b-in-front`(스케치), `basis/marzia-front.png`(화풍) | 1024×1536 | 받음 — 생김 · 화풍의 참고로만(F1b 없음, 걸린 꼴 일곱은 P1a · A1a 프롬프트에서) — 쓴 1 / 6 |
+| P1a | `prompts/114b-P1a-vincenza-parts.txt`, `accepted/vincenza-front.png`, `in/114b-in-parts` | 1536×1024 | 안 받음 — 수의 자는 넘었으나 블라인드에 걸림(네모 판자 몸통 · 어깨의 조끼 · 넓은 허리띠 · 가는 다리) — 2 / 6 |
+| P1b | `prompts/114b-P1b-vincenza-parts.txt`(P1a + `Change:` 한 줄), 입력 같음 | 1536×1024 | 받음(사용자 2026-12-16) — 둥근 어깨 · 조끼 V : L 1.21 → 0.25 · 허리띠 14.2 → 6.2단위 · 머리 뜸과 날밑 통과, 남은 걸림은 치맛단. 색은 `recolor-vincenza.ps1` → `basis/vincenza-parts.png` — 3 / 6 |
+| A1a | `prompts/114b-A1a-vincenza-arms.txt`, P1b, `in/114b-in-arms-f85w` | 1536×1024 | 안 받음 — 위로 든 팔의 손목 띠가 밧줄이 아니라 징 박힌 가죽 띠(점선 — 원칙 4), 대기 팔이 길다(어깨~주먹 94단위, V0 71) — 4 / 6 |
+| A1b | `prompts/114b-A1b-vincenza-arms.txt`(A1a + `Change:` 한 줄), 입력 같음 | 1536×1024 | 받음(2026-12-16, 메인 판정) — 위로 든 팔의 징 띠 위 44줄을 0장 손질로 잘라 냄, `basis/vincenza-arms.png`. 첫 호출은 메모리 부족으로 꺼져 그림 0 · 장으로 안 셈 — 5 / 6, 남은 1 |
+
+- 0장 손질: ① 칠 옮김(`recolor-vincenza.ps1` — D · S · V · L · W 평면색을 명세 hex로) ② 칼 조각의 칼자루 14줄(400~413행) 걸러 잇기 ③ 위로 든 팔의 위 44줄(징 박힌 손목 띠) 자르기 ④ 위로 든 팔의 칼 조각을 A1a의 것으로 바꿔 끼우는 시험 — 칼끝은 화면 위(큰 베기 예비 때 머리 위, 720 안)에 들었으나 날밑 이음이 주먹과 좌 4 · 우 5px 어긋나고 색이 달라(위 칼 끝 줄 평균 (87,67,50) 대 A1b 주먹 윗줄 (108,77,51)) 안 씀 — A1b 그대로.
