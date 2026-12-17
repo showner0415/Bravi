@@ -32,7 +32,7 @@ const HAND: Dictionary = {
 		["어디를 노리나", [
 			"윗줄 — 찌르기는 머리, 칼 쪽 베기는 칼 든 손, 반대쪽 베기는 머리",
 			"가운뎃줄 — 칼 쪽 베기는 칼 든 팔, 나머지는 몸통 · 아랫줄은 다리",
-			"모자를 쓴 상대는 윗줄의 두 베기가 모자다 · 노린 곳의 이름은 결투 화면의 조준 칸에 뜬다",
+			"의뢰로 모자를 쓴 상대는 윗줄의 두 베기가 모자다 · 노린 곳은 결투 화면의 조준 칸에 뜬다",
 		]],
 	],
 	&"posture": [
@@ -55,7 +55,6 @@ const HAND: Dictionary = {
 			DATA_MARK,
 		]],
 		["부위", [
-			"스치면 깎이는 자세가 부위마다 다르다",
 			DATA_MARK,
 		]],
 		["선공", [
@@ -165,7 +164,8 @@ static func _routes() -> Array:
 	routes.append(["start", _key(DuelHud.HELP_BIND), &"range", "간격"])
 	routes.append(["start", _key(DuelHud.HELP_LUNGE), &"range", "선공"])
 	routes.append(["start", DuelHud.HELP_LUNGE.get_slice(" · ", 1), &"range", "선공"])
-	routes.append(["start", _key(DuelHud.HELP_PART), &"range", "부위"])
+	for text: String in [DuelHud.HELP_PART, DuelHud.HELP_LEGS]:
+		routes.append(["start", _key(text), &"range", "부위"])
 	routes.append(["start", _key(DuelHud.HEAD_HELP_BIG), &"range", "부위"])
 	routes.append(["start", _key(DuelHud.HEAD_HELP_PARRY), &"range", "부위"])
 	routes.append(["regex", "^\\d+칸:", &"range", "부위"])

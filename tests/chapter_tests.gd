@@ -823,6 +823,7 @@ func t259_chapter_four_data() -> String:
 		var cond := kc.conditions[0] as TargetPartCondition
 		_expect(errs, cond.target_part == DuelTypes.Part.SWORD_HAND and cond.graze_penalty > 0 and cond.target_label == "", "[③] 열쇠 의뢰가 칼 든 손 · 스침도 보는 · 이름표 빈 조건이 아니다")
 	_expect(errs, _opp_file(kc) == "opponent_10.tres" and not kc.opponent_wears_hat and kc.haggle_min_stars == 0, "[③] 열쇠 의뢰의 상대 · 모자 · 흥정")
+	_expect(errs, kc.opponent_posture_max == 7 and kc.opponent_recover_posture == 4, "[③] 니노의 손 의뢰 자세가 7 · 4와 다르다")
 	_expect(errs, kc.client_portrait != null and kc.client_portrait.resource_path.get_file() == "nino.png", "[③] 열쇠 의뢰의 그림이 nino.png가 아니다")
 	var sc := side.commission
 	_expect(errs, sc.conditions.size() == 1 and sc.conditions[0] is HoldCondition, "[③] 곁 의뢰의 조건이 HoldCondition 하나가 아니다")

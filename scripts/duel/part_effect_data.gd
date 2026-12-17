@@ -11,7 +11,13 @@ const MIN_WINDUP := 0.05
 @export var arm_slow_tells := 3
 @export var arm_tell_multiplier := 1.25
 
+@export_group("손")
+## 다음 일반 막기로 패턴을 끝냈을 때 보장할 최소 회수 시간(초).
+@export var hand_min_recovery := 0.0
+
 @export_group("다리")
+## 패리 덤과 별개로 다음 한 번의 자동 접근을 늦춘다(초).
+@export var legs_approach_delay := 0.0
 ## 다리를 스치면 다음 패리 성공에 덤이 몇 번 붙는가. 0이면 꺼짐.
 @export var legs_parry_charges := 1
 ## 덤 없이는 안 열릴 굴림을 열어 주는 확률 덤과, 덤 없이도 열렸을 패리에 더하는 빈틈의 초.

@@ -108,6 +108,8 @@ var _bind_full_at := INF
 
 # "간격이 멀리이고 상대가 IDLE"이 시작된 시각 + 접근 지연. 조건이 깨지면 INF.
 var _approach_at := INF
+## 다리 스침으로 얻은 추가 시간. 멀리에서 다음 자동 접근을 예약할 때 쓴다.
+var approach_delay_bonus := 0.0
 var _queue: Array[Dictionary] = []
 var _in_tick := false
 var _flushing := false
@@ -147,6 +149,8 @@ func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 	withdrew_at = -INF
 	covered_at = -INF
 	covered_dirs = []
+	_approach_at = INF
+	approach_delay_bonus = 0.0
 	distance = Dist.FAR
 	brain.start_idle(0.0)
 	_refresh_approach(0.0)
@@ -572,6 +576,8 @@ func _resolve_strike() -> void:
 		"height": height, "guard_miss": guard_miss,
 		"closed": brain.last_closed, "closed_streak": brain.closed_streak, "miss_limit": opponent_data.opening_miss_limit,
 	}
+	if brain.last_hand_opened:
+		strike["hand_opened"] = true
 	if brain.last_leg_bonus != &"":
 		strike["leg_bonus"] = brain.last_leg_bonus
 		strike["leg_time"] = brain.last_leg_time
@@ -632,9 +638,16 @@ func _graze_effect(part: int) -> StringName:
 	if part == Part.SWORD_ARM and fx.arm_slow_tells > 0:
 		brain.slow_tells_left = fx.arm_slow_tells
 		return &"arm_slow"
-	if part == Part.LEGS and fx.legs_parry_charges > 0:
-		brain.parry_charges = fx.legs_parry_charges
-		return &"legs_parry"
+	if part == Part.SWORD_HAND and fx.hand_min_recovery > 0.0:
+		brain.hand_recovery = fx.hand_min_recovery
+		return &"hand_opening"
+	if part == Part.LEGS:
+		approach_delay_bonus = maxf(fx.legs_approach_delay, 0.0)
+		if fx.legs_parry_charges > 0:
+			brain.parry_charges = fx.legs_parry_charges
+			return &"legs_parry"
+		if approach_delay_bonus > 0.0:
+			return &"legs_delay"
 	return &""
 
 
@@ -649,7 +662,8 @@ func _holds_sweep() -> bool:
 func _refresh_approach(now: float) -> void:
 	if distance == Dist.FAR and brain.state == OpS.IDLE:
 		if _approach_at == INF:
-			_approach_at = now + opponent_data.approach_delay
+			_approach_at = now + opponent_data.approach_delay + approach_delay_bonus
+			approach_delay_bonus = 0.0
 	else:
 		_approach_at = INF
 
@@ -746,7 +760,10 @@ func _judge_attack() -> void:
 	}
 	if effect != &"":
 		attack_ev["effect"] = effect
-		attack_ev["slow_left"] = brain.slow_tells_left
+		if effect == &"arm_slow":
+			attack_ev["slow_left"] = brain.slow_tells_left
+		if attack_part == Part.LEGS and approach_delay_bonus > 0.0:
+			attack_ev["approach_delay"] = approach_delay_bonus
 	if spiked:
 		attack_ev["spiked"] = true
 	if met:

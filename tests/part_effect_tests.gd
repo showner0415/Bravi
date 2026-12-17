@@ -38,6 +38,8 @@ func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
 		{"id": "T104", "name": "부위별 반격 옛 규칙 불변: 같은 씨앗·입력의 이벤트 줄, 몸통의 예비", "fn": t104_old_rule_unchanged},
+		{"id": "T474", "name": "손 스침 뒤 일반 막기 한 번만 회수 보장, 연타·패리·속임 예외", "fn": t474_hand_opening},
+		{"id": "T475", "name": "다리 스침 뒤 자동 접근 지연과 패리 덤은 독립, 먼저 전진하면 예약 취소", "fn": t475_legs_distance},
 		{"id": "T107", "name": "팔: 스친 뒤 예비 동작 셋이 길어진다, 고리와 타격의 시각, 다른 부위는 걸지 않음, 난수 차례", "fn": t107_arm_slow},
 		{"id": "T108", "name": "다리: 다음 패리의 덤 세 갈래, 사슬, 글, 날별 표", "fn": t108_legs_bonus},
 		{"id": "T109", "name": "머리: 큰 공격 뒤에만 열림, 무너짐, 모자, 효과 글의 횟수", "fn": t109_head_open},
@@ -322,7 +324,7 @@ func t200_no_forecast() -> String:
 
 # ================================================================ T202 화면의 글(결정 906)
 
-const HELP_ARM := " · 팔을 스치면 다음 공격이 느려지고, 다리를 스치면 다음 패리 뒤 빈틈이 더 열린다"
+const HELP_ARM := "팔을 스치면 상대의 다음 공격이 느려진다"
 const HEAD_NEW := "머리는 큰 공격 뒤 잠깐만 닿는다"
 const HEAD_OLD := "머리는 패리했거나 큰 공격 뒤에만 닿는다"
 const DODGE_NEW := "머리를 피했다 — 큰 공격 뒤 잠깐만 닿는다"
@@ -347,13 +349,17 @@ func t202_screen_text() -> String:
 
 	# (가) 도움말: 새 한 항목과 새 머리 글, 옛 글은 없다. 벗긴 사본은 지금 글 그대로다.
 	var with_text := DuelHud.help_text(carried, false, false, weapon)
-	for need in [HELP_ARM, HEAD_NEW]:
+	for need in [HELP_ARM, HEAD_NEW, "손을 스치면", "멀리 물러났을 때", "다음 패리", "2칸: 머리"]:
 		if not with_text.contains(need):
 			errs.append("[가] 효과를 실은 도움말에 '%s'가 없다" % need.strip_edges())
 	for ban in ["반격 실험", "패리했거나"]:
 		if with_text.contains(ban):
 			errs.append("[가] 효과를 실은 도움말에 '%s'가 남았다" % ban)
 	var plain_text := DuelHud.help_text(plain, false, false, weapon)
+	for hidden in [DuelHud.help_text(carried, false, true, weapon),
+			DuelHud.help_text(load("res://data/opponents/opponent_09.tres"), false, false, weapon)]:
+		if hidden.contains("손을 스치면") or hidden.contains("칼 든 손"):
+			errs.append("손이 가려진 상대에게 손을 권한다")
 	if plain_text.contains(HELP_ARM) or plain_text.contains("반격 실험") or not plain_text.contains(HEAD_OLD) or plain_text.contains(HEAD_NEW):
 		errs.append("[가] 벗긴 사본의 도움말이 지금 글과 다르다")
 	var off_text := DuelHud.help_text(plain.with_part_effects(_zero_effects()), false, false, weapon)
@@ -374,12 +380,17 @@ func t202_screen_text() -> String:
 	var core: DuelCore = duel.get("core")
 	core.brain.slow_tells_left = fx.arm_slow_tells
 	core.brain.parry_charges = 1
+	core.brain.hand_recovery = fx.hand_min_recovery
+	core.approach_delay_bonus = fx.legs_approach_delay
 	var label := duel.get_node("HUD").find_child("EffectLabel", true, false) as Label
 	var font := label.get_theme_font(&"font") if label != null else null
 	if font == null:
 		errs.append("[다] 효과 글의 글꼴을 읽지 못했다")
 	else:
 		var shown := DuelHud.effect_text(core, font)
+		var size := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size"))
+		if size.x > DuelHud.EFFECT_RECT.size.x or size.y > DuelHud.EFFECT_RECT.size.y or shown.count("\n") != 1:
+			errs.append("동시 효과 글이 두 줄 영역을 넘는다 %s" % str(size))
 		for i in shown.length():
 			if shown[i] != "\n" and not font.has_char(shown.unicode_at(i)):
 				errs.append("[다] 효과 글의 글꼴에 '%s'가 없다" % shown[i])
@@ -453,6 +464,145 @@ func _press_after(run: Dictionary, direction: int, height: int, d: float) -> Dic
 
 func _plain_cut() -> OpponentData:
 	return _cut_opp(true).with_opening(1.0)
+
+
+## 같은 빈틈에서 부위만 바꿔 실제 공격을 누른다. 다음 공격은 회수 없는 찌르기다.
+func _part_trial(direction: int, height: int, fx: PartEffectData, delta: float, state := DT.OpponentState.RECOVERY) -> DuelCore:
+	var opp := _h._make_opp("thrust").with_part_effects(fx)
+	var core := _h._make_core(opp, 1, [], false)
+	core.step(1)
+	core.tick(core.weapon.step_time)
+	core.brain.state = state
+	core.brain.state_end = core.time + 1.2
+	core.set_aim(direction, height)
+	core.press_attack()
+	var stop := core.player_state_end + core.weapon.recover_time + EPS
+	while not core.ended and core.time < stop:
+		core.tick(minf(delta, stop - core.time))
+	return core
+
+
+func t474_hand_opening() -> String:
+	var errs: Array[String] = []
+	var fx := _fx()
+	var side := _plain_cut().sword_side
+	for delta in Core.DELTAS:
+		var core := _part_trial(side, DT.Height.HIGH, fx, delta)
+		var shot: Dictionary = core.record.of_type(DuelRecord.ATTACK)[0]
+		if shot.get("effect") != &"hand_opening" or shot["cells"] != 1 or core.brain.hand_recovery != 0.55:
+			errs.append("손 스침이 1칸과 다음 막기 효과를 주지 않았다")
+		core.set_aim(DT.Direction.CENTER, DT.Height.MID)
+		core.set_guard(true)
+		while not core.ended and core.time < 15.0 and core.record.of_type(DuelRecord.STRIKE).size() < 2:
+			core.tick(delta)
+		var strikes := core.record.of_type(DuelRecord.STRIKE)
+		if strikes.size() != 2 or not strikes[0].get("hand_opened", false) or strikes[0]["result"] != DT.StrikeResult.BLOCKED \
+				or strikes[0]["recovery"] != 0.55 or strikes[1]["recovery"] != 0.0 or strikes[1].has("hand_opened"):
+			errs.append("tick %s에서 첫 일반 막기만 0.55초 열리지 않았다" % delta)
+
+	# 회수가 원래 열리는 경우와 확률상 닫히는 경우 모두 긴 회수를 줄이지 않는다.
+	for roll in [0.1, 0.9]:
+		var opp := _plain_cut().with_part_effects(fx).with_opening(0.5)
+		var cut := opp.attacks[0].duplicate() as AttackData
+		cut.recovery_time = 1.2
+		opp.attacks = [cut]
+		var run := _until_final_strike(opp, HOLD, false, roll, func(c: DuelCore) -> void:
+			c.brain.hand_recovery = fx.hand_min_recovery
+			c.brain.closed_streak = 1)
+		var strike: Dictionary = run["strike"]
+		var brain: OpponentBrain = run["core"].brain
+		if strike.get("hand_opened", false) != (roll > 0.5) or strike["closed"] or strike["recovery"] != 1.2 \
+				or brain.hand_recovery != 0.0 or brain.closed_streak != 0 or brain.wide_open or brain.big_open \
+				or brain.state != DT.OpponentState.RECOVERY or brain.state_end != strike["recovery_end"]:
+			errs.append("긴 회수 또는 실제 손 효과 표시가 틀리다 (굴림 %s)" % roll)
+
+	for mode in ["parry", "whiff", "hit", "graze", "brace", "shove", "bitten", "chain"]:
+		var opp := _h._make_opp("thrust").with_part_effects(fx)
+		if mode == "chain":
+			opp = (load(OPPONENT_PATHS[0]) as OpponentData).drill(_first_chain(load(OPPONENT_PATHS[0])))
+		var brain := _h._make_core(opp, 1).brain
+		brain.hand_recovery = fx.hand_min_recovery
+		brain.start_tell(0.0, false)
+		brain.feint_bitten = mode == "bitten"
+		var result: int = {"parry": DT.StrikeResult.PARRIED, "whiff": DT.StrikeResult.WHIFF,
+			"hit": DT.StrikeResult.HIT, "graze": DT.StrikeResult.GRAZE}.get(mode, DT.StrikeResult.BLOCKED)
+		brain.resolve_strike(brain.state_end, result, mode == "brace", mode == "shove")
+		if brain.hand_recovery != fx.hand_min_recovery or brain.last_hand_opened:
+			errs.append("%s에서 손 효과가 소모됐다" % mode)
+		if mode == "chain":
+			while brain.state == DT.OpponentState.TELL:
+				brain.resolve_strike(brain.state_end, DT.StrikeResult.BLOCKED)
+			if brain.hand_recovery != 0.0:
+				errs.append("연타 끝에서 손 효과가 남았다")
+	return _result(errs)
+
+
+func t475_legs_distance() -> String:
+	var errs: Array[String] = []
+	var fx := _fx()
+	for delta in Core.DELTAS:
+		var body := _part_trial(DT.Direction.CENTER, DT.Height.MID, fx, delta)
+		var leg := _part_trial(DT.Direction.CENTER, DT.Height.LOW, fx, delta)
+		var walk := leg.weapon.step_time
+		var delay := leg.opponent_data.approach_delay
+		for c: DuelCore in [body, leg]:
+			c.step(-1)
+			c.tick(walk + delay + EPS)
+		if body.distance != DT.Distance.ENGAGE or leg.distance != DT.Distance.FAR or leg.approach_delay_bonus != 0.0 or leg.brain.parry_charges != 1:
+			errs.append("다리만 거리를 유지하거나 패리 덤을 남기지 못했다")
+		leg.tick(0.8)
+		var hops := leg.record.of_type(DuelRecord.DISTANCE)
+		if hops.size() != 3 or hops[2]["by"] != "opponent" or not is_equal_approx(hops[2]["t"] - hops[1]["t"], delay + 0.8):
+			errs.append("추가 접근 시간이 0.8초가 아니다")
+		leg.step(-1)
+		leg.tick(walk + delay + EPS)
+		if leg.distance != DT.Distance.ENGAGE:
+			errs.append("두 번째 접근도 늦어졌다")
+		var back := _part_trial(DT.Direction.CENTER, DT.Height.LOW, fx, delta)
+		back.step(-1)
+		back.tick(walk + delay + EPS)
+		back.step(1)
+		back.tick(0.8)
+		var moves := back.record.of_type(DuelRecord.DISTANCE)
+		if moves.size() != 3 or moves[2]["by"] != "player" or back._approach_at != INF:
+			errs.append("직접 전진한 뒤에도 접근 예약이 남았다")
+
+	var side := _plain_cut().sword_side
+	var both := _part_trial(side, DT.Height.HIGH, fx, DELTA)
+	for i in 2:
+		both._graze_effect(DT.Part.SWORD_HAND)
+		both._graze_effect(DT.Part.LEGS)
+	if both.brain.hand_recovery != 0.55 or both.approach_delay_bonus != 0.8 or both.brain.parry_charges != 1:
+		errs.append("동시 충전이 중첩되거나 다른 부위를 지웠다")
+	both.setup(both.rules, both.weapon, both.opponent_data, RandomNumberGenerator.new())
+	if not DuelHud.effect_text(both).is_empty() or both._approach_at != both.opponent_data.approach_delay:
+		errs.append("다시 시작한 판에 효과가 남았다")
+	var off := fx.duplicate() as PartEffectData
+	off.legs_approach_delay = -1.0
+	off.hand_min_recovery = 0.0
+	var old := _part_trial(DT.Direction.CENTER, DT.Height.LOW, off, DELTA)
+	if old.brain.parry_charges != 1 or old.approach_delay_bonus != 0.0 or old._graze_effect(DT.Part.SWORD_HAND) != &"":
+		errs.append("손과 접근 효과를 끈 뒤 패리 덤만 남지 않았다")
+	off.legs_approach_delay = 0.8
+	off.legs_parry_charges = 0
+	var slow := _part_trial(DT.Direction.CENTER, DT.Height.LOW, off, DELTA)
+	if slow.brain.parry_charges != 0 or slow.approach_delay_bonus != 0.8:
+		errs.append("패리 덤 없이 접근 지연을 걸지 못했다")
+	for aim in [[side, DT.Height.HIGH], [DT.Direction.CENTER, DT.Height.LOW]]:
+		var bare := _part_trial(aim[0], aim[1], null, DELTA)
+		if bare.record.of_type(DuelRecord.ATTACK)[0].has("effect") or not DuelHud.effect_text(bare).is_empty():
+			errs.append("효과 자원이 없는 상대에게 효과가 붙었다")
+		var far := _h._make_core(_plain_cut().with_part_effects(fx), 1, [], false)
+		far.set_aim(aim[0], aim[1])
+		far.press_attack()
+		far.tick(far.player_state_end + EPS)
+		if far.record.of_type(DuelRecord.ATTACK)[0]["result"] != DT.AttackResult.WHIFF or not DuelHud.effect_text(far).is_empty():
+			errs.append("멀리서 헛친 칼에 효과가 붙었다")
+		for state in [DT.OpponentState.STAGGER, DT.OpponentState.IDLE]:
+			var miss := _part_trial(aim[0], aim[1], fx, DELTA, state)
+			if not DuelHud.effect_text(miss).is_empty():
+				errs.append("유효타나 막힌 공격에 효과가 붙었다")
+	return _result(errs)
 
 
 func _first_chain(opp: OpponentData) -> AttackData:
@@ -827,7 +977,7 @@ const THROW_PATHS: Array[String] = [
 	"res://data/commissions/variants/throw_bet.tres",
 ]
 ## 새 규칙이 이벤트에 더하는 칸(계획 R02). 채점은 이 칸을 읽지 않아야 한다.
-const EFFECT_KEYS: Array[String] = ["effect", "slow_left", "leg_bonus", "leg_time", "slowed"]
+const EFFECT_KEYS: Array[String] = ["effect", "slow_left", "leg_bonus", "leg_time", "slowed", "hand_opened", "approach_delay"]
 
 
 func _stripped(record: DuelRecord) -> DuelRecord:
@@ -1217,6 +1367,8 @@ func t203_every_opponent() -> String:
 			errs.append("%s를 읽지 못했다" % path.get_file())
 			continue
 		opponents.append(opp)
+		if [opp.graze_head, opp.graze_hat, opp.graze_torso, opp.graze_sword_arm, opp.graze_sword_hand, opp.graze_legs] != [2, 1, 1, 1, 1, 1]:
+			errs.append("%s의 스침 피해가 머리 2칸, 나머지 1칸과 다르다" % path.get_file())
 		var is_agostino := path == AGOSTINO_PATH
 		saw_agostino = saw_agostino or is_agostino
 		if opp.part_effects == null:

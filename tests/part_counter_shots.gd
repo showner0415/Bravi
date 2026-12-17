@@ -22,7 +22,7 @@ const SETTLE_MSEC := 250
 ## 계획 7절의 표: 막은 타격 뒤 d초에 조준 부위를 눌렀을 때의 판정.
 const SCENES := [
 	{"name": "body", "d": 0.15, "part": DT.Part.TORSO, "outcome": "스침 — 몸통"},
-	{"name": "arm", "d": 0.15, "part": DT.Part.SWORD_ARM, "outcome": "스침 — 칼 든 팔 (-2) · 팔 둔함 3"},
+	{"name": "arm", "d": 0.15, "part": DT.Part.SWORD_ARM, "outcome": "스침 — 칼 든 팔 · 팔 둔함 3"},
 	{"name": "late-arm", "d": 0.25, "part": DT.Part.SWORD_ARM, "outcome": "닿지 않음"},
 	{"name": "late-body", "d": 0.25, "part": DT.Part.TORSO, "outcome": "스침 — 몸통"},
 	{"name": "too-late", "d": 0.40, "part": DT.Part.TORSO, "outcome": "닿지 않음"},
@@ -79,7 +79,7 @@ func _ready() -> void:
 	for s in SCENES.size():
 		for phase in ["before", "after"]:
 			_plan.append({"name": "%s-%s" % [SCENES[s]["name"], phase], "scene": s, "phase": phase})
-	# 효과 글의 가장 긴 꼴(팔 둔함과 다리 흔들림 두 줄)을 재는 덤 장. 열 장의 수에는 넣지 않는다.
+	# 모든 효과가 겹치는 두 줄을 재는 덤 장. 열 장의 수에는 넣지 않는다.
 	_plan.append({"name": "effects-both", "scene": 1, "phase": "both"})
 	for e in EXTRA.size():
 		_plan.append({"name": EXTRA[e]["name"], "extra": e, "phase": "extra"})
@@ -202,6 +202,8 @@ func _pose(item: Dictionary) -> void:
 	var outcome := _outcome(ev)
 	_node.set("_display_time", core.time)
 	if item["phase"] == "both":
+		core.brain.hand_recovery = core.opponent_data.part_effects.hand_min_recovery
+		core.approach_delay_bonus = core.opponent_data.part_effects.legs_approach_delay
 		core.brain.parry_charges = 1
 	_node.call("_update_views", 0.0)
 	if item["phase"] == "after":
@@ -225,7 +227,7 @@ func _outcome(ev: Dictionary) -> String:
 			var text := "스침 — %s" % part_name
 			if int(ev["cells"]) >= 2:
 				text += " (-%d)" % int(ev["cells"])
-			if ev.has("effect") and int(ev["slow_left"]) > 0:
+			if ev.get("effect", &"") == &"arm_slow" and int(ev["slow_left"]) > 0:
 				text += " · 팔 둔함 %d" % int(ev["slow_left"])
 			return text
 		DT.AttackResult.HIT:
@@ -292,6 +294,8 @@ func _pose_extra(item: Dictionary) -> void:
 	if kind == "tell":
 		# 효과 글 두 줄(팔 둔함 + 다리 흔들림)이 함께 서게 값을 미리 걸고 첫 예비 동작을 바로 시작시킨다.
 		core.brain.slow_tells_left = 3
+		core.brain.hand_recovery = core.opponent_data.part_effects.hand_min_recovery
+		core.approach_delay_bonus = core.opponent_data.part_effects.legs_approach_delay
 		core.brain.parry_charges = 1
 		core.distance = DT.Distance.ENGAGE
 		core.brain.state_end = core.time
