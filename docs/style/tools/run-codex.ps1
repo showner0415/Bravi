@@ -27,7 +27,7 @@ $preImgs = @(Get-ChildItem (Join-Path $codexHome 'generated_images') -Recurse -F
 
 $plugins = 'codex-app-tools@openai-bundled', 'browser@openai-bundled', 'unified-computer-use@openai-bundled', 'visualize@openai-bundled', 'computer-use@openai-bundled', 'documents@openai-primary-runtime', 'pdf@openai-primary-runtime', 'spreadsheets@openai-primary-runtime', 'presentations@openai-primary-runtime', 'template-creator@openai-primary-runtime'
 $argList = @('exec', '-', '--skip-git-repo-check', '-C', $work, '-s', $Sandbox, '--json', '-o', (Join-Path $work 'last.txt'),
-  '-m', 'gpt-6.3-sol', '-c', 'model_reasoning_effort=high',
+  '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort=high',
   '-c', 'notify=[]', '-c', 'mcp_servers.node_repl.enabled=false',
   '--disable', 'plugins', '--disable', 'apps', '--disable', 'computer_use', '--disable', 'browser_use', '--disable', 'browser_use_external')
 foreach ($p in $plugins) { $argList += @('-c', "plugins.$p.enabled=false") }
