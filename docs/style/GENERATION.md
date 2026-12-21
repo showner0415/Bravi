@@ -1378,7 +1378,7 @@
 한 사람에 세 장이 나와 넷째는 사용자에게 여쭙고 돌리기로 했으나 셋째 장을 받아 돌리지 않음.
 
 손질(생성 0장):
-- 리차르다: 바탕 지우기 → `fitclient.ps1` 450×675. 칠 옮김 없음. 게임 그림 `assets/art/clients/ricciarda.png` sha `37A8A21B…2646`. 굳은 자 PASS 18 · FAIL 1(mk-belt 띠 끝 635, 문턱 632).
+- 리차르다: 바탕 지우기 → `fitclient.ps1` 450×675. 칠 옮김 없음. 게임 그림 `assets/art/clients/ricciarda.png` sha `37A8A21B…2646`. 굳은 자 PASS 18 · FAIL 1(mk-belt 띠 끝 635, 문턱 632). → 계획 119b2(2026-12-21)에서 둘째 장으로 바꿈 — 뜬 선 둘만 `clientprops` Move로 지움, 생성 0장, 굳은 자 PASS 17 · FAIL 2(mk-belt 642 · mk-barrel 0.89 Fh, 사용자가 받음 8361), 게임 그림 sha `019D570D…D0B3`.
 - 도메니코: 바탕 지우기 → `fitclient.ps1` 450×675 → 칠 옮김 앞치마 `7F7F59` → `8A8F6B`(옮기기 전 `colour-spec`이 dH 8.6 · dY 0.06으로 FAIL(한계 4도 / 0.03), 옮긴 뒤 dH 0.3 · dY 0.001 통과 · `colour-rule` 앞뒤 모두 통과). 게임 그림 `assets/art/clients/domenico.png` sha `89CF0BD5…7DAA`. 굳은 자 PASS 16 · FAIL 3(mk-sheath 칼집 길이 242px = 1.35 Fh, 문턱 1.3 · mk-stache 콧수염 블롭 1 / 턱선 아래 머리털 화소 68 · face-props 1px) — 눈 판정은 통과라 사용자가 받음.
 - 받은 장의 근소한 자: 도메니코 칼집 길이 1.35 Fh(문턱 1.3) · 리차르다 띠 끝 635(문턱 632).
 - 다른 의뢰인 마흔 · 짝 전신 아홉의 sha256이 작업 0의 `hashes.txt`와 같음(바뀐 것 0).
