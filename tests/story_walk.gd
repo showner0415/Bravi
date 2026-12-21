@@ -6,6 +6,7 @@ extends RefCounted
 const Session := preload("res://scripts/game_session.gd")
 
 const Fixture := preload("res://tests/story_fixture.gd")
+const Twin := preload("res://tests/twin_scripts.gd")
 
 const RECORD_HANDS: Array[String] = ["calm", "hurt", "decline"]
 ## base의 기본 손. frame · only5의 손은 따로 둬서 base의 기본 걷기가 바뀌지 않는다.
@@ -45,6 +46,10 @@ const WALK_THRESHOLDS := {
 
 ## 의뢰의 id(get_instance_id) → 그 의뢰에 끼운 WalkScore. 원래 조건은 처음 한 번만 잡고 다시 잡지 않는다.
 static var _installed: Dictionary = {}
+## 의뢰의 id → install_hand가 비우기 전의 덧조건 사본(R13a D6, 결정 5409). 걷기의 점수 · 골든은 이걸 안 읽고 board_meta만 읽는다.
+static var _orig_modifiers: Dictionary = {}
+## 의뢰의 id → board_meta 결과(조건이 바뀌지 않는 한 같은 값이라 한 번만 센다).
+static var _meta_memo: Dictionary = {}
 ## 고친 일정을 쥐고 있는다 — 자원 캐시는 약한 참조라 놓으면 다음 load가 원래 조건의 새 자원을 읽는다.
 static var _held: DaySchedule
 ## frame · only5가 지은 일정 사본도 걷는 동안 쥔다(같은 까닭).
@@ -92,6 +97,7 @@ static func install_hand(hand: String, token: StringName, built: DaySchedule = n
 	for commission in _reachable(target):
 		var key := commission.get_instance_id()
 		if not _installed.has(key):
+			remember_modifiers(commission)
 			var score := WalkScore.new()
 			score.original.append_array(commission.conditions)
 			_installed[key] = score
@@ -102,6 +108,13 @@ static func install_hand(hand: String, token: StringName, built: DaySchedule = n
 		commission.modifiers = none
 	WalkScore.hand = hand
 	return _installed.size()
+
+
+## 덧조건의 원래 모양을 처음 한 번만 간직한다(install_hand가 비우기 앞).
+static func remember_modifiers(commission: Commission) -> void:
+	var key := commission.get_instance_id()
+	if not _orig_modifiers.has(key):
+		_orig_modifiers[key] = commission.modifiers.duplicate()
 
 
 ## 걷기에 닿는 의뢰(날 목록 · 짝 · 이야기), 한 번씩.
@@ -147,6 +160,50 @@ static func _record(reason: int, hit: bool) -> DuelRecord:
 
 static func _stem(commission: Commission) -> String:
 	return commission.resource_path.get_file().get_basename() if commission != null else ""
+
+
+## 판의 뜻(R13a D1 · D4): 종류 · 평범한 판 · 게으른 손 대본 둘의 만점. 점수 손이 조건을 WalkScore로 바꿔도 original · 간직한 덧조건으로 읽는다.
+static func board_meta(commission: Commission) -> Dictionary:
+	if commission == null:
+		return {}
+	var key := commission.get_instance_id()
+	if _meta_memo.has(key):
+		return _meta_memo[key]
+	var conds: Array = commission.conditions
+	var mods: Array = commission.modifiers
+	if conds.size() == 1 and conds[0] is WalkScore:
+		var wrapped := conds[0] as WalkScore
+		conds = wrapped.original
+		if _orig_modifiers.has(key):
+			mods = _orig_modifiers[key]
+	var names: Array[String] = []
+	for condition in conds:
+		names.append(Twin.kind_name(condition as CommissionCondition))
+	var kind := "NONE" if names.is_empty() else "+".join(PackedStringArray(names))
+	var single := conds.size() == 1
+	var plain := false
+	if single and mods.is_empty():
+		if conds[0] is FirstBloodCondition:
+			plain = (conds[0] as FirstBloodCondition).risky_graze_penalty == 0
+		elif conds[0] is TargetPartCondition:
+			plain = (conds[0] as TargetPartCondition).graze_penalty <= 0
+	var posture := Twin.posture_of(commission)
+	var side := Twin.side_of(commission)
+	var meta := {"stem": _stem(commission), "kind": kind, "plain": plain,
+		"fbtp": single and (conds[0] is FirstBloodCondition or conds[0] is TargetPartCondition),
+		"mods": mods.size(), "extra": commission.extra_order != null, "pair": commission.partner != null,
+		"lazy_a": Twin.perfect(conds, mods, Twin.events_a(posture, side, commission.opponent_wears_hat)),
+		"lazy_b": Twin.perfect(conds, mods, Twin.events_b(posture))}
+	_meta_memo[key] = meta
+	return meta
+
+
+## 앞 count개 의뢰의 board_meta(_front와 같은 앞 셋).
+static func _front_meta(data: DayData, count: int) -> Array:
+	var out: Array = []
+	for i in mini(count, data.commissions.size()):
+		out.append(board_meta(data.commissions[i]))
+	return out
 
 
 static func _front(data: DayData, day_number: int, count: int) -> String:
@@ -299,6 +356,7 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 		var morning_rep := day.reputation
 		var guests := day.commission_count()
 		var front := _front(day.data, n, economy.duels_per_day)
+		var front_meta := _front_meta(day.data, economy.duels_per_day)
 		var book := {}
 		settled = _play(day, hand, n, settled, book)
 		var done := 0
@@ -332,6 +390,7 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 			"flags": sorted_flags, "money": money, "reputation": reputation}
 		# 075 칸: walk_line · digest_line은 읽지 않는다(골든). 새 머리 줄만 읽는다.
 		var closed_flags := PackedStringArray(sorted_flags)
+		row["front_meta"] = front_meta
 		row["made"] = int(book["made"])
 		row["queue"] = TaleLine.waiting(schedule.tales, closed_flags, n)
 		row["knots"] = StoryLine.knots(closed_flags, schedule.tales, n)
@@ -881,6 +940,290 @@ static func foe_sum_lines(hand: String, foe: PackedStringArray, ratio: PackedStr
 		var total := int(sums.get(label, 0))
 		out.append("walkfoesum,%s,%s,%d,%d,%s" % [hand, label, total, fought, "SAME" if total == fought else "DIFF"])
 	return out
+
+
+## ---- R13a 판의 뜻 줄(결정 5406): 창은 날의 창 그대로(마지막 걸은 날 < 창 끝이면 안 냄, 엔딩 · 열흘 하한을 안 본다 — D3).
+const MIX_WINDOWS := [["1-7", 1, 7], ["8-30", 8, 30], ["31-90", 31, 90], ["91-225", 91, 225]]
+const REPEAT_WINDOWS := [["1-30", 1, 30], ["31-90", 31, 90], ["91-225", 91, 225]]
+## 못 박은 값보다 나쁘면 실패하는 창(그 밖의 창은 늘 INFO).
+const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30"]
+## 못 박은 값(always 손, 결정 5407). 열쇠 "<창>|<잣대>" → 정수. 비면 UNPINNED만 내고 실패하지 않는다.
+# 결정 5407: 2026-12-21의 값(늘면 T584가 실패) — R13i가 조인다.
+const MIX_PINS := {
+	"1-7|plain": 11, "1-7|fbtp": 13, "1-7|plain2": 4, "1-7|twin_a": 2, "1-7|twin_b": 1,
+	"8-30|plain": 35, "8-30|fbtp": 47, "8-30|plain2": 13, "8-30|twin_a": 10, "8-30|twin_b": 2,
+	"1-30|repeat_max": 8, "1-30|repeated": 12, "1-30|gap_min": 1,
+}
+const REPEAT_TOP := 5
+
+
+static func _metas(row: Dictionary) -> Array:
+	var metas: Array = row.get("front_meta", [])
+	return metas
+
+
+static func _window_rows(rows: Array[Dictionary], from_day: int, to_day: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for row in rows:
+		var day_n := int(row["day"])
+		if day_n >= from_day and day_n <= to_day:
+			out.append(row)
+	return out
+
+
+static func _reached(rows: Array[Dictionary], to_day: int) -> bool:
+	return not rows.is_empty() and int(rows[rows.size() - 1]["day"]) >= to_day
+
+
+static func _percent(part: int, total: int) -> int:
+	return 0 if total == 0 else roundi(100.0 * part / total)
+
+
+## 수 내림 · 이름 오름의 이름 목록(+로 시작하는 덧붙임 열쇠는 뺀다).
+static func _count_order(counts: Dictionary) -> Array:
+	var names: Array = []
+	for name in counts.keys():
+		if not str(name).begins_with("+"):
+			names.append(name)
+	names.sort_custom(func(a, b): return int(counts[a]) > int(counts[b]) or (int(counts[a]) == int(counts[b]) and str(a) < str(b)))
+	return names
+
+
+## walkkind,<손>,<창>,<종류>,<수>,<앞 셋 합>,<%>: 본 조건의 종류마다, 이어서 +mod · +extra · +pair(합에 안 듦).
+static func kind_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for window in MIX_WINDOWS:
+		if not _reached(rows, int(window[2])):
+			continue
+		var counts := {}
+		var total := 0
+		var extras := {"+mod": 0, "+extra": 0, "+pair": 0}
+		for row in _window_rows(rows, int(window[1]), int(window[2])):
+			for meta in _metas(row):
+				var m: Dictionary = meta
+				total += 1
+				var kind := str(m["kind"])
+				counts[kind] = int(counts.get(kind, 0)) + 1
+				if int(m["mods"]) > 0:
+					extras["+mod"] = int(extras["+mod"]) + 1
+				if bool(m["extra"]):
+					extras["+extra"] = int(extras["+extra"]) + 1
+				if bool(m["pair"]):
+					extras["+pair"] = int(extras["+pair"]) + 1
+		for named in _count_order(counts):
+			out.append("walkkind,%s,%s,%s,%d,%d,%d" % [hand, str(window[0]), str(named), int(counts[named]), total, _percent(int(counts[named]), total)])
+		for plus in ["+mod", "+extra", "+pair"]:
+			out.append("walkkind,%s,%s,%s,%d,%d,%d" % [hand, str(window[0]), plus, int(extras[plus]), total, _percent(int(extras[plus]), total)])
+	return out
+
+
+static func _note_span(counts: Dictionary, first: Dictionary, last: Dictionary, name: String, day_n: int) -> void:
+	counts[name] = int(counts.get(name, 0)) + 1
+	if not first.has(name):
+		first[name] = day_n
+	last[name] = day_n
+
+
+## walkkindspan,<손>,1-<L>,<종류>,<수>,<처음 날>,<마지막 날>: L = min(225, 마지막 걸은 날), 종류마다 + +extra · +pair.
+static func kind_span_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	if rows.is_empty():
+		return out
+	var limit := mini(225, int(rows[rows.size() - 1]["day"]))
+	var label := "1-%d" % limit
+	var counts := {}
+	var first := {}
+	var last := {}
+	for row in _window_rows(rows, 1, limit):
+		var day_n := int(row["day"])
+		for meta in _metas(row):
+			var m: Dictionary = meta
+			_note_span(counts, first, last, str(m["kind"]), day_n)
+			if bool(m["extra"]):
+				_note_span(counts, first, last, "+extra", day_n)
+			if bool(m["pair"]):
+				_note_span(counts, first, last, "+pair", day_n)
+	var names := _count_order(counts)
+	names.append_array(["+extra", "+pair"].filter(func(plus): return counts.has(plus)))
+	for name in names:
+		out.append("walkkindspan,%s,%s,%s,%d,%d,%d" % [hand, label, str(name), int(counts[name]), int(first[name]), int(last[name])])
+	return out
+
+
+## walkplain,<손>,<창>,<첫 피+지정 부위>,<평범한 판>,<앞 셋 합>,<첫 피+지정 부위 %>,<평범한 %>.
+static func plain_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for window in MIX_WINDOWS:
+		if not _reached(rows, int(window[2])):
+			continue
+		var total := 0
+		var fbtp := 0
+		var plain := 0
+		for row in _window_rows(rows, int(window[1]), int(window[2])):
+			for meta in _metas(row):
+				var m: Dictionary = meta
+				total += 1
+				fbtp += 1 if bool(m["fbtp"]) else 0
+				plain += 1 if bool(m["plain"]) else 0
+		out.append("walkplain,%s,%s,%d,%d,%d,%d,%d" % [hand, str(window[0]), fbtp, plain, total, _percent(fbtp, total), _percent(plain, total)])
+	return out
+
+
+## 창 안의 같은 판(줄기)이 선 날들. 같은 날 둘이면 그 날이 두 번 든다. 반환: distinct · repeated · max_n · gap(없으면 -1) · stems(둘 이상 선 줄기, 수 내림 · 이름 오름) · days.
+static func _repeat_stats(rows: Array[Dictionary], from_day: int, to_day: int) -> Dictionary:
+	var days_by := {}
+	for row in _window_rows(rows, from_day, to_day):
+		for meta in _metas(row):
+			var m: Dictionary = meta
+			var stem := str(m["stem"])
+			if not days_by.has(stem):
+				days_by[stem] = []
+			(days_by[stem] as Array).append(int(row["day"]))
+	var counts := {}
+	var gaps := {}
+	var repeated := 0
+	var max_n := 0
+	var gap := -1
+	for stem in days_by.keys():
+		var days: Array = days_by[stem]
+		counts[stem] = days.size()
+		max_n = maxi(max_n, days.size())
+		if days.size() < 2:
+			continue
+		repeated += 1
+		var own := int(days[1]) - int(days[0])
+		for i in range(2, days.size()):
+			own = mini(own, int(days[i]) - int(days[i - 1]))
+		gaps[stem] = own
+		gap = own if gap < 0 else mini(gap, own)
+	var stems: Array = _count_order(counts).filter(func(stem): return gaps.has(stem))
+	return {"distinct": days_by.size(), "repeated": repeated, "max_n": max_n, "gap": gap, "stems": stems, "days": days_by, "gaps": gaps}
+
+
+## walkrepeatsum,<손>,<창>,<다른 판 수>,<둘 이상 선 판 수>,<한 판의 최다>,<가장 짧은 간격|-> 하나 + walkrepeat,<손>,<창>,<줄기>,<수>,<가장 짧은 간격>,<선 날 |> 위 다섯.
+static func repeat_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for window in REPEAT_WINDOWS:
+		if not _reached(rows, int(window[2])):
+			continue
+		var stats := _repeat_stats(rows, int(window[1]), int(window[2]))
+		var gap_text := "-" if int(stats["gap"]) < 0 else str(int(stats["gap"]))
+		out.append("walkrepeatsum,%s,%s,%d,%d,%d,%s" % [hand, str(window[0]), int(stats["distinct"]), int(stats["repeated"]), int(stats["max_n"]), gap_text])
+		var stems: Array = stats["stems"]
+		var days_by: Dictionary = stats["days"]
+		var gaps: Dictionary = stats["gaps"]
+		for i in mini(REPEAT_TOP, stems.size()):
+			var stem: String = str(stems[i])
+			var days: Array = days_by[stem]
+			var day_text := PackedStringArray()
+			for day_n in days:
+				day_text.append(str(int(day_n)))
+			out.append("walkrepeat,%s,%s,%s,%d,%d,%s" % [hand, str(window[0]), stem, days.size(), int(gaps[stem]), "|".join(day_text)])
+	return out
+
+
+## 한 날의 앞 셋 셈: plain · a · b · distinct(종류가 다 다르면 참) · kinds.
+static func _day_counts(metas: Array) -> Dictionary:
+	var plain := 0
+	var lazy_a := 0
+	var lazy_b := 0
+	var kinds := {}
+	var names := PackedStringArray()
+	for meta in metas:
+		var m: Dictionary = meta
+		plain += 1 if bool(m["plain"]) else 0
+		lazy_a += 1 if bool(m["lazy_a"]) else 0
+		lazy_b += 1 if bool(m["lazy_b"]) else 0
+		kinds[str(m["kind"])] = true
+		names.append(str(m["kind"]))
+	return {"plain": plain, "a": lazy_a, "b": lazy_b, "distinct": kinds.size() == metas.size(), "kinds": names}
+
+
+## 창마다 날의 셈(walkday3과 walkpin이 같이 쓴다): days · distinct_days · plain2 · a2 · b2 · plain_max.
+static func _day3_stats(rows: Array[Dictionary], from_day: int, to_day: int) -> Dictionary:
+	var stats := {"days": 0, "distinct_days": 0, "plain2": 0, "a2": 0, "b2": 0, "plain_max": 0}
+	for row in _window_rows(rows, from_day, to_day):
+		var metas := _metas(row)
+		if metas.is_empty():
+			continue
+		var counts := _day_counts(metas)
+		stats["days"] = int(stats["days"]) + 1
+		stats["distinct_days"] = int(stats["distinct_days"]) + (1 if bool(counts["distinct"]) else 0)
+		stats["plain2"] = int(stats["plain2"]) + (1 if int(counts["plain"]) >= 2 else 0)
+		stats["a2"] = int(stats["a2"]) + (1 if int(counts["a"]) >= 2 else 0)
+		stats["b2"] = int(stats["b2"]) + (1 if int(counts["b"]) >= 2 else 0)
+		stats["plain_max"] = maxi(int(stats["plain_max"]), int(counts["plain"]))
+	return stats
+
+
+## walkday3,<손>,<창>,<날 수>,<앞 셋의 종류가 다 다른 날>,<평범한 판 둘 이상인 날>,<A 만점 둘 이상인 날>,<B 만점 둘 이상인 날>,<하루 평범한 판 최다> + 1~30일 날마다 walkday3d,<손>,<날>,<종류|종류|종류>,<평범한 수>,<A 만점 수>,<B 만점 수>.
+static func day3_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for window in MIX_WINDOWS:
+		if not _reached(rows, int(window[2])):
+			continue
+		var s := _day3_stats(rows, int(window[1]), int(window[2]))
+		out.append("walkday3,%s,%s,%d,%d,%d,%d,%d,%d" % [hand, str(window[0]), int(s["days"]), int(s["distinct_days"]), int(s["plain2"]), int(s["a2"]), int(s["b2"]), int(s["plain_max"])])
+	for row in _window_rows(rows, 1, 30):
+		var metas := _metas(row)
+		if metas.is_empty():
+			continue
+		var counts := _day_counts(metas)
+		out.append("walkday3d,%s,%d,%s,%d,%d,%d" % [hand, int(row["day"]), "|".join(counts["kinds"] as PackedStringArray), int(counts["plain"]), int(counts["a"]), int(counts["b"])])
+	return out
+
+
+static func _pin_row(label: String, measure: String, now: int, pins: Dictionary, lines: PackedStringArray, fail: PackedStringArray, lower_is_worse := false) -> void:
+	var key := "%s|%s" % [label, measure]
+	var now_text := "-" if now < 0 else str(now)
+	var pin_text := "-"
+	var state := "INFO"
+	var pinned := pins.has(key)
+	if pinned:
+		pin_text = str(int(pins[key]))
+	if PIN_FAIL_WINDOWS.has(label):
+		if not pinned:
+			state = "UNPINNED"
+		elif now >= 0:
+			var diff := now - int(pins[key])
+			if lower_is_worse:
+				diff = -diff
+			state = "SAME" if diff == 0 else ("OVER" if diff > 0 else "UNDER")
+	lines.append("walkpin,%s,%s,%s,%s,%s" % [label, measure, now_text, pin_text, state])
+	if state == "OVER":
+		fail.append("%s %s 지금 %s %s 못 박음 %s" % [label, measure, now_text, "<" if lower_is_worse else ">", pin_text])
+
+
+## walkpin,<창>,<잣대>,<지금>,<못 박음|->,SAME|OVER|UNDER|UNPINNED|INFO (always만). 반환: {"lines": PackedStringArray, "fail": PackedStringArray}. 나빠짐(OVER)만 fail에 든다.
+static func mix_pin_lines(rows: Array[Dictionary], pins: Dictionary = MIX_PINS) -> Dictionary:
+	var lines := PackedStringArray()
+	var fail := PackedStringArray()
+	for window in MIX_WINDOWS:
+		if not _reached(rows, int(window[2])):
+			continue
+		var label := str(window[0])
+		var fbtp := 0
+		var plain := 0
+		for row in _window_rows(rows, int(window[1]), int(window[2])):
+			for meta in _metas(row):
+				var m: Dictionary = meta
+				fbtp += 1 if bool(m["fbtp"]) else 0
+				plain += 1 if bool(m["plain"]) else 0
+		var s := _day3_stats(rows, int(window[1]), int(window[2]))
+		_pin_row(label, "plain", plain, pins, lines, fail)
+		_pin_row(label, "fbtp", fbtp, pins, lines, fail)
+		_pin_row(label, "plain2", int(s["plain2"]), pins, lines, fail)
+		_pin_row(label, "twin_a", int(s["a2"]), pins, lines, fail)
+		_pin_row(label, "twin_b", int(s["b2"]), pins, lines, fail)
+	for window in REPEAT_WINDOWS:
+		if not _reached(rows, int(window[2])):
+			continue
+		var label := str(window[0])
+		var stats := _repeat_stats(rows, int(window[1]), int(window[2]))
+		_pin_row(label, "repeat_max", int(stats["max_n"]), pins, lines, fail)
+		_pin_row(label, "repeated", int(stats["repeated"]), pins, lines, fail)
+		_pin_row(label, "gap_min", int(stats["gap"]), pins, lines, fail, true)
+	return {"lines": lines, "fail": fail}
 
 
 ## walkgap,<손>,<최대 연속 일수>,<시작 날>: 손으로 짠 판을 치르지 않은 날이 이어진 최대(1일차 ~ 엔딩 또는 마지막 날).

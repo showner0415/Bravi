@@ -6,6 +6,7 @@ extends SceneTree
 ## -WriteGolden은 손 없이 주면 기록 손만 걷고 install_hand를 부르지 않는다. 점수 손의 실행만 install_hand(러너 토큰)를 부른다.
 ## 점수 손의 줄 골든(계획 068 1730): -Mode base -Hands always -WriteGolden이 story_walk_42.txt에 쓰고 -CheckGolden이 같은 실행의 줄을 견준다.
 ## 그 밖의 손 · 모드 · -NoStory로는 쓰지도 견주지도 않는다(always 하나만 — 다른 손은 install_hand가 고친 자원을 뒤 손과 섞는다).
+## R13a: 점수 손마다 walkkind · walkkindspan · walkplain · walkrepeat(sum) · walkday3(d) 줄을 더하고, always의 -Mode base 실제 일정 30일 이상 걷기는 끝에 walkpin 줄과 T584 문(Walk.MIX_PINS)을 연다.
 
 const Walk := preload("res://tests/story_walk.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -141,6 +142,7 @@ func _initialize() -> void:
 	elif no_story:
 		built = Fixture.without_story(real)
 	var summaries := {}
+	var always_rows: Array[Dictionary] = []
 	var story_walk_lines := PackedStringArray()
 	var story_digest_lines := PackedStringArray()
 	for hand in hands:
@@ -211,6 +213,18 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.foe_sum_lines(hand, foe_out, Walk.ratio_lines(hand, rows, end_summary)):
 				print(line)
+			for line in Walk.kind_lines(hand, rows):
+				print(line)
+			for line in Walk.kind_span_lines(hand, rows):
+				print(line)
+			for line in Walk.plain_lines(hand, rows):
+				print(line)
+			for line in Walk.repeat_lines(hand, rows):
+				print(line)
+			for line in Walk.day3_lines(hand, rows):
+				print(line)
+			if hand == GOLDEN_HAND:
+				always_rows = rows
 	if summaries.has("half") and summaries.has("halfb"):
 		for line in Walk.half_pair_lines(summaries["half"], summaries["halfb"]):
 			print(line)
@@ -267,6 +281,15 @@ func _initialize() -> void:
 		for line in lines_to_write:
 			file.store_line(line)
 		file.close()
+	# T584 걷기 문(R13a 결정 5407): always 손 · 실제 일정 · base · 30일 이상일 때만. 못 박은 값이 비면 UNPINNED만 내고 실패하지 않는다.
+	if scores > 0 and mode == "base" and not old14 and not no_story and gates == "" and days >= 30 and not always_rows.is_empty():
+		var pin := Walk.mix_pin_lines(always_rows)
+		for line in pin["lines"] as PackedStringArray:
+			print(line)
+		var pin_fail := pin["fail"] as PackedStringArray
+		if not pin_fail.is_empty():
+			_fail("T584 걷기 문: %s" % "; ".join(pin_fail))
+			return
 	_print_firstseen()
 	print("STORY WALK OK %d" % walked)
 	quit(0)
