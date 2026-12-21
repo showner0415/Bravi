@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="5_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="7_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
 
 [sub_resource type="Resource" id="condition_feather"]
 script = ExtResource("3_target_part")
@@ -19,8 +20,19 @@ kind = 0
 part = 1
 tip_bonus = 13
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 0
+line = "칼끝이 거의 모자에만 닿았다면서요. 그 사람 체면만 구겨졌겠네요. 약속대로 더 얹었어요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("8_moment")
+key = 5
+line = "크게 휘두른 틈에 깃털을 잘랐다면서요? 그 사람 얼굴이 볼만했겠어요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "모자 장인 클라라"
 dialogue = "바르톨로가 쓰고 다니는 그 모자, 값도 안 치른 제 물건이에요. 깃털만 잘라 주세요. 공격이 자꾸 막히면 성질을 못 이기고 크게 휘두른대요.
 다른 데를 베면 값을 깎을게요. 칼끝이 모자만 스쳐서 무너뜨리면 그 사람 체면만 구겨지죠. 그렇게 해 주시면 더 얹어 드릴게요."

@@ -437,6 +437,7 @@ func _show(commission: Commission, record: DuelRecord) -> Dictionary:
 
 func _check_result_panel(errs: Array[String]) -> void:
 	var hat := _load_copy(HAT_PATH)
+	hat.moment_lines = [] # 손님의 말 줄은 T594가 본다(R13e)
 	var kept := _show(hat, _hat_finish([PART.HAT, PART.HAT, PART.HAT]))
 	_expect(errs, String(kept["text"]).contains("뜻대로 — 스침 3 가운데 모자 3"), "[결과판] 지킨 판의 줄이 없음: %s" % String(kept["text"]).replace("\n", " / "))
 	_expect(errs, float(kept["height"]) <= DETAIL_HEIGHT, "[결과판] 내역 높이 %.0f가 %.0f를 넘음" % [float(kept["height"]), DETAIL_HEIGHT])

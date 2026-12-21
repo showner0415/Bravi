@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="5_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="7_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
 
 [sub_resource type="Resource" id="condition_feather"]
 script = ExtResource("3_target_part")
@@ -18,8 +19,14 @@ script = ExtResource("4_intent")
 kind = 2
 tip_bonus = 10
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 0
+line = "그 큰 칼질이 헛돈 틈에 무너뜨리셨다고요. 아껴 두라던 대로예요. 더 얹었어요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1")])
 client_name = "바르톨로의 누이 이네스"
 dialogue = "오라버니가 모자 가게 베아트리체에게 또 외상을 졌어요. 그 여자는 챙 베기를 곧잘 써요.
 그 여자 모자의 깃털만 떨어뜨려 주세요. 다른 데는 베지 마세요. 큰 칼질 뒤엔 한참 허우적대니, 그 빈틈을 아껴 두었다가 거기서 무너뜨려 주세요. 그렇게 끝내 주시면 더 얹어 드릴게요."

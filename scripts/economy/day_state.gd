@@ -843,6 +843,14 @@ func finish_duel(record: DuelRecord) -> bool:
 			result["tip_max"] = boosted_tip_max(commission.tip_max + commission.intent.tip_bonus, economy)
 			result["total"] = int(result["base"]) + int(result["tip"])
 			result["intent_tip"] = intent_tip_gain()
+	if not commission.moment_lines.is_empty():
+		# 칸이 빈 판의 결과 사전은 글자까지 그대로(R13e 5426) · 덤 놓침의 반쯤 구간은 싣지 않음(5352).
+		var moment_score: int = int(result["score"])
+		if not (result.get("extra_state") == "missed" and moment_score <= economy.tip_floor):
+			var moment: Dictionary = commission.moment_words(record, moment_score, economy.tip_floor)
+			if not moment.is_empty():
+				result["moment_key"] = moment["key"]
+				result["moment_line"] = moment["line"]
 	if has_reputation():
 		# 평판은 맡은 의뢰의 정산 때 한 번 움직인다. 이 판의 돈은 이 평판과 상관없다(기본 보수의 비율은 오늘을 시작할 때의 별이다).
 		var items := reputation_rules.settle_items(commission.reputation_effect, int(result["score"]), economy.tip_floor,

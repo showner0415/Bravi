@@ -49,6 +49,8 @@ extends Resource
 @export var extra_order: ExtraOrder
 ## 비면 옛 길 그대로(R13d 5420).
 @export var intent: CommissionIntent
+## 비면 옛 한마디 그대로(R13e 5426)
+@export var moment_lines: Array[MomentLine] = []
 
 
 ## 의뢰의 칸으로 상대의 자세를 맞춘다. 칸이 비면 받은 상대 그 객체다.
@@ -77,6 +79,17 @@ func intent_line(record: DuelRecord) -> String:
 	if intent == null:
 		return ""
 	return intent.result_line(record)
+
+
+## 정산의 한마디 하나: 구간에 맞고 기록이 받쳐 주는 첫 줄. 없으면 {}.
+func moment_words(record: DuelRecord, score: int, tip_floor: int) -> Dictionary:
+	var band: int = MomentLine.band_for(score, tip_floor)
+	if band < 0:
+		return {}
+	for entry in moment_lines:
+		if entry != null and entry.line != "" and entry.band == band and entry.holds(record, intent):
+			return {"key": entry.key_name(), "line": entry.line}
+	return {}
 
 
 ## 카드 · 카운터 · 결투 화면의 조건 글: 덧조건이 둘 이상이면 한 줄로 잇는다(R09f 5171 — 카드 3줄 한도, 결투 화면은 다섯 줄이 패널 바닥을 넘어 K2).

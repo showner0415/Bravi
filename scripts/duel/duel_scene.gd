@@ -97,6 +97,7 @@ func _ready() -> void:
 		commission = day.duel_commission()
 		_hud.day_mode = true
 		_result_panel.footer_text = DAY_FOOTER
+		_result_panel.show_client_words = false
 		practice_opponent = null
 	elif commission == null and practice_opponent == null and session != null:
 		if session.get("commission") is Commission:

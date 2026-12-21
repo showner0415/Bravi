@@ -200,6 +200,8 @@ func _ready() -> void:
 		["counter-r13b-guild", _counter_r13b_guild], ["counter-r13b-sweep", _counter_r13b_sweep], ["counter-r13b-splash", _counter_r13b_splash],
 		# 계획 R13d: 뜻대로 — 정산 팁 줄의 "뜻대로 +N"과 결과판 끝 줄. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["settle-intent", _settle_intent], ["duel-intent-result", _duel_intent_result],
+		# 계획 R13e: 정산 말풍선의 순간의 한마디 — 깃털(모자만) · 첫 피(막기 셋 뒤 몸통). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["settle-moment-feather", _settle_moment_feather], ["settle-moment-first", _settle_moment_first],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1224,6 +1226,31 @@ func _duel_intent_result() -> String:
 	_intent_hat_events(core.record)
 	(_node.get_node("ResultPanel") as ResultPanel).show_result(core, load(R13D_HAT))
 	return "결과 패널: 뜻대로 — 스침이 모자에만 닿은 판, 끝 줄에 뜻대로"
+
+
+func _settle_moment_feather() -> String:
+	var commissions: Array[Commission] = [load(FEATHER_PATH), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.accept()
+	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
+	_intent_hat_events(record)
+	day.finish_duel(record)
+	_screen(Session.SETTLEMENT_PATH, day)
+	return "정산: 순간의 한마디 — 깃털 판, 모자 말고는 안 건드림(말풍선이 1번 줄)"
+
+
+func _settle_moment_first() -> String:
+	var commissions: Array[Commission] = [load("res://data/commissions/first_blood.tres"), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.accept()
+	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
+	for i in 3:
+		record.add({"type": DuelRecord.STRIKE, "t": 3.0 + 2.0 * i, "result": DT.StrikeResult.BLOCKED, "situation": -1, "recovery": 0.0})
+	record.add({"type": DuelRecord.ATTACK, "t": 20.0, "result": DT.AttackResult.HIT, "part": DT.Part.TORSO, "direction": DT.Direction.CENTER,
+		"height": DT.Height.MID, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
+	day.finish_duel(record)
+	_screen(Session.SETTLEMENT_PATH, day)
+	return "정산: 순간의 한마디 — 첫 피 판, 상대 칼이 한 번도 안 닿음(말풍선이 1번 줄)"
 
 
 ## 계획 056: 속편과 재대결의 카운터 넷과 연습 카드의 자세 칸. 일정은 쓰지 않는다(날 번호와 플래그를 직접 준다).

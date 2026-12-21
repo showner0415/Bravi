@@ -46,7 +46,11 @@ static func reaction_for(score: int, tip_floor: int) -> String:
 
 ## 이 판의 반응. 그 구간의 의뢰인의 한마디(결과의 fail_line / partial_line / success_line)가 있으면 그것이고,
 ## 비어 있으면 공통 문구다. 구간은 reaction_for와 같다(0 이하 / 팁 문턱 이하 / 그 위).
+## 순간 줄(moment_line)이 있으면 그것이 먼저(R13e).
 static func reaction_words(result: Dictionary, tip_floor: int) -> String:
+	var moment_words := String(result.get("moment_line", ""))
+	if moment_words != "":
+		return moment_words
 	var score := int(result.get("score", 0))
 	var key := "success_line"
 	if score <= 0:

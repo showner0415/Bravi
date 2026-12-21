@@ -14,6 +14,8 @@ const DEFAULT_FOOTER := "R: 다시 하기 · Esc: 의뢰 선택"
 var shown_score := -1
 ## 맨 아래 안내 글. 하루 플레이 중의 결투는 다른 글을 넣는다.
 var footer_text := DEFAULT_FOOTER
+## 하루 모드는 정산이 말한다 — duel_scene이 끔(R13e 5428).
+var show_client_words := true
 
 var _panel: Panel
 var _title: Label
@@ -71,6 +73,10 @@ func show_result(core: DuelCore, commission: Commission) -> void:
 		var intent_text: String = commission.intent_line(record)
 		if intent_text != "":
 			lines.append(intent_text)
+		if show_client_words and not commission.moment_lines.is_empty():
+			var moment: Dictionary = commission.moment_words(record, clampi(shown_score, 0, 100), _tip_floor())
+			if not moment.is_empty():
+				lines.append("「%s」" % String(moment["line"]))
 	else:
 		shown_score = -1
 		_title.text = "자유 결투"
@@ -81,6 +87,14 @@ func show_result(core: DuelCore, commission: Commission) -> void:
 	if not _panel.visible:
 		SoundKeys.play(&"ui_panel_open")
 	_panel.visible = true
+
+
+## 연습의 팁 문턱 — 하루 모드와 같은 규칙 파일(연습에는 업그레이드 덧붙임이 없다, R13e 5428).
+func _tip_floor() -> int:
+	var rules := load("res://data/economy_rules.tres") as EconomyRules
+	if rules == null:
+		rules = EconomyRules.new()
+	return rules.tip_floor
 
 
 func _end_text(core: DuelCore) -> String:
