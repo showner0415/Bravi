@@ -19,9 +19,9 @@ const SCAN_ONLY := false
 const STORY_PENDING: Array[String] = [
 	"amends_leandro", "appeal_1", "appeal_3", "carnival_1", "carnival_3", "clara_mask_s1_failed", "clara_mask_s1_kept", "close_baker",
 	"count_toll", "court_beehive", "dance_hall", "dojo_4", "dun_master", "dyers_3", "edict_anselmo", "fathers_sword_2", "fathers_sword_3",
-	"feather_cut", "guild_matteo", "lace_3", "ledger_serafina", "legs_only", "legs_only_s1_failed", "legs_only_s1_kept", "milliner_hold",
+	"feather_cut", "feather_cut_again", "guild_matteo", "lace_3", "ledger_serafina", "legs_only", "legs_only_s1_failed", "legs_only_s1_kept", "milliner_hold",
 	"milliner_hold_pre_mask", "noble_baker", "noble_ledger", "pair_baker", "pair_hatter", "physician_2", "relic_2", "rival_milliner",
-	"sheath_adele", "sister_hat", "sister_hat_s1_failed", "sister_hat_s1_kept", "spar", "spice_armband", "throw_bet", "throw_bet_s1_failed",
+	"sheath_adele", "sister_hat", "sister_hat_fair", "sister_hat_s1_failed", "sister_hat_s1_kept", "sister_hat_topple", "spar", "spice_armband", "throw_bet", "throw_bet_s1_failed",
 	"throw_bet_s1_kept", "throw_match_s1_failed", "throw_match_s1_kept", "throw_match_s1_late", "town_gown_1", "town_gown_4", "usurer_hand", "washer_hand",
 	"wedding_2", "wedding_3",
 ]

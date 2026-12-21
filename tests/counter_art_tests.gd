@@ -7,7 +7,7 @@ const Ui := preload("res://scripts/day_ui.gd")
 const ECONOMY_PATH := "res://data/economy_rules.tres"
 ## 판 X1에서 "맞다"를 받은 의뢰인(결정 354). 의뢰 파일 -> 그림 파일. 없는 의뢰는 도형이다.
 const PORTRAITS := {
-	"feather_cut.tres": "clara.png", "first_blood_usurer.tres": "vittorio.png", "first_blood.tres": "emilio.png",
+	"feather_cut.tres": "clara.png", "feather_cut_again.tres": "clara.png", "first_blood_again.tres": "emilio.png", "first_blood_usurer.tres": "vittorio.png", "first_blood.tres": "emilio.png",
 	"throw_match.tres": "ines.png", "throw_bet.tres": "gasparo.png", "throw_bet_s1_kept.tres": "gasparo.png", "throw_bet_s1_failed.tres": "gasparo.png", "usurer_hand_s1_done.tres": "vittorio.png","legs_only.tres": "orsola.png", "legs_only_s1_kept.tres": "orsola.png", "legs_only_s1_failed.tres": "orsola.png", "first_blood_usurer_s1_kept.tres": "vittorio.png", "first_blood_usurer_s1_failed.tres": "vittorio.png",
 	"first_blood_poor.tres": "tomaso.png", "spar.tres": "agostino.png",
 	"pair_hatter.tres": "beatrice.png", "after_baker.tres": "beatrice.png", "pair_baker.tres": "guglielmo.png", "after_hatter.tres": "guglielmo.png",
@@ -24,7 +24,7 @@ const PORTRAITS := {
 	"draper_apron.tres": "emilio.png", "bet_head.tres": "gasparo.png", "dance_shove.tres": "orsola.png",
 	"draper_apron_s1_kept.tres": "emilio.png", "draper_apron_s1_failed.tres": "emilio.png", "dance_shove_s1_done.tres": "orsola.png",
 	"draper_belt.tres": "emilio.png", "dance_hall.tres": "orsola.png",
-	"sister_hat.tres": "ines.png", "milliner_hold.tres": "clara.png", "milliner_hold_pre_mask.tres": "clara.png","usurer_hand.tres": "vittorio.png",
+	"sister_hat.tres": "ines.png", "ines_topple.tres": "ines.png", "ines_topple_proud.tres": "ines.png", "ines_fair.tres": "ines.png", "sister_hat_topple.tres": "ines.png", "sister_hat_fair.tres": "ines.png", "milliner_hold.tres": "clara.png", "milliner_hold_pre_mask.tres": "clara.png","usurer_hand.tres": "vittorio.png",
 	"scar_nino.tres": "nino.png", "guild_matteo.tres": "matteo.png",
 	"edict_anselmo.tres": "anselmo.png",
 	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",

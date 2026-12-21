@@ -22,13 +22,13 @@ const OPPONENT_DIR := "res://data/opponents/"
 const ENDED_FLAGS := ["baker_helped", "hatter_rematch", "dunned_master", "washer_done"]
 ## 계획 059의 날별 일정(결정 1315): 8~14일차의 하루 일곱, 첫째가 그날의 머리다. 같은 줄을 데이터에서 읽는 것이 T192 ②다.
 const WEEK2 := [
-	["spice_armband", "return_hatter", "return_baker", "throw_match", "first_blood", "feather_cut", "first_blood_usurer", "throw_bet"],
-	["proxy_challenge", "throw_bet", "feather_cut", "first_blood", "throw_match", "first_blood_usurer"],
-	["swarm_customs", "washer_hand", "first_blood_usurer", "throw_match", "feather_cut", "first_blood", "throw_bet"],
-	["customs_boots", "throw_match", "feather_cut", "first_blood", "throw_bet"],
-	["boar_drive", "throw_match", "dance_beat", "feather_cut", "first_blood", "throw_bet", "first_blood_usurer"],
-	["bet_falls", "first_blood", "feather_cut", "throw_match", "first_blood_usurer", "legs_only"],
-	["noble_ledger", "throw_match", "first_blood_usurer", "feather_cut", "first_blood", "legs_only", "throw_bet"],
+	["spice_armband", "return_hatter", "return_baker", "throw_match", "first_blood", "first_blood_again", "feather_cut", "feather_cut_again", "first_blood_usurer", "ines_topple", "ines_topple_proud", "throw_bet"],
+	["proxy_challenge", "ines_topple", "ines_topple_proud", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_match", "first_blood_usurer"],
+	["swarm_customs", "washer_hand", "first_blood_usurer", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet"],
+	["customs_boots", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "legs_only"],
+	["boar_drive", "throw_match", "dance_beat", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "first_blood_usurer"],
+	["bet_falls", "first_blood", "first_blood_again", "feather_cut", "feather_cut_again", "throw_match", "first_blood_usurer", "legs_only"],
+	["noble_ledger", "throw_match", "first_blood_usurer", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "legs_only", "throw_bet"],
 ]
 ## 상대마다 단이 시작되는 날(tiers의 from_day). 1~7번과 3~7번은 055의 표 그대로, 코르넬리아 · 멧돼지는 결정 1318.
 # [일차, 그날의 days 자리(0부터)] — loop_from 512 · 날 518의 이음매(092 2182) — 옛 이음매(99 · 105 · 106)는 같은 객체라 그대로 참.
@@ -235,11 +235,20 @@ func _saved_flags(day: DayState) -> Array:
 	return (loaded as Dictionary).get("flags", []) if loaded is Dictionary else []
 
 
-## 이야기 표시도 사건 표시도 아닌 플래그.
+## 이야기 표시도 사건 표시도 기억 표시(R13g — 머리가 CHARACTER_KINDS의 열쇠)도 아닌 플래그.
 func _plain_flags(flags: PackedStringArray) -> PackedStringArray:
 	var out := PackedStringArray()
 	for flag in flags:
-		if not flag.begins_with("tale_") and not flag.begins_with("event."):
+		if not flag.begins_with("tale_") and not flag.begins_with("event.") and not Tables.CHARACTER_KINDS.has(flag.get_slice(".", 0)):
+			out.append(flag)
+	return out
+
+
+## 기억 표시(머리가 Tables.CHARACTER_KINDS의 열쇠인 플래그 — R13g)를 거둔 플래그.
+func _without_memory(flags: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for flag in flags:
+		if not Tables.CHARACTER_KINDS.has(flag.get_slice(".", 0)):
 			out.append(flag)
 	return out
 
@@ -495,9 +504,11 @@ func _check_seven_to_eight(errs: Array[String], schedule: DaySchedule, rules: Ec
 	var day := _opened(schedule, rules, 7, [])
 	_run_day(day)
 	_expect(errs, day.phase == DayState.Phase.CLOSING, "[①] 7일차가 폐점에 닿지 않음")
-	_expect(errs, _stems(day.tomorrow_data()) == eighth, "[①] 7일차 폐점의 내일 %s (기대 8번째 하루 %s)" % [str(_stems(day.tomorrow_data())), str(eighth)])
+	# R13g: 걷기가 맡은 first_blood가 emilio.first_taken을 남겨 8번째 하루의 first_blood가 빠진다 — 기대는 그 플래그로 거른 8번째 하루다.
+	var eighth_now := _stems(schedule.days[7].for_flags(day.flags))
+	_expect(errs, _stems(day.tomorrow_data()) == eighth_now, "[①] 7일차 폐점의 내일 %s (기대 8번째 하루 %s)" % [str(_stems(day.tomorrow_data())), str(eighth_now)])
 	_expect(errs, day.next_day() and day.day_number == 8, "[①] next_day 뒤 %d일차 (기대 8)" % day.day_number)
-	_expect(errs, _stems(day.data) == eighth, "[①] 8일차의 줄 %s (기대 8번째 하루 %s)" % [str(_stems(day.data)), str(eighth)])
+	_expect(errs, _stems(day.data) == eighth_now, "[①] 8일차의 줄 %s (기대 8번째 하루 %s)" % [str(_stems(day.data)), str(eighth_now)])
 	_expect(errs, _stems(day.data) != _stems(schedule.days[0]), "[①] 8일차의 줄이 실제 day_01의 셋이다")
 
 
@@ -526,7 +537,9 @@ func _check_tomorrow(errs: Array[String], schedule: DaySchedule, rules: EconomyR
 	var day := _opened(schedule, rules, 14, [])
 	_run_day(day)
 	_expect(errs, day.phase == DayState.Phase.CLOSING, "[④] 14일차가 폐점에 닿지 않음")
-	_expect(errs, _stems(day.tomorrow_data()) == eighth, "[④] 14일차 폐점의 내일 %s (기대 8번째 하루 %s)" % [str(_stems(day.tomorrow_data())), str(eighth)])
+	# R13g: 14번째 하루를 다 맡아 ines.throw_taken · emilio.first_taken이 서므로 8번째 하루도 그 플래그로 거른다(첫째 · 둘째 판이 빠짐).
+	var eighth_now := _stems((schedule.days[7] as DayData).for_flags(day.flags))
+	_expect(errs, _stems(day.tomorrow_data()) == eighth_now, "[④] 14일차 폐점의 내일 %s (기대 8번째 하루 %s)" % [str(_stems(day.tomorrow_data())), str(eighth_now)])
 	var guests := day.tomorrow_guests()
 	day.next_day()
 	_expect(errs, day.day_number == 15 and day.commission_count() == guests, "[④] 15일차 손님 수 %d · 내일의 손님 수 %d" % [day.commission_count(), guests])
@@ -541,7 +554,8 @@ func _check_flags_survive(errs: Array[String], schedule: DaySchedule, rules: Eco
 	_expect(errs, _plain_flags(PackedStringArray(carried)) == PackedStringArray(flags_value), "[⑤] 13일차 폐점의 저장 플래그 %s (기대 %s)" % [str(carried), str(flags_value)])
 	var next := _opened(schedule, rules, 14, carried)
 	_expect(errs, next.day_number == 14 and _plain_flags(next.flags) == PackedStringArray(flags_value), "[⑤] 14일차 아침의 플래그 %s (기대 %s)" % [str(next.flags), str(flags_value)])
-	_expect(errs, _stems(next.data) == _stems(schedule.days[13]), "[⑤] 14일차 아침의 줄 %s" % str(_stems(next.data)))
+	# R13g: 13번째 하루를 다 맡아 남은 기억 표시로 14번째 하루가 걸러진다.
+	_expect(errs, _stems(next.data) == _stems(schedule.days[13].for_flags(next.flags)), "[⑤] 14일차 아침의 줄 %s" % str(_stems(next.data)))
 
 
 ## ⑥ 같은 DayState에 loop_from = 1인 사본 일정을 주면 끝(14일차) 뒤가 첫째 하루로 돌아간다. 8일차는 날 열넷의 제자리다.
@@ -604,8 +618,10 @@ func _walk_first_slots_ok(rows: Array) -> bool:
 
 ## ② 1주차에 못 만난 이야기가 8일차 뒤에 선다: 7일차에 첫 판을 져 귀족을 못 만난 걷기.
 func _check_missed_returns(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
-	var walked := _walk(schedule, rules, 7, [7])
-	var flags := PackedStringArray(walked["flags"])
+	# R13g: 1~6일차를 맡아 걸으면 기억 표시(emilio.first_taken 등)가 7일차에서 first_blood를 빼 noble_baker가 둘째로 올라 져도 만난다 — 이 절은 이야기의 규칙이라 기억 표시를 거둔 채 7일차를 걷고 8일차를 연다.
+	var before_seven := _without_memory(PackedStringArray(_walk(schedule, rules, 6)["flags"]))
+	var walked := _walk(schedule, rules, 7, [7], Array(before_seven), 7)
+	var flags := _without_memory(PackedStringArray(walked["flags"]))
 	_expect(errs, flags.has("tale_missed.noble_baker"), "[②] 7일차 폐점에 tale_missed.noble_baker가 없다 %s" % str(flags))
 	var day := _opened(schedule, rules, 8, flags)
 	_expect(errs, _stems(day.data).size() > 1 and _stems(day.data)[1] == "noble_baker", "[②] 8일차의 줄 %s (기대 둘째가 noble_baker)" % str(_stems(day.data)))
@@ -1037,8 +1053,10 @@ func t193_week2_walk() -> String:
 	# ② 8일차의 앞 셋은 고른 편에 따라 갈린다(편을 들지 않았으면 둘째 자리는 되풀이 손님).
 	var morning8: PackedStringArray = rows[7]["morning"]
 	var side := "return_hatter" if morning8.has("sided_hatter") else ("return_baker" if morning8.has("sided_baker") else "")
-	var want_front := PackedStringArray(["spice_armband", side, "throw_match"]) if side != "" else PackedStringArray(["spice_armband", "throw_match", "first_blood"])
-	_expect(errs, (rows[7]["built"] as PackedStringArray).slice(0, 3) == want_front, "[②] 8일차의 앞 셋 %s (기대 %s)" % [str((rows[7]["built"] as PackedStringArray).slice(0, 3)), str(want_front)])
+	# R13g: 걷기가 1~7일차에 모두 맡아 ines.throw_taken · emilio.first_taken(· first_again)이 서 있어 throw_match · first_blood(· 사본)가 8일차 목록에서 빠지고 first_blood_usurer가 잇는다. 편이 없는 쪽은 셋째가 기억 판(ines_topple 등)일 수 있어 앞 둘만 박는다.
+	var want_front := PackedStringArray(["spice_armband", side, "first_blood_usurer"]) if side != "" else PackedStringArray(["spice_armband", "first_blood_usurer"])
+	var got_front: PackedStringArray = (rows[7]["built"] as PackedStringArray).slice(0, want_front.size())
+	_expect(errs, got_front == want_front, "[②] 8일차의 앞 셋 %s (기대 %s)" % [str(got_front), str(want_front)])
 	# ③ 16일차는 꼬리 판이라 일정을 거른 줄에 이야기 손님의 의뢰가 없다(15일차는 076의 머리가 서서 뺐다).
 	for n in [16]:
 		for tale: TaleData in schedule.tales:
@@ -1161,8 +1179,14 @@ func t195_week2_missed() -> String:
 
 ## ① 12일차에 첫 판을 유효타로 져 셋째의 dance_beat를 못 만나면 13일차 둘째에 서고, 그날의 머리 bet_falls는 첫째 그대로다.
 func _check_missed_dance(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
-	var walked := _walk(schedule, rules, 13, [12])
-	var rows: Array = walked["rows"]
+	# R13g: 맡아 걸으면 ines.throw_taken이 12일차의 throw_match를 빼 dance_beat가 둘째로 올라 져도 만난다 — 이 절은 이야기의 규칙이라 기억 표시를 11 · 12일차 뒤에 거두고 걷는다.
+	var to_eleven := _walk(schedule, rules, 11)
+	var twelfth := _walk(schedule, rules, 12, [12], Array(_without_memory(PackedStringArray(to_eleven["flags"]))), 12)
+	var thirteenth := _walk(schedule, rules, 13, [], Array(_without_memory(PackedStringArray(twelfth["flags"]))), 13)
+	var rows: Array = []
+	rows.append_array(to_eleven["rows"])
+	rows.append_array(twelfth["rows"])
+	rows.append_array(thirteenth["rows"])
 	_expect(errs, rows.size() == 13, "[①] 걸은 날 %d (기대 13)" % rows.size())
 	if rows.size() < 13:
 		return
@@ -1235,7 +1259,8 @@ func _check_boar_deadline(errs: Array[String], schedule: DaySchedule, rules: Eco
 	_run_day(tail)
 	var later := _opened(schedule, rules, 19, _saved_flags(tail))
 	var later_stems := _stems(later.data)
-	_expect(errs, not later_stems.is_empty() and later_stems[0] == "throw_match" and not later_stems.has("boar_drive"), "[④ ㉯] 19일차의 줄 %s (기대 첫째 throw_match · 몰이 없음)" % str(later_stems))
+	# R13g: 이 걷기는 1일차 판 셋을 맡아 ines.throw_taken · emilio.first_taken · clara.feather_taken이 서므로 19일차(day_12)의 throw_match · first_blood · feather_cut이 빠지고 첫째가 dance_beat다.
+	_expect(errs, not later_stems.is_empty() and later_stems[0] == "dance_beat" and not later_stems.has("boar_drive"), "[④ ㉯] 19일차의 줄 %s (기대 첫째 dance_beat · 몰이 없음)" % str(later_stems))
 
 
 ## ⑤ 끝낸 이야기는 둘째 바퀴에 되풀이 손님: 9일차에 도전장을 맡아 정산한 가게의 16일차 첫 손님이 proxy_challenge이고, 돌려보내도 표시가 생기지 않으며 23일차에 또 선다.
@@ -1549,7 +1574,9 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 					shares = shares or head_clients.has(client)
 				if not shares:
 					expected.append(_stem(c))
-			_expect(errs, _stems(day) == expected, "[T409 ⑤] %d일차의 목록 %s (기대 %s)" % [n, str(_stems(day)), str(expected)])
+			# 기억 사본은 1~30일 머리 날에만 선다(R13g D11) — S0 묶음 바로 뒤
+			var want := _with_recall_copies(expected) if n <= 30 else expected
+			_expect(errs, _stems(day) == want, "[T409 ⑤] %d일차의 목록 %s (기대 %s)" % [n, str(_stems(day)), str(want)])
 		_expect(errs, not _first_three_throw(day.commissions), "[T409 ⑥] %d일차 목록의 앞 셋에 져 주기가 있다" % n)
 		_expect(errs, not _first_three_throw(rest), "[T409 ⑥] %d일차 머리를 뺀 줄의 앞 셋에 져 주기가 있다" % n)
 	return errs
@@ -1589,9 +1616,35 @@ func _wide_stems(data: DayData) -> PackedStringArray:
 	return out
 
 
+## 기억 사본(RECALL_COPIES)을 S0 묶음(S0 + kept · failed + 앞선 같은 S0의 사본) 바로 뒤에 끼운 이름 목록 — R13g 5454.
+func _with_recall_copies(stems: PackedStringArray) -> PackedStringArray:
+	var out := stems.duplicate()
+	for row: Dictionary in Tables.RECALL_COPIES:
+		var base_stem := String(row["base"]).get_file().get_basename()
+		var at := out.find(base_stem)
+		if at < 0:
+			continue
+		var bundle := PackedStringArray()
+		for step: Dictionary in Tables.RECURRING_STEPS:
+			if String(step["base"]) == String(row["base"]):
+				bundle.append(String(step["kept"]).get_file().get_basename())
+				bundle.append(String(step["failed"]).get_file().get_basename())
+		for other: Dictionary in Tables.RECALL_COPIES:
+			if String(other["base"]) == String(row["base"]):
+				bundle.append(String(other["copy"]).get_file().get_basename())
+		var pos := at + 1
+		while pos < out.size() and bundle.has(out[pos]):
+			pos += 1
+		out.insert(pos, String(row["copy"]).get_file().get_basename())
+	return out
+
+
 ## 되풀이 사본(kept · failed)을 뺀 목록 — 사본은 제 S0의 자리를 잇는다(결정 2242).
 func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 	var copies := {}
+	# 기억 사본도 S0 하나로 센다 — R13g 5454
+	for recall: Dictionary in Tables.RECALL_COPIES:
+		copies[String(recall["copy"])] = true
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		copies[String(step["kept"])] = true
 		copies[String(step["failed"])] = true

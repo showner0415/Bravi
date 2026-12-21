@@ -33,12 +33,12 @@ const HORIZON := 20.0
 ## 결정 788의 하루 일곱(파일 이름, 확장자 없이). day_01 · day_02는 048 뒤 그대로다.
 const WEEK := [
 	["first_blood", "feather_cut", "throw_match"],
-	["first_blood_poor", "legs_only", "throw_bet", "feather_cut", "first_blood", "throw_match", "first_blood_usurer"],
-	["first_blood_usurer", "close_baker", "throw_match", "feather_cut", "first_blood_poor", "throw_bet", "first_blood", "legs_only"],
-	["spar", "feather_cut", "first_blood", "throw_bet", "first_blood_usurer", "throw_match", "first_blood_poor", "legs_only"],
-	["court_beehive", "first_blood_poor", "rival_milliner", "throw_match", "first_blood", "throw_bet", "legs_only", "first_blood_usurer"],
-	["pair_hatter", "dun_master", "washer_ledger", "throw_match", "first_blood", "throw_bet", "feather_cut", "legs_only"],
-	["after_hatter", "after_baker", "first_blood", "noble_baker", "first_blood_poor", "feather_cut", "throw_bet", "first_blood_usurer", "throw_match"],
+	["first_blood_poor", "legs_only", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_match", "first_blood_usurer"],
+	["first_blood_usurer", "close_baker", "throw_match", "feather_cut", "feather_cut_again", "first_blood_poor", "throw_bet", "first_blood", "first_blood_again", "legs_only"],
+	["spar", "ines_fair", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "first_blood_usurer", "throw_match", "first_blood_poor", "legs_only"],
+	["court_beehive", "ines_fair", "first_blood_poor", "rival_milliner", "throw_match", "first_blood", "first_blood_again", "throw_bet", "legs_only", "first_blood_usurer"],
+	["pair_hatter", "dun_master", "washer_ledger", "ines_fair", "throw_match", "first_blood", "first_blood_again", "throw_bet", "feather_cut", "feather_cut_again", "legs_only"],
+	["after_hatter", "after_baker", "first_blood", "first_blood_again", "noble_baker", "ines_fair", "ines_topple", "ines_topple_proud", "first_blood_poor", "feather_cut", "feather_cut_again", "throw_bet", "first_blood_usurer", "throw_match"],
 ]
 ## 한 의뢰가 서는 날(결정 788). 그 밖의 날에는 없다.
 const HOME_DAY := {
@@ -199,7 +199,8 @@ func _check_tiers(errs: Array[String]) -> void:
 func _check_graze_days(errs: Array[String], schedule: DaySchedule) -> void:
 	var days_with: Array[int] = []
 	for n in range(1, 8):
-		for c in _base_five(schedule.day_for(n)):
+		# 빈 플래그로 거른 목록 — 기억 판은 요구 플래그가 있어 빠진다(R13g 5451).
+		for c in _base_five(schedule.day_for(n).for_flags(PackedStringArray())):
 			for condition in c.conditions:
 				if condition is TargetPartCondition and (condition as TargetPartCondition).graze_penalty > 0 and not days_with.has(n):
 					days_with.append(n)
@@ -306,7 +307,8 @@ func t158_week_walk() -> String:
 	_expect(errs, rows[5]["taken"] == PackedStringArray(["pair_hatter", "dun_master", "washer_ledger"]), "[②] 6일차의 앞 셋 %s (기대 pair_hatter · dun_master · washer_ledger)" % str(rows[5]["taken"]))
 	for flag: String in ["sided_hatter", "dunned_master", "washer_done"]:
 		_expect(errs, (rows[5]["after"] as PackedStringArray).has(flag), "[②] 6일차를 마친 뒤 %s가 없다 %s" % [flag, str(rows[5]["after"])])
-	_expect(errs, rows[6]["taken"] == PackedStringArray(["after_hatter", "first_blood", "noble_baker"]), "[③] 7일차의 앞 셋 %s (기대 after_hatter · first_blood · noble_baker)" % str(rows[6]["taken"]))
+	# R13g — 1일차에 맡은 first_blood는 다시 안 선다.
+	_expect(errs, rows[6]["taken"] == PackedStringArray(["after_hatter", "noble_baker", "first_blood_poor"]), "[③] 7일차의 앞 셋 %s (기대 after_hatter · noble_baker · first_blood_poor)" % str(rows[6]["taken"]))
 	_expect(errs, rows[7]["list"] == _stems(schedule.days[7].for_flags(rows[7]["morning"]).commissions), "[④] 8일차의 목록 %s (기대 day_08을 그 아침의 플래그로 거른 것)" % str(rows[7]["list"]))
 	_expect(errs, String(rows[7]["first"]) == "spice_armband", "[④] 8일차 첫 손님 '%s' (기대 spice_armband)" % rows[7]["first"])
 	# ⑤ 토마소를 맡지 않는 걷기.
@@ -317,7 +319,8 @@ func t158_week_walk() -> String:
 		_expect(errs, (row["list"] as PackedStringArray).find("washer_ledger") < 0, "[⑤] %d일차의 목록에 washer_ledger가 있다" % n)
 		_expect(errs, not (row["taken"] as PackedStringArray).has("first_blood_poor"), "[⑤] %d일차에 토마소를 맡았다(돌려보내야 한다)" % n)
 	if skipped.size() >= 6:
-		_expect(errs, skipped[5]["taken"] == PackedStringArray(["pair_hatter", "dun_master", "throw_match"]), "[⑤] 토마소를 안 맡은 6일차의 앞 셋 %s (기대 pair_hatter · dun_master · throw_match)" % str(skipped[5]["taken"]))
+		# R13g — 1일차에 맡은 throw_match는 다시 안 선다.
+		_expect(errs, skipped[5]["taken"] == PackedStringArray(["pair_hatter", "dun_master", "throw_bet"]), "[⑤] 토마소를 안 맡은 6일차의 앞 셋 %s (기대 pair_hatter · dun_master · throw_bet)" % str(skipped[5]["taken"]))
 	return _ok(errs)
 
 

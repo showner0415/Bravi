@@ -950,9 +950,10 @@ const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30"]
 ## 못 박은 값(always 손, 결정 5407). 열쇠 "<창>|<잣대>" → 정수. 비면 UNPINNED만 내고 실패하지 않는다.
 # 결정 5407: 2026-12-21의 값(늘면 T584가 실패) — R13i가 조인다.
 const MIX_PINS := {
-	"1-7|plain": 11, "1-7|fbtp": 13, "1-7|plain2": 4, "1-7|twin_a": 2, "1-7|twin_b": 1,
+	# R13g 5459: 1일차에 맡은 판 셋이 뒤 날에서 빠져 뒤 판이 자리를 이었다 — twin_b 1 → 2, repeat_max 8 → 12(first_blood_usurer). R13i가 조인다.
+	"1-7|plain": 11, "1-7|fbtp": 13, "1-7|plain2": 4, "1-7|twin_a": 2, "1-7|twin_b": 2,
 	"8-30|plain": 35, "8-30|fbtp": 47, "8-30|plain2": 13, "8-30|twin_a": 10, "8-30|twin_b": 2,
-	"1-30|repeat_max": 8, "1-30|repeated": 12, "1-30|gap_min": 1,
+	"1-30|repeat_max": 12, "1-30|repeated": 12, "1-30|gap_min": 1,
 }
 const REPEAT_TOP := 5
 

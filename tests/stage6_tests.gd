@@ -197,6 +197,9 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 	# 문 자리의 before는 same_as의 같은 판 사본이다(결정 2271 · 2563).
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		copies[String(slot["before"])] = true
+	# 기억 사본도 S0과 같은 판이다(R13g 5454).
+	for recall: Dictionary in Tables.RECALL_COPIES:
+		copies[String(recall["copy"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):
@@ -413,7 +416,8 @@ func _w2_flags(errs: Array[String], old_list: Array[Commission], fresh: Array[Co
 	var added := {}
 	for c in fresh:
 		for f in c.sets_flags:
-			if not known.has(f) and not f.begins_with("chain.") and not f.begins_with("knot."):
+			# 기억 플래그는 2주차 묶음의 새 플래그가 아니다 — R13g 5451
+			if not known.has(f) and not f.begins_with("chain.") and not f.begins_with("knot.") and not Tables.CHARACTER_KINDS.has(f.get_slice(".", 0)):
 				added[f] = true
 	_expect(errs, added.size() <= 2, "[T198 ⑪] 새 플래그 %d (기대 2 이하: %s)" % [added.size(), str(added.keys())])
 	return added.size()

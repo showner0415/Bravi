@@ -55,7 +55,8 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["masterpiece_3.tres", "usurer_exam.tres"], 2439], [["pair_hatter.tres", "wedding_3.tres"], 2439], [["first_blood_usurer.tres", "wedding_2.tres"], 2439],
 	[["count_toll.tres", "customs_dice.tres"], 2514],
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
-	[["dance_hall.tres", "spar.tres"], 2571]]
+	[["dance_hall.tres", "spar.tres"], 2571],
+	[["ines_topple.tres", "throw_match_s1_kept.tres"], 5457], [["ines_fair.tres", "sister_sword.tres"], 5457]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
 const CHARACTERS := {
@@ -103,6 +104,15 @@ const RECURRING_STEPS := [
 		"done_flag": "knot.veteran", "kept_flag": "veteran_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 52, "decision": 2584},
 	{"base": "res://data/commissions/variants/first_blood_usurer.tres", "kept": "res://data/commissions/variants/first_blood_usurer_s1_kept.tres", "failed": "res://data/commissions/variants/first_blood_usurer_s1_failed.tres",
 		"done_flag": "knot.dojo", "kept_flag": "dojo_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 32, "decision": 2585},
+]
+
+## 같은 판 기억 사본(R13g 5454): 첫 문단만 다르고 1~30일 목록에서 S0 묶음 바로 뒤.
+const RECALL_COPIES := [
+	{"copy": "res://data/commissions/variants/ines_topple_proud.tres", "base": "res://data/commissions/variants/ines_topple.tres", "decision": 5454},
+	{"copy": "res://data/commissions/variants/sister_hat_topple.tres", "base": "res://data/commissions/variants/sister_hat.tres", "decision": 5454},
+	{"copy": "res://data/commissions/variants/sister_hat_fair.tres", "base": "res://data/commissions/variants/sister_hat.tres", "decision": 5454},
+	{"copy": "res://data/commissions/variants/first_blood_again.tres", "base": "res://data/commissions/first_blood.tres", "decision": 5454},
+	{"copy": "res://data/commissions/variants/feather_cut_again.tres", "base": "res://data/commissions/feather_cut.tres", "decision": 5454},
 ]
 
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.

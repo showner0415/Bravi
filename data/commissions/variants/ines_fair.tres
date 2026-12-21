@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="r13g_moment"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 2
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+short_penalty_max = 25
+partial_scores = PackedInt32Array(0, 30)
+
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("r13g_moment")
+key = 4
+line = "받아넘기자마자 칼이 날아갔대요. 오라버니가 이번엔 할 말이 없대요."
+
+[resource]
+script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("r13g_moment")]([SubResource("moment_1")])
+client_name = "바르톨로의 누이 이네스"
+dialogue = "지난번 일로 오라버니가 더 성을 내요. 봐준 거냐고, 날 놀리는 거냐고요. 오라버니는 공격이 막히면 성질을 못 이기고 크게 휘둘러요.
+이번엔 정정당당하게 이겨 주세요. 피는 보지 말고 칼만 두 번 떨어뜨려서요. 베기를 받아넘기면 칼이 크게 튕기니, 그때 바로 칼 쥔 쪽 위를 치세요. 찌르기를 받아넘긴 뒤엔 손을 쳐도 칼을 안 놓아요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 4
+success_line = "칼을 두 번 놓치고 오라버니가 한참 말이 없었어요. 봐준 거냐는 말은 안 해요."
+decline_line = "…알겠어요. 오라버니 성이 가라앉기를 기다려 볼게요."
+fail_line = "칼이 그대로예요. 오라버니는 거보란 듯 또 나가요. 보수는 못 드려요."
+partial_line = "칼이 한 번뿐이었거나 피를 봤어요. 오라버니가 또 이를 갈아요. 그만큼 덜어 낼게요."
+haggle_agree_line = "알겠어요, 그 값에 해요. 대신 오라버니 몸에 피는 보지 마세요."
+haggle_refuse_line = "죄송해요, 그 값은 어렵겠어요. 처음 값으로 해요. 덤도 줄여야겠어요."
+sets_flags = PackedStringArray("ines.fair_taken")
+requires_flags = PackedStringArray("ines.throw_taken")
+excluded_flags = PackedStringArray("ines.throw_kept", "ines.fair_taken")
+success_flags = PackedStringArray("ines.fair_kept")

@@ -309,7 +309,12 @@ func t233_resources() -> String:
 		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept", "dojo_4.tres": "dojo_kept", "town_gown_4.tres": "town_gown_kept", "draper_silk.tres": "draper_silk_kept"}  # 096 2536 — 에밀리오 묶음의 해냄 표시
 		if kept_marks.has(file):
 			want_flags = PackedStringArray([String(kept_marks[file])])
-		_expect(errs, commission.success_flags == want_flags, "[실제] 의뢰 %s(%s)의 success_flags가 기대와 다르다 %s" % [commission.client_name, file, str(commission.success_flags)])
+		# 기억 플래그(머리가 인물 id)는 장의 새 칸이 아니다 — R13g 5451
+		var actual_flags := PackedStringArray()
+		for flag: String in commission.success_flags:
+			if not Tables.CHARACTER_KINDS.has(flag.get_slice(".", 0)):
+				actual_flags.append(flag)
+		_expect(errs, actual_flags == want_flags, "[실제] 의뢰 %s(%s)의 success_flags가 기대와 다르다 %s" % [commission.client_name, file, str(commission.success_flags)])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
@@ -751,10 +756,16 @@ func _budget_group(schedule: DaySchedule, chapter_marks: PackedStringArray) -> P
 	for tale in schedule.tales:
 		out.append("tale_later.%s.9999.99" % String(tale.id))
 		out.append("tale_missed.%s" % String(tale.id))
+	# R13g: 1일차 판 셋의 "맡음" 표시(ines.throw_taken 등)를 무리에 넣으면 1일차 목록이 비어 곧바로 폐점이 되고 on_close가 표시를 거둔다 — 왕복이 아니라 폐점이 바꾸니 뺀다(상한까지는 pad가 채운다).
+	var day_one := {}
+	for first_day_commission in (schedule.days[0] as DayData).commissions:
+		for flag in first_day_commission.sets_flags:
+			day_one[String(flag)] = true
 	var seen := {}
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		for flag in commission.sets_flags:
-			seen[flag] = true
+			if not day_one.has(String(flag)):
+				seen[flag] = true
 	var catalog := load(Session.CATALOG_PATH) as UpgradeCatalog
 	for upgrade in catalog.upgrades:
 		if upgrade != null and upgrade.unlock_flag != "":

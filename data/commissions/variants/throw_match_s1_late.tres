@@ -43,4 +43,4 @@ partial_line = "지기는 지셨는데 오라버니가 고개를 갸웃해요. �
 haggle_agree_line = "알겠어요, 그 값에 해요. 대신 오라버니가 조금도 눈치채면 안 돼요."
 haggle_refuse_line = "죄송해요, 그 값은 어렵겠어요. 처음 값으로 해요. 덤도 줄여야겠어요."
 
-excluded_flags = PackedStringArray("knot.fathers_sword")
+excluded_flags = PackedStringArray("knot.fathers_sword", "ines.throw_taken")

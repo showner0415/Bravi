@@ -375,7 +375,7 @@ class Driver extends Node:
 			&"quit":
 				# 카운터의 "오늘은 그만"과 폐점의 "처음 화면으로"는 둘 다 Quit이다.
 				if _step.get("day3", false):
-					if day == null or day.day_number != 3 or day.phase != DayState.Phase.COUNTER or not _same_line_minus(day.data, _day_for(3), _tale_declined_paths):
+					if day == null or day.day_number != 3 or day.phase != DayState.Phase.COUNTER or not _same_line_minus(day.data, _day_for(3).for_flags(day.flags), _tale_declined_paths):
 						_fail("2일차 폐점 뒤의 카운터가 일정의 3일차(스모크가 돌려보낸 이야기의 의뢰를 뺀 것)의 첫 카운터가 아님")
 						return
 					_shot("counter_day3")
@@ -644,7 +644,9 @@ class Driver extends Node:
 
 	## 2일차의 첫 카운터: 일정의 둘째 날이고, 1일차에 산 것이 남아 있다.
 	func _check_day2_first(day: DayState) -> bool:
-		if day.day_number != 2 or day.index != 0 or day.data != _day_for(2):
+		# R13g: 2일차 목록에 기억 사본(requires_flags)이 서서 for_flags가 매번 새 객체를 짓는다 — 객체가 아니라 걸러진 줄을 견준다.
+		var no_drops: Array[String] = []
+		if day.day_number != 2 or day.index != 0 or not _same_line_minus(day.data, _day_for(2).for_flags(day.flags), no_drops):
 			_fail("1일차 폐점 뒤의 카운터가 일정의 2일차 첫 카운터가 아님")
 			return false
 		if day.commission_count() != _guests2:

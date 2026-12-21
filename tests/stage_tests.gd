@@ -9,7 +9,7 @@ const DAY1_PATH := "res://data/days/day_01.tres"
 const STAGE_SIZES := {"alley.tres": Vector2i(1920, 1080), "court.tres": Vector2i(1920, 1080), "piazza.tres": Vector2i(1920, 1080)}
 ## 결정 295의 표: 의뢰 파일 -> 무대 파일.
 const ASSIGNED := {
-	"first_blood.tres": "piazza.tres", "feather_cut.tres": "alley.tres", "throw_match.tres": "court.tres",
+	"first_blood.tres": "piazza.tres", "first_blood_again.tres": "piazza.tres", "feather_cut.tres": "alley.tres", "feather_cut_again.tres": "alley.tres", "throw_match.tres": "court.tres",
 	"first_blood_usurer.tres": "piazza.tres", "throw_bet.tres": "alley.tres", "throw_bet_s1_kept.tres": "alley.tres", "throw_bet_s1_failed.tres": "alley.tres", "usurer_hand_s1_done.tres": "court.tres",
 	"first_blood_poor.tres": "alley.tres", "legs_only.tres": "court.tres", "legs_only_s1_kept.tres": "court.tres", "legs_only_s1_failed.tres": "court.tres", "first_blood_usurer_s1_kept.tres": "piazza.tres", "first_blood_usurer_s1_failed.tres": "piazza.tres",
 	"spar.tres": "court.tres", "court_beehive.tres": "court.tres", "noble_baker.tres": "alley.tres",
@@ -30,7 +30,7 @@ const ASSIGNED := {
 	"draper_apron.tres": "piazza.tres", "bet_head.tres": "piazza.tres", "dance_shove.tres": "court.tres",
 	"draper_apron_s1_kept.tres": "piazza.tres", "draper_apron_s1_failed.tres": "piazza.tres", "dance_shove_s1_done.tres": "court.tres",
 	"draper_belt.tres": "piazza.tres", "dance_hall.tres": "court.tres",
-	"sister_hat.tres": "alley.tres", "milliner_hold.tres": "alley.tres", "milliner_hold_pre_mask.tres": "alley.tres","usurer_hand.tres": "court.tres",
+	"sister_hat.tres": "alley.tres", "ines_topple.tres": "court.tres", "ines_topple_proud.tres": "court.tres", "ines_fair.tres": "piazza.tres", "sister_hat_topple.tres": "alley.tres", "sister_hat_fair.tres": "alley.tres", "milliner_hold.tres": "alley.tres", "milliner_hold_pre_mask.tres": "alley.tres","usurer_hand.tres": "court.tres",
 	"scar_nino.tres": "alley.tres", "guild_matteo.tres": "piazza.tres",
 	"edict_anselmo.tres": "piazza.tres",
 	"draper_silk.tres": "piazza.tres", "guild_hat.tres": "court.tres", "count_toll.tres": "alley.tres", "hive_pipe.tres": "court.tres", "dance_booth.tres": "piazza.tres", "saffron_hand.tres": "piazza.tres", "easter_feud.tres": "alley.tres",

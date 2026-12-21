@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="DayData" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
@@ -6,10 +6,13 @@
 [ext_resource type="Resource" path="res://data/commissions/variants/dance_shove.tres" id="4_dance_shove"]
 [ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="5_first_blood"]
 [ext_resource type="Resource" path="res://data/commissions/variants/sister_hat.tres" id="6_sister_hat"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_topple.tres" id="r13g_hat_topple"]
+[ext_resource type="Resource" path="res://data/commissions/variants/sister_hat_fair.tres" id="r13g_hat_fair"]
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="7_throw_bet"]
 [ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="8_milliner_hold"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_again.tres" id="r13g_first_again"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_dojo_3"), ExtResource("4_dance_shove"), ExtResource("5_first_blood"), ExtResource("6_sister_hat"), ExtResource("7_throw_bet"), ExtResource("8_milliner_hold")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_dojo_3"), ExtResource("4_dance_shove"), ExtResource("5_first_blood"), ExtResource("r13g_first_again"), ExtResource("6_sister_hat"), ExtResource("r13g_hat_topple"), ExtResource("r13g_hat_fair"), ExtResource("7_throw_bet"), ExtResource("8_milliner_hold")])
 base_guests = 5

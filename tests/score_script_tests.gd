@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 220
+const ROW_COUNT := 224
 const KIND_COUNT := 13
 
 
@@ -620,6 +620,16 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(touch_legs, "다리 먼저 머리로", [_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
 	rows.append(_row(touch_hand, "손등 먼저", [_attack(3.0, AR.GRAZE, PART.SWORD_HAND), _attack(5.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(touch_hand, "몸통 먼저", [_attack(3.0, AR.GRAZE, PART.TORSO), _attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(7.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# R13g 이네스 사다리 새 판 둘(5452): 아는 손은 100에서 끝나고, 게으른 손은 베어 버리거나 손만 노려 100이 못 된다.
+	var topple_known := VARIANTS + "ines_topple.tres"
+	var fair_known := VARIANTS + "ines_fair.tres"
+	rows.append(_row(topple_known, "아는 손", [_attack(2.0, AR.GRAZE, PART.TORSO), _stagger(5.0), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(topple_known, "게으른 손", [_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 0, 70, true))
+	var fair_ok: Array = []
+	for t: float in [5.0, 12.0]:
+		fair_ok.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(fair_known, "아는 손", fair_ok, win, 100, 100, true))
+	rows.append(_row(fair_known, "게으른 손", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_HAND)], timeout, 0, 70, false))
 	return rows
 
 

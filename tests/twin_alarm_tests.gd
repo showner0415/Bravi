@@ -17,10 +17,10 @@ const LAZY_A_PERFECT: Array[String] = [
 	"chains/dojo_4", "chains/fathers_sword_2", "chains/physician_3", "chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "chains/wedding_3",
 	"feather_cut", "first_blood", "story/hearing_anselmo", "story/market_silvio",
 	"variants/bet_hand", "variants/boar_drive", "variants/count_toll", "variants/customs_dice", "variants/dance_beat", "variants/draper_awning",
-	"variants/draper_gown", "variants/first_blood_poor", "variants/first_blood_pre_gown", "variants/first_blood_usurer",
+	"variants/draper_gown", "variants/feather_cut_again", "variants/first_blood_again", "variants/first_blood_poor", "variants/first_blood_pre_gown", "variants/first_blood_usurer",
 	"variants/first_blood_usurer_pre_exam", "variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept",
 	"variants/noble_ledger", "variants/pair_hatter", "variants/proxy_challenge", "variants/return_baker",
-	"variants/sister_hat", "variants/sister_hat_s1_failed", "variants/sister_hat_s1_kept",
+	"variants/sister_hat", "variants/sister_hat_fair", "variants/sister_hat_s1_failed", "variants/sister_hat_s1_kept", "variants/sister_hat_topple",
 	"variants/usurer_hand",
 ]
 ## T586의 판(결정 5410~5412): "new"는 새로 지은 판(날에 깔기 전 — R13i가 "있음"으로 뒤집음), "graze"는 스침 감점을 켠 판.
@@ -31,7 +31,7 @@ const LAZY_B_PERFECT: Array[String] = [
 	"chains/appeal_2", "chains/fathers_sword_2", "chains/lace_3", "chains/masterpiece_1", "chains/physician_2", "chains/physician_3",
 	"chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "first_blood", "story/market_silvio",
 	"variants/count_toll", "variants/court_beehive", "variants/customs_dice", "variants/dance_beat", "variants/draper_apron",
-	"variants/draper_apron_s1_failed", "variants/draper_apron_s1_kept", "variants/draper_awning", "variants/first_blood_poor",
+	"variants/draper_apron_s1_failed", "variants/draper_apron_s1_kept", "variants/draper_awning", "variants/first_blood_again", "variants/first_blood_poor",
 	"variants/first_blood_pre_gown", "variants/first_blood_usurer", "variants/first_blood_usurer_pre_exam",
 	"variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept", "variants/proxy_challenge", "variants/return_baker",
 ]

@@ -1390,7 +1390,9 @@ func _line_faults(day_number: int, base: DayData, built: DayData, morning: Packe
 		if not kept:
 			faults.append("바탕의 %d째의 아직 안 한 이야기 %s가 지은 줄의 앞 %d자리 밖" % [i + 1, String(tale.id), duels])
 	if base.base_guests > 0:
-		if count != base_count:
+		# R13g: 기억 판이 걸러져 바탕의 목록이 손님 수 목표보다 짧은 날(base_count가 목록 길이)에는 끼운 이야기가 목록을 길게 해 손님이 끼운 수까지 는다.
+		var list_capped := base.commissions.size() == base_count
+		if count != base_count and not (list_capped and count > base_count and count <= base_count + inserted.size()):
 			faults.append("손님 수 %d가 바탕의 %d와 다름" % [count, base_count])
 	elif count < base_count or count > base_count + 1:
 		faults.append("손님 수 %d가 바탕의 %d(+1까지)를 벗어남" % [count, base_count])
@@ -1521,16 +1523,19 @@ func t308_walk() -> String:
 	if rows.size() >= 8:
 		var seventh: Dictionary = rows[6]
 		var front := (seventh["built_stems"] as PackedStringArray).slice(0, 5)
-		_expect(errs, front == PackedStringArray(["after_hatter", "washer_ledger", "noble_baker", "first_blood", "first_blood_poor"]), "[(나) 7일차] 앞 다섯 %s (기대 본보기 첫 줄)" % str(front))
-		_expect(errs, (seventh["base_stems"] as PackedStringArray).slice(0, 5) == PackedStringArray(["after_hatter", "first_blood", "noble_baker", "first_blood_poor", "feather_cut"]), "[(나) 7일차] 바탕의 앞 다섯 %s (기대 본보기 첫 줄)" % str((seventh["base_stems"] as PackedStringArray).slice(0, 5)))
+		# R13g: 이 걷기가 1~6일차에 맡은 emilio.first_taken · clara.feather_taken(· 사본 · ines.fair_taken)이 7일차의 first_blood · feather_cut · 사본 · ines_fair를 걸러 noble_baker가 둘째로 올라오고, 넬라(washer_ledger)는 그 뒤 첫 자리에 끼워진다.
+		_expect(errs, front == PackedStringArray(["after_hatter", "noble_baker", "washer_ledger", "first_blood_poor", "throw_bet"]), "[(나) 7일차] 앞 다섯 %s (기대 본보기 첫 줄)" % str(front))
+		_expect(errs, (seventh["base_stems"] as PackedStringArray).slice(0, 5) == PackedStringArray(["after_hatter", "noble_baker", "first_blood_poor", "throw_bet", "first_blood_usurer"]), "[(나) 7일차] 바탕의 앞 다섯 %s (기대 본보기 첫 줄)" % str((seventh["base_stems"] as PackedStringArray).slice(0, 5)))
 		for flag in ["tomaso_helped", "sparred_master", "sided_hatter", "dunned_master"]:
 			_expect(errs, (seventh["morning"] as PackedStringArray).has(flag), "[(나) 7일차] 아침의 flags에 %s가 없다 %s" % [flag, str(seventh["morning"])])
 		_expect(errs, (seventh["inserted"] as PackedStringArray) == PackedStringArray(["washer_ledger"]), "[(나) 7일차] 끼운 이야기 %s (기대 washer_ledger)" % str(seventh["inserted"]))
-		_expect(errs, (seventh["met"] as Array).has("washer_ledger") and (seventh["after"] as PackedStringArray).has("washer_done"), "[(나) 7일차] 첫 손님에서 다쳐도 넬라를 맡아 washer_done이 남아야 함 (만난 %s · flags %s)" % [str(seventh["met"]), str(seventh["after"])])
+		# R13g(메인의 결정): first_blood가 빠져 noble_baker가 둘째로 오르고 넬라가 셋째로 밀려, 둘만 치르는 7일차에는 못 만나고 8일차에 다시 선다(못 만난 이야기는 다시 선다).
+		_expect(errs, seventh["met"] == ["after_hatter", "noble_baker"] and not (seventh["after"] as PackedStringArray).has("washer_done"), "[(나) 7일차] 만난 이야기 %s · flags %s (기대 after_hatter · noble_baker만, washer_done 없음)" % [str(seventh["met"]), str(seventh["after"])])
 		var eighth: Dictionary = rows[7]
-		# 손 셈(계획 059): 7일차에 첫 판을 져 셋째 자리의 noble_baker를 못 만나 tale_missed가 서고(2.2), 8일차는 day_08이라 둘째가 그날의 이야기 return_hatter(지키는 자리)다 — 귀족은 셋째에 선다.
-		_expect(errs, (eighth["inserted"] as PackedStringArray) == PackedStringArray(["noble_baker"]), "[(나) 8일차] 끼운 이야기 %s (손 셈: 7일차에 못 만난 noble_baker 하나)" % str(eighth["inserted"]))
-		_expect(errs, (eighth["built_stems"] as PackedStringArray).slice(0, 3) == PackedStringArray(["spice_armband", "return_hatter", "noble_baker"]), "[(나) 8일차] 앞 셋 %s (손 셈: spice_armband · return_hatter · noble_baker)" % str((eighth["built_stems"] as PackedStringArray).slice(0, 3)))
+		# 손 셈(R13g): 7일차에 못 만난 washer_ledger 하나가 8일차에 다시 서고, 8일차는 day_08이라 둘째가 그날의 이야기 return_hatter(지키는 자리)다 — 넬라는 셋째에 선다.
+		_expect(errs, (eighth["inserted"] as PackedStringArray) == PackedStringArray(["washer_ledger"]), "[(나) 8일차] 끼운 이야기 %s (손 셈: 7일차에 못 만난 washer_ledger 하나)" % str(eighth["inserted"]))
+		_expect(errs, (eighth["built_stems"] as PackedStringArray).slice(0, 3) == PackedStringArray(["spice_armband", "return_hatter", "washer_ledger"]), "[(나) 8일차] 앞 셋 %s (손 셈: spice_armband · return_hatter · washer_ledger)" % str((eighth["built_stems"] as PackedStringArray).slice(0, 3)))
+		_expect(errs, (eighth["met"] as Array).has("washer_ledger") and (eighth["after"] as PackedStringArray).has("washer_done"), "[(나) 8일차] 넬라를 맡아 washer_done이 남아야 함 (만난 %s · flags %s)" % [str(eighth["met"]), str(eighth["after"])])
 	else:
 		errs.append("[(나)] 걸은 날이 %d뿐" % rows.size())
 	# (다) 날마다 첫 판 부상(두 바퀴): 열하나가 모두 끝나거나 설 수 없는 갈래다.

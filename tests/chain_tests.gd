@@ -494,6 +494,9 @@ func _same_duel_base(file: String) -> String:
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		if String(slot["before"]).get_file() == file:
 			return String(slot["same_as"]).get_file()
+	for recall: Dictionary in Tables.RECALL_COPIES:
+		if String(recall["copy"]).get_file() == file:
+			return String(recall["base"]).get_file()
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		if step.has("late_base") and String(step["late_base"]).get_file() == file:
 			return String(step["base"]).get_file()

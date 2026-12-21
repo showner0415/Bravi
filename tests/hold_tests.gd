@@ -311,11 +311,14 @@ func _check_days(errs: Array[String], close: Commission, rival: Commission, dun:
 	var fifth: DayData = schedule.days[4]
 	var sixth: DayData = schedule.days[5]
 	_expect(errs, fourth.resource_path == DAY_DIR + "day_04.tres" and fifth.resource_path == DAY_DIR + "day_05.tres" and sixth.resource_path == DAY_DIR + "day_06.tres", "[③] 4 · 5 · 6번째 날이 day_04 · 05 · 06이 아님")
-	_expect(errs, fourth.commissions.size() >= 3 and fourth.commissions[0] == spar and fourth.commissions[1].resource_path == FEATHER_PATH and fourth.commissions[2].resource_path == FIRST_BLOOD_PATH,
+	# R13g: 날 파일에는 기억 판(ines_fair · *_again — 요구 플래그가 있는 판)이 끼어 있어, 자리는 플래그 없는 손이 보는 목록(for_flags 빈)으로 읽는다.
+	var fourth_flat := fourth.for_flags(PackedStringArray())
+	var fifth_flat := fifth.for_flags(PackedStringArray())
+	_expect(errs, fourth_flat.commissions.size() >= 3 and fourth_flat.commissions[0] == spar and fourth_flat.commissions[1].resource_path == FEATHER_PATH and fourth_flat.commissions[2].resource_path == FIRST_BLOOD_PATH,
 		"[③] day_04의 첫째 · 둘째 · 셋째가 spar · feather_cut · first_blood가 아님(받아 주기는 3일차 — 결정 784)")
 	var third: DayData = schedule.days[2]
 	_expect(errs, third.commissions.size() >= 2 and third.commissions[1] == close, "[③] day_03의 둘째가 close_baker가 아님")
-	_expect(errs, fifth.commissions.size() >= 3 and fifth.commissions[2] == rival, "[③] day_05의 셋째가 rival_milliner가 아님")
+	_expect(errs, fifth_flat.commissions.size() >= 3 and fifth_flat.commissions[2] == rival, "[③] day_05의 셋째가 rival_milliner가 아님")
 	_expect(errs, sixth.commissions.size() >= 2 and sixth.commissions[1] == dun, "[③] day_06의 둘째가 dun_master가 아님")
 	for c in fifth.commissions:
 		_expect(errs, c.resource_path != FEATHER_PATH, "[③] day_05에 feather_cut이 남아 있다")

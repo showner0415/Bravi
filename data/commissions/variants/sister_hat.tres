@@ -34,4 +34,5 @@ decline_line = "알겠어요. 외상은 제가 어떻게든 갚아 볼게요."
 fail_line = "모자가 그대로 달려 있어요. 망신은 우리 몫이 됐고요. 보수는 못 드려요."
 partial_line = "모자는 떨어졌는데 다른 데도 건드리셨어요. 그만큼 덜어 낼게요."
 
-excluded_flags = PackedStringArray("knot.fathers_sword")
+sets_flags = PackedStringArray("ines.hat_taken")
+excluded_flags = PackedStringArray("knot.fathers_sword", "ines.topple_kept", "ines.fair_kept", "ines.hat_taken")

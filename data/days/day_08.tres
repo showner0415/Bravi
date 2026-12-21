@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="DayData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
@@ -10,8 +10,12 @@
 [ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="8_feather"]
 [ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="9_usurer"]
 [ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="10_bet"]
+[ext_resource type="Resource" path="res://data/commissions/variants/ines_topple.tres" id="r13g_topple"]
+[ext_resource type="Resource" path="res://data/commissions/variants/ines_topple_proud.tres" id="r13g_proud"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_again.tres" id="r13g_first_again"]
+[ext_resource type="Resource" path="res://data/commissions/variants/feather_cut_again.tres" id="r13g_feather_again"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_spice"), ExtResource("4_hatter"), ExtResource("5_baker"), ExtResource("6_throw"), ExtResource("7_first"), ExtResource("8_feather"), ExtResource("9_usurer"), ExtResource("10_bet")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_spice"), ExtResource("4_hatter"), ExtResource("5_baker"), ExtResource("6_throw"), ExtResource("7_first"), ExtResource("r13g_first_again"), ExtResource("8_feather"), ExtResource("r13g_feather_again"), ExtResource("9_usurer"), ExtResource("r13g_topple"), ExtResource("r13g_proud"), ExtResource("10_bet")])
 base_guests = 5

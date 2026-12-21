@@ -364,7 +364,8 @@ func _check_session_file(errs: Array[String]) -> void:
 			and resumed.dice_seed == day.dice_seed,
 			"[마] 이어서 한 하루: %d일차, 소지금 %d, 평판 %d (기대 2, %d, %d)" % [
 				resumed.day_number, resumed.money, resumed.reputation, day.money, day.reputation])
-		_expect(errs, resumed.phase == day.phase and resumed.commission_count() == day.commission_count() and resumed.data == day.data,
+		# R13g: 2일차 목록이 플래그로 걸러지면 for_flags가 매번 새 DayData를 지으니 객체가 아니라 의뢰 목록을 견준다.
+		_expect(errs, resumed.phase == day.phase and resumed.commission_count() == day.commission_count() and resumed.data.commissions == day.data.commissions,
 			"[마] 이어서 한 하루가 다음 날로 넘어간 하루와 다름 (단계 %d / %d, 손님 %d / %d)" % [
 				resumed.phase, day.phase, resumed.commission_count(), day.commission_count()])
 

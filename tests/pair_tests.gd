@@ -8,6 +8,7 @@ const DT := preload("res://scripts/duel/duel_types.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Store := preload("res://scripts/save_store.gd")
 const Counter := preload("res://scripts/commission/counter.gd")
+const Tables := preload("res://tests/story_tables.gd")
 
 const VARIANT_DIR := "res://data/commissions/variants/"
 const PAIR_HATTER_PATH := VARIANT_DIR + "pair_hatter.tres"
@@ -264,9 +265,35 @@ func _check_for_flags(errs: Array[String]) -> void:
 	_expect(errs, mixed.for_flags(PackedStringArray(["a"])) == mixed, "[②] 모두 통과하는데 새 객체")
 	for n in range(1, 6):
 		var real := load(DAY_DIR + "day_0%d.tres" % n) as DayData
+		# 기억 판(요구 플래그의 머리가 인물 id)은 편 · 토마소 · 대련 플래그와 상관없이 빠지는 것이 맞다 — R13g 5451. 그 밖의 판은 하나도 안 걸러야 한다.
+		var kept: Array[String] = []
+		var has_recall := false
+		for c in real.commissions:
+			if _is_recall(c):
+				has_recall = true
+			else:
+				kept.append(c.resource_path)
 		for flag in ALL_FLAGS:
-			_expect(errs, real.for_flags(PackedStringArray([flag])) == real, "[②] day_0%d가 플래그 %s에 같은 객체가 아님" % [n, flag])
-		_expect(errs, real.for_flags(PackedStringArray(ALL_FLAGS)) == real, "[②] day_0%d가 모든 플래그에 같은 객체가 아님" % n)
+			var by_flag := real.for_flags(PackedStringArray([flag]))
+			_expect(errs, _paths(by_flag.commissions) == kept, "[②] day_0%d가 플래그 %s에 기억 판 밖의 판을 걸렀다" % [n, flag])
+			_expect(errs, has_recall or by_flag == real, "[②] day_0%d가 플래그 %s에 같은 객체가 아님" % [n, flag])
+		var by_all := real.for_flags(PackedStringArray(ALL_FLAGS))
+		_expect(errs, _paths(by_all.commissions) == kept, "[②] day_0%d가 모든 플래그에 기억 판 밖의 판을 걸렀다" % n)
+		_expect(errs, has_recall or by_all == real, "[②] day_0%d가 모든 플래그에 같은 객체가 아님" % n)
+
+
+func _is_recall(c: Commission) -> bool:
+	for flag in c.requires_flags:
+		if Tables.CHARACTER_KINDS.has(flag.get_slice(".", 0)):
+			return true
+	return false
+
+
+func _paths(list_value: Array) -> Array[String]:
+	var out: Array[String] = []
+	for c: Commission in list_value:
+		out.append(c.resource_path)
+	return out
 
 
 func _check_flow(errs: Array[String]) -> void:

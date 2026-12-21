@@ -42,3 +42,7 @@ fail_line = "피 한 방울 못 보고 돌아왔소? 그자가 장터에서 또 
 partial_line = "피는 봤소만, 얼굴은 건드리지 말랬잖소. 장날마다 그 흉터를 마주쳐야 하오. 값은 깎겠소."
 haggle_agree_line = "장사꾼에게 값을 올려 부르시는군. 좋소, 대신 한 치의 흠도 없어야 하오."
 haggle_refuse_line = "셈이 맞지 않소. 처음 값으로 하되, 얹어 주려던 덤은 줄이겠소."
+
+sets_flags = PackedStringArray("emilio.first_taken")
+success_flags = PackedStringArray("emilio.first_kept")
+excluded_flags = PackedStringArray("emilio.first_taken")
