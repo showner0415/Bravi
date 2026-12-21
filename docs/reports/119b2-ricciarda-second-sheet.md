@@ -1,4 +1,4 @@
-# 계획 119b2 보고서 — 리차르다를 둘째 장으로
+# 계획 119b2 보고서 — 리차르다를 둘째 장으로 (C3에서 선 지우기를 되돌림 — 아래 덧)
 
 - 계획: `docs/plans/119b2-ricciarda-second-sheet.md` v1.1. 검토 1회차 tech REVISE(T1 — 옛 작업 폴더에서 베낄 스크립트 목록에 재기의 의존 파일이 빠짐 · 람베르토 전용 `w2.ps1`) → 메인이 계획의 그 줄을 고침 → 2회차 tech APPROVE. design은 해당 없음(의뢰인 그림).
 - 날짜: 2026-12-21. 작업 폴더 `C:\godot\bravi-arttools`, 가지 `art-119b2`(`art-118b` a0e01b6 위). 결정 8361~8368, 새 테스트 ID 없음. 재기 · 판 도구는 저장소 밖 `%TEMP%\bravi-119b2\`.
@@ -46,3 +46,10 @@
 ## 검토 라운드
 
 tech 2회(1회차 REVISE T1 → 계획 v1.1 → 2회차 APPROVE). design 해당 없음. 최종 판정: APPROVE.
+
+## 덧 — C3: 선을 되돌림(사용자 2026-12-21)
+
+- 판 119b2를 본 사용자가 "선 정리를 하니까 오히려 이상한데"라고 했고, 선택창에서 "선을 안 지운 둘째 장"을 골랐다(결정 8369). 위 1번의 뜬 선 지우기(`clientprops` Move)는 되돌렸다.
+- 지금 게임 그림: `assets/art/clients/ricciarda.png` = 둘째 장의 바탕만 지운 장, sha256 `AE5339599F0180A2F4E4ADA90BDB43BFDBE7FEB103403EEDF8ADD3CFE64DB5F4`(판 G2의 `g\ricciarda-2.png`와 같은 바이트). 지우기 명세 `docs/style/samples/119b2-client-ricciarda-lines.psd1`은 지움. 감은 눈 장은 새 src로 다시 만듦(sha256 `334AE61D…75BA`, `-Verify` 깨끗, `BLINK_BOXES` 그대로).
+- 사용자가 받는 걸림: 자 근소 둘(mk-belt 642 / 632 · mk-barrel 0.89 / 0.9 Fh) · 소매 위의 뜬 선 둘.
+- 남은 것: 확인(-Full · 의뢰인 찍기)은 C3 커밋 글. BACKLOG 119b2-1(지운 자리)은 없어짐.
