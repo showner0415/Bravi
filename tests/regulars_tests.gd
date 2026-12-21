@@ -220,7 +220,8 @@ func _copy_value_problems(chars: Chars, base: Commission, copy: Commission, labe
 	out.append_array(chars.same_problems(base, copy, true, label))
 	var texts: Array = [["success_line", base.success_line, copy.success_line], ["partial_line", base.partial_line, copy.partial_line],
 		["fail_line", base.fail_line, copy.fail_line], ["decline_line", base.decline_line, copy.decline_line],
-		["haggle_agree_line", base.haggle_agree_line, copy.haggle_agree_line], ["haggle_refuse_line", base.haggle_refuse_line, copy.haggle_refuse_line]]
+		["haggle_agree_line", base.haggle_agree_line, copy.haggle_agree_line], ["haggle_refuse_line", base.haggle_refuse_line, copy.haggle_refuse_line],
+		["door_hint", base.door_hint, copy.door_hint]]
 	for row: Array in texts:
 		if row[1] != row[2]:
 			out.append("[T598 한마디] %s: %s가 S0과 다르다" % [label, row[0]])

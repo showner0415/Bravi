@@ -205,6 +205,10 @@ func _ready() -> void:
 		["settle-moment-feather", _settle_moment_feather], ["settle-moment-first", _settle_moment_first],
 		# 계획 R13f: 첫 닿음 — 결투 중 상태 글자 곁 "첫 칼은 다리에" · 결과판의 첫 칼 줄. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["duel-first-touch-hint", _duel_first_touch_hint], ["duel-first-touch-result", _duel_first_touch_result],
+		# 계획 R13h: 문밖 줄 — 카운터 위 여섯 장(기본 · 짝 · 넘침 · 보이는 정도 셋)과 얼굴 표. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["counter-door-four", _counter_door_four], ["counter-door-pair", _counter_door_pair], ["counter-door-many", _counter_door_many],
+		["counter-door-level-face", _counter_door_level_face], ["counter-door-level-name", _counter_door_level_name],
+		["counter-door-level-kind", _counter_door_level_kind], ["door-faces", _door_faces],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1341,6 +1345,83 @@ func _counter_relic_extra() -> String:
 
 func _counter_dice_extra() -> String:
 	return _counter_sequel(CUSTOMS_DICE_PATH, 72, [], "카운터: 72일차 — 가스파로의 덤 주문(코앞에서 끝내기, 띠 2)")
+
+
+const SILVIO_SCALE_PATH := "res://data/commissions/variants/silvio_scale.tres"
+const INES_FAIR_PATH := "res://data/commissions/variants/ines_fair.tres"
+const CLIENT_ART_DIR := "res://assets/art/clients"
+
+
+## 계획 R13h: 문밖 줄의 카운터. 보이는 정도가 기본이 아니면 띠를 그 정도로 다시 세운다(게임은 늘 DEFAULT_LEVEL).
+func _door_counter(paths: Array[String], level: int, note: String) -> String:
+	var commissions: Array[Commission] = []
+	for path in paths:
+		commissions.append(load(path) as Commission)
+	var day := _new_day(commissions)
+	day.day_number = 6
+	_screen(Session.COUNTER_PATH, day)
+	if level != DoorStrip.DEFAULT_LEVEL:
+		var old := _node.find_child("DoorStrip", true, false)
+		if old != null:
+			old.get_parent().remove_child(old)
+			old.free()
+		DoorStrip.build(_node as Control, day.waiting_guests(), day.reachable_waiting(), level)
+	return note
+
+
+func _door_four_paths() -> Array[String]:
+	return [POOR_PATH, Day.LEGS_PATH, Day.BET_PATH, FEATHER_PATH, SILVIO_SCALE_PATH]
+
+
+func _counter_door_four() -> String:
+	return _door_counter(_door_four_paths(), DoorStrip.DEFAULT_LEVEL, "카운터: 문밖 넷(밝음 둘 · 흐림 둘) — 기본 보이는 정도")
+
+
+func _counter_door_pair() -> String:
+	return _door_counter([Day.WASHER_LEDGER_PATH, PAIR_HATTER_PATH, Day.THROW_PATH, INES_FAIR_PATH], DoorStrip.DEFAULT_LEVEL, "카운터: 문밖의 짝 카드(2칸)")
+
+
+func _counter_door_many() -> String:
+	return _door_counter([POOR_PATH, Day.LEGS_PATH, Day.BET_PATH, FEATHER_PATH, PAIR_HATTER_PATH, SILVIO_SCALE_PATH, INES_FAIR_PATH],
+		DoorStrip.DEFAULT_LEVEL, "카운터: 문밖 여섯(짝 하나 포함) — 넘침 카드")
+
+
+func _counter_door_level_face() -> String:
+	return _door_counter(_door_four_paths(), DoorStrip.Level.FACE, "카운터: 문밖 넷 — 얼굴만")
+
+
+func _counter_door_level_name() -> String:
+	return _door_counter(_door_four_paths(), DoorStrip.Level.NAME, "카운터: 문밖 넷 — 얼굴 + 이름")
+
+
+func _counter_door_level_kind() -> String:
+	return _door_counter(_door_four_paths(), DoorStrip.Level.KIND, "카운터: 문밖 넷 — 얼굴 + 이름 + 조건 종류")
+
+
+## 계획 R13h D7: 의뢰인 그림 전부를 DoorStrip.make_face로 잘라 격자로 — 머리가 잘리거나 칸이 비는 그림을 눈으로 본다.
+func _door_faces() -> String:
+	var root := Control.new()
+	var back := ColorRect.new()
+	back.color = Color(0.3, 0.24, 0.19)
+	back.size = Vector2(1280, 720)
+	root.add_child(back)
+	var names: Array[String] = []
+	var dir := DirAccess.open(CLIENT_ART_DIR)
+	if dir != null:
+		for file in dir.get_files():
+			if file.ends_with(".png"):
+				names.append(file)
+	names.sort()
+	for i in names.size():
+		var cell := Vector2(float(i % 11) * 116.0 + 8.0, float(floori(float(i) / 11.0)) * 150.0 + 8.0)
+		var face := DoorStrip.make_face(load(CLIENT_ART_DIR.path_join(names[i])) as Texture2D, names[i], 104.0)
+		face.position = cell
+		root.add_child(face)
+		var label := Ui.add_label(root, names[i].get_basename(), 11)
+		label.position = cell + Vector2(0, 108)
+	_node = root
+	add_child(_node)
+	return "얼굴 표: 의뢰인 그림 %d장의 머리와 어깨 자르기" % names.size()
 
 
 ## 계획 R13b D6: 사연의 둘째 문단이 보이도록 끝 쪽까지 넘긴 카운터(쪽이 하나면 그대로).

@@ -3,6 +3,8 @@ extends Resource
 ## 의뢰 하나. CLAUDE.md 4장의 필드를 그대로 따른다.
 
 @export var client_name := ""
+## 문밖 띠의 낌새 — 보이는 모습, 조건을 말하지 않는다(5470 · T621).
+@export var door_hint := ""
 ## 의뢰인의 사연 대사. 상대 버릇의 힌트를 담는다.
 @export_multiline var dialogue := ""
 @export var opponent: OpponentData

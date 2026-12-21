@@ -466,6 +466,24 @@ func waiting_count() -> int:
 	return maxi(commission_count() - index - 1, 0)
 
 
+## 문밖에 기다리는 손님의 의뢰(목록 쪽 — 짝은 .partner). COUNTER 밖이면 빈 배열(R13h).
+func waiting_guests() -> Array[Commission]:
+	var out: Array[Commission] = []
+	if phase != Phase.COUNTER or data == null:
+		return out
+	for i in range(index + 1, commission_count()):
+		if i < data.commissions.size():
+			out.append(data.commissions[i])
+	return out
+
+
+## 지금 손님과 그 뒤를 차례로 맡아 가면 오늘 만날 수 있는 문밖 손님의 수(R13h).
+func reachable_waiting() -> int:
+	if phase != Phase.COUNTER:
+		return 0
+	return clampi(duels_left() - 1, 0, waiting_count())
+
+
 ## 다음 손님을 만나게 되는가: 기다리는 손님이 있고 남은 결투 수가 있다.
 func has_next_commission() -> bool:
 	return waiting_count() > 0 and duels_left() > 0

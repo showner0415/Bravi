@@ -1,7 +1,7 @@
 extends Control
 ## 카운터: 손님이 들어와 사연을 말한다. 맡거나 돌려보낸다. 맡기 전에 값을 올려 부를 수 있다(흥정. 한 번뿐이다).
-## 하루에 맡는 결투 수는 정해져 있고 손님은 그보다 많이 올 수 있다. 문밖에 몇 명이 기다리는지는
-## 보여 주지만 누구인지는 보여 주지 않는다.
+## 하루에 맡는 결투 수는 정해져 있고 손님은 그보다 많이 올 수 있다. 문밖 줄이 몇 명이
+## 기다리는지 · 얼굴 · 낌새를 보여 준다(R13h).
 
 const Ui := preload("res://scripts/day_ui.gd")
 
@@ -331,6 +331,7 @@ func _build(commission: Commission) -> void:
 		accept_note.name = "AcceptNote"
 		accept_note.position = Vector2(910, 670)
 
+	DoorStrip.build(self, day.waiting_guests(), day.reachable_waiting())
 	var self_hold_to := get_child_count()
 	var quit := Ui.add_button(self, "오늘은 그만", 16, "Quit")
 	quit.position = Vector2(40, 650)
