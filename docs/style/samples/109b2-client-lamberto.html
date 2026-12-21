@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>의뢰인 람베르토 견본 스케치 109b2 (in-1)</title>
+<style>
+/* 계획 109b2 결정 8288 · 8289 · 8290: 생성(결투 그림 + 이 스케치 두 장을 넣는다)의 첫째 그림. 선 5, 층은 뒤에서 앞으로.
+   비례는 작업 0의 파츠 합성(Fh 115)을 배율 1.565로 옮긴 450x675 장 좌표(1024x1536 = 2.2756배): 얼굴(살 덩이) y 40~220(Fh 180) · Fw 142,
+   어깨선 y 311 · 어깨 폭 248, 보는 쪽 왼팔의 주먹 (140, 520) · 세로 110, 지팡이 폭 50(바깥 선 포함) · 윗끝 주먹 위 81 · 세로에서 5도(윗끝이 바깥).
+   람베르토(입회인, 지켜봄): 대머리 + 귀 위 흰 머리 테 + 짧은 흰 수염 + 수평 눈썹 막대 + 점 눈 + 낮은 깃 + 긴 소매. 칼 · 칼집 · 모자 · 글자 없음.
+   색 인자: ?key=1 (부류마다 한 색). */
+:root { --line: #3B2A1E; --lw: 5; --in-bg: #D8D8D8;
+  --la-skin: #EBC49F; --la-skin-sh: #C98E66; --la-coat: #94788C; --la-coat-sh: #7C6375; --la-beard: #C2BBAF; --la-beard-sh: #A8A194; --la-t: #5A4636; --la-t-sh: #4A392C; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.56); }
+.line > .bar { stroke-width: 8.5; }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, c) => `<path d="${d}" style="--base: var(--${c})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const cap = (ax, ay, bx, by, wa, wb) => { const dx = bx - ax, dy = by - ay, n = Math.hypot(dx, dy), px = -dy / n, py = dx / n, ra = wa / 2, rb = wb / 2; const q = (x, y, r, s) => `${(x + px * r * s).toFixed(1)},${(y + py * r * s).toFixed(1)}`;
+  return `M${q(ax, ay, ra, 1)} L${q(bx, by, rb, 1)} A${rb},${rb} 0 0 0 ${q(bx, by, rb, -1)} L${q(ax, ay, ra, -1)} A${ra},${ra} 0 0 0 ${q(ax, ay, ra, 1)} Z`; };
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+
+// 칠 이름 -> [칠, 그림자]. 새 색 0: 람베르토의 팔레트(--la-*) 안.
+const PAL = { skin: ["#EBC49F", "#C98E66"], coat: ["#94788C", "#7C6375"], beard: ["#C2BBAF", "#A8A194"], wood: ["#5A4636", "#4A392C"] };
+const KEYC = ["#FF0000", "#00FF00", "#0000FF", "#FFFF00"];
+function palVars() { let s = "", i = 0, map = []; for (const k in PAL) { if (KEY) { const c = KEYC[i++]; s += `--${k}:${c};--${k}-sh:${c};`; map.push(`${k}=${c.slice(1)}`); } else s += `--${k}:${PAL[k][0]};--${k}-sh:${PAL[k][1]};`; } return [s, map.join(",")]; }
+
+// 450x675 장 좌표. 가운데 x = 225.
+function lamberto() {
+  // 외투: 어깨가 솟아 머리 옆까지 올라오고(목이 거의 안 보임) 어깨선 y 311에서 폭 248, 아래로 조금 벌어져 그림 밑으로.
+  const coat = "M152,212 Q112,262 101,312 L45,700 L405,700 L349,312 Q338,262 298,212 Z";
+  const coatSh = "M298,212 Q338,262 349,312 L405,700 L338,700 Q342,500 322,340 Q312,270 298,212 Z";
+  const seam = "M225,334 L225,700";
+  // 낮게 접은 작은 깃 + 목 조금
+  const neck = "M206,288 L244,288 L225,330 Z";
+  const colL = "M168,262 L212,296 L225,334 L184,326 Q162,300 168,262 Z", colR = "M282,262 L238,296 L225,334 L266,326 Q288,300 282,262 Z";
+  // 소매: 보는 쪽 왼팔은 팔꿈치에서 굽혀 주먹을 아랫가슴으로, 오른팔은 옆구리에 늘어뜨림. 소매는 긴 소매(손목까지).
+  const upL = cap(121, 352, 76, 544, 62, 58), foreL = cap(76, 546, 132, 516, 54, 50);
+  const upR = cap(329, 352, 346, 590, 62, 58);
+  const cuffL = "M92,553 L100,508", cuffR = "M318,580 L374,584";
+  // 지팡이: 주먹 가운데(140,520)에서 세로 -5도(윗끝이 바깥), 윗끝 주먹 위 81, 폭 45 + 선 5 = 50. 아래는 그림 밑으로.
+  const staff = "M-22.5,-76 A22.5,22.5 0 0 1 22.5,-76 L22.5,260 L-22.5,260 Z", staffSh = "M9,-97 A22.5,22.5 0 0 1 22.5,-76 L22.5,260 L9,260 Z";
+  const groove = "M-17,-70 Q0,-65 17,-70";
+  // 주먹: 선 포함 세로 110 · 가로 98. 손가락 마디선 셋.
+  const fist = (cx, cy) => `M${cx - 49 + 28},${cy - 52.5} L${cx + 49 - 28},${cy - 52.5} Q${cx + 46.5},${cy - 52.5} ${cx + 46.5},${cy - 26} L${cx + 46.5},${cy + 26} Q${cx + 46.5},${cy + 52.5} ${cx + 21},${cy + 52.5} L${cx - 21},${cy + 52.5} Q${cx - 46.5},${cy + 52.5} ${cx - 46.5},${cy + 26} L${cx - 46.5},${cy - 26} Q${cx - 46.5},${cy - 52.5} ${cx - 21},${cy - 52.5} Z`;
+  const fingers = (cx, cy) => `M${cx - 24},${cy - 18} L${cx + 30},${cy - 18} M${cx - 24},${cy + 4} L${cx + 30},${cy + 4} M${cx - 24},${cy + 26} L${cx + 30},${cy + 26}`;
+  const thumb = (cx, cy) => `M${cx - 36},${cy - 36} Q${cx - 6},${cy - 46} ${cx + 28},${cy - 36}`;
+  // 머리: 귀 위의 흰 머리 테 둘, 귀, 대머리 얼굴(살 덩이 y 40~220 · 폭 142), 긴 곧은 코, 짧은 흰 수염.
+  const tufL = "M150,86 Q104,88 101,132 Q102,176 150,180 Z", tufR = "M300,86 Q346,88 349,132 Q348,176 300,180 Z";
+  const earL = "M158,128 Q138,126 138,150 Q138,174 158,172 Z", earR = "M292,128 Q312,126 312,150 Q312,174 292,172 Z";
+  const face = "M154,140 C154,72 182,37.5 225,37.5 C268,37.5 296,72 296,140 L296,190 Q296,236 225,240 Q154,236 154,190 Z";
+  const faceSh = "M262,48 Q296,74 296,140 L296,190 Q296,218 270,230 Q284,150 262,48 Z";
+  const nose = "M213,172 Q210,206 214,230 L236,230 Q240,206 237,172 Q225,166 213,172 Z", noseLine = "M213,176 Q210,206 214,222";
+  const beard = "M154,170 Q160,214 205,230 L214,227 Q225,223.5 236,227 L245,230 Q290,214 296,170 L296,215 Q290,262 225,296 Q160,262 154,215 Z";
+  const beardSh = "M296,170 L296,215 Q290,262 225,296 Q262,262 272,215 Q276,190 296,170 Z";
+  const brows = `${l("M170,136 L208,136", "bar")}${l("M242,136 L280,136", "bar")}`;
+  const eyes = `${dot(189, 164, 6.5)}${dot(261, 164, 6.5)}`;
+  const mouth = l("M205,254 L245,254");
+  return `<g class="client">
+  ${layer(f(coat, "coat") + f(coatSh, "coat-sh"), l(coat) + l(seam, "thin"))}
+  ${layer(f(neck, "skin-sh"), l(neck, "thin"))}
+  ${layer(f(colL, "coat") + f(colR, "coat"), l(colL) + l(colR))}
+  ${layer(f(upL, "coat") + f(foreL, "coat"), l(upL) + l(foreL) + l(cuffL, "thin"))}
+  ${layer(f(upR, "coat-sh"), l(upR) + l(cuffR, "thin"))}
+  <g transform="translate(140,520) rotate(-5)">${layer(f(staff, "wood") + f(staffSh, "wood-sh"), l(staff) + l(groove, "thin"))}</g>
+  ${layer(f(fist(140, 520), "skin"), l(fist(140, 520)) + l(fingers(140, 520), "thin") + l(thumb(140, 520), "thin"))}
+  ${layer(f(fist(350, 620), "skin"), l(fist(350, 620)) + l(fingers(350, 620), "thin") + l(thumb(350, 620), "thin"))}
+  ${layer(f(tufL, "beard") + f(tufR, "beard"), l(tufL) + l(tufR))}
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(faceSh, "skin-sh") + f(nose, "skin-sh"), l(face) + l(noseLine, "thin"))}
+  ${layer(f(beard, "beard") + f(beardSh, "beard-sh"), l(beard))}
+  <g class="line">${brows}${eyes}${mouth}</g>
+</g>`;
+}
+
+{
+  const id = "in-client-lamberto", [vars, map] = palVars();
+  const body = `<rect width="1024" height="1536" fill="var(--in-bg)"/><g style="${vars}" transform="scale(2.275556)">${lamberto()}</g>`;
+  document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="${id}" data-map="${map}"><h2>${id}</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${body}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) { const t = document.getElementById(hash); if (t) { document.body.classList.add("solo"); t.classList.add("solo-target"); } }
+</script>
+</body>
+</html>
