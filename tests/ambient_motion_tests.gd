@@ -27,6 +27,7 @@ const BLINK_BOXES := {
 	"cataldo.png": Rect2i(174, 190, 100, 23),
 	"clara.png": Rect2i(161, 221, 127, 22),
 	"concetta.png": Rect2i(167, 243, 108, 22),
+	"domenico.png": Rect2i(173, 234, 104, 22),
 	"emilio.png": Rect2i(158, 222, 133, 23),
 	"ferruccio.png": Rect2i(180, 222, 85, 19),
 	"giovanna.png": Rect2i(151, 224, 115, 22),
@@ -44,6 +45,7 @@ const BLINK_BOXES := {
 	"pasqua.png": Rect2i(171, 232, 108, 20),
 	"pippo.png": Rect2i(192, 247, 94, 16),
 	"prudenza.png": Rect2i(160, 218, 88, 21),
+	"ricciarda.png": Rect2i(173, 249, 104, 23),
 	"sandro.png": Rect2i(190, 196, 102, 21),
 	"silvio.png": Rect2i(176, 213, 100, 20),
 }

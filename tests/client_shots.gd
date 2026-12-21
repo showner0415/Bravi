@@ -42,6 +42,8 @@ const SHOTS := [
 	["counter-nofri", "res://data/commissions/chains/vineyard_1.tres"],
 	["counter-cataldo", "res://data/commissions/chains/ferry_1.tres"],
 	["counter-lamberto", "res://data/commissions/story/rite_lamberto.tres"],
+	["counter-ricciarda", "res://data/commissions/chains/widow_1.tres"],
+	["counter-domenico", "res://data/commissions/chains/lastsheath_1.tres"],
 ]
 ## 미끄러짐(0.45초)이 끝나고 한참 뒤에 찍는다.
 const SETTLE_MSEC := 900

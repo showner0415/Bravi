@@ -1361,3 +1361,31 @@
 - 손과 팔 이음은 프롬프트에 글로 못 박아야(손가락 수 · 주먹 꼴 · 소매에서 손목 · 어깨까지의 이음) 셋째 장에서야 통과했다. 둘째 장까지는 늘어뜨린 팔이 뻣뻣했다.
 - 지팡이 굵기는 "two fifths of the fist"처럼 숫자로 말해도 하한(주먹 높이의 0.45 안팎) 근처에 머문다 — 굳은 자의 하한 아래로 근소하게 걸리기 쉽다.
 - 상한 없이 눈 확인 · 블라인드를 먼저 돌리고, 굳은 자 근소 실패는 사용자가 받을지 고른다.
+
+### 계획 119b (2026-12-21, 의뢰인 둘 — 리차르다 · 도메니코. 쓴 장 4(리차르다 3 + 도메니코 1), 상한 없음 — 8306)
+
+모델 `gpt-6.3-astra` · `high` · `read-only`(사용자가 6.2-sol 대신 6.3-sol로 바꾸라 했으나 첫 호출이 7초 만에 거절돼 — "The 'gpt-6.3-sol' model is not supported when using Codex with a ChatGPT account" — 그림 없음 · 장으로 안 셈, 선택창에서 6.3-astra를 고름). 호출은 하나씩, 입력 스케치 하나. 호출마다 전후 `git status` 같음 · codex config sha 같음. 기록 원본: `%TEMP%\bravi-119b\gen-*-record.txt` · `gen-log.md`.
+
+판 S0의 답(사용자): 스케치가 블라인드에 두 번 걸렸다(리차르다 "수녀 → 두건 쓴 여인 · 수도사", 칼띠 · 통 테를 못 읽음 / 도메니코 가로로 든 빈 칼집이 "총 · 석궁 · 무기"). 도메니코 = 짓던 칼집(한쪽 솔기가 벌어진 납작한 가죽)과 바늘(8330), 리차르다 = 머릿것 없이 틀어 올린 머리 + 검은 리본 · 작은 나무 통을 팔에 끼고 칼띠는 다른 손에 늘어뜨림(8331), 색은 쪽빛 `#62628F` · 이끼빛 `#8A8F6C` 그대로(8332), 같은 날 무리 판 의뢰인은 견줌 줄에 안 넣음(8333).
+
+| # | 사람 | 시도 | 입력 · thread | 결과 |
+|---|---|---|---|---|
+| 1 | ricciarda | 1 | `docs/style/prompts/119b-ricciarda.txt`, 스케치 `generated/in/119b-in-client-ricciarda.png`. thread `01a296f3-e192-7d01-becb-44ae8a8479af` | `docs/style/generated/119b-ricciarda.png` sha `783A6C0C…2760`(누적 1) → 버림 — 블라인드가 입을 "꿰맨 입", 칼띠를 "막대 · 열쇠"로 읽음, 굳은 자 FAIL 셋. 사용자 "한 장 더" |
+| 2 | domenico | 1 | `119b-domenico.txt`, 스케치 `119b-in-client-domenico.png`. thread `01a296f5-981c-7cb2-9bce-38d416a9c650` | `docs/style/generated/119b-domenico.png` sha `7C95F266…E076`(누적 2) → 받음(판 G1: 블라인드 "가죽 · 바느질 장인", 무기 아님, 손 · 팔 걸림 없음) — 사용자가 받음(8334) |
+| 3 | ricciarda | 2 | `119b-ricciarda-2.txt`. thread `01a29744-14d7-7092-967a-4b347f029d73` | `generated/119b-ricciarda-2-t2.png` sha `F5DCF678…4C77`(누적 3) → 버림 — 입 · 칼띠는 고쳐졌으나 팔 옆에 뜬 가는 선 둘 · 눈에서 먼 눈썹 · 띠 쥔 손 뭉툭함, 자 근소 둘(띠 끝 642 / 632 · 통 0.89 / 0.9). 사용자 "한 장 더" |
+| 4 | ricciarda | 3 | `119b-ricciarda-3.txt`. thread `01a29748-de23-78d3-adda-35b7a5c4e3c5` | `generated/119b-ricciarda-3-t3.png` sha `D72A3489…D273`(누적 4) → 받음(판 G3) — 자 FAIL 1(띠 끝 고리 635, 한계 632, 3px), 블라인드 "통 가게 일꾼 · 허리띠 / 칼띠 · 무기 아님 · 뜬 선 0", 남은 걸림: 눈썹이 눈에서 조금 멂 · 띠 쥔 손 조금 뭉툭 · 상중 분위기는 안 읽힘. 사용자가 받음(8335) |
+
+한 사람에 세 장이 나와 넷째는 사용자에게 여쭙고 돌리기로 했으나 셋째 장을 받아 돌리지 않음.
+
+손질(생성 0장):
+- 리차르다: 바탕 지우기 → `fitclient.ps1` 450×675. 칠 옮김 없음. 게임 그림 `assets/art/clients/ricciarda.png` sha `37A8A21B…2646`. 굳은 자 PASS 18 · FAIL 1(mk-belt 띠 끝 635, 문턱 632).
+- 도메니코: 바탕 지우기 → `fitclient.ps1` 450×675 → 칠 옮김 앞치마 `7F7F59` → `8A8F6B`(옮기기 전 `colour-spec`이 dH 8.6 · dY 0.06으로 FAIL(한계 4도 / 0.03), 옮긴 뒤 dH 0.3 · dY 0.001 통과 · `colour-rule` 앞뒤 모두 통과). 게임 그림 `assets/art/clients/domenico.png` sha `89CF0BD5…7DAA`. 굳은 자 PASS 16 · FAIL 3(mk-sheath 칼집 길이 242px = 1.35 Fh, 문턱 1.3 · mk-stache 콧수염 블롭 1 / 턱선 아래 머리털 화소 68 · face-props 1px) — 눈 판정은 통과라 사용자가 받음.
+- 받은 장의 근소한 자: 도메니코 칼집 길이 1.35 Fh(문턱 1.3) · 리차르다 띠 끝 635(문턱 632).
+- 다른 의뢰인 마흔 · 짝 전신 아홉의 sha256이 작업 0의 `hashes.txt`와 같음(바뀐 것 0).
+
+감은 눈 장: 눈 점 지름 16 → 덮개 `docs/style/tools/blink-ricciarda.psd1`(선 `#27160E` · 굵기 6 · 길이 21, 지움 상자 둘, 아래눈꺼풀 선은 상자 밖) · `blink-domenico.psd1`(선 `#2E1C10` · 굵기 6 · 길이 19, 지움 상자 둘 — 굵은 눈썹이 상자에 안 듦), `-Verify` outside_changed=0 · foreign_color=0 · allow_hits=other:0,protect:0. W2 눈 판정(뜬 눈 장과 감은 눈 장을 나란히): 두 사람 모두 붙임.
+
+배운 것:
+- 가로로 든 빈 칼집은 뜻을 모르는 눈에 무기로 읽힌다 — 짓던 칼집과 바늘처럼 일하는 손의 소품으로 바꿔야 읽혔다.
+- 머릿것 · 흰 천은 수녀 · 수도사로 읽힌다 — 머리를 드러내고 짙은 옷색으로 상중을 말해도 상중 분위기는 잘 안 읽힌다.
+- 한 사람에 세 장이 나오면 사용자에게 넷째를 여쭙는다(상한은 없으나 질이 안 오를 때의 멈춤).
