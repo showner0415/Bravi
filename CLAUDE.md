@@ -53,7 +53,7 @@
 
 - 상대는 **파츠 분리 구조**(머리, 모자, 몸통, 팔, 손, 칼, 다리)로 만들고 관절에서 돌린다. 예비 동작은 애니메이션 없이도 읽혀야 한다.
 - 소리의 기준은 `docs/style/SOUND_BIBLE.md`(류트 중심 · 비올 곁 · 그림 재질을 따름, 음악 · 효과음 · 웅얼거림 모두 ElevenLabs로 만들고 `tools/sound/`로 손질한 파일 97개가 `assets/audio/`에 있다 — 계획 A02b · A07). 2026-12-09부터 소리는 처음부터 새로 짠다(결정 6001).
-- 애셋은 `assets/MANIFEST.md`에 적는다. 화풍 기준은 `docs/STYLE_BIBLE.md` · `docs/style/STYLE_SPEC.md`. 이미지 생성은 메인이 Codex CLI로, 모델 `gpt-6.2-sol` · 추론 `high`를 호출마다 명시하고 돌리기 전에 장 수를 알린다. 그림 준비 하위 에이전트는 `sonnet`, 판 하나마다 새로.
+- 애셋은 `assets/MANIFEST.md`에 적는다. 화풍 기준은 `docs/STYLE_BIBLE.md` · `docs/style/STYLE_SPEC.md`. 이미지 생성은 메인이 Codex CLI로, 모델 `gpt-6.3-sol` · 추론 `high`를 호출마다 명시하고 돌리기 전에 장 수를 알린다. 그림 준비 하위 에이전트는 `sonnet`, 판 하나마다 새로.
 - 참고 스크린샷은 느낌만 참고한다(따라 그리기 · 이름 · 참고 이미지 넣기 금지 — 예외와 경위는 세부 파일).
 
 ## 8. 폴더 (세부는 `docs/rules/art-and-folders.md`)
