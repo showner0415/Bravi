@@ -166,6 +166,8 @@ func avoids_habit() -> bool:
 @export var excluded_flags := PackedStringArray()
 ## 해냈을 때만 남기는 플래그(계획 065 결정 1587). 문턱은 팁 문턱, 해냄 값이 음수인 궂은일은 충족도 > 0(R09c 5126). sets_flags와 달리 결과로 갈린다.
 @export var success_flags := PackedStringArray()
+## 충족도 100(뜻이 있는 판은 뜻까지)일 때만 남기는 플래그(R13g 5450). 비면 정산 그대로.
+@export var perfect_flags := PackedStringArray()
 
 
 ## 가진 플래그로 목록에 서는가(결정 752).

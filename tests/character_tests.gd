@@ -89,6 +89,7 @@ func _entry_of(c: Commission, path: String) -> Dictionary:
 	var flags := PackedStringArray()
 	flags.append_array(c.sets_flags)
 	flags.append_array(c.success_flags)
+	flags.append_array(c.perfect_flags)
 	flags.append_array(c.requires_flags)
 	flags.append_array(c.excluded_flags)
 	var opp_name := ""

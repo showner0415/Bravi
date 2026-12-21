@@ -429,13 +429,13 @@ static func _never_stands(tale: TaleData, tales: Array, t: Dictionary, day: int,
 	return false
 
 
-## 이야기의 의뢰나 짝이 이 플래그를 남기는가(sets_flags · success_flags — DayState가 남기는 두 길).
+## 이야기의 의뢰나 짝이 이 플래그를 남기는가(sets_flags · success_flags · perfect_flags — DayState가 남기는 세 길).
 static func _makes_flag(tale: TaleData, flag: String) -> bool:
 	if tale.commission == null:
 		return false
 	var commissions: Array[Commission] = [tale.commission, tale.commission.partner]
 	for commission in commissions:
-		if commission != null and (commission.sets_flags.has(flag) or commission.success_flags.has(flag)):
+		if commission != null and (commission.sets_flags.has(flag) or commission.success_flags.has(flag) or commission.perfect_flags.has(flag)):
 			return true
 	return false
 

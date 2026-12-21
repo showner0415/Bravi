@@ -85,6 +85,8 @@ var _story_retry_day := 0
 ## 끝까지 들은 사연 글 {글: true}. 저장하지 않고 날을 넘어 산다 — U01 결정 6006 · 6013(실행의 사전은 GameSession이 넘긴다).
 var heard_dialogues: Dictionary = {}
 
+## 완벽 플래그의 문턱 — 충족도의 끝값, R13g 5450.
+const PERFECT_SCORE := 100
 ## 저장에서 읽는 플래그의 상한(결정 1590). 한 표시는 64자까지다.
 const FLAG_READ_LIMIT := 4096
 const FLAG_TEXT_LIMIT := 64
@@ -869,6 +871,10 @@ func finish_duel(record: DuelRecord) -> bool:
 		for flag in commission.success_flags:
 			if flag != "" and not flags.has(flag):
 				flags.append(flag)
+		if int(result["score"]) >= PERFECT_SCORE and (commission.intent == null or str(result.get("intent_state", "")) == "done"):
+			for flag in commission.perfect_flags:
+				if flag != "" and not flags.has(flag):
+					flags.append(flag)
 		if _story_on():
 			flags = StoryLine.with_tally(flags, StoryLine.tally(flags) + 1)
 	var settled_tale := _current_tale()
