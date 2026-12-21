@@ -12,6 +12,7 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 const KNOCKED := &"armKnocked"
 const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
+const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_05", "opponent_06", "opponent_07"]
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)
@@ -166,30 +167,67 @@ func t860_hit_art_data() -> String:
 			_expect(errs, alpha_diff == 0, "head_hit의 알파가 head와 다른 화소 %d" % alpha_diff)
 			_expect(errs, hi.x < 0 or (lo.x >= FACE_MIN.x and lo.y >= FACE_MIN.y and hi.x <= FACE_MAX.x and hi.y <= FACE_MAX.y),
 					"바뀐 화소의 상자 %s~%s가 얼굴 상자 밖" % [lo, hi])
-	if art.arm_knocked != null:
-		var knocked := art.arm_knocked
-		_expect(errs, knocked.key == KNOCKED, "arm_knocked의 열쇠가 armKnocked가 아님")
-		_expect(errs, art.arm_arts.size() == 3, "arm_arts 수가 3이 아님: %d" % art.arm_arts.size())
-		for arm_art in art.arm_arts:
-			_expect(errs, arm_art != knocked and arm_art.key != KNOCKED, "arm_arts에 쳐내진 팔이 들어 있음")
-		var parts: Array = []
-		for layer in knocked.layers:
-			parts.append(layer.part)
-			if layer.part == DT.Part.SWORD_HAND:
-				_expect(errs, layer.outline.size() >= 3, "주먹 층에 outline이 없음")
-			if layer.part == -1:
-				_expect(errs, layer.tip.x >= 0.0, "칼 층에 tip이 없음")
-		_expect(errs, parts == [-1, 3, 4], "층의 part가 -1 · 3 · 4가 아님: %s" % [parts])
-	# 시범 한 명: 바르톨로 말고는 두 칸이 비어 있다.
+	# G06b: 바르톨로 + 넷(합성)은 쳐내진 팔 칸을 가진다
+	var knocked_arts: Array[OpponentArt] = []
+	for stem in KNOCKED_STEMS:
+		var k_opp := load("res://data/opponents/%s.tres" % stem) as OpponentData
+		if k_opp == null or k_opp.art == null:
+			errs.append("%s의 그림이 없음" % stem)
+			continue
+		knocked_arts.append(k_opp.art)
+		_check_knocked(errs, stem, k_opp.art)
+	# 바르톨로 말고는 head_hit이 비어 있고, 쳐내진 팔은 위 여섯(과 그 몸을 빌린 상대)만 가진다.
 	var dir := DirAccess.open("res://data/opponents")
 	for file in dir.get_files():
-		if not file.begins_with("opponent_") or not file.ends_with(".tres") or file == OPPONENT_PATH.get_file():
+		if not file.begins_with("opponent_") or not file.ends_with(".tres"):
 			continue
 		var other := load("res://data/opponents/" + file) as OpponentData
+		if other == null or other.art == null:
+			continue
+		_expect(errs, other.art.head_hit == null, "%s의 그림에 head_hit이 있음" % file)
 		# 바르톨로의 몸을 빌린 상대는 같은 그림 자원이라 뺀다(빌린 몸 — 결정 842)
-		if other != null and other.art != null and other.art != art:
-			_expect(errs, other.art.head_hit == null and other.art.arm_knocked == null, "%s의 그림에 맞은 순간 칸이 있음(시범 한 명)" % file)
+		if other.art != art and not knocked_arts.has(other.art):
+			_expect(errs, other.art.arm_knocked == null, "%s의 그림에 쳐내진 팔이 있음(G06b 넷 + 바르톨로)" % file)
 	return _result(errs)
+
+
+## 바르톨로와 합성 넷이 같게 받는 arm_knocked 꼴 검사.
+func _check_knocked(errs: Array[String], stem: String, art: OpponentArt) -> void:
+	var knocked := art.arm_knocked
+	if knocked == null:
+		errs.append("%s의 arm_knocked가 없음" % stem)
+		return
+	_expect(errs, knocked.key == KNOCKED, "%s arm_knocked의 열쇠가 armKnocked가 아님" % stem)
+	_expect(errs, art.arm_arts.size() == 3, "%s arm_arts 수가 3이 아님: %d" % [stem, art.arm_arts.size()])
+	for arm_art in art.arm_arts:
+		_expect(errs, arm_art != knocked and arm_art.key != KNOCKED, "%s arm_arts에 쳐내진 팔이 들어 있음" % stem)
+	var parts: Array = []
+	var sword_layer: ArmLayer = null
+	for layer in knocked.layers:
+		parts.append(layer.part)
+		if layer.part == DT.Part.SWORD_HAND:
+			_expect(errs, layer.outline.size() >= 3, "%s 주먹 층에 outline이 없음" % stem)
+		if layer.part == -1:
+			sword_layer = layer
+			_expect(errs, layer.tip.x >= 0.0, "%s 칼 층에 tip이 없음" % stem)
+	_expect(errs, parts == [-1, 3, 4], "%s 층의 part가 -1 · 3 · 4가 아님: %s" % [stem, parts])
+	if sword_layer == null:
+		return
+	# 칼 층의 텍스처는 그 상대의 폴더 안, 단위는 armUp 칼 층(합성) 또는 제 소매 층(생성 — K1은 armUp과 배율이 다르다)과 같다.
+	var folder: String = art.head.texture.resource_path.get_base_dir() + "/"
+	_expect(errs, sword_layer.texture.resource_path.begins_with(folder), "%s 칼 층 텍스처가 그 상대 폴더 밖: %s" % [stem, sword_layer.texture.resource_path])
+	var up_layers: Array = []
+	for arm_art in art.arm_arts:
+		if arm_art.key == &"armUp":
+			up_layers = arm_art.layers
+	var same_units := false
+	for layer in up_layers:
+		if layer.part == -1:
+			same_units = same_units or sword_layer.units_per_px == layer.units_per_px
+	for layer in knocked.layers:
+		if layer.part == 3:
+			same_units = same_units or sword_layer.units_per_px == layer.units_per_px
+	_expect(errs, same_units, "%s 칼 층 units_per_px가 armUp 칼 층 · 제 소매 층과 다름" % stem)
 
 
 func t861_hit_art() -> String:
@@ -294,7 +332,7 @@ func t861_hit_art() -> String:
 			plain_opp.art = plain_opp.art.duplicate() as OpponentArt
 			plain_opp.art.head_hit = null
 			plain_opp.art.arm_knocked = null
-		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 그림에 맞은 순간 칸이 있음(시범 한 명)" % path)
+		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 그림에 맞은 순간 칸이 있음(G06b 넷 + 바르톨로)" % path)
 		var plain_view := _spawn_view()
 		var plain_core := States.make_core(false, path)
 		var plain_thrust := _thrust_of(plain_opp)

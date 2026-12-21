@@ -1470,6 +1470,27 @@ func _m_fist(opp: OpponentView, art: OpponentArt) -> Dictionary:
 	return {"d": 0.0, "w": 1.0}
 
 
+## 합성 팔(결정 8379): 주먹 층이 armUp의 것과 같고 팔 각도도 같으면 주먹 자리가 armUp 그림 그대로라 거리 자를 대지 않는다.
+func _m_fist_shared(art: OpponentArt) -> bool:
+	var up: ArmArt = null
+	for a: ArmArt in art.arm_arts:
+		if a.key == &"armUp":
+			up = a
+	if up == null or not is_equal_approx(up.rotation_deg, art.arm_knocked.rotation_deg):
+		return false
+	var own: ArmLayer = null
+	var base: ArmLayer = null
+	for l: ArmLayer in art.arm_knocked.layers:
+		if l.part == DT.Part.SWORD_HAND:
+			own = l
+	for l: ArmLayer in up.layers:
+		if l.part == DT.Part.SWORD_HAND:
+			base = l
+	if own == null or base == null:
+		return false
+	return own == base or (own.texture == base.texture and own.joint == base.joint and own.units_per_px == base.units_per_px)
+
+
 ## INFO(판정에 안 씀): 쳐내진 팔 칼 층 tip의 전역 x - 주먹 층 가운데의 전역 x. 칼 층(part -1 · tip 있음)이 없으면 0.
 func _m_tip_dx(opp: OpponentView, art: OpponentArt) -> float:
 	var groups: Dictionary = opp.get("_arm_groups")
@@ -1526,7 +1547,9 @@ func _pose_m(item: Dictionary) -> void:
 	var ok := true
 	var fist := {"d": 0.0, "w": 1.0}
 	var tip_dx := 0.0
+	var shared := false
 	if has_arm:
+		shared = _m_fist_shared(art)
 		fist = _m_fist(opp, art)
 		tip_dx = _m_tip_dx(opp, art)
 	match which:
@@ -1538,16 +1561,16 @@ func _pose_m(item: Dictionary) -> void:
 			ok = head == art.head_hit.texture if has_head else head != null
 		"parry":
 			ok = head == state_head and (shown == [M_KNOCKED] if has_arm else shown == groups_before)
-			ok = ok and fist["d"] <= M_FIST_LIMIT * fist["w"]
+			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"])
 		"parry_later":
 			ok = head == state_head and shown == groups_before
 		"parry_disarm":
 			ok = not shown.has(M_KNOCKED) and opp.is_disarmed() and opp.flying_sword() != null
-			ok = ok and fist["d"] <= M_FIST_LIMIT * fist["w"]
+			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"])
 	var diff := _label_diff(labels, _label_points(opp))
 	item["ok"] = ok and diff <= 0.01
 	var arm_deg := (opp.get_node(^"Torso/Arm") as Node2D).rotation_degrees
-	item["line"] = "head_hit=%d,head=%s,groups=%s,fist_d=%.2f,fist_w=%.1f,label_diff=%.3f,tip_dx=%.1f,arm_deg=%.1f" % [int(has_head and head == art.head_hit.texture), "state" if head == state_head else "other", shown, fist["d"], fist["w"], diff, tip_dx, arm_deg]
+	item["line"] = "head_hit=%d,head=%s,groups=%s,fist_d=%.2f,fist_w=%.1f,fist=%s,label_diff=%.3f,tip_dx=%.1f,arm_deg=%.1f" % [int(has_head and head == art.head_hit.texture), "state" if head == state_head else "other", shown, fist["d"], fist["w"], "shared" if shared else "own", diff, tip_dx, arm_deg]
 
 
 func _pose_i(item: Dictionary) -> void:

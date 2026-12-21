@@ -260,12 +260,12 @@ func _t184_arm_art(errs: Array[String]) -> void:
 
 ## 다른 여덟의 그림 데이터 파일 해시(058c 작업 11 시점). 멧돼지의 그림이 사람의 그림 데이터를 건드리지 않았다는 지킴이다.
 const OTHER_ART_SHA := {
-	"agostino": "23cf55865135d46073ebf9bba2269626e8a1aff35ebe0266a3efbfcdb7eed9d6",
+	"agostino": "eb068e2ba8252d33b1648d37f7981069b6094b9f81bc506cb160575b49cfec37",
 	"bartolo": "8dbcff861948d1e1aa4a57611adfc1271b2bc279f1d930740c28a4348f826f58",
-	"beatrice": "d04fcad56dcd3fc37832b00a2ac8df805330637fe1654a5114b2e95927ce6cfb",
-	"bruno": "2eb61d0c024e22178884de192e18851e94b9f33790065e5f87df3f8ff49efcb2",
+	"beatrice": "82cac6a25a3f754288ecd29282cffb569ec881c24d0f8a11a6c8bfd8d4d5d0bc",
+	"bruno": "dea82616dc343280643a666565d446d5f611572cdcda19ebed8bb1ba41eb2bb9",
 	"cornelia": "9ce6b056d7094299226e08b7f50068ef4d85dffe9e9c51fd349de40994a05c2a",
-	"guglielmo": "8d81a9aea565dfc41c58d89d6577f7498b94064c06040d8cc0907a4c71aeee42",
+	"guglielmo": "56522151439ad0cde1dd3acbb132f72d72d49c3e412dc93ba3ffba69fa892a33",
 	"lorenzo": "873094b9e238b045ac685ce4d5b77c57b45cbd0b71ed283b708684bbe8e927eb",
 	"serafina": "c5a310bc2ed603be56f018ee558b1add3dd3a8848a62067805c092fccc2a12d6",
 }
