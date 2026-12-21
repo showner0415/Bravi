@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "모자 장인 클라라"
+door_hint = "손님이 늘었다며 들뜬 낯이다"
 dialogue = "지난번 판 뒤로 구경하던 사람 몇이 제 가게에 들러 모자를 써 보고, 몇은 사 갔어요. 로산나가 또 판을 벌인다길래 이번엔 쫓지 않고 제 가게 앞으로 불렀어요. 그 여자는 가면을 스치면 고쳐 쓰고 위아래로 찔러요.
 앞문을 열어 두고 볼게요. 가면은 그 여자가 무너진 뒤에야 벗겨지니 서두르지 마세요. 다른 데를 베면 손님들이 야유해요."
 opponent = ExtResource("4_opponent")

@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "포목상 에밀리오"
+door_hint = "비단 값 얘기에 언짢은 낯이다"
 dialogue = "베아트리체한테서 비단 값을 끝내 못 받았소. 외상 장부는 접고 이제 현금만 받는데, 세관이 영수증 없는 묵은 비단은 밀수라며 압류를 걸었고, 그 시비에 맞은편 의뢰소의 세라피나가 대리로 섰소. 그 여자는 물러서면 파고드오.
 몸통에 한 줄이면 족하오. 그 의뢰소와는 다음 장날에도 마주칠 테니 팔과 얼굴은 두시오. 다른 데를 베면 값을 깎겠소."
 opponent = ExtResource("4_opponent")

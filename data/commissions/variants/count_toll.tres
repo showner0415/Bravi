@@ -13,6 +13,7 @@ script = ExtResource("3_cond")
 [resource]
 script = ExtResource("1_commission")
 client_name = "젊은 백작 레안드로"
+door_hint = "포도주 얼룩진 망토를 털고 있다"
 dialogue = "세관의 코르넬리아가 성문에서 내 마차를 세우고 포도주 통마다 송곳을 박았네. 백작 가의 문장이 찍힌 마차일세. 모욕은 칼로 갚는 법이지. 그 여자는 제복을 세 번 스치면 검사필 빗금을 긋네.
 첫 피 한 방울이면 족하네. 관리를 크게 다치게 하면 내 이름이 온 거리에 오르내릴 테니. 그 이상은 바라지 않네."
 opponent = ExtResource("4_opponent")

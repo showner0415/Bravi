@@ -26,6 +26,7 @@ few_touches_suspicion = 15
 [resource]
 script = ExtResource("1_commission")
 client_name = "바르톨로의 누이 이네스"
+door_hint = "오라버니 결투장 뭉치를 들고 왔다"
 dialogue = "그날 뒤로 오라버니가 이를 갈며 결투장을 더 내고 다녀요. 아버지 칼이 무거워 베기가 길어졌대요. 이어 베다가 한 번 멈칫하고 한 박을 더 베요. 막히면 성질을 못 이기고 크게 휘두르고요.
 마지막으로 한 번만 더 져 주세요. 봐준 티가 나면 더 날뛰어요. 몇 번은 막고 받아쳐 주시되, 이겨 버리시면 안 돼요."
 opponent = ExtResource("4_opponent")

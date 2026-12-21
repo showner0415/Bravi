@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
+door_hint = "도장 소식을 전하려 들떠 있다"
 dialogue = "도장이 다시 문을 열었어요. 마루 셈은 접고 사범님께 제자들 발 수업을 청했더니 조건을 거셨어요. 제 쪽 대리인이 사범님 칼 든 팔에 한 줄을 그으면 춤 박자도 칼만큼 배울 만하다고 인정하시겠대요. 그분은 막기만 하면 꾸짖듯 찔러요.
 팔에 한 줄만, 군더더기 없이요. 다른 데는 스치기만 해도 사범님이 그만큼 수업을 깎으신대요. 봐주지 말라셨으니 봐주지도 마시고요."
 opponent = ExtResource("4_opponent")

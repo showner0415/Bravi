@@ -14,6 +14,7 @@ target_part = 5
 [resource]
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
+door_hint = "광장 조장 이야기에 눈살을 찌푸린다"
 dialogue = "광장 조장이 된 브루노가 이젠 제 무도회 앞 줄까지 지키겠다며 제자들 발을 또 밟았어요. 판 둘레를 돌던 걸음이 칼에도 붙어서, 휩쓸다가 둥글게 한 바퀴를 돌려요. 그 다리를 두 번 건드리면 다리를 베고 위로 치켜 올리는 건 그대로고요.
 조장이면 남의 박자부터 지켜야지요. 그 다리에 한 줄만 그어 주세요. 다른 곳은 건드리지 마시고, 둥글게 도는 칼은 떼지 말고 끝까지 따라가세요."
 opponent = ExtResource("4_opponent")

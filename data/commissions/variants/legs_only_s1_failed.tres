@@ -14,6 +14,7 @@ target_part = 5
 [resource]
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
+door_hint = "브루노 이야기에 고개를 젓는다"
 dialogue = "조장 첫날 아침 판이 시원찮게 끝난 뒤로 브루노가 더 뻣뻣해졌어요. 판 둘레를 돌던 걸음대로 칼도 휩쓸다가 둥글게 한 바퀴를 돌려요. 그 다리를 두 번 건드리면 다리를 베고 위로 치켜 올리고요.
 어제는 제 무도회 앞에서 줄을 세운다며 제자 발을 밟았어요. 그 잘난 다리에 한 줄만 그어 주세요. 둥글게 도는 칼은 떼지 말고 끝까지 따라가세요."
 opponent = ExtResource("4_opponent")

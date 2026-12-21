@@ -24,6 +24,7 @@ steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("st
 [resource]
 script = ExtResource("1_commission")
 client_name = "품팔이 토마소"
+door_hint = "염료 통을 지고 숨을 고른다"
 dialogue = "요즘 강 위 염색장에서 통을 나르는 품을 팝니다. 건너편 의뢰소는 로렌초 나리를 빌려준 값을 판마다 셈한다더군요. 그래서 나리는 아침마다 다리 위에서 시비를 거십니다. 칼이 세 번 스치면 나리는 성나서 뛰어드십니다.
 먼저 칼 든 팔을 스쳐 두시고, 그다음 나리 머리에 한 줄 그어 주십시오. 그 줄이면 한철은 거울 앞에서 나오지 않으실 겁니다. 팔보다 먼저 머리엔 칼끝도 대지 마십시오. 가진 건 이것뿐입니다."
 opponent = ExtResource("4_opponent")

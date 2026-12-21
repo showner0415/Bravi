@@ -13,6 +13,7 @@ script = ExtResource("3_first_blood")
 [resource]
 script = ExtResource("1_commission")
 client_name = "대금업자 비토리오"
+door_hint = "멋쟁이 소문에 눈을 가늘게 뜬다"
 dialogue = "입문 시험을 깔끔히 넘지 못한 그 멋쟁이가 거울 앞에서 혼자 칼을 고쳤다더군. 뛰어든 뒤에 칼을 가슴께로 거두고 한 박 쉬었다가 다시 찌른다오. 그 입으로 또 나를 사기꾼이라 했소. 칼이 세 번 스치면 성나서 뛰어드는 건 여전하고.
 혼자 고친 칼이 얼마나 가는지 봅시다. 피 한 방울이면 되오. 얼굴은 두시오."
 opponent = ExtResource("4_opponent")

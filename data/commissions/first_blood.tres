@@ -26,6 +26,7 @@ line = "그자 칼을 받아넘기는 걸 장터 사람들이 봤다더군. 한�
 script = ExtResource("1_commission")
 moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "포목상 에밀리오"
+door_hint = "분을 삭이며 장부를 움켜쥐고 있다"
 dialogue = "바르톨로 그 작자가 장터 한복판에서 내 이름을 더럽혔소. 피 한 방울이면 족하오. 죽일 것까진 없고, 얼굴은 건드리지 마시오. 다음 장날에도 마주쳐야 하니. 공격이 자꾸 막히면 성질을 못 이기고 크게 휘두른다는 말도 있소.
 듣자 하니 그자는 찌르기는 금방 거둬들이지만 베고 나면 한참 허우적댄다 하오."
 opponent = ExtResource("4_opponent")

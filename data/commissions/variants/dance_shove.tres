@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "무용 교사 오르솔라"
+door_hint = "다친 제자를 데리고 와 서 있다"
 dialogue = "제빵사 굴리엘모가 또 빵 수레를 끌고 제 연습 마당을 가로지르다 제자를 밀쳐 넘어뜨렸어요. 박자도 못 맞추는 것들이 길을 막는대요. 그 사람은 붙어 있으면 셋째에 밀쳐요.
 밀친 그 팔에 한 줄만 그어 주세요. 다른 데는 건드리지 마시고요. 군더더기 없이 끝내 주시면 덤을 얹을게요."
 opponent = ExtResource("4_opponent")

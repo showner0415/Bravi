@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "대금업자 비토리오"
+door_hint = "밀린 가게 세 장부를 펼쳐 들었다"
 dialogue = "모자 가게 베아트리체가 가게 세를 또 미루오. 갚을 날만 되면 칼부터 뽑으니 말이 안 통하오. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베오.
 칼 든 손등에 한 줄이면 되오. 얼굴은 두시오, 모자 가게는 얼굴 장사니. 손이 아물 동안은 칼 대신 장부를 펴겠지."
 opponent = ExtResource("4_opponent")

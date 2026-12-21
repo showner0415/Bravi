@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "대금업자 비토리오"
+door_hint = "셈을 끝낸 장부를 겨드랑이에 꼈다"
 dialogue = "도장 빚을 광장 시합으로 셈하고 나니 셈이 깔끔하더군. 그래서 베아트리체의 밀린 세도 판으로 셈하기로 했소. 구경 값은 세에서 빼 주고, 내 쪽 대리가 그 여자 손등에 한 줄을 그으면 판이 끝나오. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베오.
 얼굴은 두시오. 구경꾼은 모자 가게 얼굴도 보러 오니. 딴 데는 스치기만 해도 판이 지저분해지니 그만큼 제하겠소."
 opponent = ExtResource("4_opponent")

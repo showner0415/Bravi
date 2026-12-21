@@ -1,18 +1,29 @@
 extends RefCounted
 ## T620: DayState의 문밖 읽기(waiting_guests · reachable_waiting — 계획 R13h D2) · T622: 카운터의 문밖 띠(DoorStrip — D1 · D7).
-## 낌새 글(T621)은 C2의 것이다. 로드한 자원은 고치지 않는다(사본을 고친다).
+## T621: 1~30일 판의 낌새 글(D4 · D5 · D6). 로드한 자원은 고치지 않는다(사본을 고친다).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 const Day := preload("res://tests/day_tests.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Pages := preload("res://tests/counter_pages_tests.gd")
 const ExtraTests := preload("res://tests/extra_order_tests.gd")
+const Tables := preload("res://tests/story_tables.gd")
 
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 const COMMISSION_DIR := "res://data/commissions"
 const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
 ## D6의 창: 1~30일 판은 말풍선 한도를 넘으면 FAIL, 그 뒤 판은 INFO.
 const WINDOW_LAST := 30
+## 장의 가장 이른 첫날(075c — 장 표시 없는 first_day는 0이라 못 쓴다). 표에 없는 장은 창 밖(33일 뒤).
+const CHAPTER_EARLIEST := {&"sheath": 5, &"hearing": 20}
+const HINT_MIN := 8
+const HINT_MAX := 20
+## 조건 · 부위 · 수를 흘리는 낱말(D4) — 포함하면 실패. 판 R18 ④ 전에는 기본 글이 답을 미리 주지 않는다.
+const FORBIDDEN := [
+	"첫 피", "피 한", "핏", "져 주", "져 달", "대련", "무장", "해제", "넘어", "쓰러", "받아", "버티", "차례", "끌어", "관중", "구경", "박수", "스치", "스침", "유효", "무너", "덤", "몰래", "들키", "티 안",
+	"머리", "얼굴", "몸통", "가슴", "팔", "칼 든", "손등", "손목", "다리", "깃털", "모자", "챙", "소매", "가면", "완장", "밑창", "장화", "리본",
+	"한 번", "두 번", "세 번", "여러 번", "그어", "긋", "베어", "베기", "찌르", "찔러", "잘라", "갈라",
+]
 
 var _tree: SceneTree
 var _d := Day.new()
@@ -28,6 +39,7 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T620", "name": "문밖 읽기: waiting_guests 차례 · reachable_waiting(첫 카운터 · 한 판 뒤 · 부상 · 마지막 결투 · 손님이 적을 때) · COUNTER 밖 · 저장 0줄 · 편 바꿈", "fn": t620_day_reads},
 		{"id": "T622", "name": "문밖 띠: 카드 · 흐림 · 낌새 칸 · 짝 카드 · 넘침 · 문밖 0 · 자리 · 쪽 듣기 동안 숨김 · 보이는 정도 넷 · 말풍선이 띠를 안 덮음", "fn": t622_strip},
+		{"id": "T621", "name": "낌새 글: 1~30일 판 모두 있음 · 8~20자 · 끝 다 · 따옴표 줄바꿈 숫자 없음 · 금지 낱말 0 · 같은 글은 같은 일의 사본끼리만", "fn": t621_hints},
 	]
 
 
@@ -265,7 +277,80 @@ func t622_strip() -> String:
 	return _result(errs)
 
 
-## D6 집합(1~30일 판 + 장 열쇠 이야기의 판)을 [{c, day}]로. C2의 T621도 이것을 쓴다.
+# ================================================================ T621
+
+## 같은 일의 사본 묶음: 사본 경로 → 대표 경로. 손 목록이 아니라 story_tables에서 짓고 milliner만 손으로 더한다(D4).
+func _same_hint_root() -> Dictionary:
+	var root := {}
+	for row: Dictionary in Tables.RECALL_COPIES:
+		root[String(row["copy"])] = String(row["base"])
+	for row: Dictionary in Tables.DOOR_SLOTS:
+		root[String(row["before"])] = String(row["same_as"])
+	root["res://data/commissions/variants/milliner_hold_pre_mask.tres"] = "res://data/commissions/variants/milliner_hold.tres"
+	return root
+
+
+func _hint_text_problem(text: String) -> String:
+	var n := text.length()
+	if n < HINT_MIN or n > HINT_MAX:
+		return "글자 수 %d" % n
+	if not text.ends_with("다"):
+		return "끝이 다가 아님"
+	if text.contains("\n") or text.contains("\"") or text.contains("'") or text.contains("“") or text.contains("”") or text.contains("‘") or text.contains("’"):
+		return "따옴표 · 줄바꿈"
+	for i in n:
+		if text[i] >= "0" and text[i] <= "9":
+			return "숫자"
+	for word: String in FORBIDDEN:
+		if text.contains(word):
+			return "금지 낱말 '%s'" % word
+	return ""
+
+
+func t621_hints() -> String:
+	var errs: Array[String] = []
+	var root := _same_hint_root()
+	var in_window := {}
+	var group_of_hint := {}
+	var group_hint := {}
+	var rows := window_set()
+	for row: Dictionary in rows:
+		var c: Commission = row["c"]
+		var path := c.resource_path
+		in_window[path] = true
+		# ① ②  ③
+		if c.door_hint.is_empty():
+			errs.append("[①] %s door_hint가 빔" % path)
+			continue
+		var problem := _hint_text_problem(c.door_hint)
+		if problem != "":
+			errs.append("[②③] %s '%s' — %s" % [path, c.door_hint, problem])
+		# ④ 같은 글은 같은 묶음 안에서만, 묶음 안은 같은 글
+		var group: String = root.get(path, path)
+		if group_hint.has(group) and group_hint[group] != c.door_hint:
+			errs.append("[④] %s 묶음의 글이 서로 다름('%s' / '%s')" % [group, group_hint[group], c.door_hint])
+		group_hint[group] = c.door_hint
+		if group_of_hint.has(c.door_hint) and group_of_hint[c.door_hint] != group:
+			errs.append("[④] 다른 판 %s · %s의 낌새가 같음('%s')" % [group_of_hint[c.door_hint], group, c.door_hint])
+		group_of_hint[c.door_hint] = group
+	# ⑤ INFO 둘
+	print("INFO T621 1~30일 낌새 셈 %d" % rows.size())
+	var empty := 0
+	var total := 0
+	for path in _tres_in(COMMISSION_DIR):
+		if in_window.has(path):
+			continue
+		var other := load(path) as Commission
+		if other == null:
+			continue
+		total += 1
+		if other.door_hint.is_empty():
+			empty += 1
+	print("INFO T621 31일 뒤 낌새 빈 판 %d/%d" % [empty, total])
+	return _result(errs)
+
+
+## D6 집합(1~30일 판 + 장 열쇠 이야기의 판)을 [{c, day}]로. T621도 이것을 쓴다.
 func window_set() -> Array:
 	var schedule := load(SCHEDULE_PATH) as DaySchedule
 	var out: Array = []
@@ -276,11 +361,14 @@ func window_set() -> Array:
 				seen[c.resource_path] = true
 				out.append({"c": c, "day": n})
 	for tale: TaleData in schedule.tales:
-		if tale.chapter != &"" and tale.commission != null and TaleLine.first_day(tale, PackedStringArray()) <= WINDOW_LAST:
+		if tale.chapter == &"" or tale.commission == null or not CHAPTER_EARLIEST.has(tale.chapter):
+			continue
+		var first: int = int(CHAPTER_EARLIEST[tale.chapter]) + maxi(tale.chapter_wait_days, 0)
+		if first <= WINDOW_LAST:
 			var tc := tale.commission
 			if not seen.has(tc.resource_path):
 				seen[tc.resource_path] = true
-				out.append({"c": tc, "day": maxi(TaleLine.first_day(tale, PackedStringArray()), 1)})
+				out.append({"c": tc, "day": first})
 	return out
 
 

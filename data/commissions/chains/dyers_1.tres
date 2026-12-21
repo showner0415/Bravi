@@ -20,6 +20,7 @@ script = ExtResource("4_close")
 [resource]
 script = ExtResource("1_commission")
 client_name = "세탁부 넬라"
+door_hint = "물든 빨래를 들고 발을 구른다"
 dialogue = "강 위 염색장이 또 찌꺼기를 흘려서 빨래터 천이 죄다 물들었어요. 길드는 이번에도 염색장 편이라 또 대리인끼리 겨뤄요. 염색장 쪽은 건너편 의뢰소에서 멋쟁이 로렌초를 빌려 세웠고요. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어들어요.
 다리 위에서 아낙들 코앞에 칼끝을 흔들던 그 팔이에요. 무너뜨린 뒤 한 걸음 붙어, 그자 코앞에서 그 팔에 한 줄만 그어 주세요. 다른 데는 베지 마요. 빨래 삯을 모은 돈이라 많진 않아요."
 opponent = ExtResource("5_opponent")

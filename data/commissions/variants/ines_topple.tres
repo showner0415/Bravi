@@ -25,6 +25,7 @@ line = "오라버니 칼이 한 번도 안 닿았대요. 그래서 발이 미끄
 script = ExtResource("1_commission")
 moment_lines = Array[ExtResource("r13g_moment")]([SubResource("moment_1")])
 client_name = "바르톨로의 누이 이네스"
+door_hint = "오라버니 소문에 한숨을 쉬고 있다"
 dialogue = "그날 이기고 나서 오라버니가 더 설치고 다녀요. 이번엔 술집 주인한테까지 결투장을 냈대요. 오라버니는 공격이 막히면 성질을 못 이기고 크게 휘둘러요.
 다치지 않게 세 번만 넘어뜨려 주세요. 피는 보면 안 돼요. 사람들 앞에서 세 번 넘어지면 기가 좀 꺾이겠지요. 제가 보낸 건 오라버니가 모르게요."
 opponent = ExtResource("4_opponent")

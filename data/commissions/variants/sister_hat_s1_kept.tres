@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "바르톨로의 누이 이네스"
+door_hint = "오라버니 일로 조금 밝아진 낯이다"
 dialogue = "오라버니가 베아트리체 외상을 제 입으로 털어놓고 갚겠다고 했어요. 그런데 그 여자는 값보다 망신이 먼저래요. 이번엔 오라버니도 알고 맡기는 거예요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베요.
 모자만 떨어뜨려 주세요. 모자 가게 주인이 제 모자를 떨구면 망신은 그쪽 몫이니까요. 살갗은 건드리지 마세요. 외상은 둘이서 갚을게요."
 opponent = ExtResource("4_opponent")

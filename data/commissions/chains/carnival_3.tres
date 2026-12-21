@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "가면 공방 주인 피포"
+door_hint = "사육제 마지막 날이라며 서두른다"
 dialogue = "사육제 마지막 판일세. 사육제가 끝나는 날엔 모두 가면을 벗는 게 법인데, 그 아이만은 벗지 않겠다며 광장 한복판에 판을 세웠네. 그 아이는 가면을 스치면 가면을 고쳐 쓰고 위아래로 찌르네.
 가면만 떨구게. 무너진 뒤에야 벗겨지니 서두르지 말고. 살갗에 피를 내면 사육제가 피로 끝나네."
 opponent = ExtResource("4_opponent")

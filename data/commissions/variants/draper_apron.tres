@@ -16,6 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "포목상 에밀리오"
+door_hint = "밀가루 자국 난 비단을 펼쳐 든다"
 dialogue = "제빵사 굴리엘모가 또 밀가루 묻은 손으로 내 비단을 주물러 놓고 값은 못 내겠다 하오. 장날마다 이 꼴이오. 그 양반은 붙어 있으면 셋째에 밀치오.
 앞치마 아래 몸통에 한 줄이면 족하오. 내일도 빵은 구워야 하니 팔과 얼굴은 두시오. 다른 데를 베면 값을 깎겠소."
 opponent = ExtResource("4_opponent")

@@ -13,6 +13,7 @@ script = ExtResource("3_cond")
 [resource]
 script = ExtResource("1_commission")
 client_name = "노름꾼 가스파로"
+door_hint = "남의 몫이 걸린 판이라며 웃는다"
 dialogue = "바르톨로가 아버지 칼 찾을 돈이 모자라 내 판에 제 몫을 걸었소. 광장 시합에서 당신이 제빵사 굴리엘모의 첫 피를 먼저 본다에. 그 양반은 붙어 있으면 셋째에 밀치오.
 이기면 그 녀석 칼값이 나오고 내 몫도 조금 나오오. 노름꾼이 남의 집 칼 걱정을 한다고 웃지 마시오. 그 녀석이 지면 내 돈도 날아가니까."
 opponent = ExtResource("4_opponent")

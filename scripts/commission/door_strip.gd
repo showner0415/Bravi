@@ -17,10 +17,10 @@ const MAX_UNITS := 4
 const FACE_SIZE := 52.0
 const SMALL_FACE := 24.0
 const PARTNER_SHIFT := 22.0
-const DIM_MODULATE := Color(1, 1, 1, 0.45)
+const DIM_MODULATE := Color(1, 1, 1, 0.6)
 const PARTNER_TINT := Color(0.62, 0.62, 0.66)
 ## 의뢰인 그림(450x675)의 머리와 어깨 칸 — 비율(5474, 임시. 얼굴 표 장이 본다).
-const FACE_REGION := Rect2(0.15, 0.04, 0.70, 0.47)
+const FACE_REGION := Rect2(0.12, 0.0, 0.76, 0.507)
 const MORE_TEXT := "뒤에 %d명"
 const KIND_SEP := " — "
 
@@ -124,6 +124,10 @@ static func _card(guest: Commission, units: int, level: int) -> Control:
 	if level >= Level.NAME:
 		var name_label := Ui.add_label(card, name_text, 14, Ui.DIM)
 		name_label.name = "Name"
+		# 한 칸 카드에 안 드는 긴 이름("바르톨로의 누이 이네스")은 끝 낱말만 — 잘린 이름 둘이 같아 보였다.
+		var font := name_label.get_theme_font("font")
+		if guest.partner == null and font != null and font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > text_w:
+			name_label.text = name_text.get_slice(" ", name_text.get_slice_count(" ") - 1)
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_label.position = Vector2(text_x, 3)

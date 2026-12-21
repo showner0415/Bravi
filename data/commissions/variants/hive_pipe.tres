@@ -24,6 +24,7 @@ steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("st
 [resource]
 script = ExtResource("1_commission")
 client_name = "양봉가 체칠리아"
+door_hint = "매캐한 연기 냄새를 풍긴다"
 dialogue = "퇴역병 브루노 양반이 밤마다 제 벌통 언덕에 올라 담뱃대를 피웁니다. 연기에 벌들이 성나서 이웃을 쏘고 다니지요. 그만두라 했더니 칼집을 툭툭 칩니다. 그 양반은 다리를 두 번 스치면 다리를 베고 위로 치켜 올립니다.
 먼저 언덕을 오르내리는 그 다리를 스쳐 두시고, 그다음 칼 쥔 손등에 한 줄 그어 주십시오. 담뱃대도 그 손으로 쥐니까요. 다리보다 먼저 손등엔 칼끝도 대지 마십시오. 다른 데를 베면 벌보다 제가 먼저 욕을 먹습니다."
 opponent = ExtResource("4_opponent")

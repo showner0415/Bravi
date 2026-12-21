@@ -27,6 +27,7 @@ line = "받아넘기자마자 칼이 날아갔대요. 오라버니가 이번엔 
 script = ExtResource("1_commission")
 moment_lines = Array[ExtResource("r13g_moment")]([SubResource("moment_1")])
 client_name = "바르톨로의 누이 이네스"
+door_hint = "눈가가 붉은 채 오라버니를 찾는다"
 dialogue = "지난번 일로 오라버니가 더 성을 내요. 봐준 거냐고, 날 놀리는 거냐고요. 오라버니는 공격이 막히면 성질을 못 이기고 크게 휘둘러요.
 이번엔 정정당당하게 이겨 주세요. 피는 보지 말고 칼만 두 번 떨어뜨려서요. 베기를 받아넘기면 칼이 크게 튕기니, 그때 바로 칼 쥔 쪽 위를 치세요. 찌르기를 받아넘긴 뒤엔 손을 쳐도 칼을 안 놓아요."
 opponent = ExtResource("4_opponent")
