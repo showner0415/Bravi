@@ -111,7 +111,7 @@
   - S4 엔딩 뒤: (방향) 굴리엘모 빵집의 아침 줄에 서는 단골이 된다 — 군모 대신 빵 바구니. 〔노트만 → 3막〕
 - 한 번의 놀라움: 피 한 방울에 칼을 거두고 밀친 아이에게 빵값을 물어 준다 — `data/commissions/variants/return_baker.tres` 정산. 복선은 `data/commissions/variants/close_baker.tres` "지고도 실컷 휘둘렀다며 웃고 갔습죠"(지는 것보다 무시당하는 것을 못 견딘다). 그 놀라움이 `data/commissions/chains/veteran_1.tres`의 골목 법("피 한 방울이면 시비를 거두는")으로 되받아 돌아온다 — 이번엔 그가 칼을 뽑지 못해 대리를 산다. 〔판〕
 - 칼과 사연: 휩쓸기(포도주빛). 크게 쓸어 오는 칼은 진영에서 익힌 칼이고, 버릇 "다리를 두 번 스치면 다리를 베고 위로 치켜 올린다"는 남의 발은 밟아도 제 다리는 못 건드리게 하는 성미다. 사연은 `data/commissions/chains/veteran_3.tres`가 해산된 연대와 군적 문서로 칼과 군대를 처음 잇는다. 단은 4~11일차이고 53일차에 늦은 단 하나. 〔판〕
-- 나오는 판: `data/commissions/variants/close_baker.tres` · `data/commissions/variants/return_baker.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/variants/hive_pipe.tres` · `data/commissions/chains/veteran_1.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/chains/veteran_2.tres`(의뢰인은 오타비아 — 그녀의 판에 서는 사람) · 꼬리에서 상대로만: legs_only · `data/commissions/variants/legs_only_s1_kept.tres` · `data/commissions/variants/legs_only_s1_failed.tres`
+- 나오는 판: `data/commissions/variants/close_baker.tres` · `data/commissions/variants/return_baker.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/guild_hat.tres` · `data/commissions/variants/hive_pipe.tres` · `data/commissions/chains/veteran_1.tres` · `data/commissions/chains/veteran_3.tres` · `data/commissions/chains/veteran_2.tres`(의뢰인은 오타비아 — 그녀의 판에 서는 사람) · 꼬리에서 상대로만: legs_only · `data/commissions/variants/legs_only_s1_kept.tres` · `data/commissions/variants/legs_only_s1_failed.tres` · R13b 새 판(날 목록은 R13i): `data/commissions/variants/master_sweep.tres`(의뢰인 검술 사범 아고스티노) · `data/commissions/variants/porter_splash.tres`(의뢰인 품팔이 토마소)
 
 ## guglielmo
 - 이름: 굴리엘모 — 「제빵사 굴리엘모」 · 상대 「굴리엘모」(opponent_07)이자 의뢰인
@@ -213,7 +213,7 @@
   - S4 엔딩 뒤: (방향) 도장을 제자에게 넘기고, 다시 봐주지 않는 대련 상대를 사러 온다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 끝을 보는 판에 선 그가 첫 피에 칼을 내리고 고개를 숙인다 — `data/commissions/story/sheath_adele.tres` 정산. 복선은 `data/commissions/spar.tres` "무너진 늙은이를 치는 건 대련이 아니라 싸움이지". 〔판〕
 - 칼과 사연: 엇박 찌르기(물빛). 박자를 입으로 세며 한 줄로 찌르는 칼이 가르치는 손이고, 버릇 "막기만 하면 꾸짖듯 찌른다"는 싸움 중에도 고쳐 주려는 스승이다. 패리 뒤 내내 머리가 닿는 예외가 비토리오의 "반들반들한 머리" 판과 맞물린다. 〔판〕
-- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres`
+- 나오는 판: 의뢰인 `data/commissions/spar.tres` · `data/commissions/chains/dojo_1.tres` · `data/commissions/chains/dojo_4.tres` · `data/commissions/variants/master_sweep.tres` / 상대 `data/commissions/variants/dun_master.tres` · `data/commissions/variants/dance_beat.tres` · `data/commissions/story/sheath_adele.tres` · `data/commissions/chains/dojo_3.tres` · `data/commissions/variants/silvio_scale.tres` · `data/commissions/chains/town_gown_4.tres` · `data/commissions/chains/physician_3.tres` · `data/commissions/variants/dance_shove_s1_done.tres` · `data/commissions/variants/dance_hall.tres`
 
 ## cornelia
 - 이름: 코르넬리아 — 「세관 검사관 코르넬리아」 · 상대(opponent_08)이자 의뢰인
@@ -272,7 +272,7 @@
   - S3 3막: (방향) 칙령의 날, 품팔이들의 증인으로 선다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 바르톨로가 밀린 삯을 들고 오면 "도둑" 소리를 거두게 하는 것으로 셈을 끝낸다(바르톨로 S4와 짝). 〔노트만 → 3막〕
 - 한 번의 놀라움: 얼굴은 건드리지 말라던 사람이 "나리" 머리에 한 줄을 청한다 — `data/commissions/chains/dyers_2.tres` "한철은 거울 앞에서 나오지 않으실 겁니다". 복선은 `data/commissions/variants/first_blood_poor.tres` "나리는 베고 나면 한참 허우적댑니다"(곁에서 오래 본 눈). 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/chains/dyers_2.tres`
+- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/chains/dyers_2.tres` · `data/commissions/variants/porter_splash.tres`
 
 ## nella
 - 이름: 넬라 — 「세탁부 넬라」 · 의뢰인

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/agostino.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_provoke"]
+script = ExtResource("3_provoke")
+count = 2
+short_penalty = 25
+finish_part = -1
+hit_penalty = 30
+trigger_note = "상대 다리를 2번 스치면"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "검술 사범 아고스티노"
+dialogue = "광장의 퇴역병 브루노가 내 도장 앞에서 떠든다. 도장 칼은 춤이고 제 칼은 아무도 못 받는다나. 그 양반은 다리를 두 번 스치면 다리를 베고 위로 치켜 올린다.
+다리를 일부러 스쳐 그 칼을 끌어내라. 물러서 피하지 말고 두 번 받아내서, 받아낼 수 있는 칼이라는 걸 제자들한테 보여 줘라. 그다음 피 한 방울이면 끝이다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_provoke")])
+base_reward = 30
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "그 큰 칼을 제자들 앞에서 받아냈구나. 오늘 도장은 말이 없더라."
+decline_line = "그래, 알겠다. 도장 칼이 춤인지 아닌지는 다른 날 보이마."
+fail_line = "칼은 못 받고 소리만 남았구나. 제자들 보기가 민망하다."
+partial_line = "피는 봤다만 내가 시킨 대로는 아니더구나. 그만큼은 덜고 주마."

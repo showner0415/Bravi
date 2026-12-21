@@ -48,6 +48,9 @@ const PHYSICIAN_1_PATH := "res://data/commissions/chains/physician_1.tres"
 const PHYSICIAN_3_PATH := "res://data/commissions/chains/physician_3.tres"
 const RELIC_1_PATH := "res://data/commissions/chains/relic_1.tres"
 const CUSTOMS_DICE_PATH := "res://data/commissions/variants/customs_dice.tres"
+const GUILD_HAT_PATH := "res://data/commissions/variants/guild_hat.tres"
+const MASTER_SWEEP_PATH := "res://data/commissions/variants/master_sweep.tres"
+const PORTER_SPLASH_PATH := "res://data/commissions/variants/porter_splash.tres"
 const R12B_BEAT := "res://data/trials/r12b_sig_beat.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
@@ -192,6 +195,8 @@ func _ready() -> void:
 		["counter-relic-extra", _counter_relic_extra], ["counter-dice-extra", _counter_dice_extra],
 		# 계획 R12b C2: 장기 뒤에 끝내기 — 카운터(아고스티노 판, 장기 이름이 가장 길다)와 장기 밖의 무너짐 덧말. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-sig-trial", _counter_sig_trial], ["duel-sig-out", _duel_sig_out],
+		# 계획 R13b D6: 새 판 둘과 스침을 켠 군모의 카운터(둘째 문단이 보이는 꼴). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["counter-r13b-guild", _counter_r13b_guild], ["counter-r13b-sweep", _counter_r13b_sweep], ["counter-r13b-splash", _counter_r13b_splash],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1270,6 +1275,26 @@ func _counter_relic_extra() -> String:
 
 func _counter_dice_extra() -> String:
 	return _counter_sequel(CUSTOMS_DICE_PATH, 72, [], "카운터: 72일차 — 가스파로의 덤 주문(코앞에서 끝내기, 띠 2)")
+
+
+## 계획 R13b D6: 사연의 둘째 문단이 보이도록 끝 쪽까지 넘긴 카운터(쪽이 하나면 그대로).
+func _counter_last_page(path: String, day_number: int, note: String) -> String:
+	var shown := _counter_sequel(path, day_number, [], note)
+	for _step in int(_node.call("page_count")) - 1:
+		_node.call("next_page")
+	return shown
+
+
+func _counter_r13b_guild() -> String:
+	return _counter_last_page(GUILD_HAT_PATH, 22, "카운터: 22일차 — 마테오의 군모(스침도 안 됨, 종 전에 끝내기, 둘째 문단)")
+
+
+func _counter_r13b_sweep() -> String:
+	return _counter_last_page(MASTER_SWEEP_PATH, 12, "카운터: 12일차 — 사범 아고스티노의 다리 끌어내기(브루노, 둘째 문단)")
+
+
+func _counter_r13b_splash() -> String:
+	return _counter_last_page(PORTER_SPLASH_PATH, 12, "카운터: 12일차 — 품팔이 토마소의 져 주기(브루노, 둘째 문단)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.

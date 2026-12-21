@@ -23,9 +23,10 @@ const PLANNED_SWAPS := {
 	"bet_head_pre_hand": {"kind": "provoke", "finish": PART.HEAD, "count": 2},
 	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 2},
 	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 2},
+	"master_sweep": {"kind": "provoke", "finish": -1, "count": 2},
 }
-## C1 빈 배열, C2 넷, C3 여덟.
-const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth"]
+## C1 빈 배열, C2 넷, C3 여덟, R13b 하나(갈음 아닌 새 판).
+const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "master_sweep"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],

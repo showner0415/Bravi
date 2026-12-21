@@ -118,7 +118,7 @@ $scripts = @{
 	swarm = 'run_duel_stats.ps1'; swarmblind = 'run_duel_stats.ps1'; swarmwrong = 'run_duel_stats.ps1'; spice = 'run_duel_stats.ps1'; spicehint = 'run_duel_stats.ps1'; spicenaive = 'run_duel_stats.ps1'; spicewrong = 'run_duel_stats.ps1'; boot = 'run_duel_stats.ps1'; bootwrong = 'run_duel_stats.ps1'; dance = 'run_duel_stats.ps1'; dancehold = 'run_duel_stats.ps1'; dancewrong = 'run_duel_stats.ps1'; bet = 'run_duel_stats.ps1'; betstay = 'run_duel_stats.ps1'; betwrong = 'run_duel_stats.ps1'; pen = 'run_duel_stats.ps1'; penwrong = 'run_duel_stats.ps1'
 	drive = 'run_duel_stats.ps1'; drivewrong = 'run_duel_stats.ps1'; driveblock = 'run_duel_stats.ps1'
 	r12bbaker = 'run_duel_stats.ps1'; r12bbakersig = 'run_duel_stats.ps1'; r12bbeat = 'run_duel_stats.ps1'; r12bbeatsig = 'run_duel_stats.ps1'; r12bcover = 'run_duel_stats.ps1'; r12bcoversig = 'run_duel_stats.ps1'
-	r13aemilio = 'run_duel_stats.ps1'; r13aclara = 'run_duel_stats.ps1'; r13aines = 'run_duel_stats.ps1'; r13aemiliomiss = 'run_duel_stats.ps1'; r13aclaramiss = 'run_duel_stats.ps1'; r13aclaraarm = 'run_duel_stats.ps1'; r13aclarahat = 'run_duel_stats.ps1'
+	r13aemilio = 'run_duel_stats.ps1'; r13aclara = 'run_duel_stats.ps1'; r13aines = 'run_duel_stats.ps1'; r13aemiliomiss = 'run_duel_stats.ps1'; r13aclaramiss = 'run_duel_stats.ps1'; r13aclaraarm = 'run_duel_stats.ps1'; r13aclarahat = 'run_duel_stats.ps1'; r13bsweep = 'run_duel_stats.ps1'; r13bsplash = 'run_duel_stats.ps1'; r13bguildhat = 'run_duel_stats.ps1'; r13bsweep4 = 'run_duel_stats.ps1'; r13bsplash4 = 'run_duel_stats.ps1'
 	sheath = 'run_duel_stats.ps1'; sheathwrong ='run_duel_stats.ps1'; sheathrash = 'run_duel_stats.ps1'; sheathbeat = 'run_duel_stats.ps1'; sheathtiers = 'run_duel_stats.ps1'
 	hearing = 'run_duel_stats.ps1'; hearingwrong = 'run_duel_stats.ps1'; hearingblind = 'run_duel_stats.ps1'; hearingnaive = 'run_duel_stats.ps1'; hearingtiers = 'run_duel_stats.ps1'; market = 'run_duel_stats.ps1'; marketbite = 'run_duel_stats.ps1'; markettiers = 'run_duel_stats.ps1'
 	sera3 = 'run_duel_stats.ps1'; sera3wrong = 'run_duel_stats.ps1'; sera3naive = 'run_duel_stats.ps1'; sera3tiers = 'run_duel_stats.ps1'; amends = 'run_duel_stats.ps1'; amendswrong = 'run_duel_stats.ps1'; amendsrash = 'run_duel_stats.ps1'; amendstiers = 'run_duel_stats.ps1'
@@ -530,6 +530,12 @@ $extra = @{
 	r13aclaramiss = @('-Commission', 'res://data/commissions/feather_cut.tres', '-Nine', '-Tier', '1', '-Counter', 'arm', '-Finisher', 'top', '-Opening', '1,base', '-Runs', '30', '-Miss', '0.1')
 	r13aclaraarm = @('-Commission', 'res://data/commissions/feather_cut.tres', '-Nine', '-Tier', '1', '-Counter', 'arm', '-Finisher', 'top', '-Opening', '1', '-Runs', '60')
 	r13aclarahat = @('-Commission', 'res://data/commissions/feather_cut.tres', '-Nine', '-Tier', '1', '-Counter', 'hand', '-Finisher', 'top', '-Opening', '1', '-Runs', '60')
+	# Plan R13b decision 5411 · 5413: the two new boards and the guild_hat with graze_penalty on (Bruno's day-22 screen tier 7; the *4 steps are the reserve at tier 4); not in the -Stats list.
+	r13bsweep = @('-Commission', 'res://data/commissions/variants/master_sweep.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '7', '-Habits', '-Provoke', 'low')
+	r13bsplash = @('-Commission', 'res://data/commissions/variants/porter_splash.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '7', '-Finisher', 'off', '-Throw', 'ready')
+	r13bguildhat = @('-Commission', 'res://data/commissions/variants/guild_hat.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '7', '-Counter', 'hand', '-Finisher', 'top', '-Early', '0.2')
+	r13bsweep4 = @('-Commission', 'res://data/commissions/variants/master_sweep.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Habits', '-Provoke', 'low')
+	r13bsplash4 = @('-Commission', 'res://data/commissions/variants/porter_splash.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '4', '-Finisher', 'off', '-Throw', 'ready')
 }
 # Plan R11x decision 5325 (C2): old hands + the early-press slot. 0 = -NoBuffer (no buffer), plain = -Early 0.2, off = -Early 0.2 -NoBuffer (the press is dropped). Built after the literal because a hashtable literal cannot read its own keys.
 $extra['r11xlace0'] = $extra['r11blace'] + @('-NoBuffer')
@@ -640,6 +646,7 @@ foreach ($step in $steps) {
 	if (@('r11crelic', 'r11crelicwrong', 'r11cdice', 'r11cdicewrong') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|buffer|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r11blace', 'r11blacestep', 'r12bbaker', 'r12bbakersig', 'r12bbeat', 'r12bbeatsig', 'r12bcover', 'r12bcoversig') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|dist|cover),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r13aemilio', 'r13aclara', 'r13aines', 'r13aemiliomiss', 'r13aclaramiss', 'r13aclaraarm', 'r13aclarahat') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|parts),' } | ForEach-Object { Write-Output "  $_" } }
+	if (@('r13bsweep', 'r13bsplash', 'r13bguildhat', 'r13bsweep4', 'r13bsplash4') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|modscore|parts),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r09gboot', 'r09gbootwise', 'r09gbootflee') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|habit|dist),' } | ForEach-Object { Write-Output "  $_" } }
 	if ($step -eq 'r08dnatural') { $out | Where-Object { $_ -match '^(stat|habit),' } | ForEach-Object { Write-Output "  $_" } }
 	if (@('r08barm', 'r08bleg') -contains $step) { $out | Where-Object { $_ -match '^(stat|score|meet|dist),' } | ForEach-Object { Write-Output "  $_" } }

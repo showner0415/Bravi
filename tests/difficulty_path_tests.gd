@@ -8,7 +8,7 @@ const SCHEDULE_PATH := "res://data/day_schedule.tres"
 const PATH_LEN := {
 	"dojo_1": [43.1, 6, "r11r2lendojo1"],
 	"fathers_sword_1": [48.0, 7, "r11r2lenfather1"],
-	"guild_hat": [71.2, 7, "r11r2lenguild"],
+	"guild_hat": [83.7, 7, "r13bguildhat"],
 	"carnival_2": [47.2, 2, "r11r2lencarn2"],
 	"dojo_3": [45.5, 6, "r11r2lendojo3"],
 	"veteran_2": [79.4, 5, "r11r2lenvet2"],

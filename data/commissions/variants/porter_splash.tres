@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/throw_undetected_condition.gd" id="3_throw"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/tomaso.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_throw"]
+script = ExtResource("3_throw")
+unguarded_suspicion = 20
+wrong_guard_suspicion = 0
+in_attack_suspicion = 0
+idle_period = 6.0
+idle_suspicion = 15
+far_allowance = 8.0
+far_suspicion_per_second = 5.0
+min_duration = 30.0
+early_loss_suspicion = 30
+min_blocks = 4
+few_blocks_suspicion = 20
+min_touches = 2
+few_touches_suspicion = 15
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "품팔이 토마소"
+dialogue = "골목에서 짐을 지고 가다 브루노 나리 장화에 흙탕물을 튀겼습니다. 품팔이 주제에 칼을 받으라 하십니다. 그 나리는 다리를 두 번 스치면 다리를 베고 위로 치켜 올립니다.
+품팔이한테 졌다는 소리가 돌면 그 나리는 짐 부리는 자리마다 와서 칼을 뽑으실 겁니다. 티 안 나게 져 주십시오. 막는 척은 몇 번 하시고, 금방 쓰러지지는 마십시오."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_sly"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_throw")])
+base_reward = 18
+tip_max = 8
+reputation_effect = {"accept": 1, "success": 2, "fail": -1}
+haggle_min_stars = 0
+success_line = "나리께서 이겼다고 웃으며 가셨습니다. 저는 오늘도 짐을 질 수 있습니다."
+decline_line = "그렇습니까. 제 몫은 제가 먼저 숙이고 말지요."
+fail_line = "티가 났나 봅니다. 나리께서 더 화가 나셨습니다."
+partial_line = "지기는 하셨는데 연기가 서툴렀습니다. 그만큼 덜어서 드리겠습니다."
+haggle_agree_line = "그 값이면 되겠습니다. 대신 티는 하나도 나면 안 됩니다."
+haggle_refuse_line = "더는 못 드립니다. 처음 값이 제 형편의 전부입니다."

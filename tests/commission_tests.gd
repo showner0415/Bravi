@@ -829,7 +829,7 @@ func t533_throw_idle_clock() -> String:
 		_expect(errs, text.contains("막기를 놓고 맞으면 들킨다"), "[④ %s] 조건 글에 \"막기를 놓고 맞으면 들킨다\"가 없다" % tag)
 		_expect(errs, card_lines <= SelectScript.COND_LINES, "[④ %s] 조건 글 %d줄 (한도 %d)" % [tag, card_lines, SelectScript.COND_LINES])
 		_expect(errs, height <= limit, "[④ %s] HUD 조건 글 높이 %.0f (%.0f 안이어야 함)" % [tag, height, limit])
-	_expect(errs, seen == 7, "[④] 져 주기 조건을 싣는 의뢰 %d개 (기대 7)" % seen)
+	_expect(errs, seen == 8, "[④] 져 주기 조건을 싣는 의뢰 %d개 (기대 8)" % seen)
 	return _result(errs)
 
 

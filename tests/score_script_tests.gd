@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 197
+const ROW_COUNT := 202
 const KIND_COUNT := 13
 
 
@@ -400,9 +400,12 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "saffron_hand.tres", "찌름",
 		[_attack(4.0, AR.WHIFF, PART.TORSO), _attack(6.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 50, 50, true))
 	rows.append(_row(VARIANTS + "guild_hat.tres", "창 안",
-		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.HAT)], win, 100, 100, true, 20.0))
+		[_attack(8.0, AR.GRAZE, PART.HAT), _attack(20.0, AR.HIT, PART.HAT)], win, 100, 100, true, 20.0))
 	rows.append(_row(VARIANTS + "guild_hat.tres", "늦음",
-		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.HAT)], win, 70, 70, true, 100.0))
+		[_attack(8.0, AR.GRAZE, PART.HAT), _attack(115.0, AR.HIT, PART.HAT)], win, 70, 70, true, 115.0))
+	# R13b(결정 5410): 지정 부위가 아닌 데를 스치면 -10씩(몸통 스침 둘 -20).
+	rows.append(_row(VARIANTS + "guild_hat.tres", "다른 곳 스침",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.HAT)], win, 80, 80, true, 20.0))
 	rows.append(_row(CHAINS + "carnival_2.tres", "창 안",
 		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true, 20.0))
 	rows.append(_row(CHAINS + "carnival_2.tres", "늦음",
@@ -457,6 +460,17 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "dance_booth.tres", "다른 곳",
 		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.BLOCKED), _habit_tell(14.0), _strike(15.0, SR.BLOCKED),
 		_attack(18.0, AR.HIT, PART.SWORD_ARM), _attack(22.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# R13b의 새 판 둘(결정 5411): master_sweep은 dance_booth와 같은 끌어내기 셈(끝 부위 아무 데나), porter_splash는 throw_match와 같은 사건.
+	rows.append(_row(VARIANTS + "master_sweep.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _habit_tell(9.0), _strike(10.0, SR.PARRIED),
+		_attack(14.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "master_sweep.tres", "물러섬",
+		[_habit_tell(4.0), _strike(5.0, SR.WHIFF), _habit_tell(9.0), _strike(10.0, SR.WHIFF),
+		_attack(14.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "porter_splash.tres", "해냄",
+		_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 100, 100, false, 33.0))
+	rows.append(_row(VARIANTS + "porter_splash.tres", "들킴",
+		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 70, 70, false, 18.0))
 	# R10a의 게이지 판 덧조건(5228): 본 조건 셈 − 덧조건 감점(맞음 금지는 잰 뒤 25로 굳힘 — 5229).
 	var untouched: Array = []
 	for i in 6:

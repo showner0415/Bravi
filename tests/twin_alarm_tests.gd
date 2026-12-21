@@ -6,6 +6,7 @@ extends RefCounted
 const Walk := preload("res://tests/story_walk.gd")
 const Twin := preload("res://tests/twin_scripts.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
+const SelectScript := preload("res://scripts/commission/commission_select.gd")
 
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 const COMMISSION_DIR := "res://data/commissions/"
@@ -18,10 +19,12 @@ const LAZY_A_PERFECT: Array[String] = [
 	"variants/bet_hand", "variants/boar_drive", "variants/count_toll", "variants/customs_dice", "variants/dance_beat", "variants/draper_awning",
 	"variants/draper_gown", "variants/first_blood_poor", "variants/first_blood_pre_gown", "variants/first_blood_usurer",
 	"variants/first_blood_usurer_pre_exam", "variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept",
-	"variants/guild_hat", "variants/noble_ledger", "variants/pair_hatter", "variants/proxy_challenge", "variants/return_baker",
+	"variants/noble_ledger", "variants/pair_hatter", "variants/proxy_challenge", "variants/return_baker",
 	"variants/saffron_hand", "variants/sister_hat", "variants/sister_hat_s1_failed", "variants/sister_hat_s1_kept",
 	"variants/usurer_hand", "variants/usurer_hand_s1_done",
 ]
+## T586의 판(결정 5410~5412): "new"는 새로 지은 판(날에 깔기 전 — R13i가 "있음"으로 뒤집음), "graze"는 스침 감점을 켠 판.
+const R13B_BOARDS := {"variants/master_sweep": "new", "variants/porter_splash": "new", "variants/guild_hat": "graze"}
 const LAZY_B_PERFECT: Array[String] = [
 	"chains/appeal_2", "chains/fathers_sword_2", "chains/lace_3", "chains/masterpiece_1", "chains/physician_2", "chains/physician_3",
 	"chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "first_blood", "story/market_silvio",
@@ -36,6 +39,7 @@ func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T582", "name": "쌍둥이 판 경보: 게으른 손 대본 둘(A 팔 스침 → 칼 쪽 위 · B 몸통 찌르기)로 만점이 나는 판의 목록이 못 박은 값과 같다(래칫) · 대본의 맞음", "fn": t582_twin_alarm},
 		{"id": "T583", "name": "걷기의 새 줄: walkkind · walkkindspan · walkplain · walkrepeat(sum) · walkday3(d) · walkpin의 창 · 셈 · 차례 · 문", "fn": t583_walk_mix_lines},
+		{"id": "T586", "name": "R13b 판: 새 판 둘과 스침을 켠 guild_hat은 두 대본(A · B)으로 만점이 아니다 · 새 판은 일정에 없고 연습 목록에 있다 · guild_hat의 graze_penalty 10", "fn": t586_r13b_boards},
 		{"id": "T585", "name": "판의 뜻(board_meta): 평범한 판 · 첫 피+지정 부위 · 종류 · 덧조건 · 덤 · 짝 · 두 대본의 만점, WalkScore로 감싸도 같은 뜻", "fn": t585_board_meta},
 	]
 
@@ -150,6 +154,39 @@ func t582_twin_alarm() -> String:
 		errs.append("지금 목록(닿는 의뢰 %d):" % reach.size())
 		errs.append("LAZY_A_PERFECT (%d) = %s" % [list_a.size(), _literal(list_a)])
 		errs.append("LAZY_B_PERFECT (%d) = %s" % [list_b.size(), _literal(list_b)])
+	return _ok(errs)
+
+
+# ================================================================ T586
+
+func t586_r13b_boards() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	var reach_stems: Array[String] = []
+	for reached in Walk._reachable(schedule):
+		reach_stems.append(_stem_of(reached))
+	var practice_stems: Array[String] = []
+	for practiced in SelectScript.practice_commissions():
+		practice_stems.append(_stem_of(practiced))
+	for stem in R13B_BOARDS:
+		var kind: String = R13B_BOARDS[stem]
+		var commission := load(COMMISSION_DIR + String(stem) + ".tres") as Commission
+		if commission == null:
+			errs.append("%s: 불러오지 못했다" % stem)
+			continue
+		var posture := Twin.posture_of(commission)
+		var side := Twin.side_of(commission)
+		var events_a := Twin.events_a(posture, side, commission.opponent_wears_hat)
+		var events_b := Twin.events_b(posture)
+		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_a), "[①] %s: 대본 A로 만점이다" % stem)
+		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b), "[①] %s: 대본 B로 만점이다" % stem)
+		if kind == "new":
+			_expect(errs, not reach_stems.has(String(stem)), "[②] %s: 아직 날에 안 깔렸는데 일정에 닿는다(R13i가 깔면 이 줄을 뒤집는다)" % stem)
+			_expect(errs, practice_stems.has(String(stem)), "[③] %s: 연습 목록에 없다" % stem)
+		else:
+			_expect(errs, reach_stems.has(String(stem)), "[④] %s: 일정에 안 닿는다" % stem)
+			var target := commission.conditions[0] as TargetPartCondition
+			_expect(errs, target != null and target.graze_penalty == 10, "[④] %s: graze_penalty가 10이 아니다" % stem)
 	return _ok(errs)
 
 
