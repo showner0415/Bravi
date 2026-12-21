@@ -1407,3 +1407,14 @@
 - 틀 여유가 모자랄 때는 다시 그리기보다 k′(0.98)만으로 풀린다 — 오른쪽 여유(lr4)를 보며 자리 옮김 대신 배율을 먼저 본다.
 - 머릿것 · 흰 천은 수녀 · 수도사로 읽힌다 — 머리를 드러내고 짙은 옷색으로 상중을 말해도 상중 분위기는 잘 안 읽힌다.
 - 한 사람에 세 장이 나오면 사용자에게 넷째를 여쭙는다(상한은 없으나 질이 안 오를 때의 멈춤).
+
+### 계획 G06b (2026-12-22, 로렌초의 쳐내진 팔 — 합성이 눈 판정에 걸려 생성 갈래로. 생성 2장, 쓴 1 · 버린 1, 상한 없음)
+
+호출은 둘이다(`docs/style/tools/run-codex.ps1 -Plan G06b -G lorenzo -Name arm1|arm2 -Images docs/style/basis/lorenzo-arms.png`, 모델 `gpt-6.3-astra` · 추론 `high`). 프롬프트 `docs/style/prompts/G06b-lorenzo-<이름>.txt`. 입력: `docs/style/basis/lorenzo-arms.png` sha256 `408BC9D6B16DE904810A4E0B86634B403154C439A2FC214D4FB274F5343C87E1`. 기록 원본 `%TEMP%\bravi-G06b\gen-log.md`.
+
+| # | 후보 | 결과 | 쓴 곳 |
+|---|---|---|---|
+| 1 | arm1 | `generated/G06b-lorenzo-arm1.png` sha256 `10C8C4B8768D505D89F94C8F4B957EA5882C834701BAD6F5B112CEB60C1A3FF3` — 칼이 8~10도만 기울어 눈 판정 ③ FAIL(쳐내짐으로 안 읽힘) | 버림 |
+| 2 | arm2 | `generated/G06b-lorenzo-arm2.png` sha256 `5239A379B6DEB380CF2F07F45AB5AA0C65947E84AE417F469C6314E1A8856DBB` — 잰 38도, 눈 판정 통과 | 씀 → `basis/lorenzo-arms-knocked.png`(복사) |
+
+최종: `docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/lorenzo-arms-knocked.png -Layout docs/style/tools/cutarms-G06b-lorenzo.psd1 -Out <폴더>`(단위 0.39, 시트의 둥근 끝 중심 관절 (425, 927) — 소매 37줄을 빼므로 실제 관절은 890, `rotation_deg` 175.10) → `assets/art/opponents/lorenzo/arm_knocked_sword.png` `614906D59BCBBAAA5BE999ABBBF2054685505C4479C01B035297CC6E88AA2E8F` · `arm_knocked.png` `B71369A8909CBCBC2063791C06EED464BD81C19A8E1A392CC30256693519E9E4`(101×266) · `arm_knocked_fist.png` `B949768AEEBBF5454FB70A92692B617CB6309BDA44B540D7A72AD94BD258DF58`. 칼이 38도 누워 날밑이 비스듬해서 `cutarms.ps1`에 덧칸 `FistLine`(칼 · 주먹을 꺾은선 위 · 아래로 가름, 값 파일에 없으면 옛 출력 그대로 — 바르톨로 G06 · 기본 · 로렌초 A1a 세 경우의 조각 해시와 표준 출력이 전후 같음)을 붙였다. 눈 판정(소매 어깨 끝이 어깨선 밖으로 삐져나와 떠 보임)을 고치려 덧칸 `SleeveCut = @(819, 855)`(소매의 곧은 구간 37줄을 빼 길이를 armUp에 맞춤 — 이음매 위아래 줄 화소 차 최대 3/255, 같은 덧칸이 없는 값 파일의 출력은 전후 같음)를 더했다. 어깨 쪽으로 나온 길이는 쳐내진 팔 47줄 × 0.39 = 18.3 대 armUp 46줄 × 0.418 = 19.2(0.95배). 칼 · 주먹 조각 · `lorenzo_art.tres`는 바이트 그대로.

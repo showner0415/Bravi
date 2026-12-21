@@ -43,18 +43,30 @@ public static class CutArms {
   static double rc = 1, rs = 0;
   public static void SetRot(double deg) { rc = Math.Cos(deg * Math.PI / 180); rs = Math.Sin(deg * Math.PI / 180); if (deg == 0) { rc = 1; rs = 0; } }
   static double E(int x, int y, double cx, double cy, double rx, double ry) { double dx = x + 0.5 - cx, dy = y + 0.5 - cy; double u = (dx * rc + dy * rs) / rx, v = (dy * rc - dx * rs) / ry; return u * u + v * v; }
+  // 칼이 크게 누운 'up' 팔(계획 G06b): 칼과 주먹을 비스듬한 꺾은선 FistLine(x,y 점들, x 오름차순) 위 · 아래로 가른다. mode 5 선 위(칼), 6 선 아래(주먹), cut 64 = 그 선
+  static double[] fx, fy;
+  public static void SetFistLine(double[] xs, double[] ys) { fx = xs; fy = ys; }
+  static double FistY(double px) {
+    if (fx == null) return 1e9; if (px <= fx[0]) return fy[0]; int n = fx.Length;
+    for (int i = 1; i < n; i++) if (px <= fx[i]) return fy[i - 1] + (fy[i] - fy[i - 1]) * (px - fx[i - 1]) / (fx[i] - fx[i - 1]);
+    return fy[n - 1];
+  }
+  // 소매 줄이기(계획 G06b): 시트 행 scY1부터 scN줄을 소매 조각에서 빼고 아래쪽(어깨 쪽)을 위로 당긴다. scN = 0이면 옛 출력 그대로
+  static int scY1 = 0, scN = 0;
+  public static void SetSleeveCut(int y1, int n) { scY1 = y1; scN = n; }
   // mode 0 상자, 1 상자에서 타원을 뺌, 2 타원 안. cut: 자른 변(1 위, 2 아래, 4 왼, 8 오른, 16 타원 둘레)
   // 반환: 폭, 높이, 자른 선이 아닌 변의 불투명, 자른 선 위의 불투명, RGB 다름, 경계 화소, 경계의 밝은 화소
   public static int[] Cut(string cutPath, string srcPath, int x0, int y0, int x1, int y1, int mode, double cx, double cy, double rx, double ry, int cut, string outPath) {
     int cst, W, H, sst, sw, sh; var c = Load(cutPath, out cst, out W, out H); var s = Load(srcPath, out sst, out sw, out sh);
-    int w = x1 - x0 + 1, h = y1 - y0 + 1; var o = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+    int w = x1 - x0 + 1, h = y1 - y0 + 1 - scN; var o = new Bitmap(w, h, PixelFormat.Format32bppArgb);
     var od = o.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); int ost = od.Stride; var a = new byte[ost * h];
     int edge = 0, cutEdge = 0, diff = 0, border = 0, bright = 0;
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
-      int sx = x0 + x, sy = y0 + y; if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
+      int sx = x0 + x, sy = y0 + y; if (scN > 0 && sy >= scY1) sy += scN; if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
       double e = E(sx, sy, cx, cy, rx, ry);
       if (mode == 1 && e <= 1) continue; if (mode == 2 && e > 1) continue;
       if (mode == 3 && Guard(sx, sy, cx, cy, rx, ry)) continue; if (mode == 4 && !Guard(sx, sy, cx, cy, rx, ry)) continue;
+      if (mode == 5 && sy + 0.5 > FistY(sx + 0.5)) continue; if (mode == 6 && sy + 0.5 <= FistY(sx + 0.5)) continue;
       if (lineOn && mode == 1 && !BladeSide(sx, sy)) continue;
       if (lineOn && mode == 3 && sx >= bx0 && sx <= bx1 && sy >= by0 && sy <= by1 && BladeSide(sx, sy)) continue;
       int ci = sy * cst + sx * 4, oi = y * ost + x * 4; if (c[ci + 3] == 0) continue;
@@ -63,6 +75,7 @@ public static class CutArms {
       bool onCut = (y == 0 && (cut & 1) != 0) || (y == h - 1 && (cut & 2) != 0) || (x == 0 && (cut & 4) != 0) || (x == w - 1 && (cut & 8) != 0)
         || ((cut & 16) != 0 && (mode == 1 ? E(sx, sy, cx, cy, rx, ry) <= 1.08 : E(sx, sy, cx, cy, rx, ry) >= 0.92));
       if ((cut & 32) != 0 && (mode == 3 ? Guard(sx, sy + 1, cx, cy, rx, ry) : !Guard(sx, sy - 1, cx, cy, rx, ry))) onCut = true;
+      if ((cut & 64) != 0 && (mode == 5 ? sy + 1.5 > FistY(sx + 0.5) : sy - 0.5 <= FistY(sx + 0.5))) onCut = true;
       bool onSide = y == 0 || y == h - 1 || x == 0 || x == w - 1;
       if (onCut) cutEdge++; else if (onSide) edge++;
     }
@@ -77,16 +90,19 @@ public static class CutArms {
     return new int[] { w, h, edge, cutEdge, diff, border, bright };
   }
   // 잘린 장들을 시트의 자리로 다시 놓아 바탕 지운 시트와 견준다: 겹친 화소가 다른 수, 덮이지 않은 불투명 수(상자 안)
-  public static int[] Recompose(string cutPath, string[] files, int[] xs, int[] ys, int[] boxes) {
+  public static int[] Recompose(string cutPath, string[] files, int[] xs, int[] ys, int[] boxes) { var z = new int[files.Length]; return Recompose(cutPath, files, xs, ys, boxes, z, z); }
+  // cy1 · cn: 파일마다 뺀 시트 행 시작 · 줄 수(없으면 0). 뺀 줄은 덮인 것으로 센다
+  public static int[] Recompose(string cutPath, string[] files, int[] xs, int[] ys, int[] boxes, int[] cy1, int[] cn) {
     int st, W, H; var c = Load(cutPath, out st, out W, out H);
     var have = new bool[W * H]; int mismatch = 0;
     for (int f = 0; f < files.Length; f++) {
       int pst, pw, ph; var p = Load(files[f], out pst, out pw, out ph);
       for (int y = 0; y < ph; y++) for (int x = 0; x < pw; x++) {
-        int pi = y * pst + x * 4; if (p[pi + 3] == 0) continue; int sx = xs[f] + x, sy = ys[f] + y; int ci = sy * st + sx * 4;
+        int pi = y * pst + x * 4; if (p[pi + 3] == 0) continue; int sx = xs[f] + x, sy = ys[f] + y; if (cn[f] > 0 && sy >= cy1[f]) sy += cn[f]; int ci = sy * st + sx * 4;
         if (p[pi] != c[ci] || p[pi + 1] != c[ci + 1] || p[pi + 2] != c[ci + 2] || p[pi + 3] != c[ci + 3]) mismatch++;
         have[sy * W + sx] = true;
       }
+      if (cn[f] > 0) for (int y = cy1[f]; y < cy1[f] + cn[f]; y++) for (int x = 0; x < pw; x++) have[y * W + xs[f] + x] = true;
     }
     int uncovered = 0;
     for (int b = 0; b < boxes.Length; b += 4) for (int y = boxes[b + 1]; y <= boxes[b + 3]; y++) for (int x = boxes[b]; x <= boxes[b + 2]; x++)
@@ -100,6 +116,7 @@ $row = @{}; foreach ($e in ($Rows.Split(';') | Where-Object { $_ })) { $kv = $e.
 $k = 0.5333 * 0.5935
 # -Layout <.psd1>: 팔마다 Kind(up = 1번 팔의 규칙, forward = 2번 팔의 규칙)와 시트의 값(계획 030c 결정 292). 없으면 지금 시트의 두 팔이다.
 # up: 칼 x0,y0,x1 · 소매 x0,x1,y1 · 주먹 x0,x1, Grip(날밑 아래 선의 마지막 행), Cuff(소맷부리 위 선의 첫 행). 1번 주먹은 왼쪽 윤곽이 x 390 밖으로 나와 384부터.
+# up의 덧칸 FistLine(x,y 쌍의 꺾은선, 계획 G06b): 칼이 크게 누워 날밑이 비스듬하면 칼 · 주먹을 그 선 위 · 아래로 가른다(없으면 위의 가로 Grip 선).
 # forward: 소매 x0,y0,x1, Cuff(소맷부리 아래 선의 마지막 행), 날밑 타원 cx,cy,rx,ry[,기울기°], Split(살갗을 찾는 아래 행, 주먹이 있는 위 행), 칼날 상자, 고를 때만 Cuts·BladeLine(위 점 x,y, 아래 점 x,y).
 # 칼날은 상자 위쪽이 날밑 타원 안이라 타원을 빼고 자른다(타원 안은 날밑 장이 맡는다).
 $arms = if ($Layout) { (Import-PowerShellDataFile $Layout).Arms } else { @(
@@ -117,11 +134,21 @@ if (Test-Path $sheetCut) { Remove-Item $sheetCut }
 # -Out: 판 H처럼 고르기 전의 시트는 저장소 밖에 자른다(계획 030b 결정 281)
 $outDir = if ($Out) { $Out } else { Join-Path $BraviRepo 'assets\art\opponents\bartolo' }
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-$files = @(); $xs = @(); $ys = @(); $boxes = @()
+$files = @(); $xs = @(); $ys = @(); $boxes = @(); $allcy = @(); $allcn = @()
 foreach ($a in $arms) {
   $j = $a.Joint; $n = $a.Name; $f = $a.File; $g = @(1, 1, 1, 1)
+  # 덧칸 SleeveCut(y1,y2; up 전용, 계획 G06b): 소매 조각에서 시트 행 y1..y2를 빼고 아래(어깨 쪽)를 위로 당긴다. 소매 위의 칼 · 주먹은 그대로라 관절은 그 줄 수만큼 위로 온다(Joint = 시트의 둥근 끝 중심)
+  $scN = 0; $scY = 0; if ($a.Kind -eq 'up' -and $a.SleeveCut) { $scY = [int]$a.SleeveCut[0]; $scN = [int]$a.SleeveCut[1] - $scY + 1 }
+  $jy = $j[1] - $scN; $cys = @(); $cns = @()
   # 이름, 파일, 상자 x0,y0,x1,y1, mode, 자른 변
-  if ($a.Kind -eq 'up') {
+  [CutArms]::SetFistLine($null, $null)
+  if ($a.Kind -eq 'up' -and $a.FistLine) {
+    # FistLine(x0,y0,x1,y1,…): 날밑 아래 선을 따라 비스듬히 간다. Grip = 칼 상자의 아래 행(선의 가장 큰 y 이상), 주먹 상자의 위 행은 선의 가장 작은 y
+    $fl = [double[]]$a.FistLine; $flx = @(); $fly = @(); for ($i = 0; $i -lt $fl.Count; $i += 2) { $flx += $fl[$i]; $fly += $fl[$i + 1] }
+    [CutArms]::SetFistLine([double[]]$flx, [double[]]$fly); $fy0 = [int][math]::Floor(($fly | Measure-Object -Minimum).Minimum)
+    $parts = @(@("${n}Sword", "${f}_sword", $a.Sword[0], $a.Sword[1], $a.Sword[2], $a.Grip, 5, 66), @($n, $f, $a.Sleeve[0], $a.Cuff, $a.Sleeve[1], $a.Sleeve[2], 0, 1),
+      @("${n}Fist", "${f}_fist", $a.Fist[0], $fy0, $a.Fist[1], ($a.Cuff + 2), 6, 67))
+  } elseif ($a.Kind -eq 'up') {
     $parts = @(@("${n}Sword", "${f}_sword", $a.Sword[0], $a.Sword[1], $a.Sword[2], $a.Grip, 0, 2), @($n, $f, $a.Sleeve[0], $a.Cuff, $a.Sleeve[1], $a.Sleeve[2], 0, 1),
       @("${n}Fist", "${f}_fist", $a.Fist[0], ($a.Grip + 1), $a.Fist[1], ($a.Cuff + 2), 0, 3))
   } else {
@@ -138,10 +165,12 @@ foreach ($a in $arms) {
   }
   foreach ($p in $parts) {
     $out = Join-Path $outDir ($p[1] + '.png'); $files += $out; $xs += $p[2]; $ys += $p[3]
+    if ($scN -gt 0 -and $p[0] -eq $n) { [CutArms]::SetSleeveCut($scY, $scN); $cys += $scY; $cns += $scN } else { [CutArms]::SetSleeveCut(0, 0); $cys += 0; $cns += 0 }
     $r = [CutArms]::Cut($sheetCut, $Sheet, $p[2], $p[3], $p[4], $p[5], $p[6], $g[0], $g[1], $g[2], $g[3], $p[7], $out)
-    'part,{0},{1},{2},joint {3},{4},upp {5:0.0000},edge {6},cut-line {7},diff {8},bright {9}/{10},box {11},{12},{13},{14}' -f $p[0], $r[0], $r[1], ($j[0] - $p[2]), ($j[1] - $p[3]), $k, $r[2], $r[3], $r[4], $r[6], $r[5], $p[2], $p[3], $p[4], $p[5]
+    'part,{0},{1},{2},joint {3},{4},upp {5:0.0000},edge {6},cut-line {7},diff {8},bright {9}/{10},box {11},{12},{13},{14}' -f $p[0], $r[0], $r[1], ($j[0] - $p[2]), ($jy - $p[3]), $k, $r[2], $r[3], $r[4], $r[6], $r[5], $p[2], $p[3], $p[4], $p[5]
   }
-  $boxes += $a.Box
+  $boxes += $a.Box; $allcy += $cys; $allcn += $cns
 }
-$m = [CutArms]::Recompose($sheetCut, [string[]]$files, [int[]]$xs, [int[]]$ys, [int[]]$boxes)
+[CutArms]::SetSleeveCut(0, 0)
+$m = [CutArms]::Recompose($sheetCut, [string[]]$files, [int[]]$xs, [int[]]$ys, [int[]]$boxes, [int[]]$allcy, [int[]]$allcn)
 'recompose,mismatch {0},uncovered {1}' -f $m[0], $m[1]
