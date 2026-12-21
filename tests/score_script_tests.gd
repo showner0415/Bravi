@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 202
+const ROW_COUNT := 207
 const KIND_COUNT := 13
 
 
@@ -185,7 +185,10 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "draper_apron_s1_kept.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	rows.append(_row(VARIANTS + "dance_shove_s1_done.tres", "해냄",
-		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	# R13b2(결정 5415): 지정 부위가 아닌 데를 스치면 -10씩(둘 -20).
+	rows.append(_row(VARIANTS + "dance_shove_s1_done.tres", "다른 곳 스침",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(7.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 80, 80, true))
 	rows.append(_row(VARIANTS + "dance_shove_s1_done.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
 	# 096b의 사본(결정 2553): 조건 칸이 S0과 같아 THROW_PATH · bet_hand 두 줄과 같은 사건을 경로만 바꿔 쓴다. failed 사본은 같은 단위라 두지 않는다.
@@ -194,7 +197,10 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "throw_bet_s1_kept.tres", "실수",
 		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 70, 70, false, 18.0))
 	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "해냄",
-		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	# R13b2(결정 5415): 지정 부위가 아닌 데를 스치면 -10씩(둘 -20).
+	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "다른 곳 스침",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(7.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 80, 80, true))
 	rows.append(_row(VARIANTS + "usurer_hand_s1_done.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
 	# 096c2의 놀라움 둘(결정 2576): draper_belt는 R09f에서 찌르기 금지(5170)라 줄을 R09f 묶음으로 옮겼다(left · right 선언 뒤), dance_hall은 spar(= masterpiece_3)와 같은 칸이라 같은 사건을 경로만 바꿔 쓴다.
@@ -331,7 +337,10 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(CHAINS + "veteran_3.tres", "일찍",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.SWORD_HAND, right)], win, 50, 50, true, 20.0))
 	rows.append(_row(CHAINS + "lace_2.tres", "해냄",
-		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true))
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM, right), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 100, 100, true))
+	# R13b2(결정 5415): 지정 부위가 아닌 데를 스치면 -10씩(둘 -20).
+	rows.append(_row(CHAINS + "lace_2.tres", "다른 곳 스침",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(7.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 80, 80, true))
 	rows.append(_row(CHAINS + "lace_2.tres", "찌름",
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM, right)], win, 75, 75, true))
 	# R10c ㄴ(결정 5268 · 5270): 장인 시험 둘째 판은 받아 주기 8 + 맞음 금지(-25), 도장 첫 판은 대련 + 빨리(-30).
@@ -396,7 +405,10 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "draper_silk.tres", "찌름",
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
 	rows.append(_row(VARIANTS + "saffron_hand.tres", "해냄",
-		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM, left), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 100, 100, true))
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND, right), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 100, 100, true))
+	# R13b2(결정 5415): 지정 부위가 아닌 데를 스치면 -10씩(둘 -20).
+	rows.append(_row(VARIANTS + "saffron_hand.tres", "다른 곳 스침",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM, left), _attack(7.0, AR.GRAZE, PART.SWORD_ARM, left), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 80, 80, true))
 	rows.append(_row(VARIANTS + "saffron_hand.tres", "찌름",
 		[_attack(4.0, AR.WHIFF, PART.TORSO), _attack(6.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND, right)], win, 50, 50, true))
 	rows.append(_row(VARIANTS + "guild_hat.tres", "창 안",
@@ -415,9 +427,12 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(CHAINS + "dojo_3.tres", "일찍",
 		[_attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true, 20.0))
 	rows.append(_row(CHAINS + "veteran_2.tres", "창 안",
-		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.LEGS)], win, 100, 100, true, 20.0))
+		[_attack(8.0, AR.GRAZE, PART.LEGS), _attack(20.0, AR.HIT, PART.LEGS)], win, 100, 100, true, 20.0))
 	rows.append(_row(CHAINS + "veteran_2.tres", "늦음",
-		[_attack(8.0, AR.GRAZE, PART.TORSO), _attack(100.0, AR.HIT, PART.LEGS)], win, 70, 70, true, 100.0))
+		[_attack(8.0, AR.GRAZE, PART.LEGS), _attack(80.0, AR.HIT, PART.LEGS)], win, 70, 70, true, 80.0))
+	# R13b2(결정 5415): 지정 부위가 아닌 데를 스치면 -10씩(둘 -20).
+	rows.append(_row(CHAINS + "veteran_2.tres", "다른 곳 스침",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.GRAZE, PART.TORSO), _attack(20.0, AR.HIT, PART.LEGS)], win, 80, 80, true, 20.0))
 	# R08f의 차례 판 넷(결정 5062): 앞 단계 스침 → 마지막 유효타, 어김 -25 · 건너뜀 -50 · 다른 곳 유효타 -30(R08b 줄과 같은 셈).
 	rows.append(_row(VARIANTS + "draper_gown.tres", "해냄",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))

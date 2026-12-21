@@ -11,7 +11,7 @@ const PATH_LEN := {
 	"guild_hat": [83.7, 7, "r13bguildhat"],
 	"carnival_2": [47.2, 2, "r11r2lencarn2"],
 	"dojo_3": [45.5, 6, "r11r2lendojo3"],
-	"veteran_2": [79.4, 5, "r11r2lenvet2"],
+	"veteran_2": [52.4, 5, "r13b2vet2"],
 	"raffaele_pond": [46.1, 8, "r11r2lenpond"],
 	"veteran_3": [47.4, 6, "r11r2lenvet3"],
 	"physician_1": [104.5, 5, "r11r3lenphys1"],

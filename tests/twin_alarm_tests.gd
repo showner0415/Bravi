@@ -20,11 +20,13 @@ const LAZY_A_PERFECT: Array[String] = [
 	"variants/draper_gown", "variants/first_blood_poor", "variants/first_blood_pre_gown", "variants/first_blood_usurer",
 	"variants/first_blood_usurer_pre_exam", "variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept",
 	"variants/noble_ledger", "variants/pair_hatter", "variants/proxy_challenge", "variants/return_baker",
-	"variants/saffron_hand", "variants/sister_hat", "variants/sister_hat_s1_failed", "variants/sister_hat_s1_kept",
-	"variants/usurer_hand", "variants/usurer_hand_s1_done",
+	"variants/sister_hat", "variants/sister_hat_s1_failed", "variants/sister_hat_s1_kept",
+	"variants/usurer_hand",
 ]
 ## T586의 판(결정 5410~5412): "new"는 새로 지은 판(날에 깔기 전 — R13i가 "있음"으로 뒤집음), "graze"는 스침 감점을 켠 판.
 const R13B_BOARDS := {"variants/master_sweep": "new", "variants/porter_splash": "new", "variants/guild_hat": "graze"}
+## T587 boards (decisions 5415, 5416): the letter is the script(s) that must NOT be perfect (a = script A, b = script B).
+const R13B2_BOARDS := {"variants/saffron_hand": "ab", "variants/usurer_hand_s1_done": "ab", "chains/veteran_2": "ab", "variants/dance_shove_s1_done": "ab", "chains/lace_2": "ab"}
 const LAZY_B_PERFECT: Array[String] = [
 	"chains/appeal_2", "chains/fathers_sword_2", "chains/lace_3", "chains/masterpiece_1", "chains/physician_2", "chains/physician_3",
 	"chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "first_blood", "story/market_silvio",
@@ -40,6 +42,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T582", "name": "쌍둥이 판 경보: 게으른 손 대본 둘(A 팔 스침 → 칼 쪽 위 · B 몸통 찌르기)로 만점이 나는 판의 목록이 못 박은 값과 같다(래칫) · 대본의 맞음", "fn": t582_twin_alarm},
 		{"id": "T583", "name": "걷기의 새 줄: walkkind · walkkindspan · walkplain · walkrepeat(sum) · walkday3(d) · walkpin의 창 · 셈 · 차례 · 문", "fn": t583_walk_mix_lines},
 		{"id": "T586", "name": "R13b 판: 새 판 둘과 스침을 켠 guild_hat은 두 대본(A · B)으로 만점이 아니다 · 새 판은 일정에 없고 연습 목록에 있다 · guild_hat의 graze_penalty 10", "fn": t586_r13b_boards},
+		{"id": "T587", "name": "R13b2 판: 사연이 받쳐 주어 스침 감점을 켠 다섯은 graze_penalty 10 · 일정에 닿음 · 표의 대본으로 만점이 아니다", "fn": t587_r13b2_boards},
 		{"id": "T585", "name": "판의 뜻(board_meta): 평범한 판 · 첫 피+지정 부위 · 종류 · 덧조건 · 덤 · 짝 · 두 대본의 만점, WalkScore로 감싸도 같은 뜻", "fn": t585_board_meta},
 	]
 
@@ -187,6 +190,34 @@ func t586_r13b_boards() -> String:
 			_expect(errs, reach_stems.has(String(stem)), "[④] %s: 일정에 안 닿는다" % stem)
 			var target := commission.conditions[0] as TargetPartCondition
 			_expect(errs, target != null and target.graze_penalty == 10, "[④] %s: graze_penalty가 10이 아니다" % stem)
+	return _ok(errs)
+
+
+# ================================================================ T587
+
+func t587_r13b2_boards() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	var reach_stems: Array[String] = []
+	for reached in Walk._reachable(schedule):
+		reach_stems.append(_stem_of(reached))
+	for stem in R13B2_BOARDS:
+		var letters: String = R13B2_BOARDS[stem]
+		var commission := load(COMMISSION_DIR + String(stem) + ".tres") as Commission
+		if commission == null:
+			errs.append("%s: 불러오지 못했다" % stem)
+			continue
+		var target := commission.conditions[0] as TargetPartCondition
+		_expect(errs, target != null and target.graze_penalty == 10, "[①] %s: graze_penalty가 10이 아니다" % stem)
+		_expect(errs, reach_stems.has(String(stem)), "[②] %s: 일정에 안 닿는다" % stem)
+		var posture := Twin.posture_of(commission)
+		var side := Twin.side_of(commission)
+		if letters.contains("a"):
+			var events_a := Twin.events_a(posture, side, commission.opponent_wears_hat)
+			_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_a), "[③] %s: 대본 A로 만점이다" % stem)
+		if letters.contains("b"):
+			var events_b := Twin.events_b(posture)
+			_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b), "[③] %s: 대본 B로 만점이다" % stem)
 	return _ok(errs)
 
 

@@ -10,14 +10,14 @@
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_target_part")
 target_part = 4
-graze_penalty = 0
+graze_penalty = 10
 hit_penalty = 30
 
 [resource]
 script = ExtResource("1_commission")
 client_name = "대금업자 비토리오"
 dialogue = "도장 빚을 광장 시합으로 셈하고 나니 셈이 깔끔하더군. 그래서 베아트리체의 밀린 세도 판으로 셈하기로 했소. 구경 값은 세에서 빼 주고, 내 쪽 대리가 그 여자 손등에 한 줄을 그으면 판이 끝나오. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베오.
-얼굴은 두시오. 구경꾼은 모자 가게 얼굴도 보러 오니. 딴 데를 베면 판이 지저분해지니 그만큼 제하겠소."
+얼굴은 두시오. 구경꾼은 모자 가게 얼굴도 보러 오니. 딴 데는 스치기만 해도 판이 지저분해지니 그만큼 제하겠소."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
@@ -31,5 +31,5 @@ haggle_min_stars = 5
 success_line = "손등에 한 줄, 깔끔한 판이었소. 구경 값으로 세가 반은 메워졌소."
 decline_line = "판으로 셈하자는데 싫다? 그럼 장부로 셈하리다."
 fail_line = "손이 멀쩡하니 판이 안 끝났소. 세도 구경 값도 그대로요. 한 푼도 없소."
-partial_line = "손에 긋긴 했는데 딴 데도 베었다지. 얼굴 장사에 흠이 갔소. 제하겠소."
+partial_line = "손에 긋긴 했는데 딴 데도 건드렸다지. 얼굴 장사에 흠이 갔소. 제하겠소."
 requires_flags = PackedStringArray("knot.dojo")

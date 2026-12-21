@@ -15,7 +15,7 @@ const COMMISSION_DIR := "res://data/commissions"
 const R10C_FILES := {
 	"fathers_sword_1": {"part": 3, "mod": ["timed", 0, 50]},
 	"veteran_3": {"part": 4, "mod": ["timed", 1, 60]},
-	"lace_2": {"part": 3, "mod": ["forbid", 0]},
+	"lace_2": {"part": 3, "mod": ["forbid", 0], "graze": 10},
 }
 const PRESERVED := {
 	"fathers_sword_1": ["그 전에 제가 판을 잡았어요"],
@@ -151,7 +151,8 @@ func t559_pool_swap_data() -> String:
 			var tp := c.conditions[0] as TargetPartCondition
 			_expect(errs, tp != null, "[① %s] 본 조건이 부위가 아니다" % stem)
 			if tp != null:
-				_expect(errs, int(tp.target_part) == int(row["part"]) and tp.graze_penalty == 0 and tp.hit_penalty == 30, "[① %s] 부위 조건 값이 표와 다르다" % stem)
+				# R13b2 decision 5415 · 5418: lace_2 turns on graze_penalty.
+				_expect(errs, int(tp.target_part) == int(row["part"]) and tp.graze_penalty == int(row.get("graze", 0)) and tp.hit_penalty == 30, "[① %s] 부위 조건 값이 표와 다르다" % stem)
 		_expect(errs, c.modifiers.size() == 1, "[① %s] 덧조건 수 %d (기대 1)" % [stem, c.modifiers.size()])
 		if c.modifiers.size() == 1:
 			var m: CommissionCondition = c.modifiers[0]

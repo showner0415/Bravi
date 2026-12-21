@@ -39,7 +39,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T423", "name": "인물 노트의 꼴(2192): 머리 = id · 칸 일곱(상대 여덟) · S0~S4 · 보임 표시 · 나오는 판의 경로", "fn": t423_notes},
 		{"id": "T424", "name": "판의 셈(2194, INFO): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
 		{"id": "T425", "name": "플래그 고아 0(2192): 궤적의 백틱 플래그가 데이터에 있고 story.open · story.done은 안 쓴다", "fn": t425_flags},
-		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535) · late_base(2561), 어김 열둘", "fn": t426_recurring},
+		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535) · late_base(2561) · graze_copy(5415), 어김 열셋", "fn": t426_recurring},
 		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
 	]
 
@@ -689,27 +689,29 @@ func _path_of(res: Resource) -> String:
 	return res.resource_path if res != null else ""
 
 
-func _condition_sig(condition: Resource) -> String:
+func _condition_sig(condition: Resource, skip := PackedStringArray()) -> String:
 	var script: Script = condition.get_script()
 	var parts := PackedStringArray([script.resource_path])
 	for prop: Dictionary in condition.get_property_list():
 		var usage := int(prop["usage"])
-		if (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (usage & PROPERTY_USAGE_STORAGE) != 0:
+		if (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (usage & PROPERTY_USAGE_STORAGE) != 0 and not skip.has(String(prop["name"])):
 			parts.append("%s=%s" % [prop["name"], str(condition.get(String(prop["name"])))])
 	return "|".join(parts)
 
 
-func _conditions_sig(c: Commission) -> String:
+func _conditions_sig(c: Commission, skip := PackedStringArray()) -> String:
 	var parts := PackedStringArray()
 	for condition in c.conditions:
-		parts.append(_condition_sig(condition))
+		parts.append(_condition_sig(condition, skip))
 	return ";".join(parts)
 
 
 ## ④ 의뢰인 · 그림 · 상대 · 무대는 늘 같고, same_duel이면 판의 값도 같다.
 ## foe가 있으면(결정 2535) 사본의 상대는 foe이고, 그 밖의 판 값은 S0과 같다.
-func same_problems(base: Commission, copy: Commission, same_duel: bool, label: String, foe := "") -> Array[String]:
+func same_problems(base: Commission, copy: Commission, same_duel: bool, label: String, foe := "", graze_copy := 0) -> Array[String]:
 	var out: Array[String] = []
+	# R13b2 (decisions 5415, 5418, 5419): graze_copy > 0 means only the copy turns graze_penalty on; the rest of the signature must still match.
+	var sig_skip := PackedStringArray(["graze_penalty"]) if graze_copy > 0 else PackedStringArray()
 	var checks: Array = [
 		["client_name", base.client_name, copy.client_name],
 		["client_portrait", _path_of(base.client_portrait), _path_of(copy.client_portrait)],
@@ -718,7 +720,7 @@ func same_problems(base: Commission, copy: Commission, same_duel: bool, label: S
 	]
 	if same_duel or foe != "":
 		checks.append_array([
-			["conditions", _conditions_sig(base), _conditions_sig(copy)],
+			["conditions", _conditions_sig(base, sig_skip), _conditions_sig(copy, sig_skip)],
 			["opponent_posture_max", base.opponent_posture_max, copy.opponent_posture_max],
 			["opponent_recover_posture", base.opponent_recover_posture, copy.opponent_recover_posture],
 			["opponent_wears_hat", base.opponent_wears_hat, copy.opponent_wears_hat],
@@ -730,6 +732,16 @@ func same_problems(base: Commission, copy: Commission, same_duel: bool, label: S
 	for row: Array in checks:
 		if row[1] != row[2]:
 			out.append("[④] %s: %s가 S0과 다르다(%s ≠ %s)" % [label, row[0], str(row[1]), str(row[2])])
+	if graze_copy > 0 and (same_duel or foe != ""):
+		var base_tp := base.conditions[0] as TargetPartCondition if not base.conditions.is_empty() else null
+		var copy_tp := copy.conditions[0] as TargetPartCondition if not copy.conditions.is_empty() else null
+		if base_tp == null or copy_tp == null:
+			out.append("[④] %s: graze_copy인데 본 조건이 부위가 아니다" % label)
+		else:
+			if copy_tp.graze_penalty != graze_copy:
+				out.append("[④] %s: graze_copy %d인데 사본의 graze_penalty는 %d" % [label, graze_copy, copy_tp.graze_penalty])
+			if base_tp.graze_penalty != 0:
+				out.append("[④] %s: graze_copy인데 S0의 graze_penalty가 %d(0이어야 한다)" % [label, base_tp.graze_penalty])
 	return out
 
 
@@ -803,7 +815,7 @@ func bundle_problems(base: Commission, kept: Commission, failed: Commission, ste
 			if standing.size() != 1 or standing[0] != String(row[1]):
 				out.append("[①] %s: 플래그 %s에서 선 것 %s (기대 [%s])" % [label, str(flags), str(standing), row[1]])
 	var foe := String(step["foe"]) if step.has("foe") else ""
-	out.append_array(same_problems(base, kept, bool(step["same_duel_kept"]), label + " kept", foe))
+	out.append_array(same_problems(base, kept, bool(step["same_duel_kept"]), label + " kept", foe, int(step.get("graze_copy", 0))))
 	var copies: Array = [kept]
 	var pairs: Array = [[base, label], [kept, label + " kept"]]
 	if failed != null:
@@ -1062,6 +1074,21 @@ func t426_recurring() -> String:
 		var one_base := load(String(one_step["base"])) as Commission
 		var one_kept := load(String(one_step["kept"])) as Commission
 		_expect(errs, _has(bundle_problems(one_base, one_kept, foe_failed, one_step, []), "[②]"), "[어김 ② 한 갈래] failed가 선 한 갈래 묶음을 못 잡는다")
+	# 어김(결정 5415): graze_penalty 10을 넣은 사본을 graze_copy 칸 없는 step에 넘기면 조건 서명 어김을 잡는다.
+	var graze_step := {}
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if int(step.get("graze_copy", 0)) > 0 and graze_step.is_empty():
+			graze_step = step
+	if graze_step.is_empty():
+		errs.append("[표본] graze_copy 묶음이 표에 없다")
+	else:
+		var gz_base := load(String(graze_step["base"])) as Commission
+		var gz_kept := (load(String(graze_step["kept"])) as Commission).duplicate(true) as Commission
+		(gz_kept.conditions[0] as TargetPartCondition).graze_penalty = 10
+		var bare_step: Dictionary = graze_step.duplicate()
+		bare_step.erase("graze_copy")
+		_expect(errs, _has(bundle_problems(gz_base, gz_kept, null, bare_step, []), "[④]"), "[어김 ④ graze_copy] graze_copy 칸 없이 스침 감점 10을 넣은 사본을 못 잡는다")
+		_expect(errs, bundle_problems(gz_base, gz_kept, null, graze_step, []).filter(func(p: String) -> bool: return p.contains("[④]")).is_empty(), "[범위 밖] graze_copy 칸이 있는 묶음이 [④]로 잡힌다")
 	# 어김(결정 2563): tail_1에 late_base를 둔 목록 사본, tail_b*에 S0을 둔 목록 사본.
 	if late_sample.is_empty():
 		errs.append("[표본] late_base 묶음이 표에 없다")

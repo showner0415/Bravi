@@ -90,7 +90,8 @@ func t546_swap_mod_data() -> String:
 				var tp := c.conditions[0] as TargetPartCondition
 				_expect(errs, tp != null, "[① %s] 본 조건이 부위가 아니다" % stem)
 				if tp != null:
-					_expect(errs, int(tp.target_part) == int(row["part"]) and tp.graze_penalty == 0 and tp.hit_penalty == 30, "[① %s] 부위 조건 값이 표와 다르다" % stem)
+					# R13b2 decision 5415: row may carry a graze value (none does yet).
+					_expect(errs, int(tp.target_part) == int(row["part"]) and tp.graze_penalty == int(row.get("graze", 0)) and tp.hit_penalty == 30, "[① %s] 부위 조건 값이 표와 다르다" % stem)
 			else:
 				_expect(errs, c.conditions[0] is FirstBloodCondition, "[① %s] 본 조건이 첫 피가 아니다" % stem)
 		var mods: Array = row["mods"]

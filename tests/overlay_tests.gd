@@ -17,11 +17,11 @@ const R08E_FILES := {
 	"boar_drive": {"part": PART.HAT, "mod": "forbid", "kind": 1},
 	"hive_hireling": {"part": PART.LEGS, "mod": "forbid", "kind": 1},
 	"draper_silk": {"part": PART.TORSO, "mod": "forbid", "kind": 0},
-	"saffron_hand": {"part": PART.SWORD_HAND, "mod": "forbid", "kind": 0},
+	"saffron_hand": {"part": PART.SWORD_HAND, "mod": "forbid", "kind": 0, "graze": 10},
 	"guild_hat": {"part": PART.HAT, "mod": "timed", "kind": 0, "graze": 10},
 	"carnival_2": {"part": PART.SWORD_ARM, "mod": "timed", "kind": 0},
 	"dojo_3": {"part": PART.TORSO, "mod": "timed", "kind": 1},
-	"veteran_2": {"part": PART.LEGS, "mod": "timed", "kind": 0},
+	"veteran_2": {"part": PART.LEGS, "mod": "timed", "kind": 0, "graze": 10},
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
@@ -77,7 +77,7 @@ func t523_overlay_data() -> String:
 		_expect(errs, c.conditions.size() == 1 and c.conditions[0] is TargetPartCondition, "[② %s] 본 조건이 부위 하나가 아니다" % stem)
 		if c.conditions.size() == 1 and c.conditions[0] is TargetPartCondition:
 			var tp := c.conditions[0] as TargetPartCondition
-			# R13b decision 5410: guild_hat turns on graze_penalty.
+			# R13b decision 5410 · R13b2 decision 5415: graze_penalty turned on (guild_hat, saffron_hand, veteran_2).
 			_expect(errs, tp.graze_penalty == int(row.get("graze", 0)), "[② %s] graze_penalty %d (기대 %d)" % [stem, tp.graze_penalty, int(row.get("graze", 0))])
 			_expect(errs, tp.hit_penalty == 30, "[② %s] hit_penalty %d (기대 30)" % [stem, tp.hit_penalty])
 			_expect(errs, int(tp.target_part) == int(row["part"]), "[② %s] target_part %d (기대 %d)" % [stem, int(tp.target_part), int(row["part"])])
