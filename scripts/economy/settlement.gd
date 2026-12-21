@@ -161,6 +161,9 @@ func _build(result: Dictionary) -> void:
 	var extra_tip := int(result.get("extra_tip", 0))
 	if extra_tip > 0:
 		tip_parts.append("덤 주문 +%d" % extra_tip)
+	var intent_tip := int(result.get("intent_tip", 0))
+	if intent_tip > 0:
+		tip_parts.append("뜻대로 +%d" % intent_tip)
 	if not tip_parts.is_empty():
 		tip_name += "  (%s)" % " · ".join(PackedStringArray(tip_parts))
 	Ui.add_ledger_row(ledger, "Tip", tip_name, "%d / %d" % [result["tip"], result["tip_max"]], 24)

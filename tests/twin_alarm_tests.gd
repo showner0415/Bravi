@@ -125,9 +125,9 @@ func t582_twin_alarm() -> String:
 			script_errs.append("%s A: %s" % [stem, problem_a])
 		if problem_b != "":
 			script_errs.append("%s B: %s" % [stem, problem_b])
-		if Twin.perfect(commission.conditions, commission.modifiers, events_a) and not list_a.has(stem):
+		if Twin.perfect(commission.conditions, commission.modifiers, events_a, commission.intent) and not list_a.has(stem):
 			list_a.append(stem)
-		if Twin.perfect(commission.conditions, commission.modifiers, events_b) and not list_b.has(stem):
+		if Twin.perfect(commission.conditions, commission.modifiers, events_b, commission.intent) and not list_b.has(stem):
 			list_b.append(stem)
 	list_a.sort()
 	list_b.sort()
@@ -181,8 +181,8 @@ func t586_r13b_boards() -> String:
 		var side := Twin.side_of(commission)
 		var events_a := Twin.events_a(posture, side, commission.opponent_wears_hat)
 		var events_b := Twin.events_b(posture)
-		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_a), "[①] %s: 대본 A로 만점이다" % stem)
-		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b), "[①] %s: 대본 B로 만점이다" % stem)
+		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_a, commission.intent), "[①] %s: 대본 A로 만점이다" % stem)
+		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b, commission.intent), "[①] %s: 대본 B로 만점이다" % stem)
 		if kind == "new":
 			_expect(errs, not reach_stems.has(String(stem)), "[②] %s: 아직 날에 안 깔렸는데 일정에 닿는다(R13i가 깔면 이 줄을 뒤집는다)" % stem)
 			_expect(errs, practice_stems.has(String(stem)), "[③] %s: 연습 목록에 없다" % stem)
@@ -214,10 +214,10 @@ func t587_r13b2_boards() -> String:
 		var side := Twin.side_of(commission)
 		if letters.contains("a"):
 			var events_a := Twin.events_a(posture, side, commission.opponent_wears_hat)
-			_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_a), "[③] %s: 대본 A로 만점이다" % stem)
+			_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_a, commission.intent), "[③] %s: 대본 A로 만점이다" % stem)
 		if letters.contains("b"):
 			var events_b := Twin.events_b(posture)
-			_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b), "[③] %s: 대본 B로 만점이다" % stem)
+			_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b, commission.intent), "[③] %s: 대본 B로 만점이다" % stem)
 	return _ok(errs)
 
 

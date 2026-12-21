@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Script" path="res://scripts/commission/commission_intent.gd" id="4_intent"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_feather"]
+script = ExtResource("3_target_part")
+target_part = 1
+graze_penalty = 0
+
+[sub_resource type="Resource" id="intent_big_finish"]
+script = ExtResource("4_intent")
+kind = 2
+tip_bonus = 10
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "오라버니가 모자 가게 베아트리체에게 또 외상을 졌어요. 그 여자는 챙 베기를 곧잘 써요.
+그 여자 모자의 깃털만 떨어뜨려 주세요. 다른 데는 베지 마세요. 큰 칼질 뒤엔 한참 허우적대니, 그 빈틈을 아껴 두었다가 거기서 무너뜨려 주세요. 그렇게 끝내 주시면 더 얹어 드릴게요."
+opponent = ExtResource("5_opponent")
+opponent_wears_hat = true
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_feather")])
+intent = SubResource("intent_big_finish")
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 0, "fail": 0}
+haggle_min_stars = 3
+success_line = "모자가 진흙에 굴렀대요. 외상 얘기는 쏙 들어갔어요."
+decline_line = "알겠어요. 외상은 제가 어떻게든 갚아 볼게요."
+fail_line = "모자가 그대로 달려 있어요. 망신은 우리 몫이 됐고요. 보수는 못 드려요."
+partial_line = "모자는 떨어졌는데 다른 데도 건드리셨어요. 그만큼 덜어 낼게요."

@@ -57,6 +57,12 @@ const AFTER_WORDS := ["종이 울린 뒤", "종이 울리고", "종 뒤", "종�
 ## 장기의 이름 낱말(R12b) — 03은 "뛰어드"만이면 버릇 귀띔("성나서 뛰어든다")으로 거짓 통과한다
 const SIG_WORDS := {"opponent_07": ["치고 빠지", "치고 물러"], "opponent_03": ["뛰어드는 찌르기"], "opponent_05": ["엇박"], "opponent_08": ["송곳"]}
 const FORBID_WORDS := {0: ["찌르"], 1: ["물러서"], 2: ["맞지"], 3: ["부르지"]}
+## 뜻(가산, R13d 5425) — 더 준다는 말과 길의 말. ③의 큰 칼질 말은 귀띔 문장 밖이어야 한다.
+const BONUS_WORDS := ["더 얹", "더 드리", "더 드릴", "더 쳐 드", "더 주겠", "더 줄게"]
+const INTENT_ONLY_WORDS := ["만 스치", "만 스쳐"]
+const INTENT_GRAZE_WORDS := ["스치", "스쳐"]
+const INTENT_SPREAD_COUNT := {3: ["세 군데", "세 곳"], 4: ["네 군데", "네 곳"]}
+const INTENT_BIG_WORDS := ["크게 휘두", "큰 칼질", "크게 내리"]
 
 ## 반증 (a)의 옛 사연: 계획 R11r 작성 때 masterpiece_2의 글(받아 주기 수 "여덟"이 없다).
 const MASTERPIECE2_OLD := "루치아예요. 걸작은 아직 길드 문턱을 못 넘었어요. 그런데 옛 장부에서 다른 조항을 찾았어요. 스승 없는 도제도 장인 한 사람이 보증하면 시험을 청할 수 있대요. 시험관도 과부의 도제였대요. 사내 장인의 서명을 받느라 두 해를 기다렸고, 그래서 더 굽히지 않는대요. 그 시험관은 허리를 두 번 스치면 같은 자리로 되묻는대요.\n시험관이 그랬대요. 제 물음에 한 번도 맞지 않고 끝까지 받아 낸 손만 보증한다고요. 다 받아 내기 전엔 칼을 대지 마세요. 다 받은 다음에 치시래요."
@@ -168,6 +174,23 @@ func _cond_groups(cond: CommissionCondition, opp: OpponentData = null) -> Array:
 	return out
 
 
+## 뜻 하나의 낱말 묶음들. 종류가 표에 없으면 words가 빈 묶음으로 실패시킨다.
+func _intent_groups(intent: CommissionIntent) -> Array:
+	var out: Array = [_group("더 줌", BONUS_WORDS)]
+	match intent.kind:
+		CommissionIntent.Kind.ONLY_PART:
+			out.append(_group("뜻 부위", _part_words(int(intent.part)), false, true))
+			out.append(_group("만 스침", INTENT_ONLY_WORDS))
+		CommissionIntent.Kind.SPREAD:
+			out.append(_group("뜻 곳 수", INTENT_SPREAD_COUNT.get(intent.spread_parts, [])))
+			out.append(_group("스침", INTENT_GRAZE_WORDS))
+		CommissionIntent.Kind.BIG_FINISH:
+			out.append(_group("큰 칼질", INTENT_BIG_WORDS))
+		_:
+			out.append(_group("표에 줄이 없음(뜻)", []))
+	return out
+
+
 func _sentences(paragraph: String) -> Array[String]:
 	var out: Array[String] = []
 	var cur := ""
@@ -212,6 +235,8 @@ func _missing(c: Commission, texts: Array, n: int) -> Array[String]:
 		groups.append_array(_cond_groups(cond, c.opponent))
 	for mod: CommissionCondition in c.modifiers:
 		groups.append_array(_cond_groups(mod, c.opponent))
+	if c.intent != null:
+		groups.append_array(_intent_groups(c.intent))
 	for text in texts:
 		var body := _outside_hint(text, n)
 		# "한 번도"는 수가 아니다 — 수 묶음은 지우고 본다.
@@ -369,4 +394,14 @@ func t572_story_words() -> String:
 	_expect(errs, _any_begins(_missing(noble_baker, [fake_leg], habit._opponent_number(noble_baker.opponent)), "부위"), "④ (i) noble_baker의 '다리를 건너'가 부위로 샌다")
 	var fake_hand2 := "그 손님이 손을 내밀어 빌었어요. 다른 데는 건드리지 마세요."
 	_expect(errs, _any_begins(_missing(saffron, [fake_hand2], habit._opponent_number(saffron.opponent)), "부위"), "④ (j) saffron_hand의 '손을 내밀'이 부위로 샌다")
+	# (k)(l) 뜻 판의 더 준다는 말 · 큰 칼질 말을 빼면 걸린다(R13d)
+	var intent_hat := by_stem.get("r13d_intent_hat") as Commission
+	var intent_big := by_stem.get("r13d_intent_big") as Commission
+	if intent_hat == null or intent_big == null:
+		errs.append("④ (k)(l)의 바탕 판이 없다")
+		return _result(errs)
+	var no_bonus := _drop_sentences(intent_hat.dialogue, "더 얹")
+	_expect(errs, no_bonus != intent_hat.dialogue and _missing(intent_hat, [no_bonus], habit._opponent_number(intent_hat.opponent)).has("더 줌"), "④ (k) r13d_intent_hat의 더 얹 문장을 빼도 안 걸림")
+	var no_big := _drop_sentences(intent_big.dialogue, "큰 칼질")
+	_expect(errs, no_big != intent_big.dialogue and _missing(intent_big, [no_big], habit._opponent_number(intent_big.opponent)).has("큰 칼질"), "④ (l) r13d_intent_big의 큰 칼질 문장을 빼도 안 걸림")
 	return _result(errs)

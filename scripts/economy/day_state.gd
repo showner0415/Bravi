@@ -791,6 +791,15 @@ func extra_tip_gain() -> int:
 	return boosted_tip_max(commission.with_extra_order().tip_max, economy) - boosted_tip_max(commission.tip_max, economy)
 
 
+## 뜻(가산)이 올리는 팁 최대(덧붙임 포함). 칸이 비면 0 — 정산 블록과 한 셈이다(R13d 5420).
+func intent_tip_gain() -> int:
+	var commission := current_commission()
+	if commission == null or commission.intent == null:
+		return 0
+	var economy := settle_rules()
+	return boosted_tip_max(commission.tip_max + commission.intent.tip_bonus, economy) - boosted_tip_max(commission.tip_max, economy)
+
+
 ## 결투가 끝났다. 기록을 정산해 결과 목록에 넣고 수입을 소지금에 더한다 → 정산.
 func finish_duel(record: DuelRecord) -> bool:
 	if phase != Phase.DUEL or record == null:
@@ -820,6 +829,20 @@ func finish_duel(record: DuelRecord) -> bool:
 		var score_now: int = int(result["score"])
 		if missed and score_now > 0 and score_now <= economy.tip_floor and score_now + extra_cut > economy.tip_floor:
 			result["partial_line"] = ""
+	# 뜻(가산)이 있는 판만 — 칸이 빈 판의 결과 사전은 글자까지 그대로(R13d 5420). 충족도 · 평판 · success는 건드리지 않는다.
+	if commission.intent != null:
+		var intent_score: int = int(result["score"])
+		var intent_kept: bool = commission.intent.kept(record)
+		var intent_done: bool = intent_kept and intent_score > economy.tip_floor
+		var in_door: bool = record.ended and record.end_reason == DuelTypes.EndReason.CONDITION
+		result["intent_state"] = "done" if intent_done else ("missed" if in_door and not intent_kept else "none")
+		result["intent_tip"] = 0
+		if intent_done:
+			var intent_pay := payout(intent_score, commission.base_reward, commission.tip_max + commission.intent.tip_bonus, economy)
+			result["tip"] = int(intent_pay["tip"])
+			result["tip_max"] = boosted_tip_max(commission.tip_max + commission.intent.tip_bonus, economy)
+			result["total"] = int(result["base"]) + int(result["tip"])
+			result["intent_tip"] = intent_tip_gain()
 	if has_reputation():
 		# 평판은 맡은 의뢰의 정산 때 한 번 움직인다. 이 판의 돈은 이 평판과 상관없다(기본 보수의 비율은 오늘을 시작할 때의 별이다).
 		var items := reputation_rules.settle_items(commission.reputation_effect, int(result["score"]), economy.tip_floor,

@@ -360,7 +360,11 @@ func _early_resolve() -> void:
 
 
 func _on_tell(ev: Dictionary) -> void:
-	_sig_now = not bool(ev.get("is_habit", false)) and ev.get("attack") is AttackData and (ev["attack"] as AttackData).signature
+	if cfg.has("big_finish"):
+		# 뜻대로 ③(R13d): 버릇의 반응도 큰 칼질이면 안이다 - 분류가 is_big이라 5380의 장기 표지와 다르다.
+		_sig_now = ev.get("attack") is AttackData and (ev["attack"] as AttackData).is_big
+	else:
+		_sig_now = not bool(ev.get("is_habit", false)) and ev.get("attack") is AttackData and (ev["attack"] as AttackData).signature
 	tells_seen += 1
 	var atk: AttackData = ev["attack"]
 	if cfg.has("return_fn"):

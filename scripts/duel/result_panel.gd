@@ -68,6 +68,9 @@ func show_result(core: DuelCore, commission: Commission) -> void:
 		_title.text = "%s — %s" % [commission.client_name, _end_text(core)]
 		_score.text = "충족도 %d" % shown_score
 		lines = commission.explain(record)
+		var intent_text: String = commission.intent_line(record)
+		if intent_text != "":
+			lines.append(intent_text)
 	else:
 		shown_score = -1
 		_title.text = "자유 결투"

@@ -19,6 +19,7 @@ extends SceneTree
 ## 버릇(계획 R05a): --habit-dive=block|retreat 물러서는 길(late·tight)이 버릇 반응의 뛰어들기에도 물러서는가(기본 block — 로렌초 뿌리는 늘 막는다), --shove=stay|step 밀치기의 예비 동작이 밀착이면 곧바로 한 칸 빠져 받는 손, --habits "habit," 줄(트리거별 반응 수 · 결과 · 반응 뒤 빈틈). 안 주면 줄이 옛 그대로다.
 ## 끌어내기(계획 R08d 결정 5043): --provoke=on|<조준> 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않고, 조준 값이면 그때까지 받아치는 조준도 그것으로 바꾼다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",provoke=.."가 붙는다.
 ## 늦게 붙기(계획 R09f 결정 5178): --close-at=<자세 칸> 교전에서 상대 자세가 그 칸 이하일 때만 밀착으로 들어가 머문다(--route와 함께 못 씀). 준 줄에는 ",closeat=.."가 붙고 "dist," 줄이 선다.
+## 뜻대로(계획 R13d 결정 5423 · 5424): --big-finish 큰 칼질(버릇 포함)을 장기로 센다(",bigfinish") · --add-intent only:<부위>|spread:<n>|big 의뢰 사본에 뜻을 얹는다(",addintent=..") · --counter spread 받아치기마다 팔 → 아랫줄 → 윗줄. 뜻이 있는 의뢰는 "intent," 줄이 하나 더 난다. 안 주면 줄이 옛 그대로다.
 ## 아는 손(계획 R12b 결정 5387): --sig-finish 무너뜨리는 스침은 장기 패턴 안에서만 넣는다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",sigfinish"가 붙는다.
 ## 밀착 마무리(계획 R09d 결정 5141): --close-finish 무너지면 밀착이 아닐 때 마무리 전에 W 한 번, --finish-react=<초> 마무리와 그 앞 걸음 앞에 문마다 사람 반응 몫을 기다린다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",closefinish" ",finishreact=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
@@ -72,6 +73,15 @@ var _finish_react := 0.0
 var _early := 0.0
 var _no_buffer := false
 var _add_close := false
+## 뜻대로(계획 R13d 결정 5423 · 5424): --big-finish 큰 칼질(버릇 포함)을 장기로 셈 · --add-intent only:<부위>|spread:<n>|big 의뢰 사본에 뜻을 얹음 · intent 줄은 칸이 있는 의뢰에만. 안 주면 줄이 옛 그대로.
+var _big_finish := false
+var _add_intent := ""
+var _spread_i := 0
+var _int_runs := 0
+var _int_kept := 0
+var _int_kept_tip := 0
+var _int_score_kept := 0
+var _int_score_all := 0
 var _buf_counts: Dictionary = {}
 var _buf_attacks := 0
 var _buf_rash := 0
@@ -265,6 +275,10 @@ func _initialize() -> void:
 			_no_buffer = true
 		elif arg == "--add-close":
 			_add_close = true
+		elif arg == "--big-finish":
+			_big_finish = true
+		elif arg.begins_with("--add-intent="):
+			_add_intent = arg.trim_prefix("--add-intent=")
 		elif arg.begins_with("--close-at="):
 			var at_text := arg.trim_prefix("--close-at=")
 			if not at_text.is_valid_int() or at_text.to_int() <= 0:
@@ -302,6 +316,15 @@ func _initialize() -> void:
 			closed_mods.append(close_cond)
 			closed.modifiers = closed_mods
 			commission = closed
+		if _add_intent != "":
+			var intent := _parse_intent(_add_intent)
+			if intent == null:
+				print("stat,%s,모르는 뜻" % _add_intent)
+				quit(1)
+				return
+			var intended := commission.duplicate(false) as Commission
+			intended.intent = intent
+			commission = intended
 		_conditions.assign(commission.conditions)
 		_commission = commission
 		_has_hat = commission.opponent_wears_hat
@@ -396,6 +419,10 @@ func _initialize() -> void:
 				guard_tag += ",closefinish"
 			if _sig_finish:
 				guard_tag += ",sigfinish"
+			if _big_finish:
+				guard_tag += ",bigfinish"
+			if _add_intent != "":
+				guard_tag += ",addintent=%s" % _add_intent.replace(":", "")
 			if _finish_react > 0.0:
 				guard_tag += ",finishreact=%.2f" % _finish_react
 			if _early > 0.0:
@@ -443,6 +470,11 @@ func _initialize() -> void:
 								_part_grazes.fill(0)
 								_part_hits.fill(0)
 								_off_target_runs = 0
+								_int_runs = 0
+								_int_kept = 0
+								_int_kept_tip = 0
+								_int_score_kept = 0
+								_int_score_all = 0
 								_feint_patterns = 0
 								_bitten_patterns = 0
 								_hold_reached = 0
@@ -477,6 +509,7 @@ func _initialize() -> void:
 									_print_hold(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_flourish(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_disarm(name_tag, variant[0], label, comm_tag + tail_tag)
+									_print_intent(name_tag, variant[0], label, comm_tag + tail_tag)
 								_print_route_lines(name_tag, variant[0], label, guard_tag + tail_tag, runs)
 								if _habits_on:
 									_print_habits(name_tag, variant[0], label, guard_tag + tail_tag, runs)
@@ -496,6 +529,7 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 	# 박자 봇의 흔들림은 손 난수와도 따로 뽑는다(안 준 판의 차례를 건드리지 않게).
 	var beat := RandomNumberGenerator.new()
 	beat.seed = 2000 + seed_value
+	_spread_i = 0
 	var core := DuelCore.new()
 	var rules: DuelRules = _limit_rules if _limit_rules != null else (load(RULES_PATH) as DuelRules)
 	core.setup(rules, load(WEAPON_PATH), opponent, rng, _conditions, _has_hat)
@@ -541,6 +575,11 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 				return [DT.Direction.CENTER, DT.Height.HIGH]
 			"hand":
 				return [opponent.sword_side, DT.Height.HIGH]
+			"spread":
+				# 뜻대로 ②(R13d): 받아칠 때마다 칼 든 팔 → 가운데 아랫줄 → 칼 쪽 윗줄을 돌아 서로 다른 부위를 스친다.
+				var spread_aims: Array = [[_direction_of(opponent, DT.Part.SWORD_ARM), DT.Height.MID], [DT.Direction.CENTER, DT.Height.LOW], [opponent.sword_side, DT.Height.HIGH]]
+				_spread_i += 1
+				return spread_aims[(_spread_i - 1) % 3]
 			"thrust":
 				return [DT.Direction.CENTER, DT.Height.MID]
 			"disarm", "disarm_naive", "disarm_low":
@@ -558,6 +597,9 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		cfg["close_finish"] = true
 	if _sig_finish:
 		cfg["signature_finish"] = true
+	if _big_finish:
+		cfg["signature_finish"] = true
+		cfg["big_finish"] = true
 	if _finish_react > 0.0:
 		cfg["finish_react"] = _finish_react
 	if _early > 0.0:
@@ -654,6 +696,15 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 				for i in _commission.modifiers.size():
 					if _commission.modifiers[i] != null and _commission.modifiers[i].penalty(core.record) > 0:
 						_mod_each_runs[i] += 1
+		if _commission.intent != null:
+			var kept_now: bool = _commission.intent.kept(core.record)
+			_int_runs += 1
+			_int_score_all += score
+			if kept_now:
+				_int_kept += 1
+				_int_score_kept += score
+				if score > 70:
+					_int_kept_tip += 1
 		_topples.append(core.record.of_type(DuelRecord.STAGGER_START).size())
 	return Summary.summarize(core.record)
 
@@ -687,7 +738,7 @@ func _tally_parts(record: DuelRecord) -> void:
 	for condition in _conditions:
 		if condition is TargetPartCondition:
 			target = (condition as TargetPartCondition).target_part
-	if target < 0:
+	if target < 0 and (_commission == null or _commission.intent == null):
 		return
 	var off := false
 	for ev in record.events:
@@ -698,7 +749,7 @@ func _tally_parts(record: DuelRecord) -> void:
 			continue
 		if ev["result"] == DT.AttackResult.GRAZE:
 			_part_grazes[part] += 1
-			off = off or part != target
+			off = off or (target >= 0 and part != target)
 		elif ev["result"] == DT.AttackResult.HIT:
 			_part_hits[part] += 1
 	if off:
@@ -822,12 +873,41 @@ func _print_score(name: String, kind: String, opening: String, miss: float, tag:
 		name, kind, opening, tag, miss, _scores.size(), full, _scores.size() - full - zero, zero, float(sum) / n, float(topple_sum) / n])
 
 
+## --add-intent 값 only:<부위 번호>|spread:<n>|big을 팁 가산 10의 뜻 하나로. 모르는 값이면 null.
+func _parse_intent(text: String) -> CommissionIntent:
+	var pieces := text.split(":")
+	var intent := CommissionIntent.new()
+	intent.tip_bonus = 10
+	if pieces[0] == "big" and pieces.size() == 1:
+		intent.kind = CommissionIntent.Kind.BIG_FINISH
+	elif pieces[0] == "only" and pieces.size() == 2 and pieces[1].is_valid_int():
+		intent.kind = CommissionIntent.Kind.ONLY_PART
+		intent.part = pieces[1].to_int() as DT.Part
+	elif pieces[0] == "spread" and pieces.size() == 2 and pieces[1].is_valid_int():
+		intent.kind = CommissionIntent.Kind.SPREAD
+		intent.spread_parts = pieces[1].to_int()
+	else:
+		return null
+	return intent
+
+
+## 뜻이 있는 의뢰에만 한 줄(R13d). kept_tip = 뜻을 지키고 충족도가 70을 넘은 판 - 팁 가산이 나는 판.
+func _print_intent(name: String, kind: String, opening: String, tag: String) -> void:
+	if _commission == null or _commission.intent == null:
+		return
+	var names := ["only", "spread", "big"]
+	var kind_name: String = names[1 if _commission.intent.kind == CommissionIntent.Kind.SPREAD else (2 if _commission.intent.kind == CommissionIntent.Kind.BIG_FINISH else 0)]
+	print("intent,%s,%s,opening=%s%s,kind=%s,runs=%d,kept=%d,kept_tip=%d,mean_kept=%.1f,mean_all=%.1f" % [
+		name, kind, opening, tag, kind_name, _int_runs, _int_kept, _int_kept_tip,
+		float(_int_score_kept) / maxf(1.0, _int_kept), float(_int_score_all) / maxf(1.0, _int_runs)])
+
+
 ## 지정 부위 의뢰의 부위별 내 스침·유효타(판당). 조건에 TargetPartCondition이 없으면 줄이 없다(계획 046).
 func _print_parts(name: String, kind: String, opening: String, miss: float, tag: String, counter: String) -> void:
 	var has_target := false
 	for condition in _conditions:
 		has_target = has_target or condition is TargetPartCondition
-	if not has_target:
+	if not has_target and (_commission == null or _commission.intent == null):
 		return
 	var n := float(maxi(_scores.size(), 1))
 	var names := ["머리", "몸통", "다리", "팔", "손", "모자"]

@@ -52,6 +52,7 @@ const GUILD_HAT_PATH := "res://data/commissions/variants/guild_hat.tres"
 const MASTER_SWEEP_PATH := "res://data/commissions/variants/master_sweep.tres"
 const PORTER_SPLASH_PATH := "res://data/commissions/variants/porter_splash.tres"
 const R12B_BEAT := "res://data/trials/r12b_sig_beat.tres"
+const R13D_HAT := "res://data/trials/r13d_intent_hat.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 ## 트윈 · 의뢰인 자리가 안 끝나도 이 시간이 지나면 찍고 settle 줄을 낸다(계획 062 D2, 결정 1441).
@@ -197,6 +198,8 @@ func _ready() -> void:
 		["counter-sig-trial", _counter_sig_trial], ["duel-sig-out", _duel_sig_out],
 		# 계획 R13b D6: 새 판 둘과 스침을 켠 군모의 카운터(둘째 문단이 보이는 꼴). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-r13b-guild", _counter_r13b_guild], ["counter-r13b-sweep", _counter_r13b_sweep], ["counter-r13b-splash", _counter_r13b_splash],
+		# 계획 R13d: 뜻대로 — 정산 팁 줄의 "뜻대로 +N"과 결과판 끝 줄. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["settle-intent", _settle_intent], ["duel-intent-result", _duel_intent_result],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -1188,6 +1191,39 @@ func _settle_extra() -> String:
 	day.finish_duel(record)
 	_screen(Session.SETTLEMENT_PATH, day)
 	return "정산: 덤 주문을 놓침 — 75점, 팁 최대 30"
+
+
+## 모자 스침 셋 + 모자 유효타(뜻대로 ①을 지킨 기록, 본 조건 100).
+func _intent_hat_events(record: DuelRecord) -> void:
+	for i in 3:
+		record.add({"type": DuelRecord.ATTACK, "t": 6.0 + 4.0 * i, "result": DT.AttackResult.GRAZE, "part": DT.Part.HAT, "direction": DT.Direction.LEFT,
+			"height": DT.Height.HIGH, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
+	record.add({"type": DuelRecord.ATTACK, "t": 20.0, "result": DT.AttackResult.HIT, "part": DT.Part.HAT, "direction": DT.Direction.LEFT,
+		"height": DT.Height.HIGH, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
+
+
+func _settle_intent() -> String:
+	var commissions: Array[Commission] = [load(R13D_HAT), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.accept()
+	var record: DuelRecord = _d._record(DT.EndReason.CONDITION)
+	_intent_hat_events(record)
+	day.finish_duel(record)
+	_screen(Session.SETTLEMENT_PATH, day)
+	return "정산: 뜻대로 — 모자 스침만으로 모자를 맞힘, 팁 줄에 '뜻대로 +N'"
+
+
+func _duel_intent_result() -> String:
+	var core := _duel(R13D_HAT)
+	_pose(core, DT.Distance.ENGAGE, false, DT.PlayerState.READY, DT.Direction.CENTER, DT.Height.MID)
+	core.ended = true
+	core.end_reason = DT.EndReason.CONDITION
+	core.record.ended = true
+	core.record.end_reason = DT.EndReason.CONDITION
+	core.record.elapsed = 40.0
+	_intent_hat_events(core.record)
+	(_node.get_node("ResultPanel") as ResultPanel).show_result(core, load(R13D_HAT))
+	return "결과 패널: 뜻대로 — 스침이 모자에만 닿은 판, 끝 줄에 뜻대로"
 
 
 ## 계획 056: 속편과 재대결의 카운터 넷과 연습 카드의 자세 칸. 일정은 쓰지 않는다(날 번호와 플래그를 직접 준다).

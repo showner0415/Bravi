@@ -47,6 +47,8 @@ extends Resource
 @export var haggle_refuse_line := ""
 ## 의뢰인이 카운터에서 내미는 덤 주문(R10b 5238). 비면 옛 길 그대로다.
 @export var extra_order: ExtraOrder
+## 비면 옛 길 그대로(R13d 5420).
+@export var intent: CommissionIntent
 
 
 ## 의뢰의 칸으로 상대의 자세를 맞춘다. 칸이 비면 받은 상대 그 객체다.
@@ -65,7 +67,16 @@ func describe() -> Array[String]:
 	for modifier in modifiers:
 		if modifier != null:
 			lines.append(modifier.describe())
+	if intent != null:
+		lines.append(intent.describe())
 	return lines
+
+
+## 결과판 끝 줄. 칸이 비면 "".
+func intent_line(record: DuelRecord) -> String:
+	if intent == null:
+		return ""
+	return intent.result_line(record)
 
 
 ## 카드 · 카운터 · 결투 화면의 조건 글: 덧조건이 둘 이상이면 한 줄로 잇는다(R09f 5171 — 카드 3줄 한도, 결투 화면은 다섯 줄이 패널 바닥을 넘어 K2).
@@ -81,6 +92,8 @@ func describe_compact() -> Array[String]:
 		if condition != null:
 			lines.append(condition.describe())
 	lines.append(" / ".join(mod_texts))
+	if intent != null:
+		lines.append(intent.describe())
 	return lines
 
 

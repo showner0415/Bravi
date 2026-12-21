@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 207
+const ROW_COUNT := 215
 const KIND_COUNT := 13
 
 
@@ -53,6 +53,9 @@ func t490_score_scripts() -> String:
 			kinds[_kind(condition)] = true
 		var events: Array = row["events"]
 		var score := commission.evaluate(_record(events, events.size(), int(row["reason"]), float(row["elapsed"])))
+		if row.has("intent"):
+			var intent_kept: bool = commission.intent != null and commission.intent.kept(_record(events, events.size(), int(row["reason"]), float(row["elapsed"])))
+			_expect(errs, intent_kept == bool(row["intent"]), "[%s] 뜻 지킴 %s, 기대 %s" % [label, str(intent_kept), str(row["intent"])])
 		_expect(errs, score >= int(row["lo"]) and score <= int(row["hi"]),
 			"[%s] 점수 %d가 띠 [%d, %d] 밖" % [label, score, int(row["lo"]), int(row["hi"])])
 		var first_end := -1
@@ -82,6 +85,13 @@ func _row(path: String, script: String, events: Array, reason: int, lo: int, hi:
 
 
 ## 덤 주문을 맡은 사본으로 채점하는 줄(R10b).
+## 뜻(가산)의 지킴까지 단언하는 줄(R13d) — kept가 기대와 같아야 한다.
+func _row_i(path: String, script: String, events: Array, reason: int, lo: int, hi: int, ends: bool, kept: bool) -> Dictionary:
+	var row := _row(path, script, events, reason, lo, hi, ends)
+	row["intent"] = kept
+	return row
+
+
 func _row_x(path: String, script: String, events: Array, reason: int, lo: int, hi: int, ends: bool, elapsed := -1.0) -> Dictionary:
 	var row := _row(path, script, events, reason, lo, hi, ends, elapsed)
 	row["extra"] = true
@@ -590,6 +600,18 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(sig_beat, "꾸짖는 찌르기에서", _sig_finish([_habit_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.6)], 4.5), win, 70, 70, true))
 	rows.append(_row(sig_cover, "장기 빈틈에서", _sig_finish([_tell(3.0, false, 0, true), _sig_gap(4.0, SR.BLOCKED, 1.0)], 4.5), win, 100, 100, true))
 	rows.append(_row(sig_cover, "기본 검술에서", _sig_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 0.55)], 4.5), win, 70, 70, true))
+	# R13d 뜻(가산) 시험 판 셋(5420~5424): 점수는 모두 100이고 뜻을 지켰는지만 갈린다.
+	var intent_hat := TRIALS + "r13d_intent_hat.tres"
+	var intent_spread := TRIALS + "r13d_intent_spread.tres"
+	var intent_big := TRIALS + "r13d_intent_big.tres"
+	rows.append(_row_i(intent_hat, "모자만 스침", [_attack(3.0, AR.GRAZE, PART.HAT), _attack(5.0, AR.GRAZE, PART.HAT), _attack(7.0, AR.GRAZE, PART.HAT), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true, true))
+	rows.append(_row_i(intent_hat, "팔 스침", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(7.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true, false))
+	rows.append(_row_i(intent_hat, "반반", [_attack(3.0, AR.GRAZE, PART.HAT), _attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(7.0, AR.GRAZE, PART.HAT), _attack(9.0, AR.GRAZE, PART.SWORD_ARM), _attack(11.0, AR.HIT, PART.HAT)], win, 100, 100, true, false))
+	rows.append(_row_i(intent_spread, "세 곳", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(5.0, AR.GRAZE, PART.LEGS), _attack(7.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true, true))
+	rows.append(_row_i(intent_spread, "팔만", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(7.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true, false))
+	rows.append(_row_i(intent_big, "큰 칼질 뒤", _big_finish([_tell(3.0, false, 0, false, true), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, true))
+	rows.append(_row_i(intent_big, "보통 칼질 뒤", _big_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, false))
+	rows.append(_row_i(intent_big, "버릇의 큰 칼질 뒤", _big_finish([_habit_big_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, true))
 	return rows
 
 
@@ -648,10 +670,29 @@ func _habit_tell(t: float) -> Dictionary:
 	return {"type": DuelRecord.TELL_START, "t": t, "is_habit": true, "attack": null, "strike_time": t + 1.0, "duration": 1.0, "height": -1, "heights": []}
 
 
+## 버릇의 반응인데 is_big 공격을 단 예비 동작(R13d — 바르톨로의 "크게 휘두른다").
+func _habit_big_tell(t: float) -> Dictionary:
+	var ev := _habit_tell(t)
+	var atk := AttackData.new()
+	atk.is_big = true
+	ev["attack"] = atk
+	return ev
+
+
+## mid 뒤에 t에 몸통 스침으로 무너뜨리고 0.7초 뒤 모자 유효타로 끝내는 줄기.
+func _big_finish(mid: Array, t: float) -> Array:
+	var out: Array = mid.duplicate()
+	out.append(_attack(t, AR.GRAZE, PART.TORSO))
+	out.append(_stagger(t))
+	out.append(_attack(t + 0.7, AR.HIT, PART.HAT))
+	return out
+
+
 ## 예비 동작 시작. attack은 sweep · chain만 가진 작은 AttackData(is_habit 거짓).
-func _tell(t: float, sweep := false, chain := 0, signature := false) -> Dictionary:
+func _tell(t: float, sweep := false, chain := 0, signature := false, big := false) -> Dictionary:
 	var atk := AttackData.new()
 	atk.signature = signature
+	atk.is_big = big
 	atk.sweep = sweep
 	for i in chain:
 		atk.chain.append(AttackData.new())

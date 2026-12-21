@@ -109,7 +109,8 @@ static func record_of(events: Array) -> DuelRecord:
 
 
 ## 그 조건 · 덧조건에 이 대본이 만점(100)인가. 덤은 안 맡은 판이다.
-static func perfect(conditions: Array, modifiers: Array, events: Array) -> bool:
+## intent가 있으면 가산까지 지켜야 만점이다(R13d E4).
+static func perfect(conditions: Array, modifiers: Array, events: Array, intent: Resource = null) -> bool:
 	var probe := Commission.new()
 	var main: Array[CommissionCondition] = []
 	for condition in conditions:
@@ -119,4 +120,7 @@ static func perfect(conditions: Array, modifiers: Array, events: Array) -> bool:
 		extra.append(modifier as CommissionCondition)
 	probe.conditions = main
 	probe.modifiers = extra
-	return probe.evaluate(record_of(events)) == 100
+	var rec := record_of(events)
+	if probe.evaluate(rec) != 100:
+		return false
+	return intent == null or (intent as CommissionIntent).kept(rec)

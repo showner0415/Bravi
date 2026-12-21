@@ -35,6 +35,8 @@
 # -Provoke on|<counter> (plan R08d decision 5043): until the main condition meter is full the bot does not finish a staggered opponent; a counter value also replaces -Counter until then. Not given, lines are as before.
 # -CloseFinish (plan R09d decision 5141): when the opponent staggers, step in to close before the finisher.
 # -SigFinish (plan R12b decision 5387): the knowing hand - never press a graze that would topple the opponent outside its signature pattern.
+# -BigFinish (plan R13d decision 5423): like -SigFinish but the big swing (habit reactions included) counts as the opening; the stat line gets ",bigfinish".
+# -AddIntent only:<part number>|spread:<n>|big (plan R13d): adds a CommissionIntent (tip bonus 10) to a commission copy; the stat line gets ",addintent=..". A commission with an intent also prints one "intent," line. -Counter spread cycles the sword arm, the centre low row and the sword-side high row on every counter. Not given, lines are as before.
 # -FinishReact <sec> (plan R09d decision 5141): human reaction per gate before the finisher and its step. Not given, lines are as before.
 # -CloseAt <n> (plan R09f decision 5178): step in to close only when the opponent's posture is n or less, then stay.
 # -Lunge mid or high (plan R09e decision 5150): the bot steps back and lunges once the opponent is complacent (the duel_bots lunge hand). Not given, lines are as before.
@@ -84,6 +86,8 @@ param(
 	[switch]$Extra,
 	[switch]$CloseFinish,
 	[switch]$SigFinish,
+	[switch]$BigFinish,
+	[string]$AddIntent = '',
 	[double]$FinishReact = 0,
 	# Plan R11x decision 5325: -Early <sec> presses ahead of the recovery end; -NoBuffer zeroes input_buffer_time on a rules copy; -AddClose adds a CloseFinishCondition to a commission copy.
 	[double]$Early = 0,
@@ -146,6 +150,8 @@ if ($Provoke) { $userArgs += " --provoke=$Provoke" }
 if ($Extra) { $userArgs += " --extra" }
 if ($CloseFinish) { $userArgs += " --close-finish" }
 if ($SigFinish) { $userArgs += " --sig-finish" }
+if ($BigFinish) { $userArgs += " --big-finish" }
+if ($AddIntent) { $userArgs += " --add-intent=$AddIntent" }
 if ($FinishReact -gt 0) { $userArgs += " --finish-react=$($FinishReact.ToString($inv))" }
 if ($CloseAt -gt 0) { $userArgs += " --close-at=$CloseAt" }
 if ($Early -gt 0) { $userArgs += " --early=$($Early.ToString($inv))" }
