@@ -1340,3 +1340,24 @@
 - 노프리: 바탕 지우기(네 가장자리) → `fitclient.ps1` 450×675 → 칠 옮김 조끼 `936355` → `8C6257`(22078px) · 그림자 `805246` → `77534A`(5500px) — 판 116b-S0 ①의 (가), 색 규칙 예외(결정 8274). 옮긴 뒤 조끼 `8C6257` · 12.5° · Y 0.416. 게임 그림 `assets/art/clients/nofri.png` sha `A17C979C…5141`.
 - 카탈도: 같은 길, 칠 옮김 웃옷 `4D6B66` → `50736F` · 그림자 `405954` → `43605D`(약 61k px) — 옮기기 전 Y 0.393이 창(0.415~0.433) 밖이었고 옮긴 뒤 173.1° · Y 0.421 통과(판 S1c). 게임 그림 `assets/art/clients/cataldo.png` sha `5A6A0C62…4648`.
 - 감은 눈 장: 판정 W1 · W2 모두 붙임. 덮개 `docs/style/tools/blink-nofri.psd1`(선 `#2F1E12` · 굵기 6, 기울기 따라) · `blink-cataldo.psd1`(선 `#2A190F` · 굵기 6, 수평), `-Verify` outside_changed 0 · foreign_color 0 · allow_hits other 0 · protect 0.
+### 계획 109b2 (2026-12-21, 의뢰인 하나 — 람베르토. 쓴 장 3, 상한 없음 — 사용자 답)
+
+호출은 하나씩 `gpt-6.2-sol` · `high` · `read-only`, 입력 그림 둘(스케치 `docs/style/generated/in/109b2-in-client-lamberto.png` sha `A1AA9FF1…44A7` + `docs/style/basis/lamberto-front.png` sha `042062CB…EBBA`). 호출마다 전후 `git status` 같음 · codex config sha 같음(`504A0D6D…2EA4`). 기록 원본: `%TEMP%\bravi-109b2\gen-*-record.txt` · `gen-log.md`.
+
+| # | 시도 | 입력 · thread | 결과 |
+|---|---|---|---|
+| 1 | 1 | `docs/style/prompts/109b2-lamberto.txt`. thread `01a29661-48a5-77f0-821c-767690e34bfa` | `docs/style/generated/109b2-lamberto.png` sha `6B713621…` → 버림 — 굳은 자 FAIL 2(staff-width 38.0 < 45.3 · staff-top 0.941 Fh), 얼굴 넓음 · 몸 두꺼움 |
+| 2 | 2 | `docs/style/prompts/109b2-lamberto-2.txt`. thread `01a29665-a54d-77d2-90a8-27d0bfd4caf8` | `docs/style/generated/109b2-lamberto-2-t2.png` sha `81CE79FD…` → 버림 — 굳은 자 FAIL 0 · 블라인드 통과, 눈 확인 걸림(코 김 · 어깨 넓음 · 표정 멍함 · 늘어뜨린 팔 뻣뻣). 상한 2장을 다 써서 사용자에게 물음 |
+| 3 | 3 | `docs/style/prompts/109b2-lamberto-3.txt`(손가락 수 · 주먹 꼴 · 팔과 몸통의 이음을 글로 못 박음). thread `01a2966d-91d3-75d3-815e-7b599caffb7a` | `docs/style/generated/109b2-lamberto-3-t3.png` sha `F5A310CF…41FC` → 받음 — 굳은 자 FAIL 4(근소: 6-shoulder 2.031 한계 2.01 · staff-width 40.0px 한계 42.5 · staff-top 0.613 Fh 한계 0.6 · staff-tilt -0.14도) · 블라인드 통과 · 눈 확인(손가락 넷 · 주먹 꼴 · 팔 이음 · 같은 사람 · 표정) 전부 통과 |
+
+마른 실행 `dryrun-109b2.txt`로 입력 둘 · config 해시 · git 상태를 먼저 확인. 재기: `clientmeasure` 모드 G(굳은 자 24줄, 셋째 장 PASS 20 · FAIL 4 · INFO 1), 블라인드 지팡이 읽기, 같은 사람 눈 확인(결투 그림과 나란히), 손 확대 `hands-G3.png`. 손질(생성 0장): 바탕 `#D1D1D0` 지우기(`clientmeasure nobottom`, 번짐 2, d2 0 · 구멍 0이라 `cutpocket.ps1` 안 씀) → 칠 옮김 `recolor-111b.ps1` 사본(웃옷 `977587` → `94788C` 329595px · 그림자 `7E6171` → `7C6375` · 지팡이 `664C38` → `5A4636` · `57402F` → `4A392C` · 털 `CDC3B2` → `C2BBAF` · `B0A593` → `A8A194`) → `fitclient.ps1` 450×675(k′ 없음, Fh 168). 게임 그림 `assets/art/clients/lamberto.png` sha `BE3A0148…48B3`.
+
+사용자 답 둘(선택창): ① 상한을 두지 않는다 — 한 장 더, 손가락 수 · 주먹 꼴 · 팔과 몸통의 이음을 조심해서. ② 셋째 장을 받음(굳은 자 넷이 근소하게 걸린 채).
+
+감은 눈 장: 눈 점 11×11(지름 4px 이상) → 덮개 `docs/style/tools/blink-lamberto.psd1`(선 `#2A1B12` · 굵기 6, 지움 상자 둘, 눈썹 · 수염과 안 겹쳐 덮개 하나), `-Verify` outside_changed=0 · foreign_color=0 · allow_hits=other:0,protect:0.
+
+배운 것:
+- 견본 스케치의 네모 주먹 · 통 팔을 생성이 그대로 따라 그린다 — 스케치 쪽 모양이 곧 결과의 모양이다.
+- 손과 팔 이음은 프롬프트에 글로 못 박아야(손가락 수 · 주먹 꼴 · 소매에서 손목 · 어깨까지의 이음) 셋째 장에서야 통과했다. 둘째 장까지는 늘어뜨린 팔이 뻣뻣했다.
+- 지팡이 굵기는 "two fifths of the fist"처럼 숫자로 말해도 하한(주먹 높이의 0.45 안팎) 근처에 머문다 — 굳은 자의 하한 아래로 근소하게 걸리기 쉽다.
+- 상한 없이 눈 확인 · 블라인드를 먼저 돌리고, 굳은 자 근소 실패는 사용자가 받을지 고른다.

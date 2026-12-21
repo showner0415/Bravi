@@ -1649,7 +1649,8 @@ func t470_chapter_nine_data() -> String:
 		_expect(errs, steps.size() == 2 and steps[0].part == DuelTypes.Part.LEGS and not steps[0].need_hit and steps[1].part == DuelTypes.Part.SWORD_ARM and steps[1].need_hit, "[③] 곁 차례가 다리 스침 → 칼 든 팔 유효타 둘이 아니다")
 	_expect(errs, sc.opponent_posture_max == RITE_SIDE_POSTURE_MAX and sc.opponent_recover_posture == RITE_SIDE_POSTURE_RECOVER, "[③] 곁 의뢰의 자세 칸이 %d · %d가 아니다" % [RITE_SIDE_POSTURE_MAX, RITE_SIDE_POSTURE_RECOVER])
 	_expect(errs, _opp_file(sc) == "opponent_15.tres" and sc.stage != null and sc.stage.resource_path.get_file() == "court.tres", "[③] 곁 의뢰의 상대 · 무대가 15 · 안뜰이 아니다")
-	_expect(errs, sc.client_portrait == null, "[③] 곁 의뢰에 그림이 있다")
+	# 115는 그림 없이 냈고 109b2가 람베르토의 의뢰인 그림을 붙였다(결정 3015 · 8285).
+	_expect(errs, sc.client_portrait != null and sc.client_portrait.resource_path.get_file() == "lamberto.png", "[③] 곁 의뢰의 그림이 lamberto.png가 아니다")
 	_expect(errs, sc.sets_flags.is_empty() and sc.requires_flags.is_empty() and sc.excluded_flags.is_empty() and sc.success_flags.is_empty() and sc.partner == null and sc.extra_order == null, "[③] 곁 의뢰에 플래그 · 짝 · 덤이 있다")
 	# ④ 사연
 	var key_text := kc.dialogue

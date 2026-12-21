@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_15.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
 [ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/lamberto.png" id="8_portrait"]
 
 [sub_resource type="Resource" id="step_first"]
 script = ExtResource("7_step")
@@ -29,6 +30,7 @@ opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
 stage = ExtResource("5_stage")
+client_portrait = ExtResource("8_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
 base_reward = 50
 tip_max = 20
