@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>의뢰인 견본 (부두 짐꾼) 118b S0</title>
+<style>
+/* 계획 118b 결정 8339 · 8340 · 8342 · 8342a · 8343: 111b · 116b · 119b 견본의 손(선 5.2, 층을 뒤에서 앞으로, 220x390 틀). 후보 a · b 없음.
+   부두 짐꾼(이름 없음, 무던함): 키 크고 큰 서른여덟, 아주 넓고 두꺼운 어깨 · 굵은 목 · 넓고 수수한 얼굴, 두피에 붙게 깎은 짙은 머리 · 민 턱(모자 · 수염 없음).
+   바랜 청회색 삼베 웃옷(둥근 목, 긴 소매를 팔뚝 가운데까지 걷음, 앞치마 · 조끼 · 띠 없음).
+   소품 ①: 보는 쪽 왼어깨에 접은 짙은 잿빛 가죽 어깨 받침 + 그 위에 눕힌 삼베 자루(머리 옆 · 조금 뒤, 머리 꼭대기보다 낮게), 묶은 주둥이가 어깨 앞으로 늘어지고
+   보는 쪽 왼손이 윗가슴 높이에서 그 주둥이를 쥠(팔꿈치 아래 · 팔뚝 위로). 보는 쪽 오른팔은 옆구리에 늘어져 손은 그림 아래.
+   색(8342a): 웃옷 #727D96 / #5C6579, 자루 #A3A88A / #8A8F72(삼베 · 견줌 줄 통과 창 안, 토마소 걸림 때문에 #A39A86에서 옮김), 받침 #5F574C / #4F483F, 머리털 #3A3430 / #2E2926.
+   표정 무던함(8343): 굵고 짧은 수평 막대 둘이 눈에서 떨어져(미간은 막대 길이쯤) / 가로로 납작한 둥근 점 둘(높이 0.72) / 두 눈 사이 폭의 다문 곧은 선, 보는 쪽 왼쪽 끝만 조금 올라감.
+   든 것과 든 손은 팔꿈치 높이 위 · 카운터 윗선 위. 색 인자: ?c=olive(웃옷 올리브 #7E7F5E / #6A6B4D), ?key=1(부류마다 한 색). 칼 · 쇠 · 밧줄 · 피 · 글자 · 모자 · 수염 · 앞치마 없음. */
+:root { --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2; --in-bg: #D8D8D8; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+.line > .heavy { stroke-width: calc(var(--lw) * 1.9); }
+.line > .dblthin { stroke-width: calc(var(--lw) * 1.1); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const C = Q.get("c") || "blue";
+const f = (d, c) => `<path d="${d}" style="--base: var(--${c})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const cap = (ax, ay, bx, by, wa, wb) => { const dx = bx - ax, dy = by - ay, n = Math.hypot(dx, dy), px = -dy / n, py = dx / n, ra = wa / 2, rb = wb / 2; const q = (x, y, r, s) => `${(x + px * r * s).toFixed(1)},${(y + py * r * s).toFixed(1)}`;
+  return `M${q(ax, ay, ra, 1)} L${q(bx, by, rb, 1)} A${rb},${rb} 0 0 0 ${q(bx, by, rb, -1)} L${q(ax, ay, ra, -1)} A${ra},${ra} 0 0 0 ${q(ax, ay, ra, 1)} Z`; };
+const merge = (items) => `<g class="line">${items.map(i => l(i[0], "dblthin")).join("")}</g><g class="fill">${items.map(i => f(i[0], i[1])).join("")}</g>`;
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+const oval = (x, y, rx, ry) => `<ellipse class="ink" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+
+const SMOCK = { blue: ["#727D96", "#5C6579"], olive: ["#7E7F5E", "#6A6B4D"] }[C];
+const SKIN = { skin: ["#EBC49F", "#C98E66"], neck: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"] };
+const PAL = {
+  dock_porter: { ...SKIN, hair: ["#3A3430", "#2E2926"], smock: SMOCK, sack: ["#A3A88A", "#8A8F72"], pad: ["#5F574C", "#4F483F"] },
+};
+const KEYC = ["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FF8000", "#8000FF", "#00FF80", "#FF0080", "#80FF00", "#0080FF"];
+function palVars(who) {
+  const o = PAL[who]; let s = "", i = 0, map = [];
+  for (const k in o) { if (KEY) { const c = KEYC[i++]; s += `--${k}:${c};--${k}-sh:${c};`; map.push(`${k}=${c.slice(1)}`); } else s += `--${k}:${o[k][0]};--${k}-sh:${o[k][1] || o[k][0]};`; }
+  return [s, map.join(",")];
+}
+
+// ---------------------------------------------------------------- 부두 짐꾼: 키 크고 큰 서른여덟. 머리는 위로(머리 꼭대기가 높음), 아주 넓은 어깨, 굵은 목, 넓고 수수한 네모진 얼굴.
+// 머리 부품은 카탈도 꼴 좌표로 그리고 HD(−62)만큼 위로 올린다. 몸은 절대 좌표.
+// 표정 무던함: 굵고 짧은 수평 막대 둘(눈에서 떨어짐, 미간 넓음) / 납작한 둥근 점 둘 / 두 눈 사이 폭의 다문 곧은 선, 보는 쪽 왼쪽 끝만 조금 올라감.
+function dockPorter() {
+  const HD = -62;
+  const L = 66, R = 154;
+  const face = `M${L},150 Q${L},100 110,100 Q${R},100 ${R},150 L${R},176 Q${R},212 130,216 L90,216 Q${L},212 ${L},176 Z`;
+  const shade = `M142,114 Q${R},130 ${R},150 L${R},176 Q${R},210 132,216 Q148,196 142,114 Z`;
+  const earL = `M${L + 3},146 Q${L - 9},146 ${L - 9},158 Q${L - 9},170 ${L + 3},170 Z`, earR = `M${R - 3},146 Q${R + 9},146 ${R + 9},158 Q${R + 9},170 ${R - 3},170 Z`;
+  // 두피에 붙게 깎은 머리: 이마 선이 낮은 얇은 덩이
+  const hair = `M${L - 3},148 Q${L - 8},102 110,94 Q${R + 8},102 ${R + 3},148 Q${R - 1},132 ${R - 6},122 Q132,112 110,112 Q88,112 ${L + 6},122 Q${L + 1},132 ${L - 3},148 Z`;
+  const NOSE = "M108,152 Q102,170 106,178 Q110,181 118,177";
+  const brows = `${l("M76,141 L98,141", "thick")}${l("M122,141 L144,141", "thick")}`;
+  const eyes = `${oval(90, 155, 5.2, 3.7)}${oval(130, 155, 5.2, 3.7)}`;
+  const mouth = l("M90,187 Q93,192 100,192 L130,192");
+  const neck = "M84,138 L136,138 L142,196 L78,196 Z", neckSh = "M114,138 L136,138 L142,196 L116,196 Z";
+  // 웃옷: 아주 넓은 어깨, 둥근 목, 긴 소매(팔뚝 가운데에서 걷음), 앞치마 · 조끼 · 띠 없음
+  const smock = "M82,184 Q36,188 20,222 L12,392 L208,392 L200,222 Q184,188 138,184 Q110,180 82,184 Z", smockSh = "M200,222 Q184,188 138,184 Q190,206 196,262 L204,392 L208,392 Z";
+  const scoop = "M88,186 Q110,212 132,186 Q110,182 88,186 Z";
+  // 보는 쪽 오른팔(그의 왼팔): 옆구리에 늘어짐. 걷은 소매 밴드 아래 맨 팔뚝, 손은 그림 아래
+  const upR = cap(184, 216, 194, 292, 44, 38), foR = cap(194, 292, 198, 340, 38, 32);
+  const cuffR = "M180,334 Q198,344 216,334 L216,350 Q198,360 180,350 Z", skinR = cap(198, 348, 199, 402, 28, 26);
+  // 어깨 받침(짙은 잿빛 가죽, 두툼하게 접음)과 그 위에 눕힌 자루
+  // 118b S0 고침: 어깨 받침은 어깨선을 따라 누운 납작한 가죽 판, 자루는 받침 위에 처져 얹힘(꼭대기 y134 — 머리보다 한참 낮고 얼굴과 안 겹침, 폭은 얼굴 폭의 0.9배쯤), 주둥이는 쥔 손까지 굵게 모임, 끈 없음(가슴을 건너는 끈은 막대로 읽혀 뺌)
+  const pad = "M88,176 Q32,176 6,218 L16,232 Q42,204 88,196 Z", padSh = "M16,232 Q42,204 88,196 L88,188 Q44,194 12,226 Z";
+  const sack = "M-2,172 Q-5,142 20,134 Q48,128 60,150 Q68,168 66,188 Q56,202 28,202 Q4,202 -1,190 Q-2,184 -2,172 Z", sackSh = "M46,138 Q58,152 62,170 Q66,188 54,200 Q42,202 30,202 Q52,188 52,164 Q50,148 46,138 Z";
+  // 묶은 주둥이: 자루 아래쪽 오른편에서 굵게 모여 쥔 손으로, 묶음(오므린 주름), 손 아래로 삐져나온 끝
+  const neckS = cap(54, 192, 62, 214, 38, 24), tie = "M50,210 Q62,216 76,210 L77,221 Q63,227 49,221 Z", tuft = "M50,221 L76,221 Q84,232 80,244 Q78,264 66,274 Q58,260 49,248 Q45,232 50,221 Z";
+  // 보는 쪽 왼팔(그의 오른팔): 어깨 → 팔꿈치(아래) → 팔뚝(위로) → 윗가슴 높이의 쥔 손
+  const upL = cap(40, 216, 30, 290, 44, 40), foL = cap(30, 290, 47, 269, 40, 34), cuffL = cap(46, 271, 53, 262, 32, 28), skinL = cap(52, 265, 62, 250, 28, 25);
+  const fist = "M50,236 Q48,256 66,258 Q86,256 84,238 Q68,228 50,236 Z", thumb = cap(58, 240, 64, 226, 11, 10);
+  const headParts = `
+  <g transform="translate(0,${HD})">
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(shade, "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(hair, "hair"), l(hair))}
+  <g class="line">${brows}${eyes}${mouth}</g>
+  </g>`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(neck, "neck") + f(neckSh, "neck-sh"), l("M84,138 L78,190 M136,138 L142,190", "thin"))}
+  ${layer(f(smock, "smock") + f(smockSh, "smock-sh"), l(smock))}
+  ${layer(f(scoop, "neck"), l("M88,186 Q110,212 132,186", "thin"))}
+  ${merge([[upR, "smock"], [foR, "smock"]])}
+  ${layer(f(skinR, "skin"), l(skinR, "thin"))}
+  ${layer(f(cuffR, "smock-sh"), l(cuffR, "thin"))}
+  ${merge([[upL, "smock"], [foL, "smock"]])}
+  ${layer(f(pad, "pad") + f(padSh, "pad-sh"), l(pad) + l("M20,214 Q50,196 84,190", "thin"))}
+  ${layer(f(sack, "sack") + f(sackSh, "sack-sh"), l(sack) + l("M4,150 Q14,168 8,190", "thin") + l("M28,140 Q38,164 30,196", "thin") + l("M46,146 Q52,168 46,194", "thin") + l("M0,176 Q26,184 64,176", "thin"))}
+  ${layer(f(neckS, "sack") + f(tie, "sack-sh") + f(tuft, "sack"), l(neckS, "thin") + l(tie, "thin") + l(tuft, "thin") + l("M60,254 L62,266 M68,254 L70,268 M75,252 L77,262", "thin"))}
+  ${layer(f(skinL, "skin"), l(skinL, "thin"))}
+  ${layer(f(cuffL, "smock-sh"), l(cuffL, "thin"))}
+  ${layer(f(fist, "hand") + f(thumb, "hand"), l(fist) + l(thumb, "thin") + l("M58,246 L58,254 M67,244 L67,256 M76,246 L76,254", "thin"))}
+  ${headParts}
+</g>`;
+}
+
+// 생성에 넣는 그림(111b · 116b · 119b의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4). 아래 중심에서 사람마다 한 치수(가로, 세로)로 키운다.
+const FN = { dock_porter: dockPorter };
+const SC = { dock_porter: [1.1, 1.1] }, SH = { dock_porter: 0 };
+for (const who of Object.keys(FN)) {
+  const id = `in-client-${who}`, [vars, map] = palVars(who);
+  const body = `<rect width="1024" height="1536" fill="var(--in-bg)"/><g style="${vars}" transform="translate(116,90) scale(3.6) translate(-120,-164)"><g transform="translate(${230 + SH[who]},556) scale(${SC[who][0]},${SC[who][1]}) translate(-230,-556)">${FN[who]()}</g></g>`;
+  document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="${id}" data-map="${map}"><h2>${id}</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${body}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) { const t = document.getElementById(hash); if (t) { document.body.classList.add("solo"); t.classList.add("solo-target"); } }
+</script>
+</body>
+</html>
