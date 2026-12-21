@@ -73,6 +73,11 @@ const CROSSOVER := {
 	# 결정 3037 · 3038: 116의 연계 ㉤ · ㉥ 가운데 되풀이 상대(03 · 11)가 선 판(16 · 17 · 18 · 08은 되풀이 의뢰에 없다)
 	"vineyard_2": {"who": ["opponent_03.tres"], "decision": 3037},
 	"ferry_2": {"who": ["opponent_11.tres"], "decision": 3038},
+	# 결정 3078 · 3079: 119의 연계 ㉦ · ㉧ 가운데 되풀이 상대(13 · 12 · 11 · 15)가 선 판(08 · 16 · 18은 되풀이 의뢰에 없다)
+	"lastsheath_2": {"who": ["opponent_13.tres"], "decision": 3078},
+	"widow_1": {"who": ["opponent_12.tres"], "decision": 3079},
+	"widow_2": {"who": ["opponent_11.tres"], "decision": 3079},
+	"widow_4": {"who": ["opponent_15.tres"], "decision": 3079},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -83,7 +88,11 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["dance_hall.tres", "spar.tres"], 2571], [["redirect_serafina_declined.tres", "throw_match_s1_kept.tres"], 2655],
 	[["adele_pass.tres", "relic_1.tres"], 2990], [["hive_boar.tres", "relic_2.tres"], 2990], [["gambler_tent.tres", "wedding_1.tres"], 2990],
 	[["ferry_3.tres", "swarm_customs.tres"], 3043],
-	[["hatter_apprentice.tres", "pasqua_shelf.tres"], 3052], [["close_baker.tres", "nella_pipe.tres"], 3052], [["dance_shove.tres", "ottavia_bread.tres"], 3052]]
+	[["hatter_apprentice.tres", "pasqua_shelf.tres"], 3052], [["close_baker.tres", "nella_pipe.tres"], 3052], [["dance_shove.tres", "ottavia_bread.tres"], 3052],
+	[["ferry_2.tres", "modesto_playbill.tres"], 3063],
+	[["silvio_pepper.tres", "sister_sword.tres"], 3063],
+	[["matteo_signature_declined.tres", "widow_1.tres"], 3084], [["carnival_1.tres", "widow_2.tres"], 3084],
+	[["draper_awning.tres", "nofri_harvest.tres"], 3099]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTERS := {
@@ -107,12 +116,13 @@ const CHARACTER_KINDS := {
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
 	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "recurring_opponent", "prudenza": "main", "pasqua": "main",
-	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "planned", "ricciarda": "planned", "irene": "main",
+	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "main", "ricciarda": "main", "irene": "main",
 }
-## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
-const UNNAMED: Array[String] = []
+## 직함만 있는 client_name 전체 문자열(결정 2193). 항목은 의뢰 파일 하나에만 쓰인다.
+## 118의 10장 곁 의뢰인은 한 판뿐이라 이름을 주지 않는다(결정 3070 — 이름 있는 사람은 노트와 궤적을 진다).
+const UNNAMED: Array[String] = ["부두 짐꾼"]
 
-## 1막 끝(5장 끝 표시)으로 서는 장 밖 이야기(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
+## 장 끝 표시로 서는 장 밖 이야기(1막 끝 넷 + 2막 9장 브루노 — 117 결정 3061, from_day는 장 min_day 이상)(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
 const ACT_END_TALES := [
 	{"person": "adele", "chapter": "edict", "from_day": 60, "decision": 2654,
 		"tales": {"kept": "notary_adele_kept", "failed": "notary_adele_failed", "declined": "notary_adele_declined"}, "extra_excluded": ["story.act.2"]},
@@ -123,6 +133,9 @@ const ACT_END_TALES := [
 		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
 	{"person": "anselmo", "chapter": "edict", "from_day": 60, "decision": 2698,
 		"tales": {"kept": "anselmo_bastiano_kept", "failed": "anselmo_bastiano_failed", "declined": "anselmo_bastiano_declined"}, "extra_excluded": ["story.act.2"],
+		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
+	{"person": "bruno", "chapter": "rite", "from_day": 188, "decision": 3061,
+		"tales": {"kept": "bruno_yard_kept", "failed": "bruno_yard_failed", "declined": "bruno_yard_declined"},
 		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
 ]
 

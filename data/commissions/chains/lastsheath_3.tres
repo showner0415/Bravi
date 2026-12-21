@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_18.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+partial_scores = PackedInt32Array(0, 20, 40)
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "칼집 장인 도메니코"
+dialogue = "도메니코요. 마지막 칼집이 다 됐소. 큰 배 칼 장수가 칼과 한 벌로 바다 건너에 팔겠다며 장작값을 부르더니, 항구 의뢰소에 판을 맡겼소. 빈첸차는 붙어서 세 번 버티면 왼 위에서 크게 내리찍는다 하오.
+칼을 뽑으려는 손은 끈부터 풀어야 하오. 받아넘긴 다음 손을 쳐서 그 칼을 세 번 떨어뜨려 주시오. 피는 내지 마시오. 칼이 떨어지면 칼 장수는 판을 거둔다 했소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "칼 장수는 돌아갔소. 칼집은 끈을 매어 닫은 채 팔았소, 칼 없이. 제값 그대로요. 칼을 넣어 달라는 손님은 돌려보냈소."
+decline_line = "알겠소. 마지막 칼집은 공방 벽에 걸어 두겠소."
+fail_line = "판은 졌소. 그래도 칼 장수에겐 안 팔았소. 끈을 매어 닫은 빈 칼집으로 제값에 팔았소. 칼을 넣어 달라는 손님은 돌려보냈소. 값은 못 주오."
+partial_line = "칼은 떨어졌는데 피를 봤다 하오. 덜겠소. 칼집은 빈 채로 제값에 팔았소."
+haggle_agree_line = "끈 한 타래 값을 더 얹으리다."
+haggle_refuse_line = "마지막 칼집 값에서 덜 수는 없소."
+sets_flags = PackedStringArray("knot.lastsheath")
+requires_flags = PackedStringArray("chain.lastsheath.2")
+excluded_flags = PackedStringArray("knot.lastsheath")
+success_flags = PackedStringArray("lastsheath_kept")

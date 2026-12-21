@@ -171,7 +171,8 @@ func t514_sequence_data() -> String:
 				_expect(errs, seq.order_penalty > 0 and seq.skip_penalty > 0 and seq.hit_penalty > 0, "[① %s] 감점 칸이 0 이하다" % name)
 				# ③ 사연 둘째 문단: 먼저 · 그다음 · 스침까지 금하는 낱말
 				var paragraphs := c.dialogue.split("\n")
-				var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
+				# 갈래 있는 장의 열쇠 사연은 한 문단이다(story_text.gd 360행 · 계획 118 3076) — draft_nino만 그 문단에서 본다
+				var second: String = paragraphs[1] if paragraphs.size() >= 2 else (paragraphs[0] if name == "draft_nino.tres" else "")
 				_expect(errs, second.contains("먼저"), "[③ %s] 둘째 문단에 '먼저'가 없다" % name)
 				_expect(errs, second.contains("그다음"), "[③ %s] 둘째 문단에 '그다음'이 없다" % name)
 				var banned := false
@@ -190,7 +191,7 @@ func t514_sequence_data() -> String:
 		firsts[p] = true
 	_expect(errs, firsts.size() == trial_firsts.size(), "[②] 시험의 첫 단계 부위가 겹친다: %s" % str(trial_firsts))
 	# ④ 시험 의뢰가 의뢰 트리에 새지 않는다
-	_expect(errs, all_real.size() == 222, "[④] 의뢰 트리의 수 %d, 기대 222" % all_real.size())
+	_expect(errs, all_real.size() == 251, "[④] 의뢰 트리의 수 %d, 기대 251" % all_real.size())
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

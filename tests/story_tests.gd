@@ -293,11 +293,11 @@ func t233_resources() -> String:
 			_check_sample(errs, again, "왕복")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(out_path))
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
-	_expect(errs, schedule != null and schedule.chapters.size() == 9 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict" and schedule.chapters[5].id == &"circuit" and schedule.chapters[6].id == &"purse" and schedule.chapters[7].id == &"league" and schedule.chapters[8].id == &"rite", "[실제] 일정의 chapters가 실제 장 아홉(sheath · hearing · ledger · scar · edict · circuit · purse · league · rite)이 아니다")
+	_expect(errs, schedule != null and schedule.chapters.size() == 10 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict" and schedule.chapters[5].id == &"circuit" and schedule.chapters[6].id == &"purse" and schedule.chapters[7].id == &"league" and schedule.chapters[8].id == &"rite" and schedule.chapters[9].id == &"draft", "[실제] 일정의 chapters가 실제 장 열(sheath · hearing · ledger · scar · edict · circuit · purse · league · rite · draft)이 아니다")
 	if schedule != null:
 		# 장의 이야기 열여섯: 열쇠 여섯(대기 0)과 곁 열 — 곁 여섯은 장 묶음 연계 ⑤ · ⑦(계획 076c · 083)
-		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing", "appeal_1": &"ledger", "appeal_2": &"ledger", "appeal_3": &"ledger", "circuit_adele": &"circuit", "circuit_prudenza": &"circuit", "purse_nella": &"purse", "purse_tomaso": &"purse", "league_serafina": &"league", "league_leandro": &"league", "rite_anselmo": &"rite", "rite_lamberto": &"rite"}
-		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3", "appeal_1", "appeal_2", "appeal_3", "circuit_prudenza", "purse_tomaso", "league_leandro", "rite_lamberto"]
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing", "appeal_1": &"ledger", "appeal_2": &"ledger", "appeal_3": &"ledger", "circuit_adele": &"circuit", "circuit_prudenza": &"circuit", "purse_nella": &"purse", "purse_tomaso": &"purse", "league_serafina": &"league", "league_leandro": &"league", "rite_anselmo": &"rite", "rite_lamberto": &"rite", "draft_nino": &"draft", "draft_oddone": &"draft"}
+		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3", "appeal_1", "appeal_2", "appeal_3", "circuit_prudenza", "purse_tomaso", "league_leandro", "rite_lamberto", "draft_oddone"]
 		for tale in schedule.tales:
 			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
 			_expect(errs, tale.chapter == want_chapter and (tale.chapter_wait_days > 0 if side_ids.has(String(tale.id)) else tale.chapter_wait_days == 0), "[실제] 이야기 %s의 장 칸이 기대와 다르다(장의 이야기는 sheath_adele · hearing_anselmo · market_silvio · ledger_serafina · amends_leandro · scar_nino · guild_matteo · edict_anselmo · dyers_1 · dyers_2 · dyers_3 · appeal_1 · appeal_2 · appeal_3 · circuit_adele · circuit_prudenza 열여섯)" % String(tale.id))
@@ -306,7 +306,7 @@ func t233_resources() -> String:
 		var file := commission.resource_path.get_file()
 		var want_flags := PackedStringArray(["story.oath_bent"]) if file == "noble_baker.tres" or file == "noble_ledger.tres" else PackedStringArray()
 		# 계획 094 2243 · 2244 — 되풀이 사본의 해냄 표시
-		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept", "dojo_4.tres": "dojo_kept", "town_gown_4.tres": "town_gown_kept", "draper_silk.tres": "draper_silk_kept", "inn_3.tres": "inn_kept", "letter_4.tres": "letter_kept", "leaflet_4.tres": "leaflet_kept", "marketday_4.tres": "marketday_kept", "vineyard_4.tres": "vineyard_kept", "ferry_4.tres": "ferry_kept"}  # 계획 106 2865 — 096 2536 — 에밀리오 묶음의 해냄 표시
+		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept", "dojo_4.tres": "dojo_kept", "town_gown_4.tres": "town_gown_kept", "draper_silk.tres": "draper_silk_kept", "inn_3.tres": "inn_kept", "letter_4.tres": "letter_kept", "leaflet_4.tres": "leaflet_kept", "marketday_4.tres": "marketday_kept", "vineyard_4.tres": "vineyard_kept", "ferry_4.tres": "ferry_kept", "lastsheath_3.tres": "lastsheath_kept", "widow_4.tres": "widow_kept"}  # 계획 106 2865 — 096 2536 — 에밀리오 묶음의 해냄 표시
 		if kept_marks.has(file):
 			want_flags = PackedStringArray([String(kept_marks[file])])
 		_expect(errs, commission.success_flags == want_flags, "[실제] 의뢰 %s(%s)의 success_flags가 기대와 다르다 %s" % [commission.client_name, file, str(commission.success_flags)])
@@ -1266,11 +1266,12 @@ const REAL_GATES := {
 	"purse": [20, 12, 108, 22, 142, 0],  # 계획 105 2847: 2막 2장
 	"league": [20, 12, 136, 22, 172, 1],  # 계획 110 2904: 2막 3장
 	"rite": [20, 12, 164, 22, 202, 2],  # 계획 115 3012: 2막 4장
+	"draft": [20, 12, 192, 22, 232, 3],  # 계획 118 3069: 2막 5장
 }
 ## 결정 2103: 장마다 꼭 맺어야 할 연계(076c — 3장은 강 위의 염색장)
-const REAL_REQUIRES := {"ledger": ["dyers"], "edict": ["appeal"], "league": ["letter"], "rite": ["letter", "inn"]}  # edict 줄은 083 결정 2373
-const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8, "circuit": 0, "purse": 0, "league": 1, "rite": 2}
-const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict", "circuit", "purse", "league", "rite"]
+const REAL_REQUIRES := {"ledger": ["dyers"], "edict": ["appeal"], "league": ["letter"], "rite": ["letter", "inn"], "draft": ["letter", "inn", "leaflet"]}  # edict 줄은 083 결정 2373
+const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8, "circuit": 0, "purse": 0, "league": 1, "rite": 2, "draft": 3}
+const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict", "circuit", "purse", "league", "rite", "draft"]
 # 1막의 손으로 짠 창의 끝 — 날 목록의 길이가 아니다(092 2182)
 const ACT1_WINDOW_END := 98
 

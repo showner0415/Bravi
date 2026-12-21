@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"leaflet_posted"
+text = "인쇄공 모데스토의 이름이 찍힌 낱장이 길목마다 붙었다고 한다. 판관석 앞 기둥에도 한 장이라나."
+after_chapter = &"rite"
+wait_days = 14
+needs_end = ""
+requires_flags = PackedStringArray("leaflet_kept")
+excluded_flags = PackedStringArray()

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_17.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/bruno.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_boots"]
+script = ExtResource("3_provoke")
+count = 2
+short_penalty = 25
+finish_part = -1
+hit_penalty = 30
+trigger_note = "상대를 어디든 2번 스치면"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "퇴역병 브루노"
+dialogue = "브루노요. 옛 절차 판이 결판 없이 끝난 뒤로, 칙령 전에 겨루겠다는 젊은 것들이 옛 결투장 터로 몰려가오. 람베르토 노인은 두 번 닿으면 크게 받아치고, 받아친 뒤엔 다시 두 번을 세오.
+나는 칼을 차고 판을 말리는 쪽이오. 노인이 말리려면 칼로 서라 하니 대신 서 주시오. 일부러 두 번 닿게 하고, 그 큰 받아침을 두 번 다 받아내고 끝내 주시오. 피하지 말고 막으시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_boots")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "노인이 오늘은 결판이라 하고 터 문을 닫았소. 휘두르던 칼을 이젠 떼어 놓는 데 쓰겠소."
+decline_line = "그럼 오늘도 내가 터 문 앞에 서 있겠소."
+fail_line = "노인 받아침에 판이 넘어갔소. 젊은 것들은 터에 남았고. 떼어 놓는 칼은 더 익혀야겠소. 값은 없소."
+partial_line = "끝은 냈는데 받아침을 다 받진 못했소. 조금 덜겠소. 떼어 놓는 칼은 더 익혀야겠소."
+haggle_agree_line = "군대 연금에서 조금 더 얹지."
+haggle_refuse_line = "퇴역병 주머니로는 거기까지요."
+requires_flags = PackedStringArray("story.end.rite.declined")
+excluded_flags = PackedStringArray("story.end.rite.kept", "story.end.rite.failed")

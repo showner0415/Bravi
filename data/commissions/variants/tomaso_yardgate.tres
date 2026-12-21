@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_17.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/tomaso.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "품팔이 토마소"
+dialogue = "품팔이 토마소입니다. 새벽마다 품팔이들이 옛 결투장 터 문 앞에 모여 일감을 기다립니다. 터를 다시 연 람베르토 영감님이 문 앞을 비우랍니다. 옛 절차대로 판 하나로 가리자 하십니다. 영감님은 두 번 닿으면 위에서 크게 받아친답니다.
+다리에 한 줄이면 문 앞 반은 우리 몫으로 두신답니다. 스치기만 해도 됩니다. 다른 데는 스치지도 마십시오. 품팔이도 영감님 터도 다 이 성 사람입니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "영감님이 결판이라 하시고 문 앞 반을 내주셨습니다. 아침마다 문을 여시면서 품팔이 수를 세십니다."
+decline_line = "알겠습니다. 길가로 옮기지요."
+fail_line = "문 앞은 비웠습니다. 품팔이들은 성문 쪽 길가로 갑니다. 값은 못 드립니다."
+partial_line = "다리에 줄은 났는데 다른 데도 스쳤답니다. 덜겠습니다."
+haggle_agree_line = "품삯 하루치 더 얹겠습니다."
+haggle_refuse_line = "열둘이 모은 게 그뿐입니다."

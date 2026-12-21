@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "칼집 장인 도메니코"
+dialogue = "성 안에서 칼집만 짓는 도메니코요. 칙령 소문에 주문이 끊겨, 마지막 하나를 걸작으로 짓는 중이오. 그런데 끈에 쓸 비단을 세관이 붙잡았소. 끈도 칼붙이로 적혔다며 칼값만큼 세를 매기라오. 검사관 코르넬리아는 제복을 세 번 스치면 검사필 빗금부터 긋는다 하오.
+칼집은 칼을 넣으려고 짓는 게 아니오, 묶어 두려고 짓는 거요. 다리에 한 줄이면 끈은 끈으로 적어 준다 했소. 스치기만 해도 되오. 다른 데는 스치지도 마시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "끈은 끈으로 적혔소. 비단을 받아 오는 길에 매듭을 세 번 고쳐 지었소. 한 땀도 줄이지 않았소."
+decline_line = "알겠소. 마지막 칼집은 공방 벽에 걸어 두겠소."
+fail_line = "비단은 칼값 세를 물고 찾아왔소. 그래도 매듭은 한 땀도 줄이지 않겠소. 값은 못 주오."
+partial_line = "다리에 줄은 났는데 다른 데도 스쳤다 하오. 덜겠소."
+haggle_agree_line = "칼집 끈 한 타래 값을 얹으리다."
+haggle_refuse_line = "마지막 칼집이오. 더 덜 것도 더 얹을 것도 없소."
+sets_flags = PackedStringArray("chain.lastsheath.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.lastsheath.1")

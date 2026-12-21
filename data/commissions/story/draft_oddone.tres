@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_18.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 6
+early_touch_penalty = 35
+early_hint = "아직이오"
+ready_text = "이제 치시오"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "부두 짐꾼"
+dialogue = "부두에서 짐 지는 사람이오. 짐삯을 떼먹은 큰 배 쪽이 항구 의뢰소에 판을 맡겼소. 빈첸차는 제가 그쪽 칼로 서고, 내 쪽 판은 이 가게로 넘겼소. 끝까지는 이제 안 받는다나. 그 여자는 붙어서 세 번 버티면 왼 위에서 크게 내리찍는다 하오.
+그 여자 칼을 여섯 번 받아 낸 다음에 이겨 주시오. 먼저 칼을 대면 부두에선 겁쟁이 칼이라 하오. 가게 벽엔 순례길 용병이 맡긴 칼이 걸렸는데, 큰 배가 값을 불러도 안 판답디다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 50
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "다 받아 내고 이겼소. 빈첸차가 웃으며 짐삯 셈을 받아 줍디다. 용병의 칼은 벽에 그대로 둔다더군."
+decline_line = "알겠소. 짐삯은 내 등으로 지고 말지."
+fail_line = "졌소. 그래도 빈첸차는 끝까지는 안 갑디다. 값은 못 주오."
+partial_line = "이기긴 했는데 먼저 댄 칼이 셈에 들었소. 덜겠소."
+haggle_agree_line = "짐 한 짝 값을 더 얹으리다."
+haggle_refuse_line = "짐꾼 삯이 그뿐이오."

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/raffaele.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_arm"]
+script = ExtResource("3_cond")
+target_part = 4
+graze_penalty = 10
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 0
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "염색 장인 라파엘레"
+dialogue = "라파엘레요. 윗물에 새로 든 염색장이 수문을 막고 아침 물을 혼자 쓰겠다며 로렌초를 샀소. 로렌초가 수문 손잡이를 쥐고 안 놓소. 그자는 칼이 세 번 스치면 성나서 뛰어든다지.
+칼은 이번 한 번만 사겠소. 칼 든 손에 한 줄이면 손잡이를 놓을 거요. 스치기만 해도 되오, 다른 데는 스치지도 마시오. 뒤가 염료 통이니 찌르지는 마시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_arm")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "손에 한 줄 나자 손잡이를 놓더군. 아침 물은 다시 아래로 흐르오. 둑은 내 손으로 손보겠소."
+decline_line = "그럼 수문 곁에 내가 앉아 있겠소. 칼 없이."
+fail_line = "수문은 막힌 채요. 통에 물이 안 드오. 값은 줄 수 없소."
+partial_line = "손잡이는 놓았는데 군말이 붙었소. 조금 덜겠소."
+haggle_agree_line = "염료 값에서 조금 더 얹지."
+haggle_refuse_line = "장인 셈으로는 거기까지요."

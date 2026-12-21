@@ -27,6 +27,7 @@
 # Plan 114 C2 added one practice-screen shot: select-vincenza (180 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 110 C4 added three real chapter-8 shots: counter-ch8-key, closing-ch8-open, closing-ch8-kept (175 shots in all).
 # Plan 115 C2 added three real chapter-9 shots: counter-ch9-key, closing-ch9-open, closing-ch9-kept (183 shots in all).
+# Plan 118 C2 added three real chapter-10 shots: counter-ch10-key, closing-ch10-open, closing-ch10-kept (192 shots in all).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -98,7 +99,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 189
+$count = 192
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -280,6 +281,7 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch7-key', 'closing-ch7-open', 'closing-ch7-kept',
 	'counter-ch8-key', 'closing-ch8-open', 'closing-ch8-kept',
 	'counter-ch9-key', 'closing-ch9-open', 'closing-ch9-kept',
+	'counter-ch10-key', 'closing-ch10-open', 'closing-ch10-kept',
 	'closing-story-knots', 'closing-story-news')
 $storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
@@ -366,6 +368,7 @@ if (-not $Resolution) {
 		'closing-ch7-open' = 'closing'; 'closing-ch7-kept' = 'closing'
 		'closing-ch8-open' = 'closing'; 'closing-ch8-kept' = 'closing'
 		'closing-ch9-open' = 'closing'; 'closing-ch9-kept' = 'closing'
+		'closing-ch10-open' = 'closing'; 'closing-ch10-kept' = 'closing'
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'; 'counter-interlude-kept' = 'prologue'; 'counter-interlude-failed' = 'prologue'
 	}

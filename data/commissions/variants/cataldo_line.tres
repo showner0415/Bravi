@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "피는 안 되오"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "뱃사공 카탈도"
+dialogue = "카탈도요. 큰 배 쪽 상인이 순례철 나루 줄을 건너뛰겠다며 법정 대리 투사 디아만테를 샀소. 삯 통 앞에선 누구든 한 줄이오. 그 여자는 제 칼이 세 합 내리 막히면 한 걸음 물러선다 하오.
+나루 사람들 앞이니 피는 안 되오. 스치기만으로 세 번 무너뜨려 주시오. 그 여자가 판값 낸 사람까지 적는다니, 줄 선 사람들이 다 보게 하겠소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 4
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "세 번 무너지고 피는 없었소. 그 여자가 판값 낸 사람 이름을 적자 상인이 줄 끝으로 갔소."
+decline_line = "그럼 내가 삯 통을 안고 줄 맨 앞에 서겠소."
+fail_line = "상인의 배가 먼저 건넜소. 삯 통 앞 줄이 흐트러졌소. 값은 못 드리오."
+partial_line = "무너뜨리긴 했는데 부탁한 대로는 아니었소. 조금 덜겠소."
+haggle_agree_line = "삯 통에서 조금 더 덜겠소."
+haggle_refuse_line = "같은 삯이오. 판값도 거기까지요."
+requires_flags = PackedStringArray("knot.ferry")
