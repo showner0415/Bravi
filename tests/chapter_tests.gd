@@ -1772,7 +1772,7 @@ func t472_chapter_ten_data() -> String:
 		_expect(errs, hold.blocks_needed == DRAFT_SIDE_BLOCKS and hold.early_touch_penalty == 35, "[③] 곁 받아 주기가 %d · 35가 아니다" % DRAFT_SIDE_BLOCKS)
 	_expect(errs, sc.opponent_posture_max == DRAFT_SIDE_POSTURE_MAX and sc.opponent_recover_posture == DRAFT_SIDE_POSTURE_RECOVER, "[③] 곁 의뢰의 자세 칸이 %d · %d가 아니다" % [DRAFT_SIDE_POSTURE_MAX, DRAFT_SIDE_POSTURE_RECOVER])
 	_expect(errs, _opp_file(sc) == "opponent_18.tres" and sc.stage != null and sc.stage.resource_path.get_file() == "alley.tres", "[③] 곁 의뢰의 상대 · 무대가 18 · alley가 아니다")
-	_expect(errs, sc.client_portrait == null, "[③] 곁 의뢰에 그림이 있다")
+	_expect(errs, sc.client_portrait != null and sc.client_portrait.resource_path.get_file() == "dock_porter.png", "[③] 곁 의뢰의 그림이 dock_porter.png가 아니다")
 	_expect(errs, sc.sets_flags.is_empty() and sc.requires_flags.is_empty() and sc.excluded_flags.is_empty() and sc.success_flags.is_empty() and sc.partner == null and sc.extra_order == null and sc.modifiers.is_empty(), "[③] 곁 의뢰에 플래그 · 짝 · 덤 · 덧조건이 있다")
 	# ④ 사연
 	var key_text := kc.dialogue

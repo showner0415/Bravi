@@ -1,6 +1,6 @@
 extends Node
 const QuietExit := preload("res://tests/quiet_exit.gd")
-## 의뢰인 서른넷의 카운터 찍기(계획 034 결정 355, 계획 054가 셋을, 계획 056이 하나를, 계획 057이 둘을, 058c가 마테오를, 067이 아델레를, 080b가 다섯을, 083b가 둘을, 085b가 둘을, 087b가 둘을, 106b가 둘을, 101b가 아델레의 바뀜 그림 하나를, 111b가 둘을, 116b가 둘을, 109b2가 하나를 더했다). 의뢰마다 카운터 한 장, 미끄러짐이 끝난 뒤에 찍는다.
+## 의뢰인 서른일곱의 카운터 찍기(계획 034 결정 355, 계획 054가 셋을, 계획 056이 하나를, 계획 057이 둘을, 058c가 마테오를, 067이 아델레를, 080b가 다섯을, 083b가 둘을, 085b가 둘을, 087b가 둘을, 106b가 둘을, 101b가 아델레의 바뀜 그림 하나를, 111b가 둘을, 116b가 둘을, 109b2가 하나를, 119b가 둘을, 118b가 하나를 더했다). 의뢰마다 카운터 한 장, 미끄러짐이 끝난 뒤에 찍는다.
 ## 실행: tests/run_client_shots.ps1 (창, -- --shots=<폴더>). 폴더가 없거나 헤드리스면 저장하지 않고 돈다.
 ## 장마다 "size,<장>,<w>x<h>"와 "portrait,<장>,<x>,<y>,<w>,<h>"(Portrait의 1280×720 기준 화면 상자, 없으면 내지 않는다)를 낸다.
 
@@ -44,6 +44,7 @@ const SHOTS := [
 	["counter-lamberto", "res://data/commissions/story/rite_lamberto.tres"],
 	["counter-ricciarda", "res://data/commissions/chains/widow_1.tres"],
 	["counter-domenico", "res://data/commissions/chains/lastsheath_1.tres"],
+	["counter-dock_porter", "res://data/commissions/story/draft_oddone.tres"],
 ]
 ## 미끄러짐(0.45초)이 끝나고 한참 뒤에 찍는다.
 const SETTLE_MSEC := 900

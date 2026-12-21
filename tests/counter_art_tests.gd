@@ -74,20 +74,21 @@ const PORTRAITS := {
 	"modesto_playbill.tres": "modesto.png", "concetta_stall.tres": "concetta.png", "cataldo_line.tres": "cataldo.png", "nofri_harvest.tres": "nofri.png",
 	"widow_1.tres": "ricciarda.png", "widow_2.tres": "ricciarda.png", "widow_4.tres": "ricciarda.png",
 	"lastsheath_1.tres": "domenico.png", "lastsheath_2.tres": "domenico.png", "lastsheath_3.tres": "domenico.png",
+	"draft_oddone.tres": "dock_porter.png",  # 118b(8338)
 }
-## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠다).
+## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠고 118b가 또 비웠다).
 ## 106이 프루덴차 · 파스콰의 여덟(circuit_prudenza · inn_1~3 · letter_1~4)을 더했고 106b가 그림을 넣어 PORTRAITS로 옮겼다(결정 2864 · 8058).
 ## 111이 모데스토 · 콘체타의 여섯(leaflet_1 · 3 · 4, marketday_1 · 3 · 4)을 더했고 111b가 그림을 넣어 PORTRAITS로 옮겼다(결정 2920 · 8118).
 ## 116이 노프리 · 카탈도의 여섯(vineyard_1 · 3 · 4, ferry_1 · 2 · 4)을 더했고 116b가 그림을 넣어 PORTRAITS로 옮겼다(결정 3044 · 8258).
 ## 115가 람베르토의 rite_lamberto를 그림 없이 더했고 109b2가 결투 그림을 기준으로 생성한 그림을 넣어 PORTRAITS로 옮겼다(결정 3015 · 8285).
 ## 117이 모데스토의 한 판(modesto_playbill)을 그림 없이 더했고 119b가 그림 줄을 넣어 PORTRAITS로 옮겼다(결정 3063).
-## 118이 한 판의 의뢰인 부두 짐꾼(draft_oddone)을 그림 없이 더함(결정 3070).
+## 118이 한 판의 의뢰인 부두 짐꾼(draft_oddone)을 그림 없이 더했고 118b가 그림을 넣어 PORTRAITS로 옮겼다(결정 3070 · 8338).
 ## 119가 리차르다 · 도메니코의 여섯(widow_1 · 2 · 4, lastsheath_1 · 2 · 3)을 그림 없이 더했고 119b가 그림을 넣어 widow · lastsheath 여섯을 PORTRAITS로 옮겼다(결정 3087 · 8314).
 ## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654 · 118 결정 3068 — 니노는 2막에 필경사로 선다).
 const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"], "prudenza.png": ["자노비의 누이 프루덴차", "프루덴차"], "nino.png": ["옛 결투사 니노", "필경사 니노"]}
-const NO_PORTRAIT: Array[String] = ["draft_oddone.tres"]  # 119b: 부두 짐꾼은 곁 계획 118b로(사용자 2026-12-21)
-## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘, 106b의 둘, 101b의 하나(아델레의 바뀜 그림 — 토시 · 서류 꾸러미 · 잉크병만 얹음), 111b의 둘, 116b의 둘, 109b2의 하나(람베르토 — 결투 그림을 기준으로 생성), 119b의 둘.
-const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png", "prudenza.png", "pasqua.png", "adele_notary.png", "modesto.png", "concetta.png", "nofri.png", "cataldo.png", "lamberto.png", "ricciarda.png", "domenico.png"]
+const NO_PORTRAIT: Array[String] = []
+## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘, 106b의 둘, 101b의 하나(아델레의 바뀜 그림 — 토시 · 서류 꾸러미 · 잉크병만 얹음), 111b의 둘, 116b의 둘, 109b2의 하나(람베르토 — 결투 그림을 기준으로 생성), 119b의 둘, 118b의 하나(부두 짐꾼).
+const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png", "prudenza.png", "pasqua.png", "adele_notary.png", "modesto.png", "concetta.png", "nofri.png", "cataldo.png", "lamberto.png", "ricciarda.png", "domenico.png", "dock_porter.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"
 const PORTRAIT_SIZE := Vector2i(450, 675)
 ## T176: 닫힌 틈의 바탕 회색(결정 970). 손대지 못한 그림은 여기에 — 단정에서 빼고 INFO만(057 2부에서 비었다).
