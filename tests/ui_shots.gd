@@ -53,6 +53,7 @@ const MASTER_SWEEP_PATH := "res://data/commissions/variants/master_sweep.tres"
 const PORTER_SPLASH_PATH := "res://data/commissions/variants/porter_splash.tres"
 const R12B_BEAT := "res://data/trials/r12b_sig_beat.tres"
 const R13D_HAT := "res://data/trials/r13d_intent_hat.tres"
+const R13F_LEGS := "res://data/trials/r13f_touch_legs.tres"
 ## 카운터의 의뢰인이 미끄러져 들어오는 시간(0.45초)과 간격의 보간이 끝날 때까지 기다린다.
 const SETTLE_MSEC := 900
 ## 트윈 · 의뢰인 자리가 안 끝나도 이 시간이 지나면 찍고 settle 줄을 낸다(계획 062 D2, 결정 1441).
@@ -202,6 +203,8 @@ func _ready() -> void:
 		["settle-intent", _settle_intent], ["duel-intent-result", _duel_intent_result],
 		# 계획 R13e: 정산 말풍선의 순간의 한마디 — 깃털(모자만) · 첫 피(막기 셋 뒤 몸통). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["settle-moment-feather", _settle_moment_feather], ["settle-moment-first", _settle_moment_first],
+		# 계획 R13f: 첫 닿음 — 결투 중 상태 글자 곁 "첫 칼은 다리에" · 결과판의 첫 칼 줄. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
+		["duel-first-touch-hint", _duel_first_touch_hint], ["duel-first-touch-result", _duel_first_touch_result],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -2725,3 +2728,29 @@ func _counter_lines(shot: String) -> void:
 	var far := _far_edge(_node)
 	print("counterfit,%s,%d,%d,%d,%d,%d,%d,%d" % [shot, int(panel.size.x), int(panel.size.y), _labels_bottom(panel),
 			overlaps, min_gap, ceili(far.x), ceili(far.y)])
+
+
+## 첫 닿음 판(R13f): 아직 칼이 닿지 않은 판 — 상태 글자 곁에 "첫 칼은 다리에"가 서야 한다.
+func _duel_first_touch_hint() -> String:
+	var core := _duel(R13F_LEGS)
+	var now := States.put(core, DT.OpponentState.RECOVERY, core.opponent_data.attacks[0], 0.3, DT.Distance.ENGAGE)
+	_node.set("_display_time", now)
+	_node.call("_update_views", 0.0)
+	return "첫 닿음 시험 판 · 아직 닿은 칼 없음 · 상태 글자 곁 '첫 칼은 다리에'"
+
+
+## 팔 스침 → 다리 스침 → 몸통 유효타: 첫 칼이 어긋난 75점 판(첫 닿음 칸).
+func _duel_first_touch_result() -> String:
+	var core := _duel(R13F_LEGS)
+	_pose(core, DT.Distance.ENGAGE, false, DT.PlayerState.READY, DT.Direction.CENTER, DT.Height.MID)
+	core.ended = true
+	core.end_reason = DT.EndReason.CONDITION
+	core.record.ended = true
+	core.record.end_reason = DT.EndReason.CONDITION
+	core.record.elapsed = 40.0
+	var steps: Array = [[DT.AttackResult.GRAZE, DT.Part.SWORD_ARM], [DT.AttackResult.GRAZE, DT.Part.LEGS], [DT.AttackResult.HIT, DT.Part.TORSO]]
+	for i in steps.size():
+		core.record.add({"type": DuelRecord.ATTACK, "t": 8.0 + 8.0 * i, "result": steps[i][0], "part": steps[i][1], "direction": DT.Direction.CENTER,
+			"height": DT.Height.MID, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
+	(_node.get_node("ResultPanel") as ResultPanel).show_result(core, load(R13F_LEGS))
+	return "결과 패널: 첫 닿음 — 첫 칼이 팔에 닿아 어긋남, 몸통 유효타로 끝나 75점"

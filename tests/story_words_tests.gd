@@ -63,6 +63,8 @@ const INTENT_ONLY_WORDS := ["만 스치", "만 스쳐"]
 const INTENT_GRAZE_WORDS := ["스치", "스쳐"]
 const INTENT_SPREAD_COUNT := {3: ["세 군데", "세 곳"], 4: ["네 군데", "네 곳"]}
 const INTENT_BIG_WORDS := ["크게 휘두", "큰 칼질", "크게 내리"]
+## 첫 닿음(R13f 5434).
+const FIRST_TOUCH_WORDS := ["첫 칼", "처음 닿", "처음 대"]
 
 ## 반증 (a)의 옛 사연: 계획 R11r 작성 때 masterpiece_2의 글(받아 주기 수 "여덟"이 없다).
 const MASTERPIECE2_OLD := "루치아예요. 걸작은 아직 길드 문턱을 못 넘었어요. 그런데 옛 장부에서 다른 조항을 찾았어요. 스승 없는 도제도 장인 한 사람이 보증하면 시험을 청할 수 있대요. 시험관도 과부의 도제였대요. 사내 장인의 서명을 받느라 두 해를 기다렸고, 그래서 더 굽히지 않는대요. 그 시험관은 허리를 두 번 스치면 같은 자리로 되묻는대요.\n시험관이 그랬대요. 제 물음에 한 번도 맞지 않고 끝까지 받아 낸 손만 보증한다고요. 다 받아 내기 전엔 칼을 대지 마세요. 다 받은 다음에 치시래요."
@@ -117,6 +119,11 @@ func _cond_groups(cond: CommissionCondition, opp: OpponentData = null) -> Array:
 		out.append(_group("머리 말", PART_WORDS[0], false, true))
 		if (cond as FirstBloodCondition).risky_graze_penalty > 0:
 			out.append(_group("스침 금함", SeqTests.SEQ_GRAZE_BAN_WORDS))
+		var touch_parts := (cond as FirstBloodCondition).first_touch_parts
+		if not touch_parts.is_empty():
+			out.append(_group("첫 칼", FIRST_TOUCH_WORDS))
+			for p in touch_parts:
+				out.append(_group("첫 닿음 부위", _part_words(int(p)), false, true))
 	elif cond is TargetPartCondition:
 		var tp := cond as TargetPartCondition
 		out.append(_group("부위", _part_words(int(tp.target_part), tp.target_label), false, true))
@@ -404,4 +411,11 @@ func t572_story_words() -> String:
 	_expect(errs, no_bonus != intent_hat.dialogue and _missing(intent_hat, [no_bonus], habit._opponent_number(intent_hat.opponent)).has("더 줌"), "④ (k) r13d_intent_hat의 더 얹 문장을 빼도 안 걸림")
 	var no_big := _drop_sentences(intent_big.dialogue, "큰 칼질")
 	_expect(errs, no_big != intent_big.dialogue and _missing(intent_big, [no_big], habit._opponent_number(intent_big.opponent)).has("큰 칼질"), "④ (l) r13d_intent_big의 큰 칼질 문장을 빼도 안 걸림")
+	# (m) 첫 닿음 판의 "첫 칼" 문장을 빼면 걸린다(R13f)
+	var touch_legs := by_stem.get("r13f_touch_legs") as Commission
+	if touch_legs == null:
+		errs.append("④ (m)의 바탕 판이 없다")
+		return _result(errs)
+	var no_touch := _drop_sentences(touch_legs.dialogue, "첫 칼")
+	_expect(errs, no_touch != touch_legs.dialogue and _missing(touch_legs, [no_touch], habit._opponent_number(touch_legs.opponent)).has("첫 칼"), "④ (m) r13f_touch_legs의 첫 칼 문장을 빼도 안 걸림")
 	return _result(errs)

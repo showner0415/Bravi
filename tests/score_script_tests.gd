@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 215
+const ROW_COUNT := 220
 const KIND_COUNT := 13
 
 
@@ -612,6 +612,14 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row_i(intent_big, "큰 칼질 뒤", _big_finish([_tell(3.0, false, 0, false, true), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, true))
 	rows.append(_row_i(intent_big, "보통 칼질 뒤", _big_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, false))
 	rows.append(_row_i(intent_big, "버릇의 큰 칼질 뒤", _big_finish([_habit_big_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, true))
+	# R13f 첫 닿음 시험 판 둘(5431): 첫 닿음이 바란 곳이면 100, 어긋나면 75, 머리 유효타면 40.
+	var touch_legs := TRIALS + "r13f_touch_legs.tres"
+	var touch_hand := TRIALS + "r13f_touch_hand.tres"
+	rows.append(_row(touch_legs, "다리 먼저", [_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.GRAZE, PART.LEGS), _attack(7.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(touch_legs, "팔 먼저", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(5.0, AR.GRAZE, PART.LEGS), _attack(7.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(touch_legs, "다리 먼저 머리로", [_attack(3.0, AR.GRAZE, PART.LEGS), _attack(5.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	rows.append(_row(touch_hand, "손등 먼저", [_attack(3.0, AR.GRAZE, PART.SWORD_HAND), _attack(5.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(touch_hand, "몸통 먼저", [_attack(3.0, AR.GRAZE, PART.TORSO), _attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(7.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	return rows
 
 

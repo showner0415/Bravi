@@ -113,6 +113,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/twin_alarm_tests.gd",
 	"res://tests/intent_tests.gd",
 	"res://tests/moment_tests.gd",
+	"res://tests/first_touch_tests.gd",
 ]
 
 ## 통계 층: 봇이 판을 여러 번 치르는 테스트(계획 Q01 D5). --layer=fast|stats가 있을 때만 가른다. 없으면 전부 돈다.

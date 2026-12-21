@@ -341,6 +341,13 @@ func t590_data_rules() -> String:
 	var conds: Array[CommissionCondition] = [tp]
 	graze.conditions = conds
 	_expect(errs, not _rule_problems(graze, partner_paths).is_empty(), "[반증] 스침 감점 판의 ①이 안 걸림")
+	var spread := _load_copy(SPREAD_PATH)
+	_expect(errs, _rule_problems(spread, partner_paths).is_empty(), "[반증] 바탕 판(r13d_intent_spread)이 이미 규칙을 어김")
+	var touch_cond := FirstBloodCondition.new()
+	touch_cond.first_touch_parts = [PART.LEGS]
+	var touch_conds: Array[CommissionCondition] = [touch_cond]
+	spread.conditions = touch_conds
+	_expect(errs, not _rule_problems(spread, partner_paths).is_empty(), "[반증] 첫 닿음 판에 얹은 가산이 안 걸림")
 	return _result(errs)
 
 
@@ -360,6 +367,8 @@ func _rule_problems(c: Commission, partner_paths: Dictionary) -> Array[String]:
 		out.append("본 조건이 %d개" % c.conditions.size())
 		return out
 	var cond: CommissionCondition = c.conditions[0]
+	if cond is FirstBloodCondition and not (cond as FirstBloodCondition).first_touch_parts.is_empty():
+		out.append("첫 닿음 판에 가산을 얹었다(W6)")
 	match intent.kind:
 		CommissionIntent.Kind.ONLY_PART:
 			var tp := cond as TargetPartCondition

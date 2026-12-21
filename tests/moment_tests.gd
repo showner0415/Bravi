@@ -423,6 +423,9 @@ func t593_data_rules() -> String:
 	first_big.moment_lines = _lines(reorder)
 	_expect(errs, not _rule_problems(first_big, font).is_empty(), "[반증] 가산 판의 첫 줄이 BIG_FINISH인데 안 걸림")
 	_expect(errs, not feather.moment_lines.is_empty(), "[반증] 깃털 판의 칸이 비었다")
+	var touch_wrong := _load_copy(FEATHER_PATH)
+	touch_wrong.moment_lines = _lines([_line(MomentLine.Moment.FIRST_TOUCH_MISSED, MomentLine.Band.SUCCESS, "첫 칼이 어긋났다더군.")])
+	_expect(errs, not _rule_problems(touch_wrong, font).is_empty(), "[반증] 깃털 판의 FIRST_TOUCH_MISSED가 안 걸림")
 	return _result(errs)
 
 
@@ -517,6 +520,15 @@ func _key_pairing(c: Commission, m: MomentLine, tag: String, out: Array[String])
 					throws = true
 			if not throws:
 				out.append("%s: 져 주기 판이 아니다" % tag)
+		MomentLine.Moment.FIRST_TOUCH_MISSED:
+			var touch_cond := false
+			for cond in c.conditions:
+				if cond is FirstBloodCondition and not (cond as FirstBloodCondition).first_touch_parts.is_empty():
+					touch_cond = true
+			if not touch_cond:
+				out.append("%s: 첫 닿음 판이 아니다" % tag)
+			if m.band != MomentLine.Band.SUCCESS:
+				out.append("%s: FIRST_TOUCH_MISSED는 SUCCESS 구간" % tag)
 
 
 ## 상대의 공격 · 버릇 반응 가운데 is_big인 것의 수.

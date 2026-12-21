@@ -87,7 +87,7 @@ func moment_words(record: DuelRecord, score: int, tip_floor: int) -> Dictionary:
 	if band < 0:
 		return {}
 	for entry in moment_lines:
-		if entry != null and entry.line != "" and entry.band == band and entry.holds(record, intent):
+		if entry != null and entry.line != "" and entry.band == band and entry.holds(record, intent, conditions):
 			return {"key": entry.key_name(), "line": entry.line}
 	return {}
 

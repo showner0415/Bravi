@@ -20,6 +20,7 @@ extends SceneTree
 ## 끌어내기(계획 R08d 결정 5043): --provoke=on|<조준> 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않고, 조준 값이면 그때까지 받아치는 조준도 그것으로 바꾼다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",provoke=.."가 붙는다.
 ## 늦게 붙기(계획 R09f 결정 5178): --close-at=<자세 칸> 교전에서 상대 자세가 그 칸 이하일 때만 밀착으로 들어가 머문다(--route와 함께 못 씀). 준 줄에는 ",closeat=.."가 붙고 "dist," 줄이 선다.
 ## 뜻대로(계획 R13d 결정 5423 · 5424): --big-finish 큰 칼질(버릇 포함)을 장기로 센다(",bigfinish") · --add-intent only:<부위>|spread:<n>|big 의뢰 사본에 뜻을 얹는다(",addintent=..") · --counter spread 받아치기마다 팔 → 아랫줄 → 윗줄. 뜻이 있는 의뢰는 "intent," 줄이 하나 더 난다. 안 주면 줄이 옛 그대로다.
+## 첫 닿음(계획 R13f 결정 5435): 첫 피에 first_touch_parts 칸이 있는 의뢰는 "touch," 줄이 하나 더 난다(칸이 없으면 줄이 옛 그대로).
 ## 아는 손(계획 R12b 결정 5387): --sig-finish 무너뜨리는 스침은 장기 패턴 안에서만 넣는다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",sigfinish"가 붙는다.
 ## 밀착 마무리(계획 R09d 결정 5141): --close-finish 무너지면 밀착이 아닐 때 마무리 전에 W 한 번, --finish-react=<초> 마무리와 그 앞 걸음 앞에 문마다 사람 반응 몫을 기다린다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",closefinish" ",finishreact=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
@@ -82,6 +83,13 @@ var _int_kept := 0
 var _int_kept_tip := 0
 var _int_score_kept := 0
 var _int_score_all := 0
+## 첫 닿음(R13f 결정 5435): 첫 피에 first_touch_parts 칸이 있으면 "touch," 줄이 하나 더 난다. 판마다 셈.
+var _ft_runs := 0
+var _ft_on := 0
+var _ft_first_try := 0
+var _ft_missed := 0
+var _ft_full := 0
+var _ft_score_sum := 0
 var _buf_counts: Dictionary = {}
 var _buf_attacks := 0
 var _buf_rash := 0
@@ -475,6 +483,12 @@ func _initialize() -> void:
 								_int_kept_tip = 0
 								_int_score_kept = 0
 								_int_score_all = 0
+								_ft_runs = 0
+								_ft_on = 0
+								_ft_first_try = 0
+								_ft_missed = 0
+								_ft_full = 0
+								_ft_score_sum = 0
 								_feint_patterns = 0
 								_bitten_patterns = 0
 								_hold_reached = 0
@@ -510,6 +524,7 @@ func _initialize() -> void:
 									_print_flourish(name_tag, variant[0], label, miss, comm_tag + tail_tag)
 									_print_disarm(name_tag, variant[0], label, comm_tag + tail_tag)
 									_print_intent(name_tag, variant[0], label, comm_tag + tail_tag)
+									_print_touch(name_tag, variant[0], label, comm_tag + tail_tag)
 								_print_route_lines(name_tag, variant[0], label, guard_tag + tail_tag, runs)
 								if _habits_on:
 									_print_habits(name_tag, variant[0], label, guard_tag + tail_tag, runs)
@@ -705,6 +720,25 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 				_int_score_kept += score
 				if score > 70:
 					_int_kept_tip += 1
+		var touch_cond: FirstBloodCondition = _touch_condition()
+		if touch_cond != null:
+			_ft_runs += 1
+			_ft_score_sum += score
+			if score == 100:
+				_ft_full += 1
+			var touch_ev: Dictionary = touch_cond.first_touch(core.record)
+			if not touch_ev.is_empty():
+				if touch_cond.first_touch_parts.has(touch_ev["part"]):
+					_ft_on += 1
+				if touch_cond.first_touch_missed(core.record):
+					_ft_missed += 1
+			for ev in core.record.events:
+				if ev["type"] != DuelRecord.ATTACK or ev.get("rash", false):
+					continue
+				var first_result: int = ev["result"]
+				if (first_result == DT.AttackResult.GRAZE or first_result == DT.AttackResult.HIT) and touch_cond.first_touch_parts.has(ev["part"]):
+					_ft_first_try += 1
+				break
 		_topples.append(core.record.of_type(DuelRecord.STAGGER_START).size())
 	return Summary.summarize(core.record)
 
@@ -900,6 +934,27 @@ func _print_intent(name: String, kind: String, opening: String, tag: String) -> 
 	print("intent,%s,%s,opening=%s%s,kind=%s,runs=%d,kept=%d,kept_tip=%d,mean_kept=%.1f,mean_all=%.1f" % [
 		name, kind, opening, tag, kind_name, _int_runs, _int_kept, _int_kept_tip,
 		float(_int_score_kept) / maxf(1.0, _int_kept), float(_int_score_all) / maxf(1.0, _int_runs)])
+
+
+## 칸 있는 첫 피의 조건. 없으면 null(touch 줄도 셈도 없다).
+func _touch_condition() -> FirstBloodCondition:
+	for condition in _conditions:
+		if condition is FirstBloodCondition and not (condition as FirstBloodCondition).first_touch_parts.is_empty():
+			return condition as FirstBloodCondition
+	return null
+
+
+## 첫 닿음 칸이 있는 의뢰에만 한 줄(R13f). on = 첫 닿음이 바란 곳 · first_try = 섣부르지 않은 첫 공격이 닿고 바란 곳 · full = 100점.
+func _print_touch(name: String, kind: String, opening: String, tag: String) -> void:
+	var touch_cond: FirstBloodCondition = _touch_condition()
+	if touch_cond == null:
+		return
+	var part_numbers: Array[String] = []
+	for p in touch_cond.first_touch_parts:
+		part_numbers.append(str(int(p)))
+	print("touch,%s,%s,opening=%s%s,parts=%s,runs=%d,on=%d,first_try=%d,missed=%d,full=%d,mean=%.1f" % [
+		name, kind, opening, tag, " · ".join(part_numbers), _ft_runs, _ft_on, _ft_first_try, _ft_missed, _ft_full,
+		float(_ft_score_sum) / maxf(1.0, _ft_runs)])
 
 
 ## 지정 부위 의뢰의 부위별 내 스침·유효타(판당). 조건에 TargetPartCondition이 없으면 줄이 없다(계획 046).

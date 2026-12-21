@@ -37,6 +37,7 @@
 # -SigFinish (plan R12b decision 5387): the knowing hand - never press a graze that would topple the opponent outside its signature pattern.
 # -BigFinish (plan R13d decision 5423): like -SigFinish but the big swing (habit reactions included) counts as the opening; the stat line gets ",bigfinish".
 # -AddIntent only:<part number>|spread:<n>|big (plan R13d): adds a CommissionIntent (tip bonus 10) to a commission copy; the stat line gets ",addintent=..". A commission with an intent also prints one "intent," line. -Counter spread cycles the sword arm, the centre low row and the sword-side high row on every counter. Not given, lines are as before.
+# plan R13f: a commission whose first-blood condition has first touch parts also prints one "touch," line (runs, on, first_try, missed, full, mean); not given, lines are as before.
 # -FinishReact <sec> (plan R09d decision 5141): human reaction per gate before the finisher and its step. Not given, lines are as before.
 # -CloseAt <n> (plan R09f decision 5178): step in to close only when the opponent's posture is n or less, then stay.
 # -Lunge mid or high (plan R09e decision 5150): the bot steps back and lunges once the opponent is complacent (the duel_bots lunge hand). Not given, lines are as before.

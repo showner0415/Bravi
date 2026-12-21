@@ -1,10 +1,10 @@
 class_name MomentLine
 extends Resource
-## 정산의 한마디가 짚는 순간 하나 — 기록의 기존 키만 읽는다(R13e 5426 · 5427).
+## 정산의 한마디가 짚는 순간 하나 — 기록의 기존 키만 읽는다(R13e 5426 · 5427 · R13f 5433).
 ## 제 클래스 · Commission을 함수 타입에 쓰지 않는다(5265 — 종료 때 누수 오류).
 
 ## Key는 엔진의 전역 enum(자판)이라 못 쓴다.
-enum Moment { INTENT_DONE, INTENT_KEPT_LOW, ONLY_PART, UNTOUCHED, PARRIED, BIG_FINISH, FELL_GUARDING, FELL_ATTACKING }
+enum Moment { INTENT_DONE, INTENT_KEPT_LOW, ONLY_PART, UNTOUCHED, PARRIED, BIG_FINISH, FELL_GUARDING, FELL_ATTACKING, FIRST_TOUCH_MISSED }
 enum Band { SUCCESS, PARTIAL }
 
 @export var key: Moment = Moment.INTENT_DONE
@@ -28,7 +28,7 @@ func key_name() -> String:
 	return String(Moment.keys()[key]).to_lower()
 
 
-func holds(record: DuelRecord, intent: Resource) -> bool:
+func holds(record: DuelRecord, intent: Resource, conditions: Array = []) -> bool:
 	if record == null or record.events.is_empty():
 		return false
 	match key:
@@ -59,6 +59,11 @@ func holds(record: DuelRecord, intent: Resource) -> bool:
 			return _last_hit_situation(record) == DuelTypes.Situation.WRONG_GUARD
 		Moment.FELL_ATTACKING:
 			return _last_hit_situation(record) == DuelTypes.Situation.IN_ATTACK
+		Moment.FIRST_TOUCH_MISSED:
+			for c in conditions:
+				if c is FirstBloodCondition and (c as FirstBloodCondition).first_touch_missed(record):
+					return true
+			return false
 	return false
 
 
