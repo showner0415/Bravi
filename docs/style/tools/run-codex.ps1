@@ -36,6 +36,8 @@ $argList += $imgArgs
 if ($DryRun) { Get-Content (Join-Path $work 'cmd.txt'); exit 0 }
 
 $cmd = Join-Path $env:APPDATA 'npm\codex.cmd'
+# G06c: npm 설치가 없는 컴퓨터(데스크톱 앱이 깐 codex)에서는 PATH의 codex를 쓴다.
+if (-not (Test-Path $cmd)) { $cmd = (Get-Command codex -ErrorAction Stop).Source }
 $p = Start-Process -FilePath $cmd -ArgumentList $argList -WorkingDirectory $work -RedirectStandardInput (Join-Path $work 'prompt.txt') -RedirectStandardOutput (Join-Path $work 'events.jsonl') -RedirectStandardError (Join-Path $work 'err.txt') -NoNewWindow -PassThru
 $p | Wait-Process -Timeout $TimeoutSec -ErrorAction SilentlyContinue
 $timedOut = $false
