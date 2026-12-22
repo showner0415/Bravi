@@ -46,6 +46,7 @@ const HELP_WITHDRAW_SHORT := "꺾쇠(︽) 고리 뒤에는 물러난다 — 막�
 const HELP_BEAT := " · 엇박은 막대가 길수록 늦게 온다(쥐면 틈이 짧고, 마지막 박에 새로 누르면 크게 열린다)"
 ## 부위별 반격(계획 R02b 결정 906). 결투 도움말과 처음 화면 도움말이 쓴다.
 const HELP_PART := " · 짧은 틈에는 몸통을 찌른다"
+const HELP_POSE := " · 첫 자세로 반격 부위가 정해진다. 파란 곳을 노리자. 마지막 타격을 패리하면 더 열린다"
 const HELP_ARM := "팔을 스치면 상대의 다음 공격이 느려진다"
 const HELP_HAND := "손을 스치면 다음 일반 막기로 마지막 타격을 받을 때 틈이 열린다"
 const HELP_LEGS := " · 다리를 스치면"
@@ -178,7 +179,7 @@ static func help_text(opponent: OpponentData, p_day_mode := false, has_hat := fa
 	if has_meet(opponent.attacks):
 		text += HELP_MEET
 	var fx := opponent.part_effects
-	text += HELP_PART
+	text += HELP_POSE if opponent.uses_pose_openings() else HELP_PART
 	if fx != null:
 		var table := opponent.aim_table
 		if fx.arm_slow_tells > 0 and (table.is_empty() or table.has(DT.Part.SWORD_ARM)):
@@ -521,6 +522,7 @@ var _flash_opp := {}
 var _flash_player := {}
 ## 상대에게 걸린 지속 효과. 팔·손과 다리 효과를 각 한 줄로 묶는다.
 var _effect_label: Label
+var _opening_label: Label
 var _head_big_only := false
 var _player_label: Label
 var _player_cells: PostureCells
@@ -567,6 +569,9 @@ func _ready() -> void:
 	_effect_label = _add_label(Vector2(1.0, 0.0), EFFECT_RECT, 18, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	_effect_label.name = "EffectLabel"
 	_effect_label.visible = false
+	_opening_label = _add_label(Vector2(1.0, 0.0), Rect2(-394, 178, 374, 33), 21, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	_opening_label.name = "OpeningLabel"
+	_opening_label.visible = false
 	# 위 왼쪽: 간격, 엉킴 막대, 조건, 조건의 게이지
 	_distance_label = _add_label(Vector2(0.0, 0.0), Rect2(20, 12, 130, 34), 24, HORIZONTAL_ALIGNMENT_LEFT)
 	_bind_bar = BindBar.new()
@@ -725,7 +730,7 @@ func on_event(ev: Dictionary) -> void:
 func _note_posture_loss(ev: Dictionary) -> void:
 	var type: StringName = ev.get("type", &"")
 	if type == DuelRecord.ATTACK and int(ev.get("result", -1)) == DT.AttackResult.GRAZE:
-		if bool(ev.get("spiked", false)) or bool(ev.get("rash", false)) or bool(ev.get("dodged", false)):
+		if ev.get("part_guarded", false) or bool(ev.get("spiked", false)) or bool(ev.get("rash", false)) or bool(ev.get("dodged", false)):
 			return
 		var left := int(ev.get("opponent_posture", 0))
 		_flash_opp = {"from": left, "to": left + int(ev.get("cells", 0)), "t": float(ev.get("t", 0.0))}
@@ -752,6 +757,9 @@ func refresh(core: DuelCore) -> void:
 	_opponent_cells.set_values(opp.posture_max, core.brain.posture)
 	_opponent_cells.set_flash(int(_flash_opp.get("from", 0)), int(_flash_opp.get("to", 0)), flash_progress(_flash_opp, core))
 	_refresh_effects(core)
+	var mask := core.counter_parts() if not core.ended and core.distance != DT.Distance.FAR else 0
+	_opening_label.text = opening_text(core, mask)
+	_opening_label.visible = _opening_label.text != ""
 	_player_label.text = "내 자세 %d/%d" % [core.player_posture, core.rules.player_posture_max]
 	_player_cells.set_values(core.rules.player_posture_max, core.player_posture)
 	_player_cells.set_flash(int(_flash_player.get("from", 0)), int(_flash_player.get("to", 0)), flash_progress(_flash_player, core))
@@ -773,6 +781,8 @@ func refresh(core: DuelCore) -> void:
 	var aim_cells := opp.graze_cells(part)
 	if aim_cells >= 2:
 		aim += " (%d칸)" % aim_cells
+	if mask and core.brain.state == DT.OpponentState.RECOVERY and not (mask & (1 << part)):
+		aim += " · 닫힘"
 	# 덧말은 줄을 바꿔 붙이고, 그동안 조준 패널이 한 줄 자란다(견본보다 한 줄 많은 유일한 때. 결정 316).
 	var note := ""
 	if lunge:
@@ -859,6 +869,20 @@ static func head_big_only(opponent: OpponentData) -> bool:
 	return opponent.part_effects != null and opponent.part_effects.head_big_only
 
 
+static func opening_text(core: DuelCore, mask: int) -> String:
+	if not mask:
+		return ""
+	var state := core.brain.state
+	if state == DT.OpponentState.STAGGER:
+		return "무너짐  모든 부위"
+	var names: PackedStringArray = []
+	for part: int in [DT.Part.TORSO, DT.Part.SWORD_ARM, DT.Part.LEGS, DT.Part.SWORD_HAND, DT.Part.HAT, DT.Part.HEAD]:
+		if mask & (1 << part):
+			names.append(DT.PART_NAMES[part].trim_prefix("칼 든 "))
+	var prefix := "틈이 나면  " if state == DT.OpponentState.TELL else "반격  "
+	return prefix + " · ".join(names)
+
+
 func _refresh_effects(core: DuelCore) -> void:
 	var text := effect_text(core, _effect_label.get_theme_font(&"font")) if core.opponent_data.part_effects != null else ""
 	_effect_label.text = text
@@ -940,6 +964,8 @@ func _describe(ev: Dictionary) -> String:
 				DT.AttackResult.WHIFF:
 					return "헛침 (멀리)"
 				DT.AttackResult.BLOCKED:
+					if ev.get("part_guarded", false):
+						return "%s 방어 — 반격 기회를 놓쳤다" % part
 					if ev.get("spiked", false):
 						return "송곳에 걸렸다 — 가린 줄(빈틈이 닫혔다)"
 					if ev.get("meet", &"") == &"early":

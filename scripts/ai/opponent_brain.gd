@@ -44,6 +44,8 @@ var opening_end := -INF
 var wide_open := false
 ## 지금의 회수가 뿌리가 큰 공격이었는가(패리만으로는 켜지지 않는다). wide_open과 같은 자리에서 정해지고 지워진다(계획 R02).
 var big_open := false
+## 큰 공격의 일반 회수와 마지막 타격을 패리한 회수를 구별한다.
+var parried_open := false
 ## 마지막으로 경계를 세운 시각. 판 처음(0)과 런지가 판정된 시각이다. 방심 게이지는 여기서부터 찬다.
 var alert_since := 0.0
 ## 이 판에서 런지에 찔린(스침·유효타) 횟수.
@@ -92,6 +94,7 @@ func start_idle(now: float) -> void:
 		opening_end = now
 	wide_open = false
 	big_open = false
+	parried_open = false
 	pattern_slowed = false
 	state = S.IDLE
 	state_start = now
@@ -129,6 +132,7 @@ func start_tell(now: float, is_close: bool) -> void:
 	state_start = now
 	state_end = now + tell_duration
 	pattern_root = current_attack
+	parried_open = false
 	step_index = 0
 	feint_bitten = false
 	first_strike_time = state_end
@@ -216,6 +220,7 @@ func resolve_strike(now: float, result: int, braced := false, shoved_off := fals
 		# 칼을 쳐내졌거나(패리) 온몸을 실은 큰 공격을 쓴 뒤에는 크게 열린다(헛친 큰 공격도 그렇다).
 		wide_open = result == R.PARRIED or root.is_big
 		big_open = root.is_big
+		parried_open = result == R.PARRIED
 		state = S.RECOVERY
 		state_start = now
 		state_end = now + recovery
@@ -265,6 +270,13 @@ func current_height() -> int:
 	return strike_heights[step_index]
 
 
+## 후속 타격이 바뀌어도 첫 예고와 같은 표를 읽는다. 대기·중단 시 뿌리도 함께 지워진다.
+func pose_openings() -> int:
+	if pattern_root == null or strike_heights.is_empty() or not data.use_heights:
+		return 0
+	return pattern_root.openings.get(strike_heights[0], 0)
+
+
 ## 한 타격의 높이를 뽑는다. 뽑을 것이 둘 이상일 때만 난수를 부른다(결정 383·385).
 func _draw_height(atk: AttackData) -> int:
 	if not data.use_heights or atk.heights.is_empty():
@@ -309,6 +321,7 @@ func on_grazed(now: float, cells := 1, part := -1) -> bool:
 	if posture == 0:
 		wide_open = false
 		big_open = false
+		parried_open = false
 		pattern_slowed = false
 		state = S.STAGGER
 		state_start = now

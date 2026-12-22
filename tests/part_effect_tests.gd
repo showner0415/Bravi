@@ -37,6 +37,9 @@ var _f: Fourth = Fourth.new()
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
+		{"id": "T476", "name": "바르톨로 각 단과 변형의 첫 자세가 마지막 회수까지 유지된다", "fn": t476_pose_table},
+		{"id": "T477", "name": "반격 부위와 실제 접촉, 패리·손·모자·무너짐", "fn": t477_pose_contacts},
+		{"id": "T478", "name": "첫 자세를 보고 바꾸는 반격과 고정 몸통, 첫 피와 깃털 정산", "fn": t478_read_pose},
 		{"id": "T104", "name": "부위별 반격 옛 규칙 불변: 같은 씨앗·입력의 이벤트 줄, 몸통의 예비", "fn": t104_old_rule_unchanged},
 		{"id": "T474", "name": "손 스침 뒤 일반 막기 한 번만 회수 보장, 연타·패리·속임 예외", "fn": t474_hand_opening},
 		{"id": "T475", "name": "다리 스침 뒤 자동 접근 지연과 패리 덤은 독립, 먼저 전진하면 예약 취소", "fn": t475_legs_distance},
@@ -460,6 +463,187 @@ func _press_after(run: Dictionary, direction: int, height: int, d: float) -> Dic
 		guard += 1
 	var found := core.record.of_type(DuelRecord.ATTACK)
 	return found[found.size() - 1] if not found.is_empty() else {}
+
+
+## 첫 자세가 가리키는 두 부위. 데이터에 적힌 비트 수치와 독립적으로 검사한다.
+func _expected_parts(atk: AttackData, h: int) -> int:
+	var torso := 1 << DT.Part.TORSO
+	var arm := 1 << DT.Part.SWORD_ARM
+	var legs := 1 << DT.Part.LEGS
+	# 세 번 베기도 머리가 열리는 큰 공격이다. 높이가 없는 큰 베기만 별도 행이다.
+	if h == -1:
+		return torso | legs
+	match atk.direction:
+		DT.Direction.LEFT:
+			return (torso | arm) if h == DT.Height.HIGH else (arm | legs)
+		DT.Direction.RIGHT:
+			return (arm | legs) if h == DT.Height.HIGH else (torso | legs)
+	return (torso | arm) if h == DT.Height.MID else (arm | legs)
+
+
+func t476_pose_table() -> String:
+	var base := load(OPPONENT_PATHS[0]) as OpponentData
+	var errs: Array[String] = []
+	for path in _opponent_files():
+		if path == OPPONENT_PATHS[0]:
+			continue
+		var other := load(path) as OpponentData
+		for tier in other.tier_count():
+			if other.at_tier(tier).uses_pose_openings():
+				errs.append("%s %d단에 반격 제한이 생김" % [path, tier + 1])
+	var checked: Array[AttackData] = []
+	for tier in base.tier_count():
+		var opp := base.at_tier(tier)
+		var roots := opp.attacks.duplicate()
+		for habit in opp.habits:
+			if habit.response != null:
+				roots.append(habit.response)
+		for root: AttackData in roots:
+			for atk: AttackData in [root] + root.variants:
+				if checked.has(atk):
+					continue
+				checked.append(atk)
+				for h: int in ([-1] if atk.heights.is_empty() else atk.heights):
+					_check_pose(opp, tier, atk, h, errs)
+	return _result(errs)
+
+
+func _check_pose(opp: OpponentData, tier: int, atk: AttackData, h: int, errs: Array[String]) -> void:
+	var solo := atk.duplicate() as AttackData
+	solo.variants = []
+	if h >= 0:
+		solo.heights = [h]
+	var expected := _expected_parts(atk, h)
+	if atk.recovery_time >= 1.2:
+		expected |= 1 << DT.Part.SWORD_HAND
+	for s in [1, 37]:
+		var core: DuelCore = _h._make_core(opp.drill(solo).with_opening(1.0), s, [], false)
+		var b := core.brain
+		core.distance = DT.Distance.ENGAGE
+		b.start_tell(core.time, false)
+		core.tick(DELTA if s == 1 else 0.05)
+		for i in b.pattern_count():
+			if core.counter_parts() != expected or b.state != DT.OpponentState.TELL:
+				errs.append("%d단 %s 높이 %d의 %d타 예고" % [tier + 1, atk.attack_name, h, i + 1])
+			# 첫 타를 패리해도 마지막이 일반 막기라면 확대되지 않는다.
+			var early := i < atk.chain.size()
+			core.time = b.state_end
+			b.resolve_strike(core.time, DT.StrikeResult.PARRIED if early else DT.StrikeResult.BLOCKED)
+		if b.state == DT.OpponentState.RECOVERY:
+			if (core.counter_parts() & ~(1 << DT.Part.HEAD)) != expected or b.parried_open:
+				errs.append("%s 회수에 첫 자세가 바뀜" % atk.attack_name)
+		elif atk.recovery_time > 0.0 or core.counter_parts() != 0:
+			errs.append("%s 회수 종료" % atk.attack_name)
+		b.start_idle(b.state_end)
+		if core.counter_parts() != 0:
+			errs.append("대기에 반격 표시가 남음")
+
+
+func t477_pose_contacts() -> String:
+	var errs: Array[String] = []
+	var opp := load(OPPONENT_PATHS[0]) as OpponentData
+	var left := opp.attacks.filter(func(a: AttackData) -> bool: return a.direction == DT.Direction.LEFT and a.chain.is_empty())[0] as AttackData
+	var cut := left.duplicate() as AttackData
+	var drill := opp.drill(cut).with_opening(1.0)
+	for high in [true, false]:
+		cut.heights = [DT.Height.HIGH if high else DT.Height.MID]
+		var run := _until_final_strike(drill, HOLD)
+		var core: DuelCore = run["core"]
+		var before := core.brain.posture
+		var ev := _press_after(run, DT.Direction.CENTER, DT.Height.MID, 0.15)
+		if high:
+			if ev.get("result") != DT.AttackResult.GRAZE or ev.has("part_guarded"):
+				errs.append("왼쪽 상단 뒤 몸통")
+		elif not ev.get("part_guarded", false) or ev.get("result") != DT.AttackResult.BLOCKED or ev.has("effect") \
+				or core.brain.posture != before or ev.get("posture_gain") != 0 or core.brain.state != DT.OpponentState.IDLE:
+			errs.append("왼쪽 중단 뒤 몸통은 자세 변화 없이 막혀야 함")
+	var leg := _press_after(_until_final_strike(drill, HOLD), DT.Direction.CENTER, DT.Height.LOW, 0.15)
+	if leg.get("result") != DT.AttackResult.GRAZE or leg.get("part") != DT.Part.LEGS:
+		errs.append("왼쪽 중단 뒤 다리")
+	for hat in [false, true]:
+		var parry := _until_final_strike(drill, PARRY, hat)
+		var c: DuelCore = parry["core"]
+		var top := DT.Part.HAT if hat else DT.Part.SWORD_HAND
+		var expanded := DuelCore.BASIC_PARTS | (1 << top)
+		if c.counter_parts() != expanded:
+			errs.append("패리 확대와 모자 교체")
+		c.brain.on_grazed(c.time, c.brain.posture)
+		if c.counter_parts() != (expanded | (1 << DT.Part.HEAD)):
+			errs.append("무너짐의 조준 부위")
+	var thrust := opp.attacks.filter(func(a: AttackData) -> bool: return a.direction == DT.Direction.CENTER and a.chain.is_empty())[0] as AttackData
+	var hand := _until_final_strike(opp.drill(thrust), HOLD, false, 0.99, func(c: DuelCore) -> void: c.brain.hand_recovery = 0.55)
+	var opened: DuelCore = hand["core"]
+	if not is_equal_approx(float(hand["strike"]["recovery"]), 0.55) or opened.counter_parts() != opened.brain.pose_openings():
+		errs.append("손이 보장한 틈이 패리처럼 열림")
+	# 누른 시점에 섣부른 공격이어도 닿을 때 가린 부위면 자세를 회복시키지 않는다.
+	for buffered in [false, true]:
+		var early: DuelCore = _h._make_core(drill, 1, [], false)
+		early.distance = DT.Distance.ENGAGE
+		early.brain.posture -= 1
+		early.brain.start_tell(early.time, false)
+		early.set_aim(DT.Direction.CENTER, DT.Height.MID)
+		if buffered:
+			early.player_state = DT.PlayerState.RECOVER
+			early.player_state_end = early.time + 0.05
+		early.press_attack()
+		early.tick(0.06)
+		if buffered and early.input_buffer_counts["used"] != 1:
+			errs.append("선입력으로 나가지 않음")
+		early.brain.resolve_strike(early.time, DT.StrikeResult.BLOCKED)
+		early.tick(0.25)
+		var hits := early.record.of_type(DuelRecord.ATTACK)
+		if hits.is_empty() or not hits[0].get("part_guarded", false) or not hits[0]["rash"] or hits[0]["posture_gain"] != 0:
+			errs.append("예고 중 누른 공격의 접촉 판정 (선입력 %s)" % buffered)
+	return _result(errs)
+
+
+## 최종 회수를 보기 전에 첫 예고만으로 반격을 고른다. 기본 봇의 조준은 건드리지 않는다.
+func _read_pose_run(job: Commission, seed_value: int, fixed: bool) -> DuelCore:
+	var hat := job.opponent_wears_hat
+	var opp := job.fit_opponent(job.opponent)
+	var c: DuelCore = _h._make_core(opp, seed_value, job.conditions, hat)
+	var aim := [DT.Direction.CENTER, DT.Height.MID]
+	var read := func(ev: Dictionary) -> void:
+		if ev["type"] == DuelRecord.TELL_START and c.brain.step_index == 0:
+			var torso := c.counter_parts() & (1 << DT.Part.TORSO)
+			aim[1] = DT.Height.MID if fixed or torso else DT.Height.LOW
+	c.event.connect(read)
+	var guard := func(_atk: AttackData, _i: int) -> StringName: return HOLD
+	var counter := func(ev: Dictionary) -> Variant: return aim.duplicate() if ev["recovery"] > 0.0 else null
+	var finish := [opp.sword_side, DT.Height.HIGH] if hat else AIM_CENTER_MID
+	var bot := Bot.new(c, {"guard_fn": guard, "step_fn": guard, "counter_fn": counter,
+			"counter_delay": 0.15, "finisher": finish, "want_distance": DT.Distance.ENGAGE})
+	while not c.ended and c.time < c.rules.time_limit + 1.0:
+		c.tick(DELTA)
+		bot.update()
+	c.event.disconnect(read)
+	return c
+
+
+func t478_read_pose() -> String:
+	var errs: Array[String] = []
+	for path in [FIRST_BLOOD_PATH, FEATHER_PATH]:
+		var job := load(path) as Commission
+		var saw_closed := false
+		for s in SIM_SEEDS:
+			var fixed := _read_pose_run(job, s, true)
+			var read := _read_pose_run(job, s, false)
+			# 몸통이 매번 열리는 씨앗에서는 두 방식이 똑같이 끝난다.
+			var blocked := fixed.record.of_type(DuelRecord.ATTACK).any(func(ev: Dictionary) -> bool: return ev.get("part_guarded", false))
+			saw_closed = saw_closed or blocked
+			if job.evaluate(read.record) != 100 or (blocked and read.time >= fixed.time) or (not blocked and read.time != fixed.time):
+				errs.append("%s 씨앗 %d의 점수와 시간" % [path, s])
+			var switched := false
+			for ev in read.record.of_type(DuelRecord.ATTACK):
+				if ev.get("part_guarded", false):
+					errs.append("예고에서 고른 부위가 막힘")
+				if ev["part"] == DT.Part.LEGS and ev["result"] == DT.AttackResult.GRAZE:
+					switched = true
+			if switched != blocked:
+				errs.append("몸통이 닫힐 때만 다리로 바꿔야 함")
+		if not saw_closed:
+			errs.append("고정 몸통이 막히는 판이 없음")
+	return _result(errs)
 
 
 func _plain_cut() -> OpponentData:

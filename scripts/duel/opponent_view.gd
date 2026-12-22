@@ -571,7 +571,10 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 
 	# --- 색: 상태 색, 닿은 부위의 흰 번쩍임. 타격 순간에도 몸의 칠·테두리는 상태대로다(칼이 지나간 자리가 대신 알린다. 결정 901).
 	_arm_slowed = brain.slow_tells_left > 0 or brain.pattern_slowed
-	_apply_colors(tint, head_closed)
+	var mask := core.counter_parts() if brain.state in [DT.OpponentState.RECOVERY, DT.OpponentState.STAGGER] else 0
+	if mask and (core.distance == DT.Distance.FAR or core.ended):
+		tint = null
+	_apply_colors(tint, head_closed, mask)
 	_update_trail(core, display_time)
 
 	# 받아넘김 글자는 상태 글자가 비어 있을 때만 보인다(예비 동작에 들어가면 공격 이름이 우선).
@@ -817,7 +820,22 @@ func _pose_for(core: DuelCore, display_time: float, complacent: bool) -> PoseDat
 		if _from_unwrap:
 			_blend_from = OpponentMotion.unwrap_toward(_blend_from, _rest(atk.tell_pose))
 			_from_unwrap = false
-		return OpponentMotion.tell_pose(atk, _blend_from, p, brain.tell_duration, _parry_window, opp, style)
+		var pose := OpponentMotion.tell_pose(atk, _blend_from, p, brain.tell_duration, _parry_window, opp, style)
+		# 첫 예고를 읽는 동안만 보정하고 휘두르기 전 원래 궤적으로 돌아간다.
+		var height := brain.current_height()
+		if brain.step_index == 0 and height >= 0 and brain.pose_openings():
+			var hold := OpponentMotion.hold_end(brain.tell_duration, _parry_window, opp)
+			var weight := smoothstep(0.0, 0.16, p) * (1.0 - smoothstep(hold * 0.8, hold, p))
+			var lift: float = [1.0, -1.0, -1.5][height]
+			# 상단은 기존 어깨 이동도 있으므로 몸 쪽으로 붙여 팔이 떨어지지 않게 한다.
+			if height == DT.Height.HIGH:
+				pose.shoulder.x += (9.0 if _sword_side == DT.Direction.LEFT else -9.0) * weight
+			else:
+				pose.shoulder.y -= 13.0 * lift * weight
+			pose.arm_deg += 6.0 * signf(pose.arm_deg) * lift * weight
+			if height != DT.Height.HIGH:
+				pose.lean_deg += (5.0 if atk.direction == DT.Direction.RIGHT else -5.0) * weight
+		return pose
 	if brain.state == DT.OpponentState.RECOVERY and atk != null:
 		_art_key = OpponentArmArt.art_of(atk.strike_pose)
 		var q := (display_time - start) / maxf(brain.state_end - start, 0.001)
@@ -870,7 +888,7 @@ func _rest(pose: PoseData) -> PoseData:
 	return pose if pose != null else PoseData.new()
 
 
-func _apply_colors(tint: Variant, head_closed: bool) -> void:
+func _apply_colors(tint: Variant, head_closed: bool, mask := 0) -> void:
 	for part in _materials:
 		var color := Color.WHITE
 		var amount := 0.0
@@ -878,12 +896,15 @@ func _apply_colors(tint: Variant, head_closed: bool) -> void:
 			# 흰 번쩍임도 칠에만: 선이 남아 무엇이 닿았는지 읽힌다(결정 259).
 			color = COLOR_TOUCHED
 			amount = 1.0
+		elif mask != 0 and tint != null and (mask & (1 << part)):
+			color = tint as Color
+			amount = TINT_AMOUNT
 		elif part == DT.Part.SWORD_ARM and _arm_slowed:
 			color = COLOR_ARM_SLOW
 			amount = TINT_AMOUNT
 		elif part == DT.Part.HEAD and head_closed:
 			amount = 0.0
-		elif tint != null and TINTED.has(part):
+		elif mask == 0 and tint != null and TINTED.has(part):
 			color = tint as Color
 			amount = TINT_AMOUNT
 		_set_tint(_materials[part], color, amount)

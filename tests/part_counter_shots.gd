@@ -26,6 +26,8 @@ const SCENES := [
 	{"name": "late-arm", "d": 0.25, "part": DT.Part.SWORD_ARM, "outcome": "닿지 않음"},
 	{"name": "late-body", "d": 0.25, "part": DT.Part.TORSO, "outcome": "스침 — 몸통"},
 	{"name": "too-late", "d": 0.40, "part": DT.Part.TORSO, "outcome": "닿지 않음"},
+	{"name": "guarded-body", "height": DT.Height.MID, "d": 0.15, "part": DT.Part.TORSO, "outcome": "가린 부위 — 몸통"},
+	{"name": "open-leg", "height": DT.Height.MID, "d": 0.15, "part": DT.Part.LEGS, "outcome": "스침 — 다리"},
 ]
 
 const FIRST_BLOOD_PATH := "res://data/commissions/first_blood.tres"
@@ -39,6 +41,9 @@ const TELL_PROGRESS := 0.5
 ## kind: strike(막은 타격 뒤 d초) · graze_tell(스친 뒤 다음 예비 동작) · graze_now(스친 직후) · tell(예비 동작 한가운데).
 ## roll: 그 패턴의 빈틈 굴림을 이 값으로 고정(0이면 열리고 0.99면 안 열린다). 기본 장 다섯의 body-before · arm-before가 P2-2의 장이다.
 const EXTRA := [
+	{"name": "pose-high", "kind": "tell", "attack": "왼쪽 베기", "height": DT.Height.HIGH, "guard": &"hold"},
+	{"name": "pose-mid", "kind": "tell", "attack": "왼쪽 베기", "height": DT.Height.MID, "guard": &"hold"},
+	{"name": "pose-mid-open", "kind": "strike", "attack": "왼쪽 베기", "height": DT.Height.MID, "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
 	{"name": "flash-open-02", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.02, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
 	{"name": "flash-open-06", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.06, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
 	{"name": "flash-open-12", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.12, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
@@ -79,7 +84,7 @@ func _ready() -> void:
 	for s in SCENES.size():
 		for phase in ["before", "after"]:
 			_plan.append({"name": "%s-%s" % [SCENES[s]["name"], phase], "scene": s, "phase": phase})
-	# 모든 효과가 겹치는 두 줄을 재는 덤 장. 열 장의 수에는 넣지 않는다.
+	# 모든 효과가 겹치는 두 줄을 재는 덤 장.
 	_plan.append({"name": "effects-both", "scene": 1, "phase": "both"})
 	for e in EXTRA.size():
 		_plan.append({"name": EXTRA[e]["name"], "extra": e, "phase": "extra"})
@@ -151,6 +156,8 @@ func _pose(item: Dictionary) -> void:
 	var solo := atk.duplicate() as AttackData
 	var no_variants: Array[Resource] = []
 	solo.variants = no_variants
+	# 몸통과 팔이 모두 열리는 상단으로 고정해 누르는 시각의 경계만 비교한다.
+	solo.heights = [int(scene.get("height", DT.Height.HIGH))]
 	var drilled := opponent.drill(solo).with_part_effects(load(EFFECTS_PATH) as PartEffectData)
 	drilled.opening_chance = 1.0
 	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
@@ -219,6 +226,8 @@ func _fail(scene: Dictionary, item: Dictionary, why: String) -> void:
 
 
 func _outcome(ev: Dictionary) -> String:
+	if ev.get("part_guarded", false):
+		return "가린 부위 — " + DT.PART_NAMES[ev["part"]]
 	var part_name: String = DT.PART_NAMES[int(ev["part"])]
 	if bool(ev["dodged"]):
 		return "피함"
@@ -265,6 +274,8 @@ func _pose_extra(item: Dictionary) -> void:
 	var solo := atk.duplicate() as AttackData
 	var no_variants: Array[Resource] = []
 	solo.variants = no_variants
+	if item.has("height"):
+		solo.heights = [int(item["height"])]
 	var drilled := opponent.drill(solo)
 	if item.has("opening"):
 		drilled = drilled.with_opening(float(item["opening"]))
@@ -455,6 +466,10 @@ func _report_overlaps(shot: String) -> void:
 		effect_boxes.append(["EffectLabel", _text_rect(effect)])
 	for box: Array in effect_boxes:
 		_overlap_lines(shot, "효과 글", box, panels, texts.filter(func(t: Array) -> bool: return t[0] != "EffectLabel"), view_rect)
+	var opening := _node.get_node("HUD").find_child("OpeningLabel", true, false) as Label
+	if opening != null and opening.is_visible_in_tree():
+		_overlap_lines(shot, "반격 부위", ["OpeningLabel", _text_rect(opening)], panels,
+				texts.filter(func(t: Array) -> bool: return t[0] != "OpeningLabel"), view_rect)
 
 
 func _overlap_lines(shot: String, kind: String, box: Array, panels: Array, texts: Array, view_rect: Rect2) -> void:

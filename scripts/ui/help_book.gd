@@ -164,7 +164,7 @@ static func _routes() -> Array:
 	routes.append(["start", _key(DuelHud.HELP_BIND), &"range", "간격"])
 	routes.append(["start", _key(DuelHud.HELP_LUNGE), &"range", "선공"])
 	routes.append(["start", DuelHud.HELP_LUNGE.get_slice(" · ", 1), &"range", "선공"])
-	for text: String in [DuelHud.HELP_PART, DuelHud.HELP_LEGS]:
+	for text: String in [DuelHud.HELP_PART, DuelHud.HELP_POSE, DuelHud.HELP_LEGS]:
 		routes.append(["start", _key(text), &"range", "부위"])
 	routes.append(["start", _key(DuelHud.HEAD_HELP_BIG), &"range", "부위"])
 	routes.append(["start", _key(DuelHud.HEAD_HELP_PARRY), &"range", "부위"])

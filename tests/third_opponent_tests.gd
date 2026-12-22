@@ -328,7 +328,7 @@ func t94_dive() -> String:
 	var plain_lorenzo := Plain.of(lorenzo)
 	if plain_lorenzo.attacks.size() != 3 or _opponent_has_dive(plain_lorenzo):
 		errs.append("옛 규칙 사본의 공격 %d개 (기대 뛰어들기 없는 3개)" % plain_lorenzo.attacks.size())
-	_compare(Plain.of(bartolo), plain_lorenzo, "plain", errs, FREE_FIELDS + ["heights"] + SWORD_FIELDS)
+	_compare(Plain.of(bartolo), plain_lorenzo, "plain", errs, FREE_FIELDS + ["heights", "openings"] + SWORD_FIELDS)
 
 	# 8. 안내.
 	var help := DuelHud.help_text(lorenzo)

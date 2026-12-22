@@ -127,6 +127,23 @@ func graze_cells(part: int) -> int:
 	return maxi(cells, 1)
 
 
+## 높이를 끈 옛 규칙 사본에서는 높이 없는 큰 베기도 제한하지 않는다.
+func uses_pose_openings() -> bool:
+	if not use_heights:
+		return false
+	var roots := attacks.duplicate()
+	for habit in habits:
+		if habit != null and habit.response != null:
+			roots.append(habit.response)
+	for atk in roots:
+		if not atk.openings.is_empty():
+			return true
+		for variant: AttackData in atk.variants:
+			if not variant.openings.is_empty():
+				return true
+	return false
+
+
 ## 그 날의 단 번호(1단이 0). 맞는 단이 없거나 day가 0 이하면 0.
 func tier_for_day(day: int) -> int:
 	if day <= 0:

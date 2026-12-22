@@ -64,6 +64,9 @@ extends Resource
 ## 이 타격이 올 수 있는 높이(DuelTypes.Height의 값)의 묶음. 비면 높이가 없는 타격이라 막기가 방향만 본다.
 ## 나올 때마다 하나를 고르게 뽑는다(같은 값을 여러 번 적으면 그만큼 자주 나온다. 결정 384).
 @export var heights: Array[int] = []
+## 첫 높이(높이 없는 동작은 -1) → 일반 회수에서 노출되는 부위의 비트 집합.
+## 1 << DuelTypes.Part 값의 합이다. 몸통 4, 팔 8, 다리 32. 미설정은 종전대로 제한 없음.
+@export var openings: Dictionary[int, int] = {}
 ## 이 공격의 다른 길들(원소는 모두 AttackData. chain과 같은 까닭으로 Resource 배열이다). 가방에서 이 공격이 나오면
 ## 이 공격과 변주 가운데 하나를 고르게 뽑는다. 변주의 variants·weight는 읽지 않는다.
 @export var variants: Array[Resource] = []
