@@ -1418,3 +1418,13 @@
 | 2 | arm2 | `generated/G06b-lorenzo-arm2.png` sha256 `5239A379B6DEB380CF2F07F45AB5AA0C65947E84AE417F469C6314E1A8856DBB` — 잰 38도, 눈 판정 통과 | 씀 → `basis/lorenzo-arms-knocked.png`(복사) |
 
 최종: `docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/lorenzo-arms-knocked.png -Layout docs/style/tools/cutarms-G06b-lorenzo.psd1 -Out <폴더>`(단위 0.39, 시트의 둥근 끝 중심 관절 (425, 927) — 소매 37줄을 빼므로 실제 관절은 890, `rotation_deg` 175.10) → `assets/art/opponents/lorenzo/arm_knocked_sword.png` `614906D59BCBBAAA5BE999ABBBF2054685505C4479C01B035297CC6E88AA2E8F` · `arm_knocked.png` `B71369A8909CBCBC2063791C06EED464BD81C19A8E1A392CC30256693519E9E4`(101×266) · `arm_knocked_fist.png` `B949768AEEBBF5454FB70A92692B617CB6309BDA44B540D7A72AD94BD258DF58`. 칼이 38도 누워 날밑이 비스듬해서 `cutarms.ps1`에 덧칸 `FistLine`(칼 · 주먹을 꺾은선 위 · 아래로 가름, 값 파일에 없으면 옛 출력 그대로 — 바르톨로 G06 · 기본 · 로렌초 A1a 세 경우의 조각 해시와 표준 출력이 전후 같음)을 붙였다. 눈 판정(소매 어깨 끝이 어깨선 밖으로 삐져나와 떠 보임)을 고치려 덧칸 `SleeveCut = @(819, 855)`(소매의 곧은 구간 37줄을 빼 길이를 armUp에 맞춤 — 이음매 위아래 줄 화소 차 최대 3/255, 같은 덧칸이 없는 값 파일의 출력은 전후 같음)를 더했다. 어깨 쪽으로 나온 길이는 쳐내진 팔 47줄 × 0.39 = 18.3 대 armUp 46줄 × 0.418 = 19.2(0.95배). 칼 · 주먹 조각 · `lorenzo_art.tres`는 바이트 그대로.
+
+### 계획 G06c (2026-12-22, 페루초의 쳐내진 팔 — 합성이 눈 판정에 걸려 생성 갈래로. 생성 1장, 쓴 1, 상한 없음)
+
+호출은 하나다(`docs/style/tools/run-codex.ps1 -Plan G06c -G ferruccio -Name arm1 -Images docs/style/basis/ferruccio-arms.png`, 모델 `gpt-6.3-astra` · 추론 `high`). 프롬프트 `docs/style/prompts/G06c-ferruccio-arm1.txt`. 입력: `docs/style/basis/ferruccio-arms.png` sha256 `4C1C71EDAFFCC3A349FA2B75078A47782B7E9B06D210C7F5068AD93A7594F8D9`. 기록 원본 `%TEMP%\bravi-G06c\gen-log.md`. 합성이 걸린 까닭: 30도는 쳐내짐이 약함, 45도는 날밑 한쪽이 주먹에 가림.
+
+| # | 후보 | 결과 | 쓴 곳 |
+|---|---|---|---|
+| 1 | arm1 | `generated/G06c-ferruccio-arm1.png` sha256 `6D1EBBBCB6D97D3BC721774724311B1EE23CE0A138F5728A32B928C3F7B0747B` — 잰 약 41도(부탁은 60도), 날밑 전체가 보이고 자루 끝 고리 없음 | 씀 → `basis/ferruccio-arms-knocked.png`(복사) |
+
+최종: `docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/ferruccio-arms-knocked.png -Layout docs/style/tools/cutarms-G06c-ferruccio.psd1 -Out <폴더>`(단위 0.32 = armUp, 덧칸 `FistLine`, `SleeveCut` 없음, 관절 (444.5, 933), `rotation_deg` 179.38) → `arm_knocked_sword.png` `C3DCE7CA9BE3CA09C96FA114F77DFE2EB52E3CA660DCDCAC832DD006EC41AC46`(540×555) · `arm_knocked.png` `32EB7448F4A850D0093673CD2CABC72D31BEC47950A5E687A9B0C571488F6E71`(97×313) · `arm_knocked_fist.png` `B3A8EEB864F8289AB34CD8815DAA8976DC4F16CB2EC0A075805601A9F33C3525`(124×115). armUp 대비 소매 굵기 0.99 · 주먹 폭 1.03 · 선 0.86 · 어깨 → 주먹 1.06배. armUp 소매 조각에 있는 자루 끝 고리는 이 팔에는 없다(프롬프트가 뺐다).

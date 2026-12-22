@@ -9,6 +9,7 @@
        Fist = 'assets/art/opponents/bastiano/arm_up_fist.png'; FistJoint = @(66.5, 368.9); FistUnits = 0.38; Deg = 30; Sign = 1; Erase = $false }
     @{ Name = 'rosanna'; Sword = 'assets/art/opponents/rosanna/arm_up_sword.png'; SwordJoint = @(78.5, 915); SwordTip = @(81.5, 2.5); SwordUnits = 0.3
        Fist = 'assets/art/opponents/rosanna/arm_up_fist.png'; FistJoint = @(70.5, 359); FistUnits = 0.3; Deg = 30; Sign = 1; Erase = $false }
+    # ferruccio: synthesis rejected by the eye check (30 deg reads weak, 45 deg hides half the guard); the shipped arm is generated (cutarms-G06c-ferruccio.psd1, plan 8386). Line kept for the record.
     @{ Name = 'ferruccio'; Sword = 'assets/art/opponents/ferruccio/arm_up_sword.png'; SwordJoint = @(78, 907.8); SwordTip = @(76.5, 2.5); SwordUnits = 0.32
        Fist = 'assets/art/opponents/ferruccio/arm_up_fist.png'; FistJoint = @(68, 353.8); FistUnits = 0.32; Deg = 30; Sign = 1; Erase = $false }
     @{ Name = 'marzia'; Sword = 'assets/art/opponents/marzia/arm_up_sword.png'; SwordJoint = @(82, 918.2); SwordTip = @(78.5, 9.5); SwordUnits = 0.295

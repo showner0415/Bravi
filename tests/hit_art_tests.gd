@@ -191,7 +191,7 @@ func t860_hit_art_data() -> String:
 	return _result(errs)
 
 
-## 바르톨로와 나머지 다섯(합성 넷 · 로렌초 생성)이 같게 받는 arm_knocked 꼴 검사.
+## 바르톨로와 나머지 열(합성 여덟 · 로렌초 · 페루초 생성)이 같게 받는 arm_knocked 꼴 검사.
 func _check_knocked(errs: Array[String], stem: String, art: OpponentArt) -> void:
 	var knocked := art.arm_knocked
 	if knocked == null:
