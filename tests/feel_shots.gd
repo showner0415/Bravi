@@ -4,7 +4,7 @@ const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
 ## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
 ## 묶음 I(계획 R05a, 5장): I1 세라피나의 파고드는 찌르기 예비 동작 가운데 · I2 굴리엘모의 밀치기 예비 동작 가운데(밀착) · I3 밀쳐진 순간 뒤 0.2초 · I4 빠져서 받은 빈틈 · I5 굴리엘모의 큰 베기 예비 동작 가운데(밀착, I2와 실루엣을 견준다). 데이터(두 상대의 둘째 버릇)가 있어야 서므로 -Group I로만 돈다(기본 목록에 없다).
-## 묶음 M(계획 G06 8장 + G06b 15장 = 23장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 다섯의 parry · parry-0.3s · parry-disarm — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
+## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 = 40장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
@@ -175,12 +175,16 @@ func _build_plan() -> void:
 				["M4-bartolo-parry", "opponent_01", "parry"], ["M5-bartolo-parry-0.3s", "opponent_01", "parry_later"], ["M6-bartolo-parry-disarm", "opponent_01", "parry_disarm"],
 				["M7-serafina-graze", "opponent_04", "graze"], ["M8-serafina-parry", "opponent_04", "parry"]]:
 			_plan.append({"group": "M", "kind": "m", "name": spec[0], "stem": spec[1], "which": spec[2]})
-		# 계획 G06b: 쳐내진 팔을 넓힌 다섯(M9~M23) — 바르톨로 M4~M6과 같은 셋
+		# 계획 G06b · G06c: 쳐내진 팔을 넓힌 열(M9~M38) — 바르톨로 M4~M6과 같은 셋. G06c 다섯은 M24~M38
 		var m_n := 9
-		for pair: Array in [["bruno", "opponent_02"], ["lorenzo", "opponent_03"], ["agostino", "opponent_05"], ["beatrice", "opponent_06"], ["guglielmo", "opponent_07"]]:
+		for pair: Array in [["bruno", "opponent_02"], ["lorenzo", "opponent_03"], ["agostino", "opponent_05"], ["beatrice", "opponent_06"], ["guglielmo", "opponent_07"],
+				["cornelia", "opponent_08"], ["bastiano", "opponent_10"], ["rosanna", "opponent_11"], ["ferruccio", "opponent_12"], ["marzia", "opponent_13"]]:
 			for kind: Array in [["parry", "parry"], ["parry-0.3s", "parry_later"], ["parry-disarm", "parry_disarm"]]:
 				_plan.append({"group": "M", "kind": "m", "name": "M%d-%s-%s" % [m_n, pair[0], kind[0]], "stem": pair[1], "which": kind[1]})
 				m_n += 1
+		# 계획 G06c 8389: 송곳 가림 회수에서 쳐내진 팔이 가린 줄 표지와 겹치는지
+		_plan.append({"group": "M", "kind": "m", "name": "M39-cornelia-parry-cover", "stem": "opponent_08", "which": "parry_cover"})
+		_plan.append({"group": "M", "kind": "m", "name": "M40-ferruccio-parry-cover", "stem": "opponent_12", "which": "parry_cover"})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -1511,6 +1515,18 @@ func _m_tip_dx(opp: OpponentView, art: OpponentArt) -> float:
 	return tip_x - fist_x if has_tip and has_fist else 0.0
 
 
+## INFO(판정에 안 씀): 쳐내진 팔 칼 층 tip의 전역 x(_m_tip_dx와 같은 길). 칼 층이 없으면 0.
+func _m_tip_x(opp: OpponentView, art: OpponentArt) -> float:
+	var groups: Dictionary = opp.get("_arm_groups")
+	var group := groups.get(M_KNOCKED) as Node2D
+	for i in art.arm_knocked.layers.size():
+		var layer: ArmLayer = art.arm_knocked.layers[i]
+		if layer.part < 0 and layer.tip.x >= 0.0:
+			var sprite := group.get_child(i) as Sprite2D
+			return sprite.to_global(layer.tip + sprite.offset).x
+	return 0.0
+
+
 func _pose_m(item: Dictionary) -> void:
 	var core := _make_body_node(item["stem"])
 	var opp := _node.get("_opponent_view") as OpponentView
@@ -1519,7 +1535,21 @@ func _pose_m(item: Dictionary) -> void:
 	var atk := _find_attack(core.opponent_data, "thrust")
 	if atk == null:
 		atk = core.opponent_data.attacks[0]
+	if which == "parry_cover":
+		atk = null
+		for candidate in core.opponent_data.attacks:
+			if candidate.signature and not candidate.cover_columns.is_empty():
+				atk = candidate
+				break
+		if atk == null:
+			item["ok"] = false
+			item["line"] = "NO COVER ATTACK"
+			return
 	var t := States.put(core, DT.OpponentState.RECOVERY, atk, 0.5, DT.Distance.ENGAGE)
+	if which == "parry_cover":
+		# States.put은 covered_at을 안 건드린다 - spike_live()가 covered_at == brain.state_start이어야 표지가 선다(T1)
+		core.covered_dirs = atk.cover_columns.duplicate()
+		core.covered_at = core.brain.state_start
 	_frame(core, t)
 	var state_head := _m_head_texture(opp)
 	var groups_before := _m_shown(opp)
@@ -1548,6 +1578,7 @@ func _pose_m(item: Dictionary) -> void:
 	var fist := {"d": 0.0, "w": 1.0}
 	var tip_dx := 0.0
 	var shared := false
+	var marks: Dictionary = CoverMarks.cover_marks_of(core) if which == "parry_cover" else {}
 	if has_arm:
 		shared = _m_fist_shared(art)
 		fist = _m_fist(opp, art)
@@ -1559,9 +1590,11 @@ func _pose_m(item: Dictionary) -> void:
 			ok = head == state_head and shown == groups_before
 		"hit":
 			ok = head == art.head_hit.texture if has_head else head != null
-		"parry":
+		"parry", "parry_cover":
 			ok = head == state_head and (shown == [M_KNOCKED] if has_arm else shown == groups_before)
 			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"])
+			if which == "parry_cover":
+				ok = ok and not marks.is_empty() and marks["live"] and (_node.get_node(^"CoverMarks") as CanvasItem).is_visible_in_tree()
 		"parry_later":
 			ok = head == state_head and shown == groups_before
 		"parry_disarm":
@@ -1571,6 +1604,10 @@ func _pose_m(item: Dictionary) -> void:
 	item["ok"] = ok and diff <= 0.01
 	var arm_deg := (opp.get_node(^"Torso/Arm") as Node2D).rotation_degrees
 	item["line"] = "head_hit=%d,head=%s,groups=%s,fist_d=%.2f,fist_w=%.1f,fist=%s,label_diff=%.3f,tip_dx=%.1f,arm_deg=%.1f" % [int(has_head and head == art.head_hit.texture), "state" if head == state_head else "other", shown, fist["d"], fist["w"], "shared" if shared else "own", diff, tip_dx, arm_deg]
+	if which == "parry_cover":
+		var tip_x: float = _m_tip_x(opp, art) if has_arm and shown == [M_KNOCKED] else opp.sword_tip_global().x
+		var col := int(floor(tip_x / (_node.get_viewport_rect().size.x / 3.0)))
+		item["line"] += ",cover=%s,tip_col=%d" % [str(marks.get("columns", [])), col if col >= 0 and col <= 2 else -1]
 
 
 func _pose_i(item: Dictionary) -> void:
