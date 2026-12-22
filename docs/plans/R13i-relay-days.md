@@ -1,7 +1,15 @@
 # R13i — 1~30일 다시 깔기
 
 - 계획 번호: R13i (규칙 갈래 여섯째 묶음 「의뢰 재미」, 로드맵 `docs/plans/R13-commission-play-roadmap.md` 6절 R13i 줄)
-- 버전: **v2** (2026-12-22) — 검토 1회차(design REVISE D1 · D2, tech REVISE T1~T6) 반영. 차단마다 고친 자리:
+- 버전: **v3** (2026-12-22) — C2 실행 중 6절 손셈이 여러 칸 틀려 고친 날이 W1 한도(여섯)를 넘음 → 사용자 결정 "planner가 표를 다시 짬". 검토 3회차를 한 번 더 받는다. 바뀐 것:
+  - 6절 표: "새 목록"을 작업 나무의 실측 목록(check · 걷기 always 문 통과)으로, "앞 셋 새"를 실측 always 앞 셋으로. v2와 다른 날 4 · 9 · 15 · 19 · 22 · 23 · 25 · 27 + **28일차 새로 고침**(`mh` · `ms` 맞바꿈 — door의 `same_kind`). "새 표의 셈"을 실측 값으로(평범 28 → 29/90, 끌어내기 15 → 13날, `lo` · `fbu` 되풀이 7). 판단 다섯 절(새).
+  - D5: 1b(실제 끼우기 규칙 — `_place`는 둘째를 차지하고 밀린 판을 넷째로, "한 칸씩 밀기"가 아님) · 7(가)(나)의 폭(앞 셋이 바뀌어도 됨 · 끼우기 허용).
+  - D9: 바닥 길 수를 실측으로(19일차는 `ms`가 빠지고 문 없는 이야기 `draper_silk`로 넷, `ines.hat_taken`은 16일차부터).
+  - 위험 W1: 날 수 한도를 없애고 실측으로 닫음 + 멈출 조건 여덟. W7(새 — 문이 안 보는 손의 곁 이야기 날 앞 셋). "다음 덧계획" R13m 줄에 물음 둘.
+  - C2: #1 파일 수 25 → 26 · #1b(28일차) 새 · #6에 실행 중 받아들인 시험 고침 넷(T158 · T195 ① · T238 · T627) · #9 기대 값 · #10 `RECALL_ACCEPTED`(#6에서 따로 뺌) · 진행 상태 · C2 확인의 시험 목록에 T158 · T195 · T238.
+  - 따라 바뀐 숫자: 목표 1 · D2 표의 몫 28/90 → 29/90. D8 (아) 첫째 줄의 4일차 손셈은 실행 값이 대신함(한 줄).
+  - 검토 대응: "v3" 절(새).
+- v2 (2026-12-22) — 검토 1회차(design REVISE D1 · D2, tech REVISE T1~T6) 반영. 차단마다 고친 자리:
   - D1: D3 첫 항(돌려보냄 = 첫 흐린 카드 `waiting_guests()[reachable_waiting()]`가 평범하지 않을 때) · C1 #2 · 시험 T626 ② (a)~(d).
   - D2: 목표 1 · 9(새) · D2 표의 `same_kind` 줄 · D5 2(같은 본 조건 둘 없음 · door의 넷째 칸) · 6절 표 10 · 11 · 13 · 14 · 27 · 28 · 29일차와 "새 표의 셈" · C1 #3 `same_kind` · T626 ③ 반증.
   - T1: C1 #8(`TestChunks` 샤드) · C1 확인(Full · `PARTIAL`이면 다시).
@@ -27,7 +35,7 @@
 
 이 계획이 끝나면 다음이 확인된다(늘 해내는 손 = always, 1~30일 창).
 
-1. 2~30일 날마다 앞 셋에 평범한 판이 **하나 이하**(1일차는 그대로 — 둘). 1~30일 평범한 판 몫 **28/90 ≈ 31%**(지금 R13a 잰 값 약 51%).
+1. 2~30일 날마다 앞 셋에 평범한 판이 **하나 이하**(1일차는 그대로 — 둘). 1~30일 평범한 판 몫 **29/90 ≈ 32%**(v3 실측 — v2 손셈 28. 지금 R13a 잰 값 약 51%).
 2. 게으른 손 대본 A · B 각각 앞 셋에 만점 판 **하나 이하** — 못 되는 날 **둘**(1 · 12일차, D2).
 3. 종류의 바닥: 앞 셋에 져 주기 · 버티기 · 대련 각 둘 이상, 편 고르기 하나 이상(실패). 무장 해제 · 관중 앞에서(12일차까지 첫 번)는 INFO — R13i2가 실패로 올린다.
 4. 한 판의 30일 창 최대 **7번**(지금 12), 되풀이되는 판 **9**(지금 12) — `MIX_PINS`를 이 값으로 조인다. E10의 "둘까지 · 간격 이레"는 있는 판으로 못 닿아 INFO로 수를 낸다(D2).
@@ -54,7 +62,7 @@
 | 종류의 바닥 | 져 주기 · 버티기 · 대련 ≥2, 편 고르기 ≥1 | 목표 3 | INFO |
 | 같은 본 조건 둘인 날(`same_kind`) | 0날(예외 날 없음) — 열쇠는 아래 | 판 R18 "서로 다른 싸움" | INFO |
 | 무장 해제 · 관중 앞에서 | INFO(지금 0 · 21일차 하나) | ≥1, 12일차까지 | INFO |
-| 몫 | INFO(28/90) | 25% 안팎 | INFO |
+| 몫 | INFO(29/90 — v3 실측) | 25% 안팎 | INFO |
 | 같은 판 | `MIX_PINS` 래칫(최대 7 · 되풀이 9 · 간격 1) | 둘까지 · 이레 | INFO |
 
 `same_kind`의 열쇠(판마다, `board_meta`로): 짝 판은 `PAIR`, 첫 조건이 첫 피 · 지정 부위가 아니면 `kind`(져 주기 · 버티기 · 대련 · 끌어내기 · 차례 · 관중 앞에서 · 무장 해제), 첫 피 · 지정 부위는 `kind:plain:mods`(스침도 판은 plain false · mods 0, 덧조건 판은 mods ≥1이라 서로 갈린다). 한 날 앞 셋에 같은 열쇠가 둘 이상이면 그 날을 센다.
@@ -76,16 +84,22 @@ E10 "1일차 + 돌려보낸 손의 한 번". 3일차를 고른 까닭: 2가(7~9)
 
 ### D5 — 목록을 까는 규칙 (5483)
 
-각 날 파일의 차례는 아래 차례로 정했다(6절 표가 결과). 구현자가 표를 못 지키면 (가) → (나) 차례로 고치고, 둘 다 안 되면 멈춘다.
+각 날 파일의 차례는 아래 규칙으로 정했다. 6절 표는 **실측으로 시험과 걷기의 문을 지난 목록**이다(v3 — 손셈은 참값이 아니다). 표가 시험에 걸리면 7의 (가) → (나) 차례로 고치고, 멈출 때는 W1.
 
 1. 이야기 머리는 제 날 앞자리 그대로(장 열쇠 · 곁 이야기는 `TaleLine`이 넣는다).
+1b. **끼우기 규칙**(v3 — `scripts/economy/tale_line.gd`의 `build` 238~270 · `_place` 575~630 · `_put_key_head` 482~495. 목록을 손으로 셀 때 이대로 센다):
+   - 다시 오는 이야기 · 곁 이야기(마감 날 아님): 플래그로 거른 줄의 1..duels−1 자리(둘째 · 셋째) 가운데 첫 **지키지 않는 자리**(아직 안 끝난 이야기 판이 아닌 자리 — 보통 둘째)를 **차지**하고, 거기 있던 판은 `min(duels, 줄 길이)` 자리(**넷째**)로 간다. 셋째 판은 셋째에 그대로 — "뒤 판이 한 칸씩 밀린다"가 아니다. 둘째 · 셋째가 다 지키는 자리면 그날은 못 끼운다. 그 이야기가 이미 앞 셋 안이면 그대로.
+   - 마감 날 이야기: 둘째를 차지(밀린 판은 넷째로). 둘째가 지키는 자리면 머리에 선다(이때는 모두 한 칸 뒤로).
+   - 같은 의뢰인의 되풀이 판은 줄에서 빠진다(그 판이 첫째거나 지키는 자리면 이야기가 기다린다).
+   - 장의 열쇠 첫날(`_put_key_head`): 열쇠가 머리(머리가 마감 이야기면 둘째)에 **끼워지고**(나머지는 한 칸씩 뒤로) 같은 의뢰인의 판은 빠지며, 그날 다시 온 이야기의 몫은 0(마감 날은 그대로).
+   - 그래서 곁 이야기가 끼는 날(22 · 23 · 27일차)에는 거른 줄의 **둘째에 넷째로 밀려도 되는 판**을, 셋째에 앞 셋에 남길 판을 둔다(22 `uh` · 23 `da*` · 27 `bh`가 넷째로 감).
 2. always의 앞 셋 = 머리 + 6절 표의 단골. 앞 셋에 평범한 판 하나까지, 2주차에 `legs_only`는 8일차만, 15일 뒤 져 주기 없음, 15일 뒤 앞 셋의 상대가 모두 다름, **한 날 앞 셋에 브루노(02) 둘 없음**, **한 날 앞 셋에 같은 본 조건 종류 둘 없음**(D2 `same_kind`의 열쇠). door 길도 지킨다: 앞 셋에 평범한 단골(`first_blood_usurer` · `usurer_hand` · `draper_apron*`)이 서는 날은 always가 거른 목록의 넷째(첫 흐린 카드)가 평범하거나, 평범하지 않으면 그 열쇠가 앞 셋의 남는 둘과 달라야 한다(6절 표의 "door" 줄이 손셈).
 2b. 앞 셋과 그 뒤의 이웃: 8일차부터 거른 목록에서 같은 틀(첫 조건 클래스, 지정 부위는 부위까지 — `regulars_tests._class_key`)이 이웃하지 않는다(T192 ⑥ · T598). 이 갈래의 같은 틀: 져 주기 `throw_bet` · `porter_splash`, 끌어내기 `master_sweep` · `bet_head` · `customs_boots`, 손(부위 4) `usurer_hand` · `washer_hand` · `noble_ledger`.
 3. 같은 의뢰인 한 목록에 하나(클라라의 `milliner_hold` 날에는 `feather_cut` 묶음을, 에밀리오의 `draper_*` 날에는 `first_blood` 묶음을, 가스파로의 `bet_head` · 그의 이야기 날에는 `throw_bet`을 뺀다).
 4. 8일차부터 첫 피 판 둘이 이웃하지 않게 — 첫 피 묶음 사이에 늘 서는 첫 피 아닌 단골(`throw_bet` · `legs_only` · `master_sweep` · `porter_splash` · `bet_head` · `milliner_hold`) 하나를 끼운다.
 5. 사본은 S0 바로 뒤(T598): `first_blood, first_blood_again` · `feather_cut, feather_cut_again` · `sister_hat, sister_hat_topple, sister_hat_fair` · `ines_topple, ines_topple_proud`. 사다리 닻(4 · 5 · 6 · 7 · 8 · 9일차) 바로 뒤 `ines_fair` · `ines_topple` 차례 그대로.
 6. 1주차 · 2주차의 기준 다섯(빈 플래그로 거른 앞 다섯)에 스침도 보는 판은 2 · 5일차 · 8일차(+10일차 `washer_done`)만 — `legs_only`는 앞 셋 밖의 날에 1일차 판(always에게는 걸러짐)들 뒤에 둔다.
-7. (가) 시험이 어느 날 · 어느 플래그 길에서 걸리면, always 앞 셋 **뒤**의 차례만 바꾼다(앞 셋은 손대지 않음). (나) 그래도 걸리면 그날 목록 끝에서 판 하나를 빼거나 규칙 3 · 4를 지키는 다른 단골로 바꾼다 — 바닥 길 넷(T627)을 지킬 때만. 바꾼 것은 보고서 3번에.
+7. (가) **차례 바꿈** — 시험이 어느 날 · 어느 플래그 길에서 걸리면 그날 목록 안의 차례를 바꾼다. always 앞 셋 뒤를 먼저 본다. 앞 셋이 바뀌어도 되나(v3 — 15 · 22 · 23일차) 바뀐 앞 셋이 2 · 2b를 지켜야 하고 6절 "앞 셋 새"를 실측(`walkday3d`)으로 고친다. (나) **빼기 · 바꾸기 · 끼우기** — 그래도 걸리면 그날 목록의 단골 판 하나를 빼거나, 규칙 3 · 4를 지키는 다른 단골로 바꾸거나, 같은 틀 이웃을 가르려 1~30일에 이미 서는 단골 하나를 끼운다(9일차 `lo`) — 바닥 길 넷(T627)을 지킬 때만. 고친 날 · 걸린 시험 · 고침은 보고서 3번에. 날 수는 세지 않는다 — 멈출 조건은 W1.
 
 ### D6 — 새 머리 날 16 · 20 · 28 (5484)
 
@@ -105,7 +119,7 @@ E10 "1일차 + 돌려보낸 손의 한 번". 3일차를 고른 까닭: 2가(7~9)
 - T586 ②: `R13B_BOARDS`의 `master_sweep` · `porter_splash` "new" → 셋째 종류 **`"placed"`**(R13b-1). 지금 `else` 갈래(twin_alarm_tests.gd 189~192행)는 `TargetPartCondition` · `graze_penalty 10`을 단언해 끌어내기 · 져 주기 판이 못 지나므로, `"placed"`는 ① 그대로 · ② 뒤집음(`reach_stems.has` — 일정에 닿음) · ③ 그대로(연습 목록에 있음)만 보고 ④의 부위 단언은 하지 않는다. `"graze"`(guild_hat)는 그대로. 뜻 줄(26행 주석)도 "placed = 날에 깐 새 판(R13i)"으로.
 - 글자로 박힌 기대(6절 표가 값): T157 `WEEK`(1~7일 목록), T192 ② `WEEK2`(8~14일 — v2의 10 · 11 · 13 · 14일차 목록), T193 ② 8일차 앞 셋 `[spice_armband, 편, throw_bet]`, `THROW_DAYS` = [1, 3], `HAT_DAYS` = [15, 20, 22, 24, 27, 28, 29], 주(week) ④의 `first_blood_poor` 날이 [2, 4, 5, 7]이면 기대를 맞춤.
 - **`tale_tests.gd` (아) 네 줄의 손셈**(`_real_morning` = 실제 일정. 거름: `fair` · `tp` · `tpp`는 이네스 플래그를 요구해 빠지고, `fc2` · `fb2`는 `clara.feather_taken` · `emilio.first_taken`을 요구해 빠짐. 이야기 끼움: 이 네 아침에는 후보 0 — 끝 플래그 없는 이야기는 첫날 · 못 만남 표시 · 기다림 표시가 있을 때만 후보이고, `first_blood_poor`는 앞 duels자리 안이거나 기다리는 중):
-  - 첫째 줄 — 1728행을 **4일차**로(`_real_morning(4, waiting_flags)`, 주석 "2일차에 토마소를 돌려보낸 4일차 — 3일차 목록에는 토마소가 없어 4일차에서 봄"). `day_04` = `spar fair tb poor fc fc2 fb fb2 fbu lo` → `poor`는 다시 올 날 5 > 4라 `TaleLine.base_for`가 뺌 → 기대 앞 다섯 `[spar, throw_bet, feather_cut, first_blood, first_blood_usurer]`, "줄에 first_blood_poor 없음" 단언 그대로(변수 이름 `third`도 `fourth`로).
+  - 첫째 줄 — 1728행을 **4일차**로(`_real_morning(4, waiting_flags)`, 주석 "2일차에 토마소를 돌려보낸 4일차 — 3일차 목록에는 토마소가 없어 4일차에서 봄"). `day_04` = `spar fair tb poor fc fc2 fb fb2 fbu lo` → `poor`는 다시 올 날 5 > 4라 `TaleLine.base_for`가 뺌 → 기대 앞 다섯 `[spar, throw_bet, feather_cut, first_blood, first_blood_usurer]`, "줄에 first_blood_poor 없음" 단언 그대로(변수 이름 `third`도 `fourth`로). **v3**: 4일차 목록이 `spar fair fc fc2 fb fb2 tb poor fbu lo`로 바뀌어(6절) 이 손셈 대신 실행 값을 앞 다섯으로 둔다(C2에서 통과 — 토마소 "없음" 단언은 그대로).
   - 둘째 줄 — 5일차(`waiting_flags + ["sparred_master"]`). **길 (나)를 고른다**: `day_05` = `court_beehive fair rival_milliner poor fb fb2 tb lo fbu` → 기대 앞 다섯 `[court_beehive, rival_milliner, first_blood_poor, first_blood, throw_bet]`(poor는 앞 셋 안이라 끌어올리지 않음 — tale_line.gd 522~524행). 1736행 `_meet(fifth, 1)` → **`_meet(fifth, 2)`**, 주석 한 줄 "R13i: 토마소는 셋째 자리(0부터 2) — 앞 둘을 맡아 그 앞에 선다". 1737행 단언(토마소 · PUT_OFF · −1 · 0)은 그대로. (가)를 버린 까닭: `day_05`를 `court_beehive fair poor rival_milliner …`로 되돌리면 always는 2일차에 토마소를 맡았어도 이야기가 닫히지 않아(`on_settle`은 `tale_closed`를 적지 않는다) 5일차 앞 셋이 `sheath_adele · court_beehive · poor`가 되고, `court_beehive`(B 만점) · `poor`(A · B 만점)로 게으른 손 B가 둘인 날이 생긴다.
   - 셋째 줄 — 9일차(`ninth_flags` 그대로). `day_09` = `proxy_challenge tp tpp ms mh fbu tb fb fb2 ps` → 기대 앞 다섯 **`[proxy_challenge, master_sweep, milliner_hold, first_blood_usurer, throw_bet]`**. "첫 손님 꼬리표 없음 · 토마소 없음" 단언 그대로. 주석의 "9일차는 day_09라 …" 그대로.
   - 제때의 6일차 — `["tomaso_helped", "sparred_master"]`. `day_06` = `pair_hatter dun_master washer_ledger fair fb fb2 tb mh ms` → 기대 앞 다섯 **`[pair_hatter, dun_master, washer_ledger, first_blood, throw_bet]`**.
@@ -115,63 +129,87 @@ E10 "1일차 + 돌려보낸 손의 한 번". 3일차를 고른 까닭: 2가(7~9)
 
 ### D9 — 바닥 길 넷 (5487, R13g-3)
 
-T627: R13g 계획 "하루 손님 셋" 절의 바닥 길(1일차 셋을 다 맡음 · 플래그 문 있는 이야기와 `chains/` 판 없음)로 2~30일 목록을 거르면 **넷 이상**. 6 · 19 · 30일차는 넷을 채우려 always 앞 셋 뒤에 `master_sweep`을 더했다(6절 표). 10일차는 딱 넷(`swarm_customs` · `first_blood_usurer` · `throw_bet` · `legs_only` — `washer_hand`는 `washer_done`을 요구해 빠짐). 바뀐 날의 손셈(v2): 11일차 5 · 13일차 5 · 14일차 7 · 27일차 5 · 28일차 7 · 29일차 6. 못 되는 날은 없게 깔았다 — 걸리면 D5 (나).
+T627: R13g 계획 "하루 손님 셋" 절의 바닥 길(1일차 셋을 다 맡음 · 플래그 문 있는 이야기와 `chains/` 판 없음)로 2~30일 목록을 거르면 **넷 이상**. 6 · 30일차는 넷을 채우려 always 앞 셋 뒤에 `master_sweep`을 더했다(6절 표). 19일차는 v3에서 `ms`를 뺐다(T599 ⑥) — 문 없는 이야기 `draper_silk`가 바닥 길에도 서므로 넷(6절 "판단 다섯" ②). 10일차는 딱 넷(`swarm_customs` · `first_blood_usurer` · `throw_bet` · `legs_only` — `washer_hand`는 `washer_done`을 요구해 빠짐). `ines.hat_taken`은 바닥 길에서 **16일차부터** 선다(모자 판의 첫날이 15 — 시험의 문턱 `day_number > 15`).
+**실측(v3, 2026-12-22 작업 나무)**: `2:4 3:4 4:5 5:6 6:4 7:5 8:5 9:8 10:4 11:5 12:5 13:5 14:7 15:4 16:5 17:4 18:5 19:4 20:4 21:5 22:4 23:5 24:4 25:4 26:5 27:4 28:6 29:5 30:4` — 22 · 23 · 28일차의 뒤 고침은 차례만 바꿔 이 수가 그대로다(T627은 목록의 집합을 셈). 넷인 날(2 · 3 · 6 · 10 · 15 · 17 · 19 · 20 · 22 · 24 · 25 · 27 · 30)에서 판을 빼야 하면 W1 멈춤 ⑥.
 
 ## 6절 — 30일 표 (지금 → 새)
 
-"지금 목록"은 `data/days/` 파일을 그대로 옮긴 것(2026-12-22 `9030411`), "앞 셋 지금"은 `tests/golden/story_walk_100.txt`의 always 줄. "앞 셋 새"는 그 손의 플래그(1일차 셋 완벽 · 2일차 `tomaso_helped` · 4일차 `sparred_master` · 6일차 `sided_hatter` · `washer_done` · `dunned_master` · 7일차 `baker_helped` · 별 다섯)로 새 목록을 거른 앞 셋 — 구현자는 C2의 `walkday3d` 줄로 같은지 본다.
+"지금 목록"은 `data/days/` 파일을 그대로 옮긴 것(2026-12-22 `9030411`), "앞 셋 지금"은 `tests/golden/story_walk_100.txt`의 always 줄. **"새 목록"은 v3 — C2 작업 나무의 목록(2026-12-22 메인 실측: check는 골든 · T231 · T244만 FAIL, 걷기 always 1-30 문 모두 OK)에 28일차 고침(C2 #1b)을 더한 것.** "앞 셋 새"는 그 걷기의 always 앞 셋 실측(손의 플래그: 1일차 셋 완벽 · 2일차 `tomaso_helped` · 4일차 `sparred_master` · 6일차 `sided_hatter` · `washer_done` · `dunned_master` · 7일차 `baker_helped` · 별 다섯) — 골든을 쓰기 전 `walkday3d` 줄과 같아야 한다. 날 칸의 **†** = v2 표와 다른 날(까닭은 아래 "v3에서 바뀐 날").
 
 **줄임말**: `fb` first_blood · `fb2` first_blood_again · `fc` feather_cut · `fc2` feather_cut_again · `tm` throw_match · `tb` throw_bet · `lo` legs_only · `poor` first_blood_poor · `fbu` first_blood_usurer · `uh` usurer_hand · `mh` milliner_hold · `mhp` milliner_hold_pre_mask · `bh` bet_head · `ms` master_sweep · `ps` porter_splash · `ds` dance_shove · `da` draper_apron · `da·k` · `da·f` draper_apron_s1_kept · _s1_failed · `sh` sister_hat · `sh·t` · `sh·f` sister_hat_topple · _fair · `fair` ines_fair · `tp` · `tpp` ines_topple · _proud · `cm` clara_mask · `X_s1…` 꼬리의 S1 사본. 이야기 · 장 판은 줄기 그대로, `[장]`은 `TaleLine`이 넣는 판.
-**종**: 피 첫 피 · 부 지정 부위(유효타만) · 부스 지정 부위(스침도) · 지 져 주기 · 버 버티기 · 대 대련 · 끌 끌어내기 · 차 차례 · 관 관중 앞에서 · 편 편 고르기, `+금` 금지 · `+시` 시간 창 · `+밀` 밀착에서 끝내기. 상대는 `opponent_NN`의 NN, **P** = 평범한 판(D1).
+**종**: 피 첫 피 · 부 지정 부위(유효타만) · 부스 지정 부위(스침도) · 지 져 주기 · 버 버티기 · 대 대련 · 끌 끌어내기 · 차 차례 · 관 관중 앞에서 · 편 편 고르기, `+금` 금지 · `+시` 시간 창 · `+밀` 밀착에서 끝내기. 상대는 `opponent_NN`의 NN, **P** = 평범한 판(D1). `[곁]` = `TaleLine._place`가 끼우는 곁 이야기(D5 1b — 둘째를 차지하고 밀린 판은 넷째로).
 
 | 날 | 지금 목록 | 새 목록 | 앞 셋 지금 | 앞 셋 새 (종 · 상대 · P) |
 |---|---|---|---|---|
 | 1 | fb fc tm | 그대로 | fb · fc · tm | fb 피01 P · fc 부01 P · tm 지01 |
 | 2 | poor lo tb fc fc2 fb fb2 tm fbu | poor lo tb fc fc2 fb fb2 fbu | poor · lo · tb | poor 피01 P · lo 부스02 · tb 지01 |
 | 3 | fbu close_baker tm fc fc2 poor tb fb fb2 lo | close_baker fbu tm fc fc2 fb fb2 tb lo | fbu · close_baker · poor | close_baker 버02 · fbu 피03 P · tb 지01 |
-| 4 | spar fair fc fc2 fb fb2 tb fbu tm poor lo | spar fair tb poor fc fc2 fb fb2 fbu lo | spar · tb · fbu | spar 대05 · tb 지01 · poor 피01 P |
+| 4† | spar fair fc fc2 fb fb2 tb fbu tm poor lo | spar fair fc fc2 fb fb2 tb poor fbu lo | spar · tb · fbu | spar 대05 · tb 지01 · poor 피01 P |
 | 5 | court_beehive fair poor rival_milliner tm fb fb2 tb lo fbu | court_beehive fair rival_milliner poor fb fb2 tb lo fbu | sheath_adele · court_beehive · poor | [장]sheath_adele 버05 · court_beehive 부스04 · rival_milliner 부06 P |
 | 6 | pair_hatter dun_master washer_ledger fair tm fb fb2 tb fc fc2 lo | pair_hatter dun_master washer_ledger fair fb fb2 tb mh ms | pair_hatter · dun_master · washer_ledger | pair_hatter 편07 · dun_master 부05 P · washer_ledger 버03+금 |
 | 7 | after_hatter after_baker fb fb2 noble_baker fair tp tpp poor fc fc2 tb fbu tm | after_hatter after_baker fb fb2 noble_baker fair tp tpp poor fc fc2 tb fbu | after_hatter · noble_baker · rival_milliner | after_hatter 끌03 · noble_baker 부07 P · tpp 대01 |
 | 8 | spice_armband return_hatter return_baker tm fb fb2 fc fc2 fbu tp tpp tb | spice_armband return_hatter return_baker tb fbu tp tpp lo fb fb2 fc fc2 | spice_armband · return_hatter · fbu | spice_armband 부스08 · return_hatter 대02 · tb 지01 |
-| 9 | proxy_challenge tp tpp tb fc fc2 fb fb2 tm fbu | proxy_challenge tp tpp ms mh fbu tb fb fb2 ps | proxy · tpp · tb | proxy_challenge 피04 P · ms 끌02 · mh 버06 |
+| 9† | proxy_challenge tp tpp tb fc fc2 fb fb2 tm fbu | proxy_challenge tp tpp ms mh fbu tb fb fb2 lo ps | proxy · tpp · tb | proxy_challenge 피04 P · ms 끌02 · mh 버06 |
 | 10 | swarm_customs washer_hand fbu tm fc fc2 fb fb2 tb | swarm_customs washer_hand fbu tb fc fc2 fb fb2 lo | swarm · washer_hand · fbu | swarm_customs 대08 · washer_hand 부스01 · fbu 피03 P |
 | 11 | customs_boots tm fc fc2 fb fb2 tb lo | customs_boots ps uh fc fc2 fb fb2 lo tb | customs_boots · tb · lo | customs_boots 끌03 · ps 지02 · uh 부06 P |
 | 12 | boar_drive tm dance_beat fc fc2 fb fb2 tb fbu | boar_drive dance_beat mh fb fb2 ps fbu | boar_drive · dance_beat · tb | boar_drive 부09+금 · dance_beat 피05+금 · mh 버06 |
 | 13 | bet_falls fb fb2 fc fc2 tm fbu lo | bet_falls ps uh fc fc2 ms fb fb2 lo | bet_falls · fbu · lo | bet_falls 대07+금 · ps 지02 · uh 부06 P |
 | 14 | noble_ledger tm fbu fc fc2 fb fb2 lo tb | noble_ledger ms tb mh fbu ps fb fb2 lo | noble_ledger · fbu · lo | noble_ledger 부04 P · ms 끌02 · tb 지01 |
-| 15 | dojo_1 uh fb fb2 lo sh sh·t sh·f tb fc fc2 | dojo_1 bh uh fb fb2 sh sh·t sh·f lo fc fc2 | dojo_1 · uh · lo | dojo_1 대03+시 · bh 끌07 · uh 부06 P |
+| 15† | dojo_1 uh fb fb2 lo sh sh·t sh·f tb fc fc2 | dojo_1 lo uh fb fb2 sh sh·t sh·f tb fc fc2 | dojo_1 · uh · lo | dojo_1 대03+시 · lo 부스02 · uh 부06 P |
 | 16 | `tail_2`: da da·k da·f uh uh_s1_done lo lo_s1_kept lo_s1_failed bh tm tm_s1_kept tm_s1_failed fc fc2 | **`day_16`(새)**: mh lo da uh tb | da · uh · lo | mh 버06 · lo 부스02 · da 부07 P |
 | 17 | fathers_sword_1 mh fbu ds tb fb fb2 | fathers_sword_1 bh fbu mh ds fb fb2 | fathers_sword_1 · mh · fbu | fathers_sword_1 부02+시 · bh 끌07 · fbu 피03 P |
 | 18 | carnival_1 uh da lo tb fc fc2 tm | carnival_1 ms uh da lo fc fc2 tb | carnival_1 · uh · da | carnival_1 대11 · ms 끌02 · uh 부06 P |
-| 19 | draper_silk bh fc fc2 fbu ds tm | draper_silk lo fbu bh fc fc2 ms | draper_silk · bh · fbu | draper_silk 부06+금 · lo 부스02 · fbu 피03 P |
+| 19† | draper_silk bh fc fc2 fbu ds tm | draper_silk lo fbu bh fc fc2 | draper_silk · bh · fbu | draper_silk 부06+금 · lo 부스02 · fbu 피03 P |
 | 20 | `tail_6`: ds ds_s1_done fb fb2 sh sh_s1_kept sh_s1_failed sh·t sh·f fbu fbu_s1_kept fbu_s1_failed tb tb_s1_kept tb_s1_failed mhp cm cm_s1_kept cm_s1_failed | **`day_20`(새)**: mh bh fbu lo fb fb2 sh sh·t sh·f | hearing_anselmo · ds · sh·t | [장]hearing_anselmo 부08 P · mh 버06 · bh 끌07 |
 | 21 | dojo_2 bh fbu mhp tm da da·k da·f | dojo_2 ms da da·k da·f mhp bh fbu | dojo_2 · bh · fbu | dojo_2 관06 · ms 끌02 · da·k 부04 P |
-| 22 | guild_hat uh fb fb2 lo sh sh·t sh·f tb fc fc2 | guild_hat bh uh fc fc2 fb fb2 lo sh sh·t sh·f | guild_hat · market_silvio · lo | guild_hat 부스02+시 · [장]market_silvio 피06 P · bh 끌07 |
-| 23 | count_toll da da·k da·f uh lo bh tm fc fc2 | count_toll lo da da·k da·f uh bh fc fc2 | count_toll · dyers_1 · uh | count_toll 피08 P · [장]dyers_1 부03+밀 · lo 부스02 |
+| 22† | guild_hat uh fb fb2 lo sh sh·t sh·f tb fc fc2 | guild_hat uh bh fc fc2 fb fb2 lo sh sh·t sh·f | guild_hat · market_silvio · lo | guild_hat 부스02+시 · [곁]market_silvio 피06 P · bh 끌07 (`uh`는 넷째로) |
+| 23† | count_toll da da·k da·f uh lo bh tm fc fc2 | count_toll da da·k da·f lo uh bh fc fc2 | count_toll · dyers_1 · uh | count_toll 피08 P · [곁]dyers_1 부03+밀 · lo 부스02 (`da*`는 넷째로) |
 | 24 | fathers_sword_2 mh fbu ds fb fb2 sh sh·t sh·f | fathers_sword_2 mh ms fbu ds fb fb2 sh sh·t sh·f | fathers_sword_2 · mh · fbu | fathers_sword_2 피07 P · mh 버06 · ms 끌02 |
-| 25 | carnival_2 uh da da·k da·f lo tb fc fc2 tm | carnival_2 bh uh da da·k da·f lo fc fc2 | carnival_2 · uh · da·k | carnival_2 부11+시 · bh 끌07 · uh 부06 P |
+| 25† | carnival_2 uh da da·k da·f lo tb fc fc2 tm | carnival_2 bh uh lo da da·k da·f fc fc2 | carnival_2 · uh · da·k | carnival_2 부11+시 · bh 끌07 · uh 부06 P |
 | 26 | hive_pipe bh fc fc2 fbu ds tm fb fb2 | hive_pipe mh fbu bh ds fb fb2 | hive_pipe · bh · fbu | hive_pipe 차02 · mh 버06 · fbu 피03 P |
-| 27 | dojo_3 ds fb fb2 sh sh·t sh·f tb mhp | dojo_3 ms fb fb2 sh sh·t sh·f tb mhp lo | dojo_3 · dyers_2 · tb | dojo_3 부05+시 · [장]dyers_2 차03 · ms 끌02 |
-| 28 | `tail_7`: bh fbu fbu_s1_kept fbu_s1_failed lo lo_s1_kept lo_s1_failed mhp cm cm_s1_kept cm_s1_failed tm tm_s1_kept tm_s1_failed da da·k da·f | **`day_28`(새)**: lo bh sh sh·t sh·f fbu ms mh da da·k da·f | bh · fbu · lo | lo 부스02 · bh 끌07 · sh·t 부06 P |
+| 27† | dojo_3 ds fb fb2 sh sh·t sh·f tb mhp | dojo_3 bh fb fb2 sh sh·t sh·f lo mhp ms | dojo_3 · dyers_2 · tb | dojo_3 부05+시 · [곁]dyers_2 차03 · sh·t 부06 P (`bh`는 넷째로) |
+| 28† | `tail_7`: bh fbu fbu_s1_kept fbu_s1_failed lo lo_s1_kept lo_s1_failed mhp cm cm_s1_kept cm_s1_failed tm tm_s1_kept tm_s1_failed da da·k da·f | **`day_28`(새)**: lo bh sh sh·t sh·f fbu **mh ms** da da·k da·f | bh · fbu · lo | lo 부스02 · bh 끌07 · fbu 피03 P |
 | 29 | dance_booth uh fb fb2 sh sh·t sh·f tb fc fc2 | dance_booth mh fbu da da·k da·f bh sh sh·t sh·f | dance_booth · uh · tb | dance_booth 끌08 · mh 버06 · fbu 피03 P |
 | 30 | fathers_sword_3 carnival_3 da da·k da·f uh lo tm fc fc2 | fathers_sword_3 carnival_3 lo da da·k da·f uh fc fc2 ms | fathers_sword_3 · carnival_3 · da·k | fathers_sword_3 버01 · carnival_3 부11 P · lo 부스02 |
 
-**새 표의 셈**(앞 셋, always):
+**v3에서 바뀐 날**(v2 표 → 지금, 모두 D5 7 안 — 걸린 시험은 메인 실측):
 
-v2에서 바뀐 날: 10(`uh` → `fbu` — `washer_hand`와 같은 틀 · 손 부위 이웃을 풂) · 11(`tb` → `uh`, `tb`는 끝으로 — 져 주기 둘을 풂) · 13(`ms`와 `ps` 자리 바꿈 · `fbu` → `uh`) · 14(`ps`와 `ms` 자리 바꿈) · 27(`lo` → `ms`, `lo`는 끝으로) · 28(`ms`와 `lo` 자리 바꿈 — 끌어내기 둘을 풂) · 29(`fb fb2` 빼고 `da da·k da·f`를 `fbu` 뒤에 — door의 첫 흐린 카드). 판의 종류 · 상대 · 의뢰인 · 부위는 데이터 파일에서 읽음(`throw_bet` · `porter_splash` = 져 주기, `master_sweep` · `bet_head` · `customs_boots` = 끌어내기, `milliner_hold` = 버티기, `legs_only` = 지정 부위 다리 · 스침 감점 기본값 10, `usurer_hand` · `noble_ledger` · `washer_hand` = 지정 부위 손, `draper_apron*` = 부위 2).
+| 날 | 고침 | 걸린 것 |
+|---|---|---|
+| 4 | (가) `tb poor`를 `fb fb2` 뒤로(바탕 차례). always 앞 셋 그대로 | T308 (나) · T158 — 지는 손이 4일차에 `first_blood_again`을 만나야 함 |
+| 9 | (나) `fb2`와 `ps` 사이에 `lo`를 끼움. 앞 셋 그대로 | T599 ⑥ — `fb` 묶음이 걸러지는 갈래에서 `tb` · `ps`(져 주기 같은 틀) 이웃 |
+| 15 | (나) `bh` 뺌 · `lo`를 둘째로 · 모자 묶음과 `fc` 사이에 `tb`. 앞 셋 `bh` → `lo` | T409 ④(`bet_head`는 07의 마지막 단 — 16일차 — 전에 못 섬) · T406 ④ · T588 ⑥ · T599 ⑥(`sh*`와 `fc*` 같은 틀 이웃) |
+| 19 | (나) 끝의 `ms` 뺌. 앞 셋 그대로 | T599 ⑥ — `fc` 묶음이 걸러지는 갈래에서 `bh` · `ms`(끌어내기 같은 틀) 이웃. 바닥 길은 `draper_silk`로 넷(판단 ②) |
+| 22 | (가) 둘째 · 셋째 맞바꿈(`bh uh` → `uh bh`) | 곁 이야기 `market_silvio`가 둘째를 차지해(D5 1b) v2 차례로는 앞 셋 `guild_hat · market_silvio · uh` — 평범 둘 |
+| 23 | (가) 둘째 · 셋째 묶음 맞바꿈(`lo da*` → `da* lo`) | 곁 이야기 `dyers_1` — v2 차례로는 `lo`가 넷째로 가고 평범한 `da*` · `uh`가 앞 셋에 |
+| 25 | (가) `lo`를 `uh` 바로 뒤로. 앞 셋 그대로 | T406 ③ — 어느 갈래의 앞 셋에 opponent_07 둘 |
+| 27 | (가)(나) 둘째 `ms` → `bh` · `tb` 뺌 · `lo`를 모자 묶음 바로 뒤로 · 끝에 `ms`. 앞 셋 `ms` → `sh·t`(평범 하나 — 곁 이야기 `dyers_2`가 `bh`를 넷째로 보냄) | T429(아고스티노가 앞 셋의 의뢰인이자 `dojo_3`의 상대) · T406 ①(가스파로 `bh` · `tb` 둘) · T588 ⑥(사다리 갈래의 앞 셋에 01 둘) |
+| 28 | (가) `ms` · `mh` 맞바꿈(**v3 새 — 아직 안 잼**, C2 #1b). always 앞 셋 그대로 | door `same_kind` — door가 셋째 `fbu`를 돌려보내면 첫 흐린 카드 `ms`가 와 `bh` · `ms` 끌어내기 둘. 고친 뒤 door는 `mh`(버06)를 만나 `lo` 부스02 · `bh` 끌07 · `mh` 버06 |
 
-- 평범한 판: 1일차 2 + 2~30일 26 = **28/90(31%)**. 0인 날 8 · 12 · 27. 창별 1-7 = 8, 8-30 = 20.
-- 게으른 손 A 만점이 둘인 날: 1(fb · fc) · 12(boar_drive · dance_beat). B는 날마다 하나 이하(`LAZY_A_PERFECT` · `LAZY_B_PERFECT`로 날마다 셈 — 바뀐 날 10 A1 B1 · 11 A1 B0 · 13 A1 B0 · 14 A1 B0 · 27 0 · 28 A1 B0 · 29 A1 B1).
-- 단골의 되풀이: mh 7(9 · 12 · 16 · 20 · 24 · 26 · 29 — v1과 같음, 늘리지 않음) · lo 6(2 · 16 · 19 · 23 · 28 · 30) · ms 6(9 · 14 · 18 · 21 · 24 · 27) · bh 6(15 · 17 · 20 · 22 · 25 · 28) · fbu 6(3 · 10 · 17 · 19 · 26 · 29) · tb 5(2 · 3 · 4 · 8 · 14) · uh 5(11 · 13 · 15 · 18 · 25) · ps 2(11 · 13) · poor 2(2 · 4) — 최대 7(mh), 되풀이 판 9, 가장 짧은 간격 1(tb 2 · 3 · 4).
-- 종류(날 수): 져 주기 8(1 · 2 · 3 · 4 · 8 · 11 · 13 · 14) · 버티기 11(3 · 5 · 6 · 9 · 12 · 16 · 20 · 24 · 26 · 29 · 30) · 대련 7(4 · 7 · 8 · 10 · 13 · 15 · 18) · 끌어내기 15(7 · 9 · 11 · 14 · 15 · 17 · 18 · 20 · 21 · 22 · 24 · 25 · 27 · 28 · 29) · 편 1(6) · 차례 2(26 · 27) · 관중 앞에서 1(21) · 무장 해제 0.
-- **같은 본 조건 둘인 날 0**(`same_kind`, 예외 날 없음). 지정 부위 둘이 선 날은 스침도 · 덧조건으로 갈림: 5(부스 · 부), 16(부스 · 부), 19(부+금 · 부스), 23(부+밀 · 부스), 25(부+시 · 부), 28(부스 · 부), 30(부 · 부스).
-- 브루노(02)가 한 날 앞 셋에 둘인 날 0. 15일 뒤 앞 셋에 져 주기 0 · 같은 상대 0. 8일차부터 거른 목록에 같은 틀 이웃 0(바뀐 날을 빈 플래그 · always · 1일차 셋 해냄 · 셋 못 함 · `ines.hat_taken`의 갈래로 손셈).
-- **door 손의 손셈**(첫 흐린 카드 = always가 거른 목록의 넷째, 앞 셋에 평범한 단골이 선 날만): 3(`fbu` 돌려보냄 → `lo` — 버 · 지 · 부스) · 10(`fbu` → `tb` — 대 · 부스 · 지) · 11(`uh` → `lo` — 끌 · 지 · 부스) · 13(`uh` → `ms` — 대 · 지 · 끌) · 17(`fbu` → `mh` — 부+시 · 끌 · 버) · 19(`fbu` → `bh` — 부+금 · 부스 · 끌) · 21(`da·k` → `mhp` — 관 · 끌 · 버) · 26(`fbu` → `bh` — 차 · 버 · 끌). 넷째가 평범해 맡는 날: 15(`sh·t`) · 16(`uh`) · 18(`da`) · 25(`da·k`) · 29(`da·k`). door의 같은 본 조건 둘인 날 0, 평범한 판은 always 이하, 져 주기 날 9(1 · 2 · 3 · 4 · 8 · 10 · 11 · 13 · 14).
+28일차 고침의 손셈(플래그 갈래마다 — 바뀐 자리는 바탕의 일곱째 · 여덟째뿐): 앞 셋은 어느 갈래에서도 `lo` · `bh` · (`sh*` 하나 또는 `fbu`)라 T406 ① · ③ · T588 ⑥ · T429 · always의 문이 안 바뀐다. 이웃은 `fbu`(첫 피) – `mh`(버티기) – `ms`(끌어내기) – `da*`(부위 2)로 같은 틀 0이고, `mh`가 걸러지는 갈래는 `fbu` – `ms`(v2와 같음). T627 · walkpin(always 앞 셋)은 집합 · 앞 셋이 그대로라 같다. door의 게으른 손: `lo` · `mh`는 16일차, `mh` · `bh`는 20일차, `lo` · `bh`는 28일차 always 앞 셋에서 이미 둘씩 함께 서고 문을 지났으므로 셋이 함께여도 대본마다 만점 하나 이하. **잰 뒤 어느 문이든 걸리면** 다른 길 `lo bh sh sh·t sh·f fbu mh da da·k da·f ms`(`ms`를 끝으로 — door는 같은 `mh`를 만남)를 한 번, 그것도 걸리면 W1 ⑦.
+
+**새 표의 셈**(앞 셋, always — 2026-12-22 실측, 28일차 고침은 always 앞 셋을 안 바꿈):
+
+판의 종류 · 상대 · 의뢰인 · 부위는 데이터 파일에서 읽음(`throw_bet` · `porter_splash` = 져 주기, `master_sweep` · `bet_head` · `customs_boots` = 끌어내기, `milliner_hold` = 버티기, `legs_only` = 지정 부위 다리 · 스침 감점 기본값 10, `usurer_hand` · `noble_ledger` · `washer_hand` = 지정 부위 손, `draper_apron*` = 부위 2).
+
+- 평범한 판: 1일차 2 + 2~30일 27 = **29/90(32%)** — 걷기의 `share 32`. 0인 날 8 · 12(v2의 27일차는 `sh·t`로 1). 창별 1-7 = 8, 8-30 = 21(walkpin과 같음).
+- `walkrelay,always,1-30`: plain_over 0 · lazy_a_over 0 · lazy_b_over 0 · lazy_exempt 1 · 12 · same_kind 0 · floor throw 8 · hold 11 · spar 7 · pair 1 — 모두 OK.
+- 단골의 되풀이: mh 7(9 · 12 · 16 · 20 · 24 · 26 · 29) · fbu 7(3 · 10 · 17 · 19 · 26 · 28 · 29) · lo 7(2 · 15 · 16 · 19 · 23 · 28 · 30) · ms 5(9 · 14 · 18 · 21 · 24) · bh 5(17 · 20 · 22 · 25 · 28) · tb 5(2 · 3 · 4 · 8 · 14) · uh 5(11 · 13 · 15 · 18 · 25) · ps 2(11 · 13) · poor 2(2 · 4) — 최대 7(셋), 되풀이 판 9, 가장 짧은 간격 1(walkpin `repeat_max 7 · repeated 9 · gap_min 1`).
+- 종류(날 수): 져 주기 8(1 · 2 · 3 · 4 · 8 · 11 · 13 · 14) · 버티기 11(3 · 5 · 6 · 9 · 12 · 16 · 20 · 24 · 26 · 29 · 30) · 대련 7(4 · 7 · 8 · 10 · 13 · 15 · 18) · 끌어내기 13(7 · 9 · 11 · 14 · 17 · 18 · 20 · 21 · 22 · 24 · 25 · 28 · 29) · 편 1(6) · 차례 2(26 · 27) · 관중 앞에서 1(21) · 무장 해제 0.
+- 같은 본 조건 둘인 날 0. 지정 부위 둘이 선 날은 스침도 · 덧조건으로 갈림: 5 · 15 · 16 · 19 · 23 · 25 · 27 · 30. 브루노(02)가 한 날 앞 셋에 둘인 날 0. 15일 뒤 앞 셋에 져 주기 0.
+- **door 손**: 1-30 plain_over 0 · lazy 0 · floor throw 9 · hold 13 · spar 7 · pair 1 OK, same_kind 1(28일차) FAIL → 28일차 고침 뒤 0 기대(C2 #1b가 잼).
 - 1일차 판(`fb` · `fc` · `tm`)과 사본은 always에게 걸러진다 — 목록 안 자리는 실패한 손 · 빈 플래그의 기준 다섯(D5 6)을 위한 것.
-- `RECALL_ACCEPTED` 손셈(`regulars_tests._invariant_keys` — 기억 플래그가 새로 만드는 열쇠만): 8(`return_baker` 뒤 `tb`) · 9(`fbu`와 `fb` 사이 `tb`) · 20(`fbu` 뒤 `lo`) · 22(앞 셋 02 · 07 · 06) · 27(앞 셋 05 · 02 · 01/06/01 — 갈래마다) · 29(앞 셋 08 · 06 · 03)의 여덟 줄(9 · 20일차는 둘씩)은 풀림. 6일차 줄(`sided_*` — 닿지 않는 경로)은 남을 수 있음. 바뀐 날에서 새 열쇠 0.
+- `RECALL_ACCEPTED`: 시험이 내는 줄로 다시(C2 #10). 새 줄이 생기면 D5 7.
 
-**바닥 길(T627) 손셈**: 2~30일 모두 넷 이상 — 빠듯한 6 · 19 · 30일차는 목록 끝의 `ms`로 넷, 10일차는 딱 넷(D9). 손셈은 `chains/` 판의 이름으로만 걸렀으니 수는 시험이 센다.
+**바닥 길(T627)**: D9의 실측 — 2~30일 모두 넷 이상(최소 4).
+
+### 6절 — 판단 다섯 (v3)
+
+1. **27일차 끝의 `ms`(아고스티노가 그날 `dojo_3`의 상대인데 의뢰인으로 목록 끝)** — **그대로 둔다.** T429의 경계는 "그날 만나는 앞 셋"이고, `ms`는 아홉째라 여섯을 돌려보낸 손만 만나며, 빼면 27일차 바닥 길(실측 4)이 셋으로 떨어질 수 있다. 판 R18 물음으로 넘김(아래 R13m 줄).
+2. **19일차 바닥 길 넷이 문 없는 이야기 `draper_silk`를 셈** — **그대로 둔다.** 플래그 문 없는 이야기는 제 첫날 바닥 길 손에게도 실제로 서는 손님이고, T627의 정의(R13g "하루 손님 셋" — 문 있는 이야기와 `chains/`만 뺌)가 그렇게 센다. 그 이야기가 31일 뒤처럼 옮겨지면 T627이 잡는다.
+3. **6일차에 `dun_master`(상대 아고스티노)와 `ms`(의뢰인 아고스티노)가 같은 날** — **그대로 둔다.** `ms`는 아홉째(always · 바닥 길의 앞 셋 밖 — T429 경계 밖)이고 6일차는 D7이 정한 `ms`의 첫 자리이며 6일차 바닥 길 4는 `ms`로 채운 수라 빼면 셋이다. 27일차와 함께 판 R18 물음으로.
+4. **T238 `CROSSOVER` 까닭 표에 아고스티노(`dojo_1` · `dojo_4`) · 토마소(`dyers_2`)를 더한 것** — **그대로 둔다(받아들임).** D7이 둘을 1~30일의 되풀이 의뢰인으로 만든 것이 이 계획의 결정이라, 이야기 판의 의뢰인과 겹치는 것을 까닭 표에 적는 것이 그 시험의 뜻 그대로다(단언을 넓힌 것이 아니라 줄을 더함). 결정 5485에 한 구절.
+5. **T195 ①을 "12일차의 둘째 · 셋째를 바꾼 사본 일정"으로 잼** — **그대로 둔다(받아들임).** ①은 이야기 규칙(못 만난 이야기는 다음 날 둘째)을 보는 시험인데 새 12일차는 `dance_beat`가 둘째라 첫 판을 져도 만나 그 상황이 실제 목록에서 안 생긴다 — 사본으로 같은 뜻을 재는 것이 맞고, 실제 12일차 목록은 T192 ② `WEEK2`와 골든이 지킨다.
 
 ## 작업 목록
 
@@ -211,19 +249,23 @@ v2에서 바뀐 날: 10(`uh` → `fbu` — `washer_hand`와 같은 틀 · 손 �
 
 ### C2 — 2~30일 목록 · 새 머리 날 · 기대 · 문 켬 · 골든 (구현자 Sonnet → 메인)
 
+**v3 시점의 상태**(작업 나무, 커밋 전): #1~#7 끝(#6은 `RECALL_ACCEPTED`만 남음 — #10으로 뺌). 남은 차례: **#1b → check → #8 → #9 → #10 → C2 확인 → 커밋**.
+
 | # | 대상 | 할 일 | 완료 확인 |
 |---|---|---|---|
-| 1 | `data/days/day_02~15` · `day_17~19` · `day_21~27` · `day_29` · `day_30`(25 파일) | `commissions`를 6절 표의 "새 목록" 차례 그대로. 안 쓰게 된 `ext_resource`는 지우고 `load_steps`를 맞춤. `base_guests` 그대로 | `git diff --stat data/days` 25 파일 + 새 셋 |
+| 1 | `data/days/day_02~15` · `day_17~19` · `day_21~27` · `day_29` · `day_30`(**26 파일** — v2의 "25"는 셈이 틀림) | `commissions`를 6절 표의 "새 목록" 차례 그대로. 안 쓰게 된 `ext_resource`는 지우고 `load_steps`를 맞춤. `base_guests` 그대로 | `git diff --stat data/days` 26 파일 + 새 셋 (끝) |
+| 1b | `data/days/day_28.tres` (v3 새 — 메인이 바로 고쳐도 됨, 한 파일의 차례 두 칸) | `commissions`의 `master_sweep` · `milliner_hold` 자리만 맞바꿈 → `lo bh sh sh·t sh·f fbu mh ms da da·k da·f`. 다른 줄 0 | check(골든 · T231 · T244 말고 FAIL 0) + `storygold100.log`의 `walkrelay,door,1-30,same_kind` **OK**와 다른 `walkrelay,*,1-30` 줄 OK. 걸리면 6절 "28일차 고침의 손셈"의 다른 길을 한 번, 그래도면 W1 ⑦ |
 | 2 | `data/days/day_16.tres` · `day_20.tres` · `day_28.tres`(새) | 6절 표의 새 목록, `base_guests = 5`, 꼴은 `day_17.tres`를 본뜸(D6) | T623 ①⑤ |
 | 3 | `data/day_schedule.tres` | `ext_resource` 셋 더함 · 머리의 `load_steps=181`을 **184**로 · `days`의 16 · 20 · 28째 칸만 새 파일로. 다른 줄 0 | T623 ①② |
 | 4 | `variants/master_sweep.tres` · `variants/porter_splash.tres` | `client_name =` 줄 바로 아래 `door_hint` 한 줄(D7 글 그대로) | `git diff --numstat`가 파일마다 `1 0` · T621 |
 | 5 | `tests/relay_days_tests.gd` | T623 ①③④⑤ · T627(아래) | PASS |
-| 6 | 기대 고침(D8) | `regulars_tests.gd`: `THROW_DAYS` = [1, 3] · `HAT_DAYS` = [15, 20, 22, 24, 27, 28, 29] · T598 자리에 `RECALL_TAIL_OK` · `RECALL_ACCEPTED`는 시험이 내는 줄로 다시(기대: 빔, 또는 닿을 수 없는 6일차 줄 하나 — 새 줄이 생기면 D5 (가) (나)). `week_tests.gd`: T157 `WEEK` · ④의 날. `week2_frame_tests.gd`: `WEEK2` · T193 ② 8일차 `[spice_armband, 편, throw_bet]` · T409 ⑤를 31~98일로 **+ 반증 `[어김 ⑤]`(1704~1710)의 바꿀 날을 31일 뒤의 첫 머리 날(꼬리 파일이 아닌 날 — 예: 31일차 `day_31`, 보는 법은 D8 첫 항)로 옮김. `[어김 ⑥]`(17일차)은 ⑥이 15일부터 그대로라 그대로**. `tale_tests.gd` (아) 네 줄: D8 "(아) 네 줄의 손셈" 그대로 — 첫째 줄 4일차 `[spar, throw_bet, feather_cut, first_blood, first_blood_usurer]` · 둘째 줄 5일차 `[court_beehive, rival_milliner, first_blood_poor, first_blood, throw_bet]`과 `_meet(fifth, 2)`(길 (나) · 주석 한 줄) · 셋째 줄 9일차 `[proxy_challenge, master_sweep, milliner_hold, first_blood_usurer, throw_bet]` · 제때의 6일차 `[pair_hatter, dun_master, washer_ledger, first_blood, throw_bet]`. `twin_alarm_tests.gd` `R13B_BOARDS`의 두 "new"를 **`"placed"`**로 — `t586_r13b_boards`에 `elif kind == "placed"` 갈래(① 그대로 · `[②]`를 `reach_stems.has`로 뒤집음 · `[③]` 연습 목록 그대로 · 부위 단언 없음), 26행 뜻 줄 고침(D8) | 모두 PASS. (아)가 손셈과 다르면 D8 마지막 줄대로(앞 다섯만 실행 값, 토마소 단언 셋은 그대로 — 어긋나면 멈춤) |
+| 6 | 기대 고침(D8) | `regulars_tests.gd`: `THROW_DAYS` = [1, 3] · `HAT_DAYS` = [15, 20, 22, 24, 27, 28, 29] · T598 자리에 `RECALL_TAIL_OK` · `RECALL_ACCEPTED`는 시험이 내는 줄로 다시(기대: 빔, 또는 닿을 수 없는 6일차 줄 하나 — 새 줄이 생기면 D5 (가) (나)). `week_tests.gd`: T157 `WEEK` · ④의 날. `week2_frame_tests.gd`: `WEEK2` · T193 ② 8일차 `[spice_armband, 편, throw_bet]` · T409 ⑤를 31~98일로 **+ 반증 `[어김 ⑤]`(1704~1710)의 바꿀 날을 31일 뒤의 첫 머리 날(꼬리 파일이 아닌 날 — 예: 31일차 `day_31`, 보는 법은 D8 첫 항)로 옮김. `[어김 ⑥]`(17일차)은 ⑥이 15일부터 그대로라 그대로**. `tale_tests.gd` (아) 네 줄: D8 "(아) 네 줄의 손셈" 그대로 — 첫째 줄 4일차 `[spar, throw_bet, feather_cut, first_blood, first_blood_usurer]` · 둘째 줄 5일차 `[court_beehive, rival_milliner, first_blood_poor, first_blood, throw_bet]`과 `_meet(fifth, 2)`(길 (나) · 주석 한 줄) · 셋째 줄 9일차 `[proxy_challenge, master_sweep, milliner_hold, first_blood_usurer, throw_bet]` · 제때의 6일차 `[pair_hatter, dun_master, washer_ledger, first_blood, throw_bet]`. `twin_alarm_tests.gd` `R13B_BOARDS`의 두 "new"를 **`"placed"`**로 — `t586_r13b_boards`에 `elif kind == "placed"` 갈래(① 그대로 · `[②]`를 `reach_stems.has`로 뒤집음 · `[③]` 연습 목록 그대로 · 부위 단언 없음), 26행 뜻 줄 고침(D8). **실행 중 받아들인 시험 고침(v3, W1 ⑤의 예외 — 보고서 3번에)**: T158 · T308 (나)의 4일차 기대(4일차 목록 바뀜) · T195 ① 12일차 사본 일정(6절 판단 ⑤) · T238 `CROSSOVER`에 아고스티노 · 토마소(판단 ④) · T627의 `ines.hat_taken` 문턱 `day_number > 15`(D9) | 모두 PASS (끝 — `RECALL_ACCEPTED`는 #10). (아)가 손셈과 다르면 D8 마지막 줄대로(앞 다섯만 실행 값, 토마소 단언 셋은 그대로 — 어긋나면 멈춤) |
 | 7 | `tests/story_walk.gd` | `RELAY_GATE_ON := true` | `storygold100.log`의 `walkrelay,*,1-30` 줄 OK(로그 경로는 C1 확인) |
 | 8 | (메인) 골든 일곱 | 아래 "골든" 절 | 일곱 SAME |
-| 9 | (구현자 · 메인이 값만 넘김) `tests/story_walk.gd` `MIX_PINS` | #8 뒤 storygold100의 `walkpin,*` "지금" 값으로 13칸을 다시. 각 값은 옛 값 **이하**(`gap_min`은 이상) — 6절 셈의 기대: 1-7 plain 8 · plain2 1, 8-30 plain 20 · plain2 0, 1-30 repeat_max 7 · repeated 9 · gap_min 1, twin · fbtp는 잰 값. 옛 값보다 나쁜 칸이 있으면 멈춤 | walkpin 13줄 SAME |
+| 9 | (구현자 · 메인이 값만 넘김) `tests/story_walk.gd` `MIX_PINS` | #8 뒤 storygold100의 `walkpin,*` "지금" 값으로 13칸을 다시. 각 값은 옛 값 **이하**(`gap_min`은 이상) — 기대(v3 실측, 28일차 고침은 always 앞 셋을 안 바꿔 그대로일 것): 1-7 plain 8 · fbtp 11 · plain2 1 · twin_a 1 · twin_b 0, 8-30 plain 21 · fbtp 37 · plain2 0 · twin_a 1 · twin_b 0, 1-30 repeat_max 7 · repeated 9 · gap_min 1. 다시 잰 값이 이와 다르면 다시 잰 값을 박고 보고서에. 옛 값보다 나쁜 칸이 있으면 멈춤(W1 ⑧) | walkpin 13줄 SAME |
+| 10 | `tests/regulars_tests.gd` `RECALL_ACCEPTED` | 시험이 내는 줄로 다시(기대: 빔, 또는 닿을 수 없는 6일차 줄 하나). 새 줄이 생기면 D5 7 | T598 계열 PASS |
 
-**C2 확인**: check 명령에 `-Long`. 기대 요약: tests 전부 PASS(T623 · T627 · T598 · T588 · T599 · T157 · T192 · T193 · T405 · T406 · T409 · T586 · T621 · T622 · (아) · T308 (나)) · storygold · storygold100 · storygold500 **same**(다시 쓴 뒤) · `walkpin` OVER 0 · 로그(`<LogDir>\<묶음>\storygold100.log` · `storygold500.log` — C1 확인의 찾는 법)의 `walkrelay,always,1-30` · `walkrelay,door,1-30` 모두 OK(`same_kind` 0 · `lazy_exempt` INFO 1 · 12) · 이벤트 골든이 걸리면 same · ui DIFF는 **`counter-*` 장(문밖 손님이 바뀐 날)과 `closing-*`(놓친 손님 수)뿐** — `select-` · `settle-` · `duel-` · `title-` 장에 DIFF가 있으면 멈추고 까닭을 본다.
+**C2 확인**: check 명령에 `-Long`. 기대 요약: tests 전부 PASS(T623 · T627 · T598 · T588 · T599 · T157 · T192 · T193 · T405 · T406 · T409 · T586 · T621 · T622 · (아) · T308 (나) · T158 · T195 · T238) · storygold · storygold100 · storygold500 **same**(다시 쓴 뒤) · `walkpin` OVER 0 · 로그(`<LogDir>\<묶음>\storygold100.log` · `storygold500.log` — C1 확인의 찾는 법)의 `walkrelay,always,1-30` · `walkrelay,door,1-30` 모두 OK(`same_kind` 0 · `lazy_exempt` INFO 1 · 12) · 이벤트 골든이 걸리면 same · ui DIFF는 **`counter-*` 장(문밖 손님이 바뀐 날)과 `closing-*`(놓친 손님 수)뿐** — `select-` · `settle-` · `duel-` · `title-` 장에 DIFF가 있으면 멈추고 까닭을 본다.
 커밋 C2: "R13i C2: 2~30일 목록 다시 깔기 · 새 머리 날 16 · 20 · 28 · 낌새 둘 · T623 · T627 · 기대 고침 · 문 켬 · MIX_PINS 조임 · 골든 일곱".
 
 ### C3 — 문서 (메인, 코드 0줄)
@@ -259,10 +301,19 @@ v2에서 바뀐 날: 10(`uh` → `fbu` — `washer_hand`와 같은 틀 · 손 �
 
 ## 위험
 
-- **W1 손셈 밖 플래그 길**: T588 ⑥ · T599 ⑤ · T406 · T192 ④ · T192 ⑥(8~14일 갈래마다 같은 틀 이웃) · T157 ⑦ · T308 (나)(1~6일차의 사본 맡음이 바뀌면 7일차 바탕) · T622 ⑨(새로 창에 든 `master_sweep` · `porter_splash`의 말풍선 높이)가 6절 표가 안 센 길(실패한 손 · 빈 플래그 · 사다리 손)에서 걸릴 수 있다 — D5 (가) (나). 고칠 때도 D5 2(같은 본 조건 둘 없음 · door의 넷째 칸)와 2b를 지킨다. 고친 날이 여섯을 넘으면 멈추고 planner에게(표를 다시).
+- **W1 손셈 밖 플래그 길 — 실측으로 닫는다(v3)**: T588 ⑥ · T599 ⑤ ⑥ · T406 · T409 ④ · T429 · T192 ④ ⑥ · T157 ⑦ · T158 · T308 (나) · T622 ⑨가 6절이 안 센 길(실패한 손 · 빈 플래그 · 사다리 손)에서 걸릴 수 있고, 곁 이야기 · 장 열쇠의 끼움(D5 1b)이 앞 셋을 바꾼다. 표의 참값은 손셈이 아니라 시험과 걷기의 문이다. **메인이 D5 7의 (가) · (나) 안에서 고치고, 그 check에서 tests FAIL이 골든을 읽는 것(골든 견줌 · T231 · T244)뿐이며 `walkrelay,always,1-30` · `walkrelay,door,1-30` 줄이 모두 OK이면 고친 날 수를 세지 않고 이어 간다**(날마다 걸린 시험 · 고침을 보고서 3번에, 6절 표 · "앞 셋 새"를 실측으로 — 골든 전 `walkday3d`와 견줌). 고칠 때도 D5 2 · 2b를 지킨다. **멈추고 planner에게** 넘기는 때:
+  ① 새 판 · 새 의뢰 파일, 또는 판의 값(조건 · 덧조건 · 덤 · 보수 · 자세 칸 · 낌새 글 — D7 둘 빼고)을 바꿔야 할 때.
+  ② 규칙 · 코드(`TaleLine`의 끼우기 · `DayData` 거름) · 이야기의 `from_day` · 장의 날 · 플래그 문을 바꿔야 할 때.
+  ③ 문의 값(D2 한도 · `LAZY_EXEMPT` · `same_kind` 열쇠 · `FLOOR_FLAGS` · `RELAY_GATE_ON`)을 풀어야 할 때.
+  ④ 31일 뒤 자리(T623 ② 지문) · 꼬리 파일 · 1일차 목록 · `day_schedule.tres`를 더 건드려야 할 때.
+  ⑤ 시험의 단언을 지우거나 경계를 넓혀야 할 때. 예외(이어 가되 보고서 3번에): 기대 값을 새 목록에 맞춤(D8) · 실제 목록에서 그 상황이 안 생겨 사본 일정으로 같은 뜻을 잼(T195 ①) · 까닭 표에 이 계획이 만든 되풀이 의뢰인 줄을 더함(T238) · 시험의 날 문턱을 데이터의 첫날에 맞춤(T627). 뒤 셋은 **이미 받아들인 그 건들만**이다 — #1b 뒤에 새로 그런 고침이 필요해지면 멈춘다(3회차 tech 권고). 기대 값 맞춤(D8)만 종류로 남는다.
+  ⑥ 어느 날을 D5 2 · 2b를 지키며 1~30일에 이미 서는 단골로 채울 수 없을 때(평범 둘 · 같은 본 조건 둘 · 브루노 둘이 남음, 또는 바닥 길이 넷 아래로 — D9의 넷인 날).
+  ⑦ 같은 날 · 같은 시험을 (가) · (나)로 두 번 고쳐도 걸리거나, 한 날을 고치면 다른 날의 시험이 걸려 맞고침이 돌 때.
+  ⑧ `MIX_PINS`의 새 값에 옛 값보다 나쁜 칸이 있을 때(C2 #9).
 - **W2 31일 뒤의 번짐**: 500일 골든 · 31일 뒤 `walkpin` INFO가 크게 달라진다. 자리는 T623 ②가 지키고, INFO의 나빠짐은 실패가 아니다 — 보고서에 수.
 - **W3 스토리 가지와 합칠 때**: `day_schedule.tres`(그쪽이 +245줄)와 `LATE_SLOTS_HASH`(그쪽 31일 뒤가 달라 다시 박음) — 알림 절.
 - **W4 door 손**: 한 과정에서 두 손을 걸을 수 없으면 D3의 새 단계 길 — 메인이 멈추고 planner.
+- **W7 문이 안 보는 손의 앞 셋(v3)**: 끼움(D5 1b)은 거른 줄의 둘째를 넷째로 보내므로, always와 다른 플래그 길(예: 23일차에 `da*` 사본이 걸러지는 손)에서는 곁 이야기 날의 앞 셋에 평범한 판이 둘 설 수 있다. 문(T624 · T625)은 always · door만 본다 — 실패가 아니고 판 R18이 거른다(보고서에 한 줄).
 - **W5 E10 목표에 못 닿음**(둘까지 · 이레 · 25%): D2의 INFO 수로 보고, 판 R18이 "같은 단골이 자주 보이나"로 거른다.
 - **W6 2~4일차의 `throw_bet` 셋 잇달아**: 그 사흘에 평범하지 않은 단골이 `throw_bet` · `legs_only`뿐(`milliner_hold`는 클라라 이야기 5일차 뒤, `master_sweep`은 4일차 뒤, `porter_splash`는 9일차 뒤)이고 3일차에 `legs_only`를 두면 브루노가 둘(`close_baker`)이 된다. 1~4일차 나흘이 내리 01 상대 져 주기인 것은 판 R18의 첫인상에 걸린다 — **R13i2의 할 일로 굳힌다**: 3일차의 `tb`를 R13i2의 새 쉬운 무장 해제로 바꾼다(못 하면 R13i2 보고서에 까닭).
 
@@ -301,6 +352,20 @@ v2에서 바뀐 날: 10(`uh` → `fbu` — `washer_hand`와 같은 틀 · 손 �
 | design 비차단 | `mh` 7 그대로(D2를 고치며 늘리지 않음) · W6 · R13i2 줄을 "3일차의 `tb`를 새 쉬운 무장 해제로(못 하면 까닭)"로 굳힘. |
 | 차단 밖 | 표를 데이터로 다시 세다 v1의 어김 셋을 고침: 10일차 `washer_hand`(손) · `usurer_hand`(손) 이웃 → `fbu`로, 11 · 14일차 `porter_splash` · `throw_bet` 이웃(같은 틀) → 자리 바꿈(T192 ⑥ · T598). D5 2b로 규칙화. 그 결과 평범한 판 27 → 28(11일차 0 → 1), `usurer_hand` 첫날 10 → 11. |
 
+## 검토 대응 (v3 — 실행 중 발견, 사용자 2026-12-22 "planner가 표를 다시 짬")
+
+차단 ID 없음(검토 2회차 뒤 C2 실행 중 발견). 3회차 검토는 아래만 본다.
+
+| 발견 | 고친 자리 |
+|---|---|
+| 끼우기는 "한 칸씩 밀기"가 아님(`_place`: 둘째 차지 · 밀린 판은 넷째) — 22 · 23일차 앞 셋 평범 둘 | D5 1b(새) · 6절 22 · 23 · 27일차 · W7(새) |
+| 6절 손셈이 여러 날 시험에 걸림 — 고친 날 여덟이 W1 한도(여섯)를 넘음 | 6절 "새 목록" · "앞 셋 새"를 실측으로 · "v3에서 바뀐 날" 표 · D5 7 (가)(나)의 폭 · W1을 실측 문 + 멈춤 여덟로 |
+| door `same_kind` 28일차 FAIL | 6절 28일차 · "28일차 고침의 손셈" · C2 #1b |
+| 바닥 길 19일차 `ms` 빠짐 · `ines.hat_taken` 16일차부터 | D9 실측 줄 · 판단 ② |
+| 날 파일 25 → 26 | C2 #1 |
+| 실행 중 고친 시험 넷(T158 · T195 ① · T238 · T627) | C2 #6 · W1 ⑤ 예외 · 판단 ④ ⑤ |
+| 실측 값(몫 29/90 · 되풀이 · 종류 날 수 · walkpin) | 목표 1 · D2 표 · 6절 "새 표의 셈" · C2 #9 |
+
 ## 스토리 갈래에 알릴 파일 (HANDOFF 스토리 알림 블록에 메인이 옮긴다)
 
 | 파일 | 바뀜 | 합칠 때 |
@@ -319,5 +384,5 @@ v2에서 바뀐 날: 10(`uh` → `fbu` — `washer_hand`와 같은 틀 · 손 �
 - **R13i2**(새 판 둘): 쉬운 무장 해제(무장 해제 수 2 · 쉬운 상대 · 3일차 — W6) · 쉬운 관중 앞에서(박수 둘 · 그 판만의 재주 하나 · 12일차까지) — 새 의뢰인(그림 · T510 · T167), 사연 280자 · 두 문단(T117 · T601) · 사연만으로 조건(T572) · 첫 문단에 버릇 귀띔 · 낌새(T621) · T490 줄 · 인물 노트 "나오는 판"(T423 · T425) · 봇(100점 ≥ 30/60 · 30~150초). 자리: **3일차의 `tb`를 새 쉬운 무장 해제로 바꾼다(못 하면 까닭 — W6)**, 쉬운 관중 앞에서는 `mh` 칸 하나(후보 9 · 12일차 — `mh` 일곱 번을 줄임)에. `info_disarm` · `info_flourish`를 실패로 올린다. 바꾼 날도 D5 2(같은 본 조건 둘 없음 · door의 넷째 칸)를 지킨다. 작업 0 4번의 박수 규칙 기록을 받는다. R13b-1 ③의 고름.
 - **R13j**(편 고르기): 짝 판은 평범하지 않다(D1) — 1~30일에 새 짝 판이 들어오면 `floor_pair`를 둘로 올릴지.
 - **R13k**(가산 · 첫 닿음): `LAZY_EXEMPT`(1 · 12일차)를 판 값으로 풀고 지운다. 몫 25%를 실패로 올릴지.
-- **R13m**(점검): 판 R18 물음에 "같은 단골 판이 자주 보이나(`milliner_hold` · 가스파로)" · "2~4일차가 단조로운가". 규칙 문서 · CLAUDE.md 4장 요약.
+- **R13m**(점검): 판 R18 물음에 "같은 단골 판이 자주 보이나(`milliner_hold` · `first_blood_usurer` · `legs_only` 일곱씩 · 가스파로)" · "2~4일차가 단조로운가" · "그날의 상대였던 사람이 문밖 의뢰인으로 서는 게 거슬리나(6일차 `dun_master` · 27일차 `dojo_3` × `master_sweep` — 앞 셋 밖, 판단 ① ③)" · "곁 이야기 날 다른 손의 앞 셋(W7)". 규칙 문서 · CLAUDE.md 4장 요약.
 - **뼈대(스토리 세션)**: 31일 뒤 `walkrelay` INFO를 맞춘 뒤 실패로, T409 ⑤ · T598 `RECALL_TAIL_OK`의 꼬리.
