@@ -696,7 +696,7 @@ func _check_week(errs: Array[String], hatter: Commission, after_hatter: Commissi
 	var names := _kinds_in(seventh)
 	_expect(errs, names.size() >= 5 and names[0] == "after_hatter.tres" and names[1] == "after_baker.tres", "[②] day_07의 첫째 · 둘째가 after_hatter · after_baker가 아님 %s" % str(names))
 	var tail := names.slice(maxi(names.size() - 3, 0))
-	_expect(errs, str(tail) == str(["throw_bet.tres", "first_blood_usurer.tres", "throw_match.tres"]), "[②] day_07의 끝 셋이 throw_bet · first_blood_usurer · throw_match가 아님 %s" % str(tail))
+	_expect(errs, str(tail) == str(["feather_cut_again.tres", "throw_bet.tres", "first_blood_usurer.tres"]), "[②] day_07의 끝 셋이 feather_cut_again · throw_bet · first_blood_usurer가 아님 %s" % str(tail))
 	var rules := _reputation()
 	var economy := _economy()
 	for flags in [[], ["sided_hatter"], ["sided_baker"], ["sided_hatter", "sided_baker"]]:

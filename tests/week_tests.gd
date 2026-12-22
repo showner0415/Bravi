@@ -33,12 +33,12 @@ const HORIZON := 20.0
 ## 결정 788의 하루 일곱(파일 이름, 확장자 없이). day_01 · day_02는 048 뒤 그대로다.
 const WEEK := [
 	["first_blood", "feather_cut", "throw_match"],
-	["first_blood_poor", "legs_only", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_match", "first_blood_usurer"],
-	["first_blood_usurer", "close_baker", "throw_match", "feather_cut", "feather_cut_again", "first_blood_poor", "throw_bet", "first_blood", "first_blood_again", "legs_only"],
-	["spar", "ines_fair", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "first_blood_usurer", "throw_match", "first_blood_poor", "legs_only"],
-	["court_beehive", "ines_fair", "first_blood_poor", "rival_milliner", "throw_match", "first_blood", "first_blood_again", "throw_bet", "legs_only", "first_blood_usurer"],
-	["pair_hatter", "dun_master", "washer_ledger", "ines_fair", "throw_match", "first_blood", "first_blood_again", "throw_bet", "feather_cut", "feather_cut_again", "legs_only"],
-	["after_hatter", "after_baker", "first_blood", "first_blood_again", "noble_baker", "ines_fair", "ines_topple", "ines_topple_proud", "first_blood_poor", "feather_cut", "feather_cut_again", "throw_bet", "first_blood_usurer", "throw_match"],
+	["first_blood_poor", "legs_only", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_usurer"],
+	["close_baker", "first_blood_usurer", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "legs_only"],
+	["spar", "ines_fair", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "first_blood_poor", "first_blood_usurer", "legs_only"],
+	["court_beehive", "ines_fair", "rival_milliner", "first_blood_poor", "first_blood", "first_blood_again", "throw_bet", "legs_only", "first_blood_usurer"],
+	["pair_hatter", "dun_master", "washer_ledger", "ines_fair", "first_blood", "first_blood_again", "throw_bet", "milliner_hold", "master_sweep"],
+	["after_hatter", "after_baker", "first_blood", "first_blood_again", "noble_baker", "ines_fair", "ines_topple", "ines_topple_proud", "first_blood_poor", "feather_cut", "feather_cut_again", "throw_bet", "first_blood_usurer"],
 ]
 ## 한 의뢰가 서는 날(결정 788). 그 밖의 날에는 없다.
 const HOME_DAY := {
@@ -177,7 +177,7 @@ func _check_home_days(errs: Array[String], schedule: DaySchedule) -> void:
 		var stems := _stems(schedule.day_for(n).commissions)
 		for stem: String in HOME_DAY:
 			_expect(errs, (stems.find(stem) >= 0) == (int(HOME_DAY[stem]) == n), "[④] %s가 day_0%d에 %s (기대 %d일차에만)" % [stem, n, "있다" if stems.find(stem) >= 0 else "없다", int(HOME_DAY[stem])])
-		_expect(errs, (stems.find("first_blood_poor") >= 0) == (n != 6 and n != 1), "[④] first_blood_poor가 day_0%d에 %s (기대 2 · 3 · 4 · 5 · 7일차에만)" % [n, "있다" if stems.find("first_blood_poor") >= 0 else "없다"])
+		_expect(errs, (stems.find("first_blood_poor") >= 0) == [2, 4, 5, 7].has(n), "[④] first_blood_poor가 day_0%d에 %s (기대 2 · 4 · 5 · 7일차에만)" % [n, "있다" if stems.find("first_blood_poor") >= 0 else "없다"])
 
 
 ## ⑤ 그날의 단(style_label). 1단은 이름만, 2단부터 숫자가 붙는다.

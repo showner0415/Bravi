@@ -23,8 +23,8 @@ const LAZY_A_PERFECT: Array[String] = [
 	"variants/sister_hat", "variants/sister_hat_fair", "variants/sister_hat_s1_failed", "variants/sister_hat_s1_kept", "variants/sister_hat_topple",
 	"variants/usurer_hand",
 ]
-## T586의 판(결정 5410~5412): "new"는 새로 지은 판(날에 깔기 전 — R13i가 "있음"으로 뒤집음), "graze"는 스침 감점을 켠 판.
-const R13B_BOARDS := {"variants/master_sweep": "new", "variants/porter_splash": "new", "variants/guild_hat": "graze"}
+## T586의 판(결정 5410~5412): "new"는 새로 지은 판(날에 깔기 전), "placed"는 날에 깐 새 판(R13i), "graze"는 스침 감점을 켠 판.
+const R13B_BOARDS := {"variants/master_sweep": "placed", "variants/porter_splash": "placed", "variants/guild_hat": "graze"}
 ## T587 boards (decisions 5415, 5416): the letter is the script(s) that must NOT be perfect (a = script A, b = script B).
 const R13B2_BOARDS := {"variants/saffron_hand": "ab", "variants/usurer_hand_s1_done": "ab", "chains/veteran_2": "ab", "variants/dance_shove_s1_done": "ab", "chains/lace_2": "ab"}
 const LAZY_B_PERFECT: Array[String] = [
@@ -186,6 +186,9 @@ func t586_r13b_boards() -> String:
 		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b, commission.intent), "[①] %s: 대본 B로 만점이다" % stem)
 		if kind == "new":
 			_expect(errs, not reach_stems.has(String(stem)), "[②] %s: 아직 날에 안 깔렸는데 일정에 닿는다(R13i가 깔면 이 줄을 뒤집는다)" % stem)
+			_expect(errs, practice_stems.has(String(stem)), "[③] %s: 연습 목록에 없다" % stem)
+		elif kind == "placed":
+			_expect(errs, reach_stems.has(String(stem)), "[②] %s: 날에 깔았는데 일정에 안 닿는다" % stem)
 			_expect(errs, practice_stems.has(String(stem)), "[③] %s: 연습 목록에 없다" % stem)
 		else:
 			_expect(errs, reach_stems.has(String(stem)), "[④] %s: 일정에 안 닿는다" % stem)

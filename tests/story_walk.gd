@@ -978,12 +978,11 @@ const REPEAT_WINDOWS := [["1-30", 1, 30], ["31-90", 31, 90], ["91-225", 91, 225]
 ## 못 박은 값보다 나쁘면 실패하는 창(그 밖의 창은 늘 INFO).
 const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30"]
 ## 못 박은 값(always 손, 결정 5407). 열쇠 "<창>|<잣대>" → 정수. 비면 UNPINNED만 내고 실패하지 않는다.
-# 결정 5407: 2026-12-21의 값(늘면 T584가 실패) — R13i가 조인다.
+# 결정 5407: 늘면 T584가 실패한다. R13i(5483)가 1~30일을 다시 깔고 2026-12-22의 값으로 조였다.
 const MIX_PINS := {
-	# R13g 5459: 1일차에 맡은 판 셋이 뒤 날에서 빠져 뒤 판이 자리를 이었다 — twin_b 1 → 2, repeat_max 8 → 12(first_blood_usurer). R13i가 조인다.
-	"1-7|plain": 11, "1-7|fbtp": 13, "1-7|plain2": 4, "1-7|twin_a": 2, "1-7|twin_b": 2,
-	"8-30|plain": 35, "8-30|fbtp": 47, "8-30|plain2": 13, "8-30|twin_a": 10, "8-30|twin_b": 2,
-	"1-30|repeat_max": 12, "1-30|repeated": 12, "1-30|gap_min": 1,
+	"1-7|plain": 8, "1-7|fbtp": 11, "1-7|plain2": 1, "1-7|twin_a": 1, "1-7|twin_b": 0,
+	"8-30|plain": 21, "8-30|fbtp": 37, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
+	"1-30|repeat_max": 7, "1-30|repeated": 9, "1-30|gap_min": 1,
 }
 const REPEAT_TOP := 5
 
@@ -1258,7 +1257,7 @@ static func mix_pin_lines(rows: Array[Dictionary], pins: Dictionary = MIX_PINS) 
 
 
 ## R13i의 문(5480 — 값은 임시, 판 R18이 거른다). 켜기 전(C2)에는 1-30도 INFO만 낸다.
-const RELAY_GATE_ON := false
+const RELAY_GATE_ON := true
 ## 게으른 손 만점 둘을 허락하는 날: 1일차 그대로, 12일차는 boar_drive · dance_beat가 둘 다 이야기 머리(R13k).
 const LAZY_EXEMPT: Array[int] = [1, 12]
 const RELAY_WINDOWS := [["1-30", 1, 30], ["31-60", 31, 60], ["61-90", 61, 90]]

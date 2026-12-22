@@ -19,8 +19,10 @@ const REPUTATION_PATH := "res://data/reputation_rules.tres"
 const LATE_PATH := "res://data/commissions/variants/throw_match_s1_late.tres"
 
 ## T588 ① 1~30일에 사다리 판이 서는 날(글자 그대로 — 데이터에서 다시 셈하지 않는다, 결정 5452).
-const THROW_DAYS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 19, 21, 23, 25, 26, 28, 30]
-const HAT_DAYS := [15, 20, 22, 24, 27, 29]
+const THROW_DAYS := [1, 3]
+const HAT_DAYS := [15, 20, 22, 24, 27, 28, 29]
+## 31일 뒤에만 쓰이는 꼬리 파일 — 사본이 서도 된다(5486 · R13g D11).
+const RECALL_TAIL_OK := ["tail_2", "tail_6", "tail_7"]
 const FAIR_DAYS := [4, 5, 6, 7]
 const TOPPLE_DAYS := [7, 8, 9]
 const LADDER_STEMS := ["throw_match", "sister_hat", "ines_fair", "ines_topple", "ines_topple_proud", "sister_hat_topple", "sister_hat_fair"]
@@ -61,22 +63,6 @@ const BRANCH_BASES := [[], ["tomaso_helped"], ["sparred_master"], ["sided_hatter
 const RECALL_ACCEPTED := [
 	{"day": 6, "kind": "손님 셋 미만", "detail": "의 손님","flags_any": ["sided_hatter", "sided_baker"],
 		"why": "닿지 않는 경로 — 6일차의 편 고르기를 맡아야 생기는 sided_* 플래그를 6일차 아침에는 가질 수 없다(day_06은 일정에서 한 번만 쓰임)."},
-	{"day": 8, "kind": "같은 틀", "detail": "return_baker · first_blood", "flags_any": [],
-		"why": "R13i로 넘김 — return_baker가 셋째(앞 셋 고정)라 throw_match가 빠진 손에서 뒤따르는 first_blood 묶음과 이웃하고, throw_bet을 사이에 두면 throw_match와 이웃하거나 앞 셋이 달라진다."},
-	{"day": 9, "kind": "같은 틀", "detail": "first_blood · first_blood_usurer(", "flags_any": [],
-		"why": "R13i로 넘김 — 앞 셋(proxy_challenge · throw_bet · feather_cut)이 고정이라 throw_match가 빠진 손에서 first_blood 묶음 뒤 first_blood_usurer를 가를 늘 서는 다른 틀이 없다."},
-	{"day": 9, "kind": "같은 틀", "detail": "first_blood_again · first_blood_usurer(", "flags_any": [],
-		"why": "R13i로 넘김 — 위와 같음."},
-	{"day": 20, "kind": "같은 틀", "detail": "first_blood · first_blood_usurer(", "flags_any": [],
-		"why": "차례를 바꾸면 T409 ⑤(날 파일 = 머리 + 꼬리)와 31일 뒤의 꼬리 날에 번진다 — R13i의 일정 손질로 넘김(R13g)."},
-	{"day": 20, "kind": "같은 틀", "detail": "first_blood_again · first_blood_usurer(", "flags_any": [],
-		"why": "위와 같음 — R13i로 넘김(R13g)."},
-	{"day": 22, "kind": "앞 셋 같은 상대", "detail": "opponent_02.tres", "flags_any": [],
-		"why": "차례를 바꾸면 T409 ⑤(날 파일 = 머리 + 꼬리)와 31일 뒤의 꼬리 날에 번진다 — R13i의 일정 손질로 넘김(R13g)."},
-	{"day": 27, "kind": "앞 셋 같은 상대", "detail": "opponent_01.tres", "flags_any": [],
-		"why": "차례를 바꾸면 T409 ⑤(날 파일 = 머리 + 꼬리)와 31일 뒤의 꼬리 날에 번진다 — R13i의 일정 손질로 넘김(R13g)."},
-	{"day": 29, "kind": "앞 셋 같은 상대", "detail": "opponent_06.tres", "flags_any": [],
-		"why": "차례를 바꾸면 T409 ⑤(날 파일 = 머리 + 꼬리)와 31일 뒤의 꼬리 날에 번진다 — R13i의 일정 손질로 넘김(R13g)."},
 ]
 
 var _tree: SceneTree
@@ -338,7 +324,7 @@ func t598_recall_copies() -> String:
 		for day_index in schedule.days.size():
 			var any_day: DayData = schedule.days[day_index]
 			if _index_of(any_day.commissions, copy.resource_path) >= 0:
-				_expect(errs, day_index >= 1 and window_paths.has(any_day.resource_path), "[T598 자리] %s: %d번째 날(%s)은 1~30일 자리의 파일이 아닌데 사본이 선다" % [label, day_index + 1, any_day.resource_path])
+				_expect(errs, day_index >= 1 and (window_paths.has(any_day.resource_path) or RECALL_TAIL_OK.has(any_day.resource_path.get_file().get_basename())),"[T598 자리] %s: %d번째 날(%s)은 1~30일 자리의 파일이 아닌데 사본이 선다" % [label, day_index + 1, any_day.resource_path])
 		_expect(errs, Words.STORY_PENDING.has(_stem(base)) == Words.STORY_PENDING.has(label), "[T598] %s: STORY_PENDING이 S0(%s)과 함께 들거나 함께 빠져야 함" % [label, _stem(base)])
 	# 반증 둘: 첫 문단이 같은 사본 · S0 없는 목록에 둔 사본
 	var first_row: Dictionary = rows[0]

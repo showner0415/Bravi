@@ -2,14 +2,15 @@ extends RefCounted
 ## 연계 계획이 줄을 더하는 표 둘의 자리(결정 2009 · 2010).
 
 ## 이야기 id → {"who": [의뢰인 이름 또는 상대 파일 이름], "decision": 결정 번호}. 되풀이 인물과 겹치는 까닭이 있는 이야기만.
-## 076(결정 2079): 연계 판 여덟 — 되풀이 의뢰인 · 상대가 판의 까닭이다(2074 · 2075 표). 076b(2089)부터 베아트리체 · 굴리엘모도 되풀이 상대라 그들이 선 이야기에 줄이 있다(아고스티노는 줄에 없다).
+## 076(결정 2079): 연계 판 여덟 — 되풀이 의뢰인 · 상대가 판의 까닭이다(2074 · 2075 표). 076b(2089)부터 베아트리체 · 굴리엘모도 되풀이 상대라 그들이 선 이야기에 줄이 있다.
+## R13i(5485): master_sweep · porter_splash가 날에 깔려 아고스티노 · 토마소도 되풀이 의뢰인.
 const CROSSOVER := {
-	"dojo_1": {"who": ["opponent_03.tres"], "decision": 2079},
+	"dojo_1": {"who": ["검술 사범 아고스티노", "opponent_03.tres"], "decision": 2079},
 	"dojo_2": {"who": ["무용 교사 오르솔라", "opponent_06.tres"], "decision": 2089},
 	"dojo_3": {"who": ["대금업자 비토리오", "opponent_05.tres"], "decision": 2079},
-	"dojo_4": {"who": ["opponent_03.tres"], "decision": 2079},
+	"dojo_4": {"who": ["검술 사범 아고스티노", "opponent_03.tres"], "decision": 2079},
 	"dyers_1": {"who": ["opponent_03.tres"], "decision": 2102},
-	"dyers_2": {"who": ["opponent_03.tres"], "decision": 2102},
+	"dyers_2": {"who": ["품팔이 토마소", "opponent_03.tres"], "decision": 2102},
 	"fathers_sword_1": {"who": ["바르톨로의 누이 이네스", "opponent_02.tres"], "decision": 2079},
 	"fathers_sword_2": {"who": ["노름꾼 가스파로", "opponent_07.tres"], "decision": 2089},
 	"fathers_sword_3": {"who": ["노름꾼 가스파로", "opponent_01.tres"], "decision": 2079},

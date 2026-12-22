@@ -22,13 +22,13 @@ const OPPONENT_DIR := "res://data/opponents/"
 const ENDED_FLAGS := ["baker_helped", "hatter_rematch", "dunned_master", "washer_done"]
 ## 계획 059의 날별 일정(결정 1315): 8~14일차의 하루 일곱, 첫째가 그날의 머리다. 같은 줄을 데이터에서 읽는 것이 T192 ②다.
 const WEEK2 := [
-	["spice_armband", "return_hatter", "return_baker", "throw_match", "first_blood", "first_blood_again", "feather_cut", "feather_cut_again", "first_blood_usurer", "ines_topple", "ines_topple_proud", "throw_bet"],
-	["proxy_challenge", "ines_topple", "ines_topple_proud", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_match", "first_blood_usurer"],
-	["swarm_customs", "washer_hand", "first_blood_usurer", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet"],
-	["customs_boots", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "legs_only"],
-	["boar_drive", "throw_match", "dance_beat", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "first_blood_usurer"],
-	["bet_falls", "first_blood", "first_blood_again", "feather_cut", "feather_cut_again", "throw_match", "first_blood_usurer", "legs_only"],
-	["noble_ledger", "throw_match", "first_blood_usurer", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "legs_only", "throw_bet"],
+	["spice_armband", "return_hatter", "return_baker", "throw_bet", "first_blood_usurer", "ines_topple", "ines_topple_proud", "legs_only", "first_blood", "first_blood_again", "feather_cut", "feather_cut_again"],
+	["proxy_challenge", "ines_topple", "ines_topple_proud", "master_sweep", "milliner_hold", "first_blood_usurer", "throw_bet", "first_blood", "first_blood_again", "legs_only", "porter_splash"],
+	["swarm_customs", "washer_hand", "first_blood_usurer", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "legs_only"],
+	["customs_boots", "porter_splash", "usurer_hand", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "legs_only", "throw_bet"],
+	["boar_drive", "dance_beat", "milliner_hold", "first_blood", "first_blood_again", "porter_splash", "first_blood_usurer"],
+	["bet_falls", "porter_splash", "usurer_hand", "feather_cut", "feather_cut_again", "master_sweep", "first_blood", "first_blood_again", "legs_only"],
+	["noble_ledger", "master_sweep", "throw_bet", "milliner_hold", "first_blood_usurer", "porter_splash", "first_blood", "first_blood_again", "legs_only"],
 ]
 ## 상대마다 단이 시작되는 날(tiers의 from_day). 1~7번과 3~7번은 055의 표 그대로, 코르넬리아 · 멧돼지는 결정 1318.
 # [일차, 그날의 days 자리(0부터)] — loop_from 512 · 날 518의 이음매(092 2182) — 옛 이음매(99 · 105 · 106)는 같은 객체라 그대로 참.
@@ -1053,8 +1053,8 @@ func t193_week2_walk() -> String:
 	# ② 8일차의 앞 셋은 고른 편에 따라 갈린다(편을 들지 않았으면 둘째 자리는 되풀이 손님).
 	var morning8: PackedStringArray = rows[7]["morning"]
 	var side := "return_hatter" if morning8.has("sided_hatter") else ("return_baker" if morning8.has("sided_baker") else "")
-	# R13g: 걷기가 1~7일차에 모두 맡아 ines.throw_taken · emilio.first_taken(· first_again)이 서 있어 throw_match · first_blood(· 사본)가 8일차 목록에서 빠지고 first_blood_usurer가 잇는다. 편이 없는 쪽은 셋째가 기억 판(ines_topple 등)일 수 있어 앞 둘만 박는다.
-	var want_front := PackedStringArray(["spice_armband", side, "first_blood_usurer"]) if side != "" else PackedStringArray(["spice_armband", "first_blood_usurer"])
+	# R13i: 새 8일차 목록은 spice_armband · 편 · throw_bet 순이다. 편이 없는 쪽은 둘째가 throw_bet이라 앞 둘만 박는다.
+	var want_front := PackedStringArray(["spice_armband", side, "throw_bet"]) if side != "" else PackedStringArray(["spice_armband", "throw_bet"])
 	var got_front: PackedStringArray = (rows[7]["built"] as PackedStringArray).slice(0, want_front.size())
 	_expect(errs, got_front == want_front, "[②] 8일차의 앞 셋 %s (기대 %s)" % [str(got_front), str(want_front)])
 	# ③ 16일차는 꼬리 판이라 일정을 거른 줄에 이야기 손님의 의뢰가 없다(15일차는 076의 머리가 서서 뺐다).
@@ -1178,7 +1178,14 @@ func t195_week2_missed() -> String:
 
 
 ## ① 12일차에 첫 판을 유효타로 져 셋째의 dance_beat를 못 만나면 13일차 둘째에 서고, 그날의 머리 bet_falls는 첫째 그대로다.
-func _check_missed_dance(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
+func _check_missed_dance(errs: Array[String], real_schedule: DaySchedule, rules: EconomyRules) -> void:
+	# R13i: 실제 12일차는 dance_beat가 둘째라 — 사이에 단골 하나를 둔 가짜 12일차로 본다.
+	var real12: DayData = real_schedule.day_for(12)
+	var swapped: Array[Commission] = real12.commissions.duplicate()
+	var held: Commission = swapped[1]
+	swapped[1] = swapped[2]
+	swapped[2] = held
+	var schedule := _schedule_with_day(real_schedule, 12, _day_with_list(real12, swapped))
 	# R13g: 맡아 걸으면 ines.throw_taken이 12일차의 throw_match를 빼 dance_beat가 둘째로 올라 져도 만난다 — 이 절은 이야기의 규칙이라 기억 표시를 11 · 12일차 뒤에 거두고 걷는다.
 	var to_eleven := _walk(schedule, rules, 11)
 	var twelfth := _walk(schedule, rules, 12, [12], Array(_without_memory(PackedStringArray(to_eleven["flags"]))), 12)
@@ -1214,7 +1221,7 @@ func _check_losing_walk(errs: Array[String], schedule: DaySchedule, rules: Econo
 			_expect(errs, waiting == 0, "[②] 28일차 폐점의 아직 안 한 이야기 %d (기대 0)" % waiting)
 
 
-## ④ ㉮ 9일차에 도전장을 돌려보내면 tale_closed가 남고 10~15일차의 줄에 없으며 16일차(day_09의 목록)의 첫 손님이 throw_bet이다.
+## ④ ㉮ 9일차에 도전장을 돌려보내면 tale_closed가 남고 10~15일차의 줄에 없으며 16일차(day_09의 목록)의 첫 손님이 master_sweep다(R13i).
 func _check_declined_challenge(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
 	var flags8: Array = _walk(schedule, rules, 8)["flags"]
 	var day := _opened(schedule, rules, 9, flags8)
@@ -1228,7 +1235,7 @@ func _check_declined_challenge(errs: Array[String], schedule: DaySchedule, rules
 		var n := int(row["day"])
 		_expect(errs, not (row["built"] as PackedStringArray).has("proxy_challenge"), "[④ ㉮] %d일차의 줄에 닫은 proxy_challenge가 있다 %s" % [n, str(row["built"])])
 		if n == 16:
-			_expect(errs, (row["built"] as PackedStringArray)[0] == "throw_bet", "[④ ㉮] 16일차의 첫째 %s (기대 throw_bet)" % (row["built"] as PackedStringArray)[0])
+			_expect(errs, (row["built"] as PackedStringArray)[0] == "master_sweep", "[④ ㉮] 16일차의 첫째 %s (기대 master_sweep)" % (row["built"] as PackedStringArray)[0])
 
 
 ## ④ ㉯ 마감이 있는 몰이: 12일차에 돌려보내면 닫히지 않고 14일차 둘째에 한 번 더 서며, 거기서 돌려보내면 닫혀 19일차 첫 손님이 throw_match다.
@@ -1551,7 +1558,8 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 					last_tier -= 1
 				_expect(errs, _tier_of(c.opponent, n) >= last_tier, "[T409 ④] %d일차의 %s가 끝 단이 아니다(%d단)" % [n, _stem(c), _tier_of(c.opponent, n)])
 		var tail_k := (n - 15) % 7
-		if day.resource_path != tails[tail_k].resource_path:
+		# ⑤는 31~98일만 본다 — 1~30일은 R13i가 다시 깔았다(5486).
+		if n >= 31 and day.resource_path != tails[tail_k].resource_path:
 			var head_clients := {}
 			var expected := PackedStringArray()
 			for h in heads:
@@ -1701,12 +1709,20 @@ func t409_tail_breadth() -> String:
 	twin_list[1] = twin_list[0]
 	bad_twin[1] = _day_with_list(tails[1], twin_list)
 	_expect(errs, _has_err(_tail_breadth_errors(schedule, bad_twin, Tables.NEW_FACES, 15, head_last), "[T409 ①]"), "[어김 ①] 같은 의뢰인 둘을 못 잡는다")
-	var day_30 := schedule.day_for(30)
+	# ⑤는 31~98일만 본다(1~30일은 R13i가 다시 깔았다) — 바꿀 날은 31일 뒤의 첫 머리 날(꼬리 파일이 아닌 날).
+	var swap_day := 0
+	for n in range(31, head_last + 1):
+		var cand := schedule.day_for(n)
+		if cand.resource_path != tails[(n - 15) % 7].resource_path and cand.commissions.size() >= 3 and cand.commissions[1] != cand.commissions[2]:
+			swap_day = n
+			break
+	_expect(errs, swap_day >= 31, "[어김 ⑤] 31일 뒤에 머리 날(꼬리 파일이 아닌 날)이 없다")
+	var day_30 := schedule.day_for(maxi(swap_day, 31))
 	var swap_list: Array[Commission] = day_30.commissions.duplicate()
 	var swapped := swap_list[1]
 	swap_list[1] = swap_list[2]
 	swap_list[2] = swapped
-	var bad_order := _schedule_with_day(schedule, 30, _day_with_list(day_30, swap_list))
+	var bad_order := _schedule_with_day(schedule, maxi(swap_day, 31), _day_with_list(day_30, swap_list))
 	_expect(errs, _has_err(_tail_breadth_errors(bad_order, tails, Tables.NEW_FACES, 15, head_last), "[T409 ⑤]"), "[어김 ⑤] 머리 날 꼬리의 차례 바뀜을 못 잡는다")
 	var day_17 := schedule.day_for(17)
 	var throw_list: Array[Commission] = day_17.commissions.duplicate()

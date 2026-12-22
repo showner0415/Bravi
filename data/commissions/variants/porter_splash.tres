@@ -26,6 +26,7 @@ few_touches_suspicion = 15
 [resource]
 script = ExtResource("1_commission")
 client_name = "품팔이 토마소"
+door_hint = "흙 묻은 짐 끈을 만지작거린다"
 dialogue = "골목에서 짐을 지고 가다 브루노 나리 장화에 흙탕물을 튀겼습니다. 품팔이 주제에 칼을 받으라 하십니다. 그 나리는 다리를 두 번 스치면 다리를 베고 위로 치켜 올립니다.
 품팔이한테 졌다는 소리가 돌면 그 나리는 짐 부리는 자리마다 와서 칼을 뽑으실 겁니다. 티 안 나게 져 주십시오. 막는 척은 몇 번 하시고, 금방 쓰러지지는 마십시오."
 opponent = ExtResource("4_opponent")

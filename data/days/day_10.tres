@@ -2,17 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
-[ext_resource type="Resource" path="res://data/commissions/variants/swarm_customs.tres" id="3_swarm"]
-[ext_resource type="Resource" path="res://data/commissions/variants/washer_hand.tres" id="4_washer"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="5_usurer"]
-[ext_resource type="Resource" path="res://data/commissions/throw_match.tres" id="6_throw"]
-[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="7_feather"]
-[ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="8_first"]
-[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="9_bet"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_again.tres" id="r13g_first_again"]
-[ext_resource type="Resource" path="res://data/commissions/variants/feather_cut_again.tres" id="r13g_feather_again"]
+[ext_resource type="Resource" path="res://data/commissions/variants/swarm_customs.tres" id="c_swarm_customs"]
+[ext_resource type="Resource" path="res://data/commissions/variants/washer_hand.tres" id="c_washer_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="c_first_blood_usurer"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="c_throw_bet"]
+[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="c_feather_cut"]
+[ext_resource type="Resource" path="res://data/commissions/variants/feather_cut_again.tres" id="c_feather_cut_again"]
+[ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="c_first_blood"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_again.tres" id="c_first_blood_again"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only.tres" id="c_legs_only"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_swarm"), ExtResource("4_washer"), ExtResource("5_usurer"), ExtResource("6_throw"), ExtResource("7_feather"), ExtResource("r13g_feather_again"), ExtResource("8_first"), ExtResource("r13g_first_again"), ExtResource("9_bet")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("c_swarm_customs"), ExtResource("c_washer_hand"), ExtResource("c_first_blood_usurer"), ExtResource("c_throw_bet"), ExtResource("c_feather_cut"), ExtResource("c_feather_cut_again"), ExtResource("c_first_blood"), ExtResource("c_first_blood_again"), ExtResource("c_legs_only")])
 base_guests = 5

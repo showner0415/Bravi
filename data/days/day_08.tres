@@ -2,20 +2,20 @@
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
-[ext_resource type="Resource" path="res://data/commissions/variants/spice_armband.tres" id="3_spice"]
-[ext_resource type="Resource" path="res://data/commissions/variants/return_hatter.tres" id="4_hatter"]
-[ext_resource type="Resource" path="res://data/commissions/variants/return_baker.tres" id="5_baker"]
-[ext_resource type="Resource" path="res://data/commissions/throw_match.tres" id="6_throw"]
-[ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="7_first"]
-[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="8_feather"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="9_usurer"]
-[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="10_bet"]
-[ext_resource type="Resource" path="res://data/commissions/variants/ines_topple.tres" id="r13g_topple"]
-[ext_resource type="Resource" path="res://data/commissions/variants/ines_topple_proud.tres" id="r13g_proud"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_again.tres" id="r13g_first_again"]
-[ext_resource type="Resource" path="res://data/commissions/variants/feather_cut_again.tres" id="r13g_feather_again"]
+[ext_resource type="Resource" path="res://data/commissions/variants/spice_armband.tres" id="c_spice_armband"]
+[ext_resource type="Resource" path="res://data/commissions/variants/return_hatter.tres" id="c_return_hatter"]
+[ext_resource type="Resource" path="res://data/commissions/variants/return_baker.tres" id="c_return_baker"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="c_throw_bet"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="c_first_blood_usurer"]
+[ext_resource type="Resource" path="res://data/commissions/variants/ines_topple.tres" id="c_ines_topple"]
+[ext_resource type="Resource" path="res://data/commissions/variants/ines_topple_proud.tres" id="c_ines_topple_proud"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only.tres" id="c_legs_only"]
+[ext_resource type="Resource" path="res://data/commissions/first_blood.tres" id="c_first_blood"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_again.tres" id="c_first_blood_again"]
+[ext_resource type="Resource" path="res://data/commissions/feather_cut.tres" id="c_feather_cut"]
+[ext_resource type="Resource" path="res://data/commissions/variants/feather_cut_again.tres" id="c_feather_cut_again"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_spice"), ExtResource("4_hatter"), ExtResource("5_baker"), ExtResource("6_throw"), ExtResource("7_first"), ExtResource("r13g_first_again"), ExtResource("8_feather"), ExtResource("r13g_feather_again"), ExtResource("9_usurer"), ExtResource("r13g_topple"), ExtResource("r13g_proud"), ExtResource("10_bet")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("c_spice_armband"), ExtResource("c_return_hatter"), ExtResource("c_return_baker"), ExtResource("c_throw_bet"), ExtResource("c_first_blood_usurer"), ExtResource("c_ines_topple"), ExtResource("c_ines_topple_proud"), ExtResource("c_legs_only"), ExtResource("c_first_blood"), ExtResource("c_first_blood_again"), ExtResource("c_feather_cut"), ExtResource("c_feather_cut_again")])
 base_guests = 5

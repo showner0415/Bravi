@@ -1724,26 +1724,27 @@ func _check_samples(errs: Array[String]) -> void:
 	# 값은 이야기의 칸에서 읽는다. 본보기의 줄(5일차 둘째)은 뜸 3에 묶여 있어 그 값을 바꾸면 함께 고친다(결정 1290).
 	var back := toma.from_day + (toma.decline_wait_days if toma.decline_wait_days > 0 else rule_wait)
 	var waiting_flags := ["tale_later.first_blood_poor.%d" % back]
-	# 첫 줄: 2일차에 토마소를 돌려보낸 3일차 — 기다리는 토마소는 목록의 다섯째 자리에서도 빠지고 여섯째가 올라온다.
-	var third := _real_morning(3, waiting_flags)
-	var want_third := PackedStringArray(["first_blood_usurer", "close_baker", "throw_match", "feather_cut", "throw_bet"])
-	_expect(errs, _front_stems(third, 5) == want_third, "[(아) 첫 줄] 3일차 앞 다섯 %s (기대 %s)" % [str(_front_stems(third, 5)), str(want_third)])
-	_expect(errs, not _stems(third.data).has("first_blood_poor"), "[(아) 첫 줄] 3일차 줄에 기다리는 토마소가 있다 %s" % str(_stems(third.data)))
+	# 첫 줄: 2일차에 토마소를 돌려보낸 4일차 — 3일차 목록에는 토마소가 없어 4일차에서 본다. 기다리는 토마소는 목록의 넷째 자리에서도 빠진다(R13i).
+	var fourth := _real_morning(4, waiting_flags)
+	var want_fourth := PackedStringArray(["spar", "feather_cut", "first_blood", "throw_bet", "first_blood_usurer"])
+	_expect(errs, _front_stems(fourth, 5) == want_fourth, "[(아) 첫 줄] 4일차 앞 다섯 %s (기대 %s)" % [str(_front_stems(fourth, 5)), str(want_fourth)])
+	_expect(errs, not _stems(fourth.data).has("first_blood_poor"), "[(아) 첫 줄] 4일차 줄에 기다리는 토마소가 있다 %s" % str(_stems(fourth.data)))
 	# 둘째 줄: 5일차(뜸 뒤) — 목록의 둘째 자리에 그대로 서고 꼬리표가 "돌려보냈던 손님"이며 돌려보내면 닫힌다.
 	var fifth := _real_morning(5, waiting_flags + ["sparred_master"])
-	var want_fifth := PackedStringArray(["court_beehive", "first_blood_poor", "rival_milliner", "throw_match", "first_blood"])
+	var want_fifth := PackedStringArray(["court_beehive", "rival_milliner", "first_blood_poor", "first_blood", "throw_bet"])
 	_expect(errs, back == 5 and _front_stems(fifth, 5) == want_fifth, "[(아) 둘째 줄] 5일차 앞 다섯 %s · 다시 올 날 %d (기대 %s · 5)" % [str(_front_stems(fifth, 5)), back, str(want_fifth)])
-	_meet(fifth, 1)
+	# R13i: 토마소는 셋째 자리(0부터 2) — 앞 둘을 맡아 그 앞에 선다.
+	_meet(fifth, 2)
 	_expect(errs, fifth.current_commission().client_name == toma.commission.client_name and fifth.tale_tag() == DayState.TaleTag.PUT_OFF and fifth.tale_decline_back_day() == -1 and fifth.tale_returns_left() == 0, "[(아) 둘째 줄] 5일차 둘째의 꼬리표 %d · 다시 올 날 %d · 남은 횟수 %d (기대 PUT_OFF · −1 · 0 — 닫힌다)" % [fifth.tale_tag(), fifth.tale_decline_back_day(), fifth.tale_returns_left()])
 	# 셋째 줄: 토마소를 닫은 9일차 — 9일차는 day_09라 토마소는 목록에 적혀 있지 않고 첫 손님은 그날의 이야기 도전장이다(계획 059).
 	var ninth_flags := ["tale_closed.first_blood_poor", "sparred_master", "sided_hatter", "dunned_master", "baker_helped"]
 	var ninth := _real_morning(9, ninth_flags)
-	var want_ninth := PackedStringArray(["proxy_challenge", "throw_bet", "feather_cut", "first_blood", "throw_match"])
+	var want_ninth := PackedStringArray(["proxy_challenge", "master_sweep", "milliner_hold", "first_blood_usurer", "throw_bet"])
 	_expect(errs, _front_stems(ninth, 5) == want_ninth, "[(아) 셋째 줄] 9일차 앞 다섯 %s (기대 %s)" % [str(_front_stems(ninth, 5)), str(want_ninth)])
 	_expect(errs, ninth.tale_tag() == DayState.TaleTag.NONE and not _stems(ninth.data).has("first_blood_poor"), "[(아) 셋째 줄] 9일차 첫 손님의 꼬리표 %d · 줄 %s (기대 없음 · 토마소 없음)" % [ninth.tale_tag(), str(_stems(ninth.data))])
 	# 제때의 6일차: 바탕 그대로.
 	var sixth := _real_morning(6, ["tomaso_helped", "sparred_master"])
-	var want_sixth := PackedStringArray(["pair_hatter", "dun_master", "washer_ledger", "throw_match", "first_blood"])
+	var want_sixth := PackedStringArray(["pair_hatter", "dun_master", "washer_ledger", "first_blood", "throw_bet"])
 	_expect(errs, _front_stems(sixth, 5) == want_sixth, "[(아) 제때의 6일차] 앞 다섯 %s (기대 바탕 그대로 %s)" % [str(_front_stems(sixth, 5)), str(want_sixth)])
 
 

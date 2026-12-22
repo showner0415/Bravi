@@ -317,8 +317,8 @@ func _check_days(errs: Array[String], close: Commission, rival: Commission, dun:
 	_expect(errs, fourth_flat.commissions.size() >= 3 and fourth_flat.commissions[0] == spar and fourth_flat.commissions[1].resource_path == FEATHER_PATH and fourth_flat.commissions[2].resource_path == FIRST_BLOOD_PATH,
 		"[③] day_04의 첫째 · 둘째 · 셋째가 spar · feather_cut · first_blood가 아님(받아 주기는 3일차 — 결정 784)")
 	var third: DayData = schedule.days[2]
-	_expect(errs, third.commissions.size() >= 2 and third.commissions[1] == close, "[③] day_03의 둘째가 close_baker가 아님")
-	_expect(errs, fifth_flat.commissions.size() >= 3 and fifth_flat.commissions[2] == rival, "[③] day_05의 셋째가 rival_milliner가 아님")
+	_expect(errs, third.commissions.size() >= 1 and third.commissions[0] == close, "[③] day_03의 첫째가 close_baker가 아님")
+	_expect(errs, fifth_flat.commissions.size() >= 2 and fifth_flat.commissions[1] == rival, "[③] day_05의 둘째가 rival_milliner가 아님")
 	_expect(errs, sixth.commissions.size() >= 2 and sixth.commissions[1] == dun, "[③] day_06의 둘째가 dun_master가 아님")
 	for c in fifth.commissions:
 		_expect(errs, c.resource_path != FEATHER_PATH, "[③] day_05에 feather_cut이 남아 있다")
@@ -419,7 +419,7 @@ func t155_flag_chain() -> String:
 	if declined != null:
 		for c in declined.data.commissions:
 			_expect(errs, c.resource_path != DUN_PATH, "[②] 대련을 돌려보냈는데 6일차에 dun_master가 있다")
-		_expect(errs, declined.data.commissions.size() >= 2 and declined.data.commissions[1].resource_path == THROW_MATCH_PATH, "[②] 6일차 목록의 둘째가 throw_match가 아님")
+		_expect(errs, declined.data.commissions.size() >= 2 and declined.data.commissions[1].resource_path == FIRST_BLOOD_PATH, "[②] 6일차 목록의 둘째가 first_blood가 아님")
 	# ③ 독촉을 맡아 정산하면 dunned_master, 끝낸 플래그로 6일차 아침을 다시 열면 독촉이 없고 2주차의 어느 날 목록에도 dun_master가 없다(계획 059).
 	var day := _real_day()
 	day.restore(_saved_morning(6, ["sparred_master"]))

@@ -18,6 +18,7 @@ trigger_note = "상대 다리를 2번 스치면"
 [resource]
 script = ExtResource("1_commission")
 client_name = "검술 사범 아고스티노"
+door_hint = "목검을 어깨에 메고 혀를 찬다"
 dialogue = "광장의 퇴역병 브루노가 내 도장 앞에서 떠든다. 도장 칼은 춤이고 제 칼은 아무도 못 받는다나. 그 양반은 다리를 두 번 스치면 다리를 베고 위로 치켜 올린다.
 다리를 일부러 스쳐 그 칼을 끌어내라. 물러서 피하지 말고 두 번 받아내서, 받아낼 수 있는 칼이라는 걸 제자들한테 보여 줘라. 그다음 피 한 방울이면 끝이다."
 opponent = ExtResource("4_opponent")
