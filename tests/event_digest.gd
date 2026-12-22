@@ -1,6 +1,6 @@
 extends SceneTree
 ## 지킴의 골든(계획 044 결정 679): 여덟 상대 x 단 {1, 마지막} x 봇 둘 = 32판의 이벤트 줄을 SHA-256으로 줄여 골든 파일과 견준다.
-## 실행: tests/run_event_digest.ps1 [-Write] [-StripEffects]. -Write면 골든을 쓰고(코드를 고치기 전 커밋에서만), 아니면 견줘서 줄을 낸다. -StripEffects는 부위별 반격을 벗긴 셈이 골든과 해시·이벤트 수가 같은지만 본다(결정 908).
+## 실행: tests/run_event_digest.ps1 [-Write] [-StripEffects] [-DumpDir <폴더>]. -DumpDir면 줄마다 사건 목록 원문을 <폴더>/<상대>-<단>-<봇>.txt로 쓴다(계획 126). -Write면 골든을 쓰고(코드를 고치기 전 커밋에서만), 아니면 견줘서 줄을 낸다. -StripEffects는 부위별 반격을 벗긴 셈이 골든과 해시·이벤트 수가 같은지만 본다(결정 908).
 ## 셈은 정적 함수 digest_row 하나다. T134(feint_tests.gd)가 같은 함수를 부른다.
 
 const Bot := preload("res://tests/duel_bots.gd")
@@ -51,11 +51,22 @@ func _initialize() -> void:
 			print("EVENT DIGEST STRIPPED FAIL")
 			quit(1)
 		return
+	var dump_dir := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--dump-dir="):
+			dump_dir = arg.substr("--dump-dir=".length())
+	if dump_dir.begins_with("res://") or dump_dir.begins_with("user://"):
+		dump_dir = ProjectSettings.globalize_path(dump_dir)
+	if dump_dir != "":
+		DirAccess.make_dir_recursive_absolute(dump_dir)
 	var lines: PackedStringArray = []
 	for path in OPPONENT_PATHS:
 		for tier in TIERS:
 			for bot in BOTS:
-				var row := digest_row(path, tier, bot)
+				var dump_path := ""
+				if dump_dir != "":
+					dump_path = "%s/%s-%s-%s.txt" % [dump_dir.trim_suffix("/"), path.get_file().get_basename(), tier, bot]
+				var row := digest_row(path, tier, bot, false, false, dump_path)
 				lines.append(str(row["line"]))
 				print("digest,%s" % row["line"])
 				if int(row["buffer_used"]) > 0:
@@ -147,7 +158,7 @@ static func check_stripped(golden: PackedStringArray) -> Dictionary:
 
 ## 한 줄: tier는 "1" 또는 "last", bot은 "first_blood" 또는 "parry". strip이면 부위별 반격을 벗겨 셈한다(결정 907).
 ## 돌려줌: line(골든의 한 줄), data_sha, digest, events. 상대 · 규칙 · 칼은 캐시를 쓰지 않고 읽는다(T134가 한 프로세스에서 메모리를 고친 자원을 보지 않게).
-static func digest_row(path: String, tier: String, bot: String, strip := false, buffer_off := false) -> Dictionary:
+static func digest_row(path: String, tier: String, bot: String, strip := false, buffer_off := false, dump_path := "") -> Dictionary:
 	var rules: DuelRules = ResourceLoader.load(RULES_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as DuelRules
 	if buffer_off:
 		rules = rules.duplicate() as DuelRules
@@ -171,14 +182,27 @@ static func digest_row(path: String, tier: String, bot: String, strip := false, 
 	ctx.start(HashingContext.HASH_SHA256)
 	var count := 0
 	var buffer_used := 0
+	var dump_lines: PackedStringArray = []
 	for seed_value in range(1, SEEDS + 1):
 		ctx.update(("seed %d\n" % seed_value).to_utf8_buffer())
+		dump_lines.append("seed %d" % seed_value)
 		var counts: Dictionary = {}
 		var record := _play(rules, weapon, opponent, seed_value, bot, counts)
 		buffer_used += int(counts["used"])
 		for ev in record.events:
-			ctx.update((event_text(ev) + "\n").to_utf8_buffer())
+			var text := event_text(ev)
+			ctx.update((text + "\n").to_utf8_buffer())
+			if dump_path != "":
+				dump_lines.append(text)
 			count += 1
+	if dump_path != "":
+		var dump_file := FileAccess.open(dump_path, FileAccess.WRITE)
+		if dump_file == null:
+			print("ERROR: 사건 목록 파일을 열지 못함 %s" % dump_path)
+		else:
+			for dump_line in dump_lines:
+				dump_file.store_line(dump_line)
+			dump_file.close()
 	var digest := ctx.finish().hex_encode()
 	return {
 		"line": "%s,%s,%s,%s,%s,%d" % [path, tier, bot, data_sha, digest, count],
