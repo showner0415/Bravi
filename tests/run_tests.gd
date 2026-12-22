@@ -115,6 +115,7 @@ const TEST_FILES: Array[String] = [
 	"res://tests/moment_tests.gd",
 	"res://tests/first_touch_tests.gd",
 	"res://tests/regulars_tests.gd",
+	"res://tests/relay_days_tests.gd",
 	"res://tests/door_preview_tests.gd",
 ]
 

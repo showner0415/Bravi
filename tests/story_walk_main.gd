@@ -290,6 +290,24 @@ func _initialize() -> void:
 		if not pin_fail.is_empty():
 			_fail("T584 걷기 문: %s" % "; ".join(pin_fail))
 			return
+		# R13i 걷기 문(5480 · 5481): 골든 견줌 뒤라 골든 줄은 0. door는 always 걷기 뒤 같은 과정에서 30일 따로 걷는다.
+		var relay_always := Walk.relay_lines(always_rows, "always")
+		for line in relay_always["lines"] as PackedStringArray:
+			print(line)
+		if not (relay_always["fail"] as PackedStringArray).is_empty():
+			_fail("T624 always의 문: %s" % "; ".join(relay_always["fail"] as PackedStringArray))
+			return
+		var door_errs: Array[String] = []
+		var door_rows := Walk.walk("door", 30, door_errs, built)
+		if not door_errs.is_empty():
+			_fail("T625 door 걷기: %s" % "; ".join(PackedStringArray(door_errs)))
+			return
+		var relay_door := Walk.relay_lines(door_rows, "door")
+		for line in relay_door["lines"] as PackedStringArray:
+			print(line)
+		if not (relay_door["fail"] as PackedStringArray).is_empty():
+			_fail("T625 door의 문: %s" % "; ".join(relay_door["fail"] as PackedStringArray))
+			return
 	_print_firstseen()
 	print("STORY WALK OK %d" % walked)
 	quit(0)

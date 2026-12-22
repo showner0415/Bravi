@@ -182,7 +182,8 @@ static func board_meta(commission: Commission) -> Dictionary:
 	var kind := "NONE" if names.is_empty() else "+".join(PackedStringArray(names))
 	var single := conds.size() == 1
 	var plain := false
-	if single and mods.is_empty():
+	# 5479: 짝 판(편 고르기)은 제 종류라 평범한 판으로 세지 않는다.
+	if single and mods.is_empty() and commission.partner == null:
 		if conds[0] is FirstBloodCondition:
 			plain = (conds[0] as FirstBloodCondition).risky_graze_penalty == 0
 		elif conds[0] is TargetPartCondition:
@@ -228,7 +229,7 @@ static func _fight(hand: String, settled: int, first_today: bool, key_chapter :=
 	var score := 0
 	if FIVE_HANDS.has(hand):
 		score = 0 if last_chapter != "" and key_chapter == last_chapter else WIN_SCORE
-	elif hand == "always" or hand == "declinekey":
+	elif hand == "always" or hand == "declinekey" or hand == "door":
 		score = WIN_SCORE
 	elif hand == "half":
 		score = HALF_SCORE if settled % 2 == 0 else 0
@@ -273,6 +274,28 @@ static func _declines_now(day: DayState, hand: String, tale: TaleData, key_chapt
 	return false
 
 
+## door 손이 지키는(돌려보내지 않는) 판의 줄기 — 이야기를 돌려보내면 플래그 길이 갈리고, 이네스의 판은 사다리를 바꾼다(5481).
+const DOOR_KEEP_STEMS: Array[String] = ["first_blood", "feather_cut", "throw_match", "first_blood_again", "feather_cut_again"]
+const DOOR_KEEP_PREFIXES: Array[String] = ["ines_", "sister_hat"]
+
+
+## door 손이 지금 손님 c를 돌려보내는가(5481): c가 평범한 단골 판이고, 첫 흐린 카드(waiting[reachable])가 있고 그 판이 평범하지 않을 때.
+static func door_declines(c: Commission, waiting: Array[Commission], reachable: int, schedule: DaySchedule) -> bool:
+	if c == null or not bool(board_meta(c)["plain"]):
+		return false
+	if TaleLine.find(schedule.tales, c) != null:
+		return false
+	var stem := _stem(c)
+	if DOOR_KEEP_STEMS.has(stem):
+		return false
+	for prefix in DOOR_KEEP_PREFIXES:
+		if stem.begins_with(prefix):
+			return false
+	if reachable >= waiting.size():
+		return false
+	return not bool(board_meta(waiting[reachable])["plain"])
+
+
 ## 하루를 치른다. 돌려주는 것: 걷기 전체의 정산 수(half의 번갈음이 날을 넘어 이어진다).
 ## book에 그날 카운터에 선 장의 손님을 적는다: keys(열쇠의 장 id) · sides(곁 이야기 id).
 static func _play(day: DayState, hand: String, day_number: int, settled: int, book: Dictionary = {}) -> int:
@@ -298,9 +321,15 @@ static func _play(day: DayState, hand: String, day_number: int, settled: int, bo
 					(book["keys"] as Array).append(key_chapter)
 				else:
 					(book["sides"] as Array).append(String(tale.id))
-			if _declines_now(day, hand, tale, key_chapter, day_number):
+			var declines := _declines_now(day, hand, tale, key_chapter, day_number)
+			if not declines and hand == "door" and tale == null:
+				declines = door_declines(listed, day.waiting_guests(), day.reachable_waiting(), schedule)
+			if declines:
 				day.decline()
 			else:
+				if not book.has("fought_meta"):
+					book["fought_meta"] = []
+				(book["fought_meta"] as Array).append(board_meta(listed))
 				day.accept()
 				if tale != null:
 					book["made"] = int(book["made"]) + 1
@@ -391,6 +420,7 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 		# 075 칸: walk_line · digest_line은 읽지 않는다(골든). 새 머리 줄만 읽는다.
 		var closed_flags := PackedStringArray(sorted_flags)
 		row["front_meta"] = front_meta
+		row["fought_meta"] = book.get("fought_meta", [])
 		row["made"] = int(book["made"])
 		row["queue"] = TaleLine.waiting(schedule.tales, closed_flags, n)
 		row["knots"] = StoryLine.knots(closed_flags, schedule.tales, n)
@@ -1224,6 +1254,122 @@ static func mix_pin_lines(rows: Array[Dictionary], pins: Dictionary = MIX_PINS) 
 		_pin_row(label, "repeat_max", int(stats["max_n"]), pins, lines, fail)
 		_pin_row(label, "repeated", int(stats["repeated"]), pins, lines, fail)
 		_pin_row(label, "gap_min", int(stats["gap"]), pins, lines, fail, true)
+	return {"lines": lines, "fail": fail}
+
+
+## R13i의 문(5480 — 값은 임시, 판 R18이 거른다). 켜기 전(C2)에는 1-30도 INFO만 낸다.
+const RELAY_GATE_ON := false
+## 게으른 손 만점 둘을 허락하는 날: 1일차 그대로, 12일차는 boar_drive · dance_beat가 둘 다 이야기 머리(R13k).
+const LAZY_EXEMPT: Array[int] = [1, 12]
+const RELAY_WINDOWS := [["1-30", 1, 30], ["31-60", 31, 60], ["61-90", 61, 90]]
+const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 1]]
+
+
+static func _has_kind(meta: Dictionary, kind_name: String) -> bool:
+	return str(meta["kind"]).split("+").has(kind_name)
+
+
+## same_kind의 열쇠(D2): 짝 판은 PAIR, 첫 피 · 지정 부위가 아니면 종류, 첫 피 · 지정 부위는 종류:평범:덧조건 수.
+static func _same_kind_key(meta: Dictionary) -> String:
+	if bool(meta["pair"]):
+		return "PAIR"
+	var kind := str(meta["kind"])
+	var first := kind.get_slice("+", 0)
+	if first != "FIRST_BLOOD" and first != "TARGET_PART":
+		return kind
+	return "%s:%s:%d" % [kind, str(bool(meta["plain"])), int(meta["mods"])]
+
+
+static func _relay_row(lines: PackedStringArray, fail: PackedStringArray, hand: String, label: String, measure: String, now: int, limit_text: String, bad: bool, gating: bool, detail := "") -> void:
+	var state := "INFO"
+	if gating:
+		state = "FAIL" if bad else "OK"
+	lines.append("walkrelay,%s,%s,%s,%d,%s,%s" % [hand, label, measure, now, limit_text, state])
+	if state == "FAIL":
+		fail.append("%s %s 지금 %d 한도 %s%s" % [label, measure, now, limit_text, detail])
+
+
+## walkrelay,<손>,<창>,<잣대>,<지금>,<한도>,OK|FAIL|INFO (always · door). 반환: {"lines", "fail"}. door는 맞붙은 셋(fought_meta), 그 밖은 앞 셋(front_meta)을 읽는다.
+static func relay_lines(rows: Array[Dictionary], hand: String, gate_on: bool = RELAY_GATE_ON) -> Dictionary:
+	var lines := PackedStringArray()
+	var fail := PackedStringArray()
+	var meta_key := "fought_meta" if hand == "door" else "front_meta"
+	for window in RELAY_WINDOWS:
+		if not _reached(rows, int(window[2])):
+			continue
+		var label := str(window[0])
+		var gating := gate_on and label == "1-30"
+		var plain_over := 0
+		var lazy_a_over := 0
+		var lazy_b_over := 0
+		var same_kind := 0
+		var same_days: Array[String] = []
+		var exempt_days: Array[String] = []
+		var floors := {"throw": 0, "hold": 0, "spar": 0, "pair": 0}
+		var info_disarm := 0
+		var info_disarm_early := 0
+		var info_flourish := 0
+		var info_flourish_early := 0
+		var plain_total := 0
+		var board_total := 0
+		for row in _window_rows(rows, int(window[1]), int(window[2])):
+			var day_n := int(row["day"])
+			var metas: Array = row.get(meta_key, [])
+			var plain := 0
+			var lazy_a := 0
+			var lazy_b := 0
+			var keys := {}
+			var dup := false
+			var has := {"throw": false, "hold": false, "spar": false, "pair": false, "disarm": false, "flourish": false}
+			for meta in metas:
+				var m: Dictionary = meta
+				plain += 1 if bool(m["plain"]) else 0
+				lazy_a += 1 if bool(m["lazy_a"]) else 0
+				lazy_b += 1 if bool(m["lazy_b"]) else 0
+				var key := _same_kind_key(m)
+				if keys.has(key):
+					dup = true
+				keys[key] = true
+				has["throw"] = has["throw"] or _has_kind(m, "THROW_UNDETECTED")
+				has["hold"] = has["hold"] or _has_kind(m, "HOLD")
+				has["spar"] = has["spar"] or _has_kind(m, "SPAR")
+				has["pair"] = has["pair"] or bool(m["pair"])
+				has["disarm"] = has["disarm"] or _has_kind(m, "DISARM")
+				has["flourish"] = has["flourish"] or _has_kind(m, "FLOURISH")
+				plain_total += 1 if bool(m["plain"]) else 0
+				board_total += 1
+			if day_n >= 2 and plain >= 2:
+				plain_over += 1
+			if LAZY_EXEMPT.has(day_n):
+				if lazy_a >= 2 or lazy_b >= 2:
+					exempt_days.append(str(day_n))
+			else:
+				lazy_a_over += 1 if lazy_a >= 2 else 0
+				lazy_b_over += 1 if lazy_b >= 2 else 0
+			if dup:
+				same_kind += 1
+				same_days.append(str(day_n))
+			for fname in floors.keys():
+				if bool(has[fname]):
+					floors[fname] = int(floors[fname]) + 1
+			if bool(has["disarm"]):
+				info_disarm += 1
+				info_disarm_early += 1 if day_n <= 12 else 0
+			if bool(has["flourish"]):
+				info_flourish += 1
+				info_flourish_early += 1 if day_n <= 12 else 0
+		_relay_row(lines, fail, hand, label, "plain_over", plain_over, "0", plain_over > 0, gating)
+		_relay_row(lines, fail, hand, label, "lazy_a_over", lazy_a_over, "0", lazy_a_over > 0, gating)
+		_relay_row(lines, fail, hand, label, "lazy_b_over", lazy_b_over, "0", lazy_b_over > 0, gating)
+		lines.append("walkrelay,%s,%s,lazy_exempt,%s,-,INFO" % [hand, label, "/".join(PackedStringArray(exempt_days)) if not exempt_days.is_empty() else "-"])
+		_relay_row(lines, fail, hand, label, "same_kind", same_kind, "0", same_kind > 0, gating, " 날 " + ",".join(PackedStringArray(same_days)))
+		for floor_row in RELAY_FLOORS:
+			var floor_name := str(floor_row[0])
+			var need := int(floor_row[1])
+			_relay_row(lines, fail, hand, label, "floor_" + floor_name, int(floors[floor_name]), str(need), int(floors[floor_name]) < need, gating)
+		lines.append("walkrelay,%s,%s,info_disarm,%d,%d,INFO" % [hand, label, info_disarm_early, info_disarm])
+		lines.append("walkrelay,%s,%s,info_flourish,%d,%d,INFO" % [hand, label, info_flourish_early, info_flourish])
+		lines.append("walkrelay,%s,%s,share,%d,-,INFO" % [hand, label, _percent(plain_total, board_total)])
 	return {"lines": lines, "fail": fail}
 
 

@@ -44,6 +44,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T586", "name": "R13b 판: 새 판 둘과 스침을 켠 guild_hat은 두 대본(A · B)으로 만점이 아니다 · 새 판은 일정에 없고 연습 목록에 있다 · guild_hat의 graze_penalty 10", "fn": t586_r13b_boards},
 		{"id": "T587", "name": "R13b2 판: 사연이 받쳐 주어 스침 감점을 켠 다섯은 graze_penalty 10 · 일정에 닿음 · 표의 대본으로 만점이 아니다", "fn": t587_r13b2_boards},
 		{"id": "T585", "name": "판의 뜻(board_meta): 평범한 판 · 첫 피+지정 부위 · 종류 · 덧조건 · 덤 · 짝 · 두 대본의 만점, WalkScore로 감싸도 같은 뜻", "fn": t585_board_meta},
+		{"id": "T626", "name": "R13i 걷기의 새 셈: 짝 판은 평범하지 않다 · door_declines(첫 흐린 카드) · relay_lines(문 켬 · 꺼짐 · 창 · 면제 · same_kind · 손 door)", "fn": t626_relay_walk},
 	]
 
 
@@ -405,11 +406,11 @@ func t585_board_meta() -> String:
 	c6.extra_order = ExtraOrder.new()
 	var m6 := Walk.board_meta(c6)
 	_expect(errs, bool(m6["plain"]) and bool(m6["extra"]) and not bool(m6["pair"]), "[6] 덤 판: %s" % str(m6))
-	# 짝은 평범함을 안 바꾼다
+	# 짝 판은 평범하지 않다(D1 5479 — 편 고르기는 제 종류)
 	var c7 := _board([_first_blood(0)], no_mods)
 	c7.partner = c1
 	var m7 := Walk.board_meta(c7)
-	_expect(errs, bool(m7["plain"]) and bool(m7["pair"]), "[7] 짝 판: %s" % str(m7))
+	_expect(errs, not bool(m7["plain"]) and bool(m7["pair"]), "[7] 짝 판: %s" % str(m7))
 	# D6: WalkScore로 감싸고 덧조건을 비운 사본이 감싸기 전과 같은 뜻(덧조건은 간직 함수로 넣는다)
 	for entry in [[c1, "감싼 1"], [c5, "감싼 5"]]:
 		var source: Commission = entry[0]
@@ -424,4 +425,114 @@ func t585_board_meta() -> String:
 		var before := Walk.board_meta(source)
 		var after := Walk.board_meta(wrapped)
 		_expect(errs, before == after, "[%s] 감싼 뒤의 뜻이 다르다: 앞 %s · 뒤 %s" % [str(entry[1]), str(before), str(after)])
+	return _ok(errs)
+
+
+# ================================================================ T626
+
+var _fake_n := 0
+
+
+## 줄기만 정해 주는 가짜 경로(실제 자원 캐시와 안 겹치게 번호 폴더를 둔다).
+func _named(commission: Commission, stem: String) -> Commission:
+	_fake_n += 1
+	# user:// — res://를 %로 지으면 check.ps1의 표 검사 6이 손 규칙 줄을 요구한다(파일은 안 생긴다).
+	commission.resource_path = "user://_relay_fake/%d/%s.tres" % [_fake_n, stem]
+	return commission
+
+
+func _declines(current: Commission, waiting: Array[Commission], reachable: int, schedule: DaySchedule) -> bool:
+	return Walk.door_declines(current, waiting, reachable, schedule)
+
+
+## relay_lines의 한 줄(창 · 잣대)의 마지막 칸(OK | FAIL | INFO). 없으면 "-".
+func _relay_state(lines: PackedStringArray, window: String, measure: String) -> String:
+	var head := ",%s,%s," % [window, measure]
+	for line in lines:
+		if line.contains(head):
+			return line.get_slice(",", 6)
+	return "-"
+
+
+func _relay_rows(extra: Dictionary, key := "front_meta", days := 30) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for day in range(1, days + 1):
+		rows.append({"day": day, key: extra.get(day, [])})
+	return rows
+
+
+func t626_relay_walk() -> String:
+	var errs: Array[String] = []
+
+	# ① 짝 판은 평범하지 않다 · 짝이 아닌 dun_master는 평범하다(D1)
+	var hatter := load(COMMISSION_DIR + "variants/pair_hatter.tres") as Commission
+	var master := load(COMMISSION_DIR + "variants/dun_master.tres") as Commission
+	_expect(errs, not bool(Walk.board_meta(hatter)["plain"]), "[①] pair_hatter가 평범하다")
+	_expect(errs, bool(Walk.board_meta(master)["plain"]), "[①] dun_master가 평범하지 않다")
+
+	# ② door_declines — "칸"은 waiting의 자리(0부터), 닿음 = reachable
+	var no_mods: Array[CommissionCondition] = []
+	var schedule := DaySchedule.new()
+	var current := _named(_board([_first_blood(0)], no_mods), "usurer_hand")
+	var odd := _board([_first_blood(10)], no_mods)
+	var plain_b := _board([_first_blood(0)], no_mods)
+	var odd_second := _board([_first_blood(10)], no_mods)
+	var a_wait: Array[Commission] = [odd]
+	_expect(errs, _declines(current, a_wait, 0, schedule), "[② a] 닿음 0 · 0칸이 평범하지 않음 → true여야 한다")
+	var b_wait: Array[Commission] = [odd, plain_b]
+	_expect(errs, not _declines(current, b_wait, 1, schedule), "[② b] 닿음 1 · 1칸이 평범 → false여야 한다")
+	var c_wait: Array[Commission] = [plain_b, odd_second]
+	_expect(errs, _declines(current, c_wait, 1, schedule), "[② c] 닿음 1 · 1칸이 평범하지 않음 → true여야 한다")
+	var d_wait: Array[Commission] = [odd, odd_second]
+	_expect(errs, not _declines(current, d_wait, 2, schedule), "[② d] 흐린 칸이 없음 → false여야 한다")
+	for stem in ["first_blood", "first_blood_again", "sister_hat_topple", "feather_cut", "throw_match", "feather_cut_again", "ines_x"]:
+		var kept := _named(_board([_first_blood(0)], no_mods), stem)
+		_expect(errs, not _declines(kept, a_wait, 0, schedule), "[② 줄기] %s는 지켜야 한다(false)" % stem)
+	var tale := TaleData.new()
+	tale.commission = current
+	var with_tale := DaySchedule.new()
+	with_tale.tales.append(tale)
+	_expect(errs, not _declines(current, a_wait, 0, with_tale), "[② 이야기] 이야기 판은 false여야 한다")
+
+	# ③ relay_lines
+	var two_plain: Array = [_meta("p1", "FIRST_BLOOD", "pf"), _meta("p2", "TARGET_PART", "pf")]
+	var plain_rows := _relay_rows({5: two_plain, 35: two_plain}, "front_meta", 60)
+	var on := Walk.relay_lines(plain_rows, "always", true)
+	var off := Walk.relay_lines(plain_rows, "always", false)
+	var on_lines: PackedStringArray = on["lines"]
+	var off_lines: PackedStringArray = off["lines"]
+	_expect(errs, _relay_state(on_lines, "1-30", "plain_over") == "FAIL", "[③ 평범 둘] 문 켬 1-30이 FAIL이 아니다: %s" % _relay_state(on_lines, "1-30", "plain_over"))
+	_expect(errs, _relay_state(off_lines, "1-30", "plain_over") == "INFO", "[③ 평범 둘] 문 꺼짐 1-30이 INFO가 아니다")
+	_expect(errs, _relay_state(on_lines, "31-60", "plain_over") == "INFO", "[③ 평범 둘] 31-60이 INFO가 아니다")
+	_expect(errs, not (on["fail"] as PackedStringArray).is_empty() and (off["fail"] as PackedStringArray).is_empty(), "[③ 평범 둘] fail 목록: 켬 있음 · 꺼짐 없음이어야 한다")
+	var no_plain := Walk.relay_lines(_relay_rows({}, "front_meta", 30), "always", true)
+	_expect(errs, _relay_state(no_plain["lines"], "1-30", "plain_over") == "OK", "[③ 평범 없음] plain_over가 OK가 아니다")
+
+	# 게으른 A 둘: 12일차는 면제(lazy_exempt INFO에 날 번호), 5일차는 걸림
+	var two_lazy: Array = [_meta("l1", "SEQUENCE", "a"), _meta("l2", "HOLD", "a")]
+	var lazy12 := Walk.relay_lines(_relay_rows({12: two_lazy}), "always", true)
+	_expect(errs, _relay_state(lazy12["lines"], "1-30", "lazy_a_over") == "OK", "[③ 게으름 12] lazy_a_over가 OK가 아니다")
+	_expect(errs, (lazy12["lines"] as PackedStringArray).has("walkrelay,always,1-30,lazy_exempt,12,-,INFO"), "[③ 게으름 12] lazy_exempt 줄: %s" % str(lazy12["lines"]))
+	var lazy5 := Walk.relay_lines(_relay_rows({5: two_lazy}), "always", true)
+	_expect(errs, _relay_state(lazy5["lines"], "1-30", "lazy_a_over") == "FAIL", "[③ 게으름 5] lazy_a_over가 FAIL이 아니다")
+
+	# 져 주기: 한 날뿐이면 바닥 FAIL · 두 날이면 OK
+	var one_throw := Walk.relay_lines(_relay_rows({3: [_meta("t", "THROW_UNDETECTED")]}), "always", true)
+	_expect(errs, _relay_state(one_throw["lines"], "1-30", "floor_throw") == "FAIL", "[③ 바닥] 져 주기 한 날이 FAIL이 아니다")
+	var two_throw := Walk.relay_lines(_relay_rows({3: [_meta("t", "THROW_UNDETECTED")], 4: [_meta("t", "THROW_UNDETECTED")]}), "always", true)
+	_expect(errs, _relay_state(two_throw["lines"], "1-30", "floor_throw") == "OK", "[③ 바닥] 져 주기 두 날이 OK가 아니다")
+
+	# same_kind 반증: 같은 종류 둘은 걸리고, 지정 부위의 스침도 판(plain false · mods 0)과 평범 판은 갈린다
+	var twin_throw := Walk.relay_lines(_relay_rows({7: [_meta("t1", "THROW_UNDETECTED"), _meta("t2", "THROW_UNDETECTED")]}), "always", true)
+	_expect(errs, _relay_state(twin_throw["lines"], "1-30", "same_kind") == "FAIL", "[③ same_kind] 져 주기 둘이 FAIL이 아니다")
+	_expect(errs, "날 7" in "; ".join(twin_throw["fail"] as PackedStringArray), "[③ same_kind] fail 글에 날 번호가 없다")
+	var graze_vs_plain := Walk.relay_lines(_relay_rows({7: [_meta("g", "TARGET_PART", "f"), _meta("p", "TARGET_PART", "pf")]}), "always", true)
+	_expect(errs, _relay_state(graze_vs_plain["lines"], "1-30", "same_kind") == "OK", "[③ same_kind] 스침도 + 평범이 갈리지 않았다")
+
+	# 손 door는 fought_meta를 읽는다(front_meta가 비어도 같은 결과)
+	var door_rows := _relay_rows({5: two_plain}, "fought_meta")
+	var door := Walk.relay_lines(door_rows, "door", true)
+	_expect(errs, _relay_state(door["lines"], "1-30", "plain_over") == "FAIL", "[③ door] fought_meta의 평범 둘이 FAIL이 아니다")
+	var as_always := Walk.relay_lines(door_rows, "always", true)
+	_expect(errs, _relay_state(as_always["lines"], "1-30", "plain_over") == "OK", "[③ door] always는 fought_meta를 읽지 않아야 한다")
 	return _ok(errs)

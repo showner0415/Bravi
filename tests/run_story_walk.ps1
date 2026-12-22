@@ -5,8 +5,9 @@
 #
 #   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Old14 -Days 42 -WriteGolden   # record hands calm,hurt,decline: writes tests/golden/tale_walk_42.txt
 #   powershell -ExecutionPolicy Bypass -File tests/run_story_walk.ps1 -Mode base -Old14 -Days 42 -Hands always,half,halfb,fail,failhurt   # score hands: "walk," and "walksum," lines
+#   The hand "door" is not passed in -Hands: story_walk_main walks it 30 days after the always walk in the same process and prints "walkrelay," lines (R13i).
 #
-#   ... -Mode base -Old14 -Days 42 -NoStory -WriteGolden               # old 14-day schedule WITHOUT its chapters: writes tests/golden/tale_walk_42_nostory.txt
+#   ... -Mode base -Old14 -Days 42 -NoStory -WriteGolden              # old 14-day schedule WITHOUT its chapters: writes tests/golden/tale_walk_42_nostory.txt
 #   ... -Mode base -Old14 -Days 42 -NoStory -Hands calm,hurt,decline   # same walk, compared with tale_walk_42_nostory.txt ("nostory golden SAME|DIFF")
 #   ... -Mode base -Old14 -Days 42 -Hands always -WriteGolden          # the one score hand that writes a golden: tests/golden/story_walk_42.txt (walk lines + digest lines)
 #   ... -Mode base -Old14 -Days 42 -Hands always -CheckGolden          # compares that hand's lines with story_walk_42.txt ("story golden SAME|DIFF"; verify.ps1 step storygold)
@@ -74,7 +75,7 @@ if ($NoStory) { $userArgs += " --no-story" }
 if ($CheckGolden) { $userArgs += " --check-golden" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkshort|walkratio|walkgap|walkgapwin|walknews|walkqueue|walkchain|walkmoney|walkfoe|walkfoeweek|walkfoesum|walkkind|walkkindspan|walkplain|walkrepeat|walkrepeatsum|walkday3|walkday3d|walkpin|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkshort|walkratio|walkgap|walkgapwin|walknews|walkqueue|walkchain|walkmoney|walkfoe|walkfoeweek|walkfoesum|walkkind|walkkindspan|walkplain|walkrepeat|walkrepeatsum|walkday3|walkday3d|walkpin|walkrelay|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })
