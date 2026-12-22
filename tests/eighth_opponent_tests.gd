@@ -22,11 +22,15 @@ const COMMISSION_DIR := "res://data/commissions"
 const STYLE_NAME := "송곳 가림"
 ## 고유 색(결정 833): 녹청빛.
 const SIG_COLOR := Color(0.15, 0.5, 0.45, 1.0)
-const FROM_DAYS: Array[int] = [11, 15, 17, 19, 21, 51]
+const FROM_DAYS: Array[int] = [11, 15, 17, 19, 21, 51, 178]
 ## 7단의 봉인 가림(결정 2633): 6단 길 D · E와 칸이 같고 가림의 짝만 다르다.
 const LATE_NAME := "봉인 가림"
 const LATE_ROUTES: Array[String] = ["I", "J"]
 const LATE_TIER_INDEX := 6
+## 8단의 서명 가림(결정 3135): 첫 타격의 줄을 비우고 나머지 두 줄을 가린다.
+const SIGN_NAME := "서명 가림"
+const SIGN_ROUTES: Array[String] = ["K", "L"]
+const SIGN_TIER_INDEX := 7
 const ROOT_TELL := 0.9
 const ROOT_WEIGHT := 2.0
 const ROOT_RECOVERY := 1.0
@@ -35,7 +39,7 @@ const TIME_TOL := 0.04
 const THRUST_WEIGHT := 3.0
 const CUT_RECOVERY := 0.55
 ## 가방(결정 836): 찌르기 + 좌우 베기 둘 + 송곳 가림 + 3단의 겹찌르기 + 5단의 찌르고 베기. 큰 베기 무게 2 — 결정 1960.
-const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11, 11]
+const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11, 11, 11]
 const BASIC_DIRECTIONS := {"찌르기": 1, "왼쪽 베기": 0, "오른쪽 베기": 2}
 const BASIC_HEIGHTS := {"찌르기": [2], "왼쪽 베기": [0], "오른쪽 베기": [0]}
 ## 길의 표(결정 835). 이름표 -> [뿌리 방향, 뿌리 높이, [[방향, 높이, 앞의 간격], …], 가린 줄]. 방향 0 왼 · 1 가 · 2 오, 높이 0 상 · 1 중 · 2 하.
@@ -50,8 +54,10 @@ const ROUTE_SPECS := {
 	"H": [2, 0, [[0, 1, 0.65], [1, 2, 0.6], [2, 1, 0.55]], [2, 0]],
 	"I": [0, 0, [[1, 1, 0.65], [2, 2, 0.6]], [0, 1]],
 	"J": [2, 2, [[1, 1, 0.65], [0, 0, 0.6]], [2, 1]],
+	"K": [0, 2, [[1, 1, 0.65], [2, 0, 0.65]], [1, 2]],
+	"L": [2, 0, [[1, 1, 0.65], [0, 2, 0.65]], [1, 0]],
 }
-## 단마다의 길(변주까지). 3단은 2단과, 5단은 4단과 같다. 7단(늦은 단 — 51일차)은 6단에 I · J를 더한다.
+## 단마다의 길(변주까지). 3단은 2단과, 5단은 4단과 같다. 7단(늦은 단 — 51일차)은 6단에 I · J를 더한다. 8단(2막 늦은 단 — 178일차)은 7단에 K · L을 더한다.
 const TIER_ROUTES := [
 	["A", "B", "C"],
 	["A", "B", "C", "D", "E"],
@@ -60,6 +66,7 @@ const TIER_ROUTES := [
 	["A", "B", "C", "D", "E", "F", "G"],
 	["A", "B", "C", "D", "E", "F", "G", "H"],
 	["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+	["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"],
 ]
 ## 큰 베기는 단발 셋 바로 뒤의 한 장이다(계획 R05c 결정 1954).
 const TIER_NAMES := [
@@ -67,6 +74,7 @@ const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "송곳 가림", "겹찌르기", "찌르고 베기"],
@@ -249,13 +257,17 @@ func _check_tiers(errs: Array[String], cor: OpponentData, _bartolo: OpponentData
 			var spec: Array = ROUTE_SPECS[names[key]]
 			if not _near(route.tell_time, ROOT_TELL) or not _near(route.weight, ROOT_WEIGHT) or route.is_big or route.tell_hint != "":
 				errs.append("%d단 길 %s: 예비 %.2f · 가중치 %.1f · 큰 공격 %s · 귀띔 '%s'" % [k + 1, names[key], route.tell_time, route.weight, str(route.is_big), route.tell_hint])
-			var want_name := LATE_NAME if LATE_ROUTES.has(names[key]) else STYLE_NAME
+			var want_name := SIGN_NAME if SIGN_ROUTES.has(names[key]) else (LATE_NAME if LATE_ROUTES.has(names[key]) else STYLE_NAME)
 			if not _near(route.recovery_time, ROOT_RECOVERY) or route.attack_name != want_name or not route.signature:
 				errs.append("%d단 길 %s: 빈틈 %.2f · 이름 '%s' · 고유 %s" % [k + 1, names[key], route.recovery_time, route.attack_name, str(route.signature)])
 			if route.attack_name == LATE_NAME:
-				if k != LATE_TIER_INDEX:
-					errs.append("%d단 길 %s: 봉인 가림은 %d단에만 선다" % [k + 1, names[key], LATE_TIER_INDEX + 1])
+				if k < LATE_TIER_INDEX:
+					errs.append("%d단 길 %s: 봉인 가림은 %d단부터 선다" % [k + 1, names[key], LATE_TIER_INDEX + 1])
 				errs.append_array(_seal_errors(route, str(names[key]), prev_routes))
+			if route.attack_name == SIGN_NAME:
+				if k < SIGN_TIER_INDEX:
+					errs.append("%d단 길 %s: 서명 가림은 %d단부터 선다" % [k + 1, names[key], SIGN_TIER_INDEX + 1])
+				errs.append_array(_sign_errors(route, str(names[key])))
 			if route.withdraw or route.feint or route.sweep or route.dive or route.needs_raised_guard or route.mark_shape != &"":
 				errs.append("%d단 길 %s에 다른 갈래의 칸이 있다" % [k + 1, names[key]])
 			for s in _f._strike_list(route):
@@ -304,6 +316,20 @@ func _check_tiers(errs: Array[String], cor: OpponentData, _bartolo: OpponentData
 			if not str(_seal_errors(one_cover, "어김", prev_for_fault)).contains("가림이 2개가 아니다"):
 				errs.append("봉인 가림 사본(가림 [0])을 _seal_errors가 못 잡는다")
 			break
+	# 어김 단언: 첫 타격의 줄을 가리는 사본과 가림 하나짜리 사본을 _sign_errors가 잡는다(데이터는 고치지 않는다).
+	if cor.tier_count() > SIGN_TIER_INDEX and _the_root(cor, SIGN_TIER_INDEX) != null:
+		for route in _f._routes(_the_root(cor, SIGN_TIER_INDEX)):
+			if route.attack_name != SIGN_NAME or route.direction != 0:
+				continue
+			var first_cover := route.duplicate() as AttackData
+			first_cover.cover_columns = [0, 1]
+			if not str(_sign_errors(first_cover, "어김")).contains("첫 타격의 줄"):
+				errs.append("서명 가림 사본(가림 [0, 1])을 _sign_errors가 못 잡는다")
+			var one_sign := route.duplicate() as AttackData
+			one_sign.cover_columns = [1]
+			if not str(_sign_errors(one_sign, "어김")).contains("가림이 2개가 아니다"):
+				errs.append("서명 가림 사본(가림 [1])을 _sign_errors가 못 잡는다")
+			break
 
 
 ## 봉인 가림 길의 규칙(결정 2633): 가림 둘 · 마지막 줄을 비움 · 6단에 칸이 같은 송곳 가림 길이 있음. 빈 배열이 OK다.
@@ -321,6 +347,22 @@ func _seal_errors(route: AttackData, label: String, prev_routes: Array) -> Array
 			twin = true
 	if not twin:
 		out.append("길 %s: 6단에 칸이 같은 '%s' 길이 없다" % [label, STYLE_NAME])
+	return out
+
+
+## 서명 가림 길의 규칙(결정 3135): 가림 둘 · 첫 타격의 줄을 비움 · 세 타격의 줄이 모두 다름. 빈 배열이 OK다.
+func _sign_errors(route: AttackData, label: String) -> Array[String]:
+	var out: Array[String] = []
+	if route.cover_columns.size() != 2:
+		out.append("길 %s: 가림이 2개가 아니다 (%s)" % [label, str(route.cover_columns)])
+	if route.cover_columns.has(route.direction):
+		out.append("길 %s: 가림이 첫 타격의 줄 %d을 가린다" % [label, route.direction])
+	var lanes: Array[int] = []
+	for s in _f._strike_list(route):
+		if not lanes.has((s as AttackData).direction):
+			lanes.append((s as AttackData).direction)
+	if lanes.size() != 3:
+		out.append("길 %s: 세 타격의 줄이 모두 다르지 않다 (%s)" % [label, str(lanes)])
 	return out
 
 
@@ -545,7 +587,7 @@ func _help_in_duel(errs: Array[String], cor: OpponentData) -> void:
 			errs.append("[도움말] 코르넬리아 %d단에 송곳 가림의 줄이 없다" % (tier + 1))
 
 
-## ③ 연습 화면: 상대 목록 둘째 쪽의 여덟째 칸, 머리 줄, 단 고르기 일곱, 패턴 버튼 하나, 막는 법의 줄.
+## ③ 연습 화면: 상대 목록 둘째 쪽의 여덟째 칸, 머리 줄, 단 고르기 여덟, 패턴 버튼 하나, 막는 법의 줄.
 func _practice_checks(errs: Array[String]) -> void:
 	var trials := SelectScript.load_trials()
 	var index := -1
@@ -578,8 +620,8 @@ func _practice_checks(errs: Array[String]) -> void:
 	if not head_texts.has("코르넬리아") or not head_texts.has(STYLE_NAME):
 		errs.append("[③] TrialHead의 글 %s에 '코르넬리아'와 '송곳 가림'이 없다" % str(head_texts))
 	var pick := _select.find_child("StyleTierPick", true, false) as OptionButton
-	if pick == null or pick.item_count != 7:
-		errs.append("[③] StyleTierPick의 항목 %s (기대 7)" % ("없음" if pick == null else str(pick.item_count)))
+	if pick == null or pick.item_count != 8:
+		errs.append("[③] StyleTierPick의 항목 %s (기대 8)" % ("없음" if pick == null else str(pick.item_count)))
 	_check_drill_and_help(errs, "1단", false)
 	if pick != null:
 		pick.item_selected.emit(5)

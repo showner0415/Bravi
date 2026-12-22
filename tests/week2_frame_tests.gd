@@ -45,7 +45,7 @@ const BASE_FACES: Array[String] = ["opponent_01", "opponent_02", "opponent_03"]
 
 const FROM_DAYS := {
 	1: [4, 5, 6, 7, 9, 11, 38, 106], 2: [4, 5, 6, 7, 9, 11, 53, 189], 3: [7, 9, 11, 13, 15, 33, 115], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14, 75],
-	6: [7, 9, 11, 13, 15, 57, 206], 7: [8, 10, 12, 14, 16, 67, 165], 8: [11, 15, 17, 19, 21, 51], 9: [15, 19, 21],
+	6: [7, 9, 11, 13, 15, 57, 206], 7: [8, 10, 12, 14, 16, 67, 165], 8: [11, 15, 17, 19, 21, 51, 178], 9: [15, 19, 21],
 }
 ## T195 ②: 날마다 첫 판을 지는 걷기에서 14일차 폐점의 아직 안 한 이야기 수의 문턱(수를 보고 맞추지 않는다).
 const WALK_LIMIT_DAY14 := 4
@@ -1309,7 +1309,7 @@ func _check_second_lap_returns(errs: Array[String], schedule: DaySchedule, rules
 func t196_tier_days() -> String:
 	var errs: Array[String] = []
 	var schedule := _real_schedule()
-	# 단이 시작되는 날: 코르넬리아 11 · 15 · 17 · 19 · 21 · 51(늦은 단),멧돼지 15 · 19 · 21, 나머지는 055의 표 그대로.
+	# 단이 시작되는 날: 코르넬리아 11 · 15 · 17 · 19 · 21 · 51(늦은 단) · 178(2막 늦은 단),멧돼지 15 · 19 · 21, 나머지는 055의 표 그대로.
 	for number: int in FROM_DAYS:
 		var got: Array[int] = []
 		for entry in _opponent(number).tiers:

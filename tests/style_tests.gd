@@ -41,7 +41,7 @@ const FROM_DAYS := {
 	AGOSTINO_PATH: [6, 8, 10, 12, 14, 75],
 	BEATRICE_PATH: [7, 9, 11, 13, 15, 57, 206],
 	GUGLIELMO_PATH: [8, 10, 12, 14, 16, 67, 165],
-	CORNELIA_PATH: [11, 15, 17, 19, 21, 51],
+	CORNELIA_PATH: [11, 15, 17, 19, 21, 51, 178],
 	BOAR_PATH: [15, 19, 21],
 }
 ## 1단의 공격 수(하루의 상대의 목록은 그대로다).
