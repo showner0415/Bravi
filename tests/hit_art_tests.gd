@@ -12,7 +12,7 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 const KNOCKED := &"armKnocked"
 const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
-const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07"]
+const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13"]
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)
@@ -187,7 +187,7 @@ func t860_hit_art_data() -> String:
 		_expect(errs, other.art.head_hit == null, "%s의 그림에 head_hit이 있음" % file)
 		# 바르톨로의 몸을 빌린 상대는 같은 그림 자원이라 뺀다(빌린 몸 — 결정 842)
 		if other.art != art and not knocked_arts.has(other.art):
-			_expect(errs, other.art.arm_knocked == null, "%s의 그림에 쳐내진 팔이 있음(G06b 다섯 + 바르톨로)" % file)
+			_expect(errs, other.art.arm_knocked == null, "%s의 그림에 쳐내진 팔이 있음(G06b · G06c 열 + 바르톨로)" % file)
 	return _result(errs)
 
 
@@ -332,7 +332,7 @@ func t861_hit_art() -> String:
 			plain_opp.art = plain_opp.art.duplicate() as OpponentArt
 			plain_opp.art.head_hit = null
 			plain_opp.art.arm_knocked = null
-		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 그림에 맞은 순간 칸이 있음(G06b 다섯 + 바르톨로)" % path)
+		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 그림에 맞은 순간 칸이 있음(G06b · G06c 열 + 바르톨로)" % path)
 		var plain_view := _spawn_view()
 		var plain_core := States.make_core(false, path)
 		var plain_thrust := _thrust_of(plain_opp)
