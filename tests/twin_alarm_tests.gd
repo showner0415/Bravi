@@ -548,4 +548,9 @@ func t626_relay_walk() -> String:
 	_expect(errs, _relay_state(early_disarm["lines"], "1-30", "floor12_flourish") == "OK", "[③ 이른 바닥] 관중 앞에서가 9일차인데 OK가 아니다")
 	var gate_off := Walk.relay_lines(_relay_rows({}), "always", false)
 	_expect(errs, _relay_state(gate_off["lines"], "1-30", "floor12_disarm") == "INFO", "[③ 이른 바닥] 문 꺼짐인데 1-30이 INFO가 아니다")
+	# 짝의 바닥(R13j 5513): 한도 2 — 짝 하루뿐이면 FAIL · 이틀이면 OK
+	var one_pair := Walk.relay_lines(_relay_rows({6: [_meta("pa", "SPAR", "x")]}), "always", true)
+	_expect(errs, _relay_state(one_pair["lines"], "1-30", "floor_pair") == "FAIL", "[③ 짝 바닥] 짝 한 날이 FAIL이 아니다")
+	var two_pair := Walk.relay_lines(_relay_rows({6: [_meta("pa", "SPAR", "x")], 16: [_meta("pb", "SEQUENCE", "x")]}), "always", true)
+	_expect(errs, _relay_state(two_pair["lines"], "1-30", "floor_pair") == "OK", "[③ 짝 바닥] 짝 두 날이 OK가 아니다")
 	return _ok(errs)

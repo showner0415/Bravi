@@ -137,11 +137,11 @@ func t78_second_opponent() -> String:
 			want = BEATRICE_PATH
 		elif c.resource_path == AFTER_HATTER_PATH or c.resource_path == WASHER_LEDGER_PATH:
 			want = LORENZO_PATH
-		elif c.resource_path.get_file() in ["proxy_challenge.tres", "dyers_3.tres", "appeal_1.tres", "appeal_3.tres", "draper_apron_s1_kept.tres", "draper_apron_s1_failed.tres"]:
+		elif c.resource_path.get_file() in ["proxy_challenge.tres", "pair_straw.tres", "dyers_3.tres", "appeal_1.tres", "appeal_3.tres", "draper_apron_s1_kept.tres", "draper_apron_s1_failed.tres"]:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres", "guild_hat.tres", "hive_pipe.tres", "legs_only_s1_kept.tres", "legs_only_s1_failed.tres", "master_sweep.tres", "porter_splash.tres"]:
 			want = BRUNO_PATH
-		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres", "hearing_anselmo.tres", "count_toll.tres", "dance_booth.tres", "customs_dice.tres"]:
+		elif c.resource_path.get_file() in ["swarm_customs.tres", "spice_armband.tres", "hearing_anselmo.tres", "count_toll.tres", "dance_booth.tres", "customs_dice.tres", "straw_stall.tres"]:
 			want = CORNELIA_PATH
 		elif c.resource_path.get_file() == "market_silvio.tres":
 			want = BEATRICE_PATH
@@ -153,9 +153,9 @@ func t78_second_opponent() -> String:
 			want = CORNELIA_PATH
 		elif c.resource_path.get_file() in ["scar_nino.tres", "edict_anselmo.tres"]:
 			want = BASTIANO_PATH
-		elif c.resource_path.get_file() == "customs_boots.tres":
+		elif c.resource_path.get_file() in ["customs_boots.tres", "busker_ballad.tres"]:
 			want = LORENZO_PATH
-		elif c.resource_path.get_file() in ["dance_beat.tres", "sheath_adele.tres", "silvio_scale.tres", "physician_3.tres", "dance_shove_s1_done.tres", "dance_hall.tres"]:
+		elif c.resource_path.get_file() in ["dance_beat.tres", "sheath_adele.tres", "silvio_scale.tres", "physician_3.tres", "dance_shove_s1_done.tres", "dance_hall.tres", "pair_busker.tres"]:
 			want = AGOSTINO_PATH
 		elif c.resource_path.get_file() in ["bet_falls.tres", "draper_apron.tres", "bet_head.tres", "bet_head_pre_hand.tres", "dance_shove.tres", "saffron_hand.tres", "veteran_1.tres", "veteran_4.tres", "wedding_3.tres"]:
 			want = GUGLIELMO_PATH

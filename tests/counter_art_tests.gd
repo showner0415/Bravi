@@ -45,6 +45,7 @@ const PORTRAITS := {
 	"master_sweep.tres": "agostino.png", "porter_splash.tres": "tomaso.png",
 	"relic_1.tres": "benedetto.png", "relic_2.tres": "benedetto.png", "relic_3.tres": "benedetto.png", "relic_4.tres": "benedetto.png", "physician_1.tres": "taddeo.png", "physician_2.tres": "taddeo.png", "physician_3.tres": "taddeo.png",
 	"straw_credit.tres": "gemma.png", "busker_song.tres": "fulvio.png",
+	"pair_busker.tres": "fulvio.png", "pair_straw.tres": "gemma.png", "straw_stall.tres": "gemma.png", "busker_ballad.tres": "fulvio.png",
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b · R13i2b가 다시 비웠다).
 const NO_PORTRAIT: Array[String] = []

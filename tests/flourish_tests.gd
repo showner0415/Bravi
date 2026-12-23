@@ -38,7 +38,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
 		{"id": "T544", "name": "박수 소리(R09e2 5164): 새 박수마다 한 번 · 되풀이 · 찬 뒤 · 다른 조건 · 새 판", "fn": t544_clap_sound},
 		{"id": "T550", "name": "관중 앞에서 새 재주 여섯의 셈(R09i 5212~5214): 빈 판 불변 · 재주마다 하나 · 가름 차례 · off · 키 꼴 · 상한", "fn": t550_recipe_math},
-			{"id": "T551", "name": "관중 앞에서 판마다 재주의 데이터(R09i 5215 · 5216): 규칙 · 위주 규칙 · 상대가 할 수 있나 · 말 규칙 · 판 다섯의 값 · 빈 판", "fn": t551_recipe_data},
+			{"id": "T551", "name": "관중 앞에서 판마다 재주의 데이터(R09i 5215 · 5216): 규칙 · 위주 규칙 · 상대가 할 수 있나 · 말 규칙 · 판 여섯의 값 · 빈 판", "fn": t551_recipe_data},
 			{"id": "T552", "name": "결투 화면의 판마다 재주(R09i): 조건 칸 · 게이지 · 그 판만의 재주 뒤 · 없는 재주의 off 글 · 박수 소리", "fn": t552_recipe_screen},
 	]
 
@@ -604,6 +604,7 @@ const R09I_RECIPES := {
 	"res://data/commissions/chains/dojo_2.tres": {"recipe": {"feint": 1, "habit": 1, "head": 1}, "part": -1, "labels": {"habit": "챙 베기 받아냄"}},
 	"res://data/trials/r09e_crowd_guild.tres": {"recipe": {"meet": 1, "habit": 1, "parry": 1}, "part": -1, "labels": {"habit": "되묻기 받아냄"}},
 	"res://data/commissions/variants/busker_song.tres": {"recipe": {"feint": 2}, "part": -1, "labels": {}, "claps": 2},
+	"res://data/commissions/variants/straw_stall.tres": {"recipe": {"cover": 1, "habit": 1}, "part": -1, "labels": {"habit": "빗금 받아냄"}, "claps": 2},
 }
 const COMMON_KEYS: Array[String] = ["parry", "head", "lunge"]
 const KIND_WORDS := {"parry": "받아넘기", "head": "머리", "lunge": "뛰어들", "meet": "맞받아", "habit": "받아내", "feint": "헛손질", "sweep": "휩쓸", "cover": "빈 줄"}
@@ -737,7 +738,7 @@ func t551_recipe_data() -> String:
 			continue
 		filled[c.resource_path] = true
 		_check_recipe(errs, c, fl)
-	# ⑤ 판 다섯의 값(판 표)
+	# ⑤ 판 여섯의 값(판 표)
 	for path: String in R09I_RECIPES:
 		var want: Dictionary = R09I_RECIPES[path]
 		var fl := _flourish_of(load(path) as Commission)
@@ -774,6 +775,8 @@ func _own_events(file: String, t: float) -> Array:
 			return _sweep_events(t, false)
 		"dojo_2.tres", "busker_song.tres":
 			return [_tell(t), _feint(t + 0.2), _strike(t + 0.4, SR.PARRIED)]
+		"straw_stall.tres":
+			return [_tell(t, true), _strike(t + 0.6, SR.BLOCKED)]
 	return [_att(t, AR.GRAZE, PART.TORSO, {"meet": &"hit"})]
 
 

@@ -1,5 +1,6 @@
 extends RefCounted
 ## T148~T152: 둘이 함께(계획 047, 결정 747~765). 플래그와 거르기, 한 자리 두 쪽, 플래그의 저장, 네 의뢰와 이레 일정, 네 판.
+## T634 · T635: R13j 짝 판(결정 5509~5515) — 16 · 19일차의 편 고르기 하나 더.
 ## 판은 씬 없이 코어와 봇만 건다. States.put을 쓰지 않고, 화면은 붙인 뒤 advance·tick 없이 글만 읽는다(계획 043 T1).
 ## 값(보수·감점·자세 칸)은 .tres에서 읽는다: 결정 760의 사다리가 자세 칸을 옮겨도 이 파일은 그대로다.
 
@@ -9,6 +10,8 @@ const Session := preload("res://scripts/game_session.gd")
 const Store := preload("res://scripts/save_store.gd")
 const Counter := preload("res://scripts/commission/counter.gd")
 const Tables := preload("res://tests/story_tables.gd")
+const Walk := preload("res://tests/story_walk.gd")
+const Twin := preload("res://tests/twin_scripts.gd")
 
 const VARIANT_DIR := "res://data/commissions/variants/"
 const PAIR_HATTER_PATH := VARIANT_DIR + "pair_hatter.tres"
@@ -32,6 +35,13 @@ const TIP_FLOOR := 70
 ## 6 · 7일차의 평판 배율(%): 3일차부터 200이다.
 const SCALE_DAY6 := 200
 const ALL_FLAGS: Array[String] = ["sided_hatter", "sided_baker", "baker_helped", "hatter_rematch", "x"]
+const PAIR_BUSKER_PATH := VARIANT_DIR + "pair_busker.tres"
+const PAIR_STRAW_PATH := VARIANT_DIR + "pair_straw.tres"
+const STRAW_STALL_PATH := VARIANT_DIR + "straw_stall.tres"
+const BUSKER_BALLAD_PATH := VARIANT_DIR + "busker_ballad.tres"
+## R13j 편 고르기의 플래그 갈래(결정 5509~5515): 없음 · 편 둘 · 편 + 제 다음 방문 · 둘 다 돌려보냄(= 없음).
+const R13J_FLAG_SETS: Array = [[], ["fulvio.side_taken"], ["gemma.side_taken"], ["fulvio.side_taken", "gemma.side_taken"],
+	["fulvio.side_taken", "gemma.stall_taken"], ["gemma.side_taken", "fulvio.ballad_taken"]]
 
 var _tree: SceneTree
 
@@ -44,6 +54,8 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T150", "name": "플래그의 저장: 아침의 flags, 폐점의 flags와 거른 목록, 옛 저장, 쓰레기, GameSession의 길", "fn": t150_flag_save},
 		{"id": "T151", "name": "네 의뢰와 이레: 데이터(상대가 엇갈린다, 짝 하나, 플래그), 일정의 여섯째 · 일곱째, 플래그별 목록, 6 · 7일차의 단", "fn": t151_data_and_week},
 		{"id": "T152", "name": "네 판: 모자 · 대련 · 칼 든 손을 봇이 끝낸다, 티 안 나게 지기의 기록 셈, 정산의 세 구간과 평판 항목", "fn": t152_duels},
+		{"id": "T634", "name": "R13j 짝 판 넷의 데이터와 자리: 칸 · 쌍둥이 0 · 16 · 19일차 목록 · 거름 · 앞 셋의 종류 · 손님 수 · 반증", "fn": t634_r13j_data},
+		{"id": "T635", "name": "R13j 짝 판의 지킴: 편 바꾸기 · 흥정하면 굳음 · 짝 쪽 맡기와 다음 방문 · 둘 다 돌려보내기(플래그 0 · 이야기 닫힘)", "fn": t635_r13j_keep},
 	]
 
 
@@ -888,3 +900,238 @@ func _check_settle_sections(errs: Array[String]) -> void:
 				_expect(errs, score == 0, "[⑤ %s] 못 해냄 구간의 점수 %d가 0이 아님" % [label, score])
 			var want_items := rep.settle_items(commission.reputation_effect, score, TIP_FLOOR, bool(r["won"]), SCALE_DAY6)
 			_expect(errs, r["items"] == want_items, "[⑤ %s %s] 평판 항목 %s (기대 reputation_effect × 2 → %s)" % [label, section_names[k], str(r["items"]), str(want_items)])
+
+
+# ================================================================ T634 · T635 (R13j)
+
+func _r13j_boards() -> Array[Commission]:
+	var boards: Array[Commission] = []
+	for path: String in [PAIR_BUSKER_PATH, PAIR_STRAW_PATH, STRAW_STALL_PATH, BUSKER_BALLAD_PATH]:
+		boards.append(load(path) as Commission)
+	return boards
+
+
+func _r13j_flags(names: Array) -> PackedStringArray:
+	return PackedStringArray(names)
+
+
+## ① 네 판의 칸(D1 · D2 · D3). 사본을 받아도 resource_path에 기대지 않는다.
+func _r13j_data_errors(busker: Commission, straw: Commission, stall: Commission, ballad: Commission) -> Array[String]:
+	var errs: Array[String] = []
+	_expect(errs, busker.partner == straw, "[① 짝] pair_busker.partner가 pair_straw가 아님")
+	_expect(errs, straw.partner == null and straw.requires_flags.is_empty() and straw.excluded_flags.is_empty(), "[① 짝] 짝의 partner · 거름 칸이 비어 있지 않다")
+	_expect(errs, stall.partner == null and ballad.partner == null, "[① 짝] 다음 방문에 partner가 있다")
+	var opponents := ["opponent_05.tres", "opponent_04.tres", "opponent_08.tres", "opponent_03.tres"]
+	var boards: Array[Commission] = [busker, straw, stall, ballad]
+	for i in 4:
+		var c := boards[i]
+		_expect(errs, c.opponent != null and c.opponent.resource_path.get_file() == opponents[i], "[① 상대 %d] 상대가 %s가 아님" % [i, opponents[i]])
+		_expect(errs, c.conditions.size() == 1 and c.modifiers.is_empty() and c.extra_order == null, "[① 조건 %d] 조건 하나 · 덧조건 0 · 덤 0이 아님" % i)
+		var paragraphs: PackedStringArray = c.dialogue.split("\n")
+		_expect(errs, paragraphs.size() == 2 and c.dialogue.length() <= 280, "[① 사연 %d] 문단 둘 · 280자 안이 아님" % i)
+	_expect(errs, busker.conditions[0] is SequenceCondition and straw.conditions[0] is HoldCondition and stall.conditions[0] is FlourishCondition and ballad.conditions[0] is DisarmCondition, "[① 종류] 차례 · 받아 주기 · 관중 앞에서 · 무장 해제가 아님")
+	_expect(errs, busker.base_reward != straw.base_reward and busker.tip_max != straw.tip_max and busker.reputation_effect != straw.reputation_effect, "[① 보수] 두 편의 base_reward · tip_max · reputation_effect가 서로 다르지 않다")
+	var portraits := ["fulvio.png", "gemma.png", "gemma.png", "fulvio.png"]
+	for i in 4:
+		_expect(errs, boards[i].client_portrait != null and boards[i].client_portrait.resource_path.get_file() == portraits[i], "[① 그림 %d] 의뢰인 그림이 %s가 아님" % [i, portraits[i]])
+	_expect(errs, busker.client_name == "거리 악사 풀비오" and straw.client_name == "밀짚 장수 젬마" and stall.client_name == "밀짚 장수 젬마" and ballad.client_name == "거리 악사 풀비오", "[① 이름] 의뢰인 이름이 표와 다르다")
+	_expect(errs, busker.sets_flags == _r13j_flags(["fulvio.side_taken"]) and busker.excluded_flags == _r13j_flags(["fulvio.side_taken", "gemma.side_taken"]) and busker.requires_flags.is_empty(), "[① 플래그] pair_busker의 칸이 D2와 다름")
+	_expect(errs, straw.sets_flags == _r13j_flags(["gemma.side_taken"]), "[① 플래그] pair_straw의 sets_flags가 D2와 다름")
+	_expect(errs, stall.requires_flags == _r13j_flags(["fulvio.side_taken"]) and stall.sets_flags == _r13j_flags(["gemma.stall_taken"]) and stall.excluded_flags == _r13j_flags(["gemma.stall_taken"]), "[① 플래그] straw_stall의 칸이 D3와 다름")
+	_expect(errs, ballad.requires_flags == _r13j_flags(["gemma.side_taken"]) and ballad.sets_flags == _r13j_flags(["fulvio.ballad_taken"]) and ballad.excluded_flags == _r13j_flags(["fulvio.ballad_taken"]), "[① 플래그] busker_ballad의 칸이 D3와 다름")
+	_expect(errs, not busker.door_hint.is_empty() and not stall.door_hint.is_empty() and not ballad.door_hint.is_empty() and straw.door_hint.is_empty(), "[① 낌새] 낌새는 목록 쪽 · 다음 방문 둘에만 있다")
+	return errs
+
+
+## 쌍둥이 열쇠: 첫 조건의 종류와 상대 경로.
+func _r13j_twin_key(c: Commission) -> String:
+	return "%s|%s" % [Twin.kind_name(c.conditions[0] as CommissionCondition) if not c.conditions.is_empty() else "-", c.opponent.resource_path if c.opponent != null else "-"]
+
+
+## ① 쌍둥이 0: 새 판 넷이 서는 날의 거른 목록 전체에서 (첫 조건 종류 · 상대)가 같은 다른 판. boards가 사본이면 reals(진짜 넷)는 목록에서 뺀다.
+func _r13j_twin_errors(boards: Array[Commission], reals: Array[Commission], schedule: DaySchedule) -> Array[String]:
+	var errs: Array[String] = []
+	var day16 := schedule.day_for(16)
+	var day19 := schedule.day_for(19)
+	var lists: Array = [
+		day16.for_flags(PackedStringArray()).commissions, day16.for_flags(PackedStringArray()).commissions,
+		day19.for_flags(_r13j_flags(["fulvio.side_taken"])).commissions, day19.for_flags(_r13j_flags(["gemma.side_taken"])).commissions]
+	for i in 4:
+		for other: Commission in lists[i]:
+			if other == null or reals.has(other) or other == boards[i]:
+				continue
+			if _r13j_twin_key(other) == _r13j_twin_key(boards[i]):
+				errs.append("[① 쌍둥이] %s가 %s와 (종류 · 상대)가 같다" % [boards[i].resource_path.get_file(), other.resource_path.get_file()])
+	return errs
+
+
+## door 손의 앞 셋: 첫 셋 가운데 door_declines가 참인 첫 판을 빼고 넷째를 넣는다(5481).
+func _r13j_door_front(list_of: Array[Commission], schedule: DaySchedule) -> Array[Commission]:
+	var front: Array[Commission] = []
+	var skipped := false
+	for i in 3:
+		if not skipped and Walk.door_declines(list_of[i], list_of, 3, schedule):
+			skipped = true
+			continue
+		front.append(list_of[i])
+	if skipped:
+		front.append(list_of[3])
+	return front
+
+
+## 앞 셋의 같은 종류: 짝이 있는 판은 제 조건과 짝의 조건을 따로 센다. 겹친 열쇠를 돌려준다.
+func _r13j_front_dups(front: Array[Commission]) -> Array[String]:
+	var seen := {}
+	var dups: Array[String] = []
+	for c in front:
+		var keys: Array[String] = []
+		if c.partner != null:
+			keys.append(str(Walk.board_meta(c)["kind"]))
+			keys.append(str(Walk.board_meta(c.partner)["kind"]))
+		else:
+			keys.append(Walk._same_kind_key(Walk.board_meta(c)))
+		for key in keys:
+			if seen.has(key):
+				dups.append(key)
+			seen[key] = true
+	return dups
+
+
+func _r13j_stems(list_of: Array) -> Array[String]:
+	var stems: Array[String] = []
+	for c: Commission in list_of:
+		stems.append(c.resource_path.get_file().get_basename() if c != null else "-")
+	return stems
+
+
+## ③ 16일차를 플래그 없이 거른 줄(짝이 서는 갈래)의 앞 셋 — always · door 둘 다 같고 같은 종류 0이어야 한다.
+func _r13j_front_errors(list_of: Array[Commission], schedule: DaySchedule) -> Array[String]:
+	var errs: Array[String] = []
+	var want: Array[String] = ["pair_busker", "legs_only", "draper_apron"]
+	var always_front: Array[Commission] = []
+	for i in 3:
+		always_front.append(list_of[i])
+	var door_front := _r13j_door_front(list_of, schedule)
+	_expect(errs, _r13j_stems(always_front) == want, "[③ 앞 셋] always 앞 셋 %s (기대 %s)" % [str(_r13j_stems(always_front)), str(want)])
+	_expect(errs, _r13j_stems(door_front) == want, "[③ 앞 셋] door 앞 셋 %s (기대 %s)" % [str(_r13j_stems(door_front)), str(want)])
+	_expect(errs, _r13j_front_dups(always_front).is_empty() and _r13j_front_dups(door_front).is_empty(), "[③ 앞 셋] 같은 종류가 있다 %s %s" % [str(_r13j_front_dups(always_front)), str(_r13j_front_dups(door_front))])
+	return errs
+
+
+func t634_r13j_data() -> String:
+	var errs: Array[String] = []
+	var boards := _r13j_boards()
+	for c in boards:
+		if c == null:
+			return "새 판 넷 가운데 Commission으로 로드되지 않는 것이 있다"
+	var busker := boards[0]
+	var straw := boards[1]
+	var stall := boards[2]
+	var ballad := boards[3]
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	errs.append_array(_r13j_data_errors(busker, straw, stall, ballad))
+	errs.append_array(_r13j_twin_errors(boards, boards, schedule))
+	# ② 자리
+	var day16 := load(DAY_DIR + "day_16.tres") as DayData
+	var day19 := load(DAY_DIR + "day_19.tres") as DayData
+	_expect(errs, day16.commissions[0] == busker, "[② 자리] day_16의 첫째가 pair_busker가 아님")
+	_expect(errs, day19.commissions.size() >= 3 and day19.commissions[1] == stall and day19.commissions[2] == ballad, "[② 자리] day_19의 둘째 · 셋째가 straw_stall · busker_ballad가 아님")
+	var want_from := {busker: 16, stall: 19, ballad: 19}
+	for c: Commission in want_from:
+		var tale := TaleLine.find(schedule.tales, c)
+		_expect(errs, tale != null and tale.from_day == int(want_from[c]) and tale.until_day == 0 and tale.decline_returns == 0 and tale.chapter == &"" and tale.chain == &"",
+			"[② 이야기] %s의 이야기(from_day %d · until 0 · decline_returns 0 · 장 · 연계 빔)가 없다" % [c.resource_path.get_file(), int(want_from[c])])
+	_expect(errs, TaleLine.find(schedule.tales, straw) == null, "[② 이야기] 짝 pair_straw에 이야기가 있다")
+	for n in range(1, schedule.days.size() + 1):
+		var data := schedule.day_for(n)
+		if data == null:
+			continue
+		for c in data.commissions:
+			_expect(errs, c != straw, "[② 자리] pair_straw가 %d일차 목록에 있다" % n)
+			_expect(errs, c != busker or n == 16, "[② 자리] pair_busker가 %d일차 목록에 있다" % n)
+			_expect(errs, (c != stall and c != ballad) or n == 19, "[② 자리] %s가 %d일차 목록에 있다" % [c.resource_path.get_file(), n])
+	# ③ 거름
+	for names: Array in R13J_FLAG_SETS:
+		var flags := _r13j_flags(names)
+		var l16 := _r13j_stems(day16.for_flags(flags).commissions)
+		var l19 := _r13j_stems(day19.for_flags(flags).commissions)
+		var neither := not flags.has("fulvio.side_taken") and not flags.has("gemma.side_taken")
+		_expect(errs, l16.has("pair_busker") == neither, "[③ 거름 %s] 16일차 pair_busker %s" % [str(names), str(l16)])
+		_expect(errs, l19.has("straw_stall") == (flags.has("fulvio.side_taken") and not flags.has("gemma.stall_taken")), "[③ 거름 %s] 19일차 straw_stall %s" % [str(names), str(l19)])
+		_expect(errs, l19.has("busker_ballad") == (flags.has("gemma.side_taken") and not flags.has("fulvio.ballad_taken")), "[③ 거름 %s] 19일차 busker_ballad %s" % [str(names), str(l19)])
+		_expect(errs, not l16.has("pair_straw") and not l19.has("pair_straw"), "[③ 거름 %s] pair_straw가 목록에 있다" % str(names))
+	var front_list: Array[Commission] = day16.for_flags(PackedStringArray()).commissions
+	errs.append_array(_r13j_front_errors(front_list, schedule))
+	# ④ 손님 수
+	var rules := _reputation()
+	var economy := _economy()
+	for names: Array in R13J_FLAG_SETS:
+		for data: DayData in [day16, day19]:
+			var filtered := data.for_flags(_r13j_flags(names))
+			for star in range(1, rules.max_stars() + 1):
+				var count := ReputationRules.guest_count(filtered.commissions.size(), filtered.base_guests, rules.guest_change(star), economy.duels_per_day)
+				_expect(errs, count >= 3, "[④] %s · 플래그 %s · 별 %d의 손님 %d (기대 3 이상)" % [data.resource_path.get_file(), str(names), star, count])
+	# ⑤ 반증
+	var fake_straw := straw.duplicate() as Commission
+	fake_straw.partner = stall
+	var fake_busker := busker.duplicate() as Commission
+	fake_busker.partner = fake_straw
+	_expect(errs, not _r13j_data_errors(fake_busker, fake_straw, stall, ballad).is_empty(), "[⑤ 반증] 짝에 partner를 넣은 가짜를 못 잡음")
+	var swapped: Array[Commission] = []
+	swapped.append_array(day16.commissions)
+	var uh_index := _r13j_stems(swapped).find("usurer_hand")
+	var mh_index := _r13j_stems(swapped).find("milliner_hold")
+	if uh_index < 0 or mh_index < 0:
+		errs.append("[⑤ 반증] day_16에서 usurer_hand · milliner_hold를 못 찾음")
+	else:
+		swapped[uh_index] = day16.commissions[mh_index]
+		swapped[mh_index] = day16.commissions[uh_index]
+		_expect(errs, not _r13j_front_errors(swapped, schedule).is_empty(), "[⑤ 반증] uh · mh를 맞바꾼 줄(v1 차례)을 못 잡음")
+		_expect(errs, not _r13j_front_dups(_r13j_door_front(swapped, schedule)).is_empty(), "[⑤ 반증] v1 차례의 door 앞 셋에서 같은 종류를 못 잡음")
+	var fake_ballad := ballad.duplicate() as Commission
+	var first_blood_cond: Array[CommissionCondition] = [FirstBloodCondition.new()]
+	fake_ballad.conditions = first_blood_cond
+	var fake_boards: Array[Commission] = [busker, straw, stall, fake_ballad]
+	_expect(errs, not _r13j_twin_errors(fake_boards, boards, schedule).is_empty(), "[⑤ 반증] 첫 피 조건을 넣은 busker_ballad 사본의 쌍둥이를 못 잡음")
+	return _ok(errs)
+
+
+func t635_r13j_keep() -> String:
+	var errs: Array[String] = []
+	var boards := _r13j_boards()
+	for c in boards:
+		if c == null:
+			return "새 판 넷 가운데 Commission으로 로드되지 않는 것이 있다"
+	var busker := boards[0]
+	var straw := boards[1]
+	var stall := boards[2]
+	var ballad := boards[3]
+	var day16 := load(DAY_DIR + "day_16.tres") as DayData
+	var day19 := load(DAY_DIR + "day_19.tres") as DayData
+	# 길 ㄱ — 카운터(일정 없는 하루)
+	var first := _day_of(day16.commissions, 16, true)
+	_expect(errs, first.current_commission() == busker and first.partner_commission() == straw, "[① 처음] 처음엔 pair_busker가 말하고 pair_straw가 뒤에 선다")
+	_expect(errs, first.can_switch_side() and first.switch_side() and first.current_commission() == straw, "[② 바꾸기] switch_side 뒤 말하는 쪽이 pair_straw가 아님")
+	var haggled := _day_of(day16.commissions, 16, true)
+	haggled.haggle(0)
+	_expect(errs, haggled.haggle_state() != DayState.Haggle.NONE and not haggled.can_switch_side() and haggled.current_commission() == busker, "[③ 흥정] 흥정을 부른 뒤에도 편을 바꿀 수 있다")
+	var taken := _day_of(day16.commissions, 16, true)
+	taken.switch_side()
+	_take(taken)
+	_expect(errs, taken.flags.has("gemma.side_taken") and not taken.flags.has("fulvio.side_taken"), "[④ 짝 쪽 맡기] flags %s (기대 gemma.side_taken만)" % str(taken.flags))
+	var next19 := _r13j_stems(day19.for_flags(taken.flags).commissions)
+	_expect(errs, next19.has("busker_ballad") and not next19.has("straw_stall"), "[④ 다음 방문] 젬마 편 뒤 19일차 %s (기대 busker_ballad만)" % str(next19))
+	var declined := _day_of(day16.commissions, 16, true)
+	_expect(errs, declined.decline(), "[⑤ 둘 다 돌려보내기] decline이 되지 않음")
+	_expect(errs, not declined.flags.has("fulvio.side_taken") and not declined.flags.has("gemma.side_taken"), "[⑤ 둘 다 돌려보내기] 돌려보냈는데 편 플래그가 선다 %s" % str(declined.flags))
+	var after_decline := _r13j_stems(day19.for_flags(declined.flags).commissions)
+	_expect(errs, not after_decline.has("straw_stall") and not after_decline.has("busker_ballad"), "[⑤ 둘 다 돌려보내기] 19일차에 다음 방문이 선다 %s" % str(after_decline))
+	# 길 ㄴ — 닫힘(일정의 이야기)
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	var tale := TaleLine.find(schedule.tales, busker)
+	_expect(errs, tale != null and tale.id == &"pair_busker" and tale.decline_returns == 0, "[⑥ 이야기] pair_busker의 이야기가 없거나 decline_returns가 0이 아님")
+	_expect(errs, TaleLine.find(schedule.tales, straw) == null, "[⑥ 이야기] pair_straw로 이야기가 찾아진다")
+	if tale != null:
+		var closed_flags := TaleLine.on_decline(PackedStringArray(), tale, 16, 1)
+		_expect(errs, TaleLine.is_closed(closed_flags, &"pair_busker"), "[⑦ 닫힘] 돌려보낸 뒤 pair_busker 이야기가 닫히지 않는다 %s" % str(closed_flags))
+	return _ok(errs)

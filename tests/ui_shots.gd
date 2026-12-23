@@ -27,6 +27,9 @@ const COURT_PATH := "res://data/commissions/variants/court_beehive.tres"
 const NOBLE_PATH := "res://data/commissions/variants/noble_baker.tres"
 const PAIR_HATTER_PATH := "res://data/commissions/variants/pair_hatter.tres"
 const AFTER_HATTER_PATH := "res://data/commissions/variants/after_hatter.tres"
+const PAIR_BUSKER_PATH := "res://data/commissions/variants/pair_busker.tres"
+const STRAW_STALL_PATH := "res://data/commissions/variants/straw_stall.tres"
+const BUSKER_BALLAD_PATH := "res://data/commissions/variants/busker_ballad.tres"
 const AFTER_BAKER_PATH := "res://data/commissions/variants/after_baker.tres"
 const CLOSE_BAKER_PATH := "res://data/commissions/variants/close_baker.tres"
 const RIVAL_MILLINER_PATH := "res://data/commissions/variants/rival_milliner.tres"
@@ -124,6 +127,8 @@ func _ready() -> void:
 		["counter-court", _counter_court], ["counter-noble", _counter_noble],
 		["counter-pair", _counter_pair], ["counter-pair-other", _counter_pair_other], ["counter-pair-haggled", _counter_pair_haggled],
 		["counter-after-hatter", _counter_after_hatter], ["counter-after-baker", _counter_after_baker], ["duel-close-hat", _duel_close_hat],
+		["counter-pair-busker", _counter_pair_busker], ["counter-pair-busker-other", _counter_pair_busker_other],
+		["counter-straw-stall", _counter_straw_stall], ["counter-busker-ballad", _counter_busker_ballad],
 		["counter-close-baker", _counter_close_baker], ["counter-rival-milliner", _counter_rival_milliner], ["counter-dun-master", _counter_dun_master],
 		["duel-hold-early", _duel_hold_early], ["duel-hold-full", _duel_hold_full],
 		["counter-washer-ledger", _counter_washer_ledger], ["counter-washer-taken", _counter_washer_taken], ["duel-hold-ledger", _duel_hold_ledger],
@@ -1066,6 +1071,44 @@ func _counter_after_hatter() -> String:
 	day.flags = PackedStringArray(["sided_hatter"])
 	_screen(Session.COUNTER_PATH, day)
 	return "카운터: 7일차 뒷이야기 — 굴리엘모가 칼 든 손을 맡긴다"
+
+
+## R13j 편 고르기 하나 더(5509~5515): 16일차 짝 판의 첫 손님(풀비오가 말하고 젬마가 뒤에) · 편을 바꾼 화면 · 19일차 다음 방문 둘. 사연 · 낌새 · 말풍선이 넘치지 않는지.
+func _pair_busker_day() -> DayState:
+	var commissions: Array[Commission] = [load(PAIR_BUSKER_PATH), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.day_number = 16
+	return day
+
+
+func _counter_pair_busker() -> String:
+	_screen(Session.COUNTER_PATH, _pair_busker_day())
+	return "카운터: 16일차 짝 판(풀비오가 말하고 젬마가 뒤에)"
+
+
+func _counter_pair_busker_other() -> String:
+	var day := _pair_busker_day()
+	day.switch_side()
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 16일차 쪽을 바꾼 하루(젬마가 말하고 풀비오가 뒤에)"
+
+
+func _counter_straw_stall() -> String:
+	var commissions: Array[Commission] = [load(STRAW_STALL_PATH), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.day_number = 19
+	day.flags = PackedStringArray(["fulvio.side_taken"])
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 19일차 다음 방문 — 젬마의 노점(풀비오 편을 든 손)"
+
+
+func _counter_busker_ballad() -> String:
+	var commissions: Array[Commission] = [load(BUSKER_BALLAD_PATH), load(USURER_PATH), load(POOR_PATH)]
+	var day := _new_day(commissions)
+	day.day_number = 19
+	day.flags = PackedStringArray(["gemma.side_taken"])
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 19일차 다음 방문 — 풀비오의 새 노래(젬마 편을 든 손)"
 
 
 func _counter_after_baker() -> String:

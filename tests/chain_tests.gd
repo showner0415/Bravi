@@ -21,6 +21,10 @@ const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_p
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
 const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"}}  # 결정 2299 · 2576
+## T428 ①의 좁은 예외: 서로 다른 편 플래그를 요구해 한 가게에 하나만 서는 머리 묶음은 머리 하나로 센다(5511).
+const EITHER_HEADS := {19: ["straw_stall", "busker_ballad"]}
+## 편 고르기 묶음은 짝 · 편 플래그를 가져 한 번뿐인 판의 문 규칙 밖이다. 꼴은 T634 · T635가 본다(결정 5512).
+const SIDE_PICKS := {"pair_busker": 16, "straw_stall": 19, "busker_ballad": 19}
 const ONE_OFF_FROM := 15
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
@@ -953,6 +957,9 @@ func _once_errors(schedule: DaySchedule) -> Array[String]:
 			continue
 		var id := String(tale.id)
 		seen[id] = true
+		if SIDE_PICKS.has(id):
+			out.append_array(_side_pick_errors(id, tale, schedule))
+			continue
 		var gated := GATED_ONE_OFFS.has(id)
 		if not ONE_OFFS.has(id) and not gated:
 			out.append("[②] 표 밖의 한 번뿐인 판 %s(from_day %d)" % [id, tale.from_day])
@@ -986,6 +993,35 @@ func _once_errors(schedule: DaySchedule) -> Array[String]:
 			out.append("[②] 표의 한 번뿐인 판 %s가 실제 일정에 없다" % id)
 		if ONE_OFFS.has(id):
 			out.append("[②] %s가 두 표에 다 있다" % id)
+	for id: String in SIDE_PICKS:
+		if not seen.has(id):
+			out.append("[②편] 표의 편 고르기 판 %s가 실제 일정에 없다" % id)
+		if ONE_OFFS.has(id) or GATED_ONE_OFFS.has(id):
+			out.append("[②편] %s가 편 고르기 표와 한 번뿐인 판 표에 다 있다" % id)
+	return out
+
+
+## 편 고르기 판의 검사: 날 · 의뢰 파일 · 되돌림 없음 · 그 날 날 파일에만(자리는 묻지 않는다).
+func _side_pick_errors(id: String, tale: TaleData, schedule: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	var want_day: int = int(SIDE_PICKS[id])
+	if tale.from_day != want_day:
+		out.append("[②편] %s의 from_day %d(기대 %d)" % [id, tale.from_day, want_day])
+	if tale.decline_returns != 0 or tale.decline_wait_days != 0 or tale.until_day != 0:
+		out.append("[②편] %s의 decline_returns %d · decline_wait_days %d · until_day %d(기대 0 · 0 · 0)" % [id, tale.decline_returns, tale.decline_wait_days, tale.until_day])
+	var commission := tale.commission
+	if commission == null:
+		out.append("[②편] %s에 의뢰가 없다" % id)
+		return out
+	if not commission.resource_path.begins_with(COMMISSION_DIR + "/variants/"):
+		out.append("[②편] %s의 의뢰가 variants/의 파일이 아니다(%s)" % [id, commission.resource_path])
+	var day := schedule.day_for(tale.from_day)
+	if day == null or not day.commissions.has(commission):
+		out.append("[②편] %s의 의뢰가 %d일차 날 파일에 없다" % [id, tale.from_day])
+	for other in schedule.days:
+		if other != null and other != day and other.commissions.has(commission):
+			out.append("[②편] %s의 의뢰가 %d일차 밖의 날 파일에도 있다" % [id, tale.from_day])
+			break
 	return out
 
 
@@ -1083,6 +1119,9 @@ func t410_chapter_chains_and_one_offs() -> String:
 	extra_tale.from_day = 20
 	extra.tales.append(extra_tale)
 	_expect(errs, _has_tag(_once_errors(extra), "[②]"), "[어김 ②] 표 밖의 한 번뿐인 판을 못 잡는다")
+	var wrong_side := _tale_in(live, "straw_stall").duplicate() as TaleData
+	wrong_side.from_day = 20
+	_expect(errs, _has_tag(_side_pick_errors("straw_stall", wrong_side, live), "[②편]"), "[어김 ②편] 편 고르기 판의 from_day 어긋남을 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
@@ -1100,18 +1139,46 @@ func _swap_day(schedule: DaySchedule, old_day: DayData, new_day: DayData) -> voi
 
 
 ## ① 15~98일차의 모든 날 파일: 머리(목록 앞에서 이어지는 이야기 판)가 둘 이하이고 머리 뒤에 이야기 판이 다시 없다(결정 2259). 손으로 짠 1~14일차는 이야기 판이 줄 가운데에도 서서 이 규칙 밖이다.
-func _head_errors(schedule: DaySchedule) -> Array[String]:
+func _head_errors(schedule: DaySchedule, either: Dictionary = EITHER_HEADS) -> Array[String]:
 	var out: Array[String] = []
 	for n in range(ONE_OFF_FROM, 99):
 		var day := schedule.day_for(n)
 		if day == null:
 			continue
 		var heads := _head_count(schedule, day)
-		if heads > 2:
-			out.append("[①] %d일차의 머리가 %d(둘까지)" % [n, heads])
+		var counted := heads
+		if either.has(n):
+			var present := 0
+			for i in heads:
+				var listed := TaleLine.find(schedule.tales, day.commissions[i])
+				if listed != null and (either[n] as Array).has(String(listed.id)):
+					present += 1
+			counted -= maxi(present - 1, 0)
+		if counted > 2:
+			out.append("[①] %d일차의 머리가 %d(둘까지)" % [n, counted])
 		for i in range(heads, day.commissions.size()):
 			if TaleLine.find(schedule.tales, day.commissions[i]) != null:
 				out.append("[①] %d일차 머리 뒤(%d번째)에 이야기 판이 또 선다" % [n, i + 1])
+	return out
+
+
+## 머리 묶음 속 판들이 서로 다른 편 플래그를 하나씩 요구하고 그 플래그가 모두 pair_busker의 excluded_flags에 있는지(5511).
+func _either_errors(schedule: DaySchedule, either: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var busker := _tale_in(schedule, "pair_busker")
+	var excluded := busker.commission.excluded_flags if busker != null and busker.commission != null else PackedStringArray()
+	for n: int in either.keys():
+		var seen := {}
+		for id: String in either[n]:
+			var tale := _tale_in(schedule, id)
+			if tale == null or tale.commission == null:
+				out.append("[①묶음] %d일차 %s가 일정에 없다" % [n, id])
+				continue
+			var flags := tale.commission.requires_flags
+			if flags.size() != 1 or seen.has(flags[0]) or not excluded.has(flags[0]):
+				out.append("[①묶음] %d일차 %s의 문 %s가 하나가 아니거나 다른 판과 같거나 pair_busker의 excluded_flags에 없다" % [n, id, str(flags)])
+			elif flags.size() == 1:
+				seen[flags[0]] = true
 	return out
 
 
@@ -1214,6 +1281,9 @@ func t428_heads_faces_kept() -> String:
 		three.commissions.append(_tale_in(live, id).commission)
 	_swap_day(bad_heads, live.day_for(30), three)
 	_expect(errs, _has_tag(_head_errors(bad_heads), "[①]"), "[어김 ①] 머리 셋인 날을 못 잡는다")
+	_expect(errs, _either_errors(live, EITHER_HEADS).is_empty(), "[실제 ①묶음] %s" % str(_either_errors(live, EITHER_HEADS)))
+	_expect(errs, _has_tag(_head_errors(live, {}), "[①]"), "[어김 ①] 묶음을 하나로 세지 않으면 19일차 머리가 셋으로 걸려야 한다")
+	_expect(errs, _has_tag(_either_errors(live, {19: ["straw_stall", "draper_silk"]}), "[①묶음]"), "[어김 ①묶음] 문이 없는 판을 묶음에 넣은 표를 못 잡는다")
 	var bad_tail := DayData.new()
 	bad_tail.commissions.append(_tale_in(live, "carnival_1").commission)
 	_expect(errs, _has_tag(_face_errors(live, [bad_tail], Tables.NEW_FACES), "[②]"), "[어김 ②] 문 없는 로산나 판을 꼬리에 두어도 못 잡는다")

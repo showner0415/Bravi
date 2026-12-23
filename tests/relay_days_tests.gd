@@ -7,6 +7,8 @@ const SCHEDULE_PATH := "res://data/day_schedule.tres"
 ## 31일째부터 끝까지 날 파일 경로를 이은 글의 hash(). 31일 뒤 자리를 일부러 바꾸면(스토리 가지와 합침 등) 실패 글의 잰 값으로 다시 박는다.
 const LATE_SLOTS_HASH := 2169144419
 const NEW_HEAD_DAYS := {16: "day_16.tres", 20: "day_20.tres", 28: "day_28.tres"}
+# R13j 짝 손님 — 5512: 16일차의 주인공은 이야기 판 하나(판 R18 ④가 묻는 고름이 서야 한다).
+const R13J_PAIR_DAY := {16: "pair_busker"}
 ## 바닥 길(R13g "하루 손님 셋"): 1일차 셋을 다 맡아 해낸 손. 16일차부터는 모자 쪽 1일차 셋도 맡은 손(모자 판은 15일차에 처음 선다).
 const FLOOR_FLAGS: Array[String] = ["ines.throw_taken", "ines.throw_kept", "emilio.first_taken", "emilio.first_kept", "clara.feather_taken", "clara.feather_kept"]
 const FLOOR_HAT_FLAG := "ines.hat_taken"
@@ -138,13 +140,36 @@ func t623_days() -> String:
 		var head_day := schedule.day_for(n)
 		if head_day == null:
 			continue
-		_expect(errs, head_day.base_guests == 5, "[T623 ⑤] %d일차 base_guests %d (기대 5)" % [n, head_day.base_guests])
-		for commission in head_day.commissions:
-			if commission == null:
-				continue
-			_expect(errs, TaleLine.find(schedule.tales, commission) == null, "[T623 ⑤] %d일차에 이야기 판 %s" % [n, _stem(commission)])
-			_expect(errs, not commission.resource_path.contains("/story/"), "[T623 ⑤] %d일차에 장 판 %s" % [n, _stem(commission)])
+		errs.append_array(_head_day_errors(head_day, n, schedule))
+	# ⑤ 반증: 16일차 사본에 짝 손님 말고 다른 이야기 판을 더하면 걸려야 한다
+	var other_tale: Commission = null
+	for tale: TaleData in schedule.tales:
+		if tale != null and tale.commission != null and _stem(tale.commission) != R13J_PAIR_DAY[16]:
+			other_tale = tale.commission
+			break
+	var fake_head := DayData.new()
+	var real_head := schedule.day_for(16)
+	if other_tale != null and real_head != null:
+		fake_head.base_guests = real_head.base_guests
+		fake_head.commissions.append_array(real_head.commissions)
+		fake_head.commissions.append(other_tale)
+		_expect(errs, not _head_day_errors(fake_head, 16, schedule).is_empty(), "[T623 ⑤ 반증] 16일차에 더한 다른 이야기 판을 못 잡음")
+	else:
+		errs.append("[T623 ⑤ 반증] 다른 이야기 판 또는 16일차를 못 찾음")
 	return _ok(errs)
+
+
+## T623 ⑤ 본문: 새 머리 날의 기본 손님 · 이야기 판 · 장 판 — R13J_PAIR_DAY의 그 날 그 줄기만 이야기 판에서 뺀다.
+func _head_day_errors(day: DayData, n: int, schedule: DaySchedule) -> Array[String]:
+	var errs: Array[String] = []
+	_expect(errs, day.base_guests == 5, "[T623 ⑤] %d일차 base_guests %d (기대 5)" % [n, day.base_guests])
+	for commission in day.commissions:
+		if commission == null:
+			continue
+		var allowed: bool = String(R13J_PAIR_DAY.get(n, "")) == _stem(commission)
+		_expect(errs, allowed or TaleLine.find(schedule.tales, commission) == null, "[T623 ⑤] %d일차에 이야기 판 %s" % [n, _stem(commission)])
+		_expect(errs, not commission.resource_path.contains("/story/"), "[T623 ⑤] %d일차에 장 판 %s" % [n, _stem(commission)])
+	return errs
 
 
 func t627_floor() -> String:

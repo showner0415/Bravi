@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/fulvio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 2
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+short_penalty_max = 25
+partial_scores = PackedInt32Array(0, 30)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "거리 악사 풀비오"
+door_hint = "새 노래 가사를 중얼거린다"
+dialogue = "지난번엔 밀짚 아가씨 편이셨죠. 그 뒤로 남의 가게 노래는 접고 의뢰소 노래만 지어요. 그런데 로렌초가 노래 속 멋쟁이가 자기라며 결투장을 냈죠. 그 사람은 칼이 세 번 스치면 성나 뛰어들어요.
+자, 노래 끝 소절은 멋쟁이 칼이 두 번 떨어지는 대목이죠. 칼을 받아넘긴 바로 뒤에 칼 든 손을 쳐서 떨어뜨려 주세요. 피는 안 돼요, 노래가 상스러워지거든요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 35
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 1
+success_line = "칼이 두 번 떨어졌다죠. 새 노래 끝 소절이 섰어요. 그 멋쟁이도 따라 부르더래요."
+decline_line = "그래요? 그럼 노래 끝을 바꿔 불러야겠네요."
+fail_line = "칼이 그대로였다니, 그 멋쟁이가 제 노래를 고쳐 부르겠네요. 값은 못 드려요."
+partial_line = "칼은 한 번만 떨어졌대요. 노래가 반쯤 틀렸으니 그만큼 덜게요."
+haggle_agree_line = "좋아요, 그 값에 하죠. 대신 피는 안 돼요."
+haggle_refuse_line = "류트 줄값도 빠듯해요. 처음 값으로 하죠. 덤은 줄일게요."
+requires_flags = PackedStringArray("gemma.side_taken")
+sets_flags = PackedStringArray("fulvio.ballad_taken")
+excluded_flags = PackedStringArray("fulvio.ballad_taken")

@@ -58,7 +58,8 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
 	[["dance_hall.tres", "spar.tres"], 2571],
 	[["ines_topple.tres", "throw_match_s1_kept.tres"], 5457], [["ines_fair.tres", "sister_sword.tres"], 5457],
-	[["busker_song.tres", "dojo_2.tres"], 5493]]
+	[["busker_song.tres", "dojo_2.tres"], 5493],
+	[["appeal_1.tres", "pair_straw.tres"], 5509], [["busker_ballad.tres", "town_gown_2.tres"], 5509]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. R13i2: 곁 의뢰인 둘(guest, 결정 5495).
 const CHARACTERS := {

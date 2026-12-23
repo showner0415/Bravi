@@ -24,9 +24,10 @@ const PLANNED_SWAPS := {
 	"after_hatter": {"kind": "provoke", "finish": PART.SWORD_HAND, "count": 2},
 	"dance_booth": {"kind": "provoke", "finish": PART.TORSO, "count": 2},
 	"master_sweep": {"kind": "provoke", "finish": -1, "count": 2},
+	"pair_busker": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.LEGS, false], [PART.TORSO, true]]},
 }
-## C1 빈 배열, C2 넷, C3 여덟, R13b 하나(갈음 아닌 새 판).
-const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "master_sweep"]
+## C1 빈 배열, C2 넷, C3 여덟, R13b 하나(갈음 아닌 새 판), R13j 하나(새 판 pair_busker).
+const R08F_SWAPPED: Array[String] = ["draper_gown", "dyers_2", "easter_feud", "hive_pipe", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "master_sweep", "pair_busker"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],
@@ -202,7 +203,8 @@ func t527_swap_screen() -> String:
 		if meter != null:
 			if is_seq:
 				var first: int = int((row["steps"] as Array)[0][0])
-				var want := "0/2 다음 %s 스침" % DT.PART_NAMES[first]
+				# pair_busker는 세 단계 — R13j 5510
+				var want := "0/%d 다음 %s 스침" % [(row["steps"] as Array).size(), DT.PART_NAMES[first]]
 				_expect(errs, meter.call("shown_text") == want, "[② %s] 게이지 글: %s (기대 %s)" % [stem, str(meter.call("shown_text")), want])
 			else:
 				var want_p := "버릇 받아냄 0/%d" % int(row["count"])

@@ -981,7 +981,7 @@ const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30"]
 # 결정 5407: 늘면 T584가 실패한다. R13i(5483)가 1~30일을 다시 깔고 2026-12-22의 값으로 조였다.
 const MIX_PINS := {
 	"1-7|plain": 8, "1-7|fbtp": 11, "1-7|plain2": 1, "1-7|twin_a": 1, "1-7|twin_b": 0,
-	"8-30|plain": 21, "8-30|fbtp": 37, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
+	"8-30|plain": 20, "8-30|fbtp": 36, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
 	"1-30|repeat_max": 7, "1-30|repeated": 9, "1-30|gap_min": 1,
 }
 const REPEAT_TOP := 5
@@ -1261,7 +1261,8 @@ const RELAY_GATE_ON := true
 ## 게으른 손 만점 둘을 허락하는 날: 1일차 그대로, 12일차는 boar_drive · dance_beat가 둘 다 이야기 머리(R13k).
 const LAZY_EXEMPT: Array[int] = [1, 12]
 const RELAY_WINDOWS := [["1-30", 1, 30], ["31-60", 31, 60], ["61-90", 61, 90]]
-const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 1]]
+# R13j 짝 둘(5513): 6 · 16일차의 짝 판이 1-30일 몫 둘.
+const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 2]]
 ## 쉬운 첫선(무장 해제 · 관중 앞에서)이 서야 하는 마지막 날(R13i2 5492 — 30일 창만 실패, 한도 1).
 const RELAY_EARLY_DAY := 12
 

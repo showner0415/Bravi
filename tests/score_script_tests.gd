@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 228
+const ROW_COUNT := 236
 const KIND_COUNT := 13
 
 
@@ -642,6 +642,27 @@ func _rows() -> Array[Dictionary]:
 		[_tell(3.0), _feint(3.8), _strike(4.5, SR.PARRIED), _tell(8.0), _feint(8.8), _strike(9.5, SR.PARRIED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(busker_known, "속은 칼",
 		[_tell(3.0), _feint(3.8), _strike(4.5, SR.PARRIED), _tell(8.0), _feint(8.8, true), _strike(9.5, SR.PARRIED, {"bitten": true}), _attack(30.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# R13j 짝 판 넷(5510 · 5511): 아는 손은 100, 게으른 손은 100이 못 된다.
+	var pair_busker := VARIANTS + "pair_busker.tres"
+	var pair_straw := VARIANTS + "pair_straw.tres"
+	var straw_stall := VARIANTS + "straw_stall.tres"
+	var busker_ballad := VARIANTS + "busker_ballad.tres"
+	rows.append(_row(pair_busker, "아는 손", [_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(pair_busker, "게으른 손", [_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.GRAZE, PART.LEGS), _attack(16.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	var straw_held: Array = []
+	for i in 6:
+		straw_held.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	straw_held.append(_attack(16.0, AR.HIT, PART.TORSO))
+	rows.append(_row(pair_straw, "아는 손", straw_held, win, 100, 100, true))
+	rows.append(_row(pair_straw, "게으른 손", [_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.TORSO)], win, 45, 45, true))
+	rows.append(_row(straw_stall, "아는 손",
+		[_tell(3.0), _strike_cover(4.0, [0]), _attack(4.5, AR.GRAZE, PART.TORSO), _habit_tell(8.0), _strike(9.0, SR.BLOCKED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(straw_stall, "게으른 손", [_attack(8.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	var ballad_ok: Array = []
+	for t: float in [5.0, 12.0]:
+		ballad_ok.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(busker_ballad, "아는 손", ballad_ok, win, 100, 100, true))
+	rows.append(_row(busker_ballad, "게으른 손", _gap(5.0, 1.5, AR.GRAZE), timeout, 30, 30, false))
 	return rows
 
 

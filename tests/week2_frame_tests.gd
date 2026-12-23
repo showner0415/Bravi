@@ -1031,6 +1031,9 @@ func _check_week2_tiers(errs: Array[String]) -> void:
 
 # ================================================================ T193
 
+# R13j 5512: 16일차 머리의 이야기 판 하나는 일정을 거른 줄에 서는 것이 맞아 ③에서 그 줄기만 뺀다.
+const R13J_PAIR_DAY := {16: "pair_busker"}
+
 func t193_week2_walk() -> String:
 	var errs: Array[String] = []
 	# 장은 뺀다 — 1장의 늦어도(16일차)가 열쇠를 끼우는 것은 T407 · 걷기가 본다(075c).
@@ -1060,6 +1063,8 @@ func t193_week2_walk() -> String:
 	# ③ 16일차는 꼬리 판이라 일정을 거른 줄에 이야기 손님의 의뢰가 없다(15일차는 076의 머리가 서서 뺐다).
 	for n in [16]:
 		for tale: TaleData in schedule.tales:
+			if _stem(tale.commission) == String(R13J_PAIR_DAY.get(n, "")):
+				continue
 			_expect(errs, not (rows[n - 1]["built"] as PackedStringArray).has(_stem(tale.commission)), "[③] %d일차의 줄 %s에 이야기 손님 %s가 있다" % [n, str(rows[n - 1]["built"]), _stem(tale.commission)])
 	# ④ 1~7일차의 줄은 일곱 하루 그대로다(손님을 모두 맡는 걷기).
 	for n in range(1, 8):
