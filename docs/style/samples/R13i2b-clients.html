@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의뢰인 둘 견본 (젬마 · 풀비오)</title>
+<style>
+/* 계획 R13i2b 결정 5498 · 5499 · 5500 · 5501: 087b 견본의 손 — 선 5.2, 층을 뒤에서 앞으로, 의뢰인은 220×390 틀 — 으로 새 의뢰인 둘(젬마 · 풀비오)을 한 장씩 그렸다(후보 a · b 없음).
+   칼 · 피 · 글자 · 배지 · 문장 · 십자 · 동전 · 붕대 · 장갑은 없고, 소품(타래 · 류트)과 손은 얼굴 상자 밖 · 틀 안이다.
+   색(5500a의 잰 값): 젬마 원피스 #AFC4D8(그림자 #98AABB) · 머리털 #B99A68 · 타래 #D8BE84 · 눈썹은 선 색 #3B2A1E · 풀비오 따뜻한 반쪽 + 모자 #B07881(그림자 #95656D) · 옅은 반쪽 #CDD3A5(그림자 #B9BE94) · 류트 #8A6440 · 머리털 #3A2A22 · 소매 끝 · 깃 #E2D3B4.
+   표정: 셈(젬마) · 흥(풀비오) — 눈썹 · 눈 · 입 줄은 faceLines 옆의 주석.
+   인자: ?key=1 (재기의 부류 확인: 부류마다 한 색, 선은 그대로. 각 section의 data-map에 부류=색을 적는다) */
+:root { --ink: #3B2A1E; --line: #3B2A1E; --lw: 5.2; --in-bg: #D8D8D8; }
+.fill > * { fill: var(--base); stroke: none; }
+.line > * { fill: none; stroke: var(--line); stroke-width: var(--lw); stroke-linejoin: round; stroke-linecap: round; }
+.line > .ink { fill: var(--line); stroke: none; }
+.line > .thin { stroke-width: calc(var(--lw) * 0.55); }
+.line > .thick { stroke-width: calc(var(--lw) * 1.35); }
+.line > .heavy { stroke-width: calc(var(--lw) * 1.9); }
+.line > .hair-line { stroke-width: calc(var(--lw) * 0.32); }
+.line > .fine { stroke-width: calc(var(--lw) * 0.24); }
+html, body { margin: 0; background: #2A2018; color: #E9D8B4; font-family: "Batang", serif; }
+section { max-width: 1280px; margin: 0 auto 40px; }
+section h2 { font-size: 20px; margin: 0 20px 8px; }
+svg.scene { width: 100%; height: auto; display: block; background: #D8D8D8; }
+body.solo h2 { display: none; }
+body.solo section:not(.solo-target) { display: none; }
+body.solo section.solo-target { display: block; margin: 0; max-width: none; }
+body.solo svg.scene { width: 1024px; height: 1536px; }
+body.solo { overflow: hidden; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const KEY = Q.get("key") === "1";
+const f = (d, c) => `<path d="${d}" style="--base: var(--${c})"/>`;
+const l = (d, cls = "") => `<path${cls ? ` class="${cls}"` : ""} d="${d}"/>`;
+const layer = (fills, lines) => `<g class="fill">${fills}</g><g class="line">${lines}</g>`;
+const dot = (x, y, r) => `<circle class="ink" cx="${x}" cy="${y}" r="${r}"/>`;
+const seg = (ax, ay, bx, by, wa, wb) => { const dx = bx - ax, dy = by - ay, n = Math.hypot(dx, dy), px = -dy / n, py = dx / n;
+  const p = (x, y, w, s) => `${(x + px * w / 2 * s).toFixed(1)},${(y + py * w / 2 * s).toFixed(1)}`;
+  return `M${p(ax, ay, wa, 1)} L${p(bx, by, wb, 1)} L${p(bx, by, wb, -1)} L${p(ax, ay, wa, -1)} Z`; };
+
+// 부류마다 [칠, 그림자]. key 굽기는 부류마다 순수한 한 색(그림자도 같은 색).
+const PAL = {
+  gemma: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#B99A68", "#A68A5C"], straw: ["#D8BE84", "#D2B57C"], dress: ["#AFC4D8", "#98AABB"], cream: ["#E2D3B4", "#CBBE9E"] },
+  fulvio: { skin: ["#EBC49F", "#C98E66"], hand: ["#EBC49F", "#C98E66"], hair: ["#3A2A22", "#2F221B"], warm: ["#B07881", "#95656D"], pale: ["#CDD3A5", "#B9BE94"], lute: ["#8A6440", "#76543A"], cream: ["#E2D3B4", "#CBBE9E"] },
+};
+const KEYC = ["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FF8000", "#8000FF", "#00FF80", "#FF0080", "#80FF00", "#0080FF",
+              "#800000", "#008000", "#000080", "#808000", "#800080", "#008080", "#FF8080", "#80FF80", "#8080FF", "#FFFF80", "#FF80FF", "#80FFFF"];
+function palVars(who) {
+  const o = PAL[who]; let s = "", i = 0, map = [];
+  for (const k in o) { if (KEY) { const c = KEYC[i++]; s += `--${k}:${c};--${k}-sh:${c};`; map.push(`${k}=${c.slice(1)}`); } else s += `--${k}:${o[k][0]};--${k}-sh:${o[k][1] || o[k][0]};`; }
+  return [s, map.join(",")];
+}
+const NOSE = "M108,150 Q102,166 106,171 Q110,174 116,170";
+
+// ---------------------------------------------------------------- 젬마(밀짚 장수): 스물 안팎의 작고 다부진 몸, 넓적한 어깨, 굵은 팔, 둥근 얼굴. 쓰개 없이 귀 뒤로 넘긴 짧은 밀빛 머리(귀가 보인다).
+// 무늬 없는 연한 파랑 무명 원피스(앞이 닫힘 · 장식 없음), 두 소매를 팔꿈치까지 걷어 팔꿈치마다 두꺼운 크림 말린 단이 감기고 거기서 꺾인 굵은 맨 팔뚝(손목 쪽이 조금 가늘다).
+// 소품: 납작하게 엮은 밀짚 띠(V자 결)를 겹친 고리 셋으로 감은 타래를 보는 쪽 왼쪽 팔뚝에 걸었다(고리 윗부분이 팔뚝 앞을 지난다). 보는 쪽 오른손은 타래 오른편에 얹어 풀려 늘어진 띠 끝을 쥔다.
+// 표정 셈: 보통 굵기의 수평 곧은 막대 둘 / 점 둘과 각 점 바로 밑에 거의 붙은 짧은 아래 눈꺼풀 선 / 꼭 다문 짧은 곧은 선과 바로 아래의 더 짧은 가로선(안으로 문 아랫입술).
+function gemma() {
+  const hairBack = "M52,128 Q50,95 110,95 Q170,95 168,128 Q172,164 166,188 Q154,192 146,182 L74,182 Q66,192 54,188 Q48,164 52,128 Z";
+  const face = "M66,154 Q66,104 110,104 Q154,104 154,154 Q154,184 140,198 Q126,211 110,211 Q94,211 80,198 Q66,184 66,154 Z";
+  const shade = "M144,118 Q154,134 154,154 Q154,184 140,198 Q128,209 118,210 Q140,188 144,118 Z";
+  const earL = "M68,144 Q55,142 55,157 Q56,173 69,172 Z", earR = "M152,144 Q165,142 165,157 Q164,173 151,172 Z";
+  const fringe = "M61,148 Q55,96 110,96 Q165,96 159,148 Q154,121 145,113 Q128,114 112,108 Q98,116 76,115 Q66,126 61,148 Z";
+  const neck = "M93,198 L127,198 L130,228 L90,228 Z", neckSh = "M114,198 L127,198 L130,228 L117,228 Z";
+  const dress = "M90,222 Q36,222 24,262 L34,300 L40,392 L180,392 L186,300 L196,262 Q184,222 130,222 Q110,238 90,222 Z", dressSh = "M196,262 Q184,222 130,222 Q172,240 174,296 L170,392 L180,392 L186,300 Z";
+  // 팔: 어깨 → 팔꿈치(말린 크림 단) → 꺾인 맨 팔뚝 → 손. 보는 쪽 왼팔은 허리 앞으로 굽혀 타래가 걸리고, 오른팔은 타래 오른편의 끝을 쥔다. 두 손은 겹치지 않는다.
+  const upL = "M50,234 Q28,246 20,278 L13,314 Q14,332 40,332 L46,296 L56,282 Z", bareL = seg(40, 315, 114, 318, 30, 21);
+  const upR = "M170,234 Q192,246 200,278 L208,318 Q208,340 186,342 L174,308 L164,282 Z", bareR = seg(181, 327, 136, 345, 29, 21);
+  // 말린 단: 끝이 둥근 두꺼운 띠가 팔꿈치의 팔뚝을 비스듬히 감는다(두께 12 — 손질본 칠 14px쯤).
+  const roll = (ax, ay, bx, by, w) => { const n = Math.hypot(bx - ax, by - ay), px = -(by - ay) / n * w / 2, py = (bx - ax) / n * w / 2, r = w / 2;
+    return `M${(ax + px).toFixed(1)},${(ay + py).toFixed(1)} L${(bx + px).toFixed(1)},${(by + py).toFixed(1)} A${r},${r} 0 0,0 ${(bx - px).toFixed(1)},${(by - py).toFixed(1)} L${(ax - px).toFixed(1)},${(ay - py).toFixed(1)} A${r},${r} 0 0,0 ${(ax + px).toFixed(1)},${(ay + py).toFixed(1)} Z`; };
+  const cuffL = roll(43, 301, 41, 329, 16), cuffR = roll(175, 314, 186, 340, 16); // 팔뚝을 가로질러 감싸고 팔뚝보다 조금 넓다
+  const handL = "M110,308 Q119,304 127,309 Q134,317 128,326 Q120,332 110,329 Z";
+  const handR = "M140,340 Q130,334 121,340 Q115,348 121,355 Q130,359 142,354 Z";
+  // 타래: 납작한 띠 고리 셋을 어긋나게 겹친다(뒤 고리의 선을 앞 고리가 덮는다). 위 끝은 턱 + 1.0 Fh 아래, 아래 끝은 손질본 620행 위(v 368).
+  const loop = (cx, cy, rx, ry, rot, w, tone) => { const r = rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    const ring = (a, b, sw) => { const p = `${(cx - a * c).toFixed(1)},${(cy - a * s).toFixed(1)}`, q = `${(cx + a * c).toFixed(1)},${(cy + a * s).toFixed(1)}`;
+      return `M${p} A${a},${b} ${rot} 0,${sw} ${q} A${a},${b} ${rot} 0,${sw} ${p} Z`; };
+    const d = ring(rx, ry, 1) + " " + ring(rx - w, ry - w, 0);
+    let weave = "";
+    for (let t = 8; t < 360; t += 30) { const a = t * Math.PI / 180, mx = (rx - w / 2) * Math.cos(a), my = (ry - w / 2) * Math.sin(a);
+      let tx = -(rx - w / 2) * Math.sin(a), ty = (ry - w / 2) * Math.cos(a); const n = Math.hypot(tx, ty); tx /= n; ty /= n;
+      const p = (al, ac) => { const x = mx + tx * al - ty * ac, y = my + ty * al + tx * ac; return `${(cx + x * c - y * s).toFixed(1)},${(cy + x * s + y * c).toFixed(1)}`; };
+      weave += l(`M${p(-2.6, 2.6)} L${p(1.8, 0)} L${p(-2.6, -2.6)}`, "fine"); }
+    return layer(f(d, tone), l(d, "thin") + weave); };
+  const coil = loop(85, 334, 32, 26, -6, 9.5, "straw") + loop(92, 337, 32, 26, 4, 9.5, "straw-sh") + loop(99, 341, 32, 26, -3, 9.5, "straw");
+  const tail = "M124,350 Q130,358 130,367 L143,365 Q141,356 140,348 Z";
+  const tailWeave = l("M129,355 L134,358 L139,354 M130,360 L136,363 L141,359", "hair-line");
+  const brows = `${l("M80,139 L102,139")}${l("M118,139 L140,139")}`;
+  const eyes = `${dot(91, 155, 4.6)}${dot(129, 155, 4.6)}${l("M86.5,161 L95.5,161", "thin")}${l("M124.5,161 L133.5,161", "thin")}`;
+  const mouth = `${l("M99,187 L121,187")}${l("M105,195 L115,195", "thin")}`;
+  const faceLines = `${brows}${eyes}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(hairBack, "hair-sh"), l(hairBack))}
+  ${layer(f(neck, "skin") + f(neckSh, "skin-sh"), l("M93,198 L90,226 M127,198 L130,226", "thin"))}
+  ${layer(f(dress, "dress") + f(dressSh, "dress-sh"), l(dress) + l("M110,234 L110,392 M54,286 L46,316 M166,286 L174,316", "thin"))}
+  ${layer(f(upL, "dress"), l(upL))}
+  ${layer(f(upR, "dress-sh"), l(upR))}
+  ${layer(f(bareL, "skin"), l(bareL))}
+  ${layer(f(bareR, "skin"), l(bareR))}
+  ${layer(f(cuffL, "cream") + f(cuffR, "cream"), l(cuffL, "thin") + l(cuffR, "thin") + l("M36,309 L45,312 M38,321 L48,319 M175,325 L183,320 M180,336 L189,333", "hair-line"))}
+  ${coil}
+  ${layer(f(tail, "straw"), l(tail, "thin") + tailWeave)}
+  ${layer(f(handL, "hand"), l(handL) + l("M117,313 L129,315 M116,320 L129,322", "thin"))}
+  ${layer(f(handR, "hand"), l(handR) + l("M122,343 L133,345 M121,349 L131,351", "thin"))}
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(shade, "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(fringe, "hair"), l(fringe))}
+  <g class="line">${faceLines}</g>
+</g>`;
+}
+
+// ---------------------------------------------------------------- 풀비오(거리 악사): 서른 안팎의 키 크고 마른 사내, 좁은 어깨, 긴 목, 긴 얼굴, 수염 없음, 짧은 짙은 머리.
+// 보는 쪽 왼쪽 귀 위로 처진 납작한 천 모자(챙 · 깃털 · 방울 없음, 따뜻한 반쪽과 같은 칠). 반반 저고리(왼쪽 따뜻한 빛 · 오른쪽 옅은 빛, 소매도 같은 쪽), 좁은 크림 깃.
+// 소품: 류트(둥근 배 꼴 몸통 · 소리 구멍 하나 · 줄 넷)를 허리 위 왼쪽에 안고, 목은 오른쪽으로 거의 수평. 목 끝에 붙어 뒤로 꺾인 짧은 줄감개 덩이(조이개 막대 넷). 왼손은 몸통의 줄 위, 오른손은 목을 아래에서 쥔다.
+// 표정 흥: 높이 든 가는 짧은 수평 곧은 막대 둘 / 위로 굽은 짧은 선 둘(웃어 감은 눈) / 크게 벌린 넓은 반달(안은 선 색, 이 없음).
+function fulvio() {
+  const face = "M73,142 Q73,96 110,96 Q147,96 147,142 Q147,182 136,198 Q124,213 110,213 Q96,213 84,198 Q73,182 73,142 Z";
+  const shade = "M138,110 Q147,122 147,142 Q147,182 136,198 Q126,210 117,212 Q134,190 138,110 Z";
+  const earL = "M76,140 Q65,139 66,153 Q67,166 77,165 Z", earR = "M144,140 Q155,139 154,153 Q153,166 143,165 Z";
+  const hair = "M70,146 Q64,98 110,94 Q156,98 150,146 Q152,128 153,113 Q126,104 104,108 Q84,112 79,124 Q74,134 70,146 Z";
+  const neck = "M98,204 L122,204 L124,256 L96,256 Z", neckSh = "M112,204 L122,204 L124,256 L114,256 Z";
+  const torsoL = "M96,238 Q68,240 58,266 L64,392 L110,392 L110,250 Z", torsoR = "M124,238 Q152,240 162,266 L156,392 L110,392 L110,250 Z";
+  const torsoRsh = "M162,266 Q152,240 124,238 Q148,256 146,300 L144,392 L156,392 Z";
+  const collar = "M95,234 Q102,247 110,250 Q118,247 125,234 L127,241 Q120,256 110,259 Q100,256 93,241 Z";
+  const upL = "M80,241 Q58,246 49,274 L22,342 L44,358 L70,286 Z", foL = seg(33, 348, 80, 330, 23, 16);
+  const upR = "M140,241 Q160,246 167,272 L188,354 L156,366 L148,284 Z", foR = seg(176, 359, 155, 331, 22, 16);
+  const body = "M32,310 Q32,277 64,276 Q89,277 102,298 Q108,310 118,312 L117,323 Q108,324 101,332 Q88,345 64,344 Q32,342 32,310 Z";
+  const bodySh = "M32,310 Q32,342 64,344 Q88,345 101,332 Q108,324 117,323 L117,319 Q104,318 92,328 Q76,338 58,335 Q36,331 32,310 Z";
+  const lneck = seg(112, 317.5, 177, 326, 12, 10);
+  const peg = "M173,320 L183,322 L192,337 L182,343 L172,331 Z";
+  const handL = "M80,318 Q88,311 100,316 Q107,324 100,334 Q90,339 81,332 Z", handR = "M146,316 Q156,311 163,319 Q167,330 158,336 Q148,336 144,328 Z";
+  const strings = "M50,297 L116,314.5 M49,303 L116,317 M48,309 L116,319.5 M47,315 L116,322";
+  const cap = "M152,114 Q160,92 134,85 Q106,78 78,86 Q50,94 42,122 Q34,152 50,158 Q64,162 66,144 Q68,124 82,115 Q114,103 152,114 Z";
+  const capSh = "M50,158 Q64,162 66,144 Q68,124 82,115 Q60,120 56,140 Q54,152 46,155 Z";
+  const brows = `${l("M82,133 L101,133", "thin")}${l("M119,133 L138,133", "thin")}`;
+  const eyes = `${l("M82,155 Q91,148 100,155", "thick")}${l("M120,155 Q129,148 138,155", "thick")}`;
+  const mouth = `<path class="ink" d="M93,181 L127,181 Q126,200 110,200 Q94,200 93,181 Z"/>`;
+  const faceLines = `${brows}${eyes}${mouth}`;
+  return `<g class="client" transform="translate(120,164)">
+  ${layer(f(neck, "skin") + f(neckSh, "skin-sh"), l("M98,204 L96,240 M122,204 L124,240", "thin"))}
+  ${layer(f(torsoL, "warm") + f(torsoR, "pale") + f(torsoRsh, "pale-sh"), l(torsoL) + l(torsoR) + l("M110,250 L110,392", "thin"))}
+  ${layer(f(collar, "cream"), l(collar, "thin"))}
+  ${layer(f(upL, "warm-sh") + f(upR, "pale-sh"), l(upL) + l(upR))}
+  ${layer(f(body, "lute") + f(bodySh, "lute-sh"), l(body) + dot(72, 300, 7) + l(strings, "hair-line") + l("M50,293 L46,319"))}
+  ${layer(f(lneck, "lute-sh"), l(lneck, "thin"))}
+  ${layer(f(peg, "lute"), l(peg, "thin") + l("M184,325 L191,321 M188,332 L195,328 M180,340 L177,346 M173,332 L168,336"))}
+  ${layer(f(foL, "warm"), l(foL))}
+  ${layer(f(foR, "pale"), l(foR))}
+  ${layer(f(handL, "hand"), l(handL) + l("M86,321 L98,324 M85,328 L96,331", "thin"))}
+  ${layer(f(handR, "hand"), l(handR) + l("M149,320 L161,322 M148,327 L160,329", "thin"))}
+  ${layer(f(earL, "skin") + f(earR, "skin-sh"), l(earL) + l(earR))}
+  ${layer(f(face, "skin") + f(shade, "skin-sh"), l(face) + l(NOSE, "thin"))}
+  ${layer(f(hair, "hair"), l(hair))}
+  <g class="line">${faceLines}</g>
+  ${layer(f(cap, "warm") + f(capSh, "warm-sh"), l(cap))}
+</g>`;
+}
+
+// 생성에 넣는 그림(085b의 inClient와 같은 변환): 바탕 #D8D8D8 한 색, 글자 없음(H4). 아래 중심(110,392)에서 사람마다 한 치수(가로, 세로)로 키운다.
+const FN = { gemma, fulvio };
+const SC = { gemma: [1.09, 1.09], fulvio: [1.15, 1.15] }, SH = { gemma: 0, fulvio: 0 }; // 젬마는 풀비오보다 작게
+for (const who of Object.keys(FN)) {
+  const id = `in-client-${who}`, [vars, map] = palVars(who);
+  const body = `<rect width="1024" height="1536" fill="var(--in-bg)"/><g style="${vars}" transform="translate(116,90) scale(3.6) translate(-120,-164)"><g transform="translate(${230 + SH[who]},556) scale(${SC[who][0]},${SC[who][1]}) translate(-230,-556)">${FN[who]()}</g></g>`;
+  document.getElementById("main").insertAdjacentHTML("beforeend", `<section id="${id}" data-map="${map}"><h2>${id}</h2><svg class="scene" viewBox="0 0 1024 1536" width="1024" height="1536">${body}</svg></section>`);
+}
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) {
+  const target = document.getElementById(hash);
+  if (target) { document.body.classList.add("solo"); target.classList.add("solo-target"); }
+}
+</script>
+</body>
+</html>
