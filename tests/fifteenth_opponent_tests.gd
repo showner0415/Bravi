@@ -1040,7 +1040,7 @@ func _zan_check_body(errs: Array[String], art: OpponentArt, bartolo_art: Opponen
 			errs.append("칼띠 줄 가운데 %d (%d 이하여야 한다 — 옛 띠는 393)" % [zb_mid, ZAN_BELT_ROW_MAX])
 
 
-## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리 · 맞은 팔 그림은 비워 둔다(상태 그림 그대로).
+## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리는 비워 둔다(상태 그림 그대로) — 쳐내진 팔은 T860(G06d).
 func _zan_check_g(errs: Array[String], art: OpponentArt) -> void:
 	if not is_equal_approx(art.idle_breath_period, ZAN_BREATH_PERIOD):
 		errs.append("idle_breath_period %.2f (기대 %.2f)" % [art.idle_breath_period, ZAN_BREATH_PERIOD])
@@ -1048,5 +1048,3 @@ func _zan_check_g(errs: Array[String], art: OpponentArt) -> void:
 		errs.append("idle_breath_scale %.2f (기대 1)" % art.idle_breath_scale)
 	if art.head_hit != null:
 		errs.append("head_hit이 비어 있지 않다")
-	if art.arm_knocked != null:
-		errs.append("arm_knocked가 비어 있지 않다")

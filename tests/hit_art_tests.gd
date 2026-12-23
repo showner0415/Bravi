@@ -12,7 +12,7 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 const KNOCKED := &"armKnocked"
 const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
-const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13"]
+const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13", "opponent_14", "opponent_15"]
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)
@@ -167,7 +167,7 @@ func t860_hit_art_data() -> String:
 			_expect(errs, alpha_diff == 0, "head_hit의 알파가 head와 다른 화소 %d" % alpha_diff)
 			_expect(errs, hi.x < 0 or (lo.x >= FACE_MIN.x and lo.y >= FACE_MIN.y and hi.x <= FACE_MAX.x and hi.y <= FACE_MAX.y),
 					"바뀐 화소의 상자 %s~%s가 얼굴 상자 밖" % [lo, hi])
-	# G06b: 바르톨로 + 다섯(합성 넷 · 로렌초 생성)은 쳐내진 팔 칸을 가진다
+	# G06b~G06d: KNOCKED_STEMS의 상대는 쳐내진 팔 칸을 가진다(G06d의 세라피나 · 디아만테 · 람베르토 · 빈첸차는 생성 뒤에 더한다)
 	var knocked_arts: Array[OpponentArt] = []
 	for stem in KNOCKED_STEMS:
 		var k_opp := load("res://data/opponents/%s.tres" % stem) as OpponentData
@@ -176,7 +176,7 @@ func t860_hit_art_data() -> String:
 			continue
 		knocked_arts.append(k_opp.art)
 		_check_knocked(errs, stem, k_opp.art)
-	# 바르톨로 말고는 head_hit이 비어 있고, 쳐내진 팔은 위 여섯(과 그 몸을 빌린 상대)만 가진다.
+	# 바르톨로 말고는 head_hit이 비어 있고, 쳐내진 팔은 KNOCKED_STEMS의 상대(와 그 몸을 빌린 상대)만 가진다.
 	var dir := DirAccess.open("res://data/opponents")
 	for file in dir.get_files():
 		if not file.begins_with("opponent_") or not file.ends_with(".tres"):
@@ -187,7 +187,7 @@ func t860_hit_art_data() -> String:
 		_expect(errs, other.art.head_hit == null, "%s의 그림에 head_hit이 있음" % file)
 		# 바르톨로의 몸을 빌린 상대는 같은 그림 자원이라 뺀다(빌린 몸 — 결정 842)
 		if other.art != art and not knocked_arts.has(other.art):
-			_expect(errs, other.art.arm_knocked == null, "%s의 그림에 쳐내진 팔이 있음(G06b · G06c 열 + 바르톨로)" % file)
+			_expect(errs, other.art.arm_knocked == null, "%s의 그림에 쳐내진 팔이 있음(KNOCKED_STEMS 밖)" % file)
 	return _result(errs)
 
 
