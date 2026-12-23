@@ -24,7 +24,8 @@
 #   -UiJobs <n> (Q02f D2; default 0 = auto = $DefaultUiJobs; with -Budget and no -Shots the UI shot groups run side by side up to n processes, overlapping the other steps, under the same free-memory gate; -UiJobs 1 = one after another)
 #   (Q02i D1-D3) with -Budget > 0, no -Shots and -TestJobs != 1 the test pieces join the UI / bot groups in one background pool while the foreground steps run beside it (session cap BRAVI_CHECK_SESSION_CAP, default = the machine cap 6, half of it while another tree is on the machine; no test piece starts in the last BRAVI_CHECK_TEST_LATE_SEC = 90 s of the budget). BRAVI_CHECK_OVERLAP=0 = the old order (all tests, then the rest).
 #   check.ps1 -Turn <name> -Full -Budget 120   # run again until CHECK is not PARTIAL (records are kept per unit in the cache)
-# Exit: 0 pass, 1 fail, 2 table / argument error, 3 no turn, 4 partial (budget stopped, nothing failed; no trusted mark).
+#   -UntilDone (Q02j) repeats this call as a child until no unit is left (each round takes and frees the turn; -Budget 0 = 450): check.ps1 -Turn <name> -Full -UntilDone
+# Exit: 0 pass, 1 fail ("FAIL (left N)" = units not run yet), 2 table / argument error, 3 no turn, 4 partial (budget stopped, nothing failed; no trusted mark).
 param(
 	[string]$Base = '',
 	[string]$Head = '',
@@ -46,7 +47,8 @@ param(
 	[int]$Budget = 0,
 	[int]$UiBatch = 40,
 	[int]$TestJobs = 0,
-	[int]$UiJobs = 0
+	[int]$UiJobs = 0,
+	[switch]$UntilDone
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -64,6 +66,84 @@ function Invoke-Git {
 	param([string[]]$GitArgs)
 	$o = & git -C $root -c core.quotepath=false @GitArgs 2>$null
 	return @($o | Where-Object { $_ -ne $null -and "$_" -ne '' })
+}
+
+# ---------------------------------------------------------------- -UntilDone (Q02j 7136): call this script as a child until no unit is left
+# A child is the plain one-call check, so turn, budget and the 600s limit work per round exactly as before and others can queue between rounds.
+if ($UntilDone -and -not $DryRun) {
+	if ($NoCache -or $Shots) { Write-Output 'CHECK: FAIL (-UntilDone with -NoCache|-Shots) exit 2'; exit 2 }
+	$uBudget = $Budget; if ($uBudget -eq 0) { $uBudget = 450 }
+	$uLog = $LogDir
+	if ($uLog -eq '') { $uLog = Join-Path $env:TEMP ('bravi-check\' + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$PID") }
+	New-Item -ItemType Directory -Force -Path $uLog | Out-Null
+	$passArgs = @()
+	foreach ($name in @($PSBoundParameters.Keys)) {
+		if (@('UntilDone', 'Budget', 'LogDir') -contains $name) { continue }
+		$val = $PSBoundParameters[$name]
+		if ($val -is [System.Management.Automation.SwitchParameter]) { if ($val.IsPresent) { $passArgs += "-$name" }; continue }
+		$text = @($val) -join ','
+		if ($text -ne '') { $passArgs += @("-$name", $text) }
+	}
+	$child = $PSCommandPath
+	if ($env:BRAVI_CHECK_UNTIL_CHILD) { $child = $env:BRAVI_CHECK_UNTIL_CHILD }
+	$waitCap = 60; if ($env:BRAVI_CHECK_UNTIL_WAIT_MIN -match '^\d+$') { $waitCap = [int]$env:BRAVI_CHECK_UNTIL_WAIT_MIN }
+	$stallCap = 2; if ($env:BRAVI_CHECK_UNTIL_STALL -match '^\d+$') { $stallCap = [int]$env:BRAVI_CHECK_UNTIL_STALL }
+	$roundCap = 40; if ($env:BRAVI_CHECK_UNTIL_ROUNDS -match '^\d+$') { $roundCap = [int]$env:BRAVI_CHECK_UNTIL_ROUNDS }
+	$oldSince = $env:BRAVI_CHECK_REUSE_SINCE
+	$uKey = ''; $lastLeft = -1; $stall = 0; $turnWaits = 0; $turnSecs = 0
+	$failRounds = New-Object System.Collections.Generic.List[string]
+	$endText = ''; $endCode = 1; $body = @()
+	try {
+		$env:BRAVI_CHECK_REUSE_SINCE = [string]$started.ToUniversalTime().Ticks
+		Write-Output "untildone: budget ${uBudget}s, logs $uLog"
+		for ($k = 1; $endText -eq ''; $k++) {
+			$rDir = Join-Path $uLog "r$k"
+			$childArgs = @($passArgs) + @('-Budget', "$uBudget", '-LogDir', $rDir)
+			$rStart = Get-Date
+			$out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $child @childArgs 2>&1 | ForEach-Object { "$_" })
+			$code = $LASTEXITCODE
+			$rTime = Format-Elapsed ((Get-Date) - $rStart).TotalSeconds
+			$text = ''; $key1 = ''; $left = 0; $waiting = $false; $waited = 0; $ran = 0; $reused = 0
+			foreach ($line in $out) {
+				# -cmatch: the head line starts with "check: ", the result line with "CHECK: "
+				if ($line -cmatch '^CHECK: (.+?)( \[[^\]]+\])?$') { $text = $Matches[1] }
+				elseif ($line -match '^check: tree \S+ \((dirty|clean)\) key (\S+)') { $key1 = $Matches[2] }
+				elseif ($line -match '^budget: stopped .* left (\d+) units') { $left = [int]$Matches[1] }
+				elseif ($line -match '^turn: still waiting(?: after (\d+)s)?') { $waiting = $true; if ($Matches[1]) { $waited = [int]$Matches[1] } }
+				elseif ($line -match '^cache: .*\(ran (\d+), reused (\d+)\)') { $ran = [int]$Matches[1]; $reused = [int]$Matches[2] }
+				elseif ($line -match '^cache: hit (\d+)/') { $reused = [int]$Matches[1] }
+			}
+			$body = @($out | Where-Object { $_ -cnotmatch '^CHECK: ' })
+			if ($text -eq '') { $text = "FAIL (child exit $code, no CHECK line)"; if ($code -eq 0) { $code = 1 } }
+			$isWait = ($code -eq 4) -and $waiting
+			if ($isWait) { Write-Output "round ${k}: turn still waiting [$rTime]" }
+			else { Write-Output "round ${k}: $text | left $left | ran $ran reused $reused [$rTime]" }
+			if ($text -like 'FAIL*') { $failRounds.Add($rDir) }
+			$oldKey = $uKey; if ($key1) { $uKey = $key1 }
+			$goOn = $false
+			if ($oldKey -and $key1 -and $key1 -ne $oldKey) { $endText = "PARTIAL (tree changed: $oldKey -> $key1)"; $endCode = 4 }
+			elseif ($code -eq 0) { $endText = $text; $endCode = 0 }
+			elseif ($isWait) {
+				$turnWaits++; $turnSecs += $waited
+				if ($turnSecs -ge ($waitCap * 60)) { $endText = 'PARTIAL (turn wait cap)'; $endCode = 4 } else { $goOn = $true }
+			}
+			elseif (($code -eq 4 -and $left -gt 0) -or ($code -eq 1 -and $text -match '^FAIL \(left \d+\)')) {
+				if ($lastLeft -ge 0 -and $left -ge $lastLeft) { $stall++ } else { $stall = 0 }
+				$lastLeft = $left
+				if ($stall -ge $stallCap) { $endText = "FAIL (stalled, left $left)"; $endCode = 1 } else { $goOn = $true }
+			}
+			else { $endText = $text; $endCode = $code }
+			if ($goOn -and $k -ge $roundCap) { $endText = "FAIL (round cap, left $([math]::Max(0, $lastLeft)))"; $endCode = 1 }
+		}
+		$rounds = $k - 1
+		$fr = '-'; if ($failRounds.Count -gt 0) { $fr = $failRounds -join ' ' }
+		$tail = @($body) + @("untildone: rounds $rounds, turn waits $turnWaits (${turnSecs}s), fail rounds $fr", "CHECK: $endText [$(Format-Elapsed ((Get-Date) - $started).TotalSeconds)]")
+		Set-Content -LiteralPath (Join-Path $uLog 'summary.txt') -Encoding UTF8 -Value $tail
+		Write-Output $tail
+	} finally {
+		if ($null -eq $oldSince) { Remove-Item Env:BRAVI_CHECK_REUSE_SINCE -ErrorAction SilentlyContinue } else { $env:BRAVI_CHECK_REUSE_SINCE = $oldSince }
+	}
+	exit $endCode
 }
 
 # ---------------------------------------------------------------- table and the repo facts it is checked against
@@ -715,11 +795,16 @@ function Compare-Count($a, $b) {
 $bypass = @{}
 if ($Shots) { $bypass['ui'] = $true; $bypass['opp'] = $true; $bypass['pat'] = $true; $bypass['step:counter'] = $true }
 $cached = @{}
+# Q02j 7137: inside one -UntilDone run the FAIL records it wrote itself are reused too, or failed units would eat every round
+$reuseSince = [long]0
+if ($env:BRAVI_CHECK_REUSE_SINCE -match '^\d+$') { $reuseSince = [long]$env:BRAVI_CHECK_REUSE_SINCE }
+$reusedFail = New-Object System.Collections.Generic.List[string]
 foreach ($u in $units) {
 	$skip = $NoCache -or $bypass.ContainsKey($u.Kind) -or ($u.Kind -eq 'step' -and $bypass.ContainsKey("step:$($u.Step)"))
 	$rec = $null
 	if (-not $skip -and $tree) { $rec = Read-Record $key $u.Id }
 	if ($rec -and $rec.Ok) { $cached[$u.Id] = $rec }
+	elseif ($rec -and $reuseSince -gt 0 -and (Get-Item -LiteralPath (Get-UnitFile $key $u.Id)).LastWriteTimeUtc.Ticks -ge $reuseSince) { $cached[$u.Id] = $rec; $reusedFail.Add($u.Id) }
 }
 $prevRec = @{}
 if ($NoCache -and $tree) { foreach ($u in $units) { $r = Read-Record $key $u.Id; if ($r) { $prevRec[$u.Id] = $r } } }
@@ -809,6 +894,7 @@ $ranCount = 0
 $newRec = @{}
 # -Budget: a group of units is skipped (not failed) once the time is up; the first group of a call always starts
 $budgetSkipped = New-Object System.Collections.Generic.List[string]
+$startedIds = New-Object System.Collections.Generic.HashSet[string]
 $budgetStarts = 0
 $budgetDone = 0
 $budgetStopSec = 0
@@ -857,6 +943,7 @@ function Test-BudgetStop([string[]]$ids, [int]$lead = 0) {
 		}
 	}
 	$script:budgetStarts++
+	foreach ($sid in $ids) { $null = $script:startedIds.Add($sid) }
 	$script:budgetDone += @($ids).Count
 	return $false
 }
@@ -1535,6 +1622,22 @@ if (-not $needGodot) {
 # ---------------------------------------------------------------- report from the records (cached + new)
 function Get-Rec([string]$id) { if ($newRec.ContainsKey($id)) { return $newRec[$id] }; if ($cached.ContainsKey($id)) { return $cached[$id] }; return $null }
 function Test-Pending([string]$id) { return ($budgetSkipped.Contains($id) -and -not (Get-Rec $id)) }
+# Q02j 7137: a unit that started but left no record would rerun every -UntilDone round, so it gets a FAIL record here
+if ($reuseSince -gt 0) {
+	foreach ($id in @($startedIds)) {
+		if ($budgetSkipped.Contains($id) -or (Get-Rec $id)) { continue }
+		$hit = @()
+		if ($id -like 'ui.*') { $hit = @($failLines | Where-Object { $_ -like 'ui:*' }) }
+		elseif ($id -match '^test\.(.+)\.[^.]+$') { $stem = $Matches[1]; $hit = @($failLines | Where-Object { $_.Contains($stem) }) }
+		$why = 'ran but wrote no record (process ended before its lines)'
+		if ($hit.Count -gt 0) { $why = [string]$hit[0] }
+		$lines = @("FAIL no record: $why")
+		Write-Record $key $id $false 0 $lines
+		$newRec[$id] = @{ Ok = $false; Secs = 0; Lines = $lines }
+		$anyFail = $true
+		if ($failLines.Count -lt 30) { $failLines.Add("${id}: FAIL no record: $why") }
+	}
+}
 $reused = $cached.Count
 foreach ($layer in @('fast', 'stats')) {
 	$labels = New-Object System.Collections.Generic.List[string]
@@ -1609,6 +1712,11 @@ foreach ($u in @($units | Where-Object { $_.Kind -eq 'bot' -and -not $_.Expanded
 	Out-Line ("bots $($u.Bot): $state lines $(if ($r) { $r.Lines.Count } else { 0 }) (see bots.txt / step logs)" + (Get-CompareText @($u.Id)))
 }
 if ($compareLines.Count -gt 0) { Set-Content -LiteralPath (Join-Path $LogDir 'compare.txt') -Encoding UTF8 -Value @($compareLines) }
+foreach ($id in $reusedFail) {
+	$why = @($cached[$id].Lines | Where-Object { $_ -match 'FAIL|ERROR' } | Select-Object -First 2)
+	if ($why.Count -eq 0) { $why = @('failed in an earlier round') }
+	foreach ($w in $why) { if ($failLines.Count -lt 30) { $failLines.Add("${id}: $w") } }
+}
 if ($failLines.Count -eq 0) { Out-Line 'fail: -' }
 else { Out-Line 'fail:'; foreach ($l in @($failLines | Select-Object -First 10)) { Out-Line "  $l" } }
 $cdir = '-'; if ($tree) { $cdir = Get-TreeDir $key }
@@ -1619,6 +1727,10 @@ if (-not $anyFail -and $budgetSkipped.Count -eq 0 -and $tree -and -not $usePaths
 	$td = Join-Path $cacheRoot $key
 	New-Item -ItemType Directory -Force -Path $td | Out-Null
 	Set-Content -LiteralPath (Join-Path $td "trusted-$godotKey.txt") -Encoding UTF8 -Value @("trusted $(Get-Date -Format s) base $baseCommit")
+	# Q02j 7139: also under the raw tree, which the base search reads for all 50 ancestors (keys only for the nearest 10)
+	$rtd = Join-Path $cacheRoot $tree
+	New-Item -ItemType Directory -Force -Path $rtd | Out-Null
+	Set-Content -LiteralPath (Join-Path $rtd "trusted-$godotKey.txt") -Encoding UTF8 -Value @("trusted $(Get-Date -Format s) base $baseCommit")
 }
 # keep at most 300 tree folders
 if (Test-Path -LiteralPath $cacheRoot) {
@@ -1630,6 +1742,7 @@ if ($budgetSkipped.Count -gt 0) {
 	Out-Line "budget: stopped at $($budgetStopSec)s, done $budgetDone units, left $($budgetSkipped.Count) units ($leftNames) -- run the same command again to continue"
 }
 Out-Line "logs: $LogDir"
-if ($anyFail) { Finish 1 'FAIL' }
+# Q02j 7135: a FAIL with units still unrun says so on the last line (exit code stays 1)
+if ($anyFail) { if ($budgetSkipped.Count -gt 0) { Finish 1 "FAIL (left $($budgetSkipped.Count))" } else { Finish 1 'FAIL' } }
 if ($budgetSkipped.Count -gt 0) { Finish 4 'PARTIAL' }
 Finish 0 'OK'
