@@ -36,6 +36,8 @@ $argList += $imgArgs
 if ($DryRun) { Get-Content (Join-Path $work 'cmd.txt'); exit 0 }
 
 $cmd = Join-Path $env:APPDATA 'npm\codex.cmd'
+# R13i2b (same line as G06c): on a PC without the npm install, use the codex on PATH (desktop app shim).
+if (-not (Test-Path $cmd)) { $cmd = (Get-Command codex -ErrorAction Stop).Source }
 $p = Start-Process -FilePath $cmd -ArgumentList $argList -WorkingDirectory $work -RedirectStandardInput (Join-Path $work 'prompt.txt') -RedirectStandardOutput (Join-Path $work 'events.jsonl') -RedirectStandardError (Join-Path $work 'err.txt') -NoNewWindow -PassThru
 $p | Wait-Process -Timeout $TimeoutSec -ErrorAction SilentlyContinue
 $timedOut = $false
