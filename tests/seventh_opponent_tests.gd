@@ -461,7 +461,10 @@ func _t142_route(errs: Array[String], gul: OpponentData, route: AttackData) -> v
 	var withdraw: bool = bool(spec[0])
 	var rows: Array = spec[2]
 	var count := rows.size()
+	# 치고 빠지기는 첫 높이가 달라도 다리가 열린다. 같은 찌르기로 추격 시각을 잰다.
 	var cfg := Bot.first_blood_cfg()
+	cfg["counter_fn"] = func(ev: Dictionary) -> Variant:
+		return [DT.Direction.CENTER, DT.Height.LOW] if float(ev["recovery"]) > 0.0 else null
 	if withdraw:
 		cfg["counter_delay"] = 0.25
 	var opp: OpponentData = _f._drill_opp(gul, _f._solo(route))

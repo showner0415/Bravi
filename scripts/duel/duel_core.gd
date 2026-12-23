@@ -24,6 +24,8 @@ const End := DuelTypes.EndReason
 const Fc := DuelTypes.Forecast
 const BASIC_PARTS := (1 << Part.TORSO) | (1 << Part.SWORD_ARM) | (1 << Part.LEGS)
 const LONG_RECOVERY := 1.2
+const Stage := OpponentData.OpeningStage
+const QUICK_PARTS := (1 << Part.TORSO) | (1 << Part.LEGS)
 
 ## 맞받음의 창(계획 058b, 결정 1013): 없음 / 이르다(막힘, 대가 없음) / 창 안(닿는다).
 const MEET_NONE := 0
@@ -308,22 +310,109 @@ func attack_windup(direction: int, height: int) -> float:
 	return windup if extra == 0.0 else maxf(windup + extra, PartEffectData.MIN_WINDUP)
 
 
+## 한 부위를 여러 칸에서 겨눌 수 있다. 송곳이 없는 열의 조준표만 합쳐서 남긴다.
+func _aimable_parts(covered: Array[int]) -> int:
+	var table := opponent_data.aim_table
+	if table.is_empty() and covered.is_empty():
+		return BASIC_PARTS | (1 << Part.HEAD) | (1 << (Part.HAT if opponent_has_hat else Part.SWORD_HAND))
+	var mask := 0
+	for direction in 3:
+		if covered.has(direction):
+			continue
+		for height in 3:
+			mask |= 1 << aim_part(direction, height, opponent_data.sword_side, opponent_has_hat, table)
+	return mask
+
+
 ## 예고 때는 일반 막기 후보, 회수 중에는 지금 열린 부위다. 0은 자세 제한이 없는 공격이다.
 ## 거리·회수 종료와 실제 타격까지의 시간은 이 표와 별도로 판정한다.
 func counter_parts() -> int:
-	var top := 1 << (Part.HAT if opponent_has_hat else Part.SWORD_HAND)
 	if brain.state == OpS.STAGGER and uses_pose_openings:
-		return BASIC_PARTS | top | (1 << Part.HEAD)
+		return _aimable_parts([])
 	var mask := brain.pose_openings()
 	if mask == 0:
 		return 0
-	if brain.parried_open:
-		mask = BASIC_PARTS
-	if brain.parried_open or brain.pattern_root.recovery_time >= LONG_RECOVERY:
-		mask |= top
+	var covered: Array[int] = []
+	if brain.state == OpS.TELL:
+		covered = brain.pattern_root.cover_columns
+	elif spike_live():
+		covered = covered_dirs
+	var available := _aimable_parts(covered)
+	mask &= available
+	# 송곳이 몸통을 가린 경우에도 남은 열에서 빠르게 받아칠 곳을 남긴다.
+	if not (mask & QUICK_PARTS):
+		mask |= available & QUICK_PARTS
+	var long_gap := brain.pattern_root.recovery_time >= LONG_RECOVERY
+	var top := available & (1 << (Part.HAT if opponent_has_hat else Part.SWORD_HAND))
+	var stage := opponent_data.opening_stage()
+	if stage == Stage.EARLY:
+		if brain.parried_open:
+			mask = available & BASIC_PARTS
+		if brain.parried_open or long_gap:
+			mask |= top
+	else:
+		mask = _narrow_parts(stage, mask, available, top, long_gap, covered)
 	if brain.state == OpS.RECOVERY and head_open_at(time):
-		mask |= 1 << Part.HEAD
+		mask |= available & (1 << Part.HEAD)
 	return mask
+
+
+## 일반 막기의 첫 선택은 패리해도 남긴다. 머리와 무너짐은 이 개수 제한을 받지 않는다.
+func _narrow_parts(stage: int, basic: int, available: int, top: int, long_gap: bool, covered: Array[int]) -> int:
+	var first := 1 << Part.TORSO if brain.strike_heights[0] == Hgt.LOW else 1 << Part.LEGS
+	if not (first & basic):
+		first = basic & QUICK_PARTS
+	if stage == Stage.FINAL:
+		var candidates := basic if long_gap else basic & QUICK_PARTS
+		if candidates != first:
+			first = _opposite_part(candidates, first, covered)
+	if not brain.parried_open:
+		if stage == Stage.MIDDLE and long_gap:
+			var second := basic & (1 << Part.SWORD_ARM)
+			if not second:
+				second = top if top else basic & ~first
+			return first | second
+		return first
+
+	var limit := 3 if stage == Stage.MIDDLE or (stage == Stage.LATE and long_gap) else 2
+	var result := first | top
+	var count := 2 if top else 1
+	for extra in [basic & ~first, 1 << Part.SWORD_ARM, 1 << Part.TORSO, 1 << Part.LEGS]:
+		if count >= limit:
+			break
+		var add: int = extra & available & ~result
+		if add:
+			result |= add
+			count += 1
+	return result
+
+
+## 같은 부위가 여러 칸에 걸치면 반대 칸까지의 최소 거리와 막은 칸까지의 최소 거리를 따로 잰다.
+func _opposite_part(candidates: int, preferred: int, covered: Array[int]) -> int:
+	var guard := brain.last_guard_cell()
+	var target := Vector2i(2, 2) - guard
+	var best := preferred
+	var best_score := -100
+	for part in [Part.TORSO, Part.SWORD_ARM, Part.LEGS]:
+		if not (candidates & (1 << part)):
+			continue
+		var to_target := 9
+		var from_guard := 9
+		for direction in 3:
+			if covered.has(direction):
+				continue
+			for height in 3:
+				if aim_part(direction, height, opponent_data.sword_side, opponent_has_hat, opponent_data.aim_table) != part:
+					continue
+				var cell := Vector2i(direction, height)
+				to_target = mini(to_target, cell.distance_squared_to(target))
+				from_guard = mini(from_guard, cell.distance_squared_to(guard))
+		# 제곱거리의 최댓값은 8이다. 가운데 중단만 반대 칸이 자기 자신이라 이동을 우선한다.
+		var score := from_guard if target == guard else from_guard - 9 * to_target
+		if score > best_score or (score == best_score and (1 << part) == preferred):
+			best_score = score
+			best = 1 << part
+	return best
 
 
 ## 내 공격이 닿는가의 답 하나. _judge_attack이 부른다.

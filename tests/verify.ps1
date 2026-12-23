@@ -453,7 +453,7 @@ $extra = @{
 	# Plan 087 decision 2516: relic/physician chains, opening 3 (relic2 patient + habits, relic4 parry + disarm counter like wed1).
 	relic2 = @('-Commission', 'res://data/commissions/chains/relic_2.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Patient', '-Habits')
 	relic4 = @('-Commission', 'res://data/commissions/chains/relic_4.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '5', '-Guard', 'parry', '-Jitter', '0.15', '-Counter', 'disarm', '-Finisher', 'off')
-	phys1 = @('-Commission', 'res://data/commissions/chains/physician_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', 'last', '-Finisher', 'off')
+	phys1 = @('-Commission', 'res://data/commissions/chains/physician_1.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Tier', '6', '-Finisher', 'off')
 	# Plan R08a decision 5008: the bot does not know the extra conditions and plays as usual; read the "modscore," line (run with -Only r08athrust,r08aretreat; not in the -Stats list).
 	r08athrust = @('-Commission', 'res://data/trials/r08a_no_thrust.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Counter', 'thrust')
 	r08aretreat = @('-Commission', 'res://data/trials/r08a_no_retreat.tres', '-Opening', '3', '-Nine', '-Runs', '60', '-Dive', 'retreat')

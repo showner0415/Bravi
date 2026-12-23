@@ -452,8 +452,13 @@ func _t127_values(errs: Array[String], ago: OpponentData, route: AttackData, lab
 	var arm_aim := [DT.Direction.LEFT, DT.Height.MID]
 	var head_aim := [DT.Direction.CENTER, DT.Height.HIGH]
 	var parry_step := {"step_fn": _f._step_only(n - 1, &"parry")}
-	# 쥔 손: 타격 직후의 중단 찌르기는 닿고, 0.25초 뒤의 칼 쪽 중단 베기는 늦다(빈틈 안에 눌렀으니 섣부른 공격이 아니다).
-	_expect_attack(errs, "[가·%s·쥠·찌르기]" % label, _first_attack(ago, solo, _counter_cfg(thrust_aim, 0.0, {}), n), AR.GRAZE, P.TORSO, ago, false)
+	# 중단 엇박에는 팔과 다리가 열린다. 즉시 다리를 찌르면 닿고, 0.25초 뒤 팔 베기는 늦다.
+	var body := _first_attack(ago, solo, _counter_cfg(thrust_aim, 0.0, {}), n)
+	_expect_attack(errs, "[가·%s·쥠·몸통]" % label, body, AR.BLOCKED, P.TORSO, ago, false)
+	if not body.get("part_guarded", false):
+		errs.append("%s 엇박 중단에서 몸통을 가리지 않음" % label)
+	var leg_aim := [DT.Direction.CENTER, DT.Height.LOW]
+	_expect_attack(errs, "[가·%s·쥠·다리]" % label, _first_attack(ago, solo, _counter_cfg(leg_aim, 0.0, {}), n), AR.GRAZE, P.LEGS, ago, false)
 	var late: Dictionary = _first_attack(ago, solo, _counter_cfg(arm_aim, 0.25, {}), n)
 	_expect_attack(errs, "[가·%s·쥠·0.25초 뒤의 팔 베기]" % label, late, AR.BLOCKED, P.SWORD_ARM, ago, false)
 	if not late.is_empty() and float(late["t"]) < float(held_strikes[n - 1]["t"]) + route.recovery_time:

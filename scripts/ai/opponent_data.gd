@@ -2,6 +2,9 @@ class_name OpponentData
 extends Resource
 ## 상대 한 명의 데이터. OpponentBrain은 이 값을 읽기만 하고 고치지 않는다.
 
+const POSE_TABLE := preload("res://data/pose_openings.tres")
+enum OpeningStage { EARLY, MIDDLE, LATE, FINAL }
+
 @export var display_name := "상대"
 ## 칼 든 팔이 화면의 어느 쪽에 보이는가 (LEFT 또는 RIGHT).
 @export var sword_side: DuelTypes.Direction = DuelTypes.Direction.LEFT
@@ -71,6 +74,8 @@ extends Resource
 @export var style_name := ""
 ## 2단부터 담는다(1단은 attacks). 날이 오름차순이어야 하고 개수에 상한이 없다(결정 579).
 @export var tiers: Array[StyleTier] = []
+## 원본은 1단(0). 연습·의뢰에서 다시 복제해도 선택한 단이 남는다.
+@export_storage var tier_index := 0
 
 @export_group("빈틈의 확률 (계획 036c)")
 ## 막힘·패리가 빈틈이 될 확률의 바탕(1일차, 업그레이드 없음). 1.0 이상이면 이 규칙이 꺼진 상대다: 날에 깎이지 않고 난수도 부르지 않는다(결정 396).
@@ -127,10 +132,21 @@ func graze_cells(part: int) -> int:
 	return maxi(cells, 1)
 
 
+## 같은 공격을 빌려 써도 검술마다 노출 부위가 다르다. 공격별 지정이 있으면 먼저 쓴다.
+func pose_parts(root: AttackData, first_height: int) -> int:
+	if not use_heights:
+		return 0
+	if root.openings.has(first_height):
+		return root.openings[first_height]
+	return POSE_TABLE.lookup(style_name, root.direction, first_height, root.signature)
+
+
 ## 높이를 끈 옛 규칙 사본에서는 높이 없는 큰 베기도 제한하지 않는다.
 func uses_pose_openings() -> bool:
 	if not use_heights:
 		return false
+	if POSE_TABLE.styles.has(style_name):
+		return true
 	var roots := attacks.duplicate()
 	for habit in habits:
 		if habit != null and habit.response != null:
@@ -142,6 +158,10 @@ func uses_pose_openings() -> bool:
 			if not variant.openings.is_empty():
 				return true
 	return false
+
+
+func opening_stage() -> int:
+	return floori(4.0 * tier_index / tier_count())
 
 
 ## 그 날의 단 번호(1단이 0). 맞는 단이 없거나 day가 0 이하면 0.
@@ -159,9 +179,9 @@ func tier_for_day(day: int) -> int:
 func at_tier(index: int) -> OpponentData:
 	if index <= 0 or tiers.is_empty():
 		return self
-	var tier: StyleTier = tiers[mini(index, tiers.size()) - 1]
 	var copy := duplicate() as OpponentData
-	copy.attacks = tier.attacks.duplicate()
+	copy.tier_index = mini(index, tiers.size())
+	copy.attacks = tiers[copy.tier_index - 1].attacks.duplicate()
 	return copy
 
 

@@ -272,9 +272,16 @@ func current_height() -> int:
 
 ## 후속 타격이 바뀌어도 첫 예고와 같은 표를 읽는다. 대기·중단 시 뿌리도 함께 지워진다.
 func pose_openings() -> int:
-	if pattern_root == null or strike_heights.is_empty() or not data.use_heights:
+	if pattern_root == null or strike_heights.is_empty():
 		return 0
-	return pattern_root.openings.get(strike_heights[0], 0)
+	return data.pose_parts(pattern_root, strike_heights[0])
+
+
+## 첫 예고에서 이미 뽑은 연타의 끝 칸. 지금 막는 칸이나 마우스 위치에는 흔들리지 않는다.
+func last_guard_cell() -> Vector2i:
+	var last := pattern_root if pattern_root.chain.is_empty() else pattern_root.chain.back() as AttackData
+	var height: int = strike_heights.back()
+	return Vector2i(last.direction, height if height >= 0 else DuelTypes.Height.MID)
 
 
 ## 한 타격의 높이를 뽑는다. 뽑을 것이 둘 이상일 때만 난수를 부른다(결정 383·385).

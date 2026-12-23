@@ -41,6 +41,16 @@ const TELL_PROGRESS := 0.5
 ## kind: strike(막은 타격 뒤 d초) · graze_tell(스친 뒤 다음 예비 동작) · graze_now(스친 직후) · tell(예비 동작 한가운데).
 ## roll: 그 패턴의 빈틈 굴림을 이 값으로 고정(0이면 열리고 0.99면 안 열린다). 기본 장 다섯의 body-before · arm-before가 P2-2의 장이다.
 const EXTRA := [
+	{"name": "tier9-tell", "tier": 9, "kind": "tell", "attack": "오른쪽 베기", "height": DT.Height.MID, "guard": &"hold"},
+	{"name": "tier9-open", "tier": 9, "kind": "strike", "attack": "오른쪽 베기", "height": DT.Height.MID, "guard": &"hold", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
+	{"name": "tier9-parry", "tier": 9, "kind": "strike", "attack": "오른쪽 베기", "height": DT.Height.MID, "guard": &"parry", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.PARRIED, "expect": "open"},
+	{"name": "sweep-high", "kind": "tell", "opponent": "res://data/opponents/opponent_02.tres", "attack": "휩쓸기", "variant": 0, "guard": &"hold"},
+	{"name": "stairs-high", "kind": "tell", "opponent": "res://data/opponents/opponent_04.tres", "attack": "층층 찌르기", "guard": &"hold"},
+	{"name": "sweep-hat", "kind": "strike", "opponent": "res://data/opponents/opponent_02.tres", "commission": "res://data/commissions/variants/guild_hat.tres", "attack": "휩쓸기", "variant": 0, "guard": &"hold", "roll": 0.0, "d": 0.2, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
+	{"name": "boar-low", "kind": "strike", "opponent": "res://data/opponents/opponent_09.tres", "attack": "엄니 왼", "height": DT.Height.LOW, "guard": &"hold", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
+	{"name": "single-column", "kind": "strike", "opponent": "res://data/opponents/opponent_17.tres", "attack": "자리 잡기", "guard": &"hold", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
+	{"name": "withdraw-far", "kind": "strike", "opponent": "res://data/opponents/opponent_07.tres", "attack": "치고 빠지기", "guard": &"hold", "roll": 0.0, "d": 0.1, "result": DT.StrikeResult.BLOCKED, "expect": "far"},
+	{"name": "withdraw-close", "kind": "strike", "opponent": "res://data/opponents/opponent_07.tres", "attack": "치고 빠지기", "guard": &"hold", "roll": 0.0, "d": 0.1, "result": DT.StrikeResult.BLOCKED, "expect": "chased"},
 	{"name": "pose-high", "kind": "tell", "attack": "왼쪽 베기", "height": DT.Height.HIGH, "guard": &"hold"},
 	{"name": "pose-mid", "kind": "tell", "attack": "왼쪽 베기", "height": DT.Height.MID, "guard": &"hold"},
 	{"name": "pose-mid-open", "kind": "strike", "attack": "왼쪽 베기", "height": DT.Height.MID, "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
@@ -50,7 +60,7 @@ const EXTRA := [
 	{"name": "flash-closed-06", "kind": "strike", "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "opening": 0.4, "roll": 0.99, "d": 0.06, "result": DT.StrikeResult.BLOCKED, "expect": "closed"},
 	{"name": "flash-chain-06", "kind": "strike", "attack": "이어 베기", "stop": "first", "guard": &"hold", "roll": 0.0, "d": 0.06, "result": DT.StrikeResult.BLOCKED, "expect": "next"},
 	{"name": "day-firstblood-arm", "kind": "graze_tell", "commission": FIRST_BLOOD_PATH, "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.15, "part": DT.Part.SWORD_ARM, "result": DT.StrikeResult.BLOCKED},
-	{"name": "day-spar-legs", "kind": "graze_now", "commission": SPAR_PATH, "opponent": AGOSTINO_PATH, "attack": "왼쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.15, "part": DT.Part.LEGS, "result": DT.StrikeResult.BLOCKED},
+	{"name": "day-spar-legs", "kind": "graze_now", "commission": SPAR_PATH, "opponent": AGOSTINO_PATH, "attack": "오른쪽 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.15, "part": DT.Part.LEGS, "result": DT.StrikeResult.BLOCKED},
 	{"name": "day-dive-both", "kind": "tell", "commission": USURER_PATH, "opponent": LORENZO_PATH, "attack": "뛰어드는 찌르기", "guard": &"hold"},
 	{"name": "day-head-open", "kind": "strike", "commission": FIRST_BLOOD_PATH, "attack": "큰 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 0.3, "result": DT.StrikeResult.BLOCKED, "expect": "head_open"},
 	{"name": "day-head-closed", "kind": "strike", "commission": FIRST_BLOOD_PATH, "attack": "큰 베기", "stop": "last", "guard": &"hold", "roll": 0.0, "d": 1.0, "result": DT.StrikeResult.BLOCKED, "expect": "head_shut"},
@@ -262,6 +272,7 @@ func _aim_for(core: DuelCore, part: int) -> Array:
 ## 판 P2의 장 하나: 데이터 그대로의 상대가 그 공격만 내는 판을 열고 kind대로 놓는다. 어긋나면 counter 줄에 FAIL을 낸다.
 func _pose_extra(item: Dictionary) -> void:
 	var opponent := load(String(item.get("opponent", OPPONENT_PATH))) as OpponentData
+	opponent = opponent.at_tier(int(item.get("tier", 1)) - 1)
 	var atk: AttackData = opponent.attacks[0]
 	for candidate in opponent.attacks:
 		if candidate.attack_name == String(item["attack"]):
@@ -271,6 +282,8 @@ func _pose_extra(item: Dictionary) -> void:
 	for habit in opponent.habits:
 		if habit.response != null and habit.response.attack_name == String(item["attack"]):
 			atk = habit.response
+	if item.has("variant"):
+		atk = atk.variants[int(item["variant"])] as AttackData
 	var solo := atk.duplicate() as AttackData
 	var no_variants: Array[Resource] = []
 	solo.variants = no_variants
@@ -322,6 +335,10 @@ func _pose_extra(item: Dictionary) -> void:
 		return
 	_run_to(core, bot, float(seen["strike_t"]) + float(item["d"]) + PRESS_EPS, -1)
 	if kind == "strike":
+		if item["expect"] == "chased":
+			core.set_guard(false)
+			core.step(1)
+			_run_to(core, bot, core.time + 0.4, DT.OpponentState.RECOVERY)
 		var why := _expect_extra(core, String(item["expect"]))
 		if why != "":
 			_fail_extra(item, why)
@@ -393,6 +410,11 @@ func _press_part(core: DuelCore, bot: Bot, seen: Dictionary, part: int) -> Strin
 func _expect_extra(core: DuelCore, expect: String) -> String:
 	var brain := core.brain
 	match expect:
+		"far", "chased":
+			var far := expect == "far"
+			var label := _node.get_node("HUD").find_child("OpeningLabel", true, false) as Label
+			if brain.state != DT.OpponentState.RECOVERY or (core.distance == DT.Distance.FAR) != far or label.visible == far:
+				return "추격 거리와 반격 표시 불일치"
 		"open":
 			if brain.state != DT.OpponentState.RECOVERY:
 				return "빈틈이 열리지 않음"

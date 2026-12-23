@@ -22,17 +22,22 @@ const RULES_PATH := "res://data/duel_rules.tres"
 const STYLE_NAME := "교본대로"
 ## 고유 색(결정 2331): 올리브빛.
 const SIG_COLOR := Color(0.4, 0.6, 0.15, 1.0)
-const FROM_DAYS: Array[int] = [41, 44, 47, 50, 55]
+const FROM_DAYS: Array[int] = [41, 44, 47, 50, 55, 186]
 ## 6단 늦은 단(결정 2620): 셋째 앞에서 한 박을 더 쉰다. 걸음 둘 가운데 마지막 하나만 1.3이다.
 const LATE_NAME := "교본에 없는 박"
 const LATE_HINT := "하나, 둘 — 셋"
 const HELD_TELL := 1.3
 const LATE_TIER_INDEX := 5
 const WANT_LATE := 2
+## 7단 앞당긴 셈(결정 3147): 넘김과 같은 칸에서 송곳만 처음 연 줄에 선다.
+const SETTLE_NAME := "앞당긴 셈"
+const SETTLE_TIER_INDEX := 6
+const WANT_SETTLE := 2
 ## 단마다의 공격 이름(결정 2332). 순서는 상관없다.
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "교본대로", "겹찌르기"],
@@ -134,17 +139,19 @@ func t431_twelfth_opponent() -> String:
 	if Stage6.ART_PENDING.has("opponent_12.tres"):
 		errs.append("stage6_tests.gd ART_PENDING에 opponent_12.tres가 아직 있다(082b가 비웠다)")
 	# ④ 단 여섯 · 날.
-	if ferr.tier_count() != 6 or ferr.tiers.size() != FROM_DAYS.size():
-		errs.append("단 %d개 (기대 6)" % ferr.tier_count())
+	if ferr.tier_count() != 7 or ferr.tiers.size() != FROM_DAYS.size():
+		errs.append("단 %d개 (기대 7)" % ferr.tier_count())
 	else:
 		for i in FROM_DAYS.size():
 			if ferr.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 날 %d (기대 %d)" % [i + 2, ferr.tiers[i].from_day, FROM_DAYS[i]])
-	var day_tiers := [ferr.tier_for_day(40), ferr.tier_for_day(41), ferr.tier_for_day(43), ferr.tier_for_day(44), ferr.tier_for_day(46), ferr.tier_for_day(47), ferr.tier_for_day(49), ferr.tier_for_day(50), ferr.tier_for_day(54), ferr.tier_for_day(55), ferr.tier_for_day(99)]
-	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]:
-		errs.append("날이 단을 못 고른다 (40 · 41 · 43 · 44 · 46 · 47 · 49 · 50 · 54 · 55 · 99 → %s)" % str(day_tiers))
+	var day_tiers := [ferr.tier_for_day(40), ferr.tier_for_day(41), ferr.tier_for_day(43), ferr.tier_for_day(44), ferr.tier_for_day(46), ferr.tier_for_day(47), ferr.tier_for_day(49), ferr.tier_for_day(50), ferr.tier_for_day(54), ferr.tier_for_day(55), ferr.tier_for_day(99), ferr.tier_for_day(185), ferr.tier_for_day(186)]
+	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6]:
+		errs.append("날이 단을 못 고른다 (40 · 41 · 43 · 44 · 46 · 47 · 49 · 50 · 54 · 55 · 99 · 185 · 186 → %s)" % str(day_tiers))
 	if ferr.style_label(1) != "페루초 · 교본대로" or ferr.style_label(41) != "페루초 · 교본대로 2단" or ferr.style_label(99) != "페루초 · 교본대로 6단":
 		errs.append("style_label '%s' · '%s' · '%s'" % [ferr.style_label(1), ferr.style_label(41), ferr.style_label(99)])
+	if ferr.style_label(186) != "페루초 · 교본대로 7단":
+		errs.append("style_label(186) '%s' (기대 '페루초 · 교본대로 7단')" % ferr.style_label(186))
 	var lists := _s._tier_lists(ferr)
 	if lists.size() != TIER_NAMES.size():
 		errs.append("단의 목록 %d개 (기대 %d)" % [lists.size(), TIER_NAMES.size()])
@@ -337,13 +344,21 @@ func t432_by_the_book() -> String:
 		for text in _layer_errors(sigs, k >= 4):
 			errs.append("[② %d단] %s" % [k + 1, text])
 		var late_count := 0
+		var settle_count := 0
 		for route in sigs:
 			if route.attack_name == LATE_NAME:
 				late_count += 1
-		if k != LATE_TIER_INDEX and late_count > 0:
-			errs.append("[⑥ %d단] '%s' 길이 %d단 밖에 있다" % [k + 1, LATE_NAME, LATE_TIER_INDEX + 1])
-		elif k == LATE_TIER_INDEX and late_count != WANT_LATE:
+			elif route.attack_name == SETTLE_NAME:
+				settle_count += 1
+		# 6단의 늦은 박은 7단도 품는다(7단은 6단의 길 위에 새 길을 더한다 — 결정 3147).
+		if k < LATE_TIER_INDEX and late_count > 0:
+			errs.append("[⑥ %d단] '%s' 길이 %d단 앞에 있다" % [k + 1, LATE_NAME, LATE_TIER_INDEX + 1])
+		elif k >= LATE_TIER_INDEX and late_count != WANT_LATE:
 			errs.append("[⑥ %d단] '%s' 길 %d개 (기대 %d)" % [k + 1, LATE_NAME, late_count, WANT_LATE])
+		if k < SETTLE_TIER_INDEX and settle_count > 0:
+			errs.append("[⑥ %d단] '%s' 길이 %d단부터 선다" % [k + 1, SETTLE_NAME, SETTLE_TIER_INDEX + 1])
+		elif k >= SETTLE_TIER_INDEX and settle_count != WANT_SETTLE:
+			errs.append("[⑥ %d단] '%s' 길 %d개 (기대 %d)" % [k + 1, SETTLE_NAME, settle_count, WANT_SETTLE])
 		for text in _shape_errors(sigs):
 			errs.append("[③ %d단] %s" % [k + 1, text])
 	for habit in ferr.habits:
@@ -360,6 +375,8 @@ func t432_by_the_book() -> String:
 	_check_bent(errs, ferr)
 	# ⑥ 늦은 박을 코어로 잰다(6단).
 	_check_late_core(errs, ferr, lists)
+	# ⑥ 앞당긴 셈을 코어로 잰다(7단).
+	_check_settle_core(errs, ferr, lists)
 	return _ok(errs)
 
 
@@ -394,6 +411,75 @@ func _check_late_core(errs: Array[String], ferr: OpponentData, lists: Array) -> 
 			errs.append("[⑥ 방향 %d] 마지막 STRIKE의 cover %s (기대 %s)" % [int(route.direction), str(last.get("cover", "없음")), str(want_cover)])
 	if found != WANT_LATE:
 		errs.append("[⑥] 6단의 늦은 길 %d개 (기대 %d)" % [found, WANT_LATE])
+
+
+## ⑥ 7단의 앞당긴 셈 길마다 쥔 손에 넷이 다 막히고, 타격 사이가 걸음의 예비이며, 끝 빈틈 1.0에 가림이 첫 타격의 줄이다(결정 3147).
+## 가림은 빈틈에 읽지 않는 손(cover_read_fn 거짓)으로 잰다 — 마지막 타격의 줄은 비어 걸리지 않고 첫 타격의 줄은 걸린다.
+func _check_settle_core(errs: Array[String], ferr: OpponentData, lists: Array) -> void:
+	var found := 0
+	for route in _sig_routes(lists[SETTLE_TIER_INDEX]):
+		if route.attack_name != SETTLE_NAME:
+			continue
+		found += 1
+		var solo: AttackData = _f._solo(route)
+		var n := 1 + solo.chain.size()
+		var opp: OpponentData = _f._drill_opp(ferr, solo)
+		var core: DuelCore = _f._play(opp, {}, _f._stop_strikes(n), 30.0)
+		var strikes: Array[Dictionary] = core.record.of_type(DuelRecord.STRIKE)
+		var want_results: Array = []
+		for i in n:
+			want_results.append(DuelTypes.StrikeResult.BLOCKED)
+		if not _f._is(strikes, want_results):
+			errs.append("[⑥ 앞당긴 셈 방향 %d] 결과 %s (기대 막힘 %d번)" % [int(route.direction), _f._result_text(strikes), n])
+			continue
+		for i in range(1, n):
+			var gap := float(strikes[i]["t"]) - float(strikes[i - 1]["t"])
+			var want_gap: float = (solo.chain[i - 1] as AttackData).tell_time
+			if absf(gap - want_gap) > TIME_TOL:
+				errs.append("[⑥ 앞당긴 셈 방향 %d] %d번째와 %d번째 타격 사이 %.3f초 (기대 %.2f ± %.2f)" % [int(route.direction), i, i + 1, gap, want_gap, TIME_TOL])
+		var last: Dictionary = strikes[n - 1]
+		if absf(float(last["recovery"]) - ROOT_RECOVERY) > 0.01:
+			errs.append("[⑥ 앞당긴 셈 방향 %d] 다 막은 마지막 빈틈 %.2f (기대 %.2f)" % [int(route.direction), float(last["recovery"]), ROOT_RECOVERY])
+		var list := _s._strike_list(route)
+		var first_column := int(list[0].direction)
+		var last_column := int(list.back().direction)
+		var want_cover := [first_column]
+		if not last.has("cover") or str(last["cover"]) != str(want_cover):
+			errs.append("[⑥ 앞당긴 셈 방향 %d] 마지막 STRIKE의 cover %s (기대 %s)" % [int(route.direction), str(last.get("cover", "없음")), str(want_cover)])
+		if first_column == last_column:
+			errs.append("[⑥ 앞당긴 셈 방향 %d] 첫 타격과 마지막 타격의 줄이 같다(%d) — 송곳이 처음 줄에 서는지 가를 수 없다" % [int(route.direction), first_column])
+			continue
+		# 마지막 줄을 치면 빈 줄이라 가림에 걸리지 않고, 처음 줄을 치면 가림에 걸린다.
+		for row: Array in [[last_column, false], [first_column, true]]:
+			var cfg := {"guard_fn": _hold_guard, "counter_fn": _cover_cell.bind(int(row[0])), "counter_delay": 0.25, "cover_read_fn": _unread}
+			var played: DuelCore = _f._play(opp, cfg, _has_player_attack, 30.0)
+			var seen := played.record.of_type(DuelRecord.ATTACK)
+			if seen.is_empty():
+				errs.append("[⑥ 앞당긴 셈 방향 %d] 줄 %d를 치는 손의 공격이 판에 없다" % [int(route.direction), int(row[0])])
+			elif bool(seen[0].get("spiked", false)) != bool(row[1]):
+				errs.append("[⑥ 앞당긴 셈 방향 %d] 줄 %d의 걸림 %s (기대 %s)" % [int(route.direction), int(row[0]), str(seen[0].get("spiked", false)), str(row[1])])
+	if found != WANT_SETTLE:
+		errs.append("[⑥] 7단의 앞당긴 셈 길 %d개 (기대 %d)" % [found, WANT_SETTLE])
+
+
+func _hold_guard(_a: AttackData, _i: int) -> StringName:
+	return &"hold"
+
+
+func _unread(_ev: Dictionary) -> bool:
+	return false
+
+
+## 가림이 선 STRIKE(cover 열쇠가 있는 마지막 타격)에서만 그 줄의 중단으로 받아친다.
+func _cover_cell(ev: Dictionary, column: int) -> Variant:
+	if not ev.has("cover"):
+		return null
+	var height := int(ev.get("height", -1))
+	return [column, height if height >= 0 else DuelTypes.Height.MID]
+
+
+func _has_player_attack(core: DuelCore) -> bool:
+	return not core.record.of_type(DuelRecord.ATTACK).is_empty()
 
 
 func _cell_height(strike: AttackData) -> int:
@@ -441,12 +527,12 @@ func _layer_errors(routes: Array[AttackData], is_last_tier: bool) -> Array[Strin
 	return out
 
 
-## ③ 고유 길마다 가림은 마지막 타격의 방향 하나이고, 귀띔 · 휩쓸기 · 헛손질 · 빠지기 · 고리의 꼴 · 맞받음 · 큰 공격이 없다.
+## ③ 고유 길마다 가림은 마지막 타격의 방향 하나(앞당긴 셈은 첫 타격의 방향 — 결정 3147)이고, 귀띔 · 휩쓸기 · 헛손질 · 빠지기 · 고리의 꼴 · 맞받음 · 큰 공격이 없다.
 func _shape_errors(routes: Array[AttackData]) -> Array[String]:
 	var out: Array[String] = []
 	for route in routes:
 		var strikes := _s._strike_list(route)
-		var want_cover := [int(strikes.back().direction)]
+		var want_cover := [int(strikes[0].direction)] if route.attack_name == SETTLE_NAME else [int(strikes.back().direction)]
 		if str(route.cover_columns) != str(want_cover):
 			out.append("방향 %d의 가림 %s (기대 %s)" % [int(route.direction), str(route.cover_columns), str(want_cover)])
 		var want_hint := LATE_HINT if route.attack_name == LATE_NAME else ""
@@ -657,6 +743,21 @@ func _check_bent(errs: Array[String], ferr: OpponentData) -> void:
 	var mute_list: Array[AttackData] = [mute]
 	if _shape_errors(mute_list).is_empty():
 		errs.append("[⑤] 귀띔을 비운 늦은 길의 사본을 ③이 못 잡는다")
+	# 앞당긴 셈의 가림을 마지막 줄로(옛 꼴로 되돌림) — ③.
+	var settle_route: AttackData = null
+	for candidate in _sig_routes(lists[SETTLE_TIER_INDEX]):
+		if candidate.attack_name == SETTLE_NAME:
+			settle_route = candidate
+			break
+	if settle_route == null:
+		errs.append("[⑤] 어김 단언의 바탕 길(7단의 앞당긴 셈)이 없다")
+		return
+	var old_cover := settle_route.duplicate() as AttackData
+	var old_column: Array[int] = [int(_s._strike_list(settle_route).back().direction)]
+	old_cover.cover_columns = old_column
+	var old_cover_list: Array[AttackData] = [old_cover]
+	if _shape_errors(old_cover_list).is_empty():
+		errs.append("[⑤] 가림을 마지막 줄로 되돌린 앞당긴 셈의 사본을 ③이 못 잡는다")
 
 
 # ================================================================ T433 그림 데이터

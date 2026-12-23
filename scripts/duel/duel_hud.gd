@@ -46,7 +46,7 @@ const HELP_WITHDRAW_SHORT := "꺾쇠(︽) 고리 뒤에는 물러난다 — 막�
 const HELP_BEAT := " · 엇박은 막대가 길수록 늦게 온다(쥐면 틈이 짧고, 마지막 박에 새로 누르면 크게 열린다)"
 ## 부위별 반격(계획 R02b 결정 906). 결투 도움말과 처음 화면 도움말이 쓴다.
 const HELP_PART := " · 짧은 틈에는 몸통을 찌른다"
-const HELP_POSE := " · 첫 자세로 반격 부위가 정해진다. 파란 곳을 노리자. 마지막 타격을 패리하면 더 열린다"
+const HELP_POSE := " · 파란 곳을 노리자. 단이 오르면 틈이 줄고 끝단엔 막은 곳 반대편이 주로 열린다. 패리로 더 열자"
 const HELP_ARM := "팔을 스치면 상대의 다음 공격이 느려진다"
 const HELP_HAND := "손을 스치면 다음 일반 막기로 마지막 타격을 받을 때 틈이 열린다"
 const HELP_LEGS := " · 다리를 스치면"
@@ -781,8 +781,11 @@ func refresh(core: DuelCore) -> void:
 	var aim_cells := opp.graze_cells(part)
 	if aim_cells >= 2:
 		aim += " (%d칸)" % aim_cells
-	if mask and core.brain.state == DT.OpponentState.RECOVERY and not (mask & (1 << part)):
-		aim += " · 닫힘"
+	if mask and core.brain.state == DT.OpponentState.RECOVERY:
+		if core.covers_now(core.aim_direction):
+			aim += " · 송곳 가림"
+		elif not (mask & (1 << part)):
+			aim += " · 닫힘"
 	# 덧말은 줄을 바꿔 붙이고, 그동안 조준 패널이 한 줄 자란다(견본보다 한 줄 많은 유일한 때. 결정 316).
 	var note := ""
 	if lunge:

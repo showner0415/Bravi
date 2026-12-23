@@ -11,6 +11,7 @@ const Borrowed := preload("res://tests/borrowed_hands.gd")
 const HabitT := preload("res://tests/habit_tests.gd")
 const Stage6 := preload("res://tests/stage6_tests.gd")
 const Sixteenth := preload("res://tests/sixteenth_opponent_tests.gd")
+const OpeningStats := preload("res://tests/pose_opening_stats.gd")
 
 const LAMBERTO_PATH := "res://data/opponents/opponent_17.tres"
 const DIAMANTE_PATH := "res://data/opponents/opponent_16.tres"
@@ -683,7 +684,12 @@ func _check_beat(errs: Array[String], label: String, ep: Dictionary, lane: Attac
 
 ## 반격 판(drill 사본): 가림을 읽는 손(= 따라붙는 손) · 읽지 못하는 손 · 따라붙지 않는 손을 각각 돌린다.
 func _gap_runs(errs: Array[String], label: String, opp: OpponentData, st: Dictionary) -> void:
-	var reads: Dictionary = {"counter_fn": _same_cell_fn}
+	# 끝 단에는 비운 열에서 다리 대신 팔만 열릴 수도 있다.
+	var read_cell := func(ev: Dictionary) -> Variant:
+		if float(ev["recovery"]) <= 0.0:
+			return null
+		return OpeningStats.open_cell(_x._core)
+	var reads: Dictionary = {"counter_fn": read_cell}
 	for seed_value in range(1, GAP_SEEDS + 1):
 		if int(st["read"]) >= 2 and int(st["wd"]) >= 2 and int(st["chase"]) >= 1:
 			break

@@ -6,6 +6,7 @@ extends RefCounted
 
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
 const Bot := preload("res://tests/duel_bots.gd")
+const OpeningStats := preload("res://tests/pose_opening_stats.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -379,9 +380,12 @@ func t164_cover_duel() -> String:
 	return _ok(errs)
 
 
-func _last_cell() -> Callable:
+func _last_cell(first_height := -1) -> Callable:
 	return func(ev: Dictionary) -> Variant:
 		var atk := ev["attack"] as AttackData
+		# 하단에서 시작한 가림은 마지막 줄을 유지하되 열린 다리를 노린다.
+		if first_height == DT.Height.LOW:
+			return [atk.direction, DT.Height.LOW]
 		var height := int(ev.get("height", -1))
 		return [atk.direction, height if height >= 0 else DT.Height.MID]
 
@@ -427,7 +431,12 @@ func _t164_routes(errs: Array[String], cor: OpponentData) -> void:
 					errs.append("[%s] %d번째 STRIKE의 cover %s (기대 %s)" % [label, i + 1, str(strikes[i].get("cover", "없음")), str(spec[3]) if i == strikes.size() - 1 else "없음"])
 			# (가) 마지막 줄로 받아치는 손: 읽으면 스치고 안 읽으면 겹치는 길에서만 걸린다.
 			var overlap := (spec[3] as Array).has((_f._strike_list(route).back() as AttackData).direction)
-			var reads: DuelCore = _f._play(solo, {"counter_fn": _last_cell(), "counter_delay": 0.25}, _stop_first_attack(), 30.0)
+			# 같은 씨앗의 막기 판에서 빈 열과 열린 높이를 읽는다. 초반에는 기존 줄 우회도 검사한다.
+			var read_cell := _last_cell(int(spec[1]))
+			if solo.opening_stage() > 0:
+				var aim := OpeningStats.open_cell(held)
+				read_cell = func(_ev: Dictionary) -> Array: return aim
+			var reads: DuelCore = _f._play(solo, {"counter_fn": read_cell, "counter_delay": 0.25}, _stop_first_attack(), 30.0)
 			var read_ev := _first_attack(reads)
 			if read_ev.is_empty() or bool(read_ev.get("spiked", false)) or int(read_ev["result"]) != DT.AttackResult.GRAZE:
 				errs.append("[%s] 읽는 손이 스치지 못했다 (%s)" % [label, str(read_ev.get("result", "판정 없음"))])

@@ -512,6 +512,7 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	_ring_withdraw = false
 	# 머리를 지키는 상대의 머리는 크게 열린 회수에서만 빈틈 색으로 물든다("파랗게 물든 부위가 열린 부위").
 	var head_closed := false
+	var mask := core.counter_parts() if brain.state in [DT.OpponentState.RECOVERY, DT.OpponentState.STAGGER] else 0
 	var head_art: PartArt = _art.head if _art != null else null
 
 	# 방심했고 대기 중이면 칼끝을 내린다. 예비 동작·회수·무너짐 중에는 그 상태의 표시가 우선이다.
@@ -538,7 +539,7 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 			if _art != null:
 				head_art = _art.head_oops
 			if core.opponent_data.guards_head:
-				if core.head_open_at(core.time):
+				if core.head_open_at(core.time) and (not mask or (mask & (1 << DT.Part.HEAD) and core.distance != DT.Distance.FAR)):
 					text = "머리가 열렸다!" if core.opponent_data.part_effects != null else "크게 열림!"
 				else:
 					head_closed = true
@@ -571,7 +572,6 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 
 	# --- 색: 상태 색, 닿은 부위의 흰 번쩍임. 타격 순간에도 몸의 칠·테두리는 상태대로다(칼이 지나간 자리가 대신 알린다. 결정 901).
 	_arm_slowed = brain.slow_tells_left > 0 or brain.pattern_slowed
-	var mask := core.counter_parts() if brain.state in [DT.OpponentState.RECOVERY, DT.OpponentState.STAGGER] else 0
 	if mask and (core.distance == DT.Distance.FAR or core.ended):
 		tint = null
 	_apply_colors(tint, head_closed, mask)
