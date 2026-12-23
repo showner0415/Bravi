@@ -16,7 +16,7 @@ hit_penalty = 30
 [resource]
 script = ExtResource("1_commission")
 client_name = "의사 타데오"
-dialogue = "타데오요. 내 약방 마당에서 대학 학생들이 약초 강의를 하겠다며 환자 평상을 치우라 하오. 학생 쪽 칼로 페루초가 나섰소. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다 하오.
+dialogue = "타데오요. 내 약방 마당에서 대학 학생들이 약초 강의를 하겠다며 환자 평상을 치우라 하오. 학생 쪽 칼로 페루초가 나섰소. 요즘은 칼도 먼저 연 줄부터 닫는다 하오. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다 하오.
 꿰맬 자리는 적을수록 좋소. 허리에 한 줄만 내 주시오. 스치기만 해도 되오. 다른 데는 스치지도 마시오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7

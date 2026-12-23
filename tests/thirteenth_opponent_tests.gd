@@ -23,15 +23,21 @@ const RULES_PATH := "res://data/duel_rules.tres"
 const STYLE_NAME := "문답"
 ## 고유 색(결정 2393): 오디빛.
 const SIG_COLOR := Color(0.42, 0.05, 0.3, 1.0)
-const FROM_DAYS: Array[int] = [49, 52, 55, 58, 59]
+const FROM_DAYS: Array[int] = [49, 52, 55, 58, 59, 202]
 ## 결정 2608: 6단의 "열어 둔 물음" — 맞받을 길에 줄 수 있는 틈은 0.55 하나(맞받음 ≤ 0.55 · 빈틈은 0 또는 ≥ 0.55).
 const LATE_MEET_NAME := "열어 둔 물음"
 const LATE_MEET_GAP := 0.55
 const LATE_TIER_INDEX := 5
+## 7단 다 읽는 물음(결정 3148): 맞받을 길에 예비 1.6 · meet_after 0.6 · 빈틈 0.
+const READ_NAME := "다 읽는 물음"
+const READ_TELL := 1.6
+const READ_MEET_AFTER := 0.6
+const READ_TIER_INDEX := 6
 ## 단마다의 공격 이름(결정 2394). 순서는 상관없다.
 const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "문답", "겹찌르기"],
@@ -54,8 +60,8 @@ const MEET_AFTER := 0.3
 const OPEN_RECOVERY := 1.0
 const ROOT_WEIGHT := 2.0
 ## 단마다 맞받을 길 · 되물음의 수(결정 2393의 표).
-const WANT_MEETS: Array[int] = [1, 2, 2, 2, 2, 4]
-const WANT_ASKS: Array[int] = [0, 0, 0, 2, 2, 2]
+const WANT_MEETS: Array[int] = [1, 2, 2, 2, 2, 4, 6]
+const WANT_ASKS: Array[int] = [0, 0, 0, 2, 2, 2, 2]
 ## 코어의 t가 1/60초 단위라 T164와 같은 폭.
 const TIME_TOL := 0.04
 const DELTA := 1.0 / 60.0
@@ -132,17 +138,19 @@ func t434_thirteenth_opponent() -> String:
 	if Stage6.ART_PENDING.has("opponent_13.tres"):
 		errs.append("stage6_tests.gd ART_PENDING에 opponent_13.tres가 아직 있다(084b가 비웠다)")
 	# ④ 단 다섯 · 날.
-	if marz.tier_count() != 6 or marz.tiers.size() != FROM_DAYS.size():
-		errs.append("단 %d개 (기대 6)" % marz.tier_count())
+	if marz.tier_count() != 7 or marz.tiers.size() != FROM_DAYS.size():
+		errs.append("단 %d개 (기대 7)" % marz.tier_count())
 	else:
 		for i in FROM_DAYS.size():
 			if marz.tiers[i].from_day != FROM_DAYS[i]:
 				errs.append("%d단의 날 %d (기대 %d)" % [i + 2, marz.tiers[i].from_day, FROM_DAYS[i]])
-	var day_tiers := [marz.tier_for_day(48), marz.tier_for_day(49), marz.tier_for_day(51), marz.tier_for_day(52), marz.tier_for_day(54), marz.tier_for_day(55), marz.tier_for_day(57), marz.tier_for_day(58), marz.tier_for_day(59), marz.tier_for_day(99)]
-	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 5, 5]:
-		errs.append("날이 단을 못 고른다 (48 · 49 · 51 · 52 · 54 · 55 · 57 · 58 · 59 · 99 → %s)" % str(day_tiers))
+	var day_tiers := [marz.tier_for_day(48), marz.tier_for_day(49), marz.tier_for_day(51), marz.tier_for_day(52), marz.tier_for_day(54), marz.tier_for_day(55), marz.tier_for_day(57), marz.tier_for_day(58), marz.tier_for_day(59), marz.tier_for_day(99), marz.tier_for_day(201), marz.tier_for_day(202)]
+	if day_tiers != [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 5, 6]:
+		errs.append("날이 단을 못 고른다 (48 · 49 · 51 · 52 · 54 · 55 · 57 · 58 · 59 · 99 · 201 · 202 → %s)" % str(day_tiers))
 	if marz.style_label(1) != "마르치아 · 문답" or marz.style_label(49) != "마르치아 · 문답 2단" or marz.style_label(99) != "마르치아 · 문답 6단":
 		errs.append("style_label '%s' · '%s' · '%s'" % [marz.style_label(1), marz.style_label(49), marz.style_label(99)])
+	if marz.style_label(202) != "마르치아 · 문답 7단":
+		errs.append("style_label(202) '%s' (기대 '마르치아 · 문답 7단')" % marz.style_label(202))
 	var lists := _s._tier_lists(marz)
 	if lists.size() != TIER_NAMES.size():
 		errs.append("단의 목록 %d개 (기대 %d)" % [lists.size(), TIER_NAMES.size()])
@@ -330,6 +338,8 @@ func t435_ask_and_answer() -> String:
 	for k in TELL_TIERS:
 		_measure_tier(errs, marz, k)
 	_measure_habit(errs, marz)
+	# ② 7단의 다 읽는 물음을 코어로 잰다(이른 구간 · 창 가운데 · 창의 폭).
+	_check_read_core(errs, marz, lists)
 	return _ok(errs)
 
 
@@ -387,14 +397,22 @@ func _route_errors(route: AttackData, tier_index: int) -> Array[String]:
 		out.append("%s: 물음의 높이가 하나가 아니다" % where)
 		return out
 	var ask_height := int(route.heights[0])
-	if absf(route.tell_time - ROOT_TELL) > 1e-4:
-		out.append("%s: 물음의 예비 %.2f (기대 %.2f)" % [where, route.tell_time, ROOT_TELL])
+	var read_named := route.attack_name == READ_NAME
+	var want_tell := READ_TELL if read_named else ROOT_TELL
+	if absf(route.tell_time - want_tell) > 1e-4:
+		out.append("%s: 물음의 예비 %.2f (기대 %.2f)" % [where, route.tell_time, want_tell])
 	var late_named := route.attack_name == LATE_MEET_NAME
-	if late_named and tier_index != LATE_TIER_INDEX:
-		out.append("%s: '%s' 길이 6단 밖에 있다" % [where, LATE_MEET_NAME])
+	# 6단의 열어 둔 물음은 7단도 품는다(7단은 6단의 길 위에 새 길을 더한다 — 결정 3148).
+	if late_named and tier_index < LATE_TIER_INDEX:
+		out.append("%s: '%s' 길이 6단 앞에 있다" % [where, LATE_MEET_NAME])
+	if read_named and tier_index < READ_TIER_INDEX:
+		out.append("%s: '%s' 길이 7단부터 선다" % [where, READ_NAME])
+	if read_named and route.meet_after <= 0.0:
+		out.append("%s: '%s' 길이 맞받을 길이 아니다" % [where, READ_NAME])
 	if route.meet_after > 0.0:
-		if absf(route.meet_after - MEET_AFTER) > 1e-4:
-			out.append("%s: meet_after %.2f (기대 %.2f)" % [where, route.meet_after, MEET_AFTER])
+		var want_after := READ_MEET_AFTER if read_named else MEET_AFTER
+		if absf(route.meet_after - want_after) > 1e-4:
+			out.append("%s: meet_after %.2f (기대 %.2f)" % [where, route.meet_after, want_after])
 		if ask_height != 1:
 			out.append("%s: 맞받을 길의 물음이 허리가 아니다" % where)
 		var want_gap := LATE_MEET_GAP if late_named else 0.0
@@ -437,7 +455,7 @@ func _with_chain(route: AttackData, steps: Array[Resource]) -> AttackData:
 func _check_bent(errs: Array[String], marz: OpponentData) -> void:
 	var lists := _s._tier_lists(marz)
 	var mid_routes := _s._routes(_find_root(lists[1]))
-	var last_routes := _s._routes(_find_root(lists[lists.size() - 1]))
+	var last_routes := _s._routes(_find_root(lists[LATE_TIER_INDEX]))
 	var open_one: AttackData = null
 	for route in mid_routes:
 		if route.meet_after <= 0.0 and route.heights.size() == 1 and int(route.heights[0]) == 0:
@@ -483,6 +501,23 @@ func _check_bent(errs: Array[String], marz: OpponentData) -> void:
 	renamed.attack_name = LATE_MEET_NAME
 	if _route_errors(renamed, 4).is_empty():
 		errs.append("[③] 5단 맞받을 길에 '%s' 이름만 단 사본을 ①이 못 잡는다" % LATE_MEET_NAME)
+	# 7단의 다 읽는 물음에서 예비를 1.3으로, meet_after를 0.3으로 되돌린 사본.
+	var read_route: AttackData = null
+	for route in _s._routes(_find_root(lists[READ_TIER_INDEX])):
+		if route.attack_name == READ_NAME:
+			read_route = route
+			break
+	if read_route == null:
+		errs.append("[③] 어김 단언의 바탕 길(7단의 다 읽는 물음)이 없다")
+		return
+	var quick := read_route.duplicate() as AttackData
+	quick.tell_time = ROOT_TELL
+	if _route_errors(quick, READ_TIER_INDEX).is_empty():
+		errs.append("[③] 예비를 1.3으로 바꾼 다 읽는 물음의 사본을 ①이 못 잡는다")
+	var early := read_route.duplicate() as AttackData
+	early.meet_after = MEET_AFTER
+	if _route_errors(early, READ_TIER_INDEX).is_empty():
+		errs.append("[③] meet_after를 0.3으로 바꾼 다 읽는 물음의 사본을 ①이 못 잡는다")
 
 
 func _find_root(attacks: Array) -> AttackData:
@@ -577,6 +612,76 @@ func _measure_tier(errs: Array[String], marz: OpponentData, tier_index: int) -> 
 		if counts[i] < TELL_FLOOR:
 			errs.append("[② %s] 길 %d(물음 높이 %s · 타격 %d개 · 맞받음 %s)가 %d번 (바닥 %d)" % [label, i, str(routes[i].heights), routes[i].chain.size() + 1, routes[i].meet_after > 0.0, counts[i], TELL_FLOOR])
 	print("  INFO T435 %s 고유 예비 %d번의 길별 수 %s (맞받음 %d · 받음 %d · 되물음 %d)" % [label, seen, str(counts), met_ok, plain_ok, ask_ok])
+
+
+## 다 읽는 물음 하나만 되풀이하는 상대와 주어진 맞받음의 손으로 예비 둘이 시작될 때까지 돌린 코어(첫 예비가 끝까지 기록된다).
+func _read_run(marz: OpponentData, route: AttackData, press: Callable) -> DuelCore:
+	var drill: OpponentData = _f._drill_opp(marz, _f._solo(route))
+	var weapon := (load(WEAPON_PATH) as WeaponData).duplicate() as WeaponData
+	weapon.close_bind_time = 0.0
+	var rules := load(RULES_PATH) as DuelRules
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var core := DuelCore.new()
+	var none: Array[CommissionCondition] = []
+	core.setup(rules, weapon, drill, rng, none, false)
+	_core = core
+	var bot := Bot.new(core, {"meet_fn": press})
+	core.step(1)
+	while not core.ended and core.time < 20.0 and core.record.of_type(DuelRecord.TELL_START).size() < 2:
+		core.tick(DELTA)
+		bot.update()
+	return core
+
+
+## 예비 시작 + 0.45초에 찌르는 손: 5단 맞받을 길(meet_after 0.3)에서는 창 안이고 7단의 다 읽는 물음(0.6)에서는 이른 구간이다.
+func _meet_early(ev: Dictionary) -> Variant:
+	return float(ev["t"]) + 0.45
+
+
+## ㉠ 예비 시작 + 0.45초는 맞받음이 아니고 길이 이어진다 ㉡ 창 가운데는 맞받음 ㉢ 창의 폭은 교전 0.80(결정 3148).
+func _check_read_core(errs: Array[String], marz: OpponentData, lists: Array) -> void:
+	var found := 0
+	for route in _s._routes(_find_root(lists[READ_TIER_INDEX])):
+		if route.attack_name != READ_NAME:
+			continue
+		found += 1
+		var label := "7단 다 읽는 물음 %d" % found
+		var n := _s._strike_list(route).size()
+		var early := _read_run(marz, route, _meet_early)
+		var early_tells := early.record.of_type(DuelRecord.TELL_START)
+		if early_tells.size() < 2:
+			errs.append("[② %s ㉠] 예비가 둘 시작되지 않았다" % label)
+		else:
+			var start := float(early_tells[0]["t"])
+			var stop := float(early_tells[1]["t"])
+			for ev in early.record.of_type(DuelRecord.ATTACK):
+				if ev.get("meet", &"") == &"hit" and float(ev["t"]) >= start and float(ev["t"]) < stop:
+					errs.append("[② %s ㉠] 예비 시작 + 0.45초에 맞받음이 섰다(meet_after %.2f)" % [label, route.meet_after])
+			var count := 0
+			for st in early.record.of_type(DuelRecord.STRIKE):
+				if float(st["t"]) >= start and float(st["t"]) < stop:
+					count += 1
+			if count != n:
+				errs.append("[② %s ㉠] 이른 손에도 타격이 %d번 (기대 %d — 길이 이어져야 한다)" % [label, count, n])
+		var mid := _read_run(marz, route, _meet_mid)
+		var mid_tells := mid.record.of_type(DuelRecord.TELL_START)
+		if mid_tells.size() < 2:
+			errs.append("[② %s ㉡] 예비가 둘 시작되지 않았다" % label)
+			continue
+		var hits: Array[Dictionary] = []
+		for ev in mid.record.of_type(DuelRecord.ATTACK):
+			if ev.get("meet", &"") == &"hit":
+				hits.append(ev)
+		var tell: Dictionary = mid_tells[0]
+		_check_met(errs, label + " ㉡", tell, float(mid_tells[1]["t"]), mid.record.of_type(DuelRecord.STRIKE), hits)
+		var heights: Array = tell["heights"]
+		var windup := mid.attack_windup(int(route.direction), int(heights[0]))
+		var width := float(tell["strike_time"]) - windup - (float(tell["t"]) + route.meet_after)
+		if absf(width - 0.80) > TIME_TOL:
+			errs.append("[② %s ㉢] 창의 폭 %.3f초 (기대 0.80 ± %.2f)" % [label, width, TIME_TOL])
+	if found != 2:
+		errs.append("[②] 7단의 다 읽는 물음 길 %d개 (기대 2)" % found)
 
 
 ## (가) 맞받을 길: 타격 전에 meet = hit인 ATTACK이 있고 이 예비에 STRIKE가 하나도 없다.
