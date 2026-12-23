@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
-disarms_needed = 3
+disarms_needed = 4
 min_margin = 0.5
 hit_penalty = 40
 graze_penalty = 0
@@ -18,7 +18,7 @@ partial_scores = PackedInt32Array(0, 20, 40)
 [resource]
 script = ExtResource("1_commission")
 client_name = "젊은 귀족 자노비"
-dialogue = "자노비요. 칙령의 날 전에 내 이름으로 마지막 옛 판을 청하오. 끝까지 가는, 끝을 보는 판이고, 판관이 지켜보오. 이 가게 칼이 끝을 보지 않는다면 받아넘긴 틈에 내 손을 쳐 칼을 세 번 떨어뜨려 보시오. 피를 낼 때마다 판관 장부에 흠이 적히오. 두 번 물러서 내 칼을 헛치게 하면 나는 곧장 다시 든다오."
+dialogue = "자노비요. 칙령의 날 전에 내 이름으로 마지막 옛 판을 청하오. 끝까지 가는, 끝을 보는 판이고, 판관이 지켜보오. 이 가게 칼이 끝을 보지 않는다면 받아넘긴 틈에 내 손을 쳐 칼을 네 번 떨어뜨려 보시오. 피를 낼 때마다 판관 장부에 흠이 적히오. 두 번 물러서 내 칼을 헛치게 하면 나는 곧장 다시 든다오."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 7
 opponent_recover_posture = 3
