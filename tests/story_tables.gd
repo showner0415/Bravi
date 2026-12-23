@@ -139,7 +139,7 @@ const ACT_END_TALES := [
 		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
 ]
 
-## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. 결정 2535: failed가 ""이면 한 갈래(kept = done 사본 하나), foe가 있으면 사본의 상대만 foe. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다).
+## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. 결정 2535: failed가 ""이면 한 갈래(kept = done 사본 하나), foe가 있으면 사본의 상대만 foe. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다). 120d2(3158): done_flag는 연계 첫 판의 끝 표시여도 된다(그 판의 from_day가 done_from_day).
 const RECURRING_STEPS := [
 	{"base": "res://data/commissions/throw_match.tres", "kept": "res://data/commissions/variants/throw_match_s1_kept.tres", "failed": "res://data/commissions/variants/throw_match_s1_failed.tres",
 		"done_flag": "knot.fathers_sword", "kept_flag": "sister_sword_kept", "same_duel_kept": false, "same_duel_failed": true, "done_from_day": 37, "decision": 2243,
@@ -164,6 +164,8 @@ const RECURRING_STEPS := [
 		"done_flag": "knot.dojo", "kept_flag": "dojo_kept", "same_duel_kept": true, "same_duel_failed": true, "done_from_day": 32, "decision": 2585},
 	{"base": "res://data/commissions/variants/milliner_hold.tres", "kept": "res://data/commissions/variants/milliner_hold_s1_done.tres", "failed": "",
 		"done_flag": "knot.lace", "kept_flag": "knot.lace", "same_duel_kept": true, "same_duel_failed": false, "done_from_day": 56, "decision": 2598},
+	{"base": "res://data/commissions/variants/draper_gown.tres", "kept": "res://data/commissions/variants/draper_gown_s1_paid.tres", "failed": "",
+		"done_flag": "chain.widow.1", "kept_flag": "chain.widow.1", "same_duel_kept": true, "same_duel_failed": false, "done_from_day": 185, "decision": 3158},  # 120d2 — 문이 연계 첫 판의 표시(3150)
 ]
 
 ## 새 얼굴(결정 2260 · 2267): 상대 파일 이름 → {"first_tale": 그 상대가 처음 서는 연계의 첫 판 이야기 id, "gate": 그 상대의 꼬리 판이 requires_flags에 요구할 표시(first_tale과 같은 연계의 끝 표시), "decision"}. 079 C1b가 줄을 더한다.

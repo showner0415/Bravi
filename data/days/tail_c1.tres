@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="DayData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand_s1_done.tres" id="95_usurer_done"]
 [ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="96_fb_pre_gown"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="97_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown_s1_paid.tres" id="gown_paid"]
 [ext_resource type="Resource" path="res://data/commissions/variants/legs_only_pre_act2.tres" id="107_legs_pre_act2"]
 [ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2.tres" id="108_legs_s2"]
 [ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2_kept.tres" id="109_legs_s2_kept"]
@@ -18,5 +19,5 @@
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_usurer_hand"), ExtResource("95_usurer_done"), ExtResource("107_legs_pre_act2"), ExtResource("108_legs_s2"), ExtResource("109_legs_s2_kept"), ExtResource("96_fb_pre_gown"), ExtResource("97_draper_gown"),ExtResource("6_sister_hat"), ExtResource("9_sister_hat_s1_kept"), ExtResource("10_sister_hat_s1_failed"), ExtResource("103_bet_pre_act2"), ExtResource("104_bet_s2"), ExtResource("8_feather_cut")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_usurer_hand"), ExtResource("95_usurer_done"), ExtResource("107_legs_pre_act2"), ExtResource("108_legs_s2"), ExtResource("109_legs_s2_kept"), ExtResource("96_fb_pre_gown"), ExtResource("97_draper_gown"), ExtResource("gown_paid"),ExtResource("6_sister_hat"), ExtResource("9_sister_hat_s1_kept"), ExtResource("10_sister_hat_s1_failed"), ExtResource("103_bet_pre_act2"), ExtResource("104_bet_s2"), ExtResource("8_feather_cut")])
 base_guests = 5

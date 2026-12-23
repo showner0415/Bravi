@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 404
+const ROW_COUNT := 406
 const KIND_COUNT := 12
 
 
@@ -540,6 +540,11 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "draper_gown.tres", "해냄",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "draper_gown.tres", "거꾸로",
+		[_attack(4.0, AR.GRAZE, HAND), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 75, 75, true))
+	# 120d2의 같은 판 사본(3158): draper_gown_s1_paid는 draper_gown 두 줄의 사건 · 띠를 경로만 바꿔 쓴다.
+	rows.append(_row(VARIANTS + "draper_gown_s1_paid.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_gown_s1_paid.tres", "거꾸로",
 		[_attack(4.0, AR.GRAZE, HAND), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, HAND)], win, 75, 75, true))
 	rows.append(_row(CHAINS + "dyers_2.tres", "해냄",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.HEAD)], win, 100, 100, true))

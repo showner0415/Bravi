@@ -41,3 +41,4 @@ decline_line = "그렇소? 학위 날까지 장부나 펴 두리다."
 fail_line = "학칙만 한 번 더 읽어 주고 갔소. 이래서는 보수가 없소."
 partial_line = "손등에 긋긴 했는데 부탁한 대로는 아니었소. 그만큼 깎겠소."
 requires_flags = PackedStringArray("knot.town_gown")
+excluded_flags = PackedStringArray("chain.widow.1")

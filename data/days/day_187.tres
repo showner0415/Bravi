@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DayData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="DayData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
 [ext_resource type="Resource" path="res://data/commissions/chains/ferry_4.tres" id="300_head"]
 [ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="3_first_blood_pre_gown"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="4_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown_s1_paid.tres" id="gown_paid"]
 [ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="5_milliner_hold_pre_mask"]
 [ext_resource type="Resource" path="res://data/commissions/variants/clara_mask.tres" id="6_clara_mask"]
 [ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_kept.tres" id="7_clara_mask_s1_kept"]
@@ -23,5 +24,5 @@
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("300_head"), ExtResource("3_first_blood_pre_gown"), ExtResource("4_draper_gown"), ExtResource("5_milliner_hold_pre_mask"), ExtResource("6_clara_mask"), ExtResource("7_clara_mask_s1_kept"), ExtResource("8_clara_mask_s1_failed"), ExtResource("9_clara_mask_s2"), ExtResource("10_milliner_hold_s2_pre_mask"), ExtResource("11_first_blood_usurer_pre_act2"), ExtResource("12_first_blood_usurer_s2"), ExtResource("13_throw_bet_pre_act2"), ExtResource("14_throw_bet_s2"), ExtResource("15_legs_only_pre_act2"), ExtResource("16_legs_only_s2"), ExtResource("17_legs_only_s2_kept"), ExtResource("18_throw_match_pre_act2"), ExtResource("19_throw_match_s2")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("300_head"), ExtResource("3_first_blood_pre_gown"), ExtResource("4_draper_gown"), ExtResource("gown_paid"), ExtResource("5_milliner_hold_pre_mask"), ExtResource("6_clara_mask"), ExtResource("7_clara_mask_s1_kept"), ExtResource("8_clara_mask_s1_failed"), ExtResource("9_clara_mask_s2"), ExtResource("10_milliner_hold_s2_pre_mask"), ExtResource("11_first_blood_usurer_pre_act2"), ExtResource("12_first_blood_usurer_s2"), ExtResource("13_throw_bet_pre_act2"), ExtResource("14_throw_bet_s2"), ExtResource("15_legs_only_pre_act2"), ExtResource("16_legs_only_s2"), ExtResource("17_legs_only_s2_kept"), ExtResource("18_throw_match_pre_act2"), ExtResource("19_throw_match_s2")])
 base_guests = 5

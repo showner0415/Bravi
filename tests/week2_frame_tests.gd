@@ -775,7 +775,7 @@ func _flag_sets(day: int = -1) -> Array:
 	# 일정 밖 판의 문(결정 2560 · 2563): step_base가 RECURRING_STEPS에 없는 문 자리는 문 하나씩 · 셋 다.
 	var outside_doors: Array = []
 	for slot: Dictionary in Tables.DOOR_SLOTS:
-		if _is_recurring_base(String(slot["step_base"])):
+		if _recurring_stands(String(slot["step_base"]), day):
 			continue
 		var gate := String(slot["gate"])
 		if day >= 0 and day < _door_day(gate):
@@ -822,6 +822,14 @@ func _is_recurring_base(path: String) -> bool:
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		if String(step["base"]) == path:
 			return true
+	return false
+
+
+## 문 자리의 step_base가 되풀이 묶음의 S0이고 그 묶음이 그날 서는가(120d2 3161 — 서기 전 날은 그 문을 일정 밖 판의 문으로 센다).
+func _recurring_stands(path: String, day: int) -> bool:
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if String(step["base"]) == path:
+			return _step_stands(step, day)
 	return false
 
 
@@ -1766,8 +1774,8 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 				if not c.requires_flags.is_empty():
 					var step := _step_of(c)
 					var door_slot := _door_slot_of(c)
-					if step.is_empty() and not door_slot.is_empty():
-						# 일정 밖 판(DOOR_SLOTS의 step_base, 결정 2560)은 그 문을 남기는 이야기의 from_day + 1부터 선다.
+					if not door_slot.is_empty() and (step.is_empty() or c.resource_path == String(step["base"])):
+						# 일정 밖 판(DOOR_SLOTS의 step_base, 결정 2560)과 되풀이 묶음에 든 문 자리 S0(120d2 3161)은 그 문을 남기는 이야기의 from_day + 1부터 선다.
 						if n < _door_day(_door_gate_of(c, door_slot)):
 							continue
 					elif step.is_empty() or int(step["done_from_day"]) < 0 or n < int(step["done_from_day"]):
@@ -1816,10 +1824,15 @@ func _step_of(c: Commission) -> Dictionary:
 	return {}
 
 
-## T409 ④가 끝 단을 보기 시작하는 날: 묶음에 든 판은 done_from_day(−1이면 15), 아니면 15.
+## T409 ④가 끝 단을 보기 시작하는 날: 묶음에 든 판은 done_from_day(−1이면 15), 아니면 15. 문 자리 S0은 문이 서는 날부터(120d2 3161).
 func _step_start(c: Commission) -> int:
 	var step := _step_of(c)
-	return 15 if step.is_empty() else maxi(15, int(step["done_from_day"]))
+	if step.is_empty():
+		return 15
+	var slot := _door_slot_of(c)
+	if not slot.is_empty() and c.resource_path == String(step["base"]):
+		return maxi(15, _door_day(String(slot["gate"])))
+	return maxi(15, int(step["done_from_day"]))
 
 
 ## 꼬리 판의 이름들 — 문 자리의 before는 같은 판의 same_as 이름으로 센다(결정 2273).

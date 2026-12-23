@@ -16,6 +16,7 @@ const COND_TEXT_LIMIT := 74.0
 ## 줄기 이름 → 칸. 차례는 steps [[부위, need_hit]...], 끌어내기는 finish · count.
 const PLANNED_SWAPS := {
 	"draper_gown": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.SWORD_HAND, true]]},
+	"draper_gown_s1_paid": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.SWORD_HAND, true]]},
 	"dyers_2": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.HEAD, true]]},
 	"easter_feud": {"kind": "seq", "steps": [[PART.SWORD_ARM, false], [PART.HEAD, true]]},
 	"hive_pipe": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_HAND, true]]},
@@ -33,13 +34,14 @@ const PLANNED_SWAPS := {
 	"bruno_yard_failed": {"kind": "provoke", "finish": -1, "count": 2},
 	"bruno_yard_declined": {"kind": "provoke", "finish": -1, "count": 2},
 }
-## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱.
-const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino"]
+## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱. 120d2의 draper_gown_s1_paid(3158 — 같은 판 사본)가 열여덟.
+const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino", "draper_gown_s1_paid"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],
 	"dyers_2": ["한철은 거울 앞에서 나오지 않으실 겁니다"],
 	"draper_gown": ["교본 첫 장", "얼굴은 두시오", "나머지는 학위 날이라나"],
+	"draper_gown_s1_paid": ["교본 첫 장", "얼굴은 두시오", "제 발로 치르고 갔소"],
 	"hive_pipe": ["벌보다 제가 먼저 욕을 먹습니다"],
 	"bet_head": ["머리에 먼저 줄이 서느냐", "크게 흔들린 뒤에야 머리가 열리니"],
 	"bet_head_pre_hand": ["머리에 먼저 줄이 서느냐", "크게 흔들린 뒤에야 머리가 열리니"],

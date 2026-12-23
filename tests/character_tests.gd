@@ -767,8 +767,20 @@ func _condition_sig(condition: Resource) -> String:
 	for prop: Dictionary in condition.get_property_list():
 		var usage := int(prop["usage"])
 		if (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and (usage & PROPERTY_USAGE_STORAGE) != 0:
-			parts.append("%s=%s" % [prop["name"], str(condition.get(String(prop["name"])))])
+			parts.append("%s=%s" % [prop["name"], _sig_value(condition.get(String(prop["name"])))])
 	return "|".join(parts)
+
+
+## 칸 값의 서명: 하위 자원(차례의 단계 등)은 인스턴스 번호가 아니라 제 칸으로 펼친다(120d2 3161 — 다른 파일의 같은 판 사본이 같게).
+func _sig_value(value: Variant) -> String:
+	if value is Resource and (value as Resource).get_script() != null:
+		return "{" + _condition_sig(value as Resource) + "}"
+	if value is Array:
+		var items := PackedStringArray()
+		for item in value:
+			items.append(_sig_value(item))
+		return "[" + ", ".join(items) + "]"
+	return str(value)
 
 
 func _conditions_sig(c: Commission) -> String:
@@ -1250,6 +1262,24 @@ func t426_recurring() -> String:
 		var same_dialogue := late_base_c.duplicate() as Commission
 		same_dialogue.dialogue = s0_c.dialogue
 		_expect(errs, _has(late_problems(s0_c, same_dialogue, "표본"), "[⑥]"), "[어김 ⑥ late] 사연이 S0과 같은 late_base를 못 잡는다")
+	# 어김(120d2 3161): 단계가 같은 새 차례 조건은 같다고 보고, 첫 단계 부위만 다르면 잡는다.
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		var seq_base := load(String(step["base"])) as Commission
+		if seq_base == null or not bool(step["same_duel_kept"]) or seq_base.conditions.size() != 1 or not (seq_base.conditions[0] is SequenceCondition):
+			continue
+		var bent := SequenceCondition.new()
+		for src: SequenceStep in (seq_base.conditions[0] as SequenceCondition).steps:
+			var made := SequenceStep.new()
+			made.part = src.part
+			made.need_hit = src.need_hit
+			bent.steps.append(made)
+		var bent_copy := (load(String(step["kept"])) as Commission).duplicate() as Commission
+		var bent_conds: Array[CommissionCondition] = [bent]
+		bent_copy.conditions = bent_conds
+		_expect(errs, not _has(same_problems(seq_base, bent_copy, true, "표본"), "conditions"), "[어김 ④ 차례] 단계가 같은 새 조건을 다르다고 본다")
+		bent.steps[0].part = bent.steps[bent.steps.size() - 1].part
+		_expect(errs, _has(same_problems(seq_base, bent_copy, true, "표본"), "conditions"), "[어김 ④ 차례] 첫 단계 부위가 다른 사본을 못 잡는다")
+		break
 	# ⑧ 문 자리(결정 2271).
 	var door_sample: Array = []
 	var s2_sample: Array = []
