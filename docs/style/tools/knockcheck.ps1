@@ -62,6 +62,15 @@ public static class KC {
             double dx = Math.Max(Math.Max(i - x, x - (i + 1)), 0), dy = Math.Max(Math.Max(j - y, y - (j + 1)), 0); double d = Math.Sqrt(dx * dx + dy * dy); if (d < best) best = d; }
         return best;
     }
+    // G06f 8434: how far (units) the opaque pixels reach past the joint along the axis (ax, ay); 0 when none do
+    public static double AxisHeight(string p, double jx, double jy, double ux, double uy, double ax, double ay) {
+        int w, h; var a = Load(p, out w, out h);
+        double len = Math.Sqrt(ax * ax + ay * ay); if (len <= 0) return 0; ax /= len; ay /= len;
+        double best = 0;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 128) {
+            double s = ((x + 0.5 - jx) * ux) * ax + ((y + 0.5 - jy) * uy) * ay; if (s > best) best = s; }
+        return best;
+    }
     public static bool Opaque(string p, double x, double y) {
         int w, h; var a = Load(p, out w, out h);
         int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y);
@@ -215,7 +224,22 @@ $blade = 0.0; if ($bu -gt 0) { $blade = $bk / $bu }
 $fc = Rot $kc $kDeg
 $hl = [Math]::Sqrt($handAt[0] * $handAt[0] + $handAt[1] * $handAt[1])
 
-$reach = 0.0; if ($hl -gt 0) { $reach = [Math]::Sqrt($fc[0] * $fc[0] + $fc[1] * $fc[1]) / $hl }
+# G06f 8433: a pinned picture is measured against the standing fist's centre (rest_fist = hand_at + hand centre), not hand_at
+$pin = ($kn['pin_arm'] -eq 'true')
+$refLen = $hl
+if ($pin) {
+    $handPart = Layer ($sub[([regex]::Match($main['hand'], 'SubResource\("([^"]+)"\)')).Groups[1].Value])
+    $hc = Center $handPart
+    $refLen = [Math]::Sqrt(($handAt[0] + $hc[0]) * ($handAt[0] + $hc[0]) + ($handAt[1] + $hc[1]) * ($handAt[1] + $hc[1]))
+}
+
+$reach = 0.0; if ($refLen -gt 0) { $reach = [Math]::Sqrt($fc[0] * $fc[0] + $fc[1] * $fc[1]) / $refLen }
+
+# cap (G06f 8434): how far the knocked sleeve rises past the shoulder joint (shoulder side = Arm-space up, taken into sleeve space) / the same for arm.png
+$up2 = Rot @(0.0, -1.0) (-$kDeg)
+$capK = [KC]::AxisHeight($kSleeve.Tex, $kSleeve.Joint[0], $kSleeve.Joint[1], $kSleeve.Upp[0], $kSleeve.Upp[1], $up2[0], $up2[1])
+$capA = [KC]::AxisHeight($armPart.Tex, $armPart.Joint[0], $armPart.Joint[1], $armPart.Upp[0], $armPart.Upp[1], 0.0, -1.0)
+$cap = 1.0; if ($capA -gt 0.001) { $cap = $capK / $capA }
 
 # blobs per layer
 $b0 = [KC]::Blobs($kSword.Tex, 30); $b1 = [KC]::Blobs($kSleeve.Tex, 30); $b2 = [KC]::Blobs($kFist.Tex, 30)
@@ -236,12 +260,14 @@ if ($skin -gt 5) { $fails += 'skin_in_sword' }
 if ($sleeveW -lt 0.90 -or $sleeveW -gt 1.10) { $fails += 'sleeve_w' }
 if ($fistW -lt 0.90 -or $fistW -gt 1.15) { $fails += 'fist_w' }
 if ($blade -lt 1.00 -or $blade -gt 1.10) { $fails += 'blade' }
-if ($reach -lt 0.90 -or $reach -gt 1.10) { $fails += 'reach' }
+$reachLo = 0.90; if ($pin) { $reachLo = 0.95 }
+if ($reach -lt $reachLo -or $reach -gt 1.10) { $fails += 'reach' }
+if ($pin -and ($cap -lt 0.85 -or $cap -gt 1.05)) { $fails += 'cap' }
 if (-not $blobsOk) { $fails += 'blobs' }
 if (-not $ownOk) { $fails += 'own_layer' }
 $verdict = 'PASS'; if ($fails.Count -gt 0) { $verdict = 'FAIL ' + ($fails -join '+') }
 $ci = [Globalization.CultureInfo]::InvariantCulture
-$line = 'knockcheck,{0},skin_in_sword={1},sleeve_w={2},fist_w={3},blade={4},reach={5},blobs={6}/{7}/{8},arm_mid_in={9},arm_mid_gap={10},{11}' -f $name, $skin, $sleeveW.ToString('0.00', $ci), $fistW.ToString('0.00', $ci), $blade.ToString('0.00', $ci), $reach.ToString('0.00', $ci), $b0, $b1, $b2, $midIn, $midGap.ToString('0.0', $ci), $verdict
+$line = 'knockcheck,{0},skin_in_sword={1},sleeve_w={2},fist_w={3},blade={4},reach={5},blobs={6}/{7}/{8},arm_mid_in={9},arm_mid_gap={10},cap={11},{12}' -f $name, $skin, $sleeveW.ToString('0.00', $ci), $fistW.ToString('0.00', $ci), $blade.ToString('0.00', $ci), $reach.ToString('0.00', $ci), $b0, $b1, $b2, $midIn, $midGap.ToString('0.0', $ci), $cap.ToString('0.00', $ci), $verdict
 Write-Output $line
 # T860 redo (b)/(c) hand-check numbers: fist center to hand_at distance vs 0.3 x sheet fist width, raw blade ratio
 if ($env:KC_DEBUG) { $fs = [KC]::Size($kFist.Tex); [Console]::Error.WriteLine(('t860 b: dist={0:0.000} limit={1:0.000}; c: ratio={2:0.0000}' -f (Dist $fc $handAt), (0.3 * $fs[0] * $kFist.Upp[0]), $blade)) }
