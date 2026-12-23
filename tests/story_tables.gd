@@ -70,6 +70,7 @@ const CROSSOVER := {
 	"league_serafina": {"who": ["opponent_15.tres"], "decision": 2978},
 	"letter_4": {"who": ["opponent_15.tres"], "decision": 2978},
 	"rite_lamberto": {"who": ["opponent_15.tres"], "decision": 3013},
+	"unended_zanobi": {"who": ["opponent_15.tres"], "decision": 3166},
 	# 결정 3037 · 3038: 116의 연계 ㉤ · ㉥ 가운데 되풀이 상대(03 · 11)가 선 판(16 · 17 · 18 · 08은 되풀이 의뢰에 없다)
 	"vineyard_2": {"who": ["opponent_03.tres"], "decision": 3037},
 	"ferry_2": {"who": ["opponent_11.tres"], "decision": 3038},

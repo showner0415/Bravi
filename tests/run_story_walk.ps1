@@ -15,7 +15,8 @@
 #   ... -Mode frame -Days 100 -Hands always,half,halfb,fail,failhurt,declinekey   # plan 075: also bandend/walkknot/walkvia/walkratio/walkgap/walkqueue/walkchain/walkmoney/walkfoe(plan 081)/walkinterlude(plan 072) lines (score hands only)
 #   ... -Mode base -Gates 'draft,ch1=24/9/5/0/16' -Hands always,half   # plan 075c: real schedule with gate fields overridden (presets draft, ch1early; chN=rep/done/day/gap/latest); adds walkshort lines
 #   ... -Mode only5 -Hands ch5lose,ch5losedecline,ch5worst              # real schedule + chapter 5 alone (opens on day 2)
-#   ... -Mode base -Long -Hands always -WriteGolden                   # plan 092: -Long = --days=500 --long (500-day walk, bandact lines, 30-day ratio windows); golden tests/golden/story_walk_500.txt; -Mode base -Hands always only
+#   ... -Mode only11 -Hands ch11lose,ch11losedecline,ch11worst         # plan 129: real schedule + the real chapter 11 (unended) alone with its gates zeroed (opens on day 2); walksum ends with ch11=/ch11limit=
+#   ... -Mode base -Long -Hands always -WriteGolden                  # plan 092: -Long = --days=500 --long (500-day walk, bandact lines, 30-day ratio windows); golden tests/golden/story_walk_500.txt; -Mode base -Hands always only
 #   ... -Mode act2 -Long                                              # plan 098: real schedule + 6 test act-2 chapters (ch6..ch11), adds walkactslot lines; -Long only
 #   ... -Mode act2leak -Long -Hands always,half                       # plan 098: same, chapters 8..11 also require test knots t2a..t2d (leak check); -Act2Gates 'ch6=20/10/80/18/115' overrides gates
 #   ... -Mode act2 -Long -Shop daily:court_record                     # plan 108: -Shop lasting|daily|daily:<id> (one daily item only); adds walkshopact / walkapp2 lines
@@ -25,7 +26,7 @@
 # -WriteGolden without hands writes the record hands' golden and installs no score hand; with -Hands always (and -Mode base, N days, no -NoStory) it writes story_walk_42.txt.
 # Any other score hand with -WriteGolden, and -CheckGolden with any other hand / mode / -NoStory / -WriteGolden, ends with "RESULT: FAIL". Judges the run: exit code 0, one "STORY WALK OK" line, no ERROR lines.
 param(
-	[ValidateSet('base', 'frame', 'only5', 'act2', 'act2leak')]
+	[ValidateSet('base', 'frame', 'only5', 'only11', 'act2', 'act2leak')]
 	[string]$Mode = 'base',
 	[string]$Hands = '',
 	[int]$Days = 100,

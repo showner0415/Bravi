@@ -22,6 +22,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T421", "name": "걷기의 새 줄(2187)과 표시 모으기(2188): bandact_lines · ratio_lines(long) · story_mark_flags", "fn": t421_walk_lines},
 		{"id": "T452", "name": "2막 걷기의 길(098 2775): act2_schedule · 새는지 재기의 매듭 · act2_gates_table · actslot_lines", "fn": t452_act2_walk},
 		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum · 99-198 창 · walkfoeweek2 · walkratio2 · walkgap2 · 125-175 창 · 30일 창(113)", "fn": t430_walk_foe_lines},
+		{"id": "T480", "name": "걷기 도구 only11(129 3172): 11장만 남긴 사본 · 이야기 하나 · ELEVEN_HANDS · 한도 19일 9번 · frame_summary 끝 칸 ch11 · ch11limit", "fn": t480_only11_walk},
 	]
 
 
@@ -176,7 +177,7 @@ func t417_late_act_mark() -> String:
 func t418_act_labels() -> String:
 	var errs: Array[String] = []
 	var real: Array = _real_chapters()
-	_expect(errs, real.size() == 10, "[①] 실제 장이 열이 아니다")
+	_expect(errs, real.size() == 11, "[①] 실제 장이 열하나가 아니다")
 
 	# ① 실제 장: 1막(act <= 1)의 앞 다섯은 옛 글 그대로(목록이 있든 없든), 2막의 첫 장(circuit)은 "2막 1장".
 	for i in real.size():
@@ -189,6 +190,7 @@ func t418_act_labels() -> String:
 	_expect(errs, StoryText.chapter_tag(7, real) == " · 이야기 2막 3장", "[①] league의 chapter_tag %s" % StoryText.chapter_tag(7, real))
 	_expect(errs, StoryText.chapter_tag(8, real) == " · 이야기 2막 4장", "[①] rite의 chapter_tag %s" % StoryText.chapter_tag(8, real))
 	_expect(errs, StoryText.chapter_tag(9, real) == " · 이야기 2막 5장", "[①] draft의 chapter_tag %s" % StoryText.chapter_tag(9, real))
+	_expect(errs, StoryText.chapter_tag(10, real) == " · 이야기 2막 6장", "[①] unended의 chapter_tag %s" % StoryText.chapter_tag(10, real))
 
 	# ② 실제 장(1막)으로 지은 글이 손으로 짠 옛 글과 글자까지 같다.
 	for i in real.size():
@@ -234,7 +236,7 @@ func t419_act_rules() -> String:
 	var real: Array = _real_chapters()
 	_expect(errs, StoryLine.act_problems(real).is_empty(), "[①] 실제 일정 act_problems가 비지 않다 %s" % str(StoryLine.act_problems(real)))
 	for entry in real:
-		var want_act := 2 if String((entry as StoryChapter).id) in ["circuit", "purse", "league", "rite", "draft"] else 1
+		var want_act := 2 if String((entry as StoryChapter).id) in ["circuit", "purse", "league", "rite", "draft", "unended"] else 1
 		_expect(errs, (entry as StoryChapter).act == want_act, "[①] 실제 장 %s의 act가 %d이 아니다" % [(entry as StoryChapter).id, want_act])
 	_expect(errs, StoryLine.act_problems(_fixture([1, 1, 1, 2, 2] as Array[int]).chapters).is_empty(), "[②] 맞는 막 표가 문제로 나온다")
 	var bad := {
@@ -546,4 +548,67 @@ func t452_act2_walk() -> String:
 	_expect(errs, Walk.actslot_lines("x", slot_rows, slot_chapters) == PackedStringArray(["walkactslot,x,90,10,24,2"]), "[⑤] 줄이 기대와 다르다: %s" % str(Walk.actslot_lines("x", slot_rows, slot_chapters)))
 	var shut_rows: Array[Dictionary] = [_act2_row(80, "dn", [])]
 	_expect(errs, Walk.actslot_lines("x", shut_rows, slot_chapters) == PackedStringArray(["walkactslot,x,0,-,-,-"]), "[⑤] 안 열린 장의 줄이 기대와 다르다")
+	return _ok(errs)
+
+
+# ================================================================ T480
+
+func _act2_summary_row(first: int, end: String, end_day: int, stood: int, lost: int) -> Dictionary:
+	return {"id": "unended", "act": 2, "first": first, "end": end, "end_day": end_day, "stood": stood, "lost": lost, "all_but": 0}
+
+
+func t480_only11_walk() -> String:
+	var errs: Array[String] = []
+	var real := load(SCHEDULE_PATH) as DaySchedule
+	var real_chapter: StoryChapter = null
+	for entry in real.chapters:
+		if (entry as StoryChapter) != null and (entry as StoryChapter).id == &"unended":
+			real_chapter = entry
+	_expect(errs, real_chapter != null, "[①] 실제 일정에 unended 장이 없다")
+	if real_chapter == null:
+		return _ok(errs)
+
+	# ① 장 하나 · 문 칸 여섯과 매듭 · 표시가 빔 · 사본, 실제 장은 그대로.
+	var built := Walk.only11_schedule(real)
+	_expect(errs, built.chapters.size() == 1 and built.chapters[0].id == &"unended", "[①] 장이 unended 하나가 아니다(%d)" % built.chapters.size())
+	if built.chapters.size() == 1:
+		var copy: StoryChapter = built.chapters[0]
+		_expect(errs, copy != real_chapter, "[①] 실제 장 객체가 그대로 들어갔다(사본이 아니다)")
+		_expect(errs, [copy.min_reputation, copy.min_done, copy.min_day, copy.gap_days, copy.latest_day, copy.min_knots] == [0, 0, 0, 0, 0, 0], "[①] 문 칸 여섯이 0이 아니다")
+		_expect(errs, copy.requires_knots.is_empty() and copy.requires_flags.is_empty(), "[①] requires_knots · requires_flags가 비지 않았다")
+	_expect(errs, real_chapter.min_knots == 4 and real_chapter.requires_knots.size() == 4, "[①] 실제 unended의 min_knots · requires_knots가 바뀌었다")
+	_expect(errs, [real_chapter.min_reputation, real_chapter.min_done, real_chapter.min_day, real_chapter.gap_days, real_chapter.latest_day] == [20, 12, 220, 22, 262], "[①] 실제 unended의 문 칸이 바뀌었다")
+
+	# ② 이야기 가운데 장이 있는 것은 unended_zanobi 하나, 실제 이야기와 같은 객체.
+	var bound: Array = []
+	for entry in built.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chapter != &"":
+			bound.append(tale)
+	_expect(errs, bound.size() == 1, "[②] 장이 있는 이야기가 하나가 아니다(%d)" % bound.size())
+	if bound.size() == 1:
+		var found := false
+		for entry in real.tales:
+			if entry == bound[0]:
+				found = true
+		_expect(errs, found and String((bound[0] as TaleData).id) == "unended_zanobi", "[②] unended_zanobi가 실제 이야기와 같은 객체가 아니다")
+
+	# ③ 손 셋은 점수 손이고 기록 손이 아니다.
+	_expect(errs, Walk.ELEVEN_HANDS.size() == 3, "[③] ELEVEN_HANDS가 셋이 아니다")
+	for hand in Walk.ELEVEN_HANDS:
+		_expect(errs, Walk.is_score_hand(hand) and not Walk.is_record_hand(hand), "[③] %s가 점수 손이 아니거나 기록 손이다" % hand)
+
+	# ④ 한도.
+	_expect(errs, Walk.CH11_SPAN_LIMIT == 19 and Walk.CH11_STOOD_LIMIT == 9, "[④] 한도가 19 · 9가 아니다")
+
+	# ⑤ frame_summary의 끝 칸.
+	var no_rows: Array[Dictionary] = []
+	var no_chapters: Array[StoryChapter] = []
+	var ok_summary: Array[Dictionary] = [_act2_summary_row(2, "failed", 21, 9, 3)]
+	var ok_text := Walk.frame_summary(no_rows, no_chapters, ok_summary)
+	_expect(errs, ok_text.ends_with(",ch11=2/failed/21/19/9/3,ch11limit=OK"), "[⑤] 끝이 기대와 다르다: %s" % ok_text)
+	var over_summary: Array[Dictionary] = [_act2_summary_row(2, "failed", 22, 9, 3)]
+	_expect(errs, Walk.frame_summary(no_rows, no_chapters, over_summary).ends_with(",ch11=2/failed/22/20/9/3,ch11limit=OVER"), "[⑤] 끝난 날 22가 OVER가 아니다")
+	var act1_summary: Array[Dictionary] = [{"id": "circuit", "act": 1, "first": 5, "end": "kept", "end_day": 30, "stood": 0, "lost": 0, "all_but": 0}]
+	_expect(errs, Walk.frame_summary(no_rows, no_chapters, act1_summary).ends_with(",ch11=0/none/0/0/0/0,ch11limit=-"), "[⑤] 막 2 장이 없는데 ch11 칸이 비지 않았다")
 	return _ok(errs)

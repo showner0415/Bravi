@@ -932,6 +932,8 @@ func t523_cameo_data() -> String:
 				_expect(errs, chapter.cameos.size() == 2, "[③] rite 증인 %d줄(기대 2)" % chapter.cameos.size())
 			"draft":
 				_expect(errs, chapter.cameos.size() == 2, "[③] draft 증인 %d줄(기대 2)" % chapter.cameos.size())
+			"unended":
+				_expect(errs, chapter.cameos.size() == 3, "[③] unended 증인 %d줄(기대 3)" % chapter.cameos.size())
 			"hearing":
 				_expect(errs, chapter.cameos.size() >= 4, "[③] hearing 증인 %d줄(기대 4 이상)" % chapter.cameos.size())
 			"edict":
@@ -1197,11 +1199,13 @@ func t450_interlude_data() -> String:
 		var one := each as StoryChapter
 		if one != null and (one.interlude_title != "" or not one.interlude_lines.is_empty()):
 			holders.append(one)
-	_expect(errs, holders.size() == 1 and str(holders[0].id) == "edict", "[②] 막간 칸을 가진 장이 edict 하나가 아니다 %d" % holders.size())
-	if holders.size() != 1:
+	_expect(errs, holders.size() == 2 and str(holders[0].id) == "edict" and str(holders[1].id) == "unended", "[②] 막간 칸을 가진 장이 edict · unended 둘이 아니다 %d" % holders.size())
+	if holders.size() != 2:
 		return " / ".join(errs)
 	var edict := holders[0]
+	var unended := holders[1]
 	_expect(errs, Line.act_last(sched.chapters, 1) == edict and edict.unties_scabbard, "[②] 1막의 마지막 장이 edict가 아니거나 unties_scabbard가 거짓")
+	_expect(errs, Line.act_last(sched.chapters, 2) == unended and not unended.unties_scabbard, "[②] 2막의 마지막 장이 unended가 아니거나 unties_scabbard가 참")
 	var want_lines := ["story.end.scar.kept", "story.end.scar.failed", "story.act.1", "knot.dojo", "knot.physician"]
 	var got_lines: Array[String] = []
 	for line in edict.interlude_lines:

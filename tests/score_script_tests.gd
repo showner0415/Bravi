@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 406
+const ROW_COUNT := 408
 const KIND_COUNT := 12
 
 
@@ -999,6 +999,9 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
 	rows.append(_row(VARIANTS + "giovanna_inlaw.tres", "해냄", disarm_one, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "giovanna_inlaw.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
+	# 129의 11장 열쇠(결정 3166): unended_zanobi는 giovanna_inlaw의 무장 해제 세 번 대본 그대로 — 피 먼저 -40.
+	rows.append(_row(STORY + "unended_zanobi.tres", "해냄", disarm_one, win, 100, 100, true))
+	rows.append(_row(STORY + "unended_zanobi.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
 	rows.append(_row(VARIANTS + "nofri_harvest.tres", "해냄",
 		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "nofri_harvest.tres", "실수",

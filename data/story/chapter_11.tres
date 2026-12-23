@@ -1,0 +1,104 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
+
+[sub_resource type="Resource" id="Resource_inked"]
+script = ExtResource("2_branch")
+id = &"inked"
+requires_flags = PackedStringArray()
+after_chapter = &"draft"
+after_end = "kept"
+paragraph = "칙령 초안에 끝을 보지 않는 판의 예외 한 줄이 남았다 들었소. 그 한 줄에 내 아버지의 판이 들 자리는 없소."
+
+[sub_resource type="Resource" id="Resource_marked"]
+script = ExtResource("2_branch")
+id = &"marked"
+requires_flags = PackedStringArray()
+after_chapter = &"league"
+after_end = "kept"
+paragraph = "본보기 날 이 가게가 내 칼 든 팔에 낸 줄은 아직 남았소. 그 줄 하나로 멈춘 판을 아버지는 몰랐소."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "아버지는 조례의 판에서 졌고, 공증 장부엔 진 쪽 이름만 남았소. 끝까지 가야 그 줄이 지워진다 믿소."
+
+[sub_resource type="Resource" id="Resource_cameo_u1"]
+script = ExtResource("3_cameo")
+flag = "letter_kept"
+text = "프루덴차는 판관석 뒤에 서서 집안 청원서를 끝까지 접지 않았다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_u2"]
+script = ExtResource("3_cameo")
+flag = "widow_kept"
+text = "통 공방 과부 리차르다가 맨 앞줄에서 칼이 멈추는 데까지 지켜보았다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_u3"]
+script = ExtResource("3_cameo")
+flag = "story.end.circuit.kept"
+text = "견습 공증인 아델레가 그날의 칸을 비운 채 펜을 내려놓았다."
+ends = PackedStringArray("declined")
+
+[sub_resource type="Resource" id="Resource_inter_l1"]
+script = ExtResource("3_cameo")
+flag = "story.end.draft.kept"
+text = "필경사 니노가 예외 한 줄을 베낀 사본을 카운터에 두고 갔다."
+ends = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_inter_l2"]
+script = ExtResource("3_cameo")
+flag = "lamberto_met"
+text = "람베르토 노인이 입회인 명부의 마지막 쪽을 접어 두었다고 한다."
+ends = PackedStringArray("kept")
+
+[sub_resource type="Resource" id="Resource_inter_l3"]
+script = ExtResource("3_cameo")
+flag = "story.act.2"
+text = "광장 건너에서 자노비가 도전장 끝을 접었다 폈다 했다."
+ends = PackedStringArray("failed", "declined")
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"unended"
+title = "끝을 보지 않는 판"
+key_tale = &"unended_zanobi"
+side_tales = Array[StringName]([])
+min_reputation = 20
+min_done = 12
+min_day = 220
+gap_days = 22
+latest_day = 262
+min_knots = 4
+requires_knots = Array[StringName]([&"letter", &"inn", &"leaflet", &"marketday"])
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_inked"), SubResource("Resource_marked"), SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_u1"), SubResource("Resource_cameo_u2"), SubResource("Resource_cameo_u3")])
+retry_limit = 2
+retry_wait_days = 3
+retry_paragraphs = PackedStringArray("도전장을 다시 쓰오. 끝까지라는 말엔 내 손으로 줄을 그었소. 칙령의 날엔 첫 피까지로 서면 어떻겠소. 오늘 판은 그대로요.", "마지막 도전장이오. 이번에도 칼이 떨어지지 않으면 옛 판은 내 이름으로 끝나오.")
+mood_text = "광장 가운데에 판관석과 입회인 의자가 나란히 놓였다."
+open_text = "문을 닫을 무렵 자노비가 봉한 도전장을 제 손으로 들고 왔다. 칙령의 날 전 마지막 옛 판이고, 판관 이레네가 광장에서 지켜본다고 적혀 있었다."
+retry_text = "자노비는 떨어지지 않은 칼을 칼집에 넣지 않았다. 도전장을 다시 써 %d일차에 들고 온다고 한다."
+end_text_kept = "자노비의 칼이 광장 돌바닥에 떨어졌다. 그는 칼을 주워 들고, 도전장의 끝까지에 줄을 긋고 처음으로 첫 피까지를 물었다. 판관 이레네가 그 줄을 적었다."
+end_text_failed = "자노비의 칼은 끝내 떨어지지 않았다. 그래도 그는 도전장의 끝까지에 그은 줄을 지우지 않았다. 판관 이레네는 그 판을 끝을 보지 않은 판으로 적었다."
+end_text_declined = "가게는 끝내 자노비의 도전장을 받지 않았다. 그는 광장에서 끝을 보지 않는 칼은 제 칼 앞에 서지 못했다고 했다. 판관 이레네는 장부의 그 칸을 비워 두었다."
+interlude_title = "판관의 장부"
+interlude_text_kept = "자노비의 칼이 떨어진 다음 날 아침, 판관 이레네가 장부를 묶었다고 한다. 맨 앞 장은 끝을 보지 않은 판들이라나.
+칙령의 날은 아직이다. 손님은 내일도 온다."
+interlude_text_failed = "자노비의 칼은 끝내 남았다. 판관 이레네는 그래도 장부를 묶었고, 마지막 장에 그 판을 적었다고 한다.
+칙령의 날은 아직이다. 가게 문은 오늘도 연다."
+interlude_text_declined = "가게는 마지막 옛 판을 받지 않았다. 판관 이레네의 장부 마지막 장은 빈칸이라고 한다.
+칙령의 날은 아직이다. 가게 문은 오늘도 연다."
+interlude_sign = "이야기는 다음 막에서 이어진다."
+interlude_mood_kept = "광장의 판관석은 치워지고 입회인 의자 하나만 남았다."
+interlude_mood_failed = "광장에서는 자노비의 칼이 끝내 남았다는 말이 돈다."
+interlude_mood_declined = "광장에서는 이 가게가 마지막 옛 판을 피했다는 말이 돈다."
+interlude_lines = Array[ExtResource("3_cameo")]([SubResource("Resource_inter_l1"), SubResource("Resource_inter_l2"), SubResource("Resource_inter_l3")])
+act = 2

@@ -17,6 +17,8 @@ const APPRENTICE_SECOND_ID := "apprentice_second"
 const APPRENTICE_LODGING_ID := "apprentice_lodging"
 const OLD_SHOP_IDS: Array[String] = ["medicine_box", "injury_ward", "parlor_chair", "padded_vest", "fencing_manual"]
 const FIVE_HANDS: Array[String] = ["ch5lose", "ch5losedecline", "ch5worst"]
+## 계획 129 3172: 11장(2막의 마지막 장) 하나만 걷는 only11의 손 — 5장 손과 같은 셈이되 대상이 일정의 마지막 장이다.
+const ELEVEN_HANDS: Array[String] = ["ch11lose", "ch11losedecline", "ch11worst"]
 ## 064 결정 1570의 목표 띠(장의 첫날 [하한, 상한]). 손 이름 → 띠 열쇠: halfb는 half와 같은 띠, 늘 거절은 declinekey.
 const BANDS := {
 	"always": {"ch1": [5, 7], "ch2": [20, 23], "ch3": [33, 36], "ch4": [46, 50], "ch5": [60, 63]},
@@ -36,6 +38,9 @@ const ACT_BANDS := {
 }
 const CH5_SPAN_LIMIT := 18
 const CH5_STOOD_LIMIT := 9
+## 2778: 다시 청함 2 · 사흘 + 돌려보냄 2 · 이틀의 최악 손은 기다림의 합만으로 19일 · 아홉 번 — 넘으면 다른 판이 열쇠의 차례를 뺏은 것.
+const CH11_SPAN_LIMIT := 19
+const CH11_STOOD_LIMIT := 9
 const OPPONENT_DIR := "res://data/opponents/"
 const WIN_SCORE := 100
 const HALF_SCORE := 90
@@ -80,7 +85,7 @@ static func is_record_hand(hand: String) -> bool:
 
 
 static func is_score_hand(hand: String) -> bool:
-	return SCORE_HANDS.has(hand) or FRAME_HANDS.has(hand) or FIVE_HANDS.has(hand)
+	return SCORE_HANDS.has(hand) or FRAME_HANDS.has(hand) or FIVE_HANDS.has(hand) or ELEVEN_HANDS.has(hand)
 
 
 ## 러너만 부른다(토큰 &"runner"). 일정의 날 · 짝 · 이야기의 모든 의뢰의 조건을 WalkScore 하나로 바꾸고 덧조건을 비우고 손을 정한다. 다시 부르면 손만 바뀐다.
@@ -220,7 +225,7 @@ static func _fight(hand: String, settled: int, first_today: bool, key_chapter :=
 		var lost := hand == "hurt" and first_today
 		return {"score": -1, "record": _record(DuelTypes.EndReason.PLAYER_DEFEATED if lost else DuelTypes.EndReason.TIME_UP, false)}
 	var score := 0
-	if FIVE_HANDS.has(hand):
+	if FIVE_HANDS.has(hand) or ELEVEN_HANDS.has(hand):
 		score = 0 if last_chapter != "" and key_chapter == last_chapter else WIN_SCORE
 	elif hand == "always" or hand == "declinekey":
 		score = WIN_SCORE
@@ -240,6 +245,18 @@ static func _last_chapter(schedule: DaySchedule) -> String:
 		if int(schedule.chapters[i].act) <= 1:
 			return String(schedule.chapters[i].id)
 	return ""
+
+
+## 일정의 마지막 장 id(막을 가리지 않음, 없으면 빈 글).
+static func _final_chapter(schedule: DaySchedule) -> String:
+	if schedule == null or schedule.chapters.is_empty():
+		return ""
+	return String(schedule.chapters[schedule.chapters.size() - 1].id)
+
+
+## 11장 손이면 일정의 마지막 장, 아니면 막 1의 마지막 장(기존 손은 한 줄도 다르게 돌지 않는다).
+static func _target_chapter(hand: String, schedule: DaySchedule) -> String:
+	return _final_chapter(schedule) if ELEVEN_HANDS.has(hand) else _last_chapter(schedule)
 
 
 ## 요약(장 순서대로 선다)에서 막 1의 마지막 장 줄의 위치, 없으면 -1.
@@ -271,10 +288,10 @@ static func _declines_now(day: DayState, hand: String, tale: TaleData, key_chapt
 		return true
 	if hand == "declinekey":
 		return key_chapter != ""
-	var last := _last_chapter(day.schedule)
-	if hand == "ch5losedecline":
+	var last := _target_chapter(hand, day.schedule)
+	if hand == "ch5losedecline" or hand == "ch11losedecline":
 		return last != "" and key_chapter == last and int(StoryLine.state(day.flags, StringName(last))["losses"]) > 0
-	if hand == "ch5worst":
+	if hand == "ch5worst" or hand == "ch11worst":
 		return last != "" and key_chapter == last and TaleLine.declines(day.flags, tale.id) < 2
 	return false
 
@@ -310,7 +327,7 @@ static func _play(day: DayState, hand: String, day_number: int, settled: int, bo
 				day.accept()
 				if tale != null:
 					book["made"] = int(book["made"]) + 1
-				var fight := _fight(hand, settled, not fought, key_chapter, _last_chapter(schedule))
+				var fight := _fight(hand, settled, not fought, key_chapter, _target_chapter(hand, schedule))
 				if int(fight["score"]) >= 0:
 					WalkScore.score_now = int(fight["score"])
 				day.finish_duel(fight["record"] as DuelRecord)
@@ -510,6 +527,31 @@ static func only5_schedule(base: DaySchedule) -> DaySchedule:
 	built.chapters.append(last)
 	for tale in Fixture.tales(all_chapters):
 		if tale.chapter == last.id:
+			built.tales.append(tale)
+	return built
+
+
+## 실제 일정의 사본 + 실제 11장(unended)의 사본 하나(문 칸을 비워 1일차 폐점에 열림 — 다시 청함 · 돌려보냄은 실제 값 그대로 잰다). 받은 자원은 고치지 않는다.
+static func only11_schedule(base: DaySchedule) -> DaySchedule:
+	var built := Fixture.without_story(base)
+	for entry in base.chapters:
+		var chapter := entry as StoryChapter
+		if chapter == null or chapter.id != &"unended":
+			continue
+		var copy := chapter.duplicate() as StoryChapter
+		copy.min_reputation = 0
+		copy.min_done = 0
+		copy.min_day = 0
+		copy.gap_days = 0
+		copy.latest_day = 0
+		copy.min_knots = 0
+		var no_knots: Array[StringName] = []
+		copy.requires_knots = no_knots
+		copy.requires_flags = PackedStringArray()
+		built.chapters.append(copy)
+	for entry in base.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chapter == &"unended":
 			built.tales.append(tale)
 	return built
 
@@ -1563,6 +1605,15 @@ static func _act_end_day_of(summary: Array[Dictionary], act: int) -> int:
 	return found
 
 
+## 요약에서 act가 같은 마지막 장의 id, 없으면 빈 글(_last_of의 막 고르는 꼴).
+static func _act_last_of(summary: Array[Dictionary], act: int) -> String:
+	var found := ""
+	for entry in summary:
+		if int(entry.get("act", 1)) == act:
+			found = str(entry["id"])
+	return found
+
+
 ## band,<손>,<장>,<첫날>,<띠>,OK|EARLY|LATE|NEVER 와 엔딩 줄 band,<손>,end,<끝난 날>,<=<한도>,OK|LATE|NEVER. 띠가 없는 손은 줄이 없다.
 static func band_lines(hand: String, summary: Array[Dictionary]) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -1640,7 +1691,8 @@ static func blocked(rows: Array[Dictionary], chapters: Array[StoryChapter], tale
 
 ## walksum 줄 뒤에 붙는 frame의 칸(key=value): delayed(밀린 이야기가 있던 날) · deferred(미뤄진 다시 온 이야기가 있던 날) · sameopp(같은 상대의 날)
 ## · overlap(마감 날과 열쇠 첫날이 겹친 날) · allbut(장마다 평판 · 해낸 수는 찼고 날만 막은 날) · sides(곁 이야기마다 첫날/선 날 수/못 만난 날 수)
-## · ending(5장이 끝난 날, 0은 안 끝남) · blocked · missing · ch5(첫날/끝/끝난 날/첫날부터 끝까지의 날 수/열쇠가 선 날/진 판) · ch5limit(18일 · 아홉 번 안인가).
+## · ending(5장이 끝난 날, 0은 안 끝남) · blocked · missing · ch5(첫날/끝/끝난 날/첫날부터 끝까지의 날 수/열쇠가 선 날/진 판) · ch5limit(18일 · 아홉 번 안인가)
+## · ch11 · ch11limit(막 2의 마지막 장으로 같은 꼴, 한도 19일 · 아홉 번 — 맨 끝 칸 둘, 계획 129 3172).
 static func frame_summary(rows: Array[Dictionary], chapters: Array[StoryChapter], summary: Array[Dictionary], tales: Array = []) -> String:
 	var delayed := 0
 	var deferred := 0
@@ -1668,6 +1720,9 @@ static func frame_summary(rows: Array[Dictionary], chapters: Array[StoryChapter]
 	var allbut_parts := PackedStringArray()
 	var ch5_text := "0/none/0/0/0/0"
 	var ch5_limit := "-"
+	var ch11_text := "0/none/0/0/0/0"
+	var ch11_limit := "-"
+	var act2_last := _act_last_of(summary, 2)
 	for entry in summary:
 		allbut_parts.append("%s:%d" % [entry["id"], int(entry["all_but"])])
 		if str(entry["id"]) == _last_of(summary):
@@ -1677,11 +1732,18 @@ static func frame_summary(rows: Array[Dictionary], chapters: Array[StoryChapter]
 			ch5_text = "%d/%s/%d/%d/%d/%d" % [int(entry["first"]), entry["end"], int(entry["end_day"]), span, int(entry["stood"]), int(entry["lost"])]
 			if int(entry["end_day"]) > 0:
 				ch5_limit = "OK" if span <= CH5_SPAN_LIMIT and int(entry["stood"]) <= CH5_STOOD_LIMIT else "OVER"
+		if act2_last != "" and str(entry["id"]) == act2_last:
+			var span11 := 0
+			if int(entry["end_day"]) > 0 and int(entry["first"]) > 0:
+				span11 = int(entry["end_day"]) - int(entry["first"])
+			ch11_text = "%d/%s/%d/%d/%d/%d" % [int(entry["first"]), entry["end"], int(entry["end_day"]), span11, int(entry["stood"]), int(entry["lost"])]
+			if int(entry["end_day"]) > 0:
+				ch11_limit = "OK" if span11 <= CH11_SPAN_LIMIT and int(entry["stood"]) <= CH11_STOOD_LIMIT else "OVER"
 	var side_parts := PackedStringArray()
 	for side_id in sides:
 		var side_acc: Dictionary = sides[side_id]
 		side_parts.append("%s:%d/%d/%d" % [side_id, int(side_acc["first"]), int(side_acc["stood"]), int(side_acc["missed"])])
 	var stuck := blocked(rows, chapters, tales)
-	return ",delayed=%d,deferred=%d,sameopp=%d,overlap=%d,allbut=%s,sides=%s,ending=%d,blocked=%s,missing=%s,ch5=%s,ch5limit=%s" % [
+	return ",delayed=%d,deferred=%d,sameopp=%d,overlap=%d,allbut=%s,sides=%s,ending=%d,blocked=%s,missing=%s,ch5=%s,ch5limit=%s,ch11=%s,ch11limit=%s" % [
 		delayed, deferred, same_opp, overlap, _dash("|".join(allbut_parts)), _dash("|".join(side_parts)), _end_day_of(summary),
-		stuck["chapter"], stuck["missing"], ch5_text, ch5_limit]
+		stuck["chapter"], stuck["missing"], ch5_text, ch5_limit, ch11_text, ch11_limit]

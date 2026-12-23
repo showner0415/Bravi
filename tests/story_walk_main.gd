@@ -1,7 +1,7 @@
 extends SceneTree
-## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base|frame|only5 [-WriteGolden] [-Hands always,half,...] [-Days 100] [-Old14] [-Gates draft,ch2=20/24/20/6/34].
+## 걷기 러너(계획 065 결정 1591). 실행: tests/run_story_walk.ps1 -Mode base|frame|only5|only11 [-WriteGolden] [-Hands always,half,...] [-Days 100] [-Old14] [-Gates draft,ch2=20/24/20/6/34].
 ## -Old14는 옛 14일 일정(tests/old14.gd)을 바탕으로 걷는다(골든 N = 42), 아니면 실제 일정(골든 N = 100). 골든 경로는 tale_walk_N · tale_walk_N_nostory · story_walk_N이다.
-## frame은 실제 일정 + 시험용 장 다섯(WALK_THRESHOLDS), only5는 실제 일정 + 조건 없는 5장 하나다. 둘 다 점수 손만 걷고 walkchap · band 줄과 walksum의 장 칸을 더한다.
+## frame은 실제 일정 + 시험용 장 다섯(WALK_THRESHOLDS), only5는 실제 일정 + 조건 없는 5장 하나, only11은 실제 일정 + 문 칸을 비운 실제 11장(unended) 사본 하나다(계획 129 3172). 모두 점수 손만 걷고 walkchap · band 줄과 walksum의 장 칸을 더한다.
 ## act2 · act2leak(계획 098 2775)는 실제 일정 + 실제 1막 뒤에 시험용 장 여섯(6~11장)을 붙인다. -Long과만 돌고 walkactslot 줄을 더한다(-Act2Gates로 문 표를 덮어씀). 두 모드의 ch5= · bandend · band,<손>,end는 11장이라 읽지 않는다.
 ## 기록 손(calm · hurt · decline)과 점수 손(always · half · halfb · fail · failhurt · declinekey · ch5lose · ch5losedecline · ch5worst)은 한 실행에 섞지 않는다 — 섞으면 걷지 않고 FAIL이다.
 ## -WriteGolden은 손 없이 주면 기록 손만 걷고 install_hand를 부르지 않는다. 점수 손의 실행만 install_hand(러너 토큰)를 부른다.
@@ -73,8 +73,8 @@ func _initialize() -> void:
 	var golden_path := GOLDEN_FMT % golden_days
 	var nostory_golden_path := NOSTORY_GOLDEN_FMT % golden_days
 	var story_golden_path := STORY_GOLDEN_FMT % golden_days
-	if mode != "base" and mode != "frame" and mode != "only5" and mode != "act2" and mode != "act2leak":
-		_fail("mode %s는 없다 (base · frame · only5 · act2 · act2leak)" % mode)
+	if mode != "base" and mode != "frame" and mode != "only5" and mode != "only11" and mode != "act2" and mode != "act2leak":
+		_fail("mode %s는 없다 (base · frame · only5 · only11 · act2 · act2leak)" % mode)
 		return
 	var act2_mode := mode == "act2" or mode == "act2leak"
 	if act2_mode and not long_walk:
@@ -104,6 +104,8 @@ func _initialize() -> void:
 			hands.append_array(PackedStringArray(Walk.FRAME_HANDS))
 		elif mode == "only5":
 			hands = PackedStringArray(Walk.FIVE_HANDS)
+		elif mode == "only11":
+			hands = PackedStringArray(Walk.ELEVEN_HANDS)
 		else:
 			hands = PackedStringArray(Walk.SCORE_HANDS)
 			hands.append_array(PackedStringArray(Walk.FRAME_HANDS))
@@ -164,6 +166,8 @@ func _initialize() -> void:
 		built = Walk.frame_schedule(real)
 	elif mode == "only5":
 		built = Walk.only5_schedule(real)
+	elif mode == "only11":
+		built = Walk.only11_schedule(real)
 	elif act2_mode:
 		var act2_errs: Array[String] = []
 		built = Walk.act2_schedule(real, mode == "act2leak", act2_gates, act2_errs)

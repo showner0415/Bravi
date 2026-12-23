@@ -183,7 +183,7 @@ func t78_second_opponent() -> String:
 			want = "res://data/opponents/opponent_13.tres"
 		elif c.resource_path.get_file() in ["bet_hand.tres", "relic_1.tres", "relic_4.tres", "physician_2.tres", "porter_price.tres", "purse_tomaso.tres", "ines_mill.tres", "adele_pass.tres"]:
 			want = "res://data/opponents/opponent_14.tres"
-		elif c.resource_path.get_file() in ["dance_dawn.tres", "circuit_prudenza.tres", "letter_4.tres", "league_serafina.tres", "rite_lamberto.tres", "hatter_apprentice.tres", "dojo_zanobi.tres", "pasqua_shelf.tres", "sandro_gauntlet.tres", "widow_4.tres"]:
+		elif c.resource_path.get_file() in ["dance_dawn.tres", "circuit_prudenza.tres", "letter_4.tres", "league_serafina.tres", "rite_lamberto.tres", "hatter_apprentice.tres", "dojo_zanobi.tres", "pasqua_shelf.tres", "sandro_gauntlet.tres", "widow_4.tres", "unended_zanobi.tres"]:
 			want = "res://data/opponents/opponent_15.tres"
 		elif c.resource_path.get_file() in ["draper_proxy.tres", "purse_nella.tres", "leaflet_4.tres", "vineyard_1.tres", "vineyard_4.tres", "leandro_tally.tres", "draft_nino.tres", "widow_3.tres", "cataldo_line.tres"]:
 			want = "res://data/opponents/opponent_16.tres"
