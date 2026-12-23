@@ -2,6 +2,10 @@
 
 `docs/HANDOFF.md`에서 옮긴 지난 기록이다(2026-11-30, 토큰을 줄이려고 — 사용자 지시). 이어 받을 때 통째로 읽지 않는다. 지난 계획의 커밋 · 작업 폴더 · 까닭이 필요할 때만 Grep으로 찾는다. 새로 끝난 문단은 HANDOFF 1번에서 이 파일의 "1. 지난 문단" 머리(가장 위)로 옮긴다.
 
+### 도구 갈래 — Q02j(check를 한 번 걸면 끝까지) 끝 (2026-12-23)
+
+**main에 들었고(14609783) push 안 함**(사용자 2026-12-24, 결정 7141). 일하는 가지 셋(R13k-real-boards · story-129 · art-G06e)에는 `tests/check.ps1` 한 파일만 옮겼다 — 규칙 문서 · `verifier.md` · `impact.psd1`은 main을 받을 때 실린다. 다음은 **Q02k**(작업 나무 `C:\godot\bravi-q02`): `untildone:` 줄의 `turn waits`가 차례를 받은 바퀴의 대기를 빼먹는 것을 고치고 BACKLOG Q02j-1(차례 다툼)을 정한다. 첫 실측은 Q02j-1에.
+
 ### 도구 갈래 — Q02i(테스트와 찍기를 한 풀로) 끝 (2026-12-11)
 
 **Q02 · Q02f · Q02g · Q02h · Q02i를 끝냈다**(가지 `tools-Q02`, 작업 나무 `C:\godot\bravi-q02`. Q02g까지는 공용 `stage6-content`에 들었고(a05e540), Q02h도 들었다(a60d3bd). Q02i는 이 문단의 커밋 뒤 메인이 공용에 합친다 — 합쳤는지는 `git merge-base --is-ancestor 0bbd19d stage6-content`로 본다. `R07-audit`(`bravi-r02b`)은 Q02h까지 받았다). 일하는 가지(`story-088/089` · `R08g-disarm` · `story-095b` · `story-096e2`)는 2026-12-11 저녁까지 Q02g도 받지 않았다 — 세션이 돌고 있어 건드리지 않는다. **각 가지가 공용을 받을 때 실린다 — 받을 때 `tests/impact.psd1`의 `TestChunks`가 충돌하면 공용의 새 조각 표를 쓰고 제 새 테스트 파일은 가장 가벼운 조각 C 끝에 더한다. 받은 뒤의 첫 `-Full`은 견줌이 `n/a`일 수 있다(BACKLOG Q02-9).** Q02h: ① 결과 캐시의 열쇠가 "확인이 읽지 않는 `.md` · `.txt`와 차례표 도구 둘을 뺀 트리"(`k1-…`)라 **문서 커밋 뒤의 `-Full`은 `godot runs 0`**(약 10초), ② 백그라운드로 건 `wait_turn.ps1` 표도 주인을 적어 셸이 죽으면 바로 치워지고 TURN 뒤에는 60분 쥔다(playtester 묶음은 `-HeldMin 120`), ③ 전경 한도 570 → 510초. Q02i: 테스트 조각이 UI 찍기 · 봇 묶음과 한 풀로 겹쳐 돈다(요약 `pool:` 줄, 세션 몫 6 · 남이 보이면 3, 끄기 `BRAVI_CHECK_OVERLAP=0`) — `-Full -NoCache` 321초 → 267초, 기록 same(계획 · 보고서 `Q02i-shots-overlap-tests.md`, 결정 7130~7133). 쓰는 꼴(전경 · `-Budget 450` · PARTIAL이면 곧바로 다시)은 그대로다. 세부 `docs/rules/workflow.md` "확인의 고르기"의 결과 캐시 줄, 계획 `docs/plans/Q02h-cache-key-and-tickets.md` v1, 결정 7125~7129, 보고서 `docs/reports/Q02h-cache-key-and-tickets.md`. Q02g의 문단은 `docs/HANDOFF_HISTORY.md` 머리. **다음은 일하는 가지들이 Q02g · Q02h를 받은 뒤** 효과 재기(새 세션 기록의 `turn: waited` 합 · `shared with` 수 · `cap waits`) → BACKLOG Q02-7 남은 절반(칸 없는 옛 표의 시한). Q02-5(우선순위)는 사용자 몫. 덧번호는 Q02j부터.
