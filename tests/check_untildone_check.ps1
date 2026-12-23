@@ -123,6 +123,22 @@ try {
 
 	$r = Invoke-Case @((New-Round 0 'OK [1s]')) $dry
 	Add-Result 'U12' ((Test-End $r 'OK (dry run)' 0) -and $r.Calls.Count -eq 0 -and -not $r.Text.Contains('untildone:')) ("exit $($r.Exit) :: $($r.Last)")
+
+	# Q02k D1: a round that waited and then got the turn counts too (turn: waited Ns)
+	$w1 = New-Round 4 'PARTIAL [1s]' 0 -extra 'turn: still waiting after 5s (place kept) -- run the same command again to continue'
+	$w2 = New-Round 4 'PARTIAL [1s]' 4 -extra 'turn: waited 7s'
+	$w3 = New-Round 0 'OK [1s]' 0 -extra 'turn: waited 6s'
+	$r = Invoke-Case @($w1, $w2, $w3) @('-UntilDone')
+	$rl2 = [string]($r.Rounds | Select-Object -Skip 1 -First 1)
+	Add-Result 'U13' ((Test-End $r 'OK' 0) -and $r.Calls.Count -eq 3 -and $r.Text.Contains('turn waits 3 (18s)') -and $rl2.Contains('| wait 7s')) ("exit $($r.Exit) :: $rl2")
+
+	# Q02k D1: the 60 minute cap counts granted rounds too (the code before Q02k made 3 calls and ended OK)
+	$env:BRAVI_CHECK_UNTIL_WAIT_MIN = '1'
+	$c1 = New-Round 4 'PARTIAL [1s]' 5 -extra 'turn: waited 58s'
+	$c2 = New-Round 4 'PARTIAL [1s]' 0 -extra 'turn: still waiting after 5s (place kept) -- run the same command again to continue'
+	$r = Invoke-Case @($c1, $c2, (New-Round 0 'OK [1s]')) @('-UntilDone')
+	Add-Result 'U14' ((Test-End $r 'PARTIAL (turn wait cap)' 4) -and $r.Calls.Count -eq 2) ("exit $($r.Exit) calls $($r.Calls.Count) :: $($r.Last)")
+	$env:BRAVI_CHECK_UNTIL_WAIT_MIN = $null
 } catch {
 	Write-Output ("untilq,error,FAIL,{0}" -f $_.Exception.Message)
 	$results.Add(@{ Id = 'error'; Ok = $false })

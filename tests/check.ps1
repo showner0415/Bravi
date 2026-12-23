@@ -110,6 +110,7 @@ if ($UntilDone -and -not $DryRun) {
 				elseif ($line -match '^check: tree \S+ \((dirty|clean)\) key (\S+)') { $key1 = $Matches[2] }
 				elseif ($line -match '^budget: stopped .* left (\d+) units') { $left = [int]$Matches[1] }
 				elseif ($line -match '^turn: still waiting(?: after (\d+)s)?') { $waiting = $true; if ($Matches[1]) { $waited = [int]$Matches[1] } }
+				elseif ($line -match '^turn: waited (\d+)s') { $waited = [int]$Matches[1] }
 				elseif ($line -match '^cache: .*\(ran (\d+), reused (\d+)\)') { $ran = [int]$Matches[1]; $reused = [int]$Matches[2] }
 				elseif ($line -match '^cache: hit (\d+)/') { $reused = [int]$Matches[1] }
 			}
@@ -117,14 +118,17 @@ if ($UntilDone -and -not $DryRun) {
 			if ($text -eq '') { $text = "FAIL (child exit $code, no CHECK line)"; if ($code -eq 0) { $code = 1 } }
 			$isWait = ($code -eq 4) -and $waiting
 			if ($isWait) { Write-Output "round ${k}: turn still waiting [$rTime]" }
-			else { Write-Output "round ${k}: $text | left $left | ran $ran reused $reused [$rTime]" }
+			else {
+				$waitNote = ''; if ($waited -gt 0) { $waitNote = " | wait ${waited}s" }
+				Write-Output "round ${k}: $text | left $left | ran $ran reused $reused$waitNote [$rTime]"
+			}
 			if ($text -like 'FAIL*') { $failRounds.Add($rDir) }
 			$oldKey = $uKey; if ($key1) { $uKey = $key1 }
 			$goOn = $false
+			if ($isWait -or $waited -gt 0) { $turnWaits++; $turnSecs += $waited }
 			if ($oldKey -and $key1 -and $key1 -ne $oldKey) { $endText = "PARTIAL (tree changed: $oldKey -> $key1)"; $endCode = 4 }
 			elseif ($code -eq 0) { $endText = $text; $endCode = 0 }
 			elseif ($isWait) {
-				$turnWaits++; $turnSecs += $waited
 				if ($turnSecs -ge ($waitCap * 60)) { $endText = 'PARTIAL (turn wait cap)'; $endCode = 4 } else { $goOn = $true }
 			}
 			elseif (($code -eq 4 -and $left -gt 0) -or ($code -eq 1 -and $text -match '^FAIL \(left \d+\)')) {
