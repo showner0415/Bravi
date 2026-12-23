@@ -4,7 +4,7 @@ const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
 ## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
 ## 묶음 I(계획 R05a, 5장): I1 세라피나의 파고드는 찌르기 예비 동작 가운데 · I2 굴리엘모의 밀치기 예비 동작 가운데(밀착) · I3 밀쳐진 순간 뒤 0.2초 · I4 빠져서 받은 빈틈 · I5 굴리엘모의 큰 베기 예비 동작 가운데(밀착, I2와 실루엣을 견준다). 데이터(두 상대의 둘째 버릇)가 있어야 서므로 -Group I로만 돈다(기본 목록에 없다).
-## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 = 40장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
+## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 + G06d 22장 = 62장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
@@ -185,6 +185,16 @@ func _build_plan() -> void:
 		# 계획 G06c 8389: 송곳 가림 회수에서 쳐내진 팔이 가린 줄 표지와 겹치는지
 		_plan.append({"group": "M", "kind": "m", "name": "M39-cornelia-parry-cover", "stem": "opponent_08", "which": "parry_cover"})
 		_plan.append({"group": "M", "kind": "m", "name": "M40-ferruccio-parry-cover", "stem": "opponent_12", "which": "parry_cover"})
+		# 계획 G06d: 여섯 상대의 둘째 고리(M41~M58), 람베르토 송곳 가림(M59), 밀친 패리(M60~M62)
+		m_n = 41  # M39 · M40은 이름을 손으로 적어 m_n이 39에 서 있다
+		for pair: Array in [["serafina", "opponent_04"], ["ugo", "opponent_14"], ["zanobi", "opponent_15"], ["diamante", "opponent_16"], ["lamberto", "opponent_17"], ["vincenza", "opponent_18"]]:
+			for kind: Array in [["parry", "parry"], ["parry-0.3s", "parry_later"], ["parry-disarm", "parry_disarm"]]:
+				_plan.append({"group": "M", "kind": "m", "name": "M%d-%s-%s" % [m_n, pair[0], kind[0]], "stem": pair[1], "which": kind[1]})
+				m_n += 1
+		_plan.append({"group": "M", "kind": "m", "name": "M59-lamberto-parry-cover", "stem": "opponent_17", "which": "parry_cover"})
+		_plan.append({"group": "M", "kind": "m", "name": "M60-ugo-parry-shove", "stem": "opponent_14", "which": "parry_shove"})
+		_plan.append({"group": "M", "kind": "m", "name": "M61-vincenza-parry-shove", "stem": "opponent_18", "which": "parry_shove"})
+		_plan.append({"group": "M", "kind": "m", "name": "M62-guglielmo-parry-shove", "stem": "opponent_07", "which": "parry_shove"})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -1545,7 +1555,32 @@ func _pose_m(item: Dictionary) -> void:
 			item["ok"] = false
 			item["line"] = "NO COVER ATTACK"
 			return
-	var t := States.put(core, DT.OpponentState.RECOVERY, atk, 0.5, DT.Distance.ENGAGE)
+	if which == "parry_shove":
+		# 계획 G06d 8396: 밀치기 길 고름 — 기본 attacks, 변주, 버릇의 반응 순
+		atk = null
+		for candidate in core.opponent_data.attacks:
+			if candidate.shove:
+				atk = candidate
+				break
+		if atk == null:
+			for candidate in core.opponent_data.attacks:
+				for variant in candidate.variants:
+					if variant != null and (variant as AttackData).shove:
+						atk = variant as AttackData
+						break
+				if atk != null:
+					break
+		if atk == null:
+			atk = _find_reaction(core.opponent_data, "shove")
+		if atk == null:
+			item["ok"] = false
+			item["line"] = "NO SHOVE ATTACK"
+			return
+	var t: float
+	if which == "parry_shove":
+		t = States.put(core, DT.OpponentState.IDLE, null, 0.0, DT.Distance.CLOSE)
+	else:
+		t = States.put(core, DT.OpponentState.RECOVERY, atk, 0.5, DT.Distance.ENGAGE)
 	if which == "parry_cover":
 		# States.put은 covered_at을 안 건드린다 - spike_live()가 covered_at == brain.state_start이어야 표지가 선다(T1)
 		core.covered_dirs = atk.cover_columns.duplicate()
@@ -1557,6 +1592,9 @@ func _pose_m(item: Dictionary) -> void:
 	var ev: Dictionary
 	if which.begins_with("parry"):
 		ev = {"type": DuelRecord.STRIKE, "result": DT.StrikeResult.PARRIED, "next_strike": -1.0, "braced": false, "closed": false, "attack": atk}
+		if which == "parry_shove":
+			ev["shove"] = true
+			ev["recovery"] = 0.0
 	else:
 		var result: int = DT.AttackResult.HIT if which == "hit" else DT.AttackResult.GRAZE
 		ev = {"type": DuelRecord.ATTACK, "result": result, "part": DT.Part.TORSO, "direction": DT.Direction.LEFT, "cells": 1, "dodged": false, "rash": false, "posture_gain": 0}
@@ -1590,7 +1628,7 @@ func _pose_m(item: Dictionary) -> void:
 			ok = head == state_head and shown == groups_before
 		"hit":
 			ok = head == art.head_hit.texture if has_head else head != null
-		"parry", "parry_cover":
+		"parry", "parry_cover", "parry_shove":
 			ok = head == state_head and (shown == [M_KNOCKED] if has_arm else shown == groups_before)
 			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"])
 			if which == "parry_cover":
@@ -1604,6 +1642,8 @@ func _pose_m(item: Dictionary) -> void:
 	item["ok"] = ok and diff <= 0.01
 	var arm_deg := (opp.get_node(^"Torso/Arm") as Node2D).rotation_degrees
 	item["line"] = "head_hit=%d,head=%s,groups=%s,fist_d=%.2f,fist_w=%.1f,fist=%s,label_diff=%.3f,tip_dx=%.1f,arm_deg=%.1f" % [int(has_head and head == art.head_hit.texture), "state" if head == state_head else "other", shown, fist["d"], fist["w"], "shared" if shared else "own", diff, tip_dx, arm_deg]
+	if which == "parry_shove":
+		item["line"] += ",shove=1"
 	if which == "parry_cover":
 		var tip_x: float = _m_tip_x(opp, art) if has_arm and shown == [M_KNOCKED] else opp.sword_tip_global().x
 		var col := int(floor(tip_x / (_node.get_viewport_rect().size.x / 3.0)))

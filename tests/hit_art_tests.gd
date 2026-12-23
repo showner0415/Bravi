@@ -324,15 +324,15 @@ func t861_hit_art() -> String:
 	_expect(errs, not (view.get_node(^"Torso/Arm/Hand/Sword") as Node2D).visible, "⑧ 무장 해제 뒤 칼이 보임")
 	_expect(errs, view.flying_sword() != null, "⑧ 날아가는 칼이 없음")
 
-	# ⑨ 칸 없는 그림(바르톨로 원본 · 세라피나)은 같은 사건 열에서 상태 머리 · 상태 팔 그대로
+	# ⑨ 칸을 비운 사본은 같은 사건 열에서 상태 머리 · 상태 팔 그대로
 	for path: String in [OPPONENT_PATH, SERAFINA_PATH]:
 		var plain_opp := load(path) as OpponentData
-		if path == OPPONENT_PATH:  # 바르톨로는 칸을 가진다(C2) — 칸을 비운 사본으로 옛 동작을 잰다
-			plain_opp = plain_opp.duplicate() as OpponentData
-			plain_opp.art = plain_opp.art.duplicate() as OpponentArt
-			plain_opp.art.head_hit = null
-			plain_opp.art.arm_knocked = null
-		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 그림에 맞은 순간 칸이 있음(G06b · G06c 열 + 바르톨로)" % path)
+		# 칸을 가진 상대는 칸을 비운 사본으로 옛 동작을 잰다 — G06d부터 전원이 칸을 가짐(load한 자원은 고치지 않는다)
+		plain_opp = plain_opp.duplicate() as OpponentData
+		plain_opp.art = plain_opp.art.duplicate() as OpponentArt
+		plain_opp.art.head_hit = null
+		plain_opp.art.arm_knocked = null
+		_expect(errs, plain_opp.art.head_hit == null and plain_opp.art.arm_knocked == null, "⑨ %s의 사본에 맞은 순간 칸이 있음(사본 — 칸을 비움)" % path)
 		var plain_view := _spawn_view()
 		var plain_core := States.make_core(false, path)
 		var plain_thrust := _thrust_of(plain_opp)
