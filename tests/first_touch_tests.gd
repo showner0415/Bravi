@@ -1,6 +1,7 @@
 extends RefCounted
 ## T595 · T596 · T597: R13f 첫 닿음(결정 5431~5435). 칸이 비면 그대로 · 첫 닿음의 뜻 · 셈 · 글 · 순간 열쇠 · 돈 / 데이터 규칙 / 화면.
 ## 로드한 자원은 고치지 않는다(사본을 고친다).
+## T636: 첫선(E3 v2.1, 결정 5519) — 1일차 에밀리오 칸 0 · 1~3일 목록 밖 · 1~30일 흥정 0.
 
 const DT := preload("res://scripts/duel/duel_types.gd")
 const Day := preload("res://tests/day_tests.gd")
@@ -22,6 +23,9 @@ const FIRST_PATH := "res://data/commissions/first_blood.tres"
 const RULES_PATH := "res://data/duel_rules.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const OPPONENT_PATH := "res://data/opponents/opponent_01.tres"
+const SCHEDULE_PATH := "res://data/day_schedule.tres"
+const FIRST_AGAIN_PATH := "res://data/commissions/variants/first_blood_again.tres"
+const FIRST_GOWN_PATH := "res://data/commissions/variants/first_blood_pre_gown.tres"
 
 const OLD_DESCRIBE := "첫 피 — 유효타만 본다. 상대의 몸통·팔·손·다리에 유효타 한 번. 머리를 치면 감점."
 const PRACTICE_WIDTH := 740.0
@@ -41,6 +45,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T595", "name": "첫 닿음: 칸이 비면 그대로 · 첫 닿음의 뜻 · 셈 · 글 · 순간 열쇠 · 돈", "fn": t595_frame},
 		{"id": "T596", "name": "첫 닿음의 데이터 규칙: 두 트리 · 표 · 쌍둥이 대본 · 반증", "fn": t596_data_rules},
 		{"id": "T597", "name": "첫 닿음의 화면: 연습 결과판 · 카드 · 빈틈의 귀띔", "fn": t597_screens},
+		{"id": "T636", "name": "첫 닿음의 첫선: 1일차 에밀리오 칸 0 · 1~3일 목록 밖 · 1~30일 흥정 0 · 반증", "fn": t636_first_line},
 	]
 
 
@@ -361,6 +366,84 @@ func _rule_problems(c: Commission, partner_paths: Dictionary) -> Array[String]:
 		out.append("쌍둥이 대본 A가 만점이다")
 	if Twin.perfect(c.conditions, c.modifiers, Twin.events_b(posture), c.intent):
 		out.append("쌍둥이 대본 B가 만점이다")
+	return out
+
+
+# ================================================================ T636
+
+func t636_first_line() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	var listed := {}
+	for n in range(1, 31):
+		var day: DayData = schedule.day_for(n)
+		if day == null:
+			continue
+		for commission in day.commissions:
+			if commission == null:
+				continue
+			var stem := commission.resource_path.get_file().get_basename()
+			if not listed.has(stem):
+				listed[stem] = [] as Array[int]
+			(listed[stem] as Array[int]).append(n)
+	var all: Array[Commission] = []
+	all.append_array(CommissionLibrary.load_tree(COMMISSION_DIR))
+	var real_with_slot := 0
+	for c in all:
+		var cond := _touch_cond_of(c)
+		if cond == null or cond.first_touch_parts.is_empty():
+			continue
+		real_with_slot += 1
+		var stem := c.resource_path.get_file().get_basename()
+		var days: Array[int] = []
+		if listed.has(stem):
+			days.assign(listed[stem])
+		for p in _first_line_problems(c, days):
+			errs.append("[%s] %s" % [stem, p])
+	for path in [FIRST_PATH, FIRST_AGAIN_PATH, FIRST_GOWN_PATH]:
+		for p in _first_row_problems(_load_copy(path)):
+			errs.append("[① %s] %s" % [path, p])
+	if real_with_slot == 0:
+		print("INFO T636 칸 있는 진짜 판 0")
+	# 반증: 바탕은 어김 0, 사본에 어김을 얹으면 문다.
+	var legs := _load_copy(LEGS_PATH)
+	var none: Array[int] = []
+	_expect(errs, _first_line_problems(legs, none).is_empty(), "[반증] 바탕 판(r13f_touch_legs)이 이미 첫선 규칙을 어김")
+	var on_day2: Array[int] = [2]
+	_expect(errs, not _first_line_problems(legs, on_day2).is_empty(), "[반증] 2일차 목록에 든 사본이 안 걸림")
+	var haggle := _load_copy(LEGS_PATH)
+	haggle.haggle_min_stars = 1
+	var on_day5: Array[int] = [5]
+	_expect(errs, not _first_line_problems(haggle, on_day5).is_empty(), "[반증] 흥정이 열린 채 5일차에 든 사본이 안 걸림")
+	var first := _load_copy(FIRST_PATH)
+	_touch_cond(first).first_touch_parts = [PART.LEGS]
+	_expect(errs, _first_row_problems(_load_copy(FIRST_PATH)).is_empty(), "[반증] 바탕 첫 피가 이미 ①을 어김")
+	_expect(errs, not _first_row_problems(first).is_empty(), "[반증] 칸을 넣은 첫 피 사본이 안 걸림")
+	return _result(errs)
+
+
+## ① 1일차 에밀리오 줄(첫 피 셋)은 가산도 첫 닿음 칸도 없다.
+func _first_row_problems(c: Commission) -> Array[String]:
+	var out: Array[String] = []
+	if c.intent != null:
+		out.append("가산이 있다")
+	var cond := _touch_cond_of(c)
+	if cond != null and not cond.first_touch_parts.is_empty():
+		out.append("첫 닿음 칸이 있다")
+	return out
+
+
+## 첫선 규칙 어김 목록(빈 목록이 통과) — days_listed는 이 판이 선 1~30번째 날 번호.
+func _first_line_problems(c: Commission, days_listed: Array[int]) -> Array[String]:
+	var out: Array[String] = []
+	var cond := _touch_cond_of(c)
+	if cond == null or cond.first_touch_parts.is_empty():
+		return out
+	for n in days_listed:
+		if n <= 3:
+			out.append("1~3일 목록에 있다(%d일차)" % n)
+	if not days_listed.is_empty() and c.haggle_min_stars != 0:
+		out.append("1~30일 목록에 있는데 흥정이 열려 있다(haggle_min_stars %d)" % c.haggle_min_stars)
 	return out
 
 

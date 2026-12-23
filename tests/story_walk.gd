@@ -1262,7 +1262,9 @@ const RELAY_GATE_ON := true
 const LAZY_EXEMPT: Array[int] = [1, 12]
 const RELAY_WINDOWS := [["1-30", 1, 30], ["31-60", 31, 60], ["61-90", 61, 90]]
 # R13j 짝 둘(5513): 6 · 16일차의 짝 판이 1-30일 몫 둘.
-const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 2]]
+const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 2], ["flourish", 3]]
+## R13k 30일 몫(5520): 평범한 판 몫의 래칫 — 지금 값을 넘으면 실패, 판 R18 · R13k2가 내릴 때 같이 내린다.
+const RELAY_SHARE_MAX := 31
 ## 쉬운 첫선(무장 해제 · 관중 앞에서)이 서야 하는 마지막 날(R13i2 5492 — 30일 창만 실패, 한도 1).
 const RELAY_EARLY_DAY := 12
 
@@ -1307,7 +1309,7 @@ static func relay_lines(rows: Array[Dictionary], hand: String, gate_on: bool = R
 		var same_kind := 0
 		var same_days: Array[String] = []
 		var exempt_days: Array[String] = []
-		var floors := {"throw": 0, "hold": 0, "spar": 0, "pair": 0}
+		var floors := {"throw": 0, "hold": 0, "spar": 0, "pair": 0, "flourish": 0}
 		var info_disarm := 0
 		var info_disarm_early := 0
 		var info_flourish := 0
@@ -1373,7 +1375,8 @@ static func relay_lines(rows: Array[Dictionary], hand: String, gate_on: bool = R
 		lines.append("walkrelay,%s,%s,info_disarm,%d,-,INFO" % [hand, label, info_disarm])
 		_relay_row(lines, fail, hand, label, "floor12_flourish", info_flourish_early, "1", info_flourish_early < 1, gating)
 		lines.append("walkrelay,%s,%s,info_flourish,%d,-,INFO" % [hand, label, info_flourish])
-		lines.append("walkrelay,%s,%s,share,%d,-,INFO" % [hand, label, _percent(plain_total, board_total)])
+		var share := _percent(plain_total, board_total)
+		_relay_row(lines, fail, hand, label, "share", share, str(RELAY_SHARE_MAX), share > RELAY_SHARE_MAX, gating)
 	return {"lines": lines, "fail": fail}
 
 
