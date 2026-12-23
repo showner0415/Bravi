@@ -1127,7 +1127,7 @@ func _lam_check_body(errs: Array[String], art: OpponentArt, bartolo_art: Opponen
 		errs.append("키 %.2f보다 큰 사람 %d명 (%d명 이상이어야 한다)" % [mine, larger, LAM_MIN_LARGER])
 
 
-## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리 · 맞은 팔 그림은 비워 둔다(상태 그림 그대로).
+## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리는 비워 둔다(상태 그림 그대로) — 쳐내진 팔은 T860(G06d).
 func _lam_check_g(errs: Array[String], art: OpponentArt) -> void:
 	if not is_equal_approx(art.idle_breath_period, LAM_BREATH_PERIOD):
 		errs.append("idle_breath_period %.2f (기대 %.2f)" % [art.idle_breath_period, LAM_BREATH_PERIOD])
@@ -1135,5 +1135,3 @@ func _lam_check_g(errs: Array[String], art: OpponentArt) -> void:
 		errs.append("idle_breath_scale %.2f (기대 1)" % art.idle_breath_scale)
 	if art.head_hit != null:
 		errs.append("head_hit이 비어 있지 않다")
-	if art.arm_knocked != null:
-		errs.append("arm_knocked가 비어 있지 않다")

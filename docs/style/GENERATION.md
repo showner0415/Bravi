@@ -1428,3 +1428,26 @@
 | 1 | arm1 | `generated/G06c-ferruccio-arm1.png` sha256 `6D1EBBBCB6D97D3BC721774724311B1EE23CE0A138F5728A32B928C3F7B0747B` — 잰 약 41도(부탁은 60도), 날밑 전체가 보이고 자루 끝 고리 없음 | 씀 → `basis/ferruccio-arms-knocked.png`(복사) |
 
 최종: `docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/ferruccio-arms-knocked.png -Layout docs/style/tools/cutarms-G06c-ferruccio.psd1 -Out <폴더>`(단위 0.32 = armUp, 덧칸 `FistLine`, `SleeveCut` 없음, 관절 (444.5, 933), `rotation_deg` 179.38) → `arm_knocked_sword.png` `C3DCE7CA9BE3CA09C96FA114F77DFE2EB52E3CA660DCDCAC832DD006EC41AC46`(540×555) · `arm_knocked.png` `32EB7448F4A850D0093673CD2CABC72D31BEC47950A5E687A9B0C571488F6E71`(97×313) · `arm_knocked_fist.png` `B3A8EEB864F8289AB34CD8815DAA8976DC4F16CB2EC0A075805601A9F33C3525`(124×115). armUp 대비 소매 굵기 0.99 · 주먹 폭 1.03 · 선 0.86 · 어깨 → 주먹 1.06배. armUp 소매 조각에 있는 자루 끝 고리는 이 팔에는 없다(프롬프트가 뺐다).
+
+### 계획 G06d (2026-12-23, 세라피나 · 디아만테 · 람베르토 · 빈첸차의 쳐내진 팔 — 합성 30도가 눈 판정 ①에 걸려 생성 갈래로. 생성 5장, 쓴 5, 상한 없음)
+
+호출은 `docs/style/tools/run-codex.ps1 -Plan G06d -G <이름> -Name arm<n> [-Try 2] -Images docs/style/basis/<이름>-arms.png`, 모델 `gpt-6.3-astra` · 추론 `high` · read-only. 프롬프트 `docs/style/prompts/G06d-<이름>-arm1.txt`(커밋 `f7c62dd0`) · `G06d-serafina-arm2.txt`(커밋 `b9c563d8`). 입력 sha256: `serafina-arms.png` `3A9E8CC91A3930B55C2178EBAC2E10EC6B67BF121E474E1395147DEDF4924CF7` · `diamante-arms.png` `46D499BD9FF6F72277116F6AB4F4DEDD9D7A6BE97BE98A845F2B6A6A59DCF8BD` · `lamberto-arms.png` `785B5E4808D275D2F3944088843D296F1F7B057C0ACCE544C1DCA09BA228DDFF` · `vincenza-arms.png` `EB783C91F22F0A2D5777474138B1F499BE5780163EC2DF7E3C9FFBF7D8AFF414`. 기록 원본 `%TEMP%\bravi-G06d\gen-log.md`. 합성이 걸린 까닭: 30도는 칼날이 넓은 옷 위에 겹쳐 칼끝이 몸 밖으로 못 나감(세라피나는 주먹이 배 한가운데) — 결정 8402 · 8403.
+
+| # | 호출 | 결과 | 쓴 곳 |
+|---|---|---|---|
+| 0 | serafina arm1 try 1 (10:44, 7초, thread `01a2a091-dda1-7da3-8538-408b1282382e`) | **그림 없음** — Codex 사용 한도("try again at 2:28 PM"), 장으로 안 셈(8404) | — |
+| 1 | diamante arm1 (14:29, 66초, thread `01a2a15f-fd47-7ce0-802e-6934a4626150`) | `generated/G06d-diamante-arm1.png` sha256 `F60E8B1D68D10C41E3149F6574620D99C526C9E70AB36124AA6D785446DCA05A` — 칼이 팔 축에서 약 40도(부탁은 60도), 날밑 전체가 보이고 자루 끝 없음. 칼이 든 팔 칼의 1.27배 | 씀 → `basis/diamante-arms-knocked.png`(복사) |
+| 2 | lamberto arm1 (14:31, 56초, thread `01a2a161-4557-7502-a264-e2d353a844ef`) | `generated/G06d-lamberto-arm1.png` sha256 `AA1952590D1CB51E9016BC81629AC3329B03D2AA87F61D5EF449D714C6C9AE8C` — 약 45도. 칼 1.34배 | 씀 → `basis/lamberto-arms-knocked.png`(복사) |
+| — | vincenza arm1 try 1 (14:32, 44초, thread `01a2a162-5e97-7e51-8109-c488d178b169`) | **그림 없음** — 그림 도구가 입력 단계에서 막음(http 400 `moderation_blocked` · violence, request `46d57287-e6bd-4382-82bf-f965809d2f45`), 장으로 안 셈. 2485의 관례대로 같은 프롬프트 한 번 더 | — |
+| 3 | serafina arm1 try 2 (14:33, 59초, thread `01a2a163-8949-7412-8bf1-41b82982411e`) | `generated/G06d-serafina-arm1-t2.png` sha256 `A2F1BEDEA7E2D0B2957FC4A8555E2DD9F3350197B615F18A3F7BC7AB65CE9A66` — 약 36도 | **버림** — 눈 판정 ① K1보다 약함(주먹이 몸통 한가운데 앞, 칼을 내린 꼴로 읽힘) |
+| 4 | vincenza arm1 try 2 (14:35, 66초, thread `01a2a164-98ca-7bb0-8cc8-504dd8adce51`) | `generated/G06d-vincenza-arm1-t2.png` sha256 `DA2988C83E69C2EE0A3ADDFA12BF4DBE69213560A432CEBE59B700C606242E7C` — 약 49도, 징 띠 없음, 주먹과 밧줄 띠 사이 맨 손목 약 17화소. 칼 1.46배 | 씀 → `recolor-G06d-vincenza.ps1`(살 그늘 DCAB84 → DB9F71, 3806화소 — 든 팔보다 최대 23 밝았다) → `basis/vincenza-arms-knocked.png` sha256 `39486EF1698266DBE91246D045972D40F418BE8F84D9E5F16F5C7D8CA9303B61` |
+| 5 | serafina arm2 (thread `01a2a1ac-d2c0-7230-bf5c-30a1fb61d72a`, 63초 — 프롬프트에 "거의 수평 · 2시 방향 · 칼 길이는 그대로") | `generated/G06d-serafina-arm2.png` sha256 `98AAEA8AA20A3B22B80A3E1CB31CDDBC5624308BB66E28BB11AA5023585BC554` — 약 79도. 칼 1.06배 | 씀 → `basis/serafina-arms-knocked.png`(복사) |
+
+최종(모두 `docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/<이름>-arms-knocked.png -Layout docs/style/tools/cutarms-G06d-<이름>.psd1 -Out <폴더>`, `Kind = 'up'` + 덧칸 `FistLine`. 조각의 크기 · 관절 · sha256은 `assets/MANIFEST.md`의 그 상대 세 줄):
+
+- **세라피나**(arm2): 단위 0.37(든 팔 0.42 — 주먹 폭이 1.19배로 벗어나 맞춤), `SleeveCut = @(800, 834)`(곧은 소매 35줄 — 주먹 자리를 든 팔에 맞춤), `rotation_deg` 179.84. 든 팔 대비 소매 1.01 · 주먹 1.04 · 선 0.89 · 어깨 → 주먹 0.95.
+- **디아만테**: 단위 0.295, `rotation_deg` 177.71. 소매 1.02 · 주먹 1.10 · 선 1.00 · 어깨 → 주먹 1.11.
+- **람베르토**: 단위 0.295, `Glove = @(192, 250, 125, 212, 75, 165)`(그늘진 살갗 상자 — 든 팔 값 파일에서 옮김), `rotation_deg` 177.98. 소매 1.00 · 주먹 1.08 · 선 0.98 · 어깨 → 주먹 1.07.
+- **빈첸차**: 단위 0.295, `SleeveCut = @(867, 916)`(천 소매의 곧은 50줄 — 처음에는 주먹 가운데가 손 노드에서 21.6 떨어져 찍기 M56이 FAIL, 뺀 뒤 9.10), `rotation_deg` 180.61. 팔 굵기 0.99~1.04 · 주먹 1.02 · 선 0.99 · 어깨 → 주먹 0.97. 맨 손목은 주먹 조각에 든다.
+
+찍기 묶음 M(62장): r2 `FEEL SHOTS FAIL 3`(빈첸차 `fist_d` 21.64) → r3 `OK 62`(빈첸차 9.10) → r4 `OK 62`(세라피나 arm2 — `fist_d` 5.71 · `tip_dx` −220.2). 눈 판정(상대마다 새 sonnet, 이름 가림): 람베르토 PASS(① 또렷 · ⑦ 없음) · 빈첸차 PASS(① 또렷, ⑧ 그렇다) · 디아만테 ① K1과 같음 · ⑥ 칼이 길어 보임(망설임) · 세라피나 arm2 ① K1과 같음(망설임) · ② 없음 · ⑥ 칼이 길어 보임(잰 값은 1.06배). 굳은 확인(7377)의 띠에 **칼 길이가 없어** 생성 칼이 든 팔 칼보다 길게 그려진 것을 자르기 단계가 못 잡았다(페루초 1.24배도 같다) — 결정 8405~8409, 판 G06d.

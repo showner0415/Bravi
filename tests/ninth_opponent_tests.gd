@@ -267,7 +267,7 @@ const OTHER_ART_SHA := {
 	"cornelia": "8aaedde7be39d625ea31f189d87316a298652576b242c0d4b8a5cb93c6954f31",
 	"guglielmo": "56522151439ad0cde1dd3acbb132f72d72d49c3e412dc93ba3ffba69fa892a33",
 	"lorenzo": "8601c89f28b88f740a6bd3bb504acd14eb068008bf45267754d7754621368e75",
-	"serafina": "c5a310bc2ed603be56f018ee558b1add3dd3a8848a62067805c092fccc2a12d6",
+	"serafina": "a3368819bc66b2df778d431cb826d6736d9a518fbe6a5b1809cb38a10a9dbdb6",
 }
 ## 식으로 센 상자 중심(뿌리 단위, 위가 음수). 058c 작업 4(measure-S2-P1a의 formula 줄)가 잰 값이고 ±2단위가 허용이다.
 const BOX_CENTERS := {"head": Vector2(0.0, -270.9), "hat": Vector2(0.0, -341.3), "torso": Vector2(0.0, -150.0), "legs": Vector2(0.0, 70.0)}

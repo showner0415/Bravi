@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentArt" load_steps=50 format=3]
+[gd_resource type="Resource" script_class="OpponentArt" load_steps=57 format=3]
 
 [ext_resource type="Script" path="res://scripts/duel/part_art.gd" id="1_part"]
 [ext_resource type="Script" path="res://scripts/duel/opponent_art.gd" id="2_art"]
@@ -25,6 +25,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_aim_fist.png" id="23_aim_fist"]
 [ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_aim_sword.png" id="24_aim_sword"]
 [ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_aim_blade.png" id="25_aim_blade"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_knocked_sword.png" id="26_knocked_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_knocked.png" id="27_knocked"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/diamante/arm_knocked_fist.png" id="28_knocked_fist"]
 
 [sub_resource type="Resource" id="part_legs"]
 script = ExtResource("1_part")
@@ -187,6 +190,35 @@ script = ExtResource("14_arm_art")
 key = &"armAim"
 layers = Array[ExtResource("13_layer")]([SubResource("layer_aim"), SubResource("layer_aim_fist"), SubResource("layer_aim_sword"), SubResource("layer_aim_blade")])
 
+[sub_resource type="Resource" id="layer_knocked_sword"]
+script = ExtResource("13_layer")
+texture = ExtResource("26_knocked_sword")
+joint = Vector2(60.5, 895.2)
+units_per_px = Vector2(0.295, 0.295)
+tip = Vector2(590.5, 1.5)
+part = -1
+
+[sub_resource type="Resource" id="layer_knocked"]
+script = ExtResource("13_layer")
+texture = ExtResource("27_knocked")
+joint = Vector2(48.5, 261.2)
+units_per_px = Vector2(0.295, 0.295)
+part = 3
+
+[sub_resource type="Resource" id="layer_knocked_fist"]
+script = ExtResource("13_layer")
+texture = ExtResource("28_knocked_fist")
+joint = Vector2(60.5, 394.2)
+units_per_px = Vector2(0.295, 0.295)
+outline = PackedVector2Array(74, 1, 85, 1, 98, 14, 145, 51, 147, 80, 142, 96, 133, 109, 117, 118, 112, 127, 105, 133, 105, 136, 12, 136, 2, 119, 4, 102, 0, 89, 5, 76, 3, 69, 5, 59, 12, 52, 18, 34, 25, 29, 32, 19, 51, 8)
+part = 4
+
+[sub_resource type="Resource" id="arm_knocked"]
+script = ExtResource("14_arm_art")
+key = &"armKnocked"
+rotation_deg = 177.71
+layers = Array[ExtResource("13_layer")]([SubResource("layer_knocked_sword"), SubResource("layer_knocked"), SubResource("layer_knocked_fist")])
+
 [resource]
 script = ExtResource("2_art")
 legs = SubResource("part_legs")
@@ -194,6 +226,7 @@ torso = SubResource("part_torso")
 head = SubResource("part_head")
 head_oops = SubResource("part_head_oops")
 head_dizzy = SubResource("part_head_dizzy")
+arm_knocked = SubResource("arm_knocked")
 hat = SubResource("part_hat")
 feather = SubResource("part_feather")
 arm = SubResource("part_arm")
