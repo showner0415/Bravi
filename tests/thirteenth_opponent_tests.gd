@@ -60,7 +60,7 @@ const MEET_AFTER := 0.3
 const OPEN_RECOVERY := 1.0
 const ROOT_WEIGHT := 2.0
 ## 단마다 맞받을 길 · 되물음의 수(결정 2393의 표).
-const WANT_MEETS: Array[int] = [1, 2, 2, 2, 2, 4, 6]
+const WANT_MEETS: Array[int] = [1, 2, 2, 2, 2, 4, 5]
 const WANT_ASKS: Array[int] = [0, 0, 0, 2, 2, 2, 2]
 ## 코어의 t가 1/60초 단위라 T164와 같은 폭.
 const TIME_TOL := 0.04
@@ -680,8 +680,9 @@ func _check_read_core(errs: Array[String], marz: OpponentData, lists: Array) -> 
 		var width := float(tell["strike_time"]) - windup - (float(tell["t"]) + route.meet_after)
 		if absf(width - 0.80) > TIME_TOL:
 			errs.append("[② %s ㉢] 창의 폭 %.3f초 (기대 0.80 ± %.2f)" % [label, width, TIME_TOL])
-	if found != 2:
-		errs.append("[②] 7단의 다 읽는 물음 길 %d개 (기대 2)" % found)
+	# 길 하나: 둘이면 막기만 하는 손의 시간 초과가 띠를 넘었다(결정 3152의 사다리 13 ①).
+	if found != 1:
+		errs.append("[②] 7단의 다 읽는 물음 길 %d개 (기대 1)" % found)
 
 
 ## (가) 맞받을 길: 타격 전에 meet = hit인 ATTACK이 있고 이 예비에 STRIKE가 하나도 없다.

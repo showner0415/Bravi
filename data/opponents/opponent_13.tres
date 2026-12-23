@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=64 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=63 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -703,28 +703,10 @@ recover_arm_deg = -40.0
 pose_color = Color(0.42, 0.05, 0.3, 1)
 chain = Array[Resource]([SubResource("s02"), SubResource("s22")])
 
-[sub_resource type="Resource" id="qr3b"]
-script = ExtResource("1_attack")
-heights = Array[int]([1])
-attack_name = "다 읽는 물음"
-direction = 1
-tell_time = 1.6
-recovery_time = 0.0
-weight = 1.0
-is_big = false
-signature = true
-meet_after = 0.6
-tell_pose = SubResource("pose_thrust_tell")
-hold_arm_deg = 93.0
-strike_pose = SubResource("pose_thrust_strike")
-recover_arm_deg = -40.0
-pose_color = Color(0.42, 0.05, 0.3, 1)
-chain = Array[Resource]([SubResource("s22"), SubResource("s02")])
-
 [sub_resource type="Resource" id="qa3_t7"]
 script = ExtResource("1_attack")
 heights = Array[int]([1])
-variants = Array[Resource]([SubResource("qb3"), SubResource("ha3"), SubResource("hb3"), SubResource("la3"), SubResource("lb3"), SubResource("ta3"), SubResource("tb3"), SubResource("qo3a"), SubResource("qo3b"), SubResource("qr3a"), SubResource("qr3b")])
+variants = Array[Resource]([SubResource("qb3"), SubResource("ha3"), SubResource("hb3"), SubResource("la3"), SubResource("lb3"), SubResource("ta3"), SubResource("tb3"), SubResource("qo3a"), SubResource("qo3b"), SubResource("qr3a")])
 attack_name = "문답"
 direction = 1
 tell_time = 1.3
