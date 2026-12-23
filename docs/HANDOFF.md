@@ -64,7 +64,7 @@
 
 ### 도구 갈래 — Q02j(check를 한 번 걸면 끝까지) 끝 (2026-12-23)
 
-가지 `tools-Q02j`(작업 나무 `C:\godot\bravi-q02`, 바탕 main 7a712c1b). **공용 main에 안 들었고 push 안 함 — 합칠지는 사용자가 정한다**(보고서 `docs/reports/Q02j-check-until-done.md` 4번). 합쳐야 새 `verifier.md`가 다른 세션에 듣는다. 일하는 가지는 main을 받을 때 실리고, 급하면 `tests/check.ps1` 한 파일만 옮겨도 된다(그 가지의 판이 7a712c1b와 같은 md5일 때). 다음은 합친 뒤 효과 재기 → BACKLOG Q02j-1. 다음 덧번호 Q02k.
+**main에 들었고(14609783) push 안 함**(사용자 2026-12-24, 결정 7141). 일하는 가지 셋(R13k-real-boards · story-129 · art-G06e)에는 `tests/check.ps1` 한 파일만 옮겼다 — 규칙 문서 · `verifier.md` · `impact.psd1`은 main을 받을 때 실린다. 다음은 **Q02k**(작업 나무 `C:\godot\bravi-q02`): `untildone:` 줄의 `turn waits`가 차례를 받은 바퀴의 대기를 빼먹는 것을 고치고 BACKLOG Q02j-1(차례 다툼)을 정한다. 첫 실측은 Q02j-1에.
 
 > **규칙 갈래에게 — 2026-12-08: Q01이 고친 공용 파일**: `tests/run_tests.gd`(`STATS_IDS` · `--layer` · `FILE,` · `LAYER,` 줄 — 인자 없으면 출력 그대로, `TEST_FILES` 끝에 `score_script_tests.gd`), `tests/run_tests.ps1`(`-Layer`), `tests/ui_shots.gd` · `tests/run_ui_shots.ps1`(`--only` · `-Filter` · `PREREQ`), `tests/verify.ps1`(새 인자 다섯 — 69행 봇 단계 목록 · `$scripts` · `$extra` 그대로), `tests/part_counter_shots.gd`(끝내기 전 소리 멈춤 · 1초 · `Beeper` 캐시 비움 — 이것 없이는 `counter`가 12-02부터 FAIL), 새 `tests/check.ps1` · `tests/impact.psd1` · `tests/score_script_tests.gd`. **새 테스트 파일 · 새 상대 · 새 UI 장을 더하면 `tests/impact.psd1`에도 줄을 더하고, 테스트에서 `res://` 경로를 `%` · `+`로 지으면 표의 `hand` 줄에** — `check.ps1 -DryRun`이 표 검사로 막는다(종료 2). 결정 2490~2499 · 테스트 T490을 썼다.
 
