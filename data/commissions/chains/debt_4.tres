@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+partial_scores = PackedInt32Array(0, 20, 40)
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "프루덴차"
+dialogue = "넷째 줄은 놀이패의 어음입니다. 아버지가 진 판을 놀이로 올리겠다며 판값을 댄 놀이패가 어음을 들고 왔고, 로산나가 판을 받았습니다. 가면을 스치면 고쳐 쓰고 찌른답니다.
+칼이 떨어지면 어음을 찢기로 했습니다. 세 번 떨어뜨려 주세요. 받아넘긴 다음에만요. 피는 한 방울도 안 됩니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "어음을 찢었습니다. 이제 장부엔 한 줄만 남았습니다. 그 줄은 제 이름으로 닫겠습니다."
+decline_line = "알겠습니다. 장부는 서랍에 넣어 두겠습니다."
+fail_line = "어음은 남았습니다. 남은 줄도 하나입니다. 값은 드릴 수 없습니다."
+partial_line = "어음은 찢었는데 셈이 덜 맞습니다. 덜겠습니다. 남은 줄은 하나입니다."
+haggle_agree_line = "찢은 어음 값만큼 얹겠습니다."
+haggle_refuse_line = "마지막 줄 몫을 남겨야 해서 거기까지입니다."
+sets_flags = PackedStringArray("knot.debt")
+requires_flags = PackedStringArray("chain.debt.3")
+excluded_flags = PackedStringArray("knot.debt")
+success_flags = PackedStringArray("debt_kept")

@@ -293,8 +293,8 @@ func t120_fourth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == SERAFINA_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["appeal_1.tres", "appeal_3.tres", "dyers_3.tres", "marketday_3.tres", "ledger_serafina.tres", "court_beehive.tres", "draper_apron_s1_failed.tres", "draper_apron_s1_kept.tres", "noble_ledger.tres", "proxy_challenge.tres"]:
-		errs.append("세라피나를 거는 의뢰 %s (기대 appeal_1.tres · appeal_3.tres · dyers_3.tres · marketday_3.tres · ledger_serafina.tres · court_beehive.tres · draper_apron_s1_failed.tres · draper_apron_s1_kept.tres · noble_ledger.tres · proxy_challenge.tres, 계획 057 · 068b · 076c · 083 · 096 · 111 · 119)" % str(users))
+	if users != ["appeal_1.tres", "appeal_3.tres", "dyers_3.tres", "marketday_3.tres", "ledger_serafina.tres", "court_beehive.tres", "draper_apron_s1_failed.tres", "draper_apron_s1_kept.tres", "noble_ledger.tres", "proxy_challenge.tres", "silvio_weights.tres"]:
+		errs.append("세라피나를 거는 의뢰 %s (기대 appeal_1.tres · appeal_3.tres · dyers_3.tres · marketday_3.tres · ledger_serafina.tres · court_beehive.tres · draper_apron_s1_failed.tres · draper_apron_s1_kept.tres · noble_ledger.tres · proxy_challenge.tres · silvio_weights.tres, 계획 057 · 068b · 076c · 083 · 096 · 111 · 119 · 130)" % str(users))
 	# ⑧ 옛 규칙 사본은 찌르기 하나이고 그 판정 값이 바르톨로의 사본의 찌르기와 같다.
 	var plain := Plain.of(serafina)
 	var plain_bartolo := Plain.of(bartolo)

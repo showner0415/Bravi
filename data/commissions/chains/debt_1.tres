@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 6
+early_touch_penalty = 35
+early_hint = "아직입죠"
+ready_text = "이제 치십쇼"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "프루덴차"
+dialogue = "프루덴차입니다. 아버지가 진 판 뒤에 남은 빚 장부를 한 줄씩 닫으려 합니다. 첫 줄은 옷감 외상인데, 그 집이 로렌초를 세웠습니다. 그 사람은 칼이 세 번 스치면 성나서 뛰어든답니다.
+외상은 갚습니다. 이자만 판으로 깎자는 겁니다. 여섯 번 다 받아 주시고, 그 전엔 칼을 대지 마세요. 다 받은 다음에 이겨 주세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "여섯 번을 다 받으셨군요. 이자는 장부에서 지웠습니다."
+decline_line = "알겠습니다. 첫 줄은 제가 따로 셈하겠습니다."
+fail_line = "이자는 그대로입니다. 셈을 다시 해야겠군요. 값은 드릴 수 없습니다."
+partial_line = "이기긴 했는데 먼저 칼이 닿았습니다. 조금 덜겠습니다."
+haggle_agree_line = "깎은 이자에서 조금 얹겠습니다."
+haggle_refuse_line = "장부를 닫는 중이라 거기까지입니다."
+sets_flags = PackedStringArray("chain.debt.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.debt.1")

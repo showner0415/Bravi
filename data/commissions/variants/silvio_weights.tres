@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/silvio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 5
+early_touch_penalty = 35
+early_hint = "아직입죠"
+ready_text = "이제 치십쇼"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "향신료 상인 실비오"
+dialogue = "칙령 전에 장터 저울을 다시 단답니다. 옆 가판 상인이 제 저울이 기울었다며 건너편 의뢰소에 판을 샀고, 세라피나가 나옵니다. 물러서서 헛치게 하는 걸 한 번 보면 파고들어 찌른답니다.
+저울 앞에선 먼저 칼을 든 쪽이 기운 쪽으로 보입니다. 다섯 번은 받아만 주시고, 그다음에 이겨 주십시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "다섯 번을 다 받고서야 이기셨군요. 옆 가판이 제 저울부터 다시 달겠답니다."
+decline_line = "알겠습니다. 저울은 자물쇠 달린 상자에 넣어 두겠습니다."
+fail_line = "저울은 다시 달아야겠습니다. 값은 못 드리겠습니다."
+partial_line = "이기셨는데 셈이 조금 어긋났습니다. 조금 덜겠습니다."
+haggle_agree_line = "후추 한 자루 값을 얹겠습니다."
+haggle_refuse_line = "셈으로는 거기까지입니다."

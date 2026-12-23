@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "피는 안 돼요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "축제 몰이에 칼을 안 든다고 했더니, 광장 질서를 맡은 브루노 아저씨가 칼 없는 몰이도 몰이라며 막아요. 판으로 가리재요. 다리를 두 번 스치면 다리를 베고 치켜 올린대요.
+몰이는 피 없이 하는 놀이예요. 아저씨를 세 번 넘어뜨려 보여 주세요. 칼은 스치기만 하고요, 피가 나면 몰이도 끝이에요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 3
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "세 번 넘어지고 피는 없었어요. 아저씨가 몰이 길을 터 주셨어요. 군모는 쓴 채로요."
+decline_line = "그럼 제가 아저씨께 다시 여쭤 볼게요."
+fail_line = "몰이 길은 막혔어요. 값은 못 드려요."
+partial_line = "몰이 길은 텄는데 셈이 덜 맞아요. 조금 덜게요."
+haggle_agree_line = "몰이 몫에서 조금 얹을게요."
+haggle_refuse_line = "장부가 허락하지 않아요."
+sets_flags = PackedStringArray("chain.fair.2")
+requires_flags = PackedStringArray("chain.fair.1")
+excluded_flags = PackedStringArray("chain.fair.2")

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_legs"]
+script = ExtResource("3_target_part")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "프루덴차"
+dialogue = "둘째 줄은 아버지 이름으로 맡긴 상자입니다. 빚이 남았다며 세관 창고에 묶였고, 코르넬리아 검사관이 판으로 가리자 하십니다. 제복을 세 번 스치면 빗금을 긋는 분이랍니다.
+창고 앞이라 크게 벨 수는 없습니다. 검사관의 다리에 줄 하나면 됩니다. 스치기만 해도 받겠습니다. 다른 데는 스친 것도 덜어 셉니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_legs")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "다리에 줄 하나. 상자는 풀렸고 빗금은 장부에만 남았습니다."
+decline_line = "알겠습니다. 상자는 창고에 두겠습니다."
+fail_line = "상자는 아직 창고에 있습니다. 값은 드릴 수 없습니다."
+partial_line = "다리에 줄은 났는데 다른 데도 스쳤습니다. 덜겠습니다."
+haggle_agree_line = "상자 안 것을 팔면 조금 더 드리겠습니다."
+haggle_refuse_line = "빚을 닫는 중입니다. 처음 값 그대로요."
+sets_flags = PackedStringArray("chain.debt.2")
+requires_flags = PackedStringArray("chain.debt.1")
+excluded_flags = PackedStringArray("chain.debt.2")

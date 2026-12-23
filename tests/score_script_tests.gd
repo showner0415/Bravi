@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 408
+const ROW_COUNT := 434
 const KIND_COUNT := 12
 
 
@@ -1014,6 +1014,56 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "anselmo_measure.tres", "실수",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)], win, 50, 50, true))
+	# 130의 판 열하나(3179 · 3184): 같은 조건의 앞 줄을 경로만(부위만) 바꿔 쓴다. 손님 판 사본 셋은 leaflet_2 줄에서 첫 단계만 칼 든 팔(차례 어김 -25), debt_1은 held6 · rash6, silvio_weights는 막기 다섯짜리 새 배열.
+	for adele_file: String in ["adele_agostino_kept.tres", "adele_agostino_failed.tres", "adele_agostino_declined.tres"]:
+		rows.append(_row(VARIANTS + adele_file, "해냄",
+			[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+		rows.append(_row(VARIANTS + adele_file, "몸통 먼저",
+			[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "debt_1.tres", "해냄", held6, win, 100, 100, true))
+	rows.append(_row(CHAINS + "debt_1.tres", "실수", rash6, win, 65, 65, true))
+	var held5: Array = []
+	for i in 5:
+		held5.append(_strike(3.0 + 2.0 * i, SR.BLOCKED))
+	held5.append(_attack(17.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "silvio_weights.tres", "해냄", held5, win, 100, 100, true))
+	var rash5: Array = [_strike(3.0, SR.BLOCKED), _attack(4.0, AR.GRAZE, PART.TORSO)]
+	for i in 4:
+		rash5.append(_strike(6.0 + 2.0 * i, SR.BLOCKED))
+	rash5.append(_attack(17.0, AR.HIT, PART.TORSO))
+	rows.append(_row(VARIANTS + "silvio_weights.tres", "실수", rash5, win, 65, 65, true))
+	rows.append(_row(VARIANTS + "nella_dyke.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "nella_dyke.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "fair_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "fair_1.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "benedetto_yard.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "benedetto_yard.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	# debt_2는 대련 × 08이 셋째 단위라 대체(다리 · 스침도 — 3185)로 섰다: lastsheath_1 줄
+	rows.append(_row(CHAINS + "debt_2.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "debt_2.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+	for spar_file: String in ["fair_2.tres"]:
+		rows.append(_row(CHAINS + spar_file, "해냄",
+			[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+		rows.append(_row(CHAINS + spar_file, "실수",
+			[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
+	rows.append(_row(CHAINS + "debt_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "debt_3.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	rows.append(_row(CHAINS + "fair_3.tres", "해냄",
+		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "fair_3.tres", "실수",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	rows.append(_row(CHAINS + "debt_4.tres", "해냄", disarm_one, win, 100, 100, true))
+	rows.append(_row(CHAINS + "debt_4.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
 	return rows
 
 

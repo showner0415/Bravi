@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/adele.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 3
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 2
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "공증인 견습 아델레"
+dialogue = "판관 나리가 장부를 묶으셨어요. 맨 앞 장을 베끼는 일이 제게 왔고요. 아고스티노 사범님이 제 사본 첫 칸에 본보기 판을 적자며 결투장을 내셨어요. 막기만 하고 받아치지 않으면 꾸짖듯 찌르신대요.
+적는 차례대로 해 주세요. 먼저 칼 든 팔을 스치고, 그다음 몸통에 한 번 제대로요. 몸통은 먼저 스쳐도 흠이에요. 차례가 바뀌면 사본엔 고쳐 적을 수 없어요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 55
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "팔, 그다음 몸통. 사본 첫 칸에 그대로 적었어요."
+decline_line = "알겠어요. 사본 첫 칸은 비워 둘게요."
+fail_line = "차례가 맞지 않았어요. 그 칸은 비워 둘게요. 값은 못 드려요."
+partial_line = "차례는 맞았는데 흠이 남았어요. 조금 덜게요."
+haggle_agree_line = "공증소 몫에서 조금 더 얹을게요."
+haggle_refuse_line = "견습 몫으론 거기까지예요."
+requires_flags = PackedStringArray("story.end.unended.kept")
+excluded_flags = PackedStringArray("story.end.unended.failed", "story.end.unended.declined")

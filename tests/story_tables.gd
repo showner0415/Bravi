@@ -79,6 +79,11 @@ const CROSSOVER := {
 	"widow_1": {"who": ["opponent_12.tres"], "decision": 3079},
 	"widow_2": {"who": ["opponent_11.tres"], "decision": 3079},
 	"widow_4": {"who": ["opponent_15.tres"], "decision": 3079},
+	# 결정 3180 · 3181: 130의 연계 ㉨ · ㉩ 가운데 되풀이 상대(03 · 11 · 07 · 02)가 선 판(08 · 16 · 18은 되풀이 의뢰에 없다)
+	"debt_1": {"who": ["opponent_03.tres"], "decision": 3180},
+	"debt_4": {"who": ["opponent_11.tres"], "decision": 3180},
+	"fair_1": {"who": ["opponent_07.tres"], "decision": 3181},
+	"fair_2": {"who": ["opponent_02.tres"], "decision": 3181},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -93,7 +98,12 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["ferry_2.tres", "modesto_playbill.tres"], 3063],
 	[["silvio_pepper.tres", "sister_sword.tres"], 3063],
 	[["matteo_signature_declined.tres", "widow_1.tres"], 3084], [["carnival_1.tres", "widow_2.tres"], 3084],
-	[["draper_awning.tres", "nofri_harvest.tres"], 3099]]
+	[["draper_awning.tres", "nofri_harvest.tres"], 3099],
+	# 130 3185: 새 열쇠가 기존 판 하나와 나눠 씀(작업 0 ③ — 부위 · 상대 · 덧조건 kind 같음). debt_2는 대련 × 08이 이미 둘(ferry_3 · swarm_customs)이라 대체 다리 · 스침도 × 08로 섰다
+	[["debt_2.tres", "lastsheath_1.tres"], 3185], [["debt_1.tres", "washer_ledger.tres"], 3185],
+	[["debt_3.tres", "vineyard_1.tres"], 3185], [["debt_4.tres", "inn_3.tres"], 3185], [["fair_1.tres", "tomaso_oven.tres"], 3185],
+	[["fair_2.tres", "return_hatter.tres"], 3185], [["fair_3.tres", "ferry_1.tres"], 3185], [["appeal_1.tres", "silvio_weights.tres"], 3185],
+	[["benedetto_yard.tres", "matteo_yard.tres"], 3185]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
 const CHARACTERS := {
@@ -138,6 +148,9 @@ const ACT_END_TALES := [
 	{"person": "bruno", "chapter": "rite", "from_day": 188, "decision": 3061,
 		"tales": {"kept": "bruno_yard_kept", "failed": "bruno_yard_failed", "declined": "bruno_yard_declined"},
 		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
+	{"person": "adele", "chapter": "unended", "from_day": 220, "decision": 3179,
+		"tales": {"kept": "adele_agostino_kept", "failed": "adele_agostino_failed", "declined": "adele_agostino_declined"},
+		"texts": {"kept": "kept", "failed": "failed", "declined": "declined"}},
 ]
 
 ## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. 결정 2535: failed가 ""이면 한 갈래(kept = done 사본 하나), foe가 있으면 사본의 상대만 foe. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다). 120d2(3158): done_flag는 연계 첫 판의 끝 표시여도 된다(그 판의 from_day가 done_from_day).

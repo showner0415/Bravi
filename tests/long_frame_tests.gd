@@ -454,10 +454,10 @@ func t421_walk_lines() -> String:
 	var all_marks := Fixture.story_mark_flags(commissions, [tale], [item])
 	_expect(errs, all_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.ch1.kept", "story.end.x.failed"]), "[③] 이야기 · 소식의 표시가 모이지 않았다: %s" % str(all_marks))
 
-	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋 + 098 2758의 막간 손님 판 `story.act.2` + 103 2827의 6장 해냄 표시 + 120c 3136의 2장 해냄 표시(코르넬리아 소식 둘).
+	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋 + 098 2758의 막간 손님 판 `story.act.2` + 103 2827의 6장 해냄 표시 + 120c 3136의 2장 해냄 표시(코르넬리아 소식 둘) + 130의 11장 unended 끝 표시 셋.
 	var real := load(SCHEDULE_PATH) as DaySchedule
 	var real_marks := Fixture.story_mark_flags(CommissionLibrary.load_tree("res://data/commissions/"), real.tales, real.news)
-	_expect(errs, real_marks == PackedStringArray(["story.act.2", "story.end.circuit.kept", "story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept", "story.end.hearing.kept", "story.end.rite.declined", "story.end.rite.failed", "story.end.rite.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 기대와 다르다: %s" % str(real_marks))
+	_expect(errs, real_marks == PackedStringArray(["story.act.2", "story.end.circuit.kept", "story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept", "story.end.hearing.kept", "story.end.rite.declined", "story.end.rite.failed", "story.end.rite.kept", "story.end.unended.declined", "story.end.unended.failed", "story.end.unended.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 기대와 다르다: %s" % str(real_marks))
 	return _ok(errs)
 
 

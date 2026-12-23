@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "프루덴차"
+dialogue = "셋째 줄은 판값입니다. 아버지가 진 판의 판값을 낸 집이 그 값을 다시 물리겠답니다. 디아만테가 판을 받았고요. 그 사람 칼이 세 합 내리 막히면 한 걸음 물러서며 왼 아래를 벤답니다.
+판값을 낸 쪽은 그분이 다 적습니다. 판값을 치른 손이니 칼 든 손에 한 번, 제대로 내 주세요. 스친 건 셈에 안 칩니다. 다른 데는 베지 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "손에 한 번. 디아만테가 판값 낸 집 이름 곁에 줄을 그었습니다."
+decline_line = "알겠습니다. 판값 줄은 그대로 두겠습니다."
+fail_line = "판값은 다시 장부에 올랐습니다. 값은 드릴 수 없습니다."
+partial_line = "손엔 닿았는데 다른 데도 베였습니다. 덜겠습니다."
+haggle_agree_line = "판값을 지우면 그만큼 얹겠습니다."
+haggle_refuse_line = "남은 줄이 있어 거기까지입니다."
+sets_flags = PackedStringArray("chain.debt.3")
+requires_flags = PackedStringArray("chain.debt.2")
+excluded_flags = PackedStringArray("chain.debt.3")
