@@ -20,7 +20,7 @@ extends SceneTree
 ## 끌어내기(계획 R08d 결정 5043): --provoke=on|<조준> 본 조건 게이지가 찰 때까지 무너진 상대를 끝내지 않고, 조준 값이면 그때까지 받아치는 조준도 그것으로 바꾼다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",provoke=.."가 붙는다.
 ## 늦게 붙기(계획 R09f 결정 5178): --close-at=<자세 칸> 교전에서 상대 자세가 그 칸 이하일 때만 밀착으로 들어가 머문다(--route와 함께 못 씀). 준 줄에는 ",closeat=.."가 붙고 "dist," 줄이 선다.
 ## 뜻대로(계획 R13d 결정 5423 · 5424): --big-finish 큰 칼질(버릇 포함)을 장기로 센다(",bigfinish") · --add-intent only:<부위>|spread:<n>|big 의뢰 사본에 뜻을 얹는다(",addintent=..") · --counter spread 받아치기마다 팔 → 아랫줄 → 윗줄. 뜻이 있는 의뢰는 "intent," 줄이 하나 더 난다. 안 주면 줄이 옛 그대로다.
-## 첫 닿음(계획 R13f 결정 5435): 첫 피에 first_touch_parts 칸이 있는 의뢰는 "touch," 줄이 하나 더 난다(칸이 없으면 줄이 옛 그대로).
+## 첫 닿음(계획 R13f 결정 5435): 첫 피에 first_touch_parts 칸이 있는 의뢰는 "touch," 줄이 하나 더 난다(칸이 없으면 줄이 옛 그대로). R13k 5521: --add-touch=<부위 번호,..> 첫 피 사본에 칸을 얹는다(",addtouch=..") · --moments "moment," 줄(정산의 한마디 열쇠별 수).
 ## 아는 손(계획 R12b 결정 5387): --sig-finish 무너뜨리는 스침은 장기 패턴 안에서만 넣는다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",sigfinish"가 붙는다.
 ## 밀착 마무리(계획 R09d 결정 5141): --close-finish 무너지면 밀착이 아닐 때 마무리 전에 W 한 번, --finish-react=<초> 마무리와 그 앞 걸음 앞에 문마다 사람 반응 몫을 기다린다. 안 주면 줄이 옛 그대로다. 준 줄에는 ",closefinish" ",finishreact=.."가 붙는다.
 ## 무장 해제(disarm): -Counter disarm(받아넘긴 틈이 열렸고 손까지 여유 0.5초 이상이면 손) / disarm_naive(모든 열린 패리에 손) / disarm_low(읽는 손 + 패리 아닌 빈틈은 다리). 무장 해제 조건이 있는 의뢰는 "disarm," 줄이 하나 더 선다(계획 R04 결정 1463).
@@ -90,6 +90,13 @@ var _ft_first_try := 0
 var _ft_missed := 0
 var _ft_full := 0
 var _ft_score_sum := 0
+## R13k 결정 5521: --add-touch=<부위 번호,..> 첫 피 사본에 첫 닿음 칸을 얹음 · --moments 정산의 한마디 열쇠별 서는 수. 안 주면 줄이 옛 그대로.
+var _add_touch := ""
+var _moments := false
+var _mom_runs := 0
+var _mom_fired: Dictionary = {}
+var _mom_holds: Dictionary = {}
+var _mom_none := 0
 var _buf_counts: Dictionary = {}
 var _buf_attacks := 0
 var _buf_rash := 0
@@ -287,6 +294,10 @@ func _initialize() -> void:
 			_big_finish = true
 		elif arg.begins_with("--add-intent="):
 			_add_intent = arg.trim_prefix("--add-intent=")
+		elif arg.begins_with("--add-touch="):
+			_add_touch = arg.trim_prefix("--add-touch=")
+		elif arg == "--moments":
+			_moments = true
 		elif arg.begins_with("--close-at="):
 			var at_text := arg.trim_prefix("--close-at=")
 			if not at_text.is_valid_int() or at_text.to_int() <= 0:
@@ -333,6 +344,29 @@ func _initialize() -> void:
 			var intended := commission.duplicate(false) as Commission
 			intended.intent = intent
 			commission = intended
+		if _add_touch != "":
+			var base_cond: FirstBloodCondition = null
+			if not commission.conditions.is_empty():
+				base_cond = commission.conditions[0] as FirstBloodCondition
+			if base_cond == null:
+				print("stat,%s,첫 피가 아님" % _add_touch)
+				quit(1)
+				return
+			var touch_parts: Array[DT.Part] = []
+			for part_text in _add_touch.split(","):
+				if not part_text.is_valid_int():
+					print("stat,%s,모르는 부위" % _add_touch)
+					quit(1)
+					return
+				touch_parts.append(part_text.to_int() as DT.Part)
+			var touch_cond_copy := base_cond.duplicate() as FirstBloodCondition
+			touch_cond_copy.first_touch_parts = touch_parts
+			var touched := commission.duplicate(false) as Commission
+			var touched_conds: Array[CommissionCondition] = []
+			touched_conds.append_array(commission.conditions)
+			touched_conds[0] = touch_cond_copy
+			touched.conditions = touched_conds
+			commission = touched
 		_conditions.assign(commission.conditions)
 		_commission = commission
 		_has_hat = commission.opponent_wears_hat
@@ -431,6 +465,8 @@ func _initialize() -> void:
 				guard_tag += ",bigfinish"
 			if _add_intent != "":
 				guard_tag += ",addintent=%s" % _add_intent.replace(":", "")
+			if _add_touch != "":
+				guard_tag += ",addtouch=%s" % _add_touch.replace(",", "")
 			if _finish_react > 0.0:
 				guard_tag += ",finishreact=%.2f" % _finish_react
 			if _early > 0.0:
@@ -489,6 +525,10 @@ func _initialize() -> void:
 								_ft_missed = 0
 								_ft_full = 0
 								_ft_score_sum = 0
+								_mom_runs = 0
+								_mom_fired = {}
+								_mom_holds = {}
+								_mom_none = 0
 								_feint_patterns = 0
 								_bitten_patterns = 0
 								_hold_reached = 0
@@ -525,6 +565,8 @@ func _initialize() -> void:
 									_print_disarm(name_tag, variant[0], label, comm_tag + tail_tag)
 									_print_intent(name_tag, variant[0], label, comm_tag + tail_tag)
 									_print_touch(name_tag, variant[0], label, comm_tag + tail_tag)
+									if _moments:
+										_print_moments(name_tag, variant[0], label, comm_tag + tail_tag)
 								_print_route_lines(name_tag, variant[0], label, guard_tag + tail_tag, runs)
 								if _habits_on:
 									_print_habits(name_tag, variant[0], label, guard_tag + tail_tag, runs)
@@ -720,6 +762,8 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 				_int_score_kept += score
 				if score > 70:
 					_int_kept_tip += 1
+		if _moments:
+			_tally_moments(core.record, score)
 		var touch_cond: FirstBloodCondition = _touch_condition()
 		if touch_cond != null:
 			_ft_runs += 1
@@ -934,6 +978,38 @@ func _print_intent(name: String, kind: String, opening: String, tag: String) -> 
 	print("intent,%s,%s,opening=%s%s,kind=%s,runs=%d,kept=%d,kept_tip=%d,mean_kept=%.1f,mean_all=%.1f" % [
 		name, kind, opening, tag, kind_name, _int_runs, _int_kept, _int_kept_tip,
 		float(_int_score_kept) / maxf(1.0, _int_kept), float(_int_score_all) / maxf(1.0, _int_runs)])
+
+
+## --moments: 판마다 정산의 한마디가 서는 열쇠와, 순간 줄마다 기록이 받쳐 주는 판 수를 센다(팁 문턱은 정산과 같은 경제 규칙 파일).
+func _tally_moments(record: DuelRecord, score: int) -> void:
+	var tip_floor: int = (load("res://data/economy_rules.tres") as EconomyRules).tip_floor
+	_mom_runs += 1
+	var words: Dictionary = _commission.moment_words(record, score, tip_floor)
+	if words.is_empty():
+		_mom_none += 1
+	else:
+		var fired_key := String(words["key"])
+		_mom_fired[fired_key] = int(_mom_fired.get(fired_key, 0)) + 1
+	var seen := {}
+	for entry in _commission.moment_lines:
+		if entry == null or seen.has(entry.key_name()):
+			continue
+		if entry.holds(record, _commission.intent, _commission.conditions):
+			seen[entry.key_name()] = true
+			_mom_holds[entry.key_name()] = int(_mom_holds.get(entry.key_name(), 0)) + 1
+
+
+func _print_moments(name: String, kind: String, opening: String, tag: String) -> void:
+	if _commission == null:
+		return
+	var fired: PackedStringArray = []
+	for key in _mom_fired.keys():
+		fired.append("%s:%d" % [key, _mom_fired[key]])
+	var holds: PackedStringArray = []
+	for key in _mom_holds.keys():
+		holds.append("%s:%d" % [key, _mom_holds[key]])
+	print("moment,%s,%s,opening=%s%s,runs=%d,fired=%s|none:%d,holds=%s" % [
+		name, kind, opening, tag, _mom_runs, ";".join(fired), _mom_none, ";".join(holds)])
 
 
 ## 칸 있는 첫 피의 조건. 없으면 null(touch 줄도 셈도 없다).

@@ -37,6 +37,7 @@
 # -SigFinish (plan R12b decision 5387): the knowing hand - never press a graze that would topple the opponent outside its signature pattern.
 # -BigFinish (plan R13d decision 5423): like -SigFinish but the big swing (habit reactions included) counts as the opening; the stat line gets ",bigfinish".
 # -AddIntent only:<part number>|spread:<n>|big (plan R13d): adds a CommissionIntent (tip bonus 10) to a commission copy; the stat line gets ",addintent=..". A commission with an intent also prints one "intent," line. -Counter spread cycles the sword arm, the centre low row and the sword-side high row on every counter. Not given, lines are as before.
+# plan R13k decision 5521: -AddTouch <part numbers, comma separated> puts first touch parts on a first-blood commission copy (stat line gets ",addtouch=.."); -Moments adds one "moment," line (which settlement words fire / hold). Not given, lines are as before.
 # plan R13f: a commission whose first-blood condition has first touch parts also prints one "touch," line (runs, on, first_try, missed, full, mean); not given, lines are as before.
 # -FinishReact <sec> (plan R09d decision 5141): human reaction per gate before the finisher and its step. Not given, lines are as before.
 # -CloseAt <n> (plan R09f decision 5178): step in to close only when the opponent's posture is n or less, then stay.
@@ -89,6 +90,8 @@ param(
 	[switch]$SigFinish,
 	[switch]$BigFinish,
 	[string]$AddIntent = '',
+	[string]$AddTouch = '',
+	[switch]$Moments,
 	[double]$FinishReact = 0,
 	# Plan R11x decision 5325: -Early <sec> presses ahead of the recovery end; -NoBuffer zeroes input_buffer_time on a rules copy; -AddClose adds a CloseFinishCondition to a commission copy.
 	[double]$Early = 0,
@@ -153,6 +156,8 @@ if ($CloseFinish) { $userArgs += " --close-finish" }
 if ($SigFinish) { $userArgs += " --sig-finish" }
 if ($BigFinish) { $userArgs += " --big-finish" }
 if ($AddIntent) { $userArgs += " --add-intent=$AddIntent" }
+if ($AddTouch) { $userArgs += " --add-touch=$AddTouch" }
+if ($Moments) { $userArgs += " --moments" }
 if ($FinishReact -gt 0) { $userArgs += " --finish-react=$($FinishReact.ToString($inv))" }
 if ($CloseAt -gt 0) { $userArgs += " --close-at=$CloseAt" }
 if ($Early -gt 0) { $userArgs += " --early=$($Early.ToString($inv))" }
