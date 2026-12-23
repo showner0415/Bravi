@@ -487,10 +487,10 @@ func t702_meet_outcomes() -> String:
 func t703_data() -> String:
 	var errs: Array[String] = []
 	var bartolo := load(BARTOLO_PATH) as OpponentData
-	_expect(errs, bartolo.step_in_attack != null and bartolo.step_in_rest == 1 and bartolo.step_in_attack.meet_after > 0.0, "[칸] 바르톨로가 칸을 가지지 않았다")
+	_expect(errs, bartolo.step_in_attack != null and bartolo.step_in_rest == 2 and bartolo.step_in_attack.meet_after > 0.0, "[칸] 바르톨로가 칸을 가지지 않았다")
 	_expect(errs, not bartolo.attacks.has(bartolo.step_in_attack), "[칸] 들어서며 찌르기가 가방에 들었다")
 	var nine := bartolo.at_tier(8)
-	_expect(errs, nine != bartolo and nine.step_in_attack == bartolo.step_in_attack and nine.step_in_rest == 1, "[칸] 9단 사본이 칸을 물려받지 않았다")
+	_expect(errs, nine != bartolo and nine.step_in_attack == bartolo.step_in_attack and nine.step_in_rest == 2, "[칸] 9단 사본이 칸을 물려받지 않았다")
 	var drilled := bartolo.drill(bartolo.attacks[0] as AttackData)
 	_expect(errs, drilled.step_in_attack == null and bartolo.step_in_attack != null, "[칸] drill() 사본의 칸이 비지 않았거나 원본이 바뀌었다")
 	var second := load(SECOND_PATH) as OpponentData

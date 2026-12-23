@@ -20,8 +20,8 @@ const LORENZO_ART_DIR := "res://assets/art/opponents/lorenzo/"
 const FREE_FIELDS := ["display_name", "art", "idle_pose", "stagger_pose", "complacent_pose",
 	"tell_pose", "hold_arm_deg", "strike_pose", "recover_arm_deg"]
 ## 검술 데이터(공격 목록과 같은 갈래): 상대마다 다르다. 결정 425의 "공격 목록 밖의 판정 값"이 아니다(계획 040).
-## step_in_attack(계획 126)은 그 장을 단 상대만 채운다(지금은 바르톨로뿐).
-const SWORD_FIELDS := ["style_name", "tiers", "step_in_attack"]
+## step_in_attack · step_in_rest(계획 126)는 그 장을 단 상대만 채운다(지금은 바르톨로뿐).
+const SWORD_FIELDS := ["style_name", "tiers", "step_in_attack", "step_in_rest"]
 const PARTS := ["legs", "torso", "head", "head_oops", "head_dizzy", "hat", "feather", "arm", "hand", "sword"]
 ## 자른 그림의 크기(작업 4·5의 출력).
 const SIZES := {
