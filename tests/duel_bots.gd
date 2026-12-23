@@ -246,8 +246,8 @@ func update() -> void:
 				_attack(aim)
 		return
 	if cfg.has("call") and (ready or guarding) and core.distance == DT.Distance.ENGAGE \
-			and core.brain.state == DT.OpponentState.IDLE:
-		# 부르는 손(계획 126): 막기를 풀고 S로 멀리 간다. W로 돌아가지 않는다(상대가 다가선다).
+			and core.brain.state == DT.OpponentState.IDLE and core.brain.step_in_rest_left == 0:
+		# 부르는 손(계획 126): 막기를 풀고 S로 멀리 간다. W로 돌아가지 않는다(상대가 다가선다). 쉼이 남았으면 부르지 않고 기본 손으로 흐른다.
 		core.set_guard(false)
 		_pending_steps = [-1]
 		return

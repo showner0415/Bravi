@@ -85,7 +85,7 @@ extends Resource
 @export_group("다가섬 (계획 126)")
 ## 내가 물러서 부른 다가섬에서 바로 예비를 시작하는 장(meet_after를 단 찌르기). 비면 다가선 뒤 대기. 가방에는 넣지 않는다.
 @export var step_in_attack: AttackData = null
-## 그 장이 맞받힌 뒤 그냥 다가서는 횟수.
+## 들어서며 찌르기 뒤 다시 부를 수 있기까지 교전 · 밀착에서 받아 낼 보통 장(가방 · 버릇의 장 — 첫 판정 타격이 멀리의 헛침이 아닌 것)의 수.
 @export var step_in_rest := 1
 
 @export_group("그림과 포즈")

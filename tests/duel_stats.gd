@@ -134,7 +134,7 @@ var _dis: Dictionary = {}
 var _throw_state: Dictionary = {}
 var _acc: Dictionary = {}
 ## 들어서며 찌르기(계획 126): 예비 수 · 맞받음 · 쉼 다가섬 · 그 예비 중의 섣부른 공격. 이벤트에 step_in 열쇠가 없으면 늘 0이다.
-var _stepin: Dictionary = {"tells": 0, "met": 0, "rest": 0, "rash": 0}
+var _stepin: Dictionary = {"tells": 0, "met": 0, "rest": 0, "rash": 0, "plain": 0, "taken": 0, "early": 0}
 var _throw_rows: Array[Dictionary] = []
 
 
@@ -456,7 +456,7 @@ func _initialize() -> void:
 								_buf_runs = 0
 								_dis = {}
 								_acc = _new_acc()
-								_stepin = {"tells": 0, "met": 0, "rest": 0, "rash": 0}
+								_stepin = {"tells": 0, "met": 0, "rest": 0, "rash": 0, "plain": 0, "taken": 0, "early": 0}
 								_hab = _new_hab()
 								_throw_rows.clear()
 								for i in runs:
@@ -1069,18 +1069,28 @@ func _new_acc() -> Dictionary:
 ## 한 판의 들어서며 찌르기를 기록에서 센다(계획 126). 열쇠가 없는 기록은 아무것도 세지 않는다.
 func _tally_stepin(record: DuelRecord) -> void:
 	var in_step := false
+	var plain_open := false
 	for ev in record.events:
 		match ev["type"]:
 			DuelRecord.TELL_START:
 				in_step = bool(ev.get("step_in", false))
+				plain_open = not in_step
 				if in_step:
 					_stepin["tells"] += 1
+				else:
+					_stepin["plain"] += 1
 			DuelRecord.DISTANCE:
 				if ev.get("step_in", &"") == &"rest":
 					_stepin["rest"] += 1
 			DuelRecord.STRIKE:
+				# 보통 예비 뒤 첫 STRIKE만 센다(교전 · 밀착에서 판정된 보통 장 — FEINT는 STRIKE가 아니라 건너뛴다).
+				if plain_open and int(ev.get("result", DT.StrikeResult.WHIFF)) != DT.StrikeResult.WHIFF:
+					_stepin["taken"] += 1
+				plain_open = false
 				in_step = false
 			DuelRecord.ATTACK:
+				if in_step and ev.get("meet", &"") == &"early":
+					_stepin["early"] += 1
 				if in_step and ev.get("meet", &"") == &"hit":
 					_stepin["met"] += 1
 				if in_step and bool(ev.get("rash", false)):
@@ -1091,8 +1101,9 @@ func _tally_stepin(record: DuelRecord) -> void:
 func _stepin_text(runs: float) -> String:
 	if int(_stepin["tells"]) + int(_stepin["rest"]) == 0:
 		return ""
-	return " | 판당 들어서며 찌르기 %.2f · 맞받음 %.2f · 섣부른 공격 %.2f · 쉼 다가섬 %.2f" % [
-		int(_stepin["tells"]) / runs, int(_stepin["met"]) / runs, int(_stepin["rash"]) / runs, int(_stepin["rest"]) / runs]
+	return " | 판당 들어서며 찌르기 %.2f · 맞받음 %.2f · 섣부른 공격 %.2f · 쉼 다가섬 %.2f · 이르다 %.2f · 보통 예비 %.2f · 받은 보통 장 %.2f" % [
+		int(_stepin["tells"]) / runs, int(_stepin["met"]) / runs, int(_stepin["rash"]) / runs, int(_stepin["rest"]) / runs,
+		int(_stepin["early"]) / runs, int(_stepin["plain"]) / runs, int(_stepin["taken"]) / runs]
 
 
 func _route_tag(route: String) -> String:

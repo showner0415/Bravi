@@ -21,7 +21,7 @@ var _f: Fourth = Fourth.new()
 func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T700", "name": "들어서며 찌르기의 부름: 판 처음 · 치고 빠지기 · 멀리에서 W를 시작한 뒤 · 런지 예비 중의 다가섬은 그냥, 내 S로 선 멀리의 다가섬은 그 장(방심이 차도)", "fn": t700_call_rules},
-		{"id": "T701", "name": "쉼과 연속 막힘: 맞받힌 뒤 한 번 그냥 다가서고 그다음 다시 그 장 · 막힘과 패리는 쉬게 하지 않고 · 막힘이 연속 막힘에 들어 세 번째에 큰 베기", "fn": t701_rest_and_blocks},
+		{"id": "T701", "name": "쉼과 연속 막힘: 부른 찌르기 뒤에는(결말과 무관) 보통 장을 교전에서 받아 낼 때까지 그냥 다가서고, 예비가 섰다고 · 다가섬으로 · 물러서 헛치게 해서는 쉼이 풀리지 않고, 부른 찌르기의 막힘도 연속 막힘에 들어 셋째에 큰 베기", "fn": t701_rest_and_blocks},
 		{"id": "T702", "name": "이르다 · 맞받음 · 늦다가 돌진과 같은 결과이고 열리는 부위는 몸통 · 팔이다", "fn": t702_meet_outcomes},
 		{"id": "T703", "name": "칸의 데이터: 9단 사본은 칸을 가지고 drill() 사본은 비었고, 칸이 빈 상대(02)는 다가선 뒤 대기한다", "fn": t703_data},
 	]
@@ -36,6 +36,7 @@ func _base(path := BARTOLO_PATH, alert := false) -> OpponentData:
 	opp.idle_time_min = IDLE
 	opp.idle_time_max = IDLE
 	opp.complacent_time = 0.5 if alert else 0.0
+	opp.step_in_rest = 1
 	return opp
 
 
@@ -72,6 +73,13 @@ func _back_off(core: DuelCore) -> void:
 	_wait_ready(core)
 	core.step(-1)
 	_wait_ready(core)
+
+
+## 상대가 멀리 · 대기에 설 때까지 몬다(예고는 그때만 선다 — 회수 · 남은 타격 중에는 빈 값).
+func _settle_far(core: DuelCore) -> void:
+	var limit := core.time + 10.0
+	while not core.ended and core.time < limit and not (core.brain.state == DT.OpponentState.IDLE and core.distance == DT.Distance.FAR):
+		core.tick(DELTA)
 
 
 ## 상대가 예비 동작에 들어설 때까지(또는 limit초까지) 몬다.
@@ -247,6 +255,7 @@ func t701_rest_and_blocks() -> String:
 	var errs: Array[String] = []
 	_t701_rest(errs)
 	_t701_block_and_parry(errs)
+	_t701_dodge(errs)
 	_t701_streak(errs)
 	return _ret(errs)
 
@@ -262,6 +271,7 @@ func _meet_now(core: DuelCore) -> void:
 func _t701_rest(errs: Array[String]) -> void:
 	var core := _to_step_in_tell(_base())
 	_expect(errs, _step_in_tells(core) == 1, "[가] 첫 들어서며 찌르기가 서지 않았다")
+	_expect(errs, core.brain.step_in_rest_left == 1 and not core.brain.step_in_rest_due, "[가] 예비가 서자마자 쉼 %d (기대 1 · 표 거짓)" % core.brain.step_in_rest_left)
 	_meet_now(core)
 	_wait_ready(core)
 	var attacks := core.record.of_type(DuelRecord.ATTACK)
@@ -278,14 +288,42 @@ func _t701_rest(errs: Array[String]) -> void:
 	var ev: Dictionary = _dists(core, "opponent").back()
 	_expect(errs, StringName(ev.get("step_in", &"")) == &"rest", "[가] 쉬며 다가선 이벤트에 step_in rest가 없다")
 	_expect(errs, _tells(core).size() == 1 and core.brain.state == DT.OpponentState.IDLE, "[가] 쉬는 다가섬에서 바로 예비가 섰다 (예비 %d)" % _tells(core).size())
-	_expect(errs, core.brain.step_in_rest_left == 0 and not core.step_in_called, "[가] 쉼 %d · 깃발 %s (기대 0 · 거짓)" % [core.brain.step_in_rest_left, str(core.step_in_called)])
+	_expect(errs, core.brain.step_in_rest_left == 1 and not core.step_in_called, "[가] 쉼 다가섬 뒤 쉼 %d · 깃발 %s (기대 1 · 거짓)" % [core.brain.step_in_rest_left, str(core.step_in_called)])
+	# 쉼은 다가섬으로 풀리지 않는다: 곧바로 다시 물러서도 둘째 쉼 다가섬이다.
 	_back_off(core)
+	_expect(errs, core.step_in_forecast() == &"rest", "[가] 곧바로 다시 물러선 뒤 예고 %s (기대 rest)" % str(core.step_in_forecast()))
+	count = _dists(core, "opponent").size()
+	while not core.ended and core.time < 60.0 and _dists(core, "opponent").size() == count:
+		core.tick(DELTA)
+	_expect(errs, StringName(_dists(core, "opponent").back().get("step_in", &"")) == &"rest" and core.brain.step_in_rest_left == 1, "[가] 둘째 다가섬이 쉼이 아니거나 쉼 %d (기대 rest · 1)" % core.brain.step_in_rest_left)
+	# 보통 예비가 서도 쉼은 그대로이고, 그 장의 첫 타격을 막으면 풀린다.
+	var before := _tells(core).size()
+	while not core.ended and core.time < 90.0 and _tells(core).size() == before:
+		core.tick(DELTA)
+	_expect(errs, _step_in_tells(core) == 1 and core.brain.step_in_rest_left == 1, "[가] 보통 예비가 선 순간 들어서며 찌르기 %d · 쉼 %d (기대 1 · 1)" % [_step_in_tells(core), core.brain.step_in_rest_left])
+	_block_first_strike(core)
+	_expect(errs, core.brain.step_in_rest_left == 0, "[가] 보통 장의 첫 타격을 막은 뒤 쉼 %d (기대 0)" % core.brain.step_in_rest_left)
+	core.set_guard(false)
+	_back_off(core)
+	_settle_far(core)
 	_expect(errs, core.step_in_forecast() == &"thrust", "[가] 쉼이 끝난 뒤 예고 %s (기대 thrust)" % str(core.step_in_forecast()))
-	_run_to_tell(core, 40.0)
+	while not core.ended and core.time < 150.0 and _step_in_tells(core) < 2:
+		core.tick(DELTA)
 	_expect(errs, _step_in_tells(core) == 2, "[가] 쉼 다음에 다시 그 장이 서지 않았다 (들어서며 찌르기 %d)" % _step_in_tells(core))
 
 
-## (나) 막힘과 패리는 쉬게 하지 않는다.
+## 지금 서 있는 예비의 첫 타격 방향 · 높이로 막기를 쥐고 그 STRIKE가 날 때까지 몬다.
+func _block_first_strike(core: DuelCore) -> void:
+	var before := core.record.of_type(DuelRecord.STRIKE).size()
+	var atk := core.brain.current_attack
+	core.set_aim(atk.direction as DT.Direction, core.brain.strike_heights[0] as DT.Height)
+	core.set_guard(true)
+	var limit := core.time + 4.0
+	while not core.ended and core.time < limit and core.record.of_type(DuelRecord.STRIKE).size() == before:
+		core.tick(DELTA)
+
+
+## (나) 막힘과 패리도 쉬게 한다 — 들어서며 찌르기 자신의 판정은 쉼을 줄이지 않는다.
 func _t701_block_and_parry(errs: Array[String]) -> void:
 	var blocked := _to_step_in_tell(_base())
 	blocked.set_aim(C, MID)
@@ -293,7 +331,7 @@ func _t701_block_and_parry(errs: Array[String]) -> void:
 	_tick_to(blocked, blocked.brain.state_end + 0.3)
 	var strikes := blocked.record.of_type(DuelRecord.STRIKE)
 	_expect(errs, not strikes.is_empty() and int(strikes[0]["result"]) == DT.StrikeResult.BLOCKED, "[나] 막기가 막힘이 아니다")
-	_expect(errs, blocked.brain.step_in_rest_left == 0 and blocked.brain.blocked_streak == 1, "[나] 막힌 뒤 쉼 %d · 연속 막힘 %d (기대 0 · 1)" % [blocked.brain.step_in_rest_left, blocked.brain.blocked_streak])
+	_expect(errs, blocked.brain.step_in_rest_left == 1 and blocked.brain.blocked_streak == 1, "[나] 막힌 뒤 쉼 %d · 연속 막힘 %d (기대 1 · 1)" % [blocked.brain.step_in_rest_left, blocked.brain.blocked_streak])
 	var parried := _to_step_in_tell(_base())
 	parried.set_aim(C, MID)
 	_tick_to(parried, parried.brain.state_end - parried.weapon.parry_window * 0.5)
@@ -301,32 +339,103 @@ func _t701_block_and_parry(errs: Array[String]) -> void:
 	_tick_to(parried, parried.brain.state_end + 0.3)
 	var pstrikes := parried.record.of_type(DuelRecord.STRIKE)
 	_expect(errs, not pstrikes.is_empty() and int(pstrikes[0]["result"]) != DT.StrikeResult.GRAZE and int(pstrikes[0]["result"]) != DT.StrikeResult.HIT, "[나] 패리 시도가 맞았다")
-	_expect(errs, parried.brain.step_in_rest_left == 0, "[나] 패리 뒤 쉼 %d (기대 0)" % parried.brain.step_in_rest_left)
+	_expect(errs, parried.brain.step_in_rest_left == 1, "[나] 패리 뒤 쉼 %d (기대 1)" % parried.brain.step_in_rest_left)
+	# 맞음(막지 않음)과 헛침(그 예비 중 S로 멀리)도 쉼 1이다.
+	var hit := _to_step_in_tell(_base())
+	_tick_to(hit, hit.brain.state_end + 0.3)
+	_expect(errs, hit.brain.step_in_rest_left == 1, "[나] 맞은 뒤 쉼 %d (기대 1)" % hit.brain.step_in_rest_left)
+	var whiff := _to_step_in_tell(_base())
+	whiff.step(-1)
+	_tick_to(whiff, whiff.brain.state_end + 0.3)
+	_expect(errs, whiff.brain.step_in_rest_left == 1, "[나] 헛침 뒤 쉼 %d (기대 1)" % whiff.brain.step_in_rest_left)
+	for c: DuelCore in [blocked, parried, hit]:
+		# 막기를 쥔 채면 READY가 오지 않아 걸음이 서지 않는다.
+		c.set_guard(false)
+		_back_off(c)
+	_wait_ready(whiff)
+	for c: DuelCore in [blocked, parried, hit, whiff]:
+		_settle_far(c)
+		_expect(errs, c.step_in_forecast() == &"rest", "[나] 쉼 1 뒤 물러선 예고 %s (기대 rest)" % str(c.step_in_forecast()))
 
 
-## (다) 부른 찌르기를 세 번 막으면 다음 예비는 큰 베기(연속 막힘에 든다).
-func _t701_streak(errs: Array[String]) -> void:
-	var core := _new(_base())
-	_enter(core)
-	for i in 3:
-		_back_off(core)
-		_run_to_tell(core, core.time + 10.0)
-		core.set_aim(C, MID)
-		core.set_guard(true)
-		_tick_to(core, core.brain.state_end + 0.3)
-		core.set_guard(false)
-		_wait_ready(core)
-	_expect(errs, _step_in_tells(core) == 3, "[다] 막은 들어서며 찌르기 %d (기대 3)" % _step_in_tells(core))
-	_expect(errs, core.brain.blocked_streak == 3, "[다] 연속 막힘 %d (기대 3)" % core.brain.blocked_streak)
+## (다) D1 고리: 예비를 보고 물러서 헛치게 해도 쉼은 풀리지 않고, 받아 내야 풀린다.
+func _t701_dodge(errs: Array[String]) -> void:
+	var core := _to_step_in_tell(_base())
+	core.set_aim(C, MID)
+	core.set_guard(true)
+	_tick_to(core, core.brain.state_end + 0.3)
+	core.set_guard(false)
+	_wait_ready(core)
+	_expect(errs, core.brain.step_in_rest_left == 1, "[고리] 부른 찌르기를 막은 뒤 쉼 %d (기대 1)" % core.brain.step_in_rest_left)
 	var before := _tells(core).size()
 	while not core.ended and core.time < 60.0 and _tells(core).size() == before:
 		core.tick(DELTA)
-	var tells := _tells(core)
-	_expect(errs, tells.size() > before, "[다] 세 번째 막힘 뒤 예비가 서지 않았다")
-	if tells.size() > before:
-		var last: Dictionary = tells.back()
-		var atk := last["attack"] as AttackData
-		_expect(errs, bool(last["is_habit"]) and atk != null and atk.is_big and not last.has("step_in"), "[다] 세 번째 막힘 뒤 예비가 버릇의 큰 베기가 아니다")
+	_expect(errs, _tells(core).size() > before and not _tells(core).back().has("step_in") and core.brain.step_in_rest_left == 1, "[고리] 보통 예비가 선 순간 쉼 %d (기대 1 · step_in 없음)" % core.brain.step_in_rest_left)
+	var strikes := core.record.of_type(DuelRecord.STRIKE).size()
+	core.step(-1)
+	_wait_ready(core)
+	_expect(errs, core.step_in_called and core.distance == DT.Distance.FAR, "[고리] 예비 중 물러선 뒤 깃발 %s · 간격 %d (기대 참 · 멀리)" % [str(core.step_in_called), core.distance])
+	var rest_changes := 0
+	while not core.ended and core.time < 90.0 and not (core.brain.state == DT.OpponentState.IDLE and core.distance == DT.Distance.FAR):
+		if core.brain.step_in_rest_left != 1:
+			rest_changes += 1
+		core.tick(DELTA)
+	var new_strikes := core.record.of_type(DuelRecord.STRIKE)
+	_expect(errs, new_strikes.size() == strikes + 1 and int(new_strikes.back()["result"]) == DT.StrikeResult.WHIFF, "[고리] 물러선 뒤 그 장의 타격이 헛침이 아니다 (타격 %d → %d) — 걸음이 예비보다 길면 보고" % [strikes, new_strikes.size()])
+	_expect(errs, core.brain.step_in_rest_left == 1 and rest_changes == 0 and core.step_in_forecast() == &"rest", "[고리] 헛침 뒤 쉼 %d · 변한 틱 %d · 예고 %s (기대 1 · 0 · rest)" % [core.brain.step_in_rest_left, rest_changes, str(core.step_in_forecast())])
+	var count := _dists(core, "opponent").size()
+	var step_ins := _step_in_tells(core)
+	while not core.ended and core.time < 120.0 and _dists(core, "opponent").size() == count:
+		if core.brain.step_in_rest_left != 1:
+			rest_changes += 1
+		core.tick(DELTA)
+	_expect(errs, StringName(_dists(core, "opponent").back().get("step_in", &"")) == &"rest" and rest_changes == 0, "[고리] 헛친 뒤의 다가섬이 쉼 다가섬이 아니다 (쉼이 변한 틱 %d)" % rest_changes)
+	before = _tells(core).size()
+	while not core.ended and core.time < 150.0 and _tells(core).size() == before:
+		core.tick(DELTA)
+	_expect(errs, _step_in_tells(core) == step_ins and core.brain.step_in_rest_left == 1, "[고리] 쉼 다가섬 뒤의 예비에 step_in이 붙었다")
+	_block_first_strike(core)
+	_expect(errs, core.brain.step_in_rest_left == 0, "[고리] 받아 낸 뒤 쉼 %d (기대 0)" % core.brain.step_in_rest_left)
+	core.set_guard(false)
+	_back_off(core)
+	_settle_far(core)
+	_expect(errs, core.step_in_forecast() == &"thrust", "[고리] 받아 낸 뒤 예고 %s (기대 thrust)" % str(core.step_in_forecast()))
+	while not core.ended and core.time < 200.0 and _step_in_tells(core) == step_ins:
+		core.tick(DELTA)
+	_expect(errs, _step_in_tells(core) == step_ins + 1, "[고리] 받아 낸 뒤 다시 부른 찌르기가 서지 않았다")
+
+
+## (라) 부른 찌르기의 막힘이 연속 막힘에 들어 보통 장을 막아 가면 버릇의 큰 베기가 선다.
+func _t701_streak(errs: Array[String]) -> void:
+	var core := _to_step_in_tell(_base())
+	core.set_aim(C, MID)
+	core.set_guard(true)
+	_tick_to(core, core.brain.state_end + 0.3)
+	_expect(errs, core.brain.blocked_streak == 1 and core.brain.step_in_rest_left == 1, "[다] 부른 찌르기 막힘 뒤 연속 막힘 %d · 쉼 %d (기대 1 · 1)" % [core.brain.blocked_streak, core.brain.step_in_rest_left])
+	var seen := _tells(core).size()
+	var habit: Dictionary = {}
+	# 버릇이 서는 순간 연속 막힘은 0으로 돌아가니 가장 높았던 값을 본다.
+	var peak := core.brain.blocked_streak
+	while not core.ended and core.time < 120.0 and habit.is_empty():
+		peak = maxi(peak, core.brain.blocked_streak)
+		if core.brain.state == DT.OpponentState.TELL:
+			var atk := core.brain.current_attack
+			var idx := mini(core.brain.step_index, core.brain.strike_heights.size() - 1)
+			core.set_aim(atk.direction as DT.Direction, core.brain.strike_heights[idx] as DT.Height)
+		core.tick(DELTA)
+		var tells := _tells(core)
+		if tells.size() > seen:
+			seen = tells.size()
+			if bool(tells.back()["is_habit"]):
+				habit = tells.back()
+			elif tells.size() == 2:
+				_expect(errs, core.brain.step_in_rest_left == 1 and not tells.back().has("step_in"), "[다] 첫 보통 예비가 선 순간 쉼 %d (기대 1)" % core.brain.step_in_rest_left)
+	_expect(errs, not habit.is_empty(), "[다] 막아 가도 버릇의 큰 베기가 서지 않았다")
+	if not habit.is_empty():
+		var big := habit["attack"] as AttackData
+		_expect(errs, big != null and big.is_big and not habit.has("step_in"), "[다] 버릇의 예비가 큰 베기가 아니다")
+		_expect(errs, peak >= 3, "[다] 부른 찌르기 막힘 1을 포함해 3 이상이어야 하는데 가장 높은 연속 막힘 %d" % peak)
+		_expect(errs, core.brain.step_in_rest_left == 0, "[다] 보통 장을 막은 뒤 쉼 %d (기대 0)" % core.brain.step_in_rest_left)
 
 
 # ================================================================ T702
@@ -396,4 +505,7 @@ func t703_data() -> String:
 	_expect(errs, not approach.is_empty() and not tells.is_empty(), "[칸] 02의 다가섬 %d · 예비 %d" % [approach.size(), tells.size()])
 	if not approach.is_empty() and not tells.is_empty():
 		_expect(errs, float(tells[0]["t"]) >= float(approach[0]["t"]) + IDLE - EPS and not tells[0].has("step_in"), "[칸] 02가 다가선 뒤 대기를 거치지 않았다")
+	_expect(errs, core.brain.step_in_rest_left == 0 and not core.brain.step_in_rest_due, "[칸] 02의 예비가 선 순간 쉼 %d · 표 %s (기대 0 · 거짓)" % [core.brain.step_in_rest_left, str(core.brain.step_in_rest_due)])
+	_block_first_strike(core)
+	_expect(errs, core.brain.step_in_rest_left == 0 and not core.brain.step_in_rest_due, "[칸] 02의 보통 장을 막은 뒤 쉼 %d · 표 %s (기대 0 · 거짓)" % [core.brain.step_in_rest_left, str(core.brain.step_in_rest_due)])
 	return _ret(errs)

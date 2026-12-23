@@ -79,8 +79,10 @@ var last_leg_bonus := &""
 var last_leg_time := 0.0
 ## 지금 예비 동작이 들어서며 찌르기(정해진 장)인가(계획 126). 보통의 start_tell이면 거짓.
 var current_is_step_in := false
-## 맞받힌 뒤 그냥 다가설 남은 횟수(계획 126). 판마다 0에서 시작한다.
+## 들어서며 찌르기 뒤 다시 부를 수 있기까지 교전 · 밀착에서 받아 낼 보통 장의 남은 수(계획 126 설계 7). 판마다 0에서 시작한다.
 var step_in_rest_left := 0
+## 이 보통 장의 첫 판정 타격이 쉼을 줄일 차례인가 — 장마다 한 번(계획 126 설계 7).
+var step_in_rest_due := false
 ## 공격 가방(data.attack_bag_sets가 1 이상일 때만 쓴다). 판마다 새로 만든다.
 var _bag: Array[AttackData] = []
 
@@ -120,7 +122,9 @@ func hold_idle() -> void:
 ## forced: 정해진 장(계획 126 들어서며 찌르기). 가방 · 버릇 · 변주를 거치지 않고 버릇의 셈도 건드리지 않는다.
 func start_tell(now: float, is_close: bool, forced: AttackData = null) -> void:
 	current_is_step_in = forced != null
+	step_in_rest_due = forced == null and step_in_rest_left > 0
 	if forced != null:
+		step_in_rest_left = data.step_in_rest
 		current_attack = forced
 		current_is_habit = false
 		current_habit_key = &""
@@ -180,6 +184,10 @@ func resolve_strike(now: float, result: int, braced := false, shoved_off := fals
 	last_bitten = false
 	last_leg_bonus = &""
 	last_leg_time = 0.0
+	if step_in_rest_due:
+		step_in_rest_due = false
+		if result != R.WHIFF and step_in_rest_left > 0:
+			step_in_rest_left -= 1
 	# 단발이면 뿌리가 곧 지금 공격이라 아래 셈이 전과 같다.
 	var root := pattern_root if pattern_root != null else current_attack
 	# 막힌 타격 뒤에 걸음이 남았으면 빈틈 없이 다음 타격으로 간다. 패리도 중간에서는 패턴을 끊지 않는다(결정 371).

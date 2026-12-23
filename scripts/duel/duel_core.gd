@@ -732,7 +732,6 @@ func _on_approach() -> void:
 		_set_distance(Dist.ENGAGE, "opponent")
 		return
 	if brain.step_in_rest_left > 0:
-		brain.step_in_rest_left -= 1
 		_set_distance(Dist.ENGAGE, "opponent", {"step_in": &"rest"})
 		return
 	# 대기 난수(start_idle)를 부르지 않는다: 바로 예비다.
@@ -801,9 +800,6 @@ func _judge_attack() -> void:
 	var met := attack_meet == MEET_LIVE and verdict == Fc.NO_OPENING and brain.state == OpS.TELL
 	if met:
 		verdict = Fc.REACH
-		# 들어서며 찌르기가 맞받히면 다음 다가섬 몇 번은 그냥 다가선다(계획 126).
-		if brain.current_is_step_in:
-			brain.step_in_rest_left = opponent_data.step_in_rest
 	match verdict:
 		Fc.OUT_OF_RANGE:
 			result = AR.WHIFF
