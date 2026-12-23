@@ -1,0 +1,39 @@
+Task: call your image generation tool exactly once to create exactly one image. You may use the code tool only to make that one call. Pass the attached reference image to the image generation tool as a referenced image by its path: {WORKDIR}\in-1.png. Give the image generation tool the text from the line that starts with Image: to the end of this message, word for word, as its prompt. Do not run shell commands. Do not read, create, change or delete any file. Do not use a browser, web search, computer use, apps or any other tool. Do not retry. When the image is done, reply with one line: done.
+
+Image: Landscape, 1536x1024 pixels. Edit the attached arm sheet. Keep the sleeve cloth, the plain hem at the wrist, the bare hand, the rapier, the colors, the line weight and the background exactly. Replace the three arms with ONE arm that is bent at the elbow, drawn at the same size and in the same place as the first arm (the raised arm): the shoulder end of the sleeve at exactly the same spot, the upper arm standing straight up, the fist and the rapier going up and to the right.
+
+Subject: Guglielmo, the same character as in the attached image. Only the right arm, the right hand and the rapier of this character, in one pose. The attached image is our own finished sheet of sword arm parts of this character for cutout animation in a 2D duel game.
+
+Pose and layout:
+- The attached image is our own finished arm sheet and it is the character reference: draw exactly the same plain shirt sleeve with its plain hem at the wrist (no cuff of another color and no bare forearm), the same bare fist and the same rapier with the same guard, with the same drawing style, the same shapes, the same colors and the same line weight.
+- One arm only, in the place of the first arm (the raised arm) and at the same size. The rest of the sheet is empty background.
+- Upper arm: straight up from the shoulder end to the elbow, halfway along the arm. It stands exactly upright, not tilted, with two straight parallel sides.
+- Elbow: a clear bend halfway, with one fold crease in the sleeve. The upper arm and the forearm are easy to tell apart.
+- Forearm: from the elbow it bends to the right and goes up and to the right, about 30 degrees away from upright.
+- Wrist: it bends even further to the right. The hem of the sleeve, the wrist and the fist are one continuous shape: the fist sits directly on the hem of the sleeve. There is no gap, no separate segment, no band and no ring between the sleeve, the wrist and the fist.
+- The arm measured along the upper arm and the forearm has exactly the same length from the shoulder end to the fist as the first arm (the raised arm) in the attached image. It is not shorter.
+- The sleeve has the same width as the raised arm's sleeve, and its shoulder end has the same rounded shape.
+- The sword has just been beaten aside: the blade leans about 60 degrees away from upright toward the right side, and its point is far to the right of the fist, up and to the right.
+- The rapier has exactly the same length as the raised arm's rapier, not longer. The blade is one straight line that continues straight out of the line of the grip inside the fist, with no kink and no sideways offset.
+- The guard is at a right angle to the blade, centered on the blade, and fully visible: both of its ends are complete, with their rounded finish and an unbroken outline. The fist does not cover any part of the guard and the guard does not sink into the fist.
+- The hand is a RIGHT hand seen from the finger side, with exactly one thumb and four fingers, five digits in total. One thumb on the right side of the fist, wrapped over the grip next to the guard. Four fingers side by side along the grip, stacked from the index finger next to the guard to the little finger next to the pommel. The lines between the fingers are parallel to the guard, at a right angle to the grip. Exactly three such lines separate the four fingers. No sixth digit and no extra finger-like shape.
+- The fingers are closed tightly around the grip. The hand is one compact closed fist of the same size as the fist of the raised arm, not a stack of long separate fingers. The shadow of the fist is on its right side.
+- The grip runs straight through the inside of the closed fist. A short grip is visible between the guard and the fist, and a small round pommel shows just beyond the little finger on the other side of the fist, down and to the left. The pommel is smaller than a third of the fist width and does not sit on top of the sleeve or the wrist.
+- No buttons, studs, rings or round ornaments on or beside the fist, on the wrist or on the end of the sleeve. The only small round shape is the pommel of the rapier.
+- Clean separate parts for cutting: the sleeve, the fist and the rapier meet along clear outlines and do not overlap each other more than described. All skin is in the one fist and wrist. There is no skin color and no piece of the hand on the blade, on the guard or on the grip above the fist.
+- The rapier is whole: pommel, grip, guard and the full blade with its point, all inside the image with a margin.
+- The part is drawn complete. No body, no head, no labels, no numbers, no guide lines, no dots. Nothing is cropped.
+
+Style (draw in the style of the attached image, as described here):
+- A finished cartoon parts sheet for a game, drawn with care, in the drawing style of the attached image: soft, simple, rounded-geometric shapes with straight sides and rounded corners. Simple and flat: a clean cartoon, not realistic and not painterly.
+- Keep exactly the amount of detail of the attached image: the same plain hem, the same kind of finger lines on the fist and the same guard and grip on the rapier. Nothing else is added except the one elbow fold. No puffy sleeves, no glove.
+- Outlines: very dark warm brown, hex 3B2A1E. One even, bold line weight on every outer contour, about 8 pixels thick in a 1024 pixel wide image, smooth clean edges, round ends. No tapering, no wobble, no rough or broken edges. Inner lines are the same color and about half as thick.
+- Fills: flat solid colors, muted and faded.
+- Shadows: exactly one shadow tone per color, a slightly darker version of the same color and still clearly lighter than the outlines. Each shadow is one simple flat shape with a hard edge on the right side of the form, as if the light comes from the upper left. Shadows have no outline.
+- Do not add: hatching, cross-hatching, engraving or etching lines, brush or ink texture, paper texture on the figure, gradients, soft or blurred shadow edges, highlights or shine, skin texture, fabric patterns, open fingers, a second hand, motion lines, sparks, a broken blade.
+
+Colors:
+- Main fills and their shadow tones: pale grey-blue 9AA7AE with shadow 7F8B92 for the shirt sleeve, skin EBC49F with shadow C98E66 for the bare hand and the fist, pale warm grey CFC8BA for the blade and guard, and the grip in the same color as in the attached image.
+- Avoid bright saturated yellow, orange, red, blue, purple or green, and pure white. Large areas are greyish and low in saturation.
+
+Background: one plain flat light grey color, about #D8D8D8, everywhere around the part. No floor, no cast shadow, no scenery, no frame, no text, no letters, no signature, no watermark.
