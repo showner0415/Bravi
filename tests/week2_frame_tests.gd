@@ -23,7 +23,7 @@ const ENDED_FLAGS := ["baker_helped", "hatter_rematch", "dunned_master", "washer
 ## 계획 059의 날별 일정(결정 1315): 8~14일차의 하루 일곱, 첫째가 그날의 머리다. 같은 줄을 데이터에서 읽는 것이 T192 ②다.
 const WEEK2 := [
 	["spice_armband", "return_hatter", "return_baker", "throw_bet", "first_blood_usurer", "ines_topple", "ines_topple_proud", "legs_only", "first_blood", "first_blood_again", "feather_cut", "feather_cut_again"],
-	["proxy_challenge", "ines_topple", "ines_topple_proud", "master_sweep", "milliner_hold", "first_blood_usurer", "throw_bet", "first_blood", "first_blood_again", "legs_only", "porter_splash"],
+	["proxy_challenge", "ines_topple", "ines_topple_proud", "master_sweep", "busker_song", "first_blood_usurer", "throw_bet", "first_blood", "first_blood_again", "legs_only", "porter_splash"],
 	["swarm_customs", "washer_hand", "first_blood_usurer", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "legs_only"],
 	["customs_boots", "porter_splash", "usurer_hand", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "legs_only", "throw_bet"],
 	["boar_drive", "dance_beat", "milliner_hold", "first_blood", "first_blood_again", "porter_splash", "first_blood_usurer"],

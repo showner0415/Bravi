@@ -238,7 +238,7 @@ func t517_timed_data() -> String:
 	_expect(errs, seen_kinds.has(TimedCondition.Kind.BEFORE) and seen_kinds.has(TimedCondition.Kind.AFTER), "[②] 시험 쪽에 빨리 · 늦게가 모두 서지 않는다: %s" % str(seen_kinds.keys()))
 	# ④ 의뢰 트리의 수
 	# R13g — 126 + 이네스 판 다섯 · 에밀리오 · 클라라 사본 둘
-	_expect(errs, real.size() == 133, "[④] 의뢰 트리의 수 %d, 기대 133" % real.size())
+	_expect(errs, real.size() == 135, "[④] 의뢰 트리의 수 %d, 기대 135" % real.size())
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

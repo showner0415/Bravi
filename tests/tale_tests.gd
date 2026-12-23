@@ -1739,7 +1739,7 @@ func _check_samples(errs: Array[String]) -> void:
 	# 셋째 줄: 토마소를 닫은 9일차 — 9일차는 day_09라 토마소는 목록에 적혀 있지 않고 첫 손님은 그날의 이야기 도전장이다(계획 059).
 	var ninth_flags := ["tale_closed.first_blood_poor", "sparred_master", "sided_hatter", "dunned_master", "baker_helped"]
 	var ninth := _real_morning(9, ninth_flags)
-	var want_ninth := PackedStringArray(["proxy_challenge", "master_sweep", "milliner_hold", "first_blood_usurer", "throw_bet"])
+	var want_ninth := PackedStringArray(["proxy_challenge", "master_sweep", "busker_song", "first_blood_usurer", "throw_bet"])
 	_expect(errs, _front_stems(ninth, 5) == want_ninth, "[(아) 셋째 줄] 9일차 앞 다섯 %s (기대 %s)" % [str(_front_stems(ninth, 5)), str(want_ninth)])
 	_expect(errs, ninth.tale_tag() == DayState.TaleTag.NONE and not _stems(ninth.data).has("first_blood_poor"), "[(아) 셋째 줄] 9일차 첫 손님의 꼬리표 %d · 줄 %s (기대 없음 · 토마소 없음)" % [ninth.tale_tag(), str(_stems(ninth.data))])
 	# 제때의 6일차: 바탕 그대로.

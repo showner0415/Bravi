@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 2
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+short_penalty_max = 25
+partial_scores = PackedInt32Array(0, 30)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "밀짚 장수 젬마"
+door_hint = "손끝에 밀짚 부스러기가 붙어 있다"
+dialogue = "모자 가게 베아트리체가 제 밀짚 띠를 석 달째 외상으로 가져가요. 값을 달라 했더니 결투장을 내밀었어요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벤다네요.
+하나뿐인 단골이라 피를 보면 장사도 끝나요. 칼만 두 번 떨어뜨려 주세요. 휘두르는 척이 섞이니 처음 내민 칼은 받지 마세요. 진짜 베기를 받아넘기면 칼이 튕겨요. 그때 칼 쥔 손을 치세요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 4
+success_line = "칼이 두 번 떨어지자 그 여자가 밀짚 값을 셈했어요. 다음 띠도 사 가겠다네요."
+decline_line = "알겠어요. 밀짚은 장터에 따로 내다 팔아 볼게요."
+fail_line = "칼이 그대로였다니 밀짚 값도 그대로 떼였네요. 보수는 어려워요."
+partial_line = "칼이 한 번뿐이었거나 피를 봤다더라고요. 그 가게 눈치가 보여요. 그만큼 덜게요."
+haggle_agree_line = "그 값에 해요. 대신 피는 안 돼요."
+haggle_refuse_line = "그 값은 못 내요. 처음 값으로 해요. 덤도 줄일게요."

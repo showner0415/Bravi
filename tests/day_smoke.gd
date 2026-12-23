@@ -221,7 +221,8 @@ class Driver extends Node:
 				_ward_left += int(upgrade.amount)
 		_wards_used = 0
 		var guests2 := day.tomorrow_guests()
-		var want := _guests_on(day2, day.reputation, _duels2)
+		# 게임은 플래그로 거른 줄에서 센다(_line_for) — 날것의 목록으로 세면 문 달린 판이 든 2일차에서 어긋난다(_w2_check_first의 want_line과 같은 꼴).
+		var want := _guests_on(day2.for_flags(day.flags), day.reputation, _duels2)
 		if guests2 != want:
 			_fail("1일차 폐점의 내일의 손님 %d (따로 계산한 값 %d)" % [guests2, want])
 			return false

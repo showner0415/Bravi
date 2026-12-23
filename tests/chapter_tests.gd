@@ -1346,7 +1346,8 @@ func t262_chapter_four_to_five() -> String:
 			_expect(errs, commission.opponent == null or commission.opponent.resource_path != "res://data/opponents/opponent_10.tres", "[⑧] 기본 일정의 의뢰가 바스티아노를 건다 %s" % commission.resource_path)
 			for condition in commission.conditions:
 				# 이네스 사다리의 2나는 사용자가 승인한 이른 무장 해제다(R13g 5402) — 그 밖의 목록 판은 그대로 막는다.
-				_expect(errs, not (condition is DisarmCondition) or commission.resource_path.ends_with("/variants/ines_fair.tres"), "[⑧] 기본 일정의 의뢰가 무장 해제를 건다 %s" % commission.resource_path)
+				# R13i2 쉬운 무장 해제(로드맵 E10 · R13i W6) — 3일차.
+				_expect(errs, not (condition is DisarmCondition) or commission.resource_path.ends_with("/variants/ines_fair.tres") or commission.resource_path.ends_with("/variants/straw_credit.tres"),"[⑧] 기본 일정의 의뢰가 무장 해제를 건다 %s" % commission.resource_path)
 	for tale in schedule.tales:
 		if tale.commission == null:
 			continue

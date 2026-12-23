@@ -57,9 +57,10 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["count_toll.tres", "customs_dice.tres"], 2514],
 	[["court_beehive.tres", "draper_apron_s1_failed.tres"], 2539], [["dance_shove_s1_done.tres", "town_gown_4.tres"], 2539],
 	[["dance_hall.tres", "spar.tres"], 2571],
-	[["ines_topple.tres", "throw_match_s1_kept.tres"], 5457], [["ines_fair.tres", "sister_sword.tres"], 5457]]
+	[["ines_topple.tres", "throw_match_s1_kept.tres"], 5457], [["ines_fair.tres", "sister_sword.tres"], 5457],
+	[["busker_song.tres", "dojo_2.tres"], 5493]]
 
-## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정.
+## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. R13i2: 곁 의뢰인 둘(guest, 결정 5495).
 const CHARACTERS := {
 	"바르톨로": "bartolo", "브루노": "bruno", "로렌초": "lorenzo", "베아트리체": "beatrice", "굴리엘모": "guglielmo",
 	"에밀리오": "emilio", "클라라": "clara", "이네스": "ines", "비토리오": "vittorio", "오르솔라": "orsola", "가스파로": "gasparo",
@@ -68,6 +69,7 @@ const CHARACTERS := {
 	"체칠리아": "cecilia", "레안드로": "leandro", "실비오": "silvio", "마테오": "matteo",
 	"피포": "pippo", "오타비아": "ottavia", "산드로": "sandro", "루치아": "lucia", "조반나": "giovanna",
 	"베네데토": "benedetto", "타데오": "taddeo", "페루초": "ferruccio", "마르치아": "marzia", "우고": "ugo",
+	"젬마": "gemma", "풀비오": "fulvio",
 }
 ## id → 갈래(결정 2193): recurring_opponent · recurring_client · main · guest · planned. 예정 인물이 데이터에 서면 그 계획이 갈래를 바꾼다.
 const CHARACTER_KINDS := {
@@ -78,6 +80,7 @@ const CHARACTER_KINDS := {
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
+	"gemma": "guest", "fulvio": "guest",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []

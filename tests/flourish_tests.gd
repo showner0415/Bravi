@@ -38,7 +38,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T543", "name": "결투 화면의 관중 앞에서: 조건 칸 · 게이지 글 · 무너짐 귀띔", "fn": t543_duel_screen},
 		{"id": "T544", "name": "박수 소리(R09e2 5164): 새 박수마다 한 번 · 되풀이 · 찬 뒤 · 다른 조건 · 새 판", "fn": t544_clap_sound},
 		{"id": "T550", "name": "관중 앞에서 새 재주 여섯의 셈(R09i 5212~5214): 빈 판 불변 · 재주마다 하나 · 가름 차례 · off · 키 꼴 · 상한", "fn": t550_recipe_math},
-			{"id": "T551", "name": "관중 앞에서 판마다 재주의 데이터(R09i 5215 · 5216): 규칙 · 위주 규칙 · 상대가 할 수 있나 · 말 규칙 · 판 넷의 값 · 빈 판", "fn": t551_recipe_data},
+			{"id": "T551", "name": "관중 앞에서 판마다 재주의 데이터(R09i 5215 · 5216): 규칙 · 위주 규칙 · 상대가 할 수 있나 · 말 규칙 · 판 다섯의 값 · 빈 판", "fn": t551_recipe_data},
 			{"id": "T552", "name": "결투 화면의 판마다 재주(R09i): 조건 칸 · 게이지 · 그 판만의 재주 뒤 · 없는 재주의 off 글 · 박수 소리", "fn": t552_recipe_screen},
 	]
 
@@ -603,6 +603,7 @@ const R09I_RECIPES := {
 	"res://data/commissions/chains/relic_3.tres": {"recipe": {"sweep": 1, "head": 1, "habit": 1}, "part": -1, "labels": {"habit": "가면 찌름 받아냄"}},
 	"res://data/commissions/chains/dojo_2.tres": {"recipe": {"feint": 1, "habit": 1, "head": 1}, "part": -1, "labels": {"habit": "챙 베기 받아냄"}},
 	"res://data/trials/r09e_crowd_guild.tres": {"recipe": {"meet": 1, "habit": 1, "parry": 1}, "part": -1, "labels": {"habit": "되묻기 받아냄"}},
+	"res://data/commissions/variants/busker_song.tres": {"recipe": {"feint": 2}, "part": -1, "labels": {}, "claps": 2},
 }
 const COMMON_KEYS: Array[String] = ["parry", "head", "lunge"]
 const KIND_WORDS := {"parry": "받아넘기", "head": "머리", "lunge": "뛰어들", "meet": "맞받아", "habit": "받아내", "feint": "헛손질", "sweep": "휩쓸", "cover": "빈 줄"}
@@ -736,7 +737,7 @@ func t551_recipe_data() -> String:
 			continue
 		filled[c.resource_path] = true
 		_check_recipe(errs, c, fl)
-	# ⑤ 판 넷의 값(판 표)
+	# ⑤ 판 다섯의 값(판 표)
 	for path: String in R09I_RECIPES:
 		var want: Dictionary = R09I_RECIPES[path]
 		var fl := _flourish_of(load(path) as Commission)
@@ -753,7 +754,7 @@ func t551_recipe_data() -> String:
 		_expect(errs, fl.labels.size() == want_labels.size(), "[⑤ %s] labels %s" % [path.get_file(), str(fl.labels)])
 		for key in want_labels:
 			_expect(errs, str(fl.labels.get(key, "")) == str(want_labels[key]), "[⑤ %s] labels %s" % [path.get_file(), key])
-		_expect(errs, fl.claps_needed == 3 and fl.per_kind == 1 and fl.short_penalty == 25, "[⑤ %s] 기본값이 바뀜" % path.get_file())
+		_expect(errs, fl.claps_needed == int(want.get("claps", 3)) and fl.per_kind == 1 and fl.short_penalty == 25, "[⑤ %s] 기본값이 바뀜" % path.get_file())
 		_expect(errs, filled.has(path), "[⑤ %s] 규칙 순회에 안 걸렸다" % path.get_file())
 	_expect(errs, filled.size() == R09I_RECIPES.size(), "[⑤] recipe가 찬 판 %d (기대 %d)" % [filled.size(), R09I_RECIPES.size()])
 	# ⑥ 연습 ball은 기본 셋의 판으로 남는다
@@ -771,14 +772,14 @@ func _own_events(file: String, t: float) -> Array:
 			return [_att(t, AR.GRAZE, PART.SWORD_HAND)]
 		"relic_3.tres":
 			return _sweep_events(t, false)
-		"dojo_2.tres":
+		"dojo_2.tres", "busker_song.tres":
 			return [_tell(t), _feint(t + 0.2), _strike(t + 0.4, SR.PARRIED)]
 	return [_att(t, AR.GRAZE, PART.TORSO, {"meet": &"hit"})]
 
 
 ## 그 판에 없는 공통 재주(머리 · 런지)의 공격과 그 off 글.
 func _off_event(file: String, t: float) -> Dictionary:
-	if file == "relic_3.tres" or file == "dojo_2.tres":
+	if file == "relic_3.tres" or file == "dojo_2.tres" or file == "busker_song.tres":
 		return _lunge(t)
 	return _h(t)
 
@@ -788,6 +789,7 @@ func t552_recipe_screen() -> String:
 	for path: String in R09I_RECIPES:
 		var file := path.get_file()
 		var c := (load(path) as Commission).duplicate(true) as Commission
+		var need := _flourish_of(c).claps_needed
 		var duel := _spawn(c)
 		duel.call("advance", 1.0 / 60.0)
 		var core := duel.get("core") as DuelCore
@@ -804,12 +806,12 @@ func t552_recipe_screen() -> String:
 			_expect(errs, h <= cond_label.size.y, "[① %s] 조건 글 높이 %d, 칸 %d" % [file, int(h), int(cond_label.size.y)])
 		# ② 게이지 글
 		var meter: Control = hud.get("_meter")
-		_expect(errs, meter != null and meter.visible and str(meter.get("text")).contains("박수 0/3"), "[② %s] 게이지 글: %s" % [file, str(meter.get("text")) if meter != null else "없음"])
+		_expect(errs, meter != null and meter.visible and str(meter.get("text")).contains("박수 0/%d" % need), "[② %s] 게이지 글: %s" % [file, str(meter.get("text")) if meter != null else "없음"])
 		# ③ 그 판만의 재주 하나 뒤
 		for ev in _own_events(file, core.time):
 			core.record.add(ev)
 		duel.call("advance", 1.0 / 60.0)
-		_expect(errs, meter != null and str(meter.get("text")).contains("박수 1/3"), "[③ %s] 게이지 글: %s" % [file, str(meter.get("text")) if meter != null else "없음"])
+		_expect(errs, meter != null and str(meter.get("text")).contains("박수 1/%d" % need), "[③ %s] 게이지 글: %s" % [file, str(meter.get("text")) if meter != null else "없음"])
 		var fl := _flourish_of(c)
 		if file == "town_gown_3.tres" or file == "r09e_crowd_guild.tres":
 			_expect(errs, fl.attack_note(core.record).begins_with("박수 — "), "[③ %s] 공격 글 '%s'" % [file, fl.attack_note(core.record)])
@@ -825,7 +827,7 @@ func t552_recipe_screen() -> String:
 		var want_note: String = "박수 없음"
 		var got_note: String = _flourish_of(c2).attack_note(core2.record)
 		_expect(errs, got_note == want_note, "[④ %s] 공격 글 '%s' (기대 '%s')" % [file, got_note, want_note])
-		_expect(errs, meter2 != null and str(meter2.get("text")).contains("박수 0/3"), "[④ %s] 게이지 글: %s" % [file, str(meter2.get("text")) if meter2 != null else "없음"])
+		_expect(errs, meter2 != null and str(meter2.get("text")).contains("박수 0/%d" % need), "[④ %s] 게이지 글: %s" % [file, str(meter2.get("text")) if meter2 != null else "없음"])
 		_free_live()
 	# ⑤ 박수 소리 — 새 재주의 박수에도 한 번
 	var guild := (load(CROWD_TRIALS[1]) as Commission).duplicate(true) as Commission

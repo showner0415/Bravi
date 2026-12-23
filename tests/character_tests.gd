@@ -13,7 +13,7 @@ const OPPONENT_DIR := "res://data/opponents"
 
 ## 073이 true로 바꾸면 문턱 모자람이 실패가 된다(결정 2194). 그 전에는 INFO 줄만 찍는다.
 const STRICT := false
-## 갈래 → 문턱: games = 판 수, stages = 단계 수(되풀이 의뢰인만). 예정은 셈 밖. guest의 1은 임시(지금 0명).
+## 갈래 → 문턱: games = 판 수, stages = 단계 수(되풀이 의뢰인만). 예정은 셈 밖. guest의 1은 임시(R13i2의 둘 — 젬마 · 풀비오).
 const THRESHOLDS := {
 	"recurring_opponent": {"games": 4},
 	"recurring_client": {"games": 4, "stages": 3},

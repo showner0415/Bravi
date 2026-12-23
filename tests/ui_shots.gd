@@ -18,6 +18,8 @@ const Fixture := preload("res://tests/story_fixture.gd")
 const Old14 := preload("res://tests/old14.gd")
 
 const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
+const STRAW_CREDIT_PATH := "res://data/commissions/variants/straw_credit.tres"
+const BUSKER_SONG_PATH := "res://data/commissions/variants/busker_song.tres"
 const USURER_PATH := "res://data/commissions/variants/first_blood_usurer.tres"
 const POOR_PATH := "res://data/commissions/variants/first_blood_poor.tres"
 const SPAR_PATH := "res://data/commissions/spar.tres"
@@ -199,6 +201,8 @@ func _ready() -> void:
 		["counter-sig-trial", _counter_sig_trial], ["duel-sig-out", _duel_sig_out],
 		# 계획 R13b D6: 새 판 둘과 스침을 켠 군모의 카운터(둘째 문단이 보이는 꼴). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-r13b-guild", _counter_r13b_guild], ["counter-r13b-sweep", _counter_r13b_sweep], ["counter-r13b-splash", _counter_r13b_splash],
+		# 계획 R13i2: 쉬운 첫선 둘(3일차 무장 해제 · 9일차 관중 앞에서)의 카운터 — 그림 없이 색 도형(결정 5495).
+		["counter-r13i2-straw", _counter_r13i2_straw], ["counter-r13i2-crowd", _counter_r13i2_crowd],
 		# 계획 R13d: 뜻대로 — 정산 팁 줄의 "뜻대로 +N"과 결과판 끝 줄. 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["settle-intent", _settle_intent], ["duel-intent-result", _duel_intent_result],
 		# 계획 R13e: 정산 말풍선의 순간의 한마디 — 깃털(모자만) · 첫 피(막기 셋 뒤 몸통). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
@@ -1442,6 +1446,14 @@ func _counter_r13b_sweep() -> String:
 
 func _counter_r13b_splash() -> String:
 	return _counter_last_page(PORTER_SPLASH_PATH, 12, "카운터: 12일차 — 품팔이 토마소의 져 주기(브루노, 둘째 문단)")
+
+
+func _counter_r13i2_straw() -> String:
+	return _counter_last_page(STRAW_CREDIT_PATH, 3, "카운터: 3일차 — 밀짚 장수 젬마의 무장 해제(베아트리체 1단, 둘째 문단)")
+
+
+func _counter_r13i2_crowd() -> String:
+	return _counter_last_page(BUSKER_SONG_PATH, 9, "카운터: 9일차 — 거리 악사 풀비오의 관중 앞에서(베아트리체 3단, 둘째 문단)")
 
 
 ## 계획 R03: 부상의 화면 여섯. 규칙은 실제 data/economy_rules.tres(1일차부터 결투 하나)다.

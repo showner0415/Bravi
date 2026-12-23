@@ -44,7 +44,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T586", "name": "R13b 판: 새 판 둘과 스침을 켠 guild_hat은 두 대본(A · B)으로 만점이 아니다 · 새 판은 일정에 없고 연습 목록에 있다 · guild_hat의 graze_penalty 10", "fn": t586_r13b_boards},
 		{"id": "T587", "name": "R13b2 판: 사연이 받쳐 주어 스침 감점을 켠 다섯은 graze_penalty 10 · 일정에 닿음 · 표의 대본으로 만점이 아니다", "fn": t587_r13b2_boards},
 		{"id": "T585", "name": "판의 뜻(board_meta): 평범한 판 · 첫 피+지정 부위 · 종류 · 덧조건 · 덤 · 짝 · 두 대본의 만점, WalkScore로 감싸도 같은 뜻", "fn": t585_board_meta},
-		{"id": "T626", "name": "R13i 걷기의 새 셈: 짝 판은 평범하지 않다 · door_declines(첫 흐린 카드) · relay_lines(문 켬 · 꺼짐 · 창 · 면제 · same_kind · 손 door)", "fn": t626_relay_walk},
+		{"id": "T626", "name": "R13i 걷기의 새 셈: 짝 판은 평범하지 않다 · door_declines(첫 흐린 카드) · relay_lines(문 켬 · 꺼짐 · 창 · 면제 · same_kind · 손 door · 이른 바닥)", "fn": t626_relay_walk},
 	]
 
 
@@ -538,4 +538,14 @@ func t626_relay_walk() -> String:
 	_expect(errs, _relay_state(door["lines"], "1-30", "plain_over") == "FAIL", "[③ door] fought_meta의 평범 둘이 FAIL이 아니다")
 	var as_always := Walk.relay_lines(door_rows, "always", true)
 	_expect(errs, _relay_state(as_always["lines"], "1-30", "plain_over") == "OK", "[③ door] always는 fought_meta를 읽지 않아야 한다")
+
+	# 이른 바닥(R13i2 5492): 쉬운 첫선은 12일차까지 — 무장 해제 13일차뿐이면 FAIL · 3일차면 OK · 관중 앞에서 21일차뿐이면 FAIL · 문 꺼짐이면 INFO
+	var late_disarm := Walk.relay_lines(_relay_rows({13: [_meta("d", "DISARM")], 21: [_meta("f", "FLOURISH")]}), "always", true)
+	_expect(errs, _relay_state(late_disarm["lines"], "1-30", "floor12_disarm") == "FAIL", "[③ 이른 바닥] 무장 해제가 13일차뿐인데 FAIL이 아니다")
+	_expect(errs, _relay_state(late_disarm["lines"], "1-30", "floor12_flourish") == "FAIL", "[③ 이른 바닥] 관중 앞에서가 21일차뿐인데 FAIL이 아니다")
+	var early_disarm := Walk.relay_lines(_relay_rows({3: [_meta("d", "DISARM")], 9: [_meta("f", "FLOURISH")]}), "always", true)
+	_expect(errs, _relay_state(early_disarm["lines"], "1-30", "floor12_disarm") == "OK", "[③ 이른 바닥] 무장 해제가 3일차인데 OK가 아니다")
+	_expect(errs, _relay_state(early_disarm["lines"], "1-30", "floor12_flourish") == "OK", "[③ 이른 바닥] 관중 앞에서가 9일차인데 OK가 아니다")
+	var gate_off := Walk.relay_lines(_relay_rows({}), "always", false)
+	_expect(errs, _relay_state(gate_off["lines"], "1-30", "floor12_disarm") == "INFO", "[③ 이른 바닥] 문 꺼짐인데 1-30이 INFO가 아니다")
 	return _ok(errs)

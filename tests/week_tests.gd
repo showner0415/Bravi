@@ -34,7 +34,7 @@ const HORIZON := 20.0
 const WEEK := [
 	["first_blood", "feather_cut", "throw_match"],
 	["first_blood_poor", "legs_only", "throw_bet", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_usurer"],
-	["close_baker", "first_blood_usurer", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "legs_only"],
+	["close_baker", "first_blood_usurer", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "straw_credit", "legs_only"],
 	["spar", "ines_fair", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "throw_bet", "first_blood_poor", "first_blood_usurer", "legs_only"],
 	["court_beehive", "ines_fair", "rival_milliner", "first_blood_poor", "first_blood", "first_blood_again", "throw_bet", "legs_only", "first_blood_usurer"],
 	["pair_hatter", "dun_master", "washer_ledger", "ines_fair", "first_blood", "first_blood_again", "throw_bet", "milliner_hold", "master_sweep"],

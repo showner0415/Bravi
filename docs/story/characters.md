@@ -39,6 +39,7 @@
 - 인물(묶음 ㅅ): lucia · giovanna
 - 인물(묶음 ㅇ): ugo
 - 인물(묶음 ㅈ): benedetto · taddeo
+- 인물(묶음 R13i2): gemma · fulvio
 - 다음 묶음은 제 id를 여기 더하고, 노트를 이 파일의 끝에 넣는다.
 
 ## bartolo
@@ -141,7 +142,7 @@
   - S4 엔딩 뒤: (방향) 건너편 클라라와 진열창 하나를 나눈다. 〔노트만 → 3막〕
 - 한 번의 놀라움: 대리인을 사서 제 상대로 세우고 져 달라 한다(평판까지 깎이는 판) — `data/commissions/variants/after_baker.tres`. 복선은 `data/commissions/variants/pair_hatter.tres` 반쯤 해냄의 줄 "저까지 못된 이웃 소리를 듣잖아요?". 〔판〕
 - 칼과 사연: 속임 베기. 휘두르는 척을 섞는 칼은 남의 모자를 씌워 보이고 제 모자를 파는 손과 같다(클라라의 사연 "모자 고르듯 처음 내민 쪽을 덥석 막지 마세요"). 버릇 "소매를 두 번 스치면 챙 베기로 위를 두 번"은 모자 가게의 칼이다. 단은 5~15일차. 〔판〕
-- 나오는 판: `data/commissions/variants/after_baker.tres` · `data/commissions/variants/pair_hatter.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/chains/lace_2.tres` · `data/commissions/chains/lace_4.tres`(의뢰인) · `data/commissions/variants/draper_silk.tres` · `data/commissions/variants/easter_feud.tres` · `data/commissions/variants/pair_baker.tres` · 꼬리에서 상대로만: sister_hat · milliner_hold · usurer_hand
+- 나오는 판: `data/commissions/variants/after_baker.tres` · `data/commissions/variants/pair_hatter.tres` · `data/commissions/variants/return_hatter.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/story/market_silvio.tres` · `data/commissions/chains/dojo_2.tres` · `data/commissions/chains/lace_2.tres` · `data/commissions/chains/lace_4.tres`(의뢰인) · `data/commissions/variants/draper_silk.tres` · `data/commissions/variants/easter_feud.tres` · `data/commissions/variants/pair_baker.tres` · `data/commissions/variants/straw_credit.tres` · `data/commissions/variants/busker_song.tres` · 꼬리에서 상대로만: sister_hat · milliner_hold · usurer_hand
 
 ## emilio
 - 이름: 에밀리오 — 「포목상 에밀리오」 · 되풀이 의뢰인
@@ -572,3 +573,31 @@
   - S4 엔딩 뒤: (방향) 성문 밖 천막이 순례철마다 서는 자리가 된다(베네데토 · 우고의 길과 겹침). 〔노트만 → 3막〕
 - 한 번의 놀라움: 역병 때 떠난 원로에게 다음 역병엔 둘이 남자고 청한다 — 남은 사람이 떠난 사람을 탓하지 않는 단 한 번. `data/commissions/chains/physician_3.tres` 사연(해냄 "원로가 등불을" · 못 해냄 "청은 했소"). 복선 `data/commissions/chains/physician_1.tres` "역병 한 해에 볼 피는 다 봤소". 〔판〕
 - 나오는 판: `data/commissions/chains/physician_1.tres` · `data/commissions/chains/physician_2.tres` · `data/commissions/chains/physician_3.tres` · 소식 `data/story/news/physician_queue.tres`
+
+## gemma
+- 이름: 젬마 — 「밀짚 장수 젬마」 · 곁 의뢰인(날 목록 한 판, R13i2)
+- 겉의 바람: 석 달 치 밀짚 띠 값을 받는 것 — 피 없이 칼만 두 번 떨어뜨려 셈을 받아 낸다(`data/commissions/variants/straw_credit.tres`). 〔판〕
+- 속의 필요: 값보다 거래가 남는 것. 성 안에서 제 밀짚을 사는 가게가 베아트리체네 하나라 이기되 손님을 잃으면 안 된다 — 같은 판 사연 "피를 보면 장사도 끝나요". 〔판〕
+- 장점이 곧 약점: 참을성. 석 달 외상을 기다려 준 참을성이 하나뿐인 손님을 지켰고, 같은 참을성이 값을 석 달이나 떼이게 했다(사연 "석 달째"). 〔비침〕
+- 바뀜의 궤적:
+  - S0 1막: 3일차 `data/commissions/variants/straw_credit.tres`(× 베아트리체 — 무장 해제 둘). 돌려보내면 밀짚을 장터에 따로 내다 팔고 외상은 그대로 남는다(거절 줄). 〔판〕
+  - S1 막간: (방향) 장터에 밀짚 띠 노점을 내 베아트리체 말고도 사는 사람을 찾는다. 〔노트만 → 3막〕
+  - S2 2막: (방향) 칙령 뒤 칼 대신 장부로 외상을 받는 길을 배운다. 〔노트만 → 3막〕
+  - S3 3막: (방향) 칙령의 날 광장의 구경꾼에게 밀짚 모자를 판다. 〔노트만 → 3막〕
+  - S4 엔딩 뒤: (방향) 제 손으로 엮은 밀짚 모자를 파는 작은 가게를 베아트리체네 이웃에 낸다. 〔노트만 → 3막〕
+- 한 번의 놀라움: 값을 받아 낸 뒤 그 손님에게 다음 띠도 판다 — 이긴 쪽이 단골을 놓지 않는다. 해냄 "다음 띠도 사 가겠다네요". 〔판〕
+- 나오는 판: `data/commissions/variants/straw_credit.tres`
+
+## fulvio
+- 이름: 풀비오 — 「거리 악사 풀비오」 · 곁 의뢰인(날 목록 한 판, R13i2)
+- 겉의 바람: 광장에서 부른 놀림 노래의 값을 구경꾼 앞에서 박수로 받는 것(`data/commissions/variants/busker_song.tres`). 〔판〕
+- 속의 필요: 제 노래가 옳았다고 사람들이 손뼉으로 말해 주는 것 — 그에게는 이기는 것보다 박수가 셈이다(사연 "박수 없이 이기면 제 노래가 져요"). 〔판〕
+- 장점이 곧 약점: 남을 웃기는 입. 놀림 노래가 그의 구경꾼을 모았고, 같은 노래가 결투장을 불렀다(사연 첫 문단). 〔판〕
+- 바뀜의 궤적:
+  - S0 1막: 9일차 `data/commissions/variants/busker_song.tres`(× 베아트리체 — 관중 앞에서 박수 둘). 돌려보내면 노래를 멈추지 않고 류트를 더 크게 켠다(거절 줄). 〔판〕
+  - S1 막간: (방향) 의뢰소의 판을 노래로 지어 광장에서 부른다 — 의뢰소의 이름이 노래에 오른다. 〔노트만 → 3막〕
+  - S2 2막: (방향) 칙령이 결투를 막자 광장에 칼 대신 노래 겨루기를 연다. 〔노트만 → 3막〕
+  - S3 3막: (방향) 칙령의 날 구경꾼 앞에서 노래로 판을 연다. 〔노트만 → 3막〕
+  - S4 엔딩 뒤: (방향) 광장의 노래에 의뢰소의 판들이 남는다. 〔노트만 → 3막〕
+- 한 번의 놀라움: 이긴 뒤 놀린 사람을 기리는 소절을 노래 끝에 붙인다 — 해냄 "그 여자 칼솜씨를 기리는 소절". 〔판〕
+- 나오는 판: `data/commissions/variants/busker_song.tres`

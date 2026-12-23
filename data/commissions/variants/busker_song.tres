@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/flourish_condition.gd" id="3_flourish"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_flourish"]
+script = ExtResource("3_flourish")
+claps_needed = 2
+recipe = Dictionary[String, int]({"feint": 2})
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "거리 악사 풀비오"
+door_hint = "류트 줄을 고르며 광장 쪽을 본다"
+dialogue = "광장에서 모자 가게 베아트리체를 놀리는 노래를 불렀거든요. 그 여자가 노래를 멈추라며 결투장을 던졌죠. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벤답니다.
+자, 제 구경꾼들을 광장에 모아 둘게요. 헛손질에 속지 말고 뒤따르는 진짜 칼을 받아넘기면 박수가 터지죠. 박수를 두 번 받은 다음 한 칼로 끝내 주세요. 박수 없이 이기면 제 노래가 져요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_flourish")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1}
+haggle_min_stars = 4
+success_line = "광장이 박수로 떠나갔다죠. 그 노래 끝에 그 여자 칼솜씨를 기리는 소절을 붙일 겁니다."
+decline_line = "그래요? 그럼 류트나 더 크게 켜야겠네요."
+fail_line = "끝을 못 봤다니, 이젠 그 여자가 제 노래를 부르겠네요. 값은 못 드려요."
+partial_line = "이기긴 했는데 박수가 없었다고요. 노래가 반쯤 졌으니 그만큼 덜게요."
+haggle_agree_line = "좋아요, 그 값에 하죠. 대신 박수는 꼭 받아 와요."
+haggle_refuse_line = "그건 과해요. 처음 값으로 하죠. 덤은 줄일게요."

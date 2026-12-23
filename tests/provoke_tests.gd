@@ -328,7 +328,7 @@ func t520_provoke_data() -> String:
 		_expect(errs, trial_triggers.has(trigger), "[②] 시험 쪽 끌어내기 판의 상대가 트리거 %d를 덮지 않는다" % trigger)
 	# ④ 의뢰 트리의 수
 	# R13g — 126 + 이네스 판 다섯 · 에밀리오 · 클라라 사본 둘
-	_expect(errs, real.size() == 133, "[④] 의뢰 트리의 수 %d, 기대 133" % real.size())
+	_expect(errs, real.size() == 135, "[④] 의뢰 트리의 수 %d, 기대 135" % real.size())
 	return _result(errs)
 
 

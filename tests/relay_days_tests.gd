@@ -1,6 +1,7 @@
 extends RefCounted
 ## T623 · T627: R13i 1~30일 다시 깔기의 자리 시험(계획 R13i, 결정 5479~5487).
 ## T623 ① 새 머리 날 자리 ② 31일 뒤 자리의 지문 ③ throw_match의 날 ④ 새 판 둘의 첫 날 ⑤ 새 머리 날 셋의 꼴 / T627 바닥 길 넷.
+## T633(R13i2, 결정 5489~5495): 3일차 straw_credit · 9일차 busker_song의 자리와 두 판의 꼴(플래그 · 짝 · 덧조건 · 덤 0).
 
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 ## 31일째부터 끝까지 날 파일 경로를 이은 글의 hash(). 31일 뒤 자리를 일부러 바꾸면(스토리 가지와 합침 등) 실패 글의 잰 값으로 다시 박는다.
@@ -16,6 +17,7 @@ func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T623", "name": "R13i 1~30일 자리: 새 머리 날 16 · 20 · 28 · 꼬리 0 · 31일 뒤 지문 · throw_match [1, 3] · master_sweep 6 · porter_splash 9 · 새 날 셋의 꼴", "fn": t623_days},
 		{"id": "T627", "name": "R13i 바닥 길 넷: 2~30일을 1일차 셋을 다 맡은 손의 플래그로 거르면 chains 판과 플래그 문 있는 이야기 판을 뺀 수가 넷 이상", "fn": t627_floor},
+		{"id": "T633", "name": "R13i2 쉬운 판 둘: 3일차 straw_credit · 9일차 busker_song의 자리 · 1~30일에 하나씩 · 플래그 짝 덧조건 덤 0", "fn": t633_easy_boards},
 	]
 
 
@@ -166,4 +168,61 @@ func t627_floor() -> String:
 			fake.commissions.append(commission)
 	var fake_short := _floor_short_days([fake], 2, schedule)
 	_expect(errs, fake_short == [2], "[T627 반증] 셋인 가짜 날을 못 잡음 %s" % [str(fake_short)])
+	return _ok(errs)
+
+
+func _day_stems(day: DayData) -> Array[String]:
+	var stems: Array[String] = []
+	for commission in day.commissions:
+		stems.append(_stem(commission))
+	return stems
+
+
+func t633_easy_boards() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	_expect(errs, schedule != null, "[T633] 일정을 읽지 못함")
+	if schedule == null:
+		return _ok(errs)
+	# ① 3일차 · ② 9일차 목록의 줄기 차례(요약 줄임말 sc · bs 자리)
+	var want_three: Array[String] = ["close_baker", "first_blood_usurer", "throw_match", "feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "straw_credit", "legs_only"]
+	var got_three := _day_stems(schedule.day_for(3))
+	_expect(errs, got_three == want_three, "[T633 ①] 3일차 목록 %s (기대 %s)" % [str(got_three), str(want_three)])
+	_expect(errs, not got_three.has("throw_bet"), "[T633 ①] 3일차에 throw_bet이 남음")
+	var want_nine: Array[String] = ["proxy_challenge", "ines_topple", "ines_topple_proud", "master_sweep", "busker_song", "first_blood_usurer", "throw_bet", "first_blood", "first_blood_again", "legs_only", "porter_splash"]
+	var got_nine := _day_stems(schedule.day_for(9))
+	_expect(errs, got_nine == want_nine, "[T633 ②] 9일차 목록 %s (기대 %s)" % [str(got_nine), str(want_nine)])
+	_expect(errs, not got_nine.has("milliner_hold"), "[T633 ②] 9일차에 milliner_hold가 남음")
+	# ③ 1~30일 날 파일에서 두 판이 선 날
+	var days30: Array = _real_days(schedule, 1, 30)
+	var straw_days := _stem_days(days30, 1, "straw_credit")
+	var busker_days := _stem_days(days30, 1, "busker_song")
+	_expect(errs, straw_days == [3], "[T633 ③] straw_credit가 선 날 %s (기대 [3])" % [str(straw_days)])
+	_expect(errs, busker_days == [9], "[T633 ③] busker_song이 선 날 %s (기대 [9])" % [str(busker_days)])
+	# ④ 두 판은 플래그 · 짝 · 덧조건 · 덤이 없는 variants/ 판이다
+	for stem in ["straw_credit", "busker_song"]:
+		var board := load("res://data/commissions/variants/%s.tres" % stem) as Commission
+		_expect(errs, board != null, "[T633 ④] %s를 읽지 못함" % stem)
+		if board == null:
+			continue
+		_expect(errs, board.sets_flags.is_empty() and board.requires_flags.is_empty() and board.excluded_flags.is_empty() and board.success_flags.is_empty(), "[T633 ④] %s에 플래그가 있음" % stem)
+		_expect(errs, board.partner == null, "[T633 ④] %s에 짝이 있음" % stem)
+		_expect(errs, board.modifiers.is_empty(), "[T633 ④] %s에 덧조건이 있음" % stem)
+		_expect(errs, board.extra_order == null, "[T633 ④] %s에 덤 주문이 있음" % stem)
+		_expect(errs, board.resource_path.contains("/variants/"), "[T633 ④] %s가 variants/ 밖: %s" % [stem, board.resource_path])
+	# ⑤ 반증: 3일차 목록 사본에 straw_credit를 4일차에도 넣으면 ③의 셈이 [3, 4]를 낸다
+	var source: Commission = null
+	for commission in schedule.day_for(3).commissions:
+		if _stem(commission) == "straw_credit":
+			source = commission
+	_expect(errs, source != null, "[T633 ⑤] 3일차에서 straw_credit를 못 찾음")
+	if source != null:
+		var fake30: Array = _real_days(schedule, 1, 30)
+		var fake4 := DayData.new()
+		for commission in (fake30[3] as DayData).commissions:
+			fake4.commissions.append(commission)
+		fake4.commissions.append(source)
+		fake4.base_guests = (fake30[3] as DayData).base_guests
+		fake30[3] = fake4
+		_expect(errs, _stem_days(fake30, 1, "straw_credit") == [3, 4], "[T633 ⑤ 반증] 4일차에 더한 straw_credit를 못 잡음")
 	return _ok(errs)

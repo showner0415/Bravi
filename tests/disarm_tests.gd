@@ -975,7 +975,7 @@ func t531_short_note_scene() -> String:
 
 # ================================================================ T530 (R08g C3)
 
-const T530_FILES := ["sister_sword.tres", "ines_fair.tres", "lace_4.tres", "relic_4.tres", "town_gown_2.tres", "wedding_1.tres", "silvio_scale.tres", "edict_anselmo.tres"]
+const T530_FILES := ["sister_sword.tres", "ines_fair.tres", "straw_credit.tres", "lace_4.tres", "relic_4.tres", "town_gown_2.tres", "wedding_1.tres", "silvio_scale.tres", "edict_anselmo.tres"]
 const T530_TRIAL := "res://tests/fixtures/bastiano/disarm_trial.tres"
 const ECONOMY_PATH := "res://data/economy_rules.tres"
 

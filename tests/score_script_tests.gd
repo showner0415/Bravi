@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 224
+const ROW_COUNT := 228
 const KIND_COUNT := 13
 
 
@@ -630,6 +630,18 @@ func _rows() -> Array[Dictionary]:
 		fair_ok.append_array(_gap(t, 1.5, AR.GRAZE))
 	rows.append(_row(fair_known, "아는 손", fair_ok, win, 100, 100, true))
 	rows.append(_row(fair_known, "게으른 손", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_HAND)], timeout, 0, 70, false))
+	# R13i2 새 판 둘(5490 · 5491)
+	var straw_known := VARIANTS + "straw_credit.tres"
+	var busker_known := VARIANTS + "busker_song.tres"
+	var straw_ok: Array = []
+	for t: float in [5.0, 12.0]:
+		straw_ok.append_array(_gap(t, 1.5, AR.GRAZE))
+	rows.append(_row(straw_known, "아는 손", straw_ok, win, 100, 100, true))
+	rows.append(_row(straw_known, "게으른 손", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_HAND)], timeout, 0, 70, false))
+	rows.append(_row(busker_known, "박수 참",
+		[_tell(3.0), _feint(3.8), _strike(4.5, SR.PARRIED), _tell(8.0), _feint(8.8), _strike(9.5, SR.PARRIED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(busker_known, "속은 칼",
+		[_tell(3.0), _feint(3.8), _strike(4.5, SR.PARRIED), _tell(8.0), _feint(8.8, true), _strike(9.5, SR.PARRIED, {"bitten": true}), _attack(30.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	return rows
 
 

@@ -1262,6 +1262,8 @@ const RELAY_GATE_ON := true
 const LAZY_EXEMPT: Array[int] = [1, 12]
 const RELAY_WINDOWS := [["1-30", 1, 30], ["31-60", 31, 60], ["61-90", 61, 90]]
 const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 1]]
+## 쉬운 첫선(무장 해제 · 관중 앞에서)이 서야 하는 마지막 날(R13i2 5492 — 30일 창만 실패, 한도 1).
+const RELAY_EARLY_DAY := 12
 
 
 static func _has_kind(meta: Dictionary, kind_name: String) -> bool:
@@ -1288,7 +1290,7 @@ static func _relay_row(lines: PackedStringArray, fail: PackedStringArray, hand: 
 		fail.append("%s %s 지금 %d 한도 %s%s" % [label, measure, now, limit_text, detail])
 
 
-## walkrelay,<손>,<창>,<잣대>,<지금>,<한도>,OK|FAIL|INFO (always · door). 반환: {"lines", "fail"}. door는 맞붙은 셋(fought_meta), 그 밖은 앞 셋(front_meta)을 읽는다.
+## walkrelay,<손>,<창>,<잣대>,<지금>,<한도>,OK|FAIL|INFO (always · door; floor12_<종류>는 12일차까지의 쉬운 첫선). 반환: {"lines", "fail"}. door는 맞붙은 셋(fought_meta), 그 밖은 앞 셋(front_meta)을 읽는다.
 static func relay_lines(rows: Array[Dictionary], hand: String, gate_on: bool = RELAY_GATE_ON) -> Dictionary:
 	var lines := PackedStringArray()
 	var fail := PackedStringArray()
@@ -1353,10 +1355,10 @@ static func relay_lines(rows: Array[Dictionary], hand: String, gate_on: bool = R
 					floors[fname] = int(floors[fname]) + 1
 			if bool(has["disarm"]):
 				info_disarm += 1
-				info_disarm_early += 1 if day_n <= 12 else 0
+				info_disarm_early += 1 if day_n <= RELAY_EARLY_DAY else 0
 			if bool(has["flourish"]):
 				info_flourish += 1
-				info_flourish_early += 1 if day_n <= 12 else 0
+				info_flourish_early += 1 if day_n <= RELAY_EARLY_DAY else 0
 		_relay_row(lines, fail, hand, label, "plain_over", plain_over, "0", plain_over > 0, gating)
 		_relay_row(lines, fail, hand, label, "lazy_a_over", lazy_a_over, "0", lazy_a_over > 0, gating)
 		_relay_row(lines, fail, hand, label, "lazy_b_over", lazy_b_over, "0", lazy_b_over > 0, gating)
@@ -1366,8 +1368,10 @@ static func relay_lines(rows: Array[Dictionary], hand: String, gate_on: bool = R
 			var floor_name := str(floor_row[0])
 			var need := int(floor_row[1])
 			_relay_row(lines, fail, hand, label, "floor_" + floor_name, int(floors[floor_name]), str(need), int(floors[floor_name]) < need, gating)
-		lines.append("walkrelay,%s,%s,info_disarm,%d,%d,INFO" % [hand, label, info_disarm_early, info_disarm])
-		lines.append("walkrelay,%s,%s,info_flourish,%d,%d,INFO" % [hand, label, info_flourish_early, info_flourish])
+		_relay_row(lines, fail, hand, label, "floor12_disarm", info_disarm_early, "1", info_disarm_early < 1, gating)
+		lines.append("walkrelay,%s,%s,info_disarm,%d,-,INFO" % [hand, label, info_disarm])
+		_relay_row(lines, fail, hand, label, "floor12_flourish", info_flourish_early, "1", info_flourish_early < 1, gating)
+		lines.append("walkrelay,%s,%s,info_flourish,%d,-,INFO" % [hand, label, info_flourish])
 		lines.append("walkrelay,%s,%s,share,%d,-,INFO" % [hand, label, _percent(plain_total, board_total)])
 	return {"lines": lines, "fail": fail}
 
