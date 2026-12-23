@@ -17,14 +17,14 @@
 #   -LogDir <dir> -Godot <path> -TablePath <file> (alternate impact table, for table-check tests)
 #   -Budget <sec> (default 0 = no limit; above 0 no new unit starts once that many seconds have passed since the run began (the wait for the turn is not counted), a running unit finishes; the first unit of a call always starts so every call makes progress)
 #   (Q02f D1) a diff of run_tests.gd / impact.psd1 / verify.ps1 that has the usual shape selects only what it names (why: tool-diff <n>, line "tool-diff: ..."); any other shape stays Full.
-#   (Q02f D3) with -Budget the effective budget is min(Budget, 510 - seconds from start to the turn) (env BRAVI_CHECK_FG_SEC replaces 510), so a foreground call ends before 600s.
-#   (Q02f D3b) with -Budget the wait for the turn is capped so the call returns inside the foreground limit; the ticket is kept and the next call resumes the wait.
+#   (Q02f D3) with -Budget the effective budget is min(Budget, 510 - seconds from start to the turn) (env BRAVI_CHECK_FG_SEC replaces 510), so a foreground call ends before 600s (not in an -UntilDone child: full budget after the turn, wait up to min(900, wait cap left) s - Q02k).
+#   (Q02f D3b) with -Budget the wait for the turn is capped so the call returns inside the foreground limit; the ticket is kept and the next call resumes the wait (not in an -UntilDone child: see above - Q02k).
 #   -UiBatch <n> (default 40; with -Budget the missing UI shots run n at a time, one unit group each)
 #   -TestJobs <n> (default 0 = auto = $DefaultTestJobs; test shards A..D and stats run side by side up to n processes; a new one starts only while free memory minus what the running ones will still use stays above one more job plus 1536 MB; -TestJobs 1 = one after another)
 #   -UiJobs <n> (Q02f D2; default 0 = auto = $DefaultUiJobs; with -Budget and no -Shots the UI shot groups run side by side up to n processes, overlapping the other steps, under the same free-memory gate; -UiJobs 1 = one after another)
 #   (Q02i D1-D3) with -Budget > 0, no -Shots and -TestJobs != 1 the test pieces join the UI / bot groups in one background pool while the foreground steps run beside it (session cap BRAVI_CHECK_SESSION_CAP, default = the machine cap 6, half of it while another tree is on the machine; no test piece starts in the last BRAVI_CHECK_TEST_LATE_SEC = 90 s of the budget). BRAVI_CHECK_OVERLAP=0 = the old order (all tests, then the rest).
 #   check.ps1 -Turn <name> -Full -Budget 120   # run again until CHECK is not PARTIAL (records are kept per unit in the cache)
-#   -UntilDone (Q02j) repeats this call as a child until no unit is left (each round takes and frees the turn; -Budget 0 = 450): check.ps1 -Turn <name> -Full -UntilDone
+#   -UntilDone (Q02j) repeats this call as a child until no unit is left (each round takes and frees the turn; -Budget 0 = 450): check.ps1 -Turn <name> -Full -UntilDone (turn waits count granted rounds too - Q02k)
 # Exit: 0 pass, 1 fail ("FAIL (left N)" = units not run yet), 2 table / argument error, 3 no turn, 4 partial (budget stopped, nothing failed; no trusted mark).
 param(
 	[string]$Base = '',
@@ -69,7 +69,7 @@ function Invoke-Git {
 }
 
 # ---------------------------------------------------------------- -UntilDone (Q02j 7136): call this script as a child until no unit is left
-# A child is the plain one-call check, so turn, budget and the 600s limit work per round exactly as before and others can queue between rounds.
+# A child is the plain one-call check, so turn and budget work per round as one call; the foreground limit does not apply (Q02k) and others can queue between rounds.
 if ($UntilDone -and -not $DryRun) {
 	if ($NoCache -or $Shots) { Write-Output 'CHECK: FAIL (-UntilDone with -NoCache|-Shots) exit 2'; exit 2 }
 	$uBudget = $Budget; if ($uBudget -eq 0) { $uBudget = 450 }
@@ -90,6 +90,7 @@ if ($UntilDone -and -not $DryRun) {
 	$stallCap = 2; if ($env:BRAVI_CHECK_UNTIL_STALL -match '^\d+$') { $stallCap = [int]$env:BRAVI_CHECK_UNTIL_STALL }
 	$roundCap = 40; if ($env:BRAVI_CHECK_UNTIL_ROUNDS -match '^\d+$') { $roundCap = [int]$env:BRAVI_CHECK_UNTIL_ROUNDS }
 	$oldSince = $env:BRAVI_CHECK_REUSE_SINCE
+	$oldUntilWait = $env:BRAVI_CHECK_UNTIL_WAIT_SEC
 	$uKey = ''; $lastLeft = -1; $stall = 0; $turnWaits = 0; $turnSecs = 0
 	$failRounds = New-Object System.Collections.Generic.List[string]
 	$endText = ''; $endCode = 1; $body = @()
@@ -99,6 +100,7 @@ if ($UntilDone -and -not $DryRun) {
 		for ($k = 1; $endText -eq ''; $k++) {
 			$rDir = Join-Path $uLog "r$k"
 			$childArgs = @($passArgs) + @('-Budget', "$uBudget", '-LogDir', $rDir)
+			$env:BRAVI_CHECK_UNTIL_WAIT_SEC = [string][math]::Max(1, [math]::Min(900, $waitCap * 60 - $turnSecs))
 			$rStart = Get-Date
 			$out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $child @childArgs 2>&1 | ForEach-Object { "$_" })
 			$code = $LASTEXITCODE
@@ -146,6 +148,7 @@ if ($UntilDone -and -not $DryRun) {
 		Write-Output $tail
 	} finally {
 		if ($null -eq $oldSince) { Remove-Item Env:BRAVI_CHECK_REUSE_SINCE -ErrorAction SilentlyContinue } else { $env:BRAVI_CHECK_REUSE_SINCE = $oldSince }
+		if ($null -eq $oldUntilWait) { Remove-Item Env:BRAVI_CHECK_UNTIL_WAIT_SEC -ErrorAction SilentlyContinue } else { $env:BRAVI_CHECK_UNTIL_WAIT_SEC = $oldUntilWait }
 	}
 	exit $endCode
 }
@@ -1001,6 +1004,8 @@ if (-not $needGodot) {
 	$turnTaken = $false
 	$fgLimit = 510
 	if ($env:BRAVI_CHECK_FG_SEC -match '^\d+$') { $fgLimit = [int]$env:BRAVI_CHECK_FG_SEC }
+	$untilWait = 0
+	if ($env:BRAVI_CHECK_UNTIL_WAIT_SEC -match '^\d+$') { $untilWait = [int]$env:BRAVI_CHECK_UNTIL_WAIT_SEC }
 	try {
 		if ($Turn) {
 			$wt = Join-Path $PSScriptRoot 'wait_turn.ps1'
@@ -1010,7 +1015,8 @@ if (-not $needGodot) {
 						$swTurn = Get-Date
 			# Q02f D3b: with -Budget the queue wait is capped (200s is left for the first group) so the call ends inside the foreground limit; the ticket stays
 			$twMax = 0
-			if ($Budget -gt 0) { $twMax = [math]::Max(1, [int]($fgLimit - ((Get-Date) - $started).TotalSeconds - 200)) }
+			if ($untilWait -gt 0) { $twMax = $untilWait }
+			elseif ($Budget -gt 0) { $twMax = [math]::Max(1, [int]($fgLimit - ((Get-Date) - $started).TotalSeconds - 200)) }
 			$tw = & powershell -NoProfile -ExecutionPolicy Bypass -File $wt -Name $Turn -MaxWaitSec $twMax @wtArgs
 			$twExit = $LASTEXITCODE
 			$turnWaitSec = [int]((Get-Date) - $swTurn).TotalSeconds
@@ -1025,7 +1031,7 @@ if (-not $needGodot) {
 			if ($twExit -ne 0) { Out-Line 'turn: not granted'; Finish 3 'FAIL (no turn)' }
 		}
 		# Q02f D3: a foreground call dies at 600s, so what the index and the queue wait used up comes off the budget (t counts from the start)
-		if ($Budget -gt 0) {
+		if ($Budget -gt 0 -and $untilWait -eq 0) {
 			$turnAtSec = [int]((Get-Date) - $started).TotalSeconds
 			$effBudget = [math]::Max(0, [math]::Min($Budget, $fgLimit - $turnAtSec))
 			if ($effBudget -lt $Budget) { Out-Line "budget: effective ${effBudget}s of ${Budget}s (turn at ${turnAtSec}s)" }
