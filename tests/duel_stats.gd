@@ -37,7 +37,7 @@ const DELTA := 1.0 / 60.0
 ## 제한 시간이 끝내지 못한 판을 끊는다.
 const HARD_STOP := 400.0
 ## 계획 R06a: 길 토큰, tight가 타격 뒤 0.05초에 걸음이 끝나게 하는 앞섬, 흔들림의 여섯 칸 차례(난수 아님), 져 주기의 앞섬. 임시 값이다.
-const ROUTE_TOKENS := ["hold", "late", "tight", "close", "inout"]
+const ROUTE_TOKENS := ["hold", "late", "tight", "close", "inout", "call"]
 const TIGHT_LEAD := 0.05
 const STEP_CYCLE := [-1.0, 0.2, -0.6, 1.0, -0.2, 0.6]
 const THROW_LEAD := 0.25
@@ -133,6 +133,8 @@ var _dis: Dictionary = {}
 ## 이번 판의 풀림 상태(_play가 판마다 새로 만든다)와 설정 하나의 판별 합계(설정마다 비운다).
 var _throw_state: Dictionary = {}
 var _acc: Dictionary = {}
+## 들어서며 찌르기(계획 126): 예비 수 · 맞받음 · 쉼 다가섬 · 그 예비 중의 섣부른 공격. 이벤트에 step_in 열쇠가 없으면 늘 0이다.
+var _stepin: Dictionary = {"tells": 0, "met": 0, "rest": 0, "rash": 0}
 var _throw_rows: Array[Dictionary] = []
 
 
@@ -454,6 +456,7 @@ func _initialize() -> void:
 								_buf_runs = 0
 								_dis = {}
 								_acc = _new_acc()
+								_stepin = {"tells": 0, "met": 0, "rest": 0, "rash": 0}
 								_hab = _new_hab()
 								_throw_rows.clear()
 								for i in runs:
@@ -628,6 +631,7 @@ func _play(opponent: OpponentData, seed_value: int, delay: float, miss: float, c
 		_tally_habits(core.record)
 	if _route != "" or _close_at > 0:
 		_tally_route(core.record)
+	_tally_stepin(core.record)
 	if _throw_arg != "" and _throw_cond != null:
 		_tally_throw(core.record)
 	if not _conditions.is_empty():
@@ -771,10 +775,13 @@ func _print(name: String, kind: String, opening: String, counter: String, delay:
 	# 맞받을 수 있는 예비 동작이 있는 판에서만 한 줄 더한다(결정 1024). 맞받은 몫 = 맞받음 ÷ 돌진.
 	if m.has("meets"):
 		var mt: Dictionary = m["meets"]
-		print("meet,%s,%s,opening=%s%s | 판당 돌진 %.2f · 맞받음 %.2f · 이른 찌름 %.2f · 이른 찌름 뒤 맞음 %.2f · 맞받은 뒤 섣부른 공격 %.2f | 맞받은 몫 %.2f" % [
+		print("meet,%s,%s,opening=%s%s | 판당 돌진 %.2f · 맞받음 %.2f · 이른 찌름 %.2f · 이른 찌름 뒤 맞음 %.2f · 맞받은 뒤 섣부른 공격 %.2f | 맞받은 몫 %.2f%s" % [
 			name, kind, opening, guard_tag, int(mt["돌진"]) / runs, int(mt["맞받음"]) / runs, int(mt["이른 찌름"]) / runs,
 			int(mt["이른 찌름 뒤 맞음"]) / runs, int(mt["맞받은 뒤 섣부른 공격"]) / runs,
-			float(int(mt["맞받음"])) / maxf(1.0, int(mt["돌진"]))])
+			float(int(mt["맞받음"])) / maxf(1.0, int(mt["돌진"])), _stepin_text(runs)])
+	elif _stepin_text(runs) != "":
+		# 맞받을 수 있는 예비가 없던 설정에서 들어서며 찌르기가 서면 머리를 새로 단다.
+		print("stepin,%s,%s,opening=%s%s%s" % [name, kind, opening, guard_tag, _stepin_text(runs)])
 	# 송곳 가림이 선 판이 있을 때만 한 줄 더한다(결정 837). 닿은 몫 = 비껴 닿음 ÷ 가림, 걸린 몫 = 걸림 ÷ 가림.
 	if m.has("covers"):
 		var cv: Dictionary = m["covers"]
@@ -1059,6 +1066,35 @@ func _new_acc() -> Dictionary:
 	}
 
 
+## 한 판의 들어서며 찌르기를 기록에서 센다(계획 126). 열쇠가 없는 기록은 아무것도 세지 않는다.
+func _tally_stepin(record: DuelRecord) -> void:
+	var in_step := false
+	for ev in record.events:
+		match ev["type"]:
+			DuelRecord.TELL_START:
+				in_step = bool(ev.get("step_in", false))
+				if in_step:
+					_stepin["tells"] += 1
+			DuelRecord.DISTANCE:
+				if ev.get("step_in", &"") == &"rest":
+					_stepin["rest"] += 1
+			DuelRecord.STRIKE:
+				in_step = false
+			DuelRecord.ATTACK:
+				if in_step and ev.get("meet", &"") == &"hit":
+					_stepin["met"] += 1
+				if in_step and bool(ev.get("rash", false)):
+					_stepin["rash"] += 1
+
+
+## 들어서며 찌르기나 쉼 다가섬이 하나라도 있는 설정에만 줄 끝에 붙는다(없으면 빈 글자라 옛 줄이 그대로다).
+func _stepin_text(runs: float) -> String:
+	if int(_stepin["tells"]) + int(_stepin["rest"]) == 0:
+		return ""
+	return " | 판당 들어서며 찌르기 %.2f · 맞받음 %.2f · 섣부른 공격 %.2f · 쉼 다가섬 %.2f" % [
+		int(_stepin["tells"]) / runs, int(_stepin["met"]) / runs, int(_stepin["rash"]) / runs, int(_stepin["rest"]) / runs]
+
+
 func _route_tag(route: String) -> String:
 	if route == "":
 		return ""
@@ -1089,6 +1125,10 @@ func _apply_route(cfg: Dictionary, core: DuelCore, guard: Callable, aim: Callabl
 			cfg["in_out"] = {"enter": 1.0, "leave": 2.0}
 		"inout":
 			cfg["in_out"] = {"enter": _inout_enter, "leave": _inout_leave}
+		"call":
+			# 판 처음은 멀리에서 상대가 다가오길 기다린다(걷는 W 없음).
+			cfg["call"] = true
+			cfg.erase("want_distance")
 	if _throw_arg != "":
 		_throw_state = {"on": false, "t": -1.0, "blocks": 0, "btells": 0}
 		cfg["throw_fn"] = _throw_time.bind(core, _throw_state)

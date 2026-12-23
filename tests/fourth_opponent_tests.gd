@@ -37,7 +37,8 @@ const STAIR_FROM_DAYS: Array[int] = [7, 9, 11, 13, 15]
 const FREE_FIELDS := ["openings", "display_name", "art", "idle_pose", "stagger_pose", "complacent_pose",
 	"tell_pose", "hold_arm_deg", "strike_pose", "recover_arm_deg"]
 ## 검술 데이터(상대마다 다르다. 결정 425의 "공격 목록 밖의 판정 값"이 아니다).
-const SWORD_FIELDS := ["style_name", "tiers"]
+## step_in_attack(계획 126)은 그 장을 단 상대만 채운다(지금은 바르톨로뿐).
+const SWORD_FIELDS := ["style_name", "tiers", "step_in_attack"]
 ## 단마다의 층층 찌르기 길(결정 613). 높이 0 상 · 1 중 · 2 하, 모든 타격이 가운데다. 순서는 상관없다.
 const THREE_LAYER_START: Array[String] = ["012", "210", "120"]
 const THREE_LAYER_BENT: Array[String] = ["012", "210", "120", "021", "201", "102"]

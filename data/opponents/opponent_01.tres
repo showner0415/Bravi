@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentData" load_steps=63 format=3]
+[gd_resource type="Resource" script_class="OpponentData" load_steps=64 format=3]
 
 [ext_resource type="Script" path="res://scripts/ai/attack_data.gd" id="1_attack"]
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
@@ -77,6 +77,23 @@ tell_time = 0.65
 recovery_time = 0.0
 weight = 3.0
 is_big = false
+tell_pose = SubResource("pose_thrust_tell")
+hold_arm_deg = 93.0
+strike_pose = SubResource("pose_thrust_strike")
+recover_arm_deg = -40.0
+pose_color = Color(1, 0.9, 0.25, 1)
+
+[sub_resource type="Resource" id="step_in_thrust"]
+script = ExtResource("1_attack")
+heights = Array[int]([1])
+attack_name = "들어서며 찌르기"
+openings = Dictionary[int, int]({1: 12})
+direction = 1
+tell_time = 1.1
+recovery_time = 0.55
+weight = 0.0
+is_big = false
+meet_after = 0.2
 tell_pose = SubResource("pose_thrust_tell")
 hold_arm_deg = 93.0
 strike_pose = SubResource("pose_thrust_strike")
@@ -753,6 +770,8 @@ complacent_limit = 1
 whiff_recovery_multiplier = 0.55
 close_tell_multiplier = 0.8
 attack_bag_sets = 1
+step_in_attack = SubResource("step_in_thrust")
+step_in_rest = 1
 art = ExtResource("5_art")
 idle_pose = SubResource("pose_idle")
 stagger_pose = SubResource("pose_stagger")

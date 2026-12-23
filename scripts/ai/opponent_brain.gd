@@ -77,6 +77,10 @@ var parry_charges := 0
 var last_leg_bonus := &""
 ## 바로 앞 resolve_strike가 다리 덤으로 더한 빈틈의 초.
 var last_leg_time := 0.0
+## 지금 예비 동작이 들어서며 찌르기(정해진 장)인가(계획 126). 보통의 start_tell이면 거짓.
+var current_is_step_in := false
+## 맞받힌 뒤 그냥 다가설 남은 횟수(계획 126). 판마다 0에서 시작한다.
+var step_in_rest_left := 0
 ## 공격 가방(data.attack_bag_sets가 1 이상일 때만 쓴다). 판마다 새로 만든다.
 var _bag: Array[AttackData] = []
 
@@ -113,13 +117,20 @@ func hold_idle() -> void:
 
 
 ## 다음 공격을 고르고 예비 동작을 시작한다.
-func start_tell(now: float, is_close: bool) -> void:
-	_choose_attack(is_close)
-	# 변주: 바탕(0)과 변주들 가운데 하나. 변주가 없으면 난수를 부르지 않는다(하루 데이터의 난수 차례가 그대로다. 결정 383).
-	if not current_attack.variants.is_empty():
-		var pick := rng.randi_range(0, current_attack.variants.size())
-		if pick > 0:
-			current_attack = current_attack.variants[pick - 1] as AttackData
+## forced: 정해진 장(계획 126 들어서며 찌르기). 가방 · 버릇 · 변주를 거치지 않고 버릇의 셈도 건드리지 않는다.
+func start_tell(now: float, is_close: bool, forced: AttackData = null) -> void:
+	current_is_step_in = forced != null
+	if forced != null:
+		current_attack = forced
+		current_is_habit = false
+		current_habit_key = &""
+	else:
+		_choose_attack(is_close)
+		# 변주: 바탕(0)과 변주들 가운데 하나. 변주가 없으면 난수를 부르지 않는다(하루 데이터의 난수 차례가 그대로다. 결정 383).
+		if not current_attack.variants.is_empty():
+			var pick := rng.randi_range(0, current_attack.variants.size())
+			if pick > 0:
+				current_attack = current_attack.variants[pick - 1] as AttackData
 	tell_duration = current_attack.tell_time
 	if is_close:
 		tell_duration *= data.close_tell_multiplier

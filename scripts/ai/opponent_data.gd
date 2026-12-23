@@ -82,6 +82,12 @@ extends Resource
 ## 비어 있으면 옛 규칙이다. 모든 상대 파일이 싣는다(결정 902). 옛 규칙의 사본은 비운다(결정 907).
 @export var part_effects: PartEffectData
 
+@export_group("다가섬 (계획 126)")
+## 내가 물러서 부른 다가섬에서 바로 예비를 시작하는 장(meet_after를 단 찌르기). 비면 다가선 뒤 대기. 가방에는 넣지 않는다.
+@export var step_in_attack: AttackData = null
+## 그 장이 맞받힌 뒤 그냥 다가서는 횟수.
+@export var step_in_rest := 1
+
 @export_group("그림과 포즈")
 ## 비어 있으면 그림 없이 돈다(테스트가 만든 상대가 씬에 들어가도 깨지지 않게. 결정 256).
 @export var art: OpponentArt
@@ -191,6 +197,7 @@ func drill(pattern: AttackData) -> OpponentData:
 	copy.attacks = only
 	copy.habits = none
 	copy.attack_bag_sets = 0
+	copy.step_in_attack = null
 	return copy
 
 
