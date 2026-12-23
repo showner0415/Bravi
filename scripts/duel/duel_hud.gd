@@ -759,8 +759,6 @@ func refresh(core: DuelCore) -> void:
 	_refresh_effects(core)
 	var mask := core.counter_parts() if not core.ended and core.distance != DT.Distance.FAR else 0
 	_opening_label.text = opening_text(core, mask)
-	if _opening_label.text == "":
-		_opening_label.text = step_in_text(core)
 	_opening_label.visible = _opening_label.text != ""
 	_player_label.text = "내 자세 %d/%d" % [core.player_posture, core.rules.player_posture_max]
 	_player_cells.set_values(core.rules.player_posture_max, core.player_posture)
@@ -869,16 +867,6 @@ static func effect_text(core: DuelCore, font: Font = null) -> String:
 ## 머리 글이 새 규칙(패리는 머리를 열지 않는다)을 말하는가.
 static func head_big_only(opponent: OpponentData) -> bool:
 	return opponent.part_effects != null and opponent.part_effects.head_big_only
-
-
-## 126: 물러서 멀리에 선 뒤 다음 다가섬이 무엇인지(코어의 예보를 그대로 읽는다).
-static func step_in_text(core: DuelCore) -> String:
-	var forecast: StringName = core.step_in_forecast()
-	if forecast == &"thrust":
-		return "들어서며 찌른다"
-	if forecast == &"rest":
-		return "조심해 다가온다"
-	return ""
 
 
 static func opening_text(core: DuelCore, mask: int) -> String:

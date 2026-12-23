@@ -111,8 +111,6 @@ var _bind_full_at := INF
 
 # "간격이 멀리이고 상대가 IDLE"이 시작된 시각 + 접근 지연. 조건이 깨지면 INF.
 var _approach_at := INF
-## 내 걸음으로 멀리에 선 뒤의 다가섬을 들어서며 찌르는 부름 깃발(계획 126). 멀리를 벗어나거나 W 걸음을 시작하면 내린다.
-var step_in_called := false
 ## 다리 스침으로 얻은 추가 시간. 멀리에서 다음 자동 접근을 예약할 때 쓴다.
 var approach_delay_bonus := 0.0
 var _queue: Array[Dictionary] = []
@@ -156,7 +154,6 @@ func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 	covered_at = -INF
 	covered_dirs = []
 	_approach_at = INF
-	step_in_called = false
 	approach_delay_bonus = 0.0
 	distance = Dist.FAR
 	brain.start_idle(0.0)
@@ -438,9 +435,6 @@ func step(direction: int) -> void:
 		return
 	step_target = target
 	shoved = false
-	# 멀리에서 제 뜻으로 다가서는 걸음이면 부름 깃발이 내린다(계획 126).
-	if distance == Dist.FAR and target > distance:
-		step_in_called = false
 	player_state = PlS.STEPPING
 	player_state_start = time
 	player_state_end = time + weapon.step_time
@@ -464,7 +458,7 @@ func tick(delta: float) -> void:
 			_Ev.OPPONENT:
 				_on_opponent_state_end()
 			_Ev.APPROACH:
-				_on_approach()
+				_set_distance(Dist.ENGAGE, "opponent")
 			_Ev.PLAYER:
 				_on_player_state_end()
 			_Ev.GUARD_COOLDOWN:
@@ -483,46 +477,6 @@ func tick(delta: float) -> void:
 	record.elapsed = time
 	_in_tick = false
 	_flush()
-
-
-## 대기에서 예비 동작을 시작한다. forced가 있으면 그 장으로(들어서며 찌르기, 계획 126).
-func _begin_tell(forced: AttackData = null) -> void:
-	brain.start_tell(time, distance == Dist.CLOSE, forced)
-	var tell := {
-		"attack": brain.current_attack, "strike_time": brain.state_end,
-		"duration": brain.tell_duration, "is_habit": brain.current_is_habit,
-		# heights는 사본이다: 기록이 이벤트를 그대로 들고 있어 뇌의 배열을 실으면 뒤에 값이 바뀐다(결정 392).
-		"height": brain.current_height(), "heights": brain.strike_heights.duplicate(),
-	}
-	# 새 트리거의 반응에만 붙인다(공통 버릇의 줄은 그대로. 결정 1488).
-	if brain.current_habit_key != &"":
-		tell["habit"] = brain.current_habit_key
-	# 효과 칸은 일어났을 때만 더한다(옛 규칙의 이벤트 줄이 그대로이게. 계획 R02 D7).
-	if brain.pattern_slowed:
-		tell["slowed"] = true
-		tell["slow_left"] = brain.slow_tells_left
-	if forced != null:
-		tell["step_in"] = true
-	# 예비 동작이 보이기 전에 한 누름은 그 답이 아니다(결정 5322).
-	_buffer_clear("tell")
-	_emit(DuelRecord.TELL_START, tell)
-
-
-## 플레이어가 런지의 예비 중인가(들어서며 찌르기가 런지를 빼앗지 않게, 계획 126 설계 3 ㄱ).
-func _player_lunge_winding() -> bool:
-	return player_state == PlS.WINDUP and attack_lunge
-
-
-## 지금 다가섬이 들어서며 찌르는 다가섬 후보인가: 깃발이 서고 장이 있고 런지 예비 중이 아니다.
-func _step_in_ready() -> bool:
-	return step_in_called and opponent_data.step_in_attack != null and not _player_lunge_winding()
-
-
-## HUD용: 다음 다가섬의 예고. &"thrust"(들어서며 찌른다) / &"rest"(조심해 다가온다) / &""(해당 없음).
-func step_in_forecast() -> StringName:
-	if distance != Dist.FAR or brain.state != OpS.IDLE or not _step_in_ready():
-		return &""
-	return &"rest" if brain.step_in_rest_left > 0 else &"thrust"
 
 
 ## target 시각까지 예정된 전이 중 가장 이른 것. 같은 시각이면 enum 순서가 앞선 것.
@@ -560,7 +514,23 @@ func _on_opponent_state_end() -> void:
 			if distance == Dist.FAR:
 				brain.hold_idle()
 			else:
-				_begin_tell()
+				brain.start_tell(time, distance == Dist.CLOSE)
+				var tell := {
+					"attack": brain.current_attack, "strike_time": brain.state_end,
+					"duration": brain.tell_duration, "is_habit": brain.current_is_habit,
+					# heights는 사본이다: 기록이 이벤트를 그대로 들고 있어 뇌의 배열을 실으면 뒤에 값이 바뀐다(결정 392).
+					"height": brain.current_height(), "heights": brain.strike_heights.duplicate(),
+				}
+				# 새 트리거의 반응에만 붙인다(공통 버릇의 줄은 그대로. 결정 1488).
+				if brain.current_habit_key != &"":
+					tell["habit"] = brain.current_habit_key
+				# 효과 칸은 일어났을 때만 더한다(옛 규칙의 이벤트 줄이 그대로이게. 계획 R02 D7).
+				if brain.pattern_slowed:
+					tell["slowed"] = true
+					tell["slow_left"] = brain.slow_tells_left
+				# 예비 동작이 보이기 전에 한 누름은 그 답이 아니다(결정 5322).
+				_buffer_clear("tell")
+				_emit(DuelRecord.TELL_START, tell)
 		OpS.TELL:
 			_resolve_strike()
 		OpS.RECOVERY:
@@ -726,32 +696,14 @@ func _refresh_approach(now: float) -> void:
 		_approach_at = INF
 
 
-## 상대가 다가선다. 깃발이 선 다가섬이면 대기를 거치지 않고 그 장의 예비를 시작한다(계획 126).
-func _on_approach() -> void:
-	if not _step_in_ready():
-		_set_distance(Dist.ENGAGE, "opponent")
-		return
-	if brain.step_in_rest_left > 0:
-		_set_distance(Dist.ENGAGE, "opponent", {"step_in": &"rest"})
-		return
-	# 대기 난수(start_idle)를 부르지 않는다: 바로 예비다.
-	_set_distance(Dist.ENGAGE, "opponent", {}, false)
-	_begin_tell(opponent_data.step_in_attack)
-
-
-func _set_distance(new_distance: int, by: String, extra := {}, restart_idle := true) -> void:
+func _set_distance(new_distance: int, by: String) -> void:
 	var old := distance
 	if new_distance == old:
 		return
 	distance = new_distance
-	var ev := {"distance": distance, "by": by}
-	ev.merge(extra)
-	_emit(DuelRecord.DISTANCE, ev)
-	# 멀리를 벗어나면 부름 깃발이 내린다(누가 움직였든, 계획 126).
-	if old == Dist.FAR:
-		step_in_called = false
+	_emit(DuelRecord.DISTANCE, {"distance": distance, "by": by})
 	# 멀리를 벗어나면(누가 움직였든) 대기 시간을 새로 잰다.
-	if old == Dist.FAR and brain.state == OpS.IDLE and restart_idle:
+	if old == Dist.FAR and brain.state == OpS.IDLE:
 		brain.start_idle(time)
 	_refresh_approach(time)
 
@@ -777,9 +729,6 @@ func _on_player_state_end() -> void:
 			var by := shove_by if shoved else "player"
 			shoved = false
 			_set_distance(step_target, by)
-			# 내 걸음으로 멀리에 닿으면 부름 깃발이 선다(계획 126). 치고 빠지기 · 판 처음의 멀리는 아니다.
-			if by == "player" and distance == Dist.FAR:
-				step_in_called = true
 			_to_ready()
 
 

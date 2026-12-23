@@ -498,22 +498,6 @@ func _check_meet(errs: Array[String], where: String, route: AttackData, strikes:
 			errs.append("%s: 맞받음에 죽은 구간이 있다 (%s: meet_after %.2f > %.2f)" % [where, DT.DISTANCE_NAMES[distance], route.meet_after, tell - (w + weapon.recover_time)])
 
 
-## 들어서며 찌르기의 한계(계획 126): 맞받음 길의 한계를 지나고, 단발 · 걸음 없음 · 다른 꼴이 아니며, 맞받힌 뒤 쉼이 있다.
-func _check_step_in(errs: Array[String], opp: OpponentData, weapon: WeaponData) -> void:
-	var route := opp.step_in_attack
-	var where := "%s 들어서며 찌르기 '%s'" % [opp.display_name, route.attack_name]
-	var strikes := _strike_list(route)
-	_check_meet(errs, where, route, strikes, opp, weapon)
-	if not route.chain.is_empty() or strikes.size() != 1:
-		errs.append("%s: 단발이 아니다 (걸음 있음)" % where)
-	if route.feint or route.dive or route.withdraw or route.sweep or route.is_big or route.mark_shape != &"" or not route.cover_columns.is_empty():
-		errs.append("%s: 헛손질 · 뛰어들기 · 빠지기 · 휩쓸기 · 큰 공격 · 고리 · 송곳 가림의 꼴이다" % where)
-	if route.meet_after > EPS and opp.step_in_rest < 1:
-		errs.append("%s: meet_after가 있는데 쉼 step_in_rest %d (1 이상)" % [where, opp.step_in_rest])
-	if route.recovery_time > EPS and route.recovery_time < MIN_GAP - EPS:
-		errs.append("%s: 빈틈 %.2f초 (0이거나 %.2f 이상)" % [where, route.recovery_time, MIN_GAP])
-
-
 ## 공격의 모든 값(걸음과 변주까지). 한 단이 기본과 고유 가운데 어느 쪽을 바꿨는지 가를 때 쓴다.
 func _sig_text(atk: AttackData) -> String:
 	var text := "%s|%d|%.3f|%.3f|%.3f|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [atk.attack_name, atk.direction, atk.tell_time, atk.recovery_time,
@@ -582,8 +566,6 @@ func t113_limits() -> String:
 			if habit.response.recovery_time > EPS and habit.response.recovery_time < MIN_GAP - EPS:
 				errs.append("%s: 버릇의 빈틈 %.2f" % [opp.display_name, habit.response.recovery_time])
 			_check_habit(errs, opp, habit, gap, weapon)
-		if opp.step_in_attack != null:
-			_check_step_in(errs, opp, weapon)
 		# 단을 따라: 예비가 짧아지지 않고, 읽을 양이 늘고, 기본과 고유 가운데 한쪽만 바뀐다.
 		for i in range(1, lists.size()):
 			var prev: Array = lists[i - 1]

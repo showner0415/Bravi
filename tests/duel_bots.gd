@@ -61,7 +61,6 @@ extends RefCounted
 ##   throw_fn(ev: Dictionary) -> Variant — TELL_START와 PATTERN_STEP마다 부른다. 코어 시각이 오면 그 타격은 막지도 물러서지도 않고 그 시각에 가운데 중단을 눌러 공격 중에 맞는다.
 ##       null이면 그 타격은 guard_fn대로 한다. 칸이 없으면 부르지도 않는다(계획 R06a 결정 1345).
 ##   shove_step: bool — 밀치기(attack.shove)의 예비 동작이 밀착에서 시작하면 막기를 풀고 곧바로 S로 한 칸 빠진 뒤 다시 막아 그 타격을 받는다. 없으면 부르지도 않는다(계획 R05a 결정 1493).
-##   call: bool — 부르는 손(계획 126). 상대가 교전에서 대기이고 내가 READY · GUARD면 막기를 풀고 S로 멀리 간다. 돌아가는 W는 없다(want_distance와 함께 쓰지 않는다). 없으면 부르지도 않는다.
 ##   early_press: float — 기다리는 걸음 · 공격을 회수 · 걸음이 끝나기 이 초 전부터 하나씩 미리 누른다(선입력 칸 — 결정 5325). 코어가 맡았을 때만 꺼내고
 ##       안 쓰이고 비면 머리에 되살린다. 마무리 문은 무너짐 + finish_react 하나뿐이고, shove_step의 막기는 그 걸음의 STEP_START 뒤에 쥔다. 없으면 부르지도 않는다.
 
@@ -244,12 +243,6 @@ func update() -> void:
 			_return_attack = false
 			if not closed:
 				_attack(aim)
-		return
-	if cfg.has("call") and (ready or guarding) and core.distance == DT.Distance.ENGAGE \
-			and core.brain.state == DT.OpponentState.IDLE and core.brain.step_in_rest_left == 0:
-		# 부르는 손(계획 126): 막기를 풀고 S로 멀리 간다. W로 돌아가지 않는다(상대가 다가선다). 쉼이 남았으면 부르지 않고 기본 손으로 흐른다.
-		core.set_guard(false)
-		_pending_steps = [-1]
 		return
 	if ready and cfg.has("want_distance") and core.distance < int(cfg["want_distance"]) \
 			and not core.guard_held and not _retreating:

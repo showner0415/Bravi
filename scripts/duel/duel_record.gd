@@ -35,8 +35,7 @@ const ATTACK_START := &"attack_start"
 ## spiked(송곳에 걸렸는가. 걸린 공격에만 붙는다. result는 BLOCKED이고 빈틈이 닫힌다. 결정 828),
 ## meet(맞받음에만 붙는다: &"hit" 맞받았다(스침이고 상대의 예비 동작이 끊긴다) / &"early" 이른 찌름이 막혔다(대가 없음). 결정 1015)
 const ATTACK := &"attack"
-## 간격 변경. distance, by("player"/"opponent"/"bind" — bind는 엉킴으로 밀려난 것, "withdraw"는 치고 빠지기, "shove"는 밀치기로 밀려난 것),
-## step_in(&"rest"는 맞받힌 뒤 쉬며 그냥 다가선 것, 계획 126. 그 경우에만 붙는다). TELL_START의 step_in: true는 들어서며 찌르기의 예비(그 장일 때만)
+## 간격 변경. distance, by("player"/"opponent"/"bind" — bind는 엉킴으로 밀려난 것, "withdraw"는 치고 빠지기, "shove"는 밀치기로 밀려난 것)
 const DISTANCE := &"distance"
 ## 엉킴이 다 차서 밀려나기 시작함. end_time(교전에 닿는 시각),
 ## cancelled_attack(예비 중이던 공격이 판정 없이 사라졌는가), by(밀치기가 민 것이면 "shove", 엉킴이면 없다)

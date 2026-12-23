@@ -38,7 +38,6 @@
 # -CloseAt <n> (plan R09f decision 5178): step in to close only when the opponent's posture is n or less, then stay.
 # -Lunge mid or high (plan R09e decision 5150): the bot steps back and lunges once the opponent is complacent (the duel_bots lunge hand). Not given, lines are as before.
 # -Provoke bighead (plan R09e decision 5150): until the main condition meter is full, counter only openings where the head is open, at the centre high cell. A flourish commission also prints one "flourish," line.
-# -Route call (plan 126): the calling hand - when the opponent is idle at engage range and the bot is ready, it steps back to far (S) and waits, never walks back (W); it blocks the step-in thrust the opponent starts on approach, or meets it with -Meet, then counters as usual. call waits (does not call) while the opponent's step-in rest remains. The meet line (or a "stepin," line) gets per-run step-in thrusts / meets / rash attacks / rest approaches / early presses / plain tells / taken plain strikes only when the opponent made one.
 # -HabitDive block|retreat, -ShoveStep, -Habits (plan R05a): the retreat routes (late, tight) also back away from a habit reaction dive; the bot that steps back one step on a shove tell started in close range and blocks it; adds "habit," lines. Not given, lines are as before.
 # -Opponent may hold several paths separated by commas (split here, passed one --opponent= each).
 # The stat line ends with ",<label> <sum>" after the effects{...}: the label is the Korean word for "hit total" and the sum is total hits taken per duel (two decimals).
@@ -159,7 +158,7 @@ $logArg = ''
 if ($LogFile -ne '') { $logArg = " --log-file `"$LogFile`"" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`"$logArg --script res://tests/duel_stats.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(stat|routes|score|modscore|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm|habit|stepin),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(stat|routes|score|modscore|feint|withdraw|parts|hold|cover|meet|INFO|retreat|dist|throw|versus|disarm|habit),|^DUEL STATS|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^DUEL STATS OK \d+$' })

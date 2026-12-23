@@ -619,12 +619,6 @@ static func help_text(opponent: OpponentData, attacks: Array, no_retreat := fals
 		lines.append(DuelHud.HELP_WITHDRAW.trim_prefix(" · ") % Controls.help_name(&"step_forward"))
 	if has_dive:
 		lines.append(HELP_DIVE_HOLD if no_retreat else DuelHud.HELP_DIVE.trim_prefix(" · "))
-	# 126: 들어서며 찌르기 칸이 있는 상대만(패턴 연습 사본은 칸이 비어 있다). 한도 안에 들 때만 선다.
-	if opponent != null and opponent.step_in_attack != null:
-		var with_step: Array[String] = lines.duplicate()
-		with_step.append("물러서면 들어서며 찌른다 — 찔러 맞받거나 막는다")
-		if help_lines("\n".join(with_step)) <= HELP_LINES:
-			lines = with_step
 	# 막는 법은 HELP_LINES줄 한도다. 긴 맞받음 줄이 넘치게 하면 짧은 꼴을 쓴다(결정 1016).
 	if meet_at >= 0 and help_lines("\n".join(lines)) > HELP_LINES:
 		lines[meet_at] = DuelHud.HELP_MEET_SHORT
