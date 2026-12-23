@@ -3,7 +3,8 @@
   [Parameter(Mandatory = $true)][string]$Out,
   [double]$ForearmDeg = 30, [double]$BladeDeg = 60,
   [string]$Sheet = '', [string]$Layout = '',
-  [string]$SleeveBox = '', [string]$FistBox = '', [string]$SwordBox = '', [string]$Pommel = ''
+  [string]$SleeveBox = '', [string]$FistBox = '', [string]$SwordBox = '', [string]$Pommel = '',
+  [switch]$NoPommel
 )
 # "쳐내진 팔" 배치 밑그림(계획 G06e): 팔 시트의 든 팔을 확대 없이 팔꿈치 · 손목에서 꺾어 다시 놓는다. 이미지 모델의 둘째 참조용.
 # 상자는 cutarms-<이름>.psd1의 'up' 팔에서 읽는다. 덮어쓰기(시트 화소): -SleeveBox "x0,x1,y어깨,y소맷부리" -FistBox "x0,x1,y날밑" -SwordBox "x0,y0,x1" -Pommel "cx,cy,r"
@@ -70,18 +71,35 @@ public static class KnockMock {
     pcx = (x0 + x1 + 1) / 2.0; pcy = (y0 + y1 + 1) / 2.0; pr = Math.Max(x1 - x0 + 1, y1 - y0 + 1) / 2.0 + lw + 1;
   }
   static bool InPommel(double x, double y) { return pr > 0 && (x - pcx) * (x - pcx) + (y - pcy) * (y - pcy) <= pr * pr; }
+  public static bool NoPom;
+  static int Diff(int[] a, int[] b) { return Math.Abs(a[0] - b[0]) + Math.Abs(a[1] - b[1]) + Math.Abs(a[2] - b[2]); }
+  // 원본에서 폼멜을 지운다: 가로로 베껴 주먹 · 소맷부리의 가로선은 남기고, 그늘 경계(sx) 오른쪽은 오른쪽 열을 베껴 그늘에 턱이 안 생기게 한다
+  static void Erase() {
+    if (pr <= 0) return;
+    double er = pr + 3; int l = (int)(pcx - er - 3), r = (int)(pcx + er + 2), cy = (int)pcy;
+    int below = (int)(pcy + er + 3); int sx = (int)(pcx + pr * 0.7);
+    if (Diff(Px(l, below), Px(l, cy)) < 30) for (int x = l; x <= r; x++) if (Diff(Px(x, below), Px(l, below)) > 24 && Diff(Px(x + 3, below), Px(r, below)) < 24) { sx = x; break; }
+    var copy = (byte[])src.Clone();
+    for (int y = (int)(pcy - er); y <= (int)(pcy + er); y++) for (int x = (int)(pcx - er); x <= (int)(pcx + er); x++) {
+      if ((x + 0.5 - pcx) * (x + 0.5 - pcx) + (y + 0.5 - pcy) * (y + 0.5 - pcy) > er * er) continue;
+      // 소맷부리 위의 폼멜이면 소맷부리 선(휘어 있어 베끼면 턱이 진다)은 건드리지 않는다. 오른쪽 열이 외곽선에 걸린 행은 왼쪽 열
+      if (pcy < cuff && y >= cuff) continue;
+      int from = x < sx || Dark(Px(r, y)) ? l : r;
+      Array.Copy(copy, y * st + from * 4, src, y * st + x * 4, 4);
+    }
+  }
   // 소매에서 폼멜 지우기: 같은 행의 폼멜 왼쪽 화소
   static int[] Sleeve(double x, double y) {
     int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y);
     if (ix < slX0 || ix > slX1 || iy > slY1 || !M(ix, iy)) return null;
-    if (pr > 0 && (x - pcx) * (x - pcx) + (y - pcy) * (y - pcy) <= (pr + 3) * (pr + 3)) return Px((int)(pcx - pr - 5), iy);
+    if (!NoPom && pr > 0 && (x - pcx) * (x - pcx) + (y - pcy) * (y - pcy) <= (pr + 3) * (pr + 3)) return Px((int)(pcx - pr - 5), iy);
     return Px(ix, iy);
   }
   static int[] Hand(double x, double y) {
     int ix = (int)Math.Floor(x), iy = (int)Math.Floor(y);
     if (ix < hx0 || ix > hx1 || iy < hy0 || !M(ix, iy)) return null;
     // 소맷부리의 둥근 윗모서리가 손 덩이에 딸려 오지 않게 끝 14줄은 손목 폭만
-    if ((iy < cuff && (iy < cuff - 14 || (ix >= wa && ix <= wb))) || InPommel(x, y)) return Px(ix, iy);
+    if ((iy < cuff && (iy < cuff - 14 || (ix >= wa && ix <= wb))) || (!NoPom && InPommel(x, y))) return Px(ix, iy);
     return null;
   }
   static int[] Disc(double dx, double dy, double r, int[] fill) { double d = Math.Sqrt(dx * dx + dy * dy); if (d > r) return null; return d > r - lw ? lineCol : fill; }
@@ -112,6 +130,7 @@ public static class KnockMock {
     int n = 0; while (Dark(Px(a + s0 + n, (int)mid)) && n < 30) n++; lw = s0 + n; lineCol = Px(a + s0 + n / 2, (int)mid);
     elbowFill = Px((int)axis, (int)mid);
     FindPommel(pommel);
+    if (NoPom) Erase();
     Span(cuff - 14, box[4], box[5], out wa, out wb);
     Span(cuff + 12, slX0, slX1, out a, out b); whw = (b - a + 1) / 2.0 - 1; wristFill = Px((int)(axis - whw * 0.5), cuff + 14);
     if (InPommel(axis - whw * 0.5, cuff + 14)) wristFill = Px((int)(pcx - pr - 4), cuff + 14);
@@ -149,7 +168,8 @@ public static class KnockMock {
 }
 $box = [int[]]@($slX0, $slX1, $slY1, $cuff, $fiX0, $fiX1, $grip, $swX0, $swY0, $swX1)
 if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
+[KnockMock]::NoPom = $NoPommel.IsPresent
 $res = [KnockMock]::Run($Sheet, $Out, $box, $pm, $ForearmDeg, $BladeDeg)
 $parts = $res.Split('|')
 Write-Verbose $parts[1]
-"knockmock,$Name,$($parts[0])"
+"knockmock,$Name,$($parts[0]),pommel=$(if ($NoPommel) { 'removed' } else { 'kept' })"
