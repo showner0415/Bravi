@@ -15,7 +15,7 @@ const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
 const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13", "opponent_04", "opponent_14", "opponent_15", "opponent_16", "opponent_17", "opponent_18"]
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
 # G06e 8416: 쳐내진 팔을 제 층으로 다시 지은 상대. 비어 있으면 아래 ⓐ~ⓒ 띠는 돌지 않는다(C3에서 KNOCKED_STEMS 전부로).
-const REDO_STEMS: Array[String] = []
+const REDO_STEMS: Array[String] = ["opponent_03", "opponent_07"]
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)
 

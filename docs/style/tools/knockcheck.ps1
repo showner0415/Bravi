@@ -1,6 +1,6 @@
 param([Parameter(Mandatory = $true)][string]$Art)
 # Plan G06e 8416: reads an *_art.tres (no Godot, no PNG written) and prints one line
-# knockcheck,<name>,skin_in_sword=..,sleeve_w=..,fist_w=..,blade=..,reach=..,blobs=..,arm_mid_in=..,PASS|FAIL
+# knockcheck,<name>,skin_in_sword=..,sleeve_w=..,fist_w=..,blade=..,reach=..,blobs=..,arm_mid_in=..,arm_mid_gap=..(units to the nearest sleeve pixel),PASS|FAIL
 # arm_mid_in is INFO only (the midpoint of shoulder-Hand, opponent_view.gd contact_point(SWORD_ARM), inside the knocked sleeve's opaque pixels).
 Add-Type -AssemblyName System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -40,6 +40,27 @@ public static class KC {
         int lo = w, hi = -1;
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 128) { if (x < lo) lo = x; if (x > hi) hi = x; }
         return hi < 0 ? 0 : hi - lo + 1;
+    }
+    // fist thickness: opaque extent (units) perpendicular to the blade axis (ax, ay in units), only over the half of the fist nearest the guard
+    // (the tip side of the axis), so a long wrist or a slanted forearm does not widen it. Axis vertical -> same as the old horizontal width.
+    public static double PerpWidth(string p, double ux, double uy, double ax, double ay) {
+        int w, h; var a = Load(p, out w, out h);
+        double len = Math.Sqrt(ax * ax + ay * ay); if (len <= 0) return 0; ax /= len; ay /= len; double px = -ay, py = ax;
+        double smin = 1e18, smax = -1e18;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 128) { double s = (x + 0.5) * ux * ax + (y + 0.5) * uy * ay; if (s < smin) smin = s; if (s > smax) smax = s; }
+        if (smax < smin) return 0;
+        double cut = smax - 0.5 * (smax - smin), lo = 1e18, hi = -1e18;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 128) {
+            double s = (x + 0.5) * ux * ax + (y + 0.5) * uy * ay; if (s < cut) continue;
+            double q = (x + 0.5) * ux * px + (y + 0.5) * uy * py; if (q < lo) lo = q; if (q > hi) hi = q; }
+        return hi - lo + Math.Abs(px) * ux + Math.Abs(py) * uy;
+    }
+    // distance (pixels) from (x, y) to the nearest opaque pixel, 0 when inside
+    public static double NearestOpaque(string p, double x, double y) {
+        int w, h; var a = Load(p, out w, out h); double best = 1e18;
+        for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) if (a[(j * w + i) * 4 + 3] > 128) {
+            double dx = Math.Max(Math.Max(i - x, x - (i + 1)), 0), dy = Math.Max(Math.Max(j - y, y - (j + 1)), 0); double d = Math.Sqrt(dx * dx + dy * dy); if (d < best) best = d; }
+        return best;
     }
     public static bool Opaque(string p, double x, double y) {
         int w, h; var a = Load(p, out w, out h);
@@ -175,8 +196,10 @@ foreach ($f in @(0.15, 0.20, 0.25)) {
 $sleeveW = 0.0; if ($wa -gt 0) { $sleeveW = $wk / $wa }
 
 # fist_w
-$fk = [KC]::BBoxW($kFist.Tex) * $kFist.Upp[0]
-$fu = [KC]::BBoxW($uFist.Tex) * $uFist.Upp[0]
+$kAx = @((($kSword.Tip[0] - $kSword.Joint[0]) * $kSword.Upp[0]), (($kSword.Tip[1] - $kSword.Joint[1]) * $kSword.Upp[1]))
+$uAx = @((($uSword.Tip[0] - $uSword.Joint[0]) * $uSword.Upp[0]), (($uSword.Tip[1] - $uSword.Joint[1]) * $uSword.Upp[1]))
+$fk = [KC]::PerpWidth($kFist.Tex, $kFist.Upp[0], $kFist.Upp[1], $kAx[0], $kAx[1])
+$fu = [KC]::PerpWidth($uFist.Tex, $uFist.Upp[0], $uFist.Upp[1], $uAx[0], $uAx[1])
 $fistW = 0.0; if ($fu -gt 0) { $fistW = $fk / $fu }
 
 # blade: fist center -> sword tip, knocked / armUp
@@ -203,6 +226,7 @@ $mid = Rot @(($handAt[0] * 0.5), ($handAt[1] * 0.5)) (-$kDeg)
 $px = $kSleeve.Joint[0] + $mid[0] / $kSleeve.Upp[0]
 $py = $kSleeve.Joint[1] + $mid[1] / $kSleeve.Upp[1]
 $midIn = [int][KC]::Opaque($kSleeve.Tex, $px, $py)
+$midGap = [KC]::NearestOpaque($kSleeve.Tex, $px, $py) * $kSleeve.Upp[0]
 
 # own layers: textures differ from armUp's
 $ownOk = ($kSleeve.Tex -ne $uSleeve.Tex) -and ($kFist.Tex -ne $uFist.Tex)
@@ -217,6 +241,8 @@ if (-not $blobsOk) { $fails += 'blobs' }
 if (-not $ownOk) { $fails += 'own_layer' }
 $verdict = 'PASS'; if ($fails.Count -gt 0) { $verdict = 'FAIL ' + ($fails -join '+') }
 $ci = [Globalization.CultureInfo]::InvariantCulture
-$line = 'knockcheck,{0},skin_in_sword={1},sleeve_w={2},fist_w={3},blade={4},reach={5},blobs={6}/{7}/{8},arm_mid_in={9},{10}' -f $name, $skin, $sleeveW.ToString('0.00', $ci), $fistW.ToString('0.00', $ci), $blade.ToString('0.00', $ci), $reach.ToString('0.00', $ci), $b0, $b1, $b2, $midIn, $verdict
+$line = 'knockcheck,{0},skin_in_sword={1},sleeve_w={2},fist_w={3},blade={4},reach={5},blobs={6}/{7}/{8},arm_mid_in={9},arm_mid_gap={10},{11}' -f $name, $skin, $sleeveW.ToString('0.00', $ci), $fistW.ToString('0.00', $ci), $blade.ToString('0.00', $ci), $reach.ToString('0.00', $ci), $b0, $b1, $b2, $midIn, $midGap.ToString('0.0', $ci), $verdict
 Write-Output $line
+# T860 redo (b)/(c) hand-check numbers: fist center to hand_at distance vs 0.3 x sheet fist width, raw blade ratio
+if ($env:KC_DEBUG) { $fs = [KC]::Size($kFist.Tex); [Console]::Error.WriteLine(('t860 b: dist={0:0.000} limit={1:0.000}; c: ratio={2:0.0000}' -f (Dist $fc $handAt), (0.3 * $fs[0] * $kFist.Upp[0]), $blade)) }
 if ($fails.Count -gt 0) { exit 1 }

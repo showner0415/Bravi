@@ -8,7 +8,7 @@ if (-not $Sheet) { $Sheet = Join-Path $BraviRepo 'docs\style\basis\bartolo-arms.
 Add-Type -AssemblyName System.Drawing
 if (-not ('CutArms' -as [type])) {
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
-using System; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
+using System; using System.Collections.Generic; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
 public static class CutArms {
   public static byte[] Load(string p, out int st, out int w, out int h) {
     var b = new Bitmap(p); w = b.Width; h = b.Height;
@@ -89,6 +89,29 @@ public static class CutArms {
     Marshal.Copy(a, 0, od.Scan0, a.Length); o.UnlockBits(od); o.Save(outPath, ImageFormat.Png); o.Dispose();
     return new int[] { w, h, edge, cutEdge, diff, border, bright };
   }
+  // 비스듬한 소맷부리(계획 G06e, CuffLine): 소매 · 주먹 두 조각의 불투명 화소를 합쳐 두 점의 선으로 다시 가른다. 선의 아래 왼쪽 = 소매, 위 오른쪽 = 주먹(1화소 겹침), yBelow 아래 행은 모두 소매.
+  // 두 조각을 꼭 맞는 상자로 다시 쓴다. 반환: 소매 x0,y0,w,h, 주먹 x0,y0,w,h (시트 좌표)
+  public static int[] Resplit(string sleevePng, int sx, int sy, string fistPng, int fx, int fy, double x0, double y0, double x1, double y1, int yBelow) {
+    const int WK = 4096; var all = new Dictionary<int, byte[]>();
+    for (int t = 0; t < 2; t++) {
+      int st, w, h; var b = Load(t == 0 ? sleevePng : fistPng, out st, out w, out h); int ox = t == 0 ? sx : fx, oy = t == 0 ? sy : fy;
+      for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = y * st + x * 4; if (b[i + 3] > 0) all[(y + oy) * WK + x + ox] = new byte[] { b[i], b[i + 1], b[i + 2], b[i + 3] }; }
+    }
+    double dx = x1 - x0, dy = y1 - y0, L = Math.Sqrt(dx * dx + dy * dy);
+    var sl = new Dictionary<int, byte[]>(); var fi = new Dictionary<int, byte[]>();
+    foreach (var kv in all) { int x = kv.Key % WK, y = kv.Key / WK; double d = (dx * (y0 - (y + 0.5)) + dy * ((x + 0.5) - x0)) / L; if (y > yBelow) d = -99; if (d <= 0) sl[kv.Key] = kv.Value; if (d > -1) fi[kv.Key] = kv.Value; }
+    var r1 = Save(sl, sleevePng, WK); var r2 = Save(fi, fistPng, WK);
+    return new int[] { r1[0], r1[1], r1[2], r1[3], r2[0], r2[1], r2[2], r2[3] };
+  }
+  static int[] Save(Dictionary<int, byte[]> set, string path, int WK) {
+    int mx = 99999, my = 99999, Mx = 0, My = 0;
+    foreach (var k in set.Keys) { int x = k % WK, y = k / WK; if (x < mx) mx = x; if (x > Mx) Mx = x; if (y < my) my = y; if (y > My) My = y; }
+    int w = Mx - mx + 1, h = My - my + 1; var o = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+    var d = o.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); var a = new byte[d.Stride * h];
+    foreach (var kv in set) { int x = kv.Key % WK - mx, y = kv.Key / WK - my; for (int c = 0; c < 4; c++) a[y * d.Stride + x * 4 + c] = kv.Value[c]; }
+    Marshal.Copy(a, 0, d.Scan0, a.Length); o.UnlockBits(d); o.Save(path, ImageFormat.Png); o.Dispose();
+    return new int[] { mx, my, w, h };
+  }
   // 잘린 장들을 시트의 자리로 다시 놓아 바탕 지운 시트와 견준다: 겹친 화소가 다른 수, 덮이지 않은 불투명 수(상자 안)
   public static int[] Recompose(string cutPath, string[] files, int[] xs, int[] ys, int[] boxes) { var z = new int[files.Length]; return Recompose(cutPath, files, xs, ys, boxes, z, z); }
   // cy1 · cn: 파일마다 뺀 시트 행 시작 · 줄 수(없으면 0). 뺀 줄은 덮인 것으로 센다
@@ -135,6 +158,17 @@ if (Test-Path $sheetCut) { Remove-Item $sheetCut }
 $outDir = if ($Out) { $Out } else { Join-Path $BraviRepo 'assets\art\opponents\bartolo' }
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $files = @(); $xs = @(); $ys = @(); $boxes = @(); $allcy = @(); $allcn = @()
+# 다각형을 시트의 (5,5) 화소색으로 덮은 사본에서 바탕을 지운 시트(계획 G06e)
+function New-MaskedCut([string]$src, $poly, [string]$tag) {
+  $s = New-Object System.Drawing.Bitmap($src); $b = New-Object System.Drawing.Bitmap($s.Width, $s.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $g = [System.Drawing.Graphics]::FromImage($b); $g.DrawImage($s, 0, 0, $s.Width, $s.Height)
+  $pts = @(); for ($i = 0; $i -lt $poly.Count; $i += 2) { $pts += New-Object System.Drawing.Point([int]$poly[$i], [int]$poly[$i + 1]) }
+  $br = New-Object System.Drawing.SolidBrush($s.GetPixel(5, 5)); $g.FillPolygon($br, [System.Drawing.Point[]]$pts)
+  $m = Join-Path $work "mask-$tag.png"; $b.Save($m); $g.Dispose(); $b.Dispose(); $s.Dispose(); $br.Dispose()
+  $mc = Join-Path $work "mask-$tag-cut.png"; if (Test-Path $mc) { Remove-Item $mc }
+  & (Join-Path $PSScriptRoot 'measure.ps1') -Src $m -Cut $mc | Out-Null
+  return $mc
+}
 foreach ($a in $arms) {
   $j = $a.Joint; $n = $a.Name; $f = $a.File; $g = @(1, 1, 1, 1)
   # 덧칸 SleeveCut(y1,y2; up 전용, 계획 G06b): 소매 조각에서 시트 행 y1..y2를 빼고 아래(어깨 쪽)를 위로 당긴다. 소매 위의 칼 · 주먹은 그대로라 관절은 그 줄 수만큼 위로 온다(Joint = 시트의 둥근 끝 중심)
@@ -163,11 +197,30 @@ foreach ($a in $arms) {
     $parts = @(@($n, $f, $s[0], $s[1], $s[2], $a.Cuff, 0, 2), @("${n}Fist", "${f}_fist", $s[0], ($a.Cuff - 2), $s[2], $g[1], 3, (33 -bor $cx[0])),
       @("${n}Sword", "${f}_sword", ($g[0] - $hx), ($g[1] - $hy), ($g[0] + $hx), ($g[1] + $hy), 4, 48), @("${n}Blade", "${f}_blade", $b[0], $b[1], $b[2], $b[3], 1, (16 -bor $cx[1])))
   }
+  # 덧칸(up 전용, 계획 G06e): SleeveTop = 소매 조각의 첫 행(없으면 Cuff). MaskSleeve · MaskFist(x,y 쌍의 다각형) = 그 안을 바탕색으로 덮은 시트 사본에서 소매 · 칼과 주먹을 따로 자른다(소맷부리가 굽을 때)
+  if ($a.Kind -eq 'up') {
+    if ($a.SleeveTop) { $parts[1][3] = [int]$a.SleeveTop }
+    if ($a.MaskSleeve -or $a.MaskFist) {
+      $sheetCutS = $sheetCut; $sheetCutF = $sheetCut
+      if ($a.MaskSleeve) { $sheetCutS = New-MaskedCut $Sheet $a.MaskSleeve 'sleeve' }
+      if ($a.MaskFist) { $sheetCutF = New-MaskedCut $Sheet $a.MaskFist 'fist' }
+      $parts[0] += $sheetCutF; $parts[1] += $sheetCutS; $parts[2] += $sheetCutF
+    }
+  }
   foreach ($p in $parts) {
+    $pcut = if ($p.Count -gt 8) { $p[8] } else { $sheetCut }
     $out = Join-Path $outDir ($p[1] + '.png'); $files += $out; $xs += $p[2]; $ys += $p[3]
     if ($scN -gt 0 -and $p[0] -eq $n) { [CutArms]::SetSleeveCut($scY, $scN); $cys += $scY; $cns += $scN } else { [CutArms]::SetSleeveCut(0, 0); $cys += 0; $cns += 0 }
-    $r = [CutArms]::Cut($sheetCut, $Sheet, $p[2], $p[3], $p[4], $p[5], $p[6], $g[0], $g[1], $g[2], $g[3], $p[7], $out)
+    $r = [CutArms]::Cut($pcut, $Sheet, $p[2], $p[3], $p[4], $p[5], $p[6], $g[0], $g[1], $g[2], $g[3], $p[7], $out)
     'part,{0},{1},{2},joint {3},{4},upp {5:0.0000},edge {6},cut-line {7},diff {8},bright {9}/{10},box {11},{12},{13},{14}' -f $p[0], $r[0], $r[1], ($j[0] - $p[2]), ($jy - $p[3]), $k, $r[2], $r[3], $r[4], $r[6], $r[5], $p[2], $p[3], $p[4], $p[5]
+  }
+  # CuffLine(x0,y0,x1,y1,yBelow; up 전용, 계획 G06e): Cuff를 가장 낮은 주먹 행에 두고 자른 뒤 소매 · 주먹을 두 점의 선으로 다시 가른다(위 오른쪽 = 주먹, yBelow 아래 행은 모두 소매). 두 조각은 꼭 맞는 상자로 다시 쓴다
+  if ($a.Kind -eq 'up' -and $a.CuffLine) {
+    $cl = [double[]]$a.CuffLine; $iS = $files.Count - 2; $iF = $files.Count - 1
+    $rs = [CutArms]::Resplit($files[$iS], $xs[$iS], $ys[$iS], $files[$iF], $xs[$iF], $ys[$iF], $cl[0], $cl[1], $cl[2], $cl[3], [int]$cl[4])
+    $xs[$iS] = $rs[0]; $ys[$iS] = $rs[1]; $xs[$iF] = $rs[4]; $ys[$iF] = $rs[5]
+    'resplit,{0},{1}x{2},joint {3},{4},origin {5},{6}' -f "${n}", $rs[2], $rs[3], ($j[0] - $rs[0]), ($jy - $rs[1]), $rs[0], $rs[1]
+    'resplit,{0}Fist,{1}x{2},origin {3},{4}' -f "${n}", $rs[6], $rs[7], $rs[4], $rs[5]
   }
   $boxes += $a.Box; $allcy += $cys; $allcn += $cns
 }

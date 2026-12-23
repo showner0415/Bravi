@@ -193,30 +193,30 @@ layers = Array[ExtResource("13_layer")]([SubResource("layer_aim"), SubResource("
 [sub_resource type="Resource" id="layer_knocked_sword"]
 script = ExtResource("13_layer")
 texture = ExtResource("26_knocked_sword")
-joint = Vector2(0, 854)
-units_per_px = Vector2(0.39, 0.39)
-tip = Vector2(430.5, 2.5)
+joint = Vector2(-154, 548)
+units_per_px = Vector2(0.423, 0.423)
+tip = Vector2(509.5, 5.5)
 part = -1
 
 [sub_resource type="Resource" id="layer_knocked"]
 script = ExtResource("13_layer")
 texture = ExtResource("27_knocked")
-joint = Vector2(51, 217)
-units_per_px = Vector2(0.39, 0.39)
+joint = Vector2(51, 238)
+units_per_px = Vector2(0.423, 0.423)
 part = 3
 
 [sub_resource type="Resource" id="layer_knocked_fist"]
 script = ExtResource("13_layer")
 texture = ExtResource("28_knocked_fist")
-joint = Vector2(50, 392)
-units_per_px = Vector2(0.39, 0.39)
-outline = PackedVector2Array(69, 2, 106, 18, 150, 54, 151, 70, 147, 86, 135, 107, 122, 121, 113, 126, 104, 126, 92, 139, 92, 168, 97, 172, 98, 178, 1, 178, 4, 170, 7, 168, 6, 130, 8, 123, 1, 105, 1, 91, 7, 81, 8, 69, 17, 58, 19, 47, 25, 37, 31, 33, 32, 26, 37, 18, 48, 8)
+joint = Vector2(-38, 310)
+units_per_px = Vector2(0.423, 0.423)
+outline = PackedVector2Array(107, 1, 124, 2, 155, 43, 161, 63, 167, 71, 169, 83, 167, 99, 156, 113, 127, 129, 108, 133, 100, 131, 92, 125, 57, 143, 27, 114, 1, 75, 6, 75, 27, 63, 31, 59, 36, 43, 43, 36, 49, 34, 57, 25, 68, 21, 79, 12, 89, 10, 93, 6)
 part = 4
 
 [sub_resource type="Resource" id="arm_knocked"]
 script = ExtResource("14_arm_art")
 key = &"armKnocked"
-rotation_deg = 175.1
+rotation_deg = 151.9
 layers = Array[ExtResource("13_layer")]([SubResource("layer_knocked_sword"), SubResource("layer_knocked"), SubResource("layer_knocked_fist")])
 
 [resource]
