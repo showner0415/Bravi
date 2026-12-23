@@ -47,7 +47,7 @@ if (-not $SkipImport) {
 
 $g3 = 15
 if ($SwingOff) { $g3 = 0 } elseif ($TrailPull) { $g3 = 5 }
-$counts = @{ A = 25; B = 21; C = 16; D = 35; E = 15; F = 11; G0 = 8; G1 = 32; G2 = 4; G3 = $g3; H = 4; I = 5; J = 4; K = 6; M = 62 }
+$counts = @{ A = 25; B = 21; C = 16; D = 35; E = 15; F = 11; G0 = 8; G1 = 32; G2 = 4; G3 = $g3; H = 4; I = 5; J = 4; K = 6; M = 79 }
 $counts["G"] = $counts["G0"] + $counts["G1"] + $counts["G2"] + $counts["G3"]
 $groups = if ($Group) { @($Group -split ',' | ForEach-Object { $_.Trim().ToUpper() } | Where-Object { $_ }) } else { @("A", "B", "C", "D", "E", "F", "G", "H") }
 $expected = 0

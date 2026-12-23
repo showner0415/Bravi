@@ -4,7 +4,7 @@ const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
 ## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
 ## 묶음 I(계획 R05a, 5장): I1 세라피나의 파고드는 찌르기 예비 동작 가운데 · I2 굴리엘모의 밀치기 예비 동작 가운데(밀착) · I3 밀쳐진 순간 뒤 0.2초 · I4 빠져서 받은 빈틈 · I5 굴리엘모의 큰 베기 예비 동작 가운데(밀착, I2와 실루엣을 견준다). 데이터(두 상대의 둘째 버릇)가 있어야 서므로 -Group I로만 돈다(기본 목록에 없다).
-## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 + G06d 22장 = 62장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
+## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 + G06d 22장 + G06e 17장 = 79장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
@@ -195,6 +195,13 @@ func _build_plan() -> void:
 		_plan.append({"group": "M", "kind": "m", "name": "M60-ugo-parry-shove", "stem": "opponent_14", "which": "parry_shove"})
 		_plan.append({"group": "M", "kind": "m", "name": "M61-vincenza-parry-shove", "stem": "opponent_18", "which": "parry_shove"})
 		_plan.append({"group": "M", "kind": "m", "name": "M62-guglielmo-parry-shove", "stem": "opponent_07", "which": "parry_shove"})
+		# 계획 G06e 8417: 베기 패리 열일곱(M63~M79), 차례는 hit_art_tests KNOCKED_STEMS
+		m_n = 63
+		for pair: Array in [["bartolo", "opponent_01"], ["bruno", "opponent_02"], ["lorenzo", "opponent_03"], ["agostino", "opponent_05"], ["beatrice", "opponent_06"], ["guglielmo", "opponent_07"],
+				["cornelia", "opponent_08"], ["bastiano", "opponent_10"], ["rosanna", "opponent_11"], ["ferruccio", "opponent_12"], ["marzia", "opponent_13"], ["serafina", "opponent_04"],
+				["ugo", "opponent_14"], ["zanobi", "opponent_15"], ["diamante", "opponent_16"], ["lamberto", "opponent_17"], ["vincenza", "opponent_18"]]:
+			_plan.append({"group": "M", "kind": "m", "name": "M%d-%s-parry-slash" % [m_n, pair[0]], "stem": pair[1], "which": "parry_slash"})
+			m_n += 1
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -469,6 +476,9 @@ func _find_attack(opponent: OpponentData, which: String) -> AttackData:
 			"big":
 				if atk.is_big and atk.chain.is_empty():
 					return atk
+			"slash":
+				if atk.direction != DT.Direction.CENTER and not atk.is_big and not atk.dive and not atk.shove and atk.chain.is_empty():
+					return atk
 			"dive":
 				if atk.dive:
 					return atk
@@ -483,6 +493,20 @@ func _find_attack(opponent: OpponentData, which: String) -> AttackData:
 	# 둘째 버릇의 반응(파고드는 찌르기 · 밀치기)도 찾는다(계획 R05a).
 	if which == "dive" or which == "shove":
 		return _find_reaction(opponent, which)
+	return null
+
+
+## 세라피나처럼 베기가 이어 붙는 타격(chain)의 뒷걸음에만 있는 상대용 — 기본 길이 못 찾을 때만 탄다.
+func _find_chain_slash(opponent: OpponentData) -> AttackData:
+	var pools: Array = [opponent.attacks]
+	for tier in opponent.tiers:
+		pools.append(tier.attacks)
+	for pool in pools:
+		for root in pool:
+			for step in root.chain:
+				var s := step as AttackData
+				if s != null and s.direction != DT.Direction.CENTER and not s.is_big and not s.dive and not s.shove:
+					return s
 	return null
 
 
@@ -1537,6 +1561,49 @@ func _m_tip_x(opp: OpponentView, art: OpponentArt) -> float:
 	return 0.0
 
 
+## INFO(판정에 안 씀): 쳐내진 팔 칼 층 tip의 전역 점. 칼 층이 없으면 (INF, INF).
+func _m_tip_point(opp: OpponentView, art: OpponentArt) -> Vector2:
+	var group := (opp.get("_arm_groups") as Dictionary).get(M_KNOCKED) as Node2D
+	for i in art.arm_knocked.layers.size():
+		var layer: ArmLayer = art.arm_knocked.layers[i]
+		if layer.part < 0 and layer.tip.x >= 0.0:
+			var sprite := group.get_child(i) as Sprite2D
+			return sprite.to_global(layer.tip + sprite.offset)
+	return Vector2(INF, INF)
+
+
+## INFO(판정에 안 씀): 점이 든 줄에서 몸통 그림의 칼 쪽(점이 있는 쪽) 불투명 끝까지의 화면 가로 거리, 바깥이 양수. 그 줄에 몸통이 없으면 "na".
+func _m_out_of(opp: OpponentView, point: Vector2) -> String:
+	var sprite := opp.call("_art_of", DT.Part.TORSO) as Sprite2D
+	if sprite == null or sprite.texture == null:
+		return "na"
+	var img := sprite.texture.get_image()
+	if img == null:
+		return "na"
+	if img.is_compressed():
+		img.decompress()
+	var pix := sprite.to_local(point) - sprite.offset
+	if sprite.centered:
+		pix += sprite.texture.get_size() * 0.5
+	var row := int(floor(pix.y))
+	if row < 0 or row >= img.get_height():
+		return "na"
+	var lo := -1
+	var hi := -1
+	for x in img.get_width():
+		if img.get_pixel(x, row).a > 0.5:
+			if lo < 0:
+				lo = x
+			hi = x
+	if lo < 0:
+		return "na"
+	var centre_x := sprite.to_global(sprite.offset + sprite.texture.get_size() * 0.5).x
+	var side := 1.0 if point.x >= centre_x else -1.0
+	var edge_pix := float(hi + 1) if side > 0.0 else float(lo)
+	var edge_global := sprite.to_global(Vector2(edge_pix, float(row)) + sprite.offset - (sprite.texture.get_size() * 0.5 if sprite.centered else Vector2.ZERO))
+	return "%.1f" % ((point.x - edge_global.x) * side)
+
+
 func _pose_m(item: Dictionary) -> void:
 	var core := _make_body_node(item["stem"])
 	var opp := _node.get("_opponent_view") as OpponentView
@@ -1545,6 +1612,14 @@ func _pose_m(item: Dictionary) -> void:
 	var atk := _find_attack(core.opponent_data, "thrust")
 	if atk == null:
 		atk = core.opponent_data.attacks[0]
+	if which == "parry_slash":
+		atk = _find_attack(core.opponent_data, "slash")
+		if atk == null:
+			atk = _find_chain_slash(core.opponent_data)
+		if atk == null:
+			item["ok"] = false
+			item["line"] = "NO SLASH ATTACK"
+			return
 	if which == "parry_cover":
 		atk = null
 		for candidate in core.opponent_data.attacks:
@@ -1628,7 +1703,7 @@ func _pose_m(item: Dictionary) -> void:
 			ok = head == state_head and shown == groups_before
 		"hit":
 			ok = head == art.head_hit.texture if has_head else head != null
-		"parry", "parry_cover", "parry_shove":
+		"parry", "parry_slash", "parry_cover", "parry_shove":
 			ok = head == state_head and (shown == [M_KNOCKED] if has_arm else shown == groups_before)
 			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"])
 			if which == "parry_cover":
@@ -1648,6 +1723,12 @@ func _pose_m(item: Dictionary) -> void:
 		var tip_x: float = _m_tip_x(opp, art) if has_arm and shown == [M_KNOCKED] else opp.sword_tip_global().x
 		var col := int(floor(tip_x / (_node.get_viewport_rect().size.x / 3.0)))
 		item["line"] += ",cover=%s,tip_col=%d" % [str(marks.get("columns", [])), col if col >= 0 and col <= 2 else -1]
+	if which.begins_with("parry"):
+		# 계획 G06e 8417 INFO(판정에 안 씀): 손 · 칼끝이 몸통 그림의 칼 쪽 끝에서 바깥으로 얼마나 나갔나(바깥이 양수)
+		var tip_pt := _m_tip_point(opp, art) if has_arm and shown == [M_KNOCKED] else Vector2(INF, INF)
+		if not tip_pt.is_finite():
+			tip_pt = opp.sword_tip_global()
+		item["line"] += ",hand_out=%s,tip_out=%s" % [_m_out_of(opp, (opp.get_node(^"Torso/Arm/Hand") as Node2D).global_position), _m_out_of(opp, tip_pt)]
 
 
 func _pose_i(item: Dictionary) -> void:

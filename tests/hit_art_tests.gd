@@ -14,6 +14,8 @@ const KNOCKED := &"armKnocked"
 const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
 const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13", "opponent_04", "opponent_14", "opponent_15", "opponent_16", "opponent_17", "opponent_18"]
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
+# G06e 8416: 쳐내진 팔을 제 층으로 다시 지은 상대. 비어 있으면 아래 ⓐ~ⓒ 띠는 돌지 않는다(C3에서 KNOCKED_STEMS 전부로).
+const REDO_STEMS: Array[String] = []
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)
 
@@ -176,6 +178,8 @@ func t860_hit_art_data() -> String:
 			continue
 		knocked_arts.append(k_opp.art)
 		_check_knocked(errs, stem, k_opp.art)
+		if REDO_STEMS.has(stem):
+			_check_knocked_redo(errs, stem, k_opp.art)
 	# 바르톨로 말고는 head_hit이 비어 있고, 쳐내진 팔은 위 열일곱(과 그 몸을 빌린 상대)만 가진다(남는 것은 멧돼지 하나).
 	var dir := DirAccess.open("res://data/opponents")
 	for file in dir.get_files():
@@ -228,6 +232,46 @@ func _check_knocked(errs: Array[String], stem: String, art: OpponentArt) -> void
 		if layer.part == 3:
 			same_units = same_units or sword_layer.units_per_px == layer.units_per_px
 	_expect(errs, same_units, "%s 칼 층 units_per_px가 armUp 칼 층 · 제 소매 층과 다름" % stem)
+
+
+## G06e 8416 ⓐ~ⓒ: 다시 지은 상대의 제 층 · 주먹 자리 · 칼 길이(데이터와 텍스처 크기만 쓴다).
+func _check_knocked_redo(errs: Array[String], stem: String, art: OpponentArt) -> void:
+	var up_layers: Array = []
+	for arm_art in art.arm_arts:
+		if arm_art.key == &"armUp":
+			up_layers = arm_art.layers
+	var k_sword: ArmLayer = null
+	var k_sleeve: ArmLayer = null
+	var k_fist: ArmLayer = null
+	for layer in art.arm_knocked.layers:
+		match layer.part:
+			-1: k_sword = layer
+			3: k_sleeve = layer
+			4: k_fist = layer
+	var u_sword: ArmLayer = null
+	var u_sleeve: ArmLayer = null
+	var u_fist: ArmLayer = null
+	for layer in up_layers:
+		match layer.part:
+			-1: u_sword = layer
+			3: u_sleeve = layer
+			4: u_fist = layer
+	if k_sword == null or k_sleeve == null or k_fist == null or u_sword == null or u_sleeve == null or u_fist == null:
+		errs.append("%s 층을 다 찾지 못함(redo)" % stem)
+		return
+	# ⓐ 제 층
+	_expect(errs, k_sleeve.texture != u_sleeve.texture and k_fist.texture != u_fist.texture, "%s 쳐내진 소매 · 주먹 층이 armUp의 것과 같음(redo ⓐ)" % stem)
+	# ⓑ 주먹 자리: 주먹 층 가운데를 rotation_deg만큼 돌린 점이 hand_at에서 주먹 폭의 0.3배 안
+	var k_center := (Vector2(k_fist.texture.get_size()) * 0.5 - k_fist.joint) * k_fist.units_per_px
+	var placed := k_center.rotated(deg_to_rad(art.arm_knocked.rotation_deg))
+	var fist_w := float(k_fist.texture.get_width()) * k_fist.units_per_px.x
+	_expect(errs, placed.distance_to(art.hand_at) <= fist_w * 0.3, "%s 주먹 자리가 hand_at에서 %.1f 떨어짐(주먹 폭 %.1f의 0.3배 초과, redo ⓑ)" % [stem, placed.distance_to(art.hand_at), fist_w])
+	# ⓒ 칼 길이: 주먹 가운데 → 칼끝 거리를 armUp과 견준다
+	var u_center := (Vector2(u_fist.texture.get_size()) * 0.5 - u_fist.joint) * u_fist.units_per_px
+	var k_len := (k_center - (k_sword.tip - k_sword.joint) * k_sword.units_per_px).length()
+	var u_len := (u_center - (u_sword.tip - u_sword.joint) * u_sword.units_per_px).length()
+	var ratio := k_len / maxf(u_len, 0.001)
+	_expect(errs, ratio >= 1.0 and ratio <= 1.10, "%s 칼 길이가 armUp의 %.3f배(1.00~1.10 밖, redo ⓒ)" % [stem, ratio])
 
 
 func t861_hit_art() -> String:
