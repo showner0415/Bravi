@@ -5019,3 +5019,12 @@ verifier 몫의 확인(메인은 수를 읽었다):
 - 5365. **(R11d — 판 R15의 UI 장)** 카운터 장 여덟을 `docs/reports/boards/R15/main-ui0/ui/`에 남겼다(`check.ps1 -Base HEAD -Head HEAD -Ui counter-washer,counter-lace-seq,counter-phys,counter-relic-extra,counter-dice-extra -Shots` — OK, 54초): `counter-washer-ledger` · `counter-washer-taken` · `counter-washer-hand` · `counter-lace-seq` · `counter-phys-bell` · `counter-phys3-bell` · `counter-relic-extra` · `counter-dice-extra`. PNG만 커밋한다.
 - 5366. **(R11d — 끝 물음)** "판 R15 먼저 / 다섯째 묶음 / 닫음"을 선택창으로 묻는다 — 사용자 몫. 답은 5367.
 - 5367. **(R11d — 끝 물음의 답)** **다섯째 묶음으로**(사용자 2026-12-15, 선택창). 판 R15는 미루고 다섯째 묶음의 첫 판으로 합친다(사용자가 해 보면 그때 묻는다 — 대신 고르지 않음). 다음은 `/clear` 뒤 R12(다섯째 묶음 로드맵 — 가지 `R12-roadmap`을 `R11d-audit`에서, planner부터 → 범위를 선택창으로 → 검토, 입력 BACKLOG R11d-1 · 판 R15의 물음). 판 번호는 R16부터.
+
+## 계획 Q02j — check를 한 번 걸면 끝까지 (2026-12-23)
+
+- 7135. **(Q02j — 덜 돈 FAIL)** 남은 단위가 있는 FAIL의 끝 줄은 `CHECK: FAIL (left N)`, 종료 코드는 1 그대로(272 · 201 · 166개가 남았는데 그냥 FAIL로 끝난 실행이 있었다).
+- 7136. **(Q02j — `-UntilDone`)** 바깥 고리 — check.ps1이 자기를 자식으로 되부른다(안쪽 고리는 전역 상태를 바퀴마다 되돌려야 해 위험). 바퀴마다 차례를 놓는다. `-Budget` 기본 450, `-NoCache` · `-Shots`와는 종료 2.
+- 7137. **(Q02j — FAIL 기록)** 한 `-UntilDone` 안에서만 그 부름이 쓴 FAIL 기록을 다시 쓰고, 시작했는데 기록이 없는 단위에는 FAIL 기록을 쓴다. 안 넘긴 부름은 실패한 단위를 지금처럼 다시 돌린다.
+- 7138. **(Q02j — 멈춤)** 나아가지 못한 바퀴 잇따라 2 · 차례 대기 합 60분 · 열쇠 바뀜 · 40바퀴.
+- 7139. **(Q02j — 믿는 바탕)** 믿는 표시를 생 트리 폴더에도 써 조상 50개 모두에서 닿게(전에는 문서 커밋 10개 뒤면 잃었다). 새 컴퓨터 · 가지는 깨끗한 트리의 `-Full` 한 번으로 바탕을 세운다(workflow.md).
+- 7140. **(Q02j — verifier의 꼴)** `-UntilDone -Budget 450` 한 번 · 알림까지 멈춤 · 한 번 보고. 실측 2026-12-23: verifier 15회 · 168분(중앙값 8.3분, 12-21은 1.4분), 180초 넘김 23번, 차례 대기 35분 이상. 탐침: 720초 명령이 끝까지 살고 알림에 깨어남.
