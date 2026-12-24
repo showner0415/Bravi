@@ -1530,7 +1530,42 @@ func _m_fist_shared(art: OpponentArt) -> bool:
 			base = l
 	if own == null or base == null:
 		return false
-	return own == base or (own.texture == base.texture and own.joint == base.joint and own.units_per_px == base.units_per_px)
+	if own == base or (own.texture == base.texture and own.joint == base.joint and own.units_per_px == base.units_per_px):
+		return true
+	# 결정 8460: 뒤집거나 다시 그린 제 층도 캔버스 · units · joint.y가 같고 joint.x가 같거나 거울이면 같은 손목 자리
+	if own.texture == null or base.texture == null:
+		return false
+	var w: float = base.texture.get_size().x
+	return own.texture.get_size().is_equal_approx(base.texture.get_size()) and own.units_per_px.is_equal_approx(base.units_per_px) and is_equal_approx(own.joint.y, base.joint.y) and (is_equal_approx(own.joint.x, base.joint.x) or is_equal_approx(own.joint.x, w - base.joint.x))
+
+
+## INFO(판정에 안 씀, 결정 8460): 쳐내진 팔 주먹 층의 불투명 화소 화면 AABB "x0,y0,x1,y1"(전역 좌표 = 1280x720 찍힌 장 화소, 회전 뒤). 못 재면 "na".
+func _m_fist_box(opp: OpponentView, art: OpponentArt) -> String:
+	var groups: Dictionary = opp.get("_arm_groups")
+	var group := groups.get(M_KNOCKED) as Node2D
+	if group == null:
+		return "na"
+	for i in art.arm_knocked.layers.size():
+		var layer: ArmLayer = art.arm_knocked.layers[i]
+		if layer.part != DT.Part.SWORD_HAND:
+			continue
+		var sprite := group.get_child(i) as Sprite2D
+		if sprite == null or sprite.texture == null:
+			return "na"
+		var img := sprite.texture.get_image()
+		if img == null:
+			return "na"
+		var rect := img.get_used_rect()
+		if rect.size.x <= 0 or rect.size.y <= 0:
+			return "na"
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for c: Vector2 in [Vector2(rect.position), Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), Vector2(rect.end)]:
+			var p := sprite.to_global(sprite.offset + c)
+			lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+			hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+		return "%d,%d,%d,%d" % [int(floor(lo.x)), int(floor(lo.y)), int(ceil(hi.x)), int(ceil(hi.y))]
+	return "na"
 
 
 ## INFO(판정에 안 씀): 쳐내진 팔 칼 층 tip의 전역 x - 주먹 층 가운데의 전역 x. 칼 층(part -1 · tip 있음)이 없으면 0.
@@ -1733,6 +1768,8 @@ func _pose_m(item: Dictionary) -> void:
 		if not tip_pt.is_finite():
 			tip_pt = opp.sword_tip_global()
 		item["line"] += ",hand_out=%s,tip_out=%s" % [_m_out_of(opp, (opp.get_node(^"Torso/Arm/Hand") as Node2D).global_position), _m_out_of(opp, tip_pt)]
+		if shown.has(M_KNOCKED):
+			item["line"] += ",fist_box=%s" % (_m_fist_box(opp, art) if has_arm else "na")
 
 
 func _pose_i(item: Dictionary) -> void:
