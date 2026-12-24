@@ -568,11 +568,6 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 		_art_key = OpponentArmArt.ARM
 		shown_pose = OpponentMotion.add(_pose, _feel.parried_pose(_sword_side, DISARM_EMPTY_HAND * float(_feel.scale_by_art.get(_art_name, 1.0))), 1.0)
 	_apply_pose(shown_pose, _dodge_k)
-	if _art != null:
-		var pinned := _art.pinned_arm_deg(shown_pose.arm_deg, _hit_moment, _hit_w, _disarmed, 1.0 if _sword_side == DT.Direction.LEFT else -1.0)
-		if pinned != shown_pose.arm_deg:
-			_arm.rotation_degrees = pinned
-			_sword.rotation_degrees = shown_pose.sword_deg - pinned - shown_pose.lean_deg
 	_show_arm_art(_art.arm_key_for_hit(_art_key, _hit_moment, _hit_w, _disarmed) if _art != null else _art_key)
 	if _disarmed:
 		_sword.visible = false

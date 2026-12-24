@@ -14,12 +14,8 @@ const KNOCKED := &"armKnocked"
 const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
 const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13", "opponent_04", "opponent_14", "opponent_15", "opponent_16", "opponent_17", "opponent_18"]
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
-# G06e 8416: 쳐내진 팔을 제 층으로 다시 지은 상대. 비어 있으면 아래 ⓐ~ⓒ 띠는 돌지 않는다(C3에서 KNOCKED_STEMS 전부로).
-const REDO_STEMS: Array[String] = ["opponent_03", "opponent_07"]
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)
-## T877이 메모리 그림에 거는 핀 각(결정 8437의 후보 30 · 38 · 45 가운데).
-const PIN_DEG := 38.0
 
 var _tree: SceneTree
 var _made: Array[Node] = []
@@ -30,7 +26,6 @@ func list(tree: SceneTree) -> Array:
 	return [
 		{"id": "T860", "name": "바르톨로의 맞은 머리 · 쳐내진 팔 그림 데이터: 머리는 head와 크기 · 관절 · 단위 · 알파가 같고 바뀐 화소는 얼굴 상자 안, 팔은 열쇠 · 층 · arm_arts 밖, 다른 상대는 칸 없음", "fn": t860_hit_art_data},
 		{"id": "T861", "name": "맞은 순간의 그림: 스침·유효타의 맞은 머리(코어 0.2초 뒤·예비 동작·피하기에서는 상태 머리), 열린 패리의 쳐내진 팔(닫힌 패리·휩쓸기·무장 해제에서는 없음), 칸 없는 그림은 옛 동작, 읽기 층의 자리는 그대로", "fn": t861_hit_art},
-		{"id": "T877", "name": "쳐내진 팔의 핀(G06f): 칸 없음은 옛 동작 그대로, 열린 패리 첫 틱의 팔 각이 pin_arm_deg(오른손은 부호 반대), 묶음이 꺼지는 틱에 튐 없음, 닫힌 패리 · 휩쓸기 · 스침 · 무장 해제에는 핀 없음, 접촉점은 Hand를 따름, 읽기 층 그대로", "fn": t877_pin_arm},
 	]
 
 
@@ -181,8 +176,6 @@ func t860_hit_art_data() -> String:
 			continue
 		knocked_arts.append(k_opp.art)
 		_check_knocked(errs, stem, k_opp.art)
-		if REDO_STEMS.has(stem):
-			_check_knocked_redo(errs, stem, k_opp.art)
 	# 바르톨로 말고는 head_hit이 비어 있고, 쳐내진 팔은 위 열일곱(과 그 몸을 빌린 상대)만 가진다(남는 것은 멧돼지 하나).
 	var dir := DirAccess.open("res://data/opponents")
 	for file in dir.get_files():
@@ -235,53 +228,6 @@ func _check_knocked(errs: Array[String], stem: String, art: OpponentArt) -> void
 		if layer.part == 3:
 			same_units = same_units or sword_layer.units_per_px == layer.units_per_px
 	_expect(errs, same_units, "%s 칼 층 units_per_px가 armUp 칼 층 · 제 소매 층과 다름" % stem)
-
-
-## G06e 8416 ⓐ~ⓒ: 다시 지은 상대의 제 층 · 주먹 자리 · 칼 길이(데이터와 텍스처 크기만 쓴다).
-func _check_knocked_redo(errs: Array[String], stem: String, art: OpponentArt) -> void:
-	var up_layers: Array = []
-	for arm_art in art.arm_arts:
-		if arm_art.key == &"armUp":
-			up_layers = arm_art.layers
-	var k_sword: ArmLayer = null
-	var k_sleeve: ArmLayer = null
-	var k_fist: ArmLayer = null
-	for layer in art.arm_knocked.layers:
-		match layer.part:
-			-1: k_sword = layer
-			3: k_sleeve = layer
-			4: k_fist = layer
-	var u_sword: ArmLayer = null
-	var u_sleeve: ArmLayer = null
-	var u_fist: ArmLayer = null
-	for layer in up_layers:
-		match layer.part:
-			-1: u_sword = layer
-			3: u_sleeve = layer
-			4: u_fist = layer
-	if k_sword == null or k_sleeve == null or k_fist == null or u_sword == null or u_sleeve == null or u_fist == null:
-		errs.append("%s 층을 다 찾지 못함(redo)" % stem)
-		return
-	# ⓐ 제 층
-	_expect(errs, k_sleeve.texture != u_sleeve.texture and k_fist.texture != u_fist.texture, "%s 쳐내진 소매 · 주먹 층이 armUp의 것과 같음(redo ⓐ)" % stem)
-	# ⓑ 주먹 자리: 주먹 층 가운데를 rotation_deg만큼 돌린 점이 hand_at에서 주먹 폭의 0.3배 안
-	var k_center := (Vector2(k_fist.texture.get_size()) * 0.5 - k_fist.joint) * k_fist.units_per_px
-	var placed := k_center.rotated(deg_to_rad(art.arm_knocked.rotation_deg))
-	var fist_w := float(k_fist.texture.get_width()) * k_fist.units_per_px.x
-	# G06f 8433: 핀 그림의 목표점은 대기 주먹의 가운데(rest_fist), 아니면 hand_at 그대로
-	var target := art.hand_at
-	if art.arm_knocked.pin_arm:
-		target = art.hand_at + (Vector2(art.hand.texture.get_size()) * 0.5 - art.hand.joint) * art.hand.units_per_px
-	_expect(errs, placed.distance_to(target) <= fist_w * 0.3, "%s 주먹 자리가 목표점에서 %.1f 떨어짐(주먹 폭 %.1f의 0.3배 초과, redo ⓑ)" % [stem, placed.distance_to(target), fist_w])
-	# ⓒ 칼 길이: 주먹 가운데 → 칼끝 거리를 armUp과 견준다
-	var u_center := (Vector2(u_fist.texture.get_size()) * 0.5 - u_fist.joint) * u_fist.units_per_px
-	var k_len := (k_center - (k_sword.tip - k_sword.joint) * k_sword.units_per_px).length()
-	var u_len := (u_center - (u_sword.tip - u_sword.joint) * u_sword.units_per_px).length()
-	var ratio := k_len / maxf(u_len, 0.001)
-	_expect(errs, ratio >= 1.0 and ratio <= 1.10, "%s 칼 길이가 armUp의 %.3f배(1.00~1.10 밖, redo ⓒ)" % [stem, ratio])
-	# ⓔ G06f 8437: 핀 각은 20~50(45 더하기는 예비와 헷갈렸다)
-	if art.arm_knocked.pin_arm:
-		_expect(errs, art.arm_knocked.pin_arm_deg >= 20.0 and art.arm_knocked.pin_arm_deg <= 50.0, "%s pin_arm_deg %.1f가 20~50 밖(redo ⓔ)" % [stem, art.arm_knocked.pin_arm_deg])
 
 
 func t861_hit_art() -> String:
@@ -400,130 +346,4 @@ func t861_hit_art() -> String:
 		_expect(errs, _head_texture(plain_view) == plain_head, "⑨ %s 스침이 머리를 바꿈" % path)
 		_feed(plain_view, plain_core, _parry({"attack": plain_thrust}), pt + 1.0)
 		_expect(errs, _shown_groups(plain_view) == plain_groups and _plain_arm_visible(plain_view) == plain_arm, "⑨ %s 열린 패리가 팔을 바꿈" % path)
-	return _result(errs)
-
-
-func _slash_of(opp: OpponentData) -> AttackData:
-	for atk in opp.attacks:
-		if atk.direction != DT.Direction.CENTER and not atk.is_big and not atk.dive and not atk.sweep and atk.chain.is_empty():
-			return atk
-	return null
-
-
-## 쳐내진 팔 칸을 메모리로 채운 사본. bare면 칸을 비운다(칸 없는 원본의 대용).
-func _pin_opp(pin: bool, deg: float, side: int, bare := false) -> OpponentData:
-	var opp := _filled_opponent()
-	opp.sword_side = side
-	opp.art.arm_knocked.pin_arm = pin
-	opp.art.arm_knocked.pin_arm_deg = deg
-	if bare:
-		opp.art.arm_knocked = null
-	return opp
-
-
-func _snap(view: OpponentView) -> Dictionary:
-	var arm := view.get_node(^"Torso/Arm") as Node2D
-	var hand := view.get_node(^"Torso/Arm/Hand") as Node2D
-	var sword := view.get_node(^"Torso/Arm/Hand/Sword") as Node2D
-	return {"arm": arm.rotation_degrees, "hand": hand.global_position, "shoulder": arm.global_position, "sword": sword.rotation_degrees,
-			"c_hand": view.contact_point(DT.Part.SWORD_HAND), "c_arm": view.contact_point(DT.Part.SWORD_ARM),
-			"knocked": _shown_groups(view).has(KNOCKED), "labels": _label_points(view)}
-
-
-## 회수에서 mode의 사건을 먹이고 사건 직후 틱부터 ticks틱 더 돌려 틱마다 기록한다.
-func _run_parry(opp: OpponentData, atk: AttackData, mode: String, ticks: int) -> Array[Dictionary]:
-	var weapon: WeaponData = load(WEAPON_PATH)
-	var view := _spawn_view()
-	var core := States.make_core(false)
-	view.setup(opp, weapon, true)
-	if mode == "sweep":
-		var sweep := AttackData.new()
-		sweep.sweep = true
-		sweep.chain.append(AttackData.new())
-		view.on_event({"type": DuelRecord.TELL_START, "attack": sweep})
-	var t := States.put(core, DT.OpponentState.RECOVERY, atk, 0.5, DT.Distance.ENGAGE)
-	view.update_view(core, t, 0.0)
-	var ev := _parry({"attack": atk})
-	if mode == "closed":
-		ev["closed"] = true
-	elif mode == "sweep":
-		ev["result"] = DT.StrikeResult.BLOCKED
-	_feed(view, core, _graze() if mode == "graze" else ev, t)
-	if mode == "disarm":
-		view.start_disarm()
-		view.update_view(core, t, 0.0)
-	var rec: Array[Dictionary] = [_snap(view)]
-	for i in range(1, ticks + 1):
-		view.update_view(core, t + float(i) * DELTA, DELTA)
-		rec.append(_snap(view))
-	return rec
-
-
-## 같은 틱 수의 두 기록에서 팔 각 · 칼 지역 각 · Hand 전역 점이 같은지(차 0).
-func _expect_same_run(errs: Array[String], tag: String, a: Array[Dictionary], b: Array[Dictionary]) -> void:
-	for i in a.size():
-		var same := absf(float(a[i]["arm"]) - float(b[i]["arm"])) <= 0.000001 and absf(float(a[i]["sword"]) - float(b[i]["sword"])) <= 0.000001
-		same = same and (a[i]["hand"] as Vector2).distance_to(b[i]["hand"] as Vector2) <= 0.0001
-		if not same:
-			errs.append("%s 틱 %d에서 팔 · 칼 · 손이 다름" % [tag, i])
-			return
-
-
-## 앞 틱 값의 1.5배 이하(앞 값이 문턱 미만이면 문턱의 3배 이하)면 튐이 아니다(v1.1).
-func _no_jump(now: float, prev: float, floor_value: float) -> bool:
-	if prev < floor_value:
-		return now <= 3.0 * floor_value
-	return now <= 1.5 * prev
-
-
-func t877_pin_arm() -> String:
-	var errs: Array[String] = []
-	var left := DT.Direction.LEFT
-	var base_opp := _pin_opp(false, 0.0, left)
-	var thrust := _thrust_of(base_opp)
-	var slash := _slash_of(base_opp)
-	if thrust == null or slash == null:
-		return "찌르기 또는 베기 공격을 못 찾음"
-	# ① 칸 없음: pin_arm 거짓인 사본 = 칸 없는 원본(열린 패리 30틱)
-	_expect_same_run(errs, "① 찌르기", _run_parry(_pin_opp(false, 0.0, left), thrust, "open", 30), _run_parry(_pin_opp(false, 0.0, left, true), thrust, "open", 30))
-	_expect_same_run(errs, "① 베기", _run_parry(_pin_opp(false, 0.0, left), slash, "open", 30), _run_parry(_pin_opp(false, 0.0, left, true), slash, "open", 30))
-	for atk: AttackData in [thrust, slash]:
-		var name := "찌르기" if atk == thrust else "베기"
-		for side: int in [left, DT.Direction.RIGHT]:
-			var out := 1.0 if side == left else -1.0
-			var run := _run_parry(_pin_opp(true, PIN_DEG, side), atk, "open", 30)
-			# ② 첫 틱의 팔 각
-			_expect(errs, absf(float(run[0]["arm"]) - PIN_DEG * out) <= 0.01, "② %s 쪽%d 첫 틱 팔 각 %.3f (기대 %.1f)" % [name, side, float(run[0]["arm"]), PIN_DEG * out])
-			# ③ 묶음이 꺼지는 틱의 튐
-			var off := -1
-			for i in range(1, run.size()):
-				if bool(run[i - 1]["knocked"]) and not bool(run[i]["knocked"]):
-					off = i
-					break
-			if off < 2:
-				errs.append("③ %s 쪽%d 묶음이 꺼지는 틱을 못 찾음" % [name, side])
-			else:
-				var d_now := absf(float(run[off]["arm"]) - float(run[off - 1]["arm"]))
-				var d_prev := absf(float(run[off - 1]["arm"]) - float(run[off - 2]["arm"]))
-				_expect(errs, _no_jump(d_now, d_prev, 0.2), "③ %s 쪽%d 꺼지는 틱 팔 각 차 %.3f (앞 틱 %.3f)" % [name, side, d_now, d_prev])
-				var m_now := (run[off]["hand"] as Vector2).distance_to(run[off - 1]["hand"] as Vector2)
-				var m_prev := (run[off - 1]["hand"] as Vector2).distance_to(run[off - 2]["hand"] as Vector2)
-				_expect(errs, _no_jump(m_now, m_prev, 0.3), "③ %s 쪽%d 꺼지는 틱 손 이동 %.3f (앞 틱 %.3f)" % [name, side, m_now, m_prev])
-			# ⑤ 접촉점: 핀 동안 손은 Hand 전역 점, 팔은 어깨 · Hand의 가운데
-			for i in run.size():
-				if not bool(run[i]["knocked"]):
-					continue
-				var hand_pt := run[i]["hand"] as Vector2
-				_expect(errs, (run[i]["c_hand"] as Vector2).distance_to(hand_pt) <= 0.0001, "⑤ %s 쪽%d 틱 %d 손 접촉점이 Hand와 다름" % [name, side, i])
-				_expect(errs, (run[i]["c_arm"] as Vector2).distance_to(((run[i]["shoulder"] as Vector2) + hand_pt) * 0.5) <= 0.0001, "⑤ %s 쪽%d 틱 %d 팔 접촉점이 가운데와 다름" % [name, side, i])
-			# ⑥ 읽기 층: 핀 없는 사본과 틱마다 같은 자리
-			var plain := _run_parry(_pin_opp(false, 0.0, side), atk, "open", 30)
-			for i in run.size():
-				var run_labels := run[i]["labels"] as Array
-				var plain_labels := plain[i]["labels"] as Array
-				for j in run_labels.size():
-					_expect(errs, (run_labels[j] as Vector2).distance_to(plain_labels[j] as Vector2) <= 0.01, "⑥ %s 쪽%d 틱 %d 읽기 층 %d가 움직임" % [name, side, i, j])
-	# ④ 걸리지 않음: 닫힌 패리 · 휩쓸기 · 스침 · 무장 해제 뒤는 핀 없는 사본과 같다
-	for mode: String in ["closed", "sweep", "graze", "disarm"]:
-		_expect_same_run(errs, "④ " + mode, _run_parry(_pin_opp(true, PIN_DEG, left), thrust, mode, 8), _run_parry(_pin_opp(false, 0.0, left), thrust, mode, 8))
 	return _result(errs)

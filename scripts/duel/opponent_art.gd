@@ -61,14 +61,6 @@ func arm_key_for_hit(key: StringName, moment: StringName, w: float, disarmed: bo
 	return key
 
 
-## 핀 건 쳐내진 팔의 각(G06f 8432): arm_key_for_hit이 쳐내진 묶음을 고르는 조건과 같을 때만 arm_deg를 pin_arm_deg × out으로 끌어간다. a는 w = 0.25에서 0이라 튐이 없다(8436).
-func pinned_arm_deg(arm_deg: float, moment: StringName, w: float, disarmed: bool, out: float) -> float:
-	if arm_knocked == null or not arm_knocked.pin_arm or disarmed or w < HIT_ART_MIN_W or moment != HitFeel.PARRY_OPEN:
-		return arm_deg
-	var a := clampf((w - HIT_ART_MIN_W) / (1.0 - HIT_ART_MIN_W), 0.0, 1.0)
-	return lerpf(arm_deg, arm_knocked.pin_arm_deg * out, a)
-
-
 ## 묶음을 만들 때 쓰는 팔 그림 전부(arm_arts + arm_knocked).
 func all_arm_arts() -> Array[ArmArt]:
 	var all: Array[ArmArt] = arm_arts.duplicate()

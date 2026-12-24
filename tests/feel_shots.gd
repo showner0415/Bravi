@@ -1533,49 +1533,6 @@ func _m_fist_shared(art: OpponentArt) -> bool:
 	return own == base or (own.texture == base.texture and own.joint == base.joint and own.units_per_px == base.units_per_px)
 
 
-## 점 둘레(반지름 radius_px 화소)에 불투명 화소가 있나. 스프라이트는 centered가 아니다(_m_fist와 같은 가정).
-func _m_opaque_near(sprite: Sprite2D, point: Vector2, radius_px: float) -> bool:
-	var img := sprite.texture.get_image()
-	if img == null:
-		return false
-	if img.is_compressed():
-		img.decompress()
-	var pix := sprite.to_local(point) - sprite.offset
-	var r := int(ceil(radius_px))
-	for dy in range(-r, r + 1):
-		for dx in range(-r, r + 1):
-			if Vector2(dx, dy).length() > radius_px:
-				continue
-			var x := int(floor(pix.x)) + dx
-			var y := int(floor(pix.y)) + dy
-			if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() and img.get_pixel(x, y).a > 0.5:
-				return true
-	return false
-
-
-## 핀 그림(G06f 8433 · 8438): 주먹 가운데와 rest_fist의 거리, Hand가 소매 · 주먹 위인가, 어깨–Hand의 가운데가 소매 위인가, 주먹 가운데 점.
-func _m_pin_info(opp: OpponentView, art: OpponentArt) -> Dictionary:
-	var group := (opp.get("_arm_groups") as Dictionary).get(M_KNOCKED) as Node2D
-	var hand := opp.get_node(^"Torso/Arm/Hand") as Node2D
-	var arm := opp.get_node(^"Torso/Arm") as Node2D
-	var rest_pt := hand.to_global(art.hand.texture.get_size() * 0.5 * art.hand.units_per_px - art.hand.joint * art.hand.units_per_px)
-	var centre := rest_pt
-	var hand_on := false
-	var arm_on := false
-	var mid := (arm.global_position + hand.global_position) * 0.5
-	for i in art.arm_knocked.layers.size():
-		var layer: ArmLayer = art.arm_knocked.layers[i]
-		var sprite := group.get_child(i) as Sprite2D
-		var radius := 3.0 / maxf(layer.units_per_px.x, 0.0001)
-		if layer.part == DT.Part.SWORD_HAND:
-			centre = sprite.to_global(sprite.offset + sprite.texture.get_size() * 0.5)
-			hand_on = hand_on or _m_opaque_near(sprite, hand.global_position, radius)
-		elif layer.part == DT.Part.SWORD_ARM:
-			hand_on = hand_on or _m_opaque_near(sprite, hand.global_position, radius)
-			arm_on = arm_on or _m_opaque_near(sprite, mid, 0.0)
-	return {"rest_d": centre.distance_to(rest_pt), "hand_on": hand_on, "arm_on": arm_on, "centre": centre}
-
-
 ## INFO(판정에 안 씀): 쳐내진 팔 칼 층 tip의 전역 x - 주먹 층 가운데의 전역 x. 칼 층(part -1 · tip 있음)이 없으면 0.
 func _m_tip_dx(opp: OpponentView, art: OpponentArt) -> float:
 	var groups: Dictionary = opp.get("_arm_groups")
@@ -1743,11 +1700,6 @@ func _pose_m(item: Dictionary) -> void:
 		shared = _m_fist_shared(art)
 		fist = _m_fist(opp, art)
 		tip_dx = _m_tip_dx(opp, art)
-	var pin := {}
-	if has_arm and art.arm_knocked.pin_arm:
-		pin = _m_pin_info(opp, art)
-		fist["d"] = pin["rest_d"]
-	var pin_ok: bool = pin.is_empty() or (bool(pin["hand_on"]) and bool(pin["arm_on"]))
 	match which:
 		"graze":
 			ok = (head == art.head_hit.texture if has_head else head == state_head) and shown == groups_before
@@ -1757,14 +1709,14 @@ func _pose_m(item: Dictionary) -> void:
 			ok = head == art.head_hit.texture if has_head else head != null
 		"parry", "parry_slash", "parry_cover", "parry_shove":
 			ok = head == state_head and (shown == [M_KNOCKED] if has_arm else shown == groups_before)
-			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"]) and pin_ok
+			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"])
 			if which == "parry_cover":
 				ok = ok and not marks.is_empty() and marks["live"] and (_node.get_node(^"CoverMarks") as CanvasItem).is_visible_in_tree()
 		"parry_later":
 			ok = head == state_head and shown == groups_before
 		"parry_disarm":
 			ok = not shown.has(M_KNOCKED) and opp.is_disarmed() and opp.flying_sword() != null
-			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"]) and pin_ok
+			ok = ok and (shared or fist["d"] <= M_FIST_LIMIT * fist["w"])
 	var diff := _label_diff(labels, _label_points(opp))
 	item["ok"] = ok and diff <= 0.01
 	var arm_deg := (opp.get_node(^"Torso/Arm") as Node2D).rotation_degrees
@@ -1781,8 +1733,6 @@ func _pose_m(item: Dictionary) -> void:
 		if not tip_pt.is_finite():
 			tip_pt = opp.sword_tip_global()
 		item["line"] += ",hand_out=%s,tip_out=%s" % [_m_out_of(opp, (opp.get_node(^"Torso/Arm/Hand") as Node2D).global_position), _m_out_of(opp, tip_pt)]
-		if not pin.is_empty():
-			item["line"] += ",pin=1,fist_ref=rest,hand_on=%d,arm_on=%d,fist_out=%s" % [int(pin["hand_on"]), int(pin["arm_on"]), _m_out_of(opp, pin["centre"] as Vector2)]
 
 
 func _pose_i(item: Dictionary) -> void:

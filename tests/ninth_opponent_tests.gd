@@ -265,8 +265,8 @@ const OTHER_ART_SHA := {
 	"beatrice": "82cac6a25a3f754288ecd29282cffb569ec881c24d0f8a11a6c8bfd8d4d5d0bc",
 	"bruno": "dea82616dc343280643a666565d446d5f611572cdcda19ebed8bb1ba41eb2bb9",
 	"cornelia": "8aaedde7be39d625ea31f189d87316a298652576b242c0d4b8a5cb93c6954f31",
-	"guglielmo": "96bd50089a7080a9b4c7a7d5289b5638c060f6c2e264f023bbd132efbdd027b9",
-	"lorenzo": "dc7422efa00da83c43bbf7f6d9dde818547e59765360297326ca1752054ef7e0",
+	"guglielmo": "56522151439ad0cde1dd3acbb132f72d72d49c3e412dc93ba3ffba69fa892a33",
+	"lorenzo": "8601c89f28b88f740a6bd3bb504acd14eb068008bf45267754d7754621368e75",
 	"serafina": "a3368819bc66b2df778d431cb826d6736d9a518fbe6a5b1809cb38a10a9dbdb6",
 }
 ## 식으로 센 상자 중심(뿌리 단위, 위가 음수). 058c 작업 4(measure-S2-P1a의 formula 줄)가 잰 값이고 ±2단위가 허용이다.
