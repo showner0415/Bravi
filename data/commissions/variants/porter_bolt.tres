@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/tomaso.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 2
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+short_penalty_max = 25
+partial_scores = PackedInt32Array(0, 30)
+
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "그 아가씨가 한 번도 못 찔렀다는 말에 짐주인 얼굴이 벌게졌답니다. 한동안은 도둑 소리가 없겠지요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 4
+count = 4
+line = "찌르는 족족 받아넘기셨다지요. 건너편 의뢰소 장부에 뭐라 적힐지 궁금합니다."
+
+[resource]
+script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
+client_name = "품팔이 토마소"
+door_hint = "짐 수 적힌 나무패를 품에 안고 있다"
+dialogue = "짐주인이 짐 수가 모자랄 때마다 저를 도둑이라 부릅니다. 이번엔 건너편 의뢰소 세라피나 아가씨를 대리로 세워 결투장까지 보냈습니다. 그 아가씨는 물러서서 헛치게 하면 다음엔 파고들어 찌른답니다.
+짐주인이 걸었습니다. 그 칼을 두 번 떨어뜨리면 도둑 소리를 거두겠답니다. 피를 보면 치료비는 제 몫입니다. 찌르기를 받아넘기면 칼이 튕긴다지요. 그때 칼 쥔 손을 치십시오."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 24
+tip_max = 12
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "칼이 두 번 떨어지자 짐주인이 입을 다물었습니다. 다음 셈이 안 맞는 날까지는요."
+decline_line = "그렇습니까. 그럼 한동안 더 도둑으로 불리겠습니다."
+fail_line = "칼이 그대로였답니다. 짐주인이 또 저를 도둑이라 하겠지요. 보수는 못 드립니다."
+partial_line = "칼이 한 번뿐이었거나 피를 봤답니다. 치료비가 붙으니 그만큼 덜어 드리겠습니다."
+haggle_agree_line = "그 값이면 되겠습니다. 대신 피는 한 방울도 안 됩니다."
+haggle_refuse_line = "더는 어렵습니다. 처음 값으로 하지요. 덤도 줄이겠습니다."

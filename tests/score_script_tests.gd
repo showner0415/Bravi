@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 236
+const ROW_COUNT := 238
 const KIND_COUNT := 13
 
 
@@ -638,6 +638,10 @@ func _rows() -> Array[Dictionary]:
 		straw_ok.append_array(_gap(t, 1.5, AR.GRAZE))
 	rows.append(_row(straw_known, "아는 손", straw_ok, win, 100, 100, true))
 	rows.append(_row(straw_known, "게으른 손", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_HAND)], timeout, 0, 70, false))
+	# R13k3 새 판 porter_bolt(5534): 값이 straw_credit과 같은 조건이라 같은 두 줄.
+	var bolt_known := VARIANTS + "porter_bolt.tres"
+	rows.append(_row(bolt_known, "아는 손", straw_ok, win, 100, 100, true))
+	rows.append(_row(bolt_known, "게으른 손", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_HAND)], timeout, 0, 70, false))
 	rows.append(_row(busker_known, "박수 참",
 		[_tell(3.0), _feint(3.8), _strike(4.5, SR.PARRIED), _tell(8.0), _feint(8.8), _strike(9.5, SR.PARRIED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(busker_known, "속은 칼",

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_provoke")
@@ -15,8 +16,21 @@ finish_part = 0
 hit_penalty = 30
 trigger_note = "붙은 채 상대가 2번 치면"
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "그 양반이 당신 몸에 줄 하나 못 세웠다는구려. 반대쪽에 건 사람들이 배당표를 찢었소."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 4
+count = 2
+line = "제빵사 팔뚝에서 나온 칼을 죄다 받아넘겼다지? 노름판이 벌써 그 얘기로 다음 판을 걸고 있소."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "노름꾼 가스파로"
 door_hint = "배당표를 손가락으로 두드린다"
 dialogue = "광장 노름판에 새 판이 섰소. 제빵사 굴리엘모의 머리에 먼저 줄이 서느냐. 배당이 크니 나는 당신 쪽에 걸었소. 그 양반은 붙어 있으면 셋째에 밀치오.

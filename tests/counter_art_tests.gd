@@ -42,7 +42,7 @@ const PORTRAITS := {
 	"town_gown_1.tres": "sandro.png", "town_gown_2.tres": "ferruccio.png", "town_gown_3.tres": "sandro.png", "town_gown_4.tres": "sandro.png",
 	"draper_awning.tres": "emilio.png", "customs_dice.tres": "gasparo.png",
 	"masterpiece_1.tres": "lucia.png", "masterpiece_2.tres": "lucia.png", "masterpiece_3.tres": "lucia.png", "wedding_1.tres": "giovanna.png", "wedding_2.tres": "giovanna.png", "wedding_3.tres": "giovanna.png",
-	"master_sweep.tres": "agostino.png", "porter_splash.tres": "tomaso.png",
+	"master_sweep.tres": "agostino.png", "porter_splash.tres": "tomaso.png", "porter_bolt.tres": "tomaso.png",
 	"relic_1.tres": "benedetto.png", "relic_2.tres": "benedetto.png", "relic_3.tres": "benedetto.png", "relic_4.tres": "benedetto.png", "physician_1.tres": "taddeo.png", "physician_2.tres": "taddeo.png", "physician_3.tres": "taddeo.png",
 	"straw_credit.tres": "gemma.png", "busker_song.tres": "fulvio.png",
 	"pair_busker.tres": "fulvio.png", "pair_straw.tres": "gemma.png", "straw_stall.tres": "gemma.png", "busker_ballad.tres": "fulvio.png",

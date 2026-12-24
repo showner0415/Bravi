@@ -34,7 +34,7 @@ const DETAIL_HEIGHT := 290.0
 ## R13d D6의 "더 줌" 낱말 — INTENT_DONE 줄만 꼭 쓰고 나머지는 쓰지 않는다(5429).
 const MONEY_WORDS: Array[String] = ["더 얹", "더 드리", "더 드릴", "더 쳐 드", "더 주겠", "더 줄게"]
 ## 진짜 판 가운데 칸이 있는 것의 표(R13g · R13k가 고친다). 사본 first_blood_pre_gown은 first_blood와 같은 줄.
-const REAL_TABLE: Array[String] = ["feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_pre_gown", "first_blood_usurer", "first_blood_usurer_pre_exam", "proxy_challenge", "ines_fair", "ines_topple", "ines_topple_proud", "throw_match"]
+const REAL_TABLE: Array[String] = ["feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_pre_gown", "first_blood_usurer", "first_blood_usurer_pre_exam", "proxy_challenge", "ines_fair", "ines_topple", "ines_topple_proud", "throw_match", "master_sweep", "bet_head", "porter_bolt"]
 
 var _tree: SceneTree
 var _d := Day.new()

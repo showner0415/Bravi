@@ -329,7 +329,7 @@ func t520_provoke_data() -> String:
 	# ④ 의뢰 트리의 수
 	# R13g — 126 + 이네스 판 다섯 · 에밀리오 · 클라라 사본 둘
 	# R13j — 짝 판 넷
-	_expect(errs, real.size() == 139, "[④] 의뢰 트리의 수 %d, 기대 139" % real.size())
+	_expect(errs, real.size() == 140, "[④] 의뢰 트리의 수 %d, 기대 140" % real.size())
 	return _result(errs)
 
 

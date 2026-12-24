@@ -20,6 +20,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T623", "name": "R13i 1~30일 자리: 새 머리 날 16 · 20 · 28 · 꼬리 0 · 31일 뒤 지문 · throw_match [1, 3] · master_sweep 6 · porter_splash 9 · 새 날 셋의 꼴", "fn": t623_days},
 		{"id": "T627", "name": "R13i 바닥 길 넷: 2~30일을 1일차 셋을 다 맡은 손의 플래그로 거르면 chains 판과 플래그 문 있는 이야기 판을 뺀 수가 넷 이상", "fn": t627_floor},
 		{"id": "T633", "name": "R13i2 쉬운 판 둘: 3일차 straw_credit · 9일차 busker_song의 자리 · 1~30일에 하나씩 · 플래그 짝 덧조건 덤 0", "fn": t633_easy_boards},
+		{"id": "T638", "name": "R13k3 무장 해제 판: porter_bolt는 17 · 26일차 · 대금업자 바로 앞 · 꼴 · 반증", "fn": t638_bolt_board},
 	]
 
 
@@ -250,4 +251,82 @@ func t633_easy_boards() -> String:
 		fake4.base_guests = (fake30[3] as DayData).base_guests
 		fake30[3] = fake4
 		_expect(errs, _stem_days(fake30, 1, "straw_credit") == [3, 4], "[T633 ⑤ 반증] 4일차에 더한 straw_credit를 못 잡음")
+	return _ok(errs)
+
+
+## porter_bolt 바로 뒤의 줄기를 날마다(선 날만, 마지막 칸이면 "-").
+func _bolt_next_stems(days: Array) -> Array[String]:
+	var found: Array[String] = []
+	for day: DayData in days:
+		if day == null:
+			continue
+		for i in day.commissions.size():
+			if _stem(day.commissions[i]) == "porter_bolt":
+				found.append(_stem(day.commissions[i + 1]) if i + 1 < day.commissions.size() else "-")
+	return found
+
+
+## porter_bolt의 꼴: 무장 해제 하나(둘) · 세라피나 · 플래그 짝 덧조건 덤 뜻 0 · 문 단서 있음. 어긋난 줄을 돌려준다.
+func _bolt_shape_problems(c: Commission) -> Array[String]:
+	var problems: Array[String] = []
+	if c == null:
+		problems.append("의뢰가 없음")
+		return problems
+	if c.conditions.size() != 1 or not (c.conditions[0] is DisarmCondition):
+		problems.append("조건이 DisarmCondition 하나가 아님")
+	elif (c.conditions[0] as DisarmCondition).disarms_needed != 2:
+		problems.append("disarms_needed가 2가 아님")
+	if c.opponent == null or c.opponent.resource_path.get_file() != "opponent_04.tres":
+		problems.append("상대가 opponent_04가 아님")
+	if not (c.requires_flags.is_empty() and c.sets_flags.is_empty() and c.excluded_flags.is_empty() and c.success_flags.is_empty()):
+		problems.append("플래그가 있음")
+	if c.partner != null:
+		problems.append("짝이 있음")
+	if not c.modifiers.is_empty():
+		problems.append("덧조건이 있음")
+	if c.extra_order != null:
+		problems.append("덤 주문이 있음")
+	if c.intent != null:
+		problems.append("뜻(intent)이 있음")
+	if c.door_hint.is_empty():
+		problems.append("door_hint가 비어 있음")
+	return problems
+
+
+func t638_bolt_board() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	_expect(errs, schedule != null, "[T638] 일정을 읽지 못함")
+	if schedule == null:
+		return _ok(errs)
+	# ① 1~30일에서 선 날 ② 그 날들의 바로 뒤 칸
+	var days30: Array = _real_days(schedule, 1, 30)
+	var bolt_days := _stem_days(days30, 1, "porter_bolt")
+	_expect(errs, bolt_days == [17, 26], "[T638 ①] porter_bolt가 선 날 %s (기대 [17, 26])" % [str(bolt_days)])
+	var next_stems := _bolt_next_stems(days30)
+	_expect(errs, next_stems == ["first_blood_usurer", "first_blood_usurer"], "[T638 ②] porter_bolt 바로 뒤 %s (기대 first_blood_usurer 둘)" % [str(next_stems)])
+	# ③ 꼴
+	var board := load("res://data/commissions/variants/porter_bolt.tres") as Commission
+	var problems := _bolt_shape_problems(board)
+	_expect(errs, problems.is_empty(), "[T638 ③] 꼴 %s" % str(problems))
+	# ④ 반증(사본만): 18일차에 더하면 ①이 [17, 18, 26], 조건을 첫 피로 바꾸면 ③이 문다
+	var source: Commission = null
+	for commission in schedule.day_for(17).commissions:
+		if _stem(commission) == "porter_bolt":
+			source = commission
+	_expect(errs, source != null, "[T638 ④] 17일차에서 porter_bolt를 못 찾음")
+	if source != null:
+		var fake30: Array = _real_days(schedule, 1, 30)
+		var fake18 := DayData.new()
+		for commission in (fake30[17] as DayData).commissions:
+			fake18.commissions.append(commission)
+		fake18.commissions.append(source)
+		fake18.base_guests = (fake30[17] as DayData).base_guests
+		fake30[17] = fake18
+		_expect(errs, _stem_days(fake30, 1, "porter_bolt") == [17, 18, 26], "[T638 ④ 반증] 18일차에 더한 porter_bolt를 못 잡음")
+		var copy := source.duplicate(false) as Commission
+		var swapped: Array[CommissionCondition] = []
+		swapped.append(FirstBloodCondition.new())
+		copy.conditions = swapped
+		_expect(errs, not _bolt_shape_problems(copy).is_empty(), "[T638 ④ 반증] 조건을 첫 피로 바꾼 사본을 도우미가 못 잡음")
 	return _ok(errs)

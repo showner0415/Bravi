@@ -192,7 +192,7 @@ func t514_sequence_data() -> String:
 	# ④ 시험 의뢰가 의뢰 트리에 새지 않는다
 	# R13g — 126 + 이네스 판 다섯 · 에밀리오 · 클라라 사본 둘
 	# R13j — 짝 판 넷
-	_expect(errs, all_real.size() == 139, "[④] 의뢰 트리의 수 %d, 기대 139" % all_real.size())
+	_expect(errs, all_real.size() == 140, "[④] 의뢰 트리의 수 %d, 기대 140" % all_real.size())
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
