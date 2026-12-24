@@ -618,7 +618,7 @@ func _measure_tier(errs: Array[String], zan: OpponentData, k: int) -> void:
 	print("  INFO T454 %s 길별 예비 수 %s" % [label, str(counts)])
 
 
-## (가) 쥐는 봇: braced가 참인 STRIKE는 모두 R의 첫 타격이고 막힘 · 회수 0. braced가 거짓인 R의 첫 타격은 예비 시작과 같은 시각에 막기를 누른 판뿐이다.
+## (가) 쥐는 봇: 미리 쥐면 R의 첫 타격과 연타의 마지막 타격에서만 버틴다. 모두 막힘 · 회수 0. braced가 거짓인 R의 첫 타격은 예비 시작과 같은 시각에 막기를 누른 판뿐이다.
 func _keep_runs(errs: Array[String], label: String, opp: OpponentData, st: Dictionary) -> void:
 	var cfg: Dictionary = {"guard_fn": _keep_fn, "step_fn": _keep_fn}
 	for seed_value in range(1, SIDE_SEEDS + 1):
@@ -630,9 +630,10 @@ func _keep_runs(errs: Array[String], label: String, opp: OpponentData, st: Dicti
 			for j in strikes.size():
 				var strike: Dictionary = strikes[j]
 				if bool(strike["braced"]):
-					if not lane.needs_raised_guard or j != 0 or int(strike["result"]) != DuelTypes.StrikeResult.BLOCKED or not is_zero_approx(float(strike["recovery"])):
-						_add(errs, "[② %s 가] t %.2f 버틴 타격이 R의 첫 타격 · 막힘 · 회수 0이 아니다 (%s)" % [label, tell_t, str({"r": lane.needs_raised_guard, "index": j, "result": strike["result"], "recovery": strike["recovery"]})])
-					else:
+					var brace_step := j == 0 if lane.needs_raised_guard else j == lane.chain.size()
+					if not brace_step or int(strike["result"]) != DuelTypes.StrikeResult.BLOCKED or not is_zero_approx(float(strike["recovery"])):
+						_add(errs, "[② %s 가] t %.2f 버틴 타격이 R의 첫 타격 또는 연타 끝 · 막힘 · 회수 0이 아니다 (%s)" % [label, tell_t, str({"r": lane.needs_raised_guard, "index": j, "result": strike["result"], "recovery": strike["recovery"]})])
+					elif lane.needs_raised_guard:
 						st["keep"] += 1
 				elif lane.needs_raised_guard and j == 0:
 					if bool(ep["guard_same"]):

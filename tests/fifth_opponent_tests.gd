@@ -468,8 +468,12 @@ func _t127_values(errs: Array[String], ago: OpponentData, route: AttackData, lab
 	var dodge: Dictionary = _first_attack(ago, solo, _counter_cfg(head_aim, 0.0, {}), n)
 	if dodge.is_empty() or not bool(dodge["dodged"]) or int(dodge["result"]) != AR.BLOCKED:
 		errs.append("[가·%s·쥠·머리 찌르기] 피하지 않았다 (결과 %s)" % [label, str(dodge)])
-	# 패리한 손: 0.25초 뒤의 칼 쪽 중단 베기(팔)와 가운데 상단 찌르기(머리)가 닿는다.
-	_expect_attack(errs, "[가·%s·패리·0.25초 뒤의 팔 베기]" % label, _first_attack(ago, solo, _counter_cfg(arm_aim, 0.25, parry_step), n), AR.GRAZE, P.SWORD_ARM, ago, false)
+	# 패리로 머리와 칼 든 손이 열리고, 세 곳 상한에 따라 팔은 닫힌다.
+	var hand_aim := [ago.sword_side, DT.Height.HIGH]
+	_expect_attack(errs, "[가·%s·패리·0.25초 뒤의 손 베기]" % label, _first_attack(ago, solo, _counter_cfg(hand_aim, 0.25, parry_step), n), AR.GRAZE, P.SWORD_HAND, ago, false)
+	var closed_arm := _first_attack(ago, solo, _counter_cfg(arm_aim, 0.25, parry_step), n)
+	if not closed_arm.get("part_guarded", false):
+		errs.append("%s 패리 뒤 팔이 닫히지 않음" % label)
 	_expect_attack(errs, "[가·%s·패리·0.25초 뒤의 머리 찌르기]" % label, _first_attack(ago, solo, _counter_cfg(head_aim, 0.25, parry_step), n), AR.GRAZE, P.HEAD, ago, false)
 	if label.begins_with("1단"):
 		print("  INFO 엇박의 빈틈(%s): 쥔 손 %.2f초 · 패리한 손 %.2f초" % [label, held_gap, parried_gap])

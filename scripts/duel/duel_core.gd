@@ -72,6 +72,9 @@ var aim_direction: int = Dir.CENTER
 var aim_height: int = Hgt.MID
 ## 막기 버튼이 눌려 있는가(입력 그대로).
 var guard_held := false
+## 공격 회수나 재사용 대기 뒤의 자동 막기는 실제 누름 시각을 갱신하지 않는다.
+var guard_pressed_at := -INF
+var _stagger_part := -1
 ## 지금의 GUARD가 "새로 누름"으로 들어온 것인가(패리 가능).
 var guard_fresh := false
 var guard_enter_time := -INF
@@ -143,6 +146,8 @@ func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 	conditions = p_conditions
 	opponent_has_hat = p_has_hat
 	uses_pose_openings = opponent_data.uses_pose_openings()
+	guard_pressed_at = -INF
+	_stagger_part = -1
 	record = DuelRecord.new()
 	brain = OpponentBrain.new(opponent_data, rng)
 	brain.opening_chance = rules.opening_chance_for(opponent_data.opening_chance, rules.stage_day)
@@ -263,13 +268,13 @@ func is_lunge_now() -> bool:
 
 ## t 시각에 상대의 머리에 닿는가. 판정·런지의 글이 모두 이것을 읽는다(계획 R02 D2).
 ## op_state는 t에 상대가 있을 상태(-1이면 지금의 상태)다.
-## 머리를 지키지 않거나 무너졌으면 늘 닿는다. 회수에서는 크게 열렸을 때만 닿는다:
+## 무너졌을 때는 마무리 후보를 따른다. 머리를 지키는 상대는 크게 열린 회수에서만 머리를 노릴 수 있다.
 ## 부위별 반격의 값이 있고 head_big_only이면 큰 공격 뒤의 회수가 시작되고 head_exposed_time 안일 때만이다.
 func head_open_at(t: float, op_state := -1) -> bool:
-	if not opponent_data.guards_head:
-		return true
 	var state := brain.state if op_state < 0 else op_state
 	if state == OpS.STAGGER:
+		return not uses_pose_openings or (_stagger_parts() & (1 << Part.HEAD)) != 0
+	if not opponent_data.guards_head:
 		return true
 	if state != OpS.RECOVERY:
 		return false
@@ -324,13 +329,48 @@ func _aimable_parts(covered: Array[int]) -> int:
 	return mask
 
 
-## 예고 때는 일반 막기 후보, 회수 중에는 지금 열린 부위다. 0은 자세 제한이 없는 공격이다.
-## 거리·회수 종료와 실제 타격까지의 시간은 이 표와 별도로 판정한다.
+## 머리 이외의 모든 부위가 한 번에 열리지 않게 한다. 전용 표는 가림 전 종류를 센다.
+func _non_head_limit() -> int:
+	if opponent_data.aim_table.is_empty():
+		return 3
+	var parts := _aimable_parts([]) & ~(1 << Part.HEAD)
+	var count := 0
+	while parts:
+		parts &= parts - 1
+		count += 1
+	return maxi(1, count - 1)
+
+
+## 의뢰 마무리를 먼저 확보하고 일반 결투에서는 몸통을 보장한다.
+func _stagger_parts() -> int:
+	var available := _aimable_parts([])
+	var target: int = Part.HAT if opponent_has_hat else Part.TORSO
+	for condition in conditions:
+		if condition is TargetPartCondition:
+			target = condition.target_part
+			break
+		if condition is SequenceCondition and not condition.steps.is_empty():
+			target = condition.steps.back().part
+			break
+	var mask := 0
+	var limit := _non_head_limit()
+	for part: int in [target, Part.TORSO, _stagger_part, Part.LEGS, Part.SWORD_ARM]:
+		if part < 0 or not (available & (1 << part)) or mask & (1 << part):
+			continue
+		if mask:
+			if limit == 1 and part != Part.HEAD and not (mask & (1 << Part.HEAD)):
+				continue
+			return mask | (1 << part)
+		mask = 1 << part
+	return mask
+
+
+## 예고는 일반 막기 직후의 기본 부위를, 회수와 무너짐은 지금 닿는 부위를 보여 준다.
 func counter_parts() -> int:
 	if brain.state == OpS.STAGGER and uses_pose_openings:
-		return _aimable_parts([])
-	var mask := brain.pose_openings()
-	if mask == 0:
+		return _stagger_parts()
+	var basic := brain.pose_openings()
+	if basic == 0:
 		return 0
 	var covered: Array[int] = []
 	if brain.state == OpS.TELL:
@@ -338,27 +378,11 @@ func counter_parts() -> int:
 	elif spike_live():
 		covered = covered_dirs
 	var available := _aimable_parts(covered)
-	mask &= available
-	# 송곳이 몸통을 가린 경우에도 남은 열에서 빠르게 받아칠 곳을 남긴다.
-	if not (mask & QUICK_PARTS):
-		mask |= available & QUICK_PARTS
+	basic &= available
+	if not (basic & QUICK_PARTS):
+		basic |= available & QUICK_PARTS
 	var long_gap := brain.pattern_root.recovery_time >= LONG_RECOVERY
-	var top := available & (1 << (Part.HAT if opponent_has_hat else Part.SWORD_HAND))
 	var stage := opponent_data.opening_stage()
-	if stage == Stage.EARLY:
-		if brain.parried_open:
-			mask = available & BASIC_PARTS
-		if brain.parried_open or long_gap:
-			mask |= top
-	else:
-		mask = _narrow_parts(stage, mask, available, top, long_gap, covered)
-	if brain.state == OpS.RECOVERY and head_open_at(time):
-		mask |= available & (1 << Part.HEAD)
-	return mask
-
-
-## 일반 막기의 첫 선택은 패리해도 남긴다. 머리와 무너짐은 이 개수 제한을 받지 않는다.
-func _narrow_parts(stage: int, basic: int, available: int, top: int, long_gap: bool, covered: Array[int]) -> int:
 	var first := 1 << Part.TORSO if brain.strike_heights[0] == Hgt.LOW else 1 << Part.LEGS
 	if not (first & basic):
 		first = basic & QUICK_PARTS
@@ -366,25 +390,28 @@ func _narrow_parts(stage: int, basic: int, available: int, top: int, long_gap: b
 		var candidates := basic if long_gap else basic & QUICK_PARTS
 		if candidates != first:
 			first = _opposite_part(candidates, first, covered)
-	if not brain.parried_open:
-		if stage == Stage.MIDDLE and long_gap:
-			var second := basic & (1 << Part.SWORD_ARM)
-			if not second:
-				second = top if top else basic & ~first
-			return first | second
-		return first
 
-	var limit := 3 if stage == Stage.MIDDLE or (stage == Stage.LATE and long_gap) else 2
-	var result := first | top
-	var count := 2 if top else 1
-	for extra in [basic & ~first, 1 << Part.SWORD_ARM, 1 << Part.TORSO, 1 << Part.LEGS]:
-		if count >= limit:
-			break
-		var add: int = extra & available & ~result
-		if add:
-			result |= add
-			count += 1
-	return result
+	var head := available & (1 << Part.HEAD)
+	var preview_big := brain.state == OpS.TELL and brain.pattern_root.is_big
+	var open_head := brain.state == OpS.RECOVERY and head_open_at(time)
+	var reserve_head := head != 0 and (preview_big or open_head)
+	var limit := _non_head_limit()
+	var mask := first
+	if brain.parried_open:
+		var top := available & (1 << (Part.HAT if opponent_has_hat else Part.SWORD_HAND))
+		var extra := stage <= Stage.MIDDLE or (stage == Stage.LATE and long_gap)
+		var slots := mini(limit, 3 if extra and not reserve_head else 2)
+		for bit: int in [top, basic & ~first, 1 << Part.SWORD_ARM, 1 << Part.TORSO, 1 << Part.LEGS]:
+			if slots <= 1:
+				break
+			if bit & available and not (mask & bit):
+				mask |= bit
+				slots -= 1
+	elif limit >= 2 and not reserve_head and (stage == Stage.EARLY or (stage == Stage.MIDDLE and long_gap)):
+		mask = basic
+	if open_head:
+		mask |= head
+	return mask
 
 
 ## 같은 부위가 여러 칸에 걸치면 반대 칸까지의 최소 거리와 막은 칸까지의 최소 거리를 따로 잰다.
@@ -426,12 +453,11 @@ func _verdict(part: int, lunge: bool, judge_distance: int, op_state: int, op_end
 		return Fc.SPIKE_COVERED
 	var head_hidden := part == Part.HEAD and not head_open_at(judge_time, op_state)
 	if (op_state == OpS.RECOVERY or op_state == OpS.STAGGER) and judge_time < op_end:
-		if head_hidden:
+		if head_hidden and op_state != OpS.STAGGER:
 			return Fc.HEAD_GUARDED
-		if op_state == OpS.RECOVERY and part != Part.HEAD:
-			var mask := counter_parts()
-			if mask != 0 and (mask & (1 << part)) == 0:
-				return Fc.PART_GUARDED
+		var mask := counter_parts()
+		if mask != 0 and (mask & (1 << part)) == 0:
+			return Fc.PART_GUARDED
 		return Fc.REACH
 	# 런지(선공): 방심해 대기 중인 상대는 막지 못한다. 머리는 여전히 지킨다.
 	if lunge and op_state == OpS.IDLE:
@@ -439,16 +465,19 @@ func _verdict(part: int, lunge: bool, judge_distance: int, op_state: int, op_end
 	return Fc.NO_OPENING
 
 
-## 지금 타격이 오면 버티기가 되는가: 상대가 표시된 공격의 예비 동작 중이고,
-## 내 막기가 그 예비 동작이 시작되기 전부터 이어진 것(들고만 있던 막기)이다.
-## 예비 동작이 시작된 시각 이후에 들어간 막기는 경로와 상관없이 올린 막기다.
+func holding_before_tell() -> bool:
+	return uses_pose_openings and brain.state == OpS.TELL and guard_held and guard_pressed_at < brain.pattern_start
+
+
+## 올려 막기는 종전처럼 첫 타에 판정한다. 보통 연타의 버팀은 끝에서만 판정한다.
 func would_brace_now() -> bool:
 	if brain.state != OpS.TELL or brain.current_attack == null:
 		return false
-	# 올려 막기는 패턴의 첫 타격에만 쓴다(결정 371).
-	if brain.step_index > 0 or not brain.current_attack.needs_raised_guard:
+	if player_state != PlS.GUARD:
 		return false
-	return player_state == PlS.GUARD and guard_enter_time < brain.state_start
+	if brain.step_index == 0 and brain.current_attack.needs_raised_guard and guard_enter_time < brain.state_start:
+		return true
+	return holding_before_tell() and brain.step_index == brain.pattern_count() - 1
 
 
 # ---------------------------------------------------------------- 입력
@@ -497,6 +526,7 @@ func set_guard(held: bool) -> void:
 		return
 	guard_held = held
 	if held:
+		guard_pressed_at = time
 		_buffer_clear("guard")
 		# 쿨다운 안의 누름은 받지 않는다. 쿨다운이 끝났을 때 아직 누르고 있으면
 		# tick이 GUARD로 넣되 "새로 누름"으로 치지 않는다.
@@ -654,7 +684,7 @@ func _resolve_strike() -> void:
 		var in_window := guard_enter_time >= time - weapon.parry_window
 		# 휩쓸기에는 패리가 없다: 새로 누른 막기도 막힘이다(결정 372).
 		result = SR.PARRIED if (guard_fresh and in_window and not brain.is_sweep()) else SR.BLOCKED
-		# 표시된 공격을 들고만 있던 막기로 받으면 막히기는 하지만 빈틈이 없다. 상대는 아직 TELL이다.
+		# 버팀도 방어에는 성공하지만 반격 틈을 만들지 않는다.
 		braced = result == SR.BLOCKED and would_brace_now()
 	else:
 		match player_state:
@@ -842,7 +872,8 @@ func _judge_attack() -> void:
 		Fc.OUT_OF_RANGE:
 			result = AR.WHIFF
 		Fc.PART_GUARDED:
-			brain.start_idle(time)
+			if brain.state != OpS.STAGGER:
+				brain.start_idle(time)
 		Fc.SPIKE_COVERED:
 			# 송곳에 걸린다: 막힘이고 대가는 없으며 그 빈틈이 그 자리에서 끝난다(결정 828).
 			spiked = true
@@ -860,6 +891,8 @@ func _judge_attack() -> void:
 				result = AR.GRAZE
 				var before := brain.posture
 				staggered = brain.on_grazed(time, opponent_data.graze_cells(attack_part), attack_part)
+				if staggered:
+					_stagger_part = attack_part
 				cells = before - brain.posture
 				effect = _graze_effect(attack_part)
 	if attack_lunge:

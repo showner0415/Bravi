@@ -9,7 +9,7 @@ extends RefCounted
 const TELL_START := &"tell_start"
 ## 상대 타격 판정. attack, result(StrikeResult), situation(Situation 또는 -1),
 ## recovery(초), recovery_end, player_posture,
-## braced(들고만 있던 막기로 표시된 공격을 버텼는가. 버티기면 recovery는 0),
+## braced(미리 쥔 막기로 버텼는가. 버티기면 recovery는 0),
 ## posture_loss(이 타격으로 실제로 깎인 내 자세 칸 수. 닿지 않았거나 유효타면 0),
 ## next_strike(패턴이 이어지면 다음 타격 시각, 아니면 -1.0),
 ## closed(막혔는데 빈틈을 주지 않았는가. 그러면 recovery는 0), closed_streak(이 타격 뒤 연속으로 안 열린 수), miss_limit(상대의 상한. 결정 399),

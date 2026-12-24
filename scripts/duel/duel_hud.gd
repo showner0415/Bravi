@@ -46,7 +46,7 @@ const HELP_WITHDRAW_SHORT := "꺾쇠(︽) 고리 뒤에는 물러난다 — 막�
 const HELP_BEAT := " · 엇박은 막대가 길수록 늦게 온다(쥐면 틈이 짧고, 마지막 박에 새로 누르면 크게 열린다)"
 ## 부위별 반격(계획 R02b 결정 906). 결투 도움말과 처음 화면 도움말이 쓴다.
 const HELP_PART := " · 짧은 틈에는 몸통을 찌른다"
-const HELP_POSE := " · 파란 곳을 노리자. 단이 오르면 틈이 줄고 끝단엔 막은 곳 반대편이 주로 열린다. 패리로 더 열자"
+const HELP_POSE := " · 예고마다 새로 막아야 반격. 패리는 틈이 길고 손·모자도 노릴 수 있다. 무너지면 보라색을 치자"
 const HELP_ARM := "팔을 스치면 상대의 다음 공격이 느려진다"
 const HELP_HAND := "손을 스치면 다음 일반 막기로 마지막 타격을 받을 때 틈이 열린다"
 const HELP_LEGS := " · 다리를 스치면"
@@ -781,7 +781,7 @@ func refresh(core: DuelCore) -> void:
 	var aim_cells := opp.graze_cells(part)
 	if aim_cells >= 2:
 		aim += " (%d칸)" % aim_cells
-	if mask and core.brain.state == DT.OpponentState.RECOVERY:
+	if mask and core.brain.state in [DT.OpponentState.RECOVERY, DT.OpponentState.STAGGER]:
 		if core.covers_now(core.aim_direction):
 			aim += " · 송곳 가림"
 		elif not (mask & (1 << part)):
@@ -876,12 +876,14 @@ static func opening_text(core: DuelCore, mask: int) -> String:
 	if not mask:
 		return ""
 	var state := core.brain.state
-	if state == DT.OpponentState.STAGGER:
-		return "무너짐  모든 부위"
+	if core.holding_before_tell() and core.brain.step_index == 0:
+		return "반격하려면 막기 다시 누르기"
 	var names: PackedStringArray = []
 	for part: int in [DT.Part.TORSO, DT.Part.SWORD_ARM, DT.Part.LEGS, DT.Part.SWORD_HAND, DT.Part.HAT, DT.Part.HEAD]:
 		if mask & (1 << part):
 			names.append(DT.PART_NAMES[part].trim_prefix("칼 든 "))
+	if state == DT.OpponentState.STAGGER:
+		return "마무리  " + " · ".join(names)
 	var prefix := "틈이 나면  " if state == DT.OpponentState.TELL else "반격  "
 	return prefix + " · ".join(names)
 
@@ -941,9 +943,11 @@ func _describe(ev: Dictionary) -> String:
 					if ev.get("hand_opened", false):
 						return "막음 — 손에 힘이 풀려 틈이 열렸다"
 					if ev["braced"]:
-						return "버텼다 — 빈틈 없음 (들고만 있던 막기)"
+						return "버팀 — 다음 예고에 다시 막자"
 					if (ev["attack"] as AttackData).needs_raised_guard:
 						return "받아냄!"
+					if ev.get("recovery", 0.0) > 0.0:
+						return "막음 — 반격 %.2f초" % ev["recovery"]
 					return "막음"
 				DT.StrikeResult.PARRIED:
 					# 다리 덤의 글은 일어난 일(leg_bonus)만 읽는다. none이면 덤은 한 일이 없어 말하지 않는다.
@@ -952,6 +956,8 @@ func _describe(ev: Dictionary) -> String:
 							return "패리! — 다리가 풀려 틈이 열렸다"
 						&"time":
 							return "패리! — 다리가 풀려 빈틈 +%s초" % str(snappedf(float(ev["leg_time"]), 0.01))
+					if ev.get("recovery", 0.0) > 0.0:
+						return "패리! — 반격 %.2f초" % ev["recovery"]
 					return "패리!"
 				DT.StrikeResult.WHIFF:
 					return "상대가 헛침"

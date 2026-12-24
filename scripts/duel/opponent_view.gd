@@ -117,7 +117,7 @@ var _touched_part := -1
 ## 칼 든 팔이 둔해진 동안(팔 파츠에 잿빛 물이 든다).
 var _arm_slowed := false
 var _touched_until := -INF
-## 섣부른 공격을 받아넘겼을 때("받아넘김")나 버티기가 됐을 때("밀어붙임") 상태 글자 자리에 잠깐 띄우는 글자.
+## 섣부른 공격을 받아넘겼을 때("받아넘김")나 버티기가 됐을 때("버팀 — 반격 불가") 상태 글자 자리에 잠깐 띄우는 글자.
 var _deflect_text := ""
 var _deflect_until := -INF
 var _dodge_until := -INF
@@ -342,8 +342,7 @@ func on_event(ev: Dictionary) -> void:
 				_root = ev.get("attack") as AttackData
 		DuelRecord.STRIKE:
 			if ev.get("braced", false):
-				# 들고만 있던 막기로 표시된 공격을 버텼다: 빈틈이 없다는 것을 상태 글자 자리에 잠깐 띄운다.
-				_deflect_text = "밀어붙임"
+				_deflect_text = "버팀 — 반격 불가"
 				_deflect_until = _clock + DEFLECT_TEXT_TIME
 			elif ev.get("bitten", false):
 				# 헛손질에 속아 막고도 빈틈이 없다(결정 671).

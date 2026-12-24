@@ -25,6 +25,10 @@ func _run() -> void:
 	for number in range(1, 19):
 		var opp := load("res://data/opponents/opponent_%02d.tres" % number) as OpponentData
 		for tier in [0, opp.tier_count() - 1]:
+			if number == 1:
+				_measure(opp.at_tier(tier), tier, "keep")
+				if _measure(opp.at_tier(tier), tier, "parry") > 0:
+					failed = true
 			_measure(opp.at_tier(tier), tier, "body")
 			_measure(opp.at_tier(tier), tier, "legs")
 			if _measure(opp.at_tier(tier), tier, "read") > 0:
@@ -60,7 +64,7 @@ func _measure(opp: OpponentData, tier: int, mode: String, job: Commission = null
 	print("%s,%d,%s,%d,%d,%d,%.1f,%d,%d" % [opp.display_name, tier + 1, label, RUNS, grazes, guarded, seconds / RUNS, timeouts, full])
 	if job:
 		return RUNS - full
-	return timeouts + (guarded if mode == "read" else 0)
+	return timeouts + (guarded if mode in ["read", "parry"] else 0)
 
 
 ## 송곳이 없는 칸에서 몸통·다리 찌르기를 우선하고, 팔만 열리면 칼 든 쪽을 벤다.
@@ -99,8 +103,13 @@ func _play(opp: OpponentData, s: int, mode: String, job: Commission) -> DuelCore
 		if ev["type"] == DuelRecord.TELL_START:
 			aim.assign(open_cell(c, mode))
 	c.event.connect(read)
+	if mode == "keep":
+		c.step(1)
+		c.set_guard(true)
 	var guard := func(_a: AttackData, _i: int) -> StringName:
-		return &"parry" if mode == "disarm" else &"hold"
+		if mode == "keep":
+			return &"keep"
+		return &"parry" if mode in ["disarm", "parry"] else &"hold"
 	var top := [opp.sword_side, DT.Height.HIGH]
 	var counter := func(ev: Dictionary) -> Variant:
 		if ev["recovery"] <= 0.0:

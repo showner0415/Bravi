@@ -566,9 +566,9 @@ func _never_chase_fn(_ev: Dictionary) -> bool:
 	return false
 
 
-## 쥐고만 있는 막기(떼지 않는다 — 올려 막기에 버틴다).
-func _keep_fn(_atk: AttackData, _index: int) -> StringName:
-	return &"keep"
+## 두 번 스쳐야 받아치기가 나온다. 그때만 미리 쥔 막기를 유지한다.
+func _keep_fn(atk: AttackData, _index: int) -> StringName:
+	return &"keep" if atk.needs_raised_guard else &"hold"
 
 
 ## 단 하나를 잰다: 쥐는 판 (가) (바) (사) · 반격 판 (나) (다) · 셈 판 (라) (마). (아)는 단마다 한 번 이상 일어났는지.

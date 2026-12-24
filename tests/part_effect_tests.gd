@@ -41,6 +41,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T477", "name": "반격 부위와 실제 접촉, 패리·손·모자·무너짐", "fn": t477_pose_contacts},
 		{"id": "T479", "name": "모든 검술의 첫 자세와 조준표, 송곳·패리·무너짐", "fn": t479_roster},
 		{"id": "T480", "name": "반격 단계 경계와 마지막 방어 칸 반대편, 짧은 반격과 닫힘", "fn": t480_tier_openings},
+		{"id": "T481", "name": "실제 누름과 자동 막기, 연타 끝의 버팀, 닫힌 마무리 재시도", "fn": t481_guard_timing},
 		{"id": "T478", "name": "첫 자세를 보고 바꾸는 반격과 고정 몸통, 첫 피와 깃털 정산", "fn": t478_read_pose},
 		{"id": "T104", "name": "부위별 반격 옛 규칙 불변: 같은 씨앗·입력의 이벤트 줄, 몸통의 예비", "fn": t104_old_rule_unchanged},
 		{"id": "T474", "name": "손 스침 뒤 일반 막기 한 번만 회수 보장, 연타·패리·속임 예외", "fn": t474_hand_opening},
@@ -511,8 +512,10 @@ func _check_pose(opp: OpponentData, tier: int, atk: AttackData, h: int, errs: Ar
 	var expected := _expected_parts(atk, h)
 	if opp.pose_parts(atk, h) != expected:
 		errs.append("%d단 %s 기본 표" % [tier + 1, atk.attack_name])
-	if atk.recovery_time >= 1.2:
-		expected |= 1 << DT.Part.SWORD_HAND
+	if atk.is_big:
+		expected = expected & DuelCore.QUICK_PARTS
+		if expected == DuelCore.QUICK_PARTS:
+			expected = 1 << (DT.Part.TORSO if h == DT.Height.LOW else DT.Part.LEGS)
 	for s in [1, 37]:
 		var core: DuelCore = _h._make_core(opp.drill(solo).with_opening(1.0), s, [], false)
 		var b := core.brain
@@ -563,11 +566,12 @@ func t477_pose_contacts() -> String:
 		var parry := _until_final_strike(drill, PARRY, hat)
 		var c: DuelCore = parry["core"]
 		var top := DT.Part.HAT if hat else DT.Part.SWORD_HAND
-		var expanded := DuelCore.BASIC_PARTS | (1 << top)
+		var expanded := (1 << DT.Part.SWORD_ARM) | (1 << DT.Part.LEGS) | (1 << top)
 		if c.counter_parts() != expanded:
 			errs.append("패리 확대와 모자 교체")
 		c.brain.on_grazed(c.time, c.brain.posture)
-		if c.counter_parts() != (expanded | (1 << DT.Part.HEAD)):
+		var finish := (1 << DT.Part.TORSO) | (1 << (DT.Part.HAT if hat else DT.Part.LEGS))
+		if c.counter_parts() != finish:
 			errs.append("무너짐의 조준 부위")
 	var thrust := opp.attacks.filter(func(a: AttackData) -> bool: return a.direction == DT.Direction.CENTER and a.chain.is_empty())[0] as AttackData
 	var hand := _until_final_strike(opp.drill(thrust), HOLD, false, 0.99, func(c: DuelCore) -> void: c.brain.hand_recovery = 0.55)
@@ -777,32 +781,107 @@ func _check_roster_move(opp: OpponentData, atk: AttackData, h: int, tag: String,
 				continue
 			var available := _reachable(c, atk.cover_columns)
 			var opened := c.counter_parts()
-			var expected := DuelCore.BASIC_PARTS if expanded else basic
-			if expanded or atk.recovery_time >= 1.2:
-				expected |= 1 << (DT.Part.HAT if hat else DT.Part.SWORD_HAND)
-			if c.head_open_at(c.time):
-				expected |= 1 << DT.Part.HEAD
-			expected &= available
-			if not (expected & ((1 << DT.Part.TORSO) | (1 << DT.Part.LEGS))):
+			var head := 1 << DT.Part.HEAD
+			var top := available & (1 << (DT.Part.HAT if hat else DT.Part.SWORD_HAND))
+			var expected := (DuelCore.BASIC_PARTS if expanded else basic) & available
+			if not (expected & DuelCore.QUICK_PARTS):
 				expected |= 1 << DT.Part.LEGS
-			var shown := opened & ~(1 << DT.Part.HEAD)
-			if not expanded and shown != preview:
+			if expanded:
+				expected |= top
+			var all_parts := _reachable(c, [])
+			var non_head := all_parts & ~head
+			var shown := opened & ~head
+			var has_head := c.head_open_at(c.time) and (available & head) != 0
+			var many := stage == 0 or (stage == 1 and atk.recovery_time >= 1.2)
+			var limit := 2 if many else 1
+			if expanded:
+				limit = 3 if stage <= 1 or (stage == 2 and atk.recovery_time >= 1.2) else 2
+				if (shown & top) != top or not (shown & preview):
+					errs.append(tag + " 패리로 손·모자 또는 일반 반격을 잃음")
+			elif shown != preview:
 				errs.append(tag + " 예고와 회수 불일치")
-			if stage == 0:
-				if opened != expected:
-					errs.append("%s 실제 %d 기대 %d" % [tag, opened, expected])
-			else:
-				var top := available & (1 << (DT.Part.HAT if hat else DT.Part.SWORD_HAND))
-				var limit := 2 if stage == 1 and atk.recovery_time >= 1.2 else 1
-				if expanded:
-					limit = 3 if stage == 1 or (stage == 2 and atk.recovery_time >= 1.2) else 2
-					if (shown & top) != top or not (shown & preview & DuelCore.BASIC_PARTS):
-						errs.append(tag + " 패리로 손·모자 또는 일반 반격을 잃음")
-				if opened & ~expected or (opened & 1) != (expected & 1) or _part_count(shown) != mini(limit, _part_count(expected & ~1)):
-					errs.append("%s 단계 %d 후보 %d 실제 %d 한도 %d" % [tag, stage, expected, opened, limit])
+			limit = mini(limit, (3 if expanded else 2) - int(has_head))
+			limit = mini(limit, _part_count(non_head) - 1)
+			if shown & ~expected or bool(opened & head) != has_head or _part_count(shown) != mini(limit, _part_count(expected)):
+				errs.append("%s 단계 %d 후보 %d 실제 %d 한도 %d" % [tag, stage, expected, opened, limit])
+			if has_head and opp.part_effects.head_big_only:
+				c.time = b.state_start + opp.part_effects.head_exposed_time + EPS
+				var later := c.counter_parts()
+				if later & head or _part_count(later) > (3 if expanded else 2) or (later & non_head) == non_head:
+					errs.append(tag + " 머리 닫힌 뒤 상한")
 			b.on_grazed(c.time, b.posture)
-			if c.counter_parts() != _reachable(c, []):
-				errs.append(tag + " 무너짐의 부위 불일치")
+			var finish := c.counter_parts()
+			if not finish or (finish & ~all_parts) or (finish & non_head) == non_head or _part_count(finish) > 2:
+				errs.append(tag + " 무너짐 부위 상한")
+			if not (finish & (1 << (DT.Part.HAT if hat else DT.Part.TORSO))):
+				errs.append(tag + " 무너짐의 목표 누락")
+
+
+func t481_guard_timing() -> String:
+	var errs: Array[String] = []
+	var opp := load(BARTOLO_PATH) as OpponentData
+	var cut := opp.attacks[1].duplicate() as AttackData
+	cut.heights = [DT.Height.HIGH]
+	var drill := opp.drill(cut).with_opening(1.0)
+	for lead: float in [1.0, 0.75, 0.19, 0.17]:
+		var c: DuelCore = _h._make_core(drill, 1, [], false)
+		c.distance = DT.Distance.ENGAGE
+		c.set_aim(cut.direction, DT.Height.HIGH)
+		if lead > cut.tell_time:
+			c.set_guard(true)
+			c.brain.hand_recovery = 0.55
+		c.tick(0.03)
+		c.brain.start_tell(c.time, false)
+		if lead <= cut.tell_time:
+			c.tick(cut.tell_time - lead)
+			c.set_guard(true)
+		c.tick(c.brain.state_end - c.time + EPS)
+		var ev := c.record.of_type(DuelRecord.STRIKE).back() as Dictionary
+		var parry := lead < 0.18
+		var held := lead > cut.tell_time
+		var gap := cut.recovery_time + (opp.parried_recovery_bonus if parry else 0.0)
+		if ev["braced"] != held or (ev["result"] == DT.StrikeResult.PARRIED) != parry or not is_equal_approx(ev["recovery"], 0.0 if held else gap):
+			errs.append("막기 %.2f초" % lead)
+		if held and (c.brain.hand_recovery <= 0.0 or c.counter_parts()):
+			errs.append("버팀에 손 효과를 소진하거나 반격이 열림")
+		c.tick(float(ev["recovery"]) + 0.01)
+		c.brain.start_tell(c.time, false)
+		c.tick(cut.tell_time + EPS)
+		if not c.record.of_type(DuelRecord.STRIKE).back()["braced"]:
+			errs.append("다음 예고까지 계속 쥐었는데 틈이 열림")
+	var auto: DuelCore = _h._make_core(drill, 1, [], false)
+	auto.distance = DT.Distance.ENGAGE
+	auto.set_aim(cut.direction, DT.Height.HIGH)
+	auto.guard_cooldown_end = 0.3
+	auto.set_guard(true)
+	auto.tick(0.1)
+	auto.brain.start_tell(auto.time, false)
+	auto.tick(cut.tell_time + EPS)
+	if not auto.record.of_type(DuelRecord.STRIKE).back()["braced"]:
+		errs.append("자동 막기가 새 누름으로 인정됨")
+	var chain := cut.duplicate() as AttackData
+	chain.chain = [cut]
+	var run := _until_final_strike(opp.drill(chain).with_opening(1.0), &"keep", false, 0.0, func(c: DuelCore) -> void: c.set_guard(true))
+	var core: DuelCore = run["core"]
+	var strikes := core.record.of_type(DuelRecord.STRIKE)
+	if strikes.size() != 2 or strikes[0]["braced"] or not strikes[1]["braced"]:
+		errs.append("미리 쥔 연타는 마지막에만 버팀")
+	var finish: DuelCore = _h._make_core(drill, 1, [], false)
+	finish.distance = DT.Distance.ENGAGE
+	finish.brain.on_grazed(finish.time, finish.brain.posture)
+	var until := finish.brain.state_end
+	finish.set_aim(DT.Direction.CENTER, DT.Height.HIGH)
+	finish.press_attack()
+	finish.tick(0.72)
+	var miss := finish.record.of_type(DuelRecord.ATTACK).back() as Dictionary
+	if not miss.get("part_guarded", false) or finish.brain.posture != 0 or finish.brain.state_end != until:
+		errs.append("닫힌 머리를 치면 무너짐이 풀림")
+	finish.set_aim(DT.Direction.CENTER, DT.Height.MID)
+	finish.press_attack()
+	finish.tick(0.25)
+	if not finish.ended or finish.record.of_type(DuelRecord.ATTACK).back()["result"] != DT.AttackResult.HIT:
+		errs.append("무너짐 중 다시 겨눈 몸통이 닿지 않음")
+	return _result(errs)
 
 
 func _part_count(mask: int) -> int:
@@ -1981,8 +2060,11 @@ func _t204_feint(errs: Array[String]) -> void:
 	var low := [DT.Direction.CENTER, DT.Height.LOW]
 	var spent := [false]
 	var holder: Array = []
-	# 첫 상단 속임은 다리가 닫혀 있으므로 패리로 열어 다리 스침을 건다.
-	var guard_fn := func(_a: AttackData, index: int) -> StringName: return &"parry" if index in [1, 3] else &"hold"
+	# 다리가 열리는 하단 속임으로 고정하고 세 번째 패리에서 덤을 확인한다.
+	var low_route := solo.duplicate() as AttackData
+	low_route.heights = [DT.Height.LOW]
+	var leg_drill := _f._drill_opp(opp, low_route)
+	var guard_fn := func(_a: AttackData, index: int) -> StringName: return &"parry" if index == 3 else &"hold"
 	var bite_fn := func(_a: AttackData) -> bool: return not holder.is_empty() and holder[0].tells_seen == 2
 	var leg_counter := func(ev: Dictionary) -> Variant:
 		if float(ev["recovery"]) > 0.0 and not spent[0]:
@@ -1995,7 +2077,7 @@ func _t204_feint(errs: Array[String]) -> void:
 		if not snap.has("p2") and c.record.of_type(DuelRecord.STRIKE).size() >= 2 * reals:
 			snap["p2"] = c.brain.parry_charges
 	var stop_reals := func(c: DuelCore) -> bool: return c.record.of_type(DuelRecord.STRIKE).size() >= 3 * reals
-	var legs := _duel(drill, {"guard_fn": guard_fn, "bite_fn": bite_fn, "counter_fn": leg_counter}, stop_reals, 90.0, take_bot, snapshot)
+	var legs := _duel(leg_drill, {"guard_fn": guard_fn, "bite_fn": bite_fn, "counter_fn": leg_counter}, stop_reals, 90.0, take_bot, snapshot)
 	holder.clear()  # 봇 -> 설정 -> bite_fn -> holder -> 봇 고리를 끊는다
 	var lcore: DuelCore = legs["core"]
 	var all := lcore.record.of_type(DuelRecord.STRIKE)

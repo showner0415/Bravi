@@ -41,6 +41,9 @@ const TELL_PROGRESS := 0.5
 ## kind: strike(막은 타격 뒤 d초) · graze_tell(스친 뒤 다음 예비 동작) · graze_now(스친 직후) · tell(예비 동작 한가운데).
 ## roll: 그 패턴의 빈틈 굴림을 이 값으로 고정(0이면 열리고 0.99면 안 열린다). 기본 장 다섯의 body-before · arm-before가 P2-2의 장이다.
 const EXTRA := [
+	{"name": "early-hold", "kind": "tell", "attack": "왼쪽 베기", "height": DT.Height.HIGH, "guard": &"keep", "prehold": true},
+	{"name": "brace", "kind": "strike", "attack": "왼쪽 베기", "height": DT.Height.HIGH, "guard": &"keep", "prehold": true, "d": 0.08, "result": DT.StrikeResult.BLOCKED, "expect": "brace"},
+	{"name": "finish-hat", "kind": "finish", "attack": "왼쪽 베기", "commission": "res://data/commissions/variants/guild_hat.tres", "guard": &"hold"},
 	{"name": "tier9-tell", "tier": 9, "kind": "tell", "attack": "오른쪽 베기", "height": DT.Height.MID, "guard": &"hold"},
 	{"name": "tier9-open", "tier": 9, "kind": "strike", "attack": "오른쪽 베기", "height": DT.Height.MID, "guard": &"hold", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.BLOCKED, "expect": "open"},
 	{"name": "tier9-parry", "tier": 9, "kind": "strike", "attack": "오른쪽 베기", "height": DT.Height.MID, "guard": &"parry", "roll": 0.0, "d": 0.15, "result": DT.StrikeResult.PARRIED, "expect": "open"},
@@ -315,6 +318,16 @@ func _pose_extra(item: Dictionary) -> void:
 		return mode
 	var bot := Bot.new(core, {"guard_fn": guard, "want_distance": DT.Distance.ENGAGE})
 	var kind := String(item["kind"])
+	if item.get("prehold", false):
+		core.distance = DT.Distance.ENGAGE
+		core.set_guard(true)
+		_step(core, bot, 0.05)
+	if kind == "finish":
+		core.distance = DT.Distance.ENGAGE
+		core.brain.on_grazed(core.time, core.brain.posture)
+		core.set_aim(DT.Direction.CENTER, DT.Height.HIGH)
+		_step(core, bot, 0.05)
+		return
 	if kind == "tell":
 		# 효과 글 두 줄(팔 둔함 + 다리 흔들림)이 함께 서게 값을 미리 걸고 첫 예비 동작을 바로 시작시킨다.
 		core.brain.slow_tells_left = 3
@@ -410,6 +423,9 @@ func _press_part(core: DuelCore, bot: Bot, seen: Dictionary, part: int) -> Strin
 func _expect_extra(core: DuelCore, expect: String) -> String:
 	var brain := core.brain
 	match expect:
+		"brace":
+			if brain.state != DT.OpponentState.IDLE or core.counter_parts() != 0:
+				return "버팀에 반격 틈이 열림"
 		"far", "chased":
 			var far := expect == "far"
 			var label := _node.get_node("HUD").find_child("OpeningLabel", true, false) as Label

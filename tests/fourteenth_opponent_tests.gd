@@ -690,8 +690,14 @@ func _enter_close(core: DuelCore) -> void:
 	core.step(1)
 
 
+func _arm_guard(atk: AttackData, _index: int) -> StringName:
+	return &"parry" if atk.withdraw else &"hold"
+
+
 func _arm_counter(ev: Dictionary) -> Variant:
-	return ARM_AIM if float(ev["recovery"]) > 0.0 else null
+	if float(ev["recovery"]) > 0.0 and _core.counter_parts() & (1 << DuelTypes.Part.SWORD_ARM):
+		return ARM_AIM
+	return null
 
 
 func _on_event(ev: Dictionary) -> void:
@@ -940,7 +946,7 @@ func _habit_runs(full: OpponentData, st: Dictionary) -> void:
 	for seed_value in range(1, HABIT_SEEDS + 1):
 		if int(st["ba"]) > 0:
 			break
-		var cfg: Dictionary = {"counter_fn": _arm_counter}
+		var cfg: Dictionary = {"guard_fn": _arm_guard, "counter_fn": _arm_counter}
 		_run(full, cfg, seed_value, false, 0, true, false)
 		if _habit_seen:
 			st["ba"] += 1

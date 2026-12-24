@@ -12,7 +12,7 @@ extends RefCounted
 ##       / &"none" 무방비 / &"retreat" 후퇴
 ##       / &"wrong_height" 방향은 맞고 높이가 다른 막기(높이 없는 타격에서는 &"hold"와 같다)
 ##       막는 높이는 이벤트의 height를 따른다(없거나 -1이면 중단. 계획 036b).
-##       &"hold"는 표시된 공격(needs_raised_guard)의 예비 동작이 보이면 막기를 뗐다가 곧바로 다시 누른다
+##       &"hold"는 새 예고 전부터 쥐었거나 올려 막기 표시가 보이면 막기를 뗐다가 곧바로 다시 누른다
 ##       (쿨다운 뒤 막기로 돌아온다 = 올린 막기). &"keep"은 떼지 않는다(들고만 있던 막기).
 ##       index는 1부터 세는 상대 공격 순번. 없으면 항상 &"hold".
 ##   counter_fn(strike_ev: Dictionary) -> Variant
@@ -379,7 +379,7 @@ func _on_tell(ev: Dictionary) -> void:
 	match mode:
 		&"hold":
 			core.set_aim(direction, height)
-			if atk.needs_raised_guard:
+			if atk.needs_raised_guard or core.holding_before_tell():
 				core.set_guard(false)
 			core.set_guard(true)
 		&"wrong_height":

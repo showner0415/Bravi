@@ -32,6 +32,8 @@ var pattern_root: AttackData = null
 var step_index := 0
 ## 패턴의 첫 타격의 예정 시각. 휩쓸기의 "쥐고 끌기"가 이 시각을 기준으로 삼는다(결정 372).
 var first_strike_time := 0.0
+## 연타 도중에도 바뀌지 않는 최초 예고 시각.
+var pattern_start := 0.0
 ## 지금 패턴의 타격마다 뽑힌 높이(-1은 높이 없음). 예비 동작이 시작될 때 한 번에 정해진다(결정 385).
 ## 지난 이벤트가 든 값이 바뀌지 않게 늘 새 배열을 넣는다.
 var strike_heights: Array[int] = []
@@ -135,6 +137,7 @@ func start_tell(now: float, is_close: bool) -> void:
 	parried_open = false
 	step_index = 0
 	feint_bitten = false
+	pattern_start = now
 	first_strike_time = state_end
 	var drawn: Array[int] = [_draw_height(current_attack)]
 	for step: AttackData in current_attack.chain:
@@ -161,7 +164,7 @@ func pass_feint(now: float, bitten: bool) -> void:
 
 
 ## 타격 결과를 받아 회수(또는 대기)로 넘어간다. 회수 시간을 돌려준다.
-## braced: 막혔지만 버티기였다(표시된 공격을 들고만 있던 막기로 받음). 막힘으로 세되 빈틈이 없다.
+## braced: 막혔지만 미리 쥔 막기로 버텼다. 막힘으로 세되 빈틈이 없다.
 ## shoved_off: 밀치기가 밀착에서 막힘·패리를 받아 플레이어를 밀어냈다. 둘 다 회수 0이라 확률 · 다리 덤 · 안 열림 셈에 들지 않는다(결정 1486).
 func resolve_strike(now: float, result: int, braced := false, shoved_off := false) -> float:
 	last_closed = false
