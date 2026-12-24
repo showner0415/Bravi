@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_target_part")
@@ -13,8 +14,21 @@ target_part = 1
 graze_penalty = 0
 hit_penalty = 30
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 2
+part = 1
+line = "소매는 그대로 두고 모자만 떨구셨대요. 망신은 고스란히 그 여자 몫이에요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "모자 가게 주인 칼끝이 당신 치수도 못 재 갔대요. 오라버니한테 꼭 들려줄 거예요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "바르톨로의 누이 이네스"
 door_hint = "오라버니 외상 쪽지를 들고 왔다"
 dialogue = "오라버니가 모자 가게 베아트리체에게 또 외상을 졌어요. 값을 못 받으면 오라버니를 광장에서 망신 주겠대요. 그러면 오라버니는 또 결투장을 내겠지요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베요.

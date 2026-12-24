@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
 [ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
 
 [sub_resource type="Resource" id="condition_ribbon"]
 script = ExtResource("3_target_part")
@@ -20,8 +21,20 @@ script = ExtResource("7_forbid")
 kind = 1
 penalty_per = 25
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 5
+line = "성나 치받고 숨 돌릴 새도 없이 리본이 끊겼다더군요. 아버지가 그 얘기만 두 번 물었어요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("8_moment")
+key = 3
+count = 3
+line = "저 같으면 엄니에 걸려 굴렀을 텐데, 당신은 그 엄니를 끝내 몸에 안 대셨다더군요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "길드장의 아들 마테오"
 door_hint = "축제 깃발을 말아 쥔 채 머뭇거린다"
 dialogue = "축제 마지막 날 광장에 멧돼지를 풉니다. 정수리의 리본을 끊는 사람이 그해의 몰이꾼인데, 올해는 길드장인 아버지가 저를 내보냈어요. 저는 장부 넘기는 손뿐입니다. 대신 서 주세요. 가볍게 찔러 세우는 건 흠이 아닙니다. 몸에 깊은 칼자국만 안 됩니다. 길드가 값을 깎아요.

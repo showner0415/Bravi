@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/gemma.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_hold"]
 script = ExtResource("3_hold")
@@ -14,8 +15,21 @@ early_touch_penalty = 55
 early_hint = "아직이에요"
 ready_text = "이제 끝내 주세요"
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 4
+count = 4
+line = "제가 참은 석 달보다 받아넘기신 수가 많대요. 장터에서 제 밀짚 흉보던 입도 다물겠어요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 7
+line = "그 여자 칼이 일곱 번을 와도 당신한테는 밀짚 한 오라기만큼도 못 걸렸대요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "밀짚 장수 젬마"
 dialogue = "고마운 뜻인 건 알아요. 그런데 노래 뒤로 장터에서 제 밀짚을 외상 밀짚이라 불러요. 제 편이시면 저 사람은 건너편 세라피나를 산대요. 그 여자는 물러서면 파고든대요.
 석 달을 참았으니 칼도 참아 주세요. 그 칼을 여섯 번 받아 낸 다음에 이겨 주세요. 다 받기 전엔 칼을 대지 마세요. 모자 가게가 망하면 제 밀짚 살 데도 없어요."

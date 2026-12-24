@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/gemma.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_flourish"]
 script = ExtResource("3_flourish")
@@ -14,8 +15,20 @@ short_penalty = 25
 recipe = Dictionary[String, int]({"cover": 1, "habit": 1})
 labels = Dictionary[String, String]({"habit": "빗금 받아냄"})
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 5
+line = "검사관이 큰 베기를 휘두른 뒤로는 다시 칼을 들 일이 없었대요. 노점에선 그 얘기부터 해요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "장터 사람들이 당신 걱정에 아이고 하는 소리는 끝내 안 나왔대요. 박수만 나왔죠."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "밀짚 장수 젬마"
 door_hint = "밀짚 다발에 붙은 봉인을 만진다"
 dialogue = "지난번엔 그 악사 편이셨죠. 그 말이 맞았거든요, 사람들은 본 걸 믿어요. 장터에 낸 제 노점을 검사관 코르넬리아가 봉인했어요. 그 여자는 제복을 세 번 스치면 빗금을 그어요.

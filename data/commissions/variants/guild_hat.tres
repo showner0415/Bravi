@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
 [ext_resource type="Script" path="res://scripts/commission/timed_condition.gd" id="7_timed"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_target_part")
@@ -20,8 +21,21 @@ kind = 0
 bell_sec = 90
 miss_penalty = 30
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 2
+part = 1
+line = "아저씨가 군모만 잃고 성한 몸으로 연회에 앉으셨대요. 길드가 퇴역병을 벤 꼴은 면했어요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("8_moment")
+key = 3
+count = 3
+line = "회관 법도 안 지키던 아저씨 칼이 당신 앞에서는 끝내 선을 못 넘었대요. 연회상도 무사했고요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "길드장의 아들 마테오"
 door_hint = "길드 연회 초대장을 쥐고 있다"
 dialogue = "길드 회관에서는 모자를 벗는 게 법이에요. 그런데 퇴역병 브루노 아저씨가 낡은 군모를 쓴 채 연회 자리에 버티고 앉아요. 아버지 앞에서도 안 벗는대요. 그 아저씨는 다리를 두 번 스치면 다리를 베고 위로 치켜 올려요.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/clients/fulvio.png" id="6_portrait"]
 [ext_resource type="Script" uid="uid://bhipl725v5v8b" path="res://scripts/commission/sequence_step.gd" id="7_step"]
 [ext_resource type="Resource" path="res://data/commissions/variants/pair_straw.tres" id="8_partner"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="9_moment"]
 
 [sub_resource type="Resource" id="step_first"]
 script = ExtResource("7_step")
@@ -26,8 +27,21 @@ need_hit = true
 script = ExtResource("3_seq")
 steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_second"), SubResource("step_last")])
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("9_moment")
+key = 4
+count = 3
+line = "사범이라는 그 영감이 받아넘기는 법은 당신한테 배워 갔다죠. 꾸짖던 분이 수업을 받았네요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("9_moment")
+key = 3
+count = 3
+line = "그 영감 칼에 베인 데가 있어야 노랫말에 넣죠. 이번 노래엔 그 줄이 통째로 빠져요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("9_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "거리 악사 풀비오"
 door_hint = "류트 사내와 밀짚 처녀가 다툰다"
 dialogue = "밀짚 아가씨 떼인 외상을 노래로 불러 줬거든요. 그런데 같이 온 아가씨가 노래를 멈추래요. 편을 못 얻으면 아가씨 쪽엔 아고스티노 사범이 선대요. 그 영감은 막기만 하면 꾸짖듯 찌르죠.

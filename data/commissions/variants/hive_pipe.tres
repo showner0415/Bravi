@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
 [ext_resource type="Script" uid="uid://bhipl725v5v8b" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
 
 [sub_resource type="Resource" id="step_first"]
 script = ExtResource("7_step")
@@ -21,8 +22,21 @@ need_hit = true
 script = ExtResource("3_seq")
 steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 4
+count = 3
+line = "그 양반 칼이 세 번째로 받아넘겨진 뒤로는 칼집 두드리는 소리가 안 났답니다."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("8_moment")
+key = 3
+count = 3
+line = "벌통 덮개도 그보다 단단하진 않을 겁니다. 그 양반 칼이 당신을 못 뚫었다지요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "양봉가 체칠리아"
 door_hint = "매캐한 연기 냄새를 풍긴다"
 dialogue = "퇴역병 브루노 양반이 밤마다 제 벌통 언덕에 올라 담뱃대를 피웁니다. 연기에 벌들이 성나서 이웃을 쏘고 다니지요. 그만두라 했더니 칼집을 툭툭 칩니다. 그 양반은 다리를 두 번 스치면 다리를 베고 위로 치켜 올립니다.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="5_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="6_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="7_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
 
 [sub_resource type="Resource" id="condition_first_blood"]
 script = ExtResource("3_first_blood")
@@ -15,8 +16,21 @@ script = ExtResource("3_first_blood")
 script = ExtResource("4_forbid")
 kind = 3
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 4
+count = 3
+line = "받아넘기신 수만 세어도 춤 한 마디는 채웠대요. 그 사범, 발장난 소리는 이제 못 하겠죠."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("8_moment")
+key = 3
+count = 3
+line = "그 사범 칼이 박을 아무리 바꿔 와도 한 박도 당신한테 못 떨어졌대요. 박자 타령하던 분이요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "무용 교사 오르솔라"
 door_hint = "발끝으로 박자를 세며 서성인다"
 dialogue = "검술 사범 아고스티노가 제 무도회 연습을 보고는 박자도 모르는 발장난이라더군요. 춤 선생한테 박자를 말하다니요. 그 사범과 박자로 겨뤄 주세요. 첫 피 한 번이면 돼요. 얼굴은 두세요, 어르신이니까요. 막기만 하면 꾸짖듯 찌르니 막기를 뗐다 다시 올리세요.

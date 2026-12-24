@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_x"]
 script = ExtResource("3_provoke")
@@ -14,8 +15,20 @@ finish_part = 2
 hit_penalty = 30
 trigger_note = "상대 몸통을 3번 스치면"
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 5
+line = "검사관 큰 베기 뒤에 이어진 당신 칼이 춤의 마무리였대요. 제자들이 그 동작부터 따라 해요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "당신 춤은 검사관 칼에 끊긴 데 없이 끝까지 갔대요. 광장도 다시 제자들 차지예요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "무용 교사 오르솔라"
 door_hint = "장터 천막 쪽을 노려보고 있다"
 dialogue = "장날마다 제자들이 춤추던 광장 한가운데에 세관이 검사 천막을 쳤어요. 코르넬리아 검사관은 항구 법이라며 천막을 안 걷어요. 이의는 대리인끼리 가리래요. 그 여자는 제복 몸통을 칼에 세 번 스치면 검사필 빗금을 그어요. 몸통 말고 스친 건 안 세고, 한 번 긋고 나면 다시 세 번이에요.
