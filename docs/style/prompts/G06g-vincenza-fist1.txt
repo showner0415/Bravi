@@ -1,0 +1,29 @@
+Task: call your image generation tool exactly once to create exactly one image. You may use the code tool only to make that one call. Pass all three attached images to the image generation tool as referenced images by their paths: {WORKDIR}\in-1.png, {WORKDIR}\in-2.png and {WORKDIR}\in-3.png. Give the image generation tool the text from the line that starts with Image: to the end of this message, word for word, as its prompt. Do not run shell commands. Do not read, create, change or delete any file. Do not use a browser, web search, computer use, apps or any other tool. Do not retry. When the image is done, reply with one line: done.
+
+Image: Square, 1024x1024 pixels. Edit the first attached image: redraw only this closed hand. Keep its place, its overall size and outer silhouette, the wrist position at the bottom edge, the colors, the line weight and the flat background exactly. The only change is the fingers: the first image shows just three fingers and no thumb, which is wrong. The new hand has one thumb and four fingers.
+
+Subject: the right hand of a cartoon character for a 2D cutout animation game, a bare closed hand holding a thin handle. The first attached image is that hand alone, enlarged from our own finished game art.
+
+The SECOND attached image shows the same hand at the same scale and in the same place, together with the things around it: the plain sleeve hem under the wrist, the cross-piece above the hand and the long thin part beyond it. Use it only to see where the handle and the cross-piece are and how they are tilted. Do not draw the sleeve, the cross-piece or the long thin part. The result contains the hand only.
+
+The THIRD attached image is our own finished parts sheet of this character. Use it only as a reference for the drawing style. Do not copy its hands, its poses or anything else from it.
+
+The hand:
+- It is the RIGHT hand, seen from the finger side: the curled fingers face the viewer. Exactly one thumb and four fingers, five digits in total.
+- Four fingers side by side, wrapped around the thin handle, stacked from the index finger (top, next to where the cross-piece is) to the little finger (bottom, next to the wrist). Exactly three lines separate the four fingers.
+- The four fingers lie parallel to one another with the same slant as the three fingers of the first image, sloping down toward the right, nearly parallel to the cross-piece. Their knuckles form the left edge of the hand and their rounded tips end toward the right. Each finger is a little narrower than the fingers of the first image, so that all four fit inside the same outline. The little finger is the shortest.
+- The thumb is on the RIGHT side of the hand and lies across the front of the fingers near the top: it starts from the fleshy heel of the hand at the right, above the wrist, and points up and to the left, over the tips of the upper fingers. It is clearly a thumb: shorter and wider than a finger, with a rounded tip, outlined all around so that it stands out from the fingers.
+- No sixth digit, no extra knuckle, no bump, no button, no stud, no ring, no round ornament.
+- One compact closed fist, not a mitten and not a stack of long loose stripes. It clearly holds the handle: the handle passes straight through the inside of the closed hand, rising from the lower left to the upper right, at a right angle to the cross-piece, with the same tilt as in the second image. The handle is hidden inside the closed hand, exactly as in the first image; do not draw any loose piece of it outside the hand.
+- The wrist at the bottom stays exactly as in the first image: the same width, the same position and the same straight bottom edge. There is nothing below it.
+
+Style:
+- A finished cartoon game part, drawn with care: soft, simple, rounded-geometric shapes. Simple and flat: a clean cartoon, not realistic and not painterly.
+- Outlines: very dark warm brown, hex 4A311E. The same bold, even line weight as in the first image on the outer contour, smooth clean edges, round ends. Inner lines between the digits are the same color, a little thinner, as in the first image.
+- Fills: flat solid color. Shadow: exactly one shadow tone, one simple flat shape with a hard edge on the right side of the hand, as if the light comes from the upper left. Shadows have no outline.
+- Do not add: fingernails, creases, skin texture, hatching, brush or ink texture, gradients, soft or blurred shadow edges, highlights or shine, a glove, a cuff, motion lines, a second hand.
+
+Colors:
+- Skin fill E9BD98, skin shadow DB9F71, outline 4A311E. No other color on the hand.
+
+Background: one plain flat light grey color, hex D8D8D8, everywhere around the hand. No floor, no cast shadow, no scenery, no frame, no text, no letters, no signature, no watermark.
