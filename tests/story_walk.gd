@@ -185,16 +185,18 @@ static func board_meta(commission: Commission) -> Dictionary:
 	# 5479: 짝 판(편 고르기)은 제 종류라 평범한 판으로 세지 않는다.
 	if single and mods.is_empty() and commission.partner == null:
 		if conds[0] is FirstBloodCondition:
-			plain = (conds[0] as FirstBloodCondition).risky_graze_penalty == 0
+			var first_blood := conds[0] as FirstBloodCondition
+			# R13k2 5530: 가산(intent) · 첫 닿음이 있는 판은 평범하지 않다(점수 손이 WalkScore로 감싸도 original의 conds[0]에서 읽는다).
+			plain = first_blood.risky_graze_penalty == 0 and commission.intent == null and first_blood.first_touch_parts.is_empty()
 		elif conds[0] is TargetPartCondition:
-			plain = (conds[0] as TargetPartCondition).graze_penalty <= 0
+			plain = (conds[0] as TargetPartCondition).graze_penalty <= 0 and commission.intent == null
 	var posture := Twin.posture_of(commission)
 	var side := Twin.side_of(commission)
 	var meta := {"stem": _stem(commission), "kind": kind, "plain": plain,
 		"fbtp": single and (conds[0] is FirstBloodCondition or conds[0] is TargetPartCondition),
 		"mods": mods.size(), "extra": commission.extra_order != null, "pair": commission.partner != null,
-		"lazy_a": Twin.perfect(conds, mods, Twin.events_a(posture, side, commission.opponent_wears_hat)),
-		"lazy_b": Twin.perfect(conds, mods, Twin.events_b(posture))}
+		"lazy_a": Twin.perfect(conds, mods, Twin.events_a(posture, side, commission.opponent_wears_hat), commission.intent),
+		"lazy_b": Twin.perfect(conds, mods, Twin.events_b(posture), commission.intent)}
 	_meta_memo[key] = meta
 	return meta
 
@@ -979,9 +981,10 @@ const REPEAT_WINDOWS := [["1-30", 1, 30], ["31-90", 31, 90], ["91-225", 91, 225]
 const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30"]
 ## 못 박은 값(always 손, 결정 5407). 열쇠 "<창>|<잣대>" → 정수. 비면 UNPINNED만 내고 실패하지 않는다.
 # 결정 5407: 늘면 T584가 실패한다. R13i(5483)가 1~30일을 다시 깔고 2026-12-22의 값으로 조였다.
+# R13k2(5530): 가산 · 첫 닿음 판이 평범에서 빠져 plain 8 → 6 · 20 → 14, 첫날 쌍둥이가 깨져 1-7 plain2 · twin_a 1 → 0.
 const MIX_PINS := {
-	"1-7|plain": 8, "1-7|fbtp": 11, "1-7|plain2": 1, "1-7|twin_a": 1, "1-7|twin_b": 0,
-	"8-30|plain": 20, "8-30|fbtp": 36, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
+	"1-7|plain": 6, "1-7|fbtp": 11, "1-7|plain2": 0, "1-7|twin_a": 0, "1-7|twin_b": 0,
+	"8-30|plain": 14, "8-30|fbtp": 36, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
 	"1-30|repeat_max": 7, "1-30|repeated": 9, "1-30|gap_min": 1,
 }
 const REPEAT_TOP := 5
@@ -1258,13 +1261,13 @@ static func mix_pin_lines(rows: Array[Dictionary], pins: Dictionary = MIX_PINS) 
 
 ## R13i의 문(5480 — 값은 임시, 판 R18이 거른다). 켜기 전(C2)에는 1-30도 INFO만 낸다.
 const RELAY_GATE_ON := true
-## 게으른 손 만점 둘을 허락하는 날: 1일차 그대로, 12일차는 boar_drive · dance_beat가 둘 다 이야기 머리(R13k).
-const LAZY_EXEMPT: Array[int] = [1, 12]
+## 게으른 손 만점 둘을 허락하는 날: 12일차는 boar_drive · dance_beat가 둘 다 이야기 머리이고 덧조건 판(R09f · R11 바꿈 — 가산 · 첫 닿음을 못 얹음, R13k2 5530). 1일차는 깃털이 가산을 얹어 면제를 뺐다.
+const LAZY_EXEMPT: Array[int] = [12]
 const RELAY_WINDOWS := [["1-30", 1, 30], ["31-60", 31, 60], ["61-90", 61, 90]]
 # R13j 짝 둘(5513): 6 · 16일차의 짝 판이 1-30일 몫 둘.
 const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 2], ["flourish", 3]]
-## R13k 30일 몫(5520): 평범한 판 몫의 래칫 — 지금 값을 넘으면 실패, 판 R18 · R13k2가 내릴 때 같이 내린다.
-const RELAY_SHARE_MAX := 31
+## R13k2(5530): 평범한 판 몫의 실패 문 — 로드맵의 25%(잰 값 always 22 · door 18). 전에는 래칫 31(R13k 5520).
+const RELAY_SHARE_MAX := 25
 ## 쉬운 첫선(무장 해제 · 관중 앞에서)이 서야 하는 마지막 날(R13i2 5492 — 30일 창만 실패, 한도 1).
 const RELAY_EARLY_DAY := 12
 
