@@ -263,10 +263,10 @@ const OTHER_ART_SHA := {
 	"agostino": "eb068e2ba8252d33b1648d37f7981069b6094b9f81bc506cb160575b49cfec37",
 	"bartolo": "8dbcff861948d1e1aa4a57611adfc1271b2bc279f1d930740c28a4348f826f58",
 	"beatrice": "ff8ed8858129a3dbbbe42aa3cec581d9b6808f9903e4591e320f46058b10f974",
-	"bruno": "dea82616dc343280643a666565d446d5f611572cdcda19ebed8bb1ba41eb2bb9",
+	"bruno": "e6666cf607dfffbf96f67fd17ee6e79d1b37582e175e6d90798e73253bb36ae9",
 	"cornelia": "8aaedde7be39d625ea31f189d87316a298652576b242c0d4b8a5cb93c6954f31",
-	"guglielmo": "56522151439ad0cde1dd3acbb132f72d72d49c3e412dc93ba3ffba69fa892a33",
-	"lorenzo": "8601c89f28b88f740a6bd3bb504acd14eb068008bf45267754d7754621368e75",
+	"guglielmo": "6c1bdbf7ce5b2831ef06d6e910929f7c45ccaab9b205c48dd6b1ca727d2e8907",
+	"lorenzo": "12594c70ff3e5fd0d2d46611efc0ef3f5f7affaae93dde2d0f4b621ec1c986b0",
 	"serafina": "a3368819bc66b2df778d431cb826d6736d9a518fbe6a5b1809cb38a10a9dbdb6",
 }
 ## 식으로 센 상자 중심(뿌리 단위, 위가 음수). 058c 작업 4(measure-S2-P1a의 formula 줄)가 잰 값이고 ±2단위가 허용이다.
