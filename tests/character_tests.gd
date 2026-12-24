@@ -1,5 +1,5 @@
 extends RefCounted
-## T422 · T423 · T424 · T425: 인물 노트(계획 093, 결정 2192~2194)의 이름 · 노트의 꼴 · 판의 셈(INFO, 증인 줄도 센다 — 088 2646) · 플래그 고아. T426: 되풀이 사본 묶음(계획 094, 결정 2242).
+## T422 · T423 · T424 · T425: 인물 노트(계획 093, 결정 2192~2194)의 이름 · 노트의 꼴 · 판의 셈(INFO, 증인 줄도 센다 — 088 2646) · 플래그 고아. T426: 되풀이 사본 묶음(계획 094, 결정 2242). T483: 3막 배정의 꼴(계획 201, 결정 3238).
 ## 판정은 순수 함수(입력 → 문제 목록)이고, 테스트마다 실제 데이터에 문제 0과 글 안의 나쁜 표본이 잡힘을 함께 단언한다. 로드한 자원은 고치지 않는다.
 
 const Tables := preload("res://tests/story_tables.gd")
@@ -14,7 +14,7 @@ const OPPONENT_DIR := "res://data/opponents"
 ## 문턱을 켠다(073 결정 2704): 표(KNOWN_SHORT) 밖의 모자람만 실패이고, 1 · 2막 사람(STRICT_IDS)만 본다.
 const STRICT := true
 ## 073 · 131 때 이미 있는 모자람(id → 판 · 단계 모자람, `to` = 채울 계획 번호 — 131 결정 3195). 채워지면 INFO 표가 낡음.
-const KNOWN_SHORT := {"domenico": {"games": 1, "stages": 0, "to": "124"}}
+const KNOWN_SHORT := {"domenico": {"games": 1, "stages": 0, "to": "216"}}
 ## 의뢰인 · 상대로 서지 않고 소식 · 증인 줄로만 서는 사람(결정 2781) — 3막 로드맵이 세우면 뺀다.
 const NEWS_ONLY_IDS: Array[String] = ["irene"]
 ## 073 때의 1막 사람 + 131 때의 2막 사람(끝 줄). 3막 사람은 3막 점검이 여기에 더한다.
@@ -42,6 +42,11 @@ const PLANNED_FIELD := "예정"
 const MARK_FIELDS: Array[String] = ["겉의 바람", "속의 필요", "장점이 곧 약점", "한 번의 놀라움"]
 const STAGES: Array[String] = ["S0", "S1", "S2", "S3", "S4"]
 const NOTE_ONLY := "〔노트만 → "
+## 3막 배정의 꼴(계획 201, 결정 3238): 3막 계획 번호 범위 · 칙령의 날 꼴 낱말과 220 · 221 밖의 한도(124 3215).
+const ACT3_PLAN_MIN := 200
+const ACT3_PLAN_MAX := 223
+const EDICT_DAY_SHAPES: Array[String] = ["칙령의 날,", "구경꾼 줄", "증인석"]
+const EDICT_DAY_LIMIT := 5
 
 
 func list(_tree: SceneTree) -> Array:
@@ -51,6 +56,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T424", "name": "판의 셈(2194, 문턱 073 2704): 셈 함수 — 한 파일은 하나 · 짝의 상대 · 낱말 머리 · 단계 수 · 문턱 줄", "fn": t424_counts},
 		{"id": "T425", "name": "플래그 고아 0(2192): 궤적의 백틱 플래그가 데이터에 있고 story.open · story.done은 안 쓴다", "fn": t425_flags},
 		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535) · late_base(2561), 어김 열둘", "fn": t426_recurring},
+		{"id": "T483", "name": "3막 배정의 꼴(201 3238): 〔노트만 → 3막〕 0 · S3은 3막 계획으로만 · S4는 3막 계획이나 엔딩 뒤 · 칙령의 날 꼴은 220 · 221 밖에서 다섯까지", "fn": t483_act3_assignment},
 		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
 	]
 
@@ -751,6 +757,144 @@ func t425_flags() -> String:
 	_expect(errs, _has(bad, "S1: `story.done."), "[표본] story.done 토큰이 안 잡혔다")
 	_expect(errs, _has(bad, "`flag.zzz`"), "[표본] 없는 플래그가 안 잡혔다")
 	_expect(errs, _has(bad, "`story.end.none.*`"), "[표본] 맞는 것이 없는 .*가 안 잡혔다")
+	return _ok(errs)
+
+
+# ================================================================ T483
+
+## 한 줄의 〔노트만 → <낱말>〕 낱말들(assignment_lines와 같은 자르기).
+func _plan_words(line: String) -> Array[String]:
+	var out: Array[String] = []
+	var pos := 0
+	while true:
+		var at := line.find(NOTE_ONLY, pos)
+		if at < 0:
+			break
+		var start := at + NOTE_ONLY.length()
+		var close := line.find("〕", start)
+		if close < 0:
+			break
+		out.append(line.substr(start, close - start).strip_edges())
+		pos = close
+	return out
+
+
+## 3막 계획 낱말: 앞 숫자 셋이 200~223이고 남은 글자는 영문 소문자뿐(208c 같은 덧계획).
+func _is_act3_plan(word: String) -> bool:
+	if word.length() < 3 or not word.substr(0, 3).is_valid_int():
+		return false
+	var number: int = int(word.substr(0, 3))
+	if number < ACT3_PLAN_MIN or number > ACT3_PLAN_MAX:
+		return false
+	for i in range(3, word.length()):
+		var code: int = word.unicode_at(i)
+		if code < 97 or code > 122:
+			return false
+	return true
+
+
+## 3막 배정의 꼴(결정 3238): {"problems": Array[String], "shape": 칙령의 날 꼴 줄 수}.
+func act3_assignment_problems(sections: Dictionary) -> Dictionary:
+	var problems: Array[String] = []
+	var shape := 0
+	for person_id: String in sections:
+		var lines: Array = sections[person_id]
+		for raw in lines:
+			var any_line: String = raw
+			if any_line.contains("〔노트만 → 3막〕"):
+				problems.append("[3막] %s: 막 이름의 배정 〔노트만 → 3막〕가 남았다" % person_id)
+		var stages := _stage_lines(lines)
+		if stages.has("S3"):
+			var s3: String = stages["S3"]
+			if s3.contains(NOTE_ONLY):
+				var words := _plan_words(s3)
+				var all_plan := true
+				var edict_plan := false
+				for word in words:
+					if not _is_act3_plan(word):
+						all_plan = false
+						problems.append("[3막] %s: S3의 배정 '%s'은 3막 계획(200~223)이 아니다" % [person_id, word])
+					if word == "220" or word == "221":
+						edict_plan = true
+				if all_plan and not edict_plan:
+					for shape_word in EDICT_DAY_SHAPES:
+						if s3.contains(shape_word):
+							shape += 1
+							break
+		if stages.has("S4"):
+			var s4: String = stages["S4"]
+			for word in _plan_words(s4):
+				if not _is_act3_plan(word) and word != "엔딩 뒤":
+					problems.append("[3막] %s: S4의 배정 '%s'은 3막 계획도 엔딩 뒤도 아니다" % [person_id, word])
+	if shape > EDICT_DAY_LIMIT:
+		problems.append("[3막] 칙령의 날 꼴이 220 · 221 밖에 %d줄(다섯까지 — 124 3215)" % shape)
+	return {"problems": problems, "shape": shape}
+
+
+## 표본: S3 줄마다 머리 하나(최대 여덟), S4 줄은 머리 하나로 둔 노트 글에서 sections를 만든다.
+func _act3_sample(s3_lines: Array, s4_line: String = "") -> Dictionary:
+	var text := _sample_head()
+	var index := 0
+	for raw in s3_lines:
+		var s3: String = raw
+		text += "## person_%s\n- 바뀜의 궤적:\n  - S3 3막: %s\n\n" % ["abcdefgh".substr(index, 1), s3]
+		index += 1
+	if s4_line != "":
+		text += "## person_end\n- 바뀜의 궤적:\n  - S4 엔딩 뒤: %s\n\n" % s4_line
+	return parse_notes(text)["sections"]
+
+
+func _probs(result: Dictionary) -> Array[String]:
+	var out: Array[String] = result["problems"]
+	return out
+
+
+func t483_act3_assignment() -> String:
+	var errs: Array[String] = []
+	var real := act3_assignment_problems(_real_notes()["sections"])
+	var real_problems: Array[String] = _probs(real)
+	_expect(errs, real_problems.is_empty(), "[①] 실제 노트: %s" % "; ".join(real_problems))
+	print("INFO T483 칙령의 날 꼴 %d/%d" % [int(real["shape"]), EDICT_DAY_LIMIT])
+
+	var six_edict: Array = []
+	for i in 6:
+		six_edict.append("(방향) 칙령의 날, 줄 %d. 〔노트만 → 208〕" % i)
+	var six_edict_221: Array = []
+	for i in 6:
+		six_edict_221.append("(방향) 칙령의 날, 줄 %d. 〔노트만 → 221〕" % i)
+	var six_plate: Array = []
+	for i in 6:
+		six_plate.append("(방향) 칙령의 날, 줄 %d. 〔판〕" % i)
+
+	# (가) 3막 계획 · 엔딩 뒤는 통과
+	var a := act3_assignment_problems(_act3_sample(["(방향) 가. 〔노트만 → 208〕"], "(방향) 나. 〔노트만 → 엔딩 뒤〕"))
+	_expect(errs, _probs(a).is_empty(), "[가] 문제가 있다: %s" % "; ".join(_probs(a)))
+	# (나) 〔노트만 → 3막〕 — ①과 ② 둘 다
+	var b := act3_assignment_problems(_act3_sample(["(방향) 가. 〔노트만 → 3막〕"]))
+	_expect(errs, _has(_probs(b), "막 이름의 배정"), "[나] ①이 안 잡혔다")
+	_expect(errs, _has(_probs(b), "S3의 배정"), "[나] ②가 안 잡혔다")
+	# (다) 엔딩 뒤는 S3에서 ②
+	var c := act3_assignment_problems(_act3_sample(["(방향) 가. 〔노트만 → 엔딩 뒤〕"]))
+	_expect(errs, _has(_probs(c), "S3의 배정"), "[다] ②가 안 잡혔다")
+	# (라) 131은 3막 계획이 아님
+	var d := act3_assignment_problems(_act3_sample(["(방향) 가. 〔노트만 → 131〕"]))
+	_expect(errs, _has(_probs(d), "S3의 배정"), "[라] ②가 안 잡혔다")
+	# (마) S4 097은 ④
+	var e := act3_assignment_problems(_act3_sample([], "(방향) 가. 〔노트만 → 097〕"))
+	_expect(errs, _has(_probs(e), "S4의 배정"), "[마] ④가 안 잡혔다")
+	# (바) 칙령의 날 여섯 줄이 208 → shape 6 · 한도 줄
+	var f := act3_assignment_problems(_act3_sample(six_edict))
+	_expect(errs, int(f["shape"]) == 6, "[바] shape가 6이 아니다: %d" % int(f["shape"]))
+	_expect(errs, _has(_probs(f), "칙령의 날 꼴이 220 · 221 밖에 6줄"), "[바] 한도 줄이 안 잡혔다")
+	# (사) 같은 여섯이 221이면 셈 밖
+	var g := act3_assignment_problems(_act3_sample(six_edict_221))
+	_expect(errs, _probs(g).is_empty() and int(g["shape"]) == 0, "[사] 221 줄이 셈에 들었다")
+	# (아) 덧계획 208c는 통과
+	var h := act3_assignment_problems(_act3_sample(["(방향) 가. 〔노트만 → 208c〕"]))
+	_expect(errs, _probs(h).is_empty(), "[아] 208c가 걸렸다: %s" % "; ".join(_probs(h)))
+	# (자) 〔판〕 줄은 셈 밖(v1.1)
+	var i2 := act3_assignment_problems(_act3_sample(six_plate))
+	_expect(errs, _probs(i2).is_empty() and int(i2["shape"]) == 0, "[자] 〔판〕 줄이 셈에 들었다")
 	return _ok(errs)
 
 

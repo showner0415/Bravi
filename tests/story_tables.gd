@@ -105,7 +105,7 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["fair_2.tres", "return_hatter.tres"], 3185], [["fair_3.tres", "ferry_1.tres"], 3185], [["appeal_1.tres", "silvio_weights.tres"], 3185],
 	[["benedetto_yard.tres", "matteo_yard.tres"], 3185]]
 
-## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 뒤 열 개는 예정. 099: 2막 새 열셋(결정 2780 · 2781).
+## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 099: 2막 새 열셋(결정 2780 · 2781). 201: 3막 새 여섯(결정 3232 · 3233).
 const CHARACTERS := {
 	"바르톨로": "bartolo", "브루노": "bruno", "로렌초": "lorenzo", "베아트리체": "beatrice", "굴리엘모": "guglielmo",
 	"에밀리오": "emilio", "클라라": "clara", "이네스": "ines", "비토리오": "vittorio", "오르솔라": "orsola", "가스파로": "gasparo",
@@ -116,8 +116,9 @@ const CHARACTERS := {
 	"베네데토": "benedetto", "타데오": "taddeo", "페루초": "ferruccio", "마르치아": "marzia", "우고": "ugo",
 	"자노비": "zanobi", "디아만테": "diamante", "람베르토": "lamberto", "빈첸차": "vincenza", "프루덴차": "prudenza", "파스콰": "pasqua",
 	"모데스토": "modesto", "콘체타": "concetta", "노프리": "nofri", "카탈도": "cataldo", "도메니코": "domenico", "리차르다": "ricciarda", "이레네": "irene",
+	"젬마": "gemma", "키멘티": "chimenti", "보나유토": "bonaiuto", "테사": "tessa", "울리바": "uliva", "야코포": "jacopo",
 }
-## id → 갈래(결정 2193): recurring_opponent · recurring_client · main · guest · planned. 예정 인물이 데이터에 서면 그 계획이 갈래를 바꾼다. 099: 2막 새 열셋(결정 2780 · 2781).
+## id → 갈래(결정 2193): recurring_opponent · recurring_client · main · guest · planned. 예정 인물이 데이터에 서면 그 계획이 갈래를 바꾼다. 099: 2막 새 열셋(결정 2780 · 2781). 201: 3막 새 여섯(결정 3232 · 3233).
 const CHARACTER_KINDS := {
 	"bartolo": "recurring_opponent", "bruno": "recurring_opponent", "lorenzo": "recurring_opponent", "beatrice": "recurring_opponent", "guglielmo": "recurring_opponent",
 	"emilio": "recurring_client", "clara": "recurring_client", "ines": "recurring_client", "vittorio": "recurring_client", "orsola": "recurring_client", "gasparo": "recurring_client",
@@ -128,6 +129,7 @@ const CHARACTER_KINDS := {
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
 	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "recurring_opponent", "prudenza": "main", "pasqua": "main",
 	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "main", "ricciarda": "main", "irene": "main",
+	"gemma": "planned", "chimenti": "planned", "bonaiuto": "planned", "tessa": "planned", "uliva": "planned", "jacopo": "planned",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 항목은 의뢰 파일 하나에만 쓰인다.
 ## 118의 10장 곁 의뢰인은 한 판뿐이라 이름을 주지 않는다(결정 3070 — 이름 있는 사람은 노트와 궤적을 진다).
