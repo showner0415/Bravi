@@ -192,6 +192,8 @@ func _process(_delta: float) -> void:
 		_report_meet(shot_name)
 		_report_cover(shot_name)
 		if _shots_dir != "":
+			# 창이 가려지거나 최소화되면 엔진이 그리기를 건너뛰어 낡은 프레임이 찍힌다 — 찍기 직전에 한 번 그린다(G06f 8445).
+			RenderingServer.force_draw(false)
 			get_viewport().get_texture().get_image().save_png(_shots_dir.path_join(shot_name + ".png"))
 		_shot_count += 1
 		_next()

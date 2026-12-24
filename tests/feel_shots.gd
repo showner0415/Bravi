@@ -382,6 +382,9 @@ func _process(_delta: float) -> void:
 			item["line"] = "TIMEOUT (script error in the strip)"
 		return
 	if _shots_dir != "":
+		# 창이 가려지거나 최소화되면 엔진이 그리기를 건너뛰어 낡은 프레임이 찍힌다 — 찍기 직전에 한 번 그린다(G06f 8445).
+		if not is_g:
+			RenderingServer.force_draw(false)
 		var image: Image = item.get("image") if is_g else get_viewport().get_texture().get_image()
 		if image != null and not image.is_empty():
 			image.save_png(_shots_dir.path_join(String(item["name"]) + ".png"))
@@ -956,6 +959,7 @@ func _g_capture(item: Dictionary, cell: Vector2, opp: OpponentView) -> Image:
 		return null
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	var shot := get_viewport().get_texture().get_image()
 	if shot == null or shot.is_empty():
 		return null
