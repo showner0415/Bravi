@@ -1451,3 +1451,22 @@
 - **빈첸차**: 단위 0.295, `SleeveCut = @(867, 916)`(천 소매의 곧은 50줄 — 처음에는 주먹 가운데가 손 노드에서 21.6 떨어져 찍기 M56이 FAIL, 뺀 뒤 9.10), `rotation_deg` 180.61. 팔 굵기 0.99~1.04 · 주먹 1.02 · 선 0.99 · 어깨 → 주먹 0.97. 맨 손목은 주먹 조각에 든다.
 
 찍기 묶음 M(62장): r2 `FEEL SHOTS FAIL 3`(빈첸차 `fist_d` 21.64) → r3 `OK 62`(빈첸차 9.10) → r4 `OK 62`(세라피나 arm2 — `fist_d` 5.71 · `tip_dx` −220.2). 눈 판정(상대마다 새 sonnet, 이름 가림): 람베르토 PASS(① 또렷 · ⑦ 없음) · 빈첸차 PASS(① 또렷, ⑧ 그렇다) · 디아만테 ① K1과 같음 · ⑥ 칼이 길어 보임(망설임) · 세라피나 arm2 ① K1과 같음(망설임) · ② 없음 · ⑥ 칼이 길어 보임(잰 값은 1.06배). 굳은 확인(7377)의 띠에 **칼 길이가 없어** 생성 칼이 든 팔 칼보다 길게 그려진 것을 자르기 단계가 못 잡았다(페루초 1.24배도 같다) — 결정 8405~8409, 판 G06d.
+
+### 계획 G06f (2026-12-24, 쳐내진 팔의 틀 — 시범 둘의 새 그림. 생성 2장(굴리엘모 arm1 · arm2), 쓴 1 · 버린 1, 로렌초는 막혀서 0, 상한 없음)
+
+(계획 G06e의 생성 10장은 이 문서에 절이 없다 — 결정 8421~8431과 BACKLOG G06f-7.)
+
+호출은 `docs/style/tools/run-codex.ps1 -Plan G06f -G <이름> -Name arm<n> -Images docs/style/basis/<이름>-arms.png,docs/style/generated/G06f-<이름>-mock1.png,docs/style/generated/G06f-<이름>-rest.png`(환경 `BRAVI_STYLE_WORK=%TEMP%\bravi-G06f`. `powershell -File`로 부르면 `-Images`의 쉼표 목록이 한 글자열로 넘어가 실패한다 — 같은 셸에서 `& run-codex.ps1 … -Images @(…)`로 부른다), 모델 `gpt-6.3-astra` · 추론 `high` · read-only. 프롬프트 `docs/style/prompts/G06f-<이름>-arm1.txt`(커밋 `47431ebd`) · `G06f-guglielmo-arm2.txt`(커밋 `659b9257`). 입력: in-1 팔 시트(`basis/guglielmo-arms.png` sha256 `79B508AC…7CC4BA` · `basis/lorenzo-arms.png` `408BC9D6…5C87E1`), in-2 `knockmock.ps1 -NoPommel -ForearmDeg 10 -BladeDeg 45`의 밑그림(길이를 맞춘 임시 시트에서 — `generated/G06f-guglielmo-mock1.png` `69E9CFEF…14C06A` · `G06f-lorenzo-mock1.png` `64F895BA…3982A3`), in-3 대기 팔 + 손을 시트 배율로 놓은 장(`generated/G06f-guglielmo-rest.png` `05E8B1AD…75C49C` · `G06f-lorenzo-rest.png` `5B481331…85A6CD`). 밑그림 · in-3을 짓는 스크립트는 `%TEMP%\bravi-G06f\prompt\make.ps1`(저장소 밖).
+
+| # | 호출 | 결과 | 쓴 곳 |
+|---|---|---|---|
+| 1 | guglielmo arm1 (09:17, 72초, thread `01a2a568-dd0e-7b33-a980-00a2ac25c6a1`) | `generated/G06f-guglielmo-arm1.png` sha256 `B02A537796ED0CBFBB71E754EFD537BA22D42CF96558D10A7459EE1DAB086A0F` — 위팔 수직 · 칼 45도 · 폼멜 없음, 팔꿈치가 활처럼 휘어 25~35도 | **버림** — 넣어서 찍은 게임 화면 눈 판정 f "팔 전체가 호스처럼 활 모양, 팔꿈치 안 읽힘"(8450, 중간본 커밋 `a0e6bb8f`) |
+| — | lorenzo arm1 (09:17, 61초, thread `01a2a568-dc3f-7e00-801f-aedb5b39977f`) | **그림 없음** — 그림 도구가 입력 단계에서 막음(http 400 `moderation_blocked` · violence, request `c85d4ca7-c5d2-4b4c-872f-e3c4b091ff9b`), 장으로 안 셈. 다시 청하지 않음(8452 — 사용자가 판 G06f-7에서 정함) | — |
+| 2 | guglielmo arm2 (10:24, 81초, thread `01a2a5a6-6052-7ba1-8ba0-46b5c1a36291` — arm1에 줄 셋: 곧은 두 마디가 10~15도로 만남 · 아래팔 곧게 · 소맷단 한 줄) | `generated/G06f-guglielmo-arm2.png` sha256 `D975BF11311C4F243BE94BBFD35D4F512A2690818328E4D68EAEFB875E5F1067` — 굽힘 약 12도 · 팔꿈치 모서리 읽힘 · 소맷단 한 줄 · 칼 45도. 소맷단과 주먹 사이에 맨 손목 세모 조금 | 씀 → `basis/guglielmo-arms-knocked.png`(복사, 판의 ㉱ — 커밋 `70226ff9`) |
+
+최종(`docs/style/tools/cutarms.ps1 -Sheet docs/style/basis/<이름>-arms-knocked.png -Layout docs/style/tools/cutarms-G06f-<이름>.psd1`, 그 뒤 `shouldergraft.ps1`. 조각의 크기 · 관절 · sha256은 `assets/MANIFEST.md`의 그 상대 세 줄):
+
+- **굴리엘모**(arm2, ㉱): 단위 0.423 · Joint (448,925) · Grip 677 · Cuff 722 · `FistLine` · `CuffLine`, 어깨 이식 `-Units -8 -Feather 2`, `rotation_deg` 168.6 · `pin_arm_deg` 38. `knockcheck`: `sleeve_w` 1.09 · `fist_w` 0.97 · `blade` 1.05 · `reach` 1.00 · `cap` 1.01 PASS. S5(옛 arm4 시트 `basis/guglielmo-arms-knocked-s5.png`)의 값은 `cutarms-G06f-guglielmo-s5.psd1`.
+- **로렌초**(생성 0장, ㉰ = S5): 옛 arm4 시트 `basis/lorenzo-arms-knocked-s5.png`를 `cutarms-G06f-lorenzo.psd1`로 다시 자름 — K 0.436 · Joint (446,934), 이식 `-Units -4`, `rotation_deg` 157.6 · `pin_arm_deg` 38. `knockcheck`: `reach` 1.00 · `cap` 1.02 PASS(8447).
+
+찍기 묶음 M(79장, 기준 `r0b`): s1~s3(arm5 · 핀 30 / 38 / 45) · s4(arm4 · 38 / 45) → s5 `OK 79` → r1(arm1) `OK 79` → r2(arm2) `OK 79`. 눈 판정(상대마다 회차마다 새 sonnet, 이름 가림)은 어느 회도 통과 줄(8441)에 못 미침 — 결정 8449~8454, 판 G06f-P.
