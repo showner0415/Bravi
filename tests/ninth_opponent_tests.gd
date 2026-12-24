@@ -262,7 +262,7 @@ func _t184_arm_art(errs: Array[String]) -> void:
 const OTHER_ART_SHA := {
 	"agostino": "eb068e2ba8252d33b1648d37f7981069b6094b9f81bc506cb160575b49cfec37",
 	"bartolo": "8dbcff861948d1e1aa4a57611adfc1271b2bc279f1d930740c28a4348f826f58",
-	"beatrice": "82cac6a25a3f754288ecd29282cffb569ec881c24d0f8a11a6c8bfd8d4d5d0bc",
+	"beatrice": "ff8ed8858129a3dbbbe42aa3cec581d9b6808f9903e4591e320f46058b10f974",
 	"bruno": "dea82616dc343280643a666565d446d5f611572cdcda19ebed8bb1ba41eb2bb9",
 	"cornelia": "8aaedde7be39d625ea31f189d87316a298652576b242c0d4b8a5cb93c6954f31",
 	"guglielmo": "56522151439ad0cde1dd3acbb132f72d72d49c3e412dc93ba3ffba69fa892a33",
