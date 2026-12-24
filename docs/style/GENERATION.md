@@ -1452,9 +1452,25 @@
 
 찍기 묶음 M(62장): r2 `FEEL SHOTS FAIL 3`(빈첸차 `fist_d` 21.64) → r3 `OK 62`(빈첸차 9.10) → r4 `OK 62`(세라피나 arm2 — `fist_d` 5.71 · `tip_dx` −220.2). 눈 판정(상대마다 새 sonnet, 이름 가림): 람베르토 PASS(① 또렷 · ⑦ 없음) · 빈첸차 PASS(① 또렷, ⑧ 그렇다) · 디아만테 ① K1과 같음 · ⑥ 칼이 길어 보임(망설임) · 세라피나 arm2 ① K1과 같음(망설임) · ② 없음 · ⑥ 칼이 길어 보임(잰 값은 1.06배). 굳은 확인(7377)의 띠에 **칼 길이가 없어** 생성 칼이 든 팔 칼보다 길게 그려진 것을 자르기 단계가 못 잡았다(페루초 1.24배도 같다) — 결정 8405~8409, 판 G06d.
 
+### 계획 G06e (2026-12-23~24, 쳐내진 팔의 틀 — 시범에서 멈춤. 생성 10장, 모두 받지 않음)
+
+시범 둘(03 로렌초 · 07 굴리엘모)의 arm1~arm5. 모델 `gpt-6.3-astra` · 추론 `high`(계획). 프롬프트 `docs/style/prompts/G06e-<이름>-arm<n>.txt`, 커밋은 arm1 `6bec10e9` · arm2 `e204457b` · arm3 `10b5dbf7` · arm4 `1bbab444` · arm5 `8696966c`. arm3부터 `knockmock.ps1`의 배치 밑그림을 둘째 참조로 넘김(8425). thread와 생성 원본 PNG는 2026-12-24에 찾지 못했다. 아래 sha256은 커밋에 남은 `docs/style/basis/<이름>-arms-knocked.png` 사본의 값이다(arm4 = `69093cb4`, arm5 = `cafd19a6`).
+
+| 장 | 프롬프트 | thread | sha256 | 받음 | 까닭 |
+|---|---|---|---|---|---|
+| lorenzo arm1 · guglielmo arm1 | `G06e-<이름>-arm1.txt` | 기록 없음 | 파일 없음 | 받지 않음 | 시트 눈 판정 — 팔 길이 1.66 · 1.73배, 칼 각 34 · 44도, 손목 꺾임 없음, 칼 0.84~0.96배, 폼멜이 손목 위 단추 |
+| lorenzo arm2 · guglielmo arm2 | `G06e-<이름>-arm2.txt` | 기록 없음 | 파일 없음 | 받지 않음 | 팔 1.68 · 1.71배, 손목 꺾임 8도 |
+| lorenzo arm3 · guglielmo arm3 | `G06e-<이름>-arm3.txt` | 기록 없음 | 파일 없음 | 받지 않음 | 길이 · 손은 맞음(팔 1.01 · 1.06배, 칼 1.00배), 폼멜이 손목 · 소매 위 단추 |
+| lorenzo arm4 | `G06e-lorenzo-arm4.txt` | 기록 없음 | `3ef0e5c9c4d2e9f257d37f1c99e24e48bdef5e5775c9a34009b73258036700c4` | 받지 않음 | 게임 화면 눈 판정 미달(찌르기 장에서 팔꿈치가 안쪽으로 접힘 · 손목 띠, 8430). 파일 이름 `…-arm4-t3.png`(8428) |
+| guglielmo arm4 | `G06e-guglielmo-arm4.txt` | 기록 없음 | `ddc8f8331500f2becff70069e766f05b39c62a62e3e1eb27b3c74754379c224e` | 받지 않음 | 위와 같은 눈 판정(8430) |
+| lorenzo arm5 | `G06e-lorenzo-arm5.txt` | 기록 없음 | `a2177ff435684a191bc6e72f0cbaab015d73957345543a3d28795a3ff4a020b6` | 받지 않음 | Z 꼴 — 게임 화면 눈 판정 미달(8431) |
+| guglielmo arm5 | `G06e-guglielmo-arm5.txt` | 기록 없음 | `3b78535b35aba68991924fc6359153fa0dde888d1569d82e43a9f16e4e595e46` | 받지 않음 | 위와 같음(8431) |
+
+막힌 요청(장으로 안 셈): lorenzo arm4가 폼멜을 지운 밑그림으로 두 번 그림 서비스의 안전 거름에 막힘(request id 기록 없음, 8428) — 첫 밑그림으로 셋째에 나옴. arm4 조각은 뒤에 G06f의 S5가 다시 잘라 썼고(시트 `-knocked-s5.png`), G06g가 틀과 함께 되돌렸다.
+
 ### 계획 G06f (2026-12-24, 쳐내진 팔의 틀 — 시범 둘의 새 그림. 생성 2장(굴리엘모 arm1 · arm2), 쓴 1 · 버린 1, 로렌초는 막혀서 0, 상한 없음)
 
-(계획 G06e의 생성 10장은 이 문서에 절이 없다 — 결정 8421~8431과 BACKLOG G06f-7.)
+(계획 G06e의 생성 10장은 바로 위 "계획 G06e" 절.)
 
 호출은 `docs/style/tools/run-codex.ps1 -Plan G06f -G <이름> -Name arm<n> -Images docs/style/basis/<이름>-arms.png,docs/style/generated/G06f-<이름>-mock1.png,docs/style/generated/G06f-<이름>-rest.png`(환경 `BRAVI_STYLE_WORK=%TEMP%\bravi-G06f`. `powershell -File`로 부르면 `-Images`의 쉼표 목록이 한 글자열로 넘어가 실패한다 — 같은 셸에서 `& run-codex.ps1 … -Images @(…)`로 부른다), 모델 `gpt-6.3-astra` · 추론 `high` · read-only. 프롬프트 `docs/style/prompts/G06f-<이름>-arm1.txt`(커밋 `47431ebd`) · `G06f-guglielmo-arm2.txt`(커밋 `659b9257`). 입력: in-1 팔 시트(`basis/guglielmo-arms.png` sha256 `79B508AC…7CC4BA` · `basis/lorenzo-arms.png` `408BC9D6…5C87E1`), in-2 `knockmock.ps1 -NoPommel -ForearmDeg 10 -BladeDeg 45`의 밑그림(길이를 맞춘 임시 시트에서 — `generated/G06f-guglielmo-mock1.png` `69E9CFEF…14C06A` · `G06f-lorenzo-mock1.png` `64F895BA…3982A3`), in-3 대기 팔 + 손을 시트 배율로 놓은 장(`generated/G06f-guglielmo-rest.png` `05E8B1AD…75C49C` · `G06f-lorenzo-rest.png` `5B481331…85A6CD`). 밑그림 · in-3을 짓는 스크립트는 `%TEMP%\bravi-G06f\prompt\make.ps1`(저장소 밖).
 
@@ -1470,3 +1486,24 @@
 - **로렌초**(생성 0장, ㉰ = S5): 옛 arm4 시트 `basis/lorenzo-arms-knocked-s5.png`를 `cutarms-G06f-lorenzo.psd1`로 다시 자름 — K 0.436 · Joint (446,934), 이식 `-Units -4`, `rotation_deg` 157.6 · `pin_arm_deg` 38. `knockcheck`: `reach` 1.00 · `cap` 1.02 PASS(8447).
 
 찍기 묶음 M(79장, 기준 `r0b`): s1~s3(arm5 · 핀 30 / 38 / 45) · s4(arm4 · 38 / 45) → s5 `OK 79` → r1(arm1) `OK 79` → r2(arm2) `OK 79`. 눈 판정(상대마다 회차마다 새 sonnet, 이름 가림)은 어느 회도 통과 줄(8441)에 못 미침 — 결정 8449~8454, 판 G06f-P.
+
+## 계획 G06g (2026-12-24, 쳐내진 팔의 주먹만 — 손가락 수 · 손 방향. 생성 12장, 쓴 9 · 버린 3, 막힌 요청 0, 상한 없음)
+
+호출은 `docs/style/tools/run-codex.ps1 -Plan G06g -G <이름> -Name fist<n> -Images @(in-1, in-2[, in-3])`, 모델 `gpt-6.3-astra` · 추론 `high` · read-only. 프롬프트 `docs/style/prompts/G06g-<이름>-fist<n>.txt`(싸움 낱말 없음). 입력: in-1 옛 주먹 조각(6배 · 회색 바탕, 엄지가 안쪽이면 뒤집은 것) · in-2 세 층 겹침 · in-3 기준 팔 시트(로렌초는 안 붙임 — 8477). 장은 `docs/style/generated/`.
+
+| # | 장 | 프롬프트 | thread | sha256 | 씀/버림 | 까닭 |
+|---|---|---|---|---|---|---|
+| 1 | `G06g-vincenza-fist1.png` | `G06g-vincenza-fist1.txt` | `01a2a652-4f60-7bc2-a7e3-b06fb85c6c75` | `dd0e59a3e84f9bd7775d6500cb63bce85833487ee6db45a99d50e3a0bd2ace76` | 씀 | 엄지1+넷 · 3배 오른손 · 쥠(다시 맞춘 뒤, 8473) |
+| 2 | `G06g-bastiano-fist1.png` | `G06g-bastiano-fist1.txt` | `01a2a653-69a2-7180-9208-de71b61f1551` | `5518735a58cf7429f754a8682e278a7689d839bc165a16ad0517e9ee276bc3fa` | 버림 | 사용자가 뒤집은 주먹을 고름 |
+| 3 | `G06g-bruno-fist1.png` | `G06g-bruno-fist1.txt` | `01a2a698-3397-7960-85c8-e0b0ce82920f` | `31d91b5114551588c0f8cd273b1f82953fff61bf85a21dbe8cd76245870c0008` | 버림 | 단추가 작아지고 옮겨짐 |
+| 4 | `G06g-lorenzo-fist1.png` | `G06g-lorenzo-fist1.txt` | `01a2a699-059b-7c43-9df1-34cbb55785b2` | `bb50b12ef7faaaf4a991b30ab0e41fa4d4eb27d12df9685585d1a2c4b164e911` | 씀 | 엄지1+넷 · 오른손 · 쥠 |
+| 5 | `G06g-agostino-fist1.png` | `G06g-agostino-fist1.txt` | `01a2a699-c5f2-7a70-9a8a-b154ce95eeda` | `1a713bd4b7dc15648f338c3f61ed26f85054839d8750de2485a41f6b425068dc` | 버림 | 엄지가 옛 것보다 흐림 |
+| 6 | `G06g-guglielmo-fist1.png` | `G06g-guglielmo-fist1.txt` | `01a2a69a-86be-74c1-900b-7657891a1f9c` | `5602c36bd5cb3d66020de99703e7802f16368f9ee3fe014f5204a53cb8df46f1` | 씀 | 엄지1+넷 · 오른손 · 쥠 |
+| 7 | `G06g-rosanna-fist1.png` | `G06g-rosanna-fist1.txt` | `01a2a69b-7292-7093-a209-0aba11a0f0d5` | `2e258c58ee0ce63a368d7d2ea76bf5681ba755bb2f12d3055485f6f9427e8dc2` | 씀 | 엄지1+넷 · 오른손 · 쥠 |
+| 8 | `G06g-ferruccio-fist1.png` | `G06g-ferruccio-fist1.txt` | `01a2a69c-563a-75e2-a529-29d40165c499` | `066183ee1a25709fd1737eb4768c3c88494fc82c18fa20699b7362603219825d` | 씀 | 엄지1+넷 · 오른손 · 쥠 |
+| 9 | `G06g-marzia-fist1.png` | `G06g-marzia-fist1.txt` | `01a2a69d-3144-7e91-8777-2904350c8749` | `f3c6d8fd4918ea07f11102019be931c61a066f0beaa38915714a498a57144ee9` | 씀 | 엄지1+넷 · 쥠 |
+| 10 | `G06g-ugo-fist1.png` | `G06g-ugo-fist1.txt` | `01a2a69e-10be-7060-a422-3403cae269d0` | `00c1a49c7ae99cd2b5a2c3cdba421d4473f150e4ede46bc3ad822b10bebefb71` | 씀 | 엄지1+넷 · 오른손 · 쥠 |
+| 11 | `G06g-zanobi-fist1.png` | `G06g-zanobi-fist1.txt` | `01a2a69e-f9d9-7d11-b1b4-2a109994c6bb` | `c9c7da6a5e7b98e71ff857b5d127e94141aa19bbc9bdcd7c6ba77a786d1b78e3` | 씀 | 엄지1+넷 · 쥠 |
+| 12 | `G06g-bruno-fist2.png` | `G06g-bruno-fist2.txt` | `01a2a6a4-0c44-7cf3-9de3-1e3ac5353eb1` | `1fd1decf52cc5bd9d7032e39e712a13d769fd486b83976ea5100e803201ab0e6` | 씀 | 엄지1+넷(단추로 읽힘) · 오른손(약) · 쥠 |
+
+맞춤의 길은 결정 8474, 넣은 조각의 크기 · 관절 · sha256은 `assets/MANIFEST.md`. 06 베아트리체 · 10 바스티아노의 뒤집은 주먹은 생성 0장.
