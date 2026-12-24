@@ -1075,6 +1075,8 @@
 
 ### 판 S-L-6 — 2막 끝(계획 131, 2026-12-24 — 사용자가 직접 치르는 판. **막지 않는다** — 131은 답을 기다리지 않고 닫혔고, 답은 124(3막 로드맵)가 시작할 때 근거로 옮긴다. 결정 3200)
 
+> 124(3막 로드맵, 2026-12-24)가 이 판의 답 없이 "답 없을 때" 값으로 섰다 — 물음마다의 값은 `docs/plans/124-act3-roadmap.md`의 "판 S-L-6의 답 선 줄" 절. 답이 오면 그 절의 표대로 해당 3막 계획이 받는다.
+
 - **저장**(`powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day N` — 다섯 모두 `STORY SAVE OK`, 사는 손의 걷기 그대로 돈 · 산 물건까지. 작업 폴더 `C:\godot\bravi-story120d`에서):
   - **S1** `-Day 155`(늘 해냄 · 줄 6) 앞 셋: `ferry_1`(18 빈첸차 1단 — 첫 얼굴) · `bet_head`(07 굴리엘모 7단) · `feather_cut`(01 바르톨로 9단). 이어 치르면 156~162(116 · 116c의 덧물음).
   - **S2** `-Day 220`(늘 해냄 · 11장 첫날 아침 · 줄 7 — `STORY SAVE ACTSHOP hand=always unended_first=220`) 앞 셋: `unended_zanobi`(15 자노비 5단 — 무장 해제 네 번) · `first_blood`(01 · 9단) · `bet_hand`(14 우고 6단). 해내면 221일차 아침에 2막 막간 판 「판관의 장부」와 손님 판 `adele_agostino_kept`.
