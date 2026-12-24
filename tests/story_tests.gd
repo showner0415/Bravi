@@ -743,6 +743,11 @@ func t235_day_state() -> String:
 const LONG_ID := 24
 const NEW_TALE_TEXT := 40
 const FLAG_BUDGET_MARGIN := 64
+## 3231 — 124의 3막 장 여섯 · 손으로 짠 판 어림.
+const PLANNED_CHAPTERS := 17
+const PLANNED_ACTS := 3
+const ACT3_TALE_GUESS := 160
+const ACT3_FLAG_GUESS := 160
 
 
 ## 최악 예산의 무리(결정 1573). chapter_marks는 장의 표시 다섯. 실제 일정에서 센 것 + 새 이야기 열 × 둘 · 장 표시 · story. 다섯(tally · prologue · interlude 셋) · oath_bent.
@@ -808,15 +813,16 @@ func t236_flag_budget() -> String:
 
 	# ① 가장 긴 꼴로 채운 무리 + 아무 표시로 상한(FLAG_READ_LIMIT)까지 — 왕복이 같은 집합
 	var marks := PackedStringArray()
-	for i in 5:
+	for i in PLANNED_CHAPTERS:
 		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
 		marks.append("story.done.%s.9999.declined.9999" % id)
-	# 가장 긴 꼴의 장 끝 표시 다섯과 막 표시 — 무리의 장 끝 · 막 항이 최악이어도 천장 안
-	for i in 5:
+	# 가장 긴 꼴의 장 표시 열일곱(1~17장)과 막 표시 셋 — 무리의 장 끝 · 막 항이 최악이어도 천장 안
+	for i in PLANNED_CHAPTERS:
 		marks.append("story.end.%s.declined" % ("e" + "x".repeat(LONG_ID - 2) + str(i)))
-	marks.append("story.act.3")
+	for n in range(1, PLANNED_ACTS + 1):
+		marks.append(Line.act_flag(n))
 	var group := _budget_group(schedule, marks)
-	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 5 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①이, 상한 다음 것의 버림은 ③이 지킨다(계획 068 1729 · 075 결정 2036).
+	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 17 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①이, 상한 다음 것의 버림은 ③이 지킨다(계획 068 1729 · 075 결정 2036).
 	var budget_ceiling: int = DayState.FLAG_READ_LIMIT - FLAG_BUDGET_MARGIN
 	_expect(errs, group.size() <= budget_ceiling, "[예산] 최악 무리가 천장 %d를 넘는다(%d)" % [budget_ceiling, group.size()])
 	for flag in group:
@@ -845,7 +851,11 @@ func t236_flag_budget() -> String:
 	var cut := _roundtrip(over)
 	_expect(errs, cut.size() == DayState.FLAG_READ_LIMIT and not cut.has("pad.%d" % DayState.FLAG_READ_LIMIT), "[③] %d째는 버려진다(%d)" % [DayState.FLAG_READ_LIMIT + 1, cut.size()])
 
-	# ④ 실제 데이터에서 센 예산: 이야기 × 2 + 의뢰의 sets · success 표시 + 물건 표시 + 장마다 open|done + end, 막마다 act + story. 넷 + event. 하나 ≤ 상한의 절반(결정 2036)
+	# ④ 실제 데이터에서 센 예산: 이야기 × 2 + 의뢰의 sets · success 표시 + 물건 표시 + 장마다 open|done + end, 막마다 act + story. 셋 + 막마다 막간 + event. 하나 ≤ 상한의 절반(결정 2036) (200 3231 — Old14가 아니라 실제 일정을 센다, 2079)
+	var real := _real_schedule()
+	if real == null:
+		errs.append("[④] 실제 일정을 못 읽었다")
+		return " / ".join(errs)
 	var seen := {}
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		for flag in commission.sets_flags:
@@ -858,13 +868,17 @@ func t236_flag_budget() -> String:
 		if upgrade != null and upgrade.unlock_flag != "":
 			unlocks += 1
 	var acts := {}
-	for chapter in schedule.chapters:
+	for chapter in real.chapters:
 		acts[maxi(chapter.act, 1)] = true
-	var total: int = schedule.tales.size() * 2 + seen.size() + unlocks + schedule.chapters.size() * 2 + acts.size() + 4 + 1
+	var total: int = real.tales.size() * 2 + seen.size() + unlocks + real.chapters.size() * 2 + acts.size() + (3 + acts.size()) + 1
 	@warning_ignore("integer_division")
 	var half: int = DayState.FLAG_READ_LIMIT / 2
-	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), unlocks, schedule.chapters.size(), total])
+	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), real.tales.size(), unlocks, real.chapters.size(), total])
 	_expect(errs, total <= half, "[④] 실제 데이터의 가능한 표시 %d가 상한의 절반 %d를 넘는다" % [total, half])
+	# ⑤ 3막 어림(3231): 장 open|done + end, 막마다 act + 막간, 3막 이야기 · 의뢰 표시 어림. 실제 장이 17이 되면 앞 두 항이 0이다
+	var total3: int = total + (PLANNED_CHAPTERS - real.chapters.size()) * 2 + (PLANNED_ACTS - acts.size()) * 2 + ACT3_TALE_GUESS * 2 + ACT3_FLAG_GUESS
+	print("T236 ACT3,%d,%d" % [total3, half])
+	_expect(errs, total3 <= half, "[⑤] 3막 어림 %d가 상한의 절반 %d를 넘는다" % [total3, half])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
