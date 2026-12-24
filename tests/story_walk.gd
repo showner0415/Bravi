@@ -1144,6 +1144,33 @@ static func act2_window_lines(hand: String, rows: Array[Dictionary], windows: Ar
 	return out
 
 
+## walkratioact,<손>,<막>,<첫날>-<끝 날>,<손으로 짠 결투>,<결투>,<%>: 막 a>=2마다, 끝 날이 0(안 끝남)이면 줄 없음 — plan 131 3197.
+static func act_ratio_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> PackedStringArray:
+	var out := PackedStringArray()
+	var max_act := 1
+	for entry in summary:
+		max_act = maxi(max_act, int(entry.get("act", 1)))
+	for act_n in range(2, max_act + 1):
+		var end_day := _act_end_day_of(summary, act_n)
+		if end_day <= 0:
+			continue
+		var first_day := 0
+		for entry in summary:
+			if int(entry.get("act", 1)) == act_n:
+				first_day = int(entry["first"])
+				break
+		var made := 0
+		var fought := 0
+		for row in rows:
+			var day_n := int(row["day"])
+			if day_n >= first_day and day_n <= end_day:
+				made += int(row["made"])
+				fought += int(row["fought"])
+		var percent := 0 if fought == 0 else roundi(100.0 * made / fought)
+		out.append("walkratioact,%s,%d,%d-%d,%d,%d,%d" % [hand, act_n, first_day, end_day, made, fought, percent])
+	return out
+
+
 ## walkfoeweek,<손>,<상대>,<가장 많이 선 날 수>,<그 7일의 첫날>: 1일차~엔딩(없으면 마지막 날)의 7일 미끄럼 창, 하루에 둘이어도 하루(plan 081 2318).
 static func foe_week_lines(hand: String, rows: Array[Dictionary], summary: Array[Dictionary]) -> PackedStringArray:
 	var out := PackedStringArray()

@@ -11,17 +11,18 @@ const COMMISSION_DIR := "res://data/commissions"
 const DAY_DIR := "res://data/days"
 const OPPONENT_DIR := "res://data/opponents"
 
-## 문턱을 켠다(073 결정 2704): 표(KNOWN_SHORT) 밖의 모자람만 실패이고, 1막 사람(STRICT_IDS)만 본다.
+## 문턱을 켠다(073 결정 2704): 표(KNOWN_SHORT) 밖의 모자람만 실패이고, 1 · 2막 사람(STRICT_IDS)만 본다.
 const STRICT := true
-## 073 때 이미 있는 모자람(id → 판 · 단계 모자람과 채울 계획). 채워지면 INFO 표가 낡음.
-const KNOWN_SHORT := {}
+## 073 · 131 때 이미 있는 모자람(id → 판 · 단계 모자람, `to` = 채울 계획 번호 — 131 결정 3195). 채워지면 INFO 표가 낡음.
+const KNOWN_SHORT := {"domenico": {"games": 1, "stages": 0, "to": "124"}}
 ## 의뢰인 · 상대로 서지 않고 소식 · 증인 줄로만 서는 사람(결정 2781) — 3막 로드맵이 세우면 뺀다.
 const NEWS_ONLY_IDS: Array[String] = ["irene"]
-## 073 때의 1막 사람. 2 · 3막 사람은 그 막의 점검이 여기에 더한다.
+## 073 때의 1막 사람 + 131 때의 2막 사람(끝 줄). 3막 사람은 3막 점검이 여기에 더한다.
 const STRICT_IDS: Array[String] = [
 	"adele", "agostino", "anselmo", "bartolo", "bastiano", "beatrice", "benedetto", "boar", "bruno", "cecilia", "clara", "cornelia",
 	"emilio", "ferruccio", "gasparo", "giovanna", "guglielmo", "ines", "leandro", "lorenzo", "lucia", "marzia", "matteo", "nella",
 	"nino", "orsola", "ottavia", "pippo", "raffaele", "rosanna", "sandro", "serafina", "silvio", "taddeo", "tomaso", "ugo", "vittorio",
+	"zanobi", "diamante", "lamberto", "vincenza", "prudenza", "pasqua", "modesto", "concetta", "nofri", "cataldo", "domenico", "ricciarda", "irene",
 ]
 ## 갈래 → 문턱: games = 판 수, stages = 단계 수(되풀이 의뢰인만). 예정은 셈 밖. guest의 1은 임시(지금 0명).
 const THRESHOLDS := {

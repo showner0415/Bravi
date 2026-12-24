@@ -82,7 +82,7 @@ if ($NoStory) { $userArgs += " --no-story" }
 if ($CheckGolden) { $userArgs += " --check-golden" }
 $out = cmd /c "`"$Godot`" --headless --path `"$project`" --script res://tests/story_walk_main.gd -- $userArgs 2>&1"
 $runExit = $LASTEXITCODE
-$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkactslot|walkshort|walkratio|walkratio2|walkgap|walkgap2|walkgapwin|walknews|walkcameo|walkinterlude|walkqueue|walkchain|walkmoney|walkbuy|walkshop|walkshopend|walkshopact|walkapp|walkapp2|walkappend|walkfoe|walkfoeweek|walkfoeweek2|walkfoesum|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
+$out | Where-Object { $_ -match '^(walk|walksum|walkchap|band|bandend|bandact|walkknot|walkvia|walkactslot|walkshort|walkratio|walkratio2|walkratioact|walkgap|walkgap2|walkgapwin|walknews|walkcameo|walkinterlude|walkqueue|walkchain|walkmoney|walkbuy|walkshop|walkshopend|walkshopact|walkapp|walkapp2|walkappend|walkfoe|walkfoeweek|walkfoeweek2|walkfoesum|firstseen|digest|INFO),|^STORY WALK|^nostory golden|^story golden|ERROR|WARNING' } | ForEach-Object { Write-Output $_ }
 
 $errors = @($out | Where-Object { $_ -match $errorPattern })
 $ok = @($out | Where-Object { $_ -match '^STORY WALK OK \d+$' })

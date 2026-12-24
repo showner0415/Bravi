@@ -158,14 +158,14 @@ static func day_path(day: int) -> String:
 
 
 ## 저장 도구가 받는 날(076c의 20 · 25 · 30, 094 2251의 37 · 40 · 55, 073 2706 · 073b 2749의 61 · 78 · 87).
-const SAVE_DAYS: Array[int] = [20, 25, 30, 37, 40, 55, 61, 78, 87, 79, 114, 98, 108, 117, 126, 136, 150, 164, 165]
+const SAVE_DAYS: Array[int] = [20, 25, 30, 37, 40, 55, 61, 78, 87, 79, 114, 98, 108, 117, 126, 136, 150, 164, 165, 155, 220, 223, 233, 262]
 ## 073 2706: 1막이 닫힌 날 + 1의 아침 — 그 날의 손(날이 손을 정한다).
 const ACT_END_HANDS := {61: "always", 78: "half", 87: "fail"}
 ## 101 2812: 6장이 열리는 폐점의 날(첫날 − 1) 아침 — 그 날의 손. 기대 값이며 C4 걷기의 실제 첫날 − 1로 굳힌다.
 const ACT_TWO_HANDS := {79: "always", 114: "fail"}
 ## 108 2888 — 사는 손으로 걷고, 장 id(둘째 칸)가 있으면 그 장의 첫날 = 저장 날.
 # 113 2962: 판 S-L-5의 저장 — 사는 손으로 걷는 같은 길
-const SHOP_SAVE_HANDS := {98: ["always", ""], 108: ["always", "purse"], 117: ["half", "purse"], 126: ["always", ""], 136: ["always", "league"], 150: ["always", ""], 164: ["always", ""], 165: ["half", ""]}
+const SHOP_SAVE_HANDS := {98: ["always", ""], 108: ["always", "purse"], 117: ["half", "purse"], 126: ["always", ""], 136: ["always", "league"], 150: ["always", ""], 164: ["always", ""], 165: ["half", ""], 155: ["always", ""], 220: ["always", "unended"], 223: ["half", ""], 233: ["always", ""], 262: ["fail", "unended"]}
 
 
 ## 매듭을 못 해낸 손(-KnotFail)의 날 저장 파일(094 2251). 해낸 손의 파일과 따로다.

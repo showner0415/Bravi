@@ -256,7 +256,7 @@ func _initialize() -> void:
 					print(line)
 				print(Walk.apprentice_second_line(hand, rows))
 				if not end_summary.is_empty():
-					print(Walk.shop_act_line(hand, shop, rows, Walk._act_end_day_of(end_summary, 2) if act2_mode else 0))
+					print(Walk.shop_act_line(hand, shop, rows, Walk._act_end_day_of(end_summary, 2) if act2_mode or long_walk else 0))
 			var foe_out := Walk.foe_lines(hand, rows, end_summary)
 			for line in foe_out:
 				print(line)
@@ -270,6 +270,9 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.foe_sum_lines(hand, foe_out, Walk.ratio_lines(hand, rows, end_summary)):
 				print(line)
+			if long_walk:
+				for line in Walk.act_ratio_lines(hand, rows, end_summary):
+					print(line)
 	if summaries.has("half") and summaries.has("halfb"):
 		for line in Walk.half_pair_lines(summaries["half"], summaries["halfb"]):
 			print(line)

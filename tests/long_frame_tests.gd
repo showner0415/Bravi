@@ -438,6 +438,15 @@ func t421_walk_lines() -> String:
 	_expect(errs, old_lines == PackedStringArray(["walkratio,x,15-34,20,40,50"]), "[②] 옛 줄이 기대와 다르다: %s" % str(old_lines))
 	var long_lines := Walk.ratio_lines("x", rows, no_summary, true)
 	_expect(errs, long_lines == PackedStringArray(["walkratio,x,15-34,20,40,50", "walkratio,x,1-30,30,60,50"]), "[②] long 줄이 기대와 다르다: %s" % str(long_lines))
+	# ②b act_ratio_lines(3197): 끝난 2막만 줄, 끝나지 않은 막은 없음. 요약 줄에 "act"를 넣어야 한다.
+	var act_done := _summary_row("c", 10, 30)
+	act_done["act"] = 2
+	var act_open := _summary_row("d", 31, 0)
+	act_open["act"] = 3
+	var act_summary: Array[Dictionary] = [_summary_row("a", 1, 9), act_done, act_open]
+	_expect(errs, Walk.act_ratio_lines("x", rows, act_summary) == PackedStringArray(["walkratioact,x,2,10-30,21,42,50"]), "[②b] 막 2 줄이 기대와 다르다: %s" % str(Walk.act_ratio_lines("x", rows, act_summary)))
+	act_done["end_day"] = 0
+	_expect(errs, Walk.act_ratio_lines("x", rows, act_summary).is_empty(), "[②b] 끝나지 않은 막에 줄이 있다")
 
 	# ③ story_mark_flags: 막 · 장 끝 표시만, 정렬, 겹침 없음.
 	var commissions: Array = [

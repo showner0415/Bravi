@@ -17,6 +17,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 79|114                            # plan 101 2812: the morning of the day chapter 6 opens at closing (79 always, 114 fail; walked one day further to check chapter 6 starts the next day), walked with -Shop lasting
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 98|108|117                         # plan 108 2888: shop saves (98 always, 108 always, 117 half; 108 and 117 check chapter 7 purse opens that day), walked with -Shop lasting
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 126|136|150|164|165               # plan 113 board S-L-5: five shop saves (hands from SHOP_SAVE_HANDS in tests/story_save.gd), walked with -Shop lasting
+#   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day 155|220|223|233|262               # plan 131 3200: board S-L-6 saves, walked with -Shop lasting
 #   -Day also prints "STORY SAVE LINE <day> guests=<that day's guest count> <id>|<id>|..." (the whole line of that day, built the way the game builds it).
 #   powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -NoPlay                               # write only, no window
 #
@@ -31,7 +32,7 @@ param(
 	[string[]]$Flags = @(),
 	[ValidateSet(1, 2, 3, 4, 5)]
 	[int]$Chapter = 1,
-	[ValidateSet(20, 25, 30, 37, 40, 55, 61, 78, 79, 87, 98, 108, 114, 117, 126, 136, 150, 164, 165)]
+	[ValidateSet(20, 25, 30, 37, 40, 55, 61, 78, 79, 87, 98, 108, 114, 117, 126, 136, 150, 155, 164, 165, 220, 223, 233, 262)]
 	[int]$Day = 0,
 	[switch]$KnotFail,
 	[switch]$Bent,
