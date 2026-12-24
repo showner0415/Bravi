@@ -59,7 +59,7 @@
 - **V0**(verifier): `check.ps1 -Tests character_tests -NoCache` `CHECK: OK` k1-8a8338f — T422~T425 PASS, `INFO T424` 줄(`C:\godot\bravi-131-gold\v0\t424.txt`).
 - **V1 ⓐ**(verifier): `check.ps1 -Full -Long -UntilDone` **`CHECK: OK` k1-9547545**(C1 트리 15803eb) — tests 506 ALL PASS(A 108 · B 140 · C 154 · D 95 · S1 5 · S2 4), smoke · counter · storygold 42 · 100 · 500 · storylong 3000 · opponent 57 · pattern 167 OK, UI 208 same. 첫 부름은 메모리 부족으로 꺼졌고 같은 명령을 다시 불러 두 바퀴(8분 54초 + 2분 35초)에 끝났다. `tests wall` 456초.
 - **V1 ⓑ~ⓔ**(verifier, 차례 `story120d`): 걷기 셋 `RESULT: OK`(`STORY WALK OK 3000` · `500` · `1000`), 저장 일곱 `RESULT: OK (written, not started)`. 출력은 `C:\godot\bravi-131-gold\v1\`(`long.txt` · `ch11.txt` · `shop.txt` · `save.txt` · `check.txt` · `tests.txt`).
-- **V2**: C2 문서 커밋 뒤 같은 `-Full -Long -UntilDone` — 결과는 `docs/PROGRESS.md`의 131 줄과 HANDOFF에 적는다.
+- **V2**(verifier): C2 문서 커밋(39f0411c) 뒤 같은 `-Full -Long -UntilDone` — `CHECK: OK` 26초, 열쇠 k1-9547545 그대로 · 캐시 327/327 · `godot runs 0`(문서가 확인 열쇠에 들지 않음).
 - **확인 못 한 것**: 창에서의 플레이(playtester 안 부름) · 손맛(사용자 — 판 S-L-6). 저장 다섯은 쓰기만 했고 켜 보지 않았다. A6의 늦은 단 수는 앞 보고서의 인용이다(다시 재지 않음).
 
 ## 3. 설계 문서와 다르게 구현한 부분과 이유
