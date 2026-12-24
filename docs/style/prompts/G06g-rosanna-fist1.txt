@@ -1,0 +1,27 @@
+Task: call your image generation tool exactly once to create exactly one image. You may use the code tool only to make that one call. Pass all three attached images to the image generation tool as referenced images by their paths: {WORKDIR}\in-1.png, {WORKDIR}\in-2.png and {WORKDIR}\in-3.png. Give the image generation tool the text from the line that starts with Image: to the end of this message, word for word, as its prompt. Do not run shell commands. Do not read, create, change or delete any file. Do not use a browser, web search, computer use, apps or any other tool. Do not retry. When the image is done, reply with one line: done.
+
+Image: Square 1024x1024 pixels. Edit the first attached image: redraw only this closed hand. Keep its place, its overall size and silhouette, the wrist position at the bottom edge, the flat dark edge along the top, the direction and tilt of the finger lines, the colors, the line weight and the flat background exactly. This is the smallest possible correction of a finished drawing: the only thing to change is the thumb.
+
+Subject: one gloved hand of a cartoon character, a sheet part for a 2D cutout animation game. It is the RIGHT hand, seen from the finger side (the curled fingers face the viewer). It wears the same pale cream glove as in the first image. Exactly one thumb and four fingers, five digits in total.
+
+Keep as it is:
+- The four fingers, side by side, wrapped around a thin handle, stacked from the index finger (top, next to the cross-piece) to the little finger (bottom). Exactly three dark lines separate the four fingers, at the same places, the same length and level as in the first image. Do not tilt them.
+- The left part of the hand, its rounded left outline, and the straight bottom edge of the wrist.
+
+Fix only this:
+- In the first image the thumb is only a thin narrow upright strip on the right side of the hand, which does not read as a thumb, so the hand seems to have no thumb. Turn that strip into one clear thumb. The thumb is on the right side and lies across the front of the fingertips near the top. It is clearly a thumb: shorter than a finger and wider than a finger, with a rounded tip that points down and slightly to the left, and one clean unbroken dark outline that separates it from the fingers. Its base joins the hand on the right side, lower than the tip is wide, as one continuous shape. It stays inside the same overall silhouette of the hand.
+- No sixth digit, no extra knuckle, no bump, no button, no stud, no ring, no round ornament. The thin upright strip does not remain as a separate shape beside the new thumb.
+
+The second attached image only shows where this hand sits: the round loop below the hand belongs to the sleeve, and the slanted pale bar at the top is the cross-piece. Do not draw the sleeve, the loop, the cross-piece or the long thin part. A thin handle passes straight through the closed hand, leaning slightly to the right toward the top, as the second image implies; it is hidden inside the fist, so do not add any handle outside the hand. The hand is one compact closed fist that clearly holds it.
+
+The third attached image is our own finished sheet of arm parts of the same character. Use it only as a reference for the drawing style and the glove. Do not copy its poses or its layout.
+
+Style (match the first image):
+- A finished cartoon game part: soft, simple, rounded-geometric shapes, simple and flat, not realistic and not painterly.
+- Outlines: very dark warm brown, hex 452C18, one even bold line weight identical to the first image, smooth clean edges, round ends. The finger lines keep the same thickness.
+- Fills: flat solid colors. Exactly one shadow tone, one simple flat shape with a hard edge on the right side of each form, as in the first image. Shadows have no outline.
+- No hatching, no engraving lines, no texture, no gradients, no highlights or shine, no seams or stitching, no motion lines.
+
+Colors: glove E5DED0 with shadow C5BBAB, outline 452C18.
+
+Background: one plain flat light grey color, hex D8D8D8, everywhere around the hand. No floor, no cast shadow, no scenery, no frame, no text, no letters, no signature, no watermark. Only the one hand, the same size and position as in the first image, with the same wide margin around it. Nothing is cropped.

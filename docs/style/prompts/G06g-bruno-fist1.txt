@@ -1,0 +1,35 @@
+Task: call your image generation tool exactly once to create exactly one image. You may use the code tool only to make that one call. Pass all three attached images to the image generation tool as referenced images by their paths: {WORKDIR}\in-1.png, {WORKDIR}\in-2.png and {WORKDIR}\in-3.png. Give the image generation tool the text from the line that starts with Image: to the end of this message, word for word, as its prompt. Do not run shell commands. Do not read, create, change or delete any file. Do not use a browser, web search, computer use, apps or any other tool. Do not retry. When the image is done, reply with one line: done.
+
+Image: Square, 1024x1024 pixels. Edit the first attached image: redraw only this closed hand, with the smallest possible change. Keep its place in the image, its overall size and silhouette, the flat top edge, the wrist position, the flat cut edge and the strip of cream sleeve cuff at the bottom, the direction and slant of the finger lines, the colors, the line weight and the flat background exactly. The result is the same hand at the same scale; only the area below the lowest finger is cleaned up.
+
+Subject: the right hand of a cartoon character for a 2D cutout animation game. The attached image is our own finished hand part.
+
+The attached images:
+- FIRST image: the hand to redraw.
+- SECOND image: shows where the neighbouring parts sit around this hand: a slanted cross-piece above it and a sleeve below it. It is only a placement guide. Do not draw the cross-piece, the rest of the sleeve or anything outside the first image.
+- THIRD image: our own finished parts sheet of the same character, only for the drawing style of the hand. Do not copy its pose or any other part.
+
+The hand:
+- It is the RIGHT hand of the character, seen from the finger side: the curled fingers face the viewer.
+- Exactly one thumb and four fingers, five digits in total. There must be nothing else that could be counted as a sixth or seventh digit.
+- Keep the four fingers exactly as in the first image: four level bars with rounded ends on the left, stacked one above the other, with exactly three lines between them.
+- Keep the thumb exactly as in the first image: the long rounded upright shape on the RIGHT side.
+
+The only change (most important):
+- In the first image the area below the lowest finger is broken into small separate skin-colored pieces around a round button, and the button dents the lowest finger, so this area looks like more fingers. Fix only this.
+- The lowest finger becomes a complete bar like the other three, with a smooth straight lower edge: no notch, no dent, no bump.
+- Below the four fingers draw one clear unbroken dark line that separates the hand from what is under it.
+- Under that line there is the cream cloth sleeve cuff, one wide plain band of cloth, clearly cloth and clearly not a finger. It takes over the place of the small skin-colored pieces, so there are no separate small skin patches under the fingers.
+- Keep the one round pale button. It is part of the clothing: it sits entirely on the cream cuff, centered, a little lower than now and slightly smaller if needed, fully below the dividing line, not touching the lowest finger.
+- Do not add any extra knuckle, bump, stud, ring, second button or second band.
+
+Style (the same as the first image):
+- Simple, flat cartoon with soft rounded shapes. Not realistic and not painterly.
+- Outlines: very dark warm brown, hex 3F2713. One even, bold line weight, as thick as in the first image, smooth clean edges, round ends.
+- Fills: flat solid. Skin hex F2BD94 with one shadow tone hex D9986B. Cream cuff hex EAD0A9 with shadow hex CFB18A. Button hex D3CABC.
+- Shadows stay where they are in the first image, as simple flat shapes with hard edges. Shadows have no outline.
+- Do not add: skin texture, fingernails, hatching, gradients, highlights or shine, soft shadows, motion lines, a second hand, open fingers.
+
+Background: one plain flat light grey color, hex D8D8D8, everywhere around the hand. No cast shadow, no frame, no text, no letters, no watermark.
+
+The hand is drawn complete, centered as in the first image, nothing cropped. No body, no labels, no numbers, no guide lines.

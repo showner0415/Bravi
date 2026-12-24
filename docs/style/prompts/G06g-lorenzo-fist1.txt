@@ -1,0 +1,26 @@
+Task: call your image generation tool exactly once to create exactly one image. You may use the code tool only to make that one call. Pass both attached images to the image generation tool as referenced images by their paths: {WORKDIR}\in-1.png and {WORKDIR}\in-2.png. Give the image generation tool the text from the line that starts with Image: to the end of this message, word for word, as its prompt. Do not run shell commands. Do not read, create, change or delete any file. Do not use a browser, web search, computer use, apps or any other tool. Do not retry. When the image is done, reply with one line: done.
+
+Image: Square, 1024x1024 pixels. Edit the first attached image: redraw only this closed hand. Keep its place, its overall size and outer silhouette, the wrist position at the bottom edge, the colors, the line weight and the flat background exactly. Make the smallest possible change: the only problem is that the thumb is vague and reads like a leftover shape behind the finger tips. Make it one clear thumb.
+
+Subject: a cartoon hand holding a thin handle, for a 2D cutout animation game. It is a bare RIGHT hand, seen from the finger side: the curled fingers face the viewer. The first attached image is that hand alone, enlarged from our own finished game art.
+
+The SECOND attached image shows the same hand at the same scale and in the same place, together with the things around it: the plain sleeve hem under the wrist and the pale bar and handle end above the hand. Use it only to see where the hand sits. Do not draw the sleeve, the pale bar or anything above the hand. The result contains the hand only.
+
+The hand:
+- Exactly one thumb and four fingers, five digits in total.
+- Keep the four fingers as they are in the first image: side by side, stacked from top to bottom, with the joints along the left edge and the rounded tips toward the right, separated by lines with the same direction and the same slant, sloping down toward the right. Do not tilt them differently and do not redesign them.
+- The thumb is on the RIGHT side of the hand, where the vague shape is now. It comes forward and lies across the front of the tips of the upper two or three fingers, near the top. It is clearly a thumb: shorter and wider than a finger, with a rounded tip, outlined all around so that it stands out from the fingers. It is one single shape joined to the hand; no second shape remains behind it.
+- No sixth digit, no extra joint, no bump, no ring.
+- One compact closed hand, not a mitten and not a stack of long loose stripes. It holds a thin handle that is completely hidden inside the hand, exactly as in the first image; do not draw any piece of the handle.
+- The wrist at the bottom stays exactly as in the first image: the same width, the same position and the same straight bottom edge. The small round grey button on the wrist belongs to the clothing: keep it exactly, the same size and the same place, clearly separated from the lowest finger by a dark outline. It is not a finger. There is nothing below the bottom edge.
+
+Style:
+- A finished cartoon game part, drawn with care: soft, simple, rounded shapes. Simple and flat: a clean cartoon, not realistic and not painterly.
+- Outlines: very dark warm brown, hex 402718. The same bold, even line weight as in the first image on the outer contour, smooth clean edges, round ends. Inner lines between the digits are the same color, as thick as in the first image.
+- Fills: flat solid color. Shadow: exactly one shadow tone, simple flat shapes with a hard edge on the right side of each form, as in the first image. Shadows have no outline.
+- Do not add: fingernails, creases, skin texture, hatching, brush or ink texture, gradients, soft or blurred shadow edges, highlights or shine, a glove, a second hand, motion lines.
+
+Colors:
+- Skin fill F2C096, skin shadow D8966C, outline 402718, the round button pale grey CEC3B2 with shadow A79D8D. No other color.
+
+Background: one plain flat light grey color, hex D8D8D8, everywhere around the hand. No floor, no cast shadow, no scenery, no frame, no text, no letters, no signature, no watermark.
