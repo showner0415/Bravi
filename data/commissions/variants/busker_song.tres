@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,14 +6,27 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/fulvio.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_flourish"]
 script = ExtResource("3_flourish")
 claps_needed = 2
 recipe = Dictionary[String, int]({"feint": 2})
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 5
+line = "그 여자 큰 베기 끝에 한 칼로 끝내셨다죠. 제 노래 마지막 소절이 거기서 나왔어요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "그 여자 칼이 끝내 박자를 못 맞췄다죠. 구경꾼들이 후렴 삼아 헛칼을 세더래요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "거리 악사 풀비오"
 door_hint = "류트 줄을 고르며 광장 쪽을 본다"
 dialogue = "광장에서 모자 가게 베아트리체를 놀리는 노래를 불렀거든요. 그 여자가 노래를 멈추라며 결투장을 던졌죠. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벤답니다.

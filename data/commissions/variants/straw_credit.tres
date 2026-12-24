@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/gemma.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_disarm"]
 script = ExtResource("3_disarm")
@@ -17,8 +18,21 @@ short_penalty = 10
 short_penalty_max = 25
 partial_scores = PackedInt32Array(0, 30)
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "그 여자 칼끝이 소매 근처에도 못 왔대요. 하나뿐인 단골이랑 얼굴 붉힐 일도 없겠어요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 4
+count = 3
+line = "그 여자 칼을 받아넘기고 또 받아넘기셨대요. 밀짚 띠 엮는 손보다 바쁘셨겠어요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "밀짚 장수 젬마"
 door_hint = "손끝에 밀짚 부스러기가 붙어 있다"
 dialogue = "모자 가게 베아트리체가 제 밀짚 띠를 석 달째 외상으로 가져가요. 값을 달라 했더니 결투장을 내밀었어요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벤다네요.

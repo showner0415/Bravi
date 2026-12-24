@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/beatrice.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_spar"]
 script = ExtResource("3_cond")
@@ -14,8 +15,21 @@ partial_scores = PackedInt32Array(0, 25, 50)
 wound_score = 0
 hold_hint = "손대지 마요"
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 4
+count = 3
+line = "받아넘긴 그 양반 칼이 바람 맞은 모자챙처럼 휘청였다면서요? 씌운 모자엔 피 한 점 없고요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "모자는 투구면 족하다더니, 그 양반 칼은 투구 없는 당신을 끝내 못 건드렸잖아요?"
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "모자 가게 베아트리체"
 door_hint = "진열대 얘기에 눈썹을 치켜세운다"
 dialogue = "지난번 광장에서 제 편을 들어 주셨잖아요? 그래서 또 왔어요. 퇴역 군인 브루노가 제 진열대 앞에서 모자는 투구 하나면 족하다며 침을 뱉었어요. 따지니까 칼을 뽑더라고요. 세 번만 넘어뜨려 주세요. 넘어질 때마다 제가 그 머리에 제 가게 모자를 씌울 거예요. 피가 묻으면 못 팔잖아요? 그 양반은 다리를 두 번 스치면 다리를 베고 위로 치켜 올려요.

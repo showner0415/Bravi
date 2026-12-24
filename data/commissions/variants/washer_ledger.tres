@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
 [ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
 [ext_resource type="Script" path="res://scripts/commission/extra_order.gd" id="8_extra"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="9_moment"]
 
 [sub_resource type="Resource" id="condition_hold"]
 script = ExtResource("3_hold")
@@ -29,8 +30,21 @@ ask_line = "할 수 있다면 다 받은 뒤에도 찌르지는 말아 주세요
 done_line = "세라피나가 장부를 뒤져도 찌른 데가 없대요."
 missed_line = "세라피나가 찌른 자리에 밑줄을 그었대요."
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("9_moment")
+key = 4
+count = 4
+line = "받아넘길 때마다 세라피나가 장부 넘기던 손을 멈췄대요. 비겁하단 줄은 쓸 데가 없었고요."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("9_moment")
+key = 3
+count = 9
+line = "그날 입으신 옷은 빨래터에 가져와도 헹굴 데가 한 군데 없겠대요."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("9_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "세탁부 넬라"
 door_hint = "얼룩진 빨래 한 아름을 안고 왔다"
 dialogue = "토마소 아저씨가 여긴 품삯 떼인 사람 일도 받는다길래 따라왔거든요. 강 위 염색장이 찌꺼기를 흘려 빨래터 천이 얼룩이에요. 길드도 그쪽 편이라 대리인끼리 겨룬대요. 염색장 쪽은 건너편 의뢰소가 멋쟁이 로렌초를 빌려 세웠고, 세라피나가 곁에서 장부를 든대요. 피하거나 먼저 칼 대면 비겁하다고 적어 뒤집는대요. 세 번 스치면 성나 뛰어든대요.

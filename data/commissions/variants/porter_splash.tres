@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_02.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/tomaso.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_throw"]
 script = ExtResource("3_throw")
@@ -23,8 +24,19 @@ few_blocks_suspicion = 20
 min_touches = 2
 few_touches_suspicion = 15
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 6
+line = "몇 번 막아 내시다 무너지셨다니 짐꾼들이 브루노 나리 칼이 세긴 세다고 수군댑니다."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 7
+line = "칼을 내미시다 쓰러지셨다니 나리가 장화 흙탕물 일은 잊으셨답니다."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "품팔이 토마소"
 door_hint = "흙 묻은 짐 끈을 만지작거린다"
 dialogue = "골목에서 짐을 지고 가다 브루노 나리 장화에 흙탕물을 튀겼습니다. 품팔이 주제에 칼을 받으라 하십니다. 그 나리는 다리를 두 번 스치면 다리를 베고 위로 치켜 올립니다.

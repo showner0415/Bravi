@@ -34,7 +34,7 @@ const DETAIL_HEIGHT := 290.0
 ## R13d D6의 "더 줌" 낱말 — INTENT_DONE 줄만 꼭 쓰고 나머지는 쓰지 않는다(5429).
 const MONEY_WORDS: Array[String] = ["더 얹", "더 드리", "더 드릴", "더 쳐 드", "더 주겠", "더 줄게"]
 ## 진짜 판 가운데 칸이 있는 것의 표(R13g · R13k가 고친다). 사본 first_blood_pre_gown은 first_blood와 같은 줄.
-const REAL_TABLE: Array[String] = ["feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_pre_gown", "first_blood_usurer", "first_blood_usurer_pre_exam", "proxy_challenge", "ines_fair", "ines_topple", "ines_topple_proud", "throw_match", "master_sweep", "bet_head", "porter_bolt"]
+const REAL_TABLE: Array[String] = ["feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_pre_gown", "first_blood_usurer", "first_blood_usurer_pre_exam", "proxy_challenge", "ines_fair", "ines_topple", "ines_topple_proud", "throw_match", "master_sweep", "bet_head", "porter_bolt", "straw_credit", "washer_ledger", "after_hatter", "return_hatter", "busker_song", "swarm_customs", "customs_boots", "porter_splash"]
 
 var _tree: SceneTree
 var _d := Day.new()
@@ -426,6 +426,12 @@ func t593_data_rules() -> String:
 	var touch_wrong := _load_copy(FEATHER_PATH)
 	touch_wrong.moment_lines = _lines([_line(MomentLine.Moment.FIRST_TOUCH_MISSED, MomentLine.Band.SUCCESS, "첫 칼이 어긋났다더군.")])
 	_expect(errs, not _rule_problems(touch_wrong, font).is_empty(), "[반증] 깃털 판의 FIRST_TOUCH_MISSED가 안 걸림")
+	var ledger := _load_copy("res://data/commissions/variants/washer_ledger.tres")
+	ledger.moment_lines[1].count = 8
+	_expect(errs, not _rule_problems(ledger, font).is_empty(), "[반증] 받아 주기 판의 UNTOUCHED count 8이 안 걸림(5543)")
+	var straw := _load_copy("res://data/commissions/variants/straw_credit.tres")
+	straw.moment_lines[1].key = MomentLine.Moment.BIG_FINISH
+	_expect(errs, not _rule_problems(straw, font).is_empty(), "[반증] 무장 해제 판의 BIG_FINISH가 안 걸림(5542)")
 	return _result(errs)
 
 
@@ -513,6 +519,16 @@ func _key_pairing(c: Commission, m: MomentLine, tag: String, out: Array[String])
 		MomentLine.Moment.BIG_FINISH:
 			if _big_count(c.opponent) < 1:
 				out.append("%s: 상대에게 큰 칼질이 없다" % tag)
+			for cond in c.conditions:
+				if cond is DisarmCondition:
+					out.append("%s: 무장 해제 판의 BIG_FINISH는 SUCCESS에서 설 수 없다(5542)" % tag)
+		MomentLine.Moment.UNTOUCHED:
+			# 받아 주기 · 끌어내기 판은 받아낼 만큼만 막은 최소 기록에서 UNTOUCHED가 서면 옛 정산 시험이 깨진다(5543).
+			for cond in c.conditions:
+				if cond is HoldCondition and m.count <= (cond as HoldCondition).blocks_needed:
+					out.append("%s: UNTOUCHED count가 받아낼 수 이하(5543)" % tag)
+				if cond is ProvokeCondition and m.count <= (cond as ProvokeCondition).count:
+					out.append("%s: UNTOUCHED count가 받아낼 수 이하(5543)" % tag)
 		MomentLine.Moment.FELL_GUARDING, MomentLine.Moment.FELL_ATTACKING:
 			var throws := false
 			for cond in c.conditions:

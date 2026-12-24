@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_spar"]
 script = ExtResource("3_spar")
@@ -14,8 +15,21 @@ partial_scores = PackedInt32Array(0, 25, 50)
 wound_score = 0
 hold_hint = "피는 안 됩니다"
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 4
+count = 3
+line = "검사관 칼을 세 번이나 받아넘기셨다지요. 봉인 찍던 손이 한동안 무디겠습니다."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "검사관 칼이 몸에 내려앉을 자리를 끝내 못 찾았다지요. 우리 벌보다 날래셨습니다."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "양봉가 체칠리아"
 door_hint = "벌에 쏘인 손을 감싸 쥐고 있다"
 dialogue = "제 벌 한 무리가 분봉해서 부두에 쌓인 짐 위에 내려앉았습니다. 세관의 코르넬리아 검사관이 신고 안 된 짐이라며 벌 떼째 상자에 봉해 버렸지요. 항구 법은 이의를 대리인끼리의 겨루기로 가립니다. 세 번 넘어뜨리면 봉인을 풀어 준답니다. 다만 피는 안 됩니다. 피 냄새가 나면 벌들이 성나서 아무도 상자를 못 엽니다. 제복을 세 번 스치면 검사필 빗금을 긋습니다.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/guglielmo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_hand"]
 script = ExtResource("3_provoke")
@@ -14,8 +15,21 @@ finish_part = 4
 hit_penalty = 30
 trigger_note = "상대를 어디든 3번 스치면"
 
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 4
+count = 2
+line = "모자 구긴 그자 칼을 두 번은 튕겨 내셨답죠. 그 양반이 그 얘기에 웃었습죠."
+
+[sub_resource type="Resource" id="moment_2"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "성나 뛰어든 칼이 반죽 치대듯 헛돌기만 했답죠. 그 양반 가게 문이 다시 열렸습죠."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
 client_name = "제빵사 굴리엘모"
 door_hint = "이웃 일로 왔다며 머쓱하게 웃는다"
 dialogue = "지난번엔 그 양반 편이셨지요. 원망은 없습죠. 그런데 오늘 아침 로렌초라는 멋쟁이가 그 양반 가게에서 모자를 써 보고는 촌스럽다며 손으로 구겨 던졌답니다. 그 양반은 이 가게에 또 오기 민망하다기에 제가 왔습죠. 값은 제가 치릅죠, 이웃이니까. 그 멋쟁이는 몸 어디든 칼에 세 번 스치면 성나 뛰어듭죠. 한 번 뛰어들면 다시 세 번입죠.
