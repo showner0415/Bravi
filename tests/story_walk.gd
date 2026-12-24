@@ -982,10 +982,11 @@ const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30"]
 ## 못 박은 값(always 손, 결정 5407). 열쇠 "<창>|<잣대>" → 정수. 비면 UNPINNED만 내고 실패하지 않는다.
 # 결정 5407: 늘면 T584가 실패한다. R13i(5483)가 1~30일을 다시 깔고 2026-12-22의 값으로 조였다.
 # R13k2(5530): 가산 · 첫 닿음 판이 평범에서 빠져 plain 8 → 6 · 20 → 14, 첫날 쌍둥이가 깨져 1-7 plain2 · twin_a 1 → 0.
+# R13k3(5538): porter_bolt가 17 · 26일차 앞 셋에 들어 fbtp 36 → 34(어림 — 대금업자가 앞 셋에서 내려감) · repeated 9 → 10(두 번 선 판 하나 더).
 const MIX_PINS := {
 	"1-7|plain": 6, "1-7|fbtp": 11, "1-7|plain2": 0, "1-7|twin_a": 0, "1-7|twin_b": 0,
-	"8-30|plain": 14, "8-30|fbtp": 36, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
-	"1-30|repeat_max": 7, "1-30|repeated": 9, "1-30|gap_min": 1,
+	"8-30|plain": 14, "8-30|fbtp": 34, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
+	"1-30|repeat_max": 7, "1-30|repeated": 10, "1-30|gap_min": 1,
 }
 const REPEAT_TOP := 5
 
@@ -1264,8 +1265,8 @@ const RELAY_GATE_ON := true
 ## 게으른 손 만점 둘을 허락하는 날: 12일차는 boar_drive · dance_beat가 둘 다 이야기 머리이고 덧조건 판(R09f · R11 바꿈 — 가산 · 첫 닿음을 못 얹음, R13k2 5530). 1일차는 깃털이 가산을 얹어 면제를 뺐다.
 const LAZY_EXEMPT: Array[int] = [12]
 const RELAY_WINDOWS := [["1-30", 1, 30], ["31-60", 31, 60], ["61-90", 61, 90]]
-# R13j 짝 둘(5513): 6 · 16일차의 짝 판이 1-30일 몫 둘.
-const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 2], ["flourish", 3]]
+# R13j 짝 둘(5513): 6 · 16일차의 짝 판이 1-30일 몫 둘. R13k3(5535): 무장 해제 30일 셋 — 3 · 17 · 26일차.
+const RELAY_FLOORS := [["throw", 2], ["hold", 2], ["spar", 2], ["pair", 2], ["flourish", 3], ["disarm", 3]]
 ## R13k2(5530): 평범한 판 몫의 실패 문 — 로드맵의 25%(잰 값 always 22 · door 18). 전에는 래칫 31(R13k 5520).
 const RELAY_SHARE_MAX := 25
 ## 쉬운 첫선(무장 해제 · 관중 앞에서)이 서야 하는 마지막 날(R13i2 5492 — 30일 창만 실패, 한도 1).
@@ -1312,7 +1313,7 @@ static func relay_lines(rows: Array[Dictionary], hand: String, gate_on: bool = R
 		var same_kind := 0
 		var same_days: Array[String] = []
 		var exempt_days: Array[String] = []
-		var floors := {"throw": 0, "hold": 0, "spar": 0, "pair": 0, "flourish": 0}
+		var floors := {"throw": 0, "hold": 0, "spar": 0, "pair": 0, "flourish": 0, "disarm": 0}
 		var info_disarm := 0
 		var info_disarm_early := 0
 		var info_flourish := 0

@@ -574,6 +574,13 @@ func t626_relay_walk() -> String:
 	_expect(errs, _relay_state(three_flourish["lines"], "1-30", "floor_flourish") == "OK", "[③ 관중 바닥] 관중 앞에서 세 날이 OK가 아니다")
 	var flourish_off := Walk.relay_lines(_relay_rows({9: [_meta("f1", "FLOURISH")]}), "always", false)
 	_expect(errs, _relay_state(flourish_off["lines"], "1-30", "floor_flourish") == "INFO", "[③ 관중 바닥] 문 꺼짐인데 INFO가 아니다")
+	# 무장 해제의 바닥(R13k3 5535): 한도 3 — 세 날이면 OK(바탕) · 두 날뿐이면 FAIL · 문 꺼짐이면 INFO
+	var three_disarm := Walk.relay_lines(_relay_rows({3: [_meta("d1", "DISARM")], 17: [_meta("d2", "DISARM")], 26: [_meta("d3", "DISARM")]}), "always", true)
+	_expect(errs, _relay_state(three_disarm["lines"], "1-30", "floor_disarm") == "OK", "[③ 무장 해제 바닥] 무장 해제 세 날이 OK가 아니다")
+	var two_disarm := Walk.relay_lines(_relay_rows({3: [_meta("d1", "DISARM")], 17: [_meta("d2", "DISARM")]}), "always", true)
+	_expect(errs, _relay_state(two_disarm["lines"], "1-30", "floor_disarm") == "FAIL", "[③ 무장 해제 바닥] 무장 해제 두 날이 FAIL이 아니다")
+	var disarm_off := Walk.relay_lines(_relay_rows({3: [_meta("d1", "DISARM")], 17: [_meta("d2", "DISARM")]}), "always", false)
+	_expect(errs, _relay_state(disarm_off["lines"], "1-30", "floor_disarm") == "INFO", "[③ 무장 해제 바닥] 문 꺼짐인데 INFO가 아니다")
 	# 평범한 판 몫의 래칫(5520): 한 날 셋 가운데 평범 하나 = 33% > 한도면 FAIL · 평범 0이면 OK · 문 꺼짐이면 INFO
 	var share_rows := _relay_rows({5: [_meta("s1", "FIRST_BLOOD", "pf"), _meta("s2", "TARGET_PART", "f"), _meta("s3", "SPAR", "x")]})
 	var share_over := Walk.relay_lines(share_rows, "always", true)
