@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,20 +6,35 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/vittorio.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/commission_intent.gd" id="7_intent"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
 
 [sub_resource type="Resource" id="condition_first_blood"]
 script = ExtResource("3_first_blood")
 
+[sub_resource type="Resource" id="intent_spread"]
+script = ExtResource("7_intent")
+kind = 1
+spread_parts = 3
+tip_bonus = 10
+
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 0
+line = "세 군데나 스쳐 망신을 줬다지? 그 꼴 좀 볼만했겠소. 말한 대로 더 얹었소."
+
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1")])
 client_name = "대금업자 비토리오"
 door_hint = "반지 낀 손으로 돈주머니를 흔든다"
 dialogue = "로렌초가 사람들 앞에서 나를 사기꾼이라 했소. 뭐, 이자를 좀 세게 받긴 했지. 그래도 값은 치르게 해야겠소. 피 한 방울이면 되오. 얼굴은 두시오. 돈은 넉넉히 드리리다. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어든다더군.
-듣자니 그 멋쟁이는 한 걸음 물러섰다가 단번에 뛰어들어 찌른다더군."
+듣자니 그 멋쟁이는 한 걸음 물러섰다가 단번에 뛰어들어 찌른다더군. 세 군데를 고루 스쳐 망신을 준 뒤에 끝내면 더 얹어 드리지."
 opponent = ExtResource("4_opponent")
 stage = ExtResource("5_stage")
 client_portrait = ExtResource("6_portrait")
 conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+intent = SubResource("intent_spread")
 base_reward = 55
 tip_max = 20
 reputation_effect = {"accept": -4, "success": 0, "fail": -1, "win": 1}

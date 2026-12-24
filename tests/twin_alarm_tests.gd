@@ -15,11 +15,11 @@ const OPPONENT_PATH := "res://data/opponents/opponent_01.tres"
 ## T582가 못 박는 목록(정렬된 줄기). 비어 있는 동안은 늘 실패하고 실패 글이 지금 목록을 낸다 — 작업 8이 그 줄을 그대로 옮긴다.
 const LAZY_A_PERFECT: Array[String] = [
 	"chains/dojo_4", "chains/fathers_sword_2", "chains/physician_3", "chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "chains/wedding_3",
-	"feather_cut", "first_blood", "story/hearing_anselmo", "story/market_silvio",
+	"first_blood", "story/hearing_anselmo", "story/market_silvio",
 	"variants/bet_hand", "variants/boar_drive", "variants/count_toll", "variants/customs_dice", "variants/dance_beat", "variants/draper_awning",
-	"variants/draper_gown", "variants/feather_cut_again", "variants/first_blood_again", "variants/first_blood_poor", "variants/first_blood_pre_gown", "variants/first_blood_usurer",
-	"variants/first_blood_usurer_pre_exam", "variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept",
-	"variants/noble_ledger", "variants/pair_hatter", "variants/proxy_challenge", "variants/return_baker",
+	"variants/draper_gown", "variants/first_blood_again", "variants/first_blood_poor", "variants/first_blood_pre_gown",
+	"variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept",
+	"variants/noble_ledger", "variants/pair_hatter", "variants/return_baker",
 	"variants/sister_hat", "variants/sister_hat_fair", "variants/sister_hat_s1_failed", "variants/sister_hat_s1_kept", "variants/sister_hat_topple",
 	"variants/usurer_hand",
 ]
@@ -32,8 +32,8 @@ const LAZY_B_PERFECT: Array[String] = [
 	"chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "first_blood", "story/market_silvio",
 	"variants/count_toll", "variants/court_beehive", "variants/customs_dice", "variants/dance_beat", "variants/draper_apron",
 	"variants/draper_apron_s1_failed", "variants/draper_apron_s1_kept", "variants/draper_awning", "variants/first_blood_again", "variants/first_blood_poor",
-	"variants/first_blood_pre_gown", "variants/first_blood_usurer", "variants/first_blood_usurer_pre_exam",
-	"variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept", "variants/proxy_challenge", "variants/return_baker",
+	"variants/first_blood_pre_gown",
+	"variants/first_blood_usurer_s1_failed", "variants/first_blood_usurer_s1_kept", "variants/return_baker",
 ]
 
 
@@ -135,8 +135,8 @@ func t582_twin_alarm() -> String:
 	_expect(errs, not reach.is_empty(), "[③] 닿는 의뢰가 없다")
 	for i in mini(3, script_errs.size()):
 		errs.append("[③] 대본이 틀렸다(%d건 중): %s" % [script_errs.size(), script_errs[i]])
-	# ② 1일차의 둘은 A의 쌍둥이, 이네스의 throw_match는 어느 쪽도 아니다(R13d · R13k가 이 줄을 뒤집으면 그때 고친다)
-	_expect(errs, list_a.has("first_blood") and list_a.has("feather_cut"), "[②] first_blood · feather_cut이 A 만점 목록에 없다")
+	# ② 1일차의 first_blood는 A의 쌍둥이, feather_cut은 가산 ①로 깨짐(R13k2 5527). 이네스의 throw_match는 어느 쪽도 아니다(R13d · R13k가 이 줄을 뒤집으면 그때 고친다)
+	_expect(errs, list_a.has("first_blood") and not list_a.has("feather_cut"), "[②] first_blood가 A 만점 목록에 없거나 feather_cut이 들었다")
 	_expect(errs, not list_a.has("throw_match") and not list_b.has("throw_match"), "[②] throw_match가 만점 목록에 들었다")
 	# ① 래칫: 목록이 같아야 통과(늘면 까닭을 적고 목록에 넣고, 줄면 목록에서 빼 조인다)
 	var ratchet_bad := false
@@ -472,6 +472,20 @@ func t626_relay_walk() -> String:
 	var master := load(COMMISSION_DIR + "variants/dun_master.tres") as Commission
 	_expect(errs, not bool(Walk.board_meta(hatter)["plain"]), "[①] pair_hatter가 평범하다")
 	_expect(errs, bool(Walk.board_meta(master)["plain"]), "[①] dun_master가 평범하지 않다")
+
+	# ①b R13k2 5530: 가산 · 첫 닿음이 있는 판은 평범하지 않고, 아는 손 대본이 가산까지 본다(만점 = 100 + 가산)
+	var plain_mods: Array[CommissionCondition] = []
+	_expect(errs, bool(Walk.board_meta(_board([_first_blood(0)], plain_mods))["plain"]), "[①b] 평범한 첫 피 사본이 평범하지 않다")
+	var with_intent := _board([_first_blood(0)], plain_mods)
+	with_intent.intent = (load("res://data/trials/r13d_intent_spread.tres") as Commission).intent
+	_expect(errs, with_intent.intent != null and not bool(Walk.board_meta(with_intent)["plain"]), "[①b] 가산 첫 피 사본이 평범하다")
+	var with_touch := _first_blood(0)
+	var touch_parts: Array[DT.Part] = [DT.Part.LEGS]
+	with_touch.first_touch_parts = touch_parts
+	var touch_board := _board([with_touch], plain_mods)
+	_expect(errs, not bool(Walk.board_meta(touch_board)["plain"]), "[①b] 첫 닿음 첫 피 사본이 평범하다")
+	var feather := load(COMMISSION_DIR + "feather_cut.tres") as Commission
+	_expect(errs, feather.intent != null and not bool(Walk.board_meta(feather)["lazy_a"]), "[①b] feather_cut(가산 ①)이 대본 A로 만점이다")
 
 	# ② door_declines — "칸"은 waiting의 자리(0부터), 닿음 = reachable
 	var no_mods: Array[CommissionCondition] = []

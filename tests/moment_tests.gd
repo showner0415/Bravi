@@ -34,7 +34,7 @@ const DETAIL_HEIGHT := 290.0
 ## R13d D6의 "더 줌" 낱말 — INTENT_DONE 줄만 꼭 쓰고 나머지는 쓰지 않는다(5429).
 const MONEY_WORDS: Array[String] = ["더 얹", "더 드리", "더 드릴", "더 쳐 드", "더 주겠", "더 줄게"]
 ## 진짜 판 가운데 칸이 있는 것의 표(R13g · R13k가 고친다). 사본 first_blood_pre_gown은 first_blood와 같은 줄.
-const REAL_TABLE: Array[String] = ["feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_pre_gown", "ines_fair", "ines_topple", "ines_topple_proud", "throw_match"]
+const REAL_TABLE: Array[String] = ["feather_cut", "feather_cut_again", "first_blood", "first_blood_again", "first_blood_pre_gown", "first_blood_usurer", "first_blood_usurer_pre_exam", "proxy_challenge", "ines_fair", "ines_topple", "ines_topple_proud", "throw_match"]
 
 var _tree: SceneTree
 var _d := Day.new()
@@ -527,8 +527,12 @@ func _key_pairing(c: Commission, m: MomentLine, tag: String, out: Array[String])
 					touch_cond = true
 			if not touch_cond:
 				out.append("%s: 첫 닿음 판이 아니다" % tag)
-			if m.band != MomentLine.Band.SUCCESS:
-				out.append("%s: FIRST_TOUCH_MISSED는 SUCCESS 구간" % tag)
+			var miss_score := FirstBloodCondition.new().first_touch_miss_score
+			for cond in c.conditions:
+				if cond is FirstBloodCondition:
+					miss_score = (cond as FirstBloodCondition).first_touch_miss_score
+			if m.band != MomentLine.band_for(miss_score, _economy().tip_floor):
+				out.append("%s: FIRST_TOUCH_MISSED는 그 판의 어긋난 점수(%d) 구간" % [tag, miss_score])
 
 
 ## 상대의 공격 · 버릇 반응 가운데 is_big인 것의 수.

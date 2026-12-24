@@ -2875,7 +2875,7 @@ func _duel_first_touch_hint() -> String:
 	return "첫 닿음 시험 판 · 아직 닿은 칼 없음 · 상태 글자 곁 '첫 칼은 다리에'"
 
 
-## 팔 스침 → 다리 스침 → 몸통 유효타: 첫 칼이 어긋난 75점 판(첫 닿음 칸).
+## 팔 스침 → 다리 스침 → 몸통 유효타: 첫 칼이 어긋난 판(첫 닿음 칸 — 어긋난 점수).
 func _duel_first_touch_result() -> String:
 	var core := _duel(R13F_LEGS)
 	_pose(core, DT.Distance.ENGAGE, false, DT.PlayerState.READY, DT.Direction.CENTER, DT.Height.MID)
@@ -2889,4 +2889,4 @@ func _duel_first_touch_result() -> String:
 		core.record.add({"type": DuelRecord.ATTACK, "t": 8.0 + 8.0 * i, "result": steps[i][0], "part": steps[i][1], "direction": DT.Direction.CENTER,
 			"height": DT.Height.MID, "distance": DT.Distance.ENGAGE, "pressed_distance": DT.Distance.ENGAGE, "lunge": false})
 	(_node.get_node("ResultPanel") as ResultPanel).show_result(core, load(R13F_LEGS))
-	return "결과 패널: 첫 닿음 — 첫 칼이 팔에 닿아 어긋남, 몸통 유효타로 끝나 75점"
+	return "결과 패널: 첫 닿음 — 첫 칼이 팔에 닿아 어긋남, 몸통 유효타로 끝나 어긋난 점수"

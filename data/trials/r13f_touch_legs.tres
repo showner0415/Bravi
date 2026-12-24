@@ -15,6 +15,7 @@ first_touch_parts = Array[int]([5])
 [sub_resource type="Resource" id="moment_1"]
 script = ExtResource("8_moment")
 key = 8
+band = 1
 line = "피는 봤다더군. 허나 첫 칼이 다리가 아니었다니, 그 대목만은 아쉽소."
 
 [resource]

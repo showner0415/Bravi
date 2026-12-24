@@ -361,7 +361,7 @@ func t170_duels() -> String:
 
 
 ## 막고(쥐고 있다), 빈틈에 aim_kind의 칸으로 받아치고, 무너지면 finisher로 끝내는 봇. finisher가 null이면 끝내지 않는다.
-## aim_kind: "mid"(그 방향 중단), "hand"(상대의 칼 쪽 윗줄).
+## aim_kind: "mid"(그 방향 중단), "low"(그 방향 하단 — 다리), "hand"(상대의 칼 쪽 윗줄).
 func _cfg(aim_kind: String, finisher: Variant, opponent: OpponentData) -> Dictionary:
 	var hold := func(_atk: AttackData, _index: int) -> StringName:
 		return &"hold"
@@ -371,6 +371,8 @@ func _cfg(aim_kind: String, finisher: Variant, opponent: OpponentData) -> Dictio
 		if aim_kind == "hand":
 			return [opponent.sword_side, DT.Height.HIGH]
 		var atk := ev["attack"] as AttackData
+		if aim_kind == "low":
+			return [atk.direction, DT.Height.LOW]
 		return [atk.direction, DT.Height.MID]
 	var cfg := {"guard_fn": hold, "step_fn": hold, "counter_fn": aim, "counter_delay": 0.25, "want_distance": DT.Distance.ENGAGE}
 	if finisher != null:
@@ -400,21 +402,21 @@ func _center_mid() -> Array:
 	return [DT.Direction.CENTER, DT.Height.MID]
 
 
-## ① A: 기본 봇은 제한 시간 안에 100점으로 끝낸 판이 있고, 끝내기를 윗줄 가운데(머리)로 둔 봇은 40점인 판이 있다.
+## ① A: 다리부터 스치는 봇(첫 칼은 다리에 — R13k2 5529)은 제한 시간 안에 100점으로 끝낸 판이 있고, 끝내기를 윗줄 가운데(머리)로 둔 봇은 40점인 판이 있다.
 func _check_challenge(errs: Array[String]) -> void:
 	var c := _commission(CHALLENGE_PATH)
 	var base_done := 0
 	var head_done := 0
 	for seed_value in range(1, 6):
-		var base_cfg := _duel(c, TIER_CHALLENGE, _cfg("mid", _center_mid(), c.opponent), seed_value)
+		var base_cfg := _duel(c, TIER_CHALLENGE, _cfg("low", _center_mid(), c.opponent), seed_value)
 		var head_cfg := _duel(c, TIER_CHALLENGE, _cfg("mid", [DT.Direction.CENTER, DT.Height.HIGH], c.opponent), seed_value)
-		print("  INFO T170 도전장 씨앗 %d: 기본 봇 %.1f초 끝 %d 점수 %d | 머리 봇 %.1f초 끝 %d 점수 %d" % [
+		print("  INFO T170 도전장 씨앗 %d: 다리 봇 %.1f초 끝 %d 점수 %d | 머리 봇 %.1f초 끝 %d 점수 %d" % [
 			seed_value, base_cfg["time"], base_cfg["reason"], base_cfg["score"], head_cfg["time"], head_cfg["reason"], head_cfg["score"]])
 		if int(base_cfg["reason"]) == DT.EndReason.CONDITION and int(base_cfg["score"]) == 100 and float(base_cfg["time"]) <= 91.0:
 			base_done += 1
 		if int(head_cfg["score"]) == 40:
 			head_done += 1
-	_expect(errs, base_done >= 1, "[① A] 기본 봇이 씨앗 1~5에서 제한 시간 안에 100점으로 끝낸 판이 없다")
+	_expect(errs, base_done >= 1, "[① A] 다리 봇이 씨앗 1~5에서 제한 시간 안에 100점으로 끝낸 판이 없다")
 	_expect(errs, head_done >= 1, "[① A] 끝내기를 머리로 둔 봇이 40점인 판이 없다")
 
 
@@ -519,7 +521,7 @@ func _check_reactions(errs: Array[String]) -> void:
 	var G := DT.AttackResult.GRAZE
 	var cond := DT.EndReason.CONDITION
 	var rows := [
-		[CHALLENGE_PATH, 9, _rec([[H, DT.Part.TORSO]], cond), 100, _rec([[H, DT.Part.HEAD]], cond), 40, _rec([], DT.EndReason.TIME_UP), 0],
+		[CHALLENGE_PATH, 9, _rec([[H, DT.Part.LEGS]], cond), 100, _rec([[H, DT.Part.HEAD]], cond), 40, _rec([], DT.EndReason.TIME_UP), 0],
 		[BAKER_PATH, 8, _rec([[H, DT.Part.LEGS]], cond), 100, _rec([[H, DT.Part.HEAD]], cond), 40, _rec([], DT.EndReason.TIME_UP), 0],
 		[HATTER_PATH, 8, _rec([], cond, 3), 100, _rec([], DT.EndReason.TIME_UP, 2), 50, _rec([[H, DT.Part.TORSO]], cond, 1), 0],
 		[HAND_PATH, 10, _rec([[H, DT.Part.SWORD_HAND]], cond), 100,
@@ -534,6 +536,17 @@ func _check_reactions(errs: Array[String]) -> void:
 		_expect(errs, int(full["score"]) == int(row[3]) and full["words"] == commission.success_line, "[① %s 해냄] 점수 %d · 말 '%s'" % [tag, full["score"], full["words"]])
 		_expect(errs, int(part["score"]) == int(row[5]) and part["words"] == commission.partial_line, "[① %s 부분] 점수 %d (기대 %d) · 말 '%s'" % [tag, part["score"], row[5], part["words"]])
 		_expect(errs, int(zero["score"]) == int(row[7]) and zero["words"] == commission.fail_line, "[① %s 못 해냄] 점수 %d · 말 '%s'" % [tag, zero["score"], zero["words"]])
+	# 도전장은 첫 칼이 다리 밖이면(팔 스침 뒤 몸통) 어긋난 점수 V · 그 판의 첫 칼 줄(R13k2 5529)
+	var challenge := _commission(CHALLENGE_PATH)
+	var cond_miss := (challenge.conditions[0] as FirstBloodCondition).first_touch_miss_score
+	var missed := _settle(CHALLENGE_PATH, _rec([[G, DT.Part.SWORD_ARM], [H, DT.Part.TORSO]], cond), 9)
+	var want_band := MomentLine.band_for(cond_miss, TIP_FLOOR)
+	var miss_words := ""
+	for l in challenge.moment_lines:
+		if (l as MomentLine).key == MomentLine.Moment.FIRST_TOUCH_MISSED and (l as MomentLine).band == want_band:
+			miss_words = (l as MomentLine).line
+			break
+	_expect(errs, int(missed["score"]) == cond_miss and miss_words != "" and missed["words"] == miss_words, "[① 도전장 어긋남] 점수 %d · 말 '%s'" % [missed["score"], missed["words"]])
 
 
 ## ② 평판의 항목: 도전장은 9일차(×2)에 +18 / +4 / −4. 나머지는 reputation_effect × 2에 흠 없이 +4가 붙는다.
@@ -542,7 +555,7 @@ func _check_items(errs: Array[String]) -> void:
 	var H := DT.AttackResult.HIT
 	var cond := DT.EndReason.CONDITION
 	var challenge := _commission(CHALLENGE_PATH)
-	var body := _settle(CHALLENGE_PATH, _rec([[H, DT.Part.TORSO]], cond), 9)
+	var body := _settle(CHALLENGE_PATH, _rec([[H, DT.Part.LEGS]], cond), 9)
 	var face := _settle(CHALLENGE_PATH, _rec([[H, DT.Part.HEAD]], cond), 9)
 	var lost := _settle(CHALLENGE_PATH, _rec([], DT.EndReason.TIME_UP), 9)
 	_expect(errs, ReputationRules.items_total(body["items"]) == 18, "[② 도전장 몸] 합 %d (기대 +18: 해냈다 +10 · 흠 없이 +4 · 이겼다 +4) %s" % [ReputationRules.items_total(body["items"]), str(body["items"])])

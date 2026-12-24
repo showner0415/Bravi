@@ -14,6 +14,11 @@ const AR := DT.AttackResult
 const SR := DT.StrikeResult
 const PART := DT.Part
 
+const Tables := preload("res://tests/story_tables.gd")
+
+const SCHEDULE_PATH := "res://data/day_schedule.tres"
+const FEATHER_PATH := "res://data/commissions/feather_cut.tres"
+const FEATHER_AGAIN_PATH := "res://data/commissions/variants/feather_cut_again.tres"
 const COMMISSION_DIR := "res://data/commissions"
 const TRIAL_DIR := "res://data/trials"
 const HAT_PATH := "res://data/trials/r13d_intent_hat.tres"
@@ -35,6 +40,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T589", "name": "가산 틀: 칸이 비면 그대로 · 종류 셋의 판정 · 돈 · 5380 견줌", "fn": t589_frame},
 		{"id": "T590", "name": "가산의 데이터 규칙: 두 트리 · 한 판에 새 것 하나 · 게으른 손은 못 받음 · 값 · 반증", "fn": t590_data_rules},
 		{"id": "T591", "name": "가산의 화면: 결과판 줄 · 정산 팁 이름 · 조건 글 줄 수", "fn": t591_screens},
+		{"id": "T637", "name": "가산 · 첫 닿음의 하루: 같은 날 목록에 같은 종류 둘 없음 · 아는 손 쌍둥이 · 사본의 칸이 S0과 같음", "fn": t637_day_of_intent},
 	]
 
 
@@ -196,10 +202,11 @@ func _check_door(errs: Array[String]) -> void:
 	_expect(errs, only.result_line(_rec(events)).begins_with("뜻대로 —"), "[문] 지킨 판의 결과 줄이 '뜻대로 —'로 안 시작")
 
 
-## ② 칸이 빈 판은 그대로: 진짜 판 트리 · 결과 사전 · 글.
+## ② 칸이 빈 판은 그대로: 진짜 판 트리 · 결과 사전 · 글. 뜻이 있는 진짜 판은 넷(R13k2).
 func _check_empty(errs: Array[String]) -> void:
+	var with_intent: Array[String] = ["feather_cut.tres", "feather_cut_again.tres", "first_blood_usurer.tres", "first_blood_usurer_pre_exam.tres"]
 	for c: Commission in CommissionLibrary.load_tree(COMMISSION_DIR):
-		_expect(errs, c.intent == null, "[② 트리] %s에 뜻이 있다(R13d는 진짜 판 0 — R13k가 바꿈)" % c.resource_path.get_file())
+		_expect(errs, (c.intent != null) == with_intent.has(c.resource_path.get_file()), "[② 트리] %s의 뜻 칸이 목록과 다르다(R13k2 5527 · 5528 — 진짜 판 넷)" % c.resource_path.get_file())
 	var plain_day := _day_of(_guest(100, false), _economy())
 	var plain := _fight(plain_day, _hat_finish([PART.HAT]))
 	_expect(errs, _intent_keys(plain) == 0, "[② 열쇠] 칸이 빈 판의 결과 사전에 intent_ 열쇠가 있다")
@@ -295,6 +302,153 @@ func _window(marked: bool, stagger_t: float, pre_graze: bool) -> Array:
 	if pre_graze:
 		mid.append(_s._attack(4.5, AR.GRAZE, PART.SWORD_ARM))
 	return _s._big_finish(mid, stagger_t)
+
+
+# ================================================================ T637
+
+func t637_day_of_intent() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	for n in range(1, 31):
+		var day: DayData = schedule.day_for(n)
+		if day == null:
+			continue
+		var boards: Array[Commission] = []
+		for c in day.commissions:
+			if c != null:
+				boards.append(c)
+		errs.append_array(_day_problems(n, boards))
+	for row: Dictionary in Tables.RECALL_COPIES:
+		errs.append_array(_copy_problems(load(String(row["copy"])) as Commission, load(String(row["base"])) as Commission))
+	for row: Dictionary in Tables.DOOR_SLOTS:
+		errs.append_array(_copy_problems(load(String(row["before"])) as Commission, load(String(row["same_as"])) as Commission))
+	# 반증: 사본만 고쳐 규칙이 실제로 문다(바탕은 위에서 어김 0이 이미 단언됨)
+	var feather := load(FEATHER_PATH) as Commission
+	var again := load(FEATHER_AGAIN_PATH) as Commission
+	var same_pair: Array[Commission] = [feather, again]
+	_expect(errs, _day_problems(8, same_pair).is_empty(), "[반증 ⓓ] 같은 판의 사본 둘이 한 날에 서면 어김 0이어야 함")
+	var fake := _load_copy(FEATHER_PATH)
+	fake.resource_path = "res://tests/fake/feather_twin.tres"
+	var with_fake: Array[Commission] = [feather, fake]
+	var fake_problems := _day_problems(8, with_fake)
+	_expect(errs, _has_prefix(fake_problems, "①"), "[반증 ⓐ] 같은 날 모자 ① 판 둘이 ①에 안 걸림")
+	_expect(errs, _has_prefix(fake_problems, "②"), "[반증 ⓑ] 모자 ① 판 둘이 ②(아는 손 쌍둥이)에 안 걸림")
+	var rich := _load_copy(FEATHER_AGAIN_PATH)
+	rich.intent.tip_bonus = 12
+	_expect(errs, _has_prefix(_copy_problems(rich, feather), "③"), "[반증 ⓒ] 값이 다른 사본이 ③에 안 걸림")
+	return _result(errs)
+
+
+func _has_prefix(lines: Array[String], prefix: String) -> bool:
+	for line in lines:
+		if line.begins_with(prefix):
+			return true
+	return false
+
+
+## 사본이면 S0의 경로, 아니면 제 경로 — S0과 그 사본은 한 판으로 친다(RECALL_COPIES · DOOR_SLOTS).
+func _board_key(c: Commission) -> String:
+	for row: Dictionary in Tables.RECALL_COPIES:
+		if String(row["copy"]) == c.resource_path:
+			return String(row["base"])
+	for row: Dictionary in Tables.DOOR_SLOTS:
+		if String(row["before"]) == c.resource_path:
+			return String(row["same_as"])
+	return c.resource_path
+
+
+## 가산 종류(①은 부위까지) 또는 "첫닿음". 둘 다 없으면 빈 글.
+func _kind_of(c: Commission) -> String:
+	if c.intent != null:
+		match c.intent.kind:
+			CommissionIntent.Kind.ONLY_PART:
+				return "①:%d" % int(c.intent.part)
+			CommissionIntent.Kind.SPREAD:
+				return "②"
+		return "③"
+	var cond: FirstBloodCondition = null
+	if not c.conditions.is_empty():
+		cond = c.conditions[0] as FirstBloodCondition
+	if cond != null and not cond.first_touch_parts.is_empty():
+		return "첫닿음"
+	return ""
+
+
+## 그 판의 아는 손 대본(R13k2 D7). 가산 ③은 대본이 없다.
+func _knowing_events(c: Commission) -> Array:
+	var posture := Twin.posture_of(c)
+	if c.intent != null:
+		match c.intent.kind:
+			CommissionIntent.Kind.ONLY_PART:
+				return Twin._script(posture, int(c.intent.part), DT.Direction.CENTER, int(c.intent.part), DT.Direction.CENTER, DT.Height.MID)
+			CommissionIntent.Kind.SPREAD:
+				var order: Array[int] = [PART.SWORD_ARM, PART.LEGS, PART.TORSO, PART.SWORD_HAND]
+				var picked: Array[int] = []
+				for i in maxi(c.intent.spread_parts, 1):
+					picked.append(order[i % order.size()])
+				var events: Array = []
+				var t := 0.0
+				for i in posture:
+					t = 2.0 + 3.0 * i
+					events.append(Twin._attack(t, AR.GRAZE, picked[i % picked.size()], DT.Direction.CENTER, DT.Height.MID))
+				events.append(Twin._stagger(t))
+				events.append(Twin._attack(t + 0.7, AR.HIT, PART.TORSO, DT.Direction.CENTER, DT.Height.MID))
+				return events
+		return []
+	var cond := c.conditions[0] as FirstBloodCondition
+	var events2: Array = [Twin._attack(2.0, AR.GRAZE, int(cond.first_touch_parts[0]), DT.Direction.CENTER, DT.Height.MID)]
+	var t2 := 2.0
+	for i in maxi(posture - 1, 0):
+		t2 = 5.0 + 3.0 * i
+		events2.append(Twin._attack(t2, AR.GRAZE, PART.SWORD_ARM, DT.Direction.CENTER, DT.Height.MID))
+	events2.append(Twin._stagger(t2))
+	events2.append(Twin._attack(t2 + 0.7, AR.HIT, PART.TORSO, DT.Direction.CENTER, DT.Height.MID))
+	return events2
+
+
+## 한 날 목록(플래그로 거르기 전 전부)의 어김: ① 같은 종류 둘 · ② 아는 손 쌍둥이.
+func _day_problems(day_n: int, boards: Array[Commission]) -> Array[String]:
+	var out: Array[String] = []
+	for i in boards.size():
+		var x := boards[i]
+		var kind_x := _kind_of(x)
+		if kind_x == "":
+			continue
+		for j in boards.size():
+			if i == j:
+				continue
+			var y := boards[j]
+			var kind_y := _kind_of(y)
+			if kind_y == "" or _board_key(x) == _board_key(y):
+				continue
+			if j > i and kind_x == kind_y:
+				out.append("① %d일차: %s · %s가 같은 종류(%s)" % [day_n, x.resource_path.get_file(), y.resource_path.get_file(), kind_x])
+			var events := _knowing_events(x)
+			if not events.is_empty() and Twin.perfect(y.conditions, y.modifiers, events, y.intent):
+				out.append("② %d일차: %s의 아는 손 대본이 %s를 만점으로 만든다" % [day_n, x.resource_path.get_file(), y.resource_path.get_file()])
+	return out
+
+
+## 가산 · 첫 닿음 칸의 지문(종류 · 부위 · 곳 수 · 값 · 바란 곳 · 어긋난 점수).
+func _slot_signature(c: Commission) -> String:
+	var intent_part := "-"
+	if c.intent != null:
+		intent_part = "%d/%d/%d/%d" % [int(c.intent.kind), int(c.intent.part), c.intent.spread_parts, c.intent.tip_bonus]
+	var touch_part := "-"
+	var cond: FirstBloodCondition = null
+	if not c.conditions.is_empty():
+		cond = c.conditions[0] as FirstBloodCondition
+	if cond != null:
+		touch_part = "%s/%d" % [str(cond.first_touch_parts), cond.first_touch_miss_score]
+	return "%s|%s" % [intent_part, touch_part]
+
+
+## ③ 사본(기억 사본 · 문 자리 사본)의 칸이 S0과 같다.
+func _copy_problems(copy: Commission, base: Commission) -> Array[String]:
+	var out: Array[String] = []
+	if _slot_signature(copy) != _slot_signature(base):
+		out.append("③ %s의 칸(%s)이 %s(%s)와 다르다" % [copy.resource_path.get_file(), _slot_signature(copy), base.resource_path.get_file(), _slot_signature(base)])
+	return out
 
 
 # ================================================================ T590

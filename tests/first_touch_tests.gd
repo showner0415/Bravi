@@ -31,7 +31,9 @@ const OLD_DESCRIBE := "첫 피 — 유효타만 본다. 상대의 몸통·팔·�
 const PRACTICE_WIDTH := 740.0
 const DETAIL_HEIGHT := 290.0
 ## 진짜 판 가운데 칸이 있는 것의 표(R13k가 고친다). 지금은 시험 판 둘뿐.
-const REAL_TOUCH_TABLE: Array[String] = []
+const REAL_TOUCH_TABLE: Array[String] = ["variants/proxy_challenge"]
+## 첫 칼이 어긋난 판의 점수 V(R13k2 5526, 사용자 답 70). 값이 바뀌면 여기 한 줄.
+const MISS_SCORE := 70
 
 var _tree: SceneTree
 var _d := Day.new()
@@ -125,6 +127,7 @@ func t595_frame() -> String:
 	_check_words(errs)
 	_check_moment(errs)
 	_check_money(errs)
+	_check_capped(errs)
 	return _result(errs)
 
 
@@ -163,14 +166,14 @@ func _check_meaning(errs: Array[String]) -> void:
 	_expect(errs, cond != null and not cond.first_touch_parts.is_empty(), "[② 칸] 다리 판의 칸이 비었다")
 	var cases: Array = [
 		_case("다리 스침 → 몸통", [_ev(3.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 100, false),
-		_case("팔 먼저", [_ev(3.0, AR.GRAZE, PART.SWORD_ARM), _ev(20.0, AR.HIT, PART.TORSO)], 75, true),
+		_case("팔 먼저", [_ev(3.0, AR.GRAZE, PART.SWORD_ARM), _ev(20.0, AR.HIT, PART.TORSO)], MISS_SCORE, true),
 		_case("막힘 → 다리", [_ev(3.0, AR.BLOCKED, PART.SWORD_ARM), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 100, false),
 		_case("송곳 걸림 → 다리", [_ev(3.0, AR.BLOCKED, PART.SWORD_ARM, {"spiked": true}), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 100, false),
 		_case("머리 피함 → 다리", [_ev(3.0, AR.BLOCKED, PART.HEAD, {"dodged": true}), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 100, false),
 		_case("헛침 → 다리", [_ev(3.0, AR.WHIFF, PART.TORSO), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 100, false),
-		_case("런지 스침(팔) 먼저", [_ev(3.0, AR.GRAZE, PART.SWORD_ARM, {"lunge": true}), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 75, true),
-		_case("맞받음(몸통 스침) 먼저", [_ev(3.0, AR.GRAZE, PART.TORSO, {"meet": &"hit"}), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 75, true),
-		_case("모자 스침 먼저", [_ev(3.0, AR.GRAZE, PART.HAT), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], 75, true),
+		_case("런지 스침(팔) 먼저", [_ev(3.0, AR.GRAZE, PART.SWORD_ARM, {"lunge": true}), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], MISS_SCORE, true),
+		_case("맞받음(몸통 스침) 먼저", [_ev(3.0, AR.GRAZE, PART.TORSO, {"meet": &"hit"}), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], MISS_SCORE, true),
+		_case("모자 스침 먼저", [_ev(3.0, AR.GRAZE, PART.HAT), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)], MISS_SCORE, true),
 		_case("팔 먼저 → 머리 유효타", [_ev(3.0, AR.GRAZE, PART.SWORD_ARM), _ev(20.0, AR.HIT, PART.HEAD)], 40, true),
 		_case("다리 먼저 → 머리 유효타", [_ev(3.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.HEAD)], 40, false),
 		_case("닿음 없이 시간 초과", [], 0, false, DT.EndReason.TIME_UP),
@@ -191,7 +194,7 @@ func _check_meaning(errs: Array[String]) -> void:
 func _check_words(errs: Array[String]) -> void:
 	var legs := _load_copy(LEGS_PATH)
 	var cond := _touch_cond(legs)
-	var want_describe := "첫 피 — 첫 칼은 %s에, 어긋나면 %d점까지. 피는 몸통·팔·손·다리 어디든, 머리는 감점." % [_name_of(PART.LEGS), 75]
+	var want_describe := "첫 피 — 첫 칼은 %s에, 어긋나면 %d점까지. 피는 몸통·팔·손·다리 어디든, 머리는 감점." % [_name_of(PART.LEGS), MISS_SCORE]
 	_expect(errs, cond.describe() == want_describe, "[③ describe] %s" % cond.describe())
 	var want_hint := "첫 칼은 %s에" % _name_of(PART.LEGS)
 	var fresh := _open_rec([])
@@ -204,13 +207,13 @@ func _check_words(errs: Array[String]) -> void:
 	var good_lines := cond.explain(_rec([_ev(3.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)]))
 	_expect(errs, good_lines.size() == 2 and good_lines[1] == "첫 칼 — %s, 바란 대로" % _name_of(PART.LEGS), "[③ 내역] 바란 대로: %s" % str(good_lines))
 	var miss_lines := cond.explain(done)
-	var want_miss := "첫 칼 — %s, 바란 곳(%s)이 아니라 %d점까지" % [_name_of(PART.SWORD_ARM), _name_of(PART.LEGS), 75]
+	var want_miss := "첫 칼 — %s, 바란 곳(%s)이 아니라 %d점까지" % [_name_of(PART.SWORD_ARM), _name_of(PART.LEGS), MISS_SCORE]
 	_expect(errs, miss_lines.size() == 2 and miss_lines[1] == want_miss, "[③ 내역] 어긋남: %s" % str(miss_lines))
 	var blind := cond.explain(_rec([], DT.EndReason.TIME_UP))
 	_expect(errs, str(blind) == str(["피를 보지 못했다 — 0점"]), "[③ 내역] 피를 못 본 판: %s" % str(blind))
 	# attack_note: 첫 닿음이 기록의 마지막 ATTACK일 때만
 	var miss_events: Array = [_ev(3.0, AR.GRAZE, PART.SWORD_ARM), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)]
-	_expect(errs, cond.attack_note(_open_rec(miss_events.slice(0, 1))) == "첫 칼 — 어긋남(75점까지)", "[③ 순간] 어긋난 첫 닿음 '%s'" % cond.attack_note(_open_rec(miss_events.slice(0, 1))))
+	_expect(errs, cond.attack_note(_open_rec(miss_events.slice(0, 1))) == "첫 칼 — 어긋남(%d점까지)" % MISS_SCORE,"[③ 순간] 어긋난 첫 닿음 '%s'" % cond.attack_note(_open_rec(miss_events.slice(0, 1))))
 	_expect(errs, cond.attack_note(_open_rec(miss_events.slice(0, 2))) == "", "[③ 순간] 둘째 ATTACK 뒤가 빈 글이 아님")
 	var good_events: Array = [_ev(3.0, AR.GRAZE, PART.LEGS), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)]
 	_expect(errs, cond.attack_note(_open_rec(good_events.slice(0, 1))) == "첫 칼 — 바란 대로", "[③ 순간] 바란 첫 닿음 '%s'" % cond.attack_note(_open_rec(good_events.slice(0, 1))))
@@ -232,15 +235,15 @@ func _check_moment(errs: Array[String]) -> void:
 	_expect(errs, not line.holds(_rec([], DT.EndReason.TIME_UP), null, legs.conditions), "[④] 빈 기록이 참")
 
 
-## ⑤ 돈: 75점 판은 해낸 판이되 값을 덜 받고 순간 줄이 선다.
+## ⑤ 돈: 어긋난 판은 값을 덜 받고(V ≤ tip_floor면 해낸 판 아님) 순간 줄이 선다.
 func _check_money(errs: Array[String]) -> void:
 	var legs := _load_copy(LEGS_PATH)
 	var economy := _economy()
 	var miss := _settle(legs, _rec([_ev(3.0, AR.GRAZE, PART.SWORD_ARM), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)]))
 	var result: Dictionary = miss["result"]
-	_expect(errs, int(result["score"]) == 75 and bool(result["success"]), "[⑤ 어긋남] 충족도 %d · success %s" % [int(result["score"]), str(result["success"])])
-	var pay75 := DayState.payout(75, 45, 25, economy)
-	_expect(errs, int(result["base"]) == int(pay75["base"]) and int(result["tip"]) == int(pay75["tip"]), "[⑤ 어긋남] 돈 %d / %d (기대 %d / %d)" % [int(result["base"]), int(result["tip"]), int(pay75["base"]), int(pay75["tip"])])
+	_expect(errs, int(result["score"]) == MISS_SCORE and bool(result["success"]) == (MISS_SCORE > economy.tip_floor), "[⑤ 어긋남] 충족도 %d · success %s" % [int(result["score"]), str(result["success"])])
+	var pay_miss := DayState.payout(MISS_SCORE, 45, 25, economy)
+	_expect(errs, int(result["base"]) == int(pay_miss["base"]) and int(result["tip"]) == int(pay_miss["tip"]), "[⑤ 어긋남] 돈 %d / %d (기대 %d / %d)" % [int(result["base"]), int(result["tip"]), int(pay_miss["base"]), int(pay_miss["tip"])])
 	_expect(errs, String(result.get("moment_key", "")) == "first_touch_missed", "[⑤ 어긋남] 열쇠 '%s'" % String(result.get("moment_key", "")))
 	_expect(errs, String(miss["words"]) == legs.moment_lines[0].line, "[⑤ 어긋남] 정산 말 '%s'" % String(miss["words"]))
 	var good := _settle(legs, _rec([_ev(3.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)]))
@@ -248,8 +251,38 @@ func _check_money(errs: Array[String]) -> void:
 	_expect(errs, int(good_result["score"]) == 100, "[⑤ 바란 대로] 충족도 %d" % int(good_result["score"]))
 	_expect(errs, not good_result.has("moment_key"), "[⑤ 바란 대로] 열쇠가 있다")
 	_expect(errs, String(good["words"]) == legs.success_line, "[⑤ 바란 대로] 정산 말 '%s'" % String(good["words"]))
-	_expect(errs, int(result["base"]) > 0 and int(result["tip"]) > 0, "[⑤ 돈] 75점 판의 보수 · 팁이 0")
-	_expect(errs, int(result["base"]) <= int(good_result["base"]) and int(result["tip"]) < int(good_result["tip"]), "[⑤ 돈] 75점 판이 100점 판보다 작지 않다")
+	_expect(errs, int(result["base"]) > 0, "[⑤ 돈] 어긋난 판의 보수가 0")
+	var real_rules: EconomyRules = load("res://data/economy_rules.tres")
+	var real_pay := DayState.payout(MISS_SCORE, 100, 30, real_rules)
+	_expect(errs, int(real_pay["base"]) > 0 and int(real_pay["base"]) < 100 and int(real_pay["tip"]) > 0 and int(real_pay["tip"]) < 30, "[⑤ 돈] 진짜 돈 규칙에서 어긋난 판이 보수 %d · 팁 %d(둘 다 0보다 크고 전액보다 작아야)" % [int(real_pay["base"]), int(real_pay["tip"])])
+	_expect(errs, int(result["base"]) <= int(good_result["base"]) and int(result["tip"]) < int(good_result["tip"]), "[⑤ 돈] 어긋난 판이 100점 판보다 작지 않다")
+
+
+## ⑥ 어긋남이 점수를 정한 판에서만 첫 칼 줄이 선다(R13k2 5526): 머리 유효타(40)면 판의 partial_line, 팔 스침 뒤 몸통이면 첫 칼 줄.
+func _check_capped(errs: Array[String]) -> void:
+	var paths: Array[String] = [LEGS_PATH, HAND_PATH]
+	for stem in REAL_TOUCH_TABLE:
+		paths.append("%s/%s.tres" % [COMMISSION_DIR, stem])
+	var tip_floor := _economy().tip_floor
+	for path in paths:
+		var c := _load_copy(path)
+		var tag := path.get_file().get_basename()
+		var head := _settle(c, _rec([_ev(3.0, AR.HIT, PART.HEAD)]))
+		var head_result: Dictionary = head["result"]
+		_expect(errs, not head_result.has("moment_key"), "[⑥ %s] 머리 유효타에 열쇠 '%s'" % [tag, String(head_result.get("moment_key", ""))])
+		if c.partial_line != "":
+			_expect(errs, String(head["words"]) == c.partial_line, "[⑥ %s] 머리 유효타의 말 '%s'" % [tag, String(head["words"])])
+		var arm := _settle(c, _rec([_ev(3.0, AR.GRAZE, PART.SWORD_ARM), _ev(20.0, AR.HIT, PART.TORSO)]))
+		var arm_result: Dictionary = arm["result"]
+		_expect(errs, int(arm_result["score"]) == MISS_SCORE, "[⑥ %s] 팔 스침 뒤 몸통의 점수 %d" % [tag, int(arm_result["score"])])
+		var want := ""
+		var band := MomentLine.band_for(MISS_SCORE, tip_floor)
+		for l in c.moment_lines:
+			var line := l as MomentLine
+			if line.band == band and line.key == MomentLine.Moment.FIRST_TOUCH_MISSED:
+				want = line.line
+				break
+		_expect(errs, want != "" and String(arm["words"]) == want, "[⑥ %s] 팔 스침 뒤 몸통의 말 '%s'" % [tag, String(arm["words"])])
 
 
 # ================================================================ T596
@@ -281,7 +314,9 @@ func t596_data_rules() -> String:
 		var b := cond.evaluate(Twin.record_of(Twin.events_b(posture)))
 		print("INFO T596 %s 부위 %s 상한 %d A %d B %d" % [stem, str(cond.first_touch_parts), cond.first_touch_miss_score, a, b])
 	real_seen.sort()
-	var expected := REAL_TOUCH_TABLE.duplicate()
+	var expected: Array[String] = []
+	for entry in REAL_TOUCH_TABLE:
+		expected.append(entry.get_file())
 	expected.sort()
 	_expect(errs, real_seen == expected, "[표] 칸이 있는 진짜 판이 표와 다르다: %s" % ",".join(real_seen))
 	_expect(errs, trials >= 2, "[판] 시험 판이 %d개뿐" % trials)
@@ -306,8 +341,8 @@ func t596_data_rules() -> String:
 	no_line.moment_lines = []
 	_expect(errs, not _rule_problems(no_line, partner_paths).is_empty(), "[반증] 순간 줄을 뺀 사본이 안 걸림")
 	var wrong_cap := _load_copy(LEGS_PATH)
-	_touch_cond(wrong_cap).first_touch_miss_score = 70
-	_expect(errs, not _rule_problems(wrong_cap, partner_paths).is_empty(), "[반증] 상한 70 사본이 안 걸림")
+	_touch_cond(wrong_cap).first_touch_miss_score = MISS_SCORE + 5
+	_expect(errs, not _rule_problems(wrong_cap, partner_paths).is_empty(), "[반증] 상한 %d 사본이 안 걸림" % (MISS_SCORE + 5))
 	return _result(errs)
 
 
@@ -352,15 +387,16 @@ func _rule_problems(c: Commission, partner_paths: Dictionary) -> Array[String]:
 		out.append("바란 곳이 비었다")
 	if cond.first_touch_parts.has(PART.HEAD) or cond.first_touch_parts.has(PART.HAT):
 		out.append("머리 · 모자를 바랐다(E3)")
-	if cond.first_touch_miss_score != 75:
-		out.append("상한이 %d (기대 75)" % cond.first_touch_miss_score)
+	if cond.first_touch_miss_score != MISS_SCORE:
+		out.append("상한이 %d (기대 %d)" % [cond.first_touch_miss_score, MISS_SCORE])
+	var miss_band := MomentLine.band_for(MISS_SCORE, _economy().tip_floor)
 	var first_success := -1
 	for i in c.moment_lines.size():
-		if (c.moment_lines[i] as MomentLine).band == MomentLine.Band.SUCCESS:
+		if (c.moment_lines[i] as MomentLine).band == miss_band:
 			first_success = i
 			break
 	if first_success < 0 or (c.moment_lines[first_success] as MomentLine).key != MomentLine.Moment.FIRST_TOUCH_MISSED:
-		out.append("첫 SUCCESS 줄이 FIRST_TOUCH_MISSED가 아니다")
+		out.append("어긋난 점수 구간의 첫 줄이 FIRST_TOUCH_MISSED가 아니다")
 	var posture := Twin.posture_of(c)
 	if Twin.perfect(c.conditions, c.modifiers, Twin.events_a(posture, Twin.side_of(c), c.opponent_wears_hat), c.intent):
 		out.append("쌍둥이 대본 A가 만점이다")
@@ -478,7 +514,7 @@ func _check_result_panel(errs: Array[String]) -> void:
 	var legs := _load_copy(LEGS_PATH)
 	var miss := _show(legs, _rec([_ev(3.0, AR.GRAZE, PART.SWORD_ARM), _ev(5.0, AR.GRAZE, PART.LEGS), _ev(20.0, AR.HIT, PART.TORSO)]))
 	var miss_text: String = miss["text"]
-	var want_line := "첫 칼 — %s, 바란 곳(%s)이 아니라 %d점까지" % [_name_of(PART.SWORD_ARM), _name_of(PART.LEGS), 75]
+	var want_line := "첫 칼 — %s, 바란 곳(%s)이 아니라 %d점까지" % [_name_of(PART.SWORD_ARM), _name_of(PART.LEGS), MISS_SCORE]
 	_expect(errs, miss_text.contains(want_line), "[① 어긋남] 내역에 첫 닿음 줄이 없음: %s" % miss_text.replace("\n", " / "))
 	_expect(errs, miss_text.contains("「%s」" % legs.moment_lines[0].line), "[① 어긋남] 내역에 순간 줄이 없음: %s" % miss_text.replace("\n", " / "))
 	_expect(errs, float(miss["height"]) <= DETAIL_HEIGHT, "[① 어긋남] 내역 높이 %.0f가 %.0f를 넘음" % [float(miss["height"]), DETAIL_HEIGHT])

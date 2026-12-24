@@ -253,7 +253,8 @@ func t75_manuscript() -> String:
 		# 결투 화면은 묶은 줄을 그린다(R09f K2)
 		var height := body.get_multiline_string_size("\n".join(commission.describe_compact()), HORIZONTAL_ALIGNMENT_LEFT, 310, 16).y
 		# 덧조건 판은 넷째 줄까지(76). 게이지 판의 덧조건은 T554(R10a 5227)가 보니 위에서 건너뛴다
-		var limit := 74.0 if commission.modifiers.is_empty() else 76.0
+		# 가산 판의 "뜻대로" 줄도 넷째 줄을 쓴다(R13k2 5527 — feather_cut이 넉 줄, 상자는 덧조건 판과 같은 것)
+		var limit := 74.0 if commission.modifiers.is_empty() and commission.intent == null else 76.0
 		_expect(errs, height <= limit, "[글] %s의 HUD 조건 글 높이 %.0f (%.0f 안이어야 함)" % [commission.client_name, height, limit])
 		# 덤 주문 사본도 같은 셈 — 지금 data/commissions의 덤 주문 판 0, R10d가 판을 붙일 때 서는 문(R10b 5238)
 		if commission.extra_order != null:

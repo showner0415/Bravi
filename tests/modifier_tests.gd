@@ -1,5 +1,5 @@
 extends RefCounted
-## T507~T509: 덧조건(계획 R08a C1, 결정 5000~5010). 덧조건이 없는 셈은 옛 셈 그대로, 금지 클래스의 셈, 덧조건이 있는 의뢰의 점수.
+## T507~T509: 덧조건(계획 R08a C1, 결정 5000~5010). 덧조건이 없는 셈은 옛 셈 그대로(뜻이 있는 판은 뜻 줄 하나가 더 붙는다 — R13k2), 금지 클래스의 셈, 덧조건이 있는 의뢰의 점수.
 ## 기록은 손으로 짓는다. 로드한 자원은 고치지 않는다(사본 · 새 객체에만 대입).
 
 const DT := preload("res://scripts/duel/duel_types.gd")
@@ -73,7 +73,10 @@ func t507_unchanged() -> String:
 				# ⑤ 봇 통계의 옛 셈 roundi(float(Σ)/n)와 같은 수다(결정 5008 — 조건 하나뿐인 의뢰).
 				var only := commission.conditions[0].evaluate(rec)
 				_expect(errs, commission.evaluate(rec) == roundi(float(only) / 1), "[⑤ %s · 기록 %d] 조건 하나 셈 불일치" % [name, i])
-		_expect(errs, commission.describe() == _old_describe(commission), "[③ %s] describe가 본 조건만 이은 것과 다름" % name)
+		var want_lines := _old_describe(commission)
+		if commission.intent != null:
+			want_lines.append(commission.intent.describe())
+		_expect(errs, commission.describe() == want_lines, "[③ %s] describe가 본 조건(+ 뜻 줄)만 이은 것과 다름" % name)
 		_expect(errs, commission.explain(records[1] as DuelRecord) == _old_explain(commission, records[1] as DuelRecord), "[③ %s] explain이 본 조건만 이은 것과 다름" % name)
 		_expect(errs, not commission.forbids_retreat(), "[④ %s] 덧조건이 없는데 물러섬 금지" % name)
 	print("INFO T507 고른 판 %d · 덧조건 판 %d" % [picked, with_modifiers])

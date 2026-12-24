@@ -16,7 +16,7 @@ extends CommissionCondition
 ## 비면 옛 첫 피 그대로(R13f 5431). 판의 첫 닿음이 이 가운데 하나여야 만점.
 @export var first_touch_parts: Array[DuelTypes.Part] = []
 ## 첫 닿음이 어긋난 판의 본 점수 상한(S2 가 — 사용자가 고른 값).
-@export var first_touch_miss_score := 75
+@export var first_touch_miss_score := 70
 
 
 func describe() -> String:
@@ -96,6 +96,11 @@ func first_touch_missed(record: DuelRecord) -> bool:
 	if touch.is_empty():
 		return false
 	return not first_touch_parts.has(touch["part"])
+
+
+## 어긋남이 이 조건의 점수를 정했을 때만 참 — 다른 감점이 V 밑으로 끌었으면 거짓(R13k2 5526).
+func first_touch_capped(record: DuelRecord) -> bool:
+	return first_touch_missed(record) and evaluate(record) == first_touch_miss_score
 
 
 func opening_hint(record: DuelRecord, _hand_windup: float) -> String:

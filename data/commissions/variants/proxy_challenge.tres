@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
 [ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
@@ -6,16 +6,25 @@
 [ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
 [ext_resource type="Texture2D" path="res://assets/art/clients/serafina.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_first_blood"]
 script = ExtResource("3_cond")
+first_touch_parts = Array[int]([5])
+
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 8
+band = 1
+line = "이기긴 하셨지요. 허나 첫 칼이 다리를 비껴갔으니 반쯤만 이긴 걸로 적겠습니다."
 
 [resource]
 script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1")])
 client_name = "건너편 의뢰소 세라피나"
 door_hint = "봉인된 도전장을 든 채 웃고 있다"
 dialogue = "건너편 의뢰소의 세라피나입니다. 요즘 이 거리의 대리 결투가 이 가게로 몰립니다. 우리 장부가 맞지 않지요. 그래서 도전장을 가져왔습니다. 대리인끼리 첫 피로 가립시다. 이기시면 이 주머니를 드리고 이 거리에 이 가게가 낫다고 적어 돌리겠습니다. 지시면 반대로 적습니다. 물러서서 헛치게 하는 분은 한 번만 봐 드립니다.
-저는 한 기둥에서 높이만 바꿔 찌릅니다. 숨길 것도 없지요. 얼굴은 서로 두기로 하지요. 기록해 두겠습니다."
+저는 한 기둥에서 높이만 바꿔 찌릅니다. 얼굴은 서로 두기로 하지요. 첫 칼은 제 다리에 대 보시지요. 못 대시면 주머니를 덜겠습니다. 기록해 두겠습니다."
 opponent = ExtResource("4_opponent")
 opponent_posture_max = 6
 opponent_recover_posture = 3

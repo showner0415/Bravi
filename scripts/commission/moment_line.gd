@@ -61,7 +61,7 @@ func holds(record: DuelRecord, intent: Resource, conditions: Array = []) -> bool
 			return _last_hit_situation(record) == DuelTypes.Situation.IN_ATTACK
 		Moment.FIRST_TOUCH_MISSED:
 			for c in conditions:
-				if c is FirstBloodCondition and (c as FirstBloodCondition).first_touch_missed(record):
+				if c is FirstBloodCondition and (c as FirstBloodCondition).first_touch_capped(record):
 					return true
 			return false
 	return false
