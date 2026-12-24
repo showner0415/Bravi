@@ -1,0 +1,37 @@
+Task: call your image generation tool exactly once to create exactly one image. You may use the code tool only to make that one call. Pass all three attached images to the image generation tool as referenced images by their paths: {WORKDIR}\in-1.png, {WORKDIR}\in-2.png and {WORKDIR}\in-3.png. Give the image generation tool the text from the line that starts with Image: to the end of this message, word for word, as its prompt. Do not run shell commands. Do not read, create, change or delete any file. Do not use a browser, web search, computer use, apps or any other tool. Do not retry. When the image is done, reply with one line: done.
+
+Image: Square, 1024x1024 pixels. Edit the first attached image: reproduce this closed hand as it is, with the smallest possible change. This is a touch-up of a few small shapes under the lowest finger, not a new drawing. Everything else is traced exactly, at the same scale and in the same place.
+
+Subject: the right hand of a cartoon character for a 2D cutout animation game. The attached image is our own finished hand part.
+
+The attached images:
+- FIRST image: the hand to touch up.
+- SECOND image: shows where the neighbouring parts sit around this hand: a slanted cross-piece above it and a sleeve below it. It is only a placement guide. Do not draw the cross-piece, the rest of the sleeve or anything outside the first image.
+- THIRD image: our own finished parts sheet of the same character, only for the drawing style of the hand. Do not copy its pose or any other part.
+
+Keep exactly as in the first image (most important):
+- The outer outline, the overall size and width, the flat top edge and the flat cut bottom edge.
+- The RIGHT hand seen from the finger side, with exactly one thumb and four fingers.
+- The thumb: the long rounded upright shape on the RIGHT side, with its small wavy inner edge.
+- The four fingers: four level bars with rounded ends, stacked one above the other, with exactly three dark lines between them, each line at the same height and the same slant as now.
+- The colors and the line weight.
+- The round pale button at the bottom stays exactly where it is, at exactly the same size and in the same color: its pale round face and the lower half of its dark ring are unchanged. It sits on top of a matching shape on the layer below, so it must not move, shrink, grow or disappear.
+- The strip of cream sleeve cuff at the very bottom, with its dark edges, exactly as it is. Draw no new band and no new horizontal line.
+
+The only change:
+- In the first image the button pushes a notch up into the lowest finger, and the small skin-colored pieces on both sides of the button look like extra little fingers. Fix only this.
+- The lower edge of the lowest finger becomes one smooth straight line that passes just above the button: no notch, no dent, no bump. The button does not move down; only its dark ring stops bulging up into the finger.
+- The skin on both sides of the button is one plain flat area of wrist that passes behind the button. Paint it flat in the skin shadow tone on both sides, so that it sits back behind the fingers. It is much shorter in height than a finger, it has straight edges and square corners, no rounded ends, no lines inside it and no line that divides it into pieces.
+- A person counting the digits must find only the one thumb and the four fingers.
+- Do not add any knuckle, bump, stud, ring, second button or second band.
+
+Style (the same as the first image):
+- Simple, flat cartoon with soft rounded shapes. Not realistic and not painterly.
+- Outlines: very dark warm brown, hex 3F2713. One even, bold line weight, as thick as in the first image, smooth clean edges, round ends.
+- Fills: flat solid. Skin hex F2BD94 with one shadow tone hex D9986B. Cream cuff hex EAD0A9 with shadow hex CFB18A. Button hex D3CABC.
+- Shadows stay where they are in the first image, as simple flat shapes with hard edges. Shadows have no outline.
+- Do not add: skin texture, fingernails, hatching, gradients, highlights or shine, soft shadows, motion lines, a second hand, open fingers.
+
+Background: one plain flat light grey color, hex D8D8D8, everywhere around the hand. No cast shadow, no frame, no text, no letters, no watermark.
+
+The hand is drawn complete, centered as in the first image, nothing cropped. No body, no labels, no numbers, no guide lines.
