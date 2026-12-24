@@ -19,6 +19,11 @@ const RETRY_WAIT := 3
 const ACT2_CHAPTER_IDS: Array[StringName] = [&"ch6", &"ch7", &"ch8", &"ch9", &"ch10", &"ch11"]
 const ACT2_SIDE_WAITS := {"ch6": [2], "ch7": [2, 5], "ch8": [2], "ch9": [3], "ch10": [2], "ch11": []}
 const ACT2_RETRY := {"limit": 2, "wait": 3}
+## 200 3227: 3막 시험용 장 여섯(ch12~ch17). 곁은 3206의 "0~1"의 위 끝(ch12~ch16 하나씩, ch17 없음), 17장만 다시 청함 2 · 사흘 + 막간 제목(엔딩 판 = 17장의 막간 칸).
+const ACT3_CHAPTER_IDS: Array[StringName] = [&"ch12", &"ch13", &"ch14", &"ch15", &"ch16", &"ch17"]
+const ACT3_SIDE_WAITS := {"ch12": [2], "ch13": [2], "ch14": [2], "ch15": [2], "ch16": [2], "ch17": []}
+const ACT3_RETRY := {"limit": 2, "wait": 3}
+const ACT3_FINAL_TITLE := "시험 엔딩"
 
 
 class FixedScore extends CommissionCondition:
@@ -180,6 +185,78 @@ static func with_act2(base: DaySchedule, gates: Dictionary, knots: Dictionary) -
 		added.append(all_added[i])
 	built.chapters.append_array(added)
 	built.tales.append_array(act2_tales(added))
+	return built
+
+
+## 200 3227: 3막 시험용 장 여섯(새 자원, act = 3). act2_chapters와 같은 꼴 — gates는 chapters()의 표 꼴, knots는 {장 id: 연계 id 목록}.
+static func act3_chapters(gates: Dictionary, knots: Dictionary) -> Array[StoryChapter]:
+	var out: Array[StoryChapter] = []
+	for i in ACT3_CHAPTER_IDS.size():
+		var id := ACT3_CHAPTER_IDS[i]
+		var row: Dictionary = gates.get(String(id), {})
+		var chapter := StoryChapter.new()
+		chapter.id = id
+		chapter.act = 3
+		chapter.title = "시험 %d장" % (i + 12)
+		chapter.key_tale = StringName("key%d" % (i + 12))
+		var waits: Array = ACT3_SIDE_WAITS.get(String(id), [])
+		for k in waits.size():
+			chapter.side_tales.append(StringName("side%d_%d" % [i + 12, k + 1]))
+		chapter.min_reputation = int(row.get("min_reputation", 0))
+		chapter.min_done = int(row.get("min_done", 0))
+		chapter.min_day = int(row.get("min_day", 0))
+		chapter.gap_days = int(row.get("gap_days", 0))
+		chapter.latest_day = int(row.get("latest_day", 0))
+		var needs: Array[StringName] = []
+		for need in knots.get(String(id), []):
+			needs.append(StringName(String(need)))
+		chapter.requires_knots = needs
+		chapter.min_knots = needs.size()
+		if i == ACT3_CHAPTER_IDS.size() - 1:
+			chapter.retry_limit = int(ACT3_RETRY["limit"])
+			chapter.retry_wait_days = int(ACT3_RETRY["wait"])
+			chapter.retry_paragraphs = PackedStringArray(["한 번 졌다", "두 번 졌다"])
+			chapter.interlude_title = ACT3_FINAL_TITLE
+		out.append(chapter)
+	return out
+
+
+## 200 3227: 3막 장의 이야기 — 장마다 열쇠 하나(이름만 있는 상대), 곁은 표의 칸마다 하나.
+static func act3_tales(chapter_list: Array[StoryChapter]) -> Array[TaleData]:
+	var out: Array[TaleData] = []
+	for i in chapter_list.size():
+		var chapter := chapter_list[i]
+		var key := _tale(chapter.key_tale, chapter.id, "의뢰인 %d" % (i + 12), OpponentData.new())
+		key.decline_returns = KEY_RETURNS
+		key.decline_wait_days = KEY_WAIT
+		out.append(key)
+		var waits: Array = ACT3_SIDE_WAITS.get(String(chapter.id), [])
+		for k in chapter.side_tales.size():
+			var side := _tale(chapter.side_tales[k], chapter.id, "곁 손님 %d" % (i + 12), null)
+			side.chapter_wait_days = int(waits[k])
+			side.decline_returns = 0
+			out.append(side)
+	return out
+
+
+## 200 3227: 받은 일정(실제 1 · 2막) 뒤에 3막 시험용 장 여섯(실제 3막 장의 수만큼 앞에서 뺀 나머지)을 붙인 새 일정. days · news는 같은 객체, 장 · 이야기는 새 목록(받은 것은 고치지 않는다).
+static func with_act3(base: DaySchedule, gates: Dictionary, knots: Dictionary) -> DaySchedule:
+	var built := DaySchedule.new()
+	built.days = base.days
+	built.loop_from = base.loop_from
+	built.news = base.news
+	built.tales.append_array(base.tales)
+	built.chapters.append_array(base.chapters)
+	var real_act3 := 0
+	for chapter in base.chapters:
+		if int(chapter.act) >= 3:
+			real_act3 += 1
+	var added: Array[StoryChapter] = []
+	var all_added := act3_chapters(gates, knots)
+	for i in range(mini(real_act3, all_added.size()), all_added.size()):
+		added.append(all_added[i])
+	built.chapters.append_array(added)
+	built.tales.append_array(act3_tales(added))
 	return built
 
 

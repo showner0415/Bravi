@@ -736,6 +736,8 @@ const ACT2_CHAIN_WINDOWS := [["88-135", 88, 135], ["125-175", 125, 175]]
 # 113 2952: 30일 창(1막 -Long 창의 다음 칸) — 골든 밖
 # 119c 3096 ④: 211-225 — 3089의 walkgap2 문턱
 const ACT2_RATIO_WINDOWS := [["91-120", 91, 120], ["121-150", 121, 150], ["151-180", 151, 180], ["181-210", 181, 210], ["211-240", 211, 240], ["211-225", 211, 225], ["241-270", 241, 270]]
+## 200 3227: 3막 30일 창 — 241-270은 위 ACT2_RATIO_WINDOWS에 이미 있다(3217의 다섯). 골든 밖.
+const ACT3_RATIO_WINDOWS := [["271-300", 271, 300], ["301-330", 301, 330], ["331-360", 331, 360], ["361-390", 361, 390]]
 const RATIO_WINDOWS :=[["1-end", 1, 0], ["1-98", 1, 98], ["15-34", 15, 34], ["35-54", 35, 54], ["55-74", 55, 74], ["75-end", 75, 0]]
 const RATIO_MIN_DAYS := 10
 
@@ -791,6 +793,26 @@ static func bandact_lines(hand: String, summary: Array[Dictionary], chapters: Ar
 			continue
 		var end_day := int(summary[last_i]["end_day"])
 		out.append("bandact,%s,%d,%s,%d,%d-%d,%s" % [hand, act, summary[last_i]["id"], end_day, end_lo, end_hi, band_verdict(end_day, end_lo, end_hi)])
+	return out
+
+
+## 200 3227: bandfinal,<손>,<날>,<아래>-<위>,OK|EARLY|LATE|NEVER. 날 = 막 3의 마지막 장이 끝난 날 + 1(엔딩 판이 서는 아침, 안 끝났으면 0). 띠가 없는 손 · 빈 요약 · 막 3 장이 없는 일정은 줄이 없다.
+static func bandfinal_lines(hand: String, summary: Array[Dictionary], chapters: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	var key := band_key(hand)
+	if key == "" or summary.is_empty():
+		return out
+	var has_final := false
+	for chapter in chapters:
+		if int(chapter.act) == FINAL_ACT:
+			has_final = true
+			break
+	if not has_final:
+		return out
+	var end_day := _act_end_day_of(summary, FINAL_ACT)
+	var day := 0 if end_day <= 0 else end_day + 1
+	var lo_hi: Array = ACT_BANDS[key][FINAL_ACT]["end"]
+	out.append("bandfinal,%s,%d,%d-%d,%s" % [hand, day, int(lo_hi[0]), int(lo_hi[1]), band_verdict(day, int(lo_hi[0]), int(lo_hi[1]))])
 	return out
 
 
@@ -855,6 +877,20 @@ const ACT2_LEAK_KNOTS := {"ch8": ["t2a"], "ch9": ["t2a", "t2b"], "ch10": ["t2a",
 const ACT2_MARK_WINDOW := [80, 115]
 const ACT2_FOE_WINDOW := ["99-198", 99, 198]
 
+## 200 3228: 3막 시험용 장의 문 표(출발값 — 해낸 수 12는 2막이 고른 값). 장 id → [min_reputation, min_done, min_day, gap_days, latest_day](ACT2_GATES와 같은 칸 차례).
+const ACT3_GATES := {
+	"ch12": [20, 12, 250, 22, 310],
+	"ch13": [20, 12, 276, 22, 338],
+	"ch14": [20, 12, 302, 22, 366],
+	"ch15": [20, 12, 328, 22, 394],
+	"ch16": [20, 12, 354, 22, 422],
+	"ch17": [20, 12, 380, 22, 450],
+}
+## 200 3227: act3leak에서 14~17장의 requires_knots에 넣는 판 없는 시험용 연계 id(수 = min_knots).
+const ACT3_LEAK_KNOTS := {"ch14": ["t3a"], "ch15": ["t3a", "t3b"], "ch16": ["t3a", "t3b", "t3c"], "ch17": ["t3a", "t3b", "t3c", "t3d"]}
+## 200 3227: 엔딩 줄 bandfinal의 막(마지막 막 = 3).
+const FINAL_ACT := 3
+
 
 ## 098 2775: ACT2_GATES의 사본(Fixture.chapters 표 꼴)에 `chN=a/b/c/d/e`(N 6~11, 쉼표로 가름)를 덮어쓴다. 틀린 낱말은 errs.
 static func act2_gates_table(spec: String, errs: Array[String]) -> Dictionary:
@@ -886,6 +922,38 @@ static func act2_gates_table(spec: String, errs: Array[String]) -> Dictionary:
 static func act2_schedule(base: DaySchedule, leak: bool, spec: String, errs: Array[String]) -> DaySchedule:
 	var table := act2_gates_table(spec, errs)
 	return Fixture.with_act2(base, table, ACT2_LEAK_KNOTS if leak else {})
+
+
+## 200 3227: ACT3_GATES의 사본에 `chN=a/b/c/d/e`(N 12~17, 쉼표로 가름)를 덮어쓴다. 틀린 낱말은 errs.
+static func act3_gates_table(spec: String, errs: Array[String]) -> Dictionary:
+	var table := {}
+	for id in ACT3_GATES:
+		table[id] = (ACT3_GATES[id] as Array).duplicate()
+	for word in spec.split(",", false):
+		var token := word.strip_edges()
+		var halves := token.split("=")
+		var name := halves[0]
+		var parts := halves[1].split("/") if halves.size() == 2 else PackedStringArray()
+		var ok := name.begins_with("ch") and name.substr(2).is_valid_int() and parts.size() == 5 and table.has(name)
+		for part in parts:
+			if not part.is_valid_int():
+				ok = false
+		if not ok:
+			errs.append("틀린 3막 문 덮어쓰기 %s (chN=a/b/c/d/e, N 12~17)" % token)
+			continue
+		for i in 5:
+			(table[name] as Array)[i] = int(parts[i])
+	var out := {}
+	for id in table:
+		var gate: Array = table[id]
+		out[id] = {"min_reputation": int(gate[0]), "min_done": int(gate[1]), "min_day": int(gate[2]), "gap_days": int(gate[3]), "latest_day": int(gate[4])}
+	return out
+
+
+## 200 3227: 실제 일정 + 시험용 3막 장 여섯. leak이면 14~17장이 판 없는 연계 id를 요구한다. 받은 일정은 고치지 않는다.
+static func act3_schedule(base: DaySchedule, leak: bool, spec: String, errs: Array[String]) -> DaySchedule:
+	var table := act3_gates_table(spec, errs)
+	return Fixture.with_act3(base, table, ACT3_LEAK_KNOTS if leak else {})
 
 
 ## walkactslot,<손>,<2막 첫 장 첫날 D>,<pre>,<free>,<busy>: pre = 창 80~D-1의 날 수, free · busy = D~115에서 다시 온 이야기가 빈 · 선 날 수. 그 장이 안 열렸으면 D = 0과 칸 셋은 -.

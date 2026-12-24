@@ -23,6 +23,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T452", "name": "2막 걷기의 길(098 2775): act2_schedule · 새는지 재기의 매듭 · act2_gates_table · actslot_lines", "fn": t452_act2_walk},
 		{"id": "T430", "name": "걷기의 상대 줄(081 2318): walkfoe 창 자르기 · 차례 · `-` 셈 · 빈 front · walkfoeweek 7일 창 · walkfoesum · 99-198 창 · walkfoeweek2 · walkratio2 · walkgap2 · 125-175 창 · 30일 창(113)", "fn": t430_walk_foe_lines},
 		{"id": "T480", "name": "걷기 도구 only11(129 3172): 11장만 남긴 사본 · 이야기 하나 · ELEVEN_HANDS · 한도 19일 9번 · frame_summary 끝 칸 ch11 · ch11limit", "fn": t480_only11_walk},
+		{"id": "T482", "name": "3막 걷기의 길(200 3227): act3_schedule · 새는지 재기의 매듭 · act3_gates_table · bandfinal_lines", "fn": t482_act3_walk},
 	]
 
 
@@ -463,10 +464,10 @@ func t421_walk_lines() -> String:
 	var all_marks := Fixture.story_mark_flags(commissions, [tale], [item])
 	_expect(errs, all_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.ch1.kept", "story.end.x.failed"]), "[③] 이야기 · 소식의 표시가 모이지 않았다: %s" % str(all_marks))
 
-	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋 + 098 2758의 막간 손님 판 `story.act.2` + 103 2827의 6장 해냄 표시 + 120c 3136의 2장 해냄 표시(코르넬리아 소식 둘) + 130의 11장 unended 끝 표시 셋.
+	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋 + 098 2758의 막간 손님 판 `story.act.2` + 103 2827의 6장 해냄 표시 + 120c 3136의 2장 해냄 표시(코르넬리아 소식 둘) + 130의 11장 unended 끝 표시 셋 + 200 3229의 2막 막간 손님 판 `story.act.3`.
 	var real := load(SCHEDULE_PATH) as DaySchedule
 	var real_marks := Fixture.story_mark_flags(CommissionLibrary.load_tree("res://data/commissions/"), real.tales, real.news)
-	_expect(errs, real_marks == PackedStringArray(["story.act.2", "story.end.circuit.kept", "story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept", "story.end.hearing.kept", "story.end.rite.declined", "story.end.rite.failed", "story.end.rite.kept", "story.end.unended.declined", "story.end.unended.failed", "story.end.unended.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 기대와 다르다: %s" % str(real_marks))
+	_expect(errs, real_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.circuit.kept", "story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept", "story.end.hearing.kept", "story.end.rite.declined", "story.end.rite.failed", "story.end.rite.kept", "story.end.unended.declined", "story.end.unended.failed", "story.end.unended.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 기대와 다르다: %s" % str(real_marks))
 	return _ok(errs)
 
 
@@ -620,4 +621,107 @@ func t480_only11_walk() -> String:
 	_expect(errs, Walk.frame_summary(no_rows, no_chapters, over_summary).ends_with(",ch11=2/failed/22/20/9/3,ch11limit=OVER"), "[⑤] 끝난 날 22가 OVER가 아니다")
 	var act1_summary: Array[Dictionary] = [{"id": "circuit", "act": 1, "first": 5, "end": "kept", "end_day": 30, "stood": 0, "lost": 0, "all_but": 0}]
 	_expect(errs, Walk.frame_summary(no_rows, no_chapters, act1_summary).ends_with(",ch11=0/none/0/0/0/0,ch11limit=-"), "[⑤] 막 2 장이 없는데 ch11 칸이 비지 않았다")
+	return _ok(errs)
+
+
+# ================================================================ T482
+
+func _act3_summary(end_day: int) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = [{"id": "ch17", "act": 3, "first": 380, "end": "kept" if end_day > 0 else "open", "end_day": end_day, "stood": 0, "lost": 0, "all_but": 0}]
+	return rows
+
+
+func t482_act3_walk() -> String:
+	var errs: Array[String] = []
+	var real := load(SCHEDULE_PATH) as DaySchedule
+	var real_chapters := real.chapters.size()
+	var real_tales := real.tales.size()
+	var no_errs: Array[String] = []
+	# 3227: 실제 3막 장이 k개면 시험용 ch12~ 앞의 k개는 붙지 않는다(2811 꼴).
+	var k := 0
+	for real_chapter in real.chapters:
+		if int(real_chapter.act) >= 3:
+			k += 1
+	var extra := maxi(0, 6 - k)
+
+	# ① 실제 장(같은 객체) 뒤에 시험용 여섯 − k, 문 칸 · 곁 · 다시 청함은 표대로.
+	var built := Walk.act3_schedule(real, false, "", no_errs)
+	_expect(errs, no_errs.is_empty(), "[①] 빈 명세에 오류가 났다: %s" % str(no_errs))
+	_expect(errs, built.chapters.size() == real_chapters + extra, "[①] 장이 %d이 아니다(%d)" % [real_chapters + extra, built.chapters.size()])
+	for i in real_chapters:
+		_expect(errs, built.chapters[i] == real.chapters[i], "[①] 실제 장 %d이 같은 객체가 아니다" % i)
+	for i in extra:
+		var chapter: StoryChapter = built.chapters[real_chapters + i]
+		var gate: Array = Walk.ACT3_GATES[String(chapter.id)]
+		_expect(errs, chapter.act == 3, "[①] %s의 막이 3이 아니다" % chapter.id)
+		_expect(errs, [chapter.min_reputation, chapter.min_done, chapter.min_day, chapter.gap_days, chapter.latest_day] == gate, "[①] %s의 문 칸이 ACT3_GATES와 다르다" % chapter.id)
+		_expect(errs, chapter.requires_knots.is_empty() and chapter.min_knots == 0, "[①] %s에 매듭이 있다(새는지 재기가 아니다)" % chapter.id)
+		_expect(errs, chapter.side_tales.size() == (Fixture.ACT3_SIDE_WAITS[String(chapter.id)] as Array).size(), "[①] %s의 곁 수가 표와 다르다" % chapter.id)
+		var is_final := chapter.id == &"ch17"
+		_expect(errs, (chapter.retry_limit == 2 and chapter.retry_wait_days == 3 and chapter.interlude_title != "") == is_final, "[①] %s의 다시 청함 · 막간 제목이 17장에만 있어야 한다" % chapter.id)
+	_expect(errs, StoryLine.act_problems(built.chapters).is_empty(), "[①] act_problems: %s" % str(StoryLine.act_problems(built.chapters)))
+	_expect(errs, real.chapters.size() == real_chapters and real.tales.size() == real_tales, "[①] 받은 일정의 장 · 이야기 수가 바뀌었다")
+
+	# ② leak 사본: 14~17장만 판 없는 연계 id를 요구한다. 12 · 13장은 빔.
+	var leak := Walk.act3_schedule(real, true, "", no_errs)
+	for i in extra:
+		var chapter: StoryChapter = leak.chapters[real_chapters + i]
+		var want: Array = Walk.ACT3_LEAK_KNOTS.get(String(chapter.id), [])
+		var got: Array = []
+		for need in chapter.requires_knots:
+			got.append(String(need))
+		_expect(errs, got == want and chapter.min_knots == want.size(), "[②] %s의 매듭이 표와 다르다: %s" % [chapter.id, str(got)])
+	for entry in leak.tales:
+		var tale := entry as TaleData
+		if tale != null:
+			_expect(errs, not ["t3a", "t3b", "t3c", "t3d"].has(String(tale.chain)), "[②] 이야기 %s가 시험용 연계 id를 가졌다" % tale.id)
+
+	# ③ 실제 일정의 연계 id만으로는 16장의 매듭이 차지 않고(1 · 2막 매듭이 새지 않음), t3a~t3c를 더하면 찬다.
+	var chain_ids := PackedStringArray()
+	for entry in real.tales:
+		var tale := entry as TaleData
+		if tale != null and tale.chain != &"" and not chain_ids.has(String(tale.chain)):
+			chain_ids.append(String(tale.chain))
+	if k <= 4:
+		var sixteenth: StoryChapter = leak.chapters[real_chapters + 4 - k]
+		var before: Vector2i = StoryLine._knots_toward(sixteenth, chain_ids)
+		_expect(errs, before.x == 0, "[③] 실제 연계 id가 16장의 매듭으로 샌다: %d" % before.x)
+		for id in ["t3a", "t3b", "t3c"]:
+			chain_ids.append(id)
+		var after: Vector2i = StoryLine._knots_toward(sixteenth, chain_ids)
+		_expect(errs, after.x == after.y and after.y == 3, "[③] t3a~t3c를 더해도 16장의 매듭이 차지 않는다: %s" % str(after))
+
+	# ④ 덮어쓰기: 12장만 바뀌고, 다른 막의 장 · 칸이 모자란 명세는 errs.
+	var bad_errs: Array[String] = []
+	var table := Walk.act3_gates_table("ch12=20/8/250/22/310", bad_errs)
+	_expect(errs, bad_errs.is_empty() and int((table["ch12"] as Dictionary)["min_done"]) == 8, "[④] ch12 덮어쓰기가 안 들었다")
+	var plain := Walk.act3_gates_table("", bad_errs)
+	for id in plain:
+		if id != "ch12":
+			_expect(errs, table[id] == plain[id], "[④] %s가 같이 바뀌었다" % id)
+	var wrong_a: Array[String] = []
+	Walk.act3_gates_table("ch11=1/2/3/4/5", wrong_a)
+	_expect(errs, wrong_a.size() == 1, "[④] ch11이 오류가 아니다")
+	var wrong_b: Array[String] = []
+	Walk.act3_gates_table("ch12=1/2/3", wrong_b)
+	_expect(errs, wrong_b.size() == 1, "[④] 칸이 모자란 ch12가 오류가 아니다")
+
+	# ⑤ bandfinal: 끝난 날 390이면 391(엔딩 판이 서는 아침) · 띠 380-420, 안 끝나면 NEVER, 막 3 장이 없거나 띠 없는 손은 줄 없음.
+	var final_chapters: Array = [_chapter_of("c", 3)]
+	var done_lines := Walk.bandfinal_lines("always", _act3_summary(390), final_chapters)
+	_expect(errs, done_lines == PackedStringArray(["bandfinal,always,391,380-420,OK"]), "[⑤] 줄이 기대와 다르다: %s" % str(done_lines))
+	var open_lines := Walk.bandfinal_lines("always", _act3_summary(0), final_chapters)
+	_expect(errs, open_lines == PackedStringArray(["bandfinal,always,0,380-420,NEVER"]), "[⑤] 안 끝난 줄이 기대와 다르다: %s" % str(open_lines))
+	var no_final: Array = [_chapter_of("c", 2)]
+	_expect(errs, Walk.bandfinal_lines("always", _act3_summary(390), no_final).is_empty(), "[⑤] 막 3 장이 없는데 줄이 섰다")
+	_expect(errs, Walk.bandfinal_lines("calm", _act3_summary(390), final_chapters).is_empty(), "[⑤] 띠 없는 손 calm에 줄이 섰다")
+	var empty_summary: Array[Dictionary] = []
+	_expect(errs, Walk.bandfinal_lines("always", empty_summary, final_chapters).is_empty(), "[⑤] 빈 요약에 줄이 섰다")
+
+	# ⑥ 막 3 장 하나를 더한 바탕에는 시험용이 다섯(ch13~ch17).
+	var seeded := DaySchedule.new()
+	seeded.chapters.append(_chapter_of("real12", 3))
+	var five := Fixture.with_act3(seeded, Walk.act3_gates_table("", no_errs), {})
+	_expect(errs, five.chapters.size() == 6 and five.chapters[0] == seeded.chapters[0] and five.chapters[1].id == &"ch13" and five.chapters[5].id == &"ch17", "[⑥] 시험용이 다섯(ch13~ch17)이 아니다(%d)" % five.chapters.size())
+	_expect(errs, seeded.chapters.size() == 1, "[⑥] 받은 일정이 바뀌었다")
 	return _ok(errs)
