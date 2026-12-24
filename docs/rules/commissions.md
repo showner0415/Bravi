@@ -139,7 +139,8 @@
 - 구간과 안 싣는 경우: 구간은 `reaction_words`와 같다(0점은 `fail_line` 그대로, 팁 문턱 이하 PARTIAL, 그 위 SUCCESS). 덤을 놓쳐 반쯤이 된 판은 안 싣는다(덤 놓침의 공통 줄이 말한다).
 - 말 규칙(5429, T593): 56자 안 · 금지 글자 없음 · "뜻대로" 낱말 없음 · 말풍선 두 줄 안 · 열쇠의 짝이 맞음 · "더 얹" 꼴의 돈 말은 INTENT_DONE 줄에만(꼭) · 가산 판의 첫 해냄 줄은 INTENT_DONE.
 - 연습 결과판(5428): 순간 줄이 섰을 때만 내역 끝에 「…」 한 줄(하루 모드는 끔).
-- 줄을 얹은 판 일곱(5430): `feather_cut` · `first_blood` · `variants/first_blood_pre_gown` · `throw_match` · `r13d_intent_hat` · `_spread` · `_big`(줄 열둘). R13k2(5527~5529)가 `variants/first_blood_usurer` · `_pre_exam`(INTENT_DONE) · `variants/proxy_challenge`(FIRST_TOUCH_MISSED)에 줄을 더했고 `feather_cut`(+ 사본)의 첫 줄은 INTENT_DONE이 됐다.
+- 줄을 얹은 판 일곱(5430): `feather_cut` · `first_blood` · `variants/first_blood_pre_gown` · `throw_match` · `r13d_intent_hat` · `_spread` · `_big`(줄 열둘). R13k2(5527~5529)가 `variants/first_blood_usurer` · `_pre_exam`(INTENT_DONE) · `variants/proxy_challenge`(FIRST_TOUCH_MISSED)에 줄을 더했고 `feather_cut`(+ 사본)의 첫 줄은 INTENT_DONE이 됐다. R13k3(5537)가 `variants/master_sweep` · `variants/bet_head` · `variants/porter_bolt`에 UNTOUCHED · PARRIED 줄을 둘씩 더했다(`REAL_TABLE` 열다섯).
+- 줄을 고르는 규칙(R13k3 5536): 판마다 줄 둘까지 — 그 판을 두 갈래로 해낼 수 있는 곳을 짚는 열쇠. UNTOUCHED · PARRIED 줄은 그 판의 걸린 것(사연의 낱말)을 한 낱말 이상 짚고, 판끼리 같은 문장 틀을 나눠 쓰지 않는다. "짚는가"는 두 손 60판(`-Moments`)으로 잰다 — 줄의 닿음(두 손의 `holds` 합 ≥ 10) · 판의 갈림(어떤 열쇠에서 `fired` 차 ≥ 20). 나머지 1~30일 판은 R13k4(열쇠 표는 계획 R13k3 D4).
 - 넓히는 계획: R13g가 `throw_match`의 줄을 지키고 표에 새 판을 더한다, R13k가 진짜 판에 가산을 얹을 때 INTENT_DONE 줄을 첫 해냄 줄로 함께 쓴다.
 
 **첫 닿음**(계획 R13f, 결정 5431~5435): 첫 피 판이 "피를 어디서 보든"에 더해 "첫 칼을 어디에 대느냐"를 묻는 칸. 칸이 비면 옛 첫 피 그대로.
@@ -164,7 +165,8 @@
 - 판을 옮길 때 알 것: 곁 이야기 · 다시 오는 이야기는 거른 줄의 **둘째를 차지하고 밀린 판을 넷째로** 보낸다("한 칸씩 밀기"가 아니다 — `TaleLine._place`). 곁 이야기가 끼는 날은 둘째에 넷째로 가도 되는 판을, 셋째에 앞 셋에 남길 판을 둔다. 1~30일에 새로 들이는 판은 낌새(`door_hint`)를 함께.
 - 못 닿은 것(INFO로 수만): 한 판 30일에 둘까지 · 간격 이레 · 평범한 판 몫 25%(지금 최대 7번 · 간격 1 · 32%) — 평범하지 않은 단골 판이 여섯뿐이라 새 판이 있어야 닿는다. 무장 해제 · 관중 앞에서의 쉬운 첫선은 R13i2가 12일차까지 하나씩 세웠다(3일차 `variants/straw_credit` · 9일차 `variants/busker_song` — 걷기의 문 `floor12_disarm` · `floor12_flourish`가 1-30 창에서 "12일차까지 앞 셋에 선 날 ≥ 1"을 지킨다, 31일 뒤 창은 INFO, 결정 5492). 30일 몫(무장 해제 1날 · 관중 앞에서 2날)을 셋으로 올리는 것은 새 판이 더 들어올 때.
 - R13k(5520): 관중 앞에서는 1~30일 3날이 됐고 1-30 창의 실패 문이다(`floor_flourish` ≥ 3). 평범한 판 몫의 래칫 31은 R13k2가 25의 실패 문으로 바꿨다.
-- R13k2(5530): 가산 · 첫 닿음이 있는 판은 평범한 판이 아니다(걷기 `board_meta`). 평범한 판 몫 25%는 1-30 창의 실패 문(`RELAY_SHARE_MAX = 25` — 잰 값 always 22 · door 18). 무장 해제 30일 셋은 R13k3.
+- R13k2(5530): 가산 · 첫 닿음이 있는 판은 평범한 판이 아니다(걷기 `board_meta`). 평범한 판 몫 25%는 1-30 창의 실패 문(`RELAY_SHARE_MAX = 25` — 잰 값 always 22 · door 18).
+- R13k3(5533~5535): 무장 해제는 1~30일 3날(3 · 17 · 26일차 — 새 판 `variants/porter_bolt`가 17 · 26일차의 대금업자 바로 앞)이 됐고 1-30 창의 실패 문이다(`floor_disarm` ≥ 3, 31일 뒤 창은 INFO). T638이 새 판의 날 · 자리 · 꼴을 지킨다.
 - 가산의 하루(R13k2 5531, T637): 1~30일의 같은 날 목록에 같은 가산 종류 둘 · 첫 닿음 둘 없음(S0과 그 기억 · 문 자리 사본은 한 판으로 친다), 가산 판끼리 아는 손의 대본이 서로를 만점 + 가산으로 만들지 않음, 사본의 가산 칸은 S0과 같음. 가산을 얹은 진짜 판은 넷(`feather_cut` · `feather_cut_again` ① 모자로만 +13, `variants/first_blood_usurer` · `_pre_exam` ② 세 군데 +10) — ③ 큰 칼질 뒤는 연습 판(`r13d_intent_big`)에만 남는다(게으른 손이 상대 열셋에서 14~60/60).
 
 정산은 조건 충족도(0~100)를 계산해 보수와 팁을 정한다. 충족도가 전액 기준치(지금 80) 이상이면 보수를 전부 받고, 그 아래로 내려가면 그때부터 깎인다.
