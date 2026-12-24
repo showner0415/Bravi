@@ -29,6 +29,7 @@
 # Plan 115 C2 added three real chapter-9 shots: counter-ch9-key, closing-ch9-open, closing-ch9-kept (183 shots in all).
 # Plan 118 C2 added three real chapter-10 shots: counter-ch10-key, closing-ch10-open, closing-ch10-kept (192 shots in all).
 # Plan 129 C2 added six shots: counter-ch11-key, counter-ch11-retry1, closing-ch11-open, closing-ch11-kept, counter-interlude2-kept, closing-interlude2-kept (198 shots in all; the act-2 interlude counter shot is judged by storyfit as a prologue shot).
+# Plan 200 C4 added one counter shot: counter-ending-lines (209 shots in all; not a storyfit shot - it prints six endingfit lines that are counted and checked for integers, not judged for fit).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -100,7 +101,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 198
+$count = 209
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -344,7 +345,8 @@ if (-not $Resolution) {
 			if ([int]$cp[4] -gt 494) { $reasons += "counterfit $name bubble text bottom $($cp[4]) (limit 494)" }
 		}
 		if ([int]$cp[5] -gt 0) { $reasons += "counterfit $name lower-line overlaps $($cp[5])" }
-		if ([int]$cp[7] -gt 1280 -or [int]$cp[8] -gt 720) { $reasons += "counterfit $name far edge $($cp[7])x$($cp[8]) (limit 1280x720)" }
+		# plan 200: overflow is what counter-ending-lines measures (8 lines on purpose), so only its far-edge check is skipped; every other column is still judged.
+		if ([int]$cp[7] -gt 1280 -or ([int]$cp[8] -gt 720 -and $name -ne 'counter-ending-lines')) { $reasons += "counterfit $name far edge $($cp[7])x$($cp[8]) (limit 1280x720)" }
 	}
 	$counterFitNote = "counterfit $($counterFit.Count) lines, narrowest gap $(if ($gaps.Count -gt 0) { ($gaps | Measure-Object -Minimum).Minimum } else { 'none' })"
 
@@ -405,6 +407,23 @@ if (-not $Resolution) {
 	$storyFitNote = "storyfit $($storyFit.Count) lines"
 }
 
+# Plan 200 C4 (decision 3230): counter-ending-lines prints six "endingfit," lines (body, A, B, C, D, check); only their count, order and integer columns are judged - the fit itself is read by the main session.
+$endingFitNote = 'endingfit not judged'
+if (Want 'counter-ending-lines') {
+	$endingFit = @($out | Where-Object { $_ -match '^endingfit,' })
+	$endingKinds = @('body', 'A', 'B', 'C', 'D', 'check')
+	if ($endingFit.Count -ne 6) { $reasons += "endingfit lines $($endingFit.Count), not 6" }
+	else {
+		for ($ei = 0; $ei -lt 6; $ei++) {
+			$ep = $endingFit[$ei] -split ','
+			$cells = @($ep | Select-Object -Skip 2)
+			$wantCells = if ($ei -eq 0) { 2 } elseif ($ei -eq 5) { 2 } else { 4 }
+			if ($ep[1] -ne $endingKinds[$ei] -or $cells.Count -ne $wantCells -or @($cells | Where-Object { $_ -notmatch '^-?\d+$' }).Count -gt 0) { $reasons += "endingfit line $($ei + 1) unreadable ($($endingFit[$ei]))" }
+		}
+	}
+	$endingFitNote = "endingfit $($endingFit.Count) lines"
+}
+
 # Plan 062 D3: the hash report against -Baseline is a report, never a judgment.
 if ($Baseline -and $Shots) {
 	if (Test-Path -LiteralPath $Baseline -PathType Container) {
@@ -417,7 +436,7 @@ if ($Baseline -and $Shots) {
 
 Write-Output ''
 if ($reasons.Count -eq 0) {
-	Write-Output "RESULT: OK ($($ok[0]), $wantSize, $fitNote, $helpFitNote, $counterFitNote, $storyFitNote, error lines 0, warning lines $($warnings.Count))"
+	Write-Output "RESULT: OK ($($ok[0]), $wantSize, $fitNote, $helpFitNote, $counterFitNote, $storyFitNote, $endingFitNote, error lines 0, warning lines $($warnings.Count))"
 	exit 0
 }
 Write-Output "RESULT: FAIL ($($reasons -join ', '))"

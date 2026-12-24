@@ -220,6 +220,8 @@ func _ready() -> void:
 		["counter-lace-seq", _counter_lace_seq],
 		["counter-phys-bell", _counter_phys_bell], ["counter-phys3-bell", _counter_phys3_bell],
 		["counter-relic-extra", _counter_relic_extra], ["counter-dice-extra", _counter_dice_extra],
+		# 계획 200 C4: 엔딩 판 '그날' 줄 상한 재기(결정 3230) — 목록 끝. storyfit 표에 넣지 않는다(넘침이 재려는 값).
+		["counter-ending-lines", _counter_ending_lines],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -317,6 +319,7 @@ func _process(_delta: float) -> void:
 		_help_lines(String(_plan[_i][0]))
 		_counter_lines(String(_plan[_i][0]))
 		_story_lines(String(_plan[_i][0]))
+		_ending_fit_lines(String(_plan[_i][0]))
 		_wearhit = 0
 		_wear_lines(_node, String(_plan[_i][0]))
 		print("wearhit,%s,%d" % [_plan[_i][0], _wearhit])
@@ -3222,6 +3225,111 @@ func _closing_interlude2_kept() -> String:
 		push_error("ui_shots: closing-interlude2-kept의 카드 열쇠가 head · mood뿐이 아니다 %s" % str(card.keys()))
 	_check_wall("closing-interlude2-kept", Ui.SCABBARD_UNTIED_PATH)
 	return "폐점: 11장 뒤 막간의 날(221일차) — 카드 head · mood뿐, 끈 없는 벽 칼집"
+
+
+const ENDING_BASE := "칼집의 끈을 풀고 나서야 도시는 조용히 숨을 돌렸고 사람들은 서로의 이름을 다시 불렀다. "
+const ENDING_BODY_CHARS := 110
+const ENDING_LINE_CHARS := 40
+const ENDING_LINE_COUNT := 8
+
+
+## 머리 낱말 뒤를 ENDING_BASE로 채워 정확히 length자로 자른 글.
+func _fit_text(head: String, length: int) -> String:
+	var out := head
+	while out.length() < length:
+		out += ENDING_BASE
+	return out.substr(0, length)
+
+
+## 문단마다 정확히 110자(머리 낱말이 달라 서로 다른 문단).
+func _ending_body(paragraphs: int) -> PackedStringArray:
+	var heads: Array[String] = ["새벽에는 ", "낮에는 ", "저녁에는 ", "밤에는 "]
+	var out := PackedStringArray()
+	for i in mini(paragraphs, heads.size()):
+		out.append(_fit_text(heads[i], ENDING_BODY_CHARS))
+	return out
+
+
+## 줄마다 정확히 40자(머리 "그날 N — "이 서로 다름).
+func _ending_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	for i in ENDING_LINE_COUNT:
+		out.append(_fit_text("그날 %d — " % (i + 1), ENDING_LINE_CHARS))
+	return out
+
+
+## 폭 ProloguePanel.TEXT_WIDTH로 줄바꿈한 글(문단은 \n)의 높이 = 줄 수 x (글꼴 높이 + line_spacing) — _text_bottom과 같은 셈. 글꼴 · 줄 사이는 label의 것.
+func _wrapped_height(text: String, font_size: int, label: Label) -> int:
+	if text == "":
+		return 0
+	var font: Font = label.get_theme_font("font")
+	var line_height := font.get_height(font_size)
+	var lines := roundi(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, ProloguePanel.TEXT_WIDTH, font_size).y / line_height)
+	return ceili(lines * (line_height + label.get_theme_constant("line_spacing")))
+
+
+## 본문(높이 body_h) 아래에 font_size 글꼴의 줄을 앞에서부터 놓아 한도(limit) 안에 드는 가장 큰 N. 본문만으로 넘으면 0.
+func _fit_n(body_h: int, lines: PackedStringArray, font_size: int, label: Label, limit: int) -> int:
+	if body_h > limit:
+		return 0
+	var best := 0
+	for n in range(1, lines.size() + 1):
+		if body_h + _wrapped_height(StoryText.PARAGRAPH_GAP.join(lines.slice(0, n)), font_size, label) <= limit:
+			best = n
+	return best
+
+
+## 계획 200 C4(결정 3230): 엔딩 판 '그날' 줄 상한 재기. 글 = 본문 3문단 x 110자 + 줄 8 x 40자를 직접 지어 ProloguePanel에 넘긴다(interlude_text는 상한 2에서 잘려 재지 못한다).
+func _counter_ending_lines() -> String:
+	var day := _ch11_after_day(true)
+	_screen(Session.COUNTER_PATH, day)
+	if _node.find_child("ProloguePanel", true, false) != null:
+		push_error("ui_shots: counter-ending-lines — 찍기 전에 ProloguePanel이 이미 있다(겹친 판)")
+	var chapter := StoryLine.find(day.schedule.chapters, StringName(CH11_ID))
+	var body := _ending_body(3)
+	var lines := _ending_lines()
+	var text := StoryText.PARAGRAPH_GAP.join(body) + StoryText.PARAGRAPH_GAP + StoryText.PARAGRAPH_GAP.join(lines)
+	if _node is Control and chapter != null:
+		ProloguePanel.open(_node as Control, text, chapter.interlude_sign)
+	else:
+		push_error("ui_shots: counter-ending-lines — 카운터 루트가 Control이 아니거나 11장이 없다")
+	var text_label := _node.find_child("PrologueText", true, false) as Label
+	for piece in body:
+		if text_label == null or not text_label.text.contains(piece):
+			push_error("ui_shots: counter-ending-lines — PrologueText에 본문 문단이 없다")
+	for piece in lines:
+		if text_label == null or not text_label.text.contains(piece):
+			push_error("ui_shots: counter-ending-lines — PrologueText에 '그날' 줄이 없다: %s" % piece)
+	return "카운터: 엔딩 판 재기 — 본문 3문단 × 110자 + '그날' 줄 8 × 40자를 직접 지어 넘김(200 3230)"
+
+
+## endingfit 여섯 줄(결정 3230 — 러너는 수 · 꼴만 본다, 맞음은 메인이 읽는다). 좌표는 글 위 = 0인 판 안쪽. 높이는 PrologueText의 글꼴로 잰다.
+func _ending_fit_lines(shot: String) -> void:
+	if shot != "counter-ending-lines":
+		return
+	var text_label := _node.find_child("PrologueText", true, false) as Label
+	var sign_label := _node.find_child("PrologueSign", true, false) as Label
+	if text_label == null or sign_label == null:
+		print("endingfit,missing")
+		return
+	var gap := StoryText.PARAGRAPH_GAP
+	var lines := _ending_lines()
+	var body3 := _wrapped_height(gap.join(_ending_body(3)), ProloguePanel.TEXT_FONT, text_label)
+	var body2 := _wrapped_height(gap.join(_ending_body(2)), ProloguePanel.TEXT_FONT, text_label)
+	var lines_22 := _wrapped_height(gap.join(lines), ProloguePanel.TEXT_FONT, text_label)
+	var lines_18 := _wrapped_height(gap.join(lines), ProloguePanel.SIGN_FONT, text_label)
+	var a_limit := int(ProloguePanel.SIGN_Y) - 8
+	var sign_h := _wrapped_height(sign_label.text, ProloguePanel.SIGN_FONT, sign_label)
+	var b_limit := int(ProloguePanel.GO_RECT.position.y) - 8 - sign_h - 8
+	print("endingfit,body,%d,%d" % [body3, body2])
+	print("endingfit,A,%d,%d,%d,%d" % [_fit_n(body3, lines, ProloguePanel.TEXT_FONT, text_label, a_limit), _fit_n(body2, lines, ProloguePanel.TEXT_FONT, text_label, a_limit), a_limit, body3 + lines_22])
+	print("endingfit,B,%d,%d,%d,%d" % [_fit_n(body3, lines, ProloguePanel.TEXT_FONT, text_label, b_limit), _fit_n(body2, lines, ProloguePanel.TEXT_FONT, text_label, b_limit), b_limit, body3 + lines_22])
+	print("endingfit,C,%d,%d,%d,%d" % [_fit_n(body3, lines, ProloguePanel.SIGN_FONT, text_label, b_limit), _fit_n(body2, lines, ProloguePanel.SIGN_FONT, text_label, b_limit), b_limit, body3 + lines_18])
+	# D 두 쪽: 첫 쪽 본문이 한도에 들어야 하고, N은 둘째 쪽(줄만, 22)에 드는 수. 높이 칸은 둘째 쪽 줄 여덟의 높이.
+	var d3 := _fit_n(0, lines, ProloguePanel.TEXT_FONT, text_label, a_limit) if body3 <= a_limit else 0
+	var d2 := _fit_n(0, lines, ProloguePanel.TEXT_FONT, text_label, a_limit) if body2 <= a_limit else 0
+	print("endingfit,D,%d,%d,%d,%d" % [d3, d2, a_limit, lines_22])
+	print("endingfit,check,%d,%d" % [body3 + lines_22, _text_bottom(text_label) - floori(text_label.get_global_rect().position.y)])
 
 
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
