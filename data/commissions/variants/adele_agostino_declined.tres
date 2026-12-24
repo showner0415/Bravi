@@ -43,4 +43,4 @@ partial_line = "차례는 맞았는데 흠이 남았어요. 조금 덜게요."
 haggle_agree_line = "공증소 몫에서 조금 더 얹을게요."
 haggle_refuse_line = "견습 몫으론 거기까지예요."
 requires_flags = PackedStringArray("story.end.unended.declined")
-excluded_flags = PackedStringArray("story.end.unended.kept", "story.end.unended.failed")
+excluded_flags = PackedStringArray("story.end.unended.kept", "story.end.unended.failed", "story.act.3")

@@ -149,7 +149,7 @@ const ACT_END_TALES := [
 		"tales": {"kept": "bruno_yard_kept", "failed": "bruno_yard_failed", "declined": "bruno_yard_declined"},
 		"texts": {"kept": "kept", "failed": "failed", "declined": "failed"}},
 	{"person": "adele", "chapter": "unended", "from_day": 220, "decision": 3179,
-		"tales": {"kept": "adele_agostino_kept", "failed": "adele_agostino_failed", "declined": "adele_agostino_declined"},
+		"tales": {"kept": "adele_agostino_kept", "failed": "adele_agostino_failed", "declined": "adele_agostino_declined"}, "extra_excluded": ["story.act.3"],
 		"texts": {"kept": "kept", "failed": "failed", "declined": "declined"}},
 ]
 
