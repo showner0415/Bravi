@@ -1,0 +1,31 @@
+Task: call your image generation tool exactly once to create exactly one image. You may use the code tool only to make that one call. Pass all three attached images to the image generation tool as referenced images by their paths: {WORKDIR}\in-1.png, {WORKDIR}\in-2.png and {WORKDIR}\in-3.png. Give the image generation tool the text from the line that starts with Image: to the end of this message, word for word, as its prompt. Do not run shell commands. Do not read, create, change or delete any file. Do not use a browser, web search, computer use, apps or any other tool. Do not retry. When the image is done, reply with one line: done.
+
+Image: Square, 1024x1024 pixels. Edit the first attached image: redraw only this closed hand. Keep its place in the image, its overall size and silhouette, the wrist position and the flat wrist edge at the bottom, the colors, the line weight and the flat background exactly. The result is the same hand at the same scale, redrawn so that the thumb and the fingers read clearly.
+
+Subject: the right hand of a cartoon character for a 2D cutout animation game. The attached image is our own finished hand part.
+
+The attached images:
+- FIRST image: the hand to redraw. Its thumb is already on the right side.
+- SECOND image: shows where the neighbouring parts sit around this hand: a cross-piece above it, a thin handle that goes up and to the right out of the top of the hand, and a sleeve end below it. It is only a placement guide. Do not draw the sleeve, the cross-piece, the round thing on the sleeve or the long thin part.
+- THIRD image: our own finished parts sheet of the same character, only for the drawing style of the hand. Do not copy its pose or any other part.
+
+The hand (most important):
+- It is the RIGHT hand of the character, seen from the finger side: the curled fingers face the viewer.
+- Exactly one thumb and four fingers, five digits in total.
+- Four fingers side by side, wrapped around a thin handle, stacked from the index finger (at the top, next to the cross-piece) to the little finger (at the bottom). Exactly three lines separate the four fingers.
+- The thumb is already on the RIGHT side of the image: keep it there. Make it clearly a thumb lying across the front of the fingers near the top: shorter and wider than a finger, with a rounded tip. It starts from the right edge of the hand and points down and to the left.
+- Nothing that looks like a thumb or an extra finger on the left side: the left edge of the hand is only the rounded finger joints.
+- No sixth digit, no extra knuckle, no bump, no button, no stud, no ring, no round ornament.
+- The thin handle passes straight through the closed hand, tilted as in the second image: its upper end leans to the right, about 30 degrees from vertical. So the four fingers are slightly tilted too: the lines between them run parallel to the cross-piece of the second image, going down to the right. The hand is one compact closed fist that clearly holds the handle. The handle itself is completely hidden inside the fist: do not draw it.
+- The bottom edge of the hand, where it meets the sleeve, stays flat, level and as wide as in the first image.
+
+Style (the same as the first image):
+- Simple, flat cartoon with soft rounded shapes. Not realistic and not painterly.
+- Outlines: very dark warm brown, hex 3B2A1E. One even, bold line weight, as thick as in the first image, smooth clean edges, round ends. Lines between the fingers are the same color and about as thick as in the first image.
+- Fill: flat solid skin color hex ECBF96.
+- Shadow: exactly one shadow tone, hex C98E66, one simple flat shape with a hard edge on the right side of the form, as if the light comes from the upper left. In the first image the finger shadows are at the left ends: move them to the right. Shadows have no outline.
+- Do not add: skin texture, fingernails, hatching, gradients, highlights or shine, soft shadows, motion lines, a second hand, open fingers.
+
+Background: one plain flat light grey color, hex D8D8D8, everywhere around the hand. No cast shadow, no frame, no text, no letters, no watermark.
+
+The hand is drawn complete, centered as in the first image, nothing cropped. No body, no labels, no numbers, no guide lines.
