@@ -84,7 +84,7 @@
   - S3 3막: (방향) 3막 꼬리의 S3 사본에서 기록되는 판에 대리인을 세우되, 의뢰서와 증인 칸에 처음 제 이름을 적는다. 〔노트만 → 204〕
   - S4 엔딩 뒤: (방향) 사육제마다 가게 앞 계단이 구경판이 되고, 그 판의 모자를 그녀가 댄다. 〔노트만 → 222〕
 - 한 번의 놀라움: 법도의 겨룸을 대리로 이겨 맞수 베아트리체가 사흘 망신을 서게 된 날, 곤란을 피하던 그녀가 "법도대로면 제가 칼을 들었어야 했어요"라며 대리로 얻은 이김을 물리고 사흘을 제가 선다 — 처음 제 이름으로 선다. 법도의 겨룸을 대리로 이긴 날 곤란을 피하던 그녀가 '법도대로면 칼은 제가 들었어야 해요'라며 이김을 물리고 사흘을 제가 선다 — `data/commissions/chains/lace_2.tres` 해냄 한마디(080 2277 — rival_milliner에 표시를 더하지 않고 같은 법도의 겨룸인 이 판에 둠). 복선은 `data/commissions/variants/rival_milliner.tres`의 거절 줄 "법도대로라면 제가 직접 칼을 들어야 하는데"(그녀는 처음부터 대리가 법도에 어긋남을 안다)와 못 해냄 줄 "사흘 동안 제가 고개를 숙이고 다녀야겠네요"(그 사흘의 무게를 안다). 〔판〕
-- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/clara_mask_s1_kept.tres` · `data/commissions/variants/clara_mask_s1_failed.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/milliner_hold_pre_mask.tres` · `data/commissions/variants/milliner_hold_s1_done.tres` · `data/commissions/variants/milliner_hold_s2.tres` · `data/commissions/variants/milliner_hold_pre_act2.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/chains/lace_2.tres` · `data/commissions/variants/hatter_stairs.tres` · `data/commissions/variants/hatter_apprentice.tres`(118일차 — 의뢰인) · `data/commissions/variants/clara_mask_s2.tres` · `data/commissions/variants/milliner_hold_s2_pre_mask.tres`
+- 나오는 판: `data/commissions/feather_cut.tres` · `data/commissions/variants/clara_mask.tres` · `data/commissions/variants/clara_mask_s1_kept.tres` · `data/commissions/variants/clara_mask_s1_failed.tres` · `data/commissions/variants/milliner_hold.tres` · `data/commissions/variants/milliner_hold_pre_mask.tres` · `data/commissions/variants/milliner_hold_s1_done.tres` · `data/commissions/variants/milliner_hold_s2.tres` · `data/commissions/variants/milliner_hold_pre_act2.tres` · `data/commissions/variants/rival_milliner.tres` · `data/commissions/chains/lace_2.tres` · `data/commissions/variants/hatter_stairs.tres` · `data/commissions/variants/hatter_apprentice.tres`(118일차 — 의뢰인) · `data/commissions/variants/clara_mask_s2.tres` · `data/commissions/variants/milliner_hold_s2_pre_mask.tres` · `data/commissions/variants/milliner_sleeve.tres`(젬마 — 202, 일정 밖 · 연습 화면에서만, 문 자리는 3막 계획)
 
 ## gasparo
 - 이름: 가스파로 — 「노름꾼 가스파로」 · 되풀이 의뢰인(궂은일)
@@ -769,13 +769,13 @@
 - 장점이 곧 약점: 곧음. 도전장을 숨기지 않고 붙이는 곧음이 광장과 니노의 믿음을 얻고, 같은 곧음이 둘러 묻지 못하고 칼로만 묻게 한다 — 물어도 대답이 없으면 끝을 청한다. 〔노트만 → 203〕
 - 바뀜의 궤적:
   - S0 1막: 1막에 서지 않는다 — 어머니가 그 판에서 진 뒤 다른 도시의 외가에서 자랐고, 칼은 어머니의 옛 동무에게 배웠다. 〔노트만 → 203〕
-  - S1 막간: 1막에 서지 않는다 — 칙령 초안이 도시마다 붙는다는 소문을 듣고, 판관의 순회가 어머니가 진 이 도시에 닿을 때를 기다려 외가의 도시를 떠나 온다. 〔노트만 → 202〕
+  - S1 막간: 1막에 서지 않는다 — 칙령 초안이 도시마다 붙는다는 소문을 듣고, 판관의 순회가 어머니가 진 이 도시에 닿을 때를 기다려 외가의 도시를 떠나 온다. 되풀이 판 `data/commissions/variants/milliner_sleeve.tres`의 '먼 데서 온 칼잡이'가 비친다(칙령 · 판관은 연습 화면이 1막에도 열려 있어 말하지 않는다 — 202). 〔비침〕
   - S2 2막: 2막에 서지 않는다 — 어머니가 진 곳이 이 도시의 옛 결투장 터인 것은 알았으나, 사람을 보내 떼어 본 이 도시의 공증 장부에는 진 쪽의 줄이 지워져 있었다. 〔노트만 → 203〕
   - S3 3막: (방향) 12장 열쇠에서 니노의 의뢰로 이 가게와 처음 맞서고(끌어내기 — 첫 얼굴, 203), 14장 열쇠에서 판관이 맡긴 첫 피를 받고(211), 연계 ㉬에서 그 판이 왜 섰는지를 듣는다. 〔노트만 → 213〕
   - S4 엔딩 뒤: (방향) 외가의 도시로 돌아가기 전, 어머니가 대리로 섰던 이 도시의 첫 피 판 하나를 이 가게에 맡기는 되풀이 판(엔딩 뒤 꼬리의 자리). 〔노트만 → 222〕
 - 한 번의 놀라움: ㉬의 끝 판에서 대답을 들은 그녀가, 끝을 청하던 도전장을 거두되 숨기지 않고 판관 이레네에게 제 손으로 돌려준다 — 칙령으로 막지 않은 판관에게, 칙령 없이 거둔 도전장으로 답한다. 복선은 12장 열쇠 사연의 한마디 "숨기지 않고 붙였소 — 거둘 때도 그럴 거요"(203이 세움). 〔노트만 → 213〕
 - 칼과 사연: 곧은 칼(바랜 풀빛 — 옷의 한 색 바랜 산호빛과 따로). 예비 1.8로 늘 길고 같은 박에, 길은 둘이다 — 칼끝을 앞으로 내민 채 머물다 그대로 오는 내민 칼(쥐고만 막으면 열리지 않고 끝 칼을 새로 받아넘겨야 틈이 난다)과 빈 손을 펴 보이고 칼을 곧게 세워 한 줄을 위에서 아래로 내리긋는 세운 칼(막은 채 끝까지 따라가면 크게 열리고, 도중에 떼었다 누르면 뚫린다). 묻는 칼에는 대답을, 청하는 칼에는 끝까지 받아 줌을 — 곧음이 정직하게 돌려주되, 한 가지 손 버릇으로는 둘 다를 열지 못한다. 자노비의 거울이다(자노비는 크게 든 칼에 다시 올리고 이어 오는 칼을 끝까지 쥐지만, 젬마는 세워 든 칼을 끝까지 쥐고 내민 칼에 새로 누른다). 1단부터 내민 칼이 둘을 한 번 잇고 2단부터 길이 일곱, 4단부터 높이를 뽑고 5단부터 셋을 잇는다. 버릇 '붙어서 두 번 버티면 끝을 청한다 — 오른 허리에서 가운데 위로 곧게 두 번'은 마주 선 채 대답 없는 사람에게 둘러 묻지 않는 곧음이다. 1단은 12장(203)부터, 2단부터 276 · 302 · 328 · 354일차. 〔판〕
-- 나오는 판: `data/opponents/opponent_19.tres`(상대 파일 — 연습 화면, 1단부터) · 판의 글은 203부터
+- 나오는 판: `data/opponents/opponent_19.tres`(상대 파일 — 연습 화면, 1단부터) · 판의 글은 203부터 · `data/commissions/variants/milliner_sleeve.tres`(일정 밖 · 연습 화면)
 
 ## chimenti
 - 이름: 키멘티 — 상대 「키멘티」(opponent_20 — 206이 세움) · 떠돌이 끝 칼잡이, 마지막 철의 끝 판을 사러 도시를 도는 사람 · 말씨는 구경꾼을 부르는 큰 말, 저를 남처럼 부른다("키멘티가 왔소")

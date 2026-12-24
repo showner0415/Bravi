@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 434
+const ROW_COUNT := 436
 const KIND_COUNT := 12
 
 
@@ -170,6 +170,11 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "usurer_wharf.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# 202의 새 의뢰(결정 3246): 칼 든 팔 지정 · 스침도 — letter_3 줄.
+	rows.append(_row(VARIANTS + "milliner_sleeve.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "milliner_sleeve.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_ARM)], win, 50, 50, true))
 	# 101의 6장 의뢰 둘(결정 2805 · 2807): circuit_adele는 relic_3의 몸통 지정(유효타만, 다른 부위 유효타 -30)과 같은 사건 · 띠, circuit_prudenza는 다리 지정에 스침 -10 · 유효타 -30.
 	rows.append(_row(STORY + "circuit_adele.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))

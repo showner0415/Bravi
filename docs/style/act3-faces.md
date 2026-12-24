@@ -48,7 +48,7 @@
   - `arm_art` 열쇠: `armAim` · `armUp` · `armThrust`
   - 예비 동작의 과장: 내민 칼 = 칼끝을 앞으로 길게 뻗고 한 박 머문 장(빈 손은 아래로), 세운 칼 = 빈 손을 펴 보이며 칼을 머리 위로 곧게 세운 장 — 내리그을 줄이 몸의 가운데로 곧다(어깨를 열지 않는다 — 자노비의 다 연 어깨와 갈림), 끝 청하기 = 같은 팔에 고개를 숙여 청하는 장
   - 고유 색: 바랜 풀빛(옷의 한 색 바랜 산호빛과 따로)
-- **쓰는 파일**: `data/opponents/opponent_19.tres`
+- **쓰는 파일**: `data/opponents/opponent_19.tres` · `data/commissions/variants/milliner_sleeve.tres`(의뢰인 클라라 — 그림 있음)
 
 ## chimenti
 - **이름**: 키멘티 · `chimenti` · 상대 20(206이 세움)

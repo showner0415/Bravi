@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_19.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "모자 장인 클라라"
+dialogue = "먼 데서 온 칼잡이 젬마가 제 가게 앞 계단에서 판을 청해요. 칼끝을 내밀면 받아넘겨야 틈이 나고, 곧게 세워 내리그으면 막은 채 끝까지 따라가래요. 붙어서 두 번 버티면 끝을 청한대요.
+그 사람 소매에 깔끔한 한 줄이면 비켜 줄 거예요. 다른 데는 스치지도 마세요, 제가 곤란해져요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "소매에 한 줄, 그 사람이 웃으며 계단을 비켜 줬대요. 손님들이 다시 올라와요. 고마워요."
+decline_line = "그런가요… 오늘도 덧문을 내리고 기다릴게요."
+fail_line = "소매는 멀쩡하대요. 계단엔 아직 그 사람이 서 있어요. 보수는 못 드려요."
+partial_line = "소매엔 긋긴 했는데 다른 데도 건드렸다면서요. 제가 곤란해져요. 깎을게요."
