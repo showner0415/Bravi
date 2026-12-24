@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentArt" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="OpponentArt" load_steps=55 format=3]
 
 [ext_resource type="Script" path="res://scripts/duel/part_art.gd" id="1_part"]
 [ext_resource type="Script" path="res://scripts/duel/opponent_art.gd" id="2_art"]
@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/opponents/rosanna/arm_aim_sword.png" id="24_aim_sword"]
 [ext_resource type="Texture2D" path="res://assets/art/opponents/rosanna/arm_aim_blade.png" id="25_aim_blade"]
 [ext_resource type="Texture2D" path="res://assets/art/opponents/rosanna/arm_knocked_sword.png" id="26_knocked_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/rosanna/arm_knocked_fist.png" id="27_knocked_fist"]
 
 [sub_resource type="Resource" id="part_legs"]
 script = ExtResource("1_part")
@@ -196,11 +197,19 @@ units_per_px = Vector2(0.3, 0.3)
 tip = Vector2(357.87, 77.53)
 part = -1
 
+[sub_resource type="Resource" id="layer_knocked_fist"]
+script = ExtResource("13_layer")
+texture = ExtResource("27_knocked_fist")
+joint = Vector2(70.5, 359)
+units_per_px = Vector2(0.3, 0.3)
+outline = PackedVector2Array(6, 0, 145, 0, 144, 3, 133, 5, 139, 14, 140, 26, 134, 40, 122, 49, 123, 66, 120, 76, 120, 100, 24, 100, 17, 82, 14, 48, 16, 20, 19, 10, 23, 5, 12, 4)
+part = 4
+
 [sub_resource type="Resource" id="arm_knocked"]
 script = ExtResource("14_arm_art")
 key = &"armKnocked"
 rotation_deg = 180.0
-layers = Array[ExtResource("13_layer")]([SubResource("layer_knocked_sword"), SubResource("layer_up"), SubResource("layer_up_fist")])
+layers = Array[ExtResource("13_layer")]([SubResource("layer_knocked_sword"), SubResource("layer_up"), SubResource("layer_knocked_fist")])
 
 [resource]
 script = ExtResource("2_art")
