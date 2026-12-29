@@ -4,6 +4,7 @@ extends RefCounted
 
 const States := preload("res://tests/opponent_states.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
+const CommissionSelect := preload("res://scripts/commission/commission_select.gd")
 
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const VIEW_PATH := "res://scenes/duel/opponent_view.tscn"
@@ -30,6 +31,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T222", "name": "휘두름의 포즈: 읽는 구간은 그대로, u 0·1은 hold·strike_pose, 손목 회전 합, 결정적, 고른 곡선은 걸지 않음, 걸음·끊김 뒤 먼 길로 돌지 않음", "fn": t222_swing_pose},
 		{"id": "T223", "name": "갈래와 그림의 이음: 모든 공격이 셋 가운데 하나, 그림 바꿈 앞뒤 칼끝 차 30px 이하, 읽는 구간의 그림은 tell_pose의 것", "fn": t223_kinds_and_art},
 		{"id": "T224", "name": "칼끝과 읽기 층: sword_tip_global이 셈과 같고, 휘두름의 길이, 고리·글자·귀띔의 자리는 그대로", "fn": t224_tip_and_labels},
+		{"id": "T652", "name": "칼 따름 칸: 빔은 옛 값, 참이면 멈칫까지 손목 각을 지키고 휘두름의 손목 각이 hold와 strike 사이에 머문다(칼의 화면 각에는 걸음 한계를 두지 않음)", "fn": t652_sword_follows_arm},
 	]
 
 
@@ -554,6 +556,103 @@ func _compare_labels(errs: Array[String], label: String, a: Array[Vector2], b: A
 	for i in a.size():
 		if a[i].distance_to(b[i]) > 0.01:
 			errs.append("%s: 읽기 층 %d가 %.3fpx 움직임" % [label, i, a[i].distance_to(b[i])])
+
+
+## T652(계획 206 C0, 결정 3284): 칼이 팔과 함께 도는 칸.
+func t652_sword_follows_arm() -> String:
+	var errs: Array[String] = []
+	_t652_empty_is_old(errs)
+	var weapon := load(WEAPON_PATH) as WeaponData
+	var opp := (load(OPPONENT_PATHS[0]) as OpponentData).duplicate() as OpponentData
+	opp.hold_curve = true
+	var data := _data()
+	var kinds := [[DT.Direction.LEFT, &"Arm"], [DT.Direction.CENTER, &"Arm"], [DT.Direction.LEFT, &"armUp"]]
+	for kind_row: Array in kinds:
+		var atk := _t652_make(kind_row[0], kind_row[1], true)
+		var label := "%s %s" % [SwingMotion.kind_of(atk), kind_row[0]]
+		var he := OpponentMotion.hold_end(atk.tell_time, weapon.parry_window, opp)
+		if he >= 1.0 or he <= opp.tell_in:
+			errs.append("%s: 멈칫 끝 %.3f이 서지 않는다" % [label, he])
+			continue
+		var hold := OpponentMotion.hold_of(atk)
+		_expect(errs, absf(hold.sword_deg - 165.0) <= 0.001, "%s: hold 칼 %.3f (기대 165)" % [label, hold.sword_deg])
+		_expect(errs, absf(atk.tell_pose.sword_deg + 45.0) <= 0.001 and absf(atk.tell_pose.arm_deg + 60.0) <= 0.001,
+				"%s: hold_of가 원본 tell_pose를 고쳤다" % label)
+		var prev_arm := -INF
+		for i in 20:
+			var p := opp.tell_in + (he - opp.tell_in) * float(i) / 19.0
+			var pose := OpponentMotion.tell_pose(atk, opp.idle_pose, p, atk.tell_time, weapon.parry_window, opp, null)
+			var w := pose.sword_deg - pose.arm_deg - pose.lean_deg
+			_expect(errs, absf(w - 15.0) <= 0.5, "%s: p%.3f의 손목 각 %.2f (기대 15±0.5)" % [label, p, w])
+			_expect(errs, pose.arm_deg >= prev_arm - 0.001, "%s: p%.3f에서 팔 각이 되감긴다" % [label, p])
+			prev_arm = pose.arm_deg
+		# 이음: 같은 공격을 갈래의 곡선 셋과 옛 곡선(null)으로.
+		var styles: Array = [data.style_for(SwingMotion.kind_of(atk), "") , data.cut, data.thrust, data.big, null]
+		for s in styles.size():
+			var style: SwingStyle = styles[s]
+			var tag := "%s 곡선%d" % [label, s]
+			var before := OpponentMotion.tell_pose(atk, opp.idle_pose, he - 0.001, atk.tell_time, weapon.parry_window, opp, style)
+			var after := OpponentMotion.tell_pose(atk, opp.idle_pose, he + 0.001, atk.tell_time, weapon.parry_window, opp, style)
+			_expect(errs, _ang(before.sword_deg, after.sword_deg) <= 2.0, "%s: 멈칫 끝의 칼 각 차 %.2f°" % [tag, _ang(before.sword_deg, after.sword_deg)])
+			var swing := OpponentMotion.swing_time(atk.tell_time, weapon.parry_window, opp)
+			var du := (1.0 / 60.0) / maxf(swing, 0.001)
+			var u := 0.0
+			var prev_sword := INF
+			while true:
+				var cur := OpponentMotion.tell_pose(atk, opp.idle_pose, he + u * (1.0 - he), atk.tell_time, weapon.parry_window, opp, style)
+				var w := cur.sword_deg - cur.arm_deg - cur.lean_deg
+				if style != null:
+					_expect(errs, w >= 14.5 and w <= 15.5, "%s: u%.3f의 손목 각 %.2f" % [tag, u, w])
+				else:
+					_expect(errs, cur.sword_deg <= prev_sword + 0.001, "%s: u%.3f에서 칼 각이 되감긴다" % [tag, u])
+				prev_sword = cur.sword_deg
+				if u >= 1.0:
+					_expect(errs, absf(cur.sword_deg - 35.8) <= 0.5, "%s: 끝의 칼 %.2f (기대 35.8)" % [tag, cur.sword_deg])
+					break
+				u = minf(u + du, 1.0)
+		# 칸을 거짓으로 돌린 사본은 옛 곡선: hold의 칼이 tell의 칼 그대로.
+		var off := _t652_make(atk.direction, atk.tell_pose.arm_art, false)
+		_expect(errs, absf(OpponentMotion.hold_of(off).sword_deg + 45.0) <= 0.001, "%s: 칸이 거짓인데 hold 칼이 달라졌다" % label)
+	return _result(errs)
+
+
+func _t652_make(direction: int, art: StringName, follows: bool) -> AttackData:
+	var atk := AttackData.new()
+	atk.direction = direction as DT.Direction
+	atk.tell_time = 0.8
+	var tell := PoseData.new()
+	tell.arm_deg = -60.0
+	tell.sword_deg = -45.0
+	tell.arm_art = art
+	var strike := PoseData.new()
+	strike.arm_deg = 20.8
+	strike.sword_deg = 35.8
+	atk.tell_pose = tell
+	atk.strike_pose = strike
+	atk.hold_arm_deg = 150.0
+	atk.hold_sword_follows_arm = follows
+	return atk
+
+
+## 01~19와 여분 공격의 모든 공격(뿌리 · 변주 · 걸음 · 버릇 반응 · 단)에서 칸이 거짓이고 hold가 옛 값이다.
+func _t652_empty_is_old(errs: Array[String]) -> void:
+	var attacks: Array[AttackData] = []
+	for opp in CommissionSelect.load_trials():
+		attacks.append_array(_all_attacks(opp))
+	for spare in CommissionSelect.load_spare_attacks():
+		attacks.append(spare)
+	var seen := 0
+	for atk in attacks:
+		if atk.hold_sword_follows_arm:
+			continue
+		seen += 1
+		var tell := OpponentMotion._or_rest(atk.tell_pose)
+		var hold := OpponentMotion.hold_of(atk)
+		if hold.sword_deg != tell.sword_deg or hold.head_deg != tell.head_deg or hold.lean_deg != tell.lean_deg \
+				or hold.shoulder != tell.shoulder or hold.arm_deg != atk.hold_arm_deg:
+			errs.append("%s: 칸이 거짓인데 hold가 옛 값과 다르다" % atk.attack_name)
+	if seen == 0:
+		errs.append("견줄 공격이 하나도 없다")
 
 
 ## 휘두름의 진행 u를 예비 동작 전체의 진행 p로 옮긴다.

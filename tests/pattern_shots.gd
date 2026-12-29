@@ -29,6 +29,8 @@ var _shots_dir := ""
 var _commission_path := ""
 var _tier := ""
 var _only := ""
+## --progress=<a,b,…>: 모드 없는 장(길 · -raise-engage)을 그 진행마다 한 장씩 찍고 이름 끝에 -q<백분율>을 낀다. 비면 PROGRESS 한 장(옛 그대로).
+var _progresses: Array[float] = []
 var _stage := ""
 var _stage_texture: Texture2D
 var _plan: Array = []
@@ -57,6 +59,9 @@ func _ready() -> void:
 			_only = arg.trim_prefix("--only=")
 		elif arg.begins_with("--stage="):
 			_stage = arg.trim_prefix("--stage=")
+		elif arg.begins_with("--progress="):
+			for part in arg.trim_prefix("--progress=").split(",", false):
+				_progresses.append(clampf(part.to_float(), 0.0, 1.0))
 	if _shots_dir != "" and DisplayServer.get_name() != "headless":
 		DirAccess.make_dir_recursive_absolute(_shots_dir)
 	else:
@@ -103,7 +108,7 @@ func _ready() -> void:
 				if habit.response != null and habit.response.needs_raised_guard:
 					raise_attack = habit.response
 					break
-		raise_plan.append({
+		_append_plain(raise_plan, {
 			"name": "%s-raise-engage" % tag, "opponent": opponent, "line": raise_attack,
 			"distance": DT.Distance.ENGAGE,
 		})
@@ -118,7 +123,7 @@ func _ready() -> void:
 			for l in lines.size():
 				for distance in 3:
 					var shot_name := "%s-p%d-l%d-%s" % [tag, p, l, DISTANCE_TAGS[distance]]
-					_plan.append({
+					_append_plain(_plan, {
 						"name": shot_name,
 						"opponent": opponent, "line": lines[l], "distance": distance,
 					})
@@ -156,6 +161,18 @@ func _ready() -> void:
 		for item: Dictionary in _plan:
 			item["name"] = "%s@%s" % [item["name"], _stage]
 	_next()
+
+
+## 진행을 안 주었으면 장 하나(옛 그대로), 주었으면 진행마다 한 장.
+func _append_plain(plan: Array, item: Dictionary) -> void:
+	if _progresses.is_empty():
+		plan.append(item)
+		return
+	for progress in _progresses:
+		var copy := item.duplicate()
+		copy["name"] = "%s-q%d" % [item["name"], roundi(progress * 100.0)]
+		copy["progress"] = progress
+		plan.append(copy)
 
 
 func _next() -> void:
@@ -245,7 +262,7 @@ func _pose(item: Dictionary) -> String:
 	if guarded:
 		core.set_aim(core.brain.current_attack.direction, height if height >= 0 else DT.Height.MID)
 		core.set_guard(true)
-	var until := core.brain.state_start + PROGRESS * (core.brain.state_end - core.brain.state_start)
+	var until := core.brain.state_start + float(item.get("progress", PROGRESS)) * (core.brain.state_end - core.brain.state_start)
 	if mode == "early":
 		until = core.brain.state_start + solo.meet_after * 0.5
 	elif mode == "hit":

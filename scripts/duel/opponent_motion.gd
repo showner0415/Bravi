@@ -46,6 +46,8 @@ static func recover_pose(atk: AttackData, q: float) -> PoseData:
 
 static func hold_of(atk: AttackData) -> PoseData:
 	var pose := blend(_or_rest(atk.tell_pose), _or_rest(atk.tell_pose), 0.0)
+	if atk.hold_sword_follows_arm:
+		pose.sword_deg += atk.hold_arm_deg - pose.arm_deg
 	pose.arm_deg = atk.hold_arm_deg
 	return pose
 

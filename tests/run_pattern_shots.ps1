@@ -10,6 +10,8 @@
 #   -Only opponent_09        only that opponent (file stem in data/opponents/); spare-attack shots are skipped
 #   -Stage piazza|alley|court  swap the background (data/stages/ stem; plaza = piazza); shot names get "@<stage>" appended
 #   e.g. -Only opponent_09 -Tier 2 -Stage piazza -Shots "$env:TEMP\bravi-boar"
+#   -Progress 0.2,0.28,0.35  shoot each plain shot (routes and -raise-engage) at those tell progresses, names get "-q<percent>"; empty = one shot at 0.35 as before
+#   e.g. -Only opponent_20 -Progress 0.2,0.28,0.35 -Shots "$env:TEMP\bravi-q"  (opponent_20-p0-l0-engage-q20.png ...)
 #
 # Runs tests/pattern_shots.tscn: every day-opponent pattern, every route (base and variants), three distances.
 # Prints "shot," lines (what was posed) and "overlap," lines (a numbered ring over a HUD panel or label).
@@ -24,7 +26,8 @@ param(
 	[string]$Commission = "",
 	[string]$Tier = "",
 	[string]$Only = "",
-	[string]$Stage = ""
+	[string]$Stage = "",
+	[string]$Progress = ""
 )
 
 . "$PSScriptRoot\godot_path.ps1"
@@ -56,6 +59,7 @@ if ($Commission) { $commissionArg = " `"--commission=$Commission`"" }
 if ($Tier) { $commissionArg += " `"--tier=$Tier`"" }
 if ($Only) { $commissionArg += " `"--only=$Only`"" }
 if ($Stage) { $commissionArg += " `"--stage=$Stage`"" }
+if ($Progress) { $commissionArg += " `"--progress=$Progress`"" }
 if ($commissionArg) { $headlessArgs = " --$commissionArg" }
 if ($Shots) {
 	New-Item -ItemType Directory -Force -Path $Shots | Out-Null
@@ -77,7 +81,7 @@ $badHints = @($hints | Where-Object { ($_ -split ',')[3] -ne '0' })
 $meets = @($out | Where-Object { $_ -match '^meet,' })
 $badMeets = @($meets | Where-Object {
 	$cols = $_ -split ','
-	$shot = $cols[1] -replace '@[A-Za-z0-9_]+$', ''
+	$shot = $cols[1] -replace '@[A-Za-z0-9_]+$', '' -replace '-q\d+$', ''
 	$state = $cols[4]
 	if ($shot -match '-early$') { $state -ne 'early' }
 	elseif ($shot -match '-hit$') { $state -ne 'none' }
@@ -89,7 +93,7 @@ $badMeets = @($meets | Where-Object {
 $covers = @($out | Where-Object { $_ -match '^cover,' })
 $badCovers = @($covers | Where-Object {
 	$cols = $_ -split ','
-	$shot = $cols[1] -replace '@[A-Za-z0-9_]+$', ''
+	$shot = $cols[1] -replace '@[A-Za-z0-9_]+$', '' -replace '-q\d+$', ''
 	$state = $cols[-1]
 	if ($shot -match '-open$') { $state -ne 'live' }
 	elseif ($shot -match '-far$') { $false }

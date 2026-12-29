@@ -24,6 +24,8 @@ extends Resource
 @export var tell_pose: PoseData
 ## 멈칫(hold)의 팔 각. 나머지는 tell_pose 그대로다. 규칙(8°)으로 셈하지 않고 표의 값을 적는다(결정 257).
 @export var hold_arm_deg := 0.0
+## 참이면 멈칫까지 칼이 팔과 같은 각만큼 돈다(손목 각을 지킴) — 거짓이면 옛 꼴. 결정 3284.
+@export var hold_sword_follows_arm := false
 ## 타격 순간의 포즈.
 @export var strike_pose: PoseData
 ## 회수 끝의 팔 각. 나머지는 strike_pose 그대로다.
