@@ -1,0 +1,37 @@
+판 SK — 젬마 쳐내진 팔(계획 202b 작업 7, 결정 8509). 갈래: 합성(생성 0장, 애셋 22장 꼴). Godot 0 · check 0.
+날짜 2026-12-29. 눈 판정(8509 ① · ② · ⑥ · ⑧ · 주먹 규칙)의 새 sonnet 블라인드는 아직이다.
+
+[만들기]
+powershell -ExecutionPolicy Bypass -File docs/style/tools/knockarm.ps1 -Layout docs/style/tools/knockarm-202b.psd1 -Only gemma -Out <sk>\syn
+powershell -ExecutionPolicy Bypass -File docs/style/tools/202b/sk-pad.ps1 -In <sk>\syn\arm_knocked_sword.png -Out <sk>\final\arm_knocked_sword.png
+애셋으로 복사할 것: %TEMP%\bravi-style\202b\sk\final\arm_knocked_sword.png (여백 덧댄 장)
+
+[knock 줄]
+knock,gemma,deg=30.00,sign=1,pivot=(76.61,555.53),offset=(0,0),size=357x578,joint=(77.00,915.00),tip=(352.85,75.86),pommel_erased=0,blobs=1,holes=0
+guard,gemma,bw=31.00,guard_rows=31,guard_w=109.00,fist_w=88.03,ratio=0.808,guard_px=3220,guard_hidden=0.104,guard_erased=0
+pad,size=358x579,edge_a128=0
+
+[값 · 문턱 · 통과]
+칼날 길이 V0 비: 1.010 (문턱 0.92~1.05) 통과 — 올린 팔 칼(measure-S3 226.5u)을 돌리기만 함. 쥔 점~칼끝 553.5px로 돌리기 전과 같음. 화면 재기는 다시 하지 않음.
+가장자리 불투명(alpha>=128): 덧대기 전 1(아래 줄, 돌아간 날밑 모서리) -> 덧댄 뒤 0 (문턱 0) 통과
+덩이 1 · 구멍 0 통과
+fist_d: 공유 주먹(layer_up_fist 그대로)이라 거리 자를 대지 않음(결정 8379, feel_shots _m_fist_shared). 찍기 M에서 확인은 아직.
+tip_dx(계산, 교전, 화면 px — 찍기 값 아님): parry -62, parry-slash -206. 기록만.
+fistfix verdict · cover · grip: 해당 없음(뒤집기 ① · 다시 그리기 ②를 하지 않음).
+예비 동작 · 손 그림: arm_up* · hand* 0 고침.
+찍기 M80~M83 · FEEL SHOTS OK · M1~M79 같음: 미확인(Godot 0).
+
+[눈(이 에이전트, 블라인드 아님)]
+주먹 3~4배: 엄지 하나(몸 바깥쪽) + 손가락 넷, 덧마디 없음. 주먹 아래 가장자리는 평평한 자름 — 돌린 날밑 오른쪽과 사이에 바탕 쐐기가 보임(올린 팔에도 1px 틈, 합성 공통 꼴).
+얹은 장: parry에서 팔이 아래로 떨어지고 칼끝이 바깥 아래로 감. 큰 베기 · Q · P 예비(칼이 위 · 옆)와는 다른 꼴. 자노비 · 우고 · 바르톨로의 parry와 같은 꼴, 칼은 젬마가 더 길어 보임.
+
+[gemma_art.tres에 쓸 arm_knocked]
+ext_resource: res://assets/art/opponents/gemma/arm_knocked_sword.png
+layer_knocked_sword: joint = Vector2(77, 915), units_per_px = Vector2(0.42, 0.42), tip = Vector2(352.85, 75.86), part = -1, outline 없음
+arm_knocked: key = &"armKnocked", rotation_deg = 180.0, layers = [layer_knocked_sword, layer_up, layer_up_fist] (소매 · 주먹은 올린 팔의 것 그대로, 새 주먹 층 · 다각형 없음)
+[resource]: arm_knocked = SubResource("arm_knocked")
+
+[장]
+%TEMP%\bravi-style\202b\sk\overlay-sk.png (줄 젬마 · 자노비 · 우고 · 바르톨로, 칸 parry · 0.3초 뒤 · 무장 해제 · 베기 받아넘김, 끝 줄 젬마 대기 · 큰 베기 · Q · P)
+%TEMP%\eye13\a.png (번호 1~4, 왼쪽 앞 자세 · 오른쪽 쳐내진 순간, 열쇠 sk\key.txt)
+두 장은 docs/style/tools/202b/sk-render.ps1 (Godot 없이 얹은 것 — 고리 · 게이지 · 부위 색 · 모자 없음, 게임 화면 아님)
