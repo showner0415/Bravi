@@ -1,12 +1,14 @@
 extends SceneTree
 # 202b work0-7 probe (outside the repo): masks + joint data for measuring. Usage:
-#   godot --path <proj> --script probe_v0.gd -- --out=<dir> [--art=res://.../x_art.tres]
+#   godot --path <proj> --script probe_v0.gd -- --out=<dir> [--art=res://.../x_art.tres | <absolute path of a sketch .json>]
+# --art swaps the art of an in-memory copy of the opponent (nothing on disk is touched). json = the shape mkart.ps1 writes (absolute PNG paths).
 const DT := preload("res://scripts/duel/duel_types.gd")
 const CLASSES := ["head", "torso", "legs", "sleeve", "fist", "sword", "blade"]
 const COMP := {"head": Color(1, 0, 0), "torso": Color(0, 1, 0), "legs": Color(0, 0, 1), "sleeve": Color(1, 1, 0),
 	"fist": Color(1, 0, 1), "sword": Color(0, 1, 1), "blade": Color(1, 1, 1)}
 
 var out := ""
+var art_path := ""
 var view
 var core
 var opp
@@ -18,6 +20,63 @@ var meta := {}
 
 func _initialize() -> void:
 	_run()
+
+
+# A copy of base with every part and arm picture replaced by the sketch's. No head_hit / arm_knocked (the sketch has none).
+func _load_art(path: String, base: OpponentArt) -> OpponentArt:
+	if path.begins_with("res://") and not path.ends_with(".json"):
+		return load(path) as OpponentArt
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (data is Dictionary):
+		return null
+	var art := base.duplicate() as OpponentArt
+	for k in ["neck", "shoulder", "hand_at", "sword_at", "hat_at"]:
+		art.set(k, _v2(data[k]))
+	for k in ["legs", "torso", "head", "head_oops", "head_dizzy", "hat", "feather", "arm", "hand", "sword"]:
+		art.set(k, _fill(PartArt.new(), data["parts"][k]) if data["parts"].has(k) else null)
+	var arms: Array[ArmArt] = []
+	for row in data["arms"]:
+		var arm := ArmArt.new()
+		arm.key = StringName(row["key"])
+		arm.rotation_deg = row["rotation"]
+		var layers: Array[ArmLayer] = []
+		for d in row["layers"]:
+			var layer := _fill(ArmLayer.new(), d) as ArmLayer
+			layer.part = int(d.get("part", -1))
+			layers.append(layer)
+		arm.layers = layers
+		arms.append(arm)
+	art.arm_arts = arms
+	art.head_hit = null
+	art.arm_knocked = null
+	return art
+
+
+func _v2(a: Array) -> Vector2:
+	return Vector2(a[0], a[1])
+
+
+# The texture keeps the piece's file name in its resource path (under a made-up folder), so _cls can tell blade / sword / fist apart.
+# Same processing as the game's png import: alpha border fix and mipmaps.
+func _fill(pa: PartArt, d: Dictionary) -> PartArt:
+	var file: String = d["file"]
+	var img := Image.load_from_file(file)
+	img.fix_alpha_edges()
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	tex.take_over_path("res://__probe_art__/" + file.get_file())
+	pa.texture = tex
+	pa.joint = _v2(d["joint"])
+	pa.units_per_px = _v2(d["upp"])
+	if d.has("tip"):
+		pa.tip = _v2(d["tip"])
+	if d.has("outline"):
+		var pts := PackedVector2Array()
+		var o: Array = d["outline"]
+		for i in range(0, o.size(), 2):
+			pts.append(Vector2(o[i], o[i + 1]))
+		pa.outline = pts
+	return pa
 
 
 func _cls(s: Sprite2D) -> String:
@@ -68,10 +127,20 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
+		if a.begins_with("--art="):
+			art_path = a.trim_prefix("--art=")
 	DirAccess.make_dir_recursive_absolute(out)
 	States = load("res://tests/opponent_states.gd")
 	var opp_path := "res://data/opponents/opponent_19.tres"
 	opp = load(opp_path)
+	if art_path != "":
+		opp = opp.duplicate()
+		opp.art = _load_art(art_path, opp.art)
+		if opp.art == null:
+			push_error("probe: cannot load art " + art_path)
+			quit(1)
+			return
+		print("probe,art,", art_path)
 	RenderingServer.set_default_clear_color(Color.BLACK)
 	stage_rect = TextureRect.new()
 	stage_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -118,6 +187,10 @@ func _run() -> void:
 			atks["qmid"] = a
 	print("probe,attacks,", atks.keys())
 	await _frames(20)
+	# 사용자 설정(bravi_settings.json)의 창 크기를 따라가면 재기 값이 어긋난다
+	root.mode = Window.MODE_WINDOWED
+	root.size = Vector2i(1280, 720)
+	await _frames(10)
 	var T: int = DT.OpponentState.TELL
 	var plan := [["idle", DT.OpponentState.IDLE, "", 0.0], ["stagger", DT.OpponentState.STAGGER, "", 0.0]]
 	for k in ["thrust", "cutl", "cutr", "big", "double", "p", "q", "bow"]:
@@ -167,6 +240,7 @@ func _pose(name: String, state: int, atk, p: float, dist: int) -> void:
 	m["tip"] = _xy(view.sword_tip_global())
 	m["neck"] = _xy(head.global_position)
 	m["shoulder"] = _xy((view.get_node("Torso/Arm") as Node2D).global_position)
+	m["head_pt"] = _xy(view.contact_point(DT.Part.HEAD))
 	m["torso_pt"] = _xy(view.contact_point(DT.Part.TORSO))
 	m["legs_pt"] = _xy(view.contact_point(DT.Part.LEGS))
 	var rings := {}

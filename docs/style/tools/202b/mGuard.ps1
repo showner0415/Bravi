@@ -20,5 +20,5 @@ $lay = { param($key, $re) @($a.arms[$key].layers | Where-Object { $_.name -match
 $r = Straight $a.parts.sword; "blade,sword,$(F202 $r[0]),/V0=$(F202 ($r[0]/186.4) 3) (0.92..1.05),guard=$(F202 $r[1]),guard/blade=$(F202 ($r[1]/$r[0]) 3) (<=0.349)"
 $r = Straight (& $lay 'armUp' '_sword$'); "blade,arm_up,$(F202 $r[0]),/V0=$(F202 ($r[0]/224.2) 3),guard=$(F202 $r[1]),guard/blade=$(F202 ($r[1]/$r[0]) 3) (<=0.268 or .22)"
 $r = Short (& $lay 'armThrust' '_sword$') (& $lay 'armThrust' '_blade$'); "blade,arm_thrust,$(F202 $r[0]),/V0=$(F202 ($r[0]/78.9) 3),guardLong=$(F202 $r[1]) (<=122.6)"
-$r = Short (& $lay 'armAim' '_sword$') (& $lay 'armAim' '_blade$'); "blade,arm_aim,$(F202 $r[0]),/V0=$(F202 ($r[0]/31.8) 3),guardLong=$(F202 $r[1]) (<=93.0)"
+$r = Short (& $lay 'armAim' '_sword$') (& $lay 'armAim' '_blade$'); "blade,arm_aim,$(F202 $r[0]),/V0=$(F202 ($r[0]/31.8) 3) (record only, plan v1.5),guardLong=$(F202 $r[1]) (<=93.0)"
 "guard,holes,sword=$([P202]::Load($a.parts.sword.File).Holes()) (0)"

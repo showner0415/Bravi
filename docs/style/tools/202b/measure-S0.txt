@@ -1,0 +1,130 @@
+# 202b S0 sketch measurements (no Godot). Regenerate: see S0-STATE.md. Art = gemma_art_sketch.json after the blind-read fix (aim sword on one 45deg axis, shirt shoulders, off arm).
+# All measured thresholds PASS. arm_aim blade length is record-only since plan v1.5 (user, 2026-12-29).
+
+## summary (value / threshold / result)
+S 127 / 109..129 / PASS
+W/S 0.874, H/S 0.921 / >=0.86, 0.85..1.02 / PASS
+shoulder slopes 6.4 7.5 5.3 5.9, mean 6.28 / -6..12, L-R <=6, mean <=8 / PASS
+leg gap (d') 22, F/S 0.913 / >=10, 0.80..1.05 / PASS
+boot line 0.394 @120 / >=0.12, y 110..145 / PASS
+torso symmetry 3/6/7 (off arm bent behind back included) / <=10 / PASS
+neck -197.4, height 532.07, foot 215.33, headMid 257.07, hatTop 331.4 / -204..-190, 531.5..532.7, 212..222, >=252.7, <=355 / PASS
+rank small 7, big 10, neighbours 530.5 / 533.7 / >=7, >=10, gap >=1.0 / PASS
+close toe y = 476.4 + 1.1*215.33 = 713.3 / <=720 / PASS
+hatted top engage y = 446.4 - 0.85*331.4 = 164.7 / >= max(142, V0 144.1) / PASS
+head: share 13.9% (column 8.6..27.6), tail 15% (<=25), rings on idle head 0 (0), hatW/headW 1.06 (<=1.4) / PASS
+paper area 0.505% (2 colour pieces: fold line), fill 0.46, circ 0.14, axis 49.1, top 36.5%, bottom 42.4%, contact 17.4u, dY +0.116, tint dist 0.044 / see mVest lines / PASS
+vest/legs holes, wide/round/parallel dark blobs 0; glove 1.29% (<=4; the extent line reads the cuff blob only, fingers end y 58.5 by path, limit 59) / PASS
+sword 187.4 (1.005), guard/blade 0.235; raised 222.8 (0.994), 0.206; thrust 80.2 (1.017), guard long 76.8 (<=122.6); guard holes 0 / PASS
+arm_aim blade 83.3u = 2.62 x V0 31.8u / record only (v1.5) / gate is Bg >= 60 / 81px (needs the probe; by path geometry about 70 / 90px in P) and eye (ga2); tip below head top
+arm_aim guard long axis 53.1 / <=93.0 / PASS
+colPair fail 0/18; D~S 0.313, S~T 0.267, skin~D 0.394, skin~L 0.209, L~D 0.253, W~skin 0.806; D/S in their bands / PASS
+tint: pale grass hue shift 53.9 (>=30), D >=0.346 and S >=0.381 for all seven (>=0.20), paper-vs-vest <=0.034 (<=0.05) / PASS
+cutarms skin branch: skin px only in the three fist pieces, 0 in the other eight; recompose mismatch 0, uncovered 0 / PASS (cut height vs cuff = layout value, not measured separately)
+14 e1 Q mid tip dx -18.0 / <=40 / PASS; 14 e2 thrust strike dx +31.3 (<=70.3), recovery +80.6 (<=104.8), same side as V0 / PASS
+14 b big / q tip y 29.2 / -20.8 above head top 177 / PASS
+14 a tip part only: 26 pairs, min ratio 0.863 (thrust~cutr) / >=0.85 / PASS (p~cutl 0.908) (fist distances need the probe)
+14 g tip part only: P vs thrust 207.2px / >=136.9 / PASS (fist distance and Bg need the probe)
+
+## not measured here (need the probe / Godot, see next-godot.md)
+Bg, 14 a fist distances, 14 c, 14 d, 14 f (bow), 14 g fist + Bg, 14 h, 14 i (head float), arm-torso gap (8), contact points on=legs/torso, seams at 0/-4/hit angles, offscreen rows.
+19 (ring contrast) needs pattern shots with her art in the data (S4).
+
+## raw: mStraight -Json
+S=127 W=111 H=117 W/S=0.874 H/S=0.921 slopes(L22,R22,L15,R15)=6.4,7.5,5.3,5.9 slopeMean=6.28 gap=0 gap2=22 F/S=0.913 boot=0.394@120 sym=3/6/7 neck=-197.4 top=316.73 foot=215.33 height=532.07 headMid=257.07 hatTop=331.40
+
+## raw: formula19
+05 agostino 499.9 | 01 bartolo 515.4 | 08 cornelia 516.5 | 17 lamberto 519.1 | 14 ugo 520.0 | 02 bruno 523.9 | 11 rosanna 530.5 | 19 gemma 532.1 | 07 guglielmo 533.7 | 16 diamante 535.3 | 03 lorenzo 537.0 | 12 ferruccio 539.9 | 13 marzia 544.4 | 06 beatrice 548.3 | 10 bastiano 548.4 | 18 vincenza 552.7 | 15 zanobi 556.0 | 04 serafina 568.2
+formula19,height=532.07,small=7 (>=7),big=10 (>=10),n=18,neighbours=530.5/533.7 (gap >= 1.0),band 531.5..532.7=True
+
+## raw: mHead
+headShare,column n=17 band=8.6..27.6%,serafina V0=20.7%
+headShare,this=13.9%
+head5tail,head,second hair blob height/head=15% (<=25)
+head5e,head,rings8..30=0 (gate: 0),size=132x196
+head5tail,head_oops,second hair blob height/head=15% (<=25)
+head5e,head_oops,rings8..30=2 (info only: drawn eye whites are rings too),size=132x196
+head5tail,head_dizzy,second hair blob height/head=15% (<=25)
+head5e,head_dizzy,rings8..30=0 (info only: drawn eye whites are rings too),size=132x196
+head,bareTop=316.7,mid=257.1 (>=252.7)
+head5d,hatTop=331.4 (<=355, <=360.9),hatW/headW=1.06 (<=1.4)
+
+## raw: mVest
+paper,area=0.505% (0.30..0.61),px=296/58569,pieces=2,boxfill=0.46 (0.40..0.65),circ=0.14 (<=0.65),axis=49.1deg (25..55),darkInside=0 (0)
+paper,top=36.5% (20..45),bottom=42.4% (<=60),toContact=17.4u (>=8),dY(paper-vest)=0.116 (+0.06..+0.14),paperY=0.652<=shirtY=0.696,tintDist=0.044 (<=0.05)
+vest18,torso,holes=0 (0),wideDark=0 (0),roundDark=0 (0),interiorDarkBlobs=0 (parallel short lines: <3)
+vest18,legs,holes=0 (0),wideDark=0 (0),roundDark=0 (0),interiorDarkBlobs=0 (parallel short lines: <3)
+glove,area=1.29% of torso (<=4),y=21..38 visible below vest hem 26; bottom limit (hem + third of thigh)=59,ok=True
+
+## raw: mGuard
+blade,sword,187.4,/V0=1.005 (0.92..1.05),guard=44.0,guard/blade=0.235 (<=0.349)
+blade,arm_up,222.8,/V0=0.994,guard=46.0,guard/blade=0.206 (<=0.268 or .22)
+blade,arm_thrust,80.2,/V0=1.017,guardLong=76.8 (<=122.6)
+blade,arm_aim,83.3,/V0=2.619 (record only, plan v1.5),guardLong=53.1 (<=93.0)
+guard,holes,sword=0 (0)
+
+## raw: colPair
+colPair,D=#B67E6E,S=#6A6670,others=18,fail=0 [],only-one-face=[bartolo(S) bruno(S) lorenzo(S) serafina(S) agostino(S) boar(S) bastiano(S) rosanna(S) ugo(S) zanobi(S) diamante(S) vincenza(S)]
+colour,D hue=13.3 S=0.40 Y=0.536 (band 8..18 / .32..45 / .53..60); S hue=264.0 S=0.09 Y=0.406 (band 220..290 / <=.14 / .36..44); vs boots #5A4636=0.267 (>=.12) vs D=0.313 (>=.25)
+tint,pale_grass,vest hue 13.3->67.2 (shift 53.9),dist D=0.346 S=0.511 (>=.20),paper-vs-vest under tint=0.034 (<=.05)
+tint,yellow,vest hue 13.3->48.9 (shift 35.5),dist D=0.423 S=0.632 (>=.20),paper-vs-vest under tint=0.034 (<=.05)
+tint,orange,vest hue 13.3->39.0 (shift 25.6),dist D=0.357 S=0.576 (>=.20),paper-vs-vest under tint=0.034 (<=.05)
+tint,big_orange,vest hue 13.3->25.9 (shift 12.6),dist D=0.348 S=0.546 (>=.20),paper-vs-vest under tint=0.031 (<=.05)
+tint,strike_red,vest hue 13.3->1.1 (shift 12.3),dist D=0.353 S=0.495 (>=.20),paper-vs-vest under tint=0.034 (<=.05)
+tint,recovery_blue,vest hue 13.3->224.7 (shift 148.6),dist D=0.530 S=0.426 (>=.20),paper-vs-vest under tint=0.030 (<=.05)
+tint,stagger_purple,vest hue 13.3->283.8 (shift 89.5),dist D=0.361 S=0.381 (>=.20),paper-vs-vest under tint=0.034 (<=.05)
+contrast,skin~L=0.209 (>=0.2)
+contrast,skin~D=0.394 (>=0.2)
+contrast,D~S=0.313 (>=0.25)
+contrast,S~T=0.267 (>=0.12)
+contrast,W~skin=0.806 (>=0.4)
+contrast,L~D=0.253 (>=0.25)
+
+## raw: mReach (reach = pose resource, reach35 = as probe_v0 shows)
+## gemma_art_sketch.json
+reach,pose_thrust_tell,engage=669.8/326.4,close=678.6/321.1
+reach,pose_thrust_strike,engage=720.6/362.4,close=744.3/367.7
+reach,pose_cut_left_tell,engage=347.6/228.1,close=261.6/193.9
+reach,pose_cut_left_strike,engage=419.4/475.3,close=354.5/513.8
+reach,pose_cut_right_tell,engage=809.8/188.8,close=859.8/143.1
+reach,pose_cut_right_strike,engage=816.3/445.3,close=868.2/475.0
+reach,pose_big_cut_tell,engage=415.8/31.6,close=349.9/-60.4
+reach,pose_big_cut_strike,engage=632.1/558.3,close=629.7/621.2
+reach,pose_idle,engage=664.4/436.4,close=671.6/463.5
+reach,pose_stagger,engage=640.7/580.5,close=640.9/649.9
+reach,pose_complacent,engage=453.3/518.3,close=398.4/569.5
+reach,pose_p_tell,engage=471.0/381.9,close=421.3/392.9
+reach,pose_q_tell,engage=597.7/-20.9,close=585.2/-128.4
+reach,pose_bow_tell,engage=597.7/-20.9,close=585.2/-128.4
+reach,pose_sweep_lr_mid,engage=622.9/561.4,close=617.8/625.2
+reach,pose_sweep_lr_end,engage=816.3/445.3,close=868.2/475.0
+reach35,idle,engage=664.4/436.4,close=671.6/463.5
+reach35,stagger,engage=640.7/580.5,close=640.9/649.9
+reach35,thrust,engage=669.7/324.7,close=678.4/318.9
+reach35,cutl,engage=348.2/226.6,close=262.3/191.9
+reach35,cutr,engage=809.9/187.2,close=859.8/141.0
+reach35,big,engage=419.8/29.2,close=355.6/-63.9
+reach35,double,engage=669.7/324.7,close=678.4/318.9
+reach35,p,engage=470.1/380.3,close=420.0/390.7
+reach35,q,engage=587.8/-20.8,close=571.6/-128.1
+reach35,bow,engage=587.8/-20.8,close=571.6/-128.1
+reach35,thrust_strike,engage=671.3/535.4,close=680.5/591.6
+reach35,thrust_rec,engage=720.6/362.4,close=744.3/367.7
+reach35,qmid,engage=622.0/567.2,close=616.7/632.7
+# (vs V0 meta, expected to differ: other art) selfcheck,meta n=24 worst=108.95px p-close
+
+## tip pair distances, engage (sketch / V0)
+pairs=26 below0.85=0 min=0.863 thrust~cutr; thrust~p 207.2/136.9, cutl~p 196.2/216.0, cutr~p 390.8/350.2, big~p 354.7/320.6, p~q 418.0/363.8
+
+## raw: cutarms skin count
+arm_up skin=0 lowestRow=-1 h=296
+arm_up_fist skin=4332 lowestRow=109 h=113
+arm_up_sword skin=0 lowestRow=-1 h=557
+arm_thrust skin=0 lowestRow=-1 h=112
+arm_thrust_fist skin=4759 lowestRow=120 h=136
+arm_thrust_sword skin=0 lowestRow=-1 h=119
+arm_thrust_blade skin=0 lowestRow=-1 h=171
+arm_aim skin=0 lowestRow=-1 h=157
+arm_aim_fist skin=4797 lowestRow=117 h=127
+arm_aim_sword skin=0 lowestRow=-1 h=131
+arm_aim_blade skin=0 lowestRow=-1 h=171

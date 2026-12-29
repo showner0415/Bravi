@@ -1,5 +1,6 @@
 ﻿# plan 202b ruler 5 (mHead): head piece. a = head opaque area share of head+torso+legs (compared with the column band), c = brow colour class differs from hair,
 # d = hat (top of hatted head <=355 and <= bartolo 360.9, width <= head width x 1.4), e = no closed ring 8..30px around the eyes, hair-tail below the chin <= 25% of head height.
+# e is judged on the idle head only: glasses show as 2 rings there (serafina V0 = 2, she wears them; the other 17 column heads = 0). head_oops draws eye whites as rings (2 on most heads), so it is info only.
 # powershell -File mHead.ps1 -Art <sketch.json|art.tres>   |   -SelfCheck (runs the column; serafina V0 row first)
 param([string]$Repo = 'C:\godot\bravi-arttools', [string]$Art = '', [switch]$SelfCheck)
 . (Join-Path $PSScriptRoot 'lib202b.ps1')
@@ -19,7 +20,7 @@ foreach ($n in 'head', 'head_oops', 'head_dizzy') {
   $rings = @($p.Blobs($nd, $true) | Where-Object { $r = $_; (@($dk | Where-Object { $_[1] -gt $r[1] -and $_[2] -gt $r[2] -and $_[3] -lt $r[3] -and $_[4] -lt $r[4] }).Count -gt 0) -and $_[1] -gt 0 -and $_[2] -gt 0 -and $_[3] -lt $p.W - 1 -and $_[4] -lt $p.H - 1 -and ($_[3]-$_[1]+1) -ge 8 -and ($_[3]-$_[1]+1) -le 30 -and ($_[4]-$_[2]+1) -ge 8 -and ($_[4]-$_[2]+1) -le 30 })
   $w = @($p.Blobs($p.Near([int[]]@(0x6B4A36, 0x5A3E2D), 0.03), $false) | Where-Object { $_[0] -ge 40 }); $tail = 0; if ($w.Count -gt 1) { $o = $p.Blobs($p.Opaque(), $false)[0]; $tail = ($w[1][4] - $w[1][2] + 1) / ($o[4] - $o[2] + 1) }
   "head5tail,$n,second hair blob height/head=$(F202 (100*$tail) 0)% (<=25)"
-  "head5e,$n,rings8..30=$($rings.Count) (idle 0; oops eye whites are drawn rings),size=$($p.W)x$($p.H)"
+  "head5e,$n,rings8..30=$($rings.Count) $(if ($n -eq 'head') { '(gate: 0)' } else { '(info only: drawn eye whites are rings too)' }),size=$($p.W)x$($p.H)"
 }
 $h = $a.parts.head; $p = [P202]::Load($h.File)
 $topU = -$a.neck[1] + $h.J[1] * $h.U[1]
