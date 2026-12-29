@@ -1,7 +1,8 @@
 # plan 202b (8516a, 0 images): paint pass on Gemma's cut pieces. Step 1 clears sheet background trapped inside pieces (head / head_oops / head_dizzy / torso),
 # step 2 moves flat fills to the spec colours (delta keeps the paper texture; full within 0.05 RGB distance, fading to 0 at 0.08). Alpha is only changed by step 1.
 # Both source sheets are listed (parts P1c, arms A1a) so sleeve and skin match. Run on a fresh cut only: -In <cut folder> -Out <other folder>.
-param([Parameter(Mandatory)][string]$In, [Parameter(Mandatory)][string]$Out)
+# Step 3 draws a neck stump into the torso (-StumpPad rows added at both ends; build-gemma adds the same to the torso joint).
+param([Parameter(Mandatory)][string]$In, [Parameter(Mandatory)][string]$Out, [int]$StumpPad = 18)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib202b.ps1')
 if ([IO.Path]::GetFullPath($In).TrimEnd('\') -eq [IO.Path]::GetFullPath($Out).TrimEnd('\')) { throw '-Out must differ from -In' }
@@ -22,6 +23,18 @@ public static class GemmaPaint {
       a[i+1] = (byte)Math.Max(0, Math.Min(255, g + (int)Math.Round(k*(((dst[best]>>8)&255)-((src[best]>>8)&255)))));
       a[i] = (byte)Math.Max(0, Math.Min(255, b + (int)Math.Round(k*((dst[best]&255)-(src[best]&255))))); }
     return cnt; }
+  // neck stump drawn into the torso piece: skin + side lines, only where the torso is not opaque, hidden behind the upright head and filling the lifted
+  // corner when the head tilts. The canvas grows by pad rows at BOTH ends so the sprite centre (the torso contact point) stays put; the caller adds pad to joint y.
+  public static byte[] Stump(byte[] a, int w, ref int h, int pad, double cx, double hw, int rise) {
+    int nh = h+2*pad; var o = new byte[w*nh*4]; Array.Copy(a, 0, o, pad*w*4, a.Length);
+    int top = pad-rise; int[] skin = { 0x9F, 0xC4, 0xEB }, line = { 0x1C, 0x2D, 0x49 }; const double lw = 6;
+    for (int x = (int)(cx-hw); x <= (int)(cx+hw); x++) {
+      double u = Math.Abs(x+0.5-cx); if (u > hw) continue;
+      for (int y = top; y < pad+40; y++) { int i = (y*w+x)*4; if (o[i+3] == 255) break;
+        double m = Math.Max(0, Math.Min(1, lw - Math.Min(hw-u, y-top+0.5) + 0.5)); double under = o[i+3]/255.0;
+        for (int c = 0; c < 3; c++) o[i+c] = (byte)Math.Round(o[i+c]*under + (skin[c]*(1-m) + line[c]*m)*(1-under));
+        o[i+3] = 255; } }
+    h = nh; return o; }
   // pixels within 3px of a cleared one that are a line/background blend become line colour with alpha = line share (no light halo)
   public static int Fringe(byte[] a, int w, int h, int[] gone) {
     var seen = new bool[w*h]; foreach (var i in gone) seen[i] = true; var front = new System.Collections.Generic.List<int>(gone); int n = 0;
@@ -36,6 +49,7 @@ public static class GemmaPaint {
 }
 '@
 # name, from (sheet fill), to (spec), pieces (regex on the file name), first row of the piece
+# boots keep the generated colour (#7C5C44 / #6B4E39): the spec #5A4636 has the same luminance as the piazza ground behind them
 $table = @(
   @('D vest fill',        0xC58771, 0xB67E6E, '^torso$', 0),
   @('D vest shadow',      0xAC735F, 0x9C6A5C, '^torso$', 0),
@@ -46,9 +60,7 @@ $table = @(
   @('L sleeve fill thr',  0xC2B799, 0xBAB294, '^arm_thrust$', 0),
   @('L sleeve shadow A1a',0xA69A7E, 0xA29A7E, '^arm_(up|thrust|aim)$', 0),
   @('skin fill P1c',      0xF7C097, 0xEBC49F, '^(head|head_oops|head_dizzy|hand|arm)$', 0),
-  @('skin shade P1c',     0xE4A47A, 0xD8A882, '^(head|head_oops|head_dizzy|hand|arm)$', 0),
-  @('boot fill',          0x7C5C44, 0x5A4636, '^legs$', 270),
-  @('boot shadow',        0x6B4E39, 0x4A392C, '^legs$', 270)
+  @('skin shade P1c',     0xE4A47A, 0xD8A882, '^(head|head_oops|head_dizzy|hand|arm)$', 0)
 )
 New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($file in Get-ChildItem $In -Filter *.png) {
@@ -68,6 +80,7 @@ foreach ($file in Get-ChildItem $In -Filter *.png) {
     $c = [GemmaPaint]::Move($a, $w, [int[]]@($g.Group | ForEach-Object { $_[1] }), [int[]]@($g.Group | ForEach-Object { $_[2] }), [int]$g.Group[0][4])
     for ($j = 0; $j -lt $g.Group.Count; $j++) { if ($c[$j]) { $log += "$($g.Group[$j][0]) $($c[$j])" } }
   }
+  if ($n -eq "torso" -and $StumpPad) { $a = [GemmaPaint]::Stump($a, $w, [ref]$h, $StumpPad, 129, 30, 15); $log += "neck stump, canvas +$StumpPad both ends" }
   [GemmaPaint]::Write((Join-Path $Out $file.Name), $a, $w, $h)
   "$n : $($log -join ', ')"
 }
