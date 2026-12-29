@@ -7,7 +7,7 @@
 :root { --line: #3B2A1E; --lw: 5.2; --in-bg: #D8D8D8; }
 /* 계획 202b 작업 1(결정 8501~8508). 1px = 리그 1단위, 골반이 원점. 파츠 함수의 원점은 그 파츠의 관절이다.
    따로 그린 팔은 팔 시트 화소 좌표(K = 0.42 단위/화소, V0과 같은 배치)로 그리고 리그에서 그대로 얹는다 — 같은 꼴이 in-arms 안내도다.
-   인자: ?col=D2|S2|D1|S1 (D′ S′ D″ S″) · ?tint=s|y|o|g|r|b|p · ?paper=<넓이%>,<기울기°> · ?pose=<열쇠> · ?hat=1 · ?sil=1 · ?face=q1|q2|q3|oops|dizzy · ?aim=a|b|c(P 자세 후보, a는 ?armdeg=) · ?aim=k1|k2|k3(v1.10 팔 후보) */
+   인자: ?col=D2|S2|D1|S1 (D′ S′ D″ S″) · ?tint=s|y|o|g|r|b|p · ?paper=<넓이%>,<기울기°> · ?pose=<열쇠> · ?hat=1 · ?sil=1 · ?face=q1|q2|q3|oops|dizzy · ?aim=a|b|c(P 자세 후보, a는 ?armdeg=) · ?aim=k1|k2|k3(v1.10 팔 후보) · r1~r7(v1.11 다듬기, 고른 것 r7) */
 .who { --d: #B67E6E; --d-sh: #9C6A5C; --s: #6A6670; --s-sh: #5A5760; --t: #5A4636; --t-sh: #4A392C; --l: #BAB294; --l-sh: #A29A7E;
   --w: #6B4A36; --w-sh: #5A3E2D; --g: #8C7258; --g-sh: #76604A; --p: #BCA47E; --p-sh: #A08A68; --skin: #EBC49F; --skin-sh: #C98E66; --steel: #CFC8BA; --steel-sh: #B3AC9E; --hatc: #6B5440; --hatc-sh: #5F4B3A; --feather: #E9D8B4; }
 .who.D1 { --d: #A88478; --d-sh: #8F7064; }   /* D′ */
@@ -254,6 +254,14 @@ const K = {
   k1: { arm: 56, E: [-150, 82], G: [-108, -6], dir: 24, bl: 0.66, bw: 1.3, fk: 1.2 },
   k2: { arm: 50, E: [-192, 72], G: [-90, 120], dir: -5, bl: 0.68, bw: 1.3, fk: 1.2 },
   k3: { arm: 62, E: [-182, -34], G: [-140, -132], dir: 42, bl: 0.66, bw: 1.3, fk: 1.2 },
+  // v1.11 다듬기 r1~r3: arm = P arm_deg(대기 0은 같은 그림이 -arm만큼 돈 꼴). v = 날을 새로 그림(날밑 쪽 가늘게), L = 자루 가운데에서 칼끝까지
+  r1: { arm: 110, E: [-204, 6], G: [-170, -72], dir: 14, fk: 1.2, v: 1, L: 262 },
+  r2: { arm: 105, E: [-188, -8], G: [-150, -108], dir: 24, fk: 1.2, v: 1, L: 250 },
+  r3: { arm: 100, E: [-212, -34], G: [-158, -100], dir: 17, fk: 1.2, v: 1, L: 262 },
+  r4: { arm: 110, E: [-214, 10], G: [-160, -108], dir: 20, fk: 1.2, v: 1, L: 262 },
+  r5: { arm: 110, E: [-224, -28], G: [-152, -112], dir: 20, fk: 1.2, v: 1, L: 262 },
+  r6: { arm: 110, E: [-208, -6], G: [-176, -112], dir: 20, fk: 1.2, v: 1, L: 278 },
+  r7: { arm: 110, E: [-212, 34], G: [-176, -110], dir: 20, fk: 1.2, v: 1, L: 278 },
 }[AIMV];
 if (K) {
   const n = v => v.toFixed(1), E = K.E, G = K.G;
@@ -268,18 +276,20 @@ if (K) {
     return { fill: `${edge} A${r0},${r0} 0 0 1 ${at(p0, r0, nr)} Z`, line: open ? edge : `${edge} A${r0},${r0} 0 0 1 ${at(p0, r0, nr)} Z` };
   };
   const side = (p, q, h) => { const a = unit(p, q); return `${n(p[0] - a[1] * h)},${n(p[1] + a[0] * h)}`; };
-  const sleeveK = () => {
-    const up = seg([0, 0], 36, E, 32, true), fo = seg(E, 31, S, 23, false);
+  // plain = 생성 입력: 손목 없이, 어깨 끝까지 외곽선(게임의 마개 선은 자른 뒤 capfade가 지운다)
+  const sleeveK = plain => {
+    const r0 = K.v ? 40 : 36, up = seg([0, 0], r0, E, K.v ? 31 : 32, true), fo = seg(E, K.v ? 30 : 31, S, 23, false);
     const wide = d => `<path style="stroke-width:17" d="${d}"/>`;
     // 겨드랑이 쪽 마개에만 선 75° — 마개 전부 선이 없으면 조끼 위에 덧댄 덩이로 읽힌다
     const a0 = unit([0, 0], E), c75 = Math.cos(75 * Math.PI / 180), s75 = Math.sin(75 * Math.PI / 180), nr = [a0[1], -a0[0]];
-    const pit = `M${n(36 * (c75 * nr[0] - s75 * a0[0]))},${n(36 * (c75 * nr[1] - s75 * a0[1]))} A36,36 0 0 1 ${n(36 * nr[0])},${n(36 * nr[1])}`;
+    const pit = `M${n(r0 * (c75 * nr[0] - s75 * a0[0]))},${n(r0 * (c75 * nr[1] - s75 * a0[1]))} A${r0},${r0} 0 0 1 ${n(r0 * nr[0])},${n(r0 * nr[1])}`;
     const wrist = `M${side(S, G, 17)} L${side(G, [2 * G[0] - S[0], 2 * G[1] - S[1]], 19)} L${side(G, [2 * G[0] - S[0], 2 * G[1] - S[1]], -19)} L${side(S, G, -17)} Z`;
     const u = unit([0, 0], E), v = unit(E, S), il = Math.hypot(v[0] - u[0], v[1] - u[1]), c = [(v[0] - u[0]) / il, (v[1] - u[1]) / il];
     const crease = `M${n(E[0] + 6 * c[0])},${n(E[1] + 6 * c[1])} L${n(E[0] + 30 * c[0])},${n(E[1] + 30 * c[1])}`;
     const cuff = `M${side(S, G, 24)} L${side(S, G, -24)}`;
     const shade = `<g style="fill:none;stroke:#A19A7E;stroke-width:13;stroke-linecap:round"><path d="M${side([E[0] * 0.3, E[1] * 0.3], E, -21)} L${side(E, [2 * E[0], 2 * E[1]], -19)}"/></g>`;
-    return local(grp(F(wrist, "skin"), L(wrist, "t")) + `<g class="l">${wide(pit)}${wide(up.line)}${wide(fo.line)}</g><g class="f">${F(up.fill, "l")}${F(fo.fill, "l")}</g>${shade}<g class="l">${L(crease, "t")}${L(cuff, "t")}</g>`);
+    const upL = plain ? seg([0, 0], r0, E, K.v ? 31 : 32, false).line : up.line;
+    return local((plain ? "" : grp(F(wrist, "skin"), L(wrist, "t"))) + `<g class="l">${plain ? "" : wide(pit)}${wide(upL)}${wide(fo.line)}</g><g class="f">${F(up.fill, "l")}${F(fo.fill, "l")}</g>${shade}<g class="l">${L(crease, "t")}${L(cuff, "t")}</g>`);
   };
   // 옛 팔 그림 좌표: 자루 가운데 (-116,130), 날 축 89.4°. 축을 눕혀 거울로 뒤집고(k > 0: 엄지 · 손목의 쪽) dir로 세운다
   const piece = (name, x, y, w, h, sx, sy, tail = "") => local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir}) scale(${sx},${-sy}) rotate(-89.4) translate(116,-130)">${tail}<image href="../../../assets/art/opponents/gemma/${name}.png" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`);
@@ -287,7 +297,10 @@ if (K) {
   const guardK = () => piece("arm_aim_sword", -197.5, 154, 161, 43, 1.0, 1.08);
   // 날만 날밑(자루에서 45)을 뿌리로 길이 bl · 굵기 bw
   const bladeK = () => local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir}) translate(46,0) scale(${K.bl},${-K.bw}) translate(-46,0) rotate(-89.4) translate(116,-130)"><image href="../../../assets/art/opponents/gemma/arm_aim_blade.png" x="-166.5" y="177" width="121" height="259"/></g>`);
-  Object.assign(AIM, { sleeve: sleeveK, fist: fistK, sword: guardK, blade: bladeK });
+  // 원근의 날: 날밑에서 가늘고 칼끝 앞이 조금 굵다(좁은 레이피어)
+  const bladeV = () => { const d = `M50,-7 L${K.L - 30},-11.5 L${K.L},0 L${K.L - 30},11.5 L50,7 Z`;
+    return local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir})">${grp(F(d, "steel") + F(`M52,0 L${K.L},0 L${K.L - 30},11.5 L50,7 Z`, "steel-sh"), `<path style="stroke-width:6" d="${d}"/>`)}</g>`); };
+  Object.assign(AIM, { sleeve: sleeveK, fist: fistK, sword: guardK, blade: K.v ? bladeV : bladeK });
 }
 const CAND2 = CAND || K;
 const ARMS = { up: { a: UP, j: [448.5, 931], rot: 180, order: ["sword", "sleeve", "fist"] }, thrust: { a: TH, j: [889.5, 276], rot: 0, order: ["sleeve", "fist", "blade", "sword"] }, aim: { a: AIM, j: [1269.5, 299], rot: 0, order: (CAND && CAND.guard) || K ? ["sleeve", "fist", "sword", "blade"] : ["sleeve", "blade", "sword", "fist"] } };
@@ -381,7 +394,11 @@ function s0Seam() { return flat(1600, 500, "#FF00FF") + ["idle", "big", "bow", "
 
 // 후보의 armAim 한 겹만(바탕 없음) — 조각으로 쓴다. ?layer=sleeve|fist|sword|blade
 const aimLayer = () => `<g class="who arm"><g>${AIM[Q.get("layer")]()}</g></g>`;
-const SECTIONS = [["aim-layer", 1536, 1024, aimLayer], ["in-front", 1024, 1536, inFront], ["in-parts", 1536, 1024, inParts], ["in-arms-f85", 1536, 1024, inArms],
+// v1.11 생성 입력(?aim=r7#in-aim2): 위 = 꺾인 소매(팔 좌표, 1.5배), 아래 = 손 · 날(반 바퀴 — 날이 아래, 자르기의 행 규칙용). S = 어깨 관절의 시트 자리, T = 손 그림이 보는 어깨 자리
+const IN2 = { f: 1.5, S: [650, 80], T: [670, 890] };
+function inAim2() { const at = (p, turn, s) => `<g transform="translate(${p[0]},${p[1]}) scale(${IN2.f}) rotate(${turn}) translate(-1269.5,-299)">${s}</g>`;
+  return flat(1536, 1024) + `<g class="who arm">` + at(IN2.S, 0, AIM.sleeve(true)) + at(IN2.T, 180, AIM.fist() + AIM.sword() + AIM.blade()) + `</g>`; }
+const SECTIONS = [["aim-layer", 1536, 1024, aimLayer], ["in-aim2", 1536, 1024, inAim2], ["in-front", 1024, 1536, inFront], ["in-parts", 1536, 1024, inParts], ["in-arms-f85", 1536, 1024, inArms],
   ["s0-body", 2400, 760, s0Body], ["s0-heads", 2400, 700, s0Heads], ["s0-arms", 2400, 700, s0Arms], ["s0-tells", 1600, 920, s0Tells],
   ["s0-tints-piazza", 1600, 920, () => s0Tints("piazza")], ["s0-tints-alley", 1600, 920, () => s0Tints("alley")],
   ["s0-states-piazza", 1600, 920, () => s0States("piazza")], ["s0-states-alley", 1600, 920, () => s0States("alley")],
