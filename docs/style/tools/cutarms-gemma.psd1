@@ -5,6 +5,7 @@
 # are two separate pictures, Cuff 525 is the empty row between them. In the art data the fist, sword and blade layers move by
 # (-37, -207) sheet px so that the wrist stub end (1240, 638) sits 3 px inside the sleeve cuff centre (1201, 429).
 # Joints: sleeve centre, 24..28 px inside the sleeve end.
+# After the cut: 202b\capfade.ps1 -Mode C paints out the outline on the top arc of the shoulder cap (the three sleeve pieces and the plain arm), so it does not read as a pinned patch.
 @{
   K = 0.42
   Arms = @(
