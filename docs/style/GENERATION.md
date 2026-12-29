@@ -1507,3 +1507,18 @@
 | 12 | `G06g-bruno-fist2.png` | `G06g-bruno-fist2.txt` | `01a2a6a4-0c44-7cf3-9de3-1e3ac5353eb1` | `1fd1decf52cc5bd9d7032e39e712a13d769fd486b83976ea5100e803201ab0e6` | 씀 | 엄지1+넷(단추로 읽힘) · 오른손(약) · 쥠 |
 
 맞춤의 길은 결정 8474, 넣은 조각의 크기 · 관절 · sha256은 `assets/MANIFEST.md`. 06 베아트리체 · 10 바스티아노의 뒤집은 주먹은 생성 0장.
+
+### 계획 202b (2026-12-29, 상대 젬마의 제 몸 그림. 생성 6장 — 받음 3 · 받지 않음 3. 모델 `gpt-6.3-astra` · 추론 `high`, read-only. 이 절은 계획 `docs/plans/202b-gemma-art.md`의 v1.6~v1.9 절에서 옮겼다. thread · 초는 기록이 남지 않아 비움)
+
+| 호출 | 프롬프트 · 입력 | 크기 | 판의 결과 |
+|---|---|---|---|
+| F1a | `prompts/202b-F1a-gemma-front.txt`, `in/202b-in-front` | 1024×1536 | 받지 않음 — 정체 판정에서 걸려 F1b로 다시(1 / 6, 걸린 까닭의 세부는 계획 v1.6 이전 절에서 확인 필요) |
+| F1b | `prompts/202b-F1b-gemma-front.txt`(F1a + 고침), 입력 같음 | 1024×1536 | 받음(v1.7 — 정체 통과) → `basis/gemma-front.png` — 2 / 6 |
+| P1a | `prompts/202b-P1a-gemma-parts.txt`, `basis/gemma-front.png`, `in/202b-in-parts` | 1536×1024 | 받지 않음 — 어깨 윗변 각 · 허리÷어깨 · 좌우 폭 차가 문턱에 걸림(자연스러움 5 · 뒷팔 7은 좋았음) — 3 / 6 |
+| P1b | `prompts/202b-P1b-gemma-parts.txt`(P1a + 고침), 입력 같음 | 1536×1024 | 받지 않음 — 셋은 넘었으나 처음 보는 눈이 "판자"로 읽음(자연스러움 3 · 뒷팔 3). 값 `cutparts-gemma-p1b.psd1`만 남음 — 4 / 6 |
+| P1c | `prompts/202b-P1c-gemma-parts.txt`(P1a · P1b의 중간), 입력 같음 | 1536×1024 | 받음(v1.8, 사용자 "둘의 중간으로 한 장 더") → `basis/gemma-parts.png`. 어깨 윗변 각 · W/S · 반폭 차는 적기만 — 5 / 6 |
+| A1a | `prompts/202b-A1a-gemma-arms.txt`, `basis/gemma-parts.png`, `in/202b-in-arms-f85` | 1536×1024 | 받음(v1.9) → `basis/gemma-arms.png`. 팔은 당겨 든 자세(후보 "다") — 6 / 6 |
+
+- 0장 손질(`docs/style/tools/202b/build-gemma.ps1`): ① 자르기 `cutparts-gemma.psd1` · `cutarms-gemma.psd1` ② 칠 옮김 — `paint-gemma.ps1` 한 표(장화는 생성 색 #7C5C44 / #6B4E39를 그대로 둠 — 명세색은 광장 바닥에 묻혀 차 0.000) ③ 목 그루터기 — 몸통 조각 위아래 18줄씩(`-StumpPad`) ④ 소매 마개 선 녹이기 — `capfade.ps1 -Mode C`(팔 · 든 팔 · 런지 · 겨누기 소매 넷) ⑤ 어깨 관절 (-52, -166)(셔츠 어깨를 덮어 한 덩이로). 결과는 `gemma_art_final.json`, 넣은 조각 21개는 `assets/art/opponents/gemma/`.
+- 쳐내진 팔(`arm_knocked*`)은 이 계획의 이 묶음에 없다(다른 곁 작업).
+- 가슴의 도전장은 v1.6에서 뺐고 허리춤 장갑은 v1.7에서 접어 꽂는 꼴로 정했다. P 예비("내민 칼")의 "곧 공격" 블라인드는 멈춘 장에서 3점이라 사용자가 "게임에 넣어 보고 정하기"를 골랐다(S4).
