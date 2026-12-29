@@ -210,9 +210,12 @@ func _build_plan() -> void:
 			m_n += 1
 	if _want_n():
 		# 계획 G06h 8486: 시범 셋 × (띠 장, 넘김 장)
-		for pair: Array in [["bartolo", "opponent_01"], ["guglielmo", "opponent_07"], ["boar", "opponent_09"]]:
-			_plan.append({"group": "N", "kind": "n_strip", "name": "N-%s-strip" % pair[0], "stem": pair[1]})
-			_plan.append({"group": "N", "kind": "n_flip", "name": "N-%s-flip" % pair[0], "stem": pair[1]})
+		# 고르는 법 pick: 빈 글 = 찌르기 회수 × 큰 베기 tell(지금 길), worst · only2 = 시험 T878이 고른 짝
+		for trio: Array in [["bartolo", "opponent_01", ""], ["guglielmo", "opponent_07", ""], ["guglielmo-hold", "opponent_07", "only2"], ["bruno", "opponent_02", "worst"],
+				["lorenzo", "opponent_03", "worst"], ["bastiano", "opponent_10", "worst"], ["rosanna", "opponent_11", "worst"], ["vincenza", "opponent_18", "worst"], ["ugo", "opponent_14", "only2"],
+				["bastiano-only2", "opponent_10", "only2"], ["rosanna-only2", "opponent_11", "only2"], ["vincenza-only2", "opponent_18", "only2"]]:
+			_plan.append({"group": "N", "kind": "n_strip", "name": "N-%s-strip" % trio[0], "stem": trio[1], "pick": trio[2]})
+			_plan.append({"group": "N", "kind": "n_flip", "name": "N-%s-flip" % trio[0], "stem": trio[1], "pick": trio[2]})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -1732,7 +1735,7 @@ func _pose_m(item: Dictionary) -> void:
 	if which == "graze_later":
 		_frame(core, t + 0.2)
 	elif which == "parry_later":
-		_frame(core, t + ((opp.get("_feel") as HitFeelData).knocked_art_end(OpponentArt.HIT_ART_MIN_W) + 0.075))
+		_frame(core, t + ((opp.get("_feel") as HitFeelData).knocked_art_end_for(opp.get("_art") as OpponentArt, OpponentArt.HIT_ART_MIN_W) + 0.075))
 	elif which == "parry_disarm":
 		opp.start_disarm()
 		_frame(core, t)
@@ -1891,8 +1894,37 @@ make("r1",1);make("r4",4);
 """
 
 
+var _n_pick_cache := {}
+
+
+## 시험 T878이 고른 짝(a · rec · c_atk · ckind)을 상대마다 한 번만 센다. 줄 종류와 상관없이 실제 값 × 칸 비운 사본으로 센다. 없으면 {}.
+func _n_pick(stem: String, pick: String) -> Dictionary:
+	if pick == "":
+		return {}
+	var key := stem + "|" + pick
+	if _n_pick_cache.has(key):
+		return _n_pick_cache[key]
+	var opp_data := load("res://data/opponents/%s.tres" % stem) as OpponentData
+	var tests := preload("res://tests/hit_art_tests.gd").new()
+	var real := load("res://data/hit_feel.tres") as HitFeelData
+	var blank := tests._blank_feel(real) as HitFeelData
+	var got: Dictionary = tests._t878_scan(opp_data, real, blank, opp_data.art)
+	var hit: Dictionary = got[pick]
+	var out := {}
+	if hit.has("a"):
+		out = {"a": hit["a"], "rec": float(hit["rec"]), "c_atk": hit["c_atk"], "ckind": String(hit["ckind"])}
+		print("N %s: pick=%s pair=%s c=%s dn=%.1f do=%.1f" % [stem, pick, String(hit["pair"]), String(hit["ckind"]), float(hit["dn"]), float(hit["do"])])
+	else:
+		print("N %s: pick 없음 → 기본" % stem)
+	_n_pick_cache[key] = out
+	return out
+
+
 func _n_feel(kind: String) -> HitFeelData:
 	var feel := (load("res://data/hit_feel.tres") as HitFeelData).duplicate() as HitFeelData
+	# 띠 · 넘김은 "걸면 어떻게 보이나"의 견줌이라 뺀 상대(8494)에도 건다 — 게임에는 지금 줄로 나온다
+	var no_skip: Array[String] = []
+	feel.parried_skip_arts = no_skip
 	feel.parried_kick = null
 	feel.parried_kick_time = 0.0
 	feel.parried_hold = 0.0
@@ -1919,7 +1951,7 @@ func _n_feel(kind: String) -> HitFeelData:
 
 
 ## 새 몸을 세우고(앞 몸은 버린다) 회수의 시작에서 열린 패리 사건을 넣는다. 회수 길이는 recovery_time + parried_recovery_bonus.
-func _n_row(stem: String, kind: String) -> Dictionary:
+func _n_row(stem: String, kind: String, chosen: Dictionary = {}) -> Dictionary:
 	if _node != null:
 		_node.free()
 		_node = null
@@ -1929,8 +1961,12 @@ func _n_row(stem: String, kind: String) -> Dictionary:
 	var atk := _find_attack(core.opponent_data, "thrust")
 	if atk == null:
 		atk = core.opponent_data.attacks[0]
+	var rec_len := atk.recovery_time + core.opponent_data.parried_recovery_bonus
+	if chosen.has("a"):
+		atk = chosen["a"] as AttackData
+		rec_len = float(chosen["rec"])
 	var t0 := States.put(core, DT.OpponentState.RECOVERY, atk, 0.0, DT.Distance.ENGAGE)
-	core.brain.state_end = core.brain.state_start + atk.recovery_time + core.opponent_data.parried_recovery_bonus
+	core.brain.state_end = core.brain.state_start + rec_len
 	_frame(core, t0)
 	opp.on_event({"type": DuelRecord.STRIKE, "result": DT.StrikeResult.PARRIED, "next_strike": -1.0, "braced": false, "closed": false, "attack": atk, "t": t0 - 0.9 * DELTA})
 	return {"core": core, "opp": opp, "t0": t0}
@@ -1971,8 +2007,8 @@ func _n_tip(row: Dictionary) -> Vector2:
 
 
 ## 한 줄: t0 + times[i]의 장마다 그림 · 칼끝 · 쳐내진 팔 그림을 모은다. late면 N_LATE_AT 뒤 첫 장 앞에 스침 사건(찌르기 = CENTER)을 M의 꼴 그대로 한 번 넣는다.
-func _n_walk(stem: String, kind: String, times: Array[float]) -> Dictionary:
-	var row := _n_row(stem, kind)
+func _n_walk(stem: String, kind: String, times: Array[float], chosen: Dictionary = {}) -> Dictionary:
+	var row := _n_row(stem, kind, chosen)
 	var core: DuelCore = row["core"]
 	var opp: OpponentView = row["opp"]
 	var t0: float = row["t0"]
@@ -1998,7 +2034,7 @@ func _n_walk(stem: String, kind: String, times: Array[float]) -> Dictionary:
 
 
 ## 다섯째 줄: 큰 베기(없으면 첫 공격)의 예비 동작 p = 0 · 0.1 · … · 1.0.
-func _n_tell_cells(stem: String) -> Array[Image]:
+func _n_tell_cells(stem: String, chosen: Dictionary = {}) -> Array[Image]:
 	if _node != null:
 		_node.free()
 		_node = null
@@ -2007,6 +2043,8 @@ func _n_tell_cells(stem: String) -> Array[Image]:
 	var atk := _g_find(core.opponent_data, "big")
 	if atk == null:
 		atk = core.opponent_data.attacks[0]
+	if chosen.has("c_atk"):
+		atk = chosen["c_atk"] as AttackData
 	var s := {"atk": atk, "root": null, "step": 0, "heights": [] as Array[int], "lead": 0.0}
 	var cells: Array[Image] = []
 	for i in 11:
@@ -2052,16 +2090,17 @@ func _pose_n(item: Dictionary) -> void:
 		kinds.append("late")
 		for i in N_FLIP_FRAMES:
 			times.append(float(i) * DELTA)
+	var chosen := _n_pick(stem, String(item.get("pick", "")))
 	var rows: Array = []
 	var line := PackedStringArray()
 	var ok := true
 	for kind in kinds:
-		var got: Dictionary = await _n_walk(stem, kind, times)
+		var got: Dictionary = await _n_walk(stem, kind, times, chosen)
 		rows.append(got["cells"])
 		ok = ok and is_finite(float(got["length"])) and (got["cells"] as Array).size() == times.size()
 		line.append("len_%s=%.0f,knocked_%s=%.3f" % [kind, float(got["length"]), kind, float(got["knocked"])])
 	if strip:
-		rows.append(await _n_tell_cells(stem))
+		rows.append(await _n_tell_cells(stem, chosen))
 	var have_all := true
 	for cells: Array in rows:
 		for c in cells:

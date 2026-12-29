@@ -29,6 +29,8 @@ const DT := preload("res://scripts/duel/duel_types.gd")
 @export var parried_hold := 0.0
 @export var parried_sway: PoseData
 @export var parried_sway_hz := 0.0
+## 눈 판정에 걸려 움직임을 걸지 않는 상대의 그림 파일 이름(8494).
+@export var parried_skip_arts: Array[String] = []
 ## 판이 끝난 뒤에도 맞은 포즈가 이 아래로 거둬지지 않는다.
 @export var end_floor := 0.6
 ## 상대 그림 데이터의 파일 이름(예: "bartolo_art.tres") -> 배율. 없으면 1.0.
@@ -90,6 +92,22 @@ func _sway_stands() -> bool:
 ## 서지 않는 쪽은 비운 것으로 센다(값이 반만 찬 데이터가 튀지 않게).
 func parried_moves() -> bool:
 	return _kick_stands() or _sway_stands()
+
+
+## 움직임은 쳐내진 팔 그림이 있는 상대에만, 그 그림과 같은 순간에 건다(8490).
+func parried_moves_for(art: OpponentArt) -> bool:
+	if art == null or art.arm_knocked == null:
+		return false
+	if parried_skip_arts.has(art.resource_path.get_file()):
+		return false
+	return parried_moves()
+
+
+## 쳐내진 팔 그림이 보이는 끝: 움직임이 서면 knocked_art_end, 아니면 칸을 비운 지금 식의 끝(8490).
+func knocked_art_end_for(art: OpponentArt, min_w: float) -> float:
+	if parried_moves_for(art):
+		return knocked_art_end(min_w)
+	return parried_return * (1.0 - sqrt(min_w))
 
 
 ## 쳐내진 포즈에 더하는 튕김 + 흔들림(8481). 칼 쪽 부호와 세기는 parried_pose와 같다.

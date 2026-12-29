@@ -8,7 +8,7 @@
 # J = habit reactions next to the opponent's own attacks (plan R05b, 4 shots: J1 raise chain, J2 angry dive, J3 own dive, J4 own low sweep). Only with -Group J, not in the default list; a shot whose attack is not in the data yet prints SKIP and passes.
 # K = habit reactions of opponents 05, 06, 08 next to their own attacks (plan R05c, 6 shots: K1 scold, K2 big cut, K3 brim cut, K4 feint cut, K5 slash, K6 cover). Only with -Group K, not in the default list; a shot whose attack is not in the data yet prints SKIP and passes.
 # M = hit-moment art on opponent 01 (Bartolo) and 04 (Serafina) (plan G06 8 shots: M1 graze, M2 graze 0.2 s later, M3 hit, M4 open parry, M5 parry 0.3 s later, M6 parry then disarm, M7 Serafina graze, M8 Serafina parry; plan G06b 15 shots: M9-M23 parry / parry 0.3 s later / parry then disarm for opponents 02, 03, 05, 06, 07; plan G06c 17 shots: M24-M38 the same three for opponents 08, 10, 11, 12, 13, M39-M40 open parry on a spike-cover recovery for 08 and 12; plan G06d 22 shots: M41-M58 the same three for opponents 04, 14, 15, 16, 17, 18, M59 spike-cover parry for 17, M60-M62 shoved parry for 14, 18 and Guglielmo = 62 in all). Only with -Group M, not in the default list.
-# N = recoil motion of a parried blade (plan G06h, 6 shots: for opponents 01, 07 and 09 a strip N-<name>-strip of 5 rows x 11 cells and a flip set N-<name>-flip of 5 rows x 46 frames plus an HTML page). Only with -Group N, not in the default list.
+# N = recoil motion of a parried blade (plan G06h, 24 shots: for opponents 01, 07 (twice), 02, 03, 14 and 10, 11, 18 (twice each), picked by hit_art_tests T878 where marked, a strip N-<name>-strip of 5 rows x 11 cells and a flip set N-<name>-flip of 5 rows x 46 frames plus an HTML page). Only with -Group N, not in the default list.
 # With -Shots, the feel lines are also written to <Shots>\lines.txt.
 # Runs tests/feel_shots.tscn (the duel scene, physics off, stepped with advance). Groups: A = my attack step by step (25 shots),
 # B = the contact frame of 9 cells x engage/close + 3 lunges (21), C = results and short whiffs (16). D = hit poses of 8 opponents (35), E = opponent strikes (15), F = vignette, sparks, contact marks, afterimage, posture flash (11). No -Group = all (123).
@@ -48,7 +48,7 @@ if (-not $SkipImport) {
 
 $g3 = 15
 if ($SwingOff) { $g3 = 0 } elseif ($TrailPull) { $g3 = 5 }
-$counts = @{ A = 25; B = 21; C = 16; D = 35; E = 15; F = 11; G0 = 8; G1 = 32; G2 = 4; G3 = $g3; H = 4; I = 5; J = 4; K = 6; M = 79; N = 6 }
+$counts = @{ A = 25; B = 21; C = 16; D = 35; E = 15; F = 11; G0 = 8; G1 = 32; G2 = 4; G3 = $g3; H = 4; I = 5; J = 4; K = 6; M = 79; N = 24 }
 $counts["G"] = $counts["G0"] + $counts["G1"] + $counts["G2"] + $counts["G3"]
 $groups = if ($Group) { @($Group -split ',' | ForEach-Object { $_.Trim().ToUpper() } | Where-Object { $_ }) } else { @("A", "B", "C", "D", "E", "F", "G", "H") }
 $expected = 0

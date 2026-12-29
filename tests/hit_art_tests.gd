@@ -19,6 +19,7 @@ const FACE_MAX := Vector2i(168, 206)
 const FEEL_PATH := "res://data/hit_feel.tres"
 var _tree: SceneTree
 var _made: Array[Node] = []
+var _t878_only2: Array[String] = []
 
 
 func list(tree: SceneTree) -> Array:
@@ -27,7 +28,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T860", "name": "바르톨로의 맞은 머리 · 쳐내진 팔 그림 데이터: 머리는 head와 크기 · 관절 · 단위 · 알파가 같고 바뀐 화소는 얼굴 상자 안, 팔은 열쇠 · 층 · arm_arts 밖, 다른 상대는 칸 없음", "fn": t860_hit_art_data},
 		{"id": "T861", "name": "맞은 순간의 그림: 스침·유효타의 맞은 머리(코어 0.2초 뒤·예비 동작·피하기에서는 상태 머리), 열린 패리의 쳐내진 팔(닫힌 패리·휩쓸기·무장 해제에서는 없음), 칸 없는 그림은 옛 동작, 읽기 층의 자리는 그대로", "fn": t861_hit_art},
 		{"id": "T876", "name": "열린 패리의 움직임 값(G06h 8481~8482): 칸을 비우면 지금 식과 비트까지 같고, 실제 데이터는 멈칫 장 · 끝 · 토막 경계 · 그림 창이 맞고, 짝이 안 맞는 칸은 서지 않음", "fn": t876_parried_motion_values},
-		{"id": "T878", "name": "열린 패리의 움직임과 읽기(G06h 8485): 빈틈이 움직임보다 길고, 예비 동작의 포즈 · 라벨 · 그림 묶음은 그대로, 띠 밖 새 각은 예비 동작의 든 팔에서 20° 넘게 떨어짐, 무장 해제 · 닫힌 끝은 칸을 비운 것과 같음", "fn": t878_parried_motion_reading},
+		{"id": "T878", "name": "열린 패리의 움직임과 읽기(G06h 8485): 빈틈이 움직임보다 길고, 예비 동작의 포즈 · 라벨 · 그림 묶음은 그대로, 보이는 그림대로 새 길이 지금 길보다 예비 동작에 다가가지 않음(거꾸로 시험 · 움직임 없는 뷰 · 눈 판정 바닥 8495 · 뺀 상대 8494), 무장 해제 · 닫힌 끝은 칸을 비운 것과 같음", "fn": t878_parried_motion_reading},
 	]
 
 
@@ -292,7 +293,7 @@ func t861_hit_art() -> String:
 	_expect(errs, _shown_groups(view) == [KNOCKED], "⑥ 열린 패리 직후 보이는 묶음 %s" % [_shown_groups(view)])
 	_expect(errs, not _plain_arm_visible(view), "⑥ 쳐내진 팔인데 보통 팔·손이 보임")
 	_expect(errs, view.get("_art_key") == key_before, "⑥ _art_key가 바뀜")
-	view.update_view(core, t + (_feel_of(view).knocked_art_end(OpponentArt.HIT_ART_MIN_W) + 0.075), 0.0)
+	view.update_view(core, t + (_feel_of(view).knocked_art_end_for(opp.art, OpponentArt.HIT_ART_MIN_W) + 0.075), 0.0)
 	_expect(errs, not _shown_groups(view).has(KNOCKED), "⑥ 그림 창 뒤에도 쳐내진 팔")
 	_expect(errs, _shown_groups(view) == groups_before, "⑥ 그림 창 뒤 팔이 상태 팔이 아님")
 
@@ -429,11 +430,34 @@ func t876_parried_motion_values() -> String:
 	half.parried_kick_time = 0.06
 	_expect(errs, not half.parried_moves(), "(라) 반만 찬 사본에서 parried_moves가 참")
 	_expect(errs, _pose_zero(half.parried_extra(0.03, DT.Direction.LEFT, 1.0), 0.0), "(라) 반만 찬 사본에서 extra가 0이 아님")
+	# (마) 움직임은 쳐내진 팔 그림이 있는 상대에만(8490)
+	var bart_art := load(BARTOLO_ART_PATH) as OpponentArt
+	var boar_art := load("res://data/opponents/boar_art.tres") as OpponentArt
+	_expect(errs, real.parried_moves_for(bart_art), "(마) 실제 feel × 바르톨로 그림이 거짓")
+	_expect(errs, not real.parried_moves_for(boar_art), "(마) 실제 feel × 멧돼지 그림이 참")
+	_expect(errs, not blank.parried_moves_for(bart_art), "(마) 칸 비운 사본 × 바르톨로 그림이 참")
+	_expect(errs, not real.parried_moves_for(null), "(마) × null이 참")
+	_expect(errs, absf(real.knocked_art_end_for(boar_art, 0.25) - real.parried_return * 0.5) <= 1e-6, "(마) 멧돼지의 그림 끝 %.4f가 parried_return × 0.5가 아님" % real.knocked_art_end_for(boar_art, 0.25))
+	_expect(errs, real.knocked_art_end_for(bart_art, 0.25) == real.knocked_art_end(0.25), "(마) 바르톨로의 그림 끝이 knocked_art_end(0.25)와 다름")
+	# (마) 눈 판정에 걸려 뺀 상대(브루노, 8494): 건너뜀 목록이 비면 다시 선다
+	var bruno_art := (load("res://data/opponents/opponent_02.tres") as OpponentData).art
+	_expect(errs, not real.parried_moves_for(bruno_art), "(마) 실제 feel × 브루노 그림이 참")
+	_expect(errs, absf(real.knocked_art_end_for(bruno_art, 0.25) - real.parried_return * 0.5) <= 1e-6, "(마) 브루노의 그림 끝 %.4f가 parried_return × 0.5가 아님" % real.knocked_art_end_for(bruno_art, 0.25))
+	var no_skip := real.duplicate() as HitFeelData
+	no_skip.parried_skip_arts = [] as Array[String]
+	_expect(errs, no_skip.parried_moves_for(bruno_art), "(마) 건너뜀 목록을 비운 사본 × 브루노 그림이 거짓")
 	return _result(errs)
 
 
 ## 공격 모음: attacks · 버릇의 반응 · 단의 공격과 그들의 chain · variants(feel_shots `_g_all`의 꼴).
 func _attack_pool(opp: OpponentData) -> Array[AttackData]:
+	var out: Array[AttackData] = []
+	for root in _pool_roots(opp):
+		_collect_attack(root, out)
+	return out
+
+
+func _pool_roots(opp: OpponentData) -> Array[AttackData]:
 	var roots: Array[AttackData] = []
 	roots.append_array(opp.attacks)
 	for habit in opp.habits:
@@ -441,10 +465,23 @@ func _attack_pool(opp: OpponentData) -> Array[AttackData]:
 			roots.append(habit.response)
 	for tier in opp.tiers:
 		roots.append_array(tier.attacks)
+	return roots
+
+
+## 회수가 화면에 서는 뿌리: 뽑힌 변주가 pattern_root가 되므로 variants도 재귀로 센다(8492).
+func _attack_roots(opp: OpponentData) -> Array[AttackData]:
 	var out: Array[AttackData] = []
-	for root in roots:
-		_collect_attack(root, out)
+	for root in _pool_roots(opp):
+		_collect_variant(root, out)
 	return out
+
+
+func _collect_variant(atk: AttackData, out: Array[AttackData]) -> void:
+	if atk == null or out.has(atk):
+		return
+	out.append(atk)
+	for v in atk.variants:
+		_collect_variant(v as AttackData, out)
 
 
 func _collect_attack(atk: AttackData, out: Array[AttackData]) -> void:
@@ -504,67 +541,384 @@ func _angles_close(a: Array[float], b: Array[float]) -> bool:
 	return true
 
 
+const T878_BAND := 20.0
+## 눈 판정(2026-12-29, 띠 장 n2 — 8486 통과 줄)으로 받아 준 상대의 (다) 여유 바닥(8495). 이보다 더 다가가면 다시 FAIL — 값이나 포즈를 바꾸면 다시 눈으로 본다.
+const T878_EYE_FLOOR := {"opponent_03": -5.6, "opponent_10": -0.3, "opponent_11": -5.5, "opponent_18": -5.5}
+const T878_SLACK := 3.0
+
+
+## 문턱: 지금 길이 20° 안에 간 포즈에서만 3°까지 봐준다(8491 — 3°는 8484 기본 흔들림의 기울기와 같게 둔 임시 값).
+func _t878_thr(d: float) -> float:
+	return T878_BAND if d >= T878_BAND else d - T878_SLACK
+
+
+## 쳐내진 팔 묶음에 박힌 칼 층(part < 0, tip.x >= 0)의 차례. 없으면 -1.
+func _t878_blade_index(k: ArmArt) -> int:
+	for i in k.layers.size():
+		var lay := k.layers[i]
+		if lay.part < 0 and lay.tip.x >= 0.0:
+			return i
+	return -1
+
+
+func _t878_ang(p: PartArt) -> float:
+	var d := (p.tip - p.joint) * p.units_per_px
+	return rad_to_deg(atan2(d.y, d.x))
+
+
+## 화면에서 칼이 가리키는 각을 pose.sword_deg와 같은 꼴로. 못 재면 NAN(8491).
+func _t878_sword_shown(art: OpponentArt, key: StringName, lean: float, arm: float, pose_sword: float) -> float:
+	if art == null or art.sword == null or art.sword.tip.x < 0.0:
+		return NAN
+	if key == OpponentArmArt.ARM:
+		return pose_sword
+	if art.arm_knocked == null or key != art.arm_knocked.key:
+		return NAN
+	var li := _t878_blade_index(art.arm_knocked)
+	if li < 0:
+		return NAN
+	return lean + arm + art.arm_knocked.rotation_deg + _t878_ang(art.arm_knocked.layers[li]) - _t878_ang(art.sword)
+
+
+## 패리당한 회수의 서는 포즈(뿌리와 패턴의 마지막 걸음) × 빈틈 길이(8492).
+func _t878_pairs(opp: OpponentData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var roots := _attack_roots(opp)
+	for i in roots.size():
+		var r := roots[i]
+		var rec_len := r.recovery_time + opp.parried_recovery_bonus
+		if rec_len <= 0.0:
+			continue
+		var root_name := r.resource_name if not r.resource_name.is_empty() else "root%d" % i
+		out.append({"a": r, "rec": rec_len, "label": root_name})
+		if not r.chain.is_empty():
+			out.append({"a": r.chain[r.chain.size() - 1] as AttackData, "rec": rec_len, "label": root_name + "/끝걸음"})
+	return out
+
+
+## 견줄 예비 동작 포즈 c: 공격 모음 전부의 tell · hold(칼은 보통 팔일 때만 잰다).
+func _t878_tells(pool: Array[AttackData]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen := {}
+	for b in pool:
+		if b.tell_pose == null:
+			continue
+		var kinds: Array[String] = ["tell", "hold"]
+		var poses: Array[PoseData] = [b.tell_pose, OpponentMotion.hold_of(b)]
+		for j in 2:
+			var p := poses[j]
+			var sw := p.sword_deg if (p.arm_art == OpponentArmArt.ARM or p.arm_art == &"") else NAN
+			var arm := p.lean_deg + p.arm_deg
+			var key := "%.4f|%.4f" % [arm, sw]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			out.append({"kind": kinds[j], "arm": arm, "sw": sw, "atk": b})
+	return out
+
+
+## 한 길(feel)의 회수 칸 — 1/60초마다 화면 팔 각 · 보이는 칼 각 · 쳐내진 칸인가 · 시각.
+func _t878_cells(art: OpponentArt, f: HitFeelData, pb: PoseData, strength: float, atk: AttackData, rec_len: float, lefty: bool) -> Dictionary:
+	var arms: Array[float] = []
+	var swords: Array[float] = []
+	var knocked: Array[bool] = []
+	var times: Array[float] = []
+	var steps := int(minf(rec_len, 1.0) * 60.0)
+	for i in steps + 1:
+		var t := float(i) / 60.0
+		var base := OpponentMotion.recover_pose(atk, t / rec_len)
+		var w := f.parried_weight(t)
+		var ex := f.parried_extra(t, DT.Direction.LEFT, strength)
+		var lean := base.lean_deg + pb.lean_deg * w + ex.lean_deg
+		var arm := base.arm_deg + pb.arm_deg * w + ex.arm_deg
+		var sword := base.sword_deg + pb.sword_deg * w + ex.sword_deg
+		var kn := art != null and art.arm_knocked != null and w >= OpponentArt.HIT_ART_MIN_W
+		var key: StringName = art.arm_knocked.key if kn else base.arm_art
+		arms.append(lean + arm)
+		swords.append(_t878_sword_shown(art, key, lean, arm, sword) if lefty else NAN)
+		knocked.append(kn)
+		times.append(t)
+	return {"arm": arms, "sw": swords, "kn": knocked, "t": times}
+
+
+## mode 0 보통 칸의 팔 거리 · 1 쳐내진 칸의 D(팔 · 칼 가운데 큰 쪽) · 2 쳐내진 칸의 팔 거리 · 3 모든 칸의 팔 거리. 가장 가까운 칸의 거리와 차례.
+func _t878_min_d(cells: Dictionary, c: Dictionary, mode: int) -> Dictionary:
+	var best := INF
+	var at := -1
+	var arms: Array = cells["arm"]
+	var sws: Array = cells["sw"]
+	var kns: Array = cells["kn"]
+	var c_arm: float = c["arm"]
+	var c_sw: float = c["sw"]
+	for i in arms.size():
+		var kn: bool = kns[i]
+		if (mode == 0 and kn) or ((mode == 1 or mode == 2) and not kn):
+			continue
+		var d := absf(float(arms[i]) - c_arm)
+		if mode == 1 and not is_nan(c_sw) and not is_nan(float(sws[i])):
+			d = maxf(d, absf(wrapf(float(sws[i]) - c_sw, -180.0, 180.0)))
+		if d < best:
+			best = d
+			at = i
+	return {"d": best, "i": at}
+
+
+func _t878_scan(opp: OpponentData, feel: HitFeelData, blank: HitFeelData, art: OpponentArt) -> Dictionary:
+	var strength := 1.0
+	if opp.art != null:
+		strength = float(feel.scale_by_art.get(opp.art.resource_path.get_file(), 1.0))
+	var pb := feel.parried_pose(DT.Direction.LEFT, strength)
+	var lefty := opp.sword_side == DT.Direction.LEFT
+	var tells := _t878_tells(_attack_pool(opp))
+	var dir_sign := signf(pb.lean_deg + pb.arm_deg)
+	var worst := {"margin": INF}
+	var only2 := {"gap": INF}
+	for p in _t878_pairs(opp):
+		var atk := p["a"] as AttackData
+		var rec: float = p["rec"]
+		var old_cells := _t878_cells(art, blank, pb, strength, atk, rec, lefty)
+		var new_cells := _t878_cells(art, feel, pb, strength, atk, rec, lefty)
+		var old_arms: Array = old_cells["arm"]
+		var new_arms: Array = new_cells["arm"]
+		var new_times: Array = new_cells["t"]
+		var band_lo := float(old_arms.min()) - 1.0
+		var band_hi := float(old_arms.max()) + 1.0
+		for c in tells:
+			var o_arm := _t878_min_d(old_cells, c, 0)
+			var o_as := _t878_min_d(old_cells, c, 1)
+			var n_arm := _t878_min_d(new_cells, c, 0)
+			var n_as := _t878_min_d(new_cells, c, 1)
+			var m_arm := float(n_arm["d"]) - _t878_thr(float(o_arm["d"]))
+			var m_as := float(n_as["d"]) - _t878_thr(float(o_as["d"]))
+			var margin := minf(m_arm, m_as)
+			if margin < float(worst["margin"]):
+				var use_as := m_as < m_arm
+				var which: Dictionary = n_as if use_as else n_arm
+				var ti: int = which["i"]
+				var side := "-"
+				if ti >= 0:
+					var angle := float(new_arms[ti])
+					if angle >= band_lo and angle <= band_hi:
+						side = "띠 안"
+					elif (angle > band_hi) == (dir_sign > 0.0):
+						side = "쳐내진 쪽 바깥"
+					else:
+						side = "쉬는 쪽 바깥"
+				worst = {"margin": margin, "pair": p["label"], "ckind": c["kind"], "cell": "쳐내진" if use_as else "보통",
+						"do": float(o_as["d"]) if use_as else float(o_arm["d"]), "dn": float(which["d"]),
+						"t": float(new_times[ti]) if ti >= 0 else -1.0, "side": side, "a": atk, "rec": rec, "c_atk": c["atk"]}
+			var n_ak := _t878_min_d(new_cells, c, 2)
+			var o_all := _t878_min_d(old_cells, c, 3)
+			var gap := float(n_ak["d"]) - _t878_thr(float(o_all["d"]))
+			if gap < 0.0 and gap < float(only2["gap"]):
+				only2 = {"gap": gap, "pair": p["label"], "ckind": c["kind"], "dn": float(n_ak["d"]), "do": float(o_all["d"]), "a": atk, "rec": rec, "c_atk": c["atk"]}
+	var errs: Array[String] = []
+	if float(worst["margin"]) < 0.0:
+		errs.append("(다) %s 가장 나쁜 짝 %s · c=%s · %s칸: 새 길 %.1f° < 문턱 %.1f° (지금 길 %.1f°, t=%.3f, %s)" % [
+				String(opp.display_name), worst["pair"], worst["ckind"], worst["cell"], worst["dn"], _t878_thr(float(worst["do"])), worst["do"], worst["t"], worst["side"]])
+	return {"errs": errs, "worst": worst, "only2": only2}
+
+
+## (다) 한 상대: 움직임의 갈림은 실제 그림(opp.art)으로, 칸 종류와 보이는 칼은 견주는 그림(art)으로 센다(8491). INFO는 상대마다 한 줄.
+func _t878_reading(opp: OpponentData, feel: HitFeelData, blank: HitFeelData, art: OpponentArt, quiet := false) -> Array[String]:
+	var errs: Array[String] = []
+	var stem := opp.resource_path.get_file().get_basename()
+	if not feel.parried_moves_for(opp.art):
+		if not quiet:
+			var why := "쳐내진 팔 그림 없음"
+			if opp.art != null and feel.parried_skip_arts.has(opp.art.resource_path.get_file()):
+				why = "눈 판정에 걸려 뺌 8494"
+			print("  INFO T878 %s 움직임 없음 (%s)" % [stem, why])
+		return errs
+	var res := _t878_scan(opp, feel, blank, art)
+	for e in res["errs"]:
+		errs.append(String(e))
+	var w: Dictionary = res["worst"]
+	var o2: Dictionary = res["only2"]
+	# 눈 판정으로 받아 준 상대는 실제 그림으로 잴 때만 바닥까지 여유를 둔다(8495).
+	var eye_note := ""
+	if art == opp.art and T878_EYE_FLOOR.has(stem) and not errs.is_empty():
+		var floor_deg := float(T878_EYE_FLOOR[stem])
+		if float(w["margin"]) >= floor_deg:
+			errs.clear()
+			eye_note = " · 눈 판정 통과(8495, 바닥 %.1f°)" % floor_deg
+		else:
+			for i in errs.size():
+				errs[i] += " — 눈 판정의 바닥 %.1f°보다 더 다가감" % floor_deg
+	var is_only2 := errs.is_empty() and float(o2["gap"]) < 0.0
+	if is_only2 and not quiet:
+		_t878_only2.append(String(opp.display_name))
+	if not quiet:
+		var tail := "아니오"
+		if is_only2:
+			tail = "예 (%s · c=%s · 쳐내진 칸의 팔 %.1f° < 문턱 %.1f°)" % [o2["pair"], o2["ckind"], o2["dn"], _t878_thr(float(o2["do"]))]
+		if is_inf(float(w["margin"])):
+			print("  INFO T878 %s 서는 회수 없음 · (2)로만 통과: %s" % [stem, tail])
+		else:
+			print("  INFO T878 %s 가장 빠듯한 짝 %s · c=%s · %s칸 · 지금 %.1f° 새 %.1f° 여유 %.1f° · t=%.3f · %s · (2)로만 통과: %s%s" % [
+					stem, w["pair"], w["ckind"], w["cell"], w["do"], w["dn"], w["margin"], w["t"], w["side"], tail, eye_note])
+	return errs
+
+
+## 새 feel 사본: 튕김만 남기고(흔들림 비움) 팔 튕김을 arm_deg로 놓는다. 원본은 안 고친다.
+func _t878_kicked(src: HitFeelData, arm_deg: float) -> HitFeelData:
+	var f := src.duplicate() as HitFeelData
+	f.parried_sway = null
+	var k := PoseData.new()
+	k.arm_deg = arm_deg
+	f.parried_kick = k
+	return f
+
+
+## 그림 사본: 쳐내진 팔의 묶음 각을 바꾸고(칼 층의 tip을 지울 수도 있다). 원본 리소스는 안 고친다 — 층 배열도 따로 가른다.
+func _t878_art_copy(src: OpponentArt, rotation: float, drop_tip: bool) -> OpponentArt:
+	var a2 := src.duplicate() as OpponentArt
+	var k2 := src.arm_knocked.duplicate() as ArmArt
+	var ls: Array[ArmLayer] = []
+	for l in src.arm_knocked.layers:
+		ls.append(l)
+	var li := _t878_blade_index(src.arm_knocked)
+	var l2 := ls[li].duplicate() as ArmLayer
+	if drop_tip:
+		l2.tip = Vector2(-1, -1)
+	ls[li] = l2
+	k2.layers = ls
+	k2.rotation_deg = rotation
+	a2.arm_knocked = k2
+	return a2
+
+
+## (사) 거꾸로: 예비 동작을 겨눈 튕김 · 그림은 두 갈래 모두에서 FAIL해야 한다(8491 · 8493).
+func _t878_reverse(errs: Array[String], real: HitFeelData, blank: HitFeelData) -> void:
+	# (사1) 칸을 비운 사본은 열여덟 모두 errs 0
+	for path in _opponent_paths():
+		var o1 := load(path) as OpponentData
+		_expect(errs, _t878_reading(o1, blank, blank, o1.art, true).is_empty(), "(사1) 칸을 비운 사본인데 %s가 FAIL" % path.get_file())
+	var bartolo := load(OPPONENT_PATH) as OpponentData
+	var art: OpponentArt = bartolo.art
+	if real.parried_kick == null or real.parried_kick_time <= 0.0 or real.parried_hold <= 0.0 or art.arm_knocked == null or _t878_blade_index(art.arm_knocked) < 0:
+		_expect(errs, false, "(사) 전제: 실제 feel에 튕김이 차 있고 바르톨로 쳐내진 팔에 칼 층이 있어야 함")
+		return
+	var rot0 := art.arm_knocked.rotation_deg
+	var li := _t878_blade_index(art.arm_knocked)
+	var tip0 := art.arm_knocked.layers[li].tip
+	var strength := float(real.scale_by_art.get(art.resource_path.get_file(), 1.0))
+	var pb := real.parried_pose(DT.Direction.LEFT, strength)
+	var tells := _t878_tells(_attack_pool(bartolo))
+	var kick_i := roundi(real.parried_kick_time * 60.0)
+	var t_k := float(kick_i) / 60.0
+	var w_k := real.parried_weight(t_k)
+	var pick := {}
+	for p in _t878_pairs(bartolo):
+		var atk := p["a"] as AttackData
+		var rec: float = p["rec"]
+		if int(minf(rec, 1.0) * 60.0) < kick_i:
+			continue
+		var base := OpponentMotion.recover_pose(atk, t_k / rec)
+		var old_cells := _t878_cells(art, blank, pb, strength, atk, rec, true)
+		for c in tells:
+			if is_nan(float(c["sw"])):
+				continue
+			if float(_t878_min_d(old_cells, c, 3)["d"]) < T878_BAND:
+				continue
+			var need := float(c["arm"]) - (base.lean_deg + base.arm_deg + (pb.lean_deg + pb.arm_deg) * w_k)
+			if absf(need) <= T878_BAND + 1.0:
+				continue
+			pick = {"a": atk, "rec": rec, "c": c, "need": need, "label": p["label"]}
+			break
+		if not pick.is_empty():
+			break
+	if pick.is_empty():
+		_expect(errs, false, "(사) 시험 버그: 지금 길이 20° 밖이고 튕김으로 닿을 짝이 없음")
+		return
+	var pa := pick["a"] as AttackData
+	var prec: float = pick["rec"]
+	var pc: Dictionary = pick["c"]
+	var need_arm: float = pick["need"]
+	var probe := _t878_kicked(real, 1.0)
+	var unit := probe.parried_extra(t_k, DT.Direction.LEFT, strength).arm_deg
+	_expect(errs, unit > 0.2, "(사) 시험 버그: 튕김의 팔 계수 %.3f가 너무 작음" % unit)
+	if unit <= 0.2:
+		return
+	var kicked := _t878_kicked(real, need_arm / unit)
+	var rot_aim := float(pc["sw"]) - float(pc["arm"]) - _t878_ang(art.arm_knocked.layers[li]) + _t878_ang(art.sword)
+	var tag := "%s · c=%s(팔 %.1f° 칼 %.1f°) · 필요한 튕김 %.1f°" % [pick["label"], pc["kind"], pc["arm"], pc["sw"], need_arm]
+	# (사2) 겨눈 튕김 + 겨눈 그림
+	var e2 := _t878_reading(bartolo, kicked, blank, _t878_art_copy(art, rot_aim, false), true)
+	_expect(errs, e2.size() >= 1, "(사2) 예비 동작을 겨눈 튕김 · 그림이 통과함")
+	print("  INFO T878 (사2) %s · errs %d" % [tag, e2.size()])
+	# (사3) 쳐내진 그림 없음 → 모든 칸이 보통 칸
+	var no_knock := art.duplicate() as OpponentArt
+	no_knock.arm_knocked = null
+	var e3 := _t878_reading(bartolo, kicked, blank, no_knock, true)
+	_expect(errs, e3.size() >= 1, "(사3) 쳐내진 그림이 없는데 통과함")
+	print("  INFO T878 (사3) errs %d" % e3.size())
+	# (사4) 칼 층의 tip을 지워 칼을 못 잼 → 팔 거리만으로 잡는다
+	var e4 := _t878_reading(bartolo, kicked, blank, _t878_art_copy(art, rot_aim, true), true)
+	_expect(errs, e4.size() >= 1, "(사4) 칼을 못 재는 그림이 통과함")
+	print("  INFO T878 (사4) errs %d" % e4.size())
+	# (사5) 경계: 팔 차가 c까지 18° 남게(모자라는 쪽 — 올라가는 길에 c를 지나지 않게)
+	var under := need_arm - signf(need_arm) * 18.0
+	var kicked18 := _t878_kicked(real, under / unit)
+	var dn := float(_t878_min_d(_t878_cells(no_knock, kicked18, pb, strength, pa, prec, true), pc, 0)["d"])
+	_expect(errs, dn >= 17.0 and dn < T878_BAND, "(사5) 시험 버그: 새 길의 팔 거리 %.2f°가 17~20°가 아님" % dn)
+	var e5 := _t878_reading(bartolo, kicked18, blank, no_knock, true)
+	_expect(errs, e5.size() >= 1, "(사5) 팔 차 18°(옛 문턱이면 통과했을 자리)가 통과함")
+	print("  INFO T878 (사5) 새 길 팔 거리 %.2f° · errs %d" % [dn, e5.size()])
+	# (사6) 눈 판정의 바닥이 구멍이 아님: 03 로렌초의 실제 그림 × 실제 여유보다 3° 더 다가가는 튕김은 FAIL
+	var lor := load("res://data/opponents/opponent_03.tres") as OpponentData
+	var lor_res := _t878_scan(lor, real, blank, lor.art)
+	var lor_margin := float((lor_res["worst"] as Dictionary)["margin"])
+	var lor_floor := float(T878_EYE_FLOOR["opponent_03"])
+	if not (lor_margin < 0.0 and lor_margin >= lor_floor) or real.parried_kick == null:
+		_expect(errs, false, "(사6) 전제: 03의 실제 여유 %.1f°가 0보다 작고 바닥 %.1f° 이상이어야 함" % [lor_margin, lor_floor])
+	else:
+		# _t878_kicked는 기울기 · 흔들림을 비워 오히려 멀어진다 — 실제 값의 사본에 팔 튕김만 3° 더한다
+		var lor_kicked := real.duplicate() as HitFeelData
+		var lor_kick := real.parried_kick.duplicate() as PoseData
+		lor_kick.arm_deg += 3.0
+		lor_kicked.parried_kick = lor_kick
+		var e6 := _t878_reading(lor, lor_kicked, blank, lor.art, true)
+		var m6 := float((_t878_scan(lor, lor_kicked, blank, lor.art)["worst"] as Dictionary)["margin"])
+		_expect(errs, e6.size() >= 1, "(사6) 바닥보다 더 다가간 튕김이 통과함(여유 %.1f°)" % m6)
+		print("  INFO T878 (사6) 여유 %.1f° · errs %d" % [m6, e6.size()])
+	# 원본 그림은 그대로
+	_expect(errs, art.arm_knocked.rotation_deg == rot0 and art.arm_knocked.layers[li].tip == tip0 and art.arm_knocked != null, "(사) 원본 쳐내진 팔 그림이 시험에 고쳐짐")
+
+
+## (아) 움직임 없는 상대(멧돼지 · 브루노 8494): 실제 feel도 칸을 비운 사본과 같다(8490).
+func _t878_boar_view(errs: Array[String], real: HitFeelData, blank: HitFeelData, weapon: WeaponData) -> void:
+	for opath in ["res://data/opponents/opponent_09.tres", "res://data/opponents/opponent_02.tres"]:
+		var still := load(opath) as OpponentData
+		var atk := _thrust_of(still)
+		if atk == null:
+			atk = still.attacks[0]
+		var ev := _parry({"attack": atk})
+		for dt in [0.0, 0.10, 0.30, 0.59]:
+			_expect(errs, _angles_close(_angles_after(still, weapon, real, ev.duplicate(), dt, false, false), _angles_after(still, weapon, blank, ev.duplicate(), dt, false, false)),
+					"(아) %s 뷰 dt = %.2f의 포즈가 칸을 비운 사본과 0.02° 안이 아님" % [String(still.display_name), dt])
+
+
 func t878_parried_motion_reading() -> String:
 	var errs: Array[String] = []
 	var real := load(FEEL_PATH) as HitFeelData
 	var blank := _blank_feel(real)
 	var weapon: WeaponData = load(WEAPON_PATH)
 	var paths := _opponent_paths()
-	# (가) 열여덟: 가장 짧은 빈틈이 움직임의 끝 + 0.15초 이상(chain 안쪽처럼 recovery_time이 0인 것은 뿌리가 맡으니 뺀다)
-	# (다) 열여덟 × 패리당한 공격: 새 길의 띠 밖 각은 예비 동작의 든 팔에서 20° 넘게 떨어진다
+	# (가) 열여덟: 가장 짧은 빈틈이 움직임의 끝 + 0.15초 이상(recovery_time이 0인 공격도 센다 — 빈틈은 parried_recovery_bonus만큼은 열린다)
+	# (다) 열여덟 × 화면에 서는 회수: 보이는 그림대로 새 길이 지금 길보다 예비 동작에 다가가지 않는다(8491 · 8492)
+	_t878_only2.clear()
 	for path in paths:
 		var opp := load(path) as OpponentData
 		var pool := _attack_pool(opp)
 		var stem := path.get_file().get_basename()
 		var shortest := INF
 		for a in pool:
-			if a.recovery_time > 0.0:
-				shortest = minf(shortest, a.recovery_time + opp.parried_recovery_bonus)
+			shortest = minf(shortest, a.recovery_time + opp.parried_recovery_bonus)
 		_expect(errs, shortest >= real.parried_end() + 0.15, "(가) %s의 가장 짧은 빈틈 %.3f가 끝 %.3f + 0.15보다 짧음" % [stem, shortest, real.parried_end()])
 		print("  INFO T878 %s 가장 짧은 빈틈 %.3f초 (움직임의 끝 %.3f)" % [stem, shortest, real.parried_end()])
-		var cmp_angles: Array[float] = []
-		var cmp_kinds: Array[String] = []
-		for b in pool:
-			if b.tell_pose != null:
-				cmp_angles.append(b.tell_pose.lean_deg + b.tell_pose.arm_deg)
-				cmp_kinds.append("tell")
-				var hold := OpponentMotion.hold_of(b)
-				cmp_angles.append(hold.lean_deg + hold.arm_deg)
-				cmp_kinds.append("hold")
-		var strength := 1.0
-		if opp.art != null:
-			strength = float(real.scale_by_art.get(opp.art.resource_path.get_file(), 1.0))
-		var parried_base := real.parried_pose(DT.Direction.LEFT, strength)
-		var nearest := INF
-		var nearest_kind := "-"
-		for a in pool:
-			var rec_len := a.recovery_time + opp.parried_recovery_bonus
-			if a.recovery_time <= 0.0:
-				continue
-			var old_angles: Array[float] = []
-			var new_angles: Array[float] = []
-			var steps := int(minf(rec_len, 1.0) * 60.0)
-			for i in steps + 1:
-				var t := float(i) / 60.0
-				var base := OpponentMotion.recover_pose(a, t / rec_len)
-				var base_angle := base.lean_deg + base.arm_deg
-				var pose_angle := parried_base.lean_deg + parried_base.arm_deg
-				old_angles.append(base_angle + pose_angle * blank.parried_weight(t))
-				var extra := real.parried_extra(t, DT.Direction.LEFT, strength)
-				new_angles.append(base_angle + pose_angle * real.parried_weight(t) + extra.lean_deg + extra.arm_deg)
-			var band_lo: float = old_angles.min() - 1.0
-			var band_hi: float = old_angles.max() + 1.0
-			for angle in new_angles:
-				if angle >= band_lo and angle <= band_hi:
-					continue
-				for j in cmp_angles.size():
-					var gap := absf(angle - cmp_angles[j])
-					if gap < nearest:
-						nearest = gap
-						nearest_kind = cmp_kinds[j]
-					_expect(errs, gap > 20.0, "(다) %s의 띠 밖 각 %.1f°가 예비 동작(%s) %.1f°에서 %.1f° 안" % [stem, angle, cmp_kinds[j], cmp_angles[j], gap])
-		if nearest < INF:
-			print("  INFO T878 %s 띠 밖 새 각의 가장 가까운 예비 동작 %.1f° (%s)" % [stem, nearest, nearest_kind])
+		errs.append_array(_t878_reading(opp, real, blank, opp.art))
+	print("  INFO T878 (2)로만 통과: %s · %d" % [", ".join(PackedStringArray(_t878_only2)), _t878_only2.size()])
 	# (나) 바르톨로 뷰: 열린 패리 뒤 예비 동작의 첫 포즈는 tell_pose 그대로
 	var bartolo := load(OPPONENT_PATH) as OpponentData
 	var thrust := _thrust_of(bartolo)
@@ -612,4 +966,6 @@ func t878_parried_motion_reading() -> String:
 				"(바) 휩쓸기를 읽어 연 끝 t = %.2f의 포즈가 칸을 비운 사본과 다름" % dt)
 		_expect(errs, _angles_close(_angles_after(bartolo, weapon, real, _graze(), dt, false, false), _angles_after(bartolo, weapon, blank, _graze(), dt, false, false)),
 				"(바) 스침 t = %.2f의 포즈가 칸을 비운 사본과 다름" % dt)
+	_t878_reverse(errs, real, blank)
+	_t878_boar_view(errs, real, blank, weapon)
 	return _result(errs)

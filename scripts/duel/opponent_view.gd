@@ -420,7 +420,7 @@ func _hit_weight(core: DuelCore, display_time: float) -> float:
 		_hit_core0 = display_time
 		_hit_clock0 = _clock
 	_hit_t = maxf(display_time - _hit_core0, _clock - _hit_clock0)  # 열린 패리의 튕김 · 머묾(G06h 8481) — 칸이 비면 지금 식
-	var parried := _hit_moment == HitFeel.PARRY_OPEN
+	var parried := _hit_moment == HitFeel.PARRY_OPEN and _feel.parried_moves_for(_art)
 	var k := _hit_t / maxf(_feel.parried_end() if parried else _hit_return, 0.001)
 	var w := _feel.parried_weight(_hit_t) if parried else pow(1.0 - clampf(k, 0.0, 1.0), 2.0)
 	if core.ended:
@@ -567,7 +567,7 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	var shift_height := brain.current_height() if brain.state == DT.OpponentState.TELL else -1
 	_height_shift = lerpf(_height_shift, HEIGHT_SHOULDER_SHIFT[shift_height] if shift_height >= 0 else 0.0, smooth)
 	var shown_pose: PoseData = OpponentMotion.add(_pose, _hit_delta, _hit_w) if _hit_delta != null and _hit_w > 0.0 else _pose
-	if _hit_moment == HitFeel.PARRY_OPEN and _hit_delta != null and _feel.parried_moves():
+	if _hit_moment == HitFeel.PARRY_OPEN and _hit_delta != null and _feel.parried_moves_for(_art):
 		shown_pose = OpponentMotion.add(shown_pose, _feel.parried_extra(_hit_t, _sword_side, float(_feel.scale_by_art.get(_art_name, 1.0))), 1.0)
 	if _disarmed:
 		_art_key = OpponentArmArt.ARM
