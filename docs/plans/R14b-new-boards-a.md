@@ -3,6 +3,7 @@
 - 계획 번호: R14b (일곱째 묶음 "30일을 고르게"의 둘째 덧계획 — 로드맵 `docs/plans/R14-seventh-bundle-roadmap.md` v2 6절 R14b 행)
 - 버전: **v2** (2026-12-29 — 1회차 검토 대응, 자세히는 끝의 "검토 대응")
 - 고침(v1 → v2): **D1** C의 상대 03 → 04 세라피나 · `recipe` parry+habit → part+habit(기본 셋 0, 버릇이 스침과 무관) · 사연 다시 씀 · C 순간 줄 0(D1 · "새 판 다섯" C · ⑥ 표 · D6) / **D2** `bet_legs` 끝 문장 → "챙 베기는 위로 막고, 칼끝은 다리로만 보내시오."("새 판 다섯" D) / **T1** 작업 11 확인을 `\b이름\b` Grep 3줄 + check `ran`으로, 82행 `-Stats` 목록 제외(작업 11) / **T2** (나) — B 그대로, 뼈대 나무 Grep(작업 0 ③) · 합칠 때 `PAIRED` 한 줄(D3 · 완료 기준 ④ · 알림 표). 덧: v1이 빠뜨린 T551 ④ "한 번까지" · `R09I_RECIPES`(작업 13)
+- **구현 뒤 바로잡음(2026-12-29 — 보고서 `docs/reports/R14b-new-boards-a.md` 3번이 원본)**: 새 판은 **넷**이다 — E `usurer_seal`(비토리오 × 08 받아 주기)은 T259 ⑤(장의 판 `guild_matteo`와 같은 조합 — T249 일반 규칙, 짝 표를 보지 않음)에 걸려 뺐고 R14c가 비토리오의 판을 다시 짓는다(결정 5575 — D3의 `PAIRED` 줄은 안 넣음, 16 그대로). 그래서 아래의 수는 `ROW_COUNT` 249 · `REAL_TABLE` 38 · 순간 줄 셋 · 봇 걸음 여덟 · 테스트 고침에서 `eighth_opponent_tests.gd` · `story_tables.gd`는 0줄로 읽는다. "미리 셀 것" 표에 없던 지킴: T514 · T517 · T520 ④ 의뢰 트리의 수(140 → 144). 봇의 `intent,` · `moment,` · `flourish,` 줄은 check 로그가 아니라 걸음마다 `-GodotLogFile`로 받았다.
 - 개발 단계: CLAUDE.md 9장의 단계 밖 갈래(규칙 갈래 R — 퀘스트 다양화). 어느 단계로도 넘어가지 않는다.
 - 작업 나무 · 가지: `C:\godot\bravi-r02b`, 가지 `R14b-new-boards-a`(바탕 `8e020a3e` = R14a 끝). `main`은 R14m의 ff까지 `c2b84517` 그대로.
 - 번호: 결정 **5573~5577**(5578~은 R14c), 새 테스트 **T641** 하나(T642는 R14c에 넘김). 2026-12-29에 뼈대 나무(`C:\godot\bravi-story120d`)의 `docs/DECISIONS.md`를 Grep — 5560번대 이상 0줄, 이 나무의 T641 · T642는 로드맵 · HANDOFF에만.
