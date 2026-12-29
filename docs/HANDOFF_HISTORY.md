@@ -2,6 +2,10 @@
 
 `docs/HANDOFF.md`에서 옮긴 지난 기록이다(2026-11-30, 토큰을 줄이려고 — 사용자 지시). 이어 받을 때 통째로 읽지 않는다. 지난 계획의 커밋 · 작업 폴더 · 까닭이 필요할 때만 Grep으로 찾는다. 새로 끝난 문단은 HANDOFF 1번에서 이 파일의 "1. 지난 문단" 머리(가장 위)로 옮긴다.
 
+## 그림 곁 — G06h · G06h2 끝 문단(2026-12-29, 202b 시작에 옮김)
+
+> **곁 계획 G06h · G06h2 끝**(2026-12-29, 작업 폴더 `C:\godot\bravi-arttools` · 가지 `art-G06e`, push 안 함, 끝 커밋 C3 `5f19c4db`) — 받아넘긴 순간의 움직임: 열린 패리에 쳐내진 팔이 튕김 → 머묾 → 흔들리며 돌아옴(끝 0.59초, 값은 `data/hit_feel.tres`). 사람 열여섯에 걸고 09 멧돼지(쳐내진 팔 그림 없음) · 02 브루노(눈 판정에 걸림, `parried_skip_arts`)는 뺌. 확인: 끝 트리 9e46505 `check` OK k1-9724961, 끝 `-Full` `CHECK: OK` k1-9724961(두 번 부름 — 첫 부름은 메모리 부족으로 꺼짐. tests A 120 · B 139 · C 157 · D 95 · S1 5 · S2 4 ALL PASS, smoke · counter 23 · storygold 42 · 100 · opponent 57 · pattern 167 · ui 202 OK, fail 없음). 보고서 `docs/reports/G06h-parry-recoil-motion.md` · 결정 8481~8497. **다음 계획은 정해지지 않음** — 판 G06h(물음 G06h-1~4 · 6~8, `%TEMP%\bravi-G06h\board-G06h.html`)와 판 G06g(G06g-5~10)의 답을 기다린다(둘 다 막지 않음, `docs/HANDOFF_BOARDS.md`). 답이 오면: 값만이면 `hit_feel.tres` 한 파일 + 눈 판정 다시(띠는 `run_feel_shots.ps1 -Group N`) + `check`, 그 밖은 덧계획. 차례 이름 `artG06e`. 이 PC는 Fable 세션이라 check는 verifier에게 넘긴다.
+
 ## 그림 곁 — G06g 끝 · G06h 대기 문단(2026-12-24, G06h 끝에 옮김)
 
 > **옮김 중간본(2026-12-24 16:30 — 컴퓨터를 옮기느라 올린 것, 사용자 "확인을 끊고 지금 올림")**: 작업 폴더 `C:\godot\bravi-arttools` · 가지 `art-G06e`(원격에 올림). G06g의 코드 · 데이터 · 그림은 C2-B(43049b45)까지 커밋돼 있었고, 끝 문서(보고서 · 결정 · PROGRESS · BACKLOG · 판 · GENERATION · 이 문단)는 `WIP(옮김)` 커밋으로 올렸다 — 문서뿐이다. **확인**: 끝 문서 앞의 `check -Turn artG06e -Full`을 도중에 끊었다(열쇠 `k1-a9b1116` — tests A 118 ALL PASS · smoke · counter 23 · storygold 42 · 100 OK · UI 202 가운데 101장 same까지 봤고, **tests B · C · D · stats · opponent · pattern · UI 나머지는 안 끝났다**). **다음 첫 걸음**: G06h의 planner를 부르기 전에(또는 G06h의 V0으로) `check -Full`을 한 번 끝까지 — 다른 컴퓨터에는 캐시가 없어 처음부터 돈다. `%TEMP%\bravi-G06g`(판 · 찍기 · 판정)는 이 컴퓨터에만 있다 — 판 G06g를 보려면 다시 지어야 한다.
