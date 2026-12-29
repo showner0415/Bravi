@@ -7,7 +7,7 @@
 :root { --line: #3B2A1E; --lw: 5.2; --in-bg: #D8D8D8; }
 /* 계획 202b 작업 1(결정 8501~8508). 1px = 리그 1단위, 골반이 원점. 파츠 함수의 원점은 그 파츠의 관절이다.
    따로 그린 팔은 팔 시트 화소 좌표(K = 0.42 단위/화소, V0과 같은 배치)로 그리고 리그에서 그대로 얹는다 — 같은 꼴이 in-arms 안내도다.
-   인자: ?col=D2|S2|D1|S1 (D′ S′ D″ S″) · ?tint=s|y|o|g|r|b|p · ?paper=<넓이%>,<기울기°> · ?pose=<열쇠> · ?hat=1 · ?sil=1 · ?face=q1|q2|q3|oops|dizzy · ?aim=a|b|c(P 자세 후보, a는 ?armdeg=) */
+   인자: ?col=D2|S2|D1|S1 (D′ S′ D″ S″) · ?tint=s|y|o|g|r|b|p · ?paper=<넓이%>,<기울기°> · ?pose=<열쇠> · ?hat=1 · ?sil=1 · ?face=q1|q2|q3|oops|dizzy · ?aim=a|b|c(P 자세 후보, a는 ?armdeg=) · ?aim=k1|k2|k3(v1.10 팔 후보) */
 .who { --d: #B67E6E; --d-sh: #9C6A5C; --s: #6A6670; --s-sh: #5A5760; --t: #5A4636; --t-sh: #4A392C; --l: #BAB294; --l-sh: #A29A7E;
   --w: #6B4A36; --w-sh: #5A3E2D; --g: #8C7258; --g-sh: #76604A; --p: #BCA47E; --p-sh: #A08A68; --skin: #EBC49F; --skin-sh: #C98E66; --steel: #CFC8BA; --steel-sh: #B3AC9E; --hatc: #6B5440; --hatc-sh: #5F4B3A; --feather: #E9D8B4; }
 .who.D1 { --d: #A88478; --d-sh: #8F7064; }   /* D′ */
@@ -248,7 +248,49 @@ if (CAND && CAND.guard) {
   const bladeN = () => on(grp(F(bd, "steel") + F(`M12,0 L${C.len},0 L${C.len - 70},${C.w} L9,12 Z`, "steel-sh"), `<path style="stroke-width:6" d="${bd}"/>`));
   Object.assign(AIM, { sleeve: sleeveN, fist: fistN, sword: guardN, blade: bladeN });
 }
-const ARMS = { up: { a: UP, j: [448.5, 931], rot: 180, order: ["sword", "sleeve", "fist"] }, thrust: { a: TH, j: [889.5, 276], rot: 0, order: ["sleeve", "fist", "blade", "sword"] }, aim: { a: AIM, j: [1269.5, 299], rot: 0, order: CAND && CAND.guard ? ["sleeve", "fist", "sword", "blade"] : ["sleeve", "blade", "sword", "fist"] } };
+// ---- v1.10 후보 k1·k2·k3(?aim=): 소매만 새로 그리고 주먹·날밑·날은 assets의 진짜 조각을 거울로 돌려 쓴다. 좌표 = P 화면(어깨 원점, 시트 화소)
+// E 팔꿈치, G 주먹(자루) 가운데, dir 칼끝 방향(0 = 몸 가운데 쪽, 90 = 아래), bl/bw 날의 줄임/굵기, arm = P arm_deg(대기는 같은 그림이 -arm만큼 돈 꼴)
+const K = {
+  k1: { arm: 56, E: [-150, 82], G: [-108, -6], dir: 24, bl: 0.66, bw: 1.3, fk: 1.2 },
+  k2: { arm: 50, E: [-192, 72], G: [-90, 120], dir: -5, bl: 0.68, bw: 1.3, fk: 1.2 },
+  k3: { arm: 62, E: [-182, -34], G: [-140, -132], dir: 42, bl: 0.66, bw: 1.3, fk: 1.2 },
+}[AIMV];
+if (K) {
+  const n = v => v.toFixed(1), E = K.E, G = K.G;
+  const local = s => `<g transform="translate(1269.5,299) rotate(${-K.arm})">${s}</g>`;
+  const unit = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const f = unit(E, G), S = [G[0] - 48 * f[0], G[1] - 48 * f[1]];
+  // 두 원의 바깥 접선으로 만든 팔 마디. 어깨 끝(open)은 선 없이
+  const seg = (p0, r0, p1, r1, open) => {
+    const a = unit(p0, p1), d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), k = (r0 - r1) / d, m = Math.sqrt(1 - k * k);
+    const nl = [a[0] * k - a[1] * m, a[1] * k + a[0] * m], nr = [a[0] * k + a[1] * m, a[1] * k - a[0] * m], at = (p, r, v) => `${n(p[0] + r * v[0])},${n(p[1] + r * v[1])}`;
+    const edge = `M${at(p0, r0, nr)} L${at(p1, r1, nr)} A${r1},${r1} 0 0 1 ${at(p1, r1, nl)} L${at(p0, r0, nl)}`;
+    return { fill: `${edge} A${r0},${r0} 0 0 1 ${at(p0, r0, nr)} Z`, line: open ? edge : `${edge} A${r0},${r0} 0 0 1 ${at(p0, r0, nr)} Z` };
+  };
+  const side = (p, q, h) => { const a = unit(p, q); return `${n(p[0] - a[1] * h)},${n(p[1] + a[0] * h)}`; };
+  const sleeveK = () => {
+    const up = seg([0, 0], 36, E, 32, true), fo = seg(E, 31, S, 23, false);
+    const wide = d => `<path style="stroke-width:17" d="${d}"/>`;
+    // 겨드랑이 쪽 마개에만 선 75° — 마개 전부 선이 없으면 조끼 위에 덧댄 덩이로 읽힌다
+    const a0 = unit([0, 0], E), c75 = Math.cos(75 * Math.PI / 180), s75 = Math.sin(75 * Math.PI / 180), nr = [a0[1], -a0[0]];
+    const pit = `M${n(36 * (c75 * nr[0] - s75 * a0[0]))},${n(36 * (c75 * nr[1] - s75 * a0[1]))} A36,36 0 0 1 ${n(36 * nr[0])},${n(36 * nr[1])}`;
+    const wrist = `M${side(S, G, 17)} L${side(G, [2 * G[0] - S[0], 2 * G[1] - S[1]], 19)} L${side(G, [2 * G[0] - S[0], 2 * G[1] - S[1]], -19)} L${side(S, G, -17)} Z`;
+    const u = unit([0, 0], E), v = unit(E, S), il = Math.hypot(v[0] - u[0], v[1] - u[1]), c = [(v[0] - u[0]) / il, (v[1] - u[1]) / il];
+    const crease = `M${n(E[0] + 6 * c[0])},${n(E[1] + 6 * c[1])} L${n(E[0] + 30 * c[0])},${n(E[1] + 30 * c[1])}`;
+    const cuff = `M${side(S, G, 24)} L${side(S, G, -24)}`;
+    const shade = `<g style="fill:none;stroke:#A19A7E;stroke-width:13;stroke-linecap:round"><path d="M${side([E[0] * 0.3, E[1] * 0.3], E, -21)} L${side(E, [2 * E[0], 2 * E[1]], -19)}"/></g>`;
+    return local(grp(F(wrist, "skin"), L(wrist, "t")) + `<g class="l">${wide(pit)}${wide(up.line)}${wide(fo.line)}</g><g class="f">${F(up.fill, "l")}${F(fo.fill, "l")}</g>${shade}<g class="l">${L(crease, "t")}${L(cuff, "t")}</g>`);
+  };
+  // 옛 팔 그림 좌표: 자루 가운데 (-116,130), 날 축 89.4°. 축을 눕혀 거울로 뒤집고(k > 0: 엄지 · 손목의 쪽) dir로 세운다
+  const piece = (name, x, y, w, h, sx, sy, tail = "") => local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir}) scale(${sx},${-sy}) rotate(-89.4) translate(116,-130)">${tail}<image href="../../../assets/art/opponents/gemma/${name}.png" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`);
+  const fistK = () => piece("arm_aim_fist", -196.5, 18, 201, 172, K.fk, K.fk);
+  const guardK = () => piece("arm_aim_sword", -197.5, 154, 161, 43, 1.0, 1.08);
+  // 날만 날밑(자루에서 45)을 뿌리로 길이 bl · 굵기 bw
+  const bladeK = () => local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir}) translate(46,0) scale(${K.bl},${-K.bw}) translate(-46,0) rotate(-89.4) translate(116,-130)"><image href="../../../assets/art/opponents/gemma/arm_aim_blade.png" x="-166.5" y="177" width="121" height="259"/></g>`);
+  Object.assign(AIM, { sleeve: sleeveK, fist: fistK, sword: guardK, blade: bladeK });
+}
+const CAND2 = CAND || K;
+const ARMS = { up: { a: UP, j: [448.5, 931], rot: 180, order: ["sword", "sleeve", "fist"] }, thrust: { a: TH, j: [889.5, 276], rot: 0, order: ["sleeve", "fist", "blade", "sword"] }, aim: { a: AIM, j: [1269.5, 299], rot: 0, order: (CAND && CAND.guard) || K ? ["sleeve", "fist", "sword", "blade"] : ["sleeve", "blade", "sword", "fist"] } };
 
 // ---- 리그(opponent_view와 같은 차례: legs · torso(lean){ torso, head(neck), arm(shoulder+sy, armDeg) }). 포즈 값은 opponent_19.tres 그대로
 const POSES = {
@@ -257,7 +299,7 @@ const POSES = {
   q: { arm: 180, sword: -45, art: "up" }, bow: { arm: 180, sword: -45, head: +(Q.get("bowhead") || 22), art: "up" }, stag: { sword: 165, head: 22.9, sy: 25 },
   strike: { arm: -50, sword: 180, art: "thrust" }, qmid: { arm: -15.6, sword: -180 }, hit: { sword: -21, lean: 9, art: "aim" },
 };
-if (CAND) POSES.p.arm = CAND.arm;
+if (CAND2) POSES.p.arm = CAND2.arm;
 let UID = 0;
 function opp(o) {
   const p = POSES[o.pose || "idle"], arm = p.arm || 0, lean = p.lean || 0, tf = o.tint ? ` filter="url(#tint-${o.tint})"` : "";
