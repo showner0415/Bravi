@@ -25,6 +25,8 @@ const HELP_COVER := " · 쇠빛 줄과 송곳 꼭지가 선 세로줄은 빈틈�
 ## 맞받음이 있는 상대에만 붙는다(계획 058b 결정 1016). 막는 법이 4줄을 넘으면 연습 화면은 짧은 꼴을 쓴다.
 const HELP_MEET := " · 과녁 틀이 선 공격은 치기 전에 그 칸을 찌르면 맞받는다 — 틀이 점선이면 이르고(막힐 뿐이다) 틀이 사라지면 늦었다. 쥐고 막으면 틈이 없다. 다른 공격은 예비 동작 중에 치지 마라"
 const HELP_MEET_SHORT := "과녁 틀이 선 공격은 치기 전에 그 칸을 찔러 맞받는다(점선이면 이르다)"
+## 맞받음 길을 쥐고 막아도 틈이 나는 상대(키멘티, 결정 3297)의 도움말에서는 이 문장을 뺀다 — 거짓이 된다.
+const HELP_MEET_NO_GAP := "쥐고 막으면 틈이 없다. "
 const HELP_BIND := " ·밀착은 엉킴이 차면 밀려난다 — 차기 전에 먼저 물러난다(%s)"
 ## 패턴의 막는 법(결정 377). 연습 화면도 같은 글을 쓴다.
 const HELP_CHAIN := " · 이어 치기는 번호 차례대로 막기를 옮긴다(누른 채 옮기면 막고, 박자마다 새로 누르면 패리)"
@@ -177,7 +179,7 @@ static func help_text(opponent: OpponentData, p_day_mode := false, has_hat := fa
 	if has_cover(opponent.attacks):
 		text += HELP_COVER
 	if has_meet(opponent.attacks):
-		text += HELP_MEET
+		text += meet_help(opponent.attacks)
 	var fx := opponent.part_effects
 	text += HELP_POSE if opponent.uses_pose_openings() else HELP_PART
 	if fx != null:
@@ -250,6 +252,18 @@ static func has_meet(attacks: Array) -> bool:
 			if variant is AttackData and (variant as AttackData).meet_after > 0.0:
 				return true
 	return false
+
+
+## 맞받음의 줄. 쥐고 막으면 틈이 없는 맞받음 길이 하나라도 있으면 HELP_MEET 그대로다.
+static func meet_help(attacks: Array) -> String:
+	for atk: AttackData in attacks:
+		if atk.meet_after > 0.0 and atk.recovery_time <= 0.0:
+			return HELP_MEET
+		for variant in atk.variants:
+			var lane := variant as AttackData
+			if lane != null and lane.meet_after > 0.0 and lane.recovery_time <= 0.0:
+				return HELP_MEET
+	return HELP_MEET.replace(HELP_MEET_NO_GAP, "")
 
 
 ## 공격 목록의 뿌리나 변주에 밀치기가 있는가(결정 2500). has_meet의 꼴이고 버릇 반응은 보지 않는다.

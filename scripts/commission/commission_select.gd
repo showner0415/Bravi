@@ -608,7 +608,7 @@ static func help_text(opponent: OpponentData, attacks: Array, no_retreat := fals
 	var meet_at := -1
 	if DuelHud.has_meet(attacks):
 		meet_at = lines.size()
-		lines.append(DuelHud.HELP_MEET.trim_prefix(" · "))
+		lines.append(DuelHud.meet_help(attacks).trim_prefix(" · "))
 	var shove_at := -1
 	if DuelHud.has_shove(attacks):
 		shove_at = lines.size()

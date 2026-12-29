@@ -220,6 +220,15 @@ func t650_twentieth_opponent() -> String:
 		errs.append("몸이 로렌초의 몸(lorenzo_art.tres)이 아니다 (%s)" % ("없음" if chi.art == null else chi.art.resource_path))
 	if not Stage6.ART_PENDING.has("opponent_20.tres"):
 		errs.append("stage6_tests.gd ART_PENDING에 opponent_20.tres가 없다(빌린 몸이다 — 206b가 뒤집는다)")
+	# 도움말: 맞받음 길을 쥐고 막아도 0.55 틈이 있으니 "틈이 없다"를 말하지 않는다(결정 3297). 멧돼지 · 마르치아의 글은 그대로.
+	var hud := load("res://scripts/duel/duel_hud.gd") as GDScript
+	for k in 5:
+		var list: Array = chi.at_tier(k).attacks
+		if not hud.has_meet(list) or str(hud.meet_help(list)).contains("쥐고 막으면"):
+			errs.append("%d단의 맞받음 도움말이 쥐고 막으면 틈이 없다고 말한다" % [k + 1])
+	for path: String in ["res://data/opponents/opponent_09.tres", "res://data/opponents/opponent_13.tres"]:
+		if str(hud.meet_help(_load_opponent(path).attacks)) != str(hud.HELP_MEET):
+			errs.append("%s의 맞받음 도움말이 바뀌었다" % path.get_file())
 	if chi.tier_count() != 5 or chi.tiers.size() != FROM_DAYS.size():
 		errs.append("단 %d개 (기대 5)" % chi.tier_count())
 	else:
