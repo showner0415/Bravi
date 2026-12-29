@@ -990,17 +990,18 @@ const REPEAT_WINDOWS := [["1-30", 1, 30], ["20-30", 20, 30], ["31-90", 31, 90], 
 ## 못 박은 값보다 나쁘면 실패하는 창(그 밖의 창은 늘 INFO).
 const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30", "20-30"]
 ## 못 박은 값(always 손, 결정 5407). 열쇠 "<창>|<잣대>" → 정수. 비면 UNPINNED만 내고 실패하지 않는다.
-# R14a(5568 · 5570): 20-30 창과 door 손(맞붙은 셋)의 지금 값 — 래칫. 잣대(둘 · 이레)의 실패 문은 R14d · R14e가 건다.
+# R14a(5568 · 5570): 20-30 창과 door 손(맞붙은 셋)의 지금 값 — 래칫. 잣대(둘 · 이레)의 실패 문은 R14d가 걸었다(5585), 1-30은 R14e.
+# R14d(5585): 20-30 창(두 손)의 repeat_max 2 · gap_min 7 · gap_back_min 7은 잣대 문 — 잰 값이 더 좋아도 잣대로 둔다(T643 ①).
 # 결정 5407: 늘면 T584가 실패한다. R13i(5483)가 1~30일을 다시 깔고 2026-12-22의 값으로 조였다.
 # R13k2(5530): 가산 · 첫 닿음 판이 평범에서 빠져 plain 8 → 6 · 20 → 14, 첫날 쌍둥이가 깨져 1-7 plain2 · twin_a 1 → 0.
 # R13k3(5538): porter_bolt가 17 · 26일차 앞 셋에 들어 fbtp 36 → 34(어림 — 대금업자가 앞 셋에서 내려감) · repeated 9 → 10(두 번 선 판 하나 더).
 const MIX_PINS := {
 	"1-7|plain": 6, "1-7|fbtp": 11, "1-7|plain2": 0, "1-7|twin_a": 0, "1-7|twin_b": 0,
-	"8-30|plain": 14, "8-30|fbtp": 34, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
-	"1-30|repeat_max": 7, "1-30|repeated": 10, "1-30|gap_min": 1,
-	"20-30|repeat_max": 4, "20-30|repeated": 5, "20-30|gap_min": 1, "20-30|gap_back_min": 1,
-	"door|1-30|repeat_max": 9, "door|1-30|repeated": 10, "door|1-30|gap_min": 1,
-	"door|20-30|repeat_max": 5, "door|20-30|repeated": 5, "door|20-30|gap_min": 1, "door|20-30|gap_back_min": 1,
+	"8-30|plain": 16, "8-30|fbtp": 37, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
+	"1-30|repeat_max": 5, "1-30|repeated": 10, "1-30|gap_min": 1,
+	"20-30|repeat_max": 2, "20-30|repeated": 2, "20-30|gap_min": 7, "20-30|gap_back_min": 7,
+	"door|1-30|repeat_max": 6, "door|1-30|repeated": 9, "door|1-30|gap_min": 1,
+	"door|20-30|repeat_max": 2, "door|20-30|repeated": 2, "door|20-30|gap_min": 7, "door|20-30|gap_back_min": 7,
 }
 const REPEAT_TOP := 5
 

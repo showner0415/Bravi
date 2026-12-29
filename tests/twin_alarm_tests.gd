@@ -28,10 +28,10 @@ const LAZY_A_PERFECT: Array[String] = [
 const R13B_BOARDS := {"variants/master_sweep": "placed", "variants/porter_splash": "placed", "variants/guild_hat": "graze"}
 ## T587 boards (decisions 5415, 5416): the letter is the script(s) that must NOT be perfect (a = script A, b = script B).
 const R13B2_BOARDS := {"variants/saffron_hand": "ab", "variants/usurer_hand_s1_done": "ab", "chains/veteran_2": "ab", "variants/dance_shove_s1_done": "ab", "chains/lace_2": "ab"}
-## T641의 판(결정 5573~5576): 값 "new"는 날에 안 깐 판 — R14d가 깔면 "placed"로 뒤집는다(T586과 같은 길).
-const R14B_BOARDS := {"variants/milliner_master": "new", "variants/dance_baker": "new", "variants/master_show": "new", "variants/bet_legs": "new"}
-## T642의 판(결정 5580): 값 "new"는 날에 안 깐 판 — R14d가 깔면 "placed"로 뒤집는다.
-const R14C_BOARDS := {"variants/usurer_pawn": "new", "variants/bet_crowd": "new", "variants/straw_dojo": "new", "variants/busker_close": "new"}
+## T641의 판(결정 5573~5576): 값 "placed"는 날에 깔린 판 — R14d가 20~30일에 깔았다(5586).
+const R14B_BOARDS := {"variants/milliner_master": "placed", "variants/dance_baker": "placed", "variants/master_show": "placed", "variants/bet_legs": "placed"}
+## T642의 판(결정 5580): 값 "placed"는 날에 깔린 판 — R14d가 20~30일에 깔았다(5586).
+const R14C_BOARDS := {"variants/usurer_pawn": "placed", "variants/bet_crowd": "placed", "variants/straw_dojo": "placed", "variants/busker_close": "placed"}
 const LAZY_B_PERFECT: Array[String] = [
 	"chains/appeal_2", "chains/fathers_sword_2", "chains/lace_3", "chains/masterpiece_1", "chains/physician_2", "chains/physician_3",
 	"chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "first_blood", "story/market_silvio",
@@ -821,6 +821,7 @@ func _script_name(condition: CommissionCondition) -> String:
 	return script.resource_path.get_file()
 
 
+# R14d(5586): 깔린 새 판이 제 자신 · 서로와 견주어 ⑤ · ⑥이 물지 않게 — 견줄 것은 R14b · R14c 때의 1~30일 판.
 ## 1~30일 날 목록의 모든 판(빈 칸 건너뜀).
 func _r14b_day_boards() -> Array[Commission]:
 	var schedule := load(SCHEDULE_PATH) as DaySchedule
@@ -830,7 +831,7 @@ func _r14b_day_boards() -> Array[Commission]:
 		if day == null:
 			continue
 		for board in day.commissions:
-			if board != null:
+			if board != null and not (R14B_BOARDS.has(_stem_of(board)) or R14C_BOARDS.has(_stem_of(board))):
 				out.append(board)
 	return out
 
@@ -949,7 +950,7 @@ func t641_r14b_boards() -> String:
 			continue
 		stems.append(String(stem))
 		boards.append(commission)
-		# ① 연습에 있고 일정에는 없다(R14d가 깔면 "placed"로 뒤집는다)
+		# ① 연습에 있고 일정에 닿는다(R14d가 깔았다)
 		var kind: String = R14B_BOARDS[stem]
 		_expect(errs, practice_stems.has(String(stem)), "[①] %s: 연습 목록에 없다" % stem)
 		_expect(errs, reach_stems.has(String(stem)) == (kind == "placed"), "[①] %s: 일정에 닿음이 %s와 다르다" % [stem, kind])
@@ -1069,7 +1070,7 @@ func t642_r14c_boards() -> String:
 			continue
 		stems.append(String(stem))
 		boards.append(commission)
-		# ① 연습에 있고 일정에는 없다(R14d가 깔면 "placed"로 뒤집는다)
+		# ① 연습에 있고 일정에 닿는다(R14d가 깔았다)
 		var kind: String = R14C_BOARDS[stem]
 		_expect(errs, practice_stems.has(String(stem)), "[①] %s: 연습 목록에 없다" % stem)
 		_expect(errs, reach_stems.has(String(stem)) == (kind == "placed"), "[①] %s: 일정에 닿음이 %s와 다르다" % [stem, kind])

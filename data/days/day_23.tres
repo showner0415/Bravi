@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
 [ext_resource type="Resource" path="res://data/commissions/variants/count_toll.tres" id="c_count_toll"]
-[ext_resource type="Resource" path="res://data/commissions/variants/legs_only.tres" id="c_legs_only"]
+[ext_resource type="Resource" path="res://data/commissions/variants/straw_dojo.tres" id="c_straw_dojo"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron.tres" id="c_draper_apron"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_kept.tres" id="c_draper_apron_s1_kept"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_failed.tres" id="c_draper_apron_s1_failed"]
@@ -14,5 +14,5 @@
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("c_count_toll"), ExtResource("c_draper_apron"), ExtResource("c_draper_apron_s1_kept"), ExtResource("c_draper_apron_s1_failed"), ExtResource("c_legs_only"),ExtResource("c_usurer_hand"), ExtResource("c_bet_head"), ExtResource("c_feather_cut"), ExtResource("c_feather_cut_again")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("c_count_toll"), ExtResource("c_draper_apron"), ExtResource("c_draper_apron_s1_kept"), ExtResource("c_draper_apron_s1_failed"), ExtResource("c_straw_dojo"), ExtResource("c_usurer_hand"), ExtResource("c_bet_head"), ExtResource("c_feather_cut"), ExtResource("c_feather_cut_again")])
 base_guests = 5

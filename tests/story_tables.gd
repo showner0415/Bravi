@@ -49,6 +49,12 @@ const CROSSOVER := {
 	"relic_1": {"who": ["opponent_14.tres"], "decision": 2562},
 	"relic_4": {"who": ["opponent_14.tres"], "decision": 2562},
 	"physician_2": {"who": ["opponent_14.tres"], "decision": 2562},
+	# 결정 5586: R14d가 usurer_pawn을 21일차에 깔아 08이 되풀이 상대가 됨
+	"hearing_anselmo": {"who": ["opponent_08.tres"], "decision": 5586},
+	"guild_matteo": {"who": ["opponent_08.tres"], "decision": 5586},
+	"veteran_3": {"who": ["opponent_08.tres"], "decision": 5586},
+	"lace_1": {"who": ["opponent_08.tres"], "decision": 5586},
+	"lace_4": {"who": ["opponent_08.tres"], "decision": 5586},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],

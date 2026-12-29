@@ -2,8 +2,22 @@ extends RefCounted
 ## T623 · T627: R13i 1~30일 다시 깔기의 자리 시험(계획 R13i, 결정 5479~5487).
 ## T623 ① 새 머리 날 자리 ② 31일 뒤 자리의 지문 ③ throw_match의 날 ④ 새 판 둘의 첫 날 ⑤ 새 머리 날 셋의 꼴 / T627 바닥 길 넷.
 ## T633(R13i2, 결정 5489~5495): 3일차 straw_credit · 9일차 busker_song의 자리와 두 판의 꼴(플래그 · 짝 · 덧조건 · 덤 0).
+## T643(R14d, 결정 5584~5586): 20~30일 새 판 여덟의 자리 · 20-30 창 잣대 문 · 1-30 반복이 R14a 밑 · 닮은 짝 이레 · 그 날의 단 = 잰 단.
 
+## T643(R14d, 결정 5584~5586): 20~30일에 깐 새 판 여덟의 자리 · 20-30 창 두 손의 잣대 문 · 1-30 반복이 R14a 밑.
+
+const Walk := preload("res://tests/story_walk.gd")
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
+## R14d(5584 · 5586): 새 판 여덟의 날과 봇이 잰 단(1단 = 1).
+const R14D_BOARDS := {"bet_legs": [20, 6], "usurer_pawn": [21, 6], "busker_close": [22, 6], "straw_dojo": [23, 6], "master_show": [24, 6], "milliner_master": [24, 6], "bet_crowd": [26, 7], "dance_baker": [28, 6]}
+const R14D_PAIRS := [["dance_baker", "usurer_pawn"], ["spar", "straw_dojo"], ["dance_beat", "milliner_master"], ["proxy_challenge", "busker_close"]]
+const R14D_PAIR_GAP := 7
+## R14a(5568 · 5570)가 박은 1-30 값 — R14d 뒤에는 이보다 작아야 한다(로드맵 R14 완료 기준 ①).
+const R14A_PINS := {"1-30|repeat_max": 7, "1-30|repeated": 10, "door|1-30|repeat_max": 9, "door|1-30|repeated": 10}
+## 져 주기를 앞 셋에서 뺀(T409 ⑥) 뒤 두 번 이상 선 판의 수는 always 손에서 R14a와 같다(5585) — 늘지만 않으면 된다.
+const R14D_EVEN_OK: Array[String] = ["1-30|repeated"]
+const R14D_YARD_MAX := 2
+const R14D_YARD_GAP := 7
 ## 31일째부터 끝까지 날 파일 경로를 이은 글의 hash(). 31일 뒤 자리를 일부러 바꾸면(스토리 가지와 합침 등) 실패 글의 잰 값으로 다시 박는다.
 const LATE_SLOTS_HASH := 2169144419
 const NEW_HEAD_DAYS := {16: "day_16.tres", 20: "day_20.tres", 28: "day_28.tres"}
@@ -21,6 +35,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T627", "name": "R13i 바닥 길 넷: 2~30일을 1일차 셋을 다 맡은 손의 플래그로 거르면 chains 판과 플래그 문 있는 이야기 판을 뺀 수가 넷 이상", "fn": t627_floor},
 		{"id": "T633", "name": "R13i2 쉬운 판 둘: 3일차 straw_credit · 9일차 busker_song의 자리 · 1~30일에 하나씩 · 플래그 짝 덧조건 덤 0", "fn": t633_easy_boards},
 		{"id": "T638", "name": "R13k3 무장 해제 판: porter_bolt는 17 · 26일차 · 대금업자 바로 앞 · 꼴 · 반증", "fn": t638_bolt_board},
+		{"id": "T643", "name": "R14d 20~30일: 20-30 창 두 손의 잣대 문(둘 · 이레) · 1-30 반복이 R14a 밑 · 새 판 여덟은 20~30일의 한 날에만 · 닮은 짝 이레 · 그 날의 단 = 잰 단 · 반증", "fn": t643_late_relay},
 	]
 
 
@@ -329,4 +344,90 @@ func t638_bolt_board() -> String:
 		swapped.append(FirstBloodCondition.new())
 		copy.conditions = swapped
 		_expect(errs, not _bolt_shape_problems(copy).is_empty(), "[T638 ④ 반증] 조건을 첫 피로 바꾼 사본을 도우미가 못 잡음")
+	return _ok(errs)
+
+
+## ① 두 손(""와 "door|")의 20-30 잣대 문 ② 1-30 반복이 R14a 값 밑. 실제 값과 반증 사본을 같은 함수로 본다.
+func _r14d_pin_problems(pins: Dictionary) -> Array[String]:
+	var problems: Array[String] = []
+	for prefix in ["", "door|"]:
+		var max_key := "%s20-30|repeat_max" % prefix
+		var gap_key := "%s20-30|gap_min" % prefix
+		var back_key := "%s20-30|gap_back_min" % prefix
+		for key in [max_key, gap_key, back_key]:
+			if not pins.has(key):
+				problems.append("[①] 열쇠 %s 없음" % key)
+		if pins.has(max_key) and int(pins[max_key]) > R14D_YARD_MAX:
+			problems.append("[①] %s = %d (둘 이하여야 함)" % [max_key, int(pins[max_key])])
+		if pins.has(gap_key) and int(pins[gap_key]) < R14D_YARD_GAP:
+			problems.append("[①] %s = %d (이레 이상이어야 함)" % [gap_key, int(pins[gap_key])])
+		if pins.has(back_key) and int(pins[back_key]) < R14D_YARD_GAP:
+			problems.append("[①] %s = %d (이레 이상이어야 함)" % [back_key, int(pins[back_key])])
+	for key in R14A_PINS:
+		var limit := int(R14A_PINS[key]) - (0 if R14D_EVEN_OK.has(String(key)) else 1)
+		if not pins.has(key) or int(pins[key]) > limit:
+			problems.append("[②] %s = %s (%d 이하여야 함)" % [key, str(pins.get(key, "없음")), limit])
+	return problems
+
+
+## ③ 새 판 여덟은 1~30일 중 제 날 하나에만 ④ 닮은 짝의 날 차이 이레 이상. days[0]이 1일차.
+func _r14d_day_problems(days: Array) -> Array[String]:
+	var problems: Array[String] = []
+	for stem in R14D_BOARDS:
+		var want: int = (R14D_BOARDS[stem] as Array)[0]
+		var got := _stem_days(days, 1, String(stem))
+		if got != [want]:
+			problems.append("[③] %s가 선 날 %s (기대 [%d])" % [stem, str(got), want])
+	for pair in R14D_PAIRS:
+		var first := _stem_days(days, 1, String(pair[0]))
+		var second := _stem_days(days, 1, String(pair[1]))
+		if first.is_empty() or second.is_empty():
+			continue
+		var closest := 9999
+		for a in first:
+			for b in second:
+				closest = mini(closest, absi(a - b))
+		if closest < R14D_PAIR_GAP:
+			problems.append("[④] %s · %s의 가장 가까운 날 차 %d (이레 이상이어야 함)" % [pair[0], pair[1], closest])
+	return problems
+
+
+func t643_late_relay() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	_expect(errs, schedule != null, "[T643] 일정을 읽지 못함")
+	if schedule == null:
+		return _ok(errs)
+	errs.append_array(_r14d_pin_problems(Walk.MIX_PINS))
+	var days30: Array = _real_days(schedule, 1, 30)
+	errs.append_array(_r14d_day_problems(days30))
+	# ⑤ 새 판의 그 날 단이 봇이 잰 단과 같다(tier_for_day는 1단이 0)
+	for stem in R14D_BOARDS:
+		var info: Array = R14D_BOARDS[stem]
+		var board := load("res://data/commissions/variants/%s.tres" % stem) as Commission
+		_expect(errs, board != null and board.opponent != null, "[T643 ⑤] %s를 읽지 못함" % stem)
+		if board == null or board.opponent == null:
+			continue
+		var tier: int = board.opponent.tier_for_day(int(info[0])) + 1
+		_expect(errs, tier == int(info[1]), "[T643 ⑤] %s의 %d일차 단 %d (잰 단 %d)" % [stem, int(info[0]), tier, int(info[1])])
+	# 반증 a · b: 값 사본만 고친다
+	var pins_a: Dictionary = Walk.MIX_PINS.duplicate()
+	pins_a["20-30|repeat_max"] = 3
+	_expect(errs, not _r14d_pin_problems(pins_a).is_empty(), "[T643 반증 a] 20-30 repeat_max 3을 못 잡음")
+	var pins_b: Dictionary = Walk.MIX_PINS.duplicate()
+	pins_b["door|1-30|repeated"] = 10
+	_expect(errs, not _r14d_pin_problems(pins_b).is_empty(), "[T643 반증 b] door 1-30 repeated 10을 못 잡음")
+	# 반증 c · d: 진짜 30날 목록의 사본 배열에서 한 자리를 다른 날로 바꾼다
+	var fake_c: Array = _real_days(schedule, 1, 30)
+	fake_c[24] = schedule.day_for(22)
+	_expect(errs, not _r14d_day_problems(fake_c).is_empty(), "[T643 반증 c] 25번째 자리를 22일차로 바꾼 목록을 못 잡음")
+	var fake_d: Array = _real_days(schedule, 1, 30)
+	fake_d[26] = schedule.day_for(21)
+	var problems_d := _r14d_day_problems(fake_d)
+	var has_third := false
+	var has_fourth := false
+	for line in problems_d:
+		has_third = has_third or line.begins_with("[③]")
+		has_fourth = has_fourth or line.begins_with("[④]")
+	_expect(errs, has_third and has_fourth, "[T643 반증 d] 27번째 자리를 21일차로 바꾼 목록에서 ③ · ④ 모두 못 잡음 %s" % str(problems_d))
 	return _ok(errs)

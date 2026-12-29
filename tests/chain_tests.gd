@@ -12,7 +12,7 @@ const COMMISSION_DIR := "res://data/commissions"
 ## T408의 표: 연계마다 판의 날(번호 차례). 연계 계획마다 줄을 더한다(계획 076 결정 2074 · 2075).
 const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52], "lace": [36, 42, 50, 56], "town_gown": [38, 43, 49, 54], "masterpiece": [46, 51, 58], "wedding": [55, 61, 66], "relic": [62, 67, 73, 78], "physician": [64, 69, 74]}
 ## T429의 알려진 어김(결정 2285): 날 파일 이름 → 까닭 한 줄. 앞 셋의 어김은 데이터를 고치지 않고 INFO로 돌린다.
-const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shove 상대 07 굴리엘모"}
+const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shove 상대 07 굴리엘모", "day_24": "master_show 의뢰인 아고스티노 × milliner_master 상대 05 아고스티노(5584)"}
 ## T428 ③의 표(결정 2267): 연계 → 끝 판의 success_flags 값. 표에 없는 연계는 모든 판이 빔.
 const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.

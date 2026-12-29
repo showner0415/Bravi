@@ -3,15 +3,15 @@
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
 [ext_resource type="Resource" path="res://data/commissions/chains/dojo_2.tres" id="c_dojo_2"]
-[ext_resource type="Resource" path="res://data/commissions/variants/master_sweep.tres" id="c_master_sweep"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_pawn.tres" id="c_usurer_pawn"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron.tres" id="c_draper_apron"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_kept.tres" id="c_draper_apron_s1_kept"]
 [ext_resource type="Resource" path="res://data/commissions/variants/draper_apron_s1_failed.tres" id="c_draper_apron_s1_failed"]
 [ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="c_milliner_hold_pre_mask"]
-[ext_resource type="Resource" path="res://data/commissions/variants/bet_head.tres" id="c_bet_head"]
-[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer.tres" id="c_first_blood_usurer"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet.tres" id="c_throw_bet"]
+[ext_resource type="Resource" path="res://data/commissions/variants/master_sweep.tres" id="c_master_sweep"]
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("c_dojo_2"), ExtResource("c_master_sweep"), ExtResource("c_draper_apron"), ExtResource("c_draper_apron_s1_kept"), ExtResource("c_draper_apron_s1_failed"), ExtResource("c_milliner_hold_pre_mask"), ExtResource("c_bet_head"), ExtResource("c_first_blood_usurer")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("c_dojo_2"), ExtResource("c_usurer_pawn"), ExtResource("c_draper_apron"), ExtResource("c_draper_apron_s1_kept"), ExtResource("c_draper_apron_s1_failed"), ExtResource("c_throw_bet"), ExtResource("c_milliner_hold_pre_mask"), ExtResource("c_master_sweep")])
 base_guests = 5
