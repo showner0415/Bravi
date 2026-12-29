@@ -262,6 +262,10 @@ const K = {
   r5: { arm: 110, E: [-224, -28], G: [-152, -112], dir: 20, fk: 1.2, v: 1, L: 262 },
   r6: { arm: 110, E: [-208, -6], G: [-176, -112], dir: 20, fk: 1.2, v: 1, L: 278 },
   r7: { arm: 110, E: [-212, 34], G: [-176, -110], dir: 20, fk: 1.2, v: 1, L: 278 },
+  // v1.12 n1~n3: P 예비에만 쓰는 팔(대기는 지금 팔). 원점 = 셔츠 어깨 조각 가운데(shoulder (3,-4)), clip = 조끼 진동선 안쪽을 잘라냄, fy = 주먹 조각 뒤집기
+  n1: { arm: 30, E: [-140, 84], G: [-164, -48], dir: 55, fk: 1.2, v: 1, L: 175, clip: 1 },
+  n2: { arm: 30, E: [-178, 8], G: [-142, -116], dir: 48, fk: 1.2, v: 1, L: 182, clip: 1 },
+  n3: { arm: 30, E: [-134, 90], G: [-168, -40], dir: 128, fk: 1.2, v: 1, L: 180, clip: 1 },
 }[AIMV];
 if (K) {
   const n = v => v.toFixed(1), E = K.E, G = K.G;
@@ -289,10 +293,12 @@ if (K) {
     const cuff = `M${side(S, G, 24)} L${side(S, G, -24)}`;
     const shade = `<g style="fill:none;stroke:#A19A7E;stroke-width:13;stroke-linecap:round"><path d="M${side([E[0] * 0.3, E[1] * 0.3], E, -21)} L${side(E, [2 * E[0], 2 * E[1]], -19)}"/></g>`;
     const upL = plain ? seg([0, 0], r0, E, K.v ? 31 : 32, false).line : up.line;
-    return local((plain ? "" : grp(F(wrist, "skin"), L(wrist, "t"))) + `<g class="l">${plain ? "" : wide(pit)}${wide(upL)}${wide(fo.line)}</g><g class="f">${F(up.fill, "l")}${F(fo.fill, "l")}</g>${shade}<g class="l">${L(crease, "t")}${L(cuff, "t")}</g>`);
+    const all = (plain ? "" : grp(F(wrist, "skin"), L(wrist, "t"))) + `<g class="l">${plain ? "" : wide(pit)}${wide(upL)}${wide(fo.line)}</g><g class="f">${F(up.fill, "l")}${F(fo.fill, "l")}</g>${shade}<g class="l">${L(crease, "t")}${L(cuff, "t")}</g>`;
+    // 진동선: 어깨 마개가 조끼 위로 덧대지 않게 (25,-39)-(25,22)-(-4,50)의 바깥만 남긴다
+    return local(K.clip ? `<clipPath id="pit-${plain ? 1 : 0}" clipPathUnits="userSpaceOnUse"><path d="M-600,-600 L25,-600 L25,22 L-4,50 L-4,600 L-600,600 Z"/></clipPath><g clip-path="url(#pit-${plain ? 1 : 0})">${all}</g>` : all);
   };
   // 옛 팔 그림 좌표: 자루 가운데 (-116,130), 날 축 89.4°. 축을 눕혀 거울로 뒤집고(k > 0: 엄지 · 손목의 쪽) dir로 세운다
-  const piece = (name, x, y, w, h, sx, sy, tail = "") => local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir}) scale(${sx},${-sy}) rotate(-89.4) translate(116,-130)">${tail}<image href="../../../assets/art/opponents/gemma/${name}.png" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`);
+  const piece = (name, x, y, w, h, sx, sy, tail = "") => local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir}) scale(${sx},${-sy * (K.fy || 1)}) rotate(-89.4) translate(116,-130)">${tail}<image href="../../../assets/art/opponents/gemma/${name}.png" x="${x}" y="${y}" width="${w}" height="${h}"/></g>`);
   const fistK = () => piece("arm_aim_fist", -196.5, 18, 201, 172, K.fk, K.fk);
   const guardK = () => piece("arm_aim_sword", -197.5, 154, 161, 43, 1.0, 1.08);
   // 날만 날밑(자루에서 45)을 뿌리로 길이 bl · 굵기 bw

@@ -1,6 +1,6 @@
 ﻿# plan 202b v1.10: 팔 후보 k1·k2·k3 — 견본의 armAim 겹 넷을 투명 바탕으로 굽고, 겹을 갈아 끼운 그림 데이터 · 자세 파일을 만들어 compose + measure-v0를 돌린다. 생성 0 · Godot 0.
 # powershell -File armcand.ps1 -Cand k1 [-Shx 3 -Shy 7]   (arm_deg는 견본의 K 표에서 읽는다)
-param([string]$Cand, [double]$Shx = 3, [double]$Shy = 7, [switch]$NoMeasure)
+param([string]$Cand, [double]$Shx = 3, [double]$Shy = 7, [switch]$NoMeasure, [switch]$Rest)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $repo = [IO.Path]::GetFullPath("$PSScriptRoot\..\..\..\.."); $t = $PSScriptRoot
@@ -37,7 +37,10 @@ $b = [Drawing.Bitmap]::new($layers[3].file); $best = -1; $tip = $null
 for ($y = 0; $y -lt $b.Height; $y++) { for ($x = 0; $x -lt $b.Width; $x++) { if ($b.GetPixel($x, $y).A -ge 128) { $d = ($x - $ax) * ($x - $ax) + ($y - $ay) * ($y - $ay); if ($d -gt $best) { $best = $d; $tip = @($x, $y) } } } }
 $b.Dispose(); $layers[3].tip = $tip
 $art = [IO.File]::ReadAllText("$root\s5\gemma_art_final.json") | ConvertFrom-Json
-($art.arms | Where-Object { $_.key -eq 'armAim' }).layers = $layers
+$aim = $art.arms | Where-Object { $_.key -eq 'armAim' }
+# v1.12: 대기는 지금 팔을 새 키 armRest로, armAim은 P 예비의 새 팔
+if ($Rest) { $art.arms = @($art.arms) + @([pscustomobject]@{ key = 'armRest'; rotation = $aim.rotation; layers = $aim.layers }) }
+$aim.layers = $layers
 [IO.File]::WriteAllText("$o\art.json", ($art | ConvertTo-Json -Depth 8), $u)
 $opp = [IO.File]::ReadAllText("$repo\data\opponents\opponent_19.tres", $u)
 $re = '(?s)(\[sub_resource type="Resource" id="pose_p_tell"\].*?)(\r?\n\r?\n)'
@@ -45,6 +48,7 @@ $block = [regex]::Match($opp, $re).Groups[1].Value
 $new = $block -replace '(?m)^arm_deg = .*?(?=\r?$)', "arm_deg = $PArm"
 $new = $new -replace '(?m)^shoulder = .*?(?=\r?$)', "shoulder = Vector2($Shx, $Shy)"
 $opp = $opp.Replace($block, $new)
+if ($Rest) { $opp = $opp -replace '(?s)(id="pose_idle"\].*?arm_art = &")armAim"', '${1}armRest"' }
 [IO.File]::WriteAllText("$o\opp.tres", $opp, $u)
 & powershell -NoProfile -ExecutionPolicy Bypass -File "$t\compose.ps1" -Art "$o\art.json" -Out "$o\composed" -Opp "$o\opp.tres" -PArm $PArm -BowHead 22 -Color | Out-Null
 if ($LASTEXITCODE) { throw 'compose' }
