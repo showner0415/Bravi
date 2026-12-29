@@ -1,0 +1,368 @@
+{
+    "neck":  [
+                 0,
+                 -197.4
+             ],
+    "shoulder":  [
+                     -50,
+                     -168
+                 ],
+    "hand_at":  [
+                    0,
+                    96
+                ],
+    "sword_at":  [
+                     0,
+                     -1
+                 ],
+    "hat_at":  [
+                   0,
+                   -98
+               ],
+    "parts":  {
+                  "legs":  {
+                               "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/legs.png",
+                               "joint":  [
+                                             87,
+                                             27
+                                         ],
+                               "upp":  [
+                                           0.666667,
+                                           0.666667
+                                       ]
+                           },
+                  "torso":  {
+                                "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/torso.png",
+                                "joint":  [
+                                              92,
+                                              301
+                                          ],
+                                "upp":  [
+                                            0.666667,
+                                            0.666667
+                                        ]
+                            },
+                  "head":  {
+                               "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/head.png",
+                               "joint":  [
+                                             66,
+                                             179
+                                         ],
+                               "upp":  [
+                                           0.666667,
+                                           0.666667
+                                       ]
+                           },
+                  "head_oops":  {
+                                    "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/head_oops.png",
+                                    "joint":  [
+                                                  66,
+                                                  179
+                                              ],
+                                    "upp":  [
+                                                0.666667,
+                                                0.666667
+                                            ]
+                                },
+                  "head_dizzy":  {
+                                     "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/head_dizzy.png",
+                                     "joint":  [
+                                                   66,
+                                                   179
+                                               ],
+                                     "upp":  [
+                                                 0.666667,
+                                                 0.666667
+                                             ]
+                                 },
+                  "hat":  {
+                              "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/hat.png",
+                              "joint":  [
+                                            70,
+                                            54
+                                        ],
+                              "upp":  [
+                                          0.666667,
+                                          0.666667
+                                      ]
+                          },
+                  "feather":  {
+                                  "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/feather.png",
+                                  "joint":  [
+                                                -24,
+                                                77
+                                            ],
+                                  "upp":  [
+                                              0.666667,
+                                              0.666667
+                                          ]
+                              },
+                  "arm":  {
+                              "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm.png",
+                              "joint":  [
+                                            29,
+                                            32
+                                        ],
+                              "upp":  [
+                                          0.666667,
+                                          0.666667
+                                      ]
+                          },
+                  "hand":  {
+                               "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/hand.png",
+                               "joint":  [
+                                             30,
+                                             5
+                                         ],
+                               "upp":  [
+                                           0.666667,
+                                           0.666667
+                                       ],
+                               "outline":  [
+                                               10.5,
+                                               6.5,
+                                               49.5,
+                                               6.5,
+                                               55.5,
+                                               23,
+                                               52.5,
+                                               39.5,
+                                               42,
+                                               48.5,
+                                               18,
+                                               48.5,
+                                               7.5,
+                                               39.5,
+                                               4.5,
+                                               23
+                                           ]
+                           },
+                  "sword":  {
+                                "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/sword.png",
+                                "joint":  [
+                                              36,
+                                              299
+                                          ],
+                                "upp":  [
+                                            0.666667,
+                                            0.666667
+                                        ],
+                                "tip":  [
+                                            36,
+                                            4.4
+                                        ]
+                            }
+              },
+    "arms":  [
+                 {
+                     "key":  "armUp",
+                     "rotation":  180,
+                     "layers":  [
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_up_sword.png",
+                                        "joint":  [
+                                                      75.5,
+                                                      915
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "tip":  [
+                                                    76,
+                                                    6
+                                                ],
+                                        "part":  "-1"
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_up.png",
+                                        "joint":  [
+                                                      48.5,
+                                                      248
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "part":  3
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_up_fist.png",
+                                        "joint":  [
+                                                      50.5,
+                                                      358
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "outline":  [
+                                                        15,
+                                                        -1,
+                                                        85,
+                                                        -1,
+                                                        96,
+                                                        27,
+                                                        91,
+                                                        77,
+                                                        51,
+                                                        91,
+                                                        11,
+                                                        75,
+                                                        7,
+                                                        25
+                                                    ],
+                                        "part":  4
+                                    }
+                                ]
+                 },
+                 {
+                     "key":  "armThrust",
+                     "rotation":  0,
+                     "layers":  [
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_thrust.png",
+                                        "joint":  [
+                                                      49.5,
+                                                      56
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "part":  3
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_thrust_fist.png",
+                                        "joint":  [
+                                                      49.5,
+                                                      -69
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "outline":  [
+                                                        13,
+                                                        4,
+                                                        83,
+                                                        4,
+                                                        94,
+                                                        32,
+                                                        89,
+                                                        141,
+                                                        49,
+                                                        155,
+                                                        9,
+                                                        139,
+                                                        5,
+                                                        30
+                                                    ],
+                                        "part":  4
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_thrust_sword.png",
+                                        "joint":  [
+                                                      113.5,
+                                                      -162
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "part":  "-1"
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_thrust_blade.png",
+                                        "joint":  [
+                                                      -50.5,
+                                                      -184
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "tip":  [
+                                                    125,
+                                                    89
+                                                ],
+                                        "part":  "-1"
+                                    }
+                                ]
+                 },
+                 {
+                     "key":  "armAim",
+                     "rotation":  0,
+                     "layers":  [
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_aim.png",
+                                        "joint":  [
+                                                      51.5,
+                                                      55
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "part":  3
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_aim_fist.png",
+                                        "joint":  [
+                                                      51.5,
+                                                      -115
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "outline":  [
+                                                        15,
+                                                        4,
+                                                        85,
+                                                        4,
+                                                        96,
+                                                        32,
+                                                        91,
+                                                        142,
+                                                        51,
+                                                        156,
+                                                        11,
+                                                        140,
+                                                        7,
+                                                        30
+                                                    ],
+                                        "part":  4
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_aim_sword.png",
+                                        "joint":  [
+                                                      83.5,
+                                                      -217
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "part":  "-1"
+                                    },
+                                    {
+                                        "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_aim_blade.png",
+                                        "joint":  [
+                                                      -42.5,
+                                                      -121
+                                                  ],
+                                        "upp":  [
+                                                    0.42,
+                                                    0.42
+                                                ],
+                                        "tip":  [
+                                                    197,
+                                                    7
+                                                ],
+                                        "part":  "-1"
+                                    }
+                                ]
+                 }
+             ]
+}

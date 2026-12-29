@@ -1,5 +1,5 @@
 ﻿# plan 202b work 0(4): ruler 1g (a..f) on torso + legs + head (0 deg, no arm/hand/sword/hat). 1 px = 1 rig unit. Out-of-repo measuring script.
-param([string]$Repo = 'C:\godot\bravi-arttools', [string]$Out = "$env:TEMP\bravi-style\202b", [switch]$SelfCheck)
+param([string]$Repo = 'C:\godot\bravi-arttools', [string]$Out = "$env:TEMP\bravi-style\202b", [switch]$SelfCheck, [string]$Json = '')
 $ErrorActionPreference = 'Stop'
 $inv = [Globalization.CultureInfo]::InvariantCulture
 Add-Type -AssemblyName System.Drawing
@@ -17,6 +17,10 @@ public class Img {
   public int Width(int y0,int y1,bool max){ int r=max?0:int.MaxValue; for(int y=y0;y<=y1;y++){ var e=Ext(y); if(e==null) continue; int w=e[1]-e[0]+1; r=max?Math.Max(r,w):Math.Min(r,w);} return r==int.MaxValue?0:r; }
   public double Gap(int y0,int y1){ var l=new List<double>(); for(int y=y0;y<=y1;y++){ var e=Ext(y); if(e==null) continue; int run=0,best=0; for(int u=e[0];u<=e[1];u++){ if(!A(u,y)){run++; if(run>best)best=run;} else run=0; } l.Add(best);} if(l.Count==0) return 0; l.Sort(); return l[l.Count/2]; }
   public double Slope(double S){ double sum=0; int n=0; foreach(int side in new int[]{-1,1}){ double sx=0,sy=0,sxx=0,sxy=0; int m=0; for(int k=(int)(0.22*S);k<=(int)(0.42*S);k++){ int u=side*k; for(int y=-OY;y<0;y++){ if(A(u,y)){ sx+=k; sy+=y; sxx+=(double)k*k; sxy+=(double)k*y; m++; break; } } } if(m>2){ sum+=Math.Atan((m*sxy-sx*sy)/(m*sxx-sx*sx))*180/Math.PI; n++; } } return n==0?double.NaN:sum/n; }
+  // plan 202b 1b second reading: top edge line fit per side and x range (lo..hi as fraction of S). + = falling outward
+  public double SlopeSide(double S,double lo,double hi,int side){ double sx=0,sy=0,sxx=0,sxy=0; int m=0; for(int k=(int)Math.Round(lo*S);k<=(int)Math.Round(hi*S);k++){ int u=side*k; for(int y=-OY;y<0;y++){ if(A(u,y)){ sx+=k; sy+=y; sxx+=(double)k*k; sxy+=(double)k*y; m++; break; } } } return m<=2?double.NaN:Math.Atan((m*sxy-sx*sy)/(m*sxx-sx*sx))*180/Math.PI; }
+  // inner .. outer range of the four values: L 0.22-0.42, R 0.22-0.42, L 0.15-0.32, R 0.15-0.32
+  public double[] Four(double S){ return new double[]{ SlopeSide(S,0.22,0.42,-1), SlopeSide(S,0.22,0.42,1), SlopeSide(S,0.15,0.32,-1), SlopeSide(S,0.15,0.32,1) }; }
   public double[] Sym(int y0,int y1){ var l=new List<double>(); for(int y=y0;y<=y1;y++){ var e=Ext(y); if(e==null) continue; l.Add(Math.Abs((-e[0])-e[1])); } if(l.Count==0) return new double[]{0,0,0}; l.Sort(); return new double[]{ l[l.Count/2], l[(int)(l.Count*0.9)], l[l.Count-1]}; }
   double[] Med(int y0,int y1){ var c=new List<byte>[]{new List<byte>(),new List<byte>(),new List<byte>()}; for(int y=y0;y<y1;y++) for(int x=0;x<W;x++){ if(!A(x-OX,y)) continue; int o=((y+OY)*W+x)*4; for(int k=0;k<3;k++) c[k].Add(P[o+k]); } if(c[0].Count<50) return null; var r=new double[3]; for(int k=0;k<3;k++){ c[k].Sort(); r[2-k]=c[k][c[k].Count/2]/255.0; } return r; }
   public double[] Boot(int y0,int y1){ double best=0; int at=0,last=0; for(int y=y0;y<=y1;y++){ var a=Med(y-20,y); var b=Med(y,y+20); if(a==null||b==null) continue; double d=Math.Sqrt(Math.Pow(a[0]-b[0],2)+Math.Pow(a[1]-b[1],2)+Math.Pow(a[2]-b[2],2)); if(d>best+1e-9){best=d;at=y;last=y;} else if(d>best-1e-9){last=y;} } return new double[]{best,(at+last)/2}; }
@@ -71,8 +75,10 @@ function F($v, $d = 1) { ([double]$v).ToString("F$d", $inv) }
 function Measure-Body($all, $torso, $legs, [double]$foot) {
   $S = $all.Width(-175, -120, $true); $W = $all.Width(-80, -20, $false); $H = $all.Width(5, 40, $true)
   $gap = $all.Gap(105, 125); $Fw = $legs.Width([int]($foot - 20), [int]$foot, $true)
-  $boot = $legs.Boot(110, 145); $sym = $torso.Sym(-175, 20); $ang = $torso.Slope($S)
-  @{ S = $S; A = $ang; W = $W; H = $H; WS = $W / $S; HS = $H / $S; Gap = $gap; FS = $Fw / $S; Boot = $boot[0]; BootY = $boot[1]; Sym = $sym }
+  $boot = $legs.Boot(110, 145); $sym = $torso.Sym(-175, 20); $ang = $torso.Slope($S); $four = $torso.Four($S)
+  # 1d': gap between the legs 10..30 rows below the boot top
+  $gap2 = $all.Gap([int]($boot[1] + 10), [int]($boot[1] + 30))
+  @{ Four = $four; Gap2 = $gap2; S = $S; A = $ang; W = $W; H = $H; WS = $W / $S; HS = $H / $S; Gap = $gap; FS = $Fw / $S; Boot = $boot[0]; BootY = $boot[1]; Sym = $sym }
 }
 
 if ($SelfCheck) {
@@ -93,6 +99,22 @@ if ($SelfCheck) {
   return
 }
 
+function Read-ArtJson([string]$path) {
+  $j = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $art = @{ neck = @($j.neck); hat_at = @($j.hat_at) }
+  foreach ($k in 'legs', 'torso', 'head', 'hat') { $p = $j.parts.$k; $art[$k] = @{ File = $p.file; J = @($p.joint); U = @($p.upp) } }
+  return $art
+}
+if ($Json) {
+  $a = Read-ArtJson $Json
+  $all = Render @(@{ P = $a.legs; At = @(0, 0) }, @{ P = $a.torso; At = @(0, 0) }, @{ P = $a.head; At = $a.neck })
+  $torso = Render @(, @{ P = $a.torso; At = @(0, 0) }); $legs = Render @(, @{ P = $a.legs; At = @(0, 0) })
+  $lh = New-Object Drawing.Bitmap($a.legs.File); $foot = ($lh.Height - $a.legs.J[1]) * $a.legs.U[1]; $lh.Dispose()
+  $m = Measure-Body $all $torso $legs $foot
+  $top = -$a.neck[1] + $a.head.J[1] * $a.head.U[1]; $mid = $top - $a.head.J[1] * $a.head.U[1] / 2; $hat = -$a.neck[1] - $a.hat_at[1] + $a.hat.J[1] * $a.hat.U[1]
+  "S=$($m.S) W=$($m.W) H=$($m.H) W/S=$(F $m.WS 3) H/S=$(F $m.HS 3) slopes(L22,R22,L15,R15)=$(($m.Four | ForEach-Object { F $_ 1 }) -join ',') slopeMean=$(F (($m.Four | Measure-Object -Average).Average) 2) gap=$($m.Gap) gap2=$($m.Gap2) F/S=$(F $m.FS 3) boot=$(F $m.Boot 3)@$($m.BootY) sym=$(($m.Sym | ForEach-Object { F $_ 0 }) -join '/') neck=$($a.neck[1]) top=$(F $top 2) foot=$(F $foot 2) height=$(F ($top + $foot) 2) headMid=$(F $mid 2) hatTop=$(F $hat 2)"
+  return
+}
 $rows = @()
 foreach ($f in Get-ChildItem "$Repo\data\opponents\opponent_*.tres" | Sort-Object Name) {
   if ($f.BaseName -notmatch '^opponent_\d+$' -or $f.BaseName -eq 'opponent_19') { continue }
@@ -123,6 +145,9 @@ foreach ($m in $rows) {
   $y = { param($x) if ($x) { 'O' } else { '-' } }
   $md += "| $($m.Id) | $($m.Art) | $($m.S) | $(F $m.A) | $($m.W) | $(F $m.WS 2) | $($m.H) | $(F $m.HS 2) | $($m.Gap) | $(F $m.FS 2) | $(F $m.Boot 3)@$($m.BootY) | $(($m.Sym | ForEach-Object { F $_ 0 }) -join '/') | $(& $y $b) | $(& $y $c) | $(& $y $d) | $(& $y $e) | $n |"
 }
+$md += ''; $md += '## 어깨 윗변 각 — 둘째 읽기(좌우 따로, 두 x 구간). + 가 처짐'; $md += ''; $md += '| 그림 | S | 0.22~0.42S 왼 / 오른 | 0.15~0.32S 왼 / 오른 | ⓓ''(장화 윗선 아래 10~30) |'; $md += '|---|---|---|---|---|'
+function N($v) { ([Math]::Round([double]$v, 1)).ToString($inv) }
+foreach ($m in $rows) { $md += "| $($m.Art) | $($m.S) | $(N $m.Four[0]) / $(N $m.Four[1]) | $(N $m.Four[2]) / $(N $m.Four[3]) | $($m.Gap2) |" }
 $md += ''; $md += "ⓑ 표의 O는 <= 12만 본 것. 계획의 둘째 조건(열 여자 넷의 가장 작은 값 이하)은 여자 넷의 최소가 $(F $minA)(어깨 끝이 목 옆보다 높음)이라 그대로 대면 어느 곧은 어깨도 넘지 못한다. 각 정의: 몸통 조각만, |x| = 0.22S~0.42S의 열마다 맨 윗 칠에 직선 맞춤, 좌우 평균, +가 처짐."
 $ws = $rows | Where-Object { $women -contains $_.Art }
 $sv = @($ws | ForEach-Object { $_.S } | Sort-Object)

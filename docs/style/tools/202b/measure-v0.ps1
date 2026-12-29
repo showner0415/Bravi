@@ -1,7 +1,8 @@
 # 202b work0-7: V0 numbers from probe masks and shots. Writes lines to stdout.
+param([string]$V = "$env:TEMP\bravi-202b\v0", [string]$SwordPng = 'C:\godot\bravi-arttools\assets\art\opponents\serafina\sword.png', [string]$SwordJointTip = 'joint=59/345,tip=58.5/3.5', [string]$ProbeDir = '')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$v = "$env:TEMP\bravi-202b\v0"; $p = "$v\probe"
+$v = $V; $p = "$v\probe"; if ($ProbeDir) { $p = $ProbeDir }
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
 public class Img {
@@ -179,7 +180,7 @@ foreach ($d in 'engage','close') { $n = "idle-$d"; $c = [Img]::Load("$p\$n.comp.
     $desc = (0..7 | Where-Object { $u[$_] -ge 0.02 } | ForEach-Object { "$($names[$_])=$('{0:0.00}' -f $u[$_])" }) -join ' '
     "lowband,$d,$cell,at=$(F $at[0])/$(F $at[1]),$desc" } }
 "## ring contrast (19): every ring found in pattern shots, engage"
-foreach ($tier in 1, 5) { foreach ($f in Get-ChildItem "$v\pat-gemma-t$tier" -Filter '*-engage.png' | Sort-Object Name) {
+foreach ($tier in 1, 5) { foreach ($f in Get-ChildItem "$v\pat-gemma-t$tier" -Filter '*-engage.png' -ErrorAction SilentlyContinue | Sort-Object Name) {
   $im = [Img]::Load($f.FullName)
   foreach ($cell in '0_0','1_0','2_0','0_1','1_1','2_1','0_2','1_2','2_2') { $at = $meta.'idle-engage'.rings.$cell
     if ([Img]::RingHit($im, $at[0], $at[1], 26, 0) -ge 0.55) { "ring,t$tier,$($f.BaseName),$cell,mark,$('{0:0.000}' -f [Img]::RingContrast($im, $at[0], $at[1], 26, 0))" }
@@ -191,9 +192,9 @@ foreach ($st in 'piazza','alley','court') { foreach ($k in 'idle','q','p','big',
   $im = [Img]::Load("$p\$n@$st.png"); $body = [Img]::Or([Img]::Or((Get-M $n 'torso'), (Get-M $n 'legs')), (Get-M $n 'sleeve'))
   $b = [Img]::Bury($im, $body, (Get-Fig $n)); "bury,$st,$n,body=$('{0:0.000}' -f $b[0]),around=$('{0:0.000}' -f $b[1]),diff=$('{0:0.000}' -f [math]::Abs($b[0]-$b[1]))" } }
 "## J ruler (plain sword.png, cutl-engage)"
-$sw = [Drawing.Bitmap]::new('C:\godot\bravi-arttools\assets\art\opponents\serafina\sword.png')
+$sw = [Drawing.Bitmap]::new($SwordPng)
 $widths = foreach ($y in 0..($sw.Height-1)) { $n = 0; foreach ($x in 0..($sw.Width-1)) { if ($sw.GetPixel($x,$y).A -ge 128) { $n++ } }; $n }
-"sword_png,$($sw.Width)x$($sw.Height),joint=59/345,tip=58.5/3.5"
+"sword_png,$($sw.Width)x$($sw.Height),$SwordJointTip"
 "sword_rows(y:width every 5 from 260)," + ((260..($sw.Height-1) | Where-Object { $_ % 5 -eq 0 } | ForEach-Object { "$($_):$($widths[$_])" }) -join ' ')
 $sw.Dispose()
 $fistm = Get-M 'cutl-engage' 'fist'
@@ -202,3 +203,13 @@ foreach ($l in Get-Content "$p\sword_texels.csv") { $a = $l.Split(','); $y = [in
   $rows[$y][0]++; $xx = [int]$a[2]; $yy = [int]$a[3]; if ($xx -ge 0 -and $yy -ge 0 -and $xx -lt 1280 -and $yy -lt 720 -and -not $fistm[$yy*1280+$xx]) { $rows[$y][1]++ } }
 "sword_cover(y:opaque/not-under-fist every 5 from 240)," + (($rows.Keys | Sort-Object | Where-Object { $_ -ge 240 -and $_ % 5 -eq 0 } | ForEach-Object { "$($_):$($rows[$_][0])/$($rows[$_][1])" }) -join ' ')
 "scale,engage=$($meta.'cutl-engage'.scale),close=$($meta.'cutl-close'.scale)"
+
+"## work 1 additions: pose D head line (head point inside head row 0..240, margin >= 5.1), pose G blade view difference, pose H shoulder change"
+foreach ($d in 'engage','close') { foreach ($k in 'idle','thrust','cutl','cutr','big','double','p','q','bow') { $n = "$k-$d"
+  if ($meta.$n.head_pt) { $y = [double]$meta.$n.head_pt[1]; $src = 'contact_point' } else { $y = ($S[$n].head[5] + $S[$n].head[6]) / 2; $src = 'head mask box' }
+  "poseD,$n,headPtY=$(F $y),margin=$(F (240 - $y)),ok=$((240 - $y) -ge 5.1),source=$src" } }
+function Get-Free($pose, [string[]]$classes) { $body = [Img]::Or([Img]::Or((Get-M $pose 'head'), (Get-M $pose 'torso')), [Img]::Or([Img]::Or((Get-M $pose 'legs'), (Get-M $pose 'sleeve')), (Get-M $pose 'fist')))
+  $m = Get-M $pose $classes[0]; for ($i = 1; $i -lt $classes.Count; $i++) { $m = [Img]::Or($m, (Get-M $pose $classes[$i])) }; $free = [Img]::Sub($m, $body); if ([Img]::Stat($free)[0] -gt 0) { [Img]::Extent($free) } else { 0 } }
+foreach ($d in 'engage','close') { $pb = Get-Free "p-$d" @('blade'); $tb = Get-Free "thrust-$d" @('blade','sword'); "pvt,bg,$d,p_blade=$(F $pb),thrust_weapon=$(F $tb),diff=$(F ($pb - $tb))" }
+$hd = @{}; foreach ($k in 'idle','q') { $t2 = Get-M "$k-engage" 'torso'; $ts = [Img]::Stat($t2); $tops = foreach ($fr in 0.15, 0.85) { $x = [int]($ts[3] + $fr * ($ts[4] - $ts[3])); $y = 0; while ($y -lt 720 -and -not $t2[$y*1280+$x]) { $y++ }; $y }; $hd[$k] = $tops[1] - $tops[0] }
+"poseH2,q,shoulder_diff_change_from_idle=$($hd.q - $hd.idle) (<=2)"

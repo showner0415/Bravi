@@ -1,0 +1,216 @@
+pos,idle-engage,art=armAim,fist=611.2/337.7,tip=634.9/370.8,headC=640.1/207.2,headY=152..271,figX=579..709,figY=152..631
+pos,stagger-engage,art=Arm,fist=609.0/413.2,tip=652.5/579.6,headC=662.8/212.2,headY=157..277,figX=584..711,figY=157..631
+pos,thrust-engage,art=Arm,fist=499.8/290.6,tip=660.3/305.4,headC=640.1/207.2,headY=152..271,figX=468..709,figY=152..631
+pos,cutl-engage,art=Arm,fist=506.7/243.8,tip=341.6/199.3,headC=640.1/207.2,headY=152..271,figX=342..709,figY=152..631
+pos,cutr-engage,art=Arm,fist=717.9/284.3,tip=841.3/167.6,headC=640.1/207.2,headY=152..271,figX=596..842,figY=152..631
+pos,big-engage,art=armUp,fist=541.3/192.4,tip=429.6/8.9,headC=623.5/207.8,headY=152..273,figX=429..705,figY=8..631
+pos,double-engage,art=Arm,fist=499.8/290.6,tip=660.3/305.4,headC=640.1/207.2,headY=152..271,figX=468..709,figY=152..631
+pos,p-engage,art=armAim,fist=554.1/289.3,tip=523.8/315.4,headC=640.1/207.2,headY=152..271,figX=476..709,figY=152..631
+pos,q-engage,art=armUp,fist=605.5/174.3,tip=598.6/-40.6,headC=640.1/207.2,headY=152..271,figX=579..709,figY=0..631
+pos,bow-engage,art=armUp,fist=605.5/174.3,tip=598.6/-40.6,headC=658.2/210.4,headY=155..276,figX=579..709,figY=0..631
+pos,thrust_strike-engage,art=Arm,fist=682.8/340.3,tip=700.3/526.9,headC=639.8/198.0,headY=137..310,figX=594..728,figY=137..640
+pos,qmid-engage,art=Arm,fist=638.8/323.6,tip=640.4/565.5,headC=640.1/198.8,headY=137..306,figX=593..712,figY=137..640
+pos,idle-close,art=armAim,fist=602.8/335.6,tip=633.4/378.6,headC=640.1/167.1,headY=95..250,figX=561..729,figY=95..715
+pos,stagger-close,art=Arm,fist=600.0/433.6,tip=656.1/648.8,headC=669.5/173.5,headY=102..258,figX=567..732,figY=102..715
+pos,thrust-close,art=Arm,fist=458.7/274.9,tip=666.2/294.0,headC=640.1/167.1,headY=95..250,figX=417..729,figY=95..715
+pos,cutl-close,art=Arm,fist=467.7/214.4,tip=253.8/156.6,headC=640.1/167.1,headY=95..250,figX=254..729,figY=95..715
+pos,cutr-close,art=Arm,fist=740.9/266.9,tip=900.5/115.6,headC=640.1/167.1,headY=95..250,figX=583..901,figY=95..715
+pos,big-close,art=armUp,fist=512.6/147.7,tip=368.2/-90.1,headC=618.7/167.8,headY=95..252,figX=413..725,figY=0..715
+pos,double-close,art=Arm,fist=458.7/274.9,tip=666.2/294.0,headC=640.1/167.1,headY=95..250,figX=417..729,figY=95..715
+pos,p-close,art=armAim,fist=528.9/273.2,tip=489.5/306.8,headC=640.1/167.1,headY=95..250,figX=428..729,figY=95..715
+pos,q-close,art=armUp,fist=595.2/124.4,tip=585.7/-153.8,headC=640.1/167.1,headY=95..250,figX=561..729,figY=0..715
+pos,bow-close,art=armUp,fist=595.2/124.4,tip=585.7/-153.8,headC=663.6/171.0,headY=99..256,figX=561..729,figY=0..715
+pos,thrust_strike-close,art=Arm,fist=698.9/347.2,tip=718.0/580.6,headC=639.8/155.0,headY=76..340,figX=580..754,figY=76..719
+pos,qmid-close,art=Arm,fist=638.4/352.8,tip=640.5/630.5,headC=640.1/158.1,headY=76..336,figX=580..734,figY=76..719
+## pose A (engage): pair,fist_dist,tip_dist
+pose,thrust~cutl,47.3,335.9
+pose,thrust~cutr,218.1,227.5
+pose,thrust~big,106.6,375.7
+pose,thrust~double,0.0,0.0
+pose,thrust~p,54.3,136.9
+pose,thrust~q,157.1,351.5
+pose,thrust~bow,157.1,351.5
+pose,cutl~cutr,215.0,500.7
+pose,cutl~big,61.9,209.7
+pose,cutl~double,47.3,335.9
+pose,cutl~p,65.8,216.0
+pose,cutl~q,120.7,351.6
+pose,cutl~bow,120.7,351.6
+pose,cutr~big,199.1,441.2
+pose,cutr~double,218.1,227.5
+pose,cutr~p,163.8,350.2
+pose,cutr~q,157.3,319.7
+pose,cutr~bow,157.3,319.7
+pose,big~double,106.6,375.7
+pose,big~p,97.8,320.6
+pose,big~q,66.7,176.1
+pose,big~bow,66.7,176.1
+pose,double~p,54.3,136.9
+pose,double~q,157.1,351.5
+pose,double~bow,157.1,351.5
+pose,p~q,126.0,363.8
+pose,p~bow,126.0,363.8
+pose,q~bow,0.0,0.0
+## pose B: tip y vs head top
+poseB,big,tipY=8.9,headTop=152,above=True
+poseB,q,tipY=-40.6,headTop=152,above=True
+## pose C / face: arm+fist+weapon pixels over head mask
+face,thrust-engage,0
+face,cutl-engage,0
+face,cutr-engage,43
+face,big-engage,0
+face,double-engage,0
+face,p-engage,0
+face,q-engage,1754
+face,bow-engage,174
+face,thrust-close,0
+face,cutl-close,0
+face,cutr-close,70
+face,big-close,0
+face,double-close,0
+face,p-close,0
+face,q-close,2908
+face,bow-close,270
+## pose E: tip x - 640
+poseE,thrust_strike-engage,60.3
+poseE,qmid-engage,0.4
+poseE,thrust_strike-close,78.0
+poseE,qmid-close,0.5
+## bow (q vs bow): head centre move, face bottom drop
+bow,engage,centre=18.4,bottom_drop=5,top_drop=3,head_h=119
+bow,close,centre=23.8,bottom_drop=6,top_drop=4,head_h=155
+## pose H: q weapon angle from vertical (fist->tip), torso top edge height diff (15%/85% of torso width)
+poseH,q,angle=-1.8,shoulderTop=265/315,diff=50
+poseH,bow,angle=-1.8,shoulderTop=265/315,diff=50
+poseH,big,angle=-31.3,shoulderTop=245/312,diff=67
+poseH,idle,angle=144.4,shoulderTop=265/315,diff=50
+## float: background pixels between head and torso in neck columns
+float,idle-engage,0
+float,big-engage,0
+float,q-engage,0
+float,bow-engage,0
+float,stagger-engage,0
+float,idle-close,0
+float,big-close,0
+float,q-close,0
+float,bow-close,0
+float,stagger-close,0
+## aimblade: weapon pixels on bare background (not over head/torso/legs/sleeve/fist)
+aimblade,p-engage,blade,drawn_px=265,free_px=264,free_len=40.2,len_all=40.2
+aimblade,p-engage,sword,drawn_px=3211,free_px=3205,free_len=79.2,len_all=79.2
+aimblade,p-engage,weapon,drawn_px=3472,free_px=3465,free_len=92.2,len_all=92.2
+aimblade,p-engage,blade_over_head=0
+aimblade,p-close,blade,drawn_px=446,free_px=444,free_len=54.1,len_all=54.1
+aimblade,p-close,sword,drawn_px=5342,free_px=5339,free_len=103.0,len_all=103.0
+aimblade,p-close,weapon,drawn_px=5780,free_px=5775,free_len=121.1,len_all=121.1
+aimblade,p-close,blade_over_head=0
+aimblade,thrust-engage,blade,drawn_px=0,free_px=0,free_len=0.0,len_all=0.0
+aimblade,thrust-engage,sword,drawn_px=3233,free_px=946,free_len=136.5,len_all=192.0
+aimblade,thrust-engage,weapon,drawn_px=3233,free_px=946,free_len=136.5,len_all=192.0
+aimblade,thrust-engage,blade_over_head=0
+aimblade,thrust-close,blade,drawn_px=0,free_px=0,free_len=0.0,len_all=0.0
+aimblade,thrust-close,sword,drawn_px=5388,free_px=1609,free_len=177.9,len_all=249.3
+aimblade,thrust-close,weapon,drawn_px=5388,free_px=1609,free_len=177.9,len_all=249.3
+aimblade,thrust-close,blade_over_head=0
+aimblade,idle-engage,blade,drawn_px=267,free_px=0,free_len=0.0,len_all=41.2
+aimblade,idle-engage,sword,drawn_px=3212,free_px=1163,free_len=63.3,len_all=79.6
+aimblade,idle-engage,weapon,drawn_px=3474,free_px=1163,free_len=63.3,len_all=92.8
+aimblade,idle-engage,blade_over_head=0
+aimblade,idle-close,blade,drawn_px=444,free_px=0,free_len=0.0,len_all=53.4
+aimblade,idle-close,sword,drawn_px=5341,free_px=1985,free_len=83.0,len_all=103.2
+aimblade,idle-close,weapon,drawn_px=5779,free_px=1985,free_len=83.0,len_all=120.4
+aimblade,idle-close,blade_over_head=0
+## G2 arm-torso gap (idle, cutl plain arm): background_px,rows_with_gap,rows
+gap,idle-engage,9,1,85
+gap,idle-close,10,1,110
+gap,cutl-engage,1349,28,53
+## contact points: what is under them (comp), nearest other-class distance
+contact,idle-engage,torso_pt,at=657/351,on=torso,margin=5
+contact,idle-engage,legs_pt,at=640/535,on=legs,margin=36
+contact,idle-close,torso_pt,at=662/353,on=torso,margin=7
+contact,idle-close,legs_pt,at=640/591,on=legs,margin=47
+contact,big-engage,torso_pt,at=650/350,on=torso,margin=44
+contact,big-engage,legs_pt,at=640/535,on=legs,margin=36
+contact,p-engage,torso_pt,at=657/351,on=torso,margin=45
+contact,p-engage,legs_pt,at=640/535,on=legs,margin=36
+contact,q-engage,torso_pt,at=657/351,on=torso,margin=45
+contact,q-engage,legs_pt,at=640/535,on=legs,margin=36
+## ring cells (dir_height: dir 0 left 1 mid 2 right; height 0 high 1 mid 2 low): screen centre and share under disc r<=34
+band_radius,engage,43.2
+lowband,engage,0_0,at=370.0/146.4,none=1.00
+lowband,engage,1_0,at=640.0/146.4,none=0.67 head=0.33
+lowband,engage,2_0,at=910.0/146.4,none=1.00
+lowband,engage,0_1,at=370.0/296.4,none=1.00
+lowband,engage,1_1,at=640.0/296.4,head=0.08 torso=0.69 sleeve=0.23
+lowband,engage,2_1,at=910.0/296.4,none=1.00
+lowband,engage,0_2,at=370.0/526.4,none=1.00
+lowband,engage,1_2,at=640.0/526.4,legs=1.00
+lowband,engage,2_2,at=910.0/526.4,none=1.00
+band_radius,close,43.2
+lowband,close,0_0,at=370.0/176.4,none=1.00
+lowband,close,1_0,at=640.0/176.4,head=1.00
+lowband,close,2_0,at=910.0/176.4,none=1.00
+lowband,close,0_1,at=370.0/326.4,none=1.00
+lowband,close,1_1,at=640.0/326.4,torso=0.69 sleeve=0.05 fist=0.21 blade=0.06
+lowband,close,2_1,at=910.0/326.4,none=1.00
+lowband,close,0_2,at=370.0/556.4,none=1.00
+lowband,close,1_2,at=640.0/556.4,legs=1.00
+lowband,close,2_2,at=910.0/556.4,none=1.00
+## ring contrast (19): every ring found in pattern shots, engage
+ring,t1,opponent_19-t1-p0-l0-engage,1_1,mark,0.460
+ring,t1,opponent_19-t1-p0-l1-engage,1_2,mark,0.465
+ring,t1,opponent_19-t1-p0-l2-engage,1_1,now-band,0.741
+ring,t1,opponent_19-t1-p0-l3-engage,0_2,now-band,0.760
+ring,t1,opponent_19-t1-p0-l3-engage,1_2,mark,0.449
+ring,t5,opponent_19-t5-p0-l0-engage,1_1,mark,0.460
+ring,t5,opponent_19-t5-p0-l1-engage,1_2,mark,0.465
+ring,t5,opponent_19-t5-p0-l2-engage,2_2,mark,0.966
+ring,t5,opponent_19-t5-p0-l3-engage,1_2,now-band,0.718
+ring,t5,opponent_19-t5-p0-l4-engage,0_2,now-band,0.758
+ring,t5,opponent_19-t5-p0-l5-engage,1_1,now-band,0.742
+ring,t5,opponent_19-t5-p0-l6-engage,0_2,now-band,0.760
+ring,t5,opponent_19-t5-p0-l6-engage,1_2,mark,0.449
+ring,t5,opponent_19-t5-p1-l0-engage,1_2,now-band,0.753
+## bury: |Y(body) - Y(surround 8px)| on stage
+bury,piazza,idle-engage,body=0.431,around=0.233,diff=0.198
+bury,piazza,q-engage,body=0.638,around=0.244,diff=0.394
+bury,piazza,p-engage,body=0.639,around=0.226,diff=0.413
+bury,piazza,big-engage,body=0.471,around=0.247,diff=0.225
+bury,piazza,thrust-engage,body=0.637,around=0.229,diff=0.408
+bury,alley,idle-engage,body=0.431,around=0.229,diff=0.203
+bury,alley,q-engage,body=0.639,around=0.237,diff=0.401
+bury,alley,p-engage,body=0.639,around=0.225,diff=0.415
+bury,alley,big-engage,body=0.471,around=0.233,diff=0.238
+bury,alley,thrust-engage,body=0.637,around=0.225,diff=0.413
+bury,court,idle-engage,body=0.431,around=0.259,diff=0.172
+bury,court,q-engage,body=0.639,around=0.261,diff=0.377
+bury,court,p-engage,body=0.639,around=0.261,diff=0.379
+bury,court,big-engage,body=0.472,around=0.262,diff=0.210
+bury,court,thrust-engage,body=0.637,around=0.261,diff=0.377
+## J ruler (plain sword.png, cutl-engage)
+sword_png,119x403,joint=59/345,tip=58.5/3.5
+sword_rows(y:width every 5 from 260),260:30 265:30 270:30 275:30 280:30 285:30 290:30 295:30 300:30 305:30 310:30 315:98 320:109 325:113 330:113 335:109 340:97 345:27 350:27 355:27 360:27 365:27 370:23 375:31 380:33 385:33 390:30 395:23 400:0
+sword_cover(y:opaque/not-under-fist every 5 from 240),240:30/30 245:30/30 250:30/30 255:30/30 260:30/30 265:30/30 270:30/30 275:30/30 280:30/30 285:30/30 290:30/30 295:30/30 300:30/30 305:30/30 310:30/30 315:98/98 320:109/109 325:113/102 330:113/62 335:109/47 340:97/31 345:27/0 350:27/0 355:27/0 360:27/0 365:27/0 370:23/0 375:31/0 380:33/0 385:33/18 390:30/30 395:23/23
+scale,engage=0.850000023841858,close=1.10000002384186
+## work 1 additions: pose D head line (head point inside head row 0..240, margin >= 5.1), pose G blade view difference, pose H shoulder change
+poseD,idle-engage,headPtY=211.5,margin=28.5,ok=True,source=head mask box
+poseD,thrust-engage,headPtY=211.5,margin=28.5,ok=True,source=head mask box
+poseD,cutl-engage,headPtY=211.5,margin=28.5,ok=True,source=head mask box
+poseD,cutr-engage,headPtY=211.5,margin=28.5,ok=True,source=head mask box
+poseD,big-engage,headPtY=212.5,margin=27.5,ok=True,source=head mask box
+poseD,double-engage,headPtY=211.5,margin=28.5,ok=True,source=head mask box
+poseD,p-engage,headPtY=211.5,margin=28.5,ok=True,source=head mask box
+poseD,q-engage,headPtY=211.5,margin=28.5,ok=True,source=head mask box
+poseD,bow-engage,headPtY=215.5,margin=24.5,ok=True,source=head mask box
+poseD,idle-close,headPtY=172.5,margin=67.5,ok=True,source=head mask box
+poseD,thrust-close,headPtY=172.5,margin=67.5,ok=True,source=head mask box
+poseD,cutl-close,headPtY=172.5,margin=67.5,ok=True,source=head mask box
+poseD,cutr-close,headPtY=172.5,margin=67.5,ok=True,source=head mask box
+poseD,big-close,headPtY=173.5,margin=66.5,ok=True,source=head mask box
+poseD,double-close,headPtY=172.5,margin=67.5,ok=True,source=head mask box
+poseD,p-close,headPtY=172.5,margin=67.5,ok=True,source=head mask box
+poseD,q-close,headPtY=172.5,margin=67.5,ok=True,source=head mask box
+poseD,bow-close,headPtY=177.5,margin=62.5,ok=True,source=head mask box
+pvt,bg,engage,p_blade=40.2,thrust_weapon=136.5,diff=-96.2
+pvt,bg,close,p_blade=54.1,thrust_weapon=177.9,diff=-123.8
+poseH2,q,shoulder_diff_change_from_idle=0 (<=2)
