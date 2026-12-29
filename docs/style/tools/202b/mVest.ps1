@@ -11,7 +11,7 @@ $t = [P202]::Load($a.parts.torso.File); $J = $a.parts.torso.J; $U = $a.parts.tor
 $torsoN = [P202]::Count($t.Opaque()); $ob = $t.Blobs($t.Opaque(), $false)[0]; $top = $ob[2]; $hgt = $ob[4] - $ob[2] + 1
 # paper (fill + fold shade)
 $pm = $t.Near([int[]]@(0xBCA47E, 0xA08A68), 0.03); $blobs = @($t.Blobs($pm, $false) | Where-Object { $_[0] -ge 6 })
-if ($blobs.Count -eq 0) { 'paper,NONE' } else {
+if ($blobs.Count -eq 0) { 'paper,NONE (v1.6: no paper on the chest, expected)' } else {
   $p = $blobs[0]; $area = 0; foreach ($q in $blobs) { $area += $q[0] }
   $fill = $p[0] / (($p[3] - $p[1] + 1) * ($p[4] - $p[2] + 1)); $circ = [Math]::Min(1.0, 4 * [Math]::PI * $p[0] / ($p[6] * $p[6]))
   $cx = $t.W / 2.0; $cy = $t.H / 2.0; $min = 1e9

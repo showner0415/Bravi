@@ -2,7 +2,7 @@
 # A class mask is the union of that class's sprites (the probe draws other classes fully transparent). Sampling = bilinear alpha >= 0.5.
 # @stage / comp colours: comp is written, bury (@stage) is NOT recomposed (copied from -Keep, ignore those lines).
 param([string]$Repo = 'C:\godot\bravi-arttools', [string]$Art = "$env:TEMP\bravi-style\202b\s0\gemma_art_sketch.json", [string]$Out = "$env:TEMP\bravi-style\202b\s0\composed",
-  [string]$Keep = "$env:TEMP\bravi-style\202b\s0\probe", [string]$Opp = "$Repo\data\opponents\opponent_19.tres", [double]$BowHead = [double]::NaN, [string[]]$Only = @(), [switch]$Color)
+  [string]$Keep = "$env:TEMP\bravi-style\202b\s0\probe", [string]$Opp = "$Repo\data\opponents\opponent_19.tres", [double]$BowHead = [double]::NaN, [string[]]$Only = @(), [switch]$Color, [double]$PArm = [double]::NaN)
 . (Join-Path $PSScriptRoot 'lib202b.ps1')
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices;
@@ -42,6 +42,8 @@ foreach ($l in [IO.File]::ReadAllLines($Opp, [Text.Encoding]::UTF8)) {
   elseif ($l -match '^hold_arm_deg = (.*)') { $cur.hold = [double]::Parse($Matches[1], $inv) } elseif ($l -match '^tell_time = (.*)') { $cur.time = [double]::Parse($Matches[1], $inv) }
 }
 if (-not [double]::IsNaN($BowHead)) { $poses['pose_bow_tell'].head = $BowHead }
+# 자세 후보: P 예비의 팔 각(hold는 지금 데이터처럼 +8)
+if (-not [double]::IsNaN($PArm)) { $poses["pose_p_tell"].arm = $PArm; foreach ($x in $atk) { if ($x.tell -eq "pose_p_tell") { $x.hold = $PArm + 8 } } }
 function Pick($id) { @($atk | Where-Object { $_.id -eq $id })[0] }
 $pick = @{ thrust = (Pick 'attack_thrust'); cutl = (Pick 'attack_cut_left'); cutr = (Pick 'attack_cut_right'); big = (Pick 'attack_big_cut'); double = (Pick 'attack_double_thrust')
   p = @($atk | Where-Object { $_.tell -eq 'pose_p_tell' -and -not $_.chain -and $_.dir -eq 1 })[0]; q = @($atk | Where-Object { $_.tell -eq 'pose_q_tell' -and $_.dir -eq 1 })[0]; bow = @($atk | Where-Object { $_.tell -eq 'pose_bow_tell' })[0]; qmid = @($atk | Where-Object { $_.tell -eq 'pose_sweep_lr_mid' })[0] }

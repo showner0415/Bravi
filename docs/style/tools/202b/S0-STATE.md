@@ -64,3 +64,9 @@ powershell -ExecutionPolicy Bypass -File bake.ps1 -Only boards   # board-S0-*.pn
 1. 종이 넓이(0.984%)를 메인이 정한다.
 2. 눈 판정(블라인드)에 `%TEMP%\eye4\` a · b · c를 넘기고, 사용자에게 `%TEMP%\bravi-202b\s0-show.html`을 띄운다.
 3. 자노비 고유 예비 첫 장이 `pat-all\`에 생기면 젬마의 Q · 끝 청하기 예비와 나란히 둔다.
+
+## v1.6 — 종이 뺌 · P 자세 후보 (2026-12-29, 커밋 안 함)
+
+- 가슴의 종이: 견본 기본값 `paper=0`(칸은 남김). 다시 굽고 자름 — `202b-in-front` · `in-parts` · `in-arms-f85`가 종이 없는 새것(`s0\READY-front.txt`). mVest는 `paper,NONE`을 정상으로 낸다. 위의 "종이" 줄 · "다음 첫 걸음" 1은 닫힘.
+- P 자세 후보 셋(`?aim=a|b|c`, 기본은 지금): 값 · 문턱은 `measure-S0.txt` 끝 "P 자세 후보". 모두 문턱 통과. 사용자에게 `%TEMP%\bravi-202b\p-show.html`, 블라인드는 `%TEMP%\eye5\`.
+- 고른 뒤: 나 · 다면 `in-arms-f85`의 armAim 칸이 달라진다(`?aim=`로 굽고 `cutarms-gemma.psd1`의 ArmAim 값을 새로 잰다). `pose_p_tell.arm_deg` · `hold_arm_deg`를 데이터에서 고친다(가 60/68 · 나 50/58 · 다 60/68) 뒤 8513의 골든 절차. A1(팔 생성)은 고른 뒤.

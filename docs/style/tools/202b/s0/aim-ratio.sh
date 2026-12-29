@@ -1,0 +1,2 @@
+# 예비 쌍 26의 거리 비(후보 / V0) 최소
+for c in now a b c; do awk -F, 'NR==FNR{ if($1=="pose"){vf[$2]=$3; vt[$2]=$4}; next } $1=="pose"{ if(vf[$2]>0){r=$3/vf[$2]; if(mf=="" || r<mf){mf=r; kf=$2}} if(vt[$2]>0){r=$4/vt[$2]; if(mt=="" || r<mt){mt=r; kt=$2}} if($2 ~ /thrust~p$/) g=$3" / "$4 } END{printf "%s fist min %.3f (%s) tip min %.3f (%s) thrust~p fist/tip %s\n", C, mf, kf, mt, kt, g}' C=$c /c/godot/bravi-arttools/docs/style/tools/202b/measure-v0.txt m-$c.txt; done
