@@ -271,10 +271,10 @@
   - S0 1막: 첫 판을 거절하면 사흘 뒤 한 번 더 서고, 정산하면 `tomaso_helped`가 서서 넬라의 장부 판이 온다. 2장 곁에서는 염색장의 통을 나르며 로렌초의 머리를 청한다(`chain.dyers.2`). 두 번 거절하면 넬라의 빨래터 판도 오지 않는다. 〔판〕
   - S1 막간: 도둑 소리를 듣던 품팔이가 처음 제 입으로 값을 부른다 — 순례철 끝물 성문 밖 짐꾼 삯을 '짐 하나에 두 닢'으로 부르고, 값을 정하던 길잡이 우고의 칼 든 팔에 한 줄을 청한다(`data/commissions/variants/porter_price.tres`, 80일차). 문은 `knot.dyers` 하나 — dyers_3을 정산한 손(결과와 상관없이)이고, 그 손은 dyers_2에서 토마소를 만났다(첫 판을 두 번 거절한 손도 매듭이 서면 받는다 — 095b 2711). 첫 판의 결과에 기대지 않고 그 사연의 사실(석 달 치 삯 · 도둑 소리)만 되받는다. 해냄 · 못 해냄 · 돌려보냄 모두 값을 부른 것은 선다. 매듭이 없는 손의 토마소는 S0 그대로. 이 판의 거절 = 플래그 없음. 〔판〕
   - S2 2막: (방향) 칙령이 대리 결투를 막으면 법정에 갈 돈 없는 품삯 다툼이 갈 곳을 잃는다(2166 ③) — 품팔이들의 다툼을 모아 이 가게의 판 하나로 가져온다 — 7장 곁 `data/commissions/story/purse_tomaso.tres`(105 끝, 장 첫날 + 2): 성문 밖 상단이 짐꾼 삯 다툼을 법정으로 가져가겠다 하자 품팔이 열둘의 다툼을 모아 판 하나로 가져오고, 상단 호위로 선 우고에게 피 없이 세 번 무너뜨리는 대련(`data/story/news/gate_escort.tres`가 그 호위를 먼저 전한다). 〔판〕
-  - S3 3막: (방향) 12장 증인 줄 — 광장에 붙은 칙령 앞에 품팔이들을 모아 날짜를 읽어 준다(끝마다 한 줄). 〔노트만 → 203〕
+  - S3 3막: (방향) 12장 증인 줄 — 광장에 붙은 칙령 앞에 품팔이들을 모아 날짜를 읽어 준다(203 끝 — `data/story/chapter_12.tres` 증인 줄 넷, 10장의 끝과 12장의 끝으로 갈림). 〔판〕
   - S4 엔딩 뒤: (방향) 바르톨로가 밀린 삯을 들고 오면 "도둑" 소리를 거두게 하는 것으로 셈을 끝낸다(바르톨로 S4와 짝). 〔노트만 → 엔딩 뒤〕
 - 한 번의 놀라움: 얼굴은 건드리지 말라던 사람이 "나리" 머리에 한 줄을 청한다 — `data/commissions/chains/dyers_2.tres` "한철은 거울 앞에서 나오지 않으실 겁니다". 복선은 `data/commissions/variants/first_blood_poor.tres` "나리는 베고 나면 한참 허우적댑니다"(곁에서 오래 본 눈). 〔판〕
-- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/chains/dyers_2.tres` · `data/story/chapter_02.tres` · `data/commissions/variants/porter_price.tres` · `data/commissions/story/purse_tomaso.tres` · `data/story/chapter_07.tres` · 소식 `data/story/news/gate_escort.tres` · `data/commissions/variants/porter_stage.tres`(95일차 — 의뢰인) · `data/commissions/variants/tomaso_oven.tres`(101일차 — 의뢰인) · `data/commissions/variants/tomaso_yardgate.tres`(227일차 — 의뢰인)
+- 나오는 판: `data/commissions/variants/first_blood_poor.tres` · `data/commissions/chains/dyers_2.tres` · `data/story/chapter_02.tres` · `data/commissions/variants/porter_price.tres` · `data/commissions/story/purse_tomaso.tres` · `data/story/chapter_07.tres` · 소식 `data/story/news/gate_escort.tres` · `data/commissions/variants/porter_stage.tres`(95일차 — 의뢰인) · `data/commissions/variants/tomaso_oven.tres`(101일차 — 의뢰인) · `data/commissions/variants/tomaso_yardgate.tres`(227일차 — 의뢰인) · `data/story/chapter_12.tres`(12장 증인 줄 넷)
 
 ## nella
 - 이름: 넬라 — 「세탁부 넬라」 · 의뢰인
@@ -385,10 +385,10 @@
   - S0 1막: 1장에는 누이의 사연 속 "동생"뿐, 2장 뒤 길드 필경사가 되고(소식) 3장 끝 줄로 그 이름을 듣는다. 4장 첫 문단은 `story.end.ledger.kept`로 갈린다. 해내면 주인공을 놓아 주고 장부에 "첫 피까지"를 적으며 5장 첫 문단에서 "자기도 놓겠다"고 하고, 못 해내면 말없이 돌아가고, 거절하면 다시 오지 않는다(`story.end.scar.*`). 〔판〕
   - S1 막간: 072 — 1막 끝 다음 날 막간 판의 줄(4장 · 5장을 해낸 가게): 펜을 쥐겠다, 카운터 곁에서 사연을 받아 적겠다(`data/story/chapter_05.tres`의 막간 줄). 칼 쓰는 견습은 090의 이름 없는 젊은 검사 — 도장 연계를 맺은 가게에는 사범이 보낸다는 쪽지 줄. 못 해냄 · 거절의 손에서는 "묶인 채로"의 엔딩이 그의 빈자리를 받는다. 088c — 3장 끝 뒤 그 이름이 닿은 날 필경실에서 한 줄도 베끼지 못했다는 소식(`data/story/news/nino_hears_name.tres`). 〔판〕
   - S2 2막: (방향) 펜을 쥔 손으로 칙령의 조문을 베끼고 기록되는 판의 장부를 적는다 — 칼 든 손을 잃은 사람이 칼 없는 법을 가장 먼저 읽는다. 10장 열쇠 `data/commissions/story/draft_nino.tres`(118 끝 — 192일차 늘 해냄, 의뢰인으로 서서 칙령 초안의 "끝을 보지 않는 판" 예외 한 줄을 본보기 판으로 청함 · 소식 `data/story/news/nino_pen.tres`). 129 끝 — 2막 막간 줄(10장을 해낸 손: 예외 한 줄을 베낀 사본을 카운터에 두고 간다, `data/story/chapter_11.tres`). 〔판〕
-  - S3 3막: (방향) 12장 열쇠에서 붙은 칙령을 베끼다 그 곁에 붙은 젬마의 도전장을 함께 베끼고, 그 끝을 끌어내기의 판으로 이 가게에 맡긴다. 17장 증인 줄에서는 이긴 판의 상대에게서 놓여나지 못한 판관 이레네 앞에, 진 쪽에서 먼저 놓아 본 사람으로 선다(220). 〔노트만 → 203〕
+  - S3 3막: (방향) 12장 열쇠에서 붙은 칙령을 베끼다 그 곁에 붙은 젬마의 도전장을 함께 베끼고, 그 끝을 끌어내기의 판으로 이 가게에 맡긴다(203 끝 — `data/commissions/story/posted_nino.tres` · `data/story/chapter_12.tres`). 〔판〕 17장 증인 줄에서는 이긴 판의 상대에게서 놓여나지 못한 판관 이레네 앞에, 진 쪽에서 먼저 놓아 본 사람으로 선다(220). 〔노트만 → 220〕
   - S4 엔딩 뒤: (방향) 그날의 칼이 연 가게의 카운터에서 사연을 받아 적는다. 〔노트만 → 엔딩 뒤〕
 - 한 번의 놀라움: 줄을 청한 그가, 그 줄을 본 뒤 주인공을 놓아 준다 — `data/story/chapter_04.tres` 해낸 끝. 복선은 `data/commissions/story/scar_nino.tres` "끝을 보지 않고도 그가 꺾이는지 제 눈으로 볼 거예요"(바란 것은 벌이 아니라 증거). 〔판〕
-- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/nino_scribe.tres` · `data/story/news/nino_ledger.tres` · `data/story/news/nino_hears_name.tres` · 10장 열쇠 `data/commissions/story/draft_nino.tres` · `data/story/chapter_10.tres` · `data/story/news/nino_pen.tres` · `data/story/chapter_11.tres`(막간 줄) / 이름만 `data/commissions/story/sheath_adele.tres` · `data/commissions/story/guild_matteo.tres` · `data/story/news/bastiano_after_declined.tres`
+- 나오는 판: `data/commissions/story/scar_nino.tres` · `data/story/chapter_04.tres` · `data/story/chapter_05.tres` · `data/story/news/nino_scribe.tres` · `data/story/news/nino_ledger.tres` · `data/story/news/nino_hears_name.tres` · 10장 열쇠 `data/commissions/story/draft_nino.tres` · `data/story/chapter_10.tres` · `data/story/news/nino_pen.tres` · `data/story/chapter_11.tres`(막간 줄) · 12장 열쇠 `data/commissions/story/posted_nino.tres` · `data/story/chapter_12.tres` / 이름만 `data/commissions/story/sheath_adele.tres` · `data/commissions/story/guild_matteo.tres` · `data/story/news/bastiano_after_declined.tres`
 
 ## matteo
 - 이름: 마테오 — 「길드장의 아들 마테오」 · 이야기 의뢰인(몰이 · 군모 · 4장 곁)
@@ -764,18 +764,18 @@
 
 ## gemma
 - 이름: 젬마 — 상대 「젬마」(opponent_19) · 판관 이레네의 옛 판에서 진 쪽의 딸, 칙령 전에 그 판의 끝을 다시 청하러 온 결투사 · 말씨는 낮고 곧은 하오체, 묻는 말이 많고 어머니를 이름으로 부른다
-- 겉의 바람: 칙령이 오기 전에 판관 이레네에게서 그 판의 끝을 받는 것 — 어머니가 끝을 본 판에서 진 그 자리를 제 칼로 다시 선다. 도전장을 숨기지 않고 붙은 칙령 곁 광장 벽에 붙이고, 그것을 베끼던 니노가 그녀를 처음 이 가게의 판에 세운다. 그녀의 옳음 — 끝을 본 판의 진 쪽은 기록에서 이름째 사라졌다. 〔노트만 → 203〕
+- 겉의 바람: 칙령이 오기 전에 판관 이레네에게서 그 판의 끝을 받는 것 — 어머니가 끝을 본 판에서 진 그 자리를 제 칼로 다시 선다. 도전장을 숨기지 않고 붙은 칙령 곁 광장 벽에 붙이고, 그것을 베끼던 니노가 그녀를 처음 이 가게의 판에 세운다. 그녀의 옳음 — 끝을 본 판의 진 쪽은 기록에서 이름째 사라졌다. 〔판〕
 - 속의 필요: 그 판이 왜 섰는지를 듣는 것. 끝을 청하는 것은 아무도 그 까닭을 말해 주지 않아서다 — 리차르다가 남편의 판을 도제에게 들려주려는 것과 거꾸로 닮은 손(들려줄 사람과 들으러 온 사람). 연계 ㉬에서 옛 판의 마지막 증인 울리바가 처음 말한다 — 두 결투사 모두 판을 산 두 집안의 대리였고, 판을 산 쪽은 그날 오지 않았다. 〔노트만 → 213〕
-- 장점이 곧 약점: 곧음. 도전장을 숨기지 않고 붙이는 곧음이 광장과 니노의 믿음을 얻고, 같은 곧음이 둘러 묻지 못하고 칼로만 묻게 한다 — 물어도 대답이 없으면 끝을 청한다. 〔노트만 → 203〕
+- 장점이 곧 약점: 곧음. 도전장을 숨기지 않고 붙이는 곧음이 광장과 니노의 믿음을 얻고, 같은 곧음이 둘러 묻지 못하고 칼로만 묻게 한다 — 물어도 대답이 없으면 끝을 청한다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 1막에 서지 않는다 — 어머니가 그 판에서 진 뒤 다른 도시의 외가에서 자랐고, 칼은 어머니의 옛 동무에게 배웠다. 〔노트만 → 203〕
-  - S1 막간: 1막에 서지 않는다 — 칙령 초안이 도시마다 붙는다는 소문을 듣고, 판관의 순회가 어머니가 진 이 도시에 닿을 때를 기다려 외가의 도시를 떠나 온다. 되풀이 판 `data/commissions/variants/milliner_sleeve.tres`의 '먼 데서 온 칼잡이'가 비친다(칙령 · 판관은 연습 화면이 1막에도 열려 있어 말하지 않는다 — 202). 〔비침〕
-  - S2 2막: 2막에 서지 않는다 — 어머니가 진 곳이 이 도시의 옛 결투장 터인 것은 알았으나, 사람을 보내 떼어 본 이 도시의 공증 장부에는 진 쪽의 줄이 지워져 있었다. 〔노트만 → 203〕
+  - S0 1막: 1막에 서지 않는다 — 어머니가 그 판에서 진 뒤 다른 도시의 외가에서 자랐다. 〔판〕 칼은 어머니의 옛 동무에게 배웠다. 〔노트만 → 207〕
+  - S1 막간: 1막에 서지 않는다 — 칙령 초안이 도시마다 붙는다는 소문을 듣고, 판관의 순회가 어머니가 진 이 도시에 닿을 때를 기다려 외가의 도시를 떠나 온다. 되풀이 판 `data/commissions/variants/milliner_sleeve.tres`의 '먼 데서 온 칼잡이'가 비친다(칙령 · 판관은 연습 화면이 1막에도 열려 있어 말하지 않는다 — 202). 12장 열림 글의 "그날을 기다려"가 이 기다림을 적는다(`data/story/chapter_12.tres`, 3249). 〔판〕
+  - S2 2막: 2막에 서지 않는다 — 어머니가 진 곳이 이 도시의 옛 결투장 터인 것은 알았으나, 사람을 보내 떼어 본 이 도시의 공증 장부에는 진 쪽의 줄이 지워져 있었다. 〔판〕
   - S3 3막: (방향) 12장 열쇠에서 니노의 의뢰로 이 가게와 처음 맞서고(끌어내기 — 첫 얼굴, 203), 14장 열쇠에서 판관이 맡긴 첫 피를 받고(211), 연계 ㉬에서 그 판이 왜 섰는지를 듣는다. 〔노트만 → 213〕
   - S4 엔딩 뒤: (방향) 외가의 도시로 돌아가기 전, 어머니가 대리로 섰던 이 도시의 첫 피 판 하나를 이 가게에 맡기는 되풀이 판(엔딩 뒤 꼬리의 자리). 〔노트만 → 222〕
-- 한 번의 놀라움: ㉬의 끝 판에서 대답을 들은 그녀가, 끝을 청하던 도전장을 거두되 숨기지 않고 판관 이레네에게 제 손으로 돌려준다 — 칙령으로 막지 않은 판관에게, 칙령 없이 거둔 도전장으로 답한다. 복선은 12장 열쇠 사연의 한마디 "숨기지 않고 붙였소 — 거둘 때도 그럴 거요"(203이 세움). 〔노트만 → 213〕
+- 한 번의 놀라움: ㉬의 끝 판에서 대답을 들은 그녀가, 끝을 청하던 도전장을 거두되 숨기지 않고 판관 이레네에게 제 손으로 돌려준다 — 칙령으로 막지 않은 판관에게, 칙령 없이 거둔 도전장으로 답한다. 복선은 12장 열쇠 `data/commissions/story/posted_nino.tres` 사연에서 니노가 전하는 한마디 "숨기지 않고 붙였으니 거둘 때도 그러겠대요". 〔노트만 → 213〕
 - 칼과 사연: 곧은 칼(바랜 풀빛 — 옷의 한 색 바랜 산호빛과 따로). 예비 1.8로 늘 길고 같은 박에, 길은 둘이다 — 칼끝을 앞으로 내민 채 머물다 그대로 오는 내민 칼(쥐고만 막으면 열리지 않고 끝 칼을 새로 받아넘겨야 틈이 난다)과 빈 손을 펴 보이고 칼을 곧게 세워 한 줄을 위에서 아래로 내리긋는 세운 칼(막은 채 끝까지 따라가면 크게 열리고, 도중에 떼었다 누르면 뚫린다). 묻는 칼에는 대답을, 청하는 칼에는 끝까지 받아 줌을 — 곧음이 정직하게 돌려주되, 한 가지 손 버릇으로는 둘 다를 열지 못한다. 자노비의 거울이다(자노비는 크게 든 칼에 다시 올리고 이어 오는 칼을 끝까지 쥐지만, 젬마는 세워 든 칼을 끝까지 쥐고 내민 칼에 새로 누른다). 1단부터 내민 칼이 둘을 한 번 잇고 2단부터 길이 일곱, 4단부터 높이를 뽑고 5단부터 셋을 잇는다. 버릇 '붙어서 두 번 버티면 끝을 청한다 — 오른 허리에서 가운데 위로 곧게 두 번'은 마주 선 채 대답 없는 사람에게 둘러 묻지 않는 곧음이다. 1단은 12장(203)부터, 2단부터 276 · 302 · 328 · 354일차. 〔판〕
-- 나오는 판: `data/opponents/opponent_19.tres`(상대 파일 — 연습 화면, 1단부터) · 판의 글은 203부터 · `data/commissions/variants/milliner_sleeve.tres`(일정 밖 · 연습 화면)
+- 나오는 판: `data/opponents/opponent_19.tres`(상대 파일 — 연습 화면, 1단부터) · `data/story/chapter_12.tres`(12장 열림 · 끝 글) · 12장 열쇠 `data/commissions/story/posted_nino.tres` · `data/commissions/variants/milliner_sleeve.tres`(일정 밖 · 연습 화면)
 
 ## chimenti
 - 이름: 키멘티 — 상대 「키멘티」(opponent_20 — 206이 세움) · 떠돌이 끝 칼잡이, 마지막 철의 끝 판을 사러 도시를 도는 사람 · 말씨는 구경꾼을 부르는 큰 말, 저를 남처럼 부른다("키멘티가 왔소")
