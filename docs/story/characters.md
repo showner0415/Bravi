@@ -70,7 +70,7 @@
   - S3 3막: 250일차부터 3막 꼬리(tail_e1 · e2 · e5 · e6 · e7)의 이네스 자리에서 `story.act.3`이 선 손에게 `data/commissions/variants/throw_match_s3.tres`(칼 든 손 · 유효타만 × 코르넬리아)가 선다. 처음으로 저를 위한 의뢰 — 오라버니가 아니라 제 일, 밤마다 자은 실 꾸러미를 성문 세관이 칙령 날짜까지 묶어 둔 것 — 을 들고 와 이의의 대리인 판을 청한다(의뢰서의 이름은 그대로, 바뀜은 S4). 돌려보내면 '제 일은 제가 어떻게든'. 3막 전 손은 같은 자리에서 S2를 본다(204 3264). 〔판〕
   - S4 엔딩 뒤: (방향) 의뢰서의 이름에서 "바르톨로의 누이"가 빠지고, 오라버니와 나란히 빚 장부를 들고 온다. 〔노트만 → 222〕
 - 한 번의 놀라움: 결투질을 막으려던 사람이 제 손으로 결투를 산다 — `data/commissions/chains/fathers_sword_1.tres` "그 전에 제가 판을 잡았어요". 복선은 `data/commissions/throw_match.tres`(봐준 티 없이 지게 해 달라 — 결과를 몰래 짜는 사람). 〔판〕
-- 나오는 판: `data/commissions/throw_match.tres` · `data/commissions/variants/sister_hat.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/sister_hat_s1_kept.tres` · `data/commissions/variants/sister_hat_s1_failed.tres` · `data/commissions/variants/throw_match_s1_late.tres` · `data/commissions/variants/throw_match_s2.tres` · `data/commissions/variants/throw_match_s3.tres` · `data/commissions/variants/throw_match_pre_act2.tres` · `data/story/chapter_05.tres` · `data/commissions/variants/ines_mill.tres`(91일차 — 의뢰인)
+- 나오는 판: `data/commissions/throw_match.tres` · `data/commissions/variants/sister_hat.tres` · `data/commissions/chains/fathers_sword_1.tres` · `data/commissions/variants/sister_sword.tres` · `data/commissions/variants/throw_match_s1_kept.tres` · `data/commissions/variants/throw_match_s1_failed.tres` · `data/commissions/variants/sister_hat_s1_kept.tres` · `data/commissions/variants/sister_hat_s1_failed.tres` · `data/commissions/variants/throw_match_s1_late.tres` · `data/commissions/variants/throw_match_s2.tres` · `data/commissions/variants/throw_match_s3.tres` · `data/commissions/variants/throw_match_pre_act2.tres` · `data/story/chapter_05.tres` · `data/commissions/variants/ines_mill.tres`(91일차 — 의뢰인) · `data/commissions/variants/ines_crowd.tres`(일정 밖 · 연습 화면 — 키멘티의 구경 판)
 
 ## clara
 - 이름: 클라라 — 「모자 장인 클라라」 · 되풀이 의뢰인
@@ -778,20 +778,19 @@
 - 나오는 판: `data/opponents/opponent_19.tres`(상대 파일 — 연습 화면, 1단부터) · `data/story/chapter_12.tres`(12장 열림 · 끝 글) · 12장 열쇠 `data/commissions/story/posted_nino.tres` · `data/commissions/variants/milliner_sleeve.tres`(일정 밖 · 연습 화면)
 
 ## chimenti
-- 이름: 키멘티 — 상대 「키멘티」(opponent_20 — 206이 세움) · 떠돌이 끝 칼잡이, 마지막 철의 끝 판을 사러 도시를 도는 사람 · 말씨는 구경꾼을 부르는 큰 말, 저를 남처럼 부른다("키멘티가 왔소")
-- 예정: 206
+- 이름: 키멘티 — 상대 「키멘티」(opponent_20) · 떠돌이 끝 칼잡이, 마지막 철의 끝 판을 사러 도시를 도는 사람 · 말씨는 구경꾼을 부르는 큰 말, 저를 남처럼 부른다("키멘티가 왔소")
 - 겉의 바람: 끝 판의 마지막 수를 제 이름에 다는 것 — 칙령이 끝을 보는 판을 금하기 전 마지막 끝 판의 이긴 쪽으로 이름이 남는 것. 광장에 구경꾼을 모아 판값을 대고 상대를 사는 사람이지, 누구의 칼도 아니다. 13장 열쇠에서 모데스토에게 "이름은 크게, 판은 작게" 찍은 낱장을 맡긴다. 〔노트만 → 207〕
 - 속의 필요: 칼 말고 설 자리 — 칙령 뒤의 제 자리. 그의 옳음 — 칼로만 산 사람은 칙령 뒤 갈 곳이 없다. 16장 열쇠에서 자노비의 '첫 피까지'를 받은 뒤에야 처음 그 말을 한다. 〔노트만 → 218〕
 - 장점이 곧 약점: 보여 주는 솜씨. 구경꾼을 모으는 칼이 그를 철마다 먹여 살렸고, 같은 솜씨가 그를 끝 판에만 묶는다 — 구경꾼은 끝을 보러 온다. 〔노트만 → 207〕
 - 바뀜의 궤적:
   - S0 1막: 1막에 서지 않는다 — 다른 도시들의 끝 판을 사며 돌았고, 칙령 초안이 붙는 도시마다 한 철 먼저 떠났다. 〔노트만 → 207〕
-  - S1 막간: 1막에 서지 않는다 — 이 도시의 조례 소식을 듣고도 오지 않았다(끝 판이 남은 도시만 돈다). 〔노트만 → 206〕
+  - S1 막간: 1막에 서지 않는다 — 이 도시의 조례 소식을 듣고도 오지 않았다(끝 판이 남은 도시만 돈다). 되풀이 판 `data/commissions/variants/ines_crowd.tres`의 '판이 큰 도시만 돈다던 사람'이 비친다(조례 · 판관은 연습 화면이 1막에도 열려 있어 말하지 않는다 — 206). 207이 13장 글로 판으로 올린다. 〔비침〕
   - S2 2막: 2막에 서지 않는다 — 항구 의뢰소가 간판의 '끝까지'를 지웠다는 말을 듣고 마지막 철을 이 도시로 잡는다(빈첸차 ㉥ 끝 판과 맞물림). 〔노트만 → 207〕
   - S3 3막: (방향) 13장 열쇠에서 광장에 구경꾼을 모아 마지막 끝 판을 청하다 이 가게와 관중 앞에서 맞서고(첫 얼굴, 207), 16장 열쇠에서 자노비의 '첫 피까지' 도전장에 다리를 내준다. 〔노트만 → 218〕
   - S4 엔딩 뒤: (방향) 첫 피 판을 구경꾼 앞에 세우는 흥행꾼으로 철마다 도시를 돌다, 이 가게에 그 판의 상대를 사러 오는 되풀이 판(엔딩 뒤 꼬리의 자리). 〔노트만 → 222〕
 - 한 번의 놀라움: 16장 열쇠에서 다리에 첫 피를 받은 그가, '마지막 끝 판'으로 찍어 두었던 제 낱장을 모데스토에게 다시 찍게 한다 — 이번엔 판의 줄을 크게, 이름을 작게, 끝 대신 '첫 피까지'로. 복선은 13장 열쇠의 "이름은 크게, 판은 작게"(207이 세움). 〔노트만 → 218〕
-- 칼과 사연: (방향) 구경꾼 앞의 칼(206이 굳힘 — 검술 이름 · 제 색 후보 '돌려 보이기' · 공작 청록). 크게 보이는 예비 — 칼을 머리 위로 크게 돌려 구경꾼에게 보인 뒤 든다(돌림이 곧 예비, 관중 앞에서의 재주 T551과 맞물림). 버릇은 206이 트리거 넷 가운데 고른다. 단 사다리는 276일차 안팎부터. 〔노트만 → 206〕
-- 나오는 판: 없음 — 206이 처음 세움
+- 칼과 사연: 구경꾼 앞의 칼 「돌려 보이기」(짙은 공작 청록). 칼을 팔과 한 줄로 크게 돌려 보인 뒤에야 든다 — 길은 둘이다. 아래서 돌아 머리 위에 서는 다 보인 칼(내려치는 U — 막은 뒤 머리가 잠깐 열리고 받아넘기면 더 오래 열려 칼 든 손까지 칠 수 있으니 끝까지 보고 받는다)과 위에서 돌아 내려오며 찌르는 겨누는 칼(D — 내려오는 동안 가운데를 찌르면 맞받아 길이 끊긴다, 쥐고 막으면 짧은 틈에 찌르기가 닿는다). 돌림이 곧 예비라 읽는 눈이 있는 구경꾼에게는 그대로 보인다. 버릇 '한 바퀴 더 — 머리를 두 번 스치면 오른 아래에서 왼 위로 두 번 돌려 벤다'는 구경꾼이 다시 청하는 소리에 한 번 더 도는 보여 주는 솜씨다. 1단은 276일차부터, 2단부터 302 · 328 · 354 · 380일차. 몸은 로렌초의 것을 빌린다(206b가 제 몸으로 바꾼다). 〔판〕
+- 나오는 판: `data/opponents/opponent_20.tres`(상대 파일 — 연습 화면, 1단부터) · `data/commissions/variants/ines_crowd.tres`(일정 밖 · 연습 화면)
 
 ## bonaiuto
 - 이름: 보나유토 — 「도전장 대서인 보나유토」(208이 세움) · 광장 서기 골목의 도전장 대서인, 연계 ㉪ 마지막 철의 도전장의 의뢰인 · 말씨는 또박또박한 서식의 말, 끝맺음마다 "이상"을 붙인다

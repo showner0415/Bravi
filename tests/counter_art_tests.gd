@@ -58,7 +58,7 @@ const PORTRAITS := {
 		"leaflet_2.tres": "sandro.png", "marketday_2.tres": "silvio.png", "vineyard_2.tres": "raffaele.png", "ferry_3.tres": "benedetto.png",
 	"ines_mill.tres": "ines.png", "draper_tent.tres": "emilio.png", "tomaso_oven.tres": "tomaso.png", "dance_masque.tres": "orsola.png",
 	"giovanna_chest.tres": "giovanna.png", "usurer_tavern.tres": "vittorio.png", "hatter_apprentice.tres": "clara.png",
-	"adele_pass.tres": "adele.png", "pippo_smoke.tres": "pippo.png", "gambler_tent.tres": "gasparo.png", "orsola_moot.tres": "orsola.png", "hive_boar.tres": "cecilia.png", "dojo_zanobi.tres": "agostino.png",
+	"adele_pass.tres": "adele.png", "pippo_smoke.tres": "pippo.png", "gambler_tent.tres": "gasparo.png", "ines_crowd.tres": "ines.png", "orsola_moot.tres": "orsola.png", "hive_boar.tres": "cecilia.png", "dojo_zanobi.tres": "agostino.png",
 	"ottavia_bread.tres": "ottavia.png", "giovanna_silk.tres": "giovanna.png", "leandro_tally.tres": "leandro.png", "nella_pipe.tres": "nella.png", "matteo_yard.tres": "matteo.png",
 	"sandro_gauntlet.tres": "sandro.png", "bruno_yard_kept.tres": "bruno.png", "bruno_yard_failed.tres": "bruno.png", "bruno_yard_declined.tres": "bruno.png",
 	"raffaele_sluice.tres": "raffaele.png", "silvio_pepper.tres": "silvio.png", "lucia_remeasure.tres": "lucia.png", "beatrice_show.tres": "beatrice.png",

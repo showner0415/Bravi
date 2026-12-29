@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_20.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+partial_scores = PackedInt32Array(0, 20, 40)
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "떠돌이 칼잡이 키멘티가 광장에 구경 판을 벌였어요. 칼이 아래서 돌아 머리 위에 서면 내려치고, 위에서 돌아 내려오면 찔러요. 내려오는 동안 가운데를 찌르면 끊긴대요. 얼굴을 두 번 스치면 한 바퀴 더 돌린대요.
+판이 큰 도시만 돈다던 사람이 우리 광장에 선 건 오라버니 이름을 판에 올리려서예요. 그 전에 제가 잡았어요. 받아넘긴 바로 뒤 칼 든 손을 쳐서 칼만 세 번 떨어뜨려 주세요. 오라버니도 칼을 세 번 놓친 사람 판엔 이름을 안 걸 거예요. 피는 보지 말고요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "칼을 세 번 줍고도 웃더래요. 오라버니는 결국 이름을 안 걸었어요. 고마워요."
+decline_line = "…그럼 제가 오라버니 붓이라도 숨겨 볼게요."
+fail_line = "칼은 아직 그 사람 손에 있대요. 오라버니가 벌써 이름을 적으러 나섰어요."
+partial_line = "부탁드린 대로는 아니었다면서요. 오라버니가 판 앞을 아직 서성여요. 조금 깎을게요."
+haggle_agree_line = "알겠어요, 그 값에 해요. 오라버니가 이름 적기 전에요. 칼만, 피는 안 돼요."
+haggle_refuse_line = "죄송해요, 그 값은 어렵겠어요. 처음 값으로 해요. 덤도 줄여야겠어요."

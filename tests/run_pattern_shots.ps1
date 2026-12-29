@@ -77,7 +77,7 @@ $overlaps = @($out | Where-Object { $_ -match '^overlap,' })
 $hints = @($out | Where-Object { $_ -match '^hint,' })
 $badHints = @($hints | Where-Object { ($_ -split ',')[3] -ne '0' })
 # meet, lines (plan 058b decision 1029): meet,<shot>,<dir>,<height>,<early|live|none>. A -early shot must read early, a -hit shot none,
-# an engage/close shot live. Far shots are not judged (the opponent may approach before its tell).
+# an engage/close shot live. Far shots are not judged (the opponent may approach before its tell), nor are -q shots (the window opens and closes with the progress).
 $meets = @($out | Where-Object { $_ -match '^meet,' })
 $badMeets = @($meets | Where-Object {
 	$cols = $_ -split ','
@@ -85,7 +85,7 @@ $badMeets = @($meets | Where-Object {
 	$state = $cols[4]
 	if ($shot -match '-early$') { $state -ne 'early' }
 	elseif ($shot -match '-hit$') { $state -ne 'none' }
-	elseif ($shot -match '-far$') { $false }
+	elseif ($shot -match '-far$' -or $cols[1] -match '-q\d+(@|$)') { $false }
 	else { $state -ne 'live' }
 })
 # cover, lines (plan 062 decision 1444): cover,<shot>,<columns joined by +>,<tell|live|none>. The last column is judged:
@@ -96,7 +96,7 @@ $badCovers = @($covers | Where-Object {
 	$shot = $cols[1] -replace '@[A-Za-z0-9_]+$', '' -replace '-q\d+$', ''
 	$state = $cols[-1]
 	if ($shot -match '-open$') { $state -ne 'live' }
-	elseif ($shot -match '-far$') { $false }
+	elseif ($shot -match '-far$' -or $cols[1] -match '-q\d+(@|$)') { $false }
 	else { $state -ne 'tell' }
 })
 

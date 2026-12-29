@@ -67,7 +67,7 @@ const ASSIGNED := {
 	"ferry_1.tres": "alley.tres", "ferry_2.tres": "piazza.tres", "ferry_3.tres": "alley.tres", "ferry_4.tres": "piazza.tres",
 	"ines_mill.tres": "alley.tres", "draper_tent.tres": "piazza.tres", "tomaso_oven.tres": "alley.tres", "dance_masque.tres": "piazza.tres",
 	"giovanna_chest.tres": "court.tres", "usurer_tavern.tres": "alley.tres", "hatter_apprentice.tres": "piazza.tres",
-	"adele_pass.tres": "alley.tres", "pippo_smoke.tres": "alley.tres", "gambler_tent.tres": "piazza.tres", "orsola_moot.tres": "court.tres", "hive_boar.tres": "court.tres", "dojo_zanobi.tres": "piazza.tres",
+	"adele_pass.tres": "alley.tres", "pippo_smoke.tres": "alley.tres", "gambler_tent.tres": "piazza.tres", "ines_crowd.tres": "piazza.tres", "orsola_moot.tres": "court.tres", "hive_boar.tres": "court.tres", "dojo_zanobi.tres": "piazza.tres",
 	"ottavia_bread.tres": "piazza.tres", "pasqua_shelf.tres": "court.tres", "giovanna_silk.tres": "alley.tres", "leandro_tally.tres": "piazza.tres", "nella_pipe.tres": "alley.tres", "matteo_yard.tres": "court.tres",
 	"sandro_gauntlet.tres": "alley.tres", "modesto_playbill.tres": "piazza.tres", "bruno_yard_kept.tres": "court.tres", "bruno_yard_failed.tres": "court.tres", "bruno_yard_declined.tres": "court.tres",
 	"raffaele_sluice.tres": "alley.tres", "silvio_pepper.tres": "piazza.tres", "lucia_remeasure.tres": "court.tres", "beatrice_show.tres": "piazza.tres",

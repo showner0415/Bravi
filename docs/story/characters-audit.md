@@ -84,7 +84,7 @@
 | id | 이름 | 갈래(지금 → 세운 뒤) | 고칠 계획(첫 자리) | 곁(그림) |
 |---|---|---|---|---|
 | gemma | 젬마 | 예정 → 상대 19(`opponent_19` · 되풀이 상대 `recurring_opponent` — 202 끝 2026-12-29, 되풀이 판 `milliner_sleeve` 일정 밖 · 12장 열쇠 `posted_nino`의 상대. `INFO T424 gemma recurring_opponent 판 1/4 모자람 3` — 막 점검 전) | **202 끝**(연습 화면 — 칼과 사연 〔판〕 · S1 〔비침〕) · **203 끝**(겉 · 장점 · S0 · S1 · S2 〔판〕 — 열쇠 사연 · 12장 열림 글, S0의 "옛 동무" 구절만 〔노트만 → 207〕) | 202b |
-| chimenti | 키멘티 | 예정 → `recurring_opponent` | 206 · 207 | 206b |
+| chimenti | 키멘티 | 예정 → 상대 20(`opponent_20` · 되풀이 상대 `recurring_opponent` — 206 끝, 되풀이 판 `ines_crowd` 일정 밖) | **206 끝**(연습 화면 — 칼과 사연 〔판〕 · S1 〔비침〕) · 207 | 206b |
 | bonaiuto | 보나유토 | 예정 → `main` | 208 | 208b |
 | tessa | 테사 | 예정 → `main` | 208 | 208b |
 | uliva | 울리바 | 예정 → `main` | 213 | 213b |
@@ -138,7 +138,7 @@
 | 203 **끝**(2026-12-29) | 6 → 0 | **끝** — nino · tomaso S3 · gemma 겉 · 장점 · S0 · S2 〔판〕(덤: gemma S1 〔비침〕 → 〔판〕, 3249) | S0의 "어머니의 옛 동무" 한 구절은 207로, nino S3의 17장 구절은 220으로 |
 | 204 **끝**(2026-12-29, 결정 3262~3270) | 3 → 0 | **끝** — ines · clara · gasparo S3 〔판〕 | — |
 | 205 **끝**(2026-12-29, 결정 3272~3281) | 4 → 0 | **끝** — emilio · orsola · vittorio S3 〔판〕. lorenzo S2 남은 칸은 208로(3281: 그 한 문장은 도장 매듭 손에게는 거짓이라 205의 같은 판 사본에 싣지 못함 — 208이 사본 하나 더 또는 글 갈래로 고름) | — |
-| 206 | 2 | chimenti 칼과 사연 · S1 | 상대 파일 · 되풀이 판(일정 밖) |
+| 206 **끝**(2026-12-29, 결정 3282~3294) | 2 → 0 | **끝** — chimenti 칼과 사연 〔판〕 · S1 〔비침〕(S1 〔판〕은 207이 덤으로 — 202 · 203의 꼴) | — |
 | 207 | 8 | serafina · vincenza · modesto S3 · irene S0 · chimenti 겉 · 장점 · S0 · S2 | — |
 | 208 | 23 | bartolo · bruno · lorenzo · leandro · silvio · pippo S3 · bonaiuto 여덟 · tessa 여덟 · lorenzo S2 남은 칸(205에서 옴, 3281) | 새 의뢰인 둘 |
 | 209 | 8 | boar · nella · raffaele · cecilia · matteo · ottavia · taddeo · prudenza S3 | — |

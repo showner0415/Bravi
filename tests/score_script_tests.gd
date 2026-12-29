@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 456
+const ROW_COUNT := 458
 const KIND_COUNT := 12
 
 
@@ -797,6 +797,8 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	rows.append(_row(VARIANTS + "gambler_tent.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "gambler_tent.tres", "실수", disarm_bad, timeout, 20, 20, false))
+	rows.append(_row(VARIANTS + "ines_crowd.tres", "해냄", disarm_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "ines_crowd.tres", "실수", disarm_bad, timeout, 20, 20, false))
 	# orsola_moot(다리 · 스침도): physician_2 줄에서 노림 부위만 다리. hive_boar(받아 주기 여덟): relic_2 줄. dojo_zanobi(대련 셋): purse_tomaso 줄.
 	rows.append(_row(VARIANTS + "orsola_moot.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
