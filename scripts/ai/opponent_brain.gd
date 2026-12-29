@@ -44,6 +44,8 @@ var opening_end := -INF
 var wide_open := false
 ## 지금의 회수가 뿌리가 큰 공격이었는가(패리만으로는 켜지지 않는다). wide_open과 같은 자리에서 정해지고 지워진다(계획 R02).
 var big_open := false
+## 큰 공격의 일반 회수와 마지막 타격을 패리한 회수를 구별한다.
+var parried_open := false
 ## 마지막으로 경계를 세운 시각. 판 처음(0)과 런지가 판정된 시각이다. 방심 게이지는 여기서부터 찬다.
 var alert_since := 0.0
 ## 이 판에서 런지에 찔린(스침·유효타) 횟수.
@@ -65,6 +67,10 @@ var last_bitten := false
 var slow_tells_left := 0
 ## 지금 패턴이 길어진 예비 동작인가. 공격이 끝나면 지워진다.
 var pattern_slowed := false
+## 손 스침으로 다음 일반 막기에 보장된 회수 시간. 같은 부위를 다시 스쳐도 한 번만 쓴다.
+var hand_recovery := 0.0
+## 실제로 빈틈을 열거나 늘렸을 때만 참이다.
+var last_hand_opened := false
 ## 다리를 스쳐 다음 패리에 붙을 덤의 남은 횟수(D5).
 var parry_charges := 0
 ## 바로 앞 resolve_strike가 쓴 다리 덤: &"opened" / &"time" / &"none" / &""(덤 없음).
@@ -88,6 +94,7 @@ func start_idle(now: float) -> void:
 		opening_end = now
 	wide_open = false
 	big_open = false
+	parried_open = false
 	pattern_slowed = false
 	state = S.IDLE
 	state_start = now
@@ -125,6 +132,7 @@ func start_tell(now: float, is_close: bool) -> void:
 	state_start = now
 	state_end = now + tell_duration
 	pattern_root = current_attack
+	parried_open = false
 	step_index = 0
 	feint_bitten = false
 	first_strike_time = state_end
@@ -157,6 +165,7 @@ func pass_feint(now: float, bitten: bool) -> void:
 ## shoved_off: 밀치기가 밀착에서 막힘·패리를 받아 플레이어를 밀어냈다. 둘 다 회수 0이라 확률 · 다리 덤 · 안 열림 셈에 들지 않는다(결정 1486).
 func resolve_strike(now: float, result: int, braced := false, shoved_off := false) -> float:
 	last_closed = false
+	last_hand_opened = false
 	last_bitten = false
 	last_leg_bonus = &""
 	last_leg_time = 0.0
@@ -192,8 +201,14 @@ func resolve_strike(now: float, result: int, braced := false, shoved_off := fals
 	if feint_bitten and (result == R.BLOCKED or result == R.PARRIED or result == R.WHIFF) and recovery > 0.0:
 		recovery = 0.0
 		last_bitten = true
+	# 손을 스친 뒤에는 이미 뽑은 굴림으로 자연히 열릴 틈인지 확인한다. 긴 회수는 그대로 둔다.
+	if hand_recovery > 0.0 and result == R.BLOCKED and not (braced or shoved_off or feint_bitten):
+		last_hand_opened = recovery < hand_recovery or not _opens(false)
+		recovery = maxf(recovery, hand_recovery)
+		hand_recovery = 0.0
+		closed_streak = 0
 	# 헛친 뛰어들기도 확률을 굴린다(결정 451).
-	if recovery > 0.0 and (result == R.BLOCKED or result == R.PARRIED or (root.dive and result == R.WHIFF)):
+	elif recovery > 0.0 and (result == R.BLOCKED or result == R.PARRIED or (root.dive and result == R.WHIFF)):
 		if _opens_with_legs(result, recovery):
 			closed_streak = 0
 			recovery += last_leg_time
@@ -205,6 +220,7 @@ func resolve_strike(now: float, result: int, braced := false, shoved_off := fals
 		# 칼을 쳐내졌거나(패리) 온몸을 실은 큰 공격을 쓴 뒤에는 크게 열린다(헛친 큰 공격도 그렇다).
 		wide_open = result == R.PARRIED or root.is_big
 		big_open = root.is_big
+		parried_open = result == R.PARRIED
 		state = S.RECOVERY
 		state_start = now
 		state_end = now + recovery
@@ -254,6 +270,13 @@ func current_height() -> int:
 	return strike_heights[step_index]
 
 
+## 후속 타격이 바뀌어도 첫 예고와 같은 표를 읽는다. 대기·중단 시 뿌리도 함께 지워진다.
+func pose_openings() -> int:
+	if pattern_root == null or strike_heights.is_empty() or not data.use_heights:
+		return 0
+	return pattern_root.openings.get(strike_heights[0], 0)
+
+
 ## 한 타격의 높이를 뽑는다. 뽑을 것이 둘 이상일 때만 난수를 부른다(결정 383·385).
 func _draw_height(atk: AttackData) -> int:
 	if not data.use_heights or atk.heights.is_empty():
@@ -298,6 +321,7 @@ func on_grazed(now: float, cells := 1, part := -1) -> bool:
 	if posture == 0:
 		wide_open = false
 		big_open = false
+		parried_open = false
 		pattern_slowed = false
 		state = S.STAGGER
 		state_start = now

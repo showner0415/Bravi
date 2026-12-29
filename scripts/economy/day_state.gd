@@ -266,7 +266,8 @@ func interlude_sign() -> String:
 ## 막간 판이 칼집을 푸는 판인가(그 장이 unties_scabbard이고 끝이 kept).
 func interlude_untied() -> bool:
 	var chapter := interlude_chapter()
-	return chapter != null and chapter.unties_scabbard and str(StoryLine.state(flags, chapter.id)["end"]) == StoryLine.END_KEPT
+	# 앞 막에서 이미 푼 칼집은 다음 막의 막간 판에서도 풀린 그림이다(계획 129 결정 3170).
+	return chapter != null and (scabbard_untied() or (chapter.unties_scabbard and str(StoryLine.state(flags, chapter.id)["end"]) == StoryLine.END_KEPT))
 
 
 ## 벽의 칼집 끈이 풀렸는가(결정 2692).

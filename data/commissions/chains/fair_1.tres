@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "칙령이 붙는 날 광장에 축제를 연대요. 길드가 몰이를 맡았는데, 굴리엘모 아저씨가 몰이 길목에 빵 수레를 세우겠다며 판으로 가리재요. 아저씨는 밀착에 붙어 있으면 셋째에 밀친대요.
+반죽할 손이니 칼 든 손등에 한 줄만요. 스치기만 해도 돼요. 다른 데는 스치지도 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "손등에 한 줄. 아저씨는 수레를 몰이 끝 자리로 옮기기로 했어요."
+decline_line = "그럼 아버지께 다른 길을 여쭤 볼게요."
+fail_line = "수레는 길목에 그대로예요. 값은 못 드려요."
+partial_line = "손엔 닿았는데 다른 데도 스쳤어요. 조금 덜게요."
+haggle_agree_line = "축제 장부에서 조금 더 얹을게요."
+haggle_refuse_line = "장부가 허락하지 않아요."
+sets_flags = PackedStringArray("chain.fair.1")
+requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("chain.fair.1")

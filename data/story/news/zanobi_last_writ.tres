@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"zanobi_last_writ"
+text = "젊은 귀족 자노비가 칙령의 날 전에 마지막 옛 판을 청하겠다고 한다. 받을 가게는 아직 안 밝혔다나."
+after_chapter = &"draft"
+wait_days = 10
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

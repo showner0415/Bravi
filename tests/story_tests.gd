@@ -293,10 +293,10 @@ func t233_resources() -> String:
 			_check_sample(errs, again, "왕복")
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(out_path))
 	var schedule := load("res://data/day_schedule.tres") as DaySchedule
-	_expect(errs, schedule != null and schedule.chapters.size() == 10 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict" and schedule.chapters[5].id == &"circuit" and schedule.chapters[6].id == &"purse" and schedule.chapters[7].id == &"league" and schedule.chapters[8].id == &"rite" and schedule.chapters[9].id == &"draft", "[실제] 일정의 chapters가 실제 장 열(sheath · hearing · ledger · scar · edict · circuit · purse · league · rite · draft)이 아니다")
+	_expect(errs, schedule != null and schedule.chapters.size() == 12 and schedule.chapters[0].id == &"sheath" and schedule.chapters[1].id == &"hearing" and schedule.chapters[2].id == &"ledger" and schedule.chapters[3].id == &"scar" and schedule.chapters[4].id == &"edict" and schedule.chapters[5].id == &"circuit" and schedule.chapters[6].id == &"purse" and schedule.chapters[7].id == &"league" and schedule.chapters[8].id == &"rite" and schedule.chapters[9].id == &"draft" and schedule.chapters[10].id == &"unended" and schedule.chapters[11].id == &"posted", "[실제] 일정의 chapters가 실제 장 열둘(sheath · hearing · ledger · scar · edict · circuit · purse · league · rite · draft · unended · posted)이 아니다")
 	if schedule != null:
 		# 장의 이야기 열여섯: 열쇠 여섯(대기 0)과 곁 열 — 곁 여섯은 장 묶음 연계 ⑤ · ⑦(계획 076c · 083)
-		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing", "appeal_1": &"ledger", "appeal_2": &"ledger", "appeal_3": &"ledger", "circuit_adele": &"circuit", "circuit_prudenza": &"circuit", "purse_nella": &"purse", "purse_tomaso": &"purse", "league_serafina": &"league", "league_leandro": &"league", "rite_anselmo": &"rite", "rite_lamberto": &"rite", "draft_nino": &"draft", "draft_oddone": &"draft"}
+		var chapter_of := {"sheath_adele": &"sheath", "hearing_anselmo": &"hearing", "market_silvio": &"hearing", "ledger_serafina": &"ledger", "amends_leandro": &"ledger", "scar_nino": &"scar", "guild_matteo": &"scar", "edict_anselmo": &"edict", "dyers_1": &"hearing", "dyers_2": &"hearing", "dyers_3": &"hearing", "appeal_1": &"ledger", "appeal_2": &"ledger", "appeal_3": &"ledger", "circuit_adele": &"circuit", "circuit_prudenza": &"circuit", "purse_nella": &"purse", "purse_tomaso": &"purse", "league_serafina": &"league", "league_leandro": &"league", "rite_anselmo": &"rite", "rite_lamberto": &"rite", "draft_nino": &"draft", "draft_oddone": &"draft", "unended_zanobi": &"unended", "posted_nino": &"posted"}
 		var side_ids := ["market_silvio", "amends_leandro", "guild_matteo", "dyers_1", "dyers_2", "dyers_3", "appeal_1", "appeal_2", "appeal_3", "circuit_prudenza", "purse_tomaso", "league_leandro", "rite_lamberto", "draft_oddone"]
 		for tale in schedule.tales:
 			var want_chapter: StringName = chapter_of.get(String(tale.id), &"")
@@ -306,7 +306,7 @@ func t233_resources() -> String:
 		var file := commission.resource_path.get_file()
 		var want_flags := PackedStringArray(["story.oath_bent"]) if file == "noble_baker.tres" or file == "noble_ledger.tres" else PackedStringArray()
 		# 계획 094 2243 · 2244 — 되풀이 사본의 해냄 표시
-		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept", "dojo_4.tres": "dojo_kept", "town_gown_4.tres": "town_gown_kept", "draper_silk.tres": "draper_silk_kept", "inn_3.tres": "inn_kept", "letter_4.tres": "letter_kept", "leaflet_4.tres": "leaflet_kept", "marketday_4.tres": "marketday_kept", "vineyard_4.tres": "vineyard_kept", "ferry_4.tres": "ferry_kept", "lastsheath_3.tres": "lastsheath_kept", "widow_4.tres": "widow_kept"}  # 계획 106 2865 — 096 2536 — 에밀리오 묶음의 해냄 표시
+		var kept_marks := {"sister_sword.tres": "sister_sword_kept", "clara_mask.tres": "clara_mask_kept", "clara_mask_s1_failed.tres": "clara_mask_kept", "carnival_3.tres": "carnival_kept", "veteran_4.tres": "veteran_kept", "dojo_4.tres": "dojo_kept", "town_gown_4.tres": "town_gown_kept", "draper_silk.tres": "draper_silk_kept", "inn_3.tres": "inn_kept", "letter_4.tres": "letter_kept", "leaflet_4.tres": "leaflet_kept", "marketday_4.tres": "marketday_kept", "vineyard_4.tres": "vineyard_kept", "ferry_4.tres": "ferry_kept", "lastsheath_3.tres": "lastsheath_kept", "widow_4.tres": "widow_kept", "debt_4.tres": "debt_kept", "fair_3.tres": "fair_kept"}  # 130(3187) — 계획 106 2865 — 096 2536 — 에밀리오 묶음의 해냄 표시
 		if kept_marks.has(file):
 			want_flags = PackedStringArray([String(kept_marks[file])])
 		_expect(errs, commission.success_flags == want_flags, "[실제] 의뢰 %s(%s)의 success_flags가 기대와 다르다 %s" % [commission.client_name, file, str(commission.success_flags)])
@@ -743,6 +743,11 @@ func t235_day_state() -> String:
 const LONG_ID := 24
 const NEW_TALE_TEXT := 40
 const FLAG_BUDGET_MARGIN := 64
+## 3231 — 124의 3막 장 여섯 · 손으로 짠 판 어림.
+const PLANNED_CHAPTERS := 17
+const PLANNED_ACTS := 3
+const ACT3_TALE_GUESS := 160
+const ACT3_FLAG_GUESS := 160
 
 
 ## 최악 예산의 무리(결정 1573). chapter_marks는 장의 표시 다섯. 실제 일정에서 센 것 + 새 이야기 열 × 둘 · 장 표시 · story. 다섯(tally · prologue · interlude 셋) · oath_bent.
@@ -808,15 +813,16 @@ func t236_flag_budget() -> String:
 
 	# ① 가장 긴 꼴로 채운 무리 + 아무 표시로 상한(FLAG_READ_LIMIT)까지 — 왕복이 같은 집합
 	var marks := PackedStringArray()
-	for i in 5:
+	for i in PLANNED_CHAPTERS:
 		var id := "c" + "x".repeat(LONG_ID - 2) + str(i)
 		marks.append("story.done.%s.9999.declined.9999" % id)
-	# 가장 긴 꼴의 장 끝 표시 다섯과 막 표시 — 무리의 장 끝 · 막 항이 최악이어도 천장 안
-	for i in 5:
+	# 가장 긴 꼴의 장 표시 열일곱(1~17장)과 막 표시 셋 — 무리의 장 끝 · 막 항이 최악이어도 천장 안
+	for i in PLANNED_CHAPTERS:
 		marks.append("story.end.%s.declined" % ("e" + "x".repeat(LONG_ID - 2) + str(i)))
-	marks.append("story.act.3")
+	for n in range(1, PLANNED_ACTS + 1):
+		marks.append(Line.act_flag(n))
 	var group := _budget_group(schedule, marks)
-	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 5 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①이, 상한 다음 것의 버림은 ③이 지킨다(계획 068 1729 · 075 결정 2036).
+	# 무리의 항 다섯(이야기 × 2 · 의뢰 · 물건 표시 · 새 이야기 20 · 장 표시 17 · story. 5)은 데이터를 세어 짓는 식이라 늘 참이다 — 상수 대신 읽는 상한까지의 여유(64)를 천장으로 둔다. 상한 안의 왕복은 ①이, 상한 다음 것의 버림은 ③이 지킨다(계획 068 1729 · 075 결정 2036).
 	var budget_ceiling: int = DayState.FLAG_READ_LIMIT - FLAG_BUDGET_MARGIN
 	_expect(errs, group.size() <= budget_ceiling, "[예산] 최악 무리가 천장 %d를 넘는다(%d)" % [budget_ceiling, group.size()])
 	for flag in group:
@@ -845,7 +851,11 @@ func t236_flag_budget() -> String:
 	var cut := _roundtrip(over)
 	_expect(errs, cut.size() == DayState.FLAG_READ_LIMIT and not cut.has("pad.%d" % DayState.FLAG_READ_LIMIT), "[③] %d째는 버려진다(%d)" % [DayState.FLAG_READ_LIMIT + 1, cut.size()])
 
-	# ④ 실제 데이터에서 센 예산: 이야기 × 2 + 의뢰의 sets · success 표시 + 물건 표시 + 장마다 open|done + end, 막마다 act + story. 넷 + event. 하나 ≤ 상한의 절반(결정 2036)
+	# ④ 실제 데이터에서 센 예산: 이야기 × 2 + 의뢰의 sets · success 표시 + 물건 표시 + 장마다 open|done + end, 막마다 act + story. 셋 + 막마다 막간 + event. 하나 ≤ 상한의 절반(결정 2036) (200 3231 — Old14가 아니라 실제 일정을 센다, 2079)
+	var real := _real_schedule()
+	if real == null:
+		errs.append("[④] 실제 일정을 못 읽었다")
+		return " / ".join(errs)
 	var seen := {}
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		for flag in commission.sets_flags:
@@ -858,13 +868,17 @@ func t236_flag_budget() -> String:
 		if upgrade != null and upgrade.unlock_flag != "":
 			unlocks += 1
 	var acts := {}
-	for chapter in schedule.chapters:
+	for chapter in real.chapters:
 		acts[maxi(chapter.act, 1)] = true
-	var total: int = schedule.tales.size() * 2 + seen.size() + unlocks + schedule.chapters.size() * 2 + acts.size() + 4 + 1
+	var total: int = real.tales.size() * 2 + seen.size() + unlocks + real.chapters.size() * 2 + acts.size() + (3 + acts.size()) + 1
 	@warning_ignore("integer_division")
 	var half: int = DayState.FLAG_READ_LIMIT / 2
-	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), schedule.tales.size(), unlocks, schedule.chapters.size(), total])
+	print("T236 FLAGS,%d,%d,%d,%d,%d" % [seen.size(), real.tales.size(), unlocks, real.chapters.size(), total])
 	_expect(errs, total <= half, "[④] 실제 데이터의 가능한 표시 %d가 상한의 절반 %d를 넘는다" % [total, half])
+	# ⑤ 3막 어림(3231): 장 open|done + end, 막마다 act + 막간, 3막 이야기 · 의뢰 표시 어림. 실제 장이 17이 되면 앞 두 항이 0이다
+	var total3: int = total + (PLANNED_CHAPTERS - real.chapters.size()) * 2 + (PLANNED_ACTS - acts.size()) * 2 + ACT3_TALE_GUESS * 2 + ACT3_FLAG_GUESS
+	print("T236 ACT3,%d,%d" % [total3, half])
+	_expect(errs, total3 <= half, "[⑤] 3막 어림 %d가 상한의 절반 %d를 넘는다" % [total3, half])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 
@@ -1267,13 +1281,17 @@ const REAL_GATES := {
 	"league": [20, 12, 136, 22, 172, 1],  # 계획 110 2904: 2막 3장
 	"rite": [20, 12, 164, 22, 202, 2],  # 계획 115 3012: 2막 4장
 	"draft": [20, 12, 192, 22, 232, 3],  # 계획 118 3069: 2막 5장
+	"unended": [20, 12, 220, 22, 262, 4],  # 계획 129 3167: 2막 6장
+	"posted": [20, 12, 250, 22, 310, 0],  # 계획 203 3255: 3막 1장
 }
 ## 결정 2103: 장마다 꼭 맺어야 할 연계(076c — 3장은 강 위의 염색장)
-const REAL_REQUIRES := {"ledger": ["dyers"], "edict": ["appeal"], "league": ["letter"], "rite": ["letter", "inn"], "draft": ["letter", "inn", "leaflet"]}  # edict 줄은 083 결정 2373
-const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8, "circuit": 0, "purse": 0, "league": 1, "rite": 2, "draft": 3}
-const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict", "circuit", "purse", "league", "rite", "draft"]
+const REAL_REQUIRES := {"ledger": ["dyers"], "edict": ["appeal"], "league": ["letter"], "rite": ["letter", "inn"], "draft": ["letter", "inn", "leaflet"], "unended": ["letter", "inn", "leaflet", "marketday"]}  # edict 줄은 083 결정 2373
+const KNOT_TARGET := {"sheath": 0, "hearing": 0, "ledger": 2, "scar": 4, "edict": 8, "circuit": 0, "purse": 0, "league": 1, "rite": 2, "draft": 3, "unended": 4, "posted": 0}
+const REAL_ORDER: Array[String] = ["sheath", "hearing", "ledger", "scar", "edict", "circuit", "purse", "league", "rite", "draft", "unended", "posted"]
 # 1막의 손으로 짠 창의 끝 — 날 목록의 길이가 아니다(092 2182)
 const ACT1_WINDOW_END := 98
+# 2막 끝 못 해냄 띠의 끝 — story_walk.gd ACT_BANDS(계획 129 3176)
+const ACT2_WINDOW_END := 290
 
 
 func t407_real_gates() -> String:
@@ -1307,6 +1325,10 @@ func t407_real_gates() -> String:
 		return " / ".join(errs)
 	_expect(errs, edict.min_day >= 60, "[④] edict의 min_day %d가 60 미만이다" % edict.min_day)
 	_expect(errs, edict.latest_day + Walk.CH5_SPAN_LIMIT <= ACT1_WINDOW_END, "[④] edict의 latest_day %d + %d가 %d를 넘는다" % [edict.latest_day, Walk.CH5_SPAN_LIMIT, ACT1_WINDOW_END])
+	var unended := Line.find(real.chapters, &"unended")
+	_expect(errs, unended != null, "[④] unended 장을 id로 못 찾았다")
+	if unended != null:
+		_expect(errs, unended.latest_day + Walk.CH11_SPAN_LIMIT <= ACT2_WINDOW_END, "[④] unended의 latest_day %d + %d가 %d를 넘는다" % [unended.latest_day, Walk.CH11_SPAN_LIMIT, ACT2_WINDOW_END])
 	var met := _first_met_errors(real)
 	_expect(errs, met.is_empty(), "[③] %s" % str(met))
 	for chapter: StoryChapter in real.chapters:

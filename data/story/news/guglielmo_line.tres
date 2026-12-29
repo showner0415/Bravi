@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"guglielmo_line"
+text = "빵집 굴리엘모가 광장 판마다 빵 바구니를 놓고 끝까지 본다고 한다. 칼도 한 줄로 닫는다나."
+after_chapter = &"rite"
+wait_days = 1
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

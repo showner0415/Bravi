@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"bastiano_stand"
+text = "바스티아노가 빵집 굴리엘모에게 치고 빠지는 칼을 배운다고 한다. 물러서도 다시 선 채로 찍는다나."
+after_chapter = &"rite"
+wait_days = 3
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

@@ -22,7 +22,7 @@ const STYLE_NAME := "속임 베기"
 const HINT := ""
 ## 고유 색(결정 673): 라임빛.
 const SIG_COLOR := Color(0.6, 1.0, 0.1, 1.0)
-const FROM_DAYS: Array[int] = [7, 9, 11, 13, 15, 57]
+const FROM_DAYS: Array[int] = [7, 9, 11, 13, 15, 57, 206]
 ## 뿌리와 변주의 값(결정 675 — 모든 단에서 같다). 결정 678의 값 고침(② 가중치 2 → 3, 끝의 빈틈 1.2 → 1.4)이 옮길 수 있다.
 const ROOT_TELL := 0.9
 const ROOT_RECOVERY := 1.2
@@ -31,7 +31,7 @@ const ROOT_WEIGHT := 2.0
 const THRUST_WEIGHT := 3.0
 const CUT_RECOVERY := 0.55
 ## 가방(결정 676): 찌르기 + 좌우 베기 둘 + 속임 + 3단의 겹찌르기 + 5단의 찌르고 베기. 위 가중치를 옮기면 함께 옮긴다. 큰 베기 무게 2 — 결정 1960.
-const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11, 11]
+const BAG_SIZES: Array[int] = [9, 9, 10, 10, 11, 11, 11, 11]
 ## 두 틱 + 여유: 타격 사이의 간격은 판정 틱에 얹힌다.
 const TIME_TOL := 0.04
 
@@ -48,9 +48,11 @@ const ROUTE_SPECS := {
 	"두 겹 속임": [[2, [1], true, 0.9], [0, [1], false, 0.65], [0, [0], true, 0.6], [2, [1], false, 0.65]],
 	"내민 베기": [[0, [0], false, 0.9], [2, [0], true, 0.6], [1, [1, 2], false, 0.65]],
 	"내민 베기 낮게": [[0, [0], false, 0.9], [1, [0], true, 0.6], [2, [2], false, 0.65]],
+	"다시 내민 베기": [[0, [0], false, 0.9], [2, [0], true, 0.6], [0, [1], false, 0.65]],
+	"다시 내민 베기 낮게": [[0, [0], false, 0.9], [1, [0], true, 0.6], [0, [2], false, 0.65]],
 }
-## 7단 길의 첫 타격(뿌리 자리의 변주)은 속임 베기가 아니라 "내민 베기"라는 이름이다(계획 096d2). 걸음의 이름은 그대로 속임 베기.
-const ROUTE_HEAD_NAMES := {"내민 베기": "내민 베기", "내민 베기 낮게": "내민 베기"}
+## 7단 길의 첫 타격(뿌리 자리의 변주)은 속임 베기가 아니라 "내민 베기"라는 이름이다(계획 096d2, 8단도 — 계획 120b). 걸음의 이름은 그대로 속임 베기.
+const ROUTE_HEAD_NAMES := {"내민 베기": "내민 베기", "내민 베기 낮게": "내민 베기", "다시 내민 베기": "다시 내민 베기", "다시 내민 베기 낮게": "다시 내민 베기"}
 ## 단마다의 길(변주까지). 3단은 2단과, 5단은 4단과 같다.
 const TIER_ROUTES := [
 	["오른쪽으로", "같은 쪽 낮게"],
@@ -60,6 +62,7 @@ const TIER_ROUTES := [
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로"],
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로", "두 겹 속임"],
 	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로", "두 겹 속임", "내민 베기", "내민 베기 낮게"],
+	["오른쪽으로", "같은 쪽 낮게", "막고 흘리고", "두 번 속임", "왼쪽으로", "두 겹 속임", "내민 베기", "내민 베기 낮게", "다시 내민 베기", "다시 내민 베기 낮게"],
 ]
 ## 큰 베기는 단발 셋 바로 뒤의 한 장이다(계획 R05c 결정 1954).
 const TIER_NAMES := [
@@ -67,6 +70,7 @@ const TIER_NAMES := [
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기"],
+	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
 	["찌르기", "왼쪽 베기", "오른쪽 베기", "큰 베기", "속임 베기", "겹찌르기", "찌르고 베기"],
@@ -711,8 +715,8 @@ func _practice_checks(errs: Array[String]) -> void:
 	if not head_texts.has("베아트리체") or not head_texts.has(STYLE_NAME):
 		errs.append("[③] TrialHead의 글 %s에 '베아트리체'와 '속임 베기'가 없다" % str(head_texts))
 	var pick := _select.find_child("StyleTierPick", true, false) as OptionButton
-	if pick == null or pick.item_count != 7:
-		errs.append("[③] StyleTierPick의 항목 %s (기대 7)" % ("없음" if pick == null else str(pick.item_count)))
+	if pick == null or pick.item_count != 8:
+		errs.append("[③] StyleTierPick의 항목 %s (기대 8)" % ("없음" if pick == null else str(pick.item_count)))
 	_check_drill_and_help(errs, "1단")
 	if pick != null:
 		pick.item_selected.emit(5)

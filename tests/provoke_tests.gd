@@ -259,8 +259,10 @@ func t545_trigger_note() -> String:
 			var paras := c.dialogue.split("\n")
 			# 붙어 있음은 귀띔이 처음부터 '셋째에 밀친다'였다 — 첫 문단을 안 건드린다(R09g 5192)
 			var first_word: String = String(ORDINALS.get(habit.count + 1, "?")) if habit.trigger == HabitData.Trigger.CLOSE_TELLS else String(PROVOKE_COUNT_WORDS.get(habit.count, "네 번"))
-			_expect(errs, paras.size() >= 2 and String(paras[0]).contains(first_word), "[⑤ %s] 첫 문단에 버릇 수의 말이 없다" % stem)
-			_expect(errs, paras.size() >= 2 and String(paras[1]).contains("일부러"), "[⑤ %s] 둘째 문단에 '일부러'가 없다" % stem)
+			# 갈래 있는 장 열쇠는 사연이 한 문단이다(story_text.gd 360행 · 계획 203 결정 3254 — 3076의 꼴)
+			var one_para := stem == "posted_nino.tres"
+			_expect(errs, (one_para or paras.size() >= 2) and String(paras[0]).contains(first_word), "[⑤ %s] 첫 문단에 버릇 수의 말이 없다" % stem)
+			_expect(errs, (String(paras[0]) if one_para else (String(paras[1]) if paras.size() >= 2 else "")).contains("일부러"), "[⑤ %s] 둘째 문단에 '일부러'가 없다" % stem)
 	filled.sort()
 	print("INFO T545 ② 찬 판 %s" % str(filled))
 	print("INFO T545 ② 찬 판 %s" % str(filled))
@@ -315,7 +317,8 @@ func t520_provoke_data() -> String:
 				provoke_real += 1
 			# ③ 사연의 말 규칙
 			var paragraphs := c.dialogue.split("\n", false)
-			var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
+			# 갈래 있는 장 열쇠는 사연이 한 문단이다(story_text.gd 360행 · 계획 203 결정 3254 — 3076의 꼴)
+			var second: String = paragraphs[1] if paragraphs.size() >= 2 else (paragraphs[0] if name == "posted_nino.tres" else "")
 			var word: String = PROVOKE_COUNT_WORDS.get(provoke.count, "")
 			_expect(errs, word != "" and second.contains(word), "[③ %s] 둘째 문단에 '%s'이 없다" % [name, word])
 			_expect(errs, second.contains("받아내"), "[③ %s] 둘째 문단에 '받아내'가 없다" % name)
@@ -327,7 +330,7 @@ func t520_provoke_data() -> String:
 	for trigger: int in PROVOKE_TRIAL_TRIGGERS:
 		_expect(errs, trial_triggers.has(trigger), "[②] 시험 쪽 끌어내기 판의 상대가 트리거 %d를 덮지 않는다" % trigger)
 	# ④ 의뢰 트리의 수
-	_expect(errs, real.size() == 251, "[④] 의뢰 트리의 수 %d, 기대 251" % real.size())
+	_expect(errs, real.size() == 268, "[④] 의뢰 트리의 수 %d, 기대 268" % real.size())
 	return _result(errs)
 
 

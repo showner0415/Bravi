@@ -980,7 +980,8 @@ func t199_time_limit_only_ends() -> String:
 	var errs: Array[String] = []
 	var rules_before: float = (load(RULES_PATH) as DuelRules).time_limit
 	var bartolo := load(OPPONENT_PATH) as OpponentData
-	var opponents: Array[OpponentData] = [_make_opp("thrust"), bartolo.at_tier(bartolo.tier_count() - 1)]
+	# 마지막 단에서 몸통만 찌르면 다섯 씨앗 모두 60초를 넘긴다. 조기 종료를 보는 짧은 판도 함께 비교한다.
+	var opponents: Array[OpponentData] = [_make_opp("thrust"), bartolo.at_tier(bartolo.tier_count() - 1), bartolo.with_posture(3, 1)]
 	var hold_only := func() -> Dictionary:
 		return {"guard_fn": func(_a: AttackData, _i: int) -> StringName: return &"hold"}
 	var bots: Array[Callable] = [Bot.first_blood_cfg, hold_only]

@@ -190,6 +190,7 @@ func _ready() -> void:
 		["select-diamante", _select_diamante],
 		["select-lamberto", _select_lamberto],
 		["select-vincenza", _select_vincenza],
+		["select-gemma", _select_gemma],
 		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
@@ -213,9 +214,17 @@ func _ready() -> void:
 			["counter-ch9-key", _counter_ch9_key], ["closing-ch9-open", _closing_ch9_open], ["closing-ch9-kept", _closing_ch9_kept],
 			# 계획 118 C2: 실제 10장(draft) — 2막 다섯째 장(결정 3075).
 			["counter-ch10-key", _counter_ch10_key], ["closing-ch10-open", _closing_ch10_open], ["closing-ch10-kept", _closing_ch10_kept],
+				# 계획 129 C2: 실제 11장(unended) — 2막 여섯째 장 + 2막 막간 판 둘(결정 3175).
+				["counter-ch11-key", _counter_ch11_key], ["counter-ch11-retry1", _counter_ch11_retry1],
+				["closing-ch11-open", _closing_ch11_open], ["closing-ch11-kept", _closing_ch11_kept],
+				["counter-interlude2-kept", _counter_interlude2_kept], ["closing-interlude2-kept", _closing_interlude2_kept],
+				# 계획 203 C2: 실제 12장(posted) — 3막 첫 장(결정 3261).
+				["counter-ch12-key", _counter_ch12_key], ["closing-ch12-open", _closing_ch12_open], ["closing-ch12-kept", _closing_ch12_kept],
 		["counter-lace-seq", _counter_lace_seq],
 		["counter-phys-bell", _counter_phys_bell], ["counter-phys3-bell", _counter_phys3_bell],
 		["counter-relic-extra", _counter_relic_extra], ["counter-dice-extra", _counter_dice_extra],
+		# 계획 200 C4: 엔딩 판 '그날' 줄 상한 재기(결정 3230) — 목록 끝. storyfit 표에 넣지 않는다(넘침이 재려는 값).
+		["counter-ending-lines", _counter_ending_lines],
 	]
 	var only := _only_tokens()
 	if not only.is_empty():
@@ -313,6 +322,7 @@ func _process(_delta: float) -> void:
 		_help_lines(String(_plan[_i][0]))
 		_counter_lines(String(_plan[_i][0]))
 		_story_lines(String(_plan[_i][0]))
+		_ending_fit_lines(String(_plan[_i][0]))
 		_wearhit = 0
 		_wear_lines(_node, String(_plan[_i][0]))
 		print("wearhit,%s,%d" % [_plan[_i][0], _wearhit])
@@ -823,6 +833,34 @@ func _select_vincenza() -> String:
 		if not has_dive:
 			push_error("ui_shots: select-vincenza 막는 법에 뛰어들기 줄이 없다")
 	return "연습 선택: 빈첸차 1단(막는 법 5줄 이하 · 밀치기 줄 · 뛰어들기 줄)"
+
+
+## 계획 202 C2: 젬마(열아홉째)를 1단으로 고른 화면. 막는 법이 5줄 이하이고 버릇 줄이 서야 한다.
+func _select_gemma() -> String:
+	var trials := Select.load_trials()
+	var index := -1
+	for i in trials.size():
+		if trials[i].resource_path == "res://data/opponents/opponent_19.tres":
+			index = i
+	if index < 0:
+		push_error("ui_shots: select-gemma 상대 목록에 opponent_19가 없다")
+		index = 0
+	_practice_screen(trials, Select.load_spare_attacks(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
+	_node.call("pick_opponent", index)
+	var help := _node.find_child("PatternHelp", true, false) as Label
+	if help == null:
+		push_error("ui_shots: select-gemma 막는 법 칸(PatternHelp)이 없다")
+	else:
+		var rows := help.text.split("\n")
+		var has_habit := false
+		for row in rows:
+			if row.begins_with("버릇 — "):
+				has_habit = true
+		if rows.size() > 5:
+			push_error("ui_shots: select-gemma 막는 법이 %d줄이다 (5줄 이하여야 한다)" % rows.size())
+		if not has_habit:
+			push_error("ui_shots: select-gemma 막는 법에 버릇 줄이 없다")
+	return "연습 선택: 젬마 1단(막는 법 5줄 이하 · 버릇 줄)"
 
 
 func _select_many() -> String:
@@ -2557,6 +2595,8 @@ var _ch7_scheds: Dictionary = {}
 var _ch8_scheds: Dictionary = {}
 var _ch9_scheds: Dictionary = {}
 var _ch10_scheds: Dictionary = {}
+var _ch11_scheds: Dictionary = {}
+var _ch12_scheds: Dictionary = {}
 
 
 ## 열쇠 의뢰의 점수를 고정해 돌려주는 조건 — R04의 값(U1 · U2)이 바뀌어도 진 판 · 해낸 판이 그대로이게 한다.
@@ -2757,12 +2797,12 @@ func _ch5_after_day(end: String, scar_end: String, extra: Array, seen: bool) -> 
 
 
 ## 막간 판의 작은 글과 칼집 그림이 데이터 · day와 맞는지(없거나 다르면 러너가 FAIL로 잡는다).
-func _check_interlude_panel(shot: String, day: DayState, scabbard_path: String) -> void:
+func _check_interlude_panel(shot: String, day: DayState, scabbard_path: String, chapter_id := CH5_ID) -> void:
 	var slot := _node.find_child("ScabbardSlot", true, false) as TextureRect
 	if slot == null or slot.texture == null or slot.texture.resource_path != scabbard_path:
 		push_error("ui_shots: %s의 ScabbardSlot 그림이 %s가 아니다" % [shot, scabbard_path])
 	var sign_label := _node.find_child("PrologueSign", true, false) as Label
-	var chapter := StoryLine.find(day.schedule.chapters, StringName(CH5_ID))
+	var chapter := StoryLine.find(day.schedule.chapters, StringName(chapter_id))
 	if sign_label == null or chapter == null or sign_label.text != chapter.interlude_sign:
 		push_error("ui_shots: %s에 막간의 작은 글(PrologueSign)이 없거나 interlude_sign과 다르다" % shot)
 
@@ -3121,6 +3161,269 @@ func _closing_ch10_kept() -> String:
 	return "폐점: 10장이 해냄으로 끝난 날 — 끝 글 + 증인 줄 둘 (끝 %s)" % str(ended)
 
 
+# ---------------------------------------------------------------- 실제 11장(unended)의 열 · 2막 막간 판(계획 129 결정 3175)
+
+const CH11_ID := "unended"
+const CH11_KEY_ID := &"unended_zanobi"
+const CH11_FIRST_DAY := 220
+## 10장이 끝났을 때 해낸 수에 11장 문 해낸 수 12를 더한 값.
+const CH11_OPEN_DONE := CH10_OPEN_DONE + 1 + 12
+
+
+## 10장이 해냄으로 끝난 앞 장 표시 — 11장 문(knot.marketday)과 앞 장 끝 표시 · 증인 줄 표시(widow_kept · knot.widow). 사슬에 이미 있는 것은 더하지 않는다.
+func _ch11_prior_flags() -> Array:
+	var flags_list: Array = _ch10_prior_flags()
+	flags_list.append(StoryLine.open_flag(CH10_ID, CH10_FIRST_DAY, "base"))
+	flags_list.append(StoryLine.done_flag(CH10_ID, CH10_FIRST_DAY, "kept", CH10_OPEN_DONE + 1))
+	for flag in ["story.end.draft.kept", "knot.marketday", "widow_kept", "knot.widow"]:
+		if not flags_list.has(flag):
+			flags_list.append(flag)
+	return flags_list
+
+
+## 11장의 하루. 갈래는 가장 긴 inked로 열린다. score를 주면 열쇠 의뢰를 그 점수의 고정 조건으로 바꾼 일정이다.
+func _ch11_day(day_number: int, opened: bool, score := -1, losses := 0) -> DayState:
+	var flags_list: Array = _ch11_prior_flags()
+	if opened:
+		flags_list.append(StoryLine.open_flag(CH11_ID, day_number if losses == 0 else CH11_FIRST_DAY + 3 * losses, "inked", losses))
+	var marked := StoryLine.with_marks(PackedStringArray(flags_list), _ch1_schedule().chapters)
+	var sched: DaySchedule = _ch1_schedule() if score < 0 else _scored_schedule(score, CH11_KEY_ID, _ch11_scheds)
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), sched, load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 100, "owned": [],
+		"reputation": 40, "dice_seed": 7, "flags": _story_flags(Array(marked), CH11_OPEN_DONE)})
+	return day
+
+
+func _counter_ch11_key() -> String:
+	var day := _ch11_day(CH11_FIRST_DAY, true)
+	_story_go(day, _ch3_tale(CH11_KEY_ID).commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 11장 첫날(220일차) 열쇠 손님 자노비(inked 문단) — 꼬리표 이야기 2막 6장, 사연 %d자" % day.current_dialogue().length()
+
+
+func _counter_ch11_retry1() -> String:
+	var day := _ch11_day(CH11_FIRST_DAY + 3, true, -1, 1)
+	_story_go(day, _ch3_tale(CH11_KEY_ID).commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 11장 열쇠 손님 자노비 — 223일차 한 번 진 뒤 다시 청함 1, 사연 %d자" % day.current_dialogue().length()
+
+
+func _closing_ch11_open() -> String:
+	var day := _ch11_day(CH11_FIRST_DAY - 1, false)
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened != CH11_ID:
+		push_error("ui_shots: closing-ch11-open이 11장이 열린 폐점이 아니다 (열림 '%s')" % opened)
+	return "폐점: 219일차 — 11장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch11_kept() -> String:
+	var day := _ch11_day(CH11_FIRST_DAY, true, 100)
+	_story_to_closing(day, 3, _ch4_hand_record(false), false)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 11장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return "폐점: 11장이 해냄으로 끝난 날 — 끝 글 + 증인 줄 (끝 %s)" % str(ended)
+
+
+# ---------------------------------------------------------------- 실제 12장(posted)의 열(계획 203 결정 3261)
+
+const CH12_ID := "posted"
+const CH12_KEY_ID := &"posted_nino"
+const CH12_FIRST_DAY := 250
+## 11장이 끝났을 때 해낸 수에 12장 문 해낸 수 12를 더한 값.
+const CH12_OPEN_DONE := CH11_OPEN_DONE + 1 + 12
+
+
+## 11장이 해냄으로 끝난 앞 장 표시 — 12장 갈래 fallen의 입력(story.end.unended.kept)과 2막 막간을 본 표시. 사슬에 이미 있는 것은 더하지 않는다.
+func _ch12_prior_flags() -> Array:
+	var flags_list: Array = _ch11_prior_flags()
+	flags_list.append(StoryLine.open_flag(CH11_ID, CH11_FIRST_DAY, "inked"))
+	flags_list.append(StoryLine.done_flag(CH11_ID, CH11_FIRST_DAY, "kept", CH11_OPEN_DONE + 1))
+	for flag in ["story.end.unended.kept", StoryLine.interlude_flag(2)]:
+		if not flags_list.has(flag):
+			flags_list.append(flag)
+	return flags_list
+
+
+## 12장의 하루. 갈래는 fallen으로 열린다. score를 주면 열쇠 의뢰를 그 점수의 고정 조건으로 바꾼 일정이다.
+func _ch12_day(day_number: int, opened: bool, score := -1) -> DayState:
+	var flags_list: Array = _ch12_prior_flags()
+	if opened:
+		flags_list.append(StoryLine.open_flag(CH12_ID, day_number, "fallen"))
+	var marked := StoryLine.with_marks(PackedStringArray(flags_list), _ch1_schedule().chapters)
+	var sched: DaySchedule = _ch1_schedule() if score < 0 else _scored_schedule(score, CH12_KEY_ID, _ch12_scheds)
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), sched, load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": day_number, "money": 100, "owned": [],
+		"reputation": 40, "dice_seed": 7, "flags": _story_flags(Array(marked), CH12_OPEN_DONE)})
+	return day
+
+
+func _counter_ch12_key() -> String:
+	var day := _ch12_day(CH12_FIRST_DAY, true)
+	_story_go(day, _ch3_tale(CH12_KEY_ID).commission.client_name)
+	_screen(Session.COUNTER_PATH, day)
+	return "카운터: 12장 첫날(250일차) 열쇠 손님 니노(fallen 문단) — 꼬리표 이야기 3막 1장, 사연 %d자" % day.current_dialogue().length()
+
+
+func _closing_ch12_open() -> String:
+	var day := _ch12_day(CH12_FIRST_DAY - 1, false)
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var opened := str(day.closing_summary().get("story_opened", ""))
+	if opened != CH12_ID:
+		push_error("ui_shots: closing-ch12-open이 12장이 열린 폐점이 아니다 (열림 '%s')" % opened)
+	return "폐점: 249일차 — 12장의 문이 열린 날 (열림 %s)" % opened
+
+
+func _closing_ch12_kept() -> String:
+	var day := _ch12_day(CH12_FIRST_DAY, true, 100)
+	_story_to_closing(day, 3, _ch4_hand_record(false), false)
+	_screen(Session.CLOSING_PATH, day)
+	var ended: Variant = day.closing_summary().get("story_ended", {})
+	if not (ended is Dictionary) or (ended as Dictionary).is_empty():
+		push_error("ui_shots: 12장이 끝난 폐점이 아니다 (story_ended %s)" % str(ended))
+	return "폐점: 12장이 해냄으로 끝난 날 — 끝 글 + 증인 줄 (끝 %s)" % str(ended)
+
+
+## 11장이 해냄으로 끝난 다음 날(221일차) 아침. 1막 해냄 · 1막 막간을 본 표시는 앞 장 사슬에 있다. 판을 봤으면(seen) 2막 막간 표시까지 더한다.
+func _ch11_after_day(seen: bool) -> DayState:
+	var flags_list: Array = _ch11_prior_flags()
+	flags_list.append(StoryLine.done_flag(CH11_ID, CH11_FIRST_DAY, "kept", CH11_OPEN_DONE + 1))
+	if seen:
+		flags_list.append(StoryLine.interlude_flag(2))
+	var marked := StoryLine.with_marks(PackedStringArray(flags_list), _ch1_schedule().chapters)
+	var day := DayState.new(load(Session.ECONOMY_PATH), load(Session.DAY_PATH), load(Session.CATALOG_PATH), _ch1_schedule(), load(Session.REPUTATION_PATH))
+	day.restore({"version": DayState.SAVE_VERSION, "day": CH11_FIRST_DAY + 1, "money": 100, "owned": [],
+		"reputation": 40, "dice_seed": 7, "flags": _story_flags(Array(marked), CH11_OPEN_DONE + 1)})
+	return day
+
+
+func _counter_interlude2_kept() -> String:
+	var day := _ch11_after_day(false)
+	_screen(Session.COUNTER_PATH, day)
+	_check_interlude_panel("counter-interlude2-kept", day, Ui.SCABBARD_UNTIED_PATH, CH11_ID)
+	return "카운터: 11장이 해냄으로 끝난 다음 날 아침 — 2막 막간 판(줄 L1 · L2), 앞 막에서 푼 끈 없는 칼집"
+
+
+func _closing_interlude2_kept() -> String:
+	var day := _ch11_after_day(true)
+	_story_to_closing(day, 0)
+	_screen(Session.CLOSING_PATH, day)
+	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales, day.schedule.news)
+	if card.size() != 3 or not card.has("head") or not card.has("mood") or not card.has("progress"):
+		push_error("ui_shots: closing-interlude2-kept의 카드 열쇠가 head · mood · progress뿐이 아니다 %s" % str(card.keys()))
+	_check_wall("closing-interlude2-kept", Ui.SCABBARD_UNTIED_PATH)
+	return "폐점: 11장 뒤 막간의 날(221일차) — 카드 head · mood · progress, 끈 없는 벽 칼집"
+
+
+const ENDING_BASE := "칼집의 끈을 풀고 나서야 도시는 조용히 숨을 돌렸고 사람들은 서로의 이름을 다시 불렀다. "
+const ENDING_BODY_CHARS := 110
+const ENDING_LINE_CHARS := 40
+const ENDING_LINE_COUNT := 8
+
+
+## 머리 낱말 뒤를 ENDING_BASE로 채워 정확히 length자로 자른 글.
+func _fit_text(head: String, length: int) -> String:
+	var out := head
+	while out.length() < length:
+		out += ENDING_BASE
+	return out.substr(0, length)
+
+
+## 문단마다 정확히 110자(머리 낱말이 달라 서로 다른 문단).
+func _ending_body(paragraphs: int) -> PackedStringArray:
+	var heads: Array[String] = ["새벽에는 ", "낮에는 ", "저녁에는 ", "밤에는 "]
+	var out := PackedStringArray()
+	for i in mini(paragraphs, heads.size()):
+		out.append(_fit_text(heads[i], ENDING_BODY_CHARS))
+	return out
+
+
+## 줄마다 정확히 40자(머리 "그날 N — "이 서로 다름).
+func _ending_lines() -> PackedStringArray:
+	var out := PackedStringArray()
+	for i in ENDING_LINE_COUNT:
+		out.append(_fit_text("그날 %d — " % (i + 1), ENDING_LINE_CHARS))
+	return out
+
+
+## 폭 ProloguePanel.TEXT_WIDTH로 줄바꿈한 글(문단은 \n)의 높이 = 줄 수 x (글꼴 높이 + line_spacing) — _text_bottom과 같은 셈. 글꼴 · 줄 사이는 label의 것.
+func _wrapped_height(text: String, font_size: int, label: Label) -> int:
+	if text == "":
+		return 0
+	var font: Font = label.get_theme_font("font")
+	var line_height := font.get_height(font_size)
+	var lines := roundi(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, ProloguePanel.TEXT_WIDTH, font_size).y / line_height)
+	return ceili(lines * (line_height + label.get_theme_constant("line_spacing")))
+
+
+## 본문(높이 body_h) 아래에 font_size 글꼴의 줄을 앞에서부터 놓아 한도(limit) 안에 드는 가장 큰 N. 본문만으로 넘으면 0.
+func _fit_n(body_h: int, lines: PackedStringArray, font_size: int, label: Label, limit: int) -> int:
+	if body_h > limit:
+		return 0
+	var best := 0
+	for n in range(1, lines.size() + 1):
+		if body_h + _wrapped_height(StoryText.PARAGRAPH_GAP.join(lines.slice(0, n)), font_size, label) <= limit:
+			best = n
+	return best
+
+
+## 계획 200 C4(결정 3230): 엔딩 판 '그날' 줄 상한 재기. 글 = 본문 3문단 x 110자 + 줄 8 x 40자를 직접 지어 ProloguePanel에 넘긴다(interlude_text는 상한 2에서 잘려 재지 못한다).
+func _counter_ending_lines() -> String:
+	var day := _ch11_after_day(true)
+	_screen(Session.COUNTER_PATH, day)
+	if _node.find_child("ProloguePanel", true, false) != null:
+		push_error("ui_shots: counter-ending-lines — 찍기 전에 ProloguePanel이 이미 있다(겹친 판)")
+	var chapter := StoryLine.find(day.schedule.chapters, StringName(CH11_ID))
+	var body := _ending_body(3)
+	var lines := _ending_lines()
+	var text := StoryText.PARAGRAPH_GAP.join(body) + StoryText.PARAGRAPH_GAP + StoryText.PARAGRAPH_GAP.join(lines)
+	if _node is Control and chapter != null:
+		ProloguePanel.open(_node as Control, text, chapter.interlude_sign)
+	else:
+		push_error("ui_shots: counter-ending-lines — 카운터 루트가 Control이 아니거나 11장이 없다")
+	var text_label := _node.find_child("PrologueText", true, false) as Label
+	for piece in body:
+		if text_label == null or not text_label.text.contains(piece):
+			push_error("ui_shots: counter-ending-lines — PrologueText에 본문 문단이 없다")
+	for piece in lines:
+		if text_label == null or not text_label.text.contains(piece):
+			push_error("ui_shots: counter-ending-lines — PrologueText에 '그날' 줄이 없다: %s" % piece)
+	return "카운터: 엔딩 판 재기 — 본문 3문단 × 110자 + '그날' 줄 8 × 40자를 직접 지어 넘김(200 3230)"
+
+
+## endingfit 여섯 줄(결정 3230 — 러너는 수 · 꼴만 본다, 맞음은 메인이 읽는다). 좌표는 글 위 = 0인 판 안쪽. 높이는 PrologueText의 글꼴로 잰다.
+func _ending_fit_lines(shot: String) -> void:
+	if shot != "counter-ending-lines":
+		return
+	var text_label := _node.find_child("PrologueText", true, false) as Label
+	var sign_label := _node.find_child("PrologueSign", true, false) as Label
+	if text_label == null or sign_label == null:
+		print("endingfit,missing")
+		return
+	var gap := StoryText.PARAGRAPH_GAP
+	var lines := _ending_lines()
+	var body3 := _wrapped_height(gap.join(_ending_body(3)), ProloguePanel.TEXT_FONT, text_label)
+	var body2 := _wrapped_height(gap.join(_ending_body(2)), ProloguePanel.TEXT_FONT, text_label)
+	var lines_22 := _wrapped_height(gap.join(lines), ProloguePanel.TEXT_FONT, text_label)
+	var lines_18 := _wrapped_height(gap.join(lines), ProloguePanel.SIGN_FONT, text_label)
+	var a_limit := int(ProloguePanel.SIGN_Y) - 8
+	var sign_h := _wrapped_height(sign_label.text, ProloguePanel.SIGN_FONT, sign_label)
+	var b_limit := int(ProloguePanel.GO_RECT.position.y) - 8 - sign_h - 8
+	print("endingfit,body,%d,%d" % [body3, body2])
+	print("endingfit,A,%d,%d,%d,%d" % [_fit_n(body3, lines, ProloguePanel.TEXT_FONT, text_label, a_limit), _fit_n(body2, lines, ProloguePanel.TEXT_FONT, text_label, a_limit), a_limit, body3 + lines_22])
+	print("endingfit,B,%d,%d,%d,%d" % [_fit_n(body3, lines, ProloguePanel.TEXT_FONT, text_label, b_limit), _fit_n(body2, lines, ProloguePanel.TEXT_FONT, text_label, b_limit), b_limit, body3 + lines_22])
+	print("endingfit,C,%d,%d,%d,%d" % [_fit_n(body3, lines, ProloguePanel.SIGN_FONT, text_label, b_limit), _fit_n(body2, lines, ProloguePanel.SIGN_FONT, text_label, b_limit), b_limit, body3 + lines_18])
+	# D 두 쪽: 첫 쪽 본문이 한도에 들어야 하고, N은 둘째 쪽(줄만, 22)에 드는 수. 높이 칸은 둘째 쪽 줄 여덟의 높이.
+	var d3 := _fit_n(0, lines, ProloguePanel.TEXT_FONT, text_label, a_limit) if body3 <= a_limit else 0
+	var d2 := _fit_n(0, lines, ProloguePanel.TEXT_FONT, text_label, a_limit) if body2 <= a_limit else 0
+	print("endingfit,D,%d,%d,%d,%d" % [d3, d2, a_limit, lines_22])
+	print("endingfit,check,%d,%d" % [body3 + lines_22, _text_bottom(text_label) - floori(text_label.get_global_rect().position.y)])
+
+
 ## 판의 글 바닥(위 + 줄 수 x 줄 높이와 상자 바닥 가운데 큰 쪽). 높이 0으로 둔 글 칸이 아직 안 자랐어도 읽는다.
 func _text_bottom(control: Control) -> int:
 	var rect := control.get_global_rect()
@@ -3155,7 +3458,7 @@ func _labels_right(root: Node) -> int:
 ## storyfit 줄(계획 065a 결정 1607, 판정은 러너). 글 판: storyfit,<장>,prologue,<판 왼끝>,<위>,<오른끝>,<바닥>,<글 바닥>,<버튼 위>,<칼집과 겹친 넓이>,<간판 바닥(없으면 0)>,<글 오른끝>.
 ## 폐점: storyfit,<장>,closing,<StoryPanel 왼끝>,<오른끝>,<바닥>,<글 바닥>,<BookPanel 오른끝>,<글 오른끝>. 처음 화면: storyfit,title-story,title,<SaveInfo 글 폭>,<글 바닥>,<NewGame 위>.
 func _story_lines(shot: String) -> void:
-	if shot == "counter-story-prologue" or shot == "counter-story-resume" or shot == "counter-ch1-prologue" or shot == "counter-ch1-resume" or shot == "counter-interlude-kept" or shot == "counter-interlude-failed":
+	if shot == "counter-story-prologue" or shot == "counter-story-resume" or shot == "counter-ch1-prologue" or shot == "counter-ch1-resume" or shot == "counter-interlude-kept" or shot == "counter-interlude-failed" or shot == "counter-interlude2-kept":
 		var panel := _node.find_child("ProloguePanel", true, false) as Control
 		var text := _node.find_child("PrologueText", true, false) as Control
 		var go := _node.find_child("PrologueGo", true, false) as Control
@@ -3177,7 +3480,7 @@ func _story_lines(shot: String) -> void:
 		var box := panel.get_global_rect()
 		print("storyfit,%s,prologue,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d" % [shot, floori(box.position.x), floori(box.position.y), ceili(box.end.x), ceili(box.end.y),
 				text_bottom, floori(go.get_global_rect().position.y), overlap, sign_bottom, text_right, sign_top])
-	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-") or shot.begins_with("closing-ch6-") or shot.begins_with("closing-ch7-") or shot.begins_with("closing-ch8-") or shot.begins_with("closing-ch9-") or shot.begins_with("closing-ch10-"):
+	elif shot.begins_with("closing-story-") or shot.begins_with("closing-ch1-") or shot.begins_with("closing-ch2-") or shot.begins_with("closing-ch3-") or shot.begins_with("closing-ch4-") or shot.begins_with("closing-ch5-") or shot.begins_with("closing-ch6-") or shot.begins_with("closing-ch7-") or shot.begins_with("closing-ch8-") or shot.begins_with("closing-ch9-") or shot.begins_with("closing-ch10-") or shot.begins_with("closing-ch11-") or shot.begins_with("closing-ch12-"):
 		var story := _node.find_child("StoryPanel", true, false) as Control
 		var book := _node.find_child("BookPanel", true, false) as Control
 		if story == null or book == null:

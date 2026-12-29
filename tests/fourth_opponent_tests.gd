@@ -33,8 +33,8 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 const STYLE_NAME := "층층 찌르기"
 const STAIR_FROM_DAYS: Array[int] = [7, 9, 11, 13, 15]
-## 다를 수 있는 칸(T93과 같다): 이름·그림·포즈(표시만이고 판정에 쓰지 않는다).
-const FREE_FIELDS := ["display_name", "art", "idle_pose", "stagger_pose", "complacent_pose",
+## 이름·그림·포즈와 상대별 반격 표는 달라도 된다. 표의 적용 범위는 T476에서 따로 검사한다.
+const FREE_FIELDS := ["openings", "display_name", "art", "idle_pose", "stagger_pose", "complacent_pose",
 	"tell_pose", "hold_arm_deg", "strike_pose", "recover_arm_deg"]
 ## 검술 데이터(상대마다 다르다. 결정 425의 "공격 목록 밖의 판정 값"이 아니다).
 const SWORD_FIELDS := ["style_name", "tiers"]
@@ -293,8 +293,8 @@ func t120_fourth_opponent() -> String:
 	for commission in CommissionLibrary.load_tree(COMMISSION_DIR):
 		if commission.opponent != null and commission.opponent.resource_path == SERAFINA_PATH:
 			users.append(commission.resource_path.get_file())
-	if users != ["appeal_1.tres", "appeal_3.tres", "dyers_3.tres", "marketday_3.tres", "ledger_serafina.tres", "court_beehive.tres", "draper_apron_s1_failed.tres", "draper_apron_s1_kept.tres", "noble_ledger.tres", "proxy_challenge.tres"]:
-		errs.append("세라피나를 거는 의뢰 %s (기대 appeal_1.tres · appeal_3.tres · dyers_3.tres · marketday_3.tres · ledger_serafina.tres · court_beehive.tres · draper_apron_s1_failed.tres · draper_apron_s1_kept.tres · noble_ledger.tres · proxy_challenge.tres, 계획 057 · 068b · 076c · 083 · 096 · 111 · 119)" % str(users))
+	if users != ["appeal_1.tres", "appeal_3.tres", "dyers_3.tres", "marketday_3.tres", "ledger_serafina.tres", "court_beehive.tres", "draper_apron_s1_failed.tres", "draper_apron_s1_kept.tres", "noble_ledger.tres", "proxy_challenge.tres", "silvio_weights.tres"]:
+		errs.append("세라피나를 거는 의뢰 %s (기대 appeal_1.tres · appeal_3.tres · dyers_3.tres · marketday_3.tres · ledger_serafina.tres · court_beehive.tres · draper_apron_s1_failed.tres · draper_apron_s1_kept.tres · noble_ledger.tres · proxy_challenge.tres · silvio_weights.tres, 계획 057 · 068b · 076c · 083 · 096 · 111 · 119 · 130)" % str(users))
 	# ⑧ 옛 규칙 사본은 찌르기 하나이고 그 판정 값이 바르톨로의 사본의 찌르기와 같다.
 	var plain := Plain.of(serafina)
 	var plain_bartolo := Plain.of(bartolo)

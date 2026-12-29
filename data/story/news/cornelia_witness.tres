@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"cornelia_witness"
+text = "코르넬리아가 칙령 쪽 증인으로 판관 앞에 선다고 한다. 칼도 서명하듯 긋고 첫 자리는 비운다나."
+after_chapter = &"rite"
+wait_days = 13
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray("story.end.hearing.kept")

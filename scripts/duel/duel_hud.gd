@@ -45,7 +45,11 @@ const HELP_WITHDRAW_SHORT := "꺾쇠(︽) 고리 뒤에는 물러난다 — 막�
 ## 박자 고리(계획 042a 결정 635). 연습 화면의 막는 법만 쓴다. 칸 안에 들게 줄인 글이다(계획의 줄인 글).
 const HELP_BEAT := " · 엇박은 막대가 길수록 늦게 온다(쥐면 틈이 짧고, 마지막 박에 새로 누르면 크게 열린다)"
 ## 부위별 반격(계획 R02b 결정 906). 결투 도움말과 처음 화면 도움말이 쓴다.
-const HELP_PART := " · 팔을 스치면 다음 공격이 느려지고, 다리를 스치면 다음 패리 뒤 빈틈이 더 열린다"
+const HELP_PART := " · 짧은 틈에는 몸통을 찌른다"
+const HELP_POSE := " · 첫 자세로 반격 부위가 정해진다. 파란 곳을 노리자. 마지막 타격을 패리하면 더 열린다"
+const HELP_ARM := "팔을 스치면 상대의 다음 공격이 느려진다"
+const HELP_HAND := "손을 스치면 다음 일반 막기로 마지막 타격을 받을 때 틈이 열린다"
+const HELP_LEGS := " · 다리를 스치면"
 ## 머리 글 둘: 부위별 반격이 있고 head_big_only이면 패리가 머리를 열지 않으므로 새 글이다(결정 906).
 const HEAD_HELP_BIG := "머리는 큰 공격 뒤 잠깐만 닿는다"
 const HEAD_HELP_PARRY := "머리는 패리했거나 큰 공격 뒤에만 닿는다"
@@ -174,15 +178,28 @@ static func help_text(opponent: OpponentData, p_day_mode := false, has_hat := fa
 		text += HELP_COVER
 	if has_meet(opponent.attacks):
 		text += HELP_MEET
-	if opponent.part_effects != null:
-		text += HELP_PART
+	var fx := opponent.part_effects
+	text += HELP_POSE if opponent.uses_pose_openings() else HELP_PART
+	if fx != null:
+		var table := opponent.aim_table
+		if fx.arm_slow_tells > 0 and (table.is_empty() or table.has(DT.Part.SWORD_ARM)):
+			text += ". " + HELP_ARM
+		if fx.hand_min_recovery > 0.0 and not has_hat and (table.is_empty() or table.has(DT.Part.SWORD_HAND)):
+			text += ". " + HELP_HAND
+		var legs: PackedStringArray = []
+		if fx.legs_approach_delay > 0.0:
+			legs.append("멀리 물러났을 때 상대가 늦게 따라온다")
+		if fx.legs_parry_charges > 0:
+			legs.append("다음 패리에 보너스가 붙는다")
+		if not legs.is_empty() and (table.is_empty() or table.has(DT.Part.LEGS)):
+			text += HELP_LEGS + " " + ". ".join(legs)
 	if opponent.close_hit_posture_loss > 1:
 		text += " · 밀착에서 맞으면 자세 %d칸" % opponent.close_hit_posture_loss
 	if weapon != null and weapon.close_bind_time > 0.0:
 		text += HELP_BIND % Controls.help_name(&"step_back")
-	# 셋째 줄: 스치면 2칸 이상 깎이는 부위와 머리 지키기. 해당이 없으면 줄을 두지 않는다.
+	# 셋째 줄: 조준할 수 있는 부위의 스침 피해와 머리 지키기.
 	var parts: Array[String] = []
-	var by_cells := heavy_parts(opponent, has_hat)
+	var by_cells := heavy_parts(opponent, has_hat, 1)
 	var counts := by_cells.keys()
 	counts.sort()
 	for cells: int in counts:
@@ -190,7 +207,7 @@ static func help_text(opponent: OpponentData, p_day_mode := false, has_hat := fa
 	if opponent.guards_head:
 		parts.append(HEAD_HELP_BIG if head_big_only(opponent) else HEAD_HELP_PARRY)
 	if not parts.is_empty():
-		text += "\n" + " · ".join(PackedStringArray(parts))
+		text += "\n" + " / ".join(PackedStringArray(parts))
 	# 넷째 줄: 선공. 무기에 런지가 있고 상대가 방심하는 상대일 때만 둔다.
 	if weapon != null and weapon.lunge_windup > 0.0 and opponent.complacent_time > 0.0:
 		var count := ""
@@ -246,9 +263,9 @@ static func has_shove(attacks: Array) -> bool:
 	return false
 
 
-## 이 판에서 노릴 수 있는 부위 가운데 스치면 2칸 이상 깎이는 것. {칸 수: [부위 이름, …]}
+## 이 판에서 노릴 수 있는 부위를 스침 피해별로 묶는다. 기본은 2칸 이상, 도움말은 1칸부터.
 ## 상대의 aim_table이 9칸이면 그 표(와 모자 갈래)가 내는 부위만 본다(결정 1023). 비면 사람의 표다.
-static func heavy_parts(opponent: OpponentData, has_hat := false) -> Dictionary:
+static func heavy_parts(opponent: OpponentData, has_hat := false, min_cells := 2) -> Dictionary:
 	var out := {}
 	var order := [DuelTypes.Part.HEAD, DuelTypes.Part.HAT, DuelTypes.Part.TORSO,
 		DuelTypes.Part.SWORD_ARM, DuelTypes.Part.SWORD_HAND, DuelTypes.Part.LEGS]
@@ -269,7 +286,7 @@ static func heavy_parts(opponent: OpponentData, has_hat := false) -> Dictionary:
 		elif part == (DuelTypes.Part.SWORD_HAND if has_hat else DuelTypes.Part.HAT):
 			continue
 		var cells := opponent.graze_cells(part)
-		if cells >= 2:
+		if cells >= min_cells:
 			if not out.has(cells):
 				out[cells] = []
 			(out[cells] as Array).append(DT.PART_NAMES[part])
@@ -503,8 +520,9 @@ var _opponent_label: Label
 var _opponent_cells: PostureCells
 var _flash_opp := {}
 var _flash_player := {}
-## 상대에게 걸린 지속 효과(팔 둔함·다리 흔들림. 계획 R02). 걸려 있을 때만 보인다.
+## 상대에게 걸린 지속 효과. 팔·손과 다리 효과를 각 한 줄로 묶는다.
 var _effect_label: Label
+var _opening_label: Label
 var _head_big_only := false
 var _player_label: Label
 var _player_cells: PostureCells
@@ -551,6 +569,9 @@ func _ready() -> void:
 	_effect_label = _add_label(Vector2(1.0, 0.0), EFFECT_RECT, 18, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	_effect_label.name = "EffectLabel"
 	_effect_label.visible = false
+	_opening_label = _add_label(Vector2(1.0, 0.0), Rect2(-394, 178, 374, 33), 21, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	_opening_label.name = "OpeningLabel"
+	_opening_label.visible = false
 	# 위 왼쪽: 간격, 엉킴 막대, 조건, 조건의 게이지
 	_distance_label = _add_label(Vector2(0.0, 0.0), Rect2(20, 12, 130, 34), 24, HORIZONTAL_ALIGNMENT_LEFT)
 	_bind_bar = BindBar.new()
@@ -709,7 +730,7 @@ func on_event(ev: Dictionary) -> void:
 func _note_posture_loss(ev: Dictionary) -> void:
 	var type: StringName = ev.get("type", &"")
 	if type == DuelRecord.ATTACK and int(ev.get("result", -1)) == DT.AttackResult.GRAZE:
-		if bool(ev.get("spiked", false)) or bool(ev.get("rash", false)) or bool(ev.get("dodged", false)):
+		if ev.get("part_guarded", false) or bool(ev.get("spiked", false)) or bool(ev.get("rash", false)) or bool(ev.get("dodged", false)):
 			return
 		var left := int(ev.get("opponent_posture", 0))
 		_flash_opp = {"from": left, "to": left + int(ev.get("cells", 0)), "t": float(ev.get("t", 0.0))}
@@ -736,6 +757,9 @@ func refresh(core: DuelCore) -> void:
 	_opponent_cells.set_values(opp.posture_max, core.brain.posture)
 	_opponent_cells.set_flash(int(_flash_opp.get("from", 0)), int(_flash_opp.get("to", 0)), flash_progress(_flash_opp, core))
 	_refresh_effects(core)
+	var mask := core.counter_parts() if not core.ended and core.distance != DT.Distance.FAR else 0
+	_opening_label.text = opening_text(core, mask)
+	_opening_label.visible = _opening_label.text != ""
 	_player_label.text = "내 자세 %d/%d" % [core.player_posture, core.rules.player_posture_max]
 	_player_cells.set_values(core.rules.player_posture_max, core.player_posture)
 	_player_cells.set_flash(int(_flash_player.get("from", 0)), int(_flash_player.get("to", 0)), flash_progress(_flash_player, core))
@@ -757,6 +781,8 @@ func refresh(core: DuelCore) -> void:
 	var aim_cells := opp.graze_cells(part)
 	if aim_cells >= 2:
 		aim += " (%d칸)" % aim_cells
+	if mask and core.brain.state == DT.OpponentState.RECOVERY and not (mask & (1 << part)):
+		aim += " · 닫힘"
 	# 덧말은 줄을 바꿔 붙이고, 그동안 조준 패널이 한 줄 자란다(견본보다 한 줄 많은 유일한 때. 결정 316).
 	var note := ""
 	if lunge:
@@ -821,16 +847,40 @@ static func bind_warning_now(core: DuelCore) -> bool:
 static func effect_text(core: DuelCore, font: Font = null) -> String:
 	var dots := font == null or (font.has_char("●".unicode_at(0)) and font.has_char("◆".unicode_at(0)))
 	var lines: PackedStringArray = []
+	var upper: PackedStringArray = []
 	if core.brain.slow_tells_left > 0:
-		lines.append("팔 둔함 " + ("●".repeat(core.brain.slow_tells_left) if dots else "×%d" % core.brain.slow_tells_left))
+		upper.append("팔 둔함 " + ("●".repeat(core.brain.slow_tells_left) if dots else "×%d" % core.brain.slow_tells_left))
+	if core.brain.hand_recovery > 0.0:
+		upper.append("손 · 다음 막기에 틈")
+	if not upper.is_empty():
+		lines.append("  ".join(upper))
+	var legs: PackedStringArray = []
+	if core.approach_delay_bonus > 0.0:
+		legs.append("접근 지연")
 	if core.brain.parry_charges > 0:
-		lines.append("다리 흔들림 " + ("◆" if dots else "·") + " 다음 패리")
+		legs.append("다음 패리")
+	if not legs.is_empty():
+		lines.append("다리 흔들림 " + ("◆ " if dots else "· ") + " · ".join(legs))
 	return "\n".join(lines)
 
 
 ## 머리 글이 새 규칙(패리는 머리를 열지 않는다)을 말하는가.
 static func head_big_only(opponent: OpponentData) -> bool:
 	return opponent.part_effects != null and opponent.part_effects.head_big_only
+
+
+static func opening_text(core: DuelCore, mask: int) -> String:
+	if not mask:
+		return ""
+	var state := core.brain.state
+	if state == DT.OpponentState.STAGGER:
+		return "무너짐  모든 부위"
+	var names: PackedStringArray = []
+	for part: int in [DT.Part.TORSO, DT.Part.SWORD_ARM, DT.Part.LEGS, DT.Part.SWORD_HAND, DT.Part.HAT, DT.Part.HEAD]:
+		if mask & (1 << part):
+			names.append(DT.PART_NAMES[part].trim_prefix("칼 든 "))
+	var prefix := "틈이 나면  " if state == DT.OpponentState.TELL else "반격  "
+	return prefix + " · ".join(names)
 
 
 func _refresh_effects(core: DuelCore) -> void:
@@ -885,6 +935,8 @@ func _describe(ev: Dictionary) -> String:
 						else "패리" if ev["result"] == DT.StrikeResult.PARRIED else "막음")
 			match ev["result"]:
 				DT.StrikeResult.BLOCKED:
+					if ev.get("hand_opened", false):
+						return "막음 — 손에 힘이 풀려 틈이 열렸다"
 					if ev["braced"]:
 						return "버텼다 — 빈틈 없음 (들고만 있던 막기)"
 					if (ev["attack"] as AttackData).needs_raised_guard:
@@ -912,6 +964,8 @@ func _describe(ev: Dictionary) -> String:
 				DT.AttackResult.WHIFF:
 					return "헛침 (멀리)"
 				DT.AttackResult.BLOCKED:
+					if ev.get("part_guarded", false):
+						return "%s 방어 — 반격 기회를 놓쳤다" % part
 					if ev.get("spiked", false):
 						return "송곳에 걸렸다 — 가린 줄(빈틈이 닫혔다)"
 					if ev.get("meet", &"") == &"early":
@@ -933,8 +987,12 @@ func _describe(ev: Dictionary) -> String:
 					match ev.get("effect", &""):
 						&"arm_slow":
 							after = " · 다음 공격 %d번이 느려진다" % int(ev["slow_left"])
+						&"hand_opening":
+							after = " · 다음 일반 막기에 틈"
 						&"legs_parry":
-							after = " · 다음 패리에 덤"
+							after = " · 접근 지연과 패리 덤" if ev.has("approach_delay") else " · 다음 패리에 덤"
+						&"legs_delay":
+							after = " · 다음 접근 지연"
 					if ev.get("lunge", false):
 						return "선공! 런지 — %s%s%s" % [part, " (-%d)" % ev["cells"] if int(ev["cells"]) >= 2 else "", after]
 					if int(ev["cells"]) >= 2:

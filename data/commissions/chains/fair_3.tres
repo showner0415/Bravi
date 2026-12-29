@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_18.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "축제에 쓸 리본 천을 실은 배가 항구에 묶였어요. 뱃삯 다툼을 항구 의뢰소가 판으로 받았고, 빈첸차가 나온대요. 붙어서 세 번 버티면 왼 위에서 크게 내리찍는대요.
+첫 피에서 멈춰 주세요. 얼굴은 두고요. 이번 판값은 길드 장부가 아니라 제 이름으로 내요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "천이 풀렸어요. 축제 장부엔 제 이름을 적었어요. 대리인 칸은 비우고요."
+decline_line = "알겠어요. 천은 길드가 따로 찾아볼게요."
+fail_line = "천은 아직 배에 있어요. 판값은 그래도 제 이름으로 냈어요. 값은 못 드려요."
+partial_line = "피는 봤는데 얼굴에 흠이 났어요. 조금 덜게요."
+haggle_agree_line = "제 주머니에서 조금 더 낼게요."
+haggle_refuse_line = "제 이름으로 내는 판이라 거기까지예요."
+sets_flags = PackedStringArray("knot.fair")
+requires_flags = PackedStringArray("chain.fair.2")
+excluded_flags = PackedStringArray("knot.fair")
+success_flags = PackedStringArray("fair_kept")

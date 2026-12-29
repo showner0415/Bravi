@@ -3,6 +3,7 @@ extends RefCounted
 ## 판은 씬 없이 코어와 봇만 건다. 상태를 밀어 넣는 우회(put)를 쓰지 않는다. 로드한 자원은 고치지 않는다(사본만). 자세는 .tres에서 읽는다(사다리가 값을 옮겨도 이 파일은 그대로다).
 
 const Bot := preload("res://tests/duel_bots.gd")
+const Tables := preload("res://tests/story_tables.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
 const Session := preload("res://scripts/game_session.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
@@ -252,7 +253,22 @@ func _check_combos(errs: Array[String]) -> void:
 		files.sort()
 		print("  INFO T168 조합 %s: 의뢰 %d (%s)" % [key, files.size(), ", ".join(files)])
 	for path in [CHALLENGE_PATH, HATTER_PATH, BAKER_PATH, HAND_PATH]:
-		_expect(errs, (by_key.get(_combo_key(_commission(path)), []) as Array).size() == 1, "[③] %s의 조합이 다른 의뢰와 같다" % String(path).get_file())
+		# 짝 표(PAIRED)에 적힌 겹침은 받는다(130 결정 3192)
+		var own: String = String(path).get_file()
+		var unpaired := 0
+		for other: String in (by_key.get(_combo_key(_commission(path)), []) as Array):
+			if other != own and not _is_paired(own, other):
+				unpaired += 1
+		_expect(errs, unpaired == 0, "[③] %s의 조합이 다른 의뢰와 같다" % own)
+
+
+func _is_paired(a: String, b: String) -> bool:
+	var pair: Array = [a, b]
+	pair.sort()
+	for row: Array in Tables.PAIRED:
+		if row[0] == pair:
+			return true
+	return false
 
 
 ## ④ 넷은 제날(도전장 9 · 모자 가게와 빵 줄 8 · 손등 10)의 목록 앞 셋 안에 있고 load_tree에도 있다(계획 059).

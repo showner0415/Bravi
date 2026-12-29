@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_10.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 0
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세탁부 넬라"
+dialogue = "길드가 빨래 너는 둑을 헐고 수레 길을 내겠대요. 아낙들 삯을 모아 막으려 했더니, 조례대로 판으로 가리자며 바스티아노 씨를 세웠어요. 그분은 세 번 막히면 크게 휘두른대요.
+첫 피면 돼요. 얼굴은 두시고요. 찌르지는 마세요. 빨래터에선 송곳 자국이 제일 안 지워져요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "첫 피에서 멈췄어요. 둑은 그대로고, 수레 길은 둑 뒤로 돈대요."
+decline_line = "알겠어요. 아낙들하고 둑에 앉아라도 있을게요."
+fail_line = "둑은 헐린대요. 아낙들 볼 낯이 없네요. 값은 못 드려요."
+partial_line = "피는 봤는데 찌른 자국이 남았어요. 조금 덜게요."
+haggle_agree_line = "아낙들한테 더 걷어 볼게요."
+haggle_refuse_line = "빨래 삯으론 거기까지예요."
+requires_flags = PackedStringArray("knot.dyers")

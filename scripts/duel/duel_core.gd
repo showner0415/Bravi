@@ -22,6 +22,8 @@ const AR := DuelTypes.AttackResult
 const Sit := DuelTypes.Situation
 const End := DuelTypes.EndReason
 const Fc := DuelTypes.Forecast
+const BASIC_PARTS := (1 << Part.TORSO) | (1 << Part.SWORD_ARM) | (1 << Part.LEGS)
+const LONG_RECOVERY := 1.2
 
 ## 맞받음의 창(계획 058b, 결정 1013): 없음 / 이르다(막힘, 대가 없음) / 창 안(닿는다).
 const MEET_NONE := 0
@@ -52,6 +54,7 @@ var record: DuelRecord
 var conditions: Array[CommissionCondition] = []
 ## 이 판의 상대가 모자를 쓰는가. 모자는 상대의 고정 부위가 아니라 의뢰가 씌운다.
 var opponent_has_hat := false
+var uses_pose_openings := false
 
 var time := 0.0
 var distance: int = Dist.FAR
@@ -108,6 +111,8 @@ var _bind_full_at := INF
 
 # "간격이 멀리이고 상대가 IDLE"이 시작된 시각 + 접근 지연. 조건이 깨지면 INF.
 var _approach_at := INF
+## 다리 스침으로 얻은 추가 시간. 멀리에서 다음 자동 접근을 예약할 때 쓴다.
+var approach_delay_bonus := 0.0
 var _queue: Array[Dictionary] = []
 var _in_tick := false
 var _flushing := false
@@ -135,6 +140,7 @@ func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 	opponent_data = p_opponent
 	conditions = p_conditions
 	opponent_has_hat = p_has_hat
+	uses_pose_openings = opponent_data.uses_pose_openings()
 	record = DuelRecord.new()
 	brain = OpponentBrain.new(opponent_data, rng)
 	brain.opening_chance = rules.opening_chance_for(opponent_data.opening_chance, rules.stage_day)
@@ -147,6 +153,8 @@ func setup(p_rules: DuelRules, p_weapon: WeaponData, p_opponent: OpponentData,
 	withdrew_at = -INF
 	covered_at = -INF
 	covered_dirs = []
+	_approach_at = INF
+	approach_delay_bonus = 0.0
 	distance = Dist.FAR
 	brain.start_idle(0.0)
 	_refresh_approach(0.0)
@@ -300,6 +308,24 @@ func attack_windup(direction: int, height: int) -> float:
 	return windup if extra == 0.0 else maxf(windup + extra, PartEffectData.MIN_WINDUP)
 
 
+## 예고 때는 일반 막기 후보, 회수 중에는 지금 열린 부위다. 0은 자세 제한이 없는 공격이다.
+## 거리·회수 종료와 실제 타격까지의 시간은 이 표와 별도로 판정한다.
+func counter_parts() -> int:
+	var top := 1 << (Part.HAT if opponent_has_hat else Part.SWORD_HAND)
+	if brain.state == OpS.STAGGER and uses_pose_openings:
+		return BASIC_PARTS | top | (1 << Part.HEAD)
+	var mask := brain.pose_openings()
+	if mask == 0:
+		return 0
+	if brain.parried_open:
+		mask = BASIC_PARTS
+	if brain.parried_open or brain.pattern_root.recovery_time >= LONG_RECOVERY:
+		mask |= top
+	if brain.state == OpS.RECOVERY and head_open_at(time):
+		mask |= 1 << Part.HEAD
+	return mask
+
+
 ## 내 공격이 닿는가의 답 하나. _judge_attack이 부른다.
 ## op_state·op_end는 judge_time에 상대가 있는 상태와 그 끝 시각, judge_distance는 판정 때의 간격이다.
 ## direction은 내 공격의 세로줄이다(-1이면 송곳 가림을 보지 않는다. 결정 829).
@@ -311,7 +337,13 @@ func _verdict(part: int, lunge: bool, judge_distance: int, op_state: int, op_end
 		return Fc.SPIKE_COVERED
 	var head_hidden := part == Part.HEAD and not head_open_at(judge_time, op_state)
 	if (op_state == OpS.RECOVERY or op_state == OpS.STAGGER) and judge_time < op_end:
-		return Fc.HEAD_GUARDED if head_hidden else Fc.REACH
+		if head_hidden:
+			return Fc.HEAD_GUARDED
+		if op_state == OpS.RECOVERY and part != Part.HEAD:
+			var mask := counter_parts()
+			if mask != 0 and (mask & (1 << part)) == 0:
+				return Fc.PART_GUARDED
+		return Fc.REACH
 	# 런지(선공): 방심해 대기 중인 상대는 막지 못한다. 머리는 여전히 지킨다.
 	if lunge and op_state == OpS.IDLE:
 		return Fc.HEAD_GUARDED if head_hidden else Fc.REACH
@@ -572,6 +604,8 @@ func _resolve_strike() -> void:
 		"height": height, "guard_miss": guard_miss,
 		"closed": brain.last_closed, "closed_streak": brain.closed_streak, "miss_limit": opponent_data.opening_miss_limit,
 	}
+	if brain.last_hand_opened:
+		strike["hand_opened"] = true
 	if brain.last_leg_bonus != &"":
 		strike["leg_bonus"] = brain.last_leg_bonus
 		strike["leg_time"] = brain.last_leg_time
@@ -632,9 +666,16 @@ func _graze_effect(part: int) -> StringName:
 	if part == Part.SWORD_ARM and fx.arm_slow_tells > 0:
 		brain.slow_tells_left = fx.arm_slow_tells
 		return &"arm_slow"
-	if part == Part.LEGS and fx.legs_parry_charges > 0:
-		brain.parry_charges = fx.legs_parry_charges
-		return &"legs_parry"
+	if part == Part.SWORD_HAND and fx.hand_min_recovery > 0.0:
+		brain.hand_recovery = fx.hand_min_recovery
+		return &"hand_opening"
+	if part == Part.LEGS:
+		approach_delay_bonus = maxf(fx.legs_approach_delay, 0.0)
+		if fx.legs_parry_charges > 0:
+			brain.parry_charges = fx.legs_parry_charges
+			return &"legs_parry"
+		if approach_delay_bonus > 0.0:
+			return &"legs_delay"
 	return &""
 
 
@@ -649,7 +690,8 @@ func _holds_sweep() -> bool:
 func _refresh_approach(now: float) -> void:
 	if distance == Dist.FAR and brain.state == OpS.IDLE:
 		if _approach_at == INF:
-			_approach_at = now + opponent_data.approach_delay
+			_approach_at = now + opponent_data.approach_delay + approach_delay_bonus
+			approach_delay_bonus = 0.0
 	else:
 		_approach_at = INF
 
@@ -710,6 +752,8 @@ func _judge_attack() -> void:
 	match verdict:
 		Fc.OUT_OF_RANGE:
 			result = AR.WHIFF
+		Fc.PART_GUARDED:
+			brain.start_idle(time)
 		Fc.SPIKE_COVERED:
 			# 송곳에 걸린다: 막힘이고 대가는 없으며 그 빈틈이 그 자리에서 끝난다(결정 828).
 			spiked = true
@@ -735,7 +779,7 @@ func _judge_attack() -> void:
 	# 섣부른 공격이 막히면 상대가 자세를 되찾는다. 상대의 상태·타이머·연속 막힘은 건드리지 않는다.
 	# 피한 공격은 빈틈에 누른 것이라 대가가 없다.
 	var posture_gain := 0
-	if attack_rash and result == AR.BLOCKED and not dodged and not spiked:
+	if attack_rash and result == AR.BLOCKED and not dodged and not spiked and verdict != Fc.PART_GUARDED:
 		posture_gain = brain.regain_posture()
 	var attack_ev := {
 		"result": result, "direction": attack_direction, "height": attack_height,
@@ -746,9 +790,14 @@ func _judge_attack() -> void:
 	}
 	if effect != &"":
 		attack_ev["effect"] = effect
-		attack_ev["slow_left"] = brain.slow_tells_left
+		if effect == &"arm_slow":
+			attack_ev["slow_left"] = brain.slow_tells_left
+		if attack_part == Part.LEGS and approach_delay_bonus > 0.0:
+			attack_ev["approach_delay"] = approach_delay_bonus
 	if spiked:
 		attack_ev["spiked"] = true
+	if verdict == Fc.PART_GUARDED:
+		attack_ev["part_guarded"] = true
 	if met:
 		attack_ev["meet"] = &"hit"
 	elif attack_meet == MEET_EARLY and result == AR.BLOCKED:

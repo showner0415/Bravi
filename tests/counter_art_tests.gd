@@ -31,7 +31,7 @@ const PORTRAITS := {
 	"edict_anselmo.tres": "anselmo.png",
 	"draper_silk.tres": "emilio.png", "guild_hat.tres": "matteo.png", "count_toll.tres": "leandro.png", "hive_pipe.tres": "cecilia.png", "dance_booth.tres": "orsola.png", "saffron_hand.tres": "silvio.png", "easter_feud.tres": "guglielmo.png",
 	"silvio_scale.tres": "silvio.png", "hive_hireling.tres": "cecilia.png",
-	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png", "bet_witness.tres": "gasparo.png", "usurer_wharf.tres": "vittorio.png",
+	"clara_mask.tres": "clara.png", "draper_gown.tres": "emilio.png", "usurer_exam.tres": "vittorio.png", "bet_hand.tres": "gasparo.png", "dance_dawn.tres": "orsola.png", "draper_proxy.tres": "emilio.png", "bet_witness.tres": "gasparo.png", "usurer_wharf.tres": "vittorio.png", "milliner_sleeve.tres": "clara.png",
 	"first_blood_pre_gown.tres": "emilio.png", "first_blood_usurer_pre_exam.tres": "vittorio.png", "bet_head_pre_hand.tres": "gasparo.png", "throw_match_s1_late.tres": "ines.png",
 	"throw_match_s1_kept.tres": "ines.png", "throw_match_s1_failed.tres": "ines.png", "sister_hat_s1_kept.tres": "ines.png", "sister_hat_s1_failed.tres": "ines.png",
 	"clara_mask_s1_kept.tres": "clara.png", "clara_mask_s1_failed.tres": "clara.png", "clara_mask_s2.tres": "clara.png", "milliner_hold_s2_pre_mask.tres": "clara.png", "first_blood_usurer_s2_pre_exam.tres": "vittorio.png",
@@ -68,6 +68,7 @@ const PORTRAITS := {
 	"sandro_gauntlet.tres": "sandro.png", "bruno_yard_kept.tres": "bruno.png", "bruno_yard_failed.tres": "bruno.png", "bruno_yard_declined.tres": "bruno.png",
 	"raffaele_sluice.tres": "raffaele.png", "silvio_pepper.tres": "silvio.png", "lucia_remeasure.tres": "lucia.png", "beatrice_show.tres": "beatrice.png",
 	"draft_nino.tres": "nino.png",
+	"posted_nino.tres": "nino.png",
 	"widow_3.tres": "lucia.png", "adele_record.tres": "adele_notary.png", "tomaso_yardgate.tres": "tomaso.png",
 	"cecilia_drill.tres": "cecilia.png", "taddeo_tent.tres": "taddeo.png", "pippo_cap.tres": "pippo.png",  # 119c(3096)
 	"ottavia_seal.tres": "ottavia.png", "giovanna_inlaw.tres": "giovanna.png", "anselmo_measure.tres": "anselmo.png",
@@ -75,6 +76,11 @@ const PORTRAITS := {
 	"widow_1.tres": "ricciarda.png", "widow_2.tres": "ricciarda.png", "widow_4.tres": "ricciarda.png",
 	"lastsheath_1.tres": "domenico.png", "lastsheath_2.tres": "domenico.png", "lastsheath_3.tres": "domenico.png",
 	"draft_oddone.tres": "dock_porter.png",  # 118b(8338)
+	"draper_gown_s1_paid.tres": "emilio.png",  # 120d2(3158)
+	"adele_agostino_kept.tres": "adele_notary.png", "adele_agostino_failed.tres": "adele_notary.png", "adele_agostino_declined.tres": "adele_notary.png",  # 130(3179)
+	"fair_1.tres": "matteo.png", "fair_2.tres": "matteo.png", "fair_3.tres": "matteo.png", "nella_dyke.tres": "nella.png",
+	"silvio_weights.tres": "silvio.png", "benedetto_yard.tres": "benedetto.png",  # 130(3182)
+	"debt_1.tres": "prudenza.png", "debt_2.tres": "prudenza.png", "debt_3.tres": "prudenza.png", "debt_4.tres": "prudenza.png",  # 130(3182) — 202b C0m이 106b의 그림을 넣음
 }
 ## 그림이 없는 의뢰. 새 의뢰인이 그림 없이 들어오면 여기에 적는다(087b가 다시 비웠고 118b가 또 비웠다).
 ## 106이 프루덴차 · 파스콰의 여덟(circuit_prudenza · inn_1~3 · letter_1~4)을 더했고 106b가 그림을 넣어 PORTRAITS로 옮겼다(결정 2864 · 8058).
@@ -84,9 +90,10 @@ const PORTRAITS := {
 ## 117이 모데스토의 한 판(modesto_playbill)을 그림 없이 더했고 119b가 그림 줄을 넣어 PORTRAITS로 옮겼다(결정 3063).
 ## 118이 한 판의 의뢰인 부두 짐꾼(draft_oddone)을 그림 없이 더했고 118b가 그림을 넣어 PORTRAITS로 옮겼다(결정 3070 · 8338).
 ## 119가 리차르다 · 도메니코의 여섯(widow_1 · 2 · 4, lastsheath_1 · 2 · 3)을 그림 없이 더했고 119b가 그림을 넣어 widow · lastsheath 여섯을 PORTRAITS로 옮겼다(결정 3087 · 8314).
+## 129가 11장 열쇠 unended_zanobi(젊은 귀족 자노비)를 그림 없이 더함(결정 3166). 130이 프루덴차의 debt_1~4를 그림 없이 더했고(결정 3182) 202b의 합침(C0m)이 106b의 그림을 넣어 PORTRAITS로 옮겼다.
 ## 같은 사람이 직함을 바꿔 다시 서는 그림(088b 결정 2654 · 118 결정 3068 — 니노는 2막에 필경사로 선다).
 const RENAMED := {"adele.png": ["니노의 누이 아델레", "공증인 견습 아델레"], "prudenza.png": ["자노비의 누이 프루덴차", "프루덴차"], "nino.png": ["옛 결투사 니노", "필경사 니노"]}
-const NO_PORTRAIT: Array[String] = []
+const NO_PORTRAIT: Array[String] = ["unended_zanobi.tres"]  # 129(3166)
 ## T167 ③: 054의 셋과 056의 세라피나(챙 · 가발 · 방망이 · 장부가 틀 안 — 결정 872), 057의 코르넬리아(손질한 그림)와 실비오, 058c의 마테오, 067의 아델레 · 안셀모 · 니노, 080b의 다섯, 083b의 둘, 085b의 둘, 087b의 둘, 106b의 둘, 101b의 하나(아델레의 바뀜 그림 — 토시 · 서류 꾸러미 · 잉크병만 얹음), 111b의 둘, 116b의 둘, 109b2의 하나(람베르토 — 결투 그림을 기준으로 생성), 119b의 둘, 118b의 하나(부두 짐꾼).
 const NEW_THREE: Array[String] = ["cecilia.png", "leandro.png", "nella.png", "serafina.png", "cornelia.png", "silvio.png", "matteo.png", "adele.png", "anselmo.png", "nino.png", "pippo.png", "raffaele.png", "bruno.png", "lorenzo.png", "ottavia.png", "ferruccio.png", "sandro.png", "lucia.png", "giovanna.png", "benedetto.png", "taddeo.png", "prudenza.png", "pasqua.png", "adele_notary.png", "modesto.png", "concetta.png", "nofri.png", "cataldo.png", "lamberto.png", "ricciarda.png", "domenico.png", "dock_porter.png"]
 const PORTRAIT_DIR := "res://assets/art/clients/"

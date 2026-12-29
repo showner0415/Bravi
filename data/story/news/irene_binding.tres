@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"irene_binding"
+text = "판관 이레네가 이 도시의 판들을 장부 한 권으로 묶는다고 한다. 칙령의 날이 머지않았다나."
+after_chapter = &"draft"
+wait_days = 18
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

@@ -44,8 +44,8 @@ const TAIL_COUNT := 7
 const BASE_FACES: Array[String] = ["opponent_01", "opponent_02", "opponent_03"]
 
 const FROM_DAYS := {
-	1: [4, 5, 6, 7, 9, 11, 38, 106], 2: [4, 5, 6, 7, 9, 11, 53], 3: [7, 9, 11, 13, 15, 33, 115], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14, 75],
-	6: [7, 9, 11, 13, 15, 57], 7: [8, 10, 12, 14, 16, 67], 8: [11, 15, 17, 19, 21, 51], 9: [15, 19, 21],
+	1: [4, 5, 6, 7, 9, 11, 38, 106], 2: [4, 5, 6, 7, 9, 11, 53, 189], 3: [7, 9, 11, 13, 15, 33, 115], 4: [7, 9, 11, 13, 15], 5: [6, 8, 10, 12, 14, 75],
+	6: [7, 9, 11, 13, 15, 57, 206], 7: [8, 10, 12, 14, 16, 67, 165], 8: [11, 15, 17, 19, 21, 51, 178], 9: [15, 19, 21],
 }
 ## T195 ②: 날마다 첫 판을 지는 걷기에서 14일차 폐점의 아직 안 한 이야기 수의 문턱(수를 보고 맞추지 않는다).
 const WALK_LIMIT_DAY14 := 4
@@ -74,6 +74,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T466", "name": "136~175일차(2막 연계 창 ㉢ ㉣)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t466_act2_link_window_b},
 		{"id": "T471", "name": "176~210일차(2막 연계 창 ㉤ ㉥)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t471_act2_link_window_c},
 		{"id": "T473", "name": "211~240일차(2막 연계 창 ㉦ ㉧)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t473_act2_link_window_d},
+		{"id": "T481", "name": "241~250일차(2막 막간 연계의 끝 — 243 · 246 · 248)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t481_act2_interlude_window},
 		{"id": "T467", "name": "2막 둘째 꼬리의 한 바퀴(139~145일차): zanobi_met이 선 갈래마다 T406 꼴 · dance_dawn이 선 날과 빠진 날 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋(상대별 파일 수)", "fn": t467_tail_d_first_week},
 	]
 
@@ -775,7 +776,7 @@ func _flag_sets(day: int = -1) -> Array:
 	# 일정 밖 판의 문(결정 2560 · 2563): step_base가 RECURRING_STEPS에 없는 문 자리는 문 하나씩 · 셋 다.
 	var outside_doors: Array = []
 	for slot: Dictionary in Tables.DOOR_SLOTS:
-		if _is_recurring_base(String(slot["step_base"])):
+		if _recurring_stands(String(slot["step_base"]), day):
 			continue
 		var gate := String(slot["gate"])
 		if day >= 0 and day < _door_day(gate):
@@ -822,6 +823,14 @@ func _is_recurring_base(path: String) -> bool:
 	for step: Dictionary in Tables.RECURRING_STEPS:
 		if String(step["base"]) == path:
 			return true
+	return false
+
+
+## 문 자리의 step_base가 되풀이 묶음의 S0이고 그 묶음이 그날 서는가(120d2 3161 — 서기 전 날은 그 문을 일정 밖 판의 문으로 센다).
+func _recurring_stands(path: String, day: int) -> bool:
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if String(step["base"]) == path:
+			return _step_stands(step, day)
 	return false
 
 
@@ -1309,7 +1318,7 @@ func _check_second_lap_returns(errs: Array[String], schedule: DaySchedule, rules
 func t196_tier_days() -> String:
 	var errs: Array[String] = []
 	var schedule := _real_schedule()
-	# 단이 시작되는 날: 코르넬리아 11 · 15 · 17 · 19 · 21 · 51(늦은 단),멧돼지 15 · 19 · 21, 나머지는 055의 표 그대로.
+	# 단이 시작되는 날: 코르넬리아 11 · 15 · 17 · 19 · 21 · 51(늦은 단) · 178(2막 늦은 단),멧돼지 15 · 19 · 21, 나머지는 055의 표 그대로.
 	for number: int in FROM_DAYS:
 		var got: Array[int] = []
 		for entry in _opponent(number).tiers:
@@ -1568,6 +1577,10 @@ func t473_act2_link_window_d() -> String:
 	return _ok(_act2_days_errors(211, 240))
 
 
+func t481_act2_interlude_window() -> String:
+	return _ok(_act2_days_errors(241, 250))
+
+
 func t467_tail_d_first_week() -> String:
 	var schedule := _real_schedule()
 	if schedule.days.size() < Tables.TAIL_D_FROM + 6:
@@ -1766,8 +1779,8 @@ func _tail_breadth_errors(schedule: DaySchedule, tails: Array[DayData], new_face
 				if not c.requires_flags.is_empty():
 					var step := _step_of(c)
 					var door_slot := _door_slot_of(c)
-					if step.is_empty() and not door_slot.is_empty():
-						# 일정 밖 판(DOOR_SLOTS의 step_base, 결정 2560)은 그 문을 남기는 이야기의 from_day + 1부터 선다.
+					if not door_slot.is_empty() and (step.is_empty() or c.resource_path == String(step["base"])):
+						# 일정 밖 판(DOOR_SLOTS의 step_base, 결정 2560)과 되풀이 묶음에 든 문 자리 S0(120d2 3161)은 그 문을 남기는 이야기의 from_day + 1부터 선다.
 						if n < _door_day(_door_gate_of(c, door_slot)):
 							continue
 					elif step.is_empty() or int(step["done_from_day"]) < 0 or n < int(step["done_from_day"]):
@@ -1816,10 +1829,15 @@ func _step_of(c: Commission) -> Dictionary:
 	return {}
 
 
-## T409 ④가 끝 단을 보기 시작하는 날: 묶음에 든 판은 done_from_day(−1이면 15), 아니면 15.
+## T409 ④가 끝 단을 보기 시작하는 날: 묶음에 든 판은 done_from_day(−1이면 15), 아니면 15. 문 자리 S0은 문이 서는 날부터(120d2 3161).
 func _step_start(c: Commission) -> int:
 	var step := _step_of(c)
-	return 15 if step.is_empty() else maxi(15, int(step["done_from_day"]))
+	if step.is_empty():
+		return 15
+	var slot := _door_slot_of(c)
+	if not slot.is_empty() and c.resource_path == String(step["base"]):
+		return maxi(15, _door_day(String(slot["gate"])))
+	return maxi(15, int(step["done_from_day"]))
 
 
 ## 꼬리 판의 이름들 — 문 자리의 before는 같은 판의 same_as 이름으로 센다(결정 2273).

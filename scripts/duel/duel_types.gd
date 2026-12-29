@@ -30,5 +30,5 @@ const PLAYER_STATE_NAMES := ["준비", "공격 예비", "공격 회수", "막기
 const SITUATION_NAMES := ["무방비", "틀린 방향 막기", "공격 중"]
 
 ## 내 공격이 닿는가의 답(계획 R02). 판정(_verdict)이 낸다.
-enum Forecast { NO_OPENING, REACH, OUT_OF_RANGE, HEAD_GUARDED, SPIKE_COVERED }
-const FORECAST_NAMES := ["빈틈 아님", "닿는다", "멀다", "피한다", "송곳"]
+enum Forecast { NO_OPENING, REACH, OUT_OF_RANGE, HEAD_GUARDED, SPIKE_COVERED, PART_GUARDED }
+const FORECAST_NAMES := ["빈틈 아님", "닿는다", "멀다", "피한다", "송곳", "가린 부위"]

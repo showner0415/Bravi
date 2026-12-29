@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_17.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/benedetto.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "순례자 베네데토"
+dialogue = "순례철이라 다시 이 성을 지납니다. 칙령의 날을 보겠다는 순례자들이 옛 결투장 터 담 밑에서 잡니다. 람베르토 어르신이 판 자리라며 비키라 하십니다. 두 번 닿으면 위에서 크게 받아친답니다.
+어르신 몸에 깊은 상처는 안 됩니다. 허리를 스쳐도 셈에 듭니다. 딴 데는 칼끝도 대지 마십시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "허리에 칼끝 한 번. 어르신이 담 밑 한쪽을 순례자 몫으로 내주셨습니다."
+decline_line = "그래도 둘러 가지는 않겠습니다. 성문 밖에서 자지요."
+fail_line = "순례자들은 성문 밖에서 잡니다. 값은 못 드리겠습니다."
+partial_line = "허리엔 닿았는데 다른 데도 스쳤습니다. 조금 덜겠습니다."
+haggle_agree_line = "순례자들 헌금에서 조금 얹겠습니다."
+haggle_refuse_line = "함을 지는 몸이라 거기까지입니다."
