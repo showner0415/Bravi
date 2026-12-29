@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_part"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "계단 밑 꽃장수"
+dialogue = "로산나가 제 꽃 좌판 계단에서 가면 내기 판을 벌여 손님이 못 올라와요. 비켜 달라니 판으로 이기면 비킨대요. 그 여자는 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른대요.
+다리에 한 번 제대로요, 스친 건 안 쳐요. 다른 데는 피 내지 말고요. 계단을 내려가게 할 다리면 돼요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_part")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "다리에 한 번, 로산나가 판을 접고 계단을 내려갔어요."
+decline_line = "알겠어요. 꽃은 광장 건너편에서 팔죠."
+fail_line = "다리에 못 닿았어요. 계단은 오늘도 구경꾼 차지예요. 값은 못 드려요."
+partial_line = "다리엔 닿았는데 다른 데도 피가 났어요. 조금 덜게요."
+haggle_agree_line = "꽃 한 다발 값을 더 얹을게요."
+haggle_refuse_line = "꽃 장사로는 거기까지예요."

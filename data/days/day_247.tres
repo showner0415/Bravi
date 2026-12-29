@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/mill_dawn.tres" id="300_head"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="4_first_blood_pre_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="5_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown_s1_paid.tres" id="6_draper_gown_s1_paid"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_pre_act2.tres" id="7_legs_only_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2.tres" id="8_legs_only_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2_kept.tres" id="9_legs_only_s2_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand.tres" id="10_usurer_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_hand_s1_done.tres" id="11_usurer_hand_s1_done"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_pre_act2.tres" id="12_throw_bet_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_bet_s2.tres" id="13_throw_bet_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_act2.tres" id="14_milliner_hold_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s2.tres" id="15_milliner_hold_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_pre_act2.tres" id="16_throw_match_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s2.tres" id="17_throw_match_s2"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("300_head"), ExtResource("4_first_blood_pre_gown"), ExtResource("5_draper_gown"), ExtResource("6_draper_gown_s1_paid"), ExtResource("7_legs_only_pre_act2"), ExtResource("8_legs_only_s2"), ExtResource("9_legs_only_s2_kept"), ExtResource("10_usurer_hand"), ExtResource("11_usurer_hand_s1_done"), ExtResource("12_throw_bet_pre_act2"), ExtResource("13_throw_bet_s2"), ExtResource("14_milliner_hold_pre_act2"), ExtResource("15_milliner_hold_s2"), ExtResource("16_throw_match_pre_act2"), ExtResource("17_throw_match_s2")])
+base_guests = 5

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/cooper_ground.tres" id="300_head"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_head_pre_hand.tres" id="4_bet_head_pre_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/bet_hand.tres" id="5_bet_hand"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_pre_act2.tres" id="6_legs_only_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2.tres" id="7_legs_only_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2_kept.tres" id="8_legs_only_s2_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s3.tres" id="9_legs_only_s3"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s3_kept.tres" id="10_legs_only_s3_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="11_milliner_hold_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask.tres" id="12_clara_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_kept.tres" id="13_clara_mask_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_failed.tres" id="14_clara_mask_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s2.tres" id="15_clara_mask_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s2_pre_mask.tres" id="16_milliner_hold_s2_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s3.tres" id="17_clara_mask_s3"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s3_pre_mask.tres" id="18_milliner_hold_s3_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_pre_exam.tres" id="19_first_blood_usurer_pre_exam"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_exam.tres" id="20_usurer_exam"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s2_pre_exam.tres" id="21_first_blood_usurer_s2_pre_exam"]
+[ext_resource type="Resource" path="res://data/commissions/variants/usurer_exam_s3.tres" id="22_usurer_exam_s3"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s3_pre_exam.tres" id="23_first_blood_usurer_s3_pre_exam"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_pre_act2.tres" id="24_throw_match_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s2.tres" id="25_throw_match_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s3.tres" id="26_throw_match_s3"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("300_head"), ExtResource("4_bet_head_pre_hand"), ExtResource("5_bet_hand"), ExtResource("6_legs_only_pre_act2"), ExtResource("7_legs_only_s2"), ExtResource("8_legs_only_s2_kept"), ExtResource("9_legs_only_s3"), ExtResource("10_legs_only_s3_kept"), ExtResource("11_milliner_hold_pre_mask"), ExtResource("12_clara_mask"), ExtResource("13_clara_mask_s1_kept"), ExtResource("14_clara_mask_s1_failed"), ExtResource("15_clara_mask_s2"), ExtResource("16_milliner_hold_s2_pre_mask"), ExtResource("17_clara_mask_s3"), ExtResource("18_milliner_hold_s3_pre_mask"), ExtResource("19_first_blood_usurer_pre_exam"), ExtResource("20_usurer_exam"), ExtResource("21_first_blood_usurer_s2_pre_exam"), ExtResource("22_usurer_exam_s3"), ExtResource("23_first_blood_usurer_s3_pre_exam"), ExtResource("24_throw_match_pre_act2"), ExtResource("25_throw_match_s2"), ExtResource("26_throw_match_s3")])
+base_guests = 5

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 4
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 5
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "기름 행상"
+dialogue = "성문 검사 줄에서 코르넬리아 검사관이 기름 항아리마다 송곳을 넣어 기름이 새요. 그만 찔러 달라니 규정대로 판으로 가리재요. 그 검사관은 제복을 세 번 스치면 검사필 빗금을 긋는대요.
+먼저 송곳을 쥔 칼 든 손에 한 줄, 그다음 다리에 한 번 제대로요. 다리를 앞질러 스쳐도 깎을게요. 줄에 하루 종일 세워 둔 값이에요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "손에 한 줄, 그다음 다리에. 검사관이 송곳을 거뒀어요."
+decline_line = "알겠어요. 항아리 입을 밀랍으로 막죠."
+fail_line = "다리에 못 닿았어요. 항아리는 오늘도 새요. 값은 못 드려요."
+partial_line = "끝은 냈는데 차례가 어긋났어요. 조금 덜게요."
+haggle_agree_line = "기름 한 병 값을 더 얹을게요."
+haggle_refuse_line = "기름 행상으로는 거기까지예요."

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_part"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "강둑 군밤 장수"
+dialogue = "강둑에서 군밤을 굽는데 로렌초 나리가 연기가 외투에 밴다며 화로를 밀쳐 엎었어요. 값을 물라니 칼로 가리재요. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어든대요.
+칼 든 팔에 한 번 제대로요, 스친 건 안 쳐요. 다른 데는 피 내지 말고요. 화로를 엎은 그 팔이면 돼요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_part")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "칼 든 팔에 한 번, 나리가 화로 값을 던지고 갔어요."
+decline_line = "그래요. 화로는 새로 사죠."
+fail_line = "팔에 못 닿았어요. 화로 값은 떼였어요. 값은 못 드려요."
+partial_line = "팔엔 닿았는데 다른 데도 피가 났어요. 조금 덜게요."
+haggle_agree_line = "군밤 한 봉지 값을 더 얹을게요."
+haggle_refuse_line = "군밤 장사로는 거기까지예요."

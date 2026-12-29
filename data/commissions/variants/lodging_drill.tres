@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "피는 안 돼요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "하숙집 안주인"
+dialogue = "하숙생 페루초 군이 밤마다 마당에서 검술 교본을 외우며 칼을 휘둘러요. 그만하라니 학칙대로 대련으로 가리재요. 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리를 벤대요.
+피는 내지 말고 스치기만으로 세 번 무너뜨려 주세요. 넘어진 데를 치면 학칙을 어긴 거래요. 하숙생이 다치면 밥을 못 팔아요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 4
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "세 번 무너뜨리니 교본을 덮고 마당을 비우겠대요."
+decline_line = "알겠어요. 귀마개나 사야겠네요."
+fail_line = "학칙대로 졌대요. 마당엔 오늘 밤도 칼 소리예요. 값은 못 드려요."
+partial_line = "넘어뜨린 수가 모자랐거나 피가 났어요. 조금 덜게요."
+haggle_agree_line = "저녁 한 끼 값을 더 얹을게요."
+haggle_refuse_line = "하숙집 살림으론 거기까지예요."

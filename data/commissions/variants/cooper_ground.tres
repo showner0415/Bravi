@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_17.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 5
+early_touch_penalty = 35
+early_hint = "아직이에요"
+ready_text = "이제 치세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "통 짜는 장인"
+dialogue = "아무도 안 오는 옛 결투장 터에 술통을 말렸더니 람베르토 노인이 터를 비우라 해요. 한쪽만 빌려 달라니 옛 절차대로 판을 서재요. 그 노인은 두 번 닿으면 위에서 크게 받아친대요.
+옛 절차엔 첫 합들을 받기만 한대요. 다섯 번 다 받아 주시고, 그 전엔 칼을 대지 마세요. 다 받은 다음에 이겨 주시면 터 한쪽을 내준대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "다섯 번을 다 받으시니 노인이 터 한쪽을 술통 자리로 내줬어요."
+decline_line = "그래요. 통은 처마 밑에 세워 두죠."
+fail_line = "절차대로 졌어요. 술통은 다른 데로 굴려야겠어요. 값은 못 드려요."
+partial_line = "이기긴 했는데 먼저 칼이 닿았대요. 조금 덜게요."
+haggle_agree_line = "술 한 통 값을 더 얹을게요."
+haggle_refuse_line = "통장이 벌이로는 거기까지예요."

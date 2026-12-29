@@ -31,6 +31,7 @@ const R08E_FILES := {
 	"boar_ribbon": {"part": PART.HAT, "graze": 10, "mod": "forbid", "kind": 0},
 	"hive_verdict": {"part": PART.TORSO, "mod": "timed", "kind": 1},
 	"watch_ring": {"main": "first_blood", "mod": "forbid", "kind": 1},
+	"drum_square": {"main": "first_blood", "mod": "forbid", "kind": 1},  # 208c(3323)
 	"giovanna_chest": {"part": PART.SWORD_ARM, "mod": "forbid", "kind": 1},  # 113c가 한 줄(2983)
 	"leandro_tally": {"part": PART.TORSO, "mod": "forbid", "kind": 1},  # 116c(3052)
 	"vineyard_3": {"main": "first_blood", "mod": "timed", "kind": 1},  # 116(3041)

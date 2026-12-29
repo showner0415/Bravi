@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 486
+const ROW_COUNT := 510
 const KIND_COUNT := 12
 
 
@@ -989,7 +989,7 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "tomaso_yardgate.tres", "실수",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
 	# widow_2 · adele_record(대련 셋): masterpiece_3 줄. lastsheath_2(받아 주기 여덟 · 먼저 댄 칼 -35): sandro_gauntlet 줄. widow_4(첫 피 + 멀리로 물러섬 금지): watch_ring 줄.
-	for spar_path: String in [CHAINS + "widow_2.tres", VARIANTS + "adele_record.tres", VARIANTS + "cataldo_line.tres"]:
+	for spar_path: String in [CHAINS + "widow_2.tres", VARIANTS + "adele_record.tres", VARIANTS + "cataldo_line.tres", VARIANTS + "lodging_drill.tres"]:
 		rows.append(_row(spar_path, "해냄",
 			[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 		rows.append(_row(spar_path, "실수",
@@ -1148,6 +1148,46 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(CHAINS + "deposito_3.tres", "교전", dice_engage, win, 70, 70, true))
 	rows.append(_row(VARIANTS + "well_woodpile.tres", "해냄", disarm_one, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "well_woodpile.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
+	# 208c의 한 번뿐인 판 열둘(결정 3322~3328): 같은 조건의 앞 줄을 본뜬다(lodging_drill은 위 대련 줄 목록에). silk_retest(끌어내기 하나 · 끝 부위 없음): dance_booth 줄에서 받아냄 하나.
+	rows.append(_row(VARIANTS + "silk_retest.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "silk_retest.tres", "모자람",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "whetstone_debt.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "whetstone_debt.tres", "몸통 먼저",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	for legs_path: String in [VARIANTS + "mill_dawn.tres", VARIANTS + "mule_gate.tres"]:
+		rows.append(_row(legs_path, "해냄",
+			[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+		rows.append(_row(legs_path, "실수",
+			[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "cooper_ground.tres", "해냄", held5, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "cooper_ground.tres", "실수", rash5, win, 65, 65, true))
+	rows.append(_row(VARIANTS + "drum_square.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "drum_square.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "chestnut_bank.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "chestnut_bank.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "oil_awl.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_HAND), _attack(8.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "oil_awl.tres", "다리 먼저",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.GRAZE, PART.SWORD_HAND), _attack(12.0, AR.HIT, PART.LEGS)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "auction_bid.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "auction_bid.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "flower_steps.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "flower_steps.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "button_measure.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(7.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "button_measure.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
 	return rows
 
 

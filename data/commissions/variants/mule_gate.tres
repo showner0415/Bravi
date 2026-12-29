@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_part"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노새 몰이꾼"
+dialogue = "성문 길을 막고 선 짐수레를 우고가 지켜요. 수레 주인이 값을 치렀대요. 비키게 하려면 판으로 이기래요. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤대요.
+다리에 한 줄만 그어 주세요, 스쳐도 돼요. 다른 데는 스치지도 마세요. 그 사람도 내일 그 수레를 성문까지 끌어야 해요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_part")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "다리에 한 줄, 우고가 수레를 길섶으로 비켰어요."
+decline_line = "알겠어요. 노새를 돌려 다른 문으로 가죠."
+fail_line = "다리에 못 닿았어요. 노새 짐은 성문 밖에서 밤을 새요. 값은 못 드려요."
+partial_line = "다리엔 닿았는데 다른 데도 스쳤어요. 조금 덜게요."
+haggle_agree_line = "노새 한 번 부리는 값을 더 얹을게요."
+haggle_refuse_line = "몰이꾼 벌이로는 거기까지예요."
