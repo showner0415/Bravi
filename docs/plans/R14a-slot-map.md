@@ -149,6 +149,7 @@
 ## 검토
 
 - **1회차(v1, 2026-12-29)**: design REVISE RD1(새 판 어림 ⌈어긴 자리 / 2⌉이 20-30 창에서 낙관적 — 짝짓기 셈을) / tech REVISE T1(walkpin · 지도 줄은 `verify-out.log`가 아니라 `<LogDir>\<묶음>\storygold100.log`에 있다). D1(door = 맞붙은 셋) · D2(기억 사본 접기) · D5(단골 넓히기)는 design이 맞다고 봄. 차단 둘이라 메인이 v1.1로.
+- **구현 뒤 바로잡음(2026-12-29)**: C1-5 T640 ②의 "마지막 25 이상 → `-`, 0"은 정의상 나올 수 없다(1~19일의 마지막 날은 많아야 19 → 첫 놓을 날은 많아야 26) — 시험은 나올 수 있는 세 경우만 본다(보고서 3번). `walk`의 `built_clients` · `built_meta`는 30일차까지만 짓는다(`SLOT_LAST_DAY`).
 - **2회차(v1.1, 2026-12-29)**: design APPROVE(RD1 풀림 — 예 셋을 손으로 세어 맞음) / tech APPROVE(T1 풀림 · 짝짓기 정의와 `walkfrontonly`가 `rows`만으로 섬 · `walkslotneed`를 읽는 다른 곳 없음). 2회차 권고 둘은 반영함(보고서 4번의 1-19 · 1-30 넉넉함 줄 · `walkfrontonly`의 셈 단위).
 
 ## 보고서 · HANDOFF 요지
