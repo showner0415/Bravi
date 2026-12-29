@@ -7,6 +7,7 @@ const Session := preload("res://scripts/game_session.gd")
 
 const Fixture := preload("res://tests/story_fixture.gd")
 const Twin := preload("res://tests/twin_scripts.gd")
+const Tables := preload("res://tests/story_tables.gd")
 
 const RECORD_HANDS: Array[String] = ["calm", "hurt", "decline"]
 ## base의 기본 손. frame · only5의 손은 따로 둬서 base의 기본 걷기가 바뀌지 않는다.
@@ -382,8 +383,14 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 				break
 			info = _frame_morning(day, plain, schedule, economy.duels_per_day)
 		var built_names := PackedStringArray()
+		var built_clients := PackedStringArray()
+		var built_meta: Array = []
 		for commission in day.data.commissions:
 			built_names.append(_stem(commission))
+			# R14a(5568): 30일까지만 의뢰인 · 판의 뜻을 지어 둔다(자리 지도가 1~30일만 읽는다).
+			if n <= SLOT_LAST_DAY:
+				built_clients.append(commission.client_name if commission != null else "")
+				built_meta.append(board_meta(commission))
 		var morning_rep := day.reputation
 		var guests := day.commission_count()
 		var front := _front(day.data, n, economy.duels_per_day)
@@ -422,6 +429,8 @@ static func walk(hand: String, days_total: int, errs: Array[String], built: DayS
 		# 075 칸: walk_line · digest_line은 읽지 않는다(골든). 새 머리 줄만 읽는다.
 		var closed_flags := PackedStringArray(sorted_flags)
 		row["front_meta"] = front_meta
+		row["built_clients"] = built_clients
+		row["built_meta"] = built_meta
 		row["fought_meta"] = book.get("fought_meta", [])
 		row["made"] = int(book["made"])
 		row["queue"] = TaleLine.waiting(schedule.tales, closed_flags, n)
@@ -976,10 +985,12 @@ static func foe_sum_lines(hand: String, foe: PackedStringArray, ratio: PackedStr
 
 ## ---- R13a 판의 뜻 줄(결정 5406): 창은 날의 창 그대로(마지막 걸은 날 < 창 끝이면 안 냄, 엔딩 · 열흘 하한을 안 본다 — D3).
 const MIX_WINDOWS := [["1-7", 1, 7], ["8-30", 8, 30], ["31-90", 31, 90], ["91-225", 91, 225]]
-const REPEAT_WINDOWS := [["1-30", 1, 30], ["31-90", 31, 90], ["91-225", 91, 225]]
+# R14a(5570): 20-30 창 — 판 R18의 답 전에 바꿀 수 있는 날(사용자 5564). gap_back_min은 이 창에만 낸다.
+const REPEAT_WINDOWS := [["1-30", 1, 30], ["20-30", 20, 30], ["31-90", 31, 90], ["91-225", 91, 225]]
 ## 못 박은 값보다 나쁘면 실패하는 창(그 밖의 창은 늘 INFO).
-const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30"]
+const PIN_FAIL_WINDOWS := ["1-7", "8-30", "1-30", "20-30"]
 ## 못 박은 값(always 손, 결정 5407). 열쇠 "<창>|<잣대>" → 정수. 비면 UNPINNED만 내고 실패하지 않는다.
+# R14a(5568 · 5570): 20-30 창과 door 손(맞붙은 셋)의 지금 값 — 래칫. 잣대(둘 · 이레)의 실패 문은 R14d · R14e가 건다.
 # 결정 5407: 늘면 T584가 실패한다. R13i(5483)가 1~30일을 다시 깔고 2026-12-22의 값으로 조였다.
 # R13k2(5530): 가산 · 첫 닿음 판이 평범에서 빠져 plain 8 → 6 · 20 → 14, 첫날 쌍둥이가 깨져 1-7 plain2 · twin_a 1 → 0.
 # R13k3(5538): porter_bolt가 17 · 26일차 앞 셋에 들어 fbtp 36 → 34(어림 — 대금업자가 앞 셋에서 내려감) · repeated 9 → 10(두 번 선 판 하나 더).
@@ -987,13 +998,36 @@ const MIX_PINS := {
 	"1-7|plain": 6, "1-7|fbtp": 11, "1-7|plain2": 0, "1-7|twin_a": 0, "1-7|twin_b": 0,
 	"8-30|plain": 14, "8-30|fbtp": 34, "8-30|plain2": 0, "8-30|twin_a": 1, "8-30|twin_b": 0,
 	"1-30|repeat_max": 7, "1-30|repeated": 10, "1-30|gap_min": 1,
+	"20-30|repeat_max": 4, "20-30|repeated": 5, "20-30|gap_min": 1, "20-30|gap_back_min": 1,
+	"door|1-30|repeat_max": 9, "door|1-30|repeated": 10, "door|1-30|gap_min": 1,
+	"door|20-30|repeat_max": 5, "door|20-30|repeated": 5, "door|20-30|gap_min": 1, "door|20-30|gap_back_min": 1,
 }
 const REPEAT_TOP := 5
 
 
-static func _metas(row: Dictionary) -> Array:
-	var metas: Array = row.get("front_meta", [])
+static func _metas(row: Dictionary, key := "front_meta") -> Array:
+	var metas: Array = row.get(key, [])
 	return metas
+
+
+## R14a(5568): door 손의 셈 줄은 맞붙은 셋(fought_meta), 그 밖은 앞 셋 — relay_lines와 같은 규칙.
+static func _meta_key(hand: String) -> String:
+	return "fought_meta" if hand == "door" else "front_meta"
+
+
+static var _fold_map: Dictionary = {}
+
+
+## R14a(5569): 기억 사본 · 문 자리 사본의 이름을 S0 이름으로(같은 판 — E4). S1 사본(RECURRING_STEPS)은 접지 않는다.
+static func fold_stem(stem: String) -> String:
+	if _fold_map.is_empty():
+		for entry in Tables.RECALL_COPIES:
+			var recall: Dictionary = entry
+			_fold_map[str(recall["copy"]).get_file().get_basename()] = str(recall["base"]).get_file().get_basename()
+		for entry in Tables.DOOR_SLOTS:
+			var slot: Dictionary = entry
+			_fold_map[str(slot["before"]).get_file().get_basename()] = str(slot["same_as"]).get_file().get_basename()
+	return str(_fold_map.get(stem, stem))
 
 
 static func _window_rows(rows: Array[Dictionary], from_day: int, to_day: int) -> Array[Dictionary]:
@@ -1104,12 +1138,13 @@ static func plain_lines(hand: String, rows: Array[Dictionary]) -> PackedStringAr
 
 
 ## 창 안의 같은 판(줄기)이 선 날들. 같은 날 둘이면 그 날이 두 번 든다. 반환: distinct · repeated · max_n · gap(없으면 -1) · stems(둘 이상 선 줄기, 수 내림 · 이름 오름) · days.
-static func _repeat_stats(rows: Array[Dictionary], from_day: int, to_day: int) -> Dictionary:
+## R14a(5568~5570): 줄기는 사본을 S0에 접은 이름, meta_key는 손의 셈 줄. back_from(1 이상 · from_day보다 작음)이면 back_from~to_day의 출현으로 gap_back(from_day~to_day의 출현마다 바로 앞 출현과의 간격 가운데 가장 작은 값, 없으면 -1)과 줄기별 gaps_back을 더한다.
+static func _repeat_stats(rows: Array[Dictionary], from_day: int, to_day: int, meta_key := "front_meta", back_from := -1) -> Dictionary:
 	var days_by := {}
 	for row in _window_rows(rows, from_day, to_day):
-		for meta in _metas(row):
+		for meta in _metas(row, meta_key):
 			var m: Dictionary = meta
-			var stem := str(m["stem"])
+			var stem := fold_stem(str(m["stem"]))
 			if not days_by.has(stem):
 				days_by[stem] = []
 			(days_by[stem] as Array).append(int(row["day"]))
@@ -1131,7 +1166,26 @@ static func _repeat_stats(rows: Array[Dictionary], from_day: int, to_day: int) -
 		gaps[stem] = own
 		gap = own if gap < 0 else mini(gap, own)
 	var stems: Array = _count_order(counts).filter(func(stem): return gaps.has(stem))
-	return {"distinct": days_by.size(), "repeated": repeated, "max_n": max_n, "gap": gap, "stems": stems, "days": days_by, "gaps": gaps}
+	var gap_back := -1
+	var gaps_back := {}
+	if back_from >= 1 and back_from < from_day:
+		var ext := {}
+		for row in _window_rows(rows, back_from, to_day):
+			for meta in _metas(row, meta_key):
+				var m: Dictionary = meta
+				var stem := fold_stem(str(m["stem"]))
+				if not ext.has(stem):
+					ext[stem] = []
+				(ext[stem] as Array).append(int(row["day"]))
+		for stem in ext.keys():
+			var days: Array = ext[stem]
+			for i in range(1, days.size()):
+				if int(days[i]) < from_day:
+					continue
+				var back := int(days[i]) - int(days[i - 1])
+				gaps_back[stem] = back if not gaps_back.has(stem) else mini(int(gaps_back[stem]), back)
+				gap_back = back if gap_back < 0 else mini(gap_back, back)
+	return {"distinct": days_by.size(), "repeated": repeated, "max_n": max_n, "gap": gap, "stems": stems, "days": days_by, "gaps": gaps, "gap_back": gap_back, "gaps_back": gaps_back}
 
 
 ## walkrepeatsum,<손>,<창>,<다른 판 수>,<둘 이상 선 판 수>,<한 판의 최다>,<가장 짧은 간격|-> 하나 + walkrepeat,<손>,<창>,<줄기>,<수>,<가장 짧은 간격>,<선 날 |> 위 다섯.
@@ -1140,8 +1194,8 @@ static func repeat_lines(hand: String, rows: Array[Dictionary]) -> PackedStringA
 	for window in REPEAT_WINDOWS:
 		if not _reached(rows, int(window[2])):
 			continue
-		var stats := _repeat_stats(rows, int(window[1]), int(window[2]))
-		var gap_text := "-" if int(stats["gap"]) < 0 else str(int(stats["gap"]))
+		var stats := _repeat_stats(rows, int(window[1]), int(window[2]), _meta_key(hand))
+		var gap_text :="-" if int(stats["gap"]) < 0 else str(int(stats["gap"]))
 		out.append("walkrepeatsum,%s,%s,%d,%d,%d,%s" % [hand, str(window[0]), int(stats["distinct"]), int(stats["repeated"]), int(stats["max_n"]), gap_text])
 		var stems: Array = stats["stems"]
 		var days_by: Dictionary = stats["days"]
@@ -1207,8 +1261,9 @@ static func day3_lines(hand: String, rows: Array[Dictionary]) -> PackedStringArr
 	return out
 
 
-static func _pin_row(label: String, measure: String, now: int, pins: Dictionary, lines: PackedStringArray, fail: PackedStringArray, lower_is_worse := false) -> void:
-	var key := "%s|%s" % [label, measure]
+## key_prefix(R14a 5568): door 손은 "door|"가 열쇠 · 줄의 창 칸 앞에 붙는다. 실패 창 판단은 label만 본다.
+static func _pin_row(label: String, measure: String, now: int, pins: Dictionary, lines: PackedStringArray, fail: PackedStringArray, lower_is_worse := false, key_prefix := "") -> void:
+	var key := "%s%s|%s" % [key_prefix, label, measure]
 	var now_text := "-" if now < 0 else str(now)
 	var pin_text := "-"
 	var state := "INFO"
@@ -1223,17 +1278,20 @@ static func _pin_row(label: String, measure: String, now: int, pins: Dictionary,
 			if lower_is_worse:
 				diff = -diff
 			state = "SAME" if diff == 0 else ("OVER" if diff > 0 else "UNDER")
-	lines.append("walkpin,%s,%s,%s,%s,%s" % [label, measure, now_text, pin_text, state])
+	lines.append("walkpin,%s%s,%s,%s,%s,%s" % [key_prefix, label, measure, now_text, pin_text, state])
 	if state == "OVER":
-		fail.append("%s %s 지금 %s %s 못 박음 %s" % [label, measure, now_text, "<" if lower_is_worse else ">", pin_text])
+		fail.append("%s%s %s 지금 %s %s 못 박음 %s" % [key_prefix.replace("|", " "), label, measure, now_text, "<" if lower_is_worse else ">", pin_text])
 
 
 ## walkpin,<창>,<잣대>,<지금>,<못 박음|->,SAME|OVER|UNDER|UNPINNED|INFO (always만). 반환: {"lines": PackedStringArray, "fail": PackedStringArray}. 나빠짐(OVER)만 fail에 든다.
-static func mix_pin_lines(rows: Array[Dictionary], pins: Dictionary = MIX_PINS) -> Dictionary:
+## R14a(5568): hand가 door면 맞붙은 셋(fought_meta)의 반복 줄만, 창 칸 앞에 "door|"를 붙여 낸다(평범 · 쌍둥이 줄은 walkrelay가 본다). 20-30 창은 gap_back_min(작을수록 나쁨)을 더한다(5570).
+static func mix_pin_lines(rows: Array[Dictionary], pins: Dictionary = MIX_PINS, hand := "always") -> Dictionary:
 	var lines := PackedStringArray()
 	var fail := PackedStringArray()
+	var is_door := hand == "door"
+	var prefix := "door|" if is_door else ""
 	for window in MIX_WINDOWS:
-		if not _reached(rows, int(window[2])):
+		if is_door or not _reached(rows, int(window[2])):
 			continue
 		var label := str(window[0])
 		var fbtp := 0
@@ -1253,11 +1311,281 @@ static func mix_pin_lines(rows: Array[Dictionary], pins: Dictionary = MIX_PINS) 
 		if not _reached(rows, int(window[2])):
 			continue
 		var label := str(window[0])
-		var stats := _repeat_stats(rows, int(window[1]), int(window[2]))
-		_pin_row(label, "repeat_max", int(stats["max_n"]), pins, lines, fail)
-		_pin_row(label, "repeated", int(stats["repeated"]), pins, lines, fail)
-		_pin_row(label, "gap_min", int(stats["gap"]), pins, lines, fail, true)
+		var back_from := 1 if label == "20-30" else -1
+		var stats := _repeat_stats(rows, int(window[1]), int(window[2]), _meta_key(hand), back_from)
+		_pin_row(label, "repeat_max", int(stats["max_n"]), pins, lines, fail, false, prefix)
+		_pin_row(label, "repeated", int(stats["repeated"]), pins, lines, fail, false, prefix)
+		_pin_row(label, "gap_min", int(stats["gap"]), pins, lines, fail, true, prefix)
+		if back_from >= 1:
+			_pin_row(label, "gap_back_min", int(stats["gap_back"]), pins, lines, fail, true, prefix)
 	return {"lines": lines, "fail": fail}
+
+
+# ---------------------------------------------------------------- R14a 자리 지도 (결정 5568 · 5571 · 5572 — 골든 밖의 줄)
+## walk가 의뢰인 · 판의 뜻(built_clients · built_meta)을 지어 두는 마지막 날이자 지도가 읽는 날.
+const SLOT_LAST_DAY := 30
+## 지도의 고정 단골(로드맵 R14b ⑤). 그 손의 1-30 셈 줄에서 SLOT_MIN번 이상 선 줄기가 더해진다(5572).
+const SLOT_REGULARS: Array[String] = ["first_blood_usurer", "legs_only", "milliner_hold", "throw_bet"]
+const SLOT_MIN := 3
+## 한 의뢰는 한 창에서 둘까지, 이레 띄워서(사용자 5566). 이번에는 재기만 한다.
+const SLOT_CAP := 2
+const SLOT_GAP := 7
+
+
+## 날 → {"stems": 그날 날 파일 목록의 이름들, "tail": 꼬리 파일인가}. walkslot의 출처(day · tail · story)를 가르는 바탕.
+static func day_file_stems(schedule: DaySchedule, last_day: int) -> Dictionary:
+	var out := {}
+	for n in range(1, last_day + 1):
+		var data := schedule.day_for(n)
+		if data == null:
+			continue
+		var stems := PackedStringArray()
+		for commission in data.commissions:
+			stems.append(_stem(commission))
+		out[n] = {"stems": stems, "tail": data.resource_path.contains("/tail")}
+	return out
+
+
+static func _slot_source(day_files: Dictionary, day_n: int, title: String, stem: String) -> String:
+	if title != stem:
+		return "copy"
+	var entry: Dictionary = day_files.get(day_n, {})
+	if entry.is_empty() or not PackedStringArray(entry["stems"]).has(title):
+		return "story"
+	return "tail" if bool(entry["tail"]) else "day"
+
+
+static func _app_before(a: Dictionary, b: Dictionary) -> bool:
+	if int(a["day"]) != int(b["day"]):
+		return int(a["day"]) < int(b["day"])
+	return int(a["slot"]) < int(b["slot"])
+
+
+## built에서 title이 nth(0부터)번째로 나오는 자리(1부터), 없으면 0.
+static func _nth_slot(built: PackedStringArray, title: String, nth: int) -> int:
+	var seen := 0
+	for i in built.size():
+		if built[i] == title:
+			if seen == nth:
+				return i + 1
+			seen += 1
+	return 0
+
+
+## D4: 선 날 days(오름차순)를 가장 이른 것부터 남기는 탐욕 — 창 안에서 SLOT_CAP까지, 앞서 남긴 출현에서 SLOT_GAP일 이상. 못 남긴 날(어긴 자리)을 낸다.
+## fixed_before면 창 앞(from_day 전)의 출현은 모두 남긴 것으로 치고 마지막 날만 이레의 앞 자리로 쓴다(둘에는 세지 않는다).
+static func _slot_violation_days(days: Array, from_day: int, to_day: int, fixed_before: bool) -> Array[int]:
+	var out: Array[int] = []
+	var last := -1000
+	if fixed_before:
+		for d in days:
+			if int(d) < from_day:
+				last = maxi(last, int(d))
+	var kept := 0
+	for d in days:
+		var day_n := int(d)
+		if day_n < from_day or day_n > to_day:
+			continue
+		if kept < SLOT_CAP and day_n - last >= SLOT_GAP:
+			kept += 1
+			last = day_n
+		else:
+			out.append(day_n)
+	return out
+
+
+## D4의 위 한계: 어긴 자리를 날 차례로, 가장 이른 짝 없는 자리에 이레 이상 뒤의 가장 이른 짝 없는 자리를 붙인다 — 묶음 수(= 새 판 수).
+static func _slot_pair_groups(days: Array[int]) -> int:
+	var ordered: Array = days.duplicate()
+	ordered.sort()
+	var used: Array[bool] = []
+	used.resize(ordered.size())
+	used.fill(false)
+	var groups := 0
+	for i in ordered.size():
+		if used[i]:
+			continue
+		used[i] = true
+		groups += 1
+		for j in range(i + 1, ordered.size()):
+			if not used[j] and int(ordered[j]) - int(ordered[i]) >= SLOT_GAP:
+				used[j] = true
+				break
+	return groups
+
+
+static func _stem_counts(metas: Array) -> Dictionary:
+	var out := {}
+	for meta in metas:
+		var m: Dictionary = meta
+		var stem := fold_stem(str(m["stem"]))
+		out[stem] = int(out.get(stem, 0)) + 1
+	return out
+
+
+static func _dash_int(value: int) -> String:
+	return "-" if value < 0 else str(value)
+
+
+## 자리 지도(R14a): walkslot · walkslotsum · walkslotneed · walkfrontonly · walkclient · walkclientsum · walkclientneed. 1~30일을 못 걸었으면 빈 결과.
+## 셈 줄은 repeat_lines와 같다(door는 fought_meta, 줄기는 사본을 S0에 접은 이름). day_files는 day_file_stems의 결과.
+static func slot_lines(hand: String, rows: Array[Dictionary], day_files: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not _reached(rows, SLOT_LAST_DAY):
+		return out
+	var meta_key := _meta_key(hand)
+	var win := _window_rows(rows, 1, SLOT_LAST_DAY)
+	# 출현: 줄기 → [{day, slot, source, name}]. 자리는 그날 built의 몇째(같은 이름이 둘이면 앞에서부터 안 쓴 것).
+	var apps := {}
+	for row in win:
+		var day_n := int(row["day"])
+		var built := PackedStringArray(row.get("built", PackedStringArray()))
+		var used := {}
+		for meta in _metas(row, meta_key):
+			var m: Dictionary = meta
+			var title := str(m["stem"])
+			var stem := fold_stem(title)
+			var nth := int(used.get(title, 0))
+			used[title] = nth + 1
+			if not apps.has(stem):
+				apps[stem] = []
+			(apps[stem] as Array).append({"day": day_n, "slot": _nth_slot(built, title, nth), "source": _slot_source(day_files, day_n, title, stem), "name": title})
+	var counts := {}
+	var days_of := {}
+	for stem in apps.keys():
+		var list: Array = apps[stem]
+		list.sort_custom(_app_before)
+		var days: Array = []
+		for app in list:
+			days.append(int((app as Dictionary)["day"]))
+		counts[stem] = list.size()
+		days_of[stem] = days
+	# 날 목록(built)에 선 날 · 의뢰인 · 본 조건 종류(앞 셋 밖의 판 포함).
+	var built_days := {}
+	var client_of := {}
+	var kind_of := {}
+	for row in win:
+		var day_n := int(row["day"])
+		var built := PackedStringArray(row.get("built", PackedStringArray()))
+		var built_clients := PackedStringArray(row.get("built_clients", PackedStringArray()))
+		var built_meta: Array = row.get("built_meta", [])
+		for i in built.size():
+			var stem := fold_stem(built[i])
+			if not built_days.has(stem):
+				built_days[stem] = {}
+			(built_days[stem] as Dictionary)[day_n] = true
+			if i < built_clients.size() and built_clients[i] != "" and not client_of.has(stem):
+				client_of[stem] = built_clients[i]
+			if i < built_meta.size() and not kind_of.has(stem) and not (built_meta[i] as Dictionary).is_empty():
+				kind_of[stem] = str((built_meta[i] as Dictionary).get("kind", "-"))
+	# 지도의 줄기(D5): 고정 넷 + 셋 이상 선 줄기.
+	var map_counts := {}
+	for stem in counts.keys():
+		if int(counts[stem]) >= SLOT_MIN:
+			map_counts[stem] = int(counts[stem])
+	for fixed in SLOT_REGULARS:
+		if not map_counts.has(fixed):
+			map_counts[fixed] = int(counts.get(fixed, 0))
+	var map_stems := _count_order(map_counts)
+	# walkslot은 둘 이상 선 줄기 + 고정 넷(지도 밖 둘 선 줄기도 자리를 본다).
+	var slot_counts := {}
+	for stem in counts.keys():
+		if int(counts[stem]) >= 2:
+			slot_counts[stem] = int(counts[stem])
+	for fixed in SLOT_REGULARS:
+		if not slot_counts.has(fixed):
+			slot_counts[fixed] = int(counts.get(fixed, 0))
+	for stem in _count_order(slot_counts):
+		for app in apps.get(stem, []):
+			var a: Dictionary = app
+			out.append("walkslot,%s,%s,%d,%d,%s,%s" % [hand, stem, int(a["day"]), int(a["slot"]), a["source"], a["name"]])
+	var back := _repeat_stats(rows, 20, 30, meta_key, 1)
+	var gaps_back: Dictionary = back["gaps_back"]
+	for stem in map_stems:
+		var days: Array = days_of.get(stem, [])
+		var n_early := 0
+		var last_early := -1
+		var n_late := 0
+		var gap_all := -1
+		for i in days.size():
+			var d := int(days[i])
+			if d <= 19:
+				n_early += 1
+				last_early = maxi(last_early, d)
+			else:
+				n_late += 1
+			if i > 0:
+				gap_all = d - int(days[i - 1]) if gap_all < 0 else mini(gap_all, d - int(days[i - 1]))
+		var first_place := 20 if last_early < 0 else maxi(20, last_early + SLOT_GAP)
+		var place_text := "-" if first_place > 30 else str(first_place)
+		var room := 0 if first_place > 30 else (2 if first_place + SLOT_GAP <= 30 else 1)
+		var bad_late := _slot_violation_days(days, 20, 30, true).size()
+		var bad_early := _slot_violation_days(days, 1, 19, false).size()
+		var bad_all := _slot_violation_days(days, 1, 30, false).size()
+		var built_n := (built_days[stem] as Dictionary).size() if built_days.has(stem) else 0
+		out.append("walkslotsum,%s,%s,%d,%d,%s,%d,%s,%s,%s,%d,%d,%d,%d,%d,%s" % [hand, stem, days.size(), n_early, _dash_int(last_early), n_late,
+			_dash_int(gap_all), _dash_int(int(gaps_back.get(stem, -1))), place_text, room, bad_late, bad_early, bad_all, built_n, str(client_of.get(stem, "-"))])
+	# 창마다 새 판 어림(D4) — 모든 줄기(지도 밖 포함)의 어긴 자리.
+	for window in [["20-30", 20, 30, true], ["1-19", 1, 19, false], ["1-30", 1, 30, false]]:
+		var from_day := int(window[1])
+		var to_day := int(window[2])
+		var seats := 0
+		var story := 0
+		var bad_days: Array[int] = []
+		for stem in apps.keys():
+			for app in apps[stem] as Array:
+				var a: Dictionary = app
+				if int(a["day"]) >= from_day and int(a["day"]) <= to_day:
+					seats += 1
+					story += 1 if str(a["source"]) == "story" else 0
+			bad_days.append_array(_slot_violation_days(days_of[stem], from_day, to_day, bool(window[3])))
+		var only_after := 0
+		for stem in built_days.keys():
+			if counts.has(stem):
+				continue
+			for d in (built_days[stem] as Dictionary).keys():
+				if int(d) >= from_day and int(d) <= to_day:
+					only_after += 1
+					break
+		out.append("walkslotneed,%s,%s,%d,%d,%d,%d,%d,%d" % [hand, str(window[0]), seats, story, bad_days.size(), ceili(bad_days.size() / 2.0), _slot_pair_groups(bad_days), only_after])
+	# 앞 셋에는 있는데 이 손의 셈 줄에는 없는 출현(door가 카운터에서 듣고 안 싸운 판).
+	var front_only := 0
+	for row in win:
+		var front_counts := _stem_counts(_metas(row, "front_meta"))
+		var own_counts := _stem_counts(_metas(row, meta_key))
+		for stem in front_counts.keys():
+			front_only += maxi(0, int(front_counts[stem]) - int(own_counts.get(stem, 0)))
+	out.append("walkfrontonly,%s,%d" % [hand, front_only])
+	# 단골 의뢰인(D5): 지도 줄기의 의뢰인마다, 그 의뢰인의 1~30일 날 목록 전체의 판.
+	var clients: Array[String] = []
+	for stem in map_stems:
+		var who := str(client_of.get(stem, ""))
+		if who != "" and not clients.has(who):
+			clients.append(who)
+	var need_late := 0
+	var need_early := 0
+	for who in clients:
+		var own := {}
+		for stem in built_days.keys():
+			if str(client_of.get(stem, "")) == who:
+				own[stem] = int(counts.get(stem, 0))
+		var total := 0
+		var kinds := {}
+		var sum_late := 0
+		var sum_early := 0
+		for stem in _count_order(own):
+			var kind := str(kind_of.get(stem, "-"))
+			kinds[kind] = true
+			total += int(own[stem])
+			var days: Array = days_of.get(stem, [])
+			sum_late += _slot_violation_days(days, 20, 30, true).size()
+			sum_early += _slot_violation_days(days, 1, 19, false).size()
+			out.append("walkclient,%s,%s,%s,%s,%d,%d" % [hand, who, stem, kind, int(own[stem]), (built_days[stem] as Dictionary).size()])
+		out.append("walkclientsum,%s,%s,%d,%d,%d,%d,%d" % [hand, who, total, own.size(), kinds.size(), sum_late, sum_early])
+		need_late += 1 if sum_late > 0 else 0
+		need_early += 1 if sum_early > 0 else 0
+	out.append("walkclientneed,%s,%d,%d" % [hand, need_late, need_early])
+	return out
 
 
 ## R13i의 문(5480 — 값은 임시, 판 R18이 거른다). 켜기 전(C2)에는 1-30도 INFO만 낸다.

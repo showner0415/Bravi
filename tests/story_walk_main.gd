@@ -6,6 +6,7 @@ extends SceneTree
 ## -WriteGolden은 손 없이 주면 기록 손만 걷고 install_hand를 부르지 않는다. 점수 손의 실행만 install_hand(러너 토큰)를 부른다.
 ## 점수 손의 줄 골든(계획 068 1730): -Mode base -Hands always -WriteGolden이 story_walk_42.txt에 쓰고 -CheckGolden이 같은 실행의 줄을 견준다.
 ## 그 밖의 손 · 모드 · -NoStory로는 쓰지도 견주지도 않는다(always 하나만 — 다른 손은 install_hand가 고친 자원을 뒤 손과 섞는다).
+## R14a: 같은 걷기 끝에 door의 walkrepeat · walkpin과 두 손의 자리 지도 줄(walkslot · walkslotsum · walkslotneed · walkfrontonly · walkclient · walkclientsum · walkclientneed).
 ## R13a: 점수 손마다 walkkind · walkkindspan · walkplain · walkrepeat(sum) · walkday3(d) 줄을 더하고, always의 -Mode base 실제 일정 30일 이상 걷기는 끝에 walkpin 줄과 T584 문(Walk.MIX_PINS)을 연다.
 
 const Walk := preload("res://tests/story_walk.gd")
@@ -307,6 +308,19 @@ func _initialize() -> void:
 			print(line)
 		if not (relay_door["fail"] as PackedStringArray).is_empty():
 			_fail("T625 door의 문: %s" % "; ".join(relay_door["fail"] as PackedStringArray))
+			return
+		# R14a(5568~5572): door의 반복 · 못 박음 줄과 두 손의 자리 지도. door 못 박음의 실패는 줄을 다 찍은 뒤에 낸다.
+		for line in Walk.repeat_lines("door", door_rows):
+			print(line)
+		var pin_door := Walk.mix_pin_lines(door_rows, Walk.MIX_PINS, "door")
+		for line in pin_door["lines"] as PackedStringArray:
+			print(line)
+		var day_files := Walk.day_file_stems(built, 30)
+		for slot_hand in ["always", "door"]:
+			for line in Walk.slot_lines(slot_hand, always_rows if slot_hand == "always" else door_rows, day_files):
+				print(line)
+		if not (pin_door["fail"] as PackedStringArray).is_empty():
+			_fail("T584 door 걷기 문: %s" % "; ".join(pin_door["fail"] as PackedStringArray))
 			return
 	_print_firstseen()
 	print("STORY WALK OK %d" % walked)

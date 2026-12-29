@@ -7,6 +7,7 @@ const Walk := preload("res://tests/story_walk.gd")
 const Twin := preload("res://tests/twin_scripts.gd")
 const DT := preload("res://scripts/duel/duel_types.gd")
 const SelectScript := preload("res://scripts/commission/commission_select.gd")
+const Tables := preload("res://tests/story_tables.gd")
 
 const SCHEDULE_PATH := "res://data/day_schedule.tres"
 const COMMISSION_DIR := "res://data/commissions/"
@@ -41,6 +42,8 @@ func list(_tree: SceneTree) -> Array:
 	return [
 		{"id": "T582", "name": "쌍둥이 판 경보: 게으른 손 대본 둘(A 팔 스침 → 칼 쪽 위 · B 몸통 찌르기)로 만점이 나는 판의 목록이 못 박은 값과 같다(래칫) · 대본의 맞음", "fn": t582_twin_alarm},
 		{"id": "T583", "name": "걷기의 새 줄: walkkind · walkkindspan · walkplain · walkrepeat(sum) · walkday3(d) · walkpin의 창 · 셈 · 차례 · 문", "fn": t583_walk_mix_lines},
+		{"id": "T639", "name": "R14a 걷기 반복: 사본을 S0에 접어 센다(S1 사본은 안 접음) · door는 맞붙은 셋 · 20-30 창의 gap_back_min · door 못 박음(열쇠 door|창|잣대, 반복 줄만)", "fn": t639_walk_repeat_fold},
+		{"id": "T640", "name": "R14a 자리 지도: walkslot(자리 · 출처 넷) · walkslotsum(첫 놓을 날 · 어긴 수) · walkslotneed(아래 · 위 한계 · 뒤에만 선 판) · walkfrontonly · walkclient(앞 셋 밖의 판) · 29일 걸음은 빈 결과", "fn": t640_slot_map},
 		{"id": "T586", "name": "R13b 판: 새 판 둘과 스침을 켠 guild_hat은 두 대본(A · B)으로 만점이 아니다 · 새 판은 일정에 없고 연습 목록에 있다 · guild_hat의 graze_penalty 10", "fn": t586_r13b_boards},
 		{"id": "T587", "name": "R13b2 판: 사연이 받쳐 주어 스침 감점을 켠 다섯은 graze_penalty 10 · 일정에 닿음 · 표의 대본으로 만점이 아니다", "fn": t587_r13b2_boards},
 		{"id": "T585", "name": "판의 뜻(board_meta): 평범한 판 · 첫 피+지정 부위 · 종류 · 덧조건 · 덤 · 짝 · 두 대본의 만점, WalkScore로 감싸도 같은 뜻", "fn": t585_board_meta},
@@ -296,9 +299,9 @@ func t583_walk_mix_lines() -> String:
 	for day in [1, 3, 8, 11, 12, 14]:
 		ines_days[day] = [_meta("ines", "FIRST_BLOOD", "pf")]
 	var ines := Walk.repeat_lines("h", _rows(30, ines_days))
-	_expect(errs, ines == PackedStringArray(["walkrepeatsum,h,1-30,1,1,6,1", "walkrepeat,h,1-30,ines,6,1,1|3|8|11|12|14"]), "[⑤] 이네스 꼴: %s" % str(ines))
+	_expect(errs, ines == PackedStringArray(["walkrepeatsum,h,1-30,1,1,6,1", "walkrepeat,h,1-30,ines,6,1,1|3|8|11|12|14", "walkrepeatsum,h,20-30,0,0,0,-"]), "[⑤] 이네스 꼴: %s" % str(ines))
 	var same_day := Walk.repeat_lines("h", _rows(30, {1: [_meta("z", "SPAR"), _meta("z", "SPAR")]}))
-	_expect(errs, same_day == PackedStringArray(["walkrepeatsum,h,1-30,1,1,2,0", "walkrepeat,h,1-30,z,2,0,1|1"]), "[⑤] 같은 날 둘: %s" % str(same_day))
+	_expect(errs, same_day == PackedStringArray(["walkrepeatsum,h,1-30,1,1,2,0", "walkrepeat,h,1-30,z,2,0,1|1", "walkrepeatsum,h,20-30,0,0,0,-"]), "[⑤] 같은 날 둘: %s" % str(same_day))
 	var many: Array = []
 	for i in range(1, 8):
 		many.append(_meta("s%d" % i, "SPAR"))
@@ -306,9 +309,10 @@ func t583_walk_mix_lines() -> String:
 	var want_top := PackedStringArray(["walkrepeatsum,h,1-30,7,7,2,1"])
 	for i in range(1, 6):
 		want_top.append("walkrepeat,h,1-30,s%d,2,1,1|2" % i)
+	want_top.append("walkrepeatsum,h,20-30,0,0,0,-")
 	_expect(errs, top == want_top, "[⑤] 위 다섯: %s" % str(top))
 	var no_repeat := Walk.repeat_lines("h", mixed)
-	_expect(errs, no_repeat == PackedStringArray(["walkrepeatsum,h,1-30,9,0,1,-"]), "[⑤] 반복 없음: %s" % str(no_repeat))
+	_expect(errs, no_repeat == PackedStringArray(["walkrepeatsum,h,1-30,9,0,1,-", "walkrepeatsum,h,20-30,0,0,0,-"]), "[⑤] 반복 없음: %s" % str(no_repeat))
 
 	# ⑥ walkday3 · walkday3d의 셈
 	var day3 := Walk.day3_lines("h", mixed)
@@ -320,7 +324,7 @@ func t583_walk_mix_lines() -> String:
 	# ⑦ mix_pin_lines: 빈 값 · 같음 · 늘어남 · 줄어듦 · gap_min은 거꾸로 · 31-90은 INFO
 	var unpinned := Walk.mix_pin_lines(mixed, {})
 	var unpinned_lines: PackedStringArray = unpinned["lines"]
-	_expect(errs, unpinned_lines.size() == 13 and unpinned_lines[0] == "walkpin,1-7,plain,4,-,UNPINNED" and unpinned_lines[12] == "walkpin,1-30,gap_min,-,-,UNPINNED", "[⑦] 빈 값: %s" % str(unpinned_lines))
+	_expect(errs, unpinned_lines.size() == 17 and unpinned_lines[0] == "walkpin,1-7,plain,4,-,UNPINNED" and unpinned_lines[12] == "walkpin,1-30,gap_min,-,-,UNPINNED", "[⑦] 빈 값: %s" % str(unpinned_lines))
 	_expect(errs, (unpinned["fail"] as PackedStringArray).is_empty(), "[⑦] 빈 값이 실패를 냈다")
 	var exact := {"1-7|plain": 4, "1-7|fbtp": 5, "1-7|plain2": 2, "1-7|twin_a": 2, "1-7|twin_b": 1, "8-30|plain": 0, "8-30|fbtp": 0, "8-30|plain2": 0,
 		"8-30|twin_a": 0, "8-30|twin_b": 0, "1-30|repeat_max": 1, "1-30|repeated": 0, "1-30|gap_min": 3}
@@ -329,7 +333,7 @@ func t583_walk_mix_lines() -> String:
 	var states := PackedStringArray()
 	for line in same_lines:
 		states.append(line.get_slice(",", 5))
-	_expect(errs, states == PackedStringArray(["SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "INFO"]), "[⑦] 같음: %s" % str(same_lines))
+	_expect(errs, states == PackedStringArray(["SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "SAME", "INFO", "UNPINNED", "UNPINNED", "UNPINNED", "UNPINNED"]), "[⑦] 같음: %s" % str(same_lines))
 	_expect(errs, (same["fail"] as PackedStringArray).is_empty(), "[⑦] 같은데 실패가 났다")
 	var bent := exact.duplicate()
 	bent["1-7|plain"] = 3
@@ -349,6 +353,218 @@ func t583_walk_mix_lines() -> String:
 	var late := Walk.mix_pin_lines(_rows(90, {}), {"31-90|plain": 5})
 	var late_lines: PackedStringArray = late["lines"]
 	_expect(errs, late_lines.has("walkpin,31-90,plain,0,5,INFO") and late_lines.has("walkpin,31-90,fbtp,0,-,INFO") and (late["fail"] as PackedStringArray).is_empty(), "[⑦] 31-90은 INFO: %s" % str(late_lines))
+	return _ok(errs)
+
+
+# ================================================================ T639 · T640 (R14a)
+
+## door 걸음: 앞 셋(front_meta)과 맞붙은 셋(fought_meta)을 따로 채운다.
+func _door_rows(days: int, front: Dictionary, fought: Dictionary) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for day in range(1, days + 1):
+		rows.append({"day": day, "front_meta": front.get(day, []), "fought_meta": fought.get(day, [])})
+	return rows
+
+
+func _line_with(lines: PackedStringArray, prefix: String) -> String:
+	for line in lines:
+		if line.begins_with(prefix):
+			return line
+	return ""
+
+
+func t639_walk_repeat_fold() -> String:
+	var errs: Array[String] = []
+
+	# ① fold_stem: 기억 사본 다섯 · 문 자리 사본 넷은 S0에, 그 밖(S1 사본 · 모르는 이름)은 그대로
+	for entry in Tables.RECALL_COPIES:
+		var recall: Dictionary = entry
+		var copy := str(recall["copy"]).get_file().get_basename()
+		var base := str(recall["base"]).get_file().get_basename()
+		_expect(errs, Walk.fold_stem(copy) == base, "[①] %s → %s: %s" % [copy, base, Walk.fold_stem(copy)])
+	for entry in Tables.DOOR_SLOTS:
+		var slot: Dictionary = entry
+		var before := str(slot["before"]).get_file().get_basename()
+		var same_as := str(slot["same_as"]).get_file().get_basename()
+		_expect(errs, Walk.fold_stem(before) == same_as, "[①] %s → %s: %s" % [before, same_as, Walk.fold_stem(before)])
+	_expect(errs, Walk.fold_stem("draper_apron_s1_kept") == "draper_apron_s1_kept", "[①] S1 사본을 접었다")
+	_expect(errs, Walk.fold_stem("no_such_stem") == "no_such_stem", "[①] 모르는 이름이 바뀌었다")
+
+	# ② 사본은 S0과 한 판으로 센다, S1 사본은 다른 판
+	var folded := {1: [_meta("first_blood", "FIRST_BLOOD", "p")], 9: [_meta("first_blood_again", "FIRST_BLOOD", "p")]}
+	var folded_lines := Walk.repeat_lines("h", _rows(30, folded))
+	_expect(errs, folded_lines == PackedStringArray(["walkrepeatsum,h,1-30,1,1,2,8", "walkrepeat,h,1-30,first_blood,2,8,1|9", "walkrepeatsum,h,20-30,0,0,0,-"]), "[②] 접은 반복: %s" % str(folded_lines))
+	var kept := {1: [_meta("draper_apron", "FIRST_BLOOD")], 9: [_meta("draper_apron_s1_kept", "FIRST_BLOOD")]}
+	var kept_lines := Walk.repeat_lines("h", _rows(30, kept))
+	_expect(errs, kept_lines == PackedStringArray(["walkrepeatsum,h,1-30,2,0,1,-", "walkrepeatsum,h,20-30,0,0,0,-"]), "[②] S1 사본이 접혔다: %s" % str(kept_lines))
+
+	# ③ door는 맞붙은 셋, 그 밖의 손은 앞 셋
+	var door_front := {1: [_meta("a", "SPAR")], 3: [_meta("a", "SPAR")], 5: [_meta("a", "SPAR")]}
+	var door_fought := {1: [_meta("a", "SPAR")], 5: [_meta("a", "SPAR")], 21: [_meta("b", "SPAR")], 24: [_meta("b", "SPAR")]}
+	var door_rows := _door_rows(30, door_front, door_fought)
+	var door_lines := Walk.repeat_lines("door", door_rows)
+	var want_door := PackedStringArray(["walkrepeatsum,door,1-30,2,2,2,3", "walkrepeat,door,1-30,a,2,4,1|5", "walkrepeat,door,1-30,b,2,3,21|24",
+		"walkrepeatsum,door,20-30,1,1,2,3", "walkrepeat,door,20-30,b,2,3,21|24"])
+	_expect(errs, door_lines == want_door, "[③] door의 반복: %s" % str(door_lines))
+	var front_lines := Walk.repeat_lines("always", door_rows)
+	_expect(errs, front_lines == PackedStringArray(["walkrepeatsum,always,1-30,1,1,3,2", "walkrepeat,always,1-30,a,3,2,1|3|5", "walkrepeatsum,always,20-30,0,0,0,-"]), "[③] 앞 셋의 반복: %s" % str(front_lines))
+
+	# ④ gap_back_min: 20~30일 출현마다 1~d일 안의 바로 앞 출현과의 간격 가운데 가장 작은 값
+	var cases := [
+		[{15: [_meta("s", "SPAR")], 22: [_meta("s", "SPAR")]}, "7"], [{16: [_meta("s", "SPAR")], 22: [_meta("s", "SPAR")]}, "6"],
+		[{22: [_meta("s", "SPAR"), _meta("s", "SPAR")]}, "0"], [{25: [_meta("s", "SPAR")]}, "-"],
+		[{10: [_meta("s", "SPAR")], 21: [_meta("s", "SPAR")], 24: [_meta("s", "SPAR")]}, "3"],
+		[{10: [_meta("sister_hat_topple", "SPAR")], 25: [_meta("sister_hat", "SPAR")]}, "15"]]
+	for entry in cases:
+		var pair: Array = entry
+		var pinned := Walk.mix_pin_lines(_rows(30, pair[0] as Dictionary), {})
+		var line := _line_with(pinned["lines"] as PackedStringArray, "walkpin,20-30,gap_back_min,")
+		_expect(errs, line == "walkpin,20-30,gap_back_min,%s,-,UNPINNED" % str(pair[1]), "[④] gap_back_min %s: %s" % [str(pair[1]), line])
+	var rows_back := _rows(30, {15: [_meta("s", "SPAR")], 22: [_meta("s", "SPAR")]})
+	var over := Walk.mix_pin_lines(rows_back, {"20-30|gap_back_min": 8})
+	_expect(errs, (over["lines"] as PackedStringArray).has("walkpin,20-30,gap_back_min,7,8,OVER") and (over["fail"] as PackedStringArray).size() == 1 \
+		and (over["fail"] as PackedStringArray)[0].begins_with("20-30 gap_back_min"), "[④] 못 박음보다 작은 gap_back_min이 OVER가 아니다: %s" % str(over))
+	var under := Walk.mix_pin_lines(rows_back, {"20-30|gap_back_min": 6})
+	_expect(errs, (under["lines"] as PackedStringArray).has("walkpin,20-30,gap_back_min,7,6,UNDER") and (under["fail"] as PackedStringArray).is_empty(), "[④] 더 긴 gap_back_min이 실패했다")
+	var other_window := Walk.mix_pin_lines(rows_back, {})
+	_expect(errs, _line_with(other_window["lines"] as PackedStringArray, "walkpin,1-30,gap_back_min") == "", "[④] 1-30에 gap_back_min이 났다")
+
+	# ⑤ door의 못 박음: 창 칸이 door|1-30 · door|20-30인 반복 줄만, 열쇠는 door|창|잣대
+	var door_pin := Walk.mix_pin_lines(door_rows, {}, "door")
+	var want_pin := PackedStringArray([
+		"walkpin,door|1-30,repeat_max,2,-,UNPINNED", "walkpin,door|1-30,repeated,2,-,UNPINNED", "walkpin,door|1-30,gap_min,3,-,UNPINNED",
+		"walkpin,door|20-30,repeat_max,2,-,UNPINNED", "walkpin,door|20-30,repeated,1,-,UNPINNED", "walkpin,door|20-30,gap_min,3,-,UNPINNED", "walkpin,door|20-30,gap_back_min,3,-,UNPINNED"])
+	_expect(errs, (door_pin["lines"] as PackedStringArray) == want_pin and (door_pin["fail"] as PackedStringArray).is_empty(), "[⑤] door 줄: %s" % str(door_pin["lines"]))
+	var always_key := Walk.mix_pin_lines(door_rows, {"1-30|repeat_max": 1, "20-30|gap_back_min": 9}, "door")
+	_expect(errs, (always_key["fail"] as PackedStringArray).is_empty(), "[⑤] always 열쇠가 door를 실패시켰다")
+	var door_key := Walk.mix_pin_lines(door_rows, {"door|1-30|repeat_max": 1}, "door")
+	var door_fail: PackedStringArray = door_key["fail"]
+	_expect(errs, (door_key["lines"] as PackedStringArray).has("walkpin,door|1-30,repeat_max,2,1,OVER") and door_fail.size() == 1 and door_fail[0].begins_with("door 1-30 repeat_max"), "[⑤] door 열쇠가 OVER가 아니다: %s" % str(door_key))
+	var door_back := Walk.mix_pin_lines(door_rows, {"door|20-30|gap_back_min": 4}, "door")
+	_expect(errs, (door_back["lines"] as PackedStringArray).has("walkpin,door|20-30,gap_back_min,3,4,OVER") and (door_back["fail"] as PackedStringArray).size() == 1, "[⑤] door의 gap_back_min이 OVER가 아니다")
+	var always_on_door := Walk.mix_pin_lines(door_rows, {"door|1-30|repeat_max": 1})
+	_expect(errs, (always_on_door["fail"] as PackedStringArray).is_empty(), "[⑤] always 걷기가 door 열쇠를 읽었다")
+
+	# ⑥ 실제 MIX_PINS가 실패 창 × 잣대 열쇠를 다 가진다(빠지면 UNPINNED로 조용히 넘어간다)
+	var want_keys: Array[String] = []
+	for window in ["1-7", "8-30"]:
+		for gauge in ["plain", "fbtp", "plain2", "twin_a", "twin_b"]:
+			want_keys.append("%s|%s" % [window, gauge])
+	for gauge in ["repeat_max", "repeated", "gap_min"]:
+		want_keys.append("1-30|%s" % gauge)
+		want_keys.append("door|1-30|%s" % gauge)
+	for gauge in ["repeat_max", "repeated", "gap_min", "gap_back_min"]:
+		want_keys.append("20-30|%s" % gauge)
+		want_keys.append("door|20-30|%s" % gauge)
+	var missing: Array[String] = []
+	for key in want_keys:
+		if not Walk.MIX_PINS.has(key):
+			missing.append(key)
+	_expect(errs, missing.is_empty(), "[⑥] MIX_PINS에 빠진 열쇠: %s" % str(missing))
+	return _ok(errs)
+
+
+## 자리 지도의 손으로 지은 걸음. 날 → built의 이름들(앞 셋 = 앞 셋 이름). 20일차의 back_only는 앞 셋 밖의 판이다.
+const SLOT_INFO := {
+	"legs_only": ["사범", "TARGET_PART"], "milliner_hold": ["클라라", "HOLD"], "throw_bet": ["가스파로", "THROW_UNDETECTED"], "master_sweep": ["사범", "FIRST_BLOOD"],
+	"sister_hat": ["클라라", "FIRST_BLOOD"], "sister_hat_topple": ["클라라", "FIRST_BLOOD"], "porter_bolt": ["짐꾼", "SPAR"], "back_only": ["클라라", "SEQUENCE"],
+}
+
+
+func _slot_spec() -> Dictionary:
+	return {1: ["legs_only"], 2: ["milliner_hold"], 5: ["legs_only"], 6: ["master_sweep"], 8: ["throw_bet"], 9: ["sister_hat"], 12: ["milliner_hold"], 18: ["master_sweep"],
+		19: ["legs_only", "legs_only"], 20: ["milliner_hold", "porter_bolt", "master_sweep", "back_only"], 24: ["porter_bolt", "milliner_hold"], 26: ["milliner_hold"],
+		27: ["sister_hat_topple"], 29: ["milliner_hold"]}
+
+
+## fought_override: 날 → 맞붙은 이름들(없으면 앞 셋 그대로).
+func _slot_rows(days: int, fought_override := {}) -> Array[Dictionary]:
+	var spec := _slot_spec()
+	var rows: Array[Dictionary] = []
+	for day in range(1, days + 1):
+		var built := PackedStringArray()
+		var clients := PackedStringArray()
+		var metas: Array = []
+		for stem in spec.get(day, []):
+			var info: Array = SLOT_INFO[stem]
+			built.append(str(stem))
+			clients.append(str(info[0]))
+			metas.append(_meta(str(stem), str(info[1])))
+		var front: Array = metas.slice(0, 3)
+		var fought: Array = front
+		if fought_override.has(day):
+			fought = []
+			for stem in fought_override[day]:
+				fought.append(_meta(str(stem), str((SLOT_INFO[stem] as Array)[1])))
+		rows.append({"day": day, "built": built, "built_clients": clients, "built_meta": metas, "front_meta": front, "fought_meta": fought})
+	return rows
+
+
+## 날 파일: 그날 built의 이름들. 5일차는 목록에 없음(story), 24일차는 꼬리 파일, 26일차는 빈 파일(story).
+func _slot_day_files() -> Dictionary:
+	var spec := _slot_spec()
+	var out := {}
+	for day in range(1, 31):
+		var stems := PackedStringArray()
+		for stem in spec.get(day, []):
+			stems.append(str(stem))
+		out[day] = {"stems": stems, "tail": day == 24}
+	out[5] = {"stems": PackedStringArray(), "tail": false}
+	out[26] = {"stems": PackedStringArray(), "tail": false}
+	return out
+
+
+func t640_slot_map() -> String:
+	var errs: Array[String] = []
+	var files := _slot_day_files()
+	var lines := Walk.slot_lines("always", _slot_rows(30), files)
+
+	# ① walkslot: 자리(그날 built의 몇째 — 같은 이름이 둘이면 앞에서부터) · 출처 넷, 차례는 수 내림 · 이름 오름 · 날 · 자리
+	for want in ["walkslot,always,milliner_hold,20,1,day,milliner_hold", "walkslot,always,milliner_hold,24,2,tail,milliner_hold", "walkslot,always,milliner_hold,26,1,story,milliner_hold",
+			"walkslot,always,legs_only,5,1,story,legs_only", "walkslot,always,legs_only,19,1,day,legs_only", "walkslot,always,legs_only,19,2,day,legs_only",
+			"walkslot,always,sister_hat,27,1,copy,sister_hat_topple", "walkslot,always,porter_bolt,24,1,tail,porter_bolt"]:
+		_expect(errs, lines.has(want), "[①] 줄이 없다: %s" % want)
+	var slot_count := 0
+	for line in lines:
+		slot_count += 1 if line.begins_with("walkslot,") else 0
+	_expect(errs, slot_count == 18 and lines[0] == "walkslot,always,milliner_hold,2,1,day,milliner_hold", "[①] walkslot 수 %d · 첫 줄 %s" % [slot_count, lines[0]])
+
+	# ② walkslotsum: 1-19 마지막 날 · 첫 놓을 날 · 놓을 수 · 어긴 수 (마지막 12 → 20 · 2, 마지막 19 → 26 · 1, 없음 → 20 · 2)
+	_expect(errs, lines.has("walkslotsum,always,milliner_hold,6,2,12,4,2,2,20,2,2,0,4,6,클라라"), "[②] milliner_hold: %s" % _line_with(lines, "walkslotsum,always,milliner_hold"))
+	_expect(errs, lines.has("walkslotsum,always,legs_only,4,4,19,0,0,-,26,1,0,2,2,3,사범"), "[②] legs_only: %s" % _line_with(lines, "walkslotsum,always,legs_only"))
+	_expect(errs, lines.has("walkslotsum,always,master_sweep,3,2,18,1,2,2,25,1,1,0,1,3,사범"), "[②] master_sweep: %s" % _line_with(lines, "walkslotsum,always,master_sweep"))
+	_expect(errs, lines.has("walkslotsum,always,throw_bet,1,1,8,0,-,-,20,2,0,0,0,1,가스파로"), "[②] throw_bet: %s" % _line_with(lines, "walkslotsum,always,throw_bet"))
+
+	# ③ 지도의 줄기: 셋 이상 + 고정 넷(한 번도 안 선 first_blood_usurer도). 둘 선 지도 밖 줄기는 walkslot에만
+	_expect(errs, lines.has("walkslotsum,always,first_blood_usurer,0,0,-,0,-,-,20,2,0,0,0,0,-"), "[③] 고정 넷의 빈 줄: %s" % _line_with(lines, "walkslotsum,always,first_blood_usurer"))
+	_expect(errs, _line_with(lines, "walkslotsum,always,porter_bolt") == "" and _line_with(lines, "walkslotsum,always,sister_hat") == "" and _line_with(lines, "walkslot,always,porter_bolt") != "", "[③] 둘 선 지도 밖 줄기의 자리")
+	var sums := 0
+	for line in lines:
+		sums += 1 if line.begins_with("walkslotsum,") else 0
+	_expect(errs, sums == 5, "[③] 지도의 줄기 수 %d" % sums)
+
+	# ④ walkslotneed: 아래 ⌈어긴 / 2⌉ · 위(짝짓기) · 뒤에만 선 판, walkfrontonly
+	_expect(errs, lines.has("walkslotneed,always,20-30,8,1,4,2,4,1"), "[④] 20-30: %s" % _line_with(lines, "walkslotneed,always,20-30"))
+	_expect(errs, lines.has("walkslotneed,always,1-19,10,1,2,1,1,0"), "[④] 1-19: %s" % _line_with(lines, "walkslotneed,always,1-19"))
+	_expect(errs, lines.has("walkslotneed,always,1-30,18,2,8,4,6,1"), "[④] 1-30: %s" % _line_with(lines, "walkslotneed,always,1-30"))
+	var a1: Array[int] = [20, 24, 25, 25, 29]
+	var a2: Array[int] = [20, 27]
+	var a3: Array[int] = [24, 26]
+	_expect(errs, Walk._slot_pair_groups(a1) == 4 and Walk._slot_pair_groups(a2) == 1 and Walk._slot_pair_groups(a3) == 2, "[④] 짝짓기 위 한계: %d %d %d" % [Walk._slot_pair_groups(a1), Walk._slot_pair_groups(a2), Walk._slot_pair_groups(a3)])
+	_expect(errs, lines.has("walkfrontonly,always,0"), "[④] always의 walkfrontonly")
+	var door := Walk.slot_lines("door", _slot_rows(30, {24: ["milliner_hold"]}), files)
+	_expect(errs, door.has("walkfrontonly,door,1"), "[④] door의 walkfrontonly: %s" % _line_with(door, "walkfrontonly"))
+	_expect(errs, _line_with(door, "walkslot,door,porter_bolt") == "" and _line_with(door, "walkslot,door,milliner_hold,24,2,tail") != "", "[④] door는 맞붙은 셋을 센다")
+
+	# ⑤ walkclient: 앞 셋 밖(built에만 있는) 판의 종류까지, walkclientneed
+	for want in ["walkclient,always,클라라,milliner_hold,HOLD,6,6", "walkclient,always,클라라,sister_hat,FIRST_BLOOD,2,2", "walkclient,always,클라라,back_only,SEQUENCE,0,1",
+			"walkclientsum,always,클라라,8,3,3,2,0", "walkclient,always,사범,legs_only,TARGET_PART,4,3", "walkclient,always,사범,master_sweep,FIRST_BLOOD,3,3",
+			"walkclientsum,always,사범,7,2,2,1,2", "walkclient,always,가스파로,throw_bet,THROW_UNDETECTED,1,1", "walkclientsum,always,가스파로,1,1,1,0,0",
+			"walkclientneed,always,2,1"]:
+		_expect(errs, lines.has(want), "[⑤] 줄이 없다: %s" % want)
+
+	# ⑥ 29일 걸음은 빈 결과
+	_expect(errs, Walk.slot_lines("always", _slot_rows(29), files).is_empty(), "[⑥] 29일 걸음에서 줄이 났다")
 	return _ok(errs)
 
 
