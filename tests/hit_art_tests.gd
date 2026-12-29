@@ -12,7 +12,7 @@ const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const DELTA := 1.0 / 60.0
 const KNOCKED := &"armKnocked"
 const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
-const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13", "opponent_04", "opponent_14", "opponent_15", "opponent_16", "opponent_17", "opponent_18"]
+const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13", "opponent_04", "opponent_14", "opponent_15", "opponent_16", "opponent_17", "opponent_18", "opponent_19"]
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)

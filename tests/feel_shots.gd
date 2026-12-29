@@ -208,6 +208,11 @@ func _build_plan() -> void:
 				["ugo", "opponent_14"], ["zanobi", "opponent_15"], ["diamante", "opponent_16"], ["lamberto", "opponent_17"], ["vincenza", "opponent_18"]]:
 			_plan.append({"group": "M", "kind": "m", "name": "M%d-%s-parry-slash" % [m_n, pair[0]], "stem": pair[1], "which": "parry_slash"})
 			m_n += 1
+		# 계획 202b: 젬마(opponent_19)의 넷 M80~M83
+		m_n = 80
+		for kind: Array in [["parry", "parry"], ["parry-0.3s", "parry_later"], ["parry-disarm", "parry_disarm"], ["parry-slash", "parry_slash"]]:
+			_plan.append({"group": "M", "kind": "m", "name": "M%d-gemma-%s" % [m_n, kind[0]], "stem": "opponent_19", "which": kind[1]})
+			m_n += 1
 	if _want_n():
 		# 계획 G06h 8486: 시범 셋 × (띠 장, 넘김 장)
 		# 고르는 법 pick: 빈 글 = 찌르기 회수 × 큰 베기 tell(지금 길), worst · only2 = 시험 T878이 고른 짝

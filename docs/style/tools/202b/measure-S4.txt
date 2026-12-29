@@ -1,0 +1,168 @@
+# 202b 판 S4 — 새 그림을 연결한 게임 렌더의 재기 (2026-12-29, 생성 0 · check 0 · 커밋 0). V0 = %TEMP%\bravi-202b\v0 (수는 v0-sha-pc2), S4 = %TEMP%\bravi-202b\s4
+# 도구: shoot-s4.ps1 · measure-v0.ps1(-V s4) · ring-v0.ps1(사본, $v만 s4) · mReach · mGuard · mHead · mVest · formula19 · colPair · sil026(쌍은 r026.ps1의 꼴)
+# 문턱은 계획 8514 · v1.9. 빌린 몸과 견줌.
+
+## 걸린 것
+FAIL,float,<idle|big|q>-engage,0,14|7|14 — 밀착 · bow · stagger는 0. 눈: 확대 장에서 목은 이어져 있다. 목 그루터기 반폭(약 10px)이 자의 창(±12px)보다 좁아 턱 밑 옆 바탕을 센 것으로 본다(추정 — 자를 좁혀 다시 재지는 않았다)
+FAIL,gap,cutl-engage,1349,975 (문턱 1147) — v1.9가 예상한 값(960), 눈 판정 갈래
+LOW,ring,now-band — 문턱 0.20은 넘지만 V0보다 낮은 넷 (아래 ring 줄의 LOW)
+NOTE,vest18,torso,holes=1 (0) — S2에서 적은 팔꿈치 틈
+THIN,pose,cutl~p,tip,216.0,184.4,0.854 (>=0.85, 여유 0.004) · pose,big~p,fist,97.8,84.1,0.860
+THIN,pvt,주먹,54.3,57.2 (>=54.3) · poseD,bow-engage,margin,5.2 (>=5.1)
+
+## 8514의 줄
+bury,piazza,idle,0.198,0.205,PASS
+bury,piazza,q,0.394,0.425,PASS
+bury,piazza,p,0.413,0.449,PASS
+bury,piazza,big,0.225,0.245,PASS
+bury,piazza,thrust,0.408,0.454,PASS
+bury,alley,idle,0.203,0.205,PASS
+bury,alley,q,0.401,0.439,PASS
+bury,alley,p,0.415,0.449,PASS
+bury,alley,big,0.239,0.265,PASS
+bury,alley,thrust,0.413,0.456,PASS
+bury,court,idle,0.172,0.175,PASS
+bury,court,q,0.377,0.415,PASS
+bury,court,p,0.379,0.417,PASS
+bury,court,big,0.210,0.234,PASS
+bury,court,thrust,0.377,0.425,PASS
+sil,R1,0.133 (<=0.30, V0 0.101 — 이 컴퓨터의 다시 셈 0.105),PASS
+sil,R2,0.003 (<=0.10, V0 0.019),PASS
+sil,R6,0.093 (<=0.30, V0 0.119),PASS
+# ring,<길>,<칸>,<색>,<V0>,<S4> (measure의 ring 줄 — 1 · 5단 교전 장)
+ring,t1-p0-l0-engage,1_1,mark,0.460,0.554
+ring,t1-p0-l1-engage,1_2,mark,0.465,0.466
+ring,t1-p0-l2-engage,1_1,now-band,0.739,0.536,LOW
+ring,t1-p0-l3-engage,0_2,now-band,0.759,0.759
+ring,t1-p0-l3-engage,1_2,mark,0.449,0.463
+ring,t5-p0-l0-engage,1_1,mark,0.460,0.554
+ring,t5-p0-l1-engage,1_2,mark,0.465,0.466
+ring,t5-p0-l2-engage,2_2,mark,0.966,0.966
+ring,t5-p0-l3-engage,1_2,now-band,0.716,0.468,LOW
+ring,t5-p0-l4-engage,0_2,now-band,0.756,0.756
+ring,t5-p0-l5-engage,1_1,now-band,0.741,0.564,LOW
+ring,t5-p0-l6-engage,0_2,now-band,0.759,0.759
+ring,t5-p0-l6-engage,1_2,mark,0.449,0.463
+ring,t5-p1-l0-engage,1_2,now-band,0.752,0.649,LOW
+# ring-v0.ps1(몸 위 각만) — V0 / S4
+ring-body,t1,t1-p0-l0-engage,1_0,r=280,0.549,0.524
+ring-body,t1,t1-p0-l0-engage,1_1,r=26,0.460,0.521
+ring-body,t1,t1-p0-l1-engage,1_1,r=280,0.549,0.582
+ring-body,t1,t1-p0-l1-engage,1_2,r=26,0.464,0.463
+ring-body,t1,t1-p0-l2-engage,1_1,r=280,0.549,0.582
+ring-body,t1,t1-p0-l3-engage,0_2,r=280,0.525,0.556
+ring-body,t1,t1-p0-l3-engage,1_2,r=26,0.449,0.463
+ring-body,t5,t5-p0-l0-engage,1_0,r=280,0.549,0.524
+ring-body,t5,t5-p0-l0-engage,1_1,r=26,0.460,0.521
+ring-body,t5,t5-p0-l1-engage,1_1,r=280,0.549,0.582
+ring-body,t5,t5-p0-l1-engage,1_2,r=26,0.464,0.463
+ring-body,t5,t5-p0-l2-engage,2_1,r=280,0.525,0.524
+ring-body,t5,t5-p0-l3-engage,1_2,r=280,0.509,0.492
+ring-body,t5,t5-p0-l4-engage,0_2,r=280,0.525,0.548
+ring-body,t5,t5-p0-l5-engage,1_1,r=280,0.549,0.582
+ring-body,t5,t5-p0-l6-engage,0_2,r=280,0.525,0.556
+ring-body,t5,t5-p0-l6-engage,1_2,r=26,0.449,0.463
+ring-body,t5,t5-p1-l0-engage,1_2,r=116,0.711,0.702
+lowband,engage,1_0,at=640.0/146.4,none=1.00
+lowband,engage,1_1,at=640.0/296.4,none=0.06 head=0.18 torso=0.76
+lowband,engage,1_2,at=640.0/526.4,none=0.06 legs=0.94
+lowband,close,1_1,at=640.0/326.4,torso=1.00
+# pose,<쌍>,<V0>,<S4> (교전, 주먹/칼끝 px — 낮은 비부터 여섯. 나머지는 0.98 이상이거나 같은 포즈)
+pose,cutl~p,216.0/65.8,184.4/58.4,0.854/0.888
+pose,big~p,320.6/97.8,331.4/84.1,1.034/0.860
+pose,p~q,363.8/126.0,403.7/114.0,1.110/0.905
+pose,thrust~p,136.9/54.3,201.1/57.2,1.469/1.053
+pose,big~q,176.1/66.7,175.9/65.7,0.999/0.985
+pose,cutl~big,209.7/61.9,210.8/61.5,1.005/0.994
+bow,교전,머리 가운데,18.3,18.6 (>=18.4),PASS
+bow,밀착,머리 가운데,23.8,24.0 (>=23.8),PASS
+bow,교전|밀착,얼굴 아래 끝,5|6,7|9
+midx,Q 둘째 점(qmid-strike Δx),+0.4/+0.5,-14.2/-18.4
+midx,찌르기 예비 끝,+60.3/+78.0,+45.2/+58.5
+midx,찌르기 회수 첫(교전),+94.8,+80.4 (밀착 +104.1)
+pvt,주먹,54.3,57.2,PASS
+pvt,칼끝,136.9,201.1,PASS
+pvt,날 보임(P blade 교전/밀착),40.2/54.1,81.4/105.8 (thrust 날+날밑 123.8/161.0)
+qzan,칼 기울기,-1.8,-1.6
+qzan,어깨 차(대기에서 바뀜),0,0 (<=2),PASS
+aimblade,교전,40.2,81.4 (>=60),PASS
+aimblade,밀착,54.1,105.8 (>=81),PASS
+tint,pale_grass,vest hue 13.3->67.2 (shift 53.9),dist D=0.346 S=0.511 (>=.20)
+tint,yellow,vest hue 13.3->48.9 (shift 35.5),dist D=0.423 S=0.632 (>=.20)
+tint,orange,vest hue 13.3->39.0 (shift 25.6),dist D=0.357 S=0.576 (>=.20)
+tint,big_orange,vest hue 13.3->25.9 (shift 12.6),dist D=0.348 S=0.546 (>=.20)
+tint,strike_red,vest hue 13.3->1.1 (shift 12.3),dist D=0.353 S=0.495 (>=.20)
+tint,recovery_blue,vest hue 13.3->224.7 (shift 148.6),dist D=0.530 S=0.426 (>=.20)
+tint,stagger_purple,vest hue 13.3->283.8 (shift 89.5),dist D=0.361 S=0.381 (>=.20)
+nomeasure,paper,v1.6
+face,q-engage|close,1754|2908,62|81,PASS
+face,bow-engage|close,174|270,0|0,PASS
+face,cutr-engage|close,43|70,0|0,PASS
+face,thrust|cutl|big|double|p (교전 · 밀착),0,0
+contact,idle-engage,torso_pt,at=644/366,on=torso,margin=36,PASS
+contact,idle-engage,legs_pt,at=641/530,on=legs,margin=9,PASS
+contact,idle-close,torso_pt,at=645/373,on=torso,margin=46,PASS
+contact,idle-close,legs_pt,at=641/585,on=legs,margin=11,PASS
+grip,cutl-engage,0 (V0 0),폼멜 노출 0 (V0 0.41),날밑 노출 약 0.98 (V0 0.69, >=0.69),PASS
+blade,sword,181.4,/V0=0.973 (0.92..1.05),guard=43.0,guard/blade=0.237 (<=0.349)
+blade,arm_up,224.5,/V0=1.001,guard=46.0,guard/blade=0.205 (<=0.268 or .22)
+blade,arm_thrust,80.6,/V0=1.022,guardLong=76.8 (<=122.6)
+blade,arm_aim,103.8,/V0=3.264 (record only, plan v1.5),guardLong=49.4 (<=93.0)
+guard,holes,sword=0 (0)
+gap,왼 베기 예비,교전,1349,975 (>=1147),FAIL
+gap,대기,교전,9,0
+gap,대기,밀착,10,0
+coldist,colPair 열여덟,fail=0,PASS
+colour,D hue=13.3 S=0.40 Y=0.536 (band 8..18 / .32..45 / .53..60); S hue=264.0 S=0.09 Y=0.406 (band 220..290 / <=.14 / .36..44); vs boots #5A4636=0.267 (>=.12) vs D=0.313 (>=.25)
+contrast,skin~L=0.209 (>=0.2)
+contrast,skin~D=0.394 (>=0.2)
+contrast,D~S=0.313 (>=0.25)
+contrast,S~T=0.267 (>=0.12)
+contrast,W~skin=0.806 (>=0.4)
+contrast,L~D=0.253 (>=0.25)
+ext,G4 교전 대기 꼭대기 y,152,179 · 큰 베기 8->30 · q 0->0
+ext,밀착 발끝 y,715,711
+ext,화면 밖 행,q-close 칼끝 y -153.8(V0) / -127.8 · 그림은 y 0..711
+allow,패턴 1 · 4 · 5단,바뀐 화소의 상자 x 391..731(그녀의 몸 · 팔 · 칼 폭) — HUD 자리 바뀜 0. 8238의 사각형은 따로 짓지 않았다(diffbox.txt)
+knock,M80-gemma-parry,fist_d=12.62,tip_dx=-62.1,PASS
+knock,M81-gemma-parry-0.3s,fist_d=12.62,tip_dx=32.9,PASS
+knock,M82-gemma-parry-disarm,fist_d=12.62,tip_dx=-106.3,PASS
+knock,M83-gemma-parry-slash,fist_d=12.62,tip_dx=-205.7,PASS
+# 그 밖
+float,idle-engage,14
+float,big-engage,7
+float,q-engage,14
+float,bow-engage,0
+float,stagger-engage,0
+float,idle-close,0
+float,big-close,0
+float,q-close,0
+float,bow-close,0
+float,stagger-close,0
+poseB,big,tipY=30.1,headTop=179,above=True
+poseB,q,tipY=-20.5,headTop=179,above=True
+poseE,thrust_strike-engage,45.2
+poseE,qmid-engage,-14.2
+poseE,thrust_strike-close,58.5
+poseE,qmid-close,-18.4
+poseH2,q,shoulder_diff_change_from_idle=0 (<=2)
+headShare,column n=17 band=8.6..27.6%,serafina V0=20.7%
+headShare,this=15.3%
+head5tail,head,second hair blob height/head=10% (<=25)
+head5e,head,rings8..30=0 (gate: 0),size=195x268
+head5tail,head_oops,second hair blob height/head=6% (<=25)
+head5e,head_oops,rings8..30=2 (info only: drawn eye whites are rings too),size=194x268
+head5tail,head_dizzy,second hair blob height/head=6% (<=25)
+head5e,head_dizzy,rings8..30=0 (info only: drawn eye whites are rings too),size=195x268
+head,bareTop=315.9,mid=257.8 (>=252.7)
+head5d,hatTop=336.5 (<=355, <=360.9),hatW/headW=1.06 (<=1.4)
+paper,NONE (v1.6: no paper on the chest, expected)
+vest18,torso,holes=1 (0),wideDark=0 (0),roundDark=0 (0),interiorDarkBlobs=0 (parallel short lines: <3)
+vest18,legs,holes=0 (0),wideDark=0 (0),roundDark=0 (0),interiorDarkBlobs=0 (parallel short lines: <3)
+glove,area=0.02% of torso (<=4),y=30..30 visible below vest hem 19; bottom limit (hem + third of thigh)=54,ok=True
+formula19,height=531.77,small=7 (>=7),big=10 (>=10),n=18,neighbours=530.5/533.7 (gap >= 1.0),band 531.5..532.7=True
+selfcheck,meta n=26 worst=0.03px qmid-close
+
+## 회귀 (v0-sha-pc2의 SHA-256)
+opp-serafina 57/57 같음 · opp-bartolo 57/57 같음 · feel-M의 젬마 밖 79/79 같음 · ui select-gemma 1/1 같음 · 젬마의 장(opp 57 · sil 28 · 패턴 13)은 모두 다름(기대)
+안 본 것: 패턴 pat-all(젬마 밖 상대의 장)은 다시 찍지 않았다 · 끝 청하기의 게임 렌더는 extra\bow-first.png 한 장(HUD 포함)만

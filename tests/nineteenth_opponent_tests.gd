@@ -1,6 +1,6 @@
 extends RefCounted
 ## T484 · T485: 열아홉째 상대 젬마(계획 202, 결정 3240~3252). 데이터의 틀 · 곧은 칼의 꼴.
-## 몸은 세라피나의 것을 빌린다(202b가 제 몸으로 바꾼다). 로드한 자원은 고치지 않는다(사본만).
+## 몸은 제 몸이다(202b — gemma_art.tres, 세라피나의 것을 빌리지 않는다). 로드한 자원은 고치지 않는다(사본만).
 ## 봇 판의 도우미(_run · _episodes)는 열여덟째의 것을 그대로 쓴다. 봇 단계 · 연습 화면 장은 이 파일 밖이다(C2).
 
 const Fourth := preload("res://tests/fourth_opponent_tests.gd")
@@ -25,6 +25,7 @@ const ROSANNA_PATH := "res://data/opponents/opponent_11.tres"
 const FERRUCCIO_PATH := "res://data/opponents/opponent_12.tres"
 const MARZIA_PATH := "res://data/opponents/opponent_13.tres"
 const SERAFINA_ART_PATH := "res://data/opponents/serafina_art.tres"
+const GEMMA_ART_PATH := "res://data/opponents/gemma_art.tres"
 const WEAPON_PATH := "res://data/weapons/rapier.tres"
 const STYLE_NAME := "곧은 칼"
 ## 고유 색(결정 3242): 바랜 풀빛.
@@ -107,8 +108,9 @@ var _e: Eighteenth = Eighteenth.new()
 func list(tree: SceneTree) -> Array:
 	_tree = tree
 	return [
-		{"id": "T484", "name": "열아홉째 상대: 이름 · 갈래 · 빌린 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t484_nineteenth_opponent},
+		{"id": "T484", "name": "열아홉째 상대: 이름 · 갈래 · 제 몸 · 판정 값이 바르톨로와 같다 · 단 다섯 · 큰 베기는 가방 한 장 · 버릇 하나 · T113 · T114", "fn": t484_nineteenth_opponent},
 		{"id": "T485", "name": "곧은 칼의 꼴: 예비 1.8 · 걸음 0.8 · 세운 칼은 세로 두 점 휩쓸기 · 내민 칼은 빈틈 0 · 단마다의 길 · 예비 시작에 다 보임 · 쥔 내민 칼은 안 열림 · 받아넘긴 내민 칼은 열림 · 쥐고 끈 세운 칼은 크게 열림 · 다시 누른 세운 칼은 뚫림 · 붙어 둘이면 끝 청하기 · 받아낸 끝 청하기는 열림", "fn": t485_straight_blade},
+		{"id": "T879", "name": "젬마의 그림 데이터: 제 몸 · 애셋 크기 · 팔 그림 열쇠 · 칼끝 · 윤곽선 · 몸의 식 · 마른 몸 · 숨 칸 · 쳐내진 팔 · 날밑", "fn": t879_gemma_art},
 	]
 
 
@@ -171,13 +173,13 @@ func t484_nineteenth_opponent() -> String:
 	var gem := _load_opponent(GEMMA_PATH)
 	if gem == null or bartolo == null:
 		return "opponent_19.tres나 opponent_01.tres가 로드되지 않는다"
-	# ① 이름 · 갈래 · 빌린 몸(202b가 제 몸으로 바꾼다).
+	# ① 이름 · 갈래 · 제 몸(202b).
 	if gem.display_name != "젬마" or gem.style_name != STYLE_NAME:
 		errs.append("이름 '%s' · 갈래 '%s'" % [gem.display_name, gem.style_name])
-	if gem.art == null or gem.art.resource_path != SERAFINA_ART_PATH:
-		errs.append("몸이 세라피나의 몸(serafina_art.tres)이 아니다 (%s)" % ("없음" if gem.art == null else gem.art.resource_path))
-	if not Stage6.ART_PENDING.has("opponent_19.tres"):
-		errs.append("stage6_tests.gd ART_PENDING에 opponent_19.tres가 없다(빌린 몸이다 — 202b가 뒤집는다)")
+	if gem.art == null or gem.art.resource_path != GEMMA_ART_PATH or gem.art.resource_path == SERAFINA_ART_PATH:
+		errs.append("몸이 제 몸(gemma_art.tres)이 아니다 (%s)" % ("없음" if gem.art == null else gem.art.resource_path))
+	if Stage6.ART_PENDING.has("opponent_19.tres"):
+		errs.append("stage6_tests.gd ART_PENDING에 opponent_19.tres가 남았다(제 몸이다 — 202b가 비웠다)")
 	# ② 단 다섯 · 날.
 	if gem.tier_count() != 5 or gem.tiers.size() != FROM_DAYS.size():
 		errs.append("단 %d개 (기대 5)" % gem.tier_count())
@@ -855,3 +857,325 @@ func _check_habit_strike(errs: Array[String], label: String, ev: Dictionary, st:
 		_add(errs, "[② %s 바] t %.2f 막은 끝 청하기의 회수 %.2f (기대 %.2f)" % [label, float(ev["t"]), float(ev["recovery"]), HABIT_RECOVERY])
 	else:
 		st["hab_open"] += 1
+
+
+# ================================================================ T879 그림 데이터 (계획 202b — 도우미는 T803의 _vin_*를 옮긴 것)
+
+const GEM_ART_DIR := "res://assets/art/opponents/gemma/"
+const GEM_ART_SIZES := {
+	"head": Vector2i(195, 268), "head_oops": Vector2i(194, 268), "head_dizzy": Vector2i(195, 268), "hat": Vector2i(221, 103),
+	"feather": Vector2i(124, 92), "torso": Vector2i(271, 420), "legs": Vector2i(235, 472), "arm": Vector2i(78, 318),
+	"hand": Vector2i(96, 93), "sword": Vector2i(114, 541), "arm_up_sword": Vector2i(150, 556), "arm_up": Vector2i(101, 296),
+	"arm_up_fist": Vector2i(103, 114), "arm_thrust": Vector2i(186, 116), "arm_thrust_fist": Vector2i(186, 130),
+	"arm_thrust_sword": Vector2i(191, 121), "arm_thrust_blade": Vector2i(121, 171), "arm_aim": Vector2i(201, 276),
+	"arm_aim_fist": Vector2i(201, 172), "arm_aim_sword": Vector2i(161, 43), "arm_aim_blade": Vector2i(121, 259),
+	"arm_knocked_sword": Vector2i(358, 579),
+}
+const GEM_SWORD_AT := Vector2(0, 22)
+const GEM_TIP_NEAR := 6.0
+const GEM_GUARD_MIN_WIDTH := 100
+## 날밑 맨 아랫줄(g=467)에서 관절 495까지 (495 − 467) × 0.4 = 11.2에 여유 0.8.
+const GEM_GUARD_REACH_MAX := 12.0
+## armAim 칼 층의 관절에서 칼끝까지 183.6u × 0.95(판 S3).
+const GEM_AIM_BLADE_MIN := 174.4
+const GEM_MIN_NECK_Y := -204.0
+const GEM_MAX_NECK_Y := -190.0
+const GEM_MIN_BARE_TOP := 310.0
+const GEM_MAX_BARE_TOP := 322.0
+const GEM_MIN_HEAD_MID := 252.7
+const GEM_MAX_HAT_TOP := 355.0
+const GEM_MIN_FOOT := 212.0
+const GEM_MAX_FOOT := 222.0
+const GEM_MIN_HEIGHT := 531.5
+const GEM_MAX_HEIGHT := 532.7
+const GEM_MIN_SMALLER := 7
+const GEM_MIN_LARGER := 10
+const GEM_MIN_LEGS_JOINT_Y := 12.0
+## 판 S2의 잰 상자 폭(몸통 141.3 · 다리 122.2u) + 8 — 마른 몸이라 람베르토처럼 "≤"이다.
+const GEM_TORSO_WIDTH_MAX := 149.3
+const GEM_LEGS_WIDTH_MAX := 130.2
+## S2의 P1c 반폭 차 최대 18(화소 셈) + 2 — 몸통 두 장의 중간(결정 v1.8)이라 계획의 10은 적기만으로 바뀌었다.
+const GEM_TORSO_ASYM_MAX := 20.0
+const GEM_BREATH_PERIOD := 3.275
+const GEM_ARM_KEYS: Array[StringName] = [&"armUp", &"armThrust", &"armAim"]
+
+
+func t879_gemma_art() -> String:
+	var errs: Array[String] = []
+	var bartolo := _load_opponent(BARTOLO_PATH)
+	var gem := _load_opponent(GEMMA_PATH)
+	var serafina_art := load(SERAFINA_ART_PATH) as OpponentArt
+	if gem == null or gem.art == null or bartolo == null or bartolo.art == null or serafina_art == null:
+		return "opponent_19.tres나 그 그림이 없음"
+	var art: OpponentArt = gem.art
+	if art.resource_path != GEMMA_ART_PATH:
+		errs.append("그림 데이터 %s (기대 %s)" % [art.resource_path, GEMMA_ART_PATH])
+	if art == serafina_art or art.resource_path == SERAFINA_ART_PATH:
+		errs.append("세라피나의 그림을 빌려 쓴다")
+	var borrowers: Array[String] = []
+	for file in DirAccess.get_files_at("res://data/opponents"):
+		if file.begins_with("opponent_") and file.ends_with(".tres"):
+			var opp := load("res://data/opponents/" + file) as OpponentData
+			if opp != null and opp.art != null and opp.art.resource_path == SERAFINA_ART_PATH:
+				borrowers.append(file)
+	if borrowers.size() != 1 or borrowers[0] != "opponent_04.tres":
+		errs.append("세라피나의 그림을 art로 가진 상대 파일 %s (기대 opponent_04.tres 하나)" % str(borrowers))
+	_gem_check_files(errs, art, serafina_art)
+	_gem_check_arms(errs, art, serafina_art, gem)
+	_gem_check_body(errs, art, bartolo.art)
+	_gem_check_g(errs, art)
+	return _ok(errs)
+
+
+func _gem_check_files(errs: Array[String], art: OpponentArt, serafina_art: OpponentArt) -> void:
+	for part_name: String in Fourth.ART_PARTS:
+		var part := art.get(part_name) as PartArt
+		if part == null or part.texture == null or not part.texture.resource_path.begins_with(GEM_ART_DIR):
+			errs.append("그림 %s: 없거나 젬마의 폴더가 아님" % part_name)
+		elif part.units_per_px.x <= 0.0 or part.units_per_px.y <= 0.0:
+			errs.append("그림 %s: units_per_px %s" % [part_name, part.units_per_px])
+	for file: String in GEM_ART_SIZES:
+		var tex := load(GEM_ART_DIR + file + ".png") as Texture2D
+		if tex == null or Vector2i(tex.get_size()) != GEM_ART_SIZES[file]:
+			errs.append("%s.png의 크기 %s (기대 %s)" % [file, Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO, GEM_ART_SIZES[file]])
+	if art.arm_arts.size() != serafina_art.arm_arts.size():
+		errs.append("따로 그린 팔 %d개 (세라피나 %d개)" % [art.arm_arts.size(), serafina_art.arm_arts.size()])
+
+
+func _gem_check_arms(errs: Array[String], art: OpponentArt, serafina_art: OpponentArt, gem: OpponentData) -> void:
+	_gem_check_tip(errs, "칼", art.sword)
+	_gem_check_guard(errs, art.sword)
+	if not art.sword_at.is_equal_approx(GEM_SWORD_AT):
+		errs.append("sword_at %s (기대 %s — 판 S3에서 굳힌 값)" % [art.sword_at, GEM_SWORD_AT])
+	for i in mini(art.arm_arts.size(), serafina_art.arm_arts.size()):
+		var mine: ArmArt = art.arm_arts[i]
+		var his: ArmArt = serafina_art.arm_arts[i]
+		if mine.key != his.key or not is_equal_approx(mine.rotation_deg, his.rotation_deg) or mine.layers.size() != his.layers.size():
+			errs.append("팔 %s: 키·회전·층 수가 세라피나(%s)와 다름" % [mine.key, his.key])
+			continue
+		for k in mine.layers.size():
+			var layer: ArmLayer = mine.layers[k]
+			if layer.part != his.layers[k].part or layer.texture == null or not layer.texture.resource_path.begins_with(GEM_ART_DIR):
+				errs.append("팔 %s 층 %d: part·그림이 어긋남" % [mine.key, k])
+			elif (layer.part == 4) != (layer.outline.size() >= 6):
+				errs.append("팔 %s 층 %d: 주먹의 윤곽선이 없거나 주먹이 아닌데 있음" % [mine.key, k])
+			else:
+				_gem_outline_inside(errs, "팔 %s 층 %d" % [mine.key, k], layer.outline, layer.texture)
+		var tip_layer: ArmLayer = mine.layers[0] if mine.key == &"armUp" else mine.layers[mine.layers.size() - 1]
+		_gem_check_tip(errs, "팔 %s" % mine.key, tip_layer, mine.key == &"armAim")
+	var keys: Array[StringName] = []
+	for arm_art in art.arm_arts:
+		keys.append(arm_art.key)
+	for want in GEM_ARM_KEYS:
+		if not keys.has(want):
+			errs.append("팔 그림 열쇠 %s가 없다" % want)
+	if keys.size() != GEM_ARM_KEYS.size():
+		errs.append("팔 그림 열쇠 %s (기대 %s)" % [str(keys), str(GEM_ARM_KEYS)])
+	if art.hand == null or art.hand.outline.size() < 6:
+		errs.append("손의 윤곽선이 없음")
+	else:
+		_gem_outline_inside(errs, "손", art.hand.outline, art.hand.texture)
+	var have: Array[StringName] = [&"Arm"]
+	have.append_array(keys)
+	var poses: Array[PoseData] = [gem.idle_pose, gem.stagger_pose, gem.complacent_pose]
+	var all_attacks: Array[AttackData] = []
+	_gem_gather(gem.attacks, all_attacks)
+	for tier in gem.tiers:
+		_gem_gather(tier.attacks, all_attacks)
+	for habit in gem.habits:
+		if habit.response != null:
+			_gem_gather([habit.response], all_attacks)
+	for atk in all_attacks:
+		poses.append(atk.tell_pose)
+		poses.append(atk.strike_pose)
+	for pose in poses:
+		if pose != null and not have.has(pose.arm_art):
+			errs.append("포즈의 팔 그림 열쇠 %s가 그녀의 그림에 없음" % pose.arm_art)
+	# ⑦ 내민 칼의 칼날: 칼 층의 쥔 점에서 칼끝까지(데이터만 — 날 길이는 문턱이 아니라 눈의 몫, v1.5).
+	for arm_art in art.arm_arts:
+		if arm_art.key == &"armAim" and not arm_art.layers.is_empty():
+			var blade: ArmLayer = arm_art.layers[arm_art.layers.size() - 1]
+			var reach: float = (blade.tip - blade.joint).length() * blade.units_per_px.x
+			if reach < GEM_AIM_BLADE_MIN:
+				errs.append("내민 칼의 칼날 %.1f (%.1f 이상이어야 한다)" % [reach, GEM_AIM_BLADE_MIN])
+	for arm_art in serafina_art.arm_arts:
+		if arm_art.key == &"armAim" and not arm_art.layers.is_empty():
+			var blade: ArmLayer = arm_art.layers[arm_art.layers.size() - 1]
+			print("INFO T879: 세라피나의 내민 칼날 %.1f" % ((blade.tip - blade.joint).length() * blade.units_per_px.x))
+
+
+## 날밑이 주먹에서 뜨는 옛 자르기로 돌아가는 것을 잡는다(T803과 같은 법).
+func _gem_check_guard(errs: Array[String], part: PartArt) -> void:
+	if part == null or part.texture == null:
+		return
+	var img := Image.load_from_file(ProjectSettings.globalize_path(part.texture.resource_path))
+	if img == null:
+		errs.append("칼 날밑: 원본 PNG를 읽지 못했다")
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var data := img.get_data()
+	var g := -1
+	for y in mini(int(part.joint.y), img.get_height()):
+		var opaque := 0
+		for x in w:
+			if data[(y * w + x) * 4 + 3] >= 128:
+				opaque += 1
+		if opaque >= GEM_GUARD_MIN_WIDTH:
+			g = y
+	if g < 0:
+		errs.append("칼 날밑: 관절 위에 폭 %d 이상의 행이 없다" % GEM_GUARD_MIN_WIDTH)
+		return
+	var reach: float = (part.joint.y - float(g)) * part.units_per_px.y
+	if reach > GEM_GUARD_REACH_MAX:
+		errs.append("칼 날밑이 주먹에서 뜸: 맨 아랫줄 g=%d · 관절까지 %.2f (최대 %.1f)" % [g, reach, GEM_GUARD_REACH_MAX])
+
+
+## T221의 법: tip이 비지 않고, 불투명 화소이고, 가장 먼 불투명 화소의 TIP_NEAR 안이다(조준 팔은 무게중심에서 잰다 — 100b 8022 ②).
+func _gem_check_tip(errs: Array[String], label: String, part: PartArt, from_centroid: bool = false) -> void:
+	if part == null or part.texture == null or part.tip.x < 0.0 or part.tip.y < 0.0:
+		errs.append("%s: tip이 비었다" % label)
+		return
+	var img := Image.load_from_file(ProjectSettings.globalize_path(part.texture.resource_path))
+	if img == null:
+		errs.append("%s: 원본 PNG를 읽지 못했다" % label)
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var data := img.get_data()
+	var px := Vector2i(int(part.tip.x), int(part.tip.y))
+	if px.x >= w or px.y >= img.get_height() or data[(px.y * w + px.x) * 4 + 3] < 128:
+		errs.append("%s: tip %s이 불투명 화소가 아니다" % [label, str(part.tip)])
+		return
+	var origin: Vector2 = part.joint
+	if from_centroid:
+		var sum := Vector2.ZERO
+		var count := 0
+		for y in img.get_height():
+			for x in w:
+				if data[(y * w + x) * 4 + 3] >= 128:
+					sum += Vector2(x + 0.5, y + 0.5)
+					count += 1
+		if count > 0:
+			origin = sum / float(count)
+	var best := -1.0
+	var far := Vector2.ZERO
+	for y in img.get_height():
+		for x in w:
+			if data[(y * w + x) * 4 + 3] >= 128:
+				var at := Vector2(x + 0.5, y + 0.5)
+				var d := at.distance_squared_to(origin)
+				if d > best:
+					best = d
+					far = at
+	if part.tip.distance_to(far) > GEM_TIP_NEAR:
+		errs.append("%s: tip %s이 가장 먼 화소 %s에서 %.1f화소" % [label, str(part.tip), str(far), part.tip.distance_to(far)])
+
+
+func _gem_gather(list: Array, out: Array[AttackData]) -> void:
+	for item in list:
+		var atk := item as AttackData
+		if atk == null:
+			continue
+		out.append(atk)
+		_gem_gather(atk.chain, out)
+		_gem_gather(atk.variants, out)
+
+
+func _gem_outline_inside(errs: Array[String], label: String, outline: PackedVector2Array, tex: Texture2D) -> void:
+	if tex == null:
+		return
+	var size := Vector2(tex.get_size())
+	for p in outline:
+		if p.x < 0.0 or p.y < 0.0 or p.x > size.x or p.y > size.y:
+			errs.append("%s: 윤곽선의 점 %s가 그림 %s 밖" % [label, p, size])
+			return
+
+
+func _gem_check_body(errs: Array[String], art: OpponentArt, bartolo_art: OpponentArt) -> void:
+	if art.neck.y < GEM_MIN_NECK_Y or art.neck.y > GEM_MAX_NECK_Y:
+		errs.append("neck.y %.1f (기대 %.0f~%.0f)" % [art.neck.y, GEM_MIN_NECK_Y, GEM_MAX_NECK_Y])
+	if art.legs == null or art.legs.texture == null or art.torso == null or art.torso.texture == null or art.hat == null or art.head == null:
+		errs.append("다리·몸통·모자·머리 그림 가운데 빈 것이 있다")
+		return
+	var hat_top: float = _f._hat_top(art)
+	var hat_limit: float = minf(_f._hat_top(bartolo_art), GEM_MAX_HAT_TOP)
+	var foot: float = _f._foot_tip(art)
+	var joint_y: float = art.legs.joint.y * art.legs.units_per_px.y
+	var legs_width: float = float(art.legs.texture.get_width()) * art.legs.units_per_px.x
+	var torso_width: float = _f._torso_width(art)
+	var torso_left: float = art.torso.joint.x * art.torso.units_per_px.x
+	var asym: float = torso_width - 2.0 * torso_left
+	if hat_top > hat_limit + 0.01:
+		errs.append("모자 쓴 꼭대기 %.2f (바르톨로의 값 %.2f와 %.0f 이하여야 한다)" % [hat_top, _f._hat_top(bartolo_art), GEM_MAX_HAT_TOP])
+	for head_part: PartArt in [art.head, art.head_oops, art.head_dizzy]:
+		if head_part == null:
+			errs.append("머리 셋 가운데 빈 것이 있다")
+			continue
+		var top: float = _f._bare_top(art, head_part)
+		var mid: float = top - head_part.joint.y * head_part.units_per_px.y / 2.0
+		if top < GEM_MIN_BARE_TOP - 0.01 or top > GEM_MAX_BARE_TOP + 0.01:
+			errs.append("모자 없는 꼭대기 %.2f (기대 %.0f~%.0f)" % [top, GEM_MIN_BARE_TOP, GEM_MAX_BARE_TOP])
+		if mid < GEM_MIN_HEAD_MID - 0.01:
+			errs.append("머리 가운데의 자 %.2f (%.1f 이상이어야 한다)" % [mid, GEM_MIN_HEAD_MID])
+	if foot < GEM_MIN_FOOT - 0.01 or foot > GEM_MAX_FOOT + 0.01:
+		errs.append("발끝 %.2f (기대 %.0f~%.0f)" % [foot, GEM_MIN_FOOT, GEM_MAX_FOOT])
+	if joint_y < GEM_MIN_LEGS_JOINT_Y:
+		errs.append("다리 관절의 높이 %.2f (%.0f 이상이어야 윗선이 옷자락 뒤에 숨는다)" % [joint_y, GEM_MIN_LEGS_JOINT_Y])
+	if torso_width > GEM_TORSO_WIDTH_MAX + 0.01:
+		errs.append("몸통 상자의 폭 %.2f (%.1f 이하여야 한다 — 마른 몸)" % [torso_width, GEM_TORSO_WIDTH_MAX])
+	if absf(asym) > GEM_TORSO_ASYM_MAX:
+		errs.append("몸통 상자의 반폭 차 %.2f (|값| %.0f 이하여야 한다)" % [asym, GEM_TORSO_ASYM_MAX])
+	if legs_width > GEM_LEGS_WIDTH_MAX + 0.01:
+		errs.append("다리 그림의 폭 %.2f (%.1f 이하여야 한다)" % [legs_width, GEM_LEGS_WIDTH_MAX])
+	# 키 = 모자 없는 꼭대기 + 발끝. 사람(조준 표가 빈 상대)의 차례에서 같은 그림은 한 번만 센다.
+	var mine: float = _f._bare_top(art, art.head) + foot
+	var smaller := 0
+	var larger := 0
+	var counted_arts := {}
+	for file in DirAccess.get_files_at("res://data/opponents"):
+		if not (file.begins_with("opponent_") and file.ends_with(".tres")):
+			continue
+		var opp := load("res://data/opponents/" + file) as OpponentData
+		if opp == null or opp.art == null or opp.art == art or opp.art.head == null or opp.art.legs == null or opp.art.torso == null:
+			continue
+		if not opp.aim_table.is_empty():
+			continue
+		var height: float = _f._bare_top(opp.art, opp.art.head) + _f._foot_tip(opp.art)
+		if counted_arts.has(opp.art.resource_path):
+			continue
+		counted_arts[opp.art.resource_path] = true
+		if height < mine:
+			smaller += 1
+		elif height > mine:
+			larger += 1
+		print("INFO T879: %s 키 %.1f" % [file.get_basename(), height])
+	print("INFO T879: 젬마 키 %.1f (작은 사람 %d · 큰 사람 %d) · 모자 쓴 꼭대기 %.1f · 발끝 %.1f · 다리 관절 %.1f · 다리 폭 %.1f · 몸통 폭 %.1f · 반폭 차 %.1f" % [mine, smaller, larger, hat_top, foot, joint_y, legs_width, torso_width, asym])
+	if mine < GEM_MIN_HEIGHT - 0.01 or mine > GEM_MAX_HEIGHT + 0.01:
+		errs.append("키 %.2f (기대 %.1f~%.1f)" % [mine, GEM_MIN_HEIGHT, GEM_MAX_HEIGHT])
+	if smaller < GEM_MIN_SMALLER:
+		errs.append("키 %.2f보다 작은 사람 %d명 (%d명 이상이어야 한다)" % [mine, smaller, GEM_MIN_SMALLER])
+	if larger < GEM_MIN_LARGER:
+		errs.append("키 %.2f보다 큰 사람 %d명 (%d명 이상이어야 한다)" % [mine, larger, GEM_MIN_LARGER])
+
+
+## G 칸: 숨의 주기만 제 값이고 배율은 기본, 맞은 머리는 비워 둔다, 쳐내진 팔은 칼만 새 그림이고 소매 · 주먹은 올린 팔의 것(8509 합성 갈래).
+func _gem_check_g(errs: Array[String], art: OpponentArt) -> void:
+	if not is_equal_approx(art.idle_breath_period, GEM_BREATH_PERIOD):
+		errs.append("idle_breath_period %.3f (기대 %.3f)" % [art.idle_breath_period, GEM_BREATH_PERIOD])
+	if not is_equal_approx(art.idle_breath_scale, 1.0):
+		errs.append("idle_breath_scale %.2f (기대 1)" % art.idle_breath_scale)
+	if art.head_hit != null:
+		errs.append("head_hit이 비어 있지 않다")
+	var up: ArmArt = null
+	for arm_art in art.arm_arts:
+		if arm_art.key == &"armUp":
+			up = arm_art
+	var knocked: ArmArt = art.arm_knocked
+	if knocked == null or knocked.key != &"armKnocked" or knocked.layers.size() != 3 or up == null or up.layers.size() != 3:
+		errs.append("arm_knocked가 없거나 열쇠 · 층 수가 다르다")
+		return
+	if knocked.layers[0].texture == null or knocked.layers[0].texture.resource_path != GEM_ART_DIR + "arm_knocked_sword.png":
+		errs.append("arm_knocked 첫 층이 쳐내진 칼이 아니다")
+	if knocked.layers[1].texture != up.layers[1].texture or knocked.layers[2].texture != up.layers[2].texture:
+		errs.append("arm_knocked의 소매 · 주먹 층이 올린 팔의 것이 아니다(합성 갈래)")

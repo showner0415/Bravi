@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ai/habit_data.gd" id="2_habit"]
 [ext_resource type="Script" path="res://scripts/ai/opponent_data.gd" id="3_opponent"]
 [ext_resource type="Script" path="res://scripts/duel/pose_data.gd" id="4_pose"]
-[ext_resource type="Resource" path="res://data/opponents/serafina_art.tres" id="5_art"]
+[ext_resource type="Resource" path="res://data/opponents/gemma_art.tres" id="5_art"]
 [ext_resource type="Script" path="res://scripts/ai/style_tier.gd" id="6_tier"]
 [ext_resource type="Resource" path="res://data/part_effects.tres" id="7_fx"]
 
@@ -69,8 +69,9 @@ sword_deg = -140.0
 
 [sub_resource type="Resource" id="pose_p_tell"]
 script = ExtResource("4_pose")
-arm_deg = 85.0
+arm_deg = 56.0
 sword_deg = 95.0
+shoulder = Vector2(3, 7)
 arm_art = &"armAim"
 
 [sub_resource type="Resource" id="pose_q_tell"]
@@ -83,7 +84,7 @@ arm_art = &"armUp"
 script = ExtResource("4_pose")
 arm_deg = 180.0
 sword_deg = -45.0
-head_deg = 18.0
+head_deg = 22.0
 arm_art = &"armUp"
 
 [sub_resource type="Resource" id="pose_sweep_lr_mid"]
@@ -328,7 +329,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -345,7 +346,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -362,7 +363,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -380,7 +381,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -436,7 +437,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -453,7 +454,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -470,7 +471,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -488,7 +489,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -525,7 +526,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
@@ -543,7 +544,7 @@ weight = 1.0
 is_big = false
 signature = true
 tell_pose = SubResource("pose_p_tell")
-hold_arm_deg = 93.0
+hold_arm_deg = 64.0
 strike_pose = SubResource("pose_thrust_strike")
 recover_arm_deg = -40.0
 pose_color = Color(0.8, 0.9, 0.55, 1)
