@@ -5,6 +5,7 @@ const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
 ## 묶음 I(계획 R05a, 5장): I1 세라피나의 파고드는 찌르기 예비 동작 가운데 · I2 굴리엘모의 밀치기 예비 동작 가운데(밀착) · I3 밀쳐진 순간 뒤 0.2초 · I4 빠져서 받은 빈틈 · I5 굴리엘모의 큰 베기 예비 동작 가운데(밀착, I2와 실루엣을 견준다). 데이터(두 상대의 둘째 버릇)가 있어야 서므로 -Group I로만 돈다(기본 목록에 없다).
 ## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 + G06d 22장 + G06e 17장 = 79장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s(0.3s = 그림 창 뒤 0.075초, 칸이 비면 0.3) · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
+## 묶음 N(계획 G06h 6장, 6장면): 바르톨로 · 굴리엘모 · 멧돼지의 열린 패리 뒤 쳐내진 칼 — N-<이름>-strip(줄 다섯 × 칸 열하나의 띠 장), N-<이름>-flip(1/60초 장 46 × 다섯 줄과 넘김 HTML). -Group N으로만 돈다.
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
@@ -93,6 +94,11 @@ func _want_k() -> bool:
 ## 묶음 M도 그룹을 안 주면 돌지 않는다(계획 G06 결정 7382 — 기본 186장 그대로).
 func _want_m() -> bool:
 	return _groups.has("M")
+
+
+## 묶음 N도 그룹을 안 주면 돌지 않는다(계획 G06h — 기본 목록과 M의 장 · 그림 그대로).
+func _want_n() -> bool:
+	return _groups.has("N")
 
 
 func _want_g(sub: String) -> bool:
@@ -202,6 +208,11 @@ func _build_plan() -> void:
 				["ugo", "opponent_14"], ["zanobi", "opponent_15"], ["diamante", "opponent_16"], ["lamberto", "opponent_17"], ["vincenza", "opponent_18"]]:
 			_plan.append({"group": "M", "kind": "m", "name": "M%d-%s-parry-slash" % [m_n, pair[0]], "stem": pair[1], "which": "parry_slash"})
 			m_n += 1
+	if _want_n():
+		# 계획 G06h 8486: 시범 셋 × (띠 장, 넘김 장)
+		for pair: Array in [["bartolo", "opponent_01"], ["guglielmo", "opponent_07"], ["boar", "opponent_09"]]:
+			_plan.append({"group": "N", "kind": "n_strip", "name": "N-%s-strip" % pair[0], "stem": pair[1]})
+			_plan.append({"group": "N", "kind": "n_flip", "name": "N-%s-flip" % pair[0], "stem": pair[1]})
 	if _want_g("G0"):
 		for n in range(1, 9):
 			_plan.append({"group": "G", "kind": "g0", "name": "G0-opponent_%02d" % n, "stem": "opponent_%02d" % n})
@@ -261,6 +272,9 @@ func _pose(item: Dictionary) -> void:
 		return
 	if item.get("kind") == "m":
 		_pose_m(item)
+		return
+	if item.get("kind") == "n_strip" or item.get("kind") == "n_flip":
+		_pose_n(item)
 		return
 	if item.has("kind"):
 		_pose_body(item)
@@ -373,7 +387,7 @@ func _process(_delta: float) -> void:
 	if _frames < 3 or (_shots_dir != "" and Time.get_ticks_msec() - _since < SETTLE_MSEC):
 		return
 	var item: Dictionary = _plan[_i]
-	var is_g: bool = item.get("kind") == "g0" or item.get("kind") == "strip"
+	var is_g: bool = item.get("kind") == "g0" or item.get("kind") == "strip" or item.get("kind") == "n_strip" or item.get("kind") == "n_flip"
 	if is_g and not item.get("done", false):
 		# 띠는 여러 프레임에 걸쳐 찍으니 끝날 때까지 기다린다. 스크립트 오류로 멈춘 장은 시한에서 실패로 센다.
 		if Time.get_ticks_msec() - _since > 30000:
@@ -1837,3 +1851,233 @@ func _pose_i(item: Dictionary) -> void:
 	else:
 		item["ok"] = not shoved and recovery > 0.0 and shoves.is_empty()
 	item["line"] = "shove=%d,recovery=%.2f,result=%d,shoves=%d,by=%s,is_shoved=%d" % [int(shoved), recovery, int(strike["result"]), shoves.size(), String(shoves[0].get("by", "")) if not shoves.is_empty() else "-", int(core.is_shoved())]
+
+
+# ================================================================ N: 쳐내진 칼의 튕김 · 머묾 · 흔들림 (계획 G06h 8484 · 8486)
+
+const N_STRIP_T: Array[float] = [0.0, 0.03, 0.06, 0.10, 0.14, 0.20, 0.28, 0.36, 0.45, 0.59, 0.70]
+const N_FLIP_FRAMES := 46
+const N_LATE_AT := 0.20
+## 후보 값(8484): 튕김의 팔 · 칼 · 기울기, 튕김 시간, 머묾, 흔들림의 기울기 · 고개 · 칼, 흔들림 hz. "late"는 기본 값에 스침 사건을 더한 줄이다.
+const N_VALUES := {
+	"weak": [3.0, 8.0, 1.0, 0.05, 0.05, 1.5, -3.0, 5.0, 3.0],
+	"base": [6.0, 15.0, 2.0, 0.06, 0.08, 3.0, -5.0, 10.0, 2.5],
+	"strong": [10.0, 25.0, 3.0, 0.07, 0.12, 5.0, -8.0, 16.0, 2.2],
+}
+const N_HTML := """<!doctype html><meta charset="utf-8"><title>@@NAME@@</title>
+<style>body{background:#222;color:#ccc;font:14px sans-serif}.row{display:flex;gap:6px;margin:6px 0}img{width:260px;height:260px;background:#1a1a1a}</style>
+<h3>1x</h3><div class="row" id="r1"></div><h3>1/4x</h3><div class="row" id="r4"></div>
+<script>
+var kinds=@@KINDS@@;var n=@@N@@;var dir="@@DIR@@";
+function pad(i){return (i<10?"0":"")+i;}
+function path(k,i){return dir+"/"+k+"_"+pad(i)+".png";}
+kinds.forEach(function(k){for(var j=0;j<n;j++){new Image().src=path(k,j);}});
+function make(rowId,mult){
+ var row=document.getElementById(rowId);var imgs=[];
+ kinds.forEach(function(k){var im=document.createElement("img");im.title=k;row.appendChild(im);imgs.push([im,k]);});
+ var i=0;
+ function step(){
+  imgs.forEach(function(p){p[0].src=path(p[1],i);});
+  var wait=1000/60*mult;
+  if(i==0){wait=130;}
+  if(i==n-1){wait=600;}
+  i=(i+1)%n;
+  setTimeout(step,wait);
+ }
+ step();
+}
+make("r1",1);make("r4",4);
+</script>
+"""
+
+
+func _n_feel(kind: String) -> HitFeelData:
+	var feel := (load("res://data/hit_feel.tres") as HitFeelData).duplicate() as HitFeelData
+	feel.parried_kick = null
+	feel.parried_kick_time = 0.0
+	feel.parried_hold = 0.0
+	feel.parried_sway = null
+	feel.parried_sway_hz = 0.0
+	if kind == "now":
+		return feel
+	# data/hit_feel.tres의 새 칸은 아직 비어 있으니(값은 C2) 기본도 파일이 아니라 표의 값을 넣는다.
+	var v: Array = N_VALUES["base" if kind == "late" else kind]
+	var kick := PoseData.new()
+	kick.arm_deg = float(v[0])
+	kick.sword_deg = float(v[1])
+	kick.lean_deg = float(v[2])
+	feel.parried_kick = kick
+	feel.parried_kick_time = float(v[3])
+	feel.parried_hold = float(v[4])
+	var sway := PoseData.new()
+	sway.lean_deg = float(v[5])
+	sway.head_deg = float(v[6])
+	sway.sword_deg = float(v[7])
+	feel.parried_sway = sway
+	feel.parried_sway_hz = float(v[8])
+	return feel
+
+
+## 새 몸을 세우고(앞 몸은 버린다) 회수의 시작에서 열린 패리 사건을 넣는다. 회수 길이는 recovery_time + parried_recovery_bonus.
+func _n_row(stem: String, kind: String) -> Dictionary:
+	if _node != null:
+		_node.free()
+		_node = null
+	var core := _make_body_node(stem)
+	var opp := _node.get("_opponent_view") as OpponentView
+	opp.set("_feel", _n_feel(kind))
+	var atk := _find_attack(core.opponent_data, "thrust")
+	if atk == null:
+		atk = core.opponent_data.attacks[0]
+	var t0 := States.put(core, DT.OpponentState.RECOVERY, atk, 0.0, DT.Distance.ENGAGE)
+	core.brain.state_end = core.brain.state_start + atk.recovery_time + core.opponent_data.parried_recovery_bonus
+	_frame(core, t0)
+	opp.on_event({"type": DuelRecord.STRIKE, "result": DT.StrikeResult.PARRIED, "next_strike": -1.0, "braced": false, "closed": false, "attack": atk, "t": t0 - 0.9 * DELTA})
+	return {"core": core, "opp": opp, "t0": t0}
+
+
+## _g_capture의 자르기 부분(칸 표시 없이).
+func _n_capture(opp: OpponentView) -> Image:
+	if _shots_dir == "":
+		return null
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
+	var shot := get_viewport().get_texture().get_image()
+	if shot == null or shot.is_empty():
+		return null
+	shot.convert(Image.FORMAT_RGBA8)
+	var k := float(shot.get_width()) / SCREEN.x
+	var centre := (opp.global_position + Vector2(0, -110)) * k
+	var half := int(G_CROP * k * 0.5)
+	var want := Rect2i(int(centre.x) - half, int(centre.y) - half, half * 2, half * 2)
+	var src := want.intersection(Rect2i(0, 0, shot.get_width(), shot.get_height()))
+	var canvas := Image.create(half * 2, half * 2, false, Image.FORMAT_RGBA8)
+	canvas.fill(Color(0.1, 0.1, 0.1))
+	canvas.blit_rect(shot, src, src.position - want.position)
+	canvas.resize(G_CELL, G_CELL, Image.INTERPOLATE_LANCZOS)
+	return canvas
+
+
+## INFO: 쳐내진 팔 그림이 보이면 그 칼 층의 끝, 아니면 칼 노드의 끝.
+func _n_tip(row: Dictionary) -> Vector2:
+	var opp := row["opp"] as OpponentView
+	var art := (row["core"] as DuelCore).opponent_data.art
+	if art.arm_knocked != null and _m_shown(opp).has(M_KNOCKED):
+		var at := _m_tip_point(opp, art)
+		if at.is_finite():
+			return at
+	return opp.sword_tip_global()
+
+
+## 한 줄: t0 + times[i]의 장마다 그림 · 칼끝 · 쳐내진 팔 그림을 모은다. late면 N_LATE_AT 뒤 첫 장 앞에 스침 사건(찌르기 = CENTER)을 M의 꼴 그대로 한 번 넣는다.
+func _n_walk(stem: String, kind: String, times: Array[float]) -> Dictionary:
+	var row := _n_row(stem, kind)
+	var core: DuelCore = row["core"]
+	var opp: OpponentView = row["opp"]
+	var t0: float = row["t0"]
+	var cells: Array[Image] = []
+	var length := 0.0
+	var last_knocked := -1.0
+	var prev := Vector2.INF
+	var grazed := kind != "late"
+	for secs in times:
+		if not grazed and secs >= N_LATE_AT - 0.0001:
+			grazed = true
+			opp.on_event({"type": DuelRecord.ATTACK, "result": DT.AttackResult.GRAZE, "part": DT.Part.TORSO, "direction": DT.Direction.CENTER, "cells": 1,
+					"dodged": false, "rash": false, "posture_gain": 0, "t": t0 + secs - 0.9 * DELTA})
+		_frame(core, t0 + secs)
+		var tip := _n_tip(row)
+		if prev.is_finite():
+			length += tip.distance_to(prev)
+		prev = tip
+		if _m_shown(opp).has(M_KNOCKED):
+			last_knocked = secs
+		cells.append(await _n_capture(opp))
+	return {"cells": cells, "length": length, "knocked": last_knocked}
+
+
+## 다섯째 줄: 큰 베기(없으면 첫 공격)의 예비 동작 p = 0 · 0.1 · … · 1.0.
+func _n_tell_cells(stem: String) -> Array[Image]:
+	if _node != null:
+		_node.free()
+		_node = null
+	var core := _make_body_node(stem)
+	var opp := _node.get("_opponent_view") as OpponentView
+	var atk := _g_find(core.opponent_data, "big")
+	if atk == null:
+		atk = core.opponent_data.attacks[0]
+	var s := {"atk": atk, "root": null, "step": 0, "heights": [] as Array[int], "lead": 0.0}
+	var cells: Array[Image] = []
+	for i in 11:
+		_g_put(core, s, float(i) / 10.0)
+		cells.append(await _n_capture(opp))
+	return cells
+
+
+func _n_stack(rows: Array[Image]) -> Image:
+	for r in rows:
+		if r == null:
+			return null
+	var h := rows[0].get_height()
+	var out := Image.create(rows[0].get_width(), h * rows.size(), false, Image.FORMAT_RGBA8)
+	out.fill(Color.BLACK)
+	for i in rows.size():
+		out.blit_rect(rows[i], Rect2i(0, 0, rows[i].get_width(), h), Vector2i(0, i * h))
+	return out
+
+
+func _n_write_flip(item: Dictionary, kinds: Array[String], rows: Array) -> void:
+	var folder := String(item["name"])
+	DirAccess.make_dir_recursive_absolute(_shots_dir.path_join(folder))
+	for i in kinds.size():
+		var cells: Array[Image] = rows[i]
+		for j in cells.size():
+			cells[j].save_png(_shots_dir.path_join(folder).path_join("%s_%02d.png" % [kinds[i], j]))
+	var html := N_HTML.replace("@@NAME@@", folder).replace("@@KINDS@@", JSON.stringify(kinds)).replace("@@N@@", str(N_FLIP_FRAMES)).replace("@@DIR@@", folder)
+	var file := FileAccess.open(_shots_dir.path_join(folder + ".html"), FileAccess.WRITE)
+	if file != null:
+		file.store_string(html)
+		file.close()
+
+
+func _pose_n(item: Dictionary) -> void:
+	var stem: String = item["stem"]
+	var strip: bool = item["kind"] == "n_strip"
+	var kinds: Array[String] = ["now", "weak", "base", "strong"]
+	var times: Array[float] = []
+	if strip:
+		times.assign(N_STRIP_T)
+	else:
+		kinds.append("late")
+		for i in N_FLIP_FRAMES:
+			times.append(float(i) * DELTA)
+	var rows: Array = []
+	var line := PackedStringArray()
+	var ok := true
+	for kind in kinds:
+		var got: Dictionary = await _n_walk(stem, kind, times)
+		rows.append(got["cells"])
+		ok = ok and is_finite(float(got["length"])) and (got["cells"] as Array).size() == times.size()
+		line.append("len_%s=%.0f,knocked_%s=%.3f" % [kind, float(got["length"]), kind, float(got["knocked"])])
+	if strip:
+		rows.append(await _n_tell_cells(stem))
+	var have_all := true
+	for cells: Array in rows:
+		for c in cells:
+			have_all = have_all and c != null
+	if _shots_dir != "":
+		ok = ok and have_all
+	if strip:
+		var lines: Array[Image] = []
+		for cells: Array[Image] in rows:
+			lines.append(_g_compose(cells, false))
+		var image := _n_stack(lines)
+		if image != null:
+			item["image"] = image
+	elif _shots_dir != "" and have_all:
+		_n_write_flip(item, kinds, rows)
+	line.append("rows=%d,frames=%d" % [rows.size(), times.size()])
+	item["line"] = ",".join(line)
+	item["ok"] = ok
+	item["done"] = true
