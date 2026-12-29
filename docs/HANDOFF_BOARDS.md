@@ -471,7 +471,7 @@
 
 ### 판 R19 — 새 의뢰 여덟과 고르게 깐 20~30일(R14b~R14d, 2026-12-29 — **사용자가 직접 해 보고 답한다. 메인은 대신 고르지 않는다**, 결정 5588)
 
-열림. "판 R19 해 봤어"라고 하면 선택창으로 묻는다. 켜는 길: `powershell -ExecutionPolicy Bypass -File C:\godot\bravi-r02b\tools\play-story-ch1.ps1 -Day 20`(또는 25). 저장을 바꾸니 아래 판 R18의 "저장을 먼저 비켜 둔다"를 먼저 한다.
+열림. "판 R19 해 봤어"라고 하면 선택창으로 묻는다. 켜는 길: `powershell -ExecutionPolicy Bypass -File C:\godot\bravi-r02b\tools\play-story-ch1.ps1 -Day 20`(또는 25). `-Day`는 제 저장(`bravi_story_d20_save.json`)만 쓰고 가게 저장은 건드리지 않는다.
 
 - 길(약 1시간): 연습 화면의 새 판 여덟(이미 섬) 위에, 진짜 날을 `tools/play-story-ch1.ps1 -Day 20 | 25`로 연다(골든을 다시 쓴 뒤라야 새 목록의 아침이다).
 - 꼭 볼 날:
