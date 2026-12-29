@@ -4,7 +4,7 @@ const QuietExit := preload("res://tests/quiet_exit.gd")
 ## 묶음 G(계획 R02c 7-2): G0 칼끝 표시 8장 · G1 갈래 띠 32장 · G2 걸음 띠 4장 · G3 높이 띠 15장(합 59). 띠의 청록 고리는 찍기 도구가 얹은 맞은 칸의 자리다.
 ## 묶음 H(계획 R04, 4장): H1 기회인 틈의 귀띔 · H2 첫 무장 해제의 "손이 풀렸다" · H3 · H4 끝 뒤 0.25 · 0.6초의 칼. 봇이 바르톨로의 실제 그림으로 한 판을 걷고, 읽기 층의 자리 차 · 팔 그림 묶음 · 칼 노드 · 임시 그림을 수로 잰다.
 ## 묶음 I(계획 R05a, 5장): I1 세라피나의 파고드는 찌르기 예비 동작 가운데 · I2 굴리엘모의 밀치기 예비 동작 가운데(밀착) · I3 밀쳐진 순간 뒤 0.2초 · I4 빠져서 받은 빈틈 · I5 굴리엘모의 큰 베기 예비 동작 가운데(밀착, I2와 실루엣을 견준다). 데이터(두 상대의 둘째 버릇)가 있어야 서므로 -Group I로만 돈다(기본 목록에 없다).
-## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 + G06d 22장 + G06e 17장 = 79장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
+## 묶음 M(계획 G06 8장 + G06b 15장 + G06c 17장 + G06d 22장 + G06e 17장 = 79장): 바르톨로 · 세라피나의 스침 · 유효타 · 열린 패리 · 무장 해제 첫 장과 그 뒤, 쳐내진 팔을 넓힌 열의 parry · parry-0.3s(0.3s = 그림 창 뒤 0.075초, 칸이 비면 0.3) · parry-disarm, 송곳 가림과 겹친 빈틈 둘(M39 · M40) — 맞은 머리 · 쳐내진 팔의 텍스처와 읽기 층의 자리를 잰다. -Group M으로만 돈다.
 ## 인자: --swing=off(G0~G2를 지금 곡선으로, G3은 안 찍는다) · --trail-pull=<k>(궤적의 끌어당김을 이 값 하나로. G3은 k 하나만 찍는다).
 ## 실행: tests/run_feel_shots.ps1 -Group A,B,C -Shots <폴더>. 폴더가 없거나 헤드리스면 그림은 저장하지 않고 수만 잰다.
 ## 장마다 "feel,<이름>,<수...>,PASS|FAIL" 한 줄. 마지막 줄은 "FEEL SHOTS OK <장 수>" 또는 "FEEL SHOTS FAIL ...".
@@ -1718,7 +1718,7 @@ func _pose_m(item: Dictionary) -> void:
 	if which == "graze_later":
 		_frame(core, t + 0.2)
 	elif which == "parry_later":
-		_frame(core, t + 0.3)
+		_frame(core, t + ((opp.get("_feel") as HitFeelData).knocked_art_end(OpponentArt.HIT_ART_MIN_W) + 0.075))
 	elif which == "parry_disarm":
 		opp.start_disarm()
 		_frame(core, t)

@@ -174,6 +174,7 @@ var _hit_return := 0.32
 var _hit_root_scale := 1.0
 var _hit_w := 0.0
 var _hit_moment: StringName = &""
+var _hit_t := 0.0
 ## 상대 타격의 다가옴(결정 937): 지금 쫓는 타격의 시각과 휘두름 길이, 앞 타격의 시각(돌아가는 중).
 var _appr_end := -INF
 var _appr_swing := 0.1
@@ -418,8 +419,10 @@ func _hit_weight(core: DuelCore, display_time: float) -> float:
 		_hit_armed = false
 		_hit_core0 = display_time
 		_hit_clock0 = _clock
-	var k := maxf(display_time - _hit_core0, _clock - _hit_clock0) / maxf(_hit_return, 0.001)
-	var w := pow(1.0 - clampf(k, 0.0, 1.0), 2.0)
+	_hit_t = maxf(display_time - _hit_core0, _clock - _hit_clock0)  # 열린 패리의 튕김 · 머묾(G06h 8481) — 칸이 비면 지금 식
+	var parried := _hit_moment == HitFeel.PARRY_OPEN
+	var k := _hit_t / maxf(_feel.parried_end() if parried else _hit_return, 0.001)
+	var w := _feel.parried_weight(_hit_t) if parried else pow(1.0 - clampf(k, 0.0, 1.0), 2.0)
 	if core.ended:
 		return maxf(w, _feel.end_floor)
 	if k >= 1.0:
@@ -564,6 +567,8 @@ func update_view(core: DuelCore, display_time: float, delta: float) -> void:
 	var shift_height := brain.current_height() if brain.state == DT.OpponentState.TELL else -1
 	_height_shift = lerpf(_height_shift, HEIGHT_SHOULDER_SHIFT[shift_height] if shift_height >= 0 else 0.0, smooth)
 	var shown_pose: PoseData = OpponentMotion.add(_pose, _hit_delta, _hit_w) if _hit_delta != null and _hit_w > 0.0 else _pose
+	if _hit_moment == HitFeel.PARRY_OPEN and _hit_delta != null and _feel.parried_moves():
+		shown_pose = OpponentMotion.add(shown_pose, _feel.parried_extra(_hit_t, _sword_side, float(_feel.scale_by_art.get(_art_name, 1.0))), 1.0)
 	if _disarmed:
 		_art_key = OpponentArmArt.ARM
 		shown_pose = OpponentMotion.add(_pose, _feel.parried_pose(_sword_side, DISARM_EMPTY_HAND * float(_feel.scale_by_art.get(_art_name, 1.0))), 1.0)

@@ -23,6 +23,12 @@ const DT := preload("res://scripts/duel/duel_types.gd")
 @export var hit_scale := 1.8
 @export var return_time := 0.32
 @export var parried_return := 0.45
+## 열린 패리의 튕김 · 머묾 · 흔들림(계획 G06h 결정 8481~8482). 칸이 비면(null · 0) 지금 동작 그대로다.
+@export var parried_kick: PoseData
+@export var parried_kick_time := 0.0
+@export var parried_hold := 0.0
+@export var parried_sway: PoseData
+@export var parried_sway_hz := 0.0
 ## 판이 끝난 뒤에도 맞은 포즈가 이 아래로 거둬지지 않는다.
 @export var end_floor := 0.6
 ## 상대 그림 데이터의 파일 이름(예: "bartolo_art.tres") -> 배율. 없으면 1.0.
@@ -61,6 +67,59 @@ func parried_pose(sword_side: int, strength: float) -> PoseData:
 	r.head_deg = parried.head_deg * out * strength
 	r.shoulder = parried.shoulder * strength
 	return r
+
+
+## 쳐내진 포즈가 가라앉아 사라지는 끝 시각 T = kt + h + r(8481).
+func parried_end() -> float:
+	return parried_kick_time + parried_hold + parried_return
+
+
+## 쳐내진 포즈의 무게: kt = h = 0이면 지금 식과 비트까지 같다(T876 가).
+func parried_weight(t: float) -> float:
+	return pow(1.0 - clampf((t - parried_kick_time - parried_hold) / maxf(parried_return, 0.001), 0.0, 1.0), 2.0)
+
+
+func _kick_stands() -> bool:
+	return parried_kick != null and parried_kick_time > 0.0 and parried_hold > 0.0
+
+
+func _sway_stands() -> bool:
+	return parried_sway != null and parried_sway_hz > 0.0
+
+
+## 서지 않는 쪽은 비운 것으로 센다(값이 반만 찬 데이터가 튀지 않게).
+func parried_moves() -> bool:
+	return _kick_stands() or _sway_stands()
+
+
+## 쳐내진 포즈에 더하는 튕김 + 흔들림(8481). 칼 쪽 부호와 세기는 parried_pose와 같다.
+func parried_extra(t: float, sword_side: int, strength: float) -> PoseData:
+	var out := 1.0 if sword_side == DT.Direction.LEFT else -1.0
+	var r := PoseData.new()
+	if _kick_stands():
+		var b := 0.0
+		if t < parried_kick_time:
+			b = OpponentMotion.ease_out(t / parried_kick_time)
+		elif t < parried_kick_time + parried_hold:
+			b = 1.0 - OpponentMotion.ease_in_out((t - parried_kick_time) / parried_hold)
+		_add_scaled(r, parried_kick, b, out, strength)
+	if _sway_stands():
+		var s := sin(TAU * parried_sway_hz * t) * (1.0 - clampf(t / maxf(parried_end(), 0.001), 0.0, 1.0))
+		_add_scaled(r, parried_sway, s, out, strength)
+	return r
+
+
+func _add_scaled(r: PoseData, src: PoseData, k: float, out: float, strength: float) -> void:
+	r.arm_deg += src.arm_deg * k * out * strength
+	r.sword_deg += src.sword_deg * k * out * strength
+	r.lean_deg += src.lean_deg * k * out * strength
+	r.head_deg += src.head_deg * k * out * strength
+	r.shoulder += src.shoulder * k * strength
+
+
+## 쳐내진 팔 그림이 보이는 마지막 시각: 무게가 min_w 아래로 내려가는 때(8482).
+func knocked_art_end(min_w: float) -> float:
+	return parried_kick_time + parried_hold + parried_return * (1.0 - sqrt(min_w))
 
 
 ## 뿌리의 크기 배율(1.0이면 그대로). 찌르기에 몸통을 맞았을 때만 줄어든다.
