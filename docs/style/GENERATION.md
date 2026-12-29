@@ -1512,8 +1512,8 @@
 
 | 호출 | 프롬프트 · 입력 | 크기 | 판의 결과 |
 |---|---|---|---|
-| F1a | `prompts/202b-F1a-gemma-front.txt`, `in/202b-in-front` | 1024×1536 | 받지 않음 — 정체 판정에서 걸려 F1b로 다시(1 / 6, 걸린 까닭의 세부는 계획 v1.6 이전 절에서 확인 필요) |
-| F1b | `prompts/202b-F1b-gemma-front.txt`(F1a + 고침), 입력 같음 | 1024×1536 | 받음(v1.7 — 정체 통과) → `basis/gemma-front.png` — 2 / 6 |
+| F1a | `prompts/202b-F1a-gemma-front.txt`, `in/202b-in-front` | 1024×1536 | 받지 않음 — 처음 보는 눈에 성별이 애매 · 머리가 두건으로 읽힘 · 허리 장갑이 셋째 손이라 F1b로 다시(1 / 6) |
+| F1b | `prompts/202b-F1b-gemma-front.txt`(F1a + 고침), 입력은 F1a 그림을 바탕으로(얼굴 · 머리 · 장갑만 고침) | 1024×1536 | 받음(v1.7 — 정체 통과) → `basis/gemma-front.png` — 2 / 6 |
 | P1a | `prompts/202b-P1a-gemma-parts.txt`, `basis/gemma-front.png`, `in/202b-in-parts` | 1536×1024 | 받지 않음 — 어깨 윗변 각 · 허리÷어깨 · 좌우 폭 차가 문턱에 걸림(자연스러움 5 · 뒷팔 7은 좋았음) — 3 / 6 |
 | P1b | `prompts/202b-P1b-gemma-parts.txt`(P1a + 고침), 입력 같음 | 1536×1024 | 받지 않음 — 셋은 넘었으나 처음 보는 눈이 "판자"로 읽음(자연스러움 3 · 뒷팔 3). 값 `cutparts-gemma-p1b.psd1`만 남음 — 4 / 6 |
 | P1c | `prompts/202b-P1c-gemma-parts.txt`(P1a · P1b의 중간), 입력 같음 | 1536×1024 | 받음(v1.8, 사용자 "둘의 중간으로 한 장 더") → `basis/gemma-parts.png`. 어깨 윗변 각 · W/S · 반폭 차는 적기만 — 5 / 6 |
