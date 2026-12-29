@@ -39,6 +39,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T470", "name": "9장 데이터(2막 4장): 장의 칸 · 문 칸 · 갈래 둘 · 끝 글 셋 · 증인 줄 둘 · 글의 한도 · 이야기 칸 · 열쇠 의뢰(대련 × 바스티아노) · 곁 의뢰(차례 × 자노비) · 사연의 귀띔 · 소식 셋 · 조합", "fn": t470_chapter_nine_data},
 		{"id": "T472", "name": "10장 데이터(2막 5장): 장의 칸 · 문 칸 · 갈래 둘 · 끝 글 셋 · 증인 줄 둘 · 글의 한도 · 이야기 칸 · 열쇠 의뢰(차례 × 니노) · 곁 의뢰(받아 주기 × 짐꾼) · 사연의 귀띔 · 소식 넷 · 조합", "fn": t472_chapter_ten_data},
 		{"id": "T479", "name": "11장 데이터(2막 6장): 장의 칸 · 문 칸 · 갈래 셋 · 끝 글 셋 · 증인 줄 셋 · 막간 · 이야기 칸 · 열쇠 의뢰(무장 해제 × 자노비) · 사연의 귀띔 · 소식 둘 · 풀린 칼집 · 조합", "fn": t479_chapter_eleven_data},
+		{"id": "T486", "name": "12장 데이터(3막 1장): 장의 칸 · 문 칸 · 갈래 둘 · 끝 글 셋 · 증인 줄 넷 · 글의 한도 · 이야기 칸 · 열쇠 의뢰(끌어내기 × 젬마, gemma_met) · 사연의 귀띔과 끌어내기 말 · 새 얼굴 문 · 조합", "fn": t486_chapter_twelve_data},
 		{"id": "T262", "name": "실제 일정의 4장 → 5장과 다시 청함: 4장 끝 폐점의 카드 · 16일차에 문이 열림(letgo · base) · 17일차 열쇠 손님 · 진 판의 다시 청함(20 · 23일차) · 날을 건너뛰지 않는 끝 넷 · 5장 뒤의 막간 · 바스티아노 · 무장 해제는 4 · 5장 열쇠로만", "fn": t262_chapter_four_to_five},
 	]
 
@@ -1822,6 +1823,15 @@ const UNENDED_DISARMS_WORD := "네 번"
 const UNENDED_POSTURE_MAX := 7
 const UNENDED_POSTURE_RECOVER := 3
 
+const POSTED_PATH := "res://data/story/chapter_12.tres"
+const POSTED_KEY_PATH := "res://data/tales/posted_nino.tres"
+const POSTED_SLEEVE_PATH := "res://data/commissions/variants/milliner_sleeve.tres"
+const POSTED_FIRST_DAY := 250
+# 계획 203 C2 ③ 뒤의 값(사다리 한 걸음 — 결정 3258. 사다리를 밟으면 이 한 곳과 사연의 수 낱말만 고친다)
+const POSTED_COUNT := 1
+const POSTED_COUNT_WORD := "한 번"
+const Tables := preload("res://tests/story_tables.gd")
+
 
 ## 데이터가 남기는 표시 전부(cameo_problems · interlude_problems의 all_flags).
 func _unended_data_flags(sched: DaySchedule) -> PackedStringArray:
@@ -1979,6 +1989,102 @@ func t479_chapter_eleven_data() -> String:
 		if _combo_key(other) == mine_key:
 			same += 1
 	_expect(errs, same <= 2, "[⑧] %s와 조합이 같은 의뢰가 %d(둘까지)다(%s)" % [kc.resource_path.get_file(), same, mine_key])
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+func t486_chapter_twelve_data() -> String:
+	var errs: Array[String] = []
+	var chapter := load(POSTED_PATH) as StoryChapter
+	var key := load(POSTED_KEY_PATH) as TaleData
+	var sleeve := load(POSTED_SLEEVE_PATH) as Commission
+	if chapter == null or key == null or key.commission == null or sleeve == null:
+		return "12장 · 이야기 · 의뢰 · 소매 의뢰를 읽지 못했다"
+	var kc := key.commission
+	var sched := load(Session.SCHEDULE_PATH) as DaySchedule
+	if sched == null or sched.chapters.is_empty():
+		return "실제 일정을 읽지 못했다"
+	# ① 장
+	_expect(errs, String(chapter.id) == "posted" and chapter.title == "날짜가 붙은 칙령" and chapter.key_tale == &"posted_nino", "[①] id · 제목 · 열쇠 이야기")
+	_expect(errs, chapter.side_tales.is_empty(), "[①] 곁 이야기가 있다")
+	_expect(errs, chapter.act == 3 and chapter.retry_limit == 0, "[①] act 3 · retry_limit 0이 아니다")
+	_expect(errs, chapter.min_reputation == 20 and chapter.min_done == 12 and chapter.min_day == POSTED_FIRST_DAY and chapter.gap_days == 22 and chapter.latest_day == 310, "[①] 문 칸이 20 · 12 · 250 · 22 · 310이 아니다")
+	_expect(errs, chapter.min_knots == 0 and chapter.requires_knots.is_empty() and chapter.requires_flags.is_empty(), "[①] min_knots 0 · requires_knots 빔 · requires_flags 빔이 아니다")
+	var longest := 0
+	if chapter.branches.size() == 2 and chapter.branches[0] != null and chapter.branches[1] != null:
+		var fallen := chapter.branches[0]
+		var base := chapter.branches[1]
+		_expect(errs, String(fallen.id) == "fallen" and fallen.requires_flags.is_empty() and fallen.after_chapter == &"unended" and fallen.after_end == "kept", "[①] 첫 갈래가 unended가 kept로 끝난 뒤의 fallen이 아니다")
+		_expect(errs, String(base.id) == "base" and base.requires_flags.is_empty() and base.after_chapter == &"" and base.after_end == "", "[①] 둘째 갈래가 입력 없는 base가 아니다")
+		for branch in [fallen, base]:
+			_expect(errs, branch.paragraph.strip_edges() != "", "[①] 갈래 %s의 문단이 비었다" % String(branch.id))
+			longest = maxi(longest, branch.paragraph.length())
+	else:
+		errs.append("[①] 갈래가 둘이 아니다(%d)" % chapter.branches.size())
+	var end_texts: Array[String] = [chapter.end_text_kept, chapter.end_text_failed, chapter.end_text_declined]
+	for text in end_texts:
+		_expect(errs, text.strip_edges() != "" and text.contains("젬마"), "[①] 끝 글이 비었거나 '젬마'가 없다: %s" % text)
+	_expect(errs, chapter.end_text_kept.contains("니노") and chapter.end_text_failed.contains("니노"), "[①] kept · failed 끝 글에 '니노'가 없다")
+	_expect(errs, chapter.open_text.contains("묶인 장부") and chapter.open_text.contains("칙령의 첫 장"), "[①] 열림 글에 '묶인 장부' · '칙령의 첫 장'이 없다")
+	for text in [chapter.title, chapter.mood_text, chapter.open_text]:
+		_expect(errs, String(text).strip_edges() != "", "[①] 장의 글 칸이 비었다")
+	var want_cameos := [["story.end.draft.kept", ["kept", "failed"]], ["story.end.draft.failed", ["kept", "failed"]], ["story.end.draft.declined", ["declined"]], ["story.end.draft.kept", ["declined"]]]
+	_expect(errs, chapter.cameos.size() == 4, "[①] 증인 줄이 넷이 아니다(%d)" % chapter.cameos.size())
+	if chapter.cameos.size() == 4:
+		for i in 4:
+			var line := chapter.cameos[i]
+			_expect(errs, line != null and line.flag == String(want_cameos[i][0]) and line.ends == PackedStringArray(want_cameos[i][1]), "[①] 증인 줄 %d의 표시 · ends가 명세와 다르다" % i)
+	var problems := StoryText.text_problems([chapter], [key])
+	_expect(errs, problems.is_empty(), "[①] 글 한도: %s" % ", ".join(problems))
+	var data_flags := _unended_data_flags(sched)
+	var cameo_issues := StoryText.cameo_problems(sched.chapters, data_flags)
+	_expect(errs, cameo_issues.is_empty(), "[①] 증인 줄: %s" % ", ".join(cameo_issues))
+	var interlude_issues := StoryText.interlude_problems(sched.chapters, data_flags)
+	_expect(errs, interlude_issues.is_empty(), "[①] 막간: %s" % ", ".join(interlude_issues))
+	_expect(errs, chapter.interlude_title.strip_edges() == "" and not chapter.unties_scabbard, "[①] 막간 제목이 있거나 unties_scabbard가 참이다")
+	var digit_texts: Array[String] = [chapter.mood_text, chapter.open_text, chapter.retry_text, kc.dialogue]
+	digit_texts.append_array(end_texts)
+	for branch in chapter.branches:
+		digit_texts.append(branch.paragraph)
+	for cameo in chapter.cameos:
+		digit_texts.append(cameo.text)
+	for text in digit_texts:
+		_expect(errs, not _has_ascii_digit(text) and not text.contains("\""), "[①] 글에 아라비아 숫자나 큰따옴표가 있다: %s" % text)
+	var last_chapter: StoryChapter = StoryLine.act_last(sched.chapters, 3)
+	_expect(errs, last_chapter != null and String(last_chapter.id) == "posted", "[①] 3막의 마지막 장이 posted가 아니다")
+	# ② 이야기 칸
+	_expect(errs, key.id == &"posted_nino" and key.decline_returns == 2 and key.decline_wait_days == 2 and key.chapter == &"posted" and key.chapter_wait_days == 0 and key.until_day == 0, "[②] 열쇠 이야기의 칸이 2 · 2 · 0 · 0이 아니다")
+	# ③ 의뢰
+	_expect(errs, kc.conditions.size() == 1 and kc.conditions[0] is ProvokeCondition, "[③] 열쇠 의뢰의 조건이 ProvokeCondition 하나가 아니다")
+	if kc.conditions.size() == 1 and kc.conditions[0] is ProvokeCondition:
+		var pro := kc.conditions[0] as ProvokeCondition
+		_expect(errs, pro.count == POSTED_COUNT, "[③] 받아낼 수가 %d가 아니다(%d)" % [POSTED_COUNT, pro.count])
+		_expect(errs, pro.short_penalty == 25 and pro.finish_part == -1 and pro.hit_penalty == 30, "[③] 끌어내기 값이 25 · -1 · 30이 아니다")
+		_expect(errs, pro.trigger_note.strip_edges() != "", "[③] trigger_note가 비었다")
+	_expect(errs, _opp_file(kc) == "opponent_19.tres" and kc.stage != null and kc.stage.resource_path.get_file() == "piazza.tres", "[③] 열쇠 의뢰의 상대 · 무대가 19 · piazza가 아니다")
+	_expect(errs, kc.client_portrait != null and kc.client_portrait.resource_path.get_file() == "nino.png", "[③] 열쇠 의뢰의 그림이 nino.png가 아니다")
+	_expect(errs, kc.duel_music == &"mus_duel_grave", "[③] 열쇠 의뢰의 결투 곡이 mus_duel_grave가 아니다")
+	_expect(errs, kc.opponent_posture_max == 7 and kc.opponent_recover_posture == 3, "[③] 열쇠 의뢰의 자세 칸이 7 · 3이 아니다")
+	_expect(errs, kc.sets_flags == PackedStringArray(["gemma_met"]), "[③] sets_flags가 gemma_met 하나가 아니다")
+	_expect(errs, kc.requires_flags.is_empty() and kc.excluded_flags.is_empty() and kc.success_flags.is_empty() and kc.partner == null and kc.extra_order == null and kc.modifiers.is_empty(), "[③] 열쇠 의뢰에 문 · 결과 표시 · 짝 · 덤 · 덧조건이 있다")
+	_expect(errs, kc.base_reward == 55 and kc.tip_max == 25, "[③] 보수 · 팁이 55 · 25가 아니다")
+	# ④ 사연
+	var key_text := kc.dialogue
+	_expect(errs, not key_text.contains("\n"), "[④] 열쇠 사연이 한 문단이 아니다")
+	for word in ["니노", "젬마", "끝을 청", "셋째", "일부러", POSTED_COUNT_WORD, "받아내", "피하지 말고", "숨기지 않고", "거둘 때도"]:
+		_expect(errs, key_text.contains(word), "[④] 열쇠 사연에 '%s'가 없다" % word)
+	_expect(errs, StoryText.compose_dialogue(key_text, "가".repeat(longest)).length() <= StoryText.DIALOGUE_MAX, "[④] 열쇠 사연 + 가장 긴 문단이 %d자를 넘는다" % StoryText.DIALOGUE_MAX)
+	# ⑤ 새 얼굴 문
+	var face: Dictionary = Tables.NEW_FACES.get("opponent_19", {})
+	_expect(errs, String(face.get("first_tale", "")) == "posted_nino" and String(face.get("gate", "")) == "gemma_met", "[⑤] NEW_FACES의 opponent_19가 posted_nino · gemma_met이 아니다")
+	_expect(errs, sleeve.requires_flags == PackedStringArray(["gemma_met"]), "[⑤] milliner_sleeve의 requires_flags가 gemma_met 하나가 아니다")
+	# ⑥ 조합은 T404 꼴(둘까지)
+	var all: Array[Commission] = CommissionLibrary.load_tree("res://data/commissions")
+	var mine_key := _combo_key(kc)
+	var same := 0
+	for other in all:
+		if _combo_key(other) == mine_key:
+			same += 1
+	_expect(errs, same <= 2, "[⑥] %s와 조합이 같은 의뢰가 %d(둘까지)다(%s)" % [kc.resource_path.get_file(), same, mine_key])
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

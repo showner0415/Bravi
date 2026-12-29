@@ -102,7 +102,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 210
+$count = 213
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -286,6 +286,7 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch9-key', 'closing-ch9-open', 'closing-ch9-kept',
 	'counter-ch10-key', 'closing-ch10-open', 'closing-ch10-kept',
 	'counter-ch11-key', 'counter-ch11-retry1', 'closing-ch11-open', 'closing-ch11-kept',
+	'counter-ch12-key', 'closing-ch12-open', 'closing-ch12-kept',
 	'closing-story-knots', 'closing-story-news')
 $storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
@@ -375,6 +376,7 @@ if (-not $Resolution) {
 		'closing-ch9-open' = 'closing'; 'closing-ch9-kept' = 'closing'
 		'closing-ch10-open' = 'closing'; 'closing-ch10-kept' = 'closing'
 		'closing-ch11-open' = 'closing'; 'closing-ch11-kept' = 'closing'; 'counter-interlude2-kept' = 'prologue'
+		'closing-ch12-open' = 'closing'; 'closing-ch12-kept' = 'closing'
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'; 'counter-interlude-kept' = 'prologue'; 'counter-interlude-failed' = 'prologue'
 	}
