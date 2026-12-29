@@ -1,0 +1,48 @@
+# 202b 판 S3 — 생성 팔 시트 A1a(docs/style/generated/202b-A1a-gemma-arms.png)를 잘라 얹고 잰 값 (2026-12-29, 생성 0 · Godot 0 · check 0)
+# 값 파일 docs/style/tools/cutarms-gemma.psd1. 조각 · 그림 데이터 · 장 %TEMP%\bravi-style\202b\s3\ (pieces\, gemma_art_a1.json, mkart-a1.ps1, run.ps1).
+# 몸 = P1a 조각(S2의 gemma_art_p1.json). 얹기는 compose.ps1 합성(-PArm 60 -BowHead 22 -Opp opp-final.tres)이고 Godot 탐침 · 렌더 값이 아니다.
+# P1b(몸통)가 오면 어깨 · 몸통에 걸리는 값(얼굴 가림, 팔-몸통 틈, 어깨 이음)은 다시 잰다.
+
+## 걸린 것
+자 / 값 / 문턱 / 판정 / 닫는 길
+⑭ᵍⓐ 거리 비(데이터 그대로: P shoulder 0) / 주먹 0.753(big~p) · 칼끝 0.781(cutl~p) / >=0.85 / FAIL -> 0장으로 닫음(아래)
+살~L(팔 소매 #C2B899 · 팔 살 #EAC29E) / 0.163 / >=0.20 / FAIL / 칠 옮김(8516ⓐ, S2의 skin~L 0.197과 함께). 안 함
+주먹 크기(윤곽 어림, u) / 파츠 hand 35x33, armUp 37x40, armThrust 37x41, armAim 30x34 / "맞을 것" (수 문턱 없음) / 눈 판정 / armAim 주먹이 다른 팔의 약 0.82배
+
+## 0장으로 닫은 것
+1. armAim의 주먹 · 날밑 · 날 겹을 시트 (-37,-207)px 옮겨 손목을 소매 끝에 3px 물림(스케치의 AIM_DY 200 대신). 팔 조각은 그대로.
+2. pose_p_tell에 shoulder = Vector2(9, 17) 더함(arm_deg 60 · hold_arm_deg 68은 그대로). 데이터(opponent_19.tres)는 안 고침 — 작업 8의 구현자 몫, 8513 골든 절차.
+   결과 ⓐ 주먹 0.912 · 칼끝 0.854(여유 0.004), ⓖ 62.1 · 198.7px.
+   대안: arm_deg 56(hold 64) + shoulder (2, 9) -> ⓐ 0.870 · 0.857, ⓖ 55.8(여유 1.5) · 202.2. 어깨 이동은 작지만 사용자가 고른 각 60이 바뀜.
+   탈락: arm 54 / shoulder 0 (ⓐ 0.810 · 0.849), arm 60 / (8,16) (칼끝 0.848), arm 55 / (0,8) (ⓖ 주먹 53.9).
+
+## 통과(값 / 문턱)
+자르기 recompose mismatch 0 · uncovered 0 · 가장자리 불투명(edge) 0(11조각) · 조각에 갇힌 시트 바탕 0 · 살은 주먹 조각 셋에만
+칼 날: arm_up 226.5(1.010) · arm_thrust 81.8(1.036) / 0.92..1.05. arm_aim 103.8u(3.26x, 적기만 v1.5). 칼 조각(P1a) 181.4(0.973)
+날밑: armUp 46.0 · 0.203(<=0.268), thrust 긴 축 76.8(<=122.6), aim 49.4(<=93.0), 구멍 0
+Bg armAim 날 free_len 81.3 · 105.1px / >=60 · 81, 머리 위 0(교전 · 밀착)
+⑭ᵍⓖ thrust~p 주먹 62.1 / >=54.3, 칼끝 198.7 / >=136.9
+face q 62 · 97(<=1754 · 2908), 나머지 0. 끝 청하기 bow 18.6 · 24.0(>=18.4 · 23.8). poseD bow margin 5.4(>=5.1). float 0. poseH2 0. ⑧ 틈 cutl-engage 1226(>=1147)
+칼끝 y: big 44.6 · q -6.0(머리 위). thrust_strike +43.4 · +56.2, qmid -16.0 · -20.8
+소매 색: 팔 #C2B899 · 파츠 셔츠 #C3B692 · 보통 팔 #C3B591 / 명세 L #BAB294와 채널 차 <=9(<=12). L~D(#C1836F) 0.265(>=0.25)
+접촉점 torso 여유 33/43, legs 8/11 (S2와 같음). mStraight 몸 값은 S2와 같음(S=128 W/S 0.781 — 몸통 P1b 몫)
+자 J(모형, cutl-engage, 5행 간격 표본): 날밑 아래 470행부터 모두 주먹 밑 — 맨 자루 0, 폼멜 노출 0, 날밑 노출 약 1.0(>=0.69) / PASS.
+  칼 조각 관절 y 495는 날밑 아래 끝(약 468)에서 27텍셀 — 8507 첫 후보(0~6)와 다르나 J는 통과.
+
+## 못 잰 것
+탐침 · 렌더 값 전부(자 J 실측, Bg 렌더, ring(19), 화면 색), A-1a · A-2 · A-3 · A-4(114b의 자가 없음), ⑳은 mGuard 수만, 어깨 관절의 회전 장(0/-4/타격 각) 이음.
+막기: 상대 데이터에 막기 포즈가 없어 장 없음.
+
+## gemma_art.tres에 쓸 관절 값(텍셀, units_per_px 0.42, part)
+armUp   rotation 180 : arm_up_sword (77,915) -1 tip(76,2) / arm_up (50,248) 3 / arm_up_fist (52,359) 4
+armThrust rotation 0 : arm_thrust (83,39) 3 / arm_thrust_fist (83,-74) 4 / arm_thrust_sword (90,-143) -1 / arm_thrust_blade (3,-215) -1 tip(106,158)
+armAim  rotation 0   : arm_aim (159.5,48) 3 / arm_aim_fist (196.5,-18) 4 / arm_aim_sword (197.5,-154) -1 / arm_aim_blade (166.5,-177) -1 tip(52,245)
+주먹 겹의 outline 다각형은 아직 안 만듦(armUp · armThrust fist — 구현 전에 필요).
+칼 조각(P1a) sword joint (57,495) tip (57,4) upp 0.40, sword_at (0,22), hand_at (0,112), shoulder (-54,-149).
+
+## 눈(이 작업자 — 블라인드 아님)
+- 대기와 P가 같은 armAim: 날이 짧아(약 81px) 대기에서 칼끝을 내린 단검으로 읽힐 수 있음. 옆의 보통 칼(베기 · 올린 팔)의 절반 이하.
+- 어깨: 팔 위 끝의 둥근 마개(윤곽 있음)가 조끼 위에 따로 얹힘. 셔츠 어깨 소매(타원)와 두 덩이. P는 shoulder를 17 내려 마개가 셔츠 어깨 아래 끝에 겨우 겹침.
+- 3-4 손목: P · 대기에서 살 손목이 소맷부리로 들어가 이어짐. 폼멜 구슬이 주먹 위에 점처럼 따로 보임.
+- 손가락: armUp · armAim 넷+엄지, armThrust 넷(넷째는 날밑에 반쯤)+엄지. 주먹이 자루를 쥔 꼴, armAim · armThrust는 날밑과 주먹 사이에 맨 자루가 조금 보임.
+- 날이 손에 묻힌 것 · 떠 있는 조각 없음(arm_thrust_fist 조각 오른쪽에 점 화소 몇 개 — 날밑 끝의 남은 것, 얹으면 날밑 위에 겹침).
