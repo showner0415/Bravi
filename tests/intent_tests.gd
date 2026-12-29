@@ -202,11 +202,11 @@ func _check_door(errs: Array[String]) -> void:
 	_expect(errs, only.result_line(_rec(events)).begins_with("뜻대로 —"), "[문] 지킨 판의 결과 줄이 '뜻대로 —'로 안 시작")
 
 
-## ② 칸이 빈 판은 그대로: 진짜 판 트리 · 결과 사전 · 글. 뜻이 있는 진짜 판은 넷(R13k2).
+## ② 칸이 빈 판은 그대로: 진짜 판 트리 · 결과 사전 · 글. 뜻이 있는 진짜 판은 다섯(R13k2 · R14b).
 func _check_empty(errs: Array[String]) -> void:
-	var with_intent: Array[String] = ["feather_cut.tres", "feather_cut_again.tres", "first_blood_usurer.tres", "first_blood_usurer_pre_exam.tres"]
+	var with_intent: Array[String] = ["feather_cut.tres", "feather_cut_again.tres", "first_blood_usurer.tres", "first_blood_usurer_pre_exam.tres", "milliner_master.tres"]
 	for c: Commission in CommissionLibrary.load_tree(COMMISSION_DIR):
-		_expect(errs, (c.intent != null) == with_intent.has(c.resource_path.get_file()), "[② 트리] %s의 뜻 칸이 목록과 다르다(R13k2 5527 · 5528 — 진짜 판 넷)" % c.resource_path.get_file())
+		_expect(errs, (c.intent != null) == with_intent.has(c.resource_path.get_file()), "[② 트리] %s의 뜻 칸이 목록과 다르다(R13k2 5527 · 5528 · R14b 5574 — 진짜 판 다섯)" % c.resource_path.get_file())
 	var plain_day := _day_of(_guest(100, false), _economy())
 	var plain := _fight(plain_day, _hat_finish([PART.HAT]))
 	_expect(errs, _intent_keys(plain) == 0, "[② 열쇠] 칸이 빈 판의 결과 사전에 intent_ 열쇠가 있다")

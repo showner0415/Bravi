@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/flourish_condition.gd" id="3_flourish"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/agostino.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_flourish"]
+script = ExtResource("3_flourish")
+claps_needed = 2
+short_penalty = 25
+recipe = Dictionary[String, int]({"part": 1, "habit": 1})
+clap_part = 3
+labels = Dictionary[String, String]({"habit": "파고듦 받아냄"})
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "검술 사범 아고스티노"
+door_hint = "도장 문패를 옆구리에 끼고 왔다"
+dialogue = "건너편 의뢰소의 세라피나가 장날마다 광장에서 칼 구경을 시키고, 도장 칼은 구경거리도 못 된다고 적어 붙였다. 그래서 그 여자와 시범 겨루기를 잡았다. 그 여자는 물러서서 헛치게 하면 다음엔 파고들어 찌른다.
+구경꾼 앞에서 박수를 두 번 받아라. 그 여자 소매를 스치면 한 번, 일부러 물러서 헛치게 한 뒤 파고드는 칼을 받아내면 또 한 번이다. 재주마다 박수는 한 번까지다. 박수를 다 받은 다음에 한 칼로 끝내라."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_flourish")])
+base_reward = 30
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "박수 소리가 도장까지 들리더라. 건너편 벽보는 오늘 밤에 떼일 게다."
+decline_line = "그래, 알겠다. 시범은 내 늙은 발로 하마."
+fail_line = "광장 사람들이 하품을 하더구나. 건너편 벽보 말이 맞은 꼴이 됐다. 값은 없다."
+partial_line = "이기긴 했다만 박수가 모자랐다. 시범이 반쪽이니 그만큼은 덜고 주마."
+haggle_agree_line = "좋다, 그 값에 하마. 대신 박수는 꼭 받아 와라."
+haggle_refuse_line = "도장 살림이 빠듯하다. 처음 값으로 하자. 덤도 줄이마."

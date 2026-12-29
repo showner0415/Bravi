@@ -605,6 +605,7 @@ const R09I_RECIPES := {
 	"res://data/trials/r09e_crowd_guild.tres": {"recipe": {"meet": 1, "habit": 1, "parry": 1}, "part": -1, "labels": {"habit": "되묻기 받아냄"}},
 	"res://data/commissions/variants/busker_song.tres": {"recipe": {"feint": 2}, "part": -1, "labels": {}, "claps": 2},
 	"res://data/commissions/variants/straw_stall.tres": {"recipe": {"cover": 1, "habit": 1}, "part": -1, "labels": {"habit": "빗금 받아냄"}, "claps": 2},
+	"res://data/commissions/variants/master_show.tres": {"recipe": {"part": 1, "habit": 1}, "part": 3, "labels": {"habit": "파고듦 받아냄"}, "claps": 2},
 }
 const COMMON_KEYS: Array[String] = ["parry", "head", "lunge"]
 const KIND_WORDS := {"parry": "받아넘기", "head": "머리", "lunge": "뛰어들", "meet": "맞받아", "habit": "받아내", "feint": "헛손질", "sweep": "휩쓸", "cover": "빈 줄"}
@@ -777,6 +778,8 @@ func _own_events(file: String, t: float) -> Array:
 			return [_tell(t), _feint(t + 0.2), _strike(t + 0.4, SR.PARRIED)]
 		"straw_stall.tres":
 			return [_tell(t, true), _strike(t + 0.6, SR.BLOCKED)]
+		"master_show.tres":
+			return [_att(t, AR.GRAZE, PART.SWORD_ARM)]
 	return [_att(t, AR.GRAZE, PART.TORSO, {"meet": &"hit"})]
 
 

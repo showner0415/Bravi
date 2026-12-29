@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 2
+part = 5
+line = "다리 말고는 칼이 간 데가 없었다지? 소매에 건 친구는 오늘 노름판에 못 나오겠소."
+
+[resource]
+script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1")])
+client_name = "노름꾼 가스파로"
+door_hint = "새 배당표를 접었다 폈다 한다"
+dialogue = "노름판에 판이 하나 더 섰소. 모자 가게 베아트리체의 다리에 줄이 서느냐 마느냐요. 나는 선다에 걸었소. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 베오.
+이번엔 판이 까다롭소. 줄은 다리에만 서야 하고, 다른 데는 스치기만 해도 배당이 깎이오. 소매도 마찬가지요. 챙 베기는 위로 막고, 칼끝은 다리로만 보내시오."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "다리에 줄이 섰고 소매는 말끔했소. 이번 판은 내가 다 쓸었소. 당신 몫도 두둑하오."
+decline_line = "허, 이 좋은 판을 걷어차는군."
+fail_line = "다리는 멀쩡하더군. 판돈이 날아갔으니 보수도 없소."
+partial_line = "다리에 줄은 섰는데 딴 데를 스쳤다더군. 배당이 줄었으니 깎겠소."
+haggle_agree_line = "판돈에서 떼어 주지. 대신 소매는 건드리지 마시오."
+haggle_refuse_line = "배당이 그만큼 안 나오오. 처음 값이오. 얹을 것도 줄이겠소."

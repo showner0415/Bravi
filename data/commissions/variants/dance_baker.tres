@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/orsola.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 2
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+short_penalty_max = 25
+partial_scores = PackedInt32Array(0, 30)
+
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("7_moment")
+key = 3
+count = 3
+line = "그 제빵사가 남긴 거라곤 당신 소매에 묻은 밀가루뿐이었대요. 무도회 옷이 멀쩡해요."
+
+[resource]
+script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1")])
+client_name = "무용 교사 오르솔라"
+door_hint = "무도회 초대장을 구겨 쥐고 있다"
+dialogue = "제빵사 굴리엘모가 칼을 찬 채 제 무도회에 와서는 춤판 한가운데서 빵값 시비를 걸었어요. 제자들이 겁을 먹고 발을 못 떼요. 그 사람은 붙어 있으면 셋째에 밀친대요.
+무도회장엔 칼을 맡기는 법이 있어요. 그 칼을 두 번 떨어뜨리면 문지기가 받아 걸기로 했어요. 피는 안 돼요, 축제 무도회니까요. 칼을 받아넘긴 바로 뒤에 칼 쥔 손을 치세요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "그 칼이 문지기 벽에 걸렸어요. 제자들이 다시 박자를 맞춰요."
+decline_line = "그래요… 무도회를 하루 쉬어야겠네요."
+fail_line = "칼이 그대로 그 사람 허리에 있어요. 무도회는 오늘도 엉망이에요. 보수는 드릴 수 없어요."
+partial_line = "칼이 한 번뿐이었거나 피를 봤대요. 무도회가 어수선해졌으니 덜어 낼게요."
+haggle_agree_line = "그 값에 해요. 대신 피는 한 방울도 안 돼요."
+haggle_refuse_line = "무도회 삯으로는 어려워요. 처음 값으로 해요. 덤도 줄일게요."

@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 239
+const ROW_COUNT := 249
 const KIND_COUNT := 13
 
 
@@ -669,6 +669,21 @@ func _rows() -> Array[Dictionary]:
 		ballad_ok.append_array(_gap(t, 1.5, AR.GRAZE))
 	rows.append(_row(busker_ballad, "아는 손", ballad_ok, win, 100, 100, true))
 	rows.append(_row(busker_ballad, "게으른 손", _gap(5.0, 1.5, AR.GRAZE), timeout, 30, 30, false))
+	# R14b 새 판 다섯(5573~5576): 아는 손은 100(A는 가산까지), 게으른 손은 100이 못 되거나 가산을 못 지킨다.
+	var master_big := VARIANTS + "milliner_master.tres"
+	rows.append(_row_i(master_big, "큰 칼질 뒤", _sig_finish([_tell(3.0, false, 0, false, true), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, true))
+	rows.append(_row_i(master_big, "보통 칼질 뒤", _sig_finish([_tell(3.0), _sig_gap(4.0, SR.BLOCKED, 1.3)], 4.5), win, 100, 100, true, false))
+	rows.append(_row(master_big, "머리", [_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	var dance_baker := VARIANTS + "dance_baker.tres"
+	rows.append(_row(dance_baker, "아는 손", straw_ok, win, 100, 100, true))
+	rows.append(_row(dance_baker, "게으른 손", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_HAND)], timeout, 0, 70, false))
+	var master_show := VARIANTS + "master_show.tres"
+	rows.append(_row(master_show, "박수 참", [_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _habit_tell(8.0), _strike(9.0, SR.BLOCKED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(master_show, "받아넘김은 박수 없음", [_strike(4.0, SR.PARRIED), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(master_show, "게으른 손", [_attack(8.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	var bet_legs := VARIANTS + "bet_legs.tres"
+	rows.append(_row(bet_legs, "다리만", [_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(bet_legs, "소매 스침", [_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.LEGS)], win, 80, 80, true))
 	return rows
 
 

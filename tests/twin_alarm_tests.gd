@@ -28,6 +28,8 @@ const LAZY_A_PERFECT: Array[String] = [
 const R13B_BOARDS := {"variants/master_sweep": "placed", "variants/porter_splash": "placed", "variants/guild_hat": "graze"}
 ## T587 boards (decisions 5415, 5416): the letter is the script(s) that must NOT be perfect (a = script A, b = script B).
 const R13B2_BOARDS := {"variants/saffron_hand": "ab", "variants/usurer_hand_s1_done": "ab", "chains/veteran_2": "ab", "variants/dance_shove_s1_done": "ab", "chains/lace_2": "ab"}
+## T641의 판(결정 5573~5576): 값 "new"는 날에 안 깐 판 — R14d가 깔면 "placed"로 뒤집는다(T586과 같은 길).
+const R14B_BOARDS := {"variants/milliner_master": "new", "variants/dance_baker": "new", "variants/master_show": "new", "variants/bet_legs": "new"}
 const LAZY_B_PERFECT: Array[String] = [
 	"chains/appeal_2", "chains/fathers_sword_2", "chains/lace_3", "chains/masterpiece_1", "chains/physician_2", "chains/physician_3",
 	"chains/relic_1", "chains/town_gown_1", "chains/wedding_2", "first_blood", "story/market_silvio",
@@ -48,6 +50,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T587", "name": "R13b2 판: 사연이 받쳐 주어 스침 감점을 켠 다섯은 graze_penalty 10 · 일정에 닿음 · 표의 대본으로 만점이 아니다", "fn": t587_r13b2_boards},
 		{"id": "T585", "name": "판의 뜻(board_meta): 평범한 판 · 첫 피+지정 부위 · 종류 · 덧조건 · 덤 · 짝 · 두 대본의 만점, WalkScore로 감싸도 같은 뜻", "fn": t585_board_meta},
 		{"id": "T626", "name": "R13i 걷기의 새 셈: 짝 판은 평범하지 않다 · door_declines(첫 흐린 카드) · relay_lines(문 켬 · 꺼짐 · 창 · 면제 · same_kind · 손 door · 이른 바닥)", "fn": t626_relay_walk},
+		{"id": "T641", "name": "R14b 새 판 넷: 연습에만 · 두 대본으로 만점 아님 · 평범한 판 아님 · 꼴 · 의뢰인의 1~30일 종류와 다름 · 손 열쇠 겹침 0 · 반증", "fn": t641_r14b_boards},
 	]
 
 
@@ -805,4 +808,184 @@ func t626_relay_walk() -> String:
 	_expect(errs, _relay_state(share_off["lines"], "1-30", "share") == "INFO", "[③ 몫] 문 꺼짐인데 INFO가 아니다")
 	var share_none := Walk.relay_lines(_relay_rows({5: [_meta("s2", "TARGET_PART", "f")]}), "always", true)
 	_expect(errs, _relay_state(share_none["lines"], "1-30", "share") == "OK", "[③ 몫] 평범 0이 OK가 아니다")
+	return _ok(errs)
+
+
+# ================================================================ T641
+
+func _script_name(condition: CommissionCondition) -> String:
+	var script: Script = condition.get_script()
+	return script.resource_path.get_file()
+
+
+## 1~30일 날 목록의 모든 판(빈 칸 건너뜀).
+func _r14b_day_boards() -> Array[Commission]:
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	var out: Array[Commission] = []
+	for n in range(1, 31):
+		var day: DayData = schedule.day_for(n)
+		if day == null:
+			continue
+		for board in day.commissions:
+			if board != null:
+				out.append(board)
+	return out
+
+
+## 손 열쇠(D4 ⑥): chain_tests의 _combo_key 꼴(본 조건 스크립트 + 부위 + 덧조건 | 상대 파일)에 가산 종류 · 첫 닿음 부위 · 관중 앞에서의 recipe(적힌 차례)를 붙인 글. ChainTests를 부르지 않는다.
+func _hand_key(c: Commission) -> String:
+	var parts: Array[String] = []
+	for condition in c.conditions:
+		var label := _script_name(condition)
+		if condition is TargetPartCondition:
+			label += ":%d" % (condition as TargetPartCondition).target_part
+		elif condition is FirstBloodCondition:
+			var touch := PackedStringArray()
+			for part in (condition as FirstBloodCondition).first_touch_parts:
+				touch.append(str(int(part)))
+			label += ":touch" + ",".join(touch)
+		elif condition is FlourishCondition:
+			var recipe: Dictionary = (condition as FlourishCondition).recipe
+			var order := PackedStringArray()
+			for recipe_kind in recipe:
+				order.append("%s=%d" % [str(recipe_kind), int(recipe[recipe_kind])])
+			label += ":recipe" + ",".join(order)
+		parts.append(label)
+	parts.sort()
+	var mods: Array[String] = []
+	for modifier in c.modifiers:
+		var mod_path := _script_name(modifier)
+		if modifier.get("kind") != null:
+			mod_path += ":%d" % int(modifier.get("kind"))
+		mods.append(mod_path)
+	mods.sort()
+	var text := ",".join(parts)
+	if not mods.is_empty():
+		text += "+" + "+".join(mods)
+	if c.intent != null:
+		text += " intent:%d" % int(c.intent.kind)
+	return "%s | %s" % [text, c.opponent.resource_path.get_file() if c.opponent != null else "(없음)"]
+
+
+## ④ 꼴 문제.
+func _r14b_shape_problems(stem: String, c: Commission) -> Array[String]:
+	var out: Array[String] = []
+	if not c.requires_flags.is_empty() or not c.sets_flags.is_empty() or not c.success_flags.is_empty() or not c.excluded_flags.is_empty():
+		out.append("[④] %s: 플래그 칸이 비지 않았다" % stem)
+	if c.extra_order != null or c.partner != null:
+		out.append("[④] %s: 덤 주문 또는 짝이 있다" % stem)
+	if not c.modifiers.is_empty():
+		out.append("[④] %s: 덧조건이 있다" % stem)
+	if c.door_hint.strip_edges() == "":
+		out.append("[④] %s: 낌새(door_hint)가 비었다" % stem)
+	for condition in c.conditions:
+		if condition is FirstBloodCondition and not (condition as FirstBloodCondition).first_touch_parts.is_empty():
+			out.append("[④] %s: 첫 닿음 칸이 찼다" % stem)
+	if stem == "variants/milliner_master":
+		if c.intent == null or c.intent.kind != CommissionIntent.Kind.BIG_FINISH or c.intent.tip_bonus != 10:
+			out.append("[④] %s: 뜻이 BIG_FINISH · tip_bonus 10이 아니다" % stem)
+	elif c.intent != null:
+		out.append("[④] %s: 뜻이 있다(milliner_master만 둔다)" % stem)
+	return out
+
+
+## ⑤ 같은 의뢰인의 1~30일 판 가운데 새 판의 본 조건 스크립트를 쓰는 판이 있으면 그 이름.
+func _r14b_client_problems(stem: String, c: Commission, day_boards: Array[Commission]) -> Array[String]:
+	var out: Array[String] = []
+	if c.conditions.is_empty():
+		return ["[⑤] %s: 본 조건이 없다" % stem]
+	var main_script := _script_name(c.conditions[0])
+	for board in day_boards:
+		if board.client_name != c.client_name:
+			continue
+		for condition in board.conditions:
+			if _script_name(condition) == main_script:
+				out.append("[⑤] %s: 의뢰인 %s의 1~30일 판 %s가 같은 본 조건(%s)을 쓴다" % [stem, c.client_name, _stem_of(board), main_script])
+	return out
+
+
+## ⑥ 새 판끼리 · 같은 상대의 1~30일 판과 손 열쇠가 겹치면 그 글.
+func _r14b_hand_problems(stems: Array[String], boards: Array[Commission], day_boards: Array[Commission]) -> Array[String]:
+	var out: Array[String] = []
+	var seen := {}
+	for i in boards.size():
+		var key := _hand_key(boards[i])
+		if seen.has(key):
+			out.append("[⑥] %s: 손 열쇠가 %s와 같다 (%s)" % [stems[i], str(seen[key]), key])
+		else:
+			seen[key] = stems[i]
+	for i in boards.size():
+		var key := _hand_key(boards[i])
+		for board in day_boards:
+			if _hand_key(board) == key:
+				out.append("[⑥] %s: 1~30일 판 %s와 손 열쇠가 같다 (%s)" % [stems[i], _stem_of(board), key])
+	return out
+
+
+func _r14b_load(stem: String) -> Commission:
+	return load(COMMISSION_DIR + stem + ".tres") as Commission
+
+
+func t641_r14b_boards() -> String:
+	var errs: Array[String] = []
+	var schedule := load(SCHEDULE_PATH) as DaySchedule
+	var reach_stems: Array[String] = []
+	for reached in Walk._reachable(schedule):
+		reach_stems.append(_stem_of(reached))
+	var practice_stems: Array[String] = []
+	for practiced in SelectScript.practice_commissions():
+		practice_stems.append(_stem_of(practiced))
+	var day_boards := _r14b_day_boards()
+	var stems: Array[String] = []
+	var boards: Array[Commission] = []
+	var clients := {}
+	for stem in R14B_BOARDS:
+		var commission := _r14b_load(String(stem))
+		if commission == null:
+			errs.append("%s: 불러오지 못했다" % stem)
+			continue
+		stems.append(String(stem))
+		boards.append(commission)
+		# ① 연습에 있고 일정에는 없다(R14d가 깔면 "placed"로 뒤집는다)
+		var kind: String = R14B_BOARDS[stem]
+		_expect(errs, practice_stems.has(String(stem)), "[①] %s: 연습 목록에 없다" % stem)
+		_expect(errs, reach_stems.has(String(stem)) == (kind == "placed"), "[①] %s: 일정에 닿음이 %s와 다르다" % [stem, kind])
+		# ② 두 대본으로 만점이 아니다
+		var posture := Twin.posture_of(commission)
+		var side := Twin.side_of(commission)
+		var events_a := Twin.events_a(posture, side, commission.opponent_wears_hat)
+		var events_b := Twin.events_b(posture)
+		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_a, commission.intent), "[②] %s: 대본 A로 만점이다" % stem)
+		_expect(errs, not Twin.perfect(commission.conditions, commission.modifiers, events_b, commission.intent), "[②] %s: 대본 B로 만점이다" % stem)
+		# ③ 평범한 판이 아니다
+		_expect(errs, not bool(Walk.board_meta(commission)["plain"]), "[③] %s: 평범한 판이다" % stem)
+		errs.append_array(_r14b_shape_problems(String(stem), commission))
+		errs.append_array(_r14b_client_problems(String(stem), commission, day_boards))
+		clients[commission.client_name] = String(stem)
+	_expect(errs, clients.size() == R14B_BOARDS.size(), "[⑤] 넷의 의뢰인이 서로 다르지 않다: %s" % str(clients.keys()))
+	errs.append_array(_r14b_hand_problems(stems, boards, day_boards))
+	# INFO: 보고서 표의 원본
+	for i in boards.size():
+		var kinds := PackedStringArray()
+		var same_foe_keys := PackedStringArray()
+		for board in day_boards:
+			if board.client_name == boards[i].client_name:
+				kinds.append(_script_name(board.conditions[0]) if not board.conditions.is_empty() else "-")
+			if board.opponent != null and boards[i].opponent != null and board.opponent.resource_path == boards[i].opponent.resource_path:
+				var board_key := _hand_key(board)
+				if not same_foe_keys.has(board_key):
+					same_foe_keys.append(board_key)
+		print("INFO T641 %s 의뢰인 %s 1~30일 종류 [%s] 같은 상대 1~30일 손 열쇠 [%s]" % [stems[i], boards[i].client_name, ", ".join(kinds), " / ".join(same_foe_keys)])
+	# 반증 셋: 사본만 고쳐 규칙이 실제로 문다
+	var legs := _r14b_load("variants/bet_legs").duplicate(true) as Commission
+	legs.client_name = "무용 교사 오르솔라"
+	_expect(errs, not _r14b_client_problems("variants/bet_legs", legs, day_boards).is_empty(), "[반증 a] 의뢰인을 오르솔라로 바꿔도 ⑤에 안 걸린다")
+	var twin_stems: Array[String] = stems.duplicate()
+	var twin_boards: Array[Commission] = boards.duplicate()
+	twin_stems.append("variants/master_show_copy")
+	twin_boards.append(_r14b_load("variants/master_show").duplicate(true) as Commission)
+	_expect(errs, not _r14b_hand_problems(twin_stems, twin_boards, day_boards).is_empty(), "[반증 b] 같은 판을 하나 더 넣어도 ⑥에 안 걸린다")
+	var flagged := _r14b_load("variants/dance_baker").duplicate(true) as Commission
+	flagged.requires_flags = PackedStringArray(["knot.dojo"])
+	_expect(errs, not _r14b_shape_problems("variants/dance_baker", flagged).is_empty(), "[반증 c] requires_flags를 넣어도 ④에 안 걸린다")
 	return _ok(errs)

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/clara.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/commission_intent.gd" id="7_intent"]
+[ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="8_moment"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[sub_resource type="Resource" id="intent_big"]
+script = ExtResource("7_intent")
+kind = 2
+tip_bonus = 10
+
+[sub_resource type="Resource" id="moment_1"]
+script = ExtResource("8_moment")
+key = 0
+line = "사범님 큰 칼질 뒤 빈자리에서 끝내셨다고요. 깃털 탓은 이제 못 하시겠죠. 더 얹었어요."
+
+[resource]
+script = ExtResource("1_commission")
+moment_lines = Array[ExtResource("8_moment")]([SubResource("moment_1")])
+client_name = "모자 장인 클라라"
+door_hint = "뜯긴 장식 끈을 손에 감고 있다"
+dialogue = "검술 사범 아고스티노가 제자들 모자에서 깃털을 다 떼라 했대요. 칼끝이 흐려진다나요. 그 뒤로 도장 앞을 지나는 손님이 제 가게에는 안 들러요. 그분은 막기만 하면 꾸짖듯 찔러요.
+사범님과 겨뤄 피 한 방울만 봐 주세요. 얼굴은 두세요, 어르신이니까요. 그분 큰 칼질은 칼을 들어 막으셔야 해요. 그 뒤 한참 허우적대는 틈을 아껴 두었다가 거기서 끝내 주시면 더 얹어 드릴게요."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+intent = SubResource("intent_big")
+base_reward = 40
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "사범님이 제자들 앞에서 손수건을 대셨대요. 깃털 얘기는 쏙 들어갔어요."
+decline_line = "알겠어요. 깃털 없는 모자라도 지어 봐야겠네요."
+fail_line = "피 한 방울을 못 봤대요. 깃털 탓 말만 맞은 꼴이 됐어요. 보수는 못 드려요."
+partial_line = "피는 봤는데 얼굴에 났대요. 어르신 얼굴이라 말이 많아요. 그만큼 덜어 낼게요."
+haggle_agree_line = "좋아요, 그 값에 해요. 대신 얼굴은 꼭 두세요."
+haggle_refuse_line = "그건 모자 몇 개 값이에요. 처음 값으로 해요. 덤도 줄일게요."
