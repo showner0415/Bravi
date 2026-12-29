@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "피는 안 돼요"
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 0
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "도전장 대서인 보나유토"
+dialogue = "둘째 장은 가면 공방 피포에게 왔소. 놀이패가 칙령 전 마지막 놀이판에 끝 판을 올리겠다며 가면 쓴 로산나를 세웠소. 피포는 그 가면이 제 공방 솜씨라 하오. 가면을 스치면 고쳐 쓰고 찌르오.
+피포가 사육제 판의 법으로 답장을 불렀소. 피는 없이, 스치기만으로 세 번 넘어뜨리기요. 넘어진 데를 치면 법을 어긴 것이오. 종이 가면이 뚫리니 찌르지는 마시오. 끝 줄은 그대로 두었소. 이상."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 4
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "세 번 넘어지고 피는 없었소. 놀이판엔 사육제 법이 올랐소. 이상."
+decline_line = "알겠소. 피포의 답장은 서랍에 두겠소. 이상."
+fail_line = "넘어진 데를 쳤거나 판이 서지 않았소. 답장이 헛것이 되었소. 이상."
+partial_line = "넘어뜨린 수가 모자라거나 찌른 칼이 적혔소. 놀이는 섰으나 값은 덜겠소. 이상."
+haggle_agree_line = "피포가 공방 몫에서 더 얹는다 하오. 이상."
+haggle_refuse_line = "사육제 법에 값은 적혀 있지 않소. 이상."
+sets_flags = PackedStringArray("chain.cartello.2")
+requires_flags = PackedStringArray("chain.cartello.1")
+excluded_flags = PackedStringArray("chain.cartello.2")

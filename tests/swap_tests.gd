@@ -37,9 +37,10 @@ const PLANNED_SWAPS := {
 	"bruno_yard_kept": {"kind": "provoke", "finish": -1, "count": 2},
 	"bruno_yard_failed": {"kind": "provoke", "finish": -1, "count": 2},
 	"bruno_yard_declined": {"kind": "provoke", "finish": -1, "count": 2},
+	"cartello_1": {"kind": "seq", "steps": [[PART.SWORD_HAND, false], [PART.TORSO, true]]},
 }
-## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱. 120d2의 draper_gown_s1_paid(3158 — 같은 판 사본)가 열여덟. 130의 adele_agostino 셋(3179)이 스물하나. 203의 posted_nino(3254)가 스물둘.
-const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino", "draper_gown_s1_paid", "adele_agostino_kept", "adele_agostino_failed", "adele_agostino_declined", "posted_nino"]
+## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱. 120d2의 draper_gown_s1_paid(3158 — 같은 판 사본)가 열여덟. 130의 adele_agostino 셋(3179)이 스물하나. 203의 posted_nino(3254)가 스물둘. 208의 cartello_1(3309 — 차례 칼 든 손 → 몸통)이 스물셋.
+const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino", "draper_gown_s1_paid", "adele_agostino_kept", "adele_agostino_failed", "adele_agostino_declined", "posted_nino", "cartello_1"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],

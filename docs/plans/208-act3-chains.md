@@ -246,6 +246,8 @@
 - **표의 줄**(작업 0 ③ 목록에서 바뀌는 것): `T530_FILES` + `well_woodpile.tres`(`deposito_1` 아님) · `R08E_FILES`의 `cartello_3` kind 2, `deposito_3` 줄 없음 · `R09F_FILES` + `"deposito_3": {"main": "first", "mods": [["close"]]}`(`well_woodpile` 아님) · `overlay_tests.gd` 126행 낱말 분기에 TOUCHED "맞지" · `PAIRED` 일곱 줄 · 게이지 판 표(`pool_mod_tests.gd` `R10C2_FILES`)에 `cartello_2` `{"cond": "SPAR", "keep": {"topples_needed": 3, "wound_score": 0}, "mod": ["forbid", 0]}` · `STORY_PLAIN_ONCE` + `lorenzo_peg`(`deposito_1`도 걸리면 함께) · `BASTIANO_ONE_OFFS` + `candle_steps.tres` · `PLANNED_SWAPS` + `cartello_1`. `_chain_fixture`는 인자가 하나라 어김 표본은 `_chain_errors`에 넷째 인자만 넘긴다.
 - **봇**(3315): ⓑ는 `well_woodpile`(07 8단 · 무장 해제 인자)로, ⓕ는 `deposito_3`(01 9단 · 밀착 인자)로 옮기고, `deposito_1`(01 9단)은 `-Counter hand -Finisher off`가 아니라 손 유효타 걸음(`verify.ps1`의 `washer_hand` · `gambler_hand` · `debt_3` 걸음 꼴)으로 한 줄 더 잰다. ⓐ ⓒ ⓓ ⓔ ⓖ는 그대로. 17은 287일차에 5단.
 
+- **C1 확인이 찾은 셋**(결정 3319): ① 275일차의 꼬리는 e3이 아니라 **e2**(296과 같은 자리 — 3313 표의 셈 실수) ② `candle_steps`에 문 `knot.marketday`(문 없는 바스티아노 판은 장 문 표 T407 ③이 "285일차에 처음 선다"로 센다 — 그의 한 번뿐인 판은 모두 문이 달렸다. 걷기 손 여섯이 모두 가진 매듭) — `ONE_OFFS` 54 → 57 · `GATED_ONE_OFFS` +2 ③ `CROSSOVER` 일곱 줄(연계 판의 상대가 되풀이 상대).
+
 **바뀐 글**(적지 않은 줄 — 첫 문단 · 거절 · 흥정 — 은 "글의 초안" 그대로)
 
 - `brine_gate` 둘째 문단: 몸통에 한 줄만 주세요, 스쳐도 돼요. 다른 데는 스치지도 마세요. 그 양반도 내일 또 성문에 서야 해요.

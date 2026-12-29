@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_17.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "도전장 대서인 보나유토"
+dialogue = "철의 마지막 도전장이오. 늙은 밧줄장이가 십 년 묵은 다툼을 끝내겠다 하오. 받는 쪽은 옛 결판의 법대로 람베르토 영감을 세웠소. 노인은 두 번 스치면 위에서 크게 받아친다 하오.
+나는 서기 골목에서 처음으로 끝 줄을 비워 두었소, 받는 쪽이 채우게. 돌아온 줄은 칼 든 손에 한 줄이오. 스쳐도 되나 다른 데는 스치지도 마시오. 이상."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "손등에 한 줄로 끝났소. 빈칸은 받는 쪽이 채웠소. 서식을 새로 짜 봐야겠소. 이상."
+decline_line = "알겠소. 끝 줄을 비운 도전장은 서랍에 두겠소. 이상."
+fail_line = "칼 든 손에 닿지 못했소. 빈칸만 남았소. 값은 못 치르오. 이상."
+partial_line = "손엔 닿았으나 다른 데도 스쳤소. 값은 덜겠소. 이상."
+haggle_agree_line = "밧줄장이가 마지막 삯이라며 더 얹는다 하오. 이상."
+haggle_refuse_line = "마지막 도전장 삯이라 거기까지요. 이상."
+sets_flags = PackedStringArray("knot.cartello")
+requires_flags = PackedStringArray("chain.cartello.3")
+excluded_flags = PackedStringArray("knot.cartello")
+success_flags = PackedStringArray("cartello_kept")

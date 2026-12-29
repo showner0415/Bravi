@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "칼 맡는 집 주인 테사"
+dialogue = "아버지 대장간 뒷방이에요. 조례 뒤로 수선 칼을 찾는 사람이 끊기더니, 칙령 날짜가 붙자 이젠 맡기러 와요. 바르톨로 씨는 막히면 성질을 못 이기고 크게 휘둘러요.
+그 사람이 아버지 칼을 맡기러 왔는데 손이 칼자루를 못 놓아요. 칼 든 손에 한 번 제대로요, 스친 건 안 쳐요. 다른 데는 피 내지 말고요. 맡은 칼은 칼집째 잠가요, 다시 쓰일 일이 없게."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "손등을 맞고서야 손이 풀렸어요. 그 맑던 날의 칼은 칼집째 잠갔어요."
+decline_line = "알겠어요. 그 칼은 아직 그 사람 허리에 있겠네요."
+fail_line = "손이 끝내 안 풀렸어요. 그 맑던 날의 칼은 칼집째 받아 두기만 했어요. 값은 못 드려요."
+partial_line = "손은 풀렸는데 다른 데도 피가 났어요. 그 맑던 날의 칼은 칼집째 받아 뒀어요. 조금 덜게요."
+haggle_agree_line = "맡는 삯에서 조금 덜어 얹을게요."
+haggle_refuse_line = "뒷방 살림이라 거기까지예요."
+sets_flags = PackedStringArray("chain.deposito.1")
+requires_flags = PackedStringArray("story.act.3")
+excluded_flags = PackedStringArray("chain.deposito.1")

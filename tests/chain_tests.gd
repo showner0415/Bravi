@@ -10,14 +10,14 @@ const Old14 := preload("res://tests/old14.gd")
 const Tables := preload("res://tests/story_tables.gd")
 const COMMISSION_DIR := "res://data/commissions"
 ## T408의 표: 연계마다 판의 날(번호 차례). 연계 계획마다 줄을 더한다(계획 076 결정 2074 · 2075).
-const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52], "lace": [36, 42, 50, 56], "town_gown": [38, 43, 49, 54], "masterpiece": [46, 51, 58], "wedding": [55, 61, 66], "relic": [62, 67, 73, 78], "physician": [64, 69, 74], "inn": [88, 100, 121], "letter": [105, 114, 119, 124], "leaflet": [145, 154, 163, 171], "marketday": [140, 150, 159, 168], "vineyard": [152, 157, 175, 183], "ferry": [155, 162, 177, 187], "lastsheath": [190, 201, 208], "widow": [185, 198, 206, 211], "debt": [229, 236, 243, 248], "fair": [233, 239, 246]}
+const CHAIN_DAYS := {"dojo": [15, 21, 27, 32], "fathers_sword": [17, 24, 30, 37], "carnival": [18, 25, 30], "veteran": [36, 41, 47, 52], "lace": [36, 42, 50, 56], "town_gown": [38, 43, 49, 54], "masterpiece": [46, 51, 58], "wedding": [55, 61, 66], "relic": [62, 67, 73, 78], "physician": [64, 69, 74], "inn": [88, 100, 121], "letter": [105, 114, 119, 124], "leaflet": [145, 154, 163, 171], "marketday": [140, 150, 159, 168], "vineyard": [152, 157, 175, 183], "ferry": [155, 162, 177, 187], "lastsheath": [190, 201, 208], "widow": [185, 198, 206, 211], "debt": [229, 236, 243, 248], "fair": [233, 239, 246], "cartello": [255, 263, 270, 287], "deposito": [259, 266, 291]}
 ## T429의 알려진 어김(결정 2285): 날 파일 이름 → 까닭 한 줄. 앞 셋의 어김은 데이터를 고치지 않고 INFO로 돌린다.
 const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shove 상대 07 굴리엘모"}
 ## T428 ③의 표(결정 2267): 연계 → 끝 판의 success_flags 값. 표에 없는 연계는 모든 판이 빔.
-const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept", "inn": "inn_kept", "letter": "letter_kept", "leaflet": "leaflet_kept", "marketday": "marketday_kept", "vineyard": "vineyard_kept", "ferry": "ferry_kept", "lastsheath": "lastsheath_kept", "widow": "widow_kept", "debt": "debt_kept", "fair": "fair_kept"}
+const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept", "inn": "inn_kept", "letter": "letter_kept", "leaflet": "leaflet_kept", "marketday": "marketday_kept", "vineyard": "vineyard_kept", "ferry": "ferry_kept", "lastsheath": "lastsheath_kept", "widow": "widow_kept", "debt": "debt_kept", "fair": "fair_kept", "cartello": "cartello_kept", "deposito": "deposito_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
-const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83, "porter_stage": 95, "draper_customs": 132, "hatter_stairs": 93, "usurer_brow": 98, "gambler_hand": 103, "pippo_law": 116, "boar_ribbon": 130, "ines_mill": 91, "draper_tent": 96, "tomaso_oven": 101, "dance_masque": 102, "giovanna_chest": 107, "usurer_tavern": 111, "hatter_apprentice": 118, "adele_pass": 126, "pippo_smoke": 129, "gambler_tent": 131, "orsola_moot": 137, "hive_boar": 143, "dojo_zanobi": 149, "ottavia_bread": 156, "pasqua_shelf": 161, "giovanna_silk": 170, "nella_pipe": 178, "matteo_yard": 180, "sandro_gauntlet": 182, "modesto_playbill": 184, "raffaele_sluice": 191, "silvio_pepper": 196, "beatrice_show": 205, "concetta_stall": 197, "adele_record": 210, "tomaso_yardgate": 227, "taddeo_tent": 213, "pippo_cap": 215, "ottavia_seal": 218, "giovanna_inlaw": 219, "nofri_harvest": 224, "anselmo_measure": 225, "silvio_weights": 238, "benedetto_yard": 240}  # 113c(2979) · 113d(2989) · 116c(3049) · 117(3063) · 119(3083) · 119c(3096) · 130(3182)
+const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83, "porter_stage": 95, "draper_customs": 132, "hatter_stairs": 93, "usurer_brow": 98, "gambler_hand": 103, "pippo_law": 116, "boar_ribbon": 130, "ines_mill": 91, "draper_tent": 96, "tomaso_oven": 101, "dance_masque": 102, "giovanna_chest": 107, "usurer_tavern": 111, "hatter_apprentice": 118, "adele_pass": 126, "pippo_smoke": 129, "gambler_tent": 131, "orsola_moot": 137, "hive_boar": 143, "dojo_zanobi": 149, "ottavia_bread": 156, "pasqua_shelf": 161, "giovanna_silk": 170, "nella_pipe": 178, "matteo_yard": 180, "sandro_gauntlet": 182, "modesto_playbill": 184, "raffaele_sluice": 191, "silvio_pepper": 196, "beatrice_show": 205, "concetta_stall": 197, "adele_record": 210, "tomaso_yardgate": 227, "taddeo_tent": 213, "pippo_cap": 215, "ottavia_seal": 218, "giovanna_inlaw": 219, "nofri_harvest": 224, "anselmo_measure": 225, "silvio_weights": 238, "benedetto_yard": 240, "brine_gate": 253, "cobbler_lesson": 257, "well_woodpile": 296}  # 113c(2979) · 113d(2989) · 116c(3049) · 117(3063) · 119(3083) · 119c(3096) · 130(3182) · 208(3312)
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
 const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"},
@@ -28,12 +28,15 @@ const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"leandro_tally": {"day": 173, "gate": "knot.leaflet"},
 	"lucia_remeasure": {"day": 199, "gate": "knot.masterpiece"},
 	"cecilia_drill": {"day": 212, "gate": "knot.appeal"}, "cataldo_line": {"day": 217, "gate": "knot.ferry"},
-	"nella_dyke": {"day": 231, "gate": "knot.dyers"}}  # 결정 2299 · 2576 · 2719 · 2748 · 2858 · 2876 · 3057 · 3062 · 119c · 3191
+	"nella_dyke": {"day": 231, "gate": "knot.dyers"},
+	"lorenzo_peg": {"day": 275, "gate": "knot.dojo"}, "candle_steps": {"day": 285, "gate": "knot.marketday"}}  # 결정 2299 · 2576 · 2719 · 2748 · 2858 · 2876 · 3057 · 3062 · 119c · 3191 · 3311
 const ONE_OFF_FROM := 15
 ## 2막 연계(키 = 연계 id, 값은 결정 번호 — 106 2862): 80 <= 날 < 240에 서고 첫 판은 story.act.2가 문. 이 묶음(C1)에서는 빈 표.
 const ACT2_CHAINS := {"inn": 2861, "letter": 2861, "leaflet": 2916, "marketday": 2916, "vineyard": 3037, "ferry": 3038, "lastsheath": 3078, "widow": 3079, "debt": 3180, "fair": 3181}
-## 머리 날 검사(T428 · T429 · _head_errors)의 끝 날. 106의 2막 연계 창(106~135)까지.
-const HEAD_CHECK_END := 250
+## 3막 연계(208 3316): 250 <= 날 < 380에 서고 첫 판은 story.act.3이 문.
+const ACT3_CHAINS := {"cartello": 3310, "deposito": 3311}
+## 머리 날 검사(T428 · T429 · _head_errors)의 끝 날. 208의 3막 연계(~296)까지.
+const HEAD_CHECK_END := 300
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
 const THRESHOLDS := {
@@ -688,7 +691,7 @@ func _head_count(schedule: DaySchedule, day: DayData) -> int:
 
 
 ## 결정 2074 · 2075의 규칙 ①~④와 표. 어긴 줄은 "[①]"처럼 번호로 시작하고 표는 "[표]"다. chain이 있고 chapter가 빈 이야기만 본다.
-func _chain_errors(schedule: DaySchedule, table: Dictionary, act2: Dictionary = ACT2_CHAINS) -> Array[String]:
+func _chain_errors(schedule: DaySchedule, table: Dictionary, act2: Dictionary = ACT2_CHAINS, act3: Dictionary = ACT3_CHAINS) -> Array[String]:
 	var out: Array[String] = []
 	var by_chain := {}
 	for entry in schedule.tales:
@@ -724,6 +727,9 @@ func _chain_errors(schedule: DaySchedule, table: Dictionary, act2: Dictionary = 
 			if act2.has(chain_id):
 				if tale.from_day < 80 or tale.from_day >= 250:
 					out.append("[①] %s의 from_day %d가 2막 창(80~249)이 아니다" % [label, tale.from_day])
+			elif act3.has(chain_id):
+				if tale.from_day < 250 or tale.from_day >= 380:
+					out.append("[①] %s의 from_day %d가 3막 창(250~379)이 아니다" % [label, tale.from_day])
 			elif tale.from_day >= 92:
 				out.append("[①] %s의 from_day %d가 92일차 앞이 아니다" % [label, tale.from_day])
 			if n >= 2:
@@ -743,6 +749,8 @@ func _chain_errors(schedule: DaySchedule, table: Dictionary, act2: Dictionary = 
 				out.append("[②] %s의 excluded_flags %s(기대 [%s])" % [label, str(commission.excluded_flags), mark])
 			if act2.has(chain_id) and n == 1 and not _only_flag(commission.requires_flags, "story.act.2"):
 				out.append("[①막] %s의 requires_flags %s(기대 [story.act.2])" % [label, str(commission.requires_flags)])
+			if act3.has(chain_id) and n == 1 and not _only_flag(commission.requires_flags, "story.act.3"):
+				out.append("[①막] %s의 requires_flags %s(기대 [story.act.3])" % [label, str(commission.requires_flags)])
 			if n >= 2 and not _only_flag(commission.requires_flags, "chain.%s.%d" % [chain_id, n - 1]):
 				out.append("[②] %s의 requires_flags %s(기대 [chain.%s.%d])" % [label, str(commission.requires_flags), chain_id, n - 1])
 			var day := schedule.day_for(tale.from_day)
@@ -844,6 +852,11 @@ func t408_chain_days() -> String:
 	_expect(errs, _chain_errors(_chain_fixture(act2_ok), {"a": [88, 95]}, {"a": 0}).is_empty(), "[어김 ①막] 2막 표의 연계가 88 · 95일차에서 떨어진다")
 	_expect(errs, _has_tag(_chain_errors(_chain_fixture({"d2": 95}), {"a": [5, 95]}, {}), "[①]"), "[어김 ①막] 1막 연계가 95일차인데 못 잡는다")
 	_expect(errs, _has_tag(_chain_errors(_chain_fixture({"first_day": 88, "d2": 95}), {"a": [88, 95]}, {"a": 0}), "[①막]"), "[어김 ①막] 2막 연계의 첫 판 문이 빈 것을 못 잡는다")
+	# 3막 표의 연계(3316): 첫 판 문이 story.act.2면 [①막], story.act.3이면 통과
+	var act3_bad := {"first_day": 260, "d2": 267, "first_requires": ["story.act.2"]}
+	_expect(errs, _has_tag(_chain_errors(_chain_fixture(act3_bad), {"a": [260, 267]}, {}, {"a": 0}), "[①막]"), "[어김 ①막] 3막 연계의 첫 판 문이 story.act.2인 것을 못 잡는다")
+	var act3_ok := {"first_day": 260, "d2": 267, "first_requires": ["story.act.3"]}
+	_expect(errs, _chain_errors(_chain_fixture(act3_ok), {"a": [260, 267]}, {}, {"a": 0}).is_empty(), "[어김 ①막] 3막 표의 연계가 260 · 267일차에서 떨어진다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

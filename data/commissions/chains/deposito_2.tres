@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_torso"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 10
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "칼 맡는 집 주인 테사"
+dialogue = "그 비 오던 날의 칼을 찾으러 빚쟁이가 왔어요. 맡긴 사람에게만 돌려준다 했더니 판을 사 왔고, 디아만테가 나와요. 세 합 내리 막히면 한 걸음 물러서며 왼 아래를 벤대요.
+브루노 씨가 군도를 맡기고 칼도 없이 문간에 서 있어요. 그 사람처럼 멀리 물러서지는 말고 몸통에 한 줄만 주세요. 스쳐도 되는데 다른 데는 스치지도 마세요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_torso")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "몸통에 한 줄, 물러선 걸음도 없었어요. 찾으러 온 칼은 아무도 못 가져갔어요."
+decline_line = "알겠어요. 문간은 브루노 씨 혼자 서겠네요."
+fail_line = "몸통에 못 닿았어요. 빚쟁이는 다음 판을 사 오겠대요. 값은 못 드려요."
+partial_line = "몸통엔 닿았는데 다른 데도 스쳤거나 멀리 물러섰어요. 조금 덜게요."
+haggle_agree_line = "그 비 오던 날의 칼 삯을 조금 보탤게요."
+haggle_refuse_line = "약속을 지키는 값이라 거기까지예요."
+sets_flags = PackedStringArray("chain.deposito.2")
+requires_flags = PackedStringArray("chain.deposito.1")
+excluded_flags = PackedStringArray("chain.deposito.2")

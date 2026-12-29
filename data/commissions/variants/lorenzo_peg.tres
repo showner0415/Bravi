@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hat"]
+script = ExtResource("3_target_part")
+target_part = 1
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "칼 맡는 집 주인 테사"
+dialogue = "아버지 대장간 뒷방에서 칼을 맡아요. 로렌초 씨가 건너편이 빌려 주던 칼을 다 맡기고 제 칼 하나만 남겼어요. 도장 마루에서 모자를 걸고 섰던 그 멋쟁이요. 칼이 세 번 스치면 성나서 뛰어든대요.
+남긴 제 칼로 끝을 안 보는 판의 상대를 자청했어요. 칼을 못 놓는 사람들한테 보여 주재요. 모자만 떨궈 주세요, 다른 데는 피 내지 말고요. 그러면 웃으며 지겠대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+opponent_wears_hat = true
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hat")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "모자가 떨어졌고 그 사람이 웃었어요. 구경하던 둘이 칼을 맡기고 갔어요."
+decline_line = "알겠어요. 그 사람 칼도 그냥 잠가 둘게요."
+fail_line = "모자가 안 떨어졌어요. 구경하던 사람들이 칼을 찬 채 갔어요. 값은 못 드려요."
+partial_line = "모자는 떨어졌는데 몸에도 피가 났어요. 조금 덜게요."
+haggle_agree_line = "로렌초 씨가 맡긴 칼 삯을 판값에 얹겠대요."
+haggle_refuse_line = "끝을 안 보는 판이라 값도 거기까지예요."
+requires_flags = PackedStringArray("knot.dojo")

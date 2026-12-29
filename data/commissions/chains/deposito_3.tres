@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="5_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="6_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="7_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_close"]
+script = ExtResource("5_close")
+miss_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "칼 맡는 집 주인 테사"
+dialogue = "잠가 둔 그 맑던 날의 칼을 바르톨로 씨가 하루만 꺼내 달래요. 아버지 칼로 끝을 안 보는 판을 한 번 서 보고 싶대요. 막히면 성질을 못 이기고 크게 휘두르는 건 그대로예요.
+맡은 칼은 안 내주는데, 끝을 안 보는 판이라면 하루 빌려줄게요. 첫 피에서 멈추고 얼굴은 두고요. 마당이 좁아 그 칼이 벽에 상하니, 무너뜨린 뒤엔 코앞까지 붙어서 끝내 주세요."
+opponent = ExtResource("6_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("7_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에서 멈췄어요. 그 사람이 웃으며 칼을 도로 맡겼어요. 이번엔 손이 먼저 놓았대요."
+decline_line = "알겠어요. 그 칼은 그대로 잠가 둘게요."
+fail_line = "첫 피가 안 났어요. 칼은 저녁에 칼집째 돌아왔어요. 값은 못 드려요."
+partial_line = "피는 봤는데 떨어져서 끝났어요. 칼은 돌아왔으니 조금 덜게요."
+haggle_agree_line = "하루 빌려준 삯은 안 받을 테니 그만큼 얹을게요."
+haggle_refuse_line = "칼을 빌려준 것만도 처음이에요. 거기까지예요."
+sets_flags = PackedStringArray("knot.deposito")
+requires_flags = PackedStringArray("chain.deposito.2")
+excluded_flags = PackedStringArray("knot.deposito")
+success_flags = PackedStringArray("deposito_kept")

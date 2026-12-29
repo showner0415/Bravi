@@ -85,8 +85,8 @@
 |---|---|---|---|---|
 | gemma | 젬마 | 예정 → 상대 19(`opponent_19` · 되풀이 상대 `recurring_opponent` — 202 끝 2026-12-29, 되풀이 판 `milliner_sleeve` 일정 밖 · 12장 열쇠 `posted_nino`의 상대. `INFO T424 gemma recurring_opponent 판 1/4 모자람 3` — 막 점검 전) | **202 끝**(연습 화면 — 칼과 사연 〔판〕 · S1 〔비침〕) · **203 끝**(겉 · 장점 · S0 · S1 · S2 〔판〕 — 열쇠 사연 · 12장 열림 글, S0의 "옛 동무" 구절은 **207 끝** — 소식 `gemma_teacher` 〔판〕) | 202b |
 | chimenti | 키멘티 | 예정 → 상대 20(`opponent_20` · 되풀이 상대 `recurring_opponent` — 206 끝, 되풀이 판 `ines_crowd` 일정 밖) | **206 끝**(연습 화면 — 칼과 사연 〔판〕 · S1 〔비침〕) · **207 끝**(13장 열쇠 `signs_modesto`의 상대 — 겉 · 장점 · S0 · S1 · S2 〔판〕) | 206b |
-| bonaiuto | 보나유토 | 예정 → `main` | 208 | 208b |
-| tessa | 테사 | 예정 → `main` | 208 | 208b |
+| bonaiuto | 보나유토 | `main`(208 끝 — 의뢰인, 판 넷) | **208 끝** | 208b |
+| tessa | 테사 | `main`(208 끝 — 의뢰인, 판 넷) | **208 끝** | 208b |
 | uliva | 울리바 | 예정 → `main` | 213 | 213b |
 | jacopo | 야코포 | 예정 → `main` | 213 | 213b |
 
@@ -140,9 +140,9 @@
 | 205 **끝**(2026-12-29, 결정 3272~3281) | 4 → 0 | **끝** — emilio · orsola · vittorio S3 〔판〕. lorenzo S2 남은 칸은 208로(3281: 그 한 문장은 도장 매듭 손에게는 거짓이라 205의 같은 판 사본에 싣지 못함 — 208이 사본 하나 더 또는 글 갈래로 고름) | — |
 | 206 **끝**(2026-12-29, 결정 3282~3294) | 2 → 0 | **끝** — chimenti 칼과 사연 〔판〕 · S1 〔비침〕(S1 〔판〕은 207이 덤으로 — 202 · 203의 꼴) | — |
 | 207 **끝**(2026-12-29, 결정 3299~3306) | 8 → 0 | **끝** — serafina · vincenza · modesto S3 · irene S0 · chimenti 겉 · 장점 · S0 · S2 〔판〕(덤: chimenti S1 〔비침〕 → 〔판〕 · gemma S0의 옛 동무) | — |
-| 208 | 23 | bartolo · bruno · lorenzo · leandro · silvio · pippo S3 · bonaiuto 여덟 · tessa 여덟 · lorenzo S2 남은 칸(205에서 옴, 3281) | 새 의뢰인 둘 |
+| 208 **끝**(2026-12-30, 결정 3309~3318) | 23 → 0 | **끝** — bartolo · bruno · lorenzo · leandro · silvio · pippo S3 · bonaiuto 여덟 · tessa 여덟 〔판〕. lorenzo S2 남은 칸은 211로(3311: 문 `knot.dojo` 하나인 판에는 거짓이 되는 글) | 새 의뢰인 둘 |
 | 209 | 8 | boar · nella · raffaele · cecilia · matteo · ottavia · taddeo · prudenza S3 | — |
-| 211 | 1 | benedetto S3 | — |
+| 211 | 2 | benedetto S3 · lorenzo S2 남은 칸(208에서 옴, 3311) | — |
 | 213 | 22 | bastiano · giovanna · concetta S3 · gemma 속 · 놀라움 · S3 · uliva 여덟 · jacopo 여덟 | 새 의뢰인 둘 |
 | 214 | 1 | beatrice S3 | — |
 | 215 | 3 | anselmo · diamante · lamberto S3 | — |

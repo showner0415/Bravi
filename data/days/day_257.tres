@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="DayData" load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
+[ext_resource type="Resource" path="res://data/commissions/variants/cobbler_lesson.tres" id="300_head"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_pre_gown.tres" id="4_first_blood_pre_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown.tres" id="5_draper_gown"]
+[ext_resource type="Resource" path="res://data/commissions/variants/draper_gown_s1_paid.tres" id="6_draper_gown_s1_paid"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_pre_mask.tres" id="7_milliner_hold_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask.tres" id="8_clara_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_kept.tres" id="9_clara_mask_s1_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s1_failed.tres" id="10_clara_mask_s1_failed"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s2.tres" id="11_clara_mask_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s2_pre_mask.tres" id="12_milliner_hold_s2_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/clara_mask_s3.tres" id="13_clara_mask_s3"]
+[ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s3_pre_mask.tres" id="14_milliner_hold_s3_pre_mask"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_pre_act2.tres" id="15_first_blood_usurer_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s2.tres" id="16_first_blood_usurer_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s3.tres" id="17_first_blood_usurer_s3"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_pre_act2.tres" id="18_legs_only_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2.tres" id="19_legs_only_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2_kept.tres" id="20_legs_only_s2_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s3.tres" id="21_legs_only_s3"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s3_kept.tres" id="22_legs_only_s3_kept"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_pre_act2.tres" id="23_throw_match_pre_act2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s2.tres" id="24_throw_match_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/throw_match_s3.tres" id="25_throw_match_s3"]
+
+[resource]
+script = ExtResource("1_day")
+commissions = Array[ExtResource("2_commission")]([ExtResource("300_head"), ExtResource("4_first_blood_pre_gown"), ExtResource("5_draper_gown"), ExtResource("6_draper_gown_s1_paid"), ExtResource("7_milliner_hold_pre_mask"), ExtResource("8_clara_mask"), ExtResource("9_clara_mask_s1_kept"), ExtResource("10_clara_mask_s1_failed"), ExtResource("11_clara_mask_s2"), ExtResource("12_milliner_hold_s2_pre_mask"), ExtResource("13_clara_mask_s3"), ExtResource("14_milliner_hold_s3_pre_mask"), ExtResource("15_first_blood_usurer_pre_act2"), ExtResource("16_first_blood_usurer_s2"), ExtResource("17_first_blood_usurer_s3"), ExtResource("18_legs_only_pre_act2"), ExtResource("19_legs_only_s2"), ExtResource("20_legs_only_s2_kept"), ExtResource("21_legs_only_s3"), ExtResource("22_legs_only_s3_kept"), ExtResource("23_throw_match_pre_act2"), ExtResource("24_throw_match_s2"), ExtResource("25_throw_match_s3")])
+base_guests = 5

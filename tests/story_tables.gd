@@ -105,6 +105,13 @@ const CROSSOVER := {
 	"league_leandro": {"who": ["opponent_17.tres"], "decision": 3267},
 	"vineyard_3": {"who": ["opponent_17.tres"], "decision": 3267},
 	"signs_vincenza": {"who": ["opponent_04.tres"], "decision": 3301},
+	"cartello_1": {"who": ["opponent_13.tres"], "decision": 3310},
+	"cartello_2": {"who": ["opponent_11.tres"], "decision": 3310},
+	"cartello_3": {"who": ["opponent_12.tres"], "decision": 3310},
+	"cartello_4": {"who": ["opponent_17.tres"], "decision": 3310},
+	"deposito_1": {"who": ["opponent_01.tres"], "decision": 3311},
+	"deposito_2": {"who": ["opponent_16.tres"], "decision": 3311},
+	"deposito_3": {"who": ["opponent_01.tres"], "decision": 3311},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -124,7 +131,11 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["debt_2.tres", "lastsheath_1.tres"], 3185], [["debt_1.tres", "washer_ledger.tres"], 3185],
 	[["debt_3.tres", "vineyard_1.tres"], 3185], [["debt_4.tres", "inn_3.tres"], 3185], [["fair_1.tres", "tomaso_oven.tres"], 3185],
 	[["fair_2.tres", "return_hatter.tres"], 3185], [["fair_3.tres", "ferry_1.tres"], 3185], [["appeal_1.tres", "silvio_weights.tres"], 3185],
-	[["benedetto_yard.tres", "matteo_yard.tres"], 3185]]
+	[["benedetto_yard.tres", "matteo_yard.tres"], 3185],
+	# 208 3318: 새 열쇠가 기존 판 하나와 나눠 씀(작업 0 ④ — 단위 2였던 넷은 부위 · 덧조건을 바꿔 단위 1로 내림)
+	[["brine_gate.tres", "inn_1.tres"], 3318], [["cobbler_lesson.tres", "notary_adele_declined.tres"], 3318], [["deposito_1.tres", "washer_hand.tres"], 3318],
+	[["deposito_2.tres", "leandro_tally.tres"], 3318], [["dojo_4.tres", "lorenzo_peg.tres"], 3318], [["candle_steps.tres", "cecilia_drill.tres"], 3318],
+	[["giovanna_inlaw.tres", "well_woodpile.tres"], 3318]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 099: 2막 새 열셋(결정 2780 · 2781). 201: 3막 새 여섯(결정 3232 · 3233).
 const CHARACTERS := {
@@ -150,11 +161,11 @@ const CHARACTER_KINDS := {
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
 	"zanobi": "recurring_opponent", "diamante": "recurring_opponent", "lamberto": "recurring_opponent", "vincenza": "recurring_opponent", "prudenza": "main", "pasqua": "main",
 	"modesto": "main", "concetta": "main", "nofri": "main", "cataldo": "main", "domenico": "main", "ricciarda": "main", "irene": "main",
-	"gemma": "recurring_opponent", "chimenti": "recurring_opponent", "bonaiuto": "planned", "tessa": "planned", "uliva": "planned", "jacopo": "planned",
+	"gemma": "recurring_opponent", "chimenti": "recurring_opponent", "bonaiuto": "main", "tessa": "main", "uliva": "planned", "jacopo": "planned",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 항목은 의뢰 파일 하나에만 쓰인다.
 ## 118의 10장 곁 의뢰인은 한 판뿐이라 이름을 주지 않는다(결정 3070 — 이름 있는 사람은 노트와 궤적을 진다).
-const UNNAMED: Array[String] = ["부두 짐꾼"]
+const UNNAMED: Array[String] = ["부두 짐꾼", "절인 생선 장수", "골목 구두장이", "양초 장수", "물지게꾼"]
 
 ## 장 끝 표시로 서는 장 밖 이야기(1막 끝 넷 + 2막 9장 브루노 — 117 결정 3061, from_day는 장 min_day 이상)(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
 const ACT_END_TALES := [

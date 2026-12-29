@@ -40,6 +40,8 @@ const R08E_FILES := {
 	"ottavia_seal": {"main": "first_blood", "mod": "forbid", "kind": 0},  # 119c(3099)
 	"nella_dyke": {"main": "first_blood", "mod": "forbid", "kind": 0},  # 130(3184)
 	"signs_vincenza": {"main": "first_blood", "mod": "forbid", "kind": 1},  # 207(3301)
+	"cartello_3": {"main": "first_blood", "mod": "forbid", "kind": 2},  # 208(3318)
+	"deposito_2": {"part": PART.TORSO, "graze": 10, "mod": "forbid", "kind": 1},  # 208(3309)
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
@@ -123,7 +125,7 @@ func t523_overlay_data() -> String:
 			if mod is ForbidCondition:
 				var paragraphs := c.dialogue.split("\n")
 				var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
-				var word := "찌르" if int(row["kind"]) == int(ForbidCondition.Kind.THRUST) else "물러서"
+				var word := "찌르" if int(row["kind"]) == int(ForbidCondition.Kind.THRUST) else ("맞지" if int(row["kind"]) == int(ForbidCondition.Kind.TOUCHED) else "물러서")
 				_expect(errs, second.contains(word), "[③ %s] 둘째 문단에 '%s'가 없다" % [stem, word])
 		for i in c.dialogue.length():
 			var code := c.dialogue.unicode_at(i)

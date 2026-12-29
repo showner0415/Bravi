@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 462
+const ROW_COUNT := 486
 const KIND_COUNT := 12
 
 
@@ -1104,6 +1104,50 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
 	rows.append(_row(CHAINS + "debt_4.tres", "해냄", disarm_one, win, 100, 100, true))
 	rows.append(_row(CHAINS + "debt_4.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
+	# 208의 3막 연계 ㉪ ㉫ · 로렌초 판 · 한 번뿐인 판 넷(결정 3309~3318): 본 파일의 두 줄 꼴. 변수가 앞에서 서야 해 207의 13장 곁 줄 뒤가 아니라 맨 끝에 둔다.
+	rows.append(_row(VARIANTS + "brine_gate.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "brine_gate.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(6.0, AR.GRAZE, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "cartello_1.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_HAND), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "cartello_1.tres", "몸통 먼저",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_HAND), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "cobbler_lesson.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.LEGS), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "cobbler_lesson.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "deposito_1.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "deposito_1.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
+	# cartello_2: fair_2 줄에서 찌르기(가운데 방향)가 어김이라 해냄은 좌우로 친다.
+	rows.append(_row(CHAINS + "cartello_2.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD, left), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO, right), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "cartello_2.tres", "한 번 찌름",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO, right), _stagger(12.0), _stagger(19.0)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "deposito_2.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "deposito_2.tres", "물러섬",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(5.0, DT.Distance.FAR), _dist(7.0, DT.Distance.ENGAGE), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(CHAINS + "cartello_3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "cartello_3.tres", "한 번 맞음",
+		[_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "lorenzo_peg.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HAT), _attack(9.0, AR.HIT, PART.HAT)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "lorenzo_peg.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HAT)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "candle_steps.tres", "해냄", held5, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "candle_steps.tres", "실수", rash5, win, 65, 65, true))
+	rows.append(_row(CHAINS + "cartello_4.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(CHAINS + "cartello_4.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)], win, 50, 50, true))
+	rows.append(_row(CHAINS + "deposito_3.tres", "밀착", dice_close, win, 100, 100, true))
+	rows.append(_row(CHAINS + "deposito_3.tres", "교전", dice_engage, win, 70, 70, true))
+	rows.append(_row(VARIANTS + "well_woodpile.tres", "해냄", disarm_one, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "well_woodpile.tres", "피 먼저", disarm_one_hit, win, 60, 60, true))
 	return rows
 
 

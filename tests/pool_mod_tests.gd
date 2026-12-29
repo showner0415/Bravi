@@ -30,6 +30,7 @@ const STORY_TRIPLES := {"opponent_03.tres|시간 창": ["dojo_1", "hive_verdict"
 const R10C2_FILES := {
 	"masterpiece_2": {"cond": "HOLD", "keep": {"blocks_needed": 8, "early_touch_penalty": 45}, "mod": ["forbid", 2]},
 	"dojo_1": {"cond": "SPAR", "keep": {"topples_needed": 3, "wound_score": 0}, "mod": ["timed", 0, 45]},
+	"cartello_2": {"cond": "SPAR", "keep": {"topples_needed": 3, "wound_score": 0}, "mod": ["forbid", 0]},  # 208(3318)
 }
 const PRESERVED_C2 := {
 	"masterpiece_2": ["시험관도 과부의 도제였대요", "그래서 더 굽히지 않는대요"],
@@ -234,7 +235,8 @@ func t560_meter_swap_data() -> String:
 		if str(want[0]) == "timed":
 			_expect(errs, second.contains("종") and second.contains("전에"), "[② %s] 둘째 문단에 '종' · '전에'가 없다" % stem)
 		else:
-			_expect(errs, second.contains("맞지"), "[② %s] 둘째 문단에 '맞지'가 없다" % stem)
+			var forbid_word := "찌르" if int(want[1]) == 0 else ("물러서" if int(want[1]) == 1 else "맞지")
+			_expect(errs, second.contains(forbid_word), "[② %s] 둘째 문단에 '%s'가 없다" % [stem, forbid_word])
 		# ④ 카드 줄 수
 		_expect(errs, SelectScript.condition_lines(c) <= SelectScript.COND_LINES, "[④ %s] 카드 조건 %d줄" % [stem, SelectScript.condition_lines(c)])
 		# ⑤ 한마디 넷

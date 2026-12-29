@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_disarm"]
+script = ExtResource("3_disarm")
+disarms_needed = 3
+partial_scores = PackedInt32Array(0, 20, 40)
+min_margin = 0.5
+hit_penalty = 40
+graze_penalty = 0
+short_penalty = 10
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "물지게꾼"
+dialogue = "굴리엘모 아저씨가 화덕 장작을 골목에 쌓아 우물 가는 길이 막혔어요. 장작 자리는 판으로 가리재요. 아저씨는 바짝 붙어 있으면 셋째에 밀친대요.
+받아넘긴 뒤 손을 쳐서 칼을 세 번 떨어뜨려 주세요. 피는 내지 말고요. 그 손으로 내일도 빵을 구우셔야 해요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_disarm")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "칼이 세 번 떨어졌어요. 장작은 오늘 밤에 옮긴대요."
+decline_line = "알겠어요. 물은 돌아서 길어 올게요."
+fail_line = "칼이 안 떨어졌어요. 길은 아직 막혔어요. 값은 못 드려요."
+partial_line = "칼은 떨어졌는데 세 번이 안 됐거나 피가 났어요. 조금 덜게요."
+haggle_agree_line = "물 한 지게 값을 더 얹을게요."
+haggle_refuse_line = "물지게 삯이라 거기까지예요."

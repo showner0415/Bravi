@@ -75,6 +75,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T471", "name": "176~210일차(2막 연계 창 ㉤ ㉥)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t471_act2_link_window_c},
 		{"id": "T473", "name": "211~240일차(2막 연계 창 ㉦ ㉧)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t473_act2_link_window_d},
 		{"id": "T481", "name": "241~250일차(2막 막간 연계의 끝 — 243 · 246 · 248)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t481_act2_interlude_window},
+		{"id": "T654", "name": "3막 창(251~300일차): 날 목록 · 머리(막 표시 없이 · 3막)", "fn": t654_act3_chain_window},
 		{"id": "T467", "name": "2막 둘째 꼬리의 한 바퀴(139~145일차): zanobi_met이 선 갈래마다 T406 꼴 · dance_dawn이 선 날과 빠진 날 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋(상대별 파일 수)", "fn": t467_tail_d_first_week},
 		{"id": "T487", "name": "3막 꼬리의 한 바퀴(250~256일차): 2막 갈래 · 3막 갈래의 T406 꼴 · 3막 문 자리의 실제 사본 · 새 얼굴 둘 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋", "fn": t487_act3_tail_week},
 		{"id": "T488", "name": "3막 꼬리의 S3 ㄴ(205): A · L · V · VX 줄의 3막 사본 · 오르솔라의 갈림 · 어김 표본", "fn": t488_act3_s3_second},
@@ -1592,6 +1593,12 @@ func t473_act2_link_window_d() -> String:
 
 func t481_act2_interlude_window() -> String:
 	return _ok(_act2_days_errors(241, 250))
+
+
+func t654_act3_chain_window() -> String:
+	var errs: Array[String] = _act2_days_errors(251, 300)
+	errs.append_array(_act2_days_errors(251, 300, PackedStringArray(["story.act.3"])))
+	return _ok(errs)
 
 
 func t467_tail_d_first_week() -> String:

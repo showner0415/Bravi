@@ -15,7 +15,7 @@ const DUEL_PATH := "res://scenes/duel/duel.tscn"
 const HATTER_PATH := "res://data/commissions/variants/pair_hatter.tres"
 const BOTTOM_LIMIT := 156.0
 # 2972: 스토리 가지가 지은 판 — 덧조건 얹기를 BACKLOG 113a-4로 미룸, 얹은 판은 이 표에서 뺀다
-const STORY_PLAIN_ONCE := ["boar_ledger", "draper_customs", "gambler_hand", "pippo_law", "porter_price", "porter_stage", "usurer_brow"]
+const STORY_PLAIN_ONCE := ["boar_ledger", "draper_customs", "gambler_hand", "pippo_law", "porter_price", "porter_stage", "usurer_brow", "lorenzo_peg"]  # lorenzo_peg: 208(3309) 모자 유효타만 한 번뿐인 판
 
 ## 줄기 이름 → {"main": "part" | "first", "part": 부위(part일 때), "mods": [["close"] | ["forbid", kind] | ["timed", kind], ...]}
 const R09F_FILES := {
@@ -27,6 +27,7 @@ const R09F_FILES := {
 	"appeal_2": {"main": "part", "part": 2, "mods": [["forbid", 1]]},
 	"draper_tent": {"main": "first", "mods": [["close"]]},
 	"pippo_smoke": {"main": "part", "part": 2, "mods": [["close"]]},
+	"deposito_3": {"main": "first", "mods": [["close"]]},  # 208(3318)
 }
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue · success_line · partial_line 가운데 하나에 그대로 든다)
 const PRESERVED := {

@@ -37,7 +37,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T338", "name": "무장 해제의 화면 · 소리: 귀띔 · 손이 풀렸다 · 칼이 날아감 · 되돌림 · 소리 열쇠 · 멈칫 180 · 무너짐 귀띔 · 귀띔의 자리", "fn": t338_screen},
 		{"id": "T528", "name": "무장 해제 짧은 틈 감점 칸이 0이면 글자까지 같음: describe · evaluate · explain · attack_note 다섯 기록(R08g 결정 5074)", "fn": t528_zero_same},
 		{"id": "T529", "name": "짧은 틈 감점의 셈: 하나에 10 · 한도 25 · 못 끝낸 판 안 깎음 · 바닥 1 · 안 세는 틈 · 딱 0.5 · 판 중 글 · 결과 줄 · 주문 글 높이 · 스침 감점과 안 겹침(R08g)", "fn": t529_short_penalty},
-		{"id": "T530", "name": "짧은 틈 감점 데이터: 무장 해제 의뢰 열하나만 10 · 한도 25 · 스침 0, 한도 < 100 − tip_floor, 조건 글 줄 수 · 높이, 시험 의뢰는 0(R08g)", "fn": t530_short_data},
+		{"id": "T530", "name": "짧은 틈 감점 데이터: 무장 해제 의뢰 스물둘만 10 · 한도 25 · 스침 0, 한도 < 100 − tip_floor, 조건 글 줄 수 · 높이, 시험 의뢰는 0(R08g)", "fn": t530_short_data},
 		{"id": "T531","name": "짧은 틈의 판 중 글, 실제 결투 씬: 찌르기 받아넘김 뒤 손을 누르면 받아넘김 자리에 '짧은 틈 — -10', 칸 0이면 안 뜸(R08g 결정 5078)", "fn": t531_short_note_scene},
 	]
 
@@ -975,7 +975,7 @@ func t531_short_note_scene() -> String:
 
 # ================================================================ T530 (R08g C3)
 
-const T530_FILES := ["sister_sword.tres", "lace_4.tres", "relic_4.tres", "town_gown_2.tres", "wedding_1.tres", "silvio_scale.tres", "edict_anselmo.tres", "matteo_signature_declined.tres", "matteo_signature_failed.tres", "matteo_signature_kept.tres", "silvio_band.tres", "inn_3.tres", "leaflet_4.tres", "gambler_tent.tres", "silvio_pepper.tres", "widow_1.tres", "lastsheath_3.tres", "giovanna_inlaw.tres", "unended_zanobi.tres", "debt_4.tres", "ines_crowd.tres"]
+const T530_FILES := ["sister_sword.tres", "lace_4.tres", "relic_4.tres", "town_gown_2.tres", "wedding_1.tres", "silvio_scale.tres", "edict_anselmo.tres", "matteo_signature_declined.tres", "matteo_signature_failed.tres", "matteo_signature_kept.tres", "silvio_band.tres", "inn_3.tres", "leaflet_4.tres", "gambler_tent.tres", "silvio_pepper.tres", "widow_1.tres", "lastsheath_3.tres", "giovanna_inlaw.tres", "unended_zanobi.tres", "debt_4.tres", "ines_crowd.tres", "well_woodpile.tres"]
 const T530_TRIAL := "res://tests/fixtures/bastiano/disarm_trial.tres"
 const ECONOMY_PATH := "res://data/economy_rules.tres"
 

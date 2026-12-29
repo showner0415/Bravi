@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 2
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "도전장 대서인 보나유토"
+dialogue = "셋째 장은 젊은 백작 레안드로에게 왔소. 학생 검객들이 마지막 철에 끝 판 하나를 이름에 달겠다며 보냈고, 페루초가 나서오. 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아간다 하오.
+백작은 대리 삯을 집안 돈이 아니라 제 이름으로 달았소. 첫 피에서 멈추되 얼굴은 두고, 한 대도 맞지 마시오. 흠은 마차에 박힌 송곳 하나면 족하다 하오. 이상."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "첫 피에서 멈췄고 한 대도 맞지 않았소. 백작의 이름이 섰소. 이상."
+decline_line = "알겠소. 백작께는 다른 집 이름을 적어 드리겠소. 이상."
+fail_line = "피를 보지 못했소. 백작의 이름만 답장에 남았소. 값은 못 치르오. 이상."
+partial_line = "피는 봤으나 맞은 자국이 적혔소. 값은 덜겠소. 이상."
+haggle_agree_line = "백작이 제 녹봉에서 더 달겠다 하오. 이상."
+haggle_refuse_line = "이름으로 다는 값이라 거기까지요. 이상."
+sets_flags = PackedStringArray("chain.cartello.3")
+requires_flags = PackedStringArray("chain.cartello.2")
+excluded_flags = PackedStringArray("chain.cartello.3")
