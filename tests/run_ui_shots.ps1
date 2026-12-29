@@ -32,6 +32,7 @@
 # Plan 200 C4 added one counter shot: counter-ending-lines (209 shots in all; not a storyfit shot - it prints six endingfit lines that are counted and checked for integers, not judged for fit).
 # Plan 202 C2 added one practice-screen shot: select-gemma (210 shots in all; not a story shot, so no storyfit/wearhit line).
 # Plan 206 C2 added one practice-screen shot: select-chimenti (214 shots in all; not a story shot, so no storyfit/wearhit line).
+# Plan 207 C2 added three real chapter-13 shots: counter-ch13-key, closing-ch13-open, closing-ch13-kept (217 shots in all).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -103,7 +104,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 214
+$count = 217
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
@@ -288,6 +289,7 @@ $storyShots = @('counter-story-prologue', 'counter-story-resume', 'counter-story
 	'counter-ch10-key', 'closing-ch10-open', 'closing-ch10-kept',
 	'counter-ch11-key', 'counter-ch11-retry1', 'closing-ch11-open', 'closing-ch11-kept',
 	'counter-ch12-key', 'closing-ch12-open', 'closing-ch12-kept',
+	'counter-ch13-key', 'closing-ch13-open', 'closing-ch13-kept',
 	'closing-story-knots', 'closing-story-news')
 $storyShots = @($storyShots | Where-Object { Want $_ })
 foreach ($storyShot in $storyShots) {
@@ -378,6 +380,7 @@ if (-not $Resolution) {
 		'closing-ch10-open' = 'closing'; 'closing-ch10-kept' = 'closing'
 		'closing-ch11-open' = 'closing'; 'closing-ch11-kept' = 'closing'; 'counter-interlude2-kept' = 'prologue'
 		'closing-ch12-open' = 'closing'; 'closing-ch12-kept' = 'closing'
+		'closing-ch13-open' = 'closing'; 'closing-ch13-kept' = 'closing'
 		'closing-story-knots' = 'closing'
 		'closing-story-news' = 'closing'; 'counter-interlude-kept' = 'prologue'; 'counter-interlude-failed' = 'prologue'
 	}
