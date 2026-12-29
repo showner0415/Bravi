@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/fulvio.png" id="7_portrait"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_close"]
+script = ExtResource("4_close")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "거리 악사 풀비오"
+door_hint = "건너편 장부 쪽지를 펴 보인다"
+dialogue = "건너편 의뢰소 세라피나 아가씨가 제 노래의 칼싸움은 다 지어낸 거라고 장부에 적었대요. 그래서 그 아가씨와 판을 잡았죠. 그 아가씨는 물러서서 헛치게 하면 다음엔 파고들어 찌른대요.
+노래 끝 소절은 코앞까지 붙어서 첫 피를 내는 대목이에요. 그 아가씨를 무너뜨린 뒤 한 걸음 붙어 코앞에서 끝내 주세요. 떨어져서 끝내면 깎을게요. 얼굴은 두세요, 노래에 흉이 남아요."
+opponent = ExtResource("5_opponent")
+stage = ExtResource("6_stage")
+client_portrait = ExtResource("7_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close")])
+base_reward = 35
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "코앞에서 첫 피라니, 노래 그대로였다죠. 그 아가씨가 장부의 그 줄을 지웠대요."
+decline_line = "그래요? 그럼 끝 소절을 고쳐 불러야겠네요."
+fail_line = "피를 못 봤다니, 그 장부 말이 맞은 꼴이네요. 값은 못 드려요."
+partial_line = "피는 봤는데 떨어져서였거나 얼굴이었대요. 노래가 반쯤 틀렸으니 그만큼 덜게요."
+haggle_agree_line = "좋아요, 그 값에 하죠. 대신 꼭 코앞에서요."
+haggle_refuse_line = "노래 한 곡 값으로는 과해요. 처음 값으로 하죠. 덤은 줄일게요."

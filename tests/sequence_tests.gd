@@ -193,7 +193,7 @@ func t514_sequence_data() -> String:
 	# R13g — 126 + 이네스 판 다섯 · 에밀리오 · 클라라 사본 둘
 	# R13j — 짝 판 넷
 	# R14b — 새 판 넷
-	_expect(errs, all_real.size() == 144, "[④] 의뢰 트리의 수 %d, 기대 144" % all_real.size())
+	_expect(errs, all_real.size() == 148, "[④] 의뢰 트리의 수 %d, 기대 148" % all_real.size())
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

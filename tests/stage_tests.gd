@@ -46,7 +46,7 @@ const ASSIGNED := {
 	"masterpiece_1.tres": "court.tres", "masterpiece_2.tres": "alley.tres", "masterpiece_3.tres": "court.tres",
 	"wedding_1.tres": "court.tres", "wedding_2.tres": "alley.tres", "wedding_3.tres": "piazza.tres", "draper_awning.tres": "piazza.tres",
 	"master_sweep.tres": "piazza.tres", "porter_splash.tres": "alley.tres", "porter_bolt.tres": "alley.tres",
-	"milliner_master.tres": "alley.tres", "dance_baker.tres": "court.tres", "master_show.tres": "piazza.tres", "bet_legs.tres": "piazza.tres",	"relic_1.tres": "alley.tres", "relic_2.tres": "court.tres", "relic_3.tres": "piazza.tres", "relic_4.tres": "alley.tres",
+	"milliner_master.tres": "alley.tres", "dance_baker.tres": "court.tres", "master_show.tres": "piazza.tres", "bet_legs.tres": "piazza.tres", "usurer_pawn.tres": "alley.tres", "bet_crowd.tres": "piazza.tres", "straw_dojo.tres": "alley.tres", "busker_close.tres": "piazza.tres",	"relic_1.tres": "alley.tres", "relic_2.tres": "court.tres", "relic_3.tres": "piazza.tres", "relic_4.tres": "alley.tres",
 	"physician_1.tres": "court.tres", "physician_2.tres": "alley.tres", "physician_3.tres": "piazza.tres", "customs_dice.tres": "court.tres",
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].

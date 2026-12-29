@@ -23,6 +23,8 @@ const R08E_FILES := {
 	"dojo_3": {"part": PART.TORSO, "mod": "timed", "kind": 1},
 	"veteran_2": {"part": PART.LEGS, "mod": "timed", "kind": 0, "graze": 10},
 }
+## R14c(결정 5578)의 덧조건 판 — 본 조건이 부위가 아니라 값은 T642 ④(`twin_alarm_tests.gd` `_r14c_shape_problems`)가 본다.
+const R14C_FILES := {"busker_close": true, "straw_dojo": true}
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"boar_drive": ["비키지 말고 가슴께를 먼저 찌르면 멈춰 선다더군요", "돼지는 멀쩡하고요"],
@@ -65,7 +67,7 @@ func t523_overlay_data() -> String:
 			with_mods[stem] = true
 	# ① 덧조건이 있는 판의 파일 집합 == 표의 열쇠 집합
 	for stem: String in with_mods.keys():
-		_expect(errs, R08E_FILES.has(stem) or SwapMods.R09F_FILES.has(stem) or PoolSwap.R10C_FILES.has(stem) or PoolSwap.R10C2_FILES.has(stem) or PoolSwap.R11B_FILES.has(stem) or DifficultyPath.R11R3_FILES.has(stem), "[① %s] 표에 없는데 덧조건이 있다" % stem)
+		_expect(errs, R08E_FILES.has(stem) or SwapMods.R09F_FILES.has(stem) or PoolSwap.R10C_FILES.has(stem) or PoolSwap.R10C2_FILES.has(stem) or PoolSwap.R11B_FILES.has(stem) or DifficultyPath.R11R3_FILES.has(stem) or R14C_FILES.has(stem), "[① %s] 표에 없는데 덧조건이 있다" % stem)
 	for stem: String in R08E_FILES.keys():
 		_expect(errs, with_mods.has(stem), "[① %s] 표에 있는데 덧조건이 없다" % stem)
 	for stem: String in R08E_FILES.keys():

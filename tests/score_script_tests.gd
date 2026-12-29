@@ -15,7 +15,7 @@ const CHAINS := "res://data/commissions/chains/"
 const VARIANTS := "res://data/commissions/variants/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 249
+const ROW_COUNT := 260
 const KIND_COUNT := 13
 
 
@@ -684,6 +684,22 @@ func _rows() -> Array[Dictionary]:
 	var bet_legs := VARIANTS + "bet_legs.tres"
 	rows.append(_row(bet_legs, "다리만", [_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
 	rows.append(_row(bet_legs, "소매 스침", [_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.SWORD_ARM), _attack(12.0, AR.HIT, PART.LEGS)], win, 80, 80, true))
+	# R14c 새 판 넷(5578~5580): 아는 손은 100, 게으른 손은 100이 못 된다.
+	var usurer_pawn := VARIANTS + "usurer_pawn.tres"
+	rows.append(_row(usurer_pawn, "아는 손", straw_ok, win, 100, 100, true))
+	rows.append(_row(usurer_pawn, "게으른 손", [_attack(3.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_HAND)], timeout, 0, 70, false))
+	var bet_crowd := VARIANTS + "bet_crowd.tres"
+	rows.append(_row(bet_crowd, "박수 참", [_attack(4.0, AR.GRAZE, PART.SWORD_HAND), _habit_tell(8.0), _strike(9.0, SR.BLOCKED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(bet_crowd, "받아넘김은 박수 없음", [_strike(4.0, SR.PARRIED), _attack(8.0, AR.GRAZE, PART.SWORD_HAND), _attack(12.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(bet_crowd, "게으른 손", [_attack(8.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
+	var straw_dojo := VARIANTS + "straw_dojo.tres"
+	rows.append(_row(straw_dojo, "베어서 두 번 무너뜨림", [_attack(3.0, AR.GRAZE, PART.TORSO, left), _stagger(5.0), _attack(9.0, AR.GRAZE, PART.SWORD_ARM, right), _stagger(12.0)], win, 100, 100, true))
+	rows.append(_row(straw_dojo, "찔러서 무너뜨림", [_attack(3.0, AR.GRAZE, PART.TORSO), _stagger(5.0), _attack(9.0, AR.GRAZE, PART.TORSO), _stagger(12.0)], win, 50, 50, true))
+	rows.append(_row(straw_dojo, "무너진 상대를 침", [_attack(3.0, AR.GRAZE, PART.TORSO, left), _stagger(5.0), _attack(6.0, AR.HIT, PART.SWORD_ARM, right)], win, 0, 0, true))
+	var busker_close := VARIANTS + "busker_close.tres"
+	rows.append(_row(busker_close, "코앞에서 첫 피", [_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(7.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
+	rows.append(_row(busker_close, "교전에서 끝냄", [_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(busker_close, "얼굴", [_dist(3.0, DT.Distance.CLOSE), _attack(6.0, AR.HIT, PART.HEAD, close)], win, 40, 40, true))
 	return rows
 
 

@@ -887,6 +887,9 @@ func _check_settle_sections(errs: Array[String]) -> void:
 		var commission := load(row[0]) as Commission
 		var label := commission.resource_path.get_file()
 		var want_lines := [commission.success_line, commission.partial_line, commission.fail_line]
+		# R14c(결정 5581): after_baker의 해냄 기록(막으려다 맞음)에는 순간 줄 FELL_GUARDING이 구간 글보다 먼저 선다(R13e).
+		if commission.resource_path == AFTER_BAKER_PATH and not commission.moment_lines.is_empty():
+			want_lines[0] = commission.moment_lines[0].line
 		var section_names := ["해냄", "부분", "못 해냄"]
 		for k in 3:
 			var r := _settle(commission, row[2 + k], int(row[1]))

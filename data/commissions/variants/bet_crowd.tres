@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/flourish_condition.gd" id="3_flourish"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_01.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/gasparo.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_flourish"]
+script = ExtResource("3_flourish")
+claps_needed = 2
+short_penalty = 25
+recipe = Dictionary[String, int]({"part": 1, "habit": 1})
+clap_part = 4
+labels = Dictionary[String, String]({"habit": "큰 베기 받아냄"})
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "노름꾼 가스파로"
+door_hint = "내기 쪽지를 부채처럼 쥐었다"
+dialogue = "광장에 구경꾼 내기가 섰소. 바르톨로 영감과 겨루는 대리인이 박수를 두 번 받느냐 마느냐요. 나는 받는다에 걸었소. 그 영감은 칼이 세 번 내리 막히면 성질을 못 이겨 크게 휘두르오.
+구경꾼은 재주에 박수를 치오. 그 영감 손등을 스치면 한 번, 세 번 내리 막아 성나게 한 뒤 크게 휘두르는 칼을 들어 받아내면 또 한 번이오. 재주마다 박수는 한 번까지요. 박수를 두 번 다 받은 다음에 끝내시오."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_flourish")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "박수가 두 번 터졌다더군. 내기 쪽지가 전부 내 주머니로 들어왔소."
+decline_line = "허, 박수 받을 판을 마다하는군."
+fail_line = "광장이 조용했다더군. 내기 돈이 날아갔으니 보수도 없소."
+partial_line = "이기긴 했다만 박수가 모자랐다더군. 내기는 반만 땄으니 그만큼 깎겠소."
+haggle_agree_line = "내기 돈에서 떼어 주지. 대신 박수는 꼭 두 번이오."
+haggle_refuse_line = "내기 배당이 그만큼 안 나오오. 처음 값이오. 얹을 것도 줄이겠소."
