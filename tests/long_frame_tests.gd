@@ -178,7 +178,7 @@ func t417_late_act_mark() -> String:
 func t418_act_labels() -> String:
 	var errs: Array[String] = []
 	var real: Array = _real_chapters()
-	_expect(errs, real.size() == 12, "[①] 실제 장이 열둘이 아니다")
+	_expect(errs, real.size() == 13, "[①] 실제 장이 열셋이 아니다")
 
 	# ① 실제 장: 1막(act <= 1)의 앞 다섯은 옛 글 그대로(목록이 있든 없든), 2막의 첫 장(circuit)은 "2막 1장".
 	for i in real.size():
@@ -193,6 +193,7 @@ func t418_act_labels() -> String:
 	_expect(errs, StoryText.chapter_tag(9, real) == " · 이야기 2막 5장", "[①] draft의 chapter_tag %s" % StoryText.chapter_tag(9, real))
 	_expect(errs, StoryText.chapter_tag(10, real) == " · 이야기 2막 6장", "[①] unended의 chapter_tag %s" % StoryText.chapter_tag(10, real))
 	_expect(errs, StoryText.chapter_tag(11, real) == " · 이야기 3막 1장", "[①] posted의 chapter_tag %s" % StoryText.chapter_tag(11, real))
+	_expect(errs, StoryText.chapter_tag(12, real) == " · 이야기 3막 2장", "[①] signs의 chapter_tag %s" % StoryText.chapter_tag(12, real))
 
 	# ② 실제 장(1막)으로 지은 글이 손으로 짠 옛 글과 글자까지 같다.
 	for i in real.size():
@@ -238,7 +239,7 @@ func t419_act_rules() -> String:
 	var real: Array = _real_chapters()
 	_expect(errs, StoryLine.act_problems(real).is_empty(), "[①] 실제 일정 act_problems가 비지 않다 %s" % str(StoryLine.act_problems(real)))
 	for entry in real:
-		var want_act := 3 if String((entry as StoryChapter).id) == "posted" else (2 if String((entry as StoryChapter).id) in ["circuit", "purse", "league", "rite", "draft", "unended"] else 1)
+		var want_act := 3 if String((entry as StoryChapter).id) in ["posted", "signs"] else (2 if String((entry as StoryChapter).id) in ["circuit", "purse", "league", "rite", "draft", "unended"] else 1)
 		_expect(errs, (entry as StoryChapter).act == want_act, "[①] 실제 장 %s의 act가 %d이 아니다" % [(entry as StoryChapter).id, want_act])
 	_expect(errs, StoryLine.act_problems(_fixture([1, 1, 1, 2, 2] as Array[int]).chapters).is_empty(), "[②] 맞는 막 표가 문제로 나온다")
 	var bad := {
@@ -483,10 +484,10 @@ func t421_walk_lines() -> String:
 	var all_marks := Fixture.story_mark_flags(commissions, [tale], [item])
 	_expect(errs, all_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.ch1.kept", "story.end.x.failed"]), "[③] 이야기 · 소식의 표시가 모이지 않았다: %s" % str(all_marks))
 
-	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋 + 098 2758의 막간 손님 판 `story.act.2` + 103 2827의 6장 해냄 표시 + 120c 3136의 2장 해냄 표시(코르넬리아 소식 둘) + 130의 11장 unended 끝 표시 셋 + 200 3229의 2막 막간 손님 판 `story.act.3` + 205 3273의 10장 해냄 표시.
+	# ④ 실제 데이터의 표시는 088b의 1막 끝 사본(2657)이 쓰는 5장 끝 표시 셋 + 098 2758의 막간 손님 판 `story.act.2` + 103 2827의 6장 해냄 표시 + 120c 3136의 2장 해냄 표시(코르넬리아 소식 둘) + 130의 11장 unended 끝 표시 셋 + 200 3229의 2막 막간 손님 판 `story.act.3` + 205 3273의 10장 해냄 표시 + 207 3302의 12장 뒤 소식 둘이 쓰는 10장 · 12장 끝 표시 셋.
 	var real := load(SCHEDULE_PATH) as DaySchedule
 	var real_marks := Fixture.story_mark_flags(CommissionLibrary.load_tree("res://data/commissions/"), real.tales, real.news)
-	_expect(errs, real_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.circuit.kept", "story.end.draft.kept", "story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept", "story.end.hearing.kept", "story.end.rite.declined", "story.end.rite.failed", "story.end.rite.kept", "story.end.unended.declined", "story.end.unended.failed", "story.end.unended.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 기대와 다르다: %s" % str(real_marks))
+	_expect(errs, real_marks == PackedStringArray(["story.act.2", "story.act.3", "story.end.circuit.kept", "story.end.draft.declined", "story.end.draft.failed", "story.end.draft.kept", "story.end.edict.declined", "story.end.edict.failed", "story.end.edict.kept", "story.end.hearing.kept", "story.end.posted.declined", "story.end.rite.declined", "story.end.rite.failed", "story.end.rite.kept", "story.end.unended.declined", "story.end.unended.failed", "story.end.unended.kept"]), "[④] 실제 데이터의 막 · 장 끝 표시가 기대와 다르다: %s" % str(real_marks))
 	return _ok(errs)
 
 

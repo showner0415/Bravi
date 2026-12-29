@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"tomaso_bracket"
+text = "품팔이 토마소는 칙령을 읽어 줄 때 괄호에 묶인 예외 한 줄을 늘 건너뛴다더라."
+after_chapter = &"posted"
+wait_days = 20
+needs_end = "done"
+requires_flags = PackedStringArray("story.end.draft.declined")
+excluded_flags = PackedStringArray("story.end.posted.declined")

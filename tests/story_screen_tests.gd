@@ -936,6 +936,8 @@ func t523_cameo_data() -> String:
 				_expect(errs, chapter.cameos.size() == 3, "[③] unended 증인 %d줄(기대 3)" % chapter.cameos.size())
 			"posted":
 				_expect(errs, chapter.cameos.size() == 4, "[③] posted 증인 %d줄(기대 4)" % chapter.cameos.size())
+			"signs":
+				_expect(errs, chapter.cameos.size() == 0, "[③] signs 증인 %d줄(기대 0)" % chapter.cameos.size())
 			"hearing":
 				_expect(errs, chapter.cameos.size() >= 4, "[③] hearing 증인 %d줄(기대 4 이상)" % chapter.cameos.size())
 			"edict":

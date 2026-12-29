@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+
+[sub_resource type="Resource" id="Resource_answered"]
+script = ExtResource("2_branch")
+id = &"answered"
+requires_flags = PackedStringArray()
+after_chapter = &"posted"
+after_end = "kept"
+paragraph = "젬마의 도전장 끝 칸엔 날짜가 적혔소. 키멘티는 그걸 보고 끝 판이 하나 줄었다며 웃더이다."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "칙령 곁 젬마의 도전장 끝 칸은 아직 비었소. 키멘티는 그 곁에 제 낱장을 붙이겠다 하오."
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"signs"
+title = "세 간판"
+key_tale = &"signs_modesto"
+side_tales = Array[StringName]([&"signs_vincenza"])
+min_reputation = 20
+min_done = 12
+min_day = 280
+gap_days = 22
+latest_day = 338
+min_knots = 0
+requires_knots = Array[StringName]([])
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_answered"), SubResource("Resource_base")])
+retry_limit = 0
+mood_text = "세 간판이 다 첫 피를 거는 철, 광장엔 끝 판을 산다는 외침이 돈다."
+open_text = "끝 판이 남은 도시만 돌던 떠돌이 키멘티가, 항구 간판에서도 끝까지가 지워졌다는 말에 마지막 철을 이 도시로 잡았다. 광장에 구경꾼이 모인다."
+end_text_kept = "박수 셋 뒤의 한 줄에 키멘티가 칼을 내렸다. 끝을 보러 온 구경꾼은 끝 없이 끝난 판에도 흩어지지 않았다. 모데스토는 그제야 활자를 짰다, 이름은 크게, 판은 작게."
+end_text_failed = "박수는 키멘티의 돌림에만 쏟아졌다. 끝을 보러 온 구경꾼은 그 이름만 외며 흩어졌고, 모데스토는 판이 끝난 것을 보고서야 그 낱장을 찍었다."
+end_text_declined = "가게는 모데스토의 청을 돌려보냈다. 판을 보지 못한 모데스토는 활자를 짜지 않았고, 키멘티는 제 손으로 쓴 낱장을 광장 벽에 붙였다."
+act = 3

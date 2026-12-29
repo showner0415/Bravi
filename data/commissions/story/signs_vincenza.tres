@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_first_blood"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_first_blood")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "항구 의뢰소 빈첸차"
+dialogue = "항구 의뢰소 빈첸차야. 끝 판을 청한 뱃사람을 건너편에 안 보내고 첫 피로 여기 맡긴다. 상대 쪽은 건너편을 샀는데, 세라피나가 제 간판의 첫 피를 칼로 보인다고 선대. 그 여잔 물러서면 파고든대.
+첫 피 한 줄이면 돼, 얼굴은 두고. 부두에선 물러서는 칼은 칼로 안 쳐 주니까, 멀리 물러서진 마. 세 간판이 손님 하나를 두고 갈리는 판이야."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 2
+success_line = "첫 피로 끝났어. 뱃사람은 제 배에 올랐고, 세라피나는 장부에 진 판을 적더라."
+decline_line = "그래, 건너편엔 안 보내. 내 간판으로 어떻게든 하지."
+fail_line = "첫 피는 세라피나 쪽이야. 뱃사람은 끝 없이 배에 올랐으니 됐어. 값은 못 줘."
+partial_line = "피는 났는데 물러선 칼이 셈에 들었어. 부두 셈대로 덜게."
+haggle_agree_line = "배삯 한 번 값을 얹지."
+haggle_refuse_line = "항구 셈은 거기까지야."

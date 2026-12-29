@@ -137,7 +137,7 @@ func t78_second_opponent() -> String:
 			want = BEATRICE_PATH
 		elif c.resource_path == AFTER_HATTER_PATH or c.resource_path == WASHER_LEDGER_PATH:
 			want = LORENZO_PATH
-		elif c.resource_path.get_file() in ["proxy_challenge.tres", "dyers_3.tres", "appeal_1.tres", "appeal_3.tres", "draper_apron_s1_kept.tres", "draper_apron_s1_failed.tres", "marketday_3.tres", "silvio_weights.tres"]:
+		elif c.resource_path.get_file() in ["proxy_challenge.tres", "dyers_3.tres", "appeal_1.tres", "appeal_3.tres", "draper_apron_s1_kept.tres", "draper_apron_s1_failed.tres", "marketday_3.tres", "silvio_weights.tres", "signs_vincenza.tres"]:
 			want = SERAFINA_PATH
 		elif c.resource_path.get_file() in ["return_hatter.tres", "return_baker.tres", "guild_hat.tres", "hive_pipe.tres", "legs_only_s1_kept.tres", "legs_only_s1_failed.tres", "legs_only_pre_act2.tres", "legs_only_s2.tres", "legs_only_s2_kept.tres", "legs_only_s3.tres", "legs_only_s3_kept.tres", "draper_tent.tres", "usurer_tavern.tres", "nella_pipe.tres", "concetta_stall.tres", "pippo_cap.tres", "fair_2.tres"]:
 			want = BRUNO_PATH
@@ -193,7 +193,7 @@ func t78_second_opponent() -> String:
 			want = "res://data/opponents/opponent_18.tres"
 		elif c.resource_path.get_file() in ["milliner_sleeve.tres", "posted_nino.tres"]:
 			want = "res://data/opponents/opponent_19.tres"
-		elif c.resource_path.get_file() == "ines_crowd.tres":
+		elif c.resource_path.get_file() in ["ines_crowd.tres", "signs_modesto.tres"]:
 			want = "res://data/opponents/opponent_20.tres"
 		var got: String = c.opponent.resource_path if c.opponent != null else "(없음)"
 		if got != want:

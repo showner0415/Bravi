@@ -2049,8 +2049,12 @@ func t486_chapter_twelve_data() -> String:
 		digit_texts.append(cameo.text)
 	for text in digit_texts:
 		_expect(errs, not _has_ascii_digit(text) and not text.contains("\""), "[①] 글에 아라비아 숫자나 큰따옴표가 있다: %s" % text)
-	var last_chapter: StoryChapter = StoryLine.act_last(sched.chapters, 3)
-	_expect(errs, last_chapter != null and String(last_chapter.id) == "posted", "[①] 3막의 마지막 장이 posted가 아니다")
+	var first_act3: StoryChapter = null
+	for entry: StoryChapter in sched.chapters:
+		if entry.act == 3:
+			first_act3 = entry
+			break
+	_expect(errs, first_act3 != null and String(first_act3.id) == "posted", "[①] 3막의 첫 장이 posted가 아니다")
 	# ② 이야기 칸
 	_expect(errs, key.id == &"posted_nino" and key.decline_returns == 2 and key.decline_wait_days == 2 and key.chapter == &"posted" and key.chapter_wait_days == 0 and key.until_day == 0, "[②] 열쇠 이야기의 칸이 2 · 2 · 0 · 0이 아니다")
 	# ③ 의뢰

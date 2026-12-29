@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 458
+const ROW_COUNT := 462
 const KIND_COUNT := 12
 
 
@@ -1038,6 +1038,14 @@ func _rows() -> Array[Dictionary]:
 		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(STORY + "posted_nino.tres", "물러섬",
 		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _attack(20.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# 207의 13장 열쇠(결정 3299): signs_modesto는 r09e_crowd_guild 줄의 꼴 — 맞받음 · 받아넘김 · 한 바퀴 받아냄(키멘티 버릇은 두 타) 한 번씩, 하나 모자라면 -25.
+	rows.append(_row(STORY + "signs_modesto.tres", "박수 참", [_strike(4.0, SR.PARRIED), _attack(10.0, AR.GRAZE, PART.TORSO, {"meet": &"hit"}), _habit_tell(14.0), _strike(15.0, SR.BLOCKED, {"next_strike": 15.8}), _strike(15.8, SR.BLOCKED), _attack(30.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(STORY + "signs_modesto.tres", "박수 둘", [_strike(4.0, SR.PARRIED), _attack(10.0, AR.GRAZE, PART.TORSO, {"meet": &"hit"}), _attack(30.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	# 207의 13장 곁(결정 3301): signs_vincenza는 widow_4 줄 그대로 — 첫 피 + 멀리로 물러섬 금지 -25.
+	rows.append(_row(STORY + "signs_vincenza.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO, left)], win, 100, 100, true))
+	rows.append(_row(STORY + "signs_vincenza.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(8.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
 	rows.append(_row(VARIANTS + "nofri_harvest.tres", "해냄",
 		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "nofri_harvest.tres", "실수",

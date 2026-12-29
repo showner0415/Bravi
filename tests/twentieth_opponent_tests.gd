@@ -568,8 +568,8 @@ func _check_crowd(errs: Array[String]) -> void:
 	var rep := com.reputation_effect
 	if rep.size() != 4 or int(rep.get("accept", -9)) != 0 or int(rep.get("success", -9)) != 2 or int(rep.get("fail", -9)) != -1 or int(rep.get("win", -9)) != 1:
 		errs.append("[⑩] 평판 %s (기대 gambler_tent의 값)" % str(com.reputation_effect))
-	if com.duel_music != &"" or not com.sets_flags.is_empty() or not com.requires_flags.is_empty() or not com.excluded_flags.is_empty() or not com.success_flags.is_empty() or com.partner != null or com.extra_order != null or not com.modifiers.is_empty():
-		errs.append("[⑩] 곡 · 플래그 · 짝 · 덤 · 덧조건이 비어 있지 않다(일정 밖 — 문 자리는 207)")
+	if com.duel_music != &"" or not com.sets_flags.is_empty() or com.requires_flags != PackedStringArray(["chimenti_met"]) or not com.excluded_flags.is_empty() or not com.success_flags.is_empty() or com.partner != null or com.extra_order != null or not com.modifiers.is_empty():
+		errs.append("[⑩] 곡 · 플래그 · 짝 · 덤 · 덧조건이 비어 있지 않다(일정 밖 — 문은 chimenti_met, 207)")
 	if com.conditions.size() != 1 or not com.conditions[0] is DisarmCondition or sister.conditions.size() != 1 or not sister.conditions[0] is DisarmCondition:
 		errs.append("[⑩] 조건이 DisarmCondition 하나가 아니다")
 	else:

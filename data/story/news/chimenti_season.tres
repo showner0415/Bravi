@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"chimenti_season"
+text = "판관 이레네가 초안을 모으던 도시마다 떠돌이 키멘티는 한 철 먼저 떠났다 한다. 이번엔 이 도시로 온다나."
+after_chapter = &"posted"
+wait_days = 8
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

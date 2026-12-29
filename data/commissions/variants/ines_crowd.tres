@@ -37,3 +37,4 @@ fail_line = "칼은 아직 그 사람 손에 있대요. 오라버니가 벌써 �
 partial_line = "부탁드린 대로는 아니었다면서요. 오라버니가 판 앞을 아직 서성여요. 조금 깎을게요."
 haggle_agree_line = "알겠어요, 그 값에 해요. 오라버니가 이름 적기 전에요. 칼만, 피는 안 돼요."
 haggle_refuse_line = "죄송해요, 그 값은 어렵겠어요. 처음 값으로 해요. 덤도 줄여야겠어요."
+requires_flags = PackedStringArray("chimenti_met")

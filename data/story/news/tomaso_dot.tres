@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"tomaso_dot"
+text = "품팔이 토마소는 지금도 칙령을 읽어 줄 때 예외 한 줄 곁의 점에서 말을 멈춘다더라."
+after_chapter = &"posted"
+wait_days = 18
+needs_end = "declined"
+requires_flags = PackedStringArray("story.end.draft.failed")
+excluded_flags = PackedStringArray()

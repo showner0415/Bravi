@@ -604,6 +604,7 @@ const R09I_RECIPES := {
 	"res://data/commissions/chains/dojo_2.tres": {"recipe": {"feint": 1, "habit": 1, "head": 1}, "part": -1, "labels": {"habit": "챙 베기 받아냄"}},
 	"res://data/trials/r09e_crowd_guild.tres": {"recipe": {"meet": 1, "habit": 1, "parry": 1}, "part": -1, "labels": {"habit": "되묻기 받아냄"}},
 	"res://data/commissions/variants/beatrice_show.tres": {"recipe": {"habit": 1, "part": 1, "parry": 1}, "part": 2, "labels": {"habit": "셋째 밀치기 받아냄"}},  # 117(3063)
+	"res://data/commissions/story/signs_modesto.tres": {"recipe": {"meet": 1, "parry": 1, "habit": 1}, "part": -1, "labels": {"habit": "한 바퀴 받아냄"}},  # 207(3299)
 }
 const COMMON_KEYS: Array[String] = ["parry", "head", "lunge"]
 const KIND_WORDS := {"parry": "받아넘기", "head": "머리", "lunge": "뛰어들", "meet": "맞받아", "habit": "받아내", "feint": "헛손질", "sweep": "휩쓸", "cover": "빈 줄"}
@@ -699,7 +700,8 @@ func _check_recipe(errs: Array[String], c: Commission, fl: FlourishCondition) ->
 				_expect(errs, _tier_can(c, tiered, key, int(fl.recipe[key])), "[③ %s] %d단에서 '%s'를 못 한다" % [name, t + 1, key])
 	# ④ 말 규칙
 	var paragraphs := c.dialogue.split("\n", false)
-	var second: String = paragraphs[1] if paragraphs.size() >= 2 else ""
+	# 갈래 있는 장 열쇠는 사연이 한 문단이다(story_text.gd 360행 · 계획 207 결정 3299 — 3076 · 3254의 꼴)
+	var second: String = paragraphs[1] if paragraphs.size() >= 2 else (paragraphs[0] if name == "signs_modesto.tres" else "")
 	for word in ["구경", "박수", "박수를 %s" % COUNT_WORDS.get(fl.claps_needed, "?")]:
 		_expect(errs, second.contains(word), "[④ %s] 둘째 문단에 '%s'이 없다" % [name, word])
 	var all_one := true

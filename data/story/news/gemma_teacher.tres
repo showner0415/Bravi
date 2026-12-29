@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoryNews" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_news.gd" id="1_news"]
+
+[resource]
+script = ExtResource("1_news")
+id = &"gemma_teacher"
+text = "젬마의 곧은 칼은 외가의 도시에서 어머니의 옛 동무에게 배운 것이라 한다."
+after_chapter = &"posted"
+wait_days = 14
+needs_end = ""
+requires_flags = PackedStringArray()
+excluded_flags = PackedStringArray()

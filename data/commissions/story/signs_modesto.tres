@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/flourish_condition.gd" id="3_flourish"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_20.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_flourish"]
+script = ExtResource("3_flourish")
+recipe = Dictionary[String, int]({"meet": 1, "parry": 1, "habit": 1})
+labels = Dictionary[String, String]({"habit": "한 바퀴 받아냄"})
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "인쇄공 모데스토"
+dialogue = "인쇄공 모데스토요. 떠돌이 키멘티가 광장에 구경꾼을 모으고 마지막 끝 판 낱장을 맡겼소. 이름은 크게, 판은 작게 찍으라더이다. 그자는 얼굴을 두 번 스치면 한 바퀴 더 돌리오. 내려오는 칼은 맞받아 찌르고, 오르는 칼은 받아넘기고, 더 도는 칼은 끝까지 받아내면 박수가 터지오. 같은 재주는 한 번까지, 박수를 세 번 받고 끝내 주시오. 끝난 걸 보고서야 활자를 짜겠소."
+opponent = ExtResource("4_opponent")
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_flourish")])
+base_reward = 55
+tip_max = 25
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "박수 셋 뒤에 판이 끝났소. 끝난 걸 봤으니 이제 활자를 짜겠소. 약조한 값이오."
+decline_line = "알겠소. 그 낱장은 찍지 않고 서랍에 두겠소."
+fail_line = "박수가 모자랐소. 구경꾼은 키멘티 이름만 외고 갔소. 드릴 값은 없소."
+partial_line = "판은 끝났는데 박수가 모자랐소. 찍을 줄이 짧아졌으니 덜겠소."
+sets_flags = PackedStringArray("chimenti_met")
