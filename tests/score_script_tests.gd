@@ -21,7 +21,7 @@ const KIND_COUNT := 13
 
 func list(_tree: SceneTree) -> Array:
 	return [
-		{"id": "T490", "name": "대본 채점: 의뢰 쉰다섯 ×(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 조건 타입 열", "fn": t490_score_scripts},
+		{"id": "T490", "name": "대본 채점: 의뢰마다 대본(해냄 · 실수 · 차례 어김 · 종의 앞뒤 · 버릇 받아냄 · 박수) — 점수 띠와 판이 끝나는 이벤트, 모든 조건 타입을 덮음(수는 ROW_COUNT · KIND_COUNT)", "fn": t490_score_scripts},
 	]
 
 

@@ -481,10 +481,10 @@ func t190_day_on_loop() -> String:
 	_check_fourteen_distinct(errs, schedule)
 	var eighth := _stems(schedule.days[7])
 	_expect(errs, eighth != _stems(schedule.days[0]), "[시험의 짜임] 8번째 하루가 실제 day_01과 같다")
-	_check_seven_to_eight(errs, schedule, rules, eighth)
+	_check_seven_to_eight(errs, schedule, rules)
 	_check_restored_days(errs, schedule, rules)
 	_check_after_loop(errs, schedule, rules)
-	_check_tomorrow(errs, schedule, rules, eighth)
+	_check_tomorrow(errs, schedule, rules)
 	_check_flags_survive(errs, schedule, rules)
 	_check_back_to_one(errs, schedule, rules)
 	_expect(errs, _snapshot(_real_schedule()) == before, "실제 일정이 바뀌었다 (처음 %s · 지금 %s)" % [str(before), str(_snapshot(_real_schedule()))])
@@ -500,7 +500,7 @@ func _check_fourteen_distinct(errs: Array[String], schedule: DaySchedule) -> voi
 
 
 ## ① 7일차 아침을 열어 폐점까지 민 뒤 내일과 next_day의 줄이 8번째 하루다.
-func _check_seven_to_eight(errs: Array[String], schedule: DaySchedule, rules: EconomyRules, eighth: PackedStringArray) -> void:
+func _check_seven_to_eight(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
 	var day := _opened(schedule, rules, 7, [])
 	_run_day(day)
 	_expect(errs, day.phase == DayState.Phase.CLOSING, "[①] 7일차가 폐점에 닿지 않음")
@@ -533,7 +533,7 @@ func _check_after_loop(errs: Array[String], schedule: DaySchedule, rules: Econom
 
 
 ## ④ 14일차 폐점의 내일은 8번째 하루이고 tomorrow_guests가 next_day 뒤의 commission_count와 같다.
-func _check_tomorrow(errs: Array[String], schedule: DaySchedule, rules: EconomyRules, eighth: PackedStringArray) -> void:
+func _check_tomorrow(errs: Array[String], schedule: DaySchedule, rules: EconomyRules) -> void:
 	var day := _opened(schedule, rules, 14, [])
 	_run_day(day)
 	_expect(errs, day.phase == DayState.Phase.CLOSING, "[④] 14일차가 폐점에 닿지 않음")
