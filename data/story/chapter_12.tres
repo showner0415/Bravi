@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="StoryChapter" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/story/story_chapter.gd" id="1_chapter"]
+[ext_resource type="Script" path="res://scripts/story/story_branch.gd" id="2_branch"]
+[ext_resource type="Script" path="res://scripts/story/story_cameo.gd" id="3_cameo"]
+
+[sub_resource type="Resource" id="Resource_fallen"]
+script = ExtResource("2_branch")
+id = &"fallen"
+requires_flags = PackedStringArray()
+after_chapter = &"unended"
+after_end = "kept"
+paragraph = "판관이 칙령 첫 장에 자노비 나리의 떨어진 칼을 적었대요. 그걸 보고도 여기로 왔대요."
+
+[sub_resource type="Resource" id="Resource_base"]
+script = ExtResource("2_branch")
+id = &"base"
+requires_flags = PackedStringArray()
+after_chapter = &""
+after_end = ""
+paragraph = "자노비 나리의 칼은 이 가게 앞에서 떨어지지 않았지요. 그래서 여기 칼이라면 끝을 내 줄 거라 믿는대요."
+
+[sub_resource type="Resource" id="Resource_cameo_w1"]
+script = ExtResource("3_cameo")
+flag = "story.end.draft.kept"
+text = "품팔이 토마소가 칙령 앞에 동무들을 모아 날짜와 예외 한 줄을 읽어 주었다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_w2"]
+script = ExtResource("3_cameo")
+flag = "story.end.draft.failed"
+text = "품팔이 토마소가 칙령을 읽어 주다 예외 한 줄 곁의 점 하나에서 말을 멈추었다."
+ends = PackedStringArray("kept", "failed")
+
+[sub_resource type="Resource" id="Resource_cameo_w3"]
+script = ExtResource("3_cameo")
+flag = "story.end.draft.declined"
+text = "품팔이 토마소가 칙령의 날짜를 읽어 주고, 괄호에 묶인 예외 한 줄은 건너뛰었다."
+ends = PackedStringArray("declined")
+
+[sub_resource type="Resource" id="Resource_cameo_w4"]
+script = ExtResource("3_cameo")
+flag = "story.end.draft.kept"
+text = "품팔이 토마소가 칙령의 날짜를 읽어 주고, 곁의 도전장 앞에서는 입을 다물었다."
+ends = PackedStringArray("declined")
+
+[resource]
+script = ExtResource("1_chapter")
+id = &"posted"
+title = "날짜가 붙은 칙령"
+key_tale = &"posted_nino"
+side_tales = Array[StringName]([])
+min_reputation = 20
+min_done = 12
+min_day = 250
+gap_days = 22
+latest_day = 310
+min_knots = 0
+requires_knots = Array[StringName]([])
+requires_flags = PackedStringArray()
+branches = Array[ExtResource("2_branch")]([SubResource("Resource_fallen"), SubResource("Resource_base")])
+cameos = Array[ExtResource("3_cameo")]([SubResource("Resource_cameo_w1"), SubResource("Resource_cameo_w2"), SubResource("Resource_cameo_w3"), SubResource("Resource_cameo_w4")])
+retry_limit = 0
+mood_text = "광장 벽에 날짜가 적힌 칙령과 도전장 한 장이 나란히 붙었다."
+open_text = "판관의 묶인 장부가 칙령의 첫 장이 되어, 칙령이 날짜를 달고 광장 벽에 붙었다. 그날을 기다려 외가의 도시에서 온 칼잡이 젬마가 그 곁에 도전장을 붙였다."
+end_text_kept = "끝을 청한 찌름이 그 자리에서 막히고, 한 줄을 받은 젬마가 칼을 내렸다. 그녀는 도전장을 떼지 않고 끝 칸에 오늘 날짜만 적었다. 니노가 그 칸까지 베꼈다."
+end_text_failed = "젬마가 끝을 청한 찌름은 대답을 받지 못했다. 그녀는 칼을 거두고 도전장 곁에 이 가게 이름을 적었다. 니노는 그 줄도 그대로 베꼈다."
+end_text_declined = "가게는 니노의 청을 돌려보냈다. 젬마의 도전장은 칙령 곁에 그대로 붙었고, 광장에서는 끝을 받아 줄 칼을 찾는 그녀의 이야기가 돈다."
+act = 3

@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 436
+const ROW_COUNT := 438
 const KIND_COUNT := 12
 
 
@@ -1011,6 +1011,11 @@ func _rows() -> Array[Dictionary]:
 	disarm_four_hit.append_array(_gap(27.0, 1.5, AR.GRAZE))
 	rows.append(_row(STORY + "unended_zanobi.tres", "해냄", disarm_four, win, 100, 100, true))
 	rows.append(_row(STORY + "unended_zanobi.tres", "피 먼저", disarm_four_hit, win, 60, 60, true))
+	# 203의 12장 열쇠(결정 3254): posted_nino는 bruno_yard_kept 줄 그대로 — 받아낸 반응 둘(끝 부위 어디든), 물러서 헛치게 하면 안 센다 -25 x 2.
+	rows.append(_row(STORY + "posted_nino.tres", "해냄",
+		[_habit_tell(5.0), _strike(6.0, SR.BLOCKED), _habit_tell(10.0), _strike(11.0, SR.PARRIED), _attack(20.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(STORY + "posted_nino.tres", "물러섬",
+		[_habit_tell(5.0), _strike(6.0, SR.WHIFF), _habit_tell(10.0), _strike(11.0, SR.WHIFF), _attack(20.0, AR.HIT, PART.TORSO)], win, 50, 50, true))
 	rows.append(_row(VARIANTS + "nofri_harvest.tres", "해냄",
 		[_attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "nofri_harvest.tres", "실수",

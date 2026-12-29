@@ -3250,10 +3250,10 @@ func _closing_interlude2_kept() -> String:
 	_story_to_closing(day, 0)
 	_screen(Session.CLOSING_PATH, day)
 	var card := StoryText.closing_card(day.flags, day.schedule.chapters, day.day_number, day.reputation, day.closing_summary(), day.schedule.tales, day.schedule.news)
-	if card.size() != 2 or not card.has("head") or not card.has("mood"):
-		push_error("ui_shots: closing-interlude2-kept의 카드 열쇠가 head · mood뿐이 아니다 %s" % str(card.keys()))
+	if card.size() != 3 or not card.has("head") or not card.has("mood") or not card.has("progress"):
+		push_error("ui_shots: closing-interlude2-kept의 카드 열쇠가 head · mood · progress뿐이 아니다 %s" % str(card.keys()))
 	_check_wall("closing-interlude2-kept", Ui.SCABBARD_UNTIED_PATH)
-	return "폐점: 11장 뒤 막간의 날(221일차) — 카드 head · mood뿐, 끈 없는 벽 칼집"
+	return "폐점: 11장 뒤 막간의 날(221일차) — 카드 head · mood · progress, 끈 없는 벽 칼집"
 
 
 const ENDING_BASE := "칼집의 끈을 풀고 나서야 도시는 조용히 숨을 돌렸고 사람들은 서로의 이름을 다시 불렀다. "

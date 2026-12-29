@@ -254,9 +254,19 @@ static func _final_chapter(schedule: DaySchedule) -> String:
 	return String(schedule.chapters[schedule.chapters.size() - 1].id)
 
 
-## 11장 손이면 일정의 마지막 장, 아니면 막 1의 마지막 장(기존 손은 한 줄도 다르게 돌지 않는다).
+## 11장 손의 대상 — 3막 장이 들어도 막 2의 마지막 장(계획 203 결정 3260).
+static func _act2_last_chapter(schedule: DaySchedule) -> String:
+	if schedule == null:
+		return ""
+	for i in range(schedule.chapters.size() - 1, -1, -1):
+		if int(schedule.chapters[i].act) <= 2:
+			return String(schedule.chapters[i].id)
+	return ""
+
+
+## 11장 손이면 막 2의 마지막 장, 아니면 막 1의 마지막 장(기존 손은 한 줄도 다르게 돌지 않는다).
 static func _target_chapter(hand: String, schedule: DaySchedule) -> String:
-	return _final_chapter(schedule) if ELEVEN_HANDS.has(hand) else _last_chapter(schedule)
+	return _act2_last_chapter(schedule) if ELEVEN_HANDS.has(hand) else _last_chapter(schedule)
 
 
 ## 요약(장 순서대로 선다)에서 막 1의 마지막 장 줄의 위치, 없으면 -1.

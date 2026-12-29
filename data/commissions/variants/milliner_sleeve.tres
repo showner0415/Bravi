@@ -32,3 +32,4 @@ success_line = "소매에 한 줄, 그 사람이 웃으며 계단을 비켜 줬�
 decline_line = "그런가요… 오늘도 덧문을 내리고 기다릴게요."
 fail_line = "소매는 멀쩡하대요. 계단엔 아직 그 사람이 서 있어요. 보수는 못 드려요."
 partial_line = "소매엔 긋긴 했는데 다른 데도 건드렸다면서요. 제가 곤란해져요. 깎을게요."
+requires_flags = PackedStringArray("gemma_met")

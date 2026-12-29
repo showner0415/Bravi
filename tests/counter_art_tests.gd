@@ -63,6 +63,7 @@ const PORTRAITS := {
 	"sandro_gauntlet.tres": "sandro.png", "bruno_yard_kept.tres": "bruno.png", "bruno_yard_failed.tres": "bruno.png", "bruno_yard_declined.tres": "bruno.png",
 	"raffaele_sluice.tres": "raffaele.png", "silvio_pepper.tres": "silvio.png", "lucia_remeasure.tres": "lucia.png", "beatrice_show.tres": "beatrice.png",
 	"draft_nino.tres": "nino.png",
+	"posted_nino.tres": "nino.png",
 	"widow_3.tres": "lucia.png", "adele_record.tres": "adele.png", "tomaso_yardgate.tres": "tomaso.png",
 	"cecilia_drill.tres": "cecilia.png", "taddeo_tent.tres": "taddeo.png", "pippo_cap.tres": "pippo.png",  # 119c(3096)
 	"ottavia_seal.tres": "ottavia.png", "giovanna_inlaw.tres": "giovanna.png", "anselmo_measure.tres": "anselmo.png",

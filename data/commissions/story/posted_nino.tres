@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_19.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nino.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_provoke")
+count = 2
+short_penalty = 25
+finish_part = -1
+hit_penalty = 30
+trigger_note = "붙은 채 상대가 2번 치면"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "필경사 니노"
+dialogue = "니노예요. 제가 베끼는 칙령 곁에 젬마라는 칼잡이가 도전장을 붙였어요. 숨기지 않고 붙였으니 거둘 때도 그러겠대요. 어머니가 여기서 끝을 본 판에 졌는데 장부엔 진 쪽 줄이 지워졌대요. 칙령 전에 그 끝을 청한대요. 그 여자는 붙은 채 두 번 치고 나면 셋째에 곧은 두 찌름으로 끝을 청해요. 일부러 붙어서 그 청을 피하지 말고 두 번 받아내 주세요. 그 뒤 한 줄 깊이 베면 끝이에요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+duel_music = &"mus_duel_grave"
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 55
+tip_max = 25
+reputation_effect = {"accept": 1, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 0
+success_line = "끝을 청한 칼이 대답을 받았어요. 젬마가 도전장 끝에 오늘 날짜를 적었어요. 약조한 값이에요."
+decline_line = "알겠어요. 그 도전장은 칙령 곁에 그대로 둘게요."
+fail_line = "끝을 청한 칼이 대답을 못 받았어요. 젬마는 도전장을 떼지 않았어요. 드릴 값은 없어요."
+partial_line = "한 줄은 났는데 받아낸 게 모자라요. 그 셈도 제가 베껴요. 덜어 드릴게요."
+sets_flags = PackedStringArray("gemma_met")
