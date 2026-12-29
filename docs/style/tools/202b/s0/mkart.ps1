@@ -18,7 +18,7 @@ $art = [ordered]@{
   arms = @(
     [ordered]@{ key = 'armUp'; rotation = 180.0; layers = @((P 'arm_up_sword' @(75.5,915) $k @(76,6) $null -1), (P 'arm_up' @(48.5,248) $k $null $null 3), (P 'arm_up_fist' @(50.5,358) $k $null (TurnOl (FistPts 449 572 664) 0 449 618 398 573) 4)) }
     [ordered]@{ key = 'armThrust'; rotation = 0.0; layers = @((P 'arm_thrust' @(84.5,40) $k $null $null 3), (P 'arm_thrust_fist' @(84.5,-69) $k $null (TurnOl (FistPts 889 350 466) -20 889 408 805 345) 4), (P 'arm_thrust_sword' @(92.5,-145) $k $null $null -1), (P 'arm_thrust_blade' @(9.5,-214) $k @(105,156) $null -1)) }
-    [ordered]@{ key = 'armAim'; rotation = 0.0; layers = @((P 'arm_aim' @(81.5,39) $k $null $null 3), (P 'arm_aim_fist' @(81.5,-82) $k $null @(84,27, 148,27, 160,65, 140,94, 96,94, 76,65) 4), (P 'arm_aim_sword' @(-20.5,-118) $k $null $null -1), (P 'arm_aim_blade' @(-48.5,-121) $k @(180.8,188.4) $null -1)) }
+    [ordered]@{ key = 'armAim'; rotation = 0.0; layers = @((P 'arm_aim' @(159.5,49) $k $null $null 3), (P 'arm_aim_fist' @(159.5,-24) $k $null @(44,61, 100,61, 114,95, 100,132, 44,132, 32,95) 4), (P 'arm_aim_sword' @(160.5,-160) $k $null $null -1), (P 'arm_aim_blade' @(129.5,-183) $k @(62,244) $null -1)) }
   )
 }
 [IO.File]::WriteAllText("$s0\gemma_art_sketch.json", ($art | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))

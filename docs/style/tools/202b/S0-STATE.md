@@ -70,3 +70,11 @@ powershell -ExecutionPolicy Bypass -File bake.ps1 -Only boards   # board-S0-*.pn
 - 가슴의 종이: 견본 기본값 `paper=0`(칸은 남김). 다시 굽고 자름 — `202b-in-front` · `in-parts` · `in-arms-f85`가 종이 없는 새것(`s0\READY-front.txt`). mVest는 `paper,NONE`을 정상으로 낸다. 위의 "종이" 줄 · "다음 첫 걸음" 1은 닫힘.
 - P 자세 후보 셋(`?aim=a|b|c`, 기본은 지금): 값 · 문턱은 `measure-S0.txt` 끝 "P 자세 후보". 모두 문턱 통과. 사용자에게 `%TEMP%\bravi-202b\p-show.html`, 블라인드는 `%TEMP%\eye5\`.
 - 고른 뒤: 나 · 다면 `in-arms-f85`의 armAim 칸이 달라진다(`?aim=`로 굽고 `cutarms-gemma.psd1`의 ArmAim 값을 새로 잰다). `pose_p_tell.arm_deg` · `hold_arm_deg`를 데이터에서 고친다(가 60/68 · 나 50/58 · 다 60/68) 뒤 8513의 골든 절차. A1(팔 생성)은 고른 뒤.
+
+## v1.7 — 다 자세 · 접어 꽂은 장갑 (2026-12-29, 커밋 안 함. 위의 줄보다 앞선다)
+
+- 견본 기본 `armAim` = 다(`?aim=now`가 옛 그림). P 예비 팔 각 60은 견본에만 — `opponent_19.tres`의 `arm_deg` 60 · `hold_arm_deg` 68은 작업 8.
+- 머리: 가운데 가르마 · 빗은 결 · 귀 앞 머리칼(머리와 한 외곽) · 꼬리(받은 전신과 같게). 장갑: 벌어진 손목 자락 두 겹만.
+- 당겨 든 팔은 V로 꺾여 cutarms의 행 자르기가 안 된다 → **시트에서 소매(3번)와 손목 · 주먹 · 칼(4번)을 따로 놓았다**(주먹 · 날밑 · 날을 `AIM_DY` 200px 아래로). `gemma_art.tres`의 주먹 · 날밑 · 날 관절 y는 cutarms 출력 + 200. 생성 시트 A1에서는 3번과 4번의 실제 간격을 재서 그 값을 넣는다(200이 아닐 수 있다).
+- 프롬프트: P1a(`s0\READY-parts.txt`에 호출 명령) · A1a(자세 글 채움. A1a의 첫 참고 그림은 받은 P1 파츠 시트). 두 파일은 호출 전에 커밋한다(계획 8499).
+- 다시 안 구운 것: 견줌 장 `board-S0-*.png` · `p-show` · `s0\cand-*`(옛 그림).

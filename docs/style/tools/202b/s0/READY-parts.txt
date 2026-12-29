@@ -1,0 +1,2 @@
+P1a ready 2026-12-29 19:55:52
+& 'C:\godot\bravi-arttools\docs\style\tools\run-codex.ps1' -Plan 202b -G P1a -Name gemma-parts -Images @('C:\godot\bravi-arttools\docs\style\generated\accepted\gemma-front.png','C:\godot\bravi-arttools\docs\style\generated\in\202b-in-parts.png')

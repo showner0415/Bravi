@@ -242,3 +242,17 @@ Bg 날 free_len 밀착 / 97.1 · 97.7 · 122.1 · 111.5 / >=81 PASS
 처음 그린 나(날 200도 = 위쪽 바깥) · 다(155도)는 겨눔이 더 잘 읽혔으나 (14a)에 걸림(나 칼끝 0.679 · 주먹 0.795, 다 주먹 0.663) — 위로 든 날은 왼 베기 예비의 칼끝(326,236)에, 높은 주먹은 오른 베기 · Q 예비의 주먹에 가까워진다. 세 번 고쳐 통과시킨 꼴은 날이 아래 바깥을 향한다.
 스스로 본 인상: 나가 칼은 가장 크게 읽힌다(그러나 "옆 아래로 내민 넓은 칼"에 가깝고, 정면 겨눔은 약함). 다는 당겨 든 자세로 보이나 비슷하게 옆 아래. 가는 지금보다 겨눔이 약해짐(아래로 늘어뜨림).
 장: %TEMP%\bravi-202b\p-show.html(+ p-show\), 블라인드 %TEMP%\eye5\1~4.png(열쇠 s0\eye5-key.txt).
+
+## v1.7 — P 예비 = 다(견본 기본값), 접어 꽂은 장갑, 가르마 머리 (2026-12-29, Godot 0 · 생성 0 · check 0. compose.ps1 -BowHead 22 -PArm 60 + measure-v0.ps1 — 이 절이 위의 수보다 앞선다)
+
+Bg P 날 free_len(교전 · 밀착) / 81.0 · 105.4px / >=60 · >=81 / PASS
+(g) thrust~p / 주먹 57.8 · 칼끝 199.8 / >=54.3 · 136.9 / PASS (주먹 여유 3.5px)
+(14a) 거리 비 최소 / 주먹 0.875(big~p) · 칼끝 0.854(cutl~p) / >=0.85 / PASS (칼끝 여유 0.004 — S3 · S4에서 다시 잰다)
+얼굴 가림 / p 교전 · 밀착 0, q-engage 1 / <=V0 / PASS; 날이 머리 위 0
+(d) bow-engage 5.8 / >=5.1 / PASS; (f) bow 머리 이동 18.6 · 24.0, 아래 끝 8 · 11 / PASS
+mStraight S=119 W/S 0.874 H/S 0.941 slopes 7.4,7.4,5.6,5.6 gap2 22 F/S 0.975 sym 1/8/9 neck -198 height 532.67 headMid 257.67 hatTop 332.0 / 모두 PASS
+formula19 532.67 (band 531.5..532.7 — 위 끝 여유 0.03), 순위 small 7 big 10 / PASS
+mHead share 14.7%, 꽁지 17% (<=25), 대기 머리 고리 0, hatW/headW 1.06 / PASS
+장갑(접어 꽂음) 1.78% of torso (<=4), y 17..37, 구멍 0 · 손가락 0 / PASS
+칼 sword 1.005, arm_up 0.994, arm_thrust 1.017, arm_aim 103.3u (3.25x, 적기만), 날밑 긴 축 51.8u / PASS
+cutarms: recompose mismatch 0, uncovered 0; cutparts diff 0
