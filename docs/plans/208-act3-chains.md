@@ -1,9 +1,9 @@
 # 계획 208 — 3막 연계 ㉪ 「마지막 철의 도전장」 `cartello` · ㉫ 「칼 맡기는 집」 `deposito` · 테사의 로렌초 판(파일 하나 · 문 `knot.dojo`) · 한 번뿐인 판 넷(253~296일차 · 창 241-270 · 271-300)
 
-- 계획 번호: 208 · 버전 **v2.1** · 2026-12-30(v2.1: 2회차 두 APPROVE의 권고 둘 — `cartello_1` 끝 줄 문장 · `PAIRED` 이름 차례, v1 → v2: 1회차 검토 design D1~D4 · tech T1~T5)
+- 계획 번호: 208 · 버전 **v2.2** · 2026-12-30(v2.2: 작업 0 뒤 메인의 고름 **3318** — 앞의 표 · 글보다 앞선다, v2.1: 2회차 두 APPROVE의 권고 둘 — `cartello_1` 끝 줄 문장 · `PAIRED` 이름 차례, v1 → v2: 1회차 검토 design D1~D4 · tech T1~T5)
 - 개발 단계: 6단계 뒤의 메인 스토리 묶음(진행 중 ①, 3막 뼈대 — 로드맵 `docs/plans/124-act3-roadmap.md` 306행). 새 단계가 아니다. 그림 0장(보나유토 · 테사의 의뢰인 그림은 곁 208b — 그때까지 `NO_PORTRAIT`). 메인이 대신 고르는 묶음이라 고름은 결정 번호로 적는다.
 - 작업 나무: `C:\godot\bravi-story120d`(가지 `story-130`). 모든 경로는 그 나무 아래. **`C:\godot\bravi`의 파일은 읽지도 고치지도 않는다.** 공용 main에만 있는 기능(R12 · R13 — 첫 피의 첫 닿음 · 뜻 · 문밖 줄 · 순간 줄)에 기대지 않는다. 이 계획이 쓰는 조건 종류(차례 · 대련 · 무장 해제 · 받아 주기 · 부위 · 첫 피 · 덧조건 금지 · 밀착에서 끝내기)는 모두 이 가지에 있다(`scripts/commission/` — `sequence_condition.gd` · `spar_condition.gd` · `disarm_condition.gd` · `hold_condition.gd` · `target_part_condition.gd` · `first_blood_condition.gd` · `forbid_condition.gd`(Kind THRUST 0 · RETREAT 1 · TOUCHED 2 · HABIT 3) · `close_finish_condition.gd`(`miss_penalty`)).
-- 번호: 결정 **3309~3317**(실행 줄은 3318부터), 테스트 **T654**(251~300일차 날 목록 + 3막 연계 갈래 — `tests/week2_frame_tests.gd`). 작업 0 ②가 다시 Grep하고 겹치면 다음 빈 번호로 한 번에 옮긴다.
+- 번호: 결정 **3309~3317**(실행 줄은 3319부터), 테스트 **T654**(251~300일차 날 목록 + 3막 연계 갈래 — `tests/week2_frame_tests.gd`). 작업 0 ②가 다시 Grep하고 겹치면 다음 빈 번호로 한 번에 옮긴다.
 - `scripts/` **0줄**, `data/opponents/` 0줄, 새 상대 0, 새 이름 0(보나유토 · 테사는 201이 노트에 세운 이름 — 이 계획이 판에 처음 세운다). 테스트 코드는 고친다(3316 — `chain_tests.gd`의 3막 연계 갈래).
 - 믿는 바탕: 207 끝 `check -Full -Long` `CHECK: OK` 열쇠 **k1-9392ed2**(그 뒤 문서 커밋뿐). 합친 수: tests 518 · `ROW_COUNT` 462 · 의뢰 트리 282 · 상대 20 · UI 217 · 이벤트 골든 80 · 장 13 · `ONE_OFFS` 54 · `load_steps` 470 · `NEW_FACES` 10 · `SAVE_DAYS` 30 · 져 주기 판 12.
 - 이 계획은 **130의 꼴을 본뜬다**(연계 판 = 머리 날 파일 + 이야기, 열쇠 규칙 0 · 1 `PAIRED` · 2 대체, 봇 띠 · 사다리, 커밋 셋). 실행 규칙(구현자에게 줄 것 · TURN 묶음 · 눈 판정)은 `docs/plans/207-chapter13-three-signs.md` "작업 목록" 머리를 가리키고 여기에는 다른 것만 적는다.
@@ -222,6 +222,48 @@
 - **207-8 받음**: 작업 0 ③의 낱말에 "얼굴은 두고"(첫 피 판 둘) · `users !=`.
 - **130-6의 208 몫 닫음 · 남은 몫은 208c로**: 늘 해냄 241-270 +7 · 271-300 +11(작업 0 ⑨ 바탕 · C1 W 실측으로 고침).
 - **113c-1의 208 몫**: 0 — 213이 1~2.
+
+### 3318. 작업 0 뒤의 고름 — **이 절이 3309 값 표 · 3314 · 3315 · 3316 · T490 표 · 글의 초안보다 앞선다**(**메인이 대신 고름** — 작업 0 ③ ④ ⑦, v2.2)
+
+작업 0이 찾은 것: T404 단위 2가 넷(다리 × 08 · 팔 × 05 · 무장 해제 × 01 · 대련 × 11), T559 ⑥에 걸리는 것 둘(01 × 금지 넷째 · 07 × 밀착 셋째), T514 ③ · T572 낱말 빠짐. `cartello_2`를 찌르기 금지로 옮기니 이웃 도전장 `cartello_3`과 같은 금지가 이어져 그 판은 계획의 대체(맞음 금지)로 옮긴다. 판 · 날 · 상대 · 무대 · 보수 · 문은 그대로다.
+
+| 판 | 새 본 조건 · 덧조건 | 본 파일(칸을 베낄 곳) | T404 | T490 두 줄 |
+|---|---|---|---|---|
+| `brine_gate` × 08 | 몸통(2) 스침도 · `graze_penalty 10` | `variants/tomaso_yardgate`에서 `target_part 5 → 2` | `["brine_gate.tres", "inn_1.tres"]` | `benedetto_yard` 두 줄 꼴 |
+| `cartello_1` × 13 | 그대로(차례 손 → 몸통) | 그대로 | 0 | 그대로 |
+| `cobbler_lesson` × 05 | 다리(5) 스침도 · `graze_penalty 10` | `variants/tomaso_yardgate`(상대 · 무대만) | `["cobbler_lesson.tres", "notary_adele_declined.tres"]` | `tomaso_yardgate` 두 줄 |
+| `deposito_1` × 01 | 칼 든 손(4) 유효타만 · `graze_penalty 0` · `hit_penalty 30` | `chains/debt_3`(상대 · 무대 · 연계 칸) | `["deposito_1.tres", "washer_hand.tres"]` | `debt_3` 두 줄 |
+| `cartello_2` × 11 | 대련 셋 + **금지 kind 0**(찌르기 · `penalty_per 25`) — 짝 표 SPAR × THRUST ○ | `chains/fair_2` + `variants/nella_dyke`의 덧조건 칸 | 0 | "해냄" 100 · "한 번 찌름" 75 |
+| `deposito_2` × 16 | 그대로 | 그대로 | `["deposito_2.tres", "leandro_tally.tres"]` | 그대로 |
+| `cartello_3` × 12 | 첫 피 + **금지 kind 2**(맞음 · 25) | `variants/nella_dyke`에서 `kind 0 → 2` | 0 | "해냄" 100 · "한 번 맞음" 75 |
+| `lorenzo_peg` × 03 | 그대로 | 그대로 | `["dojo_4.tres", "lorenzo_peg.tres"]` | 모자 해냄 100 · 몸통 유효타 뒤 모자 70 |
+| `candle_steps` × 10 | 그대로 | 그대로 | `["candle_steps.tres", "cecilia_drill.tres"]` | 그대로 |
+| `cartello_4` × 17 | 그대로 | 그대로 | 0 | 그대로 |
+| `deposito_3` × 01 | 첫 피 + **밀착에서 끝내기**(`miss_penalty 30`) | `chains/fair_3` + `chains/lace_1`의 `CloseFinishCondition` 칸 | 0 | 밀착 100 · 교전 70 |
+| `well_woodpile` × 07 | **무장 해제 셋**(`short_penalty 10 · 25` · `graze_penalty 0`) | `chains/debt_4`(연계 칸 비움) | `["giovanna_inlaw.tres", "well_woodpile.tres"]` | `giovanna_inlaw` 두 줄(해냄 100 · 피 먼저 60) |
+
+- **몫**: 새 종류 · 덧조건 5/12(차례 · 찌르기 · 물러섬 · 맞음 · 밀착 — 서로 다름), 스침도 4/12(`brine_gate` · `cobbler_lesson` · `deposito_2` · `cartello_4`), 덧조건 없는 유효타만 2/12(17% — 2할 이하), 무장 해제 1, 받아 주기 1. 날 차례: 몸통 스침도 → 차례 → 다리 스침도 → 손 유효타만 → 대련+찌르기 → 몸통 스침도+물러섬 → 첫 피+맞음 → 모자 → 받아 주기 → 손 스침도 → 첫 피+밀착 → 무장 해제. T559 ⑥: 11 금지 1 · 12 금지 2 · 16 금지 2 · 01 밀착 1.
+- **표의 줄**(작업 0 ③ 목록에서 바뀌는 것): `T530_FILES` + `well_woodpile.tres`(`deposito_1` 아님) · `R08E_FILES`의 `cartello_3` kind 2, `deposito_3` 줄 없음 · `R09F_FILES` + `"deposito_3": {"main": "first", "mods": [["close"]]}`(`well_woodpile` 아님) · `overlay_tests.gd` 126행 낱말 분기에 TOUCHED "맞지" · `PAIRED` 일곱 줄 · 게이지 판 표(`pool_mod_tests.gd` `R10C2_FILES`)에 `cartello_2` `{"cond": "SPAR", "keep": {"topples_needed": 3, "wound_score": 0}, "mod": ["forbid", 0]}` · `STORY_PLAIN_ONCE` + `lorenzo_peg`(`deposito_1`도 걸리면 함께) · `BASTIANO_ONE_OFFS` + `candle_steps.tres` · `PLANNED_SWAPS` + `cartello_1`. `_chain_fixture`는 인자가 하나라 어김 표본은 `_chain_errors`에 넷째 인자만 넘긴다.
+- **봇**(3315): ⓑ는 `well_woodpile`(07 8단 · 무장 해제 인자)로, ⓕ는 `deposito_3`(01 9단 · 밀착 인자)로 옮기고, `deposito_1`(01 9단)은 `-Counter hand -Finisher off`가 아니라 손 유효타 걸음(`verify.ps1`의 `washer_hand` · `gambler_hand` · `debt_3` 걸음 꼴)으로 한 줄 더 잰다. ⓐ ⓒ ⓓ ⓔ ⓖ는 그대로. 17은 287일차에 5단.
+
+**바뀐 글**(적지 않은 줄 — 첫 문단 · 거절 · 흥정 — 은 "글의 초안" 그대로)
+
+- `brine_gate` 둘째 문단: 몸통에 한 줄만 주세요, 스쳐도 돼요. 다른 데는 스치지도 마세요. 그 양반도 내일 또 성문에 서야 해요.
+  - 해냄: 몸통에 한 줄, 빗금도 받았어요. 통이 풀렸어요. / 부분: 몸통엔 닿았는데 다른 데도 스쳤어요. 조금 덜게요. / 못 해냄: 몸통에 못 닿았어요. 통은 아직 성문에 있어요. 값은 못 드려요.
+- `cartello_1` 둘째 문단: 실비오가 처음 제 이름으로 서명했소. 먼저 칼 든 손에 한 줄, 그다음 몸통에 한 번 제대로요. 몸통을 앞질러 스쳐도 깎겠소. 끝 줄에는 서식대로 끝까지라 적었소. 서식은 내 것이 아니라 도시의 것이오. 이상.
+- `cobbler_lesson` 둘째 문단: 다리에 한 줄만 그어 주세요, 스쳐도 돼요. 다른 데는 스치지도 마세요. 아이들이 담 위에서 볼 거예요.
+  - 해냄: 다리에 한 줄, 깔끔했어요. 다음 달부터 골목에 교실이 서요. / 부분: 다리엔 닿았는데 다른 데도 스쳤어요. 조금 덜게요. / 못 해냄: 다리에 못 닿았어요. 아이들이 담에서 내려갔어요. 값은 못 드려요.
+- `deposito_1` 둘째 문단: 그 사람이 아버지 칼을 맡기러 왔는데 손이 칼자루를 못 놓아요. 칼 든 손에 한 번 제대로요, 스친 건 안 쳐요. 다른 데는 피 내지 말고요. 맡은 칼은 칼집째 잠가요, 다시 쓰일 일이 없게.
+  - 해냄: 손등을 맞고서야 손이 풀렸어요. 그 맑던 날의 칼은 칼집째 잠갔어요. / 부분: 손은 풀렸는데 다른 데도 피가 났어요. 그 맑던 날의 칼은 칼집째 받아 뒀어요. 조금 덜게요. / 못 해냄: 그대로.
+- `cartello_2` 둘째 문단: 피포가 사육제 판의 법으로 답장을 불렀소. 피는 없이, 스치기만으로 세 번 넘어뜨리기요. 넘어진 데를 치면 법을 어긴 것이오. 종이 가면이 뚫리니 찌르지는 마시오. 끝 줄은 그대로 두었소. 이상.
+  - 부분: 넘어뜨린 수가 모자라거나 찌른 칼이 적혔소. 놀이는 섰으나 값은 덜겠소. 이상.
+- `cartello_3` 둘째 문단: 백작은 대리 삯을 집안 돈이 아니라 제 이름으로 달았소. 첫 피에서 멈추되 얼굴은 두고, 한 대도 맞지 마시오. 흠은 마차에 박힌 송곳 하나면 족하다 하오. 이상.
+  - 해냄: 첫 피에서 멈췄고 한 대도 맞지 않았소. 백작의 이름이 섰소. 이상. / 부분: 피는 봤으나 맞은 자국이 적혔소. 값은 덜겠소. 이상.
+- `lorenzo_peg` 둘째 문단의 "모자만 떨궈 주세요, 몸에 피는 내지 말고요." → "모자만 떨궈 주세요, 다른 데는 피 내지 말고요."
+- `deposito_3` 둘째 문단: 맡은 칼은 안 내주는데, 끝을 안 보는 판이라면 하루 빌려줄게요. 첫 피에서 멈추고 얼굴은 두고요. 마당이 좁아 그 칼이 벽에 상하니, 무너뜨린 뒤엔 코앞까지 붙어서 끝내 주세요.
+  - 부분: 피는 봤는데 떨어져서 끝났어요. 칼은 돌아왔으니 조금 덜게요.
+- `well_woodpile` 첫 문단의 "아저씨는 밀착에 붙어 있으면" → "아저씨는 바짝 붙어 있으면". 둘째 문단: 받아넘긴 뒤 손을 쳐서 칼을 세 번 떨어뜨려 주세요. 피는 내지 말고요. 그 손으로 내일도 빵을 구우셔야 해요.
+  - 해냄: 칼이 세 번 떨어졌어요. 장작은 오늘 밤에 옮긴대요. / 부분: 칼은 떨어졌는데 세 번이 안 됐거나 피가 났어요. 조금 덜게요. / 못 해냄: 칼이 안 떨어졌어요. 길은 아직 막혔어요. 값은 못 드려요.
 
 ## 글의 초안
 
