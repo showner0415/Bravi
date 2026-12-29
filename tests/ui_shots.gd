@@ -190,6 +190,7 @@ func _ready() -> void:
 		["select-diamante", _select_diamante],
 		["select-lamberto", _select_lamberto],
 		["select-vincenza", _select_vincenza],
+		["select-gemma", _select_gemma],
 		# 계획 U01 C2: 카운터의 쪽 넘김 셋과 설정의 읽기 탭(결정 6011). 앞 장의 상태를 건드리지 않게 목록 끝에 둔다.
 		["counter-pages-first", _counter_pages_first], ["counter-pages-mid", _counter_pages_mid],
 		["counter-pages-longest", _counter_pages_longest], ["settings-reading", _settings_reading],
@@ -830,6 +831,34 @@ func _select_vincenza() -> String:
 		if not has_dive:
 			push_error("ui_shots: select-vincenza 막는 법에 뛰어들기 줄이 없다")
 	return "연습 선택: 빈첸차 1단(막는 법 5줄 이하 · 밀치기 줄 · 뛰어들기 줄)"
+
+
+## 계획 202 C2: 젬마(열아홉째)를 1단으로 고른 화면. 막는 법이 5줄 이하이고 버릇 줄이 서야 한다.
+func _select_gemma() -> String:
+	var trials := Select.load_trials()
+	var index := -1
+	for i in trials.size():
+		if trials[i].resource_path == "res://data/opponents/opponent_19.tres":
+			index = i
+	if index < 0:
+		push_error("ui_shots: select-gemma 상대 목록에 opponent_19가 없다")
+		index = 0
+	_practice_screen(trials, Select.load_spare_attacks(), CommissionLibrary.load_tree(Select.COMMISSION_DIR))
+	_node.call("pick_opponent", index)
+	var help := _node.find_child("PatternHelp", true, false) as Label
+	if help == null:
+		push_error("ui_shots: select-gemma 막는 법 칸(PatternHelp)이 없다")
+	else:
+		var rows := help.text.split("\n")
+		var has_habit := false
+		for row in rows:
+			if row.begins_with("버릇 — "):
+				has_habit = true
+		if rows.size() > 5:
+			push_error("ui_shots: select-gemma 막는 법이 %d줄이다 (5줄 이하여야 한다)" % rows.size())
+		if not has_habit:
+			push_error("ui_shots: select-gemma 막는 법에 버릇 줄이 없다")
+	return "연습 선택: 젬마 1단(막는 법 5줄 이하 · 버릇 줄)"
 
 
 func _select_many() -> String:

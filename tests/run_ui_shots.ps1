@@ -30,6 +30,7 @@
 # Plan 118 C2 added three real chapter-10 shots: counter-ch10-key, closing-ch10-open, closing-ch10-kept (192 shots in all).
 # Plan 129 C2 added six shots: counter-ch11-key, counter-ch11-retry1, closing-ch11-open, closing-ch11-kept, counter-interlude2-kept, closing-interlude2-kept (198 shots in all; the act-2 interlude counter shot is judged by storyfit as a prologue shot).
 # Plan 200 C4 added one counter shot: counter-ending-lines (209 shots in all; not a storyfit shot - it prints six endingfit lines that are counted and checked for integers, not judged for fit).
+# Plan 202 C2 added one practice-screen shot: select-gemma (210 shots in all; not a story shot, so no storyfit/wearhit line).
 # Judges the run: exit code 0, one "UI SHOTS OK 148" line, no ERROR lines, 148 "size," lines all equal to the
 # resolution (1280x720 without -Resolution). "state," lines say how each scene was posed; they are not judged.
 #
@@ -101,7 +102,7 @@ if (-not (Test-Path -LiteralPath $Godot -PathType Leaf)) {
 $project = Split-Path -Parent $PSScriptRoot
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $errorPattern = '^\s*(USER |)(SCRIPT |SHADER |)ERROR'
-$count = 209
+$count = 210
 
 # The first import may log errors while the project theme reads fonts that are not imported yet: import twice, judge the second.
 if (-not $SkipImport) { cmd /c "`"$Godot`" --headless --path `"$project`" --import 2>&1" | Out-Null }
