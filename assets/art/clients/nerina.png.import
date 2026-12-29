@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cw0tn2c3mtgyi"
-path="res://.godot/imported/gemma.png-9253b06a8386fe3fcc220db2c925dd02.ctex"
+path="res://.godot/imported/nerina.png-077b4d2a22418fb3089727e6e305fa2a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/clients/gemma.png"
-dest_files=["res://.godot/imported/gemma.png-9253b06a8386fe3fcc220db2c925dd02.ctex"]
+source_file="res://assets/art/clients/nerina.png"
+dest_files=["res://.godot/imported/nerina.png-077b4d2a22418fb3089727e6e305fa2a.ctex"]
 
 [params]
 

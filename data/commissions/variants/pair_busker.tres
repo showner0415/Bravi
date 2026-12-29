@@ -64,4 +64,4 @@ haggle_agree_line = "좋아요, 그 값에 하죠. 대신 차례는 꼭 지켜�
 haggle_refuse_line = "모자 돌린 돈이라 그건 과해요. 처음 값으로 하죠."
 partner = ExtResource("8_partner")
 sets_flags = PackedStringArray("fulvio.side_taken")
-excluded_flags = PackedStringArray("fulvio.side_taken", "gemma.side_taken")
+excluded_flags = PackedStringArray("fulvio.side_taken", "nerina.side_taken")

@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="4_forbid"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="5_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="6_stage"]
-[ext_resource type="Texture2D" path="res://assets/art/clients/gemma.png" id="7_portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nerina.png" id="7_portrait"]
 
 [sub_resource type="Resource" id="condition_spar"]
 script = ExtResource("3_spar")
@@ -22,7 +22,7 @@ penalty_per = 25
 
 [resource]
 script = ExtResource("1_commission")
-client_name = "밀짚 장수 젬마"
+client_name = "밀짚 장수 네리나"
 door_hint = "구멍 난 밀짚 더미를 끌고 왔다"
 dialogue = "검술 사범 아고스티노가 장날마다 제자들을 데려와 제 밀짚 더미를 찌르기 과녁으로 써요. 칼은 찌르는 거라나요. 그분은 막기만 하면 꾸짖듯 찔러요.
 사범님과 대련해서 두 번만 무너뜨려 주세요. 찌르지는 말고 베어 스치기만으로요, 베기도 칼이라는 걸 보여야 하니까요. 찌를 때마다 깎을게요. 무너진 분을 치면 안 돼요, 제자들 앞에서 피는 싫어요."

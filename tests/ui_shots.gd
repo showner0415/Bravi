@@ -1076,7 +1076,7 @@ func _counter_after_hatter() -> String:
 	return "카운터: 7일차 뒷이야기 — 굴리엘모가 칼 든 손을 맡긴다"
 
 
-## R13j 편 고르기 하나 더(5509~5515): 16일차 짝 판의 첫 손님(풀비오가 말하고 젬마가 뒤에) · 편을 바꾼 화면 · 19일차 다음 방문 둘. 사연 · 낌새 · 말풍선이 넘치지 않는지.
+## R13j 편 고르기 하나 더(5509~5515): 16일차 짝 판의 첫 손님(풀비오가 말하고 네리나가 뒤에) · 편을 바꾼 화면 · 19일차 다음 방문 둘. 사연 · 낌새 · 말풍선이 넘치지 않는지.
 func _pair_busker_day() -> DayState:
 	var commissions: Array[Commission] = [load(PAIR_BUSKER_PATH), load(USURER_PATH), load(POOR_PATH)]
 	var day := _new_day(commissions)
@@ -1086,14 +1086,14 @@ func _pair_busker_day() -> DayState:
 
 func _counter_pair_busker() -> String:
 	_screen(Session.COUNTER_PATH, _pair_busker_day())
-	return "카운터: 16일차 짝 판(풀비오가 말하고 젬마가 뒤에)"
+	return "카운터: 16일차 짝 판(풀비오가 말하고 네리나가 뒤에)"
 
 
 func _counter_pair_busker_other() -> String:
 	var day := _pair_busker_day()
 	day.switch_side()
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 16일차 쪽을 바꾼 하루(젬마가 말하고 풀비오가 뒤에)"
+	return "카운터: 16일차 쪽을 바꾼 하루(네리나가 말하고 풀비오가 뒤에)"
 
 
 func _counter_straw_stall() -> String:
@@ -1102,16 +1102,16 @@ func _counter_straw_stall() -> String:
 	day.day_number = 19
 	day.flags = PackedStringArray(["fulvio.side_taken"])
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 19일차 다음 방문 — 젬마의 노점(풀비오 편을 든 손)"
+	return "카운터: 19일차 다음 방문 — 네리나의 노점(풀비오 편을 든 손)"
 
 
 func _counter_busker_ballad() -> String:
 	var commissions: Array[Commission] = [load(BUSKER_BALLAD_PATH), load(USURER_PATH), load(POOR_PATH)]
 	var day := _new_day(commissions)
 	day.day_number = 19
-	day.flags = PackedStringArray(["gemma.side_taken"])
+	day.flags = PackedStringArray(["nerina.side_taken"])
 	_screen(Session.COUNTER_PATH, day)
-	return "카운터: 19일차 다음 방문 — 풀비오의 새 노래(젬마 편을 든 손)"
+	return "카운터: 19일차 다음 방문 — 풀비오의 새 노래(네리나 편을 든 손)"
 
 
 func _counter_after_baker() -> String:
@@ -1495,7 +1495,7 @@ func _counter_r13b_splash() -> String:
 
 
 func _counter_r13i2_straw() -> String:
-	return _counter_last_page(STRAW_CREDIT_PATH, 3, "카운터: 3일차 — 밀짚 장수 젬마의 무장 해제(베아트리체 1단, 둘째 문단)")
+	return _counter_last_page(STRAW_CREDIT_PATH, 3, "카운터: 3일차 — 밀짚 장수 네리나의 무장 해제(베아트리체 1단, 둘째 문단)")
 
 
 func _counter_r13k3_bolt() -> String:

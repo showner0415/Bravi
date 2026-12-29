@@ -34,7 +34,7 @@ const SHOTS := [
 	["counter-giovanna", "res://data/commissions/chains/wedding_1.tres"],
 	["counter-benedetto", "res://data/commissions/chains/relic_1.tres"],
 	["counter-taddeo", "res://data/commissions/chains/physician_1.tres"],
-	["counter-gemma", "res://data/commissions/variants/straw_credit.tres"],
+	["counter-nerina", "res://data/commissions/variants/straw_credit.tres"],
 	["counter-fulvio", "res://data/commissions/variants/busker_song.tres"],
 ]
 ## 미끄러짐(0.45초)이 끝나고 한참 뒤에 찍는다.

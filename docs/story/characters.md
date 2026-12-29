@@ -39,7 +39,7 @@
 - 인물(묶음 ㅅ): lucia · giovanna
 - 인물(묶음 ㅇ): ugo
 - 인물(묶음 ㅈ): benedetto · taddeo
-- 인물(묶음 R13i2): gemma · fulvio
+- 인물(묶음 R13i2): nerina · fulvio
 - 다음 묶음은 제 id를 여기 더하고, 노트를 이 파일의 끝에 넣는다.
 
 ## bartolo
@@ -207,7 +207,7 @@
 - 속의 필요: 끝까지 가르치는 사람으로 남는 것. 진 판에도 "박자는 나쁘지 않았다"를 붙이고, 끝을 보는 판에 몰려서도 "끝을 보고 싶은 얼굴은 아니었어요"(1장). 〔판〕
 - 장점이 곧 약점: 법도. 대련과 싸움을 가르는 엄격함이 그를 스승으로 세우고, 같은 체면("빚쟁이와 칼싸움한 늙은이가 된다")이 제 칼로 서지 못하게 해 대리를 사게 한다. 같은 법도가 `data/commissions/chains/physician_3.tres`에서 그를 서른 해 무릎을 봐 준 원로 편에 세운다 — 역병 때 제자들을 본 것은 맞은편의 의사인데도. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 대련(`sparred_master`) 뒤 비토리오가 그 머리를 노리는 판(`dunned_master`)이 선다. 1장 `data/story/chapter_01.tres`의 첫 문단이 그 둘로 갈린다(머리를 노린 칼 / 대련을 서 준 칼 / 빚에 몰린 사람). 도장 연계에서 의뢰인 · 상대로 서고 `knot.dojo`로 문을 다시 연다. 대련을 거절하면 두 플래그가 없어 1장은 "빚에 몰린 사람"으로 연다. 사 간 후추를 다시 달아 보고 광장에서 결투장을 낸 상대(`data/commissions/variants/silvio_scale.tres` — 칼만 떨구는 판)로도 선다 — 도장의 갈림(`knot.dojo`)과 상관없는 판. ⑧ 끝 판(`knot.town_gown`)에서 대학이 부른 학칙 판의 시험관 — 이것도 도장의 갈림과 상관없는 판. ⑫ 끝 판(`knot.physician`)에서 원로가 세운 회관 앞의 칼. 짝 판에서 밀짚 장수 젬마의 칼로 선다(남의 가게를 이름 대 놀리는 노래를 싫어하는 법도 — 풀비오 편을 든 손의 상대). 〔판〕
+  - S0 1막: 대련(`sparred_master`) 뒤 비토리오가 그 머리를 노리는 판(`dunned_master`)이 선다. 1장 `data/story/chapter_01.tres`의 첫 문단이 그 둘로 갈린다(머리를 노린 칼 / 대련을 서 준 칼 / 빚에 몰린 사람). 도장 연계에서 의뢰인 · 상대로 서고 `knot.dojo`로 문을 다시 연다. 대련을 거절하면 두 플래그가 없어 1장은 "빚에 몰린 사람"으로 연다. 사 간 후추를 다시 달아 보고 광장에서 결투장을 낸 상대(`data/commissions/variants/silvio_scale.tres` — 칼만 떨구는 판)로도 선다 — 도장의 갈림(`knot.dojo`)과 상관없는 판. ⑧ 끝 판(`knot.town_gown`)에서 대학이 부른 학칙 판의 시험관 — 이것도 도장의 갈림과 상관없는 판. ⑫ 끝 판(`knot.physician`)에서 원로가 세운 회관 앞의 칼. 짝 판에서 밀짚 장수 네리나의 칼로 선다(남의 가게를 이름 대 놀리는 노래를 싫어하는 법도 — 풀비오 편을 든 손의 상대). 〔판〕
   - S1 막간: 072가 1막의 끝에 니노를 견습으로 받게 한다(① → 072). 늦은 단 하나 — 엇박의 박을 하나 더 세는 짝. 단은 날로 서서(096이 더함) 모든 손에 온다. 갈림은 dojo_4의 해냄 플래그가 아니라 `knot.dojo`다 — dojo_4(`data/commissions/chains/dojo_4.tres`)를 정산하면 결과와 상관없이 문이 다시 열리고, 오르솔라 · 비토리오의 S1도 같은 플래그로 갈린다. `knot.dojo`가 있으면 "문을 연 뒤로 제자 앞에서 박을 늘려 센대요", 없으면(도장 연계를 돌려보내 닫힌 손) "광장에서 박을 센대요". 거절은 따로 갈리지 않는다. 〔노트만 → 096〕
   - S2 2막: (방향) 칙령이 칼을 막자 도장을 칼 없는 박자 수업으로 남길 길을 찾고, 끝을 보는 판에 몰렸던 사람으로 판관 앞에 선다. 〔노트만 → 097〕
   - S3 3막: (방향) 칙령의 날, "무너진 사람을 치는 건 싸움"이라는 제 법도로 루도비코의 판을 말린다. 〔노트만 → 3막〕
@@ -574,13 +574,13 @@
 - 한 번의 놀라움: 역병 때 떠난 원로에게 다음 역병엔 둘이 남자고 청한다 — 남은 사람이 떠난 사람을 탓하지 않는 단 한 번. `data/commissions/chains/physician_3.tres` 사연(해냄 "원로가 등불을" · 못 해냄 "청은 했소"). 복선 `data/commissions/chains/physician_1.tres` "역병 한 해에 볼 피는 다 봤소". 〔판〕
 - 나오는 판: `data/commissions/chains/physician_1.tres` · `data/commissions/chains/physician_2.tres` · `data/commissions/chains/physician_3.tres` · 소식 `data/story/news/physician_queue.tres`
 
-## gemma
-- 이름: 젬마 — 「밀짚 장수 젬마」 · 곁 의뢰인(날 목록 한 판, R13i2)
+## nerina
+- 이름: 네리나 — 「밀짚 장수 네리나」 · 곁 의뢰인(날 목록 한 판, R13i2)
 - 겉의 바람: 석 달 치 밀짚 띠 값을 받는 것 — 피 없이 칼만 두 번 떨어뜨려 셈을 받아 낸다(`data/commissions/variants/straw_credit.tres`). 〔판〕
 - 속의 필요: 값보다 거래가 남는 것. 성 안에서 제 밀짚을 사는 가게가 베아트리체네 하나라 이기되 손님을 잃으면 안 된다 — 같은 판 사연 "피를 보면 장사도 끝나요". 〔판〕
 - 장점이 곧 약점: 참을성. 석 달 외상을 기다려 준 참을성이 하나뿐인 손님을 지켰고, 같은 참을성이 값을 석 달이나 떼이게 했다(사연 "석 달째"). 같은 참을성이 `data/commissions/variants/pair_straw.tres`에서 '칼도 참아 주세요'가 된다. 〔비침〕
 - 바뀜의 궤적:
-  - S0 1막: 3일차 `data/commissions/variants/straw_credit.tres`(× 베아트리체 — 무장 해제 둘). 돌려보내면 밀짚을 장터에 따로 내다 팔고 외상은 그대로 남는다(거절 줄). 16일차 짝 판 `data/commissions/variants/pair_straw.tres`(풀비오의 짝 — × 세라피나, 받아 주기 여섯)에서 편이 갈린다(`gemma.side_taken` / `fulvio.side_taken`). 풀비오 편을 든 손에는 19일차 `data/commissions/variants/straw_stall.tres`(× 코르넬리아, 관중 앞에서 — 그 악사의 셈을 배워 장터에 노점을 냄, `gemma.stall_taken`)로 온다. 둘 다 돌려보내면 남는 플래그가 없다. 〔판〕
+  - S0 1막: 3일차 `data/commissions/variants/straw_credit.tres`(× 베아트리체 — 무장 해제 둘). 돌려보내면 밀짚을 장터에 따로 내다 팔고 외상은 그대로 남는다(거절 줄). 16일차 짝 판 `data/commissions/variants/pair_straw.tres`(풀비오의 짝 — × 세라피나, 받아 주기 여섯)에서 편이 갈린다(`nerina.side_taken` / `fulvio.side_taken`). 풀비오 편을 든 손에는 19일차 `data/commissions/variants/straw_stall.tres`(× 코르넬리아, 관중 앞에서 — 그 악사의 셈을 배워 장터에 노점을 냄, `nerina.stall_taken`)로 온다. 둘 다 돌려보내면 남는 플래그가 없다. 〔판〕
   - S1 막간: (방향) 노점이 자리를 잡아 베아트리체 말고도 사는 사람이 는다 — 노점이 없는 손에는 처음 연다. 〔노트만 → 3막〕
   - S2 2막: (방향) 칙령 뒤 칼 대신 장부로 외상을 받는 길을 배운다. 〔노트만 → 3막〕
   - S3 3막: (방향) 칙령의 날 광장의 구경꾼에게 밀짚 모자를 판다. 〔노트만 → 3막〕
@@ -594,8 +594,8 @@
 - 속의 필요: 제 노래가 옳았다고 사람들이 손뼉으로 말해 주는 것 — 그에게는 이기는 것보다 박수가 셈이다(사연 "박수 없이 이기면 제 노래가 져요"). 〔판〕
 - 장점이 곧 약점: 남을 웃기는 입. 놀림 노래가 그의 구경꾼을 모았고, 같은 노래가 결투장을 불렀다(사연 첫 문단). 같은 입이 `data/commissions/variants/pair_busker.tres`에서 편을 들어 준 사람의 장사를 기울게 했다. 〔판〕
 - 바뀜의 궤적:
-  - S0 1막: 9일차 `data/commissions/variants/busker_song.tres`(× 베아트리체 — 관중 앞에서 박수 둘). 돌려보내면 노래를 멈추지 않고 류트를 더 크게 켠다(거절 줄). 16일차 짝 판 `data/commissions/variants/pair_busker.tres`(목록 쪽 — × 아고스티노, 차례)에서 편이 갈린다(`fulvio.side_taken` / `gemma.side_taken`). 젬마 편을 든 손에는 19일차 `data/commissions/variants/busker_ballad.tres`(× 로렌초, 무장 해제 둘 — 남의 가게 노래를 접고 의뢰소 노래만, 끝 소절은 멋쟁이 칼이 떨어지는 대목, `fulvio.ballad_taken`)로 온다. 둘 다 돌려보내면 남는 플래그가 없다. 〔판〕
-  - S1 막간: (방향) 의뢰소의 판을 지은 노래가 광장에 퍼진다 — 젬마 편을 안 든 손에서는 그 노래를 처음 짓는다. 〔노트만 → 3막〕
+  - S0 1막: 9일차 `data/commissions/variants/busker_song.tres`(× 베아트리체 — 관중 앞에서 박수 둘). 돌려보내면 노래를 멈추지 않고 류트를 더 크게 켠다(거절 줄). 16일차 짝 판 `data/commissions/variants/pair_busker.tres`(목록 쪽 — × 아고스티노, 차례)에서 편이 갈린다(`fulvio.side_taken` / `nerina.side_taken`). 네리나 편을 든 손에는 19일차 `data/commissions/variants/busker_ballad.tres`(× 로렌초, 무장 해제 둘 — 남의 가게 노래를 접고 의뢰소 노래만, 끝 소절은 멋쟁이 칼이 떨어지는 대목, `fulvio.ballad_taken`)로 온다. 둘 다 돌려보내면 남는 플래그가 없다. 〔판〕
+  - S1 막간: (방향) 의뢰소의 판을 지은 노래가 광장에 퍼진다 — 네리나 편을 안 든 손에서는 그 노래를 처음 짓는다. 〔노트만 → 3막〕
   - S2 2막: (방향) 칙령이 결투를 막자 광장에 칼 대신 노래 겨루기를 연다. 〔노트만 → 3막〕
   - S3 3막: (방향) 칙령의 날 구경꾼 앞에서 노래로 판을 연다. 〔노트만 → 3막〕
   - S4 엔딩 뒤: (방향) 광장의 노래에 의뢰소의 판들이 남는다. 〔노트만 → 3막〕

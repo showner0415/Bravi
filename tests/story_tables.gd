@@ -70,7 +70,7 @@ const CHARACTERS := {
 	"체칠리아": "cecilia", "레안드로": "leandro", "실비오": "silvio", "마테오": "matteo",
 	"피포": "pippo", "오타비아": "ottavia", "산드로": "sandro", "루치아": "lucia", "조반나": "giovanna",
 	"베네데토": "benedetto", "타데오": "taddeo", "페루초": "ferruccio", "마르치아": "marzia", "우고": "ugo",
-	"젬마": "gemma", "풀비오": "fulvio",
+	"네리나": "nerina", "풀비오": "fulvio",
 }
 ## id → 갈래(결정 2193): recurring_opponent · recurring_client · main · guest · planned. 예정 인물이 데이터에 서면 그 계획이 갈래를 바꾼다.
 const CHARACTER_KINDS := {
@@ -81,7 +81,7 @@ const CHARACTER_KINDS := {
 	"cecilia": "main", "leandro": "main", "silvio": "main", "matteo": "main",
 	"pippo": "main", "ottavia": "main", "sandro": "main", "lucia": "main", "giovanna": "main",
 	"benedetto": "main", "taddeo": "main", "ferruccio": "recurring_opponent", "marzia": "recurring_opponent", "ugo": "recurring_opponent",
-	"gemma": "guest", "fulvio": "guest",
+	"nerina": "guest", "fulvio": "guest",
 }
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 지금은 없다. 항목은 의뢰 파일 하나에만 쓰인다.
 const UNNAMED: Array[String] = []

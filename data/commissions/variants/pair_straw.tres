@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_04.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
-[ext_resource type="Texture2D" path="res://assets/art/clients/gemma.png" id="6_portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nerina.png" id="6_portrait"]
 [ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_hold"]
@@ -30,7 +30,7 @@ line = "그 여자 칼이 일곱 번을 와도 당신한테는 밀짚 한 오라
 [resource]
 script = ExtResource("1_commission")
 moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
-client_name = "밀짚 장수 젬마"
+client_name = "밀짚 장수 네리나"
 dialogue = "고마운 뜻인 건 알아요. 그런데 노래 뒤로 장터에서 제 밀짚을 외상 밀짚이라 불러요. 제 편이시면 저 사람은 건너편 세라피나를 산대요. 그 여자는 물러서면 파고든대요.
 석 달을 참았으니 칼도 참아 주세요. 그 칼을 여섯 번 받아 낸 다음에 이겨 주세요. 다 받기 전엔 칼을 대지 마세요. 모자 가게가 망하면 제 밀짚 살 데도 없어요."
 opponent = ExtResource("4_opponent")
@@ -49,4 +49,4 @@ fail_line = "끝내 못 이기셨다니 장터 나가기가 무섭네요. 보수
 partial_line = "이기긴 했는데 다 받기 전에 칼을 댔다더라고요. 그만큼 덜게요."
 haggle_agree_line = "그 값에 해요. 대신 먼저 치시면 안 돼요."
 haggle_refuse_line = "밀짚 값으론 그건 어려워요. 처음 값으로 해요. 덤도 줄일게요."
-sets_flags = PackedStringArray("gemma.side_taken")
+sets_flags = PackedStringArray("nerina.side_taken")

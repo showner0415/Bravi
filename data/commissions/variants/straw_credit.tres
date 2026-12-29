@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/commission/disarm_condition.gd" id="3_disarm"]
 [ext_resource type="Resource" path="res://data/opponents/opponent_06.tres" id="4_opponent"]
 [ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
-[ext_resource type="Texture2D" path="res://assets/art/clients/gemma.png" id="6_portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nerina.png" id="6_portrait"]
 [ext_resource type="Script" path="res://scripts/commission/moment_line.gd" id="7_moment"]
 
 [sub_resource type="Resource" id="condition_disarm"]
@@ -33,7 +33,7 @@ line = "그 여자 칼을 받아넘기고 또 받아넘기셨대요. 밀짚 띠 
 [resource]
 script = ExtResource("1_commission")
 moment_lines = Array[ExtResource("7_moment")]([SubResource("moment_1"), SubResource("moment_2")])
-client_name = "밀짚 장수 젬마"
+client_name = "밀짚 장수 네리나"
 door_hint = "손끝에 밀짚 부스러기가 붙어 있다"
 dialogue = "모자 가게 베아트리체가 제 밀짚 띠를 석 달째 외상으로 가져가요. 값을 달라 했더니 결투장을 내밀었어요. 그 여자는 소매를 두 번 스치면 챙 베기로 위를 두 번 벤다네요.
 하나뿐인 단골이라 피를 보면 장사도 끝나요. 칼만 두 번 떨어뜨려 주세요. 휘두르는 척이 섞이니 처음 내민 칼은 받지 마세요. 진짜 베기를 받아넘기면 칼이 튕겨요. 그때 칼 쥔 손을 치세요."
