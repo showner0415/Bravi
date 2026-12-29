@@ -7,13 +7,13 @@
 	Ignore = @(
 		'docs/*', '*.md', '.claude/*', '.gitignore', '.gitattributes', '.editorconfig', 'tools/*',
 		'assets/fonts/*.txt', 'play.ps1', '*.bat', 'measure-*.txt', 'icon.svg', 'icon.svg.import',
-		'tests/wait_turn.ps1', 'tests/turn_queue_check.ps1','tests/golden_day_diff.ps1', 'tests/golden_mark_diff.ps1', 'tests/shot_diffbox.ps1', 'tests/curve_check_report.ps1',
+		'tests/wait_turn.ps1', 'tests/turn_queue_check.ps1', 'tests/check_untildone_check.ps1','tests/golden_day_diff.ps1', 'tests/golden_mark_diff.ps1', 'tests/shot_diffbox.ps1', 'tests/curve_check_report.ps1',
 		'tests/feel_shots.*', 'tests/run_feel_shots.ps1', 'tests/boar_rig_shots.*', 'tests/run_boar_rig_shots.ps1', 'tests/client_shots.*', 'tests/run_client_shots.ps1',
 		'tests/hand_shots.*', 'tests/run_hand_shots.ps1', 'tests/run_frame_probe.ps1', 'tests/long_frame_probe.*','tests/run_stage_shots.ps1', 'tests/run_event_digest.ps1'
 	)
 
 	# Q02h D1: paths that are left out of the cache key when selection would also ignore them (check.ps1 Test-KeyDrop); a doc-only change keeps the key and the records.
-	CacheKeyDrop = @('*.md', '*.txt', 'tests/wait_turn.ps1', 'tests/turn_queue_check.ps1')
+	CacheKeyDrop = @('*.md', '*.txt', 'tests/wait_turn.ps1', 'tests/turn_queue_check.ps1', 'tests/check_untildone_check.ps1')
 
 	Full = @(
 		'scripts/duel/duel_core.gd', 'scripts/duel/duel_record.gd', 'scripts/duel/duel_rules.gd', 'scripts/duel/duel_types.gd', 'scripts/duel/duel_summary.gd',
