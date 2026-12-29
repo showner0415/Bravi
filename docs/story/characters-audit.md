@@ -137,10 +137,10 @@
 | 202 **끝**(2026-12-29, 결정 3240~3253) | 0 | **끝** — gemma 칼과 사연 〔판〕 · S1 〔비침〕 | 상대 파일 · 되풀이 판(일정 밖) |
 | 203 **끝**(2026-12-29) | 6 → 0 | **끝** — nino · tomaso S3 · gemma 겉 · 장점 · S0 · S2 〔판〕(덤: gemma S1 〔비침〕 → 〔판〕, 3249) | S0의 "어머니의 옛 동무" 한 구절은 207로, nino S3의 17장 구절은 220으로 |
 | 204 **끝**(2026-12-29, 결정 3262~3270) | 3 → 0 | **끝** — ines · clara · gasparo S3 〔판〕 | — |
-| 205 | 4 | emilio · orsola · vittorio S3 · lorenzo S2 남은 칸 | — |
+| 205 **끝**(2026-12-29, 결정 3272~3281) | 4 → 0 | **끝** — emilio · orsola · vittorio S3 〔판〕. lorenzo S2 남은 칸은 208로(3281: 그 한 문장은 도장 매듭 손에게는 거짓이라 205의 같은 판 사본에 싣지 못함 — 208이 사본 하나 더 또는 글 갈래로 고름) | — |
 | 206 | 2 | chimenti 칼과 사연 · S1 | 상대 파일 · 되풀이 판(일정 밖) |
 | 207 | 8 | serafina · vincenza · modesto S3 · irene S0 · chimenti 겉 · 장점 · S0 · S2 | — |
-| 208 | 22 | bartolo · bruno · lorenzo · leandro · silvio · pippo S3 · bonaiuto 여덟 · tessa 여덟 | 새 의뢰인 둘 |
+| 208 | 23 | bartolo · bruno · lorenzo · leandro · silvio · pippo S3 · bonaiuto 여덟 · tessa 여덟 · lorenzo S2 남은 칸(205에서 옴, 3281) | 새 의뢰인 둘 |
 | 209 | 8 | boar · nella · raffaele · cecilia · matteo · ottavia · taddeo · prudenza S3 | — |
 | 211 | 1 | benedetto S3 | — |
 | 213 | 22 | bastiano · giovanna · concetta S3 · gemma 속 · 놀라움 · S3 · uliva 여덟 · jacopo 여덟 | 새 의뢰인 둘 |
