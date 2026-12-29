@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 438
+const ROW_COUNT := 446
 const KIND_COUNT := 12
 
 
@@ -230,9 +230,18 @@ func _rows() -> Array[Dictionary]:
 	# 102의 같은 판 S2(결정 2817): milliner_hold_s2는 milliner_hold_s1_done의 사건 · 띠(100 / 45)를 경로만 바꿔 쓴다. before 셋과 112b의 막 사본 둘(milliner_hold_s2_pre_mask · first_blood_usurer_s2_pre_exam)은 글까지 same_as와 같아 줄이 없다.
 	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "해냄", held, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "milliner_hold_s2.tres", "실수", rash, win, 45, 45, true))
+	# 204 3266의 milliner_hold_s3(결정 3266): milliner_hold_s2와 같은 판이라 같은 사건 · 띠(100 / 45). milliner_hold_s3_pre_mask는 milliner_hold_s2_pre_mask와 같은 까닭(글까지 milliner_hold_s3과 같은 막 사본)으로 줄이 없다.
+	rows.append(_row(VARIANTS + "milliner_hold_s3.tres", "해냄", held, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "milliner_hold_s3.tres", "실수", rash, win, 45, 45, true))
 	# 112b 2943의 clara_mask_s2(머리 지정 · hit_penalty 30 · graze_penalty 0): 해냄은 머리 유효타 한 번, 실수는 몸통 유효타 뒤 머리.
 	rows.append(_row(VARIANTS + "clara_mask_s2.tres", "해냄", [_attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "clara_mask_s2.tres", "실수", [_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
+	# 204의 clara_mask_s3(결정 3266): clara_mask_s2와 같은 판 값이라 같은 사건 · 띠.
+	rows.append(_row(VARIANTS + "clara_mask_s3.tres", "해냄", [_attack(9.0, AR.HIT, PART.HEAD)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "clara_mask_s3.tres", "실수", [_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD)], win, 70, 70, true))
+	# 204의 throw_match_s3(결정 3264): 칼 든 손 · graze_penalty 0 · hit_penalty 30이라 유효타만 본다 — 다른 데의 스침은 셈하지 않고, 다른 데의 유효타는 −30.
+	rows.append(_row(VARIANTS + "throw_match_s3.tres", "해냄", [_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "throw_match_s3.tres", "실수", [_attack(5.0, AR.HIT, PART.TORSO), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 70, 70, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "해냄", disarm_ok, win, 100, 100, true))
 	rows.append(_row(CHAINS + "relic_4.tres", "실수", disarm_bad, timeout, 20, 20, false))
 	var disarm_shorts: Array = []
@@ -336,8 +345,8 @@ func _rows() -> Array[Dictionary]:
 		_throw_events(17, _strike(17.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 70, 70, false, 18.0))
 	# R09b(결정 5120 · 5121): 치지 않고 막기만 하다 막으려다 맞아 지면 닿음 한 줄(+15)만 남는다.
 	rows.append(_row(THROW_PATH, "막기만", _throw_guard_only(DT.Situation.WRONG_GUARD), DT.EndReason.PLAYER_DEFEATED, 85, 85, false, 40.0))
-	# 102의 같은 판 S2 둘(결정 2817): throw_match_s2 · throw_bet_s2는 THROW_PATH의 사건 · 띠(100 / 70)를 경로만 바꿔 쓴다(결정 5121로 wrong_guard_suspicion 0).
-	for s2_name: String in ["throw_match_s2.tres", "throw_bet_s2.tres"]:
+	# 102의 같은 판 S2 둘(결정 2817): throw_match_s2 · throw_bet_s2는 THROW_PATH의 사건 · 띠(100 / 70)를 경로만 바꿔 쓴다(결정 5121로 wrong_guard_suspicion 0). 204의 throw_bet_s3(결정 3265)도 같은 판이다.
+	for s2_name: String in ["throw_match_s2.tres", "throw_bet_s2.tres", "throw_bet_s3.tres"]:
 		rows.append(_row(VARIANTS + s2_name, "해냄",
 			_throw_events(31, _strike(31.0, SR.HIT, {"situation": DT.Situation.WRONG_GUARD})), DT.EndReason.PLAYER_DEFEATED, 100, 100, false, 33.0))
 		rows.append(_row(VARIANTS + s2_name, "실수",

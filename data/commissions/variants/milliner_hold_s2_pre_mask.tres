@@ -34,4 +34,4 @@ decline_line = "그래요. 겨룸은 다음 장날로 미뤄 둘게요."
 fail_line = "그 여자가 아직 칼을 들고 서 있어요. 겨룸이 흐지부지됐네요. 보수는 못 드려요."
 partial_line = "먼저 칼이 닿았다고들 해요. 제가 법도를 어긴 꼴이 됐으니 깎을게요."
 requires_flags = PackedStringArray("story.act.2")
-excluded_flags = PackedStringArray("knot.carnival")
+excluded_flags = PackedStringArray("knot.carnival", "story.act.3")

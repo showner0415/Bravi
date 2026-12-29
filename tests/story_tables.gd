@@ -84,6 +84,26 @@ const CROSSOVER := {
 	"debt_4": {"who": ["opponent_11.tres"], "decision": 3180},
 	"fair_1": {"who": ["opponent_07.tres"], "decision": 3181},
 	"fair_2": {"who": ["opponent_02.tres"], "decision": 3181},
+	# 결정 3264 · 3267: 204가 throw_match_s3(08) · draper_proxy(16) · bet_witness(17)를 꼬리에 세워 세 상대가 되풀이 상대가 됨
+	"debt_2": {"who": ["opponent_08.tres"], "decision": 3264},
+	"ferry_3": {"who": ["opponent_08.tres"], "decision": 3264},
+	"guild_matteo": {"who": ["opponent_08.tres"], "decision": 3264},
+	"hearing_anselmo": {"who": ["opponent_08.tres"], "decision": 3264},
+	"inn_1": {"who": ["opponent_08.tres"], "decision": 3264},
+	"lace_1": {"who": ["opponent_08.tres"], "decision": 3264},
+	"lace_4": {"who": ["opponent_08.tres"], "decision": 3264},
+	"lastsheath_1": {"who": ["opponent_08.tres"], "decision": 3264},
+	"marketday_4": {"who": ["opponent_08.tres"], "decision": 3264},
+	"veteran_3": {"who": ["opponent_08.tres"], "decision": 3264},
+	"debt_3": {"who": ["opponent_16.tres"], "decision": 3267},
+	"draft_nino": {"who": ["opponent_16.tres"], "decision": 3267},
+	"leaflet_4": {"who": ["opponent_16.tres"], "decision": 3267},
+	"purse_nella": {"who": ["opponent_16.tres"], "decision": 3267},
+	"vineyard_1": {"who": ["opponent_16.tres"], "decision": 3267},
+	"vineyard_4": {"who": ["opponent_16.tres"], "decision": 3267},
+	"widow_3": {"who": ["opponent_16.tres"], "decision": 3267},
+	"league_leandro": {"who": ["opponent_17.tres"], "decision": 3267},
+	"vineyard_3": {"who": ["opponent_17.tres"], "decision": 3267},
 }
 ## 한 조합 열쇠를 나눠 쓰는 의뢰 파일 쌍(파일 이름 정렬, 결정 번호).
 const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_bet.tres", "throw_match.tres"], 813],
@@ -197,12 +217,14 @@ const NEW_FACES := {
 	"opponent_19": {"first_tale": "posted_nino", "gate": "gemma_met", "decision": 3257},
 }
 
-## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827). `act_gate`(막 문)가 있으면 before의 excluded는 [gate, act_gate]이고 막 문만 선 손에게 `act_copy`(`act_same_as`와 같은 판 · 같은 글, requires [act_gate] · excluded [gate])가 선다. `late_gate`(늦은 문)가 있으면 step_base 묶음(S0 · kept · failed)의 excluded에 late_gate가 들고 문과 늦은 문이 선 손에게 `late_copy`(step_base와 같은 판, 첫 문단이 다름, requires [gate, late_gate])가 선다. 둘 다 그 문 자리 묶음의 맨 끝(결정 2942 · 2943).
+## 문 자리(결정 2271): 새 얼굴의 되풀이 묶음이 문이 선 손에게 이어받는 자리. before는 same_as의 같은 판 사본이고 excluded_flags에 문 하나뿐. `s2_same_duel`이 참이면 step_base도 same_as와 같은 판 사본이다(2821). `s2_end_split`({flag, path})이 있으면 장 끝 표시로 갈리는 둘째 S2 — step_base는 `excluded [flag]`, 둘째는 `requires [gate, flag]`, 목록에서 step_base 바로 뒤(2827). `act_gate`(막 문)가 있으면 before의 excluded는 [gate, act_gate]이고 막 문만 선 손에게 `act_copy`(`act_same_as`와 같은 판 · 같은 글, requires [act_gate] · excluded [gate])가 선다. `late_gate`(늦은 문)가 있으면 step_base 묶음(S0 · kept · failed)의 excluded에 late_gate가 들고 문과 늦은 문이 선 손에게 `late_copy`(step_base와 같은 판, 첫 문단이 다름, requires [gate, late_gate])가 선다. 둘 다 그 문 자리 묶음의 맨 끝(결정 2942 · 2943). `act3_gate`(3막 문 `story.act.3`)가 있으면 `act3_copy`는 step_base의 requires + [act3_gate]인 3막 사본(excluded 없음), `act3_same_duel`이 참이면 step_base와 같은 판이고 거짓이면 의뢰인 이름 · 그림만 같다. act_copy가 있는 줄은 `act3_alt`(`act3_alt_same_as`와 같은 판 · 같은 글, requires [act_gate, act3_gate] · excluded [gate])가 문 없는 3막 손에게 선다. 이 줄의 step_base · act_copy · late_copy · s2_end_split 사본의 excluded에는 act3_gate가 끝에 든다(결정 3263).
 const DOOR_SLOTS := [
 	{"before": "res://data/commissions/variants/milliner_hold_pre_mask.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
 		"step_base": "res://data/commissions/variants/clara_mask.tres", "gate": "knot.carnival", "decision": 2271,
 		"act_gate": "story.act.2", "act_copy": "res://data/commissions/variants/milliner_hold_s2_pre_mask.tres", "act_same_as": "res://data/commissions/variants/milliner_hold_s2.tres",
-		"late_gate": "knot.inn", "late_copy": "res://data/commissions/variants/clara_mask_s2.tres"},
+		"late_gate": "knot.inn", "late_copy": "res://data/commissions/variants/clara_mask_s2.tres",
+		"act3_gate": "story.act.3", "act3_copy": "res://data/commissions/variants/clara_mask_s3.tres", "act3_same_duel": true,
+		"act3_alt": "res://data/commissions/variants/milliner_hold_s3_pre_mask.tres", "act3_alt_same_as": "res://data/commissions/variants/milliner_hold_s3.tres"},
 	{"before": "res://data/commissions/variants/first_blood_pre_gown.tres", "same_as": "res://data/commissions/first_blood.tres",
 		"step_base": "res://data/commissions/variants/draper_gown.tres", "gate": "knot.town_gown", "decision": 2560},
 	{"before": "res://data/commissions/variants/first_blood_usurer_pre_exam.tres", "same_as": "res://data/commissions/variants/first_blood_usurer.tres",
@@ -211,11 +233,14 @@ const DOOR_SLOTS := [
 	{"before": "res://data/commissions/variants/bet_head_pre_hand.tres", "same_as": "res://data/commissions/variants/bet_head.tres",
 		"step_base": "res://data/commissions/variants/bet_hand.tres", "gate": "knot.relic", "decision": 2560},
 	{"before": "res://data/commissions/variants/throw_match_pre_act2.tres", "same_as": "res://data/commissions/variants/throw_match_s1_late.tres",
-		"step_base": "res://data/commissions/variants/throw_match_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+		"step_base": "res://data/commissions/variants/throw_match_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817,
+			"act3_gate": "story.act.3", "act3_copy": "res://data/commissions/variants/throw_match_s3.tres", "act3_same_duel": false},
 	{"before": "res://data/commissions/variants/throw_bet_pre_act2.tres", "same_as": "res://data/commissions/variants/throw_bet.tres",
-		"step_base": "res://data/commissions/variants/throw_bet_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+		"step_base": "res://data/commissions/variants/throw_bet_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817,
+			"act3_gate": "story.act.3", "act3_copy": "res://data/commissions/variants/throw_bet_s3.tres", "act3_same_duel": true},
 	{"before": "res://data/commissions/variants/milliner_hold_pre_act2.tres", "same_as": "res://data/commissions/variants/milliner_hold.tres",
-		"step_base": "res://data/commissions/variants/milliner_hold_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817},
+		"step_base": "res://data/commissions/variants/milliner_hold_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2817,
+			"act3_gate": "story.act.3", "act3_copy": "res://data/commissions/variants/milliner_hold_s3.tres", "act3_same_duel": true},
 	{"before": "res://data/commissions/variants/draper_apron_pre_act2.tres", "same_as": "res://data/commissions/variants/draper_apron.tres",
 		"step_base": "res://data/commissions/variants/draper_apron_s2.tres", "gate": "story.act.2", "s2_same_duel": true, "decision": 2826},
 	{"before": "res://data/commissions/variants/legs_only_pre_act2.tres", "same_as": "res://data/commissions/variants/legs_only.tres",
@@ -233,6 +258,9 @@ const TAIL_C_FROM := 99
 
 ## 2막 둘째 꼬리 tail_d*가 서는 첫날(결정 2973) — 그 앞 칸은 tail_c*.
 const TAIL_D_FROM := 139
+
+## 3막 꼬리 tail_e*가 서는 첫날(결정 3262) — 그 앞 칸은 tail_d*.
+const TAIL_E_FROM := 250
 
 ## 매듭 뒤에 오르는 늦은 단(결정 2245). 단의 from_day는 after_tale의 from_day + 1이고, 앞 단과 고유 하나만 다르다.
 ## opponent_11은 1막에 늦은 단이 없고 2막 122일차에 첫 늦은 단(키는 상대 그대로 — 결정 2939). 한 상대의 둘째 늦은 단은 키 `<상대>_act2`와 `opponent` 칸(결정 2925). `after_chapter`(장 파일 경로)가 있는 줄은 `after_tale` 대신 그 장의 `min_day` + 1이 from_day다(결정 3108). opponent_10은 1막에 늦은 단이 없어 키가 상대 그대로. 궤적이 같은 날의 이야기 여럿이면 하나를 든다(opponent_02_act2 — bruno_yard 셋, 결정 3119). 연계 판의 늦은 단 둘째도 after_tale(opponent_08_act2 — ferry_3, 결정 3134). 연계 판의 늦은 단 셋째 · 넷째도 after_tale(opponent_12_act2 — widow_1, opponent_13_act2 — lastsheath_2, 결정 3146 · 3148).

@@ -1117,7 +1117,7 @@ func flag_sources(all: Array, step: Dictionary) -> Array[Commission]:
 
 
 ## ⑧ (가) (나): 문 자리의 before는 same_as와 같은 판이고 excluded_flags에 문 하나뿐, 문 없이는 before만 · 문이 있으면 S0만 선다.
-func door_problems(before: Commission, same_as: Commission, base: Commission, gate: String, label: String, act_gate := "") -> Array[String]:
+func door_problems(before: Commission, same_as: Commission, base: Commission, gate: String, label: String, act_gate := "", act3_gate := "") -> Array[String]:
 	var out: Array[String] = []
 	out.append_array(same_problems(same_as, before, true, label))
 	var texts: Array = [["dialogue", same_as.dialogue, before.dialogue], ["success_line", same_as.success_line, before.success_line],
@@ -1147,6 +1147,13 @@ func door_problems(before: Commission, same_as: Commission, base: Commission, ga
 		var both := PackedStringArray([gate, act_gate])
 		if before.allowed_by(both) or not base.allowed_by(both):
 			out.append("[⑧ 나] %s: 문과 막 문이 선 손에게 S0만 서지 않는다" % label)
+	# 3막 문(3263): 3막 손에게는 before도 S0(2막 사본)도 서지 않는다.
+	if act3_gate != "":
+		var three := PackedStringArray([gate, act3_gate])
+		if act_gate != "":
+			three = PackedStringArray([gate, act_gate, act3_gate])
+		if before.allowed_by(three) or base.allowed_by(three):
+			out.append("[⑧ 나] %s: 3막 문이 선 손 %s에게 before나 S0이 선다" % [label, str(three)])
 	return out
 
 
@@ -1168,7 +1175,7 @@ func door_placement_problems(lists: Array, before: Commission, base: Commission,
 
 
 ## ⑧ (바) (결정 2942): 막 사본은 act_same_as(2막 S2)와 같은 판 · 같은 글, requires [act_gate] · excluded [gate], 손 넷 중 [act_gate]에만 선다.
-func act_copy_problems(act_copy: Commission, act_same_as: Commission, gate: String, act_gate: String, label: String) -> Array[String]:
+func act_copy_problems(act_copy: Commission, act_same_as: Commission, gate: String, act_gate: String, label: String, act3_gate := "") -> Array[String]:
 	var out: Array[String] = []
 	for problem in same_problems(act_same_as, act_copy, true, label):
 		out.append("[⑧ 바] " + problem)
@@ -1179,9 +1186,14 @@ func act_copy_problems(act_copy: Commission, act_same_as: Commission, gate: Stri
 	for row: Array in texts:
 		if row[1] != row[2]:
 			out.append("[⑧ 바] %s: %s가 %s와 다르다" % [label, row[0], act_same_as.resource_path.get_file()])
-	if act_copy.requires_flags != PackedStringArray([act_gate]) or act_copy.excluded_flags != PackedStringArray([gate]):
-		out.append("[⑧ 바] %s: requires_flags가 [%s]이거나 excluded_flags가 [%s]가 아니다" % [label, act_gate, gate])
+	var want_excluded := PackedStringArray([gate])
+	if act3_gate != "":
+		want_excluded = PackedStringArray([gate, act3_gate])
+	if act_copy.requires_flags != PackedStringArray([act_gate]) or act_copy.excluded_flags != want_excluded:
+		out.append("[⑧ 바] %s: requires_flags가 [%s]이거나 excluded_flags가 %s가 아니다" % [label, act_gate, str(want_excluded)])
 	var hands: Array = [[[], false], [[gate], false], [[act_gate], true], [[gate, act_gate], false]]
+	if act3_gate != "":
+		hands.append([[act_gate, act3_gate], false])
 	for row: Array in hands:
 		if act_copy.allowed_by(PackedStringArray(row[0])) != bool(row[1]):
 			out.append("[⑧ 바] %s: 플래그 %s에서 막 사본이 %s" % [label, str(row[0]), "서지 않는다" if bool(row[1]) else "선다"])
@@ -1189,7 +1201,7 @@ func act_copy_problems(act_copy: Commission, act_same_as: Commission, gate: Stri
 
 
 ## ⑧ (사) (결정 2943): 늦은 사본은 step_base와 같은 판 · 첫 문단이 step_base · kept · failed와 다름, requires [gate, late_gate] · excluded 빔, 묶음 셋의 excluded에 late_gate, 늦은 문이 선 손에게만 선다.
-func late_copy_problems(late_copy: Commission, base: Commission, kept: Commission, failed: Commission, gate: String, late_gate: String, step: Dictionary, label: String) -> Array[String]:
+func late_copy_problems(late_copy: Commission, base: Commission, kept: Commission, failed: Commission, gate: String, late_gate: String, step: Dictionary, label: String, act3_gate := "") -> Array[String]:
 	var out: Array[String] = []
 	for problem in same_problems(base, late_copy, true, label):
 		out.append("[⑧ 사] " + problem)
@@ -1202,13 +1214,19 @@ func late_copy_problems(late_copy: Commission, base: Commission, kept: Commissio
 			out.append("[⑧ 사] %s: 첫 문단이 %s와 같다" % [label, member.resource_path.get_file()])
 		if not member.excluded_flags.has(late_gate):
 			out.append("[⑧ 사] %s: %s의 excluded_flags에 %s가 없다" % [label, member.resource_path.get_file(), late_gate])
-	if late_copy.requires_flags != PackedStringArray([gate, late_gate]) or not late_copy.excluded_flags.is_empty():
-		out.append("[⑧ 사] %s: requires_flags가 [%s, %s]가 아니거나 excluded_flags가 있다" % [label, gate, late_gate])
+	var want_late_excluded := PackedStringArray()
+	if act3_gate != "":
+		want_late_excluded = PackedStringArray([act3_gate])
+	if late_copy.requires_flags != PackedStringArray([gate, late_gate]) or late_copy.excluded_flags != want_late_excluded:
+		out.append("[⑧ 사] %s: requires_flags가 [%s, %s]가 아니거나 excluded_flags가 %s가 아니다" % [label, gate, late_gate, str(want_late_excluded)])
 	for problem in line_problems(late_copy, label):
 		out.append("[⑧ 사] " + problem)
 	var done := String(step["done_flag"])
 	var kept_flag := String(step["kept_flag"])
 	var hands: Array = [[[gate, late_gate], true], [[gate, late_gate, done], true], [[gate, late_gate, done, kept_flag], true], [[gate], false], [[gate, done], false]]
+	if act3_gate != "":
+		hands.append([[gate, late_gate, act3_gate], false])
+		hands.append([[gate, late_gate, done, act3_gate], false])
 	for row: Array in hands:
 		var flags := PackedStringArray(row[0])
 		var standing: Array[String] = []
@@ -1244,6 +1262,118 @@ func door_copy_placement_problems(lists: Array, before: Commission, group: Array
 			var tail := maxi(maxi(at_before, last), at_late)
 			if at_before < 0 or at_act != tail + 1:
 				out.append("[⑧ 놓임] %s: 막 사본이 그 자리 묶음 바로 뒤에 있지 않다" % where)
+	return out
+
+
+## ⑧ 3막 사본(결정 3263 · 3268): act3_copy가 있는 줄 하나의 ① requires · 손 표 ② alt ③ 거르기의 규칙 ④ 같은 판 ⑤ 자리.
+func act3_slot_problems(slot: Dictionary, lists: Array) -> Array[String]:
+	var out: Array[String] = []
+	var label := String(slot["act3_copy"]).get_file()
+	var gate3 := String(slot["act3_gate"])
+	var before := load(String(slot["before"])) as Commission
+	var base := load(String(slot["step_base"])) as Commission
+	var copy := load(String(slot["act3_copy"])) as Commission
+	if before == null or base == null or copy == null:
+		out.append("[⑧ 3막] %s: 파일을 못 읽었다" % label)
+		return out
+	# ① requires == step_base의 requires + [3막 문] (글자 · 차례까지), excluded 빔, 손 표
+	var want_requires := PackedStringArray()
+	for flag in base.requires_flags:
+		want_requires.append(flag)
+	want_requires.append(gate3)
+	if copy.requires_flags != want_requires:
+		out.append("[⑧ 3막 ①] %s: requires_flags가 %s가 아니다(%s)" % [label, str(want_requires), str(copy.requires_flags)])
+	if not copy.excluded_flags.is_empty():
+		out.append("[⑧ 3막 ①] %s: excluded_flags가 있다" % label)
+	if copy.opponent != null:
+		var face := copy.opponent.resource_path.get_file().get_basename()
+		if Tables.NEW_FACES.has(face) and not copy.requires_flags.has(String(Tables.NEW_FACES[face]["gate"])):
+			out.append("[⑧ 3막 ①] %s: 새 얼굴 %s의 문이 requires에 없다" % [label, face])
+	var only3 := PackedStringArray([gate3])
+	if copy.allowed_by(only3) or not before.allowed_by(only3):
+		out.append("[⑧ 3막 ①] %s: 3막 문만 선 손에게 사본이 서거나 before가 서지 않는다" % label)
+	var step_hand := PackedStringArray(base.requires_flags)
+	if copy.allowed_by(step_hand):
+		out.append("[⑧ 3막 ①] %s: step_base의 requires만 선 손에게 사본이 선다" % label)
+	if not copy.allowed_by(want_requires):
+		out.append("[⑧ 3막 ①] %s: step_base의 requires + 3막 문이 선 손에게 사본이 서지 않는다" % label)
+	# ② alt
+	var alt: Commission = null
+	if slot.has("act3_alt"):
+		alt = load(String(slot["act3_alt"])) as Commission
+		var alt_same := load(String(slot["act3_alt_same_as"])) as Commission
+		var act_copy := load(String(slot["act_copy"])) as Commission
+		if alt == null or alt_same == null or act_copy == null:
+			out.append("[⑧ 3막 ②] %s: alt 파일을 못 읽었다" % label)
+			alt = null
+		else:
+			var alt_label := String(slot["act3_alt"]).get_file()
+			var alt_requires := PackedStringArray()
+			for flag in act_copy.requires_flags:
+				alt_requires.append(flag)
+			alt_requires.append(gate3)
+			if alt.requires_flags != alt_requires or alt.excluded_flags != PackedStringArray([String(slot["gate"])]):
+				out.append("[⑧ 3막 ②] %s: requires가 %s · excluded가 [%s]가 아니다" % [alt_label, str(alt_requires), String(slot["gate"])])
+			var act_gate := String(slot["act_gate"])
+			var alt_hands: Array = [[[gate3], false], [[act_gate], false], [[act_gate, gate3], true], [[String(slot["gate"]), act_gate, gate3], false]]
+			for row: Array in alt_hands:
+				if alt.allowed_by(PackedStringArray(row[0])) != bool(row[1]):
+					out.append("[⑧ 3막 ②] %s: 플래그 %s에서 alt가 %s" % [alt_label, str(row[0]), "서지 않는다" if bool(row[1]) else "선다"])
+			for problem in same_problems(alt_same, alt, true, alt_label):
+				out.append("[⑧ 3막 ②] " + problem)
+			var alt_texts: Array = [["dialogue", alt_same.dialogue, alt.dialogue], ["success_line", alt_same.success_line, alt.success_line],
+				["partial_line", alt_same.partial_line, alt.partial_line], ["fail_line", alt_same.fail_line, alt.fail_line],
+				["decline_line", alt_same.decline_line, alt.decline_line], ["haggle_agree_line", alt_same.haggle_agree_line, alt.haggle_agree_line],
+				["haggle_refuse_line", alt_same.haggle_refuse_line, alt.haggle_refuse_line]]
+			for row: Array in alt_texts:
+				if row[1] != row[2]:
+					out.append("[⑧ 3막 ②] %s: %s가 %s와 다르다" % [alt_label, row[0], alt_same.resource_path.get_file()])
+	# ③ 거르기의 규칙: 3막 앞에 서던 판의 excluded에 3막 문
+	var gated: Array[String] = [String(slot["step_base"])]
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if String(step["base"]) == String(slot["step_base"]):
+			for key in ["kept", "failed"]:
+				if String(step[key]) != "":
+					gated.append(String(step[key]))
+	for key in ["act_copy", "late_copy"]:
+		if slot.has(key):
+			gated.append(String(slot[key]))
+	var split_info: Dictionary = slot.get("s2_end_split", {})
+	if not split_info.is_empty():
+		gated.append(String(split_info["path"]))
+	for path in gated:
+		var gated_c := load(path) as Commission
+		if gated_c == null or not gated_c.excluded_flags.has(gate3):
+			out.append("[⑧ 3막 ③] %s의 excluded_flags에 %s가 없다" % [path.get_file(), gate3])
+	# ④ 같은 판이면 판 값이 같고, 아니면 의뢰인 이름 · 그림만 같다
+	if bool(slot.get("act3_same_duel", false)):
+		for problem in same_problems(base, copy, true, label):
+			out.append("[⑧ 3막 ④] " + problem)
+	else:
+		if base.client_name != copy.client_name or _path_of(base.client_portrait) != _path_of(copy.client_portrait):
+			out.append("[⑧ 3막 ④] %s: 의뢰인 이름이나 그림이 step_base와 다르다" % label)
+	# ⑤ 자리: before가 든 tail_e 파일은 사본(과 alt)을 그 묶음의 맨 끝에 싣고, 그 앞 날에는 없다
+	var members: Array = [before, base]
+	for path in gated:
+		members.append(load(path) as Commission)
+	for entry: Dictionary in lists:
+		var cs: Array = entry["commissions"]
+		var where := String(entry["name"])
+		var is_e := where.begins_with("tail_e")
+		var day := int(entry["day"])
+		var before_stands := cs.has(before)
+		if is_e and before_stands:
+			var at_copy := cs.find(copy)
+			var tail := -1
+			for member in members:
+				tail = maxi(tail, cs.find(member))
+			if at_copy != tail + 1:
+				out.append("[⑧ 3막 ⑤] %s: 사본 %s가 그 묶음의 맨 끝에 있지 않다" % [where, label])
+			if alt != null and cs.find(alt) != at_copy + 1:
+				out.append("[⑧ 3막 ⑤] %s: alt가 사본 바로 뒤에 없다" % where)
+		elif (not is_e and where.begins_with("tail_")) or (day >= 0 and day < Tables.TAIL_E_FROM):
+			if cs.has(copy) or (alt != null and cs.has(alt)):
+				out.append("[⑧ 3막 ⑤] %s: 250일차 앞의 목록에 3막 사본이 있다" % where)
 	return out
 
 
@@ -1439,12 +1569,14 @@ func t426_recurring() -> String:
 		if before == null or same_as == null or door_base == null:
 			errs.append("[⑧] %s 문 자리의 파일을 못 읽었다" % slot_label)
 			continue
-		errs.append_array(door_problems(before, same_as, door_base, String(slot["gate"]), slot_label, String(slot.get("act_gate", ""))))
+		errs.append_array(door_problems(before, same_as, door_base, String(slot["gate"]), slot_label, String(slot.get("act_gate", "")), String(slot.get("act3_gate", ""))))
 		if bool(slot.get("s2_same_duel", false)):
 			var split_info: Dictionary = slot.get("s2_end_split", {})
 			var s2_excluded := PackedStringArray()
 			if not split_info.is_empty():
 				s2_excluded = PackedStringArray([String(split_info["flag"])])
+			if slot.has("act3_copy"):
+				s2_excluded.append(String(slot["act3_gate"]))
 			errs.append_array(s2_same_duel_problems(same_as, door_base, String(slot["gate"]), String(slot["step_base"]).get_file(), s2_excluded))
 			if s2_sample.is_empty():
 				s2_sample = [same_as, door_base, String(slot["gate"])]
@@ -1483,7 +1615,7 @@ func t426_recurring() -> String:
 				errs.append("[⑧ 바] %s 막 사본의 파일을 못 읽었다" % slot_label)
 				slot_act_copy = null
 			else:
-				errs.append_array(act_copy_problems(slot_act_copy, slot_act_same, String(slot["gate"]), String(slot["act_gate"]), String(slot["act_copy"]).get_file()))
+				errs.append_array(act_copy_problems(slot_act_copy, slot_act_same, String(slot["gate"]), String(slot["act_gate"]), String(slot["act_copy"]).get_file(), String(slot.get("act3_gate", ""))))
 				if act_sample.is_empty():
 					act_sample = [slot_act_same, slot_act_copy, String(slot["gate"]), String(slot["act_gate"])]
 		if slot.has("late_copy"):
@@ -1492,9 +1624,11 @@ func t426_recurring() -> String:
 				errs.append("[⑧ 사] %s 늦은 사본이나 kept의 파일을 못 읽었다" % slot_label)
 				slot_late_copy = null
 			else:
-				errs.append_array(late_copy_problems(slot_late_copy, door_base, slot_kept, slot_failed, String(slot["gate"]), String(slot["late_gate"]), slot_step, String(slot["late_copy"]).get_file()))
+				errs.append_array(late_copy_problems(slot_late_copy, door_base, slot_kept, slot_failed, String(slot["gate"]), String(slot["late_gate"]), slot_step, String(slot["late_copy"]).get_file(), String(slot.get("act3_gate", ""))))
 				if latecopy_sample.is_empty():
 					latecopy_sample = [slot_late_copy, door_base, slot_kept, slot_failed, String(slot["gate"]), String(slot["late_gate"]), slot_step]
+		if slot.has("act3_copy"):
+			errs.append_array(act3_slot_problems(slot, lists))
 		if slot_act_copy != null or slot_late_copy != null:
 			errs.append_array(door_copy_placement_problems(lists, before, slot_group, slot_act_copy, slot_late_copy))
 		if door_sample.is_empty():

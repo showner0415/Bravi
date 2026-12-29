@@ -208,6 +208,11 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 			copies[String(slot["act_copy"])] = true
 		if slot.has("late_copy"):
 			copies[String(slot["late_copy"])] = true
+		# 3막 사본: same_duel이 참인 copy와 alt는 같은 판 사본이다(결정 3263 · 3268). throw_match_s3은 제 열쇠로 센다.
+		if slot.has("act3_copy") and bool(slot.get("act3_same_duel", false)):
+			copies[String(slot["act3_copy"])] = true
+		if slot.has("act3_alt"):
+			copies[String(slot["act3_alt"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):

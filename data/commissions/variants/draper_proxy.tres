@@ -32,3 +32,4 @@ success_line = "다리에 한 줄, 셈이 맞소. 그 여자는 몇 합이었는
 decline_line = "그렇소? 떼인 값은 장부에 달아 두리다."
 fail_line = "다리는 멀쩡하더군. 비단 값도 못 받았으니 보수도 없소."
 partial_line = "다리에 긋긴 했는데 딴 데도 깊이 베었다지. 셈이 맞지 않소. 깎겠소."
+requires_flags = PackedStringArray("diamante_met")

@@ -44,3 +44,4 @@ partial_line = "지긴 졌는데 연기가 서툴렀소. 판에서 수군대오.
 haggle_agree_line = "좋소, 그 값에 하지. 내 주머니에서 나가는 돈이오."
 haggle_refuse_line = "허, 내 몫도 없는 판이오. 처음 값이오. 덤은 줄어들 줄 아시오."
 requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("story.act.3")

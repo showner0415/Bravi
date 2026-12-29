@@ -1367,6 +1367,7 @@ func t6173_commission_music_slots() -> String:
 		# 102 2817: 같은 판 사본이라 곡도 같다.
 		"res://data/commissions/variants/throw_bet_pre_act2.tres",
 		"res://data/commissions/variants/throw_bet_s2.tres",
+		"res://data/commissions/variants/throw_bet_s3.tres",
 		"res://data/commissions/variants/after_baker.tres",
 		"res://data/commissions/variants/throw_match_s1_kept.tres",
 		"res://data/commissions/variants/throw_match_s1_failed.tres",
@@ -1375,6 +1376,7 @@ func t6173_commission_music_slots() -> String:
 		"res://data/commissions/variants/clara_mask_s1_failed.tres",
 		# 112b 2943: 같은 판 사본이라 곡도 같다.
 		"res://data/commissions/variants/clara_mask_s2.tres",
+		"res://data/commissions/variants/clara_mask_s3.tres",
 		"res://data/commissions/chains/carnival_1.tres",
 		"res://data/commissions/chains/carnival_2.tres",
 		"res://data/commissions/chains/carnival_3.tres",

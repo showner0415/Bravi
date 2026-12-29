@@ -513,6 +513,11 @@ func _same_duel_base(file: String) -> String:
 			return _same_duel_base(String(slot["act_same_as"]).get_file())
 		if slot.has("late_copy") and String(slot["late_copy"]).get_file() == file:
 			return _same_duel_base(String(slot["step_base"]).get_file())
+		# 3막 사본(결정 3263 · 3264): same_duel이 참인 act3_copy는 step_base와, act3_alt는 act3_alt_same_as와 같은 판이다. throw_match_s3은 제 열쇠로 센다.
+		if slot.has("act3_copy") and bool(slot.get("act3_same_duel", false)) and String(slot["act3_copy"]).get_file() == file:
+			return _same_duel_base(String(slot["step_base"]).get_file())
+		if slot.has("act3_alt") and String(slot["act3_alt"]).get_file() == file:
+			return _same_duel_base(String(slot["act3_alt_same_as"]).get_file())
 		var split_file := String(slot["s2_end_split"]["path"]).get_file() if slot.has("s2_end_split") else ""
 		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file) or (split_file != "" and split_file == file):
 			return _same_duel_base(String(slot["same_as"]).get_file())
@@ -1442,6 +1447,8 @@ func t428_heads_faces_kept() -> String:
 		tails.append(load("res://data/days/tail_c%d.tres" % k))
 	for k in range(1, 8):
 		tails.append(load("res://data/days/tail_d%d.tres" % k))
+	for k in range(1, 8):
+		tails.append(load("res://data/days/tail_e%d.tres" % k))
 	_expect(errs, _head_errors(live).is_empty(), "[실제 ①] %s" % str(_head_errors(live)))
 	_expect(errs, _face_errors(live, tails, Tables.NEW_FACES).is_empty(), "[실제 ②] %s" % str(_face_errors(live, tails, Tables.NEW_FACES)))
 	_expect(errs, _kept_errors(live, CHAIN_KEPT).is_empty(), "[실제 ③] %s" % str(_kept_errors(live, CHAIN_KEPT)))
@@ -1524,7 +1531,7 @@ func _t429_days(schedule: DaySchedule) -> Dictionary:
 		var day := schedule.day_for(n)
 		if day != null:
 			days[day.resource_path.get_file().get_basename()] = day
-	for prefix in ["tail_", "tail_b", "tail_c", "tail_d"]:
+	for prefix in ["tail_", "tail_b", "tail_c", "tail_d", "tail_e"]:
 		for k in range(1, 8):
 			var tail := load("res://data/days/%s%d.tres" % [prefix, k]) as DayData
 			days[tail.resource_path.get_file().get_basename()] = tail

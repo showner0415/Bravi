@@ -76,6 +76,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T473", "name": "211~240일차(2막 연계 창 ㉦ ㉧)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t473_act2_link_window_d},
 		{"id": "T481", "name": "241~250일차(2막 막간 연계의 끝 — 243 · 246 · 248)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t481_act2_interlude_window},
 		{"id": "T467", "name": "2막 둘째 꼬리의 한 바퀴(139~145일차): zanobi_met이 선 갈래마다 T406 꼴 · dance_dawn이 선 날과 빠진 날 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋(상대별 파일 수)", "fn": t467_tail_d_first_week},
+		{"id": "T487", "name": "3막 꼬리의 한 바퀴(250~256일차): 2막 갈래 · 3막 갈래의 T406 꼴 · 3막 문 자리의 실제 사본 · 새 얼굴 둘 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋", "fn": t487_act3_tail_week},
 	]
 
 
@@ -452,16 +453,20 @@ func t189_real_schedule() -> String:
 	var tails_b := 0
 	var tails_c := 0
 	var tails_d := 0
+	var tails_e := 0
 	for file in dir.get_files():
 		if file.get_extension() != "tres":
 			continue
 		_expect(errs, used.has(DAY_DIR + file), "[③ ㉰] %s가 일정에 한 번도 없다(고아)" % file)
 		if file.begins_with("tail_"):
-			# tail_d*는 TAIL_D_FROM~518일차(2973), tail_c*는 TAIL_C_FROM~TAIL_D_FROM-1일차(c1~c7이 모두 서는 창 — 100 · 105일차에 머리가 서 2막 연계 창 때문에 넓힘 — 2862), tail_b*는 TAIL_B_FROM~98일차, 그 밖의 tail_*는 15~TAIL_B_FROM-1일차 창에 선다(결정 2558 · 2816).
+			# tail_e*는 TAIL_E_FROM~518일차(3262), tail_d*는 TAIL_D_FROM~TAIL_E_FROM-1일차(2973), tail_c*는 TAIL_C_FROM~TAIL_D_FROM-1일차(c1~c7이 모두 서는 창 — 100 · 105일차에 머리가 서 2막 연계 창 때문에 넓힘 — 2862), tail_b*는 TAIL_B_FROM~98일차, 그 밖의 tail_*는 15~TAIL_B_FROM-1일차 창에 선다(결정 2558 · 2816).
+			var is_e := file.begins_with("tail_e")
 			var is_d := file.begins_with("tail_d")
 			var is_c := file.begins_with("tail_c")
 			var is_b := file.begins_with("tail_b")
-			if is_d:
+			if is_e:
+				tails_e += 1
+			elif is_d:
 				tails_d += 1
 			elif is_c:
 				tails_c += 1
@@ -470,8 +475,8 @@ func t189_real_schedule() -> String:
 			else:
 				tails += 1
 			var seen_days := 0
-			var win_from := Tables.TAIL_D_FROM if is_d else (Tables.TAIL_C_FROM if is_c else (Tables.TAIL_B_FROM if is_b else 15))
-			var win_to := 519 if is_d else (Tables.TAIL_D_FROM if is_c else (99 if is_b else Tables.TAIL_B_FROM))
+			var win_from := Tables.TAIL_E_FROM if is_e else (Tables.TAIL_D_FROM if is_d else (Tables.TAIL_C_FROM if is_c else (Tables.TAIL_B_FROM if is_b else 15)))
+			var win_to := 519 if is_e else (Tables.TAIL_E_FROM if is_d else (Tables.TAIL_D_FROM if is_c else (99 if is_b else Tables.TAIL_B_FROM)))
 			for n in range(win_from, win_to):
 				if schedule.day_for(n).resource_path == DAY_DIR + file:
 					seen_days += 1
@@ -480,6 +485,7 @@ func t189_real_schedule() -> String:
 	_expect(errs, tails_b == 7, "[③ ㉱] tail_bK.tres가 %d (기대 7)" % tails_b)
 	_expect(errs, tails_c == 7, "[③ ㉱] tail_cK.tres가 %d (기대 7)" % tails_c)
 	_expect(errs, tails_d == 7, "[③ ㉱] tail_dK.tres가 %d (기대 7)" % tails_d)
+	_expect(errs, tails_e == 7, "[③ ㉱] tail_eK.tres가 %d (기대 7)" % tails_e)
 	return _ok(errs)
 
 
@@ -870,6 +876,11 @@ func _flags_stand(flags: Array, day: int) -> bool:
 		if flags.has(String(slot["gate"])) and day < _door_day(String(slot["gate"])):
 			return false
 		if slot.has("late_gate") and flags.has(String(slot["late_gate"])) and day < _door_day(String(slot["late_gate"])):
+			return false
+	# 막 표시는 RECURRING_STEPS · DOOR_SLOTS의 문 칸에 없을 수 있다(204 3268 — story.act.3).
+	for flag in flags:
+		var flag_text := String(flag)
+		if flag_text.begins_with(StoryLine.ACT_PREFIX) and flag_text.substr(StoryLine.ACT_PREFIX.length()).is_valid_int() and day < _door_day(flag_text):
 			return false
 	return true
 
@@ -1635,6 +1646,127 @@ func t467_tail_d_first_week() -> String:
 	return _ok(errs)
 
 
+## T487(계획 204 3268): 3막의 문이 다 열린 손의 표시.
+const OPEN3 := ["story.act.2", "story.act.3", "zanobi_met", "diamante_met", "lamberto_met", "knot.town_gown", "knot.relic", "knot.masterpiece", "knot.carnival", "knot.inn"]
+
+
+func _without_flag(flags: PackedStringArray, flag: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in flags:
+		if f != flag:
+			out.append(f)
+	return out
+
+
+## 앞 셋의 상대 파일 이름을 정렬해 이은 글.
+func _front_opponents(list: Array[Commission]) -> String:
+	var names: Array[String] = []
+	for i in mini(3, list.size()):
+		if list[i].opponent != null:
+			names.append(list[i].opponent.resource_path.get_file().get_basename())
+	names.sort()
+	return ",".join(PackedStringArray(names))
+
+
+func _has_s3_copy(stems: PackedStringArray) -> bool:
+	for stem in stems:
+		if stem.ends_with("_s3") or stem.ends_with("_s3_pre_mask"):
+			return true
+	return false
+
+
+func t487_act3_tail_week() -> String:
+	var errs: Array[String] = []
+	var schedule := _real_schedule()
+	if schedule.days.size() < Tables.TAIL_E_FROM + 6:
+		return _ok(errs)
+	var rules := _reputation()
+	var duels := _economy().duels_per_day
+	# ① 3막 전 손(늦게 여는 손은 310일차까지 이 갈래) ② 모든 갈래에 story.act.3을 더한 갈래(3263 손 표의 첫 줄 · 끝 줄)
+	errs.append_array(_act2_days_errors(Tables.TAIL_E_FROM, Tables.TAIL_E_FROM + 6))
+	errs.append_array(_act2_days_errors(Tables.TAIL_E_FROM, Tables.TAIL_E_FROM + 6, PackedStringArray(["story.act.3"])))
+	var open3 := PackedStringArray(OPEN3)
+	var day_250 := schedule.day_for(Tables.TAIL_E_FROM)
+	# ③ 250일차(e5)의 실제 사본
+	var stems_a := _stems(day_250.for_flags(open3))
+	_expect(errs, stems_a.has("clara_mask_s3") and stems_a.has("bet_witness") and stems_a.has("throw_match_s3"), "[T487 ③ 가] 250일차 OPEN3의 목록 %s에 clara_mask_s3 · bet_witness · throw_match_s3가 없다" % str(stems_a))
+	_expect(errs, not stems_a.has("clara_mask_s2") and not stems_a.has("throw_match_s2"), "[T487 ③ 가] 250일차 OPEN3의 목록 %s에 S2 사본이 선다" % str(stems_a))
+	var stems_b := _stems(day_250.for_flags(_without_flag(open3, "knot.inn")))
+	_expect(errs, stems_b.has("clara_mask_s3") and not stems_b.has("clara_mask") and not stems_b.has("clara_mask_s1_kept") and not stems_b.has("clara_mask_s1_failed"), "[T487 ③ 나] knot.inn 없는 3막 손의 목록 %s이 clara_mask_s3 하나가 아니다" % str(stems_b))
+	var stems_c := _stems(day_250.for_flags(_without_flag(open3, "knot.carnival")))
+	_expect(errs, stems_c.has("milliner_hold_s3_pre_mask") and not stems_c.has("clara_mask_s3"), "[T487 ③ 다] knot.carnival 없는 3막 손의 목록 %s이 milliner_hold_s3_pre_mask가 아니다" % str(stems_c))
+	var stems_d := _stems(day_250.for_flags(_without_flag(open3, "story.act.3")))
+	_expect(errs, stems_d.has("clara_mask_s2") and stems_d.has("throw_match_s2") and not _has_s3_copy(stems_d), "[T487 ③ 라] story.act.3 없는 손의 목록 %s이 S2 사본이 아니거나 S3 사본이 선다" % str(stems_d))
+	var cut_lamberto := day_250.for_flags(_without_flag(open3, "lamberto_met"))
+	_expect(errs, not _stems(cut_lamberto).has("bet_witness") and cut_lamberto.commissions.size() == 5, "[T487 ③ 마] lamberto_met 없는 손의 목록 %s이 5칸 · bet_witness 0이 아니다" % str(_stems(cut_lamberto)))
+	var only3 := PackedStringArray(["story.act.3"])
+	var stems_e := _stems(day_250.for_flags(only3))
+	_expect(errs, stems_e.has("throw_match_pre_act2") and stems_e.has("milliner_hold_pre_mask"), "[T487 ③ 바] story.act.3만 선 손의 목록 %s에 before가 없다" % str(stems_e))
+	_expect(errs, not stems_e.has("throw_match_s3") and not stems_e.has("throw_match_s2") and not stems_e.has("milliner_hold_s3_pre_mask") and not stems_e.has("clara_mask_s3"), "[T487 ③ 바] story.act.3만 선 손의 목록 %s에 사본이 선다" % str(stems_e))
+	var only3_errs: Array[String] = []
+	_long_day_errors(only3_errs, schedule, Tables.TAIL_E_FROM, only3, rules, duels)
+	_expect(errs, not _has_err(only3_errs, "[① ]"), "[T487 ③ 바] story.act.3만 선 손의 250일차에 같은 의뢰인이 둘: %s" % str(only3_errs))
+	# ④ 251일차(e6): diamante_met이 있으면 draper_proxy가 다섯째
+	var day_251 := schedule.day_for(Tables.TAIL_E_FROM + 1)
+	var stems_f := _stems(day_251.for_flags(open3))
+	_expect(errs, stems_f.size() > 4 and stems_f[4] == "draper_proxy", "[T487 ④] 251일차 OPEN3의 다섯째가 draper_proxy가 아니다: %s" % str(stems_f))
+	var cut_diamante := day_251.for_flags(_without_flag(open3, "diamante_met"))
+	var stems_g := _stems(cut_diamante)
+	_expect(errs, not stems_g.has("draper_proxy") and stems_g.size() == 5, "[T487 ④] diamante_met 없는 251일차의 목록 %s이 5칸 · draper_proxy 0이 아니다" % str(stems_g))
+	_expect(errs, stems_g.size() == 5 and ["usurer_exam", "first_blood_usurer_s2_pre_exam", "first_blood_usurer_pre_exam", "first_blood_usurer_s2"].has(stems_g[3]) and stems_g[4] == "throw_match_s3", "[T487 ④] diamante_met 없는 251일차의 넷째 · 다섯째가 VX 묶음 · TM 묶음이 아니다: %s" % str(stems_g))
+	# ⑤ 어김 표본
+	var moved: Array[Commission] = []
+	var proxy: Commission = null
+	for c in day_251.commissions:
+		if _stem(c) == "draper_proxy":
+			proxy = c
+		else:
+			moved.append(c)
+	var legs_at := -1
+	for i in moved.size():
+		if _stem(moved[i]).begins_with("legs_only"):
+			legs_at = i
+	if proxy == null or legs_at < 0:
+		errs.append("[T487 ⑤ ㄱ] e6에 draper_proxy 또는 legs_only가 없다")
+	else:
+		moved.insert(legs_at + 1, proxy)
+		var moved_errs: Array[String] = []
+		_long_day_errors(moved_errs, _schedule_with_day(schedule, Tables.TAIL_E_FROM + 1, _day_with_list(day_251, moved)), Tables.TAIL_E_FROM + 1, open3, rules, duels)
+		_expect(errs, _has_err(moved_errs, "[④]"), "[T487 ⑤ ㄱ] draper_proxy를 다리 판 바로 뒤로 옮긴 목록의 이웃한 같은 틀을 못 잡는다")
+	var loose_s2: Array[Commission] = []
+	var loose_s3: Array[Commission] = []
+	for c in day_250.commissions:
+		if _stem(c) == "clara_mask_s2":
+			var loose := c.duplicate() as Commission
+			loose.set_path_cache(c.resource_path)
+			loose.excluded_flags = PackedStringArray()
+			loose_s2.append(loose)
+		else:
+			loose_s2.append(c)
+		if _stem(c) == "throw_match_s3":
+			var narrow := c.duplicate() as Commission
+			narrow.set_path_cache(c.resource_path)
+			narrow.requires_flags = PackedStringArray(["story.act.3"])
+			loose_s3.append(narrow)
+		else:
+			loose_s3.append(c)
+	var loose_day := _day_with_list(day_250, loose_s2)
+	var loose_errs := _act_line_errors(loose_day.for_flags(open3).commissions, Tables.TAIL_E_FROM, open3)
+	_expect(errs, not loose_errs.is_empty(), "[T487 ⑤ ㄴ] excluded story.act.3이 없는 clara_mask_s2가 3막 손에게 서는 목록을 못 잡는다")
+	var narrow_errs: Array[String] = []
+	_long_day_errors(narrow_errs, _schedule_with_day(schedule, Tables.TAIL_E_FROM, _day_with_list(day_250, loose_s3)), Tables.TAIL_E_FROM, only3, rules, duels)
+	_expect(errs, _has_err(narrow_errs, "[① ]"), "[T487 ⑤ ㄷ] requires가 story.act.3뿐인 throw_match_s3가 이네스 둘을 만드는 목록을 못 잡는다")
+	# ⑥ 문이 다 열린 3막 갈래: 파일마다 6칸, 보는 앞 셋의 상대가 story.act.3을 뺀 tail_dK의 앞 셋과 같다
+	var open2 := _without_flag(open3, "story.act.3")
+	for k in range(1, TAIL_COUNT + 1):
+		var tail_e := load("res://data/days/tail_e%d.tres" % k) as DayData
+		var tail_d := load("res://data/days/tail_d%d.tres" % k) as DayData
+		var kept_e := tail_e.for_flags(open3).commissions
+		_expect(errs, kept_e.size() == 6, "[T487 ⑥] tail_e%d의 OPEN3 거른 목록 %d칸 (기대 6)" % [k, kept_e.size()])
+		_expect(errs, _front_opponents(kept_e) == _front_opponents(tail_d.for_flags(open2).commissions), "[T487 ⑥] tail_e%d의 앞 셋 상대 %s가 tail_d%d의 %s와 다르다" % [k, _front_opponents(kept_e), k, _front_opponents(tail_d.for_flags(open2).commissions)])
+	return _ok(errs)
+
+
 ## 막 문 자리: story.act.2가 없는 갈래의 목록에 step_base 0, 있는 갈래의 목록에 before 0.
 func _act_copy_errors(schedule: DaySchedule, n: int, flags: PackedStringArray) -> Array[String]:
 	return _act_line_errors(schedule.day_for(n).for_flags(flags).commissions, n, flags)
@@ -1660,7 +1792,57 @@ func _act_line_errors(line: Array[Commission], n: int, flags: PackedStringArray)
 					_expect(errs, path != String(slot["step_base"]), "[T456] %d일차 · 플래그 %s에 문과 장 끝 표시가 섰는데 %s가 선다" % [n, str(flags), path.get_file()])
 				else:
 					_expect(errs, path != String(split_info["path"]), "[T456] %d일차 · 플래그 %s에 문이나 장 끝 표시가 없는데 %s가 선다" % [n, str(flags), path.get_file()])
+	errs.append_array(_act3_line_errors(line, n, flags))
 	return errs
+
+
+## 3막 문 자리(3263 · 3268): act3_copy가 있는 줄은 문의 종류와 상관없이 본다(CM 줄의 문은 knot.carnival).
+func _act3_line_errors(line: Array[Commission], n: int, flags: PackedStringArray) -> Array[String]:
+	var errs: Array[String] = []
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		if not slot.has("act3_copy"):
+			continue
+		var act3_stands := flags.has(String(slot["act3_gate"]))
+		var copy_path := String(slot["act3_copy"])
+		var alt_path := String(slot.get("act3_alt", ""))
+		var gated: Array[String] = _act3_gated_paths(slot)
+		var copy_in := false
+		var alt_in := false
+		var before_in := false
+		for c in line:
+			var path := c.resource_path
+			if path == copy_path:
+				copy_in = true
+			if alt_path != "" and path == alt_path:
+				alt_in = true
+			if path == String(slot["before"]):
+				before_in = true
+			if act3_stands:
+				_expect(errs, not gated.has(path), "[T487] %d일차 · 플래그 %s에 3막 문이 섰는데 %s가 선다" % [n, str(flags), path.get_file()])
+		if not act3_stands:
+			_expect(errs, not copy_in and not alt_in, "[T487] %d일차 · 플래그 %s에 3막 문이 없는데 3막 사본 %s가 선다" % [n, str(flags), copy_path.get_file()])
+		_expect(errs, not (copy_in and alt_in), "[T487] %d일차 · 플래그 %s에 %s와 %s가 함께 선다" % [n, str(flags), copy_path.get_file(), alt_path.get_file()])
+		_expect(errs, not (before_in and copy_in), "[T487] %d일차 · 플래그 %s에 before %s와 3막 사본이 함께 선다" % [n, str(flags), String(slot["before"]).get_file()])
+		_expect(errs, not (before_in and alt_in), "[T487] %d일차 · 플래그 %s에 before %s와 3막 문 없는 사본이 함께 선다" % [n, str(flags), String(slot["before"]).get_file()])
+	return errs
+
+
+## 3막 문이 선 손에게 서면 안 되는 판: step_base · (S0면) kept · failed · act_copy · late_copy · s2_end_split 사본(3263 거르기의 규칙).
+func _act3_gated_paths(slot: Dictionary) -> Array[String]:
+	var out: Array[String] = [String(slot["step_base"])]
+	for step: Dictionary in Tables.RECURRING_STEPS:
+		if String(step["base"]) != String(slot["step_base"]):
+			continue
+		for key in ["kept", "failed"]:
+			if String(step.get(key, "")) != "":
+				out.append(String(step[key]))
+	for key in ["act_copy", "late_copy"]:
+		if slot.has(key):
+			out.append(String(slot[key]))
+	var split_info: Dictionary = slot.get("s2_end_split", {})
+	if not split_info.is_empty():
+		out.append(String(split_info["path"]))
+	return out
 
 
 # ================================================================ T409
@@ -1809,6 +1991,11 @@ func _door_slot_of(c: Commission) -> Dictionary:
 			return slot
 		if slot.has("late_copy") and String(slot["late_copy"]) == c.resource_path:
 			return slot
+		# 3263 — 3막 사본 둘도 그 줄의 판이다(act3_gate가 서는 날부터).
+		if slot.has("act3_copy") and String(slot["act3_copy"]) == c.resource_path:
+			return slot
+		if slot.has("act3_alt") and String(slot["act3_alt"]) == c.resource_path:
+			return slot
 	return {}
 
 
@@ -1818,6 +2005,8 @@ func _door_gate_of(c: Commission, slot: Dictionary) -> String:
 		return String(slot["act_gate"])
 	if slot.has("late_copy") and String(slot["late_copy"]) == c.resource_path:
 		return String(slot["late_gate"])
+	if slot.has("act3_copy") and (String(slot["act3_copy"]) == c.resource_path or String(slot.get("act3_alt", "")) == c.resource_path):
+		return String(slot["act3_gate"])
 	return String(slot["gate"])
 
 
@@ -1869,6 +2058,10 @@ func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 					copies[String(slot["act_copy"])] = true
 				if slot.has("late_copy"):
 					copies[String(slot["late_copy"])] = true
+				if slot.has("act3_copy"):
+					copies[String(slot["act3_copy"])] = true
+				if slot.has("act3_alt"):
+					copies[String(slot["act3_alt"])] = true
 	var out: Array[Commission] = []
 	for c in list:
 		if not copies.has(c.resource_path):
@@ -1889,10 +2082,12 @@ func t409_tail_breadth() -> String:
 	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6))
 	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, 106, 135))
 	errs.append_array(_tail_breadth_errors(schedule, tails_c, Tables.NEW_FACES, 136, Tables.TAIL_D_FROM - 1))
-	# 넷째 세트(2973): tail_d1~7은 TAIL_D_FROM~245일차(2막 끝 ~243까지 — 116 · 119의 머리 날도 이 창이 본다).
+	# 넷째 세트(2973): tail_d1~7은 TAIL_D_FROM~TAIL_E_FROM-1일차(3270 — 246 · 248일차 머리 날까지), 다섯째 세트(3262): tail_e1~7은 TAIL_E_FROM~518일차.
 	var tails_d := _tails("tail_d")
-	errs.append_array(_tail_breadth_errors(schedule, tails_d, Tables.NEW_FACES, Tables.TAIL_D_FROM, 245))
-	for set_info: Array in [[tails, 15, head_last], [tails_b, Tables.TAIL_B_FROM, 98], [tails_c, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6], [tails_c, 106, 135], [tails_c, 136, Tables.TAIL_D_FROM - 1], [tails_d, Tables.TAIL_D_FROM, 245]]:
+	var tails_e := _tails("tail_e")
+	errs.append_array(_tail_breadth_errors(schedule, tails_d, Tables.NEW_FACES, Tables.TAIL_D_FROM, Tables.TAIL_E_FROM - 1))
+	errs.append_array(_tail_breadth_errors(schedule, tails_e, Tables.NEW_FACES, Tables.TAIL_E_FROM, 518))
+	for set_info: Array in [[tails, 15, head_last], [tails_b, Tables.TAIL_B_FROM, 98], [tails_c, Tables.TAIL_C_FROM, Tables.TAIL_C_FROM + 6], [tails_c, 106, 135], [tails_c, 136, Tables.TAIL_D_FROM - 1], [tails_d, Tables.TAIL_D_FROM, Tables.TAIL_E_FROM - 1], [tails_e, Tables.TAIL_E_FROM, 518]]:
 		var faces := {}
 		var stands := {}
 		for n in range(int(set_info[1]), int(set_info[2]) + 1):

@@ -35,3 +35,4 @@ fail_line = "가면이 그대로예요. 놀이냐 결투냐 말만 늘었네요.
 partial_line = "가면 말고 딴 데도 베었대요. 결투 같았다니 깎을게요."
 
 requires_flags = PackedStringArray("knot.carnival", "knot.inn")
+excluded_flags = PackedStringArray("story.act.3")

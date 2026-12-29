@@ -886,6 +886,7 @@ const ACT2_LEAK_KNOTS := {"ch8": ["t2a"], "ch9": ["t2a", "t2b"], "ch10": ["t2a",
 ## 80~115일차 창(walkactslot의 pre · free · busy를 센다).
 const ACT2_MARK_WINDOW := [80, 115]
 const ACT2_FOE_WINDOW := ["99-198", 99, 198]
+const ACT3_FOE_WINDOW := ["250-349", 250, 349]
 
 ## 200 3228: 3막 시험용 장의 문 표(출발값 — 해낸 수 12는 2막이 고른 값). 장 id → [min_reputation, min_done, min_day, gap_days, latest_day](ACT2_GATES와 같은 칸 차례).
 const ACT3_GATES := {
@@ -1145,11 +1146,26 @@ static func foe_lines(hand: String, rows: Array[Dictionary], summary: Array[Dict
 		w_names.sort_custom(func(a, b): return int(w_counts[a]) > int(w_counts[b]) or (int(w_counts[a]) == int(w_counts[b]) and str(a) < str(b)))
 		for foe in w_names:
 			out.append("walkfoe,%s,%s,%s,%d" % [hand, str(ACT2_FOE_WINDOW[0]), str(foe), int(w_counts[foe])])
+	# 3막 창도 엔딩으로 자르지 않는다(plan 204 3269): 마지막 날이 349 앞이면 줄 없음.
+	var x_from := int(ACT3_FOE_WINDOW[1])
+	var x_to := int(ACT3_FOE_WINDOW[2])
+	if x_to <= last_day:
+		var x_counts := {}
+		for row in rows:
+			var x_day := int(row["day"])
+			if x_day < x_from or x_day > x_to:
+				continue
+			for foe in _front_foes(str(row["front"])):
+				x_counts[foe] = int(x_counts.get(foe, 0)) + 1
+		var x_names: Array = x_counts.keys()
+		x_names.sort_custom(func(a, b): return int(x_counts[a]) > int(x_counts[b]) or (int(x_counts[a]) == int(x_counts[b]) and str(a) < str(b)))
+		for foe in x_names:
+			out.append("walkfoe,%s,%s,%s,%d" % [hand, str(ACT3_FOE_WINDOW[0]), str(foe), int(x_counts[foe])])
 	return out
 
 
 ## walkfoeweek2,<손>,<상대>,<가장 많이 선 날 수>,<그 7일의 첫날>: from_day~to_day 안의 7일 미끄럼 창, 마지막 날이 to_day 앞이면 줄 없음(plan 102 2822).
-static func foe_week_window_lines(hand: String, rows: Array[Dictionary], from_day: int, to_day: int) -> PackedStringArray:
+static func foe_week_window_lines(hand: String, rows: Array[Dictionary], from_day: int, to_day: int, kind: String = "walkfoeweek2") -> PackedStringArray:
 	var out := PackedStringArray()
 	if rows.is_empty() or int(rows[rows.size() - 1]["day"]) < to_day:
 		return out
@@ -1179,7 +1195,7 @@ static func foe_week_window_lines(hand: String, rows: Array[Dictionary], from_da
 			if total > best:
 				best = total
 				best_start = start
-		out.append("walkfoeweek2,%s,%s,%d,%d" % [hand, str(foe), best, best_start])
+		out.append("%s,%s,%s,%d,%d" % [kind, hand, str(foe), best, best_start])
 	return out
 
 

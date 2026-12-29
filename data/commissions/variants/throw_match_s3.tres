@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/ines.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_hand"]
+script = ExtResource("3_target_part")
+target_part = 4
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "바르톨로의 누이 이네스"
+dialogue = "바르톨로의 누이 이네스예요. 이번엔 오라버니 일이 아니라 제 일이에요. 밤마다 자은 실을 처음 제 몫으로 내다 팔려는데, 성문 세관이 칙령 날짜까지 꾸러미를 묶어 두겠대요. 검사관 코르넬리아는 제복을 세 번 스치면 검사필 빗금을 그어요. 요즘은 칼도 서명하듯 비스듬히 긋는대요.
+이의는 대리인 판으로 받는대요. 도장 찍는 손등에 한 줄을 내 주세요. 스치는 건 어디든 셈하지 않는대요. 다른 데를 깊이 베면 이의가 무효예요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hand")])
+base_reward = 40
+tip_max = 20
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 4
+success_line = "검사관이 꾸러미 끈을 풀어 줬어요. 처음으로 제 몫을 받았어요."
+decline_line = "그래요. 제 일은 제가 어떻게든 해 볼게요."
+fail_line = "손등은 멀쩡했대요. 꾸러미는 그대로 묶였어요. 보수는 못 드려요."
+partial_line = "손에 긋긴 했는데 딴 데도 베었대요. 꾸러미는 반만 풀렸어요. 덜게요."
+haggle_agree_line = "좋아요. 제 몫으로 버는 돈이니 제가 정할게요."
+haggle_refuse_line = "처음 버는 제 몫이에요. 처음 값으로 해 주세요."
+
+requires_flags = PackedStringArray("story.act.2", "story.act.3")

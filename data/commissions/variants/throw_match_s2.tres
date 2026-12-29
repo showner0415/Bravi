@@ -44,3 +44,4 @@ haggle_agree_line = "그 값에 해요. 대신 구경꾼 눈에 티가 나면 �
 haggle_refuse_line = "그 값은 어려워요. 처음 값으로 해요. 덤도 줄여야겠어요."
 
 requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("story.act.3")

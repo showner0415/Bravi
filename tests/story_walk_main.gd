@@ -294,6 +294,8 @@ func _initialize() -> void:
 				print(line)
 			for line in Walk.foe_week_window_lines(hand, rows, 99, 198):
 				print(line)
+			for line in Walk.foe_week_window_lines(hand, rows, 250, 349, "walkfoeweek3"):
+				print(line)
 			for line in Walk.act2_window_lines(hand, rows):
 				print(line)
 			for line in Walk.act2_window_lines(hand, rows, Walk.ACT2_RATIO_WINDOWS):

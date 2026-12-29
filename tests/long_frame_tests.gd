@@ -263,12 +263,12 @@ func t420_day_list() -> String:
 		return _ok(errs)
 	for i in real.days.size():
 		_expect(errs, real.days[i] != null, "[①] %d번째 칸이 비었다" % (i + 1))
-	# ② 92~518번째는 머리 날 파일이 아니면 92~98번째 tail_bK · 99번째부터 tail_cK · 139번째부터 tail_dK(결정 2816 · 2862 · 2973 —95일차 머리 날 파일이 서 옛 되풀이 기대가 없다)
+	# ② 92~518번째는 머리 날 파일이 아니면 92~98번째 tail_bK · 99번째부터 tail_cK · 139번째부터 tail_dK · 250번째부터 tail_eK(결정 2816 · 2862 · 2973 —95일차 머리 날 파일이 서 옛 되풀이 기대가 없다)
 	for n in range(92, 519):
 		var got_path: String = real.days[n - 1].resource_path
 		if got_path.get_file().begins_with("day_"):
 			continue
-		var want := "res://data/days/%s%d.tres" % ["tail_d" if n >= Tables.TAIL_D_FROM else ("tail_c" if n >= Tables.TAIL_C_FROM else "tail_b"), (n - 15) % 7 + 1]
+		var want := "res://data/days/%s%d.tres" % ["tail_e" if n >= Tables.TAIL_E_FROM else ("tail_d" if n >= Tables.TAIL_D_FROM else ("tail_c" if n >= Tables.TAIL_C_FROM else "tail_b")), (n - 15) % 7 + 1]
 		_expect(errs, got_path == want, "[②] %d번째 칸이 %s가 아니다(%s)" % [n, want, got_path])
 	# ⑤ 15~98번째 칸 중 머리 날 파일이 아닌 칸은 TAIL_B_FROM 앞이면 tail_K, 그날부터는 tail_bK(결정 2558)
 	for n in range(15, 99):
@@ -294,6 +294,7 @@ func t420_day_list() -> String:
 	for k in range(1, 8):
 		used_want["res://data/days/tail_c%d.tres" % k] = true
 		used_want["res://data/days/tail_d%d.tres" % k] = true
+		used_want["res://data/days/tail_e%d.tres" % k] = true
 	for i in range(98, real.days.size()):
 		var later: String = real.days[i].resource_path
 		if later.get_file().begins_with("day_"):
@@ -369,6 +370,23 @@ func t430_walk_foe_lines() -> String:
 		if int(row["day"]) <= 150:
 			short_rows.append(row)
 	_expect(errs, Walk.foe_week_window_lines("h", short_rows, 99, 198).is_empty(), "[⑥] 198 앞에서 끝나는 줄에 walkfoeweek2가 찍혔다")
+	# ⑥b 3막 창(204 3269): kind 인자는 줄 머리만 바꾼다 · 250-349 walkfoe는 349 앞에서 끝나면 0줄, 엔딩으로 안 잘림
+	var week3 := Walk.foe_week_window_lines("h", long_rows, 99, 198, "walkfoeweek3")
+	var want_week3 := PackedStringArray(["walkfoeweek3,h,x,5,118", "walkfoeweek3,h,y,1,99"])
+	_expect(errs, week3 == want_week3, "[⑥b] walkfoeweek3 줄이 기대와 다르다: %s" % str(week3))
+	var act3_fronts := {250: "a/x/1", 251: "a/x/1", 252: "a/y/1", 349: "a/x/1", 350: "a/x/1"}
+	var act3_rows: Array[Dictionary] = []
+	for act3_day in range(1, 351):
+		act3_rows.append({"day": act3_day, "made": 0, "fought": 0, "front": act3_fronts.get(act3_day, "")})
+	var want_act3 := PackedStringArray(["walkfoe,h,250-349,x,3", "walkfoe,h,250-349,y,1"])
+	for summary3 in [no_summary, cut60]:
+		var act3_lines := PackedStringArray()
+		for line in Walk.foe_lines("h", act3_rows, summary3):
+			if line.contains(",250-349,"):
+				act3_lines.append(line)
+		_expect(errs, act3_lines == want_act3, "[⑥b] 250-349 창 줄이 기대와 다르다: %s" % str(act3_lines))
+	for line in Walk.foe_lines("h", long_rows, no_summary):
+		_expect(errs, not line.contains(",250-349,"), "[⑥b] 200일 줄에 250-349 창이 찍혔다: %s" % line)
 	# ⑦ walkratio2 · walkgap2(106 2863): 창 88-135 안에서 93~96일차만 못 짠 날 — 44/48 = 92, 최대 연속 4(93부터), 135 앞에서 끝나는 줄은 0줄
 	var act2_rows: Array[Dictionary] = []
 	for act2_day in range(80, 141):
