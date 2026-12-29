@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HitFeelData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="HitFeelData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/duel/hit_feel_data.gd" id="1_feel"]
 [ext_resource type="Script" path="res://scripts/duel/pose_data.gd" id="2_pose"]
@@ -58,6 +58,18 @@ arm_deg = 28.0
 sword_deg = 50.0
 lean_deg = 4.0
 
+[sub_resource type="Resource" id="parried_kick"]
+script = ExtResource("2_pose")
+arm_deg = 6.0
+sword_deg = 15.0
+lean_deg = 2.0
+
+[sub_resource type="Resource" id="parried_sway"]
+script = ExtResource("2_pose")
+sword_deg = 10.0
+lean_deg = 3.0
+head_deg = -5.0
+
 [resource]
 script = ExtResource("1_feel")
 torso = SubResource("torso")
@@ -76,5 +88,11 @@ cells2_scale = 1.4
 hit_scale = 1.8
 return_time = 0.32
 parried_return = 0.45
+parried_kick = SubResource("parried_kick")
+parried_kick_time = 0.06
+parried_hold = 0.08
+parried_sway = SubResource("parried_sway")
+parried_sway_hz = 2.5
+parried_skip_arts = Array[String](["bruno_art.tres"])
 end_floor = 0.6
 scale_by_art = {}
