@@ -213,6 +213,8 @@ func _without_same_duel_copies(all: Array[Commission]) -> Array[Commission]:
 			copies[String(slot["act3_copy"])] = true
 		if slot.has("act3_alt"):
 			copies[String(slot["act3_alt"])] = true
+		if slot.has("act3_end_split") and bool(slot.get("act3_same_duel", false)):
+			copies[String(slot["act3_end_split"]["path"])] = true
 	var out: Array[Commission] = []
 	for c in all:
 		if not copies.has(c.resource_path):

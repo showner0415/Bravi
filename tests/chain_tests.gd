@@ -518,6 +518,9 @@ func _same_duel_base(file: String) -> String:
 			return _same_duel_base(String(slot["step_base"]).get_file())
 		if slot.has("act3_alt") and String(slot["act3_alt"]).get_file() == file:
 			return _same_duel_base(String(slot["act3_alt_same_as"]).get_file())
+		# 3막 갈림 사본은 act3_copy와 한 단위다(결정 3273).
+		if slot.has("act3_end_split") and String(slot["act3_end_split"]["path"]).get_file() == file:
+			return _same_duel_base(String(slot["act3_copy"]).get_file())
 		var split_file := String(slot["s2_end_split"]["path"]).get_file() if slot.has("s2_end_split") else ""
 		if String(slot["before"]).get_file() == file or (bool(slot.get("s2_same_duel", false)) and String(slot["step_base"]).get_file() == file) or (split_file != "" and split_file == file):
 			return _same_duel_base(String(slot["same_as"]).get_file())

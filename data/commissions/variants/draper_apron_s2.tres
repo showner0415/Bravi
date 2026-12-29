@@ -33,3 +33,4 @@ decline_line = "그렇소? 그럼 그 양반과 법정 줄에나 서 보리다."
 fail_line = "한 줄도 못 그었다니, 이 시비는 결국 법정으로 가겠구려. 보수는 없소."
 partial_line = "몸통에 긋긴 했는데 딴 데도 건드렸다지. 셈이 맞지 않소. 깎겠소."
 requires_flags = PackedStringArray("story.act.2")
+excluded_flags = PackedStringArray("story.act.3")

@@ -77,6 +77,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T481", "name": "241~250일차(2막 막간 연계의 끝 — 243 · 246 · 248)의 날 목록: 갈래마다 T406 ①~⑤와 같고, 막 문 자리는 문이 없으면 S2 0 · 있으면 before 0", "fn": t481_act2_interlude_window},
 		{"id": "T467", "name": "2막 둘째 꼬리의 한 바퀴(139~145일차): zanobi_met이 선 갈래마다 T406 꼴 · dance_dawn이 선 날과 빠진 날 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋(상대별 파일 수)", "fn": t467_tail_d_first_week},
 		{"id": "T487", "name": "3막 꼬리의 한 바퀴(250~256일차): 2막 갈래 · 3막 갈래의 T406 꼴 · 3막 문 자리의 실제 사본 · 새 얼굴 둘 · 어김 표본 · 문이 다 열린 갈래의 보는 앞 셋", "fn": t487_act3_tail_week},
+		{"id": "T488", "name": "3막 꼬리의 S3 ㄴ(205): A · L · V · VX 줄의 3막 사본 · 오르솔라의 갈림 · 어김 표본", "fn": t488_act3_s3_second},
 	]
 
 
@@ -1518,12 +1519,13 @@ func _act2_days_errors(from_day: int, to_day: int, extra_flags: PackedStringArra
 		if not flag_value.has(StoryLine.act_flag(2)):
 			continue
 		for slot: Dictionary in Tables.DOOR_SLOTS:
-			var split_info: Dictionary = slot.get("s2_end_split", {})
-			if split_info.is_empty() or flag_value.has(String(split_info["flag"])):
-				continue
-			var extended: Array = flag_value.duplicate()
-			extended.append(String(split_info["flag"]))
-			flag_lists.append(extended)
+			for split_key: String in ["s2_end_split", "act3_end_split"]:
+				var split_info: Dictionary = slot.get(split_key, {})
+				if split_info.is_empty() or flag_value.has(String(split_info["flag"])):
+					continue
+				var extended: Array = flag_value.duplicate()
+				extended.append(String(split_info["flag"]))
+				flag_lists.append(extended)
 	# extra_flags가 있으면 그 표시를 더한 갈래만 본다(바탕 갈래는 T456 · T460 · T466이 본다 — T467).
 	if not extra_flags.is_empty():
 		var extra_lists: Array = []
@@ -1648,6 +1650,8 @@ func t467_tail_d_first_week() -> String:
 
 ## T487(계획 204 3268): 3막의 문이 다 열린 손의 표시.
 const OPEN3 := ["story.act.2", "story.act.3", "zanobi_met", "diamante_met", "lamberto_met", "knot.town_gown", "knot.relic", "knot.masterpiece", "knot.carnival", "knot.inn"]
+## OPEN3에 10장 해냄(205 3273).
+const OPEN3_DRAFT := OPEN3 + ["story.end.draft.kept"]
 
 
 func _without_flag(flags: PackedStringArray, flag: String) -> PackedStringArray:
@@ -1670,7 +1674,7 @@ func _front_opponents(list: Array[Commission]) -> String:
 
 func _has_s3_copy(stems: PackedStringArray) -> bool:
 	for stem in stems:
-		if stem.ends_with("_s3") or stem.ends_with("_s3_pre_mask"):
+		if stem.contains("_s3"):
 			return true
 	return false
 
@@ -1713,7 +1717,7 @@ func t487_act3_tail_week() -> String:
 	var cut_diamante := day_251.for_flags(_without_flag(open3, "diamante_met"))
 	var stems_g := _stems(cut_diamante)
 	_expect(errs, not stems_g.has("draper_proxy") and stems_g.size() == 5, "[T487 ④] diamante_met 없는 251일차의 목록 %s이 5칸 · draper_proxy 0이 아니다" % str(stems_g))
-	_expect(errs, stems_g.size() == 5 and ["usurer_exam", "first_blood_usurer_s2_pre_exam", "first_blood_usurer_pre_exam", "first_blood_usurer_s2"].has(stems_g[3]) and stems_g[4] == "throw_match_s3", "[T487 ④] diamante_met 없는 251일차의 넷째 · 다섯째가 VX 묶음 · TM 묶음이 아니다: %s" % str(stems_g))
+	_expect(errs, stems_g.size() == 5 and ["usurer_exam", "usurer_exam_s3", "first_blood_usurer_s2_pre_exam", "first_blood_usurer_s3_pre_exam", "first_blood_usurer_pre_exam", "first_blood_usurer_s2"].has(stems_g[3]) and stems_g[4] == "throw_match_s3", "[T487 ④] diamante_met 없는 251일차의 넷째 · 다섯째가 VX 묶음 · TM 묶음이 아니다: %s" % str(stems_g))
 	# ⑤ 어김 표본
 	var moved: Array[Commission] = []
 	var proxy: Commission = null
@@ -1767,6 +1771,90 @@ func t487_act3_tail_week() -> String:
 	return _ok(errs)
 
 
+## T488(계획 205 3277): A · L · V · VX 줄의 3막 사본 · 오르솔라의 갈림(story.end.draft.kept) · 어김 표본.
+func t488_act3_s3_second() -> String:
+	var errs: Array[String] = []
+	var schedule := _real_schedule()
+	if schedule.days.size() < Tables.TAIL_E_FROM + 6:
+		return _ok(errs)
+	var rules := _reputation()
+	var duels := _economy().duels_per_day
+	var open3 := PackedStringArray(OPEN3)
+	var open3_draft := PackedStringArray(OPEN3_DRAFT)
+	# ① 256일차(e4): 앞 셋이 A · L · V
+	var day_256 := schedule.day_for(Tables.TAIL_E_FROM + 6)
+	var front := _stems(day_256.for_flags(open3))
+	_expect(errs, front.size() >= 3 and front[0] == "draper_apron_s3" and front[1] == "legs_only_s3" and front[2] == "first_blood_usurer_s3", "[T488 ①] 256일차 OPEN3의 앞 셋이 S3 사본이 아니다: %s" % str(front))
+	var front_draft := _stems(day_256.for_flags(open3_draft))
+	_expect(errs, front_draft.size() >= 3 and front_draft[1] == "legs_only_s3_kept", "[T488 ①] 256일차 OPEN3 + draft.kept의 둘째가 legs_only_s3_kept가 아니다: %s" % str(front_draft))
+	var open2 := _without_flag(open3, "story.act.3")
+	var front_s2 := _stems(day_256.for_flags(open2))
+	_expect(errs, front_s2.size() >= 3 and front_s2[0] == "draper_apron_s2" and front_s2[1] == "legs_only_s2" and front_s2[2] == "first_blood_usurer_s2", "[T488 ①] 256일차 3막 문 없는 손의 앞 셋이 S2 사본이 아니다: %s" % str(front_s2))
+	var open2_circuit := PackedStringArray(open2)
+	open2_circuit.append("story.end.circuit.kept")
+	var front_s2_kept := _stems(day_256.for_flags(open2_circuit))
+	_expect(errs, front_s2_kept.size() >= 2 and front_s2_kept[1] == "legs_only_s2_kept", "[T488 ①] 256일차 3막 문 없는 손 + circuit.kept의 둘째가 legs_only_s2_kept가 아니다: %s" % str(front_s2_kept))
+	var open3_circuit := PackedStringArray(open3)
+	open3_circuit.append("story.end.circuit.kept")
+	var front_3_kept := _stems(day_256.for_flags(open3_circuit))
+	_expect(errs, front_3_kept.size() >= 2 and front_3_kept[1] == "legs_only_s3", "[T488 ①] 256일차 3막 손 + circuit.kept의 둘째가 legs_only_s3가 아니다: %s" % str(front_3_kept))
+	# ② 251일차(e6): 넷째 VX 자리
+	var day_251 := schedule.day_for(Tables.TAIL_E_FROM + 1)
+	var stems_251 := _stems(day_251.for_flags(open3))
+	_expect(errs, stems_251.size() > 3 and stems_251[3] == "usurer_exam_s3" and stems_251[1] == "legs_only_s3", "[T488 ②] 251일차 OPEN3의 둘째 · 넷째가 legs_only_s3 · usurer_exam_s3가 아니다: %s" % str(stems_251))
+	var stems_251_no_exam := _stems(day_251.for_flags(_without_flag(open3, "knot.masterpiece")))
+	_expect(errs, stems_251_no_exam.size() > 3 and stems_251_no_exam[3] == "first_blood_usurer_s3_pre_exam", "[T488 ②] knot.masterpiece 없는 251일차의 넷째가 first_blood_usurer_s3_pre_exam이 아니다: %s" % str(stems_251_no_exam))
+	# ③ 252일차(e7): 둘째 VX · 다섯째 A
+	var day_252 := schedule.day_for(Tables.TAIL_E_FROM + 2)
+	var stems_252 := _stems(day_252.for_flags(open3))
+	_expect(errs, stems_252.size() > 4 and stems_252[1] == "usurer_exam_s3" and stems_252[4] == "draper_apron_s3", "[T488 ③] 252일차 OPEN3의 둘째 · 다섯째가 usurer_exam_s3 · draper_apron_s3가 아니다: %s" % str(stems_252))
+	var only3 := PackedStringArray(["story.act.3"])
+	var stems_252_only3 := _stems(day_252.for_flags(only3))
+	_expect(errs, stems_252_only3.size() > 4 and stems_252_only3[1] == "first_blood_usurer_pre_exam" and stems_252_only3[4] == "draper_apron_pre_act2", "[T488 ③] story.act.3만 선 252일차의 둘째 · 다섯째가 before가 아니다: %s" % str(stems_252_only3))
+	var only3_errs: Array[String] = []
+	_long_day_errors(only3_errs, schedule, Tables.TAIL_E_FROM + 2, only3, rules, duels)
+	_expect(errs, not _has_err(only3_errs, "[① ]"), "[T488 ③] story.act.3만 선 252일차에 같은 의뢰인이 둘: %s" % str(only3_errs))
+	# ④ 갈림 표시를 더한 갈래의 날 검사
+	errs.append_array(_act2_days_errors(Tables.TAIL_E_FROM, Tables.TAIL_E_FROM + 6, PackedStringArray(["story.act.3", "story.end.draft.kept"])))
+	# ⑤ 어김 표본
+	var day_254 := schedule.day_for(Tables.TAIL_E_FROM + 4)
+	var loose_legs: Array[Commission] = []
+	var legs_swapped := false
+	for c in day_254.commissions:
+		if _stem(c) == "legs_only_s3":
+			var loose := c.duplicate() as Commission
+			loose.set_path_cache(c.resource_path)
+			loose.excluded_flags = PackedStringArray()
+			loose_legs.append(loose)
+			legs_swapped = true
+		else:
+			loose_legs.append(c)
+	if not legs_swapped:
+		errs.append("[T488 ⑤ ㄱ] 254일차(e2)에 legs_only_s3가 없다")
+	else:
+		var loose_day := _day_with_list(day_254, loose_legs)
+		var loose_errs := _act3_line_errors(loose_day.for_flags(open3_draft).commissions, Tables.TAIL_E_FROM + 4, open3_draft)
+		_expect(errs, not loose_errs.is_empty(), "[T488 ⑤ ㄱ] excluded가 빈 legs_only_s3가 갈림 사본과 함께 서는 목록을 못 잡는다")
+	var loose_exam: Array[Commission] = []
+	var exam_swapped := false
+	for c in day_251.commissions:
+		if _stem(c) == "usurer_exam":
+			var loose_base := c.duplicate() as Commission
+			loose_base.set_path_cache(c.resource_path)
+			loose_base.excluded_flags = PackedStringArray()
+			loose_exam.append(loose_base)
+			exam_swapped = true
+		else:
+			loose_exam.append(c)
+	if not exam_swapped:
+		errs.append("[T488 ⑤ ㄴ] 251일차(e6)에 usurer_exam이 없다")
+	else:
+		var loose_exam_day := _day_with_list(day_251, loose_exam)
+		var exam_errs := _act3_line_errors(loose_exam_day.for_flags(open3).commissions, Tables.TAIL_E_FROM + 1, open3)
+		_expect(errs, not exam_errs.is_empty(), "[T488 ⑤ ㄴ] excluded가 빈 usurer_exam이 3막 손에게 서는 목록을 못 잡는다")
+	return _ok(errs)
+
+
 ## 막 문 자리: story.act.2가 없는 갈래의 목록에 step_base 0, 있는 갈래의 목록에 before 0.
 func _act_copy_errors(schedule: DaySchedule, n: int, flags: PackedStringArray) -> Array[String]:
 	return _act_line_errors(schedule.day_for(n).for_flags(flags).commissions, n, flags)
@@ -1805,14 +1893,19 @@ func _act3_line_errors(line: Array[Commission], n: int, flags: PackedStringArray
 		var act3_stands := flags.has(String(slot["act3_gate"]))
 		var copy_path := String(slot["act3_copy"])
 		var alt_path := String(slot.get("act3_alt", ""))
+		var split_def: Dictionary = slot.get("act3_end_split", {})
+		var split_path := String(split_def.get("path", ""))
 		var gated: Array[String] = _act3_gated_paths(slot)
 		var copy_in := false
 		var alt_in := false
+		var split_in := false
 		var before_in := false
 		for c in line:
 			var path := c.resource_path
 			if path == copy_path:
 				copy_in = true
+			if split_path != "" and path == split_path:
+				split_in = true
 			if alt_path != "" and path == alt_path:
 				alt_in = true
 			if path == String(slot["before"]):
@@ -1821,6 +1914,16 @@ func _act3_line_errors(line: Array[Commission], n: int, flags: PackedStringArray
 				_expect(errs, not gated.has(path), "[T487] %d일차 · 플래그 %s에 3막 문이 섰는데 %s가 선다" % [n, str(flags), path.get_file()])
 		if not act3_stands:
 			_expect(errs, not copy_in and not alt_in, "[T487] %d일차 · 플래그 %s에 3막 문이 없는데 3막 사본 %s가 선다" % [n, str(flags), copy_path.get_file()])
+		if split_path != "":
+			var split_flag_stands := flags.has(String(split_def["flag"]))
+			if not act3_stands:
+				_expect(errs, not split_in, "[T487] %d일차 · 플래그 %s에 3막 문이 없는데 갈림 사본 %s가 선다" % [n, str(flags), split_path.get_file()])
+			elif split_flag_stands:
+				_expect(errs, not copy_in, "[T487] %d일차 · 플래그 %s에 갈림 표시가 섰는데 %s가 선다" % [n, str(flags), copy_path.get_file()])
+			else:
+				_expect(errs, not split_in, "[T487] %d일차 · 플래그 %s에 갈림 표시가 없는데 갈림 사본 %s가 선다" % [n, str(flags), split_path.get_file()])
+			_expect(errs, not (copy_in and split_in), "[T487] %d일차 · 플래그 %s에 %s와 %s가 함께 선다" % [n, str(flags), copy_path.get_file(), split_path.get_file()])
+			_expect(errs, not (before_in and split_in), "[T487] %d일차 · 플래그 %s에 before %s와 갈림 사본이 함께 선다" % [n, str(flags), String(slot["before"]).get_file()])
 		_expect(errs, not (copy_in and alt_in), "[T487] %d일차 · 플래그 %s에 %s와 %s가 함께 선다" % [n, str(flags), copy_path.get_file(), alt_path.get_file()])
 		_expect(errs, not (before_in and copy_in), "[T487] %d일차 · 플래그 %s에 before %s와 3막 사본이 함께 선다" % [n, str(flags), String(slot["before"]).get_file()])
 		_expect(errs, not (before_in and alt_in), "[T487] %d일차 · 플래그 %s에 before %s와 3막 문 없는 사본이 함께 선다" % [n, str(flags), String(slot["before"]).get_file()])
@@ -1996,6 +2099,8 @@ func _door_slot_of(c: Commission) -> Dictionary:
 			return slot
 		if slot.has("act3_alt") and String(slot["act3_alt"]) == c.resource_path:
 			return slot
+		if slot.has("act3_end_split") and String(slot["act3_end_split"]["path"]) == c.resource_path:
+			return slot
 	return {}
 
 
@@ -2006,6 +2111,8 @@ func _door_gate_of(c: Commission, slot: Dictionary) -> String:
 	if slot.has("late_copy") and String(slot["late_copy"]) == c.resource_path:
 		return String(slot["late_gate"])
 	if slot.has("act3_copy") and (String(slot["act3_copy"]) == c.resource_path or String(slot.get("act3_alt", "")) == c.resource_path):
+		return String(slot["act3_gate"])
+	if slot.has("act3_end_split") and String(slot["act3_end_split"]["path"]) == c.resource_path:
 		return String(slot["act3_gate"])
 	return String(slot["gate"])
 
@@ -2062,6 +2169,8 @@ func _folded_copies(list: Array[Commission]) -> Array[Commission]:
 					copies[String(slot["act3_copy"])] = true
 				if slot.has("act3_alt"):
 					copies[String(slot["act3_alt"])] = true
+				if slot.has("act3_end_split"):
+					copies[String(slot["act3_end_split"]["path"])] = true
 	var out: Array[Commission] = []
 	for c in list:
 		if not copies.has(c.resource_path):

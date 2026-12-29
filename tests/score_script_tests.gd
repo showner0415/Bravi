@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 446
+const ROW_COUNT := 456
 const KIND_COUNT := 12
 
 
@@ -299,13 +299,24 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "draper_apron_s2.tres", "실수",
 		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
-	for legs_copy in ["legs_only_s2.tres", "legs_only_s2_kept.tres"]:
+	rows.append(_row(VARIANTS + "draper_apron_s3.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "draper_apron_s3.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.SWORD_ARM), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	for legs_copy in ["legs_only_s2.tres", "legs_only_s2_kept.tres", "legs_only_s3.tres", "legs_only_s3_kept.tres"]:
 		rows.append(_row(VARIANTS + legs_copy, "해냄",
 			[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
 		rows.append(_row(VARIANTS + legs_copy, "실수",
 			[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.GRAZE, PART.SWORD_ARM)], timeout, 0, 0, false))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s2.tres", "해냄", first_ok, win, 100, 100, true))
 	rows.append(_row(VARIANTS + "first_blood_usurer_s2.tres", "실수", first_bad, win, 40, 40, true))
+	# 205의 같은 판 S3: draper_apron_s3 · legs_only_s3(와 _kept) · first_blood_usurer_s3는 S2의 사건 · 띠를, usurer_exam_s3은 dance_hall(대련 셋 · 0/25/50 · 벰 0)의 사건 · 띠를 경로만 바꿔 쓴다. first_blood_usurer_s3_pre_exam은 first_blood_usurer_s3와 글까지 같은 쌍둥이라 줄이 없다.
+	rows.append(_row(VARIANTS + "first_blood_usurer_s3.tres", "해냄", first_ok, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "first_blood_usurer_s3.tres", "실수", first_bad, win, 40, 40, true))
+	rows.append(_row(VARIANTS + "usurer_exam_s3.tres", "해냄",
+		[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "usurer_exam_s3.tres", "실수",
+		[_stagger(5.0), _attack(7.0, AR.BLOCKED, PART.TORSO), _stagger(12.0)], timeout, 50, 50, false))
 	# 088b의 1막 끝 판 둘(결정 2654 · 2655): 조건 칸이 legs_only_s1_kept(다리 지정, 기본 벌점) · dance_hall(대련 셋 · 0/25/50 · 벰 0)과 같아 같은 사건을 경로만 바꿔 쓴다. failed · declined 사본은 T440이 kept와 같음을 본다.
 	rows.append(_row(VARIANTS + "notary_adele_kept.tres", "해냄",
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))

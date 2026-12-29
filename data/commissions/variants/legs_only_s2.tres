@@ -31,4 +31,4 @@ partial_line = "끝나긴 했는데 군더더기가 많았어요. 구경꾼들�
 haggle_agree_line = "좋아요, 그 값에 하죠. 대신 다리에만 한 줄, 박자 맞춰서요."
 haggle_refuse_line = "광장 판 한 번 벌일 값이네요. 처음 값으로 하죠. 덤은 줄일게요."
 requires_flags = PackedStringArray("story.act.2")
-excluded_flags = PackedStringArray("story.end.circuit.kept")
+excluded_flags = PackedStringArray("story.end.circuit.kept", "story.act.3")

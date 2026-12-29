@@ -58,6 +58,7 @@ func list(_tree: SceneTree) -> Array:
 		{"id": "T426", "name": "되풀이 사본 묶음(2242): 문 칸 · 갈래 하나 · 표시 출처 · 같은 판 값 · 자리 · 사연 · 글 상한 · 문 자리(2271) · 한 갈래 · foe(2535) · late_base(2561), 어김 열둘", "fn": t426_recurring},
 		{"id": "T483", "name": "3막 배정의 꼴(201 3238): 〔노트만 → 3막〕 0 · S3은 3막 계획으로만 · S4는 3막 계획이나 엔딩 뒤 · 칙령의 날 꼴은 220 · 221 밖에서 다섯까지", "fn": t483_act3_assignment},
 		{"id": "T427", "name": "늦은 단(2245): 날 = 이야기 from_day + 1 · 앞 단과 고유 하나만 다름 · 다른 단은 ≤ 16일차, 어김 둘", "fn": t427_late_tiers},
+		{"id": "T489", "name": "되풀이 의뢰인 여섯의 단계 넷(124 3213 · 205 3278): 노트 S0~S3 줄마다 있는 판 · 3막 꼬리의 S3 사본", "fn": t489_four_stages},
 	]
 
 
@@ -898,6 +899,92 @@ func t483_act3_assignment() -> String:
 	return _ok(errs)
 
 
+# ================================================================ T489
+
+## 노트 한 사람의 궤적에서 경로(백틱 .tres, 파일이 있음)가 없는 단계 이름들(stage_count와 같은 판별).
+func stage_path_gaps(lines: Array, exists: Callable, stages: Array[String] = ["S0", "S1", "S2", "S3"]) -> Array[String]:
+	var out: Array[String] = []
+	var found := _stage_lines(lines)
+	for stage in stages:
+		var ok := false
+		if found.has(stage):
+			for token in _ticks(found[stage]):
+				if token.ends_with(".tres") and token.contains("/"):
+					var path := token if token.begins_with("res://") else "res://" + token
+					if exists.call(path):
+						ok = true
+						break
+		if not ok:
+			out.append(stage)
+	return out
+
+
+## 되풀이 의뢰인 id 가운데 3막 꼬리에 S3 사본이 실린 사람에 못 든 id들.
+func act3_client_gaps(ids: Array, act3_ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for person_id in ids:
+		if not act3_ids.has(person_id):
+			out.append(String(person_id))
+	return out
+
+
+func t489_four_stages() -> String:
+	var errs: Array[String] = []
+	var ids: Array = []
+	for person_id: String in Tables.CHARACTER_KINDS:
+		if Tables.CHARACTER_KINDS[person_id] == "recurring_client":
+			ids.append(person_id)
+	ids.sort()
+	_expect(errs, ids == ["clara", "emilio", "gasparo", "ines", "orsola", "vittorio"], "[①] 되풀이 의뢰인 id가 여섯이 아니다: %s" % str(ids))
+	var sections: Dictionary = _real_notes()["sections"]
+	for person_id in ids:
+		if not sections.has(person_id):
+			errs.append("[②] 노트에 %s가 없다" % person_id)
+			continue
+		var gaps := stage_path_gaps(sections[person_id], _res_exists)
+		_expect(errs, gaps.is_empty(), "[②] %s: 경로가 없는 단계 %s" % [person_id, str(gaps)])
+	# ③ 3막 꼬리 tail_e1~7에 실린 S3 사본의 의뢰인
+	var tail_cs: Array = []
+	for i in range(1, 8):
+		var tail := load(DAY_DIR.path_join("tail_e%d.tres" % i)) as DayData
+		if tail == null:
+			errs.append("[③] tail_e%d를 못 읽었다" % i)
+		else:
+			tail_cs.append_array(tail.commissions)
+	var act3_ids: Array = []
+	for slot: Dictionary in Tables.DOOR_SLOTS:
+		if not slot.has("act3_copy"):
+			continue
+		var paths: Array[String] = [String(slot["act3_copy"])]
+		if slot.has("act3_alt"):
+			paths.append(String(slot["act3_alt"]))
+		if slot.has("act3_end_split"):
+			paths.append(String((slot["act3_end_split"] as Dictionary)["path"]))
+		for path in paths:
+			var c := load(path) as Commission
+			if c == null or not tail_cs.has(c):
+				continue
+			var client_id := String(Tables.CHARACTERS.get(end_word(c.client_name), ""))
+			if client_id != "" and not act3_ids.has(client_id):
+				act3_ids.append(client_id)
+	var missing := act3_client_gaps(ids, act3_ids)
+	_expect(errs, missing.is_empty(), "[③] 3막 꼬리에 S3 사본이 없는 의뢰인: %s" % str(missing))
+	# ④ 표본
+	var no_s3: Array = ["  - S0 `data/commissions/x.tres`", "  - S1 `data/commissions/x.tres`", "  - S2 `data/commissions/x.tres`", "  - S3 (방향) 아직"]
+	_expect(errs, str(stage_path_gaps(no_s3, _always)) == str(["S3"]), "[어김 ④] S3 줄에 경로가 없는 노트를 못 잡는다")
+	_expect(errs, str(stage_path_gaps(no_s3, _never)) == str(["S0", "S1", "S2", "S3"]), "[어김 ④] 파일이 없는 경로를 못 잡는다")
+	_expect(errs, str(act3_client_gaps(ids, ["clara", "emilio", "gasparo", "ines", "orsola"])) == str(["vittorio"]), "[어김 ④] 3막 꼬리에 빠진 의뢰인을 못 잡는다")
+	return _ok(errs)
+
+
+func _always(_path: String) -> bool:
+	return true
+
+
+func _never(_path: String) -> bool:
+	return false
+
+
 # ================================================================ T426
 
 ## 되풀이 사본 묶음(결정 2242~2244, 계획 094)의 판정 함수들. 모두 순수 함수(입력 → 문제 목록)다.
@@ -1266,7 +1353,7 @@ func door_copy_placement_problems(lists: Array, before: Commission, group: Array
 
 
 ## ⑧ 3막 사본(결정 3263 · 3268): act3_copy가 있는 줄 하나의 ① requires · 손 표 ② alt ③ 거르기의 규칙 ④ 같은 판 ⑤ 자리.
-func act3_slot_problems(slot: Dictionary, lists: Array) -> Array[String]:
+func act3_slot_problems(slot: Dictionary, lists: Array, sched: DaySchedule = null) -> Array[String]:
 	var out: Array[String] = []
 	var label := String(slot["act3_copy"]).get_file()
 	var gate3 := String(slot["act3_gate"])
@@ -1283,8 +1370,12 @@ func act3_slot_problems(slot: Dictionary, lists: Array) -> Array[String]:
 	want_requires.append(gate3)
 	if copy.requires_flags != want_requires:
 		out.append("[⑧ 3막 ①] %s: requires_flags가 %s가 아니다(%s)" % [label, str(want_requires), str(copy.requires_flags)])
-	if not copy.excluded_flags.is_empty():
-		out.append("[⑧ 3막 ①] %s: excluded_flags가 있다" % label)
+	var split_def: Dictionary = slot.get("act3_end_split", {})
+	var want_excluded := PackedStringArray()
+	if not split_def.is_empty():
+		want_excluded.append(String(split_def["flag"]))
+	if copy.excluded_flags != want_excluded:
+		out.append("[⑧ 3막 ①] %s: excluded_flags가 %s가 아니다(%s)" % [label, str(want_excluded), str(copy.excluded_flags)])
 	if copy.opponent != null:
 		var face := copy.opponent.resource_path.get_file().get_basename()
 		if Tables.NEW_FACES.has(face) and not copy.requires_flags.has(String(Tables.NEW_FACES[face]["gate"])):
@@ -1374,6 +1465,63 @@ func act3_slot_problems(slot: Dictionary, lists: Array) -> Array[String]:
 		elif (not is_e and where.begins_with("tail_")) or (day >= 0 and day < Tables.TAIL_E_FROM):
 			if cs.has(copy) or (alt != null and cs.has(alt)):
 				out.append("[⑧ 3막 ⑤] %s: 250일차 앞의 목록에 3막 사본이 있다" % where)
+	# ⑥ ⑦ 3막 갈림 사본(결정 3273)
+	if not split_def.is_empty():
+		if slot.has("act3_alt"):
+			out.append("[⑧ 3막 ⑥] %s: act3_alt와 act3_end_split이 한 줄에 함께 있다" % label)
+		var split_c := load(String(split_def["path"])) as Commission
+		if split_c == null:
+			out.append("[⑧ 3막 ⑥] %s: 갈림 사본의 파일을 못 읽었다" % label)
+		else:
+			out.append_array(act3_split_problems(copy, split_c, gate3, String(split_def["flag"]), String(split_def["path"]).get_file(), sched))
+			for entry: Dictionary in lists:
+				var split_cs: Array = entry["commissions"]
+				var split_where := String(entry["name"])
+				var split_at := split_cs.find(split_c)
+				var copy_at := split_cs.find(copy)
+				if copy_at >= 0 and split_at != copy_at + 1:
+					out.append("[⑧ 3막 ⑦] %s: 3막 사본 뒤에 갈림 사본이 바로 없다" % split_where)
+				if copy_at < 0 and split_at >= 0:
+					out.append("[⑧ 3막 ⑦] %s: 3막 사본 없이 갈림 사본만 있다" % split_where)
+				var split_day := int(entry["day"])
+				if split_at >= 0 and ((split_where.begins_with("tail_") and not split_where.begins_with("tail_e")) or (split_day >= 0 and split_day < Tables.TAIL_E_FROM)):
+					out.append("[⑧ 3막 ⑦] %s: 250일차 앞의 목록에 갈림 사본이 있다" % split_where)
+	return out
+
+
+## ⑧ (3막 ⑥) (결정 3273): 3막 갈림 사본 — copy와 같은 판 · 첫 문단이 copy와 다름 · requires = copy의 requires + [flag] · excluded 빔 · 글 한도 · flag는 실제 일정 장의 끝 표시이고 그 장의 막이 3막 문의 막 이하 · 손 표.
+func act3_split_problems(copy: Commission, split: Commission, gate3: String, flag: String, label: String, sched: DaySchedule) -> Array[String]:
+	var out: Array[String] = []
+	for problem in same_problems(copy, split, true, label):
+		out.append("[⑧ 3막 ⑥] " + problem)
+	if split.dialogue.get_slice("\n", 0) == copy.dialogue.get_slice("\n", 0):
+		out.append("[⑧ 3막 ⑥] %s: 사연의 첫 문단이 copy와 같다" % label)
+	var want := PackedStringArray()
+	for one in copy.requires_flags:
+		want.append(one)
+	want.append(flag)
+	if split.requires_flags != want or not split.excluded_flags.is_empty():
+		out.append("[⑧ 3막 ⑥] %s: requires_flags가 %s가 아니거나 excluded_flags가 있다" % [label, str(want)])
+	for problem in line_problems(split, label):
+		out.append("[⑧ 3막 ⑥] " + problem)
+	if split.allowed_by(copy.requires_flags) or not split.allowed_by(want) or copy.allowed_by(want):
+		out.append("[⑧ 3막 ⑥] %s: 손 표가 어긋난다(copy의 requires에서 선다 · 갈림 표시가 더해져도 copy가 선다 · 갈림 표시에서 서지 않는다)" % label)
+	if not copy.allowed_by(copy.requires_flags):
+		out.append("[⑧ 3막 ⑥] %s: copy가 제 requires에서 서지 않는다" % label)
+	if not flag.begins_with(StoryLine.END_PREFIX):
+		out.append("[⑧ 3막 ⑥] %s: %s가 장 끝 표시가 아니다" % [label, flag])
+	elif sched == null:
+		out.append("[⑧ 3막 ⑥] %s: 일정이 없어 장을 못 본다" % label)
+	else:
+		var chapter_id := flag.get_slice(".", 2)
+		var found := false
+		for chapter in sched.chapters:
+			if chapter != null and String(chapter.id) == chapter_id:
+				found = true
+				if chapter.act > gate3.get_slice(".", 2).to_int():
+					out.append("[⑧ 3막 ⑥] %s: 장 %s의 막 %d가 문 %s의 막보다 뒤다" % [label, chapter_id, chapter.act, gate3])
+		if not found:
+			out.append("[⑧ 3막 ⑥] %s: 장 %s가 실제 일정에 없다" % [label, chapter_id])
 	return out
 
 
@@ -1561,6 +1709,7 @@ func t426_recurring() -> String:
 	var split_sample: Array = []
 	var act_sample: Array = []
 	var latecopy_sample: Array = []
+	var act3_split_sample: Array = []
 	for slot: Dictionary in Tables.DOOR_SLOTS:
 		var before := load(String(slot["before"])) as Commission
 		var same_as := load(String(slot["same_as"])) as Commission
@@ -1585,7 +1734,7 @@ func t426_recurring() -> String:
 				if split_c == null:
 					errs.append("[⑧ 마] %s 갈림 사본의 파일을 못 읽었다" % slot_label)
 				else:
-					errs.append_array(s2_split_problems(same_as, door_base, split_c, String(slot["gate"]), String(split_info["flag"]), String(split_info["path"]).get_file(), sched))
+					errs.append_array(s2_split_problems(same_as, door_base, split_c, String(slot["gate"]), String(split_info["flag"]), String(split_info["path"]).get_file(), sched, PackedStringArray([String(slot["act3_gate"])]) if slot.has("act3_copy") else PackedStringArray()))
 					errs.append_array(s2_split_placement_problems(lists, door_base, split_c))
 					if split_sample.is_empty():
 						split_sample = [same_as, door_base, split_c, String(slot["gate"]), String(split_info["flag"])]
@@ -1628,7 +1777,10 @@ func t426_recurring() -> String:
 				if latecopy_sample.is_empty():
 					latecopy_sample = [slot_late_copy, door_base, slot_kept, slot_failed, String(slot["gate"]), String(slot["late_gate"]), slot_step]
 		if slot.has("act3_copy"):
-			errs.append_array(act3_slot_problems(slot, lists))
+			errs.append_array(act3_slot_problems(slot, lists, sched))
+			if slot.has("act3_end_split") and act3_split_sample.is_empty():
+				var a3_split := slot["act3_end_split"] as Dictionary
+				act3_split_sample = [load(String(slot["act3_copy"])), load(String(a3_split["path"])), String(slot["act3_gate"]), String(a3_split["flag"])]
 		if slot_act_copy != null or slot_late_copy != null:
 			errs.append_array(door_copy_placement_problems(lists, before, slot_group, slot_act_copy, slot_late_copy))
 		if door_sample.is_empty():
@@ -1672,10 +1824,10 @@ func t426_recurring() -> String:
 		var sp_flag := String(split_sample[4])
 		var flag_only := sp_split.duplicate() as Commission
 		flag_only.requires_flags = PackedStringArray([sp_flag])
-		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, flag_only, sp_gate, sp_flag, "표본", sched), "[⑧ 마]"), "[어김 ⑧ 마] requires가 [flag] 하나인 갈림 사본을 못 잡는다")
+		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, flag_only, sp_gate, sp_flag, "표본", sched, PackedStringArray(["story.act.3"])), "[⑧ 마]"), "[어김 ⑧ 마] requires가 [flag] 하나인 갈림 사본을 못 잡는다")
 		var same_text := sp_split.duplicate() as Commission
 		same_text.dialogue = sp_s2.dialogue
-		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, same_text, sp_gate, sp_flag, "표본", sched), "[⑧ 마]"), "[어김 ⑧ 마] 사연이 s2와 같은 갈림 사본을 못 잡는다")
+		_expect(errs, _has(s2_split_problems(sp_same_as, sp_s2, same_text, sp_gate, sp_flag, "표본", sched, PackedStringArray(["story.act.3"])), "[⑧ 마]"), "[어김 ⑧ 마] 사연이 s2와 같은 갈림 사본을 못 잡는다")
 		var reversed_lists: Array = []
 		for entry: Dictionary in lists:
 			var rcs: Array = (entry["commissions"] as Array).duplicate()
@@ -1689,19 +1841,31 @@ func t426_recurring() -> String:
 			errs.append("[⑧ 표본] s2와 갈림 사본이 함께 선 날 목록이 없다")
 		else:
 			_expect(errs, _has(s2_split_placement_problems(reversed_lists, sp_s2, sp_split), "[⑧ 마]"), "[어김 ⑧ 마] 갈림 사본이 s2 앞에 선 목록을 못 잡는다")
+	# 어김(결정 3277): requires에서 갈림 표시를 뺀 3막 갈림 사본.
+	if act3_split_sample.is_empty():
+		errs.append("[⑧ 표본] act3_end_split 문 자리가 표에 없다")
+	else:
+		var a3_flag := String(act3_split_sample[3])
+		var a3_bad := (act3_split_sample[1] as Commission).duplicate() as Commission
+		var a3_requires := PackedStringArray()
+		for a3_one in a3_bad.requires_flags:
+			if a3_one != a3_flag:
+				a3_requires.append(a3_one)
+		a3_bad.requires_flags = a3_requires
+		_expect(errs, not act3_split_problems(act3_split_sample[0], a3_bad, String(act3_split_sample[2]), a3_flag, "표본", sched).is_empty(), "[어김 ⑧ 3막 ⑥] requires에 갈림 표시가 없는 3막 갈림 사본을 못 잡는다")
 	return _ok(errs)
 
 
 ## ⑧ (마) (결정 2827): 장 끝 표시로 갈리는 둘째 S2 — s2와 같은 판 · 첫 문단이 same_as와도 s2와도 다름, requires [문, flag] · excluded 빔, flag는 실제 일정 장의 끝 표시이고 그 장의 막이 문의 막.
-func s2_split_problems(same_as: Commission, s2: Commission, split: Commission, gate: String, flag: String, label: String, sched: DaySchedule) -> Array[String]:
+func s2_split_problems(same_as: Commission, s2: Commission, split: Commission, gate: String, flag: String, label: String, sched: DaySchedule, excluded: PackedStringArray = PackedStringArray()) -> Array[String]:
 	var out: Array[String] = []
 	for problem in same_problems(same_as, split, true, label):
 		out.append("[⑧ 마] " + problem)
 	var para := split.dialogue.get_slice("\n", 0)
 	if para == same_as.dialogue.get_slice("\n", 0) or para == s2.dialogue.get_slice("\n", 0):
 		out.append("[⑧ 마] %s: 사연의 첫 문단이 same_as나 s2와 같다" % label)
-	if split.requires_flags != PackedStringArray([gate, flag]) or not split.excluded_flags.is_empty():
-		out.append("[⑧ 마] %s: requires_flags가 [%s, %s]가 아니거나 excluded_flags가 있다" % [label, gate, flag])
+	if split.requires_flags != PackedStringArray([gate, flag]) or split.excluded_flags != excluded:
+		out.append("[⑧ 마] %s: requires_flags가 [%s, %s]가 아니거나 excluded_flags가 기대(%s)와 다르다" % [label, gate, flag, str(excluded)])
 	for problem in line_problems(split, label):
 		out.append("[⑧ 마] " + problem)
 	if not flag.begins_with(StoryLine.END_PREFIX):

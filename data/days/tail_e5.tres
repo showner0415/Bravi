@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DayData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="DayData" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/economy/day_data.gd" id="1_day"]
 [ext_resource type="Script" path="res://scripts/commission/commission.gd" id="2_commission"]
@@ -15,6 +15,9 @@
 [ext_resource type="Resource" path="res://data/commissions/variants/milliner_hold_s3_pre_mask.tres" id="21_milliner_hold_s3_pre_mask"]
 [ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_pre_act2.tres" id="11_first_blood_usurer_pre_act2"]
 [ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s2.tres" id="12_first_blood_usurer_s2"]
+[ext_resource type="Resource" path="res://data/commissions/variants/first_blood_usurer_s3.tres" id="s3_first_blood_usurer"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s3.tres" id="s3_legs_only"]
+[ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s3_kept.tres" id="s3_legs_only_kept"]
 [ext_resource type="Resource" path="res://data/commissions/variants/bet_witness.tres" id="22_bet_witness"]
 [ext_resource type="Resource" path="res://data/commissions/variants/legs_only_pre_act2.tres" id="15_legs_only_pre_act2"]
 [ext_resource type="Resource" path="res://data/commissions/variants/legs_only_s2.tres" id="16_legs_only_s2"]
@@ -25,5 +28,5 @@
 
 [resource]
 script = ExtResource("1_day")
-commissions = Array[ExtResource("2_commission")]([ExtResource("3_first_blood_pre_gown"), ExtResource("4_draper_gown"), ExtResource("gown_paid"), ExtResource("5_milliner_hold_pre_mask"), ExtResource("6_clara_mask"), ExtResource("7_clara_mask_s1_kept"), ExtResource("8_clara_mask_s1_failed"), ExtResource("9_clara_mask_s2"), ExtResource("10_milliner_hold_s2_pre_mask"), ExtResource("20_clara_mask_s3"), ExtResource("21_milliner_hold_s3_pre_mask"), ExtResource("11_first_blood_usurer_pre_act2"), ExtResource("12_first_blood_usurer_s2"), ExtResource("22_bet_witness"), ExtResource("15_legs_only_pre_act2"), ExtResource("16_legs_only_s2"), ExtResource("17_legs_only_s2_kept"), ExtResource("18_throw_match_pre_act2"), ExtResource("19_throw_match_s2"), ExtResource("23_throw_match_s3")])
+commissions = Array[ExtResource("2_commission")]([ExtResource("3_first_blood_pre_gown"), ExtResource("4_draper_gown"), ExtResource("gown_paid"), ExtResource("5_milliner_hold_pre_mask"), ExtResource("6_clara_mask"), ExtResource("7_clara_mask_s1_kept"), ExtResource("8_clara_mask_s1_failed"), ExtResource("9_clara_mask_s2"), ExtResource("10_milliner_hold_s2_pre_mask"), ExtResource("20_clara_mask_s3"), ExtResource("21_milliner_hold_s3_pre_mask"), ExtResource("11_first_blood_usurer_pre_act2"), ExtResource("12_first_blood_usurer_s2"), ExtResource("s3_first_blood_usurer"), ExtResource("22_bet_witness"), ExtResource("15_legs_only_pre_act2"), ExtResource("16_legs_only_s2"), ExtResource("17_legs_only_s2_kept"), ExtResource("s3_legs_only"), ExtResource("s3_legs_only_kept"), ExtResource("18_throw_match_pre_act2"), ExtResource("19_throw_match_s2"), ExtResource("23_throw_match_s3")])
 base_guests = 5

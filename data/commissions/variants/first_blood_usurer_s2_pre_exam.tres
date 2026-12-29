@@ -30,4 +30,4 @@ partial_line = "얼굴은 두라 했을 텐데. 다음 판에 못 세우면 내�
 haggle_agree_line = "값을 더 부른다? 좋소, 구경 값에서 치르지. 흠이 있으면 제하겠소."
 haggle_refuse_line = "구경 값도 안 셌는데 더 달라? 처음 값이오. 얹어 줄 것도 줄이겠소."
 requires_flags = PackedStringArray("story.act.2")
-excluded_flags = PackedStringArray("knot.masterpiece")
+excluded_flags = PackedStringArray("knot.masterpiece", "story.act.3")

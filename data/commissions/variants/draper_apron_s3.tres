@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/emilio.png" id="6_portrait"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_target_part")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "포목상 에밀리오"
+dialogue = "장터 시비까지 판관 장부에 오른다니 셈해 줄 칼은 이제 이 가게뿐이오. 굴리엘모가 또 앞치마로 내 비단 좌판을 쓸고 갔소. 그 양반 칼은 요즘 한 줄을 위아래로 찍어 닫는다오. 붙어 있으면 셋째에 밀치오.
+앞치마 아래 몸통에 한 줄이면 셈 끝이오. 다음 장날에도 마주쳐야 하니 팔과 얼굴은 두시오. 다른 데를 베면 그만큼은 깎소만, 한 줄 난 몫은 제값으로 치르리다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 35
+tip_max = 15
+reputation_effect = {"accept": 0, "success": 3, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "앞치마에 한 줄, 셈 끝이오. 다음 장날에도 이 가게를 부르리다."
+decline_line = "그렇소? 그럼 판관 장부에나 적어 두리다."
+fail_line = "한 줄도 못 그었다니 좌판은 또 쓸리겠구려. 보수는 없소."
+partial_line = "딴 데도 베었다지. 깎을 건 깎지만 한 줄 난 몫은 제값이오. 고맙소."
+requires_flags = PackedStringArray("story.act.2", "story.act.3")
