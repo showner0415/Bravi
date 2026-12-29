@@ -12,12 +12,12 @@ function Draw-Part($g, $p, $at = @(0, 0), $rot = 0.0) {
   $g.DrawImage($b, $r); $b.Dispose(); $g.Restore($st)
 }
 # 대기 포즈(arm 0 · sword -21 · lean 0). Plain = 몸통+다리+머리+보통 팔(칼 · 모자 없음), 아니면 게임의 대기 그대로(armAim 묶음 + 모자)
-function Draw-Figure($g, $a, [double]$ox, [double]$oy, [double]$k, [bool]$plain) {
+function Draw-Figure($g, $a, [double]$ox, [double]$oy, [double]$k, [bool]$plain, [bool]$noHat = $false) {
   $st = $g.Save(); $g.TranslateTransform([single]$ox, [single]$oy); $g.ScaleTransform([single]$k, [single]$k)
   Draw-Part $g $a.parts.legs
   Draw-Part $g $a.parts.torso
   Draw-Part $g $a.parts.head $a.neck
-  if (-not $plain) {
+  if (-not $plain -and -not $noHat) {
     $h = @(($a.neck[0] + $a.hat_at[0]), ($a.neck[1] + $a.hat_at[1]))
     Draw-Part $g $a.parts.hat $h; Draw-Part $g $a.parts.feather $h
   }
@@ -71,9 +71,9 @@ $shuffled = @($blindOrder | ForEach-Object { $people[$_] })
 Sil-Board $shuffled @(1..8 | ForEach-Object { "$_" }) "$Out\board-S0-sil-blind.png"
 [IO.File]::WriteAllLines("$Out\sil-blind-key.txt", [string[]]@(0..7 | ForEach-Object { "$($_ + 1) = $($shuffled[$_].n)" }), (New-Object Text.UTF8Encoding($true)))
 
-# 2) 스케치 전신(게임의 대기 그대로, 글자 0)
+# 2) 스케치 전신(게임의 대기, 모자 없이 — 의뢰가 씌울 때만 쓴다. 글자 0)
 $c = New-Canvas 700 900 $paper; $b = $c[0]; $g = $c[1]
-Draw-Figure $g $sk 380 (850 - 1.35 * (Foot $sk)) 1.35 $false
+Draw-Figure $g $sk 380 (850 - 1.35 * (Foot $sk)) 1.35 $false $true
 $g.Dispose(); $b.Save("$Out\blind-front.png", [Drawing.Imaging.ImageFormat]::Png); $b.Dispose(); "$Out\blind-front.png"
 
 # 3) 교전 대기의 실제 화면 크기(배율 0.85 · 원점 640,446.4 — mReach · opponent_view), 광장 바탕

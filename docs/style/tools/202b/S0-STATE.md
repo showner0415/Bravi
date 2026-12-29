@@ -1,6 +1,6 @@
 # 202b 작업 1 앞 절반(Godot 없는 쪽) — 상태 (2026-12-29, 커밋 안 함)
 
-생성 0장 · Godot 0번 · check 0번. 다른 컴퓨터에서 이 파일부터 읽는다.
+이 앞 절반은 생성 0장 · check 0번. Godot 탐침 2번(2026-12-29, 둘째는 종이 테두리 선을 뺀 견본) — 걸린 것은 가슴 종이 넓이 0.984%(문턱 0.30~0.61%) 하나, 1단 고리 ⑲는 모형. 다른 컴퓨터에서 이 파일부터 읽는다.
 
 ## 끝난 것 / 남은 것
 
@@ -11,7 +11,7 @@
 | 견본 스케치 · 굽기 · 자르기 · 견줌 장 14장 | 끝. 눈 판정 안 함 |
 | `measure-S0.txt` | 끝. 셈한 문턱은 모두 통과(내민 칼 날 길이는 v1.5로 적기만) |
 | `run-codex.ps1 -DryRun` | 끝: `-m gpt-6.3-astra -c model_reasoning_effort=high -s read-only`. 실제 호출 0 |
-| `probe_v0.gd`의 `--art` · `head_pt` | 글만 더함. **Godot으로 확인 안 함** |
+| `probe_v0.gd`의 `--art` · `head_pt` · `--bow-head` | 끝(Godot으로 확인) |
 | `next-godot.md` | 끝 |
 | 견줌 줄의 다른 상대 실루엣 일곱(계획 S0 줄) | 끝(`s0/blind.ps1`): `board-S0-sil.png` · `board-S0-sil-blind.png` + `sil-blind-key.txt` · `blind-front.png` · `blind-paper.png`. 종이 0.35% 대안은 `board-S0-paper.png`에 이미 있다. 눈 판정 안 함 |
 | 자노비 고유 예비 장 `board-S0-q-zanobi.png` | **없음** — 2026-12-29 기준 `%TEMP%\bravi-202b\v0\pat-all\`에 `opponent_01`만 있고 자노비(`opponent_15`) 장이 아직 없다 |
@@ -33,11 +33,11 @@
 - 칼 안 든 팔: basis(diamante · vincenza)처럼 팔꿈치를 내고 등 뒤로(몸통 파츠).
 - 장갑(접힌 자락 + 손가락), 종이(접힌 선 + 윗겹, 0.42% 설정 · 42°), 조끼 자락 트임, 장화 윗선 굵게 · 다리 틈 22.
 - `cutarms-gemma.psd1`의 찌르기 · 내민 팔 칸을 새 꼴에 맞춤(덮이지 않음 0).
-- 남은 것: 보통 팔 포즈는 `sword_at (0,-1)`이라 날밑이 손에 묻힘(V0은 (0,19)) — S3의 자 J에서 다시 봄. 눈 판정(블라인드) 다시 안 함.
+- 남은 눈 거리: P 예비 칼이 "보는 이를 겨눔"보다 비낀 단검으로 읽힘 · 종이가 작은 세모로 읽힘 · 오른 베기 팔이 가슴 위 막대 · 칼 안 든 팔이 거의 안 보임 · 칼 팔 소매의 어깨 끝에 선 없음. 종이 테두리 선(계획 8506 "0")을 눈 때문에 얇게 둠 — 정할 것.
 
 ## 스케치에서 굳힌 값(리그 단위, 골반 원점)
 
-neck.y −197.4 · shoulder (−50, −168) · hand_at (0, 112) · sword_at (0, −1) · hat_at (0, −98) · 팔 시트 K 0.42. 표정 ㄱ(`q1`, ㄴ `q2` · ㄷ `q3`는 견본에 있음). 색은 계획 8505 첫 후보(D #B67E6E · S #6A6670). 종이 0.42% 설정 · 42°(`?paper=`). 칼 관절은 날밑 칠 아래 끝 바로 밑. 잰 값은 `measure-S0.txt`.
+neck (0, −198) · shoulder (−54, −149) · hand_at (0, 112) · sword_at (0, 22) · hat_at (0, −98) · 팔 시트 K 0.42 · 몸통 가로 0.94배 · bow 예비 head_deg 22(데이터 안 고침 — 계획 8508). 표정 ㄱ(`q1`, ㄴ `q2` · ㄷ `q3`는 견본에 있음). 색은 계획 8505 첫 후보(D #B67E6E · S #6A6670). 종이 `?paper=0.65,42`(실측 0.573%). 조각 관절 — 몸은 `mkart.ps1`이 cutparts psd에서 읽고, 팔만 손으로 적는다. `cutarms.ps1`에 앞으로 내민 팔의 `FistBottom` 칸. 잰 값은 `measure-S0.txt` 마지막 절.
 
 ## 계획과 맞서는 자리(고치지 않음)
 
@@ -57,10 +57,10 @@ powershell -ExecutionPolicy Bypass -File mkart.ps1              # gemma_art_sket
 powershell -ExecutionPolicy Bypass -File bake.ps1 -Only boards   # board-S0-*.png 14장
 ```
 
-`mkart.ps1`의 조각 관절 값은 손으로 적은 것(cutparts · cutarms 출력의 joint). 조각 상자가 달라지면 함께 고친다. `s0\gemma_art_sketch.json`은 옛 PC의 절대 경로라 다시 만든다. `%TEMP%\bravi-202b\v0\`(V0 장 · 탐침)는 옮겨지지 않는다. `mReach -Meta`는 `work0-v0.md`로도 돌고, `measure-v0.ps1` 자기 확인만 거기 있어야 돈다.
+`mkart.ps1`의 팔 조각 관절 값은 손으로 적은 것(cutarms 출력의 joint) — 상자가 달라지면 함께 고친다. Godot 없이 재기: `powershell -File compose.ps1 -BowHead 22`. `s0\gemma_art_sketch.json`은 옛 PC의 절대 경로라 다시 만든다. `%TEMP%\bravi-202b\v0\`(V0 장 · 탐침)는 옮겨지지 않는다. `mReach -Meta`는 `work0-v0.md`로도 돌고, `measure-v0.ps1` 자기 확인만 거기 있어야 돈다.
 
 ## 다음 첫 걸음
 
-1. 눈 판정(블라인드)에 견줌 장을 넘긴다: `%TEMP%\bravi-style\202b\s0\board-S0-*.png`.
-2. 차례를 받으면 `next-godot.md`.
+1. 종이 넓이(0.984%)를 메인이 정한다.
+2. 눈 판정(블라인드)에 `%TEMP%\eye4\` a · b · c를 넘기고, 사용자에게 `%TEMP%\bravi-202b\s0-show.html`을 띄운다.
 3. 자노비 고유 예비 첫 장이 `pat-all\`에 생기면 젬마의 Q · 끝 청하기 예비와 나란히 둔다.

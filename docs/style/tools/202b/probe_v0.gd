@@ -9,6 +9,7 @@ const COMP := {"head": Color(1, 0, 0), "torso": Color(0, 1, 0), "legs": Color(0,
 
 var out := ""
 var art_path := ""
+var bow_head := NAN  # --bow-head=<도>: 끝 청하기 예비의 head_deg만 바꿔 본다(메모리의 사본, 데이터는 그대로)
 var view
 var core
 var opp
@@ -129,6 +130,8 @@ func _run() -> void:
 			out = a.trim_prefix("--out=")
 		if a.begins_with("--art="):
 			art_path = a.trim_prefix("--art=")
+		if a.begins_with("--bow-head="):
+			bow_head = a.trim_prefix("--bow-head=").to_float()
 	DirAccess.make_dir_recursive_absolute(out)
 	States = load("res://tests/opponent_states.gd")
 	var opp_path := "res://data/opponents/opponent_19.tres"
@@ -185,6 +188,12 @@ func _run() -> void:
 			atks["bow"] = a
 		elif id == "pose_sweep_lr_mid" and not atks.has("qmid"):
 			atks["qmid"] = a
+	if not is_nan(bow_head) and atks.has("bow"):
+		var bow = atks["bow"].duplicate()
+		bow.tell_pose = bow.tell_pose.duplicate()
+		bow.tell_pose.head_deg = bow_head
+		atks["bow"] = bow
+		print("probe,bow_head,", bow_head)
 	print("probe,attacks,", atks.keys())
 	await _frames(20)
 	# 사용자 설정(bravi_settings.json)의 창 크기를 따라가면 재기 값이 어긋난다

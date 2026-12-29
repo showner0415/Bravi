@@ -29,9 +29,10 @@ V0 = 젬마가 세라피나의 빌린 몸이던 트리(C0g `843cd29d`, 믿는 �
 | `mReach.ps1` | 칼끝 화면 자리. `reach,`는 포즈 그대로, `reach35,`는 탐침이 보이는 꼴. `-Meta work0-v0.md`로 V0 24칸과 견줘 최대 0.07px |
 | `measure-S0.txt` | S0 스케치의 수 |
 | `next-godot.md` | 차례를 받은 뒤 돌릴 것 |
+| `compose.ps1` | Godot 없이 자른 조각을 포즈 각으로 얹어 탐침과 같은 꼴(마스크 · meta.json)을 낸다. `measure-v0.ps1`이 그대로 읽는다. `-Color`면 색 장. 묻힘 · ring은 못 잰다 |
 | `s0/` | 굽기 · 자르기 글 파일. `s0/blind.ps1` = 한 색 실루엣 줄(이름 · 번호만 + 열쇠) · 스케치 전신 · 교전 크기 종이 장(`powershell -File s0\blind.ps1`, 스케치 json이 있어야 한다) |
 
 - 옛 `mReach`의 13.6px는 움직임 층 둘이었다: ① 예비 진행 0.35에서 팔 각이 이미 공격의 `hold_arm_deg`로 가는 중(`opponent_motion.tell_pose`, Q는 180 → 160) ② 예비의 마지막 장은 화면이 1.05배(`opponent_view._approach_scale`). 탐침은 `pattern_root`를 안 세워 높이 보정 · 어깨 이동은 없다.
 - `work0-col.md`의 boar 줄(0.15~0.32S의 두 값)을 12.3 / 13.4에서 14.2 / 15.2로 고쳤다: `mStraight.ps1`이 x 구간 끝을 반올림하면 72칸 중 70칸이 옛 값 그대로이고, 남은 boar 두 칸은 어떤 연속 x 구간으로도 옛 값이 나오지 않아 스크립트의 값을 적었다. 멧돼지는 사람 열의 문턱에 들지 않는다.
 - `mHead`의 고리: V0(세라피나) 대기 머리의 2개는 **안경**이다(그림에 있다). 안경 없는 열 열일곱의 대기 머리는 0. 당황 머리의 흰자 눈도 고리로 세어지므로(열 대부분 2) 대기 머리만 문으로 본다.
-- `probe_v0.gd`에 `--art` · `head_pt`를 더했다 — 작업 0의 파일과 SHA가 달라졌다. Godot 확인 전.
+- `probe_v0.gd`에 `--art` · `head_pt` · `--bow-head=<도>`를 더했다 — 작업 0의 파일과 SHA가 다르다. 앞 둘은 2026-12-29 탐침에서 돌았고 `--bow-head`는 아직 안 돌렸다.

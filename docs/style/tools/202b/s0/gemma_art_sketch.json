@@ -1,11 +1,11 @@
 {
     "neck":  [
                  0,
-                 -197.4
+                 -198
              ],
     "shoulder":  [
-                     -50,
-                     -168
+                     -54,
+                     -149
                  ],
     "hand_at":  [
                     0,
@@ -13,7 +13,7 @@
                 ],
     "sword_at":  [
                      0,
-                     -1
+                     22
                  ],
     "hat_at":  [
                    0,
@@ -34,7 +34,7 @@
                   "torso":  {
                                 "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/torso.png",
                                 "joint":  [
-                                              99,
+                                              92,
                                               301
                                           ],
                                 "upp":  [
@@ -100,8 +100,8 @@
                   "arm":  {
                               "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm.png",
                               "joint":  [
-                                            25,
-                                            23
+                                            21,
+                                            22
                                         ],
                               "upp":  [
                                           0.666667,
@@ -314,37 +314,33 @@
                                         "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_aim_fist.png",
                                         "joint":  [
                                                       81.5,
-                                                      -115
+                                                      -82
                                                   ],
                                         "upp":  [
                                                     0.42,
                                                     0.42
                                                 ],
                                         "outline":  [
-                                                        16,
-                                                        60.6,
-                                                        17.4,
-                                                        47.9,
-                                                        57,
-                                                        8.3,
-                                                        84.6,
-                                                        11.8,
-                                                        120.7,
-                                                        54.9,
-                                                        116.4,
-                                                        90.3,
-                                                        88.1,
-                                                        118.6,
-                                                        75.4,
-                                                        120
+                                                        84,
+                                                        27,
+                                                        148,
+                                                        27,
+                                                        160,
+                                                        65,
+                                                        140,
+                                                        94,
+                                                        96,
+                                                        94,
+                                                        76,
+                                                        65
                                                     ],
                                         "part":  4
                                     },
                                     {
                                         "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_aim_sword.png",
                                         "joint":  [
-                                                      18.5,
-                                                      -176
+                                                      -20.5,
+                                                      -118
                                                   ],
                                         "upp":  [
                                                     0.42,
@@ -355,16 +351,16 @@
                                     {
                                         "file":  "C:/Users/shown/AppData/Local/Temp/bravi-style/202b/s0/pieces/arm_aim_blade.png",
                                         "joint":  [
-                                                      -56.5,
-                                                      -221
+                                                      -48.5,
+                                                      -121
                                                   ],
                                         "upp":  [
                                                     0.42,
                                                     0.42
                                                 ],
                                         "tip":  [
-                                                    131,
-                                                    151
+                                                    180.8,
+                                                    188.4
                                                 ],
                                         "part":  "-1"
                                     }

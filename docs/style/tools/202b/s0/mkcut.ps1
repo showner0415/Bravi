@@ -7,7 +7,7 @@ if (Test-Path $cut) { Remove-Item $cut }
 $b = [Drawing.Bitmap]::new($cut)
 # name, file, window x0 y0 x1 y1, joint sheet x y
 $cells = @(@('Head','head',60,30,245,300,150,240), @('HeadOops','head_oops',260,30,445,300,350,240), @('HeadDizzy','head_dizzy',460,30,645,300,550,240),
-  @('Hat','hat',690,100,870,240,780,200), @('Feather','feather',920,100,1100,240,960,220), @('Torso','torso',40,430,260,830,150,760),
+  @('Hat','hat',690,100,870,240,780,200), @('Feather','feather',920,100,1100,240,960,220), @('Torso','torso',40,430,285,830,150,760),
   @('Legs','legs',290,460,520,870,400,520), @('Arm','arm',560,440,660,660,600,480), @('Hand','hand',710,540,810,630,760,560), @('Sword','sword',850,440,950,820,900,760))
 $lines = @()
 foreach ($c in $cells) {

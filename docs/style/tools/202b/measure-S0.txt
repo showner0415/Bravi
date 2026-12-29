@@ -1,5 +1,5 @@
 # 202b S0 sketch measurements (no Godot). Regenerate: see S0-STATE.md. Art = gemma_art_sketch.json after the blind-read fix (aim sword on one 45deg axis, shirt shoulders, off arm).
-# All measured thresholds PASS. arm_aim blade length is record-only since plan v1.5 (user, 2026-12-29).
+# 2026-12-29: the last section ("Godot 탐침 뒤 고침") holds the current values (no Godot); sections above are older builds. arm_aim blade length is record-only since plan v1.5.
 
 ## summary (value / threshold / result)
 S 127 / 109..129 / PASS
@@ -128,3 +128,86 @@ arm_aim skin=0 lowestRow=-1 h=157
 arm_aim_fist skin=4797 lowestRow=117 h=127
 arm_aim_sword skin=0 lowestRow=-1 h=131
 arm_aim_blade skin=0 lowestRow=-1 h=171
+
+## Godot 탐침 (2026-12-29, probe_v0.gd --art, PROBE OK 26, V0 = v0-sha-pc2)
+--art 없는 탐침은 V0 meta와 같다(head_pt 뺀 234칸 차 0, PNG 267장 바이트 같음). 종료 때 ERROR(self_list · resources in use · PagedAllocator)는 --art 유무와 무관하게 난다.
+
+줄 / 값 / 문턱 / 결과
+mReach selfcheck worst / 0.03px / <=1 / PASS
+Bg P 날 층 free_len(교전 · 밀착) / 56.9 · 75.0px / >=60 · >=81 / FAIL (V0 40.2 · 54.1. 날+날밑 81.0 · 105.9)
+P blade_over_head / 0 · 0 / 0 / PASS
+pvt,bg diff(교전 · 밀착) / -28.5 · -36.0 / >=V0 -96.2 · -123.8 / PASS
+(14a) 주먹 · 칼끝 거리 비 최소(26쌍) / 0.857(cutl~p) · 0.863(thrust~cutr) / >=0.85 / PASS
+(g) thrust~p 주먹 / 47.4px / >=54.3 (V0) / FAIL
+(g) thrust~p 칼끝 / 207.2px / >=136.9 / PASS
+(d) poseD / 최소 여유 5.0(bow-engage, headPtY 235.0), 나머지 >=6.8 / >=5.1 / FAIL (0.1px)
+(f) bow 머리 이동(교전 · 밀착) / 15.3 · 19.9px / >=18.4 · 23.8 (V0), 0.9배 16.6 · 21.4 / FAIL (0.9배도 못 미침 — head_deg 18 그대로 잰 값)
+(f) bow 아래 끝 / 2 · 3px / >=4 · 5 / FAIL
+(e1) qmid 칼끝 dx / -18.0 · -23.3 / |dx|<=40 / PASS
+(e2) 찌르기 strike · rec 칼끝 dx / 31.3 · 40.5, 80.6 · 104.3 / <=max(40,|V0|+10) 같은 쪽 = 70.3 · 88.0, 104.8 · 132.7 / PASS
+(h1) Q 칼 각 / 1.7도 / <=6 / PASS
+(h2) 어깨 차 변화 / 0px / <=2 / PASS
+(i) float / 전부 0 / 0 / PASS
+(8) gap cutl-engage / 199px(9줄) / >=1147 / FAIL (V0 1349, 28줄)
+contact / 몸통 on=torso 여유 >=8, 다리 on=legs >=18 / >=5 / PASS
+face 오른 베기(교전 · 밀착) / 0 · 0 / <=V0 44 · 70 / PASS (Q 32 · 40, V0 1755 · 2907)
+bury(적기만) / idle 0.160~0.185, q · p · thrust 0.396~0.431, big 0.222~0.251 / - / 적기만 (idle V0 0.172~0.203)
+ring(19) / 패턴 장 없음 — 안 잼
+J 자 아래쪽 줄(sword_rows 260~) / 342행 조각이라 V0의 행 번호와 안 이어짐 — 판정 안 함
+
+## Godot 탐침 뒤 고침 (2026-12-29, Godot 0 — compose.ps1 합성 + --BowHead 22)
+합성 확인: 고치기 전 견본에서 실제 탐침과 거의 1px 안(free_len 57.3·74.4 / 56.9·75.0, P 주먹 536.3·304.0 / 536.2·304.1, gap 196 / 199, bow 15.4 / 15.3, poseD 5.0 / 5.0).
+다른 곳: thrust_strike · qmid의 주먹 · 머리, face q(24·22 / 32·40), bow top_drop ±1. bury · ring은 합성으로 못 잰다.
+
+줄 / 전(탐침) → 후(합성) / 문턱 / 결과
+Bg P 날 층 free_len(교전 · 밀착) / 56.9·75.0 → 75.0·97.1 / >=60·81 / PASS
+(g) thrust~p 주먹 / 47.4 → 63.4 / >=54.3 / PASS
+(g) thrust~p 칼끝 / 207.2 → 170.6 / >=136.9 / PASS
+(8) gap cutl-engage / 199(9줄) → 1288(29줄) / >=1147 / PASS
+(d) poseD 최소 / 5.0 → 5.8 (bow-engage) / >=5.1 / PASS
+(f) bow 머리 이동 / 15.3·19.9 → 19.0·24.6 / >=18.4·23.8 / PASS (head_deg 22; 21은 18.2로 모자람)
+(f) bow 아래 끝 / 2·3 → 5·7 / >=4·5 / PASS
+(14a) 자세 거리 비 최소 / 0.857 → 0.935 (cutr~p) / >=0.85 / PASS
+face over head / 전부 0, q-engage만 1 / <=V0 / PASS
+poseE strike·rec 43.4·56.2·77.2·99.9, qmid -16.0·-20.8 / PASS. poseB big 45.5 · q -4.6 (머리 위). poseH2 0. float 전부 0. contact 몸통 여유 >=14 · 다리 >=18 / PASS
+ⓐS 119 (전 127, 109..129) · W/S 0.874 · H/S 0.941 · 어깨 각 7.4·7.4·5.6·5.6 · gap2 22 · F/S 0.975 · 대칭 1/8/9 (<=10) · 키 532.67 (띠 531.5..532.7, 턱걸이) · headMid 257.67 · hatTop 332.0 / PASS
+종이 0.573% · 상자 .48 · 둥긂 .14 · 축 50.9 · 위 35.9% · 아래 41.5% · vest18 구멍 0, 안 덩이 몸통 1 · 다리 0 · 장갑 1.28% / PASS
+칼 1.005 · arm_up .994 · arm_thrust 1.017 · arm_aim 91.6u = 2.882×V0(적기만) · 날밑 길이 43.1 (<=93) · 날밑 구멍 0 / PASS
+colPair fail 0 · mReach selfcheck 0.01px(합성 meta끼리라 탐침 검증 아님) · 자르기 recompose mismatch 0 uncovered 0 · sleeve 조각 살 0(arm_aim)
+
+## Godot 탐침 2 (2026-12-29, 고친 견본 · 종이 테두리 선을 뺀 뒤(8506), probe_v0.gd --art --bow-head=22, PROBE OK 26, V0 = v0-sha-pc2)
+
+줄 / 값 / 문턱 / 결과
+종이 넓이(mVest) / 0.984% (544px, 한 덩이) / 0.30..0.61 / FAIL (테두리 선이 있던 값 0.573%. 채움 .50 · 둥긂 .46 · 축 52.7 · 위 33.2% · 아래 42.4% · 점까지 17.4u · 밝기 +0.116 · 얹힘 0.044는 통과)
+vest18 · glove / 구멍 0, 안 덩이 0 · 장갑 1.28% / - / PASS
+키(formula19) / 532.67, 작은 7 · 큰 10, 이웃 530.5 / 533.7 / 531.5..532.7 / PASS (여유 0.03)
+mReach selfcheck worst / 0.03px / <=1 / PASS
+Bg P 날 층 free_len(교전 · 밀착) / 75.6 · 97.1px / >=60 · >=81 / PASS (V0 40.2 · 54.1. 날+날밑 88.1 · 113.6), blade_over_head 0
+pvt,bg diff / -57.5 · -75.9 / >=V0 -96.2 · -123.8 / PASS
+(14a) 거리 비 최소 / 주먹 0.936(cutr~p) · 칼끝 0.989(big~q) / >=0.85 / PASS
+(g) thrust~p / 주먹 63.6 · 칼끝 170.6 / >=54.3 · 136.9 / PASS
+(d) poseD 최소 / 5.8 (bow-engage) / >=5.1 / PASS
+(f) bow 머리 이동 / 18.9 · 24.6px / >=18.4 · 23.8 / PASS
+(f) bow 아래 끝 / 5 · 7px / >=4 · 5 / PASS
+(b) big · q 칼끝 y / 45.5 · -4.6 / 머리 위(178~179) / PASS
+(e1) qmid 칼끝 dx / -16.0 · -20.7 / |dx|<=40 / PASS
+(e2) 찌르기 strike · rec 칼끝 dx / 43.4 · 56.2, 77.2 · 99.9 / <=70.3 · 88.0, 104.8 · 132.7 / PASS
+(h1) Q 칼 각 / 1.7도 / <=6 / PASS, (h2) 어깨 차 0 / <=2 / PASS
+(i) float / 전부 0 / 0 / PASS
+(8) gap cutl-engage / 1293px (29줄) / >=1147 / PASS
+contact / 몸통 여유 >=14, 다리 >=18 / >=8, >=5 / PASS
+face / 전부 0, q-engage 2 · q-close 1 / <=V0 / PASS
+bury(적기만) / idle 0.154~0.179 (V0 0.172~0.203, 차 0.018~0.024), q · p · thrust 0.389~0.426, big 0.217~0.248
+(19) ring — 모형 / 아래 표 / max(V0, 0.20) / 판정 보류
+J 자 아래쪽 줄(sword_rows) / 조각 72x336이라 V0의 행 번호와 안 이어짐 — 판정 안 함
+
+(19) 모형: 스케치 패턴 장은 안 찍음. V0 패턴 장(1 · 5단 p0)의 흰 고리 화소 + idle-engage@piazza(얹힘 없음)의 바깥 띠. 같은 셈을 V0 그림에도 함. 실측 V0(ring-v0.txt, 예비 색 얹힘)과는 정의가 달라 견주지 않는다.
+  r=26 숫자 고리: 스케치 0.908~0.936 / V0 모형 0.748~0.807
+  r=280 줄어드는 고리: 스케치 0.423~1.226 / V0 모형 0.485~1.045. V0 모형보다 낮은 칸: t1·t5 p0-l0 1_0(.788/.821), t5 p0-l2 2_1(.788/1.045), t5 p0-l3 1_2(.423/.485, 각 5~7개)
+  모든 값 >= 0.20. t5 p1(r 116)은 p0만 골라 빠짐.
+장: %TEMP%\eye4\ a · b · c.png(열쇠 s0\eye4-key.txt), 사용자 장 %TEMP%\bravi-202b\s0-show.html. 장 만든 스크립트 s0\boards3.gd · eye4.ps1 · ring-model.ps1(저장소 밖).
+
+## 종이 마지막 고침(탐침 2 뒤, 메인)
+
+- 견본 PAPER 기본값 0.36,37 → mVest: area 0.575% · boxfill 0.49 · circ 0.48 · axis 48.2deg · top 35.0 / bottom 42.4% · toContact 17.4u · tintDist 0.044 — 모두 통과. 탐침 2의 "종이 0.984% 걸림"은 이 값으로 닫힘. 종이 밖 조각은 그대로라 탐침 2의 다른 수는 유효하다.
+- 블라인드 견줌(P 예비의 팔 · 손 · 칼만, 빌린 몸 / 스케치): 겨눔 2 / 1점, 곧 공격 1 / 3점(10점). 스케치는 칼로 바로 읽히고 V0은 손거울 · 프라이팬. 겨눔이 안 읽히는 까닭은 팔을 옆으로 곧게 뻗은 포즈 — 판 202b에서 사용자에게 묻는다.

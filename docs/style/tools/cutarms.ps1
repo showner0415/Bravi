@@ -142,6 +142,7 @@ $k = 0.5333 * 0.5935
 # up의 덧칸 FistLine(x,y 쌍의 꺾은선, 계획 G06b): 칼이 크게 누워 날밑이 비스듬하면 칼 · 주먹을 그 선 위 · 아래로 가른다(없으면 위의 가로 Grip 선).
 # forward: 소매 x0,y0,x1, Cuff(소맷부리 아래 선의 마지막 행), 날밑 타원 cx,cy,rx,ry[,기울기°], Split(살갗을 찾는 아래 행, 주먹이 있는 위 행), 칼날 상자, 고를 때만 Cuts·BladeLine(위 점 x,y, 아래 점 x,y).
 # 칼날은 상자 위쪽이 날밑 타원 안이라 타원을 빼고 자른다(타원 안은 날밑 장이 맡는다).
+# FistBottom(계획 202b): 주먹이 날밑 타원 가운데보다 아래로 내려오면(보는 쪽으로 겨눈 칼) 주먹 장의 아래 행. 없으면 타원 가운데 행(옛 출력 그대로).
 $arms = if ($Layout) { (Import-PowerShellDataFile $Layout).Arms } else { @(
   @{ Kind = 'up'; Name = 'ArmUp'; File = 'arm_up'; Joint = @(455, 923); Grip = $row.upgrip; Cuff = $row.upcuff; Sword = @(372, 14, 534); Sleeve = @(390, 532, 982); Fist = @(384, 532); Box = @(372, 14, 534, 982) },
   @{ Kind = 'forward'; Name = 'ArmThrust'; File = 'arm_thrust'; Joint = @(1098, 250); Cuff = $row.thrustcuff; Sleeve = @(985, 188, 1215); Guard = @(1098, 500, 112, 58); Split = @(480, 440); Blade = @(1068, 540, 1132, 814); Box = @(985, 188, 1215, 814) }) }
@@ -194,7 +195,7 @@ foreach ($a in $arms) {
     # Cuts: 주먹·칼날 장에 더할 자른 변(칼날이 주먹 옆을 비스듬히 지나 세로줄에서 가를 때, 3번 팔)
     $cx = if ($a.Cuts) { $a.Cuts } else { @(0, 0) }
     $bl = $a.BladeLine; if ($bl) { [CutArms]::SetLine($true, $bl[0], $bl[1], $bl[2], $bl[3], $b[0], $b[1], $b[2], $b[3]) } else { [CutArms]::SetLine($false, 0, 0, 0, 0, 0, 0, -1, -1) }
-    $parts = @(@($n, $f, $s[0], $s[1], $s[2], $a.Cuff, 0, 2), @("${n}Fist", "${f}_fist", $s[0], ($a.Cuff - 2), $s[2], $g[1], 3, (33 -bor $cx[0])),
+    $parts = @(@($n, $f, $s[0], $s[1], $s[2], $a.Cuff, 0, 2), @("${n}Fist", "${f}_fist", $s[0], ($a.Cuff - 2), $s[2], $(if ($a.FistBottom) { $a.FistBottom } else { $g[1] }), 3, (33 -bor $cx[0])),
       @("${n}Sword", "${f}_sword", ($g[0] - $hx), ($g[1] - $hy), ($g[0] + $hx), ($g[1] + $hy), 4, 48), @("${n}Blade", "${f}_blade", $b[0], $b[1], $b[2], $b[3], 1, (16 -bor $cx[1])))
   }
   # 덧칸(up 전용, 계획 G06e): SleeveTop = 소매 조각의 첫 행(없으면 Cuff). MaskSleeve · MaskFist(x,y 쌍의 다각형) = 그 안을 바탕색으로 덮은 시트 사본에서 소매 · 칼과 주먹을 따로 자른다(소맷부리가 굽을 때)
