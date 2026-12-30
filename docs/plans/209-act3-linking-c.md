@@ -1,6 +1,7 @@
 # 계획 209 — 인물을 잇는 판 ㄷ(사람 판 여섯 · 한 번뿐인 판 여섯 · 창 271-300 · 301-330)
 
-- 계획 번호: 209 · 버전 **v2** · 2026-12-30 · **2회차 검토 전**
+- 계획 번호: 209 · 버전 **v2.1** · 2026-12-30 · **2회차 design APPROVE · tech REVISE(T3 남은 한 줄 · 신규 T4 · T5) → 사용자 답 "메인이 고치고 진행"(2026-12-30)으로 메인이 통과 조건대로 고침, 셋째 검토 없음 — 실행**
+- v2.1 고침(메인): T3 — 3336 T655 ⑥ (a) · (b) · 어김의 `build`에 `on_close`의 반환값을 flags로, (c)는 `returned`만 단언 · T4 — 3338 `-Counter legs` → `low`, 자리표 둘을 `low` · `top`으로 · T5 — 3338 `primer_debt` 덧인자 `-Habits -Provoke hand`와 1차 대처 · tech 권고 — 3340의 `R08F_SWAPPED` 31 · `PLANNED_SWAPS` 다섯 행 · 의뢰 나무 수 셋 · design 권고 — 초안 10의 "칼끝으로" → "살짝". 판 · 날 · 값 · 완료 기준은 그대로.
 - v2 고침(1회차 design D1~D3 · tech T1~T3 · 작업 0의 결과): 271 `scold_draw`(끌어내기 × 05 — T520이 막은 짝) → `apprentice_stand`(다리 유효타만 + 밀착에서 끝내기 × 05) · 321 `matteo_ribbon*` 리본 스침도 → 차례(다리 스침 → 리본 모자 유효타) · 313 `cecilia_steps` 글을 합니다체 · 벌통 곁 다툼으로, 본뜬 판 `mule_gate`(스침도) · 밀착 판 셋의 T490 끝 공격에 `close`, 밀착 본뜬 판 `draper_tent` · `button_measure` · T655 ⑥을 `TaleLine` 단위 검사로 · 권고 ⓑ를 받아 294 `primer_debt` 첫 피 → 끌어내기 × 12(`PAIRED` 줄 없음) · 작업 0 표를 결과로 · 대안 B 지움 · 차례 판 글 셋의 말 규칙(T514 ③ · 5066). 자리는 끝 "검토 대응".
 - 개발 단계: 6단계 뒤의 메인 스토리 묶음(진행 중 ①, 3막 「칼 없는 법」)이고 9장의 새 단계가 아니다. 로드맵 `docs/plans/124-act3-roadmap.md` 308행. 그림 0장. 메인이 대신 고르는 묶음이라 고름은 결정 번호로 적는다.
 - 작업 나무: `C:\godot\bravi-story120d`, 가지 `story-130`(끝 커밋 f3ec93c4). 모든 경로는 이 나무 아래다. 차례표 이름 `story209`.
@@ -181,10 +182,10 @@ const KNOT_END_TALES := [
 - 사본끼리는 `ACT_TEXT_KEYS = ["dialogue", "success_line"]`만 다르다(조건 · 값 · 상대 · 무대 · 문 말고는 같음).
 - 테스트에 거는 곳(닫힌 목록 3340): `_once_errors`가 이 표의 id를 건너뛴다(`ACT_END_TALES`와 같은 줄), `_same_duel_base` · `_unit_id`가 사본 둘을 한 단위로 센다(T404 — 3333 표의 "1"), stage6_tests `_w2_rep`(T198)도 같은 갈고리.
 - **T655**(chain_tests, 이름 "끝 표시 사본(3336): 표의 사본 둘 · 문 · 날 목록 밖 · 다시 온 길 · 글 칸만 다름"): 표의 줄마다 ① 사본 파일 둘이 있고 tales 배열에 있다 ② 날 파일 어디에도 없다 ③ kept · plain의 문이 위 꼴 그대로 ④ `knot.<c>`가 `CHAIN_KEPT`의 그 연계 끝 판의 표시와 같다 ⑤ 사본 둘의 차이가 `ACT_TEXT_KEYS`뿐(`_act_copy_diff` 1189를 그대로 씀) ⑥ **`TaleLine` 단위 검사**(걷기 도구 `_walk`는 week2_frame_tests 287 · tale_tests 1422에만 있어 chain_tests에서 쓰지 않는다 — `long_frame_tests.gd` 149~162의 `TaleLine.build(real.day_for(n), tales, flags, n, 3, 1)` 꼴). 실제 일정(`data/day_schedule.tres`)의 tales에서 그 줄의 kept · plain을 찾아, 아래 세 표시 묶음마다 **kept 하나만 · plain 하나만 든 tales 배열로 따로** 부른다(하루 몫 1이 하나를 가리지 않게):
-  - (a) flags `["knot.<c>", "<c>_kept"]`: `TaleLine.on_close(flags, [kept], [], from_day)`가 `tale_missed.<kept id>`를 적고, 그 flags로 `TaleLine.build(schedule.day_for(from_day + 1), [kept], flags, from_day + 1, 3, 1)["returned"]`에 kept가 있다. 같은 flags로 `[plain]`만 넣은 `on_close` · `build`에서는 plain이 서지 않는다(`returned`에 없음).
-  - (b) flags `["knot.<c>"]`: plain은 (a)의 꼴대로 서고 kept는 서지 않는다.
-  - (c) 둘 다 없는 flags `[]`: kept · plain 모두 서지 않는다.
-  - 어김 하나(T440 1297의 꼴 — 실제 데이터를 고치지 않는 사본): plain의 `duplicate()`에서 `excluded_flags`를 비운 사본을 (a)에 넣으면 이 검사가 "(a)에 plain이 섰다"를 낸다 — 몸이 그 오류를 잡는지 단언한다.
+  - (a) flags `["knot.<c>", "<c>_kept"]`: `TaleLine.on_close(flags, [kept], [], from_day)`가 돌려준 배열(`closed`)에 `tale_missed.<kept id>`가 있고, **그 `on_close`의 반환값 `closed`를 flags로 넘긴** `TaleLine.build(schedule.day_for(from_day + 1), [kept], closed, from_day + 1, 3, 1)["returned"]`에 kept가 있다(v2.1 T3 — 원래 flags를 그대로 넘기면 `_t_unfinished` 463이 `tale_missed.<id>`를 못 찾아 맞는 데이터에서도 서지 않는다. `long_frame_tests.gd` 155~156도 `tale_missed.tact`가 든 flags로 `build`를 부른다). 같은 flags로 `[plain]`만 넣은 `on_close` → 그 반환값으로 `build`한 `returned`에는 plain이 없다.
+  - (b) flags `["knot.<c>"]`: plain은 (a)의 차례(`on_close` → 그 반환값으로 `build`) 그대로 서고 kept는 서지 않는다.
+  - (c) 둘 다 없는 flags `[]`: kept · plain 모두 서지 않는다 — **`build`의 `returned`만 단언한다**(`on_close`가 `tale_missed.<id>`를 적는지는 단언하지 않는다: tales가 `[kept]` 하나뿐이면 `knot.<c>`를 만드는 판이 tales에 없어 `_never_stands` 410~429가 거짓이라 표시는 적히지만, `_t_allowed_by`가 막아 `build`에는 서지 않는다).
+  - 어김 하나(T440 1297의 꼴 — 실제 데이터를 고치지 않는 사본): plain의 `duplicate()`에서 `excluded_flags`를 비운 사본을 (a)에 같은 차례(`on_close` → 그 반환값으로 `build`)로 넣으면 이 검사가 "(a)에 plain이 섰다"를 낸다 — 몸이 그 오류를 잡는지 단언한다.
   - 손별로 실제 서는지(어느 손이 어느 날 kept · plain을 받는지)는 이 단위 검사가 아니라 C1e 골든이 본다. ⑥은 "from_day + 1"을 단위 수준에서만 단언한다.
 - (v1의 대안 B는 지웠다 — 작업 0 ②가 다시 온 길이 문 둘 · 제외 표시를 읽음을 확인.)
 
@@ -220,20 +221,20 @@ const KNOT_END_TALES := [
 
 | 판 | `-Tier` | 덧인자 | 까닭 |
 |---|---|---|---|
-| `apprentice_stand` | 7 | `-Finisher <다리 값 — 208c 표의 다리 줄(mule_gate)> -CloseFinish -FinishReact 0.25` | 다리 유효타만 + 밀착에서 끝내기 |
-| `cart_axle` · `nella_share` | 6 · 4 | `-Habits -Counter legs -Finisher arm` | 차례(208c 봇 표) |
-| `glove_seal` | 8 | `-Finisher <손 값 — 208c 표의 칼 든 손 줄>` | 칼 든 손 |
-| `primer_debt` | 7 | (끌어내기 — 208c의 `silk_retest`(oncebooth)와 같이 덧인자 없음) | 스친 부위 버릇 · N 1 |
+| `apprentice_stand` | 7 | `-Finisher low -CloseFinish -FinishReact 0.25` | 다리 유효타만 + 밀착에서 끝내기 |
+| `cart_axle` · `nella_share` | 6 · 4 | `-Habits -Counter low -Finisher arm` | 차례(208c 3327 ⓔ' `whetstone_debt`의 값 — `legs`는 없는 값이다, v2.1 T4) |
+| `glove_seal` | 8 | `-Finisher top` | 칼 든 손(`--finisher`가 받는 값은 off · low · top · arm · head뿐 — `duel_stats.gd` 306~310) |
+| `primer_debt` | 7 | `-Habits -Provoke hand` | 스친 부위 버릇 · N 1 — 12의 버릇 부위는 칼 든 손(`opponent_12.tres` 182)이라 기본 조준으로는 트리거가 안 찬다(`silk_retest`의 13은 몸통이라 덧인자가 없었다). `hand`는 `duel_stats.gd` 232의 허용값 · 540의 `[sword_side, HIGH]`(v2.1 T5) |
 | `prudenza_lesson_kept` | 7 | (첫 피 — 없음) | 사본은 kept 하나만 돌린다(값이 같다) |
 | `stall_hold` | 6 | `-Patient` | 받아 주기 |
 | `dry_well` · `ottavia_curfew` | 5 · 7 | `-CloseFinish -FinishReact 0.25` | 밀착에서 끝내기 |
 | `cecilia_steps` | 6 | `-Finisher arm` | 물러섬 금지 — 봇은 `-Route`를 주지 않으면 뛰어들기 말고는 물러서지 않는다(작업 0 ⑩) |
-| `matteo_ribbon_kept` | 4 | `-Habits -Counter legs -Finisher top` | 차례 — 다리 스침 뒤 상단 옆 베기(모자) |
+| `matteo_ribbon_kept` | 4 | `-Habits -Counter low -Finisher top` | 차례 — 다리 스침(멧돼지 `aim_table` 아랫줄이 5) 뒤 상단 옆 베기(모자 — `aim_part` 170) |
 | `taddeo_troupe` | 6 | `-Counter arm` | 찌르기 금지 판(208-8) |
 
 - 송곳 가림(`cover_columns`)은 08 · 12 · 17에만 있다(작업 0 ⑩ — 03 · 09 · 14에는 없음). 이 계획의 스침도 판 둘(`glove_seal` × 03 · `cecilia_steps` × 14)은 가림 없는 상대라 `-Spike 1`을 더하지 않는다. 가림이 있는 12의 판 둘(`primer_debt` 끌어내기 · `ottavia_curfew` 유효타만)은 스침도 판이 아니라 208-9의 조건에 들지 않는다.
 - `-Tier`는 작업 0 ⑨가 읽은 그날의 단(`OpponentData.tiers` · `LATE_TIERS`) — 03=8 · 05=7 · 09=4 · 10=4 · 11=6 · 12=7 · 14=6 · 16=5.
-- 띠를 못 넘으면: 1차로 덧인자를 208c 표의 같은 갈래 줄과 맞춘다. 그래도 못 넘으면 그 판의 자세 칸만 본뜬 판의 다른 값으로 바꾸지 않고 **멈춰 보고**한다(값 0줄 범위).
+- 띠를 못 넘으면: 1차로 덧인자를 208c 표의 같은 갈래 줄과 맞춘다(`primer_debt`의 1차는 `-Counter hand -Provoke on` — 12는 송곳 가림이 있는 상대라 그래도 띠 밖이면 그 까닭을 보고 줄에 적는다). 그래도 못 넘으면 그 판의 자세 칸만 본뜬 판의 다른 값으로 바꾸지 않고 **멈춰 보고**한다(값 0줄 범위).
 
 ### 3339 — 208-6(못 해냄 손의 311~317 몰림)
 
@@ -253,7 +254,7 @@ const KNOT_END_TALES := [
   - `tests/score_script_tests.gd` 줄 · `ROW_COUNT`(3342).
   - 덧조건 표(overlay_tests 89가 여섯 표 가운데 하나에 있기를 요구): swap_mod_tests `R09F_FILES` +3 — `"apprentice_stand": {"main": "part", "part": 5, "mods": [["close"]]}` · `"dry_well": {"main": "first", "mods": [["close"]]}` · `"ottavia_curfew": {"main": "part", "part": 2, "mods": [["close"]]}`(끝 주석 "209(3337)"). overlay_tests `R08E_FILES` +2 — `"cecilia_steps": {"part": PART.SWORD_ARM, "graze": 10, "mod": "forbid", "kind": 1}` · `"taddeo_troupe": {"main": "first_blood", "mod": "forbid", "kind": 0}`.
   - 상대별 쓰임 목록(작업 0 ⑥): `fifth_opponent_tests.gd` 220~221(05 — `prudenza_lesson` · `prudenza_lesson_kept` · `apprentice_stand`) · `ninth_opponent_tests.gd` 618(09 — `matteo_ribbon` · `matteo_ribbon_kept`) · `tenth_opponent_tests.gd` 140~141(바스티아노 전체 목록에 `nella_share` — 15행 `BASTIANO_ONE_OFFS`에도 있으면 그대로) · `third_opponent_tests.gd` 118(`glove_seal` — 이미 있음). 11 · 12 · 14 · 16은 쓰임 목록이 없다.
-  - 208c 3328의 목록 중 걸리는 것: swap_mod_tests `STORY_PLAIN_ONCE`(덧조건 없는 유효타만 판이 새로 없어 걸리지 않을 것) · swap_tests `PLANNED_SWAPS` / `R08F_SWAPPED`(새 판이 덧조건 · 새 종류를 쓰면) · provoke_tests 333(끌어내기 판 목록 — `primer_debt`) · sequence_tests 194(차례 판 목록 — `cart_axle` · `nella_share` · `matteo_ribbon*`) · timed_tests 240(의뢰 나무 수 306 → 320) · stage_tests 66~83(무대) · counter_art_tests 85 `NO_PORTRAIT`(64 → 72) · 골든 `tests/golden/story_walk_500.txt`.
+  - 208c 3328의 목록 중 걸리는 것: swap_mod_tests `STORY_PLAIN_ONCE`(덧조건 없는 유효타만 판이 새로 없어 걸리지 않을 것) · swap_tests — **반드시 걸린다**(124행이 차례 · 끌어내기 판 모두 `R08F_SWAPPED`에 있기를 요구): `R08F_SWAPPED` 26 → **31**(`primer_debt` · `cart_axle` · `nella_share` · `matteo_ribbon` · `matteo_ribbon_kept`)과 `PLANNED_SWAPS`에 같은 다섯 행 — `primer_debt`: `{"kind": "provoke", "finish": -1, "count": 1}` · `cart_axle` · `nella_share`: `{"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_ARM, true]]}` · `matteo_ribbon` 둘: `{"kind": "seq", "steps": [[PART.LEGS, false], [PART.HAT, true]]}` · provoke_tests 333 · sequence_tests 194 · timed_tests 240(셋 다 판 목록이 아니라 의뢰 나무 수 306 → **320**) · stage_tests 66~83(무대) · counter_art_tests 85 `NO_PORTRAIT`(64 → 72) · 골든 `tests/golden/story_walk_500.txt`.
   - 노트: `docs/story/characters.md` 여덟 칸(C2).
 
 ### 3341 — 209c로 넘기는 것
@@ -362,7 +363,7 @@ score_script_tests 208c 줄 묶음 끝(`button_measure` 줄 1187~1190 뒤, `retu
 **10. `matteo_ribbon_kept` / `matteo_ribbon`**(321 · × 09 · 차례 — 말 묶음: 다리를 · 모자 · 먼저 · 그다음 · 뒤 단계 "스쳐도")
 > (kept 첫 문단) 마테오예요. 천이 풀린 뒤로 축제 장부엔 제 이름이 올랐고 대리인 칸은 비웠어요. 그래서 이번 판은 길드가 아니라 제 이름으로 맡겨요. 칙령의 날을 앞둔 몰이에 저는 칼을 차지 않고 짐승 앞에 서요. 그 멧돼지는 세 번 막히면 엄니를 크게 휘둘러요.
 > (plain 첫 문단) 마테오예요. 축제 천 일은 다 매듭짓지 못했어요. 그래도 이번 판은 길드가 아니라 제 이름으로 맡겨요. 칙령의 날을 앞둔 몰이에 저는 칼을 차지 않고 짐승 앞에 서요. 그 멧돼지는 세 번 막히면 엄니를 크게 휘둘러요.
-> (둘째 문단, 같음) 먼저 다리를 칼끝으로 스치기만 해서 돌진이 제 앞에서 멎게 해 주세요. 그다음 정수리 리본 모자에 제대로 한 번이요. 모자는 앞질러 스쳐도 안 돼요. 짐승이 멎기 전에 리본이 끊기면 놀이가 아니니까요.
+> (둘째 문단, 같음) 먼저 다리를 살짝 스치기만 해서 돌진이 제 앞에서 멎게 해 주세요. 그다음 정수리 리본 모자에 제대로 한 번이요. 모자는 앞질러 스쳐도 안 돼요. 짐승이 멎기 전에 리본이 끊기면 놀이가 아니니까요.
 
 해냄(kept) "짐승이 제 앞에서 멎고 리본이 끊겼어요. 장부의 제 이름 옆에 몰이꾼 칸도 적혔어요." · 해냄(plain) "짐승이 제 앞에서 멎고 리본이 끊겼어요. 천 일은 못 닫았어도 이 판은 제 이름이에요." · 덜함 "리본에 긋긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요." · 못함 "몰이가 놀이로 끝나지 못했대요. 값은 못 드려요."
 
@@ -434,7 +435,7 @@ score_script_tests 208c 줄 묶음 끝(`button_measure` 줄 1187~1190 뒤, `retu
 
 ### C1c — 테스트 표(implementer, C1a와 나란히 가능 — 고치는 파일이 다르다)
 
-- 대상: 3340의 테스트 파일들. `KNOT_END_TALES` 표 · T655(chain_tests, T440 옆 등록) · T656(week2_frame_tests, T654 옆 등록) · `HEAD_CHECK_END` 330 · `ONE_OFFS` 75 · `GATED_ONE_OFFS` 20(주석 꼬리에 "209(3335)") · `PAIRED` 41 그대로 · `UNNAMED` 23 · `_once_errors`(1007) · `_same_duel_base`(544) · `_w2_rep`(stage6 263)의 갈고리 · T490 줄(3342 — 밀착 해냄 줄 셋의 끝 공격에 `close`) · `ROW_COUNT` 538 · `R09F_FILES` +3 · `R08E_FILES` +2 · 의뢰 나무 수 306 → 320 · 상대별 목록(fifth 220~221 · ninth 618 · tenth 140~141) · 무대 · `NO_PORTRAIT` 72.
+- 대상: 3340의 테스트 파일들. `KNOT_END_TALES` 표 · T655(chain_tests, T440 옆 등록) · T656(week2_frame_tests, T654 옆 등록) · `HEAD_CHECK_END` 330 · `ONE_OFFS` 75 · `GATED_ONE_OFFS` 20(주석 꼬리에 "209(3335)") · `PAIRED` 41 그대로 · `UNNAMED` 23 · `_once_errors`(1007) · `_same_duel_base`(544) · `_w2_rep`(stage6 263)의 갈고리 · T490 줄(3342 — 밀착 해냄 줄 셋의 끝 공격에 `close`) · `ROW_COUNT` 538 · `R09F_FILES` +3 · `R08E_FILES` +2 · swap_tests `R08F_SWAPPED` 26 → 31과 `PLANNED_SWAPS` 다섯 행(3340) · 의뢰 나무 수 306 → 320(provoke_tests 333 · sequence_tests 194 · timed_tests 240) · 상대별 목록(fifth 220~221 · ninth 618 · tenth 140~141) · 무대 · `NO_PORTRAIT` 72.
 - 테스트 수 519 → 521.
 - 확인: C1d.
 
@@ -511,6 +512,18 @@ M1~M5(사용자 결정 필요 절)를 이 계획의 안대로 고른다. 고르�
 | ⓓ | 받음 — 3340에 `fifth_opponent_tests.gd` 220~221 등 이름으로 |
 
 차단 ID와 따로 바꾼 것: ① 작업 0 표를 결과로 줄이고(작업 목록) 결과를 3332(날 × 상대 · 사본의 둘째 자리) · 3336(길이 됨 — 대안 B 지움, M4 줄도) · 3337(값 칸) · 3338(`-Tier` 칸 · `-Spike` 없음) · 3340(갈고리 셋 · 상대별 목록) · ㉱ 표 · 창의 셈에 옮겼다 ② 차례 판 `cart_axle` · `nella_share`의 둘째 문단에 뒤 단계 금함 말 "스쳐도"(T514 ③), 덜함 한마디를 5066 꼴("부탁한 대로는 아니었대요")로, `cart_axle` 못함 한마디를 "수레가 아직 길을 막고 있어요"로 ③ 3337에 띠 밖 값(`town_gown_1` 40 · 20, `nella_dyke` 흥정 2)을 베끼지 않는 "값" 칸 ④ 위험 절의 319 이웃 · 밀착 셋 · 모자 이름 · 끌어내기 이름뿐 줄.
+
+## 검토 대응(2회차 → v2.1, 메인)
+
+2회차: design **APPROVE**(D1~D3 풀림, 신규 0) · tech **REVISE**(T1 · T2 풀림, T3 남은 한 줄, 신규 T4 · T5). 셋 다 통과 조건이 구체적이고 플레이 규칙 · 범위 · 완료 기준을 바꾸지 않는다. T3이 1회차 차단의 남은 조각이라 3295의 예외에 들지 않아 사용자에게 물었고, 답은 "메인이 고치고 진행"(2026-12-30) — 셋째 검토 없이 실행한다.
+
+| ID | 대응(자리) |
+|---|---|
+| T3(남은 것) | 3336 T655 ⑥ — (a) · (b) · 어김의 `build`에 같은 묶음 `on_close`의 반환값을 flags로 넘긴다고 적음, (c)는 `build`의 `returned`만 단언 |
+| T4(신규) | 3338 — `cart_axle` · `nella_share` · `matteo_ribbon_kept`의 `-Counter legs` → `-Counter low`, 자리표 `<다리 값>` · `<손 값>`을 `low` · `top`으로 |
+| T5(신규) | 3338 — `primer_debt` 덧인자 `-Habits -Provoke hand`, 1차 대처 `-Counter hand -Provoke on` |
+| tech 권고 | 3340 · C1c — `R08F_SWAPPED` 26 → 31 · `PLANNED_SWAPS` 다섯 행 · provoke 333 · sequence 194 · timed 240은 의뢰 나무 수 320 |
+| design 권고 | 초안 10 둘째 문단 "칼끝으로" → "살짝"(어느 공격이든 다리 스침이면 됨). 초안 7은 약 268자 — C1a가 글자 수를 다시 셀 때 280을 넘기지 않게 |
 
 ## 검토 요청(2회차)
 
