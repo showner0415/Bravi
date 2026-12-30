@@ -47,7 +47,7 @@ const R08E_FILES := {
 	"taddeo_troupe": {"main": "first_blood", "mod": "forbid", "kind": 0},  # 209(3337)
 	"boot_shine": {"part": PART.LEGS, "graze": 10, "mod": "forbid", "kind": 1},
 	"rope_ground": {"main": "first_blood", "mod": "forbid", "kind": 0},
-	"glass_cup": {"part": PART.SWORD_HAND, "graze": 10, "mod": "forbid", "kind": 2},  # 209c(3349)
+	"glass_cup": {"part": PART.SWORD_HAND, "mod": "forbid", "kind": 2},  # 209c(3349 · 3354 — 유효타만으로)
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {

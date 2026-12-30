@@ -1268,7 +1268,7 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "glass_cup.tres", "해냄",
 		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "glass_cup.tres", "맞음",
-		[_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.SWORD_HAND)], win, 65, 65, true))
+		[_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.SWORD_HAND)], win, 75, 75, true))
 	rows.append(_row(VARIANTS + "plume_debt.tres", "해냄",
 		[_attack(4.0, AR.GRAZE, PART.HAT), _attack(8.0, AR.HIT, PART.HAT)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "plume_debt.tres", "실수",
