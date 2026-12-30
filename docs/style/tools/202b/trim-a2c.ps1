@@ -3,7 +3,7 @@
 param([string]$Out = "$env:TEMP\bravi-style\202b\s13\sheet-a2c-fit.png", [int]$N = 101)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$src = [Drawing.Bitmap]::new([IO.Path]::GetFullPath("$PSScriptRoot\..\..\generated\202b-A2c-gemma-aim.png"))
+$src = [Drawing.Bitmap]::new([IO.Path]::GetFullPath("$PSScriptRoot\..\..\basis\gemma-aim.png"))
 $b = New-Object Drawing.Bitmap($src)
 $x0 = 720; $x1 = 775   # columns [x0,x1) hold the sleeve end plus a bit of straight tube
 for ($y = 255; $y -lt 365; $y++) {

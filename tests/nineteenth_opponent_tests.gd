@@ -870,13 +870,14 @@ const GEM_ART_SIZES := {
 	"arm_thrust_sword": Vector2i(191, 121), "arm_thrust_blade": Vector2i(121, 171), "arm_aim": Vector2i(201, 276),
 	"arm_aim_fist": Vector2i(201, 172), "arm_aim_sword": Vector2i(161, 43), "arm_aim_blade": Vector2i(121, 259),
 	"arm_knocked_sword": Vector2i(358, 579),
+	"arm_p_aim": Vector2i(351, 301), "arm_p_aim_fist": Vector2i(351, 212), "arm_p_aim_sword": Vector2i(173, 53), "arm_p_aim_blade": Vector2i(117, 261),
 }
 const GEM_SWORD_AT := Vector2(0, 22)
 const GEM_TIP_NEAR := 6.0
 const GEM_GUARD_MIN_WIDTH := 100
 ## 날밑 맨 아랫줄(g=467)에서 관절 495까지 (495 − 467) × 0.4 = 11.2에 여유 0.8.
 const GEM_GUARD_REACH_MAX := 12.0
-## armAim 칼 층의 관절에서 칼끝까지 183.6u × 0.95(판 S3).
+## armAim(새 팔 A2c) 칼 층의 관절에서 칼끝까지 (124² + 456²)^0.5 × 0.42 = 198.5u — 문턱은 옛 팔(183.6u × 0.95)의 값 그대로.
 const GEM_AIM_BLADE_MIN := 174.4
 const GEM_MIN_NECK_Y := -204.0
 const GEM_MAX_NECK_Y := -190.0
@@ -897,7 +898,7 @@ const GEM_LEGS_WIDTH_MAX := 130.2
 ## S2의 P1c 반폭 차 최대 18(화소 셈) + 2 — 몸통 두 장의 중간(결정 v1.8)이라 계획의 10은 적기만으로 바뀌었다.
 const GEM_TORSO_ASYM_MAX := 20.0
 const GEM_BREATH_PERIOD := 3.275
-const GEM_ARM_KEYS: Array[StringName] = [&"armUp", &"armThrust", &"armAim"]
+const GEM_ARM_KEYS: Array[StringName] = [&"armUp", &"armThrust", &"armAim", &"armRest"]
 
 
 func t879_gemma_art() -> String:
@@ -938,8 +939,8 @@ func _gem_check_files(errs: Array[String], art: OpponentArt, serafina_art: Oppon
 		var tex := load(GEM_ART_DIR + file + ".png") as Texture2D
 		if tex == null or Vector2i(tex.get_size()) != GEM_ART_SIZES[file]:
 			errs.append("%s.png의 크기 %s (기대 %s)" % [file, Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO, GEM_ART_SIZES[file]])
-	if art.arm_arts.size() != serafina_art.arm_arts.size():
-		errs.append("따로 그린 팔 %d개 (세라피나 %d개)" % [art.arm_arts.size(), serafina_art.arm_arts.size()])
+	if art.arm_arts.size() != serafina_art.arm_arts.size() + 1:
+		errs.append("따로 그린 팔 %d개 (세라피나 %d개 + 대기 팔 armRest 하나)" % [art.arm_arts.size(), serafina_art.arm_arts.size()])
 
 
 func _gem_check_arms(errs: Array[String], art: OpponentArt, serafina_art: OpponentArt, gem: OpponentData) -> void:
@@ -971,6 +972,20 @@ func _gem_check_arms(errs: Array[String], art: OpponentArt, serafina_art: Oppone
 			errs.append("팔 그림 열쇠 %s가 없다" % want)
 	if keys.size() != GEM_ARM_KEYS.size():
 		errs.append("팔 그림 열쇠 %s (기대 %s)" % [str(keys), str(GEM_ARM_KEYS)])
+	# 대기 포즈의 팔은 armRest(옛 A1a 팔), 내민 칼 P 예비의 팔은 armAim(A2c) — 두 그림이 서로 다르다.
+	var aim_art: ArmArt = null
+	var rest_art: ArmArt = null
+	for arm_art in art.arm_arts:
+		if arm_art.key == &"armAim":
+			aim_art = arm_art
+		elif arm_art.key == &"armRest":
+			rest_art = arm_art
+	if gem.idle_pose == null or gem.idle_pose.arm_art != &"armRest":
+		errs.append("대기 포즈의 팔 그림이 armRest가 아니다")
+	if aim_art == null or rest_art == null or aim_art.layers.is_empty() or rest_art.layers.is_empty() or aim_art.layers[0].texture == rest_art.layers[0].texture:
+		errs.append("armAim과 armRest의 그림이 같거나 없다")
+	elif not rest_art.layers.is_empty():
+		_gem_check_tip(errs, "팔 armRest", rest_art.layers[rest_art.layers.size() - 1], true)
 	if art.hand == null or art.hand.outline.size() < 6:
 		errs.append("손의 윤곽선이 없음")
 	else:

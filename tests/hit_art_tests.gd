@@ -13,6 +13,8 @@ const DELTA := 1.0 / 60.0
 const KNOCKED := &"armKnocked"
 const BARTOLO_ART_PATH := "res://data/opponents/bartolo_art.tres"
 const KNOCKED_STEMS: Array[String] = ["opponent_01", "opponent_02", "opponent_03", "opponent_05", "opponent_06", "opponent_07", "opponent_08", "opponent_10", "opponent_11", "opponent_12", "opponent_13", "opponent_04", "opponent_14", "opponent_15", "opponent_16", "opponent_17", "opponent_18", "opponent_19"]
+## 젬마는 대기의 팔 armRest가 하나 더 있다(계획 202b v1.12) — 기본은 셋.
+const ARM_ART_COUNTS := {"opponent_19": 4}
 ## 작업 0의 얼굴 상자(화소, 끝 포함) — 입 획이 y 206까지 넓어졌다.
 const FACE_MIN := Vector2i(57, 64)
 const FACE_MAX := Vector2i(168, 206)
@@ -201,7 +203,8 @@ func _check_knocked(errs: Array[String], stem: String, art: OpponentArt) -> void
 		errs.append("%s의 arm_knocked가 없음" % stem)
 		return
 	_expect(errs, knocked.key == KNOCKED, "%s arm_knocked의 열쇠가 armKnocked가 아님" % stem)
-	_expect(errs, art.arm_arts.size() == 3, "%s arm_arts 수가 3이 아님: %d" % [stem, art.arm_arts.size()])
+	var want_arms: int = ARM_ART_COUNTS.get(stem, 3)
+	_expect(errs, art.arm_arts.size() == want_arms, "%s arm_arts 수가 %d이 아님: %d" % [stem, want_arms, art.arm_arts.size()])
 	for arm_art in art.arm_arts:
 		_expect(errs, arm_art != knocked and arm_art.key != KNOCKED, "%s arm_arts에 쳐내진 팔이 들어 있음" % stem)
 	var parts: Array = []

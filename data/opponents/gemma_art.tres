@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="OpponentArt" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="OpponentArt" load_steps=62 format=3]
 
 [ext_resource type="Script" path="res://scripts/duel/part_art.gd" id="1_part"]
 [ext_resource type="Script" path="res://scripts/duel/opponent_art.gd" id="2_art"]
@@ -26,6 +26,10 @@
 [ext_resource type="Texture2D" path="res://assets/art/opponents/gemma/arm_aim_sword.png" id="24_aim_sword"]
 [ext_resource type="Texture2D" path="res://assets/art/opponents/gemma/arm_aim_blade.png" id="25_aim_blade"]
 [ext_resource type="Texture2D" path="res://assets/art/opponents/gemma/arm_knocked_sword.png" id="26_knocked_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/gemma/arm_p_aim.png" id="27_p_aim"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/gemma/arm_p_aim_fist.png" id="28_p_aim_fist"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/gemma/arm_p_aim_sword.png" id="29_p_aim_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/opponents/gemma/arm_p_aim_blade.png" id="30_p_aim_blade"]
 
 [sub_resource type="Resource" id="part_legs"]
 script = ExtResource("1_part")
@@ -185,8 +189,43 @@ layers = Array[ExtResource("13_layer")]([SubResource("layer_thrust"), SubResourc
 
 [sub_resource type="Resource" id="arm_aim"]
 script = ExtResource("14_arm_art")
-key = &"armAim"
+key = &"armRest"
 layers = Array[ExtResource("13_layer")]([SubResource("layer_aim"), SubResource("layer_aim_fist"), SubResource("layer_aim_sword"), SubResource("layer_aim_blade")])
+
+[sub_resource type="Resource" id="layer_p_aim"]
+script = ExtResource("13_layer")
+texture = ExtResource("27_p_aim")
+joint = Vector2(220, 50)
+units_per_px = Vector2(0.42, 0.42)
+part = 3
+
+[sub_resource type="Resource" id="layer_p_aim_fist"]
+script = ExtResource("13_layer")
+texture = ExtResource("28_p_aim_fist")
+joint = Vector2(232, 6)
+units_per_px = Vector2(0.42, 0.42)
+outline = PackedVector2Array(112, 82, 123, 89, 126, 96, 136, 103, 146, 110, 196, 117, 196, 124, 196, 131, 196, 138, 196, 145, 196, 152, 196, 159, 196, 166, 196, 173, 146, 180, 139, 186, 78, 186, 71, 180, 66, 173, 66, 166, 66, 159, 66, 152, 66, 145, 66, 138, 66, 131, 66, 124, 66, 117, 72, 110, 81, 103, 91, 96, 94, 89, 104, 82)
+part = 4
+
+[sub_resource type="Resource" id="layer_p_aim_sword"]
+script = ExtResource("13_layer")
+texture = ExtResource("29_p_aim_sword")
+joint = Vector2(210, -179)
+units_per_px = Vector2(0.42, 0.42)
+part = -1
+
+[sub_resource type="Resource" id="layer_p_aim_blade"]
+script = ExtResource("13_layer")
+texture = ExtResource("30_p_aim_blade")
+joint = Vector2(182, -206)
+units_per_px = Vector2(0.42, 0.42)
+tip = Vector2(58, 250)
+part = -1
+
+[sub_resource type="Resource" id="arm_p_aim"]
+script = ExtResource("14_arm_art")
+key = &"armAim"
+layers = Array[ExtResource("13_layer")]([SubResource("layer_p_aim"), SubResource("layer_p_aim_fist"), SubResource("layer_p_aim_sword"), SubResource("layer_p_aim_blade")])
 
 [sub_resource type="Resource" id="layer_knocked_sword"]
 script = ExtResource("13_layer")
@@ -215,7 +254,7 @@ feather = SubResource("part_feather")
 arm = SubResource("part_arm")
 hand = SubResource("part_hand")
 sword = SubResource("part_sword")
-arm_arts = Array[ExtResource("14_arm_art")]([SubResource("arm_up"), SubResource("arm_thrust"), SubResource("arm_aim")])
+arm_arts = Array[ExtResource("14_arm_art")]([SubResource("arm_up"), SubResource("arm_thrust"), SubResource("arm_p_aim"), SubResource("arm_aim")])
 neck = Vector2(-0.4, -199.8)
 shoulder = Vector2(-52, -166)
 hat_at = Vector2(0, -98)

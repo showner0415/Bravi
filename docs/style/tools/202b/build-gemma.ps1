@@ -8,8 +8,8 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 function Run($script, $argList) { $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $script @argList; if ($LASTEXITCODE) { throw "$script failed" }; $o }
 foreach ($d in 'cut-parts', 'cut-arms', 'pieces', 'cap') { if (Test-Path "$Out\$d") { Remove-Item "$Out\$d" -Recurse -Force } }
 New-Item -ItemType Directory -Force $Out | Out-Null
-Run "$tools\cutparts.ps1" @('-Layout', "$tools\cutparts-gemma.psd1", '-Out', "$Out\cut-parts") | Set-Content "$Out\cutparts.txt" -Encoding utf8
-Run "$tools\cutarms.ps1" @('-Sheet', "$repo\docs\style\generated\202b-A1a-gemma-arms.png", '-Layout', "$tools\cutarms-gemma.psd1", '-Out', "$Out\cut-arms") | Set-Content "$Out\cutarms.txt" -Encoding utf8
+Run "$tools\cutparts.ps1" @('-Sheet', "$repo\docs\style\basis\gemma-parts.png", '-Layout', "$tools\cutparts-gemma.psd1", '-Out', "$Out\cut-parts") | Set-Content "$Out\cutparts.txt" -Encoding utf8
+Run "$tools\cutarms.ps1" @('-Sheet', "$repo\docs\style\basis\gemma-arms.png", '-Layout', "$tools\cutarms-gemma.psd1", '-Out', "$Out\cut-arms") | Set-Content "$Out\cutarms.txt" -Encoding utf8
 foreach ($d in 'cut-parts', 'cut-arms') { Run "$PSScriptRoot\paint-gemma.ps1" @('-In', "$Out\$d", '-Out', "$Out\pieces", '-StumpPad', $StumpPad) | Set-Content "$Out\paint-$d.txt" -Encoding utf8 }
 
 function Fp($f) { "$Out\pieces\$f.png" -replace '\\', '/' }
@@ -33,3 +33,34 @@ $art = [ordered]@{ neck = @(-0.4, -199.8); shoulder = @($ShX, $ShY); hand_at = @
 Run "$PSScriptRoot\capfade.ps1" @('-Art', "$Out\gemma_art_precap.json", '-Mode', 'C', '-Out', "$Out\cap") | Set-Content "$Out\capfade.txt" -Encoding utf8
 Copy-Item "$Out\cap\art.json" "$Out\gemma_art_final.json" -Force
 "built $Out\gemma_art_final.json"
+
+# 계획 202b v1.16: A2c — 내민 칼(P) 예비 전용 팔. 지금 팔(A1a)은 armRest(대기)로 옮기고 새 팔이 armAim이 된다. 입력 basis\gemma-aim.png.
+Add-Type -AssemblyName System.Drawing
+$a2 = "$Out\a2c"; if (Test-Path $a2) { Remove-Item $a2 -Recurse -Force }; New-Item -ItemType Directory -Force $a2 | Out-Null
+$aimLay = "$tools\cutarms-gemma-aim-c.psd1"
+Run "$PSScriptRoot\trim-a2c.ps1" @('-Out', "$a2\sheet-fit.png") | Set-Content "$a2\trim.txt" -Encoding utf8
+$cut = Run "$tools\cutarms.ps1" @('-Sheet', "$a2\sheet-fit.png", '-Layout', $aimLay, '-Out', "$a2\cut"); $cut | Set-Content "$a2\cutarms.txt" -Encoding utf8
+Run "$PSScriptRoot\paint-gemma.ps1" @('-In', "$a2\cut", '-Out', "$a2\pieces") | Set-Content "$a2\paint.txt" -Encoding utf8
+$aimArm = (Import-PowerShellDataFile $aimLay).Arms[0]; $mv = $aimArm.Move
+$aimLayers = @()
+foreach ($it in @(@('ArmAim', 'arm_aim', 3, $false), @('ArmAimFist', 'arm_aim_fist', 4, $true), @('ArmAimSword', 'arm_aim_sword', -1, $true), @('ArmAimBlade', 'arm_aim_blade', -1, $true))) {
+  $line = @($cut | Where-Object { $_ -like "part,$($it[0]),*" })[0]; $m = [regex]::Match($line, 'joint (-?[\d.]+),(-?[\d.]+)')
+  $jx = [double]$m.Groups[1].Value; $jy = [double]$m.Groups[2].Value
+  if ($it[3]) { $jx -= $mv[0]; $jy -= $mv[1] }
+  $aimLayers += [ordered]@{ file = ("$a2\pieces\$($it[1]).png" -replace '\\', '/'); joint = @($jx, $jy); upp = @(0.42, 0.42); part = $it[2] }
+}
+Run "$PSScriptRoot\capsec.ps1" @('-In', "$a2\pieces\arm_aim.png", '-Out', "$a2\pieces\arm_aim_cap.png", '-Cx', $aimLayers[0].joint[0], '-Cy', $aimLayers[0].joint[1], '-AxisDeg', -119) | Out-Null
+Run "$PSScriptRoot\armhole.ps1" @('-In', "$a2\pieces\arm_aim_cap.png", '-Out', "$a2\pieces\arm_aim_hole.png", '-Jx', $aimLayers[0].joint[0], '-Jy', $aimLayers[0].joint[1], '-ArmDeg', 56, '-Shx', 6, '-Shy', -6) | Out-Null
+# 칼끝 = 날 조각에서 날밑 중심으로부터 가장 먼 화소
+$bl = @($cut | Where-Object { $_ -like 'part,ArmAimBlade,*' })[0]; $bx = [regex]::Match($bl, 'box (\d+),(\d+)'); $gx = $aimArm.Guard[0] - [int]$bx.Groups[1].Value; $gy = $aimArm.Guard[1] - [int]$bx.Groups[2].Value
+$bm = [Drawing.Bitmap]::new("$a2\pieces\arm_aim_blade.png"); $best = -1; $tip = $null
+for ($y = 0; $y -lt $bm.Height; $y++) { for ($x = 0; $x -lt $bm.Width; $x++) { if ($bm.GetPixel($x, $y).A -ge 128) { $d = ($x - $gx) * ($x - $gx) + ($y - $gy) * ($y - $gy); if ($d -gt $best) { $best = $d; $tip = @($x, $y) } } } }
+$bm.Dispose(); $aimLayers[3].tip = $tip
+# 새 조각 이름 arm_p_aim*(옛 A1a 조각 arm_aim*은 armRest가 그대로 쓴다)
+$final = [IO.File]::ReadAllText("$Out\gemma_art_final.json") | ConvertFrom-Json
+$rest = $final.arms | Where-Object { $_.key -eq 'armAim' }; $rest.key = 'armRest'
+$map = @('arm_aim_hole', 'arm_aim_fist', 'arm_aim_sword', 'arm_aim_blade'); $newNames = @('arm_p_aim', 'arm_p_aim_fist', 'arm_p_aim_sword', 'arm_p_aim_blade')
+for ($i = 0; $i -lt 4; $i++) { Copy-Item "$a2\pieces\$($map[$i]).png" "$Out\pieces\$($newNames[$i]).png" -Force; $aimLayers[$i].file = "$Out\pieces\$($newNames[$i]).png" -replace '\\', '/' }
+$final.arms = @($final.arms | Where-Object { $_.key -ne 'armRest' }) + @([pscustomobject]@{ key = 'armAim'; rotation = 0; layers = $aimLayers }) + @($rest)
+[IO.File]::WriteAllText("$Out\gemma_art_final.json", ($final | ConvertTo-Json -Depth 8), $utf8)
+"a2c tip=$($tip -join ',')"

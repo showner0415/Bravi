@@ -54,7 +54,7 @@ sword_deg = 180.0
 [sub_resource type="Resource" id="pose_idle"]
 script = ExtResource("4_pose")
 sword_deg = -21.0
-arm_art = &"armAim"
+arm_art = &"armRest"
 
 [sub_resource type="Resource" id="pose_stagger"]
 script = ExtResource("4_pose")
@@ -71,7 +71,7 @@ sword_deg = -140.0
 script = ExtResource("4_pose")
 arm_deg = 56.0
 sword_deg = 95.0
-shoulder = Vector2(3, 7)
+shoulder = Vector2(6, -6)
 arm_art = &"armAim"
 
 [sub_resource type="Resource" id="pose_q_tell"]
