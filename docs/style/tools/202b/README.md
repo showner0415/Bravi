@@ -56,3 +56,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$r\tools\run-codex.ps
 4. 블라인드 장: `powershell -File 202b\armsheet3.ps1 -Cand a2b -Eye eye24 -Out s12` → `%TEMP%\eye24\a.png`, 열쇠 `s12\key.txt`, 견줌 `s12\split.png`. 물음은 `202b\blind-prompt.txt`(다섯 명).
 
 받았을 때 게임에 넣으며 걸리는 것(`tests/nineteenth_opponent_tests.gd` T879): `GEM_ART_SIZES`의 arm_aim 넷 크기, `GEM_AIM_BLADE_MIN` 174.4(어깨 관절 → 칼끝. 보는 쪽을 겨눈 날은 약 20u라 반드시 걸린다 — 시험의 뜻을 새로 정해야 한다), `armRest`를 더하면 팔 그림 수 3(`GEM_ARM_KEYS` · 세라피나와 같은 수). 주먹 층(`part = 4`)에는 `outline`을 새로 그려야 하고, P 공격의 `hold_arm_deg`도 새 `arm_deg`에 맞춘다.
+
+## A2c를 받은 뒤 (계획 202b v1.16, 지금 팔의 꼴 · 기초 구조만 바로잡기)
+
+입력: `make-in-aim3.ps1` → `generated/in/202b-in-aim3.png`(팔 로컬 좌표 — A1a armAim처럼 날이 아래, 게임의 P 예비 `arm_deg 56`이 기울인다). 어깨 기준 시트 화소: 팔꿈치 (80,134) · 손목 (-76,134) · 주먹 (-112,134) · 칼끝 (-112,443). 위팔 156 = 아래팔 156, 팔꿈치 59°. 프롬프트 `prompts/202b-A2c-gemma-aim.txt`, 넣는 그림 `basis/gemma-arms.png` + 배치 장. 받은 장 `generated/202b-A2c-gemma-aim.png`.
+
+1. `cutarms-gemma-aim-c.psd1`의 값(지금은 입력 장의 값)을 받은 장에 맞춘다. `recompose,mismatch 0,uncovered 0`이 될 때까지(입력 장 시험은 uncovered 77).
+2. `202b\trim-a2c.ps1`(받은 장의 아래팔 소매 101열을 뺀 사본 `%TEMP%\bravi-style\202b\s13\sheet-a2c-fit.png`) → `202b\a2bcand.ps1 -Sheet <사본> -Layout <cutarms-gemma-aim-c.psd1> -Cand a2c -PArm 56 -Shx 6 -Shy -6 -CapDeg -119 -Clip`(`tools\`에서) → `%TEMP%\bravi-style\202b\s6\a2c`. `-CapDeg` = 팔꿈치 → 어깨의 조각 안 각. `-Clip` = `armhole.ps1`이 소매 뿌리를 조끼 진동 선에서 잘라 셔츠 어깨 밑에서 나오게 한다(P 예비 한 자세에 맞춘 값).
+3. 구조 장: `structsheet.ps1 -Names now,a2c -Out %TEMP%\bravi-style\202b\s13\struct.png -Key …\s13\struct-key.txt`. 블라인드 장: `armsheet3.ps1 -Cand a2c -Eye eye22 -Out s13` → `%TEMP%\eye22\`.
+
+게임에 넣을 때: `gemma_art.tres`의 armAim 층 · `armRest`(지금 값), P 예비 `shoulder` (3,7) → (6,-6). `arm_deg` 56은 그대로.

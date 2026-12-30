@@ -1,6 +1,6 @@
 ﻿# plan 202b v1.12: 견줌 장(s8\split.png: 지금 · r7 · 새 팔)과 블라인드 장(%TEMP%\eye17\a.png). armcand.ps1 -Rest 뒤에. 새 팔의 대기 = 지금 팔(armRest). 생성 0 · Godot 0.
 # v1.13: -Cand2(둘째 새 팔, 없으면 네 짝), -Eye · -Out(출력 폴더), 차례는 부를 때마다 섞고 key.txt에 적는다
-param([string]$Cand = 'n2', [string]$Cand2 = '', [string]$Eye = 'eye18', [string]$Out = 's9')
+param([string]$Cand = 'n2', [string]$Cand2 = '', [string]$Eye = 'eye18', [string]$Out = 's9', [string]$Prev = 'n10')
 $ErrorActionPreference = 'Stop'
 $t = $PSScriptRoot; $repo = [IO.Path]::GetFullPath("$t\..\..\..\..")
 . "$t\lib202b.ps1"
@@ -27,7 +27,7 @@ $paper = [Drawing.Color]::FromArgb(255, 232, 224, 205); $ink = New-Object Drawin
 $font = New-Object Drawing.Font('Malgun Gothic', 20, [Drawing.FontStyle]::Bold)
 function Cell($g, $bm, $dx, $dy, $sx, $sy, $sw, $sh, $dw, $dh) { $g.DrawImage($bm, (New-Object Drawing.Rectangle($dx, $dy, $dw, $dh)), $sx, $sy, $sw, $sh, [Drawing.GraphicsUnit]::Pixel); $bm.Dispose() }
 $news = @($Cand); if ($Cand2) { $news += $Cand2 }
-$rows = @(@('now', '지금 팔'), @('n10', '앞 회차 n10')); foreach ($n in $news) { $rows += , @($n, "새 팔 $n (대기는 지금 팔)") }
+$rows = @(@('now', '지금 팔'), @($Prev, "앞 회차 $Prev")); foreach ($n in $news) { $rows += , @($n, "새 팔 $n (대기는 지금 팔)") }
 $heads = '대기', 'P 예비 (색 없음)', 'P 예비 (예비 색)', '크게 본 팔'
 $c = New-Canvas 1960 (40 + 550 * $rows.Count) $paper; $g = $c[1]
 for ($j = 0; $j -lt 4; $j++) { $g.DrawString($heads[$j], $font, $ink, [single](10 + $j * 490), [single]6) }
