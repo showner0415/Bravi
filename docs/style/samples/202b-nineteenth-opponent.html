@@ -276,12 +276,26 @@ const K = {
   n9: { arm: 30, E: [-176, 44], G: [-128, -58], dir: 166, fk: 1.2, v: 1, L: 278, clip: 1 },
   // n10: n8 + 주먹 조각 뒤집기(손목이 아래팔 쪽에서 들어오게)
   n10: { arm: 30, E: [-150, 80], G: [-146, -52], dir: 174, fk: 1.2, v: 1, L: 278, clip: 1, fy: -1 },
+  // v1.13 n11~n16: 보는 쪽을 겨눈 원근의 날. p = 정면 주먹 · 정면 날밑 · 끝이 굵어지는 날(w = 끝 쪽 반폭, gr = 날밑 반지름)
+  n11: { arm: 30, E: [-170, 30], G: [-92, 72], dir: 34, L: 150, w: 27, gr: 50, clip: 1, p: 1 },
+  n12: { arm: 30, E: [-118, 138], G: [-84, 46], dir: 30, L: 150, w: 27, gr: 50, clip: 1, p: 1 },
+  n13: { arm: 30, E: [-182, -6], G: [-112, -62], dir: 44, L: 165, w: 26, gr: 48, clip: 1, p: 1 },
+  n14: { arm: 30, E: [-170, 30], G: [-112, 68], dir: 28, L: 230, w: 24, gr: 46, clip: 1, p: 1 },
+  n15: { arm: 30, E: [-148, 112], G: [-30, 70], dir: 58, L: 128, w: 34, gr: 56, clip: 1, p: 1 },
+  // n16~n18: 위팔을 수평으로 빼고 아래팔이 안쪽 아래로 돌아와 주먹까지 한 줄로 보이게, 날은 좁게
+  n16: { arm: 30, E: [-178, 12], G: [-58, 80], dir: 32, L: 185, w: 21, gr: 46, clip: 1, p: 1 },
+  n17: { arm: 30, E: [-178, 30], G: [-66, 62], dir: 18, L: 210, w: 21, gr: 46, clip: 1, p: 1 },
+  n18: { arm: 30, E: [-156, 100], G: [-48, 56], dir: 36, L: 200, w: 22, gr: 46, clip: 1, p: 1 },
+  // n19~n21: 주먹 · 날밑이 아래팔을 가리지 않게 — 주먹을 팔 마디에서 떼어 놓음
+  n19: { arm: 30, E: [-178, 2], G: [-82, 140], dir: 20, L: 200, w: 21, gr: 40, clip: 1, p: 1 },
+  n20: { arm: 30, E: [-200, 40], G: [-60, 138], dir: 4, L: 195, w: 21, gr: 40, clip: 1, p: 1 },
+  n21: { arm: 30, E: [-128, 140], G: [-118, -6], dir: 36, L: 205, w: 21, gr: 40, clip: 1, p: 1 },
 }[AIMV];
 if (K) {
   const n = v => v.toFixed(1), E = K.E, G = K.G;
   const local = s => `<g transform="translate(1269.5,299) rotate(${-K.arm})">${s}</g>`;
   const unit = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-  const f = unit(E, G), S = [G[0] - 48 * f[0], G[1] - 48 * f[1]];
+  const f = unit(E, G), cw = K.p ? 62 : 48, S = [G[0] - cw * f[0], G[1] - cw * f[1]];
   // 두 원의 바깥 접선으로 만든 팔 마디. 어깨 끝(open)은 선 없이
   const seg = (p0, r0, p1, r1, open) => {
     const a = unit(p0, p1), d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), k = (r0 - r1) / d, m = Math.sqrt(1 - k * k);
@@ -303,6 +317,10 @@ if (K) {
     const cuff = `M${side(S, G, 24)} L${side(S, G, -24)}`;
     const shade = `<g style="fill:none;stroke:#A19A7E;stroke-width:13;stroke-linecap:round"><path d="M${side([E[0] * 0.3, E[1] * 0.3], E, -21)} L${side(E, [2 * E[0], 2 * E[1]], -19)}"/></g>`;
     const upL = plain ? seg([0, 0], r0, E, K.v ? 31 : 32, false).line : up.line;
+    const cid = `pit-${plain ? 1 : 0}`, pitClip = `<clipPath id="${cid}" clipPathUnits="userSpaceOnUse"><path d="M-600,-600 L25,-600 L25,22 L-4,50 L-4,600 L-600,600 Z"/></clipPath>`;
+    // p: 아래팔이 몸 위를 지나므로 진동선 clip은 위팔에만. 외곽선을 먼저 깔고 칠을 덮어 팔꿈치를 한 외곽으로 잇는다
+    if (K.p) { const cl = s => `<g clip-path="url(#${cid})">${s}</g>`;
+      return local(pitClip + grp(F(wrist, "skin"), L(wrist, "t")) + `<g class="l">${cl(wide(pit) + wide(upL))}${wide(fo.line)}</g><g class="f">${cl(F(up.fill, "l"))}${F(fo.fill, "l")}</g>${shade}<g class="l">${L(crease, "t")}${L(cuff, "t")}</g>`); }
     const all = (plain ? "" : grp(F(wrist, "skin"), L(wrist, "t"))) + `<g class="l">${plain ? "" : wide(pit)}${wide(upL)}${wide(fo.line)}</g><g class="f">${F(up.fill, "l")}${F(fo.fill, "l")}</g>${shade}<g class="l">${L(crease, "t")}${L(cuff, "t")}</g>`;
     // 진동선: 어깨 마개가 조끼 위로 덧대지 않게 (25,-39)-(25,22)-(-4,50)의 바깥만 남긴다
     return local(K.clip ? `<clipPath id="pit-${plain ? 1 : 0}" clipPathUnits="userSpaceOnUse"><path d="M-600,-600 L25,-600 L25,22 L-4,50 L-4,600 L-600,600 Z"/></clipPath><g clip-path="url(#pit-${plain ? 1 : 0})">${all}</g>` : all);
@@ -316,7 +334,18 @@ if (K) {
   // 원근의 날: 날밑에서 가늘고 칼끝 앞이 조금 굵다(좁은 레이피어)
   const bladeV = () => { const d = `M50,-7 L${K.L - 30},-11.5 L${K.L},0 L${K.L - 30},11.5 L50,7 Z`;
     return local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir})">${grp(F(d, "steel") + F(`M52,0 L${K.L},0 L${K.L - 30},11.5 L50,7 Z`, "steel-sh"), `<path style="stroke-width:6" d="${d}"/>`)}</g>`); };
-  Object.assign(AIM, { sleeve: sleeveK, fist: fistK, sword: guardK, blade: K.v ? bladeV : bladeK });
+  // ---- p: 원점 = 날밑 가운데, +x = 칼끝(보는 쪽). 주먹은 날밑 뒤에 반쯤 숨는다
+  const atG = s => local(`<g transform="translate(${G[0]},${G[1]}) rotate(${K.dir})">${s}</g>`);
+  const fistP = () => atG(`<g transform="scale(1.12) translate(-24,0)">` + grp(F(R(-52, -11, 22, 22, 9), "steel-sh"), L(R(-52, -11, 22, 22, 9), "t")) +
+    grp(F(R(-36, -35, 50, 70, 22), "skin"), L(R(-36, -35, 50, 70, 22), "t")) +
+    grp([0, 1, 2, 3].map(i => F(R(-10, -36 + i * 18, 40, 18, 8.5), "skin")).join(""), [0, 1, 2, 3].map(i => L(R(-10, -36 + i * 18, 40, 18, 8.5), "t")).join("")) +
+    grp(F(R(-32, -45, 40, 19, 9.5), "skin"), L(R(-32, -45, 40, 19, 9.5), "t")) + `</g>`);
+  // 정면에 가까운 날밑: 눌린 고리(컵) + 십자 막대
+  const guardP = () => { const r = K.gr, rx = n(r * 0.42), cup = `M0,${-r} A${rx},${r} 0 1 1 0,${r} A${rx},${r} 0 1 1 0,${-r} Z`, bar = R(-8, -r - 26, 16, 2 * r + 52, 8);
+    return atG(grp(F(bar, "steel"), L(bar, "t")) + grp(F(cup, "steel") + F(`M0,${-r} A${rx},${r} 0 0 1 0,${r} Z`, "steel-sh"), L(cup, "t"))); };
+  const bladeP = () => { const x = K.L - 40, d = `M6,-8 L${x},${-K.w} L${K.L},0 L${x},${K.w} L6,8 Z`;
+    return atG(grp(F(d, "steel") + F(`M8,0 L${K.L},0 L${x},${K.w} L6,8 Z`, "steel-sh"), `<path style="stroke-width:6" d="${d}"/>`)); };
+  Object.assign(AIM, K.p ? { sleeve: sleeveK, fist: fistP, sword: guardP, blade: bladeP } : { sleeve: sleeveK, fist: fistK, sword: guardK, blade: K.v ? bladeV : bladeK });
 }
 const CAND2 = CAND || K;
 const ARMS = { up: { a: UP, j: [448.5, 931], rot: 180, order: ["sword", "sleeve", "fist"] }, thrust: { a: TH, j: [889.5, 276], rot: 0, order: ["sleeve", "fist", "blade", "sword"] }, aim: { a: AIM, j: [1269.5, 299], rot: 0, order: (CAND && CAND.guard) || K ? ["sleeve", "fist", "sword", "blade"] : ["sleeve", "blade", "sword", "fist"] } };
