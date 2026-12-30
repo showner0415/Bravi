@@ -20,6 +20,8 @@ public static class Tint {
 }
 '@
 # 지금 = s5의 그림 데이터 + 저장소의 자세 값(P 56 · (3,7))
+if (-not (Test-Path "$w\now\composed")) { & powershell -NoProfile -ExecutionPolicy Bypass -File "$t\compose.ps1" -Art "$root\s5\gemma_art_final.json" -Out "$w\now\composed" -BowHead 22 -Color | Out-Null; if ($LASTEXITCODE) { throw 'compose now' } }
+if (-not (Test-Path "$w\now\measure.txt")) { & powershell -NoProfile -ExecutionPolicy Bypass -File "$t\measure-v0.ps1" -ProbeDir "$w\now\composed" -SwordPng "$root\s5\pieces\sword.png" -SwordJointTip 'joint=57/495,tip=57/4' | Set-Content "$w\now\measure.txt" -Encoding utf8 }
 $paper = [Drawing.Color]::FromArgb(255, 232, 224, 205); $ink = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(255, 45, 38, 34))
 $font = New-Object Drawing.Font('Malgun Gothic', 20, [Drawing.FontStyle]::Bold)
 function Cell($g, $bm, $dx, $dy, $sx, $sy, $sw, $sh, $dw, $dh) { $g.DrawImage($bm, (New-Object Drawing.Rectangle($dx, $dy, $dw, $dh)), $sx, $sy, $sw, $sh, [Drawing.GraphicsUnit]::Pixel); $bm.Dispose() }
