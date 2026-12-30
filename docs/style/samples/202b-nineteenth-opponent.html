@@ -290,8 +290,22 @@ const K = {
   n19: { arm: 30, E: [-178, 2], G: [-82, 140], dir: 20, L: 200, w: 21, gr: 40, clip: 1, p: 1 },
   n20: { arm: 30, E: [-200, 40], G: [-60, 138], dir: 4, L: 195, w: 21, gr: 40, clip: 1, p: 1 },
   n21: { arm: 30, E: [-128, 140], G: [-118, -6], dir: 36, L: 205, w: 21, gr: 40, clip: 1, p: 1 },
+  // v1.14 s1~s6: 뼈 길이가 정해진 두 마디 팔. u = 위팔, f = 아래팔, b = 날의 3D 단위 방향(x 오른쪽 · y 아래 · z 보는 쪽). G는 셈한 주먹 가운데(skel.ps1 — armcand의 칼끝 찾기용)
+  s1: { arm: 30, sk: 1, u: [-0.75, 0.30, -0.59], f: [0.30, -0.45, 0.84], b: [0.17, 0.19, 0.967], G: [-78, -17] },
+  s2: { arm: 30, sk: 1, u: [-0.80, 0.42, -0.43], f: [0.10, -0.62, 0.78], b: [0.20, 0.16, 0.967], G: [-115, -23] },
+  s3: { arm: 30, sk: 1, u: [-0.45, 0.72, -0.53], f: [-0.25, -0.30, 0.92], b: [0.21, -0.13, 0.969], G: [-112, 70] },
+  s4: { arm: 30, sk: 1, u: [-0.62, 0.66, -0.42], f: [0.05, -0.40, 0.915], b: [0.23, -0.08, 0.970], G: [-95, 47] },
+  s5: { arm: 30, sk: 1, u: [-0.85, 0.20, -0.49], f: [0.05, -0.55, 0.83], b: [0.19, 0.20, 0.961], G: [-130, -47] },
+  s6: { arm: 30, sk: 1, u: [-0.80, 0.10, -0.59], f: [0.35, 0.10, 0.93], b: [0.28, 0.14, 0.95], G: [-79, 32] },
+  s7: { arm: 30, sk: 1, u: [-0.70, 0.55, -0.45], f: [0.10, -0.75, 0.65], b: [0.20, 0.14, 0.97], G: [-100, -22] },
+  s8: { arm: 30, sk: 1, u: [-0.75, 0.62, -0.24], f: [0.15, -0.70, 0.70], b: [0.20, 0.10, 0.975], G: [-100, -4] },
+  s9: { arm: 30, sk: 1, u: [-0.78, 0.45, -0.43], f: [0.22, -0.68, 0.70], b: [0.10, 0.22, 0.97], G: [-95, -27] },
+  s10: { arm: 30, sk: 1, u: [-0.75, 0.62, -0.24], f: [0.05, -0.82, 0.57], b: [0.22, 0.00, 0.975], G: [-114, -21] },
+  s11: { arm: 30, sk: 1, u: [-0.60, 0.76, -0.25], f: [-0.05, -0.85, 0.52], b: [0.23, -0.02, 0.973], G: [-106, -4] },
+  s12: { arm: 30, sk: 1, u: [-0.82, 0.52, -0.24], f: [0.08, -0.80, 0.59], b: [0.20, 0.03, 0.979], G: [-121, -34] },
+  s13: { arm: 30, sk: 1, u: [-0.75, 0.62, -0.24], f: [0.05, -0.82, 0.57], b: [0.13, 0.05, 0.990], G: [-114, -21] },
 }[AIMV];
-if (K) {
+if (K && !K.sk) {
   const n = v => v.toFixed(1), E = K.E, G = K.G;
   const local = s => `<g transform="translate(1269.5,299) rotate(${-K.arm})">${s}</g>`;
   const unit = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
@@ -346,6 +360,53 @@ if (K) {
   const bladeP = () => { const x = K.L - 40, d = `M6,-8 L${x},${-K.w} L${K.L},0 L${x},${K.w} L6,8 Z`;
     return atG(grp(F(d, "steel") + F(`M8,0 L${K.L},0 L${x},${K.w} L6,8 Z`, "steel-sh"), `<path style="stroke-width:6" d="${d}"/>`)); };
   Object.assign(AIM, K.p ? { sleeve: sleeveK, fist: fistP, sword: guardP, blade: bladeP } : { sleeve: sleeveK, fist: fistK, sword: guardK, blade: K.v ? bladeV : bladeK });
+}
+// ---- v1.14 sk: 팔꿈치 · 주먹의 화면 점을 뼈 길이(시트 화소)와 3D 방향에서 셈한다. 원점 = arm 관절, P0 = 셔츠 어깨 조각 가운데
+const SK = { lu: 156, lf: 112, lh: 34, lb: 468, p0: [-5, 2], r: [33, 31, 24] };
+if (K && K.sk) {
+  const n = v => v.toFixed(1), unit3 = v => { const l = Math.hypot(...v); return v.map(c => c / l); };
+  const u = unit3(K.u), f = unit3(K.f), b = unit3(K.b);
+  const E = [SK.p0[0] + SK.lu * u[0], SK.p0[1] + SK.lu * u[1]], ez = SK.lu * u[2];
+  const W = [E[0] + SK.lf * f[0], E[1] + SK.lf * f[1]], wz = ez + SK.lf * f[2];
+  const G = [W[0] + SK.lh * f[0], W[1] + SK.lh * f[1]], gz = wz + SK.lh * f[2];
+  const ps = z => 1 + z / 900;
+  const local = s => `<g transform="translate(1269.5,299) rotate(${-K.arm})">${s}</g>`;
+  const deg = (x, y) => Math.atan2(y, x) * 180 / Math.PI;
+  const fa = deg(f[0], f[1]), ba = deg(b[0], b[1]), ax = [Math.cos(fa * Math.PI / 180), Math.sin(fa * Math.PI / 180)], bx = [Math.cos(ba * Math.PI / 180), Math.sin(ba * Math.PI / 180)];
+  const limb = (p0, r0, p1, r1) => {
+    const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), a = [(p1[0] - p0[0]) / d, (p1[1] - p0[1]) / d], k = Math.max(-0.9, Math.min(0.9, (r0 - r1) / d)), m = Math.sqrt(1 - k * k);
+    const nl = [a[0] * k - a[1] * m, a[1] * k + a[0] * m], nr = [a[0] * k + a[1] * m, a[1] * k - a[0] * m], at = (p, r, v) => `${n(p[0] + r * v[0])},${n(p[1] + r * v[1])}`;
+    return { fill: `M${at(p0, r0, nr)} L${at(p1, r1, nr)} A${r1},${r1} 0 0 1 ${at(p1, r1, nl)} L${at(p0, r0, nl)} A${r0},${r0} 0 0 1 ${at(p0, r0, nr)} Z`,
+      open: `M${at(p0, r0, nr)} L${at(p1, r1, nr)} A${r1},${r1} 0 0 1 ${at(p1, r1, nl)} L${at(p0, r0, nl)}`,
+      sides: t => { const lerp = (v, s) => at([p0[0] + (p1[0] - p0[0]) * s, p0[1] + (p1[1] - p0[1]) * s], r0 + (r1 - r0) * s, v); return `M${lerp(nr, t)} L${at(p1, r1, nr)} M${lerp(nl, t)} L${at(p1, r1, nl)}`; } };
+  };
+  const sleeveS = () => {
+    const [r0, r1, r2] = SK.r, cuff = [G[0] - 50 * ax[0], G[1] - 50 * ax[1]];
+    const up = limb(SK.p0, r0, E, r1 * ps(ez)), fo = limb(E, r1 * ps(ez), cuff, r2 * ps(wz));
+    // 진동선: 조끼 곡선을 따라 — 위팔이 진동 아래에서 나온다
+    const clip = `<clipPath id="sk-pit" clipPathUnits="userSpaceOnUse"><path d="M-600,-600 L13,-600 L13,-43 Q21,-8 17,14 Q13,40 4,56 L-6,72 L-6,600 L-600,600 Z"/></clipPath>`;
+    const cl = s => `<g clip-path="url(#sk-pit)">${s}</g>`;
+    const wide = d => `<path style="stroke-width:17" d="${d}"/>`;
+    const q = (h) => `${n(cuff[0] - ax[1] * h)},${n(cuff[1] + ax[0] * h)}`, q2 = h => `${n(G[0] - 14 * ax[0] - ax[1] * h)},${n(G[1] - 14 * ax[1] + ax[0] * h)}`;
+    const wrist = `M${q(17)} L${q2(20)} L${q2(-20)} L${q(-17)} Z`;
+    // 겹침: 보는 쪽에 가까운 아래팔의 옆선만 위팔 위에 다시 긋는다(팔꿈치는 한 외곽)
+    return local(clip + `<g class="l">${cl(wide(up.open))}${wide(fo.open)}</g><g class="f">${cl(F(up.fill, "l"))}${F(fo.fill, "l")}</g><g class="l"><path style="stroke-width:8;fill:none" d="${fo.sides(0.1)}"/><path style="stroke-width:9" d="M${q(r2 * ps(wz))} L${q(-r2 * ps(wz))}"/></g>` + grp(F(wrist, "skin"), L(wrist, "t")));
+  };
+  // 주먹: +x = 아래팔의 화면 방향(손목 → 마디), 엄지는 위 · 안쪽
+  const fistS = () => { const s = n(ps(gz)), flip = ax[0] < -0.2 ? -1 : 1;
+    return local(`<g transform="translate(${n(G[0])},${n(G[1])}) rotate(${n(fa)}) scale(${s},${s * flip})">` + grp(F(R(-13, -13, 26, 26, 13), "steel-sh"), L(R(-13, -13, 26, 26, 13), "t")).replace("<g", `<g transform="rotate(${n(-fa)}) translate(${n(-44 * bx[0])},${n(-44 * bx[1])})"`) +
+      grp(F(R(-34, -32, 50, 64, 20), "skin"), L(R(-34, -32, 50, 64, 20), "t")) +
+      grp([0, 1, 2, 3].map(i => F(R(-6, -33 + i * 16.5, 32, 17, 8), "skin")).join(""), [0, 1, 2, 3].map(i => L(R(-6, -33 + i * 16.5, 32, 17, 8), "t")).join("")) +
+      grp(F(R(-24, -41, 40, 19, 9.5), "skin"), L(R(-24, -41, 40, 19, 9.5), "t")) + `</g>`); };
+  const C = [G[0] + 34 * bx[0], G[1] + 34 * bx[1]];
+  const atC = s => local(`<g transform="translate(${n(C[0])},${n(C[1])}) rotate(${n(ba)})">${s}</g>`);
+  // 정면에 가까운 십자 날밑: 막대 + 눌린 컵(짧은 지름 = r·b.z)
+  const guardS = () => { const r = 21 * ps(gz), rx = n(r * (0.3 + 0.4 * b[2])), cup = `M0,${n(-r)} A${rx},${n(r)} 0 1 1 0,${n(r)} A${rx},${n(r)} 0 1 1 0,${n(-r)} Z`, bar = R(-6, -52, 12, 104, 6);
+    return atC(grp(F(bar, "steel"), L(bar, "t")) + grp(F(cup, "steel") + F(`M0,${n(-r)} A${rx},${n(r)} 0 0 1 0,${n(r)} Z`, "steel-sh"), L(cup, "t"))); };
+  // 날: 비친 길이 = 참 길이 × √(bx² + by²), 칼끝 쪽이 굵다
+  const bladeS = () => { const len = SK.lb * Math.hypot(b[0], b[1]), w = 9 + 13 * b[2], x = len - 34, d = `M4,-7 L${n(x)},${n(-w)} L${n(len)},0 L${n(x)},${n(w)} L4,7 Z`;
+    return atC(grp(F(d, "steel") + F(`M6,0 L${n(len)},0 L${n(x)},${n(w)} L4,7 Z`, "steel-sh"), `<path style="stroke-width:6" d="${d}"/>`)); };
+  Object.assign(AIM, { sleeve: sleeveS, fist: fistS, sword: guardS, blade: bladeS });
 }
 const CAND2 = CAND || K;
 const ARMS = { up: { a: UP, j: [448.5, 931], rot: 180, order: ["sword", "sleeve", "fist"] }, thrust: { a: TH, j: [889.5, 276], rot: 0, order: ["sleeve", "fist", "blade", "sword"] }, aim: { a: AIM, j: [1269.5, 299], rot: 0, order: (CAND && CAND.guard) || K ? ["sleeve", "fist", "sword", "blade"] : ["sleeve", "blade", "sword", "fist"] } };
