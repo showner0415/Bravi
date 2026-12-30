@@ -1187,6 +1187,7 @@
 - **저장**(`powershell -ExecutionPolicy Bypass -File tools\play-story-ch1.ps1 -Day N` — 셋 모두 `STORY SAVE OK`, 사는 손의 걷기 그대로 돈 · 산 물건까지. 작업 폴더 `C:\godot\bravi-story120d`에서):
   - **S1** `-Day 250`(늘 해냄 · 12장 첫날 아침 · 11장 해냄 — 둘째 문단 "떨어진 칼" · 젬마 1단) 앞 셋: `posted_nino`(19 젬마 1단 — 끌어내기) · `draper_gown_s1_paid`(12) · `clara_mask_s2`(11). **204 뒤** 셋째는 `clara_mask_s3`.
   - **S2** `-Day 310`(못 해냄 · 늦어도로 연 12장 · 11장 못 해냄 — 둘째 문단 "떨어지지 않았지요" · 젬마 3단 — 겹찌르기) 앞 셋: `posted_nino`(× 젬마 3단) · `draper_gown_s1_paid`(× 12 페루초 7단) · `legs_only_s2`(× 02 9단). 204 뒤 다시 만듦(250일차 뒤의 손님 목록이 바뀌어 소지금 · 평판이 달라질 수 있다 — `tools\play-story-ch1.ps1 -Day 310`을 다시 치면 새로 쓴다).
+  - **209c 뒤 310일차 저장**: 저장의 걸음 앞에 머리 판 다섯(301 `lamp_alley` · 303 `lute_string` · 305 `paper_blot` · 307 `water_path` · 309 `rope_ground`)이 더 선다 — 판의 물음(310 폐점 · 311 카운터)에는 닿지 않는다. 저장은 `tools\play-story-ch1.ps1 -Day 310`으로 다시 쓴다(209c에서 `STORY SAVE OK` 확인).
   - **S3** `-Day 249`(열쇠 거절 손 · 11장 거절 — 249일차 카운터에 머리 판 `lodging_drill` 하나가 더 선다(208c), 그날 폐점에 12장이 열리고 막의 곡, 250일차에 둘째 문단 "떨어지지 않았지요").
   - **연습 화면**: 젬마 1 · 4 · 5단과 되풀이 판 `milliner_sleeve` 한 번(202 덧물음).
 - **물음**(로드맵 124 243행의 ①~⑤ + ⑥):
