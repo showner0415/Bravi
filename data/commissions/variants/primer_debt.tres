@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_12.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_provoke")
+count = 1
+short_penalty = 25
+finish_part = -1
+hit_penalty = 30
+trigger_note = "상대 칼 든 손을 2번 스치면"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "책방 주인"
+dialogue = "학생 페루초 군이 제 책방에서 검술 교본을 외상으로 가져가고는, 그 값을 학칙대로 판으로 가리재요. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리를 벤대요.
+일부러 칼 든 손을 두 번 스치고, 첫 장 허리 베기가 오면 피하지 말고 한 번 받아내 주세요. 첫 장부터 다시 읽으라는 뜻이에요. 받아낸 다음엔 어디든 제대로 끝내 주시면 돼요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "교본값을 받았어요. 학생이 첫 장부터 다시 읽겠대요."
+decline_line = "알겠어요. 외상 장부는 그냥 두죠."
+fail_line = "외상은 없던 일이 됐어요. 값은 못 드려요."
+partial_line = "끝나긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "교본 한 권 값을 더 얹을게요."
+haggle_refuse_line = "책방 벌이로는 거기까지예요."

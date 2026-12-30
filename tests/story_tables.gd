@@ -168,7 +168,8 @@ const CHARACTER_KINDS := {
 ## 직함만 있는 client_name 전체 문자열(결정 2193). 항목은 의뢰 파일 하나에만 쓰인다.
 ## 118의 10장 곁 의뢰인은 한 판뿐이라 이름을 주지 않는다(결정 3070 — 이름 있는 사람은 노트와 궤적을 진다).
 const UNNAMED: Array[String] = ["부두 짐꾼", "절인 생선 장수", "골목 구두장이", "양초 장수", "물지게꾼",
-	"비단 짜는 여공", "숫돌 장인", "물레방아지기", "하숙집 안주인", "통 짜는 장인", "장터 북잡이", "강둑 군밤 장수", "기름 행상", "경매 호가꾼", "계단 밑 꽃장수", "은단추 장인", "노새 몰이꾼"]  # 208c(3324) — 의뢰 client_name과 글자까지 같아야 함
+	"비단 짜는 여공", "숫돌 장인", "물레방아지기", "하숙집 안주인", "통 짜는 장인", "장터 북잡이", "강둑 군밤 장수", "기름 행상", "경매 호가꾼", "계단 밑 꽃장수", "은단추 장인", "노새 몰이꾼",
+	"빵집 주인", "방앗간 일꾼", "장갑 장수", "책방 주인", "과일 장수", "우물가 조합원"]  # 208c(3324) · 209(3335) — 의뢰 client_name과 글자까지 같아야 함
 
 ## 장 끝 표시로 서는 장 밖 이야기(1막 끝 넷 + 2막 9장 브루노 — 117 결정 3061, from_day는 장 min_day 이상)(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
 const ACT_END_TALES := [
@@ -188,6 +189,14 @@ const ACT_END_TALES := [
 	{"person": "adele", "chapter": "unended", "from_day": 220, "decision": 3179,
 		"tales": {"kept": "adele_agostino_kept", "failed": "adele_agostino_failed", "declined": "adele_agostino_declined"}, "extra_excluded": ["story.act.3"],
 		"texts": {"kept": "kept", "failed": "failed", "declined": "declined"}},
+]
+
+## 209 3336: 연계 끝 표시로 갈리는 사람 판의 사본 둘 — 날 목록 밖, from_day + 1부터 다시 온 길로 선다.
+const KNOT_END_TALES := [
+	{"person": "prudenza", "chain": "debt", "from_day": 318, "decision": 3336,
+		"tales": {"kept": "prudenza_lesson_kept", "plain": "prudenza_lesson"}},
+	{"person": "matteo", "chain": "fair", "from_day": 320, "decision": 3336,
+		"tales": {"kept": "matteo_ribbon_kept", "plain": "matteo_ribbon"}},
 ]
 
 ## 되풀이 사본 묶음(결정 2242): S0 하나에 해냄(kept) · 못 해냄(failed) 사본 둘. 결정 2535: failed가 ""이면 한 갈래(kept = done 사본 하나), foe가 있으면 사본의 상대만 foe. done_from_day = done 표시를 남기는 판이 처음 설 수 있는 날(−1이면 그 판이 아직 어느 날 목록에도 없다 — 079가 꼬리에 넣을 때 고친다). 120d2(3158): done_flag는 연계 첫 판의 끝 표시여도 된다(그 판의 from_day가 done_from_day).

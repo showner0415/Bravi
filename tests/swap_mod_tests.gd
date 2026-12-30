@@ -29,6 +29,9 @@ const R09F_FILES := {
 	"pippo_smoke": {"main": "part", "part": 2, "mods": [["close"]]},
 	"deposito_3": {"main": "first", "mods": [["close"]]},  # 208(3318)
 	"button_measure": {"main": "part", "part": 2, "mods": [["close"]]},  # 208c(3323)
+	"apprentice_stand": {"main": "part", "part": 5, "mods": [["close"]]},  # 209(3337)
+	"dry_well": {"main": "first", "mods": [["close"]]},  # 209(3337)
+	"ottavia_curfew": {"main": "part", "part": 2, "mods": [["close"]]},  # 209(3337)
 }
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue · success_line · partial_line 가운데 하나에 그대로 든다)
 const PRESERVED := {

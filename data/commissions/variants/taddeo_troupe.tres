@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/taddeo.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_first_blood"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 0
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "의사 타데오"
+dialogue = "타데오요, 의사요. 떠돌이 놀이패가 진짜 칼로 끝장 결투 놀이를 올린다기에 말리러 갔더니, 놀이패가 로산나를 세워 판으로 가리자 하오. 그 여자는 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른다 하오.
+첫 피 한 번이면 놀이를 접겠다 했소. 얼굴은 두시오. 그리고 찌르지는 마시오, 찔린 상처는 꿰매기 어렵소. 벤 자리라면 내가 꿰매 주겠소."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_first_blood")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "놀이패가 진짜 칼을 거뒀소. 꿰맬 것도 없었소."
+decline_line = "그렇소. 말리는 일은 내 손으로 하겠소."
+fail_line = "놀이는 오늘 밤에 오르오. 값은 못 드리오."
+partial_line = "첫 피는 봤으나 찌른 자리가 있소. 조금 덜겠소."
+haggle_agree_line = "약값에서 조금 더 얹겠소."
+haggle_refuse_line = "의원 벌이로는 거기까지요."

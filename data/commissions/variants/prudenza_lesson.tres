@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "프루덴차"
+dialogue = "프루덴차입니다. 어음 일은 셈이 다 맞지 않은 채 닫혔습니다. 그래도 장부의 마지막 줄은 남았습니다. 아버지가 아고스티노 사범께 진 교습비입니다. 사범께서는 판 하나로 닫자 하십니다. 그분은 막기만 하면 꾸짖듯 찌르십니다.
+첫 피 한 번이면 그 줄을 제 이름으로 닫습니다. 얼굴은 두십시오, 아버지의 스승이십니다. 끝까지 가지 않아도 판이 멈춘다는 걸 보고 싶습니다."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "이 줄만은 제 이름으로 닫았습니다. 어음 셈은 남았지만, 판은 끝까지 가지 않고 멈췄습니다."
+decline_line = "알겠습니다. 그 줄은 장부에 그대로 두겠습니다."
+fail_line = "줄은 남았습니다. 값은 드릴 수 없습니다."
+partial_line = "피는 봤는데 얼굴에 닿았습니다. 덜겠습니다."
+haggle_agree_line = "장부에서 조금 더 떼어 얹겠습니다."
+haggle_refuse_line = "저희 장부로는 거기까지입니다."
+requires_flags = PackedStringArray("knot.debt")
+excluded_flags = PackedStringArray("debt_kept")

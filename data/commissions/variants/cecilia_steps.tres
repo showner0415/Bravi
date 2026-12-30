@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/cecilia.png" id="6_portrait"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_part"]
+script = ExtResource("3_cond")
+target_part = 3
+graze_penalty = 10
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "양봉가 체칠리아"
+dialogue = "양봉가 체칠리아입니다. 판관 나리께 피 냄새가 벌을 사납게 한다고 그 판의 값을 말씀드렸고, 이번엔 제가 먼저 물러서지 않겠다고 했습니다. 칙령의 날을 앞두고 언덕 벌통 곁 오솔길을 양치기가 우고를 세워 막았습니다. 판관 순회 전에 이 가게의 판으로 닫겠습니다. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤답니다.
+칼 든 팔에 제대로 한 번 넣어 주십시오. 다른 데는 스치기만 해도 안 됩니다. 벌통 앞에서 물러서면 길을 내주는 셈이니, 당신도 물러서지 마십시오."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("6_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_part")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "오솔길이 열렸습니다. 판관 나리가 오시기 전에 벌통 곁 일은 닫혔습니다."
+decline_line = "알겠습니다. 벌들이 길을 돌아가게 두겠습니다."
+fail_line = "오솔길은 아직 막혀 있습니다. 벌들이 길을 돌아야겠지요. 값은 못 드리겠습니다."
+partial_line = "닫히긴 했는데 셈이 덜 맞았답니다. 조금 덜겠습니다."
+haggle_agree_line = "벌통 한 채 꿀값을 더 얹겠습니다."
+haggle_refuse_line = "꿀 농사로는 거기까지입니다."

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_09.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/matteo.png" id="8_portrait"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 5
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 1
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "길드장의 아들 마테오"
+dialogue = "마테오예요. 천이 풀린 뒤로 축제 장부엔 제 이름이 올랐고 대리인 칸은 비웠어요. 그래서 이번 판은 길드가 아니라 제 이름으로 맡겨요. 칙령의 날을 앞둔 몰이에 저는 칼을 차지 않고 짐승 앞에 서요. 그 멧돼지는 세 번 막히면 엄니를 크게 휘둘러요.
+먼저 다리를 살짝 스치기만 해서 돌진이 제 앞에서 멎게 해 주세요. 그다음 정수리 리본 모자에 제대로 한 번이요. 모자는 앞질러 스쳐도 안 돼요. 짐승이 멎기 전에 리본이 끊기면 놀이가 아니니까요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 5
+opponent_recover_posture = 3
+opponent_wears_hat = true
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("8_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "짐승이 제 앞에서 멎고 리본이 끊겼어요. 장부의 제 이름 옆에 몰이꾼 칸도 적혔어요."
+decline_line = "알겠어요. 그럼 이번엔 길드에 대리인을 부탁해 볼게요."
+fail_line = "몰이가 놀이로 끝나지 못했대요. 값은 못 드려요."
+partial_line = "리본에 긋긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "장부가 허락하네요."
+haggle_refuse_line = "장부가 허락하지 않아요."
+requires_flags = PackedStringArray("knot.fair", "fair_kept")

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_10.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+[ext_resource type="Texture2D" path="res://assets/art/clients/nella.png" id="8_portrait"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 5
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 3
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "세탁부 넬라"
+dialogue = "넬라예요. 염색장 장부는 이제 라파엘레 씨가 칼 없이 들고 다녀요. 빨래터 물길 몫을 두고 윗동네 조합이 바스티아노 씨를 샀어요. 그분은 세 번 막히면 크게 휘두른대요.
+먼저 다리를 스쳐 주세요, 그건 빨래터 몫이에요. 그다음 칼 든 팔에 제대로 한 번, 그건 염색장 몫이고요. 팔을 앞질러 스쳐도 몫이 엉켜요. 둘로 나눠야 라파엘레 씨 장부가 맞아요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+client_portrait = ExtResource("8_portrait")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "라파엘레 씨가 장부에 두 줄을 나란히 적었어요. 칼은 한 번도 안 뽑고요."
+decline_line = "알겠어요. 물길은 아낙들끼리 어떻게든 해 볼게요."
+fail_line = "물길은 윗동네로 갔어요. 값은 못 드려요."
+partial_line = "팔에 긋긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "아낙들한테 더 걷어 볼게요."
+haggle_refuse_line = "빨래 삯으론 거기까지예요."
+requires_flags = PackedStringArray("knot.dyers")

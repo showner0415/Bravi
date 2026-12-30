@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/hold_condition.gd" id="3_hold"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_11.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hold"]
+script = ExtResource("3_hold")
+blocks_needed = 5
+early_touch_penalty = 35
+early_hint = "아직이에요"
+ready_text = "이제 치세요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "과일 장수"
+dialogue = "로산나가 제 과일 좌판 앞에서 가면 내기 판을 벌이겠대요. 자기 놀이를 끝까지 받아 주면 자리를 옮긴대요. 그 여자는 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른대요.
+먼저 칼을 대지 말고 그 여자 칼을 다섯 번 받아 주세요. 다 받아 준 뒤에 한 번 넣으시면 돼요. 가면은 건드리지 않는 게 좋아요, 놀이가 길어지니까요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hold")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "놀이를 다 받아 줬다고 웃으며 자리를 옮겼어요."
+decline_line = "그래요. 좌판은 골목 안쪽으로 물리죠."
+fail_line = "좌판 앞은 아직 놀이판이에요. 값은 못 드려요."
+partial_line = "받긴 했는데 먼저 칼이 나갔대요. 조금 덜게요."
+haggle_agree_line = "과일 한 광주리 값을 더 얹을게요."
+haggle_refuse_line = "좌판 벌이로는 거기까지예요."

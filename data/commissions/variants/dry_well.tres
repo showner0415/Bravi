@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/first_blood_condition.gd" id="3_cond"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="5_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="6_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_cond")
+
+[sub_resource type="Resource" id="modifier_close"]
+script = ExtResource("4_close")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "우물가 조합원"
+dialogue = "마른 장날 뒤로 장터 우물 몫을 두고 두 조합이 다시 갈렸어요. 저쪽은 법정 대리 투사 디아만테를 샀어요. 그 여자는 제 칼이 세 합 내리 막히면 한 걸음 물러서며 왼 아래를 벤대요.
+첫 피 한 번이면 되는데, 무너뜨린 뒤 그 여자 코앞에서 끝내 주세요. 우물가 사람들이 가까이서 봐야 몫을 믿어요. 얼굴은 두시고요."
+opponent = ExtResource("5_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("6_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "우물가에서 다 봤어요. 몫은 반씩이에요."
+decline_line = "그래요. 물동이는 먼 샘으로 지고 가죠."
+fail_line = "우물은 저쪽 조합 거예요. 값은 못 드려요."
+partial_line = "피는 봤는데 멀리서 끝났대요. 조금 덜게요."
+haggle_agree_line = "물동이 한 짐 값을 더 얹을게요."
+haggle_refuse_line = "조합 곳간으로는 거기까지예요."
+requires_flags = PackedStringArray("knot.marketday")

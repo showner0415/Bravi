@@ -41,9 +41,14 @@ const PLANNED_SWAPS := {
 	"silk_retest": {"kind": "provoke", "finish": -1, "count": 1},
 	"whetstone_debt": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.TORSO, true]]},
 	"oil_awl": {"kind": "seq", "steps": [[PART.SWORD_HAND, false], [PART.LEGS, true]]},
+	"primer_debt": {"kind": "provoke", "finish": -1, "count": 1},
+	"cart_axle": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_ARM, true]]},
+	"nella_share": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_ARM, true]]},
+	"matteo_ribbon": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.HAT, true]]},
+	"matteo_ribbon_kept": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.HAT, true]]},
 }
-## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱. 120d2의 draper_gown_s1_paid(3158 — 같은 판 사본)가 열여덟. 130의 adele_agostino 셋(3179)이 스물하나. 203의 posted_nino(3254)가 스물둘. 208의 cartello_1(3309 — 차례 칼 든 손 → 몸통)이 스물셋. 208c의 silk_retest · whetstone_debt · oil_awl(3323)이 스물여섯.
-const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino", "draper_gown_s1_paid", "adele_agostino_kept", "adele_agostino_failed", "adele_agostino_declined", "posted_nino", "cartello_1", "silk_retest", "whetstone_debt", "oil_awl"]
+## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱. 120d2의 draper_gown_s1_paid(3158 — 같은 판 사본)가 열여덟. 130의 adele_agostino 셋(3179)이 스물하나. 203의 posted_nino(3254)가 스물둘. 208의 cartello_1(3309 — 차례 칼 든 손 → 몸통)이 스물셋. 208c의 silk_retest · whetstone_debt · oil_awl(3323)이 스물여섯. 209의 primer_debt · cart_axle · nella_share · matteo_ribbon 둘(3337)이 서른하나.
+const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino", "draper_gown_s1_paid", "adele_agostino_kept", "adele_agostino_failed", "adele_agostino_declined", "posted_nino", "cartello_1", "silk_retest", "whetstone_debt", "oil_awl", "primer_debt", "cart_axle", "nella_share", "matteo_ribbon", "matteo_ribbon_kept"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],

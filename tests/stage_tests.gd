@@ -83,6 +83,9 @@ const ASSIGNED := {
 	"deposito_3.tres": "court.tres", "lorenzo_peg.tres": "court.tres", "brine_gate.tres": "alley.tres", "cobbler_lesson.tres": "alley.tres", "candle_steps.tres": "piazza.tres", "well_woodpile.tres": "alley.tres",  # 208(3309)
 	"silk_retest.tres": "court.tres", "whetstone_debt.tres": "alley.tres", "mill_dawn.tres": "alley.tres", "lodging_drill.tres": "court.tres", "cooper_ground.tres": "court.tres", "drum_square.tres": "piazza.tres",
 	"chestnut_bank.tres": "alley.tres", "oil_awl.tres": "piazza.tres", "auction_bid.tres": "court.tres", "flower_steps.tres": "piazza.tres", "button_measure.tres": "alley.tres", "mule_gate.tres": "piazza.tres",  # 208c(3322)
+	"apprentice_stand.tres": "alley.tres", "cart_axle.tres": "piazza.tres", "glove_seal.tres": "alley.tres", "primer_debt.tres": "court.tres", "stall_hold.tres": "piazza.tres", "dry_well.tres": "piazza.tres",
+	"cecilia_steps.tres": "court.tres", "nella_share.tres": "alley.tres", "prudenza_lesson.tres": "court.tres", "prudenza_lesson_kept.tres": "court.tres", "matteo_ribbon.tres": "piazza.tres", "matteo_ribbon_kept.tres": "piazza.tres",
+	"ottavia_curfew.tres": "alley.tres", "taddeo_troupe.tres": "piazza.tres",  # 209(3337)
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {

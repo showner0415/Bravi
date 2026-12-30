@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_14.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 5
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 3
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "방앗간 일꾼"
+dialogue = "방앗간 수레가 물레방아 길을 막아 섰는데 우고가 그 앞을 지켜요. 수레 주인이 값을 치렀대요. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤대요.
+먼저 다리를 스쳐 발을 묶어 주세요. 그다음 칼 든 팔에 제대로 한 번이요. 팔은 앞질러 스쳐도 안 돼요, 그 상처 버릇이 일찍 나오니까요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 45
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "수레가 비켰어요. 오늘 밀가루는 제때 들어가요."
+decline_line = "그래요. 수레가 빠질 때까지 기다리죠."
+fail_line = "수레가 아직 길을 막고 있어요. 값은 못 드려요."
+partial_line = "팔에 긋긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "밀가루 한 자루 값을 더 얹을게요."
+haggle_refuse_line = "방앗간 벌이로는 거기까지예요."

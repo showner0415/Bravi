@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/close_finish_condition.gd" id="4_close"]
+
+[sub_resource type="Resource" id="condition_part"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 0
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_close"]
+script = ExtResource("4_close")
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "빵집 주인"
+dialogue = "빵집 도제가 아고스티노 사범님의 교습비를 떼먹고 달아났다는 소문이 돌아요. 사범님은 판으로 가리재요. 그분은 막기만 하고 받아치지 않으면 꾸짖듯 찌르신대요.
+도제는 달아난 게 아니라 제자리에서 버텼어요. 그러니 다리에 제대로 한 번, 무너뜨린 뒤 그분 코앞에 바짝 붙어서 넣어 주세요. 다른 데 스친 건 괜찮아요. 달아날 다리가 아니라 버틴 다리라는 걸 보여야 해요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_part")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_close")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "버틴 다리라는 걸 다들 봤대요. 도제는 내일부터 다시 가게에 나와요."
+decline_line = "그래요. 도제 몫은 제가 치르죠."
+fail_line = "소문은 그대로예요. 값은 못 드려요."
+partial_line = "다리에 닿긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "밀가루 한 포대 값을 더 얹을게요."
+haggle_refuse_line = "빵집 벌이로는 거기까지예요."

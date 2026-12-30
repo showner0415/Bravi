@@ -43,6 +43,8 @@ const R08E_FILES := {
 	"signs_vincenza": {"main": "first_blood", "mod": "forbid", "kind": 1},  # 207(3301)
 	"cartello_3": {"main": "first_blood", "mod": "forbid", "kind": 2},  # 208(3318)
 	"deposito_2": {"part": PART.TORSO, "graze": 10, "mod": "forbid", "kind": 1},  # 208(3309)
+	"cecilia_steps": {"part": PART.SWORD_ARM, "graze": 10, "mod": "forbid", "kind": 1},  # 209(3337)
+	"taddeo_troupe": {"main": "first_blood", "mod": "forbid", "kind": 0},  # 209(3337)
 }
 ## 파일 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {

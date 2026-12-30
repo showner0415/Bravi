@@ -17,7 +17,7 @@ const T429_KNOWN := {"day_34": "easter_feud 의뢰인 굴리엘모 × dance_shov
 const CHAIN_KEPT := {"carnival": "carnival_kept", "veteran": "veteran_kept", "dojo": "dojo_kept", "fathers_sword": "sister_sword_kept", "town_gown": "town_gown_kept", "inn": "inn_kept", "letter": "letter_kept", "leaflet": "leaflet_kept", "marketday": "marketday_kept", "vineyard": "vineyard_kept", "ferry": "ferry_kept", "lastsheath": "lastsheath_kept", "widow": "widow_kept", "debt": "debt_kept", "fair": "fair_kept", "cartello": "cartello_kept", "deposito": "deposito_kept"}
 ## T410의 표(계획 076c 결정 2100 · 2103): 장 묶음 연계와 한 번뿐인 판. 뒤 계획이 줄을 더한다.
 const CHAPTER_CHAINS := {"dyers": {"chapter": "hearing", "waits": [3, 7, 11], "gate": "ledger"}, "appeal": {"chapter": "ledger", "waits": [4, 9, 14], "gate": "edict"}}
-const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83, "porter_stage": 95, "draper_customs": 132, "hatter_stairs": 93, "usurer_brow": 98, "gambler_hand": 103, "pippo_law": 116, "boar_ribbon": 130, "ines_mill": 91, "draper_tent": 96, "tomaso_oven": 101, "dance_masque": 102, "giovanna_chest": 107, "usurer_tavern": 111, "hatter_apprentice": 118, "adele_pass": 126, "pippo_smoke": 129, "gambler_tent": 131, "orsola_moot": 137, "hive_boar": 143, "dojo_zanobi": 149, "ottavia_bread": 156, "pasqua_shelf": 161, "giovanna_silk": 170, "nella_pipe": 178, "matteo_yard": 180, "sandro_gauntlet": 182, "modesto_playbill": 184, "raffaele_sluice": 191, "silvio_pepper": 196, "beatrice_show": 205, "concetta_stall": 197, "adele_record": 210, "tomaso_yardgate": 227, "taddeo_tent": 213, "pippo_cap": 215, "ottavia_seal": 218, "giovanna_inlaw": 219, "nofri_harvest": 224, "anselmo_measure": 225, "silvio_weights": 238, "benedetto_yard": 240, "brine_gate": 253, "cobbler_lesson": 257, "well_woodpile": 296, "silk_retest": 241, "whetstone_debt": 245, "lodging_drill": 249, "cooper_ground": 258, "drum_square": 260, "chestnut_bank": 261, "oil_awl": 273, "flower_steps": 283, "button_measure": 288, "mule_gate": 292}  # 113c(2979) · 113d(2989) · 116c(3049) · 117(3063) · 119(3083) · 119c(3096) · 130(3182) · 208(3312) · 208c(3322)
+const ONE_OFFS := {"draper_silk": 19, "guild_hat": 22, "count_toll": 23, "hive_pipe": 26, "dance_booth": 29, "saffron_hand": 31, "easter_feud": 34, "silvio_scale": 40, "hive_hireling": 39, "draper_awning": 63, "customs_dice": 72, "boar_ledger": 76, "silvio_band": 83, "porter_stage": 95, "draper_customs": 132, "hatter_stairs": 93, "usurer_brow": 98, "gambler_hand": 103, "pippo_law": 116, "boar_ribbon": 130, "ines_mill": 91, "draper_tent": 96, "tomaso_oven": 101, "dance_masque": 102, "giovanna_chest": 107, "usurer_tavern": 111, "hatter_apprentice": 118, "adele_pass": 126, "pippo_smoke": 129, "gambler_tent": 131, "orsola_moot": 137, "hive_boar": 143, "dojo_zanobi": 149, "ottavia_bread": 156, "pasqua_shelf": 161, "giovanna_silk": 170, "nella_pipe": 178, "matteo_yard": 180, "sandro_gauntlet": 182, "modesto_playbill": 184, "raffaele_sluice": 191, "silvio_pepper": 196, "beatrice_show": 205, "concetta_stall": 197, "adele_record": 210, "tomaso_yardgate": 227, "taddeo_tent": 213, "pippo_cap": 215, "ottavia_seal": 218, "giovanna_inlaw": 219, "nofri_harvest": 224, "anselmo_measure": 225, "silvio_weights": 238, "benedetto_yard": 240, "brine_gate": 253, "cobbler_lesson": 257, "well_woodpile": 296, "silk_retest": 241, "whetstone_debt": 245, "lodging_drill": 249, "cooper_ground": 258, "drum_square": 260, "chestnut_bank": 261, "oil_awl": 273, "flower_steps": 283, "button_measure": 288, "mule_gate": 292, "apprentice_stand": 271, "cart_axle": 277, "glove_seal": 289, "primer_debt": 294, "stall_hold": 298, "cecilia_steps": 313, "ottavia_curfew": 322, "taddeo_troupe": 326}  # 113c(2979) · 113d(2989) · 116c(3049) · 117(3063) · 119(3083) · 119c(3096) · 130(3182) · 208(3312) · 208c(3322) · 209(3335)
 ## 결정 2299: 문(requires_flags 하나)이 달린 한 번뿐인 판.
 const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"draper_belt": {"day": 87, "gate": "knot.fathers_sword"}, "dance_hall": {"day": 90, "gate": "knot.dojo"},
@@ -30,14 +30,15 @@ const GATED_ONE_OFFS := {"raffaele_pond": {"day": 44, "gate": "knot.dyers"},
 	"cecilia_drill": {"day": 212, "gate": "knot.appeal"}, "cataldo_line": {"day": 217, "gate": "knot.ferry"},
 	"nella_dyke": {"day": 231, "gate": "knot.dyers"},
 	"lorenzo_peg": {"day": 275, "gate": "knot.dojo"}, "candle_steps": {"day": 285, "gate": "knot.marketday"},
-	"mill_dawn": {"day": 247, "gate": "knot.marketday"}, "auction_bid": {"day": 278, "gate": "knot.marketday"}}  # 결정 2299 · 2576 · 2719 · 2748 · 2858 · 2876 · 3057 · 3062 · 119c · 3191 · 3311 · 3325
+	"mill_dawn": {"day": 247, "gate": "knot.marketday"}, "auction_bid": {"day": 278, "gate": "knot.marketday"},
+	"dry_well": {"day": 300, "gate": "knot.marketday"}, "nella_share": {"day": 315, "gate": "knot.dyers"}}  # 결정 2299 · 2576 · 2719 · 2748 · 2858 · 2876 · 3057 · 3062 · 119c · 3191 · 3311 · 3325 · 209(3335)
 const ONE_OFF_FROM := 15
 ## 2막 연계(키 = 연계 id, 값은 결정 번호 — 106 2862): 80 <= 날 < 240에 서고 첫 판은 story.act.2가 문. 이 묶음(C1)에서는 빈 표.
 const ACT2_CHAINS := {"inn": 2861, "letter": 2861, "leaflet": 2916, "marketday": 2916, "vineyard": 3037, "ferry": 3038, "lastsheath": 3078, "widow": 3079, "debt": 3180, "fair": 3181}
 ## 3막 연계(208 3316): 250 <= 날 < 380에 서고 첫 판은 story.act.3이 문.
 const ACT3_CHAINS := {"cartello": 3310, "deposito": 3311}
-## 머리 날 검사(T428 · T429 · _head_errors)의 끝 날. 208의 3막 연계(~296)까지.
-const HEAD_CHECK_END := 300
+## 머리 날 검사(T428 · T429 · _head_errors)의 끝 날. 209의 3막 창(~330)까지(3340).
+const HEAD_CHECK_END := 330
 
 ## story_tests의 문턱 표와 같은 값(서로 읽지 않는다).
 const THRESHOLDS := {
@@ -63,6 +64,7 @@ func list(tree: SceneTree) -> Array:
 		{"id": "T408", "name": "실제 일정의 고정 날 연계: 판 번호 · 날 간격 5일 · 끝 표시 · 머리(머리들 안) · 같은 의뢰인 없음 · 글의 숫자 · 따옴표 · 표와 같은 날", "fn": t408_chain_days},
 		{"id": "T410", "name": "장 묶음 연계와 한 번뿐인 판: 표와 같은 장 · 기다림 4일 이상 · 끝 표시 · 장의 곁 · 문의 매듭 · 한 번뿐인 판은 플래그 없이(문 달린 판은 문 하나) 그날 머리 · 표 밖 없음", "fn": t410_chapter_chains_and_one_offs},
 		{"id": "T440", "name": "막 끝 이야기(2653 · 2657 · 2661): 표의 사본 셋 · 끝 표시 문 · 날 목록 밖 · 다시 온 길 · 사본끼리 같음(글 묶음은 글 칸만 다름)", "fn": t440_act_end_tales},
+		{"id": "T655", "name": "끝 표시 사본(3336): 표의 사본 둘 · 문 · 날 목록 밖 · 다시 온 길 · 글 칸만 다름", "fn": t655_knot_end_tales},
 		{"id": "T428", "name": "머리 둘(15일차부터) · 새 얼굴의 첫 판 · 결과 표시: 머리 둘 이하(뒤에 이야기 판 없음) · NEW_FACES의 문과 첫 판 앞의 상대 · 꼬리 판의 문 · 끝 판만 success_flags", "fn": t428_heads_faces_kept},
 		{"id": "T429", "name": "그날 줄의 앞 셋: 한 인물이 한 판의 의뢰인이면서 다른 판의 상대로 서지 않는다(15~98일차 날 파일 · 꼬리 일곱, 알려진 어김은 INFO)", "fn": t429_front_three},
 		{"id": "T451", "name": "맹세(1563 · 2011): `story.oath_bent` 의뢰는 궂은일 꼴 · 연계마다 하나까지 · 열쇠에는 없음", "fn": t451_oath_bent},
@@ -546,6 +548,12 @@ func _same_duel_base(file: String) -> String:
 		for end_key: String in act_tales:
 			if String(act_tales[end_key]) + ".tres" == file:
 				return "act_end:" + String(act_tales["kept"]) + ".tres"
+	# 연계 끝 표시 사본 둘도 한 단위(209 3336).
+	for row: Dictionary in Tables.KNOT_END_TALES:
+		var knot_tales: Dictionary = row["tales"]
+		for knot_key: String in knot_tales:
+			if String(knot_tales[knot_key]) + ".tres" == file:
+				return "knot_end:" + String(knot_tales["kept"]) + ".tres"
 	return file
 
 
@@ -1007,6 +1015,9 @@ func _once_errors(schedule: DaySchedule) -> Array[String]:
 	for row: Dictionary in Tables.ACT_END_TALES:
 		for end_key: String in (row["tales"] as Dictionary):
 			act_end_ids[String(row["tales"][end_key])] = true
+	for row: Dictionary in Tables.KNOT_END_TALES:
+		for knot_key: String in (row["tales"] as Dictionary):
+			act_end_ids[String(row["tales"][knot_key])] = true
 	for entry in schedule.tales:
 		var chain_tale := entry as TaleData
 		if chain_tale != null and chain_tale.chain != &"":
@@ -1347,6 +1358,85 @@ func t440_act_end_tales() -> String:
 			bad_texts_row = row.duplicate(true)
 	bad_texts_row["texts"] = {"kept": "kept", "failed": "declined", "declined": "failed"}
 	_expect(errs, _has_tag(_act_end_errors(live, [bad_texts_row]), "[①]"), "[어김 ①] 대표가 저 자신이 아닌 texts를 못 잡는다")
+	return "OK" if errs.is_empty() else " / ".join(errs)
+
+
+# ================================================================ T655
+
+## 하나만 든 tales로 on_close → 그 반환값을 flags로 build(from_day + 1)했을 때 tale이 returned에 서는가(209 3336 ⑥).
+func _knot_stands(schedule: DaySchedule, tale: TaleData, flags: PackedStringArray, from_day: int) -> bool:
+	var tales: Array = [tale]
+	var closed := TaleLine.on_close(flags, tales, [], from_day)
+	var built := TaleLine.build(schedule.day_for(from_day + 1), tales, closed, from_day + 1, 3, 1)
+	return (built["returned"] as PackedStringArray).has(String(tale.id))
+
+
+## 결정 3336 ①~⑥. 어긴 줄은 "[①]"~"[⑥a]"로 시작한다. plain_override는 어김 시험용(불러온 자원을 고치지 않는다).
+func _knot_end_errors(schedule: DaySchedule, rows: Array, plain_override: TaleData = null) -> Array[String]:
+	var out: Array[String] = []
+	for row: Dictionary in rows:
+		var chain_id := String(row["chain"])
+		var knot := "knot.%s" % chain_id
+		var from_day: int = int(row["from_day"])
+		var map: Dictionary = row["tales"]
+		var kept := _tale_in(schedule, String(map["kept"]))
+		var plain := _tale_in(schedule, String(map["plain"]))
+		if kept == null or plain == null or kept.commission == null or plain.commission == null:
+			out.append("[①] %s 줄의 사본 둘이 일정의 이야기에 없다" % String(row["person"]))
+			continue
+		if not ResourceLoader.exists("res://data/tales/%s.tres" % String(kept.id)) or not ResourceLoader.exists("res://data/tales/%s.tres" % String(plain.id)):
+			out.append("[①] %s 줄의 이야기 파일이 없다" % String(row["person"]))
+		for tale: TaleData in [kept, plain]:
+			for day in schedule.days:
+				for listed in day.commissions:
+					if TaleLine.same(listed, tale.commission):
+						out.append("[②] %s가 날 파일에 들어 있다" % String(tale.id))
+		if ",".join(kept.commission.requires_flags) != "%s,%s_kept" % [knot, chain_id] or not kept.commission.excluded_flags.is_empty():
+			out.append("[③] %s의 문이 knot.%s + %s_kept · excluded 0이 아니다" % [String(kept.id), chain_id, chain_id])
+		if ",".join(plain.commission.requires_flags) != knot or ",".join(plain.commission.excluded_flags) != "%s_kept" % chain_id:
+			out.append("[③] %s의 문이 knot.%s · excluded %s_kept가 아니다" % [String(plain.id), chain_id, chain_id])
+		if String(CHAIN_KEPT.get(chain_id, "")) != "%s_kept" % chain_id:
+			out.append("[④] %s의 끝 표시가 CHAIN_KEPT와 다르다(%s)" % [chain_id, str(CHAIN_KEPT.get(chain_id, ""))])
+		var diff := _act_copy_diff(kept.commission, plain.commission, ACT_TEXT_KEYS)
+		if diff != "":
+			out.append("[⑤] %s 사본 둘이 %s 칸에서 다르다" % [String(row["person"]), diff])
+		var plain_tale := plain_override if plain_override != null else plain
+		var both := PackedStringArray([knot, "%s_kept" % chain_id])
+		var closed_a := TaleLine.on_close(both, [kept], [], from_day)
+		if not closed_a.has("tale_missed.%s" % String(kept.id)):
+			out.append("[⑥a] (a)에 on_close가 tale_missed.%s를 적지 않았다" % String(kept.id))
+		if not _knot_stands(schedule, kept, both, from_day):
+			out.append("[⑥a] (a)에 kept가 서지 않았다(%s)" % String(kept.id))
+		if _knot_stands(schedule, plain_tale, both, from_day):
+			out.append("[⑥a] (a)에 plain이 섰다(%s)" % String(plain.id))
+		var only_knot := PackedStringArray([knot])
+		if not _knot_stands(schedule, plain_tale, only_knot, from_day):
+			out.append("[⑥b] (b)에 plain이 서지 않았다(%s)" % String(plain.id))
+		if _knot_stands(schedule, kept, only_knot, from_day):
+			out.append("[⑥b] (b)에 kept가 섰다(%s)" % String(kept.id))
+		var none := PackedStringArray()
+		if _knot_stands(schedule, kept, none, from_day) or _knot_stands(schedule, plain_tale, none, from_day):
+			out.append("[⑥c] (c)에 사본이 섰다(%s)" % String(row["person"]))
+	return out
+
+
+func t655_knot_end_tales() -> String:
+	var errs: Array[String] = []
+	var live := _real_schedule()
+	var live_errs := _knot_end_errors(live, Tables.KNOT_END_TALES)
+	_expect(errs, live_errs.is_empty(), "[실제] %s" % str(live_errs))
+	print("  INFO T655 연계 끝 표시 사본 %d줄" % Tables.KNOT_END_TALES.size())
+	# 어김(duplicate()로 — 불러온 자원은 고치지 않는다): plain의 excluded_flags를 비우면 (a)에 plain이 선다.
+	var row: Dictionary = Tables.KNOT_END_TALES[0]
+	var real_plain := _tale_in(live, String(row["tales"]["plain"]))
+	if real_plain == null:
+		errs.append("[어김] plain 사본이 일정에 없어 어김을 시험할 수 없다")
+		return " / ".join(errs)
+	var bad_tale := real_plain.duplicate() as TaleData
+	var bad_c := real_plain.commission.duplicate() as Commission
+	bad_c.excluded_flags = PackedStringArray()
+	bad_tale.commission = bad_c
+	_expect(errs, _has_tag(_knot_end_errors(live, [row], bad_tale), "[⑥a]"), "[어김 ⑥a] plain의 빈 excluded_flags가 (a)에 서는 것을 못 잡는다")
 	return "OK" if errs.is_empty() else " / ".join(errs)
 
 

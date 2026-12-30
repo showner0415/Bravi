@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 510
+const ROW_COUNT := 538
 const KIND_COUNT := 12
 
 
@@ -1188,6 +1188,52 @@ func _rows() -> Array[Dictionary]:
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(7.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "button_measure.tres", "교전",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	# 209(3342)의 판 열둘: 본뜬 판의 줄을 부위만 바꿔 쓴다. 밀착 줄의 끝 공격에는 close를 붙인다(CloseFinishCondition은 끝 공격의 distance만 읽는다).
+	rows.append(_row(VARIANTS + "apprentice_stand.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _dist(6.0, DT.Distance.CLOSE), _attack(7.0, AR.HIT, PART.LEGS, close)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "apprentice_stand.tres", "교전",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 70, 70, true))
+	for seq_file: String in ["cart_axle.tres", "nella_share.tres"]:
+		rows.append(_row(VARIANTS + seq_file, "해냄",
+			[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+		rows.append(_row(VARIANTS + seq_file, "팔 먼저",
+			[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.SWORD_ARM)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "glove_seal.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "glove_seal.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.SWORD_HAND)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "primer_debt.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "primer_debt.tres", "모자람",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "stall_hold.tres", "해냄", held5, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "stall_hold.tres", "실수", rash5, win, 65, 65, true))
+	rows.append(_row(VARIANTS + "dry_well.tres", "해냄",
+		[_dist(2.0, DT.Distance.CLOSE), _attack(8.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "dry_well.tres", "밖",
+		[_attack(8.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "cecilia_steps.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "cecilia_steps.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.SWORD_ARM)], win, 65, 65, true))
+	for prudenza_file: String in ["prudenza_lesson.tres", "prudenza_lesson_kept.tres"]:
+		rows.append(_row(VARIANTS + prudenza_file, "해냄",
+			[_attack(6.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+		rows.append(_row(VARIANTS + prudenza_file, "머리",
+			[_attack(6.0, AR.HIT, PART.HEAD)], win, 40, 40, true))
+	for matteo_file: String in ["matteo_ribbon.tres", "matteo_ribbon_kept.tres"]:
+		rows.append(_row(VARIANTS + matteo_file, "해냄",
+			[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.HAT)], win, 100, 100, true))
+		rows.append(_row(VARIANTS + matteo_file, "모자 먼저",
+			[_attack(4.0, AR.GRAZE, PART.HAT), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.HAT)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "ottavia_curfew.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _dist(6.0, DT.Distance.CLOSE), _attack(9.0, AR.HIT, PART.TORSO, close)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "ottavia_curfew.tres", "밖",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 40, 40, true))
+	rows.append(_row(VARIANTS + "taddeo_troupe.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "taddeo_troupe.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
 	return rows
 
 

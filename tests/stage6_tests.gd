@@ -268,6 +268,14 @@ func _w2_rep(file: String) -> String:
 		if names.has(file):
 			names.sort()
 			return String(names[0])
+	for knot_row: Dictionary in Tables.KNOT_END_TALES:
+		var knot_tales: Dictionary = knot_row["tales"]
+		var knot_names: Array = []
+		for knot_key: String in knot_tales:
+			knot_names.append("%s.tres" % str(knot_tales[knot_key]))
+		if knot_names.has(file):
+			knot_names.sort()
+			return String(knot_names[0])
 	return file
 
 
