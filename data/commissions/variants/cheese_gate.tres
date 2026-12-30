@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_08.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_provoke")
+count = 1
+short_penalty = 25
+finish_part = 5
+hit_penalty = 30
+trigger_note = "상대 몸통을 3번 스치면"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "치즈 장수"
+dialogue = "성문에서 코르넬리아 검사관이 제 치즈 바퀴마다 송곳을 넣어 봐요. 그만두라니 규정대로 판으로 가리재요. 그 검사관은 제복 몸통을 세 번 스치면 검사필 빗금을 긋는대요.
+일부러 몸통을 스쳐서, 그 빗금을 피하지 말고 한 번 받아내 주세요. 검사가 끝났다는 표예요. 그다음 다리에 제대로 한 번이면 돼요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "검사필이 찍혔어요. 치즈는 송곳 없이 들어가요."
+decline_line = "그래요. 송곳 구멍은 참고 팔죠."
+fail_line = "바퀴마다 구멍이 났어요. 값은 못 드려요."
+partial_line = "끝나긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "치즈 한 덩이 값을 더 얹을게요."
+haggle_refuse_line = "치즈 장사로는 거기까지예요."

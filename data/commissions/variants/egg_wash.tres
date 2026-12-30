@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/provoke_condition.gd" id="3_provoke"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_07.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_x"]
+script = ExtResource("3_provoke")
+count = 1
+short_penalty = 25
+finish_part = 2
+hit_penalty = 30
+trigger_note = "붙은 채 상대가 2번 치면"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "달걀 장수"
+dialogue = "굴리엘모 아저씨가 빵에 바를 달걀이 작다며 제 달걀을 반값에 달래요. 제값을 받으려니 판으로 가리재요. 아저씨는 바짝 붙어 있으면 두 번 치고 셋째에 밀친대요.
+일부러 붙어 서서 그 밀치기를 한 번 받아내 주세요. 밀려나거나 달아나면 셈에 안 드니 한 칸만 빠져서 막고요. 그다음 가슴에 제대로 한 번이요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "달걀은 제값에 들어가요. 아저씨가 웃으며 바구니를 받았어요."
+decline_line = "그래요. 반값에라도 넘기죠."
+fail_line = "반값에 넘겼어요. 값은 못 드려요."
+partial_line = "끝나긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "달걀 한 줄 값을 더 얹을게요."
+haggle_refuse_line = "달걀 장사로는 거기까지예요."

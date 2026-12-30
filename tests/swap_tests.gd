@@ -46,9 +46,13 @@ const PLANNED_SWAPS := {
 	"nella_share": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_ARM, true]]},
 	"matteo_ribbon": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.HAT, true]]},
 	"matteo_ribbon_kept": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.HAT, true]]},
+	"water_path": {"kind": "seq", "steps": [[PART.TORSO, false], [PART.LEGS, true]]},
+	"goat_rope": {"kind": "seq", "steps": [[PART.LEGS, false], [PART.SWORD_HAND, true]]},
+	"cheese_gate": {"kind": "provoke", "finish": PART.LEGS, "count": 1},
+	"egg_wash": {"kind": "provoke", "finish": PART.TORSO, "count": 1},
 }
-## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱. 120d2의 draper_gown_s1_paid(3158 — 같은 판 사본)가 열여덟. 130의 adele_agostino 셋(3179)이 스물하나. 203의 posted_nino(3254)가 스물둘. 208의 cartello_1(3309 — 차례 칼 든 손 → 몸통)이 스물셋. 208c의 silk_retest · whetstone_debt · oil_awl(3323)이 스물여섯. 209의 primer_debt · cart_axle · nella_share · matteo_ribbon 둘(3337)이 서른하나.
-const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino", "draper_gown_s1_paid", "adele_agostino_kept", "adele_agostino_failed", "adele_agostino_declined", "posted_nino", "cartello_1", "silk_retest", "whetstone_debt", "oil_awl", "primer_debt", "cart_axle", "nella_share", "matteo_ribbon", "matteo_ribbon_kept"]
+## R08f의 여덟에 106의 dandy_refusal(차례 칼 든 팔 → 몸통, 결정 2858)이 더해 아홉. 107의 hatter_stairs(2874)가 열. 111의 leaflet_2(2922)가 열하나. 115의 rite_lamberto(3013)가 열둘. 117의 lucia_remeasure · bruno_yard 셋(3063)이 열여섯. 118의 draft_nino(3068)가 열일곱. 120d2의 draper_gown_s1_paid(3158 — 같은 판 사본)가 열여덟. 130의 adele_agostino 셋(3179)이 스물하나. 203의 posted_nino(3254)가 스물둘. 208의 cartello_1(3309 — 차례 칼 든 손 → 몸통)이 스물셋. 208c의 silk_retest · whetstone_debt · oil_awl(3323)이 스물여섯. 209의 primer_debt · cart_axle · nella_share · matteo_ribbon 둘(3337)이 서른하나. 209c의 water_path · goat_rope · cheese_gate · egg_wash(3348)가 서른다섯.
+const R08F_SWAPPED: Array[String] = ["lucia_remeasure", "bruno_yard_kept", "bruno_yard_failed", "bruno_yard_declined", "draper_gown", "dyers_2", "easter_feud", "hive_pipe", "dandy_refusal", "bet_head", "bet_head_pre_hand", "after_hatter", "dance_booth", "hatter_stairs", "leaflet_2", "rite_lamberto", "draft_nino", "draper_gown_s1_paid", "adele_agostino_kept", "adele_agostino_failed", "adele_agostino_declined", "posted_nino", "cartello_1", "silk_retest", "whetstone_debt", "oil_awl", "primer_debt", "cart_axle", "nella_share", "matteo_ribbon", "matteo_ribbon_kept", "water_path", "goat_rope", "cheese_gate", "egg_wash"]
 ## 줄기 이름 → 노트가 인용하는 글 목록(dialogue 또는 success_line에 그대로 든다)
 const PRESERVED := {
 	"after_hatter": ["값은 제가 치릅죠, 이웃이니까"],
@@ -166,8 +170,8 @@ func t526_swap_data() -> String:
 			var paragraphs := c.dialogue.split("\n")
 			# 갈래 있는 장 열쇠는 사연이 한 문단이다(story_text.gd 360행 · 계획 203 결정 3254 — 3076의 꼴)
 			var second: String = paragraphs[1] if paragraphs.size() >= 2 else (paragraphs[0] if stem == "posted_nino" else "")
-			# 밀치기는 한 칸 빠져서 막는 것이 정답 손이라 "피하지 말고"를 쓰지 않는다(5065)
-			if stem == "bet_head" or stem == "bet_head_pre_hand":
+			# 밀치기는 한 칸 빠져서 막는 것이 정답 손이라 "피하지 말고"를 쓰지 않는다(5065) · 209c `egg_wash`(5065)
+			if stem == "bet_head" or stem == "bet_head_pre_hand" or stem == "egg_wash":
 				_expect(errs, second.contains("한 칸만 빠져서"), "[③ %s] 둘째 문단에 '한 칸만 빠져서'가 없다(5065)" % stem)
 			else:
 				_expect(errs, second.contains("피하지 말고"), "[③ %s] 둘째 문단에 '피하지 말고'가 없다" % stem)

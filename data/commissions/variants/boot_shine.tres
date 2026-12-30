@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/forbid_condition.gd" id="7_forbid"]
+
+[sub_resource type="Resource" id="condition_part"]
+script = ExtResource("3_cond")
+target_part = 5
+graze_penalty = 10
+hit_penalty = 30
+
+[sub_resource type="Resource" id="modifier_x"]
+script = ExtResource("7_forbid")
+kind = 1
+penalty_per = 25
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "구두닦이"
+dialogue = "로렌초 나리 장화를 닦았더니 광이 덜 났다며 삯도 안 주고 제 솔까지 가져갔어요. 돌려 달라니 칼로 가리재요. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어든대요.
+장화 신은 다리에 제대로 한 번 넣어 주세요. 다른 데는 스치기만 해도 안 돼요. 그 사람이 뛰어들어도 멀리 물러서지 마세요, 물러서면 솔은 못 찾아요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_part")])
+modifiers = Array[ExtResource("2_condition")]([SubResource("modifier_x")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "삯도 솔도 돌려받았어요. 장화엔 줄이 하나 났대요."
+decline_line = "그래요. 솔은 새로 사죠."
+fail_line = "솔은 못 찾았어요. 값은 못 드려요."
+partial_line = "다리에 닿긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "장화 몇 켤레 닦은 삯을 더 얹을게요."
+haggle_refuse_line = "구두닦이 삯으로는 거기까지예요."

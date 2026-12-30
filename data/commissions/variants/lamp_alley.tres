@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_cond"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_10.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/alley.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_part"]
+script = ExtResource("3_cond")
+target_part = 2
+graze_penalty = 0
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "골목 등잔지기"
+dialogue = "골목 끝 등잔을 밤늦게 켜 두었더니 바스티아노 씨가 조례에 없는 불이라며 꺼 버려요. 다시 켜려면 판으로 가리재요. 그분은 세 번 막히면 크게 휘두른대요.
+몸통에 제대로 한 번 넣어 주세요. 다른 데 스친 건 괜찮아요. 등잔 하나 두고 다투는 일이니 한 번이면 족해요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_part")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "등잔이 다시 켜졌어요. 골목이 밤에도 환해요."
+decline_line = "그래요. 오늘 밤도 골목이 어둡겠네요."
+fail_line = "등잔은 꺼진 채예요. 값은 못 드려요."
+partial_line = "끝나긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "등잔 기름값을 조금 더 얹을게요."
+haggle_refuse_line = "등잔지기 벌이로는 거기까지예요."
+requires_flags = PackedStringArray("knot.marketday")

@@ -16,7 +16,7 @@ const VARIANTS := "res://data/commissions/variants/"
 const STORY := "res://data/commissions/story/"
 const THROW_PATH := "res://data/commissions/throw_match.tres"
 const TRIALS := "res://data/trials/"
-const ROW_COUNT := 538
+const ROW_COUNT := 562
 const KIND_COUNT := 12
 
 
@@ -989,7 +989,7 @@ func _rows() -> Array[Dictionary]:
 	rows.append(_row(VARIANTS + "tomaso_yardgate.tres", "실수",
 		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.LEGS)], win, 50, 50, true))
 	# widow_2 · adele_record(대련 셋): masterpiece_3 줄. lastsheath_2(받아 주기 여덟 · 먼저 댄 칼 -35): sandro_gauntlet 줄. widow_4(첫 피 + 멀리로 물러섬 금지): watch_ring 줄.
-	for spar_path: String in [CHAINS + "widow_2.tres", VARIANTS + "adele_record.tres", VARIANTS + "cataldo_line.tres", VARIANTS + "lodging_drill.tres"]:
+	for spar_path: String in [CHAINS + "widow_2.tres", VARIANTS + "adele_record.tres", VARIANTS + "cataldo_line.tres", VARIANTS + "lodging_drill.tres", VARIANTS + "lute_string.tres"]:
 		rows.append(_row(spar_path, "해냄",
 			[_attack(2.0, AR.GRAZE, PART.HEAD), _stagger(5.0), _attack(6.0, AR.GRAZE, PART.TORSO), _stagger(12.0), _stagger(19.0)], win, 100, 100, true))
 		rows.append(_row(spar_path, "실수",
@@ -1234,6 +1234,49 @@ func _rows() -> Array[Dictionary]:
 		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
 	rows.append(_row(VARIANTS + "taddeo_troupe.tres", "찌름",
 		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	# 209c의 한 번뿐인 판 열둘(결정 3352): 같은 조건의 앞 줄을 본뜬다(lute_string은 위 대련 줄 목록에, herb_path는 held5 · rash5).
+	rows.append(_row(VARIANTS + "lamp_alley.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_ARM), _attack(8.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "lamp_alley.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.TORSO)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "boot_shine.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "boot_shine.tres", "물러섬",
+		[_dist(2.0, DT.Distance.FAR), _dist(4.0, DT.Distance.ENGAGE), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.LEGS)], win, 65, 65, true))
+	rows.append(_row(VARIANTS + "paper_blot.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.SWORD_ARM)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "paper_blot.tres", "실수",
+		[_attack(5.0, AR.HIT, PART.HEAD), _attack(9.0, AR.HIT, PART.SWORD_ARM)], win, 70, 70, true))
+	rows.append(_row(VARIANTS + "water_path.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(8.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "water_path.tres", "다리 먼저",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.GRAZE, PART.TORSO), _attack(12.0, AR.HIT, PART.LEGS)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "rope_ground.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.TORSO, left), _attack(9.0, AR.HIT, PART.TORSO, right)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "rope_ground.tres", "찌름",
+		[_attack(4.0, AR.BLOCKED, PART.TORSO), _attack(9.0, AR.HIT, PART.TORSO, left)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "cheese_gate.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _attack(9.0, AR.HIT, PART.LEGS)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "cheese_gate.tres", "모자람",
+		[_attack(5.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.LEGS)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "egg_wash.tres", "해냄",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED), _attack(9.0, AR.HIT, PART.TORSO)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "egg_wash.tres", "밀려남",
+		[_habit_tell(4.0), _strike(5.0, SR.BLOCKED, {"shove": true}), _attack(9.0, AR.HIT, PART.TORSO)], win, 75, 75, true))
+	rows.append(_row(VARIANTS + "herb_path.tres", "해냄", held5, win, 100, 100, true))
+	rows.append(_row(VARIANTS + "herb_path.tres", "실수", rash5, win, 65, 65, true))
+	rows.append(_row(VARIANTS + "glass_cup.tres", "해냄",
+		[_attack(5.0, AR.GRAZE, PART.SWORD_HAND), _attack(9.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "glass_cup.tres", "맞음",
+		[_strike(4.0, SR.GRAZE, {"posture_loss": 1}), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(10.0, AR.HIT, PART.SWORD_HAND)], win, 65, 65, true))
+	rows.append(_row(VARIANTS + "plume_debt.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.HAT), _attack(8.0, AR.HIT, PART.HAT)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "plume_debt.tres", "실수",
+		[_attack(4.0, AR.GRAZE, PART.TORSO), _attack(6.0, AR.GRAZE, PART.TORSO), _attack(9.0, AR.HIT, PART.HEAD), _attack(13.0, AR.HIT, PART.HAT)], win, 50, 50, true))
+	rows.append(_row(VARIANTS + "goat_rope.tres", "해냄",
+		[_attack(4.0, AR.GRAZE, PART.LEGS), _attack(8.0, AR.HIT, PART.SWORD_HAND)], win, 100, 100, true))
+	rows.append(_row(VARIANTS + "goat_rope.tres", "손 먼저",
+		[_attack(4.0, AR.GRAZE, PART.SWORD_HAND), _attack(8.0, AR.GRAZE, PART.LEGS), _attack(12.0, AR.HIT, PART.SWORD_HAND)], win, 75, 75, true))
 	return rows
 
 

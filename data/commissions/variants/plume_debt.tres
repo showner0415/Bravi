@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/target_part_condition.gd" id="3_target_part"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_16.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_hat"]
+script = ExtResource("3_target_part")
+target_part = 1
+graze_penalty = 10
+hit_penalty = 30
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "깃털 모자 장수"
+dialogue = "옆 가게가 대리 투사 디아만테를 사서 제 깃털 모자 본이 자기 거라고 우겨요. 이기는 쪽이 본을 가진대요. 그 여자는 제 칼이 세 합 내리 막히면 한 걸음 물러서며 왼 아래를 벤대요.
+그 여자가 쓰고 나올 모자에 제대로 한 번 넣어 깃털을 떨궈 주세요. 다른 데는 스치기만 해도 안 돼요. 본은 깃털 꽂는 자리에서 갈리거든요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+opponent_wears_hat = true
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_hat")])
+base_reward = 55
+tip_max = 30
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "본은 제 거예요. 깃털 꽂는 자리가 증거래요."
+decline_line = "그래요. 본은 넘겨줘야겠네요."
+fail_line = "본은 옆 가게로 갔어요. 값은 못 드려요."
+partial_line = "모자는 떨어졌는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "깃털 한 줌 값을 더 얹을게요."
+haggle_refuse_line = "모자 가게 벌이로는 거기까지예요."
+requires_flags = PackedStringArray("knot.marketday")

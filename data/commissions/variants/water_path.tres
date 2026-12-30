@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_condition.gd" id="3_seq"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_05.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/court.tres" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/commission/sequence_step.gd" id="7_step"]
+
+[sub_resource type="Resource" id="step_first"]
+script = ExtResource("7_step")
+part = 2
+
+[sub_resource type="Resource" id="step_last"]
+script = ExtResource("7_step")
+part = 5
+need_hit = true
+
+[sub_resource type="Resource" id="condition_sequence"]
+script = ExtResource("3_seq")
+steps = Array[ExtResource("7_step")]([SubResource("step_first"), SubResource("step_last")])
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "물장수"
+dialogue = "물동이를 지고 도장 앞을 지나는데 아고스티노 사범님이 발소리가 수련을 흐린대요. 길을 돌라기에 싫다니 판으로 가리재요. 그분은 막기만 하면 꾸짖듯 찌르신대요.
+먼저 허리를 스쳐 주세요, 그분 꾸지람부터 끊게요. 그다음 다리에 제대로 한 번이요. 다리는 앞질러 스쳐도 안 돼요. 물동이 지는 건 다리라서요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 7
+opponent_recover_posture = 3
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_sequence")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "길은 그대로예요. 오늘도 도장 앞으로 물을 날라요."
+decline_line = "그래요. 내일부터 길을 돌아가죠."
+fail_line = "길을 돌아가야 해요. 값은 못 드려요."
+partial_line = "다리에 닿긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "물 두어 동이 판 돈을 더 얹을게요."
+haggle_refuse_line = "물장수 벌이로는 거기까지예요."

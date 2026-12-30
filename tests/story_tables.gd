@@ -137,7 +137,9 @@ const PAIRED := [[["first_blood.tres", "first_blood_poor.tres"], 813], [["throw_
 	[["deposito_2.tres", "leandro_tally.tres"], 3318], [["dojo_4.tres", "lorenzo_peg.tres"], 3318], [["candle_steps.tres", "cecilia_drill.tres"], 3318],
 	[["giovanna_inlaw.tres", "well_woodpile.tres"], 3318],
 	# 208c 3323: 새 열쇠 하나가 기존 판과 나눠 씀(부위:5 | 11 — 덧조건 없음, 단위 2)
-	[["flower_steps.tres", "porter_stage.tres"], 3323]]
+	[["flower_steps.tres", "porter_stage.tres"], 3323],
+		# 209c 3346: 약초꾼 받아 주기 × 14 우고가 이네스와 둘(233일 떨어짐)
+		[["herb_path.tres", "ines_mill.tres"], 3346]]
 
 ## 이름 있는 인물: 이름 → id(결정 2193). 의뢰인은 client_name의 끝 낱말, 상대는 display_name. id는 docs/story/characters.md의 `## <id>` 머리와 같다. 099: 2막 새 열셋(결정 2780 · 2781). 201: 3막 새 여섯(결정 3232 · 3233).
 const CHARACTERS := {
@@ -169,7 +171,8 @@ const CHARACTER_KINDS := {
 ## 118의 10장 곁 의뢰인은 한 판뿐이라 이름을 주지 않는다(결정 3070 — 이름 있는 사람은 노트와 궤적을 진다).
 const UNNAMED: Array[String] = ["부두 짐꾼", "절인 생선 장수", "골목 구두장이", "양초 장수", "물지게꾼",
 	"비단 짜는 여공", "숫돌 장인", "물레방아지기", "하숙집 안주인", "통 짜는 장인", "장터 북잡이", "강둑 군밤 장수", "기름 행상", "경매 호가꾼", "계단 밑 꽃장수", "은단추 장인", "노새 몰이꾼",
-	"빵집 주인", "방앗간 일꾼", "장갑 장수", "책방 주인", "과일 장수", "우물가 조합원"]  # 208c(3324) · 209(3335) — 의뢰 client_name과 글자까지 같아야 함
+	"빵집 주인", "방앗간 일꾼", "장갑 장수", "책방 주인", "과일 장수", "우물가 조합원",
+	"골목 등잔지기", "무도회 악사", "종이 뜨는 장인", "물장수", "밧줄 장인", "치즈 장수", "구두닦이", "달걀 장수", "약초꾼", "유리 장인", "깃털 모자 장수", "염소지기"]  # 208c(3324) · 209(3335) · 209c(3348) —의뢰 client_name과 글자까지 같아야 함
 
 ## 장 끝 표시로 서는 장 밖 이야기(1막 끝 넷 + 2막 9장 브루노 — 117 결정 3061, from_day는 장 min_day 이상)(088b 결정 2653 · 2657): 끝마다 사본 하나 — 날 목록 밖, 다시 온 이야기 길로 선다. 사본끼리 표시 칸 밖은 같다(T440). T404는 한 줄의 셋을 한 단위로 센다. 줄에 `texts`(끝 → 글 묶음)가 있으면 다른 묶음끼리는 글 칸(`ACT_TEXT_KEYS`)만 다를 수 있다(088c 2661). 줄에 `extra_excluded`가 있으면 그 표시도 `excluded_flags`의 끝에 든다(098 · 2758).
 const ACT_END_TALES := [

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="Commission" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/commission/commission.gd" id="1_commission"]
+[ext_resource type="Script" path="res://scripts/commission/commission_condition.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/commission/spar_condition.gd" id="3_spar"]
+[ext_resource type="Resource" path="res://data/opponents/opponent_03.tres" id="4_opponent"]
+[ext_resource type="Resource" path="res://data/stages/piazza.tres" id="5_stage"]
+
+[sub_resource type="Resource" id="condition_spar"]
+script = ExtResource("3_spar")
+topples_needed = 3
+partial_scores = PackedInt32Array(0, 25, 50)
+wound_score = 0
+hold_hint = "피는 안 돼요"
+
+[resource]
+script = ExtResource("1_commission")
+client_name = "무도회 악사"
+dialogue = "무도회에서 로렌초 나리가 제 류트 박자가 틀렸다며 줄을 끊었어요. 악사들이 줄값을 물리자니 대련으로 가리재요. 그 멋쟁이는 칼이 세 번 스치면 성나서 뛰어든대요.
+피는 내지 말고 스치기만으로 세 번 무너뜨려 주세요. 넘어진 데를 치는 것도 안 돼요. 피가 나면 다음 무도회에 저희를 안 부른대요."
+opponent = ExtResource("4_opponent")
+opponent_posture_max = 4
+opponent_recover_posture = 1
+stage = ExtResource("5_stage")
+conditions = Array[ExtResource("2_condition")]([SubResource("condition_spar")])
+base_reward = 50
+tip_max = 25
+reputation_effect = {"accept": 0, "success": 2, "fail": -1, "win": 1}
+haggle_min_stars = 3
+success_line = "줄값을 받았어요. 다음 무도회에도 부르겠대요."
+decline_line = "그래요. 줄값은 저희끼리 모아 볼게요."
+fail_line = "줄은 끊긴 채예요. 값은 못 드려요."
+partial_line = "무너뜨리긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요."
+haggle_agree_line = "다음 무도회 삯에서 조금 더 떼어 드릴게요."
+haggle_refuse_line = "악사 삯으로는 거기까지예요."

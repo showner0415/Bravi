@@ -86,6 +86,8 @@ const ASSIGNED := {
 	"apprentice_stand.tres": "alley.tres", "cart_axle.tres": "piazza.tres", "glove_seal.tres": "alley.tres", "primer_debt.tres": "court.tres", "stall_hold.tres": "piazza.tres", "dry_well.tres": "piazza.tres",
 	"cecilia_steps.tres": "court.tres", "nella_share.tres": "alley.tres", "prudenza_lesson.tres": "court.tres", "prudenza_lesson_kept.tres": "court.tres", "matteo_ribbon.tres": "piazza.tres", "matteo_ribbon_kept.tres": "piazza.tres",
 	"ottavia_curfew.tres": "alley.tres", "taddeo_troupe.tres": "piazza.tres",  # 209(3337)
+	"lamp_alley.tres": "alley.tres", "boot_shine.tres": "piazza.tres", "paper_blot.tres": "alley.tres", "water_path.tres": "court.tres", "rope_ground.tres": "court.tres", "cheese_gate.tres": "piazza.tres",
+	"lute_string.tres": "piazza.tres", "egg_wash.tres": "alley.tres", "herb_path.tres": "alley.tres", "glass_cup.tres": "court.tres", "plume_debt.tres": "piazza.tres", "goat_rope.tres": "court.tres",  # 209c(3349)
 }
 ## 결정 316의 패널: 이름 -> [앵커, 앵커 기준 사각형, 1280×720의 화면 사각형].
 const PANELS := {
