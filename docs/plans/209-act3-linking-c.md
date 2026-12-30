@@ -234,6 +234,7 @@ const KNOT_END_TALES := [
 
 - 송곳 가림(`cover_columns`)은 08 · 12 · 17에만 있다(작업 0 ⑩ — 03 · 09 · 14에는 없음). 이 계획의 스침도 판 둘(`glove_seal` × 03 · `cecilia_steps` × 14)은 가림 없는 상대라 `-Spike 1`을 더하지 않는다. 가림이 있는 12의 판 둘(`primer_debt` 끌어내기 · `ottavia_curfew` 유효타만)은 스침도 판이 아니라 208-9의 조건에 들지 않는다.
 - `-Tier`는 작업 0 ⑨가 읽은 그날의 단(`OpponentData.tiers` · `LATE_TIERS`) — 03=8 · 05=7 · 09=4 · 10=4 · 11=6 · 12=7 · 14=6 · 16=5.
+- **실행에서 바뀐 인자 셋(2026-12-30, 1차 대처 — 판의 데이터 · 값 0줄)**: `glove_seal` `-Finisher top` → **`-Counter hand -Finisher top`**(0/60 → 53/60) · `cecilia_steps` `-Finisher arm` → **`-Counter arm -Finisher arm`** · `taddeo_troupe` `-Counter arm` → **`-Counter arm -Finisher arm`**(0/60 → 58/60). 스침도 판은 받아치기도 과녁 부위로 겨눠야 다른 부위 스침 감점(−10씩)이 안 쌓이고(기본 `mid`는 판당 몸통 스침 8~10), 찌르기 금지 판은 마무리도 베기여야 한다(기본 마무리는 찔러 판마다 −25). 수는 보고서 봇 표.
 - 띠를 못 넘으면: 1차로 덧인자를 208c 표의 같은 갈래 줄과 맞춘다(`primer_debt`의 1차는 `-Counter hand -Provoke on` — 12는 송곳 가림이 있는 상대라 그래도 띠 밖이면 그 까닭을 보고 줄에 적는다). 그래도 못 넘으면 그 판의 자세 칸만 본뜬 판의 다른 값으로 바꾸지 않고 **멈춰 보고**한다(값 0줄 범위).
 
 ### 3339 — 208-6(못 해냄 손의 311~317 몰림)
