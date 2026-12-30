@@ -1,6 +1,7 @@
 # 계획 209 — 인물을 잇는 판 ㄷ(사람 판 여섯 · 한 번뿐인 판 여섯 · 창 271-300 · 301-330)
 
-- 계획 번호: 209 · 버전 **v1** · 2026-12-30 · **검토 전**
+- 계획 번호: 209 · 버전 **v2** · 2026-12-30 · **2회차 검토 전**
+- v2 고침(1회차 design D1~D3 · tech T1~T3 · 작업 0의 결과): 271 `scold_draw`(끌어내기 × 05 — T520이 막은 짝) → `apprentice_stand`(다리 유효타만 + 밀착에서 끝내기 × 05) · 321 `matteo_ribbon*` 리본 스침도 → 차례(다리 스침 → 리본 모자 유효타) · 313 `cecilia_steps` 글을 합니다체 · 벌통 곁 다툼으로, 본뜬 판 `mule_gate`(스침도) · 밀착 판 셋의 T490 끝 공격에 `close`, 밀착 본뜬 판 `draper_tent` · `button_measure` · T655 ⑥을 `TaleLine` 단위 검사로 · 권고 ⓑ를 받아 294 `primer_debt` 첫 피 → 끌어내기 × 12(`PAIRED` 줄 없음) · 작업 0 표를 결과로 · 대안 B 지움 · 차례 판 글 셋의 말 규칙(T514 ③ · 5066). 자리는 끝 "검토 대응".
 - 개발 단계: 6단계 뒤의 메인 스토리 묶음(진행 중 ①, 3막 「칼 없는 법」)이고 9장의 새 단계가 아니다. 로드맵 `docs/plans/124-act3-roadmap.md` 308행. 그림 0장. 메인이 대신 고르는 묶음이라 고름은 결정 번호로 적는다.
 - 작업 나무: `C:\godot\bravi-story120d`, 가지 `story-130`(끝 커밋 f3ec93c4). 모든 경로는 이 나무 아래다. 차례표 이름 `story209`.
 - 번호: 결정 **3331~3342**(실행 줄은 3343부터), 새 테스트 **T655 · T656**(작업 0 ①이 빈 번호를 확인).
@@ -15,7 +16,7 @@
 | M1 | 301-330 창을 209 하나로 채울지, 209c로 나눌지 | **나눈다**(3331). 209 = 사람 판 여섯(301-330 6/90) + 271-300을 닫는 한 번뿐인 판 여섯, 209c = 301-330 한 번뿐인 판 열둘(→ 18/90) | 209 하나로 하면 판 스물넷 · 날 파일 스물 — 한 번에 끝내고 확인할 크기를 넘는다(원칙 "작게 쪼갠다") |
 | M2 | 3막 한 번뿐인 판의 몫(3215: 30~35) | 208 4 + 208c 12 + 209 6 + 209c 12 = **34** — 213 · 216은 한 번뿐인 판을 0~1로 줄인다 | 209c를 열로 줄이면 301-330은 16/90에서 멈추고 213이 둘을 채운다(213의 날 305~365와 겹침 — 213 계획이 다시 셈) |
 | M3 | 208-6(못 해냄 손의 돌아오는 연계 일곱이 311~317에 하루 하나씩 둘째 칸) | **그대로 둔다**(3339) — 연계 데이터 · 스크립트 0줄, 311~317의 머리는 그 일곱의 상대 {01 · 11 · 12 · 13 · 16 · 17}을 피한다, 손맛 물음은 212(중간 점검)로 넘긴다 | 연계를 옮기면 `data/commissions/chains/` · 날 목록 · 골든의 못 해냄 줄이 함께 바뀐다 — 이 계획 범위 밖(로드맵 308행은 연계를 건드리지 않는다) |
-| M4 | 끝 표시 사본(3215)을 새 표 `KNOT_END_TALES`로 세울지 | **세운다**(3336) — 사본 둘(해냄 · 그 밖)을 날 목록 밖에서 다시 온 길로, 테스트 T655 | 표 없이 가면 대안 B(3336 끝): 문 하나 · 결과에 기대지 않는 글 한 벌 — 사본 0, 3215의 "첫 문단이 끝 판의 해냄 한마디를 받는다"를 못 지켜 노트의 S3 칸이 반만 〔판〕이 된다 |
+| M4 | 끝 표시 사본(3215)을 새 표 `KNOT_END_TALES`로 세울지 | **세운다**(3336) — 사본 둘(해냄 · 그 밖)을 날 목록 밖에서 다시 온 길로, 테스트 T655. 작업 0 ②가 그 길이 문 둘 · 제외 표시를 읽음을 확인했다 | 표 없이 가면 문 하나 · 결과에 기대지 않는 글 한 벌을 날 파일 319 · 321의 머리로 — 사본 0, 3215의 "첫 문단이 끝 판의 해냄 한마디를 받는다"를 못 지켜 노트의 S3 칸이 반만 〔판〕이 된다 |
 | M5 | 300일차 판의 문 `knot.marketday` | **건다**(3335) — 글이 ㉣ 마른 장날의 끝을 받는다 | 문을 떼면 `GATED_ONE_OFFS` 19 · `ONE_OFFS` 76, 첫 문단의 "마른 장날 뒤로"를 "장터 우물 몫을 두고"로 고친다(되돌리기 쉽다) |
 
 **다음 단계로 넘어가는 결정은 없다**(6단계 뒤 스토리 묶음 안).
@@ -28,7 +29,8 @@
 - `docs/reports/208c-act3-one-offs.md` 창 표: 늘 해냄 271-300 **12/90**(틈 4) · 301-330 **0/90**(틈 30), 못 해냄 8/90(틈 13, 318~), 열쇠 거절 0/90. `docs/BACKLOG.md` 208-6 · 208-7 · 208-8 · 208-9 · 208c-1 · 208c-3.
 - 본뜬 계획: `docs/plans/208c-act3-one-offs.md` v2(값 표 · 봇 표 · 닫힌 파일 목록 3328 · T490 줄 · 창의 셈의 꼴).
 - 테스트의 틀(읽은 줄): chain_tests `CHAIN_KEPT` 17 · `ONE_OFFS` 20 · `GATED_ONE_OFFS` 22~33 · `HEAD_CHECK_END` 40 · `_combo_key` 473~494 · `_unit_id` / `_same_duel_base` 498~549 · `_once_errors` 1002~1053 · `_act_end_errors` 1211~1294 · `_head_errors` 1367. week2_frame_tests `_long_day_errors` 1476 · `_act2_days_errors` 1508 · t654 1598. stage6_tests `_w2_rep` 262. story_tables `PAIRED` · `UNNAMED` · `ACT_END_TALES` 174~191 · `TAIL_E_FROM` 250. habit_tests `HINT_WORDS` 595. story_words_tests `_cond_groups` 98~155. score_script_tests `ROW_COUNT` 19 · 208c 줄 1151~1174 · `held5` / `rash5` 1065~1070 · nella_dyke 줄 1075~1078. story_walk `ACT3_RATIO_WINDOWS` 750 · `walkratio2` / `walkgap2` 1203~1238 · 해냄 셈 311~344.
-- 채점 식(읽은 스크립트, 고치지 않음): 지정 부위 `100 − graze_penalty × 다른 곳 스침 − hit_penalty × 다른 곳 유효타` · 첫 피 깨끗 100 / 머리 40 · 받아 주기 `100 − 35 × 먼저 댄 칼` · 차례 `100 − 25 × 어김 − 50 × 건너뜀 − 30 × 다른 곳` · 끌어내기 `100 − 25 × 모자람 − 30 × 다른 곳` · 금지 `−25 × 어김` · 밀착에서 끝내기 밖이면 `−30`.
+- 채점 식(읽은 스크립트, 고치지 않음): 지정 부위 `100 − graze_penalty × 다른 곳 스침 − hit_penalty × 다른 곳 유효타` · 첫 피 깨끗 100 / 머리 40 · 받아 주기 `100 − 35 × 먼저 댄 칼` · 차례 `100 − 25 × 어김 − 50 × 건너뜀 − 30 × 다른 곳` · 끌어내기 `100 − 25 × 모자람 − 30 × 다른 곳` · 금지 `−25 × 어김` · 밀착에서 끝내기 밖이면 `−30`(`close_finish_condition.gd` 18~25 — 판을 끝낸 마지막 ATTACK 이벤트의 `"distance"` 칸만 읽는다. `_dist` 이벤트는 보지 않는다).
+- v2에 더 읽은 것: `docs/rules/commissions.md` 37(T520 — 끌어내기 상대는 연속 막힘 버릇이 없다) · 35(T514 — 모자 단계는 `opponent_wears_hat` 참, 차례 판 말 규칙 ③, 한마디 5066) · 42(5178 — 상단 과녁에 밀착 금지). `scripts/duel/duel_core.gd` 165~174(`aim_part` — 모자가 씌워지면 상단 옆 두 칸이 `aim_table`보다 먼저 모자) · `scripts/commission/sequence_condition.gd` 12~33 · 83~123(`walk` — 마지막 단계 부위의 유효타로 끝남, 부위는 정수만 봄 · `describe`는 `PART_NAMES`). `tests/story_words_tests.gd` 40~47 · 128~133(차례의 부위 말은 `_part_words(part)` — 이름 칸 없이). `tests/week2_frame_tests.gd` 914~921(`_class_key`) · 1501~1502(T406 ④ — 거른 줄의 이웃). `tests/swap_mod_tests.gd` 20~32(`R09F_FILES` — 본 조건 "part" · "first"와 덧조건 close · forbid · timed) · `tests/overlay_tests.gd` 17~46(`R08E_FILES`) · `tests/pool_mod_tests.gd` 29~34 · 218~225(`R10C2_FILES` — 게이지 본 조건 + 금지 · 시간 창만, 밀착 칸 없음). `data/opponents/opponent_09.tres` 390(`aim_table` 머리 · 몸통 · 다리뿐) · `opponent_12.tres` 178~182(버릇 트리거 3 스친 부위 · 2번 · 칼 든 손) · `opponent_05.tres` 149 · 151(트리거 0 연속 막힘 · `reset_on_touched`).
 
 ## 목표와 범위
 
@@ -36,16 +38,16 @@
 
 | # | 날 | 꼬리 | 판(파일) | 의뢰인 | 상대 | 본 조건 | 덧조건 | 문 | 갈래 |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 271 | e5 | `scold_draw` | 이름 없음(빵집 주인) | 05 아고스티노 | 끌어내기 한 번(끝 부위 없음) | — | — | `ONE_OFFS` |
+| 1 | 271 | e5 | `apprentice_stand` | 이름 없음(빵집 주인) | 05 아고스티노 | 다리 — 유효타만 | 밀착에서 끝내기 | — | `ONE_OFFS` |
 | 2 | 277 | e4 | `cart_axle` | 이름 없음(방앗간 수레꾼) | 14 우고 | 차례: 다리 스침 → 칼 든 팔 유효타 | — | — | `ONE_OFFS` |
 | 3 | 289 | e2 | `glove_seal` | 이름 없음(장갑장이) | 03 로렌초 | 칼 든 손 — 스침도 | — | — | `ONE_OFFS` |
-| 4 | 294 | e7 | `primer_debt` | 이름 없음(책방 주인) | 12 페루초 | 첫 피 | — | — | `ONE_OFFS` |
+| 4 | 294 | e7 | `primer_debt` | 이름 없음(책방 주인) | 12 페루초 | 끌어내기 한 번(끝 부위 없음 — 칼 든 손 두 번 스침의 반응) | — | — | `ONE_OFFS` |
 | 5 | 298 | e4 | `stall_hold` | 이름 없음(과일 좌판) | 11 로산나 | 받아 주기 다섯 | — | — | `ONE_OFFS` |
 | 6 | 300 | e6 | `dry_well` | 이름 없음(장터 조합) | 16 디아만테 | 첫 피 | 밀착에서 끝내기 | `knot.marketday` | `GATED_ONE_OFFS` |
 | 7 | 313 | e5 | `cecilia_steps` | 체칠리아 | 14 우고 | 칼 든 팔 — 스침도 | 멀리로 물러섬 금지 | — | `ONE_OFFS` |
 | 8 | 315 | e7 | `nella_share` | 넬라(글에 라파엘레) | 10 바스티아노 | 차례: 다리 스침 → 칼 든 팔 유효타 | — | `knot.dyers` | `GATED_ONE_OFFS` |
 | 9 | 319 | e4 | `prudenza_lesson_kept` · `prudenza_lesson` | 프루덴차 | 05 아고스티노 | 첫 피 | — | `knot.debt`(사본 — 3336) | `KNOT_END_TALES` |
-| 10 | 321 | e6 | `matteo_ribbon_kept` · `matteo_ribbon` | 마테오(상대 멧돼지 S3) | 09 멧돼지 | 리본(모자) — 스침도 | — | `knot.fair`(사본) | `KNOT_END_TALES` |
+| 10 | 321 | e6 | `matteo_ribbon_kept` · `matteo_ribbon` | 마테오(상대 멧돼지 S3) | 09 멧돼지 | 차례: 다리 스침 → 리본 모자 유효타 | — | `knot.fair`(사본) | `KNOT_END_TALES` |
 | 11 | 322 | e7 | `ottavia_curfew` | 오타비아 | 12 페루초 | 몸통 — 유효타만 | 밀착에서 끝내기 | — | `ONE_OFFS` |
 | 12 | 326 | e4 | `taddeo_troupe` | 타데오 | 11 로산나 | 첫 피 | 찌르기 금지 | — | `ONE_OFFS` |
 
@@ -77,22 +79,24 @@
 
 | 날 | 꼬리 | 꼬리 앞 두 칸(상대) | 꼬리 첫 판의 갈래 | 머리 | 머리 갈래 | T406 ③ 앞 셋 | T406 ④ 이웃 |
 |---|---|---|---|---|---|---|---|
-| 271 | e5 | 01/12 · 06/11 | 첫 피 / 차례 | 05 | 끌어내기 | 다름 | 다름 |
+| 271 | e5 | 01/12 · 06/11 | 첫 피 / 차례 | 05 | 다리(`target_part:5`) | 다름 | 다름 |
 | 277 | e4 | 07 · 02 | 몸통 | 14 | 차례 | 다름 | 다름 |
 | 289 | e2 | 01/12 · 02 | 첫 피 / 차례 | 03 | 칼 든 손 | 다름 | 다름 |
-| 294 | e7 | 07/05 · 03/13 | 칼 든 팔 | 12 | 첫 피 | 다름 | 다름 |
+| 294 | e7 | 07/05 · 03/13 | 칼 든 팔 | 12 | 끌어내기 | 다름 | 다름 |
 | 298 | e4 | 07 · 02 | 몸통 | 11 | 받아 주기 | 다름 | 다름 |
 | 300 | e6 | 07/14 · 02 | 끌어내기 / 칼 든 손 | 16 | 첫 피 | 다름 | 다름 |
 | 313 | e5 | 01/12 · 06/11 | 첫 피 / 차례 | 14 | 칼 든 팔 | 다름 | 다름 |
 | 315 | e7 | 07/05 · 03/13 | 칼 든 팔 | 10 | 차례 | 다름 | 다름 |
-| 319 | e4 | 07 · 02 | 몸통 | 05(사본) | 첫 피 | 다름 | 다름 |
-| 321 | e6 | 07/14 · 02 | 끌어내기 / 칼 든 손 | 09(사본) | 모자 | 다름 | 다름 |
+| 319 | e4 | 07 · 02 | 몸통 | 05(사본 — 둘째 자리) | 첫 피 | 다름 | 꼬리 1(몸통)과 다름 · 꼬리 3 `first_blood_usurer_s3`(첫 피)와 **같음**(아래) |
+| 321 | e6 | 07/14 · 02 | 끌어내기 / 칼 든 손 | 09(사본 — 둘째 자리) | 차례 | 다름 | 꼬리 1(끌어내기 / 칼 든 손) · 꼬리 3(`legs_only*` 다리)과 다름 |
 | 322 | e7 | 07/05 · 03/13 | 칼 든 팔 | 12 | 몸통 | 다름 | 다름 |
 | 326 | e4 | 07 · 02 | 몸통 | 11 | 첫 피 | 다름 | 다름 |
 
 - 피한 날: 302(14장 열쇠, 211) · 304(곁) · 306(거절 손의 돌아옴) · 310 · 312(못 해냄 손의 막 표시 · 12장 열쇠 자리). 250 · 251 · 252 · 254 · 256(T487 · T488이 못 박은 날)은 건드리지 않는다.
 - 311~317의 머리(313 · 315)는 못 해냄 손의 돌아오는 연계 일곱의 상대 {01 · 11 · 12 · 13 · 16 · 17}을 피한다(3339). 11 · 12는 318일차부터만 둔다(322 · 326).
-- 같은 상대가 11일 안에 다시 머리에 서지 않는다(안전한 간격 12일 이상). 209 안의 같은 상대: 05 271 · 319(48), 14 277 · 313(36), 12 294 · 322(28), 11 298 · 326(28). 208 · 208c의 머리와의 간격(예: 05는 257 → 271, 14일)은 작업 0 ⑤가 250~330의 머리를 모두 뽑아 견준다. 걸리면 그 판을 표 안의 다른 빈 날(271-300: 273 · 275를 뺀 홀수 날, 301-330: 3341의 209c 날과 바꿈)로 옮긴다.
+- 같은 상대의 머리 간격은 10일 이하가 어김이다(3058 ④ · 208c 계획 97 · 119c 계획 91 — 검사 코드는 없고 산문 규칙). 작업 0 ⑤가 250~330의 머리를 모두 뽑았다: 01 259 · 291 / 02 260 / 03 261 · 275 · +289 / 04 282 / 05 257 · +271 · +319 / 07 296 / 08 253 · 273 / 09 +321 / 10 285 · +315 / 11 263 · 283 · +298 · +326 / 12 270 · +294 · +322 / 13 255 · 288 / 14 +277 · 292 · +313 / 16 266 · 278 · +300 / 17 258 · 287 / 19 · 20 250 · 280(+ = 209). 209가 만드는 간격은 모두 14일 이상이다. 판을 바꾼 v2도 날 · 상대는 그대로라 이 표가 그대로 선다.
+- T406 ④(`_class_key` — 첫 본 조건의 파일 이름, `target_part`면 + 부위. 덧조건은 세지 않는다)를 v2의 판으로 다시 맞췄다: 271은 꼬리 e5의 첫 판이 손에 따라 `first_blood_pre_gown`(첫 피) · `draper_gown` · `draper_gown_s1_paid`(차례)라 **첫 피 · 차례를 머리에 둘 수 없다** — D1의 대안(05 차례 · 05 첫 피 + 덧조건)을 고르지 않은 까닭 하나(3333). 294 끌어내기는 e7 첫 판(칼 든 팔)과 다르다.
+- **사본의 실제 자리**(작업 0 ② — `tale_line.gd` 575~628 `_place`): 다시 온 이야기는 줄의 **둘째 자리**에 끼고 원래 둘째는 셋째로 밀린다. 그래서 319 · 321의 "꼬리 앞 두 칸"은 실제로 꼬리 1 · 사본 · 꼬리 3이다. 319에서는 사본(첫 피) 바로 뒤에 꼬리 `first_blood_usurer_s3`(첫 피)가 이웃한다 — T406은 사본이 낀 실행 줄을 보지 않아 실패하지 않는다. 받아들인다: 사본의 조건은 프루덴차 S0의 바람(첫 피로 멈춤)이 정했고, 다시 온 몫은 하루 하나 · 처음 선 날이 이른 차례라 밀린 판이 있는 손(반반 · 못 해냄)은 319보다 늦은 날, 다른 꼬리 옆에 선다. 위험 절에 적고 판 S-L의 물음으로 넘긴다.
 - 날 파일은 머리 + T409 ⑤의 기대 목록(꼬리 앞 칸들) 꼴이고, 새 날 파일은 열(271 · 277 · 289 · 294 · 298 · 300 · 313 · 315 · 322 · 326). 319 · 321은 날 파일 없이 사본이 다시 온 길로 선다(3336).
 
 ### 3333 — 조합 열쇠(T404)와 사실 대조(㉱)
@@ -101,43 +105,51 @@
 
 | 상대 | 더하는 판 | 새 열쇠(`_combo_key`) | 지금 단위 | 뒤 | 덧조건 갈래(금지 / 시간 창 / 밀착) 지금 → 뒤(T559 ⑥ ≤ 2) |
 |---|---|---|---|---|---|
-| 05 아고스티노 | `scold_draw` | provoke\|05 | 0 | 1 | 2 / 2 / 0 → 그대로 |
+| 05 아고스티노 | `apprentice_stand` | target_part:5 + close\|05(`cobbler_lesson` · `notary_adele*`의 target_part:5는 덧조건 없는 다른 열쇠) | 0 | 1 | 2 / 2 / 0 → 밀착 **1** |
 | 05 아고스티노 | `prudenza_lesson*` | first_blood\|05(덧조건 없음) | 0 | 1(사본 둘은 한 단위 — 3336) | 그대로 |
 | 14 우고 | `cart_axle` | sequence:5\|14 | 0 | 1 | 1 / 0 / 0 → 그대로 |
 | 14 우고 | `cecilia_steps` | target_part:3 + forbid:1\|14 | 0 | 1 | 금지 1 → **2** |
 | 03 로렌초 | `glove_seal` | target_part:4\|03(덧조건 없음 — raffaele_sluice는 forbid:0이 붙은 다른 열쇠) | 0 | 1 | 2 / 3 / 1 → 그대로 |
-| 12 페루초 | `primer_debt` | first_blood\|12 | 1(town_gown_1) | **2** — `PAIRED` 한 줄 `[["primer_debt.tres", "town_gown_1.tres"], 3333]` | 그대로 |
+| 12 페루초 | `primer_debt` | provoke\|12(끝 부위 없음 — `finish_part` −1이라 열쇠에 부위가 붙지 않는다) | 0 | 1 — `PAIRED` 줄 없음(v1의 first_blood\|12 둘째 단위를 버림) | 그대로 |
 | 12 페루초 | `ottavia_curfew` | target_part:2 + close\|12 | 0 | 1 | 밀착 0 → 1 |
 | 11 로산나 | `stall_hold` | hold\|11 | 0 | 1 | 그대로 |
 | 11 로산나 | `taddeo_troupe` | first_blood + forbid:0\|11 | 0 | 1 | 금지 1 → **2** |
 | 16 디아만테 | `dry_well` | first_blood + close\|16 | 0 | 1 | 밀착 0 → 1 |
 | 10 바스티아노 | `nella_share` | sequence:5\|10 | 0 | 1 | 그대로 |
-| 09 멧돼지 | `matteo_ribbon*` | target_part:1\|09(덧조건 없음 — boar_ribbon forbid:0 · boar_drive forbid:1과 다른 열쇠) | 0 | 1 | 금지 2(가득) → 그대로(덧조건을 붙이지 않는 까닭) |
+| 09 멧돼지 | `matteo_ribbon*` | sequence:5\|09(첫 단계 다리 — `_combo_key` 479~480은 차례의 **첫** 단계 부위를 붙인다. 09의 판: 모자 + forbid:0 `boar_ribbon` · 모자 + forbid:1 `boar_drive` · 몸통 `boar_ledger` · 받아 주기 `hive_boar` · `relic_2` — 차례 0) | 0 | 1 | 금지 2(가득) · 시간 창 0 · 밀착 0 → 그대로(덧조건 없음) |
 
-사실 대조 표(작업 0이 스크립트로 다시 세고, 다르면 판을 바꾸기 전에 멈춘다):
+v2에서 바꾼 판 셋의 고름(D1 · D2 · 권고 ⓑ):
 
-| # | 볼 것 | 읽어서 안 것 | 작업 0이 확인할 것 |
+- **271 × 05 — 다리 유효타만 + 밀착에서 끝내기**(`apprentice_stand`, 옛 `scold_draw`). 끌어내기 × 05는 T520(`commissions.md` 37 · `provoke_tests.gd` 313)이 막는다 — 05의 버릇이 연속 막힘이라 받아 주기와 같은 손이 된다. 05의 빈 열쇠를 이렇게 걸렀다: ① 05의 판(`cobbler_lesson` · `notary_adele*` 다리, `town_gown_4` · `dance_shove_s1_done` 칼 든 팔, `dun_master` 머리, `leaflet_3` 칼 든 손, `circuit_adele` 몸통 · `dojo_3` 몸통 + 시간 창, `adele_agostino*` 차례 첫 단계 칼 든 팔, `sheath_adele` 받아 주기, `spar` · `dance_hall` 대련, `silvio_scale` 무장 해제, `physician_3` 첫 피 + 시간 창, `dance_beat` · `watch_ring` 첫 피 + 금지)에서 덧조건 없는 빈 열쇠는 첫 피(프루덴차 몫) · 차례(첫 단계가 팔이 아닌 것) · 관중 앞에서 · 모자뿐 ② 05의 금지 · 시간 창은 둘씩 가득(T559 ⑥)이라 얹을 수 있는 덧조건은 밀착뿐 ③ 271은 꼬리 e5의 첫 판이 첫 피 · 차례라 머리에 첫 피 · 차례를 두면 T406 ④가 걸린다(3332) ④ 관중 앞에서는 T541(05의 모든 단에 `is_big`) · T551(그 판만의 재주 둘이 05의 모든 단에서 서는지)을 이 계획이 확인하지 못했고 `flourish_tests` `R09I_RECIPES` · 재주 봇 손이 범위 밖이다 ⑤ 받아 주기 + 밀착(`hold + close`)은 짝 표 ○지만 게이지 판 덧조건의 표 `R10C2_FILES`(`pool_mod_tests.gd` 218~225)가 금지 · 시간 창만 읽어 테스트 몸을 고쳐야 한다 ⑥ 머리(0) · 칼 든 손(4)은 상단 과녁(5178 — 밀착 금지), 몸통은 T257 ⑤의 장 열쇠(몸통 유효타만 × 05) 곁이다. 남는 것이 다리 · 칼 든 팔 + 밀착이고, 글("달아난 게 아니라 버틴 다리")에 맞는 다리를 골랐다. 손: 교전에서 무너뜨린 뒤 W로 붙어 낮은 베기(5132). `R09F_FILES`의 꼴(`"part"` + `["close"]`)에 그대로 든다.
+- **321 × 09 — 차례: 다리 스침 → 리본 모자 유효타**(`matteo_ribbon*`). `boar_drive`(리본 유효타만 + 물러섬 금지) · `boar_ribbon`(리본 스침도 + 찌르기 금지)과 손이 다르다 — 낮은 줄(09의 `aim_table` 아랫줄은 모두 다리)로 돌진을 먼저 멎게 하고, 그다음 상단 옆 베기로 리본. 모자가 차례의 끝 부위로 서는지 코드로 확인했다: `duel_core.gd` 170~171(모자가 씌워지면 상단 옆 두 칸이 `aim_table`보다 먼저 모자) · `sequence_condition.gd` 93 · 106 · 113(마지막 단계 부위를 정수로 보고 그 유효타로 끝냄 — 모자를 거르는 줄 없음) · T514(모자 단계는 `opponent_wears_hat` 참 — `boar_ribbon`의 `true`를 옮긴다). **이름은 서지 않는다**: `SequenceStep`에는 `target_label` 같은 칸이 없어 결투 화면 · 카드 · 결과 줄(`describe` 15 · `live_meter` 66 · `attack_note` 75)이 "리본"이 아니라 "모자"라 쓰고, 말 검사도 `_part_words(part)`(story_words_tests 131 — 이름 없이)라 사연에 "모자"가 들어야 한다. 그래서 글은 "정수리 리본 모자"로 두 말을 잇는다(scripts 0줄 범위 — 이름 칸은 BACKLOG 209-1로 새로 적는다). 09에 게이지 조건 가운데 끌어내기는 T520(연속 막힘)이 막고, 관중 앞에서는 271과 같은 까닭(④)으로 고르지 않았다.
+- **294 × 12 — 끌어내기 한 번**(`primer_debt`, 권고 ⓑ를 받음). v1의 첫 피 × 12는 `town_gown_1`(첫 피 × 페루초 · 학생)과 같은 판 · 비슷한 사연이었다. 12의 버릇은 트리거 3(스친 부위) · 2번 · 칼 든 손(`opponent_12.tres` 178~182)이라 T520에 걸리지 않고, 12의 판 열아홉에 끌어내기가 없다. `silk_retest`(13 · 스친 부위 · N 1 · 끝 부위 없음)의 꼴 그대로 — "교본 첫 장으로 돌아가는" 버릇을 일부러 불러 받아내는 것이 책방 주인의 바람("첫 장부터 다시 읽어라")이다. 이 바꿈으로 `PAIRED` 줄이 필요 없어진다(41 그대로).
+- 바꾼 뒤 이 계획의 밀착 판은 셋(271 × 05 · 300 × 16 · 322 × 12)이고 271-300에 둘이다. 상대마다 밀착은 하나씩이라 T559 ⑥은 넉넉하다. 손이 겹친다는 지적이 오면 300 `dry_well`의 덧조건을 떼는 쪽(첫 피 × 16 — 빈 열쇠, 글의 "코앞"만 지움)이 되돌리기 쉽다.
+
+사실 대조 표(작업 0이 끝났다 — 결과 칸은 2026-12-30의 대조. 판을 바꾼 v2의 열쇠는 C1d의 T404가 다시 센다):
+
+| # | 볼 것 | 읽어서 안 것 | 결과 / 남은 확인 |
 |---|---|---|---|
-| ㉱-1 | T404 열쇠 위 표 | Grep으로 센 상대별 열쇠(05 · 14 · 03 · 12 · 11 · 16 · 10 · 09) | `_combo_key`를 그대로 돌린 전수 셈(꼬리 · 사본 · 다시 온 판 포함) |
-| ㉱-2 | T537 ② 피할 수 있는 버릇(트리거 2, 또는 트리거 0 + reset_on_touched) | 01~14 중 05 · 07만. 이 계획의 버릇 부름 금지(forbid:3)는 0이라 걸리지 않는다 | 새 판에 forbid:3이 없음 |
-| ㉱-3 | 끌어내기 × 05 | 05의 버릇 = 막기만 하면 꾸짖듯 찌름(cobbler_lesson · dance_beat · watch_ring의 글) | 05 버릇이 끌어내기로 셀 수 있는 반응인지(`ProvokeCondition`의 받아냄이 그 트리거에서 서는지) — dance_beat(× 05 forbid:3)가 같은 버릇을 쓴다 |
-| ㉱-4 | 모자 × 09 | boar_ribbon이 target_part 1 · `hat` true · "리본"을 쓴다 | aim_table에 모자 칸이 닿음(boar_ribbon 봇 띠가 선 값) |
-| ㉱-5 | T257 ⑤ 장 열쇠 자리 | hold × 07/08/16, 모자 × 08, 차례 × 16, 무장 해제 · 대련 · 칼 든 손 × 10, 몸통 유효타만 × 05, 첫 피 × 19 | 새 판 열둘이 이 자리에 없음(× 10은 차례 — 걸리지 않음) |
-| ㉱-6 | 날을 못 박은 테스트 | T487 · T488(250 · 251 · 252 · 254 · 256), `SAVE_DAYS`(story_save 161 — 279 · 280 · 310 · 338 포함) | 새 날 열 · 사본의 날이 저장 날 판(310 · 338)의 손 셈을 바꾸는지 — 바꾸면 그 저장 날 시험의 기대값만 고친다 |
-| ㉱-7 | 문의 표시 | debt_4 → `knot.debt` · `debt_kept`, fair_3 → `knot.fair` · `fair_kept`(`CHAIN_KEPT` 17) | 여섯 손(늘 해냄 · 반반 · 반반b · 못 해냄 · 거절 · 열쇠 거절)이 각 날에 `knot.debt` · `knot.fair` · `knot.dyers` · `knot.marketday`를 갖는지 표로 |
-| ㉱-8 | 머리 수 | `_head_errors` 하루 머리 둘 이하, `HEAD_CHECK_END` 300 | 313 · 315에 못 해냄 손의 연계 판이 함께 서도 둘 이하 |
+| ㉱-1 | T404 열쇠 위 표 | Grep으로 센 상대별 열쇠(05 · 14 · 03 · 12 · 11 · 16 · 10 · 09) | v2의 05 · 12 · 09 열쇠는 Grep으로 다시 셌다(위 고름). 전수 셈은 C1d의 T404 |
+| ㉱-2 | T537 ② 피할 수 있는 버릇(트리거 2, 또는 트리거 0 + reset_on_touched) | 01~14 중 05 · 07만 | 새 판에 forbid:3 없음 — 걸리지 않는다 |
+| ㉱-4 | 모자 × 09(차례의 끝 부위) | `boar_ribbon` · `boar_drive`가 target_part 1 · `opponent_wears_hat` true · `target_label` "리본" | 선다 — `duel_core.gd` 170~171 · `sequence_condition.gd` 93 · 113 · T514. 화면의 이름은 "모자"(위 고름 둘째) |
+| ㉱-5 | T257 ⑤ 장 열쇠 자리 | hold × 07/08/16, 모자 × 08, 차례 × 16, 무장 해제 · 대련 · 칼 든 손 × 10, 몸통 유효타만 × 05, 첫 피 × 19 | 새 판 열둘이 이 자리에 없다(× 05는 다리 + 밀착, × 10은 차례) |
+| ㉱-6 | 날을 못 박은 테스트 | T487 · T488(250 · 251 · 252 · 254 · 256), `SAVE_DAYS`(story_save 161) | 작업 0 ⑫: `SAVE_DAYS`의 박힌 기대값을 못 찾았다 — 걸리면 C1d가 그 시험의 기대값만 고친다 |
+| ㉱-7 | 문의 표시 | debt_4 → `knot.debt` · `debt_kept`, fair_3 → `knot.fair` · `fair_kept`(`CHAIN_KEPT` 17) | 작업 0 ⑪: 늘 해냄 손은 여섯 표시 모두 있음(골든). 못 해냄 · 거절 손은 코드상 `_kept` 없음(`day_state.gd` 882~890 — 성공은 점수 > tip_floor, 거절 손 `story_walk.gd` 297). 반반 · 반반b · 열쇠 거절은 C1e가 `walk` 출력으로 본다 |
+| ㉱-8 | 머리 수 | `_head_errors` 하루 머리 둘 이하, `HEAD_CHECK_END` 300 | 313 · 315에 못 해냄 손의 연계 판이 함께 서도 둘 이하 — C1d의 `_head_errors`(330까지) |
+
+(v1의 ㉱-3 "끌어내기 × 05"는 지웠다 — T520이 막은 짝이라 271의 판을 바꿨다.)
 
 ### 3334 — 사람과 글의 자리
 
 - **271-300의 여섯은 이름 없는 의뢰인**(`UNNAMED` 17 → 23)이고 글이 3막에 기대지 않는다(못 해냄 손은 310일차까지 2막 — 칙령 초안까지는 써도 되고 "칙령의 날" · 3막 사건은 쓰지 않는다). 이름 있는 상대가 버릇 귀띔으로만 선다.
 - **311일차부터는 모든 손이 `story.act.3`을 갖는다**(못 해냄 310) — 313~326의 사람 판은 3막에 기대도 된다.
-- 체칠리아(313): 107-3. 문 `knot.appeal` 없이 서고 첫 문단이 S2의 까닭(벌통 판결을 두 번 다퉜다 · "이번엔 먼저 물러서지 않겠다")을 모든 손에 준다. 그 다짐이 덧조건 "멀리로 물러섬 금지"가 된다(사연 = 조건, 원칙 2).
+- 체칠리아(313): 107-3 · 노트 S3(316). 문 `knot.appeal` 없이 서고 첫 문단이 S2의 까닭(판관 앞에서 그 판의 값을 말했다 · "이번엔 제가 먼저 물러서지 않겠다" — `hive_verdict`)을 모든 손에 준다. 다툼은 언덕 벌통 곁 오솔길이고, 판관 순회 전에 이 가게의 판으로 닫는다. 그 다짐이 덧조건 "멀리로 물러섬 금지"가 된다(사연 = 조건, 원칙 2). 말씨는 앞 판 모두(`hive_verdict` · `cecilia_drill` · `hive_boar` · `appeal_1`)의 합니다체.
 - 넬라(315): 염색장 장부를 칼 없이 드는 라파엘레(라파엘레 S3 "칼 없이 닫는 쪽")를 글에 이름으로 세운다 — 라파엘레 칸도 이 판으로 〔판〕. 차례의 두 단계가 빨래터 몫 · 염색장 몫이다.
 - 프루덴차(319): 프루덴차 S0의 바람 "끝까지 가지 않고도 판이 멈춘다"를 첫 피로 닫는다. 상대는 아버지의 옛 스승 아고스티노(교습비 한 줄). 첫 문단이 debt_4의 해냄 한마디("이제 장부엔 한 줄만 남았습니다")를 받는다(3215 · 로드맵 54행 ⑥ — 갈린다).
-- 마테오(321) · 멧돼지 S3: 칙령의 날 앞 몰이 축제, 칼 없이 선 마테오 앞에서 리본만 끊는다(멧돼지 S3 노트). 첫 문단이 fair_3의 해냄 한마디("축제 장부엔 제 이름을 적었어요")를 받는다.
+- 마테오(321) · 멧돼지 S3: 칙령의 날을 앞둔 몰이, 대리인 칸을 비운 마테오가 길드가 아니라 제 이름으로 처음 맡기는 판(마테오 S3 402)이고, 칼을 차지 않은 마테오 앞에서 짐승을 다리 스침으로 멎게 한 뒤 리본을 끊는다(멧돼지 S3 259 — C2가 "리본만 끊긴다"를 "다리 스침으로 멎은 뒤 리본"으로 고친다). 첫 문단이 fair_3의 해냄 한마디("축제 장부엔 제 이름을 적었어요")를 받는다.
 - 오타비아(322): 107-3. 문 `knot.veteran` 없이 서고 첫 문단이 야경대의 규칙(먼저 뽑지 못한다)을 모든 손에 준다. 그래서 대리인이 통금 뒤 학생 판을 코앞에서 끝낸다.
 - 타데오(326): 087-1. physician_queue 없는 손에도 말이 되게 "의사"라고 스스로 밝힌다. 진짜 칼로 끝장 결투 놀이를 올리는 놀이패를 첫 피로 접게 하고, "찔린 상처는 꿰매기 어렵다"가 찌르기 금지가 된다.
-- 말투 · 호칭은 각 인물 노트의 칸과 앞 판의 글을 따른다(작업 0 ⑦이 인물마다 앞 판 한 장의 첫 줄을 옮겨 둔다).
+- 말투 · 호칭은 각 인물 노트의 칸과 앞 판의 글을 따른다. 작업 0 ⑦: v1 초안 열넷의 귀띔 낱말은 모두 첫 문단에 있고 글자 수는 166~208이었다. v2에서 글을 바꾼 판(1 · 2 · 4 · 7 · 8 · 10)은 C1a가 다시 센다.
 
 ### 3335 — 문(gate)
 
@@ -165,33 +177,39 @@ const KNOT_END_TALES := [
 ```
 
 - 사본의 문: kept = `requires_flags ["knot.<c>", "<c>_kept"]` · `excluded_flags []`. plain = `requires_flags ["knot.<c>"]` · `excluded_flags ["<c>_kept"]`. 연계를 치르지 않은(거절로 닫힌) 손에게는 둘 다 서지 않는다.
-- 사본은 날 파일에 없고 `data/day_schedule.tres`의 tales 배열에만 들며, `from_day` + 1(319 · 321)부터 다시 온 이야기의 길로 선다 — `ACT_END_TALES`와 같은 길이라 스크립트 0줄. **작업 0 ②가 다시 온 길이 `requires_flags` 둘 · `excluded_flags`를 그대로 읽는지**(`scripts/economy/tale_line.gd`) 확인한다.
+- 사본은 날 파일에 없고 `data/day_schedule.tres`의 tales 배열에만 들며, `from_day` + 1(319 · 321)부터 다시 온 이야기의 길로 선다 — `ACT_END_TALES`와 같은 길이라 스크립트 0줄. 작업 0 ②가 확인했다: `tale_line.gd` 378~386(`_t_allowed_by` — requires 전부 · excluded 하나라도 있으면 안 섬) · 167~195(`on_close`가 `from_day` 폐점에 `tale_missed.<id>`를 적음) · 511~540(`_candidates` — 다음 날부터 후보). 같은 꼴이 `bruno_yard_*`(from_day 188)로 이미 돈다. 다시 온 몫은 하루 하나(`build`의 `per_day` 1 — 238~258)이고 처음 선 날이 이른 차례라, 밀린 이야기가 있는 손은 319 · 321보다 늦게 선다. 끼는 자리는 줄의 둘째(3332 끝 줄).
 - 사본끼리는 `ACT_TEXT_KEYS = ["dialogue", "success_line"]`만 다르다(조건 · 값 · 상대 · 무대 · 문 말고는 같음).
 - 테스트에 거는 곳(닫힌 목록 3340): `_once_errors`가 이 표의 id를 건너뛴다(`ACT_END_TALES`와 같은 줄), `_same_duel_base` · `_unit_id`가 사본 둘을 한 단위로 센다(T404 — 3333 표의 "1"), stage6_tests `_w2_rep`(T198)도 같은 갈고리.
-- **T655**(chain_tests, 이름 "끝 표시 사본(3336): 표의 사본 둘 · 문 · 날 목록 밖 · 다시 온 길 · 글 칸만 다름"): 표의 줄마다 ① 사본 파일 둘이 있고 tales 배열에 있다 ② 날 파일 어디에도 없다 ③ kept · plain의 문이 위 꼴 그대로 ④ `knot.<c>`가 `CHAIN_KEPT`의 그 연계 끝 판의 표시와 같다 ⑤ 사본 둘의 차이가 `ACT_TEXT_KEYS`뿐(`_act_copy_diff` 1189를 그대로 씀) ⑥ 늘 해냄 손의 걷기에서 `from_day` + 1에 kept가, 못 해냄 손(연계를 치렀으나 `_kept` 없음)이 있으면 plain이 선다(없으면 ⑥은 kept만 본다 — ㉱-7의 표가 정한다).
-- **대안 B**(작업 0 ②가 다시 온 길이 문 둘을 못 읽는다고 하면): 사본 0, 판 하나를 날 파일 319 · 321의 머리로 `requires_flags ["knot.<c>"]` 하나, 글은 결과에 기대지 않는 한 벌("어음 일이 어떻게 닫혔든"). `GATED_ONE_OFFS` +2, `KNOT_END_TALES` · T655 없음, T656만. 스크립트를 고치는 길은 고르지 않는다(범위 — 0줄).
+- **T655**(chain_tests, 이름 "끝 표시 사본(3336): 표의 사본 둘 · 문 · 날 목록 밖 · 다시 온 길 · 글 칸만 다름"): 표의 줄마다 ① 사본 파일 둘이 있고 tales 배열에 있다 ② 날 파일 어디에도 없다 ③ kept · plain의 문이 위 꼴 그대로 ④ `knot.<c>`가 `CHAIN_KEPT`의 그 연계 끝 판의 표시와 같다 ⑤ 사본 둘의 차이가 `ACT_TEXT_KEYS`뿐(`_act_copy_diff` 1189를 그대로 씀) ⑥ **`TaleLine` 단위 검사**(걷기 도구 `_walk`는 week2_frame_tests 287 · tale_tests 1422에만 있어 chain_tests에서 쓰지 않는다 — `long_frame_tests.gd` 149~162의 `TaleLine.build(real.day_for(n), tales, flags, n, 3, 1)` 꼴). 실제 일정(`data/day_schedule.tres`)의 tales에서 그 줄의 kept · plain을 찾아, 아래 세 표시 묶음마다 **kept 하나만 · plain 하나만 든 tales 배열로 따로** 부른다(하루 몫 1이 하나를 가리지 않게):
+  - (a) flags `["knot.<c>", "<c>_kept"]`: `TaleLine.on_close(flags, [kept], [], from_day)`가 `tale_missed.<kept id>`를 적고, 그 flags로 `TaleLine.build(schedule.day_for(from_day + 1), [kept], flags, from_day + 1, 3, 1)["returned"]`에 kept가 있다. 같은 flags로 `[plain]`만 넣은 `on_close` · `build`에서는 plain이 서지 않는다(`returned`에 없음).
+  - (b) flags `["knot.<c>"]`: plain은 (a)의 꼴대로 서고 kept는 서지 않는다.
+  - (c) 둘 다 없는 flags `[]`: kept · plain 모두 서지 않는다.
+  - 어김 하나(T440 1297의 꼴 — 실제 데이터를 고치지 않는 사본): plain의 `duplicate()`에서 `excluded_flags`를 비운 사본을 (a)에 넣으면 이 검사가 "(a)에 plain이 섰다"를 낸다 — 몸이 그 오류를 잡는지 단언한다.
+  - 손별로 실제 서는지(어느 손이 어느 날 kept · plain을 받는지)는 이 단위 검사가 아니라 C1e 골든이 본다. ⑥은 "from_day + 1"을 단위 수준에서만 단언한다.
+- (v1의 대안 B는 지웠다 — 작업 0 ②가 다시 온 길이 문 둘 · 제외 표시를 읽음을 확인.)
 
 ### 3337 — 값 표(본뜬 판)
 
-새 판의 조건 · 덧조건 · 자세 칸 · 보수 · 팁 · 평판 · 흥정 · `tip_floor`는 아래 본뜬 판의 값을 그대로 옮긴다(판정 · 채점 값 0줄). 보수 띠가 208c의 3막 한 번뿐인 판 값 표와 다르면 208c 표를 따른다(작업 0 ⑧이 두 값을 나란히 적는다).
+새 판의 조건 · 덧조건 · 자세 칸 · 보수 · 팁 · 평판 · 흥정은 아래 본뜬 판의 값을 옮긴다(판정 · 채점 값 0줄). 작업 0 ⑧이 본뜬 판의 값을 읽었다 — 평판은 모두 accept 0 · success 2 · fail −1 · win 1이고, 208c 공통 띠(3326)는 보수 45~55 · 팁 25~30 · 흥정 3 · 자세 7 · 3이다. 띠 밖인 본뜬 판의 값(`town_gown_1` 40 · 20, `nella_dyke` 흥정 2)은 베끼지 않고 아래 "값" 칸을 쓴다. `tip_floor`는 의뢰 칸이 아니다(옮길 것 없음). 본뜬 판의 `sets_flags` · `excluded_flags` · `requires_flags`는 베끼지 않는다(문은 3335 · 3336만).
 
-| 판 | 본뜬 판(조건) | 본뜬 판(덧조건) | 무대 |
-|---|---|---|---|
-| `scold_draw` | `silk_retest`(끌어내기 하나 · 끝 부위 없음) | — | alley |
-| `cart_axle` | `whetstone_debt`(차례 다리 스침 → 유효타) — 둘째 단계 부위만 칼 든 팔 | — | piazza |
-| `glove_seal` | `mule_gate` 줄의 스침도(graze 10 · hit 30) — 부위만 칼 든 손 | — | alley |
-| `primer_debt` | `town_gown_1`(첫 피 × 12) | — | court |
-| `stall_hold` | `cooper_ground`(받아 주기 다섯) | — | piazza |
-| `dry_well` | 208c의 첫 피 판 | `customs_dice`(밀착 −30) | piazza |
-| `cecilia_steps` | `chestnut_bank`류의 칼 든 팔 스침도 | `drum_square`(물러섬 금지 −25) | court |
-| `nella_share` | `cart_axle`과 같은 값 | — | alley |
-| `prudenza_lesson*` | `town_gown_1` | — | court |
-| `matteo_ribbon*` | `boar_ribbon`(target_part 1 · "리본" · graze 10 · hit 30 · hat true · 자세 5 · 3) | (boar_ribbon의 forbid는 옮기지 않는다) | piazza |
-| `ottavia_curfew` | 몸통 유효타만(graze 0 · hit 30)인 앞 판 | `customs_dice`(밀착 −30) | alley |
-| `taddeo_troupe` | 첫 피 | `nella_dyke`(찌르기 금지 −25) | piazza |
+| 판 | 본뜬 판(조건) | 본뜬 판(덧조건) | 값(자세 · 보수 · 팁 · 흥정) | 무대 |
+|---|---|---|---|---|
+| `apprentice_stand` | `button_measure`의 몸통 유효타만(graze 0 · hit 30) — 부위만 다리(5) | `button_measure`(밀착 `miss_penalty` 30 — `modifiers`의 덧조건, 덤 주문 아님) | 7·3 · 55 · 30 · 3 | alley |
+| `cart_axle` | `whetstone_debt`(차례 다리 스침 → 유효타, 어김 25 · 건너뜀 50 · 다른 곳 30) — 둘째 단계 부위만 칼 든 팔 | — | 7·3 · 45 · 25 · 3 | piazza |
+| `glove_seal` | `mule_gate`의 스침도(graze 10 · hit 30) — 부위만 칼 든 손 | — | 7·3 · 55 · 30 · 3 | alley |
+| `primer_debt` | `silk_retest`(끌어내기 count 1 · short 25 · finish −1 · hit 30) — `trigger_note`만 "상대 칼 든 손을 2번 스치면"(T545 — 12의 트리거 · 수 · 부위) | — | 7·3 · 45 · 25 · 3 | court |
+| `stall_hold` | `cooper_ground`(받아 주기 다섯 · early 35) | — | 7·3 · 50 · 25 · 3 | piazza |
+| `dry_well` | `draper_tent`(첫 피) | `draper_tent`(밀착 `miss_penalty` 30) | 7·3 · 50 · 25 · 3 | piazza |
+| `cecilia_steps` | `mule_gate`의 스침도(graze 10 · hit 30) — 부위만 칼 든 팔 | `drum_square`(물러섬 kind 1 · −25) | 7·3 · 55 · 30 · 3 | court |
+| `nella_share` | `cart_axle`과 같은 조건 · 값 | — | 7·3 · 45 · 25 · 3 | alley |
+| `prudenza_lesson*` | `town_gown_1`(첫 피) — 조건만 | — | 7·3 · 50 · 25 · 3(`town_gown_1`의 40 · 20을 베끼지 않음) | court |
+| `matteo_ribbon*` | `whetstone_debt`의 차례(감점 셋 그대로) — 단계만 다리(5) 스침 → 모자(1) 유효타. `opponent_wears_hat` true · 자세 5 · 3은 `boar_ribbon`에서 | — | 5·3 · 50 · 25 · 3 | piazza |
+| `ottavia_curfew` | `button_measure`(몸통 유효타만 graze 0 · hit 30) | `button_measure`(밀착 `miss_penalty` 30) | 7·3 · 55 · 30 · 3 | alley |
+| `taddeo_troupe` | `draper_tent`의 첫 피 | `nella_dyke`(찌르기 kind 0 · −25) | 7·3 · 55 · 30 · **3**(`nella_dyke`의 2를 베끼지 않음) | piazza |
 
 - 덤 주문(`extra_order`) 0(3329 그대로). 시간 창 0 — 띠 값의 길을 이 계획이 건드리지 않는다.
-- 받아 주기 수 · 끌어내기 수가 본뜬 판과 다르면 글의 셈 말(`COUNT_WORDS`)도 그 수로 고친다.
+- 받아 주기 수 · 끌어내기 수가 본뜬 판과 다르면 글의 셈 말(`COUNT_WORDS`)도 그 수로 고친다(v2의 수는 본뜬 판과 같다 — 다섯 · 한 번).
+- 밀착 덧조건은 모두 `modifiers`의 `CloseFinishCondition`(기본값 30)이다. v1이 적은 `customs_dice`는 밀착이 덤 주문(`extra_order`)에 붙고 `miss_penalty` 35라 본뜬 판에서 뺐다(T1).
 
 ### 3338 — 봇(손맛 띠)
 
@@ -200,20 +218,21 @@ const KNOT_END_TALES := [
 
 띠: 평균 ≤ 120초 · 시간 초과 ≤ 6/60 · 100점 ≥ 36/60(208c와 같음).
 
-| 판 | 덧인자 | 까닭 |
-|---|---|---|
-| `scold_draw` | (끌어내기 — 208c의 oncebooth와 같이 덧인자 없음) | |
-| `cart_axle` · `nella_share` | `-Habits -Counter legs -Finisher arm` | 차례(208c 봇 표) |
-| `glove_seal` | `-Finisher <손 값 — 208c 표의 칼 든 손 줄>` | 칼 든 손 |
-| `primer_debt` · `prudenza_lesson_kept` | (첫 피 — 없음) | 사본은 kept 하나만 돌린다(값이 같다) |
-| `stall_hold` | `-Patient` | 받아 주기 |
-| `dry_well` · `ottavia_curfew` | `-CloseFinish -FinishReact 0.25` | 밀착에서 끝내기 |
-| `cecilia_steps` | `-Finisher arm` | 물러섬 금지 — 봇은 멀리로 물러서지 않는 줄이 기본인지 작업 0 ⑩이 확인 |
-| `matteo_ribbon_kept` | `-Finisher top` | 모자(리본) |
-| `taddeo_troupe` | `-Counter arm` | 찌르기 금지 판(208-8) |
+| 판 | `-Tier` | 덧인자 | 까닭 |
+|---|---|---|---|
+| `apprentice_stand` | 7 | `-Finisher <다리 값 — 208c 표의 다리 줄(mule_gate)> -CloseFinish -FinishReact 0.25` | 다리 유효타만 + 밀착에서 끝내기 |
+| `cart_axle` · `nella_share` | 6 · 4 | `-Habits -Counter legs -Finisher arm` | 차례(208c 봇 표) |
+| `glove_seal` | 8 | `-Finisher <손 값 — 208c 표의 칼 든 손 줄>` | 칼 든 손 |
+| `primer_debt` | 7 | (끌어내기 — 208c의 `silk_retest`(oncebooth)와 같이 덧인자 없음) | 스친 부위 버릇 · N 1 |
+| `prudenza_lesson_kept` | 7 | (첫 피 — 없음) | 사본은 kept 하나만 돌린다(값이 같다) |
+| `stall_hold` | 6 | `-Patient` | 받아 주기 |
+| `dry_well` · `ottavia_curfew` | 5 · 7 | `-CloseFinish -FinishReact 0.25` | 밀착에서 끝내기 |
+| `cecilia_steps` | 6 | `-Finisher arm` | 물러섬 금지 — 봇은 `-Route`를 주지 않으면 뛰어들기 말고는 물러서지 않는다(작업 0 ⑩) |
+| `matteo_ribbon_kept` | 4 | `-Habits -Counter legs -Finisher top` | 차례 — 다리 스침 뒤 상단 옆 베기(모자) |
+| `taddeo_troupe` | 6 | `-Counter arm` | 찌르기 금지 판(208-8) |
 
-- 송곳 가림(edge cover)을 가진 상대 × 스침도 판에는 `-Spike 1`을 더한다(208-9). 후보 `glove_seal`(03) · `cecilia_steps`(14) · `matteo_ribbon_kept`(09) — 작업 0 ⑩이 세 상대의 데이터에서 가림 칸을 확인한다.
-- `-Tier`는 그날 그 상대에게 서는 단(`OpponentData.tiers` · `LATE_TIERS`)을 작업 0 ⑨가 표로 적는다.
+- 송곳 가림(`cover_columns`)은 08 · 12 · 17에만 있다(작업 0 ⑩ — 03 · 09 · 14에는 없음). 이 계획의 스침도 판 둘(`glove_seal` × 03 · `cecilia_steps` × 14)은 가림 없는 상대라 `-Spike 1`을 더하지 않는다. 가림이 있는 12의 판 둘(`primer_debt` 끌어내기 · `ottavia_curfew` 유효타만)은 스침도 판이 아니라 208-9의 조건에 들지 않는다.
+- `-Tier`는 작업 0 ⑨가 읽은 그날의 단(`OpponentData.tiers` · `LATE_TIERS`) — 03=8 · 05=7 · 09=4 · 10=4 · 11=6 · 12=7 · 14=6 · 16=5.
 - 띠를 못 넘으면: 1차로 덧인자를 208c 표의 같은 갈래 줄과 맞춘다. 그래도 못 넘으면 그 판의 자세 칸만 본뜬 판의 다른 값으로 바꾸지 않고 **멈춰 보고**한다(값 0줄 범위).
 
 ### 3339 — 208-6(못 해냄 손의 311~317 몰림)
@@ -228,11 +247,13 @@ const KNOT_END_TALES := [
 - **T656**(week2_frame_tests, t654 1598 바로 아래, 이름 "3막 창(301~330일차): 날 목록 · 머리(3막)"): `_act2_days_errors(301, 330)` + `story.act.3` 변형 — t654의 몸을 날 범위만 바꿔 쓴다. 301~330에 머리 판이 없는 날(209c 전)은 꼬리만이라 그대로 통과해야 한다.
 - 이 계획이 고치는 테스트 · 데이터 파일은 아래로 닫는다(목록 밖 파일을 고쳐야 하면 멈추고 보고):
   - 데이터: `data/commissions/variants/` 새 파일 열넷, `data/tales/` 새 파일 열넷, `data/days/` 새 날 파일 열, `data/day_schedule.tres`(ext 리소스 24 · days 배열 · tales 배열 · `load_steps` 518 → 542).
-  - `tests/chain_tests.gd`: `ONE_OFFS`(67 → **75** — 문 없는 이름 없는 다섯 + 체칠리아 · 오타비아 · 타데오), `GATED_ONE_OFFS`(18 → 20), `HEAD_CHECK_END`, `_once_errors` · `_same_duel_base`의 `KNOT_END_TALES` 갈고리, T655.
-  - `tests/story_tables.gd`: `PAIRED` 41 → 42, `UNNAMED` 17 → 23, `KNOT_END_TALES` 새 표.
-  - `tests/stage6_tests.gd` `_w2_rep` 갈고리. `tests/week2_frame_tests.gd` T656.
+  - `tests/chain_tests.gd`: `ONE_OFFS`(67 → **75** — 문 없는 이름 없는 다섯 + 체칠리아 · 오타비아 · 타데오), `GATED_ONE_OFFS`(18 → 20), `HEAD_CHECK_END`, `KNOT_END_TALES` 갈고리 — 작업 0 ⑫가 `ACT_END_TALES`를 건너뛰는 곳을 모두 뽑았다: chain_tests 544(`_same_duel_base` / `_unit_id`) · 1007(`_once_errors`), T655.
+  - `tests/story_tables.gd`: `PAIRED` **41 그대로**(v2 — `primer_debt`가 끌어내기라 짝 줄 없음), `UNNAMED` 17 → 23, `KNOT_END_TALES` 새 표.
+  - `tests/stage6_tests.gd` 263 `_w2_rep` 갈고리(작업 0 ⑫ — 갈고리는 이 셋뿐, T440은 ACT 전용). `tests/week2_frame_tests.gd` T656.
   - `tests/score_script_tests.gd` 줄 · `ROW_COUNT`(3342).
-  - 208c 3328의 목록 중 걸리는 것: overlay_tests `R08E_FILES` · swap_mod_tests `R09F_FILES` / `STORY_PLAIN_ONCE` · swap_tests `PLANNED_SWAPS` / `R08F_SWAPPED`(새 판이 덧조건 · 새 종류를 쓰면) · provoke_tests 333 · sequence_tests 194 · timed_tests 240(의뢰 나무 수 306 → 320) · third_opponent_tests 118(로렌초 T93 — `glove_seal`) · tenth_opponent_tests(바스티아노 `BASTIANO_ONE_OFFS` — `nella_share`) · second_opponent_tests 등 상대별 쓰임 목록(작업 0 ⑥이 05 · 09 · 11 · 12 · 14 · 16의 파일 이름을 tests/에서 Grep) · stage_tests 66~83(무대) · counter_art_tests 85 `NO_PORTRAIT`(64 → 72) · 골든 `tests/golden/story_walk_500.txt`.
+  - 덧조건 표(overlay_tests 89가 여섯 표 가운데 하나에 있기를 요구): swap_mod_tests `R09F_FILES` +3 — `"apprentice_stand": {"main": "part", "part": 5, "mods": [["close"]]}` · `"dry_well": {"main": "first", "mods": [["close"]]}` · `"ottavia_curfew": {"main": "part", "part": 2, "mods": [["close"]]}`(끝 주석 "209(3337)"). overlay_tests `R08E_FILES` +2 — `"cecilia_steps": {"part": PART.SWORD_ARM, "graze": 10, "mod": "forbid", "kind": 1}` · `"taddeo_troupe": {"main": "first_blood", "mod": "forbid", "kind": 0}`.
+  - 상대별 쓰임 목록(작업 0 ⑥): `fifth_opponent_tests.gd` 220~221(05 — `prudenza_lesson` · `prudenza_lesson_kept` · `apprentice_stand`) · `ninth_opponent_tests.gd` 618(09 — `matteo_ribbon` · `matteo_ribbon_kept`) · `tenth_opponent_tests.gd` 140~141(바스티아노 전체 목록에 `nella_share` — 15행 `BASTIANO_ONE_OFFS`에도 있으면 그대로) · `third_opponent_tests.gd` 118(`glove_seal` — 이미 있음). 11 · 12 · 14 · 16은 쓰임 목록이 없다.
+  - 208c 3328의 목록 중 걸리는 것: swap_mod_tests `STORY_PLAIN_ONCE`(덧조건 없는 유효타만 판이 새로 없어 걸리지 않을 것) · swap_tests `PLANNED_SWAPS` / `R08F_SWAPPED`(새 판이 덧조건 · 새 종류를 쓰면) · provoke_tests 333(끌어내기 판 목록 — `primer_debt`) · sequence_tests 194(차례 판 목록 — `cart_axle` · `nella_share` · `matteo_ribbon*`) · timed_tests 240(의뢰 나무 수 306 → 320) · stage_tests 66~83(무대) · counter_art_tests 85 `NO_PORTRAIT`(64 → 72) · 골든 `tests/golden/story_walk_500.txt`.
   - 노트: `docs/story/characters.md` 여덟 칸(C2).
 
 ### 3341 — 209c로 넘기는 것
@@ -243,50 +264,55 @@ const KNOT_END_TALES := [
 
 ### 3342 — T490 줄(손으로 셈)
 
-score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 둘은 adele_agostino 꼴(1058)처럼 두 파일을 도는 줄로 각 두 줄. `ROW_COUNT` 510 → **538**(단독 판 열 × 2 = 20 + 사본 쌍 둘 × 파일 둘 × 2 = 8). 작업 0 ⑨'가 도는 줄이 파일마다 세는지 확인하고, 아니면 534.
+score_script_tests 208c 줄 묶음 끝(`button_measure` 줄 1187~1190 뒤, `return rows` 1191 앞)에 한 판에 두 줄. 사본 둘은 adele_agostino 꼴(1058)처럼 두 파일을 도는 줄로 각 두 줄. `ROW_COUNT` 510 → **538**(단독 판 열 × 2 = 20 + 사본 쌍 둘 × 파일 둘 × 2 = 8 — 작업 0 ⑨: 도는 줄도 파일마다 센다).
 
-| 판 | 이름 | 사건(`_attack(t, 결과, 부위[, 방향])` 등) | 손셈 | 점수 |
+**밀착 줄의 끝 공격**(T1): `CloseFinishCondition`은 판을 끝낸 마지막 ATTACK의 `"distance"`만 읽고(`close_finish_condition.gd` 18~25) `_attack`의 기본값은 `distance: ENGAGE`다(1232~1236). 그래서 "해냄" 줄의 끝 공격에는 `close`(422행 `{"distance": DT.Distance.CLOSE, "pressed_distance": DT.Distance.CLOSE}` — 1188 `button_measure` 줄과 같은 변수)를 붙인다. `_dist(…, CLOSE)`는 읽기 쉬우라고 남길 뿐 셈에 들지 않는다.
+
+| 판 | 이름 | 사건(`_attack(t, 결과, 부위[, 덧칸])` 등) | 손셈 | 점수 |
 |---|---|---|---|---|
-| `scold_draw` | 해냄 | `_habit_tell(4.0)` · `_strike(5.0, SR.BLOCKED)` · `_attack(9.0, AR.HIT, PART.TORSO)` | 받아냄 1/1 | 100 |
-| | 모자람 | `_attack(5.0, AR.GRAZE, PART.TORSO)` · `_attack(9.0, AR.HIT, PART.TORSO)` | 모자람 1 × 25 | 75 |
+| `apprentice_stand` | 해냄 | GRAZE TORSO 4.0 · `_dist(6.0, CLOSE)` · `_attack(7.0, AR.HIT, PART.LEGS, close)` | 유효타만 — 스침 안 셈 · 밀착 | 100 |
+| | 교전 | GRAZE TORSO 4.0 · HIT LEGS 9.0(교전) | 밀착 밖 −30 | 70 |
 | `cart_axle` | 해냄 | GRAZE LEGS 4.0 · HIT SWORD_ARM 8.0 | | 100 |
 | | 팔 먼저 | GRAZE SWORD_ARM 4.0 · GRAZE LEGS 8.0 · HIT SWORD_ARM 12.0 | 어김 1 × 25 | 75 |
 | `glove_seal` | 해냄 | GRAZE SWORD_HAND 5.0 · HIT SWORD_HAND 9.0 | 지정 부위 스침은 감점 없음 | 100 |
 | | 실수 | GRAZE TORSO 4.0 · GRAZE TORSO 6.0 · HIT HEAD 9.0 · HIT SWORD_HAND 13.0 | 10 × 2 + 30 | 50 |
-| `primer_debt` | 해냄 | HIT TORSO 6.0 | 깨끗 | 100 |
-| | 머리 | HIT HEAD 6.0 | 머리 | 40 |
+| `primer_debt` | 해냄 | `_habit_tell(4.0)` · `_strike(5.0, SR.BLOCKED)` · `_attack(9.0, AR.HIT, PART.TORSO)` | 받아냄 1/1(`silk_retest` 1152~1153 꼴) | 100 |
+| | 모자람 | `_attack(5.0, AR.GRAZE, PART.TORSO)` · `_attack(9.0, AR.HIT, PART.TORSO)` | 모자람 1 × 25 | 75 |
 | `stall_hold` | 해냄 | `held5` | | 100 |
 | | 실수 | `rash5` | 먼저 댄 칼 1 × 35 | 65 |
-| `dry_well` | 해냄 | `_dist(2.0, CLOSE)` · HIT TORSO 8.0 | | 100 |
+| `dry_well` | 해냄 | `_dist(2.0, CLOSE)` · `_attack(8.0, AR.HIT, PART.TORSO, close)` | 깨끗 · 밀착 | 100 |
 | | 밖 | HIT TORSO 8.0(교전) | 밀착 밖 −30 | 70 |
 | `cecilia_steps` | 해냄 | GRAZE SWORD_ARM 4.0 · HIT SWORD_ARM 8.0 | | 100 |
 | | 물러섬 | `_dist(2.0, FAR)` · `_dist(4.0, ENGAGE)` · GRAZE TORSO 6.0 · HIT SWORD_ARM 10.0 | 물러섬 25 + 스침 10 | 65 |
 | `nella_share` | 해냄 · 팔 먼저 | `cart_axle`과 같음 | | 100 · 75 |
-| `prudenza_lesson*`(두 파일) | 해냄 · 머리 | `primer_debt`와 같음 | | 100 · 40 |
-| `matteo_ribbon*`(두 파일) | 해냄 | GRAZE HAT 4.0 · HIT HAT 8.0 | | 100 |
-| | 실수 | GRAZE TORSO 4.0 · HIT LEGS 8.0 · HIT HAT 12.0 | 10 + 30 | 60 |
-| `ottavia_curfew` | 해냄 | GRAZE SWORD_ARM 4.0 · `_dist(6.0, CLOSE)` · HIT TORSO 9.0 | 유효타만 — 스침 안 셈 | 100 |
+| `prudenza_lesson*`(두 파일) | 해냄 | HIT TORSO 6.0 | 깨끗 | 100 |
+| | 머리 | HIT HEAD 6.0 | 머리 | 40 |
+| `matteo_ribbon*`(두 파일) | 해냄 | GRAZE LEGS 4.0 · HIT HAT 8.0 | 차례대로 | 100 |
+| | 모자 먼저 | GRAZE HAT 4.0 · GRAZE LEGS 8.0 · HIT HAT 12.0 | 어김 1 × 25(`walk` 117 — 뒤 단계 부위에 먼저 닿음) | 75 |
+| `ottavia_curfew` | 해냄 | GRAZE SWORD_ARM 4.0 · `_dist(6.0, CLOSE)` · `_attack(9.0, AR.HIT, PART.TORSO, close)` | 유효타만 — 스침 안 셈 · 밀착 | 100 |
 | | 밖 | HIT HEAD 5.0 · HIT TORSO 9.0(교전) | 다른 곳 유효타 30 + 밀착 밖 30 | 40 |
 | `taddeo_troupe` | 해냄 | `_attack(5.0, GRAZE, TORSO, left)` · `_attack(9.0, HIT, TORSO, right)` | 베기만 | 100 |
 | | 찌름 | `_attack(4.0, BLOCKED, TORSO)`(가운데 = 찌르기) · `_attack(9.0, HIT, TORSO, left)` | 찌르기 1 × 25 | 75 |
 
-모든 줄은 `win` · 끝남 `true`. 위 셈은 스크립트의 식(근거 끝 줄)과 208c의 같은 꼴 줄(silk_retest 75 · whetstone_debt 75 · mule_gate 50 · cooper_ground 65 · drum_square 75 · nella_dyke 75)에서 나왔다. 밀착 줄의 방향은 drum_square처럼 `left`를 붙여도 된다(점수 같음).
+모든 줄은 `win` · 끝남 `true`. 위 셈은 스크립트의 식(근거 끝 줄)과 208c의 같은 꼴 줄(silk_retest 75 · whetstone_debt 75 · mule_gate 50 · cooper_ground 65 · drum_square 75 · nella_dyke 75 · button_measure 70)에서 나왔다. `cecilia_steps` "물러섬" 65는 스침도(graze 10 — 3337의 `mule_gate` 값, T2)를 셈에 넣은 값이다.
 
 ## 글의 초안
 
 규칙: 사연 280자 · 문단 둘 안(T117), 사연만으로 조건을 전부 찾을 수 있다(5297 — `story_words_tests` `_cond_groups`의 말 묶음을 판마다 옆에 적었다), 상대의 버릇 귀띔은 첫 문단(`HINT_WORDS` — 귀띔 문장은 그 상대의 앞 판에서 옮겼다). 말투는 3334 끝 줄. 아래는 초안이고 C1a가 글자 수를 세어 다듬는다(뜻 · 말 묶음은 바꾸지 않는다).
 
-**1. `scold_draw`**(271 · × 05 · 말 묶음: 한 번 · 받아내)
+**1. `apprentice_stand`**(271 · × 05 · 말 묶음: 다리에 · 다른 데 · 코앞)
 > 빵집 도제가 아고스티노 사범님의 교습비를 떼먹고 달아났다는 소문이 돌아요. 사범님은 판으로 가리재요. 그분은 막기만 하고 받아치지 않으면 꾸짖듯 찌르신대요.
-> 그 꾸짖는 찌르기를 한 번 막아서 받아내 주세요. 도제가 달아난 게 아니라 버틴 거라는 걸 보여야 해요. 받아낸 뒤엔 어디든 제대로 한 번이면 돼요.
+> 도제는 달아난 게 아니라 제자리에서 버텼어요. 그러니 다리에 제대로 한 번, 그분 코앞에 바짝 붙어서 넣어 주세요. 다른 데 스친 건 괜찮아요. 달아날 다리가 아니라 버틴 다리라는 걸 보여야 해요.
 
-해냄 "받아내셨대요. 도제는 내일부터 다시 가게에 나와요." · 덜함 "받아내긴 했는데 깔끔하진 않았대요. 조금 덜게요." · 못함 "찌르기를 못 받아냈대요. 소문은 그대로예요. 값은 못 드려요."
+해냄 "버틴 다리라는 걸 다들 봤대요. 도제는 내일부터 다시 가게에 나와요." · 덜함 "다리에 닿긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요." · 못함 "소문은 그대로예요. 값은 못 드려요."
 
-**2. `cart_axle`**(277 · × 14 · 다리를 · 칼 든 팔 · 먼저 · 그다음)
+**2. `cart_axle`**(277 · × 14 · 다리를 · 칼 든 팔 · 먼저 · 그다음 · 뒤 단계 "스쳐도")
 > 방앗간 수레가 물레방아 길을 막아 섰는데 우고가 그 앞을 지켜요. 수레 주인이 값을 치렀대요. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤대요.
-> 먼저 다리를 스쳐 발을 묶어 주세요. 그다음 칼 든 팔에 제대로 한 번이요. 팔은 스치기만 거듭하면 그 상처 버릇이 나오니 한 번에 끝내 주세요.
+> 먼저 다리를 스쳐 발을 묶어 주세요. 그다음 칼 든 팔에 제대로 한 번이요. 팔은 앞질러 스쳐도 안 돼요, 그 상처 버릇이 일찍 나오니까요.
 
-해냄 "수레가 비켰어요. 오늘 밀가루는 제때 들어가요." · 덜함 "비키긴 했는데 차례가 엉켰대요. 조금 덜게요." · 못함 "수레는 그대로예요. 값은 못 드려요."
+해냄 "수레가 비켰어요. 오늘 밀가루는 제때 들어가요." · 덜함 "팔에 긋긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요." · 못함 "수레가 아직 길을 막고 있어요. 값은 못 드려요."
+
+(v2: 둘째 문단의 뒤 단계 금함 말(T514 ③ — "스쳐도")과 덜함 한마디(5066 — "차례가 엉켰다"는 차례를 지킨 70점 판에서 거짓)를 `whetstone_debt` · 5066의 꼴로 고쳤다. 8번도 같다.)
 
 **3. `glove_seal`**(289 · × 03 · 칼 든 손 · 다른 데 · 스치기만)
 > 장갑 가게 길모퉁이 자리를 두고 옆집 상인이 로렌초라는 멋쟁이를 샀어요. 이기는 쪽이 자리를 가진대요. 그 사람은 몸 어디든 칼에 세 번 스치면 성나 뛰어든대요.
@@ -294,11 +320,11 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 해냄 "모퉁이는 제 거예요. 장갑 한 켤레 맞춰 드릴게요." · 덜함 "손으로 끝났는데 다른 데도 스쳤대요. 조금 덜게요." · 못함 "모퉁이를 내줬어요. 값은 못 드려요."
 
-**4. `primer_debt`**(294 · × 12 · 첫 피 · 얼굴)
+**4. `primer_debt`**(294 · × 12 · 끌어내기 — 말 묶음: 한 번 · 받아내 · 일부러 · 피하지 말고, 첫 문단에 버릇의 수 "두 번"(T520 ③ · T545))
 > 학생 페루초 군이 제 책방에서 검술 교본을 외상으로 가져가고는, 그 값을 학칙대로 판으로 가리재요. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리를 벤대요.
-> 첫 피 한 번이면 돼요. 얼굴은 두세요, 아직 어린 학생이니까요. 이기면 교본값을 받고, 지면 외상은 없던 일이 된대요.
+> 일부러 칼 든 손을 두 번 스치고, 첫 장 허리 베기가 오면 피하지 말고 한 번 받아내 주세요. 첫 장부터 다시 읽으라는 뜻이에요. 받아낸 다음엔 어디든 제대로 끝내 주시면 돼요.
 
-해냄 "교본값을 받았어요. 학생이 다음 장부터는 사서 보겠대요." · 덜함 "피는 봤는데 얼굴에 닿았대요. 조금 덜게요." · 못함 "외상은 없던 일이 됐어요. 값은 못 드려요."
+해냄 "교본값을 받았어요. 학생이 첫 장부터 다시 읽겠대요." · 덜함 "끝나긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요." · 못함 "외상은 없던 일이 됐어요. 값은 못 드려요."
 
 **5. `stall_hold`**(298 · × 11 · 받아 · 다섯 번 · 칼을 대지)
 > 로산나가 제 과일 좌판 앞에서 가면 내기 판을 벌이겠대요. 자기 놀이를 끝까지 받아 주면 자리를 옮긴대요. 그 여자는 가면을 스치면 고쳐 쓰고 가운데를 위아래로 찌른대요.
@@ -312,17 +338,19 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 해냄 "우물가에서 다 봤어요. 몫은 반씩이에요." · 덜함 "피는 봤는데 멀리서 끝났대요. 조금 덜게요." · 못함 "우물은 저쪽 조합 거예요. 값은 못 드려요."
 
-**7. `cecilia_steps`**(313 · × 14 · 칼 든 팔 · 다른 데 · 스치기만 · 물러서)
-> 체칠리아예요. 벌통 판결을 두 번 다퉈 본 사람이에요. 이번엔 칙령 뒤의 첫 항소장을 들고 법정 계단에 섰는데, 맞은편이 우고를 사서 계단을 막았어요. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤대요.
-> 칼 든 팔에 제대로 한 번 넣어 주세요. 다른 데는 스치기만 해도 안 돼요. 이번엔 저도 먼저 물러서지 않겠어요. 당신도 계단에서 물러서지 말아 주세요.
+**7. `cecilia_steps`**(313 · × 14 · 칼 든 팔 · 다른 데 · 스치기만 · 물러서 — 합니다체, `hive_verdict` · `cecilia_drill`의 말씨)
+> 양봉가 체칠리아입니다. 판관 나리께 피 냄새가 벌을 사납게 한다고 그 판의 값을 말씀드렸고, 이번엔 제가 먼저 물러서지 않겠다고 했습니다. 칙령의 날을 앞두고 언덕 벌통 곁 오솔길을 양치기가 우고를 세워 막았습니다. 판관 순회 전에 이 가게의 판으로 닫겠습니다. 그 사람은 칼 팔을 세 번 스치면 옛 상처를 감싸고 발목을 벤답니다.
+> 칼 든 팔에 제대로 한 번 넣어 주십시오. 다른 데는 스치기만 해도 안 됩니다. 벌통 앞에서 물러서면 길을 내주는 셈이니, 당신도 물러서지 마십시오.
 
-해냄 "계단을 다 올랐어요. 항소장은 판관 손에 들어갔어요." · 덜함 "올라가긴 했는데 한 번 물러서셨대요. 조금 덜게요." · 못함 "계단 아래서 돌아왔어요. 그래도 다음엔 또 올라요. 값은 못 드려요."
+해냄 "오솔길이 열렸습니다. 판관 나리가 오시기 전에 벌통 곁 일은 닫혔습니다." · 덜함 "닫히긴 했는데 셈이 덜 맞았답니다. 조금 덜겠습니다." · 못함 "오솔길은 아직 막혀 있습니다. 벌들이 길을 돌아야겠지요. 값은 못 드리겠습니다."
+
+(v2 — D3: 말씨를 합니다체로, 다툼을 벌통 곁 오솔길로, 판을 "판관 순회 전에 이 가게의 판으로 닫는" 꼴(노트 S3 316)로. 107-3의 S2 까닭 둘(판관 앞에서 그 판의 값을 말함 · 이번엔 먼저 물러서지 않음)은 첫 문단이 `knot.appeal` 없는 손에게도 스스로 말한다. "칙령의 날을 앞두고"는 3209(칙령의 날은 17장) 앞으로 읽힌다. 말 묶음 · 우고 귀띔 문장은 그대로고 끝말만 "벤답니다"로. 우고의 "길목 지키기"가 오솔길을 막는 자리다.)
 
 **8. `nella_share`**(315 · × 10 · 문 `knot.dyers` · 다리를 · 칼 든 팔 · 먼저 · 그다음)
 > 넬라예요. 염색장 장부는 이제 라파엘레 씨가 칼 없이 들고 다녀요. 빨래터 물길 몫을 두고 윗동네 조합이 바스티아노 씨를 샀어요. 그분은 세 번 막히면 크게 휘두른대요.
-> 먼저 다리를 스쳐 주세요, 그건 빨래터 몫이에요. 그다음 칼 든 팔에 제대로 한 번, 그건 염색장 몫이고요. 몫을 둘로 나눠야 라파엘레 씨 장부가 맞아요.
+> 먼저 다리를 스쳐 주세요, 그건 빨래터 몫이에요. 그다음 칼 든 팔에 제대로 한 번, 그건 염색장 몫이고요. 팔을 앞질러 스쳐도 몫이 엉켜요. 둘로 나눠야 라파엘레 씨 장부가 맞아요.
 
-해냄 "라파엘레 씨가 장부에 두 줄을 나란히 적었어요. 칼은 한 번도 안 뽑고요." · 덜함 "몫은 나눴는데 차례가 엉켰대요. 조금 덜게요." · 못함 "물길은 윗동네로 갔어요. 값은 못 드려요."
+해냄 "라파엘레 씨가 장부에 두 줄을 나란히 적었어요. 칼은 한 번도 안 뽑고요." · 덜함 "팔에 긋긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요." · 못함 "물길은 윗동네로 갔어요. 값은 못 드려요."
 
 **9. `prudenza_lesson_kept` / `prudenza_lesson`**(319 · × 05 · 첫 피 · 얼굴 — 두 사본은 첫 문단 · 해냄 한마디만 다르다)
 > (kept 첫 문단) 프루덴차입니다. 어음을 찢은 뒤 장부엔 한 줄만 남았습니다. 아버지가 아고스티노 사범께 진 교습비입니다. 사범께서는 돈 대신 판 하나로 닫자 하십니다. 그분은 막기만 하면 꾸짖듯 찌르십니다.
@@ -331,12 +359,14 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 해냄(kept) "줄이 닫혔습니다. 장부는 이제 비었습니다. 사범께서 아버지 이름에 손수 줄을 그으셨습니다." · 해냄(plain) "이 줄만은 제 이름으로 닫았습니다. 어음 셈은 남았지만, 판은 끝까지 가지 않고 멈췄습니다." · 덜함 "피는 봤는데 얼굴에 닿았습니다. 덜겠습니다." · 못함 "줄은 남았습니다. 값은 드릴 수 없습니다."
 
-**10. `matteo_ribbon_kept` / `matteo_ribbon`**(321 · × 09 · 리본 · 다른 데 · 스치기만)
-> (kept 첫 문단) 마테오예요. 천이 풀린 뒤로 축제 장부엔 제 이름이 올라 있어요. 칙령의 날 앞 몰이 축제에서 저는 칼 없이 짐승 앞에 서요. 그 멧돼지는 세 번 막히면 엄니를 크게 휘둘러요.
-> (plain 첫 문단) 마테오예요. 축제 천 일은 다 매듭짓지 못했어요. 그래도 칙령의 날 앞 몰이 축제엔 칼 없이 짐승 앞에 서요. 그 멧돼지는 세 번 막히면 엄니를 크게 휘둘러요.
-> (둘째 문단, 같음) 제 앞에서 리본에 제대로 한 번 넣어 끊어 주세요. 다른 데는 스치기만 해도 안 돼요. 칼 없이 선 사람 앞에서 짐승 몸에 칼자국이 나면 축제가 아니니까요.
+**10. `matteo_ribbon_kept` / `matteo_ribbon`**(321 · × 09 · 차례 — 말 묶음: 다리를 · 모자 · 먼저 · 그다음 · 뒤 단계 "스쳐도")
+> (kept 첫 문단) 마테오예요. 천이 풀린 뒤로 축제 장부엔 제 이름이 올랐고 대리인 칸은 비웠어요. 그래서 이번 판은 길드가 아니라 제 이름으로 맡겨요. 칙령의 날을 앞둔 몰이에 저는 칼을 차지 않고 짐승 앞에 서요. 그 멧돼지는 세 번 막히면 엄니를 크게 휘둘러요.
+> (plain 첫 문단) 마테오예요. 축제 천 일은 다 매듭짓지 못했어요. 그래도 이번 판은 길드가 아니라 제 이름으로 맡겨요. 칙령의 날을 앞둔 몰이에 저는 칼을 차지 않고 짐승 앞에 서요. 그 멧돼지는 세 번 막히면 엄니를 크게 휘둘러요.
+> (둘째 문단, 같음) 먼저 다리를 칼끝으로 스치기만 해서 돌진이 제 앞에서 멎게 해 주세요. 그다음 정수리 리본 모자에 제대로 한 번이요. 모자는 앞질러 스쳐도 안 돼요. 짐승이 멎기 전에 리본이 끊기면 놀이가 아니니까요.
 
-해냄(kept) "리본이 끊겼어요. 장부의 제 이름 옆에 몰이꾼 칸도 적혔어요." · 해냄(plain) "리본이 끊겼어요. 천 일은 못 닫았어도 이 칸은 제 이름이에요." · 덜함 "끊기는 했는데 몸에도 닿았대요. 조금 덜게요." · 못함 "리본은 그대로예요. 값은 못 드려요."
+해냄(kept) "짐승이 제 앞에서 멎고 리본이 끊겼어요. 장부의 제 이름 옆에 몰이꾼 칸도 적혔어요." · 해냄(plain) "짐승이 제 앞에서 멎고 리본이 끊겼어요. 천 일은 못 닫았어도 이 판은 제 이름이에요." · 덜함 "리본에 긋긴 했는데 부탁한 대로는 아니었대요. 조금 덜게요." · 못함 "몰이가 놀이로 끝나지 못했대요. 값은 못 드려요."
+
+(v2 — D2: 사연의 새 몫은 노트 S3(402 — 길드 장부를 든 채 대리인을 사지 않는 판을 처음 제 이름으로 맡김)과 멧돼지 S3(259 — 칼을 차지 않은 마테오 앞)이다. `boar_ribbon`의 "아무도 짐승 몸에 칼을 대지 않기로" · "리본 말고 다른 데는 스치지도"를 되풀이하지 않는다. "리본 모자"는 화면의 "모자"(3333 고름 둘째)와 노트의 "정수리 리본"을 잇는 말이다. 못함 한마디는 부위가 멀쩡하다고 말하지 않는다(5066 — v1의 "리본은 그대로예요"를 바꿈). 사본끼리는 첫 문단 · 해냄 한마디만 다르다.)
 
 **11. `ottavia_curfew`**(322 · × 12 · 몸통 · 다른 데 · 코앞)
 > 오타비아예요. 야경대는 칼을 먼저 뽑지 못해요, 그게 우리 규칙이에요. 통금 뒤 강둑에서 학생들이 판을 벌이는데 앞장선 게 페루초 군이에요. 그 학생은 칼 든 손을 두 번 스치면 교본 첫 장으로 돌아가 허리를 벤대요.
@@ -354,44 +384,46 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 해냄 = 받은 판 중 이야기(tale)가 있는 판(story_walk 311~344). 창 = `ACT3_RATIO_WINDOWS`(750).
 
-**271-300(늘 해냄 손)**: 지금 12/90(208c 보고). 지금 해냄 날 271~300 중 열둘 = 273 · 275 · 278 · 280 · 282 · 283 · 285 · 287 · 288 · 291 · 292 · 296(작업 0 ④가 골든에서 다시 뽑는다 — 다르면 이 줄과 3332 표를 고친다). 더하는 날 271 · 277 · 289 · 294 · 298 · 300 → **18/90**, 해냄 날 사이 가장 긴 틈 1(`walkgap2` ≤ 4).
+**271-300(늘 해냄 손)**: 지금 12/90(208c 보고). 지금 해냄 날 271~300 중 열둘 = 273 · 275 · 278 · 280 · 282 · 283 · 285 · 287 · 288 · 291 · 292 · 296(작업 0 ④가 골든에서 맞음을 확인). 더하는 날 271 · 277 · 289 · 294 · 298 · 300 → **18/90**, 해냄 날 사이 가장 긴 틈 1(`walkgap2` ≤ 4).
 
-**301-330(늘 해냄 손)**: 0/90 → 209 뒤 **6/90**(313 · 315 · 319 · 321 · 322 · 326 — 문 달린 셋은 ㉱-7이 늘 해냄 손의 표시를 확인한 뒤) → 209c 뒤 **18/90**(3341의 열둘, 틈 1).
+**301-330(늘 해냄 손)**: 0/90 → 209 뒤 **6/90**(313 · 315 · 319 · 321 · 322 · 326 — 문 달린 셋의 표시는 늘 해냄 손에 모두 있다, ㉱-7) → 209c 뒤 **18/90**(3341의 열둘, 틈 1).
 
 다른 손(기대 — 골든 C1e가 실제 값을 적는다):
 
 | 손 | 271-300 | 301-330(209 뒤) | 까닭 |
 |---|---|---|---|
 | 반반 · 반반b | +5 또는 +6 | 3~6 | 문 없는 판은 모두 선다. `knot.marketday` · `knot.dyers` · `knot.debt` · `knot.fair`는 손마다 다름(㉱-7) |
-| 못 해냄 | 8 → 약 14 | 3 + 문 달린 판 | 310일차까지 2막이어도 271-300의 여섯은 3막에 기대지 않는 글이라 선다. 이 손은 debt · fair를 치렀다(243 · 246 · 248) — 사본은 plain이 선다 |
+| 못 해냄 | 8 → 약 14 | 3 + 문 달린 판 | 310일차까지 2막이어도 271-300의 여섯은 3막에 기대지 않는 글이라 선다. 이 손은 debt · fair를 치렀고 `_kept`가 없다(작업 0 ⑪ — `day_state.gd` 882~890) — 사본은 plain이 서되, 밀린 이야기가 있으면 319 · 321보다 늦게(3336) |
 | 열쇠 거절 | 0 → 약 6 | 3 이상 | 문 없는 판 |
 
 - 못 해냄 손의 301-330은 연계 일곱(311~317)과 더해 진다 — 이 셈은 보고서에 적고 판정 기준으로 쓰지 않는다(208c 보고의 기준은 늘 해냄 손).
 
 ## 작업 목록
 
-묶음끼리 고치는 파일이 겹치지 않는다. 작업 0은 파일을 고치지 않으니 메인이 1회차 검토와 **함께** 돌린다(implementer 또는 general-purpose, 읽기와 스크래치패드의 Godot 없는 셈만 — Godot가 필요한 셈은 check의 차례 안에서). 작업 0의 결과로 판 · 날 · 값이 바뀌면 메인이 계획의 그 절을 고치고(차단 둘 이하 규칙), 바뀐 줄을 재검토에 넘긴다.
+묶음끼리 고치는 파일이 겹치지 않는다.
 
-### 작업 0 — 사실 대조(고치는 파일 0, 결과는 메인에게 표로)
+### 작업 0 — 사실 대조 — **끝(2026-12-30)**
 
-| # | 할 것 | 확인 방법 · 결과물 |
+1회차 검토와 나란히 돌았고 고친 파일은 0이다. 결과는 v2의 각 절에 옮겼다(아래 한 줄씩).
+
+| # | 할 것 | 결과 |
 |---|---|---|
-| ① | 결정 3331~3342 · T655 · T656이 비었는지 | `docs/DECISIONS.md` · tests/에서 Grep — 쓰였으면 다음 빈 번호로 |
-| ② | 다시 온 이야기의 길이 `requires_flags` 둘 · `excluded_flags`를 읽고, 날 파일 밖 tale을 `from_day` + 1부터 세우는지 | `scripts/economy/tale_line.gd` · `ACT_END_TALES` 사본이 서는 곳(코드 읽기). 아니면 3336 대안 B로 — 메인에게 "B" 한 줄 |
-| ③ | 새 파일 이름 열넷이 variants/ · tales/에 없는지 | Glob |
-| ④ | 늘 해냄 손의 271-300 해냄 날 열둘(창의 셈) | `tests/golden/story_walk_500.txt`의 그 손 줄 |
-| ⑤ | 250~330의 머리(208 · 208c 날 파일 + 이 계획)에서 같은 상대 11일 안 거듭이 없는지, T406 ①(꼬리 의뢰인과 머리 의뢰인 거듭) · ④의 `_class_key`가 덧조건을 세는지 · "11일"의 경계(11일 떨어짐이 어김인지) | `data/days/` 날 파일 Grep + chain_tests `_head_errors` 1367 · week2_frame_tests 1476 읽기 → 날 × 상대 표 |
-| ⑥ | 05 · 09 · 10 · 11 · 12 · 14 · 16 · 03의 상대별 쓰임 목록이 있는 테스트 | tests/에서 `opponent_05` 등 Grep → 3340 닫힌 목록에 줄 더함(목록 밖이면 메인에게) |
-| ⑦ | 버릇 귀띔 문장이 `HINT_WORDS`(habit_tests 595)와 맞는지, 인물 말투 한 줄씩(체칠리아 · 넬라 · 프루덴차 · 마테오 · 오타비아 · 타데오의 앞 판 첫 줄) | Grep → 글의 초안과 다른 말은 메인에게. 특히 09의 귀띔 말("뺌"이 표에 있다 — boar_ribbon은 "막히면"을 쓴다)과 05의 귀띔이 끌어내기의 반응과 맞는지(㉱-3) |
-| ⑧ | 본뜬 판 열둘의 값(자세 칸 · 보수 · 팁 · 평판 · 흥정 · tip_floor · 받아 주기 수 · 끌어내기 수)과 208c 값 표 | variants/ Read → 3337 표 옆에 값 줄 |
-| ⑨ | 각 날 그 상대의 단(`-Tier`), score_script_tests의 도는 줄이 파일마다 줄을 세는지(1058) | `data/opponents/*` tiers · story_tables `LATE_TIERS` · score_script_tests 1058 읽기 |
-| ⑩ | 송곳 가림이 03 · 14 · 09에 있는지, 봇이 기본으로 멀리로 물러서는지(`cecilia_steps`) | 상대 데이터 · `tests/run_duel_stats.ps1` 인자 읽기 |
-| ⑪ | ㉱-7: 여섯 손이 313 · 315 · 319 · 321 · 300일에 `knot.marketday` · `knot.dyers` · `knot.debt` · `debt_kept` · `knot.fair` · `fair_kept`를 갖는지 | 골든의 손 줄 또는 story_walk의 표시 출력 → 손 × 표시 표 |
-| ⑫ | ㉱-6: 새 판이 `SAVE_DAYS`(310 · 338 등)의 손 셈 · 저장 시험의 기대값을 바꾸는지, tales가 모두 날 파일에 있다고 가정하는 다른 테스트(`ACT_END_TALES`를 건너뛰는 곳 모두) | tests/에서 `ACT_END_TALES` Grep → 같은 자리에 `KNOT_END_TALES` 갈고리가 드는 곳 목록(3340에 더함) |
+| ① | 결정 3331~3342 · T655 · T656이 비었는지 | 비었다 |
+| ② | 다시 온 길이 문 둘 · 제외 표시를 읽고 `from_day` + 1부터 세우는지 | 된다 — 대안 B 불필요(3336 · 3332 끝 줄) |
+| ③ | 새 파일 이름이 비었는지 | 비었다(v2의 새 이름 `apprentice_stand`도 Glob으로 빔) · 날 파일 열도 빔 |
+| ④ | 늘 해냄 손의 271-300 해냄 날 열둘 | 맞다(창의 셈) |
+| ⑤ | 250~330의 머리 · 간격 · `_class_key` | 날 × 상대 표는 3332, 간격은 모두 14일 이상. `_class_key`는 덧조건을 세지 않는다 |
+| ⑥ | 상대별 쓰임 목록 | 3340에 옮김(05 · 09 · 10 · 03 — 11 · 12 · 14 · 16은 없음) |
+| ⑦ | 귀띔 낱말 · 말투 | 열넷 모두 첫 문단에 귀띔, 글자 수 166~208. 체칠리아 합니다체는 D3으로 고침 |
+| ⑧ | 본뜬 판의 값 | 3337의 "값" 칸 |
+| ⑨ | `-Tier` · 도는 줄의 셈 | 3338 표의 `-Tier` 칸, 도는 줄도 파일마다 센다(538) |
+| ⑩ | 송곳 가림 · 봇의 물러섬 | 가림은 08 · 12 · 17에만 — `-Spike` 없음(3338). 봇은 `-Route` 없이 물러서지 않는다 |
+| ⑪ | 여섯 손의 문 표시 | 늘 해냄 여섯 표시 모두 있음 · 못 해냄 · 거절은 `_kept` 없음 · 나머지는 C1e(㉱-7) |
+| ⑫ | `SAVE_DAYS` · `ACT_END_TALES` 갈고리 | 박힌 기대값 못 찾음, 갈고리는 chain_tests 544 · 1007 · stage6_tests 263(3340) |
 
 ### C1a — 의뢰와 이야기(implementer)
 
-- 대상: `data/commissions/variants/` 새 열넷, `data/tales/` 새 열넷(3333 · 3335 · 3336 · 3337 · 글의 초안). 본뜬 판을 복사해 이름 · 상대 · 조건 · 덧조건 · 글 · 문만 바꾼다. 이야기: chain · chapter 빔, 날 판의 `from_day`는 208c 이야기의 관례(작업 0 ⑧이 한 장을 옮긴다 — T410 ≥ 15)를 따르고, 사본은 318 · 320(3336).
+- 대상: `data/commissions/variants/` 새 열넷, `data/tales/` 새 열넷(3333 · 3335 · 3336 · 3337 · 글의 초안). 본뜬 판을 복사해 이름 · 상대 · 조건 · 덧조건 · 글 · 문 · 값(3337의 "값" 칸)만 바꾼다. 본뜬 판의 `sets_flags` · `excluded_flags` · `requires_flags`는 옮기지 않는다. 눈여겨볼 칸: `primer_debt`의 `trigger_note` "상대 칼 든 손을 2번 스치면"(T545), `matteo_ribbon*`의 `opponent_wears_hat = true`와 `SequenceStep` 둘(`part` 5 · `need_hit` false → `part` 1 · `need_hit` true — T514), 밀착 판 셋의 덧조건은 `modifiers`의 `CloseFinishCondition`(덤 주문 아님). 이야기: chain · chapter 빔, 날 판의 `from_day`는 208c 이야기 한 장의 관례(T410 ≥ 15)를 따르고, 사본은 318 · 320(3336).
 - 이름 없는 여섯 · 프루덴차 사본 둘의 의뢰인 그림 칸은 비운다(`NO_PORTRAIT`), 체칠리아 · 넬라 · 마테오 · 오타비아 · 타데오는 있는 그림(`cecilia.png` 등)을 쓴다.
 - 확인: 각 사연 280자 · 문단 둘 이하(손셈), 사본 쌍의 차이가 `dialogue` · `success_line`뿐(파일 비교), 문의 꼴이 3335 · 3336 그대로. 끝은 C1d의 T117 · T404 · T410 · T655 · story_words.
 
@@ -402,7 +434,7 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 ### C1c — 테스트 표(implementer, C1a와 나란히 가능 — 고치는 파일이 다르다)
 
-- 대상: 3340의 테스트 파일들. `KNOT_END_TALES` 표 · T655(chain_tests, T440 옆 등록) · T656(week2_frame_tests, T654 옆 등록) · `HEAD_CHECK_END` 330 · `ONE_OFFS` 75 · `GATED_ONE_OFFS` 20(주석 꼬리에 "209(3335)") · `PAIRED` 42 · `UNNAMED` 23 · `_once_errors` · `_same_duel_base` · `_w2_rep`의 갈고리 · T490 줄(3342) · `ROW_COUNT` 538 · 의뢰 나무 수 306 → 320 · 상대별 목록 · 무대 · `NO_PORTRAIT` 72.
+- 대상: 3340의 테스트 파일들. `KNOT_END_TALES` 표 · T655(chain_tests, T440 옆 등록) · T656(week2_frame_tests, T654 옆 등록) · `HEAD_CHECK_END` 330 · `ONE_OFFS` 75 · `GATED_ONE_OFFS` 20(주석 꼬리에 "209(3335)") · `PAIRED` 41 그대로 · `UNNAMED` 23 · `_once_errors`(1007) · `_same_duel_base`(544) · `_w2_rep`(stage6 263)의 갈고리 · T490 줄(3342 — 밀착 해냄 줄 셋의 끝 공격에 `close`) · `ROW_COUNT` 538 · `R09F_FILES` +3 · `R08E_FILES` +2 · 의뢰 나무 수 306 → 320 · 상대별 목록(fifth 220~221 · ninth 618 · tenth 140~141) · 무대 · `NO_PORTRAIT` 72.
 - 테스트 수 519 → 521.
 - 확인: C1d.
 
@@ -414,7 +446,7 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 ### C1e — 골든(implementer → verifier)
 
 - 대상: `tests/golden/story_walk_500.txt` — 걷기를 다시 써서 새 판 열둘이 각 손의 날에 들어간 줄, `walkratio2` 271-300 · 301-330 줄, `walkgap2`.
-- 확인: 차이가 새 판 · 창 줄 · 사본 줄뿐(다른 날의 줄이 움직이면 멈추고 보고), 늘 해냄 271-300 18/90 · 301-330 6/90 · `walkgap2` ≤ 4. 다시 C1d.
+- 확인: 차이가 새 판 · 창 줄 · 사본 줄뿐(다른 날의 줄이 움직이면 멈추고 보고), 늘 해냄 271-300 18/90 · 301-330 6/90 · `walkgap2` ≤ 4. 허용 차이: 318 · 320일차 digest 줄의 flags에 사본의 `tale_missed.prudenza_lesson*` · `tale_missed.matteo_ribbon*` 표시가 더해지는 것(3336 — `on_close`가 `from_day` 폐점에 적는다)과, 사본을 받는 날(319 · 321 또는 밀린 손의 뒤 날) 줄의 둘째 자리 끼임. 반반 · 반반b · 열쇠 거절 손이 kept · plain 가운데 무엇을 받는지(㉱-7)를 `walk` 출력에서 읽어 보고서의 창 표에 적는다. 다시 C1d.
 
 ### C1f — 봇(verifier, 차례 `story209`)
 
@@ -423,8 +455,9 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 ### C2 — 문서(메인 또는 implementer)
 
-- `docs/story/characters.md` 여덟 칸: S3 줄의 〔노트만 → 209〕 → 〔판〕과 판 경로, "나오는 판" 줄에 새 파일(라파엘레는 `nella_share` 글의 이름으로).
-- `docs/BACKLOG.md`: 107-3 · 087-1 · 130-8(209 몫) 닫음, 208c-1은 271-300 몫 닫음 · 301-330은 209c로, 208-6 "209: 그대로 · 212로", 208-8 · 208-9는 봇에 쓴 판을 적음.
+- `docs/story/characters.md` 여덟 칸: S3 줄의 〔노트만 → 209〕 → 〔판〕과 판 경로, "나오는 판" 줄에 새 파일(라파엘레는 `nella_share` 글의 이름으로). 멧돼지 S3(259)의 "리본만 끊긴다"는 "다리 스침으로 멎은 뒤 리본이 끊긴다"로.
+- `docs/BACKLOG.md`: 107-3 · 087-1 · 130-8(209 몫) 닫음, 208c-1은 271-300 몫 닫음 · 301-330은 209c로, 208-6 "209: 그대로 · 212로", 208-8 · 208-9는 봇에 쓴 판을 적음(208-9는 "209의 스침도 판은 가림 없는 상대뿐"). 새 줄 **209-1**: 차례 단계에 이름 칸이 없어 `matteo_ribbon*`의 화면이 "리본"이 아니라 "모자"라 쓴다(`SequenceStep`에 `target_label` 꼴의 칸 — 규칙 갈래 몫, scripts).
+- `docs/plans/124-act3-roadmap.md`(권고 ⓐ): 308행 뒤에 209c 행("301-330 ≥ 18/90 — 3329 · 3331, 날 3341")을 더하고, 209 행의 완료 기준 칸에 "301-330은 209c"를 붙인다.
 - `docs/DECISIONS.md` 3331~3342 한 줄씩, `docs/PROGRESS.md` 끝, `docs/HANDOFF.md`(다음은 209c), 보고서 `docs/reports/209-act3-linking-c.md`(창 표 · 봇 표 · 작업 0 표).
 - 확인: T422~T425 · T483(C1d 안).
 
@@ -442,11 +475,13 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 | 위험 | 대응 |
 |---|---|
-| 다시 온 길이 문 둘 · 제외 표시를 못 읽음 | 작업 0 ② → 3336 대안 B(스크립트는 고치지 않는다) |
-| `ACT_END_TALES`를 건너뛰는 곳이 더 있어 `KNOT_END_TALES` 갈고리가 빠짐(T198 · T404 · T410 외) | 작업 0 ⑫가 모두 뽑는다. 빠진 곳은 C1d에서 그 테스트가 사본을 날 목록 밖의 오류로 낸다 — 거기에 같은 갈고리 |
-| `matteo_ribbon`이 boar_ribbon과 같은 손맛(덧조건만 뺀 같은 판) | 09는 금지 갈래가 가득(T559 ⑥)이라 덧조건을 못 얹는다. 차이는 글(칼 없이 선 마테오 앞)과 문. 손맛이 겹친다는 지적이 오면 리본을 유효타만(graze 0)으로 바꾸는 안 — 열쇠는 그대로 target_part:1\|09 |
-| 스침도 판 셋(289 · 313 · 321)이 송곳 가림 상대와 만나 봇 띠를 못 넘음 | `-Spike 1`(208-9), 그래도 못 넘으면 멈춤(3338) |
-| 05 끌어내기가 버릇 트리거(막기만 이어짐)와 맞물려 봇이 반응을 못 부름 | 작업 0 ⑦ · ㉱-3, 안 되면 `scold_draw`를 dance_beat와 겹치지 않는 다른 갈래(05 sequence:4)로 — 날 · 꼬리 표 그대로 |
+| `ACT_END_TALES`를 건너뛰는 곳이 더 있어 `KNOT_END_TALES` 갈고리가 빠짐 | 작업 0 ⑫가 셋(chain_tests 544 · 1007 · stage6_tests 263)을 뽑았다. 빠진 곳이 있으면 C1d에서 그 테스트가 사본을 날 목록 밖의 오류로 낸다 — 거기에 같은 갈고리(3340 밖이면 멈춤) |
+| `matteo_ribbon*`의 화면이 "리본"이 아니라 "모자"라 씀(`SequenceStep`에 이름 칸 없음) | 사연이 "정수리 리본 모자"로 잇는다(3333 고름 둘째). 판 S-L에서 어색하다고 하면 BACKLOG 209-1(이름 칸 — scripts, 규칙 갈래). 그 전에 되돌리려면 `boar_drive` · `boar_ribbon`과 겹치지 않는 09의 다른 빈 열쇠(첫 피 × 09 — 모자 없이)로 — 리본 글이 빠져 노트 S3를 다시 써야 해 되돌리기 어렵다 |
+| 차례 × 09에서 봇이 다리 스침 뒤 모자에 못 닿아 띠를 못 넘음 | 모자는 상단 옆 베기에 늘 걸린다(`duel_core.gd` 170). `boar_ribbon`이 모자 칸으로 띠를 넘은 판이다. 못 넘으면 3338 끝 줄대로 멈춤 |
+| `primer_debt`(스친 부위 버릇 · N 1)를 모르는 손도 해내 끌어내기가 이름뿐(R08d-3) | `silk_retest`(208c)와 같은 꼴 · 같은 N이라 같은 띠로 받는다. 봇 띠는 아는 손 기준(3338) — 모르는 손의 수는 보고서에 적기만 한다 |
+| 319에서 사본(첫 피) 뒤에 꼬리 `first_blood_usurer_s3`(첫 피)가 이웃함(T406이 보지 않는 줄) | 3332 끝 줄 — 받아들이고 판 S-L의 물음으로. 이웃이 문제라고 하면 `prudenza_lesson*`의 `from_day`를 하루 옮기는 쪽(3336 표의 숫자 하나) |
+| 밀착 판 셋(271 · 300 · 322)이 겹쳐 보임 | 3333 끝 줄 — 300 `dry_well`의 덧조건을 떼는 쪽이 되돌리기 쉽다 |
+| 스침도 판 둘(289 · 313) | 상대(03 · 14)에 송곳 가림이 없어 `-Spike` 없음(3338). 띠를 못 넘으면 멈춤 |
 | 271-300의 판이 못 해냄 손에서 2막 글과 부딪힘 | 3334 첫 줄(칙령 초안까지만). 디자인 검토가 글을 본다 |
 | 한 번뿐인 판 몫 34가 3215 상한(35)에 붙음 | M2 — 213 · 216은 0~1 |
 
@@ -458,15 +493,28 @@ score_script_tests 208c 줄 묶음 끝(1174 뒤)에 한 판에 두 줄. 사본 �
 
 ## 메인이 대신 고름
 
-M1~M5(사용자 결정 필요 절)를 이 계획의 안대로 고른다. 고르면 `docs/DECISIONS.md`에 "메인이 대신 고름 — 209 M1~M5"로 한 줄씩, 보고서 4번에 알림. 작업 0의 결과로 판 하나를 바꾸는 일(같은 상대의 다른 빈 열쇠로 · 날을 3332 표 안의 빈 날로)도 메인이 고르고, 바꾼 줄을 재검토에 넘긴다.
+M1~M5(사용자 결정 필요 절)를 이 계획의 안대로 고른다. 고르면 `docs/DECISIONS.md`에 "메인이 대신 고름 — 209 M1~M5"로 한 줄씩, 보고서 4번에 알림. v2에서 판 셋을 바꾼 것(271 · 294 · 321 — 3333 고름)도 같은 자리에 한 줄씩 적는다.
 
-## 검토 요청(1회차)
+## 검토 대응(1회차 → v2)
 
-둘 다(판정 · 조건 · 일정이 걸린다). 특히 볼 절:
+| ID | 대응 |
+|---|---|
+| D1 | 271 `scold_draw`(끌어내기 × 05) → **`apprentice_stand`(다리 유효타만 + 밀착에서 끝내기 × 05)**. 고른 까닭과 걸러낸 다른 빈 열쇠(차례 · 첫 피는 271의 T406 ④, 관중 앞에서는 T541 · T551 미확인, 받아 주기 + 밀착은 `R10C2_FILES`가 못 읽음)는 3333 "v2에서 바꾼 판 셋의 고름" 첫 줄. 고친 자리: 목표 표 1 · 3332 표 271 · 3333 표 05 줄 · 3337 · 3338 · 3340(`R09F_FILES`) · 3342 · 글의 초안 1(말 묶음 · 첫 문단 귀띔 그대로 · 둘째 문단) · 위험. ㉱-3은 지웠다 |
+| D2 | `matteo_ribbon*` 리본 스침도 → **차례: 다리 스침 → 리본 모자 유효타**(sequence:5\|09 — `boar_drive` · `boar_ribbon`과 다른 열쇠 · 다른 손). 모자가 차례의 끝 부위로 서는 근거(`duel_core.gd` 170~171 · `sequence_condition.gd` 93 · 106 · 113 · T514)와 서지 않는 것(화면 이름 "모자")은 3333 고름 둘째 · ㉱-4. 사연은 노트 S3(마테오 402 · 멧돼지 259)의 새 몫으로 다시 썼다(글의 초안 10). 고친 자리: 목표 표 10 · 3332 · 3333 · 3334 · 3337 · 3338 · 3342 · 위험 · C2(노트 259 · BACKLOG 209-1) |
+| D3 | 글의 초안 7을 합니다체로, 다툼은 언덕 벌통 곁 오솔길, "판관 순회 전에 이 가게의 판으로 닫는" 꼴, S2 까닭 둘은 첫 문단, "칙령의 날을 앞두고". 말 묶음 · 우고 귀띔 그대로, 한마디 셋도 합니다체. 3334 체칠리아 줄도 같이 고쳤다 |
+| T1 | 3342 머리에 밀착 줄의 규칙(끝 공격에 `close` — 422 · 1188), `dry_well` · `ottavia_curfew` · `apprentice_stand`의 해냄 줄 끝 공격에 `close`. 3337의 밀착 본뜬 판은 `draper_tent`(첫 피 + 밀착 30) · `button_measure`(몸통 유효타만 + 밀착 30)로, `customs_dice`는 덤 주문 · 35라 뺐다(3337 끝 줄) |
+| T2 | 스침도 쪽으로 맞췄다 — 3337 `cecilia_steps`의 본뜬 판을 `mule_gate`(graze 10 · hit 30, 부위만 칼 든 팔)로. 3342 "물러섬" 65 그대로(끝 문단에 까닭) |
+| T3 | 3336 T655 ⑥을 실제 일정의 tales로 하는 `TaleLine` 단위 검사로 다시 썼다 — (a) · (b) · (c) 세 표시 묶음, kept · plain을 따로 넣어 부름(하루 몫 1이 가리지 않게), 어김 하나(plain의 `excluded_flags`를 비운 사본), 손별은 C1e |
+| ⓐ | 받음 — C2에 `124-act3-roadmap.md` 행 |
+| ⓑ | 받음 — 294 `primer_debt`를 끌어내기 × 12로(3333 고름 셋째). `PAIRED` 41 그대로. T404 대조는 3333 표 12 줄 |
+| ⓒ | 받음 — C1e 허용 차이 |
+| ⓓ | 받음 — 3340에 `fifth_opponent_tests.gd` 220~221 등 이름으로 |
 
-- **3336 `KNOT_END_TALES` · T655** — 새 표가 `ACT_END_TALES`와 겹치지 않고, 갈고리 셋(T410 · T404 · T198)으로 충분한지(tech). 사본의 첫 문단이 debt_4 · fair_3의 해냄 / 못함 / 덜함을 바르게 나누는지(design).
-- **3333 열쇠 표 · 사실 대조 표** — 특히 `primer_debt`의 `PAIRED`, 금지 갈래가 2가 되는 14 · 11, 09에 덧조건을 안 얹는 까닭.
-- **3332 날 · 꼬리 표** — T406 ③ · ④, 11일 규칙, 피한 날(302 · 304 · 306 · 310 · 312), 311~317의 상대 피하기.
-- **3339 208-6 처리** — 그대로 두고 212로 넘기는 것이 맞는지.
-- **3331 · M2 나눔과 한 번뿐인 판 몫 34**.
-- 글의 초안 열둘(design) — 5297(사연만으로 조건 전부) · 버릇 귀띔 첫 문단 · 271-300 판이 3막에 기대지 않는지.
+차단 ID와 따로 바꾼 것: ① 작업 0 표를 결과로 줄이고(작업 목록) 결과를 3332(날 × 상대 · 사본의 둘째 자리) · 3336(길이 됨 — 대안 B 지움, M4 줄도) · 3337(값 칸) · 3338(`-Tier` 칸 · `-Spike` 없음) · 3340(갈고리 셋 · 상대별 목록) · ㉱ 표 · 창의 셈에 옮겼다 ② 차례 판 `cart_axle` · `nella_share`의 둘째 문단에 뒤 단계 금함 말 "스쳐도"(T514 ③), 덜함 한마디를 5066 꼴("부탁한 대로는 아니었대요")로, `cart_axle` 못함 한마디를 "수레가 아직 길을 막고 있어요"로 ③ 3337에 띠 밖 값(`town_gown_1` 40 · 20, `nella_dyke` 흥정 2)을 베끼지 않는 "값" 칸 ④ 위험 절의 319 이웃 · 밀착 셋 · 모자 이름 · 끌어내기 이름뿐 줄.
+
+## 검토 요청(2회차)
+
+둘 다(조건 · 판정 줄이 바뀌었다). 특히 볼 절:
+
+- **design**: 3333 "v2에서 바꾼 판 셋의 고름"(05 다리 + 밀착 · 09 차례 → 리본 모자 · 12 끌어내기가 각 상대의 앞 판과 다른 손인지) · 글의 초안 1 · 4 · 7 · 10(말씨 · 노트 S3 · 5297 · T514 ③ · T520 ③ · 5066) · 3332 끝 줄(319 이웃을 받아들임) · 위험의 "모자" 이름 줄.
+- **tech**: 3342(밀착 `close` · 차례 × 모자 75 · 끌어내기 × 12 줄) · 3336 T655 ⑥(`TaleLine.on_close` · `build`를 부르는 꼴이 실제 시그니처 — `tale_line.gd` 167 · 238 — 와 맞는지) · 3337 값 칸 · 3340(`R09F_FILES` · `R08E_FILES` 줄의 꼴, 갈고리 셋) · 3338 표.
