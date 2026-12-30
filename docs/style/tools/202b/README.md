@@ -36,3 +36,23 @@ V0 = 젬마가 세라피나의 빌린 몸이던 트리(C0g `843cd29d`, 믿는 �
 - `work0-col.md`의 boar 줄(0.15~0.32S의 두 값)을 12.3 / 13.4에서 14.2 / 15.2로 고쳤다: `mStraight.ps1`이 x 구간 끝을 반올림하면 72칸 중 70칸이 옛 값 그대로이고, 남은 boar 두 칸은 어떤 연속 x 구간으로도 옛 값이 나오지 않아 스크립트의 값을 적었다. 멧돼지는 사람 열의 문턱에 들지 않는다.
 - `mHead`의 고리: V0(세라피나) 대기 머리의 2개는 **안경**이다(그림에 있다). 안경 없는 열 열일곱의 대기 머리는 0. 당황 머리의 흰자 눈도 고리로 세어지므로(열 대부분 2) 대기 머리만 문으로 본다.
 - `probe_v0.gd`에 `--art` · `head_pt` · `--bow-head=<도>`를 더했다 — 작업 0의 파일과 SHA가 다르다. 앞 둘은 2026-12-29 탐침에서 돌았고 `--bow-head`는 아직 안 돌렸다.
+
+## A2b를 받은 뒤 (계획 202b v1.15, 내민 칼 예비 전용 팔)
+
+입력: `make-in-aim2.ps1` → `generated/in/202b-in-aim2.png`(1536×1024, A1a와 같은 배율 K=0.42). 뼈(어깨 기준 시트 화소): 팔꿈치 (-126,92) · 손목 (-208,-40) — 위팔 156 · 아래팔 156 · 86°. 위 그림 = 접은 소매, 아래 그림 = 손목 · 주먹 · 칼(430줄 아래). 겹은 A1a처럼 넷(소매 · 주먹 · 날밑 · 날) — 게임 데이터 · 시험의 층 수 · `part`(3 · 4 · -1 · -1) 그대로.
+
+호출(받은 장은 `generated/202b-A2b-gemma-aim.png`, 둘째 장은 `-Try 2` → `…-t2.png`. PowerShell에서 — `-File`은 그림 목록을 한 글자열로 넘기므로 `-Command`):
+
+```powershell
+$r = 'C:\godot\bravi-arttools\docs\style'
+powershell -NoProfile -ExecutionPolicy Bypass -Command "& '$r\tools\run-codex.ps1' -G A2b -Name gemma-aim -Plan 202b -Images '$r\basis\gemma-arms.png','$r\generated\in\202b-in-aim2.png' -Phrases 'new, original illustration','line weight','Do not add'"
+```
+
+그 뒤 차례(모두 `C:\godot\bravi-arttools\docs\style\tools`에서. 생성 0 · Godot 0):
+
+1. `cutarms-gemma-aim.psd1`의 값을 받은 장에 맞춘다(지금은 입력 장의 값): `Joint` = 어깨 둥근 끝의 중심, `Cuff` = 두 그림 사이 빈 줄, `Guard` = 가로대의 중심 · 반길이 · 반폭 · 기울기, `Blade` 상자 · `BladeLine` = 주먹 오른쪽 · 날밑 밖의 세로선, `Move` = 손목 끝이 소맷부리 중심 3px 안에 앉는 이동량. 소매 축이 입력과 다르면 `a2bcand.ps1`의 `$deg`(팔꿈치 → 어깨)도.
+2. `powershell -File 202b\a2bcand.ps1 -Cand a2b` — 자르기 → 칠 → 어깨 마개(`capsec.ps1`. `capfade.ps1`은 기운 마개를 못 다룬다) → `%TEMP%\bravi-style\202b\s6\a2b`에 `art.json` · `opp.tres` · `composed\` · `measure.txt`. `recompose,mismatch 0,uncovered 0`인지 본다. 대기는 지금 팔(`armRest`), 새 팔은 P 예비만, 새 팔은 화면 그대로 그렸으므로 P 예비 `arm_deg = 0`(어깨 (3,7)).
+3. 구조 장: `powershell -File 202b\structsheet.ps1 -Names now,a2b -Out $env:TEMP\bravi-style\202b\s12\struct.png -Key $env:TEMP\bravi-style\202b\s12\struct-key.txt`(눈 둘).
+4. 블라인드 장: `powershell -File 202b\armsheet3.ps1 -Cand a2b -Eye eye24 -Out s12` → `%TEMP%\eye24\a.png`, 열쇠 `s12\key.txt`, 견줌 `s12\split.png`. 물음은 `202b\blind-prompt.txt`(다섯 명).
+
+받았을 때 게임에 넣으며 걸리는 것(`tests/nineteenth_opponent_tests.gd` T879): `GEM_ART_SIZES`의 arm_aim 넷 크기, `GEM_AIM_BLADE_MIN` 174.4(어깨 관절 → 칼끝. 보는 쪽을 겨눈 날은 약 20u라 반드시 걸린다 — 시험의 뜻을 새로 정해야 한다), `armRest`를 더하면 팔 그림 수 3(`GEM_ARM_KEYS` · 세라피나와 같은 수). 주먹 층(`part = 4`)에는 `outline`을 새로 그려야 하고, P 공격의 `hold_arm_deg`도 새 `arm_deg`에 맞춘다.
