@@ -1,6 +1,6 @@
 # 계획 209c — 한 번뿐인 판 묶음 ㄴ(301~330일차 판 열둘)
 
-- 계획 번호: 209c(209의 덧계획) · 버전 **v2** · 2026-12-30 · 1회차 검토(design REVISE D1 · tech REVISE T1 · T2)와 작업 0 결과를 반영 — "검토 대응(1회차 → v2)"
+- 계획 번호: 209c(209의 덧계획) · 버전 **v2.1** · 2026-12-30 · 1회차 검토(design REVISE D1 · tech REVISE T1 · T2)와 작업 0 결과를 반영 — "검토 대응(1회차 → v2)". **2회차 design APPROVE · tech APPROVE**(차단 0). v2.1은 2회차 권고 둘을 메인이 넣은 것: 3352 `egg_wash` "밀려남" 줄의 기대 범위(lo · hi 둘 다 75) · C1a의 흥정 줄 말씨. C0(전 걷기)은 끝 — HEAD f59576f3 · 종료 0 · `STORY WALK OK 3000`, 값은 3351 "골든" 줄의 지금 값과 같다.
 - 개발 단계: 6단계 뒤의 메인 스토리 묶음(진행 중 ①, 3막 「칼 없는 법」)이고 9장의 새 단계가 아니다. 로드맵 `docs/plans/124-act3-roadmap.md` 309행. 그림 0장. 메인이 대신 고르는 묶음이라 고름은 결정 번호로 적는다.
 - 작업 나무: `C:\godot\bravi-story120d`, 가지 `story-130`. 모든 경로는 이 나무 아래다. 차례표 이름 `story209c`.
 - 번호: 결정 **3344~3353**(실행 줄은 3354부터), 새 테스트 **0**(T657~는 쓰지 않는다 — 208c의 꼴).
@@ -252,7 +252,7 @@
 | | 모자람 | `_attack(5.0, AR.GRAZE, PART.TORSO)` · `_attack(9.0, AR.HIT, PART.LEGS)` | 모자람 1 × 25 | 75 |
 | `lute_string` | 해냄 · 실수 | `lodging_drill`의 대련 두 줄(경로 목록에 더함 — 208c 3328 "992~996행") | | 100 · 50 |
 | `egg_wash` | 해냄 | `_habit_tell(4.0)` · `_strike(5.0, SR.BLOCKED)` · `_attack(9.0, AR.HIT, PART.TORSO)` | 받아냄 1/1 · 끝 몸통 | 100 |
-| | 밀려남 | `_habit_tell(4.0)` · `_strike(5.0, SR.BLOCKED, {"shove": true})` · `_attack(9.0, AR.HIT, PART.TORSO)` | 밀려난 밀치기는 안 셈 — 모자람 1 × 25(`bet_head` "밀려남" 줄의 꼴, 5065) | 75 |
+| | 밀려남 | `_habit_tell(4.0)` · `_strike(5.0, SR.BLOCKED, {"shove": true})` · `_attack(9.0, AR.HIT, PART.TORSO)` | 밀려난 밀치기는 안 셈 — 모자람 1 × 25(`bet_head` "밀려남" 줄의 꼴, 5065) | 75(lo · hi 둘 다 75 — `bet_head` 줄의 25 · 75 범위를 베끼지 않는다, 2회차 tech 권고) |
 | `herb_path` | 해냄 · 실수 | `held5` · `rash5` | 먼저 댄 칼 1 × 35 | 100 · 65 |
 | `glass_cup` | 해냄 | GRAZE SWORD_HAND 5.0 · HIT SWORD_HAND 9.0 | 지정 부위 스침은 감점 없음 | 100 |
 | | 맞음 | `cartello_3` "맞음" 줄의 맞는 사건(4.0) · GRAZE TORSO 6.0 · HIT SWORD_HAND 10.0 | 맞음 25 + 스침 10 | 65 |
@@ -417,7 +417,7 @@ C1의 데이터가 들어가기 전(지금 HEAD)의 여섯 손 걷기를 남긴�
 
 ### C1a — 의뢰와 이야기(구현자 A)
 
-- 대상: `data/commissions/variants/` 새 열둘, `data/tales/` 새 열둘(3346 · 3348 · 3349 · 글의 초안). 본뜬 판을 복사해 이름 · 상대 · 조건 칸 · 덧조건 · 글 · 문 · 값만 바꾼다. 눈여겨볼 칸: `cheese_gate` · `egg_wash`의 `finish_part` · `count` · `trigger_note`(T545), `water_path` · `goat_rope`의 `SequenceStep` 둘, `plume_debt`의 `opponent_wears_hat = true` · `graze_penalty` 10, `lute_string` 자세 4 · 1, 문은 의뢰 파일의 `requires_flags`(3348). 이야기는 chain · chapter 빔, `from_day` = 그날. `decline_line` · `haggle_agree_line` · `haggle_refuse_line`은 글의 초안 끝 "거절 · 흥정 줄" 표에서(작업 0 ⑩), 베끼지 않는 본뜬 값은 3349 표 아래 줄(작업 0 ⑦). `egg_wash`의 둘째 문단은 "한 칸만 빠져서"를 글자 그대로 둔다(T526 ③ 예외 — 3351).
+- 대상: `data/commissions/variants/` 새 열둘, `data/tales/` 새 열둘(3346 · 3348 · 3349 · 글의 초안). 본뜬 판을 복사해 이름 · 상대 · 조건 칸 · 덧조건 · 글 · 문 · 값만 바꾼다. 눈여겨볼 칸: `cheese_gate` · `egg_wash`의 `finish_part` · `count` · `trigger_note`(T545), `water_path` · `goat_rope`의 `SequenceStep` 둘, `plume_debt`의 `opponent_wears_hat = true` · `graze_penalty` 10, `lute_string` 자세 4 · 1, 문은 의뢰 파일의 `requires_flags`(3348). 이야기는 chain · chapter 빔, `from_day` = 그날. `decline_line` · `haggle_agree_line` · `haggle_refuse_line`은 글의 초안 끝 "거절 · 흥정 줄" 표에서(작업 0 ⑩), 베끼지 않는 본뜬 값은 3349 표 아래 줄(작업 0 ⑦). `egg_wash`의 둘째 문단은 "한 칸만 빠져서"를 글자 그대로 둔다(T526 ③ 예외 — 3351). 흥정 줄은 열둘이 한 꼴("○○ 값을 더 얹을게요" · "○○ 벌이로는 거기까지예요")이라 수락 · 거절 두세 줄씩만 뜻 그대로 다른 꼴로 다듬는다(2회차 design 권고).
 - 확인: 사연마다 문단 글자 수 · 합 · 문단 수를 손으로 세어 보고(초안과 다르게 다듬은 문단은 그 까닭 한 줄), 숫자 0~9가 금지 판 셋의 사연에 없음. 끝은 C1e.
 
 ### C1b — 날과 일정(구현자 B, A와 나란히)
